@@ -27,8 +27,8 @@ describe("Assistant surfaces on Superficie", () => {
     const screen = await openLucia(withoutPlan());
 
     expect(screen.getByTestId("client-no-plan")).toHaveStyle({
-      backgroundColor: "#FFFBFB",
-      borderRadius: 20,
+      backgroundColor: "transparent",
+      borderRadius: 0,
     });
   });
 
@@ -50,7 +50,7 @@ describe("Assistant surfaces on Superficie", () => {
     const screen = await openClientSearch(assistantRoutes());
 
     const panel = screen.getByText("Selecciona una clienta para ver sus detalles").parent;
-    expect(StyleSheet.flatten(panel?.props.style)).toHaveProperty("backgroundColor", "#FFFBFB");
+    expect(StyleSheet.flatten(panel?.props.style)).toHaveProperty("backgroundColor", "transparent");
     expect(StyleSheet.flatten(panel?.parent?.props.style)).not.toHaveProperty("backgroundColor");
   });
 
@@ -89,8 +89,8 @@ describe("Assistant cards and empty states (MOB-039)", () => {
 
     expect(screen.getByText("Historial de clases")).toBeOnTheScreen();
     expect(screen.getByTestId("client-overview-history").parent).toHaveStyle({
-      backgroundColor: "#FFFBFB",
-      borderRadius: 20,
+      backgroundColor: "transparent",
+      borderRadius: 0,
     });
   });
 

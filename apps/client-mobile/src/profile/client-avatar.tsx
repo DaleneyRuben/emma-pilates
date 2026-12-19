@@ -35,11 +35,7 @@ export function ClientAvatar({
   }
   return (
     <View style={[styles.avatar, onEmphasis && styles.avatarLight, frame]}>
-      <Text
-        allowFontScaling={false}
-        tone={onEmphasis ? "ink" : "onDark"}
-        variant={initialsVariant(size)}
-      >
+      <Text allowFontScaling={false} tone="ink" variant={initialsVariant(size)}>
         {initials(name)}
       </Text>
     </View>
@@ -49,10 +45,11 @@ export function ClientAvatar({
 const styles = StyleSheet.create({
   avatar: {
     alignItems: "center",
-    backgroundColor: colors.emphasis,
+    // 1.7.0 (344j): initials on #EFE1DD in Plomo.
+    backgroundColor: colors.secondaryAccent,
     borderRadius: radii.pill,
     justifyContent: "center",
   },
-  avatarLight: { backgroundColor: colors.card },
-  photo: { backgroundColor: colors.emphasis },
+  avatarLight: { backgroundColor: colors.secondaryAccent },
+  photo: { backgroundColor: colors.secondaryAccent },
 });

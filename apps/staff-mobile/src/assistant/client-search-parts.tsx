@@ -15,7 +15,6 @@ import {
   LineIcon,
   QueryFailure,
   radii,
-  rosa,
   shadows,
   spacing,
   StatePill,
@@ -332,7 +331,7 @@ const styles = StyleSheet.create({
   // Kit `icoDisc` (audit E16): rosa 100, no outline.
   disc: {
     alignItems: "center",
-    backgroundColor: rosa[100],
+    backgroundColor: colors.secondaryTint,
     borderRadius: 20,
     height: 40,
     justifyContent: "center",

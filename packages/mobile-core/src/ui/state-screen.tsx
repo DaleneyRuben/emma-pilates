@@ -6,7 +6,7 @@ import { illustrationAspect } from "./illustrations";
 import { PrimaryButton } from "./primary-button";
 import { TextButton } from "./text-button";
 import { Text } from "./text";
-import { colors, rosa, shadows, spacing, surfaces } from "./tokens";
+import { colors, shadows, spacing, surfaces } from "./tokens";
 
 type Action = { label: string; onPress: () => void; testID?: string };
 
@@ -201,7 +201,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xl,
     paddingVertical: spacing.xlLg + 2,
   },
-  promptDisc: { backgroundColor: rosa[50], borderColor: rosa[200], borderWidth: 1 },
+  promptDisc: {
+    backgroundColor: colors.secondaryTint,
+    borderColor: colors.borderSoft,
+    borderWidth: 1,
+  },
   // Kit `resultado` (C24b, C25b, E-P06): a white card, 24/18/20, gap 10.
   result: {
     ...surfaces.card,
@@ -210,7 +214,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lgXl,
     paddingTop: spacing.xl,
   },
-  resultDisc: { backgroundColor: rosa[100] },
+  resultDisc: { backgroundColor: colors.secondaryTint },
   resultTight: { gap: spacing.sm, paddingBottom: 22, paddingTop: 22 },
   middle: { justifyContent: "center" },
 });

@@ -4,7 +4,6 @@ import {
   Glyph,
   OutlinedButton,
   PrimaryButton,
-  rosa,
   spacing,
   surfaces,
   Text,
@@ -77,7 +76,7 @@ const styles = StyleSheet.create({
   compactCard: { gap: spacing.smLg, padding: spacing.mdLg },
   disc: {
     alignItems: "center",
-    backgroundColor: rosa[100],
+    backgroundColor: colors.secondaryTint,
     borderRadius: 20,
     height: 40,
     justifyContent: "center",

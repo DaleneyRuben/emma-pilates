@@ -31,11 +31,11 @@ describe("PaymentStatusView", () => {
     );
 
     // Rosa Emma C11: the band holds the Lora 30 title and the glyph on a white disc.
-    expect(screen.getByRole("header", { name: title })).toHaveStyle({ fontSize: 30 });
-    expect(screen.getByTestId("payment-status-disc")).toHaveStyle({ backgroundColor: "#FFFBFB" });
+    expect(screen.getByRole("header", { name: title })).toHaveStyle({ fontSize: 34 });
+    expect(screen.getByTestId("payment-status-disc")).toHaveStyle({ backgroundColor: "#FFFDFA" });
     expect(screen.getByTestId(`payment-status-icon-${icon}`, hidden)).toHaveProp(
       "stroke",
-      "#93615D",
+      "#4A4A4A",
     );
     expect(screen.getByTestId("payment-status-facts")).toBeOnTheScreen();
     expect(screen.getByText("12 clases")).toBeOnTheScreen();

@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, waitFor, within } from "@testing-library/react-native";
-import { clearMobileQueryCache, rosa } from "@pilates/mobile-core";
+import { clearMobileQueryCache } from "@pilates/mobile-core";
 
 import { jsonResponse } from "../test-support";
 import { formatListDate } from "@pilates/api-contracts";
@@ -214,10 +214,10 @@ describe("Client My Bookings", () => {
     });
     // C05c (audit row 24): the sheet's facts are rows with icon discs, no card.
     expect(screen.getByText("La clase vuelve a tu plan")).toBeOnTheScreen();
-    expect(screen.getByTestId("cancel-facts")).not.toHaveStyle({ backgroundColor: "#FFFBFB" });
+    expect(screen.getByTestId("cancel-facts")).not.toHaveStyle({ backgroundColor: "#FFFDFA" });
     const discs = screen.getAllByTestId("sheet-fact-disc");
     expect(discs).toHaveLength(2);
-    expect(discs[0]).toHaveStyle({ backgroundColor: rosa[100], height: 40, width: 40 });
+    expect(discs[0]).toHaveStyle({ backgroundColor: "#EFE1DD", height: 40, width: 40 });
     await fireEvent.press(screen.getByRole("button", { name: "Sí, cancelar reserva" }));
 
     await waitFor(() => {
@@ -342,15 +342,15 @@ describe("Client My Bookings", () => {
     const civil = boliviaCivilDate(new Date(insideWindow.startsAt));
     const day = civil === boliviaCivilDate(new Date()) ? "Hoy" : formatListDate(civil);
     expect(current.getByText(`${day} · ${formatStartTime(insideWindow.startsAt)}`)).toHaveStyle({
-      fontFamily: "Lora_500Medium",
-      fontSize: 18,
+      fontFamily: "CrimsonPro_600SemiBold",
+      fontSize: 20,
     });
     expect(current.getByText("Mat Pilates")).toHaveStyle({ fontSize: 14 });
     // A screen reader hears that this booking is the one replaced.
     expect(current.getByLabelText(/^.+, Mat Pilates, .+, Se reemplaza$/)).toBeOnTheScreen();
     expect(current.getByText("Se reemplaza").parent).toHaveStyle({
-      backgroundColor: "#FFFBFB",
-      borderColor: "#CDA697",
+      backgroundColor: "#FFFDFA",
+      borderColor: "#C8A09D",
       borderRadius: 8,
       minHeight: 24,
     });

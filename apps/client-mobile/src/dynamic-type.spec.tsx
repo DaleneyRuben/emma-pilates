@@ -40,7 +40,7 @@ describe("Dynamic Type on Client screens", () => {
     const style = StyleSheet.flatten(label.props.style);
 
     // Follow-up 285: `pastilla` carries its own line box, taller than the font.
-    expect(style.fontSize).toBe(12);
+    expect(style.fontSize).toBe(14);
     expect(style.lineHeight).toBeGreaterThan(12);
   });
 

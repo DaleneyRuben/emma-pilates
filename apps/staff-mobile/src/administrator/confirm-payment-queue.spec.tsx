@@ -139,8 +139,8 @@ describe("Confirmar pago, one payment after another", () => {
     expect(screen.queryByText("Por revisar")).toBeNull();
     expect(screen.queryByText("2 pagos")).toBeNull();
     expect(screen.getByText("Bs 1.340")).toHaveStyle({
-      fontFamily: "Lora_500Medium",
-      fontSize: 34,
+      fontFamily: "Oranienbaum_400Regular",
+      fontSize: 38,
     });
     // §4 and S10: one detail line, the short time.
     const detail = screen.getByText("Paquete de 8 clases · ayer, 19:40");
@@ -161,7 +161,7 @@ describe("Confirmar pago, one payment after another", () => {
     expect(screen.getByRole("button", { name: "Volver a Pagos" })).toBeOnTheScreen();
     // E-D04: no state on the hero of a payment to confirm.
     expect(screen.queryByText("Pendiente")).toBeNull();
-    expect(screen.getByText("Bs 560")).toHaveStyle({ fontSize: 34 });
+    expect(screen.getByText("Bs 560")).toHaveStyle({ fontSize: 38 });
     expect(screen.getByText("Transferencia")).toBeOnTheScreen();
     expect(screen.getByText(/^Enviado el \S+ \d+ \S+ · 19:40$/)).toBeOnTheScreen();
     expect(screen.getByText("Comprobante")).toBeOnTheScreen();

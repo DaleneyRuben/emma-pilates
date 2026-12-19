@@ -127,7 +127,7 @@ export function ClientContactsScreen({ route }: { route: { params: ClientContact
 const styles = StyleSheet.create({
   disc: {
     alignItems: "center",
-    backgroundColor: colors.hairline,
+    backgroundColor: colors.secondaryTint,
     borderRadius: 20,
     height: 40,
     justifyContent: "center",

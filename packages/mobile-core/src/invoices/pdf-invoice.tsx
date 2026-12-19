@@ -311,7 +311,7 @@ const styles = StyleSheet.create({
   },
   // C17c's etiqueta: solid 600 under the white label, never see-through.
   pill: {
-    backgroundColor: colors.emphasis,
+    backgroundColor: colors.primary,
     borderRadius: radii.control,
     bottom: spacing.sm,
     height: 24,

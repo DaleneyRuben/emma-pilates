@@ -1,7 +1,7 @@
 import { render, within } from "@testing-library/react-native";
 
 import { ReceiptUploadingRow } from "./receipt-uploading-row";
-import { rosa } from "./tokens";
+
 import { textVariants } from "./type-scale";
 
 // Test session, #405 Android retest: the picked photo showed only near 80 %.
@@ -28,8 +28,8 @@ describe("ReceiptUploadingRow", () => {
       </>,
     );
 
-    expect(screen.getByTestId("preparing-disc")).toHaveStyle({ backgroundColor: rosa[100] });
-    expect(screen.getByTestId("soft-disc")).toHaveStyle({ backgroundColor: rosa[50] });
+    expect(screen.getByTestId("preparing-disc")).toHaveStyle({ backgroundColor: "#EFE1DD" });
+    expect(screen.getByTestId("soft-disc")).toHaveStyle({ backgroundColor: "#FAF7F2" });
   });
 
   // C10u keeps the percent at the row's end in titulo-fila.

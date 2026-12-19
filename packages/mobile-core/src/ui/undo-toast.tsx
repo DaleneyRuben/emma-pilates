@@ -122,7 +122,7 @@ const styles = StyleSheet.create({
   toast: {
     ...shadows.hero,
     alignItems: "center",
-    backgroundColor: colors.emphasis,
+    backgroundColor: colors.primary,
     borderRadius: radii.button,
     flexDirection: "row",
     gap: spacing.smLg,

@@ -97,7 +97,7 @@ export function SubscriptionHero({
         style={styles.figure}
       />
       <View style={styles.between}>
-        <Text style={styles.name} tone="onDark" variant="titulo-seccion">
+        <Text style={styles.name} tone="onRose" variant="titulo-seccion">
           {name}
         </Text>
         {paused ? (
@@ -113,10 +113,10 @@ export function SubscriptionHero({
           <PlanRing left={left} of={of} />
         </View>
         <View style={styles.countText}>
-          <Text tone="onDark" variant="titulo-fila">
+          <Text tone="onRose" variant="titulo-fila">
             {label}
           </Text>
-          <Text tone="onDark" variant="compacto">
+          <Text tone="onRose" variant="compacto">
             {detail}
           </Text>
         </View>

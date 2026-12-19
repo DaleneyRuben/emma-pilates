@@ -87,13 +87,13 @@ describe("Client email change", () => {
     // C22b (Rosa Emma): the pending notice is the soft 50 inset with its
     // 1 pt 200 rule, inside the fields' white card.
     expect(screen.getByLabelText("Cambio de correo pendiente")).toHaveStyle({
-      backgroundColor: "#FEF6F2",
-      borderColor: "#E7CCBF",
+      backgroundColor: "#EFE1DD",
+      borderColor: "#DABDB8",
       borderWidth: 1,
     });
     expect(screen.getByText("Revisa tu correo nuevo")).toHaveStyle({
-      color: "#93615D",
-      fontFamily: "WorkSans_600SemiBold",
+      color: "#4A4A4A",
+      fontFamily: "FiraSans_500Medium",
     });
     expect(screen.getByText("Reenviar correo")).toHaveStyle({ color: "#93615D" });
     // The card sits under the fields: the keyboard must not hide it.

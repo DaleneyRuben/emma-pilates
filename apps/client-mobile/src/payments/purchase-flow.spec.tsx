@@ -284,6 +284,6 @@ describe("Client purchase flow", () => {
     expect(screen.getByRole("button", { name: "Subir otro comprobante" })).toBeOnTheScreen();
     expect(
       screen.getByTestId("payment-status-icon-alert", { includeHiddenElements: true }),
-    ).toHaveProp("stroke", "#93615D");
+    ).toHaveProp("stroke", "#4A4A4A");
   });
 });

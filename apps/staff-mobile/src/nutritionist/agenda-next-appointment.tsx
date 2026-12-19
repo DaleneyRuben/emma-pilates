@@ -72,11 +72,11 @@ export function NextAppointment({
             <Text variant="etiqueta">Sin marcar</Text>
           </View>
         ) : (
-          <Text tone="onDark" variant="etiqueta">
+          <Text tone="onRose" variant="etiqueta">
             {started ? "En curso" : "Próxima cita"}
           </Text>
         )}
-        <Text tone="onDark" variant="titulo-seccion">
+        <Text tone="onRose" variant="titulo-seccion">
           {unmarked ? unmarkedEvaluationTitle(entry) : nextAppointmentTitle(entry, today)}
         </Text>
         <View style={styles.client}>
@@ -86,17 +86,17 @@ export function NextAppointment({
             </Text>
           </View>
           <View style={styles.who}>
-            <Text tone="onDark" variant="titulo-fila">
+            <Text tone="onRose" variant="titulo-fila">
               {entry.clientName}
             </Text>
-            <Text tone="onDark" variant="secundario">
+            <Text tone="onRose" variant="secundario">
               {nextAppointmentDetail(entry)}
             </Text>
           </View>
         </View>
       </View>
       {unmarked ? null : href === null ? (
-        <Text tone="onDark" variant="secundario">
+        <Text tone="onRose" variant="secundario">
           {missingWhatsAppNote(entry)}
         </Text>
       ) : (

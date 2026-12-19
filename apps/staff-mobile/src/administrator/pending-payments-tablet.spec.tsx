@@ -88,7 +88,9 @@ describe("Pagos pendientes on a tablet", () => {
       backgroundColor: "#93615D",
     });
     // Rule 19: the list's total is the hero; the review's amount is a white card.
-    expect(detail().getByTestId("review-amount-card")).toHaveStyle({ backgroundColor: "#FFFBFB" });
+    expect(detail().getByTestId("review-amount-card")).toHaveStyle({
+      backgroundColor: "transparent",
+    });
     // Beside the list the review has no way back of its own.
     expect(detail().queryByRole("button", { name: /^Volver/ })).toBeNull();
 

@@ -11,14 +11,18 @@ import { brand, rosa } from "./tokens";
  * back to the system font, so no style sets `fontWeight`.
  */
 export const typeFaces = {
-  serif: "Lora_500Medium",
-  regular: "WorkSans_400Regular",
+  /** Brand Book 1.7.0 (344j): Oranienbaum, for titles from 30 px up. */
+  display: "Oranienbaum_400Regular",
+  /** Crimson Pro SemiBold: section, card and list titles under 30 px. */
+  serif: "CrimsonPro_600SemiBold",
+  regular: "FiraSans_400Regular",
   /** The example text of an empty field: the same ink, in italic. */
-  italic: "WorkSans_400Regular_Italic",
-  /** The closed tabs' labels (redesign, `pestana`). */
-  medium: "WorkSans_500Medium",
-  semibold: "WorkSans_600SemiBold",
-  bold: "WorkSans_700Bold",
+  italic: "FiraSans_400Regular_Italic",
+  /** Row titles, strong compact text and the closed tabs' labels. */
+  medium: "FiraSans_500Medium",
+  semibold: "FiraSans_600SemiBold",
+  /** The primary button's label only (344j). */
+  bold: "FiraSans_700Bold",
 } as const;
 
 type FaceName = (typeof typeFaces)[keyof typeof typeFaces];
@@ -38,49 +42,55 @@ function face(fontFamily: FaceName, fontSize: number, ratio: number) {
   return { fontFamily, fontSize, lineHeight: Math.round(fontSize * ratio) };
 }
 
-const underline = { textDecorationLine: "underline" as const };
-
 export const textVariants = {
-  "titulo-pagina": face(typeFaces.serif, 30, 1.1),
+  "titulo-pagina": face(typeFaces.display, 34, 1.1),
   /** Redesign (option 3): the hour, the first thing read on a class or booking. */
   // Audit: proportional figures, as the kit draws them; tabular ones spread Lora's digits.
-  "hora-grande": face(typeFaces.serif, 48, 1),
-  "titulo-seccion": face(typeFaces.serif, 24, 1.15),
-  "titulo-bloque": face(typeFaces.serif, 22, 1.2),
+  "hora-grande": face(typeFaces.display, 54, 1),
+  "titulo-seccion": face(typeFaces.serif, 26, 1.15),
+  "titulo-bloque": face(typeFaces.serif, 24, 1.2),
   /** Redesign: a section's title over a list. */
-  "titulo-lista": face(typeFaces.serif, 18, 1.2),
-  "cifra-grande": face(typeFaces.serif, 34, 1.1),
-  cifra: face(typeFaces.serif, 24, 1.2),
-  destacado: face(typeFaces.bold, 19, 1.3),
-  "titulo-fila": face(typeFaces.semibold, 16, 1.35),
-  boton: face(typeFaces.bold, 16, 1),
-  "boton-chico": face(typeFaces.bold, 14, 1),
+  "titulo-lista": face(typeFaces.serif, 20, 1.2),
+  "cifra-grande": face(typeFaces.display, 38, 1.1),
+  /** The referral code (344p): Crimson Pro SemiBold, 34 / 30 / 28 by length. */
+  "codigo-34": face(typeFaces.serif, 34, 1.15),
+  "codigo-30": face(typeFaces.serif, 30, 1.15),
+  "codigo-28": face(typeFaces.serif, 28, 1.15),
+  cifra: face(typeFaces.serif, 26, 1.2),
+  destacado: face(typeFaces.semibold, 19, 1.3),
+  "titulo-fila": face(typeFaces.medium, 16, 1.35),
+  boton: face(typeFaces.bold, 19, 1),
+  "boton-chico": face(typeFaces.semibold, 14, 1),
+  /** The large outlined button's label (open question 7). */
+  "boton-contorno": face(typeFaces.semibold, 16, 1),
   cuerpo: face(typeFaces.regular, 15, 1.5),
   compacto: face(typeFaces.regular, 14, 1.45),
   /** A field's label: the one weight variant outside the table. */
-  "compacto-600": face(typeFaces.semibold, 14, 1.45),
-  secundario: face(typeFaces.regular, 13, 1.45),
+  "compacto-600": face(typeFaces.medium, 14, 1.45),
+  secundario: face(typeFaces.regular, 14, 1.5),
   etiqueta: {
-    ...face(typeFaces.bold, 12, 1.2),
-    letterSpacing: 1.44,
+    ...face(typeFaces.semibold, 14, 1.2),
+    letterSpacing: 1.4,
     textTransform: "uppercase" as const,
   },
-  pastilla: face(typeFaces.bold, 12, 1.2),
+  pastilla: face(typeFaces.semibold, 12, 1.2),
   /** Redesign: a closed tab's label in the floating tab bar. */
-  pestana: face(typeFaces.medium, 12, 1.2),
+  pestana: face(typeFaces.medium, 14, 1.2),
+  /** The open tab's label: Rosa profundo, no disc (344j). */
+  "pestana-activa": face(typeFaces.semibold, 14, 1.2),
   /** A link standing on its own, such as «Volver» or «Ver horario». */
-  enlace: { ...face(typeFaces.bold, 14, 1.45), ...underline },
+  enlace: face(typeFaces.semibold, 14, 1.45),
   /** A link inside a `cuerpo` sentence: the sentence's size, bold, underlined. */
-  "enlace-cuerpo": { ...face(typeFaces.bold, 15, 1.5), ...underline },
+  "enlace-cuerpo": face(typeFaces.semibold, 15, 1.5),
   /** A link inside a `secundario` line or a row. */
-  "enlace-secundario": { ...face(typeFaces.bold, 13, 1.45), ...underline },
+  "enlace-secundario": face(typeFaces.semibold, 14, 1.45),
   /**
    * Perfil's footer on Fondo, in `texto-pie` (follow-up 293): an exception to
    * the scale that appears nowhere else.
    */
-  pie: face(typeFaces.regular, 12, 1.5),
+  pie: face(typeFaces.regular, 14, 1.6),
   /** A footer link: the same regular weight, underlined. */
-  "enlace-pie": { ...face(typeFaces.regular, 12, 1.5), ...underline },
+  "enlace-pie": face(typeFaces.semibold, 14, 1.6),
 } satisfies Record<string, TextVariantStyle>;
 
 export type TextVariant = keyof typeof textVariants;
@@ -102,8 +112,16 @@ export const largeTextVariants: readonly TextVariant[] = [
 
 /** One ink, and white on 600 (rule 5: never transparent). */
 export const textTones = {
-  ink: rosa[600],
+  /** Brand Book 1.7.0: Plomo #4A4A4A for all text on Marfil and white pieces. */
+  ink: brand.plomo,
+  /** The primary button's label (344d): #FFFFFF on Rosa profundo. */
+  button: brand.buttonLabel,
+  /** Text on Rosa profundo pieces (selected chips, counters, toasts). */
   onDark: brand.white,
+  /** Text, icons and links on Rosa empolvado cards (344l): rosa cacao. */
+  onRose: brand.cacao,
+  /** Links on Marfil (344j): Rosa profundo, no underline. */
+  link: rosa[600],
   /** «Cerrar sesión» on white only (follow-up 292). */
   destructivo: brand.destructivo,
   /** Perfil's footer on Fondo, with `pie` and `enlace-pie` only (follow-up 293). */

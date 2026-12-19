@@ -24,29 +24,29 @@ describe("SessionCard", () => {
 
     const card = screen.getByRole("button", { name: "Reformer Pilates 07:00 – 07:50" });
     expect(card).toHaveStyle({
-      backgroundColor: "#FFFBFB",
-      borderRadius: 20,
+      backgroundColor: "transparent",
+      borderRadius: 0,
       gap: 12,
       padding: 18,
     });
     // Follow-up 285: the time in cifra, the class in titulo-fila.
     expect(screen.getByText("07:00 – 07:50")).toHaveStyle({
-      color: "#93615D",
-      fontFamily: "Lora_500Medium",
-      fontSize: 24,
+      color: "#4A4A4A",
+      fontFamily: "CrimsonPro_600SemiBold",
+      fontSize: 26,
     });
     expect(screen.getByText("Reformer Pilates")).toHaveStyle({
-      color: "#93615D",
-      fontFamily: "WorkSans_600SemiBold",
+      color: "#4A4A4A",
+      fontFamily: "FiraSans_500Medium",
       fontSize: 16,
     });
     expect(screen.getByText("3 cupos")).toBeOnTheScreen();
-    expect(screen.getByText("Emma Vargas")).toHaveStyle({ color: "#93615D", fontSize: 13 });
+    expect(screen.getByText("Emma Vargas")).toHaveStyle({ color: "#4A4A4A", fontSize: 14 });
     expect(screen.getByTestId("glyph-person", hidden)).toHaveProp("width", 17);
     const footer = screen.getByTestId("card-footer");
-    expect(footer).toHaveStyle({ borderTopColor: "#E7CCBF", paddingTop: 12 });
+    expect(footer).toHaveStyle({ borderTopColor: "#DABDB8", paddingTop: 12 });
     const chevron = screen.getByTestId("chevron", hidden);
-    expect(chevron).toHaveProp("stroke", "#93615D");
+    expect(chevron).toHaveProp("stroke", "#4A4A4A");
     expect(chevron).toHaveProp("width", 19);
 
     fireEvent.press(card);
@@ -73,9 +73,9 @@ describe("SessionCard", () => {
     expect(card).toHaveProp("accessibilityState", { selected: true });
     expect(screen.queryByTestId("chevron", hidden)).toBeNull();
     const footer = screen.getByTestId("card-footer");
-    expect(footer).toHaveStyle({ borderTopColor: "#E7CCBF", paddingTop: 12 });
+    expect(footer).toHaveStyle({ borderTopColor: "#DABDB8", paddingTop: 12 });
     expect(screen.getByText("3 cupos")).toBeOnTheScreen();
-    expect(screen.getByText("Emma Vargas")).toHaveStyle({ color: "#93615D", fontSize: 13 });
+    expect(screen.getByText("Emma Vargas")).toHaveStyle({ color: "#4A4A4A", fontSize: 14 });
   });
 });
 

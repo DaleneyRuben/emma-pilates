@@ -54,14 +54,14 @@ describe("BrandToast", () => {
     // C05g (`aviso-breve`): a white titulo-fila over a white compacto note.
     expect(screen.getByText("Reserva confirmada")).toHaveStyle({
       ...textVariants["titulo-fila"],
-      color: "#FFFBFB",
+      color: "#FFFDFA",
     });
     expect(screen.getByText("Te quedan 9 clases en tu plan")).toHaveStyle({
       ...textVariants.compacto,
-      color: "#FFFBFB",
+      color: "#FFFDFA",
     });
     const check = screen.getByTestId("glyph-check", hidden);
-    expect(check).toHaveProp("stroke", "#FFFBFB");
+    expect(check).toHaveProp("stroke", "#FFFDFA");
     expect(check).toHaveProp("width", 20);
   });
 
@@ -80,7 +80,7 @@ describe("BrandToast", () => {
 
     const close = screen.getByRole("button", { name: "Cerrar aviso" });
     expect(close).toHaveStyle({ height: 44, width: 44 });
-    expect(screen.getByTestId("glyph-cross", hidden)).toHaveProp("stroke", "#FFFBFB");
+    expect(screen.getByTestId("glyph-cross", hidden)).toHaveProp("stroke", "#FFFDFA");
     await fireEvent.press(close);
     expect(onClose).toHaveBeenCalledTimes(1);
     expect(screen.queryByTestId("glyph-check", hidden)).toBeOnTheScreen();

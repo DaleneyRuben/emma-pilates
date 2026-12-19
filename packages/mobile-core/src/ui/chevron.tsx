@@ -13,11 +13,14 @@ const tones = {
   // Texto tenue: the «Sucursal:» picker of 03, S07, and S13.
   muted: colors.textMuted,
   // Palo de rosa: every tappable card and list row (02, 16, S16…).
-  primary: colors.primary,
+  primary: colors.text,
   // Icono tenue: the Perfil menu rows of 18 and S23.
   quiet: colors.iconQuiet,
   // White, on the main card's link (redesign).
-  onDark: colors.onEmphasis,
+  onDark: colors.white,
+  onRose: colors.onEmphasis,
+  // A link's own arrow on Marfil (344j).
+  link: colors.primary,
 } as const;
 
 /** The frames' row chevron (MOB-041): 19 pt, stroke 1.3, hidden from screen readers. */

@@ -10,7 +10,7 @@ import {
 
 import { Glyph } from "./glyph";
 import { Text } from "./text";
-import { colors, rosa } from "./tokens";
+import { colors } from "./tokens";
 
 const removeActions = [{ name: "remove", label: "Borrar" }];
 const RemoveContext = createContext<(() => void) | null>(null);
@@ -123,8 +123,8 @@ export function SwipeToRemove({
 const styles = StyleSheet.create({
   action: {
     alignItems: "center",
-    backgroundColor: rosa[50],
-    borderLeftColor: rosa[200],
+    backgroundColor: colors.secondaryTint,
+    borderLeftColor: colors.borderSoft,
     borderLeftWidth: 1,
     bottom: 0,
     gap: 4,

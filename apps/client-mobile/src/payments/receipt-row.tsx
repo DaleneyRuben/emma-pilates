@@ -148,7 +148,7 @@ const styles = StyleSheet.create({
   // Redesign C10: the glyph on a 36 pt 100 disc.
   icon: {
     alignItems: "center",
-    backgroundColor: colors.hairline,
+    backgroundColor: colors.secondaryTint,
     borderRadius: 18,
     height: 36,
     justifyContent: "center",

@@ -70,7 +70,7 @@ describe("Client Session detail on a frozen day", () => {
   it("keeps the usual hero and drops the cancellation line", async () => {
     const { screen } = await openFrozen(classDay, classDay);
 
-    expect(screen.getByTestId("session-hero")).not.toHaveStyle({ backgroundColor: "#FFFBFB" });
+    expect(screen.getByTestId("session-hero")).not.toHaveStyle({ backgroundColor: "#FFFDFA" });
     expect(
       within(screen.getByTestId("session-fact-places")).getByText("3 lugares"),
     ).toBeOnTheScreen();

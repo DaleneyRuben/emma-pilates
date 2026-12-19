@@ -17,7 +17,7 @@ describe("NoticeRow", () => {
 
     expect(screen.getByTestId("notice")).toHaveStyle({
       alignItems: "flex-start",
-      backgroundColor: "#FFFBFB",
+      backgroundColor: "#FFFDFA",
       borderRadius: 14,
       flexDirection: "row",
       gap: 8,
@@ -26,11 +26,11 @@ describe("NoticeRow", () => {
     });
     expect(screen.queryByTestId("notice-row-disc", hidden)).toBeNull();
     const glyph = screen.getByTestId("glyph-alert", hidden);
-    expect(glyph).toHaveProp("stroke", "#93615D");
+    expect(glyph).toHaveProp("stroke", "#A04640");
     expect(glyph).toHaveProp("strokeWidth", 1.7);
     expect(glyph).toHaveProp("width", 18);
     expect(screen.getByText("Esto no se puede deshacer. La clase no tiene reservas.")).toHaveStyle({
-      color: "#93615D",
+      color: "#4A4A4A",
       flex: 1,
       fontSize: 14,
     });
@@ -50,7 +50,7 @@ describe("NoticeRow", () => {
 
     expect(screen.getByTestId("notice")).toHaveStyle({
       alignItems: "center",
-      borderColor: "#E7CCBF",
+      borderColor: "#DABDB8",
       borderWidth: 1,
       gap: 10,
       paddingHorizontal: 14,
@@ -60,7 +60,7 @@ describe("NoticeRow", () => {
     expect(glyph).toHaveProp("stroke", "#A04640");
     expect(glyph).toHaveProp("width", 20);
     expect(screen.getByText("Esto no se puede deshacer.")).toHaveStyle({
-      color: "#93615D",
+      color: "#4A4A4A",
       fontSize: 15,
     });
   });
@@ -86,7 +86,7 @@ describe("NoticeRow", () => {
     const screen = await render(<NoticeRow icon="tag" message="Tu primera es gratis." strong />);
 
     expect(screen.getByText("Tu primera es gratis.")).toHaveStyle({
-      fontFamily: "WorkSans_600SemiBold",
+      fontFamily: "FiraSans_500Medium",
       fontSize: 14,
     });
     expect(screen.getByTestId("glyph-tag", hidden)).toBeTruthy();
@@ -95,6 +95,6 @@ describe("NoticeRow", () => {
   it("fills rosa 50 on a white card when soft (C10q3)", async () => {
     const screen = await render(<NoticeRow icon="check" message="Listo." soft testID="notice" />);
 
-    expect(screen.getByTestId("notice")).toHaveStyle({ backgroundColor: "#FEF6F2" });
+    expect(screen.getByTestId("notice")).toHaveStyle({ backgroundColor: "#FAF7F2" });
   });
 });

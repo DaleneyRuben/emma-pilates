@@ -29,13 +29,13 @@ describe("PhonePromptSheet", () => {
     expect(sheet).toHaveStyle({ borderTopLeftRadius: 28, paddingHorizontal: 16, paddingTop: 12 });
     const inSheet = within(sheet);
     expect(inSheet.getByTestId("sheet-grabber")).toHaveStyle({
-      backgroundColor: "#DAB9AB",
+      backgroundColor: "#D8C9BB",
       height: 5,
       width: 36,
     });
     expect(inSheet.getByTestId("phone-prompt-disc")).toHaveStyle({
       alignSelf: "center",
-      backgroundColor: "#F9E7DF",
+      backgroundColor: "#EFE1DD",
       height: 56,
     });
     expect(inSheet.getByTestId("glyph-phone", hidden)).toHaveProp("width", 28);
@@ -46,7 +46,7 @@ describe("PhonePromptSheet", () => {
 
     expect(
       screen.getByRole("alert", { name: "No pudimos guardar tu celular. Inténtalo de nuevo." }),
-    ).toHaveStyle({ fontSize: 13 });
+    ).toHaveStyle({ fontSize: 14 });
   });
 
   // C02h2: «Revisa tu celular» says it with the field's error, no paragraph.

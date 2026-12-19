@@ -21,13 +21,13 @@ describe("UnreadCountPill", () => {
     const bar = await render(<UnreadCountPill count={3} ring testID="count" />);
     expect(bar.getByTestId("count", hidden)).toHaveStyle({
       backgroundColor: "#93615D",
-      borderColor: "#FFFBFB",
+      borderColor: "#FFFDFA",
       borderWidth: 2,
     });
 
     const open = await render(<UnreadCountPill count={3} inverted testID="open" />);
     expect(open.getByTestId("open", hidden)).toHaveStyle({
-      backgroundColor: "#FFFBFB",
+      backgroundColor: "#FFFDFA",
       borderColor: "#93615D",
       borderWidth: 1.5,
     });

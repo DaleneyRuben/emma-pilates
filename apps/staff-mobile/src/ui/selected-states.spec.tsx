@@ -9,7 +9,7 @@ import { FilterChips } from "./filter-chips";
 import { PersonRow } from "./person-row";
 
 const rosaProfundo = "#93615D";
-const crema = "#FFFBFB";
+const crema = "#FFFDFA";
 const noop = () => undefined;
 
 type Element = ReturnType<Awaited<ReturnType<typeof render>>["getByText"]>;
@@ -79,7 +79,7 @@ describe("Staff selected states", () => {
     expectSelected(screen.getByTestId("branch-a"), screen.getByText("Achumani"));
     expectUnselected(screen.getByTestId("branch-c"));
     expectTouchTarget(screen.getByTestId("branch-c"));
-    expect(screen.getByText("Sucursal")).toHaveStyle({ fontFamily: "WorkSans_700Bold" });
+    expect(screen.getByText("Sucursal")).toHaveStyle({ fontFamily: "FiraSans_600SemiBold" });
   });
 
   it("draws the chosen day and the «Otra» chip the same way", async () => {
@@ -102,7 +102,10 @@ describe("Staff selected states", () => {
     );
 
     expectSelected(screen.getByTestId("day-2026-10-08"), screen.getByText("Hoy"));
-    expect(screen.getByText("8")).toHaveStyle({ color: crema, fontFamily: "Lora_500Medium" });
+    expect(screen.getByText("8")).toHaveStyle({
+      color: crema,
+      fontFamily: "CrimsonPro_600SemiBold",
+    });
     expectUnselected(screen.getByTestId("day-2026-10-09"));
     expectUnselected(screen.getByTestId("other"));
     // No 11 pt hint text.

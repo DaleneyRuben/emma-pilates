@@ -290,7 +290,7 @@ function PaymentFacts({
   payment: PaymentReviewDto;
   pending: boolean;
 }) {
-  const tone = inPanel ? "ink" : "onDark";
+  const tone = inPanel ? "ink" : "onRose";
   const tag =
     payment.state === "voided"
       ? "Anulado"

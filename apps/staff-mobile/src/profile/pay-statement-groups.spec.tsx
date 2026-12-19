@@ -69,7 +69,7 @@ describe("Staff statement by concept", () => {
     const detail = within(screen.getByTestId("pay-statement"));
     const total = within(detail.getByTestId("pay-statement-total"));
     expect(total.getByText("Total")).toBeOnTheScreen();
-    expect(total.getByText("Bs 264,90")).toHaveStyle({ fontSize: 34 });
+    expect(total.getByText("Bs 264,90")).toHaveStyle({ fontSize: 38 });
     expect(
       total.getByText("Período en curso · administración lo revisa desde el mié 18 nov"),
     ).toBeOnTheScreen();

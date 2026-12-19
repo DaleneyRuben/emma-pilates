@@ -43,8 +43,8 @@ export function PrimaryButton({
   // Busy keeps the fill: a disabled look would read as unavailable, not as working.
   const greyed = disabled && !busy;
   const ending = tone === "error" || tone === "destructivo";
-  const onDark = tone === "onDark";
-  const quiet = ending || greyed || onDark;
+  // 1.7.0 (344n/344p): no white pieces on rose cards, so «onDark» is the solid button too.
+  const quiet = ending || greyed;
   const reason = greyed && disabledReason ? disabledReason : undefined;
   return (
     <Pressable
@@ -58,7 +58,6 @@ export function PrimaryButton({
         styles.button,
         size === "compact" && styles.compact,
         ending && styles.destructivo,
-        onDark && styles.onDark,
         greyed && styles.disabledButton,
       ]}
       testID={testID}
@@ -69,7 +68,7 @@ export function PrimaryButton({
         label={reason ?? label}
         spinnerColor={ending ? colors.destructivo : quiet ? colors.primary : colors.onPrimary}
         testID="primary-button-spinner"
-        tone={ending && !greyed ? "destructivo" : quiet ? "ink" : "onDark"}
+        tone={ending && !greyed ? "destructivo" : quiet ? "ink" : "button"}
       />
     </Pressable>
   );
@@ -100,5 +99,4 @@ const styles = StyleSheet.create({
     borderColor: colors.borderStrong,
     borderStyle: "dashed",
   },
-  onDark: { backgroundColor: colors.card, borderColor: colors.card },
 });

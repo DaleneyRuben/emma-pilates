@@ -30,8 +30,8 @@ describe("ActionBlock", () => {
     );
 
     expect(screen.getByTestId("actions")).toHaveStyle({
-      backgroundColor: "#FEF6F2",
-      borderTopColor: "#F9E7DF",
+      backgroundColor: "#FAF7F2",
+      borderTopColor: "#DABDB8",
       borderTopWidth: 1,
       gap: 8,
       paddingHorizontal: 16,

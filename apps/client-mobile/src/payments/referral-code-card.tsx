@@ -29,13 +29,13 @@ export function InactiveReferralCodeCard({
 }) {
   return (
     <View style={styles.card} testID="referral-code-card">
-      <Text tone="onDark" variant="etiqueta">
+      <Text tone="onRose" variant="etiqueta">
         Tu código
       </Text>
-      <Text selectable tone="onDark" variant="cifra-grande">
+      <Text selectable tone="onRose" variant="cifra-grande">
         {code}
       </Text>
-      <Text tone="onDark" variant="cuerpo">
+      <Text tone="onRose" variant="cuerpo">
         Se activa cuando compres un plan.
       </Text>
       <OnEmphasisButton label="Comprar un plan" onPress={onPurchase} wide />

@@ -3,7 +3,6 @@ import {
   Bone,
   colors,
   radii,
-  rosa,
   spacing,
   surfaces,
   tabletPageMargin,
@@ -195,8 +194,8 @@ const styles = StyleSheet.create({
     paddingRight: 44,
   },
   copy: { flex: 1, gap: spacing.xxs, minWidth: 0 },
-  dot: { backgroundColor: rosa[200], borderRadius: 3, height: 6, width: 6 },
-  dotOn: { backgroundColor: rosa[600], width: 16 },
+  dot: { backgroundColor: colors.skeleton, borderRadius: 3, height: 6, width: 6 },
+  dotOn: { backgroundColor: colors.primary, width: 16 },
   dots: { alignSelf: "center", flexDirection: "row", gap: spacing.smd },
   image: {
     backgroundColor: colors.primaryTint,

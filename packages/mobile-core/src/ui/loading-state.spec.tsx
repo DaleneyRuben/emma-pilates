@@ -32,7 +32,7 @@ describe("LoadingState", () => {
     const screen = await render(<LoadingState label="Cargando inicio" shape="main-card-list" />);
 
     expect(screen.getByTestId("skeleton-main-card")).toHaveStyle({
-      backgroundColor: "#E7CCBF",
+      backgroundColor: "#EFE1DD",
       borderRadius: 24,
     });
     expect(screen.getAllByTestId("skeleton-row")).toHaveLength(3);

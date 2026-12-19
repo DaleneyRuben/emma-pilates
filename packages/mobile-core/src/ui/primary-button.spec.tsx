@@ -56,7 +56,7 @@ describe("PrimaryButton palette B", () => {
 
     expect(screen.getByText("Reservar clase")).toHaveStyle({
       ...textVariants.boton,
-      color: "#FFFBFB",
+      color: "#FFFFFF",
     });
   });
 
@@ -68,7 +68,7 @@ describe("PrimaryButton palette B", () => {
       const screen = await render(<PrimaryButton label="Sí, cancelar" tone={tone} />);
 
       expect(screen.getByRole("button", { name: "Sí, cancelar" })).toHaveStyle({
-        backgroundColor: "#FFFBFB",
+        backgroundColor: "#FFFDFA",
         borderColor: "#A04640",
         borderWidth: 1.5,
       });
@@ -85,15 +85,15 @@ describe("PrimaryButton palette B", () => {
 
     const button = screen.getByRole("button", { name: "Reservar clase" });
     expect(button).toHaveStyle({
-      backgroundColor: "#FFFBFB",
-      borderColor: "#CDA697",
+      backgroundColor: "#FFFDFA",
+      borderColor: "#C8A09D",
       borderStyle: "dashed",
       borderWidth: 1.5,
     });
     expect(button).toHaveProp("accessibilityHint", "Sin clases en tu plan");
     expect(within(button).getByText("Sin clases en tu plan")).toHaveStyle({
       ...textVariants.boton,
-      color: "#93615D",
+      color: "#4A4A4A",
     });
     expect(screen.queryByText("Reservar clase")).toBeNull();
     expect(screen.getAllByText("Sin clases en tu plan")).toHaveLength(1);
@@ -142,10 +142,10 @@ describe("PrimaryButton on a dark ground", () => {
     const screen = await render(<PrimaryButton label="Descargar" tone="onDark" />);
 
     expect(screen.getByRole("button", { name: "Descargar" })).toHaveStyle({
-      backgroundColor: "#FFFBFB",
-      borderColor: "#FFFBFB",
+      backgroundColor: "#93615D",
+      borderColor: "#93615D",
     });
-    expect(screen.getByText("Descargar")).toHaveStyle({ color: "#93615D" });
+    expect(screen.getByText("Descargar")).toHaveStyle({ color: "#FFFFFF" });
   });
 });
 

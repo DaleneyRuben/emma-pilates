@@ -19,11 +19,11 @@ export function PaySummaryCard({ summary }: { summary: PaySummary }) {
         eyebrow={summary.eyebrow}
         testID="pay-summary"
       >
-        <Text tone="onDark" variant="cifra-grande">
+        <Text tone="onRose" variant="cifra-grande">
           {formatMoney(summary.centavos)}
         </Text>
         {summary.note === null ? null : (
-          <Text tone="onDark" variant="cuerpo">
+          <Text tone="onRose" variant="cuerpo">
             {summary.note}
           </Text>
         )}

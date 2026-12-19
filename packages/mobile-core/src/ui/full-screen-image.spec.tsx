@@ -4,7 +4,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { FullScreenImage } from "./full-screen-image";
 import { Text } from "./text";
-import { colors, radii, rosa } from "./tokens";
+import { colors, radii } from "./tokens";
 import { textVariants } from "./type-scale";
 
 // The viewer's own provider starts from its parent's metrics, as in the app.
@@ -77,14 +77,13 @@ describe("FullScreenImage", () => {
     );
 
     expect(screen.getByTestId("full-screen-image-page")).toHaveStyle({
-      backgroundColor: rosa[50],
+      backgroundColor: "#EFE1DD",
     });
     const card = screen.getByTestId("full-screen-image-card");
     expect(card).toHaveStyle({
-      backgroundColor: colors.card,
-      borderColor: rosa[100],
-      borderRadius: 20,
-      borderWidth: 1,
+      backgroundColor: "transparent",
+      borderColor: "#DABDB8",
+      borderRadius: 0,
       maxWidth: 480,
       padding: 16,
     });

@@ -120,12 +120,12 @@ describe("Client class list rows", () => {
     expect(screen.queryByTestId("branch-picker-chevron", hidden)).toBeNull();
 
     expect(screen.getByTestId("browse-session-group")).toHaveStyle({
-      backgroundColor: "#FFFBFB",
-      borderRadius: 20,
+      backgroundColor: "transparent",
+      borderRadius: 0,
     });
     expect(cards[0].getByText("Reformer Pilates")).toHaveStyle(textVariants["compacto-600"]);
     expect(cards[0].getByText("Emma Vargas · 50 min")).toHaveStyle({
-      color: "#93615D",
+      color: "#4A4A4A",
       ...textVariants.secundario,
     });
     // Audit row 37 (rule 30): at a large text size the trainer line takes a
@@ -168,7 +168,7 @@ describe("Client class list rows", () => {
     expect(cards[0].queryByTestId("seat-pill")).toBeNull();
     // Owner decision 3: the free places in words, a label for a full class.
     expect(cards[0].getByText("3 lugares")).toHaveStyle({
-      color: "#93615D",
+      color: "#4A4A4A",
       ...textVariants["compacto-600"],
     });
     expect(cards[1].getByText("Llena")).toBeOnTheScreen();

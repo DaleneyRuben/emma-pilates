@@ -47,8 +47,8 @@ describe("MistakeReported", () => {
     expect(screen.getByText("Avisaste a administración hoy, 10:15")).toBeOnTheScreen();
     expect(screen.getByText("«Cobré el plan de 8 clases y era el de 4.»")).toBeOnTheScreen();
     expect(screen.getByTestId("sale-mistake-reported")).toHaveStyle({
-      backgroundColor: "#FEF6F2",
-      borderColor: "#E7CCBF",
+      backgroundColor: "#FAF7F2",
+      borderColor: "#DABDB8",
     });
   });
 

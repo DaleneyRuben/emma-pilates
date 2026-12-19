@@ -61,7 +61,7 @@ describe("«Crea tu cuenta» and a code on the clipboard", () => {
     const disc = screen.getByTestId("confirmation-sheet-disc", hidden);
     // Audit CA-14 (C01b8): a 56 pt rosa 100 disc around a 28 pt gift.
     expect(disc).toHaveStyle({
-      backgroundColor: "#F9E7DF",
+      backgroundColor: "#EFE1DD",
       borderRadius: 28,
       height: 56,
       width: 56,

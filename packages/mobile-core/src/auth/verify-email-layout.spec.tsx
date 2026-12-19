@@ -36,9 +36,9 @@ describe("VerifyEmailScreen layout", () => {
     expect(band.queryByTestId("status-disc", hidden)).toBeNull();
     expect(band.getByRole("header", { name: "No pudimos verificar tu enlace" })).toBeOnTheScreen();
     const card = screen.getByTestId("status-card");
-    expect(card).toHaveStyle({ alignItems: "flex-start", backgroundColor: "#FFFBFB", gap: 10 });
+    expect(card).toHaveStyle({ alignItems: "flex-start", backgroundColor: "transparent", gap: 10 });
     const disc = within(card).getByTestId("status-disc", hidden);
-    expect(disc).toHaveStyle({ backgroundColor: "#F9E7DF", height: 56 });
+    expect(disc).toHaveStyle({ backgroundColor: "#EFE1DD", height: 56 });
     expect(StyleSheet.flatten(disc.props.style)).not.toHaveProperty("boxShadow");
     const footer = within(screen.getByTestId("status-actions"));
     expect(footer.getByRole("button", { name: "Reintentar" })).toBeOnTheScreen();
@@ -63,6 +63,6 @@ describe("VerifyEmailScreen layout", () => {
     await waitFor(() => expect(screen.getByText("Correo verificado")).toBeOnTheScreen());
     expect(
       within(screen.getByTestId("screen-header")).getByTestId("status-disc", hidden),
-    ).toHaveStyle({ backgroundColor: "#FFFBFB", height: 64, width: 64 });
+    ).toHaveStyle({ backgroundColor: "#FFFDFA", height: 64, width: 64 });
   });
 });

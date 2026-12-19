@@ -22,9 +22,9 @@ describe("HomeTile", () => {
 
     const tile = screen.getByRole("button", { name: "Caja de hoy, Bs 850, Sin cerrar, Esperado" });
     expect(tile).toHaveStyle({ minHeight: 148 });
-    expect(screen.getByTestId("home-tile-figure")).toHaveStyle({ fontSize: 24 });
+    expect(screen.getByTestId("home-tile-figure")).toHaveStyle({ fontSize: 26 });
     expect(screen.getByText("Caja de hoy")).toHaveStyle({ fontSize: 14 });
-    expect(screen.getByText("Esperado")).toHaveStyle({ fontSize: 12 });
+    expect(screen.getByText("Esperado")).toHaveStyle({ fontSize: 14 });
     expect(screen.getByTestId("cash-close-entry-pill")).toHaveTextContent("Sin cerrar");
     await fireEvent.press(tile);
     expect(onPress).toHaveBeenCalled();

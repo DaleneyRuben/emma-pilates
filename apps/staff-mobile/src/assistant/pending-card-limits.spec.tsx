@@ -102,7 +102,7 @@ describe("S06's pending cards under an email limit (MOB-037)", () => {
     // Audit SB-11 (E-C12a): inside the card the offer is a 44 pt outline.
     expect(send).toHaveStyle({
       backgroundColor: colors.card,
-      borderColor: colors.primary,
+      borderColor: "#4A4A4A",
       borderWidth: 1.5,
       minHeight: 44,
     });
@@ -166,8 +166,8 @@ describe("S06's pending cards under an email limit (MOB-037)", () => {
 
     // E-C12: a white card, never the amber block.
     expect(screen.getByTestId("pending-card")).toHaveStyle({
-      backgroundColor: "#FFFBFB",
-      borderRadius: 20,
+      backgroundColor: "transparent",
+      borderRadius: 0,
     });
     expect(title).toHaveStyle({ fontSize: 16 });
   });

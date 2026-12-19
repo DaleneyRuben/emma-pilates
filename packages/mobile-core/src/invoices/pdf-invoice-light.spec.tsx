@@ -4,7 +4,7 @@ import { Dimensions, StyleSheet } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { PrimaryButton } from "../ui/primary-button";
-import { colors, shadows } from "../ui/tokens";
+import { colors } from "../ui/tokens";
 import { PdfInvoice } from "./pdf-invoice";
 
 /** A PNG header for an A4 page 1400 × 1980 (only the IHDR size is read). */
@@ -73,7 +73,6 @@ describe("the light invoice viewer", () => {
       borderColor: colors.borderStrong,
       borderRadius: 8,
       borderWidth: 1,
-      boxShadow: shadows.card.boxShadow,
     });
     expect(styleOf(screen.getByText("Factura · 1 de 2"))).toMatchObject({ color: colors.text });
     expect(

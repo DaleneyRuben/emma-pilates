@@ -58,10 +58,10 @@ describe("UndoToast with an action", () => {
     );
     expect(screen.getByTestId("glyph-phone", hidden)).toHaveProp("width", 20);
     expect(screen.getByRole("button", { name: "Anotar" })).toHaveStyle({
-      backgroundColor: "#FFFBFB",
+      backgroundColor: "#FFFDFA",
       minHeight: 44,
     });
-    expect(screen.getByText("Anotar")).toHaveStyle({ color: "#93615D" });
+    expect(screen.getByText("Anotar")).toHaveStyle({ color: "#4A4A4A" });
     await fireEvent.press(screen.getByRole("button", { name: "Anotar" }));
     expect(onAction).toHaveBeenCalledTimes(1);
 

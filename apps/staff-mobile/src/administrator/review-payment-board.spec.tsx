@@ -86,12 +86,12 @@ describe("Confirmar pago as the board draws it", () => {
     ).toBeGreaterThan(1);
     // E-D04: «Podrás subir la factura…» is gone.
     expect(screen.queryByText(/^Podrás subir la factura/)).toBeNull();
-    expect(screen.getByTestId("review-actions")).toHaveStyle({ backgroundColor: "#FEF6F2" });
+    expect(screen.getByTestId("review-actions")).toHaveStyle({ backgroundColor: "#FAF7F2" });
 
     expect(screen.queryByText("Total")).toBeNull();
     await fireEvent.press(screen.getByRole("button", { name: "Ver desglose" }));
     expect(within(screen.getByText("Total").parent!).getByText("Bs 560")).toHaveStyle({
-      fontFamily: "WorkSans_600SemiBold",
+      fontFamily: "FiraSans_500Medium",
     });
   });
 });

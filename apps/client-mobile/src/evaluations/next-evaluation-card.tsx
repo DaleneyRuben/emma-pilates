@@ -63,7 +63,7 @@ function BlockButton({
 }
 
 /** «Cancelar» as an underlined link beside «Cambiar fecha» (C13e). */
-function CancelLink({ onPress, tone }: { onPress: () => void; tone: "ink" | "onDark" }) {
+function CancelLink({ onPress, tone }: { onPress: () => void; tone: "ink" | "onRose" }) {
   return (
     <Pressable
       accessibilityLabel="Cancelar evaluación"
@@ -136,7 +136,7 @@ export function NextEvaluationCard({
   const today = boliviaCivilDate(new Date(shownAt));
   const showActions = !moving && (state.needsReceipt || state.canMove || state.canCancel);
   // White on the 600 hero; ink on a later appointment's white card.
-  const tone = secondary ? "ink" : "onDark";
+  const tone = secondary ? "ink" : "onRose";
   return (
     <View style={styles.wrapper}>
       <View

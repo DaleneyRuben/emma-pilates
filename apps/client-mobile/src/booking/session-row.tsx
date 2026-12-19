@@ -2,10 +2,10 @@ import {
   Chevron,
   ClassThumb,
   formatStartTime,
-  rosa,
   spacing,
   StatePill,
   Text,
+  colors,
 } from "@pilates/mobile-core";
 import { Pressable, StyleSheet, View } from "react-native";
 
@@ -96,7 +96,7 @@ export function SessionRow({
 
 const styles = StyleSheet.create({
   endPill: { alignSelf: "center" },
-  pressed: { backgroundColor: rosa[50] },
+  pressed: { backgroundColor: colors.secondaryTint },
   row: {
     alignItems: "center",
     flexDirection: "row",
@@ -105,6 +105,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.smLg,
   },
-  selected: { backgroundColor: rosa[600] },
+  selected: { backgroundColor: colors.primary },
   texts: { flex: 1, gap: 1, minWidth: 0 },
 });

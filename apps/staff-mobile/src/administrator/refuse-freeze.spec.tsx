@@ -64,16 +64,16 @@ describe("reviewing and refusing a freeze", () => {
     const { screen } = await openReview();
 
     const hero = screen.getByTestId("freeze-review-hero");
-    expect(hero).toHaveStyle({ backgroundColor: "#93615D" });
+    expect(hero).toHaveStyle({ backgroundColor: "#DABDB8" });
     const inHero = within(hero);
-    expect(inHero.getByText("LF")).toHaveStyle({ color: "#93615D" });
+    expect(inHero.getByText("LF")).toHaveStyle({ color: "#4A4A4A" });
     expect(inHero.getByText("Lucía Fernández")).toHaveStyle({
       ...textVariants.cifra,
-      color: "#FFFBFB",
+      color: "#6A4643",
     });
     expect(inHero.getByText("Pide congelar del lun 9 al dom 15 nov (7 días)")).toHaveStyle({
       ...textVariants.compacto,
-      color: "#FFFBFB",
+      color: "#6A4643",
     });
     const data = within(screen.getByTestId("freeze-review-data"));
     expect(data.getByText("Plan")).toHaveStyle(textVariants.compacto);
@@ -95,8 +95,8 @@ describe("reviewing and refusing a freeze", () => {
     expect(screen.getByText("Lucía podrá pedir otro congelamiento.")).toBeOnTheScreen();
     // Rosa Emma (E-D11): a white card with the soft shadow.
     expect(screen.getByTestId("refuse-freeze-notice")).toHaveStyle({
-      backgroundColor: "#FFFBFB",
-      borderRadius: 20,
+      backgroundColor: "transparent",
+      borderRadius: 0,
     });
     const send = screen.getByRole("button", { name: "Rechazar y avisar a Lucía" });
     expect(send).toBeDisabled();
@@ -110,7 +110,7 @@ describe("reviewing and refusing a freeze", () => {
     );
     // Audit SC-01 (E-D11, decision 10): enabled, it is the Destructivo outline.
     expect(screen.getByRole("button", { name: "Rechazar y avisar a Lucía" })).toHaveStyle({
-      backgroundColor: "#FFFBFB",
+      backgroundColor: "#FFFDFA",
       borderColor: "#A04640",
     });
     await fireEvent.press(screen.getByRole("button", { name: "Rechazar y avisar a Lucía" }));

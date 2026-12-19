@@ -34,6 +34,9 @@ const initialsVariants = new Set<TextVariant>([
 /** White text belongs on 600 and 500; ink never sits on them (contrast). */
 const darkGrounds = new Set<string>([rosa[500], rosa[600]]);
 const lightGrounds = new Set<string>([
+  brand.marfil,
+  brand.tint,
+  brand.rosaEmpolvado,
   rosa[50],
   rosa[100],
   rosa[200],
@@ -104,25 +107,25 @@ function auditText(node: RenderedNode, ground: string | undefined, opacity: numb
     if (style.color === textTones.ink && darkGrounds.has(ground)) {
       problems.push(`${label} is ink on ${ground}`);
     }
+    // 344l: on Rosa empolvado, text is rosa cacao, never Plomo.
+    if (style.color === textTones.ink && ground === brand.rosaEmpolvado) {
+      problems.push(`${label} is Plomo on Rosa empolvado`);
+    }
     // Follow-up 292: Destructivo reads only on white and the light grounds.
     if (style.color === textTones.destructivo && darkGrounds.has(ground)) {
       problems.push(`${label} is destructivo on ${ground}`);
     }
   }
-  // Follow-up 293: the footer's styles and tone go together, on the screen's
-  // ground only (rosa 50 since the redesign).
+  // The footer's styles sit on the screen's ground only (Marfil in 1.7.0).
   const footer = footerTextVariants.includes(variant);
-  const footerTone = style.color === textTones["texto-pie"];
-  if (footer && !footerTone) problems.push(`${label} is ${variant} outside texto-pie`);
-  if (footerTone && !footer) problems.push(`${label} is texto-pie outside the footer styles`);
-  if (footer && ground !== undefined && ground !== rosa[50]) {
+  if (footer && ground !== undefined && ground !== brand.marfil) {
     problems.push(`${label} is ${variant} on ${ground}`);
   }
   if (
     ground !== undefined &&
     colouredGrounds.has(ground) &&
     !largeTextVariants.includes(variant) &&
-    !(footer && ground === rosa[50])
+    !(footer && ground === brand.marfil)
   ) {
     problems.push(`${label} is small text (${variant}) on ${ground}`);
   }

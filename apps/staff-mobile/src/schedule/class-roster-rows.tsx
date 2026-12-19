@@ -58,8 +58,8 @@ export function ClassRosterHero({
         </StatePill>
       ) : null}
       <View style={styles.count}>
-        <Text tone="onDark" variant="cifra-grande">{`${booked}/${capacity}`}</Text>
-        <Text style={styles.of} tone="onDark" variant="destacado">
+        <Text tone="onRose" variant="cifra-grande">{`${booked}/${capacity}`}</Text>
+        <Text style={styles.of} tone="onRose" variant="destacado">
           {waitlistCount > 0 ? `reservas · ${waitlistCount} en espera` : "reservas"}
         </Text>
       </View>

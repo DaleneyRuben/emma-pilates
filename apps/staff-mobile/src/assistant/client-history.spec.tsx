@@ -57,7 +57,7 @@ describe("Assistant Client history (S22)", () => {
     // titulo-seccion, Lora 24.
     expect(screen.getByText("3 clases desde agosto")).toHaveStyle(textVariants["titulo-seccion"]);
     expect(screen.getByTestId("class-history-summary")).toHaveStyle({
-      backgroundColor: "#93615D",
+      backgroundColor: "#DABDB8",
     });
     // Audit CD-03 (E-R10): the month's serif title stands above its card.
     expect(screen.getByRole("header", { name: "Septiembre 2026" })).toHaveStyle(
@@ -74,7 +74,7 @@ describe("Assistant Client history (S22)", () => {
     expect(rows).toHaveLength(3);
     expect(StyleSheet.flatten(rows[0].props.style)).not.toHaveProperty("backgroundColor");
     expect(StyleSheet.flatten(rows[0].props.style)).toMatchObject({
-      borderBottomColor: "#F9E7DF",
+      borderBottomColor: "#DABDB8",
       borderBottomWidth: 1,
     });
     expect(StyleSheet.flatten(rows[2].props.style)).not.toHaveProperty("borderBottomWidth");

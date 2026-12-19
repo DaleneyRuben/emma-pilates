@@ -12,14 +12,14 @@ describe("SheetFact", () => {
 
     expect(screen.getByTestId("sheet-fact")).toHaveStyle({ gap: 12, minHeight: 44 });
     expect(screen.getByTestId("sheet-fact-disc")).toHaveStyle({
-      backgroundColor: "#F9E7DF",
+      backgroundColor: "#EFE1DD",
       borderRadius: 20,
       height: 40,
       width: 40,
     });
     expect(screen.getByTestId("glyph-calendar", hidden)).toHaveProp("width", 20);
     expect(screen.getByText("Mat")).toHaveStyle({ fontSize: 14 });
-    expect(screen.getByText("Daniela · Centro")).toHaveStyle({ fontSize: 13 });
+    expect(screen.getByText("Daniela · Centro")).toHaveStyle({ fontSize: 14 });
   });
 
   it("draws the small fact as a 36 pt disc, an 18 pt glyph and cuerpo words", async () => {

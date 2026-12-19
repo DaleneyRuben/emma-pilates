@@ -17,7 +17,7 @@ describe("CardFooter", () => {
 
     expect(screen.getByTestId("card-footer")).toHaveStyle({
       alignItems: "center",
-      borderTopColor: "#E7CCBF",
+      borderTopColor: "#DABDB8",
       borderTopWidth: 1,
       flexDirection: "row",
       gap: 12,
@@ -42,11 +42,11 @@ describe("AvatarCircle", () => {
     const screen = await render(<AvatarCircle name="valeria áñez" size={42} />);
 
     const letter = screen.getByText("VÁ");
-    expect(letter).toHaveStyle({ ...textVariants.pastilla, color: "#93615D" });
+    expect(letter).toHaveStyle({ ...textVariants.pastilla, color: "#4A4A4A" });
     // The disc is fixed, so its initials never grow with the phone's text size.
     expect(letter).toHaveProp("allowFontScaling", false);
     expect(screen.getByTestId("avatar-circle")).toHaveStyle({
-      backgroundColor: "#FEF6F2",
+      backgroundColor: "#EFE1DD",
       borderRadius: 21,
       height: 42,
       width: 42,

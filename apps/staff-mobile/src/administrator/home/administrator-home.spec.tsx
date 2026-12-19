@@ -145,7 +145,7 @@ describe("the Administrator's home", () => {
     expect(screen.getAllByTestId("home-tile-disc", { includeHiddenElements: true }).length).toBe(6);
     // Audit SC-12 (E-D01 cifra-del-dia): padding 12/14, gap 4, a 36 pt disc with an 18 pt icon.
     expect(screen.getAllByTestId("home-tile-disc", hidden)[0]).toHaveStyle({
-      backgroundColor: "#F9E7DF",
+      backgroundColor: "#EFE1DD",
       height: 36,
       width: 36,
     });
@@ -187,8 +187,8 @@ describe("the Administrator's home", () => {
     // Audit SC-09 (E-D01): every tile's figure in Lora 24, counts like amounts.
     for (const tile of ["pending-payments-equipment-faults", "administrator-home-salaries"]) {
       expect(within(screen.getByTestId(tile)).getByTestId("home-tile-figure")).toHaveStyle({
-        fontFamily: "Lora_500Medium",
-        fontSize: 24,
+        fontFamily: "CrimsonPro_600SemiBold",
+        fontSize: 26,
       });
     }
     // Test session: the count sat above the chevron; E-D01 centres it in the row.
@@ -247,7 +247,7 @@ describe("the Administrator's home", () => {
       backgroundColor: "#A04640",
       borderColor: "#A04640",
     });
-    expect(screen.getByText("Faltan Bs 20")).toHaveStyle({ color: "#FFFBFB" });
+    expect(screen.getByText("Faltan Bs 20")).toHaveStyle({ color: "#FFFDFA" });
   });
 
   it("names the surplus too", async () => {

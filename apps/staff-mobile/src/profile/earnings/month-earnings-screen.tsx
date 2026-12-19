@@ -141,11 +141,11 @@ export function MonthEarningsScreen({
             testID="month-earnings"
           >
             <EmphasisCard eyebrow={totalEyebrow(loaded)} testID="month-earnings-total">
-              <Text tone="onDark" variant="cifra-grande">
+              <Text tone="onRose" variant="cifra-grande">
                 {formatMoney(loaded.totalCentavos)}
               </Text>
               {note === null ? null : (
-                <Text tone="onDark" variant="titulo-fila">
+                <Text tone="onRose" variant="titulo-fila">
                   {note}
                 </Text>
               )}

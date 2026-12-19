@@ -55,16 +55,16 @@ describe("SessionFacts rows", () => {
     expect(branch).toHaveStyle({ paddingHorizontal: 14, paddingVertical: 9 });
     expect(branch).not.toHaveStyle({ minHeight: 48 });
     expect(screen.getByText("Sucursal")).toHaveStyle({
-      fontFamily: "WorkSans_400Regular",
+      fontFamily: "FiraSans_400Regular",
       fontSize: 14,
     });
     expect(screen.getByText("Centro")).toHaveStyle({
-      fontFamily: "WorkSans_600SemiBold",
+      fontFamily: "FiraSans_500Medium",
       fontSize: 14,
     });
     expect(screen.getByTestId("session-trainer-name")).toHaveStyle({ fontSize: 14 });
     expect(screen.getByText("Lugares")).toHaveStyle({
-      fontFamily: "WorkSans_400Regular",
+      fontFamily: "FiraSans_400Regular",
       fontSize: 14,
     });
     expect(screen.getAllByTestId("session-fact-divider")[0]).toHaveStyle({

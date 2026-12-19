@@ -24,29 +24,29 @@ describe("MainCard", () => {
     const screen = await render(card());
 
     expect(screen.getByTestId("hero")).toHaveStyle({
-      backgroundColor: "#93615D",
+      backgroundColor: "#DABDB8",
       borderRadius: 24,
     });
     expect(screen.getByText("Tu próxima clase · lun 30")).toHaveStyle({
       ...textVariants.etiqueta,
-      color: "#FFFBFB",
+      color: "#6A4643",
     });
     expect(screen.getByText("09:00 · Mat Pilates")).toHaveStyle({
       ...textVariants["titulo-seccion"],
-      color: "#FFFBFB",
+      color: "#6A4643",
     });
     expect(screen.getByText("Achumani · Daniela Ortiz")).toHaveStyle({
       ...textVariants.compacto,
-      color: "#FFFBFB",
+      color: "#6A4643",
     });
   });
 
-  it("puts the label on a white rectangle and opens the link", async () => {
+  it("writes the label as cacao text with no box and opens the link", async () => {
     const onLink = jest.fn();
     const screen = await render(card(onLink));
 
-    expect(screen.getByTestId("hero-pill")).toHaveStyle({ backgroundColor: "#FFFBFB" });
-    expect(screen.getByText("En 3 días")).toHaveStyle({ color: "#93615D" });
+    expect(screen.getByTestId("hero-pill")).not.toHaveStyle({ backgroundColor: "#FFFDFA" });
+    expect(screen.getByText("En 3 días")).toHaveStyle({ color: "#6A4643" });
     await fireEvent.press(screen.getByRole("link", { name: "Ver mi reserva" }));
     expect(onLink).toHaveBeenCalledTimes(1);
   });
@@ -70,8 +70,7 @@ describe("MainCard", () => {
       />,
     );
 
-    expect(screen.getByTestId("hero-tag")).toHaveStyle({ backgroundColor: "#FFFBFB" });
-    expect(screen.getByText("Falta tomar asistencia")).toHaveStyle({ color: "#93615D" });
-    expect(screen.getByText("Terminó a las 08:50")).toHaveStyle({ color: "#FFFBFB" });
+    expect(screen.getByTestId("hero-tag")).toHaveStyle({ color: "#6A4643" });
+    expect(screen.getByText("Terminó a las 08:50")).toHaveStyle({ color: "#6A4643" });
   });
 });

@@ -6,7 +6,7 @@ import { NoticeRow } from "./notice-row";
 import { ScreenHeader } from "./screen-header";
 import { TabletColumn, useWideScreen } from "./tablet-layout";
 import { Text } from "./text";
-import { colors, rosa, shadows, spacing, surfaces } from "./tokens";
+import { colors, shadows, spacing, surfaces } from "./tokens";
 
 /**
  * An outcome page (Rosa Emma C11, C11b, C11c and, since walkthrough n.º 8,
@@ -112,7 +112,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lgXl,
     paddingTop: spacing.lgXl,
   },
-  resultDisc: { backgroundColor: rosa[100], marginTop: 0 },
+  resultDisc: { backgroundColor: colors.secondaryTint, marginTop: 0 },
   whiteDisc: { ...shadows.card, backgroundColor: colors.card },
   // 01Tk: the band's white disc is 64 pt on a tablet.
   wideDisc: { borderRadius: 32, height: 64, width: 64 },

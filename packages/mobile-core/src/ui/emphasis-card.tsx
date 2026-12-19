@@ -40,9 +40,9 @@ export type EmphasisCardProps = {
  * The tone for words a screen puts inside a `whiteInPanel` hero: white on the
  * 600 hero, ink once it is a white card beside its list (rule 19, D32T).
  */
-export function useHeroTone(whiteInPanel = true): "ink" | "onDark" {
+export function useHeroTone(whiteInPanel = true): "ink" | "onRose" {
   const inPanel = useInDetailPanel();
-  return whiteInPanel && inPanel ? "ink" : "onDark";
+  return whiteInPanel && inPanel ? "ink" : "onRose";
 }
 
 /**

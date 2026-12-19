@@ -141,16 +141,16 @@ describe("Registration form summary", () => {
     });
     // Audit row 21 (kit `chips`): a chip is pastilla, chosen or not; only ground and tone change.
     expect(screen.getByText("Instagram")).toHaveStyle({
-      color: "#FFFBFB",
-      fontFamily: "WorkSans_700Bold",
+      color: "#FFFDFA",
+      fontFamily: "FiraSans_600SemiBold",
     });
     expect(screen.getByRole("radio", { name: "TikTok" })).toHaveStyle({
-      backgroundColor: "#FFFBFB",
-      borderColor: "#CDA697",
+      backgroundColor: "#FFFDFA",
+      borderColor: "#C8A09D",
       borderWidth: 1.5,
     });
     expect(screen.getByText("¿Cómo nos conociste?")).toHaveStyle({
-      fontFamily: "WorkSans_600SemiBold",
+      fontFamily: "FiraSans_500Medium",
       fontSize: 14,
     });
   });

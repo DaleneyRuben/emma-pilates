@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { type DimensionValue, StyleSheet, View } from "react-native";
 
-import { radii, rosa, spacing, surfaces } from "./tokens";
+import { colors, radii, rosa, spacing, surfaces } from "./tokens";
 
 /**
  * Loading pieces of the redesign (kit `states.cjs`): placeholder blocks in
@@ -116,10 +116,10 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.md,
   },
   field: { gap: spacing.smd },
-  hairline: { backgroundColor: rosa[100], height: 1, marginHorizontal: spacing.md },
+  hairline: { backgroundColor: colors.hairline, height: 1, marginHorizontal: spacing.md },
   lines: { flex: 1, gap: 7 },
   mainCard: {
-    backgroundColor: rosa[200],
+    backgroundColor: colors.skeleton,
     borderRadius: radii.hero,
     gap: spacing.smLg,
     padding: spacing.xlSm,

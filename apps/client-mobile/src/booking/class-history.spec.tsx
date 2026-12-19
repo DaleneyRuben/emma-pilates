@@ -147,7 +147,7 @@ describe("Client Class History", () => {
     expect(rows).toHaveLength(3);
     expect(StyleSheet.flatten(rows[0].props.style)).not.toHaveProperty("backgroundColor");
     expect(StyleSheet.flatten(rows[1].props.style)).toMatchObject({
-      borderBottomColor: "#F9E7DF",
+      borderBottomColor: "#DABDB8",
       borderBottomWidth: 1,
     });
     // Audit CD-03 (C05d): the month's serif title stands above its card.

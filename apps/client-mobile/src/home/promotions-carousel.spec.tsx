@@ -90,7 +90,7 @@ describe("Client Home Promotions carousel", () => {
       expect(screen.getByText("Nueva sala de Reformer en Urubó")).toBeOnTheScreen();
     });
     expect(screen.queryByText("Novedades del estudio")).toBeNull();
-    expect(screen.getByText("Nueva sala de Reformer en Urubó")).toHaveStyle({ fontSize: 18 });
+    expect(screen.getByText("Nueva sala de Reformer en Urubó")).toHaveStyle({ fontSize: 20 });
     expect(screen.getByText("Promoción · 1 de 2")).toBeOnTheScreen();
     expect(screen.getByText("Promoción · 2 de 2")).toBeOnTheScreen();
     expect(screen.getByText("Clases de Barre los sábados")).toBeOnTheScreen();

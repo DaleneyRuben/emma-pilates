@@ -150,7 +150,7 @@ export function SalariesScreen({ route }: { route: { params?: SalariesParams } }
             accessible
           >
             <EmphasisCard eyebrow={`Por pagar · ${toPay.count}`}>
-              <Text tone="onDark" variant="cifra-grande">
+              <Text tone="onRose" variant="cifra-grande">
                 {formatMoney(toPay.totalCentavos)}
               </Text>
             </EmphasisCard>

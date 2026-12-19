@@ -106,8 +106,8 @@ describe("Staff Perfil groups by Role", () => {
     const identity = within(screen.getByTestId("profile-identity"));
     // Redesign E-F01: the identity stands on the ground, in ink.
     expect(identity.getByText(line)).toHaveStyle({
-      color: "#93615D",
-      fontFamily: "WorkSans_600SemiBold",
+      color: "#4A4A4A",
+      fontFamily: "FiraSans_500Medium",
       fontSize: 14,
     });
     expect(screen.queryByText("Tu cuenta")).toBeNull();
@@ -138,7 +138,7 @@ describe("Staff Perfil groups by Role", () => {
     expect(screen.getByRole("button", { name: "Tu código de referido, DANIELA" })).toBeTruthy();
     // Audit SE-03 (E-F01): a row's value in compacto-600.
     expect(screen.getByText("DANIELA")).toHaveStyle({
-      fontFamily: "WorkSans_600SemiBold",
+      fontFamily: "FiraSans_500Medium",
       fontSize: 14,
     });
     // Boards E-F29, E-F01, E-F03 (audit E17, E18): the bill, the QR and the gift.
@@ -290,7 +290,7 @@ describe("Staff Perfil footer", () => {
     const footer = within(screen.getByTestId("profile-footer"));
     // Audit row 30: the version in secundario, as the client app's.
     expect(footer.getByText(/^Emma Pilates Studio · versión \S+$/)).toHaveStyle({
-      color: "#93615D",
+      color: "#4A4A4A",
     });
     expect(footer.queryByRole("link", { name: "Cerrar mi cuenta" })).toBeNull();
     // The screen's 10 pt gap plus 6 makes the 16 pt above the footer.

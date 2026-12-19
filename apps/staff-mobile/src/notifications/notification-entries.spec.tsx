@@ -45,7 +45,7 @@ describe("NotificationEntries", () => {
       expect(disc).toHaveStyle({ borderRadius: 20, height: 40, width: 40 });
     }
     expect(screen.getByText("Te pagamos Bs 2.340 por octubre.")).toHaveStyle({
-      fontFamily: "WorkSans_600SemiBold",
+      fontFamily: "FiraSans_500Medium",
       fontSize: 14,
     });
     expect(screen.getByText("2 clases asignadas")).toHaveStyle({ fontSize: 16 });

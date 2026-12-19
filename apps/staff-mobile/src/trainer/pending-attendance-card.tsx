@@ -56,10 +56,10 @@ export function PendingAttendanceCard({
           testID="pending-attendance-more"
         >
           <View style={styles.chip}>
-            <Text tone="onDark" variant="compacto-600">
+            <Text tone="onRose" variant="compacto-600">
               {moreWithoutAttendance(more)}
             </Text>
-            <Chevron size={16} strokeWidth={1.7} tone="onDark" />
+            <Chevron size={16} strokeWidth={1.7} tone="onRose" />
           </View>
         </Pressable>
       )}
@@ -71,8 +71,8 @@ const styles = StyleSheet.create({
   // Board E-I14b `chip`: a 32 pt translucent pill in a 44 pt target.
   chip: {
     alignItems: "center",
-    backgroundColor: "rgba(255,251,251,0.14)",
-    borderColor: "rgba(255,251,251,0.55)",
+    backgroundColor: "transparent",
+    borderColor: "transparent",
     borderRadius: 999,
     borderWidth: 1,
     flexDirection: "row",

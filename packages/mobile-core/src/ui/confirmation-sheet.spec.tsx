@@ -3,7 +3,6 @@ import { fireEvent, render, within } from "@testing-library/react-native";
 import { ConfirmationSheet } from "./confirmation-sheet";
 import { textVariants } from "./type-scale";
 import { Text } from "./text";
-import { rosa } from "./tokens";
 
 // UX-002: the bottom confirmation sheet 05, 15, S14, S15, S17, S23 and S24 draw,
 // in place of the native Alert.alert dialogs.
@@ -38,7 +37,7 @@ describe("ConfirmationSheet", () => {
     ).toBeOnTheScreen();
     const confirm = sheet.getByTestId("logout-confirm");
     expect(confirm).toBe(sheet.getByRole("button", { name: "Cerrar sesión" }));
-    expect(confirm).toHaveStyle({ backgroundColor: "#FFFBFB", borderColor: "#A04640" });
+    expect(confirm).toHaveStyle({ backgroundColor: "#FFFDFA", borderColor: "#A04640" });
     expect(sheet.getByText("Cerrar sesión")).toHaveStyle({ color: "#A04640" });
     expect(sheet.getByRole("button", { name: "Cerrar" })).toBeOnTheScreen();
     expect(sheet.getAllByRole("button")).toHaveLength(2);
@@ -50,7 +49,7 @@ describe("ConfirmationSheet", () => {
     const screen = await renderSheet();
 
     expect(within(screen.getByTestId("logout-sheet")).getByTestId("sheet-grabber")).toHaveStyle({
-      backgroundColor: rosa[300],
+      backgroundColor: "#D8C9BB",
       borderRadius: 3,
       height: 5,
       width: 36,

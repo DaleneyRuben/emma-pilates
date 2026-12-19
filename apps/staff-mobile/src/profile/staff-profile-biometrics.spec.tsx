@@ -59,7 +59,7 @@ describe("Staff Perfil biometrics", () => {
     const screen = await openProfile(runtime);
     // Audit SE-02 (E-F01): the same 40 pt 100 disc as the rows above it.
     expect(screen.getByTestId("biometric-switch-disc")).toHaveStyle({
-      backgroundColor: "#F9E7DF",
+      backgroundColor: "#EFE1DD",
       height: 40,
     });
 

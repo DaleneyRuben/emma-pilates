@@ -11,8 +11,8 @@ describe("UnconfirmedEmailCard", () => {
     );
 
     expect(screen.getByTestId("login-unconfirmed-email")).toHaveStyle({
-      backgroundColor: "#FEF6F2",
-      borderColor: "#E7CCBF",
+      backgroundColor: "#FAF7F2",
+      borderColor: "#FAF7F2",
       borderRadius: 14,
       gap: 8,
       padding: 14,

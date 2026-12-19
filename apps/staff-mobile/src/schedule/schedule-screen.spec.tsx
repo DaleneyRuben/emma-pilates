@@ -56,7 +56,7 @@ describe("Horario (v2 HOR boards)", () => {
     expect(screen.getByText("1 clase hoy")).toBeOnTheScreen();
     const hero = within(screen.getByTestId("next-class-hero"));
     expect(hero.getByText(/^Próxima/)).toBeOnTheScreen();
-    expect(hero.getByText(/ · Reformer Pilates$/)).toHaveStyle({ color: "#FFFBFB" });
+    expect(hero.getByText(/ · Reformer Pilates$/)).toHaveStyle({ color: "#6A4643" });
     expect(hero.getByText("6/12 reservas")).toBeOnTheScreen();
     expect(hero.getByTestId("schedule-session-session-1")).toBeOnTheScreen();
     // Audit E31 (E-H01, rule 13): «Próxima» draws the class on its right.
@@ -303,11 +303,11 @@ describe("Horario (v2 HOR boards)", () => {
     };
     const screen = await openSchedule("coordinator", several);
 
-    expect(screen.getByTestId("schedule-week")).toHaveStyle({ backgroundColor: "#FFFBFB" });
+    expect(screen.getByTestId("schedule-week")).toHaveStyle({ backgroundColor: "transparent" });
     await cleanup();
     clearMobileQueryCache();
     const single = await openSchedule("coordinator", coordinator);
-    expect(single.getByTestId("schedule-week")).not.toHaveStyle({ backgroundColor: "#FFFBFB" });
+    expect(single.getByTestId("schedule-week")).not.toHaveStyle({ backgroundColor: "#FFFDFA" });
   });
 
   // E-H12T (decision 7): on a tablet the chosen class stands beside the day as

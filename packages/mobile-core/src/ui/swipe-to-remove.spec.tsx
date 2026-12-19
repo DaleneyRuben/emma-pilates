@@ -95,8 +95,8 @@ describe("SwipeToRemove", () => {
     const action = screen.getByTestId("row-remove", { includeHiddenElements: true });
 
     expect(action).toHaveStyle({
-      backgroundColor: "#FEF6F2",
-      borderLeftColor: "#E7CCBF",
+      backgroundColor: "#EFE1DD",
+      borderLeftColor: "#DABDB8",
       borderLeftWidth: 1,
       width: 96,
     });

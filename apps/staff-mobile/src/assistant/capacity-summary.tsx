@@ -55,10 +55,10 @@ export function CapacitySummary({
         </StatePill>
       ) : null}
       <View style={styles.count}>
-        <Text tone="onDark" variant="cifra-grande">
+        <Text tone="onRose" variant="cifra-grande">
           {`${bookedCount}/${capacity}`}
         </Text>
-        <Text style={styles.of} tone="onDark" variant="destacado">
+        <Text style={styles.of} tone="onRose" variant="destacado">
           {waitlistCount > 0 ? `reservas · ${waitlistCount} en espera` : "reservas"}
         </Text>
       </View>

@@ -81,10 +81,10 @@ export function ClassHistoryList({ entries, lead, refreshControl }: ClassHistory
           style={[styles.figure, wide && styles.wideFigure]}
           testID="class-history-figure"
         />
-        <Text tone="onDark" variant="compacto">
+        <Text tone="onRose" variant="compacto">
           {lead}
         </Text>
-        <Text tone="onDark" variant="titulo-seccion">
+        <Text tone="onRose" variant="titulo-seccion">
           {summarizeClassHistory(entries)}
         </Text>
       </View>

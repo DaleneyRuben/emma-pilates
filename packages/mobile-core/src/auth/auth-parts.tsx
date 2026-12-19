@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, View } from "react-native";
 import { Glyph } from "../ui/glyph";
 import { OutlinedButton } from "../ui/outlined-button";
 import { Text } from "../ui/text";
-import { colors, radii, rosa, spacing } from "../ui/tokens";
+import { colors, radii, spacing } from "../ui/tokens";
 import { formatCountdown } from "./countdown";
 
 /**
@@ -225,7 +225,7 @@ const styles = StyleSheet.create({
   },
   noticeOnGround: {
     backgroundColor: colors.card,
-    borderColor: rosa[200],
+    borderColor: colors.borderSoft,
     borderRadius: radii.cell,
     borderWidth: 1,
     gap: spacing.smLg,

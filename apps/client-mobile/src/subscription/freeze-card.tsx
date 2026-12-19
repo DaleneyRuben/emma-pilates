@@ -216,7 +216,7 @@ const styles = StyleSheet.create({
   // Redesign C12c: the sun on a 36 pt 100 disc.
   disc: {
     alignItems: "center",
-    backgroundColor: colors.hairline,
+    backgroundColor: colors.secondaryTint,
     borderRadius: 18,
     height: 36,
     justifyContent: "center",

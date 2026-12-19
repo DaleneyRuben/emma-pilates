@@ -1,6 +1,6 @@
 import { formatListDate } from "@pilates/api-contracts";
 import type { OwnSalaryPaymentDto } from "@pilates/api-contracts";
-import { Chevron, colors, Glyph, rosa, spacing, surfaces, Text } from "@pilates/mobile-core";
+import { Chevron, colors, Glyph, spacing, surfaces, Text } from "@pilates/mobile-core";
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { statusTone } from "./pay-history";
@@ -68,7 +68,7 @@ const styles = StyleSheet.create({
   stripBody: { flex: 1, gap: 2 },
   stripIcon: {
     alignItems: "center",
-    backgroundColor: rosa[100],
+    backgroundColor: colors.secondaryTint,
     borderRadius: 20,
     height: 40,
     justifyContent: "center",

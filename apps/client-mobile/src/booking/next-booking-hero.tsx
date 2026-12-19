@@ -5,7 +5,6 @@ import {
   formatTimeRange,
   Glyph,
   illustrations,
-  rosa,
   spacing,
   StatePill,
   surfaces,
@@ -77,10 +76,10 @@ export function NextBookingHero({
             </StatePill>
           )}
         </View>
-        <Text style={styles.hour} tone="onDark" variant="hora-grande">
+        <Text style={styles.hour} tone="onRose" variant="hora-grande">
           {formatStartTime(item.startsAt)}
         </Text>
-        <Text tone="onDark" variant="titulo-seccion">
+        <Text tone="onRose" variant="titulo-seccion">
           {item.classTypeName}
         </Text>
         <View style={styles.line}>
@@ -90,14 +89,14 @@ export function NextBookingHero({
             size={16}
             strokeWidth={1.7}
           />
-          <Text style={styles.lineText} tone="onDark" variant="compacto">
+          <Text style={styles.lineText} tone="onRose" variant="compacto">
             {detail}
           </Text>
         </View>
         {freeUntil === undefined ? null : (
           <View style={styles.freeUntil}>
             <Glyph color={colors.onEmphasis} name="clock" size={16} strokeWidth={1.7} />
-            <Text style={styles.lineText} tone="onDark" variant="compacto-600">
+            <Text style={styles.lineText} tone="onRose" variant="compacto-600">
               {freeUntil}
             </Text>
           </View>
@@ -115,7 +114,7 @@ export function NextBookingHero({
               style={styles.action}
               testID={link.testID}
             >
-              <Text tone="onDark" variant="enlace">
+              <Text tone="onRose" variant="enlace">
                 {link.label}
               </Text>
             </Pressable>
@@ -133,7 +132,7 @@ const styles = StyleSheet.create({
   // The kit's note line: a rule of Arcilla over it, the clock and the deadline.
   freeUntil: {
     alignItems: "center",
-    borderTopColor: rosa[400],
+    borderTopColor: colors.border,
     borderTopWidth: 1,
     flexDirection: "row",
     gap: spacing.smd,

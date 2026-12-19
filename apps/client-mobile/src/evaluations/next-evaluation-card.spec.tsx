@@ -48,17 +48,17 @@ describe("NextEvaluationCard appointment", () => {
 
     const block = within(screen.getByTestId("next-evaluation"));
     expect(screen.getByTestId("evaluation-lead")).toHaveStyle({
-      backgroundColor: "#FFFBFB",
-      borderColor: "#FFFBFB",
+      backgroundColor: "#FFFDFA",
+      borderColor: "#FFFDFA",
     });
     expect(block.getByText("Tu cita · en 4 días")).toHaveStyle(textVariants.pastilla);
     expect(block.getByText("09:45")).toHaveStyle({
       fontFamily: textVariants["hora-grande"].fontFamily,
-      fontSize: 48,
+      fontSize: 54,
     });
     expect(block.getByText(/^[A-ZÁÉ][a-zé]{2} \d+ [a-z]{3}$/)).toHaveStyle({
       fontFamily: textVariants["titulo-lista"].fontFamily,
-      fontSize: 18,
+      fontSize: 20,
     });
     expect(block.getByText("Gabriela Rojas · Centro · 45 min")).toHaveStyle({ fontSize: 14 });
   });
@@ -67,11 +67,11 @@ describe("NextEvaluationCard appointment", () => {
     const screen = await draw(included, true);
 
     expect(screen.getByTestId("evaluation-lead")).toHaveStyle({
-      backgroundColor: "#FFFBFB",
-      borderColor: "#CDA697",
+      backgroundColor: "#FFFDFA",
+      borderColor: "#C8A09D",
     });
     expect(within(screen.getByTestId("next-evaluation")).getByText("09:45")).toHaveStyle({
-      fontSize: 34,
+      fontSize: 38,
     });
   });
 });
@@ -138,18 +138,18 @@ describe("NextEvaluationCard hero actions", () => {
     expect(StyleSheet.flatten(cancel.props.style).backgroundColor).toBeUndefined();
     expect(within(cancel).getByText("Cancelar")).toHaveStyle({
       ...textVariants.enlace,
-      color: "#FFFBFB",
+      color: "#6A4643",
     });
 
     expect(screen.getByRole("button", { name: "Cambiar fecha" })).toHaveStyle({
-      backgroundColor: "#FFFBFB",
+      backgroundColor: "#FFFDFA",
       flex: 1,
       paddingHorizontal: 14,
     });
     expect(screen.getByTestId("evaluation-action-row")).toHaveStyle({ gap: 12 });
 
     const receipt = screen.getByRole("button", { name: "Sube tu comprobante de transferencia" });
-    expect(receipt).toHaveStyle({ backgroundColor: "#FFFBFB", minHeight: 44 });
+    expect(receipt).toHaveStyle({ backgroundColor: "#FFFDFA", minHeight: 44 });
     expect(within(receipt).getByText("Sube tu comprobante de transferencia")).toHaveStyle(
       textVariants["boton-chico"],
     );
@@ -160,7 +160,7 @@ describe("NextEvaluationCard hero actions", () => {
 
     expect(
       within(screen.getByRole("button", { name: "Cancelar evaluación" })).getByText("Cancelar"),
-    ).toHaveStyle({ ...textVariants.enlace, color: "#93615D" });
+    ).toHaveStyle({ ...textVariants.enlace, color: "#4A4A4A" });
   });
 });
 
@@ -187,8 +187,8 @@ describe("NextEvaluationCard later appointment", () => {
     let disc = screen.getByText("GR").parent;
     while (disc && typeof disc.type !== "string") disc = disc.parent;
     expect(disc).toHaveStyle({
-      backgroundColor: "#FEF6F2",
-      borderColor: "#E7CCBF",
+      backgroundColor: "#EFE1DD",
+      borderColor: "#DABDB8",
       borderWidth: 1,
     });
   });

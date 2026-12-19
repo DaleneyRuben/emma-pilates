@@ -56,8 +56,11 @@ describe("Sueldos del personal", () => {
     // Audit SD-02 (E-D31): «QR con problema» in compacto-600, the amount in Lora 18.
     expect(
       within(screen.getByTestId("salary-row-statement-camila")).getByText("QR con problema"),
-    ).toHaveStyle({ fontFamily: "WorkSans_600SemiBold", fontSize: 14 });
-    expect(sofia.getByText("Bs 450")).toHaveStyle({ fontFamily: "Lora_500Medium", fontSize: 18 });
+    ).toHaveStyle({ fontFamily: "FiraSans_500Medium", fontSize: 14 });
+    expect(sofia.getByText("Bs 450")).toHaveStyle({
+      fontFamily: "CrimsonPro_600SemiBold",
+      fontSize: 20,
+    });
     expect(screen.getByText("Más adelante")).toBeOnTheScreen();
     expect(
       within(screen.getByTestId("salary-row-statement-paula")).getByText("Desde el 8 dic"),
@@ -130,7 +133,9 @@ describe("Sueldos del personal", () => {
     expect(detail().queryByRole("button", { name: /^Volver/ })).toBeNull();
     expect(first).toHaveStyle({ backgroundColor: "#93615D" });
     // Board D32T (rule 19): beside Sueldos' hero the payment's amount is a white card.
-    expect(detail().getByTestId("pay-salary-block")).toHaveStyle({ backgroundColor: "#FFFBFB" });
+    expect(detail().getByTestId("pay-salary-block")).toHaveStyle({
+      backgroundColor: "transparent",
+    });
 
     await fireEvent.press(screen.getByRole("button", { name: "Pagar a Sofía Mercado, Bs 450" }));
     await waitFor(() =>

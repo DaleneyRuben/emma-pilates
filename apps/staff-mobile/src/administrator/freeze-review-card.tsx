@@ -40,11 +40,11 @@ export function FreezeReviewCard({
             photo={freeze.clientPhoto}
             size={40}
           />
-          <Text style={styles.name} tone="onDark" variant="cifra">
+          <Text style={styles.name} tone="onRose" variant="cifra">
             {freeze.clientName}
           </Text>
         </View>
-        <Text tone="onDark" variant="compacto">
+        <Text tone="onRose" variant="compacto">
           {freezeRequestLine(freeze)}
         </Text>
       </View>

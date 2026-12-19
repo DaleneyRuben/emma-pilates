@@ -70,8 +70,8 @@ describe("Client Subscription detail", () => {
     // (4/14/14) under the header.
     expect(screen.getByTestId("state-screen-illustration")).toHaveStyle({ height: 148 });
     expect(screen.getByTestId("subscription-none")).toHaveStyle({
-      backgroundColor: "#FFFBFB",
-      borderRadius: 20,
+      backgroundColor: "transparent",
+      borderRadius: 0,
       paddingBottom: 14,
       paddingHorizontal: 14,
       paddingTop: 4,
@@ -82,7 +82,7 @@ describe("Client Subscription detail", () => {
     const screen = await openSubscription(subscription("active", 5));
 
     // C12: the plan card, then «Detalles» as rows. Rosa Emma: the 600 hero.
-    expect(screen.getByTestId("subscription-hero")).toHaveStyle({ backgroundColor: "#93615D" });
+    expect(screen.getByTestId("subscription-hero")).toHaveStyle({ backgroundColor: "#DABDB8" });
     expect(screen.getByText("Paquete de 12 clases")).toBeOnTheScreen();
     expect(screen.getByText("Activo")).toBeOnTheScreen();
     expect(screen.getByText("5")).toBeOnTheScreen();
@@ -92,11 +92,11 @@ describe("Client Subscription detail", () => {
     expect(screen.getByText("mar 25 ago")).toBeOnTheScreen();
     // Audit CF-02 (C12 datos): the key in compacto, the value in compacto-600.
     expect(screen.getByText("Empezó")).toHaveStyle({
-      fontFamily: "WorkSans_400Regular",
+      fontFamily: "FiraSans_400Regular",
       fontSize: 14,
     });
     expect(screen.getByText("mar 25 ago")).toHaveStyle({
-      fontFamily: "WorkSans_600SemiBold",
+      fontFamily: "FiraSans_500Medium",
       fontSize: 14,
     });
     // Round 2 C12 (one fact once): the end is said under the ring only.

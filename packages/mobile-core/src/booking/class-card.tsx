@@ -6,7 +6,7 @@ import { Glyph, type GlyphName } from "../ui/glyph";
 import { Text } from "../ui/text";
 import { ClassThumb } from "../ui/redesign-pieces";
 import { attendeesLabel, HeroAttendees } from "./hero-attendees";
-import { colors, rosa, spacing, surfaces } from "../ui/tokens";
+import { colors, spacing, surfaces } from "../ui/tokens";
 
 /** The places of a class, «N de M» (FIX-089). */
 export function placesLabel(booked: number, capacity: number): string {
@@ -100,7 +100,7 @@ export function NextClassHero({
           {eyebrow === undefined ? (
             <View style={styles.heroEyebrow} />
           ) : (
-            <Text style={styles.heroEyebrow} tone="onDark" variant="etiqueta">
+            <Text style={styles.heroEyebrow} tone="onRose" variant="etiqueta">
               {eyebrow}
             </Text>
           )}
@@ -110,17 +110,17 @@ export function NextClassHero({
                 <Text variant="pastilla">{places}</Text>
               </View>
               {placesChevron ? (
-                <Chevron size={18} strokeWidth={1.7} testID="hero-places-chevron" tone="onDark" />
+                <Chevron size={18} strokeWidth={1.7} testID="hero-places-chevron" tone="onRose" />
               ) : null}
             </View>
           ) : (
-            <Text tone="onDark" variant="pastilla">
+            <Text tone="onRose" variant="pastilla">
               {places}
             </Text>
           )}
         </View>
       )}
-      <Text tone="onDark" variant={figure === undefined ? "titulo-bloque" : "titulo-seccion"}>
+      <Text tone="onRose" variant={figure === undefined ? "titulo-bloque" : "titulo-seccion"}>
         {title}
       </Text>
       {detail === undefined ? null : (
@@ -130,7 +130,7 @@ export function NextClassHero({
           )}
           <Text
             style={styles.heroDetailText}
-            tone="onDark"
+            tone="onRose"
             variant={detailIcon === undefined ? "cuerpo" : "compacto"}
           >
             {detail}
@@ -345,7 +345,12 @@ const styles = StyleSheet.create({
   },
   hero: { ...surfaces.emphasis, gap: spacing.smd, overflow: "hidden", padding: spacing.xlSm },
   // The hero is already rosa profundo, so the chosen one takes a rosa 300 ring.
-  heroChosen: { outlineColor: rosa[300], outlineOffset: 2, outlineStyle: "solid", outlineWidth: 3 },
+  heroChosen: {
+    outlineColor: colors.border,
+    outlineOffset: 2,
+    outlineStyle: "solid",
+    outlineWidth: 3,
+  },
   // Rule 32: the chosen row is filled rosa profundo.
   selected: { backgroundColor: colors.primary },
   heroDetail: { alignItems: "center", flexDirection: "row", gap: spacing.smd },

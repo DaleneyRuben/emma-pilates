@@ -79,7 +79,7 @@ describe("the guest's Inicio", () => {
 
     // C02j: the flat aviso strip with an 18 pt gift and no disc; a 14/600 first line.
     expect(screen.getByTestId("home-inactive-invite")).toHaveStyle({
-      backgroundColor: "#FFFBFB",
+      backgroundColor: "#FFFDFA",
       borderRadius: 14,
       paddingHorizontal: 12,
       paddingVertical: 10,
@@ -89,7 +89,7 @@ describe("the guest's Inicio", () => {
       18,
     );
     expect(notice.getByText("El código de Lucía todavía no está activo")).toHaveStyle({
-      fontFamily: "WorkSans_600SemiBold",
+      fontFamily: "FiraSans_500Medium",
       fontSize: 14,
     });
     expect(notice.getByText("Esta vez tu cuenta no incluye la clase gratis.")).toHaveStyle({

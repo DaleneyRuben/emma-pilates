@@ -64,20 +64,20 @@ export function SessionHero({
           ) : null}
         </View>
       ) : null}
-      <Text style={styles.hour} tone="onDark" variant="hora-grande">
+      <Text style={styles.hour} tone="onRose" variant="hora-grande">
         {hour}
       </Text>
       <Text
         accessibilityLabel={`${hour} · ${detail.classType.name}`}
         accessibilityRole="header"
-        tone="onDark"
+        tone="onRose"
         variant="titulo-seccion"
       >
         {detail.classType.name}
       </Text>
       <View style={styles.line}>
         <Glyph color={colors.onEmphasis} name="clock" size={16} strokeWidth={1.7} />
-        <Text tone="onDark" variant="compacto">
+        <Text tone="onRose" variant="compacto">
           {note}
         </Text>
       </View>

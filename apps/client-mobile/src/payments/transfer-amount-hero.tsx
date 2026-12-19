@@ -20,13 +20,13 @@ export function TransferAmountHero({
         source={illustrations.plankWhite}
         style={styles.figure}
       />
-      <Text tone="onDark" variant="etiqueta">
+      <Text tone="onRose" variant="etiqueta">
         Monto exacto a transferir
       </Text>
-      <Text tone="onDark" variant="cifra-grande">
+      <Text tone="onRose" variant="cifra-grande">
         {formatBolivianos(amountCentavos)}
       </Text>
-      <Text style={styles.heroLine} tone="onDark" variant="compacto">
+      <Text style={styles.heroLine} tone="onRose" variant="compacto">
         {line}
       </Text>
     </View>

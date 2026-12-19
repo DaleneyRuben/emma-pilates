@@ -119,8 +119,8 @@ describe("Client Reservar, palette B", () => {
     ]);
 
     expect(screen.getByTestId("browse-session-group")).toHaveStyle({
-      backgroundColor: "#FFFBFB",
-      borderRadius: 20,
+      backgroundColor: "transparent",
+      borderRadius: 0,
     });
     expect(screen.getAllByTestId("class-list-divider")).toHaveLength(2);
     const rows = screen
@@ -128,7 +128,7 @@ describe("Client Reservar, palette B", () => {
       .map((row) => within(row));
     expect(screen.queryByTestId("seat-pill")).toBeNull();
     // Owner decision 3: the free places in words, a label for a full class.
-    const seats = { color: "#93615D", ...textVariants["compacto-600"] };
+    const seats = { color: "#4A4A4A", ...textVariants["compacto-600"] };
     expect(rows[0].getByText("7 lugares")).toHaveStyle(seats);
     expect(rows[1].getByText("2 lugares")).toHaveStyle(seats);
     expect(within(rows[2].getByTestId("exception-pill")).getByText("Llena")).toBeOnTheScreen();
@@ -183,13 +183,13 @@ describe("Client Reservar, palette B", () => {
       backgroundColor: "#93615D",
       minHeight: 38,
     });
-    expect(strip.getByText("Todas")).toHaveStyle({ color: "#FFFBFB" });
+    expect(strip.getByText("Todas")).toHaveStyle({ color: "#FFFDFA" });
     expect(strip.getByRole("button", { name: "Mat Pilates" })).toHaveStyle({
-      backgroundColor: "#FFFBFB",
-      borderColor: "#CDA697",
+      backgroundColor: "#FFFDFA",
+      borderColor: "#C8A09D",
       borderWidth: 1.5,
     });
-    expect(strip.getByText("Mat Pilates")).toHaveStyle({ color: "#93615D" });
+    expect(strip.getByText("Mat Pilates")).toHaveStyle({ color: "#4A4A4A" });
   });
 
   it("draws the days as white tiles in the band, the chosen one Rosa profundo", async () => {
@@ -200,12 +200,12 @@ describe("Client Reservar, palette B", () => {
       within(screen.getByTestId("browse-header")).getByTestId("browse-day-strip"),
     ).toBeTruthy();
     expect(screen.getByTestId("browse-day-other")).toHaveStyle({
-      backgroundColor: "#FFFBFB",
+      backgroundColor: "#FFFDFA",
       borderRadius: 14,
     });
-    expect(screen.getByText("Otra")).toHaveStyle({ color: "#93615D" });
+    expect(screen.getByText("Otra")).toHaveStyle({ color: "#4A4A4A" });
     const chosen = screen.getByTestId(`browse-day-${addCivilDays(today, 0)}`);
     expect(chosen).toHaveStyle({ backgroundColor: "#93615D" });
-    expect(within(chosen).getByText("Hoy")).toHaveStyle({ color: "#FFFBFB", fontSize: 12 });
+    expect(within(chosen).getByText("Hoy")).toHaveStyle({ color: "#FFFDFA", fontSize: 12 });
   });
 });

@@ -7,7 +7,7 @@ import { reportRecoveredError } from "../monitoring/error-reporting";
 import { Glyph } from "../ui/glyph";
 import { SwitchTrack } from "../ui/switch-row";
 import { Text } from "../ui/text";
-import { colors, rosa, spacing } from "../ui/tokens";
+import { colors, spacing } from "../ui/tokens";
 
 type BiometricSwitchRowProps = {
   /**
@@ -94,7 +94,7 @@ export function BiometricSwitchRow({ appearance = "disc" }: BiometricSwitchRowPr
 const styles = StyleSheet.create({
   disc: {
     alignItems: "center",
-    backgroundColor: rosa[100],
+    backgroundColor: colors.secondaryTint,
     borderRadius: 20,
     height: 40,
     justifyContent: "center",

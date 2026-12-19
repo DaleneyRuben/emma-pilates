@@ -66,7 +66,7 @@ function LaunchBanner({ placesLeft }: { placesLeft: number | null }) {
         <View style={styles.flameDisc}>
           <Glyph color={colors.text} name="flame" size={22} strokeWidth={1.7} />
         </View>
-        <Text style={styles.bannerText} tone="onDark" variant="titulo-lista">
+        <Text style={styles.bannerText} tone="onRose" variant="titulo-lista">
           {scarcityLine(placesLeft)}
         </Text>
       </View>

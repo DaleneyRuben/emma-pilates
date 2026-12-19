@@ -1,4 +1,4 @@
-import { LineIcon, rosa } from "@pilates/mobile-core";
+import { colors, LineIcon } from "@pilates/mobile-core";
 import { useEffect, useState } from "react";
 import { AccessibilityInfo, Animated, StyleSheet } from "react-native";
 import { Path } from "react-native-svg";
@@ -41,7 +41,7 @@ export function PromotionExpandBadge() {
       style={[styles.disc, { transform: [{ scale }] }]}
       testID="promotion-expand"
     >
-      <LineIcon color={rosa[600]} size={15} strokeWidth={1.8}>
+      <LineIcon color={colors.primary} size={15} strokeWidth={1.8}>
         <Path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
       </LineIcon>
     </Animated.View>
@@ -51,7 +51,7 @@ export function PromotionExpandBadge() {
 const styles = StyleSheet.create({
   disc: {
     alignItems: "center",
-    backgroundColor: rosa[100],
+    backgroundColor: colors.secondaryTint,
     borderRadius: discSize / 2,
     height: discSize,
     justifyContent: "center",

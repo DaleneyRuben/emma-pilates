@@ -6,7 +6,6 @@ import {
   Glyph,
   type GlyphName,
   radii,
-  rosa,
   spacing,
   surfaces,
   SwipeToRemove,
@@ -175,7 +174,7 @@ const styles = StyleSheet.create({
   disc: {
     alignItems: "center",
     alignSelf: "flex-start",
-    backgroundColor: rosa[100],
+    backgroundColor: colors.secondaryTint,
     borderRadius: 20,
     height: 40,
     justifyContent: "center",

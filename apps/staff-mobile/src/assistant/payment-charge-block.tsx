@@ -53,7 +53,7 @@ export function PaymentChargeBlock({
         ) : (
           <ClientFace fetcher={fetcher} name={clientName} photo={clientPhoto} size={32} />
         )}
-        <Text style={styles.name} tone="onDark" variant="compacto-600">
+        <Text style={styles.name} tone="onRose" variant="compacto-600">
           {`${clientName} · ${quote.name}`}
         </Text>
         {pending ? (
@@ -64,19 +64,19 @@ export function PaymentChargeBlock({
       </View>
       <View style={styles.bottom}>
         <View>
-          <Text tone="onDark" variant="etiqueta">
+          <Text tone="onRose" variant="etiqueta">
             A cobrar
           </Text>
-          <Text tone="onDark" variant="cifra-grande">
+          <Text tone="onRose" variant="cifra-grande">
             {formatMoney(quote.priceCentavos)}
           </Text>
         </View>
         <View style={styles.detail}>
-          <Text style={styles.detailLine} tone="onDark" variant="compacto">
+          <Text style={styles.detailLine} tone="onRose" variant="compacto">
             {staffPlanPrice(quote)}
           </Text>
           {discount > 0 ? (
-            <Text style={styles.detailLine} tone="onDark" variant="compacto">
+            <Text style={styles.detailLine} tone="onRose" variant="compacto">
               {`Descuento · −${formatMoney(discount)}`}
             </Text>
           ) : null}

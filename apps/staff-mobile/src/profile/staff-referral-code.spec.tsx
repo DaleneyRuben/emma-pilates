@@ -74,13 +74,14 @@ describe("Tu código de referido (S30)", () => {
     expect(await screen.findByText("Código copiado")).toBeOnTheScreen();
     expect(await card.findByRole("button", { name: "Editar código" })).toBeOnTheScreen();
 
-    // E-F13: the share icon leads «Compartir tu código», as in the Client app.
+    // 344p: «Compartir tu código» is the solid button under the card, led by the share icon.
     expect(
-      within(card.getByRole("button", { name: "Compartir tu código" })).getByTestId("glyph-share", {
-        includeHiddenElements: true,
-      }),
+      within(screen.getByRole("button", { name: "Compartir tu código" })).getByTestId(
+        "button-icon-share",
+        { includeHiddenElements: true },
+      ),
     ).toBeOnTheScreen();
-    await fireEvent.press(card.getByRole("button", { name: "Compartir tu código" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Compartir tu código" }));
     expect(share).toHaveBeenCalledWith({
       message:
         "Crea tu cuenta en Emma Pilates Studio con mi código DANIELA. https://links.emmapilatesstudio.com/client/invite/DANIELA",

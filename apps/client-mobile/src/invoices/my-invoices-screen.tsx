@@ -11,7 +11,6 @@ import {
   formatBolivianos,
   Glyph,
   QueryFailure,
-  rosa,
   Screen,
   ScreenTopBar,
   SectionTitle,
@@ -196,7 +195,7 @@ const styles = StyleSheet.create({
   emptyContent: { flexGrow: 1, gap: spacing.md, paddingBottom: spacing.xl, paddingTop: spacing.xs },
   disc: {
     alignItems: "center",
-    backgroundColor: rosa[100],
+    backgroundColor: colors.secondaryTint,
     borderRadius: 20,
     height: 40,
     justifyContent: "center",
@@ -215,6 +214,6 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.smLg,
   },
   screen: { gap: spacing.md },
-  selected: { backgroundColor: colors.emphasis },
+  selected: { backgroundColor: colors.primary },
   text: { flex: 1, gap: 2 },
 });

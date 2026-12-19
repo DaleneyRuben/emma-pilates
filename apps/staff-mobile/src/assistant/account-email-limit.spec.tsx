@@ -78,8 +78,8 @@ describe("The staff Account's email limit (BE-013, follow-up 78)", () => {
     expect(screen.getByText("Podrás intentarlo en 14:52.")).toBeOnTheScreen();
     // E-C06d: the form-top aviso is white with the 200 rule.
     expect(screen.getByTestId("wait-notice")).toHaveStyle({
-      backgroundColor: "#FFFBFB",
-      borderColor: "#E7CCBF",
+      backgroundColor: "#FFFDFA",
+      borderColor: "#DABDB8",
       borderRadius: 14,
     });
     expect(
@@ -123,7 +123,7 @@ describe("The staff Account's email limit (BE-013, follow-up 78)", () => {
     await fireEvent.changeText(screen.getByLabelText("Nuevo correo"), "ana.n@example.com");
     // FIX-089: «Reservar clase» stays the screen's one solid button.
     expect(screen.getByRole("button", { name: "Guardar correo" })).toHaveStyle({
-      backgroundColor: "#FFFBFB",
+      backgroundColor: "#FFFDFA",
       borderWidth: 1.5,
     });
     await fireEvent.press(screen.getByRole("button", { name: "Guardar correo" }));

@@ -69,7 +69,7 @@ describe("Evaluation appointment block", () => {
     const screen = await open([included(4)]);
 
     const block = await screen.findByTestId("next-evaluation");
-    expect(block).toHaveStyle({ backgroundColor: "#93615D" });
+    expect(block).toHaveStyle({ backgroundColor: "#DABDB8" });
     expect(within(block).getByText("Tu cita · en 4 días")).toBeOnTheScreen();
     expect(within(block).getByText("09:45")).toBeOnTheScreen();
     expect(within(block).getByText("GR")).toBeOnTheScreen();
@@ -96,8 +96,8 @@ describe("Evaluation appointment block", () => {
     const first = screen.getByRole("button", { name: /^Turno .+ 09:00$/ });
     // C15 (audit CF-13): white boxes with the Arcilla outline, 56 high.
     expect(first).toHaveStyle({
-      backgroundColor: "#FFFBFB",
-      borderColor: "#CDA697",
+      backgroundColor: "#FFFDFA",
+      borderColor: "#C8A09D",
       minHeight: 56,
       paddingHorizontal: 4,
       paddingVertical: 6,

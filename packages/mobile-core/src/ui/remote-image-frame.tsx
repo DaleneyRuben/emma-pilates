@@ -11,7 +11,7 @@ import {
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 
 import { QueryFailure } from "./query-failure";
-import { rosa } from "./tokens";
+import { colors } from "./tokens";
 
 const SHIMMER_WIDTH = 200;
 const SHIMMER_MS = 1300;
@@ -183,5 +183,5 @@ function useReduceMotion() {
 const styles = StyleSheet.create({
   band: { bottom: 0, left: 0, position: "absolute", top: 0, width: SHIMMER_WIDTH },
   frame: { overflow: "hidden" },
-  skeleton: { backgroundColor: rosa[100], flex: 1, overflow: "hidden" },
+  skeleton: { backgroundColor: colors.skeleton, flex: 1, overflow: "hidden" },
 });

@@ -33,13 +33,13 @@ describe("Nutritionist agenda: next appointment", () => {
     );
 
     const hero = within(await screen.findByTestId("next-appointment"));
-    expect(screen.getByTestId("next-appointment")).toHaveStyle({ backgroundColor: "#93615D" });
+    expect(screen.getByTestId("next-appointment")).toHaveStyle({ backgroundColor: "#DABDB8" });
     // Redesign E-N01: the white side drawing on the main card.
     expect(
       hero.getByTestId("next-appointment-figure", { includeHiddenElements: true }),
     ).toBeOnTheScreen();
     expect(hero.getByText("Próxima cita")).toBeOnTheScreen();
-    expect(hero.getByText("Mañana · 09:45")).toHaveStyle({ color: "#FFFBFB" });
+    expect(hero.getByText("Mañana · 09:45")).toHaveStyle({ color: "#6A4643" });
     expect(hero.getByText("VÁ")).toBeOnTheScreen();
     expect(hero.getByText("Valeria Áñez")).toBeOnTheScreen();
     // §5: she sees no payment word; 2.5: no cancel.

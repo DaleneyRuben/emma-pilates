@@ -141,7 +141,7 @@ describe("Client Profile", () => {
     // Follow-up 332 (M4) adds «El estudio» to Ayuda.
     const discs = screen.getAllByTestId("profile-row-disc");
     expect(discs).toHaveLength(8);
-    expect(discs[0]).toHaveStyle({ backgroundColor: "#F9E7DF", height: 40, width: 40 });
+    expect(discs[0]).toHaveStyle({ backgroundColor: "#EFE1DD", height: 40, width: 40 });
     // Audit CH-13 (C18 fila): gap 10, padding 6/12, at least 48 pt, hairlines inset by 12.
     expect(screen.getByRole("button", { name: "Facturas" })).toHaveStyle({
       gap: 10,

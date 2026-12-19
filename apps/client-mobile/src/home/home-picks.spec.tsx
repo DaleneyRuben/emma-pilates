@@ -180,7 +180,7 @@ describe("Client Inicio with a payment in review or rejected (C8 A + C)", () => 
     });
 
     const notice = await screen.findByTestId("home-payment-card");
-    expect(notice).toHaveStyle({ backgroundColor: "#93615D" });
+    expect(notice).toHaveStyle({ backgroundColor: "#DABDB8" });
     expect(within(notice).getByText("Tu pago está en revisión")).toBeOnTheScreen();
     expect(within(notice).getByText("Trimestral 24")).toBeOnTheScreen();
     expect(
@@ -219,7 +219,7 @@ describe("Client Inicio with a payment in review or rejected (C8 A + C)", () => 
     });
     // The block holds the one solid action, so booking turns secondary.
     expect(screen.getByRole("button", { name: "Reservar una clase" })).toHaveStyle({
-      backgroundColor: "#FFFBFB",
+      backgroundColor: "#FFFDFA",
     });
   });
 });
@@ -245,7 +245,7 @@ describe("Client Inicio with a frozen plan (C1 C)", () => {
     const screen = await openHome(frozen(addCivilDays(today, 1), addCivilDays(today, 3)));
 
     const notice = await screen.findByTestId("home-freeze-notice");
-    expect(notice).toHaveStyle({ backgroundColor: "#93615D" });
+    expect(notice).toHaveStyle({ backgroundColor: "#DABDB8" });
     expect(within(notice).getByText("Plan congelado")).toBeOnTheScreen();
     expect(within(notice).getByText(/^Del /)).toBeOnTheScreen();
     // Round 2 (C02g): the range only, no «No puedes reservar…» line.

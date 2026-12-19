@@ -1,7 +1,7 @@
 import { StyleSheet, View } from "react-native";
 
 import { Text } from "../ui/text";
-import { rosa, spacing } from "../ui/tokens";
+import { colors, spacing } from "../ui/tokens";
 
 /**
  * Item 11 (owner, option A, board A-etiqueta): the outline label on a class
@@ -22,7 +22,7 @@ export const absentLabel = "no asististe";
 
 const styles = StyleSheet.create({
   pill: {
-    borderColor: rosa[400],
+    borderColor: colors.border,
     borderRadius: 999,
     borderWidth: 1.5,
     flexShrink: 0,

@@ -171,10 +171,10 @@ describe("Invita a una amiga (BKM-014)", () => {
     expect(screen.getByRole("button", { name: "Comprar un plan" })).toBeOnTheScreen();
     // C16h: the deep-rose hero with a white «Comprar un plan», and no
     // «Tus invitadas» while there are none.
-    expect(screen.getByTestId("referral-code-card")).toHaveStyle({ backgroundColor: "#93615D" });
+    expect(screen.getByTestId("referral-code-card")).toHaveStyle({ backgroundColor: "#DABDB8" });
     expect(screen.getByRole("button", { name: "Comprar un plan" })).toHaveStyle({
       alignSelf: "stretch",
-      backgroundColor: "#FFFBFB",
+      backgroundColor: "#FFFDFA",
     });
     expect(screen.queryByText("Tus invitadas")).toBeNull();
   });
@@ -187,22 +187,23 @@ describe("Invita a una amiga (BKM-014)", () => {
     const screen = await openInvita(routeFetcher(routes([])));
 
     const card = await screen.findByTestId("referral-code-card");
-    expect(card).toHaveStyle({ backgroundColor: "#93615D", borderRadius: 24 });
+    expect(card).toHaveStyle({ backgroundColor: "#DABDB8", borderRadius: 24 });
     expect(screen.getByText("Tu código")).toBeOnTheScreen();
     // Follow-up 285: the code is `cifra-grande`, with no hand-made spacing.
     expect(screen.getByText("LUCIA")).toHaveStyle({
-      color: "#FFFBFB",
-      fontFamily: "Lora_500Medium",
+      color: "#6A4643",
+      fontFamily: "CrimsonPro_600SemiBold",
       fontSize: 34,
     });
     expect(StyleSheet.flatten(screen.getByText("LUCIA").props.style).letterSpacing).toBeUndefined();
     const copy = screen.getByRole("button", { name: "Copiar código" });
-    expect(copy).toHaveStyle({ borderColor: "#FFFBFB", borderWidth: 1.5, height: 44, width: 44 });
+    expect(copy).toHaveStyle({ minHeight: 44 });
+    expect(within(copy).getByText("Copiar")).toHaveStyle({ color: "#6A4643" });
     expect(screen.getAllByRole("button", { name: "Compartir tu código" })).toHaveLength(1);
     const shareButton = screen.getByRole("button", { name: "Compartir tu código" });
-    expect(shareButton).toHaveStyle({ backgroundColor: "#FFFBFB", borderRadius: 18 });
+    expect(shareButton).toHaveStyle({ backgroundColor: "#93615D", borderRadius: 18 });
     expect(
-      within(shareButton).getByTestId("glyph-share", { includeHiddenElements: true }),
+      within(shareButton).getByTestId("button-icon-share", { includeHiddenElements: true }),
     ).toBeOnTheScreen();
 
     await fireEvent.press(copy);

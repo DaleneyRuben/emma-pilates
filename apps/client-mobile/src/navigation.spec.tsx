@@ -65,21 +65,21 @@ describe("ClientNavigation", () => {
     const icon = (name: string) =>
       screen.getByTestId(`client-tab-icon-${name}`, { includeHiddenElements: true });
 
-    expect(icon("home")).toHaveProp("stroke", colors.onPrimary);
+    expect(icon("home")).toHaveProp("stroke", "#93615D");
     for (const name of ["booking", "bookings", "profile"]) {
       expect(icon(name)).toHaveProp("stroke", colors.text);
     }
     const tabLabel = (name: string) =>
       within(screen.getByRole("tab", { name: new RegExp(`^${name}$`) })).getByText(name);
     expect(tabLabel("Inicio")).toHaveStyle({
-      color: colors.text,
-      fontFamily: "WorkSans_700Bold",
-      fontSize: 12,
+      color: "#93615D",
+      fontFamily: "FiraSans_600SemiBold",
+      fontSize: 14,
     });
     expect(tabLabel("Reservar")).toHaveStyle({
       color: colors.text,
-      fontFamily: "WorkSans_500Medium",
-      fontSize: 12,
+      fontFamily: "FiraSans_500Medium",
+      fontSize: 14,
     });
   });
 

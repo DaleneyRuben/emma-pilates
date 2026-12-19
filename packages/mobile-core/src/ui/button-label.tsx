@@ -28,7 +28,7 @@ export function ButtonLabel({
   /** `onDark` on a 600 fill, `ink` everywhere else. */
   tone?: TextTone;
   /** `boton` for every button, `boton-chico` for a small one. */
-  variant?: Extract<TextVariant, "boton" | "boton-chico">;
+  variant?: Extract<TextVariant, "boton" | "boton-chico" | "boton-contorno">;
 }) {
   return (
     <>
@@ -45,7 +45,7 @@ export function ButtonLabel({
         {icon === undefined ? null : (
           <Glyph
             color={
-              tone === "onDark"
+              tone === "onDark" || tone === "button"
                 ? colors.onPrimary
                 : tone === "destructivo"
                   ? colors.destructivo

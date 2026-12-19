@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, waitFor, within } from "@testing-library/react-native";
-import { clearMobileQueryCache, rosa } from "@pilates/mobile-core";
+import { clearMobileQueryCache } from "@pilates/mobile-core";
 
 import { createClientRuntime, jsonResponse, routeFetcher } from "../test-support";
 import { openProfile, openProfileOnTablet, readRoutes } from "./profile-test-support";
@@ -98,11 +98,11 @@ describe("Cerrar mi cuenta", () => {
     // C24: each consequence is a row on one white card, its icon on a 100
     // disc (kit `icoDisc`, audit row 28: a 50 disc hardly showed on the card).
     expect(screen.getByTestId("close-account-lines")).toHaveStyle({
-      backgroundColor: "#FFFBFB",
-      borderRadius: 20,
+      backgroundColor: "transparent",
+      borderRadius: 0,
     });
     expect(screen.getAllByTestId("close-account-disc")[0]).toHaveStyle({
-      backgroundColor: rosa[100],
+      backgroundColor: "#EFE1DD",
     });
     for (const line of [
       "Cancelamos tus 2 reservas futuras y tu evaluación nutricional pendiente. No se descuenta nada.",
@@ -124,7 +124,7 @@ describe("Cerrar mi cuenta", () => {
 
     expect(screen.getByRole("button", { name: "Cerrar mi cuenta" })).toBeEnabled();
     expect(screen.getByRole("button", { name: "Cerrar mi cuenta" })).toHaveStyle({
-      backgroundColor: "#FFFBFB",
+      backgroundColor: "#FFFDFA",
       borderColor: "#A04640",
     });
   });
@@ -285,12 +285,12 @@ describe("Cerrar mi cuenta", () => {
     // 64 pt rosa 100 disc with no shadow.
     expect(screen.getByRole("header", { name: "Tienes un pago en revisión" })).toBeOnTheScreen();
     expect(screen.getByTestId("close-account-pending")).toHaveStyle({
-      backgroundColor: "#FFFBFB",
-      borderRadius: 20,
+      backgroundColor: "transparent",
+      borderRadius: 0,
       paddingTop: 24,
     });
     expect(screen.getByTestId("state-screen-disc", { includeHiddenElements: true })).toHaveStyle({
-      backgroundColor: "#F9E7DF",
+      backgroundColor: "#EFE1DD",
       height: 64,
     });
     expect(screen.queryByLabelText("Tu contraseña, para confirmar")).toBeNull();

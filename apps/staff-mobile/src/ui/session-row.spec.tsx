@@ -19,7 +19,7 @@ describe("Staff SessionRow", () => {
     expect(screen.queryByTestId("type-bar")).toBeNull();
     expect(screen.getByText("3 de 8")).toHaveStyle({
       ...textVariants["compacto-600"],
-      color: "#93615D",
+      color: "#4A4A4A",
     });
     expect(screen.queryByTestId("exception-pill")).toBeNull();
   });
@@ -35,7 +35,7 @@ describe("Staff SessionRow", () => {
       />,
     );
 
-    expect(screen.getByTestId("exception-pill")).toHaveStyle({ backgroundColor: "#FFFBFB" });
+    expect(screen.getByTestId("exception-pill")).toHaveStyle({ backgroundColor: "#FFFDFA" });
     expect(screen.getByText("Completa")).toBeOnTheScreen();
     expect(screen.queryByText("8 de 8")).toBeNull();
   });

@@ -31,7 +31,7 @@ describe("EmptyState", () => {
     expect(flat).not.toHaveProperty("flex");
     expect(screen.getByTestId("empty-state-disc")).toBeOnTheScreen();
     const icon = screen.getByTestId("empty-state-icon-card", hidden);
-    expect(icon).toHaveProp("stroke", "#93615D");
+    expect(icon).toHaveProp("stroke", "#4A4A4A");
     expect(icon).toHaveProp("width", 28);
     // Design principles §3.6: the drawing and one sentence, no second line.
     expect(screen.queryByText("Esta clienta no tiene clases disponibles.")).toBeNull();
@@ -41,8 +41,8 @@ describe("EmptyState", () => {
     const screen = await render(<EmptyState icon="check" title="Sin fallas" variant="card" />);
 
     expect(screen.getByText("Sin fallas").parent?.parent).toHaveStyle({
-      backgroundColor: "#FFFBFB",
-      borderRadius: 20,
+      backgroundColor: "transparent",
+      borderRadius: 0,
     });
   });
 
@@ -58,10 +58,10 @@ describe("EmptyState", () => {
     const title = screen.getByText("Selecciona un cliente para ver sus detalles");
     expect(title).toHaveStyle(textVariants["titulo-fila"]);
     const flat = StyleSheet.flatten(title.parent?.props.style);
-    expect(flat).toMatchObject({ backgroundColor: "#FFFBFB", gap: 12, paddingVertical: 28 });
+    expect(flat).toMatchObject({ backgroundColor: "transparent", gap: 12, paddingVertical: 28 });
     expect(flat).not.toHaveProperty("flex");
-    expect(screen.getByTestId("empty-state-disc")).toHaveStyle({ backgroundColor: "#FEF6F2" });
-    expect(screen.getByTestId("empty-state-icon-person", hidden)).toHaveProp("stroke", "#93615D");
+    expect(screen.getByTestId("empty-state-disc")).toHaveStyle({ backgroundColor: "#EFE1DD" });
+    expect(screen.getByTestId("empty-state-icon-person", hidden)).toHaveProp("stroke", "#4A4A4A");
   });
 });
 
@@ -76,7 +76,7 @@ describe("EmptyState plain variant", () => {
     expect(title.parent).toHaveStyle({ alignItems: "center" });
     expect(title.parent?.parent).toHaveStyle({ flex: 1 });
     const icon = screen.getByTestId("empty-state-icon-clock", hidden);
-    expect(icon).toHaveProp("stroke", "#93615D");
+    expect(icon).toHaveProp("stroke", "#4A4A4A");
     expect(icon).toHaveProp("width", 28);
     expect(screen.queryByText(/^Aquí aparecerán tus clases/)).toBeNull();
   });

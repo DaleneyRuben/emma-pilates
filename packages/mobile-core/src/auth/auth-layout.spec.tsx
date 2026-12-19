@@ -29,8 +29,8 @@ describe("AuthenticationScreen", () => {
     const panel = screen.getByTestId("authentication-panel");
     expect(panel).toHaveStyle({
       alignItems: "flex-start",
-      backgroundColor: "#FFFBFB",
-      borderRadius: 20,
+      backgroundColor: "transparent",
+      borderRadius: 0,
     });
     expect(panel).toContainElement(
       screen.getByTestId("outcome-badge", { includeHiddenElements: true }),
@@ -56,13 +56,13 @@ describe("AuthenticationScreen", () => {
     expect(sheet).toContainElement(screen.getByText("Tu cuenta está activa"));
     // Audit SA-02 (E-A07, E-A10): a 56 pt rosa 100 disc and a 24 pt serif title.
     expect(screen.getByTestId("outcome-badge", { includeHiddenElements: true })).toHaveStyle({
-      backgroundColor: "#F9E7DF",
+      backgroundColor: "#EFE1DD",
       height: 56,
       width: 56,
     });
     expect(screen.getByText("Tu cuenta está activa")).toHaveStyle({
-      fontFamily: "Lora_500Medium",
-      fontSize: 24,
+      fontFamily: "CrimsonPro_600SemiBold",
+      fontSize: 26,
       textAlign: "center",
     });
     expect(sheet).toContainElement(screen.getByText("Ir a iniciar sesión"));
@@ -79,8 +79,8 @@ describe("AuthenticationScreen", () => {
       screen.getByText("Crea tu contraseña"),
     );
     expect(screen.getByText("Crea tu contraseña")).toHaveStyle({
-      fontFamily: "Lora_500Medium",
-      fontSize: 30,
+      fontFamily: "Oranienbaum_400Regular",
+      fontSize: 34,
     });
   });
 });

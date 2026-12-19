@@ -25,7 +25,7 @@ describe("Client Session detail layout", () => {
     const { screen } = await openDetail({});
 
     const hero = within(screen.getByTestId("session-hero"));
-    expect(screen.getByTestId("session-hero")).toHaveStyle({ backgroundColor: "#93615D" });
+    expect(screen.getByTestId("session-hero")).toHaveStyle({ backgroundColor: "#DABDB8" });
     expect(hero.getByText(formatTitleDate(startsAt))).toBeOnTheScreen();
     expect(
       hero.getByRole("header", {
@@ -58,7 +58,7 @@ describe("Client Session detail layout", () => {
     const { screen } = await openDetail({});
 
     const table = screen.getByTestId("session-facts");
-    expect(table).toHaveStyle({ backgroundColor: "#FFFBFB", borderRadius: 20 });
+    expect(table).toHaveStyle({ backgroundColor: "transparent", borderRadius: 0 });
     expect(factValue(screen, "trainer").getByText("Instructora")).toBeOnTheScreen();
     expect(factValue(screen, "trainer").getByText("Emma Vargas")).toBeOnTheScreen();
     expect(factValue(screen, "trainer").queryByText("EV")).toBeNull();
@@ -90,7 +90,7 @@ describe("Client Session detail layout", () => {
     });
     expect(
       screen.getByText("Clase de Pilates con Reformer, ideal para tonificar todo el cuerpo."),
-    ).toHaveStyle({ fontFamily: "WorkSans_400Regular", fontSize: 14 });
+    ).toHaveStyle({ fontFamily: "FiraSans_400Regular", fontSize: 14 });
   });
 
   it.each([
@@ -112,7 +112,7 @@ describe("Client Session detail layout", () => {
     expect(screen.queryByText(/^Usarás/)).toBeNull();
     const footer = within(screen.getByTestId("session-footer"));
     // Redesign C04 (rule 27): the action ends the content, inside the scroll, not a white panel.
-    expect(screen.getByTestId("session-footer")).not.toHaveStyle({ backgroundColor: "#FFFBFB" });
+    expect(screen.getByTestId("session-footer")).not.toHaveStyle({ backgroundColor: "#FFFDFA" });
     expect(footer.getByRole("button", { name: "Reservar esta clase" })).toBeOnTheScreen();
   });
 

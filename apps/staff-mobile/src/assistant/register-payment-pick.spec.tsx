@@ -67,7 +67,7 @@ describe("Registrar pago, pick E3 C", () => {
     const screen = await openRegisterPayment();
 
     const block = screen.getByTestId("payment-charge-block");
-    expect(block).toHaveStyle({ backgroundColor: brand.rosaProfundo });
+    expect(block).toHaveStyle({ backgroundColor: "#DABDB8" });
     const inside = within(block);
     expect(inside.getByText("Lucía Fernández · Paquete de 12 clases")).toBeOnTheScreen();
     expect(inside.getByText("LF")).toBeOnTheScreen();
@@ -79,11 +79,11 @@ describe("Registrar pago, pick E3 C", () => {
     expect(inside.getByText("Descuento · −Bs 123")).toBeOnTheScreen();
     // Audit SG-21 (E-P02): the name line in compacto-600, the price lines in compacto.
     expect(inside.getByText("Lucía Fernández · Paquete de 12 clases")).toHaveStyle({
-      fontFamily: "WorkSans_600SemiBold",
+      fontFamily: "FiraSans_500Medium",
       fontSize: 14,
     });
     expect(inside.getByText("Descuento · −Bs 123")).toHaveStyle({
-      fontFamily: "WorkSans_400Regular",
+      fontFamily: "FiraSans_400Regular",
       fontSize: 14,
     });
   });
@@ -95,7 +95,7 @@ describe("Registrar pago, pick E3 C", () => {
     const qr = screen.getByRole("radio", { name: /^QR/ });
     expect(cash).toHaveProp("accessibilityState", { checked: true, disabled: false });
     expect(cash).toHaveStyle({ backgroundColor: brand.rosaProfundo });
-    expect(qr).toHaveStyle({ backgroundColor: brand.white, borderColor: brand.arcilla });
+    expect(qr).toHaveStyle({ backgroundColor: brand.white, borderColor: "#C8A09D" });
     // E-P02: the options carry only their names, and no loose line ends the form.
     expect(screen.queryByText("Entra a la caja de hoy")).toBeNull();
     expect(screen.queryByText("Subes el comprobante")).toBeNull();
@@ -206,12 +206,12 @@ describe("Registrar pago, pick E3 C", () => {
     });
   });
 
-  // Rosa Emma: Crema is no card colour any more; cards are white.
+  // Rosa Emma: the old Crema #F9F4F2 is no card colour any more.
   it("paints no Crema card anywhere on the screen", async () => {
     const screen = await openRegisterPayment();
 
-    expect(backgrounds(screen.toJSON() as Node)).not.toContain(brand.crema);
+    expect(backgrounds(screen.toJSON() as Node)).not.toContain("#F9F4F2");
     await fireEvent.press(screen.getByRole("radio", { name: /^QR/ }));
-    expect(backgrounds(screen.toJSON() as Node)).not.toContain(brand.crema);
+    expect(backgrounds(screen.toJSON() as Node)).not.toContain("#F9F4F2");
   });
 });

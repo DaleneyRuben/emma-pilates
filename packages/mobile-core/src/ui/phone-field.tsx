@@ -98,7 +98,7 @@ export function PhoneField({
 const styles = StyleSheet.create({
   box: {
     backgroundColor: colors.card,
-    borderColor: colors.borderStrong,
+    borderColor: colors.fieldBorder,
     borderRadius: radii.inset,
     borderWidth: 1.5,
     flexDirection: "row",

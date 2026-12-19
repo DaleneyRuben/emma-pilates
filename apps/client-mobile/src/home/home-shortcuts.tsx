@@ -3,7 +3,6 @@ import {
   colors,
   Glyph,
   type GlyphName,
-  rosa,
   SectionTitle,
   spacing,
   surfaces,
@@ -160,7 +159,7 @@ const styles = StyleSheet.create({
   // Redesign (kit `icoDisc`): the icon on a 100 disc.
   disc: {
     alignItems: "center",
-    backgroundColor: rosa[100],
+    backgroundColor: colors.secondaryTint,
     borderRadius: 20,
     height: 40,
     justifyContent: "center",

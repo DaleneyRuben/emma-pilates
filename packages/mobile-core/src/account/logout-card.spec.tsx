@@ -15,8 +15,8 @@ describe("LogoutCard", () => {
     expect(card).toBe(screen.getByTestId("profile-logout"));
     expect(card).toHaveStyle({
       alignItems: "center",
-      backgroundColor: "#FFFBFB",
-      borderRadius: 20,
+      backgroundColor: "transparent",
+      borderRadius: 0,
       flexDirection: "row",
       gap: 10,
       justifyContent: "center",

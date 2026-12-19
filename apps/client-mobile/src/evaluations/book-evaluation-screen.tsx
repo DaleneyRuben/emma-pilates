@@ -172,13 +172,13 @@ export function BookEvaluationScreen({
               source={illustrations.plankWhite}
               style={styles.figure}
             />
-            <Text tone="onDark" variant="etiqueta">
+            <Text tone="onRose" variant="etiqueta">
               {capitalized(evaluationDate(slot.startsAt))}
             </Text>
-            <Text style={styles.hour} tone="onDark" variant="hora-grande">
+            <Text style={styles.hour} tone="onRose" variant="hora-grande">
               {clockTime(slot.startsAt)}
             </Text>
-            <Text style={styles.heroLine} tone="onDark" variant="compacto">
+            <Text style={styles.heroLine} tone="onRose" variant="compacto">
               {`${slot.durationMinutes} minutos · ${slot.nutritionistName} · ${slot.branchName}`}
             </Text>
           </View>

@@ -266,8 +266,8 @@ describe("NotificationsScreen", () => {
     });
     // Redesign (kit `states.cjs`): a state stands on the ground with a serif `titulo-bloque` title.
     expect(screen.getByText("No tienes notificaciones.")).toHaveStyle({
-      fontFamily: "Lora_500Medium",
-      fontSize: 22,
+      fontFamily: "CrimsonPro_600SemiBold",
+      fontSize: 24,
     });
     // Boards C19b/19Tb: the side drawing in the 148 pt white disc, not a bell.
     expect(screen.getByTestId("empty-state-illustration")).toHaveStyle({ height: 148, width: 148 });
@@ -304,7 +304,7 @@ describe("NotificationsScreen", () => {
     // C19b: the kit aviso (white strip, bell, compacto) with its 44 pt link inside.
     const notice = screen.getByTestId("notifications-denied-notice");
     expect(notice).toHaveStyle({
-      backgroundColor: "#FFFBFB",
+      backgroundColor: "#FFFDFA",
       borderRadius: 14,
       paddingVertical: 10,
     });

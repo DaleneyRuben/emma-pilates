@@ -14,8 +14,8 @@ describe("shared text pieces (follow-up 285)", () => {
     const screen = await render(<SheetTitle>Elegir otra fecha</SheetTitle>);
 
     expect(styleOf(screen.getByRole("header", { name: "Elegir otra fecha" }))).toMatchObject({
-      fontFamily: "Lora_500Medium",
-      fontSize: 22,
+      fontFamily: "CrimsonPro_600SemiBold",
+      fontSize: 24,
     });
   });
 
@@ -28,7 +28,7 @@ describe("shared text pieces (follow-up 285)", () => {
     );
     const [request, field] = screen.getAllByRole("alert");
 
-    expect(styleOf(request!)).toMatchObject({ fontFamily: "WorkSans_400Regular", fontSize: 15 });
-    expect(styleOf(field!)).toMatchObject({ fontFamily: "WorkSans_400Regular", fontSize: 13 });
+    expect(styleOf(request!)).toMatchObject({ fontFamily: "FiraSans_400Regular", fontSize: 15 });
+    expect(styleOf(field!)).toMatchObject({ fontFamily: "FiraSans_400Regular", fontSize: 14 });
   });
 });
