@@ -1,6 +1,6 @@
 # Follow-up 344p: the plan summary card, visible dividers and actions below the rose cards
 
-Targets: the 344 sample in `design/system/marca-344/`. Six rows show **Antes | 1.7.0 propuesta**; the frozen-plan icon shows **Antes | Opción A | Opción B**.
+Targets: the 344 sample in `design/system/marca-344/`. Seven rows show **Antes | 1.7.0 propuesta**.
 
 Written 2026-12-19, from the owner's answer to [344o](./344o-brand-book-pieces-the-table-did-not-cover.md). **These are proposals; none is approved.** Everything else on these boards is their 1.7.0 look. These rows replace the 344o rows for C12, C13c, C16, C03g and E-N12T; the 344o rows for C02d and 02Tv stay.
 
@@ -21,7 +21,7 @@ Written 2026-12-19, from the owner's answer to [344o](./344o-brand-book-pieces-t
 | `C13c` Evaluación, falta el comprobante | 2, 3 |
 | `C13e` Evaluación, pago en revisión | 2, 3 (links only, no solid button) |
 | `C16` Invita a una amiga | 2, 3, 4 |
-| `C03g` Reservar, día congelado | 5 (Opción A and Opción B) |
+| `C03g` Reservar, día congelado | 5 |
 | `E-N12T` Mi agenda, «No vino» (tablet) | 2, 3 |
 
 ## Choices made in drawing
@@ -36,3 +36,10 @@ Nothing else changes. Deferred behaviour stays out.
 ## Corrected before the owner saw it (2026-12-19)
 
 At 22 px the code looked small and weak in the card. It is now the card's hero at 34 px for a typical code, stepping down only for long codes as the table says.
+
+## The owner's changes (2026-12-19)
+
+- **5. The frozen-plan card (C03g, C03p) has no icon:** no asterisk and no disc. Options A and B are dropped. The card starts with «Viernes 27: plan congelado», and the space the icon took is closed up.
+- **4. The referral card** (C16 and its family, the staff E-F13 and E-F14 families, and the tablet boards):
+  - The copy icon beside the code is gone. A cacao «Copiar» link with its icon (Fira SemiBold 14, 44 px) sits at the bottom left, on the same row as «Editar código ›» at the bottom right. Copy feedback stays as today.
+  - The code is alone on its row, with the card's full width (318 px on a phone). Its size by length: 34 px up to 16 characters, 30 up to 18, and 28 (the minimum) for 19 or 20. Measured: «ANDREA-GUTIERREZ» is 308 px at 34, «CAROLINA-MENDOZA-V» 311 at 30, «MARIA-FERNANDA-ROJAS» 312 at 28.
