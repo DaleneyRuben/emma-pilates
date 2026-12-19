@@ -305,6 +305,34 @@ const cacao = (html) => subtree(html, /<[a-z]+ [^>]*style="[^"]*background(?:-co
 // the QR thumbnail (an icon, not a code) loses its box, and the bookings track is #EFE1DD with a cacao fill.
 const EYEBROW = "font-family:'Fira Sans',sans-serif;font-size:14px;font-weight:600;line-height:1.2;letter-spacing:.12em;text-transform:uppercase";
 const onCard = (html, fn) => subtree(html, /<div style="[^"]*background-color:#DABDB8[^"]*"[^>]*data-c="tarjeta-principal"[^>]*>/, (open, inner) => open + fn(inner));
+// 344o (proposal, not approved): the white pieces 344j did not cover on the rose cards of the other screens.
+// 1 a button on the card is the app's primary button: solid Rosa profundo, white Fira Bold 19, 52 px; where a card carries two,
+//   the first stays the button and the second becomes a cacao link with an arrow on its own row, like «Cancelar reserva ›»;
+// 2 the initials circle is #EFE1DD with cacao letters; 3 the plan ring loses its white disc and draws its arc in cacao on the
+// #EFE1DD track; 4 an icon in a white disc or a white outline is a bare cacao icon; 5 the selected «Faltó» is filled cacao with
+// #FFFDFA text; 6 the error line on the card is cacao, in capitals where it was. 7, the promotion artwork, is not touched.
+const PRIMARY = 'background:#93615D;color:#FFFFFF;border:1.5px solid #93615D';
+const covered = (html) => onCard(html, (h) => {
+  let r = h;
+  // 1: the buttons. A row that holds two becomes the button and, below it, a link.
+  r = r.replace(/<div style="([^"]*)">(<a style="[^"]*background:#FFFDFA;color:#6A4643;border:1\.5px solid #FFFDFA"[^>]*data-c="boton"[^>]*>[\s\S]*?<\/a>)(<a style="[^"]*background:#FFFDFA;color:#6A4643;border:1\.5px solid #FFFDFA"[^>]*data-c="boton"[^>]*>)([\s\S]*?)<\/a><\/div>/g,
+    (m, row, first, second, inner) => `<div style="${row}">${first}</div><div style="display:flex;align-items:center;justify-content:flex-end;gap:8px;position:relative;min-height:44px"><a style="display:inline-flex;align-items:center;gap:2px;min-height:44px;color:#6A4643;text-decoration:none;position:relative" href="${second.match(/href="([^"]*)"/)[1]}"><span style="font-family:'Fira Sans',sans-serif;font-size:14px;font-weight:600;line-height:1.2">${inner.replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<[^>]+>/g, '').trim()}</span>${CHEVRON}</a></div>`);
+  r = r.replace(/(<a style="[^"]*?)min-height:44px;([^"]*?)(?:flex:none;|flex:1;)?background:#FFFDFA;color:#6A4643;border:1\.5px solid #FFFDFA("[^>]*data-c="boton"[^>]*>)(<span style="[^"]*?)font-size:14px;font-weight:600/g, `$1min-height:52px;width:100%;$2${PRIMARY}$3$4font-size:19px;font-weight:700`);
+  r = r.replace(/(<a style="[^"]*?)background:#FFFDFA;color:#6A4643;border:1\.5px solid #FFFDFA("[^>]*data-c="boton"[^>]*>)(?:<span style="([^"]*?)font-size:\d+px;font-weight:\d+)?/g, (m, a, b, sp) => `${a}${PRIMARY}${b}${sp !== undefined ? `<span style="${sp}font-size:19px;font-weight:700` : ''}`);
+  r = r.replace(/(<a style="[^"]*background:#93615D;color:#FFFFFF;border:1\.5px solid #93615D"[^>]*data-c="boton"[^>]*>)([\s\S]*?)<\/a>/g, (m, o, i) => `${o}${i.replace(/(<span style="[^"]*?)font-size:\d+px;font-weight:\d+/, '$1font-size:19px;font-weight:700')}</a>`);
+  // 2: the initials circle.
+  r = r.replace(/(<span style="width:(30|32|40)px;height:\2px;border-radius:(?:\d+px|50%);)background:#FFFDFA;(?:border:1px solid #FFFDFA;)?/g, '$1background:#EFE1DD;');
+  // 3: the plan ring.
+  r = r.replace(/(<span style="width:84px;height:84px;border-radius:42px;)background:#FFFDFA;([\s\S]*?stroke="#EFE1DD"[^>]*\/><circle[^>]*?stroke=")#93615D/g, `$1background:transparent;$2${CACAO_INK}`);
+  // 4: an icon in a white disc or a white outline.
+  r = r.replace(/(<span style="width:44px;height:44px;border-radius:22px;)background:#FFFDFA;/g, '$1background:transparent;');
+  r = r.replace(/(<a style="width:44px;height:44px;border-radius:12px;)border:1\.5px solid #FFFDFA;/g, '$1border:0;');
+  // 5: the selected answer of a pair.
+  r = r.replace(/background:#FFFDFA;color:#6A4643;border:1px solid #FFFDFA("[^>]*data-sel="1")/g, `background:${CACAO_INK};color:#FFFDFA;border:1px solid ${CACAO_INK}$1`);
+  // 6: the error line.
+  r = r.replace(/<span style="color:#A04640;/g, `<span style="color:${CACAO_INK};`);
+  return r;
+});
 const noWhite = (html) => onCard(html, (h) => h
   .replace(/(<div style="height:8px;border-radius:4px;)background:#FFFDFA(;[^"]*" role="img"[^>]*><span style="[^"]*?)background:#4A4A4A/g, `$1background:#EFE1DD$2background:${CACAO_INK}`)
   .replace(/<span style="display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 8px;border-radius:8px;box-sizing:border-box;white-space:nowrap;flex-shrink:0;background:#FFFDFA;color:#6A4643;border:1px solid #FFFDFA" data-c="etiqueta"><span style="[^"]*">/g,
@@ -317,13 +345,23 @@ const theme = (body, v) => {
   html = plainTabs(readable(largerHours(keepSolidRosa(paloButtons(plainLinks(heroDetails(widerGround(colourDots(html)))))))));
   html = lightHero(recolour(html, v), v);
   if (v.key === 'pulida') return noWhite(cacao(polished(alternative(release(html), false))));
-  if (v.key === 'propuesta') return noWhite(cacao(unmark(smallOutlined(proposal(polished(alternative(release(html), false)))))));
+  if (v.key === 'propuesta') return covered(noWhite(cacao(unmark(smallOutlined(proposal(polished(alternative(release(html), false))))))));
   return v.key === 'alternativa' ? alternative(release(html)) : release(html);
 };
 
 // --- The prototype frame: a device around the screen and the before/A/B switch above it. ----------------------------------
 // 344d: the owner's five key phone screens for now; tablet and Android come with the full conversion.
 const SHOWN = ['C01h', 'C02', 'C03', 'C04', 'E-I01'];
+// 344o: the fewest boards that show the seven pieces 344j did not cover, each named with the numbers it shows.
+const CUBIERTOS = [
+  ['C13c', 'client/phone/C13c-evaluacion-pagada-sin-comprobante.dc.html', [1, 2]],
+  ['C16', 'client/phone/C16-invita-a-una-amiga.dc.html', [1, 4]],
+  ['C12', 'client/phone/C12-mi-plan.dc.html', [3]],
+  ['C03g', 'client/phone/C03g-reservar-dia-congelado.dc.html', [4]],
+  ['E-N12T', 'staff/tablet/E-N12T-mi-agenda-no-vino.dc.html', [1, 2, 5]],
+  ['C02d', 'client/phone/C02d-inicio-pago-rechazado.dc.html', [6]],
+  ['02Tv', 'client/tablet/02Tv-promocion-pantalla-completa-horizontal.dc.html', [7]],
+];
 const { TABLA } = require('./tabla-1-7-0.cjs');
 const ABIERTAS = TABLA.filter((t) => t.fuente === 'abierta');
 if (ABIERTAS.some((t) => !PROPUESTAS.some((b) => b[2].includes(t.numero)))) throw new Error('an open question is on no proposal board');
@@ -333,7 +371,11 @@ const propIds = PROPUESTAS.map(([id, file, numeros]) => {
   for (const n of numeros) if (!new RegExp(ABIERTAS.find((t) => t.numero === n).senal).test(body)) throw new Error(`${id} does not show open question ${n}`);
   return { app: file.startsWith('staff/') ? 'Emma Pilates Staff' : 'Emma Pilates', screen: src.match(/<title>([^<]*)<\/title>/)[1].replace(/^[A-Z0-9-]+ (?:· )?/, ''), id, file, vks: ['antes', 'propuesta'], numeros };
 });
-const ids = [...shownIds, ...propIds];
+const coveredIds = CUBIERTOS.map(([id, file, roles]) => {
+  const src = fs.readFileSync(path.join(root, 'design', file), 'utf8');
+  return { app: file.startsWith('staff/') ? 'Emma Pilates Staff' : 'Emma Pilates', screen: src.match(/<title>([^<]*)<\/title>/)[1].replace(/^[A-Z0-9-]+ (?:· )?/, ''), id, file, vks: ['antes', 'propuesta'], roles };
+});
+const ids = [...shownIds, ...propIds, ...coveredIds];
 const byFile = new Map(ids.map((b) => [path.basename(b.file), b]));
 const name = (vk, id) => `${vk}-${id}.dc.html`;
 const relink = (html, vk) => html.replace(/href="([^"#][^"]*\.dc\.html)"/g, (_, f) => (byFile.has(f) && byFile.get(f).vks.includes(vk) ? `href="${name(vk, byFile.get(f).id)}"` : 'href="#"'));
@@ -342,7 +384,7 @@ const FAM = "'Fira Sans',sans-serif";
 const chrome = (b, vk, w) => {
   const pill = (k) => { const on = k === vk; const v = VARIANTS[k];
     return `<a href="${name(k, b.id)}" style="text-decoration:none;display:flex;flex-direction:column;gap:2px;padding:10px 18px;border-radius:999px;${on ? `background:${MARCA.plomo};color:${MARCA.marfil}` : `background:#FFFFFF;color:${MARCA.plomo};box-shadow:inset 0 0 0 1px ${MARCA.arena}`}"><span style="font-family:${FAM};font-size:16px;font-weight:500">${v.short || v.label}</span><span style="font-family:${FAM};font-size:12px;opacity:.8">${v.sub}</span></a>`; };
-  return `<div style="width:${w}px;display:flex;flex-direction:column;gap:12px;margin-bottom:24px"><div style="font-family:${FAM};font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:${MARCA.paloDeRosa}">${b.app} · ${b.screen}</div><div style="font-family:Oranienbaum,serif;font-size:44px;line-height:1;color:${MARCA.plomo}">${VARIANTS[vk].label}</div><div style="display:flex;gap:10px;flex-wrap:wrap">${b.vks.map(pill).join('')}</div>${b.numeros ? `<div style="font-family:${FAM};font-size:16px;font-weight:600;color:#93615D">Preguntas abiertas de 344j que muestra: ${b.numeros.join(' · ')}</div>` : ''}</div>`;
+  return `<div style="width:${w}px;display:flex;flex-direction:column;gap:12px;margin-bottom:24px"><div style="font-family:${FAM};font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:${MARCA.paloDeRosa}">${b.app} · ${b.screen}</div><div style="font-family:Oranienbaum,serif;font-size:44px;line-height:1;color:${MARCA.plomo}">${VARIANTS[vk].label}</div><div style="display:flex;gap:10px;flex-wrap:wrap">${b.vks.map(pill).join('')}</div>${b.numeros ? `<div style="font-family:${FAM};font-size:16px;font-weight:600;color:#93615D">Preguntas abiertas de 344j que muestra: ${b.numeros.join(' · ')}</div>` : ''}${b.roles ? `<div style="font-family:${FAM};font-size:16px;font-weight:600;color:#93615D">Piezas de 344o que muestra: ${b.roles.join(' · ')}</div>` : ''}</div>`;
 };
 const frame = (inner, w, h, kind) => {
   const pad = kind === 'phone' ? 12 : 20; const rad = kind === 'phone' ? 58 : 44;
@@ -387,7 +429,7 @@ for (const b of ids) {
     const v = VARIANTS[vk];
     const screenHtml = relink(vk === 'antes' ? body : theme(body, v), vk);
     const css = vk === 'antes' ? style : recolour(style, v);
-    const fw = pw + (kind === 'phone' ? 24 : 40); const bw = Math.max(fw, 560) + 64; const bh = ph + (kind === 'phone' ? 24 : 40) + 176 + 64 + (b.numeros ? 36 : 0);
+    const fw = pw + (kind === 'phone' ? 24 : 40); const bw = Math.max(fw, 560) + 64; const bh = ph + (kind === 'phone' ? 24 : 40) + 176 + 64 + (b.numeros || b.roles ? 36 : 0);
     const html = `<!doctype html>
 <html lang="es">
 <head>
@@ -408,12 +450,12 @@ class Component extends DCLogic { renderVals() { return {}; } }
 `;
     for (const m of screenHtml.matchAll(/src="(ill\/[A-Za-z0-9_-]+\.png)"/g)) assets.add(`${path.dirname(b.file)}/${m[1]}`);
     fs.writeFileSync(path.join(proj, name(vk, b.id)), html);
-    boards.push({ file: name(vk, b.id), title: `${v.label} · ${title}`, w: bw, h: bh, section: (b.numeros ? `344k · propuesta sin aprobar · preguntas ${b.numeros.join(', ')} · ${b.app} · ${b.screen}` : `${b.app} · ${b.screen}`), vk, kind, screen: { w: pw, h: ph }, vks: b.vks });
+    boards.push({ file: name(vk, b.id), title: `${v.label} · ${title}`, w: bw, h: bh, section: (b.roles ? `344o · propuesta sin aprobar · piezas ${b.roles.join(', ')} · ${b.app} · ${b.screen}` : b.numeros ? `344k · propuesta sin aprobar · preguntas ${b.numeros.join(', ')} · ${b.app} · ${b.screen}` : `${b.app} · ${b.screen}`), vk, kind, screen: { w: pw, h: ph }, vks: b.vks });
   }
 }
 for (const a of assets) { const base = a.replace(/^.*?\/(?:phone|tablet)\//, ''); const to = base.startsWith('ill/') ? base : base.replace('.png', `-${path.dirname(a).replace('/', '-')}.png`); fs.copyFileSync(path.join(root, 'design', a), path.join(proj, to)); }
 fs.writeFileSync(path.join(proj, 'support.js'), SUPPORT);
-if ([...new Set(cardActions)].join() !== 'Cancelar reserva') throw new Error(`unexpected plain-text card actions: ${[...new Set(cardActions)]}`);
+if ([...new Set(cardActions)].sort().join() !== 'Cancelar,Cancelar reserva,Editar código,Ver mi congelamiento') throw new Error(`unexpected plain-text card actions: ${[...new Set(cardActions)]}`);
 
 // --- The system board: the palette, where Plomo and Rosa profundo go, and the type scale. --------------------------------------------
 const sw = (hex, nameTxt, role, dark) => `<div style="display:flex;flex-direction:column;gap:8px;width:200px"><div style="height:120px;border-radius:20px;background:${hex};box-shadow:inset 0 0 0 1px rgba(74,74,74,.08);display:flex;align-items:flex-end;padding:14px;box-sizing:border-box"></div><span style="font-family:'Crimson Pro',serif;font-weight:600;font-size:20px;color:${MARCA.plomo}">${nameTxt} · ${hex}</span><span style="font-family:${FAM};font-size:14px;line-height:1.4;color:${MARCA.plomo}">${role}</span></div>`;

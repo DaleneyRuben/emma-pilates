@@ -62,6 +62,8 @@ const inPage = () => {
     if (bgc.a > 0 && !SURF.includes(bgc.hex)) add('fondo', el, `${bgc.hex} a=${bgc.a}`);
     if (s.boxShadow !== 'none' && !el.closest('[data-c="barra-de-pestanas"]') && s.boxShadow.split(/,(?![^(]*\))/).some((x) => !/inset/.test(x))) add('sombra', el, s.boxShadow.slice(0, 60));
     if (bgc.a > 0 && ['#FFFDFA', '#FFFFFF'].includes(bgc.hex) && insideRose(el) && !hidden(el)) add('blanco', el, `${bgc.hex} en ${insideRose(el).getAttribute('data-c') || insideRose(el).tagName.toLowerCase()} · ${el.getAttribute('data-c') || el.tagName.toLowerCase()}`);
+    const edge = ['Top', 'Right', 'Bottom', 'Left'].find((k) => parseFloat(s[`border${k}Width`]) > 0 && ['#FFFDFA', '#FFFFFF'].includes(hex(s[`border${k}Color`]).hex));
+    if (edge && bgc.hex !== hex(s[`border${edge}Color`]).hex && insideRose(el) && !hidden(el)) add('blanco', el, `borde ${hex(s[`border${edge}Color`]).hex} en ${insideRose(el).getAttribute('data-c') || 'rosa'}`);
     if (hidden(el)) continue;
     const own = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
     const icon = el.tagName === 'svg' && !el.closest('svg:not(:scope)') && el.getBoundingClientRect().width >= 10;
