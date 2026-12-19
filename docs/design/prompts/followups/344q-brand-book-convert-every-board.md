@@ -72,7 +72,7 @@ The reviewers found no text changes except 344p's. Their findings are fixed in `
 
 - **Checker change:** the checker now loads the boards' own web fonts and waits for them, because the wider fallback font had flagged «INSTRUCTORA-DANI» falsely.
 - **Hour column:** with the real fonts, «08:00» is 57 px in a 56 px hour column (E-I14c, E-N agenda boards). The column is now 60 px.
-- **Not changed:** the solid Rosa profundo discs on the notification rows (E-F06, E-F07, E-F15, 19Tp) wait for the owner.
+- **Rule, decided by the owner on 2026-12-19:** on a notification row, the icon disc shows whether it has been read. Solid Rosa profundo #93615D with a light icon means unread; #EFE1DD means read. This covers E-F06, E-F07, E-F15, 19Tp and their siblings. Those boards stay as they are, and the apps must keep the two states.
 - **Result:** 0 failures on 1418 boards. A light independent check of 16 touched boards passed every fix.
 
 ## Catálogo 1.7.0
