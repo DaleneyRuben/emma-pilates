@@ -201,7 +201,7 @@ const alternative = (html) => {
     .replace(/<([a-z]+) style="([^"]*)"([^>]*data-c="([a-z-]+)"[^>]*)>/g, (m, tag, st, rest, c) => (FLAT.includes(c)
       ? `<${tag} style="${st.replace('background:#FFFDFA', 'background:transparent').replace('border-radius:20px', 'border-radius:0').replace(`border:${DIV}`, c === 'acceso' ? 'border:0' : `border:0;border-top:${DIV};border-bottom:${DIV}`).replace(/padding:10px 8px 10px|padding:10px 14px/, 'padding:12px 0')}"${rest}>` : m))
     .replace(/<div style="[^"]*" data-c="tarjeta-principal"/g, (m) => m.replace('background-color:#DABDB8', 'background-color:#EFE1DD').replace(/background-image:linear-gradient\(150deg,#DABDB8,#D8C9BB\)/, 'background-image:none'))
-    .replace(/(<a style="[^"]*?)background:#DABDB8([^"]*" aria-label="Perfil")/g, '$1background:#EFE1DD$2')
+    .split('background:#DABDB8').join('background:#EFE1DD')
     .replace(/border-radius:14px;background:#FFFDFA;border:1px solid #C8A09D/g, 'border-radius:14px;background:#FFFDFA;border:1px solid #D8C9BB')
     .replace(/padding:10px 12px;min-height:48px/g, 'padding:12px 0;min-height:48px')
     .replace(/padding:9px 14px/g, 'padding:11px 0')
