@@ -293,7 +293,7 @@ const cacao = (html) => subtree(html, /<[a-z]+ [^>]*style="[^"]*background(?:-co
   const buttons = subtree(inner, /<a style="[^"]*"[^>]*>/, (o, i) => {
     if (/background:/.test(o) || /<svg/.test(i) || /data-c=/.test(o)) return o + i;
     const label = i.replace(/<[^>]+>/g, ''); cardActions.push(label); made = true;
-    return `<div style="display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:4px;position:relative;min-height:44px"><a style="display:inline-flex;align-items:center;gap:2px;min-height:44px;color:#4A4A4A;text-decoration:none;position:relative" href="${o.match(/href="([^"]*)"/)[1]}"><span style="font-family:'Fira Sans',sans-serif;font-size:14px;font-weight:600;line-height:1.2">${label}</span>${CHEVRON}</a></div><!--accion-->`;
+    return `<div style="display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:4px;position:relative;min-height:44px;width:100%;box-sizing:border-box"><a style="display:inline-flex;align-items:center;gap:2px;min-height:44px;color:#4A4A4A;text-decoration:none;position:relative" href="${o.match(/href="([^"]*)"/)[1]}"><span style="font-family:'Fira Sans',sans-serif;font-size:14px;font-weight:600;line-height:1.2">${label}</span>${CHEVRON}</a></div><!--accion-->`;
   });
   const pad = (o) => (made ? o.replace(/padding:(\d+)px (\d+)px \d+px;/, (_, t, x) => `padding:${t}px ${x}px 8px;`) : o);
   return ink(pad(open)) + ink(buttons.split('<!--accion--></a>').join(''))
@@ -314,12 +314,21 @@ const onCard = (html, fn) => subtree(html, /<div style="[^"]*background-color:#D
 const PRIMARY = 'background:#93615D;color:#FFFFFF;border:1.5px solid #93615D';
 const covered = (html) => onCard(html, (h) => {
   let r = h;
-  // 1: the buttons. A row that holds two becomes the button and, below it, a link.
+  // 1: the buttons. Where a card holds two, the first is the button and the second a cacao link with an arrow, right-aligned
+  // on its row with any link already there.
+  let n = 0;
+  r = r.replace(/<a style="[^"]*background:#FFFDFA;color:#6A4643;border:1\.5px solid #FFFDFA"([^>]*)data-c="boton"([^>]*)>([\s\S]*?)<\/a>/g, (m, x, y, inner) => {
+    n += 1;
+    if (n === 1 || (h.match(/data-c="boton"/g) || []).length < 2) return m;
+    return `<a style="display:inline-flex;align-items:center;gap:2px;min-height:44px;color:#6A4643;text-decoration:none;position:relative"${x}data-c="enlace"${y}><span style="font-family:'Fira Sans',sans-serif;font-size:14px;font-weight:600;line-height:1.2">${inner.replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<[^>]+>/g, '').trim()}</span>${CHEVRON}</a>`;
+  });
+  r = r.replace(/<div style="display:flex;align-items:center;gap:12px">(<a [^>]*data-c="enlace"[\s\S]*?<\/a>)<div style="display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:4px;position:relative;min-height:44px;width:100%;box-sizing:border-box"/g, '<div style="display:flex;align-items:center;justify-content:flex-end;gap:20px">$1<div style="display:flex;align-items:center;justify-content:flex-end;gap:8px;position:relative;min-height:44px"');
   r = r.replace(/<div style="([^"]*)">(<a style="[^"]*background:#FFFDFA;color:#6A4643;border:1\.5px solid #FFFDFA"[^>]*data-c="boton"[^>]*>[\s\S]*?<\/a>)(<a style="[^"]*background:#FFFDFA;color:#6A4643;border:1\.5px solid #FFFDFA"[^>]*data-c="boton"[^>]*>)([\s\S]*?)<\/a><\/div>/g,
     (m, row, first, second, inner) => `<div style="${row}">${first}</div><div style="display:flex;align-items:center;justify-content:flex-end;gap:8px;position:relative;min-height:44px"><a style="display:inline-flex;align-items:center;gap:2px;min-height:44px;color:#6A4643;text-decoration:none;position:relative" href="${second.match(/href="([^"]*)"/)[1]}"><span style="font-family:'Fira Sans',sans-serif;font-size:14px;font-weight:600;line-height:1.2">${inner.replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<[^>]+>/g, '').trim()}</span>${CHEVRON}</a></div>`);
   r = r.replace(/(<a style="[^"]*?)min-height:44px;([^"]*?)(?:flex:none;|flex:1;)?background:#FFFDFA;color:#6A4643;border:1\.5px solid #FFFDFA("[^>]*data-c="boton"[^>]*>)(<span style="[^"]*?)font-size:14px;font-weight:600/g, `$1min-height:52px;width:100%;$2${PRIMARY}$3$4font-size:19px;font-weight:700`);
   r = r.replace(/(<a style="[^"]*?)background:#FFFDFA;color:#6A4643;border:1\.5px solid #FFFDFA("[^>]*data-c="boton"[^>]*>)(?:<span style="([^"]*?)font-size:\d+px;font-weight:\d+)?/g, (m, a, b, sp) => `${a}${PRIMARY}${b}${sp !== undefined ? `<span style="${sp}font-size:19px;font-weight:700` : ''}`);
-  r = r.replace(/(<a style="[^"]*background:#93615D;color:#FFFFFF;border:1\.5px solid #93615D"[^>]*data-c="boton"[^>]*>)([\s\S]*?)<\/a>/g, (m, o, i) => `${o}${i.replace(/(<span style="[^"]*?)font-size:\d+px;font-weight:\d+/, '$1font-size:19px;font-weight:700')}</a>`);
+  r = r.replace(/(<a style="[^"]*background:#93615D;color:#FFFFFF;border:1\.5px solid #93615D"[^>]*data-c="boton"[^>]*>)([\s\S]*?)<\/a>/g, (m, o, i) => `${o}${i.replace(/(<span style="[^"]*?)font-size:\d+px;font-weight:\d+/, `$1font-size:${i.replace(/<[^>]+>/g, '').trim().length > 30 ? 17 : 19}px;font-weight:700`)}</a>`);
+  // «Sube tu comprobante de transferencia» is wider than the card at 19 px (about 308 px in 316): that one label is drawn at 17.
   // 2: the initials circle.
   r = r.replace(/(<span style="width:(30|32|40)px;height:\2px;border-radius:(?:\d+px|50%);)background:#FFFDFA;(?:border:1px solid #FFFDFA;)?/g, '$1background:#EFE1DD;');
   // 3: the plan ring.

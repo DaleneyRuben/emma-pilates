@@ -10,6 +10,7 @@
 //   fondo        a background colour outside the 1.7.0 surfaces
 //   contraste    text under 4.5:1 (3:1 when large) or an icon under 3:1, unless it is disabled (opacity under 1)
 //   imagen       an image that does not load
+//   desborde     text wider than its box, or taller than a box of fixed height
 //   viejo        an old colour or font left in the source (Rosa Emma tints, Lora, Work Sans)
 const fs = require('fs');
 const path = require('path');
@@ -65,6 +66,21 @@ const inPage = () => {
     const edge = ['Top', 'Right', 'Bottom', 'Left'].find((k) => parseFloat(s[`border${k}Width`]) > 0 && ['#FFFDFA', '#FFFFFF'].includes(hex(s[`border${k}Color`]).hex));
     if (edge && bgc.hex !== hex(s[`border${edge}Color`]).hex && insideRose(el) && !hidden(el)) add('blanco', el, `borde ${hex(s[`border${edge}Color`]).hex} en ${insideRose(el).getAttribute('data-c') || 'rosa'}`);
     if (hidden(el)) continue;
+    // Text that draws outside its own box or a box around it (a label wider than its button, an eyebrow that wraps out of a
+    // 26 px pill). Absolutely placed pieces (badges, rings) and boxes that clip or scroll are left alone.
+    const texts = [...el.childNodes].filter((n) => n.nodeType === 3 && n.textContent.trim());
+    if (texts.length && s.position !== 'absolute') {
+      const rg = document.createRange(); let t = null;
+      for (const n of texts) { rg.selectNodeContents(n); const q = rg.getBoundingClientRect(); t = t ? { l: Math.min(t.l, q.left), r: Math.max(t.r, q.right), t: Math.min(t.t, q.top), b: Math.max(t.b, q.bottom) } : { l: q.left, r: q.right, t: q.top, b: q.bottom }; }
+      for (let a = el, k = 0; a && a !== screen && k < 4; a = a.parentElement, k += 1) {
+        const as = getComputedStyle(a); if (as.overflowX !== 'visible' || as.overflowY !== 'visible' || (a !== el && as.position === 'absolute')) break;
+        if (as.display === 'inline') continue;
+        const q = a.getBoundingClientRect();
+        const me = el.getBoundingClientRect(); const tall = a !== el && a.style.height && (me.bottom > q.bottom + 1 || me.top < q.top - 1);
+        if (t.l < q.left - 1 || t.r > q.right + 1 || tall) { add('desborde', el, `texto ${Math.round(t.r - t.l)}x${Math.round(t.b - t.t)} fuera de <${a.tagName.toLowerCase()}${a.getAttribute('data-c') ? ` ${a.getAttribute('data-c')}` : ''}> ${Math.round(q.width)}x${Math.round(q.height)}`); break; }
+        if (as.position === 'absolute') break;
+      }
+    }
     const own = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
     const icon = el.tagName === 'svg' && !el.closest('svg:not(:scope)') && el.getBoundingClientRect().width >= 10;
     if (!own && !icon) continue;
