@@ -24,7 +24,7 @@ On the class card in Mis reservas (`C05g`), «Cancelar reserva» read as plain t
 | Corners | radius 999 |
 | Height | 44 px |
 
-It still opens today's confirmation.
+It still opens today's confirmation. The card under it gets the same 20 px bottom padding as its sides; the old 4 px was only there for a text link's 44 px touch area.
 
 The generator applies this to every link on a #DABDB8 card that has no arrow, no fill and no tag of its own, and it stops if that set is anything other than «Cancelar reserva». Among the sample boards that is the only such action. The others are:
 - **Links with an arrow:** «Ver mi reserva ›», «Ver la lista ›» and «Tomar asistencia ›» stay links.
