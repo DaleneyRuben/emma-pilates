@@ -19,6 +19,7 @@ Written 2026-12-19, from the owner's answer to [344o](./344o-brand-book-pieces-t
 | `C02` Inicio con plan | 1, 2 |
 | `C12` Mi plan | 2 |
 | `C13c` Evaluación, falta el comprobante | 2, 3 |
+| `C13e` Evaluación, pago en revisión | 2, 3 (links only, no solid button) |
 | `C16` Invita a una amiga | 2, 3, 4 |
 | `C03g` Reservar, día congelado | 5 (Opción A and Opción B) |
 | `E-N12T` Mi agenda, «No vino» (tablet) | 2, 3 |
