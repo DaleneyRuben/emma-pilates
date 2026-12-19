@@ -11,9 +11,9 @@ describe("Staff SessionRow", () => {
     );
 
     // Audit E30 (kit `row` with its type): the hour heads the texts in
-    // titulo-lista and grows with the text size, never «07:…» (MOB-074).
+    // hora-lista (344e) and grows with the text size, never «07:…» (MOB-074).
     expect(screen.getByTestId("class-row-time")).toHaveTextContent("07:00");
-    expect(screen.getByTestId("class-row-time")).toHaveStyle(textVariants["titulo-lista"]);
+    expect(screen.getByTestId("class-row-time")).toHaveStyle(textVariants["hora-lista"]);
     expect(screen.getByTestId("class-row-time")).not.toHaveProp("numberOfLines");
     expect(screen.getByTestId("class-thumb")).toBeOnTheScreen();
     expect(screen.queryByTestId("type-bar")).toBeNull();
