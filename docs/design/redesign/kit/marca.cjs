@@ -285,10 +285,10 @@ const cacao = (html) => subtree(html, /<[a-z]+ [^>]*style="[^"]*background(?:-co
   const buttons = subtree(inner, /<a style="[^"]*"[^>]*>/, (o, i) => {
     if (/background:/.test(o) || /<svg/.test(i) || /data-c=/.test(o)) return o + i;
     const label = i.replace(/<[^>]+>/g, ''); cardActions.push(label); made = true;
-    return `<div style="display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:4px;position:relative;min-height:44px"><a style="display:inline-flex;align-items:center;gap:2px;min-height:44px;color:#4A4A4A;text-decoration:none;position:relative" href="${o.match(/href="([^"]*)"/)[1]}"><span style="font-family:'Fira Sans',sans-serif;font-size:14px;font-weight:600;line-height:1.2">${label}</span>${CHEVRON}</a></div>`;
+    return `<div style="display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:4px;position:relative;min-height:44px"><a style="display:inline-flex;align-items:center;gap:2px;min-height:44px;color:#4A4A4A;text-decoration:none;position:relative" href="${o.match(/href="([^"]*)"/)[1]}"><span style="font-family:'Fira Sans',sans-serif;font-size:14px;font-weight:600;line-height:1.2">${label}</span>${CHEVRON}</a></div><!--accion-->`;
   });
   const pad = (o) => (made ? o.replace(/padding:(\d+)px (\d+)px \d+px;/, (_, t, x) => `padding:${t}px ${x}px 8px;`) : o);
-  return ink(pad(open)) + ink(buttons)
+  return ink(pad(open)) + ink(buttons.split('<!--accion--></a>').join(''))
     .replace(/(<img src="ill\/[a-z]+\.png"[^>]*?style=")([^"]*)"/g, (_, a, st) => `${a}${st};filter:url(#ilustracion-cacao)"`);
 }).replace(/^(?=[\s\S]*filter:url\(#ilustracion-cacao\))/, '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="ilustracion-cacao" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 0.4157 0 0 0 0 0.2745 0 0 0 0 0.2627 0 0 0 1 0"/></filter></svg>');
 
