@@ -45,8 +45,10 @@ const VARIANTS = {
   despues: { key: 'despues', label: 'Tu diseño', sub: 'A · Plomo cálido', ink: MARCA.plomo, inkSoft: '#5E5A59', shadow: 'rgba(74,74,74,' },
   // 344g: the competitive alternative, «Tu diseño» made flat with one accent and one-tap booking.
   alternativa: { key: 'alternativa', label: 'Alternativa', sub: 'competitiva', ink: MARCA.plomo, inkSoft: '#5E5A59', shadow: 'rgba(74,74,74,' },
+  // 344h: the owner chose the alternative and discarded «Tu diseño»; «pulida» fills the main card and quick links in Rosa empolvado.
+  pulida: { key: 'pulida', label: 'Alternativa pulida', sub: 'Rosa empolvado', ink: MARCA.plomo, inkSoft: '#5E5A59', shadow: 'rgba(74,74,74,' },
 };
-const VKS = ['antes', 'despues', 'alternativa'];
+const VKS = ['antes', 'alternativa', 'pulida'];
 
 // --- Type: Lora → Oranienbaum (page titles, the big hour and figures) or Crimson Pro SemiBold; Work Sans → Fira Sans. ----
 const FONTS = 'https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;600&family=Fira+Sans:wght@300;400;500;600;700&family=Oranienbaum&display=swap';
@@ -210,10 +212,17 @@ const alternative = (html) => {
   return flat(head) + nav + flat(tail);
 };
 
+// 344h, «Alternativa pulida»: the alternative with only two changes. The main card (and the C04 hour card) is filled with
+// Rosa empolvado #DABDB8 itself, flat; the quick links on Inicio become flat boxes in the same fill. Plomo on it is 5.04:1.
+const polished = (html) => html
+  .replace(/<div style="[^"]*" data-c="tarjeta-principal"/g, (m) => m.replace('background-color:#EFE1DD', 'background-color:#DABDB8'))
+  .replace(/<a style="background:transparent;border-radius:0;border:0;([^"]*)" data-c="acceso"/g, '<a style="background:#DABDB8;border-radius:20px;border:0;$1" data-c="acceso"');
+
 const theme = (body, v) => {
   let html = body.replace(/style="([^"]*)"/g, (_, s) => `style="${retype(s)}"`);
   html = plainTabs(readable(largerHours(keepSolidRosa(paloButtons(plainLinks(heroDetails(widerGround(colourDots(html)))))))));
   html = lightHero(recolour(html, v), v);
+  if (v.key === 'pulida') return polished(alternative(release(html)));
   return v.key === 'alternativa' ? alternative(release(html)) : release(html);
 };
 
@@ -332,7 +341,7 @@ let y = 300 + sysH + 700;
 [...new Set(boards.map((b) => b.section))].forEach((s, i) => {
   index.notes[`n-${i}`] = { x: 0, y: y - 280, text: s, kind: 'title1', maxW: 9000 };
   let x = 0; let rowH = 0;
-  for (const id of [...new Set(boards.filter((b) => b.section === s).map((b) => b.file.replace(/^(antes|despues|alternativa)-/, '')))]) {
+  for (const id of [...new Set(boards.filter((b) => b.section === s).map((b) => b.file.replace(/^(antes|despues|alternativa|pulida)-/, '')))]) {
     for (const vk of VKS) {
       const b = boards.find((q) => q.file === `${vk}-${id}`);
       index.boards[b.file] = { x, y, w: b.w, h: b.h, title: b.title, is_interactive: true }; index.order.push(b.file);
