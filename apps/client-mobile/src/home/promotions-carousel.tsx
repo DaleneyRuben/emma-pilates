@@ -185,7 +185,8 @@ export function PromotionsCarousel({
 const styles = StyleSheet.create({
   block: { alignSelf: "stretch", gap: spacing.sm },
   card: {
-    ...surfaces.card,
+    // 344q (owner, 2026-12-19): a closed outlined card like the plan card; the artwork is untouched.
+    ...surfaces.outlined,
     alignItems: "center",
     flexDirection: "row",
     gap: spacing.md,
