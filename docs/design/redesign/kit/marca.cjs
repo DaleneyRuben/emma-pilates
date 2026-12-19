@@ -54,6 +54,10 @@ const VARIANTS = {
   // 344k: the open questions of 344j drawn as proposals on real boards, not approved.
   propuesta: { key: 'propuesta', label: '1.7.0 propuesta', sub: 'sin aprobar', ink: MARCA.plomo, inkSoft: '#5E5A59', shadow: 'rgba(74,74,74,' },
 };
+// 344p: the owner's answer to 344o, drawn as proposals over the 1.7.0 look; the frozen-plan icon in two options.
+VARIANTS.p344 = { ...VARIANTS.propuesta, key: 'p344', label: '1.7.0 propuesta', sub: '344p, sin aprobar' };
+VARIANTS.p344a = { ...VARIANTS.propuesta, key: 'p344a', label: 'Opción A', sub: 'disco Rosa profundo' };
+VARIANTS.p344b = { ...VARIANTS.propuesta, key: 'p344b', label: 'Opción B', sub: 'disco con contorno cacao' };
 const VKS = ['antes', 'pulida'];
 // 344k: the fewest real boards that together show every open question of 344j (both apps, phone, tablet and Android tablet).
 // Each board names the open questions it visibly shows (checked by eye); each number must also match the table's signal in the board.
@@ -355,10 +359,52 @@ const noWhite = (html) => onCard(html, (h) => h
 // 344o, piece 7: a promotion's artwork stands for the image the studio uploads. It is kept out of the theme; only its words take
 // the app's fonts, since the mock draws them as text.
 const ARTWORK = /<div style="position:relative;width:[\d.]+px;height:[\d.]+px;overflow:hidden;background:linear-gradient\(120deg,[^"]*font-family:'Work Sans',sans-serif;color:#[0-9A-F]{6}">/;
+// 344p (proposal, not approved), the owner's answer to 344o:
+// 1 the standalone plan summary («Trimestral 36 clases») stays a card: #FFFDFA, radius 20, a 1 px Rosa empolvado outline, no shadow;
+// 2 list dividers in Rosa empolvado #DABDB8 (1.64:1 on Marfil) instead of #EFE1DD (1.19:1), which does not show;
+// 3 rose cards hold information only: their buttons go below the card as the app's primary button, like «Reservar otra clase»
+//   under the Inicio card; «Sube tu comprobante de transferencia» becomes «Subir comprobante», and «Cambiar fecha» and «Cancelar»
+//   become centred Rosa profundo links «Cambiar fecha · Cancelar cita» under it; in-card «… ›» links stay;
+// 4 the referral code in Crimson Pro SemiBold 22, which fits a 20-character code next to the copy icon;
+// 5 the frozen-plan icon gets its 44 px disc back: A Rosa profundo with a #FFFDFA icon, B no fill with a 1 px cacao outline.
+const LINK = "display:inline-flex;align-items:center;min-height:44px;padding:0 4px;color:#93615D;text-decoration:none";
+const LINK_TEXT = "font-family:'Fira Sans',sans-serif;font-size:14px;font-weight:600;line-height:1.2";
+const SOLID = 'display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;padding:0 16px;box-sizing:border-box;border-radius:18px;text-decoration:none;cursor:pointer;background:#93615D;color:#FFFFFF;border:1.5px solid #93615D';
+const textOf = (html) => html.replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<[^>]+>/g, '').trim();
+const p344 = (html, key) => {
+  let r = html
+    .replace(/(style="[^"]*?)background:transparent;border-radius:0;border:0;border-top:1px solid #EFE1DD;border-bottom:1px solid #EFE1DD;([^"]*"[^>]*data-c="plan")/g, '$1background:#FFFDFA;border-radius:20px;border:1px solid #DABDB8;$2');
+  r = r.replace(/(<nav\b[\s\S]*?<\/nav>)|((?:border(?:-top|-bottom|-left|-right)?):1px solid )#EFE1DD/g, (m, nav, b) => (nav ? m : `${b}#DABDB8`));
+  r = r.replace(/(<span style=")font-family:Oranienbaum,serif;font-size:\d+px;font-weight:400;line-height:1;([^"]*?)letter-spacing:-\.01em(">[^<]*<\/span><a [^>]*aria-label="Copiar código")/g, "$1font-family:'Crimson Pro',serif;font-size:22px;font-weight:600;line-height:1.2;$2letter-spacing:0$3");
+  if (key === 'p344a') r = r.replace(/(<span style="width:44px;height:44px;border-radius:22px;)background:transparent;color:#6A4643;/g, '$1background:#93615D;color:#FFFDFA;');
+  if (key === 'p344b') r = r.replace(/(<span style="width:44px;height:44px;border-radius:22px;)background:transparent;color:#6A4643;/g, '$1background:transparent;border:1px solid #6A4643;box-sizing:border-box;color:#6A4643;');
+  // 3: the card's buttons and their companion links go below it.
+  return subtree(r, /<div style="[^"]*background-color:#DABDB8[^"]*"[^>]*data-c="tarjeta-principal"[^>]*>/, (open, inner) => {
+    let primary = null; const links = [];
+    let h = inner.replace(/<a style="[^"]*background:#93615D;color:#FFFFFF;border:1\.5px solid #93615D"([^>]*?)data-c="boton"([^>]*)>([\s\S]*?)<\/a>/g, (m, x, y, i) => {
+      if (!primary) primary = { attrs: `${x}${y}`, icon: (i.match(/<svg[\s\S]*?<\/svg>/) || [''])[0], label: textOf(i) }; else links.push({ attrs: `${x}${y}`, label: textOf(i) });
+      return '';
+    });
+    if (!primary) return open + inner;
+    h = h.replace(/<a style="[^"]*"([^>]*?)data-c="enlace"([^>]*)>([\s\S]*?)<\/a>/g, (m, x, y, i) => { links.push({ attrs: `${x}${y}`, label: textOf(i) }); return ''; });
+    h = h.replace(/<div style="display:flex;align-items:center;justify-content:flex-end;gap:8px;[^"]*"><a style="[^"]*"( href="[^"]*")><span[^>]*>Cancelar<\/span><svg[\s\S]*?<\/svg><\/a><\/div>/g, (m, x) => { links.push({ attrs: x, label: 'Cancelar' }); return ''; });
+    for (let k = 0; k < 4; k += 1) h = h.replace(/<div style="[^"]*">\s*<\/div>/g, '');
+    let o = open;
+    if (!/justify-content:flex-end;gap:8px;margin-top:4px;[^"]*"><a [^>]*>[\s\S]*?<\/a><\/div>(?:<\/div>)*\s*$/.test(h)) o = o.replace(/padding:(\d+)px (\d+)px \d+px;/, (m, t, x) => `padding:${t}px ${x}px ${x}px;`);
+    // With nothing to upload (the C13e family) «Cambiar fecha» is not a step she must take: it joins the links, with no solid button.
+    if (primary.label === 'Cambiar fecha') { links.unshift(primary); primary = null; }
+    const label = primary && (primary.label === 'Sube tu comprobante de transferencia' ? 'Subir comprobante' : primary.label);
+    const solid = primary && `<a style="${SOLID}"${primary.attrs}data-c="boton-solido">${primary.icon}<span style="font-family:'Fira Sans',sans-serif;font-size:19px;font-weight:700;line-height:1.2">${label}</span></a>`;
+    const line = links.length ? `<div style="display:flex;align-items:center;justify-content:center;gap:4px">${links.map((l) => `<a style="${LINK}"${l.attrs.replace(/\s*data-c="[^"]*"/, '')}><span style="${LINK_TEXT}">${l.label === 'Cancelar' ? 'Cancelar cita' : l.label}</span></a>`).join(`<span style="color:#93615D;${LINK_TEXT}" aria-hidden="true">·</span>`)}</div>` : '';
+    return `${o}${h}</div><div style="display:flex;flex-direction:column;gap:4px" data-c="acciones-de-la-tarjeta">${solid || ''}${line}`;
+  });
+};
+
 const theme = (raw, v) => {
   const art = [];
   const body = subtree(raw, ARTWORK, (open, inner) => { art.push((open + inner).replace(/style="([^"]*)"/g, (_, st) => `style="${retype(st)}"`)); return `<!--arte-${art.length - 1}-->`; });
-  return themed(body, v).replace(/<!--arte-(\d+)--><\/div>/g, (_, i) => `${art[+i]}</div>`);
+  const t = v.key.startsWith('p344') ? p344(themed(body, VARIANTS.propuesta), v.key) : themed(body, v);
+  return t.replace(/<!--arte-(\d+)--><\/div>/g, (_, i) => `${art[+i]}</div>`);
 };
 const themed = (body, v) => {
   let html = (v.key === 'propuesta' ? markProposals(body) : body).replace(/style="([^"]*)"/g, (_, s) => `style="${retype(s)}"`);
@@ -373,14 +419,19 @@ const themed = (body, v) => {
 // 344d: the owner's five key phone screens for now; tablet and Android come with the full conversion.
 const SHOWN = ['C01h', 'C02', 'C03', 'C04', 'E-I01'];
 // 344o: the fewest boards that show the seven pieces 344j did not cover, each named with the numbers it shows.
+// 344p replaced the 344o rows of C13c, C16, C12, C03g and E-N12T: those boards are now drawn in the 344p rows below.
 const CUBIERTOS = [
-  ['C13c', 'client/phone/C13c-evaluacion-pagada-sin-comprobante.dc.html', [1, 2]],
-  ['C16', 'client/phone/C16-invita-a-una-amiga.dc.html', [1, 4]],
-  ['C12', 'client/phone/C12-mi-plan.dc.html', [3]],
-  ['C03g', 'client/phone/C03g-reservar-dia-congelado.dc.html', [4]],
-  ['E-N12T', 'staff/tablet/E-N12T-mi-agenda-no-vino.dc.html', [1, 2, 5]],
   ['C02d', 'client/phone/C02d-inicio-pago-rechazado.dc.html', [6]],
   ['02Tv', 'client/tablet/02Tv-promocion-pantalla-completa-horizontal.dc.html', [7]],
+];
+// 344p: the boards that show the owner's answer, each naming its pieces (the 344o pieces they still show in brackets).
+const P344 = [
+  ['C02-344p', 'client/phone/C02-inicio-con-plan.dc.html', [1, 2], ['antes', 'p344']],
+  ['C12', 'client/phone/C12-mi-plan.dc.html', [2], ['antes', 'p344']],
+  ['C13c', 'client/phone/C13c-evaluacion-pagada-sin-comprobante.dc.html', [2, 3], ['antes', 'p344']],
+  ['C16', 'client/phone/C16-invita-a-una-amiga.dc.html', [2, 3, 4], ['antes', 'p344']],
+  ['C03g', 'client/phone/C03g-reservar-dia-congelado.dc.html', [5], ['antes', 'p344a', 'p344b']],
+  ['E-N12T', 'staff/tablet/E-N12T-mi-agenda-no-vino.dc.html', [2, 3], ['antes', 'p344']],
 ];
 const { TABLA } = require('./tabla-1-7-0.cjs');
 const ABIERTAS = TABLA.filter((t) => t.fuente === 'abierta');
@@ -395,8 +446,12 @@ const coveredIds = CUBIERTOS.map(([id, file, roles]) => {
   const src = fs.readFileSync(path.join(root, 'design', file), 'utf8');
   return { app: file.startsWith('staff/') ? 'Emma Pilates Staff' : 'Emma Pilates', screen: src.match(/<title>([^<]*)<\/title>/)[1].replace(/^[A-Z0-9-]+ (?:· )?/, ''), id, file, vks: ['antes', 'propuesta'], roles };
 });
-const ids = [...shownIds, ...propIds, ...coveredIds];
-const byFile = new Map(ids.map((b) => [path.basename(b.file), b]));
+const p344Ids = P344.map(([id, file, piezas, vks]) => {
+  const src = fs.readFileSync(path.join(root, 'design', file), 'utf8');
+  return { app: file.startsWith('staff/') ? 'Emma Pilates Staff' : 'Emma Pilates', screen: src.match(/<title>([^<]*)<\/title>/)[1].replace(/^[A-Z0-9-]+ (?:· )?/, ''), id, file, vks, piezas };
+});
+const ids = [...shownIds, ...propIds, ...coveredIds, ...p344Ids];
+const byFile = new Map(); for (const b of ids) if (!byFile.has(path.basename(b.file))) byFile.set(path.basename(b.file), b);
 const name = (vk, id) => `${vk}-${id}.dc.html`;
 const relink = (html, vk) => html.replace(/href="([^"#][^"]*\.dc\.html)"/g, (_, f) => (byFile.has(f) && byFile.get(f).vks.includes(vk) ? `href="${name(vk, byFile.get(f).id)}"` : 'href="#"'));
 
@@ -404,7 +459,7 @@ const FAM = "'Fira Sans',sans-serif";
 const chrome = (b, vk, w) => {
   const pill = (k) => { const on = k === vk; const v = VARIANTS[k];
     return `<a href="${name(k, b.id)}" style="text-decoration:none;display:flex;flex-direction:column;gap:2px;padding:10px 18px;border-radius:999px;${on ? `background:${MARCA.plomo};color:${MARCA.marfil}` : `background:#FFFFFF;color:${MARCA.plomo};box-shadow:inset 0 0 0 1px ${MARCA.arena}`}"><span style="font-family:${FAM};font-size:16px;font-weight:500">${v.short || v.label}</span><span style="font-family:${FAM};font-size:12px;opacity:.8">${v.sub}</span></a>`; };
-  return `<div style="width:${w}px;display:flex;flex-direction:column;gap:12px;margin-bottom:24px"><div style="font-family:${FAM};font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:${MARCA.paloDeRosa}">${b.app} · ${b.screen}</div><div style="font-family:Oranienbaum,serif;font-size:44px;line-height:1;color:${MARCA.plomo}">${VARIANTS[vk].label}</div><div style="display:flex;gap:10px;flex-wrap:wrap">${b.vks.map(pill).join('')}</div>${b.numeros ? `<div style="font-family:${FAM};font-size:16px;font-weight:600;color:#93615D">Preguntas abiertas de 344j que muestra: ${b.numeros.join(' · ')}</div>` : ''}${b.roles ? `<div style="font-family:${FAM};font-size:16px;font-weight:600;color:#93615D">Piezas de 344o que muestra: ${b.roles.join(' · ')}</div>` : ''}</div>`;
+  return `<div style="width:${w}px;display:flex;flex-direction:column;gap:12px;margin-bottom:24px"><div style="font-family:${FAM};font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:${MARCA.paloDeRosa}">${b.app} · ${b.screen}</div><div style="font-family:Oranienbaum,serif;font-size:44px;line-height:1;color:${MARCA.plomo}">${VARIANTS[vk].label}</div><div style="display:flex;gap:10px;flex-wrap:wrap">${b.vks.map(pill).join('')}</div>${b.numeros ? `<div style="font-family:${FAM};font-size:16px;font-weight:600;color:#93615D">Preguntas abiertas de 344j que muestra: ${b.numeros.join(' · ')}</div>` : ''}${b.roles ? `<div style="font-family:${FAM};font-size:16px;font-weight:600;color:#93615D">Piezas de 344o que muestra: ${b.roles.join(' · ')}</div>` : ''}${b.piezas ? `<div style="font-family:${FAM};font-size:16px;font-weight:600;color:#93615D">Piezas de 344p que muestra: ${b.piezas.join(' · ')}</div>` : ''}</div>`;
 };
 const frame = (inner, w, h, kind) => {
   const pad = kind === 'phone' ? 12 : 20; const rad = kind === 'phone' ? 58 : 44;
@@ -449,7 +504,7 @@ for (const b of ids) {
     const v = VARIANTS[vk];
     const screenHtml = relink(vk === 'antes' ? body : theme(body, v), vk);
     const css = vk === 'antes' ? style : recolour(style, v);
-    const fw = pw + (kind === 'phone' ? 24 : 40); const bw = Math.max(fw, 560) + 64; const bh = ph + (kind === 'phone' ? 24 : 40) + 176 + 64 + (b.numeros || b.roles ? 36 : 0);
+    const fw = pw + (kind === 'phone' ? 24 : 40); const bw = Math.max(fw, 560) + 64; const bh = ph + (kind === 'phone' ? 24 : 40) + 176 + 64 + (b.numeros || b.roles || b.piezas ? 36 : 0);
     const html = `<!doctype html>
 <html lang="es">
 <head>
@@ -470,7 +525,7 @@ class Component extends DCLogic { renderVals() { return {}; } }
 `;
     for (const m of screenHtml.matchAll(/src="(ill\/[A-Za-z0-9_-]+\.png)"/g)) assets.add(`${path.dirname(b.file)}/${m[1]}`);
     fs.writeFileSync(path.join(proj, name(vk, b.id)), html);
-    boards.push({ file: name(vk, b.id), title: `${v.label} · ${title}`, w: bw, h: bh, section: (b.roles ? `344o · propuesta sin aprobar · piezas ${b.roles.join(', ')} · ${b.app} · ${b.screen}` : b.numeros ? `344k · propuesta sin aprobar · preguntas ${b.numeros.join(', ')} · ${b.app} · ${b.screen}` : `${b.app} · ${b.screen}`), vk, kind, screen: { w: pw, h: ph }, vks: b.vks });
+    boards.push({ file: name(vk, b.id), title: `${v.label} · ${title}`, w: bw, h: bh, section: (b.piezas ? `344p · propuesta sin aprobar · piezas ${b.piezas.join(', ')} · ${b.app} · ${b.screen}` : b.roles ? `344o · propuesta sin aprobar · piezas ${b.roles.join(', ')} · ${b.app} · ${b.screen}` : b.numeros ? `344k · propuesta sin aprobar · preguntas ${b.numeros.join(', ')} · ${b.app} · ${b.screen}` : `${b.app} · ${b.screen}`), vk, kind, screen: { w: pw, h: ph }, vks: b.vks });
   }
 }
 for (const a of assets) { const base = a.replace(/^.*?\/(?:phone|tablet)\//, ''); const to = base.startsWith('ill/') ? base : base.replace('.png', `-${path.dirname(a).replace('/', '-')}.png`); fs.copyFileSync(path.join(root, 'design', a), path.join(proj, to)); }
@@ -560,7 +615,7 @@ let y = 300 + Math.max(sysH, tabH) + 700;
 [...new Set(boards.map((b) => b.section))].forEach((s, i) => {
   index.notes[`n-${i}`] = { x: 0, y: y - 280, text: s, kind: 'title1', maxW: 9000 };
   let x = 0; let rowH = 0;
-  for (const id of [...new Set(boards.filter((b) => b.section === s).map((b) => b.file.replace(/^(antes|despues|alternativa|pulida|propuesta)-/, '')))]) {
+  for (const id of [...new Set(boards.filter((b) => b.section === s).map((b) => b.file.replace(/^(antes|despues|alternativa|pulida|propuesta|p344|p344a|p344b)-/, '')))]) {
     for (const vk of boards.find((q) => q.file.endsWith(`-${id}`) && q.section === s).vks) {
       const b = boards.find((q) => q.file === `${vk}-${id}`);
       index.boards[b.file] = { x, y, w: b.w, h: b.h, title: b.title, is_interactive: true }; index.order.push(b.file);
