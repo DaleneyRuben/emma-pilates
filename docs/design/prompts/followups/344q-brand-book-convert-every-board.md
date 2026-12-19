@@ -95,6 +95,8 @@ node docs/design/redesign/kit/catalogo-1-7-0.cjs <out>
 
 ### On the canvas for the owner (2026-12-19)
 
+**Approved by the owner on 2026-12-19:** the «Catálogo 1.7.0» and the twelve screens, as on the canvas at version 1797661805-52d0. The design phase of 344 is closed, and the implementation builds from these boards.
+
 - `node docs/design/redesign/kit/catalogo-1-7-0.cjs <out> <design before 1.7.0>` also frames each of the twelve screens as it was before 1.7.0. Use `git archive 01c056dc8 design/client design/staff` for that folder.
 - The screens are laid out in pairs, «Antes» left and 1.7.0 right.
 - The 344 canvas (https://claude.ai/artifact/WXoBuhCWDbrzCpENqJW1Kh) now holds only the catalogue and the twelve pairs, for the owner's approval. The earlier proposal boards stay in `design/system/marca-344/`.
