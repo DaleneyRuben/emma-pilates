@@ -17,6 +17,10 @@ Written 2026-12-18. The owner's decision: release 1.7.0 changes only how the app
 
 `C01h`, `C02`, `C04` and `E-I01` are unchanged from 344h.
 
+## The system board
+
+`SYS-marca` loses its sample of the outlined per-row «Reservar» button, so it documents 1.7.0 exactly (owner, 2026-12-18). Everything else on it is unchanged from 344h.
+
 ## Deferred to the next release
 
 These remain written down and are not part of 1.7.0:
