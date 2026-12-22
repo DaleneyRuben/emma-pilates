@@ -27,7 +27,7 @@ describe("SessionCard", () => {
       backgroundColor: "transparent",
       borderRadius: 0,
       gap: 12,
-      padding: 18,
+      paddingVertical: 18,
     });
     // Follow-up 285: the time in cifra, the class in titulo-fila.
     expect(screen.getByText("07:00 – 07:50")).toHaveStyle({

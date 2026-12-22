@@ -29,11 +29,11 @@ describe("QueryFailure", () => {
   });
 });
 
-// C13a3 / C13k3: a section's failure sits in a white card (padding 20/18) or,
-// inside one, bare; both draw the alert 26 pt on a soft 56 pt disc, rosa 50
+// C13a3 / C13k3: a section's failure is a block without lines, its button as
+// wide as the section (344u), or, inside a card, bare; both draw the alert 26 pt on a soft 56 pt disc, rosa 50
 // with a 1 pt rosa 200 rule and no shadow.
 describe("QueryFailure in a card", () => {
-  it("stands in its own white card with the soft disc", async () => {
+  it("stands without lines, its button as wide as the section, with the soft disc", async () => {
     const screen = await render(
       <QueryFailure
         label="No pudimos cargar los horarios."
@@ -42,13 +42,10 @@ describe("QueryFailure in a card", () => {
       />,
     );
 
-    expect(screen.getByTestId("query-failure")).toHaveStyle({
-      backgroundColor: "transparent",
-      borderRadius: 0,
-      gap: 12,
-      paddingHorizontal: 18,
-      paddingVertical: 20,
-    });
+    const card = StyleSheet.flatten(screen.getByTestId("query-failure").props.style);
+    expect(card).toMatchObject({ backgroundColor: "transparent", gap: 12, paddingTop: 6 });
+    expect(card).not.toHaveProperty("borderTopWidth");
+    expect(card).not.toHaveProperty("paddingHorizontal");
     const disc = StyleSheet.flatten(screen.getByTestId("query-failure-disc").props.style);
     expect(disc).toMatchObject({
       backgroundColor: "#EFE1DD",
