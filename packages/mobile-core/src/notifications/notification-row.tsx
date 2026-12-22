@@ -172,7 +172,14 @@ const styles = StyleSheet.create({
   action: { alignSelf: "flex-start", marginLeft: iconSize + spacing.md, paddingVertical: 2 },
   body: { flex: 1, gap: 3 },
   divider: { backgroundColor: colors.hairline, height: 1 },
-  dot: { backgroundColor: colors.primary, borderRadius: radii.pill, height: 8, width: 8 },
+  dot: {
+    backgroundColor: colors.primary,
+    borderRadius: radii.pill,
+    height: 8,
+    // Room for Android's rounding: the swipe clips the row at this very edge.
+    marginRight: StyleSheet.hairlineWidth,
+    width: 8,
+  },
   group: { ...surfaces.card, overflow: "hidden" },
   headline: { flexDirection: "row", gap: spacing.sm, justifyContent: "space-between" },
   icon: {
