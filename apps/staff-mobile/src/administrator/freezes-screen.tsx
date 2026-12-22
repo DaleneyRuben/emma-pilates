@@ -65,7 +65,15 @@ export function FreezesScreen({ route }: { route?: { params?: { notice?: string 
   const tablet = useIsTablet();
   const toDecide = requested.data?.status === 200 ? requested.data.data : [];
   const done = decided.data?.status === 200 ? decided.data.data : [];
-  const panel = useListDetail([...toDecide, ...done].map((freeze) => freeze.id));
+  const listed = [...toDecide, ...done].map((freeze) => freeze.id);
+  const panel = useListDetail(listed);
+  // A removed health pause leaves the list for good, so the panel lets it go too.
+  const settled =
+    requested.data?.status === 200 &&
+    decided.data?.status === 200 &&
+    !requested.isFetching &&
+    !decided.isFetching;
+  if (settled && panel.chosenId !== null && !listed.includes(panel.chosenId)) panel.close();
   const split = tablet && panel.chosenId !== null;
   const open = (freeze: FreezeReviewDto) => {
     const health = healthPauseOf(freeze);
