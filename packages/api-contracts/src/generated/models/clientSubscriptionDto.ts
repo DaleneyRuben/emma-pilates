@@ -35,7 +35,7 @@ export interface ClientSubscriptionDto {
   renewalStartsOn?: string;
   /** The start of a next plan already queued (bought, or a transfer in review). The app on 1.6.0 caps the days of a Freeze with it (walkthrough finding 51). Absent when none is queued. */
   queuedPlanStartsOn?: string;
-  /** True when an approved Freeze moves the queued plan by its days, so queuedPlanStartsOn does not cap them: the new start is queuedPlanStartsOn plus the days (1.7.0). Travels with queuedPlanStartsOn */
+  /** True when an approved Freeze moves the queued plan by its days, so queuedPlanStartsOn does not cap them: the new start is queuedPlanStartsOn plus the days (1.7.0). Absent when that plan is a courtesy, which nothing moves */
   freezeMovesNextPlan?: boolean;
   /** With no Plan ever: she registered with a Client's code that gave her no free class, because that host has no paid Plan (walkthrough n.º 22). Absent otherwise. */
   inactiveInvite?: ClientInactiveInviteDto;

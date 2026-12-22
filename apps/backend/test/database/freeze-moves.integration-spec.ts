@@ -273,6 +273,15 @@ describe('an approved Freeze moves what comes after the plan', () => {
     await world.sell(client.clientId, '2026-10-01', '2026-10-30');
     const { id } = await world.ask(client, plan, '2026-09-23', '2026-09-27');
     const reads = clientSubscriptionFreezeReads(world.prisma, () => today);
+    const queued = () =>
+      reads.readQueuedPlanStart(
+        client.clientId,
+        new Date('2026-09-30T00:00:00.000Z'),
+      );
+    await expect(queued()).resolves.toEqual({
+      startsOn: '2026-10-01',
+      followsFreeze: true,
+    });
     expect(await reads.readFreeze(plan.id)).not.toHaveProperty(
       'nextPlanStartsOn',
     );

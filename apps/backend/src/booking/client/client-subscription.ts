@@ -125,6 +125,9 @@ export type ClientSubscriptionView = {
   voidedOn?: string;
 };
 
+/** `followsFreeze`: paid, so an approved Freeze moves it. */
+export type QueuedPlanStart = { startsOn: string; followsFreeze: boolean };
+
 type LoadClientSubscriptionDependencies = {
   principal: AuthenticatedPrincipal;
   today: Date;
@@ -143,7 +146,10 @@ type LoadClientSubscriptionDependencies = {
   readFreeze?(subscriptionId: string): Promise<ClientFreezeSummary | null>;
   readPlanDurationDays?(subscriptionId: string): Promise<number | null>;
   readRenewalStartsOn?(clientId: string): Promise<string | null>;
-  readQueuedPlanStart?(clientId: string, after: Date): Promise<string | null>;
+  readQueuedPlanStart?(
+    clientId: string,
+    after: Date,
+  ): Promise<QueuedPlanStart | null>;
   readInactiveInvite?(
     clientId: string,
   ): Promise<{ hostFirstName: string } | null>;
@@ -172,7 +178,10 @@ type SubscriptionLookup = {
   readFreeze?(subscriptionId: string): Promise<ClientFreezeSummary | null>;
   readPlanDurationDays?(subscriptionId: string): Promise<number | null>;
   readRenewalStartsOn?(clientId: string): Promise<string | null>;
-  readQueuedPlanStart?(clientId: string, after: Date): Promise<string | null>;
+  readQueuedPlanStart?(
+    clientId: string,
+    after: Date,
+  ): Promise<QueuedPlanStart | null>;
   readInactiveInvite?(
     clientId: string,
   ): Promise<{ hostFirstName: string } | null>;
@@ -246,7 +255,7 @@ export const describeSubscription = async (
       (await dependencies.readPlanDurationDays?.(active.id)) ?? 0;
     const renewalStartsOn =
       (await dependencies.readRenewalStartsOn?.(clientId)) ?? null;
-    const queuedPlanStartsOn =
+    const queued =
       (await dependencies.readQueuedPlanStart?.(clientId, active.endsOn)) ??
       null;
     return {
@@ -258,7 +267,10 @@ export const describeSubscription = async (
         active.endsOn,
         dependencies,
       ),
-      freeze: withNextPlanStart(freeze, queuedPlanStartsOn),
+      freeze: withNextPlanStart(
+        freeze,
+        queued?.followsFreeze === true ? queued.startsOn : null,
+      ),
       // booking ADR-0010: a refused or withdrawn Freeze does not count; she
       // may ask again.
       // Booking ADR-0015: no Freeze while an Observation holds the Plan.
@@ -269,9 +281,14 @@ export const describeSubscription = async (
           freeze.state === 'refused' ||
           freeze.state === 'withdrawn'),
       ...(renewalStartsOn === null ? {} : { renewalStartsOn }),
-      ...(queuedPlanStartsOn === null
+      ...(queued === null
         ? {}
-        : { queuedPlanStartsOn, freezeMovesNextPlan: true as const }),
+        : {
+            queuedPlanStartsOn: queued.startsOn,
+            ...(queued.followsFreeze
+              ? { freezeMovesNextPlan: true as const }
+              : {}),
+          }),
       ...(pause === null ? {} : { pause }),
     };
   }

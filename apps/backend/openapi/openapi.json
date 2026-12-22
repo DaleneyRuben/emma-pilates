@@ -15004,7 +15004,7 @@
           },
           "freezeMovesNextPlan": {
             "type": "boolean",
-            "description": "True when an approved Freeze moves the queued plan by its days, so queuedPlanStartsOn does not cap them: the new start is queuedPlanStartsOn plus the days (1.7.0). Travels with queuedPlanStartsOn"
+            "description": "True when an approved Freeze moves the queued plan by its days, so queuedPlanStartsOn does not cap them: the new start is queuedPlanStartsOn plus the days (1.7.0). Absent when that plan is a courtesy, which nothing moves"
           },
           "inactiveInvite": {
             "description": "With no Plan ever: she registered with a Client's code that gave her no free class, because that host has no paid Plan (walkthrough n.º 22). Absent otherwise.",
