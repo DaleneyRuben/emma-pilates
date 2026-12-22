@@ -161,7 +161,7 @@ export function ChangePasswordScreen({
 
 const styles = StyleSheet.create({
   // The fields on one white card (C23).
-  card: { ...surfaces.card, gap: spacing.mdLg, padding: spacing.lg },
+  card: { ...surfaces.controls, gap: spacing.mdLg },
   end: { marginTop: spacing.md },
   form: { paddingBottom: spacing.lg },
   screen: { gap: spacing.md },
