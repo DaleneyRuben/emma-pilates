@@ -1,4 +1,4 @@
-import { colors, phoneWithFlag, SmallButton, spacing, surfaces, Text } from "@pilates/mobile-core";
+import { phoneWithFlag, SmallButton, spacing, surfaces, Text } from "@pilates/mobile-core";
 import { StyleSheet, View } from "react-native";
 
 import { ClientAvatar } from "./client-avatar";
@@ -41,9 +41,7 @@ export function ProfileIdentity({
   if (wide) {
     return (
       <View style={styles.card} testID="profile-identity">
-        <View style={[styles.ring, styles.ringWide]}>
-          <ClientAvatar name={client.name} photoUri={photoUri} size={84} />
-        </View>
+        <ClientAvatar name={client.name} photoUri={photoUri} size={84} />
         <View style={styles.cardFacts}>{facts}</View>
         {edit}
       </View>
@@ -53,9 +51,7 @@ export function ProfileIdentity({
   return (
     <>
       <View style={styles.row} testID="profile-identity">
-        <View style={styles.ring}>
-          <ClientAvatar name={client.name} photoUri={photoUri} size={68} />
-        </View>
+        <ClientAvatar name={client.name} photoUri={photoUri} size={68} />
         <View style={styles.body}>{facts}</View>
       </View>
       {edit}
@@ -74,9 +70,5 @@ const styles = StyleSheet.create({
   },
   cardFacts: { alignItems: "center", gap: spacing.xxs, marginTop: spacing.smd },
   editCard: { alignSelf: "center", marginTop: spacing.sm },
-  // C18: the white ring keeps the dark disc apart from the ground.
-  ring: { borderColor: colors.card, borderRadius: 38, borderWidth: 4 },
-  // 18T: between the lines the ring is rosa 100.
-  ringWide: { borderColor: colors.divider, borderRadius: 46 },
   row: { alignItems: "center", flexDirection: "row", gap: spacing.mdLg, marginTop: spacing.xs },
 });
