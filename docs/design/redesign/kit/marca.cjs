@@ -565,6 +565,8 @@ const planAndEvaluation = (html) => subtree(html, new RegExp(`<div style="[^"]*$
   // The loading boards draw the same blocks as grey bars under the role «tarjeta».
   const times = ['horarios', 'otra-evaluacion'].includes(role) || (role === 'tarjeta' && /padding:14px 16px;display:flex;flex-direction:column;gap:10px;overflow:hidden/.test(open));
   if (times) return open.replace(`${FLAT_BOX};`, OUTLINED).replace('data-c="tarjeta"', 'data-c="horarios"') + inner;
+  // 344t (owner, 2026-12-22): the second appointment is a closed card too; without lines it floated between two notices.
+  if (role === 'cita' && inner.includes('Tu cita ·') && inner.includes('data-c="boton')) return open.replace(`${FLAT_BOX};`, OUTLINED).replace(/padding:[^;"]+/, 'padding:14px 16px') + inner;
   const button = /<(?:a|button) style="[^"]*width:100%;[^"]*"[^>]*data-c="boton/.test(inner) || (role === 'cita' && inner.includes('data-c="boton')) || (role === 'tarjeta' && /<(?:div|span) style="[^"]*height:52px/.test(inner));
   if (button) return open.replace(FLAT_BOX, 'background:transparent;border:0').replace(/padding:[^;"]+/, `padding:${role === 'regularizar' ? '6px 0 0' : '0'}`) + inner.replace(/^(<div style="[^"]*?)padding:24px 8px/, '$1padding:24px 0');
   if (role === 'cambias-tu-cita') return open.replace(/padding:[^;"]+/, 'padding:12px 0') + inner;
