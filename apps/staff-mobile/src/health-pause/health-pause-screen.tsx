@@ -14,7 +14,7 @@ import type { ChangeHealthPauseParams, HealthPauseParams } from "../navigation/s
 import { useStaffRole } from "../staff-role";
 import { BackBar } from "../ui/back-bar";
 import { HealthPauseForm } from "./health-pause-form";
-import { pauseActions, PauseStep } from "./pause-parts";
+import { PauseStep } from "./pause-parts";
 import { pausedClientOf, type PauseNavigation, useClientHealthPauses } from "./use-health-pause";
 
 /** E-C17e: both dates, the note and the button while her classes load. */
@@ -58,18 +58,16 @@ function Blocked({ list }: { list: ClientHealthPausesDto }) {
     <View style={styles.blocked}>
       <NoticeRow icon="info" message={message} testID="health-pause-blocked" />
       {administrator && blocker === "health_pause_payment_observed" && observedPaymentId ? (
-        <View style={pauseActions.block}>
-          <OutlinedButton
-            label="Ver el pago"
-            onPress={() =>
-              navigation.navigate("PaymentsTab", {
-                initial: false,
-                params: { paymentId: observedPaymentId },
-                screen: "ReviewPayment",
-              })
-            }
-          />
-        </View>
+        <OutlinedButton
+          label="Ver el pago"
+          onPress={() =>
+            navigation.navigate("PaymentsTab", {
+              initial: false,
+              params: { paymentId: observedPaymentId },
+              screen: "ReviewPayment",
+            })
+          }
+        />
       ) : null}
     </View>
   );
@@ -115,7 +113,14 @@ export function ChangeHealthPauseScreen({ route }: { route: { params: ChangeHeal
       ) : list === null || pause === undefined ? (
         <QueryFailure label="No pudimos cargar sus clases." onRetry={() => void query.refetch()} />
       ) : (
-        <HealthPauseForm client={client} draft={draft} list={list} pause={pause} />
+        // Another version starts the form again: its values and its version go together.
+        <HealthPauseForm
+          client={client}
+          draft={draft}
+          key={pause.version}
+          list={list}
+          pause={pause}
+        />
       )}
     </PauseStep>
   );

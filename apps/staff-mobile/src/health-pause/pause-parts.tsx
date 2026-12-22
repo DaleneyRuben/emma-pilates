@@ -128,7 +128,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.lgXl,
   },
-  identity: { alignItems: "center", flexDirection: "row", gap: spacing.md },
+  // 12 pt to the first line, 6 between the lines.
+  identity: {
+    alignItems: "center",
+    flexDirection: "row",
+    gap: spacing.md,
+    marginBottom: spacing.smd,
+  },
   name: { flex: 1 },
   screen: { paddingHorizontal: spacing.lg },
   words: { flex: 1, gap: 1 },

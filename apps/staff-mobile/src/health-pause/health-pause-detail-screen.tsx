@@ -64,7 +64,10 @@ function EndPause({ client, pause }: { client: PausedClient; pause: HealthPauseD
     try {
       const response = await send();
       if (response.status === 200) return true;
-      setError(pauseRefusal(response.data, false)?.text ?? endFailure);
+      const refusal = pauseRefusal(response.data, false);
+      // What the sheet said no longer holds; asking again reads it afresh.
+      if (refusal !== null) setPreview(null);
+      setError(refusal?.text ?? endFailure);
       // Someone else may have changed it meanwhile.
       void queryClient.invalidateQueries();
     } catch {

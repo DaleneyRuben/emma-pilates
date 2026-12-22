@@ -18,7 +18,7 @@ import { ClippedFormScrollView } from "../ui/foot-column";
 import { canBookFromLine, pauseRefusal } from "./health-pause-copy";
 import { FirstDaySheet, LastDaySheet } from "./pause-day-sheet";
 import { pauseActions, PauseError } from "./pause-parts";
-import type { PauseNavigation } from "./use-health-pause";
+import { type PauseNavigation, useMounted } from "./use-health-pause";
 
 const noteMaxLength = 500;
 export const noteReaders = "Solo la ven administración y coordinación.";
@@ -43,9 +43,12 @@ export function HealthPauseForm({
   const navigation = useNavigation<PauseNavigation>();
   const fetcher = useStaffFetcher();
   const today = boliviaCivilDate(new Date());
-  const [startsOn, setStartsOn] = useState(draft?.startsOn ?? pause?.startsOn ?? null);
-  const [endsOn, setEndsOn] = useState(draft?.endsOn ?? pause?.endsOn ?? null);
-  const [note, setNote] = useState(draft?.note ?? pause?.note ?? "");
+  const mounted = useMounted();
+  // What she wrote over an older version is let go: someone else changed it since.
+  const kept = draft?.version === pause?.version ? draft : undefined;
+  const [startsOn, setStartsOn] = useState(kept?.startsOn ?? pause?.startsOn ?? null);
+  const [endsOn, setEndsOn] = useState(kept?.endsOn ?? pause?.endsOn ?? null);
+  const [note, setNote] = useState(kept?.note ?? pause?.note ?? "");
   const [picking, setPicking] = useState<"first" | "last" | null>(null);
   const [checking, setChecking] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -61,10 +64,11 @@ export function HealthPauseForm({
         pause === undefined
           ? await previewHealthPause(client.clientId, dates, undefined, fetcher)
           : await previewHealthPauseChange(pause.id, dates, undefined, fetcher);
+      if (!mounted.current) return;
       if (response.status === 200) {
         navigation.navigate("HealthPauseReview", {
           ...client,
-          draft: { ...dates, note },
+          draft: { ...dates, note, version: pause?.version },
           pause: pause && { id: pause.id, version: pause.version },
           preview: response.data,
         });

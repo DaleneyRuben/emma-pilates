@@ -1,6 +1,7 @@
 import { useListClientHealthPauses } from "@pilates/api-contracts";
 import { useNavigation } from "@react-navigation/native";
 import { useQueryClient } from "@tanstack/react-query";
+import { useEffect, useRef, useState } from "react";
 
 import { useInClientPanel } from "../assistant/assistant-workspace";
 import { firstNameOf } from "../coordinator/contact-list-copy";
@@ -45,7 +46,25 @@ export function useClientHealthPauses(clientId: string, enabled = true) {
     fetcher,
     query: { enabled, refetchOnMount: "always" },
   });
-  return { list: query.data?.status === 200 ? query.data.data : null, query };
+  // A later read that fails keeps the last answer, and with it what she is writing.
+  const answer = query.data?.status === 200 ? query.data.data : null;
+  const [last, setLast] = useState({ answer, clientId });
+  if (last.clientId !== clientId || (answer !== null && last.answer !== answer)) {
+    setLast({ answer, clientId });
+  }
+  return { list: answer ?? (last.clientId === clientId ? last.answer : null), query };
+}
+
+/** Whether a step is still on screen when its answer arrives. */
+export function useMounted() {
+  const mounted = useRef(false);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+  return mounted;
 }
 
 /**
@@ -56,8 +75,11 @@ export function useLeavePause({ clientId, clientName }: PausedClient) {
   const navigation = useNavigation<PauseNavigation>();
   const queryClient = useQueryClient();
   const inPanel = useInClientPanel();
+  const mounted = useMounted();
   return (notified: boolean) => {
     void queryClient.invalidateQueries();
+    // She went elsewhere while it was saved: she stays there.
+    if (!mounted.current) return;
     const notice = notified ? `Le avisamos a ${firstNameOf(clientName)}.` : undefined;
     if (inPanel || navigation.getState().routes.some(({ name }) => name === "ClientOverview")) {
       navigation.popTo("ClientOverview", { clientId, pauseNotice: notice });
