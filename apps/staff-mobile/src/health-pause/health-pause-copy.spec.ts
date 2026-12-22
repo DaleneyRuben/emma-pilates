@@ -63,6 +63,23 @@ describe("what a health pause does, row by row", () => {
     ]);
   });
 
+  // Owner, 2026-12-22 (rule 38): taking the health pause away gives the other one back.
+  it("says her 15-day pause comes back", () => {
+    expect(
+      rows({
+        ...bare,
+        freezes: [
+          {
+            startsOn: "2026-11-30",
+            endsOn: "2026-12-05",
+            effect: "restored",
+            endsOnAfter: null,
+          },
+        ],
+      })[1],
+    ).toEqual(["Vuelve su pausa de 15 días", "lun 30 nov al sáb 5 dic"]);
+  });
+
   it("ends a 15-day pause that is running with the days it used (E-C19b)", () => {
     expect(
       rows({
