@@ -75,12 +75,12 @@ describe("BiometricSwitchRow", () => {
     // with the 600 knob while off, filled in 600 with a white knob while on.
     expect(screen.getByTestId("switch-track")).toHaveStyle({
       backgroundColor: "#FFFDFA",
-      borderColor: "#DABDB8",
+      borderColor: "#93615D",
       borderWidth: 1.5,
       height: 28,
       width: 48,
     });
-    expect(screen.getByTestId("switch-thumb")).toHaveStyle({ backgroundColor: "#4A4A4A" });
+    expect(screen.getByTestId("switch-thumb")).toHaveStyle({ backgroundColor: "#93615D" });
 
     await act(async () => {
       await fireEvent.press(toggle);

@@ -47,10 +47,10 @@ export function SwitchRow({
 const styles = StyleSheet.create({
   label: { flex: 1 },
   row: { alignItems: "center", flexDirection: "row", gap: spacing.md, minHeight: 44 },
-  // Redesign kit `interruptor`: off is an outline in 500 with the 600 knob on
-  // the left; on is filled in 600 with the white knob on the right.
+  // 1.7.0 (C10, C18, E-F01): off is an outline in Rosa profundo with a knob of the
+  // same colour on the left; on is filled with the white knob on the right.
   thumb: {
-    backgroundColor: colors.text,
+    backgroundColor: colors.primary,
     borderRadius: radii.pill,
     height: 20,
     width: 20,
@@ -58,7 +58,7 @@ const styles = StyleSheet.create({
   thumbOn: { alignSelf: "flex-end", backgroundColor: colors.onPrimary },
   track: {
     backgroundColor: colors.card,
-    borderColor: colors.medio,
+    borderColor: colors.primary,
     borderRadius: radii.pill,
     borderWidth: 1.5,
     height: 28,
@@ -66,5 +66,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: 3,
     width: 48,
   },
-  trackOn: { backgroundColor: colors.primary, borderColor: colors.primary },
+  trackOn: { backgroundColor: colors.primary },
 });
