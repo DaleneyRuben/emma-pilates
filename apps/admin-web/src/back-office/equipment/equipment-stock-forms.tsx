@@ -35,7 +35,7 @@ function Stepper({
       <span id={labelId} className="tipo-compacto-500 text-texto">
         ¿Cuántos?
       </span>
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2.5">
         <Button
           type="button"
           variant="neutral"
@@ -48,7 +48,7 @@ function Stepper({
         </Button>
         <span
           aria-live="polite"
-          className="min-w-10 text-center tipo-cifra text-texto"
+          className="flex h-[52px] min-w-16 items-center justify-center rounded-control border border-borde-fuerte bg-superficie px-3 tipo-titulo-bloque text-texto tabular"
         >
           {value}
         </span>
@@ -216,21 +216,20 @@ export function QuantityForm({
           <Input
             id={quantityId}
             inputMode="numeric"
-            className="w-[140px]"
             value={quantity}
             aria-invalid={error !== null}
             aria-describedby={`${quantityId}-help`}
             onChange={(event) => setQuantity(event.target.value.trim())}
           />
-          <p id={`${quantityId}-help`} className="tipo-secundario text-texto">
-            Cuenta también los dañados. Si se perdieron o se botaron, baja el
-            número.
-          </p>
           {error === null ? null : (
             <p role="alert" className={fieldMessageClass}>
               {error}
             </p>
           )}
+          <p id={`${quantityId}-help`} className="tipo-secundario text-texto">
+            Cuenta también los dañados. Si se perdieron o se botaron, baja el
+            número.
+          </p>
         </div>
         <Failure message={failure} />
       </SidePanelBody>

@@ -2,16 +2,16 @@ import { formatDateTime } from "@pilates/api-contracts";
 import type { EquipmentIssueDto } from "@pilates/api-contracts";
 import { useQuery } from "@tanstack/react-query";
 import { useId, useState } from "react";
-import { ChoiceChips } from "../../components/form/choice-chips";
-import {
-  LoadingNotice,
-  QueryFailure,
-} from "../../components/page/query-failure";
+import { SegmentedChoice } from "../../components/form/segmented-choice";
+import { LoadingNotice } from "../../components/page/query-failure";
 import { Button } from "../../components/ui/button";
 import { ConfirmDialog } from "../../components/ui/confirm-dialog";
 import { InlineError } from "../../components/ui/inline-error";
+import { IconDisc } from "../../components/ui/icon-disc";
+import { Check, RefreshCw, Wrench, X } from "../../components/ui/icons";
+import { NeutralNotice } from "../../components/ui/neutral-notice";
+import { TextLink } from "../../components/ui/text-link";
 import { StatusPill } from "../../components/ui/status-pill";
-import { cn } from "../../lib/cn";
 import { backOfficeProblem } from "../back-office-problems";
 import { damagedLabel, issueSubject, issueTitle } from "./equipment-format";
 import {
@@ -22,49 +22,79 @@ import {
 
 type Asking = { kind: "resolve" | "write-off"; issue: EquipmentIssueDto };
 
-function IssueRow({
+const reportLine = (issue: EquipmentIssueDto) =>
+  `Reportó ${issue.reportedByName} · ${formatDateTime(issue.reportedAt)}`;
+
+function OutOfService({ issue }: { issue: EquipmentIssueDto }) {
+  return issue.outOfService ? (
+    <StatusPill tone="error">Fuera de servicio</StatusPill>
+  ) : null;
+}
+
+/** 345 (RW-equipos): an open fault is a card with what can be done. */
+function OpenIssue({
   issue,
   onAsk,
 }: {
   issue: EquipmentIssueDto;
-  onAsk?: (asking: Asking) => void;
+  onAsk: (asking: Asking) => void;
 }) {
   return (
-    <li className="flex flex-col gap-3 border-t border-borde-fuerte px-4 py-3 first:border-t-0 md:flex-row md:items-start md:justify-between">
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <p className="tipo-titulo-fila text-texto">{issueTitle(issue)}</p>
-        <p className="tipo-cuerpo text-texto">{issue.description}</p>
-        <p className="tipo-secundario text-texto tabular">
-          {`Reportó ${issue.reportedByName} · ${formatDateTime(issue.reportedAt)}`}
-        </p>
-        {issue.resolvedAt === null ? null : (
-          <p className="tipo-secundario text-texto tabular">
-            {`${issue.writtenOff ? "Dada de baja" : "Resuelta"} por ${issue.resolvedByName ?? ""} · ${formatDateTime(issue.resolvedAt)}`}
-          </p>
-        )}
-      </div>
-      <div className="flex shrink-0 flex-wrap items-center gap-3">
-        {issue.outOfService ? (
-          <StatusPill tone="error">Fuera de servicio</StatusPill>
-        ) : null}
-        {onAsk !== undefined && issue.quantity !== null ? (
-          <Button
-            variant="link"
-            onClick={() => onAsk({ kind: "write-off", issue })}
-          >
-            Dar de baja
-          </Button>
-        ) : null}
-        {onAsk === undefined ? null : (
+    <li className="flex items-start gap-2.5 rounded-tarjeta border border-borde bg-superficie p-3.5 text-texto">
+      <IconDisc>
+        <Wrench size={20} aria-hidden="true" />
+      </IconDisc>
+      <div className="flex min-w-0 flex-1 flex-col gap-2.5">
+        <div className="flex items-start gap-2.5">
+          <div className="flex min-w-0 flex-1 flex-col gap-0.5 break-words">
+            <p className="tipo-titulo-fila">{issueTitle(issue)}</p>
+            <p className="tipo-compacto">{issue.description}</p>
+            <p className="tipo-secundario tabular">{reportLine(issue)}</p>
+          </div>
+          <OutOfService issue={issue} />
+        </div>
+        <div className="flex flex-wrap items-center gap-2.5">
+          {issue.quantity === null ? null : (
+            <TextLink
+              danger
+              onClick={() => onAsk({ kind: "write-off", issue })}
+            >
+              Dar de baja
+            </TextLink>
+          )}
           <Button
             variant="neutral"
             size="sm"
             onClick={() => onAsk({ kind: "resolve", issue })}
           >
+            <Check size={16} aria-hidden="true" />
             Marcar resuelta
           </Button>
+        </div>
+      </div>
+    </li>
+  );
+}
+
+function ClosedIssue({ issue }: { issue: EquipmentIssueDto }) {
+  const Glyph = issue.writtenOff ? X : Check;
+  return (
+    <li className="flex items-center gap-2.5 py-2.5 text-texto">
+      <IconDisc>
+        <Glyph size={20} aria-hidden="true" />
+      </IconDisc>
+      <div className="flex min-w-0 flex-1 flex-col gap-px break-words tipo-secundario tabular">
+        <p className="tipo-titulo-fila">
+          {`${issueTitle(issue)} · ${issue.description}`}
+        </p>
+        <p>{reportLine(issue)}</p>
+        {issue.resolvedAt === null ? null : (
+          <p>
+            {`${issue.writtenOff ? "Dada de baja" : "Resuelta"} por ${issue.resolvedByName ?? ""} · ${formatDateTime(issue.resolvedAt)}`}
+          </p>
         )}
       </div>
+      <OutOfService issue={issue} />
     </li>
   );
 }
@@ -91,8 +121,8 @@ const confirmCopy = ({ kind, issue }: Asking) => {
   };
 };
 
-// AW37's «Fallas abiertas» (FIX-067, above the table since FIX-091 W10 A): a unit's faults and a stock's damage,
-// newest first, or the resolved ones.
+// AW37's «Fallas abiertas» (FIX-067, first on the page since FIX-091 W10 A):
+// a unit's faults and a stock's damage, newest first, or the resolved ones.
 export function EquipmentIssuesCard({
   branchId,
   onNotice,
@@ -107,9 +137,6 @@ export function EquipmentIssuesCard({
   const issues = useQuery(branchIssuesQueryOptions(branchId, status));
   const change = useEquipmentChange(branchId);
   const copy = asking === null ? null : confirmCopy(asking);
-  // FIX-091 (W10 A), Rosa Emma (RW-equipos): open faults sit above the
-  // table in a white card under a Rosa profundo head.
-  const urgent = status === "open" && (issues.data?.length ?? 0) > 0;
 
   const confirm = async () => {
     if (asking === null || copy === null) return;
@@ -124,67 +151,66 @@ export function EquipmentIssuesCard({
   };
 
   return (
-    <section
-      aria-labelledby={titleId}
-      className="flex flex-col overflow-hidden rounded-tarjeta bg-superficie shadow-tarjeta"
-    >
-      <div
-        className={cn(
-          "flex flex-wrap items-center justify-between gap-3 px-5 py-3.5",
-          urgent
-            ? "bg-destacado text-sobre-destacado"
-            : "border-b border-borde",
-        )}
-      >
-        <h2 id={titleId} className="tipo-titulo-seccion">
-          {status === "open"
-            ? `Fallas abiertas · ${issues.data?.length ?? 0}`
-            : "Fallas resueltas"}
+    <section aria-labelledby={titleId} className="flex flex-col gap-3">
+      <div className="flex items-center gap-2.5">
+        <h2 id={titleId} className="flex-1 tipo-titulo-bloque text-texto">
+          Fallas{" "}
+          <span className="whitespace-nowrap">
+            {status === "resolved"
+              ? "resueltas"
+              : issues.data === undefined
+                ? "abiertas"
+                : `abiertas · ${issues.data.length}`}
+          </span>
         </h2>
-        <ChoiceChips
-          legend="Qué fallas mostrar"
-          name="issue-status"
-          value={status}
-          options={[
-            ["open", "Abiertas"],
-            ["resolved", "Resueltas"],
-          ]}
-          onChange={setStatus}
-          onStrong={urgent}
-          className="w-[220px]"
-        />
-      </div>
-      {failure === null ? null : (
-        <div className="px-4 pt-3">
-          <InlineError>{failure}</InlineError>
-        </div>
-      )}
-      {issues.isPending ? (
-        <div className="px-4 py-3">
-          <LoadingNotice>Cargando fallas…</LoadingNotice>
-        </div>
-      ) : issues.isError ? (
-        <div className="px-4 py-3">
-          <QueryFailure
-            error={issues.error}
-            what="las fallas"
-            onRetry={() => void issues.refetch()}
+        <div className="w-[240px] max-w-[62%] shrink-0">
+          <SegmentedChoice
+            legend="Qué fallas mostrar"
+            name="issue-status"
+            value={status}
+            options={[
+              ["open", "Abiertas"],
+              ["resolved", "Resueltas"],
+            ]}
+            onChange={setStatus}
           />
         </div>
+      </div>
+      {failure === null ? null : <InlineError>{failure}</InlineError>}
+      {issues.isPending ? (
+        <LoadingNotice rows={2}>Cargando fallas…</LoadingNotice>
+      ) : issues.isError ? (
+        <div className="flex flex-col items-start gap-2.5">
+          <InlineError>No pudimos cargar las fallas.</InlineError>
+          <Button
+            variant="neutral"
+            size="sm"
+            onClick={() => void issues.refetch()}
+          >
+            <RefreshCw size={16} aria-hidden="true" />
+            Reintentar
+          </Button>
+        </div>
       ) : issues.data.length === 0 ? (
-        <p className="px-4 py-4 tipo-compacto text-texto">
-          {status === "open"
-            ? "No hay fallas abiertas."
-            : "Todavía no hay fallas resueltas."}
-        </p>
-      ) : (
-        <ul>
+        status === "open" ? (
+          <NeutralNotice icon="check" still>
+            No hay fallas abiertas.
+          </NeutralNotice>
+        ) : (
+          <NeutralNotice icon="info" still>
+            Todavía no hay fallas resueltas.
+          </NeutralNotice>
+        )
+      ) : status === "open" ? (
+        <ul className="flex flex-col gap-3">
           {issues.data.map((issue) => (
-            <IssueRow
-              key={issue.id}
-              issue={issue}
-              {...(status === "open" ? { onAsk: setAsking } : {})}
-            />
+            <OpenIssue key={issue.id} issue={issue} onAsk={setAsking} />
+          ))}
+        </ul>
+      ) : (
+        <ul className="flex flex-col divide-y divide-borde border-y border-borde md:rounded-tarjeta md:border md:bg-superficie md:px-4">
+          {issues.data.map((issue) => (
+            <ClosedIssue key={issue.id} issue={issue} />
           ))}
         </ul>
       )}

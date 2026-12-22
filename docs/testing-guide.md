@@ -15466,3 +15466,6 @@ L. **Personal.** One row per person with her Role, Branches, email and phone, an
 M. **Insumos.** One row per Supply with its stock, **Suficiente** or **Stock bajo** (solid), and **Retiro**, **Reposición** and **Editar** at its end. On a phone the two movements are under the name and the row opens the edit. The Coordinator has no **Editar** and no **Nuevo insumo**.
    - From 1280 px the forms open beside the list; under that, over it. A withdrawal over the stock says «Solo hay 24 unid. en stock.»
    - **Movimientos** has the month, **Insumo** and **Movimiento** on one line, a table from 1360 px (rows under that) and **Consumo del mes** beside it.
+N. **Equipos.** Open faults first, one card each with **Marcar resuelta** (and **Dar de baja**, in red, for damage), then one card per equipment type. **Ver** opens the units or the three counts in the same card.
+   - From 1280 px the forms open beside the page; under that, over it. Going back to the button that opened a form keeps the keyboard's place.
+   - The Coordinator does the same without **Nuevo tipo de equipo** and **Editar tipo**.

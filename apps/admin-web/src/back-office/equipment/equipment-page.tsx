@@ -9,13 +9,18 @@ import {
   LoadingNotice,
   QueryFailure,
 } from "../../components/page/query-failure";
+import { DetailColumn } from "../../components/panel/detail-column";
+import { useColumnFocus } from "../../components/panel/use-column-focus";
 import { SidePanel } from "../../components/panel/side-panel";
 import { Button } from "../../components/ui/button";
 import { ConfirmDialog } from "../../components/ui/confirm-dialog";
 import { InlineError } from "../../components/ui/inline-error";
+import { tightViewportQuery } from "../../catalog/catalog-page";
+import { cn } from "../../lib/cn";
 import { useAdminRole } from "../../session/admin-role";
 import type { Branch } from "../../shell/branch/branch-context";
 import { useBranchSelection } from "../../shell/branch/use-branch-selection";
+import { useMediaQuery } from "../../shell/use-media-query";
 import { backOfficeProblem } from "../back-office-problems";
 import { AddUnitForm, ReportIssueForm } from "./equipment-forms";
 import { holdingsOf, holdsNone, pieceName, plural } from "./equipment-format";
@@ -27,7 +32,7 @@ import {
   equipmentTypesQueryOptions,
   useEquipmentChange,
 } from "./equipment-queries";
-import { EquipmentTable } from "./equipment-table";
+import { EquipmentTypes } from "./equipment-types";
 import type { EquipmentAction } from "./equipment-type-detail";
 import { DamageForm, QuantityForm } from "./equipment-stock-forms";
 import { EditTypeForm, NewTypeForm } from "./equipment-type-forms";
@@ -61,6 +66,7 @@ function BranchEquipment({ branch }: { branch: Branch }) {
   const openIssues = useQuery(branchIssuesQueryOptions(branch.id, "open"));
   const change = useEquipmentChange(branch.id);
   const [panel, setPanel] = useState<Panel>({ mode: "closed" });
+  const [opener, setOpener] = useState<Element | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
   const close = () => setPanel({ mode: "closed" });
@@ -69,6 +75,7 @@ function BranchEquipment({ branch }: { branch: Branch }) {
     setNotice(message);
   };
   const open = (next: Panel) => {
+    setOpener(document.activeElement);
     setNotice(null);
     setFailure(null);
     setPanel(next);
@@ -95,6 +102,50 @@ function BranchEquipment({ branch }: { branch: Branch }) {
       ? `Sucursal ${branch.name}`
       : `Sucursal ${branch.name} · ${plural(holdings.length, "tipo de equipo", "tipos de equipo")} · ${plural(openIssues.data.length, "falla abierta", "fallas abiertas")}`;
   const sidePanel = panel.mode !== "closed" && panel.mode !== "archive";
+  // 345 (P1): beside the page on a wide window, over it on a narrower one.
+  const roomy = !useMediaQuery(tightViewportQuery);
+  const inColumn = sidePanel && roomy;
+  const title = panelTitle(panel);
+  useColumnFocus(inColumn ? title : undefined, opener);
+  const content =
+    panel.mode === "create-type" ? (
+      <NewTypeForm branch={branch} onDone={done} />
+    ) : panel.mode === "report" ? (
+      <ReportIssueForm
+        branchId={branch.id}
+        equipment={{ id: panel.piece.id, name: pieceName(panel.piece) }}
+        onDone={done}
+      />
+    ) : panel.mode === "add" && panel.holding.tracking === "unit" ? (
+      <AddUnitForm
+        branchId={branch.id}
+        type={panel.holding.type}
+        onDone={done}
+      />
+    ) : panel.mode === "edit" ? (
+      <EditTypeForm
+        branchId={branch.id}
+        type={panel.holding.type}
+        removable={holdsNone(panel.holding)}
+        onDone={done}
+      />
+    ) : panel.mode === "damage" ? (
+      <DamageForm branchId={branch.id} stock={panel.stock} onDone={done} />
+    ) : panel.mode === "quantity" ? (
+      <QuantityForm branch={branch} stock={panel.stock} onDone={done} />
+    ) : null;
+
+  const lists =
+    holdings === undefined ? null : (
+      <div className="flex min-w-0 flex-col gap-5">
+        <EquipmentIssuesCard branchId={branch.id} onNotice={setNotice} />
+        <EquipmentTypes
+          holdings={holdings}
+          canEditTypes={administrator}
+          onAction={open}
+        />
+      </div>
+    );
 
   return (
     <article className="flex flex-col gap-5">
@@ -103,7 +154,14 @@ function BranchEquipment({ branch }: { branch: Branch }) {
         subtitle={subtitle}
         actions={
           administrator ? (
-            <Button onClick={() => open({ mode: "create-type" })}>
+            <Button
+              variant={
+                inColumn && panel.mode === "create-type"
+                  ? "secondary"
+                  : "primary"
+              }
+              onClick={() => open({ mode: "create-type" })}
+            >
               <Plus size={16} aria-hidden="true" />
               Nuevo tipo de equipo
             </Button>
@@ -121,48 +179,28 @@ function BranchEquipment({ branch }: { branch: Branch }) {
       ) : holdings === undefined ? (
         <LoadingNotice>Cargando equipos…</LoadingNotice>
       ) : (
-        <>
-          <EquipmentIssuesCard branchId={branch.id} onNotice={setNotice} />
-          <EquipmentTable
-            holdings={holdings}
-            canEditTypes={administrator}
-            onAction={open}
-          />
-        </>
+        <div
+          className={cn(
+            "grid items-start gap-5",
+            inColumn && "grid-cols-[minmax(0,1fr)_420px]",
+          )}
+        >
+          {lists}
+          {inColumn ? (
+            <DetailColumn key={title} title={title} onClose={close}>
+              {content}
+            </DetailColumn>
+          ) : null}
+        </div>
       )}
       <SidePanel
-        open={sidePanel}
+        open={sidePanel && !inColumn}
         onOpenChange={(isOpen) => {
           if (!isOpen) close();
         }}
-        title={panelTitle(panel)}
+        title={title}
       >
-        {panel.mode === "create-type" ? (
-          <NewTypeForm branch={branch} onDone={done} />
-        ) : panel.mode === "report" ? (
-          <ReportIssueForm
-            branchId={branch.id}
-            equipment={{ id: panel.piece.id, name: pieceName(panel.piece) }}
-            onDone={done}
-          />
-        ) : panel.mode === "add" && panel.holding.tracking === "unit" ? (
-          <AddUnitForm
-            branchId={branch.id}
-            type={panel.holding.type}
-            onDone={done}
-          />
-        ) : panel.mode === "edit" ? (
-          <EditTypeForm
-            branchId={branch.id}
-            type={panel.holding.type}
-            removable={holdsNone(panel.holding)}
-            onDone={done}
-          />
-        ) : panel.mode === "damage" ? (
-          <DamageForm branchId={branch.id} stock={panel.stock} onDone={done} />
-        ) : panel.mode === "quantity" ? (
-          <QuantityForm branch={branch} stock={panel.stock} onDone={done} />
-        ) : null}
+        {content}
       </SidePanel>
       <ConfirmDialog
         open={panel.mode === "archive"}
@@ -199,6 +237,7 @@ export function EquipmentPage() {
         title="Equipos"
         pending={status === "pending"}
         loadingMessage="Cargando equipos…"
+        emptyTitle="Sin sucursal"
         emptyMessage="Todavía no hay sucursales activas. Crea una en Sucursales para registrar sus equipos."
       />
     );
