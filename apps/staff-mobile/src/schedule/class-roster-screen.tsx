@@ -147,7 +147,7 @@ function ClassRoster({ panel = false, sessionId }: { panel?: boolean; sessionId:
     <>
       {header}
       <FootScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
-        <Hero day={day} panel={panel} session={session} time={time} />
+        <Hero day={day} drawn={assistant} panel={panel} session={session} time={time} />
         {roster.failure === null ? null : (
           <View accessibilityLabel={roster.failure} accessibilityRole="alert">
             <NoticeRow bordered danger message={roster.failure} />
@@ -213,11 +213,14 @@ function ClassRoster({ panel = false, sessionId }: { panel?: boolean; sessionId:
 
 function Hero({
   day,
+  drawn,
   panel,
   session,
   time,
 }: {
   day: Day;
+  /** The front desk's boards (E-H12) draw the class; E-H13 does not. */
+  drawn: boolean;
   panel: boolean;
   session: SessionDetailDto;
   time: string;
@@ -230,6 +233,7 @@ function Hero({
       // Phone (E-H12): «Hoy · Achumani», the class in the header. Tablet
       // (H12T): «Hoy · 18:00» and the class on the card.
       eyebrow={panel ? `${day.eyebrow} · ${time}` : `${day.eyebrow} · ${session.branch.name}`}
+      figureOf={drawn ? session.classType.name : undefined}
       full={session.availableSeats <= 0}
       title={panel ? session.classType.name : undefined}
       waitlistCount={session.waitlistCount}

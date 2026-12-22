@@ -3,6 +3,7 @@ import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { dayChipLabel } from "../time/session-format";
 import { CardStrip } from "../ui/card-strip";
 import { SectionTitle } from "../ui/section-title";
+import { useWideScreen } from "../ui/tablet-layout";
 import { Text } from "../ui/text";
 import { colors, radii, shadows, spacing } from "../ui/tokens";
 import { startDateOptions, type StartDateOption } from "./start-date-options";
@@ -34,7 +35,8 @@ export function StartDateChooser({
  * The «Fecha de inicio» title and its row of day tiles, for any set of days.
  * Staff pick E3 C titles it «Empieza» and notes the current Plan's end in
  * `aside`, beside the title. On their closed card (`inCard`) the days have a
- * thin outline and the strip fades before the border (344u).
+ * thin outline and the strip fades before the border (344u). On a phone's
+ * page the strip runs to the screen's edges, past the side margin (C09).
  */
 export function StartDateStrip({
   aside,
@@ -52,6 +54,7 @@ export function StartDateStrip({
   onSelect: (date: string) => void;
 }) {
   const Strip = inCard ? CardStrip : ScrollView;
+  const toEdges = !useWideScreen() && !inCard;
   return (
     <View>
       {aside === undefined ? (
@@ -68,9 +71,10 @@ export function StartDateStrip({
         </View>
       )}
       <Strip
-        contentContainerStyle={styles.row}
+        contentContainerStyle={[styles.row, toEdges && styles.rowToEdges]}
         {...(inCard ? null : { horizontal: true })}
         showsHorizontalScrollIndicator={false}
+        style={toEdges && styles.toEdges}
         testID="start-date-chooser"
       >
         {options.map((option) => (
@@ -177,10 +181,12 @@ const styles = StyleSheet.create({
   chipSelected: { backgroundColor: colors.primary, borderColor: colors.primary },
   outlined: { borderColor: colors.borderSoft, borderWidth: 1 },
   row: { gap: spacing.smd, paddingBottom: spacing.xs, paddingTop: spacing.xxs },
+  rowToEdges: { paddingHorizontal: spacing.lg },
   titleRow: {
     alignItems: "baseline",
     flexDirection: "row",
     gap: spacing.md,
     justifyContent: "space-between",
   },
+  toEdges: { marginHorizontal: -spacing.lg },
 });

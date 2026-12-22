@@ -99,9 +99,9 @@ describe("Staff Perfil layout", () => {
     const discs = screen.getAllByTestId("profile-row-disc");
     expect(discs.length).toBeGreaterThan(5);
     expect(discs[0]).toHaveStyle({ backgroundColor: "#EFE1DD", borderRadius: 20, height: 40 });
-    // Audit SE-01 (E-F01 fila): gap 10, at least 48 pt; flush with the lines (344u).
+    // Audit SE-01 (E-F01 fila): gap 10, 58 pt with its padding; flush with the lines (344u).
     const row = screen.getByRole("button", { name: "Preguntas frecuentes" });
-    expect(row).toHaveStyle({ gap: 10, minHeight: 48, paddingVertical: 5 });
+    expect(row).toHaveStyle({ gap: 10, minHeight: 58, paddingVertical: 5 });
     expect(row).not.toHaveStyle({ paddingHorizontal: 12 });
     const arrow = within(row).getByTestId("chevron", hidden);
     expect(StyleSheet.flatten(arrow.props.style).marginRight).toBeLessThan(0);

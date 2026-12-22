@@ -68,24 +68,35 @@ const newClientLabel = "Crear clienta nueva";
 
 // The Buscar clienta redesign (option A, 2026-11-21): under the results «Crear
 // clienta nueva» is an outlined button with a plus, not another white row.
-export function NewClientLink({ onPress }: { onPress: () => void }) {
+// At rest Hoy draws it small (E-S01, E-S01T): 44 high in `boton-chico`.
+export function NewClientLink({
+  onPress,
+  small = false,
+}: {
+  onPress: () => void;
+  small?: boolean;
+}) {
   return (
     <Pressable
       accessibilityLabel={newClientLabel}
       accessibilityRole="button"
       onPress={onPress}
-      style={({ pressed }) => [styles.newClient, pressed && styles.pressed]}
+      style={({ pressed }) => [
+        styles.newClient,
+        small && styles.newClientSmall,
+        pressed && styles.pressed,
+      ]}
       testID="client-search-new-client"
     >
-      <PlusIcon />
-      <Text variant="boton">{newClientLabel}</Text>
+      <PlusIcon size={small ? 18 : 20} />
+      <Text variant={small ? "boton-chico" : "boton"}>{newClientLabel}</Text>
     </Pressable>
   );
 }
 
-function PlusIcon() {
+function PlusIcon({ size = 20 }: { size?: number }) {
   return (
-    <LineIcon color={colors.text} size={20} strokeWidth={1.7}>
+    <LineIcon color={colors.text} size={size} strokeWidth={1.7}>
       <Path d="M12 5v14M5 12h14" />
     </LineIcon>
   );
@@ -352,6 +363,7 @@ const styles = StyleSheet.create({
     minHeight: 52,
     paddingHorizontal: spacing.lg,
   },
+  newClientSmall: { minHeight: 44 },
   pressed: { opacity: 0.7 },
   // The list reaches the screen's sides so the cards' shadows show.
   scroll: { marginHorizontal: -spacing.lg },

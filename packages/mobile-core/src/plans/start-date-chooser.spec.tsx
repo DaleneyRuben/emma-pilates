@@ -1,4 +1,5 @@
 import { render } from "@testing-library/react-native";
+import { StyleSheet } from "react-native";
 
 import { colors } from "../ui/tokens";
 import { StartDateChooser, StartDateStrip } from "./start-date-chooser";
@@ -46,6 +47,17 @@ describe("StartDateChooser", () => {
     expect(screen.getByText("3")).toHaveStyle({
       fontFamily: "CrimsonPro_600SemiBold",
       fontSize: 20,
+    });
+  });
+
+  // C09: the days are cut by the phone's edge, not by the page's side margin.
+  it("runs to the screen's edges on a phone, its first day in line with the page", async () => {
+    const screen = await renderChooser();
+    const strip = screen.getByTestId("start-date-chooser");
+
+    expect(strip).toHaveStyle({ marginHorizontal: -16 });
+    expect(StyleSheet.flatten(strip.props.contentContainerStyle)).toMatchObject({
+      paddingHorizontal: 16,
     });
   });
 

@@ -44,6 +44,8 @@ describe("Nutritionist agenda rows", () => {
       fontSize: 22,
     });
     expect(screen.getByText("09:00")).toHaveProp("numberOfLines", 1);
+    // The board's 60: at 56 an iPhone cut the hour to «09:…».
+    expect(screen.getByText("09:00").parent).toHaveStyle({ minWidth: 60 });
     expect(screen.getAllByText("45 min")[0]).toHaveStyle({ color: "#4A4A4A", fontSize: 14 });
     expect(screen.getByText("Valeria Áñez")).toHaveStyle({ color: "#4A4A4A", fontSize: 16 });
     expect(screen.getByText(`${formatListDate(inDays(2))} · Primera evaluación`)).toHaveStyle({

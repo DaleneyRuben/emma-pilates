@@ -145,6 +145,18 @@ describe("Hoy, the Assistant's first tab (E7 pick A)", () => {
     await waitFor(() => expect(screen.getByLabelText("Nueva clienta")).toBeOnTheScreen());
   });
 
+  // E-S01, E-S02: small on the day; E-S03 draws it full size under the results.
+  it("draws «Crear clienta nueva» small on the day and full size under a search", async () => {
+    const screen = await openToday();
+    const link = () => screen.getByTestId("client-search-new-client");
+    expect(link()).toHaveStyle({ minHeight: 44 });
+
+    await fireEvent.changeText(screen.getByPlaceholderText("Nombre, teléfono o correo"), "luc");
+    await screen.findByRole("button", { name: "Ver clienta Lucía Fernández" });
+
+    expect(link()).toHaveStyle({ minHeight: 52 });
+  });
+
   it("follows the Branch picked when she works at several, titled «Hoy» (E-S01a)", async () => {
     const urubo = { id: "branch-urubo", name: "Urubó" };
     const screen = await openToday(

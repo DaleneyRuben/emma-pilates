@@ -1,4 +1,5 @@
 import { fireEvent, render, within } from "@testing-library/react-native";
+import { StyleSheet } from "react-native";
 
 import { Calendar } from "./calendar";
 
@@ -93,5 +94,16 @@ describe("Calendar", () => {
       backgroundColor: "#93615D",
       borderWidth: 0,
     });
+  });
+
+  // C12i, E-D32, E-N11: the boards draw ‹ › straight on the card.
+  it("draws the month arrows bare, with no square behind them", async () => {
+    const screen = await render(<Calendar {...base} />);
+
+    for (const name of ["Mes anterior", "Mes siguiente"]) {
+      const arrow = screen.getByRole("button", { name });
+      expect(arrow).toHaveStyle({ height: 44, width: 44 });
+      expect(StyleSheet.flatten(arrow.props.style)).not.toHaveProperty("backgroundColor");
+    }
   });
 });
