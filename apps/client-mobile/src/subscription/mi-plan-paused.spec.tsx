@@ -59,7 +59,11 @@ describe("Mi plan on hold or voided", () => {
       expect(perfil.queryByText("Activo")).toBeNull();
     });
 
-    expect(within(screen.getByTestId("subscription-hero")).getByText("En pausa")).toBeOnTheScreen();
+    // Board C12s (owner decision 344n): plain cacao words on the rose card.
+    expect(within(screen.getByTestId("subscription-hero")).getByText("En pausa")).toHaveStyle({
+      color: "#6A4643",
+      textTransform: "uppercase",
+    });
     const card = within(screen.getByTestId("subscription-pause"));
     // Round 2 C12s (S9): the heading is red on the white card.
     expect(card.getByText("No pudimos confirmar tu pago")).toHaveStyle({ color: "#A04640" });

@@ -68,9 +68,11 @@ describe("Client Session detail layout", () => {
     expect(
       factValue(screen, "cancel").getByText("Cancela y vuelve a tu plan hasta"),
     ).toBeOnTheScreen();
-    // Audit 9: the day's label grows with its text instead of a fixed 24 pt.
-    expect(screen.getByTestId("session-hero-day")).toHaveStyle({ minHeight: 24 });
-    expect(screen.getByTestId("session-hero-day")).not.toHaveStyle({ height: 24 });
+    // Board C04 (owner decision 344n): the day is a plain cacao label, with no box.
+    expect(screen.getByTestId("session-hero-day")).toHaveStyle({
+      color: "#6A4643",
+      textTransform: "uppercase",
+    });
     // Follow-up 334 (C04z): the deadline's date and time stay on one line; the
     // label beside it wraps instead (this replaces audit 8's wrapping value).
     const deadlineValue = factValue(screen, "cancel").getByText(/\d\d:\d\d$/);
