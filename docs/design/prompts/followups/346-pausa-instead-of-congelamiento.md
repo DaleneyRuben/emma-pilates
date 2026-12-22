@@ -19,6 +19,8 @@ Only the words people read, including the labels a screen reader says and the ti
 | Pedir otro congelamiento | Pedir otra pausa |
 | Pide congelar del lun 14 al dom 20 dic | Pide pausar del lun 14 al dom 20 dic |
 | Ya usó su congelamiento | Ya usó su pausa |
+| Tu plan está congelado en esa fecha. | Tu plan está en pausa ese día. |
+| Congelable (label in a sample promotion) | Se puede pausar |
 
 Words that agreed with «congelamiento» change too, because «pausa» is feminine: «Aprobado» → «Aprobada», «No aprobado» → «No aprobada», «Decididos» → «Decididas», «Pedidos desde la app» → «Pedidas desde la app», «Recházalo y pide uno» → «Recházala y pide una».
 
@@ -42,6 +44,7 @@ Words that agreed with «congelamiento» change too, because «pausa» is femini
 - After it, 200 boards differ, and only in texts, titles and spoken labels.
 - Layout of the 200 boards measured before and after: 7 get one line shorter, none overflows.
 - `kit/revisar-1-7-0.cjs` on the 107 app boards: 0 faults.
+- An independent reader went through every text pair and the boards that name a pause: no old word and no wrong gender left. The two faults it found, a promotion label and a board title, are fixed.
 - No «congel» left in the texts of `design/`, apart from the history folder and the board path quoted in the catalogue.
 
 ## Sizes
@@ -53,5 +56,13 @@ Phone, tablet and web, computer and phone, all changed. The landscape and Androi
 **A. «En pausa» already means something else.** Today the client app also says «Tu plan está en pausa» when a payment is observed, and in that case the days of the plan keep running. Board C12s now reads «En pausa» above and «Pausar plan» below. Recommendation: «Pago por regularizar» for that case.
 
 **B. The snowflake icon.** It no longer matches the word. Recommendation: the pause icon, two bars in a circle.
+
+**C. Sentences that were already unclear before this change**, found by the independent reader and left as they are:
+
+- `RW-clientas-ficha-congelado` shows «En pausa» three days before the pause starts; the staff app shows «Activa» (E-C09). Recommendation: «Activa» until the first day.
+- E-D11: with the reason «Ya usó su pausa», the screen still says «Valeria podrá pedir otra pausa.» Recommendation: hide it for that reason.
+- C12f: «Pedir otra pausa» sits above «una vez por plan». Recommendation: «Volver a pedir una pausa».
+- E-D09a and the web review: «pide una desde mañana» speaks to the administrator, but the client is the one who asks. Recommendation: «recházala y dile que pida otra desde mañana».
+- E-R06a: staff book for Carolina and read «Tu plan está en pausa». Recommendation: «Su plan está en pausa».
 
 **Release note.** A staff app still on 1.6.0 keeps sending the reason «Ya usó su congelamiento» to the client until it updates.
