@@ -758,8 +758,8 @@ ficha se abre a la derecha, sin perder la lista.
    semana, el número y el mes («dic», «ene»). Al lado dice «el actual vence
    el jue 5 dic», y debajo «El nuevo empieza el …; se puede elegir hasta el
    sáb 2 ene.». Al confirmar en efectivo el plan queda
-   programado; por QR, **Comprobante enviado** dice «Administración lo revisa
-   y programa el próximo plan de Rocío, que empieza el …» y muestra
+   programado; por QR, **Comprobante enviado** dice «Administración
+   confirma el pago y programa el plan.» y muestra
    **Empieza**. Una fundadora que compra así por adelantado conserva su
    lugar aunque el nuevo plan empiece más de 7 días después. Si ya tiene un
    próximo plan, el botón no está y el bloque del plan dice «Próximo plan
@@ -1462,5 +1462,4 @@ paso de arriba todavía no creó lo que esa pantalla necesita.
 - La pausa no se ofrece: el plan vigente no es de 90 días (un
   trimestral comprado como renovación cuenta recién cuando empieza), o ya
   tiene una pausa pedida o aprobada (una rechazada o retirada no
-  cuenta). Si la fila **Pausar plan** aparece apagada, es porque
-  su plan ya venció. Un próximo plan ya comprado no la impide.
+  cuenta). Un próximo plan ya comprado no la impide.

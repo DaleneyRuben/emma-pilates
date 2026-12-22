@@ -2047,8 +2047,8 @@ missing. When you are assigned to several Branches a chip row asks
 «Sucursal donde recibes el efectivo». **Confirmar Bs N en efectivo**
 activates the Plan at once and shows the centred «¡Pago registrado!» with
 the Plan, «Cobrado en efectivo» and «Vence»; **Volver a Clientes** returns
-to **Buscar cliente**. A Client who already has a next Plan queued reads «Ya
-tiene un plan siguiente.» on the overview and is offered no cash sale
+to **Buscar cliente**. A Client who already has a next Plan queued reads
+«Próximo plan ya pagado: …» on the overview and is offered no cash sale
 (UX-003). Should two Assistants race, the confirmation still
 answers «La clienta ya tiene un plan activo.» The QR way is Test 124 D.
 
@@ -9774,9 +9774,8 @@ C. **Founder place kept.** With a founder (`booking.founder_memberships`
    advance transfer confirmed after the current Plan spent its classes, the
    nightly job).
 D. **«Comprobante enviado» (n.º 37).** Same client, **QR**, pick a day, send a
-   receipt: «Administración lo revisa y programa el plan siguiente de Rocío,
-   que empieza el …. No entra en la caja de hoy.» with an **Empieza** row. A
-   first Plan still says «… y activa el plan de …».
+   receipt: «Administración confirma el pago y programa el plan.» with an
+   **Empieza** row.
 E. **Client renewal.** As a Client with classes left, **Mi plan** says
    «Eliges cuándo empieza el nuevo: entre el …, al día siguiente de que venza
    este, y el ….» (28 days after the end); **Renovar mi plan** › a Plan shows the

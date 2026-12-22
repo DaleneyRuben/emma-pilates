@@ -1113,7 +1113,7 @@ Review findings H15 and H16, and the Freeze medium bullets, from
 - Joining a Waitlist, being promoted from it, and rescheduling into an approved Freeze use the same check as booking. Approval closes Waitlist entries whose Session falls inside the window.
 - A Reschedule before the Start Date is refused the same way a Booking is.
 - An approval whose start is already a past Bolivia date is refused with `409` `freeze_start_in_past` and changes nothing. An approval on the start day keeps a class whose Session already started and cancels the ones that have not.
-- The window must lie inside the current term. A queued renewal caps it so the extension cannot reach that renewal's Start Date (`freeze_outside_term`).
+- The window must lie inside the current term. A queued renewal caps it so the extension cannot reach that renewal's Start Date (`freeze_outside_term`). Replaced on 2026-12-22: a next Plan moves instead (BKM-012).
 - A second approval finds the row no longer `REQUESTED` and answers `freeze_already_decided`. It does not extend the plan again.
 - The classes cancelled on approval are those whose Session falls on a Bolivia civil date inside the window, not a UTC midnight range.
 - A date that is not a calendar day answers `400` `invalid_civil_date`.
@@ -1123,7 +1123,7 @@ Evidence (FIX-006, 2026-10-28, branch `fix/fix-006-freeze`, from `main` at `0623
 Decisions taken:
 
 - A late approval, whose start is already a past Bolivia day, is refused, not trimmed to today. The code is `freeze_start_in_past`. The desk copy says to refuse it and ask again from tomorrow. Approving on the start day is allowed: a class already taught stays, and a class that has not started is cancelled. A refused Freeze does not spend the one Freeze (owner decision 2026-10-29).
-- A window that would overlap a queued renewal is `freeze_outside_term`, not `freeze_not_allowed`, so the Client can tell it from a Plan that cannot freeze.
+- A window that would overlap a queued renewal is `freeze_outside_term`, not `freeze_not_allowed`, so the Client can tell it from a Plan that cannot freeze. Replaced on 2026-12-22 (BKM-012).
 - A second approval is `freeze_already_decided`. The claim is an update where the state is still `REQUESTED`, inside a Serializable transaction.
 - Waitlist entries closed by a Freeze use `session_cancelled`. That closure names no Account, which is what the existing check allows. No new closure reason and no migration.
 - The shared rule is `decideFreezeRequest`. Request and approval both call it. Booking, joining, promotion, and reschedule share the approved-Freeze lookup already used by `createBooking`.
