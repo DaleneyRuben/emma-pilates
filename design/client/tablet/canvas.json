@@ -323,28 +323,28 @@
    "y": 4174,
    "w": 834,
    "h": 1194,
-   "title": "12Ti · Congelar plan · fechas elegidas"
+   "title": "12Ti · Pausar plan · fechas elegidas"
   },
   "12Tj-congelar-plan-bloqueado.dc.html": {
    "x": 20108,
    "y": 4174,
    "w": 834,
    "h": 1194,
-   "title": "12Tj · Congelar plan · bloqueado: ya pidió un congelamiento"
+   "title": "12Tj · Pausar plan · bloqueado: ya pidió una pausa"
   },
   "12Tj2-congelar-plan-plan-de-menos-de-90-dias.dc.html": {
    "x": 21022,
    "y": 4174,
    "w": 834,
    "h": 1194,
-   "title": "12Tj2 · Congelar plan · bloqueado: plan de menos de 90 días"
+   "title": "12Tj2 · Pausar plan · bloqueado: plan de menos de 90 días"
   },
   "12Tj3-congelar-plan-siguiente-al-dia-siguiente.dc.html": {
    "x": 21936,
    "y": 4174,
    "w": 834,
    "h": 1194,
-   "title": "12Tj3 · Congelar plan · bloqueado: el plan siguiente empieza al día siguiente"
+   "title": "12Tj3 · Pausar plan · bloqueado: el plan siguiente empieza al día siguiente"
   },
   "12Ta-mi-plan-sin-plan.dc.html": {
    "x": 11882,
@@ -617,14 +617,14 @@
    "y": 13344,
    "w": 834,
    "h": 1194,
-   "title": "04Tk4 · Detalle · rechazo por plan congelado (con fecha)"
+   "title": "04Tk4 · Detalle · rechazo por plan en pausa (con fecha)"
   },
   "04Tk4b-detalle-rechazo-plan-congelado-sin-fecha.dc.html": {
    "x": 2802,
    "y": 13344,
    "w": 834,
    "h": 1194,
-   "title": "04Tk4b · Detalle · rechazo por plan congelado (sin fecha)"
+   "title": "04Tk4b · Detalle · rechazo por plan en pausa (sin fecha)"
   },
   "04Tk6-detalle-pase-de-invitada-usado.dc.html": {
    "x": 3736,

@@ -2276,14 +2276,14 @@
    "y": 65164,
    "w": 1440,
    "h": 1768,
-   "title": "Clientas · ficha · plan congelado y plan siguiente · laptop"
+   "title": "Clientas · ficha · plan en pausa y plan siguiente · laptop"
   },
   "RW-clientas-ficha-congelado-cel.dc.html": {
    "x": 5660,
    "y": 65164,
    "w": 390,
    "h": 1401,
-   "title": "Clientas · ficha · plan congelado y plan siguiente · celular"
+   "title": "Clientas · ficha · plan en pausa y plan siguiente · celular"
   },
   "RW-clientas-ficha-error.dc.html": {
    "x": 6210,
@@ -2850,140 +2850,140 @@
    "y": 85801,
    "w": 1440,
    "h": 900,
-   "title": "Clientas · congelamientos · por decidir vacío · laptop"
+   "title": "Clientas · pausas · por decidir vacío · laptop"
   },
   "RW-clientas-congelamientos-cel.dc.html": {
    "x": 1520,
    "y": 85801,
    "w": 390,
    "h": 844,
-   "title": "Clientas · congelamientos · por decidir vacío · celular"
+   "title": "Clientas · pausas · por decidir vacío · celular"
   },
   "RW-clientas-congelamientos-pendiente.dc.html": {
    "x": 2070,
    "y": 85801,
    "w": 1440,
    "h": 900,
-   "title": "Clientas · congelamientos · dos solicitudes · laptop"
+   "title": "Clientas · pausas · dos solicitudes · laptop"
   },
   "RW-clientas-congelamientos-pendiente-cel.dc.html": {
    "x": 3590,
    "y": 85801,
    "w": 390,
    "h": 844,
-   "title": "Clientas · congelamientos · dos solicitudes · celular"
+   "title": "Clientas · pausas · dos solicitudes · celular"
   },
   "RW-clientas-congelamientos-decididos.dc.html": {
    "x": 4140,
    "y": 85801,
    "w": 1440,
    "h": 900,
-   "title": "Clientas · congelamientos · decididos · laptop"
+   "title": "Clientas · pausas · decididas · laptop"
   },
   "RW-clientas-congelamientos-decididos-cel.dc.html": {
    "x": 5660,
    "y": 85801,
    "w": 390,
    "h": 844,
-   "title": "Clientas · congelamientos · decididos · celular"
+   "title": "Clientas · pausas · decididas · celular"
   },
   "RW-clientas-congelamientos-decididos-vacio.dc.html": {
    "x": 6210,
    "y": 85801,
    "w": 1440,
    "h": 900,
-   "title": "Clientas · congelamientos · decididos vacío · laptop"
+   "title": "Clientas · pausas · decididas vacío · laptop"
   },
   "RW-clientas-congelamientos-decididos-vacio-cel.dc.html": {
    "x": 7730,
    "y": 85801,
    "w": 390,
    "h": 844,
-   "title": "Clientas · congelamientos · decididos vacío · celular"
+   "title": "Clientas · pausas · decididas vacío · celular"
   },
   "RW-clientas-congelamientos-error.dc.html": {
    "x": 0,
    "y": 86901,
    "w": 1440,
    "h": 900,
-   "title": "Clientas · congelamientos · error de carga · laptop"
+   "title": "Clientas · pausas · error de carga · laptop"
   },
   "RW-clientas-congelamientos-error-cel.dc.html": {
    "x": 1520,
    "y": 86901,
    "w": 390,
    "h": 844,
-   "title": "Clientas · congelamientos · error de carga · celular"
+   "title": "Clientas · pausas · error de carga · celular"
   },
   "RW-clientas-congelamientos-decidido.dc.html": {
    "x": 2070,
    "y": 86901,
    "w": 1440,
    "h": 900,
-   "title": "Clientas · congelamientos · aviso tras decidir · laptop"
+   "title": "Clientas · pausas · aviso tras decidir · laptop"
   },
   "RW-clientas-congelamientos-decidido-cel.dc.html": {
    "x": 3590,
    "y": 86901,
    "w": 390,
    "h": 844,
-   "title": "Clientas · congelamientos · aviso tras decidir · celular"
+   "title": "Clientas · pausas · aviso tras decidir · celular"
   },
   "RW-clientas-revisar-congelamiento.dc.html": {
    "x": 4140,
    "y": 86901,
    "w": 1440,
    "h": 900,
-   "title": "Clientas · congelamientos · revisar · laptop"
+   "title": "Clientas · pausas · revisar · laptop"
   },
   "RW-clientas-revisar-congelamiento-cel.dc.html": {
    "x": 5660,
    "y": 86901,
    "w": 390,
    "h": 844,
-   "title": "Clientas · congelamientos · revisar · celular"
+   "title": "Clientas · pausas · revisar · celular"
   },
   "RW-clientas-revisar-congelamiento-error.dc.html": {
    "x": 6210,
    "y": 86901,
    "w": 1440,
    "h": 900,
-   "title": "Clientas · congelamientos · revisar · ya empezó · laptop"
+   "title": "Clientas · pausas · revisar · ya empezó · laptop"
   },
   "RW-clientas-revisar-congelamiento-error-cel.dc.html": {
    "x": 7730,
    "y": 86901,
    "w": 390,
    "h": 844,
-   "title": "Clientas · congelamientos · revisar · ya empezó · celular"
+   "title": "Clientas · pausas · revisar · ya empezó · celular"
   },
   "RW-clientas-revisar-congelamiento-rechazo.dc.html": {
    "x": 0,
    "y": 88001,
    "w": 1440,
    "h": 900,
-   "title": "Clientas · congelamientos · revisar · otros rechazos · laptop"
+   "title": "Clientas · pausas · revisar · otros rechazos · laptop"
   },
   "RW-clientas-revisar-congelamiento-rechazo-cel.dc.html": {
    "x": 1520,
    "y": 88001,
    "w": 390,
    "h": 844,
-   "title": "Clientas · congelamientos · revisar · otros rechazos · celular"
+   "title": "Clientas · pausas · revisar · otros rechazos · celular"
   },
   "RW-clientas-rechazar-congelamiento.dc.html": {
    "x": 2070,
    "y": 88001,
    "w": 1440,
    "h": 900,
-   "title": "Clientas · congelamientos · rechazar · laptop"
+   "title": "Clientas · pausas · rechazar · laptop"
   },
   "RW-clientas-rechazar-congelamiento-cel.dc.html": {
    "x": 3590,
    "y": 88001,
    "w": 390,
    "h": 844,
-   "title": "Clientas · congelamientos · rechazar · celular"
+   "title": "Clientas · pausas · rechazar · celular"
   },
   "RW-promos.dc.html": {
    "x": 0,
@@ -9766,10 +9766,10 @@
    "kind": "title1",
    "maxW": 9000
   },
-  "marca-clientas-congelamientos": {
+  "marca-clientas-pausas": {
    "x": 0,
    "y": 85521,
-   "text": "Clientas · congelamientos",
+   "text": "Clientas · pausas",
    "kind": "title1",
    "maxW": 9000
   },

@@ -78,7 +78,7 @@
    "y": 300,
    "w": 390,
    "h": 844,
-   "title": "C02g · Inicio · plan congelado"
+   "title": "C02g · Inicio · plan en pausa"
   },
   "C02h-inicio-agrega-tu-celular.dc.html": {
    "x": 4700,
@@ -162,7 +162,7 @@
    "y": 1844,
    "w": 390,
    "h": 844,
-   "title": "C03g · Reservar · día con plan congelado"
+   "title": "C03g · Reservar · día con plan en pausa"
   },
   "C04-detalle-clase.dc.html": {
    "x": 3760,
@@ -239,7 +239,7 @@
    "y": 1844,
    "w": 390,
    "h": 844,
-   "title": "C04j · Detalle · plan congelado ese día"
+   "title": "C04j · Detalle · plan en pausa ese día"
   },
   "C04k-detalle-error-al-reservar.dc.html": {
    "x": 8930,
@@ -484,14 +484,14 @@
    "y": 4932,
    "w": 390,
    "h": 844,
-   "title": "C12h · Mi plan · congelar no disponible: el siguiente empieza al día siguiente"
+   "title": "C12h · Mi plan · pausar no disponible: el siguiente empieza al día siguiente"
   },
   "C12c-mi-plan-congelamiento-en-revision.dc.html": {
    "x": 9870,
    "y": 4932,
    "w": 390,
    "h": 844,
-   "title": "C12c · Mi plan · congelamiento en revisión, abierto"
+   "title": "C12c · Mi plan · pausa en revisión, abierta"
   },
   "C12c2-retirar-solicitud.dc.html": {
    "x": 10340,
@@ -505,42 +505,42 @@
    "y": 4932,
    "w": 390,
    "h": 844,
-   "title": "C12d · Mi plan · congelamiento aprobado"
+   "title": "C12d · Mi plan · pausa aprobada"
   },
   "C12e-mi-plan-congelado-ahora.dc.html": {
    "x": 11280,
    "y": 4932,
    "w": 390,
    "h": 844,
-   "title": "C12e · Mi plan · congelado ahora"
+   "title": "C12e · Mi plan · en pausa ahora"
   },
   "C12f-mi-plan-congelamiento-no-aprobado.dc.html": {
    "x": 11750,
    "y": 4932,
    "w": 390,
    "h": 844,
-   "title": "C12f · Mi plan · congelamiento no aprobado"
+   "title": "C12f · Mi plan · pausa no aprobada"
   },
   "C12i-congelar-plan.dc.html": {
    "x": 12220,
    "y": 4932,
    "w": 390,
    "h": 844,
-   "title": "C12i · Congelar plan · fechas elegidas (hasta el final)"
+   "title": "C12i · Pausar plan · fechas elegidas (hasta el final)"
   },
   "C12i2-congelar-plan-errores.dc.html": {
    "x": 12690,
    "y": 4932,
    "w": 390,
    "h": 844,
-   "title": "C12i2 · Congelar plan · faltan 2 datos"
+   "title": "C12i2 · Pausar plan · faltan 2 datos"
   },
   "C12j-congelar-plan-bloqueado.dc.html": {
    "x": 13160,
    "y": 4932,
    "w": 390,
    "h": 844,
-   "title": "C12j · Congelar plan · bloqueado: ya pidió un congelamiento"
+   "title": "C12j · Pausar plan · bloqueado: ya pidió una pausa"
   },
   "C17-mis-facturas.dc.html": {
    "x": 13630,
@@ -1653,7 +1653,7 @@
    "y": 18828,
    "w": 390,
    "h": 844,
-   "title": "C03j · Reservar · días congelados en la tira, con su leyenda"
+   "title": "C03j · Reservar · días en pausa en la tira, con su leyenda"
   },
   "C03k-reservar-otra-fecha-elegida.dc.html": {
    "x": 1880,
@@ -1695,7 +1695,7 @@
    "y": 18828,
    "w": 390,
    "h": 844,
-   "title": "C03p · Reservar · día congelado sin día de vuelta en el plazo"
+   "title": "C03p · Reservar · día en pausa sin día de vuelta en el plazo"
   },
   "C03q-reservar-sin-aviso-semanal.dc.html": {
    "x": 4700,
@@ -1779,7 +1779,7 @@
    "y": 18828,
    "w": 390,
    "h": 844,
-   "title": "C04k4 · Detalle · rechazo por plan congelado (con fecha)"
+   "title": "C04k4 · Detalle · rechazo por plan en pausa (con fecha)"
   },
   "C04k5-detalle-invitada-ultimo-lugar.dc.html": {
    "x": 12220,
@@ -2115,7 +2115,7 @@
    "y": 20372,
    "w": 390,
    "h": 844,
-   "title": "C04k4b · Detalle · rechazo por plan congelado (sin fecha)"
+   "title": "C04k4b · Detalle · rechazo por plan en pausa (sin fecha)"
   },
   "C04p2b-detalle-reservada-plazo-hoy.dc.html": {
    "x": 1880,
@@ -2430,14 +2430,14 @@
    "y": 21916,
    "w": 390,
    "h": 844,
-   "title": "C12h2 · Mi plan · «Congelar plan» apagado por el fin del plan"
+   "title": "C12h2 · Mi plan · «Pausar plan» apagado por el fin del plan"
   },
   "C12c3-mi-plan-congelamiento-en-revision-cerrado.dc.html": {
    "x": 3760,
    "y": 21916,
    "w": 390,
    "h": 844,
-   "title": "C12c3 · Mi plan · congelamiento en revisión, tarjeta cerrada"
+   "title": "C12c3 · Mi plan · pausa en revisión, tarjeta cerrada"
   },
   "C12g-mi-plan-solicitud-retirada.dc.html": {
    "x": 4230,
@@ -2472,126 +2472,126 @@
    "y": 21916,
    "w": 390,
    "h": 844,
-   "title": "C12d2 · Mi plan · congelamiento aprobado de un solo día"
+   "title": "C12d2 · Mi plan · pausa aprobada de un solo día"
   },
   "C12i1-congelar-plan-toca-el-primer-dia.dc.html": {
    "x": 6580,
    "y": 21916,
    "w": 390,
    "h": 844,
-   "title": "C12i1 · Congelar plan · calendario abierto, nada elegido"
+   "title": "C12i1 · Pausar plan · calendario abierto, nada elegido"
   },
   "C12i5-congelar-plan-toca-el-ultimo-dia.dc.html": {
    "x": 7050,
    "y": 21916,
    "w": 390,
    "h": 844,
-   "title": "C12i5 · Congelar plan · primer día elegido, falta el último"
+   "title": "C12i5 · Pausar plan · primer día elegido, falta el último"
   },
   "C12i6-congelar-plan-un-solo-dia.dc.html": {
    "x": 7520,
    "y": 21916,
    "w": 390,
    "h": 844,
-   "title": "C12i6 · Congelar plan · un solo día elegido (hasta el final)"
+   "title": "C12i6 · Pausar plan · un solo día elegido (hasta el final)"
   },
   "C12i7-congelar-plan-falta-un-dato.dc.html": {
    "x": 7990,
    "y": 21916,
    "w": 390,
    "h": 844,
-   "title": "C12i7 · Congelar plan · falta 1 dato (Fechas; con «Motivo» es igual)"
+   "title": "C12i7 · Pausar plan · falta 1 dato (Fechas; con «Motivo» es igual)"
   },
   "C12i3-congelar-plan-dia-que-ya-paso.dc.html": {
    "x": 8460,
    "y": 21916,
    "w": 390,
    "h": 844,
-   "title": "C12i3 · Congelar plan · día que ya pasó"
+   "title": "C12i3 · Pausar plan · día que ya pasó"
   },
   "C12i8-congelar-plan-dia-despues-del-fin-del-plan.dc.html": {
    "x": 8930,
    "y": 21916,
    "w": 390,
    "h": 844,
-   "title": "C12i8 · Congelar plan · día después del fin del plan"
+   "title": "C12i8 · Pausar plan · día después del fin del plan"
   },
   "C12i9-congelar-plan-mas-de-15-dias.dc.html": {
    "x": 9400,
    "y": 21916,
    "w": 390,
    "h": 844,
-   "title": "C12i9 · Congelar plan · último día más allá de 15 días"
+   "title": "C12i9 · Pausar plan · último día más allá de 15 días"
   },
   "C12i4-congelar-plan-plan-siguiente-en-cola.dc.html": {
    "x": 9870,
    "y": 21916,
    "w": 390,
    "h": 844,
-   "title": "C12i4 · Congelar plan · último día más allá de lo que permite el plan siguiente"
+   "title": "C12i4 · Pausar plan · último día más allá de lo que permite el plan siguiente"
   },
   "C12o-congelar-plan-cargando.dc.html": {
    "x": 10340,
    "y": 21916,
    "w": 390,
    "h": 844,
-   "title": "C12o · Congelar plan · cargando"
+   "title": "C12o · Pausar plan · cargando"
   },
   "C12o2-congelar-plan-error.dc.html": {
    "x": 10810,
    "y": 21916,
    "w": 390,
    "h": 844,
-   "title": "C12o2 · Congelar plan · error al cargar"
+   "title": "C12o2 · Pausar plan · error al cargar"
   },
   "C12j2-congelar-plan-plan-de-menos-de-90-dias.dc.html": {
    "x": 11280,
    "y": 21916,
    "w": 390,
    "h": 844,
-   "title": "C12j2 · Congelar plan · bloqueado: plan de menos de 90 días"
+   "title": "C12j2 · Pausar plan · bloqueado: plan de menos de 90 días"
   },
   "C12j3-congelar-plan-siguiente-al-dia-siguiente.dc.html": {
    "x": 11750,
    "y": 21916,
    "w": 390,
    "h": 844,
-   "title": "C12j3 · Congelar plan · bloqueado: el plan siguiente empieza al día siguiente"
+   "title": "C12j3 · Pausar plan · bloqueado: el plan siguiente empieza al día siguiente"
   },
   "C12j4-congelar-plan-plazo-terminado.dc.html": {
    "x": 12220,
    "y": 21916,
    "w": 390,
    "h": 844,
-   "title": "C12j4 · Congelar plan · bloqueado: el plazo para congelar terminó"
+   "title": "C12j4 · Pausar plan · bloqueado: el plazo para pausar terminó"
   },
   "C12q-congelar-plan-rechazo-sin-explicacion.dc.html": {
    "x": 12690,
    "y": 21916,
    "w": 390,
    "h": 844,
-   "title": "C12q · Congelar plan · solicitud rechazada sin explicación"
+   "title": "C12q · Pausar plan · solicitud rechazada sin explicación"
   },
   "C12q2-congelar-plan-no-se-puede-congelar.dc.html": {
    "x": 13160,
    "y": 21916,
    "w": 390,
    "h": 844,
-   "title": "C12q2 · Congelar plan · solicitud rechazada: el plan no se puede congelar"
+   "title": "C12q2 · Pausar plan · solicitud rechazada: el plan no se puede pausar"
   },
   "C12q3-congelar-plan-fechas-no-validas.dc.html": {
    "x": 13630,
    "y": 21916,
    "w": 390,
    "h": 844,
-   "title": "C12q3 · Congelar plan · solicitud rechazada: fechas no válidas"
+   "title": "C12q3 · Pausar plan · solicitud rechazada: fechas no válidas"
   },
   "C12q4-congelar-plan-no-se-pudo-enviar.dc.html": {
    "x": 14100,
    "y": 21916,
    "w": 390,
    "h": 844,
-   "title": "C12q4 · Congelar plan · no se pudo enviar la solicitud"
+   "title": "C12q4 · Pausar plan · no se pudo enviar la solicitud"
   },
   "C17a-mis-facturas-cargando.dc.html": {
    "x": 14570,
@@ -4141,7 +4141,7 @@
    "x": 8930,
    "y": 2748,
    "w": 390,
-   "text": "Otros mensajes en el mismo lugar: «Ya usaste tus clases de esta semana.» · «Tu plan está congelado hasta el 22 nov.» · «Esa clase todavía no abre para reservar.» · «La clase ya no tiene lugares.» · «No pudimos completar la reserva. Inténtalo de nuevo.»",
+   "text": "Otros mensajes en el mismo lugar: «Ya usaste tus clases de esta semana.» · «Tu plan está en pausa hasta el 22 nov.» · «Esa clase todavía no abre para reservar.» · «La clase ya no tiene lugares.» · «No pudimos completar la reserva. Inténtalo de nuevo.»",
    "size": "s"
   },
   "n-mis-reservas": {
