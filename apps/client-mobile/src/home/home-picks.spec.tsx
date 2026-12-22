@@ -6,6 +6,7 @@ import { StyleSheet } from "react-native";
 import App from "../../App";
 import { payment } from "../payments/purchase-test-support";
 import { createClientRuntime, jsonResponse, routeFetcher } from "../test-support";
+import { dayMonth } from "../subscription/freeze-window";
 
 jest.setTimeout(20_000);
 
@@ -255,6 +256,16 @@ describe("Client Inicio with a frozen plan (C1 C)", () => {
 
     await fireEvent.press(notice);
     expect(await screen.findByRole("header", { name: "Mi plan" })).toBeOnTheScreen();
+  });
+
+  // Owner, 2026-12-22 (C02g, C02w): once it started, only until when, for either pause.
+  it("says only until when once the pause started", async () => {
+    const last = addCivilDays(today, 3);
+    const screen = await openHome(frozen(today, last));
+
+    const notice = await screen.findByTestId("home-freeze-notice");
+    expect(within(notice).getByText(`Hasta el ${dayMonth(last)}`)).toBeOnTheScreen();
+    expect(within(notice).queryByText(/^Del /)).toBeNull();
   });
 
   it("stays quiet for a Freeze more than a week away or already over", async () => {

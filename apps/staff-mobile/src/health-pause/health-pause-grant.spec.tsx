@@ -241,7 +241,7 @@ describe("Pausa por salud, when it cannot be given", () => {
       "health_pause_payment_observed",
       "Hay un pago por regularizar. Lo resuelve la administradora.",
     ],
-    ["health_pause_no_plan", "No tiene un plan ese día."],
+    ["health_pause_no_plan", "No tiene un plan pagado."],
   ])("tells the coordinator why: %s", async (blocker, text) => {
     const { screen } = await openPauseForm("coordinator", blocked(blocker));
 

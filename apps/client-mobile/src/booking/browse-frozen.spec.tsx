@@ -10,6 +10,7 @@ import { formatTitleDate } from "@pilates/api-contracts";
 
 import App from "../../App";
 import { createClientRuntime, jsonResponse, routeFetcher } from "../test-support";
+import { dayMonth } from "../subscription/freeze-window";
 
 jest.setTimeout(20_000);
 
@@ -55,7 +56,7 @@ const sessionOn = (id: string, day: string) => ({
   classesLeftThisWeek: null,
 });
 
-async function openBrowse() {
+async function openBrowse(freeze = subscription.freeze) {
   const routes: Record<string, () => Response> = {
     "/api/v1/clients/current": () =>
       jsonResponse({
@@ -65,7 +66,7 @@ async function openBrowse() {
         phone: "+59170000000",
         referralCode: "REF-CARLA",
       }),
-    "/api/v1/clients/current/subscription": () => jsonResponse(subscription),
+    "/api/v1/clients/current/subscription": () => jsonResponse({ ...subscription, freeze }),
     "/api/v1/branches": () =>
       jsonResponse([{ id: "branch-centro", name: "Centro", address: "Calle Ayacucho 245" }]),
     "/api/v1/class-types": () =>
@@ -146,6 +147,22 @@ describe("Client Reservar on a frozen day", () => {
     await waitFor(() => expect(screen.getByTestId(`browse-day-${backOn}`)).toBeSelected());
     expect(screen.queryByTestId("browse-frozen-day")).toBeNull();
     expect(await screen.findByTestId("session-card-s-4")).toBeOnTheScreen();
+  });
+
+  // Owner, 2026-12-22 (C03g, C03p, C03w): once it started, only until when.
+  it("says only until when once the pause started", async () => {
+    const screen = await openBrowse({ ...subscription.freeze, startsOn: today });
+    await fireEvent.press(screen.getByTestId(`browse-day-${frozenFrom}`));
+
+    const until = dayMonth(frozenTo);
+    const card = await screen.findByTestId("browse-frozen-day");
+    expect(
+      within(card).getByText(
+        `Hasta el ${until}. Tu plan vence el ${dayMonth(subscription.subscription.endsOn)}.`,
+      ),
+    ).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId(`browse-day-${backOn}`));
+    expect(await screen.findByText(`Plan en pausa hasta el ${until}`)).toBeOnTheScreen();
   });
 
   it("opens Mi plan from «Ver mi pausa»", async () => {
