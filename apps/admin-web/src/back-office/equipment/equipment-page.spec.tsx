@@ -287,16 +287,13 @@ describe("AW37 Equipos on a narrow browser", () => {
   useNarrowViewport();
   beforeEach(() => server.use(...signedInHandlers()));
 
-  it("keeps the table and its destination in the drawer", async () => {
+  it("keeps the table and «Más» marked in the tab bar", async () => {
     server.use(...equipmentHandlers());
     const { user } = renderAdmin("/estudio/equipos");
     await typeDetail(user, "Reformer");
-    await user.click(screen.getByRole("button", { name: "Abrir menú" }));
-    expect(
-      within(await screen.findByRole("dialog", { name: "Menú" })).getByRole(
-        "link",
-        { name: "Estudio" },
-      ),
-    ).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: "Más" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
   });
 });

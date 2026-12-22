@@ -25,7 +25,9 @@ export function PageHeader({
           )}
         </div>
         {actions === undefined ? null : (
-          <div className="flex flex-wrap items-center gap-3">{actions}</div>
+          <div className="flex flex-wrap items-center gap-2.5 max-md:[&>.bg-primario]:w-full">
+            {actions}
+          </div>
         )}
       </div>
       {tabs}

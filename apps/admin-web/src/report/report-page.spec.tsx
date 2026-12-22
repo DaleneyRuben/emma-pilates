@@ -288,13 +288,13 @@ describe("AW16 Reporte on a desktop browser", () => {
     ).toBeInTheDocument();
   });
 
-  it("replaces the shell's Branch selector with a note", async () => {
+  it("keeps the shell's Branch selector away from its own filter", async () => {
     server.use(...reports());
     renderAdmin(path);
     await heading();
 
     expect(
-      screen.getByText("El reporte usa su propio filtro de sucursal"),
+      within(screen.getByRole("banner")).getByText("Todo el estudio"),
     ).toBeVisible();
     expect(
       screen.queryByRole("button", { name: /^Sucursal/ }),

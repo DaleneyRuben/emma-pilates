@@ -29,7 +29,7 @@ test("refuses to close a Client with a transfer in review, then closes another",
   await expect(
     refused.getByRole("button", { name: "Cerrar cuenta" }),
   ).toHaveCount(0);
-  await refused.getByRole("button", { name: "Volver" }).click();
+  await refused.getByRole("button", { name: "Cerrar" }).click();
   await expect(refused).toHaveCount(0);
   await page.keyboard.press("Escape");
   await expect(sofia).toHaveCount(0);

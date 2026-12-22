@@ -163,6 +163,11 @@
     opacity: 1;
   }
 
+  /* The search pill names itself in it, so it is not an example. */
+  [data-slot="search"]::placeholder {
+    font-style: normal;
+  }
+
   p {
     text-wrap: pretty;
   }
@@ -468,4 +473,16 @@
         rgba(216, 201, 187, 0) 70%
       );
   }
+}
+
+/* The solid notice of what a change did leaves by itself after 8 s. */
+@keyframes aviso-breve-sale {
+  to {
+    visibility: hidden;
+    opacity: 0;
+  }
+}
+
+.aviso-breve {
+  animation: aviso-breve-sale 300ms ease-in 8s forwards;
 }

@@ -40,6 +40,24 @@ function useIsFirstLoader(id: string) {
 
 const bar = "block shrink-0 bg-suave";
 
+/** The rows alone, where the words beside them already say it loads. */
+export function LoadingRows({ rows }: { rows: number }) {
+  return (
+    <>
+      {Array.from({ length: rows }, (_, row) => (
+        <div key={row} className="flex items-center gap-2.5 py-3">
+          <span className={cn(bar, "size-12 rounded-full")} />
+          <span className="flex flex-1 flex-col gap-[7px]">
+            <span className={cn(bar, "h-3.5 w-[38%] rounded-[8px]")} />
+            <span className={cn(bar, "h-3 w-[62%] rounded-[8px]")} />
+          </span>
+          <span className={cn(bar, "h-[22px] w-14 rounded-full")} />
+        </div>
+      ))}
+    </>
+  );
+}
+
 export function LoadingArea({
   label,
   delayed,
@@ -63,16 +81,7 @@ export function LoadingArea({
           delayed && "carga-demora",
         )}
       >
-        {Array.from({ length: rows }, (_, row) => (
-          <div key={row} className="flex items-center gap-2.5 py-3">
-            <span className={cn(bar, "size-12 rounded-full")} />
-            <span className="flex flex-1 flex-col gap-[7px]">
-              <span className={cn(bar, "h-3.5 w-[38%] rounded-[8px]")} />
-              <span className={cn(bar, "h-3 w-[62%] rounded-[8px]")} />
-            </span>
-            <span className={cn(bar, "h-[22px] w-14 rounded-full")} />
-          </div>
-        ))}
+        <LoadingRows rows={rows} />
       </div>
     </div>
   );

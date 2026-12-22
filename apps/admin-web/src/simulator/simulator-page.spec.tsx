@@ -153,7 +153,7 @@ describe("Simulador on a narrow browser", () => {
   useNarrowViewport();
   beforeEach(() => server.use(...signedInHandlers()));
 
-  it("keeps the figures readable and the sidebar behind the menu", async () => {
+  it("keeps the figures readable and the tab bar in place of the sidebar", async () => {
     renderAdmin("/informes/simulador");
     expect(await heading()).toBeVisible();
     expect(
@@ -162,8 +162,9 @@ describe("Simulador on a narrow browser", () => {
     expect(screen.getByRole("region", { name: "Proyección" })).toBeVisible();
     expect(screen.getByRole("row", { name: /12 meses Alto/ })).toBeVisible();
     expect(
-      screen.queryByRole("navigation", { name: "Secciones" }),
-    ).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Abrir menú" })).toBeVisible();
+      within(screen.getByRole("navigation", { name: "Secciones" }))
+        .getAllByRole("link")
+        .map((link) => link.textContent),
+    ).toEqual(["Inicio", "Horario", "Clientas", "Pagos", "Más"]);
   });
 });

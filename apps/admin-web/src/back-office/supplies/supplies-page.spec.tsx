@@ -214,7 +214,7 @@ describe("AW08 Insumos on a narrow browser", () => {
   useNarrowViewport();
   beforeEach(() => server.use(...signedInHandlers()));
 
-  it("labels each card's cells and shows the badge in the drawer", async () => {
+  it("labels each card's cells and shows the badge in «Más»", async () => {
     server.use(
       branchSuppliesHandler([paper]),
       supplyTable(() => jsonResponse(supplyPage([paper]))),
@@ -229,9 +229,9 @@ describe("AW08 Insumos on a narrow browser", () => {
       labels: 0,
     });
 
-    await user.click(screen.getByRole("button", { name: "Abrir menú" }));
+    await user.click(screen.getByRole("link", { name: "Más" }));
     expect(
-      await screen.findByRole("link", { name: "Estudio, 1 con stock bajo" }),
+      await screen.findByRole("link", { name: "Insumos, 1 con stock bajo" }),
     ).toBeInTheDocument();
   });
 });

@@ -1,83 +1,94 @@
 import { useRouterState } from "@tanstack/react-router";
-import { Building2, MapPin, Search } from "lucide-react";
+import { MapPin, Search } from "lucide-react";
 import { useState } from "react";
-import { findNavigationItem } from "../app/navigation";
-import { cn } from "../lib/cn";
+import { findNavigationItem, morePath } from "../app/navigation";
+import { backClass, useBackName } from "../components/page/back";
+import { BackLabel } from "../components/page/back-label";
+import {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetTitle,
+  SheetTrigger,
+} from "../components/ui/sheet";
 import { AccountCell } from "./account/account-cell";
-import { bandPillClass } from "./band-pill";
 import { BranchSelector } from "./branch/branch-selector";
-import { MenuDrawer } from "./rail/menu-drawer";
+import { roundPillClass } from "./pill";
 import { GlobalSearch } from "./search/global-search";
 import { useIsNarrowViewport } from "./use-media-query";
 
-/**
- * The Branch cell: the selector on a Branch page, «Todo el estudio» on a
- * studio-wide one (follow-up 233), and a note where the page brings its own
- * selector (AW16).
- */
-export function BranchCell() {
-  const narrow = useIsNarrowViewport();
-  const item = useRouterState({
-    select: (state) => findNavigationItem(state.location.pathname),
-  });
-
-  if (item?.ownBranchFilter === true) {
-    return narrow ? null : (
-      <p className={cn(bandPillClass, "tipo-compacto hover:bg-superficie")}>
-        <MapPin size={18} strokeWidth={1.6} aria-hidden="true" />
-        El reporte usa su propio filtro de sucursal
-      </p>
-    );
-  }
-  if (item?.studioWide === true) {
-    return (
-      <span className={cn(bandPillClass, "hover:bg-superficie")}>
-        <Building2 size={18} strokeWidth={1.6} aria-hidden="true" />
-        Todo el estudio
-      </span>
-    );
-  }
-  return <BranchSelector />;
+/** On the phone the search is a screen of its own (RW-marco-buscar-cel). */
+function PhoneSearch() {
+  const [open, setOpen] = useState(false);
+  const backName = useBackName();
+  return (
+    <Sheet open={open} onOpenChange={setOpen}>
+      <SheetTrigger aria-label="Buscar una clienta" className={roundPillClass}>
+        <Search size={20} strokeWidth={1.7} aria-hidden="true" />
+      </SheetTrigger>
+      <SheetContent
+        side="full"
+        hideClose
+        aria-describedby={undefined}
+        className="gap-3 overflow-y-auto"
+      >
+        <SheetClose aria-label={backName} className={backClass}>
+          <BackLabel />
+        </SheetClose>
+        <SheetTitle className="tipo-titulo-pagina">
+          Buscar una clienta
+        </SheetTitle>
+        <GlobalSearch screen onDone={() => setOpen(false)} />
+      </SheetContent>
+    </Sheet>
+  );
 }
 
-// Rosa Emma (rw.py frame): on a wide screen the band's first row, the search
-// on the left and the Branch cell and the signed-in person on the right; the
-// page header carries on the band below it. At phone width a Rosa profundo
-// bar with the menu, «Emma Pilates Studio», a search button and the avatar.
+// The page's first line (345). Laptop: the search on the left; on the right
+// the Branch, or «Todo el estudio» on a page that is not one Branch's
+// (follow-up 233). Phone: the studio's name, the Branch where it counts and
+// the search; on Inicio, the Branch and her account; nothing on «Más».
 export function TopBar() {
   const narrow = useIsNarrowViewport();
-  const [searching, setSearching] = useState(false);
+  const pathname = useRouterState({
+    select: (state) => state.location.pathname,
+  });
+  const item = findNavigationItem(pathname);
+  const wholeStudio =
+    item?.ownBranchFilter === true || item?.studioWide === true;
 
   if (narrow) {
-    return (
-      <header className="sticky top-0 z-40 flex flex-col bg-lateral">
-        <div className="flex h-16 items-center gap-3 px-3">
-          <MenuDrawer />
-          <span className="flex-1 tipo-titulo-bloque whitespace-nowrap text-sobre-primario">
-            Emma Pilates Studio
-          </span>
-          <button
-            type="button"
-            aria-label="Buscar"
-            aria-expanded={searching}
-            onClick={() => setSearching((open) => !open)}
-            className="inline-flex size-11 items-center justify-center rounded-boton text-sobre-primario focus-visible:shadow-foco-solido"
-          >
-            <Search size={22} strokeWidth={1.7} aria-hidden="true" />
-          </button>
+    if (pathname === morePath) return null;
+    if (pathname === "/") {
+      return (
+        <header className="flex min-h-11 items-center justify-between gap-2.5">
+          <BranchSelector />
           <AccountCell />
-        </div>
-        {searching ? <GlobalSearch className="px-3 pb-3" /> : null}
+        </header>
+      );
+    }
+    return (
+      <header className="flex min-h-11 items-center gap-2.5">
+        <span className="min-w-0 flex-1 tipo-titulo-bloque whitespace-nowrap">
+          Emma Pilates Studio
+        </span>
+        {wholeStudio ? null : <BranchSelector compact />}
+        <PhoneSearch />
       </header>
     );
   }
 
   return (
-    <header className="flex flex-wrap items-center gap-3 bg-banda px-9 pt-[22px]">
-      <GlobalSearch className="w-[420px] max-w-full" />
-      <span className="flex-1" />
-      <BranchCell />
-      <AccountCell />
+    <header className="flex min-h-11 items-center justify-between gap-3">
+      <GlobalSearch />
+      {wholeStudio ? (
+        <span className="inline-flex h-11 items-center gap-2 px-3.5 tipo-compacto-500 whitespace-nowrap">
+          <MapPin size={16} strokeWidth={1.7} aria-hidden="true" />
+          Todo el estudio
+        </span>
+      ) : (
+        <BranchSelector />
+      )}
     </header>
   );
 }

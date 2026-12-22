@@ -226,7 +226,9 @@ describe("AW31 Movimientos de insumos on a desktop browser", () => {
         { name: /Equipetrol/ },
       ),
     );
-    expect(await screen.findByText("Sucursal Equipetrol")).toBeVisible();
+    expect(
+      await within(screen.getByRole("main")).findByText("Sucursal Equipetrol"),
+    ).toBeVisible();
     expect(reads.at(-1)?.get("branchId")).toBe(equipetrol.id);
   });
 

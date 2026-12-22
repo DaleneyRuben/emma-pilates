@@ -26,7 +26,9 @@ export function FailureMessage({
       </span>
       {title === undefined ? null : <h1 className="tipo-cifra">{title}</h1>}
       <p className="max-w-[480px] tipo-cuerpo">{children}</p>
-      {action === undefined ? null : <div className="mt-2">{action}</div>}
+      {action === undefined ? null : (
+        <div className="mt-2 max-md:w-full max-md:[&>*]:w-full">{action}</div>
+      )}
     </div>
   );
 }

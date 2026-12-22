@@ -69,7 +69,7 @@ test("serves the security headers and stays within its policy", async ({
   });
   await expect(confirm).toBeVisible();
   expect(await bodyScrollable(page)).toBe(false);
-  await confirm.getByRole("button", { name: "Volver" }).click();
+  await confirm.getByRole("button", { name: "Cerrar" }).click();
   await expect(confirm).toHaveCount(0);
   expect(await bodyScrollable(page)).toBe(false);
 

@@ -1,8 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { ChevronDown } from "lucide-react";
 import { useState } from "react";
-import { cn } from "../../lib/cn";
-import { bandPillClass } from "../band-pill";
 import { StaffPhoto } from "../../components/staff-photo";
 import {
   Popover,
@@ -12,73 +10,73 @@ import {
 import {
   Sheet,
   SheetContent,
+  SheetHandle,
   SheetTitle,
   SheetTrigger,
 } from "../../components/ui/sheet";
+import { cn } from "../../lib/cn";
 import { staffProfileQueryOptions } from "../../session/staff-profile-query";
 import { useIsNarrowViewport } from "../use-media-query";
 import { AccountMenu } from "./account-menu";
-import { ChangePasswordPanel } from "./change-password-panel";
 import { roleLabelOf } from "./role-label";
+import { useAccountDialogs } from "./use-account-dialogs";
 
 /**
- * AW33: the top-bar user cell on every authenticated page. A popover on
- * desktop and a bottom sheet when narrow; the password panel is the 408 px
- * side panel or a full-screen sheet.
+ * AW33: the signed-in person. At the foot of the laptop's menu, with her
+ * name and Role and a menu above it; on the phone, her circle on Inicio and
+ * a bottom sheet.
  */
 export function AccountCell() {
   const narrow = useIsNarrowViewport();
   const { data: profile } = useQuery(staffProfileQueryOptions());
   const [menuOpen, setMenuOpen] = useState(false);
-  const [panelOpen, setPanelOpen] = useState(false);
+  const account = useAccountDialogs();
   const name = profile?.name ?? "";
 
-  // P01: her photo or her initials in Rosa tinte (follow-up 241 §1), then
-  // her name over her Role.
   const trigger = (
     <button
       type="button"
       aria-label={name === "" ? "Tu cuenta" : `Tu cuenta: ${name}`}
       className={cn(
+        "flex items-center focus-visible:shadow-foco",
         narrow
-          ? "flex size-11 items-center justify-center rounded-full focus-visible:shadow-foco-solido"
-          : cn(bandPillClass, "gap-2.5 pr-3 pl-1.5 text-left"),
+          ? "size-11 shrink-0 justify-center rounded-full bg-suave"
+          : "w-full gap-2.5 rounded-[12px] p-2 text-left hover:bg-superficie-hundida",
       )}
     >
-      <StaffPhoto name={name} photo={profile?.photo} size={narrow ? 36 : 32} />
+      <StaffPhoto name={name} photo={profile?.photo} size={40} />
       {narrow ? (
         <span className="sr-only">{name}</span>
       ) : (
-        <span className="flex flex-col">
-          <span className="tipo-titulo-fila">{name}</span>
-          <span className="tipo-secundario">
-            {profile === undefined ? "" : roleLabelOf(profile)}
+        <>
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="truncate tipo-compacto-500">{name}</span>
+            <span className="truncate tipo-secundario">
+              {profile === undefined ? "" : roleLabelOf(profile)}
+            </span>
           </span>
-        </span>
-      )}
-      {narrow ? null : (
-        <ChevronDown
-          size={16}
-          strokeWidth={1.7}
-          aria-hidden="true"
-          className={cn(
-            "text-texto transition-transform",
-            menuOpen && "rotate-180",
-          )}
-        />
+          <ChevronDown
+            size={16}
+            strokeWidth={1.7}
+            aria-hidden="true"
+            className={cn("transition-transform", menuOpen && "rotate-180")}
+          />
+        </>
       )}
     </button>
   );
 
-  const openPanel = () => {
-    setMenuOpen(false);
-    setPanelOpen(true);
-  };
   const menu = (
     <AccountMenu
-      key={String(menuOpen)}
       profile={profile}
-      onChangePassword={openPanel}
+      onChangePassword={() => {
+        setMenuOpen(false);
+        account.changePassword();
+      }}
+      onLogout={() => {
+        setMenuOpen(false);
+        account.askLogout();
+      }}
     />
   );
 
@@ -89,11 +87,11 @@ export function AccountCell() {
           <SheetTrigger asChild>{trigger}</SheetTrigger>
           <SheetContent
             side="bottom"
-            hideClose
             aria-describedby={undefined}
             data-presentation="bottom-sheet"
           >
-            <SheetTitle className="sr-only">Tu cuenta</SheetTitle>
+            <SheetHandle />
+            <SheetTitle className="pb-3">Tu cuenta</SheetTitle>
             {menu}
           </SheetContent>
         </Sheet>
@@ -101,18 +99,15 @@ export function AccountCell() {
         <Popover open={menuOpen} onOpenChange={setMenuOpen}>
           <PopoverTrigger asChild>{trigger}</PopoverTrigger>
           <PopoverContent
-            align="end"
+            side="top"
             aria-label="Tu cuenta"
-            data-presentation="popover"
-            className="w-[240px]"
+            className="w-[360px] p-2"
           >
             {menu}
           </PopoverContent>
         </Popover>
       )}
-      <Sheet open={panelOpen} onOpenChange={setPanelOpen}>
-        {panelOpen ? <ChangePasswordPanel narrow={narrow} /> : null}
-      </Sheet>
+      {account.dialogs}
     </>
   );
 }

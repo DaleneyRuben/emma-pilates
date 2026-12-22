@@ -157,7 +157,7 @@ describe("Inicio for the Administrator", () => {
       ),
     );
 
-    await screen.findByText(/Sucursal Equipetrol$/);
+    await within(screen.getByRole("main")).findByText(/Sucursal Equipetrol$/);
     expect(screen.getByRole("region", { name: "Por resolver" })).toBeVisible();
     expect(screen.queryByRole("status")).toBeNull();
   });

@@ -1,5 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { changeCurrentAccountPassword } from "@pilates/api-contracts";
+import { Lock } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -12,21 +13,22 @@ import {
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
   FormMessage,
 } from "../../components/form/form";
 import { FormErrorSummary } from "../../components/form/form-error-summary";
+import {
+  SidePanel,
+  SidePanelBody,
+  SidePanelFooter,
+} from "../../components/panel/side-panel";
 import { Button } from "../../components/ui/button";
 import { InlineError } from "../../components/ui/inline-error";
+import { NeutralNotice } from "../../components/ui/neutral-notice";
 import { PasswordInput } from "../../components/ui/password-input";
-import {
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-} from "../../components/ui/sheet";
 
 const changePasswordSchema = withMatchingConfirmation(
   z.object({
@@ -44,10 +46,30 @@ const fields = [
   ["confirmPassword", "Confirmar contraseña", "new-password"],
 ] as const;
 
-// AW33 frame 2: the signed-in change keeps this session and the backend
-// revokes every other one (ADR-0030). It is not the reset flow.
-export function ChangePasswordPanel({ narrow }: { narrow: boolean }) {
-  const [saved, setSaved] = useState(false);
+// AW33 (RW-marco-cambiar-contrasena): the signed-in change keeps this
+// session and the backend revokes every other one (ADR-0030). It is not the
+// reset flow.
+export function ChangePasswordPanel({
+  open,
+  onOpenChange,
+  onSaved,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onSaved: () => void;
+}) {
+  return (
+    <SidePanel
+      open={open}
+      onOpenChange={onOpenChange}
+      title="Cambiar contraseña"
+    >
+      <ChangePasswordForm onSaved={onSaved} />
+    </SidePanel>
+  );
+}
+
+function ChangePasswordForm({ onSaved }: { onSaved: () => void }) {
   const [failed, setFailed] = useState(false);
   const form = useForm<ChangePasswordValues>({
     resolver: zodResolver(changePasswordSchema),
@@ -71,7 +93,7 @@ export function ChangePasswordPanel({ narrow }: { narrow: boolean }) {
         undefined,
         adminFetch,
       );
-      setSaved(true);
+      onSaved();
     } catch (error) {
       if (isApiError(error) && error.code === "current_password_incorrect") {
         form.setError("currentPassword", {
@@ -84,64 +106,48 @@ export function ChangePasswordPanel({ narrow }: { narrow: boolean }) {
   });
 
   return (
-    <SheetContent
-      side={narrow ? "full" : "right"}
-      data-presentation={narrow ? "full-screen" : "side-panel"}
-    >
-      <SheetHeader className="pr-12">
-        <SheetTitle>Cambiar contraseña</SheetTitle>
-        <SheetDescription>
-          Tu sesión seguirá abierta en este navegador.
-        </SheetDescription>
-      </SheetHeader>
-      {saved ? (
-        <p role="status" className="px-5 py-4 tipo-cuerpo text-texto">
-          Tu contraseña se actualizó. Cerramos tus otras sesiones abiertas.
-        </p>
-      ) : (
-        <Form {...form}>
-          <form
-            onSubmit={submit}
-            noValidate
-            className="flex flex-1 flex-col justify-between"
-          >
-            <div className="flex flex-col gap-4 px-5 py-4">
-              <FormErrorSummary />
-              {fields.map(([name, label, autoComplete]) => (
-                <FormField
-                  key={name}
-                  control={form.control}
-                  name={name}
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>{label}</FormLabel>
-                      <FormControl>
-                        <PasswordInput autoComplete={autoComplete} {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              ))}
-              {failed ? (
-                <InlineError>
-                  No pudimos guardar la contraseña. Inténtalo de nuevo.
-                </InlineError>
-              ) : null}
-            </div>
-            <div className="border-t border-borde-fuerte px-5 py-4">
-              <Button
-                type="submit"
-                size="lg"
-                className="w-full"
-                busy={isSubmitting}
-              >
-                Guardar contraseña
-              </Button>
-            </div>
-          </form>
-        </Form>
-      )}
-    </SheetContent>
+    <Form {...form}>
+      <form onSubmit={submit} noValidate className="contents">
+        <SidePanelBody>
+          <FormErrorSummary />
+          {fields.map(([name, label, autoComplete]) => (
+            <FormField
+              key={name}
+              control={form.control}
+              name={name}
+              render={({ field, fieldState }) => (
+                <FormItem>
+                  <FormLabel>{label}</FormLabel>
+                  <FormControl>
+                    <PasswordInput
+                      icon={Lock}
+                      autoComplete={autoComplete}
+                      {...field}
+                    />
+                  </FormControl>
+                  {name === "newPassword" && fieldState.error === undefined ? (
+                    <FormDescription>Mínimo 8 caracteres.</FormDescription>
+                  ) : null}
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          ))}
+          {failed ? (
+            <InlineError>
+              No pudimos guardar la contraseña. Inténtalo de nuevo.
+            </InlineError>
+          ) : null}
+          <NeutralNotice icon="info">
+            Tu sesión seguirá abierta en este navegador.
+          </NeutralNotice>
+        </SidePanelBody>
+        <SidePanelFooter>
+          <Button type="submit" busy={isSubmitting}>
+            Guardar contraseña
+          </Button>
+        </SidePanelFooter>
+      </form>
+    </Form>
   );
 }

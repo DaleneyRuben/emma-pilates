@@ -66,7 +66,9 @@ describe("AW13 Gastos on a desktop browser", () => {
     expect(
       within(await rowOf("Mantenimiento")).getByText("Bs 1.200"),
     ).toBeVisible();
-    expect(screen.getByText("Sucursal Centro")).toBeVisible();
+    expect(
+      within(screen.getByRole("main")).getByText("Sucursal Centro"),
+    ).toBeVisible();
     expect(screen.getByText("Mostrando 1–2 de 2 gastos")).toBeVisible();
     expect(screen.getByRole("button", { name: "Nuevo gasto" })).toBeVisible();
     expect(reads[0]?.get("branchId")).toBe(centro.id);
@@ -149,7 +151,9 @@ describe("AW13 Gastos on a desktop browser", () => {
       ),
     );
     expect(await screen.findByText("Bs 99")).toBeVisible();
-    expect(screen.getByText("Sucursal Equipetrol")).toBeVisible();
+    expect(
+      within(screen.getByRole("main")).getByText("Sucursal Equipetrol"),
+    ).toBeVisible();
     expect(reads.at(-1)?.get("branchId")).toBe(equipetrol.id);
   });
 

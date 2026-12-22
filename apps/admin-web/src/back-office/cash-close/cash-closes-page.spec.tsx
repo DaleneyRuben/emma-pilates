@@ -139,7 +139,9 @@ describe("AW151 Cierres de caja on a desktop browser", () => {
     expect(
       screen.getByRole("button", { name: "Mes siguiente" }),
     ).toBeDisabled();
-    expect(screen.getByText(`Sucursal ${centro.name}`)).toBeVisible();
+    expect(
+      within(screen.getByRole("main")).getByText(`Sucursal ${centro.name}`),
+    ).toBeVisible();
     expect(reads[0]?.get("month")).toBe(boliviaMonth());
     expect(reads[0]?.get("branchId")).toBe(centro.id);
     expect(screen.getByRole("link", { name: "Caja" })).toHaveAttribute(

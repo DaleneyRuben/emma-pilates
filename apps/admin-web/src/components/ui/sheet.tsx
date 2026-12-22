@@ -15,23 +15,20 @@ export const SheetClose = SheetPrimitive.Close;
 export const closeButtonClass =
   "inline-flex size-[44px] shrink-0 items-center justify-center rounded-full text-texto hover:bg-superficie-hundida focus-visible:shadow-foco [&_svg]:opacity-70";
 
-const sheetVariants = cva(
-  "fixed z-50 flex flex-col bg-superficie text-texto outline-none",
-  {
-    variants: {
-      side: {
-        left: "inset-y-0 left-0 w-[300px] max-w-[85vw]",
-        right: "inset-y-4 right-4 w-[480px] max-w-full rounded-tarjeta",
-        bottom:
-          "inset-x-0 bottom-0 max-h-[85svh] rounded-t-[28px] px-5 pt-2.5 pb-[34px]",
-        full: "inset-0",
-      },
-    },
-    defaultVariants: {
-      side: "right",
+const sheetVariants = cva("fixed z-50 flex flex-col text-texto outline-none", {
+  variants: {
+    side: {
+      right:
+        "inset-y-4 right-4 w-[480px] max-w-full rounded-tarjeta bg-superficie",
+      bottom:
+        "inset-x-0 bottom-0 max-h-[85svh] overflow-y-auto bg-superficie rounded-t-[28px] px-5 pt-2.5 pb-[34px]",
+      full: "inset-0 fondo-marca px-4 pt-[22px] pb-[34px]",
     },
   },
-);
+  defaultVariants: {
+    side: "right",
+  },
+});
 
 type SheetContentProps = ComponentProps<typeof SheetPrimitive.Content> &
   VariantProps<typeof sheetVariants> & {
@@ -76,7 +73,11 @@ export function SheetContent({
         {children}
         {hideClose ? null : (
           <SheetPrimitive.Close
-            className={cn("absolute top-6 right-6", closeButtonClass)}
+            className={cn(
+              "absolute",
+              side === "bottom" ? "top-1.5 right-2" : "top-4 right-4",
+              closeButtonClass,
+            )}
             aria-label={closeLabel}
           >
             <X size={22} strokeWidth={1.7} aria-hidden="true" />

@@ -31,8 +31,8 @@ export function ClientResult({ client }: { client: AdminClientDto }) {
         </span>
       </span>
       <ChevronRight
-        size={18}
-        strokeWidth={1.6}
+        size={16}
+        strokeWidth={1.7}
         aria-hidden="true"
         className="shrink-0 text-texto"
       />

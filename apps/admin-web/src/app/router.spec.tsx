@@ -2,7 +2,7 @@ import { act, screen } from "@testing-library/react";
 import { server, useMockServer } from "../test/msw";
 import { emptyPageHandlers } from "../test/page-handlers";
 import { renderAdmin } from "../test/render-admin";
-import { signedInHandlers } from "../test/session-handlers";
+import { signedInHandlers, signedOutHandlers } from "../test/session-handlers";
 import { createAdminApp } from "./create-admin-app";
 import {
   destinations,
@@ -246,7 +246,30 @@ describe("admin routes", () => {
     );
   });
 
-  it("explains an unknown path inside the studio's layout and offers the way back to Inicio", async () => {
+  // 345 (RW-marco-404): the menu stays for whoever is signed in; a visitor
+  // reads the same words in the sign-in layout.
+  it("explains an unknown path inside the shell and offers the way back to Inicio", async () => {
+    renderAt("/no-existe");
+
+    expect(
+      await screen.findByRole("heading", {
+        level: 1,
+        name: "Página no encontrada",
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("navigation", { name: "Secciones" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("main")).toContainElement(
+      screen.getByRole("heading", { level: 1 }),
+    );
+    expect(
+      screen.getByRole("link", { name: "Volver al inicio" }),
+    ).toHaveAttribute("href", "/");
+  });
+
+  it("explains an unknown path to a visitor in the sign-in layout", async () => {
+    server.use(...signedOutHandlers());
     renderAt("/no-existe");
 
     expect(
@@ -259,11 +282,6 @@ describe("admin routes", () => {
     expect(
       screen.getByRole("img", { name: "Emma Pilates Studio" }),
     ).toBeInTheDocument();
-    expect(screen.getByRole("main")).toContainElement(
-      screen.getByRole("heading", { level: 1 }),
-    );
-    expect(
-      screen.getByRole("link", { name: "Volver al inicio" }),
-    ).toHaveAttribute("href", "/");
+    expect(screen.queryByRole("navigation")).not.toBeInTheDocument();
   });
 });
