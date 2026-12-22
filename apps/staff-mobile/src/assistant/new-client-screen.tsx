@@ -292,7 +292,7 @@ const styles = StyleSheet.create({
   // E-C05: each group of fields on a white card under its uppercase label.
   card: { ...surfaces.card, gap: spacing.md, padding: spacing.lg },
   column: { gap: 0 },
-  end: { ...surfaces.card, gap: spacing.sm, padding: spacing.lg },
+  end: { ...surfaces.outlined, gap: spacing.sm, padding: spacing.lg },
   note: { textAlign: "center" },
   screen: { paddingHorizontal: spacing.lg },
 });

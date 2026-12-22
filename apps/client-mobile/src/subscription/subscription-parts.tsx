@@ -165,7 +165,7 @@ const styles = StyleSheet.create({
   countOnHero: { paddingRight: FIGURE_WIDTH - FIGURE_OVERHANG - spacing.xlSm },
   countText: { flex: 1, gap: 3 },
   ended: {
-    ...surfaces.card,
+    ...surfaces.outlined,
     gap: spacing.md,
     paddingHorizontal: spacing.lgXl,
     paddingVertical: spacing.lg,

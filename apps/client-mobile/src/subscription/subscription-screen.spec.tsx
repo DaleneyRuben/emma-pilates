@@ -242,6 +242,12 @@ describe("Refreshed Mi plan (Client 12)", () => {
 
     // Round 2 C12b: no «Plan vencido» tag; «Venció el …» already says it.
     expect(within(screen.getByTestId("subscription-hero")).queryByText("Plan vencido")).toBeNull();
+    // C12b: a closed white card.
+    expect(screen.getByTestId("subscription-hero")).toHaveStyle({
+      borderColor: "#DABDB8",
+      borderRadius: 20,
+      borderWidth: 1,
+    });
     expect(screen.getByText("Venció el jue 24 sept")).toBeOnTheScreen();
     expect(screen.queryByText("Venció")).toBeNull();
     expect(screen.getByText("clases disponibles")).toBeOnTheScreen();

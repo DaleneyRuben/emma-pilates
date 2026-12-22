@@ -39,7 +39,7 @@ export function LogoutCard({
 
 const styles = StyleSheet.create({
   card: {
-    ...surfaces.card,
+    ...surfaces.outlined,
     alignItems: "center",
     flexDirection: "row",
     gap: spacing.smLg,
