@@ -15447,8 +15447,9 @@ The API only: the screens come with their own item, and the Client app on 1.6.0 
 
 A. **Asking moves nothing.** `POST /api/v1/freezes` for 5 days answers `201`. Both plans keep their dates. The review the Administrator and the Coordinator read carries `nextPlanStartsOn` and, 5 days later, `nextPlanStartsOnAfter`. Mi plan's answer has `freezeMovesNextPlan: true` beside `queuedPlanStartsOn`.
 B. **Approving moves both.** The plan ends 5 days later and the next one starts and ends 5 days later. The same happens to a renewal bought after the request, and to a transfer in review: confirm it after the approval and its plan starts on the moved day.
-C. **A class already booked in the next plan** on a day it no longer covers is cancelled and returned; one after the new start stays.
+C. **A class already booked in the next plan** on a day it no longer covers is cancelled and returned; one after the new start stays. The review lists it under `cancelledBookings`, with any Booking on the paused days, until somebody decides. The Client's notice ends with «Se canceló 1 reserva y la clase volvió a tu plan.» (or «Se cancelaron 2 reservas y las clases volvieron a tu plan.»); with none cancelled it stays as before, and the lock screen never shows that sentence.
 D. **The next plan has a pause of its own.** The approval answers `409` `freeze_next_plan_paused` and nothing changes.
 E. **A health pause over it.** Grant one that removes the normal pause and has fewer days (Test 253): the next plan comes back by the difference, never before its original date. Remove the health pause and the next plan returns to where the normal pause had left it.
+F. **Voiding the paused plan's sale.** Before the pause starts, the pause is taken off and the next plan returns to its original date. While it runs, the pause ends yesterday and the next plan starts later only by the days already paused.
 
-Specs: `freeze-moves.integration-spec.ts`, `freeze-approval.integration-spec.ts`.
+Specs: `freeze-moves.integration-spec.ts`, `freeze-moves-health-pause.integration-spec.ts`, `freeze-void.integration-spec.ts`, `freeze-approval.integration-spec.ts`.
