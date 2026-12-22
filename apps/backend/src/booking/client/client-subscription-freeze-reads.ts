@@ -8,6 +8,27 @@ import type { ClientFreezeSummary } from './client-subscription';
 
 const civil = (date: Date) => date.toISOString().slice(0, 10);
 
+const readLatestFreeze = (
+  prisma: PrismaClient,
+  subscriptionId: string,
+): Promise<ClientFreezeSummary | null> =>
+  prisma.freeze
+    .findFirst({
+      where: { subscriptionId, deletedAt: null },
+      orderBy: { createdAt: 'desc' },
+      select: { id: true, state: true, startsOn: true, endsOn: true },
+    })
+    .then((row) =>
+      row === null
+        ? null
+        : {
+            id: row.id,
+            state: row.state.toLowerCase() as ClientFreezeSummary['state'],
+            startsOn: civil(row.startsOn),
+            endsOn: civil(row.endsOn),
+          },
+    );
+
 /**
  * Mi plan's Freeze facts (walkthrough finding 51): the latest Freeze of the
  * plan (after a refusal or a withdrawal she may ask again), the plan's
@@ -30,37 +51,28 @@ export const clientSubscriptionFreezeReads = (
   readFreeze: async (
     subscriptionId: string,
   ): Promise<ClientFreezeSummary | null> => {
+    const today = boliviaDate(now());
+    const [paused, freeze] = await Promise.all([
+      readLiveHealthPause(prisma, { subscriptionId, today }),
+      readLatestFreeze(prisma, subscriptionId),
+    ]);
     // Booking ADR-0017: a health pause reads as an approved Freeze, so the
     // installed 1.6.0 blocks its days, and neither she nor reception learns
-    // it is for her health.
-    const paused = await readLiveHealthPause(prisma, {
-      subscriptionId,
-      today: boliviaDate(now()),
-    });
-    if (paused !== null) {
-      return {
-        id: paused.id,
-        state: 'approved',
-        startsOn: civil(paused.startsOn),
-        endsOn: civil(paused.endsOn),
-      };
+    // it is for her health. A normal one that comes before it shows first.
+    if (
+      paused === null ||
+      (freeze?.state === 'approved' &&
+        freeze.endsOn >= civil(today) &&
+        freeze.startsOn < civil(paused.startsOn))
+    ) {
+      return freeze;
     }
-    return prisma.freeze
-      .findFirst({
-        where: { subscriptionId, deletedAt: null },
-        orderBy: { createdAt: 'desc' },
-        select: { id: true, state: true, startsOn: true, endsOn: true },
-      })
-      .then((row) =>
-        row === null
-          ? null
-          : {
-              id: row.id,
-              state: row.state.toLowerCase() as ClientFreezeSummary['state'],
-              startsOn: civil(row.startsOn),
-              endsOn: civil(row.endsOn),
-            },
-      );
+    return {
+      id: paused.id,
+      state: 'approved',
+      startsOn: civil(paused.startsOn),
+      endsOn: civil(paused.endsOn),
+    };
   },
   readPlanDurationDays: (subscriptionId: string) =>
     prisma.subscription

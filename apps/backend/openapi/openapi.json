@@ -8523,6 +8523,285 @@
         ]
       }
     },
+    "/api/v1/administrator/clients/{clientId}/health-pauses": {
+      "get": {
+        "operationId": "listClientHealthPauses",
+        "parameters": [
+          {
+            "name": "clientId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientHealthPausesDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "HealthPauses"
+        ]
+      },
+      "post": {
+        "operationId": "grantHealthPause",
+        "parameters": [
+          {
+            "name": "clientId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GrantHealthPauseDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthPauseIdDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "HealthPauses"
+        ]
+      }
+    },
+    "/api/v1/administrator/clients/{clientId}/health-pauses/preview": {
+      "post": {
+        "operationId": "previewHealthPause",
+        "parameters": [
+          {
+            "name": "clientId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HealthPauseDatesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthPausePreviewDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "HealthPauses"
+        ]
+      }
+    },
+    "/api/v1/administrator/health-pauses/{healthPauseId}/preview": {
+      "post": {
+        "operationId": "previewHealthPauseChange",
+        "parameters": [
+          {
+            "name": "healthPauseId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PreviewHealthPauseChangeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthPausePreviewDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "HealthPauses"
+        ]
+      }
+    },
+    "/api/v1/administrator/health-pauses/{healthPauseId}": {
+      "put": {
+        "operationId": "changeHealthPause",
+        "parameters": [
+          {
+            "name": "healthPauseId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeHealthPauseDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthPauseIdDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "HealthPauses"
+        ]
+      }
+    },
+    "/api/v1/administrator/health-pauses/{healthPauseId}/end": {
+      "post": {
+        "description": "Yesterday was the last day; not started yet, it is removed",
+        "operationId": "endHealthPause",
+        "parameters": [
+          {
+            "name": "healthPauseId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EndHealthPauseDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthPauseIdDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "HealthPauses"
+        ]
+      }
+    },
     "/api/v1/evaluation-slots": {
       "get": {
         "operationId": "listEvaluationSlots",
@@ -17706,6 +17985,14 @@
             "type": "string",
             "format": "uuid"
           },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "freeze",
+              "health"
+            ],
+            "description": "health: a pause the studio granted for her health, already decided; its id opens the health pause (1.7.0)"
+          },
           "clientName": {
             "type": "string"
           },
@@ -18042,6 +18329,12 @@
               "pending",
               "disabled"
             ]
+          },
+          "pausedUntil": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "In a search: the last paused day while her Plan is paused today, whatever the reason; null otherwise (1.7.0)"
           }
         },
         "required": [
@@ -18447,6 +18740,30 @@
           "imageAssetId"
         ]
       },
+      "ClientPlanPauseDto": {
+        "type": "object",
+        "properties": {
+          "running": {
+            "type": "boolean",
+            "description": "Today is one of its days («En pausa»); false before it starts"
+          },
+          "startsOn": {
+            "type": "string",
+            "format": "date",
+            "description": "The first paused day"
+          },
+          "endsOn": {
+            "type": "string",
+            "format": "date",
+            "description": "The last paused day"
+          }
+        },
+        "required": [
+          "running",
+          "startsOn",
+          "endsOn"
+        ]
+      },
       "AdminClientDto": {
         "type": "object",
         "properties": {
@@ -18548,6 +18865,16 @@
             "format": "date",
             "nullable": true,
             "description": "Bolivia civil date of the latest class she kept that already started, not counting a no-show; null if none (FIX-091)"
+          },
+          "planPause": {
+            "nullable": true,
+            "description": "The pause her Plan is in, or the next one it has, whatever the reason; null if none (1.7.0)",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ClientPlanPauseDto"
+              }
+            ]
           },
           "presaleRequestedAt": {
             "type": "string",
@@ -18779,6 +19106,16 @@
           },
           "subscription": {
             "$ref": "#/components/schemas/ClientSubscriptionDto"
+          },
+          "planPause": {
+            "nullable": true,
+            "description": "The pause her Plan is in, or the next one it has, whatever the reason; null if none (1.7.0)",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ClientPlanPauseDto"
+              }
+            ]
           },
           "creditAvailableCentavos": {
             "type": "number",
@@ -21281,6 +21618,532 @@
           "regularizationId",
           "state",
           "submittedAt"
+        ]
+      },
+      "HealthPauseChangeDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "granted",
+              "changed",
+              "ended",
+              "removed"
+            ]
+          },
+          "startsOn": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "endsOn": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "planEndsOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "changedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "changedByName": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "kind",
+          "startsOn",
+          "endsOn",
+          "planEndsOn",
+          "changedAt",
+          "changedByName"
+        ]
+      },
+      "HealthPauseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "number",
+            "minimum": 1
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "scheduled",
+              "active",
+              "ended",
+              "removed"
+            ]
+          },
+          "startsOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "endsOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "canBookFrom": {
+            "type": "string",
+            "format": "date"
+          },
+          "planName": {
+            "type": "string"
+          },
+          "planEndsOnBefore": {
+            "type": "string",
+            "format": "date",
+            "description": "The plan's end before the pause was granted"
+          },
+          "planEndsOn": {
+            "type": "string",
+            "format": "date",
+            "description": "The plan's end as the last change of the pause left it"
+          },
+          "canChangeFirstDay": {
+            "type": "boolean",
+            "description": "Whether the person reading may move its first day: false once it ended, and for the Coordinator when it began before earliestStartsOn"
+          },
+          "note": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 500
+          },
+          "changes": {
+            "description": "Who granted, changed or ended it, oldest first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HealthPauseChangeDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "version",
+          "state",
+          "startsOn",
+          "endsOn",
+          "canBookFrom",
+          "planName",
+          "planEndsOnBefore",
+          "planEndsOn",
+          "canChangeFirstDay",
+          "note",
+          "changes"
+        ]
+      },
+      "ClientHealthPausesDto": {
+        "type": "object",
+        "properties": {
+          "pauses": {
+            "description": "Newest first, those ended or removed included",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HealthPauseDto"
+            }
+          },
+          "blocker": {
+            "type": "string",
+            "enum": [
+              "health_pause_no_plan",
+              "health_pause_payment_observed",
+              "health_pause_no_classes_left"
+            ],
+            "nullable": true,
+            "description": "Why no pause can be granted now, whatever the dates"
+          },
+          "observedPaymentId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "The payment to regularize; only for the Administrator"
+          },
+          "lastAttendedOn": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "The last day she came: a pause can start after it"
+          },
+          "earliestStartsOn": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "The earliest first day the person reading may choose; null for the Administrator, who has no limit. A pause that began before it keeps its first day"
+          }
+        },
+        "required": [
+          "pauses",
+          "blocker",
+          "observedPaymentId",
+          "lastAttendedOn",
+          "earliestStartsOn"
+        ]
+      },
+      "HealthPauseDatesDto": {
+        "type": "object",
+        "properties": {
+          "startsOn": {
+            "type": "string",
+            "format": "date",
+            "description": "The first paused day"
+          },
+          "endsOn": {
+            "type": "string",
+            "format": "date",
+            "description": "The last paused day; she can book from the next one"
+          }
+        },
+        "required": [
+          "startsOn",
+          "endsOn"
+        ]
+      },
+      "HealthPausePlanDto": {
+        "type": "object",
+        "properties": {
+          "subscriptionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "planName": {
+            "type": "string"
+          },
+          "endsOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "endsOnAfter": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "subscriptionId",
+          "planName",
+          "endsOn",
+          "endsOnAfter"
+        ]
+      },
+      "HealthPauseNextPlanDto": {
+        "type": "object",
+        "properties": {
+          "planName": {
+            "type": "string"
+          },
+          "pending": {
+            "type": "boolean",
+            "description": "Its payment is not confirmed yet"
+          },
+          "startsOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "startsOnAfter": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "planName",
+          "pending",
+          "startsOn",
+          "startsOnAfter"
+        ]
+      },
+      "HealthPauseFreezeDto": {
+        "type": "object",
+        "properties": {
+          "startsOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "endsOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "effect": {
+            "type": "string",
+            "enum": [
+              "request_withdrawn",
+              "removed",
+              "shortened",
+              "restored"
+            ]
+          },
+          "endsOnAfter": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "Its last day now; null when it is taken away"
+          }
+        },
+        "required": [
+          "startsOn",
+          "endsOn",
+          "effect",
+          "endsOnAfter"
+        ]
+      },
+      "HealthPauseClassDto": {
+        "type": "object",
+        "properties": {
+          "startsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "classTypeName": {
+            "type": "string"
+          },
+          "branchName": {
+            "type": "string"
+          },
+          "bookingId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "cancelled",
+              "no_show",
+              "unmarked",
+              "late_cancellation"
+            ]
+          }
+        },
+        "required": [
+          "startsAt",
+          "classTypeName",
+          "branchName",
+          "bookingId",
+          "reason"
+        ]
+      },
+      "HealthPauseSessionDto": {
+        "type": "object",
+        "properties": {
+          "startsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "classTypeName": {
+            "type": "string"
+          },
+          "branchName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "startsAt",
+          "classTypeName",
+          "branchName"
+        ]
+      },
+      "HealthPausePreviewDto": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "grant",
+              "change",
+              "end",
+              "remove"
+            ]
+          },
+          "startsOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "endsOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "days": {
+            "type": "number",
+            "minimum": 1,
+            "description": "Both ends included"
+          },
+          "canBookFrom": {
+            "type": "string",
+            "format": "date"
+          },
+          "plan": {
+            "$ref": "#/components/schemas/HealthPausePlanDto"
+          },
+          "nextPlans": {
+            "description": "Only the plans that move",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HealthPauseNextPlanDto"
+            }
+          },
+          "freezes": {
+            "description": "The normal pauses it changes",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HealthPauseFreezeDto"
+            }
+          },
+          "returnedClasses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HealthPauseClassDto"
+            }
+          },
+          "cancelledBookings": {
+            "description": "Bookings it cancels; their classes come back too",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HealthPauseClassDto"
+            }
+          },
+          "countedAgain": {
+            "description": "Classes given back before that count as used again",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HealthPauseClassDto"
+            }
+          },
+          "waitlists": {
+            "description": "Waitlists she leaves",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HealthPauseSessionDto"
+            }
+          },
+          "recoversFounderPlace": {
+            "type": "boolean",
+            "description": "She gets back the founder place she had lost"
+          },
+          "notifiesClient": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "action",
+          "startsOn",
+          "endsOn",
+          "days",
+          "canBookFrom",
+          "plan",
+          "nextPlans",
+          "freezes",
+          "returnedClasses",
+          "cancelledBookings",
+          "countedAgain",
+          "waitlists",
+          "recoversFounderPlace",
+          "notifiesClient"
+        ]
+      },
+      "GrantHealthPauseDto": {
+        "type": "object",
+        "properties": {
+          "startsOn": {
+            "type": "string",
+            "format": "date",
+            "description": "The first paused day"
+          },
+          "endsOn": {
+            "type": "string",
+            "format": "date",
+            "description": "The last paused day; she can book from the next one"
+          },
+          "note": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "startsOn",
+          "endsOn"
+        ]
+      },
+      "HealthPauseIdDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "PreviewHealthPauseChangeDto": {
+        "type": "object",
+        "properties": {
+          "startsOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "endsOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "end": {
+            "type": "boolean",
+            "enum": [
+              true
+            ],
+            "description": "Instead of the dates: what ending or removing it would do"
+          }
+        }
+      },
+      "ChangeHealthPauseDto": {
+        "type": "object",
+        "properties": {
+          "startsOn": {
+            "type": "string",
+            "format": "date",
+            "description": "The first paused day"
+          },
+          "endsOn": {
+            "type": "string",
+            "format": "date",
+            "description": "The last paused day; she can book from the next one"
+          },
+          "note": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 500,
+            "description": "Left out, the note stays; null erases it"
+          },
+          "version": {
+            "type": "number",
+            "minimum": 1,
+            "description": "The version that was read"
+          }
+        },
+        "required": [
+          "startsOn",
+          "endsOn",
+          "version"
+        ]
+      },
+      "EndHealthPauseDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number",
+            "minimum": 1,
+            "description": "The version that was read"
+          }
+        },
+        "required": [
+          "version"
         ]
       },
       "EvaluationSlotDto": {

@@ -8,7 +8,9 @@ import {
 } from './apply-health-pause-freezes';
 import { writePlanDates, writeSaleMoves } from './apply-health-pause-plans';
 import { loadHealthPauseFacts } from './load-health-pause';
+import { HealthPauseError } from './health-pause-errors';
 import {
+  leavesPauseOutside,
   planHealthPauseRemoval,
   type HealthPauseDates,
 } from './plan-health-pause';
@@ -44,12 +46,16 @@ export const decideHealthPauseRemoval = async (
       ? { ...plan, endsOn: addCivilDays(plan.endsOn, restoredDays) }
       : plan,
   );
+  const planDates = new Map<string, HealthPauseDates>(
+    plans.map((plan) => [plan.id, plan]),
+  );
+  if (leavesPauseOutside(loaded.facts.otherPauses, planDates)) {
+    throw new HealthPauseError('health_pause_other_outside_plan');
+  }
   return {
     loaded,
     freezes,
-    planDates: new Map<string, HealthPauseDates>(
-      plans.map((plan) => [plan.id, plan]),
-    ),
+    planDates,
     returns: planHealthPauseRemoval({ ...loaded.facts, plans }),
   };
 };

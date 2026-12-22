@@ -309,9 +309,11 @@ describe('changing and ending a health pause', () => {
       world.pauses().list({ clientId: client.clientId }, principal);
     await expect(read(world.coordinator)).resolves.toMatchObject({
       earliestStartsOn: day('2026-07-23'),
+      pauses: [{ id, canChangeFirstDay: false }],
     });
     await expect(read(world.administrator)).resolves.toMatchObject({
       earliestStartsOn: null,
+      pauses: [{ id, canChangeFirstDay: true }],
     });
     await expect(
       pauseCodeOf(world.pauses().end({ id, version: 2 }, world.coordinator)),

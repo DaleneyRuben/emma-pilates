@@ -82,6 +82,7 @@ import type {
   CashCloseInputDto,
   CashTodayDto,
   ChangeCurrentPasswordDto,
+  ChangeHealthPauseDto,
   ChangeOwnReferralCodeDto,
   ChangeStaffBranchesDto,
   ChangeStaffContactDto,
@@ -95,6 +96,7 @@ import type {
   ClientEmailVerificationResultDto,
   ClientEvaluationDto,
   ClientEvaluationPageDto,
+  ClientHealthPausesDto,
   ClientHomeDto,
   ClientInvitationDto,
   ClientInvitationResultDto,
@@ -132,6 +134,7 @@ import type {
   EmailChangeCompletionResultDto,
   EmailChangeRequestResultDto,
   EmailChangeResendResultDto,
+  EndHealthPauseDto,
   EquipmentDamageInputDto,
   EquipmentDto,
   EquipmentFlaggedSessionDto,
@@ -185,6 +188,10 @@ import type {
   GetStaffPhotoParams,
   GetTodayCashCloseParams,
   GrantCampaignDto,
+  GrantHealthPauseDto,
+  HealthPauseDatesDto,
+  HealthPauseIdDto,
+  HealthPausePreviewDto,
   ImpersonationDto,
   IncomeReportDto,
   InviteClientDto,
@@ -262,6 +269,7 @@ import type {
   PlanInputDto,
   PlanQuotesDto,
   PlanVisibilityDto,
+  PreviewHealthPauseChangeDto,
   PromotionDto,
   PromotionInputDto,
   PromotionOrderDto,
@@ -33739,6 +33747,838 @@ export const useRegularizePayment = <TError = unknown, TContext = unknown>(
   TContext
 > => {
   return useMutation(getRegularizePaymentMutationOptions(options), queryClient);
+};
+
+export type listClientHealthPausesResponse200 = {
+  data: ClientHealthPausesDto;
+  status: 200;
+};
+
+export type listClientHealthPausesResponseSuccess =
+  listClientHealthPausesResponse200 & {
+    headers: Headers;
+  };
+export type listClientHealthPausesResponse =
+  listClientHealthPausesResponseSuccess;
+
+export const getListClientHealthPausesUrl = (clientId: string) => {
+  return `/api/v1/administrator/clients/${clientId}/health-pauses`;
+};
+
+export const listClientHealthPauses = async (
+  clientId: string,
+  options?: RequestInit,
+  fetchFn?: typeof globalThis.fetch,
+): Promise<listClientHealthPausesResponse> => {
+  const res = await (fetchFn ?? fetch)(getListClientHealthPausesUrl(clientId), {
+    ...options,
+    method: "GET",
+  });
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: listClientHealthPausesResponse["data"] = body
+    ? JSON.parse(body)
+    : {};
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as listClientHealthPausesResponse;
+};
+
+export const getListClientHealthPausesQueryKey = (clientId: string) => {
+  return [`/api/v1/administrator/clients/${clientId}/health-pauses`] as const;
+};
+
+export const getListClientHealthPausesQueryOptions = <
+  TData = Awaited<ReturnType<typeof listClientHealthPauses>>,
+  TError = unknown,
+>(
+  clientId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listClientHealthPauses>>,
+        TError,
+        TData
+      >
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+) => {
+  const {
+    query: queryOptions,
+    fetch: fetchOptions,
+    fetcher: fetcherFn,
+  } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getListClientHealthPausesQueryKey(clientId);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listClientHealthPauses>>
+  > = ({ signal }) =>
+    listClientHealthPauses(clientId, { signal, ...fetchOptions }, fetcherFn);
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: clientId !== null && clientId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof listClientHealthPauses>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type ListClientHealthPausesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listClientHealthPauses>>
+>;
+export type ListClientHealthPausesQueryError = unknown;
+
+export function useListClientHealthPauses<
+  TData = Awaited<ReturnType<typeof listClientHealthPauses>>,
+  TError = unknown,
+>(
+  clientId: string,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listClientHealthPauses>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listClientHealthPauses>>,
+          TError,
+          Awaited<ReturnType<typeof listClientHealthPauses>>
+        >,
+        "initialData"
+      >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useListClientHealthPauses<
+  TData = Awaited<ReturnType<typeof listClientHealthPauses>>,
+  TError = unknown,
+>(
+  clientId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listClientHealthPauses>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listClientHealthPauses>>,
+          TError,
+          Awaited<ReturnType<typeof listClientHealthPauses>>
+        >,
+        "initialData"
+      >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useListClientHealthPauses<
+  TData = Awaited<ReturnType<typeof listClientHealthPauses>>,
+  TError = unknown,
+>(
+  clientId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listClientHealthPauses>>,
+        TError,
+        TData
+      >
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+
+export function useListClientHealthPauses<
+  TData = Awaited<ReturnType<typeof listClientHealthPauses>>,
+  TError = unknown,
+>(
+  clientId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listClientHealthPauses>>,
+        TError,
+        TData
+      >
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getListClientHealthPausesQueryOptions(clientId, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export type grantHealthPauseResponse201 = {
+  data: HealthPauseIdDto;
+  status: 201;
+};
+
+export type grantHealthPauseResponseSuccess = grantHealthPauseResponse201 & {
+  headers: Headers;
+};
+export type grantHealthPauseResponse = grantHealthPauseResponseSuccess;
+
+export const getGrantHealthPauseUrl = (clientId: string) => {
+  return `/api/v1/administrator/clients/${clientId}/health-pauses`;
+};
+
+export const grantHealthPause = async (
+  clientId: string,
+  grantHealthPauseDto: GrantHealthPauseDto,
+  options?: RequestInit,
+  fetchFn?: typeof globalThis.fetch,
+): Promise<grantHealthPauseResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit["headers"]>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+  const res = await (fetchFn ?? fetch)(getGrantHealthPauseUrl(clientId), {
+    ...options,
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      ...getHeaders(options?.headers),
+    },
+    body: JSON.stringify(grantHealthPauseDto),
+  });
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: grantHealthPauseResponse["data"] = body ? JSON.parse(body) : {};
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as grantHealthPauseResponse;
+};
+
+export const getGrantHealthPauseMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof grantHealthPause>>,
+    TError,
+    GrantHealthPauseMutationVariables,
+    TContext
+  >;
+  fetch?: RequestInit;
+  fetcher?: typeof globalThis.fetch;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof grantHealthPause>>,
+  TError,
+  GrantHealthPauseMutationVariables,
+  TContext
+> => {
+  const mutationKey = ["grantHealthPause"];
+  const {
+    mutation: mutationOptions,
+    fetch: fetchOptions,
+    fetcher: fetcherFn,
+  } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, fetch: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof grantHealthPause>>,
+    GrantHealthPauseMutationVariables
+  > = (props) => {
+    const { clientId, data } = props ?? {};
+
+    return grantHealthPause(clientId, data, fetchOptions, fetcherFn);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type GrantHealthPauseMutationResult = NonNullable<
+  Awaited<ReturnType<typeof grantHealthPause>>
+>;
+export type GrantHealthPauseMutationBody = GrantHealthPauseDto;
+export type GrantHealthPauseMutationError = unknown;
+export type GrantHealthPauseMutationVariables = {
+  clientId: string;
+  data: GrantHealthPauseDto;
+};
+
+export const useGrantHealthPause = <TError = unknown, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof grantHealthPause>>,
+      TError,
+      GrantHealthPauseMutationVariables,
+      TContext
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof grantHealthPause>>,
+  TError,
+  GrantHealthPauseMutationVariables,
+  TContext
+> => {
+  return useMutation(getGrantHealthPauseMutationOptions(options), queryClient);
+};
+
+export type previewHealthPauseResponse200 = {
+  data: HealthPausePreviewDto;
+  status: 200;
+};
+
+export type previewHealthPauseResponseSuccess =
+  previewHealthPauseResponse200 & {
+    headers: Headers;
+  };
+export type previewHealthPauseResponse = previewHealthPauseResponseSuccess;
+
+export const getPreviewHealthPauseUrl = (clientId: string) => {
+  return `/api/v1/administrator/clients/${clientId}/health-pauses/preview`;
+};
+
+export const previewHealthPause = async (
+  clientId: string,
+  healthPauseDatesDto: HealthPauseDatesDto,
+  options?: RequestInit,
+  fetchFn?: typeof globalThis.fetch,
+): Promise<previewHealthPauseResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit["headers"]>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+  const res = await (fetchFn ?? fetch)(getPreviewHealthPauseUrl(clientId), {
+    ...options,
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      ...getHeaders(options?.headers),
+    },
+    body: JSON.stringify(healthPauseDatesDto),
+  });
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: previewHealthPauseResponse["data"] = body ? JSON.parse(body) : {};
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as previewHealthPauseResponse;
+};
+
+export const getPreviewHealthPauseMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof previewHealthPause>>,
+    TError,
+    PreviewHealthPauseMutationVariables,
+    TContext
+  >;
+  fetch?: RequestInit;
+  fetcher?: typeof globalThis.fetch;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof previewHealthPause>>,
+  TError,
+  PreviewHealthPauseMutationVariables,
+  TContext
+> => {
+  const mutationKey = ["previewHealthPause"];
+  const {
+    mutation: mutationOptions,
+    fetch: fetchOptions,
+    fetcher: fetcherFn,
+  } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, fetch: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof previewHealthPause>>,
+    PreviewHealthPauseMutationVariables
+  > = (props) => {
+    const { clientId, data } = props ?? {};
+
+    return previewHealthPause(clientId, data, fetchOptions, fetcherFn);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type PreviewHealthPauseMutationResult = NonNullable<
+  Awaited<ReturnType<typeof previewHealthPause>>
+>;
+export type PreviewHealthPauseMutationBody = HealthPauseDatesDto;
+export type PreviewHealthPauseMutationError = unknown;
+export type PreviewHealthPauseMutationVariables = {
+  clientId: string;
+  data: HealthPauseDatesDto;
+};
+
+export const usePreviewHealthPause = <TError = unknown, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof previewHealthPause>>,
+      TError,
+      PreviewHealthPauseMutationVariables,
+      TContext
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof previewHealthPause>>,
+  TError,
+  PreviewHealthPauseMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getPreviewHealthPauseMutationOptions(options),
+    queryClient,
+  );
+};
+
+export type previewHealthPauseChangeResponse200 = {
+  data: HealthPausePreviewDto;
+  status: 200;
+};
+
+export type previewHealthPauseChangeResponseSuccess =
+  previewHealthPauseChangeResponse200 & {
+    headers: Headers;
+  };
+export type previewHealthPauseChangeResponse =
+  previewHealthPauseChangeResponseSuccess;
+
+export const getPreviewHealthPauseChangeUrl = (healthPauseId: string) => {
+  return `/api/v1/administrator/health-pauses/${healthPauseId}/preview`;
+};
+
+export const previewHealthPauseChange = async (
+  healthPauseId: string,
+  previewHealthPauseChangeDto: PreviewHealthPauseChangeDto,
+  options?: RequestInit,
+  fetchFn?: typeof globalThis.fetch,
+): Promise<previewHealthPauseChangeResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit["headers"]>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+  const res = await (fetchFn ?? fetch)(
+    getPreviewHealthPauseChangeUrl(healthPauseId),
+    {
+      ...options,
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...getHeaders(options?.headers),
+      },
+      body: JSON.stringify(previewHealthPauseChangeDto),
+    },
+  );
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: previewHealthPauseChangeResponse["data"] = body
+    ? JSON.parse(body)
+    : {};
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as previewHealthPauseChangeResponse;
+};
+
+export const getPreviewHealthPauseChangeMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof previewHealthPauseChange>>,
+    TError,
+    PreviewHealthPauseChangeMutationVariables,
+    TContext
+  >;
+  fetch?: RequestInit;
+  fetcher?: typeof globalThis.fetch;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof previewHealthPauseChange>>,
+  TError,
+  PreviewHealthPauseChangeMutationVariables,
+  TContext
+> => {
+  const mutationKey = ["previewHealthPauseChange"];
+  const {
+    mutation: mutationOptions,
+    fetch: fetchOptions,
+    fetcher: fetcherFn,
+  } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, fetch: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof previewHealthPauseChange>>,
+    PreviewHealthPauseChangeMutationVariables
+  > = (props) => {
+    const { healthPauseId, data } = props ?? {};
+
+    return previewHealthPauseChange(
+      healthPauseId,
+      data,
+      fetchOptions,
+      fetcherFn,
+    );
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type PreviewHealthPauseChangeMutationResult = NonNullable<
+  Awaited<ReturnType<typeof previewHealthPauseChange>>
+>;
+export type PreviewHealthPauseChangeMutationBody = PreviewHealthPauseChangeDto;
+export type PreviewHealthPauseChangeMutationError = unknown;
+export type PreviewHealthPauseChangeMutationVariables = {
+  healthPauseId: string;
+  data: PreviewHealthPauseChangeDto;
+};
+
+export const usePreviewHealthPauseChange = <
+  TError = unknown,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof previewHealthPauseChange>>,
+      TError,
+      PreviewHealthPauseChangeMutationVariables,
+      TContext
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof previewHealthPauseChange>>,
+  TError,
+  PreviewHealthPauseChangeMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getPreviewHealthPauseChangeMutationOptions(options),
+    queryClient,
+  );
+};
+
+export type changeHealthPauseResponse200 = {
+  data: HealthPauseIdDto;
+  status: 200;
+};
+
+export type changeHealthPauseResponseSuccess = changeHealthPauseResponse200 & {
+  headers: Headers;
+};
+export type changeHealthPauseResponse = changeHealthPauseResponseSuccess;
+
+export const getChangeHealthPauseUrl = (healthPauseId: string) => {
+  return `/api/v1/administrator/health-pauses/${healthPauseId}`;
+};
+
+export const changeHealthPause = async (
+  healthPauseId: string,
+  changeHealthPauseDto: ChangeHealthPauseDto,
+  options?: RequestInit,
+  fetchFn?: typeof globalThis.fetch,
+): Promise<changeHealthPauseResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit["headers"]>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+  const res = await (fetchFn ?? fetch)(getChangeHealthPauseUrl(healthPauseId), {
+    ...options,
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+      ...getHeaders(options?.headers),
+    },
+    body: JSON.stringify(changeHealthPauseDto),
+  });
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: changeHealthPauseResponse["data"] = body ? JSON.parse(body) : {};
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as changeHealthPauseResponse;
+};
+
+export const getChangeHealthPauseMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof changeHealthPause>>,
+    TError,
+    ChangeHealthPauseMutationVariables,
+    TContext
+  >;
+  fetch?: RequestInit;
+  fetcher?: typeof globalThis.fetch;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof changeHealthPause>>,
+  TError,
+  ChangeHealthPauseMutationVariables,
+  TContext
+> => {
+  const mutationKey = ["changeHealthPause"];
+  const {
+    mutation: mutationOptions,
+    fetch: fetchOptions,
+    fetcher: fetcherFn,
+  } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, fetch: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof changeHealthPause>>,
+    ChangeHealthPauseMutationVariables
+  > = (props) => {
+    const { healthPauseId, data } = props ?? {};
+
+    return changeHealthPause(healthPauseId, data, fetchOptions, fetcherFn);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ChangeHealthPauseMutationResult = NonNullable<
+  Awaited<ReturnType<typeof changeHealthPause>>
+>;
+export type ChangeHealthPauseMutationBody = ChangeHealthPauseDto;
+export type ChangeHealthPauseMutationError = unknown;
+export type ChangeHealthPauseMutationVariables = {
+  healthPauseId: string;
+  data: ChangeHealthPauseDto;
+};
+
+export const useChangeHealthPause = <TError = unknown, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof changeHealthPause>>,
+      TError,
+      ChangeHealthPauseMutationVariables,
+      TContext
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof changeHealthPause>>,
+  TError,
+  ChangeHealthPauseMutationVariables,
+  TContext
+> => {
+  return useMutation(getChangeHealthPauseMutationOptions(options), queryClient);
+};
+
+export type endHealthPauseResponse200 = {
+  data: HealthPauseIdDto;
+  status: 200;
+};
+
+export type endHealthPauseResponseSuccess = endHealthPauseResponse200 & {
+  headers: Headers;
+};
+export type endHealthPauseResponse = endHealthPauseResponseSuccess;
+
+export const getEndHealthPauseUrl = (healthPauseId: string) => {
+  return `/api/v1/administrator/health-pauses/${healthPauseId}/end`;
+};
+
+/**
+ * Yesterday was the last day; not started yet, it is removed
+ */
+export const endHealthPause = async (
+  healthPauseId: string,
+  endHealthPauseDto: EndHealthPauseDto,
+  options?: RequestInit,
+  fetchFn?: typeof globalThis.fetch,
+): Promise<endHealthPauseResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit["headers"]>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+  const res = await (fetchFn ?? fetch)(getEndHealthPauseUrl(healthPauseId), {
+    ...options,
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      ...getHeaders(options?.headers),
+    },
+    body: JSON.stringify(endHealthPauseDto),
+  });
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: endHealthPauseResponse["data"] = body ? JSON.parse(body) : {};
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as endHealthPauseResponse;
+};
+
+export const getEndHealthPauseMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof endHealthPause>>,
+    TError,
+    EndHealthPauseMutationVariables,
+    TContext
+  >;
+  fetch?: RequestInit;
+  fetcher?: typeof globalThis.fetch;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof endHealthPause>>,
+  TError,
+  EndHealthPauseMutationVariables,
+  TContext
+> => {
+  const mutationKey = ["endHealthPause"];
+  const {
+    mutation: mutationOptions,
+    fetch: fetchOptions,
+    fetcher: fetcherFn,
+  } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, fetch: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof endHealthPause>>,
+    EndHealthPauseMutationVariables
+  > = (props) => {
+    const { healthPauseId, data } = props ?? {};
+
+    return endHealthPause(healthPauseId, data, fetchOptions, fetcherFn);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type EndHealthPauseMutationResult = NonNullable<
+  Awaited<ReturnType<typeof endHealthPause>>
+>;
+export type EndHealthPauseMutationBody = EndHealthPauseDto;
+export type EndHealthPauseMutationError = unknown;
+export type EndHealthPauseMutationVariables = {
+  healthPauseId: string;
+  data: EndHealthPauseDto;
+};
+
+export const useEndHealthPause = <TError = unknown, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof endHealthPause>>,
+      TError,
+      EndHealthPauseMutationVariables,
+      TContext
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof endHealthPause>>,
+  TError,
+  EndHealthPauseMutationVariables,
+  TContext
+> => {
+  return useMutation(getEndHealthPauseMutationOptions(options), queryClient);
 };
 
 export type listEvaluationSlotsResponse200 = {

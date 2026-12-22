@@ -261,12 +261,24 @@ describe('what the rest of the studio does with a health pause', () => {
       await expect(status()).resolves.toBe('ACTIVE');
     });
 
-    it('is left as she is when she bought again after losing it', async () => {
+    it('recovers it also when she bought again meanwhile', async () => {
       const { client, status } = await founder('Compró otra vez', 39);
       await nightly(at('2026-09-20'));
       await world.sell(client.clientId, '2026-09-21', '2026-10-20');
 
       await world.grant(client.clientId, '2026-08-20', '2026-09-25');
+
+      await expect(status()).resolves.toBe('ACTIVE');
+      await nightly(at('2026-10-20'));
+      await expect(status()).resolves.toBe('ACTIVE');
+    });
+
+    it('stays without it when the pause is on a plan after the gap', async () => {
+      const { client, status } = await founder('Hueco propio', 40);
+      await nightly(at('2026-09-20'));
+      await world.sell(client.clientId, '2026-09-21', '2026-10-20');
+
+      await world.grant(client.clientId, '2026-09-25', '2026-09-30');
 
       await expect(status()).resolves.toBe('LOST');
     });

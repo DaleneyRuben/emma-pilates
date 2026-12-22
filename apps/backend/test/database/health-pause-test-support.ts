@@ -200,6 +200,37 @@ export const startHealthPauseWorld = async () => {
       administrator,
     );
 
+  /** A transfer she sent today for her next plan; confirming it says its start. */
+  const sendTransfer = async (
+    client: Awaited<ReturnType<typeof world.newClient>>,
+  ) => {
+    const buyer = world.commands(today);
+    const { id: purchaseIntentId } = await buyer.createPurchaseIntent(
+      { planId: eightClasses.id },
+      client,
+      randomUUID(),
+    );
+    const receipt = await world.readyReceipt(client.accountId);
+    await buyer.attachReceipt(
+      { purchaseIntentId, imageAssetId: receipt.id },
+      client,
+      randomUUID(),
+    );
+    const { id: paymentId } = await buyer.submitTransfer(
+      { purchaseIntentId },
+      client,
+      randomUUID(),
+    );
+    return async (now: Date) => {
+      await world.commands(now).confirmTransfer({ paymentId }, administrator);
+      const plan = await prisma.subscription.findFirstOrThrow({
+        where: { paymentId },
+        select: { startsOn: true },
+      });
+      return civil(plan.startsOn);
+    };
+  };
+
   /** Every plan as «start → end, classes left, state», oldest first. */
   const plansOf = async (clientId: string) =>
     (
@@ -231,6 +262,7 @@ export const startHealthPauseWorld = async () => {
     book,
     freeze,
     grant,
+    sendTransfer,
     plansOf,
     noticesOf,
   };

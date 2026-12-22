@@ -115,6 +115,7 @@ export const settleHealthPause = async (
   if (event !== 'removed') {
     await recoverFounderPlace(transaction, recordNotification, {
       clientId: pause.clientId,
+      plans: loaded.facts.plans,
       planDates: input.planDates,
       pauseId: pause.id,
       actor,

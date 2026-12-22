@@ -131,6 +131,12 @@ export class HealthPauseDto {
   })
   planEndsOn!: string;
 
+  @ApiProperty({
+    description:
+      'Whether the person reading may move its first day: false once it ended, and for the Coordinator when it began before earliestStartsOn',
+  })
+  canChangeFirstDay!: boolean;
+
   @ApiProperty({ type: String, nullable: true, maxLength: 500 })
   note!: string | null;
 

@@ -12,7 +12,8 @@ export type HealthPauseRefusalCode =
   | 'health_pause_attended'
   | 'health_pause_payment_observed'
   | 'health_pause_class_already_used'
-  | 'health_pause_no_classes_left';
+  | 'health_pause_no_classes_left'
+  | 'health_pause_other_outside_plan';
 
 export type HealthPausePlan = HealthPauseDates & {
   id: string;
@@ -57,7 +58,7 @@ export type HealthPauseFacts = {
   /** Sales that are not a plan yet. */
   sales: readonly HealthPauseSale[];
   freezes: readonly HealthPauseFreeze[];
-  otherPauses: readonly HealthPauseDates[];
+  otherPauses: readonly (HealthPauseDates & { subscriptionId?: string })[];
   /** Days of the approved Freezes this pause already removed for good. */
   withdrawnFreezeDays?: number;
 };
@@ -167,17 +168,25 @@ const settleFreezes = (
   });
 };
 
+// She may be back already when somebody shortens the pause she had: what she
+// attended after its new last day does not stop it.
 const attendedSince = (
   facts: HealthPauseFacts,
   dates: HealthPauseDates,
+  current: HealthPauseDates | undefined,
 ): boolean =>
   facts.classes.some((booking) => {
     const day = boliviaDate(booking.startsAt);
+    const backAgain =
+      current !== undefined &&
+      dates.startsOn >= current.startsOn &&
+      day > dates.endsOn;
     const alreadyReturned =
       booking.returnedByPause === true && covers(dates, day);
     return (
       booking.attendance === 'attended' &&
       !alreadyReturned &&
+      !backAgain &&
       day >= dates.startsOn
     );
   });
@@ -208,6 +217,34 @@ const returnCause = (
   }
   return spentInside ? 'missed' : null;
 };
+
+/**
+ * Whether another pause would start on a day its plan no longer covers. The
+ * days that one and those after it gave the plan do not count: a plan does
+ * not reach a pause thanks to the pause itself.
+ */
+export const leavesPauseOutside = (
+  otherPauses: HealthPauseFacts['otherPauses'],
+  terms: ReadonlyMap<string, HealthPauseDates>,
+): boolean =>
+  otherPauses.some((other) => {
+    const term =
+      other.subscriptionId === undefined
+        ? undefined
+        : terms.get(other.subscriptionId);
+    if (term === undefined) return false;
+    const ownDays = otherPauses
+      .filter(
+        (pause) =>
+          pause.subscriptionId === other.subscriptionId &&
+          pause.startsOn >= other.startsOn,
+      )
+      .reduce((total, pause) => total + pausedDays(pause), 0);
+    return !covers(
+      { startsOn: term.startsOn, endsOn: addCivilDays(term.endsOn, -ownDays) },
+      other.startsOn,
+    );
+  });
 
 /** Later plans keep their length and follow the days the plan gained. */
 const movePlans = (
@@ -309,7 +346,8 @@ export const planHealthPause = (
         ),
     );
   if (target === undefined) return refuse('health_pause_no_plan');
-  if (attendedSince(facts, dates)) return refuse('health_pause_attended');
+  if (attendedSince(facts, dates, current))
+    return refuse('health_pause_attended');
   const onlyShorter =
     current !== undefined &&
     dates.startsOn >= current.startsOn &&
@@ -333,6 +371,9 @@ export const planHealthPause = (
     ...laterPlans.map((plan) => [plan.id, plan] as const),
     [target.id, { startsOn: target.startsOn, endsOn: planEndsOn }],
   ]);
+  if (leavesPauseOutside(facts.otherPauses, terms)) {
+    return refuse('health_pause_other_outside_plan');
+  }
   const returned = facts.classes.flatMap((booking) => {
     const { bookingId, subscriptionId } = booking;
     const cause = returnCause(booking, facts.now, dates, terms, paidPlans);

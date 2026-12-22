@@ -256,4 +256,77 @@ describe('what a health pause says before it is granted', () => {
       expect(new Set(refused)).toEqual(new Set(['health_pause_access_denied']));
     }
   });
+
+  it.each(['change', 'end'] as const)(
+    'names what a pause made shorter leaves outside her plan: %s',
+    async (how) => {
+      const client = await world.newClient(`Vuelve antes ${how}`);
+      const plan = await world.sell(
+        client.clientId,
+        '2026-09-01',
+        '2026-09-30',
+      );
+      const next = await world.sell(
+        client.clientId,
+        '2026-10-05',
+        '2026-11-03',
+      );
+      const { id } = await world.grant(
+        client.clientId,
+        '2026-09-11',
+        '2026-09-30',
+      );
+      // Paused twenty days: the plan ends on October 20, the next one starts
+      // on the 25th. Back after ten, it ends on the 10th.
+      const lost = await world.book(plan, '2026-10-18');
+
+      const preview =
+        how === 'end'
+          ? await world.pauses().previewEnd({ id }, world.coordinator)
+          : await world
+              .pauses()
+              .previewChange(
+                { id, ...dates('2026-09-11', '2026-09-20') },
+                world.coordinator,
+              );
+
+      expect(preview).toMatchObject({
+        action: how,
+        plan: { endsOn: day('2026-10-20'), endsOnAfter: day('2026-10-10') },
+        nextPlans: [
+          {
+            pending: false,
+            startsOn: day('2026-10-25'),
+            startsOnAfter: day('2026-10-15'),
+          },
+        ],
+        cancelledBookings: [{ bookingId: lost.id, reason: 'cancelled' }],
+      });
+
+      await (how === 'end'
+        ? world.pauses().end({ id, version: 1 }, world.coordinator)
+        : world
+            .pauses()
+            .change(
+              { id, version: 1, ...dates('2026-09-11', '2026-09-20') },
+              world.coordinator,
+            ));
+      await expect(
+        world.prisma.subscription.findMany({
+          where: { id: { in: [plan.id, next.id] } },
+          orderBy: { startsOn: 'asc' },
+          select: { startsOn: true, endsOn: true },
+        }),
+      ).resolves.toEqual([
+        { startsOn: day('2026-09-01'), endsOn: day('2026-10-10') },
+        { startsOn: day('2026-10-15'), endsOn: day('2026-11-13') },
+      ]);
+      await expect(
+        world.prisma.booking.findUniqueOrThrow({
+          where: { id: lost.id },
+          select: { state: true },
+        }),
+      ).resolves.toEqual({ state: 'CANCELLED' });
+    },
+  );
 });

@@ -5,10 +5,13 @@
  * OpenAPI spec version: 1.0.0
  */
 import type { ClientPhotoDto } from "./clientPhotoDto";
+import type { FreezeReviewDtoKind } from "./freezeReviewDtoKind";
 import type { FreezeReviewDtoState } from "./freezeReviewDtoState";
 
 export interface FreezeReviewDto {
   id: string;
+  /** health: a pause the studio granted for her health, already decided; its id opens the health pause (1.7.0) */
+  kind?: FreezeReviewDtoKind;
   clientName: string;
   /**
    * The Client photo (FIX-041), null while her initials stand in

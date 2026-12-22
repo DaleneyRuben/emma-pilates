@@ -30,9 +30,17 @@ export const createHealthPauses = (
       requireOperations(principal);
       const now = dependencies.now();
       const role = healthPauseRoleOf(principal);
+      const found = await readClientHealthPauses(prisma, { ...query, now });
+      const earliestStartsOn = earliestStartFor(role, now);
       const read = {
-        ...(await readClientHealthPauses(prisma, { ...query, now })),
-        earliestStartsOn: earliestStartFor(role, now),
+        ...found,
+        earliestStartsOn,
+        pauses: found.pauses.map((pause) => ({
+          ...pause,
+          canChangeFirstDay:
+            (pause.state === 'scheduled' || pause.state === 'active') &&
+            (earliestStartsOn === null || pause.startsOn >= earliestStartsOn),
+        })),
       };
       // The Coordinator does not open payments (ADR-0102).
       return role === 'administrator'

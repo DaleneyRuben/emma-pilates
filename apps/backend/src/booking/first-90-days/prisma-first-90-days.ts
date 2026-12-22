@@ -8,7 +8,10 @@ import {
 import { sweepPlanContactAlerts } from './prisma-plan-contact-alerts';
 import { boliviaDate } from '../../time/bolivia-time';
 import { dateTriggeredPushInstant } from '../../notifications/date-triggered-push';
-import { classesInsideFirstDays } from './first-90-days-alerts';
+import {
+  classesInsideFirstDays,
+  isWithinFirstNinetyDays,
+} from './first-90-days-alerts';
 import type { Prisma, PrismaClient } from '../../generated/prisma/client';
 import {
   BookingState,
@@ -217,23 +220,33 @@ const findClientAlertStates = async (
 ): Promise<ClientAlertState[]> => {
   // The clock starts at each Client's first real Plan; a renewal within the
   // window never restarts it.
-  const firsts = await prisma.subscription.groupBy({
-    by: ['clientId'],
-    where: {
-      plan: { priceCentavos: { gt: 0 } },
-      client: { deletedAt: null },
-    },
-    _min: { startsOn: true },
-    having: { startsOn: { _min: withinNinetyDays(boliviaDate(instant)) } },
-  });
+  const today = boliviaDate(instant);
+  const firstPlans = (
+    client: Prisma.ClientWhereInput,
+    startsOn: Prisma.DateTimeFilter,
+  ) =>
+    prisma.subscription.groupBy({
+      by: ['clientId'],
+      where: {
+        plan: { priceCentavos: { gt: 0 } },
+        client: { deletedAt: null, ...client },
+      },
+      _min: { startsOn: true },
+      having: { startsOn: { _min: startsOn } },
+    });
+  // Paused days are not days of hers, so those Clients are inside the ninety
+  // days for longer than the calendar says.
+  const [recent, paused] = await Promise.all([
+    firstPlans({}, withinNinetyDays(today)),
+    firstPlans({ healthPauses: { some: { deletedAt: null } } }, { lte: today }),
+  ]);
   const firstStarts = new Map<string, Date>();
-  for (const row of firsts) {
+  for (const row of [...recent, ...paused]) {
     if (row._min.startsOn !== null)
       firstStarts.set(row.clientId, row._min.startsOn);
   }
   const clientIds = [...firstStarts.keys()];
   if (clientIds.length === 0) return [];
-  const today = boliviaDate(instant);
   const [pauses, bookings, alerts] = await Promise.all([
     readHealthPauses(prisma, clientIds),
     prisma.booking.findMany({
@@ -262,7 +275,13 @@ const findClientAlertStates = async (
     alertsByClient.set(alert.clientId, list);
   }
   return [...firstStarts.entries()]
-    .filter(([clientId]) => !isPausedOn(today, pauses.get(clientId) ?? []))
+    .filter(([clientId, startsOn]) => {
+      const own = pauses.get(clientId) ?? [];
+      return (
+        !isPausedOn(today, own) &&
+        isWithinFirstNinetyDays(withoutPausedDays(startsOn, today, own), today)
+      );
+    })
     .map(([clientId, startsOn]) =>
       alertStateFrom(
         startsOn,
