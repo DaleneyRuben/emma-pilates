@@ -4,7 +4,6 @@ import {
   illustrationAspect,
   illustrations,
   PlanRing,
-  radii,
   SectionTitle,
   shadows,
   spacing,
@@ -19,7 +18,7 @@ import { formatCivilDate } from "../home/home-format";
 import { planClasses } from "../home/plan-classes";
 
 // FIX-089: the state in words, «Por vencer» included (Rosa Emma C12n:
-// `pastilla`, white on the hero). Round 2 C12b/C12t: an ended plan has no tag,
+// a plain label on the rose card). Round 2 C12b/C12t: an ended plan has no tag,
 // since «Venció el …» or «Compra anulada el …» already says it.
 const statusLabels = {
   active: "Activo",
@@ -100,13 +99,7 @@ export function SubscriptionHero({
         <Text style={styles.name} tone="onRose" variant="titulo-seccion">
           {name}
         </Text>
-        {paused ? (
-          <StatePill tone="soft">En pausa</StatePill>
-        ) : (
-          <View style={styles.pill}>
-            <Text variant="pastilla">{statusLabels[status]}</Text>
-          </View>
-        )}
+        <StatePill tone="onRose">{paused ? "En pausa" : statusLabels[status]}</StatePill>
       </View>
       <View style={[styles.count, styles.countOnHero]} testID="subscription-hero-count">
         <View style={styles.ringDisc}>
@@ -193,13 +186,6 @@ const styles = StyleSheet.create({
     overflow: "hidden",
     paddingHorizontal: spacing.xlSm,
     paddingVertical: spacing.lgXl,
-  },
-  pill: {
-    backgroundColor: colors.card,
-    borderRadius: radii.control,
-    height: 24,
-    justifyContent: "center",
-    paddingHorizontal: spacing.sm,
   },
   ringDisc: {
     ...shadows.disc,

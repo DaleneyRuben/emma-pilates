@@ -275,7 +275,7 @@ export function InvoiceScreen({ route }: { route: { params: { paymentId: string 
             <Text style={styles.heroLabel} tone="onRose" variant="etiqueta">
               Monto
             </Text>
-            <StatePill testID="invoice-state" tone="white">
+            <StatePill testID="invoice-state" tone="onRose">
               {current.voided
                 ? "Anulado"
                 : current.file === null

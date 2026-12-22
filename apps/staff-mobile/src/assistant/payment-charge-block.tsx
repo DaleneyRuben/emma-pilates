@@ -57,7 +57,7 @@ export function PaymentChargeBlock({
           {`${clientName} · ${quote.name}`}
         </Text>
         {pending ? (
-          <StatePill style={styles.tag} testID="payment-pending-tag" tone="white">
+          <StatePill style={styles.tag} testID="payment-pending-tag" tone="onRose">
             Por confirmar
           </StatePill>
         ) : null}

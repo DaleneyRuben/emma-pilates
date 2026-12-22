@@ -68,11 +68,11 @@ export function NextBookingHero({
       />
       <View accessibilityLabel={label} accessible style={styles.content}>
         <View style={styles.top}>
-          <View style={styles.pill}>
-            <Text variant="pastilla">{eyebrow}</Text>
-          </View>
+          <Text style={styles.eyebrow} tone="onRose" variant="etiqueta">
+            {eyebrow}
+          </Text>
           {places === undefined ? null : (
-            <StatePill testID="bookings-next-places" tone="white">
+            <StatePill testID="bookings-next-places" tone="onRose">
               {places}
             </StatePill>
           )}
@@ -155,14 +155,7 @@ const styles = StyleSheet.create({
   line: { alignItems: "center", flexDirection: "row", gap: spacing.smd },
   links: { flexDirection: "row", flexWrap: "wrap", gap: spacing.xl, justifyContent: "flex-end" },
   lineText: { flexShrink: 1 },
-  pill: {
-    alignSelf: "flex-start",
-    backgroundColor: colors.card,
-    borderRadius: 8,
-    height: 24,
-    justifyContent: "center",
-    paddingHorizontal: spacing.sm,
-  },
+  eyebrow: { flexShrink: 1 },
   top: {
     alignItems: "center",
     flexDirection: "row",

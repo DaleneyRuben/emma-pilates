@@ -50,7 +50,7 @@ export function CapacitySummary({
       title={title}
     >
       {full ? (
-        <StatePill testID="capacity-full" tone="white">
+        <StatePill testID="capacity-full" tone="onRose">
           {fullLabel}
         </StatePill>
       ) : null}

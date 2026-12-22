@@ -67,7 +67,7 @@ export function NextClassHero({
   figure?: number;
   /** Redesign E-D12a: an 18 pt white chevron after the places label. */
   placesChevron?: boolean;
-  /** Redesign E-S01: the places on a white label, top right. */
+  /** Redesign E-S01: the places as a plain label, top right. */
   placesPill?: boolean;
   /** A control under the hero's group, such as «Cancelar reserva» (C05). */
   action?: ReactNode;
@@ -106,9 +106,9 @@ export function NextClassHero({
           )}
           {places === undefined ? null : placesPill ? (
             <View style={styles.heroPlaces}>
-              <View style={styles.heroPill}>
-                <Text variant="pastilla">{places}</Text>
-              </View>
+              <Text tone="onRose" variant="etiqueta">
+                {places}
+              </Text>
               {placesChevron ? (
                 <Chevron size={18} strokeWidth={1.7} testID="hero-places-chevron" tone="onRose" />
               ) : null}
@@ -373,13 +373,6 @@ const styles = StyleSheet.create({
     right: 4,
     top: 46,
     width: 112,
-  },
-  heroPill: {
-    backgroundColor: colors.card,
-    borderRadius: 8,
-    height: 24,
-    justifyContent: "center",
-    paddingHorizontal: spacing.sm,
   },
   heroAction: {
     alignItems: "flex-end",

@@ -53,7 +53,7 @@ export function ClassRosterHero({
   return (
     <EmphasisCard eyebrow={eyebrow} note={detail} testID="class-roster-hero" title={title}>
       {full ? (
-        <StatePill testID="class-roster-full" tone="white">
+        <StatePill testID="class-roster-full" tone="onRose">
           {fullLabel}
         </StatePill>
       ) : null}

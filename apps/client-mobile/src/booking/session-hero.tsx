@@ -22,7 +22,7 @@ function capitalized(text: string): string {
 }
 
 /**
- * The class detail's top (redesign C04, kit heroBig): the day as its white
+ * The class detail's top (redesign C04, kit heroBig): the day as its plain
  * label, the hour first and large (rule 21), the class (the screen's one
  * heading, so the header above is only the way back), the minutes with the
  * end and the class drawing. Follow-up 337j: a frozen day (C04j) keeps it too.
@@ -53,14 +53,14 @@ export function SessionHero({
       {showDay || waitlisted ? (
         <View style={styles.tags}>
           {showDay ? (
-            <View style={styles.pill} testID="session-hero-day">
-              <Text variant="pastilla">{day}</Text>
-            </View>
+            <Text testID="session-hero-day" tone="onRose" variant="etiqueta">
+              {day}
+            </Text>
           ) : null}
           {waitlisted ? (
-            <View style={styles.pill} testID="session-hero-waitlist">
-              <Text variant="pastilla">En lista de espera</Text>
-            </View>
+            <Text testID="session-hero-waitlist" tone="onRose" variant="etiqueta">
+              En lista de espera
+            </Text>
           ) : null}
         </View>
       ) : null}
@@ -98,15 +98,6 @@ const styles = StyleSheet.create({
   line: { alignItems: "center", flexDirection: "row", gap: spacing.smd },
   // Audit 9: at least 24 high but free to grow, so a large font or Android's
   // wider metrics never cut «Jueves 3 de diciembre».
-  pill: {
-    alignSelf: "flex-start",
-    backgroundColor: colors.card,
-    borderRadius: 8,
-    justifyContent: "center",
-    minHeight: 24,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xxs,
-  },
   // C04g: the day and the waitlist tag stacked 6 pt apart, each as wide as its words.
   tags: { alignItems: "flex-start", gap: 6 },
 });

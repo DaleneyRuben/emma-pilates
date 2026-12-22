@@ -8,7 +8,6 @@ import {
 import {
   boliviaCivilDate,
   BrandToast,
-  colors,
   EmphasisCard,
   LoadingState,
   NoticeRow,
@@ -304,7 +303,7 @@ function PaymentFacts({
           {pending ? "Monto a verificar" : "Monto pagado"}
         </Text>
         {tag === null ? null : (
-          <StatePill style={inPanel && styles.pillOnCard} testID="review-state" tone="white">
+          <StatePill testID="review-state" tone={inPanel ? "soft" : "onRose"}>
             {tag}
           </StatePill>
         )}
@@ -359,5 +358,4 @@ const styles = StyleSheet.create({
   heroLabel: { flex: 1 },
   heroTop: { alignItems: "center", flexDirection: "row", gap: spacing.md },
   // On the white card a rosa 200 rule draws the label (small text never sits on 100).
-  pillOnCard: { borderColor: colors.borderSoft, borderWidth: 1 },
 });
