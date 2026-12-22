@@ -1,0 +1,305 @@
+# Follow-up 345: the admin web in the Brand Book, preparation and questions
+
+Targets: none yet. This follow-up draws nothing. It prepares the redesign of every board in `design/web/` (AFT-006, AFT-033).
+
+Written 2026-12-22. The owner approved «opción 3» for the admin web on 2026-12-02 ([310](./310-web-redesign-shell-access-home.md)), before the Brand Book. She then approved the Brand Book look of release 1.7.0 for both apps ([344j](./344j-brand-book-1-7-0-table-of-changes.md) to [344q](./344q-brand-book-convert-every-board.md)). The web now takes that look. She wants every doubt answered **before** anything is drawn.
+
+**Scope: only the look changes.** Layout, copy and behaviour stay as «opción 3» approved them, except where her answers below or a fault listed here say otherwise.
+
+## 1. Inventory
+
+### Summary
+
+- `design/web/` holds **1,173 boards**: 589 for the laptop (1440) and 584 for the phone (390, `…-cel`).
+- [`redesign-coverage/web.md`](../../redesign-coverage/web.md) maps the 349 states of the November and December inventories to a board each, 349 of 349. Its board count (1,156) is older than the boards added by 333, 338b and 339.
+- The boards called W1–W6 are the six of [333](./333-web-usability-boards.md). They are a small part of the approved set.
+- For this follow-up, every Spanish text in `apps/admin-web/src` was searched for in the boards, and every change to the web since 2026-12-05 was read. The differences are under «What is missing» and «Boards that are out of date».
+
+### Every page, with its panels, dialogs and states
+
+«A» is the Administrator, «C» the Coordinator. «Boards» counts laptop and phone together.
+
+| Page | Route | Role | Panels, dialogs and states with an approved board | Boards | Family |
+|---|---|---|---|---|---|
+| Iniciar sesión | `/iniciar-sesion` | all | errors, wrong password, wait, untrusted address, failure, session ended, account active, password updated | 18 | `RW-acceso-login*` |
+| Recuperar contraseña | `/recuperar-contrasena` | all | invalid e-mail, sent, wait, failure | 10 | `RW-acceso-recuperar*` |
+| Crear contraseña | `/crear-contrasena` | all | invitation, recovery, checking, errors, expired, deleted, invalid, failure | 20 | `RW-acceso-crear*` |
+| Confirmar correo | `/confirmar-correo` | all | confirming, confirmed, expired, invalid, e-mail in use, failure | 12 | `RW-acceso-confirmar*` |
+| Sin conexión | any | all | no connection at start | 2 | `RW-acceso-sin-conexion*` |
+| Frame of every page | any | A, C | side menu, phone «Más» for each role, client search, branch selector, account, change password, «¿Cerrar sesión?», loading, 404, page error, no access, skip link | 49 | `RW-marco*` |
+| Inicio | `/` | A, C | day with and without classes, «Cobrado hoy», «Por resolver», recommendations, Coordinator's view; loading, empty and error of each card | 32 | `RW-inicio*` |
+| Horario · Clases | `/horario` | A, C | week, folded hours and full day, class panel (Reservas, Editar, Serie semanal), Nueva clase, book a client, past and cancelled classes; dialogs to remove, cancel, pause and end; notices, errors, empty, no branches | 119 | `RW-horario*` |
+| Horario · Nutrición | `/horario/nutricion` | A, C | list, filter, empty, error, no branches, nobody with a schedule | 12 | `RW-horario-nutricion*` |
+| Clientas · Todas | `/clientas` | A, C | filters with «Avísame», the client's file and its four tabs, edit, correct the channel, resend the link, return a class, close the account, closed accounts, export | 120 | `RW-clientas*` |
+| Clientas · Para contactar | `/clientas/para-contactar` | A, C | list, marked, errors, empty | 10 | `RW-clientas-contactar*` |
+| Clientas · Congelamientos | `/clientas/congelamientos` | A, C | pending, decided, empty, error; the review and the rejection are in `RW-clientas-revisar-*` and `-rechazar-*` | 12 | `RW-clientas-congelamientos*` |
+| Promociones · Carrusel | `/promociones` | A, C | list, drag, keyboard, editor in each state, image, publish, delete, errors | 57 | `RW-promos*` |
+| Promociones · Clases de campaña | `/promociones/clases-de-campana` | A | list, new, errors, confirmation, given, empty | 26 | `RW-campana*` |
+| Promociones · Referidos | `/promociones/referidos` | A, C | list, empty, no results, error | 10 | `RW-referidos*` |
+| Comentarios | `/comentarios` | A, C | list, filters, comment panel, saved, errors, empty | 24 | `RW-comentarios*` |
+| Dinero · Pagos | `/dinero/pagos` | A | review, confirm, reject, receipt, history table, row menu, invoice in each state, void a sale, export | 83 | `RW-pagos*` |
+| Dinero · Caja | `/dinero/caja` | A | list, adjusted, loading, empty, error, no branches | 12 | `RW-caja*` |
+| Dinero · Sueldos · Personal and Otro período | `/dinero/sueldos` | A | each person by her period, pay, payout QR, receipt, approve, recalculate, waiting for attendance, dates | 89 | `RW-sueldos*` |
+| Dinero · Sueldos · Pagados | `/dinero/sueldos/pagados` | A | table, loading, empty, error, payment registered; register and edit are in `RW-sueldos-registrar*` and `-editar*` | 10 | `RW-sueldos-pagados*` |
+| Dinero · Gastos | `/dinero/gastos` | A | month, new, edit, delete, deleted ones, categories, errors | 54 | `RW-gastos*` |
+| Estudio · Personal | `/estudio/personal` | A, C | list, new member, file by role, photo, salary, pay period, code, branches, e-mail change, invitation, deactivate | 94 | `RW-personal*` |
+| Estudio · Insumos · Stock | `/estudio/insumos` | A, C | list, new, edit, archive, withdraw, restock, low stock | 42 | `RW-insumos*` |
+| Estudio · Insumos · Movimientos | `/estudio/insumos/retiros` | A, C | table, loading, empty, error, no branches | 10 | `RW-insumos-movimientos*` |
+| Estudio · Equipos | `/estudio/equipos` | A, C | faults, units, quantity, damage, write-off, resolve, new type, edit type | 64 | `RW-equipos*` |
+| Informes · El mes | `/informes` | A, C | figures, recommendations, chart, month report, question, recalculate, Coordinator's view | 34 | `RW-informes*` |
+| Informes · Dinero | `/informes/dinero` | A | Reporte (22) and Finanzas (10), dates, branch, voided sales, budget | 32 | `RW-informes-dinero*`, `-finanzas*` |
+| Informes · Simulador | `/informes/simulador` | A | form with result, error, no permission | 6 | `RW-informes-simulador*` |
+| Ajustes · Tipos de clase | `/ajustes/tipos-de-clase` | A | list, new, edit, archive, errors | 26 | `RW-ajustes-tipo*` |
+| Ajustes · Planes | `/ajustes/planes` | A | list with «Recomendado» and tag, new, edit, hide, errors | 23 | `RW-ajustes-plan*` |
+| Ajustes · Sucursales | `/ajustes/sucursales` | A | list, new, edit, Maps link and WhatsApp, archive, errors | 26 | `RW-ajustes-sucursal*` |
+| Ajustes · Reglas del estudio | `/ajustes/reglas-del-estudio` | A, C | form, fixed rules, saved, conflict, errors, Coordinator's view | 17 | `RW-ajustes-reglas*` |
+| Ajustes · QR del estudio | `/ajustes/qr-del-estudio` | A | QR, large, upload, errors, test QR, loading | 18 | `RW-ajustes-qr*` |
+
+### What the web gained after the boards were first drawn
+
+All of it is merged in `main` (PR #458, 2026-12-18). The redesign must keep it.
+
+| Item | What the web does today | Board |
+|---|---|---|
+| AFT-055 | A plan's recommended classes and tag; a branch's Maps link and up to five WhatsApp numbers | Laptop only (333) |
+| AFT-056 | Folded hours, «Ir a Sucursales», the new fixed rules | Yes; the fixed rules on laptop only |
+| AFT-026 to AFT-030 | Pay period per trainer, Sueldos by period, waiting for attendance | Yes (339) |
+| 338b | «Avísame» filter in Clientas with who asked and when | Yes |
+| 337i | A blocked state says why once, in one neutral line, with one next step | Yes |
+
+### What is missing: states with no approved board
+
+To draw during the full conversion, with the approved pieces:
+
+1. Phone twins of the six boards of 333.
+2. **Nuevo plan** and **Nueva sucursal** with the new fields. Their boards draw the old form.
+3. The errors of those fields: a number without its country code, a repeated number, a link that does not start with `https://`; and «Hasta 5 números.».
+4. The **calendar** that opens from a date field, and the **country list** of a phone field (search, «Todos los países», «No encontramos ese país.»). Neither has ever had a web board.
+5. The empty «Avísame» filter («Ninguna clienta pidió aviso de la preventa.»).
+6. Sueldos: the refusal to approve while attendance is missing, and the tag «Asistencia en revisión».
+7. Personal: the pay period that cannot be read, and the one that cannot be saved.
+8. A receipt that is no longer available («El comprobante ya no está disponible.»).
+
+Other texts without a board of their own are variants of a drawn message (another reason in the same red notice, a singular, a screen-reader label). They need no board.
+
+### Boards that are out of date
+
+To correct in the conversion. None of these is a question for the owner.
+
+| Boards | Fault | Correction |
+|---|---|---|
+| 13 laptop tables: `RW-pagos-todos`, `-menu`, `-menu-revisar`, `-anular`, `-anular-rechazo`, `-exportar-error`; `RW-caja`, `-ajustada`; `RW-insumos-movimientos`; `RW-sueldos-personal`, `-personal-pagado`, `-personal-sin-comprobante`, `-comprobante` | A drawing error leaves cells empty, such as the whole «Estado» column | The tags the web shows today |
+| 13 boards of Planes that say «Tope semanal» or «Sin tope» | There is no weekly limit since 2026-12-05 | The fields of 333 |
+| 12 boards of Reglas del estudio | They lack «Clases por semana» and the late-cancellation wording | The rows of `RW-ajustes-reglas-sin-tope` |
+| `RW-sueldos-personal*` | One row per month, before the pay periods | `RW-sueldos-por-periodo` governs |
+| `RW-horario` family | «cancelada · mínimo» does not fit in its block | Room for its lines |
+| `RW-informes`, `RW-informes-dinero` | The month under the chart is cut by the card's edge | Room for the label |
+| `RW-inicio` | «Ver horario ›» is drawn over the illustration | The link at the card's foot, clear of it |
+
+The code faults in [`web-inventory-2026-12.md`](../../web-inventory-2026-12.md) section 5 (length messages in English, «Gestionar sucursales» shown to the Coordinator) still wait for the implementation.
+
+## 2. Equivalence table
+
+«Antes» is what the «opción 3» boards draw. «Origen» says where the new value comes from:
+
+- **344j**: a role of the approved app table, taken as it is.
+- **344p**, **344n**, **344q**: her later decisions.
+- **Derivado**: the web piece has no twin in the apps, so it takes the nearest approved role. She sees each one on the sample boards.
+- **P1**, **P2**…: depends on that question in section 4. The table shows the recommendation.
+
+### Fondos y superficies
+
+| Rol en la web | Antes | Brand Book | Origen |
+|---|---|---|---|
+| Fondo | #FEF6F2, manchas #E7CCBF | Marfil #FAF7F2; mancha arriba a la derecha Rosa empolvado, abajo a la izquierda Arena | 344j |
+| Ramita | #CDA697, en todas las páginas | #C8A09D; solo en Inicio y Acceso | 344j, P3 |
+| Menú lateral | Tarjeta #FFFBFB flotante, radio 26, sombra | Tarjeta cerrada #FFFDFA, línea 1 px #DABDB8, radio 20, sin sombra | P1 |
+| Lista de filas | Tarjeta #FFFBFB con borde y sombra | Sin caja, sobre Marfil, líneas #DABDB8 arriba, abajo y entre filas | 344j, 344p |
+| Tabla (laptop) | Tarjeta #FFFBFB, líneas #F9E7DF | Como la lista: sin caja, líneas #DABDB8 | Derivado de la lista |
+| Panel de detalle al lado | Tarjeta #FFFBFB, radio 26, sombra | Columna plana sobre Marfil, separada por una línea vertical #DABDB8, como en la tablet horizontal | 344j (pregunta 1, aprobada) |
+| Cifras de resumen («Por resolver», Clientas, Sueldos, Informes) | Tarjeta con sombra | **Tarjeta cerrada** #FFFDFA, línea 1 px #DABDB8 en los cuatro lados, radio 20, sin sombra; nunca una fila plana | 344p, 344q |
+| Tarjetas en cuadrícula (recomendaciones), promociones y plan de la clienta | Tarjeta con sombra | Tarjeta cerrada, igual que las cifras | 344p, 344q |
+| Bloque de formulario (Reglas del estudio) | Tarjeta con sombra | Sección plana con su título y sus líneas | Derivado de «Tarjeta blanca» |
+| Tarjeta principal (la clase del día, «Monto a verificar») | #93615D con degradado y sombra, texto blanco | Rosa empolvado #DABDB8 plano, radio 24, sin sombra; texto, iconos, enlaces e ilustración en rosa cacao #6A4643 | 344j, 344l |
+| Cifra destacada (Ocupación, Entró, Ingresos en caja) | #93615D, texto blanco | Rosa empolvado #DABDB8 plano, texto rosa cacao | Derivado de la tarjeta principal |
+| Piezas dentro de una tarjeta rosa | Etiquetas y botones blancos | **Nada blanco**: etiqueta como texto cacao en mayúsculas | 344n |
+| Botones de una tarjeta rosa | Dentro | **Debajo** de la tarjeta; dentro solo quedan enlaces con flecha «›» | 344p |
+| Panel lateral, diálogo, hoja | #FFFBFB, radio 26 / 24 / 28, sombra | #FFFDFA, mismo radio, sin sombra, sobre el velo | 344j |
+| Tarjeta dentro de un panel lateral | #FFFBFB con borde | Caja cerrada #FFFDFA, línea #DABDB8, radio 20 | 344q |
+| Menú que se abre (sucursal, cuenta, buscar, opciones, calendario, países) | #FFFBFB con sombra | #FFFDFA, línea 1 px #DABDB8, sin sombra; opción elegida en Rosa profundo con texto #FFFDFA | Derivado de «Hoja» y «Elegido» |
+| Velo | rgba(147,97,93,.5) | rgba(74,74,74,.5) | 344j |
+| Comprobante ampliado | Velo café rgba(60,40,38,.72) | Velo rgba(74,74,74,.7), pie y × en #FFFDFA | Derivado del velo |
+| Barra de pestañas (celular) | #FFFBFB, disco activo #93615D | #FFFDFA, borde #EFE1DD; activa sin disco, icono y texto Rosa profundo; la única sombra | 344j |
+
+### Texto
+
+| Rol en la web | Antes | Brand Book | Origen |
+|---|---|---|---|
+| Color de todo texto | #93615D | Plomo cálido #4A4A4A; sobre Rosa empolvado, rosa cacao #6A4643 | 344j, 344l |
+| Título de página y saludo | Lora 30 | Oranienbaum 34 | 344j |
+| Cifra grande | Lora 34 | Oranienbaum 38 | 344j |
+| Cifra y título de sección | Lora 24 | Crimson Pro SemiBold 26 | 344j |
+| Título de panel, diálogo y bloque | Lora 22 | Crimson Pro SemiBold 24 | 344j |
+| Título de lista, mes, semana, número de día | Lora 18 | Crimson Pro SemiBold 20 | 344j |
+| Monto en una fila o tabla | Lora 18 a 20 | Crimson Pro SemiBold 20 | Derivado de «Título de lista» |
+| Nombre «Emma Pilates Studio» en el menú | Lora 20 | Crimson Pro SemiBold 20 | Derivado; sigue siendo texto, no el logo |
+| Título de fila | Work Sans SemiBold 16 | Fira Sans Medium 16 | 344j |
+| Cuerpo | Work Sans 15 | Fira Sans Regular 15 | 344j |
+| Compacto y dato fuerte | Work Sans 14, Regular y SemiBold | Fira Sans 14, Regular y Medium | 344j |
+| Secundario | Work Sans 13 | Fira Sans Regular 14 | 344j |
+| Etiqueta en mayúsculas | Work Sans Bold 12 | Fira Sans SemiBold 14 | 344j |
+| Encabezado de columna | Work Sans Bold 11, mayúsculas | Fira Sans SemiBold 12, mayúsculas; el tamaño de una pastilla, para que quepa en la columna | Derivado |
+| Hora en un bloque del horario | Work Sans SemiBold 14 | Fira Sans SemiBold 14; no la Crimson 22 de las listas, porque el bloque mide 78 px | Derivado |
+| Ejemplo en un campo vacío | Work Sans | Fira Sans Italic 15, Plomo | 344j |
+
+### Acciones
+
+| Rol en la web | Antes | Brand Book | Origen |
+|---|---|---|---|
+| Botón principal, celular | #93615D, Bold 16, sombra | Rosa profundo #93615D, texto #FFFFFF Fira Sans Bold 19, alto 52, sin sombra | 344j |
+| Botón principal, laptop | Alto 44, Bold 14 | Rosa profundo, texto #FFFFFF Fira Sans Bold 16, alto 44 | P2 |
+| Botón con borde | Borde 1,5 px #93615D, texto #93615D | Borde 1,5 px Plomo, texto Plomo Fira Sans SemiBold 16 | 344j |
+| Botón chico con borde («Exportar CSV», «Hoy», «Siguiente») | Borde #CDA697, sombra | #FFFDFA, borde 1 px #C8A09D, texto Plomo SemiBold 14 | 344j |
+| Enlace («Ver pagos», «Descartar», «Ver en grande») | Bold 14 **subrayado** | Rosa profundo Fira Sans SemiBold, **sin subrayado**, área de 44 px | 344j |
+| Enlace en una tarjeta rosa | Blanco | Rosa cacao, con flecha «›» | 344l |
+| Acción que termina algo, como botón («Rechazar», «Cerrar cuenta») | Texto y borde #A04640 | #A04640, texto y borde, sobre #FFFDFA | 344j |
+| Acción que termina algo, como enlace («Quitar», «Dar de baja») | #A04640 subrayado | #A04640 sin subrayado | 344j |
+| Deshabilitado | 40 % de opacidad | El botón nuevo al 40 %, con su motivo | 344j |
+
+### Selección, estados y piezas
+
+| Rol en la web | Antes | Brand Book | Origen |
+|---|---|---|---|
+| Página abierta en el menú | Relleno #93615D | Rosa profundo #93615D, texto #FFFDFA | P1 |
+| Pestañas y vistas (Personal / Pagados) | Píldora blanca con sombra, elegida #93615D | #FFFDFA con línea #C8A09D, sin sombra; elegida Rosa profundo | Derivado de «Chip» |
+| Filtros | Borde #CDA697 | #FFFDFA, borde #C8A09D, Plomo SemiBold 12; elegido Rosa profundo | 344j |
+| Fila elegida | Relleno #93615D | Rosa profundo, texto #FFFDFA, radio 16, relleno 12 × 16; su etiqueta va como texto claro, sin caja | 344j, 344q |
+| Clase en la semana | #FFFBFB, borde #CDA697, sombra | #FFFDFA, borde 1 px #C8A09D, sin sombra; abierta en Rosa profundo | Derivado de «Chip» |
+| Clase cancelada, horas plegadas | Línea de guiones rosa, fondo #FEF6F2 | Guiones #C8A09D sobre Marfil, texto Plomo | Derivado |
+| Líneas de la semana y día sin clases | #F9E7DF, #FEF6F2 | Líneas #EFE1DD; día sin clases, #EFE1DD al 35 % | Derivado |
+| Falta de equipos en una clase | Punto #A04640 | Igual | 344j |
+| Etiqueta sólida («Por revisar», «Llena» en la semana) | #93615D | Rosa profundo, texto #FFFDFA SemiBold 12 | 344j |
+| Etiqueta con borde («Activa», «Borrador») | Borde #CDA697 | #FFFDFA, borde #C8A09D, texto Plomo | 344j |
+| Contador del menú | #93615D, blanco | Rosa profundo, texto #FFFDFA; sobre la página abierta, #FFFDFA con número Rosa profundo | 344j; el segundo, derivado |
+| Iniciales | #93615D, letras blancas | #EFE1DD, letras Plomo SemiBold 14; sobre una tarjeta rosa, letras cacao | 344j |
+| Disco de icono | #F9E7DF | #EFE1DD, icono Plomo | 344j |
+| Campo y buscador | Borde #CDA697 | #FFFDFA, borde 1 px Plomo, radio 14 | 344j |
+| Campo con error | Borde y texto #A04640 | Igual, en Fira Sans | 344j |
+| Aviso de error | Texto #A04640 | #FFFDFA con borde y texto #A04640 | 344j |
+| Aviso neutro (estado bloqueado) | #FFFBFB, texto rosa | #FFFDFA, texto Plomo; una línea y un solo paso siguiente (337i) | 344j |
+| Aviso breve | #93615D, sombra | Rosa profundo, texto #FFFDFA, sin sombra | 344j |
+| Cargando | #E7CCBF | #EFE1DD; en el lugar de la tarjeta principal, #DABDB8 con barras #EFE1DD | 344j |
+| Anillo del plan | Pista #F9E7DF | Arco Rosa profundo, pista #EFE1DD | 344j |
+| Gráfico | #93615D y #DAB9AB; una serie en #B78380 | Rosa profundo y Rosa empolvado, con el monto escrito en cada barra; una serie, Rosa profundo | 344j |
+| Logo en Acceso | Letras verde oliva | El logo del Brand Book, letras Plomo | Brand Book |
+
+### Contrast
+
+WCAG AA asks 4.5:1 for text and 3:1 for large text and the outline of a control.
+
+| Pair | Ratio | Use |
+|---|---|---|
+| Plomo on Marfil / #FFFDFA / #EFE1DD | 8.29 / 8.73 / 6.96 | All text, initials, icons |
+| Plomo on the darkest part of the corner | about 5.3 | Branch name over the corner |
+| Cacao on #DABDB8 / #EFE1DD | 4.65 / 6.41 | Rose cards |
+| Rosa profundo on Marfil / #FFFDFA | 4.78 / 5.03 | Links |
+| White / #FFFDFA on Rosa profundo | 5.11 / 5.03 | Buttons, selected items, tags |
+| #A04640 on #FFFDFA / Marfil / #EFE1DD | 6.00 / 5.70 / 4.79 | Errors, ending actions |
+| Plomo outline of a field on #FFFDFA | 8.73 | Fields |
+
+**Pairs that fail and must never be drawn:**
+
+- **Rosa profundo on #DABDB8** (2.91) and **#A04640 on #DABDB8** (3.47). On a rose card everything is cacao.
+- **Rosa profundo on #EFE1DD** (4.01). No link and no pink text on a soft fill.
+- **Rosa profundo over the rose corner** (3.1 to 3.8). The web has actions there, such as «Otro período». They become small outlined buttons with Plomo text on #FFFDFA.
+- **Plomo on Rosa profundo** (1.73). Text on a selected row is always light.
+
+The outlines #C8A09D (2.2) and #DABDB8 (1.6 to 1.7) are below 3:1, as in the approved apps. They are never the only sign of a control: its text or icon carries it.
+
+## 3. The four details that needed SQL
+
+**All four already have a field in today's web** (AFT-055, PR #458, merged 2026-12-18). The backlog's AFT-006 text is older. The SQL runbook is now only a fallback. The redesign keeps the fields; it does not need to invent them.
+
+| Detail | Field today | Approved board | Still to draw |
+|---|---|---|---|
+| Recommended classes per week | Ajustes › Planes: «Clases recomendadas por semana (opcional)», 1 to 7 or none, and the «Recomendado» column | `RW-ajustes-plan-editar-recomendacion`, `RW-ajustes-planes-recomendacion` | Phone; Nuevo plan |
+| Plan tag | Ajustes › Planes: «Etiqueta (opcional)», up to 20 characters, with a preview and a soft hint | the same, and `RW-ajustes-plan-etiqueta-repetida` | Phone; Nuevo plan |
+| Branch Maps link | Ajustes › Sucursales: «Link de Google Maps» | `RW-ajustes-sucursal-editar-contacto` | Phone; Nueva sucursal; its error |
+| WhatsApp numbers | Ajustes › Sucursales: up to five, each with an optional label | `RW-ajustes-sucursal-dos-numeros` | Phone; Nueva sucursal; its errors; the limit of five |
+
+Whether that version is already in production was not checked here.
+
+## 4. Questions for the owner
+
+Eight questions, in Spanish so they can be sent as they are, one at a time. The recommendation is option A.
+
+**P1. ¿Cómo quieres el menú de la izquierda, en la computadora?**
+Es la columna con Inicio, Horario, Clientas… Las apps no tienen ese menú, así que lo aprobado no dice cómo pintarlo. Se ve en todas las páginas.
+- **A (recomendada):** una tarjeta clara con una línea rosa alrededor, sin sombra, y la página abierta rellena en rosa profundo con letra blanca. Se nota enseguida dónde estás.
+- **B:** sin tarjeta, solo una línea que lo separa, y la página abierta con letra rosa, sin relleno, como la barra de abajo de las apps.
+
+**P2. ¿Los botones de la computadora pueden ser más pequeños que los de las apps?**
+En las apps el botón principal es alto y de letra grande, para tocarlo con el dedo. En la computadora se usa el ratón y a veces hay dos o tres botones juntos, como «Confirmar pago» y «Rechazar».
+- **A (recomendada):** más bajos y con letra algo menor en la computadora; en el celular, iguales a los de las apps. El color es el mismo.
+- **B:** igual de grandes en todas partes.
+
+**P3. ¿Dejamos la ramita dibujada en todas las páginas?**
+Es el dibujo de hojas de la esquina derecha. En la computadora queda detrás de botones y fechas, por ejemplo «Exportar CSV» en Pagos y la semana en Horario, y ensucia la lectura.
+- **A (recomendada):** solo en Inicio y en la pantalla para iniciar sesión. Las demás conservan el color suave de la esquina.
+- **B:** en todas las páginas, como en lo que aprobaste el 2 de diciembre.
+
+**P4. ¿Quitamos de la web las frases de explicación, como en las apps?**
+En las apps pediste que no haya frases sueltas. La web tiene varias, como «Todo el personal en un solo lugar: lo que se le debe a cada una según su período y lo que ya pagaste.» en Sueldos.
+- **A (recomendada):** quitamos las que solo describen la página, y dejamos las que dan un dato («48 clientas · 41 con plan activo») o avisan qué va a pasar («Una clase con menos reservas se cancela sola 3 h antes de empezar.»).
+- **B:** las dejamos todas.
+
+**P5. ¿Quitamos «Volver» de las ventanas que preguntan antes de hacer algo?**
+Por ejemplo «¿Quitar a Lucía de esta clase?» tiene hoy «Quitar» y «Volver». Otras dicen «Cancelar» en lugar de «Volver». En las apps se cierran con la ×.
+- **A (recomendada):** igual que en las apps: una × arriba y un solo botón con la acción. También en los formularios.
+- **B:** dejamos el segundo botón, siempre con la misma palabra: «Volver».
+
+**P6. ¿Cambiamos «No vino» por «Faltó»?**
+En Horario y en la ficha de la clienta la web dice «No vino». Las apps dicen «Faltó».
+- **A (recomendada):** «Asistió» y «Faltó» en todas partes.
+- **B:** la web se queda con «No vino».
+
+**P7. ¿Quitamos las pestañas que repiten el menú, en la computadora?**
+En Horario, Promociones, Informes y Ajustes las mismas páginas salen dos veces: en el menú de la izquierda y en una fila de pestañas arriba. En Clientas, Dinero y Estudio salen solo en el menú.
+- **A (recomendada):** solo en el menú, en todas las secciones. Quedan las pestañas que no están en el menú, como «Personal / Pagados» en Sueldos. El celular no cambia.
+- **B:** se quedan en los dos sitios, como están.
+
+**P8. ¿Tú o la coordinadora abren la web en una tablet?**
+Los diseños de la web son para computadora y celular. No hay ninguno para tablet.
+- **A (recomendada):** no dibujamos otra versión. La tablet acostada usa el diseño de computadora y la parada usa el de celular.
+- **B:** sí la usan mucho, y dibujamos también la tablet. Es bastante más trabajo de diseño.
+
+### AFT-033, point by point
+
+| Point | State |
+|---|---|
+| No loose lines | P4 |
+| Sheets without «Volver» | P5 |
+| Errors in the red of «Cerrar sesión» | **Already answered.** The web boards draw errors in #A04640, and 344j keeps it (questions 8, 9 and 11, approved 2026-12-18). Blocked states stay neutral (337i). |
+| «Asistió / Faltó» | P6 |
+
+## 5. Representative screens for the next turn
+
+Six screens, each on the laptop (1440) and the phone (390), as **Antes | Propuesta**, plus one board of loose pieces. «Antes» is the «opción 3» board she approved, with its fault corrected where section 1 names one, so the comparison shows only the new look.
+
+| N.º | Screen | Board | What it shows |
+|---|---|---|---|
+| 1 | Inicio with classes | `RW-inicio-con-clases` | Ground, branch, menu, search, branch selector, rose main card, «Cobrado hoy», closed figures, class rows, recommendations, links, phone tab bar |
+| 2 | Horario, removing a client | `RW-horario-quitar` | The week, folded hours, full, cancelled and open class, detail column, panel tabs, initials, red action, veil, confirmation (P5) |
+| 3 | Pagos, reviewing a payment | `RW-pagos-revisar` | List beside its detail, selected row, rose card with the amount, receipt, data rows, main button beside a red one (P2) |
+| 4 | Pagos, every payment | `RW-pagos-todos` | Sortable table, tags, filters, search field, pages; rows on the phone |
+| 5 | Editar plan | `RW-ajustes-plan-editar-recomendacion`, with one field in error | Side panel, fields, selects, field in error, help text, plan tag preview, the new fields; its first phone board |
+| 6 | Informes · Dinero | `RW-informes-dinero` | Highlighted figure in rose, closed figures, comparison table, chart with amounts, views (P7) |
+| 7 | Loose pieces | new system board | Menu for each role, opened menus, calendar, country list, toast, error and neutral notices, loading, empty, disabled button, enlarged receipt, sign-in with the correct logo, every text size |
+
+Together they show every row of the table. The first things to look at with her are the flat tables and the flat detail column: on a wide screen they change the most, and in the apps she asked for closed cards wherever a flat piece looked unfinished.
+
+After she approves them, every web board is converted by the generator and checked like the apps in 344q, and the gaps of section 1 are drawn.
+
+## Unchanged
+
+Every board under `design/`, both apps, and the web's code.
