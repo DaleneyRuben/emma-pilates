@@ -80,7 +80,7 @@ export function EvaluationBookingSection({
         variant={otherOne ? "inCard" : "card"}
       />
     ) : locked ? (
-      <View style={otherOne ? styles.inCard : styles.card}>
+      <View style={styles.inCard}>
         <Text variant="cuerpo">Necesitas un plan activo para reservar.</Text>
         <TextButton label="Ver planes" onPress={onPlans} style={styles.link} />
       </View>
@@ -143,7 +143,8 @@ export function EvaluationBookingSection({
 }
 
 const styles = StyleSheet.create({
-  card: { ...surfaces.card, gap: spacing.smLg, padding: spacing.lg },
+  // 344s: closed, and it cuts the day strip at its edge once «Ver más días» opens it.
+  card: { ...surfaces.outlined, gap: spacing.smLg, overflow: "hidden", padding: spacing.lg },
   header: {
     alignItems: "center",
     flexDirection: "row",

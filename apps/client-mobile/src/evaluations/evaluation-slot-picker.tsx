@@ -162,7 +162,8 @@ export function EvaluationSlotPicker({
 }
 
 const styles = StyleSheet.create({
-  card: { ...surfaces.card, gap: spacing.smLg, padding: spacing.lg },
+  // 344s: closed like the tiles; the day strip is cut at its edge as it scrolls.
+  card: { ...surfaces.outlined, gap: spacing.smLg, overflow: "hidden", padding: spacing.lg },
   plain: { gap: spacing.smLg },
   // C13's day chips: 48 × 60, white with a 400 outline, the chosen one 600.
   day: {
