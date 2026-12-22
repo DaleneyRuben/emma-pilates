@@ -5,16 +5,9 @@ import { auditActorOf } from '../../system-identity/authentication/audit-actor';
 import type { AuthenticatedPrincipal } from '../../system-identity/authentication/resolve-authenticated-principal';
 import { addCivilDays, boliviaDate } from '../../time/bolivia-time';
 import { runsOperations } from '../staff-access';
+import { decideHealthPause } from './decide-health-pause';
 import { HealthPauseError } from './health-pause-errors';
-import {
-  loadHealthPauseFacts,
-  type LoadedHealthPause,
-} from './load-health-pause';
-import {
-  planHealthPause,
-  type HealthPauseDates,
-  type HealthPauseOutcome,
-} from './plan-health-pause';
+import type { HealthPauseDates } from './plan-health-pause';
 import { removeHealthPause } from './remove-health-pause';
 import { applyHealthPause, type Actor } from './settle-health-pause';
 import { loadHealthPause, type StoredHealthPause } from './stored-health-pause';
@@ -30,7 +23,7 @@ const requireActor = (principal: AuthenticatedPrincipal): Actor => {
 
 const cleanNote = (note: string | null): string | null => {
   const text = note?.trim() ?? '';
-  if (text.length > 300)
+  if (text.length > 500)
     throw new HealthPauseError('health_pause_note_invalid');
   return text === '' ? null : text;
 };
@@ -45,26 +38,6 @@ const sameDates = (one: HealthPauseDates, other: HealthPauseDates): boolean =>
 const isRaceConstraint = (error: unknown): boolean =>
   error instanceof Prisma.PrismaClientKnownRequestError &&
   (error.code === 'P2039' || error.code === 'P2002');
-
-const decide = async (
-  transaction: Transaction,
-  input: {
-    clientId: string;
-    dates: HealthPauseDates;
-    current: StoredHealthPause | null;
-    now: Date;
-  },
-): Promise<{ loaded: LoadedHealthPause; outcome: HealthPauseOutcome }> => {
-  const { dates, current } = input;
-  const since =
-    current !== null && current.startsOn < dates.startsOn
-      ? current.startsOn
-      : dates.startsOn;
-  const loaded = await loadHealthPauseFacts(transaction, { ...input, since });
-  const outcome = planHealthPause(loaded.facts, dates, current ?? undefined);
-  if (!outcome.allowed) throw new HealthPauseError(outcome.code);
-  return { loaded, outcome };
-};
 
 export const createHealthPauseCommands = (
   prisma: PrismaClient,
@@ -147,7 +120,7 @@ export const createHealthPauseCommands = (
       }
       const now = dependencies.now();
       const dates = { startsOn: command.startsOn, endsOn: command.endsOn };
-      const { loaded, outcome } = await decide(transaction, {
+      const { loaded, outcome } = await decideHealthPause(transaction, {
         clientId: command.clientId,
         dates,
         current: null,
@@ -170,7 +143,7 @@ export const createHealthPauseCommands = (
         current: null,
         loaded,
         outcome,
-        tellClient: true,
+        tell: { client: true, administrators: true },
         actor,
         now,
       });
@@ -187,7 +160,7 @@ export const createHealthPauseCommands = (
     now: Date,
   ): Promise<void> => {
     const { note, ...dates } = next;
-    const { loaded, outcome } = await decide(transaction, {
+    const { loaded, outcome } = await decideHealthPause(transaction, {
       clientId: current.clientId,
       dates,
       current,
@@ -208,8 +181,11 @@ export const createHealthPauseCommands = (
       current,
       loaded,
       outcome,
-      // A new note is the studio's own business.
-      tellClient: !sameDates(current, dates),
+      // Her notice says the last day; a new note is told to nobody.
+      tell: {
+        client: current.endsOn.getTime() !== dates.endsOn.getTime(),
+        administrators: !sameDates(current, dates),
+      },
       actor,
       now,
     });

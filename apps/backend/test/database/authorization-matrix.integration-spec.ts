@@ -7,6 +7,7 @@ import type { App } from 'supertest/types';
 import { configureApplication } from '../../src/http/configure-application';
 import { authenticationTokens } from '../../src/system-identity/security/authentication-token-service';
 import { freezeAuthorizationRows } from './freeze-authorization';
+import { healthPauseAuthorizationRows } from './health-pause-authorization';
 import {
   authorizationMatrix,
   concretePath,
@@ -33,6 +34,7 @@ type Method = (typeof methods)[number];
 const matrix = {
   ...authorizationMatrix,
   ...freezeAuthorizationRows(),
+  ...healthPauseAuthorizationRows(),
 };
 
 // IDN-009 / ADR-0102 / ADR-0108: the authorization matrix over the whole API, booted on

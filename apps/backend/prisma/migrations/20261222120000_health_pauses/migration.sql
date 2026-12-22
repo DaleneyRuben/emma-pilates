@@ -136,7 +136,7 @@ ALTER TABLE "booking"."health_pauses"
   ADD CONSTRAINT "health_pauses_version_check" CHECK ("version" >= 1),
   ADD CONSTRAINT "health_pauses_note_check" CHECK (
       "note" IS NULL
-      OR (char_length("note") BETWEEN 1 AND 300 AND "note" = btrim("note"))
+      OR (char_length("note") BETWEEN 1 AND 500 AND "note" = btrim("note"))
   );
 
 -- One Client's live pauses never cross, whoever grants them and however many

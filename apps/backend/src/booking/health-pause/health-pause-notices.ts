@@ -90,7 +90,9 @@ export const administratorNotice = (
   }
 };
 
-/** The Client always hears; the Administrators, when a Coordinator did it. */
+export type HealthPauseAudience = { client: boolean; administrators: boolean };
+
+/** The Administrators hear only when a Coordinator did it. */
 export const recordHealthPauseNotices = async (
   transaction: Transaction,
   recordNotification: NotificationRecorder,
@@ -102,17 +104,18 @@ export const recordHealthPauseNotices = async (
       subscriptionId: string;
       version: number;
     };
+    tell: HealthPauseAudience;
     actor: { accountId: string; role: StaffRole | null };
     now: Date;
   },
 ): Promise<void> => {
-  const { event, pause, actor, now } = input;
+  const { event, pause, tell, actor, now } = input;
   const businessEventKey = `plan-pause:${pause.id}:${pause.version}`;
   const client = await transaction.client.findUniqueOrThrow({
     where: { id: pause.clientId },
     select: { name: true, account: { select: { id: true } } },
   });
-  if (client.account !== null) {
+  if (tell.client && client.account !== null) {
     await recordNotification(transaction, {
       ...clientNotice(event, pause, boliviaDate(now)),
       accountId: client.account.id,
@@ -122,7 +125,7 @@ export const recordHealthPauseNotices = async (
       occurredAt: now,
     });
   }
-  if (actor.role !== StaffRole.COORDINATOR) return;
+  if (!tell.administrators || actor.role !== StaffRole.COORDINATOR) return;
   const coordinator = await transaction.staffMember.findFirstOrThrow({
     where: { account: { id: actor.accountId } },
     select: { name: true },

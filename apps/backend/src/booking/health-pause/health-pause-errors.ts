@@ -12,7 +12,7 @@ export type HealthPauseErrorCode =
 // Spanish: the web and the Staff app may show the detail as it comes.
 const problems: Record<HealthPauseErrorCode, [status: number, text: string]> = {
   health_pause_dates_invalid: [400, 'Revisa las fechas de la pausa.'],
-  health_pause_note_invalid: [400, 'La nota tiene como máximo 300 letras.'],
+  health_pause_note_invalid: [400, 'La nota tiene como máximo 500 letras.'],
   health_pause_access_denied: [403, 'No tienes permiso para esto.'],
   health_pause_client_not_found: [404, 'No encontramos a esta clienta.'],
   health_pause_not_found: [404, 'Esta pausa ya no existe.'],
@@ -43,8 +43,11 @@ const problems: Record<HealthPauseErrorCode, [status: number, text: string]> = {
 export class HealthPauseError extends Error {
   readonly status: number;
 
-  constructor(readonly code: HealthPauseErrorCode) {
-    super(problems[code][1]);
+  constructor(
+    readonly code: HealthPauseErrorCode,
+    detail: string = problems[code][1],
+  ) {
+    super(detail);
     this.name = 'HealthPauseError';
     this.status = problems[code][0];
   }

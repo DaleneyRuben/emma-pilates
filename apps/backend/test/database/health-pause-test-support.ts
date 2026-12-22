@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { createHealthPauseCommands } from '../../src/booking/health-pause/prisma-health-pause';
+import { createHealthPauses } from '../../src/booking/health-pause/health-pauses';
 import { HealthPauseError } from '../../src/booking/health-pause/health-pause-errors';
 import { recordNotification } from '../../src/notifications/prisma-notification-store';
 import {
@@ -45,7 +45,7 @@ export const startHealthPauseWorld = async () => {
   });
 
   const pauses = (now: Date = today) =>
-    createHealthPauseCommands(prisma, { now: () => now, recordNotification });
+    createHealthPauses(prisma, { now: () => now, recordNotification });
 
   /** A confirmed cash sale and its plan, with these dates and classes. */
   const sell = async (

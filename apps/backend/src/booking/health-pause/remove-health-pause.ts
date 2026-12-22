@@ -87,7 +87,7 @@ export const removeHealthPause = async (
     loaded,
     planDates,
     returns,
-    tellClient: true,
+    tell: { client: true, administrators: true },
     actor,
     now,
   });

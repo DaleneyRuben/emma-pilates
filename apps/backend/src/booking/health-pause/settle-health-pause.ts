@@ -4,6 +4,7 @@ import type { NotificationRecorder } from '../../notifications/prisma-notificati
 import type { AuditActor } from '../../system-identity/authentication/audit-actor';
 import { promoteWaitlistInTransaction } from '../commands/waitlist-promotion';
 import { closeWaitlistInsideFreeze } from '../payments/freeze-approval';
+import { planDatesAfter } from './decide-health-pause';
 import { countClassesAgain, returnClasses } from './apply-health-pause-classes';
 import { applyFreezeEffects } from './apply-health-pause-freezes';
 import {
@@ -13,6 +14,7 @@ import {
 } from './apply-health-pause-plans';
 import {
   recordHealthPauseNotices,
+  type HealthPauseAudience,
   type HealthPauseEvent,
 } from './health-pause-notices';
 import type { LoadedHealthPause } from './load-health-pause';
@@ -47,7 +49,7 @@ export const settleHealthPause = async (
     loaded: LoadedHealthPause;
     planDates: PlanDates;
     returns: readonly HealthPauseReturn[];
-    tellClient: boolean;
+    tell: HealthPauseAudience;
     actor: Actor;
     now: Date;
   },
@@ -109,14 +111,13 @@ export const settleHealthPause = async (
       },
     },
   });
-  if (input.tellClient) {
-    await recordHealthPauseNotices(transaction, recordNotification, {
-      event,
-      pause,
-      actor: actor.audit,
-      now,
-    });
-  }
+  await recordHealthPauseNotices(transaction, recordNotification, {
+    event,
+    pause,
+    tell: input.tell,
+    actor: actor.audit,
+    now,
+  });
   // Last, so the seats she leaves are offered with the pause in place.
   const already = new Set(
     (current?.returnedClasses ?? []).map((item) => item.bookingId),
@@ -145,23 +146,13 @@ export const applyHealthPause = async (
     current: StoredHealthPause | null;
     loaded: LoadedHealthPause;
     outcome: HealthPauseOutcome;
-    tellClient: boolean;
+    tell: HealthPauseAudience;
     actor: Actor;
     now: Date;
   },
 ): Promise<void> => {
   const { pause, current, loaded, outcome, actor, now } = input;
-  const target = loaded.facts.plans.find(
-    (plan) => plan.id === outcome.subscriptionId,
-  )!;
-  const planDates: PlanDates = new Map<string, HealthPauseDates>([
-    ...loaded.facts.plans.map((plan) => [plan.id, plan] as const),
-    ...outcome.movedPlans.map((plan) => [plan.id, plan] as const),
-    [
-      target.id,
-      { startsOn: target.startsOn, endsOn: outcome.planEndsOn },
-    ] as const,
-  ]);
+  const planDates = planDatesAfter(loaded, outcome);
   await writePlanDates(transaction, loaded, planDates, now);
   await writeSaleMoves(transaction, loaded, outcome.movedSales, {
     pauseId: pause.id,
