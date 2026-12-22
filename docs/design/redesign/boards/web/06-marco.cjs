@@ -66,7 +66,7 @@ const noPermission = S.error({ icon: 'lock', text: 'No tienes permiso para ver e
 const card = (kids) => P.card(kids, 'padding:24px 16px');
 
 // --- the phone's «Más» page ---------------------------------------------------------------------------------------------------------
-const MORE = [['Horario', [['clock', 'Nutrición', 'nutricion']]], ['Clientas', [['users', 'Para contactar', 'contactar', '5'], ['snow', 'Pausas', 'congelamientos']]],
+const MORE = [['Horario', [['clock', 'Nutrición', 'nutricion']]], ['Clientas', [['users', 'Para contactar', 'contactar', '5'], ['pausa', 'Pausas', 'congelamientos']]],
   ['Promociones', [['gift', 'Carrusel', 'promos'], ['star', 'Clases de campaña', 'campana'], ['heart', 'Referidos', 'referidos']]], ['Comentarios', [['chat', 'Comentarios', 'comentarios']]],
   ['Dinero', [['lock', 'Caja', 'caja'], ['doc', 'Sueldos', 'sueldos'], ['money', 'Gastos', 'gastos']]], ['Estudio', [['users', 'Personal', 'personal'], ['box', 'Insumos', 'insumos', '2'], ['tool', 'Equipos', 'equipos']]],
   ['Informes', [['chart', 'El mes', 'informes'], ['money', 'Dinero', 'informes-dinero'], ['star', 'Simulador', 'simulador']]],

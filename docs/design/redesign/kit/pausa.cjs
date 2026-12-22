@@ -1,5 +1,5 @@
 // Follow-up 346 (owner, 2026-12-22): the word «Congelamiento» leaves everything people read; it is a «Pausa» now.
-// Words only. `pausar(html, file)` rewrites the texts, titles and accessibility labels of one board and never its links or file
+// Words and one icon. `pausar(html, file)` rewrites the texts, titles and accessibility labels of one board and never its links or file
 // names, which keep «congelar». It throws when a text with the old word is left, so a new board cannot bring it back.
 const VIEJA = /congel/i;
 
@@ -53,16 +53,34 @@ const GENERO = [
   [/^staff\/phone\/E-D09a/, [[/recházalo y pide uno/, 'recházala y pide una']]],
   [/^staff\/phone\/E-F07a/, [[/y retirado por la clienta/, 'y una pausa retirada por la clienta'], [/retirado por la clienta/, 'retirada por la clienta']]],
 ];
+// 346, question 0 (owner, 2026-12-22): a plan held by an observed payment is not a pause, its days keep running. Only these boards.
+const PAGO = [
+  [/^client\/phone\/(C02n|C02n2|C04p|C12s|C19j)-/, [
+    [/^Tu plan está en pausa$/, 'Tienes un pago por regularizar'],
+    [/^En pausa$/, 'Pago por regularizar'],
+    [/^Tu plan sigue en pausa hasta que el estudio lo confirme\.$/, 'Podrás reservar cuando el estudio lo confirme.'],
+    [/^Tu plan (.+) quedó en pausa\.$/, 'Regulariza el pago de tu plan $1 para reservar.'],
+    [/regularización en revisión, sigue en pausa/, 'pago regularizado, en revisión'],
+    [/(· )(plan )?en pausa/, '$1pago por regularizar'],
+  ]],
+  [/^staff\/phone\/E-D06d/, [[/^El plan de (.+) queda en pausa\.$/, '$1 no podrá reservar hasta regularizar su pago.']]],
+];
+// 346, open point B (owner, 2026-12-22): two bars in a circle, instead of the snowflake and of the sun of «Mi plan». In the apps it is
+// the new glyph `circlePause`, drawn with the circle of `clock`; in the web, `CirclePause` of lucide-react.
+const PAUSA = '<circle cx="12" cy="12" r="8.500"/><path d="M10 9v6M14 9v6"/>';
+const COPO = /M12 3v18M4\.2(00)? 7\.5/, SOL = /M12 3\.500v2M12 18\.500v2/;
+const iconos = (html, file) => html.replace(/(<svg[^>]*>)([\s\S]*?)(<\/svg>)/g, (all, open, inner, close) =>
+  COPO.test(inner) || (SOL.test(inner) && /^client\/(phone\/C12|tablet\/12T)/.test(file)) ? open + PAUSA + close : all);
 
 const cambiar = (text, file) => {
   let t = text;
   if (VIEJA.test(t)) for (const [from, to] of TEXTOS) t = t.replace(from, to);
-  for (const [boards, words] of GENERO) if (boards.test(file)) for (const [from, to] of words) t = t.replace(from, to);
+  for (const [boards, words] of [...GENERO, ...PAGO]) if (boards.test(file)) for (const [from, to] of words) t = t.replace(from, to);
   if (VIEJA.test(t)) throw new Error(`${file}: «${t}» still says the old word`);
   return t;
 };
-const pausar = (html, file) => html
+const pausar = (html, file) => iconos(html, file)
   .replace(/>([^<>]+)(?=<)/g, (m, t) => { const core = t.trim(); return core ? `>${t.replace(core, () => cambiar(core, file))}` : m; })
   .replace(/\b(aria-label|title|alt|placeholder)="([^"]*)"/g, (_, k, v) => `${k}="${cambiar(v, file)}"`);
 
-module.exports = { pausar, cambiar };
+module.exports = { pausar, cambiar, PAUSA };
