@@ -79,6 +79,7 @@ async function pressDay(
 describe("Pausar plan", () => {
   afterEach(async () => {
     await cleanup();
+    jest.restoreAllMocks();
     clearMobileQueryCache();
   });
 
@@ -179,7 +180,7 @@ describe("Pausar plan", () => {
       ),
     ).toBeOnTheScreen();
     // Round 2 C12i9: the reason already names the date, so the hint does not,
-    // and the rules line goes (C12i3, C12i4 too).
+    // and the rules line goes (C12i3 too).
     expect(screen.getByText("Toca el último día.")).toBeOnTheScreen();
     expect(screen.queryByTestId("freeze-rules")).toBeNull();
     expect(screen.queryByText("16 días")).toBeNull();
@@ -209,7 +210,6 @@ describe("Pausar plan", () => {
         "Tus reservas de esos días se cancelan y vuelven a tu plan. También las de tu próximo plan, si caen antes de su nueva fecha.",
       ),
     ).toBeOnTheScreen();
-    jest.restoreAllMocks();
   });
 
   it("offers the 15 days with a next plan an older server does not move", async () => {

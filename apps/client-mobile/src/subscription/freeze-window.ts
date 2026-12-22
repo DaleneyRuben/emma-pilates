@@ -1,4 +1,4 @@
-import { formatListDate } from "@pilates/api-contracts";
+import { type ClientSubscriptionDto, formatListDate } from "@pilates/api-contracts";
 import { addCivilDays, boliviaCivilDate } from "@pilates/mobile-core";
 
 // Walkthrough finding 51: the Freeze rules of booking ADR-0010 and the
@@ -86,15 +86,15 @@ export function freezeSummary(termEndsOn: string, start: string, end: string): F
   };
 }
 
+/** What the server says of the plan after this one. */
+export type QueuedPlan = Pick<ClientSubscriptionDto, "freezeMovesNextPlan" | "queuedPlanStartsOn">;
+
 /** When her next plan starts, before and after the pause. */
 export type MovedNextPlan = { startsOn: string; startsOnAfter: string };
 
 /** Follow-up 348: where the days she chose take her next plan; null when nothing moves. */
 export function movedNextPlan(
-  {
-    freezeMovesNextPlan,
-    queuedPlanStartsOn,
-  }: { freezeMovesNextPlan?: boolean; queuedPlanStartsOn?: string },
+  { freezeMovesNextPlan, queuedPlanStartsOn }: QueuedPlan,
   days: number,
 ): MovedNextPlan | null {
   if (freezeMovesNextPlan !== true || queuedPlanStartsOn === undefined) return null;

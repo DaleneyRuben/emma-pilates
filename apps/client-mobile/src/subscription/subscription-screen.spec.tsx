@@ -170,7 +170,7 @@ describe("Refreshed Mi plan (Client 12)", () => {
       },
     });
 
-    // Round 2 C12h: the notice names it, so the «Siguiente plan» row goes.
+    // C12n: the notice names it, so the «Siguiente plan» row goes.
     expect(screen.getByText("Tu próximo plan empieza el vie 25 sept.")).toBeOnTheScreen();
     expect(screen.getByText("Paquete de 8 clases · ya está pagado.")).toBeOnTheScreen();
     expect(screen.queryByText("Siguiente plan")).toBeNull();

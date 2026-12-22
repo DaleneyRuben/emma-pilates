@@ -202,7 +202,7 @@ export function FreezePlanScreen() {
     ...(reason.trim().length === 0 ? ["Motivo"] : []),
   ];
 
-  // Follow-up 337k (owner, Option A; C12j–C12j3): when she cannot freeze,
+  // Follow-up 337k (owner, Option A; C12j, C12j2): when she cannot freeze,
   // one neutral line says why and nothing else; the form would be dead.
   if (!open) {
     return (
@@ -224,7 +224,7 @@ export function FreezePlanScreen() {
           {attempted ? <FormErrorSummary fields={missing} /> : null}
           {/* Redesign C12i1: the rules as an informative line, led by the info glyph;
               it goes once the range is chosen (C12i, C12i6) or a reason says the
-              rule (C12i3, C12i4, C12i9). The plan's end keeps it (C12i8). */}
+              rule (C12i3, C12i9). The plan's end keeps it (C12i8). */}
           {summary !== null || (why !== null && why !== window.endReason) ? null : (
             <NoticeRow
               icon="info"

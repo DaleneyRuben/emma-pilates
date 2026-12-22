@@ -15,7 +15,15 @@ import { useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { useClientFetcher } from "../client-fetcher";
-import { dayMonth, freezeRange, freezeSummary } from "./freeze-window";
+import {
+  dayMonth,
+  freezeRange,
+  freezeSummary,
+  type MovedNextPlan,
+  movedNextPlan,
+  type QueuedPlan,
+} from "./freeze-window";
+import { NextPlanLine } from "./subscription-actions";
 
 type CardState = "requested" | "approved" | "running" | "refused";
 
@@ -41,6 +49,21 @@ export function freezeCardState(freeze: ClientFreezeDto, today: string): CardSta
 }
 
 /**
+ * Where the pause takes her next plan. In review it is worked out; once
+ * approved only the server knows, since she may have bought it afterwards.
+ */
+function nextPlanOf(
+  { nextPlanStartsOn, nextPlanStartsOnAfter }: ClientFreezeDto,
+  state: CardState,
+  queued: QueuedPlan,
+  days: number,
+): MovedNextPlan | null {
+  if (state === "requested") return movedNextPlan(queued, days);
+  if (nextPlanStartsOn === undefined || nextPlanStartsOnAfter === undefined) return null;
+  return { startsOn: nextPlanStartsOn, startsOnAfter: nextPlanStartsOnAfter };
+}
+
+/**
  * Walkthrough findings 51 and 53 (follow-up 259 A, Rosa Emma C12c–f): the
  * Freeze between lines with its icon on a disc, its state, dates, days and plan end.
  * A request in review can be withdrawn (owner, 2026-11-08).
@@ -49,6 +72,7 @@ export function FreezeCard({
   freeze,
   onWithdrawn,
   planEndsOn,
+  queued,
   state,
 }: {
   freeze: ClientFreezeDto;
@@ -57,6 +81,8 @@ export function FreezeCard({
   onWithdrawn: (withdrawn: boolean, notice?: string) => void;
   /** The plan's stored end: already moved once a Freeze is approved. */
   planEndsOn: string;
+  /** The next plan as it stands, which a request in review would move. */
+  queued: QueuedPlan;
   state: CardState;
 }) {
   const fetcher = useClientFetcher();
@@ -67,6 +93,7 @@ export function FreezeCard({
   const summary = freezeSummary(planEndsOn, freeze.startsOn, freeze.endsOn);
   const range = freezeRange(freeze.startsOn, freeze.endsOn);
   const tag = tags[state];
+  const nextPlan = nextPlanOf(freeze, state, queued, summary.frozenDays);
 
   const withdraw = async () => {
     setBusy(true);
@@ -171,6 +198,9 @@ export function FreezeCard({
                 </Text>
               </View>
             ))}
+            {nextPlan === null ? null : (
+              <NextPlanLine asked={state === "requested"} nextPlan={nextPlan} />
+            )}
             {content.note === null ? null : (
               <Text style={styles.detailNote} variant="secundario">
                 {content.note}

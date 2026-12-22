@@ -228,45 +228,58 @@ describe("Mi plan with a Freeze", () => {
     const dates = { startsOn: first, endsOn: addCivilDays(first, 6) };
     const nextPlanStartsOn = addCivilDays(termEndsOn, 1);
     const nextPlanStartsOnAfter = addCivilDays(termEndsOn, 8);
+    // The server only says it once approved; in review it is the queued start plus the days.
+    const moved =
+      state === "requested"
+        ? { freeze: {}, queuedPlanStartsOn: nextPlanStartsOn, freezeMovesNextPlan: true }
+        : { freeze: { nextPlanStartsOn, nextPlanStartsOnAfter } };
     const screen = await openMiPlan({
       "/api/v1/clients/current/subscription": () =>
         jsonResponse(
           view({
             canRequestFreeze: false,
-            freeze: { id: "freeze-1", state, ...dates, nextPlanStartsOn, nextPlanStartsOnAfter },
+            ...moved,
+            freeze: { id: "freeze-1", state, ...dates, ...moved.freeze },
           }),
         ),
     });
     await openFreezeRow(screen);
 
     const card = within(screen.getByTestId("freeze-card"));
-    expect(card.getByText(end)).toBeOnTheScreen();
-    expect(card.getByText(`${words} ${dayMonth(nextPlanStartsOnAfter)}`)).toBeOnTheScreen();
-    expect(card.getByText(`Antes, el ${dayMonth(nextPlanStartsOn)}`)).toBeOnTheScreen();
+    const texts = card.getAllByText(/./).map((node) => node.props.children);
+    const at = texts.indexOf(end);
+    // Under the plan's new end and before the note.
+    expect(texts.slice(at + 2, at + 4)).toEqual([
+      `${words} ${dayMonth(nextPlanStartsOnAfter)}`,
+      `Antes, el ${dayMonth(nextPlanStartsOn)}`,
+    ]);
   });
 
-  it("says nothing of a next plan the pause did not move", async () => {
-    const screen = await openMiPlan({
-      "/api/v1/clients/current/subscription": () =>
-        jsonResponse(
-          view({
-            canRequestFreeze: false,
-            queuedPlanStartsOn: addCivilDays(termEndsOn, 1),
-            freezeMovesNextPlan: true,
-            freeze: {
-              id: "freeze-1",
-              state: "approved",
-              startsOn: addCivilDays(today, 2),
-              endsOn: addCivilDays(today, 8),
-            },
-          }),
-        ),
-    });
-    await openFreezeRow(screen);
+  it.each(["approved", "refused"])(
+    "says nothing of a next plan a %s pause did not move",
+    async (state) => {
+      const screen = await openMiPlan({
+        "/api/v1/clients/current/subscription": () =>
+          jsonResponse(
+            view({
+              canRequestFreeze: false,
+              queuedPlanStartsOn: addCivilDays(termEndsOn, 1),
+              freezeMovesNextPlan: true,
+              freeze: {
+                id: "freeze-1",
+                state,
+                startsOn: addCivilDays(today, 2),
+                endsOn: addCivilDays(today, 8),
+              },
+            }),
+          ),
+      });
+      await openFreezeRow(screen);
 
-    expect(screen.getByText("Ahora vence el")).toBeOnTheScreen();
-    expect(screen.queryByText(/^Tu próximo plan/)).toBeNull();
-  });
+      expect(screen.getByText("7 días")).toBeOnTheScreen();
+      expect(screen.queryByText(/^Tu próximo plan/)).toBeNull();
+    },
+  );
 
   it("offers the pause when the next plan starts the day after (C12h3)", async () => {
     const screen = await openMiPlan({
