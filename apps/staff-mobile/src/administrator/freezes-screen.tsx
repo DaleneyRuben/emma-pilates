@@ -20,7 +20,7 @@ import {
 import { useNavigation } from "@react-navigation/native";
 import { StyleSheet } from "react-native";
 
-import { HealthPauseDetailScreen } from "../health-pause/health-pause-detail-screen";
+import { PauseDetailPanel } from "../health-pause/pause-detail-panel";
 import type { HealthPauseDetailParams } from "../navigation/staff-route-params";
 import { bodyScroll, RowCard } from "../ui/card-pieces";
 import { useStaffFetcher } from "../staff-fetcher";
@@ -158,16 +158,16 @@ export function FreezesScreen({ route }: { route?: { params?: { notice?: string 
       <Screen style={styles.screen}>
         <ListDetail
           detail={
-            <DetailPanel onClose={panel.close}>
-              {chosenHealth === null ? (
+            chosenHealth === null ? (
+              <DetailPanel onClose={panel.close}>
                 <ReviewFreezeScreen
                   key={panel.chosenId}
                   route={{ params: { freezeId: panel.chosenId } }}
                 />
-              ) : (
-                <HealthPauseDetailScreen key={panel.chosenId} route={{ params: chosenHealth }} />
-              )}
-            </DetailPanel>
+              </DetailPanel>
+            ) : (
+              <PauseDetailPanel key={panel.chosenId} onClose={panel.close} params={chosenHealth} />
+            )
           }
           list={
             <>

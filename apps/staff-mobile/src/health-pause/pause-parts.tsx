@@ -9,7 +9,7 @@ import {
   Text,
   useInDetailPanel,
 } from "@pilates/mobile-core";
-import type { ReactNode } from "react";
+import { createContext, type ReactNode, useContext } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { useInClientPanel } from "../assistant/assistant-workspace";
@@ -83,13 +83,19 @@ export function PauseError({ children }: { children: string | null }) {
   return <NoticeRow bordered danger message={children} testID="health-pause-error" />;
 }
 
+const BesideListContext = createContext(false);
+/** Set around the steps drawn beside the Pausas list, which keep their way back. */
+export const BesideList = BesideListContext.Provider;
+
 /**
  * A step of the pause: it fills the panel beside the search or the list
  * (E-C18T, E-D45T); alone on a tablet it keeps a phone-like column.
  */
 export function PauseStep({ children, overlay }: { children: ReactNode; overlay?: ReactNode }) {
   const tablet = useIsTablet();
-  const beside = [useInClientPanel(), useInDetailPanel()].includes(true);
+  const beside = [useInClientPanel(), useInDetailPanel(), useContext(BesideListContext)].includes(
+    true,
+  );
   return (
     <Screen style={styles.screen}>
       <FootColumn style={[styles.column, tablet && !beside && styles.alone]}>{children}</FootColumn>
