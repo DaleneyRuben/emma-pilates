@@ -1,10 +1,7 @@
 import type { Prisma } from '../../generated/prisma/client';
 import { AuditActorKind, AuditOutcome } from '../../generated/prisma/client';
-import type { NotificationRecorder } from '../../notifications/prisma-notification-store';
 import type { AuditActor } from '../../system-identity/authentication/audit-actor';
 import { addCivilDays, boliviaDate } from '../../time/bolivia-time';
-import { promoteWaitlistInTransaction } from '../commands/waitlist-promotion';
-import { returnClasses } from './apply-health-pause-classes';
 import { applyFreezeEffects } from './apply-health-pause-freezes';
 import { writePlanDates, writeSaleMoves } from './apply-health-pause-plans';
 import { planDatesAfter } from './decide-health-pause';
@@ -12,12 +9,7 @@ import {
   loadHealthPauseFacts,
   type LoadedHealthPause,
 } from './load-health-pause';
-import { HealthPauseError } from './health-pause-errors';
-import {
-  leavesPauseOutside,
-  planHealthPause,
-  planHealthPauseRemoval,
-} from './plan-health-pause';
+import { planHealthPause } from './plan-health-pause';
 import { pauseAuditAction } from './pause-audit-action';
 import { withoutHealthPause } from './without-health-pause';
 import { loadHealthPause, type StoredHealthPause } from './stored-health-pause';
@@ -62,7 +54,6 @@ const withoutTheRest = (
  */
 export const endHealthPausesOfVoidedPlan = async (
   transaction: Transaction,
-  recordNotification: NotificationRecorder,
   input: {
     clientId: string;
     subscriptionId: string;
@@ -106,20 +97,6 @@ export const endHealthPausesOfVoidedPlan = async (
     }
     await writePlanDates(transaction, loaded, planDates, now);
     await writeSaleMoves(transaction, loaded, sales, { pauseId: id, current });
-    const uncovered = planHealthPauseRemoval({
-      now,
-      classes: loaded.facts.classes,
-      plans: loaded.facts.plans.map((plan) => ({
-        ...plan,
-        ...planDates.get(plan.id),
-      })),
-    }).filter((item) => item.subscriptionId !== subscriptionId);
-    await returnClasses(transaction, uncovered, current, {
-      pauseId: id,
-      clientId,
-      accountId: actor.accountId,
-      now,
-    });
     const event = started ? 'ended' : 'removed';
     await transaction.healthPauseChange.create({
       data: {
@@ -150,40 +127,6 @@ export const endHealthPausesOfVoidedPlan = async (
         metadata: { subscriptionId, voided: true },
       },
     });
-    for (const item of uncovered) {
-      await promoteWaitlistInTransaction(
-        transaction,
-        loaded.sessionOf.get(item.bookingId)!,
-        { now: () => now, recordNotification },
-      );
-    }
   }
   return live.length > 0;
-};
-
-/**
- * Once everything came back: a pause on a plan after the voided one must not
- * be left on days that plan no longer has. The voided plan's own go with it.
- */
-export const refusePausesLeftOutside = async (
-  transaction: Transaction,
-  input: { clientId: string; subscriptionId: string; now: Date },
-): Promise<void> => {
-  const { facts, stored } = await loadHealthPauseFacts(transaction, {
-    clientId: input.clientId,
-    since: boliviaDate(input.now),
-    now: input.now,
-    current: null,
-  });
-  if (
-    leavesPauseOutside(
-      facts.otherPauses.filter(
-        (pause) => pause.subscriptionId !== input.subscriptionId,
-      ),
-      stored,
-      stored.get(input.subscriptionId)!.startsOn,
-    )
-  ) {
-    throw new HealthPauseError('health_pause_other_outside_plan');
-  }
 };

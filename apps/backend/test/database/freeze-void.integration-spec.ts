@@ -190,4 +190,23 @@ describe('voiding the sale of a frozen plan', () => {
 
     await expect(nextOf(client)).resolves.toBe('2026-10-03 → 2026-11-03');
   });
+
+  it('keeps a class the next plan covers once everything came back', async () => {
+    const { client, plan, next } = await twoPlans('Clase que se queda');
+    await approve(client, plan, '2026-09-22', '2026-09-28');
+    const now = at('2026-09-23');
+    // Cuts the Freeze to the 25th: the next plan starts on 6 October.
+    await world.grant(client.clientId, '2026-09-26', '2026-09-26', { now });
+    const { id: bookingId } = await world.book(next, '2026-10-06');
+
+    await voidSale(plan, at('2026-09-24'));
+
+    await expect(nextOf(client)).resolves.toBe('2026-10-03 → 2026-11-01');
+    await expect(
+      world.prisma.booking.findUniqueOrThrow({
+        where: { id: bookingId },
+        select: { state: true },
+      }),
+    ).resolves.toEqual({ state: 'BOOKED' });
+  });
 });

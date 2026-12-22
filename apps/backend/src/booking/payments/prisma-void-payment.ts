@@ -16,12 +16,8 @@ import {
   recordNotification as defaultNotificationRecorder,
   type NotificationRecorder,
 } from '../../notifications/prisma-notification-store';
-import {
-  endHealthPausesOfVoidedPlan,
-  refusePausesLeftOutside,
-} from '../health-pause/end-with-voided-plan';
 import { addCivilDays, boliviaDate } from '../../time/bolivia-time';
-import { endFreezeOfVoidedPlan } from './end-freeze-with-voided-plan';
+import { endPausesOfVoidedPlan } from './end-pauses-with-voided-plan';
 import { VoidSaleError, type VoidedSale } from './void-sale';
 import { reverseWhatTheSaleGranted } from './void-reversals';
 
@@ -90,19 +86,7 @@ export const createPrismaVoidPayment = (
       actor: input.actor,
       now: input.now,
     };
-    const endedPause = await endHealthPausesOfVoidedPlan(
-      transaction,
-      recordNotification,
-      voided,
-    );
-    const endedFreeze = await endFreezeOfVoidedPlan(
-      transaction,
-      recordNotification,
-      voided,
-    );
-    if (endedPause || endedFreeze) {
-      await refusePausesLeftOutside(transaction, voided);
-    }
+    await endPausesOfVoidedPlan(transaction, recordNotification, voided);
     const endsOn = addCivilDays(boliviaDate(input.now), -1);
     await transaction.payment.update({
       where: { id: payment.id },
