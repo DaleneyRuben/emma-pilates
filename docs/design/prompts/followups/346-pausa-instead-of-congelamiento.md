@@ -1,0 +1,57 @@
+# Follow-up 346: «Pausa» instead of «Congelamiento»
+
+Targets: the 200 boards of `design/client/`, `design/staff/` and `design/web/` that named a freeze, and the paused plan card of `design/system/catalogo-1-7-0/`.
+
+Written 2026-12-22. The owner decided that day that «Congelamiento» becomes «Pausa» in release 1.7.0. The health pause of the same release is a separate step and is not drawn here.
+
+**Status: waiting for the owner's approval.** No app, web or backend code changes before it.
+
+## What changes
+
+Only the words people read, including the labels a screen reader says and the titles of the boards.
+
+| Before | Now |
+|---|---|
+| Congelar plan | Pausar plan |
+| Congelamiento, Congelamientos | Pausa, Pausas |
+| Congelado, Plan congelado | En pausa, Plan en pausa |
+| Congelado hasta el dom 29 nov | En pausa hasta el dom 29 nov |
+| Pedir otro congelamiento | Pedir otra pausa |
+| Pide congelar del lun 14 al dom 20 dic | Pide pausar del lun 14 al dom 20 dic |
+| Ya usó su congelamiento | Ya usó su pausa |
+
+Words that agreed with «congelamiento» change too, because «pausa» is feminine: «Aprobado» → «Aprobada», «No aprobado» → «No aprobada», «Decididos» → «Decididas», «Pedidos desde la app» → «Pedidas desde la app», «Recházalo y pide uno» → «Recházala y pide una».
+
+## What stays
+
+- Rules, behaviour and layout.
+- The names of the board files, which still say `congelar`, `congelado` or `congelamiento`, so links and the coverage tables keep working.
+- Code names, API codes, routes and the database: `freeze`.
+- The snowflake icon (open point B).
+- `design/system/marca-344/`, which is the history of an earlier approval.
+
+## How the boards are made
+
+- Apps: `kit/pausa.cjs` changes the words when `kit/marca.cjs` writes each board. It touches text and spoken labels, never links, and stops with an error if «congel» is left in a text.
+- Web: the words changed in the board sources `boards/web/{00-piezas,06-marco,10-inicio,30-clientas}.cjs`.
+- Catalogue: `kit/catalogo-1-7-0.cjs`. Only the paused plan card and its image were exported again.
+
+## Checks
+
+- Before the change, the generators drew the same boards that `design/` holds, byte for byte.
+- After it, 200 boards differ, and only in texts, titles and spoken labels.
+- Layout of the 200 boards measured before and after: 7 get one line shorter, none overflows.
+- `kit/revisar-1-7-0.cjs` on the 107 app boards: 0 faults.
+- No «congel» left in the texts of `design/`, apart from the history folder and the board path quoted in the catalogue.
+
+## Sizes
+
+Phone and tablet, portrait and landscape, iPad and Android, and the web on the computer and the phone: every size that named a freeze changed. No board was added.
+
+## Open points
+
+**A. «En pausa» already means something else.** Today the client app also says «Tu plan está en pausa» when a payment is observed, and in that case the days of the plan keep running. Board C12s now reads «En pausa» above and «Pausar plan» below. Recommendation: «Pago por regularizar» for that case.
+
+**B. The snowflake icon.** It no longer matches the word. Recommendation: the pause icon, two bars in a circle.
+
+**Release note.** A staff app still on 1.6.0 keeps sending the reason «Ya usó su congelamiento» to the client until it updates.
