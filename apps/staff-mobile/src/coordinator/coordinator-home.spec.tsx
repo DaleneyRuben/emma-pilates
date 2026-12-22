@@ -134,6 +134,11 @@ describe("the Coordinator's Inicio (E-K06)", () => {
     expect(tile(screen, "coordinator-home-freezes").getByText("1")).toBeTruthy();
     expect(tile(screen, "coordinator-home-freezes").getByText("Por aprobar")).toBeTruthy();
     expect(tile(screen, "coordinator-home-freezes").getByText("Pausas")).toBeTruthy();
+    expect(
+      tile(screen, "coordinator-home-freezes").getByTestId("glyph-circlePause", {
+        includeHiddenElements: true,
+      }),
+    ).toBeTruthy();
     // Only the pending request counts.
     expect(tile(screen, "coordinator-home-days-off").getByText("1")).toBeTruthy();
     expect(tile(screen, "coordinator-home-days-off").getByText("Por aprobar")).toBeTruthy();

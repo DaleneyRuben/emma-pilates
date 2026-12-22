@@ -158,6 +158,7 @@ describe("Mi plan, option A", () => {
     ).toBeOnTheScreen();
     // Round 2 C12d: the tag alone, without its «· …» tail.
     expect(within(row).getByText("Aprobada")).toBeOnTheScreen();
+    expect(within(row).getByTestId("glyph-circlePause", hidden)).toBeOnTheScreen();
     expect(screen.queryByText("Tus reservas de esos días volvieron a tu plan.")).toBeNull();
 
     await fireEvent.press(row);

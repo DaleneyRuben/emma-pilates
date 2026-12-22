@@ -108,6 +108,14 @@ describe("the Administrator's review and feedback notices", () => {
     });
   });
 
+  it("says a refused Freeze was «rechazada»", () => {
+    const decided = freeze("approved");
+    const review = { ...decided.review!, outcome: "rejected" as const };
+    expect(reviewLine({ ...decided, review }, now).title).toBe(
+      "Pausa de Lucía Fernández rechazada por Ana · hace 2 días",
+    );
+  });
+
   it("says a withdrawn Freeze was withdrawn, by nobody (E-F07a)", () => {
     const withdrawn = freeze("approved");
     const review = { ...withdrawn.review!, outcome: "withdrawn" as const, decidedByName: null };

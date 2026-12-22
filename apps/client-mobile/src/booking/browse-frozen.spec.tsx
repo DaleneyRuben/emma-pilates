@@ -130,7 +130,7 @@ describe("Client Reservar on a frozen day", () => {
     // «Ver mi pausa» stays inside; the day she is back is the solid
     // button under the card.
     expect(within(card).queryByTestId("browse-frozen-disc")).toBeNull();
-    expect(within(card).queryByTestId("glyph-snowflake", hidden)).toBeNull();
+    expect(within(card).queryByTestId("glyph-circlePause", hidden)).toBeNull();
     expect(within(card).getByRole("header")).toHaveStyle({
       fontFamily: textVariants["titulo-seccion"].fontFamily,
       fontSize: textVariants["titulo-seccion"].fontSize,
