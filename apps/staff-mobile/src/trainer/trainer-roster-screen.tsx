@@ -7,6 +7,7 @@ import {
   type TrainerRosterBookingDto,
 } from "@pilates/api-contracts";
 import {
+  colors,
   FootScrollView,
   formatStartTime,
   illustrations,
@@ -19,7 +20,6 @@ import {
   SmallButton,
   StateScreen,
   spacing,
-  surfaces,
   TextButton,
   usePullToRefresh,
 } from "@pilates/mobile-core";
@@ -302,7 +302,7 @@ export function TrainerRosterScreen({
   );
 }
 
-/** Audit SF-07 (E-I01T): beside Mi agenda the class stands on one white panel. */
+/** 1.7.0 E-I01T: beside Mi agenda the class stands on the ground, under one line. */
 function PanelSheet({ children, on }: { children: ReactNode; on: boolean }) {
   if (!on) return children;
   return (
@@ -320,11 +320,10 @@ const styles = StyleSheet.create({
   reportFault: { alignSelf: "center", paddingHorizontal: 0 },
   screen: { paddingHorizontal: spacing.lg },
   sheet: {
-    ...surfaces.card,
-    borderRadius: 26,
-    boxShadow: "0 10px 26px -18px rgba(147,97,93,0.6)",
+    borderColor: colors.hairline,
+    borderTopWidth: 1,
     gap: spacing.md,
-    padding: spacing.mdLg,
+    paddingVertical: spacing.mdLg,
   },
   // On a tablet the roster keeps a phone's column, so the block never stretches.
   tablet: { alignSelf: "center", maxWidth: 560, width: "100%" },
