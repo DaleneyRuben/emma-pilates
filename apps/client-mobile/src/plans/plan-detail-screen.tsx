@@ -48,7 +48,7 @@ const purchaseErrorCopy: Record<string, string> = {
   subscription_not_expired: "Tu plan actual sigue activo. Podrás comprar uno nuevo cuando venza.",
   plan_not_purchasable: "Este plan no está disponible para compra.",
   start_date_out_of_window: "Esa fecha de inicio no está disponible.",
-  future_subscription_exists: "Ya tienes un plan siguiente.",
+  future_subscription_exists: "Ya tienes un próximo plan.",
   start_date_before_booked_class: "Elige un inicio después de tu clase reservada.",
 };
 
