@@ -58,6 +58,9 @@ const chunk = <Item>(items: Item[], size: number): Item[][] =>
     items.slice(index * size, (index + 1) * size),
   );
 
+const firstSentence = (message: string): string =>
+  /^.*?\.(?= |$)/.exec(message)?.[0] ?? message;
+
 const toMessage = (
   notification: DispatchNotification,
   delivery: PendingDelivery,
@@ -65,9 +68,15 @@ const toMessage = (
 ): PushMessage => {
   const { sound, lockScreen } = presentNotification(notification.type);
   const text =
-    lockScreen === 'entry'
-      ? { title: notification.title, body: notification.message }
-      : { title: lockScreen.title, body: lockScreen.body };
+    typeof lockScreen === 'object'
+      ? { title: lockScreen.title, body: lockScreen.body }
+      : {
+          title: notification.title,
+          body:
+            lockScreen === 'entry'
+              ? notification.message
+              : firstSentence(notification.message),
+        };
 
   return {
     to: delivery.expoPushToken,

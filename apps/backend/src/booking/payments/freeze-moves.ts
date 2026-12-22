@@ -1,6 +1,6 @@
 import type { Prisma } from '../../generated/prisma/client';
 import { FreezeState } from '../../generated/prisma/client';
-import { boliviaDate } from '../../time/bolivia-time';
+import { addCivilDays, boliviaDate } from '../../time/bolivia-time';
 import {
   loadHealthPauseFacts,
   type LoadedHealthPause,
@@ -16,6 +16,11 @@ import {
   type HealthPauseDates,
   type HealthPauseReturn,
 } from '../health-pause/plan-health-pause';
+import {
+  bookingsInsideFreeze,
+  describeCancellations,
+  type FreezeCancelledBooking,
+} from './freeze-cancellations';
 import { PaymentRuleError } from './payment-errors';
 
 type Transaction = Prisma.TransactionClient;
@@ -139,7 +144,7 @@ export const refuseWhenNextPlanIsPaused = (
   if (paused) {
     throw new PaymentRuleError(
       'freeze_next_plan_paused',
-      'Su plan siguiente ya tiene una pausa. Por eso no se puede aprobar esta.',
+      'Su próximo plan ya tiene una pausa. Por eso no se puede aprobar esta.',
     );
   }
 };
@@ -181,12 +186,17 @@ export const nextPlanStartOf = ({ moves }: FreezeMoves): NextPlanStart =>
         nextPlanStartsOnAfter: civil(moves[0].after),
       };
 
-/** What a request still to decide would do to the next plan. */
-export const readNextPlanStart = async (
+export type FreezeEffects = NextPlanStart & {
+  /** Every Booking the approval cancels, in this plan or in the next one. */
+  cancelledBookings?: FreezeCancelledBooking[];
+};
+
+/** What approving a request still to decide would do, worked out the same. */
+export const readFreezeEffects = async (
   transaction: Transaction,
   freezeId: string,
   now: Date,
-): Promise<NextPlanStart> => {
+): Promise<FreezeEffects> => {
   const freeze = await transaction.freeze.findFirst({
     where: { id: freezeId, state: FreezeState.REQUESTED, deletedAt: null },
     select: {
@@ -199,15 +209,19 @@ export const readNextPlanStart = async (
   });
   if (freeze === null) return {};
   const days = daysFrom(freeze.startsOn, freeze.endsOn) + 1;
-  return nextPlanStartOf(
-    await decideFreezeMoves(transaction, {
-      clientId: freeze.clientId,
-      subscriptionId: freeze.subscriptionId,
-      freeze,
-      extendedEndsOn: new Date(
-        freeze.subscription.endsOn.getTime() + days * 86_400_000,
-      ),
-      now,
-    }),
-  );
+  const following = await decideFreezeMoves(transaction, {
+    clientId: freeze.clientId,
+    subscriptionId: freeze.subscriptionId,
+    freeze,
+    extendedEndsOn: addCivilDays(freeze.subscription.endsOn, days),
+    now,
+  });
+  const inside = await bookingsInsideFreeze(transaction, { ...freeze, now });
+  return {
+    ...nextPlanStartOf(following),
+    cancelledBookings: await describeCancellations(transaction, [
+      ...inside,
+      ...following.uncovered,
+    ]),
+  };
 };

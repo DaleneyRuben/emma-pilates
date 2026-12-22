@@ -5,6 +5,7 @@
  * OpenAPI spec version: 1.0.0
  */
 import type { ClientPhotoDto } from "./clientPhotoDto";
+import type { FreezeCancelledBookingDto } from "./freezeCancelledBookingDto";
 import type { FreezeReviewDtoKind } from "./freezeReviewDtoKind";
 import type { FreezeReviewDtoState } from "./freezeReviewDtoState";
 
@@ -41,6 +42,8 @@ export interface FreezeReviewDto {
   nextPlanStartsOn?: string;
   /** That start once this Freeze is approved. Travels with nextPlanStartsOn (1.7.0) */
   nextPlanStartsOnAfter?: string;
+  /** Every booking the approval cancels, on the paused days or in the next plan before its new start, soonest first; each class comes back to her plan. Only while the request is to decide; empty when it cancels none (1.7.0) */
+  cancelledBookings?: FreezeCancelledBookingDto[];
   /** @nullable */
   decidedAt?: string | null;
   /**

@@ -43,14 +43,24 @@ const approvalMessage = (freeze: RequestedFreeze): string => {
   return `${range}: tu plan ahora vence el ${civilDayMonth(newEnd)}.`;
 };
 
+// Owner 2026-12-22: only when something was cancelled. The lock screen shows
+// the first sentence alone (notification catalog).
+const cancelledSentence = (cancelled: number): string => {
+  if (cancelled === 0) return '';
+  return cancelled === 1
+    ? ' Se canceló 1 reserva y la clase volvió a tu plan.'
+    : ` Se cancelaron ${cancelled} reservas y las clases volvieron a tu plan.`;
+};
+
 type DecideFreezeDependencies = {
   principal: AuthenticatedPrincipal;
   loadFreeze(freezeId: string): Promise<RequestedFreeze | null>;
+  /** Answers how many Bookings it cancelled. */
   approve(input: {
     freezeId: string;
     decidedByAccountId: string;
     decidedAt: Date;
-  }): Promise<void>;
+  }): Promise<number>;
   refuse(input: {
     freezeId: string;
     decidedByAccountId: string;
@@ -91,8 +101,10 @@ export const decideFreeze = async (
     decidedAt,
   };
   const refusalReason = command.refusalReason ?? null;
-  if (command.decision === 'approved') await dependencies.approve(input);
-  else await dependencies.refuse({ ...input, refusalReason });
+  let cancelled = 0;
+  if (command.decision === 'approved') {
+    cancelled = await dependencies.approve(input);
+  } else await dependencies.refuse({ ...input, refusalReason });
 
   const approved = command.decision === 'approved';
   await dependencies.record({
@@ -102,7 +114,7 @@ export const decideFreeze = async (
     businessEventKey: `freeze-decided:${freeze.id}`,
     title: approved ? 'Pausa aprobada' : 'Pausa rechazada',
     message: approved
-      ? approvalMessage(freeze)
+      ? approvalMessage(freeze) + cancelledSentence(cancelled)
       : refusalReason === null
         ? 'Tu solicitud de pausa fue rechazada.'
         : `Tu solicitud de pausa fue rechazada. Motivo: ${refusalReason}`,

@@ -11,4 +11,8 @@ export interface ClientFreezeDto {
   state: ClientFreezeDtoState;
   startsOn: string;
   endsOn: string;
+  /** Only approved: where her next plan started before this Freeze moved it. Absent when it moved none, or that plan has changed since (1.7.0) */
+  nextPlanStartsOn?: string;
+  /** Where that plan starts now, the same as queuedPlanStartsOn. Travels with nextPlanStartsOn (1.7.0) */
+  nextPlanStartsOnAfter?: string;
 }

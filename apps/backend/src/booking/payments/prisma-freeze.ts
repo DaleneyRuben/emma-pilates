@@ -215,11 +215,12 @@ export const createFreezeCommands = (
               };
             },
             approve: async (input) => {
-              await approveFreeze(transaction, {
+              const cancelled = await approveFreeze(transaction, {
                 ...input,
                 recordNotification: dependencies.recordNotification,
               });
               await settleFreezeRequest(transaction, input);
+              return cancelled;
             },
             refuse: async (input) => {
               await refuseFreeze(transaction, input);

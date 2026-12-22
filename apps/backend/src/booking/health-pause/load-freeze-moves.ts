@@ -1,5 +1,6 @@
 import type { Prisma } from '../../generated/prisma/client';
 import type { FreezeMoveFact } from './later-plans';
+import { lostFreezes, type StoredHealthPause } from './stored-health-pause';
 
 type Transaction = Prisma.TransactionClient;
 
@@ -28,3 +29,23 @@ export const loadFreezeMoves = async (
       days: move.days,
     };
   });
+
+/**
+ * A plan or a sale sold once the pause had taken days off a Freeze was given
+ * its start without them, so it follows the paused plan both ways and no date
+ * holds it: with fewer paused days it starts before the day it was sold for.
+ */
+export const soldWithoutLostFreezes = (
+  current: StoredHealthPause | null,
+  sold: readonly { id: string; soldAt: Date }[],
+): FreezeMoveFact[] => {
+  if (current === null) return [];
+  const lost = new Set(lostFreezes(current));
+  return current.freezeEffects
+    .filter((effect) => lost.has(effect.freezeId))
+    .flatMap(({ freezeId, createdAt }) =>
+      sold
+        .filter(({ soldAt }) => soldAt >= createdAt)
+        .map(({ id }) => ({ freezeId, targetId: id, days: Infinity })),
+    );
+};

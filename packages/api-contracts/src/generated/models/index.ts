@@ -280,6 +280,7 @@ export * from "./finalizedUploadDtoState";
 export * from "./founderMembershipDto";
 export * from "./founderMembershipDtoStatus";
 export * from "./founderMembershipPageDto";
+export * from "./freezeCancelledBookingDto";
 export * from "./freezeDecisionDto";
 export * from "./freezeDecisionDtoState";
 export * from "./freezeRequestDto";

@@ -14867,6 +14867,16 @@
           "endsOn": {
             "type": "string",
             "format": "date"
+          },
+          "nextPlanStartsOn": {
+            "type": "string",
+            "format": "date",
+            "description": "Only approved: where her next plan started before this Freeze moved it. Absent when it moved none, or that plan has changed since (1.7.0)"
+          },
+          "nextPlanStartsOnAfter": {
+            "type": "string",
+            "format": "date",
+            "description": "Where that plan starts now, the same as queuedPlanStartsOn. Travels with nextPlanStartsOn (1.7.0)"
           }
         },
         "required": [
@@ -17982,6 +17992,31 @@
           "reason"
         ]
       },
+      "FreezeCancelledBookingDto": {
+        "type": "object",
+        "properties": {
+          "bookingId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "classTypeName": {
+            "type": "string"
+          },
+          "branchName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "bookingId",
+          "startsAt",
+          "classTypeName",
+          "branchName"
+        ]
+      },
       "FreezeReviewDto": {
         "type": "object",
         "properties": {
@@ -18063,6 +18098,13 @@
             "type": "string",
             "format": "date",
             "description": "That start once this Freeze is approved. Travels with nextPlanStartsOn (1.7.0)"
+          },
+          "cancelledBookings": {
+            "description": "Every booking the approval cancels, on the paused days or in the next plan before its new start, soonest first; each class comes back to her plan. Only while the request is to decide; empty when it cancels none (1.7.0)",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FreezeCancelledBookingDto"
+            }
           },
           "decidedAt": {
             "type": "string",

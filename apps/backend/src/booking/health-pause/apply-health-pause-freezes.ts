@@ -25,11 +25,12 @@ type Input = {
   now: Date;
 };
 
-const recordFreezeAudit = async (
+/** `pauseId` ties it to what caused it. */
+export const recordFreezeAudit = async (
   transaction: Transaction,
   freeze: { id: string; subscriptionId: string },
   actionCode: 'freeze.withdrawn' | 'freeze.shortened' | 'freeze.restored',
-  input: Input,
+  input: Pick<Input, 'pauseId' | 'audit' | 'now'>,
 ): Promise<string> => {
   const id = randomUUID();
   await transaction.auditRecord.create({

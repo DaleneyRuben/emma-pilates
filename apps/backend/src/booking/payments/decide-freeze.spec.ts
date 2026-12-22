@@ -37,7 +37,7 @@ const freeze = {
 describe('decideFreeze', () => {
   it('lets an Administrator approve and tells the Client', async () => {
     const record = jest.fn().mockResolvedValue(undefined);
-    const approve = jest.fn().mockResolvedValue(undefined);
+    const approve = jest.fn().mockResolvedValue(0);
 
     await expect(
       decideFreeze(
@@ -156,7 +156,7 @@ describe('decideFreeze', () => {
           startsOn: new Date('2026-11-30T00:00:00.000Z'),
           endsOn: new Date('2026-12-04T00:00:00.000Z'),
         }),
-        approve: jest.fn().mockResolvedValue(undefined),
+        approve: jest.fn().mockResolvedValue(0),
         refuse: jest.fn(),
         record,
         now: () => new Date('2026-10-23T15:00:00.000Z'),
@@ -180,7 +180,7 @@ describe('decideFreeze', () => {
           startsOn: new Date('2026-11-16T00:00:00.000Z'),
           endsOn: new Date('2026-11-16T00:00:00.000Z'),
         }),
-        approve: jest.fn().mockResolvedValue(undefined),
+        approve: jest.fn().mockResolvedValue(0),
         refuse: jest.fn(),
         record,
         now: () => new Date('2026-10-23T15:00:00.000Z'),
@@ -189,6 +189,29 @@ describe('decideFreeze', () => {
     expect(record).toHaveBeenCalledWith(
       expect.objectContaining({
         message: 'El 16 nov: tu plan ahora vence el 31 ene.',
+      }),
+    );
+  });
+
+  it.each([
+    [1, 'Se canceló 1 reserva y la clase volvió a tu plan.'],
+    [2, 'Se cancelaron 2 reservas y las clases volvieron a tu plan.'],
+  ])('says the %i Bookings it cancelled', async (cancelled, sentence) => {
+    const record = jest.fn().mockResolvedValue(undefined);
+    await decideFreeze(
+      { freezeId: freeze.id, decision: 'approved' },
+      {
+        principal: staff('administrator'),
+        loadFreeze: jest.fn().mockResolvedValue(freeze),
+        approve: jest.fn().mockResolvedValue(cancelled),
+        refuse: jest.fn(),
+        record,
+        now: () => new Date('2026-10-23T15:00:00.000Z'),
+      },
+    );
+    expect(record).toHaveBeenCalledWith(
+      expect.objectContaining({
+        message: `Del 1 al 10 nov: tu plan ahora vence el 9 feb. ${sentence}`,
       }),
     );
   });
