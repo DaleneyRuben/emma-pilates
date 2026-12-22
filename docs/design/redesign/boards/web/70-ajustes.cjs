@@ -24,6 +24,8 @@ const catalog = (o) => (id, title, b = {}) => page({ id, title: `Ajustes · ${o.
   phoneHead: b.form ? { title: b.form.title, back: o.title, backHref: `${o.listId}-cel.dc.html` } : undefined, tab: b.form ? false : undefined, phoneTop: b.form ? [] : undefined,
   phoneMain: b.form ? o.form(b.form) : undefined,
   over: (b.form || b.over) && ((ctx) => W.R([ctx.wide && b.form && drawer({ title: b.form.title, sub: b.form.sub, body: o.form(b.form), w: 480 }), b.over], ctx)) });
+// Under a phone form the second action is a small outlined button, as in the approved «Editar plan»: a link fails contrast there.
+const segunda = (text, o) => (ctx) => (MARCA && !ctx.wide ? P.smallBtn(text, null, o.href).replace(`color:${C.r600};border:1px solid ${C.r400}`, o.danger ? `color:${C.destructivo};border:1px solid ${C.destructivo}` : `color:${C.r600};border:1px solid ${C.r400}`) : linkBtn(text, o));
 const footer = (save, link) => (ctx) => h('div', `display:flex;${ctx.wide ? 'align-items:center;gap:16px' : 'flex-direction:column;gap:8px'};margin-top:4px`, R1(act(save, { busy: false }), ctx), link && R1(link, ctx));
 const R1 = (b, ctx) => W.R([b], ctx);
 const summary = (n) => fail(`Faltan ${n} datos para guardar`);
@@ -44,7 +46,7 @@ const typeForm = (o = {}) => [o.summary && summary(o.summary),
   S.field({ label: 'Capacidad', value: o.cap ?? '', placeholder: 'Ej.: 10', error: o.capErr, hint: 'Capacidad por defecto; cada clase puede ajustarla desde el horario.' }),
   S.field({ label: 'Equipo necesario', value: o.equip ?? '', placeholder: 'Ej.: Reformer', error: o.equipErr }),
   o.edit && info('Los cambios se aplican a las clases que se generen desde ahora; las ya programadas no cambian.'),
-  o.fail && fail(o.fail), footer('Guardar', o.edit && !o.archived && linkBtn('Archivar tipo de clase', { danger: MARCA, href: 'RW-ajustes-tipo-archivar.dc.html' }))];
+  o.fail && fail(o.fail), footer('Guardar', o.edit && !o.archived && segunda('Archivar tipo de clase', { danger: MARCA, href: 'RW-ajustes-tipo-archivar.dc.html' }))];
 const MAT = { title: 'Editar tipo de clase', edit: true, name: 'Mat Pilates', desc: 'Clase de mat en grupos pequeños.', cap: '10', equip: 'Mat' };
 const tipos = catalog({ title: 'Tipos de clase', sub: 'Cada clase del horario se programa desde un tipo de clase.', create: 'Nuevo tipo de clase', newId: 'RW-ajustes-tipo-nuevo', listId: 'RW-ajustes-tipos',
   filterLabel: 'Estado', filterOn: 'Activos', list: typeTable, form: typeForm, pager: 'Mostrando 1–2 de 2 · página 1 de 1' });
@@ -82,7 +84,7 @@ const planForm333 = (o = {}) => [o.summary && summary(o.summary),
   S.field({ label: 'Precio', value: o.price ?? '', placeholder: 'Ej.: 560,00', error: o.priceErr, hint: 'En bolivianos.' }),
   S.field({ label: 'Orden en la app', value: o.order ?? '', placeholder: 'Ej.: 1', error: o.orderErr, hint: 'Los planes se muestran a las clientas de menor a mayor.' }),
   o.edit && info('Las suscripciones vigentes y las compras ya iniciadas conservan su precio.'),
-  o.fail && fail(o.fail), footer('Guardar', o.edit && linkBtn(o.hidden ? 'Mostrar en la app' : 'Ocultar en la app', { href: o.hidden ? '#' : 'RW-ajustes-plan-ocultar.dc.html' }))];
+  o.fail && fail(o.fail), footer('Guardar', o.edit && segunda(o.hidden ? 'Mostrar en la app' : 'Ocultar en la app', { href: o.hidden ? '#' : 'RW-ajustes-plan-ocultar.dc.html' }))];
 const planFormViejo = (o = {}) => [o.summary && summary(o.summary),
   S.field({ label: 'Nombre', value: o.name ?? '', placeholder: 'Ej.: Paquete de 8 clases', error: o.nameErr }),
   (ctx) => h('div', `display:grid;grid-template-columns:${ctx.wide ? 'minmax(0,1fr) minmax(0,1fr)' : '1fr'};gap:10px;align-items:start`,
@@ -92,7 +94,7 @@ const planFormViejo = (o = {}) => [o.summary && summary(o.summary),
   S.field({ label: 'Precio', value: o.price ?? '', placeholder: 'Ej.: 560,00', error: o.priceErr, hint: 'En bolivianos.' }),
   S.field({ label: 'Orden en la app', value: o.order ?? '', placeholder: 'Ej.: 1', error: o.orderErr, hint: 'Los planes se muestran a las clientas de menor a mayor.' }),
   o.edit && info('Las suscripciones vigentes y las compras ya iniciadas conservan su precio.'),
-  o.fail && fail(o.fail), footer('Guardar', o.edit && linkBtn(o.hidden ? 'Mostrar en la app' : 'Ocultar en la app', { href: o.hidden ? '#' : 'RW-ajustes-plan-ocultar.dc.html' }))];
+  o.fail && fail(o.fail), footer('Guardar', o.edit && segunda(o.hidden ? 'Mostrar en la app' : 'Ocultar en la app', { href: o.hidden ? '#' : 'RW-ajustes-plan-ocultar.dc.html' }))];
 const BIM = { title: 'Editar plan', edit: true, name: 'Bimestral 16 clases', days: '60 días', cap: '3 clases por semana', classes: '16', price: '1.120,00', order: '6' };
 const planes = catalog({ title: 'Planes', sub: 'El catálogo que las clientas ven al comprar un plan en la app.', create: 'Nuevo plan', newId: 'RW-ajustes-plan-nuevo', listId: 'RW-ajustes-planes',
   filterLabel: 'Visibilidad', filterOn: 'Todos', list: planTable, form: planForm, pager: 'Mostrando 1–9 de 9 · página 1 de 1' });
@@ -119,7 +121,7 @@ const branchForm = (o = {}) => [o.summary && summary(o.summary),
   S.field({ label: 'Nombre', value: o.name ?? '', placeholder: 'Ej.: Equipetrol', error: o.nameErr, hint: o.edit ? undefined : 'Aparecerá en el selector de sucursal al guardarla.' }),
   S.field({ label: 'Dirección', value: o.address ?? '', error: o.addressErr }), MARCA && contacto(o),
   o.edit && info('Esta sucursal ya aparece en el selector de la barra superior y en cada registro que depende de ella (clases, insumos, gastos); renombrarla no mueve esos datos.'),
-  o.fail && fail(o.fail), footer('Guardar', o.edit && !o.archived && linkBtn('Archivar sucursal', { danger: MARCA, href: 'RW-ajustes-sucursal-archivar.dc.html' }))];
+  o.fail && fail(o.fail), footer('Guardar', o.edit && !o.archived && segunda('Archivar sucursal', { danger: MARCA, href: 'RW-ajustes-sucursal-archivar.dc.html' }))];
 const ACH = { title: 'Editar sucursal', edit: true, name: 'Achumani', address: MARCA ? DIR : 'Calle 10 de Achumani', maps: 'https://maps.app.goo.gl/mnNDYQfm1F5TAUGy7', nums: [['+591 69041516', '']] };
 const sucursales = catalog({ title: 'Sucursales', sub: 'Cada sucursal tiene una sola sala y alimenta el selector de la barra superior.', create: 'Nueva sucursal', newId: 'RW-ajustes-sucursal-nueva', listId: 'RW-ajustes-sucursales',
   filterLabel: 'Estado', filterOn: 'Activas', list: branchTable, form: branchForm, pager: 'Mostrando 1–2 de 2 · página 1 de 1' });
