@@ -44,6 +44,11 @@ module.exports = (design) => { const files = [];
   put('tablet/02Tn-inicio-sin-proxima-clase.dc.html', 'tablet/02Tr-inicio-en-pausa.dc.html', '02Tr · Inicio · plan en pausa, dada por el estudio', [[/(?<=data-c="columna">)(?=<a style="[^"]*" href="[^"]*" data-c="boton-solido">)/, tarjeta], [/<span style="[^"]*">¡Llevas 1 clase esta semana! 💪<\/span>/, '']]);
   put('tablet/03Tc-reservar-dia-vacio.dc.html', 'tablet/03Tq-reservar-en-pausa.dc.html', '03Tq · Reservar · plan en pausa, dada por el estudio', [[tira, trozo(reservar, tira, 'C03w')], [/<div style="[^"]*" data-c="vacio"><span[^>]*><img.*?Ver el lunes 30<\/span><\/a><\/div><\/div>/, enPausaHoy]]);
 
+  // Perfil: «En pausa» takes the place of «Por vencer» while a pause runs. The tablet takes the plan card of the phone.
+  const perfil = put('phone/C18p1-perfil-plan-por-vencer.dc.html', 'phone/C18w-perfil-en-pausa.dc.html', 'C18w · Perfil · plan en pausa', [['aria-label="Plan actual, Por vencer"', 'aria-label="Plan actual, En pausa"'], ['>Por vencer<', '>En pausa<']]);
+  const ficha = /<a [^>]*data-c="plan"[^>]*>.*?<\/a>/;
+  put('tablet/18T Perfil (Tablet).dc.html', 'tablet/18Tw-perfil-en-pausa.dc.html', '18Tw · Perfil · plan en pausa', [[ficha, trozo(perfil, ficha, 'C18w').replace(/href="[^"]*"/, 'href="#"')]]);
+
   // Tablet: Mi plan keeps its two columns; upright, on its side and Android (12Tv frames).
   const T12 = 'tablet/12T Mi Plan (Tablet).dc.html';
   const tab = put(T12, 'tablet/12Tw-mi-plan-en-pausa.dc.html', '12Tw · Mi plan · en pausa, dada por el estudio', [[FILA_PAUSAR, ''], ['>Activo<', '>En pausa<'], ['mié 24 feb', f(VENCE)], EMPEZO, ['<div style="display:flex;flex-direction:column;gap:12px;min-width:0"><div style="display:flex;justify-content:space-between', `<div style="display:flex;flex-direction:column;gap:12px;min-width:0">${bloque}<div style="display:flex;justify-content:space-between`]]);

@@ -1,6 +1,6 @@
 # Follow-up 347: the health pause («Pausa por salud»)
 
-Targets: 134 new boards in `design/client/`, `design/staff/` and `design/web/`. Six approved boards change: `C28`, `28T`, `C12e`, `C02g`, `C03g` and `C03p` (rules 28, 46 and 47).
+Targets: 143 new boards in `design/client/`, `design/staff/` and `design/web/`. Six approved boards change: `C28`, `28T`, `C12e`, `C02g`, `C03g` and `C03p` (rules 28, 46 and 47).
 
 Written 2026-12-22, for release 1.7.0. **The owner approved all of it on 2026-12-22. Not built yet.** This document is what the code is built from: the boards show the screens, and the rules are here.
 
@@ -9,7 +9,7 @@ Written 2026-12-22, for release 1.7.0. **The owner approved all of it on 2026-12
 - **Owner, her 11 rules**: section 1.
 - **Owner, decided one by one**: 5, 6, 11, 12, 13, 25.
 - **Owner, confirmed from a short list**: 2, 9, 10, 15, 16, 17, 20, 22, 23, 26, 27.
-- **Owner, later on 2026-12-22**: the client asks through WhatsApp only, with no form in the app; 28, 46 and 47.
+- **Owner, later on 2026-12-22**: the client asks through WhatsApp only, with no form in the app; 28 and 46 to 51.
 - **Accepted by the orchestrator, not seen one by one by the owner**: 1, 3, 4, 7, 8, 14, 18, 19, 21, 24, 29 to 45 and section 6. She approved the boards as a whole. They are marked «(orchestrator)».
 - **Details that appeared while drawing**: section 7. Nobody has confirmed them yet.
 
@@ -150,9 +150,17 @@ The rule itself now reads «Pausa tu plan una vez» / «En planes de 90 días, h
 
 With one WhatsApp number in the studio the link opens the chat. With several it opens «El estudio» (C29b), where all of them are listed with their branch.
 
-**46 (owner, 2026-12-22). The label of the Mi plan card** says «En pausa» while a pause is running, normal or health (C12e, C12z, 12Tw). Before the first day it stays «Activo» (C12d), or «Por vencer» when that applies. Perfil and Inicio show no «Activo» label, so no board changes there. If Perfil would say «Por vencer» during a pause, it says «En pausa» too, so both screens agree (proposed, no board). The staff file and the web already follow this rule.
+**46 (owner, 2026-12-22). The label of the Mi plan card** says «En pausa» while a pause is running, normal or health (C12e, C12z, 12Tw). Before the first day it stays «Activo» (C12d), or «Por vencer» when that applies. Perfil and Inicio show no «Activo» label, so no approved board changes there (Perfil near the end of a plan: rule 48). The staff file and the web already follow this rule.
 
 **47 (owner, 2026-12-22). The dates on Inicio and Reservar.** A pause of either kind that has started reads «Hasta el dom 29 nov» (C02g, C03g, C03p, C02w, C03w, 02Tr, 03Tq). One that has not started reads «Del mar 1 al jue 3 dic» (C03j). Only the date text changes.
+
+**48 (owner, 2026-12-22). Perfil.** The plan card says «En pausa» instead of «Por vencer» while a pause of either kind runs (C18w, 18Tw). When it would show no label, it still shows none.
+
+**49 (owner, 2026-12-22). Removing a health pause gives the 15-day pause back.** If granting it had removed an approved 15-day pause, the dialog has the row «Vuelve su pausa de 15 días» with its dates below, «lun 30 nov al sáb 5 dic», after the end of the plan and the next plan (E-C23e, E-C23eT, `-quitar-vuelve-pausa`). The end of the plan counts those days again.
+
+**50 (owner, 2026-12-22). Only a courtesy plan or a guest pass.** «Pausa por salud» opens with «No tiene un plan pagado.» and nothing else (E-C17g, `-sin-plan-pagado`).
+
+**51 (owner, 2026-12-22). «Ya usó esa clase: cancela antes una reserva.»** shows on the dates step, above the button, because the server refuses before there is a review (E-C22f, `-cambiar-error`).
 
 WhatsApp opens with this message written, and she can change it before sending: «Hola, soy Gilian Torres. Quiero consultar por una pausa más larga para mi plan.» It says nothing about her health. Today `studio-links.ts` opens WhatsApp with no text, so the message is new work in the app.
 
@@ -179,7 +187,7 @@ WhatsApp opens with this message written, and she can change it before sending: 
 | Step | Staff app | Web (`RW-pausa-salud…`, each with its `-cel`) |
 |---|---|---|
 | Entry in the file | E-C17 coordinator, E-C17a administrator | `` , `-coordinadora` |
-| Blocked | E-C17b no classes, E-C17c and E-C17d payment | `-sin-clases`, `-pago-coordinadora`, `-pago` |
+| Blocked | E-C17b no classes, E-C17g no paid plan, E-C17c and E-C17d payment | `-sin-clases`, `-sin-plan-pagado`, `-pago-coordinadora`, `-pago` |
 | Loading, load error | E-C17e, E-C17f | `-cargando`, `-error` |
 | Dates and note | E-C18, E-C18a, E-C18b, E-C18c; E-C18d coordinator, over 60 days; E-C18e administrator, over 60 days | `-fechas`, `-fechas-completas`, `-fechas-error`, `-fechas-antigua-coordinadora` |
 | Review | E-C19; E-C19a normal pause removed and next plan; E-C19b normal pause running; E-C19c request withdrawn; E-C19d expired plan and newer plan | `-revisar`, `-revisar-plan-siguiente` |
@@ -187,20 +195,20 @@ WhatsApp opens with this message written, and she can change it before sending: 
 | Paused file and list | E-C20, E-C20a, E-C20b reception, E-C20c list, E-C20d future | `-dada`, `-en-curso`, `-en-curso-coordinadora`, `-futura`, `-lista` |
 | Detail | E-C21, E-C21a future, E-C21b ended | inside the file while it runs |
 | Change | E-C22, E-C22a later, E-C22b earlier with a booking not covered, E-C22c first day, E-C22d earlier with a next plan, E-C22e started over 60 days ago, E-C22f class already spent, E-C22g payment | `-cambiar`, `-cambiar-revisar`, `-cambiar-revisar-antes`, `-cambiar-antigua-coordinadora`, `-cambiar-error` |
-| End or remove | E-C23, E-C23a remove, E-C23b error, E-C23c booking not covered, E-C23d next plan | `-terminar`, `-terminar-plan-siguiente`, `-terminar-error`, `-quitar` |
+| End or remove | E-C23, E-C23a remove, E-C23b error, E-C23c booking not covered, E-C23d next plan, E-C23e remove with the 15-day pause back | `-terminar`, `-terminar-plan-siguiente`, `-terminar-error`, `-quitar`, `-quitar-vuelve-pausa` |
 | Pausas list | E-D45 | `-decididas` |
 | Administrator's notice | E-F33 | no notices page |
 
 The web uses the same rows and words as the app for the states of the app that have no board of their own there.
 
-Client phone: `C02w-inicio-en-pausa`, `C03w-reservar-en-pausa`, `C04w-detalle-en-pausa`, `C12z-mi-plan-en-pausa`, `C19q-notificaciones-pausa`, `C19r-notificaciones-pausa-terminada`. Tablet: `02Tr-inicio-en-pausa`, `03Tq-reservar-en-pausa`, `12Tw-mi-plan-en-pausa`, `19Tq` and `19Tr` notices. Changed: `C28`, `28T` (the rule and the line) and `C12e` (the label).
+Client phone: `C02w-inicio-en-pausa`, `C03w-reservar-en-pausa`, `C04w-detalle-en-pausa`, `C12z-mi-plan-en-pausa`, `C18w-perfil-en-pausa`, `C19q-notificaciones-pausa`, `C19r-notificaciones-pausa-terminada`. Tablet: `02Tr-inicio-en-pausa`, `03Tq-reservar-en-pausa`, `12Tw-mi-plan-en-pausa`, `18Tw-perfil-en-pausa`, `19Tq` and `19Tr` notices. Changed: `C28`, `28T` (the rule and the line) and `C12e` (the label).
 
 The new boards win over the older ones where they differ: every file with a plan gets the entry of E-C17 or E-C17a.
 
 ## Sizes
 
 - **Staff phone**: every screen. **Staff tablet**: the main step of each flow has a board. The other states put the phone's content in the same right panel, and a sheet becomes the centred dialog of E-C18bT and E-C23T. **Landscape and Android tablet**: E-C19 and E-C20; the rest only gets wider.
-- **Client tablet**: Mi plan in the three frames; Inicio, Reservar and the notices upright.
+- **Client tablet**: Mi plan in the three frames; Inicio, Reservar, Perfil and the notices upright.
 - **No new drawing needed**: the class detail on the client tablet already has a paused state (04Tk4). Only its date changes.
 - **Web**: laptop and phone for every state.
 - **Instructor and nutritionist**: nothing changes in any size.
