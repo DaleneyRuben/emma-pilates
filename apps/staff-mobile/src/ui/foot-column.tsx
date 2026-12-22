@@ -1,4 +1,4 @@
-import { FormScrollView, useFootScroll } from "@pilates/mobile-core";
+import { FormScrollView, useFootScroll, useScrollFade } from "@pilates/mobile-core";
 import type { ComponentProps, Ref } from "react";
 import { ScrollView, type ScrollViewProps, View, type ViewProps } from "react-native";
 
@@ -25,12 +25,17 @@ export function FootColumnScrollView({
   ...props
 }: ScrollViewProps & { ref?: Ref<ScrollView> }) {
   const foot = useFootScroll({ contentContainerStyle });
+  const { fade, handlers } = useScrollFade(props);
   return (
-    <ScrollView
-      {...props}
-      contentContainerStyle={foot.contentContainerStyle}
-      scrollIndicatorInsets={scrollIndicatorInsets ?? foot.scrollIndicatorInsets}
-    />
+    <>
+      <ScrollView
+        {...props}
+        {...handlers}
+        contentContainerStyle={foot.contentContainerStyle}
+        scrollIndicatorInsets={scrollIndicatorInsets ?? foot.scrollIndicatorInsets}
+      />
+      {fade}
+    </>
   );
 }
 

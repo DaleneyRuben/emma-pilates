@@ -126,6 +126,7 @@ export * from "./ui/photo-upload-ring";
 export * from "./ui/picker-check";
 export * from "./ui/screen";
 export * from "./ui/foot-scroll";
+export * from "./ui/scroll-fade";
 export * from "./ui/floating-tab-bar";
 export * from "./ui/tablet-layout";
 export * from "./ui/type-bar";
