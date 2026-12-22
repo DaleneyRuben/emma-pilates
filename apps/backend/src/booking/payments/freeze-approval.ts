@@ -13,6 +13,7 @@ import { boliviaDate } from '../../time/bolivia-time';
 import { restoreBookedClass } from '../commands/restore-class';
 import { decideFreezeRequest } from './freeze';
 import { loadQueuedRenewalStart } from './freeze-window';
+import { readLiveHealthPause } from '../health-pause/live-pauses';
 import { PaymentRuleError } from './payment-errors';
 
 type Transaction = Prisma.TransactionClient;
@@ -229,9 +230,15 @@ export const approveFreeze = async (
     subscriptionStartsOn: row.subscription.startsOn,
     renewalStartsOn,
   });
-  if (!decision.allowed) {
+  // A health pause withdraws every request; one sent at the same moment may
+  // have outlived it.
+  const inHealthPause = await readLiveHealthPause(transaction, {
+    subscriptionId: row.subscriptionId,
+    today: boliviaDate(input.decidedAt),
+  });
+  if (!decision.allowed || inHealthPause !== null) {
     throw new PaymentRuleError(
-      decision.code,
+      decision.allowed ? 'freeze_not_allowed' : decision.code,
       'Este plan no se puede congelar.',
     );
   }
