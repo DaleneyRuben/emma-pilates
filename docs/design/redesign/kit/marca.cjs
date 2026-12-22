@@ -555,16 +555,18 @@ const reviewFixes = (html) => {
 // 1 a block with a full-width button has no lines and no side padding, so the button is as wide as the card above it;
 // 2 the days and times block, «¿Otra evaluación?» included, is a closed card like the tiles of 344q, and keeps its padding;
 // 3 what stays between lines starts and ends with them («Cambias tu cita…» also keeps 12 px above its lower line, not 2).
-const PLAN_OR_EVALUATION = /^client\/(?:phone\/(?:C12(?![ijoq])|C13)|tablet\/(?:12T(?![ij])|13T))/;
+const PLAN_OR_EVALUATION = /^client\/(?:phone\/(?:C12(?![ijoq])|C13|C15)|tablet\/(?:12T(?![ij])|13T|15T))/;
 const FLAT_BOX = 'background:transparent;border-radius:0;border:0;border-top:1px solid #DABDB8;border-bottom:1px solid #DABDB8';
 const noSides = (st) => st.replace(/padding:(\d+px)(?: \d+px)?(?: (\d+px))?(?=;|$)/, (m, top, bottom) => (bottom ? `padding:${top} 0 ${bottom}` : `padding:${top} 0`));
 const planAndEvaluation = (html) => subtree(html, new RegExp(`<div style="[^"]*${FLAT_BOX}[^"]*"[^>]*data-c="[a-z-]+"[^>]*>`), (open, inner) => {
   const role = open.match(/data-c="([a-z-]+)"/)[1];
+  // The payment pieces inside C15c's sheet are the ones every payment uses: they stay as they are.
+  if (['qr-del-estudio', 'comprobante'].includes(role)) return open + inner;
   // The loading boards draw the same blocks as grey bars under the role «tarjeta».
   const times = ['horarios', 'otra-evaluacion'].includes(role) || (role === 'tarjeta' && /padding:14px 16px;display:flex;flex-direction:column;gap:10px;overflow:hidden/.test(open));
   if (times) return open.replace(`${FLAT_BOX};`, OUTLINED).replace('data-c="tarjeta"', 'data-c="horarios"') + inner;
-  const button = /<(?:a|button) style="[^"]*width:100%;[^"]*"[^>]*data-c="boton/.test(inner) || (role === 'tarjeta' && /<(?:div|span) style="[^"]*height:52px/.test(inner));
-  if (button) return open.replace(FLAT_BOX, 'background:transparent;border:0').replace(/padding:[^;"]+;?/, '') + inner.replace(/^(<div style="[^"]*?)padding:24px 8px/, '$1padding:24px 0');
+  const button = /<(?:a|button) style="[^"]*width:100%;[^"]*"[^>]*data-c="boton/.test(inner) || (role === 'cita' && inner.includes('data-c="boton')) || (role === 'tarjeta' && /<(?:div|span) style="[^"]*height:52px/.test(inner));
+  if (button) return open.replace(FLAT_BOX, 'background:transparent;border:0').replace(/padding:[^;"]+/, `padding:${role === 'regularizar' ? '6px 0 0' : '0'}`) + inner.replace(/^(<div style="[^"]*?)padding:24px 8px/, '$1padding:24px 0');
   if (role === 'cambias-tu-cita') return open.replace(/padding:[^;"]+/, 'padding:12px 0') + inner;
   if (/padding:/.test(open)) return open.replace(/style="([^"]*)"/, (m, st) => `style="${noSides(st)}"`) + inner;
   return open + inner.replace(/<(?:a|div|span) style="([^"]*)"/g, (m, st) => (/border-radius:|background:#/.test(st) || !/padding:\d+px 1[46]px/.test(st) ? m : m.replace(st, noSides(st))));
