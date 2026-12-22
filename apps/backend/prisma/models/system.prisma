@@ -265,6 +265,9 @@ model Account {
   resolvedEquipmentIssues       EquipmentIssue[]              @relation("EquipmentIssueResolvedBy")
   feedback                      Feedback[]
   closedCashCloses              CashClose[]                   @relation("CashCloseClosedBy")
+  healthPausesGranted           HealthPause[]                 @relation("HealthPauseGrantedBy")
+  healthPausesChanged           HealthPauseChange[]           @relation("HealthPauseChangedBy")
+  freezesDecidedBeforePause     HealthPauseFreezeEffect[]     @relation("HealthPauseFreezeDecidedBefore")
 
   @@map("accounts")
   @@schema("system")

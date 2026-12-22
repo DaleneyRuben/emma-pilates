@@ -1,0 +1,128 @@
+// The health pause (booking ADR-0017): five tables of their own, so its
+// private note never leaves through a query that reads `freezes`.
+
+// Both days are paused days. One Client's live pauses never cross (an
+// EXCLUDE constraint in the migration). `deletedAt` is «Quitar pausa»: she
+// never paused, and only the history remembers it.
+model HealthPause {
+  id                 String                     @id @default(uuid()) @db.Uuid
+  clientId           String                     @map("client_id") @db.Uuid
+  subscriptionId     String                     @map("subscription_id") @db.Uuid
+  startsOn           DateTime                   @map("starts_on") @db.Date
+  endsOn             DateTime                   @map("ends_on") @db.Date
+  // Read by an Administrator or a Coordinator only; never audited, notified,
+  // reported or exported.
+  note               String?
+  // Goes up with every change; a decision taken on an older one is refused.
+  version            Int                        @default(1)
+  // The Idempotency-Key of the grant: a repeated one finds this row.
+  requestKey         String                     @unique @map("request_key")
+  grantedByAccountId String                     @map("granted_by_account_id") @db.Uuid
+  createdAt          DateTime                   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime                   @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt          DateTime?                  @map("deleted_at") @db.Timestamptz(3)
+  client             Client                     @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  subscription       Subscription               @relation(fields: [subscriptionId], references: [id], onDelete: Restrict)
+  grantedByAccount   Account                    @relation("HealthPauseGrantedBy", fields: [grantedByAccountId], references: [id], onDelete: Restrict)
+  changes            HealthPauseChange[]
+  returnedClasses    HealthPauseReturnedClass[]
+  freezeEffects      HealthPauseFreezeEffect[]
+  saleMoves          HealthPauseSaleMove[]
+
+  @@index([clientId, startsOn])
+  @@index([subscriptionId])
+  @@index([grantedByAccountId])
+  @@map("health_pauses")
+  @@schema("booking")
+}
+
+// Append-only: who granted, changed, ended or removed it, when, and the
+// dates before and after.
+model HealthPauseChange {
+  id                 String      @id @default(uuid()) @db.Uuid
+  healthPauseId      String      @map("health_pause_id") @db.Uuid
+  // 'granted', 'changed', 'ended' or 'removed' (a CHECK in the migration).
+  kind               String
+  startsOnBefore     DateTime?   @map("starts_on_before") @db.Date
+  endsOnBefore       DateTime?   @map("ends_on_before") @db.Date
+  startsOnAfter      DateTime?   @map("starts_on_after") @db.Date
+  endsOnAfter        DateTime?   @map("ends_on_after") @db.Date
+  planEndsOnBefore   DateTime    @map("plan_ends_on_before") @db.Date
+  planEndsOnAfter    DateTime    @map("plan_ends_on_after") @db.Date
+  changedByAccountId String      @map("changed_by_account_id") @db.Uuid
+  changedAt          DateTime    @map("changed_at") @db.Timestamptz(3)
+  healthPause        HealthPause @relation(fields: [healthPauseId], references: [id], onDelete: Restrict)
+  changedByAccount   Account     @relation("HealthPauseChangedBy", fields: [changedByAccountId], references: [id], onDelete: Restrict)
+
+  @@index([healthPauseId, changedAt])
+  @@index([changedByAccountId])
+  @@map("health_pause_changes")
+  @@schema("booking")
+}
+
+// The classes the pause gave back. A partial unique index allows one live
+// return per Booking, so no class comes back twice.
+model HealthPauseReturnedClass {
+  id             String      @id @default(uuid()) @db.Uuid
+  healthPauseId  String      @map("health_pause_id") @db.Uuid
+  bookingId      String      @map("booking_id") @db.Uuid
+  // 'cancelled', 'missed' or 'late_cancellation' (a CHECK in the migration).
+  cause          String
+  returnedAt     DateTime    @map("returned_at") @db.Timestamptz(3)
+  // A corrected first day left the class out, so it counts as used again.
+  countedAgainAt DateTime?   @map("counted_again_at") @db.Timestamptz(3)
+  healthPause    HealthPause @relation(fields: [healthPauseId], references: [id], onDelete: Restrict)
+  booking        Booking     @relation(fields: [bookingId], references: [id], onDelete: Restrict)
+
+  @@index([healthPauseId])
+  @@index([bookingId])
+  @@map("health_pause_returned_classes")
+  @@schema("booking")
+}
+
+// What the pause did to a Freeze it met, and how that Freeze was before.
+model HealthPauseFreezeEffect {
+  id                       String      @id @default(uuid()) @db.Uuid
+  healthPauseId            String      @map("health_pause_id") @db.Uuid
+  freezeId                 String      @map("freeze_id") @db.Uuid
+  // 'withdrawn' or 'shortened' (a CHECK in the migration).
+  effect                   String
+  stateBefore              FreezeState @map("state_before")
+  endsOnBefore             DateTime    @map("ends_on_before") @db.Date
+  decidedByAccountIdBefore String?     @map("decided_by_account_id_before") @db.Uuid
+  decidedAtBefore          DateTime?   @map("decided_at_before") @db.Timestamptz(3)
+  createdAt                DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  restoredAt               DateTime?   @map("restored_at") @db.Timestamptz(3)
+  healthPause              HealthPause @relation(fields: [healthPauseId], references: [id], onDelete: Restrict)
+  freeze                   Freeze      @relation(fields: [freezeId], references: [id], onDelete: Restrict)
+  decidedByAccountBefore   Account?    @relation("HealthPauseFreezeDecidedBefore", fields: [decidedByAccountIdBefore], references: [id], onDelete: Restrict)
+
+  @@index([healthPauseId])
+  @@index([freezeId])
+  @@index([decidedByAccountIdBefore])
+  @@map("health_pause_freeze_effects")
+  @@schema("booking")
+}
+
+// Days a plan bought next starts later. The start written on a Payment or a
+// Purchase Intent is immutable, so an unconfirmed sale reads these days on
+// top of it. A sale that began as a Purchase Intent keeps that key for good.
+model HealthPauseSaleMove {
+  id               String          @id @default(uuid()) @db.Uuid
+  healthPauseId    String          @map("health_pause_id") @db.Uuid
+  paymentId        String?         @map("payment_id") @db.Uuid
+  purchaseIntentId String?         @map("purchase_intent_id") @db.Uuid
+  days             Int
+  createdAt        DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
+  healthPause      HealthPause     @relation(fields: [healthPauseId], references: [id], onDelete: Restrict)
+  payment          Payment?        @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+  purchaseIntent   PurchaseIntent? @relation(fields: [purchaseIntentId], references: [id], onDelete: Restrict)
+
+  @@unique([healthPauseId, paymentId])
+  @@unique([healthPauseId, purchaseIntentId])
+  @@index([paymentId])
+  @@index([purchaseIntentId])
+  @@map("health_pause_sale_moves")
+  @@schema("booking")
+}

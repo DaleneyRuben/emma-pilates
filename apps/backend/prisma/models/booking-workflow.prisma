@@ -34,33 +34,34 @@ enum AttendanceOutcome {
 }
 
 model Booking {
-  id                     String                    @id @default(uuid()) @db.Uuid
-  sessionId              String                    @map("session_id") @db.Uuid
-  clientId               String                    @map("client_id") @db.Uuid
-  subscriptionId         String                    @map("subscription_id") @db.Uuid
-  state                  BookingState              @default(BOOKED)
-  createdByAccountId     String                    @map("created_by_account_id") @db.Uuid
-  createdAt              DateTime                  @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt              DateTime                  @updatedAt @map("updated_at") @db.Timestamptz(3)
-  cancelledAt            DateTime?                 @map("cancelled_at") @db.Timestamptz(3)
-  cancelledByAccountId   String?                   @map("cancelled_by_account_id") @db.Uuid
-  cancellationCause      BookingCancellationCause? @map("cancellation_cause")
-  rescheduledToBookingId String?                   @unique @map("rescheduled_to_booking_id") @db.Uuid
-  rescheduledAt          DateTime?                 @map("rescheduled_at") @db.Timestamptz(3)
-  rescheduledByAccountId String?                   @map("rescheduled_by_account_id") @db.Uuid
-  session                Session                   @relation(fields: [sessionId], references: [id], onDelete: Restrict)
-  client                 Client                    @relation(fields: [clientId], references: [id], onDelete: Restrict)
-  subscription           Subscription              @relation(fields: [subscriptionId], references: [id], onDelete: Restrict)
-  createdByAccount       Account                   @relation("BookingCreatedBy", fields: [createdByAccountId], references: [id], onDelete: Restrict)
-  cancelledByAccount     Account?                  @relation("BookingCancelledBy", fields: [cancelledByAccountId], references: [id], onDelete: Restrict)
-  rescheduledByAccount   Account?                  @relation("BookingRescheduledBy", fields: [rescheduledByAccountId], references: [id], onDelete: Restrict)
-  rescheduledTo          Booking?                  @relation("BookingRescheduleChain", fields: [rescheduledToBookingId], references: [id], onDelete: Restrict)
-  rescheduledFrom        Booking?                  @relation("BookingRescheduleChain")
+  id                     String                     @id @default(uuid()) @db.Uuid
+  sessionId              String                     @map("session_id") @db.Uuid
+  clientId               String                     @map("client_id") @db.Uuid
+  subscriptionId         String                     @map("subscription_id") @db.Uuid
+  state                  BookingState               @default(BOOKED)
+  createdByAccountId     String                     @map("created_by_account_id") @db.Uuid
+  createdAt              DateTime                   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt              DateTime                   @updatedAt @map("updated_at") @db.Timestamptz(3)
+  cancelledAt            DateTime?                  @map("cancelled_at") @db.Timestamptz(3)
+  cancelledByAccountId   String?                    @map("cancelled_by_account_id") @db.Uuid
+  cancellationCause      BookingCancellationCause?  @map("cancellation_cause")
+  rescheduledToBookingId String?                    @unique @map("rescheduled_to_booking_id") @db.Uuid
+  rescheduledAt          DateTime?                  @map("rescheduled_at") @db.Timestamptz(3)
+  rescheduledByAccountId String?                    @map("rescheduled_by_account_id") @db.Uuid
+  session                Session                    @relation(fields: [sessionId], references: [id], onDelete: Restrict)
+  client                 Client                     @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  subscription           Subscription               @relation(fields: [subscriptionId], references: [id], onDelete: Restrict)
+  createdByAccount       Account                    @relation("BookingCreatedBy", fields: [createdByAccountId], references: [id], onDelete: Restrict)
+  cancelledByAccount     Account?                   @relation("BookingCancelledBy", fields: [cancelledByAccountId], references: [id], onDelete: Restrict)
+  rescheduledByAccount   Account?                   @relation("BookingRescheduledBy", fields: [rescheduledByAccountId], references: [id], onDelete: Restrict)
+  rescheduledTo          Booking?                   @relation("BookingRescheduleChain", fields: [rescheduledToBookingId], references: [id], onDelete: Restrict)
+  rescheduledFrom        Booking?                   @relation("BookingRescheduleChain")
   attendanceRecord       AttendanceRecord?
   arrivals               BookingArrival[]
   guestPasses            GuestPass[]
-  promotedWaitlistEntry  WaitlistEntry?            @relation("WaitlistPromotion")
+  promotedWaitlistEntry  WaitlistEntry?             @relation("WaitlistPromotion")
   allowanceAdjustment    AllowanceAdjustment?
+  healthPauseReturns     HealthPauseReturnedClass[]
 
   @@unique([id, sessionId, clientId])
   @@unique([id, clientId, subscriptionId])

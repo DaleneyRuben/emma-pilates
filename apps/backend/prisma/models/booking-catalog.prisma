@@ -181,6 +181,7 @@ model Subscription {
   allowanceAdjustments    AllowanceAdjustment[]
   guestPasses             GuestPass[]
   guestPassRewards        GuestPass[]           @relation("GuestPassReward")
+  healthPauses            HealthPause[]
 
   @@unique([id, clientId])
   @@index([clientId, startsOn])
