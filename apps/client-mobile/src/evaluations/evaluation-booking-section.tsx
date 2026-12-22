@@ -73,11 +73,11 @@ export function EvaluationBookingSection({
     moving !== null && moveNote !== null ? <Text variant="secundario">{moveNote}</Text> : null;
   const body =
     availability === null ? (
-      // C13a3 / C13k3: in its own card, or bare inside «¿Otra evaluación?».
+      // C13a3 / C13k3: on the ground, or bare inside «¿Otra evaluación?».
       <QueryFailure
         label="No pudimos cargar los horarios de evaluación."
         onRetry={onRetry}
-        variant={otherOne ? "inCard" : "card"}
+        variant={otherOne ? "inCard" : "flush"}
       />
     ) : locked ? (
       <View style={styles.inCard}>

@@ -54,9 +54,9 @@ function ActionLink({
  * initials with the Branch and the duration and what she pays. 1.7.0 (344p #3): the card holds
  * information only; the receipt upload is the solid button under it and «Cambiar fecha · Cancelar
  * cita» are centred links. The state's line sits
- * on a white card under it. A slot the studio released draws a white card with
- * the time struck through and the exception on a 600 pill, then the line and
- * «Elegir turno» on their own white card (C13g). `secondary` draws a later
+ * on a white card under it. A slot the studio released sits between flush lines
+ * with the time struck through and the exception on a 600 pill, then the line
+ * and «Elegir turno» as wide as the cards (C13g). `secondary` draws a later
  * appointment on a white card, since the screen keeps one hero (C15).
  */
 export function NextEvaluationCard({
@@ -97,7 +97,7 @@ export function NextEvaluationCard({
           </Text>
           <StatePill tone="solid">{state.chip}</StatePill>
         </View>
-        <View style={[styles.lineCard, styles.releasedNext]}>
+        <View style={moving ? styles.releasedLine : styles.releasedAction}>
           <Text variant="cuerpo">{state.line}</Text>
           {moving ? null : <PrimaryButton label="Elegir turno" onPress={onMove} />}
         </View>
@@ -233,19 +233,14 @@ const styles = StyleSheet.create({
     borderColor: colors.borderSoft,
     borderWidth: 1,
   },
-  // The state's line on its own white card under the block.
   link: { justifyContent: "center", minHeight: 44, paddingHorizontal: spacing.sm },
-  lineCard: {
-    ...surfaces.card,
-    gap: spacing.md,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
-  },
   person: { alignItems: "center", flexDirection: "row", gap: spacing.sm },
   personText: { flex: 1 },
   pressed: { opacity: 0.85 },
-  releasedCard: { ...surfaces.card, gap: spacing.sm, padding: spacing.lgXl },
-  releasedNext: { padding: spacing.lg },
+  releasedCard: { ...surfaces.card, gap: spacing.sm, paddingVertical: spacing.lg },
+  // 344s: «Elegir turno» as wide as the cards; without it, the line between flush lines (C13g2).
+  releasedAction: { gap: spacing.md },
+  releasedLine: { ...surfaces.card, paddingVertical: spacing.mdLg },
   when: {
     alignItems: "baseline",
     flexDirection: "row",
