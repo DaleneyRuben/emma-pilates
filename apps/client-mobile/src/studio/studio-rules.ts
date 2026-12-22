@@ -115,8 +115,9 @@ export function studioRuleSections(window: string | null, guest = false): readon
             },
             {
               icon: "circlePause",
+              id: "pause",
               title: "Pausa tu plan una vez",
-              detail: "Hasta 15 días: tu plan se alarga.",
+              detail: "En planes de 90 días, hasta 15 días. Tu plan se alarga.",
             },
           ],
         },

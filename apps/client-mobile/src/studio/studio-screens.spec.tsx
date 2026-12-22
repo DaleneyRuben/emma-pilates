@@ -171,6 +171,7 @@ describe("Cómo funciona el estudio, round 2", () => {
 
   it("opens El estudio to choose when the studio has several numbers", async () => {
     const openURL = jest.spyOn(Linking, "openURL").mockResolvedValue(true);
+    openURL.mockClear();
     const screen = await openStudio([achumani, sopocachi]);
     await fireEvent.press(screen.getByRole("button", { name: /^Cómo funciona el estudio/ }));
     await fireEvent.press(await screen.findByRole("link", { name: /Escríbenos/ }));
