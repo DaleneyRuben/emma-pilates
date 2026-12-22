@@ -28,9 +28,9 @@ import { StyleSheet, View } from "react-native";
 
 import { firstName } from "../notifications/review-notices";
 import { useStaffFetcher } from "../staff-fetcher";
-import { ActionBlock } from "../ui/card-pieces";
+import { ActionBlock, RowCard } from "../ui/card-pieces";
 import { ClippedFormScrollView } from "../ui/foot-column";
-import { PlainRow, PlainRowGroup } from "../ui/plain-rows";
+import { PlainRow } from "../ui/plain-rows";
 import { usePreviousScreenLabel } from "../ui/previous-screen-label";
 import { createAdministratorApi } from "./administrator-api";
 import { describeSale } from "./administrator-format";
@@ -215,9 +215,17 @@ export function PaymentReview({
       {header}
       <ClippedFormScrollView>
         <PaymentFacts inPanel={inPanel} payment={payment} pending={pending} />
-        <PaymentReceiptCard hasReceipt={payment.receipt != null} receipt={receipt} />
-        <PaymentBreakdown payment={payment} />
-        <FactRows payment={payment} />
+        <PaymentReceiptCard
+          hasReceipt={payment.receipt != null}
+          joined={inPanel}
+          receipt={receipt}
+        />
+        {/* E-D04e: a failed receipt has no closing line to share (344u). */}
+        <PaymentBreakdown joined={!receipt.isError} payment={payment} />
+        <FactRows
+          joined={!receipt.isError || (payment.discountCentavos ?? 0) > 0}
+          payment={payment}
+        />
         {observable ? (
           <ActionBlock>
             {failureRow}
@@ -279,7 +287,7 @@ function confirmedNotice(payment: PaymentReviewDto): PaymentsNotice {
  * E-D04 «Monto a verificar» while it waits, «Monto pagado» once decided
  * (E-D06), no state pill but «Anulado» (E-D06b) and «Esperando nuevo
  * comprobante» (decision 5.3). Beside Pagos, whose total is the hero, it is a
- * white card (D02T, rule 19).
+ * block between lines (D02T, rule 19).
  */
 function PaymentFacts({
   inPanel,
@@ -318,12 +326,12 @@ function PaymentFacts({
 }
 
 /** Board E-D04 (audit E20): the facts as rows with their icon on a rosa 100 disc. */
-function FactRows({ payment }: { payment: PaymentReviewDto }) {
+function FactRows({ joined, payment }: { joined: boolean; payment: PaymentReviewDto }) {
   // FIX-044: whether she asked for an invoice, and in whose name (n.º 24).
   const invoice = payment.invoiceData ?? null;
   const startsLater = laterStart(payment);
   return (
-    <PlainRowGroup testID="review-facts">
+    <RowCard joined={joined} testID="review-facts">
       <PlainRow icon="money" label="Transferencia" />
       <PlainRow icon="clock" label={`Enviado el ${formatDateTime(payment.submittedAt)}`} />
       {decisionRows(payment)}
@@ -341,7 +349,7 @@ function FactRows({ payment }: { payment: PaymentReviewDto }) {
           label="Factura"
         />
       )}
-    </PlainRowGroup>
+    </RowCard>
   );
 }
 
@@ -355,8 +363,8 @@ function AmountHero({ children, inPanel }: { children: ReactNode; inPanel: boole
 }
 
 const styles = StyleSheet.create({
-  amountCard: { ...surfaces.card, gap: spacing.smd, padding: spacing.xlSm },
+  amountCard: { ...surfaces.card, gap: spacing.smd, paddingVertical: spacing.xlSm },
   heroLabel: { flex: 1 },
   heroTop: { alignItems: "center", flexDirection: "row", gap: spacing.md },
-  // On the white card a rosa 200 rule draws the label (small text never sits on 100).
+  // On Marfil a rosa 200 rule draws the label (small text never sits on 100).
 });

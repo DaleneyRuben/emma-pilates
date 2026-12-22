@@ -48,21 +48,20 @@ export function PaymentStrip({
         <Text variant="titulo-fila">{title}</Text>
         <Text variant="enlace-secundario">Ver comprobante</Text>
       </View>
-      <Chevron size={16} strokeWidth={1.5} tone="muted" />
+      <Chevron flush size={16} strokeWidth={1.5} tone="muted" />
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   pressed: { opacity: 0.8 },
-  // E-M06: a white card; its icon on a 50 tile with the 200 rule.
+  // E-M06: between lines; its icon on a 50 tile with the 200 rule.
   strip: {
     ...surfaces.card,
     alignItems: "center",
     flexDirection: "row",
     gap: spacing.md,
     minHeight: 60,
-    paddingHorizontal: spacing.mdLg,
     paddingVertical: spacing.md,
   },
   stripBody: { flex: 1, gap: 2 },

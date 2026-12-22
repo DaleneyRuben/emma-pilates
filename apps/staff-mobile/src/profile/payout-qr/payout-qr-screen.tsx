@@ -4,12 +4,12 @@ import {
   colors,
   FootScrollView,
   Glyph,
+  joinedCard,
   LoadingState,
   NoticeRow,
   OutlinedButton,
   PrimaryButton,
   QueryFailure,
-  radii,
   ReceiptUploadingRow,
   Screen,
   spacing,
@@ -76,7 +76,7 @@ export function PayoutQrScreen() {
       {header}
       <FootScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
         {flagged ? (
-          // E-M08: what Administration reported, on a white card aviso.
+          // E-M08: what Administration reported, between two lines.
           <View accessibilityRole="alert" style={styles.problem} testID="payout-qr-problem">
             <Glyph color={colors.text} name="alert" size={20} strokeWidth={1.6} />
             <View style={styles.bannerText}>
@@ -87,7 +87,7 @@ export function PayoutQrScreen() {
         ) : null}
         {uploading !== null ? (
           // E-M11: the Client app's upload row (C10u), «Subiendo tu QR».
-          <View style={styles.uploading}>
+          <View style={[styles.uploading, flagged && joinedCard()]}>
             {"preparing" in uploading ? (
               <ReceiptUploadingRow testID="payout-qr-uploading" title="Preparando foto…" />
             ) : (
@@ -156,11 +156,10 @@ const styles = StyleSheet.create({
   bannerText: { flex: 1, gap: spacing.xxs },
   center: { textAlign: "center" },
   // E-M10: a white box with the 400 dashed outline.
+  // E-M10: the upload box is its dashed line alone (344u).
   empty: {
     alignItems: "center",
-    backgroundColor: colors.card,
     borderColor: colors.borderStrong,
-    borderRadius: radii.card,
     borderStyle: "dashed",
     borderWidth: 1.5,
     gap: spacing.sm,
@@ -179,7 +178,6 @@ const styles = StyleSheet.create({
     alignItems: "flex-start",
     flexDirection: "row",
     gap: spacing.smLg,
-    paddingHorizontal: spacing.lg,
     paddingVertical: spacing.md,
   },
   screen: { paddingHorizontal: spacing.lg },

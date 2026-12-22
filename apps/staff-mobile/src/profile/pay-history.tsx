@@ -74,7 +74,7 @@ export function PayHistory({
               {amount}
             </Text>
             {selected || statementId === null ? null : (
-              <Chevron size={16} strokeWidth={1.5} tone="muted" />
+              <Chevron flush size={16} strokeWidth={1.5} tone="muted" />
             )}
           </Pressable>
         );
@@ -86,14 +86,13 @@ export function PayHistory({
 const styles = StyleSheet.create({
   body: { flex: 1, gap: spacing.xs },
   pressed: { backgroundColor: colors.surfaceSubtle },
-  selected: { backgroundColor: colors.primary },
+  // Filled, the row keeps its words 16 pt inside.
+  selected: { backgroundColor: colors.primary, paddingHorizontal: spacing.lg },
   row: {
     alignItems: "center",
     flexDirection: "row",
     gap: spacing.md,
     minHeight: 68,
-    paddingLeft: spacing.lg,
-    paddingRight: spacing.md,
     paddingVertical: spacing.md,
   },
   disc: {

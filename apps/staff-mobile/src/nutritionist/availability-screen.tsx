@@ -17,6 +17,7 @@ import {
   StateScreen,
   usePullToRefresh,
   useRefetchOnFocus,
+  surfaces,
 } from "@pilates/mobile-core";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { useState } from "react";
@@ -142,7 +143,7 @@ export function AvailabilityScreen() {
   const notice = <DaysOffNotice items={daysOff.items} sent={sent} />;
 
   if (sorted.length === 0) {
-    // N06: the empty card, «Nuevo horario» and the outline «Pedir días libres».
+    // N06: the drawing and title, «Nuevo horario» and the outline «Pedir días libres».
     // Days off already asked for still list under it.
     const empty = (
       <FootScrollView
@@ -151,26 +152,29 @@ export function AvailabilityScreen() {
         style={bodyScroll.scroll}
       >
         {notice}
-        <StateScreen
-          illustration={illustrations.side}
-          layout="card"
-          title="Aún no publicaste horarios"
-        >
-          <View style={styles.emptyActions}>
-            {tablet ? null : (
-              <PrimaryButton
-                label="Nuevo horario"
-                onPress={() => navigation.navigate("AvailabilityBlockForm")}
-                testID="availability-new-block"
+        <View style={surfaces.controls} testID="availability-empty">
+          <StateScreen
+            flush
+            illustration={illustrations.side}
+            layout="ground"
+            title="Aún no publicaste horarios"
+          >
+            <View style={styles.emptyActions}>
+              {tablet ? null : (
+                <PrimaryButton
+                  label="Nuevo horario"
+                  onPress={() => navigation.navigate("AvailabilityBlockForm")}
+                  testID="availability-new-block"
+                />
+              )}
+              <OutlinedButton
+                label="Pedir días libres"
+                onPress={requestDaysOff}
+                testID="availability-request-days-off"
               />
-            )}
-            <OutlinedButton
-              label="Pedir días libres"
-              onPress={requestDaysOff}
-              testID="availability-request-days-off"
-            />
-          </View>
-        </StateScreen>
+            </View>
+          </StateScreen>
+        </View>
         {(daysOff.items ?? []).length > 0 ? daysOffSection : null}
       </FootScrollView>
     );

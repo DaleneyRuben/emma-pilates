@@ -21,6 +21,7 @@ import {
   illustrations,
   StateScreen,
   surfaces,
+  underCard,
   upcomingCivilDates,
   usePullToRefresh,
   useStickyNotice,
@@ -103,7 +104,7 @@ export function TrainerAgendaScreen({
     />
   );
   const week = (
-    <View style={styles.week}>
+    <View style={styles.week} testID="agenda-week-card">
       <View style={styles.weekTitle}>
         <View style={styles.weekLabel}>
           <CardLabel>Esta semana · clases por día</CardLabel>
@@ -115,6 +116,7 @@ export function TrainerAgendaScreen({
         counts={counts}
         dates={dates}
         onSelect={setSelectedDate}
+        outlined
         selected={selectedDate}
         testIDPrefix="agenda-day"
         today={today}
@@ -190,26 +192,29 @@ export function TrainerAgendaScreen({
         )}
         {week}
         {sessions.length === 0 ? (
-          // Redesign E-I02–E-I04 (E32 follows the board): a white card with the side drawing, no note.
-          <StateScreen
-            illustration={illustrations.side}
-            layout="card"
-            title={
-              isToday
-                ? "Hoy no tienes clases"
-                : `El ${dayHeading(selectedDate).toLowerCase().split(" ").slice(0, 2).join(" ")} no tienes clases`
-            }
-          >
-            {isToday ? null : (
-              // Board I04: the way back to today is the secondary button.
-              <View style={styles.backToToday}>
-                <OutlinedButton
-                  label="Ver mis clases de hoy"
-                  onPress={() => setSelectedDate(today)}
-                />
-              </View>
-            )}
-          </StateScreen>
+          // Redesign E-I02–E-I04 (E32 follows the board): the side drawing, no note.
+          <View style={isToday ? styles.emptyToday : surfaces.controls} testID="agenda-empty">
+            <StateScreen
+              flush
+              illustration={illustrations.side}
+              layout="ground"
+              title={
+                isToday
+                  ? "Hoy no tienes clases"
+                  : `El ${dayHeading(selectedDate).toLowerCase().split(" ").slice(0, 2).join(" ")} no tienes clases`
+              }
+            >
+              {isToday ? null : (
+                // Board I04: the way back to today is the secondary button.
+                <View style={styles.backToToday}>
+                  <OutlinedButton
+                    label="Ver mis clases de hoy"
+                    onPress={() => setSelectedDate(today)}
+                  />
+                </View>
+              )}
+            </StateScreen>
+          </View>
         ) : (
           <AgendaDay
             heading={agendaHeading(dayName, sessions)}
@@ -262,15 +267,17 @@ export function TrainerAgendaScreen({
 const styles = StyleSheet.create({
   backToToday: { alignSelf: "stretch", marginTop: spacing.xs },
   column: { gap: spacing.smLg },
+  // E-I04a: under the week, whose border is the line above it (344u).
+  emptyToday: { ...surfaces.card, ...underCard, paddingBottom: spacing.sm },
   half: { flex: 1, minWidth: 0 },
   // A tablet day with nothing to list beside it keeps a phone's centred column.
   tablet: { alignSelf: "center", maxWidth: 560, width: "100%" },
   split: { flex: 1, flexDirection: "row", gap: spacing.lg },
   loading: { gap: spacing.smLg, paddingTop: spacing.md },
   screen: { paddingHorizontal: spacing.lg },
-  // The week sits in its own white card, its label inside (board I01).
+  // The week is a closed card, its label inside (board I01, 344u).
   week: {
-    ...surfaces.card,
+    ...surfaces.outlined,
     gap: spacing.md,
     paddingBottom: spacing.md,
     paddingHorizontal: spacing.md,

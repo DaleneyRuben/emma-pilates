@@ -9,7 +9,7 @@ import { freezePlanEndRow, freezeRequestLine } from "./freeze-format";
  * asks for with the days counted, then Plan / Vencería / Motivo, and the
  * refusal reason once refused. Board E-D09 (audit SC-02): a 600 hero with the
  * white disc, the name in Lora 24 (`cifra`) and the request in white
- * `compacto`, then a separate white card of rows (keys `compacto`, values
+ * `compacto`, then a block between lines of rows (keys `compacto`, values
  * `compacto-600`) split by 100 hairlines.
  */
 export function FreezeReviewCard({
@@ -68,7 +68,7 @@ export function FreezeReviewCard({
 }
 
 const styles = StyleSheet.create({
-  data: { ...surfaces.card, paddingHorizontal: spacing.mdLg },
+  data: surfaces.card,
   divided: { borderTopColor: colors.hairline, borderTopWidth: 1 },
   hero: {
     ...surfaces.emphasis,

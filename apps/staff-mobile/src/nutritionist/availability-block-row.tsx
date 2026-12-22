@@ -70,7 +70,7 @@ export function AvailabilityBlockRow({
           </Text>
         )}
       </View>
-      {selected ? null : <Chevron size={16} strokeWidth={1.5} tone="muted" />}
+      {selected ? null : <Chevron flush size={16} strokeWidth={1.5} tone="muted" />}
     </Pressable>
   );
 }
@@ -83,10 +83,10 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: spacing.md,
     minHeight: 64,
-    paddingHorizontal: spacing.lg,
     paddingVertical: spacing.md,
   },
-  selected: { backgroundColor: colors.primary },
+  // Filled, the row keeps its words 16 pt inside.
+  selected: { backgroundColor: colors.primary, paddingHorizontal: spacing.lg },
   // FIX-089: the weekday is a word in weight, with no tinted disc behind it.
   tag: { justifyContent: "center", width: 40 },
 });

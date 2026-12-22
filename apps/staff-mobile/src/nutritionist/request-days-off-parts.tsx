@@ -91,7 +91,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     flexDirection: "row",
     gap: spacing.lg,
-    paddingHorizontal: spacing.mdLg,
     paddingVertical: spacing.md,
   },
   time: { flexShrink: 0, gap: spacing.xxs, width: 56 },

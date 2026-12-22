@@ -35,8 +35,8 @@ const held = (type: SessionType) => type.units.length > 0 || type.quantity > 0;
 
 // S26 (BKO-004): a Trainer tells the studio a machine of her Session's Branch
 // is broken; the Administrator resolves it on the admin web (AW37). Boards
-// I10–I13: the band stays fixed, each step is a white card with its label
-// inside, and «Enviar reporte» ends the form (rule 27).
+// I10–I13: the band stays fixed, each step is a block of options or a field
+// under its label, and «Enviar reporte» ends the form (rule 27).
 export function ReportFaultScreen({ route }: { route: { params: ReportFaultParams } }) {
   const navigation = useNavigation<{ goBack: () => void }>();
   const tablet = useIsTablet();
@@ -118,7 +118,7 @@ export function ReportFaultScreen({ route }: { route: { params: ReportFaultParam
       <Screen style={styles.screen}>
         {header}
         <View style={[styles.emptyGap, column]}>
-          {/* Redesign E-I10b (E32 follows the board): a white card with the side drawing. */}
+          {/* Redesign E-I10b (E32 follows the board): between lines, with the side drawing. */}
           <StateScreen
             illustration={illustrations.side}
             layout="card"
@@ -254,7 +254,7 @@ export function ReportFaultScreen({ route }: { route: { params: ReportFaultParam
 const styles = StyleSheet.create({
   // Board I13: the thanks card sits in the middle of the space under the band.
   balance: { flex: 1 },
-  card: { ...surfaces.card, gap: spacing.smLg, padding: spacing.lg },
+  card: { ...surfaces.controls, gap: spacing.smLg },
   centered: { alignItems: "center", justifyContent: "center" },
   emptyGap: { paddingTop: spacing.md },
   grow: { flex: 1 },

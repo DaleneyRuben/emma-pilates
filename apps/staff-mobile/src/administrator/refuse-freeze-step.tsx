@@ -14,8 +14,8 @@ import {
 import { FootColumnScrollView } from "../ui/foot-column";
 
 /**
- * E9 B (owner 2026-11-19, E-D11): the refusal's reason as chips in a white
- * card under «Motivo», an optional message, the card saying she may ask
+ * E9 B (owner 2026-11-19, E-D11): the refusal's reason as chips under
+ * «Motivo», an optional message, the block between lines saying she may ask
  * again, then «Rechazar y avisar a <clienta>». This step is the destructive
  * decision's confirmation (FIX-089), so it carries no «No se puede deshacer.»
  * (OQ-24 a). The way back is the header's.
@@ -44,7 +44,7 @@ export function RefuseFreezeStep({
         keyboardShouldPersistTaps="handled"
         style={bodyScroll.scroll}
       >
-        <View style={styles.card}>
+        <View style={styles.card} testID="refuse-freeze-reasons">
           <CardLabel>Motivo</CardLabel>
           <View accessibilityRole="radiogroup" style={styles.chips}>
             {refusalReasons.map((option) => (
@@ -91,12 +91,11 @@ export function RefuseFreezeStep({
 }
 
 const styles = StyleSheet.create({
-  card: { ...surfaces.card, gap: spacing.smLg, padding: spacing.lg },
+  card: { ...surfaces.controls, gap: spacing.smLg },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
   notice: {
     ...surfaces.card,
     gap: spacing.xs,
-    paddingHorizontal: spacing.lg,
     paddingVertical: spacing.mdLg,
   },
 });

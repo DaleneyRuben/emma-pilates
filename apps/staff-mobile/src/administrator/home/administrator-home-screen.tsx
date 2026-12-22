@@ -15,6 +15,7 @@ import {
   ExceptionPill,
   FootScrollView,
   Glyph,
+  joinedCard,
   LoadingState,
   QueryFailure,
   Screen,
@@ -191,7 +192,12 @@ export function AdministratorHomeScreen({
       accessibilityLabel={`Facturas por subir, ${invoiceCount > 0 ? invoiceCount : allClearPill}`}
       accessibilityRole="button"
       onPress={() => navigation.navigate("Invoices")}
-      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+      style={({ pressed }) => [
+        styles.row,
+        // On a tablet it stands right under «Todo al día»: one line between the two (344u).
+        tablet && payments.length === 0 && joinedCard(),
+        pressed && styles.pressed,
+      ]}
       testID="pending-payments-invoices"
     >
       <View style={styles.disc}>
@@ -204,7 +210,7 @@ export function AdministratorHomeScreen({
       <ExceptionPill style={styles.rowPill} testID="pending-payments-invoices-pill">
         {invoiceCount > 0 ? String(invoiceCount) : allClearPill}
       </ExceptionPill>
-      <Chevron size={16} strokeWidth={1.5} tone="quiet" />
+      <Chevron flush size={16} strokeWidth={1.5} tone="quiet" />
     </Pressable>
   );
   const tiles = (
@@ -329,7 +335,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: spacing.md,
     minHeight: 52,
-    paddingHorizontal: spacing.lg,
   },
   rowLabel: { flex: 1 },
   review: {

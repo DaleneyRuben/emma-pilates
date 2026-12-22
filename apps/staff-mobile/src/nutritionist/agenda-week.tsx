@@ -22,7 +22,7 @@ export function AgendaWeek({
   today: string;
 }) {
   return (
-    <View style={styles.week}>
+    <View style={styles.week} testID="agenda-week-card">
       <View style={styles.weekTitle}>
         <View style={styles.weekLabel}>
           <CardLabel>Esta semana · evaluaciones</CardLabel>
@@ -33,6 +33,7 @@ export function AgendaWeek({
         counts={counts}
         dates={dates}
         onSelect={onSelect}
+        outlined
         selected={selected}
         testIDPrefix="agenda-week"
         today={today}
@@ -43,9 +44,9 @@ export function AgendaWeek({
 }
 
 const styles = StyleSheet.create({
-  // The week sits in its own white card, its label inside (board N01, as I01).
+  // The week is a closed card, its label inside (board N01, as I01; 344u).
   week: {
-    ...surfaces.card,
+    ...surfaces.outlined,
     gap: spacing.md,
     paddingBottom: spacing.md,
     paddingHorizontal: spacing.md,

@@ -106,7 +106,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: spacing.md,
     minHeight: 52,
-    paddingHorizontal: spacing.lg,
   },
   screen: { paddingHorizontal: spacing.lg },
 });

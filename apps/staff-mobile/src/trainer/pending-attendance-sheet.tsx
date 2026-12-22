@@ -73,7 +73,7 @@ export function PendingAttendanceSheet({
                   {detail}
                 </Text>
               </View>
-              <Chevron size={16} strokeWidth={1.7} />
+              <Chevron flush size={16} strokeWidth={1.7} />
             </Pressable>
           );
         })}
@@ -101,8 +101,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: spacing.lg,
     minHeight: 64,
-    paddingLeft: spacing.mdLg,
-    paddingRight: spacing.md,
     paddingVertical: spacing.md,
   },
   time: { gap: spacing.xxs, width: 56 },

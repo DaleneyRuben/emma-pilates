@@ -12,7 +12,8 @@ import { splitNextClass } from "./next-class";
 /**
  * One day of Mi agenda (boards I01–I03): the day's classes other than today's
  * next one (the screen draws that above the week, decision 8) as rows of one
- * white card under the day's title, and the cancelled ones folded at the end. A cancelled class opens nothing: no attendance to take.
+ * block between lines under the day's title, and the cancelled ones folded at
+ * the end. A cancelled class opens nothing: no attendance to take.
  */
 export function AgendaDay({
   heading,

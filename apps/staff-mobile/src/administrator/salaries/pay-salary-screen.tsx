@@ -156,7 +156,7 @@ function PayRow({ initialSide, row }: { initialSide?: PaySalarySide; row: StaffP
           value={paidOnLabel(paidOn, today)}
         />
       </RowCard>
-      <RowCard>
+      <RowCard joined testID="pay-salary-details">
         {linesRow === null ? null : (
           <ValueLinkRow
             label={linesRow.label}
