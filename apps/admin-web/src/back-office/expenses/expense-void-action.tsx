@@ -69,7 +69,7 @@ export function ExpenseVoidAction({
           se puede editar.
         </p>
         <label className="flex flex-col gap-1 text-texto">
-          <span className="tipo-compacto-600 text-texto">
+          <span className="tipo-compacto-500 text-texto">
             Motivo (opcional)
           </span>
           <Input

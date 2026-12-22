@@ -23,7 +23,7 @@ import {
 import { renderAdmin } from "../test/render-admin";
 import { signedInHandlers } from "../test/session-handlers";
 import { useNarrowViewport } from "../test/viewport";
-import { expectBrandedLoading } from "../test/branded-loading";
+import { expectLoadingArea } from "../test/loading-area";
 
 const reviewReads: string[] = [];
 const handlers = (
@@ -131,7 +131,7 @@ describe("AW29 Revisar pago on a desktop browser", () => {
     );
     const { panel } = await open("Sofía Guzmán");
 
-    expectBrandedLoading("Cargando el pago…", within(panel));
+    expectLoadingArea("Cargando el pago…", within(panel));
     expect(await within(panel).findByText("Monto a verificar")).toBeVisible();
   });
 

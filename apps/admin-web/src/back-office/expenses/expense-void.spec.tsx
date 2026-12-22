@@ -163,7 +163,7 @@ describe("Gastos: editing and eliminating an Expense", () => {
       ),
       "Borrador",
     );
-    await user.click(screen.getByRole("button", { name: "Volver" }));
+    await user.click(screen.getByRole("button", { name: "Cerrar" }));
     await user.click(
       within(panel).getByRole("button", { name: "Eliminar gasto" }),
     );

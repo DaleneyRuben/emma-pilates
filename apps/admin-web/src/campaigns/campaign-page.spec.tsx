@@ -2,7 +2,7 @@ import { screen, waitFor, within } from "@testing-library/react";
 import { http } from "msw";
 import { apiUrl, jsonResponse, server, useMockServer } from "../test/msw";
 import { emptyPageHandlers } from "../test/page-handlers";
-import { findBrandedLoading } from "../test/branded-loading";
+import { findLoadingArea } from "../test/loading-area";
 import { renderAdmin } from "../test/render-admin";
 import { signedInHandlers } from "../test/session-handlers";
 
@@ -141,7 +141,7 @@ describe("AW21 Campaña", () => {
     );
     renderAdmin("/promociones/clases-de-campana");
 
-    await findBrandedLoading("Cargando las clientas…");
+    await findLoadingArea("Cargando las clientas…");
   });
 
   it("submits the campaign and counts every Client it reached", async () => {

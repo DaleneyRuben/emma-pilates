@@ -3,7 +3,7 @@ import { useId, useState } from "react";
 import { PageHeader } from "../components/page/page-header";
 import { PageNotice } from "../components/page/page-notice";
 import { LoadingNotice, QueryFailure } from "../components/page/query-failure";
-import { avisoClass } from "../components/ui/aviso";
+import { InlineError } from "../components/ui/inline-error";
 import { useAdminRole } from "../session/admin-role";
 import {
   configurableRules,
@@ -72,9 +72,7 @@ export function StudioRulesPage() {
       {notice === "saved" ? (
         <PageNotice>Guardamos las reglas del estudio.</PageNotice>
       ) : notice === "conflict" ? (
-        <p role="alert" className={avisoClass}>
-          {conflictMessage}
-        </p>
+        <InlineError>{conflictMessage}</InlineError>
       ) : null}
       {settings.isPending ? (
         <LoadingNotice>Cargando las reglas…</LoadingNotice>

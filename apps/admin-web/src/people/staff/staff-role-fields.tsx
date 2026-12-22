@@ -28,7 +28,7 @@ const roleOptions = (gender: StaffGenderCode | "") =>
 
 function FieldTitle({ children }: { children: string }) {
   return (
-    <span aria-hidden="true" className="block tipo-compacto-600 text-texto">
+    <span aria-hidden="true" className="block tipo-compacto-500 text-texto">
       {children}
     </span>
   );

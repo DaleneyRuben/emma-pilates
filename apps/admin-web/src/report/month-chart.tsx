@@ -18,8 +18,8 @@ function Legend() {
   return (
     <ul className="flex items-center gap-4 tipo-secundario text-texto">
       {[
-        ["Ingresos", "bg-rosa-500"],
-        ["Gastos", "bg-rosa-600"],
+        ["Ingresos", "bg-empolvado"],
+        ["Gastos", "bg-profundo"],
       ].map(([label, tone]) => (
         <li key={label} className="flex items-center gap-1.5">
           <span
@@ -111,11 +111,11 @@ export function MonthChart({ months }: { months: readonly ReportMonth[] }) {
                   className="flex flex-1 items-end justify-center gap-0.5 rounded-control hover:bg-superficie-hundida focus-visible:shadow-foco"
                 >
                   <span
-                    className="w-full max-w-6 rounded-t-[4px] bg-rosa-500"
+                    className="w-full max-w-6 rounded-t-[4px] bg-empolvado"
                     style={{ height: height(month.incomeCentavos) }}
                   />
                   <span
-                    className="w-full max-w-6 rounded-t-[4px] bg-rosa-600"
+                    className="w-full max-w-6 rounded-t-[4px] bg-profundo"
                     style={{ height: height(month.expensesCentavos) }}
                   />
                 </div>
@@ -148,14 +148,14 @@ export function MonthChart({ months }: { months: readonly ReportMonth[] }) {
               <span className="flex items-center gap-1.5">
                 <span
                   aria-hidden="true"
-                  className="size-2 rounded-full bg-rosa-500"
+                  className="size-2 rounded-full bg-empolvado"
                 />
                 {`Ingresos ${formatBolivianos(shown.incomeCentavos)}`}
               </span>
               <span className="flex items-center gap-1.5">
                 <span
                   aria-hidden="true"
-                  className="size-2 rounded-full bg-rosa-600"
+                  className="size-2 rounded-full bg-profundo"
                 />
                 {`Gastos ${formatBolivianos(shown.expensesCentavos)}`}
               </span>

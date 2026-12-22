@@ -67,7 +67,7 @@ export function StatementCard({
       // total in Lora over the white card with its lines.
       className="flex flex-col overflow-hidden rounded-tarjeta bg-superficie shadow-tarjeta"
     >
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 bg-destacado px-5 py-[18px] text-sobre-primario md:px-[22px]">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 bg-destacado px-5 py-[18px] text-sobre-destacado md:px-[22px]">
         <div className="flex min-w-0 flex-col gap-1">
           <h2 id={headingId} className="tipo-titulo-seccion">
             {statement.staffMemberName}

@@ -1,7 +1,6 @@
 import { useId, type KeyboardEvent } from "react";
 import {
   segmentClass,
-  segmentCompactClass,
   segmentCurrentClass,
   segmentedBarClass,
 } from "../../components/ui/segmented";
@@ -72,11 +71,7 @@ export function ClientFileTabs({
             tabIndex={selected ? 0 : -1}
             onClick={() => onChange(tab.value)}
             onKeyDown={(event) => move(event, index)}
-            className={cn(
-              segmentClass,
-              segmentCompactClass,
-              selected && segmentCurrentClass,
-            )}
+            className={cn(segmentClass, selected && segmentCurrentClass)}
           >
             {tab.label}
           </button>

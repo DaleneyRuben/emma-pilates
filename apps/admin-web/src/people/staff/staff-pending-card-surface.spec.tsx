@@ -18,10 +18,10 @@ const pendingCard = (panel: HTMLElement) => {
 const cardButton = [
   "h-[44px]",
   "w-full",
-  "inset-ring-primario",
+  "inset-ring-texto",
   "bg-superficie",
   "text-texto",
-  "tipo-boton",
+  "tipo-boton-borde",
 ];
 
 // WEB-015: AW24's pending card as the export draws it.
@@ -60,7 +60,7 @@ describe("AW24's pending card surface", () => {
     );
   });
 
-  it("draws «Reenviar enlace» as the full-width white button", async () => {
+  it("draws «Reenviar enlace» as the full-width outlined button", async () => {
     const { panel } = await openMember("Valentina Soria");
 
     expect(
@@ -70,7 +70,7 @@ describe("AW24's pending card surface", () => {
     ).toHaveClass(...cardButton);
   });
 
-  it("draws «Guardar correo» and «Cancelar» as two equal white buttons", async () => {
+  it("draws «Guardar correo» and «Cancelar» as two equal outlined buttons", async () => {
     const { panel, user } = await openMember("Valentina Soria");
     const card = within(pendingCard(panel));
 

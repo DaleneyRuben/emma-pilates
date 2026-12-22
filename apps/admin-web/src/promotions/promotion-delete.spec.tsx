@@ -59,7 +59,7 @@ describe("AW18 Eliminar promoción (BKM-001: delete archives)", () => {
       ),
     ).toBeVisible();
 
-    await user.click(within(dialog).getByRole("button", { name: "Volver" }));
+    await user.click(within(dialog).getByRole("button", { name: "Cerrar" }));
     expect(deleted).toEqual([]);
     expect(panel).toBeInTheDocument();
 

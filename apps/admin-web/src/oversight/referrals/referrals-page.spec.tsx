@@ -18,7 +18,7 @@ import { compactCard } from "../../test/compact-card";
 import { renderAdmin } from "../../test/render-admin";
 import { signedInHandlers } from "../../test/session-handlers";
 import { useNarrowViewport } from "../../test/viewport";
-import { expectBrandedLoading } from "../../test/branded-loading";
+import { expectLoadingArea } from "../../test/loading-area";
 
 const reads: URLSearchParams[] = [];
 const referralTable = (respond: (params: URLSearchParams) => Response) =>
@@ -52,7 +52,7 @@ describe("AW26 Referidos on a desktop browser", () => {
     const { user } = renderAdmin(path);
     await heading();
 
-    expectBrandedLoading("Cargando referidos…");
+    expectLoadingArea("Cargando referidos…");
     const pending = (
       await screen.findByRole("cell", { name: /Valeria Terceros/ })
     ).parentElement as HTMLElement;

@@ -31,7 +31,7 @@ function Stepper({
       aria-labelledby={labelId}
       className="flex flex-col gap-1.5"
     >
-      <span id={labelId} className="tipo-compacto-600 text-texto">
+      <span id={labelId} className="tipo-compacto-500 text-texto">
         ¿Cuántos?
       </span>
       <div className="flex items-center gap-3">

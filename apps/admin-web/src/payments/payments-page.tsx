@@ -4,7 +4,7 @@ import { CatalogPage } from "../catalog/catalog-page";
 import type { SearchChange } from "../catalog/catalog-search";
 import { countFormat } from "../components/table/pagination";
 import { SearchFilter } from "../components/table/search-filter";
-import { avisoClass } from "../components/ui/aviso";
+import { InlineError } from "../components/ui/inline-error";
 import { Button } from "../components/ui/button";
 import { chipClass, selectedClass } from "../components/ui/chip";
 import { FilterChips } from "../components/ui/filter-chips";
@@ -161,9 +161,9 @@ export function PaymentsPage({
             </button>
           </div>
           {exportPayments.isError ? (
-            <p role="alert" className={cn("w-full", avisoClass)}>
+            <InlineError className="w-full">
               No pudimos exportar los pagos. Inténtalo de nuevo.
-            </p>
+            </InlineError>
           ) : null}
         </div>
       }

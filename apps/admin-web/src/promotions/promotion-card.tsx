@@ -63,7 +63,7 @@ export function PromotionCard({
       }
       className={cn(
         "relative flex cursor-pointer items-center gap-3 rounded-tarjeta bg-superficie shadow-tarjeta py-3 pr-4 pl-1 transition-shadow hover:bg-superficie-hundida",
-        card.dragging && "z-10 border-primario shadow-arrastre",
+        card.dragging && "z-10 border-primario shadow-tarjeta-hover",
         // Follow-up 285: no opacity on text (rule 5); while another card is
         // carried, the rest step back to the 50 ground with full ink.
         card.dimmed && "bg-superficie-hundida shadow-none",

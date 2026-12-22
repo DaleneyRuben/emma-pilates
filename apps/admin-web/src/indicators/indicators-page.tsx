@@ -55,7 +55,6 @@ export function IndicatorsPage({ readOnly = false }: { readOnly?: boolean }) {
           />
           <StatTile
             label="Clientas por clase"
-            tone="medio"
             figure={tenths.format(data.averageStudentsTimes10 / 10)}
           />
           <StatTile

@@ -23,7 +23,7 @@ import { compactCard } from "../../test/compact-card";
 import { renderAdmin } from "../../test/render-admin";
 import { signedInHandlers } from "../../test/session-handlers";
 import { useNarrowViewport } from "../../test/viewport";
-import { expectBrandedLoading } from "../../test/branded-loading";
+import { expectLoadingArea } from "../../test/loading-area";
 
 const reads: URLSearchParams[] = [];
 const clientTable = (respond: (params: URLSearchParams) => Response) =>
@@ -50,7 +50,7 @@ describe("AW21 Clientes on a desktop browser", () => {
     renderAdmin("/clientas");
     await heading();
 
-    expectBrandedLoading("Cargando clientas…");
+    expectLoadingArea("Cargando clientas…");
     const row = (await screen.findByRole("cell", { name: /Lucía Fernández/ }))
       .parentElement as HTMLElement;
     expect(

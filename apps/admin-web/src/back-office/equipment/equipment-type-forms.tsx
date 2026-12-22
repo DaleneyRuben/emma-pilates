@@ -140,7 +140,7 @@ export function NewTypeForm({
           onChange={setName}
         />
         <fieldset className="flex flex-col gap-2">
-          <legend className="mb-1.5 tipo-compacto-600 text-texto">
+          <legend className="mb-1.5 tipo-compacto-500 text-texto">
             ¿Cómo lo llevas?
           </legend>
           {trackingChoices.map(([value, title, note]) => (

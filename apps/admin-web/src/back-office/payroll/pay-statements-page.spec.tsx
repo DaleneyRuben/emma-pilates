@@ -158,7 +158,7 @@ describe("Sueldos por aprobar", () => {
       name: "¿Aprobar Bs 297 a Emma Vargas por septiembre de 2026?",
     });
     expect(within(dialog).getByText("5 líneas")).toBeInTheDocument();
-    await user.click(within(dialog).getByRole("button", { name: "Volver" }));
+    await user.click(within(dialog).getByRole("button", { name: "Cerrar" }));
     expect(approved).toBe(0);
 
     await user.click(screen.getByRole("button", { name: "Aprobar Bs 297" }));

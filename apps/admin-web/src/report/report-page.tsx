@@ -9,7 +9,6 @@ import { useKnownOption } from "../components/table/use-known-option";
 import { boliviaMonth, boliviaToday } from "../lib/bolivia-time";
 import {
   segmentClass,
-  segmentCompactClass,
   segmentCurrentClass,
   segmentedBarClass,
 } from "../components/ui/segmented";
@@ -58,11 +57,7 @@ function ReportTabs({
             role="tab"
             aria-selected={selected}
             onClick={() => onChange(tab.value)}
-            className={cn(
-              segmentClass,
-              segmentCompactClass,
-              selected && segmentCurrentClass,
-            )}
+            className={cn(segmentClass, selected && segmentCurrentClass)}
           >
             {tab.label}
           </button>

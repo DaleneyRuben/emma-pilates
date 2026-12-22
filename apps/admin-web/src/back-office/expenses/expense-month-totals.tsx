@@ -59,7 +59,7 @@ export function ExpenseMonthTotals({
           {report.data.byCategory.length === 0 ? (
             <p className="tipo-compacto">Sin gastos este mes.</p>
           ) : (
-            <ul className="flex flex-col divide-y divide-rosa-200 rounded-control border border-rosa-200">
+            <ul className="flex flex-col divide-y divide-borde rounded-control border border-borde">
               {report.data.byCategory.map((line) => (
                 <li
                   key={line.expenseCategoryId}

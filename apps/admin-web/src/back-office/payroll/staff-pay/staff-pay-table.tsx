@@ -49,7 +49,7 @@ function Standing({ row }: { row: StaffPayRowDto }) {
       <span
         className={cn(
           pill,
-          "text-texto inset-ring-[1.5px] inset-ring-rosa-300",
+          "text-texto inset-ring-[1.5px] inset-ring-borde-fuerte",
         )}
       >
         {text}

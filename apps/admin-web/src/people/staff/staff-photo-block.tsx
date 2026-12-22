@@ -35,7 +35,7 @@ export function StaffPhotoBlock({ member }: { member: StaffMemberDto }) {
             <span className="absolute inset-0 flex items-center justify-center bg-superficie/55">
               <span
                 aria-hidden="true"
-                className="size-6 animate-[spin_0.9s_linear_infinite] rounded-full border-[3px] border-rosa-200 border-t-primario"
+                className="size-6 animate-[spin_0.9s_linear_infinite] rounded-full border-[3px] border-suave border-t-primario"
               />
             </span>
           ) : null}

@@ -21,7 +21,7 @@ import { compactCard } from "../../test/compact-card";
 import { renderAdmin } from "../../test/render-admin";
 import { signedInHandlers } from "../../test/session-handlers";
 import { useNarrowViewport } from "../../test/viewport";
-import { expectBrandedLoading } from "../../test/branded-loading";
+import { expectLoadingArea } from "../../test/loading-area";
 
 const reads: URLSearchParams[] = [];
 // The table's own read; the badge and panel list (100 rows) fall through.
@@ -52,7 +52,7 @@ describe("AW08 Insumos on a desktop browser", () => {
     renderAdmin("/estudio/insumos");
     await heading();
 
-    expectBrandedLoading("Cargando insumos…");
+    expectLoadingArea("Cargando insumos…");
     const paperRow = await rowOf("Papel higiénico");
     const stock = within(paperRow).getByRole("cell", { name: "2" });
     expect(stock).toHaveAttribute("data-label", "Cantidad en stock");

@@ -13,7 +13,7 @@ import {
 import { apiUrl, jsonResponse, server, useMockServer } from "../test/msw";
 import { pendingBadgeHandler } from "../test/payment-fixtures";
 import { incomeReportPath } from "../test/report-fixtures";
-import { findBrandedLoading } from "../test/branded-loading";
+import { findLoadingArea } from "../test/loading-area";
 import { renderAdmin } from "../test/render-admin";
 import {
   coordinatorHandlers,
@@ -129,7 +129,7 @@ describe("Inicio for the Administrator", () => {
     );
     renderAdmin("/");
 
-    await findBrandedLoading("Cargando el inicio…");
+    await findLoadingArea("Cargando el inicio…");
     expect(screen.getByRole("heading", { level: 1 })).toBeVisible();
     expect(screen.queryByRole("region", { name: "Por resolver" })).toBeNull();
     expect(screen.queryByText("Nada por resolver.")).toBeNull();

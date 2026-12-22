@@ -76,7 +76,7 @@ describe("the receipt Sueldos waits for", () => {
     const { user, dialog, confirm } = await openApproval();
     expect(confirm).toHaveAccessibleDescription(hint);
     await attachSalaryReceipt(user, dialog);
-    await user.click(within(dialog).getByRole("button", { name: "Volver" }));
+    await user.click(within(dialog).getByRole("button", { name: "Cerrar" }));
 
     const again = await openApproval();
     expect(

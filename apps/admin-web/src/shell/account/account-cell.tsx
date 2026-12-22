@@ -45,12 +45,7 @@ export function AccountCell() {
           : cn(bandPillClass, "gap-2.5 pr-3 pl-1.5 text-left"),
       )}
     >
-      <StaffPhoto
-        name={name}
-        photo={profile?.photo}
-        size={narrow ? 36 : 32}
-        tone={narrow ? "sobre-lateral" : "solido"}
-      />
+      <StaffPhoto name={name} photo={profile?.photo} size={narrow ? 36 : 32} />
       {narrow ? (
         <span className="sr-only">{name}</span>
       ) : (

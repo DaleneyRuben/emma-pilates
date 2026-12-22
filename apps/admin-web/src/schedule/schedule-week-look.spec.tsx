@@ -55,7 +55,6 @@ describe("W2 Horario: today marked softly, compact classes, cancelled lines", ()
       "text-sobre-primario",
     );
     expect(cells[todayIndex]).toHaveClass("bg-superficie-hundida");
-    expect(cells[todayIndex]).not.toHaveClass("bg-rosa-200");
     const otherDay = (todayIndex + 1) % 7;
     expect(headers[otherDay]).toHaveClass("bg-superficie");
     expect(cells[otherDay]).not.toHaveClass("bg-superficie-hundida");
@@ -155,7 +154,6 @@ describe("W2 Horario: today marked softly, compact classes, cancelled lines", ()
       await user.click(other);
       expect(todayTab).toHaveAttribute("aria-selected", "false");
       expect(todayTab).toHaveClass("bg-superficie-hundida");
-      expect(todayTab).not.toHaveClass("bg-rosa-200");
     });
   });
 });

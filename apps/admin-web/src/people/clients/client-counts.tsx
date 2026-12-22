@@ -15,7 +15,6 @@ export function ClientCounts({ page }: { page: AdminClientPageDto }) {
       />
       <StatTile
         label="con plan activo"
-        tone="medio"
         figure={countFormat.format(page.activePlanClientCount)}
       />
       {page.expiringClientCount === undefined ? null : (

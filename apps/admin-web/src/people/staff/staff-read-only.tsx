@@ -71,7 +71,7 @@ export function StaffReadOnly({
       <StaffContact member={member} />
       {facts.map(([label, value]) => (
         <div key={label} className="flex flex-col gap-1">
-          <span className="tipo-compacto-600 text-texto">{label}</span>
+          <span className="tipo-compacto-500 text-texto">{label}</span>
           <span className="tipo-compacto text-texto">{value}</span>
         </div>
       ))}

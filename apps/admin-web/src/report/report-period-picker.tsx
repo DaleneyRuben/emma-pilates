@@ -22,7 +22,7 @@ function DateField({
   const id = useId();
   return (
     <div className="flex items-center gap-2">
-      <label htmlFor={id} className="tipo-compacto-600 text-texto">
+      <label htmlFor={id} className="tipo-compacto-500 text-texto">
         {label}
       </label>
       <CivilDateInput

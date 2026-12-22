@@ -65,7 +65,7 @@ export function MonthNarrative({ month }: { month: string }) {
           asked.mutate({ month, question: trimmed });
         }}
       >
-        <label className="flex min-w-0 flex-1 flex-col gap-1 tipo-compacto-600 text-texto">
+        <label className="flex min-w-0 flex-1 flex-col gap-1 tipo-compacto-500 text-texto">
           Pregunta sobre el mes
           <Input
             value={question}

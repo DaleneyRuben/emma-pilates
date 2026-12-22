@@ -31,7 +31,7 @@ export function SummaryCard({
       className={cn(
         "flex min-h-[130px] flex-col gap-1.5 rounded-tarjeta px-5 py-[22px]",
         strong
-          ? "bg-destacado text-sobre-primario shadow-destacado"
+          ? "bg-destacado text-sobre-destacado"
           : "bg-superficie text-texto shadow-tarjeta",
       )}
     >
@@ -132,7 +132,7 @@ export function MoneyCard({
       title="Cobrado hoy"
       strong
       aside={
-        <TextLink asChild className="text-sobre-primario">
+        <TextLink asChild className="text-sobre-destacado">
           <Link to="/dinero/pagos">Ver pagos</Link>
         </TextLink>
       }

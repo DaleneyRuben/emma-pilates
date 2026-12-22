@@ -85,7 +85,6 @@ export function InvoiceFileCard({
         onOpenChange={setAsking}
         title="¿Quitar la factura?"
         confirmLabel="Quitar factura"
-        cancelLabel="Cancelar"
         busy={remove.isPending}
         onConfirm={() =>
           remove.mutate(undefined, { onSettled: () => setAsking(false) })

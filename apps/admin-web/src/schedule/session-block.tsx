@@ -69,7 +69,7 @@ function CancelledBlock({
       onClick={() => onOpen(session)}
       style={style}
       className={cn(
-        "flex w-full items-center overflow-hidden rounded-[8px] bg-superficie-hundida px-2.5 text-left tipo-secundario text-texto inset-ring inset-ring-borde-fuerte transition-shadow hover:bg-blanco focus-visible:shadow-foco",
+        "flex w-full items-center overflow-hidden rounded-[8px] bg-superficie-hundida px-2.5 text-left tipo-secundario text-texto inset-ring inset-ring-borde-fuerte transition-shadow hover:bg-superficie focus-visible:shadow-foco",
         layout === "list" && "min-h-11 rounded-panel tipo-compacto",
         className,
       )}

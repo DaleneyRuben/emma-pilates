@@ -26,7 +26,7 @@ import { compactCard } from "../test/compact-card";
 import { renderAdmin } from "../test/render-admin";
 import { signedInHandlers } from "../test/session-handlers";
 import { useNarrowViewport } from "../test/viewport";
-import { expectBrandedLoading } from "../test/branded-loading";
+import { expectLoadingArea } from "../test/loading-area";
 
 const reads: URLSearchParams[] = [];
 // The sidebar badge's one-row read falls through to its own handler.
@@ -83,7 +83,7 @@ describe("AW28 Pagos on a desktop browser", () => {
     renderAdmin("/dinero/pagos");
     await heading();
 
-    expectBrandedLoading("Cargando pagos…");
+    expectLoadingArea("Cargando pagos…");
     const sofia = await rowOf(/Sofía Guzmán/);
     const amount = within(sofia).getByRole("cell", { name: /Bs 500/ });
     expect(amount).toHaveAttribute("data-label", "Monto");

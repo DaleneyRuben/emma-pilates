@@ -99,7 +99,7 @@ describe("AW29 decisions on a desktop browser", () => {
         "Verifica que Bs 500 llegó a la cuenta del estudio. Al confirmar, su plan Paquete de 8 clases empieza hoy y le avisamos.",
       ),
     ).toBeInTheDocument();
-    await user.click(within(dialog).getByRole("button", { name: "Volver" }));
+    await user.click(within(dialog).getByRole("button", { name: "Cerrar" }));
     expect(sent).toEqual([]);
 
     const before = listReads;

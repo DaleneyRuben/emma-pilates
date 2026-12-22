@@ -189,7 +189,7 @@ function SalaryBody({
         </p>
       ) : (
         <div className="flex flex-col gap-0.5 rounded-tarjeta bg-superficie-hundida px-4 py-3 text-texto">
-          <span className="tipo-compacto-600">{text.title}</span>
+          <span className="tipo-compacto-500">{text.title}</span>
           <span className="flex flex-wrap items-baseline gap-x-3">
             <span className="tipo-cifra-grande">
               {formatBolivianos(now.amountCentavos)}
@@ -213,7 +213,7 @@ function SalaryBody({
       )}
       {data.history.length === 0 ? null : (
         <div className="flex flex-col gap-1.5">
-          <h4 id={historyId} className="tipo-compacto-600 text-texto">
+          <h4 id={historyId} className="tipo-compacto-500 text-texto">
             Historial
           </h4>
           <ul aria-labelledby={historyId} className="flex flex-col text-texto">

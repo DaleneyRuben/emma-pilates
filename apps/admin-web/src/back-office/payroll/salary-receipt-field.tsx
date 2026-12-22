@@ -94,7 +94,7 @@ export function SalaryReceiptField({
   return (
     <div className="flex flex-col gap-1.5">
       <span className="flex items-baseline gap-2">
-        <span className="tipo-compacto-600 text-texto">Comprobante</span>
+        <span className="tipo-compacto-500 text-texto">Comprobante</span>
         <span className="tipo-secundario text-texto">Obligatorio</span>
       </span>
       <input

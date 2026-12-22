@@ -130,7 +130,7 @@ export function CampaignPanel({
               )}
             />
             <div className="flex flex-col gap-2">
-              <p className="tipo-compacto-600 text-texto">Quiénes la reciben</p>
+              <p className="tipo-compacto-500 text-texto">Quiénes la reciben</p>
               <FilterChips
                 label="Quiénes la reciben"
                 value={everyActiveClient}

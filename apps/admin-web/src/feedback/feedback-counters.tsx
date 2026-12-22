@@ -14,7 +14,6 @@ export function FeedbackCounters({ page }: { page: AdminFeedbackPageDto }) {
       />
       <StatTile
         label="Revisados"
-        tone="medio"
         figure={countFormat.format(page.reviewedCount)}
       />
       <StatTile

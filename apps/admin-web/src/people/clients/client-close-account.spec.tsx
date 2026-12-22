@@ -84,7 +84,7 @@ describe("AW22 Cerrar cuenta", () => {
     }
     expect(within(dialog).queryByText(/crédito/)).not.toBeInTheDocument();
     expect(
-      within(dialog).getByRole("button", { name: "Volver" }),
+      within(dialog).getByRole("button", { name: "Cerrar" }),
     ).toBeInTheDocument();
     expect(closures).toEqual([]);
   });
@@ -170,7 +170,7 @@ describe("AW22 Cerrar cuenta", () => {
     );
 
     // Follow-up 337i (Option A): the reason once in a neutral line, one
-    // outlined next step and «Volver», no grey «Cerrar cuenta».
+    // outlined next step and the ×, no grey «Cerrar cuenta».
     expect(await within(dialog).findByRole("status")).toHaveTextContent(
       /^No se puede cerrar todavía: tiene un pago por QR en revisión\.$/,
     );
@@ -189,14 +189,9 @@ describe("AW22 Cerrar cuenta", () => {
     expect(
       within(dialog).queryByRole("button", { name: "Cerrar cuenta" }),
     ).toBeNull();
-    // RW-clientas-cerrar-cuenta-bloqueada: two outlined buttons, «Ir a
-    // Pagos» first, then «Volver» drawn the same way.
-    const pagos = within(dialog).getByRole("link", { name: "Ir a Pagos" });
-    const volver = within(dialog).getByRole("button", { name: "Volver" });
     expect(
-      pagos.compareDocumentPosition(volver) & Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
-    expect(volver.className).toBe(pagos.className);
+      within(dialog).getByRole("button", { name: "Cerrar" }),
+    ).toBeInTheDocument();
   });
 
   it("refuses up front when the summary already shows a pending transfer", async () => {
@@ -256,7 +251,7 @@ describe("AW22 Cerrar cuenta", () => {
       within(dialog).queryByText(/reservas futuras/),
     ).not.toBeInTheDocument();
 
-    await user.click(within(dialog).getByRole("button", { name: "Volver" }));
+    await user.click(within(dialog).getByRole("button", { name: "Cerrar" }));
     await user.keyboard("{Escape}");
     bookings = 2;
     await user.click(

@@ -16,7 +16,7 @@ import {
 } from "../test/report-handlers";
 import { signedInHandlers } from "../test/session-handlers";
 import { useNarrowViewport } from "../test/viewport";
-import { expectBrandedLoading } from "../test/branded-loading";
+import { expectLoadingArea } from "../test/loading-area";
 
 const path = "/informes/dinero?from=2026-08-01&to=2026-09-30";
 const heading = () =>
@@ -41,7 +41,7 @@ describe("AW16 Reporte on a desktop browser", () => {
     expect(screen.getAllByRole("status")).toHaveLength(1);
     // The accrued revenue sits at the end now, so the report's own loader
     // is the first one on the page.
-    expectBrandedLoading("Cargando el reporte…");
+    expectLoadingArea("Cargando el reporte…");
     expect(
       await within(
         await screen.findByRole("region", { name: "Entró" }),

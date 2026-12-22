@@ -131,7 +131,9 @@ export function EquipmentIssuesCard({
       <div
         className={cn(
           "flex flex-wrap items-center justify-between gap-3 px-5 py-3.5",
-          urgent ? "bg-destacado text-sobre-primario" : "border-b border-borde",
+          urgent
+            ? "bg-destacado text-sobre-destacado"
+            : "border-b border-borde",
         )}
       >
         <h2 id={titleId} className="tipo-titulo-seccion">

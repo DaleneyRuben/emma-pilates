@@ -19,7 +19,7 @@ import { compactCard } from "../../test/compact-card";
 import { renderAdmin } from "../../test/render-admin";
 import { signedInHandlers } from "../../test/session-handlers";
 import { useNarrowViewport } from "../../test/viewport";
-import { expectBrandedLoading } from "../../test/branded-loading";
+import { expectLoadingArea } from "../../test/loading-area";
 
 const reads: URLSearchParams[] = [];
 const payrollTable = (respond: (params: URLSearchParams) => Response) =>
@@ -52,7 +52,7 @@ describe("AW11 Nómina on a desktop browser", () => {
     renderAdmin("/dinero/sueldos/pagados");
     await heading();
 
-    expectBrandedLoading("Cargando pagos…");
+    expectLoadingArea("Cargando pagos…");
     const row = await rowOf("Emma Vargas");
     const amount = within(row).getByRole("cell", { name: "Bs 3.500" });
     expect(amount).toHaveAttribute("data-label", "Monto");

@@ -26,7 +26,7 @@ import { compactCard } from "../../test/compact-card";
 import { renderAdmin } from "../../test/render-admin";
 import { signedInHandlers } from "../../test/session-handlers";
 import { useNarrowViewport } from "../../test/viewport";
-import { expectBrandedLoading } from "../../test/branded-loading";
+import { expectLoadingArea } from "../../test/loading-area";
 
 const reads: URLSearchParams[] = [];
 const staffReads: URLSearchParams[] = [];
@@ -69,7 +69,7 @@ describe("AW25 Evaluaciones nutricionales on a desktop browser", () => {
     const { user } = renderAdmin(september21);
     await heading();
 
-    expectBrandedLoading("Cargando evaluaciones…");
+    expectLoadingArea("Cargando evaluaciones…");
     const row = (await screen.findByRole("cell", { name: /Andrea Céspedes/ }))
       .parentElement as HTMLElement;
     expect(within(row).getByText("Primera evaluación")).toBeInTheDocument();

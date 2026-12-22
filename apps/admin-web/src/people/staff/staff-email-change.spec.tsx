@@ -89,7 +89,7 @@ describe("AW24 Editar miembro email change", () => {
     expect(
       within(dialog).getByText(`También le avisamos a ${camila.email}.`),
     ).toBeVisible();
-    await user.click(within(dialog).getByRole("button", { name: "Volver" }));
+    await user.click(within(dialog).getByRole("button", { name: "Cerrar" }));
     expect(sent).toEqual([]);
 
     await user.click(

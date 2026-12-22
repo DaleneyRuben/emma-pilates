@@ -13,7 +13,7 @@ import {
   server,
   useMockServer,
 } from "../test/msw";
-import { expectBrandedLoading } from "../test/branded-loading";
+import { expectLoadingArea } from "../test/loading-area";
 import {
   expectClientInitials,
   expectClientPhoto,
@@ -182,7 +182,7 @@ describe("WEB-039 who booked a class and booking a Client from Horario", () => {
     const loading = await within(panel).findByRole("status", {
       name: "Cargando quiénes reservaron…",
     });
-    expectBrandedLoading("Cargando quiénes reservaron…", within(panel));
+    expectLoadingArea("Cargando quiénes reservaron…", within(panel));
     const button = within(panel).getByRole("button", {
       name: "Reservar a una clienta",
     });

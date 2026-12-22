@@ -118,7 +118,7 @@ export function WeekGrid({
               <span
                 key={hour}
                 data-hour-label=""
-                className="absolute left-0 -translate-y-1/2 tipo-destacado text-texto tabular"
+                className="absolute left-0 -translate-y-1/2 tipo-compacto-500 text-texto tabular"
                 style={{ top }}
               >
                 {hourLabel(hour)}
@@ -151,7 +151,7 @@ export function WeekGrid({
                 onClick={() => toggle(false)}
                 className="flex size-full items-center justify-center gap-1 rounded-panel border border-dashed border-borde-fuerte bg-superficie px-3 tipo-compacto text-texto hover:bg-superficie-hundida focus-visible:shadow-foco"
               >
-                <span className="tipo-compacto-600">
+                <span className="tipo-compacto-500">
                   {`Ver de ${hourLabel(segment.from)} a ${hourLabel(segment.to)}`}
                 </span>
                 <span>{" · sin clases esta semana"}</span>

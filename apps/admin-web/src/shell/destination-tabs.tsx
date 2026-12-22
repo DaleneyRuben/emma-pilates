@@ -4,7 +4,6 @@ import { countFormat } from "../components/table/pagination";
 import {
   segmentBadgeClass,
   segmentClass,
-  segmentCompactClass,
   segmentCurrentClass,
   segmentedBarClass,
 } from "../components/ui/segmented";
@@ -71,7 +70,7 @@ export function DestinationTabs() {
               key={view.to}
               item={view}
               current={view.to === place.page.to}
-              className={cn(segmentClass, segmentCompactClass)}
+              className={segmentClass}
               currentClassName={segmentCurrentClass}
             >
               {view === place.tab ? (view.viewLabel ?? view.label) : view.label}

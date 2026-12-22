@@ -111,13 +111,13 @@ export function ContactAlertsPage() {
       />
       {/* Rosa Emma (RW-clientas-contactar): the page's one Rosa profundo
           block, the count in Lora over how to work the list. */}
-      <section className="flex flex-col gap-2 rounded-hero bg-destacado px-5 py-4 text-sobre-primario shadow-destacado">
+      <section className="flex flex-col gap-2 rounded-hero bg-destacado px-5 py-4 text-sobre-destacado">
         {query.data === undefined ? null : (
           <p className="flex items-center gap-3">
             <span className="tipo-cifra-grande tabular">
               {query.data.totalItems}
             </span>
-            <span className="tipo-destacado">
+            <span className="tipo-titulo-fila">
               {query.data.totalItems === 1
                 ? "clienta para contactar"
                 : "clientas para contactar"}
