@@ -76,7 +76,7 @@ describe("NotificationGroup", () => {
       height: 40,
       width: 40,
     });
-    expect(screen.getByTestId("notification-glyph-card", hidden)).toHaveProp("stroke", "#FFFDFA");
+    expect(screen.getByTestId("notification-glyph-money", hidden)).toHaveProp("stroke", "#FFFDFA");
     expect(screen.getByTestId("notification-new-dot")).toHaveStyle({ backgroundColor: "#93615D" });
   });
 

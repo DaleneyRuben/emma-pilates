@@ -2,8 +2,8 @@ import { notificationTopicIcon } from "./notification-topic";
 
 describe("notificationTopicIcon", () => {
   it.each([
-    ["payment_confirmed", "subscription_payment", "card"],
-    ["payment_rejected", "subscription_payment", "card"],
+    ["payment_confirmed", "subscription_payment", "money"],
+    ["payment_rejected", "subscription_payment", "money"],
     ["invoice_ready", "subscription_payment", "document"],
     ["freeze_approved", "subscription_payment", "circlePause"],
     ["freeze_refused", "subscription_payment", "circlePause"],
@@ -27,7 +27,7 @@ describe("notificationTopicIcon", () => {
   it.each([
     ["booking_schedule", "calendar"],
     ["reminder", "bell"],
-    ["subscription_payment", "card"],
+    ["subscription_payment", "money"],
     ["announcement", "message"],
   ] as const)("falls back to the %s category's icon for an unknown type", (category, icon) => {
     expect(notificationTopicIcon({ category, type: "something_new" })).toBe(icon);
