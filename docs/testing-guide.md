@@ -15452,4 +15452,4 @@ D. **The next plan has a pause of its own.** The approval answers `409` `freeze_
 E. **A health pause over it.** Grant one that removes the normal pause and has fewer days (Test 253): the next plan comes back by the difference, never before its original date. Remove the health pause and the next plan returns to where the normal pause had left it.
 F. **Voiding the paused plan's sale.** Before the pause starts, the pause is taken off and the next plan returns to its original date. While it runs, the pause ends yesterday and the next plan starts later only by the days already paused.
 
-Specs: `freeze-moves.integration-spec.ts`, `freeze-moves-health-pause.integration-spec.ts`, `freeze-void.integration-spec.ts`, `freeze-approval.integration-spec.ts`.
+Specs: `freeze-moves.integration-spec.ts`, `freeze-moves-health-pause.integration-spec.ts`, `founder-pauses.integration-spec.ts`, `freeze-void.integration-spec.ts`, `freeze-approval.integration-spec.ts`.
