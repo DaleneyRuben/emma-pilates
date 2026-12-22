@@ -124,9 +124,16 @@ export function NextEvaluationCard({
         )}
         {/* Lote 5 «Tarjeta de la cita»: the lead on a label, then the hour
             large with the short day beside it. */}
-        <StatePill testID="evaluation-lead" tone={secondary ? "outline" : "white"}>
-          {appointmentLead(evaluation.startsAt, today)}
-        </StatePill>
+        {secondary ? (
+          <StatePill testID="evaluation-lead" tone="outline">
+            {appointmentLead(evaluation.startsAt, today)}
+          </StatePill>
+        ) : (
+          // 1.7.0 C13e: on the rose card the lead is a plain cacao label.
+          <Text testID="evaluation-lead" tone="onRose" variant="etiqueta">
+            {appointmentLead(evaluation.startsAt, today)}
+          </Text>
+        )}
         <View style={styles.when}>
           <Text tone={tone} variant={secondary ? "cifra-grande" : "hora-grande"}>
             {clockTime(evaluation.startsAt)}
@@ -136,8 +143,11 @@ export function NextEvaluationCard({
           </Text>
         </View>
         <View style={styles.person}>
-          <View style={[styles.initials, secondary && styles.initialsOnCard]}>
-            <Text allowFontScaling={false} variant="pastilla">
+          <View
+            style={[styles.initials, secondary && styles.initialsOnCard]}
+            testID="evaluation-initials"
+          >
+            <Text allowFontScaling={false} tone={tone} variant="pastilla">
               {initials(evaluation.nutritionistName)}
             </Text>
           </View>
@@ -152,11 +162,7 @@ export function NextEvaluationCard({
       {showActions ? (
         <View style={styles.actions}>
           {state.needsReceipt ? (
-            <PrimaryButton
-              busy={uploading}
-              label="Subir comprobante"
-              onPress={onAttachReceipt}
-            />
+            <PrimaryButton busy={uploading} label="Subir comprobante" onPress={onAttachReceipt} />
           ) : null}
           {state.canMove || state.canCancel ? (
             <View style={styles.actionRow} testID="evaluation-action-row">
@@ -212,9 +218,10 @@ const styles = StyleSheet.create({
     top: 8,
     width: 116,
   },
+  // 1.7.0 C13e: a #EFE1DD disc with cacao initials on the rose card.
   initials: {
     alignItems: "center",
-    backgroundColor: colors.onEmphasis,
+    backgroundColor: colors.secondaryTint,
     borderRadius: 15,
     height: 30,
     justifyContent: "center",

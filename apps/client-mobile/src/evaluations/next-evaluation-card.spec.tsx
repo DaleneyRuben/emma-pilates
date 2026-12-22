@@ -43,15 +43,18 @@ describe("NextEvaluationCard window line", () => {
 // Audit CF-10 (C15, 15T, lote 5 «Tarjeta de la cita»): the lead on a label,
 // then the hour large with the short day beside it, and a 14 pt person line.
 describe("NextEvaluationCard appointment", () => {
-  it("draws the hero's lead on a white label and the hour before the day", async () => {
+  // 1.7.0 C13e: on the rose card the lead is a plain cacao `etiqueta` and the
+  // Nutritionist's initials sit on a #EFE1DD disc in cacao.
+  it("draws the hero's lead as a cacao label and the hour before the day", async () => {
     const screen = await draw(included);
 
     const block = within(screen.getByTestId("next-evaluation"));
-    expect(screen.getByTestId("evaluation-lead")).toHaveStyle({
-      backgroundColor: "#FFFDFA",
-      borderColor: "#FFFDFA",
+    expect(block.getByText("Tu cita · en 4 días")).toHaveStyle({
+      ...textVariants.etiqueta,
+      color: "#6A4643",
     });
-    expect(block.getByText("Tu cita · en 4 días")).toHaveStyle(textVariants.pastilla);
+    expect(screen.getByTestId("evaluation-initials")).toHaveStyle({ backgroundColor: "#EFE1DD" });
+    expect(block.getByText("GR")).toHaveStyle({ color: "#6A4643" });
     expect(block.getByText("09:45")).toHaveStyle({
       fontFamily: textVariants["hora-grande"].fontFamily,
       fontSize: 54,
