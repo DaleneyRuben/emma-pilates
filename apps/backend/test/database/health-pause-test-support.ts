@@ -203,8 +203,9 @@ export const startHealthPauseWorld = async () => {
   /** A transfer she sent today for her next plan; confirming it says its start. */
   const sendTransfer = async (
     client: Awaited<ReturnType<typeof world.newClient>>,
+    sentAt = today,
   ) => {
-    const buyer = world.commands(today);
+    const buyer = world.commands(sentAt);
     const { id: purchaseIntentId } = await buyer.createPurchaseIntent(
       { planId: eightClasses.id },
       client,

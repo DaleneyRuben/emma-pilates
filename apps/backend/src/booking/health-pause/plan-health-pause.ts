@@ -1,4 +1,5 @@
 import { addCivilDays, boliviaDate } from '../../time/bolivia-time';
+import { daysFrom, movePlans, moveSales } from './later-plans';
 
 /** Both days are paused days: she can book again the day after `endsOn`. */
 export type HealthPauseDates = { startsOn: Date; endsOn: Date };
@@ -59,8 +60,11 @@ export type HealthPauseFacts = {
   sales: readonly HealthPauseSale[];
   freezes: readonly HealthPauseFreeze[];
   otherPauses: readonly (HealthPauseDates & { subscriptionId?: string })[];
-  /** Days of the approved Freezes this pause already removed for good. */
-  withdrawnFreezeDays?: number;
+  /**
+   * Days of the approved Freezes this pause already removed for good, by the
+   * plan that had them.
+   */
+  withdrawnFreezeDays?: ReadonlyMap<string, number>;
 };
 
 export type HealthPauseReturn = {
@@ -91,13 +95,6 @@ export type HealthPauseRefusal = {
   code: HealthPauseRefusalCode;
 };
 
-const dayMilliseconds = 24 * 60 * 60 * 1_000;
-/** A next plan starts at most this long after the current one ends. */
-const renewalWindowDays = 28;
-
-const daysFrom = (from: Date, until: Date): number =>
-  Math.round((until.getTime() - from.getTime()) / dayMilliseconds);
-
 const pausedDays = (dates: HealthPauseDates): number =>
   daysFrom(dates.startsOn, dates.endsOn) + 1;
 
@@ -106,9 +103,6 @@ const covers = (dates: HealthPauseDates, day: Date): boolean =>
 
 const cross = (one: HealthPauseDates, other: HealthPauseDates): boolean =>
   one.startsOn <= other.endsOn && other.startsOn <= one.endsOn;
-
-const latest = (one: Date, other: Date): Date => (one > other ? one : other);
-const earliest = (one: Date, other: Date): Date => (one < other ? one : other);
 
 const refuse = (code: HealthPauseRefusalCode): HealthPauseRefusal => ({
   allowed: false,
@@ -221,18 +215,20 @@ const returnCause = (
 /**
  * Whether another pause would start on a day its plan no longer covers. The
  * days that one and those after it gave the plan do not count: a plan does
- * not reach a pause thanks to the pause itself.
+ * not reach a pause thanks to the pause itself. Plans before the paused one
+ * never change, so their pauses are not looked at.
  */
 export const leavesPauseOutside = (
   otherPauses: HealthPauseFacts['otherPauses'],
   terms: ReadonlyMap<string, HealthPauseDates>,
+  pausedPlanStart: Date,
 ): boolean =>
   otherPauses.some((other) => {
     const term =
       other.subscriptionId === undefined
         ? undefined
         : terms.get(other.subscriptionId);
-    if (term === undefined) return false;
+    if (term === undefined || term.startsOn < pausedPlanStart) return false;
     const ownDays = otherPauses
       .filter(
         (pause) =>
@@ -244,46 +240,6 @@ export const leavesPauseOutside = (
       { startsOn: term.startsOn, endsOn: addCivilDays(term.endsOn, -ownDays) },
       other.startsOn,
     );
-  });
-
-/** Later plans keep their length and follow the days the plan gained. */
-const movePlans = (
-  plans: readonly HealthPausePlan[],
-  target: HealthPausePlan,
-  planEndsOn: Date,
-  gained: number,
-): (HealthPauseDates & { id: string })[] => {
-  let previousEnd = planEndsOn;
-  return plans
-    .filter((plan) => plan.kind === 'paid' && plan.startsOn > target.startsOn)
-    .sort((one, other) => one.startsOn.getTime() - other.startsOn.getTime())
-    .map((plan) => {
-      const startsOn = latest(
-        addCivilDays(plan.startsOn, gained),
-        addCivilDays(previousEnd, 1),
-      );
-      const endsOn = addCivilDays(
-        startsOn,
-        daysFrom(plan.startsOn, plan.endsOn),
-      );
-      previousEnd = endsOn;
-      return { id: plan.id, startsOn, endsOn };
-    });
-};
-
-const moveSales = (
-  sales: readonly HealthPauseSale[],
-  gained: number,
-  lastEndsOn: Date,
-): HealthPauseSale[] =>
-  sales.flatMap((sale) => {
-    const startsOn = earliest(
-      latest(addCivilDays(sale.startsOn, gained), addCivilDays(lastEndsOn, 1)),
-      addCivilDays(lastEndsOn, renewalWindowDays),
-    );
-    return startsOn.getTime() === sale.startsOn.getTime()
-      ? []
-      : [{ ...sale, startsOn }];
   });
 
 const refuseClasses = (
@@ -358,11 +314,17 @@ export const planHealthPause = (
 
   const days = pausedDays(dates);
   const planEndsOn = addCivilDays(target.endsOn, days - unusedDays(target.id));
+  const alreadyLost = (planId: string): number =>
+    facts.withdrawnFreezeDays?.get(planId) ?? 0;
   const gained = Math.max(
     0,
-    daysFrom(target.endsOn, planEndsOn) - (facts.withdrawnFreezeDays ?? 0),
+    daysFrom(target.endsOn, planEndsOn) - alreadyLost(target.id),
   );
-  const laterPlans = movePlans(facts.plans, target, planEndsOn, gained);
+  const { plans: laterPlans, salesFollow } = movePlans(
+    facts.plans,
+    { startsOn: target.startsOn, endsOn: planEndsOn, gained },
+    { now: unusedDays, before: alreadyLost },
+  );
   const paidPlans = new Set(
     facts.plans.filter((plan) => plan.kind === 'paid').map((plan) => plan.id),
   );
@@ -371,7 +333,7 @@ export const planHealthPause = (
     ...laterPlans.map((plan) => [plan.id, plan] as const),
     [target.id, { startsOn: target.startsOn, endsOn: planEndsOn }],
   ]);
-  if (leavesPauseOutside(facts.otherPauses, terms)) {
+  if (leavesPauseOutside(facts.otherPauses, terms, target.startsOn)) {
     return refuse('health_pause_other_outside_plan');
   }
   const returned = facts.classes.flatMap((booking) => {
@@ -400,12 +362,13 @@ export const planHealthPause = (
       facts.plans.some(
         (plan) =>
           plan.id === moved.id &&
-          plan.startsOn.getTime() !== moved.startsOn.getTime(),
+          (plan.startsOn.getTime() !== moved.startsOn.getTime() ||
+            plan.endsOn.getTime() !== moved.endsOn.getTime()),
       ),
     ),
     movedSales: moveSales(
       facts.sales,
-      gained,
+      salesFollow,
       laterPlans.at(-1)?.endsOn ?? planEndsOn,
     ),
     freezes: freezes.map((freeze) => freeze.effect),

@@ -220,4 +220,128 @@ describe('a health pause next to other pauses, plans and sales', () => {
     await remind(at('2026-10-31'));
     await expect(reminders()).resolves.toBe(2);
   });
+
+  it('takes the days of a normal pause off the plan that had them', async () => {
+    const client = await world.newClient('Congelada en el siguiente');
+    await world.sell(client.clientId, '2026-09-01', '2026-09-30');
+    const next = await world.sell(client.clientId, '2026-10-01', '2027-01-05');
+    await world.sell(client.clientId, '2027-01-06', '2027-02-04');
+    const normal = await world.freeze(
+      next,
+      'APPROVED',
+      '2026-10-05',
+      '2026-10-11',
+    );
+    const before = await world.plansOf(client.clientId);
+
+    const { id } = await world.grant(
+      client.clientId,
+      '2026-09-25',
+      '2026-10-10',
+    );
+    const granted = await world.plansOf(client.clientId);
+    expect(granted).toEqual([
+      expect.stringMatching(/^2026-09-01 → 2026-10-16/),
+      expect.stringMatching(/^2026-10-17 → 2027-01-14/),
+      expect.stringMatching(/^2027-01-15 → 2027-02-13/),
+    ]);
+
+    await world
+      .pauses()
+      .change(
+        { id, version: 1, ...dates('2026-09-25', '2026-10-12') },
+        world.administrator,
+      );
+    await expect(world.plansOf(client.clientId)).resolves.toEqual([
+      expect.stringMatching(/^2026-09-01 → 2026-10-18/),
+      expect.stringMatching(/^2026-10-19 → 2027-01-16/),
+      expect.stringMatching(/^2027-01-17 → 2027-02-15/),
+    ]);
+
+    await world.pauses().end({ id, version: 2 }, world.administrator);
+    await expect(world.plansOf(client.clientId)).resolves.toEqual(before);
+    await expect(
+      world.prisma.freeze.findUniqueOrThrow({
+        where: { id: normal.id },
+        select: { state: true, startsOn: true, endsOn: true },
+      }),
+    ).resolves.toEqual({
+      state: 'APPROVED',
+      startsOn: day('2026-10-05'),
+      endsOn: day('2026-10-11'),
+    });
+  });
+
+  it('gives a sale made before the pause its own start back', async () => {
+    const client = await world.newClient('Renovación en revisión');
+    const plan = await world.sell(
+      client.clientId,
+      '2026-09-01',
+      '2026-09-30',
+      0,
+    );
+    await world.book(plan, '2026-09-21', { attendance: 'NO_SHOW' });
+    const earlier = new Date(today.getTime() - 60_000);
+    const confirm = await world.sendTransfer(client, earlier);
+    const sold = await world.prisma.payment.findFirstOrThrow({
+      where: { clientId: client.clientId, state: 'PENDING' },
+      select: { startsOn: true },
+    });
+    const { id } = await world.grant(
+      client.clientId,
+      '2026-09-21',
+      '2026-09-30',
+    );
+
+    await world.pauses().end({ id, version: 1 }, world.administrator);
+
+    await expect(confirm(today)).resolves.toBe(
+      sold.startsOn.toISOString().slice(0, 10),
+    );
+  });
+
+  it('refuses a void that would leave another pause outside its plan', async () => {
+    const client = await world.newClient('Anulada con otra pausa');
+    const plan = await world.sell(client.clientId, '2026-09-01', '2026-09-30');
+    await world.sell(client.clientId, '2026-10-01', '2026-10-30');
+    await world.grant(client.clientId, '2026-09-21', '2026-10-20');
+    const other = await world.grant(
+      client.clientId,
+      '2026-11-20',
+      '2026-11-29',
+    );
+    const before = await world.plansOf(client.clientId);
+    const now = at('2026-09-22');
+
+    await expect(voidSale(plan.paymentId!, now)).rejects.toMatchObject({
+      code: 'health_pause_other_outside_plan',
+      status: 409,
+    });
+    await expect(world.plansOf(client.clientId)).resolves.toEqual(before);
+
+    await world
+      .pauses(now)
+      .end({ id: other.id, version: 1 }, world.administrator);
+    await expect(voidSale(plan.paymentId!, now)).resolves.toMatchObject({
+      state: 'voided',
+    });
+  });
+
+  it('forgets a pause that ended with a plan she renewed early', async () => {
+    const client = await world.newClient('Renovó al volver');
+    const first = await world.sell(client.clientId, '2026-09-01', '2026-09-30');
+    await world.grant(client.clientId, '2026-09-10', '2026-09-12', {
+      now: at('2026-09-10'),
+    });
+    // Her renewal on September 13 cut the plan to the day before.
+    await world.prisma.subscription.update({
+      where: { id: first.id },
+      data: { endsOn: day('2026-09-12') },
+    });
+    await world.sell(client.clientId, '2026-09-13', '2026-10-12');
+
+    await expect(
+      pauseCodeOf(world.grant(client.clientId, '2026-09-25', '2026-09-30')),
+    ).resolves.toBe('resolved');
+  });
 });

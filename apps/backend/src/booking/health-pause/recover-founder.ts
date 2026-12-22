@@ -12,13 +12,14 @@ import { boliviaDate } from '../../time/bolivia-time';
 import { decideFounderGap } from '../payments/founder-membership';
 import { readFounderRules } from '../payments/prisma-founder-membership';
 import type { PlanDates } from './apply-health-pause-plans';
+import type { HealthPauseDates } from './plan-health-pause';
 import type { Actor } from './settle-health-pause';
 
 type Transaction = Prisma.TransactionClient;
 
 /** What the pause does to her plans; `facts` has them as if there were none. */
 export type FounderPlans = {
-  plans: readonly { id: string; endsOn: Date }[];
+  plans: readonly (HealthPauseDates & { id: string })[];
   planDates: PlanDates;
 };
 
@@ -60,36 +61,56 @@ export const findFounderToRecover = async (
         state: PaymentState.CONFIRMED,
       },
     },
-    select: { id: true, payment: { select: { decidedAt: true } } },
+    select: {
+      id: true,
+      payment: {
+        select: {
+          decidedAt: true,
+          createdAt: true,
+          purchaseIntent: { select: { createdAt: true } },
+        },
+      },
+    },
   });
   const rules = await readFounderRules(transaction);
-  const ranOut = (day: Date, ends: readonly Date[]): boolean =>
-    decideFounderGap({
+  const after = (plan: HealthPauseDates & { id: string }): HealthPauseDates =>
+    planDates.get(plan.id) ?? plan;
+  const plansOf = (rows: typeof real): HealthPauseDates[] => {
+    const ids = new Set(rows.map((row) => row.id));
+    return input.plans.filter((plan) => ids.has(plan.id)).map(after);
+  };
+  const keeps = (
+    day: Date,
+    plans: readonly HealthPauseDates[],
+    next: { startsOn: Date; soldOn: Date } | null,
+  ): boolean =>
+    plans.length > 0 &&
+    !decideFounderGap({
       today: day,
       rules,
       membership: { status: 'active', lostAt: null },
-      latestRealEnd: latestEnd(ends),
-      nextStart: null,
+      latestRealEnd: latestEnd(plans.map((plan) => plan.endsOn)),
+      nextStart: next?.startsOn ?? null,
+      nextSoldOn: next?.soldOn ?? null,
     }).lose;
-  const all = new Set(real.map((plan) => plan.id));
-  const hadThen = new Set(
-    real
-      .filter((plan) => (plan.payment?.decidedAt ?? lostAt) < lostAt)
-      .map((plan) => plan.id),
+  // Judged again as the day she lost it, with the paused days in: by the
+  // night's pass, or by the sale that came too late.
+  const had = real.filter((row) => (row.payment?.decidedAt ?? lostAt) < lostAt);
+  const lateSale = real.find(
+    (row) => row.payment?.decidedAt?.getTime() === lostAt.getTime(),
   );
-  const before = input.plans.filter((plan) => hadThen.has(plan.id));
-  const endAfter = (plan: { id: string; endsOn: Date }): Date =>
-    planDates.get(plan.id)?.endsOn ?? plan.endsOn;
-  const lostOn = boliviaDate(lostAt);
-  const closesTheGap =
-    ranOut(
-      lostOn,
-      before.map((plan) => plan.endsOn),
-    ) && !ranOut(lostOn, before.map(endAfter));
-  const coveredSince = !ranOut(
-    boliviaDate(now),
-    input.plans.filter((plan) => all.has(plan.id)).map(endAfter),
-  );
+  const next =
+    lateSale === undefined
+      ? null
+      : {
+          startsOn: plansOf([lateSale])[0]?.startsOn ?? boliviaDate(lostAt),
+          soldOn: boliviaDate(
+            lateSale.payment!.purchaseIntent?.createdAt ??
+              lateSale.payment!.createdAt,
+          ),
+        };
+  const closesTheGap = keeps(boliviaDate(lostAt), plansOf(had), next);
+  const coveredSince = keeps(boliviaDate(now), plansOf(real), null);
   return closesTheGap && coveredSince ? { id: lost.id, lostAt } : null;
 };
 

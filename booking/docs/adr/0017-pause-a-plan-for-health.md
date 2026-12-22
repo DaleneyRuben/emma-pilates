@@ -33,5 +33,5 @@ A column on `freezes` would have carried the note and the reason through every q
 - The expiry reminder is sent again for the new end date.
 - A Founder Membership lost to a gap that the pause closes comes back, also when she bought again meanwhile: that purchase stays as it was paid, and the founder price is hers from the next one.
 - Voiding the plan's sale ends its pauses, and the plans and sales after it come back as with any pause that ends.
-- A change that would leave another pause of hers outside its plan is refused: the other one is changed or removed first.
+- A change that would leave another pause of hers outside its plan is refused: the other one is changed or removed first. So is voiding a sale that would do it.
 - The renewal bonus reads the new end date. A month already paid does not change.

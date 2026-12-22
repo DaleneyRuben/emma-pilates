@@ -11,7 +11,9 @@ import {
   loadHealthPauseFacts,
   type LoadedHealthPause,
 } from './load-health-pause';
+import { HealthPauseError } from './health-pause-errors';
 import {
+  leavesPauseOutside,
   planHealthPause,
   planHealthPauseRemoval,
   type HealthPauseDates,
@@ -87,6 +89,20 @@ export const endHealthPausesOfVoidedPlan = async (
       current,
     });
     const { planDates, sales } = withoutTheRest(loaded, current, yesterday);
+    // Pauses of the voided plan go with it; one on a plan after it would be
+    // left on days that plan no longer has.
+    const ofOtherPlans = loaded.facts.otherPauses.filter(
+      (pause) => pause.subscriptionId !== subscriptionId,
+    );
+    if (
+      leavesPauseOutside(
+        ofOtherPlans,
+        planDates,
+        loaded.stored.get(subscriptionId)!.startsOn,
+      )
+    ) {
+      throw new HealthPauseError('health_pause_other_outside_plan');
+    }
     const started = current.startsOn < today;
     await transaction.healthPause.update({
       where: { id },

@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { createAssistantClientOperations } from '../../src/booking/assistant/assistant-operations';
 import { createPrismaAdministratorClients } from '../../src/booking/clients/prisma-administrator-clients';
 import { boliviaDate } from '../../src/time/bolivia-time';
@@ -18,6 +19,7 @@ import {
   today,
   type HealthPauseWorld,
 } from './health-pause-test-support';
+import { plan as eightClasses } from './payment-lifecycle-test-support';
 
 describe('what the rest of the studio does with a health pause', () => {
   let world: HealthPauseWorld;
@@ -271,6 +273,26 @@ describe('what the rest of the studio does with a health pause', () => {
 
       await expect(status()).resolves.toBe('ACTIVE');
       await nightly(at('2026-10-20'));
+      await expect(status()).resolves.toBe('ACTIVE');
+    });
+
+    it('recovers the place a late purchase took', async () => {
+      const { client, status } = await founder('Compró tarde', 41);
+      const branch = await world.prisma.branch.findFirstOrThrow();
+      await world.commands(at('2026-09-02')).recordCashPayment(
+        {
+          clientId: client.clientId,
+          planId: eightClasses.id,
+          startsOn: '2026-09-18',
+          branchId: branch.id,
+        },
+        world.administrator,
+        randomUUID(),
+      );
+      await expect(status()).resolves.toBe('LOST');
+
+      await world.grant(client.clientId, '2026-08-20', '2026-09-25');
+
       await expect(status()).resolves.toBe('ACTIVE');
     });
 
