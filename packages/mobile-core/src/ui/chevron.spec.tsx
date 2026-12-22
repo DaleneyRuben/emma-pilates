@@ -1,4 +1,5 @@
 import { render } from "@testing-library/react-native";
+import { StyleSheet } from "react-native";
 
 import { Chevron } from "./chevron";
 
@@ -44,5 +45,31 @@ describe("Chevron", () => {
     const screen = await render(<Chevron />);
 
     expect(screen.getByTestId("chevron", hidden)).toHaveProp("accessibilityElementsHidden", true);
+  });
+
+  // 344u: the arrow's drawing ends before its box does. In a row between
+  // lines that much of the box goes past the line, so the tip meets its end.
+  it.each([
+    ["right", 16, 1.5, -4.5],
+    ["right", 18, 1.7, -4.99],
+    ["down", 16, 1.5, -3.5],
+    ["up", 16, 1.5, -3.5],
+  ] as const)(
+    "ends its %s tip with the row when flush",
+    async (direction, size, strokeWidth, margin) => {
+      const screen = await render(
+        <Chevron direction={direction} flush size={size} strokeWidth={strokeWidth} />,
+      );
+
+      const style = StyleSheet.flatten(screen.getByTestId("chevron", hidden).props.style);
+      expect(style.marginRight).toBeCloseTo(margin, 1);
+    },
+  );
+
+  it("keeps its whole box elsewhere", async () => {
+    const screen = await render(<Chevron />);
+
+    const style = StyleSheet.flatten(screen.getByTestId("chevron", hidden).props.style);
+    expect(style?.marginRight).toBeUndefined();
   });
 });
