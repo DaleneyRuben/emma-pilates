@@ -15447,7 +15447,7 @@ A. **The icon.** Two bars inside a circle, in the size and line weight the snowf
 B. **Client.** As a Client with a 90-day plan (Test 146):
    - Mi plan: **Pausar plan** · «Hasta 15 días, una vez por plan»; in review; «En pausa del … al …» with «Aprobada»; «En pausa hasta el …» while it runs; «No aprobada» with **Volver a pedir una pausa**; «Ya no se puede pausar».
    - Pausar plan: the title, «Puedes pausar hasta 15 días, una vez por plan.», «Días en pausa» in the summary, and each reason for a date that cannot be picked.
-   - Inicio: «Plan en pausa» with **Ver mi pausa**. Reservar: «Plan en pausa del … al …» and «Viernes 27: plan en pausa». A class on a paused day: «Tu plan está en pausa hasta el …»; if the server refuses without a date, «Tu plan está en pausa ese día.».
+   - Inicio: «Plan en pausa» with **Ver mi pausa**. Before its first day both say «Del … al …»; from that day, «Hasta el …». Reservar: «Plan en pausa …» and «Viernes 27: plan en pausa». A class on a paused day: «Tu plan está en pausa hasta el …»; if the server refuses without a date, «Tu plan está en pausa ese día.».
    - Reglas del estudio: «Pausa tu plan una vez».
 C. **A payment that did not arrive is not a pause (Test 233).** Its days keep running, so nothing says «en pausa»: Inicio and the class say «Tienes un pago por regularizar», Perfil shows the label «Pago por regularizar», Mi plan's card has no label, and a booking the server refuses reads «Regulariza tu pago para reservar.». After the new receipt: «Podrás reservar cuando el estudio lo confirme.». The notice reads «Regulariza el pago de tu plan … para reservar.».
 D. **Staff.**

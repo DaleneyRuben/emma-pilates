@@ -1,5 +1,5 @@
 import { formatListDate } from "@pilates/api-contracts";
-import { addCivilDays } from "@pilates/mobile-core";
+import { addCivilDays, boliviaCivilDate } from "@pilates/mobile-core";
 
 // Walkthrough finding 51: the Freeze rules of booking ADR-0010 and the
 // backend's freeze.ts, so Pausar plan refuses before sending and says why:
@@ -107,6 +107,14 @@ export function freezeRange(start: string, end: string): string {
     ? `${weekdays[asDate(start).getUTCDay()]} ${asDate(start).getUTCDate()}`
     : dayMonth(start);
   return `Del ${first} al ${dayMonth(end)}`;
+}
+
+/** «Hasta el dom 20 dic» once a pause started, its days before (Inicio and Reservar). */
+export function pauseDays(
+  { endsOn, startsOn }: { endsOn: string; startsOn: string },
+  today = boliviaCivilDate(new Date()),
+): string {
+  return startsOn <= today ? `Hasta el ${dayMonth(endsOn)}` : freezeRange(startsOn, endsOn);
 }
 
 /**

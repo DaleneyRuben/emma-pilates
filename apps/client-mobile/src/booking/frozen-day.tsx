@@ -9,7 +9,7 @@ import {
 } from "@pilates/mobile-core";
 import { Pressable, StyleSheet, View } from "react-native";
 
-import { dayMonth, freezeRange } from "../subscription/freeze-window";
+import { dayMonth, pauseDays } from "../subscription/freeze-window";
 
 export type ApprovedFreeze = {
   startsOn: string;
@@ -55,9 +55,9 @@ export function weekdayAndDay(civil: string): string {
   return formatTitleDate(civil).split(" de ")[0] ?? civil;
 }
 
-/** «del vie 20 al dom 22 nov», for inside a sentence. */
+/** «del vie 20 al dom 22 nov» or «hasta el dom 22 nov», for inside a sentence. */
 function rangeInSentence(freeze: ApprovedFreeze): string {
-  const range = freezeRange(freeze.startsOn, freeze.endsOn);
+  const range = pauseDays(freeze);
   return `${range.charAt(0).toLowerCase()}${range.slice(1)}`;
 }
 
@@ -102,10 +102,7 @@ export function FrozenDayCard({
         <Text accessibilityRole="header" tone="onRose" variant="titulo-seccion">
           {`${weekdayAndDay(day)}: plan en pausa`}
         </Text>
-        <Text
-          tone="onRose"
-          variant="cuerpo"
-        >{`${freezeRange(freeze.startsOn, freeze.endsOn)}.${moved}`}</Text>
+        <Text tone="onRose" variant="cuerpo">{`${pauseDays(freeze)}.${moved}`}</Text>
         <Pressable
           accessibilityLabel="Ver mi pausa"
           accessibilityRole="button"
