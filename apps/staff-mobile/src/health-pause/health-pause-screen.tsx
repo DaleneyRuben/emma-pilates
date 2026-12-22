@@ -52,7 +52,7 @@ function Blocked({ list }: { list: ClientHealthPausesDto }) {
     blocker === "health_pause_no_classes_left"
       ? "No le quedan clases en este plan."
       : blocker === "health_pause_no_plan"
-        ? "No tiene un plan ese día."
+        ? "No tiene un plan pagado."
         : `Hay un pago por regularizar. ${administrator ? "Resuélvelo primero." : "Lo resuelve la administradora."}`;
   return (
     <View style={styles.blocked}>
