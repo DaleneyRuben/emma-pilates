@@ -316,6 +316,13 @@ export class HealthPausePreviewDto {
   })
   countedAgain!: HealthPauseClassDto[];
 
+  @ApiPropertyOptional({
+    minimum: 0,
+    description:
+      'Bookings this pause had cancelled on days it no longer pauses: they are not booked again, and their classes stay in her plan. 0 when granting',
+  })
+  cancelledBookingsNotRestored?: number;
+
   @ApiProperty({
     type: HealthPauseSessionDto,
     isArray: true,

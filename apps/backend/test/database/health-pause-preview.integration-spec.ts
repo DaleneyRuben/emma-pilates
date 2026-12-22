@@ -329,4 +329,48 @@ describe('what a health pause says before it is granted', () => {
       ).resolves.toEqual({ state: 'CANCELLED' });
     },
   );
+
+  it('counts the bookings it had cancelled that do not come back', async () => {
+    const client = await world.newClient('No se repone');
+    const plan = await world.sell(client.clientId, '2026-09-01', '2026-10-10');
+    await world.book(plan, '2026-09-25');
+    await world.book(plan, '2026-09-29');
+    const grant = await world
+      .pauses()
+      .previewGrant(
+        { clientId: client.clientId, ...dates('2026-09-20', '2026-09-30') },
+        world.coordinator,
+      );
+    expect(grant.cancelledBookings).toHaveLength(2);
+    expect(grant.cancelledBookingsNotRestored).toBe(0);
+    const { id } = await world.grant(
+      client.clientId,
+      '2026-09-20',
+      '2026-09-30',
+    );
+
+    const changeTo = async (endsOn: string) =>
+      (
+        await world
+          .pauses()
+          .previewChange(
+            { id, ...dates('2026-09-20', endsOn) },
+            world.coordinator,
+          )
+      ).cancelledBookingsNotRestored;
+    await expect(changeTo('2026-10-05')).resolves.toBe(0);
+    await expect(changeTo('2026-09-27')).resolves.toBe(1);
+    await expect(
+      world.pauses().previewEnd({ id }, world.coordinator),
+    ).resolves.toMatchObject({
+      action: 'end',
+      cancelledBookingsNotRestored: 2,
+    });
+    await expect(
+      world.pauses(at('2026-09-20')).previewEnd({ id }, world.coordinator),
+    ).resolves.toMatchObject({
+      action: 'remove',
+      cancelledBookingsNotRestored: 2,
+    });
+  });
 });

@@ -44,6 +44,7 @@ export const toHealthPausePreviewDto = (
   returnedClasses: preview.returnedClasses.map(classLine),
   cancelledBookings: preview.cancelledBookings.map(classLine),
   countedAgain: preview.countedAgain.map(classLine),
+  cancelledBookingsNotRestored: preview.cancelledBookingsNotRestored,
   waitlists: preview.waitlists.map((line) => ({
     ...line,
     startsAt: line.startsAt.toISOString(),
