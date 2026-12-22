@@ -25,7 +25,13 @@ export const subscription = (remaining: number) => ({
   },
 });
 
-export const branch = { id: "branch-centro", name: "Centro", address: "Calle Ayacucho 245" };
+export const branch = {
+  id: "branch-centro",
+  name: "Centro",
+  address: "Calle Ayacucho 245",
+  mapsUrl: null,
+  whatsappNumbers: [],
+};
 export const classType = {
   id: "class-reformer",
   name: "Reformer Pilates",
