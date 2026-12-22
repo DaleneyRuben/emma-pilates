@@ -1,12 +1,12 @@
-import { Asterisk, Check, Clock, Info, Lock, Star } from "./icons";
+import { Check, CirclePause, Clock, Info, Lock, Star } from "./icons";
 import type { ReactNode } from "react";
 
 const glyphs = {
-  asterisk: Asterisk,
   check: Check,
   clock: Clock,
   info: Info,
   lock: Lock,
+  pause: CirclePause,
   star: Star,
 } as const;
 

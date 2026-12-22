@@ -15420,6 +15420,7 @@ Where an older test describes the admin web's look, its **Abrir menú** drawer o
 
 A. **Shell.** From 1024 px the side menu opens each destination's pages under it, with the account at its foot. Below that a floating tab bar has **Inicio · Horario · Clientas · Pagos · Más** (the Coordinator has **Comentarios** instead of **Pagos**); **Más** lists every other page and the account. The magnifier opens the search as its own screen. There is no **Abrir menú**.
 B. **Lists.** The table is a white card with its count and **Anterior · Siguiente** under it. «página 1 de 3» shows only with more than one page. On a phone each record is a row, and only the page button that works is drawn. An empty list shows a drawing, a title and a line, with no table header.
+   In the menu the third page of Clientas is **Pausas**, with two bars in a circle. The page itself keeps the word «Congelamientos» until it is built.
 C. **Clientas › Todas.** The subtitle leaves out what is zero («ninguna con plan todavía»). Three figures: Clientas, Por vencer, Sin reservar. **Todas** carries its count. A Plan that ends within 3 days has its date as a solid tag in the table and **Por vencer** in the rows. Under 1280 px the list is always rows.
 D. **The file.**
    - From 1280 px it opens in a column beside the list: the list turns into rows, hers is filled, and the list still scrolls, searches and opens another Client. **×** or Esc closes it and the focus returns to her row. Esc in a dialog opened from the file closes only the dialog.
@@ -15427,6 +15428,7 @@ D. **The file.**
    - The line under her name has her Fundadora number, when she has one: «Fundadora n.º 3 · clienta desde …».
    - Resumen: Contacto, Plan (a ring with the classes left), **Próxima clase**, Referidos, ¿Cómo nos conociste? (**Corregir** beside its title), and **Acciones** with **Devolver una clase**, **Editar perfil** and **Cerrar cuenta**. The Coordinator sees only **Editar perfil**.
    - **Próxima clase** is the first class she has booked, not a waitlist place, and opens **Reservas**. With none it says «No tiene clases reservadas.»; without an active Plan the block is not there.
+   - An approved pause adds its days under the Plan («En pausa del … Vence ahora el …»). The tag and «Plan actual · en pausa» appear only while it runs; before its first day and after its last she is **Activa**. The API does not send the pause to this file yet, so only the unit tests show it.
    - **Editar perfil** puts the form where Contacto was, with the focus on Nombre; its **×** leaves without saving.
    - Pending, bounced and deactivated accounts say so in a box over the tabs.
 E. **Cuenta cerrada.** Each former Client keeps **Dejar de enviar**; the confirmation is one paragraph.

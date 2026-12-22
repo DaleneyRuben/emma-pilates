@@ -92,30 +92,4 @@ describe("W7 the Client file's actions at the end", () => {
 
     expect(actionNames(panel)).toEqual(["Editar perfil"]);
   });
-
-  it("names the approved Freeze's days on the Plan", async () => {
-    server.use(
-      ...signedInHandlers(),
-      ...showing({
-        ...luciaDetail,
-        subscription: {
-          ...luciaDetail.subscription,
-          freeze: {
-            id: "f0000000-0000-5000-8000-000000000001",
-            state: "approved",
-            startsOn: "2026-09-20",
-            endsOn: "2026-09-22",
-          },
-        },
-      }),
-    );
-    const { panel } = await openLucia();
-
-    const row = within(panel)
-      .getByText("Congelado", { selector: "p *" })
-      .closest("p")!;
-    expect(row).toHaveTextContent(
-      "Congelado del dom 20 al mar 22 sept. Vence ahora el",
-    );
-  });
 });

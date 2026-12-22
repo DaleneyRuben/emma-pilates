@@ -120,8 +120,11 @@ export const Banknote = icon(
     <path d="M6.5 9.5v5M17.5 9.5v5" />
   </>,
 );
-export const Asterisk = icon(
-  <path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9" />,
+export const CirclePause = icon(
+  <>
+    <circle cx="12" cy="12" r="8.5" />
+    <path d="M10 9v6M14 9v6" />
+  </>,
 );
 export const Gift = icon(
   <>

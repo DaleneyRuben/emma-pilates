@@ -134,7 +134,7 @@ export const destinations: readonly Destination[] = [
         coordinator: true,
       },
       {
-        label: "Congelamientos",
+        label: "Pausas",
         to: "/clientas/congelamientos",
         list: true,
         studioWide: true,

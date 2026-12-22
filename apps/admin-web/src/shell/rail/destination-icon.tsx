@@ -1,7 +1,7 @@
 import {
-  Asterisk,
   Banknote,
   ChartColumn,
+  CirclePause,
   Clock,
   FileText,
   Flag,
@@ -48,7 +48,7 @@ export function DestinationIcon({
 const pageIcons: Partial<Record<AdminPath, Icon>> = {
   "/horario/nutricion": Clock,
   "/clientas/para-contactar": Users,
-  "/clientas/congelamientos": Asterisk,
+  "/clientas/congelamientos": CirclePause,
   "/promociones": Gift,
   "/promociones/clases-de-campana": Star,
   "/promociones/referidos": Heart,
