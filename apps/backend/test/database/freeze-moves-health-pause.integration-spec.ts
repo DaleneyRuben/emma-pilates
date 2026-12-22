@@ -1,6 +1,9 @@
 import { randomUUID } from 'node:crypto';
+import { describeSubscription } from '../../src/booking/client/client-subscription';
+import { clientSubscriptionFreezeReads } from '../../src/booking/client/client-subscription-freeze-reads';
 import { createPrismaVoidPayment } from '../../src/booking/payments/prisma-void-payment';
 import {
+  codeOf,
   startFreezeMovesWorld,
   type FreezeMovesWorld,
 } from './freeze-moves-test-support';
@@ -220,5 +223,123 @@ describe('a health pause over a Freeze that moved the next plan', () => {
       '2026-09-01 → 2026-10-03',
       '2026-10-10 → 2026-11-08',
     ]);
+  });
+
+  describe('on the next plan', () => {
+    const reads = () =>
+      clientSubscriptionFreezeReads(world.prisma, () => today);
+    const myPlan = (client: { clientId: string }, plan: { id: string }) =>
+      describeSubscription(client.clientId, {
+        ...reads(),
+        today,
+        findActiveSubscription: () =>
+          Promise.resolve({
+            id: plan.id,
+            planNameSnapshot: '8 clases',
+            planName: '8 clases',
+            extraClassesLine: null,
+            extraClasses: 0,
+            originalClassAllowance: 24,
+            remainingClassAllowance: 5,
+            startsOn: new Date('2026-09-01T00:00:00.000Z'),
+            endsOn: new Date('2026-09-30T00:00:00.000Z'),
+          }),
+        findLatestSubscription: () => Promise.resolve(null),
+        findFutureSubscription: () => Promise.resolve(null),
+      });
+    const twoPlans = async (name: string) => {
+      const client = await world.newClient(name);
+      const plan = await world.sell(
+        client.clientId,
+        '2026-09-01',
+        '2026-09-30',
+      );
+      await world.sell(client.clientId, '2026-10-01', '2026-10-30');
+      return { client, plan };
+    };
+
+    it('stops offering a Freeze of the current plan', async () => {
+      const { client, plan } = await twoPlans('Salud en el próximo');
+      await expect(myPlan(client, plan)).resolves.toMatchObject({
+        canRequestFreeze: true,
+      });
+      const pause = await world.grant(
+        client.clientId,
+        '2026-10-05',
+        '2026-10-09',
+      );
+      await expect(myPlan(client, plan)).resolves.toMatchObject({
+        canRequestFreeze: false,
+      });
+
+      await world
+        .pauses()
+        .end({ id: pause.id, version: 1 }, world.administrator);
+      await expect(myPlan(client, plan)).resolves.toMatchObject({
+        canRequestFreeze: true,
+      });
+    });
+
+    it('refuses a request that an old screen still sends', async () => {
+      const { client, plan } = await twoPlans('Pidió después');
+      await world.grant(client.clientId, '2026-10-05', '2026-10-09');
+
+      await expect(
+        codeOf(world.ask(client, plan, '2026-09-23', '2026-09-27')),
+      ).resolves.toBe('freeze_not_allowed');
+    });
+
+    it('withdraws the request that was waiting, and moves nothing', async () => {
+      const { client, plan } = await twoPlans('Pidió antes');
+      const { id } = await world.ask(client, plan, '2026-09-23', '2026-09-27');
+      const stateOf = () =>
+        world.prisma.freeze.findUniqueOrThrow({
+          where: { id },
+          select: { state: true },
+        });
+
+      // Whoever grants it is told first.
+      await expect(
+        world.pauses().previewGrant(
+          {
+            clientId: client.clientId,
+            startsOn: new Date('2026-10-05T00:00:00.000Z'),
+            endsOn: new Date('2026-10-09T00:00:00.000Z'),
+          },
+          world.coordinator,
+        ),
+      ).resolves.toMatchObject({
+        freezes: [
+          {
+            startsOn: new Date('2026-09-23T00:00:00.000Z'),
+            effect: 'request_withdrawn',
+          },
+        ],
+      });
+      const pause = await world.grant(
+        client.clientId,
+        '2026-10-05',
+        '2026-10-09',
+      );
+
+      await expect(stateOf()).resolves.toEqual({ state: 'WITHDRAWN' });
+      await expect(world.movesOf(id)).resolves.toEqual([]);
+      await expect(codeOf(world.approve(id))).resolves.not.toBe('resolved');
+      await expect(
+        world.prisma.notification.findMany({
+          where: { accountId: client.accountId },
+          select: { type: true },
+        }),
+      ).resolves.toEqual([{ type: 'plan_paused' }]);
+
+      // It does not come back with the pause gone: she may ask again.
+      await world
+        .pauses()
+        .end({ id: pause.id, version: 1 }, world.administrator);
+      await expect(stateOf()).resolves.toEqual({ state: 'WITHDRAWN' });
+      await expect(myPlan(client, plan)).resolves.toMatchObject({
+        canRequestFreeze: true,
+      });
+    });
   });
 });
