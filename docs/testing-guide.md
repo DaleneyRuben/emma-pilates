@@ -15457,3 +15457,28 @@ D. **Staff.**
    - Reception, a client's file: «En pausa del … al …» with «Aprobada», or «Pidió pausar del … al …». Booking for her on a paused day: «Su plan está en pausa hasta el …».
    - Notificaciones, as the Administrator: «Pausa · 14 al 20 dic», «Pausa de … aprobada por …»; a payment stays «Pago de … confirmado por …».
 E. **Notices the server writes, read by the 1.6.0 apps too.** «Pausa aprobada», «Pausa rechazada» with «Tu solicitud de pausa fue rechazada. Motivo: …», «Pausa por revisar» with «Tienes una solicitud de pausa pendiente.», and «Pausa de tu plan» on the locked screen. Notices already stored keep their old words.
+
+## Test 255: the health pause in both apps (follow-up 347, owner approved 2026-12-22)
+
+The Administrator and the Coordinator pause a paid plan for as long as a Client needs for her health, from 1 day and with no 15-day limit. The plan gets those days back at its end. Check on a phone and a tablet of each platform; the boards are named in brackets.
+
+Set up: a Client with an active 36-class plan, two classes attended or missed in the last days, one booked inside the pause and one after it.
+
+A. **Give it, as the Coordinator (Test 14).** Clientas, her file, **Pausa por salud**, the last of her records (E-C17). It is not there without a plan, nor while a health pause runs or waits to start.
+   - Choose the first and the last day in their sheets (E-C18a, E-C18b) and write a note. The first day opens on the current month; a day she attended, or more than 60 days back, is not allowed and the sheet says until when, or that only the Administrator may (E-C18d).
+   - **Continuar** opens «Revisa la pausa» (E-C19): her new end date, the classes that are cancelled or come back, her next plan and her 15-day pause when they move, each only if it applies. A cancelled class that is not put back says «no se repone».
+   - «‹» goes back with the dates and the note still there. Confirm: her file shows «Le avisamos a …», the plan card says **En pausa** and the row «En pausa hasta el …» with «Por salud».
+B. **Blocked, loading and errors.** A payment to regularize: the Coordinator reads that the Administrator solves it, the Administrator gets **Ver el pago** (E-C22). No classes left, a class pass or a guest: the screen says why. Turn the network off before confirming: the dates stay, and trying again saves one pause only.
+C. **See, change and end it.** Tap the row: who gave it, when, the note and the dates (E-C21).
+   - **Cambiar pausa** opens with what is saved; review and save.
+   - **Terminar pausa**, from the second day on: yesterday was the last day and she can book today. On the first day, or before it, the button is **Quitar pausa** and the plan goes back as it was, except the cancelled classes.
+   - A finished pause has no buttons.
+D. **Tablet.** Every step stays beside the search (E-C18T, E-C19T, E-C21T), upright and on its side. In Pausas the health pause opens beside the list (E-D45T).
+E. **Reception (Assistant).** Her file and Buscar clienta say **En pausa** (E-C20b, E-C20c); the row adds «Puede reservar desde el …» for either pause and opens nothing. Nowhere does «salud» or the note appear, and there is no **Pausa por salud**.
+F. **Administrator, Pausas.** Among the decided ones, «Por salud · la dio …» (E-D45) opens the same detail, and ending it there comes back to Pausas.
+G. **Notices.** When the Coordinator gives, changes or ends a pause, the Administrator reads it first under «Por revisar» (E-F33); a tap opens the Client's file, and then it is under «Ya revisados». The locked screen never names the Client.
+H. **Client.** She never reads «por salud» about her pause.
+   - Mi plan: the card says **EN PAUSA** from the first day of either pause (before it, «Activo» or «Por vencer»), with «En pausa hasta el …» and no **Pausar plan** (C12e, C12z). Perfil says «En pausa» where it would say «Por vencer».
+   - Inicio, Reservar and a class on a paused day, as in Test 254 (C02w, C03w, C04w).
+   - Notificaciones: «Plan en pausa» and «Pausa cambiada» with **Ver mi plan**, «Pausa terminada» and «Pausa quitada» with **Reservar una clase**, «Membresía fundadora» with **Ver mi plan** (C19q, C19r).
+   - Perfil, El estudio, **Cómo funciona el estudio** (C28): «En planes de 90 días, hasta 15 días. Tu plan se alarga.» and, under it, «¿Necesitas más tiempo por salud? **Escríbenos**». It opens WhatsApp with «Hola, soy {her name}. Quiero consultar por una pausa más larga para mi plan.»; with several numbers, it opens El estudio. A guest does not see it.
