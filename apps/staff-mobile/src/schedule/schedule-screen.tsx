@@ -150,6 +150,7 @@ export function ScheduleScreen() {
       {several ? (
         <View style={styles.branch}>
           <BranchField
+            cardInset={spacing.md}
             onSelect={branches.select}
             options={branches.options}
             selectedId={branch.id}

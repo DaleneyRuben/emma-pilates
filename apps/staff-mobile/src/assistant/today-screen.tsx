@@ -10,7 +10,6 @@ import {
   QueryFailure,
   Screen,
   spacing,
-  surfaces,
   usePullToRefresh,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
@@ -124,15 +123,13 @@ export function TodayScreen() {
       <CenteredCard maxWidth={640} reachesFoot>
         <View style={styles.top}>
           {branch !== null && branches.options.length > 1 ? (
-            // Small text never sits on the 100 screen (follow-up 285 rule 3).
-            <View style={styles.branchCard} testID="today-branch-card">
-              <BranchField
-                onSelect={branches.select}
-                options={branches.options}
-                selectedId={branch.id}
-                selectedName={branch.name}
-              />
-            </View>
+            <BranchField
+              block={{ style: styles.branchCard, testID: "today-branch-card" }}
+              onSelect={branches.select}
+              options={branches.options}
+              selectedId={branch.id}
+              selectedName={branch.name}
+            />
           ) : null}
           <ClientSearchField search={search} />
         </View>
@@ -143,7 +140,7 @@ export function TodayScreen() {
 }
 
 const styles = StyleSheet.create({
-  branchCard: { ...surfaces.card, paddingVertical: spacing.smLg },
+  branchCard: { paddingVertical: spacing.smLg },
   header: { marginBottom: spacing.md },
   day: {
     gap: spacing.md,

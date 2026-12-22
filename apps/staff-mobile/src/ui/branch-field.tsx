@@ -1,6 +1,6 @@
-import { Chevron, colors, Glyph, spacing, Text } from "@pilates/mobile-core";
-import { useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Chevron, colors, Glyph, spacing, surfaces, Text } from "@pilates/mobile-core";
+import { type ReactElement, useState } from "react";
+import { Pressable, StyleSheet, View, type ViewStyle } from "react-native";
 
 import { FilterChips } from "./filter-chips";
 
@@ -11,16 +11,22 @@ type Branch = { id: string; name: string };
  * Branch it is fixed: no chevron, nothing to tap (walkthrough 7). From the
  * second Branch it opens the Branch chips, plus «Todas» when `allLabel` is set.
  * Boards E-D12, E-H02, E-R01: «Sucursal» in `cuerpo` with the name in
- * `titulo-fila`. It is small text, so it always sits inside a white card.
+ * `titulo-fila`. It is small text, so it always sits inside a card.
  */
 export function BranchField({
   allLabel,
+  block,
+  cardInset,
   onSelect,
   options,
   selectedId,
   selectedName,
 }: {
   allLabel?: string;
+  /** A block of its own, between lines; open, it is options, with no lines (344u). */
+  block?: { style: ViewStyle; testID?: string };
+  /** The side padding of the closed card it sits in, where its open choices fade (344u). */
+  cardInset?: number;
   onSelect: (branchId: string) => void;
   options: readonly Branch[];
   selectedId: string;
@@ -45,10 +51,19 @@ export function BranchField({
   const choices = [...(allLabel === undefined ? [] : [{ id: "all", label: allLabel }])].concat(
     options.map((branch) => ({ id: branch.id, label: branch.name })),
   );
+  const inBlock = (content: ReactElement) =>
+    block === undefined ? (
+      content
+    ) : (
+      <View style={open ? surfaces.controls : [surfaces.card, block.style]} testID={block.testID}>
+        {content}
+      </View>
+    );
   // E-D12c, E-D37a: open, the chips take the line's place; a choice closes them.
   if (open) {
-    return (
+    return inBlock(
       <FilterChips
+        cardInset={cardInset}
         onSelect={(id) => {
           onSelect(id);
           setOpen(false);
@@ -56,10 +71,10 @@ export function BranchField({
         options={choices}
         selected={selectedId}
         testID="branch-field-options"
-      />
+      />,
     );
   }
-  return (
+  return inBlock(
     <Pressable
       accessibilityLabel={`Sucursal: ${selectedName}`}
       accessibilityRole="button"
@@ -70,7 +85,7 @@ export function BranchField({
     >
       {line}
       <Chevron flush size={14} strokeWidth={1.5} tone="muted" />
-    </Pressable>
+    </Pressable>,
   );
 }
 

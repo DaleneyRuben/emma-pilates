@@ -172,6 +172,7 @@ export function CancelClassScreen() {
       <View style={styles.filters} testID="cancel-class-filters">
         <BranchField
           allLabel="Todas las sucursales"
+          cardInset={spacing.md}
           onSelect={setSelectedBranchId}
           options={branchList}
           selectedId={allBranches ? everyBranch : branch.id}
