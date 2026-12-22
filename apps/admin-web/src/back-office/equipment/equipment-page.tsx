@@ -9,18 +9,13 @@ import {
   LoadingNotice,
   QueryFailure,
 } from "../../components/page/query-failure";
-import { DetailColumn } from "../../components/panel/detail-column";
-import { useColumnFocus } from "../../components/panel/use-column-focus";
-import { SidePanel } from "../../components/panel/side-panel";
+import { PageWithPanel } from "../../components/panel/page-with-panel";
 import { Button } from "../../components/ui/button";
 import { ConfirmDialog } from "../../components/ui/confirm-dialog";
 import { InlineError } from "../../components/ui/inline-error";
-import { tightViewportQuery } from "../../catalog/catalog-page";
-import { cn } from "../../lib/cn";
 import { useAdminRole } from "../../session/admin-role";
 import type { Branch } from "../../shell/branch/branch-context";
 import { useBranchSelection } from "../../shell/branch/use-branch-selection";
-import { useMediaQuery } from "../../shell/use-media-query";
 import { backOfficeProblem } from "../back-office-problems";
 import { AddUnitForm, ReportIssueForm } from "./equipment-forms";
 import { holdingsOf, holdsNone, pieceName, plural } from "./equipment-format";
@@ -102,11 +97,7 @@ function BranchEquipment({ branch }: { branch: Branch }) {
       ? `Sucursal ${branch.name}`
       : `Sucursal ${branch.name} · ${plural(holdings.length, "tipo de equipo", "tipos de equipo")} · ${plural(openIssues.data.length, "falla abierta", "fallas abiertas")}`;
   const sidePanel = panel.mode !== "closed" && panel.mode !== "archive";
-  // 345 (P1): beside the page on a wide window, over it on a narrower one.
-  const roomy = !useMediaQuery(tightViewportQuery);
-  const inColumn = sidePanel && roomy;
   const title = panelTitle(panel);
-  useColumnFocus(inColumn ? title : undefined, opener);
   const content =
     panel.mode === "create-type" ? (
       <NewTypeForm branch={branch} onDone={done} />
@@ -135,18 +126,6 @@ function BranchEquipment({ branch }: { branch: Branch }) {
       <QuantityForm branch={branch} stock={panel.stock} onDone={done} />
     ) : null;
 
-  const lists =
-    holdings === undefined ? null : (
-      <div className="flex min-w-0 flex-col gap-5">
-        <EquipmentIssuesCard branchId={branch.id} onNotice={setNotice} />
-        <EquipmentTypes
-          holdings={holdings}
-          canEditTypes={administrator}
-          onAction={open}
-        />
-      </div>
-    );
-
   return (
     <article className="flex flex-col gap-5">
       <PageHeader
@@ -155,11 +134,7 @@ function BranchEquipment({ branch }: { branch: Branch }) {
         actions={
           administrator ? (
             <Button
-              variant={
-                inColumn && panel.mode === "create-type"
-                  ? "secondary"
-                  : "primary"
-              }
+              variant={panel.mode === "create-type" ? "secondary" : "primary"}
               onClick={() => open({ mode: "create-type" })}
             >
               <Plus size={16} aria-hidden="true" />
@@ -170,38 +145,31 @@ function BranchEquipment({ branch }: { branch: Branch }) {
       />
       {notice === null ? null : <PageNotice>{notice}</PageNotice>}
       {failure === null ? null : <InlineError>{failure}</InlineError>}
-      {failed !== undefined ? (
-        <QueryFailure
-          error={failed.error}
-          what="los equipos"
-          onRetry={() => reads.forEach((read) => void read.refetch())}
-        />
-      ) : holdings === undefined ? (
-        <LoadingNotice>Cargando equipos…</LoadingNotice>
-      ) : (
-        <div
-          className={cn(
-            "grid items-start gap-5",
-            inColumn && "grid-cols-[minmax(0,1fr)_420px]",
-          )}
-        >
-          {lists}
-          {inColumn ? (
-            <DetailColumn key={title} title={title} onClose={close}>
-              {content}
-            </DetailColumn>
-          ) : null}
-        </div>
-      )}
-      <SidePanel
-        open={sidePanel && !inColumn}
-        onOpenChange={(isOpen) => {
-          if (!isOpen) close();
-        }}
-        title={title}
+      <PageWithPanel
+        panel={sidePanel ? { key: title, title, content } : null}
+        width={420}
+        opener={opener}
+        onClose={close}
       >
-        {content}
-      </SidePanel>
+        {failed !== undefined ? (
+          <QueryFailure
+            error={failed.error}
+            what="los equipos"
+            onRetry={() => reads.forEach((read) => void read.refetch())}
+          />
+        ) : holdings === undefined ? (
+          <LoadingNotice>Cargando equipos…</LoadingNotice>
+        ) : (
+          <>
+            <EquipmentIssuesCard branchId={branch.id} onNotice={setNotice} />
+            <EquipmentTypes
+              holdings={holdings}
+              canEditTypes={administrator}
+              onAction={open}
+            />
+          </>
+        )}
+      </PageWithPanel>
       <ConfirmDialog
         open={panel.mode === "archive"}
         onOpenChange={(isOpen) => {

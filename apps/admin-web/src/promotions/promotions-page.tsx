@@ -6,7 +6,7 @@ import { isForbidden } from "../components/page/is-forbidden";
 import { PageHeader } from "../components/page/page-header";
 import { PageNotice } from "../components/page/page-notice";
 import { LoadingNotice, QueryFailure } from "../components/page/query-failure";
-import { SidePanel } from "../components/panel/side-panel";
+import { PageWithPanel } from "../components/panel/page-with-panel";
 import { Button } from "../components/ui/button";
 import { EmptyState } from "../components/ui/empty-state";
 import { PromotionCardList } from "./promotion-card-list";
@@ -33,9 +33,11 @@ export function PromotionsPage() {
   const query = useQuery(promotionListQueryOptions());
   const forbidden = isForbidden(query.error);
   const [panel, setPanel] = useState<Panel>({ kind: "closed" });
+  const [opener, setOpener] = useState<Element | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const open = (promotion?: AdminPromotionDto) => {
     setNotice(null);
+    setOpener(document.activeElement);
     setPanel({ kind: "open", promotion });
   };
   const close = () => setPanel({ kind: "closed" });
@@ -57,7 +59,10 @@ export function PromotionsPage() {
         actions={
           forbidden ? undefined : (
             // FIX-065: the contacts are Clientas › Cuenta cerrada now.
-            <Button onClick={() => open()}>
+            <Button
+              variant={panel.kind === "open" ? "secondary" : "primary"}
+              onClick={() => open()}
+            >
               <Plus size={16} aria-hidden="true" />
               Nueva promoción
             </Button>
@@ -65,41 +70,49 @@ export function PromotionsPage() {
         }
       />
       {notice === null ? null : <PageNotice>{notice}</PageNotice>}
-      {query.isPending ? (
-        <LoadingNotice>Cargando promociones…</LoadingNotice>
-      ) : query.isError ? (
-        <QueryFailure
-          error={query.error}
-          what="las promociones"
-          onRetry={() => void query.refetch()}
-        />
-      ) : query.data.length === 0 ? (
-        <EmptyCarousel />
-      ) : (
-        <PromotionCardList promotions={query.data} onOpen={open} />
-      )}
-      <SidePanel
-        open={panel.kind === "open"}
-        onOpenChange={(next) => {
-          if (!next) close();
-        }}
-        title={editing === undefined ? "Nueva promoción" : "Editar promoción"}
-        description={
-          editing === undefined
-            ? "Entrará al final del carrusel"
-            : `Posición ${position} en el carrusel`
+      <PageWithPanel
+        panel={
+          panel.kind === "closed"
+            ? null
+            : {
+                key: editing?.id ?? "new",
+                title:
+                  editing === undefined
+                    ? "Nueva promoción"
+                    : "Editar promoción",
+                line:
+                  editing === undefined
+                    ? "Entrará al final del carrusel"
+                    : `Posición ${position} en el carrusel`,
+                content: (
+                  <PromotionPanelForm
+                    promotion={editing}
+                    onDone={(message) => {
+                      close();
+                      setNotice(message ?? null);
+                    }}
+                  />
+                ),
+              }
         }
+        width={460}
+        opener={opener}
+        onClose={close}
       >
-        <div key={editing?.id ?? "new"} className="flex flex-1 flex-col">
-          <PromotionPanelForm
-            promotion={editing}
-            onDone={(message) => {
-              close();
-              setNotice(message ?? null);
-            }}
+        {query.isPending ? (
+          <LoadingNotice>Cargando promociones…</LoadingNotice>
+        ) : query.isError ? (
+          <QueryFailure
+            error={query.error}
+            what="las promociones"
+            onRetry={() => void query.refetch()}
           />
-        </div>
-      </SidePanel>
+        ) : query.data.length === 0 ? (
+          <EmptyCarousel />
+        ) : (
+          <PromotionCardList promotions={query.data} onOpen={open} />
+        )}
+      </PageWithPanel>
     </article>
   );
 }
