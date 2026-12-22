@@ -248,7 +248,6 @@ export function SubscriptionScreen() {
                     void view.refetch();
                   }}
                   planEndsOn={subscription.endsOn}
-                  queued={data}
                   state={cardState}
                 />
               )}

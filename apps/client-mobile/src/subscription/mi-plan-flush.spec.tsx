@@ -72,7 +72,6 @@ describe("Mi plan's blocks between lines", () => {
         }
         onWithdrawn={jest.fn()}
         planEndsOn="2027-02-24"
-        queued={{}}
         state="approved"
       />,
     );

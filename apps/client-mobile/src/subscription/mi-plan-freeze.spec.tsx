@@ -228,18 +228,12 @@ describe("Mi plan with a Freeze", () => {
     const dates = { startsOn: first, endsOn: addCivilDays(first, 6) };
     const nextPlanStartsOn = addCivilDays(termEndsOn, 1);
     const nextPlanStartsOnAfter = addCivilDays(termEndsOn, 8);
-    // The server only says it once approved; in review it is the queued start plus the days.
-    const moved =
-      state === "requested"
-        ? { freeze: {}, queuedPlanStartsOn: nextPlanStartsOn, freezeMovesNextPlan: true }
-        : { freeze: { nextPlanStartsOn, nextPlanStartsOnAfter } };
     const screen = await openMiPlan({
       "/api/v1/clients/current/subscription": () =>
         jsonResponse(
           view({
             canRequestFreeze: false,
-            ...moved,
-            freeze: { id: "freeze-1", state, ...dates, ...moved.freeze },
+            freeze: { id: "freeze-1", state, ...dates, nextPlanStartsOn, nextPlanStartsOnAfter },
           }),
         ),
     });
