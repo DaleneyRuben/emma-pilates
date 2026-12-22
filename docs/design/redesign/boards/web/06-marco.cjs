@@ -76,8 +76,8 @@ const more = (coord) => [W.R(MORE.filter(([g]) => !coord || !['Dinero'].includes
 
 module.exports = [
   ...page({ id: 'RW-marco-arranque', title: 'Marco · arranque', section: SECTION, lot: 11, bare: true, covers: cv(22), phoneCovers: cv(22), fixed: true,
-    main: [h('div', { style: `flex:1;min-height:900px;display:flex;align-items:center;justify-content:center;background:${C.crema}`, role: 'status', 'aria-label': 'Cargando' }, h('img', { src: 'emma-logo.png', alt: 'Emma Pilates Studio', style: 'width:260px' }))],
-    phoneMain: [h('div', { style: `flex:1;min-height:844px;margin:-22px -16px -34px;display:flex;align-items:center;justify-content:center;background:${C.crema}`, role: 'status', 'aria-label': 'Cargando' }, h('img', { src: 'emma-logo.png', alt: 'Emma Pilates Studio', style: 'width:220px' }))] }),
+    main: [h('div', { style: `flex:1;min-height:900px;display:flex;align-items:center;justify-content:center;background:${C.crema}`, role: 'status', 'aria-label': 'Cargando' }, h('img', { src: W.MARCA ? 'emma-logo-marca.png' : 'emma-logo.png', alt: 'Emma Pilates Studio', style: 'width:260px' }))],
+    phoneMain: [h('div', { style: `flex:1;min-height:844px;margin:-22px -16px -34px;display:flex;align-items:center;justify-content:center;background:${C.crema}`, role: 'status', 'aria-label': 'Cargando' }, h('img', { src: W.MARCA ? 'emma-logo-marca.png' : 'emma-logo.png', alt: 'Emma Pilates Studio', style: 'width:220px' }))] }),
   ...page({ id: 'RW-marco-cargando', title: 'Marco · cargando la página', section: SECTION, lot: 11, group: 'Horario', page: 'Clases', fixed: true, head: horarioHead, top: horarioTop, main: [skelList(7)] }),
   ...page({ id: 'RW-marco-panel-cargando', title: 'Marco · panel lateral cargando', section: SECTION, lot: 11, group: 'Clientas', page: 'Todas', branch: 'Todo el estudio', fixed: true, covers: cv(23), phoneCovers: cv(23),
     head: { title: 'Clientas', sub: '48 clientas · 41 con plan activo · 32 fundadoras' }, main: [skelList(7)], side: [skelPanel()], phoneHead: { title: 'Mariana Quiroga', back: 'Clientas' }, tab: false, phoneMain: [skelPanel()] }),
