@@ -77,12 +77,26 @@ describe("QueryFailure in a card", () => {
     expect(block).toMatchObject({ gap: 12, paddingBottom: 2, paddingTop: 6 });
     expect(screen.getByTestId("query-failure-disc")).toHaveStyle({ height: 56, width: 56 });
   });
+
+  it("has no lines and no padding on the ground, so the button is as wide as a card (344s)", async () => {
+    const screen = await render(
+      <QueryFailure
+        label="No pudimos cargar los horarios."
+        onRetry={() => undefined}
+        variant="flush"
+      />,
+    );
+
+    const block = StyleSheet.flatten(screen.getByTestId("query-failure").props.style);
+    expect(block).toEqual({ alignItems: "center", gap: 12 });
+    expect(screen.getByTestId("query-failure-disc")).toHaveStyle({ height: 56, width: 56 });
+  });
 });
 
 // Design principles §7b: the glyph and the sentence in Destructivo in every
 // variant; the disc and the solid «Reintentar» stay (board `data-c="error"`).
 describe("QueryFailure in red", () => {
-  it.each(["screen", "card", "inCard"] as const)(
+  it.each(["screen", "card", "flush", "inCard"] as const)(
     "says the %s failure in Destructivo",
     async (variant) => {
       const screen = await render(

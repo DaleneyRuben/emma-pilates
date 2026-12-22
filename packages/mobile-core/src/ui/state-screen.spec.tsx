@@ -96,6 +96,25 @@ describe("StateScreen", () => {
     expect(ground).not.toHaveProperty("backgroundColor");
   });
 
+  it("takes the block's whole width when flush, so its button is as wide as a card (344s)", async () => {
+    const screen = await render(
+      <StateScreen
+        flush
+        icon="card"
+        layout="ground"
+        primaryAction={{ label: "Comprar un plan", onPress: () => undefined }}
+        testID="flush"
+        title="Aún no tienes un plan."
+      />,
+    );
+
+    expect(screen.getByTestId("flush")).toHaveStyle({
+      alignSelf: "stretch",
+      paddingHorizontal: 0,
+      paddingVertical: 24,
+    });
+  });
+
   it("draws the kit's white tarjeta around the block in the card layout (S21)", async () => {
     const screen = await render(
       <StateScreen icon="card" layout="card" testID="card" title="Sin plan activo" />,
