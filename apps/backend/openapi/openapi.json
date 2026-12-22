@@ -17993,6 +17993,11 @@
             ],
             "description": "health: a pause the studio granted for her health, already decided; its id opens the health pause (1.7.0)"
           },
+          "clientId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Only with kind health: whose file has the pause, to open its detail (1.7.0)"
+          },
           "clientName": {
             "type": "string"
           },
@@ -22013,6 +22018,11 @@
             "items": {
               "$ref": "#/components/schemas/HealthPauseClassDto"
             }
+          },
+          "cancelledBookingsNotRestored": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Bookings this pause had cancelled on days it no longer pauses: they are not booked again, and their classes stay in her plan. 0 when granting"
           },
           "waitlists": {
             "description": "Waitlists she leaves",

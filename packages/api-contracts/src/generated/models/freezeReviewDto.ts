@@ -12,6 +12,8 @@ export interface FreezeReviewDto {
   id: string;
   /** health: a pause the studio granted for her health, already decided; its id opens the health pause (1.7.0) */
   kind?: FreezeReviewDtoKind;
+  /** Only with kind health: whose file has the pause, to open its detail (1.7.0) */
+  clientId?: string;
   clientName: string;
   /**
    * The Client photo (FIX-041), null while her initials stand in
