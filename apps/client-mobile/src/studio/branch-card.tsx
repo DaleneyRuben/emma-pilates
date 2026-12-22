@@ -48,8 +48,8 @@ export function BranchCard({
   return (
     <View style={[styles.card, compact && styles.compactCard]} testID={`branch-${branch.id}`}>
       <View style={styles.identity}>
-        <View style={styles.disc}>
-          <Glyph color={colors.text} name="store" size={20} strokeWidth={1.7} />
+        <View style={styles.disc} testID="branch-disc">
+          <Glyph color={colors.text} name="pin" size={20} strokeWidth={1.7} />
         </View>
         <View style={styles.names}>
           <Text variant="titulo-lista">{branch.name}</Text>

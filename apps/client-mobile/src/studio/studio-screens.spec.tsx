@@ -23,6 +23,13 @@ const sopocachi = {
   whatsappNumbers: [{ phone: "+59170000002", label: "Recepción" }],
 };
 
+type Drawn = ReturnType<Awaited<ReturnType<typeof render>>["getByTestId"]>;
+
+const drawnPaths = (instance: Drawn): unknown[] =>
+  instance.children.flatMap((child) =>
+    typeof child === "string" ? [] : [child.props.d, ...drawnPaths(child)],
+  );
+
 const openStudio = async (branches: unknown[], extraRoutes = {}) => {
   const screen = await openProfile(
     createClientRuntime(
@@ -76,6 +83,15 @@ describe("El estudio (follow-up 332)", () => {
     const second = within(screen.getByTestId("branch-branch-sopocachi"));
     expect(second.queryByRole("button", { name: "Cómo llegar" })).toBeNull();
     expect(second.getByRole("button", { name: "WhatsApp" })).toBeOnTheScreen();
+  });
+
+  // C29, 29T: the Branch's disc holds the map pin, also without directions.
+  it("marks a Branch with the map pin", async () => {
+    const screen = await openStudio([{ ...achumani, mapsUrl: null }]);
+
+    expect(drawnPaths(screen.getByTestId("branch-disc"))).toContainEqual(
+      expect.stringMatching(/^M12 21c4\.5-4\.7/),
+    );
   });
 
   // M1: every rule in one place, from «El estudio» and from the welcome.
