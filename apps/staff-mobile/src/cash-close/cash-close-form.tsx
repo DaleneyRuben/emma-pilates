@@ -264,6 +264,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xlSm,
   },
   amountFocused: { borderColor: colors.fieldBorder, borderWidth: 2 },
-  card: { ...surfaces.card, gap: spacing.md, padding: spacing.lg },
+  // A question and its field: no lines, as wide as the button (344u).
+  card: { ...surfaces.controls, gap: spacing.md },
   input: { flex: 1, padding: 0 },
 });

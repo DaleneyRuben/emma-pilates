@@ -243,7 +243,7 @@ const styles = StyleSheet.create({
   bar: { backgroundColor: colors.onEmphasis, height: "100%" },
   body: { flex: 1, gap: spacing.xxs },
   count: { alignItems: "baseline", flexDirection: "row", flexWrap: "wrap", gap: spacing.smLg },
-  emptyRow: { paddingHorizontal: spacing.lg, paddingVertical: spacing.mdLg },
+  emptyRow: { paddingVertical: spacing.mdLg },
   of: { flexShrink: 1 },
   person: { alignItems: "center", flex: 1, flexDirection: "row", gap: spacing.smLg },
   pressed: { opacity: 0.7 },
@@ -252,7 +252,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: spacing.smLg,
     minHeight: 64,
-    paddingHorizontal: spacing.lg,
     paddingVertical: spacing.smLg,
   },
   toggle: {

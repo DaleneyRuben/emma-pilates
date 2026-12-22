@@ -5,13 +5,15 @@ import {
   surfaces,
   SwitchTrack,
   Text,
+  underCard,
 } from "@pilates/mobile-core";
 import { Pressable, StyleSheet, View } from "react-native";
 
 /**
- * Staff pick E3 C (E-P02, E-P03): «Pide factura» as a switch on a white
- * card, with no line under it. Off, the sale goes without an invoice; on, it
- * shows the NIT or CI and the name, prefilled from her last sale (PAY-007).
+ * Staff pick E3 C (E-P02, E-P03): «Pide factura» as a switch. Off, the
+ * sale goes without an invoice: a row whose top line is the days' card over it
+ * (344u). On, it shows the NIT or CI and the name, prefilled from her last sale
+ * (PAY-007), as fields with no lines around them.
  */
 export function InvoiceSwitch({
   onChange,
@@ -22,7 +24,7 @@ export function InvoiceSwitch({
 }) {
   const on = value.wantsInvoice;
   return (
-    <View style={styles.card}>
+    <View style={on ? styles.fields : styles.off} testID="invoice-switch-block">
       <Pressable
         accessibilityLabel="Pide factura"
         accessibilityRole="switch"
@@ -49,11 +51,7 @@ export function InvoiceSwitch({
 
 const styles = StyleSheet.create({
   body: { flex: 1 },
-  card: {
-    ...surfaces.card,
-    gap: spacing.md,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.mdLg,
-  },
+  fields: { ...surfaces.controls, gap: spacing.md },
+  off: { ...surfaces.card, ...underCard, paddingVertical: spacing.sm },
   row: { alignItems: "center", flexDirection: "row", gap: spacing.md, minHeight: 44 },
 });

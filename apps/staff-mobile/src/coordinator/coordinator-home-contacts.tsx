@@ -1,8 +1,8 @@
 import type { ContactAlertItemDto } from "@pilates/api-contracts";
-import { NoticeRow, SectionTitle } from "@pilates/mobile-core";
+import { Chevron, NoticeRow, SectionTitle, spacing, Text } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useState, type ReactNode } from "react";
-import { View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 
 import { RowCard } from "../ui/card-pieces";
 import type { ContactLogging } from "./contact-logging";
@@ -55,15 +55,25 @@ export function CoordinatorHomeContacts({
   }
   return (
     <View>
-      <SectionTitle
-        action={{
-          label: "Ver todas",
-          onPress: () => navigation.navigate("ContactList"),
-          testID: "coordinator-home-contacts",
-        }}
-      >
-        {`Para contactar · ${items.length}`}
-      </SectionTitle>
+      {/* `SectionTitle`, with the board's arrow after the link, its tip on the line's end (344u). */}
+      <View style={styles.titleRow}>
+        <Text accessibilityRole="header" style={styles.title} variant="titulo-lista">
+          {`Para contactar · ${items.length}`}
+        </Text>
+        <Pressable
+          accessibilityLabel="Ver todas"
+          accessibilityRole="button"
+          hitSlop={spacing.sm}
+          onPress={() => navigation.navigate("ContactList")}
+          style={styles.link}
+          testID="coordinator-home-contacts"
+        >
+          <Text tone="link" variant="enlace">
+            Ver todas
+          </Text>
+          <Chevron flush size={16} strokeWidth={1.7} tone="link" />
+        </Pressable>
+      </View>
       <RowCard>
         {items.slice(0, shownRows).map((item) => (
           <ContactRow item={item} key={item.clientId} onOpen={(row) => setOpenId(row.clientId)} />
@@ -92,3 +102,16 @@ export function CoordinatorHomeContacts({
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  link: { alignItems: "center", flexDirection: "row", gap: spacing.xxs, minHeight: 44 },
+  title: { flexShrink: 1 },
+  titleRow: {
+    alignItems: "center",
+    flexDirection: "row",
+    gap: spacing.sm,
+    justifyContent: "space-between",
+    marginBottom: spacing.md,
+    paddingTop: spacing.smd,
+  },
+});

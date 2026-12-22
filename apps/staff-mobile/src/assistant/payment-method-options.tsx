@@ -13,8 +13,8 @@ const options: { key: PaymentMethod; label: string }[] = [
 const closedReason = "Pago en revisión";
 
 /**
- * Staff pick E3 C: «Cómo paga» as two large options on a white card under its
- * label (E-P02), with no line under them. White with a 400 outline; the
+ * Staff pick E3 C: «Cómo paga» as two large options under its label (E-P02),
+ * as wide as the screen's content, with no lines around them (344u). White with a 400 outline; the
  * chosen one 600 with white text. The way closed by a pending payment is off
  * (FIX-028) and says why with a tag (OQ-16).
  */
@@ -65,7 +65,7 @@ export function PaymentMethodOptions({
 }
 
 const styles = StyleSheet.create({
-  card: { ...surfaces.card, gap: spacing.smLg, padding: spacing.lg },
+  card: { ...surfaces.controls, gap: spacing.smLg },
   chosen: { backgroundColor: colors.primary, borderColor: colors.primary },
   // E-P02a: a way closed by a pending payment, rosa 50 behind a dashed 400 line.
   closed: { backgroundColor: colors.background, borderStyle: "dashed" },

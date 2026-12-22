@@ -11,8 +11,9 @@ import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 
 /**
- * A white card with a line icon, a title and one line (E-C10 «Sin plan
- * activo», E-C12 «Cuenta pendiente de activación»), with an optional action.
+ * A line icon, a title and one line between two lines (E-C10a, E-C12 «Cuenta
+ * pendiente de activación»). With its `action` it is a closed card (E-C10 «Sin
+ * plan activo»); with `fields` in it, it has no lines (E-C12d), as 344u asks.
  * As the boards draw them (follow-up 285): a row-like card has a `titulo-fila`
  * title over a `secundario` line; `display` («Sin plan activo», the card that
  * stands in for the plan) has a `titulo-bloque` title over a `cuerpo` note.
@@ -21,6 +22,7 @@ export function StateCard({
   action,
   children,
   display = false,
+  fields = false,
   icon,
   note,
   testID,
@@ -30,6 +32,8 @@ export function StateCard({
   action?: { label: string; onPress: () => void; testID?: string };
   children?: ReactNode;
   display?: boolean;
+  /** Its children are a field and its buttons. */
+  fields?: boolean;
   icon: GlyphName;
   note?: string;
   testID?: string;
@@ -37,7 +41,15 @@ export function StateCard({
   trailing?: ReactNode;
 }) {
   return (
-    <View style={[styles.card, display && styles.displayCard]} testID={testID}>
+    <View
+      style={[
+        styles.card,
+        display && styles.displayCard,
+        action !== undefined && styles.closed,
+        fields && styles.fields,
+      ]}
+      testID={testID}
+    >
       <View style={styles.row}>
         <View style={[styles.disc, display && styles.displayDisc]}>
           <Glyph color={colors.text} name={icon} size={22} strokeWidth={1.6} />
@@ -58,10 +70,12 @@ export function StateCard({
 
 const styles = StyleSheet.create({
   body: { flex: 1, gap: spacing.xs },
-  card: { ...surfaces.card, gap: spacing.md, padding: spacing.lg },
+  card: { ...surfaces.card, gap: spacing.md, paddingVertical: spacing.lg },
+  closed: { ...surfaces.outlined, paddingHorizontal: spacing.lgXl },
   // FIX-089: the icon stands alone, with no tinted disc behind it.
   disc: { alignItems: "center", paddingTop: 1, width: 24 },
-  displayCard: { gap: spacing.mdLg, padding: spacing.lgXl },
+  displayCard: { gap: spacing.mdLg, paddingVertical: spacing.lgXl },
   displayDisc: { paddingTop: spacing.xs },
+  fields: { ...surfaces.controls, borderBottomWidth: 0, borderTopWidth: 0, paddingBottom: 0 },
   row: { alignItems: "flex-start", flexDirection: "row", gap: spacing.md },
 });

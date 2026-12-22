@@ -161,7 +161,7 @@ export function EquipmentFaultsScreen({
           />
         ) : null
       ) : (
-        <View style={styles.list}>
+        <View style={styles.list} testID="equipment-faults-list">
           {items.map((issue, index) => (
             <View key={issue.id}>
               {index === 0 ? null : <View style={styles.divider} />}
@@ -224,8 +224,8 @@ export function EquipmentFaultsScreen({
 }
 
 const styles = StyleSheet.create({
-  card: { ...surfaces.card, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm },
-  divider: { backgroundColor: colors.hairline, height: 1, marginHorizontal: spacing.lg },
+  card: { ...surfaces.card, paddingVertical: spacing.sm },
+  divider: { backgroundColor: colors.hairline, height: 1 },
   list: { ...surfaces.card, overflow: "hidden" },
   screen: { paddingHorizontal: spacing.lg },
 });

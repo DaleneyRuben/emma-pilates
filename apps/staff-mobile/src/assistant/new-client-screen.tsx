@@ -289,8 +289,8 @@ export function NewClientScreen() {
 }
 
 const styles = StyleSheet.create({
-  // E-C05: each group of fields on a white card under its uppercase label.
-  card: { ...surfaces.card, gap: spacing.md, padding: spacing.lg },
+  // E-C05: each group of fields under its uppercase label, with no lines (344u).
+  card: { ...surfaces.controls, gap: spacing.md },
   column: { gap: 0 },
   end: { ...surfaces.outlined, gap: spacing.sm, padding: spacing.lg },
   note: { textAlign: "center" },

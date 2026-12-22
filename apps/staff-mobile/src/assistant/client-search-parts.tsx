@@ -92,7 +92,7 @@ function PlusIcon() {
 }
 
 /**
- * Before a search (option A): one white card with «Nueva clienta» and
+ * Before a search (option A): one block of rows with «Nueva clienta» and
  * «Facturas por subir», each behind a 50 disc. No hint asks for two letters;
  * the results simply appear from the second one.
  */
@@ -122,7 +122,7 @@ export function ClientSearchShortcuts({
         <Text style={styles.shortcutBody} variant="titulo-fila">
           Nueva clienta
         </Text>
-        <Chevron size={16} strokeWidth={1.5} tone="muted" />
+        <Chevron flush size={16} strokeWidth={1.5} tone="muted" />
       </Pressable>
       {onInvoices === undefined ? null : (
         <>
@@ -148,7 +148,7 @@ export function ClientSearchShortcuts({
                 {String(invoiceCount)}
               </StatePill>
             ) : null}
-            <Chevron size={16} strokeWidth={1.5} tone="muted" />
+            <Chevron flush size={16} strokeWidth={1.5} tone="muted" />
           </Pressable>
         </>
       )}
@@ -317,7 +317,6 @@ const styles = StyleSheet.create({
   hintCard: {
     ...surfaces.card,
     alignItems: "center",
-    paddingHorizontal: spacing.xlSm,
     paddingVertical: spacing.xlSm,
   },
   input: { flex: 1, minHeight: 50 },
@@ -358,7 +357,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: spacing.md,
     minHeight: 64,
-    paddingHorizontal: spacing.lg,
     paddingVertical: spacing.smLg,
   },
   shortcutBody: { flex: 1, gap: spacing.xxs },

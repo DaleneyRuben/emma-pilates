@@ -5,6 +5,7 @@ import {
   formatNotificationTime,
   Glyph,
   type GlyphName,
+  joinedCard,
   radii,
   spacing,
   surfaces,
@@ -58,12 +59,12 @@ function PendingRow({
       </View>
       {/* The unread dot sits by the chevron (E-F06, E-F07). */}
       {read ? null : <View style={styles.dot} testID="review-unread-dot" />}
-      <Chevron direction="right" size={16} strokeWidth={1.5} tone="quiet" />
+      <Chevron direction="right" flush size={16} strokeWidth={1.5} tone="quiet" />
     </Pressable>
   );
 }
 
-// Audit SE-07 (E-F07): a 14 pt inset rule between rows, none under a heading.
+// Audit SE-07 (E-F07): a full rule between rows, none under a heading.
 const Hairline = () => <View style={styles.hairline} testID="row-hairline" />;
 
 function DecidedRow({ detail, title }: { detail: string; title: string }) {
@@ -72,7 +73,7 @@ function DecidedRow({ detail, title }: { detail: string; title: string }) {
       {...useRemoveAction()}
       accessibilityLabel={`${title}. ${detail}`}
       accessible
-      style={[styles.row, styles.decided]}
+      style={styles.row}
     >
       <View style={styles.check}>
         <Glyph color={colors.text} name="check" size={14} strokeWidth={1.8} />
@@ -86,9 +87,9 @@ function DecidedRow({ detail, title }: { detail: string; title: string }) {
 }
 
 /**
- * Walkthrough n.º 12 (E-F07): «Por revisar» on a white card, each receipt or
+ * Walkthrough n.º 12 (E-F07): «Por revisar» between two lines, each receipt or
  * Freeze with whose it is and how much, opening its review; «Ya revisados»
- * on the dimmed 50 card with a ✓ and no chevron. Both swipe away (n.º 10).
+ * right under it, one line between them (344u), with a ✓ and no chevron. Both swipe away (n.º 10).
  */
 export function ReviewSections({
   decided,
@@ -135,7 +136,7 @@ export function ReviewSections({
         </View>
       )}
       {decided.length === 0 ? null : (
-        <View style={styles.soft} testID="review-decided">
+        <View style={[styles.card, pending.length > 0 && joinedCard()]} testID="review-decided">
           <Text style={styles.heading} variant="etiqueta">
             Ya revisados
           </Text>
@@ -170,7 +171,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     width: 28,
   },
-  decided: { backgroundColor: colors.surfaceSubtle },
   disc: {
     alignItems: "center",
     alignSelf: "flex-start",
@@ -182,16 +182,13 @@ const styles = StyleSheet.create({
   },
   discUnread: { backgroundColor: colors.primary },
   dot: { backgroundColor: colors.primary, borderRadius: radii.pill, height: 8, width: 8 },
-  hairline: { backgroundColor: colors.hairline, height: 1, marginHorizontal: spacing.mdLg },
-  heading: { paddingBottom: spacing.xs, paddingHorizontal: spacing.lg, paddingTop: 14 },
+  hairline: { backgroundColor: colors.hairline, height: 1 },
+  heading: { paddingBottom: spacing.xs, paddingTop: 14 },
   pressed: { opacity: 0.7 },
   row: {
     alignItems: "center",
-    backgroundColor: colors.card,
     flexDirection: "row",
     gap: spacing.md,
-    paddingHorizontal: spacing.lg,
     paddingVertical: spacing.md,
   },
-  soft: { ...surfaces.soft, borderRadius: radii.card, overflow: "hidden" },
 });
