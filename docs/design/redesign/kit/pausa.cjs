@@ -14,7 +14,7 @@ const TEXTOS = [
   [/días congelados/g, 'días en pausa'],
   [/día congelado/g, 'día en pausa'],
   [/Congela tu plan/g, 'Pausa tu plan'],
-  [/Congelable/g, 'Con pausa'],
+  [/Congelable/g, 'Se puede pausar'],
   [/está congelado en esa fecha/g, 'está en pausa ese día'],
   [/está congelado/g, 'está en pausa'],
   [/congelamiento en revisión, abierto/g, 'pausa en revisión, abierta'],
@@ -51,7 +51,7 @@ const GENERO = [
   [/^staff\/phone\/E-C09\./, [[/^Aprobado$/, 'Aprobada']]],
   [/^staff\/(phone|tablet)\/E-D09b/, [[/^Aprobado por/, 'Aprobada por'], [/^Rechazado por/, 'Rechazada por']]],
   [/^staff\/phone\/E-D09a/, [[/recházalo y pide uno/, 'recházala y pide una']]],
-  [/^staff\/phone\/E-F07a/, [[/retirado por la clienta/, 'retirada por la clienta']]],
+  [/^staff\/phone\/E-F07a/, [[/y retirado por la clienta/, 'y una pausa retirada por la clienta'], [/retirado por la clienta/, 'retirada por la clienta']]],
 ];
 
 const cambiar = (text, file) => {
