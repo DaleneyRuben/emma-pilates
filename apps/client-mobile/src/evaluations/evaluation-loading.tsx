@@ -6,6 +6,7 @@ import {
   LoadingState,
   radii,
   spacing,
+  surfaces,
 } from "@pilates/mobile-core";
 import { StyleSheet, View } from "react-native";
 
@@ -29,7 +30,7 @@ export function EvaluationLoading() {
         />
       </BoneCard>
       <BoneTitle width={190} />
-      <BoneCard style={styles.slots}>
+      <BoneCard style={styles.slots} testID="evaluation-loading-slots">
         <Bone height={12} radius={6} width={110} />
         <View style={styles.strip}>
           {[0, 1, 2, 3, 4, 5].map((index) => (
@@ -63,9 +64,14 @@ export function EvaluationLoading() {
 }
 
 const styles = StyleSheet.create({
-  nutritionist: { paddingHorizontal: spacing.lg, paddingVertical: spacing.md },
-  offer: { paddingHorizontal: spacing.lg, paddingVertical: spacing.mdLg },
-  slots: { gap: spacing.smLg, paddingHorizontal: spacing.lg, paddingVertical: spacing.mdLg },
+  nutritionist: { paddingVertical: spacing.md },
+  offer: { paddingVertical: spacing.mdLg },
+  slots: {
+    ...surfaces.outlined,
+    gap: spacing.smLg,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.mdLg,
+  },
   strip: { flexDirection: "row", gap: spacing.sm },
   timesTitle: { marginTop: spacing.xs },
 });
