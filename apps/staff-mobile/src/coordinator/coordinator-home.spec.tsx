@@ -133,7 +133,7 @@ describe("the Coordinator's Inicio (E-K06)", () => {
     );
     expect(tile(screen, "coordinator-home-freezes").getByText("1")).toBeTruthy();
     expect(tile(screen, "coordinator-home-freezes").getByText("Por aprobar")).toBeTruthy();
-    expect(tile(screen, "coordinator-home-freezes").getByText("Congelamientos")).toBeTruthy();
+    expect(tile(screen, "coordinator-home-freezes").getByText("Pausas")).toBeTruthy();
     // Only the pending request counts.
     expect(tile(screen, "coordinator-home-days-off").getByText("1")).toBeTruthy();
     expect(tile(screen, "coordinator-home-days-off").getByText("Por aprobar")).toBeTruthy();
@@ -191,7 +191,7 @@ describe("the Coordinator's Inicio (E-K06)", () => {
     const screen = await openHome(busy, [reformerFault]);
 
     await fireEvent.press(await screen.findByTestId("coordinator-home-freezes"));
-    expect(await screen.findByRole("header", { name: "Congelamientos" })).toBeOnTheScreen();
+    expect(await screen.findByRole("header", { name: "Pausas" })).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("button", { name: /Inicio/ }));
 
     await fireEvent.press(await screen.findByTestId("coordinator-home-days-off"));

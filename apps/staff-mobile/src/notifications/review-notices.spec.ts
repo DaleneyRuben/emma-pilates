@@ -41,7 +41,7 @@ const freeze = (outcome: "pending" | "approved"): NotificationDto =>
     ...base,
     id: `freeze-${outcome}`,
     type: "freeze_requested",
-    title: "Congelamiento por revisar",
+    title: "Pausa por revisar",
     destinationType: "freeze",
     destinationId: "freeze-1",
     review: {
@@ -79,10 +79,10 @@ describe("the Administrator's review and feedback notices", () => {
       title: "Ana Pérez · Trimestral 36 clases · Bs 1.862",
       detail: "Comprobante por confirmar",
     });
-    // E-F07: «Congelamiento · 14 al 20 dic», no weekdays.
+    // E-F07: «Pausa · 14 al 20 dic», no weekdays.
     expect(reviewLine(freeze("pending"), now)).toEqual({
       title: "Lucía Fernández · Trimestral 36 clases",
-      detail: "Congelamiento · 23 al 29 nov",
+      detail: "Pausa · 23 al 29 nov",
     });
   });
 
@@ -103,7 +103,7 @@ describe("the Administrator's review and feedback notices", () => {
       ).title,
     ).toBe("Pago de Ana Pérez rechazado por Ana · hace 10 minutos");
     expect(reviewLine(freeze("approved"), now)).toEqual({
-      title: "Congelamiento de Lucía Fernández aprobado por Ana · hace 2 días",
+      title: "Pausa de Lucía Fernández aprobada por Ana · hace 2 días",
       detail: "Del lun 23 al dom 29 nov",
     });
   });
@@ -112,14 +112,14 @@ describe("the Administrator's review and feedback notices", () => {
     const withdrawn = freeze("approved");
     const review = { ...withdrawn.review!, outcome: "withdrawn" as const, decidedByName: null };
     expect(reviewLine({ ...withdrawn, review }, now).title).toBe(
-      "Congelamiento de Lucía Fernández retirado · hace 2 días",
+      "Pausa de Lucía Fernández retirada · hace 2 días",
     );
   });
 
   it("shows the freeze range across months without weekdays", () => {
     const pending = freeze("pending");
     const review = { ...pending.review!, startsOn: "2026-11-30", endsOn: "2026-12-05" };
-    expect(reviewLine({ ...pending, review }, now).detail).toBe("Congelamiento · 30 nov al 5 dic");
+    expect(reviewLine({ ...pending, review }, now).detail).toBe("Pausa · 30 nov al 5 dic");
   });
 
   // E-F07: the three round 2 reviews sit on top of «Por revisar». Their

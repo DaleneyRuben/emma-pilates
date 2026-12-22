@@ -152,12 +152,12 @@ describe("Mi plan, option A", () => {
       }),
     );
 
-    const row = screen.getByRole("button", { name: /^Congelado d/ });
+    const row = screen.getByRole("button", { name: /^En pausa d/ });
     expect(
-      within(row).getByText(`Congelado d${freezeRange(start, end).slice(1)}`),
+      within(row).getByText(`En pausa d${freezeRange(start, end).slice(1)}`),
     ).toBeOnTheScreen();
     // Round 2 C12d: the tag alone, without its «· …» tail.
-    expect(within(row).getByText("Aprobado")).toBeOnTheScreen();
+    expect(within(row).getByText("Aprobada")).toBeOnTheScreen();
     expect(screen.queryByText("Tus reservas de esos días volvieron a tu plan.")).toBeNull();
 
     await fireEvent.press(row);
@@ -169,7 +169,7 @@ describe("Mi plan, option A", () => {
   it("keeps freezing as a row without a tinted disc", async () => {
     const screen = await openMiPlan(view());
 
-    expect(screen.getByRole("button", { name: "Congelar plan" })).toBeOnTheScreen();
-    expect(screen.getByTestId("glyph-sun", hidden)).toHaveProp("stroke", "#4A4A4A");
+    expect(screen.getByRole("button", { name: "Pausar plan" })).toBeOnTheScreen();
+    expect(screen.getByTestId("glyph-circlePause", hidden)).toHaveProp("stroke", "#4A4A4A");
   });
 });

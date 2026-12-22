@@ -45,12 +45,12 @@ describe("HomeTile", () => {
     expect(screen.getByText("Días libres por aprobar")).not.toHaveProp("numberOfLines");
   });
 
-  it("goes without a tag or sub-line, as the coordinator's «Congelamientos»", async () => {
+  it("goes without a tag or sub-line, as the coordinator's «Pausas»", async () => {
     const screen = await render(
-      <HomeTile figure="0" icon="snowflake" label="Congelamientos" onPress={jest.fn()} />,
+      <HomeTile figure="0" icon="circlePause" label="Pausas" onPress={jest.fn()} />,
     );
 
-    expect(screen.getByRole("button", { name: "Congelamientos, 0" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Pausas, 0" })).toBeOnTheScreen();
     expect(screen.queryByTestId("exception-pill")).toBeNull();
   });
 

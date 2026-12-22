@@ -32,7 +32,7 @@ describe("Inicio while the Plan is on hold", () => {
     const screen = await openHome(pausedView("awaiting_receipt"));
 
     const card = within(screen.getByTestId("home-pause-card"));
-    expect(card.getByText("Tu plan está en pausa")).toBeOnTheScreen();
+    expect(card.getByText("Tienes un pago por regularizar")).toBeOnTheScreen();
     expect(card.getByText("Trimestral 36 clases")).toBeOnTheScreen();
     // Round 2 (C02n): the reason, then one short line. The board's red reason
     // waits for package Z (destructivo is off the scale on the 600 card).
@@ -67,7 +67,7 @@ describe("Inicio while the Plan is on hold", () => {
   it("keeps offering to regularize after a refused receipt", async () => {
     const screen = await openHome(pausedView("rejected", {}, "El comprobante no se lee."));
 
-    expect(screen.getByText("Tu plan está en pausa")).toBeOnTheScreen();
+    expect(screen.getByText("Tienes un pago por regularizar")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Regularizar mi pago" })).toBeOnTheScreen();
   });
 
@@ -78,9 +78,7 @@ describe("Inicio while the Plan is on hold", () => {
     expect(card.getByText("Tu pago está en revisión")).toBeOnTheScreen();
     expect(card.getByText("Trimestral 36 clases")).toBeOnTheScreen();
     // Round 2 (C02n2): one line, and no lock note repeating the eyebrow.
-    expect(
-      card.getByText("Tu plan sigue en pausa hasta que el estudio lo confirme."),
-    ).toBeOnTheScreen();
+    expect(card.getByText("Podrás reservar cuando el estudio lo confirme.")).toBeOnTheScreen();
     expect(screen.getAllByText("Tu pago está en revisión")).toHaveLength(1);
     expect(card.getByText("Bs 1.862")).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: "Regularizar mi pago" })).toBeNull();

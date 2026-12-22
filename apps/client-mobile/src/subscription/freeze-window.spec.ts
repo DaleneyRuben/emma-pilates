@@ -25,10 +25,10 @@ describe("freezeWindow", () => {
 
     expect(window.whyOff("2026-11-07", null)).toBe("Ese día ya pasó.");
     expect(window.whyOff("2027-01-31", null)).toBe(
-      "Tu plan vence el sáb 30 ene: el congelamiento tiene que terminar ese día o antes.",
+      "Tu plan vence el sáb 30 ene: la pausa tiene que terminar ese día o antes.",
     );
     expect(window.whyOff("2026-12-01", "2026-11-16")).toBe(
-      "Puedes congelar hasta 15 días: el último día posible es el lun 30 nov.",
+      "Puedes pausar hasta 15 días: el último día posible es el lun 30 nov.",
     );
     expect(window.whyOff("2026-11-30", "2026-11-16")).toBeNull();
     // A day before the chosen start begins a new range.
@@ -40,7 +40,7 @@ describe("freezeWindow", () => {
 
     expect(window.maxDays("2026-11-16")).toBe(10);
     expect(window.whyOff("2026-11-26", "2026-11-16")).toBe(
-      "Tu plan siguiente empieza el mié 10 feb: puedes congelar hasta 10 días.",
+      "Tu plan siguiente empieza el mié 10 feb: puedes pausar hasta 10 días.",
     );
   });
 
@@ -49,7 +49,7 @@ describe("freezeWindow", () => {
 
     expect(window.available).toBe(false);
     expect(window.unavailableReason).toBe(
-      "Tu plan siguiente empieza el dom 31 ene: ya no se puede congelar.",
+      "Tu plan siguiente empieza el dom 31 ene: ya no se puede pausar.",
     );
   });
 });
@@ -74,7 +74,7 @@ describe("freezeSummary", () => {
 describe("freezeRefusal", () => {
   it("names what failed once the plan is read again", () => {
     expect(freezeRefusal({ ...term, freezeState: "requested" }, "2026-11-16", "2026-11-22")).toBe(
-      "Ya pediste un congelamiento para este plan.",
+      "Ya pediste una pausa para este plan.",
     );
     expect(
       freezeRefusal(
@@ -82,7 +82,7 @@ describe("freezeRefusal", () => {
         "2026-11-16",
         "2026-11-22",
       ),
-    ).toBe("Tu plan siguiente empieza el dom 31 ene: ya no se puede congelar.");
+    ).toBe("Tu plan siguiente empieza el dom 31 ene: ya no se puede pausar.");
     expect(
       freezeRefusal(
         { ...term, today: "2026-11-17", freezeState: null },

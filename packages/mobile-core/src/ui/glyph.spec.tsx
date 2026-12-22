@@ -44,6 +44,12 @@ describe("Glyph", () => {
     }
   });
 
+  // Follow-up 346: a freeze is a «Pausa», two bars in the clock's circle.
+  it("knows the pause in a circle and no longer the snowflake", () => {
+    expect(glyphShapes).toHaveProperty("circlePause");
+    expect(glyphShapes).not.toHaveProperty("snowflake");
+  });
+
   it("knows the shapes the client v2 boards add", async () => {
     const names = [
       "camera",

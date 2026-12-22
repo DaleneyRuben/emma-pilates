@@ -52,15 +52,17 @@ describe("Mi plan on hold or voided", () => {
     clearMobileQueryCache();
   });
 
-  it("labels the Plan «En pausa» and offers to regularize, without freezing (C3)", async () => {
+  it("labels the Plan «Pago por regularizar» and offers to regularize, without freezing (C3)", async () => {
     const screen = await openMiPlan(pausedView("awaiting_receipt"), (perfil) => {
       // Perfil's plan card never says «Activo» while the Plan is on hold.
-      expect(perfil.getByText("En pausa")).toBeOnTheScreen();
+      expect(perfil.getByText("Pago por regularizar")).toBeOnTheScreen();
       expect(perfil.queryByText("Activo")).toBeNull();
     });
 
     // Board C12s (owner decision 344n): plain cacao words on the rose card.
-    expect(within(screen.getByTestId("subscription-hero")).getByText("En pausa")).toHaveStyle({
+    expect(
+      within(screen.getByTestId("subscription-hero")).getByText("Pago por regularizar"),
+    ).toHaveStyle({
       color: "#6A4643",
       textTransform: "uppercase",
     });
@@ -72,7 +74,7 @@ describe("Mi plan on hold or voided", () => {
         "El banco no muestra la transferencia. Mientras tanto no puedes reservar; tus clases reservadas siguen en pie.",
       ),
     ).toBeOnTheScreen();
-    expect(screen.queryByText("Congelar plan")).toBeNull();
+    expect(screen.queryByText("Pausar plan")).toBeNull();
     expect(screen.queryByRole("button", { name: "Renovar mi plan" })).toBeNull();
 
     await fireEvent.press(card.getByRole("button", { name: "Regularizar mi pago" }));
@@ -87,7 +89,7 @@ describe("Mi plan on hold or voided", () => {
     expect(card.getByText("Tu pago está en revisión")).toBeOnTheScreen();
     expect(
       card.getByText(
-        "Te avisamos apenas el estudio lo confirme. Hasta entonces tu plan sigue en pausa.",
+        "Te avisamos apenas el estudio lo confirme. Hasta entonces no puedes reservar.",
       ),
     ).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: "Regularizar mi pago" })).toBeNull();

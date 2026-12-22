@@ -79,8 +79,8 @@ describe("freeze format", () => {
   });
 
   it("says what she asks for, with the days counted", () => {
-    expect(freezeRequestLine(base)).toBe("Pide congelar del lun 9 al dom 15 nov (7 días)");
-    expect(freezeRequestLine(approved)).toBe("Pidió congelar del lun 9 al dom 15 nov (7 días)");
+    expect(freezeRequestLine(base)).toBe("Pide pausar del lun 9 al dom 15 nov (7 días)");
+    expect(freezeRequestLine(approved)).toBe("Pidió pausar del lun 9 al dom 15 nov (7 días)");
   });
 
   it("names who decided and when, in La Paz time", () => {
@@ -111,7 +111,7 @@ describe("freeze format", () => {
 describe("the notice of a freeze already decided", () => {
   it("names the first name of who approved it and the day", () => {
     expect(freezeDecidedNotice({ ...approved, decidedByName: "Patricia Quispe" })).toEqual({
-      line: "Aprobado por Patricia el 8 nov",
+      line: "Aprobada por Patricia el 8 nov",
     });
   });
 
@@ -123,14 +123,14 @@ describe("the notice of a freeze already decided", () => {
         refusalReason: "el viaje es después de que vence su plan.",
       }),
     ).toEqual({
-      line: "Rechazado por Patricia el 8 nov",
+      line: "Rechazada por Patricia el 8 nov",
       reason: "Motivo: el viaje es después de que vence su plan.",
     });
   });
 
   it("names the Client for a withdrawal and drops what is missing", () => {
     expect(freezeDecidedNotice({ ...base, state: "withdrawn", decidedAt: null })).toEqual({
-      line: "Retirado por la clienta",
+      line: "Retirada por la clienta",
     });
     expect(freezeDecidedNotice(base)).toBeUndefined();
   });
