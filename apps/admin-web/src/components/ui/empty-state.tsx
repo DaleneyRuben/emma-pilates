@@ -41,7 +41,9 @@ export function EmptyState({
         </p>
       )}
       {children === undefined ? null : (
-        <div className="max-w-[420px] tipo-cuerpo">{children}</div>
+        <div className="max-w-[420px] tipo-cuerpo has-[[data-titled]]:max-w-[640px]">
+          {children}
+        </div>
       )}
       {action === undefined ? null : (
         <div className="mt-2 max-md:w-full max-md:[&>*]:w-full">{action}</div>

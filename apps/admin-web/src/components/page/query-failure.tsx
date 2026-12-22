@@ -1,5 +1,5 @@
 import { ShieldOff } from "lucide-react";
-import { type Icon, Wifi } from "../ui/icons";
+import { type Icon, CircleAlert } from "../ui/icons";
 import type { ReactNode } from "react";
 import { Button } from "../ui/button";
 import { isForbidden } from "./is-forbidden";
@@ -58,7 +58,7 @@ export function QueryFailure({
 
   return (
     <FailureMessage
-      icon={Wifi}
+      icon={CircleAlert}
       action={
         <Button variant="outline" onClick={onRetry}>
           Reintentar

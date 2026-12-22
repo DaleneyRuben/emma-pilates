@@ -1,35 +1,59 @@
+import type { AdminPaymentDto } from "@pilates/api-contracts";
 import { useMutation, useQuery } from "@tanstack/react-query";
+import { useState } from "react";
 import { Download } from "../components/ui/icons";
-import { CatalogPage } from "../catalog/catalog-page";
+import { CatalogPage, tightViewportQuery } from "../catalog/catalog-page";
 import type { SearchChange } from "../catalog/catalog-search";
 import { countFormat } from "../components/table/pagination";
 import { SearchFilter } from "../components/table/search-filter";
 import { InlineError } from "../components/ui/inline-error";
 import { Button } from "../components/ui/button";
-import { chipClass, selectedClass } from "../components/ui/chip";
 import { FilterChips } from "../components/ui/filter-chips";
-import { cn } from "../lib/cn";
 import { saveFile } from "../lib/save-file";
+import { useIsNarrowViewport, useMediaQuery } from "../shell/use-media-query";
 import { InvoicePanel } from "./invoice-panel";
 import { fetchAllPayments } from "./invoice-queries";
-import { canOpenPayment, paymentColumns } from "./payment-columns";
-import { paymentTableQueryOptions } from "./payment-queries";
+import { paymentActions } from "./payment-actions";
+import { paymentCard } from "./payment-card";
+import { paymentColumns, paymentTemplate } from "./payment-columns";
+import {
+  paymentTableQueryOptions,
+  unissuedInvoiceCountQueryOptions,
+} from "./payment-queries";
 import { PaymentReviewPanel } from "./payment-review-panel";
+import { PaymentSheet } from "./payment-sheet";
+import { canOpenPayment } from "./payment-text";
 import type { PaymentSearch, PaymentStatusFilter } from "./payment-search";
 import { paymentsCsv, paymentsCsvName } from "./payments-csv";
 
-type StatusChip = Exclude<PaymentStatusFilter, "all">;
+/** One chip at a time: a state, or the invoices still to upload. */
+type PaymentChip = Exclude<PaymentStatusFilter, "all"> | "unissued";
 
-// FIX-091 (W4 B): the Estado filter as chips, the review queue with its
-// studio-wide count.
-const statusOptions = (pendingCount: number | undefined) =>
+const chipOptions = (
+  pendingCount: number | undefined,
+  unissuedCount: number | undefined,
+) =>
   [
+    {
+      value: "pending",
+      label: "Por revisar",
+      count: pendingCount || undefined,
+    },
     { value: undefined, label: "Todos" },
-    { value: "pending", label: "Por revisar", count: pendingCount },
     { value: "confirmed", label: "Confirmados" },
     { value: "rejected", label: "Rechazados" },
     { value: "voided", label: "Anulados" },
+    {
+      value: "unissued",
+      label: "Factura por subir",
+      count: unissuedCount || undefined,
+    },
   ] as const;
+
+const chipSearch = (chip: PaymentChip | undefined): Partial<PaymentSearch> =>
+  chip === "unissued"
+    ? { status: "all", invoice: "unissued", page: 1 }
+    : { status: chip ?? "all", invoice: undefined, page: 1 };
 
 const nouns: Record<PaymentStatusFilter, [string, string]> = {
   all: ["pago", "pagos"],
@@ -41,8 +65,8 @@ const nouns: Record<PaymentStatusFilter, [string, string]> = {
 
 const empty: Record<PaymentStatusFilter, [string, string?]> = {
   pending: [
-    "No hay pagos pendientes.",
-    "Todo al día. Cuando una clienta envíe un comprobante, aparece aquí.",
+    "No hay pagos pendientes. Todo al día.",
+    "Cuando una clienta envíe un comprobante, aparece aquí.",
   ],
   confirmed: ["Todavía no hay pagos confirmados."],
   rejected: ["Todavía no hay pagos rechazados."],
@@ -65,17 +89,15 @@ function EmptyPayments({ search }: { search: PaymentSearch }) {
         : empty[search.status];
   return (
     <span className="flex flex-col items-center gap-1">
-      <span className="text-texto">{message}</span>
-      {hint === undefined ? null : (
-        <span className="tipo-secundario text-texto">{hint}</span>
-      )}
-      <span className="tipo-secundario text-texto">
-        Las clientas pagan por QR desde la app y la asistente registra el
-        efectivo; aquí se revisan y se marcan las facturas.
-      </span>
+      <span>{message}</span>
+      {hint === undefined ? null : <span>{hint}</span>}
     </span>
   );
 }
+
+/** On the phone, a sale with more to do than opening its panel. */
+const asksFirst = (payment: AdminPaymentDto) =>
+  paymentActions(payment).some(({ kind }) => kind === "void");
 
 // AW28 (ADR-0006): every transfer Payment of the studio, for review from a
 // desk; the Staff app's queue (S11/S12) works on the same Payments. Since
@@ -89,7 +111,15 @@ export function PaymentsPage({
   onSearchChange: SearchChange<PaymentSearch>;
 }) {
   const query = useQuery(paymentTableQueryOptions(search));
+  const unissued = useQuery(unissuedInvoiceCountQueryOptions());
+  const phone = useIsNarrowViewport();
+  const tight = useMediaQuery(tightViewportQuery);
+  const [asking, setAsking] = useState<{
+    payment: AdminPaymentDto;
+    open: () => void;
+  } | null>(null);
   const [one, many] = nouns[search.status];
+  const pendingCount = query.data?.pendingCount;
   const exportPayments = useMutation({
     mutationFn: () => fetchAllPayments(search),
     onSuccess: (rows) =>
@@ -101,86 +131,102 @@ export function PaymentsPage({
   });
 
   return (
-    <CatalogPage
-      title="Pagos"
-      subtitle="Todo el estudio"
-      loadingMessage="Cargando pagos…"
-      what="los pagos"
-      emptyMessage={<EmptyPayments search={search} />}
-      panelTitles={{
-        create: "Revisar pago",
-        edit: (row) => (row.state === "pending" ? "Revisar pago" : "Factura"),
-      }}
-      panelDescription={(row) => `${row.clientName} · ${row.planName}`}
-      canOpen={canOpenPayment}
-      links={
-        <Button
-          variant="neutral"
-          busy={exportPayments.isPending}
-          disabled={query.data === undefined}
-          onClick={() => exportPayments.mutate()}
-        >
-          <Download size={16} aria-hidden="true" />
-          Exportar CSV
-        </Button>
-      }
-      filter={
-        <div className="flex flex-col gap-3">
-          <SearchFilter
-            label="Buscar por clienta"
-            value={search.q ?? ""}
-            onChange={(text) =>
-              onSearchChange({ q: text === "" ? undefined : text, page: 1 })
-            }
-          />
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-            <FilterChips<StatusChip>
+    <>
+      <CatalogPage
+        title="Pagos"
+        subtitle={
+          pendingCount === undefined
+            ? "Todo el estudio"
+            : `Todo el estudio · ${pendingCount === 0 ? "nada" : countFormat.format(pendingCount)} por revisar`
+        }
+        loadingMessage="Cargando pagos…"
+        what="los pagos"
+        emptyMessage={<EmptyPayments search={search} />}
+        panelTitles={{
+          create: "Revisar pago",
+          edit: (row) => (row.state === "pending" ? "Revisar pago" : "Factura"),
+        }}
+        panelDescription={(row) => `${row.clientName} · ${row.planName}`}
+        canOpen={(row) => canOpenPayment(row) || (phone && asksFirst(row))}
+        onTap={(payment, open) => {
+          if (!phone || !asksFirst(payment)) return false;
+          setAsking({ payment, open });
+          return true;
+        }}
+        card={(row, open) =>
+          paymentCard(row, open, {
+            tappable: canOpenPayment(row) || (phone && asksFirst(row)),
+            menu: tight && !phone && search.status !== "pending",
+          })
+        }
+        rows={search.status === "pending"}
+        beside
+        detailWidth={440}
+        detailHead={(row) => ({
+          compact: true,
+          line: `${row.clientName} · ${row.planName}`,
+        })}
+        template={paymentTemplate}
+        columnGap={24}
+        links={
+          <Button
+            variant="neutral"
+            size="sm"
+            busy={exportPayments.isPending}
+            disabled={query.data === undefined}
+            onClick={() => exportPayments.mutate()}
+          >
+            <Download size={16} aria-hidden="true" />
+            Exportar CSV
+          </Button>
+        }
+        filter={
+          <div className="flex flex-col gap-3 md:gap-5">
+            <FilterChips<PaymentChip>
               label="Estado"
-              value={search.status === "all" ? undefined : search.status}
-              options={statusOptions(query.data?.pendingCount)}
-              onChange={(status) =>
-                onSearchChange({ status: status ?? "all", page: 1 })
+              value={
+                search.invoice ??
+                (search.status === "all" ? undefined : search.status)
+              }
+              options={chipOptions(pendingCount, unissued.data)}
+              onChange={(chip) => onSearchChange(chipSearch(chip))}
+            />
+            <SearchFilter
+              label="Buscar por clienta"
+              value={search.q ?? ""}
+              onChange={(text) =>
+                onSearchChange({ q: text === "" ? undefined : text, page: 1 })
               }
             />
-            <button
-              type="button"
-              aria-pressed={search.invoice === "unissued"}
-              onClick={() =>
-                onSearchChange({
-                  invoice:
-                    search.invoice === "unissued" ? undefined : "unissued",
-                  page: 1,
-                })
-              }
-              className={cn(
-                chipClass,
-                search.invoice === "unissued" && selectedClass,
-              )}
-            >
-              Factura por subir
-            </button>
+            {exportPayments.isError ? (
+              <InlineError>
+                No pudimos exportar los pagos. Inténtalo de nuevo.
+              </InlineError>
+            ) : null}
           </div>
-          {exportPayments.isError ? (
-            <InlineError className="w-full">
-              No pudimos exportar los pagos. Inténtalo de nuevo.
-            </InlineError>
-          ) : null}
-        </div>
-      }
-      search={search}
-      onPageChange={(page) => onSearchChange({ page })}
-      rangeLabel={({ shown, totalItems }) =>
-        `Mostrando ${countFormat.format(shown)} de ${countFormat.format(totalItems)} ${totalItems === 1 ? one : many}`
-      }
-      query={query}
-      columns={paymentColumns}
-      renderForm={(payment, done) =>
-        payment === undefined ? null : payment.state === "pending" ? (
-          <PaymentReviewPanel payment={payment} onDone={done} />
-        ) : (
-          <InvoicePanel payment={payment} />
-        )
-      }
-    />
+        }
+        search={search}
+        onPageChange={(page) => onSearchChange({ page })}
+        rangeLabel={({ shown, totalItems }) =>
+          `Mostrando ${countFormat.format(shown)} de ${countFormat.format(totalItems)} ${totalItems === 1 ? one : many}`
+        }
+        query={query}
+        columns={paymentColumns}
+        renderForm={(payment, done) =>
+          payment === undefined ? null : payment.state === "pending" ? (
+            <PaymentReviewPanel payment={payment} onDone={done} />
+          ) : (
+            <InvoicePanel payment={payment} />
+          )
+        }
+      />
+      {asking === null ? null : (
+        <PaymentSheet
+          payment={asking.payment}
+          onOpenPanel={asking.open}
+          onClose={() => setAsking(null)}
+        />
+      )}
+    </>
   );
 }

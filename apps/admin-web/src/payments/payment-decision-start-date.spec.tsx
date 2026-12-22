@@ -17,7 +17,7 @@ let review: PaymentReviewDto = reviewOf(sofiaPayment);
 const openConfirmation = async () => {
   const { user } = renderAdmin("/dinero/pagos");
   await user.click(await screen.findByRole("button", { name: "Sofía Guzmán" }));
-  const panel = await screen.findByRole("dialog", { name: "Revisar pago" });
+  const panel = await screen.findByRole("region", { name: "Revisar pago" });
   await within(panel).findByText("Monto a verificar");
   await user.click(
     within(panel).getByRole("button", { name: "Confirmar pago" }),
@@ -97,7 +97,7 @@ describe("AW29 names the Plan's real start", () => {
     await user.click(
       await screen.findByRole("button", { name: "Sofía Guzmán" }),
     );
-    const panel = await screen.findByRole("dialog", { name: "Revisar pago" });
+    const panel = await screen.findByRole("region", { name: "Revisar pago" });
     expect(
       await within(panel).findByText("Plan siguiente"),
     ).toBeInTheDocument();
@@ -133,7 +133,7 @@ describe("AW29 names the Plan's real start", () => {
     await user.click(
       await screen.findByRole("button", { name: "Sofía Guzmán" }),
     );
-    const panel = await screen.findByRole("dialog", { name: "Revisar pago" });
+    const panel = await screen.findByRole("region", { name: "Revisar pago" });
     expect(await within(panel).findByText("Empieza")).toBeInTheDocument();
     expect(
       within(panel).getByText(formatLongDay(startsOn)),
@@ -147,7 +147,7 @@ describe("AW29 names the Plan's real start", () => {
     await user.click(
       await screen.findByRole("button", { name: "Sofía Guzmán" }),
     );
-    const panel = await screen.findByRole("dialog", { name: "Revisar pago" });
+    const panel = await screen.findByRole("region", { name: "Revisar pago" });
     await within(panel).findByText("Monto a verificar");
     expect(within(panel).queryByText("Empieza")).toBeNull();
     expect(within(panel).queryByText("Plan siguiente")).toBeNull();
@@ -168,7 +168,7 @@ describe("AW29 names the Plan's real start", () => {
     await user.click(
       await screen.findByRole("button", { name: "Sofía Guzmán" }),
     );
-    const panel = await screen.findByRole("dialog", { name: "Revisar pago" });
+    const panel = await screen.findByRole("region", { name: "Revisar pago" });
     await within(panel).findByText("Monto a verificar");
     expect(within(panel).queryByText("Empieza")).toBeNull();
     expect(within(panel).queryByText("Plan siguiente")).toBeNull();

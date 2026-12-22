@@ -15443,3 +15443,9 @@ G. **Horario.** The week is one card: today's number is in a solid circle, the o
    - **Reservar a una clienta** opens in the same place; closing it returns to the class. An absence reads «Faltó».
    - On a phone the week is a strip of days with their class counts and one list per day; **Hoy** shows only while another week is open.
    - **Nutrición** lists the week's evaluations as rows: who, «Primera evaluación · Gabriela Rojas» and when. **Nutricionista** is a pill, as every list filter now is.
+H. **Pagos.** One row of chips, one choice at a time: **Por revisar**, **Todos**, **Confirmados**, **Rechazados**, **Anulados**, **Factura por subir**, the first and last with their count. What waits is a list of rows; the rest is a table on a laptop, whose **⋯** has **Subir factura** or **Ver factura** and **Anular venta** in red.
+   - From 1280 px a payment opens beside the list; under that, over it. **Revisar pago** leads with a rose card with the amount to verify, then the receipt, then the invoice data. **Rechazar** puts the reason in the invoice's place; **Confirmar rechazo** without a reason says «Falta 1 dato para guardar».
+   - **Ver en grande** shows the receipt over a dark veil on a laptop and on a light full screen on a phone.
+   - **Factura** shows the sale, the invoice data and the file with **Descargar**, **Reemplazar** and **Quitar factura**. While replacing, **×** beside «Factura» goes back to the current file.
+   - On a phone, touching a confirmed sale opens a sheet with its invoice and **Anular venta**.
+I. **Caja.** The month between two round arrows, a notice when a day has no close, and a second notice with the day of each voided sale or sale after the close. The days are a table from 1360 px and rows under that. A shortage is red.

@@ -181,3 +181,9 @@ export const User = icon(
   </>,
 );
 export const Filter = icon(<path d="M4 6h16M7 12h10M10 18h4" />);
+export const Eye = icon(
+  <>
+    <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" />
+    <circle cx="12" cy="12" r="2.8" />
+  </>,
+);

@@ -19,7 +19,7 @@ import { Button } from "../components/ui/button";
 import { useMediaQuery } from "../shell/use-media-query";
 
 /** Too narrow for a list with its record beside it, or for a wide table. */
-const tightViewportQuery = "(max-width: 1279px)";
+export const tightViewportQuery = "(max-width: 1279px)";
 
 type CatalogPageProps<Row extends { id: string }> = {
   title: string;
@@ -36,21 +36,27 @@ type CatalogPageProps<Row extends { id: string }> = {
   panelDescription?: (row: Row) => string;
   /** Rows that open a panel; a settled record is the whole row (AW28). */
   canOpen?: (row: Row) => boolean;
+  /** Answers a tapped row itself (`true`) instead of opening its panel. */
+  onTap?: (row: Row, open: () => void) => boolean;
   /** FIX-089 (ListaC): a person list's circle in the phone card. */
   avatar?: (row: Row) => ReactNode;
   /** FIX-088's row drawn by hand, where the columns would not say it well. */
   card?: (row: Row, open: (row: Row) => void) => RowCard;
   /** The table's column widths, as a CSS grid. */
   template?: string;
+  /** Pixels between those columns; 12 by default. */
+  columnGap?: number;
   /**
    * 345 (P1): the record opens in a column beside the list, which turns into
    * rows with the open one filled. It needs a wide window; under it the
    * record opens over the page and the list is already rows.
    */
   beside?: boolean;
-  /** What the column says next to the record's name. */
+  /** That column's pixels; 460 by default. */
+  detailWidth?: number;
   /** Rows on the laptop too, where a list is not a table (345). */
   rows?: boolean;
+  /** What the column says next to the record's name. */
   detailHead?: (row: Row) => DetailHead;
   filter: ReactNode;
   search: ListSearch;
@@ -117,10 +123,13 @@ export function CatalogPage<Row extends { id: string }>({
   panelTitles,
   panelDescription,
   canOpen,
+  onTap,
   avatar,
   card,
   template,
+  columnGap,
   beside = false,
+  detailWidth = 460,
   rows = false,
   detailHead,
   filter,
@@ -145,7 +154,11 @@ export function CatalogPage<Row extends { id: string }>({
     setNotice(null);
     setPanel(next);
   };
-  const open = (row?: Row) => show({ kind: "record", row });
+  const openPanel = (row?: Row) => show({ kind: "record", row });
+  const open = (row?: Row) => {
+    if (row !== undefined && onTap?.(row, () => openPanel(row))) return;
+    openPanel(row);
+  };
   const roomy = !useMediaQuery(tightViewportQuery);
   const lastOpened = useRef<string | null>(null);
   const close = () => setPanel({ kind: "closed" });
@@ -222,7 +235,9 @@ export function CatalogPage<Row extends { id: string }>({
   ) : (
     <>
       <DataTable
-        columns={columns(open, (action) => show({ kind: "action", action }))}
+        columns={columns(openPanel, (action) =>
+          show({ kind: "action", action }),
+        )}
         rows={query.data.items}
         rowId={(row) => row.id}
         emptyMessage={emptyMessage}
@@ -231,6 +246,7 @@ export function CatalogPage<Row extends { id: string }>({
         avatar={avatar}
         card={card === undefined ? undefined : (row) => card(row, open)}
         template={template}
+        columnGap={columnGap}
         asRows={rows || column !== undefined}
         rowsQuery={beside ? tightViewportQuery : undefined}
         selectedId={column?.id}
@@ -292,7 +308,10 @@ export function CatalogPage<Row extends { id: string }>({
       {filter}
       {notice === null ? null : <PageNotice>{notice}</PageNotice>}
       {column !== undefined && renderForm !== undefined ? (
-        <div className="grid grid-cols-[minmax(0,1fr)_460px] items-start gap-5">
+        <div
+          className="grid items-start gap-5"
+          style={{ gridTemplateColumns: `minmax(0,1fr) ${detailWidth}px` }}
+        >
           <div className="flex min-w-0 flex-col gap-5">{listing}</div>
           <DetailColumn
             key={column.id}

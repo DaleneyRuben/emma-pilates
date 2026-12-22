@@ -1,4 +1,4 @@
-import { X } from "./icons";
+import { X, type Icon } from "./icons";
 import { AlertDialog } from "radix-ui";
 import type { ReactNode } from "react";
 import { BodyScrollLock } from "./body-scroll-lock";
@@ -18,6 +18,7 @@ export function ConfirmDialog({
   title,
   children,
   confirmLabel,
+  confirmIcon: ConfirmIcon,
   pending = false,
   busy = false,
   tone = "destructive",
@@ -31,6 +32,7 @@ export function ConfirmDialog({
   title: string;
   children: ReactNode;
   confirmLabel: string;
+  confirmIcon?: Icon;
   /** Not available for another reason; the confirming button is grey. */
   pending?: boolean;
   /** The confirmation's own request is in flight (follow-up 93). */
@@ -81,6 +83,9 @@ export function ConfirmDialog({
                 aria-describedby={confirmDescribedBy}
                 onClick={onConfirm}
               >
+                {ConfirmIcon === undefined ? null : (
+                  <ConfirmIcon aria-hidden="true" />
+                )}
                 {confirmLabel}
               </Button>
             )}

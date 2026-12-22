@@ -1,38 +1,52 @@
 import { formatListDate } from "@pilates/api-contracts";
 import type { CashDayDto } from "@pilates/api-contracts";
 import { createColumnHelper } from "@tanstack/react-table";
-import { Info } from "../../components/ui/icons";
+import type { RowCard } from "../../components/table/list-row";
+import { IconDisc } from "../../components/ui/icon-disc";
+import { Lock } from "../../components/ui/icons";
 import type { ComponentProps } from "react";
-import { StatusPill } from "../../components/ui/status-pill";
 import { boliviaParts } from "../../lib/bolivia-time";
 import { cn } from "../../lib/cn";
 import { formatBolivianos } from "../../lib/money";
+import { DayStatus } from "./cash-day-status";
 
 const columns = createColumnHelper<CashDayDto>();
 
-const statuses = {
-  closed: { tone: "exito", label: "Cerrada" },
-  missing: { tone: "advertencia", label: "Sin cierre" },
-  open: { tone: "neutral", label: "Abierta" },
-} as const;
-
-// A void returns no money, so it stays in the day's sales (owner decision 4).
-const adjustmentNote =
-  "Una venta registrada después del cierre cambió las ventas del día.";
-
-const voidedLine = (day: CashDayDto) =>
-  (day.voidedCashCentavos ?? 0) > 0 ? (
-    <span className="block tipo-secundario text-texto">
-      {`Ventas anuladas (efectivo en caja): ${formatBolivianos(day.voidedCashCentavos ?? 0)}`}
-    </span>
-  ) : null;
+/**
+ * Why a day's sales are not what was charged: a void returns no money, so it
+ * stays in the day (owner decision 4), and a sale may come after the close.
+ */
+export const dayReasons = (day: CashDayDto): string[] => {
+  const voided = day.voidedCashCentavos ?? 0;
+  return [
+    ...(voided > 0
+      ? [`Ventas anuladas (efectivo en caja): ${formatBolivianos(voided)}`]
+      : []),
+    ...((day.close?.adjustmentCentavos ?? 0) === 0
+      ? []
+      : ["Una venta registrada después del cierre cambió las ventas del día."]),
+  ];
+};
 
 const signed = (centavos: number): string =>
   centavos === 0
     ? formatBolivianos(0)
     : `${centavos > 0 ? "+" : "−"}${formatBolivianos(Math.abs(centavos))}`;
 
-const quiet = <span className="text-texto">—</span>;
+const expected = (day: CashDayDto) =>
+  formatBolivianos(day.close?.expectedCentavos ?? day.cashSalesCentavos);
+const counted = (day: CashDayDto) =>
+  day.close === null ? "—" : formatBolivianos(day.close.countedCentavos);
+const difference = (day: CashDayDto) =>
+  day.close === null ? "—" : signed(day.close.differenceCentavos);
+const adjustment = (day: CashDayDto) =>
+  (day.close?.adjustmentCentavos ?? 0) === 0
+    ? "—"
+    : signed(day.close?.adjustmentCentavos ?? 0);
+const closedBy = (day: CashDayDto) =>
+  day.close === null
+    ? "—"
+    : `${day.close.closedByName} · ${boliviaParts(day.close.closedAt).time}`;
 
 // AW151: a short drawer on the Error tint, a surplus on Advertencia.
 export const cashDayRowProps = (day: CashDayDto): ComponentProps<"tr"> => {
@@ -45,128 +59,85 @@ export const cashDayRowProps = (day: CashDayDto): ComponentProps<"tr"> => {
   } as ComponentProps<"tr">;
 };
 
+/** RW-caja: 20 px apart; rows until the last two columns have room. */
+export const cashDayTemplate =
+  "120px 120px 110px 100px 110px 90px minmax(0,1fr) minmax(0,1fr)";
+export const cashDayRowsQuery = "(max-width: 1359px)";
+
+const figure = { align: "right" } as const;
+
 export const cashDayColumns = [
   columns.accessor("businessDate", {
     header: "Fecha",
     cell: ({ getValue }) => (
-      <span className="tipo-titulo-fila text-texto tabular">
+      <span className="tipo-compacto-500 tabular">
         {formatListDate(getValue())}
       </span>
     ),
   }),
   columns.accessor("status", {
     header: "Estado",
-    cell: ({ getValue }) => {
-      const status = statuses[getValue()];
-      return <StatusPill tone={status.tone}>{status.label}</StatusPill>;
-    },
+    cell: ({ row }) => <DayStatus day={row.original} />,
   }),
-  columns.display({
+  columns.accessor(expected, {
     id: "expected",
     header: "Esperado",
-    meta: { card: "hidden", align: "right" },
-    cell: ({ row }) => (
-      <>
-        {row.original.close === null ? (
-          <span className="text-texto tabular">
-            {formatBolivianos(row.original.cashSalesCentavos)}
-          </span>
-        ) : (
-          <span className="text-texto tabular">
-            {formatBolivianos(row.original.close.expectedCentavos)}
-          </span>
-        )}
-        {voidedLine(row.original)}
-      </>
-    ),
+    meta: figure,
   }),
-  columns.display({
+  columns.accessor(counted, {
     id: "counted",
     header: "Contado",
-    meta: {
-      card: "detail",
-      cardOrder: 1,
-      cardLabel: "Contado",
-      align: "right",
-    },
-    cell: ({ row }) =>
-      row.original.close === null ? (
-        quiet
-      ) : (
-        <span className="text-texto tabular">
-          {formatBolivianos(row.original.close.countedCentavos)}
-        </span>
-      ),
+    meta: figure,
   }),
-  columns.display({
+  columns.accessor(difference, {
     id: "difference",
     header: "Diferencia",
-    meta: {
-      card: "detail",
-      cardOrder: 2,
-      cardLabel: "Diferencia",
-      align: "right",
-    },
-    cell: ({ row }) => {
-      const close = row.original.close;
-      if (close === null) return quiet;
-      // Follow-up 285: a difference is the row's figure, in `titulo-fila`.
-      const tone =
-        close.differenceCentavos === 0
-          ? "text-texto"
-          : "tipo-titulo-fila text-texto";
-      return (
-        <span className={cn(tone, "tabular")}>
-          {signed(close.differenceCentavos)}
-        </span>
-      );
-    },
+    meta: figure,
+    cell: ({ row, getValue }) => (
+      <span
+        className={cn(
+          "tipo-compacto-500 tabular",
+          (row.original.close?.differenceCentavos ?? 0) < 0 && "text-peligro",
+        )}
+      >
+        {getValue()}
+      </span>
+    ),
   }),
-  columns.display({
+  columns.accessor(adjustment, {
     id: "adjustment",
     header: "Ajuste",
-    meta: { card: "hidden", align: "right" },
-    cell: ({ row }) => {
-      const adjustment = row.original.close?.adjustmentCentavos ?? 0;
-      if (adjustment === 0) return null;
-      return (
-        <span
-          title={adjustmentNote}
-          className="inline-flex items-center gap-1 tipo-secundario text-texto tabular"
-        >
-          <Info size={12} aria-hidden="true" />
-          {signed(adjustment)}
-        </span>
-      );
-    },
+    meta: figure,
   }),
-  columns.display({
-    id: "closedBy",
-    header: "Cerró",
-    meta: { card: "hidden" },
-    cell: ({ row }) =>
-      row.original.close === null ? (
-        quiet
-      ) : (
-        <span className="tipo-secundario text-texto">
-          {`${row.original.close.closedByName} · ${boliviaParts(row.original.close.closedAt).time}`}
-        </span>
-      ),
-  }),
-  columns.display({
+  columns.accessor(closedBy, { id: "closedBy", header: "Cerró" }),
+  columns.accessor((day) => day.close?.note ?? "—", {
     id: "note",
     header: "Nota",
-    meta: { card: "hidden" },
-    cell: ({ row }) => {
-      const note = row.original.close?.note ?? null;
-      return note === null ? null : (
-        <span
-          title={note}
-          className="block max-w-[220px] truncate tipo-secundario text-texto max-md:max-w-none max-md:whitespace-normal"
-        >
-          {note}
-        </span>
-      );
-    },
+    cell: ({ getValue }) => <span className="break-words">{getValue()}</span>,
   }),
 ];
+
+/** RW-caja on the phone, and on a laptop too narrow for eight columns. */
+export const cashDayCard = (day: CashDayDto): RowCard => {
+  const after = [
+    ...(day.close === null ? [] : [closedBy(day)]),
+    ...(day.close?.note ? [day.close.note] : []),
+    ...(adjustment(day) === "—" ? [] : [`ajuste ${adjustment(day)}`]),
+  ];
+  return {
+    avatar: (
+      <IconDisc>
+        <Lock size={20} aria-hidden="true" />
+      </IconDisc>
+    ),
+    title: formatListDate(day.businessDate),
+    lines: [
+      <span key="cifras" className="tabular">
+        {`Esperado ${expected(day)} · contado ${counted(day)} · diferencia ${difference(day)}`}
+      </span>,
+      ...(after.length === 0 ? [] : [after.join(" · ")]),
+    ],
+    tagBeside: true,
+    status: () => <DayStatus day={day} />,
+  };
+};

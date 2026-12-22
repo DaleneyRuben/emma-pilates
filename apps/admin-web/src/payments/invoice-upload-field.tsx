@@ -1,4 +1,4 @@
-import { FileText, Upload } from "../components/ui/icons";
+import { Upload } from "../components/ui/icons";
 import { useId, useRef, useState, type DragEvent } from "react";
 import { isApiError } from "../api/problem";
 import {
@@ -6,12 +6,15 @@ import {
   UploadFailure,
   uploadFailureMessage,
 } from "../api/upload-image";
-import { WarningRow } from "../auth/auth-notices";
 import { Button } from "../components/ui/button";
+import { InlineError } from "../components/ui/inline-error";
 import { cn } from "../lib/cn";
 import { useUploadInvoice } from "./invoice-queries";
 
 const accept = "application/pdf,image/jpeg,image/png";
+
+const dropClass =
+  "flex flex-col items-center gap-2 rounded-control border-[1.5px] border-dashed border-borde-fuerte bg-superficie-hundida px-4 py-5 text-center";
 
 // The payment changed after the panel opened (another person, or a void).
 const conflicts: Record<string, string> = {
@@ -37,12 +40,10 @@ export function InvoiceUploadField({
   paymentId,
   clientName,
   onUploaded,
-  onCancel,
 }: {
   paymentId: string;
   clientName: string;
   onUploaded: () => void;
-  onCancel?: () => void;
 }) {
   const inputId = useId();
   const input = useRef<HTMLInputElement>(null);
@@ -79,48 +80,41 @@ export function InvoiceUploadField({
   };
 
   return (
-    <section className="flex flex-col gap-3">
+    <section className="flex flex-col gap-3 text-texto">
       {upload.isPending || (upload.isError && chosen !== null) ? (
-        <div
-          className={cn(
-            "flex items-center gap-3 rounded-marco px-3.5 py-3",
-            upload.isError ? "bg-aviso" : "bg-superficie",
-          )}
-        >
-          <FileText size={22} aria-hidden="true" className="text-texto" />
-          <span className="flex min-w-0 flex-1 flex-col gap-1">
-            <span className="truncate tipo-cuerpo">{chosen?.name}</span>
-            {upload.isPending ? (
-              <span
-                role="progressbar"
-                aria-label="Subiendo la factura"
-                className="h-1.5 overflow-hidden rounded-full bg-fondo"
-              >
-                <span className="block h-full w-3/5 animate-pulse rounded-full bg-primario" />
-              </span>
-            ) : (
-              <span className="tipo-secundario text-texto">No se subió</span>
-            )}
+        <div className={cn(dropClass, upload.isError && "border-peligro")}>
+          <span className="max-w-full tipo-compacto-500 break-words">
+            {chosen?.name}
           </span>
+          {upload.isPending ? (
+            <span
+              role="progressbar"
+              aria-label="Subiendo la factura"
+              className="h-2 w-full overflow-hidden rounded-full bg-suave"
+            >
+              <span className="block h-full w-3/5 animate-pulse rounded-full bg-primario" />
+            </span>
+          ) : (
+            <span className="tipo-secundario">No se subió</span>
+          )}
         </div>
       ) : (
         <div
           onDragOver={(event) => event.preventDefault()}
           onDrop={onDrop}
-          className="flex flex-col items-center gap-2 rounded-marco border-[1.5px] border-dashed border-borde-fuerte px-4 py-5 text-center"
+          className={cn(dropClass, refusal !== null && "border-peligro")}
         >
-          <Upload size={24} aria-hidden="true" className="text-texto" />
-          <span className="tipo-cuerpo">
+          <Upload size={26} aria-hidden="true" />
+          <span className="tipo-compacto-500">
             Arrastra aquí la factura o elige un archivo
           </span>
-          <span className="tipo-secundario text-texto">
-            PDF, JPG o PNG, hasta 10 MB
-          </span>
+          <span className="tipo-secundario">PDF, JPG o PNG, hasta 10 MB</span>
           <Button
             variant="secondary"
             size="sm"
             onClick={() => input.current?.click()}
           >
+            <Upload aria-hidden="true" />
             Elegir archivo
           </Button>
           <label htmlFor={inputId} className="sr-only">
@@ -140,13 +134,13 @@ export function InvoiceUploadField({
           />
         </div>
       )}
-      {refusal === null ? null : <WarningRow>{refusal}</WarningRow>}
+      {refusal === null ? null : <InlineError>{refusal}</InlineError>}
       {upload.isError ? (
         <>
-          <WarningRow>{failureMessage(upload.error)}</WarningRow>
-          <div className="flex flex-wrap justify-end gap-2">
+          <InlineError>{failureMessage(upload.error)}</InlineError>
+          <div className="flex flex-wrap gap-2.5">
             <Button
-              variant="ghost"
+              variant="secondary"
               onClick={() => {
                 upload.reset();
                 setChosen(null);
@@ -166,11 +160,6 @@ export function InvoiceUploadField({
         <p className="tipo-secundario text-texto">
           {`Al subirla, el pago queda como factura emitida y ${firstName} la ve en su app.`}
         </p>
-      )}
-      {onCancel === undefined || upload.isPending ? null : (
-        <Button variant="ghost" size="sm" onClick={onCancel}>
-          Volver a la factura actual
-        </Button>
       )}
     </section>
   );

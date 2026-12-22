@@ -17,33 +17,31 @@ export function MonthStepper({
   onChange: (month: string) => void;
 }) {
   return (
-    // Rosa Emma (RW-gastos, RW-informes): a white card around the arrows
-    // and the month in Lora, so it reads on the page and on the band.
-    <div className="flex items-center gap-2 self-start rounded-tarjeta bg-superficie p-1.5 shadow-tarjeta">
+    <div className="flex items-center gap-2 max-md:w-full">
       <Button
         variant="neutral"
         size="icon"
-        className="size-[44px] rounded-[10px] border-borde-fuerte md:size-8"
+        className="rounded-full border border-borde-fuerte"
         aria-label="Mes anterior"
         onClick={() => onChange(addMonths(month, -1))}
       >
-        <ChevronLeft size={16} aria-hidden="true" />
+        <ChevronLeft size={18} aria-hidden="true" />
       </Button>
       <p
         aria-live="polite"
-        className="min-w-[150px] text-center tipo-titulo-bloque text-texto"
+        className="text-center tipo-titulo-bloque text-texto max-md:flex-1"
       >
         {formatMonth(month)}
       </p>
       <Button
         variant="neutral"
         size="icon"
-        className="size-[44px] rounded-[10px] border-borde-fuerte md:size-8"
+        className="rounded-full border border-borde-fuerte"
         aria-label="Mes siguiente"
         disabled={month >= latest}
         onClick={() => onChange(addMonths(month, 1))}
       >
-        <ChevronRight size={16} aria-hidden="true" />
+        <ChevronRight size={18} aria-hidden="true" />
       </Button>
     </div>
   );

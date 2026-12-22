@@ -39,7 +39,7 @@ export function NeutralNotice({
       role={still ? undefined : "status"}
       data-notice="neutral"
       data-icon={icon}
-      className="flex items-start gap-2 rounded-control bg-superficie px-3 py-2.5 tipo-compacto text-texto shadow-tarjeta"
+      className="flex items-start gap-2 rounded-control border border-borde bg-superficie px-3 py-2.5 tipo-compacto text-texto"
     >
       <Glyph
         size={18}

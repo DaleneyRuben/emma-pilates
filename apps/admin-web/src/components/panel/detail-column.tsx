@@ -17,6 +17,8 @@ export type DetailHead = {
   /** One short line under the name. */
   line?: ReactNode;
   status?: ReactNode;
+  /** An action on the record («Revisar pago»): the title is a block's. */
+  compact?: boolean;
 };
 
 /**
@@ -63,7 +65,10 @@ export function DetailColumn({
       id={titleId}
       ref={heading}
       tabIndex={-1}
-      className="tipo-titulo-seccion break-words outline-none focus-visible:shadow-none"
+      className={cn(
+        head.compact ? "tipo-titulo-bloque" : "tipo-titulo-seccion",
+        "break-words outline-none focus-visible:shadow-none",
+      )}
     >
       {title}
     </h2>

@@ -45,12 +45,12 @@ const pageHandlers = () => [
   http.get(apiUrl(`${paymentsPath}/:paymentId`), () => jsonResponse(review)),
 ];
 
-const openSofia = async () => {
+const openSofia = async (role = "region") => {
   const rendered = renderAdmin("/dinero/pagos");
   await rendered.user.click(
     await screen.findByRole("button", { name: "Sofía Guzmán" }),
   );
-  const panel = await screen.findByRole("dialog", { name: "Revisar pago" });
+  const panel = await screen.findByRole(role, { name: "Revisar pago" });
   await within(panel).findByText("Monto a verificar");
   return { ...rendered, panel };
 };
@@ -111,7 +111,7 @@ describe("AW29 decisions on a desktop browser", () => {
       ),
     ).toBeInTheDocument();
     expect(
-      screen.queryByRole("dialog", { name: "Revisar pago" }),
+      screen.queryByRole("region", { name: "Revisar pago" }),
     ).not.toBeInTheDocument();
     expect(sent).toEqual([{ path: confirmPath, body: null }]);
     await waitFor(() => expect(listReads).toBeGreaterThan(before));
@@ -129,13 +129,10 @@ describe("AW29 decisions on a desktop browser", () => {
     const reason = within(panel).getByRole("textbox", {
       name: "Motivo del rechazo",
     });
-    // FIX-089 (FormB): the example sits under the field, not inside it.
-    expect(reason).not.toHaveAttribute("placeholder");
-    expect(
-      within(panel).getByText(
-        "Ej.: el monto no coincide con el pago recibido.",
-      ),
-    ).toBeInTheDocument();
+    expect(reason).toHaveAttribute(
+      "placeholder",
+      "Ej.: el monto no coincide con el pago recibido.",
+    );
     expect(
       within(panel).getByText(
         "La clienta verá este mensaje para corregir y volver a enviar.",
@@ -147,10 +144,12 @@ describe("AW29 decisions on a desktop browser", () => {
     const submit = within(panel).getByRole("button", {
       name: "Confirmar rechazo",
     });
-    expect(submit).toBeDisabled();
-
     await user.type(reason, "   ");
-    expect(submit).toBeDisabled();
+    await user.click(submit);
+    expect(
+      await within(panel).findByText("Falta 1 dato para guardar"),
+    ).toBeVisible();
+    expect(sent).toEqual([]);
     await user.type(reason, "El monto no coincide.  ");
     await user.click(submit);
 
@@ -291,7 +290,7 @@ describe("AW29 decisions on a desktop browser", () => {
 
       expect(await within(panel).findByText(message)).toBeInTheDocument();
       expect(
-        screen.getByRole("dialog", { name: "Revisar pago" }),
+        screen.getByRole("region", { name: "Revisar pago" }),
       ).toBeInTheDocument();
     },
   );
@@ -351,7 +350,7 @@ describe("AW29 decisions on a narrow browser", () => {
         jsonResponse({ ...review, state: "confirmed" }),
       ),
     );
-    const { panel, user } = await openSofia();
+    const { panel, user } = await openSofia("dialog");
 
     expect(panel).toHaveAttribute("data-presentation", "full-screen");
     await confirmFrom(panel, user);

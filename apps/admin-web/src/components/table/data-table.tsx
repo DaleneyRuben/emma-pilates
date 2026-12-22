@@ -61,6 +61,8 @@ type DataTableProps<Row> = {
   card?: (row: Row) => RowCard;
   /** The columns' widths as a CSS grid; the browser shares them otherwise. */
   template?: string;
+  /** Pixels between a `template`'s columns; 12 by default. */
+  columnGap?: number;
   /** Rows instead of the table, whatever the width. */
   asRows?: boolean;
   /** Where the columns do not fit; the phone by default. */
@@ -77,7 +79,7 @@ type DataTableProps<Row> = {
 };
 
 // The columns of a `template` are the grid's, so its cells keep no sides.
-const gridRow = "grid items-center gap-3 px-4";
+const gridRow = "grid items-center px-4";
 const gridCell = "block h-auto p-0 first:pl-0 last:pr-0";
 
 /**
@@ -96,6 +98,7 @@ export function DataTable<Row>({
   avatar,
   card,
   template,
+  columnGap = 12,
   asRows = false,
   rowsQuery = phoneViewportQuery,
   selectedId,
@@ -121,7 +124,9 @@ export function DataTable<Row>({
     return typeof header === "string" ? header : "";
   };
   const grid =
-    template === undefined ? undefined : { gridTemplateColumns: template };
+    template === undefined
+      ? undefined
+      : { gridTemplateColumns: template, columnGap };
   const clickOf = (row: Row) =>
     onRowClick !== undefined && canClickRow(row)
       ? () => onRowClick(row)
@@ -139,7 +144,10 @@ export function DataTable<Row>({
         >
           {typeof emptyMessage === "string" ? undefined : (
             // A message of two lines leads with its first one as the title.
-            <div className="[&>span:not(:has(span))]:tipo-titulo-seccion [&>span>span:first-child]:mb-1 [&>span>span:first-child]:tipo-titulo-seccion">
+            <div
+              data-titled=""
+              className="[&>span:not(:has(span))]:tipo-titulo-seccion [&>span>span:first-child]:mb-1 [&>span>span:first-child]:tipo-titulo-seccion"
+            >
               {emptyMessage}
             </div>
           )}
@@ -239,6 +247,8 @@ export function DataTable<Row>({
                 className={cn(
                   onClick === undefined ? undefined : "cursor-pointer",
                   grid !== undefined && [gridRow, "min-h-[72px] py-2.5"],
+                  // The row whose «⋯» is open.
+                  "has-[[aria-haspopup=menu][data-state=open]]:bg-primario has-[[aria-haspopup=menu][data-state=open]]:text-sobre-primario",
                   extra.className,
                 )}
               >

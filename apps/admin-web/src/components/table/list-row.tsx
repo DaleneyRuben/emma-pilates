@@ -9,6 +9,10 @@ export type RowCard = {
   title: ReactNode;
   /** Each on its own line under the title. */
   lines?: ReactNode[];
+  /** On the phone too, the tag at the right instead of under the lines. */
+  tagBeside?: boolean;
+  /** Money in Crimson at the right; the tag then stays beside it. */
+  amount?: ReactNode;
   /** A tag; `selected` asks for the plain word on the solid row. */
   status?: (selected: boolean) => ReactNode;
   /** A link at the row's right end, for a row that opens nothing. */
@@ -33,6 +37,8 @@ export function ListRow({
   title,
   lines = [],
   detail,
+  amount,
+  tagBeside = amount !== undefined,
   status,
   aside,
   actions,
@@ -50,7 +56,7 @@ export function ListRow({
     selected?: boolean;
     onClick?: () => void;
   }) {
-  const phone = useIsNarrowViewport();
+  const phone = useIsNarrowViewport() && !tagBeside;
   const tag =
     status === undefined || status === null ? null : (
       <span data-part="status" className="shrink-0 tipo-secundario">
@@ -110,6 +116,17 @@ export function ListRow({
           )}
         </span>
       </td>
+      {amount === undefined ? null : (
+        <td
+          data-part="amount"
+          className={cn(
+            cell,
+            "shrink-0 tipo-titulo-bloque whitespace-nowrap tabular",
+          )}
+        >
+          {amount}
+        </td>
+      )}
       {!phone && tag !== null ? (
         <td className={cn(cell, "shrink-0")}>{tag}</td>
       ) : null}
