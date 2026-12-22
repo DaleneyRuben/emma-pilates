@@ -1,5 +1,5 @@
 import type { ClientEvaluationDto } from "@pilates/api-contracts";
-import { render, within } from "@testing-library/react-native";
+import { fireEvent, render, within } from "@testing-library/react-native";
 import { StyleSheet } from "react-native";
 import { textVariants } from "@pilates/mobile-core";
 
@@ -171,6 +171,16 @@ describe("NextEvaluationCard hero actions", () => {
 // C15, 344t: the later appointment is a closed card with its outlined button
 // inside, and its initials disc keeps a rule (audit CF-15).
 describe("NextEvaluationCard later appointment", () => {
+  const paidWith = (paymentState: "pending" | "rejected") =>
+    upcomingEvaluation("evaluation-4", boliviaInstant(civilDateIn(12), "09:00"), {
+      included: false,
+      priceCentavos: 10_000,
+      paymentId: "payment-1",
+      paymentState,
+      receiptUploadable: paymentState === "rejected",
+      reschedulable: true,
+    });
+
   it("offers Cambiar fecha and rules the initials disc", async () => {
     const screen = await draw(
       upcomingEvaluation("evaluation-3", boliviaInstant(civilDateIn(12), "09:00"), {
@@ -205,10 +215,35 @@ describe("NextEvaluationCard later appointment", () => {
   it.each([
     ["that is free", included],
     ["that can no longer be cancelled", { ...included, cancellable: false }],
+    ["whose receipt is in review", paidWith("pending")],
+    ["whose receipt was rejected", paidWith("rejected")],
   ])("closes the card of one %s", async (_, evaluation) => {
     const screen = await draw(evaluation, true);
 
     expectClosedCard(screen.getByTestId("next-evaluation"));
+  });
+
+  it("runs each action from inside the card", async () => {
+    const actions = { onAttachReceipt: jest.fn(), onCancel: jest.fn(), onMove: jest.fn() };
+    const screen = await render(
+      <NextEvaluationCard
+        {...actions}
+        cancelWindow="2 h 30"
+        evaluation={
+          { ...paidWith("rejected"), cancellable: true } as unknown as ClientEvaluationDto
+        }
+        moving={false}
+        secondary
+        uploading={false}
+      />,
+    );
+
+    await fireEvent.press(screen.getByRole("button", { name: "Subir comprobante" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Cambiar fecha" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Cancelar evaluación" }));
+    expect(actions.onAttachReceipt).toHaveBeenCalledTimes(1);
+    expect(actions.onMove).toHaveBeenCalledTimes(1);
+    expect(actions.onCancel).toHaveBeenCalledTimes(1);
   });
 
   it("stays closed and drops its actions while she moves one", async () => {
