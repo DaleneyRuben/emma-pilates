@@ -6,6 +6,7 @@ import {
   illustrations,
   initials,
   NoticeRow,
+  OutlinedButton,
   PrimaryButton,
   spacing,
   StatePill,
@@ -57,7 +58,8 @@ function ActionLink({
  * on a white card under it. A slot the studio released sits between flush lines
  * with the time struck through and the exception on a 600 pill, then the line
  * and «Elegir turno» as wide as the cards (C13g). `secondary` draws a later
- * appointment on a white card, since the screen keeps one hero (C15).
+ * appointment as a closed white card with its actions inside, since the screen
+ * keeps one hero (C15, 344t).
  */
 export function NextEvaluationCard({
   cancelWindow,
@@ -77,7 +79,7 @@ export function NextEvaluationCard({
   onAttachReceipt: () => void;
   onCancel: () => void;
   onMove: () => void;
-  /** A later appointment: a white card, not the hero (C15). */
+  /** A later appointment: a closed white card, not the hero (C15). */
   secondary?: boolean;
   uploading: boolean;
 }) {
@@ -109,6 +111,34 @@ export function NextEvaluationCard({
   const showActions = !moving && (state.needsReceipt || state.canMove || state.canCancel);
   // White on the 600 hero; ink on a later appointment's white card.
   const tone = secondary ? "ink" : "onRose";
+  const moveLink = state.canMove && !secondary;
+  const actions = showActions ? (
+    <View style={secondary ? styles.cardActions : styles.actions}>
+      {state.needsReceipt ? (
+        <PrimaryButton busy={uploading} label="Subir comprobante" onPress={onAttachReceipt} />
+      ) : null}
+      {state.canMove && secondary ? (
+        <OutlinedButton label="Cambiar fecha" onPress={onMove} size="compact" />
+      ) : null}
+      {moveLink || state.canCancel ? (
+        <View style={styles.actionRow} testID="evaluation-action-row">
+          {moveLink ? <ActionLink label="Cambiar fecha" onPress={onMove} /> : null}
+          {moveLink && state.canCancel ? (
+            <Text tone="link" variant="enlace">
+              ·
+            </Text>
+          ) : null}
+          {state.canCancel ? (
+            <ActionLink
+              accessibilityLabel="Cancelar evaluación"
+              label="Cancelar cita"
+              onPress={onCancel}
+            />
+          ) : null}
+        </View>
+      ) : null}
+    </View>
+  ) : null;
   return (
     <View style={styles.wrapper}>
       <View style={secondary ? styles.cardBlock : styles.block} testID="next-evaluation">
@@ -159,31 +189,9 @@ export function NextEvaluationCard({
         <Text tone={tone} variant="titulo-fila">
           {appointmentPayment(evaluation)}
         </Text>
+        {secondary ? actions : null}
       </View>
-      {showActions ? (
-        <View style={styles.actions}>
-          {state.needsReceipt ? (
-            <PrimaryButton busy={uploading} label="Subir comprobante" onPress={onAttachReceipt} />
-          ) : null}
-          {state.canMove || state.canCancel ? (
-            <View style={styles.actionRow} testID="evaluation-action-row">
-              {state.canMove ? <ActionLink label="Cambiar fecha" onPress={onMove} /> : null}
-              {state.canMove && state.canCancel ? (
-                <Text tone="link" variant="enlace">
-                  ·
-                </Text>
-              ) : null}
-              {state.canCancel ? (
-                <ActionLink
-                  accessibilityLabel="Cancelar evaluación"
-                  label="Cancelar cita"
-                  onPress={onCancel}
-                />
-              ) : null}
-            </View>
-          ) : null}
-        </View>
-      ) : null}
+      {secondary ? null : actions}
       {/* C13d, C13f, C15: the deadline on the kit's aviso strip with its clock;
           while she moves it, the line under the turnos says it (C13v, C13w). */}
       {state.line === null || moving ? null : (
@@ -210,7 +218,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xlSm,
     paddingTop: spacing.lg,
   },
-  cardBlock: { ...surfaces.card, gap: spacing.xs, padding: spacing.lg },
+  cardActions: { gap: spacing.sm, marginTop: spacing.smd },
+  // 344t: closed on four sides, like the days and times card.
+  cardBlock: {
+    ...surfaces.outlined,
+    gap: spacing.smd,
+    overflow: "hidden",
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.mdLg,
+  },
   figure: {
     height: 116 / illustrationAspect.side,
     ...figureOnRose,
