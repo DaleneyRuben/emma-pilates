@@ -79,17 +79,17 @@ describe("the Rosa Emma type scale", () => {
       boton: {
         fontFamily: "FiraSans_700Bold",
         fontSize: 19,
-        lineHeight: 19,
+        lineHeight: 23,
       },
       "boton-chico": {
         fontFamily: "FiraSans_600SemiBold",
         fontSize: 14,
-        lineHeight: 14,
+        lineHeight: 17,
       },
       "boton-contorno": {
         fontFamily: "FiraSans_600SemiBold",
         fontSize: 16,
-        lineHeight: 16,
+        lineHeight: 19,
       },
       cuerpo: {
         fontFamily: "FiraSans_400Regular",
