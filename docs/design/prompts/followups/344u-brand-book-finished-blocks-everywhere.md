@@ -23,9 +23,14 @@ The button of an empty state is as wide as the screen's content. A notification 
 4. **Row arrows**: the visible arrow, not its transparent box, ends with the line in every row. The touch area stays the same.
 5. **Scroll**: content fades under the fixed title. The boards already draw it, so this one changes the apps only.
 
+## After the review (2026-12-22)
+
+- **«Cancelar una clase» in Horario** goes below the Clases / Evaluaciones selector, never above it (owner's decision). The app already had it there. E-H02 and E-H02T change; the coordinator's boards were right.
+- **The days of «Empieza»** in «Registrar pago» have the same outline as every other strip, #DABDB8, instead of the old #D8C9BB (17 boards).
+
 ## Untouched
 
-Copy, order, type, colours, the rose cards, the tab bar, and day strips that are not inside a card (Reservar, the plan's «Fecha de inicio»), which run to the screen's edge. «Cancelar una clase» keeps its place below the selector.
+Copy, order, type, colours, the rose cards, the tab bar, and day strips that are not inside a card (Reservar, the plan's «Fecha de inicio»), which run to the screen's edge.
 
 ## Cases that stay
 

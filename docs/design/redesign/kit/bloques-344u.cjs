@@ -185,6 +185,15 @@ const days = (n, fits) => {
 const finishBlocks = (html, file) => {
   const root = parse(html);
   if (print(root) !== html) throw new Error(`${file}: the tree does not print back the board`);
+  // Horario: «Cancelar una clase» stands under the Clases / Evaluaciones selector, as the app has it (owner, 2026-12-22).
+  for (const l of all(root, (n) => role(n) === 'lista' && /^\s*Cancelar una clase/.test(text(n)))) {
+    // E-H02 wraps each block of its body once, the selector with the week.
+    const at = els(l.up).length === 1 ? l.up : l; const kids = els(at.up); const next = kids[kids.indexOf(at) + 1];
+    const sel = next && [next, els(next)[0]].find((n) => n && role(n) === 'selector');
+    if (!sel) continue;
+    sel.up.kids.splice(sel.up.kids.indexOf(sel), 1);
+    at.up.kids.splice(at.up.kids.indexOf(at), 0, sel); sel.up = at.up; set(sel, 'flex-shrink', '0');
+  }
   const blocks = all(root, isOpen);
   const branches = blocks.filter((b) => role(b) === 'sucursal' && has(b, isControl)).length > 1;
   for (const b of blocks) {
@@ -233,6 +242,8 @@ const finishBlocks = (html, file) => {
     if (end && isDivider(end) && kids.length > 1) end.up.kids.splice(end.up.kids.indexOf(end), 1);
     kids.forEach((k, i) => { if (i && isDivider(k) && isDivider(kids[i - 1])) k.up.kids.splice(k.up.kids.indexOf(k), 1); });
   }
+  // One outline for the days of every strip: «Empieza» still had the old scale's beige.
+  for (const strip of all(root, (k) => DAYS.test(role(k)) || peeks(k))) for (const d of els(strip)) if (get(d, 'border') === '1px solid #D8C9BB') set(d, 'border', LINE);
   for (const card of all(root, isCard)) days(card, /tablet\/E-N(?:05|07|11\w?)T/.test(file));
   looseArrows(root);
   // The button of an empty state is as wide as the screen's content, and a link at the end of a title ends with it.
