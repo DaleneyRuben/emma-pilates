@@ -64,6 +64,7 @@ function placeIn(day: string, start: string | null, end: string | null): Place {
  */
 export function Calendar({
   firstMonth,
+  initialMonth = firstMonth,
   isOff,
   lastMonth,
   onPressDay,
@@ -72,6 +73,8 @@ export function Calendar({
   today,
 }: {
   firstMonth: string;
+  /** The month it opens on, when that is not the first one allowed. */
+  initialMonth?: string;
   isOff: (day: string) => boolean;
   lastMonth: string;
   onPressDay: (day: string) => void;
@@ -79,7 +82,7 @@ export function Calendar({
   rangeStart: string | null;
   today: string;
 }) {
-  const [month, setMonth] = useState(firstMonth);
+  const [month, setMonth] = useState(initialMonth);
   const { blanks, days } = monthDays(month);
   // Each week is its own row of 7 cells sharing the width equally, so no
   // rounding can push a day to the next line (test session, iPhone 17).
