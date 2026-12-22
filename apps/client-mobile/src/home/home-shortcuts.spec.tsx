@@ -73,9 +73,9 @@ describe("Client Home shortcut tiles", () => {
     clearMobileQueryCache();
   });
 
-  // Redesign C02 (kit `tiles`): two white tiles, the icon on a 100 disc
-  // beside a compacto-600 label, under a titulo-lista section title.
-  it("draws two white tiles with the icon on a 100 disc beside the label", async () => {
+  // 1.7.0 C02 (`acceso`): two closed Rosa empolvado tiles of radius 20 with
+  // cacao text, the icon on a 100 disc, under a titulo-lista section title.
+  it("draws two closed rose tiles with the icon on a 100 disc beside the label", async () => {
     const screen = await openHome(active);
 
     expect(screen.getByText("Accesos rápidos")).toHaveStyle({
@@ -85,11 +85,13 @@ describe("Client Home shortcut tiles", () => {
     });
     for (const label of ["Evaluación nutricional", "Invita a una amiga"]) {
       expect(screen.getByRole("button", { name: label })).toHaveStyle({
-        backgroundColor: "transparent",
-        borderRadius: 0,
+        backgroundColor: "#DABDB8",
+        borderRadius: 20,
+        padding: 12,
       });
       expect(screen.getByRole("button", { name: label })).toHaveStyle({ flexDirection: "row" });
       expect(screen.getByText(label)).toHaveStyle({
+        color: "#6A4643",
         fontFamily: "FiraSans_500Medium",
         fontSize: 14,
       });
@@ -98,7 +100,7 @@ describe("Client Home shortcut tiles", () => {
       backgroundColor: "#EFE1DD",
       width: 40,
     });
-    expect(screen.getByTestId("glyph-leaf", hidden)).toHaveProp("stroke", "#4A4A4A");
+    expect(screen.getByTestId("glyph-leaf", hidden)).toHaveProp("stroke", "#6A4643");
     expect(screen.getByTestId("glyph-leaf", hidden)).toHaveProp("width", 20);
     expect(screen.getByTestId("glyph-heart", hidden)).toHaveProp("width", 20);
     expect(screen.getByTestId("shortcut-tiles")).toHaveStyle({ flexDirection: "row", gap: 10 });

@@ -12,9 +12,9 @@ import { Children, Fragment, isValidElement, type PropsWithChildren } from "reac
 import { Pressable, StyleSheet, View } from "react-native";
 
 // 02's «Accesos rápidos» (Rosa Emma C02s, C02b): a `titulo-seccion` title,
-// white tiles with the icon on a 40 pt 100 disc and a `titulo-fila` label; without a
-// Plan, rows in one white card split by a hairline (audit row 18), the booking
-// row locked while a payment is pending.
+// closed Rosa empolvado tiles (1.7.0 C02) with the icon on a 40 pt 100 disc and
+// a `titulo-fila` label; without a Plan, rows in one white card split by a
+// hairline (audit row 18), the booking row locked while a payment is pending.
 export function ShortcutSection({ children }: PropsWithChildren) {
   return (
     <View>
@@ -51,10 +51,10 @@ export function ShortcutTiles({
   );
 }
 
-function TileIcon({ icon }: { icon: GlyphName }) {
+function TileIcon({ color = colors.text, icon }: { color?: string; icon: GlyphName }) {
   return (
     <View style={styles.disc} testID="shortcut-disc">
-      <Glyph color={colors.text} name={icon} size={20} strokeWidth={1.7} />
+      <Glyph color={color} name={icon} size={20} strokeWidth={1.7} />
     </View>
   );
 }
@@ -146,10 +146,16 @@ export function ShortcutTile({
       onPress={onPress}
       style={({ pressed }) => [styles.tile, pressed && styles.pressed]}
     >
-      <TileIcon icon={icon} />
+      <TileIcon color={colors.onEmphasis} icon={icon} />
       <View style={styles.tileBody}>
-        <Text variant="compacto-600">{label}</Text>
-        {wide ? <Text variant="secundario">{note}</Text> : null}
+        <Text tone="onRose" variant="compacto-600">
+          {label}
+        </Text>
+        {wide ? (
+          <Text tone="onRose" variant="secundario">
+            {note}
+          </Text>
+        ) : null}
       </View>
     </Pressable>
   );
@@ -180,8 +186,9 @@ const styles = StyleSheet.create({
   rowsCard: { ...surfaces.card, overflow: "hidden" },
   stack: { gap: spacing.smLg },
   stacked: { flexDirection: "column" },
+  // 1.7.0 C02 (`acceso`): a closed Rosa empolvado tile, radius 20, padding 12.
   tile: {
-    ...surfaces.card,
+    ...surfaces.medio,
     alignItems: "center",
     flex: 1,
     flexDirection: "row",
