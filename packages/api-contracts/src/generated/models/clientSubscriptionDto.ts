@@ -33,8 +33,10 @@ export interface ClientSubscriptionDto {
   canRequestFreeze?: boolean;
   /** The current Plan still has classes, so a Plan bought now starts after it ends: this is the day after its end, the default, and any day through 27 days later may be chosen (booking ADR-0013). Absent when she chooses from today. */
   renewalStartsOn?: string;
-  /** The start of a next plan already queued (bought, or a transfer in review). A Freeze must end the current plan before it (walkthrough finding 51). Absent when none is queued. */
+  /** The start of a next plan already queued (bought, or a transfer in review). The app on 1.6.0 caps the days of a Freeze with it (walkthrough finding 51). Absent when none is queued. */
   queuedPlanStartsOn?: string;
+  /** True when an approved Freeze moves the queued plan by its days, so queuedPlanStartsOn does not cap them: the new start is queuedPlanStartsOn plus the days (1.7.0). Travels with queuedPlanStartsOn */
+  freezeMovesNextPlan?: boolean;
   /** With no Plan ever: she registered with a Client's code that gave her no free class, because that host has no paid Plan (walkthrough n.º 22). Absent otherwise. */
   inactiveInvite?: ClientInactiveInviteDto;
   /** Follow-up 331: an Observation holds the current Plan; she cannot book until it is regularized. Absent otherwise. */

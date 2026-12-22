@@ -37,6 +37,10 @@ export interface FreezeReviewDto {
    * @nullable
    */
   planEndsOnAfter?: string | null;
+  /** The start of her next plan, or of a sale still to confirm, before this Freeze. Absent when nothing comes after the plan or nothing moves (1.7.0) */
+  nextPlanStartsOn?: string;
+  /** That start once this Freeze is approved. Travels with nextPlanStartsOn (1.7.0) */
+  nextPlanStartsOnAfter?: string;
   /** @nullable */
   decidedAt?: string | null;
   /**

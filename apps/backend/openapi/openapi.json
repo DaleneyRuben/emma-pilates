@@ -14990,7 +14990,11 @@
           "queuedPlanStartsOn": {
             "type": "string",
             "format": "date",
-            "description": "The start of a next plan already queued (bought, or a transfer in review). A Freeze must end the current plan before it (walkthrough finding 51). Absent when none is queued."
+            "description": "The start of a next plan already queued (bought, or a transfer in review). The app on 1.6.0 caps the days of a Freeze with it (walkthrough finding 51). Absent when none is queued."
+          },
+          "freezeMovesNextPlan": {
+            "type": "boolean",
+            "description": "True when an approved Freeze moves the queued plan by its days, so queuedPlanStartsOn does not cap them: the new start is queuedPlanStartsOn plus the days (1.7.0). Travels with queuedPlanStartsOn"
           },
           "inactiveInvite": {
             "description": "With no Plan ever: she registered with a Client's code that gave her no free class, because that host has no paid Plan (walkthrough n.º 22). Absent otherwise.",
@@ -18049,6 +18053,16 @@
             "format": "date",
             "nullable": true,
             "description": "The plan's end once this Freeze is approved; null when it was refused or withdrawn"
+          },
+          "nextPlanStartsOn": {
+            "type": "string",
+            "format": "date",
+            "description": "The start of her next plan, or of a sale still to confirm, before this Freeze. Absent when nothing comes after the plan or nothing moves (1.7.0)"
+          },
+          "nextPlanStartsOnAfter": {
+            "type": "string",
+            "format": "date",
+            "description": "That start once this Freeze is approved. Travels with nextPlanStartsOn (1.7.0)"
           },
           "decidedAt": {
             "type": "string",
