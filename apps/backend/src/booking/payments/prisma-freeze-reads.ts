@@ -6,6 +6,10 @@ import {
   clientNameAndPhoto,
   clientNameSelect,
 } from '../client/client-photo-of';
+import {
+  listHealthPauseReviews,
+  readHealthPauseReview,
+} from '../health-pause/health-pause-freeze-list';
 import { PaymentRuleError } from './payment-errors';
 
 const reviewSelect = {
@@ -113,6 +117,7 @@ const toReview = (
       : (row.decidedByAccount?.staffMember?.name ?? null);
   return {
     id: row.id,
+    kind: 'freeze' as const,
     ...clientNameAndPhoto(row.client),
     planName: row.subscription.planNameSnapshot,
     // FIX-091 (W16 B): what her Plan has left, as the review panel says.
@@ -162,9 +167,18 @@ export const createFreezeReads = (prisma: PrismaClient) => ({
       select: reviewSelect,
     });
     const ends = await loadDecisionEnds(prisma, rows);
-    return rows.map((row) =>
-      toReview(row, ends.get(row.auditRecordId ?? '') ?? {}),
-    );
+    // Booking ADR-0017: the pauses for health, in the same list.
+    const forHealth = await listHealthPauseReviews(prisma, decidedListLimit);
+    const instant = (review: { decidedAt: string | null }) =>
+      review.decidedAt ?? '';
+    return [
+      ...rows.map((row) =>
+        toReview(row, ends.get(row.auditRecordId ?? '') ?? {}),
+      ),
+      ...forHealth,
+    ]
+      .sort((one, other) => instant(other).localeCompare(instant(one)))
+      .slice(0, decidedListLimit);
   },
   readFreezeReview: async (
     command: { freezeId: string },
@@ -176,6 +190,8 @@ export const createFreezeReads = (prisma: PrismaClient) => ({
       select: reviewSelect,
     });
     if (row === null) {
+      const forHealth = await readHealthPauseReview(prisma, command.freezeId);
+      if (forHealth !== null) return forHealth;
       throw new PaymentRuleError(
         'freeze_not_allowed',
         'Este plan no se puede congelar.',

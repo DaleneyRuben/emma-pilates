@@ -92,6 +92,13 @@ export class FreezeReviewDto {
   @ApiProperty({ format: 'uuid' })
   id!: string;
 
+  @ApiPropertyOptional({
+    enum: ['freeze', 'health'],
+    description:
+      'health: a pause the studio granted for her health, already decided; its id opens the health pause (1.7.0)',
+  })
+  kind?: 'freeze' | 'health';
+
   @ApiProperty()
   clientName!: string;
 
