@@ -13,7 +13,7 @@
 //   tarjeta-principal  a main card that is not flat Rosa empolvado
 //   oscuro       a large Plomo or black surface outside the keyboard and the system's own windows (the promotion viewer's
 //                #1E1716 is the table's, row 58)
-//   tarjeta-blanca  a white box with the card radius 20 left as a card (the table makes it flat; not the plan summary nor a grid tile or a promotion in the swipe row, 344q; nor the evaluation's days and times, 344s; nor its second appointment, 344t)
+//   tarjeta-blanca  a white box with the card radius 20 left as a card (the table makes it flat; not the plan summary nor a grid tile or a promotion in the swipe row, 344q; nor the evaluation's days and times, 344s; nor its second appointment, 344t; nor a calendar, a day picker, «Tu primera clase», «Sin plan activo», a message bubble or one of several branches, 344u)
 //   desborde     text wider than its box, or taller than a box of fixed height
 //   viejo        an old colour or font left in the source (Rosa Emma tints, Lora, Work Sans)
 // A promotion's artwork (a 120° gradient box) is the studio's image and is skipped.
@@ -75,7 +75,7 @@ const inPage = () => {
     if (edge && bgc.hex !== hex(s[`border${edge}Color`]).hex && insideRose(el) && !hidden(el)) add('blanco', el, `borde ${hex(s[`border${edge}Color`]).hex} en ${insideRose(el).getAttribute('data-c') || 'rosa'}`);
     // A white card left as a box (the table makes white cards flat; only the plan summary, sheets, fields and the tab bar keep one).
     { const q = el.getBoundingClientRect();
-      if (['#FFFDFA', '#FFFFFF'].includes(bgc.hex) && parseFloat(s.borderTopLeftRadius) === 20 && q.width >= 240 && q.height >= 56 && !el.closest('nav,[data-c="aviso-push"],[data-c="plan"],[data-c="cifra-del-dia"],[data-c="cuadricula"] > *,[data-c="horarios"],[data-c="otra-evaluacion"],[data-c="cita"],[style*="scroll-snap-align"],[data-c^="hoja"],[role="dialog"],[data-c="campo"],[data-c="pie-de-accion"],[data-c="panel-de-pie"],[style*="linear-gradient(120deg"]') && !el.querySelector('input,textarea') && !hidden(el)) add('tarjeta-blanca', el, `${Math.round(q.width)}x${Math.round(q.height)} r=${s.borderTopLeftRadius}`); }
+      if (['#FFFDFA', '#FFFFFF'].includes(bgc.hex) && parseFloat(s.borderTopLeftRadius) === 20 && q.width >= 240 && q.height >= 56 && !el.closest('nav,[data-c="aviso-push"],[data-c="plan"],[data-c="cifra-del-dia"],[data-c="cuadricula"] > *,[data-c="horarios"],[data-c="otra-evaluacion"],[data-c="cita"],[data-c="semana"],[data-c="tarjeta-calendario"],[data-c="primera-clase"],[data-c="sucursal"],[data-c="estado"],[style*="20px 20px 20px 6px"],[style*="scroll-snap-align"],[data-c^="hoja"],[role="dialog"],[data-c="campo"],[data-c="pie-de-accion"],[data-c="panel-de-pie"],[style*="linear-gradient(120deg"]') && !el.querySelector('input,textarea,[data-c="tira-de-dias"],[data-c="fecha-de-inicio"],[data-asoma="1"],[style*="repeat(7,"]') && !hidden(el)) add('tarjeta-blanca', el, `${Math.round(q.width)}x${Math.round(q.height)} r=${s.borderTopLeftRadius}`); }
     // The main card is flat Rosa empolvado; nothing large is dark outside the promotion viewer.
     if (el.getAttribute('data-c') === 'tarjeta-principal' && !hidden(el) && (bgc.hex !== '#DABDB8' || s.backgroundImage !== 'none')) add('tarjeta-principal', el, `${bgc.hex} ${s.backgroundImage.slice(0, 60)}`);
     { const q = el.getBoundingClientRect();
