@@ -7754,9 +7754,9 @@ A. **The request (12).** As a Client with **Trimestral 36 clases**, open
    request inside the current term is accepted and the screen says it is in
    review. A 30-day or 60-day Plan, a second request, or more than 15 days
    answers `409` `freeze_not_allowed` and «Este plan no se puede congelar.»
-   A start already in the past, a window outside the current term, and an
-   extension that would reach a queued renewal answer the same code and the
-   same sentence. A date that is not a calendar day, such as `2026-02-31`,
+   A start already in the past and a window outside the current term answer
+   the same code and the same sentence. A next plan already bought does not
+   limit it (Test 254). A date that is not a calendar day, such as `2026-02-31`,
    answers `400` `invalid_civil_date` and the same sentence.
 B. **The decision.** Paola opens **Back Office → Congelamientos**. The card
    names the Client, the Plan, the dates, and the reason, with **Aprobar**
@@ -9772,7 +9772,7 @@ C. **Founder place kept.** With a founder (`booking.founder_memberships`
    integration spec `advance-plan-start` covers the cash sale, the front-desk
    transfer confirmed later, a receipt sent the day after the intent, an
    advance transfer confirmed after the current Plan spent its classes, the
-   nightly job, and a Freeze refused while a next-Plan transfer is pending).
+   nightly job).
 D. **«Comprobante enviado» (n.º 37).** Same client, **QR**, pick a day, send a
    receipt: «Administración lo revisa y programa el plan siguiente de Rocío,
    que empieza el …. No entra en la caja de hoy.» with an **Empieza** row. A
@@ -9923,7 +9923,8 @@ E. **Withdraw.** Under the **En revisión** card, the small grey underlined
    notice is read. If Ana decided it first, the withdrawal says «La
    administración ya decidió tu solicitud. Mira cómo quedó.» and shows the
    decided card.
-F. **A next plan caps the freeze.** Buy a renewal for Carla starting 10
+F. **A next plan caps the freeze (Client app up to 1.6.0; the API no longer
+   does, Test 254).** Buy a renewal for Carla starting 10
    days after her end: the calendar stops at «puedes congelar hasta 9 días».
    With a renewal starting the day after her end, the **Congelar plan** row
    is off and says «… ya no se puede congelar.». If the renewal is bought
@@ -14905,8 +14906,8 @@ H. **Refused bookings (Client).** Book while the server refuses: before the plan
    booking at the same time reloads the class onto the state of G. With the API
    stopped the line is red, «No pudimos reservar. Revisa tu conexión e inténtalo
    otra vez.», and «Reservar esta clase» stays on.
-I. **Congelar plan blocked (Client, follow-up 337k).** With a next plan that
-   starts the day after this one ends (or a freeze already asked): Congelar plan
+I. **Congelar plan blocked (Client app up to 1.6.0, follow-up 337k; see Test
+   254).** With a next plan that starts the day after this one ends (or a freeze already asked): Congelar plan
    shows only the neutral line (e.g. «Tu plan siguiente empieza el …: ya no se
    puede congelar.»), with no rules line, no Motivo, no bookings note and no
    «Enviar solicitud».
@@ -15439,3 +15440,15 @@ C. **What each person sees.** In the Client app of 1.6.0, Mi plan and Reservar s
 D. **Change and end.** `PUT health-pauses/{id}` with an earlier `endsOn` and the `version` just read brings the plan's end back by as many days; an old `version` answers `409` `health_pause_changed`. `POST health-pauses/{id}/end` makes yesterday the last day, and she can book today. A cancelled class stays cancelled.
 E. **When it is refused.** A first day on or before a class she attended answers `409` `health_pause_attended` and says which class; a Payment under observation, `health_pause_payment_observed`; no class left after the returns, `health_pause_no_classes_left`; dates that cross another one, `health_pause_overlaps`; as the Coordinator, a first day more than 60 days ago, `health_pause_starts_too_early`.
 F. **Notices.** The Client is told on every grant, new date and end, and not when only the note changes. The Administrator is told when the Coordinator did it, and her lock screen does not name the Client.
+
+## Test 254: a normal pause moves the next plan, in the API (booking ADR-0010)
+
+The API only: the screens come with their own item, and the Client app on 1.6.0 still stops the calendar at the next plan. Use a Client on a Plan of 90 days with a next plan starting the day after it ends.
+
+A. **Asking moves nothing.** `POST /api/v1/freezes` for 5 days answers `201`. Both plans keep their dates. The review the Administrator and the Coordinator read carries `nextPlanStartsOn` and, 5 days later, `nextPlanStartsOnAfter`. Mi plan's answer has `freezeMovesNextPlan: true` beside `queuedPlanStartsOn`.
+B. **Approving moves both.** The plan ends 5 days later and the next one starts and ends 5 days later. The same happens to a renewal bought after the request, and to a transfer in review: confirm it after the approval and its plan starts on the moved day.
+C. **A class already booked in the next plan** on a day it no longer covers is cancelled and returned; one after the new start stays.
+D. **The next plan has a pause of its own.** The approval answers `409` `freeze_next_plan_paused` and nothing changes.
+E. **A health pause over it.** Grant one that removes the normal pause and has fewer days (Test 253): the next plan comes back by the difference, never before its original date. Remove the health pause and the next plan returns to where the normal pause had left it.
+
+Specs: `freeze-moves.integration-spec.ts`, `freeze-approval.integration-spec.ts`.

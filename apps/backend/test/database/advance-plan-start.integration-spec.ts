@@ -259,9 +259,9 @@ describe('next Plan start window and the Founder place (PostgreSQL)', () => {
     });
   });
 
-  // booking ADR-0013 review fix 2: a pending advance transfer caps the
-  // Freeze as a queued Subscription does, or it could not be confirmed.
-  it('refuses a Freeze whose extension would reach a pending next Plan', async () => {
+  // booking ADR-0010 (2026-12-22): the approval moves an advance transfer in
+  // review, so it can still be confirmed after the Freeze reaches its start.
+  it('confirms a pending next Plan after a Freeze that reached its start', async () => {
     const client = await world.newClient('Congelada con QR pendiente');
     const sale = await world.commands().recordCashPayment(
       {
@@ -280,7 +280,7 @@ describe('next Plan start window and the Founder place (PostgreSQL)', () => {
     const nextStart = new Date(subscription.endsOn.getTime() + 5 * 86_400_000)
       .toISOString()
       .slice(0, 10);
-    await world.commands().recordFrontDeskTransfer(
+    const transfer = await world.commands().recordFrontDeskTransfer(
       {
         clientId: client.clientId,
         planId: quarterly.id,
@@ -292,18 +292,31 @@ describe('next Plan start window and the Founder place (PostgreSQL)', () => {
       randomUUID(),
     );
 
+    const commands = createPrismaPaymentCommands(prisma, { now: () => now });
+    const { id: freezeId } = await commands.requestFreeze(
+      {
+        subscriptionId: subscription.id,
+        startsOn: '2026-10-01',
+        endsOn: '2026-10-10',
+        reason: 'Viaje',
+      },
+      client,
+    );
+    const administrator = await world.staffPrincipal(
+      'paola.mendoza@example.com',
+    );
+    await commands.decideFreeze(
+      { freezeId, decision: 'approved' },
+      administrator,
+    );
+    await commands.confirmTransfer({ paymentId: transfer.id }, administrator);
+
     await expect(
-      codeOf(
-        createPrismaPaymentCommands(prisma, { now: () => now }).requestFreeze(
-          {
-            subscriptionId: subscription.id,
-            startsOn: '2026-10-01',
-            endsOn: '2026-10-10',
-            reason: 'Viaje',
-          },
-          client,
-        ),
-      ),
-    ).resolves.toBe('freeze_not_allowed');
+      prisma.subscription.findFirstOrThrow({
+        where: { paymentId: transfer.id },
+      }),
+    ).resolves.toMatchObject({
+      startsOn: new Date(new Date(nextStart).getTime() + 10 * 86_400_000),
+    });
   });
 });

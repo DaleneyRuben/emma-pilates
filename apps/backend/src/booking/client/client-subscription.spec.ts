@@ -192,6 +192,7 @@ describe('loadClientSubscription', () => {
       freeze: refused,
       canRequestFreeze: true,
       queuedPlanStartsOn: '2026-11-30',
+      freezeMovesNextPlan: true,
     });
   });
 
