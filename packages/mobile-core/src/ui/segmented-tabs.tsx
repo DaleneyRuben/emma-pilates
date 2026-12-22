@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { Text } from "./text";
-import { colors, shadows, spacing } from "./tokens";
+import { colors, radii, shadows, spacing } from "./tokens";
 
 export type SegmentedTabsProps<Key extends string> = {
   accessibilityLabel?: string;
@@ -15,7 +15,7 @@ export type SegmentedTabsProps<Key extends string> = {
 
 /**
  * A two- or three-way switch under a screen title (follow-up 225 §9), as the
- * staff canvas draws it to keep one emphasis per screen: a Lino track, the
+ * staff canvas draws it to keep one emphasis per screen: a pill track, the
  * selected segment 600 with a white label, every label `boton-chico` in the
  * same weight (follow-up 285).
  */
@@ -64,7 +64,7 @@ export function SegmentedTabs<Key extends string>({
 const styles = StyleSheet.create({
   segment: {
     alignItems: "center",
-    borderRadius: 12,
+    borderRadius: radii.pill,
     flex: 1,
     height: 44,
     justifyContent: "center",
@@ -74,7 +74,7 @@ const styles = StyleSheet.create({
   track: {
     ...shadows.card,
     backgroundColor: colors.card,
-    borderRadius: 16,
+    borderRadius: radii.pill,
     flexDirection: "row",
     gap: spacing.xs,
     padding: spacing.xs,
