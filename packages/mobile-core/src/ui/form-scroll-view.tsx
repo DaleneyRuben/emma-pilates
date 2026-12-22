@@ -13,9 +13,11 @@ import {
   type NativeSyntheticEvent,
   ScrollView,
   type StyleProp,
+  type View,
   type ViewStyle,
 } from "react-native";
 
+import { useRevealAboveKeyboard } from "./keyboard-reveal";
 import { StatusVeil, useBandScroll, useFootScroll } from "./screen";
 import { useScrollFade } from "./scroll-fade";
 
@@ -43,6 +45,7 @@ export function FormScrollView({
   footScroll = true,
   keyboardDismissMode,
   keyboardVerticalOffset,
+  revealAboveKeyboard,
   revealEndWithKeyboard = false,
   revealTopOn = null,
   scrollRef,
@@ -60,6 +63,8 @@ export function FormScrollView({
   /** «on-drag» lets a long form put the keyboard away (tester BUG2, Reportar una falla). */
   keyboardDismissMode?: "interactive" | "none" | "on-drag";
   keyboardVerticalOffset?: number;
+  /** What must show whole above the open keyboard: the sign-in's button (owner, 2026-12-22). */
+  revealAboveKeyboard?: RefObject<View | null>;
   revealEndWithKeyboard?: boolean;
   /**
    * A notice the form shows above its fields (a server error, a wait): when it
@@ -93,13 +98,15 @@ export function FormScrollView({
     if (reveal.current && keyboardUp.current) scroller.current?.scrollToEnd({ animated: true });
   };
 
+  const above = useRevealAboveKeyboard(scroller, revealAboveKeyboard);
+  const keepsAbove = revealAboveKeyboard !== undefined;
   const { fade, handlers } = useScrollFade(
     {
       // A line that appears under the last field, such as «Código de
       // Lucía», grows the content after the keyboard is up.
-      onLayout: revealEndWithKeyboard ? revealEnd : undefined,
-      onScroll: band ? onScroll : undefined,
-      scrollEventThrottle: band ? 16 : undefined,
+      onLayout: keepsAbove ? above.onLayout : revealEndWithKeyboard ? revealEnd : undefined,
+      onScroll: keepsAbove ? above.onScroll : band ? onScroll : undefined,
+      scrollEventThrottle: band || keepsAbove ? 16 : undefined,
     },
     fades && !band,
   );
@@ -147,8 +154,11 @@ export function FormScrollView({
         }
         keyboardDismissMode={keyboardDismissMode}
         keyboardShouldPersistTaps="handled"
-        onContentSizeChange={revealEndWithKeyboard ? revealEnd : undefined}
+        onContentSizeChange={
+          keepsAbove ? above.onContentSizeChange : revealEndWithKeyboard ? revealEnd : undefined
+        }
         {...handlers}
+        onFocus={keepsAbove ? above.onFocus : undefined}
         ref={scroller}
         scrollIndicatorInsets={reachFoot ? foot.scrollIndicatorInsets : undefined}
         testID={testID === undefined ? undefined : `${testID}-scroll`}
