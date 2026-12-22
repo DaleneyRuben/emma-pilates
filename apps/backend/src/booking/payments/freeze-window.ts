@@ -7,6 +7,7 @@ import {
 } from './freeze';
 import { isCivilDate } from './freeze.dto';
 import { PaymentRuleError } from './payment-errors';
+import { boliviaDate } from '../../time/bolivia-time';
 
 type Transaction = Prisma.TransactionClient;
 
@@ -81,6 +82,14 @@ export const assertFreezeRequestAllowed = async (
       payment: { subscription: { id: input.subscription.id } },
     },
   });
+  // Booking ADR-0017: none is asked for until the health pause is over.
+  const paused = await transaction.healthPause.count({
+    where: {
+      clientId: input.subscription.clientId,
+      deletedAt: null,
+      endsOn: { gte: boliviaDate(input.today) },
+    },
+  });
   const facts: FreezeRequestFacts = {
     subscriptionId: input.subscription.id,
     clientId: input.subscription.clientId,
@@ -95,7 +104,7 @@ export const assertFreezeRequestAllowed = async (
     held: held > 0,
   };
   const decision = decideFreezeRequest(facts);
-  if (!decision.allowed) {
+  if (!decision.allowed || paused > 0) {
     // ADR-0016: the request path answers one code. An installed build that
     // still knows the finer codes keeps working, and the approval path
     // still sends them.

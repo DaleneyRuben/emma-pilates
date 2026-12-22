@@ -44,6 +44,7 @@ import {
   todayOf,
 } from './prisma-start-date-allocation';
 import type { CreditSummary } from './credit-summary';
+import { saleStartsOn } from '../health-pause/load-health-pause';
 import { PaymentRuleError } from './payment-errors';
 import { createPendingPayment } from './pending-payment';
 import {
@@ -1068,7 +1069,8 @@ export function createPrismaPaymentCommands(
         now,
       );
       const today = todayOf(now);
-      const startsOn = startsOnAtConfirmation(payment.startsOn, today);
+      const soldFor = await saleStartsOn(transaction, payment);
+      const startsOn = startsOnAtConfirmation(soldFor, today);
       const allocated = await (async () => {
         try {
           return await committedStartDate(transaction, {

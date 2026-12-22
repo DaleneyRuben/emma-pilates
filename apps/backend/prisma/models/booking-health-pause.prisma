@@ -104,9 +104,10 @@ model HealthPauseFreezeEffect {
   @@schema("booking")
 }
 
-// Days a plan bought next starts later. The start written on a Payment or a
-// Purchase Intent is immutable, so an unconfirmed sale reads these days on
-// top of it. A sale that began as a Purchase Intent keeps that key for good.
+// Days a sale still to confirm moved with the pause. The start written on a
+// Payment or a Purchase Intent is immutable, so these days are read on top of
+// it; below zero when it was sold during a pause that then ended early. A
+// sale that began as a Purchase Intent keeps that key for good.
 model HealthPauseSaleMove {
   id               String          @id @default(uuid()) @db.Uuid
   healthPauseId    String          @map("health_pause_id") @db.Uuid
