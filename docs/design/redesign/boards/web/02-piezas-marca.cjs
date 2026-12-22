@@ -14,7 +14,7 @@ const pop = (kids, w) => h('div', { style: `width:${w}px;background:${C.blanco};
 const rule = () => h('div', `height:1px;background:${C.r100};margin:4px 8px`);
 
 const accountMenu = [h('div', 'display:flex;align-items:center;gap:10px;padding:10px 8px', P.avatar('AM'), h('span', 'flex:1;display:flex;flex-direction:column', tx('compacto-600', 'Ana Méndez'), tx('secundario', 'ana@example.com')), P.pill('Administradora')), rule(),
-  P.row({ icon: 'lock', title: 'Cambiar contraseña', href: '#', pad: 6 }), P.row({ icon: 'out', title: 'Cerrar sesión', href: '#', pad: 6, chev: false })];
+  P.row({ icon: 'lock', title: 'Cambiar contraseña', href: '#', pad: 6 }), P.row({ icon: 'out', title: 'Cerrar sesión', danger: true, href: '#', pad: 6, chev: false })];
 const branchMenu = [tx('etiqueta', 'Sucursal', 'display:block;padding:10px 8px 6px'), P.row({ icon: 'pin', title: 'Sucursal Achumani', sub: 'Sala única', sel: true, after: icon('check', 18) }), P.row({ icon: 'pin', title: 'Sucursal Norte', sub: 'Sala única', href: '#', chev: false })];
 const searchMenu = [h('div', `display:flex;align-items:center;gap:10px;min-height:48px;padding:0 12px;border-radius:14px;border:2px solid ${C.r600};background:${C.blanco}`, icon('search', 18), tx('cuerpo', 'val', 'flex:1'), icon('x', 18)), tx('etiqueta', 'Clientas', 'display:block;padding:12px 8px 4px'),
   [['VQ', 'Valeria Quiroga', '+591 70011001 · 8 clases · 5 restantes'], ['VA', 'Valentina Arce', 'Sin teléfono · Sin plan'], ['VR', 'Valeria Rojas', '+591 60712345 · Plan vencido']].map(([i, n, s]) => P.row({ initials: i, title: n, sub: s, href: '#' })), rule(), h('div', 'padding:0 8px', P.link('Ver todas las clientas con «val»', { center: false }))];

@@ -4,7 +4,15 @@ Targets: none yet. It changes nothing in `design/`. It prepares the redesign of 
 
 Written 2026-12-22. The owner approved «opción 3» for the admin web on 2026-12-02 ([310](./310-web-redesign-shell-access-home.md)), before the Brand Book. She then approved the Brand Book look of release 1.7.0 for both apps ([344j](./344j-brand-book-1-7-0-table-of-changes.md) to [344q](./344q-brand-book-convert-every-board.md)). The web now takes that look. She wants every doubt answered **before** anything is drawn.
 
-**Answered 2026-12-22: «todas las recomendadas».** Option A in all eight questions (section 4). The sample screens of section 5 are drawn and wait for her approval; no other board changes until she gives it.
+**Answered 2026-12-22: «todas las recomendadas».** Option A in all eight questions (section 4). The sample screens of section 5 were drawn first.
+
+**Approved 2026-12-22:** «apruebo con esos 3 ajustes, y que pase el resto de la web a este diseño». The three adjustments:
+
+1. Every selector («Este mes / Últimos 3 meses…», «Reporte / Finanzas», and the same piece on the phone) has the rose outline the Horario panel already had.
+2. The chart of Informes takes the full width of its card, with one month and with several.
+3. «Cerrar sesión» in the account menu is red #A04640, as in the apps.
+
+She was also told that «1 lugar» is a filled tag that stands out more than «Llena», as in the apps, and kept it.
 
 **Scope: only the look changes.** Layout, copy and behaviour stay as «opción 3» approved them, except where her answers below or a fault listed here say otherwise.
 
@@ -173,6 +181,7 @@ The code faults in [`web-inventory-2026-12.md`](../../web-inventory-2026-12.md) 
 | Enlace («Ver pagos», «Descartar», «Ver en grande») | Bold 14 o 13, **subrayado** | Rosa profundo Fira Sans SemiBold 14, **sin subrayado**, área de 44 px | 344j |
 | Enlace en una tarjeta rosa | Blanco | Rosa cacao, con flecha «›» | 344l |
 | Acción que termina algo, como botón («Rechazar», «Cerrar cuenta») | Texto y borde #A04640 | #A04640, texto y borde, sobre #FFFDFA | 344j |
+| «Cerrar sesión» en el menú de cuenta | Rosa #93615D | Icono y texto #A04640 | Su ajuste 3 |
 | Acción que termina algo, como enlace («Quitar», «Dar de baja») | #A04640 subrayado | #A04640 sin subrayado | 344j |
 | Deshabilitado | Botón claro con contorno de guiones #CDA697; la flecha de mes en Informes, al 40 % | El botón nuevo al 40 %, con su motivo; los guiones quedan solo para lo cancelado y lo plegado | 344j (pregunta 10) |
 | Botón redondo de flecha (semana, mes) | #FFFBFB con sombra | #FFFDFA, borde 1 px #C8A09D, icono Plomo, sin sombra | Derivado del botón chico |
@@ -185,7 +194,7 @@ The code faults in [`web-inventory-2026-12.md`](../../web-inventory-2026-12.md) 
 | Rol en la web | Antes | Brand Book | Origen |
 |---|---|---|---|
 | Página abierta en el menú | Relleno #93615D | Rosa profundo #93615D, texto #FFFDFA | P1 |
-| Pestañas y vistas (Personal / Pagados) | Píldora blanca con sombra, elegida #93615D | El selector de las apps (`08Tr-elige-tu-plan-renovar`): #FFFDFA, radio 999, sin línea ni sombra; dentro de una tarjeta blanca, con línea 1 px #DABDB8 para que se vea; elegida Rosa profundo, Fira Sans SemiBold 14 | Apps aprobadas |
+| Pestañas y vistas (Personal / Pagados) | Píldora blanca con sombra, elegida #93615D | El selector de las apps (`08Tr-elige-tu-plan-renovar`): #FFFDFA, radio 999, línea 1 px #DABDB8 en todas partes, sin sombra; elegida Rosa profundo, Fira Sans SemiBold 14 | Apps aprobadas; la línea, su ajuste 1 |
 | Filtros | Borde #CDA697 | #FFFDFA, borde #C8A09D, Plomo SemiBold 12; elegido Rosa profundo | 344j |
 | Fila elegida | Relleno #93615D | Rosa profundo, texto #FFFDFA, radio 16, relleno 12 × 16; su etiqueta va como texto claro, sin caja | 344j, 344q |
 | Clase en la semana | #FFFBFB, borde #E7CCBF, sombra | #FFFDFA, borde 1 px #C8A09D, sin sombra; abierta en Rosa profundo | Derivado de «Chip» |
@@ -217,7 +226,7 @@ The code faults in [`web-inventory-2026-12.md`](../../web-inventory-2026-12.md) 
 | Aviso breve | #93615D, sombra | Rosa profundo, texto #FFFDFA, sin sombra | 344j |
 | Cargando | #E7CCBF | #EFE1DD; en el lugar de la tarjeta principal, #DABDB8 con barras #EFE1DD | 344j |
 | Anillo del plan | Pista #F9E7DF | Arco Rosa profundo, pista #EFE1DD | 344j |
-| Gráfico | #93615D y #DAB9AB; una serie en #B78380 | Rosa profundo y Rosa empolvado, con el monto escrito; una serie, Rosa profundo | Los colores, 344j; una serie y el monto en cada barra, derivado |
+| Gráfico | #93615D y #DAB9AB; una serie en #B78380 | Rosa profundo y Rosa empolvado, con el monto escrito; una serie, Rosa profundo | Los colores, 344j; una serie y el monto en cada barra, derivado; el ancho completo de la tarjeta, su ajuste 2 |
 | Logo en Acceso | Letras verde oliva | El logo del Brand Book, letras Plomo | Brand Book |
 
 ### Contrast

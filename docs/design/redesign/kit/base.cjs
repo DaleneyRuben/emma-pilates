@@ -69,7 +69,8 @@ const marca = (html) => (!MARCA ? html : matrix('ilustracion-cacao', '0.4157', '
   .replace(/'Work Sans',sans-serif/g, "'Fira Sans',sans-serif")
   .replace(/rgba\(231,204,191/g, 'rgba(218,189,184').replace(/rgba\(147,97,93,\.5\)/g, 'rgba(74,74,74,.5)').replace(/rgba\(254,246,242,0\)/g, 'rgba(250,247,242,0)')
   .replace(/ · /g, '\u00a0· ') // the dot stays with the word before it: no line starts with «·»
-  .replace(/--riel:1;/g, '').replace(/--riel:2;/g, 'border:1px solid #DABDB8;')
+  .replace(/Bs (?=\d)/g, 'Bs\u00a0') // an amount never breaks after «Bs»
+  .replace(/--riel:[12];/g, 'border:1px solid #DABDB8;') // every selector has its outline (owner, 2026-12-22)
   .replace(/var\(--sombra-barra\)/g, '0 8px 22px -8px rgba(74,74,74,.55)').replace(/var\(--enlace\)/g, '#93615D').replace(/var\(--suave\)/g, '#EFE1DD')
   .replace(/src="ill\/((?!rama)[a-z0-9_]+\.png)"( alt="[^"]*")? style="/g, 'src="ill/$1"$2 style="filter:url(#ilustracion-cacao);'));
 
