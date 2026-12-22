@@ -15,6 +15,39 @@ const box = (x) => [P.card(x, 'padding:8px 16px')];
 const FILTERS = ['Todas · 48', ...(MARCA ? ['Avísame · 3'] : []), 'Por vencer · 4', 'Sin reservar · 6', 'Con plan', 'Sin plan', 'Plan vencido', 'Fundadoras', 'Cuenta cerrada'];
 const cliRow = (c, sel, wide) => ({ initials: c[0], title: c[1], sub: c[2], sub2: c[3], [wide ? 'pill' : 'pillBelow']: [c[4], c[5]], sel, href: wide ? 'RW-clientas-ficha.dc.html' : 'RW-clientas-ficha-cel.dc.html' });
 const list = (selName, rows) => (ctx) => P.rows((rows || M.CLIENTS).map((c) => cliRow(c, ctx.wide && c[1] === selName, ctx.wide)));
+// On the laptop the list is a table with every column of client-columns.tsx, in its order and with its words (owner, 2026-12-22). It has
+// no sort icons: the web lists the clients by name and does not sort. With a file open beside it the list stays as rows.
+// name → [founder number, e-mail, phone, plan, le quedan, vence, última clase, invitada por, estado, { soon, starts }]
+const DATOS = {
+  'Carla Mendoza': [7, 'carla.mendoza@gmail.com', '🇧🇴 +591 70000003', 'Trimestral 24 clases', '18 de 24', 'lun 8 feb', 'mar 24 nov', '—', 'Activa'],
+  'Elena Paredes': [null, 'elena.paredes@gmail.com', '🇧🇴 +591 70045678', '12 clases', '9 de 12', 'mié 16 dic', '—', '—', 'Activa'],
+  'Fabiola Torrez': [null, 'fabiola.torrez@gmail.com', '🇧🇴 +591 70000027', 'Sin plan', '—', '—', '—', 'Lucía Fernández', 'Sin plan'],
+  'Isabel Arce': [12, 'isabel.arce@gmail.com', '🇧🇴 +591 70000013', '12 clases', '11 de 12', 'mar 22 dic', 'lun 23 nov', '—', 'Activa'],
+  'Lucía Fernández': [5, 'lucia.fernandez@gmail.com', '🇧🇴 +591 70000008', '12 clases', '2 de 12', 'mar 1 dic', 'mié 25 nov', '—', 'Activa'],
+  'Mariana Quiroga': [3, 'mariana.quiroga@gmail.com', '🇧🇴 +591 70123456', '8 clases', '5 de 8 + 1', 'vie 4 dic', 'mar 24 nov', 'Daniela Ortiz', 'Activa'],
+  'Rocío Vargas': [null, 'rocio.vargas@gmail.com', '🇧🇴 +591 70000005', 'Vencido', '—', 'Venció el vie 20 nov', 'jue 19 nov', '—', 'Plan vencido'],
+  'Sofía Guzmán': [18, 'sofia.guzman@gmail.com', '🇧🇴 +591 70000019', '8 clases', '6 de 8', 'lun 14 dic', 'mié 25 nov', 'Carla Mendoza', 'Activa'],
+  'Gilian Torres': [null, 'gilian.torres@gmail.com', '🇧🇴 +591 70000021', 'Sin plan', '—', '—', '—', '—', 'Sin plan'],
+  'Natalia Vaca': [null, 'natalia.vaca@gmail.com', '🇧🇴 +591 70000034', 'Sin plan', '—', '—', '—', '—', 'Sin plan'],
+  'Jimena Soria': [null, 'jimena.soria@gmail.com', 'Sin celular', 'Sin plan', '—', '—', '—', '—', 'Sin plan'],
+  'Teresa Rojas': [26, 'teresa.rojas@gmail.com', '🇧🇴 +591 70000052', '12 clases', '7 de 12', 'mar 15 dic', 'jue 26 nov', '—', 'Activa'],
+  'Valeria Quiroga': [9, 'valeria.quiroga@gmail.com', '🇧🇴 +591 70011001', '8 clases', '5 de 8', 'vie 18 dic', 'mié 25 nov', '—', 'Activa'],
+  'Verónica Paz': [31, 'veronica.paz@gmail.com', '🇧🇴 +591 70000063', '8 clases', '3 de 8', 'jue 10 dic', 'mar 24 nov', '—', 'Activa'],
+  // Long values, and what the short sample does not show: a plan that ends within 3 days, one that has not started, no usable phone.
+  'Ana Sofía Montaño': [null, 'anasofia@gmail.com', 'Celular incompleto', '4 clases', '1 de 4', 'dom 29 nov', 'jue 26 nov', 'Carla Mendoza', 'Activa', { soon: true }],
+  'María Fernanda de los Ángeles Gutiérrez Villarroel': [21, 'maria.fernanda.delosangeles.gutierrez@universidadcatolica.example.com', '🇧🇴 +591 70000041', 'Trimestral 24 clases', '24 de 24 + 10', 'vie 26 feb', '—', 'Alejandra Valentina Montenegro Castellanos', 'Activa', { starts: 'sáb 28 nov' }],
+  'Rosa Medina': [null, 'rosa.medina@gmail.com', 'Sin teléfono', 'Vencido', '—', 'Venció el mié 30 sep', 'mar 29 sep', '—', 'Plan vencido'],
+};
+const filas = (...list) => list.map((n) => (Array.isArray(n) ? n : M.CLIENTS.find((c) => c[1] === n)));
+const LARGOS = filas(['AM', 'Ana Sofía Montaño'], 'Carla Mendoza', 'Elena Paredes', 'Isabel Arce', 'Lucía Fernández', ['MG', 'María Fernanda de los Ángeles Gutiérrez Villarroel'], 'Rocío Vargas', ['RM', 'Rosa Medina']);
+// Under «Fundadoras» the numbers show, so the laptop lists only founders.
+const FUNDADORAS = { wideRows: filas('Carla Mendoza', 'Isabel Arce', 'Lucía Fernández', 'Mariana Quiroga', 'Sofía Guzmán', ['TR', 'Teresa Rojas'], ['VQ', 'Valeria Quiroga'], ['VP', 'Verónica Paz']), widePager: 'Mostrando 8 de 48 clientas · página 1 de 4' };
+const contacto = (mail, phone) => h('span', 'display:flex;flex-direction:column;gap:1px;min-width:0', tx('secundario', mail, 'overflow-wrap:anywhere'), tx('secundario', phone, 'white-space:nowrap'));
+const quien = (ini, name, lines, href) => h('span', 'display:flex;align-items:center;gap:10px;min-width:0', P.avatar(ini), h('span', 'display:flex;flex-direction:column;gap:1px;min-width:0', href ? h('a', { style: 'color:inherit;text-decoration:none', href }, tx('compacto-600', name)) : tx('compacto-600', name), lines.map((l) => tx('secundario', l))));
+const COLS = [['Clienta', 'minmax(0,1.5fr)'], ['Contacto', 'minmax(0,1.6fr)'], ['Plan', '126px'], ['Le quedan', '88px'], ['Vence', '84px'], ['Última clase', '90px'], ['Invitada por', 'minmax(0,.9fr)'], ['Estado', '92px']].map(([label, w]) => ({ label, w, sortable: false }));
+const listTable = (rows = M.CLIENTS) => W.table({ cols: /^Pidió aviso/.test(rows[0][3]) ? COLS.map((c, k) => (k ? c : { ...c, w: '224px' })) : COLS, rows: rows.map(() => ''), phone: (i) => cliRow(rows[i], false, false),
+  tableRow: (i) => { const c = rows[i]; const [n, mail, phone, plan, left, ends, last, by, state, x = {}] = DATOS[c[1]]; const aviso = /^Pidió aviso/.test(c[3]);
+    return [quien(c[0], c[1], [n && `Fundadora n.º ${n}`, aviso && c[3]].filter(Boolean), 'RW-clientas-ficha.dc.html'), contacto(mail, aviso ? c[2] : phone), x.starts ? h('span', 'display:flex;flex-direction:column;gap:1px', W.cell(plan), tx('secundario', `Empieza el ${x.starts}`)) : W.cell(plan), W.cell(left), x.soon ? h('span', '', P.pill(ends, 'solid')) : W.cell(ends), W.cell(last), W.cell(by), h('span', '', P.pill(state))]; } });
 const stats = (vals = [['Clientas', '48', '41 con plan activo'], ['Por vencer', '4', 'en los próximos 7 días'], ['Sin reservar', '6', 'con plan y sin clase']]) => (ctx) => h('div', `display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:${ctx.wide ? 16 : 8}px`, vals.map(([l, n, s]) => P.card([tx('etiqueta', l, 'font-size:11px'), tx(ctx.wide ? 'cifra-grande' : 'cifra', n, MARCA && !ctx.wide ? 'margin-top:auto' : ''), ctx.wide && tx('secundario', s)], 'display:flex;flex-direction:column;gap:4px;padding:14px')));
 const HEAD = (o = {}) => ({ title: 'Clientas', sub: o.sub || '48 clientas · 41 con plan activo · 32 fundadoras', actions: [P.smallBtn('Exportar CSV', 'download')] });
 
@@ -56,8 +89,8 @@ const ficha = (o = {}) => {
 };
 const board = (id, title, o = {}) => page({ id, title: `Clientas · ${title}`, section: o.section || 'Clientas · ficha', lot: 13, group: 'Clientas', page: 'Todas', branch: 'Todo el estudio', role: o.coord ? 'coord' : 'admin', sideW: 460, fixed: !!o.over, covers: o.covers, phoneCovers: o.phoneCovers || o.covers, phoneReplaces: o.phoneReplaces,
   head: HEAD(o), top: [o.noStats ? '' : stats(o.stats), search('Buscar por nombre, correo o teléfono', { value: o.q }), filters(o.filters || FILTERS, o.avisame ? 1 : (o.chip || 0) + (MARCA && o.chip ? 1 : 0)), o.top],
-  main: o.main || [list(o.f ? (o.f.name || 'Mariana Quiroga') : null, o.rows), pager(o.pager || 'Mostrando 8 de 48 clientas · página 1 de 6')],
-  side: o.f && [panel(ficha(o.f))], phoneHead: o.f ? { title: o.f.name || 'Mariana Quiroga', back: 'Clientas', backHref: 'RW-clientas-cel.dc.html' } : undefined, tab: o.f ? false : undefined, phoneTop: o.f ? [] : undefined, phoneMain: o.f ? ficha(o.f).slice(1) : undefined, badges: o.badges, over: o.over });
+  main: o.main || [MARCA && !o.f ? (ctx) => listTable((ctx.wide && o.wideRows) || o.rows)(ctx) : list(o.f ? (o.f.name || 'Mariana Quiroga') : null, o.rows), (ctx) => pager((ctx.wide && o.widePager) || o.pager || 'Mostrando 8 de 48 clientas · página 1 de 6')(ctx)],
+  side: o.f && [panel(ficha(o.f))], phoneHead: o.f ? { title: o.f.name || 'Mariana Quiroga', back: 'Clientas', backHref: 'RW-clientas-cel.dc.html' } : undefined, tab: o.f ? false : undefined, phoneTop: o.f ? [] : undefined, phoneMain: o.f ? ficha(o.f).slice(1) : undefined, badges: o.badges, over: o.over, only: o.only });
 const listBoard = (id, title, o = {}) => board(id, title, { section: 'Clientas', ...o });
 const PAOLA_ROW = ['PQ', 'Paola Quiroga', 'Sin plan · pendiente de activación', 'Clienta desde jue 19 nov', 'Pendiente', 'solid'];
 const closeDialog = (o = {}) => dialog({ w: 520, title: '¿Cerrar la cuenta de Mariana Quiroga?', text: 'Su plan 8 clases termina hoy, sin reembolso; pierde las 5 clases que le quedan. Se cierra su sesión en todos sus dispositivos y su correo queda libre. Se borran su nombre, correo, teléfono y foto. Sus pagos y clases se conservan sin sus datos, para la contabilidad del estudio. Esta acción no se puede deshacer.',
@@ -66,7 +99,10 @@ const closeDialog = (o = {}) => dialog({ w: 520, title: '¿Cerrar la cuenta de M
 const giveBack = (o = {}) => dialog({ title: '¿Registrar una clase devuelta?', text: 'La clase vuelve al plan vigente.', body: [S.field({ label: 'Clases', value: '1' }), o.fail && P.note('alert', o.fail, { danger: true })], actions: [act('Registrar devolución'), act('Volver', { kind: 'outline' })] });
 // Closed accounts that still receive promotions.
 const CLOSED = [['GA', 'Gabriela Antezana', 'gabriela.antezana@gmail.com · 🇧🇴 +591 70123499', 'Recibe promociones desde 02/11/2026'], ['NR', 'Natalia Ríos', 'natalia.rios@gmail.com · —', 'Recibe promociones desde 28/10/2026']];
-const closedRows = (l = CLOSED) => (ctx) => P.rows(l.map(([i, n, c, s]) => ({ initials: i, title: n, sub: c, sub2: s, [ctx.wide ? 'pill' : 'pillBelow']: ['Cuenta cerrada'], after: W.alFinal(linkBtn('Dejar de enviar', { center: MARCA || false, danger: true, style: 'enlace-secundario', href: 'RW-clientas-dejar-de-enviar.dc.html' })) })));
+// Same columns as closed-account-columns.tsx on the laptop.
+const closedTable = (l) => W.table({ cols: [['Nombre', 'minmax(0,1.2fr)'], ['Contacto', 'minmax(0,1.4fr)'], ['Recibe promociones desde', '210px'], ['Estado', '130px'], ['', '130px']].map(([label, w]) => ({ label, w, sortable: false })), rows: l.map(() => ''),
+  tableRow: (i) => { const [ini, n, c, s] = l[i]; return [quien(ini, n, []), contacto(...c.split(' · ')), W.cell(s.replace('Recibe promociones desde ', '')), h('span', '', P.pill('Cuenta cerrada')), h('span', 'justify-self:end;display:inline-flex', linkBtn('Dejar de enviar', { danger: true, style: 'enlace-secundario', href: 'RW-clientas-dejar-de-enviar.dc.html' }))]; } });
+const closedRows = (l = CLOSED) => (ctx) => (MARCA && ctx.wide ? closedTable(l)(ctx) : P.rows(l.map(([i, n, c, s]) => ({ initials: i, title: n, sub: c, sub2: s, [ctx.wide ? 'pill' : 'pillBelow']: ['Cuenta cerrada'], after: W.alFinal(linkBtn('Dejar de enviar', { center: MARCA || false, danger: true, style: 'enlace-secundario', href: 'RW-clientas-dejar-de-enviar.dc.html' })) }))));
 const closedMain = (o = {}) => [P.note('info', 'Exclientas que cerraron su cuenta y pidieron seguir recibiendo promociones. No tienen ficha.'), o.fail, o.empty ? box(S.empty({ fig: 'side.png', title: o.emptyTitle || 'Nadie cerró su cuenta pidiendo seguir recibiendo promociones.', text: o.emptyText })) : closedRows(o.list), tx('secundario', o.empty ? 'Mostrando 0 de 0 exclientas' : `Mostrando ${o.list ? '1 de 1 exclienta' : '2 de 2 exclientas'}`)];
 
 // --- to contact ----------------------------------------------------------------------------------------------------------------------
@@ -76,7 +112,7 @@ const contactRows = (o = {}) => (ctx) => { const list = CONTACT.filter((c) => !(
   return ctx.wide ? P.rows(list.map(([i, n, ph, why, since]) => ({ initials: i, title: n, sub: `${why} · empezó el ${since}`, sub2: ph, after: h('span', 'display:flex;gap:8px;align-items:center', btns(ph)) })))
     : (MARCA ? P.rows : (l) => h('div', 'display:flex;flex-direction:column;gap:10px', l))(list.map(([i, n, ph, why, since]) => (MARCA ? (k, st) => h('div', st.replace('padding:12px', 'padding:12px var(--lado)'), k) : P.card)([h('div', 'display:flex;align-items:center;gap:10px', P.avatar(i), h('span', 'flex:1;display:flex;flex-direction:column;gap:1px', tx('titulo-fila', n), tx('secundario', `${why} · empezó el ${since}`), tx('secundario', ph))), h('div', 'display:flex;gap:8px;flex-wrap:wrap', btns(ph))], 'display:flex;flex-direction:column;gap:10px;padding:12px'))); };
 const contactBoard = (id, title, o = {}) => page({ id, title: `Clientas · para contactar · ${title}`, section: 'Clientas · para contactar', lot: 13, group: 'Clientas', page: 'Para contactar', branch: 'Todo el estudio', fixed: !!o.over, covers: o.covers, phoneCovers: o.covers, phoneReplaces: o.phoneReplaces,
-  head: { title: 'Para contactar', sub: `${o.n ?? 5} clientas${MARCA ? '' : ' · seguimiento de sus primeros 90 días'}` }, top: [P.note('info', MARCA ? 'Salen solas de la lista cuando reservan una clase.' : 'Escríbeles por WhatsApp y márcalas como contactadas. Salen solas de la lista cuando reservan una clase.'), o.top],
+  head: { title: 'Para contactar', sub: `${o.n ?? 5} clientas${o.sinDatos && MARCA ? '' : ' · seguimiento de sus primeros 90 días'}` }, top: [P.note('info', MARCA ? 'Salen solas de la lista cuando reservan una clase.' : 'Escríbeles por WhatsApp y márcalas como contactadas. Salen solas de la lista cuando reservan una clase.'), o.top],
   main: o.main || [contactRows(o)], badges: o.marked ? { contactar: '4' } : undefined, over: o.over });
 
 // --- freezes -------------------------------------------------------------------------------------------------------------------------
@@ -107,8 +143,8 @@ module.exports = [
   ...listBoard('RW-clientas-plan-vencido', 'chip sin clientas', { chip: 5, main: [box(S.empty({ fig: 'side.png', title: 'Ninguna clienta con el plan vencido.' })), tx('secundario', 'Mostrando 0 de 48 clientas')] }),
   ...listBoard('RW-clientas-chip-vacio', 'chip Con plan sin clientas', { chip: 3, main: [box(S.empty({ fig: 'side.png', title: 'Ninguna clienta con plan activo.' }))], covers: G(21) }),
   ...listBoard('RW-clientas-sin-reservar-vacio', 'todas reservaron', { chip: 2, main: [box(S.empty({ fig: 'side.png', title: 'Todas las clientas con plan tienen una clase reservada.' }))], covers: G(22) }),
-  ...listBoard('RW-clientas-fundadoras', 'chip Fundadoras', { chip: 6, top: P.note('star', '32 de 40 lugares de fundadora otorgados') }),
-  ...listBoard('RW-clientas-fundadoras-coordinadora', 'chip Fundadoras · coordinadora', { coord: true, chip: 6, covers: G(23) }),
+  ...listBoard('RW-clientas-fundadoras', 'chip Fundadoras', { ...FUNDADORAS, chip: 6, top: P.note('star', '32 de 40 lugares de fundadora otorgados') }),
+  ...listBoard('RW-clientas-fundadoras-coordinadora', 'chip Fundadoras · coordinadora', { ...FUNDADORAS, coord: true, chip: 6, covers: G(23) }),
   ...listBoard('RW-clientas-cuenta-cerrada', 'chip Cuenta cerrada', { chip: 7, main: closedMain() }),
   ...listBoard('RW-clientas-cuenta-cerrada-vacia', 'cuenta cerrada vacía', { chip: 7, main: closedMain({ empty: true }) }),
   ...listBoard('RW-clientas-cuenta-cerrada-sin-resultados', 'cuenta cerrada · búsqueda sin resultados', { chip: 7, q: 'Zoe', main: closedMain({ empty: true, emptyTitle: 'No se encontró ninguna exclienta.', emptyText: 'Revisa cómo escribiste el nombre, el correo o el teléfono.' }), covers: A(81) }),
@@ -159,7 +195,7 @@ module.exports = [
   ...contactBoard('RW-clientas-contactar-marcada', 'marcada', { n: 4, marked: true, over: toast('Marcaste a Julia Flores como contactada.') }),
   ...contactBoard('RW-clientas-contactar-marcar-error', 'no se pudo marcar', { top: P.note('alert', 'No pudimos marcar a Julia Flores. Inténtalo de nuevo.', { danger: true }), covers: A(102) }),
   ...contactBoard('RW-clientas-contactar-vacio', 'vacía', { n: 0, main: box(S.empty({ fig: 'side.png', title: 'Nadie para contactar por ahora.', text: 'Aquí aparecen las clientas nuevas que dejan de reservar o toman pocas clases en sus primeros 90 días.' })) }),
-  ...contactBoard('RW-clientas-contactar-error', 'error de carga', { main: box(S.error({ icon: 'alert', text: 'No pudimos cargar la lista.', retry: 'Reintentar' })), covers: A(101) }),
+  ...contactBoard('RW-clientas-contactar-error', 'error de carga', { sinDatos: true, main: box(S.error({ icon: 'alert', text: 'No pudimos cargar la lista.', retry: 'Reintentar' })), covers: A(101) }),
   // Freezes.
   ...freezeBoard('RW-clientas-congelamientos', 'por decidir vacío', { n: 0, main: box(S.empty({ fig: 'side.png', title: 'No hay solicitudes pendientes.' })), phoneReplaces: ['RW-clientas-congelamientos-420.dc.html'] }),
   ...freezeBoard('RW-clientas-congelamientos-pendiente', 'dos solicitudes', { phoneReplaces: ['RW-clientas-congelamientos-pendiente-420.dc.html'] }),
@@ -171,6 +207,11 @@ module.exports = [
   ...freezeBoard('RW-clientas-revisar-congelamiento-error', 'revisar · ya empezó', { view: { fail: 'El congelamiento ya empezó. Recházalo y pide uno desde mañana.' } }),
   ...freezeBoard('RW-clientas-revisar-congelamiento-rechazo', 'revisar · otros rechazos', { view: { fail: 'Este congelamiento ya fue decidido.' }, covers: G(30) }),
   ...freezeBoard('RW-clientas-rechazar-congelamiento', 'rechazar', { view: {}, over: dialog({ title: '¿Rechazar el congelamiento de Sofía Guzmán?', text: 'Su plan sigue corriendo esas fechas. No se puede deshacer.', actions: [act('Sí, rechazar', { kind: 'danger' }), act('Volver', { kind: 'outline' })] }) }),
+  // States of the table with no approved board: loading, as in Sueldos, and long values.
+  ...(MARCA ? [
+    ...listBoard('RW-clientas-cargando', 'cargando', { only: 'laptop', noStats: true, sub: ' ', filters: FILTERS.map((f) => f.replace(/ · \d+/, '')), main: [W.skelList(6)] }),
+    ...listBoard('RW-clientas-textos-largos', 'textos largos', { only: 'laptop', rows: LARGOS }),
+  ] : []),
   // «Avísame» (338b) and the phone that cannot be used (finding 74).
   ...(MARCA ? [
     ...listBoard('RW-clientas-avisame', 'chip Avísame', { avisame: true, ...ANTES, top: P.note('info', '3 clientas pidieron que les avisemos cuando empiece la preventa. Les llega una notificación cuando hagas visibles los planes.'),

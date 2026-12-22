@@ -388,7 +388,11 @@ No board draws hover or keyboard focus. When built, the background and the ring 
 
 **Sample data.** Dates, counts and names that contradicted each other were corrected. One remains: the summary of `RW-sueldos-por-periodo` is the approved board of 339 and its totals are not those of `RW-sueldos-personal`.
 
-**Open questions.** (1) The computer's client list: the approved boards draw rows, while today's web has a table that also shows contact, founder number, who invited her and her last class. Recommended: keep today's table, in the new look. (2) «Para contactar»: «seguimiento de sus primeros 90 días» went away with P4, but it says who is on the list. Recommended: keep it.
+**The client list on the computer.** The owner on 2026-12-22: «sí, que la lista muestre todo como hoy». The list is a table with the eight columns of `client-columns.tsx`, in its order and with its words: Clienta (with her Fundadora number), Contacto, Plan, Le quedan, Vence, Última clase, Invitada por, Estado. «Avísame» adds «Pidió aviso el…» and «Sin celular». A plan that ends within 3 days has its date in the filled tag, as the code does. There are no sort icons, because the web does not sort this list. «Cuenta cerrada» has the columns of `closed-account-columns.tsx`. Two boards are new, only for the computer: `RW-clientas-cargando` and `RW-clientas-textos-largos`. The phone does not change.
+
+**The phrase of «Para contactar».** The owner on 2026-12-22 keeps «5 clientas · seguimiento de sus primeros 90 días», on both sizes, in every state that has loaded its data.
+
+**To decide before the code.** With a client's file open, the boards show the list as rows with the file beside it; today's web opens the file over the darkened table. The boards were not changed. Recommended: the boards, as Pagos and Sueldos do. The figure «Por vencer» says «en los próximos 7 días» on the boards, and the rows with a file open and the phone tag plans up to 7 days ahead; the backend counts 3 days (`client-directory-filter.ts`). Recommended: «en los próximos 3 días», and the tag on the same plans the filter shows.
 
 ## Unchanged
 
