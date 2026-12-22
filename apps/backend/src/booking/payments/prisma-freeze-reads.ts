@@ -121,11 +121,11 @@ const toReview = (
     row.state === FreezeState.REFUSED || row.state === FreezeState.WITHDRAWN
       ? null
       : addCivil(before, days);
-  // A withdrawn request was decided by the Client herself, not by staff.
+  // The Client withdraws her own request; a health pause or a voided sale
+  // takes one off by the staff member who did that.
   const decidedByName =
-    row.state === FreezeState.WITHDRAWN
-      ? row.client.name
-      : (row.decidedByAccount?.staffMember?.name ?? null);
+    row.decidedByAccount?.staffMember?.name ??
+    (row.state === FreezeState.WITHDRAWN ? row.client.name : null);
   return {
     id: row.id,
     kind: 'freeze' as const,

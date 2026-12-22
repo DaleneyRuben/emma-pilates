@@ -1,6 +1,6 @@
 import type { Prisma } from '../../generated/prisma/client';
+import { FreezeState } from '../../generated/prisma/client';
 import type { FreezeMoveFact } from './later-plans';
-import { lostFreezes, type StoredHealthPause } from './stored-health-pause';
 
 type Transaction = Prisma.TransactionClient;
 
@@ -31,21 +31,26 @@ export const loadFreezeMoves = async (
   });
 
 /**
- * A plan or a sale sold once the pause had taken days off a Freeze was given
- * its start without them, so it follows the paused plan both ways and no date
- * holds it: with fewer paused days it starts before the day it was sold for.
+ * A plan or a sale sold while a health pause had days of a Freeze taken off
+ * was given its start without them, so it follows the paused plan both ways,
+ * also once that Freeze came back, and no date holds it: it may start before
+ * the day it was sold for.
  */
-export const soldWithoutLostFreezes = (
-  current: StoredHealthPause | null,
+export const loadSoldWithoutFreeze = async (
+  transaction: Transaction,
+  clientId: string,
   sold: readonly { id: string; soldAt: Date }[],
-): FreezeMoveFact[] => {
-  if (current === null) return [];
-  const lost = new Set(lostFreezes(current));
-  return current.freezeEffects
-    .filter((effect) => lost.has(effect.freezeId))
-    .flatMap(({ freezeId, createdAt }) =>
-      sold
-        .filter(({ soldAt }) => soldAt >= createdAt)
-        .map(({ id }) => ({ freezeId, targetId: id, days: Infinity })),
-    );
+): Promise<FreezeMoveFact[]> => {
+  const effects = await transaction.healthPauseFreezeEffect.findMany({
+    where: { freeze: { clientId }, stateBefore: FreezeState.APPROVED },
+    select: { freezeId: true, createdAt: true, restoredAt: true },
+  });
+  return effects.flatMap(({ freezeId, createdAt, restoredAt }) =>
+    sold
+      .filter(
+        ({ soldAt }) =>
+          soldAt >= createdAt && (restoredAt === null || soldAt <= restoredAt),
+      )
+      .map(({ id }) => ({ freezeId, targetId: id, days: Infinity })),
+  );
 };

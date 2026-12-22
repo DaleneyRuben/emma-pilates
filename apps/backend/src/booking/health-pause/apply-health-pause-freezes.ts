@@ -30,7 +30,10 @@ export const recordFreezeAudit = async (
   transaction: Transaction,
   freeze: { id: string; subscriptionId: string },
   actionCode: 'freeze.withdrawn' | 'freeze.shortened' | 'freeze.restored',
-  input: Pick<Input, 'pauseId' | 'audit' | 'now'>,
+  input: Pick<Input, 'pauseId' | 'audit' | 'now'> & {
+    /** The plan's end without the days taken off, for the history. */
+    planEndsOn?: Date;
+  },
 ): Promise<string> => {
   const id = randomUUID();
   await transaction.auditRecord.create({
@@ -46,7 +49,12 @@ export const recordFreezeAudit = async (
       targetId: freeze.id,
       correlationId: input.pauseId,
       occurredAt: input.now,
-      metadata: { subscriptionId: freeze.subscriptionId },
+      metadata: {
+        subscriptionId: freeze.subscriptionId,
+        ...(input.planEndsOn === undefined
+          ? {}
+          : { planEndsOn: input.planEndsOn.toISOString().slice(0, 10) }),
+      },
     },
   });
   return id;
@@ -145,6 +153,15 @@ const restore = async (
   effect: StoredHealthPause['freezeEffects'][number],
   input: Input,
 ): Promise<void> => {
+  // The history reads the approval's own record again.
+  const approval =
+    effect.effect === 'withdrawn'
+      ? await transaction.auditRecord.findFirst({
+          where: { actionCode: 'freeze.approved', targetId: effect.freezeId },
+          orderBy: { occurredAt: 'desc' },
+          select: { id: true },
+        })
+      : null;
   await transaction.freeze.update({
     where: { id: effect.freezeId },
     data: {
@@ -154,6 +171,7 @@ const restore = async (
             state: effect.stateBefore,
             decidedByAccountId: effect.decidedByAccountIdBefore,
             decidedAt: effect.decidedAtBefore,
+            auditRecordId: approval?.id ?? null,
           }
         : {}),
     },

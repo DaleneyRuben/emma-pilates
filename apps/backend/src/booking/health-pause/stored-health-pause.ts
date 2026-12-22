@@ -32,7 +32,6 @@ const pauseSelect = {
     select: {
       id: true,
       freezeId: true,
-      createdAt: true,
       effect: true,
       stateBefore: true,
       endsOnBefore: true,

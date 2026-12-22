@@ -109,13 +109,14 @@ export const createSubscriptionReminderJob = (
 
         return candidates
           .map((candidate) => {
-            // Reminded of an end that a Freeze approved later moved.
+            // With a Freeze the key says which end it was, so an approval
+            // after a reminder sends one more. One already sent after an old
+            // approval, without that key, is not repeated.
             const reminded = sentAt.get(expiryReminderKey(candidate));
-            return reminded !== undefined &&
-              candidate.frozenAt !== null &&
-              candidate.frozenAt > reminded
-              ? forNewEnd(candidate)
-              : candidate;
+            return candidate.frozenAt === null ||
+              (reminded !== undefined && reminded >= candidate.frozenAt)
+              ? candidate
+              : forNewEnd(candidate);
           })
           .filter((candidate) => !sentAt.has(expiryReminderKey(candidate)));
       },

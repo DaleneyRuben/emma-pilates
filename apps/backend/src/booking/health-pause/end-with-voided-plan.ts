@@ -57,7 +57,8 @@ const withoutTheRest = (
 /**
  * A voided sale ends its plan, and the pause goes with it, or it would keep
  * her from booking with a new one. Called while the plan still counts, so the
- * plans and sales after it come back too. The void tells her.
+ * plans and sales after it come back too. The void tells her. Answers whether
+ * there was any.
  */
 export const endHealthPausesOfVoidedPlan = async (
   transaction: Transaction,
@@ -68,7 +69,7 @@ export const endHealthPausesOfVoidedPlan = async (
     actor: AuditActor;
     now: Date;
   },
-): Promise<void> => {
+): Promise<boolean> => {
   const { clientId, subscriptionId, actor, now } = input;
   const today = boliviaDate(now);
   const yesterday = addCivilDays(today, -1);
@@ -86,20 +87,6 @@ export const endHealthPausesOfVoidedPlan = async (
       current,
     });
     const { planDates, sales } = withoutTheRest(loaded, current, yesterday);
-    // Pauses of the voided plan go with it; one on a plan after it would be
-    // left on days that plan no longer has.
-    const ofOtherPlans = loaded.facts.otherPauses.filter(
-      (pause) => pause.subscriptionId !== subscriptionId,
-    );
-    if (
-      leavesPauseOutside(
-        ofOtherPlans,
-        planDates,
-        loaded.stored.get(subscriptionId)!.startsOn,
-      )
-    ) {
-      throw new HealthPauseError('health_pause_other_outside_plan');
-    }
     const started = current.startsOn < today;
     await transaction.healthPause.update({
       where: { id },
@@ -170,5 +157,33 @@ export const endHealthPausesOfVoidedPlan = async (
         { now: () => now, recordNotification },
       );
     }
+  }
+  return live.length > 0;
+};
+
+/**
+ * Once everything came back: a pause on a plan after the voided one must not
+ * be left on days that plan no longer has. The voided plan's own go with it.
+ */
+export const refusePausesLeftOutside = async (
+  transaction: Transaction,
+  input: { clientId: string; subscriptionId: string; now: Date },
+): Promise<void> => {
+  const { facts, stored } = await loadHealthPauseFacts(transaction, {
+    clientId: input.clientId,
+    since: boliviaDate(input.now),
+    now: input.now,
+    current: null,
+  });
+  if (
+    leavesPauseOutside(
+      facts.otherPauses.filter(
+        (pause) => pause.subscriptionId !== input.subscriptionId,
+      ),
+      stored,
+      stored.get(input.subscriptionId)!.startsOn,
+    )
+  ) {
+    throw new HealthPauseError('health_pause_other_outside_plan');
   }
 };

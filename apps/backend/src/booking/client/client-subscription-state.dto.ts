@@ -16,14 +16,14 @@ export class ClientFreezeDto {
   @ApiPropertyOptional({
     format: 'date',
     description:
-      'Only approved: where her next plan started before this Freeze moved it. Absent when it moved none, or that plan has changed since (1.7.0)',
+      'Where her next plan starts without this Freeze. Requested: today. Approved: before the approval moved it; absent when it moved none or that plan has changed since. Never for a refused, a withdrawn or a health one (1.7.0)',
   })
   nextPlanStartsOn?: string;
 
   @ApiPropertyOptional({
     format: 'date',
     description:
-      'Where that plan starts now, the same as queuedPlanStartsOn. Travels with nextPlanStartsOn (1.7.0)',
+      'Where that plan starts with this Freeze. Requested: if it is approved. Approved: today. Travels with nextPlanStartsOn (1.7.0)',
   })
   nextPlanStartsOnAfter?: string;
 }
