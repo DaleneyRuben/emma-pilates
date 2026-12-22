@@ -292,8 +292,8 @@ describe("Horario (v2 HOR boards)", () => {
   });
 
   // Board E-H03 (`semanaCon`, audit E23): with Branches to pick, the Branch
-  // and the days share one white card; with one, the days stand on the ground.
-  it("sets the Branch and the days in one white card when there are several", async () => {
+  // and the days share one closed card (344u); with one, the days stand on the ground.
+  it("sets the Branch and the days in one closed card when there are several", async () => {
     const several = {
       ...coordinator,
       branches: [
@@ -303,11 +303,17 @@ describe("Horario (v2 HOR boards)", () => {
     };
     const screen = await openSchedule("coordinator", several);
 
-    expect(screen.getByTestId("schedule-week")).toHaveStyle({ backgroundColor: "transparent" });
+    expect(screen.getByTestId("schedule-week")).toHaveStyle({
+      backgroundColor: "#FFFDFA",
+      borderRadius: 20,
+      paddingHorizontal: 12,
+    });
+    expect(screen.getByTestId("schedule-actions")).toHaveStyle({ borderBottomWidth: 0 });
     await cleanup();
     clearMobileQueryCache();
     const single = await openSchedule("coordinator", coordinator);
     expect(single.getByTestId("schedule-week")).not.toHaveStyle({ backgroundColor: "#FFFDFA" });
+    expect(single.getByTestId("schedule-actions")).toHaveStyle({ borderBottomWidth: 1 });
   });
 
   // E-H12T (decision 7): on a tablet the chosen class stands beside the day as

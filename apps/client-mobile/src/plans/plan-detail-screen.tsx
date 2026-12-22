@@ -10,6 +10,7 @@ import {
 import {
   addCivilDays,
   boliviaCivilDate,
+  FadeScrollView,
   NoticeRow,
   PrimaryButton,
   QueryFailure,
@@ -27,7 +28,7 @@ import { useNavigation } from "@react-navigation/native";
 import { useQueryClient } from "@tanstack/react-query";
 import { randomUUID } from "expo-crypto";
 import { useState } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { holdsPaidPlan } from "../booking/booked-subscription";
 import { useBackLabel } from "../ui/back-label";
@@ -180,7 +181,7 @@ export function PlanDetailScreen({ route }: { route: { params: { planId: string 
         onBack={() => navigation.goBack()}
         title={detail.name}
       />
-      <ScrollView contentContainerStyle={styles.content}>
+      <FadeScrollView contentContainerStyle={styles.content}>
         {/* 09T: what it includes beside the start and the breakdown. */}
         <TabletColumns
           left={
@@ -234,12 +235,12 @@ export function PlanDetailScreen({ route }: { route: { params: { planId: string 
             />
           </TabletColumn>
         </View>
-      </ScrollView>
+      </FadeScrollView>
     </Screen>
   );
 }
 
-/** A quiet rule under the start dates (redesign C09g, kit `regla`): a white card. */
+/** A quiet rule under the start dates (redesign C09g, kit `regla`), between lines. */
 function Rule({ text }: { text: string }) {
   return (
     <View style={styles.rule}>
@@ -252,6 +253,6 @@ const styles = StyleSheet.create({
   content: { gap: spacing.sm, paddingBottom: spacing.lg },
   // «pie-de-accion»: 2 pt more above the line than the page's gap.
   footer: { marginTop: spacing.xxs },
-  rule: { ...surfaces.card, paddingHorizontal: spacing.mdLg, paddingVertical: spacing.md },
+  rule: { ...surfaces.card, paddingVertical: spacing.md },
   screen: { gap: spacing.lg },
 });

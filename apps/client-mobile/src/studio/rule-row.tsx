@@ -31,12 +31,11 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     width: 40,
   },
-  // The boards' «fila»: gap 10, padding 10/12, the text from the disc's top.
+  // The boards' «fila»: gap 10, padding 10/0 (344u), the text from the disc's top.
   row: {
     alignItems: "flex-start",
     flexDirection: "row",
     gap: spacing.smLg,
-    paddingHorizontal: spacing.md,
     paddingVertical: spacing.smLg,
   },
   text: { flex: 1, gap: 2, paddingTop: 2 },

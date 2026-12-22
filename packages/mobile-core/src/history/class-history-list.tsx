@@ -9,7 +9,7 @@ import { illustrationAspect, illustrations } from "../ui/illustrations";
 import { SectionTitle } from "../ui/section-title";
 import { TabletGrid, useWideScreen } from "../ui/tablet-layout";
 import { Text } from "../ui/text";
-import { brand, colors, spacing, surfaces } from "../ui/tokens";
+import { brand, colors, figureOnRose, spacing, surfaces } from "../ui/tokens";
 import { absentLabel, AbsentPill } from "./absent-pill";
 import {
   groupClassHistoryByMonth,
@@ -137,7 +137,7 @@ const styles = StyleSheet.create({
   body: { flex: 1, gap: 1, minWidth: 0 },
   // 07T: a class card is padded 12 all round.
   // 344q: a card in the tablet grid is closed, like the plan card.
-  card: { ...surfaces.outlined, flex: 1, paddingVertical: spacing.md },
+  card: { ...surfaces.outlined, flex: 1, padding: spacing.md },
   content: { gap: spacing.md, paddingBottom: spacing.xxl },
   group: { ...surfaces.card, overflow: "hidden" },
   row: {
@@ -145,13 +145,12 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: spacing.smLg,
     minHeight: 48,
-    paddingHorizontal: spacing.md,
     paddingVertical: spacing.smLg,
   },
   ruled: { borderBottomColor: colors.hairline, borderBottomWidth: 1 },
   figure: {
     height: 150 / illustrationAspect.cobra,
-    opacity: 0.9,
+    ...figureOnRose,
     position: "absolute",
     right: -34,
     top: 2,
@@ -177,7 +176,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: spacing.md,
     justifyContent: "space-between",
-    paddingHorizontal: spacing.lgXl,
     paddingVertical: spacing.mdLg,
   },
   wideSummary: { paddingHorizontal: spacing.xl },

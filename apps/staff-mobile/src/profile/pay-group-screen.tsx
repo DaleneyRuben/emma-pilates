@@ -3,6 +3,7 @@ import type { PayStatementDto } from "@pilates/api-contracts";
 import {
   ClassList,
   ClassRow,
+  joinedCard,
   Screen,
   ScreenHeader,
   spacing,
@@ -39,9 +40,9 @@ function undatedNote(line: UndatedPayLine): string | null {
   return [line.note, times].filter((part) => part !== null).join(" · ") || null;
 }
 
-function UndatedRows({ lines }: { lines: UndatedPayLine[] }) {
+function UndatedRows({ joined, lines }: { joined: boolean; lines: UndatedPayLine[] }) {
   return (
-    <RowCard>
+    <RowCard style={joined && joinedCard(spacing.sm)}>
       {lines.map((line, index) => (
         // Lines have no identity of their own; their order is the statement's.
         <View key={index} style={styles.row}>
@@ -99,7 +100,7 @@ function groupView(statement: PayStatementDto, key: PayGroupKey) {
 }
 
 // E2 C (E-M07): one concept of a statement by day. The band carries the
-// period, the concept and its summary; each day is a white strip with its
+// period, the concept and its summary; each day is a strip with its
 // count and sum over its class rows (hour, type, Branch and amount).
 export function PayGroupScreen({ route }: { route: { params: PayGroupParams } }) {
   const navigation = useNavigation();
@@ -135,9 +136,12 @@ export function PayGroupScreen({ route }: { route: { params: PayGroupParams } })
                 refreshControl={pay.refreshControl}
                 style={bodyScroll.scroll}
               >
-                {days.map((day) => (
-                  <View key={day.title} style={styles.day}>
-                    <View style={styles.dayStrip}>
+                {days.map((day, index) => (
+                  <View key={day.title} style={index > 0 && styles.joined}>
+                    <View
+                      style={[styles.dayStrip, index > 0 && styles.joinedStrip]}
+                      testID="pay-day-strip"
+                    >
                       <CardLabel end={`${day.lines.length} · ${formatMoney(day.centavos)}`}>
                         {day.title}
                       </CardLabel>
@@ -149,7 +153,9 @@ export function PayGroupScreen({ route }: { route: { params: PayGroupParams } })
                     </ClassList>
                   </View>
                 ))}
-                {undated.length === 0 ? null : <UndatedRows lines={undated} />}
+                {undated.length === 0 ? null : (
+                  <UndatedRows joined={days.length > 0} lines={undated} />
+                )}
               </FootColumnScrollView>
             </FootColumn>
           </Screen>
@@ -162,15 +168,16 @@ export function PayGroupScreen({ route }: { route: { params: PayGroupParams } })
 const styles = StyleSheet.create({
   body: { flex: 1 },
   content: { gap: spacing.sm },
-  day: { gap: spacing.sm },
-  // E-M07: the day's heading is a white strip of its own.
-  dayStrip: { ...surfaces.card, paddingHorizontal: spacing.lg, paddingVertical: spacing.md },
+  // E-M07 (344u): one line between the heading, its classes and the next day:
+  // the classes draw the one under the heading and the one over the next.
+  dayStrip: { ...surfaces.card, borderBottomWidth: 0, paddingVertical: spacing.md },
+  joined: { marginTop: -spacing.sm },
+  joinedStrip: { borderTopWidth: 0 },
   row: {
     alignItems: "center",
     flexDirection: "row",
     gap: spacing.md,
     minHeight: 60,
-    paddingHorizontal: spacing.lg,
     paddingVertical: spacing.md,
   },
   rowBody: { flex: 1, gap: 2 },

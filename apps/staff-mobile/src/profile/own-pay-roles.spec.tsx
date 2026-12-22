@@ -90,6 +90,8 @@ describe("Mis pagos for every paid Role", () => {
     const summary = within(await waitFor(() => screen.getByTestId("pay-summary")));
     expect(summary.getByText("Bs 3.780")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: /^Pago de octubre,/ })).toBeOnTheScreen();
+    // E-M02 (344u): her QR shares the line of the list over it.
+    expect(screen.getByTestId("pay-qr-group")).toHaveStyle({ borderTopWidth: 0, marginTop: -10 });
     await fireEvent.press(
       // Owner, 2026-11-28: a saved QR says nothing at the end of the row.
       await waitFor(() => screen.getByRole("button", { name: "Mi QR de cobro" })),

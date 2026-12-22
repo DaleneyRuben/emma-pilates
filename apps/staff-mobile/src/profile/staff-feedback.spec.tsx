@@ -53,14 +53,14 @@ describe("Staff «Envíanos tu opinión»", () => {
     await waitFor(() => {
       expect(screen.getByText("¡Gracias por tu comentario!")).toBeOnTheScreen();
     });
-    // Board E-F12: the thanks in the white resultado card, the check on a
+    // Board E-F12: the thanks around its button, with no lines (344u), the check on a
     // 64 pt rosa 100 disc.
     expect(screen.getByTestId("feedback-thanks")).toHaveStyle({
       backgroundColor: "transparent",
       borderColor: "#DABDB8",
-      paddingBottom: 20,
-      paddingHorizontal: 18,
-      paddingTop: 24,
+      borderBottomWidth: 0,
+      borderTopWidth: 0,
+      paddingHorizontal: 0,
     });
     expect(screen.getByTestId("state-screen-disc", { includeHiddenElements: true })).toHaveStyle({
       backgroundColor: "#EFE1DD",

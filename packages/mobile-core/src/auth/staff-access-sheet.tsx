@@ -33,7 +33,7 @@ export function StaffAccessSheet({
   const logoWidth = tablet ? 300 : 250;
   return (
     <Screen decoration="rama" edges={sheetEdges} style={styles.screen}>
-      <FormScrollView contentContainerStyle={styles.content}>
+      <FormScrollView contentContainerStyle={styles.content} fade={false}>
         <View style={styles.hero}>
           <BrandLogoImage width={logoWidth} />
         </View>

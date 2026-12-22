@@ -24,7 +24,7 @@ type TextButtonProps = {
    */
   tone?: "destructivo" | "ink" | "onDark" | "onRose";
   /** A › after the words, as «Editar código ›» on a rose card (344p). */
-  trailingChevron?: boolean;
+  trailingChevron?: boolean | "flush";
 };
 
 // 1.7.0 (344j): a link on Marfil is Rosa profundo; on a rose card, rosa cacao.
@@ -73,7 +73,12 @@ export function TextButton({
         {reason ?? label}
       </Text>
       {trailingChevron && !disabled ? (
-        <Chevron size={16} strokeWidth={1.7} tone={tone === "ink" ? "link" : "onRose"} />
+        <Chevron
+          flush={trailingChevron === "flush"}
+          size={16}
+          strokeWidth={1.7}
+          tone={tone === "ink" ? "link" : "onRose"}
+        />
       ) : null}
     </Pressable>
   );

@@ -173,6 +173,7 @@ export function PendingInvitationCard({
   return (
     <View style={styles.block}>
       <StateCard
+        fields={editingEmail}
         icon="clock"
         note={activationNote(pending.activationExpiresAt)}
         testID="pending-card"
@@ -268,5 +269,5 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     width: 40,
   },
-  pendingCard: { ...surfaces.card, padding: spacing.lg },
+  pendingCard: surfaces.controls,
 });

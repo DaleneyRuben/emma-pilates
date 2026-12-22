@@ -63,7 +63,10 @@ async function openProfile(role: Role, { biometrics = true } = {}) {
   // CI's loaded two-core runner it fired after a spec's last assertion,
   // outside act, and failed the spec. The timer is already set by now, so a
   // longer wait inside act lets it land there.
-  await act(() => new Promise((resolve) => setTimeout(resolve, 64)));
+  // The Assistant starts on Hoy, whose search settles its text in a 250 ms
+  // timer set when it mounts; under load it fired after the last assertion too.
+  const settle = role === "assistant" ? 300 : 64;
+  await act(() => new Promise((resolve) => setTimeout(resolve, settle)));
   return screen;
 }
 

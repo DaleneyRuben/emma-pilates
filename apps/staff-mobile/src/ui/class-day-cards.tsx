@@ -45,12 +45,20 @@ export function ClassDayCards({
         </RowCard>
       ) : null}
       {showCancelled ? (
-        <RowCard label={labelOn === "cancelled" ? label : undefined} testID={cancelledListTestID}>
+        <RowCard
+          joined={labelOn !== "cancelled"}
+          label={labelOn === "cancelled" ? label : undefined}
+          testID={cancelledListTestID}
+        >
           {cancelledRows}
         </RowCard>
       ) : null}
       {count === 0 ? null : (
-        <RowCard label={labelOn === "fold" ? label : undefined} testID={foldTestID}>
+        <RowCard
+          joined={labelOn !== "fold"}
+          label={labelOn === "fold" ? label : undefined}
+          testID={foldTestID}
+        >
           <Pressable
             accessibilityLabel={`${summary}, ${open ? "Ocultar" : "Ver"}`}
             accessibilityRole="button"
@@ -75,7 +83,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: spacing.md,
     minHeight: 64,
-    paddingHorizontal: spacing.lg,
     paddingVertical: spacing.md,
   },
   pressed: { opacity: 0.7 },

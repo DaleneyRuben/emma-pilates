@@ -27,7 +27,7 @@ export function StudioQrCard() {
     retry: false,
   });
   return (
-    <View style={styles.card}>
+    <View style={styles.card} testID="studio-qr-card">
       <View
         accessibilityLabel="QR del estudio para transferir"
         accessibilityRole="image"
@@ -74,7 +74,7 @@ export function FrontDeskReceiptCard({
   };
   if (uploading !== null) {
     return (
-      <View style={styles.uploading}>
+      <View style={styles.underQr}>
         {"preparing" in uploading ? (
           <ReceiptUploadingRow
             softDisc
@@ -118,14 +118,19 @@ export function FrontDeskReceiptCard({
     );
   }
   return (
-    <View style={styles.receipt} testID="front-desk-receipt">
+    <View style={[styles.underQr, styles.receipt]} testID="front-desk-receipt">
       <View style={styles.disc}>
         <Glyph color={colors.text} name="check" size={22} strokeWidth={1.6} />
       </View>
       <Text style={styles.body} variant="titulo-fila">
         Comprobante listo
       </Text>
-      <TextButton label="Cambiar" onPress={() => setChanging(true)} testID="front-desk-change" />
+      <TextButton
+        label="Cambiar"
+        onPress={() => setChanging(true)}
+        style={styles.change}
+        testID="front-desk-change"
+      />
     </View>
   );
 }
@@ -162,9 +167,10 @@ const styles = StyleSheet.create({
     alignItems: "center",
     flexDirection: "row",
     gap: spacing.mdLg,
-    padding: spacing.lg,
+    paddingVertical: spacing.mdLg,
   },
-  choice: { ...surfaces.card, gap: spacing.md, padding: spacing.lg },
+  change: { paddingRight: 0 },
+  choice: { ...surfaces.controls, gap: spacing.md },
   // FIX-089: the icon stands alone, with no tinted disc behind it.
   disc: { alignItems: "center", width: 24 },
   head: { alignItems: "center", flexDirection: "row", gap: spacing.md },
@@ -182,13 +188,10 @@ const styles = StyleSheet.create({
     width: 132,
   },
   receipt: {
-    ...surfaces.card,
     alignItems: "center",
     flexDirection: "row",
     gap: spacing.md,
-    paddingLeft: spacing.lg,
-    paddingRight: spacing.sm,
-    paddingVertical: spacing.md,
+    paddingVertical: spacing.smLg,
   },
   pressed: { opacity: 0.85 },
   // FIX-089: the secondary button, white with a 600 outline.
@@ -205,5 +208,6 @@ const styles = StyleSheet.create({
   },
   sourceLabel: { textAlign: "center" },
   sources: { flexDirection: "row", gap: spacing.smLg },
-  uploading: { ...surfaces.card, overflow: "hidden" },
+  // E-P05c–E-P05e: right under the QR's line, with none of its own (344u).
+  underQr: { marginTop: -spacing.smLg },
 });

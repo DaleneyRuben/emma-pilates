@@ -10,6 +10,7 @@ import {
 import {
   ClassList,
   ClassThumb,
+  FadeScrollView,
   formatStartTime,
   illustrations,
   NoticeRow,
@@ -30,7 +31,7 @@ import { useNavigation } from "@react-navigation/native";
 import { useQuery } from "@tanstack/react-query";
 import { randomUUID } from "expo-crypto";
 import { useRef, useState } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { useClientFetcher } from "../client-fetcher";
 import { useBackLabel } from "../ui/back-label";
@@ -162,7 +163,7 @@ export function RescheduleScreen({
         onBack={() => navigation.goBack()}
         title="Reprogramar clase"
       />
-      <ScrollView contentContainerStyle={styles.content}>
+      <FadeScrollView contentContainerStyle={styles.content}>
         {/* 06T: the booking on a 300 pt column, today's other classes beside it. */}
         <TabletColumns
           left={
@@ -250,7 +251,7 @@ export function RescheduleScreen({
             </View>
           ) : null}
         </TabletColumn>
-      </ScrollView>
+      </FadeScrollView>
     </Screen>
   );
 }
@@ -264,7 +265,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: spacing.smLg,
     minHeight: 48,
-    paddingHorizontal: spacing.md,
     paddingVertical: spacing.smLg,
   },
   replaced: { marginTop: spacing.xs },

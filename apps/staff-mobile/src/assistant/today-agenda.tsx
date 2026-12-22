@@ -129,7 +129,7 @@ export function TodayAgenda({ branchId, pending }: { branchId: string; pending: 
 
 const styles = StyleSheet.create({
   agenda: { gap: spacing.md },
-  // E-S02: the quiet sentence is `cuerpo` on its own white card, never Lora.
+  // E-S02: the quiet sentence is `cuerpo` between its own lines, never Lora.
   empty: { textAlign: "center" },
-  emptyCard: { ...surfaces.card, paddingHorizontal: spacing.xlSm, paddingVertical: spacing.xl },
+  emptyCard: { ...surfaces.card, paddingVertical: spacing.xl },
 });

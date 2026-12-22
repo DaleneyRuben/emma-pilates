@@ -53,7 +53,7 @@ export function OtherPayments({
             >
               <ReceiptThumbnail url={receiptUrl} />
               <PaymentText payment={payment} />
-              <Chevron size={16} strokeWidth={1.5} tone="muted" />
+              <Chevron flush size={16} strokeWidth={1.5} tone="muted" />
             </Pressable>
           );
         })}
@@ -74,7 +74,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: spacing.md,
     minHeight: 68,
-    paddingHorizontal: spacing.lg,
     paddingVertical: spacing.md,
   },
 });

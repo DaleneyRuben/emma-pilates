@@ -186,7 +186,7 @@ function ReviewedRow({
 }
 
 const styles = StyleSheet.create({
-  empty: { ...surfaces.card, paddingHorizontal: spacing.lg, paddingVertical: spacing.mdLg },
+  empty: { ...surfaces.card, paddingVertical: spacing.mdLg },
   // Board A: a rejected payment's disc is white with a 1.5 rosa 400 rule.
   trailing: { alignItems: "flex-end", gap: spacing.xs },
   rejectedFace: {

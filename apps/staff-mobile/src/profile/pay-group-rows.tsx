@@ -7,7 +7,7 @@ import { RowCard } from "../ui/card-pieces";
 import type { PayGroup, PayGroupKey } from "./pay-groups";
 
 /**
- * E2 B (E-M06): the proportions bar, then one white card with a row per
+ * E2 B (E-M06): the proportions bar, then one block with a row per
  * concept, its dot, count and sum; tapping a row opens that concept by day.
  * E-M06: no hint under them.
  */
@@ -74,7 +74,7 @@ export function PayGroupRows({
               <Text tone={ink} variant="cifra">
                 {formatMoney(group.centavos)}
               </Text>
-              {selected ? null : <Chevron size={16} strokeWidth={1.5} tone="muted" />}
+              {selected ? null : <Chevron flush size={16} strokeWidth={1.5} tone="muted" />}
             </Pressable>
           );
         })}
@@ -89,16 +89,15 @@ const styles = StyleSheet.create({
   dot: { borderRadius: 4, height: 8, width: 8 },
   pressed: { backgroundColor: colors.surfaceSubtle },
   // On the rosa profundo row a white ring keeps a rosa profundo dot visible.
-  ringedDot: { borderColor: colors.onEmphasis, borderWidth: 1.5 },
+  ringedDot: { borderColor: colors.white, borderWidth: 1.5 },
   row: {
     alignItems: "center",
     flexDirection: "row",
     gap: spacing.md,
     minHeight: 64,
-    paddingLeft: spacing.lg,
-    paddingRight: spacing.md,
     paddingVertical: spacing.md,
   },
   section: { gap: spacing.smLg },
-  selected: { backgroundColor: colors.primary },
+  // Filled, the row keeps its words 16 pt inside.
+  selected: { backgroundColor: colors.primary, paddingHorizontal: spacing.lg },
 });

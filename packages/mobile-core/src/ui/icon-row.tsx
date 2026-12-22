@@ -57,7 +57,7 @@ export function IconRow({
           {value}
         </Text>
       )}
-      {chevron && !error ? <Chevron size={16} strokeWidth={1.5} tone="muted" /> : null}
+      {chevron && !error ? <Chevron flush size={16} strokeWidth={1.5} tone="muted" /> : null}
     </>
   );
   if (onPress === undefined) {
@@ -115,8 +115,7 @@ const styles = StyleSheet.create({
     width: 40,
   },
   group: { ...surfaces.card, overflow: "hidden" },
-  // 16 side padding + 18 glyph + 12 gap.
-  hairline: { backgroundColor: colors.hairline, height: 1, marginLeft: 46 },
+  hairline: { backgroundColor: colors.hairline, height: 1 },
   // The label keeps its width; a long value wraps under itself instead.
   label: { flexGrow: 1, flexShrink: 0 },
   // Without a value the label is the row's note: it wraps instead of running off.
@@ -127,7 +126,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: spacing.md,
     minHeight: 56,
-    paddingHorizontal: spacing.lg,
     paddingVertical: spacing.sm,
   },
   value: { flexShrink: 1, textAlign: "right" },

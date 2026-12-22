@@ -43,7 +43,7 @@ import { loadReceiptUpload } from "./load-receipt-upload";
 import { PaymentChargeBlock } from "./payment-charge-block";
 import { PaymentDone } from "./payment-done";
 import { PaymentMethodOptions, type PaymentMethod } from "./payment-method-options";
-import { PaymentStartDays } from "./payment-start-days";
+import { PaymentStartDays, usePaymentStartDays } from "./payment-start-days";
 import { refreshClientAfterSale } from "./refresh-client-after-sale";
 
 type ConfirmNavigation = {
@@ -115,6 +115,7 @@ export function ConfirmCashPaymentScreen({
       lastInvoice.data?.status === 200 ? (lastInvoice.data.data.invoiceData ?? null) : null,
     );
   const invoiceData = invoiceDataPayload(invoice);
+  const hasDays = usePaymentStartDays(renewalStartsOn);
   const start = renewalStartsOn === undefined ? startsOn : nextStart;
   const amount = formatMoney(quote.priceCentavos);
 
@@ -304,7 +305,7 @@ export function ConfirmCashPaymentScreen({
                   today={today}
                 />
                 {/* PAY-007: cash and QR alike (owner, 2026-11-28). */}
-                <InvoiceSwitch onChange={setInvoiceEdit} value={invoice} />
+                <InvoiceSwitch onChange={setInvoiceEdit} underDays={hasDays} value={invoice} />
                 <BranchCard
                   label={cash ? "Sucursal donde recibes el efectivo" : "Sucursal de la venta"}
                   onSelect={branches.select}

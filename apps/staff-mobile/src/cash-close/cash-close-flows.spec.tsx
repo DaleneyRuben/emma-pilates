@@ -255,6 +255,12 @@ describe("Cerrar caja (S25)", () => {
       height: 64,
       paddingHorizontal: 20,
     });
+    // E-S05b: a typed count takes the 2 pt Plomo outline.
+    await fireEvent.changeText(screen.getByLabelText("¿Cuánto efectivo hay en la caja?"), "850");
+    expect(screen.getByTestId("cash-close-amount")).toHaveStyle({
+      borderColor: "#4A4A4A",
+      borderWidth: 2,
+    });
   });
 
   // FIX-083 (Cerrar caja pick C): a day without cash closes in zero, calmly.

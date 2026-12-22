@@ -1,6 +1,7 @@
 import { render, within } from "@testing-library/react-native";
 import type { ReactElement } from "react";
 
+import { expectBetweenLines, expectButtonBlock } from "../block-test-support";
 import { FreezePlanLoading, SubscriptionLoading } from "./subscription-loading";
 
 const hidden = { includeHiddenElements: true };
@@ -20,6 +21,14 @@ describe("Mi plan loading shapes", () => {
     expect(area.getByTestId("skeleton-title")).toBeOnTheScreen();
     expect(area.getAllByTestId("subscription-loading-fact", hidden)).toHaveLength(2);
     expect(area.queryByTestId("skeleton-row")).toBeNull();
+  });
+
+  // Follow-up 344s: the bones stand in the blocks the loaded screen draws.
+  it("C12l: the button without lines and the facts between flush ones", async () => {
+    const area = await loading(<SubscriptionLoading />, "Cargando plan");
+
+    expectButtonBlock(area.getByTestId("subscription-loading-renew"));
+    expectBetweenLines(area.getByTestId("skeleton-card"));
   });
 
   it("C12o: the notice, a calendar of days, the field card and the button", async () => {

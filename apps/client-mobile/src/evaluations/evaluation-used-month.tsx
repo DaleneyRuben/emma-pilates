@@ -41,6 +41,6 @@ export const usedMonthStyles = StyleSheet.create({
   plain: { gap: spacing.sm },
   // C13k4 (`sinHorarios` inside): plain content, gap 4.
   plainNoSlots: { gap: spacing.xs },
-  // Rosa Emma (C13n, C13u): a white card whose first line is a row title.
-  used: { ...surfaces.card, gap: spacing.smLg, padding: spacing.lgXl },
+  // C13n, C13u: between flush lines (344s), its first line a row title.
+  used: { ...surfaces.card, gap: spacing.sm, paddingVertical: spacing.lg },
 });

@@ -59,7 +59,7 @@ export function EarningRows({
             testID="earning-row"
           >
             {content}
-            <Chevron size={16} strokeWidth={1.5} tone="muted" />
+            <Chevron flush size={16} strokeWidth={1.5} tone="muted" />
           </Pressable>
         );
       })}
@@ -107,7 +107,7 @@ export function EarlierMonths({
               </View>
               <Text variant="secundario">{line}</Text>
             </View>
-            <Chevron size={16} strokeWidth={1.5} tone="muted" />
+            <Chevron flush size={16} strokeWidth={1.5} tone="muted" />
           </Pressable>
         );
       })}
@@ -132,7 +132,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: 10,
     minHeight: 48,
-    paddingHorizontal: spacing.md,
     paddingVertical: 10,
   },
   monthTitle: { flex: 1 },
@@ -144,8 +143,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: spacing.md,
     minHeight: 64,
-    paddingLeft: spacing.lg,
-    paddingRight: spacing.md,
     paddingVertical: spacing.md,
   },
 });

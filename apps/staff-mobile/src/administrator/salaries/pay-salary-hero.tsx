@@ -13,15 +13,15 @@ import { Pressable, StyleSheet, View } from "react-native";
 import { salaryReason } from "./salary-format";
 
 /**
- * E-D32's QR thumbnail (decision 5.2): «Ver QR» on a white tile opens her QR
- * (E-D36); a dashed tile says «Con problema» (E-D32c); none without a QR (E-D32d).
+ * E-D32's QR thumbnail (decision 5.2): «Ver QR», an icon with no box on the rose
+ * card (344n) and a soft tile in the tablet panel, opens her QR (E-D36); a dashed tile says «Con problema» (E-D32c); none without a QR (E-D32d).
  */
 function QrThumbnail({ onOpen, qr }: { onOpen: () => void; qr: StaffPayRowDto["payoutQr"] }) {
   const tone = useHeroTone();
   if (qr === "none") return null;
   const flagged = qr === "flagged";
   const label = flagged ? "Con problema" : "Ver QR";
-  const onDark = tone === "onRose";
+  const onRose = tone === "onRose";
   return (
     <Pressable
       accessibilityLabel={`QR de cobro: ${label}`}
@@ -34,14 +34,15 @@ function QrThumbnail({ onOpen, qr }: { onOpen: () => void; qr: StaffPayRowDto["p
       <View
         style={[
           styles.tile,
-          flagged ? styles.flagged : onDark ? styles.white : styles.soft,
-          flagged && !onDark && styles.flaggedInk,
+          flagged ? styles.flagged : onRose ? undefined : styles.soft,
+          flagged && !onRose && styles.flaggedInk,
         ]}
+        testID="pay-salary-qr-tile"
       >
         <Glyph
-          color={flagged && onDark ? colors.white : colors.primary}
+          color={onRose ? colors.onEmphasis : colors.primary}
           name={flagged ? "alert" : "qr"}
-          size={28}
+          size={flagged ? 28 : 40}
           strokeWidth={1.7}
         />
       </View>
@@ -104,6 +105,5 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     width: 60,
   },
-  white: { backgroundColor: colors.white },
   words: { flex: 1, gap: spacing.smd },
 });

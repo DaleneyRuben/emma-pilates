@@ -3,6 +3,7 @@ import {
   colors,
   FullScreenImage,
   Glyph,
+  joinedCard,
   radii,
   spacing,
   surfaces,
@@ -16,9 +17,10 @@ import { usePayoutQrImage } from "./use-payout-qr-image";
 const box = 220;
 
 /**
- * Her QR whole on a white box inside a Lino card (follow-up 95's rule: never
+ * Her QR whole on a white box between two lines (follow-up 95's rule: never
  * cropped, dark on light so it scans). E-M09: the day she uploaded it under
- * it; E-M08: dimmed while Administration has a problem with it.
+ * it; E-M08: dimmed while Administration has a problem with it, sharing the
+ * line of the notice over it.
  */
 export function PayoutQrCard({ qr }: { qr: PayoutQrDto }) {
   const image = usePayoutQrImage(qr.imageUrl, "readable");
@@ -31,7 +33,7 @@ export function PayoutQrCard({ qr }: { qr: PayoutQrDto }) {
   const line = flagged ? null : `Subido el ${formatListDate(String(qr.uploadedAt))}`;
 
   return (
-    <View style={styles.card}>
+    <View style={[styles.card, flagged && joinedCard()]} testID="payout-qr-card">
       <View style={[styles.qrBox, flagged && styles.dimmed]}>
         {image.data === undefined ? (
           <View style={[styles.placeholder, { width: box, height: box }]}>
@@ -78,7 +80,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: spacing.md,
     paddingBottom: spacing.lg,
-    paddingHorizontal: spacing.lg,
     paddingTop: 22,
   },
   // E-M09: the QR on white with a 1 pt 200 ring, so it scans.

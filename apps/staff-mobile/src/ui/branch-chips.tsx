@@ -79,6 +79,6 @@ export function BranchCard({
 }
 
 const styles = StyleSheet.create({
-  card: { ...surfaces.card, gap: spacing.smLg, padding: spacing.lg },
+  card: { ...surfaces.controls, gap: spacing.smLg },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
 });

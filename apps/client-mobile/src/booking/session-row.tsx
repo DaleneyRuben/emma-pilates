@@ -2,6 +2,7 @@ import {
   Chevron,
   ClassThumb,
   formatStartTime,
+  radii,
   spacing,
   StatePill,
   Text,
@@ -89,7 +90,12 @@ export function SessionRow({
           {places.label}
         </StatePill>
       )}
-      <Chevron size={16} strokeWidth={1.7} tone={selected ? "onDark" : undefined} />
+      <Chevron
+        flush={!selected}
+        size={16}
+        strokeWidth={1.7}
+        tone={selected ? "onDark" : undefined}
+      />
     </Pressable>
   );
 }
@@ -102,9 +108,12 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: spacing.smLg,
     minHeight: 48,
-    paddingHorizontal: spacing.md,
     paddingVertical: spacing.smLg,
   },
-  selected: { backgroundColor: colors.primary },
+  selected: {
+    backgroundColor: colors.primary,
+    borderRadius: radii.chosenRow,
+    paddingHorizontal: spacing.lg,
+  },
   texts: { flex: 1, gap: 1, minWidth: 0 },
 });

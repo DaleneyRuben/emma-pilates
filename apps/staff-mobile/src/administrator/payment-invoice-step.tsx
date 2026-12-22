@@ -52,18 +52,16 @@ export function PaymentInvoiceStep({
         testID="payment-invoice-result"
         title="Pago confirmado"
       />
-      <View testID="payment-invoice-data">
-        <RowCard>
-          <ValueRow label={saleLabel} value={describeSale(payment)} />
-          <ValueRow
-            label={payment.method === "cash" ? "Efectivo" : "Transferencia"}
-            value={formatMoney(payment.amountDueCentavos)}
-          />
-          {invoice === null ? null : (
-            <ValueRow label="Factura" value={`NIT ${invoice.taxId} · ${invoice.name}`} />
-          )}
-        </RowCard>
-      </View>
+      <RowCard joined testID="payment-invoice-data">
+        <ValueRow label={saleLabel} value={describeSale(payment)} />
+        <ValueRow
+          label={payment.method === "cash" ? "Efectivo" : "Transferencia"}
+          value={formatMoney(payment.amountDueCentavos)}
+        />
+        {invoice === null ? null : (
+          <ValueRow label="Factura" value={`NIT ${invoice.taxId} · ${invoice.name}`} />
+        )}
+      </RowCard>
       <ActionBlock testID="payment-invoice-actions">
         <PrimaryButton
           label="Subir factura ahora"

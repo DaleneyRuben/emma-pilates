@@ -1,5 +1,12 @@
 import { formatMoney } from "@pilates/api-contracts";
-import { Chevron, discountPercent, spacing, surfaces, Text } from "@pilates/mobile-core";
+import {
+  Chevron,
+  discountPercent,
+  joinedCard,
+  spacing,
+  surfaces,
+  Text,
+} from "@pilates/mobile-core";
 import { useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 
@@ -8,9 +15,12 @@ import { ValueRow } from "../ui/value-row";
 // Walkthrough n.º 73: a discounted Plan shows what she saw paying, in C09's
 // «Desglose» words, on the rows S10's «A cobrar» uses. A full price needs none.
 // Decision 5.5 (E-D04, E-D06): folded under «Ver desglose» until she opens it.
+// `joined` is right under the receipt's block: one line between the two (344u).
 export function PaymentBreakdown({
+  joined = false,
   payment,
 }: {
+  joined?: boolean;
   payment: { planPriceCentavos: number; discountCentavos?: number; amountDueCentavos: number };
 }) {
   const [open, setOpen] = useState(false);
@@ -21,7 +31,7 @@ export function PaymentBreakdown({
     priceCentavos: payment.planPriceCentavos - discount,
   });
   return (
-    <View style={styles.card} testID="payment-breakdown">
+    <View style={[styles.card, joined && joinedCard()]} testID="payment-breakdown">
       <Pressable
         accessibilityLabel="Ver desglose"
         accessibilityRole="button"
@@ -32,7 +42,7 @@ export function PaymentBreakdown({
         <Text style={styles.label} variant="compacto-600">
           Ver desglose
         </Text>
-        <Chevron direction={open ? "up" : "down"} size={16} />
+        <Chevron direction={open ? "up" : "down"} flush size={16} />
       </Pressable>
       {open ? (
         <View>
@@ -61,6 +71,5 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: spacing.md,
     minHeight: 48,
-    paddingHorizontal: spacing.mdLg,
   },
 });

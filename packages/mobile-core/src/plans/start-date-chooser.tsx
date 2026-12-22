@@ -1,6 +1,7 @@
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 
 import { dayChipLabel } from "../time/session-format";
+import { CardStrip } from "../ui/card-strip";
 import { SectionTitle } from "../ui/section-title";
 import { Text } from "../ui/text";
 import { colors, radii, shadows, spacing } from "../ui/tokens";
@@ -32,21 +33,25 @@ export function StartDateChooser({
 /**
  * The «Fecha de inicio» title and its row of day tiles, for any set of days.
  * Staff pick E3 C titles it «Empieza» and notes the current Plan's end in
- * `aside`, beside the title.
+ * `aside`, beside the title. On their closed card (`inCard`) the days have a
+ * thin outline and the strip fades before the border (344u).
  */
 export function StartDateStrip({
   aside,
+  inCard = false,
   options,
   selected,
   title = "Fecha de inicio",
   onSelect,
 }: {
   aside?: string;
+  inCard?: boolean;
   options: StartDateOption[];
   selected: string;
   title?: string;
   onSelect: (date: string) => void;
 }) {
+  const Strip = inCard ? CardStrip : ScrollView;
   return (
     <View>
       {aside === undefined ? (
@@ -62,9 +67,9 @@ export function StartDateStrip({
           </View>
         </View>
       )}
-      <ScrollView
+      <Strip
         contentContainerStyle={styles.row}
-        horizontal
+        {...(inCard ? null : { horizontal: true })}
         showsHorizontalScrollIndicator={false}
         testID="start-date-chooser"
       >
@@ -72,11 +77,12 @@ export function StartDateStrip({
           <StartDateChip
             key={option.date}
             option={option}
+            outlined={inCard}
             selected={option.date === selected}
             onSelect={onSelect}
           />
         ))}
-      </ScrollView>
+      </Strip>
     </View>
   );
 }
@@ -102,10 +108,12 @@ const monthOf = (civilDate: string) => months[Number(civilDate.slice(5, 7)) - 1]
 
 function StartDateChip({
   option,
+  outlined,
   selected,
   onSelect,
 }: {
   option: StartDateOption;
+  outlined: boolean;
   selected: boolean;
   onSelect: (date: string) => void;
 }) {
@@ -122,7 +130,7 @@ function StartDateChip({
       accessibilityRole="button"
       accessibilityState={{ selected }}
       onPress={() => onSelect(option.date)}
-      style={[styles.chip, selected && styles.chipSelected]}
+      style={[styles.chip, outlined && styles.outlined, selected && styles.chipSelected]}
       testID={`start-date-${option.date}`}
     >
       <Text tone={tone} variant="pastilla">
@@ -166,7 +174,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xs,
     paddingVertical: 5,
   },
-  chipSelected: { backgroundColor: colors.primary },
+  chipSelected: { backgroundColor: colors.primary, borderColor: colors.primary },
+  outlined: { borderColor: colors.borderSoft, borderWidth: 1 },
   row: { gap: spacing.smd, paddingBottom: spacing.xs, paddingTop: spacing.xxs },
   titleRow: {
     alignItems: "baseline",

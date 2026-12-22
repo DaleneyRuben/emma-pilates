@@ -93,10 +93,12 @@ describe("reviewing and refusing a freeze", () => {
     expect(screen.queryByText(/^Ej\.:/)).toBeNull();
     expect(screen.queryByRole("button", { name: "Volver" })).toBeNull();
     expect(screen.getByText("Lucía podrá pedir otro congelamiento.")).toBeOnTheScreen();
-    // Rosa Emma (E-D11): a white card with the soft shadow.
+    // E-D11 (344u): the reasons have no lines; the note stands between two.
+    expect(screen.getByTestId("refuse-freeze-reasons")).not.toHaveStyle({ borderTopWidth: 1 });
     expect(screen.getByTestId("refuse-freeze-notice")).toHaveStyle({
       backgroundColor: "transparent",
       borderRadius: 0,
+      borderTopWidth: 1,
     });
     const send = screen.getByRole("button", { name: "Rechazar y avisar a Lucía" });
     expect(send).toBeDisabled();

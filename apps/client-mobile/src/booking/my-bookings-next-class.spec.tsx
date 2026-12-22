@@ -109,8 +109,10 @@ describe("Client Mis reservas, palette B", () => {
       flexShrink: 1,
     });
     expect(within(hero).queryByText(/gratis/)).toBeNull();
-    // The day is the card's white label (kit heroBig).
-    expect(within(hero).getByText(/^Próxima · /)).toHaveStyle({ color: "#4A4A4A" });
+    // Owner decision 344n: the day is a plain cacao label, with no box.
+    const day = within(hero).getByText(/^Próxima · /);
+    expect(day).toHaveStyle({ color: "#6A4643", textTransform: "uppercase" });
+    expect(ancestorBackgrounds(day)[0]).toBe("#DABDB8");
     // A screen reader hears the eyebrow in sentence case, not spelled out.
     expect(within(hero).getByLabelText(/^Próxima · /)).toBeOnTheScreen();
     // Decision 6: only the next booking carries its link; the rest open their detail.
@@ -129,9 +131,12 @@ describe("Client Mis reservas, palette B", () => {
   it("draws the side stretch on the main card whatever the class", async () => {
     const screen = await openMyBookings([soon]);
 
-    expect(
-      screen.getByTestId("bookings-next-class-figure", { includeHiddenElements: true }),
-    ).toHaveProp("source", illustrations.sideWhite);
+    const figure = screen.getByTestId("bookings-next-class-figure", {
+      includeHiddenElements: true,
+    });
+    expect(figure).toHaveProp("source", illustrations.sideWhite);
+    // 344n: the drawing is cacao on the rose card.
+    expect(figure).toHaveStyle({ tintColor: "#6A4643", top: 14 });
     expect(screen.getByTestId("bookings-next-class")).toHaveStyle({ paddingBottom: 8 }); // 344n: 8 under a card that ends in a link.
   });
 
@@ -153,13 +158,17 @@ describe("Client Mis reservas, palette B", () => {
     expect(ancestorBackgrounds(words)).not.toContain("#E7CCBF");
   });
 
-  // C05m / C05m2 (audit CD-12): the last place or a full class is a second
-  // white label at the right of the top row, like the day's.
-  it("draws «1 lugar» on a white label at the hero's top right", async () => {
+  // C05m / C05m2 (owner decision 344n): the last place or a full class is a
+  // second plain label at the right of the top row, like the day's.
+  it("draws «1 lugar» as a plain label at the hero's top right", async () => {
     const screen = await openMyBookings([{ ...soon, capacity: 8, bookedCount: 7 }]);
 
     const places = within(screen.getByTestId("bookings-next-class")).getByText("1 lugar");
-    expect(places).toHaveStyle({ color: "#4A4A4A" });
-    expect(ancestorBackgrounds(places)[0]).toBe("#FFFDFA");
+    expect(places).toHaveStyle({ color: "#6A4643" });
+    expect(ancestorBackgrounds(places)[0]).toBe("#DABDB8");
+    // C05m: the drawing starts lower, so it never crosses the label.
+    expect(
+      screen.getByTestId("bookings-next-class-figure", { includeHiddenElements: true }),
+    ).toHaveStyle({ top: 46 });
   });
 });

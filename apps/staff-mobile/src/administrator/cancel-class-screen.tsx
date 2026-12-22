@@ -168,10 +168,11 @@ export function CancelClassScreen() {
   const listColumn = (
     <>
       {header}
-      {/* E-D12: the Branch, the days and the class types share one white card. */}
-      <View style={styles.filters}>
+      {/* E-D12: the Branch, the days and the class types share one closed card. */}
+      <View style={styles.filters} testID="cancel-class-filters">
         <BranchField
           allLabel="Todas las sucursales"
+          cardInset={spacing.md}
           onSelect={setSelectedBranchId}
           options={branchList}
           selectedId={allBranches ? everyBranch : branch.id}
@@ -180,6 +181,7 @@ export function CancelClassScreen() {
         <DayStrip
           dates={strip}
           onSelect={setSelectedDate}
+          outlined
           selected={selectedDate}
           tall
           testIDPrefix="cancel-class-day"
@@ -189,6 +191,7 @@ export function CancelClassScreen() {
               accessibilityLabel="Elegir otra fecha, hasta 30 días"
               label={pickedLater ? (dayHeading(selectedDate).split(" ")[1] ?? "Otra") : "Otra"}
               onPress={() => setChoosingDate(true)}
+              outlined
               selected={pickedLater}
               tall
               testID="cancel-class-other"
@@ -196,6 +199,7 @@ export function CancelClassScreen() {
           }
         />
         <FilterChips
+          cardInset={spacing.md}
           onSelect={setClassTypeId}
           options={[
             { id: allClassTypes, label: "Todas" },
@@ -331,7 +335,7 @@ export function CancelClassScreen() {
 
 const styles = StyleSheet.create({
   filters: {
-    ...surfaces.card,
+    ...surfaces.outlined,
     gap: spacing.smLg,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.mdLg,

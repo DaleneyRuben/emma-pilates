@@ -77,6 +77,13 @@ describe("Trainer agenda week at a glance (E1 B)", () => {
     });
 
     expect(await screen.findByText("Esta semana · clases por día")).toBeOnTheScreen();
+    // 344u: the week is a closed card and its days have the thin outline.
+    expect(screen.getByTestId("agenda-week-card")).toHaveStyle({
+      borderRadius: 20,
+      borderWidth: 1,
+      paddingHorizontal: 12,
+    });
+    expect(screen.getByTestId("agenda-day-2026-10-22")).toHaveStyle({ borderColor: "#DABDB8" });
     await waitFor(() => {
       expect(screen.getByTestId("agenda-day-2026-10-21-count")).toHaveTextContent("2");
     });
@@ -156,11 +163,11 @@ describe("Trainer agenda week at a glance (E1 B)", () => {
     const screen = await renderAgenda({});
 
     expect(await screen.findByText("Hoy no tienes clases")).toBeOnTheScreen();
-    // Board E-I04: the empty block sits in the kit's white tarjeta.
-    expect(screen.getByText("Hoy no tienes clases").parent?.parent).toHaveStyle({
-      backgroundColor: "transparent",
+    // Board E-I04a (344u): only the line under it; the week's border is the one over it.
+    expect(screen.getByTestId("agenda-empty")).toHaveStyle({
+      borderBottomWidth: 1,
       borderColor: "#DABDB8",
-      borderRadius: 0,
+      borderTopWidth: 0,
     });
     // Redesign E-I02 (E32): the empty day is a white card with the side drawing.
     expect(

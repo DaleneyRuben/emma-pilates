@@ -65,19 +65,18 @@ export function ProfileIdentity({
 
 const styles = StyleSheet.create({
   body: { flex: 1, gap: spacing.xxs, minWidth: 0 },
-  // 18T (board 00-referencia): a centred white card, «Editar» inside it.
+  // 18T (board 00-referencia): centred between lines, «Editar» inside.
   card: {
     ...surfaces.card,
     alignItems: "center",
     gap: spacing.xxs,
-    paddingHorizontal: spacing.lg,
     paddingVertical: spacing.xlSm + 2,
   },
   cardFacts: { alignItems: "center", gap: spacing.xxs, marginTop: spacing.smd },
   editCard: { alignSelf: "center", marginTop: spacing.sm },
   // C18: the white ring keeps the dark disc apart from the ground.
   ring: { borderColor: colors.card, borderRadius: 38, borderWidth: 4 },
-  // 18T: inside the white card the ring is rosa 100.
+  // 18T: between the lines the ring is rosa 100.
   ringWide: { borderColor: colors.divider, borderRadius: 46 },
   row: { alignItems: "center", flexDirection: "row", gap: spacing.mdLg, marginTop: spacing.xs },
 });

@@ -27,6 +27,10 @@ overrides:
   # major so no dependent leaves its declared range.
   ws@>=7.0.0 <7.5.14: ^7.5.14
   ws@>=8.0.0 <8.23.0: ^8.23.1
+  # GHSA-f763-mv98-7rv9 (high, 2026-12-22): mysql2 <=3.24.6 via the prisma
+  # CLI, which pins 3.24.4. 3.24.7 is not on npm, so 3.25 is the first
+  # patched release. The backend uses PostgreSQL and never loads it.
+  mysql2: ^3.25.0
 
 allowBuilds:
   "@nestjs/core": true
@@ -55,3 +59,5 @@ auditConfig:
     - GHSA-2883-xcg3-v3hh # js-yaml 4.3.1 pinned by orval 8.26.0; upgrading orval regenerates the client
     - GHSA-fc5q-39xc-vjpf # picomatch <=4.0.7: 4.0.8 is not on npm and the advisory names no patched version (2026-11-17)
     - GHSA-qr28-fpjm-wq7f # decode-uri-component 0.2.2 via @react-navigation/core > query-string 7: the fix (0.5.1) is ESM-only and query-string 7 requires it
+    - GHSA-rwwr-mcmf-whxp # plist 3.1.1 via expo > xcode > simple-plist: the fix (5.0.1) is ESM-only; build-time only, reads our own project files (2026-12-22)
+    - GHSA-wp8c-jm64-5g84 # parse5 7.3.0 via jest's jsdom: the fix (8.1.1) is ESM-only and jsdom 20/26 require 7; tests only (2026-12-22)

@@ -1,5 +1,5 @@
 import type { DayOffDto } from "@pilates/api-contracts";
-import { FormField, OutlinedButton, spacing, surfaces } from "@pilates/mobile-core";
+import { FormField, OutlinedButton, surfaces } from "@pilates/mobile-core";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 
@@ -37,7 +37,7 @@ export function DaysOffRejectStep({
           testID="days-off-reject-row"
         />
       </RowCard>
-      <View style={styles.card}>
+      <View style={styles.card} testID="days-off-reject-reason">
         <FormField
           label={`Motivo para ${firstNameOf(dayOff.nutritionistName)}`}
           multiline
@@ -60,5 +60,5 @@ export function DaysOffRejectStep({
 }
 
 const styles = StyleSheet.create({
-  card: { ...surfaces.card, gap: spacing.smLg, padding: spacing.mdLg },
+  card: surfaces.controls,
 });

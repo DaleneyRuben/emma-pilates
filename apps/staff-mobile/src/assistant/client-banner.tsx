@@ -42,7 +42,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     flexDirection: "row",
     gap: spacing.smLg,
-    paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
   },
   text: { flex: 1 },

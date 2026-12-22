@@ -112,11 +112,10 @@ const styles = StyleSheet.create({
   fact: {
     flexDirection: "row",
     justifyContent: "space-between",
-    paddingHorizontal: spacing.mdLg,
     paddingVertical: spacing.md,
   },
   field: { gap: spacing.smd },
-  hairline: { backgroundColor: colors.hairline, height: 1, marginHorizontal: spacing.md },
+  hairline: { backgroundColor: colors.hairline, height: 1 },
   lines: { flex: 1, gap: 7 },
   mainCard: {
     backgroundColor: colors.skeleton,
@@ -124,6 +123,11 @@ const styles = StyleSheet.create({
     gap: spacing.smLg,
     padding: spacing.xlSm,
   },
-  row: { alignItems: "center", flexDirection: "row", gap: spacing.smLg, padding: spacing.md },
+  row: {
+    alignItems: "center",
+    flexDirection: "row",
+    gap: spacing.smLg,
+    paddingVertical: spacing.md,
+  },
   stack: { gap: spacing.md },
 });

@@ -1,4 +1,5 @@
 import { cleanup, fireEvent, waitFor } from "@testing-library/react-native";
+import { StyleSheet } from "react-native";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
 
 import { routeFetcher } from "../test-support";
@@ -38,6 +39,10 @@ describe("Trainer fault report unit picker", () => {
     expect(screen.getByText("N.º 3")).toBeOnTheScreen();
     expect(screen.getByText("N.º 5")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Reformer 3" })).not.toBeSelected();
+    // E-I10 (344u): the numbers are options, with no lines and no side padding.
+    const units = StyleSheet.flatten(screen.getByTestId("report-fault-units").props.style);
+    expect(units).toMatchObject({ paddingTop: 6 });
+    expect(units).not.toHaveProperty("borderTopWidth");
     expect(screen.queryByText("Es el único de esta sucursal.")).toBeNull();
   });
 

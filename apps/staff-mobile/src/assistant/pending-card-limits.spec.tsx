@@ -164,7 +164,7 @@ describe("S06's pending cards under an email limit (MOB-037)", () => {
     await submitNewClient(screen);
     const title = await screen.findByText("Cuenta pendiente de activación");
 
-    // E-C12: a white card, never the amber block.
+    // E-C12: between two lines, never the amber block.
     expect(screen.getByTestId("pending-card")).toHaveStyle({
       backgroundColor: "transparent",
       borderRadius: 0,

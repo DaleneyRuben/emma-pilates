@@ -12,9 +12,9 @@ import { Children, Fragment, isValidElement, type PropsWithChildren } from "reac
 import { Pressable, StyleSheet, View } from "react-native";
 
 // 02's «Accesos rápidos» (Rosa Emma C02s, C02b): a `titulo-seccion` title,
-// white tiles with the icon on a 40 pt 100 disc and a `titulo-fila` label; without a
-// Plan, rows in one white card split by a hairline (audit row 18), the booking
-// row locked while a payment is pending.
+// closed Rosa empolvado tiles (1.7.0 C02) with the icon on a 40 pt 100 disc and
+// a `titulo-fila` label; without a Plan, rows between two lines split by a
+// hairline (audit row 18), the booking row locked while a payment is pending.
 export function ShortcutSection({ children }: PropsWithChildren) {
   return (
     <View>
@@ -24,7 +24,7 @@ export function ShortcutSection({ children }: PropsWithChildren) {
   );
 }
 
-/** Without a Plan (C02b–C02d): the rows in one white card, a hairline between them. */
+/** Without a Plan (C02b–C02d): the rows between two lines (344u), a hairline between them. */
 export function ShortcutRows({ children }: PropsWithChildren) {
   const rows = Children.toArray(children).filter(isValidElement);
   return (
@@ -51,10 +51,10 @@ export function ShortcutTiles({
   );
 }
 
-function TileIcon({ icon }: { icon: GlyphName }) {
+function TileIcon({ color = colors.text, icon }: { color?: string; icon: GlyphName }) {
   return (
     <View style={styles.disc} testID="shortcut-disc">
-      <Glyph color={colors.text} name={icon} size={20} strokeWidth={1.7} />
+      <Glyph color={color} name={icon} size={20} strokeWidth={1.7} />
     </View>
   );
 }
@@ -86,7 +86,7 @@ export function LockedShortcutRow({ label, note }: { label: string; note?: strin
 }
 
 /**
- * A full-width white row: the icon, the label over its optional note, and a
+ * A full-width row: the icon, the label over its optional note, and a
  * chevron (C02b's rows without a Plan: one line each in round 2).
  */
 export function ShortcutRow({
@@ -115,7 +115,7 @@ export function ShortcutRow({
         <Text variant="titulo-fila">{label}</Text>
         {note === undefined ? null : <Text variant="secundario">{note}</Text>}
       </View>
-      <Chevron size={16} strokeWidth={1.7} testID="shortcut-row-chevron" />
+      <Chevron flush size={16} strokeWidth={1.7} testID="shortcut-row-chevron" />
     </Pressable>
   );
 }
@@ -130,12 +130,15 @@ export function ShortcutTile({
   label,
   note,
   onPress,
+  stacked = false,
 }: {
   hint?: string;
   icon: GlyphName;
   label: string;
   note?: string;
   onPress: () => void;
+  /** One tile under another: it keeps its own height instead of sharing the row. */
+  stacked?: boolean;
 }) {
   const wide = note !== undefined;
   return (
@@ -144,12 +147,22 @@ export function ShortcutTile({
       accessibilityLabel={label}
       accessibilityRole="button"
       onPress={onPress}
-      style={({ pressed }) => [styles.tile, pressed && styles.pressed]}
+      style={({ pressed }) => [
+        styles.tile,
+        stacked && styles.tileStacked,
+        pressed && styles.pressed,
+      ]}
     >
-      <TileIcon icon={icon} />
+      <TileIcon color={colors.onEmphasis} icon={icon} />
       <View style={styles.tileBody}>
-        <Text variant="compacto-600">{label}</Text>
-        {wide ? <Text variant="secundario">{note}</Text> : null}
+        <Text tone="onRose" variant="compacto-600">
+          {label}
+        </Text>
+        {wide ? (
+          <Text tone="onRose" variant="secundario">
+            {note}
+          </Text>
+        ) : null}
       </View>
     </Pressable>
   );
@@ -165,23 +178,23 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     width: 40,
   },
-  hairline: { backgroundColor: colors.hairline, height: 1, marginHorizontal: spacing.md },
+  hairline: { backgroundColor: colors.hairline, height: 1 },
   pressed: { opacity: 0.7 },
-  // Audit CB-16 (C02b fila): gap 10, padding 10/12, at least 48 pt.
+  // Audit CB-16 (C02b fila): gap 10, padding 10/0 (344u), at least 48 pt.
   row: {
     alignItems: "center",
     flexDirection: "row",
     gap: spacing.smLg,
     minHeight: 48,
-    paddingHorizontal: spacing.md,
     paddingVertical: spacing.smLg,
   },
   rowBody: { flex: 1, gap: spacing.xxs },
   rowsCard: { ...surfaces.card, overflow: "hidden" },
   stack: { gap: spacing.smLg },
   stacked: { flexDirection: "column" },
+  // 1.7.0 C02 (`acceso`): a closed Rosa empolvado tile, radius 20, padding 12.
   tile: {
-    ...surfaces.card,
+    ...surfaces.medio,
     alignItems: "center",
     flex: 1,
     flexDirection: "row",
@@ -189,6 +202,7 @@ const styles = StyleSheet.create({
     minHeight: 44,
     padding: spacing.md,
   },
+  tileStacked: { flexBasis: "auto", flexGrow: 0, flexShrink: 0 },
   tileBody: { flex: 1, gap: spacing.xxs, minWidth: 0 },
   tiles: { flexDirection: "row", gap: spacing.smLg },
 });

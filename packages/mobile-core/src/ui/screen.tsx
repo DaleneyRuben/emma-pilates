@@ -151,6 +151,7 @@ export function Screen({ children, decoration, edges, style, ...props }: ScreenP
         ref={ref}
         style={[
           styles.screen,
+          parent !== null && styles.nested,
           style,
           wideStyle,
           // The floating bar's room comes on top of the screen's own bottom
@@ -213,6 +214,7 @@ export function StatusVeil({ visible }: { visible: boolean }) {
 }
 
 const styles = StyleSheet.create({
+  nested: { backgroundColor: "transparent" },
   veil: { backgroundColor: colors.surface, position: "absolute", zIndex: 1 },
   screen: {
     backgroundColor: colors.surface,

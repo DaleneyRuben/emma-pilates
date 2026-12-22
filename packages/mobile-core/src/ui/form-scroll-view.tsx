@@ -17,6 +17,7 @@ import {
 } from "react-native";
 
 import { StatusVeil, useBandScroll, useFootScroll } from "./screen";
+import { useScrollFade } from "./scroll-fade";
 
 /**
  * A form's scrolling column that moves up above the keyboard. Android draws
@@ -37,6 +38,7 @@ export function FormScrollView({
   band = false,
   children,
   contentContainerStyle,
+  fade: fades = true,
   footer,
   footScroll = true,
   keyboardDismissMode,
@@ -50,6 +52,8 @@ export function FormScrollView({
   /** The header band scrolls inside the form (sign-in): reach the screen's edges. */
   band?: boolean;
   contentContainerStyle?: StyleProp<ViewStyle>;
+  /** Off where no fixed title stands over the form (the sign-in sheets). */
+  fade?: boolean;
   footer?: ReactNode;
   /** Off for a form whose wrapper reaches the foot itself (`useFootScroll`). */
   footScroll?: boolean;
@@ -88,6 +92,17 @@ export function FormScrollView({
   const revealEnd = () => {
     if (reveal.current && keyboardUp.current) scroller.current?.scrollToEnd({ animated: true });
   };
+
+  const { fade, handlers } = useScrollFade(
+    {
+      // A line that appears under the last field, such as «Código de
+      // Lucía», grows the content after the keyboard is up.
+      onLayout: revealEndWithKeyboard ? revealEnd : undefined,
+      onScroll: band ? onScroll : undefined,
+      scrollEventThrottle: band ? 16 : undefined,
+    },
+    fades && !band,
+  );
 
   useEffect(() => {
     if (revealTopOn !== null) scroller.current?.scrollTo({ animated: true, y: 0 });
@@ -132,19 +147,16 @@ export function FormScrollView({
         }
         keyboardDismissMode={keyboardDismissMode}
         keyboardShouldPersistTaps="handled"
-        // A line that appears under the last field, such as «Código de
-        // Lucía», grows the content after the keyboard is up.
         onContentSizeChange={revealEndWithKeyboard ? revealEnd : undefined}
-        onLayout={revealEndWithKeyboard ? revealEnd : undefined}
-        onScroll={band ? onScroll : undefined}
+        {...handlers}
         ref={scroller}
         scrollIndicatorInsets={reachFoot ? foot.scrollIndicatorInsets : undefined}
-        scrollEventThrottle={band ? 16 : undefined}
         testID={testID === undefined ? undefined : `${testID}-scroll`}
         style={band ? bleed.style : undefined}
       >
         {children}
       </ScrollView>
+      {fade}
       {band ? <StatusVeil visible={scrolled} /> : null}
       {footer}
     </KeyboardAvoidingView>

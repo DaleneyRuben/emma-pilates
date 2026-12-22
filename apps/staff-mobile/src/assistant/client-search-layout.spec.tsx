@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, waitFor } from "@testing-library/react-native";
-import { clearMobileQueryCache, colors } from "@pilates/mobile-core";
+import { clearMobileQueryCache } from "@pilates/mobile-core";
 import { Dimensions } from "react-native";
 
 import { jsonResponse } from "../test-support";
@@ -46,7 +46,10 @@ describe("Buscar clienta layout (redesign option A)", () => {
 
     const input = screen.getByTestId("client-search-input");
     expect(input).toHaveStyle({ fontFamily: "FiraSans_400Regular" });
-    expect(input.parent).toHaveStyle({ borderColor: colors.border, borderWidth: 1 });
+    // E-S01, E-S03: Plomo outlines, 1 pt empty and 2 pt once she types.
+    expect(input.parent).toHaveStyle({ borderColor: "#4A4A4A", borderWidth: 1 });
+    await fireEvent(input, "focus");
+    expect(input.parent).toHaveStyle({ borderColor: "#4A4A4A", borderWidth: 2 });
   });
 
   it("opens Nueva clienta from the shortcuts card before a search", async () => {

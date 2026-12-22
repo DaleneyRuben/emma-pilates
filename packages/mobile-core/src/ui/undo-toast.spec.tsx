@@ -25,6 +25,8 @@ describe("UndoToast", () => {
       paddingVertical: 12,
     });
     expect(screen.getByTestId("glyph-trash", hidden)).toHaveProp("width", 18);
+    // C19d: the icon is white like the words beside it.
+    expect(screen.getByTestId("glyph-trash", hidden)).toHaveProp("stroke", "#FFFDFA");
     expect(screen.queryByTestId("glyph-check", hidden)).toBeNull();
     expect(screen.getByText("Notificación borrada")).toHaveStyle(textVariants["compacto-600"]);
     expect(screen.getByText("Deshacer")).toHaveStyle(textVariants.enlace);

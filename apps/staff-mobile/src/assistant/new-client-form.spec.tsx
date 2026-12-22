@@ -63,6 +63,8 @@ describe("Nueva clienta form", () => {
     const end = screen.getByTestId("new-client-end");
 
     expect(within(end).getByTestId("new-client-submit")).toBeOnTheScreen();
+    // E-C05, E-C05T: a closed white card, not two loose lines.
+    expect(end).toHaveStyle({ borderColor: "#DABDB8", borderRadius: 20, borderWidth: 1 });
     expect(
       within(end).getByText("Le enviaremos un enlace de activación al correo. Vence en 7 días."),
     ).toBeOnTheScreen();

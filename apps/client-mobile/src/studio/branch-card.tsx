@@ -18,7 +18,8 @@ const whatsappLabel = (label: string | null, compact: boolean) =>
 /**
  * One Branch on «El estudio» (follow-up 332): its name and address, then
  * «Cómo llegar» and a WhatsApp action per number. Alone (M2) the actions run
- * full width; among several Branches (M3) they sit side by side.
+ * full width on the ground (344u); among several Branches (M3) each is a
+ * closed card and they sit side by side.
  */
 export function BranchCard({
   branch,
@@ -46,10 +47,10 @@ export function BranchCard({
   ));
 
   return (
-    <View style={[styles.card, compact && styles.compactCard]} testID={`branch-${branch.id}`}>
+    <View style={compact ? styles.compactCard : styles.alone} testID={`branch-${branch.id}`}>
       <View style={styles.identity}>
-        <View style={styles.disc}>
-          <Glyph color={colors.text} name="store" size={20} strokeWidth={1.7} />
+        <View style={styles.disc} testID="branch-disc">
+          <Glyph color={colors.text} name="pin" size={20} strokeWidth={1.7} />
         </View>
         <View style={styles.names}>
           <Text variant="titulo-lista">{branch.name}</Text>
@@ -72,8 +73,8 @@ export function BranchCard({
 }
 
 const styles = StyleSheet.create({
-  card: { ...surfaces.card, gap: spacing.md, padding: spacing.lg },
-  compactCard: { gap: spacing.smLg, padding: spacing.mdLg },
+  alone: { ...surfaces.controls, gap: spacing.md },
+  compactCard: { ...surfaces.outlined, gap: spacing.smLg, padding: spacing.mdLg },
   disc: {
     alignItems: "center",
     backgroundColor: colors.secondaryTint,

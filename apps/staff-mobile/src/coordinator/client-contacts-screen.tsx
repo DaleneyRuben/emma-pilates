@@ -133,12 +133,11 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     width: 40,
   },
-  empty: { ...surfaces.card, padding: spacing.lg },
+  empty: { ...surfaces.card, paddingVertical: spacing.lg },
   entry: {
     alignItems: "flex-start",
     flexDirection: "row",
     gap: spacing.smLg,
-    paddingHorizontal: spacing.md,
     paddingVertical: spacing.smLg,
   },
   entryBody: { flex: 1, gap: spacing.xxs },

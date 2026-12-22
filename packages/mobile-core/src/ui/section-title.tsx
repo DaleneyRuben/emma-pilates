@@ -4,7 +4,13 @@ import { Text } from "./text";
 import { TextButton } from "./text-button";
 import { spacing } from "./tokens";
 
-type SectionAction = { label: string; onPress: () => void; testID?: string };
+type SectionAction = {
+  /** Its arrow, the tip on the end of the lines under it (344u). */
+  arrow?: boolean;
+  label: string;
+  onPress: () => void;
+  testID?: string;
+};
 
 /**
  * A list's title on the ground (redesign, kit `sec`): `titulo-lista` on the
@@ -35,6 +41,7 @@ export function SectionTitle({
           onPress={action.onPress}
           style={styles.action}
           testID={action.testID}
+          trailingChevron={action.arrow === true ? "flush" : false}
         />
       )}
     </View>

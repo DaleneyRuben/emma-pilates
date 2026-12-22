@@ -1,4 +1,11 @@
-import { agendaDayChipLabel, chipStyles, shadows, spacing, Text } from "@pilates/mobile-core";
+import {
+  agendaDayChipLabel,
+  chipStyles,
+  colors,
+  shadows,
+  spacing,
+  Text,
+} from "@pilates/mobile-core";
 import type { ReactNode } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 
@@ -15,6 +22,7 @@ export function DayStrip({
   counts,
   dates,
   onSelect,
+  outlined = false,
   selected,
   tall = false,
   testIDPrefix,
@@ -25,6 +33,8 @@ export function DayStrip({
   counts?: Readonly<Record<string, number | undefined>>;
   dates: readonly string[];
   onSelect: (date: string) => void;
+  /** On its closed card: the thin outline of «Empieza» around each day (344u). */
+  outlined?: boolean;
   selected: string;
   tall?: boolean;
   testIDPrefix: string;
@@ -53,6 +63,7 @@ export function DayStrip({
               tall && styles.tallChip,
               chipStyles.box,
               styles.tile,
+              outlined && styles.outlined,
               isSelected && chipStyles.boxSelected,
             ]}
             testID={`${testIDPrefix}-${date}`}
@@ -87,6 +98,7 @@ export function DayStripAction({
   accessibilityLabel,
   label,
   onPress,
+  outlined = false,
   selected = false,
   tall = false,
   testID,
@@ -94,6 +106,7 @@ export function DayStripAction({
   accessibilityLabel: string;
   label: string;
   onPress: () => void;
+  outlined?: boolean;
   selected?: boolean;
   /** The day tiles' `tall` (E-D12). */
   tall?: boolean;
@@ -110,6 +123,7 @@ export function DayStripAction({
         tall && styles.tallChip,
         chipStyles.box,
         styles.tile,
+        outlined && styles.outlined,
         selected && chipStyles.boxSelected,
       ]}
       testID={testID}
@@ -133,6 +147,7 @@ const styles = StyleSheet.create({
     minWidth: 0,
     paddingVertical: spacing.smd,
   },
+  outlined: { borderColor: colors.borderSoft, borderWidth: 1 },
   strip: { flexDirection: "row", flexGrow: 0, flexShrink: 0, gap: spacing.smd },
   // E-D12: Cancelar una clase's taller tiles stand 4 pt apart.
   tallStrip: { gap: spacing.xs },

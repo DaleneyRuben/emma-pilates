@@ -68,19 +68,18 @@ describe("BiometricSwitchRow", () => {
     expect(screen.getByTestId("biometric-switch-row")).toHaveStyle({
       gap: 10,
       minHeight: 48,
-      paddingHorizontal: 12,
       paddingVertical: 8,
     });
     // Audit CH-14 (C18h1): the board's own switch, an outlined 48 × 28 track
     // with the 600 knob while off, filled in 600 with a white knob while on.
     expect(screen.getByTestId("switch-track")).toHaveStyle({
       backgroundColor: "#FFFDFA",
-      borderColor: "#DABDB8",
+      borderColor: "#93615D",
       borderWidth: 1.5,
       height: 28,
       width: 48,
     });
-    expect(screen.getByTestId("switch-thumb")).toHaveStyle({ backgroundColor: "#4A4A4A" });
+    expect(screen.getByTestId("switch-thumb")).toHaveStyle({ backgroundColor: "#93615D" });
 
     await act(async () => {
       await fireEvent.press(toggle);

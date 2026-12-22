@@ -51,6 +51,12 @@ describe("Cancelar una clase (S13)", () => {
     const screen = await openCancelClass();
 
     expect(screen.getByTestId("branch-field-fixed")).toHaveTextContent("Sucursal Centro");
+    // E-D12 (344u): the Branch, the days and the filters share one closed card.
+    expect(screen.getByTestId("cancel-class-filters")).toHaveStyle({
+      borderRadius: 20,
+      borderWidth: 1,
+      paddingHorizontal: 12,
+    });
     expect(screen.queryByRole("button", { name: /^Sucursal/ })).toBeNull();
   });
 

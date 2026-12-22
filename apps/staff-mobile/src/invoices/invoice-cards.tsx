@@ -5,17 +5,17 @@ import {
   formatDateTime,
 } from "@pilates/api-contracts";
 import {
-  CardActionRow,
-  cardWithActionRow,
   colors,
   FullScreenImage,
   Glyph,
+  joinedCard,
   loadPrivateImageWithRatio,
   PdfInvoice,
   radii,
   spacing,
   surfaces,
   Text,
+  TextButton,
 } from "@pilates/mobile-core";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
@@ -78,7 +78,7 @@ export function InvoiceFileCard({
   });
 
   return (
-    <View style={[styles.card, photo ? cardWithActionRow : null]}>
+    <View style={[styles.card, photo ? styles.withAction : null]} testID="invoice-file-card">
       <View style={styles.fileRow}>
         {photo ? (
           <View style={styles.thumb}>
@@ -104,7 +104,11 @@ export function InvoiceFileCard({
           </Text>
         </View>
       </View>
-      {photo ? <CardActionRow label="Ver factura" onPress={() => setOpen(true)} /> : null}
+      {photo ? (
+        <View style={styles.action}>
+          <TextButton label="Ver factura" onPress={() => setOpen(true)} style={styles.view} />
+        </View>
+      ) : null}
       <FullScreenImage
         aspectRatio={image.data?.aspectRatio ?? 1}
         label="Factura ampliada"
@@ -116,34 +120,33 @@ export function InvoiceFileCard({
   );
 }
 
-// The width of both E-D19 drop box lines.
-const dropEdge = 1.5;
-
 const styles = StyleSheet.create({
-  card: { ...surfaces.card, gap: spacing.md, padding: spacing.lg },
+  action: {
+    alignItems: "flex-end",
+    borderTopColor: colors.hairline,
+    borderTopWidth: 1,
+  },
+  // E-D21: right under «Datos de la factura», with one line between them (344u).
+  card: { ...surfaces.card, ...joinedCard(), gap: spacing.md, paddingVertical: spacing.mdLg },
   // FIX-089: the icon stands alone, with no tinted disc behind it.
   disc: { alignItems: "center", justifyContent: "center", minWidth: 28 },
-  // E-D19: the dashed 400 line 6 pt inside the box's outer edge.
+  // E-D19 (344u): the dashed 400 line alone, as wide as the content.
   dashes: {
     borderColor: colors.borderStrong,
-    borderRadius: radii.card - 6,
+    borderRadius: radii.cell,
     borderStyle: "dashed",
-    borderWidth: dropEdge,
-    bottom: 6 - dropEdge,
-    left: 6 - dropEdge,
+    borderWidth: 1.5,
+    bottom: 0,
+    left: 0,
     position: "absolute",
-    right: 6 - dropEdge,
-    top: 6 - dropEdge,
+    right: 0,
+    top: 0,
   },
-  // E-D19: a white box with a solid 400 edge, its text 20 pt from that edge.
   drop: {
     alignItems: "center",
-    backgroundColor: colors.card,
-    borderColor: colors.borderStrong,
-    borderRadius: radii.card,
-    borderWidth: dropEdge,
     gap: spacing.smd,
-    padding: spacing.xlSm - dropEdge,
+    paddingHorizontal: spacing.lgXl,
+    paddingVertical: 22,
   },
   fileRow: { alignItems: "center", flexDirection: "row", gap: spacing.md },
   pressed: { opacity: 0.7 },
@@ -158,4 +161,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     width: 44,
   },
+  view: { paddingRight: 0 },
+  // The link's 44 pt height gives the space under it.
+  withAction: { paddingBottom: 0 },
 });

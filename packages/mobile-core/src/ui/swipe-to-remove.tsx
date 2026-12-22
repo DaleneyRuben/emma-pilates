@@ -69,7 +69,7 @@ function createSwipe() {
 
 /**
  * Walkthrough n.º 10 (C19c, E-F15): swiping the row to the left uncovers a
- * 96 pt «Borrar» in Destructivo on rosa 50; tapping it removes the row. Screen
+ * 96 pt «Borrar» in Destructivo on Marfil (1.7.0 C19c); tapping it removes the row. Screen
  * readers reach the same «Borrar» as the action of the row inside, which
  * takes it from `useRemoveAction`; Maestro taps the button by `${testID}-remove`.
  * Built on React Native's own responder, so it needs no native module (an OTA
@@ -112,6 +112,7 @@ export function SwipeToRemove({
       </Pressable>
       <Animated.View
         style={[styles.content, { transform: [{ translateX: offset }] }]}
+        testID={testID === undefined ? undefined : `${testID}-content`}
         {...responder.panHandlers}
       >
         <RemoveContext.Provider value={onRemove}>{children}</RemoveContext.Provider>
@@ -123,7 +124,7 @@ export function SwipeToRemove({
 const styles = StyleSheet.create({
   action: {
     alignItems: "center",
-    backgroundColor: colors.secondaryTint,
+    backgroundColor: colors.surfaceSubtle,
     borderLeftColor: colors.borderSoft,
     borderLeftWidth: 1,
     bottom: 0,
@@ -134,6 +135,7 @@ const styles = StyleSheet.create({
     top: 0,
     width: actionWidth,
   },
-  content: { backgroundColor: colors.card },
+  // Opaque over the action, in the ground's Marfil so the row stays flat (C19).
+  content: { backgroundColor: colors.surfaceSubtle },
   frame: { overflow: "hidden", position: "relative" },
 });

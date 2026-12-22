@@ -133,7 +133,7 @@ export function LoginScreen({
       <View pointerEvents="none" style={styles.underlay}>
         <View style={styles.underlaySheet} />
       </View>
-      <FormScrollView contentContainerStyle={styles.content}>
+      <FormScrollView contentContainerStyle={styles.content} fade={false}>
         {/* Follow-up 288 A, redesign C01h: the logo on the ground fills the top,
             and the form sits in a white sheet anchored to the bottom edge. */}
         <View style={styles.hero} testID="login-hero">

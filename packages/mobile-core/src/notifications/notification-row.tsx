@@ -187,7 +187,7 @@ const styles = StyleSheet.create({
   // 344q (owner 2026-12-19): solid Rosa profundo = unread, #EFE1DD = read.
   iconRead: { backgroundColor: colors.secondaryTint },
   main: { flexDirection: "row", gap: spacing.md },
-  row: { gap: spacing.sm, minHeight: 60, paddingHorizontal: spacing.lg, paddingVertical: 14 },
+  row: { gap: spacing.sm, minHeight: 60, paddingVertical: 14 },
   title: { flex: 1 },
   when: { alignItems: "center", flexDirection: "row", flexShrink: 0, gap: spacing.smd },
 });

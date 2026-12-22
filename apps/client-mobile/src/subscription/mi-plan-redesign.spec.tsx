@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/re
 import { addCivilDays, boliviaCivilDate, clearMobileQueryCache } from "@pilates/mobile-core";
 
 import App from "../../App";
+import { expectButtonBlock } from "../block-test-support";
 import { formatCivilDate } from "../home/home-format";
 import { createClientRuntime, jsonResponse, routeFetcher } from "../test-support";
 import { freezeRange } from "./freeze-window";
@@ -59,7 +60,7 @@ describe("Mi plan, option A", () => {
   });
 
   // FIX-089: «Activo» is a normal state, said in words without a dot.
-  // Redesign C12: a white label, and the ring on a white disc says what is left of how many.
+  // Redesign C12 (owner decision 344n): a plain label, and the cacao ring says what is left of how many.
   it("draws the plan as the main card with its ring, «Activo» and one detail line", async () => {
     const screen = await openMiPlan(view());
 
@@ -68,11 +69,12 @@ describe("Mi plan, option A", () => {
     const card = within(hero);
     expect(card.getByText("Trimestral 24 clases")).toBeOnTheScreen();
     expect(card.getByText("Activo")).toHaveStyle({
-      color: "#4A4A4A",
+      color: "#6A4643",
       fontFamily: "FiraSans_600SemiBold",
+      textTransform: "uppercase",
     });
     expect(card.queryByTestId("subscription-status-dot")).toBeNull();
-    expect(card.getByText("25")).toHaveStyle({ color: "#4A4A4A", fontSize: 26 });
+    expect(card.getByText("25")).toHaveStyle({ color: "#6A4643", fontSize: 26 });
     expect(card.getByText("de 25")).toBeOnTheScreen();
     expect(card.getByText("clases restantes")).toBeOnTheScreen();
     expect(
@@ -105,6 +107,7 @@ describe("Mi plan, option A", () => {
   it("puts «Renovar mi plan» right under the card with the discount line", async () => {
     const screen = await openMiPlan(view());
 
+    expectButtonBlock(screen.getByTestId("subscription-renew"));
     expect(screen.getByRole("button", { name: "Renovar mi plan" })).toHaveStyle({
       backgroundColor: "#93615D",
     });
@@ -131,10 +134,10 @@ describe("Mi plan, option A", () => {
     const screen = await openMiPlan(view({ status: "expiring_soon" }));
 
     expect(screen.queryByText(/^Tu plan vence el/)).toBeNull();
-    // Redesign C12n: on the main card the exception is a white label.
+    // Redesign C12n: on the main card the exception is a plain label.
     const hero = within(screen.getByTestId("subscription-hero"));
     expect(hero.getByText("Por vencer")).toHaveStyle({
-      color: "#4A4A4A",
+      color: "#6A4643",
       fontFamily: "FiraSans_600SemiBold",
     });
   });

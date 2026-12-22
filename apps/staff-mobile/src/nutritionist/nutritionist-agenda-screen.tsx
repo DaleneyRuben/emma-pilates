@@ -251,8 +251,13 @@ export function NutritionistAgendaScreen() {
                 <View>
                   <SectionTitle>Después</SectionTitle>
                   <View style={styles.cards}>
-                    {later.map((entry) => (
-                      <LaterAppointmentCard entry={entry} key={entry.evaluationId} today={today} />
+                    {later.map((entry, index) => (
+                      <LaterAppointmentCard
+                        entry={entry}
+                        joined={index > 0}
+                        key={entry.evaluationId}
+                        today={today}
+                      />
                     ))}
                   </View>
                 </View>

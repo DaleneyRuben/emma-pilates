@@ -11,6 +11,7 @@ import {
   surfaces,
   useInDetailPanel,
   Text,
+  joinedCard,
 } from "@pilates/mobile-core";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigation } from "@react-navigation/native";
@@ -160,7 +161,10 @@ export function ReviewFreezeScreen({ route }: { route: { params: { freezeId: str
           <FreezeReviewCard fetcher={fetcher} freeze={freeze} />
           {error}
           {decision === undefined ? null : (
-            <View style={styles.decision}>
+            <View
+              style={[styles.decision, error === null && joinedCard()]}
+              testID="review-freeze-decision"
+            >
               <Text variant="cuerpo">{decision}</Text>
             </View>
           )}
@@ -193,8 +197,8 @@ export function ReviewFreezeScreen({ route }: { route: { params: { freezeId: str
 const styles = StyleSheet.create({
   // iPad: the review keeps a phone-like column instead of stretching.
   column: { alignSelf: "center", flex: 1, width: "100%" },
-  // E-D10: who decided and when, in a white card.
-  decision: { ...surfaces.card, paddingHorizontal: spacing.lg, paddingVertical: spacing.md },
+  // E-D10: who decided and when, sharing the line of the facts over it.
+  decision: { ...surfaces.card, paddingVertical: spacing.md },
   screen: { paddingHorizontal: spacing.lg },
   tablet: { maxWidth: 560 },
 });

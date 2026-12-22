@@ -46,7 +46,7 @@ describe("PlainRow", () => {
   });
 
   // Audit SE-07 (E-F06, E-C08): the rules between rows are inset, not full width.
-  it("insets the hairline between a group's rows", async () => {
+  it("rules a group's rows from side to side", async () => {
     const screen = await render(
       <PlainRowGroup>
         <PlainRow key="a" label="Uno" />
@@ -54,6 +54,6 @@ describe("PlainRow", () => {
       </PlainRowGroup>,
     );
 
-    expect(screen.getByTestId("row-hairline")).toHaveStyle({ marginHorizontal: 14 });
+    expect(screen.getByTestId("row-hairline")).not.toHaveStyle({ marginHorizontal: 14 });
   });
 });

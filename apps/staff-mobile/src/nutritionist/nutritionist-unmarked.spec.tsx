@@ -55,6 +55,8 @@ describe("Nutritionist agenda: «Sin marcar»", () => {
     const section = within(await screen.findByTestId("unmarked-section"));
     expect(section.getByText("Sin marcar")).toHaveStyle({ fontFamily: "CrimsonPro_600SemiBold" });
     expect(section.getByLabelText("2 sin marcar")).toBeOnTheScreen();
+    // 344u: the week's border is the line under the last row.
+    expect(section.getByTestId("unmarked-list")).toHaveStyle({ borderBottomWidth: 0 });
     expect(section.getByText("Valeria Quiroga")).toBeOnTheScreen();
     expect(section.getByText(`${formatListDate(inDays(-2))} · Seguimiento`)).toBeOnTheScreen();
     expect(section.getByText("09:00")).toHaveStyle({ fontSize: 22 });
@@ -83,7 +85,8 @@ describe("Nutritionist agenda: «Sin marcar»", () => {
     const card = within(await screen.findByTestId("unmarked-evaluation"));
     expect(screen.getByText("Evaluación")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: /Agenda/ })).toBeOnTheScreen();
-    expect(card.getByText("Sin marcar")).toBeOnTheScreen();
+    // E-N13a: cacao words on the rose card, with no tag behind them.
+    expect(card.getByText("Sin marcar")).toHaveStyle({ color: "#6A4643" });
     expect(card.getByText(`${formatListDate(inDays(-2))} · 09:00`)).toBeOnTheScreen();
     expect(card.getByText("Seguimiento · 45 min")).toBeOnTheScreen();
     expect(card.getByText("¿Asistió Valeria?")).toBeOnTheScreen();

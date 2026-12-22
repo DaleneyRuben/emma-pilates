@@ -20,7 +20,7 @@ describe("RowCard", () => {
 
   // Redesign round 2 (list row §4, E-H01, E-K01): rows split by rosa 100
   // hairlines inset 12 from the card's sides.
-  it("splits its rows by hairlines inset 12", async () => {
+  it("splits its rows by hairlines from side to side", async () => {
     const screen = await render(
       <RowCard testID="card">
         <Text key="a" variant="titulo-fila">
@@ -35,7 +35,6 @@ describe("RowCard", () => {
     expect(screen.getByTestId("row-card-hairline")).toHaveStyle({
       backgroundColor: "#DABDB8",
       height: 1,
-      marginHorizontal: 12,
     });
   });
 });

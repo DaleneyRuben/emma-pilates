@@ -25,7 +25,7 @@ import { useNavigation } from "@react-navigation/native";
 import { useMemo, useState } from "react";
 import { StyleSheet, View } from "react-native";
 
-import { bodyScroll } from "../ui/card-pieces";
+import { bodyScroll, RowCard } from "../ui/card-pieces";
 import { useIsTablet } from "../ui/use-is-tablet";
 import { ClassRosterPanel } from "./class-roster-screen";
 import { EvaluationsDayList } from "./evaluations-day-list";
@@ -35,7 +35,7 @@ import { useStaffRole } from "../staff-role";
 import { BranchField } from "../ui/branch-field";
 import { useCashBranches } from "../ui/branch-chips";
 import { DayStrip } from "../ui/day-strip";
-import { PlainRow, PlainRowGroup } from "../ui/plain-rows";
+import { PlainRow } from "../ui/plain-rows";
 import { RootHeader } from "../ui/root-header";
 import { allCancelledTitle, countLabel, dayHeading } from "../ui/session-time";
 import { cancelledReason } from "../trainer/agenda-cancellations";
@@ -150,6 +150,7 @@ export function ScheduleScreen() {
       {several ? (
         <View style={styles.branch}>
           <BranchField
+            cardInset={spacing.md}
             onSelect={branches.select}
             options={branches.options}
             selectedId={branch.id}
@@ -160,6 +161,7 @@ export function ScheduleScreen() {
       <DayStrip
         dates={dates}
         onSelect={setSelectedDate}
+        outlined={several}
         selected={selectedDate}
         testIDPrefix="schedule-day"
         today={today}
@@ -191,7 +193,8 @@ export function ScheduleScreen() {
     >
       {selector}
       {selling ? null : (
-        <PlainRowGroup>
+        // E-H03: over the week's closed card, whose border is their last line (344u).
+        <RowCard style={several && styles.overCard} testID="schedule-actions">
           <PlainRow
             label="Cancelar una clase"
             onPress={() => navigation.navigate("CancelClass")}
@@ -200,7 +203,7 @@ export function ScheduleScreen() {
           {/* Owner, 2026-11-28 (E-H03): the Coordinator's equipment faults;
                 the Administrator finds them in Pagos (E-D01). */}
           {role === "coordinator" ? <EquipmentFaultsRow /> : null}
-        </PlainRowGroup>
+        </RowCard>
       )}
       {week}
       {sessions.isPending ? (
@@ -285,17 +288,18 @@ export function ScheduleScreen() {
 
 const styles = StyleSheet.create({
   end: { marginTop: spacing.xs },
-  branch: { paddingHorizontal: spacing.xs },
+  branch: { justifyContent: "center", minHeight: 44 },
+  overCard: { borderBottomWidth: 0 },
   screen: { paddingHorizontal: spacing.lg },
   // Redesign E-H01: with one Branch the day tiles stand on the ground.
   week: { gap: spacing.smLg },
   // Board E-H03 (`semanaCon`, audit E23): with a Branch to pick, the Branch
-  // and the days share one white card.
+  // and the days share one closed card (344u).
   weekCard: {
-    ...surfaces.card,
+    ...surfaces.outlined,
     gap: spacing.smd,
-    paddingBottom: spacing.smLg,
-    paddingHorizontal: spacing.sm,
+    paddingBottom: spacing.md,
+    paddingHorizontal: spacing.md,
     paddingTop: spacing.xs,
   },
 });

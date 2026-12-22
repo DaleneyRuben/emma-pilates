@@ -51,6 +51,19 @@ export function saleLine(sale: ClientSaleDto, now: Date): string {
 const reportable = (sale: ClientSaleDto) =>
   sale.soldByYou && sale.state !== "voided" && sale.mistakeReportedAt === null;
 
+/** How «Ventas» ends, for the rows right under it (344u): its line, a notice, or not there. */
+export function useClientSalesEnd(clientId: string): "line" | "none" | "notice" {
+  // Reads what the card itself loads; it never asks on its own.
+  const sales = useListClientSales(clientId, {
+    fetcher: useStaffFetcher(),
+    query: { enabled: false },
+  });
+  const status: number | undefined = sales.data?.status;
+  if (sales.isPending || status === 404) return "none";
+  if (sales.isError || sales.data.status !== 200) return "notice";
+  return sales.data.data.items.length === 0 ? "none" : "line";
+}
+
 /**
  * E-C15 / C15T «Ventas» (OQ-22 a): one row per sale, plan and amount, then
  * when, how, where and whether she sold it; «Avisar a administración» under
@@ -133,9 +146,9 @@ const styles = StyleSheet.create({
   after: { marginTop: spacing.xs },
   block: { gap: spacing.sm },
   card: { ...surfaces.card, overflow: "hidden" },
-  hairline: { backgroundColor: colors.hairline, height: 1, marginHorizontal: spacing.md },
+  hairline: { backgroundColor: colors.hairline, height: 1 },
   link: { alignSelf: "flex-start", paddingHorizontal: 0 },
   plan: { flex: 1 },
-  row: { gap: spacing.xxs, paddingHorizontal: spacing.md, paddingVertical: spacing.smLg },
+  row: { gap: spacing.xxs, paddingVertical: spacing.smLg },
   top: { flexDirection: "row", gap: spacing.sm, justifyContent: "space-between" },
 });

@@ -5,7 +5,7 @@ description: How to run the coding standards' surface verification fast on the i
 
 # Surface verification
 
-The coding standards (`«Surface verification»`) say **what** to verify: every changed journey on the iPhone 16 Pro, the iPad Pro 11-inch (M4), and the Android emulator for each app touched, and the admin web at 1440 and 420 px. This skill says **how** to do it without losing hours to the environment. The step-by-step reference stays in `docs/testing-guide.md`:
+The coding standards (`«Surface verification»`) and [`mobile-testing-strategy`](../mobile-testing-strategy/SKILL.md) say **what** to verify: which screens and journeys on each device, and the admin web at 1440 and 420 px. This skill says **how** to do it without losing hours to the environment. The step-by-step reference stays in `docs/testing-guide.md`:
 - Test 5A: fixtures
 - Test 19: Maestro suites
 - Test 31: Playwright
@@ -70,6 +70,7 @@ Sibling sessions use 3100/3101, 5173 and 8081–8085. Pick your own ports for th
 | iPhone 16 Pro (iOS 18.2) | `49C1E5FE-…`, never a 17 Pro or 17 Pro Max |
 | iPad Pro 11-inch (M4) | `57B2FBC4-2D73-4063-B00D-5D882C233AA2` |
 | Android | AVD `Medium_Phone_API_36.1`, `emulator-5554` |
+| Android tablet | AVD `Pilates_Tablet` |
 
 **The lock.** The Simulators and the emulator are shared. Take the lock once for the whole batch, not once per PR:
 
@@ -128,7 +129,7 @@ run --device emulator-5554   # Android
 - A flow's `env:` default wins over `-e`: put the Account in the flow, not on the command line.
 - For a folder run, `config.yaml` pins `flowsOrder`, because Maestro's own order is not the file order.
 
-**Order the batch for speed.** Run every changed flow on the iPhone first, and fix whatever it finds. Then run the same files, unchanged, on the iPad and on Android.
+**Order the batch for speed.** Run every changed flow on the iPhone first, and fix whatever it finds. Then run the flows that [`mobile-testing-strategy`](../mobile-testing-strategy/SKILL.md) keeps for the iPad and Android, unchanged.
 
 **Seed in the flow, through the API.**
 - `apps/client-mobile/.maestro/scripts/seed.js` (Maestro `runScript`, GraalJS: `http.request`, `json()`, `output.x`) already seeds a full Session and a Session about to start. Add a mode there for your state, for example a founder cash sale, an expired intent, a paid Evaluation, or a guest pass.

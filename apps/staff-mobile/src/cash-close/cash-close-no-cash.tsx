@@ -16,7 +16,7 @@ import { CashCloseFrame } from "./cash-close-frame";
 /**
  * FIX-083 (Cerrar caja pick C): a day with no cash Payments is not a problem
  * to solve. It closes in zero, unless there is cash in the drawer after all.
- * E-S08, E-S06a: the news on a white card (`titulo-fila` over a `cuerpo` note, never a
+ * E-S08, E-S06a: the news between two lines (`titulo-fila` over a `cuerpo` note, never a
  * Lora sentence), both ways on in the white footer. Never for a blind
  * count (OQ-14 a): the screen only offers it when the count is not blind.
  */
@@ -101,7 +101,6 @@ const styles = StyleSheet.create({
     ...surfaces.card,
     alignItems: "center",
     gap: spacing.smLg,
-    paddingHorizontal: spacing.xlSm,
     paddingVertical: spacing.xl,
   },
   centered: { textAlign: "center" },

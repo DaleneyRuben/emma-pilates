@@ -33,6 +33,13 @@ describe("Ficha · Ventas", () => {
     expect(card.getByText("2 nov · QR · tuya")).toBeOnTheScreen();
     expect(card.getByText("Avisaste a administración el 3 nov")).toBeOnTheScreen();
     expect(card.getAllByRole("button", { name: "Avisar a administración" })).toHaveLength(1);
+    // 344u (E-C15): the rows share the last line of «Ventas».
+    await waitFor(() => {
+      expect(screen.getByTestId("client-overview-rows")).toHaveStyle({
+        borderTopWidth: 0,
+        marginTop: -10,
+      });
+    });
   });
 
   it("offers no report on someone else's sale or a voided one", async () => {

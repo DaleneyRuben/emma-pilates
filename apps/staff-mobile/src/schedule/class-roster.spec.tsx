@@ -61,6 +61,7 @@ describe("Clase (E-H12/H13)", () => {
     expect(hero.getByText("Emma Vargas · 50 min")).toBeOnTheScreen();
     expect(hero.getByText("6/12")).toBeOnTheScreen();
     expect(hero.getByText("reservas")).toBeOnTheScreen();
+    expect(hero.getByTestId("capacity-track")).toHaveStyle({ backgroundColor: "#EFE1DD" });
 
     expect(screen.getByText("Reservadas")).toBeOnTheScreen();
     expect(
@@ -70,7 +71,12 @@ describe("Clase (E-H12/H13)", () => {
       within(screen.getByTestId("class-roster-booking-booking-paola")).getByText("Primera clase"),
     ).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Mariana Peña: Llegó" })).not.toBeSelected();
-    expect(screen.getByRole("button", { name: "Sofía Guzmán: Llegó" })).toBeSelected();
+    const arrived = screen.getByRole("button", { name: "Sofía Guzmán: Llegó" });
+    expect(arrived).toBeSelected();
+    expect(within(arrived).getByTestId("glyph-check", { includeHiddenElements: true })).toHaveProp(
+      "stroke",
+      "#FFFDFA",
+    );
     // Tester OBS6: an empty waitlist draws no bare «Lista de espera» title.
     expect(screen.queryByText("Lista de espera")).toBeNull();
     expect(screen.getByRole("button", { name: "Agregar una clienta" })).toBeOnTheScreen();

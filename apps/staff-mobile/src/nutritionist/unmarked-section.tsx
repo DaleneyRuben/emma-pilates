@@ -2,7 +2,7 @@ import type { NutritionistAgendaEntryDto } from "@pilates/api-contracts";
 import { Chevron, colors, spacing, Text } from "@pilates/mobile-core";
 import { Pressable, StyleSheet, View } from "react-native";
 
-import { PlainRowGroup } from "../ui/plain-rows";
+import { RowCard } from "../ui/card-pieces";
 import { laterAppointmentTime, unmarkedRowMeta } from "./agenda-copy";
 
 /**
@@ -31,7 +31,7 @@ export function UnmarkedSection({
           </Text>
         </View>
       </View>
-      <PlainRowGroup>
+      <RowCard style={styles.list} testID="unmarked-list">
         {entries.map((entry) => (
           <UnmarkedRow
             entry={entry}
@@ -40,7 +40,7 @@ export function UnmarkedSection({
             selected={entry.evaluationId === selectedId}
           />
         ))}
-      </PlainRowGroup>
+      </RowCard>
     </View>
   );
 }
@@ -80,7 +80,12 @@ function UnmarkedRow({
           {meta}
         </Text>
       </View>
-      <Chevron size={16} strokeWidth={1.7} tone={selected ? "onDark" : "primary"} />
+      <Chevron
+        flush={!selected}
+        size={16}
+        strokeWidth={1.7}
+        tone={selected ? "onDark" : "primary"}
+      />
     </Pressable>
   );
 }
@@ -96,17 +101,18 @@ const styles = StyleSheet.create({
     minWidth: 24,
     paddingHorizontal: 7,
   },
+  // Over the week, whose border is the line under the last row (344u).
+  list: { borderBottomWidth: 0 },
   pressed: { opacity: 0.7 },
   row: {
     alignItems: "center",
     flexDirection: "row",
     gap: spacing.lg,
     minHeight: 64,
-    paddingLeft: spacing.mdLg,
-    paddingRight: spacing.md,
     paddingVertical: spacing.md,
   },
-  selected: { backgroundColor: colors.primary },
+  // Filled, the row keeps its words 16 pt inside.
+  selected: { backgroundColor: colors.primary, paddingHorizontal: spacing.lg },
   timeColumn: { flexShrink: 0, gap: spacing.xxs, width: 56 },
   title: {
     alignItems: "center",

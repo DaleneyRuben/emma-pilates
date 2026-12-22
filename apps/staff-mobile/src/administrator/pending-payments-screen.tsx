@@ -291,7 +291,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     flexDirection: "row",
     gap: spacing.md,
-    paddingHorizontal: spacing.lg,
     paddingVertical: spacing.mdLg,
   },
   allClearText: { flex: 1 },

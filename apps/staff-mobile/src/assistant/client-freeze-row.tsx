@@ -23,7 +23,7 @@ export function freezeLines(
   return null;
 }
 
-/** Staff pick E4 A (E-C09): the Freeze on its own white card, a snowflake ahead. */
+/** Staff pick E4 A (E-C09): the Freeze between its own lines, a snowflake ahead. */
 export function ClientFreezeRow({ freeze }: { freeze: Freeze | null | undefined }) {
   const lines = freezeLines(freeze, boliviaCivilDate(new Date()));
   if (lines === null) return null;
@@ -49,7 +49,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     flexDirection: "row",
     gap: spacing.md,
-    paddingHorizontal: spacing.lg,
     paddingVertical: spacing.mdLg,
   },
 });

@@ -17,8 +17,8 @@ const comment = (id: string, senderName: string): AdminFeedbackDto =>
 const now = new Date("2026-11-26T18:00:00.000Z");
 const noop = () => undefined;
 
-// E-F18, E-F25, E-F26: the comments are rows of one white card split by
-// hairlines, each with two initials, two lines of text and a chevron.
+// E-F18, E-F25, E-F26: the comments are rows split by
+// full lines, each with two initials, two lines of text and a chevron.
 describe("E-F18 comments list", () => {
   it("draws the comments as rows of one card split by hairlines", async () => {
     const screen = await render(
@@ -32,6 +32,8 @@ describe("E-F18 comments list", () => {
     const card = screen.getByTestId("comments-card");
     expect(within(card).getAllByRole("button")).toHaveLength(2);
     expect(within(card).getAllByTestId("comments-hairline")).toHaveLength(1);
+    // 344u: the filter's line, right over them, is their first one.
+    expect(card).toHaveStyle({ borderBottomWidth: 1, borderTopWidth: 0, marginTop: -10 });
   });
 
   it("shows two initials, the text cut at two lines and a chevron on each row", async () => {

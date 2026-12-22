@@ -5,6 +5,7 @@ import {
   useGetAssistantClientOverview,
 } from "@pilates/api-contracts";
 import {
+  boliviaCivilDate,
   ClientFace,
   FootScrollView,
   isCompletePhone,
@@ -15,6 +16,7 @@ import {
   ScreenHeader,
   spacing,
   Text,
+  underCard,
   OutlinedButton,
   BrandToast,
   usePullToRefresh,
@@ -26,20 +28,21 @@ import { useMemo, useState } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { ClientContactActions, ClientContactsCard } from "../coordinator/client-contact-blocks";
+import { contactWhatsAppHref } from "../coordinator/contact-list-copy";
 import { useContactLogging } from "../coordinator/contact-logging";
 import { useStaffFetcher } from "../staff-fetcher";
-import { bodyScroll } from "../ui/card-pieces";
+import { bodyScroll, RowCard } from "../ui/card-pieces";
 import { useStaffRole } from "../staff-role";
 import { BackBar } from "../ui/back-bar";
-import { PlainRow, PlainRowGroup } from "../ui/plain-rows";
+import { PlainRow } from "../ui/plain-rows";
 import { useInClientPanel } from "./assistant-workspace";
 import { canBookFor } from "./bookable-classes";
-import { ClientFreezeRow } from "./client-freeze-row";
+import { ClientFreezeRow, freezeLines } from "./client-freeze-row";
 import { ClientPlanCard } from "./client-plan-card";
 import { StateCard } from "./state-card";
 import { PendingInvitationCard } from "./pending-invitation-card";
 import { describeContact } from "./assistant-format";
-import { ClientSalesCard } from "./client-sales-card";
+import { ClientSalesCard, useClientSalesEnd } from "./client-sales-card";
 
 /** Whose behalf the Assistant acts on, carried from her file to each step. */
 export type ClientContext = {
@@ -91,6 +94,8 @@ export function ClientOverviewScreen({
   );
   useRefetchOnFocus(refreshKeys);
   const refreshControl = usePullToRefresh(refreshKeys);
+
+  const salesEnd = useClientSalesEnd(clientId);
 
   // Beside the search on a tablet there is nowhere to go back to.
   const inPanel = useInClientPanel();
@@ -146,6 +151,17 @@ export function ClientOverviewScreen({
     onPress: () => navigation.navigate("BrowseSessions", context),
     testID: "client-overview-book",
   };
+
+  // 344u: what stands right over a block says whose line is between the two.
+  const saleCard = canBuy && !coordinator && data.pendingPayment === undefined;
+  const linesOver =
+    subscription === null
+      ? !saleCard
+      : freezeLines(data.subscription.freeze, boliviaCivilDate(new Date())) !== null;
+  const pair = !coordinator && subscription !== null && (canBook || canBuy);
+  const rowsJoined =
+    salesEnd === "line" || (salesEnd === "none" && (coordinator || (linesOver && !pair)));
+  const rowsUnderCard = salesEnd === "none" && saleCard && subscription === null;
 
   return (
     <Screen style={styles.screen}>
@@ -236,14 +252,19 @@ export function ClientOverviewScreen({
           <>
             {/* E-C14 / C10b: WhatsApp and the phone, outline when «Registrar pago» is the solid one. */}
             <ClientContactActions
+              joined={linesOver}
               logging={logging}
               look={noPlanSale ? "outline" : "solid"}
               target={contactTarget}
             />
             {noPlanSale ? <PrimaryButton {...cash} /> : null}
-            <ClientContactsCard logging={logging} target={contactTarget} />
+            <ClientContactsCard
+              joined={!noPlanSale && contactWhatsAppHref(contactTarget.phone) === null}
+              logging={logging}
+              target={contactTarget}
+            />
           </>
-        ) : subscription !== null && (canBook || canBuy) ? (
+        ) : pair ? (
           // Staff pick E4 A: «Reservar clase» solid, «Registrar pago» beside it.
           <View style={styles.pair} testID="client-overview-actions">
             {canBook ? (
@@ -262,7 +283,11 @@ export function ClientOverviewScreen({
           clientId={client.id}
           onReported={() => setReported("Avisamos a administración")}
         />
-        <PlainRowGroup testID="client-overview-rows">
+        <RowCard
+          joined={rowsJoined}
+          style={rowsUnderCard && underCard}
+          testID="client-overview-rows"
+        >
           {coordinator && subscription !== null && canBook ? (
             <PlainRow icon="calendar" {...book} />
           ) : null}
@@ -290,7 +315,7 @@ export function ClientOverviewScreen({
             onPress={() => navigation.navigate("ClientHistory", context)}
             testID="client-overview-history"
           />
-        </PlainRowGroup>
+        </RowCard>
       </FootScrollView>
       {reportedToast === null ? null : <BrandToast brief title={reportedToast} />}
       {logging.overlay}

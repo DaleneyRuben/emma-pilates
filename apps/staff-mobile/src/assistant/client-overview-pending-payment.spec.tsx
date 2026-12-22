@@ -37,5 +37,11 @@ describe("the Staff client overview with a payment in review", () => {
     expect(card.getByTestId("glyph-document", { includeHiddenElements: true })).toBeOnTheScreen();
     expect(card.queryByTestId("glyph-receipt", { includeHiddenElements: true })).toBeNull();
     expect(screen.queryByRole("button", { name: "Registrar pago" })).toBeNull();
+    // 344u: between lines, and the rows under it share its last one.
+    expect(screen.getByTestId("client-payment-in-review")).toHaveStyle({ borderRadius: 0 });
+    expect(screen.getByTestId("client-overview-rows")).toHaveStyle({
+      borderTopWidth: 0,
+      marginTop: -10,
+    });
   });
 });

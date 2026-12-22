@@ -53,7 +53,7 @@ export function ClassRosterHero({
   return (
     <EmphasisCard eyebrow={eyebrow} note={detail} testID="class-roster-hero" title={title}>
       {full ? (
-        <StatePill testID="class-roster-full" tone="white">
+        <StatePill testID="class-roster-full" tone="onRose">
           {fullLabel}
         </StatePill>
       ) : null}
@@ -63,7 +63,7 @@ export function ClassRosterHero({
           {waitlistCount > 0 ? `reservas · ${waitlistCount} en espera` : "reservas"}
         </Text>
       </View>
-      <View style={styles.track}>
+      <View style={styles.track} testID="capacity-track">
         <View style={[styles.bar, { width: `${share * 100}%` }]} />
       </View>
     </EmphasisCard>
@@ -231,9 +231,7 @@ function ArrivalToggle({
       onPress={onPress}
       style={[chipStyles.box, arrived && chipStyles.boxSelected, styles.toggle]}
     >
-      {arrived ? (
-        <Glyph color={colors.onEmphasis} name="check" size={16} strokeWidth={1.8} />
-      ) : null}
+      {arrived ? <Glyph color={colors.white} name="check" size={16} strokeWidth={1.8} /> : null}
       <Text tone={arrived ? "onDark" : "ink"} variant="pastilla">
         Llegó
       </Text>
@@ -245,7 +243,7 @@ const styles = StyleSheet.create({
   bar: { backgroundColor: colors.onEmphasis, height: "100%" },
   body: { flex: 1, gap: spacing.xxs },
   count: { alignItems: "baseline", flexDirection: "row", flexWrap: "wrap", gap: spacing.smLg },
-  emptyRow: { paddingHorizontal: spacing.lg, paddingVertical: spacing.mdLg },
+  emptyRow: { paddingVertical: spacing.mdLg },
   of: { flexShrink: 1 },
   person: { alignItems: "center", flex: 1, flexDirection: "row", gap: spacing.smLg },
   pressed: { opacity: 0.7 },
@@ -254,7 +252,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: spacing.smLg,
     minHeight: 64,
-    paddingHorizontal: spacing.lg,
     paddingVertical: spacing.smLg,
   },
   toggle: {
@@ -267,7 +264,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.mdLg,
   },
   track: {
-    backgroundColor: colors.medio,
+    backgroundColor: colors.secondaryTint,
     borderRadius: spacing.xs,
     height: spacing.sm,
     marginTop: spacing.sm,

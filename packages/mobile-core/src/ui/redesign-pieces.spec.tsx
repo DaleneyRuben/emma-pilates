@@ -1,4 +1,5 @@
 import { fireEvent, render } from "@testing-library/react-native";
+import { processColor } from "react-native";
 
 import { ClassThumb, ListRow, PlanRing, PlanRingCard } from "./redesign-pieces";
 import { textVariants } from "./type-scale";
@@ -20,6 +21,18 @@ describe("PlanRing", () => {
 
     expect(screen.getByText("21")).toHaveProp("allowFontScaling", false);
     expect(screen.getByText("de 24")).toHaveProp("allowFontScaling", false);
+  });
+
+  // Owner decision 344o #3: on a rose card the ring has no disc and draws in cacao.
+  it("draws its arc and words in cacao on a rose card", async () => {
+    const screen = await render(<PlanRing left={5} of={10} onRose />);
+
+    expect(screen.getByTestId("plan-ring-arc", { includeHiddenElements: true })).toHaveProp(
+      "stroke",
+      { payload: processColor("#6A4643"), type: 0 },
+    );
+    expect(screen.getByText("5")).toHaveStyle({ color: "#6A4643" });
+    expect(screen.getByText("de 10")).toHaveStyle({ color: "#6A4643" });
   });
 
   it("fills the arc in proportion and never past the whole circle", async () => {

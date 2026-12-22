@@ -45,7 +45,7 @@ export function LinkRow({ label, onPress }: { label: string; onPress: () => void
       <Text style={styles.body} variant="titulo-fila">
         {label}
       </Text>
-      <Chevron size={16} strokeWidth={1.5} tone="quiet" />
+      <Chevron flush size={16} strokeWidth={1.5} tone="quiet" />
     </Pressable>
   );
 }
@@ -91,7 +91,7 @@ export function ValueLinkRow({
         </Text>
       </View>
       {onPress === undefined || selected ? null : (
-        <Chevron size={16} strokeWidth={1.5} tone="quiet" />
+        <Chevron flush size={16} strokeWidth={1.5} tone="quiet" />
       )}
     </>
   );
@@ -123,7 +123,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: spacing.md,
     minHeight: 64,
-    paddingHorizontal: spacing.lg,
     paddingVertical: spacing.sm,
   },
   pressed: { opacity: 0.7 },
@@ -132,8 +131,8 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: spacing.md,
     minHeight: 52,
-    paddingHorizontal: spacing.lg,
   },
-  selected: { backgroundColor: colors.primary },
+  // Filled, the row keeps its words 16 pt inside.
+  selected: { backgroundColor: colors.primary, paddingHorizontal: spacing.lg },
   value: { alignItems: "center", flexDirection: "row", gap: spacing.smd },
 });

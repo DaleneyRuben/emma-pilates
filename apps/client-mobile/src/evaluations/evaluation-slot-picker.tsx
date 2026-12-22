@@ -1,5 +1,6 @@
 import type { EvaluationAvailabilityDto, EvaluationSlotDto } from "@pilates/api-contracts";
 import {
+  CardStrip,
   chipStyles,
   colors,
   dayChipLabel,
@@ -11,7 +12,7 @@ import {
   Text,
 } from "@pilates/mobile-core";
 import { useState, type ReactNode } from "react";
-import { Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 
 import { clockTime, evaluationDate } from "./evaluation-format";
 
@@ -29,8 +30,7 @@ export const openDays = (
     }))
     .filter((day) => day.slots.length > 0);
 
-/** C13's Nutritionist on her own white card, when one sees every open slot. */
-/** One Nutritionist holds every open slot, so her card names her. */
+/** One Nutritionist holds every open slot, so her row names her. */
 export function hasSoleNutritionist(days: OpenDay[]): boolean {
   const names = new Set(days.flatMap((day) => day.slots).map((slot) => slot.nutritionistName));
   return names.size === 1;
@@ -49,7 +49,7 @@ export function SoleNutritionist({ days }: { days: OpenDay[] }) {
 
 function NutritionistCard({ branchName, name }: { branchName: string; name: string }) {
   return (
-    <View style={styles.nutritionist}>
+    <View style={styles.nutritionist} testID="evaluation-nutritionist">
       <PersonAvatar name={name} photoUri={null} size={40} />
       <View style={styles.nutritionistText}>
         <Text variant="titulo-fila">{name}</Text>
@@ -97,11 +97,9 @@ export function EvaluationSlotPicker({
   return (
     <View style={plain ? styles.plain : styles.card} testID="evaluation-slot-card">
       <Text variant="etiqueta">Días disponibles</Text>
-      <ScrollView
+      <CardStrip
         contentContainerStyle={styles.days}
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        style={styles.dayStrip}
+        inset={spacing.lg}
         testID="evaluation-day-strip"
       >
         {days.map((day) => {
@@ -125,7 +123,7 @@ export function EvaluationSlotPicker({
             </Pressable>
           );
         })}
-      </ScrollView>
+      </CardStrip>
       {selected !== undefined ? (
         <>
           <View style={styles.dayHeader}>
@@ -162,7 +160,14 @@ export function EvaluationSlotPicker({
 }
 
 const styles = StyleSheet.create({
-  card: { ...surfaces.card, gap: spacing.smLg, padding: spacing.lg },
+  // 344u: closed like the tiles; the day strip stops before its border and fades.
+  card: {
+    ...surfaces.outlined,
+    gap: spacing.smLg,
+    overflow: "hidden",
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.mdLg,
+  },
   plain: { gap: spacing.smLg },
   // C13's day chips: 48 × 60, white with a 400 outline, the chosen one 600.
   day: {
@@ -179,20 +184,15 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     marginTop: spacing.xs,
   },
-  // Kit `tira-de-dias` (`asoma`, audit row 33): the strip runs past the
-  // card's right padding to its edge, so the next day peeks out there
-  // instead of being cut inside the padding.
-  dayStrip: { flexGrow: 0, flexShrink: 0, marginRight: -spacing.lg },
   dayTitle: { flexShrink: 1 },
-  days: { gap: spacing.sm, paddingRight: spacing.lg },
+  days: { gap: spacing.sm },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
   nutritionist: {
     ...surfaces.card,
     alignItems: "center",
     flexDirection: "row",
     gap: spacing.md,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.mdLg,
+    paddingVertical: spacing.md,
   },
   nutritionistText: { flex: 1, gap: spacing.xxs },
   // C13's slots: 56 high, white with a 1.5 400 outline, the time in `cifra`.

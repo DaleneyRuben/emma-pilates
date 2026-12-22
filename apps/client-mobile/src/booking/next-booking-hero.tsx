@@ -10,6 +10,7 @@ import {
   StatePill,
   surfaces,
   Text,
+  figureOnRose,
 } from "@pilates/mobile-core";
 import { Image, Pressable, StyleSheet, View } from "react-native";
 
@@ -63,16 +64,16 @@ export function NextBookingHero({
         importantForAccessibility="no-hide-descendants"
         resizeMode="contain"
         source={illustrations.sideWhite}
-        style={styles.figure}
+        style={[styles.figure, places !== undefined && styles.figureUnderPlaces]}
         testID="bookings-next-class-figure"
       />
       <View accessibilityLabel={label} accessible style={styles.content}>
         <View style={styles.top}>
-          <View style={styles.pill}>
-            <Text variant="pastilla">{eyebrow}</Text>
-          </View>
+          <Text style={styles.eyebrow} tone="onRose" variant="etiqueta">
+            {eyebrow}
+          </Text>
           {places === undefined ? null : (
-            <StatePill testID="bookings-next-places" tone="white">
+            <StatePill testID="bookings-next-places" tone="onRose">
               {places}
             </StatePill>
           )}
@@ -131,7 +132,9 @@ const styles = StyleSheet.create({
   // 344n: «Cancelar reserva ›», a cacao link with its arrow, right-aligned at the card's foot.
   action: { alignItems: "center", flexDirection: "row", gap: spacing.xxs, minHeight: 44 },
   content: { gap: 5 },
-  figure: { height: 110, opacity: 0.9, position: "absolute", right: -12, top: 14, width: 150 },
+  figure: { height: 110, ...figureOnRose, position: "absolute", right: -12, top: 14, width: 150 },
+  // C05m, C05m2: under the label on the right, never across it.
+  figureUnderPlaces: { top: 46 },
   // The kit's note line: a rule of Arcilla over it, the clock and the deadline.
   freeUntil: {
     alignItems: "center",
@@ -155,14 +158,7 @@ const styles = StyleSheet.create({
   line: { alignItems: "center", flexDirection: "row", gap: spacing.smd },
   links: { flexDirection: "row", flexWrap: "wrap", gap: spacing.xl, justifyContent: "flex-end" },
   lineText: { flexShrink: 1 },
-  pill: {
-    alignSelf: "flex-start",
-    backgroundColor: colors.card,
-    borderRadius: 8,
-    height: 24,
-    justifyContent: "center",
-    paddingHorizontal: spacing.sm,
-  },
+  eyebrow: { flexShrink: 1 },
   top: {
     alignItems: "center",
     flexDirection: "row",

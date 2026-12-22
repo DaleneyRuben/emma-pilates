@@ -57,6 +57,7 @@ export function TabletAuthScreen({
     >
       <FormScrollView
         contentContainerStyle={styles.content}
+        fade={false}
         revealEndWithKeyboard={revealEndWithKeyboard}
         revealTopOn={revealTopOn}
       >

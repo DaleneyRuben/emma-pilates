@@ -6,7 +6,7 @@ import { Glyph, type GlyphName } from "../ui/glyph";
 import { Text } from "../ui/text";
 import { ClassThumb } from "../ui/redesign-pieces";
 import { attendeesLabel, HeroAttendees } from "./hero-attendees";
-import { colors, spacing, surfaces } from "../ui/tokens";
+import { colors, figureOnRose, radii, spacing, surfaces } from "../ui/tokens";
 
 /** The places of a class, «N de M» (FIX-089). */
 export function placesLabel(booked: number, capacity: number): string {
@@ -67,7 +67,7 @@ export function NextClassHero({
   figure?: number;
   /** Redesign E-D12a: an 18 pt white chevron after the places label. */
   placesChevron?: boolean;
-  /** Redesign E-S01: the places on a white label, top right. */
+  /** Redesign E-S01: the places as a plain label, top right. */
   placesPill?: boolean;
   /** A control under the hero's group, such as «Cancelar reserva» (C05). */
   action?: ReactNode;
@@ -106,9 +106,9 @@ export function NextClassHero({
           )}
           {places === undefined ? null : placesPill ? (
             <View style={styles.heroPlaces}>
-              <View style={styles.heroPill}>
-                <Text variant="pastilla">{places}</Text>
-              </View>
+              <Text tone="onRose" variant="etiqueta">
+                {places}
+              </Text>
               {placesChevron ? (
                 <Chevron size={18} strokeWidth={1.7} testID="hero-places-chevron" tone="onRose" />
               ) : null}
@@ -274,7 +274,7 @@ export function ClassRow({
         ))}
       {/* The chosen row needs no way in: its panel already shows it (H01T). */}
       {onPress === undefined || selected ? null : (
-        <Chevron size={16} strokeWidth={1.5} tone="muted" />
+        <Chevron flush={!tile} size={16} strokeWidth={1.5} tone="muted" />
       )}
     </>
   );
@@ -361,25 +361,22 @@ const styles = StyleSheet.create({
     outlineWidth: 3,
   },
   // Rule 32: the chosen row is filled rosa profundo.
-  selected: { backgroundColor: colors.primary },
+  selected: {
+    backgroundColor: colors.primary,
+    borderRadius: radii.chosenRow,
+    paddingHorizontal: spacing.lg,
+  },
   heroDetail: { alignItems: "center", flexDirection: "row", gap: spacing.smd },
   // Tester Android A1: a shrink-only line is measured one line tall on Android
   // and the hidden overflow clipped «reservas»; filling the row it wraps.
   heroDetailText: { flex: 1, minWidth: 0 },
   heroFigure: {
     height: 112 / 1.07,
-    opacity: 0.9,
+    ...figureOnRose,
     position: "absolute",
     right: 4,
     top: 46,
     width: 112,
-  },
-  heroPill: {
-    backgroundColor: colors.card,
-    borderRadius: 8,
-    height: 24,
-    justifyContent: "center",
-    paddingHorizontal: spacing.sm,
   },
   heroAction: {
     alignItems: "flex-end",
@@ -397,9 +394,8 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: spacing.smLg,
     minHeight: 58,
-    paddingHorizontal: spacing.md,
     paddingVertical: spacing.smLg,
   },
   standalone: { ...surfaces.card },
-  tile: { ...surfaces.outlined },
+  tile: { ...surfaces.outlined, paddingHorizontal: spacing.md },
 });

@@ -34,7 +34,7 @@ describe("Client Perfil biometrics", () => {
     // Audit CH-14 (C18h1): the board's outlined switch, off with the 600 knob.
     expect(screen.getByTestId("switch-track")).toHaveStyle({
       backgroundColor: "#FFFDFA",
-      borderColor: "#DABDB8",
+      borderColor: "#93615D",
     });
     await act(async () => {
       await fireEvent.press(toggle);

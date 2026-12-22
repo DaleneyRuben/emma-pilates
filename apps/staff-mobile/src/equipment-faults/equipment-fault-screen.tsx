@@ -10,6 +10,7 @@ import {
   FootScrollView,
   formatStartTime,
   Glyph,
+  joinedCard,
   NoticeRow,
   PrimaryButton,
   Screen,
@@ -102,7 +103,7 @@ export function EquipmentFaultScreen({
       />
       <FootScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
         {issue.outOfService ? (
-          <View style={[styles.card, styles.warning, styles.aviso]} testID="fault-out-of-service">
+          <View style={[styles.card, styles.warning]} testID="fault-out-of-service">
             <Glyph color={colors.text} name="alert" size={20} strokeWidth={1.6} />
             {/* Redesign E-H07: the aviso is its title alone. */}
             <View style={styles.cardText}>
@@ -110,7 +111,10 @@ export function EquipmentFaultScreen({
             </View>
           </View>
         ) : null}
-        <View style={[styles.card, styles.column]}>
+        <View
+          style={[styles.card, styles.column, issue.outOfService && joinedCard()]}
+          testID="fault-description"
+        >
           <Text variant="secundario">Lo que escribió</Text>
           <Text variant="cuerpo">{issue.description}</Text>
         </View>
@@ -159,9 +163,7 @@ export function EquipmentFaultScreen({
 }
 
 const styles = StyleSheet.create({
-  // Audit SF-10 (E-H07 aviso): a white card ringed in rosa 400, not the 50 surface.
-  aviso: { backgroundColor: colors.card, borderColor: colors.borderStrong, borderWidth: 1 },
-  card: { ...surfaces.card, paddingHorizontal: spacing.lg, paddingVertical: spacing.md },
+  card: { ...surfaces.card, paddingVertical: spacing.md },
   cardText: { flex: 1, gap: spacing.xxs },
   column: { gap: spacing.sm },
   fact: {
@@ -169,16 +171,17 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: spacing.md,
     justifyContent: "space-between",
-    paddingHorizontal: spacing.mdLg,
     paddingVertical: spacing.md,
   },
-  factDivider: { backgroundColor: colors.hairline, height: 1, marginHorizontal: spacing.mdLg },
+  factDivider: { backgroundColor: colors.hairline, height: 1 },
   factValue: { flex: 1, textAlign: "right" },
-  facts: { ...surfaces.card, overflow: "hidden" },
+  facts: { ...surfaces.card, ...joinedCard(), overflow: "hidden" },
   screen: { paddingHorizontal: spacing.lg },
+  // Audit SF-10 (E-H07 aviso): its two lines in rosa 400.
   warning: {
     alignItems: "flex-start",
-    backgroundColor: colors.errorSurface,
+    borderBottomColor: colors.borderStrong,
+    borderTopColor: colors.borderStrong,
     flexDirection: "row",
     gap: spacing.smLg,
   },

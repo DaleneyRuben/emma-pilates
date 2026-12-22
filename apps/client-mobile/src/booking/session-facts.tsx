@@ -60,18 +60,21 @@ function Trainer({ name }: { name: string }) {
 }
 
 /**
- * C4 A's facts on a white card (C04): the Trainer, the Branch, the free places, and until
+ * C4 A's facts between lines (C04): the Trainer, the Branch, the free places, and until
  * when a cancellation returns the class to the plan (M12). A full class has no such row
  * and no waitlist promise either (round 2, C04b–C04h). A limit already past, or unknown,
  * leaves its row out.
  */
 export function SessionFacts({
+  aboveCard = false,
   cancellationWindowMinutes,
   detail,
   full,
   hideBranch = false,
   paidPlan,
 }: {
+  /** C04z3 (344u): right over a closed card, whose border is their closing line. */
+  aboveCard?: boolean;
   cancellationWindowMinutes: number | undefined;
   detail: Detail;
   full: boolean;
@@ -114,7 +117,7 @@ export function SessionFacts({
     ...(lastRow === null ? [] : [lastRow]),
   ];
   return (
-    <View style={styles.table} testID="session-facts">
+    <View style={[styles.table, aboveCard && styles.aboveCard]} testID="session-facts">
       {facts.map((fact, index) => (
         <Fragment key={fact.key}>
           {index === 0 ? null : <View style={styles.hairline} testID="session-fact-divider" />}
@@ -126,8 +129,8 @@ export function SessionFacts({
 }
 
 const styles = StyleSheet.create({
-  // Audit CC-04 (C04): the hairline inset by the row's 14 pt sides.
-  hairline: { backgroundColor: colors.hairline, height: 1, marginHorizontal: spacing.mdLg },
+  aboveCard: { borderBottomWidth: 0 },
+  hairline: { backgroundColor: colors.hairline, height: 1 },
   // Audit 8: the label yields room so a long value («jue 3 dic · 06:30») wraps, never cut.
   label: { flexShrink: 1, minWidth: 96 },
   row: {
@@ -135,9 +138,9 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: spacing.md,
     justifyContent: "space-between",
-    // Audit CC-04 (C04): the board's compact 9/14 row, labels compacto, values compacto-600.
-    paddingHorizontal: spacing.mdLg,
-    paddingVertical: 9,
+    // C04 (1.7.0): flush with the lines, 11 above and below.
+    paddingHorizontal: 0,
+    paddingVertical: 11,
   },
   table: { ...surfaces.card, overflow: "hidden" },
   oneLineValue: { flexShrink: 0, textAlign: "right" },

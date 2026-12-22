@@ -237,7 +237,7 @@ export function PaymentScreen({ route }: { route?: { params?: PaymentParams } } 
 const styles = StyleSheet.create({
   content: { gap: spacing.sm, paddingBottom: spacing.lg },
   group: { ...surfaces.card, overflow: "hidden" },
-  hairline: { backgroundColor: colors.hairline, height: 1, marginHorizontal: spacing.mdLg },
+  hairline: { backgroundColor: colors.hairline, height: 1 },
   // «pie-de-accion»: 2 pt more above the line than the page's gap.
   footer: { marginTop: spacing.xxs },
   screen: { gap: spacing.lg },

@@ -1,5 +1,13 @@
 import { useListClientContacts } from "@pilates/api-contracts";
-import { Chevron, NoticeRow, spacing, surfaces, Text, TextButton } from "@pilates/mobile-core";
+import {
+  Chevron,
+  joinedCard,
+  NoticeRow,
+  spacing,
+  surfaces,
+  Text,
+  TextButton,
+} from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { Pressable, StyleSheet, View } from "react-native";
 
@@ -17,24 +25,26 @@ const unreachableNote = (phone: string | null): string | null => {
 };
 
 /**
- * E-C14 / C14a: WhatsApp and the phone button, or the note card when her
+ * E-C14 / C14a: WhatsApp and the phone button, or the note when her
  * phone cannot be used. `look="outline"` for C10b (no plan, «Registrar pago»
  * solid).
  */
 export function ClientContactActions({
+  joined = false,
   logging,
   look = "solid",
   target,
 }: {
+  /** Right under another block between lines (344u). */
+  joined?: boolean;
   logging: ContactLogging;
   look?: "outline" | "solid";
   target: ContactTarget;
 }) {
   const whatsApp = contactWhatsAppHref(target.phone);
   if (whatsApp === null) {
-    // Small text never sits on the 100 screen: the note rides a white card.
     return (
-      <View style={styles.card} testID="client-overview-unreachable">
+      <View style={[styles.card, joined && joinedCard()]} testID="client-overview-unreachable">
         <Text variant="cuerpo">{unreachableNote(target.phone)}</Text>
       </View>
     );
@@ -57,9 +67,12 @@ export function ClientContactActions({
  * «Todavía no hay contactos anotados.».
  */
 export function ClientContactsCard({
+  joined = false,
   logging,
   target,
 }: {
+  /** Right under another block between lines (344u). */
+  joined?: boolean;
   logging: ContactLogging;
   target: ContactTarget;
 }) {
@@ -72,7 +85,7 @@ export function ClientContactsCard({
   const failed = contacts.isError || (contacts.data !== undefined && contacts.data.status !== 200);
 
   return (
-    <View style={styles.card} testID="client-contacts-card">
+    <View style={[styles.card, joined && joinedCard()]} testID="client-contacts-card">
       <View style={styles.cardHeader}>
         {/* Tester BUG6: the title takes what is left, so the link is never cut. */}
         <View style={styles.title} testID="client-contacts-title">
@@ -107,7 +120,7 @@ export function ClientContactsCard({
           <Text style={styles.latestText} variant="cuerpo">
             {contactEntryLine(latest)}
           </Text>
-          <Chevron tone="quiet" />
+          <Chevron flush tone="quiet" />
         </Pressable>
       )}
     </View>
@@ -115,7 +128,7 @@ export function ClientContactsCard({
 }
 
 const styles = StyleSheet.create({
-  card: { ...surfaces.card, gap: spacing.xs, padding: spacing.lg },
+  card: { ...surfaces.card, gap: spacing.xs, paddingVertical: spacing.lg },
   cardHeader: {
     alignItems: "center",
     flexDirection: "row",

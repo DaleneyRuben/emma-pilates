@@ -58,7 +58,7 @@ export function UndoToast({
       testID="undo-toast"
     >
       <Glyph
-        color={colors.onEmphasis}
+        color={colors.white}
         name={icon}
         size={withAction ? 20 : 18}
         strokeWidth={withAction ? 1.8 : 1.7}
@@ -88,7 +88,7 @@ export function UndoToast({
           onPress={onExpire}
           style={styles.close}
         >
-          <Glyph color={colors.onEmphasis} name="cross" size={16} strokeWidth={1.7} />
+          <Glyph color={colors.white} name="cross" size={16} strokeWidth={1.7} />
         </Pressable>
       ) : null}
     </View>

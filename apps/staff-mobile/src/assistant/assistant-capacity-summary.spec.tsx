@@ -47,6 +47,8 @@ describe("Assistant Session detail capacity summary", () => {
     });
     expect(summary.getByText("reservas")).toBeOnTheScreen();
     expect(summary.getByTestId("capacity-bar")).toBeOnTheScreen();
+    // A tint track, so the free places show on the rose card.
+    expect(summary.getByTestId("capacity-track")).toHaveStyle({ backgroundColor: "#EFE1DD" });
     // Redesign E-R03: the date alone over the class, the time is in its row.
     expect(summary.getByText(formatTitleDate(sessionDetail.startsAt))).toBeOnTheScreen();
     expect(
@@ -65,14 +67,9 @@ describe("Assistant Session detail capacity summary", () => {
     expect(summary.getByText("12/12")).toBeOnTheScreen();
     expect(summary.getByText("reservas · 2 en espera")).toBeOnTheScreen();
     expect(summary.getByText("Llena")).toBeOnTheScreen();
-    // E-R04 (audit SB-14): the white state label, 24 pt with an 8 pt radius.
-    expect(summary.getByTestId("capacity-full")).toHaveStyle({
-      backgroundColor: "#FFFDFA",
-      borderColor: "#FFFDFA",
-      borderRadius: 8,
-      minHeight: 24,
-      paddingHorizontal: 8,
-    });
+    // E-R04 (owner decision 344n): the state is plain cacao words, with no box.
+    expect(summary.getByText("Llena")).toHaveStyle({ color: "#6A4643" });
+    expect(summary.getByTestId("capacity-full")).not.toHaveStyle({ backgroundColor: "#FFFDFA" });
     expect(
       screen.getByRole("button", { name: "Anotarla en la lista de espera" }),
     ).toBeOnTheScreen();

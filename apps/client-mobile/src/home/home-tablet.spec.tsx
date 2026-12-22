@@ -137,6 +137,8 @@ describe("Client Inicio on a tablet (02T)", () => {
     // and 24 pt apart, each column a 12 pt stack, the page 16 pt apart.
     const column = screen.getByTestId("tablet-column");
     expect(StyleSheet.flatten(column.props.style).maxWidth).toBeUndefined();
+    // 02T: the date, the greeting and the bell line up with the pairs' edges.
+    expect(screen.queryByTestId("home-header-content")).toBeNull();
     expect(column).toHaveStyle({ gap: 16 });
     expect(screen.getAllByTestId("tablet-columns")[0]).toHaveStyle({ gap: 24 });
     expect(topLeft).toHaveStyle({ flex: 1.15, gap: 12 });
@@ -151,6 +153,10 @@ describe("Client Inicio on a tablet (02T)", () => {
     expect(within(bottomRight!).getByTestId("shortcut-tiles")).toHaveStyle({
       flexDirection: "column",
     });
+    // Stacked, a tile keeps its own height (40 pt disc and 12 pt padding).
+    expect(
+      within(bottomRight!).getByRole("button", { name: "Evaluación nutricional" }),
+    ).toHaveStyle({ flexBasis: "auto", flexGrow: 0 });
     await waitFor(() => expect(screen.getByTestId("promotions-carousel")).toBeOnTheScreen());
     expect(order(screen, ["home-next-class", "promotions-carousel", "home-upcoming"])).toEqual([
       "home-next-class",

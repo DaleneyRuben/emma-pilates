@@ -53,7 +53,7 @@ export function ProfileRow({
           {value}
         </Text>
       )}
-      {error ? null : <Chevron size={16} strokeWidth={1.5} tone="muted" />}
+      {error ? null : <Chevron flush size={16} strokeWidth={1.5} tone="muted" />}
     </>
   );
   return (
@@ -99,13 +99,12 @@ const styles = StyleSheet.create({
   // E-F01: the row's label takes the room; its value keeps to 60 percent.
   label: { flex: 1 },
   pressed: { opacity: 0.7 },
-  // Audit SE-01 (E-F01 fila): gap 10, padding 5/12, at least 48 pt.
+  // Audit SE-01 (E-F01 fila): gap 10, at least 48 pt; flush with the lines (344u).
   row: {
     alignItems: "center",
     flexDirection: "row",
     gap: spacing.smLg,
     minHeight: 48,
-    paddingHorizontal: spacing.md,
     paddingVertical: 5,
   },
   value: { flexShrink: 1, maxWidth: "60%" },

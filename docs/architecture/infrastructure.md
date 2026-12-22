@@ -482,7 +482,13 @@ Values never go in the repository or a chat. «Mac» means the user's own
   with `require`, so an override would break the apps' link parsing; it
   goes when React Navigation moves to a `query-string` that takes 0.5.1), and
   `GHSA-fc5q-39xc-vjpf` (picomatch <=4.0.7: no patched release exists as of
-  2026-11-17, so it goes as soon as picomatch publishes one). `GHSA-q7qp-rjg7-q26m`
+  2026-11-17, so it goes as soon as picomatch publishes one). Two more were added on
+  2026-12-22, both with ESM-only fixes that their dependents cannot load yet:
+  `GHSA-rwwr-mcmf-whxp` (plist 3.1.1 through Expo's `xcode` and `simple-plist`;
+  used only while building, on our own project files) and `GHSA-wp8c-jm64-5g84`
+  (parse5 7.3.0 through Jest's jsdom; tests only). `mysql2` is held at `^3.25.0`
+  (`GHSA-f763-mv98-7rv9`) because the Prisma CLI pins 3.24.4; the backend uses
+  PostgreSQL and never loads it. `GHSA-q7qp-rjg7-q26m`
   (multer) and `GHSA-27r3-jxmh-p828` (body-parser) are pinned in
   `pnpm-workspace.yaml` (`multer` 2.5.0, `body-parser` 2.4.0) because
   `@nestjs/platform-express` and Express 5.2.1 still resolve the vulnerable

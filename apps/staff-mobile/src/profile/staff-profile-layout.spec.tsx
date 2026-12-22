@@ -1,4 +1,5 @@
 import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
+import { StyleSheet } from "react-native";
 import { clearMobileQueryCache, colors } from "@pilates/mobile-core";
 
 import App from "../../App";
@@ -98,13 +99,12 @@ describe("Staff Perfil layout", () => {
     const discs = screen.getAllByTestId("profile-row-disc");
     expect(discs.length).toBeGreaterThan(5);
     expect(discs[0]).toHaveStyle({ backgroundColor: "#EFE1DD", borderRadius: 20, height: 40 });
-    // Audit SE-01 (E-F01 fila): gap 10, padding 5/12, at least 48 pt.
-    expect(screen.getByRole("button", { name: "Preguntas frecuentes" })).toHaveStyle({
-      gap: 10,
-      minHeight: 48,
-      paddingHorizontal: 12,
-      paddingVertical: 5,
-    });
+    // Audit SE-01 (E-F01 fila): gap 10, at least 48 pt; flush with the lines (344u).
+    const row = screen.getByRole("button", { name: "Preguntas frecuentes" });
+    expect(row).toHaveStyle({ gap: 10, minHeight: 48, paddingVertical: 5 });
+    expect(row).not.toHaveStyle({ paddingHorizontal: 12 });
+    const arrow = within(row).getByTestId("chevron", hidden);
+    expect(StyleSheet.flatten(arrow.props.style).marginRight).toBeLessThan(0);
   });
 
   // Follow-up 292 (E-F01, E-F23, E-F28): «Cerrar sesión» is a Destructivo

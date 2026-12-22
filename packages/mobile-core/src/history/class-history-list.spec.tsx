@@ -100,7 +100,6 @@ describe("ClassHistoryList", () => {
     expect(heading.parent).toHaveStyle({
       backgroundColor: "#FAF7F2",
       borderColor: "#DABDB8",
-      paddingHorizontal: 18,
       paddingVertical: 14,
     });
     expect(screen.getByText("2 clases")).toHaveStyle({
@@ -139,7 +138,9 @@ describe("ClassHistoryList", () => {
     expect(rows).toHaveLength(3);
     for (const row of rows) {
       expect(flat(row)).not.toHaveProperty("backgroundColor");
-      expect(flat(row)).toMatchObject({ gap: 10, paddingHorizontal: 12, paddingVertical: 10 });
+      expect(flat(row)).toMatchObject({ gap: 10, paddingVertical: 10 });
+      // 344u: it starts and ends with the lines.
+      expect(flat(row)).not.toHaveProperty("paddingHorizontal");
     }
     // The last row of a group has no rule under it.
     expect(flat(rows[1])).toMatchObject({ borderBottomColor: "#DABDB8", borderBottomWidth: 1 });

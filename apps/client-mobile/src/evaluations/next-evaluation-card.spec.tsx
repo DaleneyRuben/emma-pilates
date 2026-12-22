@@ -1,20 +1,26 @@
 import type { ClientEvaluationDto } from "@pilates/api-contracts";
-import { render, within } from "@testing-library/react-native";
+import { fireEvent, render, within } from "@testing-library/react-native";
 import { StyleSheet } from "react-native";
 import { textVariants } from "@pilates/mobile-core";
 
+import { expectClosedCard } from "../block-test-support";
 import { NextEvaluationCard } from "./next-evaluation-card";
 import { boliviaInstant, civilDateIn, upcomingEvaluation } from "./evaluation-test-support";
 
 const hidden = { includeHiddenElements: true };
 const included = upcomingEvaluation("evaluation-1", boliviaInstant(civilDateIn(4), "09:45"));
 
-function draw(evaluation: unknown, secondary = false, cancelWindow: string | null = "2 h 30") {
+function draw(
+  evaluation: unknown,
+  secondary = false,
+  cancelWindow: string | null = "2 h 30",
+  moving = false,
+) {
   return render(
     <NextEvaluationCard
       cancelWindow={cancelWindow}
       evaluation={evaluation as ClientEvaluationDto}
-      moving={false}
+      moving={moving}
       onAttachReceipt={jest.fn()}
       onCancel={jest.fn()}
       onMove={jest.fn()}
@@ -43,15 +49,18 @@ describe("NextEvaluationCard window line", () => {
 // Audit CF-10 (C15, 15T, lote 5 «Tarjeta de la cita»): the lead on a label,
 // then the hour large with the short day beside it, and a 14 pt person line.
 describe("NextEvaluationCard appointment", () => {
-  it("draws the hero's lead on a white label and the hour before the day", async () => {
+  // 1.7.0 C13e: on the rose card the lead is a plain cacao `etiqueta` and the
+  // Nutritionist's initials sit on a #EFE1DD disc in cacao.
+  it("draws the hero's lead as a cacao label and the hour before the day", async () => {
     const screen = await draw(included);
 
     const block = within(screen.getByTestId("next-evaluation"));
-    expect(screen.getByTestId("evaluation-lead")).toHaveStyle({
-      backgroundColor: "#FFFDFA",
-      borderColor: "#FFFDFA",
+    expect(block.getByText("Tu cita · en 4 días")).toHaveStyle({
+      ...textVariants.etiqueta,
+      color: "#6A4643",
     });
-    expect(block.getByText("Tu cita · en 4 días")).toHaveStyle(textVariants.pastilla);
+    expect(screen.getByTestId("evaluation-initials")).toHaveStyle({ backgroundColor: "#EFE1DD" });
+    expect(block.getByText("GR")).toHaveStyle({ color: "#6A4643" });
     expect(block.getByText("09:45")).toHaveStyle({
       fontFamily: textVariants["hora-grande"].fontFamily,
       fontSize: 54,
@@ -76,7 +85,7 @@ describe("NextEvaluationCard appointment", () => {
   });
 });
 
-// Audit CF-11 (C15, 15T): the hero carries the white side figure top right;
+// Audit CF-11 (C15, 15T): the hero carries the cacao side figure top right;
 // the later appointment's white card has none.
 describe("NextEvaluationCard figure", () => {
   it("draws the side figure on the hero only", async () => {
@@ -86,6 +95,7 @@ describe("NextEvaluationCard figure", () => {
       opacity: 0.9,
       position: "absolute",
       right: -22,
+      tintColor: "#6A4643",
       top: 8,
       width: 116,
     });
@@ -143,20 +153,34 @@ describe("NextEvaluationCard hero actions", () => {
     expect(receipt).toHaveStyle({ backgroundColor: "#93615D" });
   });
 
-  it("keeps the links under the later appointment's card too", async () => {
+  // 344t: the later appointment is a closed card that holds its own actions.
+  it("keeps every action inside the later appointment's card", async () => {
     const screen = await draw(unpaid, true);
+    const card = within(screen.getByTestId("next-evaluation"));
 
+    expect(card.getByRole("button", { name: "Subir comprobante" })).toHaveStyle({
+      backgroundColor: "#93615D",
+    });
+    expect(card.getByRole("button", { name: "Cambiar fecha" })).toHaveStyle({ borderWidth: 1.5 });
     expect(
-      within(screen.getByRole("button", { name: "Cancelar evaluación" })).getByText(
-        "Cancelar cita",
-      ),
+      within(card.getByRole("button", { name: "Cancelar evaluación" })).getByText("Cancelar cita"),
     ).toHaveStyle({ color: "#93615D" });
   });
 });
 
-// Audit CF-15 (C15): the later appointment's buttons keep a 600 outline and
-// its initials disc a 200 rule.
+// C15, 344t: the later appointment is a closed card with its outlined button
+// inside, and its initials disc keeps a rule (audit CF-15).
 describe("NextEvaluationCard later appointment", () => {
+  const paidWith = (paymentState: "pending" | "rejected") =>
+    upcomingEvaluation("evaluation-4", boliviaInstant(civilDateIn(12), "09:00"), {
+      included: false,
+      priceCentavos: 10_000,
+      paymentId: "payment-1",
+      paymentState,
+      receiptUploadable: paymentState === "rejected",
+      reschedulable: true,
+    });
+
   it("offers Cambiar fecha and rules the initials disc", async () => {
     const screen = await draw(
       upcomingEvaluation("evaluation-3", boliviaInstant(civilDateIn(12), "09:00"), {
@@ -170,7 +194,15 @@ describe("NextEvaluationCard later appointment", () => {
       true,
     );
 
-    expect(screen.getByRole("button", { name: "Cambiar fecha" })).toBeOnTheScreen();
+    const card = screen.getByTestId("next-evaluation");
+    expectClosedCard(card);
+    expect(card).toHaveStyle({ gap: 6, paddingVertical: 14 });
+    expect(within(card).getByRole("button", { name: "Cambiar fecha" })).toHaveStyle({
+      backgroundColor: "#FFFDFA",
+      borderColor: "#4A4A4A",
+      minHeight: 44,
+    });
+    expect(within(card).queryByTestId("next-evaluation-line")).toBeNull();
     let disc = screen.getByText("GR").parent;
     while (disc && typeof disc.type !== "string") disc = disc.parent;
     expect(disc).toHaveStyle({
@@ -178,5 +210,46 @@ describe("NextEvaluationCard later appointment", () => {
       borderColor: "#DABDB8",
       borderWidth: 1,
     });
+  });
+
+  it.each([
+    ["that is free", included],
+    ["that can no longer be cancelled", { ...included, cancellable: false }],
+    ["whose receipt is in review", paidWith("pending")],
+    ["whose receipt was rejected", paidWith("rejected")],
+  ])("closes the card of one %s", async (_, evaluation) => {
+    const screen = await draw(evaluation, true);
+
+    expectClosedCard(screen.getByTestId("next-evaluation"));
+  });
+
+  it("runs each action from inside the card", async () => {
+    const actions = { onAttachReceipt: jest.fn(), onCancel: jest.fn(), onMove: jest.fn() };
+    const screen = await render(
+      <NextEvaluationCard
+        {...actions}
+        cancelWindow="2 h 30"
+        evaluation={
+          { ...paidWith("rejected"), cancellable: true } as unknown as ClientEvaluationDto
+        }
+        moving={false}
+        secondary
+        uploading={false}
+      />,
+    );
+
+    await fireEvent.press(screen.getByRole("button", { name: "Subir comprobante" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Cambiar fecha" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Cancelar evaluación" }));
+    expect(actions.onAttachReceipt).toHaveBeenCalledTimes(1);
+    expect(actions.onMove).toHaveBeenCalledTimes(1);
+    expect(actions.onCancel).toHaveBeenCalledTimes(1);
+  });
+
+  it("stays closed and drops its actions while she moves one", async () => {
+    const screen = await draw(included, true, "2 h 30", true);
+
+    expectClosedCard(screen.getByTestId("next-evaluation"));
+    expect(screen.queryByRole("button")).toBeNull();
   });
 });

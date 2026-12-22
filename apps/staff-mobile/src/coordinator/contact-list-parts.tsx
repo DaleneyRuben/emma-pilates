@@ -121,7 +121,7 @@ export function ContactSheet({
           <Text variant="titulo-bloque">{item.name}</Text>
           <Text variant="cuerpo">{contactRowLine(item)}</Text>
         </View>
-        <Chevron tone="quiet" />
+        <Chevron flush tone="quiet" />
       </Pressable>
       {whatsApp !== null ? (
         <ContactActions

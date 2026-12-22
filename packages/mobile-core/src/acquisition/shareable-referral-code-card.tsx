@@ -99,11 +99,10 @@ const styles = StyleSheet.create({
     ...surfaces.card,
     gap: spacing.smLg,
     paddingBottom: spacing.xs,
-    paddingHorizontal: spacing.xlSm,
     paddingTop: spacing.xlSm,
   },
   copy: { alignItems: "center", flexDirection: "row", gap: spacing.smd, minHeight: 44 },
-  emphasis: surfaces.emphasis,
+  emphasis: { ...surfaces.emphasis, paddingHorizontal: spacing.xlSm },
   // C16f2 / E-F13c: inside the 30 days the wait line takes a full line of its
   // own; wrap-reverse lifts it above «Copiar», under the code, as on the board.
   footer: {

@@ -14,6 +14,7 @@ import {
   formatTimeRange,
   hasStarted,
   InlineError,
+  joinedCard,
   LoadingState,
   PrimaryButton,
   QueryFailure,
@@ -21,13 +22,14 @@ import {
   spacing,
   surfaces,
   Text,
+  underCard,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 
-import { bodyScroll, CardLabel } from "../ui/card-pieces";
+import { bodyScroll, CardLabel, RowCard } from "../ui/card-pieces";
 import { useStaffFetcher } from "../staff-fetcher";
 import { AssistantApiError, createAssistantApi } from "./assistant-api";
 import { BackBar } from "../ui/back-bar";
@@ -158,18 +160,27 @@ export function AssistantRescheduleScreen({
             <Text variant="cuerpo">No hay otras clases disponibles ese día.</Text>
           </View>
         ) : (
-          options.map((session) => (
-            <RescheduleOption
-              key={session.id}
-              onPress={() => setSelectedId(session.id)}
-              selected={session.id === selectedId}
-              session={session}
-            />
-          ))
+          <RowCard
+            style={[
+              underCard,
+              // E-R12: a lone chosen class is its fill, with no line under it.
+              options.length === 1 && selectedId !== null && styles.filledAlone,
+            ]}
+            testID="reschedule-options"
+          >
+            {options.map((session) => (
+              <RescheduleOption
+                key={session.id}
+                onPress={() => setSelectedId(session.id)}
+                selected={session.id === selectedId}
+                session={session}
+              />
+            ))}
+          </RowCard>
         )}
-        {/* The error never sits on the 100 screen: it reads inside a white card. */}
+        {/* The error closes the block over it. */}
         {failure !== null && !offered ? (
-          <View style={styles.card}>
+          <View style={[styles.card, joinedCard()]}>
             <InlineError>{failure}</InlineError>
           </View>
         ) : null}
@@ -220,7 +231,6 @@ function RescheduleOption({
           </ExceptionPill>
         }
         selected={selected}
-        standalone
         testID="class-option-row"
         time={startTime(session.startsAt, session.endsAt)}
         title={session.classTypeName}
@@ -230,7 +240,7 @@ function RescheduleOption({
 }
 
 const styles = StyleSheet.create({
-  card: { ...surfaces.card, paddingHorizontal: spacing.lg, paddingVertical: spacing.md },
+  card: { ...surfaces.card, ...underCard, paddingVertical: spacing.md },
   // The booking she leaves: a soft 50 inset, not a card to tap.
   current: {
     ...surfaces.soft,
@@ -238,6 +248,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.mdLg,
   },
+  filledAlone: { borderBottomWidth: 0 },
   failure: { textAlign: "center" },
   screen: { paddingHorizontal: spacing.lg },
 });

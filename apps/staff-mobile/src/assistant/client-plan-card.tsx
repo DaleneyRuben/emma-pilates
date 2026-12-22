@@ -39,8 +39,8 @@ export function ClientPlanCard({
         <Text style={styles.plan} tone="onRose" variant="etiqueta">
           {subscription.planName}
         </Text>
-        {/* Redesign E-C08: «Activa» as a white label; E-C11 draws none once it ended. */}
-        {active ? <StatePill tone="white">Activa</StatePill> : null}
+        {/* Redesign E-C08: «Activa» as a plain label; E-C11 draws none once it ended. */}
+        {active ? <StatePill tone="onRose">Activa</StatePill> : null}
       </View>
       <View style={styles.count}>
         <Text tone="onRose" variant="cifra-grande">

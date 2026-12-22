@@ -1,4 +1,4 @@
-import { Chip, spacing } from "@pilates/mobile-core";
+import { CardStrip, Chip, spacing } from "@pilates/mobile-core";
 import { ScrollView, StyleSheet } from "react-native";
 
 export type FilterOption = { id: string; label: string };
@@ -9,16 +9,34 @@ export type FilterOption = { id: string; label: string };
  * its height under a long list (`flexShrink: 0`, walkthrough 18).
  */
 export function FilterChips({
+  cardInset,
   onSelect,
   options,
   selected,
   testID,
 }: {
+  /** The side padding of the closed card the strip sits in, where it fades (344u). */
+  cardInset?: number;
   onSelect: (id: string) => void;
   options: readonly FilterOption[];
   selected: string;
   testID?: string;
 }) {
+  const chips = options.map((option) => (
+    <Chip
+      key={option.id}
+      label={option.label}
+      onPress={() => onSelect(option.id)}
+      selected={option.id === selected}
+    />
+  ));
+  if (cardInset !== undefined) {
+    return (
+      <CardStrip contentContainerStyle={styles.chips} inset={cardInset} testID={testID}>
+        {chips}
+      </CardStrip>
+    );
+  }
   return (
     <ScrollView
       horizontal
@@ -27,14 +45,7 @@ export function FilterChips({
       style={styles.strip}
       testID={testID}
     >
-      {options.map((option) => (
-        <Chip
-          key={option.id}
-          label={option.label}
-          onPress={() => onSelect(option.id)}
-          selected={option.id === selected}
-        />
-      ))}
+      {chips}
     </ScrollView>
   );
 }

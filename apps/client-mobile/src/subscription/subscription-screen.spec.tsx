@@ -66,16 +66,8 @@ describe("Client Subscription detail", () => {
     await waitFor(() => expect(screen.getByRole("header", { name: "Mi plan" })).toBeOnTheScreen());
 
     expect(screen.getByText("Aún no tienes un plan.")).toBeOnTheScreen();
-    // Boards C12a/12Ta: the side drawing in its 148 pt disc, in a white tarjeta
-    // (4/14/14) under the header.
+    // Boards C12a/12Ta: the side drawing in its 148 pt disc, straight on the ground.
     expect(screen.getByTestId("state-screen-illustration")).toHaveStyle({ height: 148 });
-    expect(screen.getByTestId("subscription-none")).toHaveStyle({
-      backgroundColor: "transparent",
-      borderRadius: 0,
-      paddingBottom: 14,
-      paddingHorizontal: 14,
-      paddingTop: 4,
-    });
   });
 
   it("shows the active Plan with allowance and dates", async () => {
@@ -242,6 +234,12 @@ describe("Refreshed Mi plan (Client 12)", () => {
 
     // Round 2 C12b: no «Plan vencido» tag; «Venció el …» already says it.
     expect(within(screen.getByTestId("subscription-hero")).queryByText("Plan vencido")).toBeNull();
+    // C12b: a closed white card.
+    expect(screen.getByTestId("subscription-hero")).toHaveStyle({
+      borderColor: "#DABDB8",
+      borderRadius: 20,
+      borderWidth: 1,
+    });
     expect(screen.getByText("Venció el jue 24 sept")).toBeOnTheScreen();
     expect(screen.queryByText("Venció")).toBeNull();
     expect(screen.getByText("clases disponibles")).toBeOnTheScreen();

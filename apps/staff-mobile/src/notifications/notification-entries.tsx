@@ -10,7 +10,8 @@ import {
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 
-import { PlainRow, PlainRowGroup, rowIndent } from "../ui/plain-rows";
+import { RowCard } from "../ui/card-pieces";
+import { PlainRow, rowIndent } from "../ui/plain-rows";
 import { type NotificationEntry, notificationIcon, singleNoticeLabel } from "./notification-groups";
 import { feedbackLine } from "./review-notices";
 
@@ -78,15 +79,18 @@ function NoticeRow({
   );
 }
 
-/** Every entry in one card: a group opens in place to list its notices. */
+/** Every entry between two lines: a group opens in place to list its notices. */
 export function NotificationEntries({
   entries,
+  joined = false,
   now = new Date(),
   onOpen,
   onRemove,
   onSeeAllComments,
 }: {
   entries: NotificationEntry[];
+  /** Right under `ReviewSections`, which closes with its line (E-F07, 344u). */
+  joined?: boolean;
   now?: Date;
   onOpen: (notification: NotificationDto) => void;
   onRemove?: (notification: NotificationDto) => void;
@@ -103,7 +107,7 @@ export function NotificationEntries({
     });
 
   return (
-    <PlainRowGroup testID="notification-entries">
+    <RowCard joined={joined} testID="notification-entries">
       {entries.flatMap((entry) => {
         if (entry.kind === "single") {
           return [
@@ -160,7 +164,7 @@ export function NotificationEntries({
             : []),
         ];
       })}
-    </PlainRowGroup>
+    </RowCard>
   );
 }
 
@@ -170,7 +174,6 @@ const styles = StyleSheet.create({
     alignItems: "flex-start",
     paddingBottom: spacing.xs,
     paddingLeft: rowIndent,
-    paddingRight: spacing.lg,
     paddingTop: spacing.xs,
   },
 });

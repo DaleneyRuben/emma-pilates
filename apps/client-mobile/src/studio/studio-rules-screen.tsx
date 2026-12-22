@@ -51,6 +51,6 @@ export function StudioRulesScreen() {
 
 const styles = StyleSheet.create({
   content: { gap: spacing.smLg, paddingBottom: spacing.xl },
-  note: { paddingHorizontal: spacing.md, paddingVertical: spacing.smLg },
+  note: { paddingVertical: spacing.smLg },
   screen: { gap: spacing.lg },
 });

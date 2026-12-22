@@ -106,7 +106,7 @@ function EvaluationRow({
         </Text>
       </View>
       {tag === null ? null : <RowTag label={tag} />}
-      <Chevron direction="right" size={16} strokeWidth={1.5} tone="quiet" />
+      <Chevron direction="right" flush size={16} strokeWidth={1.5} tone="quiet" />
     </Pressable>
   );
 }
@@ -120,7 +120,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: spacing.sm,
     minHeight: 64,
-    paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
   },
 });

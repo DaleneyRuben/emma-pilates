@@ -65,7 +65,7 @@ const styles = StyleSheet.create({
   outcome: { alignItems: "center", flexDirection: "row", gap: spacing.xs },
   pill: { alignItems: "flex-start" },
   pressed: { backgroundColor: colors.rowHover },
-  row: { gap: spacing.xs, paddingHorizontal: spacing.lg, paddingVertical: spacing.md },
-  selected: { backgroundColor: colors.primary },
+  row: { gap: spacing.xs, paddingVertical: spacing.md },
+  selected: { backgroundColor: colors.primary, paddingHorizontal: spacing.lg },
   title: { flex: 1 },
 });

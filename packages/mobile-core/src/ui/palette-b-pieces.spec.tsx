@@ -79,6 +79,20 @@ describe("StatePill tones", () => {
     expect(screen.getByTestId("exception-pill")).toHaveStyle({ backgroundColor: ground });
     expect(screen.getByText("1 lugar")).toHaveStyle({ color: ink });
   });
+
+  // Owner decision 344n: a tag on a rose card is words alone, with no box.
+  it("says a tag on a rose card as a plain cacao label", async () => {
+    const screen = await render(<StatePill tone="onRose">1 lugar</StatePill>);
+
+    const tag = screen.getByTestId("exception-pill");
+    expect(tag).not.toHaveStyle({ backgroundColor: "#FFFDFA" });
+    expect(tag).not.toHaveStyle({ borderWidth: 1 });
+    expect(tag).not.toHaveStyle({ paddingHorizontal: 8 });
+    expect(screen.getByText("1 lugar")).toHaveStyle({
+      ...textVariants.etiqueta,
+      color: "#6A4643",
+    });
+  });
 });
 
 describe("SeatPill", () => {
