@@ -408,6 +408,7 @@ No board draws hover or keyboard focus. When built, the background and the ring 
 
 1. **Sorting.** The boards draw sort icons in Pagos, Caja, Sueldos, Gastos, Movimientos and Informes · Dinero. The web sorts no table today. 310 approved sortable tables on 2026-12-02, but this follow-up only changes the look. Recommended: build without the icons and leave sorting for its own item.
 2. **Congelamientos por decidir.** The web's list shows the plan of each request; the board's rows do not. Recommended: keep it in the row («8 clases · lun 30 nov al dom 6 dic · 7 días»), so nothing is lost.
+3. **The client's file.** The boards show «Próxima clase» in Resumen and the Fundadora number in the header; today's file has neither. The data exists in other requests. Recommended: build both.
 
 ## Unchanged
 
