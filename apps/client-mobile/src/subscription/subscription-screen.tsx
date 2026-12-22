@@ -196,7 +196,8 @@ export function SubscriptionScreen() {
             <>
               {guestPass === null ? (
                 <SubscriptionHero
-                  paused={pause !== undefined}
+                  held={pause !== undefined}
+                  paused={cardState === "running"}
                   status={status}
                   subscription={subscription}
                   voidedOn={voidedOn}

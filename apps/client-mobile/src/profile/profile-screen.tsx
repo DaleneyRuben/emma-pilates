@@ -7,6 +7,7 @@ import {
   useGetUnreadNotificationCount,
 } from "@pilates/api-contracts";
 import {
+  boliviaCivilDate,
   appVersionLabel,
   BiometricSwitchRow,
   BrandToast,
@@ -33,9 +34,10 @@ import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { useClientFetcher } from "../client-fetcher";
+import { approvedFreeze, isFrozen } from "../booking/frozen-day";
 import { formatCivilDate } from "../home/home-format";
 import { planClasses } from "../home/plan-classes";
-import { heldPlanLabel } from "../subscription/pause-copy";
+import { heldPlanLabel, pausedPlanLabel } from "../subscription/pause-copy";
 import { ProfileIdentity } from "./profile-identity";
 import { ProfileLoading } from "./profile-loading";
 import { ProfileRow, ProfileRowCard } from "./profile-rows";
@@ -117,15 +119,20 @@ export function ProfileScreen({ route }: { route: { params?: ProfileParams } }) 
   // Follow-up 331: a Plan on hold says «Pago por regularizar», never «Activo»; a voided
   // sale says «Anulada», with the same soft label as Mi plan.
   const view = subscription.data?.status === 200 ? subscription.data.data : undefined;
-  const paused = status !== "expired" && view?.pause != null;
+  const held = status !== "expired" && view?.pause != null;
+  const today = boliviaCivilDate(new Date());
+  // Follow-up 347, rule 46: a running pause takes the place of «Por vencer», as on Mi plan.
+  const paused = status === "expiring_soon" && isFrozen(today, approvedFreeze(view, today));
   const voidedOn = status === "expired" ? (view?.voidedOn ?? undefined) : undefined;
-  const planState = paused
+  const planState = held
     ? heldPlanLabel
-    : voidedOn !== undefined
-      ? "Anulada"
-      : status === "expiring_soon" || status === "expired"
-        ? planPill[status]
-        : undefined;
+    : paused
+      ? pausedPlanLabel
+      : voidedOn !== undefined
+        ? "Anulada"
+        : status === "expiring_soon" || status === "expired"
+          ? planPill[status]
+          : undefined;
 
   // Follow-up 293 (C18s): two quiet lines straight on the page, the version
   // and the links; «Cerrar mi cuenta» still opens C24.
@@ -189,7 +196,7 @@ export function ProfileScreen({ route }: { route: { params?: ProfileParams } }) 
                   of={ringPlan.originalClassAllowance + (ringPlan.extraClasses ?? 0)}
                   onPress={() => navigation.navigate("Subscription")}
                   state={planState}
-                  stateTone={paused || voidedOn !== undefined ? "soft" : "outline"}
+                  stateTone={held || voidedOn !== undefined ? "soft" : "outline"}
                   testID="profile-plan"
                 />
               )}

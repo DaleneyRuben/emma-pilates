@@ -16,6 +16,7 @@ import { Image, StyleSheet, View } from "react-native";
 
 import { formatCivilDate } from "../home/home-format";
 import { planClasses } from "../home/plan-classes";
+import { pausedPlanLabel } from "./pause-copy";
 
 // FIX-089: the state in words, «Por vencer» included (Rosa Emma C12n:
 // a plain label on the rose card). Round 2 C12b/C12t: an ended plan has no tag,
@@ -41,12 +42,15 @@ function extraOrigin(line: string | null | undefined): string | null {
  * «Comprar un plan» is then the screen's solid block.
  */
 export function SubscriptionHero({
+  held = false,
   paused = false,
   status,
   subscription,
   voidedOn,
 }: {
   /** Follow-up 331 (C3): an observed payment holds the Plan. */
+  held?: boolean;
+  /** Follow-up 347, rule 46: a pause of either kind runs today (C12e, C12z). */
   paused?: boolean;
   status: keyof typeof statusLabels | "expired";
   subscription: ClientSubscriptionSummaryDto;
@@ -100,7 +104,9 @@ export function SubscriptionHero({
           {name}
         </Text>
         {/* C12s: beside a long name no label fits, and the card below says it. */}
-        {paused ? null : <StatePill tone="onRose">{statusLabels[status]}</StatePill>}
+        {held ? null : (
+          <StatePill tone="onRose">{paused ? pausedPlanLabel : statusLabels[status]}</StatePill>
+        )}
       </View>
       <View style={[styles.count, styles.countOnHero]} testID="subscription-hero-count">
         <View style={styles.ringSpace}>

@@ -6,6 +6,9 @@ import type { ClientPauseDto } from "@pilates/api-contracts";
 /** Follow-up 346: the held Plan's label on Perfil; its days keep running, so never «en pausa». */
 export const heldPlanLabel = "Pago por regularizar";
 
+/** Follow-up 347, rule 46: while a pause of either kind runs, on Mi plan and Perfil. */
+export const pausedPlanLabel = "En pausa";
+
 /** C5: her new receipt is in review and the Plan stays on hold. */
 export const pauseInReviewLine =
   "Te avisamos apenas el estudio lo confirme. Hasta entonces no puedes reservar.";
