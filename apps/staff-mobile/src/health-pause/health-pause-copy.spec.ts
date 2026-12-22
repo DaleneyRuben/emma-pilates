@@ -198,6 +198,17 @@ describe("what a health pause does, row by row", () => {
     ]);
   });
 
+  it("says which cancelled bookings do not come back (E-C23)", () => {
+    const ended = (cancelledBookingsNotRestored: number) =>
+      rows({ ...bare, action: "end", cancelledBookingsNotRestored })[1];
+    expect(ended(1)).toEqual(["La reserva cancelada no se repone", "La clase sigue en su plan"]);
+    expect(ended(2)).toEqual([
+      "Las reservas canceladas no se reponen",
+      "Las clases siguen en su plan",
+    ]);
+    expect(ended(0)).toEqual(notice);
+  });
+
   it("compares with the pause when it is removed (E-C23a)", () => {
     expect(
       rows({

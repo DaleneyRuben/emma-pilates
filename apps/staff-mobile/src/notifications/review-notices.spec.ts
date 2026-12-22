@@ -1,5 +1,6 @@
 import type { NotificationDto } from "@pilates/api-contracts";
 
+import { notificationIcon } from "./notification-groups";
 import { feedbackLine, reviewLine, splitStaffNotices } from "./review-notices";
 
 const now = new Date("2026-11-26T17:00:00.000Z");
@@ -72,6 +73,33 @@ describe("the Administrator's review and feedback notices", () => {
     expect(split.decided.map((item) => item.id)).toEqual(["a"]);
     // A server without the review fields keeps the old grouped rows.
     expect(split.rest.map((item) => item.id)).toEqual(["x", "old"]);
+  });
+
+  // Follow-up 347 (E-F33): what the Coordinator did waits until it is read.
+  it("puts an unread health pause first and a read one below", () => {
+    const pause = (id: string, readAt: string | null) =>
+      ({
+        ...base,
+        id,
+        readAt,
+        type: "client_plan_pause",
+        title: "Plan en pausa",
+        message: "Ana puso en pausa el plan de Andrea hasta el 20 dic.",
+      }) as NotificationDto;
+    const split = splitStaffNotices([
+      payment("b", "pending"),
+      pause("new", null),
+      pause("old", "2026-11-26T16:50:00.000Z"),
+    ]);
+
+    expect(split.pending.map((item) => item.id)).toEqual(["new", "b"]);
+    expect(split.decided.map((item) => item.id)).toEqual(["old"]);
+    expect(split.rest).toEqual([]);
+    expect(reviewLine(pause("new", null), now)).toEqual({
+      title: "Plan en pausa",
+      detail: "Ana puso en pausa el plan de Andrea hasta el 20 dic.",
+    });
+    expect(notificationIcon("client_plan_pause")).toBe("circlePause");
   });
 
   it("says whose receipt waits, for which plan and how much", () => {

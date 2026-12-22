@@ -1,0 +1,69 @@
+import { fireEvent, render, waitFor, within } from "@testing-library/react-native";
+import type { FreezeReviewDto } from "@pilates/api-contracts";
+import { Dimensions } from "react-native";
+
+import App from "../../App";
+import { approvedFreeze } from "../administrator/freeze-fixtures";
+import { createStaffRuntime, jsonResponse } from "../test-support";
+import { activePause, grantPreview } from "./health-pause-fixtures";
+import { pauseFetcher, pausesOf, pausesPath, useBoardDay } from "./health-pause-test-support";
+
+jest.setTimeout(30_000);
+
+const own = "/api/v1/administrator/health-pauses/pause-1";
+const healthRow: FreezeReviewDto = {
+  ...approvedFreeze,
+  id: "pause-1",
+  kind: "health",
+  clientId: "client-andrea",
+  clientName: "Andrea Rocha",
+  startsOn: activePause.startsOn,
+  endsOn: activePause.endsOn,
+  reason: "Por salud",
+  decidedByName: "Ana Méndez",
+};
+
+async function openPausas() {
+  const fetcher = pauseFetcher("administrator", {
+    "/api/v1/administrator/payments/pending": () => jsonResponse([]),
+    "/api/v1/administrator/freezes/requested": () => jsonResponse([]),
+    "/api/v1/administrator/freezes/decided": () => jsonResponse([healthRow, approvedFreeze]),
+    [pausesPath]: () => jsonResponse(pausesOf([activePause])),
+    [`${own}/preview`]: () =>
+      jsonResponse({ ...grantPreview, action: "end", cancelledBookings: [], returnedClasses: [] }),
+    [`POST ${own}/end`]: () => jsonResponse({ id: "pause-1" }),
+  });
+  const screen = await render(<App runtime={createStaffRuntime(fetcher, "administrator")} />);
+  await fireEvent.press(await screen.findByRole("button", { name: /^Pausas/ }));
+  await screen.findByRole("button", { name: "Ver la pausa de Andrea Rocha" });
+  return screen;
+}
+
+// E-D45: a health pause among the decided ones.
+describe("Pausas with one for health", () => {
+  useBoardDay();
+
+  it("says who gave it and opens it, back to Pausas (E-D45, E-C21)", async () => {
+    const screen = await openPausas();
+    expect(screen.getByText("Por salud · la dio Ana Méndez")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("button", { name: "Ver la pausa de Andrea Rocha" }));
+
+    expect(await screen.findByTestId("health-pause-facts")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("button", { name: "Terminar pausa" }));
+    const sheet = within(await screen.findByTestId("health-pause-end"));
+    await fireEvent.press(sheet.getByRole("button", { name: "Terminar pausa" }));
+    await waitFor(() => expect(screen.getByText("Le avisamos a Andrea.")).toBeOnTheScreen());
+    expect(screen.getByRole("header", { name: "Pausas" })).toBeOnTheScreen();
+  });
+
+  it("stands beside the list on a tablet (E-D45T)", async () => {
+    jest
+      .spyOn(Dimensions, "get")
+      .mockReturnValue({ width: 1024, height: 1366, scale: 2, fontScale: 1 });
+    const screen = await openPausas();
+
+    expect(await screen.findByTestId("health-pause-facts")).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "Pausas" })).toBeOnTheScreen();
+    jest.restoreAllMocks();
+  });
+});

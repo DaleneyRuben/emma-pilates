@@ -47,6 +47,7 @@ export const grantPreview: HealthPausePreviewDto = {
     },
   ],
   countedAgain: [],
+  cancelledBookingsNotRestored: 0,
   waitlists: [],
   recoversFounderPlace: false,
   notifiesClient: true,

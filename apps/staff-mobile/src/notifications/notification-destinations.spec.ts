@@ -38,6 +38,13 @@ describe("staffNotificationDestination", () => {
     ]);
   });
 
+  // Follow-up 347 (E-F33): the Coordinator gave, changed or ended a health pause.
+  it("opens the paused Client's file for the Administrator", () => {
+    expect(
+      staffNotificationDestination("administrator", "client", clientId, "client_plan_pause"),
+    ).toEqual(["ClientsTab", { screen: "ClientOverview", params: { clientId } }]);
+  });
+
   it("opens nothing for an Assistant notice that names no Client", () => {
     expect(staffNotificationDestination("assistant", "client", null)).toBeNull();
   });

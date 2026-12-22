@@ -1,8 +1,8 @@
 import { cleanup, within } from "@testing-library/react-native";
-import { formatListDate } from "@pilates/api-contracts";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
 import { Linking } from "react-native";
 
+import { freezeRange } from "../administrator/freeze-format";
 import { jsonResponse } from "../test-support";
 import { assistantRoutes, openLucia, overview, today } from "./assistant-fixtures";
 
@@ -70,13 +70,13 @@ describe("Ficha de la clienta, pick E4 A", () => {
     });
 
     const row = screen.getByTestId("client-freeze-row");
-    expect(row).toHaveStyle({ backgroundColor: "transparent", borderRadius: 0 });
+    expect(screen.getByTestId("client-freeze-card")).toHaveStyle({
+      backgroundColor: "transparent",
+      borderRadius: 0,
+    });
     expect(
-      within(row).getByText(
-        `En pausa del ${formatListDate(startsOn)} al ${formatListDate(endsOn)}`,
-      ),
+      within(row).getByText(`En pausa del ${freezeRange(startsOn, endsOn)}`),
     ).toBeOnTheScreen();
-    expect(within(row).getByText("Aprobada")).toBeOnTheScreen();
     expect(
       within(row).getByTestId("glyph-circlePause", { includeHiddenElements: true }),
     ).toBeOnTheScreen();

@@ -2,6 +2,7 @@ import { cleanup } from "@testing-library/react-native";
 import { formatListDate } from "@pilates/api-contracts";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
 
+import { freezeRange } from "../administrator/freeze-format";
 import { jsonResponse } from "../test-support";
 import { assistantRoutes, openLucia, overview, today } from "./assistant-fixtures";
 
@@ -29,16 +30,17 @@ describe("the plan card names the plan's Freeze", () => {
     clearMobileQueryCache();
   });
 
+  // E-C20b (follow-up 347): reception reads when she is back, whichever pause it is.
   it("names an approved Freeze that has not ended", async () => {
     const startsOn = civilIn(2);
     const endsOn = civilIn(4);
     const screen = await openLucia(withFreeze({ state: "approved", startsOn, endsOn }));
 
     // Staff pick E4 A: the Freeze on its own row.
+    expect(screen.getByText(`En pausa del ${freezeRange(startsOn, endsOn)}`)).toBeOnTheScreen();
     expect(
-      screen.getByText(`En pausa del ${formatListDate(startsOn)} al ${formatListDate(endsOn)}`),
+      screen.getByText(`Puede reservar desde el ${formatListDate(civilIn(5))}`),
     ).toBeOnTheScreen();
-    expect(screen.getByText("Aprobada")).toBeOnTheScreen();
   });
 
   it("names a Freeze still in review", async () => {
