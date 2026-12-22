@@ -102,7 +102,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: spacing.md,
     minHeight: 64,
-    paddingHorizontal: spacing.lg,
     paddingVertical: spacing.sm,
   },
   softIcon: { backgroundColor: colors.surfaceSubtle },
