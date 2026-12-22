@@ -31,6 +31,11 @@ type ReviewNavigation = { goBack: () => void };
 
 type DecisionNotice = { text: string; tone: "decided" | "error" | "info" | "success" };
 
+const generalFailure = "No pudimos guardar la decisión.";
+// Follow-up 348: her next plan already has a pause of its own. The owner is
+// choosing its sentence; until then it reads as the general one.
+const nextPlanPaused = generalFailure;
+
 const decisionNotice = (body: unknown): DecisionNotice => {
   const code = (body as { code?: unknown } | null)?.code;
   // E-D09a: a plain aviso, the way on is in the words.
@@ -42,7 +47,8 @@ const decisionNotice = (body: unknown): DecisionNotice => {
   if (code === "freeze_access_denied") {
     return { text: "No puedes decidir una pausa.", tone: "error" };
   }
-  return { text: "No pudimos guardar la decisión.", tone: "error" };
+  if (code === "freeze_next_plan_paused") return { text: nextPlanPaused, tone: "error" };
+  return { text: generalFailure, tone: "error" };
 };
 
 /**
@@ -75,7 +81,7 @@ export function ReviewFreezeScreen({ route }: { route: { params: { freezeId: str
       );
       await queryClient.invalidateQueries();
     } catch {
-      setNotice({ text: "No pudimos guardar la decisión.", tone: "error" });
+      setNotice({ text: generalFailure, tone: "error" });
     } finally {
       setPending(null);
     }
