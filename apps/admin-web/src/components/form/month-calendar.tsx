@@ -11,7 +11,7 @@ import {
 import { selectedClass } from "../ui/chip";
 import { cn } from "../../lib/cn";
 
-/** Where a day sits in a drawn range, for the Rosa tinte band. */
+/** Where a day sits in a drawn range, for its band. */
 type RangePlace = "start" | "end" | "inside" | "single";
 
 export type CalendarLimits = {
@@ -64,9 +64,9 @@ const placeOf = (
 
 const bands: Record<RangePlace, string> = {
   start:
-    "bg-[linear-gradient(to_right,transparent_50%,var(--color-superficie-hundida)_50%)]",
-  end: "bg-[linear-gradient(to_right,var(--color-superficie-hundida)_50%,transparent_50%)]",
-  inside: "bg-superficie-hundida",
+    "bg-[linear-gradient(to_right,transparent_50%,var(--color-suave)_50%)]",
+  end: "bg-[linear-gradient(to_right,var(--color-suave)_50%,transparent_50%)]",
+  inside: "bg-suave",
   single: "",
 };
 
@@ -80,7 +80,7 @@ const arrows: Record<string, number> = {
 /**
  * Follow-up 266 (265's option A): one month, Monday first, like the client
  * app's `Calendar` (FIX-053). A picked day is a Rosa profundo circle, a
- * range a Rosa tinte band, today a ring; a day outside the limits is struck
+ * range a soft band, today a ring; a day outside the limits is struck
  * through and, when clicked, says why.
  */
 export function MonthCalendar({
@@ -167,18 +167,18 @@ export function MonthCalendar({
           type="button"
           aria-label="Mes anterior"
           onClick={() => turn(-1)}
-          className="flex size-10 items-center justify-center rounded-full text-texto hover:bg-superficie-hundida focus-visible:shadow-foco"
+          className="flex size-11 items-center justify-center rounded-full text-texto hover:bg-superficie-hundida focus-visible:shadow-foco"
         >
           <ChevronLeft aria-hidden className="size-5" />
         </button>
-        <span aria-live="polite" className="tipo-titulo-fila text-texto">
+        <span aria-live="polite" className="tipo-titulo-seccion text-texto">
           {monthTitle(month)}
         </span>
         <button
           type="button"
           aria-label="Mes siguiente"
           onClick={() => turn(1)}
-          className="flex size-10 items-center justify-center rounded-full text-texto hover:bg-superficie-hundida focus-visible:shadow-foco"
+          className="flex size-11 items-center justify-center rounded-full text-texto hover:bg-superficie-hundida focus-visible:shadow-foco"
         >
           <ChevronRight aria-hidden className="size-5" />
         </button>
@@ -187,7 +187,7 @@ export function MonthCalendar({
         {heads.map((head, index) => (
           <span
             key={index}
-            className="py-1 text-center tipo-etiqueta text-texto"
+            className="py-1 text-center tipo-pastilla text-texto"
           >
             {head}
           </span>
@@ -198,7 +198,7 @@ export function MonthCalendar({
         role="group"
         aria-label={monthTitle(month)}
         onKeyDown={onKeyDown}
-        className="grid grid-cols-7 gap-y-0.5"
+        className="grid grid-cols-7"
       >
         {monthDays(month).map((date, index) => {
           if (date === null) return <span key={`blank-${index}`} />;
@@ -210,7 +210,7 @@ export function MonthCalendar({
             <span
               key={date}
               className={cn(
-                "flex h-10 items-center justify-center",
+                "flex h-[42px] items-center justify-center",
                 place === undefined || start === null || end === null
                   ? ""
                   : bands[place],
@@ -226,11 +226,11 @@ export function MonthCalendar({
                 aria-disabled={refused || undefined}
                 onClick={() => pick(date)}
                 className={cn(
-                  "flex size-9 items-center justify-center rounded-full border-[1.5px] border-transparent tipo-compacto tabular focus-visible:shadow-foco",
+                  "flex size-10 items-center justify-center rounded-full border-[1.5px] border-transparent tipo-cuerpo tabular focus-visible:shadow-foco",
                   picked
                     ? selectedClass
                     : "text-texto hover:bg-superficie-hundida",
-                  isToday && !picked && "border-rosa-600",
+                  isToday && !picked && "border-primario",
                   refused &&
                     "cursor-not-allowed text-texto line-through hover:bg-transparent",
                 )}
@@ -246,18 +246,18 @@ export function MonthCalendar({
           {reason}
         </p>
       )}
-      <div className="mt-0.5 flex items-center justify-between gap-2 border-t border-borde pt-2">
+      <div className="mt-0.5 flex items-center justify-between gap-2 border-t border-borde">
         <button
           type="button"
           onClick={() => pick(today)}
-          className="h-9 rounded-control px-2.5 tipo-boton-chico text-texto hover:bg-superficie-hundida focus-visible:shadow-foco"
+          className="-mx-2.5 h-11 rounded-control px-2.5 tipo-enlace text-primario hover:bg-superficie-hundida focus-visible:shadow-foco"
         >
           Hoy
         </button>
         <button
           type="button"
           onClick={onClear}
-          className="h-9 rounded-control px-2.5 tipo-boton-chico text-texto hover:bg-superficie-hundida focus-visible:shadow-foco"
+          className="-mx-2.5 h-11 rounded-control px-2.5 tipo-enlace text-primario hover:bg-superficie-hundida focus-visible:shadow-foco"
         >
           Borrar
         </button>

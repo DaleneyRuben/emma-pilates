@@ -4,6 +4,8 @@ import { DropdownMenu } from "radix-ui";
 export type RowMenuItem = {
   label: string;
   onSelect: () => void;
+  /** It ends something («Anular venta»): red. */
+  danger?: boolean;
 };
 
 /**
@@ -24,7 +26,7 @@ export function RowMenu({
       <DropdownMenu.Trigger
         aria-label={label}
         onClick={(event) => event.stopPropagation()}
-        className="inline-flex size-[44px] items-center justify-center rounded-[10px] text-texto inset-ring inset-ring-borde hover:bg-superficie-hundida focus-visible:shadow-foco md:size-[36px]"
+        className="inline-flex size-[44px] items-center justify-center rounded-full text-texto hover:bg-superficie-hundida focus-visible:shadow-foco"
       >
         <MoreHorizontal aria-hidden className="size-5" />
       </DropdownMenu.Trigger>
@@ -33,13 +35,14 @@ export function RowMenu({
           align="end"
           sideOffset={4}
           onClick={(event) => event.stopPropagation()}
-          className="z-50 min-w-[180px] rounded-[18px] bg-superficie p-2 text-texto shadow-popover"
+          className="z-50 min-w-[200px] rounded-tarjeta bg-superficie p-2 text-texto shadow-popover"
         >
           {items.map((item) => (
             <DropdownMenu.Item
               key={item.label}
               onSelect={item.onSelect}
-              className="flex min-h-[40px] cursor-pointer items-center rounded-control px-3 tipo-compacto outline-none data-highlighted:bg-primario data-highlighted:text-sobre-primario"
+              className="flex min-h-[44px] cursor-pointer items-center rounded-[12px] px-3 tipo-compacto-500 outline-none data-highlighted:bg-superficie-hundida data-[peligro]:text-peligro"
+              data-peligro={item.danger ? "" : undefined}
             >
               {item.label}
             </DropdownMenu.Item>

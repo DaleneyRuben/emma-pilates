@@ -3,42 +3,36 @@ import { cn } from "../../lib/cn";
 type Tone = "accion" | "advertencia" | "error" | "exito" | "neutral";
 
 const pill =
-  "inline-flex h-7 items-center rounded-full px-3 tipo-pastilla whitespace-nowrap";
+  "inline-flex h-6 shrink-0 items-center rounded-[8px] px-2 tipo-pastilla whitespace-nowrap";
 
-// Rosa Emma (v3_rosa.py pill): a state as a pill whose look says how much it
-// asks. A calm state («Activa», «Confirmado», «Anulado») is the soft 50 pill
-// with a Rubor ring; an exception (Advertencia, Error) is the white pill with
-// an Arcilla ring; what waits for someone's action is solid Rosa profundo.
-// The word carries the state, never a colour. Only the exceptions and the
-// action carry `data-status-pill`.
+// A tag (follow-up 345): solid Rosa profundo is what asks for attention or
+// is live now, a fine rose outline is a calm state, and red a refusal. On a
+// chosen row (`plain`) it is light text with no box. The word carries the
+// state, never the colour alone.
 export function StatusPill({
   tone,
+  plain = false,
   children,
 }: {
   tone: Tone;
+  /** On a chosen row: the word alone, in the row's light text. */
+  plain?: boolean;
   children: string;
 }) {
-  if (tone === "exito" || tone === "neutral") {
-    return (
-      <span
-        data-status="calma"
-        className={cn(
-          pill,
-          "bg-superficie-hundida text-texto inset-ring inset-ring-borde",
-        )}
-      >
-        {children}
-      </span>
-    );
-  }
+  const calm = tone === "exito" || tone === "neutral";
   return (
     <span
-      data-status-pill=""
+      data-status={calm ? "calma" : undefined}
+      data-status-pill={calm ? undefined : ""}
       className={cn(
         pill,
-        tone === "accion"
-          ? "bg-primario text-sobre-primario"
-          : "bg-superficie text-texto inset-ring-[1.5px] inset-ring-borde-fuerte",
+        plain
+          ? "px-0"
+          : tone === "accion"
+            ? "bg-primario text-sobre-primario"
+            : tone === "error"
+              ? "bg-superficie text-peligro inset-ring inset-ring-peligro"
+              : "bg-superficie text-texto inset-ring inset-ring-borde-fuerte",
       )}
     >
       {children}

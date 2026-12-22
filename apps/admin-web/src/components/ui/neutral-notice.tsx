@@ -5,8 +5,7 @@ const glyphs = { clock: Clock, info: Info } as const;
 
 /**
  * Follow-up 337i (owner's Option A): a blocked state says why once, in the
- * boards' «aviso»: white (#FFFBFB) with no ring, radius 14, padding 10/12, an
- * 18 px glyph in ink before the words. Red stays for a failure a retry fixes.
+ * boards' «aviso»: a closed box with a fine line, radius 14 and an 18 px glyph in ink before the words. Red stays for a failure a retry fixes.
  */
 export function NeutralNotice({
   children,
@@ -21,7 +20,7 @@ export function NeutralNotice({
       role="status"
       data-notice="neutral"
       data-icon={icon}
-      className="flex items-start gap-2 rounded-[14px] bg-superficie px-3 py-2.5 tipo-compacto text-texto"
+      className="flex items-start gap-2 rounded-control bg-superficie px-3 py-2.5 tipo-compacto text-texto shadow-tarjeta"
     >
       <Glyph
         size={18}

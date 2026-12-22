@@ -41,7 +41,7 @@ declare module "@tanstack/react-table" {
 export type CardPart = "title" | "detail" | "status" | "actions" | "hidden";
 
 /** Below md (a phone) a row is a compact card, not a stack of labels. */
-export const phoneViewportQuery = "(max-width: 767px)";
+export const phoneViewportQuery = "(max-width: 1023px)";
 
 type DataTableProps<Row> = {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- TanStack's accessor columns carry their own value type per column.

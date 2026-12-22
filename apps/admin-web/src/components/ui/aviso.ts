@@ -1,4 +1,7 @@
-// Rosa Emma (rw.py notice): a line about the page or what a change did, on
-// 50 inside a 1.5 px Arcilla ring, so its small text sits on near-white.
+/** What the reader should know, in a closed box with a fine line. */
 export const avisoClass =
-  "rounded-[16px] bg-aviso px-[18px] py-3.5 tipo-compacto text-texto inset-ring-[1.5px] inset-ring-borde-fuerte";
+  "rounded-control bg-aviso px-3 py-2.5 tipo-compacto text-texto shadow-tarjeta";
+
+/** What a change just did: a solid Rosa profundo line. */
+export const avisoBreveClass =
+  "rounded-boton bg-primario px-4 py-3.5 tipo-compacto-500 text-sobre-primario";

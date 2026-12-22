@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
-// Read-only rows on Superficie (AW22, AW29): a panel that summarizes a record
-// instead of editing it.
+// Read-only rows (AW22, AW29, 345): a closed card on the laptop, flat
+// between two lines on the phone.
 export function SummaryBlock({
   title,
   children,
@@ -10,9 +10,9 @@ export function SummaryBlock({
   children: ReactNode;
 }) {
   return (
-    <section className="flex flex-col gap-1.5">
-      <h3 className="tipo-etiqueta text-texto">{title}</h3>
-      <dl className="flex flex-col divide-y divide-borde rounded-tarjeta bg-superficie shadow-tarjeta">
+    <section className="flex flex-col gap-2.5">
+      <h3 className="tipo-titulo-bloque text-texto">{title}</h3>
+      <dl className="flex flex-col divide-y divide-borde border-y border-borde md:rounded-tarjeta md:border md:bg-superficie md:px-4">
         {children}
       </dl>
     </section>
@@ -30,13 +30,13 @@ export function SummaryRow({
   figure?: boolean;
 }) {
   return (
-    <div className="flex items-baseline justify-between gap-4 px-3 py-2">
-      <dt className="tipo-secundario text-texto">{label}</dt>
+    <div className="flex items-baseline justify-between gap-4 py-3">
+      <dt className="tipo-compacto text-texto">{label}</dt>
       <dd
         className={
           figure
-            ? "text-right tipo-titulo-fila text-texto tabular"
-            : "text-right tipo-compacto text-texto"
+            ? "text-right tipo-compacto-500 text-texto tabular"
+            : "text-right tipo-compacto-500 text-texto"
         }
       >
         {children}

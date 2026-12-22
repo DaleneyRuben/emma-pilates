@@ -28,13 +28,13 @@ export function ChoiceChips<Value extends string>({
   className?: string;
   /** Draw the legend as a field label above the chips. */
   showLegend?: boolean;
-  /** Over a Rosa profundo head: white outline, the chosen one solid white. */
+  /** Over the rose card: no white, the chosen one solid cacao. */
   onStrong?: boolean;
 }) {
   return (
     <fieldset className={cn("flex gap-2", className)}>
       <legend
-        className={showLegend ? "mb-2 tipo-compacto-600 text-texto" : "sr-only"}
+        className={showLegend ? "mb-2 tipo-compacto-500 text-texto" : "sr-only"}
       >
         {legend}
       </legend>
@@ -46,8 +46,8 @@ export function ChoiceChips<Value extends string>({
             option === value && chosenClass,
             onStrong &&
               (option === value
-                ? "bg-blanco text-texto inset-ring-blanco hover:bg-blanco"
-                : "bg-transparent text-sobre-primario inset-ring-[1.5px] inset-ring-blanco hover:bg-blanco/10"),
+                ? "bg-sobre-destacado text-sobre-primario inset-ring-sobre-destacado hover:bg-sobre-destacado"
+                : "bg-transparent text-sobre-destacado inset-ring-sobre-destacado hover:bg-transparent"),
           )}
         >
           <input

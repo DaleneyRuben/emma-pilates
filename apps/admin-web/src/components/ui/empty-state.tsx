@@ -2,9 +2,9 @@ import type { ReactNode } from "react";
 import { cn } from "../../lib/cn";
 
 /**
- * Follow-up 285: the one empty message. A white card, centred: an optional
- * first line in `titulo-fila`, then the explanation in `cuerpo` and an
- * optional action. Never Lora (rule 1) and never loose on the page 100.
+ * The one empty message (follow-up 345): no box, on the page's own ground.
+ * A list's own empty state leads with its drawing and a title in Crimson;
+ * inside a card or a panel (`bare`) it is the words alone.
  */
 export function EmptyState({
   title,
@@ -23,16 +23,27 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        "flex flex-col items-center gap-1 px-6 py-10 text-center text-texto",
-        !bare && "rounded-tarjeta bg-superficie shadow-tarjeta",
+        "flex flex-col items-center gap-2 px-6 text-center text-texto",
+        bare ? "py-8" : "py-8 md:py-10",
         className,
       )}
     >
-      {title === undefined ? null : <p className="tipo-titulo-fila">{title}</p>}
-      {children === undefined ? null : (
-        <div className="tipo-cuerpo">{children}</div>
+      {bare ? null : (
+        <img
+          src="/ilustraciones/estiramiento.png"
+          alt=""
+          className="mb-2 size-[148px] rounded-full bg-superficie object-contain p-2.5"
+        />
       )}
-      {action === undefined ? null : <div className="mt-3">{action}</div>}
+      {title === undefined ? null : (
+        <p className={bare ? "tipo-titulo-fila" : "tipo-titulo-seccion"}>
+          {title}
+        </p>
+      )}
+      {children === undefined ? null : (
+        <div className="max-w-[420px] tipo-cuerpo">{children}</div>
+      )}
+      {action === undefined ? null : <div className="mt-2">{action}</div>}
     </div>
   );
 }

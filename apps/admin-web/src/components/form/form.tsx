@@ -156,9 +156,8 @@ export function FormDescription({
   );
 }
 
-/** Follow-up 285: an invalid field's message, `secundario` after a «!». */
-export const fieldMessageClass =
-  "tipo-secundario text-texto before:content-['!_']";
+/** An invalid field's message: red, after its small glyph. */
+export const fieldMessageClass = "marca-error tipo-secundario text-peligro";
 
 export function FormMessage({
   className,

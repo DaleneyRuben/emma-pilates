@@ -152,7 +152,7 @@ describe("busy submit buttons (WEB-023, follow-up 93)", () => {
     await user.click(yes);
     await waitFor(() => busy(yes));
     expect(
-      within(confirm).getByRole("button", { name: "Volver" }),
+      within(confirm).getByRole("button", { name: "Cerrar" }),
     ).not.toHaveAttribute("aria-busy");
     answer.release();
   });

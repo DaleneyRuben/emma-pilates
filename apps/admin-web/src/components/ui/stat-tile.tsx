@@ -2,37 +2,15 @@ import type { ReactNode } from "react";
 import { cn } from "../../lib/cn";
 
 const tones = {
-  destacado: "bg-destacado text-sobre-primario shadow-destacado",
-  medio: "bg-medio text-sobre-primario",
+  destacado: "bg-destacado text-sobre-destacado",
   tarjeta: "bg-superficie text-texto shadow-tarjeta",
 } as const;
 
-type StatTileProps = {
-  label: string;
-  figure: string;
-} & (
-  | {
-      tone?: "destacado" | "tarjeta";
-      line?: ReactNode;
-      children?: ReactNode;
-    }
-  | {
-      /**
-       * A Palo de rosa block carries large white text only (rule 3), so it
-       * takes no small line and no children.
-       */
-      tone: "medio";
-      line?: never;
-      children?: never;
-    }
-);
-
 /**
- * FIX-091, Rosa Emma (rw.py kpis), follow-up 285: the one KPI of the admin
- * web. The row leads with the Rosa profundo block (`destacado`, its
- * `etiqueta` on 600); a Palo de rosa block (`medio`) carries large white
- * text only, so its label sits under the figure in `destacado`; the rest are
- * white cards. The figure is `cifra-grande` (28 px below md).
+ * A figure (follow-up 345): a closed card with its small capitals, the
+ * number and one line under it. `destacado` is the one that leads, on Rosa
+ * empolvado, where everything is cacao. On the phone the number is smaller
+ * and sits at the foot of the card, level with its neighbours.
  */
 export function StatTile({
   label,
@@ -40,22 +18,27 @@ export function StatTile({
   line,
   tone = "tarjeta",
   children,
-}: StatTileProps) {
-  const medio = tone === "medio";
+}: {
+  label: string;
+  figure: string;
+  tone?: keyof typeof tones;
+  line?: ReactNode;
+  children?: ReactNode;
+}) {
   return (
     <section
       aria-label={label}
       className={cn(
-        "flex min-w-0 flex-col gap-1.5 rounded-tarjeta px-5 py-[18px]",
-        medio && "justify-end gap-0.5",
+        "flex min-w-0 flex-col gap-1 rounded-tarjeta p-3.5",
         tones[tone],
       )}
     >
-      {medio ? null : <h2 className="tipo-etiqueta">{label}</h2>}
-      <p className="tipo-cifra-grande whitespace-nowrap">{figure}</p>
-      {medio ? <h2 className="tipo-destacado">{label}</h2> : null}
+      <h2 className="tipo-etiqueta-cifra">{label}</h2>
+      <p className="tipo-cifra whitespace-nowrap max-md:mt-auto md:tipo-cifra-grande">
+        {figure}
+      </p>
       {line === undefined ? null : (
-        <div className="flex flex-col gap-1 tipo-secundario">{line}</div>
+        <div className="flex flex-col gap-1 tipo-compacto">{line}</div>
       )}
       {children}
     </section>

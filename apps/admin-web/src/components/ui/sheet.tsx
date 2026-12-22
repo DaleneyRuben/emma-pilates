@@ -5,27 +5,25 @@ import { useRef, type ComponentProps } from "react";
 import { cn } from "../../lib/cn";
 import { BodyScrollLock } from "./body-scroll-lock";
 
-// Side panels (408px) and their narrow-browser sheets, plus the sidebar
-// drawer, all share the Dialog behavior: scrim, focus trap, Esc to close.
+// Side panels, the phone's full screens and its bottom sheets share the
+// Dialog behavior: scrim, focus trap, Esc to close.
 export const Sheet = SheetPrimitive.Root;
 export const SheetTrigger = SheetPrimitive.Trigger;
 export const SheetClose = SheetPrimitive.Close;
 
-// Side-panel header (the boards in design/web, and follow-up 21's viewer): a 30px
-// square, 1px Borde on Superficie, whose border turns Palo de rosa on hover.
+/** The × of a panel, a dialog or an inline form: 22 px in a 44 px area. */
 export const closeButtonClass =
-  "inline-flex size-[40px] items-center justify-center rounded-panel bg-superficie-hundida text-texto hover:bg-rosa-200 focus-visible:shadow-foco";
+  "inline-flex size-[44px] shrink-0 items-center justify-center rounded-full text-texto hover:bg-superficie-hundida focus-visible:shadow-foco [&_svg]:opacity-70";
 
 const sheetVariants = cva(
-  "fixed z-50 flex flex-col bg-superficie text-texto shadow-panel outline-none",
+  "fixed z-50 flex flex-col bg-superficie text-texto outline-none",
   {
     variants: {
       side: {
         left: "inset-y-0 left-0 w-[300px] max-w-[85vw]",
-        // Follow-up 233's panels: 520 px on Marfil.
-        right:
-          "inset-y-0 right-0 w-[560px] max-w-full rounded-l-hero max-md:rounded-none",
-        bottom: "inset-x-0 bottom-0 max-h-[85svh] rounded-t-marco",
+        right: "inset-y-4 right-4 w-[480px] max-w-full rounded-tarjeta",
+        bottom:
+          "inset-x-0 bottom-0 max-h-[85svh] rounded-t-[28px] px-5 pt-2.5 pb-[34px]",
         full: "inset-0",
       },
     },
@@ -78,14 +76,24 @@ export function SheetContent({
         {children}
         {hideClose ? null : (
           <SheetPrimitive.Close
-            className={cn("absolute top-[26px] right-7", closeButtonClass)}
+            className={cn("absolute top-6 right-6", closeButtonClass)}
             aria-label={closeLabel}
           >
-            <X size={20} strokeWidth={1.7} aria-hidden="true" />
+            <X size={22} strokeWidth={1.7} aria-hidden="true" />
           </SheetPrimitive.Close>
         )}
       </SheetPrimitive.Content>
     </SheetPrimitive.Portal>
+  );
+}
+
+/** The handle at the top of a bottom sheet. */
+export function SheetHandle() {
+  return (
+    <span
+      aria-hidden="true"
+      className="mb-1.5 h-1 w-10 shrink-0 self-center rounded-full bg-arena"
+    />
   );
 }
 
@@ -94,7 +102,7 @@ export function SheetHeader({ className, ...props }: ComponentProps<"div">) {
     <div
       data-slot="sheet-header"
       className={cn(
-        "flex flex-col gap-1 border-b border-superficie-hundida px-7 pt-[26px] pb-4",
+        "flex min-h-[68px] flex-col justify-center gap-1 px-6 pt-6",
         className,
       )}
       {...props}

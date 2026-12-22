@@ -1,14 +1,16 @@
+import { X } from "lucide-react";
 import { AlertDialog } from "radix-ui";
 import type { ReactNode } from "react";
 import { BodyScrollLock } from "./body-scroll-lock";
 import { cn } from "../../lib/cn";
 import { Button } from "./button";
+import { closeButtonClass, SheetHandle } from "./sheet";
 
 /**
- * A destructive action asks first (AW03 "pide confirmación antes de
- * ejecutarse"). Rosa Emma (rw.py dialog, RW-gastos-eliminar): a centred
- * white card; the confirming button is the solid primary and «Volver» a
- * text link, whatever the tone (no colour is red).
+ * An action that asks first (AW03 "pide confirmación antes de ejecutarse"):
+ * a centred card, a bottom sheet on the phone. The × closes it without doing
+ * anything (345, P5). An action that ends something is the red outlined
+ * button; any other, the solid one.
  */
 export function ConfirmDialog({
   open,
@@ -16,9 +18,9 @@ export function ConfirmDialog({
   title,
   children,
   confirmLabel,
-  cancelLabel = "Volver",
   pending = false,
   busy = false,
+  tone = "destructive",
   wide = false,
   confirmDescribedBy,
   blockedAction,
@@ -29,12 +31,10 @@ export function ConfirmDialog({
   title: string;
   children: ReactNode;
   confirmLabel: string;
-  cancelLabel?: string;
   /** Not available for another reason; the confirming button is grey. */
   pending?: boolean;
   /** The confirmation's own request is in flight (follow-up 93). */
   busy?: boolean;
-  /** Kept for callers; Rosa Emma draws both tones as the solid primary. */
   tone?: "destructive" | "primary";
   /** Room for a picture beside the details (FIX-072's payout QR). */
   wide?: boolean;
@@ -54,30 +54,28 @@ export function ConfirmDialog({
         <AlertDialog.Overlay className="fixed inset-0 z-50 bg-scrim" />
         <AlertDialog.Content
           className={cn(
-            "fixed top-1/2 left-1/2 z-50 flex -translate-x-1/2 -translate-y-1/2 flex-col gap-3.5 rounded-hero bg-superficie px-7 pt-[26px] pb-[22px] shadow-dialogo",
+            "fixed z-50 flex flex-col gap-3 bg-superficie text-texto",
+            "max-md:inset-x-0 max-md:bottom-0 max-md:max-h-[90svh] max-md:overflow-y-auto max-md:rounded-t-[28px] max-md:px-5 max-md:pt-2.5 max-md:pb-[34px]",
+            "md:top-1/2 md:left-1/2 md:max-h-[calc(100vh-32px)] md:-translate-x-1/2 md:-translate-y-1/2 md:overflow-y-auto md:rounded-hero md:p-6",
             wide
-              ? "max-h-[calc(100vh-32px)] w-[min(820px,calc(100vw-32px))] overflow-y-auto"
-              : "w-[min(480px,calc(100vw-32px))]",
+              ? "md:w-[min(820px,calc(100vw-32px))]"
+              : "md:w-[min(520px,calc(100vw-32px))]",
           )}
         >
           <BodyScrollLock />
-          <AlertDialog.Title className="tipo-titulo-seccion text-texto">
+          <span className="contents md:hidden">
+            <SheetHandle />
+          </span>
+          <AlertDialog.Title className="pr-10 tipo-titulo-seccion">
             {title}
           </AlertDialog.Title>
           <AlertDialog.Description asChild>
-            <div className="flex flex-col gap-3 tipo-cuerpo text-texto">
-              {children}
-            </div>
+            <div className="flex flex-col gap-3 tipo-cuerpo">{children}</div>
           </AlertDialog.Description>
-          {blockedAction === undefined ? (
-            <div className="flex flex-wrap items-center justify-end gap-3 pt-1.5">
-              <AlertDialog.Cancel asChild>
-                <Button variant="link" className="px-2">
-                  {cancelLabel}
-                </Button>
-              </AlertDialog.Cancel>
+          <div className="mt-2 flex flex-col gap-2 md:flex-row md:flex-wrap md:items-center md:gap-2.5">
+            {blockedAction ?? (
               <Button
-                variant="primary"
+                variant={tone}
                 busy={busy}
                 disabled={pending}
                 aria-describedby={confirmDescribedBy}
@@ -85,17 +83,17 @@ export function ConfirmDialog({
               >
                 {confirmLabel}
               </Button>
-            </div>
-          ) : (
-            // RW-clientas-cerrar-cuenta-bloqueada: the next step first, then
-            // «Volver» drawn the same way, two outlined buttons 10 apart.
-            <div className="flex flex-wrap items-center gap-2.5">
-              {blockedAction}
-              <AlertDialog.Cancel asChild>
-                <Button variant="outline">{cancelLabel}</Button>
-              </AlertDialog.Cancel>
-            </div>
-          )}
+            )}
+          </div>
+          <AlertDialog.Cancel
+            aria-label="Cerrar"
+            className={cn(
+              closeButtonClass,
+              "absolute top-1.5 right-2 md:top-3 md:right-3",
+            )}
+          >
+            <X size={22} strokeWidth={1.7} aria-hidden="true" />
+          </AlertDialog.Cancel>
         </AlertDialog.Content>
       </AlertDialog.Portal>
     </AlertDialog.Root>

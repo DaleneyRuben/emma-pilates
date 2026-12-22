@@ -4,7 +4,7 @@ import { FormLabelsContext } from "./form-context";
 import { invalidFields, missingDataTitle, summaryLabels } from "./form-errors";
 
 /**
- * FIX-089 (FormB): the Rubor box at the top of a form that failed to save,
+ * FIX-089 (FormB): the red box at the top of a form that failed to save,
  * «Faltan N datos para guardar» over the missing fields' labels. Forms
  * outside React Hook Form pass the labels themselves.
  */
@@ -21,9 +21,9 @@ export function FormErrorSummaryBox({
     <div
       role={announce ? "alert" : undefined}
       data-slot="form-error-summary"
-      className="flex flex-col gap-1 rounded-boton bg-aviso px-[18px] py-3.5 text-texto inset-ring-2 inset-ring-primario"
+      className="marca-error-caja flex flex-col rounded-control bg-superficie py-2.5 pr-3 text-peligro inset-ring inset-ring-peligro"
     >
-      <p className="tipo-titulo-fila">{missingDataTitle(labels.length)}</p>
+      <p className="tipo-compacto-500">{missingDataTitle(labels.length)}</p>
       <p className="tipo-compacto">{labels.join(" · ")}</p>
     </div>
   );

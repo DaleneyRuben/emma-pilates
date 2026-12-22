@@ -20,7 +20,7 @@ export function ListFilter<Value extends string>({
 
   return (
     <div className="flex items-center gap-3 self-start rounded-tarjeta bg-superficie py-1.5 pr-1.5 pl-4 shadow-tarjeta">
-      <label htmlFor={id} className="tipo-compacto-600 text-texto">
+      <label htmlFor={id} className="tipo-compacto-500 text-texto">
         {label}
       </label>
       <Select
