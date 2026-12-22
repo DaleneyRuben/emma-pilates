@@ -118,6 +118,10 @@ describe("Pagar un sueldo", () => {
   it("opens her QR from the thumbnail on the hero (E-D32 → E-D36)", async () => {
     const screen = await openSofia(payRoutes(paid).routes);
 
+    // Owner decision 344n: a cacao icon with no box on the rose card.
+    expect(screen.getByTestId("pay-salary-qr-tile")).not.toHaveStyle({
+      backgroundColor: "#FFFDFA",
+    });
     await fireEvent.press(screen.getByRole("button", { name: "QR de cobro: Ver QR" }));
     expect(await screen.findByRole("header", { name: "Sofía Mercado" })).toBeOnTheScreen();
     expect(screen.getByText("QR de cobro")).toBeOnTheScreen();
