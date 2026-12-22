@@ -1,8 +1,10 @@
 # Follow-up 345: the admin web in the Brand Book, preparation and questions
 
-Targets: none yet. This follow-up draws nothing. It prepares the redesign of every board in `design/web/` (AFT-006, AFT-033).
+Targets: none yet. It changes nothing in `design/`. It prepares the redesign of every board in `design/web/` (AFT-006, AFT-033).
 
 Written 2026-12-22. The owner approved «opción 3» for the admin web on 2026-12-02 ([310](./310-web-redesign-shell-access-home.md)), before the Brand Book. She then approved the Brand Book look of release 1.7.0 for both apps ([344j](./344j-brand-book-1-7-0-table-of-changes.md) to [344q](./344q-brand-book-convert-every-board.md)). The web now takes that look. She wants every doubt answered **before** anything is drawn.
+
+**Answered 2026-12-22: «todas las recomendadas».** Option A in all eight questions (section 4). The sample screens of section 5 are drawn and wait for her approval; no other board changes until she gives it.
 
 **Scope: only the look changes.** Layout, copy and behaviour stay as «opción 3» approved them, except where her answers below or a fault listed here say otherwise.
 
@@ -107,9 +109,9 @@ The code faults in [`web-inventory-2026-12.md`](../../web-inventory-2026-12.md) 
 
 - **344j**: a role of the approved app table, taken as it is.
 - **344l**, **344n**, **344o**, **344p**, **344q**: her later decisions.
-- **Tarjetas cerradas**: the last correction of the closed cards, in commits `8ca988476`, `66571e0f4`, `63e8548ea` and `f975ae121`. It is newer than 344q, whose text still says that promotions are flat.
+- **Tarjetas cerradas**: the last correction of the closed cards, in commits `8ca988476`, `66571e0f4`, `63e8548ea` and `f975ae121`. It is newer than 344q, whose text still says that promotions are flat. On the laptop it reaches further: lists, tables, data pairs and the detail column are closed cards too, because an open side looks unfinished at that width. On the phone they stay flat, as in the apps.
 - **Derivado**: the web piece has no twin in the apps, so it takes the nearest approved role. She sees each one on the sample boards.
-- **P1**, **P2**…: depends on that question in section 4. The table shows the recommendation.
+- **P1**, **P2**…: her answer to that question in section 4.
 
 ### Fondos y superficies
 
@@ -118,12 +120,12 @@ The code faults in [`web-inventory-2026-12.md`](../../web-inventory-2026-12.md) 
 | Fondo | #FEF6F2, manchas #E7CCBF | Marfil #FAF7F2; mancha arriba a la derecha Rosa empolvado, abajo a la izquierda Arena | 344j |
 | Ramita | #CDA697, en todas las páginas | #C8A09D; solo en Inicio y Acceso | 344j, P3 |
 | Menú lateral | Tarjeta #FFFBFB flotante, radio 26, sombra | Tarjeta cerrada #FFFDFA, línea 1 px #DABDB8, radio 20, sin sombra | P1 |
-| Lista de filas | Tarjeta #FFFBFB con borde y sombra | Sin caja, sobre Marfil, líneas #DABDB8 arriba, abajo y entre filas | 344j, 344p |
-| Tabla (laptop) | Tarjeta #FFFBFB, líneas #F9E7DF | Como la lista: sin caja, líneas #DABDB8 | Derivado de la lista |
-| Panel de detalle al lado | Tarjeta #FFFBFB, radio 26, sombra | Columna plana sobre Marfil, separada por una línea vertical #DABDB8, como en la tablet horizontal | 344j (pregunta 1, aprobada) |
+| Lista de filas | Tarjeta #FFFBFB con borde y sombra | Laptop, panel, diálogo y hoja: tarjeta cerrada #FFFDFA, línea 1 px #DABDB8, radio 20, sin sombra, líneas #DABDB8 entre filas. Celular: sin caja, sobre Marfil, líneas arriba, abajo y entre filas | Laptop, tarjetas cerradas; celular, 344j, 344p |
+| Tabla (laptop) | Tarjeta #FFFBFB, líneas #F9E7DF | Tarjeta cerrada, como la lista en la laptop | Tarjetas cerradas |
+| Panel de detalle al lado | Tarjeta #FFFBFB, radio 26, sombra | Tarjeta cerrada #FFFDFA, línea 1 px #DABDB8, radio 20, sin sombra. En la tablet de las apps es una columna plana | Tarjetas cerradas |
 | Cifras de resumen («Por resolver», Clientas, Sueldos, Informes) | Tarjeta con sombra | **Tarjeta cerrada** #FFFDFA, línea 1 px #DABDB8 en los cuatro lados, radio 20, sin sombra; nunca una fila plana | Tarjetas cerradas |
 | Tarjetas en cuadrícula (recomendaciones), promociones y plan de la clienta | Tarjeta con sombra | Tarjeta cerrada, igual que las cifras; también en la fila que se desliza | Tarjetas cerradas |
-| Bloque de formulario (Reglas del estudio) | Tarjeta con sombra | Sección plana con su título y sus líneas | Derivado de «Tarjeta blanca» |
+| Bloque de formulario (Reglas del estudio) | Tarjeta con sombra | Laptop: tarjeta cerrada con su título. Celular: sección plana con su título y sus líneas | Tarjetas cerradas; celular, derivado de «Tarjeta blanca» |
 | Tarjeta principal (la clase del día, «Monto a verificar») | #93615D con degradado y sombra, texto blanco | Rosa empolvado #DABDB8 plano, radio 24, sin sombra; texto, iconos, enlaces e ilustración en rosa cacao #6A4643 | 344j, 344l |
 | Cifra destacada (Ocupación, Entró, Ingresos en caja) | #93615D, texto blanco | Rosa empolvado #DABDB8 plano, texto rosa cacao | Derivado de la tarjeta principal |
 | Piezas dentro de una tarjeta rosa | Etiquetas y botones blancos | **Nada blanco**: etiqueta como texto cacao en mayúsculas | 344n |
@@ -173,7 +175,8 @@ The code faults in [`web-inventory-2026-12.md`](../../web-inventory-2026-12.md) 
 | Acción que termina algo, como botón («Rechazar», «Cerrar cuenta») | Texto y borde #A04640 | #A04640, texto y borde, sobre #FFFDFA | 344j |
 | Acción que termina algo, como enlace («Quitar», «Dar de baja») | #A04640 subrayado | #A04640 sin subrayado | 344j |
 | Deshabilitado | Botón claro con contorno de guiones #CDA697; la flecha de mes en Informes, al 40 % | El botón nuevo al 40 %, con su motivo; los guiones quedan solo para lo cancelado y lo plegado | 344j (pregunta 10) |
-| Botón redondo de flecha o de volver | #FFFBFB con sombra | #FFFDFA, borde 1 px #C8A09D, icono Plomo, sin sombra | Derivado del botón chico |
+| Botón redondo de flecha (semana, mes) | #FFFBFB con sombra | #FFFDFA, borde 1 px #C8A09D, icono Plomo, sin sombra | Derivado del botón chico |
+| Botón redondo de volver (celular) | #FFFBFB con sombra | #FFFDFA, sin borde ni sombra, icono Plomo | Apps aprobadas |
 | Cerrar (×) | Rosa #93615D | Plomo al 70 % | 344j |
 
 ### Selección, estados y piezas
@@ -181,7 +184,7 @@ The code faults in [`web-inventory-2026-12.md`](../../web-inventory-2026-12.md) 
 | Rol en la web | Antes | Brand Book | Origen |
 |---|---|---|---|
 | Página abierta en el menú | Relleno #93615D | Rosa profundo #93615D, texto #FFFDFA | P1 |
-| Pestañas y vistas (Personal / Pagados) | Píldora blanca con sombra, elegida #93615D | El selector de las apps (`08Tr-elige-tu-plan-renovar`): #FFFDFA, radio 999, sin línea ni sombra; elegida Rosa profundo, Fira Sans SemiBold 14 | Apps aprobadas |
+| Pestañas y vistas (Personal / Pagados) | Píldora blanca con sombra, elegida #93615D | El selector de las apps (`08Tr-elige-tu-plan-renovar`): #FFFDFA, radio 999, sin línea ni sombra; dentro de una tarjeta blanca, con línea 1 px #DABDB8 para que se vea; elegida Rosa profundo, Fira Sans SemiBold 14 | Apps aprobadas |
 | Filtros | Borde #CDA697 | #FFFDFA, borde #C8A09D, Plomo SemiBold 12; elegido Rosa profundo | 344j |
 | Fila elegida | Relleno #93615D | Rosa profundo, texto #FFFDFA, radio 16, relleno 12 × 16; su etiqueta va como texto claro, sin caja | 344j, 344q |
 | Clase en la semana | #FFFBFB, borde #E7CCBF, sombra | #FFFDFA, borde 1 px #C8A09D, sin sombra; abierta en Rosa profundo | Derivado de «Chip» |
@@ -199,7 +202,7 @@ The code faults in [`web-inventory-2026-12.md`](../../web-inventory-2026-12.md) 
 | Asa de la hoja (celular) | #DAB9AB | Arena #D8C9BB | 344j |
 | Opción para marcar (redonda o cuadrada) | Caja con borde #CDA697, marca con contorno #B78380 | Contorno Plomo; marcada en Rosa profundo | Derivado de «Campo» y «Elegido» |
 | Selector cerrado (sucursal, mes, estado) | #FFFBFB, borde o sombra | #FFFDFA, borde 1 px #C8A09D, texto Plomo, sin sombra | Derivado del botón chico |
-| Datos en pares (nombre y valor) | Letra y líneas rosa | Texto Plomo, líneas #DABDB8 | Derivado de la lista |
+| Datos en pares (nombre y valor) | Letra y líneas rosa | Texto Plomo, líneas #DABDB8; cerrados o planos como la lista | Derivado de la lista |
 | Vacío y error de página, con ilustración | Tarjeta #FFFBFB | Sin caja, sobre Marfil; ilustración, título Crimson 24, texto Plomo y un solo botón | Derivado |
 | Zona para soltar un archivo | Guiones rosa | Guiones #C8A09D sobre #FFFDFA, texto Plomo | Derivado |
 | Superficies suaves (simulador, QR) | #F9F4F2 | #EFE1DD; el QR, siempre sobre blanco | Derivado |
@@ -253,7 +256,7 @@ Whether that version is already in production was not checked here.
 
 ## 4. Questions for the owner
 
-Eight questions, in Spanish so they can be sent as they are, one at a time. The recommendation is option A.
+Eight questions, in Spanish as they were sent. **She answered «todas las recomendadas» on 2026-12-22: option A in all eight.** P3 replaces what she approved on 2 December (the leaf on every page), and P5 replaces the «Volver» she had approved in the notice of an account that cannot be closed yet.
 
 **P1. ¿Cómo quieres el menú de la izquierda, en la computadora?**
 Es la columna con Inicio, Horario, Clientas… Las apps no tienen ese menú, así que lo aprobado no dice cómo pintarlo. Se ve en todas las páginas.
@@ -305,7 +308,7 @@ Los diseños de la web son para computadora y celular. No hay ninguno para table
 | Errors in the red of «Cerrar sesión» | **Already answered.** The web boards draw errors in #A04640, and 344j keeps it (questions 8, 9 and 11, approved 2026-12-18). Blocked states stay neutral (337i). |
 | «Asistió / Faltó» | P6 |
 
-## 5. Representative screens for the next turn
+## 5. Representative screens
 
 Six screens, each on the laptop (1440) and the phone (390), as **Antes | Propuesta**, plus one board of loose pieces. «Antes» is the «opción 3» board she approved, with its fault corrected where section 1 names one, so the comparison shows only the new look.
 
@@ -319,7 +322,9 @@ Six screens, each on the laptop (1440) and the phone (390), as **Antes | Propues
 | 6 | Informes · Dinero | `RW-informes-dinero` | Highlighted figure in rose, closed figures, comparison table, chart with amounts, views (P7) |
 | 7 | Loose pieces | new system board | Menu for each role, opened menus, calendar, country list, toast, error and neutral notices, loading, empty, disabled button, enlarged receipt, sign-in with the correct logo, every text size; the plan card with its ring, a promotion card, a form section, the single-series chart, options to mark, the phone's day strip, closed selector, file zone, red tag, focused field |
 
-Board 7 carries every row of the table that the six screens do not show. The first things to look at with her are the flat tables and the flat detail column: on a wide screen they change the most, and in the apps she asked for closed cards wherever a flat piece looked unfinished.
+Board 7 carries every row of the table that the six screens do not show. `RW-horario-clase-llena` goes beside screen 2, because the veil of the confirmation hides the week.
+
+The boards come from the same generator: `MARCA_WEB=1 node docs/design/redesign/kit/build.cjs web <dir>` draws the Brand Book look, and without the variable it draws «opción 3».
 
 After she approves them, every web board is converted by the generator and checked like the apps in 344q, and the gaps of section 1 are drawn.
 
