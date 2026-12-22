@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, View } from "react-native";
 import { Polyline } from "react-native-svg";
 
 import { useInDetailPanel } from "./detail-panel-context";
+import { StatePill } from "./exception-pill";
 import { LineIcon } from "./line-icon";
 import { ScreenFrameContext } from "./screen";
 import { type TabletColumnWidth, tabletPageMargin, useWideScreen } from "./tablet-layout";
@@ -65,6 +66,7 @@ export function ScreenHeader({
   eyebrow,
   eyebrowBare = false,
   eyebrowPlain = false,
+  eyebrowTag = false,
   onBack: givenBack,
   subtitle,
   tabletWidth,
@@ -87,6 +89,8 @@ export function ScreenHeader({
   eyebrowBare?: boolean;
   /** The eyebrow as plain `compacto-600` text, as Inicio's date (C02). */
   eyebrowPlain?: boolean;
+  /** The eyebrow as a small tag, at the end of the back row or, beside a list, over the title (E-D04, E-D04T). */
+  eyebrowTag?: boolean;
   /** @deprecated The band always reaches the screen's edges. */
   fullBleed?: boolean;
   /** @deprecated The band always pads itself. */
@@ -135,11 +139,19 @@ export function ScreenHeader({
         {backLabel === undefined ? null : <Text variant="compacto-600">{backLabel}</Text>}
       </Pressable>
     );
+  const tag =
+    eyebrowTag && eyebrow !== undefined ? (
+      <StatePill style={styles.tag} testID={`${testID}-eyebrow-tag`}>
+        {eyebrow}
+      </StatePill>
+    ) : null;
+  const tagInRow = tag !== null && onBack !== undefined;
   const content = (
     <>
       {showRow ? (
         <View style={styles.row}>
           {backButton}
+          {tagInRow ? <View style={styles.action}>{tag}</View> : null}
           {action === undefined || actionInTitle ? null : (
             <View style={styles.action} testID={`${testID}-action`}>
               {action}
@@ -147,9 +159,11 @@ export function ScreenHeader({
           )}
         </View>
       ) : null}
-      {eyebrow === undefined ? null : (
+      {eyebrow === undefined || tagInRow ? null : (
         <View style={[styles.eyebrowRow, eyebrowPlain && styles.eyebrowRowPlain]}>
-          {eyebrowPlain ? (
+          {tag !== null ? (
+            tag
+          ) : eyebrowPlain ? (
             <Text style={styles.eyebrowPlain} variant="compacto-600">
               {eyebrow}
             </Text>
@@ -257,6 +271,7 @@ const styles = StyleSheet.create({
   eyebrowRowPlain: { minHeight: 44 },
   pressed: { opacity: 0.6 },
   row: { alignItems: "center", flexDirection: "row", minHeight: 44 },
+  tag: { backgroundColor: colors.secondaryTint, borderColor: colors.hairline },
   title: { flex: 1 },
   titleRow: { alignItems: "center", flexDirection: "row", gap: spacing.md },
   titleRowEnd: { alignItems: "flex-end" },

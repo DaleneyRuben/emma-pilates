@@ -99,6 +99,7 @@ export function PaymentReview({
     <ScreenHeader
       backLabel={back}
       eyebrow={pending && !rejecting ? eyebrow : undefined}
+      eyebrowTag
       onBack={rejecting ? () => setRejecting(false) : () => navigation.goBack()}
       testID="back-bar-block"
       title={title}

@@ -4,7 +4,8 @@ import { Dimensions, StyleSheet } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { Screen, ScreenHeader, ScreenTopBar, WideScreens } from "../index";
-import { spacing } from "./tokens";
+import { DetailPanelContext } from "./detail-panel-context";
+import { colors, spacing } from "./tokens";
 import { textVariants } from "./type-scale";
 import { Text } from "./text";
 
@@ -126,6 +127,23 @@ describe("ScreenHeader", () => {
     expect(screen.getByTestId("screen-header")).toHaveStyle({
       marginTop: -(spacing.lg + spacing.lg + 47),
     });
+  });
+
+  // E-D04 and E-D04T: the queue's place is a small tag, never a second capsule.
+  it("ends the back row with the eyebrow as a tag and lifts it over the title beside a list", async () => {
+    const header = <ScreenHeader eyebrow="2 de 3" eyebrowTag onBack={jest.fn()} title="Pago" />;
+    const screen = await render(header);
+
+    const tag = screen.getByTestId("screen-header-eyebrow-tag");
+    expect(tag).toHaveStyle({ backgroundColor: colors.secondaryTint, borderRadius: 8 });
+    expect(tag.parent?.parent).toContainElement(screen.getByTestId("back-bar"));
+    expect(screen.queryByTestId("screen-header-eyebrow-capsule")).toBeNull();
+
+    await screen.rerender(
+      <DetailPanelContext.Provider value={true}>{header}</DetailPanelContext.Provider>,
+    );
+    expect(screen.queryByTestId("back-bar")).toBeNull();
+    expect(screen.getByTestId("screen-header-eyebrow-tag")).toBeOnTheScreen();
   });
 
   it("puts the eyebrow on a white capsule and an accessory at the end of the title", async () => {
