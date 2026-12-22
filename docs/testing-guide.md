@@ -11846,7 +11846,7 @@ I. **E9 · The freeze review and a refusal reason.** The Test 5A fixtures
    «Mensaje para Carla» (optional, required with «Otro motivo»; «Ej.:
    Necesitamos 48 h de aviso para pausar.»), the Crema notice «Esto no se
    puede deshacer» / «Carla podrá pedir otra pausa.» (the second line hides
-   with «Ya usó su pausa», Test 253), **Rechazar y
+   with «Ya usó su pausa», Test 254), **Rechazar y
    avisar a Carla** (off with «Elige un motivo.» until a chip is chosen) and
    **Volver**. Refuse with «Faltan días de aviso»: «Listo. La clienta ya fue
    avisada.»; Carla's notification reads «Tu solicitud de pausa fue
