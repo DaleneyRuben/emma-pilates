@@ -83,7 +83,8 @@ describe("Nutritionist agenda: «Sin marcar»", () => {
     const card = within(await screen.findByTestId("unmarked-evaluation"));
     expect(screen.getByText("Evaluación")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: /Agenda/ })).toBeOnTheScreen();
-    expect(card.getByText("Sin marcar")).toBeOnTheScreen();
+    // E-N13a: cacao words on the rose card, with no tag behind them.
+    expect(card.getByText("Sin marcar")).toHaveStyle({ color: "#6A4643" });
     expect(card.getByText(`${formatListDate(inDays(-2))} · 09:00`)).toBeOnTheScreen();
     expect(card.getByText("Seguimiento · 45 min")).toBeOnTheScreen();
     expect(card.getByText("¿Asistió Valeria?")).toBeOnTheScreen();

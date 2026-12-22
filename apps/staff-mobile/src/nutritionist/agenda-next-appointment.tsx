@@ -5,7 +5,6 @@ import {
   illustrations,
   initials,
   PrimaryButton,
-  radii,
   spacing,
   surfaces,
   Text,
@@ -67,16 +66,10 @@ export function NextAppointment({
           accessible
           style={styles.body}
         >
-          {unmarked ? (
-            // Board N13a: a white tag, rosa profundo words.
-            <View style={styles.tag}>
-              <Text variant="etiqueta">Sin marcar</Text>
-            </View>
-          ) : (
-            <Text tone="onRose" variant="etiqueta">
-              {started ? "En curso" : "Próxima cita"}
-            </Text>
-          )}
+          {/* E-N13a: «Sin marcar» is the card's cacao label too, with no tag. */}
+          <Text tone="onRose" variant="etiqueta">
+            {unmarked ? "Sin marcar" : started ? "En curso" : "Próxima cita"}
+          </Text>
           <Text tone="onRose" variant="titulo-seccion">
             {unmarked ? unmarkedEvaluationTitle(entry) : nextAppointmentTitle(entry, today)}
           </Text>
@@ -149,15 +142,6 @@ const styles = StyleSheet.create({
     right: -14,
     top: spacing.xs,
     width: 132,
-  },
-  tag: {
-    alignItems: "center",
-    alignSelf: "flex-start",
-    backgroundColor: colors.onEmphasis,
-    borderRadius: radii.control,
-    height: 24,
-    justifyContent: "center",
-    paddingHorizontal: spacing.sm,
   },
   who: { flex: 1, gap: spacing.xxs },
   wrapper: { gap: spacing.md },
