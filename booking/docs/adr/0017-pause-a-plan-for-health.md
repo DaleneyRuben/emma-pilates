@@ -31,6 +31,7 @@ A column on `freezes` would have carried the note and the reason through every q
 - The apps on 1.6.0 receive it as an approved `freeze`, with no reason. They already block those days and show the date.
 - Paused days do not count for «Para contactar» or the first 90 days, and the lifecycle messages wait as long.
 - The expiry reminder is sent again for the new end date.
-- A Founder Membership lost to a gap that the pause closes comes back, unless she has bought again since.
-- Voiding the plan's sale ends its pauses.
+- A Founder Membership lost to a gap that the pause closes comes back, also when she bought again meanwhile: that purchase stays as it was paid, and the founder price is hers from the next one.
+- Voiding the plan's sale ends its pauses, and the plans and sales after it come back as with any pause that ends.
+- A change that would leave another pause of hers outside its plan is refused: the other one is changed or removed first.
 - The renewal bonus reads the new end date. A month already paid does not change.
