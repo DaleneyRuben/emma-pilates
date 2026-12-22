@@ -87,7 +87,9 @@ export function splitStaffNotices(items: readonly NotificationDto[]): {
   const decided: NotificationDto[] = [];
   const rest: NotificationDto[] = [];
   for (const item of items) {
-    if (salaryReviewTypes.has(item.type)) salaries.push(item);
+    // E-F33: a health pause the Coordinator gave; there is nothing to decide, only to read.
+    if (item.type === "client_plan_pause") (item.readAt ? decided : plain).push(item);
+    else if (salaryReviewTypes.has(item.type)) salaries.push(item);
     else if (plainReviewTypes.has(item.type)) plain.push(item);
     else if (item.review === undefined || item.review === null) rest.push(item);
     else if (item.review.outcome === "pending") pending.push(item);

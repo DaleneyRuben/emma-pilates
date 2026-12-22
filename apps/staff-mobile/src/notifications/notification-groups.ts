@@ -35,6 +35,7 @@ const plurals: Record<string, string> = {
 const icons: Record<string, GlyphName> = {
   attendance_reminder: "clock",
   attendance_review: "clock",
+  client_plan_pause: "circlePause",
   day_off_approved: "sun",
   day_off_rejected: "sun",
   day_off_requested: "sun",

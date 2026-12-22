@@ -113,7 +113,12 @@ export function staffNotificationDestination(
       ];
     }
   }
-  if (role === "assistant" && destinationType === "client" && destinationId !== null) {
+  // Follow-up 347 (E-F33): the Administrator hears of a health pause the Coordinator gave.
+  if (
+    (role === "assistant" || role === "administrator") &&
+    destinationType === "client" &&
+    destinationId !== null
+  ) {
     return ["ClientsTab", { screen: "ClientOverview", params: { clientId: destinationId } }];
   }
   if (role === "administrator" && destinationType === "freeze") {
