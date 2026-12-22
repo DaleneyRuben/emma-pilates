@@ -80,6 +80,12 @@ export const createPrismaVoidPayment = (
       throw new VoidSaleError('payment_not_voidable');
     }
 
+    await endHealthPausesOfVoidedPlan(transaction, recordNotification, {
+      clientId: payment.clientId,
+      subscriptionId: payment.subscription.id,
+      actor: input.actor,
+      now: input.now,
+    });
     const endsOn = addCivilDays(boliviaDate(input.now), -1);
     await transaction.payment.update({
       where: { id: payment.id },
@@ -93,12 +99,6 @@ export const createPrismaVoidPayment = (
     await transaction.subscription.update({
       where: { id: payment.subscription.id },
       data: { endsOn, endedByVoid: true },
-    });
-    await endHealthPausesOfVoidedPlan(transaction, {
-      subscriptionId: payment.subscription.id,
-      previousEndsOn: payment.subscription.endsOn,
-      actor: input.actor,
-      now: input.now,
     });
     await reverseWhatTheSaleGranted(transaction, {
       paymentId: payment.id,
