@@ -26,11 +26,11 @@ const failLine = (text) => h('div', { style: `display:flex;align-items:flex-star
 // «Cobrado hoy»: the day's confirmed money by method; a QR still to review is said apart, it does not count yet.
 const cobrado = (o = {}) => (ctx) => P.card([cardHead('money', 'Cobrado hoy'),
   o.error ? failLine('No pudimos cargar lo cobrado.') : o.cardLoading ? [tx('compacto', 'Cargando lo cobrado…'), S.bone('50%', 34, 8), S.bone('80%', 12)] : [tx('cifra-grande', o.total || 'Bs 1.199', 'margin-top:4px'), lines([['Efectivo', o.cash || 'Bs 697'], ['QR', o.qr || 'Bs 502']]), o.pendingQr && P.note('clock', o.pendingQr)],
-  MARCA && ctx.wide && h('span', 'flex:1'), W.linkBtn('Ver pagos', { href: href(ctx, 'pagos') })], 'display:flex;flex-direction:column;gap:6px;padding:18px 18px 8px');
+  MARCA && ctx.wide && h('span', 'flex:1'), W.pie(W.linkBtn('Ver pagos', { href: href(ctx, 'pagos') }), 4)], 'display:flex;flex-direction:column;gap:6px;padding:18px 18px 8px');
 // The coordinator's «Clientas»: counts only (ADR-0102).
 const clientas = (o = {}) => (ctx) => P.card([cardHead('users', 'Clientas'),
   o.error ? failLine('No pudimos cargar las clientas.') : o.cardLoading ? [tx('compacto', 'Cargando las clientas…'), S.bone('80%', 34, 8)] : h('div', 'display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px', [['41', 'activas'], ['3', 'nuevas este mes'], ['86 %', 'renovación']].map(([n, l]) => h('div', 'display:flex;flex-direction:column;gap:2px', tx('cifra', n), tx('secundario', l)))),
-  W.linkBtn('Ver clientas', { href: href(ctx, 'clientas') })], 'display:flex;flex-direction:column;gap:8px;padding:18px 18px 8px');
+  MARCA && ctx.wide && o.error && h('span', 'flex:1'), W.pie(W.linkBtn('Ver clientas', { href: href(ctx, 'clientas') }), 4)], 'display:flex;flex-direction:column;gap:8px;padding:18px 18px 8px');
 const hoy = (o = {}) => (ctx) => (o.none
   ? P.hero({ ey: 'Hoy', title: 'Sin clases hoy.', lines: [['pin', 'Sucursal Achumani']], fig: 'side_w.png', figO: ctx.wide ? { w: 300, bottom: 66, right: 0 } : { w: 170, bottom: 50, right: -18 }, foot: MARCA, link: 'Ver horario', linkHref: href(ctx, 'horario'), textW: ctx.wide ? 420 : 220 })
   : P.hero({ ey: 'Hoy · 4 clases', title: '22 reservas', lines: [['users', '73 % de ocupación'], ['clock', 'De 07:00 a 20:00']], fig: 'reformer_w.png', figO: ctx.wide ? { w: 330, bottom: MARCA ? 66 : 76, right: 0 } : { w: 180, bottom: 56, right: -18 }, foot: true, link: 'Ver horario', linkHref: href(ctx, 'horario'), textW: ctx.wide ? 420 : 220 }));
@@ -40,7 +40,7 @@ const RECOS = [
 ];
 const reco = (r) => (ctx) => P.card([h('div', 'display:flex;gap:12px;align-items:flex-start', P.icoDisc('star', 40), h('div', 'flex:1;display:flex;flex-direction:column;gap:2px', tx('titulo-fila', r.t), tx('secundario', r.s))),
   h('div', 'display:flex;align-items:center;gap:8px;padding-left:52px;flex-wrap:wrap', P.smallBtn(r.a, null, href(ctx, r.k)), W.linkBtn('Descartar', { style: 'enlace-secundario' }))], 'display:flex;flex-direction:column;gap:10px;padding:16px');
-const recos = (o = {}) => (ctx) => W.R(o.state === 'empty' ? [h2('Recomendaciones'), P.card([P.note('check', 'Nada que revisar este mes.'), W.linkBtn('Ir a Informes', { href: href(ctx, 'informes') })], 'padding:8px 12px')]
+const recos = (o = {}) => (ctx) => W.R(o.state === 'empty' ? [h2('Recomendaciones'), P.card([P.note('check', 'Nada que revisar este mes.'), W.pie(W.linkBtn('Ir a Informes', { href: href(ctx, 'informes') }), 10)], 'padding:8px 12px')]
   : o.state === 'error' ? [h2('Recomendaciones'), P.card(S.error({ icon: 'alert', text: 'No pudimos cargar las recomendaciones.', retry: 'Reintentar' }), 'padding:8px 16px')]
     : o.state === 'loading' ? [h2('Recomendaciones'), S.boneList(2)]
       : [h2('Recomendaciones', 'Ver las 9'), o.dismissError && P.note('alert', 'No pudimos descartar la recomendación.', { danger: true }), RECOS.map(reco)], ctx);

@@ -10,7 +10,7 @@ const logo = (wide) => h('img', { src: W.MARCA ? 'emma-logo-marca.png' : 'emma-l
 // access(kids) → the page; o.center for a message without a form (icon, title, text, one action).
 const access = (kids, o = {}) => (ctx) => (ctx.wide
   ? h('div', 'flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:72px 24px;min-height:900px;box-sizing:border-box',
-    logo(true), h('div', { style: `width:460px;background:${C.blanco};border-radius:${RADIO.hoja}px;box-shadow:${SOMBRA.flotante};border:1px solid ${C.r100};padding:32px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px;${o.center ? 'align-items:center;text-align:center' : ''}`, 'data-c': 'hoja-de-acceso' }, W.R(kids, ctx)))
+    logo(true), h('div', { style: `width:460px;background:${C.blanco};border-radius:${RADIO.hoja}px;box-shadow:${SOMBRA.flotante};border:1px solid ${C.r100};padding:32px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px;${o.center ? 'align-items:center;text-align:center' : ''}`, 'data-c': 'hoja-de-acceso' }, /data-c="enlace"[^>]*>(?:(?!<\/a>).)*<\/a>$/.test(W.R(kids, ctx)) ? W.pie(W.R(kids, ctx)) : W.R(kids, ctx)))
   : h('div', 'flex:1;display:flex;flex-direction:column;min-height:844px;margin:-22px -16px -34px',
     h('div', 'flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 0 28px', logo(false)),
     h('div', { style: `padding:26px 20px 40px;background:${C.blanco};border-radius:28px 28px 0 0;box-shadow:${SOMBRA.flotante};display:flex;flex-direction:column;gap:14px;${o.center ? 'align-items:center;text-align:center' : ''}`, 'data-c': 'hoja-de-acceso' }, W.R(kids, ctx))));

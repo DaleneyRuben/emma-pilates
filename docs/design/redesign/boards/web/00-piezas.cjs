@@ -97,6 +97,8 @@ if (MARCA) {
     return h('div', { style: 'padding:8px 0', 'data-c': 'sin-caja' }, s.split(T['titulo-bloque']).join(T['titulo-seccion']).replace(/align-self:stretch;margin-top:8px/g, 'align-self:var(--pie,stretch);margin-top:8px').replace(/min-height:52px/g, 'min-height:var(--alto,52px)'));
   };
   P.cerrar = (html) => cerrar(html).replace(/var\(--pie,stretch\)/g, 'center').replace(/var\(--alto,52px\)/g, '44px');
+  // The action below a notice ends as far from the edge as its icon.
+  const nota = P.note; P.note = (ic, html, o = {}) => (o.action ? nota(ic, html, o).replace('color:inherit;min-height:44px;', 'color:inherit;margin-bottom:-13px;min-height:44px;') : nota(ic, html, o));
   // A list that loads has the same box as the list it becomes: flat on the phone. Long values keep air inside their field.
   // A list does not cut the touch area or the focus ring of its actions.
   const filas = P.rows; P.rows = (list, style = '') => filas(list, `overflow:visible;${style}`);
@@ -112,6 +114,8 @@ const acts = (...list) => (ctx) => h('div', { style: ctx.wide ? 'display:flex;ga
 const linkBtn = (text, o = {}) => P.link(text, { center: false, ...o });
 // The action at the end of a row: its text or icon ends where the line ends, and the touch area (and the focus ring) goes past it.
 const alFinal = (kid, px = 8) => (MARCA && kid ? h('span', `display:inline-flex;align-self:center;flex-shrink:0;margin-right:-${px}px`, String(kid).replace('justify-content:center;min-height:44px', 'justify-content:flex-end;min-width:44px;box-sizing:border-box;min-height:44px')) : kid);
+// A card that ends in a text link keeps the same space below it as on its other sides: the touch area goes over the padding.
+const pie = (kid, px = 14) => (MARCA && kid ? String(kid).replace(/(<a (?:(?!<a )[\s\S])*)$/, (a) => a.replace('style="', `style="margin-bottom:-${px}px;`)) : kid);
 // P4, option A: a header sentence that only describes the page goes away; what it warns or counts stays.
 const FRASES = MARCA ? { 'El catálogo que las clientas ven al comprar un plan en la app.': '', 'El QR de transferencia que ven las clientas.': '', 'Las reglas que siguen las apps y el sistema. Un cambio llega a las apps en un minuto, sin actualizarlas.': 'Un cambio llega a las apps en un minuto, sin actualizarlas.',
   'Cada sucursal tiene una sola sala y alimenta el selector de la barra superior.': '', 'Cada clase del horario se programa desde un tipo de clase.': '', 'Clases extra para el inicio de año o las vacaciones. No cambia ningún precio.': 'No cambia ningún precio.',
@@ -145,6 +149,8 @@ const filters = (list, on = 0) => (ctx) => P.chips(list, on, ctx.wide);
 const pager = (text, o = {}) => (ctx) => { const una = text.match(/Mostrando (\d+) de (\d+)/) || []; const [, n, of] = text.match(/página (\d+) de (\d+)/) || (una[1] && una[1] === una[2] ? ['', '1', '1'] : []); const off = (b, x) => (MARCA && x ? b.replace('style="', 'aria-disabled="true" style="opacity:.4;') : b);
   return h('div', 'display:flex;align-items:center;gap:10px;flex-wrap:wrap', MARCA && !ctx.wide ? h('span', 'flex:1;display:flex;flex-direction:column', text.split(' · ').map((t) => tx('secundario', t))) : tx('secundario', text, 'flex:1'), (ctx.wide || o.prev) && off(P.smallBtn('Anterior'), n === '1'), off(P.smallBtn('Siguiente'), n && n === of)); };
 // table({ cols:[{ label, w, align, sorted:'asc'|'desc' }], rows:[[cell markup…]], phone:(i)=>row spec, sel }) — laptop only; rows on the phone.
+// A text link in a row of a table is centred with the row.
+const enFila = (cells) => (MARCA ? cells.map((c) => (/^<a [^>]*data-c="enlace"/.test(String(c)) ? String(c).replace('align-self:flex-start', 'align-self:center') : c)) : cells);
 const table = (o) => (ctx) => {
   // On the phone, and on the laptop when a detail is open beside it (o.asRows), a table becomes rows (rules 31–32).
   if (!ctx.wide || o.asRows) return P.rows(o.rows.map((r, i) => (o.phone ? { ...o.phone(i), sel: ctx.wide && o.sel === i } : r)));
@@ -152,7 +158,7 @@ const table = (o) => (ctx) => {
   return P.card([
     h('div', { style: `display:grid;grid-template-columns:${tpl};gap:${MARCA && o.gap ? o.gap : 12}px;padding:0 16px;min-height:44px;align-items:center;border-bottom:1px solid ${C.r200}`, role: 'row' }, o.cols.map((c) => h(c.sorted || c.sortable !== false ? 'a' : 'span', { style: `display:inline-flex;align-items:center;gap:4px;min-height:44px;color:${C.r600};text-decoration:none;justify-content:${c.align === 'right' ? 'flex-end' : 'flex-start'}`, href: '#', role: 'columnheader', 'aria-sort': c.sorted === 'asc' ? 'ascending' : c.sorted === 'desc' ? 'descending' : undefined },
       tx(MARCA ? 'columna' : 'etiqueta', c.label, MARCA ? '' : 'font-size:11px'), c.sorted ? icon(c.sorted === 'asc' ? 'down' : 'down', 14, 'currentColor', c.sorted === 'asc' ? 'transform:rotate(180deg)' : '') : c.sortable !== false && icon('sort', 14, MARCA ? 'currentColor' : C.r400)))),
-    o.rows.map((r, i) => h('div', { style: `display:grid;grid-template-columns:${tpl};gap:${MARCA && o.gap ? o.gap : 12}px;padding:10px 16px;min-height:52px;align-items:center;${i ? `border-top:1px solid ${C.r100};` : ''}${o.sel === i ? `background:${C.r600};color:${C.blanco};${MARCA ? 'border-radius:16px;margin:4px;padding:10px 12px;border-top:0;' : ''}` : ''}`, role: 'row', 'data-sel': o.sel === i ? '1' : undefined }, o.tableRow ? o.tableRow(i, o.sel === i) : r)),
+    o.rows.map((r, i) => h('div', { style: `display:grid;grid-template-columns:${tpl};gap:${MARCA && o.gap ? o.gap : 12}px;padding:10px 16px;min-height:52px;align-items:center;${i ? `border-top:1px solid ${C.r100};` : ''}${o.sel === i ? `background:${C.r600};color:${C.blanco};${MARCA ? 'border-radius:16px;margin:4px;padding:10px 12px;border-top:0;' : ''}` : ''}`, role: 'row', 'data-sel': o.sel === i ? '1' : undefined }, enFila(o.tableRow ? o.tableRow(i, o.sel === i) : r))),
   ], 'overflow:hidden', { 'data-c': 'tabla', role: 'table' });
 };
 const cell = (text, style = 'compacto', extra = '') => tx(style, text, extra);
@@ -252,4 +258,4 @@ const page = (o) => {
 
 module.exports = [];
 Object.assign(module.exports, { MARCA, FLECHA, GRIS_X, INICIALES, h2x, sinCaja, repite, unaAccion, B, P, S, C, SOMBRA, RADIO, T, h, tx, icon, esc, R, NAV, LINK, cel, BADGES: CUENTAS, sidebar, topbar, phoneBar, head, back, act, acts, linkBtn, h2, views, panel, search, filters, pager,
-  alFinal, table, cell, cell2, person, skelList, skelTiles, skelPanel, skelHead, empty, error, dialog, drawer, toast, page, laptopFrame, phoneFrame });
+  alFinal, pie, table, cell, cell2, person, skelList, skelTiles, skelPanel, skelHead, empty, error, dialog, drawer, toast, page, laptopFrame, phoneFrame });

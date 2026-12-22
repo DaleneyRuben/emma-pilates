@@ -139,7 +139,7 @@ const confirmBook = (o = {}) => [bookHead, (ctx) => P.card(W.R([h('div', 'displa
   tx('cuerpo', o.wait ? '¿Agregar a Carla Mendoza a la lista de espera?' : '¿Reservar a Carla Mendoza en esta clase?'),
   o.wait && P.note('info', 'La clase está llena: la clienta entra a la lista de espera en el puesto 3.'),
   o.error && P.note(MARCA ? 'info' : 'alert', o.error, { danger: !MARCA }),
-  o.error ? acts(act('Elegir otra clase', { kind: MARCA ? 'outline' : 'solid' })) : acts(act(o.wait ? 'Agregar a la lista' : 'Confirmar la reserva'), linkBtn('Elegir otra'))], ctx), 'display:flex;flex-direction:column;gap:12px;padding:16px'),
+  o.error ? acts(act('Elegir otra clase', { kind: MARCA ? 'outline' : 'solid' })) : acts(act(o.wait ? 'Agregar a la lista' : 'Confirmar la reserva'), ctx.wide ? linkBtn('Elegir otra') : W.pie(linkBtn('Elegir otra')))], ctx), 'display:flex;flex-direction:column;gap:12px;padding:16px'),
   o.wait ? P.note('info', 'Si se libera un lugar, entra sola y le llega el aviso.') : !o.error && bookNote];
 const booking = (id, title, body, covers, k = K.free) => page({ id, title: `Horario · reservar a una clienta · ${title}`, section: SECTION, lot: 12, group: 'Horario', page: 'Clases', sideW: 420, covers, phoneCovers: covers,
   head: head({ form: true }), top: [weekBar(), equipNote], main: [grid({ sel: k.sel })], side: [panel(body)],

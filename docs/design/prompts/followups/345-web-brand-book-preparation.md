@@ -14,6 +14,8 @@ Written 2026-12-22. The owner approved «opción 3» for the admin web on 2026-1
 
 She was also told that «1 lugar» is a filled tag that stands out more than «Llena», as in the apps, and kept it.
 
+**The whole web approved 2026-12-22:** «sí, apruebo la web con esos tres detalles», after she saw 24 screens on the computer and the phone. The three details are applied in every board and described in section 6, «The three details of the approval».
+
 **Scope: only the look changes.** Layout, copy and behaviour stay as «opción 3» approved them, except where her answers below or a fault listed here say otherwise.
 
 ## 1. Inventory
@@ -377,6 +379,12 @@ States drawn for the first time, on both sizes:
 - On the phone, the open lines of a salary and the loading list of Equipos have one line where there were two.
 
 No board draws hover or keyboard focus. When built, the background and the ring cover that whole area and are never cut at the line.
+
+**The three details of the approval.**
+
+- Gastos on the computer: «Editar» is centred with its row.
+- Sueldos on the computer: «Pagar», enabled or not, and «Ver comprobante» end where the content of the table ends. «Sin comprobante», the text that takes their place, follows them.
+- A card that ends in a text link has the same space below the link as on its other sides. The touch area stays at 44 px and goes over the padding. This covers the class notices, the total of Gastos, the invoice file on the phone, «Cobrado hoy» and «Clientas» on Inicio, the empty recommendations, the waiting list on the phone, the payout QR, the payments of a client, the sign-in card on the computer, the calendar and the client search. The sign-in sheet on the phone keeps its space: it reaches the bottom edge of the screen.
 
 **Sample data.** Dates, counts and names that contradicted each other were corrected. One remains: the summary of `RW-sueldos-por-periodo` is the approved board of 339 and its totals are not those of `RW-sueldos-personal`.
 
