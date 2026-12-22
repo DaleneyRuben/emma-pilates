@@ -41,7 +41,7 @@ test.describe("the Coordinator's admin web", () => {
       .getByRole("link", { name: /^Clientas/ })
       .click();
     await page.getByRole("button", { name: "Mariana Peña" }).click();
-    const panel = page.getByRole("dialog", { name: "Mariana Peña" });
+    const panel = page.getByRole("region", { name: "Mariana Peña" });
     await expect(
       panel.getByRole("button", { name: "Editar perfil" }),
     ).toBeVisible();

@@ -144,7 +144,7 @@ for (const width of [1440, 420]) {
       test(`${state.path} with ${state.name}`, async () => {
         await settle(page, state.path);
         await state.open(page);
-        await expect(page.getByRole("dialog").first()).toBeVisible();
+        await expect(page.locator("[data-presentation]").first()).toBeVisible();
         await page.waitForTimeout(400);
         expect(await audit(page, narrow)).toEqual([]);
         await page.keyboard.press("Escape");

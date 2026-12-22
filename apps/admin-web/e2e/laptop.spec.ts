@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { addDays, boliviaToday, weekStartOf } from "./support/bolivia";
-import { signIn, sidebar } from "./support/session";
+import { openFromMore, signIn, sidebar, tabBar } from "./support/session";
 
 // UX-011: a 13-inch laptop (1024 px) is a width the design does not draw.
 // The week must still name each Session in full, and the report must keep
@@ -49,9 +49,7 @@ test.describe("a 1024 px laptop", () => {
       page.getByRole("heading", { level: 1, name: "Horario" }),
     ).toBeVisible();
     await expect(sidebar(page)).toBeVisible();
-    await expect(page.getByRole("button", { name: "Abrir menú" })).toHaveCount(
-      0,
-    );
+    await expect(tabBar(page)).toHaveCount(0);
     await fullType(page);
 
     await sidebar(page).getByRole("link", { name: "Informes" }).click();
@@ -75,29 +73,20 @@ test.describe("a 1024 px laptop", () => {
 });
 
 test.describe("the drawn widths", () => {
-  test("keep the rail at 1440 and the menu at 420", async ({ page }) => {
+  test("keep the side menu at 1440 and the tab bar at 420", async ({
+    page,
+  }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     const monday = addDays(weekStartOf(boliviaToday()), 7);
     await signIn(page, `/horario?week=${monday}`);
     await expect(sidebar(page)).toBeVisible();
     await fullType(page);
-    // Rosa Emma (design/web): a 232 px Rosa profundo sidebar.
-    expect((await sidebar(page).boundingBox())?.width).toBe(232);
+    expect((await sidebar(page).locator("..").boundingBox())?.width).toBe(248);
 
     await page.setViewportSize({ width: 420, height: 860 });
     await expect(sidebar(page)).toHaveCount(0);
-    await expect(
-      page.getByRole("button", { name: "Abrir menú" }),
-    ).toBeVisible();
-    await page.getByRole("button", { name: "Abrir menú" }).click();
-    await page
-      .getByRole("dialog", { name: "Menú" })
-      .getByRole("link", { name: "Informes" })
-      .click();
-    await page
-      .getByRole("navigation", { name: "Páginas de Informes" })
-      .getByRole("link", { name: "Dinero" })
-      .click();
+    await expect(tabBar(page)).toBeVisible();
+    await openFromMore(page, "Dinero");
     await expect(
       page.getByRole("heading", {
         level: 1,

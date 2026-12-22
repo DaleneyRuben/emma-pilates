@@ -30,9 +30,6 @@ test("reports the studio's money and narrows it to one Branch", async ({
     }),
   ).toBeVisible();
   await expect(page.getByText(/· Todas las sucursales$/)).toBeVisible();
-  await expect(
-    page.getByText("El reporte usa su propio filtro de sucursal"),
-  ).toBeVisible();
   await expect(page.getByRole("combobox", { name: "Sucursal" })).toHaveValue(
     "all",
   );
