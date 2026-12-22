@@ -10,10 +10,11 @@ type QueryFailureProps = {
   onRetry: () => void;
   /**
    * `screen` (the default) fills the space under the header; `card` is a
-   * section's failure in its own white card (C13a3); `inCard` sits bare
-   * inside another card (C13k3). Both card variants use the soft disc.
+   * section's failure in its own white card; `flush` stands on the ground
+   * with no lines or padding, its button as wide as the cards (C13a3, 344s);
+   * `inCard` sits bare inside another card (C13k3). All three use the soft disc.
    */
-  variant?: "card" | "inCard" | "screen";
+  variant?: "card" | "flush" | "inCard" | "screen";
 };
 
 /**
@@ -30,7 +31,11 @@ export function QueryFailure({ label, onRetry, variant = "screen" }: QueryFailur
       style={
         screen
           ? styles.block
-          : [styles.sectionBlock, variant === "card" ? styles.card : styles.inCard]
+          : [
+              styles.sectionBlock,
+              variant === "card" && styles.card,
+              variant === "inCard" && styles.inCard,
+            ]
       }
       testID="query-failure"
     >

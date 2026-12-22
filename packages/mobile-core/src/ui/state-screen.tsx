@@ -15,6 +15,8 @@ export type StateScreenProps = {
   children?: ReactNode;
   /** A result's disc: 56 pt (kit `resultado` on most boards) or 64 pt. */
   discSize?: 56 | 64;
+  /** With `ground`, no side inset: its button is as wide as the cards (344s). */
+  flush?: boolean;
   icon?: GlyphName;
   /** The error kit's alert is 30 pt with a 1.7 stroke; other glyphs are 28 pt. */
   iconSize?: 28 | 30;
@@ -63,6 +65,7 @@ export function StateScreen({
   children,
   discSize = 64,
   figureSize = 148,
+  flush = false,
   icon,
   iconSize = 28,
   illustration,
@@ -84,6 +87,7 @@ export function StateScreen({
       style={[
         styles.block,
         layout === "inList" && styles.inList,
+        flush && styles.flush,
         layout === "result" && styles.result,
         layout === "result" && tightResult && styles.resultTight,
         layout === "prompt" && styles.prompt,
@@ -191,6 +195,7 @@ const styles = StyleSheet.create({
     overflow: "hidden",
   },
   figureImage: { resizeMode: "contain" },
+  flush: { alignSelf: "stretch", paddingHorizontal: 0 },
   inList: { alignSelf: "stretch" },
   // A tablet panel's «nothing chosen» prompt (03Tc, 17Tn, E-C01T, audit row
   // 32): gap 12 on its own white card, 28/24.
