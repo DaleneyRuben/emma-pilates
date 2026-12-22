@@ -1,6 +1,6 @@
 # Follow-up 345: the admin web in the Brand Book, preparation and questions
 
-Targets: none yet. It changes nothing in `design/`. It prepares the redesign of every board in `design/web/` (AFT-006, AFT-033).
+Targets: every board of `design/web/`, exported on 2026-12-22 (section 6). It began as the preparation of the redesign of every board in `design/web/` (AFT-006, AFT-033).
 
 Written 2026-12-22. The owner approved «opción 3» for the admin web on 2026-12-02 ([310](./310-web-redesign-shell-access-home.md)), before the Brand Book. She then approved the Brand Book look of release 1.7.0 for both apps ([344j](./344j-brand-book-1-7-0-table-of-changes.md) to [344q](./344q-brand-book-convert-every-board.md)). The web now takes that look. She wants every doubt answered **before** anything is drawn.
 
@@ -17,6 +17,8 @@ She was also told that «1 lugar» is a filled tag that stands out more than «L
 **The whole web approved 2026-12-22:** «sí, apruebo la web con esos tres detalles», after she saw 24 screens on the computer and the phone. The three details are applied in every board and described in section 6, «The three details of the approval».
 
 **Scope: only the look changes.** Layout, copy and behaviour stay as «opción 3» approved them, except where her answers below or a fault listed here say otherwise.
+
+**The web design is closed (2026-12-22).** She also approved the client list with every column, the client's file beside the list, the phrase of «Para contactar» and «Por vencer» at 3 days. The code comes next.
 
 ## 1. Inventory
 
@@ -394,8 +396,19 @@ No board draws hover or keyboard focus. When built, the background and the ring 
 
 **A difference the code must build: the client's file opens beside the list.** The owner decided it on 2026-12-22. On the computer, the file opens beside the list, as `RW-clientas-ficha` draws it, and while it is open the table becomes short rows with the open client filled. Today's code does something else: `CatalogPage` opens the file in `SidePanel`, over the darkened table. The code changes to match the boards; the boards stay. On the phone the file is still its own screen.
 
-**To decide before the code.** The figure «Por vencer» says «en los próximos 7 días» on the boards, and the rows with a file open and the phone tag plans up to 7 days ahead; the backend counts 3 days (`client-directory-filter.ts`). Recommended: «en los próximos 3 días», and the tag on the same plans the filter shows.
+**«Por vencer» is 3 days.** The owner on 2026-12-22 keeps the count of the system (`client-directory-filter.ts`). The figure says «en los próximos 3 días», and only a plan that ends within 3 days carries the mark: the tag «Por vencer» in the rows, on the phone and beside an open file, and the date in the filled tag in the table. «Estado» in the table stays as the code writes it. In the sample, today is Friday 27 November: Lucía ends on Monday 30 November and carries the mark; Mariana ends on 4 December and reads «Activa».
+
+**Sueldos › Pagados.** «Ver», «Adjuntar» and the heading of their column end where the content of the table ends, as «Pagar» does. «Editar» in Gastos stays as she approved it, centred with its row.
+
+**Start-up screen.** `RW-marco-arranque` still drew the earlier logo; it now has the Brand Book logo of the sign-in page.
+
+**Export.** 1212 boards are in `design/web/`, with `emma-logo-marca.png` and a new `canvas.json` laid out by section. They come straight from the generator, as the orchestrator asked, and not from a canvas: `MARCA_WEB=1 node docs/design/redesign/kit/build.cjs web <dir>`, the illustrations and both logos copied into `<dir>/project`, and `MARCA_WEB=1 node docs/design/redesign/kit/exportar-web.cjs <dir> todo`. The generator of `feature/apps-brand-book` at `d9728eb96` draws the same 1212 files.
+
+**Differences found while preparing the code, not decided:**
+
+1. **Sorting.** The boards draw sort icons in Pagos, Caja, Sueldos, Gastos, Movimientos and Informes · Dinero. The web sorts no table today. 310 approved sortable tables on 2026-12-02, but this follow-up only changes the look. Recommended: build without the icons and leave sorting for its own item.
+2. **Congelamientos por decidir.** The web's list shows the plan of each request; the board's rows do not. Recommended: keep it in the row («8 clases · lun 30 nov al dom 6 dic · 7 días»), so nothing is lost.
 
 ## Unchanged
 
-Every board under `design/`, both apps, and the web's code.
+The boards of both apps, and the web's code.
