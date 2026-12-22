@@ -29,7 +29,7 @@ describe("Pago confirmado · pidió factura (E-D40)", () => {
     const data = screen.getByTestId("payment-invoice-data");
     // 344u: the result's last line is the first of the sale's rows.
     expect(data).toHaveStyle({ borderTopWidth: 0 });
-    expect(within(data).getByText("Plan siguiente")).toBeOnTheScreen();
+    expect(within(data).getByText("Próximo plan")).toBeOnTheScreen();
     expect(within(data).getByText("Trimestral 36 clases")).toBeOnTheScreen();
     expect(within(data).getByText("Transferencia")).toBeOnTheScreen();
     expect(within(data).getByText("Bs 1.862")).toBeOnTheScreen();

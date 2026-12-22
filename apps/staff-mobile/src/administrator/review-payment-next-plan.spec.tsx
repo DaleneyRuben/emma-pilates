@@ -99,12 +99,12 @@ describe("Confirmar pago names a Plan that starts later", () => {
     const screen = await reviewAndConfirm(reviewOf({ startsOn, nextPlan: true }));
     const day = formatListDate(startsOn);
 
-    expect(screen.getByText("Plan siguiente")).toBeOnTheScreen();
+    expect(screen.getByText("Próximo plan")).toBeOnTheScreen();
     expect(screen.getByText(`Empieza el ${day}`)).toBeOnTheScreen();
 
     await fireEvent.press(screen.getByRole("button", { name: "Confirmar pago" }));
     await waitFor(() =>
-      expect(screen.getByText(`Plan siguiente programado desde el ${day}`)).toBeOnTheScreen(),
+      expect(screen.getByText(`Próximo plan programado desde el ${day}`)).toBeOnTheScreen(),
     );
   });
 
@@ -113,7 +113,7 @@ describe("Confirmar pago names a Plan that starts later", () => {
     const screen = await reviewAndConfirm(reviewOf({ startsOn, nextPlan: false }));
     const day = formatListDate(startsOn);
 
-    expect(screen.queryByText("Plan siguiente")).toBeNull();
+    expect(screen.queryByText("Próximo plan")).toBeNull();
     expect(screen.getByText("Empieza")).toBeOnTheScreen();
     expect(screen.getByText(day)).toBeOnTheScreen();
 
@@ -126,7 +126,7 @@ describe("Confirmar pago names a Plan that starts later", () => {
   it("adds no row for a Plan that starts today", async () => {
     const screen = await reviewAndConfirm(reviewOf({ startsOn: civilIn(0), nextPlan: false }));
 
-    expect(screen.queryByText("Plan siguiente")).toBeNull();
+    expect(screen.queryByText("Próximo plan")).toBeNull();
     expect(screen.queryByText("Empieza")).toBeNull();
 
     await fireEvent.press(screen.getByRole("button", { name: "Confirmar pago" }));
@@ -143,7 +143,7 @@ describe("Confirmar pago names a Plan that starts later", () => {
       reviewOf({ startsOn: civilIn(20), nextPlan: true, ...change }),
     );
 
-    expect(screen.queryByText("Plan siguiente")).toBeNull();
+    expect(screen.queryByText("Próximo plan")).toBeNull();
     expect(screen.queryByText("Empieza")).toBeNull();
   });
 });

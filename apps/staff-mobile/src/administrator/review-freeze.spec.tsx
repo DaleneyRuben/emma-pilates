@@ -1,5 +1,5 @@
-import { cleanup, fireEvent, render, waitFor } from "@testing-library/react-native";
-import { StyleSheet } from "react-native";
+import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
+import { Dimensions, StyleSheet } from "react-native";
 import type { FreezeReviewDto } from "@pilates/api-contracts";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
 
@@ -27,6 +27,13 @@ const profile = {
   role: "administrator",
   branches: [],
 };
+
+const cancelled = (bookingId: string, startsAt: string) => ({
+  bookingId,
+  startsAt,
+  classTypeName: "Reformer Pilates",
+  branchName: "Centro",
+});
 
 const openReview = async (
   review: FreezeReviewDto,
@@ -210,6 +217,65 @@ describe("freeze review", () => {
     expect(StyleSheet.flatten(end.props.style)).toMatchObject({ flexShrink: 1 });
     expect(screen.getByRole("button", { name: "Aprobar" })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Rechazar con un motivo" })).toBeOnTheScreen();
+  });
+
+  // Follow-up 348 (E-D09d, E-D09dT): what else the approval moves and cancels.
+  it.each([390, 1024])("says the next plan moves and a booking goes, at %i pt", async (width) => {
+    jest.spyOn(Dimensions, "get").mockReturnValue({ width, height: 1000, scale: 2, fontScale: 1 });
+    const screen = await openReview(
+      {
+        ...requestedFreeze,
+        nextPlanStartsOn: "2027-02-06",
+        nextPlanStartsOnAfter: "2027-02-13",
+        cancelledBookings: [cancelled("booking-1", "2027-02-10T22:00:00.000Z")],
+      },
+      "Pausas, 1, Por revisar",
+    );
+
+    const data = within(screen.getByTestId("freeze-review-data"));
+    expect(data.getAllByLabelText(/./).map((row) => row.props.accessibilityLabel)).toEqual([
+      "Plan: Trimestral 36 clases",
+      "Vencería: vie 12 feb (antes vie 5 feb)",
+      "Su próximo plan empieza el sáb 13 feb. Antes, el sáb 6 feb",
+      "Se cancela 1 reserva. mié 10 feb · 18:00 · vuelve a su plan",
+      "Motivo: Viaje de trabajo",
+    ]);
+    jest.restoreAllMocks();
+  });
+
+  it("lists every booking the approval cancels, without a next plan (E-D09e)", async () => {
+    const screen = await openReview(
+      {
+        ...requestedFreeze,
+        cancelledBookings: [
+          cancelled("booking-1", "2026-11-11T22:00:00.000Z"),
+          cancelled("booking-2", "2026-11-13T22:00:00.000Z"),
+        ],
+      },
+      "Pausas, 1, Por revisar",
+    );
+
+    expect(screen.getByText("Se cancelan 2 reservas")).toBeOnTheScreen();
+    expect(screen.getByText("mié 11 nov · 18:00 · vuelve a su plan")).toBeOnTheScreen();
+    expect(screen.getByText("vie 13 nov · 18:00 · vuelve a su plan")).toBeOnTheScreen();
+    expect(screen.queryByText(/próximo plan/)).toBeNull();
+  });
+
+  it("keeps where the next plan went once approved, with no empty rows (E-D10c)", async () => {
+    const screen = await openReview(
+      {
+        ...approvedFreeze,
+        nextPlanStartsOn: "2027-01-11",
+        nextPlanStartsOnAfter: "2027-01-16",
+        cancelledBookings: [],
+      },
+      "Pausas, 0, Al día",
+      "Ver la pausa de",
+    );
+
+    expect(screen.getByText("Su próximo plan empieza el sáb 16 ene")).toBeOnTheScreen();
+    expect(screen.getByText("Antes, el lun 11 ene")).toBeOnTheScreen();
+    expect(screen.queryByText(/reserva/)).toBeNull();
   });
 
   it("names who approved it and the new plan end", async () => {
