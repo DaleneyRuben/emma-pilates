@@ -15471,7 +15471,7 @@ A. **Give it, as the Coordinator (Test 14).** Clientas, her file, **Pausa por sa
 B. **Blocked, loading and errors.** A payment to regularize: the Coordinator reads that the Administrator solves it, the Administrator gets **Ver el pago** (E-C22). No classes left, a guest class or a courtesy access: the screen says why. Turn the network off before confirming: the dates stay, and trying again saves one pause only.
 C. **See, change and end it.** Tap the row: who gave it, when, the note and the dates (E-C21).
    - **Cambiar pausa** opens with what is saved; review and save.
-   - **Terminar pausa**, from the second day on: yesterday was the last day and she can book today. On the first day, or before it, the button is **Quitar pausa** and the plan goes back as it was, except the cancelled classes.
+   - **Terminar pausa**, from the second day on: yesterday was the last day and she can book today. On the first day, or before it, the button is **Quitar pausa** and the plan goes back as it was, except the cancelled classes. If the health pause had removed an approved 15-day pause, the sheet says «Vuelve su pausa de 15 días» with its dates.
    - A finished pause has no buttons.
 D. **Tablet.** Every step stays beside the search (E-C18T, E-C19T, E-C21T), upright and on its side. In Pausas the health pause opens beside the list, and **Cambiar pausa** and its review stay there too (E-D45T, E-C22T).
 E. **Reception (Assistant).** Her file and Buscar clienta say **En pausa** (E-C20b, E-C20c); the row adds «Puede reservar desde el …» for either pause and opens nothing. Nowhere does «salud» or the note appear, and there is no **Pausa por salud**.
