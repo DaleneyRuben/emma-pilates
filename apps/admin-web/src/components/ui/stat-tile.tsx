@@ -17,11 +17,14 @@ export function StatTile({
   figure,
   line,
   tone = "tarjeta",
+  bigLabel = false,
   children,
 }: {
   label: string;
   figure: string;
   tone?: keyof typeof tones;
+  /** The larger capitals, over a figure of the month (Sueldos). */
+  bigLabel?: boolean;
   line?: ReactNode;
   children?: ReactNode;
 }) {
@@ -33,7 +36,9 @@ export function StatTile({
         tones[tone],
       )}
     >
-      <h2 className="tipo-etiqueta-cifra">{label}</h2>
+      <h2 className={bigLabel ? "tipo-etiqueta" : "tipo-etiqueta-cifra"}>
+        {label}
+      </h2>
       <p className="tipo-cifra whitespace-nowrap max-md:mt-auto md:tipo-cifra-grande">
         {figure}
       </p>

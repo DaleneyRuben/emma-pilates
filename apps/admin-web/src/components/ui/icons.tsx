@@ -187,3 +187,10 @@ export const Eye = icon(
     <circle cx="12" cy="12" r="2.8" />
   </>,
 );
+export const Camera = icon(
+  <>
+    <rect x="3.5" y="7" width="17" height="12.5" rx="2.5" />
+    <circle cx="12" cy="13" r="3.2" />
+    <path d="M9 7l1.2-2.5h3.6L15 7" />
+  </>,
+);

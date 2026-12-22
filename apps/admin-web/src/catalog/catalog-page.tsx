@@ -1,11 +1,12 @@
 import type { UseQueryResult } from "@tanstack/react-query";
 import type { ColumnDef } from "@tanstack/react-table";
 import { Plus } from "../components/ui/icons";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { isForbidden } from "../components/page/is-forbidden";
 import { PageHeader } from "../components/page/page-header";
 import { PageNotice } from "../components/page/page-notice";
 import { LoadingNotice, QueryFailure } from "../components/page/query-failure";
+import { useColumnFocus } from "../components/panel/use-column-focus";
 import {
   DetailColumn,
   type DetailHead,
@@ -160,7 +161,6 @@ export function CatalogPage<Row extends { id: string }>({
     openPanel(row);
   };
   const roomy = !useMediaQuery(tightViewportQuery);
-  const lastOpened = useRef<string | null>(null);
   const close = () => setPanel({ kind: "closed" });
   const forbidden = isForbidden(query.error);
   const done = (message?: string) => {
@@ -210,19 +210,7 @@ export function CatalogPage<Row extends { id: string }>({
       ? (query.data?.items.find((row) => row.id === panel.row?.id) ?? panel.row)
       : undefined;
   const column = beside && roomy ? openRow : undefined;
-  // Closing the column gives the focus back to the row it came from.
-  useEffect(() => {
-    if (column !== undefined) {
-      lastOpened.current = column.id;
-    } else if (lastOpened.current !== null) {
-      const id = lastOpened.current;
-      lastOpened.current = null;
-      [...document.querySelectorAll<HTMLElement>("[data-row-id]")]
-        .find((row) => row.dataset.rowId === id)
-        ?.querySelector("button")
-        ?.focus();
-    }
-  }, [column]);
+  useColumnFocus(column?.id);
 
   const listing = waiting ? (
     <LoadingNotice>{loadingMessage}</LoadingNotice>

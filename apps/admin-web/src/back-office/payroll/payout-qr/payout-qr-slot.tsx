@@ -69,10 +69,11 @@ export function PayoutQrSlot({
   if (qr.isPending) {
     return (
       <div
-        aria-hidden="true"
+        role="status"
+        aria-label="Cargando el QR de cobro"
         className={cn(
-          compact ? "h-[132px]" : "h-[290px]",
-          "animate-pulse rounded-tarjeta bg-superficie shadow-tarjeta",
+          compact ? "h-[132px]" : "h-[178px]",
+          "animate-pulse rounded-tarjeta bg-suave",
         )}
       />
     );
@@ -83,9 +84,10 @@ export function PayoutQrSlot({
   return (
     <PayoutQrCard
       compact={compact}
+      reporting={reporting}
       onReport={() => {
         report.reset();
-        setReporting(true);
+        setReporting((open) => !open);
       }}
       qr={toView(qr.data)}
       report={

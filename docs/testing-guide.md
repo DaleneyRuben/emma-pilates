@@ -15449,3 +15449,9 @@ H. **Pagos.** One row of chips, one choice at a time: **Por revisar**, **Todos**
    - **Factura** shows the sale, the invoice data and the file with **Descargar**, **Reemplazar** and **Quitar factura**. While replacing, **×** beside «Factura» goes back to the current file.
    - On a phone, touching a confirmed sale opens a sheet with its invoice and **Anular venta**.
 I. **Caja.** The month between two round arrows, a notice when a day has no close, and a second notice with the day of each voided sale or sale after the close. The days are a table from 1360 px and rows under that. A shortage is red.
+J. **Sueldos.** Three figures lead the month, then one row per payment owed. An empty month shows only its message. **Otro período** and **Volver al mes** are small buttons.
+   - From 1280 px **Pagar** opens beside the list, which turns into rows; under that it opens over the list, and on a phone it is its own screen. When it closes, the focus returns to the row. What she is owed comes first, then its lines: an evaluation the Client missed reads «faltó».
+   - The QR has **Ampliar**, **Guardar QR** and **Avisar que el QR tiene un problema**. The report opens inside the card and its **×** closes it without sending.
+   - The receipt is required: a dashed box, a row while it uploads, then the file with **Ver** and **Cambiar**.
+   - **Otro período** has one card per person with **Aprobar Bs X**, or a line that says why it waits.
+   - **Pagados** has **Ver** or **Adjuntar** at the end of each row. **Registrar pago** and **Editar pago** open over the table.

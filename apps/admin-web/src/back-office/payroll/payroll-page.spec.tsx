@@ -63,11 +63,6 @@ describe("AW11 Nómina on a desktop browser", () => {
     expect(
       within(await rowOf("Camila Rojas")).getByText("Bs 2.800,50"),
     ).toBeVisible();
-    expect(
-      screen.getByText(
-        "Todo el estudio · solo registra que el pago se hizo, no cómo se calculó.",
-      ),
-    ).toBeVisible();
     expect(screen.getByText("Mostrando 1–2 de 2 pagos")).toBeVisible();
     expect(
       screen.getByRole("button", { name: "Registrar pago" }),

@@ -1,7 +1,9 @@
+import { formatListDate } from "@pilates/api-contracts";
+import { useIsNarrowViewport } from "../../shell/use-media-query";
+import { cn } from "../../lib/cn";
 import { ChevronLeft, ChevronRight } from "../../components/ui/icons";
 import { CivilDateInput } from "../../components/form/civil-date-input";
 import { Button } from "../../components/ui/button";
-import { TextLink } from "../../components/ui/text-link";
 import { fieldMessageClass } from "../../components/form/form";
 import { Label } from "../../components/ui/label";
 import {
@@ -18,6 +20,12 @@ import {
   type PayStatementsSearch,
 } from "./pay-period-search";
 
+/** A round arrow with the rose line of the small buttons. */
+const arrowClass = "rounded-full border border-borde-fuerte";
+
+const capitalized = (text: string) =>
+  text.charAt(0).toLocaleUpperCase("es") + text.slice(1);
+
 const stepNames = {
   day: ["Día anterior", "Día siguiente"],
   week: ["Semana anterior", "Semana siguiente"],
@@ -27,38 +35,52 @@ const stepNames = {
 function PeriodStepper({
   names,
   label,
+  shortLabel,
   atLatest,
   onStep,
 }: {
   names: readonly [string, string];
   label: string;
+  /** A day or a week, across the phone. */
+  shortLabel?: string;
   atLatest: boolean;
   onStep: (step: -1 | 1) => void;
 }) {
+  const phone = useIsNarrowViewport();
   return (
-    <div className="flex items-center gap-2">
+    <div
+      className={cn(
+        "flex items-center gap-2",
+        shortLabel !== undefined && "max-md:w-full",
+      )}
+    >
       <Button
         variant="neutral"
         size="icon"
         aria-label={names[0]}
+        className={arrowClass}
         onClick={() => onStep(-1)}
       >
-        <ChevronLeft size={16} aria-hidden="true" />
+        <ChevronLeft size={18} aria-hidden="true" />
       </Button>
       <p
         aria-live="polite"
-        className="min-w-[150px] text-center tipo-titulo-bloque text-texto"
+        className={cn(
+          "text-center tipo-titulo-bloque text-texto",
+          shortLabel !== undefined && "max-md:flex-1",
+        )}
       >
-        {label}
+        {shortLabel !== undefined && phone ? shortLabel : label}
       </p>
       <Button
         variant="neutral"
         size="icon"
         aria-label={names[1]}
+        className={arrowClass}
         disabled={atLatest}
         onClick={() => onStep(1)}
       >
-        <ChevronRight size={16} aria-hidden="true" />
+        <ChevronRight size={18} aria-hidden="true" />
       </Button>
     </div>
   );
@@ -103,50 +125,57 @@ export function PayPeriodPicker({
   };
   const otherPeriod = () => onChange(otherPeriodSearch(search, today));
 
-  return (
-    <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 self-start rounded-tarjeta bg-superficie py-1.5 pr-4 pl-1.5 shadow-tarjeta">
-        {shown.kind === "range" ? null : (
-          <PeriodStepper
-            names={stepNames[shown.kind]}
-            label={shown.label}
-            atLatest={atLatest}
-            onStep={step}
-          />
-        )}
-        {shown.kind === "month" ? (
-          <TextLink className="h-9 rounded-control px-1" onClick={otherPeriod}>
-            Otro período
-          </TextLink>
-        ) : (
-          <TextLink
-            className="h-9 rounded-control px-1"
-            onClick={() => onChange(searchFor("month", search, today))}
-          >
-            Volver al mes
-          </TextLink>
-        )}
+  const stepper =
+    shown.kind === "range" ? null : (
+      <PeriodStepper
+        names={stepNames[shown.kind]}
+        label={shown.label}
+        shortLabel={
+          shown.kind === "week"
+            ? `${capitalized(formatListDate(shown.date))} – ${formatListDate(addDays(shown.date, 6))}`
+            : shown.kind === "day"
+              ? capitalized(formatListDate(shown.date))
+              : undefined
+        }
+        atLatest={atLatest}
+        onStep={step}
+      />
+    );
+  if (shown.kind === "month") {
+    return (
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
+        {stepper}
+        <Button variant="neutral" size="sm" onClick={otherPeriod}>
+          Otro período
+        </Button>
       </div>
-      {shown.kind === "range" ? (
-        // Follow-up 285: the range's labels and its error are small text, so
-        // they sit in a white card, never loose on the page 100 (rule 3).
-        <div className="flex flex-col gap-2 self-start rounded-tarjeta bg-superficie px-4 py-3.5 shadow-tarjeta">
-          <div className="flex flex-wrap items-end gap-3">
-            <div className="flex flex-col gap-1.5">
+    );
+  }
+  return (
+    <div className="flex flex-col items-start gap-3 md:flex-row md:flex-wrap md:justify-between">
+      <Button
+        variant="neutral"
+        size="sm"
+        onClick={() => onChange(searchFor("month", search, today))}
+      >
+        Volver al mes
+      </Button>
+      {stepper ?? (
+        <div className="flex flex-col gap-1.5 max-md:w-full">
+          <div className="grid grid-cols-2 gap-2.5 md:grid-cols-[180px_180px]">
+            <div className="flex min-w-0 flex-col gap-1.5">
               <Label htmlFor="pay-period-from">Desde</Label>
               <CivilDateInput
                 id="pay-period-from"
-                className="w-[150px]"
                 value={shown.from}
                 rangeEnd={shown.to}
                 onChange={(value) => setRange("from", value)}
               />
             </div>
-            <div className="flex flex-col gap-1.5">
+            <div className="flex min-w-0 flex-col gap-1.5">
               <Label htmlFor="pay-period-to">Hasta</Label>
               <CivilDateInput
                 id="pay-period-to"
-                className="w-[150px]"
                 value={shown.to}
                 rangeStart={shown.from}
                 align="end"
@@ -160,7 +189,7 @@ export function PayPeriodPicker({
             </p>
           ) : null}
         </div>
-      ) : null}
+      )}
     </div>
   );
 }
