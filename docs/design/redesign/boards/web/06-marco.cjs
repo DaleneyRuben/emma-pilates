@@ -51,7 +51,7 @@ const pwd = (o = {}) => [o.summary && P.note('alert', o.summary, { danger: true 
   o.error && P.note('alert', o.error, { danger: true }), P.note('info', 'Tu sesión seguirá abierta en este navegador.'),
   W.acts(W.act('Guardar contraseña', { busy: o.busy }), W.linkBtn('Cancelar'))];
 const pwdBoard = (id, title, o, cover) => page({ id, title: `Marco · cambiar contraseña${title}`, section: SECTION, lot: 11, group: 'Inicio', fixed: !o.saved, covers: cover && cv(cover), phoneCovers: cover && cv(cover),
-  main: inicio, phoneHead: MARCA && o.saved ? undefined : { title: 'Cambiar contraseña', back: 'Inicio', backHref: cel(LINK.inicio) }, tab: MARCA && o.saved ? undefined : false,
+  main: inicio, phoneBar: MARCA && o.saved ? false : undefined, phoneHead: MARCA && o.saved ? null : { title: 'Cambiar contraseña', back: 'Inicio', backHref: cel(LINK.inicio) }, tab: MARCA && o.saved ? undefined : false,
   phoneMain: o.saved && MARCA ? undefined : o.saved ? [P.note('check', 'Tu contraseña se actualizó. Cerramos tus otras sesiones abiertas.')] : pwd(o),
   over: (ctx) => (ctx.wide ? (o.saved ? toast('Tu contraseña se actualizó. Cerramos tus otras sesiones abiertas.')(ctx) : drawer({ title: 'Cambiar contraseña', body: pwd(o), w: 480 })(ctx)) : o.saved && toast('Tu contraseña se actualizó. Cerramos tus otras sesiones abiertas.', { tabs: MARCA })(ctx)) });
 

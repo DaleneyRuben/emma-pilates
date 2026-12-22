@@ -21,12 +21,12 @@ const supplyForm = (o = {}) => [o.summary && P.note('alert', o.summary, { danger
   o.fail && P.note('alert', o.fail, { danger: true }), acts(act('Guardar'), o.edit && act('Archivar insumo', { kind: 'danger', href: 'RW-insumos-archivar.dc.html' }))];
 const moveForm = (o = {}) => [o.list === 'busy' ? h('div', { role: 'status', style: 'display:flex;flex-direction:column;gap:6px' }, tx('compacto-600', 'Insumo'), tx('compacto', 'Cargando insumos…')) : o.list === 'none' ? [tx('compacto-600', 'Insumo'), P.note('info', 'No hay insumos en esta sucursal.')]
   : S.field({ label: 'Insumo', value: o.noItem ? '' : 'Toallas (24 unid.)', placeholder: 'Elige un insumo', right: 'down', error: o.noItem && 'Elige un insumo.' }),
-  S.field({ label: o.restock ? 'Cantidad repuesta' : 'Cantidad retirada', value: o.qty || '', placeholder: 'Ej.: 1', error: o.qtyErr, hint: o.qtyErr || o.restock ? null : 'Máximo: 24 unid.' }),
+  S.field({ label: o.restock ? 'Cantidad repuesta' : 'Cantidad retirada', value: o.qty || '', placeholder: 'Ej.: 1', error: o.qtyErr, hint: o.qtyErr || o.restock || o.list ? null : 'Máximo: 24 unid.' }),
   o.fail && P.note('alert', o.fail, { danger: true }), acts(act('Registrar'))];
 const board = (id, title, o = {}) => page({ id, title: `Insumos · ${title}`, section: SECTION, lot: 16, group: 'Estudio', page: 'Insumos', role: o.coord ? 'coord' : 'admin', sideW: 420, fixed: !!o.over, covers: o.covers, phoneCovers: o.phoneCovers || o.covers, phoneReplaces: o.phoneReplaces,
   head: head({ ...o, form: !!o.side }), top: [views(['Stock', 'Movimientos'], 0)],
   main: o.main || [stockRows(o), pager(`Mostrando 1–${(o.list || STOCK).length} de ${(o.list || STOCK).length} insumos · página 1 de 1`)],
-  side: o.side && [panel([panelHead(o.sideTitle), o.side])], phoneHead: o.side ? { title: o.sideTitle, back: 'Insumos', backHref: 'RW-insumos-cel.dc.html' } : undefined, tab: o.side ? false : undefined, phoneTop: o.side ? [] : undefined, phoneMain: o.side, over: o.over });
+  side: o.side && [panel([panelHead(o.sideTitle), o.side])], phoneHead: o.side ? { title: o.sideTitle, back: 'Insumos', backHref: 'RW-insumos-cel.dc.html' } : undefined, tab: o.side ? false : undefined, phoneTop: o.side ? [] : undefined, phoneMain: o.side, badges: o.badges, over: o.over });
 // Movements: a dense record, a sortable table on the laptop.
 const MOVES = [['Toallas', 'Retiro', '6', 'Camila Rojas', 'vie 27 nov · 08:10'], ['Papel higiénico', 'Retiro', '4', 'Camila Rojas', 'jue 26 nov · 19:30'], ['Toallas', 'Reposición', '20', 'Ana Méndez', 'mié 18 nov · 10:18'], ['Desinfectante', 'Retiro', '2', 'Camila Rojas', 'mar 17 nov · 07:05']];
 const movesTable = () => table({ gap: 24, cols: [{ label: 'Insumo', w: 'minmax(0,1.3fr)' }, { label: 'Movimiento', w: '140px' }, { label: 'Cantidad', w: '100px', align: 'right' }, { label: 'Registró', w: 'minmax(0,1fr)' }, { label: 'Fecha', w: '180px', sorted: 'desc' }],
@@ -37,10 +37,10 @@ const movesBoard = (id, title, o = {}) => page({ id, title: `Insumos · movimien
   main: o.main || [tx('compacto', '4 movimientos en noviembre de 2026.'), movesTable(), pager('Mostrando 1–4 de 4 movimientos · página 1 de 1')], side: !o.main && [P.card([tx('etiqueta', 'Consumo del mes'), W.sinCaja(S.facts([['Toallas', '6 unid.'], ['Papel higiénico', '4 unid.'], ['Desinfectante', '2 unid.']]))], 'display:flex;flex-direction:column;gap:8px;padding:16px')] });
 
 module.exports = [
-  ...board('RW-insumos', 'stock', { sub: 'Sucursal Achumani · ningún insumo con stock bajo', list: [STOCK[0], STOCK[3]], phoneReplaces: ['RW-insumos-420.dc.html'] }),
+  ...board('RW-insumos', 'stock', { badges: { insumos: null }, sub: 'Sucursal Achumani · ningún insumo con stock bajo', list: [STOCK[0], STOCK[3]], phoneReplaces: ['RW-insumos-420.dc.html'] }),
   ...board('RW-insumos-stock-bajo', 'stock bajo', { covers: G(59) }),
   ...board('RW-insumos-coordinadora', 'coordinadora', { coord: true, covers: A(93) }),
-  ...board('RW-insumos-vacio', 'sin insumos', { sub: 'Sucursal Achumani · ningún insumo con stock bajo', main: box(S.empty({ fig: 'side.png', title: 'Todavía no hay insumos en esta sucursal.', text: 'Crea el primero con «Nuevo insumo».' })) }),
+  ...board('RW-insumos-vacio', 'sin insumos', { badges: { insumos: null }, sub: 'Sucursal Achumani · ningún insumo con stock bajo', main: box(S.empty({ fig: 'side.png', title: 'Todavía no hay insumos en esta sucursal.', text: 'Crea el primero con «Nuevo insumo».' })) }),
   ...board('RW-insumos-cargando', 'cargando', { main: [W.skelList(4)], covers: A(90) }),
   ...board('RW-insumos-error', 'error al cargar', { main: box(S.error({ icon: 'alert', text: 'No pudimos cargar los insumos.', retry: 'Reintentar' })), covers: A(91) }),
   ...board('RW-insumos-sin-sucursales', 'sin sucursales activas', { main: box(S.empty({ fig: 'side.png', title: 'Sin sucursal', text: 'Todavía no hay sucursales activas. Crea una en Sucursales para llevar sus insumos.' })), covers: A(92) }),

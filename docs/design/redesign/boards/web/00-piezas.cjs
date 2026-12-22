@@ -137,7 +137,7 @@ const panel = (kids, style = '') => (ctx) => h('section', { style: `background:$
 const sinCaja = (html) => (MARCA ? String(html).split(P.CAJA).join('').replace(/var\(--lado\)/g, '0px') : html);
 const search = (placeholder, o = {}) => (ctx) => h('div', ctx.wide ? 'display:flex' : 'display:flex;flex-direction:column', h('label', { style: `display:flex;align-items:center;gap:10px;${ctx.wide ? `flex:1;min-width:280px;max-width:${o.w || 420}px;` : ''}min-height:48px;padding:0 16px;box-sizing:border-box;border-radius:${RADIO.celda}px;background:${C.blanco};border:1px solid ${MARCA ? C.plomo : C.r400}`, 'data-c': 'campo' }, icon('search', 18), tx(MARCA ? (o.value ? 'cuerpo' : 'ejemplo') : 'compacto', o.value || placeholder, 'flex:1'), o.value && icon('x', 18)));
 const filters = (list, on = 0) => (ctx) => P.chips(list, on, ctx.wide);
-const pager = (text, o = {}) => (ctx) => { const [, n, of] = text.match(/página (\d+) de (\d+)/) || []; const off = (b, x) => (MARCA && x ? b.replace('style="', 'aria-disabled="true" style="opacity:.4;') : b);
+const pager = (text, o = {}) => (ctx) => { const una = text.match(/Mostrando (\d+) de (\d+)/) || []; const [, n, of] = text.match(/página (\d+) de (\d+)/) || (una[1] && una[1] === una[2] ? ['', '1', '1'] : []); const off = (b, x) => (MARCA && x ? b.replace('style="', 'aria-disabled="true" style="opacity:.4;') : b);
   return h('div', 'display:flex;align-items:center;gap:10px;flex-wrap:wrap', MARCA && !ctx.wide ? h('span', 'flex:1;display:flex;flex-direction:column', text.split(' · ').map((t) => tx('secundario', t))) : tx('secundario', text, 'flex:1'), (ctx.wide || o.prev) && off(P.smallBtn('Anterior'), n === '1'), off(P.smallBtn('Siguiente'), n && n === of)); };
 // table({ cols:[{ label, w, align, sorted:'asc'|'desc' }], rows:[[cell markup…]], phone:(i)=>row spec, sel }) — laptop only; rows on the phone.
 const table = (o) => (ctx) => {
@@ -194,7 +194,7 @@ const WTABS_COORD = [WTABS[0], WTABS[1], WTABS[2], ['chat', 'Comentarios', 'come
 const TAB_OF = { Inicio: 0, Horario: 1, Clientas: 2, Dinero: 3 };
 // P3, option A: the branch drawing only on Inicio and the access pages.
 const RAMA = MARCA ? ';filter:url(#rama-propuesta)' : '';
-const conRama = (o) => !MARCA || o.bare || o.group === 'Inicio';
+const conRama = (o) => !MARCA || o.bare || (o.group === 'Inicio' && !o.detalle);
 const laptopFrame = (o, hh) => h('div', { style: `width:1440px;height:${hh}px;position:relative;overflow:hidden;${ground(1440, Math.min(hh, 1100))}font-family:'Work Sans',sans-serif;color:${C.r600}`, 'data-c': 'pantalla', 'data-superficie': 'web' },
   conRama(o) && h('img', { src: 'ill/rama.png', alt: '', style: `position:absolute;right:-24px;top:58px;width:150px;opacity:.9;pointer-events:none${RAMA}` }),
   o.bare ? h('div', 'position:relative;min-height:100%;box-sizing:border-box;display:flex;flex-direction:column', o.body)
@@ -240,7 +240,7 @@ const page = (o) => {
     const file = `${o.id}-cel.dc.html`;
     const hh = o.phoneH || (o.phoneFixed ?? o.fixed) ? o.phoneH || 844 : HEIGHTS[file] || 1400;
     out.push({ file, title: `${o.title} · celular`, w: 390, h: hh, section: o.section, lot: o.lot, covers: o.phoneCovers, replaces: o.phoneReplaces,
-      html: phoneFrame({ tab: o.bare ? false : tab, role: o.role, group: o.group, bare: o.bare, body, over: o.over && R(o.over, ctx) }, hh) });
+      html: phoneFrame({ tab: o.bare ? false : tab, role: o.role, group: o.group, bare: o.bare, detalle: !!o.phoneHead, body, over: o.over && R(o.over, ctx) }, hh) });
   }
   return out;
 };

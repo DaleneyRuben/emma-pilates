@@ -28,7 +28,8 @@ const grid = (o = {}) => {
   const slots = o.open ? [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20] : [7, 8, 9, 10, 'fold', 18, 19, 20];
   const top = (hr) => { let y = 0; for (const s of slots) { if (s === hr) return y; y += s === 'fold' ? FOLD : HH; } return y; };
   const total = slots.reduce((a, s) => a + (s === 'fold' ? FOLD : HH), 0);
-  const list = o.none ? [] : o.noCancel ? CLS.filter((c) => !isCancel(c[4])) : CLS;
+  const libres = (c) => (o.pill && o.sel && c[0] === o.sel[0] && c[1] === o.sel[1] && /lugar/.test(c[4]) ? [...c.slice(0, 4), o.pill, ...c.slice(5)] : c);
+  const list = o.none ? [] : o.noCancel ? CLS.filter((c) => !isCancel(c[4])) : CLS.map(libres);
   const block = ([d, hr, type, who, st, flag]) => {
     const on = o.sel && d === o.sel[0] && hr === o.sel[1];
     if (isCancel(st)) {
@@ -112,13 +113,13 @@ const seriesForm = (o = {}) => [P.note('info', 'Los cambios valen para esta clas
 const panelHead = (k, o = {}) => [h('div', 'display:flex;flex-direction:column;gap:4px', h('div', 'display:flex;align-items:center;gap:10px', tx('etiqueta', k.ey, 'flex:1'), h('a', { style: `width:${MARCA ? 44 : 40}px;height:${MARCA ? 44 : 40}px;border-radius:22px;display:inline-flex;align-items:center;justify-content:center;color:${MARCA ? 'rgba(74,74,74,.7)' : C.r600}`, href: 'RW-horario.dc.html', 'aria-label': 'Cerrar' }, icon('x', MARCA ? 22 : 18))),
   h('div', 'display:flex;align-items:center;gap:10px;justify-content:space-between', tx('titulo-bloque', k.type), P.pill(...k.pill)), h('div', 'display:flex;align-items:center;gap:6px', icon('user', 16), tx('compacto', k.line))),
   o.paused && P.note('clock', '<b style="font-weight:600">Serie en pausa.</b> En pausa del 27 nov al 10 dic.'),
-  k.eq && P.note('alert', 'Faltan equipos: 6 equipos Reformer funcionando para 8 lugares. Baja su capacidad o revisa Equipos.', { danger: true }),
+  k.eq && P.note('alert', 'Faltan equipos: 7 equipos Reformer funcionando para 8 lugares. Baja su capacidad o revisa Equipos.', { danger: true }),
   !o.noTabs && P.seg([`Reservas · ${k.n}`, 'Editar', 'Serie semanal'], o.tab || 0)];
 // One class board: the week with the class open beside it (laptop); the class on its own screen (phone).
 const clase = (id, title, o) => {
   const k = o.k || K.full;
   return page({ id, title: `Horario · ${title}`, section: SECTION, lot: 12, group: 'Horario', page: 'Clases', sideW: 420, covers: o.covers, phoneCovers: o.covers, replaces: o.replaces, phoneReplaces: o.phoneReplaces, fixed: !!o.over,
-    head: head({ form: o.form }), top: [weekBar(), equipNote], main: [grid({ sel: k.sel })], side: [panel([panelHead(k, o), o.body])],
+    head: head({ form: o.form }), top: [weekBar(), equipNote], main: [grid({ sel: k.sel, pill: k.pill[0] })], side: [panel([panelHead(k, o), o.body])],
     phoneHead: { title: k.type, sub: `${k.ey} · ${k.line}`, back: 'Horario', backHref: 'RW-horario-cel.dc.html' }, tab: false, phoneTop: [],
     phoneMain: [h('div', 'align-self:flex-start', P.pill(...k.pill)), panelHead(k, o).slice(1), o.body], over: o.over });
 };

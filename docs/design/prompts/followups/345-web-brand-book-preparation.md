@@ -79,7 +79,7 @@ All of it is merged in `main` (PR #458, 2026-12-18). The redesign must keep it.
 
 ### What is missing: states with no approved board
 
-To draw during the full conversion, with the approved pieces:
+All drawn in the full conversion (section 6). What was missing:
 
 1. Phone twins of the six boards of 333.
 2. **Nuevo plan** and **Nueva sucursal** with the new fields. Their boards draw the old form.
@@ -96,7 +96,7 @@ Other texts without a board of their own are variants of a drawn message (anothe
 
 ### Boards that are out of date
 
-To correct in the conversion. None of these is a question for the owner.
+All corrected in the full conversion. None of these was a question for the owner.
 
 | Boards | Fault | Correction |
 |---|---|---|
@@ -357,6 +357,21 @@ States drawn for the first time, on both sizes:
 | Receipt no longer available, row menu on the phone | `RW-pagos-revisar-comprobante-no-disponible`, `RW-pagos-menu-cel` |
 
 `RW-sueldos-personal*` now shows December by pay period, as `RW-sueldos-por-periodo`. In that approved board Gabriela's payout QR says «Tiene un problema» while the panel beside it shows the QR; a reported QR is never shown, so the tag is «Listo».
+
+**Review.** Four independent reviewers, split by section, looked at the rendered boards of both sizes. Their findings were fixed, and a fifth one looked at the fixed boards again. What changed in the shared pieces, for whoever builds this:
+
+- A page's empty or error state has no box, and on the computer its button is as wide as its text.
+- A list that loads has the box of the list it becomes: flat on the phone.
+- «Anterior» and «Siguiente» are at 40 % when there is no page to go to.
+- A refusal that only informs (booking a full class, closing an account with a payment under review) is a neutral line with an outlined button, as 337i asked.
+- The profile form in the client's file, «Corregir», «Reemplazar factura» and «Reservar a una clienta» close with a ×.
+- «Celular» is one box: flag, code and arrow, then the digits, as the web already has it.
+- Behind the veil of a form, Planes, Sucursales and Tipos de clase keep their table.
+- «Hasta 80 caracteres.» and «Hasta 60 caracteres.» replace two messages the code still shows in English.
+
+**Sample data.** Dates, counts and names that contradicted each other were corrected. One remains: the summary of `RW-sueldos-por-periodo` is the approved board of 339 and its totals are not those of `RW-sueldos-personal`.
+
+**Open questions.** (1) The computer's client list: the approved boards draw rows, while today's web has a table that also shows contact, founder number, who invited her and her last class. Recommended: keep today's table, in the new look. (2) «Para contactar»: «seguimiento de sus primeros 90 días» went away with P4, but it says who is on the list. Recommended: keep it.
 
 ## Unchanged
 
