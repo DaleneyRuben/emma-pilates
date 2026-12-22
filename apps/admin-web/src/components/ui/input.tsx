@@ -1,4 +1,4 @@
-import type { LucideIcon } from "lucide-react";
+import { type Icon } from "./icons";
 import type { ComponentProps } from "react";
 import { cn } from "../../lib/cn";
 import { fieldClass, fieldStateClass } from "./field";
@@ -10,7 +10,7 @@ export function Input({
   ...props
 }: ComponentProps<"input"> & {
   /** A small glyph inside the field's left end (mail, lock). */
-  icon?: LucideIcon;
+  icon?: Icon;
 }) {
   const field = (
     <input

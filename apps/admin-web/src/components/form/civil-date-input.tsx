@@ -1,5 +1,5 @@
 import { formatListDate } from "@pilates/api-contracts";
-import { CalendarDays } from "lucide-react";
+import { CalendarDays } from "../ui/icons";
 import { useRef, useState, type ChangeEvent, type ComponentProps } from "react";
 import { boliviaToday } from "../../lib/bolivia-time";
 import { cn } from "../../lib/cn";

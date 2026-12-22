@@ -1,4 +1,4 @@
-import { X } from "lucide-react";
+import { X } from "./icons";
 import { AlertDialog } from "radix-ui";
 import type { ReactNode } from "react";
 import { BodyScrollLock } from "./body-scroll-lock";
@@ -92,7 +92,7 @@ export function ConfirmDialog({
               "absolute top-1.5 right-2 md:top-3 md:right-3",
             )}
           >
-            <X size={22} strokeWidth={1.7} aria-hidden="true" />
+            <X size={22} aria-hidden="true" />
           </AlertDialog.Cancel>
         </AlertDialog.Content>
       </AlertDialog.Portal>

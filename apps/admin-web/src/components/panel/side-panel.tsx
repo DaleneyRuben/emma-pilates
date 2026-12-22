@@ -80,7 +80,7 @@ export function SidePanelBody({ children }: { children: ReactNode }) {
   return (
     <div
       className={cn(
-        "flex flex-col gap-3.5",
+        "flex flex-col gap-3 md:gap-3.5",
         inColumn ? undefined : "py-3.5 md:px-6",
       )}
     >

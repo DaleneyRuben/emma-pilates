@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "../ui/icons";
 import { addMonths, formatMonth } from "../../lib/bolivia-time";
 import { Button } from "../ui/button";
 
@@ -23,11 +23,11 @@ export function MonthStepper({
       <Button
         variant="neutral"
         size="icon"
-        className="size-[44px] rounded-[10px] inset-ring-borde-fuerte md:size-8"
+        className="size-[44px] rounded-[10px] border-borde-fuerte md:size-8"
         aria-label="Mes anterior"
         onClick={() => onChange(addMonths(month, -1))}
       >
-        <ChevronLeft size={16} strokeWidth={1.8} aria-hidden="true" />
+        <ChevronLeft size={16} aria-hidden="true" />
       </Button>
       <p
         aria-live="polite"
@@ -38,12 +38,12 @@ export function MonthStepper({
       <Button
         variant="neutral"
         size="icon"
-        className="size-[44px] rounded-[10px] inset-ring-borde-fuerte md:size-8"
+        className="size-[44px] rounded-[10px] border-borde-fuerte md:size-8"
         aria-label="Mes siguiente"
         disabled={month >= latest}
         onClick={() => onChange(addMonths(month, 1))}
       >
-        <ChevronRight size={16} strokeWidth={1.8} aria-hidden="true" />
+        <ChevronRight size={16} aria-hidden="true" />
       </Button>
     </div>
   );

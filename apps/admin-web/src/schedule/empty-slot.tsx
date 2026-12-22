@@ -1,4 +1,4 @@
-import { Plus } from "lucide-react";
+import { Plus } from "../components/ui/icons";
 import { formatLongDay } from "../lib/bolivia-time";
 import { hourLabel } from "./week-slots";
 import type { SessionStart } from "./session-create-form";
@@ -29,7 +29,7 @@ export function EmptySlot({
         aria-hidden="true"
         className="flex items-center gap-1 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100"
       >
-        <Plus size={14} strokeWidth={1.8} />
+        <Plus size={14} />
         {time}
       </span>
     </button>

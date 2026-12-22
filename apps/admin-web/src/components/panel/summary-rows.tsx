@@ -15,7 +15,7 @@ export function PanelBlock({
   return (
     <section
       aria-labelledby={titleId}
-      className="flex flex-col gap-3.5 pt-1.5 text-texto"
+      className="flex flex-col gap-3 pt-1.5 md:gap-3.5 text-texto"
     >
       <div className="flex items-center justify-between gap-2">
         <h3 id={titleId} className="tipo-titulo-bloque">

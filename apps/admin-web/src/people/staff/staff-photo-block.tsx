@@ -1,5 +1,5 @@
 import type { StaffMemberDto } from "@pilates/api-contracts";
-import { Upload } from "lucide-react";
+import { Upload } from "../../components/ui/icons";
 import { useRef } from "react";
 import { StaffPhoto } from "../../components/staff-photo";
 import { Button } from "../../components/ui/button";
@@ -73,7 +73,7 @@ export function StaffPhotoBlock({ member }: { member: StaffMemberDto }) {
                     size="sm"
                     onClick={() => input.current?.click()}
                   >
-                    <Upload size={18} strokeWidth={1.8} aria-hidden="true" />
+                    <Upload size={18} aria-hidden="true" />
                     Cambiar foto
                   </Button>
                   {photo === null ? null : (

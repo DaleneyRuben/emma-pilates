@@ -2,8 +2,8 @@ import type { ReactNode } from "react";
 import { cn } from "../../lib/cn";
 
 const tones = {
-  destacado: "bg-destacado text-sobre-destacado",
-  tarjeta: "bg-superficie text-texto shadow-tarjeta",
+  destacado: "border border-destacado bg-destacado text-sobre-destacado",
+  tarjeta: "border border-borde bg-superficie text-texto",
 } as const;
 
 /**
@@ -38,7 +38,7 @@ export function StatTile({
         {figure}
       </p>
       {line === undefined ? null : (
-        <div className="flex flex-col gap-1 tipo-compacto">{line}</div>
+        <div className="flex flex-col gap-1 tipo-secundario">{line}</div>
       )}
       {children}
     </section>

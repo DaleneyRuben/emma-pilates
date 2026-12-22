@@ -1,4 +1,4 @@
-import { Asterisk, Check, Clock, Info, Lock, Star } from "lucide-react";
+import { Asterisk, Check, Clock, Info, Lock, Star } from "./icons";
 import type { ReactNode } from "react";
 
 const glyphs = {

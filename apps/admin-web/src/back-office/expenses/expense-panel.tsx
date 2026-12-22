@@ -1,7 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { AdminExpenseDto } from "@pilates/api-contracts";
 import { useQuery } from "@tanstack/react-query";
-import { Plus } from "lucide-react";
+import { Plus } from "../../components/ui/icons";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -200,7 +200,7 @@ export function ExpensePanelForm({
                 className="self-start"
                 onClick={() => setAdding(true)}
               >
-                <Plus size={14} strokeWidth={1.8} aria-hidden="true" />
+                <Plus size={14} aria-hidden="true" />
                 Nueva categoría
               </Button>
             )}

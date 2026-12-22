@@ -1,6 +1,6 @@
 import type { AdministratorSessionAvailabilityDto } from "@pilates/api-contracts";
 import { useQuery } from "@tanstack/react-query";
-import { Plus } from "lucide-react";
+import { Plus } from "../components/ui/icons";
 import { useMemo, useState } from "react";
 import { sectionNameOf } from "../app/navigation";
 import { isForbidden } from "../components/page/is-forbidden";
@@ -106,7 +106,7 @@ function BranchSchedule({
                   setPanel({ mode: "create" });
                 }}
               >
-                <Plus size={16} strokeWidth={1.8} aria-hidden="true" />
+                <Plus size={16} aria-hidden="true" />
                 Nueva clase
               </Button>
             )

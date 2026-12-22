@@ -3,7 +3,7 @@ import type { AdminSupplyDto, WithdrawalDto } from "@pilates/api-contracts";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { createColumnHelper } from "@tanstack/react-table";
-import { ChevronLeft } from "lucide-react";
+import { ChevronLeft } from "../../components/ui/icons";
 import type { SearchChange } from "../../catalog/catalog-search";
 import { NoBranchPage } from "../../components/page/no-branch-page";
 import { PageHeader } from "../../components/page/page-header";
@@ -153,7 +153,7 @@ function BranchWithdrawals({
           className: "self-start",
         })}
       >
-        <ChevronLeft size={16} strokeWidth={1.8} aria-hidden="true" />
+        <ChevronLeft size={16} aria-hidden="true" />
         Volver a Insumos
       </Link>
       <div className="flex flex-wrap items-center gap-3">

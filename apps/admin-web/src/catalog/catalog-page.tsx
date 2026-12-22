@@ -1,6 +1,6 @@
 import type { UseQueryResult } from "@tanstack/react-query";
 import type { ColumnDef } from "@tanstack/react-table";
-import { Plus } from "lucide-react";
+import { Plus } from "../components/ui/icons";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { isForbidden } from "../components/page/is-forbidden";
 import { PageHeader } from "../components/page/page-header";
@@ -253,7 +253,7 @@ export function CatalogPage<Row extends { id: string }>({
           : panelTitles.edit(row);
 
   return (
-    <article className="flex flex-col gap-5">
+    <article className="flex flex-col gap-3 md:gap-5">
       <PageHeader
         title={title}
         subtitle={subtitle}
@@ -278,7 +278,7 @@ export function CatalogPage<Row extends { id: string }>({
               {/* Follow-up 233: the one primary action sits last, on the right. */}
               {createLabel === undefined ? null : (
                 <Button onClick={() => open()}>
-                  <Plus size={16} strokeWidth={1.8} aria-hidden="true" />
+                  <Plus size={16} aria-hidden="true" />
                   {createLabel}
                 </Button>
               )}

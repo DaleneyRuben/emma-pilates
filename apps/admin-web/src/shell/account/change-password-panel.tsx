@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { changeCurrentAccountPassword } from "@pilates/api-contracts";
-import { Lock } from "lucide-react";
+import { Lock } from "../../components/ui/icons";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";

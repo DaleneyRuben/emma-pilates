@@ -1,4 +1,4 @@
-import { FileText, Upload } from "lucide-react";
+import { FileText, Upload } from "../components/ui/icons";
 import { useId, useRef, useState, type DragEvent } from "react";
 import { isApiError } from "../api/problem";
 import {
@@ -87,12 +87,7 @@ export function InvoiceUploadField({
             upload.isError ? "bg-aviso" : "bg-superficie",
           )}
         >
-          <FileText
-            size={22}
-            strokeWidth={1.5}
-            aria-hidden="true"
-            className="text-texto"
-          />
+          <FileText size={22} aria-hidden="true" className="text-texto" />
           <span className="flex min-w-0 flex-1 flex-col gap-1">
             <span className="truncate tipo-cuerpo">{chosen?.name}</span>
             {upload.isPending ? (
@@ -114,12 +109,7 @@ export function InvoiceUploadField({
           onDrop={onDrop}
           className="flex flex-col items-center gap-2 rounded-marco border-[1.5px] border-dashed border-borde-fuerte px-4 py-5 text-center"
         >
-          <Upload
-            size={24}
-            strokeWidth={1.6}
-            aria-hidden="true"
-            className="text-texto"
-          />
+          <Upload size={24} aria-hidden="true" className="text-texto" />
           <span className="tipo-cuerpo">
             Arrastra aquí la factura o elige un archivo
           </span>

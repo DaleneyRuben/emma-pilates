@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "../ui/icons";
 import { addDays, formatWeekRange, weekStartOf } from "../../lib/bolivia-time";
 import { Button } from "../ui/button";
 
@@ -23,7 +23,7 @@ export function WeekStepper({
         aria-label="Semana anterior"
         onClick={() => onChange(addDays(monday, -7))}
       >
-        <ChevronLeft size={18} strokeWidth={1.8} aria-hidden="true" />
+        <ChevronLeft size={18} aria-hidden="true" />
       </Button>
       <Button
         variant="neutral"
@@ -31,7 +31,7 @@ export function WeekStepper({
         aria-label="Semana siguiente"
         onClick={() => onChange(addDays(monday, 7))}
       >
-        <ChevronRight size={18} strokeWidth={1.8} aria-hidden="true" />
+        <ChevronRight size={18} aria-hidden="true" />
       </Button>
       <Button variant="neutral" onClick={() => onChange(weekStartOf(today))}>
         Hoy

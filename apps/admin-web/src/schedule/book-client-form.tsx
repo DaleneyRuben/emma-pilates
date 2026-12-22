@@ -3,7 +3,7 @@ import type {
   AdministratorSessionAvailabilityDto,
 } from "@pilates/api-contracts";
 import { useQuery } from "@tanstack/react-query";
-import { Search } from "lucide-react";
+import { Search } from "../components/ui/icons";
 import { useState } from "react";
 import { avisoClass } from "../components/ui/aviso";
 import { NeutralNotice } from "../components/ui/neutral-notice";

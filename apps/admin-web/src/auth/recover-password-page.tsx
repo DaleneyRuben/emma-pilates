@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { requestPasswordRecovery } from "@pilates/api-contracts";
-import { Mail } from "lucide-react";
+import { Mail } from "../components/ui/icons";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";

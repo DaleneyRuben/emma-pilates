@@ -12,13 +12,13 @@ const pendingCard = (panel: HTMLElement) => {
   return card;
 };
 
-// The full-width button of AW24's pending card (in px: the root is 15 px):
+// The full-width button of AW24's pending card:
 // FIX-089 draws it as the secondary button, Crema with a Rosa profundo
 // border, 44 px tall.
 const cardButton = [
   "h-[44px]",
   "w-full",
-  "inset-ring-texto",
+  "border-texto",
   "bg-superficie",
   "text-texto",
   "tipo-boton-borde",

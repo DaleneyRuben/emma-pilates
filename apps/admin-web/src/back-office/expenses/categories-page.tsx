@@ -1,6 +1,6 @@
 import type { AdminExpenseCategoryDto } from "@pilates/api-contracts";
 import { useQuery } from "@tanstack/react-query";
-import { Trash2 } from "lucide-react";
+import { Trash2 } from "../../components/ui/icons";
 import { useState } from "react";
 import { isForbidden } from "../../components/page/is-forbidden";
 import { PageNotice } from "../../components/page/page-notice";
@@ -46,7 +46,7 @@ function CategoryRow({
           onClick={onDelete}
           className="text-texto"
         >
-          <Trash2 size={16} strokeWidth={1.6} aria-hidden="true" />
+          <Trash2 size={16} aria-hidden="true" />
         </Button>
       </span>
     </li>

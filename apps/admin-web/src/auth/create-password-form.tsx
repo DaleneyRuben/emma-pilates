@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Lock } from "lucide-react";
+import { Lock } from "../components/ui/icons";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import {

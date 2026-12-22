@@ -1,4 +1,4 @@
-import { MoreHorizontal } from "lucide-react";
+import { Ellipsis } from "./icons";
 import { DropdownMenu } from "radix-ui";
 
 export type RowMenuItem = {
@@ -28,7 +28,7 @@ export function RowMenu({
         onClick={(event) => event.stopPropagation()}
         className="inline-flex size-[44px] items-center justify-center rounded-full text-texto hover:bg-superficie-hundida focus-visible:shadow-foco"
       >
-        <MoreHorizontal aria-hidden className="size-5" />
+        <Ellipsis aria-hidden className="size-5" />
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal>
         <DropdownMenu.Content

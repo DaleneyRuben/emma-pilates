@@ -1,4 +1,4 @@
-import { Plus, X } from "lucide-react";
+import { Plus, X } from "../components/ui/icons";
 import { useFieldArray, useFormContext, useWatch } from "react-hook-form";
 import {
   FormControl,
@@ -88,7 +88,7 @@ export function WeeklyRowsField() {
                     aria-label={`Quitar ${rowLabel(rows[index] ?? { weekday: "", time: "", durationMinutes: "" }, index + 1)}`}
                     onClick={() => remove(index)}
                   >
-                    <X size={13} strokeWidth={1.9} aria-hidden="true" />
+                    <X size={13} aria-hidden="true" />
                   </Button>
                 ) : (
                   <span />
@@ -111,7 +111,7 @@ export function WeeklyRowsField() {
           className="self-start"
           onClick={() => append(nextRow(rows.at(-1)))}
         >
-          <Plus size={14} strokeWidth={2} aria-hidden="true" />
+          <Plus size={14} aria-hidden="true" />
           Agregar día
         </Button>
       ) : null}

@@ -1,5 +1,5 @@
 import type { ContactAlertItemDto } from "@pilates/api-contracts";
-import { MessageSquare } from "lucide-react";
+import { MessageSquare } from "../../components/ui/icons";
 import { Button } from "../../components/ui/button";
 import { isCompletePhone } from "../../lib/complete-phone";
 import { useMarkClientContacted } from "./contact-alert-queries";
@@ -36,13 +36,13 @@ export function ContactAlertActions({
           // FIX-088: quieter than the enabled one, never a grey block.
           className="max-md:flex-1 disabled:bg-transparent"
         >
-          <MessageSquare size={14} strokeWidth={1.8} aria-hidden="true" />
+          <MessageSquare size={14} aria-hidden="true" />
           Abrir WhatsApp
         </Button>
       ) : (
         <Button asChild variant="neutral" size="sm" className="max-md:flex-1">
           <a href={href} target="_blank" rel="noreferrer">
-            <MessageSquare size={14} strokeWidth={1.8} aria-hidden="true" />
+            <MessageSquare size={14} aria-hidden="true" />
             Abrir WhatsApp
           </a>
         </Button>

@@ -1,4 +1,4 @@
-import { Search, X } from "lucide-react";
+import { Search, X } from "../ui/icons";
 import { useEffect, useRef, useState } from "react";
 import { Input } from "../ui/input";
 
@@ -51,7 +51,6 @@ export function SearchFilter({
     <div className="relative w-full md:max-w-[420px]">
       <Search
         size={18}
-        strokeWidth={1.7}
         aria-hidden="true"
         className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-texto"
       />
@@ -74,7 +73,7 @@ export function SearchFilter({
           }}
           className="absolute top-0.5 right-0.5 inline-flex size-11 items-center justify-center rounded-full text-texto focus-visible:shadow-foco"
         >
-          <X size={18} strokeWidth={1.7} aria-hidden="true" />
+          <X size={18} aria-hidden="true" />
         </button>
       )}
     </div>

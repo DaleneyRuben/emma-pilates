@@ -1,5 +1,6 @@
 import type { EquipmentStockDto } from "@pilates/api-contracts";
-import { Minus, Plus } from "lucide-react";
+import { Minus } from "lucide-react";
+import { Plus } from "../../components/ui/icons";
 import { useId, useState, type FormEvent } from "react";
 import {
   SidePanelBody,
@@ -59,7 +60,7 @@ function Stepper({
           disabled={value >= max}
           onClick={() => onChange(value + 1)}
         >
-          <Plus size={18} strokeWidth={1.8} aria-hidden="true" />
+          <Plus size={18} aria-hidden="true" />
         </Button>
       </div>
       <p className="tipo-secundario text-texto">{`De ${max} que se pueden usar.`}</p>

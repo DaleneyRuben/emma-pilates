@@ -1,7 +1,7 @@
 import { formatListDate } from "@pilates/api-contracts";
 import type { CashDayDto } from "@pilates/api-contracts";
 import { createColumnHelper } from "@tanstack/react-table";
-import { Info } from "lucide-react";
+import { Info } from "../../components/ui/icons";
 import type { ComponentProps } from "react";
 import { StatusPill } from "../../components/ui/status-pill";
 import { boliviaParts } from "../../lib/bolivia-time";
@@ -134,7 +134,7 @@ export const cashDayColumns = [
           title={adjustmentNote}
           className="inline-flex items-center gap-1 tipo-secundario text-texto tabular"
         >
-          <Info size={12} strokeWidth={1.8} aria-hidden="true" />
+          <Info size={12} aria-hidden="true" />
           {signed(adjustment)}
         </span>
       );

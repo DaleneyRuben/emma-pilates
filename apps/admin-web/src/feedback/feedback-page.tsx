@@ -1,5 +1,5 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { Download } from "lucide-react";
+import { Download } from "../components/ui/icons";
 import { CatalogPage } from "../catalog/catalog-page";
 import type { SearchChange } from "../catalog/catalog-search";
 import { ClientPhoto } from "../components/client-photo";
@@ -102,7 +102,7 @@ export function FeedbackPage({
           disabled={query.data === undefined || none}
           onClick={() => exportFeedback.mutate()}
         >
-          <Download size={16} strokeWidth={1.8} aria-hidden="true" />
+          <Download size={16} aria-hidden="true" />
           Exportar CSV
         </Button>
       }

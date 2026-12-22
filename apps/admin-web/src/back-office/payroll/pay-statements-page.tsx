@@ -1,7 +1,7 @@
 import type { PayStatementDto } from "@pilates/api-contracts";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { RefreshCw } from "lucide-react";
+import { RefreshCw } from "../../components/ui/icons";
 import { useState } from "react";
 import {
   LoadingNotice,

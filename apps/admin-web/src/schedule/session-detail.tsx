@@ -1,6 +1,6 @@
 import type { AdministratorSessionAvailabilityDto } from "@pilates/api-contracts";
 import { useQuery } from "@tanstack/react-query";
-import { Lock } from "lucide-react";
+import { Lock } from "../components/ui/icons";
 import { useId, useState } from "react";
 import { PageNotice } from "../components/page/page-notice";
 import { useEquipmentFlag } from "./equipment-flag-data";

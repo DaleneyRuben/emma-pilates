@@ -17,8 +17,8 @@ export function PageHeader({
   const tabs = useContext(PageTabsContext);
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center md:justify-between md:gap-6">
-        <div className="flex min-w-0 flex-col gap-1 md:min-w-[240px] md:flex-1">
+      <div className="flex flex-col gap-2 md:flex-row md:flex-wrap md:items-end md:justify-between md:gap-4">
+        <div className="flex min-w-0 flex-col gap-1.5 md:min-w-[240px] md:flex-1">
           <h1 className="tipo-titulo-pagina text-texto">{title}</h1>
           {subtitle === undefined ? null : (
             <p className="tipo-compacto text-texto">{subtitle}</p>

@@ -3,7 +3,7 @@ import type {
   StaffInvoiceDto,
   StaffInvoiceFileDto,
 } from "@pilates/api-contracts";
-import { Download, FileText } from "lucide-react";
+import { Download, FileText } from "../components/ui/icons";
 import { useState } from "react";
 import { WarningRow } from "../auth/auth-notices";
 import { Button, buttonVariants } from "../components/ui/button";
@@ -41,7 +41,7 @@ export function InvoiceFileCard({
     <section className="flex flex-col gap-3">
       <div className="flex items-center gap-3 rounded-tarjeta bg-superficie shadow-tarjeta px-3.5 py-3">
         <span className="flex size-11 flex-none items-center justify-center rounded-control bg-superficie text-texto">
-          <FileText size={22} strokeWidth={1.5} aria-hidden="true" />
+          <FileText size={22} aria-hidden="true" />
         </span>
         <span className="flex min-w-0 flex-col">
           <span className="truncate tipo-titulo-fila text-texto">
@@ -59,7 +59,7 @@ export function InvoiceFileCard({
           aria-label="Descargar factura"
           className={buttonVariants({ variant: "secondary", size: "sm" })}
         >
-          <Download size={16} strokeWidth={1.8} aria-hidden="true" />
+          <Download size={16} aria-hidden="true" />
           Descargar
         </a>
         <span className="flex-1" />

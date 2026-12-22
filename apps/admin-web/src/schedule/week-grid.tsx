@@ -1,5 +1,5 @@
 import type { AdministratorSessionAvailabilityDto } from "@pilates/api-contracts";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown } from "../components/ui/icons";
 import { useEffect, useRef, useState } from "react";
 import { TextLink } from "../components/ui/text-link";
 import { addDays, formatDayTab } from "../lib/bolivia-time";
@@ -155,7 +155,7 @@ export function WeekGrid({
                   {`Ver de ${hourLabel(segment.from)} a ${hourLabel(segment.to)}`}
                 </span>
                 <span>{" · sin clases esta semana"}</span>
-                <ChevronDown size={18} strokeWidth={1.6} aria-hidden="true" />
+                <ChevronDown size={18} aria-hidden="true" />
               </button>
             </div>
           ) : null,

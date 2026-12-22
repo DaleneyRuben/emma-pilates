@@ -1,6 +1,6 @@
 import type { EquipmentDto } from "@pilates/api-contracts";
 import { useQuery } from "@tanstack/react-query";
-import { Plus } from "lucide-react";
+import { Plus } from "../../components/ui/icons";
 import { useState } from "react";
 import { NoBranchPage } from "../../components/page/no-branch-page";
 import { PageHeader } from "../../components/page/page-header";
@@ -104,7 +104,7 @@ function BranchEquipment({ branch }: { branch: Branch }) {
         actions={
           administrator ? (
             <Button onClick={() => open({ mode: "create-type" })}>
-              <Plus size={16} strokeWidth={1.8} aria-hidden="true" />
+              <Plus size={16} aria-hidden="true" />
               Nuevo tipo de equipo
             </Button>
           ) : undefined

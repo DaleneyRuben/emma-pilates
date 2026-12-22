@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "../../components/ui/icons";
 import { CivilDateInput } from "../../components/form/civil-date-input";
 import { Button } from "../../components/ui/button";
 import { TextLink } from "../../components/ui/text-link";
@@ -43,7 +43,7 @@ function PeriodStepper({
         aria-label={names[0]}
         onClick={() => onStep(-1)}
       >
-        <ChevronLeft size={16} strokeWidth={1.8} aria-hidden="true" />
+        <ChevronLeft size={16} aria-hidden="true" />
       </Button>
       <p
         aria-live="polite"
@@ -58,7 +58,7 @@ function PeriodStepper({
         disabled={atLatest}
         onClick={() => onStep(1)}
       >
-        <ChevronRight size={16} strokeWidth={1.8} aria-hidden="true" />
+        <ChevronRight size={16} aria-hidden="true" />
       </Button>
     </div>
   );

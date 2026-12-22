@@ -1,7 +1,7 @@
 import { formatDateTime } from "@pilates/api-contracts";
 import type { AdministratorSessionAvailabilityDto } from "@pilates/api-contracts";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft } from "lucide-react";
+import { ChevronLeft } from "../components/ui/icons";
 import { useState } from "react";
 import { SidePanel } from "../components/panel/side-panel";
 import { Button } from "../components/ui/button";
@@ -44,7 +44,7 @@ function BookingView({
     <div className="flex flex-1 flex-col">
       <div className="px-5">
         <Button variant="ghost" size="sm" onClick={onBack}>
-          <ArrowLeft size={16} aria-hidden="true" />
+          <ChevronLeft size={16} aria-hidden="true" />
           Volver a la clase
         </Button>
       </div>

@@ -1,13 +1,14 @@
-import { CircleCheck, Clock3, type LucideIcon } from "lucide-react";
+import { CircleCheck } from "lucide-react";
+import { Clock, type Icon } from "../components/ui/icons";
 import { useDocumentTitle } from "../app/use-document-title";
 import type { LoginNotice, LoginSearch } from "./auth-search";
 import { AuthHeading, AuthLayout } from "./auth-layout";
 import { InfoRow } from "./auth-notices";
 import { LoginForm } from "./login-form";
 
-const notices: Record<LoginNotice, { icon: LucideIcon; text: string }> = {
+const notices: Record<LoginNotice, { icon: Icon; text: string }> = {
   "session-ended": {
-    icon: Clock3,
+    icon: Clock,
     text: "Tu sesión terminó. Vuelve a iniciar sesión.",
   },
   activated: {

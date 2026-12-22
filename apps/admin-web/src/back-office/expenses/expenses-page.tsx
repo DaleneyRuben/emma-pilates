@@ -9,7 +9,7 @@ import { ListFilter } from "../../components/table/list-filter";
 import { MonthStepper } from "../../components/table/month-stepper";
 import { pageRangeLabel } from "../../components/table/pagination";
 import { useKnownOption } from "../../components/table/use-known-option";
-import { Pencil } from "lucide-react";
+import { Pencil } from "../../components/ui/icons";
 import { Button } from "../../components/ui/button";
 import { StatusPill } from "../../components/ui/status-pill";
 import { boliviaMonth, formatMonth } from "../../lib/bolivia-time";
@@ -120,7 +120,7 @@ const expenseColumns = (open: (row: AdminExpenseDto) => void) => [
             open(row.original);
           }}
         >
-          <Pencil size={14} strokeWidth={1.8} aria-hidden="true" />
+          <Pencil size={14} aria-hidden="true" />
           Editar
         </Button>
       ),

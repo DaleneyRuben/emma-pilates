@@ -46,8 +46,8 @@ export function ChoiceChips<Value extends string>({
             option === value && chosenClass,
             onStrong &&
               (option === value
-                ? "bg-sobre-destacado text-sobre-primario inset-ring-sobre-destacado hover:bg-sobre-destacado"
-                : "bg-transparent text-sobre-destacado inset-ring-sobre-destacado hover:bg-transparent"),
+                ? "bg-sobre-destacado text-sobre-primario border-sobre-destacado hover:bg-sobre-destacado"
+                : "bg-transparent text-sobre-destacado border-sobre-destacado hover:bg-transparent"),
           )}
         >
           <input

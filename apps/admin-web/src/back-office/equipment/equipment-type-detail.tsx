@@ -1,5 +1,5 @@
 import type { EquipmentDto, EquipmentStockDto } from "@pilates/api-contracts";
-import { Plus } from "lucide-react";
+import { Plus } from "../../components/ui/icons";
 import { Button } from "../../components/ui/button";
 import { StatusPill } from "../../components/ui/status-pill";
 import {
@@ -149,7 +149,7 @@ export function TypeDetail({
             variant="link"
             onClick={() => onAction({ mode: "add", holding })}
           >
-            <Plus size={16} strokeWidth={1.8} aria-hidden="true" />
+            <Plus size={16} aria-hidden="true" />
             Agregar
           </Button>
         ) : null}

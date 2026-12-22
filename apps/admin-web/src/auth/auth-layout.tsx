@@ -1,4 +1,4 @@
-import type { LucideIcon } from "lucide-react";
+import { type Icon } from "../components/ui/icons";
 import type { ReactNode } from "react";
 import { Leaf } from "../components/page/leaf";
 
@@ -41,7 +41,7 @@ export function AuthMessage({
   children,
   role,
 }: {
-  icon: LucideIcon;
+  icon: Icon;
   title?: string;
   children: ReactNode;
   role?: "alert";

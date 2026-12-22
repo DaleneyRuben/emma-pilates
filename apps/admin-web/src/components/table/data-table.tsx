@@ -133,7 +133,7 @@ export function DataTable<Row>({
 
   if (rows.length === 0) {
     return (
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-3.5">
         <EmptyState
           title={typeof emptyMessage === "string" ? emptyMessage : undefined}
         >
@@ -151,7 +151,7 @@ export function DataTable<Row>({
 
   if (compact) {
     return (
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-3.5">
         <Table flat className="block">
           <TableBody className="flex flex-col">
             {table.getRowModel().rows.map((row) => {
@@ -189,7 +189,7 @@ export function DataTable<Row>({
   }
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-3.5">
       <Table className={grid === undefined ? undefined : "block"}>
         <TableHeader className={grid === undefined ? undefined : "block"}>
           {table.getHeaderGroups().map((headerGroup) => (
@@ -238,7 +238,7 @@ export function DataTable<Row>({
                 onClick={onClick}
                 className={cn(
                   onClick === undefined ? undefined : "cursor-pointer",
-                  grid !== undefined && [gridRow, "min-h-[52px] py-2.5"],
+                  grid !== undefined && [gridRow, "min-h-[72px] py-2.5"],
                   extra.className,
                 )}
               >

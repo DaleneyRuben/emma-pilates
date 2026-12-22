@@ -1,5 +1,5 @@
 import { cn } from "../../lib/cn";
-import { X } from "lucide-react";
+import { X } from "../ui/icons";
 import {
   useEffect,
   useEffectEvent,
@@ -87,7 +87,7 @@ export function DetailColumn({
           onClick={onClose}
           className={cn(closeButtonClass, "-mr-2 shrink-0")}
         >
-          <X size={22} strokeWidth={1.7} aria-hidden="true" />
+          <X size={22} aria-hidden="true" />
         </button>
       </div>
       <InColumnContext value={true}>{children}</InColumnContext>

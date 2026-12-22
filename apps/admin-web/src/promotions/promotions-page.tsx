@@ -1,6 +1,6 @@
 import type { AdminPromotionDto } from "@pilates/api-contracts";
 import { useQuery } from "@tanstack/react-query";
-import { Plus } from "lucide-react";
+import { Plus } from "../components/ui/icons";
 import { useState } from "react";
 import { isForbidden } from "../components/page/is-forbidden";
 import { PageHeader } from "../components/page/page-header";
@@ -58,7 +58,7 @@ export function PromotionsPage() {
           forbidden ? undefined : (
             // FIX-065: the contacts are Clientas › Cuenta cerrada now.
             <Button onClick={() => open()}>
-              <Plus size={16} strokeWidth={1.8} aria-hidden="true" />
+              <Plus size={16} aria-hidden="true" />
               Nueva promoción
             </Button>
           )

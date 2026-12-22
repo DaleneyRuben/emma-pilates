@@ -3,7 +3,8 @@ import {
   type StaffMemberDto,
   type StaffPayRowDto,
 } from "@pilates/api-contracts";
-import { Check, QrCode, TriangleAlert } from "lucide-react";
+import { TriangleAlert } from "lucide-react";
+import { Check, QrCode } from "../../../components/ui/icons";
 import { useState } from "react";
 import {
   Table,
@@ -39,7 +40,7 @@ function Standing({ row }: { row: StaffPayRowDto }) {
           "bg-superficie-hundida text-texto inset-ring-[1.5px] inset-ring-borde-fuerte",
         )}
       >
-        <Check size={14} strokeWidth={2.2} aria-hidden="true" />
+        <Check size={14} aria-hidden="true" />
         {text}
       </span>
     );

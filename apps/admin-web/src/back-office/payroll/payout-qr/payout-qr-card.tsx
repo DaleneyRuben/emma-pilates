@@ -1,5 +1,6 @@
 import { formatListDate } from "@pilates/api-contracts";
-import { AlertCircle, Download, Maximize2, QrCode, X } from "lucide-react";
+import { Maximize2 } from "lucide-react";
+import { CircleAlert, Download, QrCode, X } from "../../../components/ui/icons";
 import type { ReactNode } from "react";
 import { Dialog } from "radix-ui";
 import { useState } from "react";
@@ -36,7 +37,7 @@ function Notice({
   title: string;
   children: string;
 }) {
-  const Icon = tone === "error" ? AlertCircle : QrCode;
+  const Icon = tone === "error" ? CircleAlert : QrCode;
   return (
     <div
       className={cn(
@@ -102,7 +103,7 @@ export function PayoutQrCard({
   const save = (
     <TextLink asChild className={actionClass}>
       <a href={src} download={fileName(staffName)}>
-        <Download size={16} strokeWidth={1.3} aria-hidden="true" />
+        <Download size={16} aria-hidden="true" />
         Guardar QR
       </a>
     </TextLink>
@@ -118,7 +119,7 @@ export function PayoutQrCard({
     report ??
     (onReport === undefined ? null : (
       <TextLink onClick={onReport} className={actionClass}>
-        <AlertCircle size={16} strokeWidth={1.3} aria-hidden="true" />
+        <CircleAlert size={16} aria-hidden="true" />
         Avisar que el QR tiene un problema
       </TextLink>
     ));
@@ -174,7 +175,7 @@ export function PayoutQrCard({
                 {label}
               </Dialog.Title>
               <Dialog.Close aria-label="Cerrar" className={closeButtonClass}>
-                <X size={16} strokeWidth={1.6} aria-hidden="true" />
+                <X size={16} aria-hidden="true" />
               </Dialog.Close>
             </div>
             <img
@@ -187,7 +188,7 @@ export function PayoutQrCard({
               download={fileName(staffName)}
               className={buttonVariants({ variant: "primary" })}
             >
-              <Download size={16} strokeWidth={1.6} aria-hidden="true" />
+              <Download size={16} aria-hidden="true" />
               Guardar QR
             </a>
           </Dialog.Content>

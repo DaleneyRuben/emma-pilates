@@ -1,6 +1,6 @@
 import { formatListDate } from "@pilates/api-contracts";
 import { useQuery } from "@tanstack/react-query";
-import { QrCode, Upload } from "lucide-react";
+import { QrCode, Upload } from "../components/ui/icons";
 import { useId, useRef, useState } from "react";
 import { PageHeader } from "../components/page/page-header";
 import { PageNotice } from "../components/page/page-notice";
@@ -107,7 +107,7 @@ export function StudioQrPage() {
               busy={upload.isPending}
               onClick={() => picker.current?.click()}
             >
-              <Upload size={18} strokeWidth={1.8} aria-hidden="true" />
+              <Upload size={18} aria-hidden="true" />
               {upload.isPending ? "Subiendo el QR…" : "Subir un QR nuevo"}
             </Button>
             {upload.isError ? (

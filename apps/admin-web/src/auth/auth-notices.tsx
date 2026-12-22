@@ -1,4 +1,4 @@
-import type { LucideIcon } from "lucide-react";
+import { type Icon } from "../components/ui/icons";
 import { CircleAlert } from "lucide-react";
 import type { ReactNode } from "react";
 import { avisoClass } from "../components/ui/aviso";
@@ -9,7 +9,7 @@ export function InfoRow({
   icon: Icon,
   children,
 }: {
-  icon: LucideIcon;
+  icon: Icon;
   children: ReactNode;
 }) {
   return (

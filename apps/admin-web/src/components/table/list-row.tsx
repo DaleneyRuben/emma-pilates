@@ -1,4 +1,4 @@
-import { ChevronRight } from "lucide-react";
+import { ChevronRight } from "../ui/icons";
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "../../lib/cn";
 import { useIsNarrowViewport } from "../../shell/use-media-query";
@@ -122,7 +122,7 @@ export function ListRow({
           data-part="chevron"
           className={cn(cell, "shrink-0")}
         >
-          <ChevronRight size={16} strokeWidth={1.7} />
+          <ChevronRight size={16} />
         </td>
       )}
     </tr>

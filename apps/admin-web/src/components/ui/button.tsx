@@ -9,7 +9,7 @@ import { cn } from "../../lib/cn";
 // small button is a pill with a fine rose line, 44 px at both sizes. Off is
 // the same button at 40 %, beside its reason; hover never changes a colour.
 const quiet =
-  "bg-superficie text-texto inset-ring-[1.5px] inset-ring-texto hover:bg-superficie-hundida";
+  "bg-superficie text-texto border-[1.5px] border-texto hover:bg-superficie-hundida";
 const boxed: (
   "primary" | "secondary" | "neutral" | "outline" | "destructive" | "ghost"
 )[] = ["primary", "secondary", "neutral", "outline", "destructive", "ghost"];
@@ -24,7 +24,7 @@ export const buttonVariants = cva(
         neutral: quiet,
         outline: quiet,
         destructive:
-          "bg-superficie text-peligro inset-ring-[1.5px] inset-ring-peligro hover:bg-superficie-hundida",
+          "bg-superficie text-peligro border-[1.5px] border-peligro hover:bg-superficie-hundida",
         link: "min-h-[44px] px-0 text-primario",
         ghost: "text-texto hover:bg-superficie-hundida",
       },
@@ -51,9 +51,13 @@ export const buttonVariants = cva(
       {
         variant: ["secondary", "neutral", "outline"],
         size: "sm",
-        class: "inset-ring inset-ring-borde-fuerte",
+        class: "border border-borde-fuerte",
       },
-      { variant: "destructive", size: "sm", class: "inset-ring" },
+      {
+        variant: "destructive",
+        size: "sm",
+        class: "border border-peligro",
+      },
     ],
     defaultVariants: {
       variant: "primary",

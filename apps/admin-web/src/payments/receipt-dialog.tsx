@@ -1,4 +1,4 @@
-import { X } from "lucide-react";
+import { X } from "../components/ui/icons";
 import { Dialog } from "radix-ui";
 import { BodyScrollLock } from "../components/ui/body-scroll-lock";
 import { closeButtonClass } from "../components/ui/sheet";
@@ -64,7 +64,7 @@ export function ReceiptDialog({
               {caption}
             </span>
             <Dialog.Close aria-label="Cerrar" className={closeButtonClass}>
-              <X size={16} strokeWidth={1.6} aria-hidden="true" />
+              <X size={16} aria-hidden="true" />
             </Dialog.Close>
           </div>
           <img
