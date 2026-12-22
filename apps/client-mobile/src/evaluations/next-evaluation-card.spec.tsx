@@ -3,18 +3,24 @@ import { render, within } from "@testing-library/react-native";
 import { StyleSheet } from "react-native";
 import { textVariants } from "@pilates/mobile-core";
 
+import { expectClosedCard } from "../block-test-support";
 import { NextEvaluationCard } from "./next-evaluation-card";
 import { boliviaInstant, civilDateIn, upcomingEvaluation } from "./evaluation-test-support";
 
 const hidden = { includeHiddenElements: true };
 const included = upcomingEvaluation("evaluation-1", boliviaInstant(civilDateIn(4), "09:45"));
 
-function draw(evaluation: unknown, secondary = false, cancelWindow: string | null = "2 h 30") {
+function draw(
+  evaluation: unknown,
+  secondary = false,
+  cancelWindow: string | null = "2 h 30",
+  moving = false,
+) {
   return render(
     <NextEvaluationCard
       cancelWindow={cancelWindow}
       evaluation={evaluation as ClientEvaluationDto}
-      moving={false}
+      moving={moving}
       onAttachReceipt={jest.fn()}
       onCancel={jest.fn()}
       onMove={jest.fn()}
@@ -147,19 +153,23 @@ describe("NextEvaluationCard hero actions", () => {
     expect(receipt).toHaveStyle({ backgroundColor: "#93615D" });
   });
 
-  it("keeps the links under the later appointment's card too", async () => {
+  // 344t: the later appointment is a closed card that holds its own actions.
+  it("keeps every action inside the later appointment's card", async () => {
     const screen = await draw(unpaid, true);
+    const card = within(screen.getByTestId("next-evaluation"));
 
+    expect(card.getByRole("button", { name: "Subir comprobante" })).toHaveStyle({
+      backgroundColor: "#93615D",
+    });
+    expect(card.getByRole("button", { name: "Cambiar fecha" })).toHaveStyle({ borderWidth: 1.5 });
     expect(
-      within(screen.getByRole("button", { name: "Cancelar evaluación" })).getByText(
-        "Cancelar cita",
-      ),
+      within(card.getByRole("button", { name: "Cancelar evaluación" })).getByText("Cancelar cita"),
     ).toHaveStyle({ color: "#93615D" });
   });
 });
 
-// Audit CF-15 (C15): the later appointment's buttons keep a 600 outline and
-// its initials disc a 200 rule.
+// C15, 344t: the later appointment is a closed card with its outlined button
+// inside, and its initials disc keeps a rule (audit CF-15).
 describe("NextEvaluationCard later appointment", () => {
   it("offers Cambiar fecha and rules the initials disc", async () => {
     const screen = await draw(
@@ -174,7 +184,15 @@ describe("NextEvaluationCard later appointment", () => {
       true,
     );
 
-    expect(screen.getByRole("button", { name: "Cambiar fecha" })).toBeOnTheScreen();
+    const card = screen.getByTestId("next-evaluation");
+    expectClosedCard(card);
+    expect(card).toHaveStyle({ gap: 6, paddingVertical: 14 });
+    expect(within(card).getByRole("button", { name: "Cambiar fecha" })).toHaveStyle({
+      backgroundColor: "#FFFDFA",
+      borderColor: "#4A4A4A",
+      minHeight: 44,
+    });
+    expect(within(card).queryByTestId("next-evaluation-line")).toBeNull();
     let disc = screen.getByText("GR").parent;
     while (disc && typeof disc.type !== "string") disc = disc.parent;
     expect(disc).toHaveStyle({
@@ -182,5 +200,21 @@ describe("NextEvaluationCard later appointment", () => {
       borderColor: "#DABDB8",
       borderWidth: 1,
     });
+  });
+
+  it.each([
+    ["that is free", included],
+    ["that can no longer be cancelled", { ...included, cancellable: false }],
+  ])("closes the card of one %s", async (_, evaluation) => {
+    const screen = await draw(evaluation, true);
+
+    expectClosedCard(screen.getByTestId("next-evaluation"));
+  });
+
+  it("stays closed and drops its actions while she moves one", async () => {
+    const screen = await draw(included, true, "2 h 30", true);
+
+    expectClosedCard(screen.getByTestId("next-evaluation"));
+    expect(screen.queryByRole("button")).toBeNull();
   });
 });
