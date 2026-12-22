@@ -130,12 +130,15 @@ export function ShortcutTile({
   label,
   note,
   onPress,
+  stacked = false,
 }: {
   hint?: string;
   icon: GlyphName;
   label: string;
   note?: string;
   onPress: () => void;
+  /** One tile under another: it keeps its own height instead of sharing the row. */
+  stacked?: boolean;
 }) {
   const wide = note !== undefined;
   return (
@@ -144,7 +147,11 @@ export function ShortcutTile({
       accessibilityLabel={label}
       accessibilityRole="button"
       onPress={onPress}
-      style={({ pressed }) => [styles.tile, pressed && styles.pressed]}
+      style={({ pressed }) => [
+        styles.tile,
+        stacked && styles.tileStacked,
+        pressed && styles.pressed,
+      ]}
     >
       <TileIcon color={colors.onEmphasis} icon={icon} />
       <View style={styles.tileBody}>
@@ -196,6 +203,7 @@ const styles = StyleSheet.create({
     minHeight: 44,
     padding: spacing.md,
   },
+  tileStacked: { flexBasis: "auto", flexGrow: 0, flexShrink: 0 },
   tileBody: { flex: 1, gap: spacing.xxs, minWidth: 0 },
   tiles: { flexDirection: "row", gap: spacing.smLg },
 });

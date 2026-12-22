@@ -242,9 +242,9 @@ export function HomeScreen() {
   ) : (
     <ShortcutSection>
       {bookable ? (
-        <ShortcutTiles stacked={pairedOnTablet && !narrowPair}>
-          <ShortcutTile {...evaluationTile} />
-          <ShortcutTile {...referralTile} />
+        <ShortcutTiles stacked={iPadPairs}>
+          <ShortcutTile {...evaluationTile} stacked={iPadPairs} />
+          <ShortcutTile {...referralTile} stacked={iPadPairs} />
         </ShortcutTiles>
       ) : (
         <ShortcutRows>
@@ -294,6 +294,7 @@ export function HomeScreen() {
           onNotifications={() => navigation.navigate("Notifications")}
           onProfile={() => navigation.navigate("ProfileTab")}
           profile={loadedProfile.data}
+          wide={iPadPairs}
         />
         {/* 02T: the iPad's pairs span the full content width, 16 pt apart. */}
         <TabletColumn
