@@ -35,14 +35,15 @@ export const createSubscriptionReminderJob = (
           select: {
             id: true,
             endsOn: true,
-            healthPauses: {
-              where: { deletedAt: null },
-              select: { id: true },
-              take: 1,
-            },
             client: {
               select: {
                 account: { select: { id: true } },
+                // One moves its own plan and every plan after it.
+                healthPauses: {
+                  where: { deletedAt: null },
+                  select: { id: true },
+                  take: 1,
+                },
                 subscriptions: {
                   where: {
                     state: 'ACTIVE',
@@ -66,7 +67,7 @@ export const createSubscriptionReminderJob = (
                   id: subscription.id,
                   accountId: subscription.client.account.id,
                   movedEndsOn:
-                    subscription.healthPauses.length === 0
+                    subscription.client.healthPauses.length === 0
                       ? null
                       : subscription.endsOn,
                 },
