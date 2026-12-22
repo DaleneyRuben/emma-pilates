@@ -26,7 +26,7 @@ const healthRow: FreezeReviewDto = {
 async function openPausas() {
   const fetcher = pauseFetcher("administrator", {
     "/api/v1/administrator/payments/pending": () => jsonResponse([]),
-    "/api/v1/administrator/freezes/requested": () => jsonResponse([]),
+    "/api/v1/administrator/freezes": () => jsonResponse([]),
     "/api/v1/administrator/freezes/decided": () => jsonResponse([healthRow, approvedFreeze]),
     [pausesPath]: () => jsonResponse(pausesOf([activePause])),
     [`${own}/preview`]: () =>

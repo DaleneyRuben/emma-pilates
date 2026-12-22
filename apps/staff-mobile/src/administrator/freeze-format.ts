@@ -77,6 +77,12 @@ export function freezeDecision(freeze: FreezeReviewDto): string | undefined {
 
 /** «Aprobada · vence el jue 12 feb» (E-D07) or «Rechazada» for a decided list row. */
 export function freezeDecidedDetail(freeze: FreezeReviewDto): string {
+  // E-D45: a health pause was never asked for; it says who gave it.
+  if (freeze.kind === "health") {
+    return ["Por salud", freeze.decidedByName && `la dio ${freeze.decidedByName}`]
+      .filter(Boolean)
+      .join(" · ");
+  }
   const after = freeze.planEndsOnAfter;
   if (freeze.state !== "approved" || after === undefined || after === null) return outcome(freeze);
   return `Aprobada · vence el ${formatListDate(after)}`;

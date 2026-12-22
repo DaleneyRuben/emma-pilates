@@ -83,7 +83,7 @@ describe("Pausa por salud, giving one", () => {
       sheet.getByRole("button", { name: "vie 11 de septiembre, no disponible" }),
     );
     expect(
-      screen.getByText("Antes del lun 28 sep, solo la administradora puede empezarla."),
+      screen.getByText("Antes del lun 28 sept, solo la administradora puede empezarla."),
     ).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Usar esta fecha" })).toBeDisabled();
   });
