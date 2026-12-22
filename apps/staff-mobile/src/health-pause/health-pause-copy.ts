@@ -5,21 +5,15 @@ import {
   type HealthPauseDto,
   type HealthPausePreviewDto,
 } from "@pilates/api-contracts";
-import { boliviaCivilDate, type GlyphName } from "@pilates/mobile-core";
+import { addCivilDays, boliviaCivilDate, type GlyphName } from "@pilates/mobile-core";
 
 import { freezeDays, freezeRange } from "../administrator/freeze-format";
 
 /** One row of «Qué va a pasar» (E-C19): what happens and its quiet lines. */
 export type EffectRow = { details: string[]; icon: GlyphName; title: string };
 
-export const dayAfter = (civilDate: string): string => {
-  const date = new Date(`${civilDate}T12:00:00.000Z`);
-  date.setUTCDate(date.getUTCDate() + 1);
-  return date.toISOString().slice(0, 10);
-};
-
 export const canBookFromLine = (endsOn: string) =>
-  `Puede reservar desde el ${formatListDate(dayAfter(endsOn))}`;
+  `Puede reservar desde el ${formatListDate(addCivilDays(endsOn, 1))}`;
 
 /** «Del mar 17 nov al dom 20 dic · 34 días» over the day she can book again. */
 export const pauseHeroLines = (startsOn: string, endsOn: string): [string, string] => [
@@ -77,6 +71,7 @@ export function effectRows(
   const returned = returnedClasses.length;
   const cancelled = cancelledBookings.length;
   const counted = countedAgain.length;
+  const lost = preview.cancelledBookingsNotRestored ?? 0;
   const waiting = waitlists.length;
   const rows: (EffectRow | false)[] = [
     {
@@ -123,6 +118,12 @@ export function effectRows(
       }),
       icon: "cross",
       title: cancelled === 1 ? "Se cancela 1 reserva" : `Se cancelan ${cancelled} reservas`,
+    },
+    lost > 0 && {
+      details: [lost === 1 ? "La clase sigue en su plan" : "Las clases siguen en su plan"],
+      icon: "cross",
+      title:
+        lost === 1 ? "La reserva cancelada no se repone" : "Las reservas canceladas no se reponen",
     },
     waiting > 0 && {
       details: waitlists.map(({ startsAt }) => formatDateTime(startsAt)),

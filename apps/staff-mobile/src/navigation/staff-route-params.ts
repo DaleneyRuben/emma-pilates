@@ -1,3 +1,5 @@
+import type { HealthPausePreviewDto } from "@pilates/api-contracts";
+
 import type { CancellableSession } from "../administrator/cancel-class-screen";
 
 /**
@@ -37,6 +39,32 @@ export type SaleMistakeParams = { paymentId: string };
 
 /** E-K02/C16: a Client's contact history («Contactos»). */
 export type ClientContactsParams = { clientId: string; clientName?: string };
+
+/** The Client whose pause a step is about (follow-up 347). */
+export type PausedClient = {
+  clientId: string;
+  clientName: string;
+  clientPhoto: { imageAssetId: string } | null;
+};
+
+/** What the dates step holds, so the review can hand it back. */
+export type HealthPauseDraft = { endsOn: string; note: string; startsOn: string };
+
+/** E-C18: the dates of a new pause. */
+export type HealthPauseParams = PausedClient & { draft?: HealthPauseDraft };
+
+/** E-C22: other dates for the pause `pauseId`. */
+export type ChangeHealthPauseParams = PausedClient & { draft?: HealthPauseDraft; pauseId: string };
+
+/** E-C19, E-C22a: what giving it, or changing `pause`, does before she saves. */
+export type HealthPauseReviewParams = PausedClient & {
+  draft: HealthPauseDraft;
+  pause?: { id: string; version: number };
+  preview: HealthPausePreviewDto;
+};
+
+/** E-C21: one pause, from her file or from Pausas. */
+export type HealthPauseDetailParams = PausedClient & { pauseId: string };
 
 /**
  * E-D04/D39 (decision 5.1): `queue` asks Confirmar pago to go on to the next

@@ -4,31 +4,50 @@ import { Pressable, StyleSheet, View } from "react-native";
 /**
  * E-D32's «Fecha del pago · Hoy, vie 27 nov · Cambiar»: what she chose under
  * its quiet label, and «Cambiar» at the end. The whole row opens its sheet.
+ * With nothing chosen yet the label leads and the link says «Elegir» (E-C18);
+ * with no `onPress` the value is fixed and `detail` says why (E-C22e).
  */
 export function ChangeRow({
+  detail,
   label,
   onPress,
   testID,
   value,
 }: {
+  detail?: string;
   label: string;
-  onPress: () => void;
+  onPress?: () => void;
   testID?: string;
-  value: string;
+  value?: string;
 }) {
+  const link = onPress === undefined ? undefined : value === undefined ? "Elegir" : "Cambiar";
+  const spoken = [label, value, detail, link].filter(Boolean).join(", ");
+  const content = (
+    <>
+      <View style={styles.body}>
+        <Text variant={value === undefined ? "titulo-fila" : "secundario"}>{label}</Text>
+        {value === undefined ? null : <Text variant="titulo-fila">{value}</Text>}
+        {detail === undefined ? null : <Text variant="secundario">{detail}</Text>}
+      </View>
+      {link === undefined ? null : <Text variant="enlace">{link}</Text>}
+    </>
+  );
+  if (onPress === undefined) {
+    return (
+      <View accessibilityLabel={spoken} accessible style={styles.change} testID={testID}>
+        {content}
+      </View>
+    );
+  }
   return (
     <Pressable
-      accessibilityLabel={`${label}, ${value}, Cambiar`}
+      accessibilityLabel={spoken}
       accessibilityRole="button"
       onPress={onPress}
       style={({ pressed }) => [styles.change, pressed && styles.pressed]}
       testID={testID}
     >
-      <View style={styles.body}>
-        <Text variant="secundario">{label}</Text>
-        <Text variant="titulo-fila">{value}</Text>
-      </View>
-      <Text variant="enlace">Cambiar</Text>
+      {content}
     </Pressable>
   );
 }

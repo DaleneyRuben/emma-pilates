@@ -155,7 +155,7 @@ export function ReviewFreezeScreen({ route }: { route: { params: { freezeId: str
       <FootColumn style={[styles.column, tablet && styles.tablet]}>
         {header}
         <FootColumnScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
-          <FreezeReviewCard fetcher={fetcher} freeze={freeze} />
+          <FreezeReviewCard freeze={freeze} />
           {error}
           {decision === undefined ? null : (
             <View

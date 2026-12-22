@@ -1,7 +1,8 @@
 import type { FreezeReviewDto } from "@pilates/api-contracts";
-import { ClientFace, colors, spacing, surfaces, Text } from "@pilates/mobile-core";
+import { colors, spacing, surfaces, Text } from "@pilates/mobile-core";
 import { StyleSheet, View } from "react-native";
 
+import { PauseHero } from "../health-pause/pause-parts";
 import { freezePlanEndRow, freezeRequestLine } from "./freeze-format";
 
 /**
@@ -12,13 +13,7 @@ import { freezePlanEndRow, freezeRequestLine } from "./freeze-format";
  * `compacto`, then a block between lines of rows (keys `compacto`, values
  * `compacto-600`) split by 100 hairlines.
  */
-export function FreezeReviewCard({
-  fetcher,
-  freeze,
-}: {
-  fetcher: typeof globalThis.fetch;
-  freeze: FreezeReviewDto;
-}) {
+export function FreezeReviewCard({ freeze }: { freeze: FreezeReviewDto }) {
   const planEnd = freezePlanEndRow(freeze);
   const rows = [
     { label: "Plan", value: freeze.planName },
@@ -31,23 +26,12 @@ export function FreezeReviewCard({
   ];
   return (
     <View style={styles.stack} testID="freeze-review-card">
-      <View style={styles.hero} testID="freeze-review-hero">
-        <View style={styles.identity}>
-          <ClientFace
-            fetcher={fetcher}
-            name={freeze.clientName}
-            onEmphasis
-            photo={freeze.clientPhoto}
-            size={40}
-          />
-          <Text style={styles.name} tone="onRose" variant="cifra">
-            {freeze.clientName}
-          </Text>
-        </View>
-        <Text tone="onRose" variant="compacto">
-          {freezeRequestLine(freeze)}
-        </Text>
-      </View>
+      <PauseHero
+        lines={[freezeRequestLine(freeze)]}
+        name={freeze.clientName}
+        photo={freeze.clientPhoto}
+        testID="freeze-review-hero"
+      />
       <View style={styles.data} testID="freeze-review-data">
         {rows.map((row, index) => (
           <View
@@ -70,15 +54,6 @@ export function FreezeReviewCard({
 const styles = StyleSheet.create({
   data: surfaces.card,
   divided: { borderTopColor: colors.hairline, borderTopWidth: 1 },
-  hero: {
-    ...surfaces.emphasis,
-    gap: spacing.smd,
-    paddingBottom: spacing.xlSm,
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.lgXl,
-  },
-  identity: { alignItems: "center", flexDirection: "row", gap: spacing.md },
-  name: { flex: 1 },
   row: {
     alignItems: "center",
     flexDirection: "row",
