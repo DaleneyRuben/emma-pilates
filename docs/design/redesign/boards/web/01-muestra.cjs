@@ -13,10 +13,11 @@ const CLIENTS = [
   ['RV', 'Rocío Vargas', '4 clases · no le quedan clases', 'Venció vie 20 nov', 'Plan vencido'],
   ['SG', 'Sofía Guzmán', '8 clases · le quedan 6 de 8', 'Vence lun 14 dic', 'Activa'],
 ];
+const LLENA = process.env.MARCA_WEB === '1' ? ['Llena'] : ['Llena', 'solid'];
 const TODAY = [
-  { hour: '07:00', type: 'Mat Pilates', who: 'Lorena Choque', st: ['Llena', 'solid'] },
+  { hour: '07:00', type: 'Mat Pilates', who: 'Lorena Choque', st: LLENA },
   { hour: '10:00', type: 'Reformer Pilates', who: 'Daniela Ortiz', st: ['2 lugares'] },
-  { hour: '18:00', type: 'Reformer Pilates', who: 'Daniela Ortiz', st: ['Llena', 'solid'] },
+  { hour: '18:00', type: 'Reformer Pilates', who: 'Daniela Ortiz', st: LLENA },
   { hour: '19:00', type: 'Mat Pilates', who: 'Lorena Choque', st: ['8 lugares'] },
 ];
 const PAYMENTS = [

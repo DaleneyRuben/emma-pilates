@@ -3,7 +3,7 @@
 // the nutrition appointments. On the phone the week is the day strip and the day's list (schedule/day-list.tsx), and the class
 // opens as its own screen.
 const W = require('./00-piezas.cjs');
-const { P, S, C, SOMBRA, h, tx, icon, page, act, acts, linkBtn, h2, views, panel, dialog, drawer, toast, search } = W;
+const { MARCA, P, S, C, SOMBRA, h, tx, icon, page, act, acts, linkBtn, h2, views, panel, dialog, drawer, toast, search } = W;
 
 const SECTION = 'Horario';
 const A = (...n) => n.map((x) => `W-A-${x}`);
@@ -22,7 +22,7 @@ const CLS = [
 const pad = (n) => String(n).padStart(2, '0');
 const isCancel = (st) => /^(cancelada|serie en pausa)/.test(st);
 const count = (d) => CLS.filter((c) => c[0] === d && !isCancel(c[4])).length;
-const HH = 72; const FOLD = 44;
+const HH = 90; const FOLD = 44;
 // The week grid (laptop). sel = [day, hour] of the open class; open = the folded hours shown; none = an empty week.
 const grid = (o = {}) => {
   const slots = o.open ? [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20] : [7, 8, 9, 10, 'fold', 18, 19, 20];
@@ -32,13 +32,14 @@ const grid = (o = {}) => {
   const block = ([d, hr, type, who, st, flag]) => {
     const on = o.sel && d === o.sel[0] && hr === o.sel[1];
     if (isCancel(st)) {
-      return h('a', { style: `position:absolute;left:3px;right:3px;top:${top(hr) + 3}px;height:${HH - 6}px;padding:6px 8px;box-sizing:border-box;border-radius:12px;border:1.5px dashed ${C.r400};display:flex;flex-direction:column;justify-content:center;gap:2px;text-decoration:none;${on ? `background:${C.r600};color:${C.blanco};border-color:${C.r600};` : `background:${C.r50};color:${C.r600};`}`, href: 'RW-horario-cancelada.dc.html', 'aria-label': `${pad(hr)}:00 ${type}, ${st}` },
+      return h('a', { style: `position:absolute;left:3px;right:3px;top:${top(hr) + 3}px;height:${HH - 6}px;padding:4px 8px;box-sizing:border-box;border-radius:12px;border:1.5px dashed ${C.r400};display:flex;flex-direction:column;justify-content:center;gap:2px;text-decoration:none;${on ? `background:${C.r600};color:${C.blanco};border-color:${C.r600};` : `background:${C.r50};color:${C.r600};`}`, href: 'RW-horario-cancelada.dc.html', 'aria-label': `${pad(hr)}:00 ${type}, ${st}` },
         tx('secundario', `${pad(hr)}:00 · ${type}`, 'text-decoration:line-through'), tx('pastilla', st));
     }
-    return h('a', { style: `position:absolute;left:3px;right:3px;top:${top(hr) + 3}px;height:${HH - 6}px;padding:6px 8px;box-sizing:border-box;border-radius:12px;text-decoration:none;display:flex;flex-direction:column;justify-content:center;gap:2px;overflow:hidden;${on ? `background:${C.r600};color:${C.blanco};box-shadow:${SOMBRA.principal};` : `background:${C.blanco};color:${C.r600};border:1px solid ${C.r200};box-shadow:${SOMBRA.disco};`}`, href: 'RW-horario-clase-llena.dc.html', 'data-sel': on ? '1' : undefined, 'aria-label': `${pad(hr)}:00 ${type} con ${who}, ${st}${flag === 'eq' ? ', más lugares que equipos' : ''}` },
+    return h('a', { style: `position:absolute;left:3px;right:3px;top:${top(hr) + 3}px;height:${HH - 6}px;padding:6px 8px;box-sizing:border-box;border-radius:12px;text-decoration:none;display:flex;flex-direction:column;justify-content:center;gap:2px;overflow:hidden;${on ? `background:${C.r600};color:${C.blanco};box-shadow:${SOMBRA.principal};` : `background:${C.blanco};color:${C.r600};border:1px solid ${MARCA ? C.r400 : C.r200};box-shadow:${SOMBRA.disco};`}`, href: 'RW-horario-clase-llena.dc.html', 'data-sel': on ? '1' : undefined, 'aria-label': `${pad(hr)}:00 ${type} con ${who}, ${st}${flag === 'eq' ? ', más lugares que equipos' : ''}` },
       flag === 'eq' && h('span', { style: `position:absolute;top:7px;right:7px;width:9px;height:9px;border-radius:5px;background:${on ? C.blanco : C.destructivo}`, 'aria-hidden': 'true' }),
-      tx('compacto-600', `${pad(hr)}:00`), tx('secundario', type),
-      st === 'Llena' ? h('span', `align-self:flex-start;padding:1px 6px;border-radius:6px;white-space:nowrap;${on ? `background:${C.blanco};color:${C.r600}` : `background:${C.r600};color:${C.blanco}`}`, tx('pastilla', flag === 'wait' ? 'Llena · 2' : 'Llena')) : tx('pastilla', st));
+      tx(MARCA ? 'boton-chico' : 'compacto-600', `${pad(hr)}:00`), tx('secundario', type),
+      MARCA && (st === 'Llena' || st === '1 lugar') ? h('span', `align-self:flex-start;padding:${on ? '2px 0' : '2px 6px'};border-radius:6px;white-space:nowrap;${on ? '' : st === 'Llena' ? `border:1px solid ${C.r400};background:${C.blanco}` : `border:1px solid ${C.r600};background:${C.r600};color:${C.blanco}`}`, tx('pastilla', flag === 'wait' ? 'Llena · 2' : st))
+        : st === 'Llena' ? h('span', `align-self:flex-start;padding:1px 6px;border-radius:6px;white-space:nowrap;${on ? `background:${C.blanco};color:${C.r600}` : `background:${C.r600};color:${C.blanco}`}`, tx('pastilla', flag === 'wait' ? 'Llena · 2' : 'Llena')) : tx('pastilla', st));
   };
   return P.card([
     h('div', `display:grid;grid-template-columns:52px repeat(7,minmax(0,1fr));border-bottom:1px solid ${C.r100}`, h('span'), WEEK.map(([l, d], i) => h('div', 'display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 0',
@@ -46,31 +47,31 @@ const grid = (o = {}) => {
       tx('pastilla', o.none ? 'Sin clases' : i === 4 ? 'Hoy' : count(i) ? `${count(i)} ${count(i) === 1 ? 'clase' : 'clases'}` : 'Sin clases')))),
     h('div', `display:grid;grid-template-columns:52px repeat(7,minmax(0,1fr));position:relative;height:${total}px`,
       h('div', 'position:relative', slots.map((s) => s !== 'fold' && h('span', `position:absolute;right:8px;top:${top(s) + 4}px`, tx('secundario', `${pad(s)}:00`)))),
-      WEEK.map((_, d) => h('div', `position:relative;border-left:1px solid ${C.r100};${d === 6 ? 'background:rgba(249,231,223,.35)' : ''}`,
-        slots.map((s, i) => i > 0 && h('span', `position:absolute;left:0;right:0;top:${top(s)}px;height:1px;background:${C.r100}`)), list.filter((c) => c[0] === d).map(block))),
-      !o.open && h('a', { style: `position:absolute;left:52px;right:0;top:${top('fold')}px;height:${FOLD}px;display:flex;align-items:center;justify-content:center;gap:8px;background:${C.r50};border-top:1px dashed ${C.r300};border-bottom:1px dashed ${C.r300};color:${C.r600};text-decoration:none`, href: 'RW-horario-desplegado.dc.html', 'aria-expanded': 'false', 'data-c': 'horas-plegadas' },
+      WEEK.map((_, d) => h('div', `position:relative;border-left:1px solid ${C.suave};${d === 6 ? `background:${MARCA ? 'rgba(239,225,221,.35)' : 'rgba(249,231,223,.35)'}` : ''}`,
+        slots.map((s, i) => i > 0 && h('span', `position:absolute;left:0;right:0;top:${top(s)}px;height:1px;background:${C.suave}`)), list.filter((c) => c[0] === d).map(block))),
+      !o.open && h('a', { style: `position:absolute;left:52px;right:0;top:${top('fold')}px;height:${FOLD}px;display:flex;align-items:center;justify-content:center;gap:8px;background:${C.r50};border-top:1px dashed ${MARCA ? C.r400 : C.r300};border-bottom:1px dashed ${MARCA ? C.r400 : C.r300};color:${C.r600};text-decoration:none`, href: 'RW-horario-desplegado.dc.html', 'aria-expanded': 'false', 'data-c': 'horas-plegadas' },
         icon('down', 16), tx('compacto-600', 'Ver de 11:00 a 18:00'), tx('secundario', '· sin clases esta semana')),
       o.open && h('a', { style: `position:absolute;right:8px;top:${top(11) + 8}px;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:999px;background:${C.blanco};box-shadow:${SOMBRA.disco};color:${C.r600};text-decoration:none`, href: 'RW-horario.dc.html', 'aria-expanded': 'true' }, icon('down', 14, 'currentColor', 'transform:rotate(180deg)'), tx('pastilla', 'Plegar las horas sin clases')),
       o.none && h('div', 'position:absolute;inset:0;display:flex;align-items:center;justify-content:center', P.card(tx('compacto-600', 'No hay clases programadas esta semana.'), 'padding:14px 18px'))),
   ], 'overflow:hidden;padding:0 10px 10px');
 };
-const disc = (ic, label) => h('a', { style: `width:44px;height:44px;border-radius:22px;background:${C.blanco};box-shadow:${SOMBRA.disco};display:inline-flex;align-items:center;justify-content:center;color:${C.r600}`, href: '#', 'aria-label': label }, icon(ic, 18));
+const disc = (ic, label) => h('a', { style: `width:44px;height:44px;border-radius:22px;background:${C.blanco};${MARCA ? `border:1px solid ${C.r400};box-sizing:border-box` : `box-shadow:${SOMBRA.disco}`};display:inline-flex;align-items:center;justify-content:center;color:${C.r600}`, href: '#', 'aria-label': label }, icon(ic, 18));
 const weekLabel = (o = {}) => (o.none ? '1 – 7 de marzo de 2027' : '23 – 29 de noviembre de 2026');
 const weekBar = (o = {}) => (ctx) => (ctx.wide
-  ? h('div', 'display:flex;align-items:center;gap:12px;flex-wrap:wrap', h('div', 'width:260px', P.seg(['Clases', 'Nutrición'], o.nutri ? 1 : 0, ['RW-horario.dc.html', 'RW-horario-nutricion.dc.html'])), h('span', 'flex:1'), P.smallBtn('Hoy'), disc('back', 'Semana anterior'), disc('chev', 'Semana siguiente'), tx('titulo-lista', weekLabel(o)))
+  ? h('div', 'display:flex;align-items:center;gap:12px;flex-wrap:wrap', !MARCA && h('div', 'width:260px', P.seg(['Clases', 'Nutrición'], o.nutri ? 1 : 0, ['RW-horario.dc.html', 'RW-horario-nutricion.dc.html'])), !MARCA && h('span', 'flex:1'), P.smallBtn('Hoy'), disc('back', 'Semana anterior'), disc('chev', 'Semana siguiente'), tx('titulo-lista', weekLabel(o)))
   : [P.seg(['Clases', 'Nutrición'], o.nutri ? 1 : 0, ['RW-horario-cel.dc.html', 'RW-horario-nutricion-cel.dc.html']), h('div', 'display:flex;align-items:center;gap:8px', disc('back', 'Semana anterior'), tx('titulo-lista', o.none ? '1 – 7 mar' : '23 – 29 nov', 'flex:1;text-align:center'), disc('chev', 'Semana siguiente')),
     !o.nutri && P.days(WEEK.map(([l, n], i) => ({ l, n: o.none ? n - 22 + 0 : n, c: o.none ? '—' : count(i) || '—', on: i === (o.day ?? 4) })), 5)]);
 const equipNote = P.note('alert', '<b style="font-weight:600">3 clases con más lugares que equipos.</b> Baja su capacidad o revisa Equipos.', { action: 'Revisar' });
 // The day's classes as rows (phone), cancelled ones as a thin line with hour and type.
 const dayRows = (d) => P.rows(CLS.filter((c) => c[0] === d).map(([, hr, type, who, st, flag]) => (isCancel(st)
   ? h('div', `display:flex;align-items:center;gap:10px;padding:10px 12px;min-height:44px;color:${C.r600}`, icon('x', 16), tx('compacto', `${pad(hr)}:00 · ${type} Pilates · ${st}`))
-  : P.row({ type, top: `${pad(hr)}:00`, title: `${type} Pilates`, sub: who, pill: st === 'Llena' ? [flag === 'wait' ? 'Llena · 2 en espera' : 'Llena', 'solid'] : [st], href: 'RW-horario-clase-llena-cel.dc.html', after: flag === 'eq' && h('span', { style: `width:9px;height:9px;border-radius:5px;background:${C.destructivo}`, role: 'img', 'aria-label': 'Más lugares que equipos' }) }))));
+  : P.row({ type, top: `${pad(hr)}:00`, title: `${type} Pilates`, sub: who, pill: st === 'Llena' ? [flag === 'wait' ? 'Llena · 2 en espera' : 'Llena', MARCA ? 'outline' : 'solid'] : [st, MARCA && st === '1 lugar' ? 'solid' : 'outline'], href: 'RW-horario-clase-llena-cel.dc.html', after: flag === 'eq' && h('span', { style: `width:9px;height:9px;border-radius:5px;background:${C.destructivo}`, role: 'img', 'aria-label': 'Más lugares que equipos' }) }))));
 const dayTitle = (d) => P.sec(`${['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'][d]} ${WEEK[d][1]}${d === 4 ? ' · Hoy' : ''}`, `${count(d)} ${count(d) === 1 ? 'clase' : 'clases'}`);
 const head = (o = {}) => ({ title: 'Horario', sub: o.none ? 'Sucursal Achumani · sala única · 0 clases esta semana' : 'Sucursal Achumani · sala única · 20 clases esta semana · 3 canceladas', actions: [act('Nueva clase', { icon: 'plus', kind: o.form ? 'outline' : 'solid', href: 'RW-horario-nueva.dc.html' })] });
 
 // --- the class panel ---------------------------------------------------------------------------------------------------------------
 const K = {
-  full: { ey: 'Vie 27 nov · 18:00 – 19:00', type: 'Reformer Pilates', who: 'Daniela Ortiz', line: 'Daniela Ortiz · 8 de 8 reservas · 2 en lista de espera', pill: ['Llena', 'solid'], n: 8, sel: [4, 18] },
+  full: { ey: 'Vie 27 nov · 18:00 – 19:00', type: 'Reformer Pilates', who: 'Daniela Ortiz', line: 'Daniela Ortiz · 8 de 8 reservas · 2 en lista de espera', pill: ['Llena', MARCA ? 'outline' : 'solid'], n: 8, sel: [4, 18] },
   free: { ey: 'Sáb 28 nov · 18:00 – 19:00', type: 'Reformer Pilates', who: 'Daniela Ortiz', line: 'Daniela Ortiz · 0 de 8 reservas', pill: ['8 lugares'], n: 0, sel: [5, 18], eq: true },
   past: { ey: 'Lun 23 nov · 10:00 – 11:00', type: 'Reformer Pilates', who: 'Daniela Ortiz', line: 'Daniela Ortiz · 7 de 8 reservas', pill: ['Pasada'], n: 7, sel: [0, 10] },
 };
@@ -81,9 +82,9 @@ const roster = (o = {}) => {
   const k = o.k || K.full;
   if (o.error) return [P.card(S.error({ icon: 'alert', text: 'No pudimos cargar quiénes reservaron.', retry: 'Reintentar' }), 'padding:8px 16px')];
   if (!k.n) return [h2('Reservaron (0)'), P.note('info', 'Nadie reservó todavía.'), acts(act('Reservar a una clienta', { kind: 'outline', icon: 'plus', href: 'RW-horario-reservar.dc.html' }))];
-  if (o.past) return [P.note('clock', 'Clase pasada: solo lectura.'), h2(`Reservaron (${k.n})`), P.rows(BOOKED.slice(0, k.n).map(([i, nm, s], j) => ({ initials: i, title: nm, sub: s, pill: j === 3 ? ['No vino', 'danger'] : ['Asistió'] })))];
+  if (o.past) return [P.note('clock', 'Clase pasada: solo lectura.'), h2(`Reservaron (${k.n})`), P.rows(BOOKED.slice(0, k.n).map(([i, nm, s], j) => ({ initials: i, title: nm, sub: s, pill: j === 3 ? [MARCA ? 'Faltó' : 'No vino', 'danger'] : ['Asistió'] })))];
   return [h2(`Reservaron (${k.n})`), P.rows(BOOKED.slice(0, k.n).map(([i, nm, s]) => ({ initials: i, title: nm, sub: s, after: quitar(nm) }))),
-    k === K.full && [h2('Lista de espera (2)'), P.rows(WAIT.map(([i, nm], j) => ({ title: nm, sub: 'Entra sola si se libera un lugar', after: h('span', `order:-1;width:40px;height:40px;border-radius:20px;background:${C.r100};display:inline-flex;align-items:center;justify-content:center`, tx('titulo-lista', String(j + 1))), initials: null })))],
+    k === K.full && [h2('Lista de espera (2)'), P.rows(WAIT.map(([i, nm], j) => ({ title: nm, sub: 'Entra sola si se libera un lugar', after: h('span', `order:-1;width:40px;height:40px;border-radius:20px;background:${C.r100};display:inline-flex;align-items:center;justify-content:center`, tx(MARCA ? 'boton-chico' : 'titulo-lista', String(j + 1))), initials: null })))],
     o.extra, acts(act(k === K.full ? 'Agregar a la lista de espera' : 'Reservar a una clienta', { kind: 'outline', icon: 'plus', href: 'RW-horario-reservar.dc.html' }))];
 };
 const field = S.field;

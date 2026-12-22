@@ -3,7 +3,7 @@
 // The Coordinator opens only «El mes», without money, «Recalcular» or «Descartar» (navigation.ts, ADR-0108). Report tables are
 // sortable on the laptop where they list records (owner's decision 3) and always rows on the phone.
 const W = require('./00-piezas.cjs');
-const { P, S, C, RADIO, h, tx, icon, page, act, linkBtn, h2, views, panel, table, cell } = W;
+const { MARCA, P, S, C, RADIO, h, tx, icon, page, act, linkBtn, h2, views, panel, table, cell } = W;
 
 const A = (...n) => n.map((x) => `W-B-${x}`);
 const G = (...n) => n.map((x) => `W-G-${x}`);
@@ -14,7 +14,7 @@ const TABS = ['El mes', 'Dinero', 'Simulador'];
 const round = (ic, label) => h('a', { style: `width:44px;height:44px;border-radius:22px;background:${C.blanco};display:inline-flex;align-items:center;justify-content:center;color:${C.r600};box-shadow:0 2px 6px rgba(147,97,93,.14);flex-shrink:0`, href: '#', 'aria-label': label }, icon(ic, 18));
 const stepper = (m = 'noviembre de 2026', last = true) => (ctx) => h('div', 'display:flex;align-items:center;gap:8px', round('back', 'Mes anterior'), tx('titulo-lista', m, ctx.wide ? '' : 'flex:1;text-align:center'), h('span', last ? 'opacity:.4' : '', round('chev', 'Mes siguiente')));
 // A figure: label, amount, the lines that say what it counts.
-const tile = (label, figure, lines = [], o = {}) => P.card([tx('etiqueta', label, 'font-size:11px'), tx(o.big === false ? 'cifra' : 'cifra-grande', figure), lines.filter(Boolean).map((l) => (Array.isArray(l) ? tx('compacto-600', l[0]) : tx('secundario', l)))], `display:flex;flex-direction:column;gap:4px;padding:16px;${o.dark ? `background:${C.r600};color:${C.blanco};` : ''}`, { 'data-c': 'cifra' });
+const tile = (label, figure, lines = [], o = {}) => P.card([tx('etiqueta', label, MARCA ? '' : 'font-size:11px'), tx(o.big === false ? 'cifra' : 'cifra-grande', figure), lines.filter(Boolean).map((l) => (Array.isArray(l) ? tx('compacto-600', l[0]) : tx('secundario', l)))], `display:flex;flex-direction:column;gap:4px;padding:16px;${o.dark ? (MARCA ? `background:${C.rosa};color:${C.cacao};border-color:${C.rosa};` : `background:${C.r600};color:${C.blanco};`) : ''}`, { 'data-c': 'cifra' });
 const grid = (n, kids, phoneCols = 2) => (ctx) => h('div', `display:grid;grid-template-columns:repeat(${ctx.wide ? n : phoneCols},minmax(0,1fr));gap:${ctx.wide ? 16 : 10}px`, W.R(kids, ctx));
 
 // --- El mes -------------------------------------------------------------------------------------------------------------------------
@@ -37,10 +37,11 @@ const recs = (o = {}) => (ctx) => {
           o.groupEmpty ? P.card(tx('cuerpo', 'Nada pendiente en este grupo.'), 'padding:24px;text-align:center') : grid(2, list.map((f) => finding(f, o.coord)), 1)];
   return W.R([h('section', { style: 'display:flex;flex-direction:column;gap:12px', 'aria-label': 'Recomendaciones del mes' }, W.R([recHead(o.coord, o.busy), o.recalcFail && fail('No pudimos recalcular las recomendaciones.'), body], ctx))], ctx);
 };
-const bars = (list, max, ticks) => (ctx) => h('div', 'display:flex;gap:12px;align-items:stretch;height:200px;max-width:520px',
+const bs = (v) => { const [a, d] = v.toFixed(2).split('.'); return a.replace(/\B(?=(\d{3})+$)/g, '.') + (d === '00' ? '' : `,${d}`); };
+const bars = (list, max, ticks) => (ctx) => h('div', 'display:flex;gap:12px;align-items:stretch;height:200px;max-width:520px;margin-bottom:24px',
   h('div', 'display:flex;flex-direction:column;justify-content:space-between;padding-bottom:22px', ticks.map((t) => tx('secundario', t, 'text-align:right'))),
   h('div', `flex:1;display:flex;align-items:flex-end;justify-content:space-around;gap:${ctx.wide ? 24 : 12}px;border-bottom:1px solid ${C.r200};position:relative;padding:0 8px`, list.map(([m, vals]) => h('div', 'display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end;position:relative;top:22px',
-    h('div', 'display:flex;align-items:flex-end;gap:6px;height:178px', vals.map(([v, col]) => h('span', { style: `display:block;width:${vals.length > 1 ? 26 : 44}px;height:${Math.max(2, Math.round((v / max) * 178))}px;background:${col};border-radius:4px 4px 0 0`, 'aria-hidden': 'true' }))), tx('secundario', m)))));
+    h('div', 'display:flex;align-items:flex-end;gap:6px;height:178px', vals.map(([v, col]) => h('span', 'position:relative;display:block', MARCA && vals.length > 1 && h('span', 'position:absolute;left:50%;bottom:100%;transform:translateX(-50%);padding-bottom:4px;white-space:nowrap', tx('pastilla', `Bs ${bs(v)}`)), h('span', { style: `display:block;width:${vals.length > 1 ? (MARCA ? 60 : 26) : 44}px;height:${Math.max(2, Math.round((v / max) * 178))}px;background:${col};border-radius:4px 4px 0 0`, 'aria-hidden': 'true' })))), tx('secundario', m)))));
 const held = (o = {}) => (ctx) => (o.empty ? P.card(tx('cuerpo', 'Sin clases dictadas en este mes.'), 'padding:24px;text-align:center')
   : P.card([tx('titulo-seccion', 'Clases dictadas'), bars([['Sep', [[82, C.r500]]], ['Oct', [[91, C.r500]]], ['Nov', [[84, C.r500]]]], 100, ['100', '75', '50', '25', '0'])(ctx)], 'display:flex;flex-direction:column;gap:14px;padding:16px 20px', { role: 'img', 'aria-label': 'Clases dictadas: septiembre 82, octubre 91, noviembre 84' }));
 const PARAS = ['En noviembre de 2026 se dictaron 84 clases, con una ocupación del 72 %. Había 41 clientas activas.', 'La renovación del mes fue del 68 %.', 'Se cancelaron 10 clases por no llegar al mínimo de reservas.', 'Hay 9 recomendaciones para revisar. Estas son las principales, cada una con el dato que la sostiene.'];
@@ -61,7 +62,7 @@ const elMes = (id, title, o = {}) => page({ id, title: `Informes · El mes · ${
 // --- Dinero · Reporte ---------------------------------------------------------------------------------------------------------------
 const RANGE = ['Este mes', 'Últimos 3 meses', 'Últimos 6 meses', 'Elegir fechas'];
 const picker = (o = {}) => (ctx) => h('div', 'display:flex;flex-direction:column;gap:10px', h('div', `display:flex;${ctx.wide ? 'align-items:center' : 'flex-direction:column;align-items:stretch'};gap:10px;flex-wrap:wrap`,
-  ctx.wide ? h('div', 'width:560px', P.seg(RANGE, o.range ?? 0)) : P.chips(RANGE, o.range ?? 0), P.select(`Sucursal: ${o.branch ? 'Achumani' : 'Todas las sucursales'}`, 'pin')),
+  ctx.wide ? h('div', 'width:560px', P.seg(RANGE, o.range ?? 0)) : P.chips(RANGE, o.range ?? 0), MARCA && ctx.wide ? h('div', 'display:flex;align-self:center', P.select(`Sucursal: ${o.branch ? 'Achumani' : 'Todas las sucursales'}`, 'pin')) : P.select(`Sucursal: ${o.branch ? 'Achumani' : 'Todas las sucursales'}`, 'pin')),
   o.range === 3 && h('div', `display:grid;grid-template-columns:${ctx.wide ? '200px 200px' : 'minmax(0,1fr) minmax(0,1fr)'};gap:10px`, S.field({ label: 'Desde', value: o.from || '01/11/2026', icon: 'cal' }), S.field({ label: 'Hasta', value: o.to || '27/11/2026', icon: 'cal' })),
   o.dateErr && fail('La fecha inicial no puede ser posterior a la final.'));
 const VOIDED = P.card([tx('titulo-fila', 'Ventas anuladas'), tx('secundario', 'Fuera de los totales. Una anulación corrige un error y no devuelve dinero.'), h('div', 'display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap', tx('secundario', 'Se registró dos veces'), tx('secundario', 'Bs 247 · mié 18 nov · 19:40'))], 'display:flex;flex-direction:column;gap:6px;padding:12px 16px', { 'aria-label': 'Ventas anuladas' });
@@ -76,9 +77,9 @@ const comparison = (o = {}) => (o.cmpFail ? err('la comparación con el mes ante
   rows: CONCEPTS(o.branch).map(() => ''), tableRow: (i) => { const c = CONCEPTS(o.branch)[i]; return [cell(c[0], c[3] ? 'titulo-fila' : 'compacto'), cell(c[1], c[3] ? 'titulo-fila' : 'compacto', 'text-align:right'), cell(c[2], c[3] ? 'titulo-fila' : 'compacto', 'text-align:right')]; },
   phone: (i) => { const c = CONCEPTS(o.branch)[i]; return { icon: c[3] ? 'chart' : 'money', title: c[0], sub: `noviembre ${c[1]} · octubre ${c[2]}` }; } })]);
 const MONTHS3 = [['septiembre de 2026', 'Bs 15.210', 'Bs 9.870', '+Bs 5.340'], ['octubre de 2026', 'Bs 16.330', 'Bs 10.115', '+Bs 6.215'], ['noviembre de 2026', 'Bs 18.426', 'Bs 1.525,50', '+Bs 16.900,50']];
-const monthChart = (o = {}) => (ctx) => P.card([tx('titulo-seccion', 'Mes por mes'), tx('secundario', 'Ingresos y gastos comparados por mes, en bolivianos'),
+const monthChart = (o = {}) => (ctx) => P.card([tx('titulo-seccion', 'Mes por mes'), !MARCA && tx('secundario', 'Ingresos y gastos comparados por mes, en bolivianos'),
   h('div', 'display:flex;gap:16px;align-items:center', h('span', 'display:inline-flex;gap:6px;align-items:center', h('span', `width:12px;height:12px;border-radius:3px;background:${C.r600}`), tx('secundario', 'Ingresos')), h('span', 'display:inline-flex;gap:6px;align-items:center', h('span', `width:12px;height:12px;border-radius:3px;background:${C.r300}`), tx('secundario', 'Gastos'))),
-  bars(o.months ? [['Sep', [[15210, C.r600], [9870, C.r300]]], ['Oct', [[16330, C.r600], [10115, C.r300]]], ['Nov', [[18426, C.r600], [1525, C.r300]]]] : o.branch ? [['Nov', [[3299, C.r600], [550, C.r300]]]] : [['Nov', [[18426, C.r600], [1525, C.r300]]]], 20000, ['Bs 20.000', 'Bs 10.000', 'Bs 0'])(ctx)],
+  bars(o.months ? [['Sep', [[15210, C.r600], [9870, C.r300]]], ['Oct', [[16330, C.r600], [10115, C.r300]]], ['Nov', [[18426, C.r600], [1525.5, C.r300]]]] : o.branch ? [['Nov', [[3299.5, C.r600], [550.5, C.r300]]]] : [['Nov', [[18426, C.r600], [1525.5, C.r300]]]], 20000, ['Bs 20.000', 'Bs 10.000', 'Bs 0'])(ctx)],
 'display:flex;flex-direction:column;gap:8px;padding:16px 20px', { role: 'img', 'aria-label': 'Mes por mes: ingresos y gastos' });
 const CATS = (b) => (b ? [['Luz', 'Bs 430'], ['Limpieza', 'Bs 120,50']] : [['Nómina', 'Bs 975', 'Viene de Nómina, no de las categorías'], ['Luz', 'Bs 430'], ['Limpieza', 'Bs 120,50']]);
 const catTable = (o = {}) => [h2('Gastos por categoría'), o.zero ? P.card(tx('compacto', 'Sin gastos en este rango.'), 'padding:16px') : table({ cols: [{ label: 'Categoría', w: 'minmax(0,1fr)' }, { label: 'Monto total', w: '140px', align: 'right', sorted: 'desc' }],

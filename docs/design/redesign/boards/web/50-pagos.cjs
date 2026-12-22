@@ -2,7 +2,7 @@
 // decision 3), the payment history as a sortable table on the laptop (rows on the phone), invoices, the receipt viewer, voiding.
 const W = require('./00-piezas.cjs');
 const M = require('./01-muestra.cjs');
-const { P, S, C, RADIO, h, tx, icon, page, act, acts, linkBtn, h2, panel, dialog, toast, filters, search, pager, table, cell, cell2, person } = W;
+const { MARCA, P, S, C, RADIO, h, tx, icon, page, act, acts, linkBtn, h2, panel, dialog, toast, filters, search, pager, table, cell, cell2, person } = W;
 
 const SECTION = 'Dinero · Pagos';
 const A = (...n) => n.map((x) => `W-B-${x}`);
@@ -16,11 +16,12 @@ const panelTitle = (t, sub) => h('div', 'display:flex;align-items:center;gap:10p
 const box = (x) => P.card(x, 'padding:8px 16px');
 
 // --- review --------------------------------------------------------------------------------------------------------------------------
-const receipt = (o = {}) => P.card([h('div', 'display:flex;align-items:center;justify-content:space-between', tx('titulo-fila', 'Comprobante'), !o.state && linkBtn('Ver en grande', { style: 'enlace-secundario', href: 'RW-pagos-comprobante.dc.html' })),
+const marcoRecibo = (kids) => (MARCA ? h('div', { style: 'display:flex;flex-direction:column;gap:6px', 'data-c': 'comprobante' }, kids) : P.card(kids, 'display:flex;flex-direction:column;gap:10px;padding:16px'));
+const receipt = (o = {}) => marcoRecibo([h('div', 'display:flex;align-items:center;justify-content:space-between', tx(MARCA ? 'titulo-lista' : 'titulo-fila', 'Comprobante'), !o.state && linkBtn('Ver en grande', { style: 'enlace-secundario', href: 'RW-pagos-comprobante.dc.html' })),
   o.state ? h('div', { style: `display:flex;align-items:flex-start;gap:8px;padding:12px;border-radius:${RADIO.celda}px;background:${C.r50}`, role: o.state === 'error' ? 'alert' : undefined }, icon(o.state === 'error' ? 'alert' : 'doc', 18), h('span', 'display:flex;flex-direction:column;gap:6px', tx('compacto', o.state === 'error' ? 'No pudimos mostrar el comprobante.' : o.state === 'gone' ? 'El comprobante ya no está disponible.' : 'Todavía no hay comprobante.'), o.state === 'error' && P.smallBtn('Reintentar', 'refresh')))
-    : h('div', `display:flex;gap:14px;align-items:center;padding:12px;border-radius:${RADIO.celda}px;background:${C.r50};border:1px solid ${C.r100}`,
+    : h('div', `display:flex;gap:14px;align-items:center;padding:12px;border-radius:${MARCA ? 20 : RADIO.celda}px;background:${MARCA ? C.blanco : C.r50};border:1px solid ${C.r100}`,
       h('span', `width:84px;height:112px;border-radius:10px;background:${C.blanco};border:1px solid ${C.r200};display:flex;flex-direction:column;gap:6px;padding:10px 8px;box-sizing:border-box;align-items:center;flex-shrink:0`, icon('qr', 30), S.bone(56, 6, 3), S.bone(44, 6, 3), S.bone(60, 10, 3, `background:${C.r400}`)),
-      h('span', 'flex:1;display:flex;flex-direction:column;gap:2px', tx('compacto-600', 'Transferencia QR · Banco Unión'), tx('secundario', 'Bs 502,00 · vie 27 nov · 09:11'), tx('secundario', 'Comprobante · JPG')))], 'display:flex;flex-direction:column;gap:10px;padding:16px');
+      h('span', 'flex:1;display:flex;flex-direction:column;gap:2px', tx('compacto-600', 'Transferencia QR · Banco Unión'), tx('secundario', 'Bs 502,00 · vie 27 nov · 09:11'), tx('secundario', 'Comprobante · JPG')))]);
 const hero = (o = {}) => (ctx) => P.hero({ ey: 'Monto a verificar', title: 'Bs 502', big: true, lines: [['user', 'Valeria Quiroga · 8 clases'], ['qr', 'QR · vie 27 nov · 09:12']], fig: 'cobra_w.png', figO: { w: ctx.wide ? 200 : 170, bottom: 18, right: -10 }, compact: true, textW: 230 });
 const invoiceFacts = (o = {}) => (o.noInvoice ? S.facts([['Factura', 'Sin factura'], ['', 'No la pidió']]) : S.facts([['NIT o CI', '4567812'], ['A nombre de', 'Valeria Quiroga'], ['Estado', 'Por emitir']]));
 const review = (o = {}) => [hero(o), o.next && S.facts([['Plan siguiente', 'Empieza el vie 4 dic']]), receipt(o), h2('Factura'), invoiceFacts(o),
@@ -36,11 +37,11 @@ const reviewBoard = (id, title, body, o = {}) => page({ id, title: `Pagos · ${t
 
 // --- history (table on the laptop, rows on the phone) ---------------------------------------------------------------------------------
 const INV = { 'Factura por subir': 'Por emitir', Confirmado: 'Sin factura', Rechazado: 'Sin factura', 'Por revisar': '—' };
-const HIST = M.PAYMENTS.map((p) => (p[1] === 'Lucía Fernández' ? [...p.slice(0, 5), 'Confirmado', 'outline', 'Emitida'] : p[1] === 'Carla Mendoza' ? [...p.slice(0, 5), 'Confirmado', 'outline', 'Por emitir'] : [...p, INV[p[5]] || 'Sin factura']));
-const histTable = (o = {}) => table({
+const HIST = M.PAYMENTS.map((p) => (p[1] === 'Lucía Fernández' ? [...p.slice(0, 5), 'Confirmado', 'outline', 'Emitida'] : p[1] === 'Carla Mendoza' ? [...p.slice(0, 5), 'Confirmado', 'outline', 'Por emitir'] : [...p.slice(0, 6), p[6] || 'outline', INV[p[5]] || 'Sin factura']));
+const histTable = (o = {}) => table({ gap: 24,
   cols: [{ label: 'Clienta', w: 'minmax(0,1.5fr)' }, { label: 'Plan', w: 'minmax(0,1.4fr)' }, { label: 'Monto', w: '110px', align: 'right' }, { label: 'Fecha', w: '150px', sorted: 'desc' }, { label: 'Estado', w: '120px' }, { label: 'Factura', w: '110px' }, { label: '', w: '44px', sortable: false }],
   rows: (o.list || HIST).map(() => ''), sel: o.sel, asRows: o.asRows,
-  tableRow: (i, sel) => { const p = (o.list || HIST)[i]; return [person(p[0], p[1]), cell(p[2]), cell(p[4], 'titulo-lista', 'text-align:right;white-space:nowrap'), cell(p[3], 'compacto', 'white-space:nowrap'), h('span', P.pill(p[5], sel ? 'white' : p[6])), cell(p[7] || 'Sin factura', 'secundario'), h('a', { style: `width:44px;height:44px;border-radius:22px;display:inline-flex;align-items:center;justify-content:center;color:${sel ? C.blanco : C.r600}`, href: 'RW-pagos-menu.dc.html', 'aria-label': `Opciones de la venta de ${p[1]}` }, icon('more', 20))]; },
+  tableRow: (i, sel) => { const p = (o.list || HIST)[i]; return [person(p[0], p[1]), cell(p[2]), cell(p[4], 'titulo-lista', 'text-align:right;white-space:nowrap'), cell(p[3], 'compacto', 'white-space:nowrap'), h('span', '', P.pill(p[5], sel ? 'white' : p[6])), cell(p[7] || 'Sin factura', 'secundario'), h('a', { style: `width:44px;height:44px;border-radius:22px;display:inline-flex;align-items:center;justify-content:center;color:${sel ? C.blanco : C.r600}`, href: 'RW-pagos-menu.dc.html', 'aria-label': `Opciones de la venta de ${p[1]}` }, icon('more', 20))]; },
   phone: (i) => { const p = (o.list || HIST)[i]; return payRow(p, false, 'RW-pagos-factura-cel.dc.html'); } });
 const histBoard = (id, title, o = {}) => page({ id, title: `Pagos · ${title}`, section: SECTION, lot: 15, group: 'Dinero', page: 'Pagos', branch: 'Todo el estudio', sideW: 440, fixed: !!o.over, covers: o.covers, phoneCovers: o.phoneCovers || o.covers, phoneReplaces: o.phoneReplaces,
   head: HEAD, top: [CHIPS(o.chip ?? 1), search('Buscar por clienta', { value: o.q }), o.top], main: o.main || [histTable({ ...o, asRows: !!o.side }), pager('Mostrando 8 de 31 pagos · página 1 de 4')],

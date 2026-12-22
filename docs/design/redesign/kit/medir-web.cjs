@@ -2,11 +2,11 @@
 // reads on the next build) and any text cut by its box. Usage: node medir-web.cjs <build dir>/project [--png <dir>] [--solo <regexp of file names>]
 // Renders without the design tool's runtime: the markup inside <x-dc> is plain HTML with inline styles.
 const fs = require('fs'); const path = require('path');
-const pnpm = path.join(__dirname, '../../../../node_modules/.pnpm');
+const pnpm = process.env.PNPM_DIR || path.join(__dirname, '../../../../node_modules/.pnpm'); // PNPM_DIR: the main checkout's, from a worktree without an install
 const pw = fs.readdirSync(pnpm).filter((d) => /^playwright@\d/.test(d)).sort().pop();
 const { chromium } = require(path.join(pnpm, pw, 'node_modules/playwright'));
 const dir = process.argv[2]; const png = process.argv.includes('--png') ? process.argv[process.argv.indexOf('--png') + 1] : null;
-const out = path.join(__dirname, '../boards/web/heights.json');
+const out = path.join(__dirname, process.env.MARCA_WEB === '1' ? '../boards/web/heights-marca.json' : '../boards/web/heights.json');
 (async () => {
   const H = fs.existsSync(out) ? JSON.parse(fs.readFileSync(out, 'utf8')) : {};
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1440, height: 900 } });

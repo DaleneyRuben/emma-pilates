@@ -26,7 +26,7 @@ const staffTable = (o = {}) => {
   return table({
     cols: [{ label: 'Persona', w: 'minmax(0,1.4fr)' }, { label: 'Lo que se le debe', w: 'minmax(0,1.4fr)', sorted: 'desc' }, { label: 'Estado', w: '190px' }, { label: 'QR de cobro', w: '150px' }, { label: '', w: '150px', sortable: false }],
     rows: list.map(() => ''), sel: o.sel, asRows: !!o.pay,
-    tableRow: (i, sel) => { const s = list[i]; return [person(s[0], s[1], s[2]), cell2(s[3], s[4]), h('span', P.pill(s[5], sel ? 'white' : s[6])), h('span', qrPill(s[7], sel)),
+    tableRow: (i, sel) => { const s = list[i]; return [person(s[0], s[1], s[2]), cell2(s[3], s[4]), h('span', '', P.pill(s[5], sel ? 'white' : s[6])), h('span', qrPill(s[7], sel)),
       s[8] === 'pay' ? h('span', P.smallBtn('Pagar', null, 'RW-sueldos-personal-nutricionista.dc.html')) : s[8] === 'none' ? cell('Sin comprobante', 'secundario') : linkBtn('Ver comprobante', { style: 'enlace-secundario', href: 'RW-sueldos-comprobante.dc.html' })]; },
     phone: (i) => { const s = list[i]; return { initials: s[0], title: s[1], sub: `${s[2]} · ${s[3]} · ${s[4]}`, sub2: `QR de cobro: ${s[7]}`, pillBelow: [s[5], s[6]], href: s[8] === 'pay' ? 'RW-sueldos-personal-nutricionista-cel.dc.html' : undefined }; } });
 };

@@ -12,7 +12,7 @@ const B = require(path.join(KIT, 'base.cjs'));
 const P = require(path.join(KIT, 'parts.cjs'));
 const S = require(path.join(KIT, 'states.cjs'));
 const { ground } = require(path.join(KIT, 'shell.cjs'));
-const { C, SOMBRA, RADIO, T, h, tx, icon, PATHS, esc, flat } = B;
+const { MARCA, C, SOMBRA, RADIO, T, h, tx, icon, PATHS, esc, flat } = B;
 
 PATHS.gear = '<circle cx="12" cy="12" r="3"/><path d="M12 3.500v2.200M12 18.300v2.200M3.500 12h2.200M18.300 12h2.200M6 6l1.600 1.600M16.400 16.400L18 18M6 18l1.600-1.600M16.400 7.600L18 6"/>';
 PATHS.more = '<circle cx="5.500" cy="12" r="1.300"/><circle cx="12" cy="12" r="1.300"/><circle cx="18.500" cy="12" r="1.300"/>';
@@ -56,6 +56,7 @@ const count = (n, on) => h('span', `min-width:22px;height:22px;padding:0 6px;box
 const navLink = (o) => h('a', { style: `${ITEM}${o.sub ? 'min-height:40px;padding-left:44px;' : ''}${o.on ? `background:${C.r600};color:${C.blanco};` : `color:${C.r600};`}`, href: o.href || '#', 'aria-current': o.on ? 'page' : undefined, 'data-sel': o.on ? '1' : undefined },
   o.icon && icon(o.icon, 20), tx(o.on || o.bold ? 'compacto-600' : 'compacto', o.label, 'flex:1'), o.badge && count(o.badge, o.on), o.chev && icon('down', 16));
 // The menu: a floating white card. The open page is the one filled item (rule 10); only the open destination shows its pages.
+// Brand Book (P1, option A): a closed light card with a rose line; the open page stays filled in Rosa profundo.
 const sidebar = (group, page, role = 'admin') => {
   const coord = role === 'coord';
   const items = NAV.map(([ic, label, pages]) => {
@@ -68,11 +69,11 @@ const sidebar = (group, page, role = 'admin') => {
     return [navLink({ icon: ic, label, href, bold: true, chev: true }), list.map((p) => navLink({ sub: true, label: p[0], href: LINK[p[1]], on: p[0] === page, badge: BADGES[p[1]] }))];
   });
   const [ini, name, roleName] = ROLE[role];
-  return h('nav', { style: `width:248px;flex-shrink:0;align-self:stretch;background:${C.blanco};border:1px solid ${C.r100};border-radius:26px;box-shadow:${SOMBRA.tarjeta};padding:22px 12px 14px;box-sizing:border-box;display:flex;flex-direction:column;gap:4px;position:relative;z-index:1`, 'aria-label': 'Menú', 'data-c': 'menu-lateral' },
-    h('div', 'padding:0 12px 18px', tx('titulo-lista', 'Emma Pilates Studio', 'font-size:20px')), items, h('span', 'flex:1;min-height:24px'),
+  return h('nav', { style: `width:248px;flex-shrink:0;align-self:stretch;background:${C.blanco};border:1px solid ${C.r100};border-radius:${MARCA ? 20 : 26}px;box-shadow:${SOMBRA.tarjeta};padding:22px 12px 14px;box-sizing:border-box;display:flex;flex-direction:column;gap:4px;position:relative;z-index:1`, 'aria-label': 'Menú', 'data-c': 'menu-lateral' },
+    h('div', 'padding:0 12px 18px', tx('titulo-lista', 'Emma Pilates Studio', MARCA ? '' : 'font-size:20px')), items, h('span', 'flex:1;min-height:24px'),
     h('a', { style: `display:flex;align-items:center;gap:10px;padding:12px 8px 0;border-top:1px solid ${C.r100};text-decoration:none;color:${C.r600}`, href: 'RW-marco-cuenta.dc.html' }, P.avatar(ini), h('span', 'flex:1;display:flex;flex-direction:column', tx('compacto-600', name), tx('secundario', roleName)), icon('down', 16)));
 };
-const searchBox = (w = 360) => h('a', { style: `display:flex;align-items:center;gap:10px;width:${w}px;min-height:44px;padding:0 8px 0 16px;box-sizing:border-box;border-radius:999px;background:${C.blanco};box-shadow:${SOMBRA.disco};color:${C.r600};text-decoration:none`, href: 'RW-marco-buscar.dc.html', 'data-c': 'buscar' },
+const searchBox = (w = 360) => h('a', { style: `display:flex;align-items:center;gap:10px;width:${w}px;min-height:44px;padding:0 8px 0 16px;box-sizing:border-box;border-radius:999px;background:${C.blanco};${MARCA ? `border:1px solid ${C.r400}` : `box-shadow:${SOMBRA.disco}`};color:${C.r600};text-decoration:none`, href: 'RW-marco-buscar.dc.html', 'data-c': 'buscar' },
   icon('search', 18), tx('compacto', 'Buscar una clienta', 'flex:1'), h('span', `padding:3px 8px;border-radius:8px;border:1px solid ${C.r300}`, tx('pastilla', 'Ctrl K')));
 // The top bar: search and the branch. A studio-wide page says «Todo el estudio»; a page with its own branch filter says so (AW16).
 const branchSel = (branch) => (branch === 'Todo el estudio' ? h('span', `display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;color:${C.r600}`, icon('pin', 16), tx('compacto-600', 'Todo el estudio'))
@@ -84,7 +85,7 @@ const topbar = (branch) => h('div', 'display:flex;align-items:center;gap:12px', 
 const back = (label, href) => h('a', { style: `display:inline-flex;align-items:center;gap:8px;min-height:44px;align-self:flex-start;color:${C.r600};text-decoration:none`, href: href || '#' },
   h('span', `width:36px;height:36px;border-radius:18px;background:${C.blanco};display:inline-flex;align-items:center;justify-content:center;box-shadow:${SOMBRA.disco}`, icon('back', 18)), tx('compacto-600', label));
 // A button that hugs its words on the laptop and fills the width on the phone (the kit's btn is 100 % wide).
-const act = (text, o = {}) => (ctx) => (ctx.wide && !o.full ? P.btn(text, { small: true, ...o, style: `width:auto;padding:0 20px;${o.style || ''}` }) : P.btn(text, o));
+const act = (text, o = {}) => Object.assign((ctx) => (ctx.wide && !o.full ? P.btn(text, { small: true, ...o, style: `width:auto;padding:0 20px;${o.style || ''}` }) : P.btn(text, o)), { label: text });
 const acts = (...list) => (ctx) => h('div', { style: ctx.wide ? 'display:flex;gap:10px;align-items:center;flex-wrap:wrap' : 'display:flex;flex-direction:column;gap:8px', 'data-c': 'acciones' }, R(list, ctx));
 const linkBtn = (text, o = {}) => P.link(text, { center: false, ...o });
 const head = (o) => (ctx) => h('div', { style: `display:flex;${ctx.wide ? 'align-items:flex-end' : 'flex-direction:column;align-items:stretch'};gap:${ctx.wide ? 16 : 8}px`, 'data-c': 'encabezado' },
@@ -92,11 +93,16 @@ const head = (o) => (ctx) => h('div', { style: `display:flex;${ctx.wide ? 'align
   o.actions && h('div', `display:flex;gap:10px;align-items:center;${ctx.wide ? '' : 'flex-wrap:wrap'}`, R(o.actions, ctx)));
 const h2 = (text, right) => P.sec(text, right);
 // A page's views (navigation.ts `views`, «Stock / Movimientos») or a panel's tabs: the kit's selector; four or more scroll as filters on the phone.
-const views = (list, on = 0) => (ctx) => (ctx.wide || list.length < 4 ? h('div', `${ctx.wide ? `max-width:${Math.max(240, list.length * 150)}px` : ''}`, P.seg(list, on)) : P.chips(list, on));
+// P7, option A: on the laptop a row of tabs that only repeats pages of the menu is not drawn. The phone keeps it.
+const PAGINAS = new Set(NAV.flatMap(([, , pages]) => pages.map((p) => p[0])));
+const repite = (list, ctx) => MARCA && ctx.wide && list.every((l) => PAGINAS.has(l));
+const views = (list, on = 0) => (ctx) => (repite(list, ctx) ? '' : ctx.wide || list.length < 4 ? h('div', `${ctx.wide ? `max-width:${Math.max(240, list.length * 150)}px` : ''}`, P.seg(list, on)) : P.chips(list, on));
 
 // --- panels, lists and tables -------------------------------------------------------------------------------------------------------
-const panel = (kids, style = '') => (ctx) => h('section', { style: `background:${C.blanco};border:1px solid ${C.r100};border-radius:26px;box-shadow:0 10px 26px -18px rgba(147,97,93,.6);padding:${ctx.wide ? 20 : 16}px;display:flex;flex-direction:column;gap:14px;box-sizing:border-box;${style}`, 'data-c': 'panel' }, R(kids, ctx));
-const search = (placeholder, o = {}) => (ctx) => h('div', ctx.wide ? 'display:flex' : 'display:flex;flex-direction:column', h('label', { style: `display:flex;align-items:center;gap:10px;${ctx.wide ? `flex:1;min-width:280px;max-width:${o.w || 420}px;` : ''}min-height:48px;padding:0 16px;box-sizing:border-box;border-radius:${RADIO.celda}px;background:${C.blanco};border:1px solid ${C.r400}`, 'data-c': 'campo' }, icon('search', 18), tx('compacto', o.value || placeholder, 'flex:1'), o.value && icon('x', 18)));
+// The selector has no outline on the ground (as in the apps); on a white panel it takes the box line, or its track could not be seen.
+const enPanel = (html) => (MARCA ? html.replace(/--riel:1;/g, '--riel:2;') : html);
+const panel = (kids, style = '') => (ctx) => h('section', { style: `background:${C.blanco};border:1px solid ${C.r100};border-radius:${MARCA ? 20 : 26}px;box-shadow:0 10px 26px -18px rgba(147,97,93,.6);padding:${ctx.wide ? 20 : 16}px;display:flex;flex-direction:column;gap:14px;box-sizing:border-box;${style}`, 'data-c': 'panel' }, enPanel(R(kids, ctx)));
+const search = (placeholder, o = {}) => (ctx) => h('div', ctx.wide ? 'display:flex' : 'display:flex;flex-direction:column', h('label', { style: `display:flex;align-items:center;gap:10px;${ctx.wide ? `flex:1;min-width:280px;max-width:${o.w || 420}px;` : ''}min-height:48px;padding:0 16px;box-sizing:border-box;border-radius:${RADIO.celda}px;background:${C.blanco};border:1px solid ${MARCA ? C.plomo : C.r400}`, 'data-c': 'campo' }, icon('search', 18), tx(MARCA ? (o.value ? 'cuerpo' : 'ejemplo') : 'compacto', o.value || placeholder, 'flex:1'), o.value && icon('x', 18)));
 const filters = (list, on = 0) => (ctx) => P.chips(list, on, ctx.wide);
 const pager = (text, o = {}) => (ctx) => h('div', 'display:flex;align-items:center;gap:10px;flex-wrap:wrap', tx('secundario', text, 'flex:1'), (ctx.wide || o.prev) && P.smallBtn('Anterior'), P.smallBtn('Siguiente'));
 // table({ cols:[{ label, w, align, sorted:'asc'|'desc' }], rows:[[cell markup…]], phone:(i)=>row spec, sel }) — laptop only; rows on the phone.
@@ -105,9 +111,9 @@ const table = (o) => (ctx) => {
   if (!ctx.wide || o.asRows) return P.rows(o.rows.map((r, i) => (o.phone ? { ...o.phone(i), sel: ctx.wide && o.sel === i } : r)));
   const tpl = o.cols.map((c) => c.w || 'minmax(0,1fr)').join(' ');
   return P.card([
-    h('div', { style: `display:grid;grid-template-columns:${tpl};gap:12px;padding:0 16px;min-height:44px;align-items:center;border-bottom:1px solid ${C.r200}`, role: 'row' }, o.cols.map((c) => h(c.sorted || c.sortable !== false ? 'a' : 'span', { style: `display:inline-flex;align-items:center;gap:4px;min-height:44px;color:${C.r600};text-decoration:none;justify-content:${c.align === 'right' ? 'flex-end' : 'flex-start'}`, href: '#', role: 'columnheader', 'aria-sort': c.sorted === 'asc' ? 'ascending' : c.sorted === 'desc' ? 'descending' : undefined },
-      tx('etiqueta', c.label, 'font-size:11px'), c.sorted ? icon(c.sorted === 'asc' ? 'down' : 'down', 14, 'currentColor', c.sorted === 'asc' ? 'transform:rotate(180deg)' : '') : c.sortable !== false && icon('sort', 14, C.r400)))),
-    o.rows.map((r, i) => h('div', { style: `display:grid;grid-template-columns:${tpl};gap:12px;padding:10px 16px;min-height:52px;align-items:center;${i ? `border-top:1px solid ${C.r100};` : ''}${o.sel === i ? `background:${C.r600};color:${C.blanco};` : ''}`, role: 'row', 'data-sel': o.sel === i ? '1' : undefined }, o.tableRow ? o.tableRow(i, o.sel === i) : r)),
+    h('div', { style: `display:grid;grid-template-columns:${tpl};gap:${MARCA && o.gap ? o.gap : 12}px;padding:0 16px;min-height:44px;align-items:center;border-bottom:1px solid ${C.r200}`, role: 'row' }, o.cols.map((c) => h(c.sorted || c.sortable !== false ? 'a' : 'span', { style: `display:inline-flex;align-items:center;gap:4px;min-height:44px;color:${C.r600};text-decoration:none;justify-content:${c.align === 'right' ? 'flex-end' : 'flex-start'}`, href: '#', role: 'columnheader', 'aria-sort': c.sorted === 'asc' ? 'ascending' : c.sorted === 'desc' ? 'descending' : undefined },
+      tx(MARCA ? 'columna' : 'etiqueta', c.label, MARCA ? '' : 'font-size:11px'), c.sorted ? icon(c.sorted === 'asc' ? 'down' : 'down', 14, 'currentColor', c.sorted === 'asc' ? 'transform:rotate(180deg)' : '') : c.sortable !== false && icon('sort', 14, MARCA ? 'currentColor' : C.r400)))),
+    o.rows.map((r, i) => h('div', { style: `display:grid;grid-template-columns:${tpl};gap:${MARCA && o.gap ? o.gap : 12}px;padding:10px 16px;min-height:52px;align-items:center;${i ? `border-top:1px solid ${C.r100};` : ''}${o.sel === i ? `background:${C.r600};color:${C.blanco};${MARCA ? 'border-radius:16px;margin:4px;padding:10px 12px;border-top:0;' : ''}` : ''}`, role: 'row', 'data-sel': o.sel === i ? '1' : undefined }, o.tableRow ? o.tableRow(i, o.sel === i) : r)),
   ], 'overflow:hidden', { 'data-c': 'tabla', role: 'table' });
 };
 const cell = (text, style = 'compacto', extra = '') => tx(style, text, extra);
@@ -125,41 +131,48 @@ const error = (o) => S.error({ icon: 'wifi', retry: 'Reintentar', ...o });
 
 // --- overlays -----------------------------------------------------------------------------------------------------------------------
 const VELO = 'position:absolute;inset:0;background:rgba(147,97,93,.5)';
+// P5, option A: a confirmation closes with ×, so its «Volver» / «Cancelar» is not drawn in the Brand Book look.
+const CIERRA = /^(Volver|Cancelar)$|>(?:Volver|Cancelar)<\/span><\/a>$/;
+const unaAccion = (list) => (MARCA ? [list].flat(9).filter((a) => a && !CIERRA.test(a.label || (typeof a === 'string' ? a : ''))) : list);
 // A confirmation: a centred dialog on the laptop, a bottom sheet on the phone. Actions are given as act()/linkBtn() blocks.
-const dialog = (o) => (ctx) => (ctx.wide
+const dialog = (o0) => (ctx) => { const o = { ...o0, actions: unaAccion(o0.actions) }; return (ctx.wide
   ? [h('div', { style: VELO, 'data-c': 'velo' }), h('div', 'position:absolute;left:0;right:0;top:140px;display:flex;justify-content:center;padding:0 24px',
-    h('div', { style: `width:${o.w || 480}px;background:${C.blanco};border-radius:${RADIO.principal}px;padding:24px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px;color:${C.r600};box-shadow:${SOMBRA.flotante}`, 'data-c': 'dialogo', role: 'alertdialog', 'aria-label': o.title },
+    h('div', { style: `width:${o.w || 480}px;background:${C.blanco};border-radius:${RADIO.principal}px;padding:24px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px;color:${C.r600};box-shadow:${SOMBRA.flotante}${MARCA ? ';position:relative' : ''}`, 'data-c': 'dialogo', role: 'alertdialog', 'aria-label': o.title },
+      MARCA && S.equis(o.closeHref, 'top:12px;right:12px;'),
       o.icon && h('span', `width:52px;height:52px;border-radius:26px;background:${C.r100};display:inline-flex;align-items:center;justify-content:center`, icon(o.icon, 26)),
-      tx('titulo-bloque', o.title), o.text && tx('cuerpo', o.text), R(o.body || [], ctx), h('div', 'display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px', R(o.actions, ctx))))]
-  : S.sheet({ title: o.title, text: o.text, icon: o.icon, body: R(o.body || [], ctx), actions: R(o.actions, { wide: false }) }));
+      tx('titulo-bloque', o.title, MARCA ? 'padding-right:40px' : ''), o.text && tx('cuerpo', o.text), P.cerrar(R(o.body || [], ctx)), h('div', 'display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px', R(o.actions, ctx))))]
+  : S.sheet({ title: o.title, text: o.text, icon: o.icon, body: R(o.body || [], ctx), actions: R(o.actions, { wide: false }), closeHref: o.closeHref })); };
 // A side panel that opens over the page on the laptop (forms: new class, edit plan…); a full screen on the phone.
 const drawer = (o) => (ctx) => (ctx.wide
-  ? [h('div', { style: VELO, 'data-c': 'velo' }), h('aside', { style: `position:absolute;top:16px;right:16px;bottom:16px;width:${o.w || 520}px;background:${C.blanco};border-radius:26px;box-shadow:${SOMBRA.flotante};padding:24px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px;overflow:hidden;color:${C.r600}`, 'data-c': 'panel-lateral', role: 'dialog', 'aria-label': o.title },
-    h('div', 'display:flex;align-items:center;gap:10px', h('div', 'flex:1;display:flex;flex-direction:column;gap:4px', o.ey && tx('etiqueta', o.ey), tx('titulo-bloque', o.title), o.sub && tx('secundario', o.sub)), h('a', { style: `width:44px;height:44px;border-radius:22px;display:inline-flex;align-items:center;justify-content:center;color:${C.r600}`, href: '#', 'aria-label': 'Cerrar' }, icon('x', 20))),
-    R(o.body, ctx))]
+  ? [h('div', { style: VELO, 'data-c': 'velo' }), h('aside', { style: `position:absolute;top:16px;right:16px;bottom:16px;width:${o.w || 520}px;background:${C.blanco};border-radius:${MARCA ? 20 : 26}px;box-shadow:${SOMBRA.flotante};padding:24px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px;overflow:hidden;color:${C.r600}`, 'data-c': 'panel-lateral', role: 'dialog', 'aria-label': o.title },
+    h('div', 'display:flex;align-items:center;gap:10px', h('div', 'flex:1;display:flex;flex-direction:column;gap:4px', o.ey && tx('etiqueta', o.ey), tx('titulo-bloque', o.title), o.sub && tx('secundario', o.sub)), h('a', { style: `width:44px;height:44px;border-radius:22px;display:inline-flex;align-items:center;justify-content:center;color:${MARCA ? 'rgba(74,74,74,.7)' : C.r600}`, href: '#', 'aria-label': 'Cerrar' }, icon('x', 20))),
+    P.cerrar(enPanel(R(o.body, ctx))))]
   : null);
 const toast = (text, o = {}) => (ctx) => (ctx.wide
   ? h('div', { style: `position:absolute;right:40px;bottom:32px;width:420px;display:flex;align-items:center;gap:10px;padding:14px 16px;border-radius:${RADIO.boton}px;background:${C.r600};color:${C.blanco};box-shadow:0 10px 22px -12px rgba(147,97,93,.8)`, 'data-c': 'aviso-breve', role: 'status' }, icon(o.icon || 'check', 18), tx('compacto-600', text, 'flex:1;min-width:0'), o.action && tx('enlace', o.action))
   : S.toast(text, { bottom: o.tabs === false ? 34 : 104, ...o }));
 
 // --- the two frames -----------------------------------------------------------------------------------------------------------------
-const HEIGHTS = (() => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, 'heights.json'), 'utf8')); } catch { return {}; } })();
+const HEIGHTS = (() => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, MARCA ? 'heights-marca.json' : 'heights.json'), 'utf8')); } catch { return {}; } })();
 const WTABS = [['home', 'Inicio', 'inicio'], ['clock', 'Horario', 'horario'], ['users', 'Clientas', 'clientas'], ['money', 'Pagos', 'pagos'], ['more', 'Más', 'mas']];
 // The Coordinator never opens money pages (ADR-0102): her fourth tab is Comentarios.
 const WTABS_COORD = [WTABS[0], WTABS[1], WTABS[2], ['chat', 'Comentarios', 'comentarios'], WTABS[4]];
 const TAB_OF = { Inicio: 0, Horario: 1, Clientas: 2, Dinero: 3 };
+// P3, option A: the branch drawing only on Inicio and the access pages.
+const RAMA = MARCA ? ';filter:url(#rama-propuesta)' : '';
+const conRama = (o) => !MARCA || o.bare || o.group === 'Inicio';
 const laptopFrame = (o, hh) => h('div', { style: `width:1440px;height:${hh}px;position:relative;overflow:hidden;${ground(1440, Math.min(hh, 1100))}font-family:'Work Sans',sans-serif;color:${C.r600}`, 'data-c': 'pantalla', 'data-superficie': 'web' },
-  h('img', { src: 'ill/rama.png', alt: '', style: 'position:absolute;right:-24px;top:58px;width:150px;opacity:.9;pointer-events:none' }),
+  conRama(o) && h('img', { src: 'ill/rama.png', alt: '', style: `position:absolute;right:-24px;top:58px;width:150px;opacity:.9;pointer-events:none${RAMA}` }),
   o.bare ? h('div', 'position:relative;min-height:100%;box-sizing:border-box;display:flex;flex-direction:column', o.body)
     : h('div', 'position:relative;display:flex;gap:28px;padding:16px 40px 32px 16px;box-sizing:border-box;min-height:100%', sidebar(o.group, o.page, o.role),
-      h('main', 'flex:1;min-width:0;display:flex;flex-direction:column;gap:20px;padding-top:6px', topbar(o.branch), o.body)),
+      h('main', 'flex:1;min-width:0;display:flex;flex-direction:column;gap:20px;padding-top:6px', topbar(o.branch), P.cerrar(R(o.body, ctxOf(true))))),
   o.over && h('div', 'position:absolute;inset:0;z-index:5', o.over));
 const phoneBar = (o = {}) => h('div', 'display:flex;align-items:center;gap:10px;min-height:44px', tx('titulo-lista', 'Emma Pilates Studio', 'flex:1'),
-  o.branch !== false && h('a', { style: `height:44px;padding:0 12px;border-radius:22px;background:${C.blanco};box-shadow:${SOMBRA.disco};display:inline-flex;align-items:center;gap:6px;color:${C.r600};text-decoration:none`, href: '#', 'aria-label': 'Sucursal' }, icon('pin', 16), tx('pastilla', o.short || 'Achumani')),
-  h('a', { style: `width:44px;height:44px;border-radius:22px;background:${C.blanco};box-shadow:${SOMBRA.disco};display:inline-flex;align-items:center;justify-content:center;color:${C.r600}`, href: 'RW-marco-buscar-cel.dc.html', 'aria-label': 'Buscar una clienta' }, icon('search', 20)));
+  o.branch !== false && h('a', { style: `height:44px;padding:0 12px;border-radius:22px;background:${C.blanco};${MARCA ? `border:1px solid ${C.r400};box-sizing:border-box` : `box-shadow:${SOMBRA.disco}`};display:inline-flex;align-items:center;gap:6px;color:${C.r600};text-decoration:none`, href: '#', 'aria-label': 'Sucursal' }, icon('pin', 16), tx('pastilla', o.short || 'Achumani')),
+  h('a', { style: `width:44px;height:44px;border-radius:22px;background:${C.blanco};${MARCA ? `border:1px solid ${C.r400};box-sizing:border-box` : `box-shadow:${SOMBRA.disco}`};display:inline-flex;align-items:center;justify-content:center;color:${C.r600}`, href: 'RW-marco-buscar-cel.dc.html', 'aria-label': 'Buscar una clienta' }, icon('search', 20)));
 const phoneFrame = (o, hh) => h('div', { style: `width:390px;height:${hh}px;position:relative;overflow:hidden;${ground(390, Math.min(hh, 1000))}font-family:'Work Sans',sans-serif;color:${C.r600}`, 'data-c': 'pantalla', 'data-superficie': 'celular' },
-  h('img', { src: 'ill/rama.png', alt: '', style: 'position:absolute;right:-20px;top:30px;width:112px;opacity:.9;pointer-events:none' }),
-  h('div', `position:relative;box-sizing:border-box;min-height:100%;padding:22px 16px ${o.tab === false ? 34 : 132}px;display:flex;flex-direction:column;gap:12px`, o.body),
+  conRama(o) && h('img', { src: 'ill/rama.png', alt: '', style: `position:absolute;right:-20px;top:30px;width:112px;opacity:.9;pointer-events:none${RAMA}` }),
+  h('div', `position:relative;box-sizing:border-box;min-height:100%;padding:22px 16px ${o.tab === false ? 34 : 132}px;display:flex;flex-direction:column;gap:12px`, P.abrir(R(o.body, ctxOf(false)))),
   o.tab !== false && P.tabBar((o.role === 'coord' ? WTABS_COORD : WTABS).map(([ic, l, k]) => [ic, l, k === 'mas' ? 'RW-marco-menu-cel.dc.html' : cel(LINK[k])]), o.tab),
   o.over && h('div', 'position:absolute;inset:0;z-index:5', o.over));
 
@@ -193,11 +206,11 @@ const page = (o) => {
     const file = `${o.id}-cel.dc.html`;
     const hh = (o.phoneFixed ?? o.fixed) ? 844 : HEIGHTS[file] || 1400;
     out.push({ file, title: `${o.title} · celular`, w: 390, h: hh, section: o.section, lot: o.lot, covers: o.phoneCovers, replaces: o.phoneReplaces,
-      html: phoneFrame({ tab: o.bare ? false : tab, role: o.role, body, over: o.over && R(o.over, ctx) }, hh) });
+      html: phoneFrame({ tab: o.bare ? false : tab, role: o.role, group: o.group, bare: o.bare, body, over: o.over && R(o.over, ctx) }, hh) });
   }
   return out;
 };
 
 module.exports = [];
-Object.assign(module.exports, { B, P, S, C, SOMBRA, RADIO, T, h, tx, icon, esc, R, NAV, LINK, cel, BADGES, sidebar, topbar, phoneBar, head, back, act, acts, linkBtn, h2, views, panel, search, filters, pager,
+Object.assign(module.exports, { MARCA, repite, unaAccion, B, P, S, C, SOMBRA, RADIO, T, h, tx, icon, esc, R, NAV, LINK, cel, BADGES, sidebar, topbar, phoneBar, head, back, act, acts, linkBtn, h2, views, panel, search, filters, pager,
   table, cell, cell2, person, skelList, skelTiles, skelPanel, skelHead, empty, error, dialog, drawer, toast, page, laptopFrame, phoneFrame });

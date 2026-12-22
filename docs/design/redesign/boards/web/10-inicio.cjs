@@ -1,7 +1,7 @@
 // Batch 11 · Inicio (apps/admin-web/src/home/): the administrator's day and the coordinator's, with every state of its cards.
 const W = require('./00-piezas.cjs');
 const M = require('./01-muestra.cjs');
-const { P, S, C, h, tx, icon, page, h2, LINK, cel } = W;
+const { MARCA, P, S, C, h, tx, icon, page, h2, LINK, cel } = W;
 
 const SECTION = 'Inicio';
 const cv = (...n) => n.map((x) => `W-A-${x}`);
@@ -26,14 +26,14 @@ const failLine = (text) => h('div', { style: `display:flex;align-items:flex-star
 // «Cobrado hoy»: the day's confirmed money by method; a QR still to review is said apart, it does not count yet.
 const cobrado = (o = {}) => (ctx) => P.card([cardHead('money', 'Cobrado hoy'),
   o.error ? failLine('No pudimos cargar lo cobrado.') : o.cardLoading ? [tx('compacto', 'Cargando lo cobrado…'), S.bone('50%', 34, 8), S.bone('80%', 12)] : [tx('cifra-grande', o.total || 'Bs 1.199', 'margin-top:4px'), lines([['Efectivo', o.cash || 'Bs 697'], ['QR', o.qr || 'Bs 502']]), o.pendingQr && P.note('clock', o.pendingQr)],
-  W.linkBtn('Ver pagos', { href: href(ctx, 'pagos') })], 'display:flex;flex-direction:column;gap:6px;padding:18px 18px 8px');
+  MARCA && ctx.wide && h('span', 'flex:1'), W.linkBtn('Ver pagos', { href: href(ctx, 'pagos') })], 'display:flex;flex-direction:column;gap:6px;padding:18px 18px 8px');
 // The coordinator's «Clientas»: counts only (ADR-0102).
 const clientas = (o = {}) => (ctx) => P.card([cardHead('users', 'Clientas'),
   o.error ? failLine('No pudimos cargar las clientas.') : o.cardLoading ? [tx('compacto', 'Cargando las clientas…'), S.bone('80%', 34, 8)] : h('div', 'display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px', [['41', 'activas'], ['3', 'nuevas este mes'], ['86 %', 'renovación']].map(([n, l]) => h('div', 'display:flex;flex-direction:column;gap:2px', tx('cifra', n), tx('secundario', l)))),
   W.linkBtn('Ver clientas', { href: href(ctx, 'clientas') })], 'display:flex;flex-direction:column;gap:8px;padding:18px 18px 8px');
 const hoy = (o = {}) => (ctx) => (o.none
-  ? P.hero({ ey: 'Hoy', title: 'Sin clases hoy.', lines: [['pin', 'Sucursal Achumani']], fig: 'side_w.png', figO: ctx.wide ? { w: 300, bottom: 20, right: 0 } : { w: 170, bottom: 50, right: -18 }, link: 'Ver horario', linkHref: href(ctx, 'horario'), textW: ctx.wide ? 420 : 220 })
-  : P.hero({ ey: 'Hoy · 4 clases', title: '22 reservas', lines: [['users', '73 % de ocupación'], ['clock', 'De 07:00 a 20:00']], fig: 'reformer_w.png', figO: ctx.wide ? { w: 330, bottom: 40, right: 0 } : { w: 180, bottom: 56, right: -18 }, link: 'Ver horario', linkHref: href(ctx, 'horario'), textW: ctx.wide ? 420 : 220 }));
+  ? P.hero({ ey: 'Hoy', title: 'Sin clases hoy.', lines: [['pin', 'Sucursal Achumani']], fig: 'side_w.png', figO: ctx.wide ? { w: 300, bottom: 66, right: 0 } : { w: 170, bottom: 50, right: -18 }, link: 'Ver horario', linkHref: href(ctx, 'horario'), textW: ctx.wide ? 420 : 220 })
+  : P.hero({ ey: 'Hoy · 4 clases', title: '22 reservas', lines: [['users', '73 % de ocupación'], ['clock', 'De 07:00 a 20:00']], fig: 'reformer_w.png', figO: ctx.wide ? { w: 330, bottom: MARCA ? 66 : 76, right: 0 } : { w: 180, bottom: 56, right: -18 }, foot: true, link: 'Ver horario', linkHref: href(ctx, 'horario'), textW: ctx.wide ? 420 : 220 }));
 const RECOS = [
   { t: 'Revisa el horario de Daniela Ortiz', s: '6 días de la semana: lunes, martes, miércoles, jueves, viernes y sábado', a: 'Ver horario', k: 'horario' },
   { t: 'Contacta a 3 clientas con plan vigente que no reservaron', s: 'Carla Mendoza, Rocío Vargas y Sofía Guzmán', a: 'Ver clientas', k: 'clientas' },
