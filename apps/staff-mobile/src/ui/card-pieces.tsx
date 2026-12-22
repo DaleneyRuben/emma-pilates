@@ -1,6 +1,7 @@
 import {
   colors,
   Glyph,
+  joinedCard,
   radii,
   type GlyphName,
   SectionTitle,
@@ -38,12 +39,15 @@ export function CardLabel({ children, end }: { children: string; end?: string })
  */
 export function RowCard({
   children,
+  joined = false,
   label,
   labelEnd,
   style,
   testID,
 }: {
   children: ReactNode;
+  /** Right under another block of rows on a `bodyScroll`: one line between the two (344u). */
+  joined?: boolean;
   label?: string;
   labelEnd?: string;
   style?: StyleProp<ViewStyle>;
@@ -54,7 +58,7 @@ export function RowCard({
   // empty white card under the title (walk of #437).
   const card =
     rows.length === 0 ? null : (
-      <View style={[styles.card, style]} testID={testID}>
+      <View style={[styles.card, joined && joinedCard(), style]} testID={testID}>
         {rows.map((row, index) => (
           <Fragment key={row.key ?? index}>
             {index === 0 ? null : <View style={styles.hairline} testID="row-card-hairline" />}
@@ -188,8 +192,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.mdLg,
   },
-  // List row §4 (E-H01, E-K01): rosa 100 rules inset 12 from the card's sides.
-  hairline: { backgroundColor: colors.hairline, height: 1, marginHorizontal: spacing.md },
+  hairline: { backgroundColor: colors.hairline, height: 1 },
   label: { flex: 1 },
   labelRow: { alignItems: "center", flexDirection: "row", gap: spacing.md },
   note: {

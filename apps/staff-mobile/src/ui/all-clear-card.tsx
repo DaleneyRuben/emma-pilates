@@ -22,7 +22,7 @@ export function AllClearCard({
         <Text variant="titulo-fila">Todo al día</Text>
         <Text variant="secundario">{message}</Text>
       </View>
-      {onPress === undefined ? null : <Chevron size={16} strokeWidth={1.5} tone="muted" />}
+      {onPress === undefined ? null : <Chevron flush size={16} strokeWidth={1.5} tone="muted" />}
     </>
   );
   if (onPress === undefined) {
@@ -56,7 +56,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     flexDirection: "row",
     gap: spacing.md,
-    paddingHorizontal: spacing.lg,
     paddingVertical: spacing.mdLg,
   },
   pressed: { opacity: 0.7 },

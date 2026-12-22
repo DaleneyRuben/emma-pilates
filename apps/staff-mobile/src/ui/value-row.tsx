@@ -39,7 +39,7 @@ export function ValueRow({
 }
 
 const styles = StyleSheet.create({
-  compact: { minHeight: 44, paddingHorizontal: spacing.mdLg },
+  compact: { minHeight: 44 },
   label: { flexShrink: 1 },
   row: {
     alignItems: "center",
@@ -47,7 +47,6 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     justifyContent: "space-between",
     minHeight: 52,
-    paddingHorizontal: spacing.lg,
     paddingVertical: spacing.sm,
   },
   value: { textAlign: "right" },

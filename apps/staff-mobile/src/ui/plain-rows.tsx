@@ -109,7 +109,7 @@ export function PlainRow({
       {/* Board E-F06 (audit E24): the unread dot sits by the chevron. */}
       {dot === true ? <View style={styles.dot} testID="notification-unread-dot" /> : null}
       {chevron === "none" || onPress === undefined ? null : (
-        <Chevron direction={chevron} size={16} strokeWidth={1.5} tone="quiet" />
+        <Chevron direction={chevron} flush size={16} strokeWidth={1.5} tone="quiet" />
       )}
     </>
   );
@@ -148,7 +148,7 @@ export function PlainRow({
  * Audit SE-08 (E-F06b): an opened group's notices start under the group label,
  * past the side padding, the 40 pt notice disc and the gap.
  */
-export const rowIndent = spacing.lg + 40 + spacing.md;
+export const rowIndent = 40 + spacing.md;
 
 const styles = StyleSheet.create({
   body: { flex: 1, gap: spacing.xxs },
@@ -170,7 +170,7 @@ const styles = StyleSheet.create({
   discUnread: { backgroundColor: colors.primary },
   group: { ...surfaces.card, overflow: "hidden" },
   // Audit SE-07 (E-F06, E-C08): the rule between rows is inset from the card's sides.
-  hairline: { backgroundColor: colors.hairline, height: 1, marginHorizontal: spacing.mdLg },
+  hairline: { backgroundColor: colors.hairline, height: 1 },
   indent: { paddingLeft: rowIndent },
   pressed: { opacity: 0.7 },
   // Audit E14 (kit `row`): the value and chevron sit in the row's middle,
@@ -180,7 +180,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: spacing.md,
     minHeight: 52,
-    paddingHorizontal: spacing.lg,
     paddingVertical: spacing.mdLg,
   },
 });

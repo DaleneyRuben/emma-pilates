@@ -69,7 +69,7 @@ export function BranchField({
       testID="branch-field"
     >
       {line}
-      <Chevron size={14} strokeWidth={1.5} tone="muted" />
+      <Chevron flush size={14} strokeWidth={1.5} tone="muted" />
     </Pressable>
   );
 }

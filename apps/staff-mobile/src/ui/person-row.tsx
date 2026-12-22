@@ -142,7 +142,7 @@ export function PersonRow({
       )}
       {/* The open row needs no way in: its panel already shows it. */}
       {onPress === undefined || selected ? null : (
-        <Chevron size={16} strokeWidth={1.5} tone="muted" />
+        <Chevron flush size={16} strokeWidth={1.5} tone="muted" />
       )}
     </>
   );
@@ -214,8 +214,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: spacing.md,
     minHeight: 64,
-    paddingHorizontal: spacing.lg,
     paddingVertical: spacing.sm,
   },
-  selected: { borderRadius: radii.card },
+  selected: { borderRadius: radii.card, paddingHorizontal: spacing.lg },
 });

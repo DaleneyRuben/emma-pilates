@@ -34,7 +34,7 @@ export function MistakeRow({ onPress, testID }: { onPress: () => void; testID?: 
         </Text>
         <View style={styles.action}>
           <Text variant="compacto-600">{action}</Text>
-          <Chevron size={18} strokeWidth={1.8} />
+          <Chevron flush size={18} strokeWidth={1.8} />
         </View>
       </Pressable>
     </>
@@ -85,7 +85,7 @@ export function MistakeReported({
 
 const styles = StyleSheet.create({
   action: { alignItems: "center", flexDirection: "row", gap: spacing.xxs },
-  hairline: { backgroundColor: colors.hairline, height: 1, marginHorizontal: spacing.mdLg },
+  hairline: { backgroundColor: colors.hairline, height: 1 },
   notice: {
     alignItems: "flex-start",
     backgroundColor: colors.background,
@@ -106,7 +106,6 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     justifyContent: "space-between",
     minHeight: 44,
-    paddingHorizontal: spacing.mdLg,
     paddingVertical: spacing.smLg,
   },
 });
