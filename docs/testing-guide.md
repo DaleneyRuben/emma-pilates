@@ -15424,7 +15424,9 @@ C. **Clientas › Todas.** The subtitle leaves out what is zero («ninguna con p
 D. **The file.**
    - From 1280 px it opens in a column beside the list: the list turns into rows, hers is filled, and the list still scrolls, searches and opens another Client. **×** or Esc closes it and the focus returns to her row. Esc in a dialog opened from the file closes only the dialog.
    - From 1024 to 1279 px it is a panel over the page. On a phone it is its own screen with «Volver a Clientas».
-   - Resumen: Contacto, Plan (a ring with the classes left), Referidos, ¿Cómo nos conociste? (**Corregir** beside its title), and **Acciones** with **Devolver una clase**, **Editar perfil** and **Cerrar cuenta**. The Coordinator sees only **Editar perfil**.
+   - The line under her name has her Fundadora number, when she has one: «Fundadora n.º 3 · clienta desde …».
+   - Resumen: Contacto, Plan (a ring with the classes left), **Próxima clase**, Referidos, ¿Cómo nos conociste? (**Corregir** beside its title), and **Acciones** with **Devolver una clase**, **Editar perfil** and **Cerrar cuenta**. The Coordinator sees only **Editar perfil**.
+   - **Próxima clase** is the first class she has booked, not a waitlist place, and opens **Reservas**. With none it says «No tiene clases reservadas.»; without an active Plan the block is not there.
    - **Editar perfil** puts the form where Contacto was, with the focus on Nombre; its **×** leaves without saving.
    - Pending, bounced and deactivated accounts say so in a box over the tabs.
 E. **Cuenta cerrada.** Each former Client keeps **Dejar de enviar**; the confirmation is one paragraph.

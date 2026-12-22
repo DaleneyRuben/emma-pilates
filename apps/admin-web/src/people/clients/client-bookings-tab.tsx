@@ -1,46 +1,11 @@
-import { formatListDate } from "@pilates/api-contracts";
 import { useQuery } from "@tanstack/react-query";
-import type { ReactNode } from "react";
-import { ClassDrawing } from "../../components/ui/class-drawing";
 import { StatusPill } from "../../components/ui/status-pill";
-import { boliviaParts } from "../../lib/bolivia-time";
 import {
   clientBookingsQueryOptions,
   clientHistoryQueryOptions,
 } from "./client-file-queries";
-import { ClientFileItem, ClientFileSection } from "./client-file-list";
-
-function ClassItem({
-  item,
-  status,
-}: {
-  item: {
-    classTypeName: string;
-    startsAt: string;
-    trainerName: string;
-    branchName: string;
-  };
-  status?: ReactNode;
-}) {
-  return (
-    <ClientFileItem
-      lead={<ClassDrawing classTypeName={item.classTypeName} />}
-      title={
-        <span className="tipo-hora tabular">
-          {boliviaParts(item.startsAt).time}
-        </span>
-      }
-      aside={status}
-    >
-      <span className="tipo-compacto-500">
-        {item.classTypeName} · {formatListDate(item.startsAt)}
-      </span>
-      <span className="tipo-secundario">
-        {item.trainerName} · Sucursal {item.branchName}
-      </span>
-    </ClientFileItem>
-  );
-}
+import { ClassItem } from "./client-class-item";
+import { ClientFileSection } from "./client-file-list";
 
 // P03 Reservas: her coming classes (the waitlist marked) and the classes
 // that passed, with whether she came. Booking her into a class stays on

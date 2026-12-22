@@ -6,7 +6,7 @@ import {
 } from "@pilates/api-contracts";
 import { ClientCounts } from "./client-counts";
 import { useQuery } from "@tanstack/react-query";
-import { Download } from "lucide-react";
+import { Download } from "../../components/ui/icons";
 import { useState, type ReactNode } from "react";
 import { CatalogPage } from "../../catalog/catalog-page";
 import { ClientPhoto } from "../../components/client-photo";
@@ -101,8 +101,12 @@ const emptyChip: Record<Exclude<ClientFilter, "closed">, string> = {
   presale: "Ninguna clienta pidió aviso de la preventa.",
 };
 
-const since = (client: AdminClientDto) =>
-  `Clienta desde ${formatListDate(client.clientSince)}`;
+const since = (client: AdminClientDto) => {
+  const day = formatListDate(client.clientSince);
+  return client.founderNumber === null
+    ? `Clienta desde ${day}`
+    : `Fundadora n.º ${client.founderNumber} · clienta desde ${day}`;
+};
 
 function EmptyDirectory({
   searching,
@@ -204,7 +208,7 @@ export function ClientsPage({
     </Button>
   );
   const filter: ReactNode = (
-    <div className="flex flex-col gap-3 md:gap-4">
+    <div className="flex flex-col gap-3 md:gap-5">
       {query.data === undefined || studio === 0 ? null : (
         <ClientCounts page={query.data} />
       )}

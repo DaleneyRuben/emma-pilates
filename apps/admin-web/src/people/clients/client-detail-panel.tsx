@@ -1,6 +1,6 @@
 import type { AdminClientDetailDto } from "@pilates/api-contracts";
 import { useQuery } from "@tanstack/react-query";
-import { Pencil } from "lucide-react";
+import { Pencil } from "../../components/ui/icons";
 import { useId, useState } from "react";
 import { isApiError } from "../../api/problem";
 import {
@@ -19,6 +19,7 @@ import { ClientBookingsTab } from "./client-bookings-tab";
 import { clientDetailQueryOptions } from "./client-detail-query";
 import { ClientEvaluationsTab } from "./client-evaluations-tab";
 import { ClientFileTabs, type ClientFileTab } from "./client-file-tabs";
+import { ClientNextClass } from "./client-next-class";
 import { ClientPaymentsTab } from "./client-payments-tab";
 import { ClientPendingActivation } from "./client-pending-activation";
 import { ClientPhone } from "./client-phone";
@@ -67,6 +68,7 @@ function ClientSummary({
   editing,
   onEditing,
   onSaved,
+  onBookings,
   onClosed,
 }: {
   client: AdminClientDetailDto;
@@ -74,6 +76,7 @@ function ClientSummary({
   editing: boolean;
   onEditing: (editing: boolean) => void;
   onSaved: () => void;
+  onBookings: () => void;
   onClosed: (notice: string) => void;
 }) {
   return (
@@ -95,6 +98,9 @@ function ClientSummary({
         </SummaryBlock>
       )}
       <ClientPlanBlock view={client.subscription} />
+      {client.subscription.status === "active" ? (
+        <ClientNextClass clientId={client.id} onOpen={onBookings} />
+      ) : null}
       <SummaryBlock title="Referidos">
         <SummaryRow label="Clientas referidas" figure>
           {client.referredClientCount === 0
@@ -162,7 +168,7 @@ export function ClientDetailPanel({
       <div
         role="tabpanel"
         id={`${panelBase}-${tab}`}
-        className="flex flex-col gap-3.5"
+        className="flex flex-col gap-3 md:gap-3.5"
       >
         {tab === "reservas" ? (
           <ClientBookingsTab clientId={clientId} />
@@ -198,6 +204,7 @@ export function ClientDetailPanel({
               setEditing(false);
               setSaved(true);
             }}
+            onBookings={() => setTab("reservas")}
             onClosed={onClosed}
           />
         )}
