@@ -5,7 +5,7 @@ import { StyleSheet, View } from "react-native";
 
 import { evaluationDayAndTime } from "./evaluation-format";
 
-/** «Anteriores» as one white card of rows, at the foot of C13 (follow-up 264). */
+/** «Anteriores» as rows between lines, flush with them, at the foot of C13 (follow-up 264). */
 export function PastEvaluations({
   evaluations,
   label,
@@ -40,7 +40,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: spacing.md,
     minHeight: 52,
-    paddingHorizontal: spacing.lg,
     paddingVertical: spacing.mdLg,
   },
   rowLabel: { flex: 1 },

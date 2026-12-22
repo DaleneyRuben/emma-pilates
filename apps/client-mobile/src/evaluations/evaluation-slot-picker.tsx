@@ -29,8 +29,7 @@ export const openDays = (
     }))
     .filter((day) => day.slots.length > 0);
 
-/** C13's Nutritionist on her own white card, when one sees every open slot. */
-/** One Nutritionist holds every open slot, so her card names her. */
+/** One Nutritionist holds every open slot, so her row names her. */
 export function hasSoleNutritionist(days: OpenDay[]): boolean {
   const names = new Set(days.flatMap((day) => day.slots).map((slot) => slot.nutritionistName));
   return names.size === 1;
@@ -49,7 +48,7 @@ export function SoleNutritionist({ days }: { days: OpenDay[] }) {
 
 function NutritionistCard({ branchName, name }: { branchName: string; name: string }) {
   return (
-    <View style={styles.nutritionist}>
+    <View style={styles.nutritionist} testID="evaluation-nutritionist">
       <PersonAvatar name={name} photoUri={null} size={40} />
       <View style={styles.nutritionistText}>
         <Text variant="titulo-fila">{name}</Text>
@@ -192,8 +191,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     flexDirection: "row",
     gap: spacing.md,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.mdLg,
+    paddingVertical: spacing.md,
   },
   nutritionistText: { flex: 1, gap: spacing.xxs },
   // C13's slots: 56 high, white with a 1.5 400 outline, the time in `cifra`.
