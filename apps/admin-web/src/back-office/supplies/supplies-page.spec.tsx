@@ -17,7 +17,7 @@ import {
   server,
   useMockServer,
 } from "../../test/msw";
-import { compactCard } from "../../test/compact-card";
+import { compactCard, findListRow } from "../../test/compact-card";
 import { renderAdmin } from "../../test/render-admin";
 import { signedInHandlers } from "../../test/session-handlers";
 import { useNarrowViewport } from "../../test/viewport";
@@ -220,7 +220,7 @@ describe("AW08 Insumos on a narrow browser", () => {
       supplyTable(() => jsonResponse(supplyPage([paper]))),
     );
     const { user } = renderAdmin("/estudio/insumos");
-    const row = await rowOf("Papel higiénico");
+    const row = await findListRow("Papel higiénico");
     // FIX-088: the phone card, «Stock bajo» on its right.
     expect(compactCard(row)).toMatchObject({
       compact: true,

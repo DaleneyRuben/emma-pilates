@@ -1,16 +1,25 @@
 import type { UseQueryResult } from "@tanstack/react-query";
 import type { ColumnDef } from "@tanstack/react-table";
 import { Plus } from "lucide-react";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { isForbidden } from "../components/page/is-forbidden";
 import { PageHeader } from "../components/page/page-header";
 import { PageNotice } from "../components/page/page-notice";
 import { LoadingNotice, QueryFailure } from "../components/page/query-failure";
+import {
+  DetailColumn,
+  type DetailHead,
+} from "../components/panel/detail-column";
 import { SidePanel } from "../components/panel/side-panel";
 import { DataTable } from "../components/table/data-table";
 import { pageCount, type ListSearch } from "../components/table/pagination";
+import type { RowCard } from "../components/table/list-row";
 import type { RangeLabel } from "../components/table/table-pagination";
 import { Button } from "../components/ui/button";
+import { useMediaQuery } from "../shell/use-media-query";
+
+/** Too narrow for a list with its record beside it, or for a wide table. */
+const tightViewportQuery = "(max-width: 1279px)";
 
 type CatalogPageProps<Row extends { id: string }> = {
   title: string;
@@ -29,6 +38,18 @@ type CatalogPageProps<Row extends { id: string }> = {
   canOpen?: (row: Row) => boolean;
   /** FIX-089 (ListaC): a person list's circle in the phone card. */
   avatar?: (row: Row) => ReactNode;
+  /** FIX-088's row drawn by hand, where the columns would not say it well. */
+  card?: (row: Row, open: (row: Row) => void) => RowCard;
+  /** The table's column widths, as a CSS grid. */
+  template?: string;
+  /**
+   * 345 (P1): the record opens in a column beside the list, which turns into
+   * rows with the open one filled. It needs a wide window; under it the
+   * record opens over the page and the list is already rows.
+   */
+  beside?: boolean;
+  /** What the column says next to the record's name. */
+  detailHead?: (row: Row) => DetailHead;
   filter: ReactNode;
   search: ListSearch;
   onPageChange: (page: number) => void;
@@ -95,6 +116,10 @@ export function CatalogPage<Row extends { id: string }>({
   panelDescription,
   canOpen,
   avatar,
+  card,
+  template,
+  beside = false,
+  detailHead,
   filter,
   search,
   onPageChange,
@@ -118,6 +143,8 @@ export function CatalogPage<Row extends { id: string }>({
     setPanel(next);
   };
   const open = (row?: Row) => show({ kind: "record", row });
+  const roomy = !useMediaQuery(tightViewportQuery);
+  const lastOpened = useRef<string | null>(null);
   const close = () => setPanel({ kind: "closed" });
   const forbidden = isForbidden(query.error);
   const done = (message?: string) => {
@@ -161,6 +188,26 @@ export function CatalogPage<Row extends { id: string }>({
   const waiting =
     query.isPending ||
     (query.isPlaceholderData && query.data.items.length === 0);
+  // The page's own copy of the open row follows an edit of the record.
+  const openRow =
+    panel.kind === "record" && panel.row !== undefined
+      ? (query.data?.items.find((row) => row.id === panel.row?.id) ?? panel.row)
+      : undefined;
+  const column = beside && roomy ? openRow : undefined;
+  // Closing the column gives the focus back to the row it came from.
+  useEffect(() => {
+    if (column !== undefined) {
+      lastOpened.current = column.id;
+    } else if (lastOpened.current !== null) {
+      const id = lastOpened.current;
+      lastOpened.current = null;
+      [...document.querySelectorAll<HTMLElement>("[data-row-id]")]
+        .find((row) => row.dataset.rowId === id)
+        ?.querySelector("button")
+        ?.focus();
+    }
+  }, [column]);
+
   const listing = waiting ? (
     <LoadingNotice>{loadingMessage}</LoadingNotice>
   ) : query.isError ? (
@@ -179,6 +226,11 @@ export function CatalogPage<Row extends { id: string }>({
         onRowClick={renderForm === undefined ? undefined : open}
         canClickRow={canOpen}
         avatar={avatar}
+        card={card === undefined ? undefined : (row) => card(row, open)}
+        template={template}
+        asRows={column !== undefined}
+        rowsQuery={beside ? tightViewportQuery : undefined}
+        selectedId={column?.id}
         pagination={{
           page: search.page,
           pageSize: search.pageSize,
@@ -190,6 +242,15 @@ export function CatalogPage<Row extends { id: string }>({
       {footer}
     </>
   );
+
+  const recordTitle = (row: Row | undefined): string =>
+    panelTitles === undefined
+      ? ""
+      : row === undefined
+        ? panelTitles.create
+        : typeof panelTitles.edit === "string"
+          ? panelTitles.edit
+          : panelTitles.edit(row);
 
   return (
     <article className="flex flex-col gap-5">
@@ -227,7 +288,19 @@ export function CatalogPage<Row extends { id: string }>({
       />
       {filter}
       {notice === null ? null : <PageNotice>{notice}</PageNotice>}
-      {aside === undefined ? (
+      {column !== undefined && renderForm !== undefined ? (
+        <div className="grid grid-cols-[minmax(0,1fr)_460px] items-start gap-5">
+          <div className="flex min-w-0 flex-col gap-5">{listing}</div>
+          <DetailColumn
+            key={column.id}
+            title={recordTitle(column)}
+            head={detailHead?.(column)}
+            onClose={close}
+          >
+            {renderForm(column, done)}
+          </DetailColumn>
+        </div>
+      ) : aside === undefined ? (
         listing
       ) : (
         <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_280px]">
@@ -237,28 +310,20 @@ export function CatalogPage<Row extends { id: string }>({
       )}
       {panelTitles === undefined || renderForm === undefined ? null : (
         <SidePanel
-          open={panel.kind !== "closed"}
+          open={panel.kind !== "closed" && column === undefined}
           onOpenChange={(next) => {
             if (!next) close();
           }}
           title={
-            panel.kind === "action"
-              ? panel.action.label
-              : panel.kind === "closed" || panel.row === undefined
-                ? panelTitles.create
-                : typeof panelTitles.edit === "string"
-                  ? panelTitles.edit
-                  : panelTitles.edit(panel.row)
+            panel.kind === "action" ? panel.action.label : recordTitle(openRow)
           }
           description={
-            panel.kind === "record" && panel.row !== undefined
-              ? panelDescription?.(panel.row)
-              : undefined
+            openRow === undefined ? undefined : panelDescription?.(openRow)
           }
         >
           {panel.kind === "record" ? (
             <div key={panel.row?.id ?? "new"} className="flex flex-1 flex-col">
-              {renderForm(panel.row, done)}
+              {renderForm(openRow, done)}
             </div>
           ) : panel.kind === "action" ? (
             <div key={panel.action.label} className="flex flex-1 flex-col">
@@ -286,7 +351,7 @@ export function RowOpener({
         event.stopPropagation();
         onOpen();
       }}
-      className="rounded-control text-left tipo-titulo-fila text-texto focus-visible:shadow-foco"
+      className="rounded-[6px] text-left tipo-compacto-500 focus-visible:shadow-foco"
     >
       {label}
     </button>

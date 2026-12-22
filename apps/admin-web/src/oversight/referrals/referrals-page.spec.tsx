@@ -190,24 +190,18 @@ describe("AW26 Referidos on a desktop browser", () => {
     server.use(referralTable(() => jsonResponse(referralPage([]))));
     renderAdmin(`${path}?q=rodrigues`);
 
-    const table = await screen.findByRole("table");
     expect(
-      await within(table).findByText("No se encontró ningún referido."),
+      await screen.findByText("No se encontró ningún referido."),
     ).toBeInTheDocument();
     expect(
-      within(table).getByText(
-        "Revisa cómo escribiste el nombre de la clienta.",
-      ),
+      screen.getByText("Revisa cómo escribiste el nombre de la clienta."),
     ).toBeInTheDocument();
     expect(
-      within(table).getByText(
+      screen.getByText(
         "Un referido nace cuando una clienta se registra con el código de otra.",
       ),
     ).toBeInTheDocument();
-    expect(
-      within(table).getByRole("columnheader", { name: "Fecha de registro" }),
-    ).toBeInTheDocument();
-    expect(screen.getByText("Sin resultados")).toBeVisible();
+    expect(screen.queryByRole("table")).not.toBeInTheDocument();
     // FIX-090: an empty list draws no page buttons.
     expect(
       screen.queryByRole("button", { name: "Siguiente" }),

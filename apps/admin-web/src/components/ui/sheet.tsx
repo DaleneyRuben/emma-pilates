@@ -22,7 +22,7 @@ const sheetVariants = cva("fixed z-50 flex flex-col text-texto outline-none", {
         "inset-y-4 right-4 w-[480px] max-w-full rounded-tarjeta bg-superficie",
       bottom:
         "inset-x-0 bottom-0 max-h-[85svh] overflow-y-auto bg-superficie rounded-t-[28px] px-5 pt-2.5 pb-[34px]",
-      full: "inset-0 fondo-marca px-4 pt-[22px] pb-[34px]",
+      full: "inset-0 *:shrink-0 fondo-marca px-4 pt-[22px] pb-[34px]",
     },
   },
   defaultVariants: {

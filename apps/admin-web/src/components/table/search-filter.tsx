@@ -1,4 +1,4 @@
-import { Search } from "lucide-react";
+import { Search, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Input } from "../ui/input";
 
@@ -22,6 +22,7 @@ export function SearchFilter({
   const [shown, setShown] = useState(value);
   const [sent, setSent] = useState(value);
   const latest = useRef(onChange);
+  const input = useRef<HTMLInputElement>(null);
 
   // The address caught up with what this field sent: keep whatever was typed
   // meanwhile. Anything else (back button, a link) came from elsewhere: show it.
@@ -44,24 +45,38 @@ export function SearchFilter({
     return () => clearTimeout(timer);
   }, [text, value]);
 
-  // The native search clear button paints outside the closed palette, so
-  // it is hidden; clearing the text does the same.
+  // The browser's own clear button paints outside the palette, so ours
+  // takes its place.
   return (
-    <div className="relative w-full max-w-[420px]">
+    <div className="relative w-full md:max-w-[420px]">
       <Search
         size={18}
         strokeWidth={1.7}
         aria-hidden="true"
-        className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-texto"
+        className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-texto"
       />
       <Input
+        ref={input}
         type="search"
         aria-label={label}
         placeholder={label}
         value={text}
         onChange={(event) => setText(event.target.value)}
-        className="h-[44px] rounded-boton border-0 pl-10 tipo-compacto shadow-tarjeta [&::-webkit-search-cancel-button]:appearance-none"
+        className="h-12 pr-12 pl-11 [&::-webkit-search-cancel-button]:appearance-none"
       />
+      {text === "" ? null : (
+        <button
+          type="button"
+          aria-label="Borrar la búsqueda"
+          onClick={() => {
+            setText("");
+            input.current?.focus();
+          }}
+          className="absolute top-0.5 right-0.5 inline-flex size-11 items-center justify-center rounded-full text-texto focus-visible:shadow-foco"
+        >
+          <X size={18} strokeWidth={1.7} aria-hidden="true" />
+        </button>
+      )}
     </div>
   );
 }

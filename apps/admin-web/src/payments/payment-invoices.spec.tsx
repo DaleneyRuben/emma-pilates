@@ -157,9 +157,8 @@ describe("AW28 Pagos invoices", () => {
     server.use(paymentTable(() => jsonResponse(paymentPage([]))));
     renderAdmin("/dinero/pagos?status=all&invoice=unissued");
 
-    const table = await screen.findByRole("table");
     expect(
-      await within(table).findByText("No hay facturas pendientes."),
+      await screen.findByText("No hay facturas pendientes."),
     ).toBeInTheDocument();
   });
 

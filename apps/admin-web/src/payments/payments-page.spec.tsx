@@ -232,12 +232,11 @@ describe("AW28 Pagos on a desktop browser", () => {
     );
     renderAdmin("/dinero/pagos");
 
-    const table = await screen.findByRole("table");
     expect(
-      await within(table).findByText("No hay pagos pendientes."),
+      await screen.findByText("No hay pagos pendientes."),
     ).toBeInTheDocument();
     expect(
-      within(table).getByText(
+      screen.getByText(
         "Todo al día. Cuando una clienta envíe un comprobante, aparece aquí.",
       ),
     ).toBeInTheDocument();
@@ -273,22 +272,17 @@ describe("AW28 Pagos on a desktop browser", () => {
     expect(screen.queryByText("Todavía no hay pagos.")).not.toBeInTheDocument();
   });
 
-  it("says a search found no Payment and keeps the table header", async () => {
+  it("says a search found no Payment, with no empty table", async () => {
     server.use(paymentTable(() => jsonResponse(paymentPage([]))));
     renderAdmin("/dinero/pagos?q=rodrigues&status=all");
 
-    const table = await screen.findByRole("table");
     expect(
-      await within(table).findByText("No se encontró ningún pago."),
+      await screen.findByText("No se encontró ningún pago."),
     ).toBeInTheDocument();
     expect(
-      within(table).getByText(
-        "Revisa cómo escribiste el nombre de la clienta.",
-      ),
+      screen.getByText("Revisa cómo escribiste el nombre de la clienta."),
     ).toBeInTheDocument();
-    expect(
-      within(table).getByRole("columnheader", { name: "Estado" }),
-    ).toBeInTheDocument();
+    expect(screen.queryByRole("table")).not.toBeInTheDocument();
     // FIX-090: an empty list draws no page buttons.
     expect(
       screen.queryByRole("button", { name: "Siguiente" }),

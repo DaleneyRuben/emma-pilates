@@ -31,7 +31,7 @@ const supplyTable = (rows = () => [detergent, paper]) =>
 
 const openCreate = async () => {
   const rendered = renderAdmin("/estudio/insumos");
-  await screen.findByRole("cell", { name: "Detergente" });
+  await screen.findByText("Detergente");
   await rendered.user.click(
     screen.getByRole("button", { name: "Nuevo insumo" }),
   );

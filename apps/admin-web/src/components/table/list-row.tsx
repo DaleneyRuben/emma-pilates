@@ -1,0 +1,130 @@
+import { ChevronRight } from "lucide-react";
+import type { ComponentProps, ReactNode } from "react";
+import { cn } from "../../lib/cn";
+import { useIsNarrowViewport } from "../../shell/use-media-query";
+
+export type RowCard = {
+  /** The 40 px circle the row leads with. */
+  avatar?: ReactNode;
+  title: ReactNode;
+  /** Each on its own line under the title. */
+  lines?: ReactNode[];
+  /** A tag; `selected` asks for the plain word on the solid row. */
+  status?: (selected: boolean) => ReactNode;
+  /** A link at the row's right end, for a row that opens nothing. */
+  aside?: ReactNode;
+};
+
+// A fine line over every row but the first and the two that touch the solid
+// one, inset inside the laptop's card.
+const lineClass =
+  "relative before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-borde before:content-[''] first:before:hidden data-selected:before:hidden md:before:inset-x-4 [[data-selected]+&]:before:hidden";
+
+const cell = "block p-0";
+
+/**
+ * A row of a list (follow-up 345): the circle, a name with its lines, a tag
+ * and a chevron when it opens something. The tag sits on the right on the
+ * laptop and under the lines on the phone; the row whose record is open is
+ * solid Rosa profundo.
+ */
+export function ListRow({
+  avatar,
+  title,
+  lines = [],
+  detail,
+  status,
+  aside,
+  actions,
+  selected = false,
+  onClick,
+  className,
+  ...props
+}: Omit<ComponentProps<"tr">, "title" | "onClick"> &
+  Omit<RowCard, "status"> & {
+    status?: ReactNode;
+    /** One line that joins several cells, instead of `lines`. */
+    detail?: ReactNode;
+    /** The row's own actions, under its text. */
+    actions?: ReactNode;
+    selected?: boolean;
+    onClick?: () => void;
+  }) {
+  const phone = useIsNarrowViewport();
+  const tag =
+    status === undefined || status === null ? null : (
+      <span data-part="status" className="shrink-0 tipo-secundario">
+        {status}
+      </span>
+    );
+  return (
+    <tr
+      data-slot="table-row"
+      {...props}
+      data-compact=""
+      data-selected={selected ? "" : undefined}
+      aria-current={selected ? "true" : undefined}
+      onClick={onClick}
+      className={cn(
+        "flex min-h-12 items-center gap-2.5 py-2.5 tipo-secundario md:px-4",
+        lineClass,
+        onClick !== undefined && "cursor-pointer",
+        selected &&
+          "bg-primario text-sobre-primario md:m-1 md:rounded-[16px] md:p-3",
+        className,
+      )}
+    >
+      {avatar === undefined ? null : (
+        <td data-part="avatar" className={cn(cell, "shrink-0")}>
+          {avatar}
+        </td>
+      )}
+      <td className={cn(cell, "min-w-0 flex-1")}>
+        <span className="flex flex-col items-start gap-px">
+          <span
+            data-part="title"
+            className={cn(
+              "max-w-full tipo-titulo-fila break-words [&_button]:tipo-titulo-fila",
+              avatar !== undefined && "[&_[data-photo]]:hidden",
+            )}
+          >
+            {title}
+          </span>
+          {detail === undefined && lines.length === 0 ? null : (
+            <span
+              data-part="detail"
+              className="flex max-w-full flex-col gap-px break-words"
+            >
+              {detail ??
+                lines.map((line, index) => <span key={index}>{line}</span>)}
+            </span>
+          )}
+          {phone && tag !== null ? <span className="mt-1">{tag}</span> : null}
+          {actions === undefined ? null : (
+            <span
+              data-part="actions"
+              className="mt-1 flex flex-wrap items-center gap-4"
+            >
+              {actions}
+            </span>
+          )}
+        </span>
+      </td>
+      {!phone && tag !== null ? (
+        <td className={cn(cell, "shrink-0")}>{tag}</td>
+      ) : null}
+      {aside === undefined ? null : (
+        <td className={cn(cell, "shrink-0")}>{aside}</td>
+      )}
+      {onClick === undefined ? null : (
+        <td
+          aria-hidden="true"
+          data-part="chevron"
+          className={cn(cell, "shrink-0")}
+        >
+          <ChevronRight size={16} strokeWidth={1.7} />
+        </td>
+      )}
+    </tr>
+  );
+}

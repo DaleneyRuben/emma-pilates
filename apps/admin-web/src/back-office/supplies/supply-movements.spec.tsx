@@ -59,7 +59,7 @@ const openPanel = async (
   action: "Registrar retiro" | "Registrar reposición",
 ) => {
   const rendered = renderAdmin("/estudio/insumos");
-  await screen.findByRole("cell", { name: "Detergente" });
+  await screen.findByText("Detergente");
   // FIX-088: each row opens it with its own Supply already chosen.
   await rendered.user.click(
     screen.getByRole("button", { name: `${action} de Detergente` }),

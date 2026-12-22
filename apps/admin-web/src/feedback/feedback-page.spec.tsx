@@ -119,7 +119,7 @@ describe("AW38 Comentarios (REL-012)", () => {
     await waitFor(() =>
       expect(router.state.location.search).toMatchObject({ page: 1 }),
     );
-    expect(screen.getByText("Página 1 de 1")).toBeVisible();
+    expect(screen.queryByText(/página/)).not.toBeInTheDocument();
     expect(
       screen.queryByText("Todavía no hay comentarios."),
     ).not.toBeInTheDocument();

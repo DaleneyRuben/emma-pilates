@@ -269,7 +269,7 @@ describe("AW19 Sucursales on a narrow browser", () => {
   it("opens the Branch form as a full-screen sheet", async () => {
     server.use(branchTable(() => jsonResponse(page([centro]))));
     const { user } = renderAdmin("/ajustes/sucursales");
-    await screen.findByRole("cell", { name: "Centro" });
+    await screen.findByText("Centro");
 
     await user.click(screen.getByRole("button", { name: "Nueva sucursal" }));
     expect(
@@ -283,7 +283,7 @@ describe("AW19 Sucursales on a narrow browser", () => {
       http.post(apiUrl(branchesPath), () => HttpResponse.error()),
     );
     const { user } = renderAdmin("/ajustes/sucursales");
-    await screen.findByRole("cell", { name: "Centro" });
+    await screen.findByText("Centro");
     await user.click(screen.getByRole("button", { name: "Nueva sucursal" }));
     const panel = await screen.findByRole("dialog", { name: "Nueva sucursal" });
 

@@ -1,26 +1,33 @@
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "../../lib/cn";
 
-// Dense desktop table that reflows into one stacked card per row below the
-// md breakpoint (design system → Admin Desktop Web Responsiveness). Cells
-// carry `data-label` so the card shows each column name; DataTable's lists
-// draw FIX-088's compact card instead (white, thin border, no labels).
+// Follow-up 345: a list on a closed card with a fine line; its columns'
+// names in small capitals over 52 px rows divided by the same line. On the
+// phone a table drawn by hand stacks each row's cells with their column
+// name (`data-label`); DataTable's lists draw ListRow there instead.
 export function Table({
   className,
   lead,
   footer,
+  flat = false,
   ...props
-}: ComponentProps<"table"> & { lead?: ReactNode; footer?: ReactNode }) {
+}: ComponentProps<"table"> & {
+  lead?: ReactNode;
+  footer?: ReactNode;
+  /** The phone's list of rows: no card, between two lines. */
+  flat?: boolean;
+}) {
   return (
     <div
       data-slot="table-container"
-      // Rosa Emma (rw.py table): a white card with the soft shadow and the
-      // pagination inside it; at phone width it stays one card and its rows
-      // are divided.
-      className="w-full overflow-hidden rounded-tarjeta bg-superficie shadow-tarjeta"
+      className={
+        flat
+          ? "border-y border-borde md:overflow-hidden md:rounded-tarjeta md:border md:bg-superficie"
+          : "w-full overflow-hidden rounded-tarjeta border border-borde bg-superficie"
+      }
     >
       {lead === undefined ? null : (
-        <div className="border-b border-borde px-5 py-3.5 tipo-compacto text-texto">
+        <div className="border-b border-borde px-4 py-3 tipo-compacto text-texto">
           {lead}
         </div>
       )}
@@ -33,9 +40,7 @@ export function Table({
         {...props}
       />
       {footer === undefined ? null : (
-        <div className="border-t border-superficie-hundida px-5 py-3 max-md:px-4">
-          {footer}
-        </div>
+        <div className="border-t border-borde px-4 py-3">{footer}</div>
       )}
     </div>
   );
@@ -45,10 +50,7 @@ export function TableHeader({ className, ...props }: ComponentProps<"thead">) {
   return (
     <thead
       data-slot="table-header"
-      className={cn(
-        "border-b border-borde bg-superficie-hundida max-md:hidden",
-        className,
-      )}
+      className={cn("border-b border-borde max-md:hidden", className)}
       {...props}
     />
   );
@@ -69,7 +71,7 @@ export function TableRow({ className, ...props }: ComponentProps<"tr">) {
     <tr
       data-slot="table-row"
       className={cn(
-        "border-t border-superficie-hundida transition-colors first:border-t-0 hover:bg-superficie-hundida max-md:block max-md:px-3.5 max-md:py-3",
+        "border-t border-borde transition-colors first:border-t-0 hover:bg-superficie-hundida max-md:block max-md:px-4 max-md:py-2.5",
         className,
       )}
       {...props}
@@ -77,12 +79,16 @@ export function TableRow({ className, ...props }: ComponentProps<"tr">) {
   );
 }
 
+// 12 px between columns and 16 at the card's edges.
+const cellSides = "px-1.5 first:pl-4 last:pr-4";
+
 export function TableHead({ className, ...props }: ComponentProps<"th">) {
   return (
     <th
       data-slot="table-head"
       className={cn(
-        "h-12 px-5 text-left align-middle tipo-etiqueta whitespace-nowrap text-texto",
+        cellSides,
+        "h-11 text-left align-middle tipo-columna whitespace-nowrap text-texto",
         className,
       )}
       {...props}
@@ -95,7 +101,8 @@ export function TableCell({ className, ...props }: ComponentProps<"td">) {
     <td
       data-slot="table-cell"
       className={cn(
-        "px-5 py-3.5 align-middle max-md:flex max-md:empty:hidden max-md:justify-between max-md:gap-4 max-md:px-0 max-md:py-1.5 max-md:before:tipo-etiqueta max-md:before:text-texto max-md:before:content-[attr(data-label)]",
+        cellSides,
+        "h-[52px] py-2.5 align-middle max-md:flex max-md:h-auto max-md:empty:hidden max-md:justify-between max-md:gap-4 max-md:px-0! max-md:py-1.5 max-md:before:tipo-etiqueta max-md:before:text-texto max-md:before:content-[attr(data-label)]",
         className,
       )}
       {...props}

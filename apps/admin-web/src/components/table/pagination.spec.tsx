@@ -61,7 +61,7 @@ describe("TablePagination", () => {
     );
 
     expect(screen.getByText("Mostrando 1–20 de 57")).toBeInTheDocument();
-    expect(screen.getByText("Página 1 de 3")).toBeInTheDocument();
+    expect(screen.getByText("página 1 de 3")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Anterior" })).toBeDisabled();
 
     await user.click(screen.getByRole("button", { name: "Siguiente" }));
@@ -122,7 +122,7 @@ describe("DataTable", () => {
     expect(onPageChange).toHaveBeenCalledWith(3);
   });
 
-  it("keeps the header and shows the empty message across the body", () => {
+  it("shows only the empty message, with no header nor count", () => {
     render(
       <DataTable
         columns={rowColumns}
@@ -138,10 +138,10 @@ describe("DataTable", () => {
       />,
     );
 
-    expect(screen.getAllByRole("columnheader")).toHaveLength(2);
+    expect(screen.queryByRole("table")).not.toBeInTheDocument();
+    expect(screen.getByText("No hay sucursales.")).toBeVisible();
     expect(
-      screen.getByRole("cell", { name: "No hay sucursales." }),
-    ).toHaveAttribute("colspan", "2");
-    expect(screen.getByText("Sin resultados")).toBeInTheDocument();
+      screen.queryByRole("navigation", { name: "Paginación" }),
+    ).not.toBeInTheDocument();
   });
 });

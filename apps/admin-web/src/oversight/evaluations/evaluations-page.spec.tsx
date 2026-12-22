@@ -190,22 +190,18 @@ describe("AW25 Evaluaciones nutricionales on a desktop browser", () => {
     );
     renderAdmin(`${september21}&nutritionistStaffMemberId=${lorena.id}`);
 
-    const table = await screen.findByRole("table");
     expect(
-      await within(table).findByText("Sin evaluaciones en este rango."),
+      await screen.findByText("Sin evaluaciones en este rango."),
     ).toBeInTheDocument();
     expect(
-      within(table).getByText(
+      screen.getByText(
         "Prueba con otra semana o quita el filtro de nutricionista.",
       ),
     ).toBeInTheDocument();
+    expect(screen.queryByRole("table")).not.toBeInTheDocument();
     expect(
-      within(table).getByRole("columnheader", { name: "Nutricionista" }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText("Sucursal Centro · ninguna evaluación agendada"),
+      await screen.findByText("Sucursal Centro · ninguna evaluación agendada"),
     ).toBeVisible();
-    expect(screen.getByText("Sin resultados")).toBeVisible();
   });
 
   it("follows the Branch selector and never shows another Branch's Evaluations", async () => {

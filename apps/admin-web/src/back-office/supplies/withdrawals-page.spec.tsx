@@ -21,7 +21,7 @@ import {
   server,
   useMockServer,
 } from "../../test/msw";
-import { compactCard } from "../../test/compact-card";
+import { compactCard, findListRow } from "../../test/compact-card";
 import { renderAdmin } from "../../test/render-admin";
 import { signedInHandlers } from "../../test/session-handlers";
 import { useNarrowViewport } from "../../test/viewport";
@@ -267,7 +267,7 @@ describe("AW31 on a narrow browser", () => {
   it("labels each card's cells", async () => {
     server.use(history(() => jsonResponse(september)));
     renderAdmin("/estudio/insumos/retiros?month=2026-09");
-    const row = await rowOf("Detergente");
+    const row = await findListRow("Detergente");
     const card = compactCard(row);
     expect(card).toMatchObject({ compact: true, labels: 0 });
     expect(card.detail).toContain("lun 21 sept · 11:00");

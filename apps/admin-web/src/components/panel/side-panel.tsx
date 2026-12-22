@@ -1,7 +1,9 @@
-import type { ReactNode } from "react";
+import { useContext, type ReactNode } from "react";
+import { cn } from "../../lib/cn";
 import { useIsNarrowViewport } from "../../shell/use-media-query";
 import { backClass, useBackName } from "../page/back";
 import { BackLabel } from "../page/back-label";
+import { InColumnContext } from "./in-column-context";
 import {
   Sheet,
   SheetClose,
@@ -74,13 +76,29 @@ export function SidePanel({
 }
 
 export function SidePanelBody({ children }: { children: ReactNode }) {
-  return <div className="flex flex-col gap-3.5 py-3.5 md:px-6">{children}</div>;
+  const inColumn = useContext(InColumnContext);
+  return (
+    <div
+      className={cn(
+        "flex flex-col gap-3.5",
+        inColumn ? undefined : "py-3.5 md:px-6",
+      )}
+    >
+      {children}
+    </div>
+  );
 }
 
 /** The panel's action, right after its content; full width on the phone. */
 export function SidePanelFooter({ children }: { children: ReactNode }) {
+  const inColumn = useContext(InColumnContext);
   return (
-    <div className="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center md:px-6 md:pb-6 md:[&>:not(button,a)]:basis-full md:[&>a]:w-auto md:[&>button]:w-auto">
+    <div
+      className={cn(
+        "flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center md:[&>:not(button,a)]:basis-full md:[&>a]:w-auto md:[&>button]:w-auto",
+        inColumn ? undefined : "md:px-6 md:pb-6",
+      )}
+    >
       {children}
     </div>
   );

@@ -8,7 +8,7 @@ import {
   server,
   useMockServer,
 } from "../../test/msw";
-import { compactCard } from "../../test/compact-card";
+import { compactCard, findListRow } from "../../test/compact-card";
 import { renderAdmin } from "../../test/render-admin";
 import { signedInHandlers } from "../../test/session-handlers";
 import { useNarrowViewport } from "../../test/viewport";
@@ -266,7 +266,7 @@ describe("AW151 Cierres de caja on a narrow browser", () => {
     server.use(history(() => jsonResponse(october)));
     renderAdmin("/dinero/caja?month=2026-10");
 
-    const short = await rowOf("vie 23 oct");
+    const short = await findListRow("vie 23 oct");
     const card = compactCard(short);
     expect(card).toMatchObject({ compact: true, labels: 0 });
     expect(card.detail).toContain("Contado Bs 510");
