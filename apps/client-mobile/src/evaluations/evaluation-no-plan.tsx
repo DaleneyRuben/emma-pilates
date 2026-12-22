@@ -57,6 +57,6 @@ export function NoPlanSheet({
 const styles = StyleSheet.create({
   // 344s: no lines or side padding, so the button is as wide as the card under it.
   block: { gap: spacing.smLg },
-  row: { alignItems: "flex-start", flexDirection: "row", gap: spacing.smd },
+  row: { alignItems: "flex-start", flexDirection: "row", gap: spacing.smLg },
   text: { flex: 1, gap: spacing.xxs },
 });

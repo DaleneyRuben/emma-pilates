@@ -38,9 +38,9 @@ const styles = StyleSheet.create({
   row: {
     alignItems: "center",
     flexDirection: "row",
-    gap: spacing.md,
+    gap: spacing.smLg,
     minHeight: 52,
-    paddingVertical: spacing.mdLg,
+    paddingVertical: spacing.md,
   },
   rowLabel: { flex: 1 },
   state: { alignSelf: "center" },

@@ -144,13 +144,20 @@ export function EvaluationBookingSection({
 
 const styles = StyleSheet.create({
   // 344s: closed, and it cuts the day strip at its edge once «Ver más días» opens it.
-  card: { ...surfaces.outlined, gap: spacing.smLg, overflow: "hidden", padding: spacing.lg },
+  card: {
+    ...surfaces.outlined,
+    gap: spacing.smLg,
+    overflow: "hidden",
+    paddingBottom: spacing.mdLg,
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.md,
+  },
   header: {
     alignItems: "center",
     flexDirection: "row",
     justifyContent: "space-between",
   },
-  inCard: { gap: spacing.xs },
+  inCard: { gap: spacing.xxs },
   link: { alignSelf: "flex-start", paddingHorizontal: 0 },
   more: { justifyContent: "center", minHeight: 32 },
   section: { gap: spacing.md },

@@ -42,5 +42,5 @@ export const usedMonthStyles = StyleSheet.create({
   // C13k4 (`sinHorarios` inside): plain content, gap 4.
   plainNoSlots: { gap: spacing.xs },
   // C13n, C13u: between flush lines (344s), its first line a row title.
-  used: { ...surfaces.card, gap: spacing.smLg, paddingVertical: spacing.lg },
+  used: { ...surfaces.card, gap: spacing.sm, paddingVertical: spacing.lg },
 });

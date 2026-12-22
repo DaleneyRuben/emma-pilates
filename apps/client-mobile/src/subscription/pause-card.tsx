@@ -31,20 +31,17 @@ export function PauseCard({
           : pauseInReviewLine}
       </Text>
       {awaiting ? (
-        <View style={styles.button}>
-          <PrimaryButton
-            label="Regularizar mi pago"
-            onPress={onRegularize}
-            testID="subscription-regularize"
-          />
-        </View>
+        <PrimaryButton
+          label="Regularizar mi pago"
+          onPress={onRegularize}
+          testID="subscription-regularize"
+        />
       ) : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  button: { marginTop: spacing.sm },
   lines: { ...surfaces.card, gap: spacing.xs, paddingVertical: spacing.mdLg },
-  withButton: { gap: spacing.xs, paddingTop: spacing.smd },
+  withButton: { gap: spacing.smLg, paddingTop: spacing.smd },
 });
