@@ -8,6 +8,7 @@ import {
 } from '../../generated/prisma/client';
 import { addCivilDays } from '../../time/bolivia-time';
 import { netAllowanceClasses } from '../commands/net-allowance';
+import { daysToFollow, laterPaidPlans } from './later-plans';
 import { loadHealthPauseClasses } from './load-health-pause-classes';
 import type {
   HealthPauseFacts,
@@ -88,44 +89,53 @@ const loadPlans = async (
         .slice(index + 1)
         .some((later) => later.startsOn.getTime() === row.startsOn.getTime()),
   );
+  const kindOf = (row: (typeof rows)[number]): HealthPausePlan['kind'] => {
+    if (row.guestPasses.length > 0) return 'guest_pass';
+    return row.payment !== null && row.payment.method !== PaymentMethod.COURTESY
+      ? 'paid'
+      : 'courtesy';
+  };
   const pausedPlanStart = rows.find(
     (row) => row.id === current?.subscriptionId,
   )?.startsOn;
+  // A plan bought during the pause already counts its days, so every later
+  // plan goes back what it followed, whenever it was sold.
+  const followed =
+    current === null || pausedPlanStart === undefined
+      ? null
+      : daysToFollow(
+          laterPaidPlans(
+            live.map((row) => ({
+              id: row.id,
+              startsOn: row.startsOn,
+              kind: kindOf(row),
+            })),
+            pausedPlanStart,
+          ).map((plan) => plan.id),
+          gainedDays(current),
+          (id) =>
+            unusedDays(current, 'shortened', id) +
+            unusedDays(current, 'withdrawn', id),
+        );
   const stored = new Map<string, LoadedPlan>();
   const plans = live.map((row): HealthPausePlan => {
     stored.set(row.id, { startsOn: row.startsOn, endsOn: row.endsOn });
-    const paid =
-      row.payment !== null &&
-      row.payment.method !== PaymentMethod.COURTESY &&
-      row.guestPasses.length === 0;
-    const kind = paid
-      ? 'paid'
-      : row.guestPasses.length > 0
-        ? 'guest_pass'
-        : 'courtesy';
     const returned = (current?.returnedClasses ?? []).filter(
       (item) =>
         item.cause !== 'cancelled' && item.booking.subscriptionId === row.id,
     );
-    // A plan bought during the pause already counts its days, so every later
-    // plan goes back what this one gained, whenever it was sold.
-    const moved =
-      current !== null &&
-      paid &&
-      row.id !== current.subscriptionId &&
-      pausedPlanStart !== undefined &&
-      row.startsOn > pausedPlanStart
-        ? gainedDays(current)
-        : 0;
+    const moved = followed?.plans.get(row.id) ?? 0;
+    const shortened =
+      current === null ? 0 : unusedDays(current, 'shortened', row.id);
     return {
       id: row.id,
-      kind,
+      kind: kindOf(row),
       startsOn: addCivilDays(row.startsOn, -moved),
       endsOn: addCivilDays(
         row.endsOn,
         current?.subscriptionId === row.id
-          ? unusedDays(current, 'shortened') - pausedDays(current)
-          : -moved,
+          ? shortened - pausedDays(current)
+          : shortened - moved,
       ),
       held: (row.payment?.observations.length ?? 0) > 0,
       classesLeft:
@@ -134,7 +144,7 @@ const loadPlans = async (
         returned.length,
     };
   });
-  return { plans, stored };
+  return { plans, stored, salesFollowed: followed?.sales ?? 0 };
 };
 
 const loadFreezes = async (
@@ -209,11 +219,18 @@ const loadSales = async (
   clientId: string,
   now: Date,
   current: StoredHealthPause | null,
+  followed: number,
 ): Promise<{ sales: HealthPauseSale[]; saleStarts: Map<string, Date> }> => {
   const [payments, intents] = await Promise.all([
     transaction.payment.findMany({
       where: { clientId, state: PaymentState.PENDING, kind: 'PLAN' },
-      select: { id: true, purchaseIntentId: true, startsOn: true },
+      select: {
+        id: true,
+        purchaseIntentId: true,
+        startsOn: true,
+        createdAt: true,
+        purchaseIntent: { select: { createdAt: true } },
+      },
     }),
     transaction.purchaseIntent.findMany({
       where: {
@@ -221,28 +238,41 @@ const loadSales = async (
         state: PurchaseIntentState.OPEN,
         expiresAt: { gt: now },
       },
-      select: { id: true, startsOn: true },
+      select: { id: true, startsOn: true, createdAt: true },
     }),
   ]);
   const sales = [
-    ...payments.map((payment) => ({ ...payment, sale: saleKey(payment) })),
+    ...payments.map((payment) => ({
+      startsOn: payment.startsOn,
+      soldAt: payment.purchaseIntent?.createdAt ?? payment.createdAt,
+      sale: saleKey(payment),
+    })),
     ...intents.map((intent) => ({
-      ...intent,
+      startsOn: intent.startsOn,
+      soldAt: intent.createdAt,
       sale: { purchaseIntentId: intent.id },
     })),
   ];
+  // One sold before the pause goes back what it was moved; one sold since was
+  // given its start with the paused days already in.
+  const movedBy = (sale: SaleKey, soldAt: Date): number => {
+    if (current === null) return 0;
+    if (soldAt >= current.createdAt) return followed;
+    return (
+      current.saleMoves.find(
+        (move) => (move.purchaseIntentId ?? move.paymentId) === saleId(sale),
+      )?.days ?? 0
+    );
+  };
   const loaded: HealthPauseSale[] = [];
   const soldStart = new Map<string, Date>();
-  for (const { sale, startsOn } of sales) {
+  for (const { sale, soldAt, startsOn } of sales) {
     const days = await readSaleMoveDays(transaction, sale);
     soldStart.set(saleId(sale), addCivilDays(startsOn, days));
     loaded.push({
       id: saleId(sale),
       kind: 'paymentId' in sale ? 'payment' : 'purchase_intent',
-      startsOn: addCivilDays(
-        startsOn,
-        days - (current === null ? 0 : gainedDays(current)),
-      ),
+      startsOn: addCivilDays(startsOn, days - movedBy(sale, soldAt)),
     });
   }
   return { sales: loaded, saleStarts: soldStart };
@@ -262,7 +292,11 @@ export const loadHealthPauseFacts = async (
   },
 ): Promise<LoadedHealthPause> => {
   const { clientId, current, now } = input;
-  const { plans, stored } = await loadPlans(transaction, clientId, current);
+  const { plans, stored, salesFollowed } = await loadPlans(
+    transaction,
+    clientId,
+    current,
+  );
   const { freezes, decidedAt } = await loadFreezes(
     transaction,
     clientId,
@@ -287,6 +321,7 @@ export const loadHealthPauseFacts = async (
     clientId,
     now,
     current,
+    salesFollowed,
   );
   return {
     stored,
@@ -299,8 +334,14 @@ export const loadHealthPauseFacts = async (
       sales,
       freezes,
       otherPauses,
-      withdrawnFreezeDays:
-        current === null ? 0 : unusedDays(current, 'withdrawn'),
+      withdrawnFreezeDays: new Map(
+        current === null
+          ? []
+          : plans.map((plan) => [
+              plan.id,
+              unusedDays(current, 'withdrawn', plan.id),
+            ]),
+      ),
     },
   };
 };

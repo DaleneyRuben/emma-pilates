@@ -69,7 +69,7 @@ describe('changing a pause that removed a normal one', () => {
     const changed = planHealthPause(
       facts({
         plans: [plan({ endsOn: day('2027-02-01') }), next],
-        withdrawnFreezeDays: 7,
+        withdrawnFreezeDays: new Map([['plan', 7]]),
       }),
       pause,
       pause,

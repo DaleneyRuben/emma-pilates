@@ -31,21 +31,23 @@ export const decideHealthPauseRemoval = async (
     current,
   });
   const freezes = await restorableFreezes(transaction, current, now);
-  // A Freeze that comes back brings its days with it.
-  const restoredDays = freezes.reduce(
-    (total, effect) =>
-      total +
-      pausedDays({
-        startsOn: effect.freeze.startsOn,
-        endsOn: effect.endsOnBefore,
-      }),
-    0,
-  );
-  const plans = loaded.facts.plans.map((plan) =>
-    plan.id === current.subscriptionId
-      ? { ...plan, endsOn: addCivilDays(plan.endsOn, restoredDays) }
-      : plan,
-  );
+  // A Freeze that comes back brings its days with it, to its own plan.
+  const restoredDays = (planId: string): number =>
+    freezes
+      .filter((effect) => effect.freeze.subscriptionId === planId)
+      .reduce(
+        (total, effect) =>
+          total +
+          pausedDays({
+            startsOn: effect.freeze.startsOn,
+            endsOn: effect.endsOnBefore,
+          }),
+        0,
+      );
+  const plans = loaded.facts.plans.map((plan) => ({
+    ...plan,
+    endsOn: addCivilDays(plan.endsOn, restoredDays(plan.id)),
+  }));
   const planDates = new Map<string, HealthPauseDates>(
     plans.map((plan) => [plan.id, plan]),
   );

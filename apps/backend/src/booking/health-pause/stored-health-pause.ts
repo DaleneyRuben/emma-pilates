@@ -17,6 +17,7 @@ const pauseSelect = {
   endsOn: true,
   note: true,
   version: true,
+  createdAt: true,
   returnedClasses: {
     where: { countedAgainAt: null },
     select: {
@@ -71,17 +72,20 @@ export const stillShortened = (
   effect.effect === 'shortened' &&
   effect.freeze.endsOn.getTime() === addCivilDays(pause.startsOn, -1).getTime();
 
-/** Plan days a Freeze of this pause did not use, by what happened to it. */
+/** Days a plan did not use of its Freezes, by what this pause did to them. */
 export const unusedDays = (
   pause: StoredHealthPause,
   effect: 'shortened' | 'withdrawn',
+  subscriptionId: string,
 ): number =>
   pause.freezeEffects
-    .filter((item) =>
-      effect === 'shortened'
-        ? stillShortened(pause, item)
-        : item.effect === 'withdrawn' &&
-          item.stateBefore === FreezeState.APPROVED,
+    .filter(
+      (item) =>
+        item.freeze.subscriptionId === subscriptionId &&
+        (effect === 'shortened'
+          ? stillShortened(pause, item)
+          : item.effect === 'withdrawn' &&
+            item.stateBefore === FreezeState.APPROVED),
     )
     .reduce(
       (total, item) =>
@@ -92,11 +96,11 @@ export const unusedDays = (
       0,
     );
 
-/** What the plan gained with this pause, and every later plan moved by. */
+/** What the paused plan gained, once its own Freezes are taken off. */
 export const gainedDays = (pause: StoredHealthPause): number =>
   Math.max(
     0,
     pausedDays(pause) -
-      unusedDays(pause, 'shortened') -
-      unusedDays(pause, 'withdrawn'),
+      unusedDays(pause, 'shortened', pause.subscriptionId) -
+      unusedDays(pause, 'withdrawn', pause.subscriptionId),
   );
