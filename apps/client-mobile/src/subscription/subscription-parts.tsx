@@ -118,7 +118,7 @@ export function SubscriptionHero({
   );
 }
 
-/** A white card of label and value rows, such as C12's «Detalles». */
+/** Label and value rows between lines, such as C12's «Detalles». */
 export function DetailRows({
   rows,
   title,
@@ -179,7 +179,7 @@ const styles = StyleSheet.create({
     width: FIGURE_WIDTH,
   },
   group: { ...surfaces.card, overflow: "hidden" },
-  hairline: { backgroundColor: colors.hairline, height: 1, marginHorizontal: spacing.mdLg },
+  hairline: { backgroundColor: colors.hairline, height: 1 },
   hero: {
     ...surfaces.emphasis,
     gap: spacing.md,
@@ -197,13 +197,12 @@ const styles = StyleSheet.create({
   // so a date («jue 10 dic») is never squeezed out of its month on Android.
   label: { flexShrink: 0 },
   name: { flexShrink: 1 },
-  // Redesign kit `facts`: key in compacto, value in compacto-600, 12 by 14.
+  // Redesign kit `facts`: key in compacto, value in compacto-600, flush with the lines (344s).
   row: {
     alignItems: "baseline",
     flexDirection: "row",
     gap: spacing.md,
     justifyContent: "space-between",
-    paddingHorizontal: spacing.mdLg,
     paddingVertical: spacing.md,
   },
   value: { flex: 1, textAlign: "right" },

@@ -14,7 +14,7 @@ export type PlanNotice = { icon: GlyphName; text: string; note?: string };
 
 /**
  * Finding 54 (follow-up 259 A, Rosa Emma C12n): Mi plan's notices as one
- * white card, an icon on a 50 disc each, so the plan card stays the one focus.
+ * block between lines, an icon on a 50 disc each, so the plan card stays the one focus.
  */
 export function NoticeList({ notices }: { notices: readonly PlanNotice[] }) {
   return (
@@ -40,7 +40,7 @@ function IconDisc({ icon }: { icon: GlyphName }) {
   );
 }
 
-/** «Tu plan»: renewing and freezing as rows of a white card. */
+/** «Tu plan»: renewing and freezing as rows between lines. */
 export function ActionRows({ children }: { children: ReactNode }) {
   const rows = Children.toArray(children);
   return (
@@ -98,7 +98,7 @@ export function ActionRow({
 }
 
 const styles = StyleSheet.create({
-  // Redesign kit `fila`: the icon on a 36 pt 100 disc, 10 by 14 around the row.
+  // Redesign kit `fila`: the icon on a 36 pt 100 disc, the row flush with its lines (344s).
   disc: {
     alignItems: "center",
     backgroundColor: colors.secondaryTint,
@@ -114,7 +114,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: spacing.md,
     minHeight: 64,
-    paddingHorizontal: spacing.mdLg,
     paddingVertical: spacing.smLg,
   },
   noticeBody: { flex: 1, gap: spacing.xxs },
@@ -126,7 +125,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: spacing.md,
     minHeight: 64,
-    paddingHorizontal: spacing.mdLg,
     paddingVertical: spacing.smLg,
   },
   rowBody: { flex: 1, gap: spacing.xxs },

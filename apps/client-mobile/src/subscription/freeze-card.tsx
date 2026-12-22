@@ -210,7 +210,6 @@ const styles = StyleSheet.create({
   detail: { borderTopColor: colors.hairline, borderTopWidth: 1 },
   detailNote: {
     paddingBottom: spacing.md,
-    paddingHorizontal: spacing.mdLg,
     paddingTop: spacing.smLg,
   },
   // Redesign C12c: the sun on a 36 pt 100 disc.
@@ -222,14 +221,13 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     width: 36,
   },
-  errorCard: { ...surfaces.card, paddingHorizontal: spacing.mdLg, paddingVertical: spacing.md },
+  errorCard: { ...surfaces.card, paddingVertical: spacing.md },
   pressed: { opacity: 0.7 },
   row: {
     alignItems: "center",
     flexDirection: "row",
     gap: spacing.md,
     justifyContent: "space-between",
-    paddingHorizontal: spacing.mdLg,
     paddingVertical: spacing.smLg,
   },
   rowLabel: { flex: 1 },
@@ -240,7 +238,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: spacing.md,
     minHeight: 64,
-    paddingHorizontal: spacing.mdLg,
     paddingVertical: spacing.smLg,
   },
   summaryBody: { flex: 1, gap: spacing.xxs },
