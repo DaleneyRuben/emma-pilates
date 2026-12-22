@@ -1,5 +1,6 @@
 import { render, within } from "@testing-library/react-native";
 
+import { expectBetweenLines, expectClosedCard } from "../block-test-support";
 import { EvaluationLoading } from "./evaluation-loading";
 
 const hidden = { includeHiddenElements: true };
@@ -15,5 +16,13 @@ describe("Evaluación nutricional while it loads", () => {
     expect(area.getAllByTestId("evaluation-loading-day", hidden)).toHaveLength(6);
     expect(area.getAllByTestId("evaluation-loading-slot", hidden)).toHaveLength(3);
     expect(area.queryByTestId("skeleton-row")).toBeNull();
+  });
+
+  // Follow-up 344s: the bones stand in the blocks the loaded screen draws.
+  it("closes the days and times card and keeps the rest between flush lines", async () => {
+    const screen = await render(<EvaluationLoading />);
+
+    expectClosedCard(screen.getByTestId("evaluation-loading-slots", hidden));
+    for (const block of screen.getAllByTestId("skeleton-card", hidden)) expectBetweenLines(block);
   });
 });
