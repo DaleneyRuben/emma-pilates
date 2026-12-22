@@ -1,4 +1,5 @@
 import type { Prisma } from '../../generated/prisma/client';
+import { PaymentMethod } from '../../generated/prisma/client';
 
 type Reader = Pick<
   Prisma.TransactionClient,
@@ -9,7 +10,7 @@ type Reader = Pick<
  * Whether the studio's pauses made the gap before a next plan already paid
  * (owner 2026-12-22). Confirming a sale judges its gap, so a founder still
  * active then had bought inside the limit, and a health pause decided since
- * is what widened it: a Freeze alone only lengthens a plan. A sale voided
+ * is what widened it: a Freeze alone only lengthens a plan. A paid sale voided
  * since is another matter, and so is a place she had lost by then and got
  * back later: that sale was never inside.
  */
@@ -22,7 +23,14 @@ export const pausesMadeTheGap = async (
     reader.healthPauseChange.count({
       where: { healthPause: { clientId }, changedAt: { gt: since } },
     }),
-    reader.payment.count({ where: { clientId, voidedAt: { gt: since } } }),
+    // A courtesy never counts in the gap, so voiding one opens none.
+    reader.payment.count({
+      where: {
+        clientId,
+        voidedAt: { gt: since },
+        method: { not: PaymentMethod.COURTESY },
+      },
+    }),
     reader.auditRecord.count({
       where: {
         actionCode: 'founder_membership.recovered',

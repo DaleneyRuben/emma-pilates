@@ -1,3 +1,4 @@
+import { createPrismaCourtesyAccess } from '../../src/booking/payments/prisma-courtesy-access';
 import { createPrismaVoidPayment } from '../../src/booking/payments/prisma-void-payment';
 import { randomUUID } from 'node:crypto';
 import { recordNotification } from '../../src/notifications/prisma-notification-store';
@@ -25,10 +26,11 @@ describe('a founder whose gap was made by the pauses', () => {
     new Date(today.getTime() + hours * 3_600_000);
 
   const founder = async (
-    name: string,
+    known: string | Awaited<ReturnType<typeof world.newClient>>,
     [startsOn, endsOn]: [string, string] = ['2026-09-01', '2026-09-30'],
   ) => {
-    const client = await world.newClient(name);
+    const client =
+      typeof known === 'string' ? await world.newClient(known) : known;
     const plan = await world.sell(client.clientId, startsOn, endsOn);
     number += 1;
     const { id } = await world.prisma.founderMembership.create({
@@ -85,6 +87,18 @@ describe('a founder whose gap was made by the pauses', () => {
       pauseForHealth,
     };
   };
+
+  const voidSale = (paymentId: string) =>
+    createPrismaVoidPayment(world.prisma).voidPayment({
+      paymentId,
+      reason: 'Error',
+      actor: {
+        accountId: world.administrator.accountId,
+        role: 'ADMINISTRATOR',
+        impersonationId: null,
+      },
+      now: after(3),
+    });
 
   const nightly = (now: Date) =>
     createFounderMembershipJob(
@@ -208,20 +222,31 @@ describe('a founder whose gap was made by the pauses', () => {
     );
     await payCash('2026-11-12', after(1));
     await pauseForHealth(after(2));
-    await createPrismaVoidPayment(world.prisma).voidPayment({
-      paymentId: current.paymentId!,
-      reason: 'Error',
-      actor: {
-        accountId: world.administrator.accountId,
-        role: 'ADMINISTRATOR',
-        impersonationId: null,
-      },
-      now: after(3),
-    });
+    await voidSale(current.paymentId!);
 
     await nightly(at('2026-09-22'));
 
     await expect(status()).resolves.toBe('LOST');
+  });
+
+  it('keeps it when what was voided is a courtesy', async () => {
+    const client = await world.newClient('Cortesía anulada');
+    const courtesy = await createPrismaCourtesyAccess(world.prisma, {
+      now: () => at('2026-08-01'),
+    }).grant(
+      { clientId: client.clientId, endsOn: new Date('2026-08-10T00:00:00Z') },
+      world.administrator,
+      randomUUID(),
+    );
+    const { status, freeze, payCash, pauseForHealth } = await founder(client);
+    await freeze();
+    await payCash('2026-11-04', after(1));
+    await pauseForHealth(after(2));
+    await voidSale(courtesy.id);
+
+    await nightly(at('2026-09-22'));
+
+    await expect(status()).resolves.toBe('ACTIVE');
   });
 
   it('does not cover a sale made while the place was lost', async () => {
