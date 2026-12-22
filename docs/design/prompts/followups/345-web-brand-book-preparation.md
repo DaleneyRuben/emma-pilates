@@ -339,9 +339,24 @@ Board 7 carries every row of the table that the six screens do not show. `RW-hor
 
 The boards come from the same generator: `MARCA_WEB=1 node docs/design/redesign/kit/build.cjs web <dir>` draws the Brand Book look, and without the variable it draws «opción 3».
 
-**Still to convert.** The generator already applies the look to every board, but these need their own pass: «No vino» in the client's file (`RW-clientas-ficha-reservas`), and the 24 laptop boards whose panel still draws «Cancelar» inside the form, such as `RW-pagos-rechazar`.
+## 6. The full conversion
 
-After she approves them, every web board is converted by the generator and checked like the apps in 344q, and the gaps of section 1 are drawn.
+**Progress (2026-12-22).** Every web board is converted: `MARCA_WEB=1` draws 1210 boards, all of `design/web` included. The generator took over the later corrections that lived only on `design/web`, the boards of 333, 338b and 339, and the drawing faults of section 1. «Volver» and «Cancelar» are gone from panels and dialogs, sentences that only describe a page are gone, and «Faltó» is used everywhere.
+
+States drawn for the first time, on both sizes:
+
+| State | Board |
+|---|---|
+| Phone twins of 333 | `RW-ajustes-planes-recomendacion`, `-plan-editar-recomendacion`, `-plan-etiqueta-repetida`, `-sucursal-editar-contacto`, `-sucursal-dos-numeros`, `-reglas-sin-tope` |
+| Nuevo plan and Nueva sucursal with every field | `RW-ajustes-plan-nuevo`, `RW-ajustes-sucursal-nueva` |
+| Contact errors, five numbers | `RW-ajustes-sucursal-contacto-errores`, `RW-ajustes-sucursal-cinco-numeros` |
+| Calendar open, country list, country not found | `RW-gastos-calendario`, `RW-personal-nuevo-paises`, `RW-personal-nuevo-pais-sin-resultado` |
+| «Avísame» empty, incomplete phone | `RW-clientas-avisame-vacio`, `RW-clientas-avisame-celular-incompleto`, `RW-clientas-ficha-celular-incompleto` |
+| Attendance missing or in review | `RW-sueldos-aprobar-falta-asistencia`, `RW-sueldos-asistencia-en-revision` |
+| Pay period, salary and code that cannot be read or saved | `RW-personal-periodo-sin-leer`, `RW-personal-periodo-sin-guardar`, `RW-personal-sueldo-sin-leer` |
+| Receipt no longer available, row menu on the phone | `RW-pagos-revisar-comprobante-no-disponible`, `RW-pagos-menu-cel` |
+
+`RW-sueldos-personal*` now shows December by pay period, as `RW-sueldos-por-periodo`. In that approved board Gabriela's payout QR says «Tiene un problema» while the panel beside it shows the QR; a reported QR is never shown, so the tag is «Listo».
 
 ## Unchanged
 
