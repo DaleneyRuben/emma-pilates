@@ -1,75 +1,67 @@
 /**
- * Follow-up 285 (docs/design/prompts/followups/285-rosa-emma-type-scale.md):
- * the one type scale of the web and both apps. Every text on a page uses one
- * of these styles through its `tipo-*` class (`src/index.css`), which carries
- * family, size, weight, line-height, letter-spacing and case; colour comes
- * from the container (ink, or white on 600).
+ * The one type scale of the admin web (follow-up 345, the Brand Book). Every
+ * text on a page uses one of these styles through its `tipo-*` class
+ * (`src/index.css`), which carries family, size, weight, line-height,
+ * letter-spacing and case; colour comes from the container.
  *
  * This module is the scale's single description for code: the theme test
  * checks `index.css` against it and the e2e type audit measures every page
  * with it. It is one of the two files the typography lint rule exempts.
  */
 export type TypeStyle = {
-  family: "Lora" | "Work Sans";
-  /** Size at 1440 px; `narrow` is the size below the md breakpoint. */
+  family: "Oranienbaum" | "Crimson Pro" | "Fira Sans";
+  /** Size on the laptop; `narrow` is the size on the phone. */
   size: number;
   narrow?: number;
   weight: 400 | 500 | 600 | 700;
-  /**
-   * What tells the style apart from another of the same size and weight:
-   * a button's box, a link's underline, a label's capitals, or a pill's
-   * lower case.
-   */
-  mark?: "box" | "underline" | "upper" | "lower";
-  /** Large enough for 100, 200 and 500 (rule 3). */
-  large?: true;
+  /** Set in capitals. */
+  upper?: true;
 };
 
 export const typeScale = {
-  "titulo-pagina": {
-    family: "Lora",
-    size: 34,
-    narrow: 30,
-    weight: 500,
-    large: true,
-  },
-  "titulo-seccion": { family: "Lora", size: 28, weight: 500, large: true },
-  "titulo-bloque": { family: "Lora", size: 22, weight: 500, large: true },
-  "cifra-grande": {
-    family: "Lora",
-    size: 34,
-    narrow: 28,
-    weight: 500,
-    large: true,
-  },
-  cifra: { family: "Lora", size: 24, weight: 500, large: true },
-  destacado: { family: "Work Sans", size: 19, weight: 700, large: true },
-  "titulo-fila": { family: "Work Sans", size: 16, weight: 600 },
-  boton: { family: "Work Sans", size: 16, weight: 700, mark: "box" },
-  "boton-chico": { family: "Work Sans", size: 14, weight: 700, mark: "box" },
-  cuerpo: { family: "Work Sans", size: 15, weight: 400 },
-  compacto: { family: "Work Sans", size: 14, weight: 400 },
-  "compacto-600": { family: "Work Sans", size: 14, weight: 600 },
-  secundario: { family: "Work Sans", size: 13, weight: 400 },
-  etiqueta: { family: "Work Sans", size: 12, weight: 700, mark: "upper" },
-  pastilla: { family: "Work Sans", size: 12, weight: 700, mark: "lower" },
-  enlace: { family: "Work Sans", size: 14, weight: 700, mark: "underline" },
-  /**
-   * A link inside a sentence or a row: the size of the text around it, in
-   * 700 and underlined (15 in `cuerpo`, 13 in `secundario`).
-   */
-  "enlace-en-linea": {
-    family: "Work Sans",
-    size: 15,
-    weight: 700,
-    mark: "underline",
-  },
+  /** A page title and the greeting. */
+  "titulo-pagina": { family: "Oranienbaum", size: 34, weight: 400 },
+  /** A figure that leads a card. */
+  "cifra-grande": { family: "Oranienbaum", size: 38, weight: 400 },
+  /** A figure in a small card, and a section title. */
+  cifra: { family: "Crimson Pro", size: 26, weight: 600 },
+  /** The title of a panel, a dialog, a block. */
+  "titulo-seccion": { family: "Crimson Pro", size: 24, weight: 600 },
+  /** The hour in a list. */
+  hora: { family: "Crimson Pro", size: 22, weight: 600 },
+  /** A list's title, a month, an amount in a row. */
+  "titulo-bloque": { family: "Crimson Pro", size: 20, weight: 600 },
+  /** The name a row leads with. */
+  "titulo-fila": { family: "Fira Sans", size: 16, weight: 500 },
+  /** The main button. */
+  boton: { family: "Fira Sans", size: 16, narrow: 19, weight: 700 },
+  /** An outlined button. */
+  "boton-borde": { family: "Fira Sans", size: 15, narrow: 16, weight: 600 },
+  /** A small pill button, a tab. */
+  "boton-chico": { family: "Fira Sans", size: 14, weight: 600 },
+  /** Body text and what a field holds. */
+  cuerpo: { family: "Fira Sans", size: 15, weight: 400 },
+  /** Cells and short lines. */
+  compacto: { family: "Fira Sans", size: 14, weight: 400 },
+  /** A field's label, a strong value. */
+  "compacto-500": { family: "Fira Sans", size: 14, weight: 500 },
+  /** The line under a name. */
+  secundario: { family: "Fira Sans", size: 14, weight: 400 },
+  /** Capitals over a block. */
+  etiqueta: { family: "Fira Sans", size: 14, weight: 600, upper: true },
+  /** Capitals over a figure in a tile. */
+  "etiqueta-cifra": { family: "Fira Sans", size: 11, weight: 600, upper: true },
+  /** A table column's name. */
+  columna: { family: "Fira Sans", size: 12, weight: 600, upper: true },
+  /** A tag, a filter, a counter. */
+  pastilla: { family: "Fira Sans", size: 12, weight: 600 },
+  /** A link on its own: Rosa profundo, never underlined. */
+  enlace: { family: "Fira Sans", size: 14, weight: 600 },
+  /** A link inside a sentence or a row, at the size of the text around it. */
+  "enlace-en-linea": { family: "Fira Sans", size: 15, weight: 600 },
 } as const satisfies Record<string, TypeStyle>;
 
 export type TypeStyleName = keyof typeof typeScale;
 
-/**
- * The sizes an inline link can take: the size of `cuerpo` or `secundario`
- * around it.
- */
-export const inlineLinkSizes = [15, 13] as const;
+/** The sizes an inline link can take: `cuerpo` or `secundario` around it. */
+export const inlineLinkSizes = [15, 14] as const;

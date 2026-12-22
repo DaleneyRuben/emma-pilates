@@ -10,60 +10,64 @@
   --color-*: initial;
 
   /*
-   * Rosa Emma (design/system/tokens.json, follow-up 284): one scale from
-   * 50 to 600, plus Crema and white. Rosa profundo (600) is the darkest tone:
-   * there are no greys, no darker inks and no other hues.
+   * The Brand Book palette (follow-up 345, section 2). Marfil is the page,
+   * Plomo cálido every text, Rosa profundo what is chosen or acts, and Rosa
+   * empolvado the one flat strong card, where everything is cacao.
    */
-  --color-rosa-50: #fef6f2;
-  --color-rosa-100: #f9e7df;
-  --color-rosa-200: #e7ccbf;
-  --color-rosa-300: #dab9ab;
-  --color-rosa-400: #cda697;
-  --color-rosa-500: #b78380;
-  --color-rosa-600: #93615d;
-  --color-crema: #f9f4f2;
-  --color-blanco: #fffbfb;
+  --color-marfil: #faf7f2;
+  --color-calido: #fffdfa;
+  --color-blanco: #ffffff;
+  --color-suave: #efe1dd;
+  --color-empolvado: #dabdb8;
+  --color-rosa-linea: #c8a09d;
+  --color-profundo: #93615d;
+  --color-cacao: #6a4643;
+  --color-arena: #d8c9bb;
+  --color-plomo: #4a4a4a;
+  --color-rojo: #a04640;
 
-  /*
-   * Roles. Colour lives in large areas (the page 100, the header band 200,
-   * the sidebar and the one strong block 600, a secondary block 500); small
-   * text sits only on white, 50 or 600.
-   */
-  --color-fondo: var(--color-rosa-100);
-  --color-banda: var(--color-rosa-200);
-  --color-lateral: var(--color-rosa-600);
-  --color-superficie: var(--color-blanco);
-  --color-superficie-hundida: var(--color-rosa-50);
-  --color-texto: var(--color-rosa-600);
-  --color-borde: var(--color-rosa-200);
-  --color-borde-fuerte: var(--color-rosa-400);
-  --color-primario: var(--color-rosa-600);
-  --color-primario-presionado: var(--color-rosa-500);
-  --color-sobre-primario: var(--color-blanco);
-  --color-destacado: var(--color-rosa-600);
-  --color-medio: var(--color-rosa-500);
-  --color-aviso: var(--color-rosa-50);
+  /* Roles. */
+  --color-fondo: var(--color-marfil);
+  --color-superficie: var(--color-calido);
+  --color-superficie-hundida: var(--color-marfil);
+  --color-texto: var(--color-plomo);
+  --color-borde: var(--color-empolvado);
+  --color-borde-fuerte: var(--color-rosa-linea);
+  --color-primario: var(--color-profundo);
+  --color-sobre-primario: var(--color-calido);
+  --color-destacado: var(--color-empolvado);
+  --color-sobre-destacado: var(--color-cacao);
+  --color-aviso: var(--color-calido);
+  /* An error, and an action that ends something. */
+  --color-peligro: var(--color-rojo);
 
-  /* Class-type bars (follow-up 284): Reformer 600, Mat 300, Cadillac 500. */
-  --color-tipo-reformer: var(--color-rosa-600);
-  --color-tipo-mat: var(--color-rosa-300);
-  --color-tipo-cadillac: var(--color-rosa-500);
+  /* Class-type bars: Reformer, Mat, Cadillac. */
+  --color-tipo-reformer: var(--color-profundo);
+  --color-tipo-mat: var(--color-empolvado);
+  --color-tipo-cadillac: var(--color-rosa-linea);
 
-  --color-scrim: rgba(147, 97, 93, 0.38);
-  /* Follow-up 21: the enlarged receipt, the one overlay above another. */
-  --color-scrim-fuerte: rgba(147, 97, 93, 0.6);
+  --color-scrim: rgba(74, 74, 74, 0.5);
+  /* The enlarged receipt, the one overlay above another. */
+  --color-scrim-fuerte: rgba(74, 74, 74, 0.8);
   --color-transparent: transparent;
   --color-current: currentColor;
 
   /*
-   * Follow-up 285: the closed type scale. Two families, thirteen sizes, and
-   * no weight, leading or tracking tokens: every text takes all of them from
-   * one `tipo-*` class below (src/components/ui/typography.ts describes the
-   * scale; src/theme.spec.ts keeps this list exact).
+   * The phone's design reaches a tablet held upright (345, P8): `md` and
+   * `lg` are the same step, 1024 px, so nothing mixes both designs.
+   */
+  --breakpoint-md: 64rem;
+
+  /*
+   * The closed type scale: three families and no weight, leading or tracking
+   * tokens. Every text takes all of them from one `tipo-*` class below
+   * (src/components/ui/typography.ts describes the scale; src/theme.spec.ts
+   * keeps this list exact).
    */
   --font-*: initial;
-  --font-serif: "Lora", ui-serif, Georgia, serif;
-  --font-sans: "Work Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-titular: "Oranienbaum", ui-serif, Georgia, serif;
+  --font-serif: "Crimson Pro", ui-serif, Georgia, serif;
+  --font-sans: "Fira Sans", ui-sans-serif, system-ui, sans-serif;
   --font-weight-*: initial;
   --leading-*: initial;
   --tracking-*: initial;
@@ -71,55 +75,62 @@
   --text-*: initial;
   --text-titulo-pagina: 34px;
   --text-titulo-pagina--line-height: 1.1;
-  --text-titulo-seccion: 28px;
-  --text-titulo-seccion--line-height: 1.15;
-  --text-titulo-bloque: 22px;
+  --text-cifra-grande: 38px;
+  --text-cifra-grande--line-height: 1;
+  --text-cifra: 26px;
+  --text-cifra--line-height: 1.15;
+  --text-titulo-seccion: 24px;
+  --text-titulo-seccion--line-height: 1.2;
+  --text-hora: 22px;
+  --text-hora--line-height: 1.15;
+  --text-titulo-bloque: 20px;
   --text-titulo-bloque--line-height: 1.2;
-  --text-cifra-grande: 34px;
-  --text-cifra-grande--line-height: 1.1;
-  --text-cifra: 24px;
-  --text-cifra--line-height: 1.2;
-  --text-destacado: 19px;
-  --text-destacado--line-height: 1.3;
   --text-titulo-fila: 16px;
-  --text-titulo-fila--line-height: 1.35;
+  --text-titulo-fila--line-height: 1.25;
   --text-boton: 16px;
-  --text-boton--line-height: 1;
+  --text-boton--line-height: 1.2;
+  --text-boton-borde: 15px;
+  --text-boton-borde--line-height: 1.2;
+  --text-boton-chico: 14px;
+  --text-boton-chico--line-height: 1.2;
   --text-cuerpo: 15px;
-  --text-cuerpo--line-height: 1.5;
+  --text-cuerpo--line-height: 1.45;
   --text-compacto: 14px;
-  --text-compacto--line-height: 1.45;
-  --text-secundario: 13px;
-  --text-secundario--line-height: 1.45;
-  --text-etiqueta: 12px;
+  --text-compacto--line-height: 1.4;
+  --text-compacto-500: 14px;
+  --text-compacto-500--line-height: 1.4;
+  --text-secundario: 14px;
+  --text-secundario--line-height: 1.35;
+  --text-etiqueta: 14px;
   --text-etiqueta--line-height: 1.2;
-  --text-etiqueta--letter-spacing: 0.12em;
+  --text-etiqueta-cifra: 11px;
+  --text-etiqueta-cifra--line-height: 1.2;
+  --text-columna: 12px;
+  --text-columna--line-height: 1.2;
   --text-pastilla: 12px;
   --text-pastilla--line-height: 1.2;
+  --text-enlace: 14px;
+  --text-enlace--line-height: 1.3;
 
-  /* Rosa Emma: fields 12, buttons and tabs 14, cards 20, panels 24. */
-  --radius-control: 12px;
-  --radius-boton: 14px;
-  --radius-panel: 12px;
+  /* Fields 14, buttons 18, cards and menus 20, dialogs and the rose card 24. */
+  --radius-control: 14px;
+  --radius-boton: 18px;
+  --radius-panel: 14px;
   --radius-tarjeta: 20px;
   --radius-marco: 20px;
   --radius-hero: 24px;
 
-  /* Cards lift on the page with a soft Rosa profundo shadow (rw.py SH). */
-  --shadow-tarjeta:
-    0 1px 2px rgba(147, 97, 93, 0.08), 0 4px 14px rgba(147, 97, 93, 0.1);
-  --shadow-destacado: 0 10px 28px rgba(147, 97, 93, 0.3);
-  --shadow-boton: none;
-  --shadow-tarjeta-hover:
-    0 2px 4px rgba(147, 97, 93, 0.1), 0 8px 20px rgba(147, 97, 93, 0.14);
-  --shadow-panel: -18px 0 40px rgba(147, 97, 93, 0.28);
-  --shadow-dialogo: 0 24px 60px rgba(147, 97, 93, 0.35);
-  --shadow-arrastre: 0 16px 32px rgba(147, 97, 93, 0.2);
-  --shadow-popover: 0 18px 44px rgba(147, 97, 93, 0.3);
-  --shadow-pie: 0 -4px 14px rgba(147, 97, 93, 0.1);
-  --shadow-foco: 0 0 0 3px rgba(147, 97, 93, 0.3);
-  /* 59 §1: a solid button's focus ring, readable on its Rosa profundo fill. */
-  --shadow-foco-solido: 0 0 0 2px #fffbfb, 0 0 0 4px #93615d;
+  /*
+   * Nothing casts a shadow but the phone's tab bar. A card's edge is a 1 px
+   * line, drawn as a ring so it never moves what is inside.
+   */
+  --shadow-tarjeta: 0 0 0 1px var(--color-borde);
+  --shadow-tarjeta-hover: 0 0 0 1px var(--color-borde-fuerte);
+  --shadow-popover: 0 0 0 1px var(--color-borde);
+  --shadow-barra: 0 8px 22px -8px rgba(74, 74, 74, 0.55);
+  --shadow-foco: 0 0 0 3px rgba(147, 97, 93, 0.4);
+  /* A solid button's focus ring, readable on its Rosa profundo fill. */
+  --shadow-foco-solido: 0 0 0 2px #fffdfa, 0 0 0 4px #93615d;
 }
 
 @layer base {
@@ -145,7 +156,7 @@
     margin: 0;
   }
 
-  /* Rule 7: a field's example text is the ink in italic, never dimmed. */
+  /* A field's example text is the ink in italic, never dimmed. */
   ::placeholder {
     color: var(--color-texto);
     font-style: italic;
@@ -165,13 +176,12 @@
 
   :focus-visible {
     outline: none;
-    border-color: var(--color-primario);
     box-shadow: var(--shadow-foco);
   }
 
   /* The browser's blue selection paints outside the closed palette. */
   ::selection {
-    background-color: var(--color-rosa-200);
+    background-color: var(--color-suave);
     color: var(--color-texto);
   }
 
@@ -194,93 +204,107 @@
 /*
  * The browser's own select arrow paints in black, outside the closed
  * palette; a native select draws the same chevron as the Branch cell, in
- * Rosa profundo; the select keeps room for it on the right (`pr-9`).
+ * Plomo; the select keeps room for it on the right (`pr-9`).
  */
 @utility select-chevron {
   appearance: none;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2393615D' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
-    right 12px center / 16px no-repeat;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234A4A4A' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+    right 14px center / 20px no-repeat;
+}
+
+/* The small red glyph before a field's error, and the one in its box. */
+@utility marca-error {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23A04640' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7.5v5.5M12 16.3v.2'/%3E%3C/svg%3E");
+  background-position: left 1px;
+  background-size: 16px;
+  background-repeat: no-repeat;
+  padding-left: 22px;
+}
+
+@utility marca-error-caja {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23A04640' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7.5v5.5M12 16.3v.2'/%3E%3C/svg%3E");
+  background-position: 12px 11px;
+  background-size: 18px;
+  background-repeat: no-repeat;
+  padding-left: 38px;
 }
 
 /*
- * Follow-up 285: the thirteen text styles and their four named variants.
- * Each carries family, size, weight, line-height, letter-spacing and case;
- * the colour comes from the container (ink, or white on 600). Lora is for
- * titles and figures only. Below md the page title and the large figure
- * step down (30 and 28 px), as on the 420 px boards.
+ * The text styles. Each carries family, size, weight, line-height,
+ * letter-spacing and case; the colour comes from the container.
  */
+/* A page title and the greeting. */
 @utility tipo-titulo-pagina {
-  font-family: var(--font-serif);
+  font-family: var(--font-titular);
   font-size: var(--text-titulo-pagina);
-  font-weight: 500;
+  font-weight: 400;
   line-height: var(--text-titulo-pagina--line-height);
-  letter-spacing: normal;
+  letter-spacing: -0.01em;
   text-transform: none;
-  @media (width < 48rem) {
-    font-size: 30px;
-  }
 }
 
+/* A figure that leads a card. */
+@utility tipo-cifra-grande {
+  font-family: var(--font-titular);
+  font-size: var(--text-cifra-grande);
+  font-weight: 400;
+  line-height: var(--text-cifra-grande--line-height);
+  letter-spacing: normal;
+  text-transform: none;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A figure in a small card, and a section title. */
+@utility tipo-cifra {
+  font-family: var(--font-serif);
+  font-size: var(--text-cifra);
+  font-weight: 600;
+  line-height: var(--text-cifra--line-height);
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+/* The title of a panel, a dialog, a block. */
 @utility tipo-titulo-seccion {
   font-family: var(--font-serif);
   font-size: var(--text-titulo-seccion);
-  font-weight: 500;
+  font-weight: 600;
   line-height: var(--text-titulo-seccion--line-height);
   letter-spacing: normal;
   text-transform: none;
 }
 
+/* The hour in a list. */
+@utility tipo-hora {
+  font-family: var(--font-serif);
+  font-size: var(--text-hora);
+  font-weight: 600;
+  line-height: var(--text-hora--line-height);
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+/* A list's title, a month, an amount in a row. */
 @utility tipo-titulo-bloque {
   font-family: var(--font-serif);
   font-size: var(--text-titulo-bloque);
-  font-weight: 500;
+  font-weight: 600;
   line-height: var(--text-titulo-bloque--line-height);
   letter-spacing: normal;
   text-transform: none;
 }
 
-@utility tipo-cifra-grande {
-  font-family: var(--font-serif);
-  font-size: var(--text-cifra-grande);
-  font-weight: 500;
-  line-height: var(--text-cifra-grande--line-height);
-  letter-spacing: normal;
-  text-transform: none;
-  font-variant-numeric: tabular-nums;
-  @media (width < 48rem) {
-    font-size: 28px;
-  }
-}
-
-@utility tipo-cifra {
-  font-family: var(--font-serif);
-  font-size: var(--text-cifra);
-  font-weight: 500;
-  line-height: var(--text-cifra--line-height);
-  letter-spacing: normal;
-  text-transform: none;
-  font-variant-numeric: tabular-nums;
-}
-
-/* The one Work Sans allowed on 100, 200 and 500. */
-@utility tipo-destacado {
-  font-family: var(--font-sans);
-  font-size: var(--text-destacado);
-  font-weight: 700;
-  line-height: var(--text-destacado--line-height);
-  letter-spacing: normal;
-  text-transform: none;
-}
-
+/* The name a row leads with. */
 @utility tipo-titulo-fila {
   font-family: var(--font-sans);
   font-size: var(--text-titulo-fila);
-  font-weight: 600;
+  font-weight: 500;
   line-height: var(--text-titulo-fila--line-height);
   letter-spacing: normal;
   text-transform: none;
 }
 
+/* The main button. */
 @utility tipo-boton {
   font-family: var(--font-sans);
   font-size: var(--text-boton);
@@ -288,17 +312,35 @@
   line-height: var(--text-boton--line-height);
   letter-spacing: normal;
   text-transform: none;
+  @media (width < 64rem) {
+    font-size: 19px;
+  }
 }
 
+/* An outlined button. */
+@utility tipo-boton-borde {
+  font-family: var(--font-sans);
+  font-size: var(--text-boton-borde);
+  font-weight: 600;
+  line-height: var(--text-boton-borde--line-height);
+  letter-spacing: normal;
+  text-transform: none;
+  @media (width < 64rem) {
+    font-size: 16px;
+  }
+}
+
+/* A small pill button, a tab. */
 @utility tipo-boton-chico {
   font-family: var(--font-sans);
-  font-size: var(--text-compacto);
-  font-weight: 700;
-  line-height: var(--text-boton--line-height);
+  font-size: var(--text-boton-chico);
+  font-weight: 600;
+  line-height: var(--text-boton-chico--line-height);
   letter-spacing: normal;
   text-transform: none;
 }
 
+/* Body text and what a field holds. */
 @utility tipo-cuerpo {
   font-family: var(--font-sans);
   font-size: var(--text-cuerpo);
@@ -308,6 +350,7 @@
   text-transform: none;
 }
 
+/* Cells and short lines. */
 @utility tipo-compacto {
   font-family: var(--font-sans);
   font-size: var(--text-compacto);
@@ -317,16 +360,17 @@
   text-transform: none;
 }
 
-/* A field's label: the one weight variant outside the table. */
-@utility tipo-compacto-600 {
+/* A field's label, a strong value. */
+@utility tipo-compacto-500 {
   font-family: var(--font-sans);
-  font-size: var(--text-compacto);
-  font-weight: 600;
-  line-height: var(--text-compacto--line-height);
+  font-size: var(--text-compacto-500);
+  font-weight: 500;
+  line-height: var(--text-compacto-500--line-height);
   letter-spacing: normal;
   text-transform: none;
 }
 
+/* The line under a name. */
 @utility tipo-secundario {
   font-family: var(--font-sans);
   font-size: var(--text-secundario);
@@ -336,52 +380,92 @@
   text-transform: none;
 }
 
-/* Rule 8: capitals come from this style only. */
+/* Capitals over a block. */
 @utility tipo-etiqueta {
   font-family: var(--font-sans);
   font-size: var(--text-etiqueta);
-  font-weight: 700;
+  font-weight: 600;
   line-height: var(--text-etiqueta--line-height);
-  letter-spacing: var(--text-etiqueta--letter-spacing);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 
+/* Capitals over a figure in a tile. */
+@utility tipo-etiqueta-cifra {
+  font-family: var(--font-sans);
+  font-size: var(--text-etiqueta-cifra);
+  font-weight: 600;
+  line-height: var(--text-etiqueta-cifra--line-height);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* A table column's name. */
+@utility tipo-columna {
+  font-family: var(--font-sans);
+  font-size: var(--text-columna);
+  font-weight: 600;
+  line-height: var(--text-columna--line-height);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* A tag, a filter, a counter. */
 @utility tipo-pastilla {
   font-family: var(--font-sans);
   font-size: var(--text-pastilla);
-  font-weight: 700;
+  font-weight: 600;
   line-height: var(--text-pastilla--line-height);
   letter-spacing: normal;
   text-transform: none;
 }
 
-/*
- * A link on its own («Ver horario», «Volver»): always underlined, since with
- * one ink the underline is its only mark; hover thickens it (rule 6).
- */
+/* A link on its own: Rosa profundo, never underlined. */
 @utility tipo-enlace {
   font-family: var(--font-sans);
-  font-size: var(--text-compacto);
-  font-weight: 700;
-  line-height: var(--text-compacto--line-height);
+  font-size: var(--text-enlace);
+  font-weight: 600;
+  line-height: var(--text-enlace--line-height);
   letter-spacing: normal;
   text-transform: none;
-  text-decoration-line: underline;
-  text-underline-offset: 3px;
-  &:hover {
-    text-decoration-thickness: 2px;
-  }
 }
 
 /* A link inside a sentence or a row: the size of the text around it. */
 @utility tipo-enlace-en-linea {
   font-family: var(--font-sans);
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: normal;
   text-transform: none;
-  text-decoration-line: underline;
-  text-underline-offset: 3px;
-  &:hover {
-    text-decoration-thickness: 2px;
+}
+
+/*
+ * The page: Marfil with a soft corner of Rosa empolvado at the top right and
+ * one of Arena at the bottom left.
+ */
+@utility fondo-marca {
+  background-color: var(--color-marfil);
+  background-image:
+    radial-gradient(
+      62% 264px at 100% 0,
+      rgba(218, 189, 184, 0.95),
+      rgba(218, 189, 184, 0) 72%
+    ),
+    radial-gradient(
+      70% 264px at 0 100%,
+      rgba(216, 201, 187, 0.75),
+      rgba(216, 201, 187, 0) 70%
+    );
+  @media (width < 64rem) {
+    background-image:
+      radial-gradient(
+        110% 360px at 100% 0,
+        rgba(218, 189, 184, 0.95),
+        rgba(218, 189, 184, 0) 72%
+      ),
+      radial-gradient(
+        110% 360px at 0 100%,
+        rgba(216, 201, 187, 0.75),
+        rgba(216, 201, 187, 0) 70%
+      );
   }
 }
