@@ -42,7 +42,11 @@ _Avoid_: VIP, loyalty discount
 
 **Freeze**:
 A pause of a Subscription on a Plan of 90 days or more: once per Subscription, counting a requested or an approved Freeze and not a refused one, up to 15 days, never starting in the past, and inside the current term so a queued renewal is not overlapped. The client asks with dates and a reason; an Administrator approves or refuses it. Approval on the start day, or after the start has passed, is refused and changes nothing. Approving on the start day would keep that morning's class and still extend the plan. During it the client cannot book, join a Waitlist, be promoted from one, or reschedule into it, and Bookings and Waitlist entries inside it are cancelled with their class returned the same way a cancellation returns it; the end date moves by exactly the frozen days ([ADR-0010](./docs/adr/0010-freeze-quarterly-subscriptions.md)).
-_Avoid_: Pause, hold, suspension
+_Avoid_: Hold, suspension. «Pausa» is its name on screen
+
+**Health Pause**:
+A pause of a Client's paid Subscription that an Administrator or the Coordinator grants when her health keeps her away: from a first day, which may be past if she attended no class since, to a last paused day, of any length. The end date moves by the paused days and the next plan follows. Bookings inside it are cancelled and returned, and so are the classes missed or cancelled late since its first day. It is not a Freeze and does not spend it. The Client and the Assistant see only that the plan is paused, never why; its note is for the Administrator and the Coordinator ([ADR-0017](./docs/adr/0017-pause-a-plan-for-health.md)).
+_Avoid_: Medical freeze, long freeze, sick leave
 
 **Courtesy Access**:
 A hidden Plan an Administrator grants through a Bs 0 courtesy Payment, so a person can book without paying: the closed-test testers before launch (16 classes on fictitious Sessions) and the stores' review Accounts. It never counts as income or as a first Subscription ([ADR-0012](./docs/adr/0012-sales-controls-and-invoice-data.md)). It lets her book a Paid Evaluation at the studio price, never the included one, whatever its range (owner, 2026-11-27).

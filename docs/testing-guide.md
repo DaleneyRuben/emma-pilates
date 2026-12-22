@@ -15428,3 +15428,14 @@ D. **The file.**
    - **Editar perfil** puts the form where Contacto was, with the focus on Nombre; its **×** leaves without saving.
    - Pending, bounced and deactivated accounts say so in a box over the tabs.
 E. **Cuenta cerrada.** Each former Client keeps **Dejar de enviar**; the confirmation is one paragraph.
+
+## Test 253: the health pause in the API (booking ADR-0017, follow-up 347)
+
+The API only: the screens come with their own item. Sign in as the fixture Administrator or Coordinator and call `/api/v1/administrator` with her token ([ADR-0017](../booking/docs/adr/0017-pause-a-plan-for-health.md)). Use a Client with a paid plan, one no-show and one Booking ahead.
+
+A. **Look before granting.** `POST clients/{clientId}/health-pauses/preview` with `startsOn` the day of the no-show and `endsOn` after the Booking answers the plan's end before and after, the no-show under `returnedClasses` and the Booking under `cancelledBookings`. Nothing changed: `GET clients/{clientId}/health-pauses` is still empty.
+B. **Grant.** `POST clients/{clientId}/health-pauses` with an `Idempotency-Key` and a `note` answers `201` with its `id`. The same request again answers the same `id` and the plan does not move twice. The two classes are back in her plan.
+C. **What each person sees.** In the Client app of 1.6.0, Mi plan and Reservar say the plan is stopped until that day, with no reason, and booking inside it answers `booking_during_freeze`. In the Assistant's client file the dates show and the note does not. **Congelamientos · Decididos** has it with «Por salud» and no note. As the Assistant or a Trainer every endpoint of the health pause answers `403` `health_pause_access_denied`.
+D. **Change and end.** `PUT health-pauses/{id}` with an earlier `endsOn` and the `version` just read brings the plan's end back by as many days; an old `version` answers `409` `health_pause_changed`. `POST health-pauses/{id}/end` makes yesterday the last day, and she can book today. A cancelled class stays cancelled.
+E. **When it is refused.** A first day on or before a class she attended answers `409` `health_pause_attended` and says which class; a Payment under observation, `health_pause_payment_observed`; no class left after the returns, `health_pause_no_classes_left`; dates that cross another one, `health_pause_overlaps`.
+F. **Notices.** The Client is told on every grant, new date and end, and not when only the note changes. The Administrator is told when the Coordinator did it, and her lock screen does not name the Client.

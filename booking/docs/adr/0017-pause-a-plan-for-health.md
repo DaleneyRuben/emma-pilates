@@ -1,0 +1,36 @@
+# Let the studio pause a plan for health, apart from the Freeze
+
+Status: accepted (2026-12-22). The owner confirmed eleven rules and approved the recommended answers to 28 cases; the rest is marked in follow-up 347. She approved the five new tables the same day.
+
+An Administrator or the Coordinator pauses a Client's plan from her file when her health keeps her away. The Client does not ask in the app. Any paid plan can have one, a single class included; a Guest Pass and a Courtesy Access cannot. There is no maximum length and no limit to how many, but two never cross. It does not spend the Freeze ([ADR-0010](./0010-freeze-quarterly-subscriptions.md)).
+
+**Dates.** The last paused day is chosen, and she can book from the next one. The first day may be in the past if she attended no class on it or after it (only «Asistió» counts), even in a plan that has since ended, which comes back with the days it had left. It may be in the future, up to the plan's last day. The last day is yesterday or later. The plan gets as many days as were paused.
+
+**What moves with it.** Bookings inside it are cancelled and returned. A no-show, an unmarked class and a late cancellation since the first day are returned too, without changing attendance or the Trainer's pay. The next plan moves by the days the current one really gets longer, also while its Payment is in review, and never before its original date. A Freeze in review is withdrawn; an approved one that crosses is removed and its right given back, or, once running, ends the day before.
+
+**Changing it.** Either role changes or ends a pause the other granted. Changing recalculates everything from the original facts, so doing it twice gives the same result. Ending makes yesterday the last day; before the first day has passed it is removed and all goes back, except the cancelled classes. A pause already over is not changed.
+
+**It cannot be granted** with a Payment under observation ([ADR-0015](./0015-observe-a-confirmed-transfer-and-hold-its-subscription.md)), or when no class would be left after the returns.
+
+**Who knows.** The reason is health data. The Client reads «Tu plan está en pausa hasta el …» and never why. The Assistant sees the dates only, the Trainer nothing. The note is read only through the health pause's own endpoints: it is in no notice, audit record, report or export, and closing the account erases it.
+
+## Why its own tables
+
+A column on `freezes` would have carried the note and the reason through every query that already reads a Freeze, and `freezes` allows one row per plan. Five tables of their own add to the database without touching what exists, so the code in production keeps working with the migration applied:
+
+| Table | Holds |
+|---|---|
+| `health_pauses` | the dates, the note, the version and who granted it; an exclusion constraint forbids two that cross |
+| `health_pause_changes` | each grant, change, end and removal, with the dates before and after |
+| `health_pause_returned_classes` | each class it returned, once |
+| `health_pause_freeze_effects` | what it did to a Freeze and how that Freeze was |
+| `health_pause_sale_moves` | the days it moves a sale nobody confirmed yet, whose own start date cannot be edited |
+
+## Consequences
+
+- The apps on 1.6.0 receive it as an approved `freeze`, with no reason. They already block those days and show the date.
+- Paused days do not count for «Para contactar» or the first 90 days, and the lifecycle messages wait as long.
+- The expiry reminder is sent again for the new end date.
+- A Founder Membership lost to a gap that the pause closes comes back, unless she has bought again since.
+- Voiding the plan's sale ends its pauses.
+- The renewal bonus reads the new end date. A month already paid does not change.
