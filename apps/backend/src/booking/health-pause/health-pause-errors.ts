@@ -38,6 +38,10 @@ const problems: Record<HealthPauseErrorCode, [status: number, text: string]> = {
     'Ya usó esa clase: cancela antes una reserva.',
   ],
   health_pause_no_classes_left: [409, 'No le quedan clases en este plan.'],
+  health_pause_other_outside_plan: [
+    409,
+    'Otra de sus pausas quedaría fuera de su plan. Cámbiala o quítala primero.',
+  ],
   health_pause_changed: [
     409,
     'Otra persona cambió esta pausa. Mírala de nuevo.',

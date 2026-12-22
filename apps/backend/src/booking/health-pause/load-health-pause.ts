@@ -189,16 +189,16 @@ const loadFreezes = async (
   };
 };
 
-/** Days every live health pause already moved an unconfirmed sale. */
+/**
+ * Days the health pauses moved an unconfirmed sale. A removed one counts too:
+ * taking it off left in its own row whatever brings the sale back.
+ */
 export const readSaleMoveDays = async (
   transaction: Transaction,
   sale: SaleKey,
 ): Promise<number> => {
   const sum = await transaction.healthPauseSaleMove.aggregate({
-    where: {
-      ...sale,
-      healthPause: { deletedAt: null },
-    },
+    where: sale,
     _sum: { days: true },
   });
   return sum._sum.days ?? 0;
@@ -280,7 +280,7 @@ export const loadHealthPauseFacts = async (
       deletedAt: null,
       ...(current === null ? {} : { id: { not: current.id } }),
     },
-    select: { startsOn: true, endsOn: true },
+    select: { subscriptionId: true, startsOn: true, endsOn: true },
   });
   const { sales, saleStarts } = await loadSales(
     transaction,

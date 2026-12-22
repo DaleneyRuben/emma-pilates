@@ -171,7 +171,8 @@ const restore = async (
 
 /**
  * The Freezes «Quitar pausa» gives back: approved, still to start, with no
- * class booked on their days meanwhile and no other Freeze asked for since.
+ * class booked on their days meanwhile, no other Freeze asked for since and no
+ * other health pause there.
  */
 export const restorableFreezes = async (
   transaction: Transaction,
@@ -188,7 +189,7 @@ export const restorableFreezes = async (
     ) {
       continue;
     }
-    const [booked, counted] = await Promise.all([
+    const [booked, counted, pausedAgain] = await Promise.all([
       transaction.booking.count({
         where: {
           clientId: current.clientId,
@@ -208,8 +209,18 @@ export const restorableFreezes = async (
           state: { in: [FreezeState.REQUESTED, FreezeState.APPROVED] },
         },
       }),
+      transaction.healthPause.count({
+        where: {
+          clientId: current.clientId,
+          id: { not: current.id },
+          deletedAt: null,
+          startsOn: { lte: effect.endsOnBefore },
+          endsOn: { gte: startsOn },
+        },
+      }),
     ]);
-    if (booked === 0 && counted === 0) restorable.push(effect);
+    if (booked === 0 && counted === 0 && pausedAgain === 0)
+      restorable.push(effect);
   }
   return restorable;
 };
