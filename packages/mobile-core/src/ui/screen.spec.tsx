@@ -57,6 +57,21 @@ describe("Screen inside the tab bar (FIX-023)", () => {
   });
 });
 
+// Boards 03T, E-D04T, E-D31T: one ground runs behind the list and the detail.
+// A nested screen that painted its own cut the rosa off with a hard edge.
+describe("Screen beside its list on a tablet", () => {
+  it("lets its parent's ground show through", async () => {
+    const screen = await render(
+      <Screen testID="list-screen">
+        <Screen testID="detail-screen" />
+      </Screen>,
+    );
+
+    expect(screen.getByTestId("list-screen")).toHaveStyle({ backgroundColor: "#FAF7F2" });
+    expect(screen.getByTestId("detail-screen")).toHaveStyle({ backgroundColor: "transparent" });
+  });
+});
+
 // Redesign (option 3): the ground is 50 with two soft Rubor blobs in the
 // corners, away from small text, and the branch top right (kit `shell.cjs`).
 describe("Screen ground", () => {
