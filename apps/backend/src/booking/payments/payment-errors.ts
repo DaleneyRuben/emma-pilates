@@ -25,6 +25,7 @@ export type PaymentRuleCode =
   | 'freeze_start_in_past'
   | 'freeze_outside_term'
   | 'freeze_already_decided'
+  | 'freeze_next_plan_paused'
   | 'invalid_civil_date';
 
 const statuses: Record<PaymentRuleCode, number> = {
@@ -54,6 +55,7 @@ const statuses: Record<PaymentRuleCode, number> = {
   freeze_start_in_past: 409,
   freeze_outside_term: 409,
   freeze_already_decided: 409,
+  freeze_next_plan_paused: 409,
   invalid_civil_date: 400,
 };
 

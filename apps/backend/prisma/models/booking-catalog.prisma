@@ -178,6 +178,7 @@ model Subscription {
   bookings                Booking[]
   evaluations             Evaluation[]
   freezes                 Freeze[]
+  freezeMoves             FreezeMove[]
   allowanceAdjustments    AllowanceAdjustment[]
   guestPasses             GuestPass[]
   guestPassRewards        GuestPass[]           @relation("GuestPassReward")

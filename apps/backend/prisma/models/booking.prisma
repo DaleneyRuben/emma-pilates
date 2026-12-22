@@ -138,6 +138,7 @@ model Freeze {
   client             Client                    @relation(fields: [clientId], references: [id], onDelete: Restrict)
   decidedByAccount   Account?                  @relation("FreezeDecidedBy", fields: [decidedByAccountId], references: [id], onDelete: Restrict)
   healthPauseEffects HealthPauseFreezeEffect[]
+  moves              FreezeMove[]
 
   @@index([clientId, state])
   @@index([decidedByAccountId])

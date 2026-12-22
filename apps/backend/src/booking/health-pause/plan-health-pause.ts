@@ -1,5 +1,11 @@
 import { addCivilDays, boliviaDate } from '../../time/bolivia-time';
-import { daysFrom, movePlans, moveSales } from './later-plans';
+import {
+  daysFrom,
+  movedByFreezes,
+  movePlans,
+  moveSales,
+  type FreezeMoveFact,
+} from './later-plans';
 
 /** Both days are paused days: she can book again the day after `endsOn`. */
 export type HealthPauseDates = { startsOn: Date; endsOn: Date };
@@ -65,6 +71,10 @@ export type HealthPauseFacts = {
    * plan that had them.
    */
   withdrawnFreezeDays?: ReadonlyMap<string, number>;
+  /** Those Freezes. */
+  withdrawnFreezes?: readonly string[];
+  /** What each approved Freeze moved after its plan. */
+  freezeMoves?: readonly FreezeMoveFact[];
 };
 
 export type HealthPauseReturn = {
@@ -316,14 +326,21 @@ export const planHealthPause = (
   const planEndsOn = addCivilDays(target.endsOn, days - unusedDays(target.id));
   const alreadyLost = (planId: string): number =>
     facts.withdrawnFreezeDays?.get(planId) ?? 0;
-  const gained = Math.max(
-    0,
-    daysFrom(target.endsOn, planEndsOn) - alreadyLost(target.id),
-  );
-  const { plans: laterPlans, salesFollow } = movePlans(
+  const gained = daysFrom(target.endsOn, planEndsOn) - alreadyLost(target.id);
+  const lostFreezes = new Set([
+    ...(facts.withdrawnFreezes ?? []),
+    ...freezes
+      .filter((freeze) => freeze.unusedDays > 0)
+      .map((freeze) => freeze.effect.id),
+  ]);
+  const { plans: laterPlans, saleFollows } = movePlans(
     facts.plans,
     { startsOn: target.startsOn, endsOn: planEndsOn, gained },
-    { now: unusedDays, before: alreadyLost },
+    {
+      now: unusedDays,
+      before: alreadyLost,
+      moved: movedByFreezes(facts.freezeMoves, lostFreezes),
+    },
   );
   const paidPlans = new Set(
     facts.plans.filter((plan) => plan.kind === 'paid').map((plan) => plan.id),
@@ -368,7 +385,7 @@ export const planHealthPause = (
     ),
     movedSales: moveSales(
       facts.sales,
-      salesFollow,
+      saleFollows,
       laterPlans.at(-1)?.endsOn ?? planEndsOn,
     ),
     freezes: freezes.map((freeze) => freeze.effect),

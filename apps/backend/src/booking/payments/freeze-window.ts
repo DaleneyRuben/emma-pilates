@@ -23,8 +23,8 @@ export const parseFreezeCivilDate = (value: string): Date => {
 };
 
 // The earliest start queued after the current end: a future Subscription, or
-// a transfer still in review for one (booking ADR-0013), which the Freeze
-// must not reach either or it could never be confirmed.
+// a transfer still in review for one (booking ADR-0013). An approved Freeze
+// moves it; the client app on 1.6.0 still caps the days with it.
 export const loadQueuedRenewalStart = async (
   transaction: Transaction,
   input: { clientId: string; after: Date },
@@ -73,10 +73,6 @@ export const assertFreezeRequestAllowed = async (
     today: Date;
   },
 ): Promise<{ frozenDays: number }> => {
-  const renewalStartsOn = await loadQueuedRenewalStart(transaction, {
-    clientId: input.subscription.clientId,
-    after: input.subscription.endsOn,
-  });
   const held = await transaction.paymentObservation.count({
     where: {
       endedAt: null,
@@ -101,7 +97,6 @@ export const assertFreezeRequestAllowed = async (
     endsOnRequest: parseFreezeCivilDate(input.endsOn),
     existingRequest: countedFreezeRequest(input.subscription.freezes),
     subscriptionStartsOn: input.subscription.startsOn,
-    renewalStartsOn,
     held: held > 0,
   };
   const decision = decideFreezeRequest(facts);

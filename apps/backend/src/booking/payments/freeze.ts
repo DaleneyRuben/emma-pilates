@@ -30,11 +30,6 @@ export type FreezeRequestFacts = {
   existingRequest: 'requested' | 'approved' | 'refused' | null;
   /** Current term start. Absent only for a caller that has not loaded it. */
   subscriptionStartsOn?: Date;
-  /**
-   * Start Date of a queued renewal. The Freeze must end before that day, so
-   * extending the current term cannot overlap it.
-   */
-  renewalStartsOn?: Date | null;
   /** Booking ADR-0015: a live Observation holds the Subscription. */
   held?: boolean;
 };
@@ -58,7 +53,8 @@ export const countedFreezeRequest = (
 
 // booking ADR-0010: once per Subscription, on a Plan of 90 days or more, for
 // at most 15 days, never starting before today, and inside the current term.
-// A queued renewal caps the window so the extension cannot reach its start.
+// A queued renewal does not cap it: an approval moves what comes after the
+// plan (owner 2026-12-22).
 // Once counts a requested or an approved Freeze. A refusal does not.
 export const decideFreezeRequest = (
   facts: FreezeRequestFacts,
@@ -88,16 +84,10 @@ export const decideFreezeRequest = (
   if (startsOn < today.getTime()) {
     return refused('freeze_start_in_past');
   }
-  const extensionReachesRenewal =
-    facts.renewalStartsOn !== undefined &&
-    facts.renewalStartsOn !== null &&
-    addCivilDays(facts.endsOn, frozenDays).getTime() >=
-      facts.renewalStartsOn.getTime();
   if (
     (facts.subscriptionStartsOn !== undefined &&
       facts.startsOn.getTime() < facts.subscriptionStartsOn.getTime()) ||
-    facts.endsOnRequest.getTime() > facts.endsOn.getTime() ||
-    extensionReachesRenewal
+    facts.endsOnRequest.getTime() > facts.endsOn.getTime()
   ) {
     return refused('freeze_outside_term');
   }

@@ -1,6 +1,5 @@
 import type { Prisma } from '../../generated/prisma/client';
 import type { NotificationRecorder } from '../../notifications/prisma-notification-store';
-import { addCivilDays } from '../../time/bolivia-time';
 import {
   applyFreezeEffects,
   restorableFreezes,
@@ -12,9 +11,9 @@ import { HealthPauseError } from './health-pause-errors';
 import {
   leavesPauseOutside,
   planHealthPauseRemoval,
-  type HealthPauseDates,
 } from './plan-health-pause';
 import { settleHealthPause, type Actor } from './settle-health-pause';
+import { withoutHealthPause } from './without-health-pause';
 import { pausedDays, type StoredHealthPause } from './stored-health-pause';
 
 type Transaction = Prisma.TransactionClient;
@@ -31,25 +30,17 @@ export const decideHealthPauseRemoval = async (
     current,
   });
   const freezes = await restorableFreezes(transaction, current, now);
-  // A Freeze that comes back brings its days with it, to its own plan.
-  const restoredDays = (planId: string): number =>
-    freezes
-      .filter((effect) => effect.freeze.subscriptionId === planId)
-      .reduce(
-        (total, effect) =>
-          total +
-          pausedDays({
-            startsOn: effect.freeze.startsOn,
-            endsOn: effect.endsOnBefore,
-          }),
-        0,
-      );
-  const plans = loaded.facts.plans.map((plan) => ({
-    ...plan,
-    endsOn: addCivilDays(plan.endsOn, restoredDays(plan.id)),
-  }));
-  const planDates = new Map<string, HealthPauseDates>(
-    plans.map((plan) => [plan.id, plan]),
+  const { planDates, sales } = withoutHealthPause(
+    loaded.facts,
+    current.subscriptionId,
+    freezes.map((effect) => ({
+      freezeId: effect.freezeId,
+      subscriptionId: effect.freeze.subscriptionId,
+      days: pausedDays({
+        startsOn: effect.freeze.startsOn,
+        endsOn: effect.endsOnBefore,
+      }),
+    })),
   );
   if (
     leavesPauseOutside(
@@ -64,7 +55,14 @@ export const decideHealthPauseRemoval = async (
     loaded,
     freezes,
     planDates,
-    returns: planHealthPauseRemoval({ ...loaded.facts, plans }),
+    sales,
+    returns: planHealthPauseRemoval({
+      ...loaded.facts,
+      plans: loaded.facts.plans.map((plan) => ({
+        ...plan,
+        ...planDates.get(plan.id),
+      })),
+    }),
   };
 };
 
@@ -75,14 +73,14 @@ export const removeHealthPause = async (
   actor: Actor,
   now: Date,
 ): Promise<void> => {
-  const { loaded, planDates, freezes, returns } =
+  const { loaded, planDates, sales, freezes, returns } =
     await decideHealthPauseRemoval(transaction, current, now);
   const pause = await transaction.healthPause.update({
     where: { id: current.id },
     data: { deletedAt: now, version: { increment: 1 } },
   });
   await writePlanDates(transaction, loaded, planDates, now);
-  await writeSaleMoves(transaction, loaded, [], {
+  await writeSaleMoves(transaction, loaded, sales, {
     pauseId: current.id,
     current,
   });

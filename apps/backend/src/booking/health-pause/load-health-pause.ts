@@ -8,7 +8,8 @@ import {
 } from '../../generated/prisma/client';
 import { addCivilDays } from '../../time/bolivia-time';
 import { netAllowanceClasses } from '../commands/net-allowance';
-import { daysToFollow, laterPaidPlans } from './later-plans';
+import { daysToFollow, laterPaidPlans, movedByFreezes } from './later-plans';
+import { loadFreezeMoves } from './load-freeze-moves';
 import { loadHealthPauseClasses } from './load-health-pause-classes';
 import type {
   HealthPauseFacts,
@@ -18,9 +19,11 @@ import type {
 } from './plan-health-pause';
 import {
   gainedDays,
+  lostFreezes,
   pausedDays,
   stillShortened,
   unusedDays,
+  withdrawnFreezes,
   type StoredHealthPause,
 } from './stored-health-pause';
 
@@ -74,6 +77,8 @@ const loadPlans = async (
       guestPasses: { where: { deletedAt: null }, select: { id: true } },
       payment: {
         select: {
+          id: true,
+          purchaseIntentId: true,
           method: true,
           observations: { where: { endedAt: null }, select: { id: true } },
         },
@@ -88,6 +93,15 @@ const loadPlans = async (
       !rows
         .slice(index + 1)
         .some((later) => later.startsOn.getTime() === row.startsOn.getTime()),
+  );
+  const freezeMoves = await loadFreezeMoves(
+    transaction,
+    clientId,
+    new Map(
+      rows.flatMap((row) =>
+        row.payment === null ? [] : [[saleId(saleKey(row.payment)), row.id]],
+      ),
+    ),
   );
   const kindOf = (row: (typeof rows)[number]): HealthPausePlan['kind'] => {
     if (row.guestPasses.length > 0) return 'guest_pass';
@@ -116,6 +130,7 @@ const loadPlans = async (
           (id) =>
             unusedDays(current, 'shortened', id) +
             unusedDays(current, 'withdrawn', id),
+          movedByFreezes(freezeMoves, new Set(lostFreezes(current))),
         );
   const stored = new Map<string, LoadedPlan>();
   const plans = live.map((row): HealthPausePlan => {
@@ -144,7 +159,12 @@ const loadPlans = async (
         returned.length,
     };
   });
-  return { plans, stored, salesFollowed: followed?.sales ?? 0 };
+  return {
+    plans,
+    stored,
+    freezeMoves,
+    saleFollowed: (id: string) => followed?.sale(id) ?? 0,
+  };
 };
 
 const loadFreezes = async (
@@ -200,18 +220,20 @@ const loadFreezes = async (
 };
 
 /**
- * Days the health pauses moved an unconfirmed sale. A removed one counts too:
- * taking it off left in its own row whatever brings the sale back.
+ * Days the health pauses and the approved Freezes moved an unconfirmed sale.
+ * A health pause taken off counts too: it left in its own row whatever brings
+ * the sale back, also what a Freeze it removed had moved.
  */
 export const readSaleMoveDays = async (
   transaction: Transaction,
   sale: SaleKey,
 ): Promise<number> => {
-  const sum = await transaction.healthPauseSaleMove.aggregate({
-    where: sale,
-    _sum: { days: true },
-  });
-  return sum._sum.days ?? 0;
+  const moves = { where: sale, _sum: { days: true } } as const;
+  const [forHealth, frozen] = await Promise.all([
+    transaction.healthPauseSaleMove.aggregate(moves),
+    transaction.freezeMove.aggregate(moves),
+  ]);
+  return (forHealth._sum.days ?? 0) + (frozen._sum.days ?? 0);
 };
 
 const loadSales = async (
@@ -219,7 +241,7 @@ const loadSales = async (
   clientId: string,
   now: Date,
   current: StoredHealthPause | null,
-  followed: number,
+  followed: (id: string) => number,
 ): Promise<{ sales: HealthPauseSale[]; saleStarts: Map<string, Date> }> => {
   const [payments, intents] = await Promise.all([
     transaction.payment.findMany({
@@ -257,7 +279,7 @@ const loadSales = async (
   // given its start with the paused days already in.
   const movedBy = (sale: SaleKey, soldAt: Date): number => {
     if (current === null) return 0;
-    if (soldAt >= current.createdAt) return followed;
+    if (soldAt >= current.createdAt) return followed(saleId(sale));
     return (
       current.saleMoves.find(
         (move) => (move.purchaseIntentId ?? move.paymentId) === saleId(sale),
@@ -292,7 +314,7 @@ export const loadHealthPauseFacts = async (
   },
 ): Promise<LoadedHealthPause> => {
   const { clientId, current, now } = input;
-  const { plans, stored, salesFollowed } = await loadPlans(
+  const { plans, stored, freezeMoves, saleFollowed } = await loadPlans(
     transaction,
     clientId,
     current,
@@ -321,7 +343,7 @@ export const loadHealthPauseFacts = async (
     clientId,
     now,
     current,
-    salesFollowed,
+    saleFollowed,
   );
   return {
     stored,
@@ -334,6 +356,8 @@ export const loadHealthPauseFacts = async (
       sales,
       freezes,
       otherPauses,
+      freezeMoves,
+      withdrawnFreezes: current === null ? [] : withdrawnFreezes(current),
       withdrawnFreezeDays: new Map(
         current === null
           ? []

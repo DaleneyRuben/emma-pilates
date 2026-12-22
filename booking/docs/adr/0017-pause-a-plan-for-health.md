@@ -6,7 +6,7 @@ An Administrator or the Coordinator pauses a Client's plan from her file when he
 
 **Dates.** The last paused day is chosen, and she can book from the next one. The first day may be in the past if she attended no class on it or after it (only «Asistió» counts), even in a plan that has since ended, which comes back with the days it had left. The Coordinator goes back at most 60 days; further back only the Administrator does, and the Coordinator then changes its last day or ends it, not its first. It may be in the future, up to the plan's last day. The last day is yesterday or later. The plan gets as many days as were paused.
 
-**What moves with it.** Bookings inside it are cancelled and returned. A no-show, an unmarked class and a late cancellation since the first day are returned too, without changing attendance or the Trainer's pay. The next plan moves by the days the current one really gets longer, also while its Payment is in review, and never before its original date. A Freeze in review is withdrawn; an approved one that crosses is removed and its right given back, or, once running, ends the day before.
+**What moves with it.** Bookings inside it are cancelled and returned. A no-show, an unmarked class and a late cancellation since the first day are returned too, without changing attendance or the Trainer's pay. The next plan moves by the days the current one really gets longer, also while its Payment is in review, and never before its original date. A Freeze in review is withdrawn; an approved one that crosses is removed and its right given back, or, once running, ends the day before. What that Freeze had moved after its plan comes back with it.
 
 **Changing it.** Either role changes or ends a pause the other granted. Changing recalculates everything from the original facts, so doing it twice gives the same result. Ending makes yesterday the last day; before the first day has passed it is removed and all goes back, except the cancelled classes. A pause already over is not changed.
 
@@ -34,4 +34,5 @@ A column on `freezes` would have carried the note and the reason through every q
 - A Founder Membership lost to a gap that the pause closes comes back, also when she bought again meanwhile: that purchase stays as it was paid, and the founder price is hers from the next one.
 - Voiding the plan's sale ends its pauses, and the plans and sales after it come back as with any pause that ends.
 - A change that would leave another pause of hers outside its plan is refused: the other one is changed or removed first. So is voiding a sale that would do it.
+- An approved Freeze moves the next plan and the unconfirmed sales with this same rule ([ADR-0010](./0010-freeze-quarterly-subscriptions.md)).
 - The renewal bonus reads the new end date. A month already paid does not change.

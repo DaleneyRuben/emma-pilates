@@ -10,7 +10,7 @@ Status: accepted (2026-11-06)
 
 **The Founder place survives an advance purchase** (owner, 2026-11-06). [ADR-0008](./0008-founder-membership.md) loses the place when more than 7 days pass between one Subscription's real end and the next Start Date. A next Plan **sold while the previous Subscription had not yet ended** (sale day on or before its real end) whose Start Date falls inside the window above never counts as a gap, however many of those days are uncovered. The sale day, in Bolivia time, is the day the Client committed to the Purchase Intent, else the day the Payment was recorded, so a transfer whose receipt arrives the next day, or that is reviewed late, is judged on the day it was bought. The nightly founder job applies the same exemption to a queued Subscription or a pending transfer. Voiding or rejecting that sale removes the next start, and the ordinary gap rule applies again from the real end.
 
-A Freeze's extension must still end before the queued Plan's Start Date, which now may leave room for it; a transfer still in review for the next Plan counts as queued, or the Freeze could make it unconfirmable.
+An approved Freeze moves the queued Plan's Start Date by its days, and a transfer still in review for the next Plan with it (since 2026-12-22, [ADR-0010](./0010-freeze-quarterly-subscriptions.md)); before, the Freeze had to end before that day.
 
 The 28 days are a rule in code (`nextPlanStartWindowDays`), not a Studio Setting: making it configurable needs a migration, and the owner gave one number. If she wants to tune it, it moves to Studio Settings with ADR-0101.
 

@@ -10,6 +10,7 @@ import {
   listHealthPauseReviews,
   readHealthPauseReview,
 } from '../health-pause/health-pause-freeze-list';
+import { readNextPlanStart, type NextPlanStart } from './freeze-moves';
 import { PaymentRuleError } from './payment-errors';
 
 const reviewSelect = {
@@ -40,7 +41,10 @@ const addCivil = (date: Date, days: number) =>
 const frozenDays = (startsOn: Date, endsOn: Date) =>
   Math.round((endsOn.getTime() - startsOn.getTime()) / 86_400_000) + 1;
 
-type DecisionEnds = { planEndsOn?: string; planEndsOnAfter?: string };
+type DecisionEnds = {
+  planEndsOn?: string;
+  planEndsOnAfter?: string;
+} & NextPlanStart;
 
 const isCivilText = (value: unknown): value is string =>
   typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value);
@@ -71,6 +75,13 @@ const loadDecisionEnds = async (
             : {}),
           ...(isCivilText(metadata.planEndsOnAfter)
             ? { planEndsOnAfter: metadata.planEndsOnAfter }
+            : {}),
+          ...(isCivilText(metadata.nextPlanStartsOn) &&
+          isCivilText(metadata.nextPlanStartsOnAfter)
+            ? {
+                nextPlanStartsOn: metadata.nextPlanStartsOn,
+                nextPlanStartsOnAfter: metadata.nextPlanStartsOnAfter,
+              }
             : {}),
         },
       ];
@@ -130,6 +141,12 @@ const toReview = (
     planEndsOn: recorded.planEndsOn ?? civil(before),
     planEndsOnAfter:
       after === null ? null : (recorded.planEndsOnAfter ?? civil(after)),
+    ...(recorded.nextPlanStartsOn === undefined
+      ? {}
+      : {
+          nextPlanStartsOn: recorded.nextPlanStartsOn,
+          nextPlanStartsOnAfter: recorded.nextPlanStartsOnAfter,
+        }),
     decidedAt: row.decidedAt?.toISOString() ?? null,
     decidedByName,
     refusalReason: row.refusalReason,
@@ -139,7 +156,10 @@ const toReview = (
 // The latest decisions first, so Pausas can show what was decided.
 const decidedListLimit = 50;
 
-export const createFreezeReads = (prisma: PrismaClient) => ({
+export const createFreezeReads = (
+  prisma: PrismaClient,
+  now: () => Date = () => new Date(),
+) => ({
   listRequestedFreezes: async (principal: AuthenticatedPrincipal) => {
     requireOperations(principal);
     const rows = await prisma.freeze.findMany({
@@ -147,7 +167,14 @@ export const createFreezeReads = (prisma: PrismaClient) => ({
       orderBy: { createdAt: 'asc' },
       select: reviewSelect,
     });
-    return rows.map((row) => toReview(row));
+    // One at a time: each reads all her plans, and the list is short.
+    const reviews: ReturnType<typeof toReview>[] = [];
+    for (const row of rows) {
+      reviews.push(
+        toReview(row, await readNextPlanStart(prisma, row.id, now())),
+      );
+    }
+    return reviews;
   },
   listDecidedFreezes: async (principal: AuthenticatedPrincipal) => {
     requireOperations(principal);
@@ -196,6 +223,9 @@ export const createFreezeReads = (prisma: PrismaClient) => ({
         'freeze_not_allowed',
         'Este plan no se puede pausar.',
       );
+    }
+    if (row.state === FreezeState.REQUESTED) {
+      return toReview(row, await readNextPlanStart(prisma, row.id, now()));
     }
     const ends = await loadDecisionEnds(prisma, [row]);
     return toReview(row, ends.get(row.auditRecordId ?? '') ?? {});
