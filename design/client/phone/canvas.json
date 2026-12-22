@@ -3326,14 +3326,14 @@
    "y": 27548,
    "w": 390,
    "h": 844,
-   "title": "C02n · Inicio · plan en pausa"
+   "title": "C02n · Inicio · pago por regularizar"
   },
   "C12s-mi-plan-en-pausa.dc.html": {
    "x": 940,
    "y": 27548,
    "w": 390,
    "h": 844,
-   "title": "C12s · Mi plan · en pausa, los días siguen corriendo"
+   "title": "C12s · Mi plan · pago por regularizar, los días siguen corriendo"
   },
   "C10r-regulariza-tu-pago.dc.html": {
    "x": 1410,
@@ -3347,14 +3347,14 @@
    "y": 27548,
    "w": 390,
    "h": 844,
-   "title": "C02n2 · Inicio · regularización en revisión, sigue en pausa"
+   "title": "C02n2 · Inicio · pago regularizado, en revisión"
   },
   "C04p-detalle-plan-en-pausa.dc.html": {
    "x": 2350,
    "y": 27548,
    "w": 390,
    "h": 844,
-   "title": "C04p · Detalle · plan en pausa, no puede reservar"
+   "title": "C04p · Detalle · pago por regularizar, no puede reservar"
   },
   "C19k-notificaciones-compra-anulada.dc.html": {
    "x": 2820,
