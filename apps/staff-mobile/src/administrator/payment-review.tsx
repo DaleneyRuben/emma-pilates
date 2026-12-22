@@ -279,7 +279,7 @@ function confirmedNotice(payment: PaymentReviewDto): PaymentsNotice {
   const startsLater = laterStart(payment);
   if (startsLater === null) return "Pago confirmado";
   return payment.nextPlan === true
-    ? `Plan siguiente programado desde el ${startsLater}`
+    ? `Próximo plan programado desde el ${startsLater}`
     : `Plan programado desde el ${startsLater}`;
 }
 
@@ -336,7 +336,7 @@ function FactRows({ joined, payment }: { joined: boolean; payment: PaymentReview
       <PlainRow icon="clock" label={`Enviado el ${formatDateTime(payment.submittedAt)}`} />
       {decisionRows(payment)}
       {startsLater === null ? null : payment.nextPlan === true ? (
-        <PlainRow icon="calendar" label="Plan siguiente" value={`Empieza el ${startsLater}`} />
+        <PlainRow icon="calendar" label="Próximo plan" value={`Empieza el ${startsLater}`} />
       ) : (
         <PlainRow icon="calendar" label="Empieza" value={startsLater} />
       )}

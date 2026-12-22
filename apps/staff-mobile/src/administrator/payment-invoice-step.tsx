@@ -40,7 +40,7 @@ export function PaymentInvoiceStep({
     payment.kind === "evaluation"
       ? "Evaluación"
       : payment.nextPlan === true
-        ? "Plan siguiente"
+        ? "Próximo plan"
         : "Plan";
   return (
     <View style={styles.column}>

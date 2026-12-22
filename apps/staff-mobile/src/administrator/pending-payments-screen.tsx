@@ -56,7 +56,7 @@ export type PaymentsNotice =
   | "Pago confirmado"
   | "Esperando nuevo comprobante"
   | "Pago rechazado"
-  | `Plan siguiente programado desde el ${string}`
+  | `Próximo plan programado desde el ${string}`
   | `Plan programado desde el ${string}`;
 
 type PendingPaymentsNavigation = {
