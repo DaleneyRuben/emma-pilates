@@ -41,6 +41,11 @@ const freezeRows = ({ freezes }: HealthPausePreviewDto): EffectRow[] =>
     if (effect === "removed") {
       return [{ details: askAgain, icon, title: "Se quita su pausa de 15 días" }];
     }
+    if (effect === "restored") {
+      return [
+        { details: [freezeRange(startsOn, endsOn)], icon, title: "Vuelve su pausa de 15 días" },
+      ];
+    }
     if (effect === "shortened" && endsOnAfter !== null) {
       return [
         {
