@@ -7,6 +7,7 @@
 // Usage: node marca.cjs <out dir>   → <out>/project/*.dc.html, canvas.json, support.js, ill/, emma-logo.png and <out>/files.json
 const fs = require('fs');
 const path = require('path');
+const { finishBlocks } = require('./bloques-344u.cjs');
 
 const root = path.join(__dirname, '..', '..', '..', '..');
 // Since 344q the boards in design/ are themselves 1.7.0. The generator draws from the boards as they were before it, which
@@ -590,6 +591,7 @@ if (CONVERT) {
       let screen = theme(src.slice(a, b), v).replace(/(<a style="[^"]*?color:)#FFFDFA(;[^"]*"[^>]*data-c="qr-miniatura")/g, (m, x, y) => (f.startsWith('E-D32T') ? `${x}#4A4A4A${y}` : m));
       screen = reviewFixes(handDrawn(screen));
       if (PLAN_OR_EVALUATION.test(`${dir}/${f}`)) screen = planAndEvaluation(screen);
+      screen = finishBlocks(screen, `${dir}/${f}`);
       // C19c draws a notification swiped open: its squeezed title ends in an ellipsis instead of running under the action.
       if (f.startsWith('C19c-')) screen = screen.replace(/(<span style="font-family:'Fira Sans',sans-serif;font-size:16px;font-weight:500;line-height:1\.25;flex:1;min-width:0)">/g, '$1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">');
       fs.writeFileSync(path.join(to, f), (screen.includes("'Crimson Pro',serif;font-style:italic") ? head.replace('</helmet>', `<link rel="stylesheet" href="${ITALIC}"></helmet>`) : head) + screen + src.slice(b));
