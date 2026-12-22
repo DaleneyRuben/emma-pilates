@@ -46,7 +46,7 @@ Words that agreed with «congelamiento» change too, because «pausa» is femini
 
 ## Sizes
 
-Phone and tablet, portrait and landscape, iPad and Android, and the web on the computer and the phone: every size that named a freeze changed. No board was added.
+Phone, tablet and web, computer and phone, all changed. The landscape and Android tablet boards that exist name a freeze only inside a sample promotion picture, and there it changed too. The other landscape and Android screens use the same texts. No board was added.
 
 ## Open points
 
