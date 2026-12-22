@@ -34,7 +34,7 @@ const ARCH_TYPE = ['Pilates prenatal', 'Clase suave para embarazadas, con apoyo 
 const typeTable = (b = {}) => {
   const list = b.archived ? [...TYPES, ARCH_TYPE] : TYPES;
   return table({ cols: [{ label: 'Nombre', w: 'minmax(0,1.6fr)', sortable: false }, { label: 'Capacidad', w: '120px', sortable: false }, { label: 'Equipo necesario', w: 'minmax(0,1fr)', sortable: false }],
-    rows: list.map(() => ''), sel: b.sel, asRows: b.sel !== undefined,
+    rows: list.map(() => ''), sel: b.sel, asRows: !MARCA && b.sel !== undefined,
     tableRow: (i, sel) => { const t = list[i]; return [h('span', 'display:flex;flex-direction:column;gap:2px;min-width:0', h('span', 'display:flex;gap:8px;align-items:center;flex-wrap:wrap', tx('titulo-fila', t[0]), t === ARCH_TYPE && P.pill('Archivado', sel ? 'white' : 'outline')), tx('secundario', t[1])), cell(t[2]), cell(t[3])]; },
     phone: (i) => { const t = list[i]; return { icon: 'star', title: t[0], sub: t[1], sub2: `Capacidad ${t[2]} · ${t[3]}`, pill: t === ARCH_TYPE ? ['Archivado'] : undefined, href: t === ARCH_TYPE ? 'RW-ajustes-tipo-archivado-cel.dc.html' : 'RW-ajustes-tipo-editar-cel.dc.html' }; } });
 };
@@ -44,7 +44,7 @@ const typeForm = (o = {}) => [o.summary && summary(o.summary),
   S.field({ label: 'Capacidad', value: o.cap ?? '', placeholder: 'Ej.: 10', error: o.capErr, hint: 'Capacidad por defecto; cada clase puede ajustarla desde el horario.' }),
   S.field({ label: 'Equipo necesario', value: o.equip ?? '', placeholder: 'Ej.: Reformer', error: o.equipErr }),
   o.edit && info('Los cambios se aplican a las clases que se generen desde ahora; las ya programadas no cambian.'),
-  o.fail && fail(o.fail), footer('Guardar', o.edit && !o.archived && linkBtn('Archivar tipo de clase', { href: 'RW-ajustes-tipo-archivar.dc.html' }))];
+  o.fail && fail(o.fail), footer('Guardar', o.edit && !o.archived && linkBtn('Archivar tipo de clase', { danger: MARCA, href: 'RW-ajustes-tipo-archivar.dc.html' }))];
 const MAT = { title: 'Editar tipo de clase', edit: true, name: 'Mat Pilates', desc: 'Clase de mat en grupos pequeños.', cap: '10', equip: 'Mat' };
 const tipos = catalog({ title: 'Tipos de clase', sub: 'Cada clase del horario se programa desde un tipo de clase.', create: 'Nuevo tipo de clase', newId: 'RW-ajustes-tipo-nuevo', listId: 'RW-ajustes-tipos',
   filterLabel: 'Estado', filterOn: 'Activos', list: typeTable, form: typeForm, pager: 'Mostrando 1–2 de 2 · página 1 de 1' });
@@ -60,14 +60,14 @@ const PLANS_333 = [['Pase de invitada', '30 días', '—', '1 clase', 'Bs 0', fa
   ['Bimestral 16 clases', '60 días', '3 por semana', '16 clases', 'Bs 1.120', true], ['Bimestral 24 clases', '60 días', '4 por semana', '24 clases', 'Bs 1.560', true], ['Trimestral 24 clases', '90 días', '3 por semana', '24 clases', 'Bs 1.590', true], ['Trimestral 36 clases', '90 días', '4 por semana', '36 clases', 'Bs 2.190', true, 'Mejor precio']];
 const planTable333 = (b = {}) => { const list = b.list || PLANS_333;
   return table({ gap: 20, cols: [['Nombre', 'minmax(0,1.6fr)'], ['Vigencia', '100px'], ['Recomendado', '130px'], ['Clases incluidas', '130px'], ['Precio', '110px', 'right'], ['Visibilidad', '110px']].map(([label, w, align]) => ({ label, w, align, sortable: false })),
-    rows: list.map(() => ''), sel: b.sel, asRows: b.sel !== undefined,
+    rows: list.map(() => ''), sel: b.sel, asRows: !MARCA && b.sel !== undefined,
     tableRow: (i, sel) => { const p = list[i]; return [h('span', 'display:flex;align-items:center;gap:8px;flex-wrap:wrap', tx('titulo-fila', p[0]), p[6] && P.pill(p[6], sel ? 'white' : 'outline')), cell(p[1]), cell(p[2]), cell(p[3]), cell(p[4], 'compacto-600', 'text-align:right'), h('span', '', P.pill(p[5] ? 'Visible' : 'Oculto', sel ? 'white' : p[5] ? 'solid' : 'outline'))]; },
     phone: (i) => { const p = list[i]; return { icon: 'doc', title: p[0], sub: `${p[1]} · ${p[3]}`, sub2: [p[2] !== '—' && `Recomendado: ${p[2]}`, p[6] && `Etiqueta: ${p[6]}`].filter(Boolean).join(' · ') || undefined, amount: p[4], pillBelow: [p[5] ? 'Visible' : 'Oculto', p[5] ? 'solid' : 'outline'], href: p[5] ? 'RW-ajustes-plan-editar-cel.dc.html' : 'RW-ajustes-plan-oculto-cel.dc.html' }; } }); };
 const planTable = (b = {}) => {
   if (MARCA) return planTable333(b);
   const list = b.list || PLANS;
   return table({ cols: [{ label: 'Nombre', w: 'minmax(0,1.4fr)', sortable: false }, { label: 'Vigencia', w: '100px', sortable: false }, { label: 'Tope semanal', w: '130px', sortable: false }, { label: 'Clases incluidas', w: '130px', sortable: false }, { label: 'Precio', w: '110px', align: 'right', sortable: false }, { label: 'Visibilidad', w: '110px', sortable: false }],
-    rows: list.map(() => ''), sel: b.sel, asRows: b.sel !== undefined,
+    rows: list.map(() => ''), sel: b.sel, asRows: !MARCA && b.sel !== undefined,
     tableRow: (i, sel) => { const p = list[i]; return [tx('titulo-fila', p[0]), cell(p[1]), cell(p[2]), cell(p[3]), cell(p[4], 'compacto-600', 'text-align:right'), P.pill(p[5] ? 'Visible' : 'Oculto', sel ? 'white' : p[5] ? 'solid' : 'outline')]; },
     phone: (i) => { const p = list[i]; return { icon: 'doc', title: p[0], sub: `${p[1]} · ${p[3]}`, amount: p[4], pillBelow: [p[5] ? 'Visible' : 'Oculto', p[5] ? 'solid' : 'outline'], href: p[5] ? 'RW-ajustes-plan-editar-cel.dc.html' : 'RW-ajustes-plan-oculto-cel.dc.html' }; } });
 };
@@ -105,7 +105,7 @@ const ARCH_BRANCH = ['San Miguel', 'Calle Claudio Aliaga 1240'];
 const branchTable = (b = {}) => {
   const list = b.archived ? [...BRANCHES, ARCH_BRANCH] : BRANCHES;
   return table({ cols: [{ label: 'Nombre', w: 'minmax(0,1fr)', sortable: false }, { label: 'Dirección', w: 'minmax(0,1.4fr)', sortable: false }],
-    rows: list.map(() => ''), sel: b.sel, asRows: b.sel !== undefined,
+    rows: list.map(() => ''), sel: b.sel, asRows: !MARCA && b.sel !== undefined,
     tableRow: (i, sel) => { const r = list[i]; return [h('span', 'display:flex;gap:8px;align-items:center;flex-wrap:wrap', tx('titulo-fila', r[0]), r === ARCH_BRANCH && P.pill('Archivada', sel ? 'white' : 'outline')), cell(r[1])]; },
     phone: (i) => { const r = list[i]; return { icon: 'pin', title: r[0], sub: r[1], pill: r === ARCH_BRANCH ? ['Archivada'] : undefined, href: r === ARCH_BRANCH ? 'RW-ajustes-sucursal-archivada-cel.dc.html' : 'RW-ajustes-sucursal-editar-cel.dc.html' }; } });
 };
@@ -113,13 +113,13 @@ const branchTable = (b = {}) => {
 const contacto = (o = {}) => { const nums = o.nums || []; const cols = 'display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:start';
   return [S.field({ label: 'Link de Google Maps', value: o.maps ?? '', error: o.mapsErr, hint: 'Opcional. Lo abre el botón «Cómo llegar» en la app de clientas.' }),
     h('div', 'display:flex;flex-direction:column;gap:8px', tx('compacto-600', 'WhatsApp'), nums.length > 0 && h('div', cols, tx('secundario', 'Número'), tx('secundario', 'Etiqueta (opcional)'), h('span', 'width:48px')),
-      nums.map(([n, l, e], i) => h('div', cols, S.field({ value: n, placeholder: '+591 69041516', error: e }), S.field({ value: l || '', placeholder: 'Ej.: Recepción' }), h('span', 'width:48px;height:52px;display:flex;align-items:center;justify-content:center', linkBtn('Quitar', { danger: true, style: 'enlace-secundario' })))),
+      nums.map(([n, l, e], i) => h('div', cols, S.field({ value: n, placeholder: '+591 69041516', error: e }), S.field({ value: l || '', placeholder: 'Ej.: Recepción' }), h('span', 'width:48px;height:52px;display:flex;align-items:center;justify-content:center', linkBtn('Quitar', { center: MARCA || false, danger: true, style: 'enlace-secundario' })))),
       nums.length < 5 ? h('span', '', P.smallBtn('Agregar número', 'plus')) : tx('secundario', 'Hasta 5 números.'), tx('secundario', 'Cada número sale en la app como «Escríbenos por WhatsApp». Con la etiqueta la clienta sabe a quién escribe.'))]; };
 const branchForm = (o = {}) => [o.summary && summary(o.summary),
   S.field({ label: 'Nombre', value: o.name ?? '', placeholder: 'Ej.: Equipetrol', error: o.nameErr, hint: o.edit ? undefined : 'Aparecerá en el selector de sucursal al guardarla.' }),
   S.field({ label: 'Dirección', value: o.address ?? '', error: o.addressErr }), MARCA && contacto(o),
   o.edit && info('Esta sucursal ya aparece en el selector de la barra superior y en cada registro que depende de ella (clases, insumos, gastos); renombrarla no mueve esos datos.'),
-  o.fail && fail(o.fail), footer('Guardar', o.edit && !o.archived && linkBtn('Archivar sucursal', { href: 'RW-ajustes-sucursal-archivar.dc.html' }))];
+  o.fail && fail(o.fail), footer('Guardar', o.edit && !o.archived && linkBtn('Archivar sucursal', { danger: MARCA, href: 'RW-ajustes-sucursal-archivar.dc.html' }))];
 const ACH = { title: 'Editar sucursal', edit: true, name: 'Achumani', address: MARCA ? DIR : 'Calle 10 de Achumani', maps: 'https://maps.app.goo.gl/mnNDYQfm1F5TAUGy7', nums: [['+591 69041516', '']] };
 const sucursales = catalog({ title: 'Sucursales', sub: 'Cada sucursal tiene una sola sala y alimenta el selector de la barra superior.', create: 'Nueva sucursal', newId: 'RW-ajustes-sucursal-nueva', listId: 'RW-ajustes-sucursales',
   filterLabel: 'Estado', filterOn: 'Activas', list: branchTable, form: branchForm, pager: 'Mostrando 1–2 de 2 · página 1 de 1' });
@@ -141,12 +141,13 @@ const rules = (o = {}) => (ctx) => W.R([
   S.field({ label: 'Fecha de apertura', placeholder: 'dd/mm/aaaa', icon: 'cal', hint: 'Déjala vacía hasta conocerla. Antes de esa fecha, las clientas pueden comprar con inicio el día de la apertura.' }),
   o.fail && fail(o.fail), h('div', ctx.wide ? 'display:flex' : 'display:flex;flex-direction:column', W.R([act('Guardar cambios', { busy: o.busy })], ctx)),
 ], ctx);
-const ruleCard = (title, note, list) => panel([h('div', 'display:flex;flex-direction:column;gap:4px', tx('titulo-seccion', title), tx('secundario', note)), S.facts(list)], 'padding:24px');
+const suelta = (kids) => (ctx) => (MARCA && !ctx.wide ? W.R(kids, ctx) : panel(kids, 'padding:24px')(ctx));
+const ruleCard = (title, note, list) => suelta([h('div', 'display:flex;flex-direction:column;gap:4px', tx('titulo-seccion', title), tx('secundario', note)), (ctx) => (ctx.wide ? W.sinCaja(S.facts(list)) : S.facts(list))]);
 const fijas = (coord) => ruleCard('Reglas fijas', 'Solo cambian con una actualización del sistema.', coord ? FIXED_COORD : FIXED);
 const reglasHead = { title: 'Reglas del estudio', sub: 'Las reglas que siguen las apps y el sistema. Un cambio llega a las apps en un minuto, sin actualizarlas.' };
 const reglas = (id, title, o = {}) => page({ id, title: `Ajustes · Reglas del estudio · ${title}`, section: 'Ajustes · Reglas del estudio', lot: 17, group: 'Ajustes', page: 'Reglas del estudio', role: o.coord ? 'coord' : undefined, branch: 'Todo el estudio',
   covers: o.covers, phoneCovers: o.covers, phoneReplaces: o.phoneReplaces, layout: o.main ? 'wide' : 'half', head: reglasHead, top: [!o.coord && views(TABS, 3), o.notice],
-  main: o.main || [o.coord ? ruleCard('Reglas configurables', `${VERSION}. Solo administración las cambia.`, CONFIG) : panel([h('div', 'display:flex;flex-direction:column;gap:4px', tx('titulo-seccion', 'Puedes cambiar'), tx('secundario', o.version || VERSION)), rules(o)], 'padding:24px')],
+  main: o.main || [o.coord ? ruleCard('Reglas configurables', `${VERSION}. Solo administración las cambia.`, CONFIG) : suelta([h('div', 'display:flex;flex-direction:column;gap:4px', tx('titulo-seccion', 'Puedes cambiar'), tx('secundario', o.version || VERSION)), rules(o)])],
   side: o.main ? undefined : [fijas(o.coord)] });
 
 // --- QR del estudio -----------------------------------------------------------------------------------------------------------------

@@ -3,7 +3,7 @@
 // the coordinator kept out of money pages, and the phone's «Más» page (the rest of the menu behind the tab bar).
 const W = require('./00-piezas.cjs');
 const I = require('./10-inicio.cjs');
-const { P, S, C, SOMBRA, RADIO, h, tx, icon, page, act, acts, linkBtn, h2, views, panel, dialog, drawer, toast, skelList, skelHead, skelPanel, LINK, cel } = W;
+const { MARCA, P, S, C, SOMBRA, RADIO, h, tx, icon, page, act, acts, linkBtn, h2, views, panel, dialog, drawer, toast, skelList, skelHead, skelPanel, LINK, cel } = W;
 
 const SECTION = 'Marco';
 const cv = (...n) => n.map((x) => `W-A-${x}`);
@@ -23,7 +23,7 @@ const results = (state) => [state === 'results'
       : h('div', { style: `padding:16px 8px;display:flex;align-items:flex-start;gap:8px;color:${C.destructivo}`, role: 'alert' }, icon('alert', 18), tx('compacto', 'No pudimos buscar. Inténtalo de nuevo.'))];
 const searchBoard = (id, title, value, state, cover) => page({ id, title: `Marco · buscar una clienta · ${title}`, section: SECTION, lot: 11, group: 'Inicio', fixed: true, covers: cover && cv(cover), phoneCovers: cover && cv(cover),
   phoneReplaces: id === 'RW-marco-buscar' ? ['RW-marco-buscar-420.dc.html'] : undefined, main: inicio, phoneHead: { title: 'Buscar una clienta', back: 'Inicio', backHref: cel(LINK.inicio) }, tab: false,
-  phoneMain: [field(value), P.card(results(state), 'padding:8px;display:flex;flex-direction:column')],
+  phoneMain: [field(value), !MARCA ? P.card(results(state), 'padding:8px;display:flex;flex-direction:column') : state === 'results' ? [tx('etiqueta', 'Clientas'), P.rows(RESULTS.map(([i, n, s]) => ({ initials: i, title: n, sub: s, href: 'RW-clientas-ficha-cel.dc.html' }))), P.link('Ver todas las clientas con «val»', { center: false, href: 'RW-clientas-cel.dc.html' })] : results(state)],
   over: (ctx) => ctx.wide && [h('div', 'position:absolute;inset:0;background:rgba(147,97,93,.18)'), pop('left:292px;top:16px;width:560px', [field(value), results(state)], 'Buscar una clienta')] });
 
 // --- branch selector ----------------------------------------------------------------------------------------------------------------
@@ -51,9 +51,9 @@ const pwd = (o = {}) => [o.summary && P.note('alert', o.summary, { danger: true 
   o.error && P.note('alert', o.error, { danger: true }), P.note('info', 'Tu sesión seguirá abierta en este navegador.'),
   W.acts(W.act('Guardar contraseña', { busy: o.busy }), W.linkBtn('Cancelar'))];
 const pwdBoard = (id, title, o, cover) => page({ id, title: `Marco · cambiar contraseña${title}`, section: SECTION, lot: 11, group: 'Inicio', fixed: !o.saved, covers: cover && cv(cover), phoneCovers: cover && cv(cover),
-  main: inicio, phoneHead: { title: 'Cambiar contraseña', back: 'Inicio', backHref: cel(LINK.inicio) }, tab: false,
-  phoneMain: o.saved ? [P.note('check', 'Tu contraseña se actualizó. Cerramos tus otras sesiones abiertas.')] : pwd(o),
-  over: (ctx) => (ctx.wide ? (o.saved ? toast('Tu contraseña se actualizó. Cerramos tus otras sesiones abiertas.')(ctx) : drawer({ title: 'Cambiar contraseña', body: pwd(o), w: 480 })(ctx)) : o.saved && toast('Tu contraseña se actualizó. Cerramos tus otras sesiones abiertas.', { tabs: false })(ctx)) });
+  main: inicio, phoneHead: MARCA && o.saved ? undefined : { title: 'Cambiar contraseña', back: 'Inicio', backHref: cel(LINK.inicio) }, tab: MARCA && o.saved ? undefined : false,
+  phoneMain: o.saved && MARCA ? undefined : o.saved ? [P.note('check', 'Tu contraseña se actualizó. Cerramos tus otras sesiones abiertas.')] : pwd(o),
+  over: (ctx) => (ctx.wide ? (o.saved ? toast('Tu contraseña se actualizó. Cerramos tus otras sesiones abiertas.')(ctx) : drawer({ title: 'Cambiar contraseña', body: pwd(o), w: 480 })(ctx)) : o.saved && toast('Tu contraseña se actualizó. Cerramos tus otras sesiones abiertas.', { tabs: MARCA })(ctx)) });
 
 // --- pages that could not show ------------------------------------------------------------------------------------------------------
 const horarioHead = { title: 'Horario', sub: 'Sucursal Achumani · sala única' };

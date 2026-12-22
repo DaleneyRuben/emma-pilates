@@ -43,7 +43,7 @@ const grid = (o = {}) => {
   };
   return P.card([
     h('div', `display:grid;grid-template-columns:52px repeat(7,minmax(0,1fr));border-bottom:1px solid ${C.r100}`, h('span'), WEEK.map(([l, d], i) => h('div', 'display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 0',
-      tx('pastilla', l.toUpperCase()), i === 4 && !o.none ? h('span', `min-width:34px;height:34px;border-radius:17px;background:${C.r600};color:${C.blanco};display:inline-flex;align-items:center;justify-content:center`, tx('titulo-lista', String(o.none ? d + 7 : d))) : h('span', 'height:34px;display:inline-flex;align-items:center', tx('titulo-lista', String(d))),
+      tx('pastilla', l.toUpperCase()), i === 4 && !o.none ? h('span', `min-width:34px;height:34px;border-radius:17px;background:${C.r600};color:${C.blanco};display:inline-flex;align-items:center;justify-content:center`, tx('titulo-lista', String(o.none ? d + 7 : d))) : h('span', 'height:34px;display:inline-flex;align-items:center', tx('titulo-lista', String(o.none ? i + 1 : d))),
       tx('pastilla', o.none ? 'Sin clases' : i === 4 ? 'Hoy' : count(i) ? `${count(i)} ${count(i) === 1 ? 'clase' : 'clases'}` : 'Sin clases')))),
     h('div', `display:grid;grid-template-columns:52px repeat(7,minmax(0,1fr));position:relative;height:${total}px`,
       h('div', 'position:relative', slots.map((s) => s !== 'fold' && h('span', `position:absolute;right:8px;top:${top(s) + 4}px`, tx('secundario', `${pad(s)}:00`)))),
@@ -51,8 +51,8 @@ const grid = (o = {}) => {
         slots.map((s, i) => i > 0 && h('span', `position:absolute;left:0;right:0;top:${top(s)}px;height:1px;background:${C.suave}`)), list.filter((c) => c[0] === d).map(block))),
       !o.open && h('a', { style: `position:absolute;left:52px;right:0;top:${top('fold')}px;height:${FOLD}px;display:flex;align-items:center;justify-content:center;gap:8px;background:${C.r50};border-top:1px dashed ${MARCA ? C.r400 : C.r300};border-bottom:1px dashed ${MARCA ? C.r400 : C.r300};color:${C.r600};text-decoration:none`, href: 'RW-horario-desplegado.dc.html', 'aria-expanded': 'false', 'data-c': 'horas-plegadas' },
         icon('down', 16), tx('compacto-600', 'Ver de 11:00 a 18:00'), tx('secundario', '· sin clases esta semana')),
-      o.open && h('a', { style: `position:absolute;right:8px;top:${top(11) + 8}px;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:999px;background:${C.blanco};box-shadow:${SOMBRA.disco};color:${C.r600};text-decoration:none`, href: 'RW-horario.dc.html', 'aria-expanded': 'true' }, icon('down', 14, 'currentColor', 'transform:rotate(180deg)'), tx('pastilla', 'Plegar las horas sin clases')),
-      o.none && h('div', 'position:absolute;inset:0;display:flex;align-items:center;justify-content:center', P.card(tx('compacto-600', 'No hay clases programadas esta semana.'), 'padding:14px 18px'))),
+      o.open && h('a', { style: `position:absolute;right:8px;top:${top(11) + 8}px;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:999px;background:${C.blanco};${MARCA ? `border:1px solid ${C.r400}` : `box-shadow:${SOMBRA.disco}`};color:${C.r600};text-decoration:none`, href: 'RW-horario.dc.html', 'aria-expanded': 'true' }, icon('down', 14, 'currentColor', 'transform:rotate(180deg)'), tx('pastilla', 'Plegar las horas sin clases')),
+      o.none && h('div', `position:absolute;left:52px;right:0;top:${top(8) + 6}px;display:flex;justify-content:center`, P.card(tx('compacto-600', 'No hay clases programadas esta semana.'), 'padding:14px 18px'))),
   ], 'overflow:hidden;padding:0 10px 10px');
 };
 const disc = (ic, label) => h('a', { style: `width:44px;height:44px;border-radius:22px;background:${C.blanco};${MARCA ? `border:1px solid ${C.r400};box-sizing:border-box` : `box-shadow:${SOMBRA.disco}`};display:inline-flex;align-items:center;justify-content:center;color:${C.r600}`, href: '#', 'aria-label': label }, icon(ic, 18));
@@ -67,12 +67,15 @@ const dayRows = (d) => P.rows(CLS.filter((c) => c[0] === d).map(([, hr, type, wh
   ? h('div', `display:flex;align-items:center;gap:10px;padding:10px 12px;min-height:44px;color:${C.r600}`, icon('x', 16), tx('compacto', `${pad(hr)}:00 · ${type} Pilates · ${st}`))
   : P.row({ type, top: `${pad(hr)}:00`, title: `${type} Pilates`, sub: who, pill: st === 'Llena' ? [flag === 'wait' ? 'Llena · 2 en espera' : 'Llena', MARCA ? 'outline' : 'solid'] : [st, MARCA && st === '1 lugar' ? 'solid' : 'outline'], href: 'RW-horario-clase-llena-cel.dc.html', after: flag === 'eq' && h('span', { style: `width:9px;height:9px;border-radius:5px;background:${C.destructivo}`, role: 'img', 'aria-label': 'Más lugares que equipos' }) }))));
 const dayTitle = (d) => P.sec(`${['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'][d]} ${WEEK[d][1]}${d === 4 ? ' · Hoy' : ''}`, `${count(d)} ${count(d) === 1 ? 'clase' : 'clases'}`);
-const head = (o = {}) => ({ title: 'Horario', sub: o.none ? 'Sucursal Achumani · sala única · 0 clases esta semana' : 'Sucursal Achumani · sala única · 20 clases esta semana · 3 canceladas', actions: [act('Nueva clase', { icon: 'plus', kind: o.form ? 'outline' : 'solid', href: 'RW-horario-nueva.dc.html' })] });
+const head = (o = {}) => ({ title: 'Horario', sub: o.none ? 'Sucursal Achumani · sala única · 0 clases esta semana' : 'Sucursal Achumani · sala única · 21 clases esta semana · 3 canceladas', actions: [act('Nueva clase', { icon: 'plus', kind: o.form ? 'outline' : 'solid', href: 'RW-horario-nueva.dc.html' })] });
 
 // --- the class panel ---------------------------------------------------------------------------------------------------------------
 const K = {
   full: { ey: 'Vie 27 nov · 18:00 – 19:00', type: 'Reformer Pilates', who: 'Daniela Ortiz', line: 'Daniela Ortiz · 8 de 8 reservas · 2 en lista de espera', pill: ['Llena', MARCA ? 'outline' : 'solid'], n: 8, sel: [4, 18] },
   free: { ey: 'Sáb 28 nov · 18:00 – 19:00', type: 'Reformer Pilates', who: 'Daniela Ortiz', line: 'Daniela Ortiz · 0 de 8 reservas', pill: ['8 lugares'], n: 0, sel: [5, 18], eq: true },
+  // Carla has just been booked, and a class with four bookings.
+  una: { ey: 'Sáb 28 nov · 18:00 – 19:00', type: 'Reformer Pilates', who: 'Daniela Ortiz', line: 'Daniela Ortiz · 1 de 8 reservas', pill: ['7 lugares'], n: 1, sel: [5, 18], eq: true },
+  cuatro: { ey: 'Sáb 28 nov · 18:00 – 19:00', type: 'Reformer Pilates', who: 'Daniela Ortiz', line: 'Daniela Ortiz · 4 de 8 reservas', pill: ['4 lugares'], n: 4, sel: [5, 18], eq: true },
   past: { ey: 'Lun 23 nov · 10:00 – 11:00', type: 'Reformer Pilates', who: 'Daniela Ortiz', line: 'Daniela Ortiz · 7 de 8 reservas', pill: ['Pasada'], n: 7, sel: [0, 10] },
 };
 const BOOKED = [['CM', 'Carla Mendoza', '12.ª clase · Fundadora'], ['EP', 'Elena Paredes', 'Primera clase'], ['IA', 'Isabel Arce', '9.ª clase · Fundadora'], ['LF', 'Lucía Fernández', '21.ª clase · Fundadora'], ['MQ', 'Mariana Quiroga', '7.ª clase · Fundadora'], ['SG', 'Sofía Guzmán', '15.ª clase · Fundadora'], ['VA', 'Valentina Arce', '4.ª clase'], ['VQ', 'Valeria Quiroga', '11.ª clase · Fundadora']];
@@ -91,7 +94,7 @@ const field = S.field;
 const editForm = (o = {}) => [P.note('info', 'Cambia solo esta clase. Para cambiar la serie, usa Serie semanal.'),
   S.facts([['Tipo de clase', 'Reformer Pilates']]),
   field({ label: 'Instructora', value: o.noWho ? '' : 'Daniela Ortiz', placeholder: 'Elige una instructora', right: 'down', error: o.noWho ? 'Elige una instructora.' : o.inactive && 'Esta instructora ya no puede dar clases en esta sucursal.', hint: 'Si cambias de instructora, le avisamos a la nueva.' }),
-  h('div', 'display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px', field({ label: 'Fecha', value: o.past ? '20/11/2026' : '28/11/2026', icon: 'cal', error: o.past && 'Elige una fecha desde hoy.' }), field({ label: 'Hora', value: o.noHour ? '' : '18:00', placeholder: 'hh:mm', icon: 'clock', error: o.clash ? 'Se cruza con otra clase de esta sucursal o con otra clase de la instructora.' : o.noHour && 'Elige la hora.' })),
+  h('div', 'display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px', field({ label: 'Fecha', value: o.past ? '20/11/2026' : o.vie ? '27/11/2026' : '28/11/2026', icon: 'cal', error: o.past && 'Elige una fecha desde hoy.' }), field({ label: 'Hora', value: o.noHour ? '' : '18:00', placeholder: 'hh:mm', icon: 'clock', error: o.clash ? 'Se cruza con otra clase de esta sucursal o con otra clase de la instructora.' : o.noHour && 'Elige la hora.' })),
   tx('secundario', 'Si cambias el día o la hora, avisamos a las clientas con reserva.'),
   h('div', 'display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px', field({ label: 'Duración', value: o.dur ? '300 min' : '60 min', error: o.dur && 'Entre 5 y 240 minutos.' }), field({ label: 'Capacidad', value: o.cap ? String(o.cap) : '8', error: o.cap === 0 ? 'Entre 1 y 100 lugares.' : o.cap && 'No puedes bajar de 4: ya hay 4 reservas confirmadas.', hint: o.cap === undefined ? 'Ajústala si hay equipo fuera de servicio.' : null })),
   o.fail && P.note('alert', o.fail, { danger: true }), acts(act('Guardar', { busy: o.busy })),
@@ -123,30 +126,30 @@ const week = (id, title, o = {}) => page({ id, title: `Horario · ${title}`, sec
   head: head(o), top: [weekBar(o), !o.none && !o.plain && equipNote, o.note], main: o.main || [grid(o)], phoneMain: o.phoneMain || [dayTitle(o.day ?? 4), dayRows(o.day ?? 4)], over: o.over });
 
 // --- booking a client --------------------------------------------------------------------------------------------------------------
-const bookHead = [h('div', 'display:flex;flex-direction:column;gap:2px', tx('titulo-bloque', 'Reservar a una clienta'), tx('secundario', 'Reformer Pilates · sáb 28 nov · 18:00')), linkBtn('Volver a la clase', { href: 'RW-horario-clase.dc.html' })];
+const bookHead = [h('div', 'display:flex;flex-direction:column;gap:2px', MARCA ? h('div', 'display:flex;align-items:center;gap:10px', tx('titulo-bloque', 'Reservar a una clienta', 'flex:1'), h('a', { style: `width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;color:${W.GRIS_X}`, href: 'RW-horario-clase.dc.html', 'aria-label': 'Cerrar' }, icon('x', 22))) : tx('titulo-bloque', 'Reservar a una clienta'), tx('secundario', 'Reformer Pilates · sáb 28 nov · 18:00')), !MARCA && linkBtn('Volver a la clase', { href: 'RW-horario-clase.dc.html' })];
 const RESULTS = [P.row({ initials: 'CM', title: 'Carla Mendoza', sub: 'Trimestral 24 clases', after: P.smallBtn('Elegir', null, 'RW-horario-reservar-confirmar.dc.html'), pad: 8 }), P.row({ initials: 'CS', title: 'Carolina Suárez', sub: 'carolina.suarez@gmail.com', pill: ['Sin plan activo'], pad: 8 })];
 const bookNote = P.note('info', 'La reserva usa una clase de su plan y le llega el aviso como si reservara ella.');
 const book = (o = {}) => [bookHead, search('Buscar por nombre, correo o teléfono', { value: o.q ?? 'Car' }),
   o.state === 'busy' ? h('div', { style: 'display:flex;flex-direction:column;gap:6px', role: 'status' }, tx('compacto-600', 'Buscando…'), S.boneRow(), S.boneRow())
     : o.state === 'none' ? P.note('info', 'No encontramos clientas con esa búsqueda.')
       : o.state === 'error' ? P.note('alert', 'No pudimos buscar. Inténtalo de nuevo.', { danger: true })
-        : P.card(RESULTS, 'padding:4px 4px'), bookNote];
+        : MARCA ? P.rows(RESULTS) : P.card(RESULTS, 'padding:4px 4px'), bookNote];
 const confirmBook = (o = {}) => [bookHead, (ctx) => P.card(W.R([h('div', 'display:flex;align-items:center;gap:10px', P.avatar('CM'), h('div', 'flex:1;display:flex;flex-direction:column', tx('titulo-fila', 'Carla Mendoza'), tx('secundario', o.error ? 'Trimestral 24 clases' : 'Trimestral 24 clases · le quedan 18 de 24'))),
   tx('cuerpo', o.wait ? '¿Agregar a Carla Mendoza a la lista de espera?' : '¿Reservar a Carla Mendoza en esta clase?'),
   o.wait && P.note('info', 'La clase está llena: la clienta entra a la lista de espera en el puesto 3.'),
-  o.error && P.note('alert', o.error, { danger: true }),
-  o.error ? acts(act('Elegir otra clase')) : acts(act(o.wait ? 'Agregar a la lista' : 'Confirmar la reserva'), linkBtn('Elegir otra'))], ctx), 'display:flex;flex-direction:column;gap:12px;padding:16px'),
+  o.error && P.note(MARCA ? 'info' : 'alert', o.error, { danger: !MARCA }),
+  o.error ? acts(act('Elegir otra clase', { kind: MARCA ? 'outline' : 'solid' })) : acts(act(o.wait ? 'Agregar a la lista' : 'Confirmar la reserva'), linkBtn('Elegir otra'))], ctx), 'display:flex;flex-direction:column;gap:12px;padding:16px'),
   o.wait ? P.note('info', 'Si se libera un lugar, entra sola y le llega el aviso.') : !o.error && bookNote];
 const booking = (id, title, body, covers, k = K.free) => page({ id, title: `Horario · reservar a una clienta · ${title}`, section: SECTION, lot: 12, group: 'Horario', page: 'Clases', sideW: 420, covers, phoneCovers: covers,
   head: head({ form: true }), top: [weekBar(), equipNote], main: [grid({ sel: k.sel })], side: [panel(body)],
   phoneHead: { title: 'Reservar a una clienta', sub: 'Reformer Pilates · sáb 28 nov · 18:00', back: 'Reformer Pilates', backHref: 'RW-horario-clase-cel.dc.html' }, tab: false, phoneTop: [], phoneMain: body.slice(1) });
 
 // --- cancelled class (read only) ---------------------------------------------------------------------------------------------------
-const cancelled = (o) => [h('div', 'display:flex;flex-direction:column;gap:4px', tx('etiqueta', 'Clase cancelada'), tx('titulo-bloque', o.what)), h('div', 'align-self:flex-start', P.pill(o.pill, 'danger')),
+const cancelled = (o) => [h('div', 'display:flex;flex-direction:column;gap:4px', !(MARCA && o.cel) && tx('etiqueta', 'Clase cancelada'), tx('titulo-bloque', o.what)), h('div', 'align-self:flex-start', P.pill(o.pill, 'danger')),
   P.note('info', o.text), S.facts([['Instructora', o.who || 'Lorena Choque'], ...(o.places ? [['Lugares', o.places]] : [])])];
 const cancelledBoard = (id, title, o, covers) => page({ id, title: `Horario · clase cancelada · ${title}`, section: SECTION, lot: 12, group: 'Horario', page: 'Clases', sideW: 420, covers, phoneCovers: covers,
   head: head(), top: [weekBar(), equipNote], main: [grid({ sel: o.sel })], side: [panel(cancelled(o))],
-  phoneHead: { title: 'Clase cancelada', back: 'Horario', backHref: 'RW-horario-cel.dc.html' }, tab: false, phoneTop: [], phoneMain: cancelled(o) });
+  phoneHead: { title: 'Clase cancelada', back: 'Horario', backHref: 'RW-horario-cel.dc.html' }, tab: false, phoneTop: [], phoneMain: cancelled({ ...o, cel: true }) });
 
 // --- a new class (side panel on the laptop, its own screen on the phone) -----------------------------------------------------------
 const ROWS = (o = {}) => P.card([[['Sábado', '18:00', '60 min'], ['Lunes', '18:00', '60 min'], ...(o.dup ? [['Sábado', '18:30', '60 min']] : [])].map(([d, t, m], i) => h('div', `display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr) 44px;gap:8px;align-items:start;padding:8px 10px;${i ? `border-top:1px solid ${C.r100}` : ''}`,
@@ -202,18 +205,18 @@ module.exports = [
   ...clase('RW-horario-quitar-rechazado', 'quitar rechazado', { body: roster({ extra: P.note('alert', 'La clase ya está dentro del plazo de cancelación: no se puede quitar esta reserva.', { danger: true }) }), covers: A(59) }),
   ...clase('RW-horario-quitar-fallo', 'quitar · no se pudo', { body: roster({ extra: P.note('alert', 'No pudimos quitar la reserva. Inténtalo de nuevo.', { danger: true }) }), covers: A(125) }),
   ...clase('RW-horario-quitada', 'aviso tras quitar', { body: roster(), covers: A(60), over: toast('Quitamos a Lucía Fernández de la clase.', { tabs: false }) }),
-  ...clase('RW-horario-reservada', 'aviso tras reservar', { k: K.free, body: roster({ k: K.free }), covers: A(61), over: toast('Carla Mendoza quedó reservada.', { tabs: false }) }),
+  ...clase('RW-horario-reservada', 'aviso tras reservar', { k: K.una, body: roster({ k: K.una }), covers: A(61), over: toast('Carla Mendoza quedó reservada.', { tabs: false }) }),
   ...clase('RW-horario-clase-pasada', 'clase pasada (solo lectura)', { k: K.past, body: roster({ k: K.past, past: true }), covers: A(62), noTabs: true }),
   ...clase('RW-horario-reservas-error', 'reservas · error de carga', { body: roster({ error: true }), covers: A(63) }),
   ...clase('RW-horario-clase-editar', 'editar solo esta clase', { k: K.free, tab: 1, form: true, body: editForm() }),
   ...clase('RW-horario-editar-errores', 'editar · errores', { k: K.free, tab: 1, form: true, body: editForm({ noWho: true, past: true, noHour: true, dur: true, cap: 0 }), covers: G(18) }),
-  ...clase('RW-horario-editar-choque', 'editar · choque y capacidad', { k: K.free, tab: 1, form: true, body: editForm({ clash: true, cap: 3 }), covers: A(71) }),
+  ...clase('RW-horario-editar-choque', 'editar · choque y capacidad', { k: K.cuatro, tab: 1, form: true, body: editForm({ clash: true, cap: 3 }), covers: A(71) }),
   ...clase('RW-horario-editar-rechazado', 'editar · la clase ya no se puede cambiar', { k: K.free, tab: 1, form: true, body: editForm({ fail: 'Esta clase ya empezó o fue cancelada; ya no se puede cambiar.' }), covers: A(72) }),
   ...clase('RW-horario-editar-fallo', 'editar · no se pudo guardar', { k: K.free, tab: 1, form: true, body: editForm({ fail: 'No pudimos guardar. Inténtalo de nuevo.' }), covers: G(16) }),
   ...clase('RW-horario-editar-inactiva', 'editar · instructora que ya no está en la sucursal', { k: K.free, tab: 1, form: true, body: editForm({ inactive: true }), covers: A(128) }),
   ...clase('RW-horario-cancelar-rechazado', 'cancelar rechazado', { k: K.free, tab: 1, form: true, body: editForm({ cancelFail: 'Esta clase ya no se puede cancelar: empezó o ya fue cancelada.' }), covers: G(15) }),
   ...clase('RW-horario-cancelar', 'cancelar esta clase sin reservas', { k: K.free, tab: 1, form: true, body: editForm(), over: dialog({ title: '¿Cancelar esta clase?', text: 'No tiene reservas. Se cancela y desaparece de la app.', actions: [act('Sí, cancelar la clase', { kind: 'danger' }), act('Volver', { kind: 'outline' })] }) }),
-  ...clase('RW-horario-cancelar-con-reservas', 'cancelar con reservas y lista de espera', { tab: 1, form: true, body: editForm(), covers: A(70), over: dialog({ title: '¿Cancelar esta clase?', text: 'Se cancelan las 8 reservas y cada clienta recupera su clase, aunque falten menos de 2 h 30. Avisamos a cada clienta y a las 2 personas en lista de espera. No se puede deshacer.', actions: [act('Sí, cancelar la clase', { kind: 'danger' }), act('Volver', { kind: 'outline' })] }) }),
+  ...clase('RW-horario-cancelar-con-reservas', 'cancelar con reservas y lista de espera', { tab: 1, form: true, body: editForm({ vie: true }), covers: A(70), over: dialog({ title: '¿Cancelar esta clase?', text: 'Se cancelan las 8 reservas y cada clienta recupera su clase, aunque falten menos de 2 h 30. Avisamos a cada clienta y a las 2 personas en lista de espera. No se puede deshacer.', actions: [act('Sí, cancelar la clase', { kind: 'danger' }), act('Volver', { kind: 'outline' })] }) }),
   ...clase('RW-horario-clase-serie', 'serie semanal', { k: K.free, tab: 2, form: true, body: seriesForm() }),
   ...clase('RW-horario-serie-errores', 'serie · errores de fecha y día', { k: K.free, tab: 2, form: true, body: seriesForm({ v1: true }), covers: A(74) }),
   ...clase('RW-horario-serie-errores-datos', 'serie · errores de datos', { k: K.free, tab: 2, form: true, body: seriesForm({ v2: true }), covers: G(19) }),

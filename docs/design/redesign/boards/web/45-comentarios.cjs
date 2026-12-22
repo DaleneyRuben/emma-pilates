@@ -14,7 +14,7 @@ const COMMENTS = [
 ];
 const kind = { Nuevo: 'solid', Revisado: 'outline', Resuelto: 'outline' };
 const stats = (o = {}) => (ctx) => h('div', `display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:${ctx.wide ? 16 : 8}px`, [['chat', 'Sin leer', '19'], ['eye', 'Revisados', '6'], ['check', 'Resueltos', '4']].map(([ic, l, n]) => P.card([h('div', 'display:flex;align-items:center;gap:8px', ctx.wide && P.icoDisc(ic, 36), tx('etiqueta', l, 'font-size:11px')), tx(ctx.wide ? 'cifra-grande' : 'cifra', o.zero ? '0' : n)], 'display:flex;flex-direction:column;gap:6px;padding:14px')));
-const list = (sel) => (ctx) => P.rows(COMMENTS.map((c, i) => ({ initials: c[0], title: c[3], sub: `${c[1]} · ${c[4]} · ${c[6]}`, sub2: c[5], pill: [c[7], kind[c[7]]], sel: ctx.wide && sel === i, href: ctx.wide ? 'RW-comentarios-panel.dc.html' : 'RW-comentarios-panel-cel.dc.html' })));
+const list = (sel, st) => (ctx) => P.rows(COMMENTS.map((c) => (st ? [...c.slice(0, 7), st] : c)).map((c, i) => ({ initials: c[0], title: c[3], sub: `${c[1]} · ${c[4]} · ${c[6]}`, sub2: c[5], pill: [c[7], kind[c[7]]], sel: ctx.wide && sel === i, href: ctx.wide ? 'RW-comentarios-panel.dc.html' : 'RW-comentarios-panel-cel.dc.html' })));
 const STATUS = ['Todos', 'Nuevo', 'Revisado', 'Resuelto'];
 const top = (o = {}) => [stats(o), filters(o.tabs || STATUS, o.on ?? 0), filters(['Las dos', 'App de clientas', 'App del personal'], 0)];
 const detail = (o = {}) => {
@@ -36,7 +36,7 @@ const box = (x) => [P.card(x, 'padding:8px 16px')];
 module.exports = [
   ...board('RW-comentarios', 'lista', { phoneReplaces: ['RW-comentarios-420.dc.html'] }),
   ...board('RW-comentarios-coordinadora', 'coordinadora', { coord: true }),
-  ...board('RW-comentarios-pestana', 'otra pestaña elegida', { tabs: ['Todos', 'Nuevos', 'Revisados · 6', 'Resueltos'], on: 2, covers: A(126) }),
+  ...board('RW-comentarios-pestana', 'otra pestaña elegida', { on: 2, main: [list(null, 'Revisado'), pager('Mostrando 5 de 6 comentarios · página 1 de 2')], covers: A(126) }),
   ...board('RW-comentarios-panel', 'comentario', { panel: {} }),
   ...board('RW-comentarios-panel-resuelto', 'comentario resuelto con nota', { panel: { resolved: true } }),
   ...board('RW-comentarios-panel-error', 'comentario · no se guardó', { panel: { fail: 'No pudimos guardar. Inténtalo de nuevo.' } }),

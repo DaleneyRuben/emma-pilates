@@ -48,7 +48,7 @@ const LINK = {
 };
 const cel = (file) => file.replace('.dc.html', '-cel.dc.html');
 // Counts beside a page in the menu (navigation.ts `badge`): pending payments, low stock, clients to contact.
-const BADGES = { pagos: '3', insumos: '2', contactar: '5' };
+const CUENTAS = { pagos: '3', insumos: '2', contactar: '5' };
 const ROLE = { admin: ['AM', 'Ana Méndez', 'Administradora'], coord: ['PR', 'Paula Rivas', 'Coordinadora'] };
 
 const ITEM = `display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:${RADIO.celda}px;text-decoration:none;box-sizing:border-box;`;
@@ -57,7 +57,8 @@ const navLink = (o) => h('a', { style: `${ITEM}${o.sub ? 'min-height:40px;paddin
   o.icon && icon(o.icon, 20), tx(o.on || o.bold ? 'compacto-600' : 'compacto', o.label, 'flex:1'), o.badge && count(o.badge, o.on), o.chev && icon('down', 16));
 // The menu: a floating white card. The open page is the one filled item (rule 10); only the open destination shows its pages.
 // Brand Book (P1, option A): a closed light card with a rose line; the open page stays filled in Rosa profundo.
-const sidebar = (group, page, role = 'admin') => {
+const sidebar = (group, page, role = 'admin', badges = {}) => {
+  const BADGES = { ...CUENTAS, ...badges };
   const coord = role === 'coord';
   const items = NAV.map(([ic, label, pages]) => {
     const list = pages.filter((p) => !coord || p[2]);
@@ -85,6 +86,24 @@ const topbar = (branch) => h('div', 'display:flex;align-items:center;gap:12px', 
 const back = (label, href) => h('a', { style: `display:inline-flex;align-items:center;gap:8px;min-height:44px;align-self:flex-start;color:${C.r600};text-decoration:none`, href: href || '#' },
   h('span', `width:36px;height:36px;border-radius:18px;background:${C.blanco};display:inline-flex;align-items:center;justify-content:center;box-shadow:${SOMBRA.disco}`, icon('back', 18)), tx('compacto-600', label));
 // A button that hugs its words on the laptop and fills the width on the phone (the kit's btn is 100 % wide).
+// Page states sit on the ground with no box, their one button as wide as its text on the laptop (345, «Vacío y error de página»).
+if (MARCA) {
+  const caja = P.card; const cerrar = P.cerrar; const riel = P.seg;
+  const plano = (k) => (Array.isArray(k) ? k.map(plano).join('') : k || k === 0 ? String(k) : '');
+  P.card = (kids, style, attrs) => {
+    const s = plano(kids);
+    if (!/^<div [^>]*data-c="(vacio|error)"/.test(s)) return caja(kids, style, attrs);
+    return h('div', { style: 'padding:8px 0', 'data-c': 'sin-caja' }, s.split(T['titulo-bloque']).join(T['titulo-seccion']).replace(/align-self:stretch;margin-top:8px/g, 'align-self:var(--pie,stretch);margin-top:8px').replace(/min-height:52px/g, 'min-height:var(--alto,52px)'));
+  };
+  P.cerrar = (html) => cerrar(html).replace(/var\(--pie,stretch\)/g, 'center').replace(/var\(--alto,52px\)/g, '44px');
+  // A list that loads has the same box as the list it becomes: flat on the phone. Long values keep air inside their field.
+  const huesos = S.boneList; const campo = S.field; const opcion = S.option;
+  S.boneList = (n) => huesos(n).replace(P.CARD, P.CAJA).replace(/margin:0 16px/g, 'margin:0 var(--lado)').replace(/padding:12px 16px/g, 'padding:12px var(--lado)');
+  S.field = (o) => campo(o).replace('padding:0 14px;', 'padding:8px 14px;');
+  S.option = (...a) => opcion(...a).replace('padding:0 14px;', 'padding:10px 14px;');
+  // A long name takes more room than its neighbours, so it stays on one line.
+  P.seg = (list, on, hrefs) => { const s = riel(list, on, hrefs); return list.length > 2 && list.some((x) => x.length > 13) ? s.replace(/display:grid;grid-template-columns:[^;]*;/, 'display:flex;').replace(/min-height:44px;/g, 'min-height:44px;flex:1 1 auto;padding:0 10px;white-space:nowrap;') : s; };
+}
 const act = (text, o = {}) => Object.assign((ctx) => (ctx.wide && !o.full ? P.btn(text, { small: true, ...o, style: `width:auto;padding:0 20px;${o.style || ''}` }) : P.btn(text, o)), { label: text });
 const acts = (...list) => (ctx) => h('div', { style: ctx.wide ? 'display:flex;gap:10px;align-items:center;flex-wrap:wrap' : 'display:flex;flex-direction:column;gap:8px', 'data-c': 'acciones' }, R(unaAccion(list), ctx));
 const linkBtn = (text, o = {}) => P.link(text, { center: false, ...o });
@@ -114,9 +133,12 @@ const views = (list, on = 0) => (ctx) => (repite(list, ctx) ? '' : ctx.wide || l
 // The selector has no outline on the ground (as in the apps); on a white panel it takes the box line, or its track could not be seen.
 const enPanel = (html) => (MARCA ? html.replace(/--riel:1;/g, '--riel:2;') : html);
 const panel = (kids, style = '') => (ctx) => h('section', { style: `background:${C.blanco};border:1px solid ${C.r100};border-radius:${MARCA ? 20 : 26}px;box-shadow:0 10px 26px -18px rgba(147,97,93,.6);padding:${ctx.wide ? 20 : 16}px;display:flex;flex-direction:column;gap:14px;box-sizing:border-box;${style}`, 'data-c': 'panel' }, enPanel(R(kids, ctx)));
+// Facts inside a card that already has its own line: no second box.
+const sinCaja = (html) => (MARCA ? String(html).split(P.CAJA).join('').replace(/var\(--lado\)/g, '0px') : html);
 const search = (placeholder, o = {}) => (ctx) => h('div', ctx.wide ? 'display:flex' : 'display:flex;flex-direction:column', h('label', { style: `display:flex;align-items:center;gap:10px;${ctx.wide ? `flex:1;min-width:280px;max-width:${o.w || 420}px;` : ''}min-height:48px;padding:0 16px;box-sizing:border-box;border-radius:${RADIO.celda}px;background:${C.blanco};border:1px solid ${MARCA ? C.plomo : C.r400}`, 'data-c': 'campo' }, icon('search', 18), tx(MARCA ? (o.value ? 'cuerpo' : 'ejemplo') : 'compacto', o.value || placeholder, 'flex:1'), o.value && icon('x', 18)));
 const filters = (list, on = 0) => (ctx) => P.chips(list, on, ctx.wide);
-const pager = (text, o = {}) => (ctx) => h('div', 'display:flex;align-items:center;gap:10px;flex-wrap:wrap', tx('secundario', text, 'flex:1'), (ctx.wide || o.prev) && P.smallBtn('Anterior'), P.smallBtn('Siguiente'));
+const pager = (text, o = {}) => (ctx) => { const [, n, of] = text.match(/página (\d+) de (\d+)/) || []; const off = (b, x) => (MARCA && x ? b.replace('style="', 'aria-disabled="true" style="opacity:.4;') : b);
+  return h('div', 'display:flex;align-items:center;gap:10px;flex-wrap:wrap', MARCA && !ctx.wide ? h('span', 'flex:1;display:flex;flex-direction:column', text.split(' · ').map((t) => tx('secundario', t))) : tx('secundario', text, 'flex:1'), (ctx.wide || o.prev) && off(P.smallBtn('Anterior'), n === '1'), off(P.smallBtn('Siguiente'), n && n === of)); };
 // table({ cols:[{ label, w, align, sorted:'asc'|'desc' }], rows:[[cell markup…]], phone:(i)=>row spec, sel }) — laptop only; rows on the phone.
 const table = (o) => (ctx) => {
   // On the phone, and on the laptop when a detail is open beside it (o.asRows), a table becomes rows (rules 31–32).
@@ -176,7 +198,7 @@ const conRama = (o) => !MARCA || o.bare || o.group === 'Inicio';
 const laptopFrame = (o, hh) => h('div', { style: `width:1440px;height:${hh}px;position:relative;overflow:hidden;${ground(1440, Math.min(hh, 1100))}font-family:'Work Sans',sans-serif;color:${C.r600}`, 'data-c': 'pantalla', 'data-superficie': 'web' },
   conRama(o) && h('img', { src: 'ill/rama.png', alt: '', style: `position:absolute;right:-24px;top:58px;width:150px;opacity:.9;pointer-events:none${RAMA}` }),
   o.bare ? h('div', 'position:relative;min-height:100%;box-sizing:border-box;display:flex;flex-direction:column', o.body)
-    : h('div', 'position:relative;display:flex;gap:28px;padding:16px 40px 32px 16px;box-sizing:border-box;min-height:100%', MARCA && hh === (o.vista || 0) ? sidebar(o.group, o.page, o.role).replace('align-self:stretch;', `align-self:flex-start;height:${hh - 32}px;`) : sidebar(o.group, o.page, o.role),
+    : h('div', 'position:relative;display:flex;gap:28px;padding:16px 40px 32px 16px;box-sizing:border-box;min-height:100%', MARCA && hh === (o.vista || 0) ? sidebar(o.group, o.page, o.role, o.badges).replace('align-self:stretch;', `align-self:flex-start;height:${hh - 32}px;`) : sidebar(o.group, o.page, o.role, o.badges),
       h('main', 'flex:1;min-width:0;display:flex;flex-direction:column;gap:20px;padding-top:6px', topbar(o.branch), P.cerrar(R(o.body, ctxOf(true))))),
   o.over && h('div', 'position:absolute;inset:0;z-index:5', o.over));
 const phoneBar = (o = {}) => h('div', 'display:flex;align-items:center;gap:10px;min-height:44px', tx('titulo-lista', 'Emma Pilates Studio', 'flex:1'),
@@ -185,7 +207,7 @@ const phoneBar = (o = {}) => h('div', 'display:flex;align-items:center;gap:10px;
 const phoneFrame = (o, hh) => h('div', { style: `width:390px;height:${hh}px;position:relative;overflow:hidden;${ground(390, Math.min(hh, 1000))}font-family:'Work Sans',sans-serif;color:${C.r600}`, 'data-c': 'pantalla', 'data-superficie': 'celular' },
   conRama(o) && h('img', { src: 'ill/rama.png', alt: '', style: `position:absolute;right:-20px;top:30px;width:112px;opacity:.9;pointer-events:none${RAMA}` }),
   h('div', `position:relative;box-sizing:border-box;min-height:100%;padding:22px 16px ${o.tab === false ? 34 : 132}px;display:flex;flex-direction:column;gap:12px`, P.abrir(R(o.body, ctxOf(false)))),
-  o.tab !== false && P.tabBar((o.role === 'coord' ? WTABS_COORD : WTABS).map(([ic, l, k]) => [ic, l, k === 'mas' ? 'RW-marco-menu-cel.dc.html' : cel(LINK[k])]), o.tab),
+  o.tab !== false && flat(P.tabBar((o.role === 'coord' ? WTABS_COORD : WTABS).map(([ic, l, k]) => [ic, l, k === 'mas' ? 'RW-marco-menu-cel.dc.html' : cel(LINK[k])]), o.tab)).replace('repeat(5,minmax(0,1fr))', MARCA && o.role === 'coord' ? '1fr 1fr 1.1fr 1.4fr .9fr' : 'repeat(5,minmax(0,1fr))'),
   o.over && h('div', 'position:absolute;inset:0;z-index:5', o.over));
 
 // page(spec) → [laptop board, phone board].
@@ -207,7 +229,7 @@ const page = (o) => {
     const file = `${o.id}.dc.html`;
     const hh = o.laptopH || (o.fixed ? 900 : HEIGHTS[file] || 1000);
     out.push({ file, title: `${o.title} · laptop`, w: 1440, h: hh, section: o.section, lot: o.lot, covers: o.covers, replaces: o.replaces,
-      html: laptopFrame({ vista: o.fixed && hh, group: o.group, page: o.page, role: o.role, branch: o.branch, bare: o.bare, body: o.bare ? R(o.main, ctx) : body, over: o.over && R(o.over, ctx) }, hh) });
+      html: laptopFrame({ vista: o.fixed && hh, group: o.group, page: o.page, role: o.role, branch: o.branch, bare: o.bare, badges: o.badges, body: o.bare ? R(o.main, ctx) : body, over: o.over && R(o.over, ctx) }, hh) });
   }
   if (o.only !== 'laptop') {
     const ctx = ctxOf(false);
@@ -224,5 +246,5 @@ const page = (o) => {
 };
 
 module.exports = [];
-Object.assign(module.exports, { MARCA, FLECHA, GRIS_X, INICIALES, h2x, repite, unaAccion, B, P, S, C, SOMBRA, RADIO, T, h, tx, icon, esc, R, NAV, LINK, cel, BADGES, sidebar, topbar, phoneBar, head, back, act, acts, linkBtn, h2, views, panel, search, filters, pager,
+Object.assign(module.exports, { MARCA, FLECHA, GRIS_X, INICIALES, h2x, sinCaja, repite, unaAccion, B, P, S, C, SOMBRA, RADIO, T, h, tx, icon, esc, R, NAV, LINK, cel, BADGES: CUENTAS, sidebar, topbar, phoneBar, head, back, act, acts, linkBtn, h2, views, panel, search, filters, pager,
   table, cell, cell2, person, skelList, skelTiles, skelPanel, skelHead, empty, error, dialog, drawer, toast, page, laptopFrame, phoneFrame });

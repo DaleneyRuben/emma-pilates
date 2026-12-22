@@ -32,7 +32,7 @@ const clientas = (o = {}) => (ctx) => P.card([cardHead('users', 'Clientas'),
   o.error ? failLine('No pudimos cargar las clientas.') : o.cardLoading ? [tx('compacto', 'Cargando las clientas…'), S.bone('80%', 34, 8)] : h('div', 'display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px', [['41', 'activas'], ['3', 'nuevas este mes'], ['86 %', 'renovación']].map(([n, l]) => h('div', 'display:flex;flex-direction:column;gap:2px', tx('cifra', n), tx('secundario', l)))),
   W.linkBtn('Ver clientas', { href: href(ctx, 'clientas') })], 'display:flex;flex-direction:column;gap:8px;padding:18px 18px 8px');
 const hoy = (o = {}) => (ctx) => (o.none
-  ? P.hero({ ey: 'Hoy', title: 'Sin clases hoy.', lines: [['pin', 'Sucursal Achumani']], fig: 'side_w.png', figO: ctx.wide ? { w: 300, bottom: 66, right: 0 } : { w: 170, bottom: 50, right: -18 }, link: 'Ver horario', linkHref: href(ctx, 'horario'), textW: ctx.wide ? 420 : 220 })
+  ? P.hero({ ey: 'Hoy', title: 'Sin clases hoy.', lines: [['pin', 'Sucursal Achumani']], fig: 'side_w.png', figO: ctx.wide ? { w: 300, bottom: 66, right: 0 } : { w: 170, bottom: 50, right: -18 }, foot: MARCA, link: 'Ver horario', linkHref: href(ctx, 'horario'), textW: ctx.wide ? 420 : 220 })
   : P.hero({ ey: 'Hoy · 4 clases', title: '22 reservas', lines: [['users', '73 % de ocupación'], ['clock', 'De 07:00 a 20:00']], fig: 'reformer_w.png', figO: ctx.wide ? { w: 330, bottom: MARCA ? 66 : 76, right: 0 } : { w: 180, bottom: 56, right: -18 }, foot: true, link: 'Ver horario', linkHref: href(ctx, 'horario'), textW: ctx.wide ? 420 : 220 }));
 const RECOS = [
   { t: 'Revisa el horario de Daniela Ortiz', s: '6 días de la semana: lunes, martes, miércoles, jueves, viernes y sábado', a: 'Ver horario', k: 'horario' },

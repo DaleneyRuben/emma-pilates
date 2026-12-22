@@ -75,4 +75,6 @@ module.exports = !MARCA ? [] : [{ file: 'SYS-web-piezas-marca.dc.html', title: '
 // The two pieces that open from a field, for the screens that show them open. `campo` hangs one under its field.
 const sinPais = pop([h('div', 'padding:4px 4px 8px', S.field({ value: 'Atlántida', icon: 'search' })), tx('secundario', 'No encontramos ese país.', 'display:block;padding:8px 12px')], 340);
 const campo = (field, piece, side = 'right') => h('div', 'position:relative', field, h('div', `position:absolute;${side}:0;top:calc(100% + 6px);z-index:9`, piece));
-Object.assign(module.exports, { calendario, countries, sinPais, campo });
+// The phone field of the web: the country and its code open the list, the digits follow in the same box.
+const celular = (o = {}) => S.field({ label: 'Celular', placeholder: '8 dígitos', ...o }).replace(/(<span style="[^"]*)padding:8px 14px;([^"]*">)/, `$1padding:8px 14px 8px 0;$2${h('span', `align-self:stretch;display:inline-flex;align-items:center;gap:6px;padding:0 10px 0 14px;border-right:1px solid ${C.linea};white-space:nowrap`, tx('cuerpo', '🇧🇴 +591'), icon('down', 16))}`);
+Object.assign(module.exports, { celular, calendario, countries, sinPais, campo });
