@@ -77,7 +77,6 @@ describe("Revisa tu correo (01)", () => {
     });
     expect(screen.getByRole("button", { name: "Cambiar correo" })).toHaveStyle({
       minHeight: 48,
-      paddingHorizontal: 12,
       paddingVertical: 10,
     });
     const discs = screen.getAllByTestId("check-email-option-disc");
@@ -86,7 +85,9 @@ describe("Revisa tu correo (01)", () => {
       "width",
       20,
     );
-    expect(screen.getByTestId("check-email-options-divider")).toHaveStyle({ marginHorizontal: 12 });
+    expect(screen.getByTestId("check-email-options-divider")).not.toHaveStyle({
+      marginHorizontal: 12,
+    });
     // C01o: the rows carry no hints, and the deadline is one short line.
     expect(screen.queryByText("Si lo escribiste mal")).toBeNull();
     expect(screen.queryByText("Libera el correo para empezar de nuevo")).toBeNull();

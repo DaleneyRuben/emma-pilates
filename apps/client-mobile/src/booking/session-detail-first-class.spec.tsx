@@ -43,11 +43,11 @@ describe("Client Session detail of her first booking", () => {
     expect(card.getByText("Llega 5 a 10 min antes. Hay 10 min de tolerancia.")).toBeOnTheScreen();
     expect(card.getByTestId("glyph-sock", hidden)).toBeOnTheScreen();
     expect(card.getByTestId("glyph-walk", hidden)).toBeOnTheScreen();
-    // C04z3: a white card outlined in 400, between the facts and «Sobre la clase».
+    // C04z3: a closed card (344u), between the facts and «Sobre la clase».
     expect(screen.getByTestId("session-first-class")).toHaveStyle({
-      backgroundColor: "transparent",
-      borderColor: "#C8A09D",
-      borderWidth: 1.5,
+      backgroundColor: "#FFFDFA",
+      borderColor: "#DABDB8",
+      borderWidth: 1,
     });
     const order = screen
       .getAllByTestId(/^session-(facts|first-class|about)$/)

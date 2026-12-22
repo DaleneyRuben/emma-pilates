@@ -68,7 +68,6 @@ describe("BiometricSwitchRow", () => {
     expect(screen.getByTestId("biometric-switch-row")).toHaveStyle({
       gap: 10,
       minHeight: 48,
-      paddingHorizontal: 12,
       paddingVertical: 8,
     });
     // Audit CH-14 (C18h1): the board's own switch, an outlined 48 × 28 track

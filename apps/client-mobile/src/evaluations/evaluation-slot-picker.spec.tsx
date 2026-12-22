@@ -37,18 +37,19 @@ describe("EvaluationSlotPicker prices", () => {
     expect(screen.queryByText("Bs 70")).toBeNull();
   });
 
-  // Audit row 33 (kit `tira-de-dias`): the strip reaches the card's edge, so
-  // a day past the width peeks out there instead of being cut in the padding.
-  it("lets the day strip run to the card's edge", async () => {
+  // 344u: the strip stops inside the card and fades there, so the border
+  // never cuts a day; under the last one there is no fade.
+  it("fades the day strip before the card's edge", async () => {
     const screen = await render(
       <EvaluationSlotPicker days={[{ date: firstDay, slots: [paid] }]} onPick={jest.fn()} />,
     );
 
     const strip = screen.getByTestId("evaluation-day-strip");
-    expect(strip).toHaveStyle({ marginRight: -16 });
-    expect(StyleSheet.flatten(strip.props.contentContainerStyle)).toMatchObject({
-      paddingRight: 16,
-    });
+    await fireEvent(strip, "layout", { nativeEvent: { layout: { height: 56, width: 300 } } });
+    await fireEvent(strip, "contentSizeChange", 500, 56);
+    expect(screen.getByTestId("card-strip-fade-after")).toBeOnTheScreen();
+    await fireEvent(strip, "contentSizeChange", 200, 56);
+    expect(screen.queryByTestId("card-strip-fade-after")).toBeNull();
   });
 });
 

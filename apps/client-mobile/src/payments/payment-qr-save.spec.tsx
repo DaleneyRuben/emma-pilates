@@ -53,7 +53,7 @@ describe("Client payment QR saving", () => {
       backgroundColor: "#FAF7F2",
       borderRadius: 14,
       gap: 8,
-      paddingHorizontal: 12,
+      paddingHorizontal: 0,
       paddingVertical: 10,
     });
     expect(screen.getByTestId("glyph-check", { includeHiddenElements: true })).toHaveProp(

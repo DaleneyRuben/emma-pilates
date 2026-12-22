@@ -64,14 +64,15 @@ describe("Mi plan on a tablet", () => {
     expect(within(right).getByText("Detalles")).toBeOnTheScreen();
     expect(within(right).getByText("Tu plan")).toBeOnTheScreen();
 
-    // Congelar plan: the form in 560 pt, its footer in 480 pt.
+    // Congelar plan: the form in 560 pt, its button as wide (344u).
     await fireEvent.press(within(right).getByRole("button", { name: /^Congelar plan/ }));
     await waitFor(() => expect(screen.getByTestId("freeze-footer")).toBeOnTheScreen());
-    const [form, footer] = screen.getAllByTestId("tablet-column");
+    const [form] = screen.getAllByTestId("tablet-column");
+    const footer = screen.getByTestId("freeze-footer-column");
     expect(form).toHaveStyle({ maxWidth: 560 });
     expect(within(form!).getByTestId("freeze-calendar-card")).toBeOnTheScreen();
-    expect(footer).toHaveStyle({ maxWidth: 480 });
-    expect(within(footer!).getByText("Enviar solicitud")).toBeOnTheScreen();
+    expect(footer).toHaveStyle({ maxWidth: 560 });
+    expect(within(footer).getByText("Enviar solicitud")).toBeOnTheScreen();
   });
 
   it("keeps the phone's single stack under 768 pt", async () => {

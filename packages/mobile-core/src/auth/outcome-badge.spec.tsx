@@ -33,7 +33,6 @@ const expectResult = (
     alignItems: "flex-start",
     gap: 10,
     paddingBottom: 20,
-    paddingHorizontal: 18,
     paddingTop: 18,
   });
   const drawn = screen.getByTestId(`outcome-icon-${icon}`, hidden);

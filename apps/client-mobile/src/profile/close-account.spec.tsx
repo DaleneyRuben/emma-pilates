@@ -281,13 +281,14 @@ describe("Cerrar mi cuenta", () => {
         screen.getByText("Podrás cerrarla cuando el estudio revise tu pago."),
       ).toBeOnTheScreen();
     });
-    // C24b: the state in the kit's white resultado card, the hourglass on a
+    // C24b: the state around its button, with no lines (344u), the hourglass on a
     // 64 pt rosa 100 disc with no shadow.
     expect(screen.getByRole("header", { name: "Tienes un pago en revisión" })).toBeOnTheScreen();
     expect(screen.getByTestId("close-account-pending")).toHaveStyle({
       backgroundColor: "transparent",
+      borderBottomWidth: 0,
       borderRadius: 0,
-      paddingTop: 24,
+      borderTopWidth: 0,
     });
     expect(screen.getByTestId("state-screen-disc", { includeHiddenElements: true })).toHaveStyle({
       backgroundColor: "#EFE1DD",
