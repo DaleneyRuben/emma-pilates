@@ -15,11 +15,11 @@ import { spacing } from "./tokens";
 const labelRoom = spacing.xxl;
 
 /**
- * Keeps `targetRef`, such as a form's button, whole above the open keyboard: when
- * the keyboard shows, when the room it leaves changes, when another field takes
- * the focus and when the content grows, as with a notice over the fields. It only scrolls down, only as far
- * as needed, and never takes the focused field out of view. Give the
- * returned handlers to the scroll view.
+ * Keeps `targetRef`, such as a form's button, whole above the open keyboard:
+ * when the keyboard shows, when the room it leaves changes, when another field
+ * takes the focus and when the content grows, as with a notice over the fields.
+ * It only scrolls down, only as far as needed, and never takes the focused
+ * field out of view. Give the returned handlers to the scroll view.
  */
 export function useRevealAboveKeyboard(
   scrollerRef: RefObject<ScrollView | null>,
@@ -29,7 +29,7 @@ export function useRevealAboveKeyboard(
   const height = useRef(0);
   const offset = useRef(0);
 
-  const reveal = useCallback(() => {
+  const scrollToTarget = useCallback(() => {
     const view = scrollerRef.current;
     const frame = view?.getNativeScrollRef();
     const button = targetRef?.current;
@@ -50,6 +50,11 @@ export function useRevealAboveKeyboard(
       );
     });
   }, [scrollerRef, targetRef]);
+  // A frame later: Android scrolls to the focused field as the form shrinks,
+  // and would leave the button covered if it went last.
+  const reveal = useCallback(() => {
+    if (keyboardUp.current) requestAnimationFrame(scrollToTarget);
+  }, [scrollToTarget]);
 
   useEffect(() => {
     if (targetRef === undefined) return undefined;
