@@ -1,3 +1,4 @@
+import { createSessionApi } from "./session-api";
 import { createSessionManager, SessionUnreachableError } from "./session-manager";
 
 const managerWith = (resolveCurrent: jest.Mock, clear = jest.fn()) =>
@@ -52,5 +53,47 @@ describe("restoring a session the server cannot answer", () => {
     const manager = managerWith(jest.fn().mockRejectedValue(failure));
 
     await expect(manager.restore()).rejects.toBe(failure);
+  });
+
+  // Owner, 2026-12-22: on a phone fetch is Expo's, which rejects with a plain
+  // Error, so the launch showed Login as if the session had ended.
+  it.each([
+    ["an iPhone", "Could not connect to the server."],
+    ["an Android phone", "java.net.ConnectException: Failed to connect to /127.0.0.1:3170"],
+  ])("says unreachable on %s with no server, and keeps the session", async (_phone, native) => {
+    const clear = jest.fn();
+    const { resolveCurrent } = createSessionApi({
+      baseUrl: "https://api.example.test",
+      fetch: jest
+        .fn()
+        .mockRejectedValue(
+          new Error(
+            `fetch failed: Call to function 'NativeRequest.start' has been rejected.\n→ Caused by: ${native}`,
+          ),
+        ),
+    });
+    const manager = managerWith(jest.fn(resolveCurrent), clear);
+
+    await expect(manager.restore()).rejects.toBeInstanceOf(SessionUnreachableError);
+    expect(clear).not.toHaveBeenCalled();
+    await expect(manager.getCredential()).resolves.toBe("stored-credential");
+  });
+
+  it.each([
+    ["500", () => new Response("{}", { status: 500 })],
+    ["502 page", () => new Response("<html>Bad gateway</html>", { status: 502 })],
+  ])("does not say unreachable when the server answers with a %s", async (_answer, respond) => {
+    const clear = jest.fn();
+    const { resolveCurrent } = createSessionApi({
+      baseUrl: "https://api.example.test",
+      fetch: jest.fn(async () => respond()),
+    });
+    const failure: unknown = await managerWith(jest.fn(resolveCurrent), clear)
+      .restore()
+      .catch((error: unknown) => error);
+
+    expect(failure).toBeInstanceOf(Error);
+    expect(failure).not.toBeInstanceOf(SessionUnreachableError);
+    expect(clear).not.toHaveBeenCalled();
   });
 });
