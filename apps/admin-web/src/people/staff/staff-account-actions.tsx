@@ -35,7 +35,7 @@ export function DeactivateAction({
 
   return (
     <>
-      <Button variant="secondary" size="lg" onClick={() => setConfirming(true)}>
+      <Button variant="destructive" onClick={() => setConfirming(true)}>
         Desactivar cuenta
       </Button>
       <ConfirmDialog

@@ -1,6 +1,6 @@
 import { useId } from "react";
-import { ExampleHint } from "../../components/form/example-hint";
 import { fieldMessageClass } from "../../components/form/form";
+import { InlineError } from "../../components/ui/inline-error";
 import { Input } from "../../components/ui/input";
 import { Label } from "../../components/ui/label";
 import type { ReferralCodeDraft } from "./use-referral-code-draft";
@@ -15,7 +15,7 @@ export function TrainerReferralCodeField({
   const id = useId();
   if (draft.query.data === undefined) {
     return draft.query.isError ? (
-      <p className={fieldMessageClass}>No pudimos leer su código personal.</p>
+      <InlineError still>No pudimos leer su código personal.</InlineError>
     ) : null;
   }
   return (
@@ -26,21 +26,19 @@ export function TrainerReferralCodeField({
         autoComplete="off"
         aria-invalid={draft.error !== null}
         aria-describedby={`${id}-help`}
-        className="tipo-titulo-fila"
+        placeholder="Ej.: CARLA"
         value={draft.value}
         onChange={(event) => draft.change(event.target.value)}
       />
-      <p id={`${id}-help`} className="tipo-secundario text-texto">
-        <ExampleHint example="CARLA">
-          Las clientas que se registran con este código quedan como traídas por
-          ella.
-        </ExampleHint>
-      </p>
       {draft.error === null ? null : (
         <p role="alert" className={fieldMessageClass}>
           {draft.error}
         </p>
       )}
+      <p id={`${id}-help`} className="tipo-secundario text-texto">
+        Las clientas que se registran con este código quedan como traídas por
+        ella.
+      </p>
     </div>
   );
 }

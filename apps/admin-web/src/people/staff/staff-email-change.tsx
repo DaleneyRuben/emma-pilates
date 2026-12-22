@@ -3,11 +3,9 @@ import type {
   StaffMemberDto,
   StaffPendingEmailDto,
 } from "@pilates/api-contracts";
-import { Hourglass } from "lucide-react";
 import { useState } from "react";
 import type { Control } from "react-hook-form";
 import {
-  fieldMessageClass,
   FormControl,
   FormField,
   FormItem,
@@ -16,6 +14,11 @@ import {
 } from "../../components/form/form";
 import { Button } from "../../components/ui/button";
 import { ConfirmDialog } from "../../components/ui/confirm-dialog";
+import { Mail } from "../../components/ui/icons";
+import { InlineError } from "../../components/ui/inline-error";
+import { NeutralNotice } from "../../components/ui/neutral-notice";
+import { TextLink } from "../../components/ui/text-link";
+import { EmailLimitNotice } from "./staff-email-limit";
 import { Input } from "../../components/ui/input";
 import { boliviaParts, formatDayMonth } from "../../lib/bolivia-time";
 import { isApiError } from "../../api/problem";
@@ -157,56 +160,41 @@ export function PendingEmailChange({
   return (
     <section
       aria-label={title}
-      className="flex gap-3 rounded-marco bg-superficie-hundida p-4"
+      className="flex flex-col gap-2 rounded-tarjeta border border-borde bg-superficie-hundida p-3.5 text-texto"
     >
-      <Hourglass
-        size={20}
-        strokeWidth={1.6}
-        aria-hidden="true"
-        className="mt-0.5 shrink-0 text-texto"
-      />
-      <div className="flex min-w-0 flex-col gap-1.5 text-texto">
-        <p className="tipo-titulo-fila">{title}</p>
-        <p className="tipo-compacto break-words">
-          {`Enviamos un enlace a ${pending.email}. Hasta que lo abra, sigue entrando con ${member.email}.`}
-        </p>
-        <p className="tipo-secundario text-texto">
-          {`El enlace vence el ${linkDeadline(pending.expiresAt)}.`}
-        </p>
-        {result === null ? null : (
-          <p
-            role={result.ok ? "status" : "alert"}
-            className={
-              result.ok ? "tipo-secundario text-texto" : fieldMessageClass
-            }
-          >
-            {result.message}
-          </p>
-        )}
-        <div className="-ml-2 flex flex-wrap gap-1">
-          <Button
-            variant="link"
-            size="sm"
-            disabled={change.isPending || waiting}
-            busy={
-              change.isPending && change.variables?.kind === "resendEmailChange"
-            }
-            onClick={() => void run("resendEmailChange")}
-          >
-            Reenviar enlace
-          </Button>
-          <Button
-            variant="link"
-            size="sm"
-            disabled={change.isPending}
-            busy={
-              change.isPending && change.variables?.kind === "cancelEmailChange"
-            }
-            onClick={() => void run("cancelEmailChange")}
-          >
-            Cancelar cambio
-          </Button>
-        </div>
+      <p className="tipo-titulo-fila">{title}</p>
+      <p className="tipo-compacto break-words">
+        {`Enviamos un enlace a ${pending.email}. Hasta que lo abra, sigue entrando con ${member.email}.`}
+      </p>
+      <p className="tipo-secundario">
+        {`El enlace vence el ${linkDeadline(pending.expiresAt)}.`}
+      </p>
+      {result === null ? null : result.ok ? (
+        <NeutralNotice icon="check">{result.message}</NeutralNotice>
+      ) : (
+        <InlineError>{result.message}</InlineError>
+      )}
+      <EmailLimitNotice limit={limit} />
+      <div className="flex flex-wrap items-center gap-2.5">
+        <Button
+          variant="neutral"
+          size="sm"
+          disabled={change.isPending || waiting}
+          busy={
+            change.isPending && change.variables?.kind === "resendEmailChange"
+          }
+          onClick={() => void run("resendEmailChange")}
+        >
+          <Mail size={16} aria-hidden="true" />
+          Reenviar enlace
+        </Button>
+        <TextLink
+          danger
+          disabled={change.isPending}
+          onClick={() => void run("cancelEmailChange")}
+        >
+          Cancelar cambio
+        </TextLink>
       </div>
     </section>
   );

@@ -28,7 +28,7 @@ const openMember = async (name: string) => {
   await rendered.user.click(await screen.findByRole("button", { name }));
   return {
     ...rendered,
-    panel: await screen.findByRole("dialog", { name: "Editar miembro" }),
+    panel: await screen.findByRole("region", { name: "Editar miembro" }),
   };
 };
 
@@ -207,7 +207,7 @@ describe("AW24 Editar miembro «Período de pago»", () => {
       ),
     ).toBeVisible();
     expect(
-      screen.getByRole("dialog", { name: "Editar miembro" }),
+      screen.getByRole("region", { name: "Editar miembro" }),
     ).toBeInTheDocument();
   });
 });

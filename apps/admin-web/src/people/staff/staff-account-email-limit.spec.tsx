@@ -74,7 +74,9 @@ describe("AW24 under the Administrator's email limit", () => {
       within(panel).getByRole("button", { name: "Guardar correo" }),
     );
 
-    expect(await within(panel).findByText(accountLimit)).toBeVisible();
+    expect(await within(panel).findByRole("status")).toHaveTextContent(
+      accountLimit,
+    );
     expect(
       within(panel).getByRole("button", { name: "Guardar correo" }),
     ).toBeDisabled();
@@ -91,7 +93,7 @@ describe("AW24 under the Administrator's email limit", () => {
     await user.click(
       await screen.findByRole("button", { name: "Nuevo miembro" }),
     );
-    const panel = await screen.findByRole("dialog", { name: "Nuevo miembro" });
+    const panel = await screen.findByRole("region", { name: "Nuevo miembro" });
     await user.type(within(panel).getByLabelText("Nombre"), "Sara Paz");
     await user.type(
       within(panel).getByLabelText("Correo electrónico"),

@@ -5,11 +5,11 @@ type Status = StaffMemberDto["status"];
 
 export const statusPills: Record<
   Status,
-  { tone: "exito" | "advertencia" | "neutral"; label: string }
+  { tone: "accion" | "error" | "exito"; label: string }
 > = {
   active: { tone: "exito", label: "Activa" },
-  pending: { tone: "advertencia", label: "Pendiente" },
-  deactivated: { tone: "neutral", label: "Desactivada" },
+  pending: { tone: "accion", label: "Pendiente de activación" },
+  deactivated: { tone: "error", label: "Desactivada" },
 };
 
 /** "Todas" for the Roles that hold every Branch implicitly. */

@@ -146,10 +146,9 @@ describe("AW22 Pendiente de activación with «Reenviar enlace»", () => {
 
     expect(
       await within(panel).findByText(
-        "Ya enviamos un correo a esa dirección hace poco. El enlace vigente sigue sirviendo.",
+        /^Ya enviamos un correo a esa dirección hace poco. El enlace vigente sigue sirviendo. Podrás reenviarlo en 0:53.$/,
       ),
     ).toBeVisible();
-    expect(within(panel).getByText("Podrás reenviarlo en 0:53.")).toBeVisible();
     expect(
       within(notice).getByRole("button", { name: "Reenviar enlace" }),
     ).toBeDisabled();
@@ -168,9 +167,10 @@ describe("AW22 Pendiente de activación with «Reenviar enlace»", () => {
     await user.click(await resendButton(notice));
 
     expect(
-      await within(panel).findByText(/Enviaste muchos correos en poco tiempo/),
+      await within(panel).findByText(
+        /^Enviaste muchos correos en poco tiempo.* Podrás enviarlo en 2:00.$/,
+      ),
     ).toBeVisible();
-    expect(within(panel).getByText("Podrás enviarlo en 2:00.")).toBeVisible();
   });
 
   it("says so when the invitation closed meanwhile", async () => {

@@ -1,7 +1,13 @@
 import { useEffect, useRef } from "react";
 
-/** Closing the detail column gives the focus back to the row it came from. */
-export function useColumnFocus(openId: string | undefined) {
+/**
+ * Closing the detail column gives the focus back to the row it came from, or
+ * to what opened it (`opener`) when it was no row's.
+ */
+export function useColumnFocus(
+  openId: string | undefined,
+  opener?: Element | null,
+) {
   const lastOpened = useRef<string | null>(null);
   useEffect(() => {
     if (openId !== undefined) {
@@ -9,10 +15,11 @@ export function useColumnFocus(openId: string | undefined) {
     } else if (lastOpened.current !== null) {
       const id = lastOpened.current;
       lastOpened.current = null;
-      [...document.querySelectorAll<HTMLElement>("[data-row-id]")]
-        .find((row) => row.dataset.rowId === id)
-        ?.querySelector("button")
-        ?.focus();
+      const button =
+        [...document.querySelectorAll<HTMLElement>("[data-row-id]")]
+          .find((row) => row.dataset.rowId === id)
+          ?.querySelector("button") ?? opener;
+      if (button instanceof HTMLElement) button.focus();
     }
-  }, [openId]);
+  }, [openId, opener]);
 }

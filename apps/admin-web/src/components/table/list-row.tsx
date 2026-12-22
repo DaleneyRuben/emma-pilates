@@ -21,6 +21,8 @@ export type RowCard = {
   status?: (selected: boolean) => ReactNode;
   /** A link at the row's right end, for a row that opens nothing. */
   aside?: ReactNode;
+  /** The row's own actions, under its text (the phone). */
+  actions?: ReactNode;
 };
 
 // A fine line over every row but the first and the two that touch the solid
@@ -57,8 +59,6 @@ export function ListRow({
     status?: ReactNode;
     /** One line that joins several cells, instead of `lines`. */
     detail?: ReactNode;
-    /** The row's own actions, under its text. */
-    actions?: ReactNode;
     selected?: boolean;
     onClick?: () => void;
   }) {

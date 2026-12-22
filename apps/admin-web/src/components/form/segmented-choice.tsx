@@ -18,7 +18,8 @@ export function SegmentedChoice<Value extends string>({
 }: {
   legend: string;
   name: string;
-  value: Value;
+  /** Nothing is chosen while the value matches none of the options. */
+  value: Value | "";
   options: readonly (readonly [Value, string])[];
   onChange: (value: Value) => void;
 }) {

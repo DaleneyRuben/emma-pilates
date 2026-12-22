@@ -31,7 +31,7 @@ export function PayPeriodField({
             value={field.value ?? ""}
             options={payPeriodOptions}
             onChange={field.onChange}
-            className="flex-wrap"
+            className="flex-wrap gap-1.5 [&>label]:flex-none"
           />
           <FormDescription>
             Solo para instructoras. Diario, semanal (lunes a domingo), quincenal

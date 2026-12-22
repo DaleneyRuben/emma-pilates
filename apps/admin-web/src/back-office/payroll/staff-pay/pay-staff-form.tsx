@@ -2,7 +2,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import type { StaffPayRowDto } from "@pilates/api-contracts";
 import { formatListDate } from "@pilates/api-contracts";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useContext, useId, useState } from "react";
+import { useId, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { isApiError } from "../../../api/problem";
@@ -24,12 +24,10 @@ import {
   SidePanelBody,
   SidePanelFooter,
 } from "../../../components/panel/side-panel";
-import { InColumnContext } from "../../../components/panel/in-column-context";
 import { Button } from "../../../components/ui/button";
 import { InlineError } from "../../../components/ui/inline-error";
 import { Input } from "../../../components/ui/input";
 import { boliviaToday } from "../../../lib/bolivia-time";
-import { cn } from "../../../lib/cn";
 import { formatBolivianos, parseBolivianos } from "../../../lib/money";
 import { refreshAfterSalaryPayment } from "../../back-office-cache";
 import { backOfficeProblem } from "../../back-office-problems";
@@ -84,7 +82,6 @@ export function PayStaffForm({
   row: StaffPayRowDto;
   onPaid: (notice: string) => void;
 }) {
-  const inColumn = useContext(InColumnContext);
   const queryClient = useQueryClient();
   const receiptHintId = useId();
   const [receipt, setReceipt] = useState<SalaryReceipt | null>(null);
@@ -131,11 +128,7 @@ export function PayStaffForm({
 
   return (
     <Form {...form}>
-      <form
-        onSubmit={submit}
-        noValidate
-        className={cn("flex flex-1 flex-col", inColumn && "gap-3.5")}
-      >
+      <form onSubmit={submit} noValidate className="flex flex-1 flex-col">
         <SidePanelBody>
           <OwedBlock row={row} />
           <PayoutQrSlot

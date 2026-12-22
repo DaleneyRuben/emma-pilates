@@ -15459,3 +15459,7 @@ K. **Gastos.** The month and the **Categoría** filter share one line; the table
    - **Ver gastos borrados** lists what was eliminated, with **Eliminado** in red, the crossed-out amount and who, when and why.
    - **Editar categorías** shows **En uso** where a category cannot be deleted. A name over 60 characters says «Hasta 60 caracteres.»
    - An empty list has no pages under it.
+L. **Personal.** One row per person with her Role, Branches, email and phone, and her state on the right; the Roles are a row of chips. The line under the title counts the active members.
+   - From 1280 px **Nuevo miembro** and a member open beside the list; under that they open over it, and on a phone they are their own screen. **Guardar cambios** and the red **Desactivar cuenta** are at the end of the form.
+   - A pending member has no email field: **Cambiar correo** opens it and the **×** beside it leaves without sending. A wait («Podrás reenviarlo en 0:40.») is in a box over **Reenviar enlace**.
+   - The Coordinator can change a Trainer's Branches and photo; everyone else is read only, with a note that says who can change it.

@@ -1,9 +1,7 @@
 import type { UseQueryResult } from "@tanstack/react-query";
 import type { ColumnDef } from "@tanstack/react-table";
-import { Plus, type Icon } from "../components/ui/icons";
 import { useEffect, useState, type ReactNode } from "react";
 import { isForbidden } from "../components/page/is-forbidden";
-import { PageHeader } from "../components/page/page-header";
 import { PageNotice } from "../components/page/page-notice";
 import { LoadingNotice, QueryFailure } from "../components/page/query-failure";
 import { useColumnFocus } from "../components/panel/use-column-focus";
@@ -16,14 +14,16 @@ import { DataTable } from "../components/table/data-table";
 import { pageCount, type ListSearch } from "../components/table/pagination";
 import type { RowCard } from "../components/table/list-row";
 import type { RangeLabel } from "../components/table/table-pagination";
-import { Button } from "../components/ui/button";
 import { useMediaQuery } from "../shell/use-media-query";
+import { CatalogHeader, type PanelAction } from "./catalog-header";
+
+export type { PanelAction } from "./catalog-header";
 
 /** Too narrow for a list with its record beside it, or for a wide table. */
 export const tightViewportQuery = "(max-width: 1279px)";
 
 /** Under it, a list with a summary beside it has no room for its columns. */
-const tightWithAsideQuery = "(max-width: 1359px)";
+export const tightWithAsideQuery = "(max-width: 1359px)";
 
 type CatalogPageProps<Row extends { id: string }> = {
   title: string;
@@ -45,15 +45,20 @@ type CatalogPageProps<Row extends { id: string }> = {
   /** FIX-089 (ListaC): a person list's circle in the phone card. */
   avatar?: (row: Row) => ReactNode;
   /** FIX-088's row drawn by hand, where the columns would not say it well. */
-  card?: (row: Row, open: (row: Row) => void) => RowCard;
+  card?: (
+    row: Row,
+    open: (row: Row) => void,
+    act: (action: PanelAction) => void,
+  ) => RowCard;
   /** The table's column widths, as a CSS grid. */
   template?: string;
   /** Pixels between those columns; 12 by default. */
   columnGap?: number;
   /**
-   * 345 (P1): the record opens in a column beside the list, which turns into
-   * rows with the open one filled. It needs a wide window; under it the
-   * record opens over the page and the list is already rows.
+   * 345 (P1): the record, a new one or a row's action opens in a column
+   * beside the list, which turns into rows with the open one filled. It
+   * needs a wide window; under it the panel opens over the page and the
+   * list is already rows.
    */
   beside?: boolean;
   /** That column's pixels; 460 by default. */
@@ -97,13 +102,6 @@ type CatalogPageProps<Row extends { id: string }> = {
    * the address can forget it (replacing the history entry, not pushing).
    */
   onLinkSettled?: () => void;
-};
-
-export type PanelAction = {
-  label: string;
-  /** A small button with its glyph, beside the primary action. */
-  icon?: Icon;
-  render: (done: (notice?: string) => void) => ReactNode;
 };
 
 type PanelState<Row> =
@@ -156,7 +154,9 @@ export function CatalogPage<Row extends { id: string }>({
 }: CatalogPageProps<Row>) {
   const [panel, setPanel] = useState<PanelState<Row>>({ kind: "closed" });
   const [notice, setNotice] = useState<string | null>(null);
+  const [opener, setOpener] = useState<Element | null>(null);
   const show = (next: PanelState<Row>) => {
+    setOpener(document.activeElement);
     setNotice(null);
     setPanel(next);
   };
@@ -165,6 +165,7 @@ export function CatalogPage<Row extends { id: string }>({
     if (row !== undefined && onTap?.(row, () => openPanel(row))) return;
     openPanel(row);
   };
+  const act = (action: PanelAction) => show({ kind: "action", action });
   const roomy = !useMediaQuery(tightViewportQuery);
   const close = () => setPanel({ kind: "closed" });
   const forbidden = isForbidden(query.error);
@@ -214,8 +215,12 @@ export function CatalogPage<Row extends { id: string }>({
     panel.kind === "record" && panel.row !== undefined
       ? (query.data?.items.find((row) => row.id === panel.row?.id) ?? panel.row)
       : undefined;
-  const column = beside && roomy ? openRow : undefined;
-  useColumnFocus(column?.id);
+  const inColumn = beside && roomy && panel.kind !== "closed";
+  const panelKey =
+    panel.kind === "action"
+      ? `action:${panel.action.label}`
+      : (openRow?.id ?? "new");
+  useColumnFocus(inColumn ? panelKey : undefined, opener);
 
   const listing = waiting ? (
     <LoadingNotice>{loadingMessage}</LoadingNotice>
@@ -228,19 +233,17 @@ export function CatalogPage<Row extends { id: string }>({
   ) : (
     <>
       <DataTable
-        columns={columns(openPanel, (action) =>
-          show({ kind: "action", action }),
-        )}
+        columns={columns(openPanel, act)}
         rows={query.data.items}
         rowId={(row) => row.id}
         emptyMessage={emptyMessage}
         onRowClick={renderForm === undefined ? undefined : open}
         canClickRow={canOpen}
         avatar={avatar}
-        card={card === undefined ? undefined : (row) => card(row, open)}
+        card={card === undefined ? undefined : (row) => card(row, open, act)}
         template={template}
         columnGap={columnGap}
-        asRows={rows || column !== undefined}
+        asRows={rows || inColumn}
         rowsQuery={
           beside
             ? tightViewportQuery
@@ -261,68 +264,50 @@ export function CatalogPage<Row extends { id: string }>({
     </>
   );
 
-  const recordTitle = (row: Row | undefined): string =>
-    panelTitles === undefined
-      ? ""
-      : row === undefined
-        ? panelTitles.create
-        : typeof panelTitles.edit === "string"
-          ? panelTitles.edit
-          : panelTitles.edit(row);
+  const panelTitle =
+    panel.kind === "action"
+      ? panel.action.label
+      : panelTitles === undefined
+        ? ""
+        : openRow === undefined
+          ? panelTitles.create
+          : typeof panelTitles.edit === "string"
+            ? panelTitles.edit
+            : panelTitles.edit(openRow);
+  const panelContent =
+    panel.kind === "closed"
+      ? null
+      : panel.kind === "action"
+        ? panel.action.render(done)
+        : renderForm?.(openRow, done);
 
   return (
     <article className="flex flex-col gap-3 md:gap-5">
-      <PageHeader
+      <CatalogHeader
         title={title}
         subtitle={subtitle}
-        actions={
-          forbidden ||
-          (createLabel === undefined &&
-            panelActions.length === 0 &&
-            links === undefined &&
-            actions === undefined) ? undefined : (
-            <>
-              {actions}
-              {panelActions.map((action) => (
-                <Button
-                  key={action.label}
-                  variant={action.icon === undefined ? "secondary" : "neutral"}
-                  size={action.icon === undefined ? "md" : "sm"}
-                  onClick={() => show({ kind: "action", action })}
-                >
-                  {action.icon === undefined ? null : (
-                    <action.icon size={16} aria-hidden="true" />
-                  )}
-                  {action.label}
-                </Button>
-              ))}
-              {links}
-              {/* Follow-up 233: the one primary action sits last, on the right. */}
-              {createLabel === undefined ? null : (
-                <Button onClick={() => open()}>
-                  <Plus size={16} aria-hidden="true" />
-                  {createLabel}
-                </Button>
-              )}
-            </>
-          )
-        }
+        {...(forbidden
+          ? { panelActions: [] }
+          : { createLabel, panelActions, links, actions })}
+        creating={inColumn}
+        onCreate={() => open()}
+        onAction={act}
       />
       {filter}
       {notice === null ? null : <PageNotice>{notice}</PageNotice>}
-      {column !== undefined && renderForm !== undefined ? (
+      {inColumn && renderForm !== undefined ? (
         <div
           className="grid items-start gap-5"
           style={{ gridTemplateColumns: `minmax(0,1fr) ${detailWidth}px` }}
         >
           <div className="flex min-w-0 flex-col gap-5">{listing}</div>
           <DetailColumn
-            key={column.id}
-            title={recordTitle(column)}
-            head={detailHead?.(column)}
+            key={panelKey}
+            title={panelTitle}
+            head={openRow === undefined ? undefined : detailHead?.(openRow)}
             onClose={close}
           >
-            {renderForm(column, done)}
+            {panelContent}
           </DetailColumn>
         </div>
       ) : aside === undefined ? (
@@ -335,26 +320,18 @@ export function CatalogPage<Row extends { id: string }>({
       )}
       {panelTitles === undefined || renderForm === undefined ? null : (
         <SidePanel
-          open={panel.kind !== "closed" && column === undefined}
+          open={panel.kind !== "closed" && !inColumn}
           onOpenChange={(next) => {
             if (!next) close();
           }}
-          title={
-            panel.kind === "action" ? panel.action.label : recordTitle(openRow)
-          }
+          title={panelTitle}
           description={
             openRow === undefined ? undefined : panelDescription?.(openRow)
           }
         >
-          {panel.kind === "record" ? (
-            <div key={panel.row?.id ?? "new"} className="flex flex-1 flex-col">
-              {renderForm(openRow, done)}
-            </div>
-          ) : panel.kind === "action" ? (
-            <div key={panel.action.label} className="flex flex-1 flex-col">
-              {panel.action.render(done)}
-            </div>
-          ) : null}
+          <div key={panelKey} className="flex flex-1 flex-col">
+            {panelContent}
+          </div>
         </SidePanel>
       )}
     </article>

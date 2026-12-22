@@ -1,5 +1,6 @@
 import { cn } from "../../lib/cn";
 import { chipClass as baseChip, selectedClass } from "../ui/chip";
+import { Check } from "../ui/icons";
 
 const chipClass = cn(baseChip, "flex flex-1 cursor-pointer");
 const chosenClass = selectedClass;
@@ -65,8 +66,11 @@ export function ChoiceChips<Value extends string>({
   );
 }
 
-/** The same chips over native checkboxes, for a choice of several. */
-export function MultiChoiceChips<Value extends string>({
+/**
+ * A choice of several (345): one closed box per option over a native
+ * checkbox; the chosen ones have the rose line.
+ */
+export function CheckOptions<Value extends string>({
   legend,
   name,
   values,
@@ -80,14 +84,18 @@ export function MultiChoiceChips<Value extends string>({
   onChange: (values: Value[]) => void;
 }) {
   return (
-    <fieldset className="flex flex-wrap gap-2">
+    <fieldset className="flex flex-col gap-2">
       <legend className="sr-only">{legend}</legend>
       {options.map(([option, label]) => {
         const checked = values.includes(option);
         return (
           <label
             key={option}
-            className={cn(chipClass, "flex-none", checked && chosenClass)}
+            className={cn(
+              "flex min-h-12 cursor-pointer items-center gap-2.5 rounded-control border border-texto bg-superficie px-3.5 py-2 tipo-cuerpo text-texto hover:bg-superficie-hundida has-focus-visible:shadow-foco",
+              checked &&
+                "border-primario shadow-[inset_0_0_0_1px_var(--color-primario)]",
+            )}
           >
             <input
               type="checkbox"
@@ -103,6 +111,17 @@ export function MultiChoiceChips<Value extends string>({
               }
               className="sr-only"
             />
+            <span
+              aria-hidden="true"
+              className={cn(
+                "flex size-5 shrink-0 items-center justify-center rounded-[5px] border",
+                checked
+                  ? "border-primario bg-primario text-sobre-primario"
+                  : "border-texto",
+              )}
+            >
+              {checked ? <Check size={14} /> : null}
+            </span>
             {label}
           </label>
         );

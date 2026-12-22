@@ -101,7 +101,7 @@ describe("the member panel's photo upload", () => {
     await waitFor(() => expect(listReads).toBeGreaterThan(readsBefore));
     // The rest of the form is still unsaved and the panel stays open.
     expect(
-      screen.getByRole("dialog", { name: "Editar miembro" }),
+      screen.getByRole("region", { name: "Editar miembro" }),
     ).toBeInTheDocument();
   });
 

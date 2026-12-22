@@ -28,6 +28,10 @@ const reads: URLSearchParams[] = [];
 const staffTable = (respond: (params: URLSearchParams) => Response) =>
   http.get(apiUrl(staffMembersPath), ({ request }) => {
     const params = new URL(request.url).searchParams;
+    // The count of the title's line, whatever the filter shows.
+    if (params.get("status") === "active") {
+      return jsonResponse({ ...staffPage([]), totalItems: 7 });
+    }
     reads.push(params);
     return respond(params);
   });
@@ -56,28 +60,26 @@ describe("AW23 Personal on a desktop browser", () => {
     ).toBeVisible();
     expectLoadingArea("Cargando al personal…");
 
-    const emmaRow = await rowOf("Emma Vargas");
-    const role = within(emmaRow).getByRole("cell", { name: "Instructora" });
-    expect(role).toHaveAttribute("data-label", "Rol");
-    expect(role.querySelector("[aria-hidden='true']")).toBeNull();
     expect(
-      within(emmaRow).getByRole("cell", { name: "Centro, Equipetrol" }),
-    ).toHaveAttribute("data-label", "Sucursales");
+      await screen.findByText("Todo el estudio · 7 miembros activos"),
+    ).toBeVisible();
+    const emmaRow = await rowOf("Emma Vargas");
+    expect(
+      within(emmaRow).getByText("Instructora · Centro, Equipetrol"),
+    ).toBeInTheDocument();
     expect(within(emmaRow).getByText("Activa")).toBeInTheDocument();
     expect(
-      within(emmaRow).getByRole("cell", { name: /emma@emmapilates.bo/ }),
-    ).toHaveAttribute("data-label", "Contacto");
-    expect(within(emmaRow).getByText("🇧🇴 +591 70822001")).toBeInTheDocument();
+      within(emmaRow).getByText("emma@emmapilates.bo · 🇧🇴 +591 70822001"),
+    ).toBeInTheDocument();
 
     const paolaRow = await rowOf("Paola Mendoza");
     expect(
-      within(paolaRow).getByRole("cell", { name: "Administradora" }),
+      within(paolaRow).getByText("Administradora · Todas"),
     ).toBeInTheDocument();
     expect(
-      within(paolaRow).getByRole("cell", { name: "Todas" }),
-    ).toBeInTheDocument();
-    expect(
-      within(await rowOf("Valentina Soria")).getByText("Pendiente"),
+      within(await rowOf("Valentina Soria")).getByText(
+        "Pendiente de activación",
+      ),
     ).toBeInTheDocument();
     expect(
       within(await rowOf("Rita Salas")).getByText("Desactivada"),
@@ -97,22 +99,22 @@ describe("AW23 Personal on a desktop browser", () => {
     );
     const { router, user } = renderAdmin("/estudio/personal?page=2");
     await rowOf("Emma Vargas");
-    const filter = screen.getByLabelText("Rol");
-    expect(filter).toHaveValue("all");
+    const filter = within(screen.getByRole("group", { name: "Rol" }));
     expect(
-      within(filter)
-        .getAllByRole("option")
-        .map((option) => option.textContent),
+      filter.getByRole("button", { name: "Todos los roles" }),
+    ).toHaveAttribute("aria-pressed", "true");
+    expect(
+      filter.getAllByRole("button").map((chip) => chip.textContent),
     ).toEqual([
-      "Todos",
-      "Instructora",
-      "Asistente",
-      "Administradora",
-      "Nutricionista",
-      "Coordinadora",
+      "Todos los roles",
+      "Instructoras",
+      "Asistentes",
+      "Nutricionistas",
+      "Coordinadoras",
+      "Administradoras",
     ]);
 
-    await user.selectOptions(filter, "assistant");
+    await user.click(filter.getByRole("button", { name: "Asistentes" }));
 
     expect(await rowOf("Camila Rojas")).toBeVisible();
     expect(reads.at(-1)?.get("role")).toBe("assistant");
@@ -131,7 +133,7 @@ describe("AW23 Personal on a desktop browser", () => {
     ).toBeInTheDocument();
 
     server.use(staffTable(() => problemResponse(500, "unexpected_error")));
-    await user.selectOptions(screen.getByLabelText("Rol"), "all");
+    await user.click(screen.getByRole("button", { name: "Todos los roles" }));
     expect(
       await screen.findByText(
         "No pudimos cargar al personal.",
@@ -153,14 +155,10 @@ describe("AW23 Personal on a desktop browser", () => {
     renderAdmin("/estudio/personal");
 
     expect(
-      within(await rowOf("Diego Paz")).getByRole("cell", {
-        name: "Instructor",
-      }),
+      within(await rowOf("Diego Paz")).getByText(/^Instructor · /),
     ).toBeInTheDocument();
     expect(
-      within(await rowOf("Mario Rojas")).getByRole("cell", {
-        name: "Coordinador",
-      }),
+      within(await rowOf("Mario Rojas")).getByText("Coordinador · Todas"),
     ).toBeInTheDocument();
   });
 
@@ -187,9 +185,11 @@ describe("AW23 Personal on a narrow browser", () => {
     renderAdmin("/estudio/personal");
 
     const card = compactCard(
-      (await screen.findByText("Centro, Equipetrol")).closest("tr")!,
+      (await screen.findByText("Instructora · Centro, Equipetrol")).closest(
+        "tr",
+      )!,
     );
     expect(card).toMatchObject({ compact: true, labels: 0 });
-    expect(screen.getByLabelText("Rol")).toBeVisible();
+    expect(screen.getByRole("group", { name: "Rol" })).toBeVisible();
   });
 });
