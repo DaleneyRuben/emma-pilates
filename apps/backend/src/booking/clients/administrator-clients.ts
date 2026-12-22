@@ -1,3 +1,4 @@
+import type { PlanPause } from '../health-pause/live-pauses';
 import type { ClientPhotoRef } from '../client/client-photo-of';
 import type { AuditActor } from '../../system-identity/authentication/audit-actor';
 import { normalizeContactPhone } from '../../phone/contact-phone';
@@ -57,8 +58,8 @@ export type AdministratorClientRow = {
   /** «Última clase»: the Bolivia day of her latest class kept (FIX-091). */
   lastClassOn: Date | null;
   /** Follow-up 338b: when she asked «Avísame»; null if she did not. */
-  /** The last paused day while her plan is paused today. */
-  pausedUntil: Date | null;
+  /** The pause her plan is in, or the next one it has. */
+  planPause: PlanPause | null;
   presaleRequestedAt: Date | null;
 };
 
@@ -105,6 +106,7 @@ export type ClientClosureOutlook = {
 
 export type AdministratorClientDetail = AdministratorClientRecord & {
   subscription: ClientSubscriptionView;
+  planPause: PlanPause | null;
   /** Credit is retired (PAY-005); the field stays as a zero. */
   creditAvailableCentavos: number;
   closure: ClientClosureOutlook;
@@ -132,6 +134,7 @@ export interface AdministratorClientDirectory {
     clientId: string,
     after: Date,
   ) => Promise<ClientSubscriptionSummary | null>;
+  readPlanPause: (clientId: string, today: Date) => Promise<PlanPause | null>;
   readClosureOutlook: (
     clientId: string,
     now: Date,
@@ -238,7 +241,7 @@ export const readAdministratorClient = async (
   const client = await directory.read(command.clientId);
   if (client === null) throw new AdministrationError('client_not_found');
   const instant = now();
-  const [subscription, closure] = await Promise.all([
+  const [subscription, planPause, closure] = await Promise.all([
     describeSubscription(client.id, {
       today: boliviaDate(instant),
       findActiveSubscription: (clientId, onDate) =>
@@ -248,10 +251,17 @@ export const readAdministratorClient = async (
       findFutureSubscription: (clientId, after) =>
         directory.findFutureSubscription(clientId, after),
     }),
+    directory.readPlanPause(client.id, boliviaDate(instant)),
     directory.readClosureOutlook(client.id, instant),
   ]);
   // Credit is retired (booking ADR-0009); the field stays as a zero.
-  return { ...client, subscription, creditAvailableCentavos: 0, closure };
+  return {
+    ...client,
+    subscription,
+    planPause,
+    creditAvailableCentavos: 0,
+    closure,
+  };
 };
 
 // IDN-009: correcting a Client's name and phone (AW22 «Editar perfil»). The

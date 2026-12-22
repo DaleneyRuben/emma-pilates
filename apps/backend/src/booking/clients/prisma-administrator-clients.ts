@@ -7,7 +7,7 @@ import { closureScope } from '../account-closure/closure-scope';
 import { createCatalogRepository } from '../catalog/prisma-catalog-repository';
 import { clientPhotoOf } from '../client/client-photo-of';
 import { toSubscriptionSummary } from '../client/client-subscription';
-import { pausedUntil } from '../health-pause/live-pauses';
+import { readPlanPauses } from '../health-pause/live-pauses';
 import { containsPattern } from '../search-pattern';
 import { readLastClassDates } from './directory-last-class';
 import { directoryPlan, directoryPlanSelect } from './directory-plan';
@@ -167,7 +167,7 @@ export const createPrismaAdministratorClients = (
             select: { clientId: true, ...directoryPlanSelect },
           }),
           readLastClassDates(prisma, pageIds, now),
-          pausedUntil(prisma, pageIds, today),
+          readPlanPauses(prisma, pageIds, today),
         ]);
       // The earliest later Plan wins: rows come latest first.
       const nextPlanOf = new Map(
@@ -223,7 +223,7 @@ export const createPrismaAdministratorClients = (
                   null,
                 clientSince: boliviaDate(row.createdAt),
                 lastClassOn: lastClasses.get(row.id) ?? null,
-                pausedUntil: paused.get(row.id) ?? null,
+                planPause: paused.get(row.id) ?? null,
                 presaleRequestedAt:
                   row.presaleInterest === null ||
                   row.presaleInterest.deletedAt !== null
@@ -286,6 +286,8 @@ export const createPrismaAdministratorClients = (
       catalog
         .findFutureSubscription(clientId, after)
         .then(toSubscriptionSummary),
+    readPlanPause: async (clientId, today) =>
+      (await readPlanPauses(prisma, [clientId], today)).get(clientId) ?? null,
     readClosureOutlook: async (clientId, now) => {
       const [bookings, waitlist, evaluations, pending] = await Promise.all([
         prisma.booking.count({

@@ -1,7 +1,4 @@
 import type { Prisma } from '../../generated/prisma/client';
-import { FreezeState } from '../../generated/prisma/client';
-
-type Reader = Pick<Prisma.TransactionClient, 'freeze' | 'healthPause'>;
 
 const covering = (clientIds: readonly string[], day: Date) => ({
   clientId: { in: [...clientIds] },
@@ -23,26 +20,48 @@ export const clientsInHealthPause = async (
   return new Set(rows.map((row) => row.clientId));
 };
 
+export type PlanPause = {
+  startsOn: Date;
+  endsOn: Date;
+  /** Today is one of its days; otherwise it has not started. */
+  running: boolean;
+};
+
 /**
- * The last paused day of each Client whose plan is paused that day, by a
- * Freeze or a health pause alike: nobody who reads this learns which.
+ * The pause each Client's plan is in, or the next one it has, by a Freeze or
+ * a health pause alike: nobody who reads this learns which.
  */
-export const pausedUntil = async (
-  reader: Reader,
+export const readPlanPauses = async (
+  reader: Pick<Prisma.TransactionClient, '$queryRaw'>,
   clientIds: readonly string[],
-  day: Date,
-): Promise<Map<string, Date>> => {
-  const where = covering(clientIds, day);
-  const select = { clientId: true, endsOn: true } as const;
-  const [freezes, pauses] = await Promise.all([
-    reader.freeze.findMany({
-      where: { ...where, state: FreezeState.APPROVED },
-      select,
-    }),
-    reader.healthPause.findMany({ where, select }),
-  ]);
+  today: Date,
+): Promise<Map<string, PlanPause>> => {
+  if (clientIds.length === 0) return new Map();
+  const day = today.toISOString().slice(0, 10);
+  const rows = await reader.$queryRaw<
+    { clientId: string; startsOn: Date; endsOn: Date }[]
+  >`
+    SELECT DISTINCT ON (p.client_id) p.client_id AS "clientId",
+           p.starts_on AS "startsOn", p.ends_on AS "endsOn"
+    FROM (
+      SELECT client_id, subscription_id, starts_on, ends_on
+      FROM booking.freezes
+      WHERE state = 'approved' AND deleted_at IS NULL
+      UNION ALL
+      SELECT client_id, subscription_id, starts_on, ends_on
+      FROM booking.health_pauses
+      WHERE deleted_at IS NULL
+    ) p
+    JOIN booking.subscriptions s ON s.id = p.subscription_id
+    WHERE p.client_id = ANY(${[...clientIds]}::uuid[])
+      AND p.ends_on >= ${day}::date
+      AND NOT s.ended_by_void
+    ORDER BY p.client_id, p.starts_on`;
   return new Map(
-    [...freezes, ...pauses].map((row) => [row.clientId, row.endsOn]),
+    rows.map(({ clientId, ...dates }) => [
+      clientId,
+      { ...dates, running: dates.startsOn <= today },
+    ]),
   );
 };
 

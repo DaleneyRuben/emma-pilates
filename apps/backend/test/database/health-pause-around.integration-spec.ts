@@ -1,4 +1,6 @@
 import { createAssistantClientOperations } from '../../src/booking/assistant/assistant-operations';
+import { createPrismaAdministratorClients } from '../../src/booking/clients/prisma-administrator-clients';
+import { boliviaDate } from '../../src/time/bolivia-time';
 import { createPersonalDataSteps } from '../../src/booking/account-closure/closure-personal-data-steps';
 import { clientSubscriptionFreezeReads } from '../../src/booking/client/client-subscription-freeze-reads';
 import { createPrismaContactAlerts } from '../../src/booking/first-90-days/prisma-contact-alerts';
@@ -74,6 +76,45 @@ describe('what the rest of the studio does with a health pause', () => {
     expect(JSON.stringify([overview, found])).not.toMatch(
       /salud|health|Reposo/i,
     );
+  });
+
+  it('says to the client list and the file whether a pause runs or comes', async () => {
+    const health = await pausedClient('Listada salud');
+    const normal = await world.newClient('Listada normal');
+    const plan = await world.sell(normal.clientId, '2026-09-01', '2026-11-29');
+    await world.freeze(plan, 'APPROVED', '2026-10-05', '2026-10-09');
+    const clients = createPrismaAdministratorClients(world.prisma);
+    const pauseOf = async (query: string, now: Date) =>
+      (
+        await clients.list({
+          page: 1,
+          pageSize: 20,
+          query,
+          today: boliviaDate(now),
+          now,
+        })
+      ).items.map((item) => item.planPause);
+
+    const running = {
+      startsOn: day('2026-09-21'),
+      endsOn: day('2026-09-30'),
+      running: true,
+    };
+    await expect(pauseOf('Listada salud', today)).resolves.toEqual([running]);
+    await expect(
+      clients.readPlanPause(health.client.clientId, boliviaDate(today)),
+    ).resolves.toEqual(running);
+    await expect(pauseOf('Listada normal', today)).resolves.toEqual([
+      {
+        startsOn: day('2026-10-05'),
+        endsOn: day('2026-10-09'),
+        running: false,
+      },
+    ]);
+    await expect(pauseOf('Listada', at('2026-10-10'))).resolves.toEqual([
+      null,
+      null,
+    ]);
   });
 
   it('is one more decided row of «Pausas», without the note', async () => {

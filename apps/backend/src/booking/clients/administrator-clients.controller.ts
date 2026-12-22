@@ -25,6 +25,7 @@ import {
 } from '../../system-identity/authentication/bearer-principal';
 import type { AuthenticatedPrincipal } from '../../system-identity/authentication/resolve-authenticated-principal';
 import { parsed, run } from '../administration/administration.controller';
+import type { PlanPause } from '../health-pause/live-pauses';
 import { parseUuid } from '../booking.dto';
 import type {
   AdministratorClientDetail,
@@ -34,6 +35,7 @@ import type {
 } from './administrator-clients';
 import {
   AdminClientDetailDto,
+  ClientPlanPauseDto,
   AdminClientExportDto,
   AdminClientPageDto,
   clientDirectoryFilters,
@@ -71,6 +73,15 @@ export type AdministratorClientOperations = {
 
 const civil = (date: Date): string => date.toISOString().slice(0, 10);
 
+const toPlanPauseDto = (pause: PlanPause | null): ClientPlanPauseDto | null =>
+  pause === null
+    ? null
+    : {
+        running: pause.running,
+        startsOn: civil(pause.startsOn),
+        endsOn: civil(pause.endsOn),
+      };
+
 const toPageDto = (page: AdministratorClientPage): AdminClientPageDto => ({
   ...page,
   items: page.items.map((item) => ({
@@ -79,7 +90,7 @@ const toPageDto = (page: AdministratorClientPage): AdminClientPageDto => ({
     planStartsOn: item.planStartsOn === null ? null : civil(item.planStartsOn),
     clientSince: civil(item.clientSince),
     lastClassOn: item.lastClassOn === null ? null : civil(item.lastClassOn),
-    pausedUntil: item.pausedUntil === null ? null : civil(item.pausedUntil),
+    planPause: toPlanPauseDto(item.planPause),
     presaleRequestedAt: item.presaleRequestedAt?.toISOString() ?? null,
   })),
 });
@@ -91,6 +102,7 @@ const toDetailDto = (
   return {
     ...client,
     clientSince: civil(client.clientSince),
+    planPause: toPlanPauseDto(client.planPause),
     subscription: {
       status: client.subscription.status,
       // Walkthrough n.º 60: the Plan bought after a Guest Pass.

@@ -2,7 +2,7 @@ import type { PrismaClient } from '../../generated/prisma/client';
 import { boliviaDate } from '../../time/bolivia-time';
 import { createCatalogRepository } from '../catalog/prisma-catalog-repository';
 import { toSubscriptionSummary } from '../client/client-subscription';
-import { pausedUntil } from '../health-pause/live-pauses';
+import { readPlanPauses } from '../health-pause/live-pauses';
 import { clientSubscriptionFreezeReads } from '../client/client-subscription-freeze-reads';
 import { readClientContact } from '../first-90-days/client-contact';
 import { createPrismaContactAlerts } from '../first-90-days/prisma-contact-alerts';
@@ -54,16 +54,21 @@ export const createAssistantClientOperations = (input: {
         principal,
         search: async (query) => {
           const found = await clients.searchClients(query);
-          const paused = await pausedUntil(
+          const paused = await readPlanPauses(
             input.prisma,
             found.map((client) => client.id),
             boliviaDate(input.now()),
           );
-          return found.map((client) => ({
-            ...client,
-            pausedUntil:
-              paused.get(client.id)?.toISOString().slice(0, 10) ?? null,
-          }));
+          return found.map((client) => {
+            const pause = paused.get(client.id);
+            return {
+              ...client,
+              pausedUntil:
+                pause?.running === true
+                  ? pause.endsOn.toISOString().slice(0, 10)
+                  : null,
+            };
+          });
         },
       }),
     overview: (command, principal) =>
