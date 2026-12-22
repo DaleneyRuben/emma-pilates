@@ -15463,3 +15463,6 @@ L. **Personal.** One row per person with her Role, Branches, email and phone, an
    - From 1280 px **Nuevo miembro** and a member open beside the list; under that they open over it, and on a phone they are their own screen. **Guardar cambios** and the red **Desactivar cuenta** are at the end of the form.
    - A pending member has no email field: **Cambiar correo** opens it and the **×** beside it leaves without sending. A wait («Podrás reenviarlo en 0:40.») is in a box over **Reenviar enlace**.
    - The Coordinator can change a Trainer's Branches and photo; everyone else is read only, with a note that says who can change it.
+M. **Insumos.** One row per Supply with its stock, **Suficiente** or **Stock bajo** (solid), and **Retiro**, **Reposición** and **Editar** at its end. On a phone the two movements are under the name and the row opens the edit. The Coordinator has no **Editar** and no **Nuevo insumo**.
+   - From 1280 px the forms open beside the list; under that, over it. A withdrawal over the stock says «Solo hay 24 unid. en stock.»
+   - **Movimientos** has the month, **Insumo** and **Movimiento** on one line, a table from 1360 px (rows under that) and **Consumo del mes** beside it.

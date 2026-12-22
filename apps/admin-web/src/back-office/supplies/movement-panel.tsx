@@ -14,7 +14,6 @@ import {
   FormLabel,
   FormMessage,
 } from "../../components/form/form";
-import { ExampleHint } from "../../components/form/example-hint";
 import { FormErrorSummary } from "../../components/form/form-error-summary";
 import { wholeNumberField } from "../../components/form/number-field";
 import {
@@ -24,6 +23,7 @@ import {
 import { Button } from "../../components/ui/button";
 import { InlineError } from "../../components/ui/inline-error";
 import { Input } from "../../components/ui/input";
+import { NeutralNotice } from "../../components/ui/neutral-notice";
 import { Select } from "../../components/ui/select";
 import { refreshBranchSupplies } from "../back-office-cache";
 import { backOfficeProblem } from "../back-office-problems";
@@ -159,46 +159,54 @@ export function SupplyMovementForm({
       <form onSubmit={submit} noValidate className="flex flex-1 flex-col">
         <SidePanelBody>
           <FormErrorSummary />
-          <FormField
-            control={form.control}
-            name="supplyId"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Insumo</FormLabel>
-                <FormControl>
-                  <Select
-                    {...field}
-                    disabled={!supplies.isSuccess || empty}
-                    onChange={(event) => {
-                      field.onChange(event);
-                      if (form.getValues("quantity") !== "") {
-                        void form.trigger("quantity");
-                      }
-                    }}
-                  >
-                    <option value="">
-                      {supplies.isPending
-                        ? "Cargando insumos…"
-                        : "Elige un insumo"}
-                    </option>
-                    {items.map((supply) => (
-                      <option key={supply.id} value={supply.id}>
-                        {`${supply.name} (${unitsLabel(supply.quantityOnHand)})`}
-                      </option>
-                    ))}
-                  </Select>
-                </FormControl>
-                <FormDescription>
-                  {empty
-                    ? "No hay insumos en esta sucursal."
-                    : supplies.isError
-                      ? "No pudimos cargar los insumos. Cierra el panel e inténtalo de nuevo."
-                      : undefined}
-                </FormDescription>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+          {supplies.isSuccess && !empty ? (
+            <FormField
+              control={form.control}
+              name="supplyId"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Insumo</FormLabel>
+                  <FormControl>
+                    <Select
+                      {...field}
+                      onChange={(event) => {
+                        field.onChange(event);
+                        if (form.getValues("quantity") !== "") {
+                          void form.trigger("quantity");
+                        }
+                      }}
+                    >
+                      <option value="">Elige un insumo</option>
+                      {items.map((supply) => (
+                        <option key={supply.id} value={supply.id}>
+                          {`${supply.name} (${unitsLabel(supply.quantityOnHand)})`}
+                        </option>
+                      ))}
+                    </Select>
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          ) : (
+            <div className="flex flex-col gap-1.5 text-texto">
+              <p className="tipo-compacto-500">Insumo</p>
+              {supplies.isPending ? (
+                <p role="status" className="tipo-compacto">
+                  Cargando insumos…
+                </p>
+              ) : supplies.isError ? (
+                <InlineError>
+                  No pudimos cargar los insumos. Cierra el panel e inténtalo de
+                  nuevo.
+                </InlineError>
+              ) : (
+                <NeutralNotice icon="info" still>
+                  No hay insumos en esta sucursal.
+                </NeutralNotice>
+              )}
+            </div>
+          )}
           <FormField
             control={form.control}
             name="quantity"
@@ -206,14 +214,12 @@ export function SupplyMovementForm({
               <FormItem>
                 <FormLabel>{copy[kind].quantity}</FormLabel>
                 <FormControl>
-                  <Input inputMode="numeric" {...field} />
+                  <Input inputMode="numeric" placeholder="Ej.: 1" {...field} />
                 </FormControl>
                 <FormDescription>
-                  <ExampleHint example="1">
-                    {kind === "withdrawal" && selected !== undefined
-                      ? `Máximo: ${unitsLabel(selected.quantityOnHand)}`
-                      : undefined}
-                  </ExampleHint>
+                  {kind === "withdrawal" && selected !== undefined
+                    ? `Máximo: ${unitsLabel(selected.quantityOnHand)}`
+                    : undefined}
                 </FormDescription>
                 <FormMessage />
               </FormItem>
