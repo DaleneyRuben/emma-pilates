@@ -74,6 +74,8 @@ const iconos = (html, file) => html.replace(/(<svg[^>]*>)([\s\S]*?)(<\/svg>)/g, 
 // 346, the owner's last words (2026-12-22): the five sentences that were unclear, the clock of a payment that waits, and no label in the card of
 // «Mi plan» for an observed payment: «Trimestral 36 clases» needs 214 of its 318 points and «Por regularizar» 142, so they never share a line.
 const FRASES = [
+  // 347, rule 47 (owner): a pause that has started says only its last day on Inicio and Reservar.
+  [/^client\/phone\/(C02g|C03g|C03p)-/, [[/^Del [a-z]+ \d+(?: [a-z]+)? al (?=[a-zé]+ \d+ [a-z]+)/, 'Hasta el ']]],
   [/^client\/(phone\/C28|tablet\/28T)-/, [[/^Hasta 15 días: tu plan se alarga\.$/, 'En planes de 90 días, hasta 15 días. Tu plan se alarga.']]],
   [/^client\/phone\/C12f/, [[/^Pedir otra pausa$/, 'Volver a pedir una pausa']]],
   [/^staff\/phone\/E-D09a/, [[/recházala y pide una desde mañana/, 'recházala y dile que pida otra desde mañana']]],

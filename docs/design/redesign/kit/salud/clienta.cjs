@@ -14,8 +14,8 @@ module.exports = (design) => { const files = [];
   const cambia = (html, pares, name) => pares.reduce((s, [a, b]) => { const hit = typeof a === 'string' ? s.includes(a) : a.test(s); if (!hit) throw new Error(`347: ${name} no longer has ${a}`); return typeof a === 'string' ? s.split(a).join(b) : s.replace(a, () => b); }, html);
   const put = (from, to, title, pares) => { const html = cambia(lee(from), [[/<title>[^<]*<\/title>/, `<title>${title}</title>`], ...pares], from); fs.writeFileSync(path.join(design, 'client', to), html); files.push(`client/${to}`); return html; };
 
-  put('phone/C02g-inicio-plan-congelado.dc.html', 'phone/C02w-inicio-en-pausa.dc.html', 'C02w · Inicio · plan en pausa, dada por el estudio', [['Del lun 23 al dom 29 nov', `Hasta el ${f(A)}`]]);
-  put('phone/C03p-reservar-congelado-sin-dia-de-vuelta.dc.html', 'phone/C03w-reservar-en-pausa.dc.html', 'C03w · Reservar · plan en pausa, dada por el estudio', [['Del vie 27 nov al dom 6 dic. Tu plan vence el sáb 6 mar.', `Hasta el ${f(A)}. Tu plan vence el ${f(VENCE)}.`]]);
+  put('phone/C02g-inicio-plan-congelado.dc.html', 'phone/C02w-inicio-en-pausa.dc.html', 'C02w · Inicio · plan en pausa, dada por el estudio', [['Hasta el dom 29 nov', `Hasta el ${f(A)}`]]);
+  put('phone/C03p-reservar-congelado-sin-dia-de-vuelta.dc.html', 'phone/C03w-reservar-en-pausa.dc.html', 'C03w · Reservar · plan en pausa, dada por el estudio', [['Hasta el dom 6 dic. Tu plan vence el sáb 6 mar.', `Hasta el ${f(A)}. Tu plan vence el ${f(VENCE)}.`]]);
   put('phone/C04j-detalle-dia-congelado.dc.html', 'phone/C04w-detalle-en-pausa.dc.html', 'C04w · Detalle · plan en pausa ese día, dada por el estudio', [['Tu plan está en pausa hasta el jue 3 dic.', `Tu plan está en pausa hasta el ${f(A)}.`]]);
   const enPausa = [['En pausa hasta el dom 29 nov', `En pausa hasta el ${f(A)}`], ['lun 30 nov', f(VUELVE)], ['sáb 27 feb', f(VENCE)], EMPEZO];
   const mi = put('phone/C12e-mi-plan-congelado-ahora.dc.html', 'phone/C12z-mi-plan-en-pausa.dc.html', 'C12z · Mi plan · en pausa, dada por el estudio', enPausa);

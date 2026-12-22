@@ -1,16 +1,16 @@
 # Follow-up 347: the health pause («Pausa por salud»)
 
-Targets: 134 new boards in `design/client/`, `design/staff/` and `design/web/`. Three approved boards change: `C28`, `28T` and `C12e` (rules 28 and 46).
+Targets: 134 new boards in `design/client/`, `design/staff/` and `design/web/`. Six approved boards change: `C28`, `28T`, `C12e`, `C02g`, `C03g` and `C03p` (rules 28, 46 and 47).
 
-Written 2026-12-22, for release 1.7.0. **Drawn, waiting for the owner's approval. No code before it.** This document is what the code is built from: the boards show the screens, and the rules are here.
+Written 2026-12-22, for release 1.7.0. **The owner approved all of it on 2026-12-22. Not built yet.** This document is what the code is built from: the boards show the screens, and the rules are here.
 
 ## Who approved each rule
 
 - **Owner, her 11 rules**: section 1.
 - **Owner, decided one by one**: 5, 6, 11, 12, 13, 25.
 - **Owner, confirmed from a short list**: 2, 9, 10, 15, 16, 17, 20, 22, 23, 26, 27.
-- **Owner, later on 2026-12-22**: the client asks through WhatsApp only, with no form in the app.
-- **Accepted by the orchestrator, not seen one by one by the owner**: 1, 3, 4, 7, 8, 14, 18, 19, 21, 24, 28, 29 to 45 and section 6. She can object before the code. They are marked «(orchestrator)».
+- **Owner, later on 2026-12-22**: the client asks through WhatsApp only, with no form in the app; 28, 46 and 47.
+- **Accepted by the orchestrator, not seen one by one by the owner**: 1, 3, 4, 7, 8, 14, 18, 19, 21, 24, 29 to 45 and section 6. She approved the boards as a whole. They are marked «(orchestrator)».
 - **Details that appeared while drawing**: section 7. Nobody has confirmed them yet.
 
 ## 1. The owner's rules
@@ -151,6 +151,8 @@ The rule itself now reads «Pausa tu plan una vez» / «En planes de 90 días, h
 With one WhatsApp number in the studio the link opens the chat. With several it opens «El estudio» (C29b), where all of them are listed with their branch.
 
 **46 (owner, 2026-12-22). The label of the Mi plan card** says «En pausa» while a pause is running, normal or health (C12e, C12z, 12Tw). Before the first day it stays «Activo» (C12d), or «Por vencer» when that applies. Perfil and Inicio show no «Activo» label, so no board changes there. If Perfil would say «Por vencer» during a pause, it says «En pausa» too, so both screens agree (proposed, no board). The staff file and the web already follow this rule.
+
+**47 (owner, 2026-12-22). The dates on Inicio and Reservar.** A pause of either kind that has started reads «Hasta el dom 29 nov» (C02g, C03g, C03p, C02w, C03w, 02Tr, 03Tq). One that has not started reads «Del mar 1 al jue 3 dic» (C03j). Only the date text changes.
 
 WhatsApp opens with this message written, and she can change it before sending: «Hola, soy Gilian Torres. Quiero consultar por una pausa más larga para mi plan.» It says nothing about her health. Today `studio-links.ts` opens WhatsApp with no text, so the message is new work in the app.
 
