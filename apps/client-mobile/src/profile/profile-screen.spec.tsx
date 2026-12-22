@@ -142,10 +142,10 @@ describe("Client Profile", () => {
     const discs = screen.getAllByTestId("profile-row-disc");
     expect(discs).toHaveLength(8);
     expect(discs[0]).toHaveStyle({ backgroundColor: "#EFE1DD", height: 40, width: 40 });
-    // Audit CH-13 (C18 fila): gap 10, padding 6/0 (344u), at least 48 pt.
+    // Audit CH-13 (C18 fila): gap 10, padding 6/0 (344u), 60 pt in all.
     expect(screen.getByRole("button", { name: "Facturas" })).toHaveStyle({
       gap: 10,
-      minHeight: 48,
+      minHeight: 60,
       paddingVertical: 6,
     });
     expect(screen.getAllByTestId("profile-row-divider")[0]).toHaveStyle({
