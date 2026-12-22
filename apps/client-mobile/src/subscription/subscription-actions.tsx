@@ -10,6 +10,8 @@ import {
 import { Children, Fragment, type ReactNode } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 
+import { dayMonth, type MovedNextPlan } from "./freeze-window";
+
 export type PlanNotice = { icon: GlyphName; text: string; note?: string };
 
 /**
@@ -20,22 +22,58 @@ export function NoticeList({ notices }: { notices: readonly PlanNotice[] }) {
   return (
     <View style={styles.notices} testID="subscription-notices">
       {notices.map((notice, index) => (
-        <View key={notice.text} style={[styles.notice, index > 0 && styles.noticeRule]}>
-          <IconDisc icon={notice.icon} />
-          <View style={styles.noticeBody}>
-            <Text variant="titulo-fila">{notice.text}</Text>
-            {notice.note === undefined ? null : <Text variant="secundario">{notice.note}</Text>}
-          </View>
-        </View>
+        <NoticeLine key={notice.text} notice={notice} ruled={index > 0} />
       ))}
     </View>
   );
 }
 
-function IconDisc({ icon }: { icon: GlyphName }) {
+function NoticeLine({
+  iconSize,
+  notice,
+  ruled,
+}: {
+  iconSize?: number;
+  notice: PlanNotice;
+  ruled: boolean;
+}) {
+  return (
+    <View style={[styles.notice, ruled && styles.noticeRule]}>
+      <IconDisc icon={notice.icon} size={iconSize} />
+      <View style={styles.noticeBody}>
+        <Text variant="titulo-fila">{notice.text}</Text>
+        {notice.note === undefined ? null : <Text variant="secundario">{notice.note}</Text>}
+      </View>
+    </View>
+  );
+}
+
+/** Follow-up 348 (C12i10, C12c4, C12d3): when her next plan starts once the pause moves it. */
+export function NextPlanLine({
+  asked = false,
+  nextPlan,
+}: {
+  /** Still in review: «empezaría». */
+  asked?: boolean;
+  nextPlan: MovedNextPlan;
+}) {
+  return (
+    <NoticeLine
+      iconSize={20}
+      notice={{
+        icon: "calendar",
+        text: `Tu próximo plan ${asked ? "empezaría" : "empieza"} el ${dayMonth(nextPlan.startsOnAfter)}`,
+        note: `Antes, el ${dayMonth(nextPlan.startsOn)}`,
+      }}
+      ruled
+    />
+  );
+}
+
+function IconDisc({ icon, size = 18 }: { icon: GlyphName; size?: number }) {
   return (
     <View style={styles.disc}>
-      <Glyph color={colors.text} name={icon} size={18} strokeWidth={1.7} />
+      <Glyph color={colors.text} name={icon} size={size} strokeWidth={1.7} />
     </View>
   );
 }

@@ -162,7 +162,7 @@ export function SubscriptionScreen() {
   if (nextSubscription) {
     notices.push({
       icon: "calendar",
-      text: `Tu plan siguiente empieza el ${formatCivilDate(nextSubscription.startsOn)}.`,
+      text: `Tu próximo plan empieza el ${formatCivilDate(nextSubscription.startsOn)}.`,
       note: `${nextSubscription.planName} · ya está pagado.`,
     });
   }
@@ -172,7 +172,6 @@ export function SubscriptionScreen() {
     today,
     termStartsOn: subscription.startsOn,
     termEndsOn: subscription.endsOn,
-    queuedPlanStartsOn: data.queuedPlanStartsOn ?? null,
   });
   const canFreeze = !expired && pause === undefined && data.canRequestFreeze === true;
   const canRenew =

@@ -3,8 +3,8 @@ import { addCivilDays, boliviaCivilDate } from "@pilates/mobile-core";
 
 // Walkthrough finding 51: the Freeze rules of booking ADR-0010 and the
 // backend's freeze.ts, so Pausar plan refuses before sending and says why:
-// the first day is today or later, the last on or before the term's end, at
-// most 15 days, and the moved end stays before a queued next plan.
+// the first day is today or later, the last on or before the term's end, and
+// at most 15 days. A next plan takes no days away: it moves too (348).
 export const maxFreezeDays = 15;
 
 const weekdays = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"];
@@ -24,7 +24,6 @@ export type FreezeTerm = {
   today: string;
   termStartsOn: string;
   termEndsOn: string;
-  queuedPlanStartsOn: string | null;
 };
 
 export type FreezeWindow = {
@@ -40,22 +39,11 @@ export type FreezeWindow = {
 };
 
 export function freezeWindow(term: FreezeTerm): FreezeWindow {
-  const queuedCap =
-    term.queuedPlanStartsOn === null
-      ? maxFreezeDays
-      : civilDaysBetween(term.termEndsOn, term.queuedPlanStartsOn) - 1;
   const firstDay = term.today > term.termStartsOn ? term.today : term.termStartsOn;
   const endReason = `Tu plan vence el ${dayMonth(term.termEndsOn)}: la pausa tiene que terminar ese día o antes.`;
-  const queuedReason = (days: number) =>
-    `Tu plan siguiente empieza el ${dayMonth(term.queuedPlanStartsOn ?? term.termEndsOn)}: puedes pausar hasta ${days === 1 ? "1 día" : `${days} días`}.`;
   const maxDays = (start: string) =>
-    Math.min(maxFreezeDays, civilDaysBetween(start, term.termEndsOn) + 1, queuedCap);
-  const unavailableReason =
-    queuedCap < 1
-      ? `Tu plan siguiente empieza el ${dayMonth(term.queuedPlanStartsOn ?? term.termEndsOn)}: ya no se puede pausar.`
-      : firstDay > term.termEndsOn
-        ? endReason
-        : null;
+    Math.min(maxFreezeDays, civilDaysBetween(start, term.termEndsOn) + 1);
+  const unavailableReason = firstDay > term.termEndsOn ? endReason : null;
   return {
     available: unavailableReason === null,
     unavailableReason,
@@ -69,7 +57,6 @@ export function freezeWindow(term: FreezeTerm): FreezeWindow {
       if (start === null || day < start) return null;
       const max = maxDays(start);
       if (civilDaysBetween(start, day) + 1 <= max) return null;
-      if (max === queuedCap && queuedCap < maxFreezeDays) return queuedReason(max);
       if (max === civilDaysBetween(start, term.termEndsOn) + 1) return endReason;
       return `Puedes pausar hasta ${maxFreezeDays} días: el último día posible es el ${dayMonth(addCivilDays(start, maxFreezeDays - 1))}.`;
     },
@@ -96,6 +83,24 @@ export function freezeSummary(termEndsOn: string, start: string, end: string): F
     newEndsOn,
     newEnd: dayMonth(newEndsOn),
     was: `antes, el ${dayMonth(termEndsOn)}`,
+  };
+}
+
+/** When her next plan starts, before and after the pause. */
+export type MovedNextPlan = { startsOn: string; startsOnAfter: string };
+
+/** Follow-up 348: where the days she chose take her next plan; null when nothing moves. */
+export function movedNextPlan(
+  {
+    freezeMovesNextPlan,
+    queuedPlanStartsOn,
+  }: { freezeMovesNextPlan?: boolean; queuedPlanStartsOn?: string },
+  days: number,
+): MovedNextPlan | null {
+  if (freezeMovesNextPlan !== true || queuedPlanStartsOn === undefined) return null;
+  return {
+    startsOn: queuedPlanStartsOn,
+    startsOnAfter: addCivilDays(queuedPlanStartsOn, days),
   };
 }
 

@@ -31,7 +31,14 @@ import { AccessibilityInfo, StyleSheet, View } from "react-native";
 import { useClientFetcher } from "../client-fetcher";
 import { freezeRequestFailure } from "./freeze-refusal-copy";
 import { FreezePlanLoading } from "./subscription-loading";
-import { dayMonth, freezeRefusal, freezeSummary, freezeWindow } from "./freeze-window";
+import {
+  dayMonth,
+  freezeRefusal,
+  freezeSummary,
+  freezeWindow,
+  movedNextPlan,
+} from "./freeze-window";
+import { NextPlanLine } from "./subscription-actions";
 
 const genericRefusal = "No pudimos pausar tu plan con esas fechas.";
 
@@ -89,7 +96,6 @@ export function FreezePlanScreen() {
     today,
     termStartsOn: subscription.startsOn,
     termEndsOn: subscription.endsOn,
-    queuedPlanStartsOn: data.queuedPlanStartsOn ?? null,
   };
   const window = freezeWindow(term);
   // Review: reached by a stale back stack or a link, the screen checks what
@@ -104,6 +110,14 @@ export function FreezePlanScreen() {
   const choosingEnd = start !== null && end === null;
   const summary =
     start !== null && end !== null ? freezeSummary(subscription.endsOn, start, end) : null;
+  const nextPlan = summary === null ? null : movedNextPlan(data, summary.frozenDays);
+  // Follow-up 348: her bookings of the next plan may go too.
+  const cancels = [
+    "Tus reservas de esos días se cancelan y vuelven a tu plan.",
+    ...(movedNextPlan(data, 0) === null
+      ? []
+      : ["También las de tu próximo plan, si caen antes de su nueva fecha."]),
+  ].join(" ");
   // Round 2 C12i5/C12i9: the last day she can pick, unless the reason above
   // already names it.
   const prompt =
@@ -159,8 +173,7 @@ export function FreezePlanScreen() {
         return;
       }
       // The API answers one code for every refusal: read the plan again and
-      // name what changed (a next plan bought meanwhile, a request already
-      // sent, a day that passed).
+      // name what changed (a request already sent, a day that passed).
       const fresh = await view.refetch();
       const again = fresh.data?.status === 200 ? fresh.data.data : null;
       const explained =
@@ -171,7 +184,6 @@ export function FreezePlanScreen() {
                 today: boliviaCivilDate(new Date()),
                 termStartsOn: again.subscription.startsOn,
                 termEndsOn: again.subscription.endsOn,
-                queuedPlanStartsOn: again.queuedPlanStartsOn ?? null,
                 freezeState: again.freeze?.state ?? null,
               },
               start,
@@ -249,6 +261,11 @@ export function FreezePlanScreen() {
               <Text style={styles.was} variant="secundario">
                 {summary.was}
               </Text>
+              {nextPlan === null ? null : (
+                <View style={styles.nextPlan}>
+                  <NextPlanLine nextPlan={nextPlan} />
+                </View>
+              )}
             </View>
           )}
           <View style={styles.reasonCard} testID="freeze-reason-card">
@@ -262,7 +279,7 @@ export function FreezePlanScreen() {
             <View style={styles.info}>
               <Glyph color={colors.text} name="alert" size={18} strokeWidth={1.7} />
               <Text style={styles.infoText} variant="secundario">
-                Tus reservas de esos días se cancelan y vuelven a tu plan.
+                {cancels}
               </Text>
             </View>
           </View>
@@ -326,6 +343,8 @@ const styles = StyleSheet.create({
   hairline: { backgroundColor: colors.hairline, height: 1 },
   info: { alignItems: "flex-start", flexDirection: "row", gap: spacing.sm },
   infoText: { flex: 1 },
+  // C12i10: the last line of the card, whose own padding ends it.
+  nextPlan: { marginBottom: -spacing.mdLg },
   prompt: { paddingHorizontal: spacing.xs },
   reason: {
     alignItems: "flex-start",
