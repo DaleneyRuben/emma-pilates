@@ -1,9 +1,11 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Lock } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -43,7 +45,7 @@ export function CreatePasswordForm({
 
   return (
     <Form {...form}>
-      <form onSubmit={submit} noValidate className="flex flex-col gap-4">
+      <form onSubmit={submit} noValidate className="flex flex-col gap-3.5">
         <FormField
           control={form.control}
           name="newPassword"
@@ -51,8 +53,15 @@ export function CreatePasswordForm({
             <FormItem>
               <FormLabel>Contraseña nueva</FormLabel>
               <FormControl>
-                <PasswordInput autoComplete="new-password" {...field} />
+                <PasswordInput
+                  icon={Lock}
+                  autoComplete="new-password"
+                  {...field}
+                />
               </FormControl>
+              {form.formState.errors.newPassword === undefined ? (
+                <FormDescription>Mínimo 8 caracteres.</FormDescription>
+              ) : null}
               <FormMessage />
             </FormItem>
           )}
@@ -64,7 +73,11 @@ export function CreatePasswordForm({
             <FormItem>
               <FormLabel>Confirmar contraseña</FormLabel>
               <FormControl>
-                <PasswordInput autoComplete="new-password" {...field} />
+                <PasswordInput
+                  icon={Lock}
+                  autoComplete="new-password"
+                  {...field}
+                />
               </FormControl>
               <FormMessage />
             </FormItem>

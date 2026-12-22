@@ -1,5 +1,6 @@
 import { useRouter } from "@tanstack/react-router";
-import { AuthLayout } from "../auth/auth-layout";
+import { RotateCw, Wifi } from "lucide-react";
+import { AuthLayout, AuthMessage } from "../auth/auth-layout";
 import { Button } from "../components/ui/button";
 
 // The session probe could not reach the backend: neither signed in nor
@@ -10,11 +11,12 @@ export function StartupErrorPage() {
   return (
     <AuthLayout>
       <h1 className="sr-only">Sin conexión</h1>
-      <p role="alert" className="text-center tipo-cuerpo text-texto">
+      <AuthMessage icon={Wifi} role="alert">
         No pudimos conectar con el servidor. Revisa tu conexión e inténtalo de
         nuevo.
-      </p>
-      <Button size="lg" onClick={() => void router.invalidate()}>
+      </AuthMessage>
+      <Button variant="outline" onClick={() => void router.invalidate()}>
+        <RotateCw aria-hidden="true" />
         Reintentar
       </Button>
     </AuthLayout>

@@ -1,9 +1,8 @@
 import type { LucideIcon } from "lucide-react";
 import { CircleAlert } from "lucide-react";
 import type { ReactNode } from "react";
-
-// P10 (follow-ups 237–239): the notices of the sign-in screens. FIX-089:
-// a Crema row with an Arcilla border and the icon alone, no disc behind it.
+import { avisoClass } from "../components/ui/aviso";
+import { cn } from "../lib/cn";
 
 /** Information the page was opened with, such as «Tu sesión terminó». */
 export function InfoRow({
@@ -14,47 +13,39 @@ export function InfoRow({
   children: ReactNode;
 }) {
   return (
-    <p
-      role="status"
-      className="flex items-center gap-3 rounded-tarjeta bg-superficie shadow-tarjeta px-3.5 py-3 tipo-cuerpo text-texto"
-    >
+    <p role="status" className={cn(avisoClass, "flex items-start gap-2")}>
       <Icon
-        size={20}
-        strokeWidth={1.6}
+        size={18}
+        strokeWidth={1.7}
         aria-hidden="true"
-        className="flex-none text-texto"
+        className="mt-px flex-none"
       />
       <span>{children}</span>
     </p>
   );
 }
 
-/** A request that failed: neutral wording, Error only in the icon. */
-export function WarningRow({ children }: { children: ReactNode }) {
+/** A request that failed or must wait: red words after their glyph. */
+export function WarningRow({
+  children,
+  role = "alert",
+}: {
+  children: ReactNode;
+  /** `null` when the block around it is already announced. */
+  role?: "alert" | null;
+}) {
   return (
     <p
-      role="alert"
-      className="flex items-center gap-3 rounded-tarjeta bg-superficie shadow-tarjeta px-3.5 py-3 tipo-cuerpo text-texto"
+      role={role ?? undefined}
+      className="flex items-start gap-2 tipo-compacto text-peligro"
     >
       <CircleAlert
-        size={20}
-        strokeWidth={1.6}
+        size={18}
+        strokeWidth={1.7}
         aria-hidden="true"
-        className="flex-none text-texto"
+        className="mt-px flex-none"
       />
       <span>{children}</span>
     </p>
-  );
-}
-
-/** The icon above a message screen such as «Revisa tu correo», no disc. */
-export function MessageDisc({ icon: Icon }: { icon: LucideIcon }) {
-  return (
-    <Icon
-      size={40}
-      strokeWidth={1.4}
-      aria-hidden="true"
-      className="text-texto"
-    />
   );
 }

@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { requestPasswordRecovery } from "@pilates/api-contracts";
-import { MailCheck } from "lucide-react";
+import { Mail } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -10,18 +10,16 @@ import { isApiError } from "../api/problem";
 import {
   Form,
   FormControl,
-  FormDescription,
   FormField,
   FormItem,
   FormLabel,
   FormMessage,
 } from "../components/form/form";
-import { ExampleHint } from "../components/form/example-hint";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
 import { emailField } from "./auth-fields";
-import { AuthHeading, AuthLayout } from "./auth-layout";
-import { MessageDisc, WarningRow } from "./auth-notices";
+import { AuthHeading, AuthLayout, AuthMessage } from "./auth-layout";
+import { WarningRow } from "./auth-notices";
 import { BackToLoginLink } from "./back-to-login-link";
 import { RequestLimitNotice } from "./request-limit-notice";
 import { useCountdown } from "./use-countdown";
@@ -31,18 +29,13 @@ type RecoveryValues = z.infer<typeof recoverySchema>;
 
 function SentState() {
   return (
-    <div className="flex flex-col items-center gap-3 text-center">
-      <MessageDisc icon={MailCheck} />
-      <h1 className="tipo-titulo-pagina text-texto">Revisa tu correo</h1>
-      <p className="tipo-cuerpo text-texto">
+    <>
+      <AuthMessage icon={Mail} title="Revisa tu correo">
         Si el correo corresponde a una cuenta, te enviamos un enlace para
-        restablecer tu contraseña.
-      </p>
-      <p className="tipo-secundario text-texto">
-        El enlace vence en 30 minutos.
-      </p>
+        restablecer tu contraseña. El enlace vence en 30 minutos.
+      </AuthMessage>
       <BackToLoginLink />
-    </div>
+    </>
   );
 }
 
@@ -89,7 +82,7 @@ export function RecoverPasswordPage() {
         line="Te enviaremos un enlace para restablecer tu contraseña."
       />
       <Form {...form}>
-        <form onSubmit={submit} noValidate className="flex flex-col gap-4">
+        <form onSubmit={submit} noValidate className="flex flex-col gap-3.5">
           {throttled ? <RequestLimitNotice seconds={waitSeconds} /> : null}
           <FormField
             control={form.control}
@@ -98,11 +91,14 @@ export function RecoverPasswordPage() {
               <FormItem>
                 <FormLabel>Correo electrónico</FormLabel>
                 <FormControl>
-                  <Input type="email" autoComplete="email" {...field} />
+                  <Input
+                    type="email"
+                    icon={Mail}
+                    autoComplete="email"
+                    placeholder="Ej.: tu@correo.com"
+                    {...field}
+                  />
                 </FormControl>
-                <FormDescription>
-                  <ExampleHint example="tu@correo.com" />
-                </FormDescription>
                 <FormMessage />
               </FormItem>
             )}

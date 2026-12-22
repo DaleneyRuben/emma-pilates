@@ -66,7 +66,7 @@ describe("AW30 Recuperar contraseña", () => {
       await screen.findByRole("heading", { name: "Revisa tu correo" }),
     ).toBeInTheDocument();
     expect(
-      screen.getByText("El enlace vence en 30 minutos."),
+      screen.getByText(/El enlace vence en 30 minutos\.$/),
     ).toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: "Enviar enlace" }),
@@ -86,9 +86,7 @@ describe("AW30 Recuperar contraseña", () => {
 
     expect(
       screen.getByRole("textbox", { name: "Correo electrónico" }),
-    ).toHaveAccessibleDescription(
-      "Ej.: tu@correo.com Escribe un correo electrónico válido.",
-    );
+    ).toHaveAccessibleDescription("Escribe un correo electrónico válido.");
   });
 
   it("waits out a broader throttling limit with the server's Retry-After", async () => {

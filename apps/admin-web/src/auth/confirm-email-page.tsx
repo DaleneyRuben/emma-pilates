@@ -5,17 +5,19 @@ import {
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import {
-  AtSign,
+  Check,
+  CircleAlert,
   Clock,
-  Link2Off,
-  MailCheck,
+  Mail,
+  Wifi,
   type LucideIcon,
 } from "lucide-react";
 import { adminFetch } from "../api/fetcher";
 import { useDocumentTitle } from "../app/use-document-title";
 import { buttonVariants } from "../components/ui/button";
-import { AuthLayout } from "./auth-layout";
-import { MessageDisc } from "./auth-notices";
+import { TextLink } from "../components/ui/text-link";
+import { AuthLayout, AuthMessage, AuthWaiting } from "./auth-layout";
+import { authTextLinkClass } from "./back-to-login-link";
 
 type Outcome = EmailChangeCompletionResultDto["status"];
 
@@ -24,7 +26,7 @@ type Outcome = EmailChangeCompletionResultDto["status"];
 const copy: Record<Outcome, { icon: LucideIcon; title: string; line: string }> =
   {
     changed: {
-      icon: MailCheck,
+      icon: Check,
       title: "Correo confirmado",
       line: "Desde ahora entras con tu correo nuevo. Tu contraseña no cambió.",
     },
@@ -34,12 +36,12 @@ const copy: Record<Outcome, { icon: LucideIcon; title: string; line: string }> =
       line: "Este enlace venció o ya no sirve. Pide en el estudio que te envíen otro; mientras tanto sigues entrando con tu correo anterior.",
     },
     email_unavailable: {
-      icon: AtSign,
+      icon: Mail,
       title: "No pudimos cambiar el correo",
       line: "Ese correo ya lo usa otra cuenta, así que no lo cambiamos. Habla con el estudio.",
     },
     invalid: {
-      icon: Link2Off,
+      icon: CircleAlert,
       title: "Enlace no válido",
       line: "Este enlace no es válido.",
     },
@@ -80,22 +82,21 @@ export function ConfirmEmailPage({ token }: { token: string | undefined }) {
   return (
     <AuthLayout>
       {outcome === "loading" ? (
-        <p role="status" className="text-center tipo-cuerpo text-texto">
-          Confirmando tu correo…
-        </p>
+        <AuthWaiting>Confirmando tu correo…</AuthWaiting>
       ) : outcome === "unavailable" ? (
-        <p role="alert" className="text-center tipo-cuerpo text-texto">
-          No pudimos confirmar el correo. Inténtalo de nuevo en unos minutos.
-        </p>
+        <>
+          <AuthMessage icon={Wifi} role="alert">
+            No pudimos confirmar el correo. Inténtalo de nuevo en unos minutos.
+          </AuthMessage>
+          <TextLink asChild className={authTextLinkClass}>
+            <Link to="/iniciar-sesion">Ir a iniciar sesión</Link>
+          </TextLink>
+        </>
       ) : (
         <>
-          <div className="flex flex-col items-center gap-3 text-center">
-            <MessageDisc icon={copy[outcome].icon} />
-            <h1 className="tipo-titulo-pagina text-texto">
-              {copy[outcome].title}
-            </h1>
-            <p className="tipo-cuerpo text-texto">{copy[outcome].line}</p>
-          </div>
+          <AuthMessage icon={copy[outcome].icon} title={copy[outcome].title}>
+            {copy[outcome].line}
+          </AuthMessage>
           <Link to="/iniciar-sesion" className={buttonVariants({ size: "lg" })}>
             Ir a iniciar sesión
           </Link>
