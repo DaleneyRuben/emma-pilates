@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
+import { StyleSheet } from "react-native";
 
 import App from "../../App";
 import { createClientRuntime, jsonResponse, routeFetcher } from "../test-support";
@@ -254,7 +255,8 @@ describe("Client Plans", () => {
     await fireEvent.press(await screen.findByRole("button", { name: "Comprar un plan" }));
 
     const card = await screen.findByTestId("plan-card-plan-8");
-    expect(card).toHaveStyle({ borderColor: "#93615D", borderWidth: 2 });
+    expect(card).toHaveStyle({ borderColor: "#4A4A4A", borderTopWidth: 2, borderWidth: 2 });
+    expect(StyleSheet.flatten(card.props.style)).not.toHaveProperty("boxShadow");
     expect(
       within(screen.getByTestId("plan-badge-plan-8")).getByText("Ideal para empezar"),
     ).toHaveStyle({

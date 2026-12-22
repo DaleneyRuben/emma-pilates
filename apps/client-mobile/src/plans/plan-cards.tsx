@@ -161,11 +161,12 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.md,
   },
   card: { ...surfaces.card, overflow: "hidden" },
-  // Style A: the 600 border and a deeper shadow mark the badged Plan.
+  // 1.7.0 C08: a 2 pt Plomo frame marks the badged Plan, flat like the rest.
   cardBadged: {
-    borderColor: colors.primary,
+    borderBottomWidth: 2,
+    borderColor: colors.text,
+    borderTopWidth: 2,
     borderWidth: 2,
-    boxShadow: "0 8px 18px -10px rgba(147,97,93,0.7)",
   },
   cardWide: { flex: 1 },
   disc: {
