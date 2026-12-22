@@ -9,6 +9,9 @@ const points = {
   up: "6,14.5 12,8.5 18,14.5",
 } as const;
 
+/** Where each drawing's right end falls on the 24-unit grid, before its round cap. */
+const rightEnd = { down: 18, right: 16.5, up: 18 } as const;
+
 const tones = {
   // Texto tenue: the «Sucursal:» picker of 03, S07, and S13.
   muted: colors.textMuted,
@@ -26,20 +29,30 @@ const tones = {
 /** The frames' row chevron (MOB-041): 19 pt, stroke 1.3, hidden from screen readers. */
 export function Chevron({
   direction = "right",
+  flush = false,
   size = 19,
   strokeWidth = 1.3,
   testID = "chevron",
   tone = "primary",
 }: {
   direction?: keyof typeof points;
+  /** Last in a row between lines: the tip, not its transparent box, ends with the line (344u). */
+  flush?: boolean;
   size?: number;
   /** v2's icon rows draw it at 1.5 (follow-up 225). */
   strokeWidth?: number;
   testID?: string;
   tone?: keyof typeof tones;
 }) {
+  const blank = ((24 - rightEnd[direction] - strokeWidth / 2) / 24) * size;
   return (
-    <LineIcon color={tones[tone]} size={size} strokeWidth={strokeWidth} testID={testID}>
+    <LineIcon
+      color={tones[tone]}
+      size={size}
+      strokeWidth={strokeWidth}
+      style={flush ? { marginRight: -blank } : undefined}
+      testID={testID}
+    >
       <Polyline points={points[direction]} testID={`${testID}-${direction}`} />
     </LineIcon>
   );
