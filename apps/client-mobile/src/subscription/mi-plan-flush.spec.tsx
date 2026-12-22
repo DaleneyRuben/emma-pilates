@@ -56,7 +56,7 @@ describe("Mi plan's blocks between lines", () => {
 
   it("keeps the next plan's notice flush", async () => {
     const screen = await render(
-      <NoticeList notices={[{ icon: "calendar", text: "Tu plan siguiente empieza el dom 29." }]} />,
+      <NoticeList notices={[{ icon: "calendar", text: "Tu próximo plan empieza el dom 29." }]} />,
     );
 
     const list = screen.getByTestId("subscription-notices");

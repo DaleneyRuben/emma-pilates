@@ -171,7 +171,7 @@ describe("Refreshed Mi plan (Client 12)", () => {
     });
 
     // Round 2 C12h: the notice names it, so the «Siguiente plan» row goes.
-    expect(screen.getByText("Tu plan siguiente empieza el vie 25 sept.")).toBeOnTheScreen();
+    expect(screen.getByText("Tu próximo plan empieza el vie 25 sept.")).toBeOnTheScreen();
     expect(screen.getByText("Paquete de 8 clases · ya está pagado.")).toBeOnTheScreen();
     expect(screen.queryByText("Siguiente plan")).toBeNull();
   });
@@ -192,7 +192,7 @@ describe("Refreshed Mi plan (Client 12)", () => {
     });
 
     expect(screen.queryByText(/Renueva antes del/)).toBeNull();
-    expect(screen.getByText("Tu plan siguiente empieza el vie 25 sept.")).toBeOnTheScreen();
+    expect(screen.getByText("Tu próximo plan empieza el vie 25 sept.")).toBeOnTheScreen();
   });
 
   it("names the founder renewal deadline from the current Subscription", async () => {

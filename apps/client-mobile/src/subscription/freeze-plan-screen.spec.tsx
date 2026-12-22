@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
 import { addCivilDays, boliviaCivilDate, clearMobileQueryCache } from "@pilates/mobile-core";
-import { StyleSheet } from "react-native";
+import { Dimensions, StyleSheet } from "react-native";
 
 import App from "../../App";
 import { createClientRuntime, jsonResponse, routeFetcher } from "../test-support";
@@ -185,12 +185,56 @@ describe("Pausar plan", () => {
     expect(screen.queryByText("16 días")).toBeNull();
   });
 
-  it("turns blocked in one neutral line when a next plan was bought meanwhile", async () => {
+  // C12i10, 12Ti2: a next plan does not take days away; it moves with the pause.
+  it.each([390, 1024])("says when the next plan starts, at %i pt", async (width) => {
+    jest.spyOn(Dimensions, "get").mockReturnValue({ width, height: 1000, scale: 2, fontScale: 1 });
+    const nextStart = addCivilDays(termEndsOn, 1);
+    const { screen } = await openFreeze({
+      "/api/v1/clients/current/subscription": () =>
+        jsonResponse(view({ queuedPlanStartsOn: nextStart, freezeMovesNextPlan: true })),
+    });
+    expect(screen.getByText(/También las de tu próximo plan/)).toBeOnTheScreen();
+
+    const shown = { month: 0 };
+    await pressDay(screen, start, shown);
+    await pressDay(screen, end, shown);
+
+    const summary = within(screen.getByTestId("freeze-summary"));
+    expect(
+      summary.getByText(`Tu próximo plan empieza el ${dayMonth(addCivilDays(nextStart, 7))}`),
+    ).toBeOnTheScreen();
+    expect(summary.getByText(`Antes, el ${dayMonth(nextStart)}`)).toBeOnTheScreen();
+    expect(
+      screen.getByText(
+        "Tus reservas de esos días se cancelan y vuelven a tu plan. También las de tu próximo plan, si caen antes de su nueva fecha.",
+      ),
+    ).toBeOnTheScreen();
+    jest.restoreAllMocks();
+  });
+
+  it("offers the 15 days with a next plan an older server does not move", async () => {
+    const { screen } = await openFreeze({
+      "/api/v1/clients/current/subscription": () =>
+        jsonResponse(view({ queuedPlanStartsOn: addCivilDays(termEndsOn, 1) })),
+    });
+
+    const shown = { month: 0 };
+    await pressDay(screen, start, shown);
+    await pressDay(screen, addCivilDays(start, 14), shown);
+
+    expect(screen.getByText("15 días")).toBeOnTheScreen();
+    expect(screen.queryByText(/próximo plan/)).toBeNull();
+  });
+
+  it("turns blocked in one neutral line when she already asked elsewhere", async () => {
     let current: Record<string, unknown> = view();
     const { screen } = await openFreeze({
       "/api/v1/clients/current/subscription": () => jsonResponse(current),
       "POST /api/v1/freezes": () => {
-        current = view({ queuedPlanStartsOn: addCivilDays(termEndsOn, 1) });
+        current = view({
+          canRequestFreeze: false,
+          freeze: { id: "freeze-1", state: "requested", startsOn: start, endsOn: end },
+        });
         return jsonResponse({ code: "freeze_not_allowed", status: 409 }, 409);
       },
     });
@@ -201,10 +245,10 @@ describe("Pausar plan", () => {
     await fireEvent.changeText(screen.getByLabelText("Motivo"), "Viaje");
     await fireEvent.press(screen.getByRole("button", { name: "Enviar solicitud" }));
 
-    // Follow-up 337k (owner, Option A; C12j3, 12Tj3): she can no longer
+    // Follow-up 337k (owner, Option A; C12j): she can no longer
     // freeze, so the screen is one neutral line and nothing else: no rules
     // line, no Motivo, no bookings note and no «Enviar solicitud».
-    const reason = `Tu plan siguiente empieza el ${dayMonth(addCivilDays(termEndsOn, 1))}: ya no se puede pausar.`;
+    const reason = "Ya pediste una pausa para este plan.";
     const notice = await screen.findByTestId("freeze-blocked");
     const words = within(notice).getByText(reason);
     expect(StyleSheet.flatten(words.props.style)?.color).not.toBe("#A04640");

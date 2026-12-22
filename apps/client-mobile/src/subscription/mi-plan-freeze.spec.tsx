@@ -218,16 +218,14 @@ describe("Mi plan with a Freeze", () => {
     expect(screen.getByRole("button", { name: /^Volver a pedir una pausa/ })).toBeOnTheScreen();
   });
 
-  it("turns the freeze row off when the next plan starts the day after", async () => {
+  it("offers the pause when the next plan starts the day after (C12h3)", async () => {
     const screen = await openMiPlan({
       "/api/v1/clients/current/subscription": () =>
         jsonResponse(view({ queuedPlanStartsOn: addCivilDays(termEndsOn, 1) })),
     });
 
-    // Round 2 C12h: the row's subtitle is short; the notice says the date.
-    expect(screen.getByText("Ya no se puede pausar")).toBeOnTheScreen();
-    expect(screen.queryByText(/al día siguiente de que vence este/)).toBeNull();
-    expect(screen.queryByRole("button", { name: /^Pausar plan/ })).toBeNull();
+    expect(screen.getByRole("button", { name: /^Pausar plan/ })).toBeOnTheScreen();
+    expect(screen.queryByText("Ya no se puede pausar")).toBeNull();
   });
 
   it("keeps one focus: the discount under Renovar and no bottom booking button", async () => {
