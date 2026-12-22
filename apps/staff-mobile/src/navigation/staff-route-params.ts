@@ -48,7 +48,13 @@ export type PausedClient = {
 };
 
 /** What the dates step holds, so the review can hand it back. */
-export type HealthPauseDraft = { endsOn: string; note: string; startsOn: string };
+export type HealthPauseDraft = {
+  endsOn: string;
+  note: string;
+  startsOn: string;
+  /** The version of the pause it was written over; none for a new one. */
+  version?: number;
+};
 
 /** E-C18: the dates of a new pause. */
 export type HealthPauseParams = PausedClient & { draft?: HealthPauseDraft };
