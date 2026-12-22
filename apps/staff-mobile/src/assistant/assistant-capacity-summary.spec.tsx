@@ -47,6 +47,8 @@ describe("Assistant Session detail capacity summary", () => {
     });
     expect(summary.getByText("reservas")).toBeOnTheScreen();
     expect(summary.getByTestId("capacity-bar")).toBeOnTheScreen();
+    // A tint track, so the free places show on the rose card.
+    expect(summary.getByTestId("capacity-track")).toHaveStyle({ backgroundColor: "#EFE1DD" });
     // Redesign E-R03: the date alone over the class, the time is in its row.
     expect(summary.getByText(formatTitleDate(sessionDetail.startsAt))).toBeOnTheScreen();
     expect(

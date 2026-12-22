@@ -62,7 +62,7 @@ export function CapacitySummary({
           {waitlistCount > 0 ? `reservas · ${waitlistCount} en espera` : "reservas"}
         </Text>
       </View>
-      <View style={styles.track}>
+      <View style={styles.track} testID="capacity-track">
         <View style={[styles.bar, { width: `${booked * 100}%` }]} testID="capacity-bar" />
       </View>
     </EmphasisCard>
@@ -82,7 +82,7 @@ const styles = StyleSheet.create({
   },
   of: { flexShrink: 1 },
   track: {
-    backgroundColor: colors.medio,
+    backgroundColor: colors.secondaryTint,
     borderRadius: spacing.xs,
     height: spacing.sm,
     marginTop: spacing.sm,

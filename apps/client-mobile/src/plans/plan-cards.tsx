@@ -130,7 +130,7 @@ export function PlanOfferCard({
     >
       {badge === null ? null : (
         <View style={styles.band} testID={`plan-badge-${plan.id}`}>
-          <Glyph color={colors.onEmphasis} name="heart" size={15} strokeWidth={1.7} />
+          <Glyph color={colors.white} name="heart" size={15} strokeWidth={1.7} />
           <Text tone="onDark" variant="etiqueta">
             {badge}
           </Text>

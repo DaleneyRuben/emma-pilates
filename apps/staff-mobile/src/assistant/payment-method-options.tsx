@@ -52,7 +52,7 @@ export function PaymentMethodOptions({
                   {option.label}
                 </Text>
                 {filled ? (
-                  <Glyph color={colors.onEmphasis} name="check" size={16} strokeWidth={2} />
+                  <Glyph color={colors.white} name="check" size={16} strokeWidth={1.7} />
                 ) : null}
               </View>
               {disabled ? <StatePill tone="soft">{closedReason}</StatePill> : null}

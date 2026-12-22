@@ -89,7 +89,7 @@ const styles = StyleSheet.create({
   dot: { borderRadius: 4, height: 8, width: 8 },
   pressed: { backgroundColor: colors.surfaceSubtle },
   // On the rosa profundo row a white ring keeps a rosa profundo dot visible.
-  ringedDot: { borderColor: colors.onEmphasis, borderWidth: 1.5 },
+  ringedDot: { borderColor: colors.white, borderWidth: 1.5 },
   row: {
     alignItems: "center",
     flexDirection: "row",

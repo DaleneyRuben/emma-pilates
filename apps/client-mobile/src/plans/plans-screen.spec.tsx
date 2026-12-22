@@ -264,6 +264,11 @@ describe("Client Plans", () => {
       textTransform: "uppercase",
     });
     expect(screen.getByTestId("plan-badge-plan-8")).toHaveStyle({ backgroundColor: "#93615D" });
+    expect(
+      within(screen.getByTestId("plan-badge-plan-8")).getByTestId("glyph-heart", {
+        includeHiddenElements: true,
+      }),
+    ).toHaveProp("stroke", "#FFFDFA");
     expect(screen.queryByText(/la más elegida/i)).toBeNull();
 
     // Tapping the anchor opens the Clase suelta like any Plan.

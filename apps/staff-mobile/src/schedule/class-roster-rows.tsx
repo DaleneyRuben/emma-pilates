@@ -63,7 +63,7 @@ export function ClassRosterHero({
           {waitlistCount > 0 ? `reservas · ${waitlistCount} en espera` : "reservas"}
         </Text>
       </View>
-      <View style={styles.track}>
+      <View style={styles.track} testID="capacity-track">
         <View style={[styles.bar, { width: `${share * 100}%` }]} />
       </View>
     </EmphasisCard>
@@ -231,9 +231,7 @@ function ArrivalToggle({
       onPress={onPress}
       style={[chipStyles.box, arrived && chipStyles.boxSelected, styles.toggle]}
     >
-      {arrived ? (
-        <Glyph color={colors.onEmphasis} name="check" size={16} strokeWidth={1.8} />
-      ) : null}
+      {arrived ? <Glyph color={colors.white} name="check" size={16} strokeWidth={1.8} /> : null}
       <Text tone={arrived ? "onDark" : "ink"} variant="pastilla">
         Llegó
       </Text>
@@ -267,7 +265,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.mdLg,
   },
   track: {
-    backgroundColor: colors.medio,
+    backgroundColor: colors.secondaryTint,
     borderRadius: spacing.xs,
     height: spacing.sm,
     marginTop: spacing.sm,
