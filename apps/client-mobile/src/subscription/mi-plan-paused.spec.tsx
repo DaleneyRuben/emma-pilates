@@ -52,20 +52,17 @@ describe("Mi plan on hold or voided", () => {
     clearMobileQueryCache();
   });
 
-  it("labels the Plan «Pago por regularizar» and offers to regularize, without freezing (C3)", async () => {
+  it("labels the Plan in Perfil only and offers to regularize, without freezing (C3)", async () => {
     const screen = await openMiPlan(pausedView("awaiting_receipt"), (perfil) => {
       // Perfil's plan card never says «Activo» while the Plan is on hold.
       expect(perfil.getByText("Pago por regularizar")).toBeOnTheScreen();
       expect(perfil.queryByText("Activo")).toBeNull();
     });
 
-    // Board C12s (owner decision 344n): plain cacao words on the rose card.
-    expect(
-      within(screen.getByTestId("subscription-hero")).getByText("Pago por regularizar"),
-    ).toHaveStyle({
-      color: "#6A4643",
-      textTransform: "uppercase",
-    });
+    // Board C12s (follow-up 346): no label beside the name; the red line below says it.
+    const hero = within(screen.getByTestId("subscription-hero"));
+    expect(hero.queryByText("Pago por regularizar")).toBeNull();
+    expect(hero.queryByText(/^(Activo|Por vencer|En pausa)$/)).toBeNull();
     const card = within(screen.getByTestId("subscription-pause"));
     // Round 2 C12s (S9): the heading is red on the white card.
     expect(card.getByText("No pudimos confirmar tu pago")).toHaveStyle({ color: "#A04640" });
