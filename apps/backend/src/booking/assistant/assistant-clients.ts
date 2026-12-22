@@ -33,6 +33,8 @@ export type AssistantClientSummary = {
   phone: string | null;
   accountStatus: ClientAccountStatus;
   photo: ClientPhotoRef;
+  /** Only in a search: the last paused day, `YYYY-MM-DD`. */
+  pausedUntil?: string | null;
 };
 
 export type AssistantClientBooking = UpcomingClientBooking & {

@@ -1,4 +1,6 @@
 import type { PrismaClient } from '../../generated/prisma/client';
+import { boliviaDate } from '../../time/bolivia-time';
+import { readLiveHealthPause } from '../health-pause/live-pauses';
 import { loadQueuedRenewalStart } from '../payments/freeze-window';
 import { clientSubscriptionPauseReads } from './client-subscription-pause-reads';
 import { readInactiveInvite } from './prisma-inactive-invite';
@@ -11,7 +13,10 @@ const civil = (date: Date) => date.toISOString().slice(0, 10);
  * plan (after a refusal or a withdrawal she may ask again), the plan's
  * length, and the start of a next plan already queued, which caps the days.
  */
-export const clientSubscriptionFreezeReads = (prisma: PrismaClient) => ({
+export const clientSubscriptionFreezeReads = (
+  prisma: PrismaClient,
+  now: () => Date = () => new Date(),
+) => ({
   // Follow-up 331: the hold an Observation puts on the Plan, and a void.
   ...clientSubscriptionPauseReads(prisma),
   // Kept here so booking.module.ts, past the size limit, does not grow: a
@@ -22,8 +27,25 @@ export const clientSubscriptionFreezeReads = (prisma: PrismaClient) => ({
     loadQueuedRenewalStart(prisma, { clientId, after }).then((start) =>
       start === null ? null : civil(start),
     ),
-  readFreeze: (subscriptionId: string): Promise<ClientFreezeSummary | null> =>
-    prisma.freeze
+  readFreeze: async (
+    subscriptionId: string,
+  ): Promise<ClientFreezeSummary | null> => {
+    // Booking ADR-0017: a health pause reads as an approved Freeze, so the
+    // installed 1.6.0 blocks its days, and neither she nor reception learns
+    // it is for her health.
+    const paused = await readLiveHealthPause(prisma, {
+      subscriptionId,
+      today: boliviaDate(now()),
+    });
+    if (paused !== null) {
+      return {
+        id: paused.id,
+        state: 'approved',
+        startsOn: civil(paused.startsOn),
+        endsOn: civil(paused.endsOn),
+      };
+    }
+    return prisma.freeze
       .findFirst({
         where: { subscriptionId, deletedAt: null },
         orderBy: { createdAt: 'desc' },
@@ -38,7 +60,8 @@ export const clientSubscriptionFreezeReads = (prisma: PrismaClient) => ({
               startsOn: civil(row.startsOn),
               endsOn: civil(row.endsOn),
             },
-      ),
+      );
+  },
   readPlanDurationDays: (subscriptionId: string) =>
     prisma.subscription
       .findUnique({

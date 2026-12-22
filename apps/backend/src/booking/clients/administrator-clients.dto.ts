@@ -137,6 +137,15 @@ export class AdminClientDto {
   })
   lastClassOn?: string | null;
 
+  @ApiPropertyOptional({
+    type: String,
+    format: 'date',
+    nullable: true,
+    description:
+      'The last paused day while her Plan is paused today, whatever the reason; null otherwise (1.7.0)',
+  })
+  pausedUntil?: string | null;
+
   @ApiProperty({
     type: String,
     format: 'date-time',

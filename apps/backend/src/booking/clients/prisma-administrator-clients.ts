@@ -7,6 +7,7 @@ import { closureScope } from '../account-closure/closure-scope';
 import { createCatalogRepository } from '../catalog/prisma-catalog-repository';
 import { clientPhotoOf } from '../client/client-photo-of';
 import { toSubscriptionSummary } from '../client/client-subscription';
+import { pausedUntil } from '../health-pause/live-pauses';
 import { containsPattern } from '../search-pattern';
 import { readLastClassDates } from './directory-last-class';
 import { directoryPlan, directoryPlanSelect } from './directory-plan';
@@ -115,57 +116,59 @@ export const createPrismaAdministratorClients = (
         chipCount('presale'),
       ]);
       const pageIds = matches.map(({ id }) => id);
-      const [rows, lastEnds, nextPlans, lastClasses] = await Promise.all([
-        prisma.client.findMany({
-          where: { id: { in: pageIds } },
-          select: {
-            id: true,
-            name: true,
-            createdAt: true,
-            profileImageAssetId: true,
-            phone: true,
-            account: accountSelect,
-            subscriptions: {
-              where: activeOn(today),
-              select: directoryPlanSelect,
-              take: 1,
-            },
-
-            founderMembership: {
-              select: { number: true, status: true, deletedAt: true },
-            },
-            presaleInterest: {
-              select: { requestedAt: true, deletedAt: true },
-            },
-            acquisitions: {
-              where: { deletedAt: null },
-              select: {
-                referrerClient: { select: { name: true } },
-                referrerStaffMember: { select: { name: true } },
+      const [rows, lastEnds, nextPlans, lastClasses, paused] =
+        await Promise.all([
+          prisma.client.findMany({
+            where: { id: { in: pageIds } },
+            select: {
+              id: true,
+              name: true,
+              createdAt: true,
+              profileImageAssetId: true,
+              phone: true,
+              account: accountSelect,
+              subscriptions: {
+                where: activeOn(today),
+                select: directoryPlanSelect,
+                take: 1,
               },
-              take: 1,
+
+              founderMembership: {
+                select: { number: true, status: true, deletedAt: true },
+              },
+              presaleInterest: {
+                select: { requestedAt: true, deletedAt: true },
+              },
+              acquisitions: {
+                where: { deletedAt: null },
+                select: {
+                  referrerClient: { select: { name: true } },
+                  referrerStaffMember: { select: { name: true } },
+                },
+                take: 1,
+              },
+              referralReceived: {
+                select: { referrer: { select: { name: true } } },
+              },
             },
-            referralReceived: {
-              select: { referrer: { select: { name: true } } },
+          }),
+          prisma.subscription.groupBy({
+            by: ['clientId'],
+            where: { clientId: { in: pageIds } },
+            _max: { endsOn: true },
+          }),
+          prisma.subscription.findMany({
+            where: {
+              clientId: { in: pageIds },
+              state: 'ACTIVE',
+              startsOn: { gt: today },
             },
-          },
-        }),
-        prisma.subscription.groupBy({
-          by: ['clientId'],
-          where: { clientId: { in: pageIds } },
-          _max: { endsOn: true },
-        }),
-        prisma.subscription.findMany({
-          where: {
-            clientId: { in: pageIds },
-            state: 'ACTIVE',
-            startsOn: { gt: today },
-          },
-          orderBy: [{ startsOn: 'desc' }, { id: 'desc' }],
-          select: { clientId: true, ...directoryPlanSelect },
-        }),
-        readLastClassDates(prisma, pageIds, now),
-      ]);
+            orderBy: [{ startsOn: 'desc' }, { id: 'desc' }],
+            select: { clientId: true, ...directoryPlanSelect },
+          }),
+          readLastClassDates(prisma, pageIds, now),
+          pausedUntil(prisma, pageIds, today),
+        ]);
       // The earliest later Plan wins: rows come latest first.
       const nextPlanOf = new Map(
         nextPlans.map((plan) => [plan.clientId, plan]),
@@ -220,6 +223,7 @@ export const createPrismaAdministratorClients = (
                   null,
                 clientSince: boliviaDate(row.createdAt),
                 lastClassOn: lastClasses.get(row.id) ?? null,
+                pausedUntil: paused.get(row.id) ?? null,
                 presaleRequestedAt:
                   row.presaleInterest === null ||
                   row.presaleInterest.deletedAt !== null

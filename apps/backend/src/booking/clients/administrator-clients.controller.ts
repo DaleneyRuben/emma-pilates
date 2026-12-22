@@ -79,6 +79,7 @@ const toPageDto = (page: AdministratorClientPage): AdminClientPageDto => ({
     planStartsOn: item.planStartsOn === null ? null : civil(item.planStartsOn),
     clientSince: civil(item.clientSince),
     lastClassOn: item.lastClassOn === null ? null : civil(item.lastClassOn),
+    pausedUntil: item.pausedUntil === null ? null : civil(item.pausedUntil),
     presaleRequestedAt: item.presaleRequestedAt?.toISOString() ?? null,
   })),
 });

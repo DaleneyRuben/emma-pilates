@@ -57,6 +57,8 @@ export type AdministratorClientRow = {
   /** «Última clase»: the Bolivia day of her latest class kept (FIX-091). */
   lastClassOn: Date | null;
   /** Follow-up 338b: when she asked «Avísame»; null if she did not. */
+  /** The last paused day while her plan is paused today. */
+  pausedUntil: Date | null;
   presaleRequestedAt: Date | null;
 };
 
