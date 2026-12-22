@@ -61,7 +61,8 @@ test("confirms one transfer and rejects another with a reason", async ({
   const reason = panel.getByRole("textbox", { name: "Motivo del rechazo" });
   await expect(reason).toBeFocused();
   const reject = panel.getByRole("button", { name: "Confirmar rechazo" });
-  await expect(reject).toBeDisabled();
+  await reject.click();
+  await expect(panel.getByText("Falta 1 dato para guardar")).toBeVisible();
   await reason.fill("El monto no coincide con el pago recibido.");
   await reject.click();
   await expect(
