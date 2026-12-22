@@ -57,6 +57,7 @@ Run this list for **both apps** on every store version and every listing change.
 - A native version holds every native change that is waiting, such as a new icon or a new module. Count what installed builds will stop receiving over OTA.
 
 **Before sending for review**
+- **Real phones.** The final build passed layer 4 of [`testing-strategy`](../testing-strategy/SKILL.md) on a real iPhone and a real Android, or the owner knows what stays untested.
 - **Graphics first.** Upload the screenshots, the feature graphic and the App Store header **before** the version goes to Apple review. While it is «Waiting for Review», Apple locks them. The only way to change them then is to remove the version from review, which needs her OK.
 - **Play listing upload:** upload one file at a time, about 10 s apart. Parallel uploads overwrite each other.
 - **AI asset declaration** (Play): ask her every time. Until now the answer has been «No etiquetar».
