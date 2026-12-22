@@ -52,7 +52,10 @@ async function openLogin(teamAccess = false) {
     contentGrows: () => fireEvent(form, "contentSizeChange", 402, 900),
     /** The room the keyboard leaves to the form. */
     frame: (height: number) =>
-      fireEvent(form, "layout", { nativeEvent: { layout: { height, width: 402, x: 0, y: 0 } } }),
+      fireEvent(form, "layout", {
+        nativeEvent: { layout: { height, width: 402, x: 0, y: 0 } },
+        persist: () => undefined,
+      }),
     screen,
     scrolled: (y: number) =>
       fireEvent(form, "scroll", { nativeEvent: { contentOffset: { x: 0, y } } }),
@@ -67,7 +70,15 @@ describe.each([
   ["the clients' app", false],
   ["the team's app", true],
 ])("«Iniciar sesión» over the keyboard in %s", (_app, teamAccess) => {
+  let frames: FrameRequestCallback[] = [];
+  beforeEach(() => {
+    jest.spyOn(globalThis, "requestAnimationFrame").mockImplementation((step) => {
+      step(0);
+      return 0;
+    });
+  });
   afterEach(async () => {
+    frames = [];
     await cleanup();
     jest.restoreAllMocks();
   });
@@ -135,6 +146,23 @@ describe.each([
 
     placeForm({ button: { height: 52, y: 560 }, field: { height: 52, y: 470 } });
     await fireEvent(screen.getByTestId("login-form-scroll"), "focus");
+
+    expect(scrollTo).toHaveBeenLastCalledWith({ animated: true, y: 274 });
+  });
+
+  // Android scrolls to the focused field when the form shrinks: ours goes last.
+  it("waits for the frame that resizes the form before it scrolls", async () => {
+    const { frame, scrollTo } = await openLogin(teamAccess);
+    placeForm({ button: { height: 52, y: 560 }, field: { height: 52, y: 470 } });
+    await keyboard("keyboardDidShow");
+    jest.spyOn(globalThis, "requestAnimationFrame").mockImplementation((step) => {
+      frames.push(step);
+      return frames.length;
+    });
+
+    await frame(350);
+    expect(scrollTo).not.toHaveBeenCalled();
+    frames.forEach((step) => step(0));
 
     expect(scrollTo).toHaveBeenLastCalledWith({ animated: true, y: 274 });
   });
