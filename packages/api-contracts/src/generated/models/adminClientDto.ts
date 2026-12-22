@@ -7,6 +7,7 @@
 import type { AdminClientDtoAccountStatus } from "./adminClientDtoAccountStatus";
 import type { AdminClientDtoSubscriptionStatus } from "./adminClientDtoSubscriptionStatus";
 import type { ClientPhotoDto } from "./clientPhotoDto";
+import type { ClientPlanPauseDto } from "./clientPlanPauseDto";
 
 export interface AdminClientDto {
   id: string;
@@ -73,6 +74,11 @@ export interface AdminClientDto {
    * @nullable
    */
   lastClassOn?: string | null;
+  /**
+   * The pause her Plan is in, or the next one it has, whatever the reason; null if none (1.7.0)
+   * @nullable
+   */
+  planPause?: ClientPlanPauseDto | null;
   /**
    * When she asked «Avísame cuando empiece la preventa»; null if she did not (follow-up 338b)
    * @nullable

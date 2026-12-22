@@ -19,4 +19,9 @@ export interface AssistantClientDto {
   /** @nullable */
   phone?: string | null;
   accountStatus: AssistantClientDtoAccountStatus;
+  /**
+   * In a search: the last paused day while her Plan is paused today, whatever the reason; null otherwise (1.7.0)
+   * @nullable
+   */
+  pausedUntil?: string | null;
 }
