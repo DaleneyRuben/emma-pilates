@@ -4,7 +4,7 @@ Targets: the 200 boards of `design/client/`, `design/staff/` and `design/web/` t
 
 Written 2026-12-22. The owner decided that day that «Congelamiento» becomes «Pausa» in release 1.7.0. The health pause of the same release is a separate step and is not drawn here.
 
-**Status: waiting for the owner's approval.** No app, web or backend code changes before it.
+**Approved by the owner on 2026-12-22**, with the icon (point B) and the new words for an observed payment (point A). The complete list of texts for the code is `pausa-textos.md`, in the shared notes of the 1.7.0 sessions.
 
 ## What changes
 
@@ -29,7 +29,6 @@ Words that agreed with «congelamiento» change too, because «pausa» is femini
 - Rules, behaviour and layout.
 - The names of the board files, which still say `congelar`, `congelado` or `congelamiento`, so links and the coverage tables keep working.
 - Code names, API codes, routes and the database: `freeze`.
-- The snowflake icon (open point B).
 - `design/system/marca-344/`, which is the history of an earlier approval.
 
 ## How the boards are made
@@ -51,13 +50,27 @@ Words that agreed with «congelamiento» change too, because «pausa» is femini
 
 Phone, tablet and web, computer and phone, all changed. The landscape and Android tablet boards that exist name a freeze only inside a sample promotion picture, and there it changed too. The other landscape and Android screens use the same texts. No board was added.
 
+## An observed payment is not a pause
+
+A plan held because the money did not arrive also said «en pausa», but its days keep running. The state works as before; the words change in C02n, C02n2, C04p, C12s, C19j and E-D06d, and in the Perfil label, which has no board of its own.
+
+| Before | Now |
+|---|---|
+| Tu plan está en pausa | Tienes un pago por regularizar |
+| Tu plan sigue en pausa hasta que el estudio lo confirme. | Podrás reservar cuando el estudio lo confirme. |
+| En pausa (label) | Pago por regularizar |
+| Tu plan {plan} quedó en pausa. | Regulariza el pago de tu plan {plan} para reservar. |
+| El plan de {name} queda en pausa. | {Name} no podrá reservar hasta regularizar su pago. |
+
+## The icon
+
+Two bars in a circle replace the snowflake everywhere, and the sun of «Mi plan» in the client app, at the size and line weight each place already had. Web: `CirclePause` of `lucide-react`. Apps: a new glyph `circlePause`, `<Circle cx={12} cy={12} r={8.5} />` with `<Path d="M10 9v6M14 9v6" />`, because their own set has no pause in a circle. The sun stays in «90 días desde la fecha de inicio» and in the days off, and the lock stays on the blocked days of Reservar. 62 boards changed for the icon and the payment.
+
 ## Open points
 
-**A. «En pausa» already means something else.** Today the client app also says «Tu plan está en pausa» when a payment is observed, and in that case the days of the plan keep running. Board C12s now reads «En pausa» above and «Pausar plan» below. Recommendation: «Pago por regularizar» for that case.
+- The staff app shows two bare bars, the glyph `pause`, beside «Esperando nuevo comprobante» (E-D02d). It looks like a pause of the plan. Recommendation: `clock`.
 
-**B. The snowflake icon.** It no longer matches the word. Recommendation: the pause icon, two bars in a circle.
-
-**C. Sentences that were already unclear before this change**, found by the independent reader and left as they are:
+Sentences that were already unclear before this change, found by the independent reader and left as they are:
 
 - `RW-clientas-ficha-congelado` shows «En pausa» three days before the pause starts; the staff app shows «Activa» (E-C09). Recommendation: «Activa» until the first day.
 - E-D11: with the reason «Ya usó su pausa», the screen still says «Valeria podrá pedir otra pausa.» Recommendation: hide it for that reason.
