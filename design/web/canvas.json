@@ -2943,57 +2943,71 @@
    "h": 844,
    "title": "Clientas · pausas · revisar · celular"
   },
-  "RW-clientas-revisar-congelamiento-error.dc.html": {
+  "RW-clientas-revisar-pausa-proximo-plan.dc.html": {
    "x": 6210,
    "y": 86896,
+   "w": 1440,
+   "h": 900,
+   "title": "Clientas · pausas · revisar · con el próximo plan ya pagado · laptop"
+  },
+  "RW-clientas-revisar-pausa-proximo-plan-cel.dc.html": {
+   "x": 7730,
+   "y": 86896,
+   "w": 390,
+   "h": 844,
+   "title": "Clientas · pausas · revisar · con el próximo plan ya pagado · celular"
+  },
+  "RW-clientas-revisar-congelamiento-error.dc.html": {
+   "x": 0,
+   "y": 87996,
    "w": 1440,
    "h": 900,
    "title": "Clientas · pausas · revisar · ya empezó · laptop"
   },
   "RW-clientas-revisar-congelamiento-error-cel.dc.html": {
-   "x": 7730,
-   "y": 86896,
+   "x": 1520,
+   "y": 87996,
    "w": 390,
    "h": 844,
    "title": "Clientas · pausas · revisar · ya empezó · celular"
   },
   "RW-clientas-revisar-congelamiento-rechazo.dc.html": {
-   "x": 0,
+   "x": 2070,
    "y": 87996,
    "w": 1440,
    "h": 900,
    "title": "Clientas · pausas · revisar · otros rechazos · laptop"
   },
   "RW-clientas-revisar-congelamiento-rechazo-cel.dc.html": {
-   "x": 1520,
+   "x": 3590,
    "y": 87996,
    "w": 390,
    "h": 844,
    "title": "Clientas · pausas · revisar · otros rechazos · celular"
   },
   "RW-clientas-rechazar-congelamiento.dc.html": {
-   "x": 2070,
+   "x": 4140,
    "y": 87996,
    "w": 1440,
    "h": 900,
    "title": "Clientas · pausas · rechazar · laptop"
   },
   "RW-clientas-rechazar-congelamiento-cel.dc.html": {
-   "x": 3590,
+   "x": 5660,
    "y": 87996,
    "w": 390,
    "h": 844,
    "title": "Clientas · pausas · rechazar · celular"
   },
   "RW-pausa-salud-decididas.dc.html": {
-   "x": 4140,
+   "x": 6210,
    "y": 87996,
    "w": 1440,
    "h": 900,
    "title": "Clientas · pausas · decididas, con una por salud · laptop"
   },
   "RW-pausa-salud-decididas-cel.dc.html": {
-   "x": 5660,
+   "x": 7730,
    "y": 87996,
    "w": 390,
    "h": 860,
@@ -9339,6 +9353,8 @@
   "RW-clientas-congelamientos-decidido-cel.dc.html",
   "RW-clientas-revisar-congelamiento.dc.html",
   "RW-clientas-revisar-congelamiento-cel.dc.html",
+  "RW-clientas-revisar-pausa-proximo-plan.dc.html",
+  "RW-clientas-revisar-pausa-proximo-plan-cel.dc.html",
   "RW-clientas-revisar-congelamiento-error.dc.html",
   "RW-clientas-revisar-congelamiento-error-cel.dc.html",
   "RW-clientas-revisar-congelamiento-rechazo.dc.html",
