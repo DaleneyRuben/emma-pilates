@@ -96,6 +96,7 @@ model PurchaseIntent {
   creditReservation      CreditReservation?
   founderMembership      FounderMembership?
   healthPauseMoves       HealthPauseSaleMove[]
+  freezeMoves            FreezeMove[]
 
   @@unique([id, clientId])
   @@unique([id, clientId, planId])
@@ -167,6 +168,7 @@ model Payment {
   observations             PaymentObservation[]
   mistakeReports           PaymentMistakeReport[]
   healthPauseMoves         HealthPauseSaleMove[]
+  freezeMoves              FreezeMove[]
 
   @@unique([id, clientId])
   @@unique([id, clientId, planId])

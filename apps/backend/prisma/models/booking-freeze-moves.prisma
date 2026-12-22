@@ -1,0 +1,28 @@
+// booking ADR-0010 (owner 2026-12-22): how many days an approved Freeze moved
+// each plan or unconfirmed sale after the frozen one. A Freeze approved before
+// 1.7.0 moved none and has no rows. The start written on a Payment or a
+// Purchase Intent is immutable, so a sale's days are read on top of it; a sale
+// that began as a Purchase Intent keeps that key for good, plan included.
+model FreezeMove {
+  id               String          @id @default(uuid()) @db.Uuid
+  freezeId         String          @map("freeze_id") @db.Uuid
+  subscriptionId   String?         @map("subscription_id") @db.Uuid
+  paymentId        String?         @map("payment_id") @db.Uuid
+  purchaseIntentId String?         @map("purchase_intent_id") @db.Uuid
+  days             Int
+  createdAt        DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
+  freeze           Freeze          @relation(fields: [freezeId], references: [id], onDelete: Restrict)
+  subscription     Subscription?   @relation(fields: [subscriptionId], references: [id], onDelete: Restrict)
+  payment          Payment?        @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+  purchaseIntent   PurchaseIntent? @relation(fields: [purchaseIntentId], references: [id], onDelete: Restrict)
+
+  @@unique([freezeId, subscriptionId])
+  @@unique([freezeId, paymentId])
+  @@unique([freezeId, purchaseIntentId])
+  @@index([subscriptionId])
+  @@index([paymentId])
+  @@index([purchaseIntentId])
+  @@map("freeze_moves")
+  @@schema("booking")
+}

@@ -63,6 +63,7 @@ describe('foundation migration', () => {
       'booking.evaluation_slots',
       'booking.evaluations',
       'booking.founder_memberships',
+      'booking.freeze_moves',
       'booking.freezes',
       'booking.guest_passes',
       'booking.health_pause_changes',
