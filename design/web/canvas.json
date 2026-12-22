@@ -2275,15 +2275,15 @@
    "x": 4140,
    "y": 65164,
    "w": 1440,
-   "h": 1768,
-   "title": "Clientas · ficha · plan en pausa y plan siguiente · laptop"
+   "h": 1763,
+   "title": "Clientas · ficha · pausa aprobada que todavía no empieza y plan siguiente · laptop"
   },
   "RW-clientas-ficha-congelado-cel.dc.html": {
    "x": 5660,
    "y": 65164,
    "w": 390,
    "h": 1401,
-   "title": "Clientas · ficha · plan en pausa y plan siguiente · celular"
+   "title": "Clientas · ficha · pausa aprobada que todavía no empieza y plan siguiente · celular"
   },
   "RW-clientas-ficha-error.dc.html": {
    "x": 6210,
@@ -2301,6195 +2301,6601 @@
   },
   "RW-clientas-ficha-no-existe.dc.html": {
    "x": 0,
-   "y": 67132,
+   "y": 67127,
    "w": 1440,
    "h": 1175,
    "title": "Clientas · ficha · la clienta ya no existe · laptop"
   },
   "RW-clientas-ficha-no-existe-cel.dc.html": {
    "x": 1520,
-   "y": 67132,
+   "y": 67127,
    "w": 390,
    "h": 844,
    "title": "Clientas · ficha · la clienta ya no existe · celular"
   },
   "RW-clientas-ficha-reservas.dc.html": {
    "x": 2070,
-   "y": 67132,
+   "y": 67127,
    "w": 1440,
    "h": 1175,
    "title": "Clientas · ficha · reservas · laptop"
   },
   "RW-clientas-ficha-reservas-cel.dc.html": {
    "x": 3590,
-   "y": 67132,
+   "y": 67127,
    "w": 390,
    "h": 844,
    "title": "Clientas · ficha · reservas · celular"
   },
   "RW-clientas-ficha-reservas-vacia.dc.html": {
    "x": 4140,
-   "y": 67132,
+   "y": 67127,
    "w": 1440,
    "h": 1175,
    "title": "Clientas · ficha · reservas vacía · laptop"
   },
   "RW-clientas-ficha-reservas-vacia-cel.dc.html": {
    "x": 5660,
-   "y": 67132,
+   "y": 67127,
    "w": 390,
    "h": 844,
    "title": "Clientas · ficha · reservas vacía · celular"
   },
   "RW-clientas-ficha-reservas-error.dc.html": {
    "x": 6210,
-   "y": 67132,
+   "y": 67127,
    "w": 1440,
    "h": 1175,
    "title": "Clientas · ficha · pestaña con error · laptop"
   },
   "RW-clientas-ficha-reservas-error-cel.dc.html": {
    "x": 7730,
-   "y": 67132,
+   "y": 67127,
    "w": 390,
    "h": 844,
    "title": "Clientas · ficha · pestaña con error · celular"
   },
   "RW-clientas-ficha-pagos.dc.html": {
    "x": 0,
-   "y": 68507,
+   "y": 68502,
    "w": 1440,
    "h": 1175,
    "title": "Clientas · ficha · pagos · laptop"
   },
   "RW-clientas-ficha-pagos-cel.dc.html": {
    "x": 1520,
-   "y": 68507,
+   "y": 68502,
    "w": 390,
    "h": 844,
    "title": "Clientas · ficha · pagos · celular"
   },
   "RW-clientas-ficha-pagos-vacia.dc.html": {
    "x": 2070,
-   "y": 68507,
+   "y": 68502,
    "w": 1440,
    "h": 1175,
    "title": "Clientas · ficha · pagos vacía · laptop"
   },
   "RW-clientas-ficha-pagos-vacia-cel.dc.html": {
    "x": 3590,
-   "y": 68507,
+   "y": 68502,
    "w": 390,
    "h": 844,
    "title": "Clientas · ficha · pagos vacía · celular"
   },
   "RW-clientas-ficha-evaluaciones.dc.html": {
    "x": 4140,
-   "y": 68507,
+   "y": 68502,
    "w": 1440,
    "h": 1175,
    "title": "Clientas · ficha · evaluaciones vacía · laptop"
   },
   "RW-clientas-ficha-evaluaciones-cel.dc.html": {
    "x": 5660,
-   "y": 68507,
+   "y": 68502,
    "w": 390,
    "h": 844,
    "title": "Clientas · ficha · evaluaciones vacía · celular"
   },
   "RW-clientas-ficha-evaluaciones-con.dc.html": {
    "x": 6210,
-   "y": 68507,
+   "y": 68502,
    "w": 1440,
    "h": 1175,
    "title": "Clientas · ficha · con evaluaciones · laptop"
   },
   "RW-clientas-ficha-evaluaciones-con-cel.dc.html": {
    "x": 7730,
-   "y": 68507,
+   "y": 68502,
    "w": 390,
    "h": 844,
    "title": "Clientas · ficha · con evaluaciones · celular"
   },
   "RW-clientas-ficha-editar.dc.html": {
    "x": 0,
-   "y": 69882,
+   "y": 69877,
    "w": 1440,
    "h": 1904,
    "title": "Clientas · ficha · editar perfil · laptop"
   },
   "RW-clientas-ficha-editar-cel.dc.html": {
    "x": 1520,
-   "y": 69882,
+   "y": 69877,
    "w": 390,
    "h": 1543,
    "title": "Clientas · ficha · editar perfil · celular"
   },
   "RW-clientas-ficha-editar-errores.dc.html": {
    "x": 2070,
-   "y": 69882,
+   "y": 69877,
    "w": 1440,
    "h": 1985,
    "title": "Clientas · ficha · editar · falta el nombre · laptop"
   },
   "RW-clientas-ficha-editar-errores-cel.dc.html": {
    "x": 3590,
-   "y": 69882,
+   "y": 69877,
    "w": 390,
    "h": 1622,
    "title": "Clientas · ficha · editar · falta el nombre · celular"
   },
   "RW-clientas-ficha-editar-celular.dc.html": {
    "x": 4140,
-   "y": 69882,
+   "y": 69877,
    "w": 1440,
    "h": 1929,
    "title": "Clientas · ficha · editar · celular no válido · laptop"
   },
   "RW-clientas-ficha-editar-celular-cel.dc.html": {
    "x": 5660,
-   "y": 69882,
+   "y": 69877,
    "w": 390,
    "h": 1568,
    "title": "Clientas · ficha · editar · celular no válido · celular"
   },
   "RW-clientas-ficha-editar-fallo.dc.html": {
    "x": 6210,
-   "y": 69882,
+   "y": 69877,
    "w": 1440,
    "h": 1960,
    "title": "Clientas · ficha · editar · no se pudo guardar · laptop"
   },
   "RW-clientas-ficha-editar-fallo-cel.dc.html": {
    "x": 7730,
-   "y": 69882,
+   "y": 69877,
    "w": 390,
    "h": 1616,
    "title": "Clientas · ficha · editar · no se pudo guardar · celular"
   },
   "RW-clientas-ficha-guardada.dc.html": {
    "x": 0,
-   "y": 72067,
+   "y": 72062,
    "w": 1440,
    "h": 1684,
    "title": "Clientas · ficha · perfil guardado · laptop"
   },
   "RW-clientas-ficha-guardada-cel.dc.html": {
    "x": 1520,
-   "y": 72067,
+   "y": 72062,
    "w": 390,
    "h": 1323,
    "title": "Clientas · ficha · perfil guardado · celular"
   },
   "RW-clientas-ficha-corregir.dc.html": {
    "x": 2070,
-   "y": 72067,
+   "y": 72062,
    "w": 1440,
    "h": 1733,
    "title": "Clientas · ficha · corregir cómo nos conoció · laptop"
   },
   "RW-clientas-ficha-corregir-cel.dc.html": {
    "x": 3590,
-   "y": 72067,
+   "y": 72062,
    "w": 390,
    "h": 1380,
    "title": "Clientas · ficha · corregir cómo nos conoció · celular"
   },
   "RW-clientas-ficha-corregir-errores.dc.html": {
    "x": 4140,
-   "y": 72067,
+   "y": 72062,
    "w": 1440,
    "h": 1739,
    "title": "Clientas · ficha · corregir · errores · laptop"
   },
   "RW-clientas-ficha-corregir-errores-cel.dc.html": {
    "x": 5660,
-   "y": 72067,
+   "y": 72062,
    "w": 390,
    "h": 1386,
    "title": "Clientas · ficha · corregir · errores · celular"
   },
   "RW-clientas-ficha-corregir-rechazo.dc.html": {
    "x": 6210,
-   "y": 72067,
+   "y": 72062,
    "w": 1440,
    "h": 1714,
    "title": "Clientas · ficha · corregir · rechazo · laptop"
   },
   "RW-clientas-ficha-corregir-rechazo-cel.dc.html": {
    "x": 7730,
-   "y": 72067,
+   "y": 72062,
    "w": 390,
    "h": 1362,
    "title": "Clientas · ficha · corregir · rechazo · celular"
   },
   "RW-clientas-ficha-conocio-error.dc.html": {
    "x": 0,
-   "y": 74006,
+   "y": 74001,
    "w": 1440,
    "h": 1502,
    "title": "Clientas · ficha · cómo nos conoció · no se pudo leer · laptop"
   },
   "RW-clientas-ficha-conocio-error-cel.dc.html": {
    "x": 1520,
-   "y": 74006,
+   "y": 74001,
    "w": 390,
    "h": 1145,
    "title": "Clientas · ficha · cómo nos conoció · no se pudo leer · celular"
   },
   "RW-clientas-ficha-conocio-cargando.dc.html": {
    "x": 2070,
-   "y": 74006,
+   "y": 74001,
    "w": 1440,
    "h": 1495,
    "title": "Clientas · ficha · cómo nos conoció · cargando · laptop"
   },
   "RW-clientas-ficha-conocio-cargando-cel.dc.html": {
    "x": 3590,
-   "y": 74006,
+   "y": 74001,
    "w": 390,
    "h": 1138,
    "title": "Clientas · ficha · cómo nos conoció · cargando · celular"
   },
   "RW-clientas-ficha-pendiente.dc.html": {
    "x": 4140,
-   "y": 74006,
+   "y": 74001,
    "w": 1440,
    "h": 1558,
    "title": "Clientas · ficha · pendiente de activación · laptop"
   },
   "RW-clientas-ficha-pendiente-cel.dc.html": {
    "x": 5660,
-   "y": 74006,
+   "y": 74001,
    "w": 390,
    "h": 1176,
    "title": "Clientas · ficha · pendiente de activación · celular"
   },
   "RW-clientas-ficha-reenviado.dc.html": {
    "x": 6210,
-   "y": 74006,
+   "y": 74001,
    "w": 1440,
    "h": 1607,
    "title": "Clientas · ficha · enlace reenviado · laptop"
   },
   "RW-clientas-ficha-reenviado-cel.dc.html": {
    "x": 7730,
-   "y": 74006,
+   "y": 74001,
    "w": 390,
    "h": 1226,
    "title": "Clientas · ficha · enlace reenviado · celular"
   },
   "RW-clientas-ficha-reenvio-rechazado.dc.html": {
    "x": 0,
-   "y": 75813,
+   "y": 75808,
    "w": 1440,
    "h": 1627,
    "title": "Clientas · ficha · reenvío rechazado · laptop"
   },
   "RW-clientas-ficha-reenvio-rechazado-cel.dc.html": {
    "x": 1520,
-   "y": 75813,
+   "y": 75808,
    "w": 390,
    "h": 1245,
    "title": "Clientas · ficha · reenvío rechazado · celular"
   },
   "RW-clientas-ficha-enlace-sin-comprobar.dc.html": {
    "x": 2070,
-   "y": 75813,
+   "y": 75808,
    "w": 1440,
    "h": 1581,
    "title": "Clientas · ficha · no se pudo comprobar el enlace · laptop"
   },
   "RW-clientas-ficha-enlace-sin-comprobar-cel.dc.html": {
    "x": 3590,
-   "y": 75813,
+   "y": 75808,
    "w": 390,
    "h": 1218,
    "title": "Clientas · ficha · no se pudo comprobar el enlace · celular"
   },
   "RW-clientas-ficha-enlace-vencido.dc.html": {
    "x": 4140,
-   "y": 75813,
+   "y": 75808,
    "w": 1440,
    "h": 1558,
    "title": "Clientas · ficha · enlace de activación vencido · laptop"
   },
   "RW-clientas-ficha-enlace-vencido-cel.dc.html": {
    "x": 5660,
-   "y": 75813,
+   "y": 75808,
    "w": 390,
    "h": 1176,
    "title": "Clientas · ficha · enlace de activación vencido · celular"
   },
   "RW-clientas-ficha-reenvio-limitado.dc.html": {
    "x": 6210,
-   "y": 75813,
+   "y": 75808,
    "w": 1440,
    "h": 1676,
    "title": "Clientas · ficha · reenvío limitado · laptop"
   },
   "RW-clientas-ficha-reenvio-limitado-cel.dc.html": {
    "x": 7730,
-   "y": 75813,
+   "y": 75808,
    "w": 390,
    "h": 1295,
    "title": "Clientas · ficha · reenvío limitado · celular"
   },
   "RW-clientas-ficha-correo-rebotado.dc.html": {
    "x": 0,
-   "y": 77689,
+   "y": 77684,
    "w": 1440,
    "h": 1518,
    "title": "Clientas · ficha · correo rebotado · laptop"
   },
   "RW-clientas-ficha-correo-rebotado-cel.dc.html": {
    "x": 1520,
-   "y": 77689,
+   "y": 77684,
    "w": 390,
    "h": 1156,
    "title": "Clientas · ficha · correo rebotado · celular"
   },
   "RW-clientas-ficha-desactivada.dc.html": {
    "x": 2070,
-   "y": 77689,
+   "y": 77684,
    "w": 1440,
    "h": 1518,
    "title": "Clientas · ficha · cuenta desactivada · laptop"
   },
   "RW-clientas-ficha-desactivada-cel.dc.html": {
    "x": 3590,
-   "y": 77689,
+   "y": 77684,
    "w": 390,
    "h": 1142,
    "title": "Clientas · ficha · cuenta desactivada · celular"
   },
   "RW-clientas-ficha-vencida.dc.html": {
    "x": 4140,
-   "y": 77689,
+   "y": 77684,
    "w": 1440,
    "h": 1462,
    "title": "Clientas · ficha · plan vencido · laptop"
   },
   "RW-clientas-ficha-vencida-cel.dc.html": {
    "x": 5660,
-   "y": 77689,
+   "y": 77684,
    "w": 390,
    "h": 1089,
    "title": "Clientas · ficha · plan vencido · celular"
   },
   "RW-clientas-devolver.dc.html": {
    "x": 6210,
-   "y": 77689,
+   "y": 77684,
    "w": 1440,
    "h": 900,
    "title": "Clientas · devolver una clase · laptop"
   },
   "RW-clientas-devolver-cel.dc.html": {
    "x": 7730,
-   "y": 77689,
+   "y": 77684,
    "w": 390,
    "h": 844,
    "title": "Clientas · devolver una clase · celular"
   },
   "RW-clientas-devolver-error.dc.html": {
    "x": 0,
-   "y": 79407,
+   "y": 79402,
    "w": 1440,
    "h": 900,
    "title": "Clientas · devolver una clase · error · laptop"
   },
   "RW-clientas-devolver-error-cel.dc.html": {
    "x": 1520,
-   "y": 79407,
+   "y": 79402,
    "w": 390,
    "h": 844,
    "title": "Clientas · devolver una clase · error · celular"
   },
   "RW-clientas-cerrar-cuenta.dc.html": {
    "x": 2070,
-   "y": 79407,
+   "y": 79402,
    "w": 1440,
    "h": 900,
    "title": "Clientas · cerrar cuenta · laptop"
   },
   "RW-clientas-cerrar-cuenta-cel.dc.html": {
    "x": 3590,
-   "y": 79407,
+   "y": 79402,
    "w": 390,
    "h": 844,
    "title": "Clientas · cerrar cuenta · celular"
   },
   "RW-clientas-cerrar-cuenta-reservas.dc.html": {
    "x": 4140,
-   "y": 79407,
+   "y": 79402,
    "w": 1440,
    "h": 900,
    "title": "Clientas · cerrar cuenta con reservas y próximo plan · laptop"
   },
   "RW-clientas-cerrar-cuenta-reservas-cel.dc.html": {
    "x": 5660,
-   "y": 79407,
+   "y": 79402,
    "w": 390,
    "h": 844,
    "title": "Clientas · cerrar cuenta con reservas y próximo plan · celular"
   },
   "RW-clientas-cerrar-cuenta-bloqueada.dc.html": {
    "x": 6210,
-   "y": 79407,
+   "y": 79402,
    "w": 1440,
    "h": 900,
    "title": "Clientas · cerrar cuenta bloqueada · laptop"
   },
   "RW-clientas-cerrar-cuenta-bloqueada-cel.dc.html": {
    "x": 7730,
-   "y": 79407,
+   "y": 79402,
    "w": 390,
    "h": 844,
    "title": "Clientas · cerrar cuenta bloqueada · celular"
   },
   "RW-clientas-cerrar-cuenta-error.dc.html": {
    "x": 0,
-   "y": 80507,
+   "y": 80502,
    "w": 1440,
    "h": 900,
    "title": "Clientas · cerrar cuenta · error · laptop"
   },
   "RW-clientas-cerrar-cuenta-error-cel.dc.html": {
    "x": 1520,
-   "y": 80507,
+   "y": 80502,
    "w": 390,
    "h": 844,
    "title": "Clientas · cerrar cuenta · error · celular"
   },
   "RW-clientas-ficha-celular-incompleto.dc.html": {
    "x": 2070,
-   "y": 80507,
+   "y": 80502,
    "w": 1440,
    "h": 1629,
    "title": "Clientas · ficha · celular incompleto · laptop"
   },
   "RW-clientas-ficha-celular-incompleto-cel.dc.html": {
    "x": 3590,
-   "y": 80507,
+   "y": 80502,
    "w": 390,
    "h": 1270,
    "title": "Clientas · ficha · celular incompleto · celular"
   },
   "RW-clientas-contactar.dc.html": {
    "x": 0,
-   "y": 82836,
+   "y": 82831,
    "w": 1440,
    "h": 900,
    "title": "Clientas · para contactar · lista · laptop"
   },
   "RW-clientas-contactar-cel.dc.html": {
    "x": 1520,
-   "y": 82836,
+   "y": 82831,
    "w": 390,
    "h": 1091,
    "title": "Clientas · para contactar · lista · celular"
   },
   "RW-clientas-contactar-marcada.dc.html": {
    "x": 2070,
-   "y": 82836,
+   "y": 82831,
    "w": 1440,
    "h": 900,
    "title": "Clientas · para contactar · marcada · laptop"
   },
   "RW-clientas-contactar-marcada-cel.dc.html": {
    "x": 3590,
-   "y": 82836,
+   "y": 82831,
    "w": 390,
    "h": 844,
    "title": "Clientas · para contactar · marcada · celular"
   },
   "RW-clientas-contactar-marcar-error.dc.html": {
    "x": 4140,
-   "y": 82836,
+   "y": 82831,
    "w": 1440,
    "h": 900,
    "title": "Clientas · para contactar · no se pudo marcar · laptop"
   },
   "RW-clientas-contactar-marcar-error-cel.dc.html": {
    "x": 5660,
-   "y": 82836,
+   "y": 82831,
    "w": 390,
    "h": 1165,
    "title": "Clientas · para contactar · no se pudo marcar · celular"
   },
   "RW-clientas-contactar-vacio.dc.html": {
    "x": 6210,
-   "y": 82836,
+   "y": 82831,
    "w": 1440,
    "h": 900,
    "title": "Clientas · para contactar · vacía · laptop"
   },
   "RW-clientas-contactar-vacio-cel.dc.html": {
    "x": 7730,
-   "y": 82836,
+   "y": 82831,
    "w": 390,
    "h": 844,
    "title": "Clientas · para contactar · vacía · celular"
   },
   "RW-clientas-contactar-error.dc.html": {
    "x": 0,
-   "y": 84201,
+   "y": 84196,
    "w": 1440,
    "h": 900,
    "title": "Clientas · para contactar · error de carga · laptop"
   },
   "RW-clientas-contactar-error-cel.dc.html": {
    "x": 1520,
-   "y": 84201,
+   "y": 84196,
    "w": 390,
    "h": 844,
    "title": "Clientas · para contactar · error de carga · celular"
   },
   "RW-clientas-congelamientos.dc.html": {
    "x": 0,
-   "y": 85801,
+   "y": 85796,
    "w": 1440,
    "h": 900,
    "title": "Clientas · pausas · por decidir vacío · laptop"
   },
   "RW-clientas-congelamientos-cel.dc.html": {
    "x": 1520,
-   "y": 85801,
+   "y": 85796,
    "w": 390,
    "h": 844,
    "title": "Clientas · pausas · por decidir vacío · celular"
   },
   "RW-clientas-congelamientos-pendiente.dc.html": {
    "x": 2070,
-   "y": 85801,
+   "y": 85796,
    "w": 1440,
    "h": 900,
    "title": "Clientas · pausas · dos solicitudes · laptop"
   },
   "RW-clientas-congelamientos-pendiente-cel.dc.html": {
    "x": 3590,
-   "y": 85801,
+   "y": 85796,
    "w": 390,
    "h": 844,
    "title": "Clientas · pausas · dos solicitudes · celular"
   },
   "RW-clientas-congelamientos-decididos.dc.html": {
    "x": 4140,
-   "y": 85801,
+   "y": 85796,
    "w": 1440,
    "h": 900,
    "title": "Clientas · pausas · decididas · laptop"
   },
   "RW-clientas-congelamientos-decididos-cel.dc.html": {
    "x": 5660,
-   "y": 85801,
+   "y": 85796,
    "w": 390,
    "h": 844,
    "title": "Clientas · pausas · decididas · celular"
   },
   "RW-clientas-congelamientos-decididos-vacio.dc.html": {
    "x": 6210,
-   "y": 85801,
+   "y": 85796,
    "w": 1440,
    "h": 900,
    "title": "Clientas · pausas · decididas vacío · laptop"
   },
   "RW-clientas-congelamientos-decididos-vacio-cel.dc.html": {
    "x": 7730,
-   "y": 85801,
+   "y": 85796,
    "w": 390,
    "h": 844,
    "title": "Clientas · pausas · decididas vacío · celular"
   },
   "RW-clientas-congelamientos-error.dc.html": {
    "x": 0,
-   "y": 86901,
+   "y": 86896,
    "w": 1440,
    "h": 900,
    "title": "Clientas · pausas · error de carga · laptop"
   },
   "RW-clientas-congelamientos-error-cel.dc.html": {
    "x": 1520,
-   "y": 86901,
+   "y": 86896,
    "w": 390,
    "h": 844,
    "title": "Clientas · pausas · error de carga · celular"
   },
   "RW-clientas-congelamientos-decidido.dc.html": {
    "x": 2070,
-   "y": 86901,
+   "y": 86896,
    "w": 1440,
    "h": 900,
    "title": "Clientas · pausas · aviso tras decidir · laptop"
   },
   "RW-clientas-congelamientos-decidido-cel.dc.html": {
    "x": 3590,
-   "y": 86901,
+   "y": 86896,
    "w": 390,
    "h": 844,
    "title": "Clientas · pausas · aviso tras decidir · celular"
   },
   "RW-clientas-revisar-congelamiento.dc.html": {
    "x": 4140,
-   "y": 86901,
+   "y": 86896,
    "w": 1440,
    "h": 900,
    "title": "Clientas · pausas · revisar · laptop"
   },
   "RW-clientas-revisar-congelamiento-cel.dc.html": {
    "x": 5660,
-   "y": 86901,
+   "y": 86896,
    "w": 390,
    "h": 844,
    "title": "Clientas · pausas · revisar · celular"
   },
   "RW-clientas-revisar-congelamiento-error.dc.html": {
    "x": 6210,
-   "y": 86901,
+   "y": 86896,
    "w": 1440,
    "h": 900,
    "title": "Clientas · pausas · revisar · ya empezó · laptop"
   },
   "RW-clientas-revisar-congelamiento-error-cel.dc.html": {
    "x": 7730,
-   "y": 86901,
+   "y": 86896,
    "w": 390,
    "h": 844,
    "title": "Clientas · pausas · revisar · ya empezó · celular"
   },
   "RW-clientas-revisar-congelamiento-rechazo.dc.html": {
    "x": 0,
-   "y": 88001,
+   "y": 87996,
    "w": 1440,
    "h": 900,
    "title": "Clientas · pausas · revisar · otros rechazos · laptop"
   },
   "RW-clientas-revisar-congelamiento-rechazo-cel.dc.html": {
    "x": 1520,
-   "y": 88001,
+   "y": 87996,
    "w": 390,
    "h": 844,
    "title": "Clientas · pausas · revisar · otros rechazos · celular"
   },
   "RW-clientas-rechazar-congelamiento.dc.html": {
    "x": 2070,
-   "y": 88001,
+   "y": 87996,
    "w": 1440,
    "h": 900,
    "title": "Clientas · pausas · rechazar · laptop"
   },
   "RW-clientas-rechazar-congelamiento-cel.dc.html": {
    "x": 3590,
-   "y": 88001,
+   "y": 87996,
    "w": 390,
    "h": 844,
    "title": "Clientas · pausas · rechazar · celular"
   },
+  "RW-pausa-salud-decididas.dc.html": {
+   "x": 4140,
+   "y": 87996,
+   "w": 1440,
+   "h": 900,
+   "title": "Clientas · pausas · decididas, con una por salud · laptop"
+  },
+  "RW-pausa-salud-decididas-cel.dc.html": {
+   "x": 5660,
+   "y": 87996,
+   "w": 390,
+   "h": 860,
+   "title": "Clientas · pausas · decididas, con una por salud · celular"
+  },
+  "RW-pausa-salud.dc.html": {
+   "x": 0,
+   "y": 89596,
+   "w": 1440,
+   "h": 1629,
+   "title": "Clientas · pausa por salud · ficha de la administradora · laptop"
+  },
+  "RW-pausa-salud-cel.dc.html": {
+   "x": 1520,
+   "y": 89596,
+   "w": 390,
+   "h": 1330,
+   "title": "Clientas · pausa por salud · ficha de la administradora · celular"
+  },
+  "RW-pausa-salud-coordinadora.dc.html": {
+   "x": 2070,
+   "y": 89596,
+   "w": 1440,
+   "h": 1348,
+   "title": "Clientas · pausa por salud · ficha de la coordinadora · laptop"
+  },
+  "RW-pausa-salud-coordinadora-cel.dc.html": {
+   "x": 3590,
+   "y": 89596,
+   "w": 390,
+   "h": 930,
+   "title": "Clientas · pausa por salud · ficha de la coordinadora · celular"
+  },
+  "RW-pausa-salud-fechas.dc.html": {
+   "x": 4140,
+   "y": 89596,
+   "w": 1440,
+   "h": 900,
+   "title": "Clientas · pausa por salud · elegir las fechas · laptop"
+  },
+  "RW-pausa-salud-fechas-cel.dc.html": {
+   "x": 5660,
+   "y": 89596,
+   "w": 390,
+   "h": 844,
+   "title": "Clientas · pausa por salud · elegir las fechas · celular"
+  },
+  "RW-pausa-salud-fechas-completas.dc.html": {
+   "x": 6210,
+   "y": 89596,
+   "w": 1440,
+   "h": 900,
+   "title": "Clientas · pausa por salud · fechas y nota · laptop"
+  },
+  "RW-pausa-salud-fechas-completas-cel.dc.html": {
+   "x": 7730,
+   "y": 89596,
+   "w": 390,
+   "h": 844,
+   "title": "Clientas · pausa por salud · fechas y nota · celular"
+  },
+  "RW-pausa-salud-fechas-error.dc.html": {
+   "x": 0,
+   "y": 91425,
+   "w": 1440,
+   "h": 900,
+   "title": "Clientas · pausa por salud · vino a clase después del primer día · laptop"
+  },
+  "RW-pausa-salud-fechas-error-cel.dc.html": {
+   "x": 1520,
+   "y": 91425,
+   "w": 390,
+   "h": 844,
+   "title": "Clientas · pausa por salud · vino a clase después del primer día · celular"
+  },
+  "RW-pausa-salud-fechas-antigua-coordinadora.dc.html": {
+   "x": 2070,
+   "y": 91425,
+   "w": 1440,
+   "h": 900,
+   "title": "Clientas · pausa por salud · más de 60 días atrás · coordinadora · laptop"
+  },
+  "RW-pausa-salud-fechas-antigua-coordinadora-cel.dc.html": {
+   "x": 3590,
+   "y": 91425,
+   "w": 390,
+   "h": 844,
+   "title": "Clientas · pausa por salud · más de 60 días atrás · coordinadora · celular"
+  },
+  "RW-pausa-salud-cargando.dc.html": {
+   "x": 4140,
+   "y": 91425,
+   "w": 1440,
+   "h": 900,
+   "title": "Clientas · pausa por salud · cargando · laptop"
+  },
+  "RW-pausa-salud-cargando-cel.dc.html": {
+   "x": 5660,
+   "y": 91425,
+   "w": 390,
+   "h": 844,
+   "title": "Clientas · pausa por salud · cargando · celular"
+  },
+  "RW-pausa-salud-error.dc.html": {
+   "x": 6210,
+   "y": 91425,
+   "w": 1440,
+   "h": 900,
+   "title": "Clientas · pausa por salud · error de carga · laptop"
+  },
+  "RW-pausa-salud-error-cel.dc.html": {
+   "x": 7730,
+   "y": 91425,
+   "w": 390,
+   "h": 844,
+   "title": "Clientas · pausa por salud · error de carga · celular"
+  },
+  "RW-pausa-salud-sin-clases.dc.html": {
+   "x": 0,
+   "y": 92525,
+   "w": 1440,
+   "h": 900,
+   "title": "Clientas · pausa por salud · no le quedan clases · laptop"
+  },
+  "RW-pausa-salud-sin-clases-cel.dc.html": {
+   "x": 1520,
+   "y": 92525,
+   "w": 390,
+   "h": 844,
+   "title": "Clientas · pausa por salud · no le quedan clases · celular"
+  },
+  "RW-pausa-salud-pago.dc.html": {
+   "x": 2070,
+   "y": 92525,
+   "w": 1440,
+   "h": 900,
+   "title": "Clientas · pausa por salud · pago por regularizar · administradora · laptop"
+  },
+  "RW-pausa-salud-pago-cel.dc.html": {
+   "x": 3590,
+   "y": 92525,
+   "w": 390,
+   "h": 844,
+   "title": "Clientas · pausa por salud · pago por regularizar · administradora · celular"
+  },
+  "RW-pausa-salud-pago-coordinadora.dc.html": {
+   "x": 4140,
+   "y": 92525,
+   "w": 1440,
+   "h": 900,
+   "title": "Clientas · pausa por salud · pago por regularizar · coordinadora · laptop"
+  },
+  "RW-pausa-salud-pago-coordinadora-cel.dc.html": {
+   "x": 5660,
+   "y": 92525,
+   "w": 390,
+   "h": 844,
+   "title": "Clientas · pausa por salud · pago por regularizar · coordinadora · celular"
+  },
+  "RW-pausa-salud-revisar.dc.html": {
+   "x": 6210,
+   "y": 92525,
+   "w": 1440,
+   "h": 900,
+   "title": "Clientas · pausa por salud · qué va a pasar · laptop"
+  },
+  "RW-pausa-salud-revisar-cel.dc.html": {
+   "x": 7730,
+   "y": 92525,
+   "w": 390,
+   "h": 844,
+   "title": "Clientas · pausa por salud · qué va a pasar · celular"
+  },
+  "RW-pausa-salud-revisar-plan-siguiente.dc.html": {
+   "x": 0,
+   "y": 93625,
+   "w": 1440,
+   "h": 900,
+   "title": "Clientas · pausa por salud · qué va a pasar · con plan siguiente · laptop"
+  },
+  "RW-pausa-salud-revisar-plan-siguiente-cel.dc.html": {
+   "x": 1520,
+   "y": 93625,
+   "w": 390,
+   "h": 844,
+   "title": "Clientas · pausa por salud · qué va a pasar · con plan siguiente · celular"
+  },
+  "RW-pausa-salud-revisar-error.dc.html": {
+   "x": 2070,
+   "y": 93625,
+   "w": 1440,
+   "h": 900,
+   "title": "Clientas · pausa por salud · no se pudo guardar · laptop"
+  },
+  "RW-pausa-salud-revisar-error-cel.dc.html": {
+   "x": 3590,
+   "y": 93625,
+   "w": 390,
+   "h": 844,
+   "title": "Clientas · pausa por salud · no se pudo guardar · celular"
+  },
+  "RW-pausa-salud-dada.dc.html": {
+   "x": 4140,
+   "y": 93625,
+   "w": 1440,
+   "h": 900,
+   "title": "Clientas · pausa por salud · al darla · laptop"
+  },
+  "RW-pausa-salud-dada-cel.dc.html": {
+   "x": 5660,
+   "y": 93625,
+   "w": 390,
+   "h": 844,
+   "title": "Clientas · pausa por salud · al darla · celular"
+  },
+  "RW-pausa-salud-en-curso.dc.html": {
+   "x": 6210,
+   "y": 93625,
+   "w": 1440,
+   "h": 1900,
+   "title": "Clientas · pausa por salud · en pausa · administradora · laptop"
+  },
+  "RW-pausa-salud-en-curso-cel.dc.html": {
+   "x": 7730,
+   "y": 93625,
+   "w": 390,
+   "h": 1605,
+   "title": "Clientas · pausa por salud · en pausa · administradora · celular"
+  },
+  "RW-pausa-salud-en-curso-coordinadora.dc.html": {
+   "x": 0,
+   "y": 95725,
+   "w": 1440,
+   "h": 1518,
+   "title": "Clientas · pausa por salud · en pausa · coordinadora · laptop"
+  },
+  "RW-pausa-salud-en-curso-coordinadora-cel.dc.html": {
+   "x": 1520,
+   "y": 95725,
+   "w": 390,
+   "h": 1159,
+   "title": "Clientas · pausa por salud · en pausa · coordinadora · celular"
+  },
+  "RW-pausa-salud-futura.dc.html": {
+   "x": 2070,
+   "y": 95725,
+   "w": 1440,
+   "h": 2046,
+   "title": "Clientas · pausa por salud · todavía no empieza · laptop"
+  },
+  "RW-pausa-salud-futura-cel.dc.html": {
+   "x": 3590,
+   "y": 95725,
+   "w": 390,
+   "h": 1747,
+   "title": "Clientas · pausa por salud · todavía no empieza · celular"
+  },
+  "RW-pausa-salud-cambiar.dc.html": {
+   "x": 4140,
+   "y": 95725,
+   "w": 1440,
+   "h": 900,
+   "title": "Clientas · pausa por salud · cambiar las fechas · laptop"
+  },
+  "RW-pausa-salud-cambiar-cel.dc.html": {
+   "x": 5660,
+   "y": 95725,
+   "w": 390,
+   "h": 844,
+   "title": "Clientas · pausa por salud · cambiar las fechas · celular"
+  },
+  "RW-pausa-salud-cambiar-revisar.dc.html": {
+   "x": 6210,
+   "y": 95725,
+   "w": 1440,
+   "h": 900,
+   "title": "Clientas · pausa por salud · vuelve después · laptop"
+  },
+  "RW-pausa-salud-cambiar-revisar-cel.dc.html": {
+   "x": 7730,
+   "y": 95725,
+   "w": 390,
+   "h": 844,
+   "title": "Clientas · pausa por salud · vuelve después · celular"
+  },
+  "RW-pausa-salud-cambiar-revisar-antes.dc.html": {
+   "x": 0,
+   "y": 97971,
+   "w": 1440,
+   "h": 900,
+   "title": "Clientas · pausa por salud · vuelve antes · reserva que su plan ya no cubre · laptop"
+  },
+  "RW-pausa-salud-cambiar-revisar-antes-cel.dc.html": {
+   "x": 1520,
+   "y": 97971,
+   "w": 390,
+   "h": 844,
+   "title": "Clientas · pausa por salud · vuelve antes · reserva que su plan ya no cubre · celular"
+  },
+  "RW-pausa-salud-cambiar-error.dc.html": {
+   "x": 2070,
+   "y": 97971,
+   "w": 1440,
+   "h": 900,
+   "title": "Clientas · pausa por salud · la clase que vuelve a contar ya la usó · laptop"
+  },
+  "RW-pausa-salud-cambiar-error-cel.dc.html": {
+   "x": 3590,
+   "y": 97971,
+   "w": 390,
+   "h": 844,
+   "title": "Clientas · pausa por salud · la clase que vuelve a contar ya la usó · celular"
+  },
+  "RW-pausa-salud-cambiar-antigua-coordinadora.dc.html": {
+   "x": 4140,
+   "y": 97971,
+   "w": 1440,
+   "h": 900,
+   "title": "Clientas · pausa por salud · cambiar la vuelta · empezó hace más de 60 días · laptop"
+  },
+  "RW-pausa-salud-cambiar-antigua-coordinadora-cel.dc.html": {
+   "x": 5660,
+   "y": 97971,
+   "w": 390,
+   "h": 844,
+   "title": "Clientas · pausa por salud · cambiar la vuelta · empezó hace más de 60 días · celular"
+  },
+  "RW-pausa-salud-terminar-plan-siguiente.dc.html": {
+   "x": 6210,
+   "y": 97971,
+   "w": 1440,
+   "h": 900,
+   "title": "Clientas · pausa por salud · terminar hoy · con plan siguiente · laptop"
+  },
+  "RW-pausa-salud-terminar-plan-siguiente-cel.dc.html": {
+   "x": 7730,
+   "y": 97971,
+   "w": 390,
+   "h": 844,
+   "title": "Clientas · pausa por salud · terminar hoy · con plan siguiente · celular"
+  },
+  "RW-pausa-salud-terminar.dc.html": {
+   "x": 0,
+   "y": 99071,
+   "w": 1440,
+   "h": 900,
+   "title": "Clientas · pausa por salud · terminar hoy · laptop"
+  },
+  "RW-pausa-salud-terminar-cel.dc.html": {
+   "x": 1520,
+   "y": 99071,
+   "w": 390,
+   "h": 844,
+   "title": "Clientas · pausa por salud · terminar hoy · celular"
+  },
+  "RW-pausa-salud-terminar-error.dc.html": {
+   "x": 2070,
+   "y": 99071,
+   "w": 1440,
+   "h": 900,
+   "title": "Clientas · pausa por salud · terminar · error · laptop"
+  },
+  "RW-pausa-salud-terminar-error-cel.dc.html": {
+   "x": 3590,
+   "y": 99071,
+   "w": 390,
+   "h": 844,
+   "title": "Clientas · pausa por salud · terminar · error · celular"
+  },
+  "RW-pausa-salud-quitar.dc.html": {
+   "x": 4140,
+   "y": 99071,
+   "w": 1440,
+   "h": 900,
+   "title": "Clientas · pausa por salud · quitar antes de que empiece · laptop"
+  },
+  "RW-pausa-salud-quitar-cel.dc.html": {
+   "x": 5660,
+   "y": 99071,
+   "w": 390,
+   "h": 844,
+   "title": "Clientas · pausa por salud · quitar antes de que empiece · celular"
+  },
+  "RW-pausa-salud-lista.dc.html": {
+   "x": 6210,
+   "y": 99071,
+   "w": 1440,
+   "h": 1150,
+   "title": "Clientas · lista con una clienta en pausa · laptop"
+  },
+  "RW-pausa-salud-lista-cel.dc.html": {
+   "x": 7730,
+   "y": 99071,
+   "w": 390,
+   "h": 1487,
+   "title": "Clientas · lista con una clienta en pausa · celular"
+  },
   "RW-promos.dc.html": {
    "x": 0,
-   "y": 89601,
+   "y": 101258,
    "w": 1440,
    "h": 900,
    "title": "Promociones · carrusel · laptop"
   },
   "RW-promos-cel.dc.html": {
    "x": 1520,
-   "y": 89601,
+   "y": 101258,
    "w": 390,
    "h": 844,
    "title": "Promociones · carrusel · celular"
   },
   "RW-promos-estados.dc.html": {
    "x": 2070,
-   "y": 89601,
+   "y": 101258,
    "w": 1440,
    "h": 900,
    "title": "Promociones · programada y finalizada · laptop"
   },
   "RW-promos-estados-cel.dc.html": {
    "x": 3590,
-   "y": 89601,
+   "y": 101258,
    "w": 390,
    "h": 1033,
    "title": "Promociones · programada y finalizada · celular"
   },
   "RW-promos-coordinadora.dc.html": {
    "x": 4140,
-   "y": 89601,
+   "y": 101258,
    "w": 1440,
    "h": 900,
    "title": "Promociones · coordinadora (sin Clases de campaña) · laptop"
   },
   "RW-promos-coordinadora-cel.dc.html": {
    "x": 5660,
-   "y": 89601,
+   "y": 101258,
    "w": 390,
    "h": 844,
    "title": "Promociones · coordinadora (sin Clases de campaña) · celular"
   },
   "RW-promos-vacio.dc.html": {
    "x": 6210,
-   "y": 89601,
+   "y": 101258,
    "w": 1440,
    "h": 900,
    "title": "Promociones · carrusel vacío · laptop"
   },
   "RW-promos-vacio-cel.dc.html": {
    "x": 7730,
-   "y": 89601,
+   "y": 101258,
    "w": 390,
    "h": 844,
    "title": "Promociones · carrusel vacío · celular"
   },
   "RW-promos-error.dc.html": {
    "x": 0,
-   "y": 90834,
+   "y": 102491,
    "w": 1440,
    "h": 900,
    "title": "Promociones · error de carga · laptop"
   },
   "RW-promos-error-cel.dc.html": {
    "x": 1520,
-   "y": 90834,
+   "y": 102491,
    "w": 390,
    "h": 844,
    "title": "Promociones · error de carga · celular"
   },
   "RW-promos-arrastre.dc.html": {
    "x": 2070,
-   "y": 90834,
+   "y": 102491,
    "w": 1440,
    "h": 900,
    "title": "Promociones · arrastrando · laptop"
   },
   "RW-promos-arrastre-cel.dc.html": {
    "x": 3590,
-   "y": 90834,
+   "y": 102491,
    "w": 390,
    "h": 844,
    "title": "Promociones · arrastrando · celular"
   },
   "RW-promos-teclado.dc.html": {
    "x": 4140,
-   "y": 90834,
+   "y": 102491,
    "w": 1440,
    "h": 900,
    "title": "Promociones · tarjeta tomada con el teclado · laptop"
   },
   "RW-promos-orden-error.dc.html": {
    "x": 5660,
-   "y": 90834,
+   "y": 102491,
    "w": 1440,
    "h": 900,
    "title": "Promociones · orden no guardado: la lista cambió · laptop"
   },
   "RW-promos-orden-error-cel.dc.html": {
    "x": 7180,
-   "y": 90834,
+   "y": 102491,
    "w": 390,
    "h": 855,
    "title": "Promociones · orden no guardado: la lista cambió · celular"
   },
   "RW-promos-orden-fallo.dc.html": {
    "x": 0,
-   "y": 91934,
+   "y": 103591,
    "w": 1440,
    "h": 900,
    "title": "Promociones · orden no guardado · laptop"
   },
   "RW-promos-orden-fallo-cel.dc.html": {
    "x": 1520,
-   "y": 91934,
+   "y": 103591,
    "w": 390,
    "h": 855,
    "title": "Promociones · orden no guardado · celular"
   },
   "RW-promos-guardada.dc.html": {
    "x": 2070,
-   "y": 91934,
+   "y": 103591,
    "w": 1440,
    "h": 900,
    "title": "Promociones · tras publicar · laptop"
   },
   "RW-promos-guardada-cel.dc.html": {
    "x": 3590,
-   "y": 91934,
+   "y": 103591,
    "w": 390,
    "h": 844,
    "title": "Promociones · tras publicar · celular"
   },
   "RW-promos-guardada-borrador.dc.html": {
    "x": 4140,
-   "y": 91934,
+   "y": 103591,
    "w": 1440,
    "h": 900,
    "title": "Promociones · tras guardar el borrador · laptop"
   },
   "RW-promos-guardada-borrador-cel.dc.html": {
    "x": 5660,
-   "y": 91934,
+   "y": 103591,
    "w": 390,
    "h": 844,
    "title": "Promociones · tras guardar el borrador · celular"
   },
   "RW-promos-despublicada.dc.html": {
    "x": 6210,
-   "y": 91934,
+   "y": 103591,
    "w": 1440,
    "h": 900,
    "title": "Promociones · tras dejar de publicar · laptop"
   },
   "RW-promos-despublicada-cel.dc.html": {
    "x": 7730,
-   "y": 91934,
+   "y": 103591,
    "w": 390,
    "h": 844,
    "title": "Promociones · tras dejar de publicar · celular"
   },
   "RW-promos-eliminada.dc.html": {
    "x": 0,
-   "y": 93034,
+   "y": 104691,
    "w": 1440,
    "h": 900,
    "title": "Promociones · tras eliminar · laptop"
   },
   "RW-promos-eliminada-cel.dc.html": {
    "x": 1520,
-   "y": 93034,
+   "y": 104691,
    "w": 390,
    "h": 844,
    "title": "Promociones · tras eliminar · celular"
   },
   "RW-promos-nueva.dc.html": {
    "x": 2070,
-   "y": 93034,
+   "y": 104691,
    "w": 1440,
    "h": 980,
    "title": "Promociones · nueva promoción · laptop"
   },
   "RW-promos-nueva-cel.dc.html": {
    "x": 3590,
-   "y": 93034,
+   "y": 104691,
    "w": 390,
    "h": 929,
    "title": "Promociones · nueva promoción · celular"
   },
   "RW-promos-nueva-errores.dc.html": {
    "x": 4140,
-   "y": 93034,
+   "y": 104691,
    "w": 1440,
    "h": 1085,
    "title": "Promociones · nueva · sin título ni descripción · laptop"
   },
   "RW-promos-nueva-errores-cel.dc.html": {
    "x": 5660,
-   "y": 93034,
+   "y": 104691,
    "w": 390,
    "h": 1032,
    "title": "Promociones · nueva · sin título ni descripción · celular"
   },
   "RW-promos-largos.dc.html": {
    "x": 6210,
-   "y": 93034,
+   "y": 104691,
    "w": 1440,
    "h": 1333,
    "title": "Promociones · textos demasiado largos y fechas al revés · laptop"
   },
   "RW-promos-largos-cel.dc.html": {
    "x": 7730,
-   "y": 93034,
+   "y": 104691,
    "w": 390,
    "h": 1267,
    "title": "Promociones · textos demasiado largos y fechas al revés · celular"
   },
   "RW-promos-editar-borrador.dc.html": {
    "x": 0,
-   "y": 94567,
+   "y": 106224,
    "w": 1440,
    "h": 1228,
    "title": "Promociones · editar · borrador · laptop"
   },
   "RW-promos-editar-borrador-cel.dc.html": {
    "x": 1520,
-   "y": 94567,
+   "y": 106224,
    "w": 390,
    "h": 1143,
    "title": "Promociones · editar · borrador · celular"
   },
   "RW-promos-editar-activa.dc.html": {
    "x": 2070,
-   "y": 94567,
+   "y": 106224,
    "w": 1440,
    "h": 1283,
    "title": "Promociones · editar · publicada · laptop"
   },
   "RW-promos-editar-activa-cel.dc.html": {
    "x": 3590,
-   "y": 94567,
+   "y": 106224,
    "w": 390,
    "h": 1216,
    "title": "Promociones · editar · publicada · celular"
   },
   "RW-promos-fuera-de-rango.dc.html": {
    "x": 4140,
-   "y": 94567,
+   "y": 106224,
    "w": 1440,
    "h": 1378,
    "title": "Promociones · publicada fuera de rango, aviso al cambiar la imagen · laptop"
   },
   "RW-promos-fuera-de-rango-cel.dc.html": {
    "x": 5660,
-   "y": 94567,
+   "y": 106224,
    "w": 390,
    "h": 1309,
    "title": "Promociones · publicada fuera de rango, aviso al cambiar la imagen · celular"
   },
   "RW-promos-recorte.dc.html": {
    "x": 6210,
-   "y": 94567,
+   "y": 106224,
    "w": 1440,
    "h": 1208,
    "title": "Promociones · imagen que no es 16:9 · laptop"
   },
   "RW-promos-recorte-cel.dc.html": {
    "x": 7730,
-   "y": 94567,
+   "y": 106224,
    "w": 390,
    "h": 1168,
    "title": "Promociones · imagen que no es 16:9 · celular"
   },
   "RW-promos-editar-sin-imagen.dc.html": {
    "x": 0,
-   "y": 96145,
+   "y": 107802,
    "w": 1440,
    "h": 1034,
    "title": "Promociones · editar · borrador sin imagen · laptop"
   },
   "RW-promos-editar-sin-imagen-cel.dc.html": {
    "x": 1520,
-   "y": 96145,
+   "y": 107802,
    "w": 390,
    "h": 989,
    "title": "Promociones · editar · borrador sin imagen · celular"
   },
   "RW-promos-subiendo.dc.html": {
    "x": 2070,
-   "y": 96145,
+   "y": 107802,
    "w": 1440,
    "h": 1034,
    "title": "Promociones · subiendo la imagen · laptop"
   },
   "RW-promos-subiendo-cel.dc.html": {
    "x": 3590,
-   "y": 96145,
+   "y": 107802,
    "w": 390,
    "h": 989,
    "title": "Promociones · subiendo la imagen · celular"
   },
   "RW-promos-imagen-rechazada.dc.html": {
    "x": 4140,
-   "y": 96145,
+   "y": 107802,
    "w": 1440,
    "h": 1089,
    "title": "Promociones · imagen rechazada · laptop"
   },
   "RW-promos-imagen-rechazada-cel.dc.html": {
    "x": 5660,
-   "y": 96145,
+   "y": 107802,
    "w": 390,
    "h": 1062,
    "title": "Promociones · imagen rechazada · celular"
   },
   "RW-promos-imagen-quitada.dc.html": {
    "x": 6210,
-   "y": 96145,
+   "y": 107802,
    "w": 1440,
    "h": 1165,
    "title": "Promociones · publicada sin imagen · aviso · laptop"
   },
   "RW-promos-imagen-quitada-cel.dc.html": {
    "x": 7730,
-   "y": 96145,
+   "y": 107802,
    "w": 390,
    "h": 1135,
    "title": "Promociones · publicada sin imagen · aviso · celular"
   },
   "RW-promos-publicar-sin-fechas.dc.html": {
    "x": 0,
-   "y": 97510,
+   "y": 109167,
    "w": 1440,
    "h": 1308,
    "title": "Promociones · publicar · faltan fechas · laptop"
   },
   "RW-promos-publicar-sin-fechas-cel.dc.html": {
    "x": 1520,
-   "y": 97510,
+   "y": 109167,
    "w": 390,
    "h": 1221,
    "title": "Promociones · publicar · faltan fechas · celular"
   },
   "RW-promos-publicar-rechazado.dc.html": {
    "x": 2070,
-   "y": 97510,
+   "y": 109167,
    "w": 1440,
    "h": 1089,
    "title": "Promociones · publicación rechazada · laptop"
   },
   "RW-promos-publicar-rechazado-cel.dc.html": {
    "x": 3590,
-   "y": 97510,
+   "y": 109167,
    "w": 390,
    "h": 1043,
    "title": "Promociones · publicación rechazada · celular"
   },
   "RW-promos-rechazo-servidor.dc.html": {
    "x": 4140,
-   "y": 97510,
+   "y": 109167,
    "w": 1440,
    "h": 1358,
    "title": "Promociones · rechazo del servidor · laptop"
   },
   "RW-promos-rechazo-servidor-cel.dc.html": {
    "x": 5660,
-   "y": 97510,
+   "y": 109167,
    "w": 390,
    "h": 1289,
    "title": "Promociones · rechazo del servidor · celular"
   },
   "RW-promos-rechazo-otro.dc.html": {
    "x": 6210,
-   "y": 97510,
+   "y": 109167,
    "w": 1440,
    "h": 1303,
    "title": "Promociones · otros rechazos al guardar · laptop"
   },
   "RW-promos-rechazo-otro-cel.dc.html": {
    "x": 7730,
-   "y": 97510,
+   "y": 109167,
    "w": 390,
    "h": 1216,
    "title": "Promociones · otros rechazos al guardar · celular"
   },
   "RW-promos-eliminar.dc.html": {
    "x": 0,
-   "y": 99068,
+   "y": 110725,
    "w": 1440,
    "h": 900,
    "title": "Promociones · eliminar promoción · laptop"
   },
   "RW-promos-eliminar-cel.dc.html": {
    "x": 1520,
-   "y": 99068,
+   "y": 110725,
    "w": 390,
    "h": 844,
    "title": "Promociones · eliminar promoción · celular"
   },
   "RW-campana.dc.html": {
    "x": 0,
-   "y": 100668,
+   "y": 112325,
    "w": 1440,
    "h": 900,
    "title": "Promociones · clases de campaña · lista · laptop"
   },
   "RW-campana-cel.dc.html": {
    "x": 1520,
-   "y": 100668,
+   "y": 112325,
    "w": 390,
    "h": 844,
    "title": "Promociones · clases de campaña · lista · celular"
   },
   "RW-campana-vacia.dc.html": {
    "x": 2070,
-   "y": 100668,
+   "y": 112325,
    "w": 1440,
    "h": 900,
    "title": "Promociones · clases de campaña · sin campañas · laptop"
   },
   "RW-campana-vacia-cel.dc.html": {
    "x": 3590,
-   "y": 100668,
+   "y": 112325,
    "w": 390,
    "h": 844,
    "title": "Promociones · clases de campaña · sin campañas · celular"
   },
   "RW-campana-error.dc.html": {
    "x": 4140,
-   "y": 100668,
+   "y": 112325,
    "w": 1440,
    "h": 900,
    "title": "Promociones · clases de campaña · error de carga · laptop"
   },
   "RW-campana-error-cel.dc.html": {
    "x": 5660,
-   "y": 100668,
+   "y": 112325,
    "w": 390,
    "h": 844,
    "title": "Promociones · clases de campaña · error de carga · celular"
   },
   "RW-campana-panel.dc.html": {
    "x": 6210,
-   "y": 100668,
+   "y": 112325,
    "w": 1440,
    "h": 1100,
    "title": "Promociones · clases de campaña · nueva campaña · laptop"
   },
   "RW-campana-panel-cel.dc.html": {
    "x": 7730,
-   "y": 100668,
+   "y": 112325,
    "w": 390,
    "h": 844,
    "title": "Promociones · clases de campaña · nueva campaña · celular"
   },
   "RW-campana-errores.dc.html": {
    "x": 0,
-   "y": 101968,
+   "y": 113625,
    "w": 1440,
    "h": 1100,
    "title": "Promociones · clases de campaña · nueva · sin nombre · laptop"
   },
   "RW-campana-errores-cel.dc.html": {
    "x": 1520,
-   "y": 101968,
+   "y": 113625,
    "w": 390,
    "h": 844,
    "title": "Promociones · clases de campaña · nueva · sin nombre · celular"
   },
   "RW-campana-clases-fuera.dc.html": {
    "x": 2070,
-   "y": 101968,
+   "y": 113625,
    "w": 1440,
    "h": 1100,
    "title": "Promociones · clases de campaña · nueva · 5 clases · laptop"
   },
   "RW-campana-clases-fuera-cel.dc.html": {
    "x": 3590,
-   "y": 101968,
+   "y": 113625,
    "w": 390,
    "h": 844,
    "title": "Promociones · clases de campaña · nueva · 5 clases · celular"
   },
   "RW-campana-nombre-largo.dc.html": {
    "x": 4140,
-   "y": 101968,
+   "y": 113625,
    "w": 1440,
    "h": 1100,
    "title": "Promociones · clases de campaña · nueva · nombre de más de 80 caracteres  · laptop"
   },
   "RW-campana-nombre-largo-cel.dc.html": {
    "x": 5660,
-   "y": 101968,
+   "y": 113625,
    "w": 390,
    "h": 844,
    "title": "Promociones · clases de campaña · nueva · nombre de más de 80 caracteres  · celular"
   },
   "RW-campana-sin-clientas.dc.html": {
    "x": 6210,
-   "y": 101968,
+   "y": 113625,
    "w": 1440,
    "h": 1100,
    "title": "Promociones · clases de campaña · nueva · ninguna clienta activa · laptop"
   },
   "RW-campana-sin-clientas-cel.dc.html": {
    "x": 7730,
-   "y": 101968,
+   "y": 113625,
    "w": 390,
    "h": 844,
    "title": "Promociones · clases de campaña · nueva · ninguna clienta activa · celular"
   },
   "RW-campana-repetida.dc.html": {
    "x": 0,
-   "y": 103268,
+   "y": 114925,
    "w": 1440,
    "h": 1100,
    "title": "Promociones · clases de campaña · nueva · nombre ya dado · laptop"
   },
   "RW-campana-repetida-cel.dc.html": {
    "x": 1520,
-   "y": 103268,
+   "y": 114925,
    "w": 390,
    "h": 844,
    "title": "Promociones · clases de campaña · nueva · nombre ya dado · celular"
   },
   "RW-campana-fallo.dc.html": {
    "x": 2070,
-   "y": 103268,
+   "y": 114925,
    "w": 1440,
    "h": 1100,
    "title": "Promociones · clases de campaña · nueva · no se pudieron dar las clases · laptop"
   },
   "RW-campana-fallo-cel.dc.html": {
    "x": 3590,
-   "y": 103268,
+   "y": 114925,
    "w": 390,
    "h": 844,
    "title": "Promociones · clases de campaña · nueva · no se pudieron dar las clases · celular"
   },
   "RW-campana-confirmar.dc.html": {
    "x": 4140,
-   "y": 103268,
+   "y": 114925,
    "w": 1440,
    "h": 1100,
    "title": "Promociones · clases de campaña · confirmar campaña · laptop"
   },
   "RW-campana-confirmar-cel.dc.html": {
    "x": 5660,
-   "y": 103268,
+   "y": 114925,
    "w": 390,
    "h": 844,
    "title": "Promociones · clases de campaña · confirmar campaña · celular"
   },
   "RW-campana-dada.dc.html": {
    "x": 6210,
-   "y": 103268,
+   "y": 114925,
    "w": 1440,
    "h": 900,
    "title": "Promociones · clases de campaña · campaña dada · laptop"
   },
   "RW-campana-dada-cel.dc.html": {
    "x": 7730,
-   "y": 103268,
+   "y": 114925,
    "w": 390,
    "h": 844,
    "title": "Promociones · clases de campaña · campaña dada · celular"
   },
   "RW-campana-dada-sin-plan.dc.html": {
    "x": 0,
-   "y": 104568,
+   "y": 116225,
    "w": 1440,
    "h": 900,
    "title": "Promociones · clases de campaña · campaña dada con clientas sin plan · laptop"
   },
   "RW-campana-dada-sin-plan-cel.dc.html": {
    "x": 1520,
-   "y": 104568,
+   "y": 116225,
    "w": 390,
    "h": 844,
    "title": "Promociones · clases de campaña · campaña dada con clientas sin plan · celular"
   },
   "RW-referidos.dc.html": {
    "x": 0,
-   "y": 106168,
+   "y": 117825,
    "w": 1440,
    "h": 900,
    "title": "Promociones · referidos · lista · laptop"
   },
   "RW-referidos-cel.dc.html": {
    "x": 1520,
-   "y": 106168,
+   "y": 117825,
    "w": 390,
    "h": 854,
    "title": "Promociones · referidos · lista · celular"
   },
   "RW-referidos-coordinadora.dc.html": {
    "x": 2070,
-   "y": 106168,
+   "y": 117825,
    "w": 1440,
    "h": 900,
    "title": "Promociones · referidos · coordinadora · laptop"
   },
   "RW-referidos-coordinadora-cel.dc.html": {
    "x": 3590,
-   "y": 106168,
+   "y": 117825,
    "w": 390,
    "h": 854,
    "title": "Promociones · referidos · coordinadora · celular"
   },
   "RW-referidos-vacio.dc.html": {
    "x": 4140,
-   "y": 106168,
+   "y": 117825,
    "w": 1440,
    "h": 900,
    "title": "Promociones · referidos · ninguno · laptop"
   },
   "RW-referidos-vacio-cel.dc.html": {
    "x": 5660,
-   "y": 106168,
+   "y": 117825,
    "w": 390,
    "h": 844,
    "title": "Promociones · referidos · ninguno · celular"
   },
   "RW-referidos-sin-resultados.dc.html": {
    "x": 6210,
-   "y": 106168,
+   "y": 117825,
    "w": 1440,
    "h": 900,
    "title": "Promociones · referidos · búsqueda sin resultados · laptop"
   },
   "RW-referidos-sin-resultados-cel.dc.html": {
    "x": 7730,
-   "y": 106168,
+   "y": 117825,
    "w": 390,
    "h": 844,
    "title": "Promociones · referidos · búsqueda sin resultados · celular"
   },
   "RW-referidos-error.dc.html": {
    "x": 0,
-   "y": 107268,
+   "y": 118925,
    "w": 1440,
    "h": 900,
    "title": "Promociones · referidos · error de carga · laptop"
   },
   "RW-referidos-error-cel.dc.html": {
    "x": 1520,
-   "y": 107268,
+   "y": 118925,
    "w": 390,
    "h": 844,
    "title": "Promociones · referidos · error de carga · celular"
   },
   "RW-comentarios.dc.html": {
    "x": 0,
-   "y": 108868,
+   "y": 120525,
    "w": 1440,
    "h": 903,
    "title": "Comentarios · lista · laptop"
   },
   "RW-comentarios-cel.dc.html": {
    "x": 1520,
-   "y": 108868,
+   "y": 120525,
    "w": 390,
    "h": 1323,
    "title": "Comentarios · lista · celular"
   },
   "RW-comentarios-coordinadora.dc.html": {
    "x": 2070,
-   "y": 108868,
+   "y": 120525,
    "w": 1440,
    "h": 903,
    "title": "Comentarios · coordinadora · laptop"
   },
   "RW-comentarios-coordinadora-cel.dc.html": {
    "x": 3590,
-   "y": 108868,
+   "y": 120525,
    "w": 390,
    "h": 1323,
    "title": "Comentarios · coordinadora · celular"
   },
   "RW-comentarios-pestana.dc.html": {
    "x": 4140,
-   "y": 108868,
+   "y": 120525,
    "w": 1440,
    "h": 903,
    "title": "Comentarios · otra pestaña elegida · laptop"
   },
   "RW-comentarios-pestana-cel.dc.html": {
    "x": 5660,
-   "y": 108868,
+   "y": 120525,
    "w": 390,
    "h": 1361,
    "title": "Comentarios · otra pestaña elegida · celular"
   },
   "RW-comentarios-panel.dc.html": {
    "x": 6210,
-   "y": 108868,
+   "y": 120525,
    "w": 1440,
    "h": 1344,
    "title": "Comentarios · comentario · laptop"
   },
   "RW-comentarios-panel-cel.dc.html": {
    "x": 7730,
-   "y": 108868,
+   "y": 120525,
    "w": 390,
    "h": 974,
    "title": "Comentarios · comentario · celular"
   },
   "RW-comentarios-panel-resuelto.dc.html": {
    "x": 0,
-   "y": 110429,
+   "y": 122086,
    "w": 1440,
    "h": 1344,
    "title": "Comentarios · comentario resuelto con nota · laptop"
   },
   "RW-comentarios-panel-resuelto-cel.dc.html": {
    "x": 1520,
-   "y": 110429,
+   "y": 122086,
    "w": 390,
    "h": 974,
    "title": "Comentarios · comentario resuelto con nota · celular"
   },
   "RW-comentarios-panel-error.dc.html": {
    "x": 2070,
-   "y": 110429,
+   "y": 122086,
    "w": 1440,
    "h": 1400,
    "title": "Comentarios · comentario · no se guardó · laptop"
   },
   "RW-comentarios-panel-error-cel.dc.html": {
    "x": 3590,
-   "y": 110429,
+   "y": 122086,
    "w": 390,
    "h": 1028,
    "title": "Comentarios · comentario · no se guardó · celular"
   },
   "RW-comentarios-panel-ya-no-existe.dc.html": {
    "x": 4140,
-   "y": 110429,
+   "y": 122086,
    "w": 1440,
    "h": 1419,
    "title": "Comentarios · comentario que ya no existe · laptop"
   },
   "RW-comentarios-panel-ya-no-existe-cel.dc.html": {
    "x": 5660,
-   "y": 110429,
+   "y": 122086,
    "w": 390,
    "h": 1047,
    "title": "Comentarios · comentario que ya no existe · celular"
   },
   "RW-comentarios-guardado.dc.html": {
    "x": 6210,
-   "y": 110429,
+   "y": 122086,
    "w": 1440,
    "h": 900,
    "title": "Comentarios · tras guardar · laptop"
   },
   "RW-comentarios-guardado-cel.dc.html": {
    "x": 7730,
-   "y": 110429,
+   "y": 122086,
    "w": 390,
    "h": 844,
    "title": "Comentarios · tras guardar · celular"
   },
   "RW-comentarios-exportar-error.dc.html": {
    "x": 0,
-   "y": 112048,
+   "y": 123705,
    "w": 1440,
    "h": 901,
    "title": "Comentarios · exportar CSV · error · laptop"
   },
   "RW-comentarios-exportar-error-cel.dc.html": {
    "x": 1520,
-   "y": 112048,
+   "y": 123705,
    "w": 390,
    "h": 1340,
    "title": "Comentarios · exportar CSV · error · celular"
   },
   "RW-comentarios-vacio.dc.html": {
    "x": 2070,
-   "y": 112048,
+   "y": 123705,
    "w": 1440,
    "h": 900,
    "title": "Comentarios · sin comentarios · laptop"
   },
   "RW-comentarios-vacio-cel.dc.html": {
    "x": 3590,
-   "y": 112048,
+   "y": 123705,
    "w": 390,
    "h": 844,
    "title": "Comentarios · sin comentarios · celular"
   },
   "RW-comentarios-filtro-vacio.dc.html": {
    "x": 4140,
-   "y": 112048,
+   "y": 123705,
    "w": 1440,
    "h": 900,
    "title": "Comentarios · filtro sin comentarios · laptop"
   },
   "RW-comentarios-filtro-vacio-cel.dc.html": {
    "x": 5660,
-   "y": 112048,
+   "y": 123705,
    "w": 390,
    "h": 852,
    "title": "Comentarios · filtro sin comentarios · celular"
   },
   "RW-comentarios-error.dc.html": {
    "x": 6210,
-   "y": 112048,
+   "y": 123705,
    "w": 1440,
    "h": 900,
    "title": "Comentarios · error de carga · laptop"
   },
   "RW-comentarios-error-cel.dc.html": {
    "x": 7730,
-   "y": 112048,
+   "y": 123705,
    "w": 390,
    "h": 844,
    "title": "Comentarios · error de carga · celular"
   },
   "RW-pagos.dc.html": {
    "x": 0,
-   "y": 114088,
+   "y": 125745,
    "w": 1440,
    "h": 900,
    "title": "Pagos · por revisar · laptop"
   },
   "RW-pagos-cel.dc.html": {
    "x": 1520,
-   "y": 114088,
+   "y": 125745,
    "w": 390,
    "h": 844,
    "title": "Pagos · por revisar · celular"
   },
   "RW-pagos-al-dia.dc.html": {
    "x": 2070,
-   "y": 114088,
+   "y": 125745,
    "w": 1440,
    "h": 900,
    "title": "Pagos · por revisar vacío · laptop"
   },
   "RW-pagos-al-dia-cel.dc.html": {
    "x": 3590,
-   "y": 114088,
+   "y": 125745,
    "w": 390,
    "h": 844,
    "title": "Pagos · por revisar vacío · celular"
   },
   "RW-pagos-cargando.dc.html": {
    "x": 4140,
-   "y": 114088,
+   "y": 125745,
    "w": 1440,
    "h": 900,
    "title": "Pagos · cargando · laptop"
   },
   "RW-pagos-cargando-cel.dc.html": {
    "x": 5660,
-   "y": 114088,
+   "y": 125745,
    "w": 390,
    "h": 844,
    "title": "Pagos · cargando · celular"
   },
   "RW-pagos-revisar.dc.html": {
    "x": 6210,
-   "y": 114088,
+   "y": 125745,
    "w": 1440,
    "h": 1074,
    "title": "Pagos · revisar pago · laptop"
   },
   "RW-pagos-revisar-cel.dc.html": {
    "x": 7730,
-   "y": 114088,
+   "y": 125745,
    "w": 390,
    "h": 961,
    "title": "Pagos · revisar pago · celular"
   },
   "RW-pagos-revisar-cargando.dc.html": {
    "x": 0,
-   "y": 115362,
+   "y": 127019,
    "w": 1440,
    "h": 900,
    "title": "Pagos · revisar · panel cargando · laptop"
   },
   "RW-pagos-revisar-cargando-cel.dc.html": {
    "x": 1520,
-   "y": 115362,
+   "y": 127019,
    "w": 390,
    "h": 844,
    "title": "Pagos · revisar · panel cargando · celular"
   },
   "RW-pagos-revisar-no-existe.dc.html": {
    "x": 2070,
-   "y": 115362,
+   "y": 127019,
    "w": 1440,
    "h": 900,
    "title": "Pagos · revisar · el pago ya no existe · laptop"
   },
   "RW-pagos-revisar-no-existe-cel.dc.html": {
    "x": 3590,
-   "y": 115362,
+   "y": 127019,
    "w": 390,
    "h": 844,
    "title": "Pagos · revisar · el pago ya no existe · celular"
   },
   "RW-pagos-revisar-decidido.dc.html": {
    "x": 4140,
-   "y": 115362,
+   "y": 127019,
    "w": 1440,
    "h": 1120,
    "title": "Pagos · revisar · otra persona ya lo decidió · laptop"
   },
   "RW-pagos-revisar-decidido-cel.dc.html": {
    "x": 5660,
-   "y": 115362,
+   "y": 127019,
    "w": 390,
    "h": 920,
    "title": "Pagos · revisar · otra persona ya lo decidió · celular"
   },
   "RW-pagos-revisar-rechazo.dc.html": {
    "x": 6210,
-   "y": 115362,
+   "y": 127019,
    "w": 1440,
    "h": 1168,
    "title": "Pagos · revisar · rechazo al confirmar · laptop"
   },
   "RW-pagos-revisar-rechazo-cel.dc.html": {
    "x": 7730,
-   "y": 115362,
+   "y": 127019,
    "w": 390,
    "h": 1054,
    "title": "Pagos · revisar · rechazo al confirmar · celular"
   },
   "RW-pagos-revisar-ya-no-existe.dc.html": {
    "x": 0,
-   "y": 116730,
+   "y": 128387,
    "w": 1440,
    "h": 1149,
    "title": "Pagos · revisar · ya no existe al confirmar · laptop"
   },
   "RW-pagos-revisar-ya-no-existe-cel.dc.html": {
    "x": 1520,
-   "y": 116730,
+   "y": 128387,
    "w": 390,
    "h": 1035,
    "title": "Pagos · revisar · ya no existe al confirmar · celular"
   },
   "RW-pagos-revisar-siguiente.dc.html": {
    "x": 2070,
-   "y": 116730,
+   "y": 128387,
    "w": 1440,
    "h": 1133,
    "title": "Pagos · revisar · plan siguiente · laptop"
   },
   "RW-pagos-revisar-siguiente-cel.dc.html": {
    "x": 3590,
-   "y": 116730,
+   "y": 128387,
    "w": 390,
    "h": 1019,
    "title": "Pagos · revisar · plan siguiente · celular"
   },
   "RW-pagos-revisar-sin-factura.dc.html": {
    "x": 4140,
-   "y": 116730,
+   "y": 128387,
    "w": 1440,
    "h": 973,
    "title": "Pagos · revisar · sin datos de factura · laptop"
   },
   "RW-pagos-revisar-sin-factura-cel.dc.html": {
    "x": 5660,
-   "y": 116730,
+   "y": 128387,
    "w": 390,
    "h": 844,
    "title": "Pagos · revisar · sin datos de factura · celular"
   },
   "RW-pagos-revisar-sin-comprobante.dc.html": {
    "x": 6210,
-   "y": 116730,
+   "y": 128387,
    "w": 1440,
    "h": 1011,
    "title": "Pagos · revisar · comprobante que no se pudo mostrar · laptop"
   },
   "RW-pagos-revisar-sin-comprobante-cel.dc.html": {
    "x": 7730,
-   "y": 116730,
+   "y": 128387,
    "w": 390,
    "h": 899,
    "title": "Pagos · revisar · comprobante que no se pudo mostrar · celular"
   },
   "RW-pagos-confirmar.dc.html": {
    "x": 0,
-   "y": 118079,
+   "y": 129736,
    "w": 1440,
    "h": 900,
    "title": "Pagos · confirmar pago · laptop"
   },
   "RW-pagos-confirmar-cel.dc.html": {
    "x": 1520,
-   "y": 118079,
+   "y": 129736,
    "w": 390,
    "h": 844,
    "title": "Pagos · confirmar pago · celular"
   },
   "RW-pagos-rechazar.dc.html": {
    "x": 2070,
-   "y": 118079,
+   "y": 129736,
    "w": 1440,
    "h": 1002,
    "title": "Pagos · rechazar · motivo · laptop"
   },
   "RW-pagos-rechazar-cel.dc.html": {
    "x": 3590,
-   "y": 118079,
+   "y": 129736,
    "w": 390,
    "h": 844,
    "title": "Pagos · rechazar · motivo · celular"
   },
   "RW-pagos-rechazar-error.dc.html": {
    "x": 4140,
-   "y": 118079,
+   "y": 129736,
    "w": 1440,
    "h": 1057,
    "title": "Pagos · rechazar · sin motivo · laptop"
   },
   "RW-pagos-rechazar-error-cel.dc.html": {
    "x": 5660,
-   "y": 118079,
+   "y": 129736,
    "w": 390,
    "h": 868,
    "title": "Pagos · rechazar · sin motivo · celular"
   },
   "RW-pagos-rechazar-largo.dc.html": {
    "x": 6210,
-   "y": 118079,
+   "y": 129736,
    "w": 1440,
    "h": 1074,
    "title": "Pagos · rechazar · motivo demasiado largo · laptop"
   },
   "RW-pagos-rechazar-largo-cel.dc.html": {
    "x": 7730,
-   "y": 118079,
+   "y": 129736,
    "w": 390,
    "h": 886,
    "title": "Pagos · rechazar · motivo demasiado largo · celular"
   },
   "RW-pagos-comprobante.dc.html": {
    "x": 0,
-   "y": 119353,
+   "y": 131010,
    "w": 1440,
    "h": 900,
    "title": "Pagos · comprobante ampliado · laptop"
   },
   "RW-pagos-comprobante-cel.dc.html": {
    "x": 1520,
-   "y": 119353,
+   "y": 131010,
    "w": 390,
    "h": 844,
    "title": "Pagos · comprobante ampliado · celular"
   },
   "RW-pagos-confirmado.dc.html": {
    "x": 2070,
-   "y": 119353,
+   "y": 131010,
    "w": 1440,
    "h": 900,
    "title": "Pagos · aviso tras confirmar · laptop"
   },
   "RW-pagos-confirmado-cel.dc.html": {
    "x": 3590,
-   "y": 119353,
+   "y": 131010,
    "w": 390,
    "h": 844,
    "title": "Pagos · aviso tras confirmar · celular"
   },
   "RW-pagos-rechazado.dc.html": {
    "x": 4140,
-   "y": 119353,
+   "y": 131010,
    "w": 1440,
    "h": 900,
    "title": "Pagos · aviso tras rechazar · laptop"
   },
   "RW-pagos-rechazado-cel.dc.html": {
    "x": 5660,
-   "y": 119353,
+   "y": 131010,
    "w": 390,
    "h": 844,
    "title": "Pagos · aviso tras rechazar · celular"
   },
   "RW-pagos-todos.dc.html": {
    "x": 6210,
-   "y": 119353,
+   "y": 131010,
    "w": 1440,
    "h": 1021,
    "title": "Pagos · todos · laptop"
   },
   "RW-pagos-todos-cel.dc.html": {
    "x": 7730,
-   "y": 119353,
+   "y": 131010,
    "w": 390,
    "h": 1232,
    "title": "Pagos · todos · celular"
   },
   "RW-pagos-error.dc.html": {
    "x": 0,
-   "y": 120785,
+   "y": 132442,
    "w": 1440,
    "h": 900,
    "title": "Pagos · error al cargar · laptop"
   },
   "RW-pagos-error-cel.dc.html": {
    "x": 1520,
-   "y": 120785,
+   "y": 132442,
    "w": 390,
    "h": 844,
    "title": "Pagos · error al cargar · celular"
   },
   "RW-pagos-sin-resultados.dc.html": {
    "x": 2070,
-   "y": 120785,
+   "y": 132442,
    "w": 1440,
    "h": 900,
    "title": "Pagos · búsqueda sin resultados · laptop"
   },
   "RW-pagos-sin-resultados-cel.dc.html": {
    "x": 3590,
-   "y": 120785,
+   "y": 132442,
    "w": 390,
    "h": 844,
    "title": "Pagos · búsqueda sin resultados · celular"
   },
   "RW-pagos-factura-vacio.dc.html": {
    "x": 4140,
-   "y": 120785,
+   "y": 132442,
    "w": 1440,
    "h": 900,
    "title": "Pagos · factura por subir vacío · laptop"
   },
   "RW-pagos-factura-vacio-cel.dc.html": {
    "x": 5660,
-   "y": 120785,
+   "y": 132442,
    "w": 390,
    "h": 844,
    "title": "Pagos · factura por subir vacío · celular"
   },
   "RW-pagos-filtro-vacio.dc.html": {
    "x": 6210,
-   "y": 120785,
+   "y": 132442,
    "w": 1440,
    "h": 900,
    "title": "Pagos · filtro sin pagos · laptop"
   },
   "RW-pagos-filtro-vacio-cel.dc.html": {
    "x": 7730,
-   "y": 120785,
+   "y": 132442,
    "w": 390,
    "h": 844,
    "title": "Pagos · filtro sin pagos · celular"
   },
   "RW-pagos-exportar-error.dc.html": {
    "x": 0,
-   "y": 121885,
+   "y": 133542,
    "w": 1440,
    "h": 1083,
    "title": "Pagos · error al exportar · laptop"
   },
   "RW-pagos-exportar-error-cel.dc.html": {
    "x": 1520,
-   "y": 121885,
+   "y": 133542,
    "w": 390,
    "h": 1305,
    "title": "Pagos · error al exportar · celular"
   },
   "RW-pagos-menu.dc.html": {
    "x": 2070,
-   "y": 121885,
+   "y": 133542,
    "w": 1440,
    "h": 900,
    "title": "Pagos · menú de una venta · laptop"
   },
   "RW-pagos-menu-revisar.dc.html": {
    "x": 3590,
-   "y": 121885,
+   "y": 133542,
    "w": 1440,
    "h": 900,
    "title": "Pagos · menú de una venta por revisar · laptop"
   },
   "RW-pagos-anular.dc.html": {
    "x": 5110,
-   "y": 121885,
+   "y": 133542,
    "w": 1440,
    "h": 900,
    "title": "Pagos · anular venta · laptop"
   },
   "RW-pagos-anular-cel.dc.html": {
    "x": 6630,
-   "y": 121885,
+   "y": 133542,
    "w": 390,
    "h": 844,
    "title": "Pagos · anular venta · celular"
   },
   "RW-pagos-anular-rechazo.dc.html": {
    "x": 7180,
-   "y": 121885,
+   "y": 133542,
    "w": 1440,
    "h": 900,
    "title": "Pagos · anular · rechazo en el diálogo · laptop"
   },
   "RW-pagos-anular-rechazo-cel.dc.html": {
    "x": 8700,
-   "y": 121885,
+   "y": 133542,
    "w": 390,
    "h": 844,
    "title": "Pagos · anular · rechazo en el diálogo · celular"
   },
   "RW-pagos-factura.dc.html": {
    "x": 0,
-   "y": 123390,
+   "y": 135047,
    "w": 1440,
    "h": 1048,
    "title": "Pagos · factura emitida · laptop"
   },
   "RW-pagos-factura-cel.dc.html": {
    "x": 1520,
-   "y": 123390,
+   "y": 135047,
    "w": 390,
    "h": 844,
    "title": "Pagos · factura emitida · celular"
   },
   "RW-pagos-factura-subir.dc.html": {
    "x": 2070,
-   "y": 123390,
+   "y": 135047,
    "w": 1440,
    "h": 1096,
    "title": "Pagos · factura por emitir · subir · laptop"
   },
   "RW-pagos-factura-subir-cel.dc.html": {
    "x": 3590,
-   "y": 123390,
+   "y": 135047,
    "w": 390,
    "h": 844,
    "title": "Pagos · factura por emitir · subir · celular"
   },
   "RW-pagos-factura-quitar.dc.html": {
    "x": 4140,
-   "y": 123390,
+   "y": 135047,
    "w": 1440,
    "h": 900,
    "title": "Pagos · quitar factura · laptop"
   },
   "RW-pagos-factura-quitar-cel.dc.html": {
    "x": 5660,
-   "y": 123390,
+   "y": 135047,
    "w": 390,
    "h": 844,
    "title": "Pagos · quitar factura · celular"
   },
   "RW-pagos-factura-cargando.dc.html": {
    "x": 6210,
-   "y": 123390,
+   "y": 135047,
    "w": 1440,
    "h": 1048,
    "title": "Pagos · factura · panel cargando · laptop"
   },
   "RW-pagos-factura-cargando-cel.dc.html": {
    "x": 7730,
-   "y": 123390,
+   "y": 135047,
    "w": 390,
    "h": 844,
    "title": "Pagos · factura · panel cargando · celular"
   },
   "RW-pagos-factura-no-pidio.dc.html": {
    "x": 0,
-   "y": 124686,
+   "y": 136343,
    "w": 1440,
    "h": 1047,
    "title": "Pagos · factura · la clienta no la pidió · laptop"
   },
   "RW-pagos-factura-no-pidio-cel.dc.html": {
    "x": 1520,
-   "y": 124686,
+   "y": 136343,
    "w": 390,
    "h": 844,
    "title": "Pagos · factura · la clienta no la pidió · celular"
   },
   "RW-pagos-factura-anulado.dc.html": {
    "x": 2070,
-   "y": 124686,
+   "y": 136343,
    "w": 1440,
    "h": 1047,
    "title": "Pagos · factura · pago anulado · laptop"
   },
   "RW-pagos-factura-anulado-cel.dc.html": {
    "x": 3590,
-   "y": 124686,
+   "y": 136343,
    "w": 390,
    "h": 844,
    "title": "Pagos · factura · pago anulado · celular"
   },
   "RW-pagos-factura-anulada-emitida.dc.html": {
    "x": 4140,
-   "y": 124686,
+   "y": 136343,
    "w": 1440,
    "h": 1066,
    "title": "Pagos · factura · venta anulada con factura · laptop"
   },
   "RW-pagos-factura-anulada-emitida-cel.dc.html": {
    "x": 5660,
-   "y": 124686,
+   "y": 136343,
    "w": 390,
    "h": 844,
    "title": "Pagos · factura · venta anulada con factura · celular"
   },
   "RW-pagos-factura-sin-archivo.dc.html": {
    "x": 6210,
-   "y": 124686,
+   "y": 136343,
    "w": 1440,
    "h": 1048,
    "title": "Pagos · factura · emitida sin archivo · laptop"
   },
   "RW-pagos-factura-sin-archivo-cel.dc.html": {
    "x": 7730,
-   "y": 124686,
+   "y": 136343,
    "w": 390,
    "h": 844,
    "title": "Pagos · factura · emitida sin archivo · celular"
   },
   "RW-pagos-factura-subiendo.dc.html": {
    "x": 0,
-   "y": 125952,
+   "y": 137609,
    "w": 1440,
    "h": 1047,
    "title": "Pagos · factura · subiendo · laptop"
   },
   "RW-pagos-factura-subiendo-cel.dc.html": {
    "x": 1520,
-   "y": 125952,
+   "y": 137609,
    "w": 390,
    "h": 844,
    "title": "Pagos · factura · subiendo · celular"
   },
   "RW-pagos-factura-invalida.dc.html": {
    "x": 2070,
-   "y": 125952,
+   "y": 137609,
    "w": 1440,
    "h": 1119,
    "title": "Pagos · factura · archivo no válido · laptop"
   },
   "RW-pagos-factura-invalida-cel.dc.html": {
    "x": 3590,
-   "y": 125952,
+   "y": 137609,
    "w": 390,
    "h": 851,
    "title": "Pagos · factura · archivo no válido · celular"
   },
   "RW-pagos-factura-conflicto.dc.html": {
    "x": 4140,
-   "y": 125952,
+   "y": 137609,
    "w": 1440,
    "h": 1099,
    "title": "Pagos · factura · conflicto al subir · laptop"
   },
   "RW-pagos-factura-conflicto-cel.dc.html": {
    "x": 5660,
-   "y": 125952,
+   "y": 137609,
    "w": 390,
    "h": 844,
    "title": "Pagos · factura · conflicto al subir · celular"
   },
   "RW-pagos-factura-reemplazar.dc.html": {
    "x": 6210,
-   "y": 125952,
+   "y": 137609,
    "w": 1440,
    "h": 1098,
    "title": "Pagos · factura · reemplazar · laptop"
   },
   "RW-pagos-factura-reemplazar-cel.dc.html": {
    "x": 7730,
-   "y": 125952,
+   "y": 137609,
    "w": 390,
    "h": 844,
    "title": "Pagos · factura · reemplazar · celular"
   },
   "RW-pagos-factura-quitar-error.dc.html": {
    "x": 0,
-   "y": 127271,
+   "y": 138928,
    "w": 1440,
    "h": 1066,
    "title": "Pagos · factura · error al quitar · laptop"
   },
   "RW-pagos-factura-quitar-error-cel.dc.html": {
    "x": 1520,
-   "y": 127271,
+   "y": 138928,
    "w": 390,
    "h": 858,
    "title": "Pagos · factura · error al quitar · celular"
   },
   "RW-pagos-revisar-comprobante-no-disponible.dc.html": {
    "x": 2070,
-   "y": 127271,
+   "y": 138928,
    "w": 1440,
    "h": 961,
    "title": "Pagos · revisar · comprobante que ya no está · laptop"
   },
   "RW-pagos-revisar-comprobante-no-disponible-cel.dc.html": {
    "x": 3590,
-   "y": 127271,
+   "y": 138928,
    "w": 390,
    "h": 849,
    "title": "Pagos · revisar · comprobante que ya no está · celular"
   },
   "RW-pagos-menu-cel.dc.html": {
    "x": 4140,
-   "y": 127271,
+   "y": 138928,
    "w": 390,
    "h": 844,
    "title": "Pagos · menú de una venta · celular"
   },
   "RW-caja.dc.html": {
    "x": 0,
-   "y": 129037,
+   "y": 140694,
    "w": 1440,
    "h": 900,
    "title": "Caja · mes con un día sin cierre · laptop"
   },
   "RW-caja-cel.dc.html": {
    "x": 1520,
-   "y": 129037,
+   "y": 140694,
    "w": 390,
    "h": 863,
    "title": "Caja · mes con un día sin cierre · celular"
   },
   "RW-caja-ajustada.dc.html": {
    "x": 2070,
-   "y": 129037,
+   "y": 140694,
    "w": 1440,
    "h": 900,
    "title": "Caja · día con ventas anuladas y ajustado después del cierre · laptop"
   },
   "RW-caja-ajustada-cel.dc.html": {
    "x": 3590,
-   "y": 129037,
+   "y": 140694,
    "w": 390,
    "h": 1056,
    "title": "Caja · día con ventas anuladas y ajustado después del cierre · celular"
   },
   "RW-caja-vacia.dc.html": {
    "x": 4140,
-   "y": 129037,
+   "y": 140694,
    "w": 1440,
    "h": 900,
    "title": "Caja · mes sin ventas · laptop"
   },
   "RW-caja-vacia-cel.dc.html": {
    "x": 5660,
-   "y": 129037,
+   "y": 140694,
    "w": 390,
    "h": 844,
    "title": "Caja · mes sin ventas · celular"
   },
   "RW-caja-cargando.dc.html": {
    "x": 6210,
-   "y": 129037,
+   "y": 140694,
    "w": 1440,
    "h": 900,
    "title": "Caja · cargando · laptop"
   },
   "RW-caja-cargando-cel.dc.html": {
    "x": 7730,
-   "y": 129037,
+   "y": 140694,
    "w": 390,
    "h": 844,
    "title": "Caja · cargando · celular"
   },
   "RW-caja-error.dc.html": {
    "x": 0,
-   "y": 130293,
+   "y": 141950,
    "w": 1440,
    "h": 900,
    "title": "Caja · error al cargar · laptop"
   },
   "RW-caja-error-cel.dc.html": {
    "x": 1520,
-   "y": 130293,
+   "y": 141950,
    "w": 390,
    "h": 844,
    "title": "Caja · error al cargar · celular"
   },
   "RW-caja-sin-sucursales.dc.html": {
    "x": 2070,
-   "y": 130293,
+   "y": 141950,
    "w": 1440,
    "h": 900,
    "title": "Caja · sin sucursales activas · laptop"
   },
   "RW-caja-sin-sucursales-cel.dc.html": {
    "x": 3590,
-   "y": 130293,
+   "y": 141950,
    "w": 390,
    "h": 844,
    "title": "Caja · sin sucursales activas · celular"
   },
   "RW-sueldos-personal.dc.html": {
    "x": 0,
-   "y": 131893,
+   "y": 143550,
    "w": 1440,
    "h": 1183,
    "title": "Sueldos · personal del mes · laptop"
   },
   "RW-sueldos-personal-cel.dc.html": {
    "x": 1520,
-   "y": 131893,
+   "y": 143550,
    "w": 390,
    "h": 1934,
    "title": "Sueldos · personal del mes · celular"
   },
   "RW-sueldos-personal-sin-comprobante.dc.html": {
    "x": 2070,
-   "y": 131893,
+   "y": 143550,
    "w": 1440,
    "h": 1183,
    "title": "Sueldos · fila pagada sin comprobante · laptop"
   },
   "RW-sueldos-personal-sin-comprobante-cel.dc.html": {
    "x": 3590,
-   "y": 131893,
+   "y": 143550,
    "w": 390,
    "h": 1934,
    "title": "Sueldos · fila pagada sin comprobante · celular"
   },
   "RW-sueldos-personal-nutricionista.dc.html": {
    "x": 4140,
-   "y": 131893,
+   "y": 143550,
    "w": 1440,
    "h": 1539,
    "title": "Sueldos · pagar a la nutricionista · laptop"
   },
   "RW-sueldos-personal-nutricionista-cel.dc.html": {
    "x": 5660,
-   "y": 131893,
+   "y": 143550,
    "w": 390,
    "h": 1000,
    "title": "Sueldos · pagar a la nutricionista · celular"
   },
   "RW-sueldos-pagar-avisar.dc.html": {
    "x": 6210,
-   "y": 131893,
+   "y": 143550,
    "w": 1440,
    "h": 1539,
    "title": "Sueldos · pagar · avisar que el QR tiene un problema · laptop"
   },
   "RW-sueldos-pagar-avisar-cel.dc.html": {
    "x": 7730,
-   "y": 131893,
+   "y": 143550,
    "w": 390,
    "h": 1335,
    "title": "Sueldos · pagar · avisar que el QR tiene un problema · celular"
   },
   "RW-sueldos-pagar-avisar-error.dc.html": {
    "x": 0,
-   "y": 134027,
+   "y": 145684,
    "w": 1440,
    "h": 1555,
    "title": "Sueldos · pagar · error al avisar · laptop"
   },
   "RW-sueldos-pagar-avisar-error-cel.dc.html": {
    "x": 1520,
-   "y": 134027,
+   "y": 145684,
    "w": 390,
    "h": 1387,
    "title": "Sueldos · pagar · error al avisar · celular"
   },
   "RW-sueldos-pagar-qr-cargando.dc.html": {
    "x": 2070,
-   "y": 134027,
+   "y": 145684,
    "w": 1440,
    "h": 1539,
    "title": "Sueldos · pagar · QR cargando · laptop"
   },
   "RW-sueldos-pagar-qr-cargando-cel.dc.html": {
    "x": 3590,
-   "y": 134027,
+   "y": 145684,
    "w": 390,
    "h": 920,
    "title": "Sueldos · pagar · QR cargando · celular"
   },
   "RW-sueldos-pagar-qr-error.dc.html": {
    "x": 4140,
-   "y": 134027,
+   "y": 145684,
    "w": 1440,
    "h": 1539,
    "title": "Sueldos · pagar · QR que no cargó · laptop"
   },
   "RW-sueldos-pagar-qr-error-cel.dc.html": {
    "x": 5660,
-   "y": 134027,
+   "y": 145684,
    "w": 390,
    "h": 844,
    "title": "Sueldos · pagar · QR que no cargó · celular"
   },
   "RW-sueldos-pagar-errores.dc.html": {
    "x": 6210,
-   "y": 134027,
+   "y": 145684,
    "w": 1440,
    "h": 1539,
    "title": "Sueldos · pagar · errores de validación · laptop"
   },
   "RW-sueldos-pagar-errores-cel.dc.html": {
    "x": 7730,
-   "y": 134027,
+   "y": 145684,
    "w": 390,
    "h": 1000,
    "title": "Sueldos · pagar · errores de validación · celular"
   },
   "RW-sueldos-pagar-rechazo.dc.html": {
    "x": 0,
-   "y": 135782,
+   "y": 147439,
    "w": 1440,
    "h": 1539,
    "title": "Sueldos · pagar · rechazo del servidor · laptop"
   },
   "RW-sueldos-pagar-rechazo-cel.dc.html": {
    "x": 1520,
-   "y": 135782,
+   "y": 147439,
    "w": 390,
    "h": 1238,
    "title": "Sueldos · pagar · rechazo del servidor · celular"
   },
   "RW-sueldos-pagar-generico.dc.html": {
    "x": 2070,
-   "y": 135782,
+   "y": 147439,
    "w": 1440,
    "h": 1539,
    "title": "Sueldos · pagar · rechazos genéricos · laptop"
   },
   "RW-sueldos-pagar-generico-cel.dc.html": {
    "x": 3590,
-   "y": 135782,
+   "y": 147439,
    "w": 390,
    "h": 1053,
    "title": "Sueldos · pagar · rechazos genéricos · celular"
   },
   "RW-sueldos-pagar-subiendo.dc.html": {
    "x": 4140,
-   "y": 135782,
+   "y": 147439,
    "w": 1440,
    "h": 1539,
    "title": "Sueldos · pagar · comprobante subiéndose · laptop"
   },
   "RW-sueldos-pagar-subiendo-cel.dc.html": {
    "x": 5660,
-   "y": 135782,
+   "y": 147439,
    "w": 390,
    "h": 970,
    "title": "Sueldos · pagar · comprobante subiéndose · celular"
   },
   "RW-sueldos-pagar-comprobante-error.dc.html": {
    "x": 6210,
-   "y": 135782,
+   "y": 147439,
    "w": 1440,
    "h": 1539,
    "title": "Sueldos · pagar · comprobante que no se subió · laptop"
   },
   "RW-sueldos-pagar-comprobante-error-cel.dc.html": {
    "x": 7730,
-   "y": 135782,
+   "y": 147439,
    "w": 390,
    "h": 1011,
    "title": "Sueldos · pagar · comprobante que no se subió · celular"
   },
   "RW-sueldos-personal-pagado.dc.html": {
    "x": 0,
-   "y": 137521,
+   "y": 149178,
    "w": 1440,
    "h": 900,
    "title": "Sueldos · después de pagar · laptop"
   },
   "RW-sueldos-personal-pagado-cel.dc.html": {
    "x": 1520,
-   "y": 137521,
+   "y": 149178,
    "w": 390,
    "h": 844,
    "title": "Sueldos · después de pagar · celular"
   },
   "RW-sueldos-cargando.dc.html": {
    "x": 2070,
-   "y": 137521,
+   "y": 149178,
    "w": 1440,
    "h": 900,
    "title": "Sueldos · cargando · laptop"
   },
   "RW-sueldos-cargando-cel.dc.html": {
    "x": 3590,
-   "y": 137521,
+   "y": 149178,
    "w": 390,
    "h": 1133,
    "title": "Sueldos · cargando · celular"
   },
   "RW-sueldos-error.dc.html": {
    "x": 4140,
-   "y": 137521,
+   "y": 149178,
    "w": 1440,
    "h": 900,
    "title": "Sueldos · error al cargar · laptop"
   },
   "RW-sueldos-error-cel.dc.html": {
    "x": 5660,
-   "y": 137521,
+   "y": 149178,
    "w": 390,
    "h": 844,
    "title": "Sueldos · error al cargar · celular"
   },
   "RW-sueldos-mes-vacio.dc.html": {
    "x": 6210,
-   "y": 137521,
+   "y": 149178,
    "w": 1440,
    "h": 900,
    "title": "Sueldos · mes sin nadie · laptop"
   },
   "RW-sueldos-mes-vacio-cel.dc.html": {
    "x": 7730,
-   "y": 137521,
+   "y": 149178,
    "w": 390,
    "h": 844,
    "title": "Sueldos · mes sin nadie · celular"
   },
   "RW-sueldos-comprobante.dc.html": {
    "x": 0,
-   "y": 138854,
+   "y": 150511,
    "w": 1440,
    "h": 900,
    "title": "Sueldos · comprobante del sueldo · laptop"
   },
   "RW-sueldos-comprobante-cel.dc.html": {
    "x": 1520,
-   "y": 138854,
+   "y": 150511,
    "w": 390,
    "h": 844,
    "title": "Sueldos · comprobante del sueldo · celular"
   },
   "RW-sueldos-listos.dc.html": {
    "x": 2070,
-   "y": 138854,
+   "y": 150511,
    "w": 1440,
    "h": 900,
    "title": "Sueldos · otro período · uno para aprobar · laptop"
   },
   "RW-sueldos-listos-cel.dc.html": {
    "x": 3590,
-   "y": 138854,
+   "y": 150511,
    "w": 390,
    "h": 1188,
    "title": "Sueldos · otro período · uno para aprobar · celular"
   },
   "RW-sueldos-lineas.dc.html": {
    "x": 4140,
-   "y": 138854,
+   "y": 150511,
    "w": 1440,
    "h": 1031,
    "title": "Sueldos · otro período · líneas abiertas · laptop"
   },
   "RW-sueldos-lineas-cel.dc.html": {
    "x": 5660,
-   "y": 138854,
+   "y": 150511,
    "w": 390,
    "h": 1240,
    "title": "Sueldos · otro período · líneas abiertas · celular"
   },
   "RW-sueldos-aprobar.dc.html": {
    "x": 6210,
-   "y": 138854,
+   "y": 150511,
    "w": 1440,
    "h": 900,
    "title": "Sueldos · otro período · aprobar con comprobante · laptop"
   },
   "RW-sueldos-aprobar-cel.dc.html": {
    "x": 7730,
-   "y": 138854,
+   "y": 150511,
    "w": 390,
    "h": 844,
    "title": "Sueldos · otro período · aprobar con comprobante · celular"
   },
   "RW-sueldos-aprobar-sin-comprobante.dc.html": {
    "x": 0,
-   "y": 140294,
+   "y": 151951,
    "w": 1440,
    "h": 900,
    "title": "Sueldos · otro período · aprobar sin comprobante · laptop"
   },
   "RW-sueldos-aprobar-sin-comprobante-cel.dc.html": {
    "x": 1520,
-   "y": 140294,
+   "y": 151951,
    "w": 390,
    "h": 844,
    "title": "Sueldos · otro período · aprobar sin comprobante · celular"
   },
   "RW-sueldos-aprobar-rechazo.dc.html": {
    "x": 2070,
-   "y": 140294,
+   "y": 151951,
    "w": 1440,
    "h": 900,
    "title": "Sueldos · otro período · aprobar · rechazo en el diálogo · laptop"
   },
   "RW-sueldos-aprobar-rechazo-cel.dc.html": {
    "x": 3590,
-   "y": 140294,
+   "y": 151951,
    "w": 390,
    "h": 844,
    "title": "Sueldos · otro período · aprobar · rechazo en el diálogo · celular"
   },
   "RW-sueldos-aprobado.dc.html": {
    "x": 4140,
-   "y": 140294,
+   "y": 151951,
    "w": 1440,
    "h": 900,
    "title": "Sueldos · otro período · después de aprobar · laptop"
   },
   "RW-sueldos-aprobado-cel.dc.html": {
    "x": 5660,
-   "y": 140294,
+   "y": 151951,
    "w": 390,
    "h": 844,
    "title": "Sueldos · otro período · después de aprobar · celular"
   },
   "RW-sueldos-otro-periodo.dc.html": {
    "x": 6210,
-   "y": 140294,
+   "y": 151951,
    "w": 1440,
    "h": 900,
    "title": "Sueldos · otro período · todo aprobado · laptop"
   },
   "RW-sueldos-otro-periodo-cel.dc.html": {
    "x": 7730,
-   "y": 140294,
+   "y": 151951,
    "w": 390,
    "h": 844,
    "title": "Sueldos · otro período · todo aprobado · celular"
   },
   "RW-sueldos-hasta-hoy.dc.html": {
    "x": 0,
-   "y": 141394,
+   "y": 153051,
    "w": 1440,
    "h": 900,
    "title": "Sueldos · otro período · tarjeta que todavía no se puede aprobar · laptop"
   },
   "RW-sueldos-hasta-hoy-cel.dc.html": {
    "x": 1520,
-   "y": 141394,
+   "y": 153051,
    "w": 390,
    "h": 1205,
    "title": "Sueldos · otro período · tarjeta que todavía no se puede aprobar · celular"
   },
   "RW-sueldos-periodo-cargando.dc.html": {
    "x": 2070,
-   "y": 141394,
+   "y": 153051,
    "w": 1440,
    "h": 900,
    "title": "Sueldos · otro período · cargando · laptop"
   },
   "RW-sueldos-periodo-cargando-cel.dc.html": {
    "x": 3590,
-   "y": 141394,
+   "y": 153051,
    "w": 390,
    "h": 844,
    "title": "Sueldos · otro período · cargando · celular"
   },
   "RW-sueldos-periodo-error.dc.html": {
    "x": 4140,
-   "y": 141394,
+   "y": 153051,
    "w": 1440,
    "h": 900,
    "title": "Sueldos · otro período · error al cargar · laptop"
   },
   "RW-sueldos-periodo-error-cel.dc.html": {
    "x": 5660,
-   "y": 141394,
+   "y": 153051,
    "w": 390,
    "h": 844,
    "title": "Sueldos · otro período · error al cargar · celular"
   },
   "RW-sueldos-periodo-vacio.dc.html": {
    "x": 6210,
-   "y": 141394,
+   "y": 153051,
    "w": 1440,
    "h": 900,
    "title": "Sueldos · otro período · sin pagos calculados · laptop"
   },
   "RW-sueldos-periodo-vacio-cel.dc.html": {
    "x": 7730,
-   "y": 141394,
+   "y": 153051,
    "w": 390,
    "h": 844,
    "title": "Sueldos · otro período · sin pagos calculados · celular"
   },
   "RW-sueldos-periodo-fechas.dc.html": {
    "x": 0,
-   "y": 142799,
+   "y": 154456,
    "w": 1440,
    "h": 900,
    "title": "Sueldos · otro período · fechas al revés · laptop"
   },
   "RW-sueldos-periodo-fechas-cel.dc.html": {
    "x": 1520,
-   "y": 142799,
+   "y": 154456,
    "w": 390,
    "h": 844,
    "title": "Sueldos · otro período · fechas al revés · celular"
   },
   "RW-sueldos-recalculado.dc.html": {
    "x": 2070,
-   "y": 142799,
+   "y": 154456,
    "w": 1440,
    "h": 900,
    "title": "Sueldos · otro período · aviso tras volver a calcular · laptop"
   },
   "RW-sueldos-recalculado-cel.dc.html": {
    "x": 3590,
-   "y": 142799,
+   "y": 154456,
    "w": 390,
    "h": 844,
    "title": "Sueldos · otro período · aviso tras volver a calcular · celular"
   },
   "RW-sueldos-recalcular-error.dc.html": {
    "x": 4140,
-   "y": 142799,
+   "y": 154456,
    "w": 1440,
    "h": 900,
    "title": "Sueldos · otro período · error al volver a calcular · laptop"
   },
   "RW-sueldos-recalcular-error-cel.dc.html": {
    "x": 5660,
-   "y": 142799,
+   "y": 154456,
    "w": 390,
    "h": 1242,
    "title": "Sueldos · otro período · error al volver a calcular · celular"
   },
   "RW-sueldos-dia.dc.html": {
    "x": 6210,
-   "y": 142799,
+   "y": 154456,
    "w": 1440,
    "h": 900,
    "title": "Sueldos · otro período · un día abierto por dirección · laptop"
   },
   "RW-sueldos-dia-cel.dc.html": {
    "x": 7730,
-   "y": 142799,
+   "y": 154456,
    "w": 390,
    "h": 844,
    "title": "Sueldos · otro período · un día abierto por dirección · celular"
   },
   "RW-sueldos-semana.dc.html": {
    "x": 0,
-   "y": 144241,
+   "y": 155898,
    "w": 1440,
    "h": 900,
    "title": "Sueldos · otro período · una semana abierta por dirección · laptop"
   },
   "RW-sueldos-semana-cel.dc.html": {
    "x": 1520,
-   "y": 144241,
+   "y": 155898,
    "w": 390,
    "h": 844,
    "title": "Sueldos · otro período · una semana abierta por dirección · celular"
   },
   "RW-sueldos-qr-ampliado.dc.html": {
    "x": 2070,
-   "y": 144241,
+   "y": 155898,
    "w": 1440,
    "h": 900,
    "title": "Sueldos · otro período · QR de cobro ampliado · laptop"
   },
   "RW-sueldos-qr-ampliado-cel.dc.html": {
    "x": 3590,
-   "y": 144241,
+   "y": 155898,
    "w": 390,
    "h": 844,
    "title": "Sueldos · otro período · QR de cobro ampliado · celular"
   },
   "RW-sueldos-pagados.dc.html": {
    "x": 4140,
-   "y": 144241,
+   "y": 155898,
    "w": 1440,
    "h": 900,
    "title": "Sueldos · pagados · lista · laptop"
   },
   "RW-sueldos-pagados-cel.dc.html": {
    "x": 5660,
-   "y": 144241,
+   "y": 155898,
    "w": 390,
    "h": 844,
    "title": "Sueldos · pagados · lista · celular"
   },
   "RW-sueldos-pagados-cargando.dc.html": {
    "x": 6210,
-   "y": 144241,
+   "y": 155898,
    "w": 1440,
    "h": 900,
    "title": "Sueldos · pagados · cargando · laptop"
   },
   "RW-sueldos-pagados-cargando-cel.dc.html": {
    "x": 7730,
-   "y": 144241,
+   "y": 155898,
    "w": 390,
    "h": 844,
    "title": "Sueldos · pagados · cargando · celular"
   },
   "RW-sueldos-pagados-error.dc.html": {
    "x": 0,
-   "y": 145341,
+   "y": 156998,
    "w": 1440,
    "h": 900,
    "title": "Sueldos · pagados · error al cargar · laptop"
   },
   "RW-sueldos-pagados-error-cel.dc.html": {
    "x": 1520,
-   "y": 145341,
+   "y": 156998,
    "w": 390,
    "h": 844,
    "title": "Sueldos · pagados · error al cargar · celular"
   },
   "RW-sueldos-pagados-vacio.dc.html": {
    "x": 2070,
-   "y": 145341,
+   "y": 156998,
    "w": 1440,
    "h": 900,
    "title": "Sueldos · pagados · persona sin pagos · laptop"
   },
   "RW-sueldos-pagados-vacio-cel.dc.html": {
    "x": 3590,
-   "y": 145341,
+   "y": 156998,
    "w": 390,
    "h": 844,
    "title": "Sueldos · pagados · persona sin pagos · celular"
   },
   "RW-sueldos-pagados-registrado.dc.html": {
    "x": 4140,
-   "y": 145341,
+   "y": 156998,
    "w": 1440,
    "h": 900,
    "title": "Sueldos · pagados · aviso tras registrar · laptop"
   },
   "RW-sueldos-pagados-registrado-cel.dc.html": {
    "x": 5660,
-   "y": 145341,
+   "y": 156998,
    "w": 390,
    "h": 844,
    "title": "Sueldos · pagados · aviso tras registrar · celular"
   },
   "RW-sueldos-registrar-qr.dc.html": {
    "x": 6210,
-   "y": 145341,
+   "y": 156998,
    "w": 1440,
    "h": 1240,
    "title": "Sueldos · pagados · registrar pago con QR · laptop"
   },
   "RW-sueldos-registrar-qr-cel.dc.html": {
    "x": 7730,
-   "y": 145341,
+   "y": 156998,
    "w": 390,
    "h": 859,
    "title": "Sueldos · pagados · registrar pago con QR · celular"
   },
   "RW-sueldos-registrar-errores.dc.html": {
    "x": 0,
-   "y": 146781,
+   "y": 158438,
    "w": 1440,
    "h": 1240,
    "title": "Sueldos · pagados · registrar · faltan datos · laptop"
   },
   "RW-sueldos-registrar-errores-cel.dc.html": {
    "x": 1520,
-   "y": 146781,
+   "y": 158438,
    "w": 390,
    "h": 844,
    "title": "Sueldos · pagados · registrar · faltan datos · celular"
   },
   "RW-sueldos-qr-avisar.dc.html": {
    "x": 2070,
-   "y": 146781,
+   "y": 158438,
    "w": 1440,
    "h": 1240,
    "title": "Sueldos · pagados · registrar · avisar que el QR tiene un problema · laptop"
   },
   "RW-sueldos-qr-avisar-cel.dc.html": {
    "x": 3590,
-   "y": 146781,
+   "y": 158438,
    "w": 390,
    "h": 1194,
    "title": "Sueldos · pagados · registrar · avisar que el QR tiene un problema · celular"
   },
   "RW-sueldos-registrar.dc.html": {
    "x": 4140,
-   "y": 146781,
+   "y": 158438,
    "w": 1440,
    "h": 1240,
    "title": "Sueldos · pagados · registrar · le avisaste del problema · laptop"
   },
   "RW-sueldos-registrar-cel.dc.html": {
    "x": 5660,
-   "y": 146781,
+   "y": 158438,
    "w": 390,
    "h": 844,
    "title": "Sueldos · pagados · registrar · le avisaste del problema · celular"
   },
   "RW-sueldos-registrar-personas.dc.html": {
    "x": 6210,
-   "y": 146781,
+   "y": 158438,
    "w": 1440,
    "h": 1240,
    "title": "Sueldos · pagados · registrar · personal cargando · laptop"
   },
   "RW-sueldos-registrar-personas-cel.dc.html": {
    "x": 7730,
-   "y": 146781,
+   "y": 158438,
    "w": 390,
    "h": 844,
    "title": "Sueldos · pagados · registrar · personal cargando · celular"
   },
   "RW-sueldos-registrar-rechazo.dc.html": {
    "x": 0,
-   "y": 148221,
+   "y": 159878,
    "w": 1440,
    "h": 1240,
    "title": "Sueldos · pagados · registrar · rechazo del servidor · laptop"
   },
   "RW-sueldos-registrar-rechazo-cel.dc.html": {
    "x": 1520,
-   "y": 148221,
+   "y": 159878,
    "w": 390,
    "h": 932,
    "title": "Sueldos · pagados · registrar · rechazo del servidor · celular"
   },
   "RW-sueldos-editar.dc.html": {
    "x": 2070,
-   "y": 148221,
+   "y": 159878,
    "w": 1440,
    "h": 1240,
    "title": "Sueldos · pagados · editar pago sin QR de cobro · laptop"
   },
   "RW-sueldos-editar-cel.dc.html": {
    "x": 3590,
-   "y": 148221,
+   "y": 159878,
    "w": 390,
    "h": 844,
    "title": "Sueldos · pagados · editar pago sin QR de cobro · celular"
   },
   "RW-sueldos-editar-sin-comprobante.dc.html": {
    "x": 4140,
-   "y": 148221,
+   "y": 159878,
    "w": 1440,
    "h": 1240,
    "title": "Sueldos · pagados · editar · pago antiguo sin comprobante · laptop"
   },
   "RW-sueldos-editar-sin-comprobante-cel.dc.html": {
    "x": 5660,
-   "y": 148221,
+   "y": 159878,
    "w": 390,
    "h": 844,
    "title": "Sueldos · pagados · editar · pago antiguo sin comprobante · celular"
   },
   "RW-sueldos-por-periodo.dc.html": {
    "x": 6210,
-   "y": 148221,
+   "y": 159878,
    "w": 1440,
    "h": 1209,
    "title": "Sueldos · por período · laptop"
   },
   "RW-sueldos-por-periodo-cel.dc.html": {
    "x": 7730,
-   "y": 148221,
+   "y": 159878,
    "w": 390,
    "h": 1586,
    "title": "Sueldos · por período · celular"
   },
   "RW-sueldos-por-periodo-nutricionista-cel.dc.html": {
    "x": 8280,
-   "y": 148221,
+   "y": 159878,
    "w": 390,
    "h": 1000,
    "title": "Sueldos · por período · pagar una evaluación · celular"
   },
   "RW-sueldos-asistencia-en-revision.dc.html": {
    "x": 0,
-   "y": 150007,
+   "y": 161664,
    "w": 1440,
    "h": 1183,
    "title": "Sueldos · período con una asistencia en revisión · laptop"
   },
   "RW-sueldos-asistencia-en-revision-cel.dc.html": {
    "x": 1520,
-   "y": 150007,
+   "y": 161664,
    "w": 390,
    "h": 1934,
    "title": "Sueldos · período con una asistencia en revisión · celular"
   },
   "RW-sueldos-periodo-falta-asistencia.dc.html": {
    "x": 2070,
-   "y": 150007,
+   "y": 161664,
    "w": 1440,
    "h": 900,
    "title": "Sueldos · otro período · falta guardar una asistencia · laptop"
   },
   "RW-sueldos-periodo-falta-asistencia-cel.dc.html": {
    "x": 3590,
-   "y": 150007,
+   "y": 161664,
    "w": 390,
    "h": 1208,
    "title": "Sueldos · otro período · falta guardar una asistencia · celular"
   },
   "RW-sueldos-aprobar-falta-asistencia.dc.html": {
    "x": 4140,
-   "y": 150007,
+   "y": 161664,
    "w": 1440,
    "h": 900,
    "title": "Sueldos · otro período · aprobar · clases sin asistencia · laptop"
   },
   "RW-sueldos-aprobar-falta-asistencia-cel.dc.html": {
    "x": 5660,
-   "y": 150007,
+   "y": 161664,
    "w": 390,
    "h": 844,
    "title": "Sueldos · otro período · aprobar · clases sin asistencia · celular"
   },
   "RW-gastos.dc.html": {
    "x": 0,
-   "y": 152641,
+   "y": 164298,
    "w": 1440,
    "h": 900,
    "title": "Gastos · mes sin gastos · laptop"
   },
   "RW-gastos-cel.dc.html": {
    "x": 1520,
-   "y": 152641,
+   "y": 164298,
    "w": 390,
    "h": 971,
    "title": "Gastos · mes sin gastos · celular"
   },
   "RW-gastos-lista.dc.html": {
    "x": 2070,
-   "y": 152641,
+   "y": 164298,
    "w": 1440,
    "h": 900,
    "title": "Gastos · con gastos del mes · laptop"
   },
   "RW-gastos-lista-cel.dc.html": {
    "x": 3590,
-   "y": 152641,
+   "y": 164298,
    "w": 390,
    "h": 1029,
    "title": "Gastos · con gastos del mes · celular"
   },
   "RW-gastos-borrados.dc.html": {
    "x": 4140,
-   "y": 152641,
+   "y": 164298,
    "w": 1440,
    "h": 900,
    "title": "Gastos · gastos borrados del mes · laptop"
   },
   "RW-gastos-borrados-cel.dc.html": {
    "x": 5660,
-   "y": 152641,
+   "y": 164298,
    "w": 390,
    "h": 1090,
    "title": "Gastos · gastos borrados del mes · celular"
   },
   "RW-gastos-borrados-vacio.dc.html": {
    "x": 6210,
-   "y": 152641,
+   "y": 164298,
    "w": 1440,
    "h": 900,
    "title": "Gastos · ningún gasto borrado · laptop"
   },
   "RW-gastos-borrados-vacio-cel.dc.html": {
    "x": 7730,
-   "y": 152641,
+   "y": 164298,
    "w": 390,
    "h": 1084,
    "title": "Gastos · ningún gasto borrado · celular"
   },
   "RW-gastos-cargando.dc.html": {
    "x": 0,
-   "y": 153931,
+   "y": 165588,
    "w": 1440,
    "h": 900,
    "title": "Gastos · cargando · laptop"
   },
   "RW-gastos-cargando-cel.dc.html": {
    "x": 1520,
-   "y": 153931,
+   "y": 165588,
    "w": 390,
    "h": 896,
    "title": "Gastos · cargando · celular"
   },
   "RW-gastos-error.dc.html": {
    "x": 2070,
-   "y": 153931,
+   "y": 165588,
    "w": 1440,
    "h": 900,
    "title": "Gastos · error al cargar · laptop"
   },
   "RW-gastos-error-cel.dc.html": {
    "x": 3590,
-   "y": 153931,
+   "y": 165588,
    "w": 390,
    "h": 984,
    "title": "Gastos · error al cargar · celular"
   },
   "RW-gastos-sin-sucursales.dc.html": {
    "x": 4140,
-   "y": 153931,
+   "y": 165588,
    "w": 1440,
    "h": 900,
    "title": "Gastos · sin sucursales activas · laptop"
   },
   "RW-gastos-sin-sucursales-cel.dc.html": {
    "x": 5660,
-   "y": 153931,
+   "y": 165588,
    "w": 390,
    "h": 995,
    "title": "Gastos · sin sucursales activas · celular"
   },
   "RW-gastos-filtro-vacio.dc.html": {
    "x": 6210,
-   "y": 153931,
+   "y": 165588,
    "w": 1440,
    "h": 900,
    "title": "Gastos · filtro de categoría vacío · laptop"
   },
   "RW-gastos-filtro-vacio-cel.dc.html": {
    "x": 7730,
-   "y": 153931,
+   "y": 165588,
    "w": 390,
    "h": 1042,
    "title": "Gastos · filtro de categoría vacío · celular"
   },
   "RW-gastos-total-error.dc.html": {
    "x": 0,
-   "y": 155173,
+   "y": 166830,
    "w": 1440,
    "h": 900,
    "title": "Gastos · total del mes con error · laptop"
   },
   "RW-gastos-total-error-cel.dc.html": {
    "x": 1520,
-   "y": 155173,
+   "y": 166830,
    "w": 390,
    "h": 987,
    "title": "Gastos · total del mes con error · celular"
   },
   "RW-gastos-registrado.dc.html": {
    "x": 2070,
-   "y": 155173,
+   "y": 166830,
    "w": 1440,
    "h": 900,
    "title": "Gastos · aviso tras registrar · laptop"
   },
   "RW-gastos-registrado-cel.dc.html": {
    "x": 3590,
-   "y": 155173,
+   "y": 166830,
    "w": 390,
    "h": 844,
    "title": "Gastos · aviso tras registrar · celular"
   },
   "RW-gastos-nuevo.dc.html": {
    "x": 4140,
-   "y": 155173,
+   "y": 166830,
    "w": 1440,
    "h": 1100,
    "title": "Gastos · nuevo gasto · laptop"
   },
   "RW-gastos-nuevo-cel.dc.html": {
    "x": 5660,
-   "y": 155173,
+   "y": 166830,
    "w": 390,
    "h": 844,
    "title": "Gastos · nuevo gasto · celular"
   },
   "RW-gastos-nuevo-errores.dc.html": {
    "x": 6210,
-   "y": 155173,
+   "y": 166830,
    "w": 1440,
    "h": 1100,
    "title": "Gastos · nuevo · faltan datos · laptop"
   },
   "RW-gastos-nuevo-errores-cel.dc.html": {
    "x": 7730,
-   "y": 155173,
+   "y": 166830,
    "w": 390,
    "h": 844,
    "title": "Gastos · nuevo · faltan datos · celular"
   },
   "RW-gastos-nueva-categoria.dc.html": {
    "x": 0,
-   "y": 156473,
+   "y": 168130,
    "w": 1440,
    "h": 1100,
    "title": "Gastos · nuevo · nueva categoría · laptop"
   },
   "RW-gastos-nueva-categoria-cel.dc.html": {
    "x": 1520,
-   "y": 156473,
+   "y": 168130,
    "w": 390,
    "h": 844,
    "title": "Gastos · nuevo · nueva categoría · celular"
   },
   "RW-gastos-nuevo-categorias.dc.html": {
    "x": 2070,
-   "y": 156473,
+   "y": 168130,
    "w": 1440,
    "h": 1100,
    "title": "Gastos · nuevo · categorías cargando · laptop"
   },
   "RW-gastos-nuevo-categorias-cel.dc.html": {
    "x": 3590,
-   "y": 156473,
+   "y": 168130,
    "w": 390,
    "h": 844,
    "title": "Gastos · nuevo · categorías cargando · celular"
   },
   "RW-gastos-nuevo-rechazo.dc.html": {
    "x": 4140,
-   "y": 156473,
+   "y": 168130,
    "w": 1440,
    "h": 1100,
    "title": "Gastos · nuevo · rechazo y límites · laptop"
   },
   "RW-gastos-nuevo-rechazo-cel.dc.html": {
    "x": 5660,
-   "y": 156473,
+   "y": 168130,
    "w": 390,
    "h": 844,
    "title": "Gastos · nuevo · rechazo y límites · celular"
   },
   "RW-gastos-nuevo-generico.dc.html": {
    "x": 6210,
-   "y": 156473,
+   "y": 168130,
    "w": 1440,
    "h": 1100,
    "title": "Gastos · nuevo · rechazos genéricos · laptop"
   },
   "RW-gastos-nuevo-generico-cel.dc.html": {
    "x": 7730,
-   "y": 156473,
+   "y": 168130,
    "w": 390,
    "h": 844,
    "title": "Gastos · nuevo · rechazos genéricos · celular"
   },
   "RW-gastos-editar.dc.html": {
    "x": 0,
-   "y": 157773,
+   "y": 169430,
    "w": 1440,
    "h": 1100,
    "title": "Gastos · editar gasto · laptop"
   },
   "RW-gastos-editar-cel.dc.html": {
    "x": 1520,
-   "y": 157773,
+   "y": 169430,
    "w": 390,
    "h": 844,
    "title": "Gastos · editar gasto · celular"
   },
   "RW-gastos-eliminar.dc.html": {
    "x": 2070,
-   "y": 157773,
+   "y": 169430,
    "w": 1440,
    "h": 1100,
    "title": "Gastos · eliminar gasto · laptop"
   },
   "RW-gastos-eliminar-cel.dc.html": {
    "x": 3590,
-   "y": 157773,
+   "y": 169430,
    "w": 390,
    "h": 844,
    "title": "Gastos · eliminar gasto · celular"
   },
   "RW-gastos-eliminar-error.dc.html": {
    "x": 4140,
-   "y": 157773,
+   "y": 169430,
    "w": 1440,
    "h": 1100,
    "title": "Gastos · eliminar · error en el diálogo · laptop"
   },
   "RW-gastos-eliminar-error-cel.dc.html": {
    "x": 5660,
-   "y": 157773,
+   "y": 169430,
    "w": 390,
    "h": 844,
    "title": "Gastos · eliminar · error en el diálogo · celular"
   },
   "RW-gastos-corregido.dc.html": {
    "x": 6210,
-   "y": 157773,
+   "y": 169430,
    "w": 1440,
    "h": 900,
    "title": "Gastos · aviso tras corregir · laptop"
   },
   "RW-gastos-corregido-cel.dc.html": {
    "x": 7730,
-   "y": 157773,
+   "y": 169430,
    "w": 390,
    "h": 844,
    "title": "Gastos · aviso tras corregir · celular"
   },
   "RW-gastos-categorias.dc.html": {
    "x": 0,
-   "y": 159073,
+   "y": 170730,
    "w": 1440,
    "h": 1100,
    "title": "Gastos · editar categorías · laptop"
   },
   "RW-gastos-categorias-cel.dc.html": {
    "x": 1520,
-   "y": 159073,
+   "y": 170730,
    "w": 390,
    "h": 844,
    "title": "Gastos · editar categorías · celular"
   },
   "RW-gastos-categorias-cargando.dc.html": {
    "x": 2070,
-   "y": 159073,
+   "y": 170730,
    "w": 1440,
    "h": 1100,
    "title": "Gastos · categorías cargando · laptop"
   },
   "RW-gastos-categorias-cargando-cel.dc.html": {
    "x": 3590,
-   "y": 159073,
+   "y": 170730,
    "w": 390,
    "h": 844,
    "title": "Gastos · categorías cargando · celular"
   },
   "RW-gastos-categorias-rechazo.dc.html": {
    "x": 4140,
-   "y": 159073,
+   "y": 170730,
    "w": 1440,
    "h": 1100,
    "title": "Gastos · categorías · rechazos y validación · laptop"
   },
   "RW-gastos-categorias-rechazo-cel.dc.html": {
    "x": 5660,
-   "y": 159073,
+   "y": 170730,
    "w": 390,
    "h": 844,
    "title": "Gastos · categorías · rechazos y validación · celular"
   },
   "RW-gastos-categoria-larga.dc.html": {
    "x": 6210,
-   "y": 159073,
+   "y": 170730,
    "w": 1440,
    "h": 1100,
    "title": "Gastos · categorías · nombre de más de 60 caracteres · laptop"
   },
   "RW-gastos-categoria-larga-cel.dc.html": {
    "x": 7730,
-   "y": 159073,
+   "y": 170730,
    "w": 390,
    "h": 844,
    "title": "Gastos · categorías · nombre de más de 60 caracteres · celular"
   },
   "RW-gastos-categoria-agregada.dc.html": {
    "x": 0,
-   "y": 160373,
+   "y": 172030,
    "w": 1440,
    "h": 1100,
    "title": "Gastos · categorías · aviso de categoría agregada · laptop"
   },
   "RW-gastos-categoria-agregada-cel.dc.html": {
    "x": 1520,
-   "y": 160373,
+   "y": 172030,
    "w": 390,
    "h": 844,
    "title": "Gastos · categorías · aviso de categoría agregada · celular"
   },
   "RW-gastos-categoria-eliminar.dc.html": {
    "x": 2070,
-   "y": 160373,
+   "y": 172030,
    "w": 1440,
    "h": 1100,
    "title": "Gastos · eliminar categoría · laptop"
   },
   "RW-gastos-categoria-eliminar-cel.dc.html": {
    "x": 3590,
-   "y": 160373,
+   "y": 172030,
    "w": 390,
    "h": 844,
    "title": "Gastos · eliminar categoría · celular"
   },
   "RW-gastos-categoria-eliminada.dc.html": {
    "x": 4140,
-   "y": 160373,
+   "y": 172030,
    "w": 1440,
    "h": 1100,
    "title": "Gastos · categorías · aviso de categoría eliminada · laptop"
   },
   "RW-gastos-categoria-eliminada-cel.dc.html": {
    "x": 5660,
-   "y": 160373,
+   "y": 172030,
    "w": 390,
    "h": 844,
    "title": "Gastos · categorías · aviso de categoría eliminada · celular"
   },
   "RW-gastos-calendario.dc.html": {
    "x": 6210,
-   "y": 160373,
+   "y": 172030,
    "w": 1440,
    "h": 1100,
    "title": "Gastos · editar · calendario abierto · laptop"
   },
   "RW-gastos-calendario-cel.dc.html": {
    "x": 7730,
-   "y": 160373,
+   "y": 172030,
    "w": 390,
    "h": 1010,
    "title": "Gastos · editar · calendario abierto · celular"
   },
   "RW-personal.dc.html": {
    "x": 0,
-   "y": 162173,
+   "y": 173830,
    "w": 1440,
    "h": 971,
    "title": "Personal · lista · laptop"
   },
   "RW-personal-cel.dc.html": {
    "x": 1520,
-   "y": 162173,
+   "y": 173830,
    "w": 390,
    "h": 1356,
    "title": "Personal · lista · celular"
   },
   "RW-personal-cargando.dc.html": {
    "x": 2070,
-   "y": 162173,
+   "y": 173830,
    "w": 1440,
    "h": 900,
    "title": "Personal · cargando · laptop"
   },
   "RW-personal-cargando-cel.dc.html": {
    "x": 3590,
-   "y": 162173,
+   "y": 173830,
    "w": 390,
    "h": 844,
    "title": "Personal · cargando · celular"
   },
   "RW-personal-error.dc.html": {
    "x": 4140,
-   "y": 162173,
+   "y": 173830,
    "w": 1440,
    "h": 900,
    "title": "Personal · error al cargar · laptop"
   },
   "RW-personal-error-cel.dc.html": {
    "x": 5660,
-   "y": 162173,
+   "y": 173830,
    "w": 390,
    "h": 844,
    "title": "Personal · error al cargar · celular"
   },
   "RW-personal-filtro-vacio.dc.html": {
    "x": 6210,
-   "y": 162173,
+   "y": 173830,
    "w": 1440,
    "h": 900,
    "title": "Personal · filtro de rol vacío · laptop"
   },
   "RW-personal-filtro-vacio-cel.dc.html": {
    "x": 7730,
-   "y": 162173,
+   "y": 173830,
    "w": 390,
    "h": 844,
    "title": "Personal · filtro de rol vacío · celular"
   },
   "RW-personal-correo-fila.dc.html": {
    "x": 0,
-   "y": 163729,
+   "y": 175386,
    "w": 1440,
    "h": 971,
    "title": "Personal · fila con cambio de correo esperando · laptop"
   },
   "RW-personal-correo-fila-cel.dc.html": {
    "x": 1520,
-   "y": 163729,
+   "y": 175386,
    "w": 390,
    "h": 1356,
    "title": "Personal · fila con cambio de correo esperando · celular"
   },
   "RW-personal-coordinadora.dc.html": {
    "x": 2070,
-   "y": 163729,
+   "y": 175386,
    "w": 1440,
    "h": 979,
    "title": "Personal · coordinadora · solo lectura · laptop"
   },
   "RW-personal-coordinadora-cel.dc.html": {
    "x": 3590,
-   "y": 163729,
+   "y": 175386,
    "w": 390,
    "h": 844,
    "title": "Personal · coordinadora · solo lectura · celular"
   },
   "RW-personal-sucursales.dc.html": {
    "x": 4140,
-   "y": 163729,
+   "y": 175386,
    "w": 1440,
    "h": 979,
    "title": "Personal · coordinadora · sucursales de una instructora · laptop"
   },
   "RW-personal-sucursales-cel.dc.html": {
    "x": 5660,
-   "y": 163729,
+   "y": 175386,
    "w": 390,
    "h": 844,
    "title": "Personal · coordinadora · sucursales de una instructora · celular"
   },
   "RW-personal-invitada.dc.html": {
    "x": 6210,
-   "y": 163729,
+   "y": 175386,
    "w": 1440,
    "h": 900,
    "title": "Personal · aviso de invitación enviada · laptop"
   },
   "RW-personal-invitada-cel.dc.html": {
    "x": 7730,
-   "y": 163729,
+   "y": 175386,
    "w": 390,
    "h": 844,
    "title": "Personal · aviso de invitación enviada · celular"
   },
   "RW-personal-ya-invitada.dc.html": {
    "x": 0,
-   "y": 165285,
+   "y": 176942,
    "w": 1440,
    "h": 900,
    "title": "Personal · aviso: ya tenía invitación pendiente · laptop"
   },
   "RW-personal-ya-invitada-cel.dc.html": {
    "x": 1520,
-   "y": 165285,
+   "y": 176942,
    "w": 390,
    "h": 844,
    "title": "Personal · aviso: ya tenía invitación pendiente · celular"
   },
   "RW-personal-guardado.dc.html": {
    "x": 2070,
-   "y": 165285,
+   "y": 176942,
    "w": 1440,
    "h": 900,
    "title": "Personal · aviso de cambios guardados · laptop"
   },
   "RW-personal-guardado-cel.dc.html": {
    "x": 3590,
-   "y": 165285,
+   "y": 176942,
    "w": 390,
    "h": 844,
    "title": "Personal · aviso de cambios guardados · celular"
   },
   "RW-personal-desactivada-aviso.dc.html": {
    "x": 4140,
-   "y": 165285,
+   "y": 176942,
    "w": 1440,
    "h": 900,
    "title": "Personal · aviso tras desactivar · laptop"
   },
   "RW-personal-desactivada-aviso-cel.dc.html": {
    "x": 5660,
-   "y": 165285,
+   "y": 176942,
    "w": 390,
    "h": 844,
    "title": "Personal · aviso tras desactivar · celular"
   },
   "RW-personal-nuevo.dc.html": {
    "x": 6210,
-   "y": 165285,
+   "y": 176942,
    "w": 1440,
    "h": 1229,
    "title": "Personal · nuevo miembro · laptop"
   },
   "RW-personal-nuevo-cel.dc.html": {
    "x": 7730,
-   "y": 165285,
+   "y": 176942,
    "w": 390,
    "h": 1016,
    "title": "Personal · nuevo miembro · celular"
   },
   "RW-personal-nuevo-errores.dc.html": {
    "x": 0,
-   "y": 166714,
+   "y": 178371,
    "w": 1440,
    "h": 1310,
    "title": "Personal · nuevo · faltan datos · laptop"
   },
   "RW-personal-nuevo-errores-cel.dc.html": {
    "x": 1520,
-   "y": 166714,
+   "y": 178371,
    "w": 390,
    "h": 1094,
    "title": "Personal · nuevo · faltan datos · celular"
   },
   "RW-personal-nuevo-limite.dc.html": {
    "x": 2070,
-   "y": 166714,
+   "y": 178371,
    "w": 1440,
    "h": 1514,
    "title": "Personal · nuevo · límite de correos · laptop"
   },
   "RW-personal-nuevo-limite-cel.dc.html": {
    "x": 3590,
-   "y": 166714,
+   "y": 178371,
    "w": 390,
    "h": 1292,
    "title": "Personal · nuevo · límite de correos · celular"
   },
   "RW-personal-nuevo-reciente.dc.html": {
    "x": 4140,
-   "y": 166714,
+   "y": 178371,
    "w": 1440,
    "h": 1461,
    "title": "Personal · nuevo · correo enviado hace poco · laptop"
   },
   "RW-personal-nuevo-reciente-cel.dc.html": {
    "x": 5660,
-   "y": 166714,
+   "y": 178371,
    "w": 390,
    "h": 1241,
    "title": "Personal · nuevo · correo enviado hace poco · celular"
   },
   "RW-personal-nuevo-rechazo.dc.html": {
    "x": 6210,
-   "y": 166714,
+   "y": 178371,
    "w": 1440,
    "h": 1461,
    "title": "Personal · nuevo · rechazo del servidor · laptop"
   },
   "RW-personal-nuevo-rechazo-cel.dc.html": {
    "x": 7730,
-   "y": 166714,
+   "y": 178371,
    "w": 390,
    "h": 1241,
    "title": "Personal · nuevo · rechazo del servidor · celular"
   },
   "RW-personal-nuevo-sin-sucursal.dc.html": {
    "x": 0,
-   "y": 168428,
+   "y": 180085,
    "w": 1440,
    "h": 1412,
    "title": "Personal · nuevo · sin sucursal · laptop"
   },
   "RW-personal-nuevo-sin-sucursal-cel.dc.html": {
    "x": 1520,
-   "y": 168428,
+   "y": 180085,
    "w": 390,
    "h": 1195,
    "title": "Personal · nuevo · sin sucursal · celular"
   },
   "RW-personal-nuevo-administradora.dc.html": {
    "x": 2070,
-   "y": 168428,
+   "y": 180085,
    "w": 1440,
    "h": 1127,
    "title": "Personal · nuevo · rol administradora · laptop"
   },
   "RW-personal-nuevo-administradora-cel.dc.html": {
    "x": 3590,
-   "y": 168428,
+   "y": 180085,
    "w": 390,
    "h": 911,
    "title": "Personal · nuevo · rol administradora · celular"
   },
   "RW-personal-nuevo-sucursales.dc.html": {
    "x": 4140,
-   "y": 168428,
+   "y": 180085,
    "w": 1440,
    "h": 1097,
    "title": "Personal · nuevo · sucursales cargando · laptop"
   },
   "RW-personal-nuevo-sucursales-cel.dc.html": {
    "x": 5660,
-   "y": 168428,
+   "y": 180085,
    "w": 390,
    "h": 883,
    "title": "Personal · nuevo · sucursales cargando · celular"
   },
   "RW-personal-editar.dc.html": {
    "x": 6210,
-   "y": 168428,
+   "y": 180085,
    "w": 1440,
    "h": 1329,
    "title": "Personal · editar miembro · laptop"
   },
   "RW-personal-editar-cel.dc.html": {
    "x": 7730,
-   "y": 168428,
+   "y": 180085,
    "w": 390,
    "h": 1170,
    "title": "Personal · editar miembro · celular"
   },
   "RW-personal-instructora.dc.html": {
    "x": 0,
-   "y": 170040,
+   "y": 181697,
    "w": 1440,
    "h": 1736,
    "title": "Personal · instructora con código · laptop"
   },
   "RW-personal-instructora-cel.dc.html": {
    "x": 1520,
-   "y": 170040,
+   "y": 181697,
    "w": 390,
    "h": 1566,
    "title": "Personal · instructora con código · celular"
   },
   "RW-personal-codigo-error.dc.html": {
    "x": 2070,
-   "y": 170040,
+   "y": 181697,
    "w": 1440,
    "h": 1717,
    "title": "Personal · código personal con error · laptop"
   },
   "RW-personal-codigo-error-cel.dc.html": {
    "x": 3590,
-   "y": 170040,
+   "y": 181697,
    "w": 390,
    "h": 1548,
    "title": "Personal · código personal con error · celular"
   },
   "RW-personal-codigo-rol.dc.html": {
    "x": 4140,
-   "y": 170040,
+   "y": 181697,
    "w": 1440,
    "h": 1792,
    "title": "Personal · código rechazado: ya no es instructora · laptop"
   },
   "RW-personal-codigo-rol-cel.dc.html": {
    "x": 5660,
-   "y": 170040,
+   "y": 181697,
    "w": 390,
    "h": 1620,
    "title": "Personal · código rechazado: ya no es instructora · celular"
   },
   "RW-personal-foto.dc.html": {
    "x": 6210,
-   "y": 170040,
+   "y": 181697,
    "w": 1440,
    "h": 1327,
    "title": "Personal · foto subiendo · laptop"
   },
   "RW-personal-foto-cel.dc.html": {
    "x": 7730,
-   "y": 170040,
+   "y": 181697,
    "w": 390,
    "h": 1167,
    "title": "Personal · foto subiendo · celular"
   },
   "RW-personal-foto-error.dc.html": {
    "x": 0,
-   "y": 172032,
+   "y": 183689,
    "w": 1440,
    "h": 1327,
    "title": "Personal · foto con error · laptop"
   },
   "RW-personal-foto-error-cel.dc.html": {
    "x": 1520,
-   "y": 172032,
+   "y": 183689,
    "w": 390,
    "h": 1167,
    "title": "Personal · foto con error · celular"
   },
   "RW-personal-a-medias.dc.html": {
    "x": 2070,
-   "y": 172032,
+   "y": 183689,
    "w": 1440,
    "h": 1405,
    "title": "Personal · guardado a medias · laptop"
   },
   "RW-personal-a-medias-cel.dc.html": {
    "x": 3590,
-   "y": 172032,
+   "y": 183689,
    "w": 390,
    "h": 1243,
    "title": "Personal · guardado a medias · celular"
   },
   "RW-personal-sucursales-error.dc.html": {
    "x": 4140,
-   "y": 172032,
+   "y": 183689,
    "w": 1440,
    "h": 1227,
    "title": "Personal · sucursales con error · laptop"
   },
   "RW-personal-sucursales-error-cel.dc.html": {
    "x": 5660,
-   "y": 172032,
+   "y": 183689,
    "w": 390,
    "h": 1066,
    "title": "Personal · sucursales con error · celular"
   },
   "RW-personal-correo.dc.html": {
    "x": 6210,
-   "y": 172032,
+   "y": 183689,
    "w": 1440,
    "h": 900,
    "title": "Personal · correo nuevo · laptop"
   },
   "RW-personal-correo-cel.dc.html": {
    "x": 7730,
-   "y": 172032,
+   "y": 183689,
    "w": 390,
    "h": 844,
    "title": "Personal · correo nuevo · celular"
   },
   "RW-personal-correo-pendiente.dc.html": {
    "x": 0,
-   "y": 173637,
+   "y": 185294,
    "w": 1440,
    "h": 1520,
    "title": "Personal · cambio de correo esperando · laptop"
   },
   "RW-personal-correo-pendiente-cel.dc.html": {
    "x": 1520,
-   "y": 173637,
+   "y": 185294,
    "w": 390,
    "h": 1378,
    "title": "Personal · cambio de correo esperando · celular"
   },
   "RW-personal-correo-reenviado.dc.html": {
    "x": 2070,
-   "y": 173637,
+   "y": 185294,
    "w": 1440,
    "h": 1569,
    "title": "Personal · cambio de correo · enlace reenviado · laptop"
   },
   "RW-personal-correo-reenviado-cel.dc.html": {
    "x": 3590,
-   "y": 173637,
+   "y": 185294,
    "w": 390,
    "h": 1447,
    "title": "Personal · cambio de correo · enlace reenviado · celular"
   },
   "RW-personal-correo-rechazo.dc.html": {
    "x": 4140,
-   "y": 173637,
+   "y": 185294,
    "w": 1440,
    "h": 1595,
    "title": "Personal · cambio de correo · rechazo · laptop"
   },
   "RW-personal-correo-rechazo-cel.dc.html": {
    "x": 5660,
-   "y": 173637,
+   "y": 185294,
    "w": 390,
    "h": 1451,
    "title": "Personal · cambio de correo · rechazo · celular"
   },
   "RW-personal-desactivar.dc.html": {
    "x": 6210,
-   "y": 173637,
+   "y": 185294,
    "w": 1440,
    "h": 900,
    "title": "Personal · desactivar cuenta · laptop"
   },
   "RW-personal-desactivar-cel.dc.html": {
    "x": 7730,
-   "y": 173637,
+   "y": 185294,
    "w": 390,
    "h": 844,
    "title": "Personal · desactivar cuenta · celular"
   },
   "RW-personal-desactivada.dc.html": {
    "x": 0,
-   "y": 175432,
+   "y": 187089,
    "w": 1440,
    "h": 980,
    "title": "Personal · cuenta desactivada · laptop"
   },
   "RW-personal-desactivada-cel.dc.html": {
    "x": 1520,
-   "y": 175432,
+   "y": 187089,
    "w": 390,
    "h": 844,
    "title": "Personal · cuenta desactivada · celular"
   },
   "RW-personal-propia.dc.html": {
    "x": 2070,
-   "y": 175432,
+   "y": 187089,
    "w": 1440,
    "h": 980,
    "title": "Personal · tu propia cuenta · laptop"
   },
   "RW-personal-propia-cel.dc.html": {
    "x": 3590,
-   "y": 175432,
+   "y": 187089,
    "w": 390,
    "h": 844,
    "title": "Personal · tu propia cuenta · celular"
   },
   "RW-personal-invitacion.dc.html": {
    "x": 4140,
-   "y": 175432,
+   "y": 187089,
    "w": 1440,
    "h": 1531,
    "title": "Personal · invitación pendiente · laptop"
   },
   "RW-personal-invitacion-cel.dc.html": {
    "x": 5660,
-   "y": 175432,
+   "y": 187089,
    "w": 390,
    "h": 1387,
    "title": "Personal · invitación pendiente · celular"
   },
   "RW-personal-invitacion-correo.dc.html": {
    "x": 6210,
-   "y": 175432,
+   "y": 187089,
    "w": 1440,
    "h": 1659,
    "title": "Personal · invitación · cambiar correo · laptop"
   },
   "RW-personal-invitacion-correo-cel.dc.html": {
    "x": 7730,
-   "y": 175432,
+   "y": 187089,
    "w": 390,
    "h": 1515,
    "title": "Personal · invitación · cambiar correo · celular"
   },
   "RW-personal-invitacion-vencida.dc.html": {
    "x": 0,
-   "y": 177291,
+   "y": 188948,
    "w": 1440,
    "h": 1492,
    "title": "Personal · invitación · enlace vencido · laptop"
   },
   "RW-personal-invitacion-vencida-cel.dc.html": {
    "x": 1520,
-   "y": 177291,
+   "y": 188948,
    "w": 390,
    "h": 1348,
    "title": "Personal · invitación · enlace vencido · celular"
   },
   "RW-personal-invitacion-rechazo.dc.html": {
    "x": 2070,
-   "y": 177291,
+   "y": 188948,
    "w": 1440,
    "h": 1606,
    "title": "Personal · invitación · ya activó su cuenta · laptop"
   },
   "RW-personal-invitacion-rechazo-cel.dc.html": {
    "x": 3590,
-   "y": 177291,
+   "y": 188948,
    "w": 390,
    "h": 1460,
    "title": "Personal · invitación · ya activó su cuenta · celular"
   },
   "RW-personal-reenvio-limitado.dc.html": {
    "x": 4140,
-   "y": 177291,
+   "y": 188948,
    "w": 1440,
    "h": 1606,
    "title": "Personal · invitación · reenvío limitado · laptop"
   },
   "RW-personal-reenvio-limitado-cel.dc.html": {
    "x": 5660,
-   "y": 177291,
+   "y": 188948,
    "w": 390,
    "h": 1480,
    "title": "Personal · invitación · reenvío limitado · celular"
   },
   "RW-personal-invitacion-cancelar.dc.html": {
    "x": 6210,
-   "y": 177291,
+   "y": 188948,
    "w": 1440,
    "h": 900,
    "title": "Personal · cancelar invitación · laptop"
   },
   "RW-personal-invitacion-cancelar-cel.dc.html": {
    "x": 7730,
-   "y": 177291,
+   "y": 188948,
    "w": 390,
    "h": 844,
    "title": "Personal · cancelar invitación · celular"
   },
   "RW-personal-sueldo.dc.html": {
    "x": 0,
-   "y": 179097,
+   "y": 190754,
    "w": 1440,
    "h": 1875,
    "title": "Personal · sueldo mensual de la asistente · laptop"
   },
   "RW-personal-sueldo-cel.dc.html": {
    "x": 1520,
-   "y": 179097,
+   "y": 190754,
    "w": 390,
    "h": 1789,
    "title": "Personal · sueldo mensual de la asistente · celular"
   },
   "RW-personal-sueldo-coordinadora.dc.html": {
    "x": 2070,
-   "y": 179097,
+   "y": 190754,
    "w": 1440,
    "h": 1748,
    "title": "Personal · sueldo base de la coordinadora · laptop"
   },
   "RW-personal-sueldo-coordinadora-cel.dc.html": {
    "x": 3590,
-   "y": 179097,
+   "y": 190754,
    "w": 390,
    "h": 1576,
    "title": "Personal · sueldo base de la coordinadora · celular"
   },
   "RW-personal-sueldo-nutricionista.dc.html": {
    "x": 4140,
-   "y": 179097,
+   "y": 190754,
    "w": 1440,
    "h": 1833,
    "title": "Personal · pago por evaluación · laptop"
   },
   "RW-personal-sueldo-nutricionista-cel.dc.html": {
    "x": 5660,
-   "y": 179097,
+   "y": 190754,
    "w": 390,
    "h": 1747,
    "title": "Personal · pago por evaluación · celular"
   },
   "RW-personal-sueldo-sin.dc.html": {
    "x": 6210,
-   "y": 179097,
+   "y": 190754,
    "w": 1440,
    "h": 1592,
    "title": "Personal · todavía sin sueldo · laptop"
   },
   "RW-personal-sueldo-sin-cel.dc.html": {
    "x": 7730,
-   "y": 179097,
+   "y": 190754,
    "w": 390,
    "h": 1532,
    "title": "Personal · todavía sin sueldo · celular"
   },
   "RW-personal-sueldo-error.dc.html": {
    "x": 0,
-   "y": 181172,
+   "y": 192829,
    "w": 1440,
    "h": 1919,
    "title": "Personal · errores del sueldo · laptop"
   },
   "RW-personal-sueldo-error-cel.dc.html": {
    "x": 1520,
-   "y": 181172,
+   "y": 192829,
    "w": 390,
    "h": 1814,
    "title": "Personal · errores del sueldo · celular"
   },
   "RW-personal-periodo.dc.html": {
    "x": 2070,
-   "y": 181172,
+   "y": 192829,
    "w": 1440,
    "h": 1788,
    "title": "Personal · instructora · cambiar cada cuánto cobra · laptop"
   },
   "RW-personal-periodo-cel.dc.html": {
    "x": 3590,
-   "y": 181172,
+   "y": 192829,
    "w": 390,
    "h": 1616,
    "title": "Personal · instructora · cambiar cada cuánto cobra · celular"
   },
   "RW-personal-periodo-sin-leer.dc.html": {
    "x": 4140,
-   "y": 181172,
+   "y": 192829,
    "w": 1440,
    "h": 1556,
    "title": "Personal · instructora · período de pago y código sin leer · laptop"
   },
   "RW-personal-periodo-sin-leer-cel.dc.html": {
    "x": 5660,
-   "y": 181172,
+   "y": 192829,
    "w": 390,
    "h": 1388,
    "title": "Personal · instructora · período de pago y código sin leer · celular"
   },
   "RW-personal-periodo-sin-guardar.dc.html": {
    "x": 6210,
-   "y": 181172,
+   "y": 192829,
    "w": 1440,
    "h": 1863,
    "title": "Personal · instructora · período de pago sin guardar · laptop"
   },
   "RW-personal-periodo-sin-guardar-cel.dc.html": {
    "x": 7730,
-   "y": 181172,
+   "y": 192829,
    "w": 390,
    "h": 1689,
    "title": "Personal · instructora · período de pago sin guardar · celular"
   },
   "RW-personal-sueldo-sin-leer.dc.html": {
    "x": 0,
-   "y": 183291,
+   "y": 194948,
    "w": 1440,
    "h": 1429,
    "title": "Personal · asistente · sueldo sin leer · laptop"
   },
   "RW-personal-sueldo-sin-leer-cel.dc.html": {
    "x": 1520,
-   "y": 183291,
+   "y": 194948,
    "w": 390,
    "h": 1265,
    "title": "Personal · asistente · sueldo sin leer · celular"
   },
   "RW-personal-nuevo-periodo.dc.html": {
    "x": 2070,
-   "y": 183291,
+   "y": 194948,
    "w": 1440,
    "h": 1386,
    "title": "Personal · nuevo miembro · instructora con período de pago · laptop"
   },
   "RW-personal-nuevo-periodo-cel.dc.html": {
    "x": 3590,
-   "y": 183291,
+   "y": 194948,
    "w": 390,
    "h": 1168,
    "title": "Personal · nuevo miembro · instructora con período de pago · celular"
   },
   "RW-personal-nuevo-paises.dc.html": {
    "x": 4140,
-   "y": 183291,
+   "y": 194948,
    "w": 1440,
    "h": 1361,
    "title": "Personal · nuevo miembro · lista de países · laptop"
   },
   "RW-personal-nuevo-paises-cel.dc.html": {
    "x": 5660,
-   "y": 183291,
+   "y": 194948,
    "w": 390,
    "h": 1143,
    "title": "Personal · nuevo miembro · lista de países · celular"
   },
   "RW-personal-nuevo-pais-sin-resultado.dc.html": {
    "x": 6210,
-   "y": 183291,
+   "y": 194948,
    "w": 1440,
    "h": 1361,
    "title": "Personal · nuevo miembro · país que no está · laptop"
   },
   "RW-personal-nuevo-pais-sin-resultado-cel.dc.html": {
    "x": 7730,
-   "y": 183291,
+   "y": 194948,
    "w": 390,
    "h": 1143,
    "title": "Personal · nuevo miembro · país que no está · celular"
   },
   "RW-insumos.dc.html": {
    "x": 0,
-   "y": 185420,
+   "y": 197077,
    "w": 1440,
    "h": 900,
    "title": "Insumos · stock · laptop"
   },
   "RW-insumos-cel.dc.html": {
    "x": 1520,
-   "y": 185420,
+   "y": 197077,
    "w": 390,
    "h": 844,
    "title": "Insumos · stock · celular"
   },
   "RW-insumos-stock-bajo.dc.html": {
    "x": 2070,
-   "y": 185420,
+   "y": 197077,
    "w": 1440,
    "h": 900,
    "title": "Insumos · stock bajo · laptop"
   },
   "RW-insumos-stock-bajo-cel.dc.html": {
    "x": 3590,
-   "y": 185420,
+   "y": 197077,
    "w": 390,
    "h": 844,
    "title": "Insumos · stock bajo · celular"
   },
   "RW-insumos-coordinadora.dc.html": {
    "x": 4140,
-   "y": 185420,
+   "y": 197077,
    "w": 1440,
    "h": 900,
    "title": "Insumos · coordinadora · laptop"
   },
   "RW-insumos-coordinadora-cel.dc.html": {
    "x": 5660,
-   "y": 185420,
+   "y": 197077,
    "w": 390,
    "h": 844,
    "title": "Insumos · coordinadora · celular"
   },
   "RW-insumos-vacio.dc.html": {
    "x": 6210,
-   "y": 185420,
+   "y": 197077,
    "w": 1440,
    "h": 900,
    "title": "Insumos · sin insumos · laptop"
   },
   "RW-insumos-vacio-cel.dc.html": {
    "x": 7730,
-   "y": 185420,
+   "y": 197077,
    "w": 390,
    "h": 844,
    "title": "Insumos · sin insumos · celular"
   },
   "RW-insumos-cargando.dc.html": {
    "x": 0,
-   "y": 186520,
+   "y": 198177,
    "w": 1440,
    "h": 900,
    "title": "Insumos · cargando · laptop"
   },
   "RW-insumos-cargando-cel.dc.html": {
    "x": 1520,
-   "y": 186520,
+   "y": 198177,
    "w": 390,
    "h": 844,
    "title": "Insumos · cargando · celular"
   },
   "RW-insumos-error.dc.html": {
    "x": 2070,
-   "y": 186520,
+   "y": 198177,
    "w": 1440,
    "h": 900,
    "title": "Insumos · error al cargar · laptop"
   },
   "RW-insumos-error-cel.dc.html": {
    "x": 3590,
-   "y": 186520,
+   "y": 198177,
    "w": 390,
    "h": 844,
    "title": "Insumos · error al cargar · celular"
   },
   "RW-insumos-sin-sucursales.dc.html": {
    "x": 4140,
-   "y": 186520,
+   "y": 198177,
    "w": 1440,
    "h": 900,
    "title": "Insumos · sin sucursales activas · laptop"
   },
   "RW-insumos-sin-sucursales-cel.dc.html": {
    "x": 5660,
-   "y": 186520,
+   "y": 198177,
    "w": 390,
    "h": 844,
    "title": "Insumos · sin sucursales activas · celular"
   },
   "RW-insumos-aviso.dc.html": {
    "x": 6210,
-   "y": 186520,
+   "y": 198177,
    "w": 1440,
    "h": 900,
    "title": "Insumos · aviso tras registrar un retiro · laptop"
   },
   "RW-insumos-aviso-cel.dc.html": {
    "x": 7730,
-   "y": 186520,
+   "y": 198177,
    "w": 390,
    "h": 844,
    "title": "Insumos · aviso tras registrar un retiro · celular"
   },
   "RW-insumos-nuevo.dc.html": {
    "x": 0,
-   "y": 187620,
+   "y": 199277,
    "w": 1440,
    "h": 900,
    "title": "Insumos · nuevo insumo · laptop"
   },
   "RW-insumos-nuevo-cel.dc.html": {
    "x": 1520,
-   "y": 187620,
+   "y": 199277,
    "w": 390,
    "h": 844,
    "title": "Insumos · nuevo insumo · celular"
   },
   "RW-insumos-nuevo-errores.dc.html": {
    "x": 2070,
-   "y": 187620,
+   "y": 199277,
    "w": 1440,
    "h": 900,
    "title": "Insumos · nuevo · faltan datos · laptop"
   },
   "RW-insumos-nuevo-errores-cel.dc.html": {
    "x": 3590,
-   "y": 187620,
+   "y": 199277,
    "w": 390,
    "h": 844,
    "title": "Insumos · nuevo · faltan datos · celular"
   },
   "RW-insumos-nuevo-rechazo.dc.html": {
    "x": 4140,
-   "y": 187620,
+   "y": 199277,
    "w": 1440,
    "h": 900,
    "title": "Insumos · nuevo · rechazo del servidor · laptop"
   },
   "RW-insumos-nuevo-rechazo-cel.dc.html": {
    "x": 5660,
-   "y": 187620,
+   "y": 199277,
    "w": 390,
    "h": 844,
    "title": "Insumos · nuevo · rechazo del servidor · celular"
   },
   "RW-insumos-nuevo-generico.dc.html": {
    "x": 6210,
-   "y": 187620,
+   "y": 199277,
    "w": 1440,
    "h": 900,
    "title": "Insumos · nuevo · rechazos genéricos · laptop"
   },
   "RW-insumos-nuevo-generico-cel.dc.html": {
    "x": 7730,
-   "y": 187620,
+   "y": 199277,
    "w": 390,
    "h": 844,
    "title": "Insumos · nuevo · rechazos genéricos · celular"
   },
   "RW-insumos-nuevo-archivada.dc.html": {
    "x": 0,
-   "y": 188720,
+   "y": 200377,
    "w": 1440,
    "h": 900,
    "title": "Insumos · nuevo · sucursal archivada · laptop"
   },
   "RW-insumos-nuevo-archivada-cel.dc.html": {
    "x": 1520,
-   "y": 188720,
+   "y": 200377,
    "w": 390,
    "h": 844,
    "title": "Insumos · nuevo · sucursal archivada · celular"
   },
   "RW-insumos-editar.dc.html": {
    "x": 2070,
-   "y": 188720,
+   "y": 200377,
    "w": 1440,
    "h": 900,
    "title": "Insumos · editar insumo · laptop"
   },
   "RW-insumos-editar-cel.dc.html": {
    "x": 3590,
-   "y": 188720,
+   "y": 200377,
    "w": 390,
    "h": 844,
    "title": "Insumos · editar insumo · celular"
   },
   "RW-insumos-archivar.dc.html": {
    "x": 4140,
-   "y": 188720,
+   "y": 200377,
    "w": 1440,
    "h": 900,
    "title": "Insumos · archivar insumo · laptop"
   },
   "RW-insumos-archivar-cel.dc.html": {
    "x": 5660,
-   "y": 188720,
+   "y": 200377,
    "w": 390,
    "h": 844,
    "title": "Insumos · archivar insumo · celular"
   },
   "RW-insumos-retiro.dc.html": {
    "x": 6210,
-   "y": 188720,
+   "y": 200377,
    "w": 1440,
    "h": 900,
    "title": "Insumos · registrar retiro · laptop"
   },
   "RW-insumos-retiro-cel.dc.html": {
    "x": 7730,
-   "y": 188720,
+   "y": 200377,
    "w": 390,
    "h": 844,
    "title": "Insumos · registrar retiro · celular"
   },
   "RW-insumos-retiro-exceso.dc.html": {
    "x": 0,
-   "y": 189820,
+   "y": 201477,
    "w": 1440,
    "h": 900,
    "title": "Insumos · retiro mayor que el stock · laptop"
   },
   "RW-insumos-retiro-exceso-cel.dc.html": {
    "x": 1520,
-   "y": 189820,
+   "y": 201477,
    "w": 390,
    "h": 844,
    "title": "Insumos · retiro mayor que el stock · celular"
   },
   "RW-insumos-retiro-sin-stock.dc.html": {
    "x": 2070,
-   "y": 189820,
+   "y": 201477,
    "w": 1440,
    "h": 900,
    "title": "Insumos · retiro rechazado: sin stock suficiente · laptop"
   },
   "RW-insumos-retiro-sin-stock-cel.dc.html": {
    "x": 3590,
-   "y": 189820,
+   "y": 201477,
    "w": 390,
    "h": 844,
    "title": "Insumos · retiro rechazado: sin stock suficiente · celular"
   },
   "RW-insumos-retiro-faltan.dc.html": {
    "x": 4140,
-   "y": 189820,
+   "y": 201477,
    "w": 1440,
    "h": 900,
    "title": "Insumos · retiro · faltan datos · laptop"
   },
   "RW-insumos-retiro-faltan-cel.dc.html": {
    "x": 5660,
-   "y": 189820,
+   "y": 201477,
    "w": 390,
    "h": 844,
    "title": "Insumos · retiro · faltan datos · celular"
   },
   "RW-insumos-retiro-lista.dc.html": {
    "x": 6210,
-   "y": 189820,
+   "y": 201477,
    "w": 1440,
    "h": 900,
    "title": "Insumos · retiro · insumos cargando · laptop"
   },
   "RW-insumos-retiro-lista-cel.dc.html": {
    "x": 7730,
-   "y": 189820,
+   "y": 201477,
    "w": 390,
    "h": 844,
    "title": "Insumos · retiro · insumos cargando · celular"
   },
   "RW-insumos-reposicion.dc.html": {
    "x": 0,
-   "y": 190920,
+   "y": 202577,
    "w": 1440,
    "h": 900,
    "title": "Insumos · registrar reposición · laptop"
   },
   "RW-insumos-reposicion-cel.dc.html": {
    "x": 1520,
-   "y": 190920,
+   "y": 202577,
    "w": 390,
    "h": 844,
    "title": "Insumos · registrar reposición · celular"
   },
   "RW-insumos-movimientos.dc.html": {
    "x": 2070,
-   "y": 190920,
+   "y": 202577,
    "w": 1440,
    "h": 900,
    "title": "Insumos · movimientos · mes con movimientos · laptop"
   },
   "RW-insumos-movimientos-cel.dc.html": {
    "x": 3590,
-   "y": 190920,
+   "y": 202577,
    "w": 390,
    "h": 1084,
    "title": "Insumos · movimientos · mes con movimientos · celular"
   },
   "RW-insumos-movimientos-vacio.dc.html": {
    "x": 4140,
-   "y": 190920,
+   "y": 202577,
    "w": 1440,
    "h": 900,
    "title": "Insumos · movimientos · mes sin movimientos · laptop"
   },
   "RW-insumos-movimientos-vacio-cel.dc.html": {
    "x": 5660,
-   "y": 190920,
+   "y": 202577,
    "w": 390,
    "h": 844,
    "title": "Insumos · movimientos · mes sin movimientos · celular"
   },
   "RW-insumos-movimientos-cargando.dc.html": {
    "x": 6210,
-   "y": 190920,
+   "y": 202577,
    "w": 1440,
    "h": 900,
    "title": "Insumos · movimientos · cargando · laptop"
   },
   "RW-insumos-movimientos-cargando-cel.dc.html": {
    "x": 7730,
-   "y": 190920,
+   "y": 202577,
    "w": 390,
    "h": 844,
    "title": "Insumos · movimientos · cargando · celular"
   },
   "RW-insumos-movimientos-error.dc.html": {
    "x": 0,
-   "y": 192204,
+   "y": 203861,
    "w": 1440,
    "h": 900,
    "title": "Insumos · movimientos · error al cargar · laptop"
   },
   "RW-insumos-movimientos-error-cel.dc.html": {
    "x": 1520,
-   "y": 192204,
+   "y": 203861,
    "w": 390,
    "h": 844,
    "title": "Insumos · movimientos · error al cargar · celular"
   },
   "RW-insumos-movimientos-sin-sucursales.dc.html": {
    "x": 2070,
-   "y": 192204,
+   "y": 203861,
    "w": 1440,
    "h": 900,
    "title": "Insumos · movimientos · sin sucursales activas · laptop"
   },
   "RW-insumos-movimientos-sin-sucursales-cel.dc.html": {
    "x": 3590,
-   "y": 192204,
+   "y": 203861,
    "w": 390,
    "h": 844,
    "title": "Insumos · movimientos · sin sucursales activas · celular"
   },
   "RW-equipos.dc.html": {
    "x": 0,
-   "y": 193804,
+   "y": 205461,
    "w": 1440,
    "h": 957,
    "title": "Equipos · fallas y equipos · laptop"
   },
   "RW-equipos-cel.dc.html": {
    "x": 1520,
-   "y": 193804,
+   "y": 205461,
    "w": 390,
    "h": 1147,
    "title": "Equipos · fallas y equipos · celular"
   },
   "RW-equipos-detalle.dc.html": {
    "x": 2070,
-   "y": 193804,
+   "y": 205461,
    "w": 1440,
    "h": 1675,
    "title": "Equipos · Reformer y Balones abiertos · laptop"
   },
   "RW-equipos-detalle-cel.dc.html": {
    "x": 3590,
-   "y": 193804,
+   "y": 205461,
    "w": 390,
    "h": 1889,
    "title": "Equipos · Reformer y Balones abiertos · celular"
   },
   "RW-equipos-sin-unidades.dc.html": {
    "x": 4140,
-   "y": 193804,
+   "y": 205461,
    "w": 1440,
    "h": 1053,
    "title": "Equipos · tipo sin unidades · laptop"
   },
   "RW-equipos-sin-unidades-cel.dc.html": {
    "x": 5660,
-   "y": 193804,
+   "y": 205461,
    "w": 390,
    "h": 1257,
    "title": "Equipos · tipo sin unidades · celular"
   },
   "RW-equipos-todo-danado.dc.html": {
    "x": 6210,
-   "y": 193804,
+   "y": 205461,
    "w": 1440,
    "h": 1133,
    "title": "Equipos · todas las piezas dañadas · laptop"
   },
   "RW-equipos-todo-danado-cel.dc.html": {
    "x": 7730,
-   "y": 193804,
+   "y": 205461,
    "w": 390,
    "h": 1323,
    "title": "Equipos · todas las piezas dañadas · celular"
   },
   "RW-equipos-coordinadora.dc.html": {
    "x": 0,
-   "y": 195893,
+   "y": 207550,
    "w": 1440,
    "h": 1499,
    "title": "Equipos · coordinadora · laptop"
   },
   "RW-equipos-coordinadora-cel.dc.html": {
    "x": 1520,
-   "y": 195893,
+   "y": 207550,
    "w": 390,
    "h": 1653,
    "title": "Equipos · coordinadora · celular"
   },
   "RW-equipos-vacio.dc.html": {
    "x": 2070,
-   "y": 195893,
+   "y": 207550,
    "w": 1440,
    "h": 900,
    "title": "Equipos · sin tipos · laptop"
   },
   "RW-equipos-vacio-cel.dc.html": {
    "x": 3590,
-   "y": 195893,
+   "y": 207550,
    "w": 390,
    "h": 844,
    "title": "Equipos · sin tipos · celular"
   },
   "RW-equipos-resueltas.dc.html": {
    "x": 4140,
-   "y": 195893,
+   "y": 207550,
    "w": 1440,
    "h": 900,
    "title": "Equipos · fallas resueltas · ninguna · laptop"
   },
   "RW-equipos-resueltas-cel.dc.html": {
    "x": 5660,
-   "y": 195893,
+   "y": 207550,
    "w": 390,
    "h": 865,
    "title": "Equipos · fallas resueltas · ninguna · celular"
   },
   "RW-equipos-resueltas-lista.dc.html": {
    "x": 6210,
-   "y": 195893,
+   "y": 207550,
    "w": 1440,
    "h": 900,
    "title": "Equipos · fallas resueltas y dadas de baja · laptop"
   },
   "RW-equipos-resueltas-lista-cel.dc.html": {
    "x": 7730,
-   "y": 195893,
+   "y": 207550,
    "w": 390,
    "h": 986,
    "title": "Equipos · fallas resueltas y dadas de baja · celular"
   },
   "RW-equipos-fallas-estado.dc.html": {
    "x": 0,
-   "y": 197746,
+   "y": 209403,
    "w": 1440,
    "h": 900,
    "title": "Equipos · fallas cargando · laptop"
   },
   "RW-equipos-fallas-estado-cel.dc.html": {
    "x": 1520,
-   "y": 197746,
+   "y": 209403,
    "w": 390,
    "h": 991,
    "title": "Equipos · fallas cargando · celular"
   },
   "RW-equipos-cargando.dc.html": {
    "x": 2070,
-   "y": 197746,
+   "y": 209403,
    "w": 1440,
    "h": 900,
    "title": "Equipos · cargando · laptop"
   },
   "RW-equipos-cargando-cel.dc.html": {
    "x": 3590,
-   "y": 197746,
+   "y": 209403,
    "w": 390,
    "h": 844,
    "title": "Equipos · cargando · celular"
   },
   "RW-equipos-error.dc.html": {
    "x": 4140,
-   "y": 197746,
+   "y": 209403,
    "w": 1440,
    "h": 900,
    "title": "Equipos · error al cargar · laptop"
   },
   "RW-equipos-error-cel.dc.html": {
    "x": 5660,
-   "y": 197746,
+   "y": 209403,
    "w": 390,
    "h": 844,
    "title": "Equipos · error al cargar · celular"
   },
   "RW-equipos-sin-sucursales.dc.html": {
    "x": 6210,
-   "y": 197746,
+   "y": 209403,
    "w": 1440,
    "h": 900,
    "title": "Equipos · sin sucursales activas · laptop"
   },
   "RW-equipos-sin-sucursales-cel.dc.html": {
    "x": 7730,
-   "y": 197746,
+   "y": 209403,
    "w": 390,
    "h": 844,
    "title": "Equipos · sin sucursales activas · celular"
   },
   "RW-equipos-aviso.dc.html": {
    "x": 0,
-   "y": 198937,
+   "y": 210594,
    "w": 1440,
    "h": 900,
    "title": "Equipos · aviso tras registrar una falla · laptop"
   },
   "RW-equipos-aviso-cel.dc.html": {
    "x": 1520,
-   "y": 198937,
+   "y": 210594,
    "w": 390,
    "h": 844,
    "title": "Equipos · aviso tras registrar una falla · celular"
   },
   "RW-equipos-nuevo-tipo.dc.html": {
    "x": 2070,
-   "y": 198937,
+   "y": 210594,
    "w": 1440,
    "h": 943,
    "title": "Equipos · nuevo tipo de equipo · laptop"
   },
   "RW-equipos-nuevo-tipo-cel.dc.html": {
    "x": 3590,
-   "y": 198937,
+   "y": 210594,
    "w": 390,
    "h": 844,
    "title": "Equipos · nuevo tipo de equipo · celular"
   },
   "RW-equipos-nuevo-tipo-errores.dc.html": {
    "x": 4140,
-   "y": 198937,
+   "y": 210594,
    "w": 1440,
    "h": 943,
    "title": "Equipos · nuevo tipo · por cantidad, sin nombre · laptop"
   },
   "RW-equipos-nuevo-tipo-errores-cel.dc.html": {
    "x": 5660,
-   "y": 198937,
+   "y": 210594,
    "w": 390,
    "h": 844,
    "title": "Equipos · nuevo tipo · por cantidad, sin nombre · celular"
   },
   "RW-equipos-nuevo-tipo-cantidad.dc.html": {
    "x": 6210,
-   "y": 198937,
+   "y": 210594,
    "w": 1440,
    "h": 943,
    "title": "Equipos · nuevo tipo · cantidad no válida · laptop"
   },
   "RW-equipos-nuevo-tipo-cantidad-cel.dc.html": {
    "x": 7730,
-   "y": 198937,
+   "y": 210594,
    "w": 390,
    "h": 844,
    "title": "Equipos · nuevo tipo · cantidad no válida · celular"
   },
   "RW-equipos-nuevo-tipo-rechazo.dc.html": {
    "x": 0,
-   "y": 200080,
+   "y": 211737,
    "w": 1440,
    "h": 943,
    "title": "Equipos · nuevo tipo · rechazos genéricos · laptop"
   },
   "RW-equipos-nuevo-tipo-rechazo-cel.dc.html": {
    "x": 1520,
-   "y": 200080,
+   "y": 211737,
    "w": 390,
    "h": 844,
    "title": "Equipos · nuevo tipo · rechazos genéricos · celular"
   },
   "RW-equipos-editar-tipo.dc.html": {
    "x": 2070,
-   "y": 200080,
+   "y": 211737,
    "w": 1440,
    "h": 1485,
    "title": "Equipos · editar tipo con unidades · laptop"
   },
   "RW-equipos-editar-tipo-cel.dc.html": {
    "x": 3590,
-   "y": 200080,
+   "y": 211737,
    "w": 390,
    "h": 844,
    "title": "Equipos · editar tipo con unidades · celular"
   },
   "RW-equipos-editar-tipo-rechazo.dc.html": {
    "x": 4140,
-   "y": 200080,
+   "y": 211737,
    "w": 1440,
    "h": 1485,
    "title": "Equipos · editar tipo · sucursal archivada · laptop"
   },
   "RW-equipos-editar-tipo-rechazo-cel.dc.html": {
    "x": 5660,
-   "y": 200080,
+   "y": 211737,
    "w": 390,
    "h": 844,
    "title": "Equipos · editar tipo · sucursal archivada · celular"
   },
   "RW-equipos-quitar-tipo.dc.html": {
    "x": 6210,
-   "y": 200080,
+   "y": 211737,
    "w": 1440,
    "h": 900,
    "title": "Equipos · quitar tipo · laptop"
   },
   "RW-equipos-quitar-tipo-cel.dc.html": {
    "x": 7730,
-   "y": 200080,
+   "y": 211737,
    "w": 390,
    "h": 844,
    "title": "Equipos · quitar tipo · celular"
   },
   "RW-equipos-agregar.dc.html": {
    "x": 0,
-   "y": 201765,
+   "y": 213422,
    "w": 1440,
    "h": 1485,
    "title": "Equipos · agregar unidad · laptop"
   },
   "RW-equipos-agregar-cel.dc.html": {
    "x": 1520,
-   "y": 201765,
+   "y": 213422,
    "w": 390,
    "h": 844,
    "title": "Equipos · agregar unidad · celular"
   },
   "RW-equipos-agregar-ocupado.dc.html": {
    "x": 2070,
-   "y": 201765,
+   "y": 213422,
    "w": 1440,
    "h": 1485,
    "title": "Equipos · agregar · número ocupado · laptop"
   },
   "RW-equipos-agregar-ocupado-cel.dc.html": {
    "x": 3590,
-   "y": 201765,
+   "y": 213422,
    "w": 390,
    "h": 844,
    "title": "Equipos · agregar · número ocupado · celular"
   },
   "RW-equipos-agregar-rechazo.dc.html": {
    "x": 4140,
-   "y": 201765,
+   "y": 213422,
    "w": 1440,
    "h": 1485,
    "title": "Equipos · agregar · rechazo del servidor · laptop"
   },
   "RW-equipos-agregar-rechazo-cel.dc.html": {
    "x": 5660,
-   "y": 201765,
+   "y": 213422,
    "w": 390,
    "h": 844,
    "title": "Equipos · agregar · rechazo del servidor · celular"
   },
   "RW-equipos-falla.dc.html": {
    "x": 6210,
-   "y": 201765,
+   "y": 213422,
    "w": 1440,
    "h": 1485,
    "title": "Equipos · registrar falla · laptop"
   },
   "RW-equipos-falla-cel.dc.html": {
    "x": 7730,
-   "y": 201765,
+   "y": 213422,
    "w": 390,
    "h": 844,
    "title": "Equipos · registrar falla · celular"
   },
   "RW-equipos-falla-errores.dc.html": {
    "x": 0,
-   "y": 203450,
+   "y": 215107,
    "w": 1440,
    "h": 1485,
    "title": "Equipos · registrar falla · sin descripción · laptop"
   },
   "RW-equipos-falla-errores-cel.dc.html": {
    "x": 1520,
-   "y": 203450,
+   "y": 215107,
    "w": 390,
    "h": 844,
    "title": "Equipos · registrar falla · sin descripción · celular"
   },
   "RW-equipos-resolver.dc.html": {
    "x": 2070,
-   "y": 203450,
+   "y": 215107,
    "w": 1440,
    "h": 900,
    "title": "Equipos · marcar resuelta · laptop"
   },
   "RW-equipos-resolver-cel.dc.html": {
    "x": 3590,
-   "y": 203450,
+   "y": 215107,
    "w": 390,
    "h": 844,
    "title": "Equipos · marcar resuelta · celular"
   },
   "RW-equipos-baja.dc.html": {
    "x": 4140,
-   "y": 203450,
+   "y": 215107,
    "w": 1440,
    "h": 900,
    "title": "Equipos · dar de baja una unidad · laptop"
   },
   "RW-equipos-baja-cel.dc.html": {
    "x": 5660,
-   "y": 203450,
+   "y": 215107,
    "w": 390,
    "h": 844,
    "title": "Equipos · dar de baja una unidad · celular"
   },
   "RW-equipos-dano.dc.html": {
    "x": 6210,
-   "y": 203450,
+   "y": 215107,
    "w": 1440,
    "h": 1119,
    "title": "Equipos · registrar daño · laptop"
   },
   "RW-equipos-dano-cel.dc.html": {
    "x": 7730,
-   "y": 203450,
+   "y": 215107,
    "w": 390,
    "h": 844,
    "title": "Equipos · registrar daño · celular"
   },
   "RW-equipos-dano-errores.dc.html": {
    "x": 0,
-   "y": 205135,
+   "y": 216792,
    "w": 1440,
    "h": 1119,
    "title": "Equipos · registrar daño · cantidad no válida · laptop"
   },
   "RW-equipos-dano-errores-cel.dc.html": {
    "x": 1520,
-   "y": 205135,
+   "y": 216792,
    "w": 390,
    "h": 844,
    "title": "Equipos · registrar daño · cantidad no válida · celular"
   },
   "RW-equipos-baja-dano.dc.html": {
    "x": 2070,
-   "y": 205135,
+   "y": 216792,
    "w": 1440,
    "h": 900,
    "title": "Equipos · dar de baja lo dañado · laptop"
   },
   "RW-equipos-baja-dano-cel.dc.html": {
    "x": 3590,
-   "y": 205135,
+   "y": 216792,
    "w": 390,
    "h": 844,
    "title": "Equipos · dar de baja lo dañado · celular"
   },
   "RW-equipos-cantidad.dc.html": {
    "x": 4140,
-   "y": 205135,
+   "y": 216792,
    "w": 1440,
    "h": 1119,
    "title": "Equipos · cambiar cantidad · laptop"
   },
   "RW-equipos-cantidad-cel.dc.html": {
    "x": 5660,
-   "y": 205135,
+   "y": 216792,
    "w": 390,
    "h": 844,
    "title": "Equipos · cambiar cantidad · celular"
   },
   "RW-equipos-cantidad-errores.dc.html": {
    "x": 6210,
-   "y": 205135,
+   "y": 216792,
    "w": 1440,
    "h": 1119,
    "title": "Equipos · cambiar cantidad · menos que los dañados · laptop"
   },
   "RW-equipos-cantidad-errores-cel.dc.html": {
    "x": 7730,
-   "y": 205135,
+   "y": 216792,
    "w": 390,
    "h": 844,
    "title": "Equipos · cambiar cantidad · menos que los dañados · celular"
   },
   "RW-ajustes-tipos.dc.html": {
    "x": 0,
-   "y": 206954,
+   "y": 218611,
    "w": 1440,
    "h": 900,
    "title": "Ajustes · Tipos de clase · activos · laptop"
   },
   "RW-ajustes-tipos-cel.dc.html": {
    "x": 1520,
-   "y": 206954,
+   "y": 218611,
    "w": 390,
    "h": 844,
    "title": "Ajustes · Tipos de clase · activos · celular"
   },
   "RW-ajustes-tipos-todos.dc.html": {
    "x": 2070,
-   "y": 206954,
+   "y": 218611,
    "w": 1440,
    "h": 900,
    "title": "Ajustes · Tipos de clase · filtro Todos con un tipo archivado · laptop"
   },
   "RW-ajustes-tipos-todos-cel.dc.html": {
    "x": 3590,
-   "y": 206954,
+   "y": 218611,
    "w": 390,
    "h": 844,
    "title": "Ajustes · Tipos de clase · filtro Todos con un tipo archivado · celular"
   },
   "RW-ajustes-tipos-vacio.dc.html": {
    "x": 4140,
-   "y": 206954,
+   "y": 218611,
    "w": 1440,
    "h": 900,
    "title": "Ajustes · Tipos de clase · filtro sin resultados · laptop"
   },
   "RW-ajustes-tipos-vacio-cel.dc.html": {
    "x": 5660,
-   "y": 206954,
+   "y": 218611,
    "w": 390,
    "h": 844,
    "title": "Ajustes · Tipos de clase · filtro sin resultados · celular"
   },
   "RW-ajustes-tipos-cargando.dc.html": {
    "x": 6210,
-   "y": 206954,
+   "y": 218611,
    "w": 1440,
    "h": 900,
    "title": "Ajustes · Tipos de clase · cargando · laptop"
   },
   "RW-ajustes-tipos-cargando-cel.dc.html": {
    "x": 7730,
-   "y": 206954,
+   "y": 218611,
    "w": 390,
    "h": 844,
    "title": "Ajustes · Tipos de clase · cargando · celular"
   },
   "RW-ajustes-tipos-error.dc.html": {
    "x": 0,
-   "y": 208054,
+   "y": 219711,
    "w": 1440,
    "h": 900,
    "title": "Ajustes · Tipos de clase · error al cargar · laptop"
   },
   "RW-ajustes-tipos-error-cel.dc.html": {
    "x": 1520,
-   "y": 208054,
+   "y": 219711,
    "w": 390,
    "h": 844,
    "title": "Ajustes · Tipos de clase · error al cargar · celular"
   },
   "RW-ajustes-tipo-nuevo.dc.html": {
    "x": 2070,
-   "y": 208054,
+   "y": 219711,
    "w": 1440,
    "h": 1000,
    "title": "Ajustes · Tipos de clase · nuevo tipo de clase · laptop"
   },
   "RW-ajustes-tipo-nuevo-cel.dc.html": {
    "x": 3590,
-   "y": 208054,
+   "y": 219711,
    "w": 390,
    "h": 844,
    "title": "Ajustes · Tipos de clase · nuevo tipo de clase · celular"
   },
   "RW-ajustes-tipo-errores.dc.html": {
    "x": 4140,
-   "y": 208054,
+   "y": 219711,
    "w": 1440,
    "h": 1000,
    "title": "Ajustes · Tipos de clase · nuevo · faltan datos · laptop"
   },
   "RW-ajustes-tipo-errores-cel.dc.html": {
    "x": 5660,
-   "y": 208054,
+   "y": 219711,
    "w": 390,
    "h": 846,
    "title": "Ajustes · Tipos de clase · nuevo · faltan datos · celular"
   },
   "RW-ajustes-tipo-rechazo.dc.html": {
    "x": 6210,
-   "y": 208054,
+   "y": 219711,
    "w": 1440,
    "h": 1000,
    "title": "Ajustes · Tipos de clase · nuevo · nombre repetido y límite · laptop"
   },
   "RW-ajustes-tipo-rechazo-cel.dc.html": {
    "x": 7730,
-   "y": 208054,
+   "y": 219711,
    "w": 390,
    "h": 844,
    "title": "Ajustes · Tipos de clase · nuevo · nombre repetido y límite · celular"
   },
   "RW-ajustes-tipo-invalido.dc.html": {
    "x": 0,
-   "y": 209254,
+   "y": 220911,
    "w": 1440,
    "h": 1000,
    "title": "Ajustes · Tipos de clase · editar · valor no válido · laptop"
   },
   "RW-ajustes-tipo-invalido-cel.dc.html": {
    "x": 1520,
-   "y": 209254,
+   "y": 220911,
    "w": 390,
    "h": 916,
    "title": "Ajustes · Tipos de clase · editar · valor no válido · celular"
   },
   "RW-ajustes-tipo-editar.dc.html": {
    "x": 2070,
-   "y": 209254,
+   "y": 220911,
    "w": 1440,
    "h": 1000,
    "title": "Ajustes · Tipos de clase · editar tipo de clase · laptop"
   },
   "RW-ajustes-tipo-editar-cel.dc.html": {
    "x": 3590,
-   "y": 209254,
+   "y": 220911,
    "w": 390,
    "h": 863,
    "title": "Ajustes · Tipos de clase · editar tipo de clase · celular"
   },
   "RW-ajustes-tipo-archivar.dc.html": {
    "x": 4140,
-   "y": 209254,
+   "y": 220911,
    "w": 1440,
    "h": 1000,
    "title": "Ajustes · Tipos de clase · confirmar archivar · laptop"
   },
   "RW-ajustes-tipo-archivar-cel.dc.html": {
    "x": 5660,
-   "y": 209254,
+   "y": 220911,
    "w": 390,
    "h": 1400,
    "title": "Ajustes · Tipos de clase · confirmar archivar · celular"
   },
   "RW-ajustes-tipo-en-uso.dc.html": {
    "x": 6210,
-   "y": 209254,
+   "y": 220911,
    "w": 1440,
    "h": 1000,
    "title": "Ajustes · Tipos de clase · no se puede archivar · laptop"
   },
   "RW-ajustes-tipo-en-uso-cel.dc.html": {
    "x": 7730,
-   "y": 209254,
+   "y": 220911,
    "w": 390,
    "h": 936,
    "title": "Ajustes · Tipos de clase · no se puede archivar · celular"
   },
   "RW-ajustes-tipo-archivado.dc.html": {
    "x": 0,
-   "y": 210854,
+   "y": 222511,
    "w": 1440,
    "h": 1000,
    "title": "Ajustes · Tipos de clase · editar un tipo archivado · laptop"
   },
   "RW-ajustes-tipo-archivado-cel.dc.html": {
    "x": 1520,
-   "y": 210854,
+   "y": 222511,
    "w": 390,
    "h": 844,
    "title": "Ajustes · Tipos de clase · editar un tipo archivado · celular"
   },
   "RW-ajustes-planes.dc.html": {
    "x": 0,
-   "y": 212554,
+   "y": 224211,
    "w": 1440,
    "h": 1007,
    "title": "Ajustes · Planes · todos · laptop"
   },
   "RW-ajustes-planes-cel.dc.html": {
    "x": 1520,
-   "y": 212554,
+   "y": 224211,
    "w": 390,
    "h": 1416,
    "title": "Ajustes · Planes · todos · celular"
   },
   "RW-ajustes-planes-vacio.dc.html": {
    "x": 2070,
-   "y": 212554,
+   "y": 224211,
    "w": 1440,
    "h": 900,
    "title": "Ajustes · Planes · filtro sin resultados · laptop"
   },
   "RW-ajustes-planes-vacio-cel.dc.html": {
    "x": 3590,
-   "y": 212554,
+   "y": 224211,
    "w": 390,
    "h": 844,
    "title": "Ajustes · Planes · filtro sin resultados · celular"
   },
   "RW-ajustes-planes-cargando.dc.html": {
    "x": 4140,
-   "y": 212554,
+   "y": 224211,
    "w": 1440,
    "h": 900,
    "title": "Ajustes · Planes · cargando · laptop"
   },
   "RW-ajustes-planes-cargando-cel.dc.html": {
    "x": 5660,
-   "y": 212554,
+   "y": 224211,
    "w": 390,
    "h": 844,
    "title": "Ajustes · Planes · cargando · celular"
   },
   "RW-ajustes-planes-error.dc.html": {
    "x": 6210,
-   "y": 212554,
+   "y": 224211,
    "w": 1440,
    "h": 900,
    "title": "Ajustes · Planes · error al cargar · laptop"
   },
   "RW-ajustes-planes-error-cel.dc.html": {
    "x": 7730,
-   "y": 212554,
+   "y": 224211,
    "w": 390,
    "h": 844,
    "title": "Ajustes · Planes · error al cargar · celular"
   },
   "RW-ajustes-plan-nuevo.dc.html": {
    "x": 0,
-   "y": 214170,
+   "y": 225827,
    "w": 1440,
    "h": 1130,
    "title": "Ajustes · Planes · nuevo plan · laptop"
   },
   "RW-ajustes-plan-nuevo-cel.dc.html": {
    "x": 1520,
-   "y": 214170,
+   "y": 225827,
    "w": 390,
    "h": 918,
    "title": "Ajustes · Planes · nuevo plan · celular"
   },
   "RW-ajustes-plan-errores.dc.html": {
    "x": 2070,
-   "y": 214170,
+   "y": 225827,
    "w": 1440,
    "h": 1130,
    "title": "Ajustes · Planes · nuevo · faltan datos · laptop"
   },
   "RW-ajustes-plan-errores-cel.dc.html": {
    "x": 3590,
-   "y": 214170,
+   "y": 225827,
    "w": 390,
    "h": 1071,
    "title": "Ajustes · Planes · nuevo · faltan datos · celular"
   },
   "RW-ajustes-plan-rechazo.dc.html": {
    "x": 4140,
-   "y": 214170,
+   "y": 225827,
    "w": 1440,
    "h": 1130,
    "title": "Ajustes · Planes · editar · rechazo del servidor · laptop"
   },
   "RW-ajustes-plan-rechazo-cel.dc.html": {
    "x": 5660,
-   "y": 214170,
+   "y": 225827,
    "w": 390,
    "h": 1097,
    "title": "Ajustes · Planes · editar · rechazo del servidor · celular"
   },
   "RW-ajustes-plan-editar.dc.html": {
    "x": 6210,
-   "y": 214170,
+   "y": 225827,
    "w": 1440,
    "h": 1130,
    "title": "Ajustes · Planes · editar plan · laptop"
   },
   "RW-ajustes-plan-editar-cel.dc.html": {
    "x": 7730,
-   "y": 214170,
+   "y": 225827,
    "w": 390,
    "h": 1043,
    "title": "Ajustes · Planes · editar plan · celular"
   },
   "RW-ajustes-plan-ocultar.dc.html": {
    "x": 0,
-   "y": 215500,
+   "y": 227157,
    "w": 1440,
    "h": 1130,
    "title": "Ajustes · Planes · confirmar ocultar · laptop"
   },
   "RW-ajustes-plan-ocultar-cel.dc.html": {
    "x": 1520,
-   "y": 215500,
+   "y": 227157,
    "w": 390,
    "h": 1400,
    "title": "Ajustes · Planes · confirmar ocultar · celular"
   },
   "RW-ajustes-plan-oculto.dc.html": {
    "x": 2070,
-   "y": 215500,
+   "y": 227157,
    "w": 1440,
    "h": 1130,
    "title": "Ajustes · Planes · editar un plan oculto · laptop"
   },
   "RW-ajustes-plan-oculto-cel.dc.html": {
    "x": 3590,
-   "y": 215500,
+   "y": 227157,
    "w": 390,
    "h": 1043,
    "title": "Ajustes · Planes · editar un plan oculto · celular"
   },
   "RW-ajustes-planes-recomendacion.dc.html": {
    "x": 4140,
-   "y": 215500,
+   "y": 227157,
    "w": 1440,
    "h": 1007,
    "title": "Ajustes · Planes · recomendación y etiqueta · laptop"
   },
   "RW-ajustes-planes-recomendacion-cel.dc.html": {
    "x": 5660,
-   "y": 215500,
+   "y": 227157,
    "w": 390,
    "h": 1416,
    "title": "Ajustes · Planes · recomendación y etiqueta · celular"
   },
   "RW-ajustes-plan-editar-recomendacion.dc.html": {
    "x": 6210,
-   "y": 215500,
+   "y": 227157,
    "w": 1440,
    "h": 1130,
    "title": "Ajustes · Planes · editar · recomendación y etiqueta · laptop"
   },
   "RW-ajustes-plan-editar-recomendacion-cel.dc.html": {
    "x": 7730,
-   "y": 215500,
+   "y": 227157,
    "w": 390,
    "h": 1075,
    "title": "Ajustes · Planes · editar · recomendación y etiqueta · celular"
   },
   "RW-ajustes-plan-etiqueta-repetida.dc.html": {
    "x": 0,
-   "y": 217116,
+   "y": 228773,
    "w": 1440,
    "h": 1130,
    "title": "Ajustes · Planes · editar · etiqueta repetida en la duración · laptop"
   },
   "RW-ajustes-plan-etiqueta-repetida-cel.dc.html": {
    "x": 1520,
-   "y": 217116,
+   "y": 228773,
    "w": 390,
    "h": 1182,
    "title": "Ajustes · Planes · editar · etiqueta repetida en la duración · celular"
   },
   "RW-ajustes-plan-editar-error.dc.html": {
    "x": 2070,
-   "y": 217116,
+   "y": 228773,
    "w": 1440,
    "h": 1130,
    "title": "Ajustes · Planes · editar con un dato por corregir · laptop"
   },
   "RW-ajustes-plan-editar-error-cel.dc.html": {
    "x": 3590,
-   "y": 217116,
+   "y": 228773,
    "w": 390,
    "h": 1173,
    "title": "Ajustes · Planes · editar con un dato por corregir · celular"
   },
   "RW-ajustes-sucursales.dc.html": {
    "x": 0,
-   "y": 218998,
+   "y": 230655,
    "w": 1440,
    "h": 900,
    "title": "Ajustes · Sucursales · activas · laptop"
   },
   "RW-ajustes-sucursales-cel.dc.html": {
    "x": 1520,
-   "y": 218998,
+   "y": 230655,
    "w": 390,
    "h": 844,
    "title": "Ajustes · Sucursales · activas · celular"
   },
   "RW-ajustes-sucursales-todas.dc.html": {
    "x": 2070,
-   "y": 218998,
+   "y": 230655,
    "w": 1440,
    "h": 900,
    "title": "Ajustes · Sucursales · filtro Todas con una sucursal archivada · laptop"
   },
   "RW-ajustes-sucursales-todas-cel.dc.html": {
    "x": 3590,
-   "y": 218998,
+   "y": 230655,
    "w": 390,
    "h": 844,
    "title": "Ajustes · Sucursales · filtro Todas con una sucursal archivada · celular"
   },
   "RW-ajustes-sucursales-vacio.dc.html": {
    "x": 4140,
-   "y": 218998,
+   "y": 230655,
    "w": 1440,
    "h": 900,
    "title": "Ajustes · Sucursales · filtro sin resultados · laptop"
   },
   "RW-ajustes-sucursales-vacio-cel.dc.html": {
    "x": 5660,
-   "y": 218998,
+   "y": 230655,
    "w": 390,
    "h": 844,
    "title": "Ajustes · Sucursales · filtro sin resultados · celular"
   },
   "RW-ajustes-sucursales-cargando.dc.html": {
    "x": 6210,
-   "y": 218998,
+   "y": 230655,
    "w": 1440,
    "h": 900,
    "title": "Ajustes · Sucursales · cargando · laptop"
   },
   "RW-ajustes-sucursales-cargando-cel.dc.html": {
    "x": 7730,
-   "y": 218998,
+   "y": 230655,
    "w": 390,
    "h": 844,
    "title": "Ajustes · Sucursales · cargando · celular"
   },
   "RW-ajustes-sucursales-error.dc.html": {
    "x": 0,
-   "y": 220098,
+   "y": 231755,
    "w": 1440,
    "h": 900,
    "title": "Ajustes · Sucursales · error al cargar · laptop"
   },
   "RW-ajustes-sucursales-error-cel.dc.html": {
    "x": 1520,
-   "y": 220098,
+   "y": 231755,
    "w": 390,
    "h": 844,
    "title": "Ajustes · Sucursales · error al cargar · celular"
   },
   "RW-ajustes-sucursal-nueva.dc.html": {
    "x": 2070,
-   "y": 220098,
+   "y": 231755,
    "w": 1440,
    "h": 1000,
    "title": "Ajustes · Sucursales · nueva sucursal · laptop"
   },
   "RW-ajustes-sucursal-nueva-cel.dc.html": {
    "x": 3590,
-   "y": 220098,
+   "y": 231755,
    "w": 390,
    "h": 844,
    "title": "Ajustes · Sucursales · nueva sucursal · celular"
   },
   "RW-ajustes-sucursal-errores.dc.html": {
    "x": 4140,
-   "y": 220098,
+   "y": 231755,
    "w": 1440,
    "h": 1000,
    "title": "Ajustes · Sucursales · nueva · faltan datos · laptop"
   },
   "RW-ajustes-sucursal-errores-cel.dc.html": {
    "x": 5660,
-   "y": 220098,
+   "y": 231755,
    "w": 390,
    "h": 844,
    "title": "Ajustes · Sucursales · nueva · faltan datos · celular"
   },
   "RW-ajustes-sucursal-editar.dc.html": {
    "x": 6210,
-   "y": 220098,
+   "y": 231755,
    "w": 1440,
    "h": 1000,
    "title": "Ajustes · Sucursales · editar sucursal · laptop"
   },
   "RW-ajustes-sucursal-editar-cel.dc.html": {
    "x": 7730,
-   "y": 220098,
+   "y": 231755,
    "w": 390,
    "h": 933,
    "title": "Ajustes · Sucursales · editar sucursal · celular"
   },
   "RW-ajustes-sucursal-archivar.dc.html": {
    "x": 0,
-   "y": 221298,
+   "y": 232955,
    "w": 1440,
    "h": 1000,
    "title": "Ajustes · Sucursales · confirmar archivar · laptop"
   },
   "RW-ajustes-sucursal-archivar-cel.dc.html": {
    "x": 1520,
-   "y": 221298,
+   "y": 232955,
    "w": 390,
    "h": 1400,
    "title": "Ajustes · Sucursales · confirmar archivar · celular"
   },
   "RW-ajustes-sucursal-en-uso.dc.html": {
    "x": 2070,
-   "y": 221298,
+   "y": 232955,
    "w": 1440,
    "h": 1000,
    "title": "Ajustes · Sucursales · no se puede archivar · laptop"
   },
   "RW-ajustes-sucursal-en-uso-cel.dc.html": {
    "x": 3590,
-   "y": 221298,
+   "y": 232955,
    "w": 390,
    "h": 1007,
    "title": "Ajustes · Sucursales · no se puede archivar · celular"
   },
   "RW-ajustes-sucursal-rechazo.dc.html": {
    "x": 4140,
-   "y": 221298,
+   "y": 232955,
    "w": 1440,
    "h": 1000,
    "title": "Ajustes · Sucursales · editar · valor no válido · laptop"
   },
   "RW-ajustes-sucursal-rechazo-cel.dc.html": {
    "x": 5660,
-   "y": 221298,
+   "y": 232955,
    "w": 390,
    "h": 891,
    "title": "Ajustes · Sucursales · editar · valor no válido · celular"
   },
   "RW-ajustes-sucursal-archivada.dc.html": {
    "x": 6210,
-   "y": 221298,
+   "y": 232955,
    "w": 1440,
    "h": 1000,
    "title": "Ajustes · Sucursales · editar una sucursal archivada · laptop"
   },
   "RW-ajustes-sucursal-archivada-cel.dc.html": {
    "x": 7730,
-   "y": 221298,
+   "y": 232955,
    "w": 390,
    "h": 844,
    "title": "Ajustes · Sucursales · editar una sucursal archivada · celular"
   },
   "RW-ajustes-sucursal-editar-contacto.dc.html": {
    "x": 0,
-   "y": 222898,
+   "y": 234555,
    "w": 1440,
    "h": 1000,
    "title": "Ajustes · Sucursales · editar · mapa y WhatsApp · laptop"
   },
   "RW-ajustes-sucursal-editar-contacto-cel.dc.html": {
    "x": 1520,
-   "y": 222898,
+   "y": 234555,
    "w": 390,
    "h": 933,
    "title": "Ajustes · Sucursales · editar · mapa y WhatsApp · celular"
   },
   "RW-ajustes-sucursal-dos-numeros.dc.html": {
    "x": 2070,
-   "y": 222898,
+   "y": 234555,
    "w": 1440,
    "h": 1000,
    "title": "Ajustes · Sucursales · editar · dos números · laptop"
   },
   "RW-ajustes-sucursal-dos-numeros-cel.dc.html": {
    "x": 3590,
-   "y": 222898,
+   "y": 234555,
    "w": 390,
    "h": 1003,
    "title": "Ajustes · Sucursales · editar · dos números · celular"
   },
   "RW-ajustes-sucursal-contacto-errores.dc.html": {
    "x": 4140,
-   "y": 222898,
+   "y": 234555,
    "w": 1440,
    "h": 1130,
    "title": "Ajustes · Sucursales · editar · mapa y números por corregir · laptop"
   },
   "RW-ajustes-sucursal-contacto-errores-cel.dc.html": {
    "x": 5660,
-   "y": 222898,
+   "y": 234555,
    "w": 390,
    "h": 1267,
    "title": "Ajustes · Sucursales · editar · mapa y números por corregir · celular"
   },
   "RW-ajustes-sucursal-cinco-numeros.dc.html": {
    "x": 6210,
-   "y": 222898,
+   "y": 234555,
    "w": 1440,
    "h": 1130,
    "title": "Ajustes · Sucursales · editar · cinco números · laptop"
   },
   "RW-ajustes-sucursal-cinco-numeros-cel.dc.html": {
    "x": 7730,
-   "y": 222898,
+   "y": 234555,
    "w": 390,
    "h": 1158,
    "title": "Ajustes · Sucursales · editar · cinco números · celular"
   },
   "RW-ajustes-reglas.dc.html": {
    "x": 0,
-   "y": 224865,
+   "y": 236522,
    "w": 1440,
    "h": 1010,
    "title": "Ajustes · Reglas del estudio · administradora · laptop"
   },
   "RW-ajustes-reglas-cel.dc.html": {
    "x": 1520,
-   "y": 224865,
+   "y": 236522,
    "w": 390,
    "h": 1913,
    "title": "Ajustes · Reglas del estudio · administradora · celular"
   },
   "RW-ajustes-reglas-errores.dc.html": {
    "x": 2070,
-   "y": 224865,
+   "y": 236522,
    "w": 1440,
    "h": 1034,
    "title": "Ajustes · Reglas del estudio · un dato fuera de rango · laptop"
   },
   "RW-ajustes-reglas-errores-cel.dc.html": {
    "x": 3590,
-   "y": 224865,
+   "y": 236522,
    "w": 390,
    "h": 1938,
    "title": "Ajustes · Reglas del estudio · un dato fuera de rango · celular"
   },
   "RW-ajustes-reglas-guardado.dc.html": {
    "x": 4140,
-   "y": 224865,
+   "y": 236522,
    "w": 1440,
    "h": 1071,
    "title": "Ajustes · Reglas del estudio · guardadas · laptop"
   },
   "RW-ajustes-reglas-guardado-cel.dc.html": {
    "x": 5660,
-   "y": 224865,
+   "y": 236522,
    "w": 390,
    "h": 1967,
    "title": "Ajustes · Reglas del estudio · guardadas · celular"
   },
   "RW-ajustes-reglas-conflicto.dc.html": {
    "x": 6210,
-   "y": 224865,
+   "y": 236522,
    "w": 1440,
    "h": 1071,
    "title": "Ajustes · Reglas del estudio · otra persona guardó · laptop"
   },
   "RW-ajustes-reglas-conflicto-cel.dc.html": {
    "x": 7730,
-   "y": 224865,
+   "y": 236522,
    "w": 390,
    "h": 2006,
    "title": "Ajustes · Reglas del estudio · otra persona guardó · celular"
   },
   "RW-ajustes-reglas-guardar-error.dc.html": {
    "x": 0,
-   "y": 227071,
+   "y": 238728,
    "w": 1440,
    "h": 1065,
    "title": "Ajustes · Reglas del estudio · error al guardar · laptop"
   },
   "RW-ajustes-reglas-guardar-error-cel.dc.html": {
    "x": 1520,
-   "y": 227071,
+   "y": 238728,
    "w": 390,
    "h": 1967,
    "title": "Ajustes · Reglas del estudio · error al guardar · celular"
   },
   "RW-ajustes-reglas-cargando.dc.html": {
    "x": 2070,
-   "y": 227071,
+   "y": 238728,
    "w": 1440,
    "h": 1033,
    "title": "Ajustes · Reglas del estudio · cargando · laptop"
   },
   "RW-ajustes-reglas-cargando-cel.dc.html": {
    "x": 3590,
-   "y": 227071,
+   "y": 238728,
    "w": 390,
    "h": 1177,
    "title": "Ajustes · Reglas del estudio · cargando · celular"
   },
   "RW-ajustes-reglas-error.dc.html": {
    "x": 4140,
-   "y": 227071,
+   "y": 238728,
    "w": 1440,
    "h": 900,
    "title": "Ajustes · Reglas del estudio · error al cargar · laptop"
   },
   "RW-ajustes-reglas-error-cel.dc.html": {
    "x": 5660,
-   "y": 227071,
+   "y": 238728,
    "w": 390,
    "h": 844,
    "title": "Ajustes · Reglas del estudio · error al cargar · celular"
   },
   "RW-ajustes-reglas-coordinadora.dc.html": {
    "x": 6210,
-   "y": 227071,
+   "y": 238728,
    "w": 1440,
    "h": 900,
    "title": "Ajustes · Reglas del estudio · coordinadora · solo lectura · laptop"
   },
   "RW-ajustes-reglas-coordinadora-cel.dc.html": {
    "x": 7730,
-   "y": 227071,
+   "y": 238728,
    "w": 390,
    "h": 1238,
    "title": "Ajustes · Reglas del estudio · coordinadora · solo lectura · celular"
   },
   "RW-ajustes-reglas-sin-tope.dc.html": {
    "x": 0,
-   "y": 229238,
+   "y": 240895,
    "w": 1440,
    "h": 1010,
    "title": "Ajustes · Reglas del estudio · sin límite de clases por semana · laptop"
   },
   "RW-ajustes-reglas-sin-tope-cel.dc.html": {
    "x": 1520,
-   "y": 229238,
+   "y": 240895,
    "w": 390,
    "h": 1913,
    "title": "Ajustes · Reglas del estudio · sin límite de clases por semana · celular"
   },
   "RW-ajustes-qr.dc.html": {
    "x": 0,
-   "y": 231851,
+   "y": 243508,
    "w": 1440,
    "h": 900,
    "title": "Ajustes · QR del estudio · QR vigente · laptop"
   },
   "RW-ajustes-qr-cel.dc.html": {
    "x": 1520,
-   "y": 231851,
+   "y": 243508,
    "w": 390,
    "h": 844,
    "title": "Ajustes · QR del estudio · QR vigente · celular"
   },
   "RW-ajustes-qr-cargando.dc.html": {
    "x": 2070,
-   "y": 231851,
+   "y": 243508,
    "w": 1440,
    "h": 900,
    "title": "Ajustes · QR del estudio · cargando · laptop"
   },
   "RW-ajustes-qr-cargando-cel.dc.html": {
    "x": 3590,
-   "y": 231851,
+   "y": 243508,
    "w": 390,
    "h": 844,
    "title": "Ajustes · QR del estudio · cargando · celular"
   },
   "RW-ajustes-qr-prueba.dc.html": {
    "x": 4140,
-   "y": 231851,
+   "y": 243508,
    "w": 1440,
    "h": 900,
    "title": "Ajustes · QR del estudio · todavía con el QR de prueba · laptop"
   },
   "RW-ajustes-qr-prueba-cel.dc.html": {
    "x": 5660,
-   "y": 231851,
+   "y": 243508,
    "w": 390,
    "h": 844,
    "title": "Ajustes · QR del estudio · todavía con el QR de prueba · celular"
   },
   "RW-ajustes-qr-subiendo.dc.html": {
    "x": 6210,
-   "y": 231851,
+   "y": 243508,
    "w": 1440,
    "h": 900,
    "title": "Ajustes · QR del estudio · subiendo · laptop"
   },
   "RW-ajustes-qr-subiendo-cel.dc.html": {
    "x": 7730,
-   "y": 231851,
+   "y": 243508,
    "w": 390,
    "h": 844,
    "title": "Ajustes · QR del estudio · subiendo · celular"
   },
   "RW-ajustes-qr-subido.dc.html": {
    "x": 0,
-   "y": 232951,
+   "y": 244608,
    "w": 1440,
    "h": 900,
    "title": "Ajustes · QR del estudio · QR nuevo subido · laptop"
   },
   "RW-ajustes-qr-subido-cel.dc.html": {
    "x": 1520,
-   "y": 232951,
+   "y": 244608,
    "w": 390,
    "h": 844,
    "title": "Ajustes · QR del estudio · QR nuevo subido · celular"
   },
   "RW-ajustes-qr-error.dc.html": {
    "x": 2070,
-   "y": 232951,
+   "y": 244608,
    "w": 1440,
    "h": 900,
    "title": "Ajustes · QR del estudio · archivo no válido · laptop"
   },
   "RW-ajustes-qr-error-cel.dc.html": {
    "x": 3590,
-   "y": 232951,
+   "y": 244608,
    "w": 390,
    "h": 844,
    "title": "Ajustes · QR del estudio · archivo no válido · celular"
   },
   "RW-ajustes-qr-grande.dc.html": {
    "x": 4140,
-   "y": 232951,
+   "y": 244608,
    "w": 1440,
    "h": 900,
    "title": "Ajustes · QR del estudio · imagen muy grande o fallo al subir · laptop"
   },
   "RW-ajustes-qr-grande-cel.dc.html": {
    "x": 5660,
-   "y": 232951,
+   "y": 244608,
    "w": 390,
    "h": 844,
    "title": "Ajustes · QR del estudio · imagen muy grande o fallo al subir · celular"
   },
   "RW-ajustes-qr-imagen-error.dc.html": {
    "x": 6210,
-   "y": 232951,
+   "y": 244608,
    "w": 1440,
    "h": 900,
    "title": "Ajustes · QR del estudio · la imagen no se pudo mostrar · laptop"
   },
   "RW-ajustes-qr-imagen-error-cel.dc.html": {
    "x": 7730,
-   "y": 232951,
+   "y": 244608,
    "w": 390,
    "h": 844,
    "title": "Ajustes · QR del estudio · la imagen no se pudo mostrar · celular"
   },
   "RW-ajustes-qr-carga-error.dc.html": {
    "x": 0,
-   "y": 234051,
+   "y": 245708,
    "w": 1440,
    "h": 900,
    "title": "Ajustes · QR del estudio · error al cargar · laptop"
   },
   "RW-ajustes-qr-carga-error-cel.dc.html": {
    "x": 1520,
-   "y": 234051,
+   "y": 245708,
    "w": 390,
    "h": 844,
    "title": "Ajustes · QR del estudio · error al cargar · celular"
   },
   "RW-informes.dc.html": {
    "x": 0,
-   "y": 235651,
+   "y": 247308,
    "w": 1440,
    "h": 1802,
    "title": "Informes · El mes · horario · laptop"
   },
   "RW-informes-cel.dc.html": {
    "x": 1520,
-   "y": 235651,
+   "y": 247308,
    "w": 390,
    "h": 3056,
    "title": "Informes · El mes · horario · celular"
   },
   "RW-informes-rec-clientas.dc.html": {
    "x": 2070,
-   "y": 235651,
+   "y": 247308,
    "w": 1440,
    "h": 1601,
    "title": "Informes · El mes · recomendaciones · Clientas · laptop"
   },
   "RW-informes-rec-clientas-cel.dc.html": {
    "x": 3590,
-   "y": 235651,
+   "y": 247308,
    "w": 390,
    "h": 2578,
    "title": "Informes · El mes · recomendaciones · Clientas · celular"
   },
   "RW-informes-rec-resueltas.dc.html": {
    "x": 4140,
-   "y": 235651,
+   "y": 247308,
    "w": 1440,
    "h": 1581,
    "title": "Informes · El mes · recomendaciones · Resueltas · laptop"
   },
   "RW-informes-rec-resueltas-cel.dc.html": {
    "x": 5660,
-   "y": 235651,
+   "y": 247308,
    "w": 390,
    "h": 2558,
    "title": "Informes · El mes · recomendaciones · Resueltas · celular"
   },
   "RW-informes-rec-grupo-vacio.dc.html": {
    "x": 6210,
-   "y": 235651,
+   "y": 247308,
    "w": 1440,
    "h": 1382,
    "title": "Informes · El mes · recomendaciones · grupo sin pendientes · laptop"
   },
   "RW-informes-rec-grupo-vacio-cel.dc.html": {
    "x": 7730,
-   "y": 235651,
+   "y": 247308,
    "w": 390,
    "h": 2159,
    "title": "Informes · El mes · recomendaciones · grupo sin pendientes · celular"
   },
   "RW-informes-rec-cargando.dc.html": {
    "x": 0,
-   "y": 238907,
+   "y": 250564,
    "w": 1440,
    "h": 1526,
    "title": "Informes · El mes · recomendaciones cargando · laptop"
   },
   "RW-informes-rec-cargando-cel.dc.html": {
    "x": 1520,
-   "y": 238907,
+   "y": 250564,
    "w": 390,
    "h": 2573,
    "title": "Informes · El mes · recomendaciones cargando · celular"
   },
   "RW-informes-rec-error.dc.html": {
    "x": 2070,
-   "y": 238907,
+   "y": 250564,
    "w": 1440,
    "h": 1476,
    "title": "Informes · El mes · recomendaciones con error · laptop"
   },
   "RW-informes-rec-error-cel.dc.html": {
    "x": 3590,
-   "y": 238907,
+   "y": 250564,
    "w": 390,
    "h": 2261,
    "title": "Informes · El mes · recomendaciones con error · celular"
   },
   "RW-informes-recalcular.dc.html": {
    "x": 4140,
-   "y": 238907,
+   "y": 250564,
    "w": 1440,
    "h": 1802,
    "title": "Informes · El mes · recalculando · laptop"
   },
   "RW-informes-recalcular-cel.dc.html": {
    "x": 5660,
-   "y": 238907,
+   "y": 250564,
    "w": 390,
    "h": 3056,
    "title": "Informes · El mes · recalculando · celular"
   },
   "RW-informes-recalcular-error.dc.html": {
    "x": 6210,
-   "y": 238907,
+   "y": 250564,
    "w": 1440,
    "h": 1855,
    "title": "Informes · El mes · error al recalcular · laptop"
   },
   "RW-informes-recalcular-error-cel.dc.html": {
    "x": 7730,
-   "y": 238907,
+   "y": 250564,
    "w": 390,
    "h": 3110,
    "title": "Informes · El mes · error al recalcular · celular"
   },
   "RW-informes-vacio.dc.html": {
    "x": 0,
-   "y": 242217,
+   "y": 253874,
    "w": 1440,
    "h": 900,
    "title": "Informes · El mes · mes sin clases ni recomendaciones · laptop"
   },
   "RW-informes-vacio-cel.dc.html": {
    "x": 1520,
-   "y": 242217,
+   "y": 253874,
    "w": 390,
    "h": 1427,
    "title": "Informes · El mes · mes sin clases ni recomendaciones · celular"
   },
   "RW-informes-cargando.dc.html": {
    "x": 2070,
-   "y": 242217,
+   "y": 253874,
    "w": 1440,
    "h": 968,
    "title": "Informes · El mes · indicadores cargando · laptop"
   },
   "RW-informes-cargando-cel.dc.html": {
    "x": 3590,
-   "y": 242217,
+   "y": 253874,
    "w": 390,
    "h": 1791,
    "title": "Informes · El mes · indicadores cargando · celular"
   },
   "RW-informes-indicadores-error.dc.html": {
    "x": 4140,
-   "y": 242217,
+   "y": 253874,
    "w": 1440,
    "h": 1048,
    "title": "Informes · El mes · indicadores con error · laptop"
   },
   "RW-informes-indicadores-error-cel.dc.html": {
    "x": 5660,
-   "y": 242217,
+   "y": 253874,
    "w": 390,
    "h": 1727,
    "title": "Informes · El mes · indicadores con error · celular"
   },
   "RW-informes-informe-cargando.dc.html": {
    "x": 6210,
-   "y": 242217,
+   "y": 253874,
    "w": 1440,
    "h": 1512,
    "title": "Informes · El mes · informe del mes cargando · laptop"
   },
   "RW-informes-informe-cargando-cel.dc.html": {
    "x": 7730,
-   "y": 242217,
+   "y": 253874,
    "w": 390,
    "h": 2519,
    "title": "Informes · El mes · informe del mes cargando · celular"
   },
   "RW-informes-informe-error.dc.html": {
    "x": 0,
-   "y": 244936,
+   "y": 256593,
    "w": 1440,
    "h": 1577,
    "title": "Informes · El mes · informe del mes con error · laptop"
   },
   "RW-informes-informe-error-cel.dc.html": {
    "x": 1520,
-   "y": 244936,
+   "y": 256593,
    "w": 390,
    "h": 2592,
    "title": "Informes · El mes · informe del mes con error · celular"
   },
   "RW-informes-pregunta.dc.html": {
    "x": 2070,
-   "y": 244936,
+   "y": 256593,
    "w": 1440,
    "h": 1835,
    "title": "Informes · El mes · respuesta a una pregunta · laptop"
   },
   "RW-informes-pregunta-cel.dc.html": {
    "x": 3590,
-   "y": 244936,
+   "y": 256593,
    "w": 390,
    "h": 3155,
    "title": "Informes · El mes · respuesta a una pregunta · celular"
   },
   "RW-informes-pregunta-error.dc.html": {
    "x": 4140,
-   "y": 244936,
+   "y": 256593,
    "w": 1440,
    "h": 1855,
    "title": "Informes · El mes · pregunta que falló · laptop"
   },
   "RW-informes-pregunta-error-cel.dc.html": {
    "x": 5660,
-   "y": 244936,
+   "y": 256593,
    "w": 390,
    "h": 3110,
    "title": "Informes · El mes · pregunta que falló · celular"
   },
   "RW-informes-coordinadora.dc.html": {
    "x": 6210,
-   "y": 244936,
+   "y": 256593,
    "w": 1440,
    "h": 1635,
    "title": "Informes · El mes · coordinadora · solo lectura · laptop"
   },
   "RW-informes-coordinadora-cel.dc.html": {
    "x": 7730,
-   "y": 244936,
+   "y": 256593,
    "w": 390,
    "h": 2560,
    "title": "Informes · El mes · coordinadora · solo lectura · celular"
   },
   "RW-informes-coordinadora-sin-informe.dc.html": {
    "x": 0,
-   "y": 248291,
+   "y": 259948,
    "w": 1440,
    "h": 1175,
    "title": "Informes · El mes · coordinadora · sin informe del mes · laptop"
   },
   "RW-informes-coordinadora-sin-informe-cel.dc.html": {
    "x": 1520,
-   "y": 248291,
+   "y": 259948,
    "w": 390,
    "h": 1854,
    "title": "Informes · El mes · coordinadora · sin informe del mes · celular"
   },
   "RW-informes-dinero.dc.html": {
    "x": 0,
-   "y": 250845,
+   "y": 262502,
    "w": 1440,
    "h": 2077,
    "title": "Informes · Dinero · Reporte · laptop"
   },
   "RW-informes-dinero-cel.dc.html": {
    "x": 1520,
-   "y": 250845,
+   "y": 262502,
    "w": 390,
    "h": 2784,
    "title": "Informes · Dinero · Reporte · celular"
   },
   "RW-informes-dinero-sin-presupuesto.dc.html": {
    "x": 2070,
-   "y": 250845,
+   "y": 262502,
    "w": 1440,
    "h": 2077,
    "title": "Informes · Dinero · Reporte · mes sin presupuesto · laptop"
   },
   "RW-informes-dinero-sin-presupuesto-cel.dc.html": {
    "x": 3590,
-   "y": 250845,
+   "y": 262502,
    "w": 390,
    "h": 2802,
    "title": "Informes · Dinero · Reporte · mes sin presupuesto · celular"
   },
   "RW-informes-dinero-tres-meses.dc.html": {
    "x": 4140,
-   "y": 250845,
+   "y": 262502,
    "w": 1440,
    "h": 1512,
    "title": "Informes · Dinero · Reporte · últimos 3 meses · laptop"
   },
   "RW-informes-dinero-tres-meses-cel.dc.html": {
    "x": 5660,
-   "y": 250845,
+   "y": 262502,
    "w": 390,
    "h": 2461,
    "title": "Informes · Dinero · Reporte · últimos 3 meses · celular"
   },
   "RW-informes-dinero-fechas.dc.html": {
    "x": 6210,
-   "y": 250845,
+   "y": 262502,
    "w": 1440,
    "h": 2216,
    "title": "Informes · Dinero · Reporte · elegir fechas con fechas al revés · laptop"
   },
   "RW-informes-dinero-fechas-cel.dc.html": {
    "x": 7730,
-   "y": 250845,
+   "y": 262502,
    "w": 390,
    "h": 2923,
    "title": "Informes · Dinero · Reporte · elegir fechas con fechas al revés · celular"
   },
   "RW-informes-dinero-sucursal.dc.html": {
    "x": 0,
-   "y": 253968,
+   "y": 265625,
    "w": 1440,
    "h": 1974,
    "title": "Informes · Dinero · Reporte · una sucursal · laptop"
   },
   "RW-informes-dinero-sucursal-cel.dc.html": {
    "x": 1520,
-   "y": 253968,
+   "y": 265625,
    "w": 390,
    "h": 2698,
    "title": "Informes · Dinero · Reporte · una sucursal · celular"
   },
   "RW-informes-dinero-anuladas.dc.html": {
    "x": 2070,
-   "y": 253968,
+   "y": 265625,
    "w": 1440,
    "h": 2187,
    "title": "Informes · Dinero · Reporte · ventas anuladas · laptop"
   },
   "RW-informes-dinero-anuladas-cel.dc.html": {
    "x": 3590,
-   "y": 253968,
+   "y": 265625,
    "w": 390,
    "h": 2910,
    "title": "Informes · Dinero · Reporte · ventas anuladas · celular"
   },
   "RW-informes-dinero-vacio.dc.html": {
    "x": 4140,
-   "y": 253968,
+   "y": 265625,
    "w": 1440,
    "h": 1744,
    "title": "Informes · Dinero · Reporte · rango sin ingresos ni gastos · laptop"
   },
   "RW-informes-dinero-vacio-cel.dc.html": {
    "x": 5660,
-   "y": 253968,
+   "y": 265625,
    "w": 390,
    "h": 2330,
    "title": "Informes · Dinero · Reporte · rango sin ingresos ni gastos · celular"
   },
   "RW-informes-dinero-cargando.dc.html": {
    "x": 6210,
-   "y": 253968,
+   "y": 265625,
    "w": 1440,
    "h": 998,
    "title": "Informes · Dinero · Reporte · cargando · laptop"
   },
   "RW-informes-dinero-cargando-cel.dc.html": {
    "x": 7730,
-   "y": 253968,
+   "y": 265625,
    "w": 390,
    "h": 1476,
    "title": "Informes · Dinero · Reporte · cargando · celular"
   },
   "RW-informes-dinero-error.dc.html": {
    "x": 0,
-   "y": 257078,
+   "y": 268735,
    "w": 1440,
    "h": 900,
    "title": "Informes · Dinero · Reporte · error al cargar · laptop"
   },
   "RW-informes-dinero-error-cel.dc.html": {
    "x": 1520,
-   "y": 257078,
+   "y": 268735,
    "w": 390,
    "h": 1132,
    "title": "Informes · Dinero · Reporte · error al cargar · celular"
   },
   "RW-informes-dinero-comparacion-error.dc.html": {
    "x": 2070,
-   "y": 257078,
+   "y": 268735,
    "w": 1440,
    "h": 1698,
    "title": "Informes · Dinero · Reporte · mes contra mes con error · laptop"
   },
   "RW-informes-dinero-comparacion-error-cel.dc.html": {
    "x": 3590,
-   "y": 257078,
+   "y": 268735,
    "w": 390,
    "h": 2509,
    "title": "Informes · Dinero · Reporte · mes contra mes con error · celular"
   },
   "RW-informes-dinero-devengado-error.dc.html": {
    "x": 4140,
-   "y": 257078,
+   "y": 268735,
    "w": 1440,
    "h": 2158,
    "title": "Informes · Dinero · Reporte · ingreso devengado con error · laptop"
   },
   "RW-informes-dinero-devengado-error-cel.dc.html": {
    "x": 5660,
-   "y": 257078,
+   "y": 268735,
    "w": 390,
    "h": 2693,
    "title": "Informes · Dinero · Reporte · ingreso devengado con error · celular"
   },
   "RW-informes-finanzas.dc.html": {
    "x": 6210,
-   "y": 257078,
+   "y": 268735,
    "w": 1440,
    "h": 900,
    "title": "Informes · Dinero · Finanzas · sin presupuesto · laptop"
   },
   "RW-informes-finanzas-cel.dc.html": {
    "x": 7730,
-   "y": 257078,
+   "y": 268735,
    "w": 390,
    "h": 1404,
    "title": "Informes · Dinero · Finanzas · sin presupuesto · celular"
   },
   "RW-informes-finanzas-presupuesto.dc.html": {
    "x": 0,
-   "y": 259971,
+   "y": 271628,
    "w": 1440,
    "h": 1237,
    "title": "Informes · Dinero · Finanzas · con presupuesto · laptop"
   },
   "RW-informes-finanzas-presupuesto-cel.dc.html": {
    "x": 1520,
-   "y": 259971,
+   "y": 271628,
    "w": 390,
    "h": 1690,
    "title": "Informes · Dinero · Finanzas · con presupuesto · celular"
   },
   "RW-informes-finanzas-presupuesto-error.dc.html": {
    "x": 2070,
-   "y": 259971,
+   "y": 271628,
    "w": 1440,
    "h": 933,
    "title": "Informes · Dinero · Finanzas · error al cargar el presupuesto · laptop"
   },
   "RW-informes-finanzas-presupuesto-error-cel.dc.html": {
    "x": 3590,
-   "y": 259971,
+   "y": 271628,
    "w": 390,
    "h": 1454,
    "title": "Informes · Dinero · Finanzas · error al cargar el presupuesto · celular"
   },
   "RW-informes-finanzas-cargando.dc.html": {
    "x": 4140,
-   "y": 259971,
+   "y": 271628,
    "w": 1440,
    "h": 900,
    "title": "Informes · Dinero · Finanzas · cargando · laptop"
   },
   "RW-informes-finanzas-cargando-cel.dc.html": {
    "x": 5660,
-   "y": 259971,
+   "y": 271628,
    "w": 390,
    "h": 844,
    "title": "Informes · Dinero · Finanzas · cargando · celular"
   },
   "RW-informes-finanzas-error.dc.html": {
    "x": 6210,
-   "y": 259971,
+   "y": 271628,
    "w": 1440,
    "h": 900,
    "title": "Informes · Dinero · Finanzas · error al cargar · laptop"
   },
   "RW-informes-finanzas-error-cel.dc.html": {
    "x": 7730,
-   "y": 259971,
+   "y": 271628,
    "w": 390,
    "h": 844,
    "title": "Informes · Dinero · Finanzas · error al cargar · celular"
   },
   "RW-informes-simulador.dc.html": {
    "x": 0,
-   "y": 262361,
+   "y": 274018,
    "w": 1440,
    "h": 1429,
    "title": "Informes · Simulador · supuestos y resultado · laptop"
   },
   "RW-informes-simulador-cel.dc.html": {
    "x": 1520,
-   "y": 262361,
+   "y": 274018,
    "w": 390,
    "h": 2618,
    "title": "Informes · Simulador · supuestos y resultado · celular"
   },
   "RW-informes-simulador-error.dc.html": {
    "x": 2070,
-   "y": 262361,
+   "y": 274018,
    "w": 1440,
    "h": 900,
    "title": "Informes · Simulador · número no válido · laptop"
   },
   "RW-informes-simulador-error-cel.dc.html": {
    "x": 3590,
-   "y": 262361,
+   "y": 274018,
    "w": 390,
    "h": 1232,
    "title": "Informes · Simulador · número no válido · celular"
   },
   "RW-informes-simulador-sin-permiso.dc.html": {
    "x": 4140,
-   "y": 262361,
+   "y": 274018,
    "w": 1440,
    "h": 900,
    "title": "Informes · Simulador · sin permiso · laptop"
   },
   "RW-informes-simulador-sin-permiso-cel.dc.html": {
    "x": 5660,
-   "y": 262361,
+   "y": 274018,
    "w": 390,
    "h": 844,
    "title": "Informes · Simulador · sin permiso · celular"
@@ -8921,6 +9327,64 @@
   "RW-clientas-avisame-celular-incompleto-cel.dc.html",
   "RW-clientas-ficha-celular-incompleto.dc.html",
   "RW-clientas-ficha-celular-incompleto-cel.dc.html",
+  "RW-pausa-salud.dc.html",
+  "RW-pausa-salud-cel.dc.html",
+  "RW-pausa-salud-coordinadora.dc.html",
+  "RW-pausa-salud-coordinadora-cel.dc.html",
+  "RW-pausa-salud-fechas.dc.html",
+  "RW-pausa-salud-fechas-cel.dc.html",
+  "RW-pausa-salud-fechas-completas.dc.html",
+  "RW-pausa-salud-fechas-completas-cel.dc.html",
+  "RW-pausa-salud-fechas-error.dc.html",
+  "RW-pausa-salud-fechas-error-cel.dc.html",
+  "RW-pausa-salud-fechas-antigua-coordinadora.dc.html",
+  "RW-pausa-salud-fechas-antigua-coordinadora-cel.dc.html",
+  "RW-pausa-salud-cargando.dc.html",
+  "RW-pausa-salud-cargando-cel.dc.html",
+  "RW-pausa-salud-error.dc.html",
+  "RW-pausa-salud-error-cel.dc.html",
+  "RW-pausa-salud-sin-clases.dc.html",
+  "RW-pausa-salud-sin-clases-cel.dc.html",
+  "RW-pausa-salud-pago.dc.html",
+  "RW-pausa-salud-pago-cel.dc.html",
+  "RW-pausa-salud-pago-coordinadora.dc.html",
+  "RW-pausa-salud-pago-coordinadora-cel.dc.html",
+  "RW-pausa-salud-revisar.dc.html",
+  "RW-pausa-salud-revisar-cel.dc.html",
+  "RW-pausa-salud-revisar-plan-siguiente.dc.html",
+  "RW-pausa-salud-revisar-plan-siguiente-cel.dc.html",
+  "RW-pausa-salud-revisar-error.dc.html",
+  "RW-pausa-salud-revisar-error-cel.dc.html",
+  "RW-pausa-salud-dada.dc.html",
+  "RW-pausa-salud-dada-cel.dc.html",
+  "RW-pausa-salud-en-curso.dc.html",
+  "RW-pausa-salud-en-curso-cel.dc.html",
+  "RW-pausa-salud-en-curso-coordinadora.dc.html",
+  "RW-pausa-salud-en-curso-coordinadora-cel.dc.html",
+  "RW-pausa-salud-futura.dc.html",
+  "RW-pausa-salud-futura-cel.dc.html",
+  "RW-pausa-salud-cambiar.dc.html",
+  "RW-pausa-salud-cambiar-cel.dc.html",
+  "RW-pausa-salud-cambiar-revisar.dc.html",
+  "RW-pausa-salud-cambiar-revisar-cel.dc.html",
+  "RW-pausa-salud-cambiar-revisar-antes.dc.html",
+  "RW-pausa-salud-cambiar-revisar-antes-cel.dc.html",
+  "RW-pausa-salud-cambiar-error.dc.html",
+  "RW-pausa-salud-cambiar-error-cel.dc.html",
+  "RW-pausa-salud-cambiar-antigua-coordinadora.dc.html",
+  "RW-pausa-salud-cambiar-antigua-coordinadora-cel.dc.html",
+  "RW-pausa-salud-terminar-plan-siguiente.dc.html",
+  "RW-pausa-salud-terminar-plan-siguiente-cel.dc.html",
+  "RW-pausa-salud-terminar.dc.html",
+  "RW-pausa-salud-terminar-cel.dc.html",
+  "RW-pausa-salud-terminar-error.dc.html",
+  "RW-pausa-salud-terminar-error-cel.dc.html",
+  "RW-pausa-salud-quitar.dc.html",
+  "RW-pausa-salud-quitar-cel.dc.html",
+  "RW-pausa-salud-lista.dc.html",
+  "RW-pausa-salud-lista-cel.dc.html",
+  "RW-pausa-salud-decididas.dc.html",
+  "RW-pausa-salud-decididas-cel.dc.html",
   "RW-promos.dc.html",
   "RW-promos-cel.dc.html",
   "RW-promos-estados.dc.html",
@@ -9761,147 +10225,154 @@
   },
   "marca-clientas-para-contactar": {
    "x": 0,
-   "y": 82556,
+   "y": 82551,
    "text": "Clientas · para contactar",
    "kind": "title1",
    "maxW": 9000
   },
   "marca-clientas-pausas": {
    "x": 0,
-   "y": 85521,
+   "y": 85516,
    "text": "Clientas · pausas",
+   "kind": "title1",
+   "maxW": 9000
+  },
+  "marca-clientas-pausa-por-salud": {
+   "x": 0,
+   "y": 89316,
+   "text": "Clientas · pausa por salud",
    "kind": "title1",
    "maxW": 9000
   },
   "marca-promociones-carrusel": {
    "x": 0,
-   "y": 89321,
+   "y": 100978,
    "text": "Promociones · carrusel",
    "kind": "title1",
    "maxW": 9000
   },
   "marca-promociones-clases-de-campan-a": {
    "x": 0,
-   "y": 100388,
+   "y": 112045,
    "text": "Promociones · clases de campaña",
    "kind": "title1",
    "maxW": 9000
   },
   "marca-promociones-referidos": {
    "x": 0,
-   "y": 105888,
+   "y": 117545,
    "text": "Promociones · referidos",
    "kind": "title1",
    "maxW": 9000
   },
   "marca-comentarios": {
    "x": 0,
-   "y": 108588,
+   "y": 120245,
    "text": "Comentarios",
    "kind": "title1",
    "maxW": 9000
   },
   "marca-dinero-pagos": {
    "x": 0,
-   "y": 113808,
+   "y": 125465,
    "text": "Dinero · Pagos",
    "kind": "title1",
    "maxW": 9000
   },
   "marca-dinero-caja": {
    "x": 0,
-   "y": 128757,
+   "y": 140414,
    "text": "Dinero · Caja",
    "kind": "title1",
    "maxW": 9000
   },
   "marca-dinero-sueldos": {
    "x": 0,
-   "y": 131613,
+   "y": 143270,
    "text": "Dinero · Sueldos",
    "kind": "title1",
    "maxW": 9000
   },
   "marca-dinero-gastos": {
    "x": 0,
-   "y": 152361,
+   "y": 164018,
    "text": "Dinero · Gastos",
    "kind": "title1",
    "maxW": 9000
   },
   "marca-estudio-personal": {
    "x": 0,
-   "y": 161893,
+   "y": 173550,
    "text": "Estudio · personal",
    "kind": "title1",
    "maxW": 9000
   },
   "marca-estudio-insumos": {
    "x": 0,
-   "y": 185140,
+   "y": 196797,
    "text": "Estudio · insumos",
    "kind": "title1",
    "maxW": 9000
   },
   "marca-estudio-equipos": {
    "x": 0,
-   "y": 193524,
+   "y": 205181,
    "text": "Estudio · equipos",
    "kind": "title1",
    "maxW": 9000
   },
   "marca-ajustes-tipos-de-clase": {
    "x": 0,
-   "y": 206674,
+   "y": 218331,
    "text": "Ajustes · Tipos de clase",
    "kind": "title1",
    "maxW": 9000
   },
   "marca-ajustes-planes": {
    "x": 0,
-   "y": 212274,
+   "y": 223931,
    "text": "Ajustes · Planes",
    "kind": "title1",
    "maxW": 9000
   },
   "marca-ajustes-sucursales": {
    "x": 0,
-   "y": 218718,
+   "y": 230375,
    "text": "Ajustes · Sucursales",
    "kind": "title1",
    "maxW": 9000
   },
   "marca-ajustes-reglas-del-estudio": {
    "x": 0,
-   "y": 224585,
+   "y": 236242,
    "text": "Ajustes · Reglas del estudio",
    "kind": "title1",
    "maxW": 9000
   },
   "marca-ajustes-qr-del-estudio": {
    "x": 0,
-   "y": 231571,
+   "y": 243228,
    "text": "Ajustes · QR del estudio",
    "kind": "title1",
    "maxW": 9000
   },
   "marca-informes-el-mes": {
    "x": 0,
-   "y": 235371,
+   "y": 247028,
    "text": "Informes · El mes",
    "kind": "title1",
    "maxW": 9000
   },
   "marca-informes-dinero": {
    "x": 0,
-   "y": 250565,
+   "y": 262222,
    "text": "Informes · Dinero",
    "kind": "title1",
    "maxW": 9000
   },
   "marca-informes-simulador": {
    "x": 0,
-   "y": 262081,
+   "y": 273738,
    "text": "Informes · Simulador",
    "kind": "title1",
    "maxW": 9000
