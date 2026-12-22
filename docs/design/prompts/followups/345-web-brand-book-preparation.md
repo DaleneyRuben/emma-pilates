@@ -392,7 +392,9 @@ No board draws hover or keyboard focus. When built, the background and the ring 
 
 **The phrase of «Para contactar».** The owner on 2026-12-22 keeps «5 clientas · seguimiento de sus primeros 90 días», on both sizes, in every state that has loaded its data.
 
-**To decide before the code.** With a client's file open, the boards show the list as rows with the file beside it; today's web opens the file over the darkened table. The boards were not changed. Recommended: the boards, as Pagos and Sueldos do. The figure «Por vencer» says «en los próximos 7 días» on the boards, and the rows with a file open and the phone tag plans up to 7 days ahead; the backend counts 3 days (`client-directory-filter.ts`). Recommended: «en los próximos 3 días», and the tag on the same plans the filter shows.
+**A difference the code must build: the client's file opens beside the list.** The owner decided it on 2026-12-22. On the computer, the file opens beside the list, as `RW-clientas-ficha` draws it, and while it is open the table becomes short rows with the open client filled. Today's code does something else: `CatalogPage` opens the file in `SidePanel`, over the darkened table. The code changes to match the boards; the boards stay. On the phone the file is still its own screen.
+
+**To decide before the code.** The figure «Por vencer» says «en los próximos 7 días» on the boards, and the rows with a file open and the phone tag plans up to 7 days ahead; the backend counts 3 days (`client-directory-filter.ts`). Recommended: «en los próximos 3 días», and the tag on the same plans the filter shows.
 
 ## Unchanged
 
