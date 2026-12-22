@@ -25,6 +25,7 @@ import {
   TabletColumn,
   Text,
   usePushNotifications,
+  figureOnRose,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useQueryClient } from "@tanstack/react-query";
@@ -242,7 +243,7 @@ const styles = StyleSheet.create({
   content: { gap: spacing.sm, paddingBottom: spacing.lg, paddingTop: spacing.xxs },
   figure: {
     height: 112 / illustrationAspect.plank,
-    opacity: 0.9,
+    ...figureOnRose,
     position: "absolute",
     right: -14,
     top: spacing.smLg,

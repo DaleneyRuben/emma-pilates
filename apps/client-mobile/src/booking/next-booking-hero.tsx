@@ -10,6 +10,7 @@ import {
   StatePill,
   surfaces,
   Text,
+  figureOnRose,
 } from "@pilates/mobile-core";
 import { Image, Pressable, StyleSheet, View } from "react-native";
 
@@ -63,7 +64,7 @@ export function NextBookingHero({
         importantForAccessibility="no-hide-descendants"
         resizeMode="contain"
         source={illustrations.sideWhite}
-        style={styles.figure}
+        style={[styles.figure, places !== undefined && styles.figureUnderPlaces]}
         testID="bookings-next-class-figure"
       />
       <View accessibilityLabel={label} accessible style={styles.content}>
@@ -131,7 +132,9 @@ const styles = StyleSheet.create({
   // 344n: «Cancelar reserva ›», a cacao link with its arrow, right-aligned at the card's foot.
   action: { alignItems: "center", flexDirection: "row", gap: spacing.xxs, minHeight: 44 },
   content: { gap: 5 },
-  figure: { height: 110, opacity: 0.9, position: "absolute", right: -12, top: 14, width: 150 },
+  figure: { height: 110, ...figureOnRose, position: "absolute", right: -12, top: 14, width: 150 },
+  // C05m, C05m2: under the label on the right, never across it.
+  figureUnderPlaces: { top: 46 },
   // The kit's note line: a rule of Arcilla over it, the clock and the deadline.
   freeUntil: {
     alignItems: "center",

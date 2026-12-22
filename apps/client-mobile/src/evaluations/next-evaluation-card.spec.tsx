@@ -79,7 +79,7 @@ describe("NextEvaluationCard appointment", () => {
   });
 });
 
-// Audit CF-11 (C15, 15T): the hero carries the white side figure top right;
+// Audit CF-11 (C15, 15T): the hero carries the cacao side figure top right;
 // the later appointment's white card has none.
 describe("NextEvaluationCard figure", () => {
   it("draws the side figure on the hero only", async () => {
@@ -89,6 +89,7 @@ describe("NextEvaluationCard figure", () => {
       opacity: 0.9,
       position: "absolute",
       right: -22,
+      tintColor: "#6A4643",
       top: 8,
       width: 116,
     });

@@ -9,6 +9,7 @@ import {
   spacing,
   surfaces,
   Text,
+  figureOnRose,
 } from "@pilates/mobile-core";
 import { Image, Linking, StyleSheet, View } from "react-native";
 
@@ -143,7 +144,7 @@ const styles = StyleSheet.create({
   client: { alignItems: "center", flexDirection: "row", gap: spacing.md },
   figure: {
     height: 132 / illustrationAspect.side,
-    opacity: 0.9,
+    ...figureOnRose,
     position: "absolute",
     right: -14,
     top: spacing.xs,

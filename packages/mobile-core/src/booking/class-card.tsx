@@ -6,7 +6,7 @@ import { Glyph, type GlyphName } from "../ui/glyph";
 import { Text } from "../ui/text";
 import { ClassThumb } from "../ui/redesign-pieces";
 import { attendeesLabel, HeroAttendees } from "./hero-attendees";
-import { colors, spacing, surfaces } from "../ui/tokens";
+import { colors, figureOnRose, spacing, surfaces } from "../ui/tokens";
 
 /** The places of a class, «N de M» (FIX-089). */
 export function placesLabel(booked: number, capacity: number): string {
@@ -368,7 +368,7 @@ const styles = StyleSheet.create({
   heroDetailText: { flex: 1, minWidth: 0 },
   heroFigure: {
     height: 112 / 1.07,
-    opacity: 0.9,
+    ...figureOnRose,
     position: "absolute",
     right: 4,
     top: 46,

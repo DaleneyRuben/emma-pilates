@@ -1,4 +1,11 @@
-import { illustrationAspect, illustrations, spacing, surfaces, Text } from "@pilates/mobile-core";
+import {
+  illustrationAspect,
+  illustrations,
+  spacing,
+  surfaces,
+  Text,
+  figureOnRose,
+} from "@pilates/mobile-core";
 import { Image, StyleSheet, View } from "react-native";
 
 import { formatBolivianos } from "../plans/plan-format";
@@ -37,7 +44,7 @@ const styles = StyleSheet.create({
   figure: {
     bottom: spacing.smLg,
     height: 128 / illustrationAspect.plank,
-    opacity: 0.9,
+    ...figureOnRose,
     position: "absolute",
     right: -8,
     width: 128,

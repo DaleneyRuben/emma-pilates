@@ -9,7 +9,7 @@ import { illustrationAspect, illustrations } from "../ui/illustrations";
 import { SectionTitle } from "../ui/section-title";
 import { TabletGrid, useWideScreen } from "../ui/tablet-layout";
 import { Text } from "../ui/text";
-import { brand, colors, spacing, surfaces } from "../ui/tokens";
+import { brand, colors, figureOnRose, spacing, surfaces } from "../ui/tokens";
 import { absentLabel, AbsentPill } from "./absent-pill";
 import {
   groupClassHistoryByMonth,
@@ -151,7 +151,7 @@ const styles = StyleSheet.create({
   ruled: { borderBottomColor: colors.hairline, borderBottomWidth: 1 },
   figure: {
     height: 150 / illustrationAspect.cobra,
-    opacity: 0.9,
+    ...figureOnRose,
     position: "absolute",
     right: -34,
     top: 2,

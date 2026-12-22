@@ -12,6 +12,7 @@ import {
   surfaces,
   Text,
   useMountedAt,
+  figureOnRose,
 } from "@pilates/mobile-core";
 import { Image, Pressable, StyleSheet, View } from "react-native";
 
@@ -212,7 +213,7 @@ const styles = StyleSheet.create({
   cardBlock: { ...surfaces.card, gap: spacing.xs, padding: spacing.lg },
   figure: {
     height: 116 / illustrationAspect.side,
-    opacity: 0.9,
+    ...figureOnRose,
     position: "absolute",
     right: -22,
     top: 8,

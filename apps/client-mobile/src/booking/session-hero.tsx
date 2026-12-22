@@ -8,6 +8,7 @@ import {
   spacing,
   surfaces,
   Text,
+  figureOnRose,
 } from "@pilates/mobile-core";
 import { Image, StyleSheet, View } from "react-native";
 
@@ -86,7 +87,7 @@ export function SessionHero({
 }
 
 const styles = StyleSheet.create({
-  figure: { height: 110, opacity: 0.9, position: "absolute", right: -12, top: 14, width: 150 },
+  figure: { height: 110, ...figureOnRose, position: "absolute", right: -12, top: 14, width: 150 },
   hero: {
     ...surfaces.emphasis,
     gap: 5,

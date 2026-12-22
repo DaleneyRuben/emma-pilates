@@ -207,3 +207,6 @@ export const surfaces = {
     borderWidth: 1,
   },
 } as const;
+
+/** A line drawing on a rose card: cacao, never white (owner decisions 344l and 344n). */
+export const figureOnRose = { opacity: 0.9, tintColor: colors.onEmphasis } as const;

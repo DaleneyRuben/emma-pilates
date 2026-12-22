@@ -59,7 +59,7 @@ describe("Mi plan, option A", () => {
   });
 
   // FIX-089: «Activo» is a normal state, said in words without a dot.
-  // Redesign C12 (owner decision 344n): a plain label, and the ring on a white disc says what is left of how many.
+  // Redesign C12 (owner decision 344n): a plain label, and the cacao ring says what is left of how many.
   it("draws the plan as the main card with its ring, «Activo» and one detail line", async () => {
     const screen = await openMiPlan(view());
 
@@ -73,7 +73,7 @@ describe("Mi plan, option A", () => {
       textTransform: "uppercase",
     });
     expect(card.queryByTestId("subscription-status-dot")).toBeNull();
-    expect(card.getByText("25")).toHaveStyle({ color: "#4A4A4A", fontSize: 26 });
+    expect(card.getByText("25")).toHaveStyle({ color: "#6A4643", fontSize: 26 });
     expect(card.getByText("de 25")).toBeOnTheScreen();
     expect(card.getByText("clases restantes")).toBeOnTheScreen();
     expect(

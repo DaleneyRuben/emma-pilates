@@ -1,4 +1,4 @@
-import { colors, EmphasisCard, spacing, StatePill, Text } from "@pilates/mobile-core";
+import { colors, EmphasisCard, spacing, StatePill, Text, figureOnRose } from "@pilates/mobile-core";
 import { Image, StyleSheet, View } from "react-native";
 
 import { fullLabel } from "../ui/capacity-text";
@@ -74,7 +74,7 @@ const styles = StyleSheet.create({
   count: { alignItems: "baseline", flexDirection: "row", flexWrap: "wrap", gap: spacing.smLg },
   figure: {
     height: 96 / 1.07,
-    opacity: 0.9,
+    ...figureOnRose,
     position: "absolute",
     right: 10,
     top: 30,

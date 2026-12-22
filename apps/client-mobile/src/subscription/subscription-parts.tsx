@@ -5,11 +5,11 @@ import {
   illustrations,
   PlanRing,
   SectionTitle,
-  shadows,
   spacing,
   StatePill,
   surfaces,
   Text,
+  figureOnRose,
 } from "@pilates/mobile-core";
 import { Fragment } from "react";
 import { Image, StyleSheet, View } from "react-native";
@@ -85,7 +85,7 @@ export function SubscriptionHero({
       </View>
     );
   }
-  // Redesign C12: the main card, the ring on a white disc, the white plank on the right.
+  // Redesign C12: the main card, the cacao ring with no disc, the plank on the right.
   return (
     <View style={styles.hero} testID="subscription-hero">
       <Image
@@ -102,8 +102,8 @@ export function SubscriptionHero({
         <StatePill tone="onRose">{paused ? "En pausa" : statusLabels[status]}</StatePill>
       </View>
       <View style={[styles.count, styles.countOnHero]} testID="subscription-hero-count">
-        <View style={styles.ringDisc}>
-          <PlanRing left={left} of={of} />
+        <View style={styles.ringSpace}>
+          <PlanRing left={left} of={of} onRose />
         </View>
         <View style={styles.countText}>
           <Text tone="onRose" variant="titulo-fila">
@@ -172,7 +172,7 @@ const styles = StyleSheet.create({
   },
   figure: {
     height: FIGURE_WIDTH / illustrationAspect.plank,
-    opacity: 0.9,
+    ...figureOnRose,
     position: "absolute",
     right: -FIGURE_OVERHANG,
     top: 62,
@@ -187,11 +187,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xlSm,
     paddingVertical: spacing.lgXl,
   },
-  ringDisc: {
-    ...shadows.disc,
+  ringSpace: {
     alignItems: "center",
-    backgroundColor: colors.card,
-    borderRadius: 42,
     height: 84,
     justifyContent: "center",
     width: 84,

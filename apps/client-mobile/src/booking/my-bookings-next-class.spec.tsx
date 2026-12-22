@@ -131,9 +131,12 @@ describe("Client Mis reservas, palette B", () => {
   it("draws the side stretch on the main card whatever the class", async () => {
     const screen = await openMyBookings([soon]);
 
-    expect(
-      screen.getByTestId("bookings-next-class-figure", { includeHiddenElements: true }),
-    ).toHaveProp("source", illustrations.sideWhite);
+    const figure = screen.getByTestId("bookings-next-class-figure", {
+      includeHiddenElements: true,
+    });
+    expect(figure).toHaveProp("source", illustrations.sideWhite);
+    // 344n: the drawing is cacao on the rose card.
+    expect(figure).toHaveStyle({ tintColor: "#6A4643", top: 14 });
     expect(screen.getByTestId("bookings-next-class")).toHaveStyle({ paddingBottom: 8 }); // 344n: 8 under a card that ends in a link.
   });
 
@@ -163,5 +166,9 @@ describe("Client Mis reservas, palette B", () => {
     const places = within(screen.getByTestId("bookings-next-class")).getByText("1 lugar");
     expect(places).toHaveStyle({ color: "#6A4643" });
     expect(ancestorBackgrounds(places)[0]).toBe("#DABDB8");
+    // C05m: the drawing starts lower, so it never crosses the label.
+    expect(
+      screen.getByTestId("bookings-next-class-figure", { includeHiddenElements: true }),
+    ).toHaveStyle({ top: 46 });
   });
 });
