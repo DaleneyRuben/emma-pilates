@@ -208,6 +208,35 @@ describe('an approved Freeze moves what comes after the plan', () => {
     await expect(remind(at('2026-09-25'))).resolves.toBe(2);
   });
 
+  it('reminds her once when the approval came minutes before', async () => {
+    const client = await world.newClient('Recordatorio el mismo día');
+    const plan = await world.sell(client.clientId, '2026-08-20', '2026-09-23');
+    // Every notice of the day is stamped at nine.
+    const nine = new Date('2026-09-21T13:00:00.000Z');
+    const after = (minutes: number) =>
+      new Date(nine.getTime() + minutes * 60_000);
+    const { id } = await world.ask(
+      client,
+      plan,
+      '2026-09-22',
+      '2026-09-22',
+      after(2),
+    );
+    await world.approve(id, after(2));
+    for (const now of [after(5), after(65)]) {
+      await createSubscriptionReminderJob(
+        world.prisma,
+        () => now,
+        recordNotification,
+      ).execute();
+    }
+    await expect(
+      world.prisma.notification.count({
+        where: { accountId: client.accountId, type: 'subscription_expiring' },
+      }),
+    ).resolves.toBe(1);
+  });
+
   it('refuses while an Observation holds the plan', async () => {
     const client = await world.newClient('Observada');
     const plan = await world.sell(client.clientId, '2026-09-01', '2026-09-30');

@@ -6,14 +6,12 @@ import { addCivilDays, boliviaDate } from '../../time/bolivia-time';
 import { promoteWaitlistInTransaction } from '../commands/waitlist-promotion';
 import { recordFreezeAudit } from '../health-pause/apply-health-pause-freezes';
 import { writePlanDates } from '../health-pause/apply-health-pause-plans';
-import { HealthPauseError } from '../health-pause/health-pause-errors';
 import { daysFrom } from '../health-pause/later-plans';
 import {
   loadHealthPauseFacts,
   type LoadedHealthPause,
 } from '../health-pause/load-health-pause';
 import {
-  leavesPauseOutside,
   planHealthPauseRemoval,
   type HealthPauseSale,
 } from '../health-pause/plan-health-pause';
@@ -32,13 +30,21 @@ const bringSalesBack = async (
   for (const sale of sales) {
     const days = daysFrom(loaded.saleStarts.get(sale.id)!, sale.startsOn);
     if (days === 0) continue;
-    await transaction.freezeMove.updateMany({
-      where: {
-        freezeId,
-        OR: [{ paymentId: sale.id }, { purchaseIntentId: sale.id }],
-      },
-      data: { days: { increment: days } },
+    const key =
+      sale.kind === 'payment'
+        ? { paymentId: sale.id }
+        : { purchaseIntentId: sale.id };
+    // One sold while a health pause had the Freeze off has no row yet.
+    const row = await transaction.freezeMove.findFirst({
+      where: { freezeId, ...key },
+      select: { id: true },
     });
+    await (row === null
+      ? transaction.freezeMove.create({ data: { freezeId, ...key, days } })
+      : transaction.freezeMove.update({
+          where: { id: row.id },
+          data: { days: { increment: days } },
+        }));
   }
 };
 
@@ -47,6 +53,7 @@ const bringSalesBack = async (
  * ADR-0010): yesterday when it was running, and taken off when it had not
  * started. What comes after the plan comes back, but for the days already
  * paused. Called while the plan still counts, and after its health pauses.
+ * Answers whether there was one.
  */
 export const endFreezeOfVoidedPlan = async (
   transaction: Transaction,
@@ -57,7 +64,7 @@ export const endFreezeOfVoidedPlan = async (
     actor: AuditActor;
     now: Date;
   },
-): Promise<void> => {
+): Promise<boolean> => {
   const { clientId, subscriptionId, actor, now } = input;
   const today = boliviaDate(now);
   const yesterday = addCivilDays(today, -1);
@@ -71,7 +78,7 @@ export const endFreezeOfVoidedPlan = async (
     },
     select: { id: true, startsOn: true, endsOn: true },
   });
-  if (freeze === null) return;
+  if (freeze === null) return false;
   const running = freeze.startsOn < today;
   const unused = running
     ? daysFrom(yesterday, freeze.endsOn)
@@ -97,26 +104,21 @@ export const endFreezeOfVoidedPlan = async (
     subscriptionId,
     [],
   );
-  const voided = loaded.stored.get(subscriptionId)!;
-  if (
-    leavesPauseOutside(
-      loaded.facts.otherPauses.filter(
-        (pause) => pause.subscriptionId !== subscriptionId,
-      ),
-      planDates,
-      voided.startsOn,
-    )
-  ) {
-    throw new HealthPauseError('health_pause_other_outside_plan');
-  }
-
   await writePlanDates(transaction, loaded, planDates, now);
   await bringSalesBack(transaction, freeze.id, loaded, sales);
   const auditRecordId = await recordFreezeAudit(
     transaction,
     { id: freeze.id, subscriptionId },
     running ? 'freeze.shortened' : 'freeze.withdrawn',
-    { pauseId: freeze.id, audit: actor, now },
+    {
+      pauseId: freeze.id,
+      audit: actor,
+      now,
+      planEndsOn: addCivilDays(
+        loaded.stored.get(subscriptionId)!.endsOn,
+        -unused,
+      ),
+    },
   );
   await transaction.freeze.update({
     where: { id: freeze.id },
@@ -154,4 +156,5 @@ export const endFreezeOfVoidedPlan = async (
       recordNotification,
     });
   }
+  return true;
 };

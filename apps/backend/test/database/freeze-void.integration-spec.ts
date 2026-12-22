@@ -76,7 +76,12 @@ describe('voiding the sale of a frozen plan', () => {
         { freezeId: id },
         world.administrator,
       ),
-    ).resolves.toMatchObject({ state: 'withdrawn', planEndsOnAfter: null });
+    ).resolves.toMatchObject({
+      state: 'withdrawn',
+      planEndsOn: '2026-09-30',
+      planEndsOnAfter: null,
+      decidedByName: 'Paola Mendoza',
+    });
   });
 
   it('ends it yesterday when it was running, and keeps those days', async () => {
@@ -142,5 +147,47 @@ describe('voiding the sale of a frozen plan', () => {
     // Only 22 and 23 were paused.
     await expect(freezeOf(id)).resolves.toBe('APPROVED 2026-09-23');
     await expect(nextOf(client)).resolves.toBe('2026-10-03 → 2026-11-01');
+  });
+
+  it('brings back what was sold while a health pause had it off', async () => {
+    const client = await world.newClient('Vendida en medio');
+    const plan = await world.sell(client.clientId, '2026-09-01', '2026-09-30');
+    const id = await approve(client, plan, '2026-09-23', '2026-09-29');
+    const pause = await world.grant(
+      client.clientId,
+      '2026-09-23',
+      '2026-09-25',
+    );
+    const confirm = await world.sendTransfer(client);
+    await world.pauses().end({ id: pause.id, version: 1 }, world.administrator);
+    await expect(freezeOf(id)).resolves.toBe('APPROVED 2026-09-29');
+    // Its review reads the approval again.
+    await expect(
+      createFreezeReads(world.prisma, () => today).readFreezeReview(
+        { freezeId: id },
+        world.administrator,
+      ),
+    ).resolves.toMatchObject({
+      planEndsOn: '2026-09-30',
+      planEndsOnAfter: '2026-10-07',
+    });
+
+    await voidSale(plan, today);
+
+    await expect(confirm(today)).resolves.toBe('2026-10-01');
+  });
+
+  it('looks at the other pauses once everything came back', async () => {
+    const { client, plan } = await twoPlans('Otra pausa después');
+    await approve(client, plan, '2026-09-22', '2026-09-28');
+    const now = at('2026-09-23');
+    await world.grant(client.clientId, '2026-09-26', '2026-09-26', { now });
+    // The next plan starts on 6 October, and has a pause from that day.
+    await expect(nextOf(client)).resolves.toBe('2026-10-06 → 2026-11-04');
+    await world.grant(client.clientId, '2026-10-06', '2026-10-07', { now });
+
+    await voidSale(plan, at('2026-09-24'));
+
+    await expect(nextOf(client)).resolves.toBe('2026-10-03 → 2026-11-03');
   });
 });

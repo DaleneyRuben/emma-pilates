@@ -83,7 +83,7 @@ export type ClientFreezeSummary = {
   state: 'requested' | 'approved' | 'refused' | 'withdrawn';
   startsOn: string;
   endsOn: string;
-  /** What its approval moved: her next plan's start, before and after. */
+  /** Her next plan's start, before and after the approval. */
   nextPlanStartsOn?: string;
   nextPlanStartsOnAfter?: string;
 };
@@ -192,17 +192,34 @@ const renewalDeadline = async (
     .slice(0, 10);
 };
 
-// Something else may have moved, voided or started that plan since: then the
-// two dates of the approval no longer say what she has.
-const withNextPlanStillThere = (
+const addDays = (day: string, days: number): string =>
+  new Date(new Date(`${day}T00:00:00.000Z`).getTime() + days * dayMilliseconds)
+    .toISOString()
+    .slice(0, 10);
+
+// Requested: what approving it would do. Approved: what it did, unless
+// something else has moved, voided or started that plan since.
+const withNextPlanStart = (
   freeze: ClientFreezeSummary | null,
   queuedPlanStartsOn: string | null,
 ): ClientFreezeSummary | null => {
-  if (freeze === null || freeze.nextPlanStartsOnAfter === queuedPlanStartsOn) {
-    return freeze;
+  if (freeze === null) return null;
+  const { nextPlanStartsOn, nextPlanStartsOnAfter, ...own } = freeze;
+  if (queuedPlanStartsOn === null) return own;
+  if (freeze.state === 'requested') {
+    const days =
+      (Date.parse(freeze.endsOn) - Date.parse(freeze.startsOn)) /
+        dayMilliseconds +
+      1;
+    return {
+      ...own,
+      nextPlanStartsOn: queuedPlanStartsOn,
+      nextPlanStartsOnAfter: addDays(queuedPlanStartsOn, days),
+    };
   }
-  const { id, state, startsOn, endsOn } = freeze;
-  return { id, state, startsOn, endsOn };
+  return nextPlanStartsOnAfter === queuedPlanStartsOn
+    ? { ...own, nextPlanStartsOn, nextPlanStartsOnAfter }
+    : own;
 };
 
 export const describeSubscription = async (
@@ -241,7 +258,7 @@ export const describeSubscription = async (
         active.endsOn,
         dependencies,
       ),
-      freeze: withNextPlanStillThere(freeze, queuedPlanStartsOn),
+      freeze: withNextPlanStart(freeze, queuedPlanStartsOn),
       // booking ADR-0010: a refused or withdrawn Freeze does not count; she
       // may ask again.
       // Booking ADR-0015: no Freeze while an Observation holds the Plan.

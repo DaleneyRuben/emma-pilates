@@ -9,7 +9,7 @@ import {
 import { addCivilDays } from '../../time/bolivia-time';
 import { netAllowanceClasses } from '../commands/net-allowance';
 import { daysToFollow, laterPaidPlans, movedByFreezes } from './later-plans';
-import { loadFreezeMoves, soldWithoutLostFreezes } from './load-freeze-moves';
+import { loadFreezeMoves, loadSoldWithoutFreeze } from './load-freeze-moves';
 import { loadHealthPauseClasses } from './load-health-pause-classes';
 import {
   loadUnconfirmedSales,
@@ -103,12 +103,12 @@ const loadPlans = async (
   );
   const freezeMoves = [
     ...moves,
-    ...soldWithoutLostFreezes(current, [
+    ...(await loadSoldWithoutFreeze(transaction, clientId, [
       ...rows.flatMap(({ id, payment }) =>
         payment === null ? [] : [{ id, soldAt: soldAtOf(payment) }],
       ),
       ...sales.map(({ sale, soldAt }) => ({ id: saleId(sale), soldAt })),
-    ]),
+    ])),
   ];
   const kindOf = (row: (typeof rows)[number]): HealthPausePlan['kind'] => {
     if (row.guestPasses.length > 0) return 'guest_pass';
