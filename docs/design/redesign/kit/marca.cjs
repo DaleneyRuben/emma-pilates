@@ -551,6 +551,24 @@ const reviewFixes = (html) => {
   // A referral card that now ends in its link row keeps 8 px under it, like every card that ends in links.
   return subtree(r, /<div style="[^"]*padding:20px 20px 20px;[^"]*"[^>]*data-c="tarjeta-principal"[^>]*>/, (open, inner) => (/aria-label="Copiar código"[\s\S]*<\/a><\/div>$/.test(inner) ? open.replace('padding:20px 20px 20px', 'padding:20px 20px 8px') : open) + inner);
 };
+// 344s (owner, 2026-12-22): on every state of the client's «Mi plan» and «Evaluación nutricional» (the freeze form is another screen):
+// 1 a block with a full-width button has no lines and no side padding, so the button is as wide as the card above it;
+// 2 the days and times block, «¿Otra evaluación?» included, is a closed card like the tiles of 344q, and keeps its padding;
+// 3 what stays between lines starts and ends with them («Cambias tu cita…» also keeps 12 px above its lower line, not 2).
+const PLAN_OR_EVALUATION = /^client\/(?:phone\/(?:C12(?![ijoq])|C13)|tablet\/(?:12T(?![ij])|13T))/;
+const FLAT_BOX = 'background:transparent;border-radius:0;border:0;border-top:1px solid #DABDB8;border-bottom:1px solid #DABDB8';
+const noSides = (st) => st.replace(/padding:(\d+px)(?: \d+px)?(?: (\d+px))?(?=;|$)/, (m, top, bottom) => (bottom ? `padding:${top} 0 ${bottom}` : `padding:${top} 0`));
+const planAndEvaluation = (html) => subtree(html, new RegExp(`<div style="[^"]*${FLAT_BOX}[^"]*"[^>]*data-c="[a-z-]+"[^>]*>`), (open, inner) => {
+  const role = open.match(/data-c="([a-z-]+)"/)[1];
+  // The loading boards draw the same blocks as grey bars under the role «tarjeta».
+  const times = ['horarios', 'otra-evaluacion'].includes(role) || (role === 'tarjeta' && /padding:14px 16px;display:flex;flex-direction:column;gap:10px;overflow:hidden/.test(open));
+  if (times) return open.replace(`${FLAT_BOX};`, OUTLINED).replace('data-c="tarjeta"', 'data-c="horarios"') + inner;
+  const button = /<(?:a|button) style="[^"]*width:100%;[^"]*"[^>]*data-c="boton/.test(inner) || (role === 'tarjeta' && /<(?:div|span) style="[^"]*height:52px/.test(inner));
+  if (button) return open.replace(FLAT_BOX, 'background:transparent;border:0').replace(/padding:[^;"]+;?/, '') + inner.replace(/^(<div style="[^"]*?)padding:24px 8px/, '$1padding:24px 0');
+  if (role === 'cambias-tu-cita') return open.replace(/padding:[^;"]+/, 'padding:12px 0') + inner;
+  if (/padding:/.test(open)) return open.replace(/style="([^"]*)"/, (m, st) => `style="${noSides(st)}"`) + inner;
+  return open + inner.replace(/<(?:a|div|span) style="([^"]*)"/g, (m, st) => (/border-radius:|background:#/.test(st) || !/padding:\d+px 1[46]px/.test(st) ? m : m.replace(st, noSides(st))));
+});
 const ITALIC = 'https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@1,600&display=swap';
 
 if (CONVERT) {
@@ -567,6 +585,7 @@ if (CONVERT) {
       // E-D32T drew its QR thumbnail's label in white on a white card (copied from the phone's dark card); text is Plomo.
       let screen = theme(src.slice(a, b), v).replace(/(<a style="[^"]*?color:)#FFFDFA(;[^"]*"[^>]*data-c="qr-miniatura")/g, (m, x, y) => (f.startsWith('E-D32T') ? `${x}#4A4A4A${y}` : m));
       screen = reviewFixes(handDrawn(screen));
+      if (PLAN_OR_EVALUATION.test(`${dir}/${f}`)) screen = planAndEvaluation(screen);
       // C19c draws a notification swiped open: its squeezed title ends in an ellipsis instead of running under the action.
       if (f.startsWith('C19c-')) screen = screen.replace(/(<span style="font-family:'Fira Sans',sans-serif;font-size:16px;font-weight:500;line-height:1\.25;flex:1;min-width:0)">/g, '$1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">');
       fs.writeFileSync(path.join(to, f), (screen.includes("'Crimson Pro',serif;font-style:italic") ? head.replace('</helmet>', `<link rel="stylesheet" href="${ITALIC}"></helmet>`) : head) + screen + src.slice(b));
