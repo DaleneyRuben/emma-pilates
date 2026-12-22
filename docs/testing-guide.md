@@ -15469,3 +15469,8 @@ M. **Insumos.** One row per Supply with its stock, **Suficiente** or **Stock baj
 N. **Equipos.** Open faults first, one card each with **Marcar resuelta** (and **Dar de baja**, in red, for damage), then one card per equipment type. **Ver** opens the units or the three counts in the same card.
    - From 1280 px the forms open beside the page; under that, over it. Going back to the button that opened a form keeps the keyboard's place.
    - The Coordinator does the same without **Nuevo tipo de equipo** and **Editar tipo**.
+O. **Promociones.** On a phone three tabs lead to **Carrusel**, **Clases de campaña** and **Referidos**; on a laptop the side menu has them. The Coordinator sees **Carrusel** and **Referidos** only.
+   - **Carrusel** has one card per Promotion: drag its six dots, or use the arrow keys on them, to change the order; a rose line shows where the card lands. From 1280 px a Promotion opens beside the list; under that, over it.
+   - **Publicar** is always on: without a date or an image it says what is missing. An image that is not 16:9 shows in grey what the carousel cuts. **Eliminar promoción** is red and asks first.
+   - **Clases de campaña** lists each campaign with its date (and the year when it is another one). **Nueva campaña** opens over the page; **Una menos** and **Una más** change the classes and the total follows. With 5 classes the button is off until the number is from 1 to 4.
+   - **Referidos** is a list of rows: who invited, who came, when she registered and bought, and a tag for the extra class. Nothing opens.

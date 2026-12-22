@@ -1,10 +1,13 @@
 import { formatListDate } from "@pilates/api-contracts";
 import { useQuery } from "@tanstack/react-query";
-import { createColumnHelper } from "@tanstack/react-table";
+import type { ColumnDef } from "@tanstack/react-table";
 import { CatalogPage } from "../../catalog/catalog-page";
 import type { SearchChange } from "../../catalog/catalog-search";
+import { ClientPhoto } from "../../components/client-photo";
+import type { RowCard } from "../../components/table/list-row";
 import { countFormat, countedRange } from "../../components/table/pagination";
 import { SearchFilter } from "../../components/table/search-filter";
+import { StatusPill } from "../../components/ui/status-pill";
 import { boliviaParts } from "../../lib/bolivia-time";
 import type { NameSearch } from "../oversight-search";
 import {
@@ -26,71 +29,45 @@ const studioSummary = (total: number) =>
 const civilDate = (instant: string) =>
   formatListDate(boliviaParts(instant).date);
 
-const columns = createColumnHelper<ReferralRow>();
+const referralColumns: ColumnDef<ReferralRow>[] = [
+  { accessorKey: "referrerName", header: "Clienta que refiere" },
+];
+
+// The host's extra class for the invite (BKM-014).
+const rewardLabel = (referral: ReferralRow): string | null => {
+  const { inviteReward, inviteRewardGrantedAt } = referral;
+  if (inviteReward === "granted" && inviteRewardGrantedAt !== null) {
+    return `Sumada el ${civilDate(inviteRewardGrantedAt)}`;
+  }
+  return inviteReward === "owed" ? "Se suma con su próximo plan" : null;
+};
+
+// FIX-060 (walkthrough finding 86): her first confirmed Plan purchase. A
+// backend before FIX-060 (a rollback) sends no «firstPurchaseAt».
+const purchaseLine = (boughtAt: string | null | undefined): string =>
+  boughtAt === null || boughtAt === undefined
+    ? "todavía no compró"
+    : `compró ${civilDate(boughtAt)}`;
 
 // The row is the whole record (AW26): no panel, no link.
-const referralColumns = () => [
-  columns.accessor("referrerName", {
-    header: "Clienta que refiere",
-    cell: ({ row }) => (
-      <span className="flex flex-col">
-        <span className="tipo-titulo-fila text-texto">
-          {row.original.referrerName}
-        </span>
-        <span className="tipo-secundario text-texto">
-          {count(
-            row.original.referrerReferralCount,
-            "referida en total",
-            "referidas en total",
-          )}
-        </span>
-      </span>
-    ),
-  }),
-  columns.accessor("referredName", {
-    header: "Clienta referida",
-    cell: ({ getValue }) => <span className="text-texto">{getValue()}</span>,
-  }),
-  columns.accessor("registeredAt", {
-    header: "Fecha de registro",
-    cell: ({ getValue }) => (
-      <span className="text-texto tabular">{civilDate(getValue())}</span>
-    ),
-  }),
-  // FIX-060 (walkthrough finding 86): her first confirmed Plan purchase.
-  columns.accessor("firstPurchaseAt", {
-    header: "Compró",
-    cell: ({ getValue }) => {
-      // A backend before FIX-060 (a rollback) sends no «firstPurchaseAt».
-      const boughtAt = getValue() as string | null | undefined;
-      return boughtAt === null || boughtAt === undefined ? (
-        <span className="text-texto">Aún no</span>
-      ) : (
-        <span className="text-texto tabular">{civilDate(boughtAt)}</span>
-      );
-    },
-  }),
-  // The host's extra class for the invite (BKM-014).
-  columns.accessor("inviteReward", {
-    header: "Clase de premio",
-    meta: { card: "hidden" },
-    cell: ({ row }) => {
-      const { inviteReward, inviteRewardGrantedAt } = row.original;
-      if (inviteReward === "granted" && inviteRewardGrantedAt !== null) {
-        return (
-          <span className="text-texto tabular">
-            {`Sumada el ${civilDate(inviteRewardGrantedAt)}`}
-          </span>
-        );
-      }
-      return inviteReward === "owed" ? (
-        <span className="text-texto">Se suma con su próximo plan</span>
-      ) : (
-        <span className="text-texto">—</span>
-      );
-    },
-  }),
-];
+const referralCard = (referral: ReferralRow): RowCard => {
+  const reward = rewardLabel(referral);
+  return {
+    avatar: <ClientPhoto name={referral.referrerName} photo={null} size={40} />,
+    title: referral.referrerName,
+    lines: [
+      count(
+        referral.referrerReferralCount,
+        "referida en total",
+        "referidas en total",
+      ),
+      `${referral.referredName} · se registró ${civilDate(referral.registeredAt)} · ${purchaseLine(referral.firstPurchaseAt)}`,
+    ],
+    ...(reward === null
+      ? {}
+      : { status: () => <StatusPill tone="neutral">{reward}</StatusPill> }),
+  };
+};
 
 function EmptyReferrals({ searching }: { searching: boolean }) {
   return (
@@ -145,7 +122,9 @@ export function ReferralsPage({
       onPageChange={(page) => onSearchChange({ page })}
       rangeLabel={(window) => countedRange(window, "referido", "referidos")}
       query={query}
-      columns={referralColumns}
+      columns={() => referralColumns}
+      rows
+      card={referralCard}
     />
   );
 }
