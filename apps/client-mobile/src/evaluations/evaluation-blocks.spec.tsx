@@ -1,5 +1,6 @@
 import type { ClientEvaluationDto, EvaluationAvailabilityDto } from "@pilates/api-contracts";
 import { fireEvent, render } from "@testing-library/react-native";
+import { StyleSheet } from "react-native";
 
 import {
   expectBetweenLines,
@@ -61,6 +62,7 @@ describe("Evaluación's days and times", () => {
   it("closes the card while she books and while she moves one", async () => {
     const booking = await render(section());
     expectClosedCard(booking.getByTestId("evaluation-slot-card"));
+    expect(booking.getByTestId("evaluation-slot-card")).toHaveStyle({ paddingVertical: 14 });
     await booking.unmount();
 
     const moving = await render(section({ booked: true, moving: evaluation() }));
@@ -73,7 +75,12 @@ describe("Evaluación's days and times", () => {
 
     await fireEvent.press(screen.getByRole("button", { name: "Ver más días" }));
     expectClosedCard(screen.getByTestId("evaluation-other"));
-    expect(screen.getByTestId("evaluation-slot-card")).not.toHaveStyle({ borderWidth: 1 });
+    expect(screen.getByTestId("evaluation-other")).toHaveStyle({
+      paddingBottom: 14,
+      paddingTop: 12,
+    });
+    const inside = StyleSheet.flatten(screen.getByTestId("evaluation-slot-card").props.style);
+    expect(inside).toEqual({ gap: 10 });
   });
 
   it.each([

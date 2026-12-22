@@ -76,8 +76,15 @@ describe("Mi plan's blocks between lines", () => {
     const summary = within(card).getByRole("button");
     expectFlush(summary);
     await fireEvent.press(summary);
-    expectFlush(screen.getByText("Días").parent);
-    expectFlush(screen.getByText("Tus reservas de esos días volvieron a tu plan."));
+    // Each rule sits above its line, so the card's own line is the only one at the foot.
+    for (const line of [
+      screen.getByText("Días").parent,
+      screen.getByText("Tus reservas de esos días volvieron a tu plan."),
+    ]) {
+      expectFlush(line);
+      expect(line).toHaveStyle({ borderTopWidth: 1 });
+      expect(line).not.toHaveStyle({ borderBottomWidth: 1 });
+    }
   });
 });
 
@@ -90,7 +97,7 @@ describe("Mi plan's paused block", () => {
 
     const block = screen.getByTestId("subscription-pause");
     expectButtonBlock(block);
-    expect(block).toHaveStyle({ paddingTop: 6 });
+    expect(block).toHaveStyle({ gap: 10, paddingTop: 6 });
   });
 
   it("keeps the review line between flush lines, as it has no button", async () => {
