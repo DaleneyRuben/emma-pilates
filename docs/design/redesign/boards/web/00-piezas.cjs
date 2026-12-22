@@ -72,7 +72,8 @@ const sidebar = (group, page, role = 'admin', badges = {}) => {
   const [ini, name, roleName] = ROLE[role];
   return h('nav', { style: `width:248px;flex-shrink:0;align-self:stretch;background:${C.blanco};border:1px solid ${C.r100};border-radius:${MARCA ? 20 : 26}px;box-shadow:${SOMBRA.tarjeta};padding:22px 12px 14px;box-sizing:border-box;display:flex;flex-direction:column;gap:4px;position:relative;z-index:1`, 'aria-label': 'Menú', 'data-c': 'menu-lateral' },
     h('div', 'padding:0 12px 18px', tx('titulo-lista', 'Emma Pilates Studio', MARCA ? '' : 'font-size:20px')), items, h('span', 'flex:1;min-height:24px'),
-    h('a', { style: `display:flex;align-items:center;gap:10px;padding:12px 8px 0;border-top:1px solid ${C.r100};text-decoration:none;color:${C.r600}`, href: 'RW-marco-cuenta.dc.html' }, P.avatar(ini), h('span', 'flex:1;display:flex;flex-direction:column', tx('compacto-600', name), tx('secundario', roleName)), icon('down', 16)));
+    MARCA ? h('div', `border-top:1px solid ${C.r100};padding-top:4px;margin-bottom:-8px`, h('a', { style: `display:flex;align-items:center;gap:10px;margin:0 -8px;padding:8px;border-radius:12px;text-decoration:none;color:${C.r600}`, href: 'RW-marco-cuenta.dc.html' }, P.avatar(ini), h('span', 'flex:1;display:flex;flex-direction:column', tx('compacto-600', name), tx('secundario', roleName)), h('span', 'display:inline-flex;margin-right:-3px', icon('down', 16))))
+      : h('a', { style: `display:flex;align-items:center;gap:10px;padding:12px 8px 0;border-top:1px solid ${C.r100};text-decoration:none;color:${C.r600}`, href: 'RW-marco-cuenta.dc.html' }, P.avatar(ini), h('span', 'flex:1;display:flex;flex-direction:column', tx('compacto-600', name), tx('secundario', roleName)), icon('down', 16)));
 };
 const searchBox = (w = 360) => h('a', { style: `display:flex;align-items:center;gap:10px;width:${w}px;min-height:44px;padding:0 8px 0 16px;box-sizing:border-box;border-radius:999px;background:${C.blanco};${MARCA ? `border:1px solid ${C.r400}` : `box-shadow:${SOMBRA.disco}`};color:${C.r600};text-decoration:none`, href: 'RW-marco-buscar.dc.html', 'data-c': 'buscar' },
   icon('search', 18), tx('compacto', 'Buscar una clienta', 'flex:1'), h('span', `padding:3px 8px;border-radius:8px;border:1px solid ${C.r300}`, tx('pastilla', 'Ctrl K')));
@@ -97,6 +98,8 @@ if (MARCA) {
   };
   P.cerrar = (html) => cerrar(html).replace(/var\(--pie,stretch\)/g, 'center').replace(/var\(--alto,52px\)/g, '44px');
   // A list that loads has the same box as the list it becomes: flat on the phone. Long values keep air inside their field.
+  // A list does not cut the touch area or the focus ring of its actions.
+  const filas = P.rows; P.rows = (list, style = '') => filas(list, `overflow:visible;${style}`);
   const huesos = S.boneList; const campo = S.field; const opcion = S.option;
   S.boneList = (n) => huesos(n).replace(P.CARD, P.CAJA).replace(/margin:0 16px/g, 'margin:0 var(--lado)').replace(/padding:12px 16px/g, 'padding:12px var(--lado)');
   S.field = (o) => campo(o).replace('padding:0 14px;', 'padding:8px 14px;');
@@ -107,6 +110,8 @@ if (MARCA) {
 const act = (text, o = {}) => Object.assign((ctx) => (ctx.wide && !o.full ? P.btn(text, { small: true, ...o, style: `width:auto;padding:0 20px;${o.style || ''}` }) : P.btn(text, o)), { label: text });
 const acts = (...list) => (ctx) => h('div', { style: ctx.wide ? 'display:flex;gap:10px;align-items:center;flex-wrap:wrap' : 'display:flex;flex-direction:column;gap:8px', 'data-c': 'acciones' }, R(unaAccion(list), ctx));
 const linkBtn = (text, o = {}) => P.link(text, { center: false, ...o });
+// The action at the end of a row: its text or icon ends where the line ends, and the touch area (and the focus ring) goes past it.
+const alFinal = (kid, px = 8) => (MARCA && kid ? h('span', `display:inline-flex;align-self:center;flex-shrink:0;margin-right:-${px}px`, String(kid).replace('justify-content:center;min-height:44px', 'justify-content:flex-end;min-width:44px;box-sizing:border-box;min-height:44px')) : kid);
 // P4, option A: a header sentence that only describes the page goes away; what it warns or counts stays.
 const FRASES = MARCA ? { 'El catálogo que las clientas ven al comprar un plan en la app.': '', 'El QR de transferencia que ven las clientas.': '', 'Las reglas que siguen las apps y el sistema. Un cambio llega a las apps en un minuto, sin actualizarlas.': 'Un cambio llega a las apps en un minuto, sin actualizarlas.',
   'Cada sucursal tiene una sola sala y alimenta el selector de la barra superior.': '', 'Cada clase del horario se programa desde un tipo de clase.': '', 'Clases extra para el inicio de año o las vacaciones. No cambia ningún precio.': 'No cambia ningún precio.',
@@ -247,4 +252,4 @@ const page = (o) => {
 
 module.exports = [];
 Object.assign(module.exports, { MARCA, FLECHA, GRIS_X, INICIALES, h2x, sinCaja, repite, unaAccion, B, P, S, C, SOMBRA, RADIO, T, h, tx, icon, esc, R, NAV, LINK, cel, BADGES: CUENTAS, sidebar, topbar, phoneBar, head, back, act, acts, linkBtn, h2, views, panel, search, filters, pager,
-  table, cell, cell2, person, skelList, skelTiles, skelPanel, skelHead, empty, error, dialog, drawer, toast, page, laptopFrame, phoneFrame });
+  alFinal, table, cell, cell2, person, skelList, skelTiles, skelPanel, skelHead, empty, error, dialog, drawer, toast, page, laptopFrame, phoneFrame });

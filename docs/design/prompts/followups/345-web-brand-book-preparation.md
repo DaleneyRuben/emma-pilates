@@ -369,6 +369,15 @@ States drawn for the first time, on both sizes:
 - Behind the veil of a form, Planes, Sucursales and Tipos de clase keep their table.
 - «Hasta 80 caracteres.» and «Hasta 60 caracteres.» replace two messages the code still shows in English.
 
+**Ends of the lines.** After the owner's corrections to both apps, the 1210 boards were searched for the same three patterns. There was no wide button between loose lines and no calendar or filter block without sides. What was corrected:
+
+- The action at the end of a row («Quitar», «Ver», «Dejar de enviar», the bin of a category) ends where the line ends. Its touch area is at least 44 px and goes past the line on the right; the list does not cut it.
+- The account at the foot of the menu: the photo starts and the arrow ends with the line. The pressable area is 8 px wider on each side and starts below the line.
+- «Hoy» and «Borrar» in the calendar, and the × of a cancelled class on the phone, are level with their line.
+- On the phone, the open lines of a salary and the loading list of Equipos have one line where there were two.
+
+No board draws hover or keyboard focus. When built, the background and the ring cover that whole area and are never cut at the line.
+
 **Sample data.** Dates, counts and names that contradicted each other were corrected. One remains: the summary of `RW-sueldos-por-periodo` is the approved board of 339 and its totals are not those of `RW-sueldos-personal`.
 
 **Open questions.** (1) The computer's client list: the approved boards draw rows, while today's web has a table that also shows contact, founder number, who invited her and her last class. Recommended: keep today's table, in the new look. (2) «Para contactar»: «seguimiento de sus primeros 90 días» went away with P4, but it says who is on the list. Recommended: keep it.

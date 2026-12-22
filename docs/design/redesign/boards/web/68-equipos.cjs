@@ -60,7 +60,7 @@ module.exports = [
   ...board('RW-equipos-resueltas', 'fallas resueltas · ninguna', { resolved: true }),
   ...board('RW-equipos-resueltas-lista', 'fallas resueltas y dadas de baja', { resolved: true, resolvedList: true, covers: A(109) }),
   ...board('RW-equipos-fallas-estado', 'fallas cargando', { faults: 'busy', covers: A(108) }),
-  ...board('RW-equipos-cargando', 'cargando', { main: [W.skelList(2), W.skelList(4)], covers: A(101) }),
+  ...board('RW-equipos-cargando', 'cargando', { main: MARCA ? [(ctx) => (ctx.wide ? h('div', 'display:flex;flex-direction:column;gap:14px', W.skelList(2), W.skelList(4)) : W.skelList(6))] : [W.skelList(2), W.skelList(4)], covers: A(101) }),
   ...board('RW-equipos-error', 'error al cargar', { main: box(S.error({ icon: 'alert', text: 'No pudimos cargar los equipos.', retry: 'Reintentar' })), covers: A(102) }),
   ...board('RW-equipos-sin-sucursales', 'sin sucursales activas', { main: box(S.empty({ fig: 'side.png', title: 'Sin sucursal', text: 'Todavía no hay sucursales activas. Crea una en Sucursales para registrar sus equipos.' })), covers: A(103) }),
   ...board('RW-equipos-aviso', 'aviso tras registrar una falla', { over: W.toast('Registramos la falla de Cadillac 1.'), covers: A(105) }),

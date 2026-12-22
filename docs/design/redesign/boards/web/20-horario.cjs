@@ -65,7 +65,7 @@ const weekBar = (o = {}) => (ctx) => (ctx.wide
 const equipNote = P.note('alert', '<b style="font-weight:600">3 clases con más lugares que equipos.</b> Baja su capacidad o revisa Equipos.', { action: 'Revisar' });
 // The day's classes as rows (phone), cancelled ones as a thin line with hour and type.
 const dayRows = (d) => P.rows(CLS.filter((c) => c[0] === d).map(([, hr, type, who, st, flag]) => (isCancel(st)
-  ? h('div', `display:flex;align-items:center;gap:10px;padding:10px 12px;min-height:44px;color:${C.r600}`, icon('x', 16), tx('compacto', `${pad(hr)}:00 · ${type} Pilates · ${st}`))
+  ? h('div', `display:flex;align-items:center;gap:10px;padding:10px ${MARCA ? '0' : '12px'};min-height:44px;color:${C.r600}`, MARCA ? h('span', 'display:inline-flex;margin-left:-4px', icon('x', 16)) : icon('x', 16), tx('compacto', `${pad(hr)}:00 · ${type} Pilates · ${st}`))
   : P.row({ type, top: `${pad(hr)}:00`, title: `${type} Pilates`, sub: who, pill: st === 'Llena' ? [flag === 'wait' ? 'Llena · 2 en espera' : 'Llena', MARCA ? 'outline' : 'solid'] : [st, MARCA && st === '1 lugar' ? 'solid' : 'outline'], href: 'RW-horario-clase-llena-cel.dc.html', after: flag === 'eq' && h('span', { style: `width:9px;height:9px;border-radius:5px;background:${C.destructivo}`, role: 'img', 'aria-label': 'Más lugares que equipos' }) }))));
 const dayTitle = (d) => P.sec(`${['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'][d]} ${WEEK[d][1]}${d === 4 ? ' · Hoy' : ''}`, `${count(d)} ${count(d) === 1 ? 'clase' : 'clases'}`);
 const head = (o = {}) => ({ title: 'Horario', sub: o.none ? 'Sucursal Achumani · sala única · 0 clases esta semana' : 'Sucursal Achumani · sala única · 21 clases esta semana · 3 canceladas', actions: [act('Nueva clase', { icon: 'plus', kind: o.form ? 'outline' : 'solid', href: 'RW-horario-nueva.dc.html' })] });
@@ -87,7 +87,7 @@ const roster = (o = {}) => {
   if (o.error) return [P.card(S.error({ icon: 'alert', text: 'No pudimos cargar quiénes reservaron.', retry: 'Reintentar' }), 'padding:8px 16px')];
   if (!k.n) return [h2('Reservaron (0)'), P.note('info', 'Nadie reservó todavía.'), acts(act('Reservar a una clienta', { kind: 'outline', icon: 'plus', href: 'RW-horario-reservar.dc.html' }))];
   if (o.past) return [P.note('clock', 'Clase pasada: solo lectura.'), h2(`Reservaron (${k.n})`), P.rows(BOOKED.slice(0, k.n).map(([i, nm, s], j) => ({ initials: i, title: nm, sub: s, pill: j === 3 ? [MARCA ? 'Faltó' : 'No vino', 'danger'] : ['Asistió'] })))];
-  return [h2(`Reservaron (${k.n})`), P.rows(BOOKED.slice(0, k.n).map(([i, nm, s]) => ({ initials: i, title: nm, sub: s, after: quitar(nm) }))),
+  return [h2(`Reservaron (${k.n})`), P.rows(BOOKED.slice(0, k.n).map(([i, nm, s]) => ({ initials: i, title: nm, sub: s, after: W.alFinal(quitar(nm), 6) }))),
     k === K.full && [h2('Lista de espera (2)'), P.rows(WAIT.map(([i, nm], j) => ({ title: nm, sub: 'Entra sola si se libera un lugar', after: h('span', `order:-1;width:40px;height:40px;border-radius:20px;background:${C.r100};display:inline-flex;align-items:center;justify-content:center`, tx(MARCA ? 'boton-chico' : 'titulo-lista', String(j + 1))), initials: null })))],
     o.extra, acts(act(k === K.full ? 'Agregar a la lista de espera' : 'Reservar a una clienta', { kind: 'outline', icon: 'plus', href: 'RW-horario-reservar.dc.html' }))];
 };
