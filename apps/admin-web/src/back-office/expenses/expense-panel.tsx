@@ -1,7 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { AdminExpenseDto } from "@pilates/api-contracts";
 import { useQuery } from "@tanstack/react-query";
-import { Plus } from "../../components/ui/icons";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -12,13 +11,11 @@ import { pastCivilDateField } from "../../components/form/date-field";
 import {
   Form,
   FormControl,
-  FormDescription,
   FormField,
   FormItem,
   FormLabel,
   FormMessage,
 } from "../../components/form/form";
-import { ExampleHint } from "../../components/form/example-hint";
 import { FormErrorSummary } from "../../components/form/form-error-summary";
 import {
   bolivianosField,
@@ -30,6 +27,8 @@ import {
 } from "../../components/panel/side-panel";
 import { Button } from "../../components/ui/button";
 import { InlineError } from "../../components/ui/inline-error";
+import { NeutralNotice } from "../../components/ui/neutral-notice";
+import { TextLink } from "../../components/ui/text-link";
 import { Input } from "../../components/ui/input";
 import { Select } from "../../components/ui/select";
 import { formatBolivianos } from "../../lib/money";
@@ -146,7 +145,7 @@ export function ExpensePanelForm({
       <form onSubmit={submit} noValidate className="flex flex-1 flex-col">
         <SidePanelBody>
           <FormErrorSummary />
-          <p className="rounded-control border border-borde bg-superficie px-3 py-2 tipo-secundario text-texto">
+          <p className="tipo-secundario text-texto">
             {expense === undefined
               ? `Se registra en la sucursal ${branch.name}.`
               : `Sucursal ${branch.name}: un gasto no cambia de sucursal.`}
@@ -158,27 +157,34 @@ export function ExpensePanelForm({
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Categoría</FormLabel>
-                  <FormControl>
-                    <Select {...field} disabled={!categories.isSuccess || none}>
-                      <option value="">
-                        {categories.isPending
-                          ? "Cargando categorías…"
-                          : "Elige una categoría"}
-                      </option>
-                      {(categories.data ?? []).map((item) => (
-                        <option key={item.id} value={item.id}>
-                          {item.name}
-                        </option>
-                      ))}
-                    </Select>
-                  </FormControl>
-                  <FormDescription>
-                    {none
-                      ? "Todavía no hay categorías: crea la primera."
-                      : categories.isError
-                        ? "No pudimos cargar las categorías."
-                        : undefined}
-                  </FormDescription>
+                  {categories.isPending ? (
+                    <span role="status" className="flex flex-col gap-1.5">
+                      <span className="tipo-compacto text-texto">
+                        Cargando categorías…
+                      </span>
+                      <span
+                        aria-hidden="true"
+                        className="h-[52px] animate-pulse rounded-control bg-suave"
+                      />
+                    </span>
+                  ) : categories.isError ? (
+                    <InlineError>No pudimos cargar las categorías.</InlineError>
+                  ) : none ? (
+                    <NeutralNotice icon="info" still>
+                      Todavía no hay categorías: crea la primera.
+                    </NeutralNotice>
+                  ) : (
+                    <FormControl>
+                      <Select {...field}>
+                        <option value="">Elige una categoría</option>
+                        {categories.data.map((item) => (
+                          <option key={item.id} value={item.id}>
+                            {item.name}
+                          </option>
+                        ))}
+                      </Select>
+                    </FormControl>
+                  )}
                   <FormMessage />
                 </FormItem>
               )}
@@ -194,15 +200,12 @@ export function ExpensePanelForm({
                 }}
               />
             ) : (
-              <Button
-                variant="link"
-                size="sm"
-                className="self-start"
+              <TextLink
+                className="-my-1.5 self-start"
                 onClick={() => setAdding(true)}
               >
-                <Plus size={14} aria-hidden="true" />
                 Nueva categoría
-              </Button>
+              </TextLink>
             )}
           </div>
           <FormField
@@ -212,52 +215,56 @@ export function ExpensePanelForm({
               <FormItem>
                 <FormLabel>Detalle (opcional)</FormLabel>
                 <FormControl>
-                  <Input maxLength={120} {...field} />
-                </FormControl>
-                <FormDescription>
-                  <ExampleHint example="Productos de limpieza" />
-                </FormDescription>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="amountCentavos"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Monto</FormLabel>
-                <FormControl>
-                  <Input inputMode="decimal" {...field} />
-                </FormControl>
-                <FormDescription>
-                  <ExampleHint example="450,50" />
-                </FormDescription>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="date"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Fecha</FormLabel>
-                <FormControl>
-                  <CivilDateInput
+                  <Input
+                    maxLength={120}
+                    placeholder="Ej.: Productos de limpieza"
                     {...field}
-                    max={boliviaToday()}
-                    maxReason="La fecha no puede ser posterior a hoy."
                   />
                 </FormControl>
                 <FormMessage />
               </FormItem>
             )}
           />
+          <div className="grid gap-3 md:grid-cols-2 md:gap-2.5">
+            <FormField
+              control={form.control}
+              name="amountCentavos"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Monto</FormLabel>
+                  <FormControl>
+                    <Input
+                      inputMode="decimal"
+                      placeholder="Ej.: 450,50"
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="date"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Fecha</FormLabel>
+                  <FormControl>
+                    <CivilDateInput
+                      {...field}
+                      max={boliviaToday()}
+                      maxReason="La fecha no puede ser posterior a hoy."
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </div>
           {failure === null ? null : <InlineError>{failure}</InlineError>}
         </SidePanelBody>
         <SidePanelFooter>
-          <Button type="submit" size="lg" busy={change.isPending}>
+          <Button type="submit" busy={change.isPending}>
             Guardar
           </Button>
           {expense === undefined ? null : (

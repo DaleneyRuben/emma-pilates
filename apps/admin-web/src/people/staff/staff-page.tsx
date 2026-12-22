@@ -7,7 +7,7 @@ import { CatalogPage, RowOpener } from "../../catalog/catalog-page";
 import type { SearchChange } from "../../catalog/catalog-search";
 import { StaffPhoto } from "../../components/staff-photo";
 import { ListFilter } from "../../components/table/list-filter";
-import { pageRangeLabel } from "../../components/table/pagination";
+import { countedRange } from "../../components/table/pagination";
 import { StatusPill } from "../../components/ui/status-pill";
 import { namesById } from "../../lib/named";
 import { staffRoles, type StaffRole, type StaffSearch } from "../people-search";
@@ -125,11 +125,7 @@ export function StaffPage({
       }
       search={search}
       onPageChange={(page) => onSearchChange({ page })}
-      rangeLabel={(window) =>
-        window.totalItems === 0
-          ? pageRangeLabel(window)
-          : `${pageRangeLabel(window)} ${window.totalItems === 1 ? "miembro" : "miembros"}`
-      }
+      rangeLabel={(window) => countedRange(window, "miembro", "miembros")}
       query={query}
       columns={staffColumns(names)}
       avatar={(member) => (

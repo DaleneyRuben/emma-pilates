@@ -214,7 +214,7 @@ function BranchWithdrawals({
               onPageChange: (page) => onSearchChange({ page }),
               rangeLabel: (window) =>
                 window.totalItems === 0
-                  ? pageRangeLabel(window)
+                  ? undefined
                   : `${pageRangeLabel(window)} ${counted(window.totalItems, kind)}`,
             }}
           />

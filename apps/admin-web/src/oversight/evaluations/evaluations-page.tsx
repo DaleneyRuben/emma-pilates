@@ -10,7 +10,7 @@ import { ClientPhoto } from "../../components/client-photo";
 import { NoBranchPage } from "../../components/page/no-branch-page";
 import { User } from "../../components/ui/icons";
 import { ListFilter } from "../../components/table/list-filter";
-import { countFormat, pageRangeLabel } from "../../components/table/pagination";
+import { countFormat, countedRange } from "../../components/table/pagination";
 import { useKnownOption } from "../../components/table/use-known-option";
 import { WeekStepper } from "../../components/table/week-stepper";
 import { boliviaToday, weekStartOf } from "../../lib/bolivia-time";
@@ -176,9 +176,7 @@ function BranchEvaluations({
       search={search}
       onPageChange={(page) => onSearchChange({ page })}
       rangeLabel={(window) =>
-        window.totalItems === 0
-          ? pageRangeLabel(window)
-          : `${pageRangeLabel(window)} ${window.totalItems === 1 ? "evaluación" : "evaluaciones"}`
+        countedRange(window, "evaluación", "evaluaciones")
       }
       query={query}
       columns={evaluationColumns}

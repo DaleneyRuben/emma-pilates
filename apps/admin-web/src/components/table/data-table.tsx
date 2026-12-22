@@ -241,12 +241,14 @@ export function DataTable<Row>({
               <TableRow
                 key={row.id}
                 data-row-id={row.id}
+                data-selected={row.id === selectedId ? "" : undefined}
                 {...extra}
                 style={grid}
                 onClick={onClick}
                 className={cn(
                   onClick === undefined ? undefined : "cursor-pointer",
                   grid !== undefined && [gridRow, "min-h-[72px] py-2.5"],
+                  "data-selected:bg-primario data-selected:text-sobre-primario data-selected:hover:bg-primario",
                   // The row whose «⋯» is open.
                   "has-[[aria-haspopup=menu][data-state=open]]:bg-primario has-[[aria-haspopup=menu][data-state=open]]:text-sobre-primario",
                   extra.className,

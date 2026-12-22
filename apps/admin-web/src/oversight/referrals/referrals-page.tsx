@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { createColumnHelper } from "@tanstack/react-table";
 import { CatalogPage } from "../../catalog/catalog-page";
 import type { SearchChange } from "../../catalog/catalog-search";
-import { countFormat, pageRangeLabel } from "../../components/table/pagination";
+import { countFormat, countedRange } from "../../components/table/pagination";
 import { SearchFilter } from "../../components/table/search-filter";
 import { boliviaParts } from "../../lib/bolivia-time";
 import type { NameSearch } from "../oversight-search";
@@ -143,11 +143,7 @@ export function ReferralsPage({
       }
       search={search}
       onPageChange={(page) => onSearchChange({ page })}
-      rangeLabel={(window) =>
-        window.totalItems === 0
-          ? pageRangeLabel(window)
-          : `${pageRangeLabel(window)} ${window.totalItems === 1 ? "referido" : "referidos"}`
-      }
+      rangeLabel={(window) => countedRange(window, "referido", "referidos")}
       query={query}
       columns={referralColumns}
     />

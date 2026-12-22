@@ -5,7 +5,7 @@ import { createColumnHelper } from "@tanstack/react-table";
 import { CatalogPage, RowOpener } from "../../catalog/catalog-page";
 import type { SearchChange } from "../../catalog/catalog-search";
 import { ListFilter } from "../../components/table/list-filter";
-import { pageRangeLabel } from "../../components/table/pagination";
+import { countedRange } from "../../components/table/pagination";
 import { useKnownOption } from "../../components/table/use-known-option";
 import { User } from "../../components/ui/icons";
 import { ClientPhoto } from "../../components/client-photo";
@@ -133,11 +133,7 @@ export function PayrollPage({
       }
       search={search}
       onPageChange={(page) => onSearchChange({ page })}
-      rangeLabel={(window) =>
-        window.totalItems === 0
-          ? pageRangeLabel(window)
-          : `${pageRangeLabel(window)} ${window.totalItems === 1 ? "pago" : "pagos"}`
-      }
+      rangeLabel={(window) => countedRange(window, "pago", "pagos")}
       query={query}
       columns={payrollColumns}
       card={payrollCard}

@@ -1,6 +1,6 @@
 import type { AdminExpenseCategoryDto } from "@pilates/api-contracts";
 import { useQuery } from "@tanstack/react-query";
-import { Trash2 } from "../../components/ui/icons";
+import { Flag, Trash2 } from "../../components/ui/icons";
 import { useState } from "react";
 import { isForbidden } from "../../components/page/is-forbidden";
 import { PageNotice } from "../../components/page/page-notice";
@@ -9,7 +9,10 @@ import {
   QueryFailure,
 } from "../../components/page/query-failure";
 import { Button } from "../../components/ui/button";
-import { EmptyState } from "../../components/ui/empty-state";
+import { SidePanelBody } from "../../components/panel/side-panel";
+import { IconDisc } from "../../components/ui/icon-disc";
+import { NeutralNotice } from "../../components/ui/neutral-notice";
+import { StatusPill } from "../../components/ui/status-pill";
 import { InlineError } from "../../components/ui/inline-error";
 import { ConfirmDialog } from "../../components/ui/confirm-dialog";
 import { backOfficeProblem } from "../back-office-problems";
@@ -27,28 +30,28 @@ function CategoryRow({
   onDelete: () => void;
 }) {
   return (
-    <li className="flex min-h-[48px] items-center justify-between gap-3 px-4 py-1.5">
-      <span className="tipo-cuerpo text-texto">{category.name}</span>
-      <span className="flex items-center gap-2">
-        {category.inUse ? (
-          <span className="tipo-secundario text-texto">En uso</span>
-        ) : null}
+    <li className="flex min-h-16 items-center gap-2.5">
+      <IconDisc>
+        <Flag size={20} aria-hidden="true" />
+      </IconDisc>
+      <span className="min-w-0 flex-1 tipo-titulo-fila break-words">
+        {category.name}
+      </span>
+      {/* A used one keeps its history: it says why it has no button. */}
+      {category.inUse ? (
+        <StatusPill tone="neutral">En uso</StatusPill>
+      ) : (
         <Button
           variant="ghost"
           size="icon"
           aria-label={`Eliminar ${category.name}`}
-          title={
-            category.inUse
-              ? "Un gasto la usa: no se puede eliminar."
-              : "Eliminar"
-          }
-          disabled={category.inUse}
+          title="Eliminar"
           onClick={onDelete}
-          className="text-texto"
+          className="-mr-3 shrink-0 text-peligro"
         >
-          <Trash2 size={16} aria-hidden="true" />
+          <Trash2 size={18} aria-hidden="true" />
         </Button>
-      </span>
+      )}
     </li>
   );
 }
@@ -83,51 +86,43 @@ export function ExpenseCategoriesEditor() {
   };
 
   return (
-    <div className="flex flex-1 flex-col gap-5 px-7 py-4">
-      <p className="tipo-cuerpo text-texto">
-        Todo el estudio · agrupan los gastos de cada sucursal en el reporte.
-      </p>
+    <SidePanelBody>
+      <p className="tipo-secundario text-texto">Todo el estudio</p>
       {notice === null ? null : <PageNotice>{notice}</PageNotice>}
-      {failure === null ? null : <InlineError>{failure}</InlineError>}
       {query.isPending ? (
-        <LoadingNotice>Cargando categorías…</LoadingNotice>
+        <LoadingNotice rows={2}>Cargando categorías…</LoadingNotice>
       ) : query.isError ? (
         <QueryFailure
           error={query.error}
           what="las categorías"
           onRetry={() => void query.refetch()}
         />
+      ) : query.data.length === 0 ? (
+        <NeutralNotice icon="info" still>
+          Todavía no hay categorías. Agrega la primera abajo.
+        </NeutralNotice>
       ) : (
-        <section className="flex w-full flex-col overflow-hidden rounded-tarjeta bg-superficie shadow-tarjeta">
-          {query.data.length === 0 ? (
-            <EmptyState bare>
-              Todavía no hay categorías. Agrega la primera abajo.
-            </EmptyState>
-          ) : (
-            <ul
-              aria-label="Categorías de gasto"
-              className="flex flex-col divide-y divide-borde"
-            >
-              {query.data.map((category) => (
-                <CategoryRow
-                  key={category.id}
-                  category={category}
-                  onDelete={() => setDeleting(category)}
-                />
-              ))}
-            </ul>
-          )}
-          {isForbidden(query.error) ? null : (
-            <div className="border-t border-borde px-4 py-3">
-              <CategoryAdder
-                onAdded={(category) => {
-                  setFailure(null);
-                  setNotice(`Categoría «${category.name}» agregada.`);
-                }}
-              />
-            </div>
-          )}
-        </section>
+        <ul
+          aria-label="Categorías de gasto"
+          className="flex flex-col divide-y divide-borde border-y border-borde text-texto md:rounded-tarjeta md:border md:px-4"
+        >
+          {query.data.map((category) => (
+            <CategoryRow
+              key={category.id}
+              category={category}
+              onDelete={() => setDeleting(category)}
+            />
+          ))}
+        </ul>
+      )}
+      {failure === null ? null : <InlineError>{failure}</InlineError>}
+      {isForbidden(query.error) ? null : (
+        <CategoryAdder
+          onAdded={(category) => {
+            setFailure(null);
+            setNotice(`Categoría «${category.name}» agregada.`);
+          }}
+        />
       )}
       <ConfirmDialog
         open={deleting !== null}
@@ -143,6 +138,6 @@ export function ExpenseCategoriesEditor() {
       >
         <p>Deja de aparecer al registrar un gasto. Ningún gasto la usa.</p>
       </ConfirmDialog>
-    </div>
+    </SidePanelBody>
   );
 }

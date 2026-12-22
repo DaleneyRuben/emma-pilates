@@ -1,5 +1,6 @@
 import { ChevronLeft, ChevronRight } from "../ui/icons";
 import { addMonths, formatMonth } from "../../lib/bolivia-time";
+import { cn } from "../../lib/cn";
 import { Button } from "../ui/button";
 
 /**
@@ -10,14 +11,17 @@ import { Button } from "../ui/button";
 export function MonthStepper({
   month,
   latest,
+  inline = false,
   onChange,
 }: {
   month: string;
   latest: string;
+  /** Its own width on the phone too, beside other filters. */
+  inline?: boolean;
   onChange: (month: string) => void;
 }) {
   return (
-    <div className="flex items-center gap-2 max-md:w-full">
+    <div className={cn("flex items-center gap-2", !inline && "max-md:w-full")}>
       <Button
         variant="neutral"
         size="icon"
@@ -29,7 +33,10 @@ export function MonthStepper({
       </Button>
       <p
         aria-live="polite"
-        className="text-center tipo-titulo-bloque text-texto max-md:flex-1"
+        className={cn(
+          "text-center tipo-titulo-bloque text-texto",
+          !inline && "max-md:flex-1",
+        )}
       >
         {formatMonth(month)}
       </p>

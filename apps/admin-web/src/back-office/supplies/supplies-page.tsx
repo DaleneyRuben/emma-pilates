@@ -10,7 +10,7 @@ import type { SearchChange } from "../../catalog/catalog-search";
 import { NoBranchPage } from "../../components/page/no-branch-page";
 import {
   countFormat,
-  pageRangeLabel,
+  countedRange,
   type ListSearch,
 } from "../../components/table/pagination";
 import { StatusPill } from "../../components/ui/status-pill";
@@ -153,11 +153,7 @@ function BranchSupplies({
       filter={null}
       search={search}
       onPageChange={(page) => onSearchChange({ page })}
-      rangeLabel={(window) =>
-        window.totalItems === 0
-          ? pageRangeLabel(window)
-          : `${pageRangeLabel(window)} ${window.totalItems === 1 ? "insumo" : "insumos"}`
-      }
+      rangeLabel={(window) => countedRange(window, "insumo", "insumos")}
       query={query}
       columns={supplyColumns(branch.id, managesCatalog)}
       canOpen={() => managesCatalog}

@@ -65,7 +65,11 @@ describe("Gastos: editing and eliminating an Expense", () => {
 
   it("eliminates an Expense after confirming, with an optional reason", async () => {
     const { user } = renderAdmin("/dinero/gastos");
-    await user.click(await screen.findByRole("button", { name: "Reparación" }));
+    await user.click(
+      await screen.findByRole("button", {
+        name: "Editar el gasto de Reparación",
+      }),
+    );
     const panel = await screen.findByRole("dialog", { name: "Editar gasto" });
     await user.click(
       within(panel).getByRole("button", { name: "Eliminar gasto" }),
@@ -97,7 +101,11 @@ describe("Gastos: editing and eliminating an Expense", () => {
 
   it("sends no reason when none is written", async () => {
     const { user } = renderAdmin("/dinero/gastos");
-    await user.click(await screen.findByRole("button", { name: "Reparación" }));
+    await user.click(
+      await screen.findByRole("button", {
+        name: "Editar el gasto de Reparación",
+      }),
+    );
     await user.click(
       within(
         await screen.findByRole("dialog", { name: "Editar gasto" }),
@@ -119,7 +127,11 @@ describe("Gastos: editing and eliminating an Expense", () => {
       ),
     );
     const { user } = renderAdmin("/dinero/gastos");
-    await user.click(await screen.findByRole("button", { name: "Reparación" }));
+    await user.click(
+      await screen.findByRole("button", {
+        name: "Editar el gasto de Reparación",
+      }),
+    );
     await user.click(
       within(
         await screen.findByRole("dialog", { name: "Editar gasto" }),
@@ -152,7 +164,11 @@ describe("Gastos: editing and eliminating an Expense", () => {
 
   it("starts the reason empty each time the confirmation opens", async () => {
     const { user } = renderAdmin("/dinero/gastos");
-    await user.click(await screen.findByRole("button", { name: "Reparación" }));
+    await user.click(
+      await screen.findByRole("button", {
+        name: "Editar el gasto de Reparación",
+      }),
+    );
     const panel = await screen.findByRole("dialog", { name: "Editar gasto" });
     await user.click(
       within(panel).getByRole("button", { name: "Eliminar gasto" }),

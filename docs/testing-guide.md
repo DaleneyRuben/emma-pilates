@@ -15455,3 +15455,7 @@ J. **Sueldos.** Three figures lead the month, then one row per payment owed. An 
    - The receipt is required: a dashed box, a row while it uploads, then the file with **Ver** and **Cambiar**.
    - **Otro período** has one card per person with **Aprobar Bs X**, or a line that says why it waits.
    - **Pagados** has **Ver** or **Adjuntar** at the end of each row. **Registrar pago** and **Editar pago** open over the table.
+K. **Gastos.** The month and the **Categoría** filter share one line; the table has the month's total beside it from 1360 px and turns into rows under that. **Editar** or a click on the row opens the form over the page, and the row stays marked.
+   - **Ver gastos borrados** lists what was eliminated, with **Eliminado** in red, the crossed-out amount and who, when and why.
+   - **Editar categorías** shows **En uso** where a category cannot be deleted. A name over 60 characters says «Hasta 60 caracteres.»
+   - An empty list has no pages under it.

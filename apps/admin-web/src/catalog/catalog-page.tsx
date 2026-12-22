@@ -1,6 +1,6 @@
 import type { UseQueryResult } from "@tanstack/react-query";
 import type { ColumnDef } from "@tanstack/react-table";
-import { Plus } from "../components/ui/icons";
+import { Plus, type Icon } from "../components/ui/icons";
 import { useEffect, useState, type ReactNode } from "react";
 import { isForbidden } from "../components/page/is-forbidden";
 import { PageHeader } from "../components/page/page-header";
@@ -21,6 +21,9 @@ import { useMediaQuery } from "../shell/use-media-query";
 
 /** Too narrow for a list with its record beside it, or for a wide table. */
 export const tightViewportQuery = "(max-width: 1279px)";
+
+/** Under it, a list with a summary beside it has no room for its columns. */
+const tightWithAsideQuery = "(max-width: 1359px)";
 
 type CatalogPageProps<Row extends { id: string }> = {
   title: string;
@@ -98,6 +101,8 @@ type CatalogPageProps<Row extends { id: string }> = {
 
 export type PanelAction = {
   label: string;
+  /** A small button with its glyph, beside the primary action. */
+  icon?: Icon;
   render: (done: (notice?: string) => void) => ReactNode;
 };
 
@@ -236,8 +241,14 @@ export function CatalogPage<Row extends { id: string }>({
         template={template}
         columnGap={columnGap}
         asRows={rows || column !== undefined}
-        rowsQuery={beside ? tightViewportQuery : undefined}
-        selectedId={column?.id}
+        rowsQuery={
+          beside
+            ? tightViewportQuery
+            : aside === undefined
+              ? undefined
+              : tightWithAsideQuery
+        }
+        selectedId={openRow?.id}
         pagination={{
           page: search.page,
           pageSize: search.pageSize,
@@ -275,9 +286,13 @@ export function CatalogPage<Row extends { id: string }>({
               {panelActions.map((action) => (
                 <Button
                   key={action.label}
-                  variant="secondary"
+                  variant={action.icon === undefined ? "secondary" : "neutral"}
+                  size={action.icon === undefined ? "md" : "sm"}
                   onClick={() => show({ kind: "action", action })}
                 >
+                  {action.icon === undefined ? null : (
+                    <action.icon size={16} aria-hidden="true" />
+                  )}
                   {action.label}
                 </Button>
               ))}
@@ -313,7 +328,7 @@ export function CatalogPage<Row extends { id: string }>({
       ) : aside === undefined ? (
         listing
       ) : (
-        <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_280px]">
+        <div className="grid items-start gap-5 md:grid-cols-[minmax(0,1fr)_320px]">
           <div className="flex min-w-0 flex-col gap-5">{listing}</div>
           {aside}
         </div>
@@ -349,14 +364,18 @@ export function CatalogPage<Row extends { id: string }>({
 /** The row's name as the keyboard way into its panel. */
 export function RowOpener({
   label,
+  action,
   onOpen,
 }: {
   label: string;
+  /** What a screen reader hears, when the name does not say it. */
+  action?: string;
   onOpen: () => void;
 }) {
   return (
     <button
       type="button"
+      aria-label={action}
       onClick={(event) => {
         event.stopPropagation();
         onOpen();

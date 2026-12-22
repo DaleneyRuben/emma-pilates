@@ -79,7 +79,7 @@ describe("AW13 Gastos by month", () => {
       within(table)
         .getAllByRole("columnheader")
         .map((cell) => cell.textContent),
-    ).toEqual(["Fecha", "Categoría", "Detalle", "Monto", ""]);
+    ).toEqual(["Fecha", "Categoría", "Detalle", "Monto", "Acción"]);
     expect(reads[0]?.get("from")).toBe("2026-09-01");
     expect(reads[0]?.get("to")).toBe("2026-09-30");
   });
@@ -91,8 +91,8 @@ describe("AW13 Gastos by month", () => {
     expect(within(aside).getByText("Septiembre")).toBeVisible();
     expect(await within(aside).findByText("Bs 1.650,50")).toBeVisible();
     const lines = within(aside)
-      .getAllByRole("listitem")
-      .map((item) => item.textContent);
+      .getAllByRole("term")
+      .map((term) => term.parentElement?.textContent);
     expect(lines).toEqual(["MantenimientoBs 1.200", "ReparaciónBs 450,50"]);
     expect(reportReads[0]?.get("from")).toBe(
       boliviaInstant("2026-09-01", "00:00"),

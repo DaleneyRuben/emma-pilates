@@ -1,9 +1,9 @@
 import type { AdminExpenseDto } from "@pilates/api-contracts";
 import { useState } from "react";
 import { Button } from "../../components/ui/button";
-import { fieldMessageClass } from "../../components/form/form";
 import { ConfirmDialog } from "../../components/ui/confirm-dialog";
-import { Input } from "../../components/ui/input";
+import { InlineError } from "../../components/ui/inline-error";
+import { Textarea } from "../../components/ui/textarea";
 import { formatBolivianos } from "../../lib/money";
 import { backOfficeProblem } from "../back-office-problems";
 import { useExpenseVoid } from "./expense-queries";
@@ -45,8 +45,7 @@ export function ExpenseVoidAction({
   return (
     <>
       <Button
-        variant="link"
-        className="self-center"
+        variant="destructive"
         onClick={() => {
           setFailure(null);
           setReason("");
@@ -68,22 +67,18 @@ export function ExpenseVoidAction({
           y queda en «Ver gastos borrados» del mes, con quién y cuándo, y ya no
           se puede editar.
         </p>
-        <label className="flex flex-col gap-1 text-texto">
+        <label className="flex flex-col gap-1.5 text-texto">
           <span className="tipo-compacto-500 text-texto">
             Motivo (opcional)
           </span>
-          <Input
+          <Textarea
             aria-label="Motivo (opcional)"
             value={reason}
             maxLength={300}
             onChange={(event) => setReason(event.target.value)}
           />
         </label>
-        {failure === null ? null : (
-          <p role="alert" className={fieldMessageClass}>
-            {failure}
-          </p>
-        )}
+        {failure === null ? null : <InlineError>{failure}</InlineError>}
       </ConfirmDialog>
     </>
   );
