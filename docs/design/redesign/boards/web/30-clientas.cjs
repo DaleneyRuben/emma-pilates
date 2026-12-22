@@ -23,7 +23,7 @@ const DATOS = {
   'Elena Paredes': [null, 'elena.paredes@gmail.com', '🇧🇴 +591 70045678', '12 clases', '9 de 12', 'mié 16 dic', '—', '—', 'Activa'],
   'Fabiola Torrez': [null, 'fabiola.torrez@gmail.com', '🇧🇴 +591 70000027', 'Sin plan', '—', '—', '—', 'Lucía Fernández', 'Sin plan'],
   'Isabel Arce': [12, 'isabel.arce@gmail.com', '🇧🇴 +591 70000013', '12 clases', '11 de 12', 'mar 22 dic', 'lun 23 nov', '—', 'Activa'],
-  'Lucía Fernández': [5, 'lucia.fernandez@gmail.com', '🇧🇴 +591 70000008', '12 clases', '2 de 12', 'mar 1 dic', 'mié 25 nov', '—', 'Activa'],
+  'Lucía Fernández': [5, 'lucia.fernandez@gmail.com', '🇧🇴 +591 70000008', '12 clases', '2 de 12', 'lun 30 nov', 'mié 25 nov', '—', 'Activa', { soon: true }],
   'Mariana Quiroga': [3, 'mariana.quiroga@gmail.com', '🇧🇴 +591 70123456', '8 clases', '5 de 8 + 1', 'vie 4 dic', 'mar 24 nov', 'Daniela Ortiz', 'Activa'],
   'Rocío Vargas': [null, 'rocio.vargas@gmail.com', '🇧🇴 +591 70000005', 'Vencido', '—', 'Venció el vie 20 nov', 'jue 19 nov', '—', 'Plan vencido'],
   'Sofía Guzmán': [18, 'sofia.guzman@gmail.com', '🇧🇴 +591 70000019', '8 clases', '6 de 8', 'lun 14 dic', 'mié 25 nov', 'Carla Mendoza', 'Activa'],
@@ -33,7 +33,7 @@ const DATOS = {
   'Teresa Rojas': [26, 'teresa.rojas@gmail.com', '🇧🇴 +591 70000052', '12 clases', '7 de 12', 'mar 15 dic', 'jue 26 nov', '—', 'Activa'],
   'Valeria Quiroga': [9, 'valeria.quiroga@gmail.com', '🇧🇴 +591 70011001', '8 clases', '5 de 8', 'vie 18 dic', 'mié 25 nov', '—', 'Activa'],
   'Verónica Paz': [31, 'veronica.paz@gmail.com', '🇧🇴 +591 70000063', '8 clases', '3 de 8', 'jue 10 dic', 'mar 24 nov', '—', 'Activa'],
-  // Long values, and what the short sample does not show: a plan that ends within 3 days, one that has not started, no usable phone.
+  // Long values, and what the short sample does not show: a plan that has not started, no usable phone.
   'Ana Sofía Montaño': [null, 'anasofia@gmail.com', 'Celular incompleto', '4 clases', '1 de 4', 'dom 29 nov', 'jue 26 nov', 'Carla Mendoza', 'Activa', { soon: true }],
   'María Fernanda de los Ángeles Gutiérrez Villarroel': [21, 'maria.fernanda.delosangeles.gutierrez@universidadcatolica.example.com', '🇧🇴 +591 70000041', 'Trimestral 24 clases', '24 de 24 + 10', 'vie 26 feb', '—', 'Alejandra Valentina Montenegro Castellanos', 'Activa', { starts: 'sáb 28 nov' }],
   'Rosa Medina': [null, 'rosa.medina@gmail.com', 'Sin teléfono', 'Vencido', '—', 'Venció el mié 30 sep', 'mar 29 sep', '—', 'Plan vencido'],
@@ -48,12 +48,12 @@ const COLS = [['Clienta', 'minmax(0,1.5fr)'], ['Contacto', 'minmax(0,1.6fr)'], [
 const listTable = (rows = M.CLIENTS) => W.table({ cols: /^Pidió aviso/.test(rows[0][3]) ? COLS.map((c, k) => (k ? c : { ...c, w: '224px' })) : COLS, rows: rows.map(() => ''), phone: (i) => cliRow(rows[i], false, false),
   tableRow: (i) => { const c = rows[i]; const [n, mail, phone, plan, left, ends, last, by, state, x = {}] = DATOS[c[1]]; const aviso = /^Pidió aviso/.test(c[3]);
     return [quien(c[0], c[1], [n && `Fundadora n.º ${n}`, aviso && c[3]].filter(Boolean), 'RW-clientas-ficha.dc.html'), contacto(mail, aviso ? c[2] : phone), x.starts ? h('span', 'display:flex;flex-direction:column;gap:1px', W.cell(plan), tx('secundario', `Empieza el ${x.starts}`)) : W.cell(plan), W.cell(left), x.soon ? h('span', '', P.pill(ends, 'solid')) : W.cell(ends), W.cell(last), W.cell(by), h('span', '', P.pill(state))]; } });
-const stats = (vals = [['Clientas', '48', '41 con plan activo'], ['Por vencer', '4', 'en los próximos 7 días'], ['Sin reservar', '6', 'con plan y sin clase']]) => (ctx) => h('div', `display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:${ctx.wide ? 16 : 8}px`, vals.map(([l, n, s]) => P.card([tx('etiqueta', l, 'font-size:11px'), tx(ctx.wide ? 'cifra-grande' : 'cifra', n, MARCA && !ctx.wide ? 'margin-top:auto' : ''), ctx.wide && tx('secundario', s)], 'display:flex;flex-direction:column;gap:4px;padding:14px')));
+const stats = (vals = [['Clientas', '48', '41 con plan activo'], ['Por vencer', '4', 'en los próximos 3 días'], ['Sin reservar', '6', 'con plan y sin clase']]) => (ctx) => h('div', `display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:${ctx.wide ? 16 : 8}px`, vals.map(([l, n, s]) => P.card([tx('etiqueta', l, 'font-size:11px'), tx(ctx.wide ? 'cifra-grande' : 'cifra', n, MARCA && !ctx.wide ? 'margin-top:auto' : ''), ctx.wide && tx('secundario', s)], 'display:flex;flex-direction:column;gap:4px;padding:14px')));
 const HEAD = (o = {}) => ({ title: 'Clientas', sub: o.sub || '48 clientas · 41 con plan activo · 32 fundadoras', actions: [P.smallBtn('Exportar CSV', 'download')] });
 
 // --- the client's file ---------------------------------------------------------------------------------------------------------------
 const fileTop = (o = {}) => h('div', 'display:flex;align-items:center;gap:14px', h('span', `width:64px;height:64px;border-radius:32px;${W.INICIALES}display:inline-flex;align-items:center;justify-content:center;flex-shrink:0`, tx('titulo-bloque', o.ini || 'MQ')),
-  h('div', 'flex:1;min-width:0;display:flex;flex-direction:column;gap:2px', tx('titulo-bloque', o.name || 'Mariana Quiroga'), tx('secundario', o.since || 'Fundadora n.º 3 · clienta desde jue 5 nov')), o.pill !== null && P.pill(...(o.pill || ['Por vencer', 'solid'])));
+  h('div', 'flex:1;min-width:0;display:flex;flex-direction:column;gap:2px', tx('titulo-bloque', o.name || 'Mariana Quiroga'), tx('secundario', o.since || 'Fundadora n.º 3 · clienta desde jue 5 nov')), o.pill !== null && P.pill(...(o.pill || ['Activa'])));
 const TABS = (on, coord) => P.seg(coord ? ['Resumen', 'Reservas', 'Evaluaciones'] : ['Resumen', 'Reservas', 'Pagos', 'Evaluaciones'], on);
 const plan = (o = {}) => (o.none ? S.facts([['Plan', 'Sin plan activo'], ...(o.expired ? [['Plan vencido', 'Último plan vencido el vie 13 nov.']] : [])])
   : [P.planCard({ n: 5, of: 8, ey: o.frozen ? 'Plan actual · Congelado' : 'Plan actual', name: '8 clases', lines: [`Vigencia jue 5 nov – vie ${MARCA && o.frozen ? 11 : 4} dic`, 'Más 1 clase extra · Campaña de noviembre'], chev: false }),
@@ -129,7 +129,7 @@ const freezeBoard = (id, title, o = {}) => page({ id, title: `Clientas · congel
   side: o.view && [panel(freezeView(o.view))], phoneHead: o.view ? { title: 'Revisar congelamiento', back: 'Congelamientos', backHref: 'RW-clientas-congelamientos-pendiente-cel.dc.html' } : undefined, tab: o.view ? false : undefined, phoneTop: o.view ? [] : undefined, phoneMain: o.view ? freezeView(o.view) : undefined, over: o.over });
 
 // Before the presale nobody has a plan yet.
-const ANTES = { sub: '3 clientas · ninguna con plan todavía', stats: [['Clientas', '3', 'ninguna con plan activo'], ['Por vencer', '0', 'en los próximos 7 días'], ['Sin reservar', '0', 'con plan y sin clase']],
+const ANTES = { sub: '3 clientas · ninguna con plan todavía', stats: [['Clientas', '3', 'ninguna con plan activo'], ['Por vencer', '0', 'en los próximos 3 días'], ['Sin reservar', '0', 'con plan y sin clase']],
   filters: ['Todas · 3', 'Avísame · 3', 'Por vencer · 0', 'Sin reservar · 0', 'Con plan', 'Sin plan', 'Plan vencido', 'Fundadoras', 'Cuenta cerrada'] };
 
 module.exports = [

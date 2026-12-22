@@ -99,8 +99,8 @@ const approve = (o = {}) => dialog({ w: 560, title: `¿Aprobar ${o.total || 'Bs 
 
 // --- paid register («Pagados») -------------------------------------------------------------------------------------------------------
 const PAID = [['DO', 'Daniela Ortiz', 'Bs 1.534,90', 'vie 27 nov', 'Ver'], ['LC', 'Lorena Choque', 'Bs 975', 'mié 25 nov', 'Ver'], ['PR', 'Paula Rivas', 'Bs 3.500', 'mié 28 oct', 'Adjuntar']];
-const paidTable = (list = PAID) => table({ cols: [{ label: 'Persona', w: 'minmax(0,1.5fr)' }, { label: 'Monto', w: '140px', align: 'right' }, { label: 'Fecha', w: '140px', sorted: 'desc' }, { label: 'Comprobante', w: '140px', sortable: false }],
-  rows: list.map(() => ''), tableRow: (i) => { const p = list[i]; return [person(p[0], p[1]), cell(p[2], 'titulo-lista', 'text-align:right'), cell(p[3]), linkBtn(p[4], { center: MARCA || false, style: 'enlace-secundario', href: p[4] === 'Ver' ? 'RW-sueldos-comprobante.dc.html' : 'RW-sueldos-editar-sin-comprobante.dc.html' })]; },
+const paidTable = (list = PAID) => table({ cols: [{ label: 'Persona', w: 'minmax(0,1.5fr)' }, { label: 'Monto', w: '140px', align: 'right' }, { label: 'Fecha', w: '140px', sorted: 'desc' }, { label: 'Comprobante', w: '140px', align: MARCA ? 'right' : undefined, sortable: false }],
+  rows: list.map(() => ''), tableRow: (i) => { const p = list[i]; return [person(p[0], p[1]), cell(p[2], 'titulo-lista', 'text-align:right'), cell(p[3]), alBorde(linkBtn(p[4], { style: 'enlace-secundario', href: p[4] === 'Ver' ? 'RW-sueldos-comprobante.dc.html' : 'RW-sueldos-editar-sin-comprobante.dc.html' }))]; },
   phone: (i) => { const p = list[i]; return { initials: p[0], title: p[1], sub: p[3], amount: p[2], after: W.alFinal(linkBtn(p[4], { center: MARCA || false, style: 'enlace-secundario' })) }; } });
 const regForm = (o = {}) => [o.summary && P.note('alert', o.summary, { danger: true }),
   o.people === 'busy' ? h('div', { style: 'display:flex;flex-direction:column;gap:6px', role: 'status' }, tx('compacto-600', 'Persona'), tx('compacto', 'Cargando al personal…'), S.bone('100%', 52, 14))
