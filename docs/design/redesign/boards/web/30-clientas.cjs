@@ -36,6 +36,7 @@ const DATOS = {
   // Long values, and what the short sample does not show: a plan that has not started, no usable phone.
   'Ana Sofía Montaño': [null, 'anasofia@gmail.com', 'Celular incompleto', '4 clases', '1 de 4', 'dom 29 nov', 'jue 26 nov', 'Carla Mendoza', 'Activa', { soon: true }],
   'María Fernanda de los Ángeles Gutiérrez Villarroel': [21, 'maria.fernanda.delosangeles.gutierrez@universidadcatolica.example.com', '🇧🇴 +591 70000041', 'Trimestral 24 clases', '24 de 24 + 10', 'vie 26 feb', '—', 'Alejandra Valentina Montenegro Castellanos', 'Activa', { starts: 'sáb 28 nov' }],
+  'Andrea Rocha': [null, 'andrea.rocha@gmail.com', '🇧🇴 +591 70066006', '12 clases', '9 de 12', 'jue 14 ene', 'lun 16 nov', '—', 'En pausa'],
   'Rosa Medina': [null, 'rosa.medina@gmail.com', 'Sin teléfono', 'Vencido', '—', 'Venció el mié 30 sep', 'mar 29 sep', '—', 'Plan vencido'],
 };
 const filas = (...list) => list.map((n) => (Array.isArray(n) ? n : M.CLIENTS.find((c) => c[1] === n)));
@@ -63,10 +64,12 @@ const howMet = (o = {}) => (o.howErr ? [h2('¿Cómo nos conociste?'), P.note('al
   : o.howBusy ? [h2('¿Cómo nos conociste?'), h('div', { role: 'status' }, tx('compacto', 'Cargando…'), S.bone('70%', 14))]
     : o.correct ? [W.h2x('¿Cómo nos conociste?'), S.field({ label: 'Canal', value: o.correctErr ? '' : 'Una instructora', placeholder: 'Elige un canal', right: 'down', error: o.correctErr && 'Elige cómo nos conoció.' }), S.field({ label: 'Código (opcional)', value: o.correctErr ? 'MARIA2' : 'DANIELA', error: o.correctErr ? 'No encontramos ese código. Revísalo o déjalo vacío.' : o.correctFail, hint: o.correctErr || o.correctFail ? null : 'De una clienta o de una instructora. Si lo escribes, decide el canal.' }), acts(act('Guardar'), linkBtn('Cancelar'))]
       : [P.sec('¿Cómo nos conociste?', 'Corregir'), S.facts([['Canal', 'Una instructora'], ['Ella respondió', 'TikTok'], ['Código', 'DANIELA']]), tx('secundario', 'La trajo la instructora Daniela Ortiz')]);
-const actions = (o = {}) => [h2('Acciones'), acts(...(o.pending ? [] : [act('Devolver una clase', { kind: 'outline', href: 'RW-clientas-devolver.dc.html' })]), act('Editar perfil', { kind: 'outline', icon: 'pen', href: 'RW-clientas-ficha-editar.dc.html' }), act('Cerrar cuenta', { kind: 'danger', href: 'RW-clientas-cerrar-cuenta.dc.html' }))];
+// Follow-up 347: «Pausa por salud» is the first action, and the only one the Coordinator has.
+const PAUSA_SALUD = () => act('Pausa por salud', { kind: 'outline', icon: 'pausa', href: 'RW-pausa-salud-fechas.dc.html' });
+const actions = (o = {}) => [h2('Acciones'), acts(...(o.daPausa ? [PAUSA_SALUD()] : []), ...(o.pending ? [] : [act('Devolver una clase', { kind: 'outline', href: 'RW-clientas-devolver.dc.html' })]), act('Editar perfil', { kind: 'outline', icon: 'pen', href: 'RW-clientas-ficha-editar.dc.html' }), act('Cerrar cuenta', { kind: 'danger', href: 'RW-clientas-cerrar-cuenta.dc.html' }))];
 const contact = (o = {}) => [h2('Contacto'), S.facts([['Correo', o.mail || 'mariana.quiroga@gmail.com'], ['Teléfono', o.phone || '🇧🇴 +591 70123456']])];
 const referrals = (o = {}) => [h2('Referidos'), S.facts([['Clientas referidas', 'Ninguna todavía'], ['Código', o.code || 'MARIANA']])];
-const resumen = (o = {}) => [o.banner, o.edit ? editProfile(o.edit) : contact(o), h2('Plan'), plan(o), !o.none && [h2('Próxima clase'), P.rows([{ type: 'Reformer', top: '09:00', title: 'Reformer Pilates · sáb 28 nov', sub: 'Daniela Ortiz · Sucursal Achumani', href: '#' }])], referrals(o), !o.coord && howMet(o), !o.coord && actions(o)];
+const resumen = (o = {}) => [o.banner, o.edit ? editProfile(o.edit) : contact(o), h2('Plan'), o.planHtml || plan(o), o.salud, !o.none && !o.sinClase && [h2('Próxima clase'), P.rows([{ type: 'Reformer', top: '09:00', title: 'Reformer Pilates · sáb 28 nov', sub: 'Daniela Ortiz · Sucursal Achumani', href: '#' }])], referrals(o), !o.coord && howMet(o), !o.coord && actions(o), o.coord && o.daPausa && [h2('Acciones'), acts(PAUSA_SALUD())]];
 const editProfile = (e = {}) => [MARCA && W.h2x('Contacto'), e.summary && P.note('alert', e.summary, { danger: true }), S.field({ label: 'Nombre', value: e.nameErr ? '' : 'Mariana Quiroga', error: e.nameErr }), MARCA ? PIEZA.celular({ value: e.phoneErr ? '7012' : '70123456', error: e.phoneErr }) : S.field({ label: 'Celular', value: e.phoneErr ? '🇧🇴 +591 7012' : '🇧🇴 +591 70123456', error: e.phoneErr }),
   h2('Correo'), S.facts([['Correo', 'mariana.quiroga@gmail.com']]), tx('secundario', 'La clienta cambia su correo desde su app.'), e.fail && P.note('alert', e.fail, { danger: true }), acts(act('Guardar cambios'), linkBtn('Cancelar'))];
 const tabError = (what) => box(S.error({ icon: 'alert', text: `No pudimos cargar ${what}.`, retry: 'Reintentar' }));
@@ -222,4 +225,4 @@ module.exports = [
     ...board('RW-clientas-ficha-celular-incompleto', 'ficha · celular incompleto', { f: { phone: 'Celular incompleto' } }),
   ] : []),
 ];
-Object.assign(module.exports, { FILTERS, cliRow, list, ficha, resumen });
+Object.assign(module.exports, { FILTERS, cliRow, list, ficha, resumen, board, listBoard, freezeBoard, filas, DECIDED });
