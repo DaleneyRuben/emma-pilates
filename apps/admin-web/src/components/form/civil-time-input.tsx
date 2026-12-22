@@ -1,4 +1,5 @@
 import { useState, type ChangeEvent, type ComponentProps } from "react";
+import { Clock } from "../ui/icons";
 import { Input } from "../ui/input";
 import { maskCivilTime, parseCivilTime } from "./civil-time";
 
@@ -8,6 +9,8 @@ type CivilTimeInputProps = Omit<
 > & {
   value: string;
   onChange: (value: string) => void;
+  /** Without its clock, where the field is one narrow cell of a row. */
+  bare?: boolean;
 };
 
 /** A fill or a paste arrives whole; a keystroke is one character. */
@@ -25,6 +28,7 @@ export function CivilTimeInput({
   onChange,
   onBlur,
   placeholder = "hh:mm",
+  bare = false,
   ...props
 }: CivilTimeInputProps) {
   const [draft, setDraft] = useState<string | null>(null);
@@ -32,6 +36,7 @@ export function CivilTimeInput({
   return (
     <Input
       {...props}
+      icon={bare ? undefined : Clock}
       type="text"
       inputMode="numeric"
       autoComplete="off"

@@ -9,12 +9,14 @@ import { PageHeader } from "../components/page/page-header";
 import { PageNotice } from "../components/page/page-notice";
 import { LoadingNotice, QueryFailure } from "../components/page/query-failure";
 import { Button } from "../components/ui/button";
+import { NeutralNotice } from "../components/ui/neutral-notice";
+import { cn } from "../lib/cn";
 import { EmptyState } from "../components/ui/empty-state";
 import { WeekStepper } from "../components/table/week-stepper";
 import { addDays, boliviaToday, weekStartOf } from "../lib/bolivia-time";
 import type { Branch } from "../shell/branch/branch-context";
 import { useBranchSelection } from "../shell/branch/use-branch-selection";
-import { useIsNarrowViewport } from "../shell/use-media-query";
+import { useIsNarrowViewport, useMediaQuery } from "../shell/use-media-query";
 import { DayList } from "./day-list";
 import {
   EquipmentFlagsContext,
@@ -23,18 +25,25 @@ import {
 import { EquipmentFlagsNotice } from "./equipment-flags";
 import { weekSessionLimit, weekSessionsQueryOptions } from "./schedule-queries";
 import type { ScheduleSearch } from "./schedule-search";
-import { SessionPanel, type SessionPanelState } from "./session-panel";
+import {
+  CreateSessionPanel,
+  SessionPanel,
+  type SessionPanelState,
+} from "./session-panel";
+import { useReturnFocus } from "./use-return-focus";
+import type { SessionStart } from "./session-create-form";
 import { WeekGrid } from "./week-grid";
 import { Link } from "@tanstack/react-router";
 import { TextLink } from "../components/ui/text-link";
 import { useAdminRole } from "../session/admin-role";
 
 type Session = AdministratorSessionAvailabilityDto;
+
+// The seven days and the 420 px column fit side by side from here on.
+const tightWeekQuery = "(max-width: 1359px)";
+
 const sessionCount = (count: number) =>
   count === 1 ? "1 clase esta semana" : `${count} clases esta semana`;
-
-const standingCount = (sessions: readonly Session[]) =>
-  sessions.filter((session) => (session.cancellation ?? null) === null).length;
 
 // FIX-042: the week's cancelled classes are counted apart from the rest.
 const weekCount = (sessions: readonly Session[]) => {
@@ -45,6 +54,11 @@ const weekCount = (sessions: readonly Session[]) => {
   if (cancelled === 0) return standing;
   return `${standing} · ${cancelled === 1 ? "1 cancelada" : `${cancelled} canceladas`}`;
 };
+
+// 345, P2: one solid button at a time. While the open class has its own
+// («Guardar», «Confirmar la reserva»), the page's steps back to an outline.
+const yieldingClass =
+  "group-has-[[data-presentation=detail-column]_[data-solid]]/semana:border-[1.5px] group-has-[[data-presentation=detail-column]_[data-solid]]/semana:border-texto group-has-[[data-presentation=detail-column]_[data-solid]]/semana:bg-superficie group-has-[[data-presentation=detail-column]_[data-solid]]/semana:text-texto";
 
 // AW02: the selected Branch's week in Bolivia time (ADR-0057). Sessions,
 // not schedules, are drawn: a weekly schedule shows up through the Sessions
@@ -87,10 +101,42 @@ function BranchSchedule({
     setPanel({ mode: "edit", session });
   };
   const count = sessions.data?.length ?? 0;
+  const beside = !useMediaQuery(tightWeekQuery);
+  const opened = panel.mode === "edit" ? panel.session : undefined;
+  const close = () => setPanel({ mode: "closed" });
+  const done = (message: string | null) => {
+    close();
+    setNotice(message);
+  };
+  useReturnFocus(beside ? opened?.id : undefined);
+  const create = (start?: SessionStart) => {
+    setNotice(null);
+    setPanel({ mode: "create", start });
+  };
+  const detail =
+    opened === undefined ? null : (
+      <SessionPanel
+        key={opened.id}
+        session={opened}
+        beside={beside}
+        branch={branch}
+        onClose={close}
+        onDone={done}
+      />
+    );
+  const equipment = sessions.isSuccess ? (
+    <EquipmentFlagsNotice flags={flags.data ?? []} />
+  ) : null;
+  const cut =
+    count >= weekSessionLimit ? (
+      <NeutralNotice icon="info" still>
+        Se muestran las primeras {weekSessionLimit} clases de la semana.
+      </NeutralNotice>
+    ) : null;
 
   return (
     <EquipmentFlagsContext.Provider value={flagged}>
-      <article className="flex flex-col gap-5">
+      <article className="group/semana flex flex-col gap-3 md:gap-5">
         <PageHeader
           title="Horario"
           subtitle={
@@ -100,26 +146,14 @@ function BranchSchedule({
           }
           actions={
             isForbidden(sessions.error) ? undefined : (
-              <Button
-                onClick={() => {
-                  setNotice(null);
-                  setPanel({ mode: "create" });
-                }}
-              >
+              <Button className={yieldingClass} onClick={() => create()}>
                 <Plus size={16} aria-hidden="true" />
                 Nueva clase
               </Button>
             )
           }
         />
-        {/* FIX-084 (Horario A): the Equipment shortage is one quiet line
-          beside the week, not a banner over it. */}
-        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
-          <WeekStepper monday={monday} today={today} onChange={onWeekChange} />
-          {sessions.isSuccess ? (
-            <EquipmentFlagsNotice flags={flags.data ?? []} />
-          ) : null}
-        </div>
+        <WeekStepper monday={monday} today={today} onChange={onWeekChange} />
         {notice === null ? null : <PageNotice>{notice}</PageNotice>}
         {sessions.isPending ? (
           <LoadingNotice>Cargando el horario…</LoadingNotice>
@@ -129,57 +163,63 @@ function BranchSchedule({
             what="el horario"
             onRetry={() => void sessions.refetch()}
           />
+        ) : narrow ? (
+          <DayList
+            monday={monday}
+            today={today}
+            day={shownDay}
+            onDayChange={setDay}
+            sessions={sessions.data}
+            onOpen={openSession}
+            notice={
+              <>
+                {equipment}
+                {cut}
+              </>
+            }
+            emptyWeek={
+              <EmptyState
+                title="No hay clases programadas esta semana."
+                action={
+                  <Button onClick={() => create()}>
+                    <Plus size={16} aria-hidden="true" />
+                    Nueva clase
+                  </Button>
+                }
+              />
+            }
+          />
         ) : (
           <>
-            {standingCount(sessions.data) === 0 ? (
-              <EmptyState className="py-5">
-                No hay clases programadas esta semana.
-              </EmptyState>
-            ) : null}
-            {count >= weekSessionLimit ? (
-              <p className="self-start rounded-tarjeta bg-superficie px-[18px] py-3 tipo-secundario text-texto shadow-tarjeta">
-                Se muestran las primeras {weekSessionLimit} clases de la semana.
-              </p>
-            ) : null}
-            {narrow ? (
-              <DayList
+            {equipment}
+            {cut}
+            <div
+              className={cn(
+                "grid items-start gap-5",
+                beside &&
+                  opened !== undefined &&
+                  "grid-cols-[minmax(0,1fr)_420px]",
+              )}
+            >
+              <WeekGrid
+                key={monday}
                 monday={monday}
                 today={today}
-                day={shownDay}
-                onDayChange={setDay}
                 sessions={sessions.data}
+                selectedId={opened?.id}
                 onOpen={openSession}
+                onCreate={create}
               />
-            ) : (
-              <>
-                <WeekGrid
-                  key={monday}
-                  monday={monday}
-                  today={today}
-                  sessions={sessions.data}
-                  onOpen={openSession}
-                  onCreate={(start) => {
-                    setNotice(null);
-                    setPanel({ mode: "create", start });
-                  }}
-                />
-                {standingCount(sessions.data) < sessions.data.length ? (
-                  <p className="self-start rounded-tarjeta bg-superficie px-[18px] py-3 tipo-secundario text-texto shadow-tarjeta">
-                    Las canceladas quedan como una línea fina.
-                  </p>
-                ) : null}
-              </>
-            )}
+              {beside ? detail : null}
+            </div>
           </>
         )}
-        <SessionPanel
+        {beside ? null : detail}
+        <CreateSessionPanel
           state={panel}
           branch={branch}
-          onClose={() => setPanel({ mode: "closed" })}
-          onDone={(message) => {
-            setPanel({ mode: "closed" });
-            setNotice(message);
-          }}
+          onClose={close}
+          onDone={done}
         />
       </article>
     </EquipmentFlagsContext.Provider>

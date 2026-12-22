@@ -104,7 +104,7 @@ export function CivilDateInput({
             placeholder={placeholder}
             disabled={disabled}
             value={shown}
-            className={cn("pr-11", inputClassName)}
+            className={cn("pl-[42px]", inputClassName)}
             onClick={(event) => {
               onClick?.(event);
               setFromButton(false);
@@ -134,9 +134,9 @@ export function CivilDateInput({
               setFromButton(true);
               setOpen(!open);
             }}
-            className="absolute inset-y-1 right-1 flex aspect-square items-center justify-center rounded-control text-texto hover:bg-superficie-hundida focus-visible:shadow-foco"
+            className="absolute inset-y-1 left-px flex aspect-square items-center justify-center rounded-control text-texto hover:bg-superficie-hundida focus-visible:shadow-foco"
           >
-            <CalendarDays aria-hidden className="size-5" />
+            <CalendarDays aria-hidden size={18} strokeWidth={1.7} />
           </button>
         </div>
       </PopoverAnchor>

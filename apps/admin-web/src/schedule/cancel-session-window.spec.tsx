@@ -17,7 +17,7 @@ const openConfirmation = async () => {
   await user.click(
     await screen.findByRole("button", { name: /Mat Pilates, 16:00/ }),
   );
-  const panel = await screen.findByRole("dialog", { name: classPanelName });
+  const panel = await screen.findByRole("region", { name: classPanelName });
   await openPanelTab(user, panel, "Editar");
   await user.click(
     within(panel).getByRole("button", { name: "Cancelar esta clase" }),

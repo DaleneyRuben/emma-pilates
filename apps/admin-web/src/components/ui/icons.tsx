@@ -174,3 +174,10 @@ export const Package = icon(
   <path d="M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8" />,
 );
 export const RefreshCw = icon(<path d="M19 12a7 7 0 1 1-2.1-5M19 4.5v4h-4" />);
+export const User = icon(
+  <>
+    <circle cx="12" cy="8" r="3.5" />
+    <path d="M5 20c.8-3.6 3.5-5.5 7-5.5s6.2 1.9 7 5.5" />
+  </>,
+);
+export const Filter = icon(<path d="M4 6h16M7 12h10M10 18h4" />);

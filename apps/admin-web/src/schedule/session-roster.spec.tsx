@@ -14,11 +14,7 @@ import {
   useMockServer,
 } from "../test/msw";
 import { expectLoadingArea } from "../test/loading-area";
-import {
-  expectClientInitials,
-  expectClientPhoto,
-  herPhoto,
-} from "../test/client-photo-fixtures";
+import { expectClientPhoto, herPhoto } from "../test/client-photo-fixtures";
 import { renderAdmin } from "../test/render-admin";
 import { clientPage, clientRow, clientsPath } from "../test/people-fixtures";
 import {
@@ -62,7 +58,7 @@ const openSession = async (
 ): Promise<ReturnType<typeof renderAdmin> & { panel: HTMLElement }> => {
   const view = renderAdmin(`/horario?week=${week}`);
   await view.user.click(await screen.findByRole("button", { name }));
-  const panel = await screen.findByRole("dialog", { name: classPanelName });
+  const panel = await screen.findByRole("region", { name: classPanelName });
   return { ...view, panel };
 };
 
@@ -71,10 +67,13 @@ const searchFor = async (
   button: string,
 ) => {
   await view.user.click(await screen.findByRole("button", { name: button }));
-  const panel = await screen.findByRole("dialog", {
+  const panel = await screen.findByRole("region", {
     name: "Reservar a una clienta",
   });
-  await view.user.type(within(panel).getByLabelText("Buscar clienta"), "Ma");
+  await view.user.type(
+    within(panel).getByRole("searchbox", { name: "Buscar clienta" }),
+    "Ma",
+  );
   return panel;
 };
 
@@ -129,7 +128,7 @@ describe("WEB-039 who booked a class and booking a Client from Horario", () => {
     ]);
   });
 
-  it("FIX-041 shows who booked and who waits with her photo or initials", async () => {
+  it("FIX-041 shows who booked with her photo and who waits with her place", async () => {
     const base = roster(wednesdayMat.id, ["Ana Quiroga"], ["Sofía Guzmán"]);
     server.use(
       http.get(apiUrl(rosterPath(wednesdayMat.id)), () =>
@@ -151,7 +150,9 @@ describe("WEB-039 who booked a class and booking a Client from Horario", () => {
     const waiting = within(panel).getByRole("region", {
       name: "Lista de espera (1)",
     });
-    expectClientInitials(waiting, "Sofía Guzmán", "SG");
+    // The waiting list leads with her place in it, not with her circle.
+    expect(within(waiting).getByText("1")).toBeVisible();
+    expect(within(waiting).getByText("Sofía Guzmán")).toBeVisible();
   });
 
   it("keeps the booking button when the roster cannot be read (FIX-042 review)", async () => {
@@ -233,7 +234,7 @@ describe("WEB-039 who booked a class and booking a Client from Horario", () => {
         key: expect.stringMatching(uuid) as string,
       }),
     );
-    const detail = await screen.findByRole("dialog", { name: classPanelName });
+    const detail = await screen.findByRole("region", { name: classPanelName });
     expect(within(detail).getByRole("status")).toHaveTextContent(
       "Mariana Peña quedó reservada.",
     );

@@ -49,6 +49,8 @@ type CatalogPageProps<Row extends { id: string }> = {
    */
   beside?: boolean;
   /** What the column says next to the record's name. */
+  /** Rows on the laptop too, where a list is not a table (345). */
+  rows?: boolean;
   detailHead?: (row: Row) => DetailHead;
   filter: ReactNode;
   search: ListSearch;
@@ -119,6 +121,7 @@ export function CatalogPage<Row extends { id: string }>({
   card,
   template,
   beside = false,
+  rows = false,
   detailHead,
   filter,
   search,
@@ -228,7 +231,7 @@ export function CatalogPage<Row extends { id: string }>({
         avatar={avatar}
         card={card === undefined ? undefined : (row) => card(row, open)}
         template={template}
-        asRows={column !== undefined}
+        asRows={rows || column !== undefined}
         rowsQuery={beside ? tightViewportQuery : undefined}
         selectedId={column?.id}
         pagination={{

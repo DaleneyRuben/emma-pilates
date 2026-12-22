@@ -100,6 +100,9 @@ export function Button({
   return (
     <Component
       data-slot="button"
+      data-solid={
+        variant === undefined || variant === "primary" ? "" : undefined
+      }
       type={asChild ? undefined : type}
       className={cn(
         buttonVariants({ variant, size, className }),

@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { fieldMessageClass } from "../components/form/form";
-import { Button } from "../components/ui/button";
 import { ConfirmDialog } from "../components/ui/confirm-dialog";
+import { InlineError } from "../components/ui/inline-error";
+import { TextLink } from "../components/ui/text-link";
 import { removalProblem } from "./booking-problems";
 import { useRemoveBooking } from "./session-roster-queries";
 
@@ -37,9 +37,8 @@ export function RemoveBookingAction({
 
   return (
     <>
-      <Button
-        variant="link"
-        size="sm"
+      <TextLink
+        danger
         aria-label={`Quitar a ${clientName}`}
         onClick={() => {
           setFailure(null);
@@ -47,7 +46,7 @@ export function RemoveBookingAction({
         }}
       >
         Quitar
-      </Button>
+      </TextLink>
       <ConfirmDialog
         open={open}
         onOpenChange={setOpen}
@@ -59,11 +58,7 @@ export function RemoveBookingAction({
         <p>
           La clase vuelve a su plan y, si hay lista de espera, entra la primera.
         </p>
-        {failure === null ? null : (
-          <p role="alert" className={fieldMessageClass}>
-            {failure}
-          </p>
-        )}
+        {failure === null ? null : <InlineError>{failure}</InlineError>}
       </ConfirmDialog>
     </>
   );

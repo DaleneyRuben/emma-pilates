@@ -148,7 +148,8 @@ export function FormDescription({
     <p
       data-slot="form-description"
       id={formDescriptionId}
-      className={cn("tipo-secundario text-texto", className)}
+      // The error sits right under its field, the help after it (345).
+      className={cn("order-last tipo-secundario text-texto", className)}
       {...props}
     >
       {children}

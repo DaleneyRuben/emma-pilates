@@ -10,14 +10,17 @@ export function InlineError({
   children,
   className,
   id,
+  still = false,
 }: {
   children: ReactNode;
   className?: string;
   id?: string;
+  /** Part of the page at rest: read in its place, never announced. */
+  still?: boolean;
 }) {
   return (
     <div
-      role="alert"
+      role={still ? undefined : "alert"}
       id={id}
       className={cn(
         "flex items-start gap-2 rounded-control bg-superficie px-3 py-2.5 tipo-compacto text-peligro inset-ring inset-ring-peligro",

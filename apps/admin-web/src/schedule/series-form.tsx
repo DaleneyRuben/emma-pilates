@@ -4,7 +4,6 @@ import type {
   AdministratorSessionAvailabilityDto,
 } from "@pilates/api-contracts";
 import { useQuery } from "@tanstack/react-query";
-import type { ReactNode } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import {
@@ -15,7 +14,6 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-  fieldMessageClass,
 } from "../components/form/form";
 import { FormErrorSummary } from "../components/form/form-error-summary";
 import { parseCivilDate } from "../components/form/civil-date";
@@ -23,7 +21,8 @@ import { CivilDateInput } from "../components/form/civil-date-input";
 import { CivilTimeInput } from "../components/form/civil-time-input";
 import { parseCivilTime } from "../components/form/civil-time";
 import { wholeNumberField } from "../components/form/number-field";
-import { SidePanelBody, SidePanelFooter } from "../components/panel/side-panel";
+import { InlineError } from "../components/ui/inline-error";
+import { panelFormClass } from "./panel-form";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
 import { Select } from "../components/ui/select";
@@ -92,7 +91,6 @@ export function SeriesForm({
   failure,
   onFailure,
   onDone,
-  footer,
 }: {
   session: AdministratorSessionAvailabilityDto;
   schedule: AdminSessionScheduleDto;
@@ -100,7 +98,6 @@ export function SeriesForm({
   failure: string | null;
   onFailure: (message: string | null) => void;
   onDone: (notice: string) => void;
-  footer: ReactNode;
 }) {
   const today = boliviaToday();
   const earliest = firstChangeDate(schedule, today);
@@ -159,108 +156,99 @@ export function SeriesForm({
 
   return (
     <Form {...form}>
-      <form onSubmit={submit} noValidate className="flex flex-1 flex-col">
-        <SidePanelBody>
-          <FormErrorSummary />
-          <p className="tipo-titulo-fila text-texto">
-            Serie semanal de {schedule.classTypeName}
-          </p>
-          <p className="tipo-secundario text-texto">
-            Las clases que ya tienen reservas o lista de espera se mantienen sin
-            cambios.
-          </p>
+      <form onSubmit={submit} noValidate className={panelFormClass}>
+        <FormErrorSummary />
+        <h3 className="mt-1.5 tipo-titulo-bloque text-texto">
+          Serie semanal de {schedule.classTypeName}
+        </h3>
+        <p className="tipo-secundario text-texto">
+          Las clases que ya tienen reservas o lista de espera se mantienen sin
+          cambios.
+        </p>
+        <FormField
+          control={form.control}
+          name="trainerStaffMemberId"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Instructora</FormLabel>
+              <FormControl>
+                <Select {...field}>
+                  <TrainerOptions trainers={trainers.data ?? []} />
+                </Select>
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <div className="grid grid-cols-3 gap-2.5">
           <FormField
             control={form.control}
-            name="trainerStaffMemberId"
+            name="weekday"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Instructora</FormLabel>
+                <FormLabel>Día de la semana</FormLabel>
                 <FormControl>
                   <Select {...field}>
-                    <TrainerOptions trainers={trainers.data ?? []} />
+                    <WeekdayOptions />
                   </Select>
                 </FormControl>
                 <FormMessage />
               </FormItem>
             )}
           />
-          <div className="grid grid-cols-2 gap-3">
-            <FormField
-              control={form.control}
-              name="weekday"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Día de la semana</FormLabel>
-                  <FormControl>
-                    <Select {...field}>
-                      <WeekdayOptions />
-                    </Select>
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="time"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Hora</FormLabel>
-                  <FormControl>
-                    <CivilTimeInput {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          </div>
+          <FormField
+            control={form.control}
+            name="time"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Hora</FormLabel>
+                <FormControl>
+                  <CivilTimeInput {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
           <DurationField />
-          <FormField
-            control={form.control}
-            name="capacity"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Capacidad</FormLabel>
-                <FormControl>
-                  <Input inputMode="numeric" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="effectiveFrom"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Vigente desde</FormLabel>
-                <FormControl>
-                  <CivilDateInput {...field} />
-                </FormControl>
-                <FormDescription>
-                  Fecha en hora de Bolivia. Las clases anteriores no cambian.
-                </FormDescription>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="effectiveUntil"
-            render={({ field }) => <EffectiveUntilItem {...field} />}
-          />
-          {failure === null ? null : (
-            <p role="alert" className={fieldMessageClass}>
-              {failure}
-            </p>
+        </div>
+        <FormField
+          control={form.control}
+          name="capacity"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Capacidad</FormLabel>
+              <FormControl>
+                <Input inputMode="numeric" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
           )}
-        </SidePanelBody>
-        <SidePanelFooter>
-          <Button type="submit" size="lg" busy={change.isPending}>
-            Guardar
-          </Button>
-          {footer}
-        </SidePanelFooter>
+        />
+        <FormField
+          control={form.control}
+          name="effectiveFrom"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Vigente desde</FormLabel>
+              <FormControl>
+                <CivilDateInput {...field} />
+              </FormControl>
+              <FormDescription>
+                Fecha en hora de Bolivia. Las clases anteriores no cambian.
+              </FormDescription>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="effectiveUntil"
+          render={({ field }) => <EffectiveUntilItem {...field} />}
+        />
+        {failure === null ? null : <InlineError>{failure}</InlineError>}
+        <Button type="submit" className="md:self-start" busy={change.isPending}>
+          Guardar
+        </Button>
       </form>
     </Form>
   );

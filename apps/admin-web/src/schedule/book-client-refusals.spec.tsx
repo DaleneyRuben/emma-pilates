@@ -34,16 +34,19 @@ const confirmMariana = async () => {
   await view.user.click(
     await screen.findByRole("button", { name: /Reformer Pilates, 07:00/ }),
   );
-  const detail = await screen.findByRole("dialog", { name: classPanelName });
+  const detail = await screen.findByRole("region", { name: classPanelName });
   await view.user.click(
     await within(detail).findByRole("button", {
       name: "Reservar a una clienta",
     }),
   );
-  const panel = await screen.findByRole("dialog", {
+  const panel = await screen.findByRole("region", {
     name: "Reservar a una clienta",
   });
-  await view.user.type(within(panel).getByLabelText("Buscar clienta"), "Ma");
+  await view.user.type(
+    within(panel).getByRole("searchbox", { name: "Buscar clienta" }),
+    "Ma",
+  );
   await view.user.click(
     await within(panel).findByRole("button", {
       name: `Elegir a ${mariana.name}`,
@@ -94,7 +97,7 @@ describe("A refused booking from Horario", () => {
     );
     await waitFor(() =>
       expect(
-        screen.queryByRole("dialog", { name: "Reservar a una clienta" }),
+        screen.queryByRole("region", { name: "Reservar a una clienta" }),
       ).toBeNull(),
     );
     expect(

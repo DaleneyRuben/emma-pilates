@@ -15437,3 +15437,9 @@ F. **Inicio.** The day and the Branch over the greeting (only the day on a phone
    - **Por resolver** has one tile for each thing that waits: a number, its name and a note. The whole tile opens its page; there is no **Revisar** button. The order is payments, pauses, contacts, pay, comments, supplies.
    - **Clases de hoy** lists each class with its places left («1 lugar» solid, «Llena» outlined) and opens Horario. Without classes the section is not there.
    - **Recomendaciones** has one card per group, at most three, with **Ver las 9** beside the title. The Coordinator has no **Descartar**.
+G. **Horario.** The week is one card: today's number is in a solid circle, the other days say how many classes they have. Each class shows its hour, its short type and its places («6 lugares», «Llena · 3» with a waitlist); its Trainer is in the detail. A cancelled class keeps its place in a dashed box with its hour crossed out.
+   - Runs of hours without classes stay folded («Ver de 08:00 a 16:00 · sin clases esta semana»); **Plegar las horas sin clases** folds them again.
+   - From 1360 px a class opens in a column beside the week and its block is marked; under that it is a panel over the week, and on a phone its own screen. **×** or Esc closes it and the focus returns to its block. **Reservas**, **Editar** and **Serie semanal** work as before; there is no second **Cerrar** below the bookings.
+   - **Reservar a una clienta** opens in the same place; closing it returns to the class. An absence reads «Faltó».
+   - On a phone the week is a strip of days with their class counts and one list per day; **Hoy** shows only while another week is open.
+   - **Nutrición** lists the week's evaluations as rows: who, «Primera evaluación · Gabriela Rojas» and when. **Nutricionista** is a pill, as every list filter now is.

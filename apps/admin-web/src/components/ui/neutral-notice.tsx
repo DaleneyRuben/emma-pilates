@@ -1,7 +1,16 @@
-import { Check, CirclePause, Clock, Info, Lock, Star } from "./icons";
+import {
+  Check,
+  CircleAlert,
+  CirclePause,
+  Clock,
+  Info,
+  Lock,
+  Star,
+} from "./icons";
 import type { ReactNode } from "react";
 
 const glyphs = {
+  alert: CircleAlert,
   check: Check,
   clock: Clock,
   info: Info,

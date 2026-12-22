@@ -13,6 +13,7 @@ import {
 } from "../components/ui/icons";
 import { NeutralNotice } from "../components/ui/neutral-notice";
 import { TextLink } from "../components/ui/text-link";
+import { cn } from "../lib/cn";
 import { monthKpisQueryOptions } from "../indicators/indicator-queries";
 import { incomeReportQueryOptions } from "../report/report-queries";
 
@@ -111,8 +112,8 @@ export function MoneyCard({
       ) : (
         <>
           <p className="tipo-compacto">Cargando lo cobrado…</p>
-          <span aria-hidden="true" className={`${bone} h-[34px] w-1/2`} />
-          <span aria-hidden="true" className={`${bone} h-3 w-4/5`} />
+          <span aria-hidden="true" className={cn(bone, "h-[34px] w-1/2")} />
+          <span aria-hidden="true" className={cn(bone, "h-3 w-4/5")} />
         </>
       )}
     </SummaryCard>
@@ -154,7 +155,7 @@ export function ClientsCard({ month }: { month: string }) {
       ) : (
         <>
           <p className="tipo-compacto">Cargando las clientas…</p>
-          <span aria-hidden="true" className={`${bone} h-[34px] w-4/5`} />
+          <span aria-hidden="true" className={cn(bone, "h-[34px] w-4/5")} />
         </>
       )}
     </SummaryCard>

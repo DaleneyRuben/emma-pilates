@@ -1,11 +1,14 @@
 import { formatDateTime } from "@pilates/api-contracts";
 import { useQuery } from "@tanstack/react-query";
 import { createColumnHelper } from "@tanstack/react-table";
+
 import { useState } from "react";
 import { staffOptionLabel } from "../../back-office/payroll/payroll-format";
 import { CatalogPage } from "../../catalog/catalog-page";
 import type { SearchChange } from "../../catalog/catalog-search";
+import { ClientPhoto } from "../../components/client-photo";
 import { NoBranchPage } from "../../components/page/no-branch-page";
+import { User } from "../../components/ui/icons";
 import { ListFilter } from "../../components/table/list-filter";
 import { countFormat, pageRangeLabel } from "../../components/table/pagination";
 import { useKnownOption } from "../../components/table/use-known-option";
@@ -67,6 +70,20 @@ const evaluationColumns = () => [
     ),
   }),
 ];
+
+// A row per appointment (RW-horario-nutricion): who, what with whom, when.
+const evaluationCard = (row: EvaluationRow) => ({
+  avatar: (
+    <ClientPhoto name={row.clientName} photo={row.clientPhoto} size={40} />
+  ),
+  title: row.clientName,
+  lines: [`${kindLabels[row.kind]} · ${row.nutritionistName}`],
+  aside: (
+    <span className="tipo-compacto-500 whitespace-nowrap tabular">
+      {formatDateTime(row.startsAt)}
+    </span>
+  ),
+});
 
 function EmptyWeek({ filtered }: { filtered: boolean }) {
   return (
@@ -130,13 +147,14 @@ function BranchEvaluations({
         <EmptyWeek filtered={search.nutritionistStaffMemberId !== undefined} />
       }
       filter={
-        <div className="flex flex-wrap items-center gap-3">
+        <>
           <WeekStepper
             monday={monday}
             today={today}
             onChange={(week) => onSearchChange({ week, page: 1 })}
           />
           <ListFilter
+            icon={User}
             label="Nutricionista"
             value={search.nutritionistStaffMemberId ?? "all"}
             options={[
@@ -153,7 +171,7 @@ function BranchEvaluations({
               })
             }
           />
-        </div>
+        </>
       }
       search={search}
       onPageChange={(page) => onSearchChange({ page })}
@@ -164,6 +182,8 @@ function BranchEvaluations({
       }
       query={query}
       columns={evaluationColumns}
+      card={evaluationCard}
+      rows
     />
   );
 }

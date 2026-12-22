@@ -3,20 +3,18 @@ import { addDays, boliviaToday, weekStartOf } from "./support/bolivia";
 import { openFromMore, signIn, sidebar, tabBar } from "./support/session";
 
 // UX-011: a 13-inch laptop (1024 px) is a width the design does not draw.
-// The week must still name each Session in full, and the report must keep
-// month names and amounts on one line. 1440 and 420 stay as drawn. W2: a
-// block is two lines, the type and «trainer · places».
+// The week must still name each Session, and the report must keep
+// month names and amounts on one line. 1440 and 420 stay as drawn. A
+// block says its hour, its short type and its places.
 const fullType = async (page: Page) => {
   const block = page
     .getByRole("table", { name: "Semana" })
     .getByRole("button", { name: /Reformer Pilates, 07:00/ })
     .first();
   await expect(block).toBeVisible();
-  const lines = block.locator("span[data-line]");
-  await expect(lines).toHaveCount(2);
-  const type = lines.first();
-  await expect(type).toHaveText("Reformer Pilates");
-  await expect(lines.nth(1)).toContainText(/ · \d+ de \d+/);
+  const type = block.getByText("Reformer", { exact: true });
+  await expect(type).toBeVisible();
+  await expect(block.getByText(/^(\d+ lugares?|Llena.*)$/)).toBeVisible();
   const fitted = await type.evaluate(
     (node) => node.scrollWidth <= node.clientWidth + 1,
   );
