@@ -245,7 +245,10 @@ export const describeHealthPause = async (
     waitlists: await readWaitlists(transaction, decision),
     recoversFounderPlace:
       action !== 'remove' &&
-      (await findFounderToRecover(transaction, decision)) !== null,
+      (await findFounderToRecover(transaction, {
+        ...decision,
+        plans: loaded.facts.plans,
+      })) !== null,
     notifiesClient:
       current === null ||
       action !== 'change' ||

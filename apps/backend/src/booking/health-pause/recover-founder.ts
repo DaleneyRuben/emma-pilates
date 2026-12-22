@@ -16,14 +16,26 @@ import type { Actor } from './settle-health-pause';
 
 type Transaction = Prisma.TransactionClient;
 
+/** What the pause does to her plans; `facts` has them as if there were none. */
+export type FounderPlans = {
+  plans: readonly { id: string; endsOn: Date }[];
+  planDates: PlanDates;
+};
+
+const latestEnd = (ends: readonly Date[]): Date | null =>
+  ends.length === 0
+    ? null
+    : new Date(Math.max(...ends.map((end) => end.getTime())));
+
 /**
  * A founder who lost her place because her plan ran out before anybody
- * granted the pause gets it back, when the new dates leave no gap. One who
- * bought again after losing it is left as she is.
+ * granted the pause gets it back, when with the pause it would not have run
+ * out. What she bought meanwhile stays as it was paid; the founder price is
+ * hers again from the next purchase (owner 2026-12-22).
  */
 export const findFounderToRecover = async (
   transaction: Transaction,
-  input: { clientId: string; planDates: PlanDates; now: Date },
+  input: FounderPlans & { clientId: string; now: Date },
 ): Promise<{ id: string; lostAt: Date } | null> => {
   const { clientId, planDates, now } = input;
   const lost = await transaction.founderMembership.findFirst({
@@ -38,46 +50,54 @@ export const findFounderToRecover = async (
   });
   if (lost === null) return null;
   const lostAt = lost.lostAt!;
-  const realSale = {
-    clientId,
-    kind: PaymentKind.PLAN,
-    method: { not: PaymentMethod.COURTESY },
-  };
-  const boughtAgain = await transaction.payment.count({
-    where: {
-      ...realSale,
-      state: { in: [PaymentState.PENDING, PaymentState.CONFIRMED] },
-      OR: [{ createdAt: { gte: lostAt } }, { decidedAt: { gte: lostAt } }],
-    },
-  });
-  if (boughtAgain > 0) return null;
-  const plans = await transaction.subscription.findMany({
+  const real = await transaction.subscription.findMany({
     where: {
       clientId,
       endedByVoid: false,
-      payment: { ...realSale, state: PaymentState.CONFIRMED },
+      payment: {
+        kind: PaymentKind.PLAN,
+        method: { not: PaymentMethod.COURTESY },
+        state: PaymentState.CONFIRMED,
+      },
     },
-    select: { id: true, endsOn: true },
+    select: { id: true, payment: { select: { decidedAt: true } } },
   });
-  const ends = plans.map((plan) =>
-    (planDates.get(plan.id)?.endsOn ?? plan.endsOn).getTime(),
+  const rules = await readFounderRules(transaction);
+  const ranOut = (day: Date, ends: readonly Date[]): boolean =>
+    decideFounderGap({
+      today: day,
+      rules,
+      membership: { status: 'active', lostAt: null },
+      latestRealEnd: latestEnd(ends),
+      nextStart: null,
+    }).lose;
+  const all = new Set(real.map((plan) => plan.id));
+  const hadThen = new Set(
+    real
+      .filter((plan) => (plan.payment?.decidedAt ?? lostAt) < lostAt)
+      .map((plan) => plan.id),
   );
-  const decision = decideFounderGap({
-    today: boliviaDate(now),
-    rules: await readFounderRules(transaction),
-    membership: { status: 'active', lostAt: null },
-    latestRealEnd: ends.length === 0 ? null : new Date(Math.max(...ends)),
-    nextStart: null,
-  });
-  return decision.lose ? null : { id: lost.id, lostAt };
+  const before = input.plans.filter((plan) => hadThen.has(plan.id));
+  const endAfter = (plan: { id: string; endsOn: Date }): Date =>
+    planDates.get(plan.id)?.endsOn ?? plan.endsOn;
+  const lostOn = boliviaDate(lostAt);
+  const closesTheGap =
+    ranOut(
+      lostOn,
+      before.map((plan) => plan.endsOn),
+    ) && !ranOut(lostOn, before.map(endAfter));
+  const coveredSince = !ranOut(
+    boliviaDate(now),
+    input.plans.filter((plan) => all.has(plan.id)).map(endAfter),
+  );
+  return closesTheGap && coveredSince ? { id: lost.id, lostAt } : null;
 };
 
 export const recoverFounderPlace = async (
   transaction: Transaction,
   recordNotification: NotificationRecorder,
-  input: {
+  input: FounderPlans & {
     clientId: string;
-    planDates: PlanDates;
     pauseId: string;
     actor: Actor;
     now: Date;
