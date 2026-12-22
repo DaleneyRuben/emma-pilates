@@ -7,7 +7,6 @@ import {
   spacing,
   surfaces,
   Text,
-  useInDetailPanel,
 } from "@pilates/mobile-core";
 import { createContext, type ReactNode, useContext } from "react";
 import { StyleSheet, View } from "react-native";
@@ -86,6 +85,7 @@ export function PauseError({ children }: { children: string | null }) {
 const BesideListContext = createContext(false);
 /** Set around the steps drawn beside the Pausas list, which keep their way back. */
 export const BesideList = BesideListContext.Provider;
+export const useBesideList = () => useContext(BesideListContext);
 
 /**
  * A step of the pause: it fills the panel beside the search or the list
@@ -93,9 +93,7 @@ export const BesideList = BesideListContext.Provider;
  */
 export function PauseStep({ children, overlay }: { children: ReactNode; overlay?: ReactNode }) {
   const tablet = useIsTablet();
-  const beside = [useInClientPanel(), useInDetailPanel(), useContext(BesideListContext)].includes(
-    true,
-  );
+  const beside = [useInClientPanel(), useBesideList()].includes(true);
   return (
     <Screen style={styles.screen}>
       <FootColumn style={[styles.column, tablet && !beside && styles.alone]}>{children}</FootColumn>

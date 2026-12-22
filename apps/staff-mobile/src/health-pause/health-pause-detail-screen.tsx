@@ -35,7 +35,14 @@ import {
   pauseHeroLines,
   pauseRefusal,
 } from "./health-pause-copy";
-import { EffectList, pauseActions, PauseError, PauseHero, PauseStep } from "./pause-parts";
+import {
+  EffectList,
+  pauseActions,
+  PauseError,
+  PauseHero,
+  PauseStep,
+  useBesideList,
+} from "./pause-parts";
 import {
   pausedClientOf,
   type PauseNavigation,
@@ -132,13 +139,14 @@ export function HealthPauseDetailScreen({ route }: { route: { params: HealthPaus
   const client = pausedClientOf(route.params);
   const { pauseId } = route.params;
   const navigation = useNavigation<PauseNavigation>();
+  const besideList = useBesideList();
   const { list, query } = useClientHealthPauses(client.clientId);
   const pause = list?.pauses.find(({ id }) => id === pauseId);
   return (
     <PauseStep>
       <BackBar
         back={
-          navigation.getState().routes.some(({ name }) => name === "Freezes")
+          !besideList && navigation.getState().routes.some(({ name }) => name === "Freezes")
             ? "Pausas"
             : client.clientName
         }

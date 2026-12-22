@@ -74,7 +74,11 @@ describe("Pausas with one for health", () => {
     expect(panel.queryByRole("button", { name: "Volver a Pausas" })).toBeNull();
     await fireEvent.press(panel.getByRole("button", { name: "Volver a Andrea Rocha" }));
     expect(
-      await screen.findByRole("button", { name: /^Pausa por salud/ }, { timeout: 5000 }),
+      await screen.findByRole(
+        "button",
+        { name: /^En pausa hasta el dom 20 dic/ },
+        { timeout: 5_000 },
+      ),
     ).toBeOnTheScreen();
     jest.restoreAllMocks();
   });

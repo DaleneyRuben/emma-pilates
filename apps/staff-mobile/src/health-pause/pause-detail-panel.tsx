@@ -1,4 +1,3 @@
-import { DetailPanel } from "@pilates/mobile-core";
 import {
   NavigationContext,
   useNavigation,
@@ -31,7 +30,8 @@ const changeBehind = (review: HealthPauseReviewParams, pauseId: string): Step =>
 /**
  * E-D45T: a health pause beside the Pausas list. Changing it and its review
  * stay in the panel (E-C22T, E-C22bT), as they do from her file; «‹» walks
- * the steps back and saving returns to the list with its notice.
+ * the steps back, then opens her file, which it names. Saving returns to the
+ * list with its notice.
  */
 export function PauseDetailPanel({
   onClose,
@@ -47,10 +47,19 @@ export function PauseDetailPanel({
     () =>
       ({
         ...parent,
-        goBack: () =>
-          setStep(
-            step?.name === "HealthPauseReview" ? changeBehind(step.params, params.pauseId) : null,
-          ),
+        goBack: () => {
+          if (step === null) {
+            parent.navigate("ClientsTab", {
+              screen: "ClientOverview",
+              params: { clientId: params.clientId },
+              initial: false,
+            });
+          } else {
+            setStep(
+              step.name === "HealthPauseReview" ? changeBehind(step.params, params.pauseId) : null,
+            );
+          }
+        },
         navigate: (name: string, next?: object) => {
           if (name === "ChangeHealthPause" || name === "HealthPauseReview") {
             setStep({ name, params: next } as Step);
@@ -64,24 +73,20 @@ export function PauseDetailPanel({
           (parent as unknown as { popTo: (...a: typeof args) => void }).popTo(...args);
         },
       }) as unknown as NavigationProp<ParamListBase>,
-    [onClose, params.pauseId, parent, step],
+    [onClose, params.clientId, params.pauseId, parent, step],
   );
 
   return (
     <NavigationContext.Provider value={navigation}>
-      {step === null ? (
-        <DetailPanel onClose={onClose}>
+      <BesideList value>
+        {step === null ? (
           <HealthPauseDetailScreen route={{ params }} />
-        </DetailPanel>
-      ) : (
-        <BesideList value>
-          {step.name === "ChangeHealthPause" ? (
-            <ChangeHealthPauseScreen route={step} />
-          ) : (
-            <HealthPauseReviewScreen route={step} />
-          )}
-        </BesideList>
-      )}
+        ) : step.name === "ChangeHealthPause" ? (
+          <ChangeHealthPauseScreen route={step} />
+        ) : (
+          <HealthPauseReviewScreen route={step} />
+        )}
+      </BesideList>
     </NavigationContext.Provider>
   );
 }
