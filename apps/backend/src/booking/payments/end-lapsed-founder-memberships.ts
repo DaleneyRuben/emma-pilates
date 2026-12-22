@@ -1,5 +1,4 @@
 import { sweepEach } from '../../jobs/sweep-each';
-import type { NextPlanSale } from './founder-gap-at-sale';
 import { decideFounderGap, type FounderRules } from './founder-membership';
 
 export type ActiveFounderFacts = {
@@ -11,8 +10,8 @@ export type ActiveFounderFacts = {
   nextStart: Date | null;
   // The day the next start was sold, in Bolivia time (booking ADR-0013).
   nextSoldOn?: Date | null;
-  // The next plan's own sale, once it is confirmed.
-  nextSale?: NextPlanSale | null;
+  // When the next plan was paid; null while its transfer is in review.
+  nextConfirmedAt?: Date | null;
 };
 
 type EndLapsedFounderMembershipsDependencies = {

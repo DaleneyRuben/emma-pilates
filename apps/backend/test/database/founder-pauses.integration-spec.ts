@@ -1,3 +1,4 @@
+import { createPrismaVoidPayment } from '../../src/booking/payments/prisma-void-payment';
 import { randomUUID } from 'node:crypto';
 import { recordNotification } from '../../src/notifications/prisma-notification-store';
 import { createFounderMembershipJob } from '../../src/booking/payments/founder-membership-job';
@@ -23,9 +24,12 @@ describe('a founder whose gap was made by the pauses', () => {
   const after = (hours: number) =>
     new Date(today.getTime() + hours * 3_600_000);
 
-  const founder = async (name: string) => {
+  const founder = async (
+    name: string,
+    [startsOn, endsOn]: [string, string] = ['2026-09-01', '2026-09-30'],
+  ) => {
     const client = await world.newClient(name);
-    const plan = await world.sell(client.clientId, '2026-09-01', '2026-09-30');
+    const plan = await world.sell(client.clientId, startsOn, endsOn);
     number += 1;
     const { id } = await world.prisma.founderMembership.create({
       data: { clientId: client.clientId, number, since: at('2026-09-01') },
@@ -39,22 +43,22 @@ describe('a founder whose gap was made by the pauses', () => {
     const branch = await world.prisma.branch.findFirstOrThrow({
       where: { name: 'Centro' },
     });
-    const sale = (startsOn: string) => ({
+    const sale = (firstDay: string) => ({
       clientId: client.clientId,
       planId: plan.planId,
       branchId: branch.id,
-      startsOn,
+      startsOn: firstDay,
     });
-    const payCash = (startsOn: string, now: Date) =>
+    const payCash = (firstDay: string, now: Date) =>
       world
         .commands(now)
-        .recordCashPayment(sale(startsOn), world.administrator, randomUUID());
-    const sendTransfer = async (startsOn: string, now: Date) => {
+        .recordCashPayment(sale(firstDay), world.administrator, randomUUID());
+    const sendTransfer = async (firstDay: string, now: Date) => {
       const receipt = await world.readyReceipt(world.assistant.accountId);
       return world
         .commands(now)
         .recordFrontDeskTransfer(
-          { ...sale(startsOn), imageAssetId: receipt.id },
+          { ...sale(firstDay), imageAssetId: receipt.id },
           world.assistant,
           randomUUID(),
         );
@@ -71,7 +75,15 @@ describe('a founder whose gap was made by the pauses', () => {
     };
     const pauseForHealth = (now: Date) =>
       world.grant(client.clientId, '2026-09-23', '2026-09-25', { now });
-    return { client, status, freeze, payCash, sendTransfer, pauseForHealth };
+    return {
+      id,
+      client,
+      status,
+      freeze,
+      payCash,
+      sendTransfer,
+      pauseForHealth,
+    };
   };
 
   const nightly = (now: Date) =>
@@ -97,6 +109,56 @@ describe('a founder whose gap was made by the pauses', () => {
       await nightly(at(night));
       await expect(status()).resolves.toBe('ACTIVE');
     }
+  });
+
+  it('keeps it when that health pause goes to the next plan', async () => {
+    const { status, freeze, payCash, pauseForHealth } =
+      await founder('Pausa que cambia');
+    await freeze();
+    await payCash('2026-11-04', after(1));
+    const { id } = await pauseForHealth(after(2));
+    const now = at('2026-09-22');
+    // The first plan ends on 30 September again; the next one stays.
+    await world.pauses(now).change(
+      {
+        id,
+        startsOn: new Date('2026-11-06T00:00:00.000Z'),
+        endsOn: new Date('2026-11-10T00:00:00.000Z'),
+        version: 1,
+      },
+      world.administrator,
+    );
+
+    await nightly(at('2026-09-23'));
+
+    await expect(status()).resolves.toBe('ACTIVE');
+  });
+
+  it('keeps it when the pause that took the Freeze is on an earlier plan', async () => {
+    const { client, status, payCash } = await founder('Dos planes', [
+      '2026-06-18',
+      '2026-09-15',
+    ]);
+    const current = await world.sell(
+      client.clientId,
+      '2026-09-16',
+      '2026-12-14',
+    );
+    const { id } = await world.ask(client, current, '2026-09-23', '2026-10-07');
+    await world.approve(id);
+    await payCash('2027-01-26', after(1));
+    await world.grant(client.clientId, '2026-09-15', '2026-09-23', {
+      now: after(2),
+    });
+    await expect(world.datesOf(client)).resolves.toEqual([
+      '2026-06-18 → 2026-09-24',
+      '2026-09-25 → 2026-12-23',
+      expect.stringMatching(/^2027-01-26/),
+    ]);
+
+    await nightly(at('2026-09-26'));
+
+    await expect(status()).resolves.toBe('ACTIVE');
   });
 
   it('keeps it, and her price, with a transfer still in review', async () => {
@@ -130,6 +192,61 @@ describe('a founder whose gap was made by the pauses', () => {
     await sendTransfer('2026-10-14', at('2026-10-10'));
 
     await nightly(at('2026-10-10'));
+
+    await expect(status()).resolves.toBe('LOST');
+  });
+
+  it('loses it when a voided sale made the gap', async () => {
+    const { client, status, payCash, pauseForHealth } = await founder(
+      'Anulada',
+      ['2026-06-18', '2026-09-15'],
+    );
+    const current = await world.sell(
+      client.clientId,
+      '2026-09-16',
+      '2026-10-15',
+    );
+    await payCash('2026-11-12', after(1));
+    await pauseForHealth(after(2));
+    await createPrismaVoidPayment(world.prisma).voidPayment({
+      paymentId: current.paymentId!,
+      reason: 'Error',
+      actor: {
+        accountId: world.administrator.accountId,
+        role: 'ADMINISTRATOR',
+        impersonationId: null,
+      },
+      now: after(3),
+    });
+
+    await nightly(at('2026-09-22'));
+
+    await expect(status()).resolves.toBe('LOST');
+  });
+
+  it('does not cover a sale made while the place was lost', async () => {
+    const { id, status, freeze, payCash, pauseForHealth } =
+      await founder('Recuperada');
+    await freeze();
+    await payCash('2026-11-04', after(1));
+    await pauseForHealth(after(2));
+    // As when a health pause gives a lost place back.
+    await world.prisma.auditRecord.create({
+      data: {
+        actionCode: 'founder_membership.recovered',
+        outcome: 'SUCCEEDED',
+        actorKind: 'ACCOUNT',
+        actorAccountId: world.administrator.accountId,
+        actorRole: 'ADMINISTRATOR',
+        targetType: 'founder_membership',
+        targetId: id,
+        correlationId: id,
+        occurredAt: after(2),
+        metadata: {},
+      },
+    });
+
+    await nightly(at('2026-09-22'));
 
     await expect(status()).resolves.toBe('LOST');
   });
