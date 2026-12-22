@@ -7,7 +7,7 @@ import type {
   HealthPauseClassDto,
   HealthPausePreviewDto,
 } from './health-pause.dto';
-import type { ClientHealthPauses } from './prisma-health-pause-reads';
+import type { HealthPauses } from './health-pauses';
 
 const civil = (date: Date): string => date.toISOString().slice(0, 10);
 const civilOrNull = (date: Date | null): string | null =>
@@ -53,7 +53,7 @@ export const toHealthPausePreviewDto = (
 });
 
 export const toClientHealthPausesDto = (
-  read: ClientHealthPauses & { earliestStartsOn: Date | null },
+  read: Awaited<ReturnType<HealthPauses['list']>>,
 ): ClientHealthPausesDto => ({
   blocker: read.blocker,
   observedPaymentId: read.observedPaymentId,
