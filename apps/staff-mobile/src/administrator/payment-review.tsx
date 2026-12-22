@@ -366,5 +366,4 @@ const styles = StyleSheet.create({
   amountCard: { ...surfaces.card, gap: spacing.smd, paddingVertical: spacing.xlSm },
   heroLabel: { flex: 1 },
   heroTop: { alignItems: "center", flexDirection: "row", gap: spacing.md },
-  // On Marfil a rosa 200 rule draws the label (small text never sits on 100).
 });

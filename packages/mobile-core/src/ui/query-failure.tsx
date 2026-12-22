@@ -10,7 +10,7 @@ type QueryFailureProps = {
   onRetry: () => void;
   /**
    * `screen` (the default) fills the space under the header; `card` is a
-   * section's failure in its own white card; `flush` stands on the ground
+   * section's failure, its button as wide as the section; `flush` stands on the ground
    * with no lines or padding, its button as wide as the cards (C13a3, 344s);
    * `inCard` sits bare inside another card (C13k3). All three use the soft disc.
    */

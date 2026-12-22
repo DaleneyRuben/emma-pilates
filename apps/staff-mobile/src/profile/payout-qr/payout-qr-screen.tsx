@@ -101,7 +101,7 @@ export function PayoutQrScreen() {
             )}
           </View>
         ) : qr === null ? (
-          // E-M10: the white dashed box opens the gallery, as «Subir mi QR» does.
+          // E-M10: the dashed box opens the gallery, as «Subir mi QR» does.
           <Pressable
             accessibilityHint="Elige la imagen del QR de tu banco."
             accessibilityLabel="Todavía no subiste tu QR de cobro"
@@ -155,7 +155,6 @@ export function PayoutQrScreen() {
 const styles = StyleSheet.create({
   bannerText: { flex: 1, gap: spacing.xxs },
   center: { textAlign: "center" },
-  // E-M10: a white box with the 400 dashed outline.
   // E-M10: the upload box is its dashed line alone (344u).
   empty: {
     alignItems: "center",

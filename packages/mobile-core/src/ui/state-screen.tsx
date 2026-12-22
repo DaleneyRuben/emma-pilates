@@ -31,7 +31,7 @@ export type StateScreenProps = {
    * `centred` (the default) fills the space under the header and keeps the
    * block at its top; `middle` fills it too and holds the block in its
    * middle (C02z «Algo salió mal»); `ground` and `inList` place it in the
-   * flow of a list. `card` draws the kit's white `tarjeta` around the block;
+   * flow of a list. `card` draws the block between lines, or without them around a button (344u);
    * `result` is the kit's `resultado` card with a rosa 100 disc; `prompt` is
    * a tablet panel's «nothing chosen» block (in the panel's card) with a
    * rosa 50 disc and a `titulo-fila` title.
@@ -186,7 +186,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.xl,
   },
-  // Kit `tarjeta` around the empty block (S21, boards E-I04, C12a: 0 16 8).
+  // Kit `tarjeta` around the empty block (S21, board E-I04).
   card: { ...surfaces.card, paddingBottom: spacing.sm },
   centred: { flex: 1 },
   controls: { ...surfaces.controls, borderBottomWidth: 0, borderTopWidth: 0, paddingBottom: 0 },
@@ -204,7 +204,7 @@ const styles = StyleSheet.create({
   flush: { alignSelf: "stretch", paddingHorizontal: 0 },
   inList: { alignSelf: "stretch" },
   // A tablet panel's «nothing chosen» prompt (03Tc, 17Tn, E-C01T, audit row
-  // 32): gap 12 on its own white card, 28/24.
+  // 32): gap 12, 28 over and under.
   prompt: {
     ...surfaces.card,
     alignSelf: "stretch",
@@ -217,7 +217,7 @@ const styles = StyleSheet.create({
     borderColor: colors.borderSoft,
     borderWidth: 1,
   },
-  // Kit `resultado` (C24b, C25b, E-P06): a white card, 24/18/20, gap 10.
+  // Kit `resultado` (C24b, C25b, E-P06): 24 over and 20 under, gap 10.
   result: {
     ...surfaces.card,
     alignSelf: "stretch",

@@ -146,7 +146,7 @@ export function PlainRow({
 
 /**
  * Audit SE-08 (E-F06b): an opened group's notices start under the group label,
- * past the side padding, the 40 pt notice disc and the gap.
+ * past the 40 pt notice disc and the gap.
  */
 export const rowIndent = 40 + spacing.md;
 
@@ -169,7 +169,6 @@ const styles = StyleSheet.create({
   discNotice: { borderRadius: 20, height: 40, width: 40 },
   discUnread: { backgroundColor: colors.primary },
   group: { ...surfaces.card, overflow: "hidden" },
-  // Audit SE-07 (E-F06, E-C08): the rule between rows is inset from the card's sides.
   hairline: { backgroundColor: colors.hairline, height: 1 },
   indent: { paddingLeft: rowIndent },
   pressed: { opacity: 0.7 },
