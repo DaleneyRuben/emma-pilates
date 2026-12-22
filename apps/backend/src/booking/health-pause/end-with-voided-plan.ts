@@ -16,9 +16,9 @@ import {
   leavesPauseOutside,
   planHealthPause,
   planHealthPauseRemoval,
-  type HealthPauseDates,
 } from './plan-health-pause';
 import { pauseAuditAction } from './pause-audit-action';
+import { withoutHealthPause } from './without-health-pause';
 import { loadHealthPause, type StoredHealthPause } from './stored-health-pause';
 
 type Transaction = Prisma.TransactionClient;
@@ -50,12 +50,7 @@ const withoutTheRest = (
         planDates: planDatesAfter(loaded, outcome),
         sales: outcome.movedSales,
       }
-    : {
-        planDates: new Map<string, HealthPauseDates>(
-          facts.plans.map((plan) => [plan.id, plan]),
-        ),
-        sales: [],
-      };
+    : withoutHealthPause(facts, current.subscriptionId, []);
 };
 
 /**

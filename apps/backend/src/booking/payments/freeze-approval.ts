@@ -10,9 +10,16 @@ import {
   WaitlistClosureReason,
 } from '../../generated/prisma/client';
 import { boliviaDate } from '../../time/bolivia-time';
+import type { NotificationRecorder } from '../../notifications/prisma-notification-store';
+import { promoteWaitlistInTransaction } from '../commands/waitlist-promotion';
 import { restoreBookedClass } from '../commands/restore-class';
 import { decideFreezeRequest } from './freeze';
-import { loadQueuedRenewalStart } from './freeze-window';
+import {
+  decideFreezeMoves,
+  nextPlanStartOf,
+  refuseWhenNextPlanIsPaused,
+  writeFreezeMoves,
+} from './freeze-moves';
 import { readLiveHealthPause } from '../health-pause/live-pauses';
 import { PaymentRuleError } from './payment-errors';
 
@@ -63,16 +70,35 @@ export const cancelBookingsInsideFreeze = async (
       onFreezeDate(booking.session.startsAt, input.startsOn, input.endsOn) &&
       booking.session.startsAt.getTime() > input.decidedAt.getTime(),
   );
-  if (inside.length === 0) return 0;
+  return cancelBookings(transaction, {
+    ...input,
+    bookings: inside.map((booking) => ({
+      bookingId: booking.id,
+      subscriptionId: input.subscriptionId,
+    })),
+  });
+};
+
+const cancelBookings = async (
+  transaction: Transaction,
+  input: {
+    clientId: string;
+    bookings: readonly { bookingId: string; subscriptionId: string }[];
+    decidedAt: Date;
+    decidedByAccountId: string;
+  },
+): Promise<number> => {
+  const ids = input.bookings.map((booking) => booking.bookingId);
+  if (ids.length === 0) return 0;
   // The state check requires cancelled_at >= created_at. The clock that
   // booked the class can sit after the clock that approves the Freeze.
   const cancelledAt = await cancellationInstant(transaction, {
-    bookingIds: inside.map((booking) => booking.id),
+    bookingIds: ids,
     decidedAt: input.decidedAt,
   });
   const cancelled = await transaction.booking.updateMany({
     where: {
-      id: { in: inside.map((booking) => booking.id) },
+      id: { in: ids },
       state: BookingState.BOOKED,
     },
     data: {
@@ -82,10 +108,9 @@ export const cancelBookingsInsideFreeze = async (
       cancellationCause: BookingCancellationCause.CLIENT_REQUEST,
     },
   });
-  for (const booking of inside) {
+  for (const booking of input.bookings) {
     await restoreBookedClass(transaction, {
-      bookingId: booking.id,
-      subscriptionId: input.subscriptionId,
+      ...booking,
       clientId: input.clientId,
       now: input.decidedAt,
     });
@@ -199,6 +224,7 @@ export const approveFreeze = async (
     freezeId: string;
     decidedByAccountId: string;
     decidedAt: Date;
+    recordNotification: NotificationRecorder;
   },
 ): Promise<void> => {
   const row = await transaction.freeze.findUniqueOrThrow({
@@ -213,10 +239,6 @@ export const approveFreeze = async (
       },
     },
   });
-  const renewalStartsOn = await loadQueuedRenewalStart(transaction, {
-    clientId: row.clientId,
-    after: row.subscription.endsOn,
-  });
   const decision = decideFreezeRequest({
     subscriptionId: row.subscriptionId,
     clientId: row.clientId,
@@ -228,7 +250,6 @@ export const approveFreeze = async (
     endsOnRequest: row.endsOn,
     existingRequest: null,
     subscriptionStartsOn: row.subscription.startsOn,
-    renewalStartsOn,
   });
   // A health pause withdraws every request; one sent at the same moment may
   // have outlived it.
@@ -242,6 +263,15 @@ export const approveFreeze = async (
       'Este plan no se puede congelar.',
     );
   }
+  // Read again here: she may have renewed while the request waited.
+  const following = await decideFreezeMoves(transaction, {
+    clientId: row.clientId,
+    subscriptionId: row.subscriptionId,
+    freeze: row,
+    extendedEndsOn: decision.extendedEndsOn,
+    now: input.decidedAt,
+  });
+  refuseWhenNextPlanIsPaused(following, row.subscriptionId);
   const cancelledBookings = await cancelBookingsInsideFreeze(transaction, {
     subscriptionId: row.subscriptionId,
     clientId: row.clientId,
@@ -249,6 +279,11 @@ export const approveFreeze = async (
     endsOn: row.endsOn,
     decidedAt: input.decidedAt,
     decidedByAccountId: input.decidedByAccountId,
+  });
+  const cancelledNextPlanBookings = await cancelBookings(transaction, {
+    ...input,
+    clientId: row.clientId,
+    bookings: following.uncovered,
   });
   const closedWaitlistEntries = await closeWaitlistInsideFreeze(transaction, {
     clientId: row.clientId,
@@ -268,7 +303,9 @@ export const approveFreeze = async (
       // even after the plan's end moves again.
       planEndsOn: civilOf(row.subscription.endsOn),
       planEndsOnAfter: civilOf(decision.extendedEndsOn),
+      ...nextPlanStartOf(following),
       cancelledBookings,
+      ...(cancelledNextPlanBookings === 0 ? {} : { cancelledNextPlanBookings }),
       closedWaitlistEntries,
     },
   });
@@ -296,6 +333,19 @@ export const approveFreeze = async (
       'freeze_already_decided',
       'Este congelamiento ya fue decidido.',
     );
+  }
+  await writeFreezeMoves(transaction, input.freezeId, following.moves);
+  // Last, so the seats she leaves are offered with everything in place.
+  const sessions = new Set(
+    following.uncovered.map((item) =>
+      following.loaded.sessionOf.get(item.bookingId)!,
+    ),
+  );
+  for (const sessionId of sessions) {
+    await promoteWaitlistInTransaction(transaction, sessionId, {
+      now: () => input.decidedAt,
+      recordNotification: input.recordNotification,
+    });
   }
 };
 

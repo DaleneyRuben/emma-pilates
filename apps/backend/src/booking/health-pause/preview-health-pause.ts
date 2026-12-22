@@ -69,7 +69,7 @@ const decideRemoval = async (
   current: StoredHealthPause,
   now: Date,
 ): Promise<HealthPauseDecision> => {
-  const { loaded, freezes, planDates, returns } =
+  const { loaded, freezes, planDates, sales, returns } =
     await decideHealthPauseRemoval(transaction, current, now);
   return {
     action: 'remove',
@@ -80,9 +80,7 @@ const decideRemoval = async (
     subscriptionId: current.subscriptionId,
     loaded,
     planDates,
-    saleStarts: new Map(
-      loaded.facts.sales.map((sale) => [sale.id, sale.startsOn]),
-    ),
+    saleStarts: new Map(sales.map((sale) => [sale.id, sale.startsOn])),
     returns,
     freezes: freezes
       .filter((effect) => effect.stateBefore === FreezeState.APPROVED)

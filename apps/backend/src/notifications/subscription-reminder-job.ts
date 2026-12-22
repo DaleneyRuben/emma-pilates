@@ -44,6 +44,12 @@ export const createSubscriptionReminderJob = (
                   select: { id: true },
                   take: 1,
                 },
+                // An approved Freeze that moved what comes after its plan.
+                freezes: {
+                  where: { deletedAt: null, moves: { some: {} } },
+                  select: { id: true },
+                  take: 1,
+                },
                 subscriptions: {
                   where: {
                     state: 'ACTIVE',
@@ -67,7 +73,8 @@ export const createSubscriptionReminderJob = (
                   id: subscription.id,
                   accountId: subscription.client.account.id,
                   movedEndsOn:
-                    subscription.client.healthPauses.length === 0
+                    subscription.client.healthPauses.length === 0 &&
+                    subscription.client.freezes.length === 0
                       ? null
                       : subscription.endsOn,
                 },

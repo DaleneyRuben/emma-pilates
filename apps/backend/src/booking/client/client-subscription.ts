@@ -112,6 +112,8 @@ export type ClientSubscriptionView = {
    * review). A Freeze must end the current plan before it (finding 51).
    */
   queuedPlanStartsOn?: string;
+  /** The next plan no longer caps a Freeze: an approval moves it. */
+  freezeMovesNextPlan?: true;
   /** With no Plan: her friend's code gave her no free class (n.º 22, C02j). */
   inactiveInvite?: { hostFirstName: string };
   /** Follow-up 331: an Observation holds the current Plan. */
@@ -234,7 +236,9 @@ export const describeSubscription = async (
           freeze.state === 'refused' ||
           freeze.state === 'withdrawn'),
       ...(renewalStartsOn === null ? {} : { renewalStartsOn }),
-      ...(queuedPlanStartsOn === null ? {} : { queuedPlanStartsOn }),
+      ...(queuedPlanStartsOn === null
+        ? {}
+        : { queuedPlanStartsOn, freezeMovesNextPlan: true as const }),
       ...(pause === null ? {} : { pause }),
     };
   }

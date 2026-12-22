@@ -203,7 +203,7 @@ export function createPrismaPaymentCommands(
     now: dependencies.now,
     recordNotification,
   });
-  const freezeReads = createFreezeReads(prisma);
+  const freezeReads = createFreezeReads(prisma, dependencies.now);
 
   const serializable = <Result>(
     work: (transaction: Transaction) => Promise<Result>,

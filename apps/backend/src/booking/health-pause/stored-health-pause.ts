@@ -96,11 +96,29 @@ export const unusedDays = (
       0,
     );
 
-/** What the paused plan gained, once its own Freezes are taken off. */
+/**
+ * What the paused plan gained, once its own Freezes are taken off: below zero
+ * when they had more days than the pause.
+ */
 export const gainedDays = (pause: StoredHealthPause): number =>
-  Math.max(
-    0,
-    pausedDays(pause) -
-      unusedDays(pause, 'shortened', pause.subscriptionId) -
-      unusedDays(pause, 'withdrawn', pause.subscriptionId),
-  );
+  pausedDays(pause) -
+  unusedDays(pause, 'shortened', pause.subscriptionId) -
+  unusedDays(pause, 'withdrawn', pause.subscriptionId);
+
+/** The approved Freezes this pause removed for good. */
+export const withdrawnFreezes = (pause: StoredHealthPause): string[] =>
+  pause.freezeEffects
+    .filter(
+      (item) =>
+        item.effect === 'withdrawn' &&
+        item.stateBefore === FreezeState.APPROVED,
+    )
+    .map((item) => item.freezeId);
+
+/** The ones that lost days with this pause, removed or cut short. */
+export const lostFreezes = (pause: StoredHealthPause): string[] => [
+  ...withdrawnFreezes(pause),
+  ...pause.freezeEffects
+    .filter((item) => stillShortened(pause, item))
+    .map((item) => item.freezeId),
+];

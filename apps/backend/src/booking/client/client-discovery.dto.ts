@@ -206,9 +206,15 @@ export class ClientSubscriptionDto {
     type: String,
     format: 'date',
     description:
-      'The start of a next plan already queued (bought, or a transfer in review). A Freeze must end the current plan before it (walkthrough finding 51). Absent when none is queued.',
+      'The start of a next plan already queued (bought, or a transfer in review). The app on 1.6.0 caps the days of a Freeze with it (walkthrough finding 51). Absent when none is queued.',
   })
   queuedPlanStartsOn?: string;
+
+  @ApiPropertyOptional({
+    description:
+      'True when an approved Freeze moves the queued plan by its days, so queuedPlanStartsOn does not cap them: the new start is queuedPlanStartsOn plus the days (1.7.0). Travels with queuedPlanStartsOn',
+  })
+  freezeMovesNextPlan?: boolean;
 
   @ApiPropertyOptional({
     type: ClientInactiveInviteDto,

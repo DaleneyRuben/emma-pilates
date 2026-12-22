@@ -153,6 +153,20 @@ export class FreezeReviewDto {
   })
   planEndsOnAfter?: string | null;
 
+  @ApiPropertyOptional({
+    format: 'date',
+    description:
+      'The start of her next plan, or of a sale still to confirm, before this Freeze. Absent when nothing comes after the plan or nothing moves (1.7.0)',
+  })
+  nextPlanStartsOn?: string;
+
+  @ApiPropertyOptional({
+    format: 'date',
+    description:
+      'That start once this Freeze is approved. Travels with nextPlanStartsOn (1.7.0)',
+  })
+  nextPlanStartsOnAfter?: string;
+
   @ApiPropertyOptional({ type: String, format: 'date-time', nullable: true })
   decidedAt?: string | null;
 
