@@ -49,6 +49,11 @@ describe("Pagar sueldo on a tablet", () => {
       await screen.findByRole("button", { name: "Pagar a Sofía Mercado, Bs 450" }),
     );
     await screen.findByRole("header", { name: "Sofía Mercado" });
+    // E-D31T, E-D32T: one line between «Vas a pagar» and the rows, never two.
+    expect(screen.getByTestId("pay-salary-changes")).toHaveStyle({
+      borderTopWidth: 0,
+      marginTop: -10,
+    });
 
     await changeAmount(screen, "400");
     await act(async () => {
@@ -62,6 +67,8 @@ describe("Pagar sueldo on a tablet", () => {
     expect(list().getByRole("button", { name: "Comprobante, Adjunto" })).toBeOnTheScreen();
     expect(within(list().getByTestId("pay-salary-block")).getByText("Bs 400")).toBeOnTheScreen();
     expect(list().getByRole("button", { name: "Marcar como pagado" })).toBeEnabled();
+    // Under the rose card (E-D32) the rows start with their own line.
+    expect(list().getByTestId("pay-salary-changes")).not.toHaveStyle({ borderTopWidth: 0 });
 
     // What she changes beside her lines is what Sueldos' panel shows on return.
     await fireEvent.press(list().getByRole("button", { name: "Cambiar monto" }));
