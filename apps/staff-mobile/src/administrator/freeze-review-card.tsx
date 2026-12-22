@@ -2,7 +2,8 @@ import type { FreezeReviewDto } from "@pilates/api-contracts";
 import { colors, spacing, surfaces, Text } from "@pilates/mobile-core";
 import { StyleSheet, View } from "react-native";
 
-import { PauseHero } from "../health-pause/pause-parts";
+import { freezeEffectRows } from "../health-pause/health-pause-copy";
+import { EffectLine, PauseHero } from "../health-pause/pause-parts";
 import { freezePlanEndRow, freezeRequestLine } from "./freeze-format";
 
 /**
@@ -15,9 +16,11 @@ import { freezePlanEndRow, freezeRequestLine } from "./freeze-format";
  */
 export function FreezeReviewCard({ freeze }: { freeze: FreezeReviewDto }) {
   const planEnd = freezePlanEndRow(freeze);
-  const rows = [
+  const facts = [
     { label: "Plan", value: freeze.planName },
     ...(planEnd === undefined ? [] : [planEnd]),
+  ];
+  const reasons = [
     { label: "Motivo", value: freeze.reason },
     // FIX-091 stores why a freeze was refused; E9 says it on a refused one.
     ...(freeze.state === "refused" && freeze.refusalReason
@@ -33,20 +36,32 @@ export function FreezeReviewCard({ freeze }: { freeze: FreezeReviewDto }) {
         testID="freeze-review-hero"
       />
       <View style={styles.data} testID="freeze-review-data">
-        {rows.map((row, index) => (
-          <View
-            accessibilityLabel={`${row.label}: ${row.value}`}
-            accessible
-            key={row.label}
-            style={[styles.row, index > 0 && styles.divided]}
-          >
-            <Text variant="compacto">{row.label}</Text>
-            <Text style={styles.value} variant="compacto-600">
-              {row.value}
-            </Text>
-          </View>
+        {facts.map((row, index) => (
+          <DataRow divided={index > 0} key={row.label} row={row} />
+        ))}
+        {/* E-D09d: between where the plan ends and why she asks. */}
+        {freezeEffectRows(freeze).map((row) => (
+          <EffectLine key={row.title} row={row} style={styles.divided} />
+        ))}
+        {reasons.map((row) => (
+          <DataRow divided key={row.label} row={row} />
         ))}
       </View>
+    </View>
+  );
+}
+
+function DataRow({ divided, row }: { divided: boolean; row: { label: string; value: string } }) {
+  return (
+    <View
+      accessibilityLabel={`${row.label}: ${row.value}`}
+      accessible
+      style={[styles.row, divided && styles.divided]}
+    >
+      <Text variant="compacto">{row.label}</Text>
+      <Text style={styles.value} variant="compacto-600">
+        {row.value}
+      </Text>
     </View>
   );
 }

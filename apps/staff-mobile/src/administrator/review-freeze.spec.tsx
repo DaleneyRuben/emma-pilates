@@ -63,6 +63,7 @@ const openReview = async (
 describe("freeze review", () => {
   afterEach(async () => {
     await cleanup();
+    jest.restoreAllMocks();
     clearMobileQueryCache();
   });
 
@@ -240,7 +241,6 @@ describe("freeze review", () => {
       "Se cancela 1 reserva. mié 10 feb · 18:00 · vuelve a su plan",
       "Motivo: Viaje de trabajo",
     ]);
-    jest.restoreAllMocks();
   });
 
   it("lists every booking the approval cancels, without a next plan (E-D09e)", async () => {

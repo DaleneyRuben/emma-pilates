@@ -9,7 +9,7 @@ import {
   Text,
 } from "@pilates/mobile-core";
 import { createContext, type ReactNode, useContext } from "react";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 
 import { useInClientPanel } from "../assistant/assistant-workspace";
 import { useStaffFetcher } from "../staff-fetcher";
@@ -52,27 +52,38 @@ export function PauseHero({
 export function EffectList({ rows }: { rows: readonly EffectRow[] }) {
   return (
     <RowCard testID="health-pause-effects">
-      {rows.map(({ details, icon, title }) => (
-        <View
-          accessibilityLabel={[title, ...details].join(". ")}
-          accessible
-          key={title}
-          style={[styles.effect, details.length > 2 && styles.effectLong]}
-        >
-          <View style={styles.disc}>
-            <Glyph color={colors.text} name={icon} size={20} strokeWidth={1.7} />
-          </View>
-          <View style={styles.words}>
-            <Text variant="titulo-fila">{title}</Text>
-            {details.map((detail, index) => (
-              <Text key={`${index}-${detail}`} variant="secundario">
-                {detail}
-              </Text>
-            ))}
-          </View>
-        </View>
+      {rows.map((row) => (
+        <EffectLine key={row.title} row={row} />
       ))}
     </RowCard>
+  );
+}
+
+export function EffectLine({
+  row: { details, icon, title },
+  style,
+}: {
+  row: EffectRow;
+  style?: StyleProp<ViewStyle>;
+}) {
+  return (
+    <View
+      accessibilityLabel={[title, ...details].join(". ")}
+      accessible
+      style={[styles.effect, details.length > 2 && styles.effectLong, style]}
+    >
+      <View style={styles.disc}>
+        <Glyph color={colors.text} name={icon} size={20} strokeWidth={1.7} />
+      </View>
+      <View style={styles.words}>
+        <Text variant="titulo-fila">{title}</Text>
+        {details.map((detail, index) => (
+          <Text key={`${index}-${detail}`} variant="secundario">
+            {detail}
+          </Text>
+        ))}
+      </View>
+    </View>
   );
 }
 

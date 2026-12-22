@@ -1,6 +1,7 @@
 import {
   formatDateTime,
   formatListDate,
+  type FreezeReviewDto,
   type HealthPauseClassDto,
   type HealthPauseDto,
   type HealthPausePreviewDto,
@@ -57,6 +58,31 @@ const freezeRows = ({ freezes }: HealthPausePreviewDto): EffectRow[] =>
     }
     return [];
   });
+
+const cancelledTitle = (count: number) =>
+  count === 1 ? "Se cancela 1 reserva" : `Se cancelan ${count} reservas`;
+const returnedBookingLine = (startsAt: string) => `${formatDateTime(startsAt)} · vuelve a su plan`;
+
+/** Follow-up 348 (E-D09d, E-D10c): what else approving a 15-day pause moves and cancels. */
+export function freezeEffectRows(freeze: FreezeReviewDto): EffectRow[] {
+  const { cancelledBookings = [], nextPlanStartsOn, nextPlanStartsOnAfter } = freeze;
+  const rows: EffectRow[] = [];
+  if (nextPlanStartsOn !== undefined && nextPlanStartsOnAfter !== undefined) {
+    rows.push({
+      details: [`Antes, el ${formatListDate(nextPlanStartsOn)}`],
+      icon: "calendar",
+      title: `Su próximo plan empieza el ${formatListDate(nextPlanStartsOnAfter)}`,
+    });
+  }
+  if (cancelledBookings.length > 0) {
+    rows.push({
+      details: cancelledBookings.map(({ startsAt }) => returnedBookingLine(startsAt)),
+      icon: "cross",
+      title: cancelledTitle(cancelledBookings.length),
+    });
+  }
+  return rows;
+}
 
 /**
  * E-C19 to E-C23d: what granting, changing, ending or removing the pause does,
@@ -117,12 +143,12 @@ export function effectRows(
     },
     cancelled > 0 && {
       details: cancelledBookings.flatMap(({ startsAt }) => {
-        const line = `${formatDateTime(startsAt)} · vuelve a su plan`;
+        const line = returnedBookingLine(startsAt);
         const past = action !== "grant" && boliviaCivilDate(new Date(startsAt)) > plan.endsOnAfter;
         return past ? [line, "Su plan ya no llega a ese día"] : [line];
       }),
       icon: "cross",
-      title: cancelled === 1 ? "Se cancela 1 reserva" : `Se cancelan ${cancelled} reservas`,
+      title: cancelledTitle(cancelled),
     },
     lost > 0 && {
       details: [lost === 1 ? "La clase sigue en su plan" : "Las clases siguen en su plan"],
