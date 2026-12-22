@@ -8,8 +8,12 @@ const today = new Date('2026-09-21T00:00:00.000Z');
 describe('remindExpiringSubscriptions', () => {
   it('records one reminder per Subscription ending within three days and not yet reminded', async () => {
     const findSubscriptionsEndingWithin = jest.fn().mockResolvedValue([
-      { id: 'subscription-1', accountId: 'account-1' },
-      { id: 'subscription-2', accountId: 'account-2' },
+      { id: 'subscription-1', accountId: 'account-1', movedEndsOn: null },
+      {
+        id: 'subscription-2',
+        accountId: 'account-2',
+        movedEndsOn: new Date('2026-09-23T00:00:00.000Z'),
+      },
     ]);
     const record = jest.fn().mockResolvedValue(undefined);
 
@@ -33,6 +37,12 @@ describe('remindExpiringSubscriptions', () => {
       destination: { type: 'subscription', id: 'subscription-1' },
       occurredAt: today,
     });
+    // A pause moved this one, so its new end has a reminder of its own.
+    expect(record).toHaveBeenCalledWith(
+      expect.objectContaining({
+        businessEventKey: 'subscription-expiring:subscription-2:2026-09-23',
+      }),
+    );
   });
 
   it('includes a Subscription that ends today or within three days and has no reminder yet', () => {

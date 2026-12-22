@@ -5,7 +5,10 @@ import {
   recordNotification as defaultNotificationRecorder,
   type NotificationRecorder,
 } from './prisma-notification-store';
-import { remindExpiringSubscriptions } from './remind-expiring-subscriptions';
+import {
+  expiryReminderKey,
+  remindExpiringSubscriptions,
+} from './remind-expiring-subscriptions';
 
 export const createSubscriptionReminderJob = (
   prisma: PrismaClient,
@@ -32,6 +35,11 @@ export const createSubscriptionReminderJob = (
           select: {
             id: true,
             endsOn: true,
+            healthPauses: {
+              where: { deletedAt: null },
+              select: { id: true },
+              take: 1,
+            },
             client: {
               select: {
                 account: { select: { id: true } },
@@ -57,6 +65,10 @@ export const createSubscriptionReminderJob = (
                 {
                   id: subscription.id,
                   accountId: subscription.client.account.id,
+                  movedEndsOn:
+                    subscription.healthPauses.length === 0
+                      ? null
+                      : subscription.endsOn,
                 },
               ],
         );
@@ -67,9 +79,7 @@ export const createSubscriptionReminderJob = (
             type: 'subscription_expiring',
             deletedAt: null,
             businessEventKey: {
-              in: candidates.map(
-                (candidate) => `subscription-expiring:${candidate.id}`,
-              ),
+              in: candidates.map(expiryReminderKey),
             },
           },
           select: { businessEventKey: true },
@@ -79,7 +89,7 @@ export const createSubscriptionReminderJob = (
         );
 
         return candidates.filter(
-          (candidate) => !sent.has(`subscription-expiring:${candidate.id}`),
+          (candidate) => !sent.has(expiryReminderKey(candidate)),
         );
       },
       // The push is queued in the same transaction as the inbox entry.
