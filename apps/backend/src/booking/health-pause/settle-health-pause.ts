@@ -14,7 +14,6 @@ import {
 } from './apply-health-pause-plans';
 import {
   recordHealthPauseNotices,
-  type HealthPauseAudience,
   type HealthPauseEvent,
 } from './health-pause-notices';
 import type { LoadedHealthPause } from './load-health-pause';
@@ -50,7 +49,8 @@ export const settleHealthPause = async (
     loaded: LoadedHealthPause;
     planDates: PlanDates;
     returns: readonly HealthPauseReturn[];
-    tell: HealthPauseAudience;
+    /** Nobody hears that only the note changed. */
+    tell: boolean;
     actor: Actor;
     now: Date;
   },
@@ -115,6 +115,7 @@ export const settleHealthPause = async (
   if (event !== 'removed') {
     await recoverFounderPlace(transaction, recordNotification, {
       clientId: pause.clientId,
+      planDates: input.planDates,
       pauseId: pause.id,
       actor,
       now,
@@ -155,7 +156,8 @@ export const applyHealthPause = async (
     current: StoredHealthPause | null;
     loaded: LoadedHealthPause;
     outcome: HealthPauseOutcome;
-    tell: HealthPauseAudience;
+    /** Nobody hears that only the note changed. */
+    tell: boolean;
     actor: Actor;
     now: Date;
   },

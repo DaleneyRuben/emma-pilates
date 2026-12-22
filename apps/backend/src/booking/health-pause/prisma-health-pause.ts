@@ -143,7 +143,7 @@ export const createHealthPauseCommands = (
         current: null,
         loaded,
         outcome,
-        tell: { client: true, administrators: true },
+        tell: true,
         actor,
         now,
       });
@@ -181,11 +181,7 @@ export const createHealthPauseCommands = (
       current,
       loaded,
       outcome,
-      // Her notice says the last day; a new note is told to nobody.
-      tell: {
-        client: current.endsOn.getTime() !== dates.endsOn.getTime(),
-        administrators: !sameDates(current, dates),
-      },
+      tell: !sameDates(current, dates),
       actor,
       now,
     });

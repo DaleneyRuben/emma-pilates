@@ -117,7 +117,7 @@ describe('what a health pause says before it is granted', () => {
       plan: { endsOn: day('2026-10-31'), endsOnAfter: day('2026-10-26') },
       cancelledBookings: [],
       returnedClasses: [],
-      notifiesClient: false,
+      notifiesClient: true,
     });
     expect(reasons(change.countedAgain)).toEqual(['no_show']);
 

@@ -11,6 +11,7 @@ import type { NotificationRecorder } from '../../notifications/prisma-notificati
 import { boliviaDate } from '../../time/bolivia-time';
 import { decideFounderGap } from '../payments/founder-membership';
 import { readFounderRules } from '../payments/prisma-founder-membership';
+import type { PlanDates } from './apply-health-pause-plans';
 import type { Actor } from './settle-health-pause';
 
 type Transaction = Prisma.TransactionClient;
@@ -20,12 +21,11 @@ type Transaction = Prisma.TransactionClient;
  * granted the pause gets it back, when the new dates leave no gap. One who
  * bought again after losing it is left as she is.
  */
-export const recoverFounderPlace = async (
+export const findFounderToRecover = async (
   transaction: Transaction,
-  recordNotification: NotificationRecorder,
-  input: { clientId: string; pauseId: string; actor: Actor; now: Date },
-): Promise<boolean> => {
-  const { clientId, actor, now } = input;
+  input: { clientId: string; planDates: PlanDates; now: Date },
+): Promise<{ id: string; lostAt: Date } | null> => {
+  const { clientId, planDates, now } = input;
   const lost = await transaction.founderMembership.findFirst({
     where: {
       clientId,
@@ -36,7 +36,7 @@ export const recoverFounderPlace = async (
     },
     select: { id: true, lostAt: true },
   });
-  if (lost === null) return false;
+  if (lost === null) return null;
   const lostAt = lost.lostAt!;
   const realSale = {
     clientId,
@@ -50,23 +50,42 @@ export const recoverFounderPlace = async (
       OR: [{ createdAt: { gte: lostAt } }, { decidedAt: { gte: lostAt } }],
     },
   });
-  if (boughtAgain > 0) return false;
-  const latest = await transaction.subscription.aggregate({
+  if (boughtAgain > 0) return null;
+  const plans = await transaction.subscription.findMany({
     where: {
       clientId,
       endedByVoid: false,
       payment: { ...realSale, state: PaymentState.CONFIRMED },
     },
-    _max: { endsOn: true },
+    select: { id: true, endsOn: true },
   });
+  const ends = plans.map((plan) =>
+    (planDates.get(plan.id)?.endsOn ?? plan.endsOn).getTime(),
+  );
   const decision = decideFounderGap({
     today: boliviaDate(now),
     rules: await readFounderRules(transaction),
     membership: { status: 'active', lostAt: null },
-    latestRealEnd: latest._max.endsOn,
+    latestRealEnd: ends.length === 0 ? null : new Date(Math.max(...ends)),
     nextStart: null,
   });
-  if (decision.lose) return false;
+  return decision.lose ? null : { id: lost.id, lostAt };
+};
+
+export const recoverFounderPlace = async (
+  transaction: Transaction,
+  recordNotification: NotificationRecorder,
+  input: {
+    clientId: string;
+    planDates: PlanDates;
+    pauseId: string;
+    actor: Actor;
+    now: Date;
+  },
+): Promise<void> => {
+  const { clientId, actor, now } = input;
+  const lost = await findFounderToRecover(transaction, input);
+  if (lost === null) return;
   await transaction.founderMembership.update({
     where: { id: lost.id },
     data: {
@@ -87,7 +106,7 @@ export const recoverFounderPlace = async (
       targetId: lost.id,
       correlationId: input.pauseId,
       occurredAt: now,
-      metadata: { lostAt: lostAt.toISOString() },
+      metadata: { lostAt: lost.lostAt.toISOString() },
     },
   });
   const account = await transaction.account.findFirst({
@@ -106,5 +125,4 @@ export const recoverFounderPlace = async (
       occurredAt: now,
     });
   }
-  return true;
 };

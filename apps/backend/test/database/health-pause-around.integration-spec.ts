@@ -194,6 +194,16 @@ describe('what the rest of the studio does with a health pause', () => {
       await nightly(at('2026-09-20'));
       await expect(status()).resolves.toBe('LOST');
 
+      await expect(
+        world.pauses(today).previewGrant(
+          {
+            clientId: client.clientId,
+            startsOn: day('2026-08-20'),
+            endsOn: day('2026-09-25'),
+          },
+          world.coordinator,
+        ),
+      ).resolves.toMatchObject({ recoversFounderPlace: true });
       await world.grant(client.clientId, '2026-08-20', '2026-09-25');
 
       await expect(status()).resolves.toBe('ACTIVE');

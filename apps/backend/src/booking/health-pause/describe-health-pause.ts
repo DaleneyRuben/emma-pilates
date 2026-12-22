@@ -3,6 +3,7 @@ import { BookingState } from '../../generated/prisma/client';
 import { addCivilDays, boliviaInstant } from '../../time/bolivia-time';
 import type { LoadedHealthPause } from './load-health-pause';
 import type { HealthPauseDates, HealthPauseReturn } from './plan-health-pause';
+import { findFounderToRecover } from './recover-founder';
 import { pausedDays, type StoredHealthPause } from './stored-health-pause';
 
 type Transaction = Prisma.TransactionClient;
@@ -49,6 +50,8 @@ export type HealthPausePreview = {
   cancelledBookings: HealthPauseClassLine[];
   countedAgain: HealthPauseClassLine[];
   waitlists: Omit<HealthPauseClassLine, 'bookingId' | 'reason'>[];
+  /** She lost her founder place to the gap, and this closes it. */
+  recoversFounderPlace: boolean;
   notifiesClient: boolean;
 };
 
@@ -240,9 +243,13 @@ export const describeHealthPause = async (
     freezes: decision.freezes,
     ...(await readClasses(transaction, decision)),
     waitlists: await readWaitlists(transaction, decision),
+    recoversFounderPlace:
+      action !== 'remove' &&
+      (await findFounderToRecover(transaction, decision)) !== null,
     notifiesClient:
       current === null ||
       action !== 'change' ||
+      current.startsOn.getTime() !== dates.startsOn.getTime() ||
       current.endsOn.getTime() !== dates.endsOn.getTime(),
   };
 };

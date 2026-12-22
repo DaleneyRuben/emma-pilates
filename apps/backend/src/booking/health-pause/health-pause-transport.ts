@@ -48,6 +48,7 @@ export const toHealthPausePreviewDto = (
     ...line,
     startsAt: line.startsAt.toISOString(),
   })),
+  recoversFounderPlace: preview.recoversFounderPlace,
   notifiesClient: preview.notifiesClient,
 });
 

@@ -308,6 +308,9 @@ export class HealthPausePreviewDto {
   })
   waitlists!: HealthPauseSessionDto[];
 
+  @ApiProperty({ description: 'She gets back the founder place she had lost' })
+  recoversFounderPlace!: boolean;
+
   @ApiProperty()
   notifiesClient!: boolean;
 }
