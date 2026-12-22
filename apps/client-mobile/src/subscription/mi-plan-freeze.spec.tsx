@@ -83,9 +83,9 @@ describe("Mi plan with a Freeze", () => {
       within(card).getByTestId("chevron-right", { includeHiddenElements: true }),
     ).toBeOnTheScreen();
     await openFreezeRow(screen);
-    // Audit CF-07 (C12c): the open card's chevron points down.
+    // C12c: the open card's chevron points up.
     expect(
-      within(card).getByTestId("chevron-down", { includeHiddenElements: true }),
+      within(card).getByTestId("chevron-up", { includeHiddenElements: true }),
     ).toBeOnTheScreen();
     expect(screen.getByText("Tu plan vencería el")).toBeOnTheScreen();
     expect(screen.getByText(dayMonth(addCivilDays(termEndsOn, 7)))).toBeOnTheScreen();
