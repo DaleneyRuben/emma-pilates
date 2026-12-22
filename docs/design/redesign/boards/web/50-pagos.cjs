@@ -24,7 +24,7 @@ const receipt = (o = {}) => marcoRecibo([h('div', 'display:flex;align-items:cent
       h('span', 'flex:1;display:flex;flex-direction:column;gap:2px', tx('compacto-600', 'Transferencia QR · Banco Unión'), tx('secundario', 'Bs 502,00 · vie 27 nov · 09:11'), tx('secundario', 'Comprobante · JPG')))]);
 const hero = (o = {}) => (ctx) => P.hero({ ey: 'Monto a verificar', title: 'Bs 502', big: true, lines: [['user', 'Valeria Quiroga · 8 clases'], ['qr', 'QR · vie 27 nov · 09:12']], fig: 'cobra_w.png', figO: { w: ctx.wide ? 200 : 170, bottom: 18, right: -10 }, compact: true, textW: 230 });
 const invoiceFacts = (o = {}) => (o.noInvoice ? S.facts([['Factura', 'Sin factura'], ['', 'No la pidió']]) : S.facts([['NIT o CI', '4567812'], ['A nombre de', 'Valeria Quiroga'], ['Estado', 'Por emitir']]));
-const review = (o = {}) => [MARCA && o.decided && [P.note('info', 'Otra persona ya decidió este pago.'), S.facts([['Estado', 'Confirmado'], ['Motivo', '—']])], hero(o), o.next && S.facts([['Plan siguiente', 'Empieza el vie 4 dic']]), receipt(o), h2('Factura'), invoiceFacts(o),
+const review = (o = {}) => [MARCA && o.decided && [P.note('info', 'Otra persona ya decidió este pago.'), S.facts([['Estado', 'Confirmado'], ['Motivo', '—']])], hero(o), o.next && S.facts([['Próximo plan', 'Empieza el vie 4 dic']]), receipt(o), h2('Factura'), invoiceFacts(o),
   !o.decided && !o.noInvoice && P.note('info', 'Podrás subir la factura cuando confirmes el pago.'),
   o.decided ? MARCA ? '' : [P.note('info', 'Otra persona ya decidió este pago.'), S.facts([['Estado', 'Confirmado'], ['Motivo', '—']])]
     : [o.fail && P.note('alert', o.fail, { danger: true }), acts(act('Confirmar pago', { icon: 'check', href: 'RW-pagos-confirmar.dc.html' }), act('Rechazar', { kind: 'danger', href: 'RW-pagos-rechazar.dc.html' }))]];
@@ -88,7 +88,7 @@ module.exports = [
   ...reviewBoard('RW-pagos-revisar-decidido', 'revisar · otra persona ya lo decidió', review({ decided: true }), { covers: A(12) }),
   ...reviewBoard('RW-pagos-revisar-rechazo', 'revisar · rechazo al confirmar', review({ fail: 'No se puede confirmar: la clienta ya tiene un plan activo. Si el pago no corresponde, recházalo con el motivo.' }), { covers: A(13) }),
   ...reviewBoard('RW-pagos-revisar-ya-no-existe', 'revisar · ya no existe al confirmar', review({ fail: 'Este pago ya no existe. Cierra el panel y vuelve a abrir la lista.' }), { covers: G(38) }),
-  ...reviewBoard('RW-pagos-revisar-siguiente', 'revisar · plan siguiente', review({ next: true }), { covers: A(14) }),
+  ...reviewBoard('RW-pagos-revisar-siguiente', 'revisar · próximo plan', review({ next: true }), { covers: A(14) }),
   ...reviewBoard('RW-pagos-revisar-sin-factura', 'revisar · sin datos de factura', review({ noInvoice: true }), { covers: A(15) }),
   ...reviewBoard('RW-pagos-revisar-sin-comprobante', 'revisar · comprobante que no se pudo mostrar', review({ state: 'error' }), { covers: A(16) }),
   ...reviewBoard('RW-pagos-confirmar', 'confirmar pago', review(), { over: dialog({ title: '¿Confirmar el pago de Valeria Quiroga?', text: 'Verifica que Bs 502 llegó a la cuenta del estudio. Al confirmar, su plan 8 clases empieza hoy y le avisamos.', actions: [act('Confirmar pago', { icon: 'check' }), act('Volver', { kind: 'outline' })] }) }),

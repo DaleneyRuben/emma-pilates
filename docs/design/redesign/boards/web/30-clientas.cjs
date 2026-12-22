@@ -59,7 +59,7 @@ const TABS = (on, coord) => P.seg(coord ? ['Resumen', 'Reservas', 'Evaluaciones'
 const plan = (o = {}) => (o.none ? S.facts([['Plan', 'Sin plan activo'], ...(o.expired ? [['Plan vencido', 'Último plan vencido el vie 13 nov.']] : [])])
   : [P.planCard({ n: 5, of: 8, ey: 'Plan actual', name: '8 clases', lines: [`Vigencia jue 5 nov – vie ${MARCA && o.frozen ? 11 : 4} dic`, 'Más 1 clase extra · Campaña de noviembre'], chev: false }),
     o.frozen && P.note('pausa', '<b style="font-weight:600">En pausa</b> del lun 30 nov al dom 6 dic. Vence ahora el vie 11 dic.'),
-    o.next && S.facts([['Plan siguiente', '12 clases · empieza el sáb 12 dic']])]);
+    o.next && S.facts([['Próximo plan', '12 clases · empieza el sáb 12 dic']])]);
 const howMet = (o = {}) => (o.howErr ? [h2('¿Cómo nos conociste?'), P.note('alert', 'No pudimos leer este dato.', { danger: true })]
   : o.howBusy ? [h2('¿Cómo nos conociste?'), h('div', { role: 'status' }, tx('compacto', 'Cargando…'), S.bone('70%', 14))]
     : o.correct ? [W.h2x('¿Cómo nos conociste?'), S.field({ label: 'Canal', value: o.correctErr ? '' : 'Una instructora', placeholder: 'Elige un canal', right: 'down', error: o.correctErr && 'Elige cómo nos conoció.' }), S.field({ label: 'Código (opcional)', value: o.correctErr ? 'MARIA2' : 'DANIELA', error: o.correctErr ? 'No encontramos ese código. Revísalo o déjalo vacío.' : o.correctFail, hint: o.correctErr || o.correctFail ? null : 'De una clienta o de una instructora. Si lo escribes, decide el canal.' }), acts(act('Guardar'), linkBtn('Cancelar'))]
@@ -162,7 +162,7 @@ module.exports = [
   // The client's file.
   ...board('RW-clientas-ficha', 'ficha · resumen', { f: {}, phoneReplaces: ['RW-clientas-ficha-420.dc.html'] }),
   ...board('RW-clientas-ficha-coordinadora', 'ficha · coordinadora', { coord: true, f: { coord: true }, covers: A(86) }),
-  ...board('RW-clientas-ficha-congelado', 'ficha · pausa aprobada que todavía no empieza y plan siguiente', { rows: MARCA ? M.CLIENTS.map((c) => (c[1] === 'Mariana Quiroga' ? [...c.slice(0, 3), 'Vence vie 11 dic', ...c.slice(4)] : c)) : undefined, f: { frozen: true, next: true }, covers: A(89) }),
+  ...board('RW-clientas-ficha-congelado', 'ficha · pausa aprobada que todavía no empieza y próximo plan', { rows: MARCA ? M.CLIENTS.map((c) => (c[1] === 'Mariana Quiroga' ? [...c.slice(0, 3), 'Vence vie 11 dic', ...c.slice(4)] : c)) : undefined, f: { frozen: true, next: true }, covers: A(89) }),
   ...board('RW-clientas-ficha-error', 'ficha · error de carga', { f: { error: true }, covers: A(87) }),
   ...board('RW-clientas-ficha-no-existe', 'ficha · la clienta ya no existe', { f: { gone: true }, covers: A(88) }),
   ...board('RW-clientas-ficha-reservas', 'ficha · reservas', { f: { tab: 1 } }),

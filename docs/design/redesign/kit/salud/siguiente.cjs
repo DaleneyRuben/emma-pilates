@@ -23,8 +23,9 @@ module.exports = (design) => { const files = [];
 
   // Before she sends the request: the row closes the summary.
   const resumen = [/(?<=antes, el mié 24 feb<\/span>)(?=<\/div>)/, filaClienta(`Tu próximo plan empieza el ${f(AHORA)}`, `Antes, el ${f(ANTES)}`, `${RAYA}margin-bottom:-14px;`)];
-  put('client/phone/C12i-congelar-plan.dc.html', 'client/phone/C12i10-pausar-plan-con-proximo-plan.dc.html', 'C12i10 · Pausar plan · fechas elegidas, con el próximo plan ya pagado', [resumen]);
-  put('client/tablet/12Ti-congelar-plan.dc.html', 'client/tablet/12Ti2-pausar-plan-con-proximo-plan.dc.html', '12Ti2 · Pausar plan · fechas elegidas, con el próximo plan ya pagado', [resumen]);
+  const reservas = ['Tus reservas de esos días se cancelan y vuelven a tu plan.', 'Tus reservas de esos días se cancelan y vuelven a tu plan. También las de tu próximo plan, si caen antes de su nueva fecha.'];
+  put('client/phone/C12i-congelar-plan.dc.html', 'client/phone/C12i10-pausar-plan-con-proximo-plan.dc.html', 'C12i10 · Pausar plan · fechas elegidas, con el próximo plan ya pagado', [resumen, reservas]);
+  put('client/tablet/12Ti-congelar-plan.dc.html', 'client/tablet/12Ti2-pausar-plan-con-proximo-plan.dc.html', '12Ti2 · Pausar plan · fechas elegidas, con el próximo plan ya pagado', [resumen, reservas]);
 
   // Mi plan: with a paid next plan the notice takes the place of «Renovar mi plan», and the pause says the date it had.
   const renovar = /<div style="[^"]*" data-c="renovar">.*?<\/a><\/div>/;
@@ -42,11 +43,13 @@ module.exports = (design) => { const files = [];
   const suya = K.linea + K.fila({ icon: 'calendario', title: `Su próximo plan empieza el ${f(V_AHORA)}`, sub: `Antes, el ${f(V_ANTES)}` });
   const vence = [/(?<=sáb 2 ene \(antes sáb 26 dic\)<\/span><\/div>)/, suya];
   const T = 'staff/tablet/';
-  // The request also lists what approving it cancels (E-C19): a booking made with the next plan before its new start. No row when there is none (E-D10c).
+  // The request also lists what approving it cancels (E-C19). Here, a booking made with the next plan before its new start. No row when there is none (E-D10c).
   const filasSofia = K.linea + K.fila({ icon: 'calendario', title: `Su próximo plan empieza el ${f(mas(S_ANTES, SN))}`, sub: `Antes, el ${f(S_ANTES)}` }) + K.linea + K.fila({ icon: 'x', title: 'Se cancela 1 reserva', sub: `${f(RESERVA)} · 18:00 · vuelve a su plan` });
   const pedidoSofia = [['>VQ<', '>SG<'], ['Valeria Quiroga', 'Sofía Guzmán'], ['del lun 14 al dom 20 dic (7 días)', `${K.rango(SDE, SA)} (${SN} días)`], ['Paquete de 12 clases', 'Paquete de 8 clases'], ['Viaje familiar', 'Viaje de trabajo a Santa Cruz.'],
     [/sáb 2 ene \(antes sáb 26 dic\)<\/span><\/div>/, `${f(mas(SFIN, SN))} (antes ${f(SFIN)})</span></div>${filasSofia}`]];
   put('staff/phone/E-D09.dc.html', 'staff/phone/E-D09d.dc.html', 'D09d · Revisar pausa · pedido, con el próximo plan ya pagado y una reserva que se cancela', pedidoSofia);
+  // It counts every booking the approval cancels: also those inside the pause, with or without a next plan.
+  put('staff/phone/E-D09.dc.html', 'staff/phone/E-D09e.dc.html', 'D09e · Revisar pausa · pedido, sin próximo plan y con dos reservas en los días de la pausa', [[/(?<=sáb 2 ene \(antes sáb 26 dic\)<\/span><\/div>)/, K.linea + K.fila({ icon: 'x', title: 'Se cancelan 2 reservas', sub: ['2026-12-16', '2026-12-18'].map((d) => `${f(d)} · 18:00 · vuelve a su plan`) })]]);
   put('staff/phone/E-D10.dc.html', 'staff/phone/E-D10c.dc.html', 'D10c · Revisar pausa · aprobada, con el próximo plan ya pagado', [vence]);
   put(`${T}E-D09T-revisar-congelamiento.dc.html`, `${T}E-D09dT-revisar-pausa-con-proximo-plan.dc.html`, 'D09dT · Revisar pausa · pedido, con el próximo plan ya pagado y una reserva que se cancela', pedidoSofia);
   put(`${T}E-D09bT-congelamiento-decidido.dc.html`, `${T}E-D10cT-pausa-aprobada-con-proximo-plan.dc.html`, 'D10cT · Revisar pausa · aprobada, con el próximo plan ya pagado', [vence]);

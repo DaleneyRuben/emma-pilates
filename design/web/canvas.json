@@ -2276,14 +2276,14 @@
    "y": 65164,
    "w": 1440,
    "h": 1763,
-   "title": "Clientas · ficha · pausa aprobada que todavía no empieza y plan siguiente · laptop"
+   "title": "Clientas · ficha · pausa aprobada que todavía no empieza y próximo plan · laptop"
   },
   "RW-clientas-ficha-congelado-cel.dc.html": {
    "x": 5660,
    "y": 65164,
    "w": 390,
    "h": 1401,
-   "title": "Clientas · ficha · pausa aprobada que todavía no empieza y plan siguiente · celular"
+   "title": "Clientas · ficha · pausa aprobada que todavía no empieza y próximo plan · celular"
   },
   "RW-clientas-ficha-error.dc.html": {
    "x": 6210,
@@ -3200,14 +3200,14 @@
    "y": 93632,
    "w": 1440,
    "h": 900,
-   "title": "Clientas · pausa por salud · qué va a pasar · con plan siguiente · laptop"
+   "title": "Clientas · pausa por salud · qué va a pasar · con próximo plan · laptop"
   },
   "RW-pausa-salud-revisar-plan-siguiente-cel.dc.html": {
    "x": 3590,
    "y": 93632,
    "w": 390,
    "h": 844,
-   "title": "Clientas · pausa por salud · qué va a pasar · con plan siguiente · celular"
+   "title": "Clientas · pausa por salud · qué va a pasar · con próximo plan · celular"
   },
   "RW-pausa-salud-revisar-error.dc.html": {
    "x": 4140,
@@ -3354,14 +3354,14 @@
    "y": 98078,
    "w": 1440,
    "h": 900,
-   "title": "Clientas · pausa por salud · terminar hoy · con plan siguiente · laptop"
+   "title": "Clientas · pausa por salud · terminar hoy · con próximo plan · laptop"
   },
   "RW-pausa-salud-terminar-plan-siguiente-cel.dc.html": {
    "x": 1520,
    "y": 98078,
    "w": 390,
    "h": 844,
-   "title": "Clientas · pausa por salud · terminar hoy · con plan siguiente · celular"
+   "title": "Clientas · pausa por salud · terminar hoy · con próximo plan · celular"
   },
   "RW-pausa-salud-terminar.dc.html": {
    "x": 2070,
@@ -4383,14 +4383,14 @@
    "y": 128494,
    "w": 1440,
    "h": 1133,
-   "title": "Pagos · revisar · plan siguiente · laptop"
+   "title": "Pagos · revisar · próximo plan · laptop"
   },
   "RW-pagos-revisar-siguiente-cel.dc.html": {
    "x": 3590,
    "y": 128494,
    "w": 390,
    "h": 1019,
-   "title": "Pagos · revisar · plan siguiente · celular"
+   "title": "Pagos · revisar · próximo plan · celular"
   },
   "RW-pagos-revisar-sin-factura.dc.html": {
    "x": 4140,

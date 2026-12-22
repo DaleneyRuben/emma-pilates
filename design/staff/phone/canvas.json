@@ -645,7 +645,7 @@
    "y": 10412,
    "w": 390,
    "h": 844,
-   "title": "D03 · Hoy · plan siguiente programado"
+   "title": "D03 · Hoy · próximo plan programado"
   },
   "E-D04.dc.html": {
    "x": 1410,
@@ -2003,14 +2003,14 @@
    "y": 27600,
    "w": 390,
    "h": 844,
-   "title": "P06a · Pago registrado · efectivo, plan siguiente"
+   "title": "P06a · Pago registrado · efectivo, próximo plan"
   },
   "E-P07a.dc.html": {
    "x": 24440,
    "y": 27600,
    "w": 390,
    "h": 844,
-   "title": "P07a · Comprobante enviado · QR, plan siguiente"
+   "title": "P07a · Comprobante enviado · QR, próximo plan"
   },
   "E-K01a.dc.html": {
    "x": 24910,
@@ -2122,7 +2122,7 @@
    "y": 29144,
    "w": 390,
    "h": 844,
-   "title": "D04b · Revisar pago · empieza más adelante, sin ser plan siguiente (dato de este tablero: Fabiola empieza el lun 30 nov)"
+   "title": "D04b · Revisar pago · empieza más adelante, sin ser próximo plan (dato de este tablero: Fabiola empieza el lun 30 nov)"
   },
   "E-D04c.dc.html": {
    "x": 3760,
