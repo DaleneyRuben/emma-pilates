@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/re
 import { addCivilDays, boliviaCivilDate, clearMobileQueryCache } from "@pilates/mobile-core";
 
 import App from "../../App";
+import { expectButtonBlock } from "../block-test-support";
 import { formatCivilDate } from "../home/home-format";
 import { createClientRuntime, jsonResponse, routeFetcher } from "../test-support";
 import { freezeRange } from "./freeze-window";
@@ -106,6 +107,7 @@ describe("Mi plan, option A", () => {
   it("puts «Renovar mi plan» right under the card with the discount line", async () => {
     const screen = await openMiPlan(view());
 
+    expectButtonBlock(screen.getByTestId("subscription-renew"));
     expect(screen.getByRole("button", { name: "Renovar mi plan" })).toHaveStyle({
       backgroundColor: "#93615D",
     });
