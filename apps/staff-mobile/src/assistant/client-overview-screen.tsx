@@ -2,10 +2,10 @@ import {
   formatDateTime,
   getGetAssistantClientOverviewQueryKey,
   getGetClientInvitationQueryKey,
+  getListClientHealthPausesQueryKey,
   useGetAssistantClientOverview,
 } from "@pilates/api-contracts";
 import {
-  boliviaCivilDate,
   ClientFace,
   FootScrollView,
   isCompletePhone,
@@ -21,6 +21,7 @@ import {
   BrandToast,
   usePullToRefresh,
   useRefetchOnFocus,
+  useStickyNotice,
   useTransientNotice,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
@@ -37,7 +38,7 @@ import { BackBar } from "../ui/back-bar";
 import { PlainRow } from "../ui/plain-rows";
 import { useInClientPanel } from "./assistant-workspace";
 import { canBookFor } from "./bookable-classes";
-import { ClientFreezeRow, freezeLines } from "./client-freeze-row";
+import { ClientFreezeRow, useClientPauses } from "./client-freeze-row";
 import { ClientPlanCard } from "./client-plan-card";
 import { StateCard } from "./state-card";
 import { PendingInvitationCard } from "./pending-invitation-card";
@@ -59,16 +60,19 @@ type OverviewNavigation = {
     (screen: "SelectPlan", params: ClientContext): void;
     (screen: "ClientBookings", params: ClientContext): void;
     (screen: "ClientHistory", params: ClientContext): void;
+    (screen: "HealthPause", params: ClientContext): void;
+    (screen: "HealthPauseDetail", params: ClientContext & { pauseId: string }): void;
   };
+  setParams: (params: { pauseNotice: undefined }) => void;
 };
 
 /** S06, the Client's file (v2, walkthrough 17). */
 export function ClientOverviewScreen({
   route,
 }: {
-  route: { params: { clientId: string; reopened?: boolean } };
+  route: { params: { clientId: string; pauseNotice?: string; reopened?: boolean } };
 }) {
-  const { clientId, reopened = false } = route.params;
+  const { clientId, pauseNotice, reopened = false } = route.params;
   const navigation = useNavigation<OverviewNavigation>();
   const fetcher = useStaffFetcher();
   // Redesign round 2 (decision 1.5): the Coordinator sells too, from rows under
@@ -89,6 +93,7 @@ export function ClientOverviewScreen({
     () => [
       getGetAssistantClientOverviewQueryKey(clientId),
       getGetClientInvitationQueryKey(clientId),
+      getListClientHealthPausesQueryKey(clientId),
     ],
     [clientId],
   );
@@ -96,6 +101,13 @@ export function ClientOverviewScreen({
   const refreshControl = usePullToRefresh(refreshKeys);
 
   const salesEnd = useClientSalesEnd(clientId);
+  const pauses = useClientPauses(
+    clientId,
+    overview.data?.status === 200 ? overview.data.data.subscription : undefined,
+  );
+  // E-C20: «Le avisamos a Andrea.», carried back by the step that saved it.
+  const forgetPause = () => navigation.setParams({ pauseNotice: undefined });
+  const pauseToast = useStickyNotice(pauseNotice, forgetPause);
 
   // Beside the search on a tablet there is nowhere to go back to.
   const inPanel = useInClientPanel();
@@ -154,10 +166,7 @@ export function ClientOverviewScreen({
 
   // 344u: what stands right over a block says whose line is between the two.
   const saleCard = canBuy && !coordinator && data.pendingPayment === undefined;
-  const linesOver =
-    subscription === null
-      ? !saleCard
-      : freezeLines(data.subscription.freeze, boliviaCivilDate(new Date())) !== null;
+  const linesOver = subscription === null ? !saleCard : pauses.shown;
   const pair = !coordinator && subscription !== null && (canBook || canBuy);
   const rowsJoined =
     salesEnd === "line" || (salesEnd === "none" && (coordinator || (linesOver && !pair)));
@@ -244,8 +253,18 @@ export function ClientOverviewScreen({
           />
         ) : (
           <>
-            <ClientPlanCard active={active} nextPlan={futurePlan} subscription={subscription} />
-            <ClientFreezeRow freeze={data.subscription.freeze} />
+            <ClientPlanCard
+              active={active}
+              nextPlan={futurePlan}
+              paused={pauses.running}
+              subscription={subscription}
+            />
+            <ClientFreezeRow
+              onOpen={({ id }) =>
+                navigation.navigate("HealthPauseDetail", { ...context, pauseId: id })
+              }
+              pauses={pauses}
+            />
           </>
         )}
         {coordinator ? (
@@ -315,9 +334,18 @@ export function ClientOverviewScreen({
             onPress={() => navigation.navigate("ClientHistory", context)}
             testID="client-overview-history"
           />
+          {pauses.canGive ? (
+            <PlainRow
+              icon="circlePause"
+              label="Pausa por salud"
+              onPress={() => navigation.navigate("HealthPause", context)}
+              testID="client-overview-health-pause"
+            />
+          ) : null}
         </RowCard>
       </FootScrollView>
       {reportedToast === null ? null : <BrandToast brief title={reportedToast} />}
+      {pauseToast === null ? null : <BrandToast onClose={forgetPause} title={pauseToast} />}
       {logging.overlay}
     </Screen>
   );

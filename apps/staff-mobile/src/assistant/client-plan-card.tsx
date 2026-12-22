@@ -26,10 +26,13 @@ function unitLabel(count: number, active: boolean): string {
 export function ClientPlanCard({
   active,
   nextPlan,
+  paused = false,
   subscription,
 }: {
   active: boolean;
   nextPlan: Subscription | null;
+  /** «En pausa» from the first day of either pause to its last (E-C20). */
+  paused?: boolean;
   subscription: Subscription;
 }) {
   const available = bookableClasses(subscription);
@@ -40,7 +43,7 @@ export function ClientPlanCard({
           {subscription.planName}
         </Text>
         {/* Redesign E-C08: «Activa» as a plain label; E-C11 draws none once it ended. */}
-        {active ? <StatePill tone="onRose">Activa</StatePill> : null}
+        {active ? <StatePill tone="onRose">{paused ? "En pausa" : "Activa"}</StatePill> : null}
       </View>
       <View style={styles.count}>
         <Text tone="onRose" variant="cifra-grande">

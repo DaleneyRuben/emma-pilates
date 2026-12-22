@@ -14,6 +14,8 @@ import { InvoiceScreen } from "../invoices/invoice-screen";
 import { InvoicesScreen } from "../invoices/invoices-screen";
 import { StaffNotificationsScreen } from "../profile/staff-notifications-screen";
 
+import { healthPauseScreens } from "./health-pause-screens";
+
 /**
  * The Administrator's Pagos stack. E-D01 (owner, 2026-11-28, «Mosaico»): its
  * root is her home («Inicio» since redesign round 2), and everything waiting for her opens from it;
@@ -25,6 +27,7 @@ export const administratorPaymentsScreens = {
   ReviewPayment: ReviewPaymentScreen,
   Freezes: FreezesScreen,
   ReviewFreeze: ReviewFreezeScreen,
+  ...healthPauseScreens,
   // Owner, 2026-11-28 (placement A): the equipment faults.
   EquipmentFaults: EquipmentFaultsScreen,
   EquipmentFault: EquipmentFaultScreen,

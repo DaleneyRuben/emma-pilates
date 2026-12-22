@@ -53,6 +53,7 @@ import { ReportFaultScreen } from "../trainer/report-fault-screen";
 import { TrainerAgendaScreen } from "../trainer/trainer-agenda-screen";
 import { TrainerRosterScreen } from "../trainer/trainer-roster-screen";
 import { administratorPaymentsScreens } from "./administrator-payments-screens";
+import { grantPauseScreens, healthPauseScreens } from "./health-pause-screens";
 import type { StaffTabIconName } from "./staff-tab-icon";
 
 // Each screen reads its own `route.params`; the stacks only list them.
@@ -76,6 +77,11 @@ export const taskRoutes: ReadonlySet<string> = new Set([
   "CancelSession",
   "ReviewPayment",
   "ReviewFreeze",
+  // Follow-up 347: the steps of a health pause draw no tab bar.
+  "HealthPause",
+  "HealthPauseReview",
+  "HealthPauseDetail",
+  "ChangeHealthPause",
   // E-D32: paying a salary ends on «Marcar como pagado».
   "PaySalary",
   "SalaryLines",
@@ -241,6 +247,7 @@ export const roleTabs: Record<StaffRole, readonly StaffTab[]> = {
     tab("ClientsTab", "Clientas", "clients", {
       ...clientScreens,
       ...sellingScreens,
+      ...grantPauseScreens,
     }),
     tab("ScheduleTab", "Horario", "schedule", {
       ...scheduleScreens,
@@ -267,6 +274,7 @@ export const roleTabs: Record<StaffRole, readonly StaffTab[]> = {
         ContactList: ContactListScreen,
         Freezes: FreezesScreen,
         ReviewFreeze: ReviewFreezeScreen,
+        ...healthPauseScreens,
         DaysOffRequest: DaysOffRequestScreen,
         ...equipmentFaultScreens,
         Invoices: InvoicesScreen,
@@ -278,6 +286,7 @@ export const roleTabs: Record<StaffRole, readonly StaffTab[]> = {
     tab("ClientsTab", "Clientas", "clients", {
       ...coordinatorClientScreens,
       ...sellingScreens,
+      ...grantPauseScreens,
     }),
     tab("ScheduleTab", "Horario", "schedule", {
       ...scheduleScreens,

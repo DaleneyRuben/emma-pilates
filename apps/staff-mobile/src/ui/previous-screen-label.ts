@@ -16,6 +16,7 @@ export const screenTitles: Readonly<Record<string, string>> = {
   CancelClass: "Cancelar una clase",
   CancelSession: "Cancelar clase",
   CashClose: "Caja",
+  ChangeHealthPause: "Cambiar pausa",
   ChangePassword: "Cambiar contraseña",
   ClientSearch: "Clientas",
   Comment: "Comentario",
@@ -29,6 +30,9 @@ export const screenTitles: Readonly<Record<string, string>> = {
   FaultBranchPicker: "Reportar una falla",
   Feedback: "Envíanos tu opinión",
   Freezes: "Pausas",
+  HealthPause: "Pausa por salud",
+  HealthPauseDetail: "Pausa por salud",
+  HealthPauseReview: "Revisa la pausa",
   Invoice: "Factura del pago",
   Invoices: "Facturas",
   // Follow-up 339a (E-M10p): the eyebrow of «Lo que ganaste por mes».
