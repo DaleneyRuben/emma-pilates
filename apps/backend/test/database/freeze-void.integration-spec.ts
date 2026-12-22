@@ -1,3 +1,4 @@
+import { clientSubscriptionFreezeReads } from '../../src/booking/client/client-subscription-freeze-reads';
 import { createPrismaVoidPayment } from '../../src/booking/payments/prisma-void-payment';
 import { createFreezeReads } from '../../src/booking/payments/prisma-freeze-reads';
 import {
@@ -208,5 +209,31 @@ describe('voiding the sale of a frozen plan', () => {
         select: { state: true },
       }),
     ).resolves.toEqual({ state: 'BOOKED' });
+  });
+
+  it('stops announcing a next plan whose own sale was voided', async () => {
+    const client = await world.newClient('Próximo anulado');
+    await world.sell(client.clientId, '2026-09-01', '2026-09-30');
+    const confirm = await world.sendTransfer(client);
+    await confirm(today);
+    const next = await world.prisma.subscription.findFirstOrThrow({
+      where: {
+        clientId: client.clientId,
+        startsOn: new Date('2026-10-01T00:00:00.000Z'),
+      },
+    });
+    const queued = () =>
+      clientSubscriptionFreezeReads(
+        world.prisma,
+        () => today,
+      ).readQueuedPlanStart(
+        client.clientId,
+        new Date('2026-09-30T00:00:00.000Z'),
+      );
+    await expect(queued()).resolves.toMatchObject({ startsOn: '2026-10-01' });
+
+    await voidSale(next, today);
+
+    await expect(queued()).resolves.toBeNull();
   });
 });

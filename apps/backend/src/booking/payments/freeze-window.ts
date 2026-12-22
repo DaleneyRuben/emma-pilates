@@ -38,6 +38,8 @@ export const loadQueuedRenewalStart = async (
       where: {
         clientId: input.clientId,
         state: SubscriptionState.ACTIVE,
+        // A voided sale leaves its plan active, with its start ahead.
+        endedByVoid: false,
         startsOn: { gt: input.after },
       },
       orderBy: { startsOn: 'asc' },
