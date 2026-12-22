@@ -93,7 +93,7 @@ const planCard = (o) => card([o.leaf === true && h('img', { src: 'ill/hojas.png'
   ring(o.n, o.of, o.size || 72, o.ringLabel),
   h('div', 'flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;position:relative', o.ey && tx('etiqueta', o.ey), tx('titulo-fila', o.name), (o.lines || []).map((l) => tx('secundario', l))),
   o.chev !== false && icon('chev', 18)], 'position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;padding:14px 14px;min-height:72px', { href: o.href, 'data-c': 'plan' });
-const icoDisc = (ic, size = 40) => h('span', `width:${size}px;height:${size}px;border-radius:50%;background:${C.r100};display:inline-flex;align-items:center;justify-content:center;flex-shrink:0`, icon(ic, size / 2));
+const icoDisc = (ic, size = 40) => h('span', `${MARCA ? `color:${C.plomo};` : ''}width:${size}px;height:${size}px;border-radius:50%;background:${C.r100};display:inline-flex;align-items:center;justify-content:center;flex-shrink:0`, icon(ic, size / 2));
 const tiles = (items, cols = 2) => h('div', `display:grid;grid-template-columns:repeat(${cols},minmax(0,1fr));gap:10px`, items.map((it) => card([icoDisc(it.icon), tx('compacto-600', it.label, 'flex:1;min-width:0'), it.lock && icon('lock', 16)], 'display:flex;align-items:center;gap:10px;padding:12px 12px;min-height:44px', { href: it.href || '#', 'data-c': 'acceso' })));
 
 // statTile({ icon, pill, figure, label, href }) — a figure of the day with its state as a label (staff homes).

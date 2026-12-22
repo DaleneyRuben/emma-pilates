@@ -6,7 +6,7 @@ const { P, S, C, SOMBRA, RADIO, h, tx, icon, page } = W;
 
 const SECTION = 'Acceso';
 const LOGIN = 'RW-acceso-login';
-const logo = (wide) => h('img', { src: 'emma-logo.png', alt: 'Emma Pilates Studio', style: `width:${wide ? 260 : 220}px` });
+const logo = (wide) => h('img', { src: W.MARCA ? 'emma-logo-marca.png' : 'emma-logo.png', alt: 'Emma Pilates Studio', style: `width:${wide ? 260 : 220}px` });
 // access(kids) → the page; o.center for a message without a form (icon, title, text, one action).
 const access = (kids, o = {}) => (ctx) => (ctx.wide
   ? h('div', 'flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:72px 24px;min-height:900px;box-sizing:border-box',
@@ -14,12 +14,12 @@ const access = (kids, o = {}) => (ctx) => (ctx.wide
   : h('div', 'flex:1;display:flex;flex-direction:column;min-height:844px;margin:-22px -16px -34px',
     h('div', 'flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 0 28px', logo(false)),
     h('div', { style: `padding:26px 20px 40px;background:${C.blanco};border-radius:28px 28px 0 0;box-shadow:${SOMBRA.flotante};display:flex;flex-direction:column;gap:14px;${o.center ? 'align-items:center;text-align:center' : ''}`, 'data-c': 'hoja-de-acceso' }, W.R(kids, ctx))));
-const ttl = (t, sub) => [tx('titulo-seccion', t, '', { tag: 'h1', attrs: { style: 'margin:0' } }), sub && tx('cuerpo', sub)];
+const ttl = (t, sub) => [tx('titulo-seccion', t, '', { tag: 'h1', attrs: { style: `${W.T['titulo-seccion']}margin:0` } }), sub && tx('cuerpo', sub)];
 const banner = (text, o = {}) => P.note(o.icon || (o.danger ? 'alert' : 'check'), text, { danger: o.danger });
 const err = (text) => h('div', { style: `display:flex;align-items:flex-start;gap:8px;color:${C.destructivo}`, role: 'alert' }, icon('alert', 18, 'currentColor', 'margin-top:1px'), tx('compacto', text));
 const forgot = P.link('¿Olvidaste tu contraseña?', { href: 'RW-acceso-recuperar.dc.html' });
 const backLogin = (label = 'Volver a iniciar sesión') => P.link(label, { href: `${LOGIN}.dc.html` });
-const solid = (text, o = {}) => P.btn(text, o);
+const solid = (text, o = {}) => (ctx) => P.btn(text, { ...o, small: W.MARCA && ctx.wide }); // P2: lower on the laptop
 const status = (ic, title, text, action, o = {}) => [h('span', `width:64px;height:64px;border-radius:32px;background:${o.danger ? C.blanco : C.r100};${o.danger ? `border:1.5px solid ${C.destructivo};color:${C.destructivo};` : ''}display:inline-flex;align-items:center;justify-content:center`, icon(ic, 30)), title && tx('titulo-seccion', title), text && tx('cuerpo', text), action];
 const spinner = h('span', { style: `width:36px;height:36px;border-radius:18px;border:3px solid ${C.r200};border-top-color:${C.r600};box-sizing:border-box`, role: 'status', 'aria-label': 'Cargando' });
 
