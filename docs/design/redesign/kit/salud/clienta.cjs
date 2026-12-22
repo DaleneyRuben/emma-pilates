@@ -3,13 +3,10 @@
 const fs = require('fs');
 const path = require('path');
 const K = require('./piezas.cjs');
-const { t, f, mas, dias, boton } = K;
+const { f, mas, dias } = K;
 
 // Gilian: 36 classes from Nov 20 to Feb 17, one attended before today. The studio pauses her plan from today to Dec 20.
 const DE = '2026-11-27'; const A = '2026-12-20'; const VUELVE = mas(A, 1); const VENCE = mas('2027-02-17', dias(DE, A)); const EMPEZO = ['vie 27 nov', 'vie 20 nov'];
-// Another plan that already used its 15 days: Oct 16 to Jan 13, now Jan 28.
-const USADA = [['aria-label="35 de 36"', 'aria-label="24 de 36"'], ['stroke-dasharray="201.6 207.3"', 'stroke-dasharray="138.2 207.3"'], ['>35<', '>24<'], ['mié 24 feb', 'jue 28 ene'], ['vie 27 nov', 'vie 16 oct']];
-const AYUDA = `<div style="display:flex;flex-direction:column;gap:10px;margin-top:6px" data-c="mas-tiempo">${t('fila', '¿Necesitas más tiempo por salud?')}${boton('Escríbenos por WhatsApp', { kind: 'linea', icon: 'burbuja' })}</div>`;
 const FILA_PAUSAR = /<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:6px"><h2[^>]*>Tu plan<\/h2><\/div><div style="[^"]*" data-c="lista">.*?<\/a><\/div>/;
 
 module.exports = (design) => { const files = [];
@@ -23,14 +20,6 @@ module.exports = (design) => { const files = [];
   const enPausa = [['En pausa hasta el dom 29 nov', `En pausa hasta el ${f(A)}`], ['lun 30 nov', f(VUELVE)], ['sáb 27 feb', f(VENCE)], EMPEZO];
   const mi = put('phone/C12e-mi-plan-congelado-ahora.dc.html', 'phone/C12z-mi-plan-en-pausa.dc.html', 'C12z · Mi plan · en pausa, dada por el estudio', enPausa);
   const bloque = mi.match(/<div style="[^"]*" data-c="congelamiento">.*?<\/div><\/div>(?=<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:6px"><h2)/)[0];
-  const antesDeBarra = /<\/div><div style="position:absolute;left:0;right:0;bottom:0;height:126px/;
-  const pie126 = '</div><div style="position:absolute;left:0;right:0;bottom:0;height:126px';
-  put('phone/C12m-mi-plan-plan-de-menos-de-90-dias.dc.html', 'phone/C12z2-mi-plan-mas-tiempo-por-salud.dc.html', 'C12z2 · Mi plan · plan de menos de 90 días, con «Escríbenos»', [[antesDeBarra, AYUDA + pie126]]);
-  put('phone/C12-mi-plan.dc.html', 'phone/C12w-mi-plan-ya-uso-su-pausa.dc.html', 'C12w · Mi plan · ya usó su pausa, con «Escríbenos»', [[FILA_PAUSAR, AYUDA], ...USADA]);
-  const aviso = /(<div style="[^"]*" data-c="aviso">(?:(?!<\/div>).)*<\/div>)/;
-  const conAyuda = (name) => { const m = lee(name).match(aviso)[1]; return [[aviso, m + AYUDA.replace('margin-top:6px', 'margin:2px 0 6px')]]; };
-  put('phone/C12i1-congelar-plan-toca-el-primer-dia.dc.html', 'phone/C12x-pausar-plan-mas-tiempo-por-salud.dc.html', 'C12x · Pausar plan · con «Escríbenos»', [...conAyuda('phone/C12i1-congelar-plan-toca-el-primer-dia.dc.html'), ['width:390px;height:844px', 'width:390px;height:920px'], ['"height":844', '"height":920']]);
-  put('phone/C12j2-congelar-plan-plan-de-menos-de-90-dias.dc.html', 'phone/C12y-pausar-plan-bloqueado-escribenos.dc.html', 'C12y · Pausar plan · plan de menos de 90 días, con «Escríbenos»', conAyuda('phone/C12j2-congelar-plan-plan-de-menos-de-90-dias.dc.html'));
   // Notices: the newest rows of C19 become the pause (q) and its end by hand (r), with the texts of the accepted table.
   const DADA = ['Plan en pausa', `Tu plan está en pausa hasta el ${f(A).slice(4)}.`, 'Ver mi plan']; const FIN = ['Pausa terminada', 'Tu pausa terminó: ya puedes reservar.', 'Reservar una clase'];
   const PAGO = ['Pago confirmado', '¡Ya puedes reservar clases!', 'Reservar una clase'];
@@ -57,11 +46,8 @@ module.exports = (design) => { const files = [];
 
   // Tablet: Mi plan keeps its two columns; upright, on its side and Android (12Tv frames).
   const T12 = 'tablet/12T Mi Plan (Tablet).dc.html';
-  const tab = put(T12, 'tablet/12Tw-mi-plan-en-pausa.dc.html', '12Tw · Mi plan · en pausa, dada por el estudio', [[FILA_PAUSAR, ''], ['mié 24 feb', f(VENCE)], EMPEZO, ['<div style="display:flex;flex-direction:column;gap:12px;min-width:0"><div style="display:flex;justify-content:space-between', `<div style="display:flex;flex-direction:column;gap:12px;min-width:0">${bloque}<div style="display:flex;justify-content:space-between`]]);
+  const tab = put(T12, 'tablet/12Tw-mi-plan-en-pausa.dc.html', '12Tw · Mi plan · en pausa, dada por el estudio', [[FILA_PAUSAR, ''], ['>Activo<', '>En pausa<'], ['mié 24 feb', f(VENCE)], EMPEZO, ['<div style="display:flex;flex-direction:column;gap:12px;min-width:0"><div style="display:flex;justify-content:space-between', `<div style="display:flex;flex-direction:column;gap:12px;min-width:0">${bloque}<div style="display:flex;justify-content:space-between`]]);
   for (const [suf, label, w, h, luz] of [['horizontal', 'iPad horizontal', 1194, 834, [1332, 317, 1338, 311]], ['android', 'tablet Android', 800, 1280, [893, 486, 896, 479]]]) {
     const marco = tab.replace('width:834px;height:1194px', `width:${w}px;height:${h}px`).replace(/radial-gradient\(\d+px \d+px at 100% 0/, `radial-gradient(${luz[0]}px ${luz[1]}px at 100% 0`).replace(/radial-gradient\(\d+px \d+px at 0 100%/, `radial-gradient(${luz[2]}px ${luz[3]}px at 0 100%`).replace('"width":834,"height":1194', `"width":${w},"height":${h}`).replace('12Tw · Mi plan · en pausa, dada por el estudio', `12Tw · Mi plan · en pausa, dada por el estudio (${label})`);
     fs.writeFileSync(path.join(design, 'client', `tablet/12Tw-mi-plan-en-pausa-${suf}.dc.html`), marco); files.push(`client/tablet/12Tw-mi-plan-en-pausa-${suf}.dc.html`); }
-  put(T12, 'tablet/12Tx-mi-plan-mas-tiempo-por-salud.dc.html', '12Tx · Mi plan · ya usó su pausa, con «Escríbenos»', [[FILA_PAUSAR, AYUDA], ...USADA]);
-  put(T12, 'tablet/12Tx2-mi-plan-30-dias-mas-tiempo-por-salud.dc.html', '12Tx2 · Mi plan · plan de 30 días, con «Escríbenos»', [[FILA_PAUSAR, AYUDA], ['Trimestral 36 clases', '8 clases'], ['aria-label="35 de 36"', 'aria-label="6 de 8"'], ['stroke-dasharray="201.6 207.3"', 'stroke-dasharray="155.5 207.3"'], ['>35<', '>6<'], ['>de 36<', '>de 8<'], ['mié 24 feb', 'mié 16 dic'], ['vie 27 nov', 'mar 17 nov']]);
-  const ti = 'tablet/12Ti-congelar-plan.dc.html'; put(ti, 'tablet/12Ty-pausar-plan-mas-tiempo-por-salud.dc.html', '12Ty · Pausar plan · con «Escríbenos»', conAyuda(ti));
   return files; };

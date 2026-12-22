@@ -1,6 +1,6 @@
 # Follow-up 347: the health pause («Pausa por salud»)
 
-Targets: 141 new boards in `design/client/`, `design/staff/` and `design/web/`. No approved board changed.
+Targets: 134 new boards in `design/client/`, `design/staff/` and `design/web/`. Three approved boards change: `C28`, `28T` and `C12e` (rules 28 and 46).
 
 Written 2026-12-22, for release 1.7.0. **Drawn, waiting for the owner's approval. No code before it.** This document is what the code is built from: the boards show the screens, and the rules are here.
 
@@ -24,7 +24,7 @@ Written 2026-12-22, for release 1.7.0. **Drawn, waiting for the owner's approval
 7. Classes booked inside the pause are cancelled and returned. Classes missed since she stopped coming are returned too.
 8. The client gets a short notice without the reason.
 9. The administrator gets a notice when the coordinator grants one.
-10. The client app says «¿Necesitas más tiempo por salud?» with the WhatsApp button.
+10. The client app says «¿Necesitas más tiempo por salud?» with a way to write by WhatsApp (place and form: case 28).
 11. A founder keeps her benefit.
 
 ## 2. Dates
@@ -144,9 +144,15 @@ The administrator's lock screen never shows the client's name, only «Pausa de u
 
 **27. The client** never reads «por salud» about her own pause.
 
-**28 (orchestrator). «¿Necesitas más tiempo por salud?»** with «Escríbenos por WhatsApp» is in two places: «Pausar plan», under its rule, and Mi plan when the plan does not allow the normal pause (30 days, or already used).
+**28 (owner, 2026-12-22). «¿Necesitas más tiempo por salud? Escríbenos»** is in one place: Perfil › El estudio › «Cómo funciona el estudio» (C28, 28T), a small line under the pause rule. «Escríbenos» is a text link in the existing style, with 44 points to touch and no button. Mi plan and «Pausar plan» do not have it, so they stay as in 1.7.0. A guest does not see it, since she does not see the plan rules (C28b).
 
-WhatsApp opens with this message written, and she can change it before sending: «Hola, soy Gilian Torres. Quiero consultar por una pausa más larga para mi plan.» It says nothing about her health. **The message waits for the owner's approval.** Today `studio-links.ts` opens WhatsApp with no text, so the message is new work in the app.
+The rule itself now reads «Pausa tu plan una vez» / «En planes de 90 días, hasta 15 días. Tu plan se alarga.», because 30-day plans have no normal pause.
+
+With one WhatsApp number in the studio the link opens the chat. With several it opens «El estudio» (C29b), where all of them are listed with their branch.
+
+**46 (owner, 2026-12-22). The label of the Mi plan card** says «En pausa» while a pause is running, normal or health (C12e, C12z, 12Tw). Before the first day it stays «Activo» (C12d), or «Por vencer» when that applies. Perfil and Inicio show no «Activo» label, so no board changes there. If Perfil would say «Por vencer» during a pause, it says «En pausa» too, so both screens agree (proposed, no board). The staff file and the web already follow this rule.
+
+WhatsApp opens with this message written, and she can change it before sending: «Hola, soy Gilian Torres. Quiero consultar por una pausa más larga para mi plan.» It says nothing about her health. Today `studio-links.ts` opens WhatsApp with no text, so the message is new work in the app.
 
 ## 6. Taken as given (orchestrator)
 
@@ -157,7 +163,6 @@ WhatsApp opens with this message written, and she can change it before sending: 
 
 ## 7. Details that appeared while drawing
 
-- With one studio number «Escríbenos por WhatsApp» opens the chat. With one number per branch it opens El estudio (C29b), where she chooses.
 - The review step shows only the rows that apply, always in this order: end of the plan, next plan, normal pause, founder's benefit, returned classes, cancelled bookings, waitlists, notice. Each change shows the same rows.
 - The note can be edited in «Cambiar pausa». A change of the note alone sends nothing; any change of dates does.
 - For a pause granted before 60 days ago, the coordinator reads «Lo cambia la administradora» under the first day.
@@ -186,14 +191,14 @@ WhatsApp opens with this message written, and she can change it before sending: 
 
 The web uses the same rows and words as the app for the states of the app that have no board of their own there.
 
-Client phone: `C02w-inicio-en-pausa`, `C03w-reservar-en-pausa`, `C04w-detalle-en-pausa`, `C12z-mi-plan-en-pausa`, `C12z2-mi-plan-mas-tiempo-por-salud` (30-day plan), `C12w-mi-plan-ya-uso-su-pausa`, `C12x-pausar-plan-mas-tiempo-por-salud`, `C12y-pausar-plan-bloqueado-escribenos`, `C19q-notificaciones-pausa`, `C19r-notificaciones-pausa-terminada`. Tablet: `02Tr-inicio-en-pausa`, `03Tq-reservar-en-pausa`, `12Tw-mi-plan-en-pausa`, `12Tx-mi-plan-mas-tiempo-por-salud`, `12Tx2-mi-plan-30-dias-mas-tiempo-por-salud`, `12Ty-pausar-plan-mas-tiempo-por-salud`, `19Tq` and `19Tr` notices.
+Client phone: `C02w-inicio-en-pausa`, `C03w-reservar-en-pausa`, `C04w-detalle-en-pausa`, `C12z-mi-plan-en-pausa`, `C19q-notificaciones-pausa`, `C19r-notificaciones-pausa-terminada`. Tablet: `02Tr-inicio-en-pausa`, `03Tq-reservar-en-pausa`, `12Tw-mi-plan-en-pausa`, `19Tq` and `19Tr` notices. Changed: `C28`, `28T` (the rule and the line) and `C12e` (the label).
 
-The new boards win over the older ones where they differ: every file with a plan gets the entry of E-C17 or E-C17a, Pausar plan is C12x or C12y, and Mi plan without the normal pause is C12z2 or C12w.
+The new boards win over the older ones where they differ: every file with a plan gets the entry of E-C17 or E-C17a.
 
 ## Sizes
 
 - **Staff phone**: every screen. **Staff tablet**: the main step of each flow has a board. The other states put the phone's content in the same right panel, and a sheet becomes the centred dialog of E-C18bT and E-C23T. **Landscape and Android tablet**: E-C19 and E-C20; the rest only gets wider.
-- **Client tablet**: Mi plan in the three frames; Inicio, Reservar, Pausar plan and the notices upright.
+- **Client tablet**: Mi plan in the three frames; Inicio, Reservar and the notices upright.
 - **No new drawing needed**: the class detail on the client tablet already has a paused state (04Tk4). Only its date changes.
 - **Web**: laptop and phone for every state.
 - **Instructor and nutritionist**: nothing changes in any size.

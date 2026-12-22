@@ -74,11 +74,17 @@ const iconos = (html, file) => html.replace(/(<svg[^>]*>)([\s\S]*?)(<\/svg>)/g, 
 // 346, the owner's last words (2026-12-22): the five sentences that were unclear, the clock of a payment that waits, and no label in the card of
 // «Mi plan» for an observed payment: «Trimestral 36 clases» needs 214 of its 318 points and «Por regularizar» 142, so they never share a line.
 const FRASES = [
+  [/^client\/(phone\/C28|tablet\/28T)-/, [[/^Hasta 15 días: tu plan se alarga\.$/, 'En planes de 90 días, hasta 15 días. Tu plan se alarga.']]],
   [/^client\/phone\/C12f/, [[/^Pedir otra pausa$/, 'Volver a pedir una pausa']]],
   [/^staff\/phone\/E-D09a/, [[/recházala y pide una desde mañana/, 'recházala y dile que pida otra desde mañana']]],
   [/^staff\/phone\/E-R06a/, [[/^Tu plan está en pausa/, 'Su plan está en pausa']]],
 ];
-const piezas = (html, file) => (/^client\/phone\/C12s/.test(file) ? html.replace(/<span style="[^"]*" data-c="etiqueta"><span[^>]*>En pausa<\/span><\/span>/, '')
+// 347, case 28 (owner, 2026-12-22): the way to ask for a longer pause is one line under the pause rule of C28, with a text link of 44 points to touch.
+const MAS = '<span style="font-family:\'Fira Sans\',sans-serif;font-size:14px;font-weight:400;line-height:1.4" data-c="mas-tiempo">¿Necesitas más tiempo por salud? <a style="display:inline-flex;align-items:center;min-height:44px;margin:-12px 0;color:#93615D;font-weight:600;text-decoration:none" href="#" data-c="enlace">Escríbenos</a></span>';
+const REGLA = /(<span[^>]*>Hasta 15 días: tu plan se alarga\.<\/span>)/;
+const piezas = (html, file) => (/^client\/(phone\/C28|tablet\/28T)-/.test(file) ? html.replace(REGLA, `$1${MAS}`)
+  : /^client\/phone\/C12e/.test(file) ? html.replace(/>Activo</, '>En pausa<') // «Activo» until the first day of a pause, «En pausa» while it runs
+  : /^client\/phone\/C12s/.test(file) ? html.replace(/<span style="[^"]*" data-c="etiqueta"><span[^>]*>En pausa<\/span><\/span>/, '')
   : /^staff\/phone\/E-D02d/.test(file) ? html.replace('stroke-width="2.2" stroke-linecap="round" aria-hidden="true" style="flex-shrink:0;margin-top:2px"><path d="M9 6v12M15 6v12"/>', 'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;margin-top:2px"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>') : html);
 
 const cambiar = (text, file) => {
