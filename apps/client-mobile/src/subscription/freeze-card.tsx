@@ -42,7 +42,7 @@ export function freezeCardState(freeze: ClientFreezeDto, today: string): CardSta
 
 /**
  * Walkthrough findings 51 and 53 (follow-up 259 A, Rosa Emma C12c–f): the
- * Freeze as a white card with its icon on a 50 disc, with its state, dates, days and plan end, instead of a loose line.
+ * Freeze between lines with its icon on a disc, its state, dates, days and plan end.
  * A request in review can be withdrawn (owner, 2026-11-08).
  */
 export function FreezeCard({
@@ -154,7 +154,7 @@ export function FreezeCard({
           <Chevron direction={open ? "down" : "right"} size={18} strokeWidth={1.7} tone="muted" />
         </Pressable>
         {open ? (
-          <View style={styles.detail}>
+          <View>
             {content.rows.map(([label, value]) => (
               <View key={label} style={[styles.row, styles.rowRule]}>
                 <Text style={styles.rowLabel} variant="cuerpo">
@@ -207,8 +207,9 @@ export function FreezeCard({
 const styles = StyleSheet.create({
   block: { gap: spacing.md },
   card: { ...surfaces.card, overflow: "hidden" },
-  detail: { borderTopColor: colors.hairline, borderTopWidth: 1 },
   detailNote: {
+    borderTopColor: colors.hairline,
+    borderTopWidth: 1,
     paddingBottom: spacing.md,
     paddingTop: spacing.smLg,
   },
@@ -231,7 +232,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.smLg,
   },
   rowLabel: { flex: 1 },
-  rowRule: { borderBottomColor: colors.hairline, borderBottomWidth: 1 },
+  rowRule: { borderTopColor: colors.hairline, borderTopWidth: 1 },
   rowValue: { flexShrink: 1, textAlign: "right" },
   summary: {
     alignItems: "center",
