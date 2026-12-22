@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { Glyph, type GlyphName } from "./glyph";
 import { NoticeRow } from "./notice-row";
 import { ScreenHeader } from "./screen-header";
+import { FadeScrollView } from "./scroll-fade";
 import { TabletColumn, useWideScreen } from "./tablet-layout";
 import { Text } from "./text";
 import { colors, shadows, spacing, surfaces } from "./tokens";
@@ -70,7 +71,7 @@ export function StatusLayout({
           {title}
         </Text>
       </ScreenHeader>
-      <ScrollView contentContainerStyle={styles.content} style={styles.scroll}>
+      <FadeScrollView contentContainerStyle={styles.content} style={styles.scroll}>
         {/* 11T: the result in a centred 480 pt column. */}
         <TabletColumn gap={spacing.md} width={480}>
           {note === undefined ? null : (
@@ -86,7 +87,7 @@ export function StatusLayout({
             {actions}
           </View>
         </TabletColumn>
-      </ScrollView>
+      </FadeScrollView>
     </>
   );
 }
@@ -103,13 +104,12 @@ const styles = StyleSheet.create({
     marginTop: spacing.sm,
     width: 56,
   },
-  noteCard: { ...surfaces.card, paddingHorizontal: spacing.lg, paddingVertical: spacing.mdLg },
+  noteCard: { ...surfaces.card, paddingVertical: spacing.mdLg },
   // Kit `resultado` (C01k): left-aligned, 18/18/20, gap 10, the disc first.
   resultCard: {
     alignItems: "flex-start",
     gap: spacing.smLg,
     paddingBottom: spacing.xlSm,
-    paddingHorizontal: spacing.lgXl,
     paddingTop: spacing.lgXl,
   },
   resultDisc: { backgroundColor: colors.secondaryTint, marginTop: 0 },

@@ -128,7 +128,7 @@ export function ListRow({
         {detail === undefined ? null : <Text variant="secundario">{detail}</Text>}
       </View>
       {state === undefined ? null : <StatePill tone={stateTone}>{state}</StatePill>}
-      {onPress === undefined ? null : <Chevron size={16} testID="list-row-chevron" />}
+      {onPress === undefined ? null : <Chevron flush size={16} testID="list-row-chevron" />}
     </>
   );
   if (onPress === undefined) {
@@ -227,7 +227,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: spacing.smLg,
     minHeight: 48,
-    paddingHorizontal: spacing.md,
     paddingVertical: spacing.smLg,
   },
   texts: { flex: 1, gap: 1, minWidth: 0 },

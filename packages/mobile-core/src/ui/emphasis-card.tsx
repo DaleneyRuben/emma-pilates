@@ -112,6 +112,6 @@ export function OnEmphasisButton({ icon, label, onPress, testID }: Action) {
 const styles = StyleSheet.create({
   card: { ...surfaces.emphasis, gap: spacing.sm, padding: spacing.xlSm },
   // The hero's gradient is an image over its colour: clear it, or it paints over the white.
-  cardInPanel: { ...surfaces.card, experimental_backgroundImage: [] },
+  cardInPanel: { ...surfaces.card, paddingHorizontal: 0, experimental_backgroundImage: [] },
   withAction: { gap: spacing.md },
 });

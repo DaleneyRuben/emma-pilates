@@ -16,7 +16,7 @@ import { colors, spacing, surfaces } from "../ui/tokens";
  */
 export function SessionCard({
   accessibilityLabel,
-  footerEnd = <Chevron />,
+  footerEnd = <Chevron flush />,
   onPress,
   selected,
   tag,
@@ -68,7 +68,7 @@ export function SessionCard({
 }
 
 const styles = StyleSheet.create({
-  card: { ...surfaces.card, gap: spacing.md, padding: spacing.lgXl },
+  card: { ...surfaces.card, gap: spacing.md, paddingVertical: spacing.lgXl },
   cardSelected: { borderColor: colors.primary, borderWidth: 2 },
   header: {
     alignItems: "flex-start",

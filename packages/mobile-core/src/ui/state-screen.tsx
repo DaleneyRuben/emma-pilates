@@ -91,6 +91,11 @@ export function StateScreen({
         layout === "result" && styles.result,
         layout === "result" && tightResult && styles.resultTight,
         layout === "prompt" && styles.prompt,
+        // Its button is as wide as the screen's content (344u).
+        primaryAction !== undefined && styles.flush,
+        primaryAction !== undefined &&
+          (layout === "prompt" || layout === "result") &&
+          styles.controls,
       ]}
       testID={wrapped ? undefined : testID}
     >
@@ -137,7 +142,7 @@ export function StateScreen({
   );
   if (layout === "card") {
     return (
-      <View style={styles.card} testID={testID}>
+      <View style={primaryAction === undefined ? styles.card : surfaces.controls} testID={testID}>
         {block}
       </View>
     );
@@ -182,8 +187,9 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.xl,
   },
   // Kit `tarjeta` around the empty block (S21, boards E-I04, C12a: 0 16 8).
-  card: { ...surfaces.card, paddingBottom: spacing.sm, paddingHorizontal: spacing.lg },
+  card: { ...surfaces.card, paddingBottom: spacing.sm },
   centred: { flex: 1 },
+  controls: { ...surfaces.controls, borderBottomWidth: 0, borderTopWidth: 0, paddingBottom: 0 },
   centredText: { textAlign: "center" },
   disc: { ...shadows.card, backgroundColor: colors.card },
   discBox: { alignItems: "center", justifyContent: "center" },
@@ -203,7 +209,7 @@ const styles = StyleSheet.create({
     ...surfaces.card,
     alignSelf: "stretch",
     gap: spacing.md,
-    paddingHorizontal: spacing.xl,
+    paddingHorizontal: 0,
     paddingVertical: spacing.xlLg + 2,
   },
   promptDisc: {
@@ -216,7 +222,7 @@ const styles = StyleSheet.create({
     ...surfaces.card,
     alignSelf: "stretch",
     paddingBottom: spacing.xlSm,
-    paddingHorizontal: spacing.lgXl,
+    paddingHorizontal: 0,
     paddingTop: spacing.xl,
   },
   resultDisc: { backgroundColor: colors.secondaryTint },

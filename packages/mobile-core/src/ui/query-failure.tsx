@@ -59,7 +59,6 @@ const styles = StyleSheet.create({
   block: {
     alignItems: "center",
     gap: spacing.smLg,
-    paddingHorizontal: spacing.sm,
     paddingVertical: spacing.xl,
   },
   disc: {
@@ -71,7 +70,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     width: 64,
   },
-  card: { ...surfaces.card, paddingHorizontal: spacing.lgXl, paddingVertical: 20 },
+  card: surfaces.controls,
   inCard: { paddingBottom: 2, paddingTop: 6 },
   label: { textAlign: "center" },
   sectionAction: { alignSelf: "stretch" },

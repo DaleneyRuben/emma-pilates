@@ -190,8 +190,17 @@ const flatCard = {
 } as const;
 
 export const surfaces = {
+  /**
+   * Rows, facts or a text between two lines. They start and end with the
+   * lines (344u): no side padding, and a row's arrow is `flush`.
+   */
   card: flatCard,
   flatCard,
+  /**
+   * A block with a full-width button, a field or options (344u): no lines and
+   * no side padding, so its controls are as wide as the content above them.
+   */
+  controls: { backgroundColor: "transparent", paddingTop: 6 },
   /** A card inside a floating sheet, and the plan summary card (344p #1): an outlined white box. */
   outlined: {
     backgroundColor: white,
@@ -209,6 +218,16 @@ export const surfaces = {
     borderWidth: 1,
   },
 } as const;
+
+/**
+ * A block between lines right under another one, `gap` points away (344u):
+ * the line over it is the other one's, so the two never almost touch.
+ */
+export const joinedCard = (gap: number = spacing.smLg) =>
+  ({ borderTopWidth: 0, marginTop: -gap }) as const;
+
+/** A block between lines right under a closed card, whose border is the line (344u). */
+export const underCard = { borderTopWidth: 0 } as const;
 
 /** A line drawing on a rose card: cacao, never white (owner decisions 344l and 344n). */
 export const figureOnRose = { opacity: 0.9, tintColor: colors.onEmphasis } as const;

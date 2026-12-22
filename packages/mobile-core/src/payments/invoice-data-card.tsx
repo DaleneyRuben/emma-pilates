@@ -175,7 +175,7 @@ export function InvoiceDataFields({
 }
 
 const styles = StyleSheet.create({
-  card: { ...surfaces.flatCard, gap: spacing.mdLg, padding: spacing.xlSm },
+  card: { ...surfaces.controls, gap: spacing.mdLg },
   fields: { gap: spacing.md },
   pill: {
     alignItems: "center",
@@ -188,5 +188,5 @@ const styles = StyleSheet.create({
   },
   pillSelected: { backgroundColor: colors.primary, borderColor: colors.primary },
   pills: { flexDirection: "row", gap: spacing.sm },
-  raised: { ...surfaces.card, gap: spacing.md, padding: spacing.lg },
+  raised: { ...surfaces.controls, gap: spacing.md },
 });

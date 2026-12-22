@@ -274,7 +274,7 @@ export function ClassRow({
         ))}
       {/* The chosen row needs no way in: its panel already shows it (H01T). */}
       {onPress === undefined || selected ? null : (
-        <Chevron size={16} strokeWidth={1.5} tone="muted" />
+        <Chevron flush={!tile} size={16} strokeWidth={1.5} tone="muted" />
       )}
     </>
   );
@@ -361,7 +361,11 @@ const styles = StyleSheet.create({
     outlineWidth: 3,
   },
   // Rule 32: the chosen row is filled rosa profundo.
-  selected: { backgroundColor: colors.primary, borderRadius: radii.chosenRow },
+  selected: {
+    backgroundColor: colors.primary,
+    borderRadius: radii.chosenRow,
+    paddingHorizontal: spacing.lg,
+  },
   heroDetail: { alignItems: "center", flexDirection: "row", gap: spacing.smd },
   // Tester Android A1: a shrink-only line is measured one line tall on Android
   // and the hidden overflow clipped «reservas»; filling the row it wraps.
@@ -390,9 +394,8 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: spacing.smLg,
     minHeight: 58,
-    paddingHorizontal: spacing.md,
     paddingVertical: spacing.smLg,
   },
   standalone: { ...surfaces.card },
-  tile: { ...surfaces.outlined },
+  tile: { ...surfaces.outlined, paddingHorizontal: spacing.md },
 });
