@@ -1,11 +1,19 @@
-import { fireEvent, waitFor } from "@testing-library/react-native";
+import { act, fireEvent, waitFor } from "@testing-library/react-native";
 import { Dimensions } from "react-native";
 
 import { jsonResponse } from "../test-support";
-import { grantPreview } from "./health-pause-fixtures";
-import { openPauseForm, pausesPath, pickDay, useBoardDay } from "./health-pause-test-support";
+import { grantPreview, noPauses } from "./health-pause-fixtures";
+import {
+  andreaOverview,
+  openPauseForm,
+  pausesPath,
+  pickDay,
+  useBoardDay,
+} from "./health-pause-test-support";
 
 jest.setTimeout(30_000);
+
+const carolina = { ...andreaOverview.client, id: "client-carolina", name: "Carolina Andrade" };
 
 // E-C18T to E-C20T: every step stays in the panel beside the search.
 describe("Pausa por salud on a tablet", () => {
@@ -43,5 +51,31 @@ describe("Pausa por salud on a tablet", () => {
     await waitFor(() => expect(screen.getByText("Le avisamos a Andrea.")).toBeOnTheScreen());
     expect(screen.getByTestId("client-overview-rows")).toBeOnTheScreen();
     expect(screen.getByTestId("client-search-panel")).toBeOnTheScreen();
+  });
+
+  it("stays on another Client's file when a pause is saved after leaving", async () => {
+    let answer: (response: Response) => void = () => undefined;
+    const { screen } = await openPauseForm("coordinator", {
+      "/api/v1/assistant/clients?query=and": () => jsonResponse([andreaOverview.client, carolina]),
+      "/api/v1/assistant/clients/client-carolina": () =>
+        jsonResponse({ ...andreaOverview, client: carolina }),
+      "/api/v1/administrator/clients/client-carolina/contacts": () => jsonResponse({ items: [] }),
+      "/api/v1/administrator/clients/client-carolina/health-pauses": () => jsonResponse(noPauses),
+      [`${pausesPath}/preview`]: () => jsonResponse(grantPreview),
+      [`POST ${pausesPath}`]: () =>
+        new Promise<Response>((resolve) => {
+          answer = resolve;
+        }),
+    });
+    await pickDay(screen, /Primer día en pausa/, "mar 17 de noviembre");
+    await pickDay(screen, /Último día en pausa/, "dom 20 de diciembre", 1);
+    await fireEvent.press(screen.getByRole("button", { name: "Continuar" }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Dar la pausa" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Ver clienta Carolina Andrade" }));
+    await waitFor(() => expect(screen.getByTestId("client-overview-rows")).toBeOnTheScreen());
+    await act(async () => answer(jsonResponse({ id: "pause-1" }, 201)));
+
+    expect(screen.getByRole("header", { name: "Carolina Andrade" })).toBeOnTheScreen();
+    expect(screen.queryByText("Le avisamos a Andrea.")).toBeNull();
   });
 });

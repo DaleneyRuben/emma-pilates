@@ -23,15 +23,19 @@ const healthRow: FreezeReviewDto = {
   decidedByName: "Ana Méndez",
 };
 
-async function openPausas() {
+async function openPausas(decided = () => [healthRow, approvedFreeze], onEnd = () => {}) {
   const fetcher = pauseFetcher("administrator", {
     "/api/v1/administrator/payments/pending": () => jsonResponse([]),
     "/api/v1/administrator/freezes": () => jsonResponse([]),
-    "/api/v1/administrator/freezes/decided": () => jsonResponse([healthRow, approvedFreeze]),
+    "/api/v1/administrator/freezes/decided": () => jsonResponse(decided()),
     [pausesPath]: () => jsonResponse(pausesOf([activePause])),
     [`${own}/preview`]: () =>
       jsonResponse({ ...grantPreview, action: "end", cancelledBookings: [], returnedClasses: [] }),
-    [`POST ${own}/end`]: () => jsonResponse({ id: "pause-1" }),
+    [`POST ${own}/end`]: () => {
+      onEnd();
+      return jsonResponse({ id: "pause-1" });
+    },
+    [`/api/v1/administrator/freezes/${approvedFreeze.id}`]: () => jsonResponse(approvedFreeze),
   });
   const screen = await render(<App runtime={createStaffRuntime(fetcher, "administrator")} />);
   await fireEvent.press(await screen.findByRole("button", { name: /^Pausas/ }));
@@ -64,6 +68,29 @@ describe("Pausas with one for health", () => {
 
     expect(await screen.findByTestId("health-pause-facts")).toBeOnTheScreen();
     expect(screen.getByRole("header", { name: "Pausas" })).toBeOnTheScreen();
+    jest.restoreAllMocks();
+  });
+
+  it("shows the next one on a tablet once a pause is removed", async () => {
+    jest
+      .spyOn(Dimensions, "get")
+      .mockReturnValue({ width: 1024, height: 1366, scale: 2, fontScale: 1 });
+    let removed = false;
+    const screen = await openPausas(
+      () => (removed ? [approvedFreeze] : [healthRow, approvedFreeze]),
+      () => {
+        removed = true;
+      },
+    );
+    await fireEvent.press(await screen.findByRole("button", { name: "Terminar pausa" }));
+    const sheet = within(await screen.findByTestId("health-pause-end"));
+    await fireEvent.press(sheet.getByRole("button", { name: "Terminar pausa" }));
+
+    await waitFor(() =>
+      expect(screen.queryByRole("button", { name: "Ver la pausa de Andrea Rocha" })).toBeNull(),
+    );
+    expect(await screen.findByText(/^Aprobada por Paola Mendoza/)).toBeOnTheScreen();
+    expect(screen.queryByText("No pudimos cargar la pausa.")).toBeNull();
     jest.restoreAllMocks();
   });
 });

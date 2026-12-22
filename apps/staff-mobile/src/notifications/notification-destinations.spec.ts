@@ -34,7 +34,7 @@ describe("staffNotificationDestination", () => {
   it("opens the named Client for the Assistant", () => {
     expect(staffNotificationDestination("assistant", "client", clientId)).toEqual([
       "ClientsTab",
-      { screen: "ClientOverview", params: { clientId } },
+      { screen: "ClientOverview", params: { clientId }, initial: false },
     ]);
   });
 
@@ -42,7 +42,7 @@ describe("staffNotificationDestination", () => {
   it("opens the paused Client's file for the Administrator", () => {
     expect(
       staffNotificationDestination("administrator", "client", clientId, "client_plan_pause"),
-    ).toEqual(["ClientsTab", { screen: "ClientOverview", params: { clientId } }]);
+    ).toEqual(["ClientsTab", { screen: "ClientOverview", params: { clientId }, initial: false }]);
   });
 
   it("opens nothing for an Assistant notice that names no Client", () => {

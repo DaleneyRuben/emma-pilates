@@ -213,4 +213,79 @@ describe("a health pause already given", () => {
       ),
     ).toBeOnTheScreen();
   });
+
+  // Another person changed it meanwhile: her form never sends old values as the new version.
+  it("starts from what is saved when someone else changed it", async () => {
+    let saved: HealthPauseDto = { ...activePause, version: 1 };
+    const { fetcher, screen } = await openDetail(
+      "coordinator",
+      {},
+      {
+        [pausesPath]: () => jsonResponse(pausesOf([saved])),
+        [`${own}/preview`]: () => jsonResponse({ ...endPreview, action: "change" }),
+        [`PUT ${own}`]: () => jsonResponse({ id: "pause-1" }),
+      },
+    );
+    await screen.findByRole("button", { name: "Cambiar pausa" });
+    saved = { ...saved, endsOn: "2026-12-27", note: "Tres semanas más.", version: 2 };
+    await fireEvent.press(screen.getByRole("button", { name: "Cambiar pausa" }));
+    await waitFor(() =>
+      expect(screen.getByLabelText("Nota (opcional)")).toHaveDisplayValue("Tres semanas más."),
+    );
+    await fireEvent.press(screen.getByRole("button", { name: "Continuar" }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Guardar cambios" }));
+
+    await waitFor(() =>
+      expect(bodiesTo(fetcher, "PUT", own)).toEqual([
+        {
+          endsOn: "2026-12-27",
+          note: "Tres semanas más.",
+          startsOn: activePause.startsOn,
+          version: 2,
+        },
+      ]),
+    );
+  });
+
+  it("closes the sheet when what it said no longer holds", async () => {
+    const changed = "Esta pausa cambió. Mírala de nuevo.";
+    const { screen } = await openDetail(
+      "coordinator",
+      {},
+      {
+        [`${own}/preview`]: () => jsonResponse(endPreview),
+        [`POST ${own}/end`]: () =>
+          jsonResponse({ code: "health_pause_changed", detail: changed }, 409),
+      },
+    );
+    await fireEvent.press(await screen.findByRole("button", { name: "Terminar pausa" }));
+    const sheet = within(await screen.findByTestId("health-pause-end"));
+    await fireEvent.press(sheet.getByRole("button", { name: "Terminar pausa" }));
+
+    expect(await screen.findByText(changed)).toBeOnTheScreen();
+    expect(screen.queryByTestId("health-pause-end")).toBeNull();
+  });
+
+  it("keeps what she wrote when reading the pause again fails", async () => {
+    let status = 200;
+    const { screen } = await openDetail(
+      "coordinator",
+      {},
+      {
+        [pausesPath]: () =>
+          status === 200 ? jsonResponse(pausesOf([activePause])) : jsonResponse({}, status),
+        [`${own}/preview`]: () => jsonResponse({ ...endPreview, action: "change" }),
+        [`PUT ${own}`]: () => jsonResponse({}, 500),
+      },
+    );
+    await fireEvent.press(await screen.findByRole("button", { name: "Cambiar pausa" }));
+    await fireEvent.changeText(await screen.findByLabelText("Nota (opcional)"), "Otra nota.");
+    await fireEvent.press(screen.getByRole("button", { name: "Continuar" }));
+    status = 500;
+    await fireEvent.press(await screen.findByRole("button", { name: "Guardar cambios" }));
+    expect(await screen.findByText("No pudimos guardar la pausa.")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("button", { name: "Volver a Pausa por salud" }));
+
+    expect(await screen.findByLabelText("Nota (opcional)")).toHaveDisplayValue("Otra nota.");
+  });
 });

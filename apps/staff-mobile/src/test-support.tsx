@@ -9,7 +9,7 @@ export function jsonResponse(body: unknown, status = 200): Response {
   });
 }
 
-type Route = (init?: RequestInit) => Response;
+type Route = (init?: RequestInit) => Response | Promise<Response>;
 
 // The Studio Settings in force today (BKM-004), answered unless a spec routes
 // `/api/v1/studio-rules` itself.
