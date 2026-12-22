@@ -10,6 +10,10 @@ import {
   remindExpiringSubscriptions,
 } from './remind-expiring-subscriptions';
 
+const forNewEnd = <Candidate extends { endsOn: Date }>(
+  candidate: Candidate,
+) => ({ ...candidate, movedEndsOn: candidate.endsOn });
+
 export const createSubscriptionReminderJob = (
   prisma: PrismaClient,
   now: () => Date = () => new Date(),
@@ -44,10 +48,10 @@ export const createSubscriptionReminderJob = (
                   select: { id: true },
                   take: 1,
                 },
-                // An approved Freeze that moved what comes after its plan.
                 freezes: {
-                  where: { deletedAt: null, moves: { some: {} } },
-                  select: { id: true },
+                  where: { deletedAt: null, state: 'APPROVED' },
+                  orderBy: { decidedAt: 'desc' },
+                  select: { decidedAt: true },
                   take: 1,
                 },
                 subscriptions: {
@@ -72,9 +76,10 @@ export const createSubscriptionReminderJob = (
                 {
                   id: subscription.id,
                   accountId: subscription.client.account.id,
+                  endsOn: subscription.endsOn,
+                  frozenAt: subscription.client.freezes[0]?.decidedAt ?? null,
                   movedEndsOn:
-                    subscription.client.healthPauses.length === 0 &&
-                    subscription.client.freezes.length === 0
+                    subscription.client.healthPauses.length === 0
                       ? null
                       : subscription.endsOn,
                 },
@@ -87,18 +92,32 @@ export const createSubscriptionReminderJob = (
             type: 'subscription_expiring',
             deletedAt: null,
             businessEventKey: {
-              in: candidates.map(expiryReminderKey),
+              in: candidates.flatMap((candidate) => [
+                expiryReminderKey(candidate),
+                expiryReminderKey(forNewEnd(candidate)),
+              ]),
             },
           },
-          select: { businessEventKey: true },
+          select: { businessEventKey: true, createdAt: true },
         });
-        const sent = new Set(
-          alreadySent.map((notification) => notification.businessEventKey),
+        const sentAt = new Map(
+          alreadySent.map((notice) => [
+            notice.businessEventKey,
+            notice.createdAt,
+          ]),
         );
 
-        return candidates.filter(
-          (candidate) => !sent.has(expiryReminderKey(candidate)),
-        );
+        return candidates
+          .map((candidate) => {
+            // Reminded of an end that a Freeze approved later moved.
+            const reminded = sentAt.get(expiryReminderKey(candidate));
+            return reminded !== undefined &&
+              candidate.frozenAt !== null &&
+              candidate.frozenAt > reminded
+              ? forNewEnd(candidate)
+              : candidate;
+          })
+          .filter((candidate) => !sentAt.has(expiryReminderKey(candidate)));
       },
       // The push is queued in the same transaction as the inbox entry.
       record: (notification) =>

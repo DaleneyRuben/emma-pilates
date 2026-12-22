@@ -1,5 +1,5 @@
 import { addCivilDays } from '../../time/bolivia-time';
-import { movedByFreezes, movePlans } from './later-plans';
+import { movedByFreezes, movePlans, renewalWindowDays } from './later-plans';
 import type {
   HealthPauseDates,
   HealthPauseFacts,
@@ -54,14 +54,23 @@ export const withoutHealthPause = (
       moved: movedByFreezes(facts.freezeMoves, gone),
     },
   );
+  // The latest start its confirmation accepts. There is no earliest one here:
+  // a renewal may start before the plan ends when no class was left.
+  const latestStart = addCivilDays(
+    later.plans.at(-1)?.endsOn ?? paused.endsOn,
+    renewalWindowDays,
+  );
   return {
     planDates: new Map<string, HealthPauseDates>([
       ...plans.map((plan) => [plan.id, plan] as const),
       ...later.plans.map((plan) => [plan.id, plan] as const),
     ]),
-    sales: facts.sales.map((sale) => ({
-      ...sale,
-      startsOn: addCivilDays(sale.startsOn, later.saleFollows(sale.id)),
-    })),
+    sales: facts.sales.map((sale) => {
+      const startsOn = addCivilDays(sale.startsOn, later.saleFollows(sale.id));
+      return {
+        ...sale,
+        startsOn: startsOn > latestStart ? latestStart : startsOn,
+      };
+    }),
   };
 };

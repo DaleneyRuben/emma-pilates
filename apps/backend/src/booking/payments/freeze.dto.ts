@@ -88,6 +88,20 @@ export class FreezeWithdrawalDto {
   state!: 'withdrawn';
 }
 
+export class FreezeCancelledBookingDto {
+  @ApiProperty({ format: 'uuid' })
+  bookingId!: string;
+
+  @ApiProperty({ format: 'date-time' })
+  startsAt!: string;
+
+  @ApiProperty()
+  classTypeName!: string;
+
+  @ApiProperty()
+  branchName!: string;
+}
+
 export class FreezeReviewDto {
   @ApiProperty({ format: 'uuid' })
   id!: string;
@@ -166,6 +180,14 @@ export class FreezeReviewDto {
       'That start once this Freeze is approved. Travels with nextPlanStartsOn (1.7.0)',
   })
   nextPlanStartsOnAfter?: string;
+
+  @ApiPropertyOptional({
+    type: () => FreezeCancelledBookingDto,
+    isArray: true,
+    description:
+      'Every booking the approval cancels, on the paused days or in the next plan before its new start, soonest first; each class comes back to her plan. Only while the request is to decide; empty when it cancels none (1.7.0)',
+  })
+  cancelledBookings?: FreezeCancelledBookingDto[];
 
   @ApiPropertyOptional({ type: String, format: 'date-time', nullable: true })
   decidedAt?: string | null;

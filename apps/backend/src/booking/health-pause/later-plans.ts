@@ -7,7 +7,7 @@ import type {
 
 const dayMilliseconds = 24 * 60 * 60 * 1_000;
 /** A next plan starts at most this long after the current one ends. */
-const renewalWindowDays = 28;
+export const renewalWindowDays = 28;
 
 export const daysFrom = (from: Date, until: Date): number =>
   Math.round((until.getTime() - from.getTime()) / dayMilliseconds);

@@ -178,7 +178,7 @@ export const paymentSelect = {
   rejectionReason: true,
   invoiceTaxId: true,
   invoiceName: true,
-  subscription: { select: { id: true } },
+  subscription: { select: { id: true, startsOn: true } },
   plan: { select: { hiddenAt: true } },
 } as const;
 
@@ -208,6 +208,14 @@ export const toIntentView = (row: IntentRow): PurchaseIntentView => ({
   startsOn: row.startsOn.toISOString().slice(0, 10),
 });
 
+/** A pause may have moved the plan since its sale was confirmed. */
+export const planStartOf = (
+  row: Pick<PaymentRow, 'state' | 'startsOn' | 'subscription'>,
+): Date =>
+  row.state === 'CONFIRMED' && row.subscription !== null
+    ? row.subscription.startsOn
+    : row.startsOn;
+
 export const toPaymentView = (row: PaymentRow): PaymentView => ({
   id: row.id,
   method: paymentMethods[row.method],
@@ -222,7 +230,7 @@ export const toPaymentView = (row: PaymentRow): PaymentView => ({
   discountCentavos: row.discountCentavos,
   discountReason: row.discountReason,
   amountDueCentavos: row.amountDueCentavos,
-  startsOn: row.startsOn.toISOString().slice(0, 10),
+  startsOn: planStartOf(row).toISOString().slice(0, 10),
   submittedAt: row.submittedAt,
   decidedAt: row.decidedAt,
   rejectionReason: row.rejectionReason,

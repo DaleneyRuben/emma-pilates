@@ -5,6 +5,7 @@ import type { AuditActor } from '../../system-identity/authentication/audit-acto
 import { addCivilDays, boliviaDate } from '../../time/bolivia-time';
 import { promoteWaitlistInTransaction } from '../commands/waitlist-promotion';
 import { returnClasses } from './apply-health-pause-classes';
+import { applyFreezeEffects } from './apply-health-pause-freezes';
 import { writePlanDates, writeSaleMoves } from './apply-health-pause-plans';
 import { planDatesAfter } from './decide-health-pause';
 import {
@@ -107,6 +108,15 @@ export const endHealthPausesOfVoidedPlan = async (
         ...(started ? { endsOn: yesterday } : { deletedAt: now }),
       },
     });
+    // One it had cut short has its days again: ending the Freeze comes next.
+    if (!started) {
+      await applyFreezeEffects(transaction, [], current, {
+        pauseId: id,
+        accountId: actor.accountId,
+        audit: actor,
+        now,
+      });
+    }
     await writePlanDates(transaction, loaded, planDates, now);
     await writeSaleMoves(transaction, loaded, sales, { pauseId: id, current });
     const uncovered = planHealthPauseRemoval({

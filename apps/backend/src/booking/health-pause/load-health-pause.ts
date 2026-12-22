@@ -9,8 +9,16 @@ import {
 import { addCivilDays } from '../../time/bolivia-time';
 import { netAllowanceClasses } from '../commands/net-allowance';
 import { daysToFollow, laterPaidPlans, movedByFreezes } from './later-plans';
-import { loadFreezeMoves } from './load-freeze-moves';
+import { loadFreezeMoves, soldWithoutLostFreezes } from './load-freeze-moves';
 import { loadHealthPauseClasses } from './load-health-pause-classes';
+import {
+  loadUnconfirmedSales,
+  saleId,
+  saleKey,
+  soldAtOf,
+  type SaleKey,
+  type UnconfirmedSale,
+} from './load-unconfirmed-sales';
 import type {
   HealthPauseFacts,
   HealthPauseFreeze,
@@ -29,8 +37,6 @@ import {
 
 type Transaction = Prisma.TransactionClient;
 
-export type SaleKey = { paymentId: string } | { purchaseIntentId: string };
-
 export type LoadedPlan = {
   /** As stored now, before anything is taken off. */
   startsOn: Date;
@@ -45,21 +51,11 @@ export type LoadedHealthPause = {
   sessionOf: ReadonlyMap<string, string>;
 };
 
-const saleKey = (payment: {
-  id: string;
-  purchaseIntentId: string | null;
-}): SaleKey =>
-  payment.purchaseIntentId === null
-    ? { paymentId: payment.id }
-    : { purchaseIntentId: payment.purchaseIntentId };
-
-export const saleId = (sale: SaleKey): string =>
-  'paymentId' in sale ? sale.paymentId : sale.purchaseIntentId;
-
 const loadPlans = async (
   transaction: Transaction,
   clientId: string,
   current: StoredHealthPause | null,
+  sales: readonly UnconfirmedSale[],
 ) => {
   const rows = await transaction.subscription.findMany({
     where: { clientId, endedByVoid: false },
@@ -79,6 +75,8 @@ const loadPlans = async (
         select: {
           id: true,
           purchaseIntentId: true,
+          createdAt: true,
+          purchaseIntent: { select: { createdAt: true } },
           method: true,
           observations: { where: { endedAt: null }, select: { id: true } },
         },
@@ -94,7 +92,7 @@ const loadPlans = async (
         .slice(index + 1)
         .some((later) => later.startsOn.getTime() === row.startsOn.getTime()),
   );
-  const freezeMoves = await loadFreezeMoves(
+  const moves = await loadFreezeMoves(
     transaction,
     clientId,
     new Map(
@@ -103,6 +101,15 @@ const loadPlans = async (
       ),
     ),
   );
+  const freezeMoves = [
+    ...moves,
+    ...soldWithoutLostFreezes(current, [
+      ...rows.flatMap(({ id, payment }) =>
+        payment === null ? [] : [{ id, soldAt: soldAtOf(payment) }],
+      ),
+      ...sales.map(({ sale, soldAt }) => ({ id: saleId(sale), soldAt })),
+    ]),
+  ];
   const kindOf = (row: (typeof rows)[number]): HealthPausePlan['kind'] => {
     if (row.guestPasses.length > 0) return 'guest_pass';
     return row.payment !== null && row.payment.method !== PaymentMethod.COURTESY
@@ -238,43 +245,10 @@ export const readSaleMoveDays = async (
 
 const loadSales = async (
   transaction: Transaction,
-  clientId: string,
-  now: Date,
+  sales: readonly UnconfirmedSale[],
   current: StoredHealthPause | null,
   followed: (id: string) => number,
 ): Promise<{ sales: HealthPauseSale[]; saleStarts: Map<string, Date> }> => {
-  const [payments, intents] = await Promise.all([
-    transaction.payment.findMany({
-      where: { clientId, state: PaymentState.PENDING, kind: 'PLAN' },
-      select: {
-        id: true,
-        purchaseIntentId: true,
-        startsOn: true,
-        createdAt: true,
-        purchaseIntent: { select: { createdAt: true } },
-      },
-    }),
-    transaction.purchaseIntent.findMany({
-      where: {
-        clientId,
-        state: PurchaseIntentState.OPEN,
-        expiresAt: { gt: now },
-      },
-      select: { id: true, startsOn: true, createdAt: true },
-    }),
-  ]);
-  const sales = [
-    ...payments.map((payment) => ({
-      startsOn: payment.startsOn,
-      soldAt: payment.purchaseIntent?.createdAt ?? payment.createdAt,
-      sale: saleKey(payment),
-    })),
-    ...intents.map((intent) => ({
-      startsOn: intent.startsOn,
-      soldAt: intent.createdAt,
-      sale: { purchaseIntentId: intent.id },
-    })),
-  ];
   // One sold before the pause goes back what it was moved; one sold since was
   // given its start with the paused days already in.
   const movedBy = (sale: SaleKey, soldAt: Date): number => {
@@ -314,10 +288,12 @@ export const loadHealthPauseFacts = async (
   },
 ): Promise<LoadedHealthPause> => {
   const { clientId, current, now } = input;
+  const unconfirmed = await loadUnconfirmedSales(transaction, clientId, now);
   const { plans, stored, freezeMoves, saleFollowed } = await loadPlans(
     transaction,
     clientId,
     current,
+    unconfirmed,
   );
   const { freezes, decidedAt } = await loadFreezes(
     transaction,
@@ -340,8 +316,7 @@ export const loadHealthPauseFacts = async (
   });
   const { sales, saleStarts } = await loadSales(
     transaction,
-    clientId,
-    now,
+    unconfirmed,
     current,
     saleFollowed,
   );

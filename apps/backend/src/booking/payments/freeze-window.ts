@@ -57,6 +57,15 @@ export const loadQueuedRenewalStart = async (
     : new Date(Math.min(...starts.map((start) => start.getTime())));
 };
 
+/** Whether an Observation of its Payment holds the plan (ADR-0015). */
+export const isPlanHeld = async (
+  transaction: Transaction,
+  subscriptionId: string,
+): Promise<boolean> =>
+  (await transaction.paymentObservation.count({
+    where: { endedAt: null, payment: { subscription: { id: subscriptionId } } },
+  })) > 0;
+
 export const assertFreezeRequestAllowed = async (
   transaction: Transaction,
   input: {
@@ -73,12 +82,6 @@ export const assertFreezeRequestAllowed = async (
     today: Date;
   },
 ): Promise<{ frozenDays: number }> => {
-  const held = await transaction.paymentObservation.count({
-    where: {
-      endedAt: null,
-      payment: { subscription: { id: input.subscription.id } },
-    },
-  });
   // Booking ADR-0017: none is asked for until the health pause is over.
   const paused = await transaction.healthPause.count({
     where: {
@@ -97,7 +100,7 @@ export const assertFreezeRequestAllowed = async (
     endsOnRequest: parseFreezeCivilDate(input.endsOn),
     existingRequest: countedFreezeRequest(input.subscription.freezes),
     subscriptionStartsOn: input.subscription.startsOn,
-    held: held > 0,
+    held: await isPlanHeld(transaction, input.subscription.id),
   };
   const decision = decideFreezeRequest(facts);
   if (!decision.allowed || paused > 0) {

@@ -54,6 +54,7 @@ import {
   intentSelect,
   paymentMethods,
   paymentSelect,
+  planStartOf,
   toIntentView,
   toPaymentView,
   type CreditActivityEntry,
@@ -1481,7 +1482,7 @@ export function createPrismaPaymentCommands(
       ...evaluationStartsAtOf(row),
       nextPlan: await isNextPlanPayment(
         prisma,
-        { ...view, clientId: row.clientId, startsOn: row.startsOn, kind },
+        { ...view, clientId: row.clientId, startsOn: planStartOf(row), kind },
         dependencies.now(),
       ),
       // FIX-044: S12 shows whether she asked for an invoice, and in whose name.

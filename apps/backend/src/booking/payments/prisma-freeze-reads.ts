@@ -10,7 +10,7 @@ import {
   listHealthPauseReviews,
   readHealthPauseReview,
 } from '../health-pause/health-pause-freeze-list';
-import { readNextPlanStart, type NextPlanStart } from './freeze-moves';
+import { readFreezeEffects, type FreezeEffects } from './freeze-moves';
 import { PaymentRuleError } from './payment-errors';
 
 const reviewSelect = {
@@ -44,14 +44,14 @@ const frozenDays = (startsOn: Date, endsOn: Date) =>
 type DecisionEnds = {
   planEndsOn?: string;
   planEndsOnAfter?: string;
-} & NextPlanStart;
+} & FreezeEffects;
 
 const isCivilText = (value: unknown): value is string =>
   typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value);
 
 // The ends written into the decision's audit record (approve, refuse,
 // withdraw). Older decisions have none and fall back to the derivation.
-const loadDecisionEnds = async (
+export const loadDecisionEnds = async (
   prisma: PrismaClient,
   rows: readonly { state: FreezeState; auditRecordId: string | null }[],
 ): Promise<Map<string, DecisionEnds>> => {
@@ -147,6 +147,9 @@ const toReview = (
           nextPlanStartsOn: recorded.nextPlanStartsOn,
           nextPlanStartsOnAfter: recorded.nextPlanStartsOnAfter,
         }),
+    ...(recorded.cancelledBookings === undefined
+      ? {}
+      : { cancelledBookings: recorded.cancelledBookings }),
     decidedAt: row.decidedAt?.toISOString() ?? null,
     decidedByName,
     refusalReason: row.refusalReason,
@@ -171,7 +174,7 @@ export const createFreezeReads = (
     const reviews: ReturnType<typeof toReview>[] = [];
     for (const row of rows) {
       reviews.push(
-        toReview(row, await readNextPlanStart(prisma, row.id, now())),
+        toReview(row, await readFreezeEffects(prisma, row.id, now())),
       );
     }
     return reviews;
@@ -225,7 +228,7 @@ export const createFreezeReads = (
       );
     }
     if (row.state === FreezeState.REQUESTED) {
-      return toReview(row, await readNextPlanStart(prisma, row.id, now()));
+      return toReview(row, await readFreezeEffects(prisma, row.id, now()));
     }
     const ends = await loadDecisionEnds(prisma, [row]);
     return toReview(row, ends.get(row.auditRecordId ?? '') ?? {});

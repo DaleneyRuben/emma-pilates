@@ -83,6 +83,9 @@ export type ClientFreezeSummary = {
   state: 'requested' | 'approved' | 'refused' | 'withdrawn';
   startsOn: string;
   endsOn: string;
+  /** What its approval moved: her next plan's start, before and after. */
+  nextPlanStartsOn?: string;
+  nextPlanStartsOnAfter?: string;
 };
 
 /**
@@ -189,6 +192,19 @@ const renewalDeadline = async (
     .slice(0, 10);
 };
 
+// Something else may have moved, voided or started that plan since: then the
+// two dates of the approval no longer say what she has.
+const withNextPlanStillThere = (
+  freeze: ClientFreezeSummary | null,
+  queuedPlanStartsOn: string | null,
+): ClientFreezeSummary | null => {
+  if (freeze === null || freeze.nextPlanStartsOnAfter === queuedPlanStartsOn) {
+    return freeze;
+  }
+  const { id, state, startsOn, endsOn } = freeze;
+  return { id, state, startsOn, endsOn };
+};
+
 export const describeSubscription = async (
   clientId: string,
   dependencies: SubscriptionLookup,
@@ -225,7 +241,7 @@ export const describeSubscription = async (
         active.endsOn,
         dependencies,
       ),
-      freeze,
+      freeze: withNextPlanStillThere(freeze, queuedPlanStartsOn),
       // booking ADR-0010: a refused or withdrawn Freeze does not count; she
       // may ask again.
       // Booking ADR-0015: no Freeze while an Observation holds the Plan.

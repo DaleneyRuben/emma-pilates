@@ -2,32 +2,46 @@ import type { PrismaClient } from '../../generated/prisma/client';
 import { boliviaDate } from '../../time/bolivia-time';
 import { readLiveHealthPause } from '../health-pause/live-pauses';
 import { loadQueuedRenewalStart } from '../payments/freeze-window';
+import { loadDecisionEnds } from '../payments/prisma-freeze-reads';
 import { clientSubscriptionPauseReads } from './client-subscription-pause-reads';
 import { readInactiveInvite } from './prisma-inactive-invite';
 import type { ClientFreezeSummary } from './client-subscription';
 
 const civil = (date: Date) => date.toISOString().slice(0, 10);
 
-const readLatestFreeze = (
+const readLatestFreeze = async (
   prisma: PrismaClient,
   subscriptionId: string,
-): Promise<ClientFreezeSummary | null> =>
-  prisma.freeze
-    .findFirst({
-      where: { subscriptionId, deletedAt: null },
-      orderBy: { createdAt: 'desc' },
-      select: { id: true, state: true, startsOn: true, endsOn: true },
-    })
-    .then((row) =>
-      row === null
-        ? null
-        : {
-            id: row.id,
-            state: row.state.toLowerCase() as ClientFreezeSummary['state'],
-            startsOn: civil(row.startsOn),
-            endsOn: civil(row.endsOn),
-          },
-    );
+): Promise<ClientFreezeSummary | null> => {
+  const row = await prisma.freeze.findFirst({
+    where: { subscriptionId, deletedAt: null },
+    orderBy: { createdAt: 'desc' },
+    select: {
+      id: true,
+      state: true,
+      startsOn: true,
+      endsOn: true,
+      auditRecordId: true,
+    },
+  });
+  if (row === null) return null;
+  const recorded =
+    row.state === 'APPROVED'
+      ? (await loadDecisionEnds(prisma, [row])).get(row.auditRecordId ?? '')
+      : undefined;
+  return {
+    id: row.id,
+    state: row.state.toLowerCase() as ClientFreezeSummary['state'],
+    startsOn: civil(row.startsOn),
+    endsOn: civil(row.endsOn),
+    ...(recorded?.nextPlanStartsOn === undefined
+      ? {}
+      : {
+          nextPlanStartsOn: recorded.nextPlanStartsOn,
+          nextPlanStartsOnAfter: recorded.nextPlanStartsOnAfter,
+        }),
+  };
+};
 
 /**
  * Mi plan's Freeze facts (walkthrough finding 51): the latest Freeze of the
