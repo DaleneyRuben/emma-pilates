@@ -18,6 +18,7 @@ import {
   ApiParam,
   ApiProperty,
 } from '@nestjs/swagger';
+import { HealthPauseError } from '../health-pause/health-pause-errors';
 import { z } from 'zod';
 import { authenticatedPrincipalResolver } from '../../system-identity/authentication/authentication.controller';
 import {
@@ -118,7 +119,7 @@ export class VoidSaleController {
         ),
       );
     } catch (error) {
-      if (error instanceof VoidSaleError) {
+      if (error instanceof VoidSaleError || error instanceof HealthPauseError) {
         throw new HttpException(
           { code: error.code, detail: error.message },
           error.status,
