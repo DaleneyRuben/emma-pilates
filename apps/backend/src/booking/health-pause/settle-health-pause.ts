@@ -23,6 +23,7 @@ import type {
   HealthPauseOutcome,
   HealthPauseReturn,
 } from './plan-health-pause';
+import { recoverFounderPlace } from './recover-founder';
 import type { StoredHealthPause } from './stored-health-pause';
 
 type Transaction = Prisma.TransactionClient;
@@ -111,6 +112,14 @@ export const settleHealthPause = async (
       },
     },
   });
+  if (event !== 'removed') {
+    await recoverFounderPlace(transaction, recordNotification, {
+      clientId: pause.clientId,
+      pauseId: pause.id,
+      actor,
+      now,
+    });
+  }
   await recordHealthPauseNotices(transaction, recordNotification, {
     event,
     pause,
