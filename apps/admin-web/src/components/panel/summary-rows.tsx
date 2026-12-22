@@ -69,12 +69,12 @@ export function SummaryRow({
 }) {
   return (
     <div className="flex items-baseline justify-between gap-3 py-3">
-      <dt className="tipo-compacto text-texto">{label}</dt>
+      <dt className="max-w-[45%] shrink-0 tipo-compacto text-texto">{label}</dt>
       <dd
         className={
           figure
-            ? "min-w-0 text-right tipo-compacto-500 break-words text-texto tabular"
-            : "min-w-0 text-right tipo-compacto-500 break-words text-texto"
+            ? "min-w-0 text-right tipo-compacto-500 text-pretty break-words text-texto tabular"
+            : "min-w-0 text-right tipo-compacto-500 text-pretty break-words text-texto"
         }
       >
         {children}

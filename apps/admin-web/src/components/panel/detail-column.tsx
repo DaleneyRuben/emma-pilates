@@ -1,6 +1,12 @@
 import { cn } from "../../lib/cn";
 import { X } from "lucide-react";
-import { useEffect, useId, useRef, type ReactNode } from "react";
+import {
+  useEffect,
+  useEffectEvent,
+  useId,
+  useRef,
+  type ReactNode,
+} from "react";
 import { closeButtonClass } from "../ui/sheet";
 import { InColumnContext } from "./in-column-context";
 
@@ -30,26 +36,33 @@ export function DetailColumn({
 }) {
   const titleId = useId();
   const heading = useRef<HTMLHeadingElement>(null);
+  const section = useRef<HTMLElement>(null);
   useEffect(() => heading.current?.focus(), []);
+  // Esc typed in the list or its search is not the column's. A dialog takes
+  // its own (it prevents the default) and then leaves the focus on the body.
+  const close = useEffectEvent(onClose);
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      const { target } = event;
+      if (
+        target === document.body ||
+        (target instanceof Node && section.current?.contains(target))
+      ) {
+        close();
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, []);
 
   return (
     <section
+      ref={section}
       aria-labelledby={titleId}
       // A click on its text keeps the focus here, so Esc still closes it.
       tabIndex={-1}
       data-presentation="detail-column"
-      onKeyDown={(event) => {
-        // Not the Esc of a dialog opened from here: React bubbles it through
-        // its portal, though it is not inside this section.
-        if (
-          event.key === "Escape" &&
-          !event.defaultPrevented &&
-          event.target instanceof Node &&
-          event.currentTarget.contains(event.target)
-        ) {
-          onClose();
-        }
-      }}
       className="flex min-w-0 flex-col gap-3.5 rounded-tarjeta border border-borde bg-superficie p-5 text-texto outline-none"
     >
       <div className="flex items-center gap-3.5">

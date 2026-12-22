@@ -139,7 +139,7 @@ screen's look is also walked by Test 189 against its board under `design/`.
 | AW01 Iniciar sesión, AW30 Recuperar contraseña, AW32 Crear contraseña, AW33 Menú de usuario | 24, 31, 44, 131 |
 | AW36 Reglas del estudio (from AW33) | 75, 112 |
 | P09 Ajustes › QR del estudio | 41, 128 |
-| AW34 Selector de sucursal, the shell, the narrow drawer, «Página no encontrada» | 23, 31, 64, 66, 72 |
+| AW34 Selector de sucursal, the shell, the tab bar and «Más», «Página no encontrada» | 23, 31, 64, 66, 72, 252 |
 | AW02 Horario, AW03 Formulario de sesión | 25, 31, 50, 64, 69, 82, 111, 114 |
 | AW04–AW07 Planes, Tipos de clase and their forms; AW19–AW20 Sucursales | 25, 70, 72, 81, 112 |
 | AW08–AW10 Insumos, AW31 Movimientos de insumos (was Retiros e insumos consumidos) | 28, 72, 162 |
@@ -148,7 +148,7 @@ screen's look is also walked by Test 189 against its board under `design/`.
 | AW16 Reporte de ingresos y gastos | 30, 31, 93, 94, 99, 111, 112, 114, 163 |
 | AW42 Simulador | 97, 101 |
 | AW17–AW18 Promociones, AW35 Contactos para promociones (Clientas › Cuenta cerrada since FIX-065) | 31, 33, 59, 60, 72, 111, 155, 159 |
-| AW21–AW22 Clientes, Detalle de cliente, the campaign grant | 26, 31, 35, 72, 77, 78, 79, 85, 89, 90, 113, 115, 157, 158, 160 |
+| AW21–AW22 Clientes, Detalle de cliente, the campaign grant | 26, 31, 35, 72, 77, 78, 79, 85, 89, 90, 113, 115, 157, 158, 160, 252 |
 | AW39 Para contactar | 84 |
 | AW40 Fundadoras (the Fundadora chip on Clientas since WEB-040) | 26, 88 |
 | AW41 Congelamientos | 92 |
@@ -15413,3 +15413,18 @@ D. **Tablets in landscape (Testeo 2).**
    - The staff «Tu factura» photo («Ver factura en grande») is centred in its 480 pt column above «Cambiar», as in portrait, and a pinch back returns it to that frame.
    - In the invoice PDF viewer, a page that fits the height opens without scrolling, and a pinch back returns it exactly to where it opened.
    - Every viewer opened after a rotation is laid out for the new orientation.
+
+## Test 252: the admin web in the Brand Book design (AFT-006, AFT-033, follow-up 345)
+
+Where an older test describes the admin web's look, its **Abrir menú** drawer or its side panels differently, this test is the current one. Permissions, requests, filters and confirmations did not change. Set up as in Test 24 and look at 1440, 1024 and 390 px.
+
+A. **Shell.** From 1024 px the side menu opens each destination's pages under it, with the account at its foot. Below that a floating tab bar has **Inicio · Horario · Clientas · Pagos · Más** (the Coordinator has **Comentarios** instead of **Pagos**); **Más** lists every other page and the account. The magnifier opens the search as its own screen. There is no **Abrir menú**.
+B. **Lists.** The table is a white card with its count and **Anterior · Siguiente** under it. «página 1 de 3» shows only with more than one page. On a phone each record is a row, and only the page button that works is drawn. An empty list shows a drawing, a title and a line, with no table header.
+C. **Clientas › Todas.** The subtitle leaves out what is zero («ninguna con plan todavía»). Three figures: Clientas, Por vencer, Sin reservar. **Todas** carries its count. A Plan that ends within 3 days has its date as a solid tag in the table and **Por vencer** in the rows. Under 1280 px the list is always rows.
+D. **The file.**
+   - From 1280 px it opens in a column beside the list: the list turns into rows, hers is filled, and the list still scrolls, searches and opens another Client. **×** or Esc closes it and the focus returns to her row. Esc in a dialog opened from the file closes only the dialog.
+   - From 1024 to 1279 px it is a panel over the page. On a phone it is its own screen with «Volver a Clientas».
+   - Resumen: Contacto, Plan (a ring with the classes left), Referidos, ¿Cómo nos conociste? (**Corregir** beside its title), and **Acciones** with **Devolver una clase**, **Editar perfil** and **Cerrar cuenta**. The Coordinator sees only **Editar perfil**.
+   - **Editar perfil** puts the form where Contacto was, with the focus on Nombre; its **×** leaves without saving.
+   - Pending, bounced and deactivated accounts say so in a box over the tabs.
+E. **Cuenta cerrada.** Each former Client keeps **Dejar de enviar**; the confirmation is one paragraph.
