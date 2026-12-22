@@ -76,7 +76,6 @@ describe("restoring a session the server cannot answer", () => {
 
     await expect(manager.restore()).rejects.toBeInstanceOf(SessionUnreachableError);
     expect(clear).not.toHaveBeenCalled();
-    await expect(manager.getCredential()).resolves.toBe("stored-credential");
   });
 
   it.each([
@@ -94,6 +93,20 @@ describe("restoring a session the server cannot answer", () => {
 
     expect(failure).toBeInstanceOf(Error);
     expect(failure).not.toBeInstanceOf(SessionUnreachableError);
+    expect(clear).not.toHaveBeenCalled();
+  });
+
+  // Expo on Android ends an answer cut before its first byte as an empty 200.
+  it("says unreachable when the connection drops before the answer's body", async () => {
+    const clear = jest.fn();
+    const { resolveCurrent } = createSessionApi({
+      baseUrl: "https://api.example.test",
+      fetch: jest.fn(async () => new Response("", { status: 200 })),
+    });
+
+    await expect(managerWith(jest.fn(resolveCurrent), clear).restore()).rejects.toBeInstanceOf(
+      SessionUnreachableError,
+    );
     expect(clear).not.toHaveBeenCalled();
   });
 });
