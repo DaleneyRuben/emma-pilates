@@ -7,6 +7,17 @@ import { clearMobileQueryCache, MobileQueryProvider } from "./provider";
 import { useConnectionLost } from "../ui/offline-banner";
 import { Text } from "../ui/text";
 
+// What a phone's fetch rejects with (`FetchError`, expo/src/winter/fetch): a
+// plain Error, never a TypeError, around the native module's own words.
+const expoFetchError = (native: string) =>
+  new Error(
+    `fetch failed: Call to function 'NativeRequest.start' has been rejected.\n→ Caused by: ${native}`,
+  );
+const settle = () =>
+  act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  });
+
 const banner = "Sin conexión. Mostrando lo último guardado.";
 
 function Screen({
@@ -132,5 +143,82 @@ describe("the offline banner when the API cannot be reached", () => {
 
     await waitFor(() => expect(screen.getByText("Reglas")).toBeOnTheScreen());
     expect(screen.getByText(banner)).toBeOnTheScreen();
+  });
+
+  it.each([
+    ["an iPhone", "Could not connect to the server."],
+    ["an iPhone that waits too long", "The request timed out."],
+    ["an Android phone", "java.net.ConnectException: Failed to connect to /127.0.0.1:3170"],
+    [
+      "an Android phone that loses it",
+      "java.net.SocketException: Software caused connection abort",
+    ],
+  ])("shows on %s when the server cannot be reached", async (_phone, native) => {
+    const screen = await render(
+      <MobileQueryProvider>
+        <Screen load={() => Promise.reject(expoFetchError(native))} />
+      </MobileQueryProvider>,
+    );
+
+    await waitFor(() => expect(screen.getByText(banner)).toBeOnTheScreen());
+  });
+
+  it("shows over the saved data when only its refresh cannot connect", async () => {
+    let reachable = true;
+    const screen = await render(
+      <MobileQueryProvider>
+        <Screen
+          load={() =>
+            reachable
+              ? Promise.resolve("Tus reservas")
+              : Promise.reject(expoFetchError("Could not connect to the server."))
+          }
+        />
+      </MobileQueryProvider>,
+    );
+    await waitFor(() => expect(screen.getByText("Tus reservas")).toBeOnTheScreen());
+    expect(screen.queryByText(banner)).toBeNull();
+
+    reachable = false;
+    await fireEvent.press(screen.getByRole("button"));
+
+    await waitFor(() => expect(screen.getByText(banner)).toBeOnTheScreen());
+    expect(screen.getByText("Tus reservas")).toBeOnTheScreen();
+  });
+
+  it.each([
+    ["the app cancels the request", expoFetchError("Fetch request has been canceled")],
+    [
+      "the request was aborted before it left",
+      new Error("fetch failed: The operation was aborted."),
+    ],
+    [
+      "the server answers with a redirect",
+      expoFetchError("Redirect is not allowed when redirect mode is 'error'"),
+    ],
+  ])("stays away when %s", async (_case, error) => {
+    const screen = await render(
+      <MobileQueryProvider>
+        <Screen load={() => Promise.reject(error)} />
+      </MobileQueryProvider>,
+    );
+
+    await settle();
+    expect(screen.queryByText(banner)).toBeNull();
+  });
+
+  // The API's client keeps a 502 as an answer; a proxy's HTML page breaks its JSON.
+  it.each([
+    ["as an answer", () => Promise.resolve("502")],
+    ["as a page", () => Promise.resolve("<html>").then((page) => JSON.parse(page) as string)],
+  ])("stays away on a 502 that comes %s", async (_shape, load) => {
+    const screen = await render(
+      <MobileQueryProvider>
+        <Screen load={load} />
+      </MobileQueryProvider>,
+    );
+
+    await settle();
+    expect(screen.queryByText(banner)).toBeNull();
   });
 });
