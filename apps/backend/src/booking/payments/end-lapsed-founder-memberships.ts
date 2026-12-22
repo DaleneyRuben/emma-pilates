@@ -1,4 +1,5 @@
 import { sweepEach } from '../../jobs/sweep-each';
+import type { NextPlanSale } from './founder-gap-at-sale';
 import { decideFounderGap, type FounderRules } from './founder-membership';
 
 export type ActiveFounderFacts = {
@@ -10,6 +11,8 @@ export type ActiveFounderFacts = {
   nextStart: Date | null;
   // The day the next start was sold, in Bolivia time (booking ADR-0013).
   nextSoldOn?: Date | null;
+  // The next plan's own sale, once it is confirmed.
+  nextSale?: NextPlanSale | null;
 };
 
 type EndLapsedFounderMembershipsDependencies = {
@@ -18,6 +21,8 @@ type EndLapsedFounderMembershipsDependencies = {
   occurredAt: Date;
   rules: FounderRules;
   findActive(): Promise<ActiveFounderFacts[]>;
+  // The studio's pauses never cost her the place (booking ADR-0017).
+  pausesMadeTheGap?(membership: ActiveFounderFacts): Promise<boolean>;
   // Ends the membership, audits it and tells the Client in one transaction;
   // false when it was no longer active.
   markLost(input: {
@@ -50,6 +55,7 @@ export const endLapsedFounderMemberships = async (
         nextSoldOn: membership.nextSoldOn ?? null,
       });
       if (!decision.lose) return;
+      if (await dependencies.pausesMadeTheGap?.(membership)) return;
       const lost = await dependencies.markLost({
         id: membership.id,
         accountId: membership.accountId,

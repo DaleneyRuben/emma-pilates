@@ -16,6 +16,7 @@ import {
   type NotificationRecorder,
 } from '../../notifications/prisma-notification-store';
 import { saleStartsOn } from '../health-pause/load-health-pause';
+import { pausesMadeTheGap, type NextPlanSale } from './founder-gap-at-sale';
 import { endLapsedFounderMemberships } from './end-lapsed-founder-memberships';
 
 const dayMilliseconds = 24 * 60 * 60 * 1_000;
@@ -25,7 +26,11 @@ const addDays = (date: Date, days: number): Date =>
 
 // The real end is the stored end. A Freeze does not count as a gap; BKM-012
 // will pass the frozen days when it exists.
-type NextStart = { startsOn: Date; soldAt: Date | null };
+type NextStart = {
+  startsOn: Date;
+  soldAt: Date | null;
+  sale?: NextPlanSale | null;
+};
 
 // The day a next Plan was sold: its Purchase Intent's, else its Payment's.
 const soldAt = (
@@ -35,6 +40,24 @@ const soldAt = (
   } | null,
 ): Date | null =>
   payment?.purchaseIntent?.createdAt ?? payment?.createdAt ?? null;
+
+// A transfer reviewed after its day starts on the day it is confirmed.
+const saleOf = (payment: {
+  startsOn: Date;
+  decidedAt: Date | null;
+  createdAt: Date;
+  purchaseIntent: { createdAt: Date } | null;
+}): NextPlanSale => {
+  const decidedOn =
+    payment.decidedAt === null ? null : boliviaDate(payment.decidedAt);
+  return {
+    startsOn:
+      decidedOn !== null && decidedOn > payment.startsOn
+        ? decidedOn
+        : payment.startsOn,
+    soldAt: payment.purchaseIntent?.createdAt ?? payment.createdAt,
+  };
+};
 
 const earliest = (starts: NextStart[]): NextStart | null =>
   starts.reduce<NextStart | null>(
@@ -51,6 +74,8 @@ const realEnd = (
     startsOn: Date;
     state: string;
     payment: {
+      startsOn: Date;
+      decidedAt: Date | null;
       createdAt: Date;
       purchaseIntent: { createdAt: Date } | null;
     } | null;
@@ -61,6 +86,7 @@ const realEnd = (
   latestRealEnd: Date | null;
   nextStart: Date | null;
   nextSoldOn: Date | null;
+  nextSale: NextPlanSale | null;
 } => {
   const started = subscriptions.filter(
     (subscription) =>
@@ -82,6 +108,8 @@ const realEnd = (
       .map((subscription) => ({
         startsOn: subscription.startsOn,
         soldAt: soldAt(subscription.payment),
+        sale:
+          subscription.payment === null ? null : saleOf(subscription.payment),
       })),
     ...pendingStarts,
   ]);
@@ -90,6 +118,7 @@ const realEnd = (
     nextStart: next?.startsOn ?? null,
     nextSoldOn:
       next === null || next.soldAt === null ? null : boliviaDate(next.soldAt),
+    nextSale: next?.sale ?? null,
   };
 };
 
@@ -140,6 +169,8 @@ export const createFounderMembershipJob = (
                     state: true,
                     payment: {
                       select: {
+                        startsOn: true,
+                        decidedAt: true,
                         createdAt: true,
                         purchaseIntent: { select: { createdAt: true } },
                       },
@@ -181,10 +212,20 @@ export const createFounderMembershipJob = (
                 ends.latestRealEnd === null ? null : civil(ends.latestRealEnd),
               nextStart: ends.nextStart === null ? null : civil(ends.nextStart),
               nextSoldOn: ends.nextSoldOn,
+              nextSale: ends.nextSale,
             };
           }),
         );
       },
+      pausesMadeTheGap: async ({ clientId, latestRealEnd, nextSale }) =>
+        latestRealEnd !== null &&
+        nextSale != null &&
+        pausesMadeTheGap(prisma, {
+          clientId,
+          rules: version,
+          realEnd: latestRealEnd,
+          sale: nextSale,
+        }),
       markLost: (input) =>
         prisma.$transaction(async (transaction) => {
           const changed = await transaction.founderMembership.updateMany({
