@@ -30,7 +30,7 @@ const R = (blocks, ctx) => flat((Array.isArray(blocks) ? blocks : [blocks]).map(
 const NAV = [
   ['home', 'Inicio', [['Inicio', 'inicio', 1]]],
   ['clock', 'Horario', [['Clases', 'horario', 1], ['Nutrición', 'nutricion', 1]]],
-  ['users', 'Clientas', [['Todas', 'clientas', 1], ['Para contactar', 'contactar', 1], ['Congelamientos', 'congelamientos', 1]]],
+  ['users', 'Clientas', [['Todas', 'clientas', 1], ['Para contactar', 'contactar', 1], ['Pausas', 'congelamientos', 1]]],
   ['gift', 'Promociones', [['Carrusel', 'promos', 1], ['Clases de campaña', 'campana', 0], ['Referidos', 'referidos', 1]]],
   ['chat', 'Comentarios', [['Comentarios', 'comentarios', 1]]],
   ['money', 'Dinero', [['Pagos', 'pagos', 0], ['Caja', 'caja', 0], ['Sueldos', 'sueldos', 0], ['Gastos', 'gastos', 0]]],

@@ -9,7 +9,7 @@ const href = (ctx, k) => (ctx.wide ? LINK[k] : cel(LINK[k]));
 // «Por resolver» (home-pending.ts): only what waits; the payments tile stays (owner's decision 5).
 const PENDING = {
   pagos: { icon: 'money', n: '3', label: 'Pagos por revisar', sub: 'Por QR, desde la app', k: 'pagos' },
-  congelamientos: { icon: 'snow', n: '2', label: 'Congelamientos por decidir', sub: 'Pedidos desde la app', k: 'congelamientos' },
+  congelamientos: { icon: 'snow', n: '2', label: 'Pausas por decidir', sub: 'Pedidas desde la app', k: 'congelamientos' },
   contactar: { icon: 'users', n: '5', label: 'Clientas para contactar', sub: 'Primeros 90 días sin reservar', k: 'contactar' },
   sueldos: { icon: 'doc', n: '1', label: 'Sueldo por aprobar', sub: 'noviembre de 2026', k: 'sueldos' },
   comentarios: { icon: 'chat', n: '19', label: 'Comentarios nuevos', sub: 'Desde las apps', k: 'comentarios' },
