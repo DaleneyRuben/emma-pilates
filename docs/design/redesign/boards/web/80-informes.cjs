@@ -11,7 +11,7 @@ const box = (x) => [P.card(x, 'padding:8px 16px')];
 const fail = (text) => P.note('alert', text, { danger: true });
 const err = (what) => P.card(S.error({ icon: 'alert', text: `No pudimos cargar ${what}.`, retry: 'Reintentar' }), 'padding:8px 16px');
 const TABS = ['El mes', 'Dinero', 'Simulador'];
-const round = (ic, label) => h('a', { style: `width:44px;height:44px;border-radius:22px;background:${C.blanco};display:inline-flex;align-items:center;justify-content:center;color:${C.r600};box-shadow:0 2px 6px rgba(147,97,93,.14);flex-shrink:0`, href: '#', 'aria-label': label }, icon(ic, 18));
+const round = (ic, label) => h('a', { style: `width:44px;height:44px;border-radius:22px;background:${C.blanco};${W.FLECHA}display:inline-flex;align-items:center;justify-content:center;color:${C.r600};box-shadow:0 2px 6px rgba(147,97,93,.14);flex-shrink:0`, href: '#', 'aria-label': label }, icon(ic, 18));
 const stepper = (m = 'noviembre de 2026', last = true) => (ctx) => h('div', 'display:flex;align-items:center;gap:8px', round('back', 'Mes anterior'), tx('titulo-lista', m, ctx.wide ? '' : 'flex:1;text-align:center'), h('span', last ? 'opacity:.4' : '', round('chev', 'Mes siguiente')));
 // A figure: label, amount, the lines that say what it counts.
 const tile = (label, figure, lines = [], o = {}) => P.card([tx('etiqueta', label, MARCA ? '' : 'font-size:11px'), tx(o.big === false ? 'cifra' : 'cifra-grande', figure), lines.filter(Boolean).map((l) => (Array.isArray(l) ? tx('compacto-600', l[0]) : tx('secundario', l)))], `display:flex;flex-direction:column;gap:4px;padding:16px;${o.dark ? (MARCA ? `background:${C.rosa};color:${C.cacao};border-color:${C.rosa};` : `background:${C.r600};color:${C.blanco};`) : ''}`, { 'data-c': 'cifra' });

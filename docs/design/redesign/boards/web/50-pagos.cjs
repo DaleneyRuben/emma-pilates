@@ -74,7 +74,7 @@ const viewer = (ctx) => (ctx.wide
 
 const menu = (items) => (ctx) => ctx.wide && h('div', { style: `position:absolute;right:56px;top:450px;width:240px;background:${C.blanco};border-radius:${RADIO.tarjeta}px;box-shadow:0 8px 22px -8px rgba(147,97,93,.55);border:1px solid ${C.r100};padding:6px;display:flex;flex-direction:column`, role: 'menu', 'data-c': 'menu-emergente' }, items.map(([ic, t, danger, href]) => h('a', { style: `display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border-radius:12px;text-decoration:none;color:${danger ? C.destructivo : C.r600}`, href: href || '#', role: 'menuitem' }, icon(ic, 18), tx('compacto-600', t))));
 const anular = (o = {}) => dialog({ title: '¿Anular la venta de Carla Mendoza?', text: 'El plan termina y las reservas futuras se cancelan. El dinero no se devuelve: una anulación corrige un error.', body: [S.field({ label: 'Motivo', value: o.value || '', area: true, placeholder: 'Ej.: se registró dos veces.', error: o.fieldErr }), o.fail && P.note('alert', o.fail, { danger: true })], actions: [act('Anular venta', { kind: 'danger' }), act('Volver', { kind: 'outline' })] });
-const emptyRev = (title, text) => [box(S.empty({ fig: 'side.png', title, text })), P.note('info', 'Las clientas pagan por QR desde la app y la asistente registra el efectivo; aquí se revisan y se marcan las facturas.')];
+const emptyRev = (title, text) => [box(S.empty({ fig: 'side.png', title, text })), !MARCA && P.note('info', 'Las clientas pagan por QR desde la app y la asistente registra el efectivo; aquí se revisan y se marcan las facturas.')];
 
 module.exports = [
   // Payments to review.

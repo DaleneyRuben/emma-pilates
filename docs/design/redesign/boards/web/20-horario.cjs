@@ -131,12 +131,12 @@ const book = (o = {}) => [bookHead, search('Buscar por nombre, correo o teléfon
     : o.state === 'none' ? P.note('info', 'No encontramos clientas con esa búsqueda.')
       : o.state === 'error' ? P.note('alert', 'No pudimos buscar. Inténtalo de nuevo.', { danger: true })
         : P.card(RESULTS, 'padding:4px 4px'), bookNote];
-const confirmBook = (o = {}) => [bookHead, (ctx) => P.card(W.R([h('div', 'display:flex;align-items:center;gap:10px', P.avatar('CM'), h('div', 'flex:1;display:flex;flex-direction:column', tx('titulo-fila', 'Carla Mendoza'), tx('secundario', 'Trimestral 24 clases · le quedan 18 de 24'))),
+const confirmBook = (o = {}) => [bookHead, (ctx) => P.card(W.R([h('div', 'display:flex;align-items:center;gap:10px', P.avatar('CM'), h('div', 'flex:1;display:flex;flex-direction:column', tx('titulo-fila', 'Carla Mendoza'), tx('secundario', o.error ? 'Trimestral 24 clases' : 'Trimestral 24 clases · le quedan 18 de 24'))),
   tx('cuerpo', o.wait ? '¿Agregar a Carla Mendoza a la lista de espera?' : '¿Reservar a Carla Mendoza en esta clase?'),
   o.wait && P.note('info', 'La clase está llena: la clienta entra a la lista de espera en el puesto 3.'),
   o.error && P.note('alert', o.error, { danger: true }),
-  acts(act(o.wait ? 'Agregar a la lista' : 'Confirmar la reserva', { kind: o.error ? 'off' : 'solid' }), linkBtn('Elegir otra'))], ctx), 'display:flex;flex-direction:column;gap:12px;padding:16px'),
-  o.wait ? P.note('info', 'Si se libera un lugar, entra sola y le llega el aviso.') : bookNote];
+  o.error ? acts(act('Elegir otra clase')) : acts(act(o.wait ? 'Agregar a la lista' : 'Confirmar la reserva'), linkBtn('Elegir otra'))], ctx), 'display:flex;flex-direction:column;gap:12px;padding:16px'),
+  o.wait ? P.note('info', 'Si se libera un lugar, entra sola y le llega el aviso.') : !o.error && bookNote];
 const booking = (id, title, body, covers, k = K.free) => page({ id, title: `Horario · reservar a una clienta · ${title}`, section: SECTION, lot: 12, group: 'Horario', page: 'Clases', sideW: 420, covers, phoneCovers: covers,
   head: head({ form: true }), top: [weekBar(), equipNote], main: [grid({ sel: k.sel })], side: [panel(body)],
   phoneHead: { title: 'Reservar a una clienta', sub: 'Reformer Pilates · sáb 28 nov · 18:00', back: 'Reformer Pilates', backHref: 'RW-horario-clase-cel.dc.html' }, tab: false, phoneTop: [], phoneMain: body.slice(1) });
@@ -172,7 +172,7 @@ const EVALS = [['VQ', 'Valeria Quiroga', 'Primera evaluación · Gabriela Rojas'
 const nutri = (id, title, o = {}) => page({ id, title: `Horario · Nutrición · ${title}`, section: SECTION, lot: 12, group: 'Horario', page: 'Nutrición', covers: o.covers, phoneCovers: o.covers, phoneReplaces: o.phoneReplaces,
   head: { title: 'Nutrición', sub: o.sub || 'Sucursal Achumani · 3 evaluaciones agendadas' }, top: [weekBar({ nutri: true }), !o.noBranch && (o.filter ? P.select('Nutricionista: Gabriela Rojas', 'user') : P.select('Nutricionista: Todas', 'user'))],
   main: o.body || [P.rows(EVALS.map(([i, n, s, d]) => ({ initials: i, title: n, sub: s, right: d }))), tx('secundario', 'Mostrando 1–3 de 3 evaluaciones')], tab: 1 });
-const nutriEmpty = (text) => [P.card(S.empty({ fig: 'side.png', title: 'Sin evaluaciones en este rango.', text }), 'padding:8px 16px'), P.note('info', 'Las clientas las agendan desde la app; la nutricionista publica su disponibilidad en la app del personal.')];
+const nutriEmpty = (text) => [P.card(S.empty({ fig: 'side.png', title: 'Sin evaluaciones en este rango.', text }), 'padding:8px 16px'), !MARCA && P.note('info', 'Las clientas las agendan desde la app; la nutricionista publica su disponibilidad en la app del personal.')];
 
 const toastWeek = (id, title, text, covers) => week(id, `aviso · ${title}`, { covers, fixed: true, over: toast(text) });
 
@@ -227,8 +227,8 @@ module.exports = [
   ...booking('RW-horario-reservar-buscando', 'buscando', book({ state: 'busy' }), A(64)),
   ...booking('RW-horario-reservar-sin-resultados', 'sin resultados', book({ q: 'Zoe', state: 'none' }), A(65)),
   ...booking('RW-horario-reservar-error', 'error de búsqueda', book({ state: 'error' }), A(66)),
-  ...booking('RW-horario-reservar-confirmar', 'confirmar y error', confirmBook({ error: 'Carla Mendoza ya usó sus clases de esta semana.' })),
-  ...booking('RW-horario-reservar-rechazada', 'reserva rechazada', confirmBook({ error: 'La clase se llenó mientras elegías. Vuelve y agrégala a la lista de espera.' }), A(124)),
+  ...booking('RW-horario-reservar-confirmar', 'confirmar y error', confirmBook({ error: 'Carla Mendoza no tiene clases disponibles en su plan.' })),
+  ...booking('RW-horario-reservar-rechazada', 'reserva rechazada', confirmBook({ error: 'La clase se llenó mientras elegías.' }), A(124)),
   ...booking('RW-horario-reservar-rechazada-otra', 'reserva rechazada · otra clase a esa hora', confirmBook({ error: 'Carla Mendoza ya tiene otra clase a esa hora.' }), G(13)),
   ...booking('RW-horario-lista-espera', 'agregar a la lista de espera', confirmBook({ wait: true }), A(67), K.full),
   // Cancelled classes.

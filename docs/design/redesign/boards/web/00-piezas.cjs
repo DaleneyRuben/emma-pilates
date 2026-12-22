@@ -42,7 +42,7 @@ const NAV = [
 const LINK = {
   inicio: 'RW-inicio.dc.html', horario: 'RW-horario.dc.html', nutricion: 'RW-horario-nutricion.dc.html', clientas: 'RW-clientas.dc.html', contactar: 'RW-clientas-contactar.dc.html',
   congelamientos: 'RW-clientas-congelamientos.dc.html', promos: 'RW-promos.dc.html', campana: 'RW-campana.dc.html', referidos: 'RW-referidos.dc.html', comentarios: 'RW-comentarios.dc.html',
-  pagos: 'RW-pagos.dc.html', caja: 'RW-caja.dc.html', sueldos: 'RW-sueldos.dc.html', gastos: 'RW-gastos.dc.html', personal: 'RW-personal.dc.html', insumos: 'RW-insumos.dc.html',
+  pagos: 'RW-pagos.dc.html', caja: 'RW-caja.dc.html', sueldos: 'RW-sueldos-personal.dc.html', gastos: 'RW-gastos.dc.html', personal: 'RW-personal.dc.html', insumos: 'RW-insumos.dc.html',
   equipos: 'RW-equipos.dc.html', informes: 'RW-informes.dc.html', 'informes-dinero': 'RW-informes-dinero.dc.html', simulador: 'RW-informes-simulador.dc.html', tipos: 'RW-ajustes-tipos.dc.html',
   planes: 'RW-ajustes-planes.dc.html', sucursales: 'RW-ajustes-sucursales.dc.html', reglas: 'RW-ajustes-reglas.dc.html', qr: 'RW-ajustes-qr.dc.html',
 };
@@ -86,10 +86,22 @@ const back = (label, href) => h('a', { style: `display:inline-flex;align-items:c
   h('span', `width:36px;height:36px;border-radius:18px;background:${C.blanco};display:inline-flex;align-items:center;justify-content:center;box-shadow:${SOMBRA.disco}`, icon('back', 18)), tx('compacto-600', label));
 // A button that hugs its words on the laptop and fills the width on the phone (the kit's btn is 100 % wide).
 const act = (text, o = {}) => Object.assign((ctx) => (ctx.wide && !o.full ? P.btn(text, { small: true, ...o, style: `width:auto;padding:0 20px;${o.style || ''}` }) : P.btn(text, o)), { label: text });
-const acts = (...list) => (ctx) => h('div', { style: ctx.wide ? 'display:flex;gap:10px;align-items:center;flex-wrap:wrap' : 'display:flex;flex-direction:column;gap:8px', 'data-c': 'acciones' }, R(list, ctx));
+const acts = (...list) => (ctx) => h('div', { style: ctx.wide ? 'display:flex;gap:10px;align-items:center;flex-wrap:wrap' : 'display:flex;flex-direction:column;gap:8px', 'data-c': 'acciones' }, R(unaAccion(list), ctx));
 const linkBtn = (text, o = {}) => P.link(text, { center: false, ...o });
+// P4, option A: a header sentence that only describes the page goes away; what it warns or counts stays.
+const FRASES = MARCA ? { 'El catálogo que las clientas ven al comprar un plan en la app.': '', 'El QR de transferencia que ven las clientas.': '', 'Las reglas que siguen las apps y el sistema. Un cambio llega a las apps en un minuto, sin actualizarlas.': 'Un cambio llega a las apps en un minuto, sin actualizarlas.',
+  'Cada sucursal tiene una sola sala y alimenta el selector de la barra superior.': '', 'Cada clase del horario se programa desde un tipo de clase.': '', 'Clases extra para el inicio de año o las vacaciones. No cambia ningún precio.': 'No cambia ningún precio.',
+  'Solicitudes pendientes de una clienta.': '', 'Solicitudes aprobadas, rechazadas o retiradas.': '', 'Desde las dos apps': '', 'Asistencia, ocupación y clientas del mes': '', 'Prueba un mes con otros números. Nada se guarda: es un cálculo de este momento.': 'Nada se guarda: es un cálculo de este momento.',
+  'Todo el estudio · instructoras y coordinadora, con las tarifas vigentes.': 'Todo el estudio', 'Todo el personal del mes en un solo lugar: lo que se le debe a cada una y lo que ya pagaste.': 'Todo el estudio', 'Todo el estudio · solo registra que el pago se hizo, no cómo se calculó.': 'Todo el estudio' } : {};
+const frase = (s) => (s in FRASES ? FRASES[s] : s);
+// The outline of a round arrow button, the grey of a × and the circle of somebody's initials (345, table).
+const FLECHA = MARCA ? `border:1px solid ${C.r400};box-sizing:border-box;` : '';
+const GRIS_X = MARCA ? 'rgba(74,74,74,.7)' : C.r600;
+const INICIALES = MARCA ? `background:${C.r100};color:${C.plomo};` : `background:${C.r600};color:${C.blanco};`;
+// An inline form closes with the × beside its title (P5); without the Brand Book its «Cancelar» stays below.
+const h2x = (text) => (MARCA ? h('div', 'display:flex;align-items:center;gap:8px', h('div', 'flex:1;min-width:0', P.sec(text)), h('a', { style: `width:44px;height:44px;margin:-6px -10px -6px 0;display:inline-flex;align-items:center;justify-content:center;color:${GRIS_X}`, href: '#', 'aria-label': 'Cerrar' }, icon('x', 22))) : P.sec(text));
 const head = (o) => (ctx) => h('div', { style: `display:flex;${ctx.wide ? 'align-items:flex-end' : 'flex-direction:column;align-items:stretch'};gap:${ctx.wide ? 16 : 8}px`, 'data-c': 'encabezado' },
-  h('div', 'flex:1;min-width:0;display:flex;flex-direction:column;gap:6px', o.back && back(o.back, o.backHref), tx('titulo-pagina', o.title, '', { tag: 'h1', attrs: { style: `${T['titulo-pagina']}margin:0` } }), o.sub && tx('compacto', o.sub)),
+  h('div', 'flex:1;min-width:0;display:flex;flex-direction:column;gap:6px', o.back && back(o.back, o.backHref), tx('titulo-pagina', o.title, '', { tag: 'h1', attrs: { style: `${T['titulo-pagina']}margin:0` } }), frase(o.sub) && tx('compacto', frase(o.sub))),
   o.actions && h('div', `display:flex;gap:10px;align-items:center;${ctx.wide ? '' : 'flex-wrap:wrap'}`, R(o.actions, ctx)));
 const h2 = (text, right) => P.sec(text, right);
 // A page's views (navigation.ts `views`, «Stock / Movimientos») or a panel's tabs: the kit's selector; four or more scroll as filters on the phone.
@@ -212,5 +224,5 @@ const page = (o) => {
 };
 
 module.exports = [];
-Object.assign(module.exports, { MARCA, repite, unaAccion, B, P, S, C, SOMBRA, RADIO, T, h, tx, icon, esc, R, NAV, LINK, cel, BADGES, sidebar, topbar, phoneBar, head, back, act, acts, linkBtn, h2, views, panel, search, filters, pager,
+Object.assign(module.exports, { MARCA, FLECHA, GRIS_X, INICIALES, h2x, repite, unaAccion, B, P, S, C, SOMBRA, RADIO, T, h, tx, icon, esc, R, NAV, LINK, cel, BADGES, sidebar, topbar, phoneBar, head, back, act, acts, linkBtn, h2, views, panel, search, filters, pager,
   table, cell, cell2, person, skelList, skelTiles, skelPanel, skelHead, empty, error, dialog, drawer, toast, page, laptopFrame, phoneFrame });

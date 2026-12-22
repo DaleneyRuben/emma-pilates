@@ -1,7 +1,7 @@
 // Batch 15 · Dinero · Gastos (apps/admin-web/src/back-office/expenses/): the month's expenses of the branch, a sortable table on
 // the laptop with the month's total beside it, rows on the phone; new and edit in a side panel; categories.
 const W = require('./00-piezas.cjs');
-const { P, S, C, RADIO, h, tx, icon, page, act, acts, linkBtn, h2, panel, dialog, drawer, toast, pager, table, cell } = W;
+const { MARCA, P, S, C, RADIO, h, tx, icon, page, act, acts, linkBtn, h2, panel, dialog, drawer, toast, pager, table, cell } = W;
 
 const SECTION = 'Dinero · Gastos';
 const A = (...n) => n.map((x) => `W-B-${x}`);
@@ -16,7 +16,7 @@ const expTable = (list = EXP, o = {}) => table({ cols: [{ label: 'Fecha', w: '12
 const totals = (o = {}) => P.card([tx('etiqueta', 'Noviembre'), o.total === 'busy' ? [tx('compacto', 'Sumando el mes…'), S.bone('60%', 30, 8)] : o.total === 'error' ? [P.note('alert', 'No pudimos cargar el total del mes.', { danger: true }), P.smallBtn('Reintentar', 'refresh')]
   : o.empty ? [tx('cifra-grande', 'Bs 0'), tx('secundario', 'Sin gastos este mes.')] : [tx('cifra-grande', 'Bs 550,50'), S.facts([['Limpieza', 'Bs 120,50'], ['Luz', 'Bs 430']])],
   linkBtn(o.deleted ? 'Volver a los gastos' : 'Ver gastos borrados', { href: o.deleted ? 'RW-gastos-lista.dc.html' : 'RW-gastos-borrados.dc.html' })], 'display:flex;flex-direction:column;gap:8px;padding:16px');
-const monthBar = (o = {}) => (ctx) => h('div', 'display:flex;align-items:center;gap:10px;flex-wrap:wrap', h('a', { style: `width:44px;height:44px;border-radius:22px;background:${C.blanco};display:inline-flex;align-items:center;justify-content:center;color:${C.r600}`, href: '#', 'aria-label': 'Mes anterior' }, icon('back', 18)), tx('titulo-lista', 'noviembre de 2026'), h('a', { style: `width:44px;height:44px;border-radius:22px;background:${C.blanco};display:inline-flex;align-items:center;justify-content:center;color:${C.r600}`, href: '#', 'aria-label': 'Mes siguiente' }, icon('chev', 18)), h('span', 'flex:1'), P.select(o.cat ? `Categoría: ${o.cat}` : 'Categoría: Todas', 'filter'));
+const monthBar = (o = {}) => (ctx) => h('div', 'display:flex;align-items:center;gap:10px;flex-wrap:wrap', h('a', { style: `width:44px;height:44px;border-radius:22px;background:${C.blanco};${W.FLECHA}display:inline-flex;align-items:center;justify-content:center;color:${C.r600}`, href: '#', 'aria-label': 'Mes anterior' }, icon('back', 18)), tx('titulo-lista', 'noviembre de 2026'), h('a', { style: `width:44px;height:44px;border-radius:22px;background:${C.blanco};${W.FLECHA}display:inline-flex;align-items:center;justify-content:center;color:${C.r600}`, href: '#', 'aria-label': 'Mes siguiente' }, icon('chev', 18)), h('span', 'flex:1'), P.select(o.cat ? `Categoría: ${o.cat}` : 'Categoría: Todas', 'filter'));
 const head = (form) => ({ title: 'Gastos', sub: 'Sucursal Achumani', actions: [P.smallBtn('Editar categorías', 'pen', 'RW-gastos-categorias.dc.html'), act('Nuevo gasto', { icon: 'plus', kind: form ? 'outline' : 'solid', href: 'RW-gastos-nuevo.dc.html' })] });
 const catField = (o = {}) => (o.cats === 'busy' ? h('div', { style: 'display:flex;flex-direction:column;gap:6px', role: 'status' }, tx('compacto-600', 'Categoría'), tx('compacto', 'Cargando categorías…'), S.bone('100%', 52, 14))
   : o.cats === 'none' ? [tx('compacto-600', 'Categoría'), P.note('info', 'Todavía no hay categorías: crea la primera.')]
@@ -28,7 +28,7 @@ const expForm = (o = {}) => [o.summary && P.note('alert', o.summary, { danger: t
   (ctx) => h('div', `display:grid;grid-template-columns:${ctx.wide ? 'minmax(0,1fr) minmax(0,1fr)' : '1fr'};gap:10px`, S.field({ label: 'Monto', value: o.amount ?? '', placeholder: 'Ej.: 450,50', error: o.amountErr }), S.field({ label: 'Fecha', value: o.date ?? '', placeholder: 'dd/mm/aaaa', icon: 'cal', error: o.dateErr })),
   o.fail && P.note('alert', o.fail, { danger: true }), acts(act('Guardar'), o.edit && act('Eliminar gasto', { kind: 'danger', href: 'RW-gastos-eliminar.dc.html' }))];
 const EDIT = { edit: true, cat: 'Luz', detail: 'Factura de noviembre', amount: '350,00', date: '17/11/2026' };
-const cats = (o = {}) => [tx('secundario', 'Todo el estudio · agrupan los gastos de cada sucursal en el reporte.'),
+const cats = (o = {}) => [tx('secundario', MARCA ? 'Todo el estudio' : 'Todo el estudio · agrupan los gastos de cada sucursal en el reporte.'),
   o.state === 'busy' ? h('div', { role: 'status' }, tx('compacto', 'Cargando categorías…'), S.boneList(2)) : o.state === 'error' ? P.note('alert', 'No pudimos cargar las categorías.', { danger: true }) : o.state === 'none' ? P.note('info', 'Todavía no hay categorías. Agrega la primera abajo.')
     : P.rows([['Luz', true], ['Limpieza', true], ['Agua', false], ...(o.extra ? [['Mantenimiento', false]] : [])].map(([n, used]) => ({ icon: 'flag', title: n, pill: used && ['En uso'], after: !used && h('a', { style: `width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;color:${C.destructivo}`, href: 'RW-gastos-categoria-eliminar.dc.html', 'aria-label': `Eliminar ${n}` }, icon('trash', 18)) }))),
   o.fail && P.note('alert', o.fail, { danger: true }),

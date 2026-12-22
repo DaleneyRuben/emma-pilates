@@ -4,20 +4,21 @@
 // no actions.
 const W = require('./00-piezas.cjs');
 const M = require('./01-muestra.cjs');
-const { P, S, C, h, tx, icon, page, act, acts, linkBtn, h2, views, panel, dialog, toast, search, filters, pager } = W;
+const { MARCA, P, S, C, h, tx, icon, page, act, acts, linkBtn, h2, views, panel, dialog, toast, search, filters, pager } = W;
 
 const SECTION = 'Clientas';
 const A = (...n) => n.map((x) => `W-A-${x}`);
 const G = (...n) => n.map((x) => `W-G-${x}`);
 const box = (x) => [P.card(x, 'padding:8px 16px')];
-const FILTERS = ['Todas · 48', 'Por vencer · 4', 'Sin reservar · 6', 'Con plan', 'Sin plan', 'Plan vencido', 'Fundadoras', 'Cuenta cerrada'];
+// «Avísame» follows «Todas» (338b): who asked to hear when the presale starts.
+const FILTERS = ['Todas · 48', ...(MARCA ? ['Avísame · 3'] : []), 'Por vencer · 4', 'Sin reservar · 6', 'Con plan', 'Sin plan', 'Plan vencido', 'Fundadoras', 'Cuenta cerrada'];
 const cliRow = (c, sel, wide) => ({ initials: c[0], title: c[1], sub: c[2], sub2: c[3], [wide ? 'pill' : 'pillBelow']: [c[4], c[5]], sel, href: wide ? 'RW-clientas-ficha.dc.html' : 'RW-clientas-ficha-cel.dc.html' });
 const list = (selName, rows) => (ctx) => P.rows((rows || M.CLIENTS).map((c) => cliRow(c, ctx.wide && c[1] === selName, ctx.wide)));
-const stats = (ctx) => h('div', `display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:${ctx.wide ? 16 : 8}px`, [['Clientas', '48', '41 con plan activo'], ['Por vencer', '4', 'en los próximos 7 días'], ['Sin reservar', '6', 'con plan y sin clase']].map(([l, n, s]) => P.card([tx('etiqueta', l, 'font-size:11px'), tx(ctx.wide ? 'cifra-grande' : 'cifra', n), ctx.wide && tx('secundario', s)], 'display:flex;flex-direction:column;gap:4px;padding:14px')));
+const stats = (vals = [['Clientas', '48', '41 con plan activo'], ['Por vencer', '4', 'en los próximos 7 días'], ['Sin reservar', '6', 'con plan y sin clase']]) => (ctx) => h('div', `display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:${ctx.wide ? 16 : 8}px`, vals.map(([l, n, s]) => P.card([tx('etiqueta', l, 'font-size:11px'), tx(ctx.wide ? 'cifra-grande' : 'cifra', n), ctx.wide && tx('secundario', s)], 'display:flex;flex-direction:column;gap:4px;padding:14px')));
 const HEAD = (o = {}) => ({ title: 'Clientas', sub: o.sub || '48 clientas · 41 con plan activo · 32 fundadoras', actions: [P.smallBtn('Exportar CSV', 'download')] });
 
 // --- the client's file ---------------------------------------------------------------------------------------------------------------
-const fileTop = (o = {}) => h('div', 'display:flex;align-items:center;gap:14px', h('span', `width:64px;height:64px;border-radius:32px;background:${C.r600};color:${C.blanco};display:inline-flex;align-items:center;justify-content:center;flex-shrink:0`, tx('titulo-bloque', o.ini || 'MQ')),
+const fileTop = (o = {}) => h('div', 'display:flex;align-items:center;gap:14px', h('span', `width:64px;height:64px;border-radius:32px;${W.INICIALES}display:inline-flex;align-items:center;justify-content:center;flex-shrink:0`, tx('titulo-bloque', o.ini || 'MQ')),
   h('div', 'flex:1;min-width:0;display:flex;flex-direction:column;gap:2px', tx('titulo-bloque', o.name || 'Mariana Quiroga'), tx('secundario', o.since || 'Fundadora n.º 3 · clienta desde jue 5 nov')), o.pill !== null && P.pill(...(o.pill || ['Por vencer', 'solid'])));
 const TABS = (on, coord) => P.seg(coord ? ['Resumen', 'Reservas', 'Evaluaciones'] : ['Resumen', 'Reservas', 'Pagos', 'Evaluaciones'], on);
 const plan = (o = {}) => (o.none ? S.facts([['Plan', 'Sin plan activo'], ...(o.expired ? [['Plan vencido', 'Último plan vencido el vie 13 nov.']] : [])])
@@ -26,7 +27,7 @@ const plan = (o = {}) => (o.none ? S.facts([['Plan', 'Sin plan activo'], ...(o.e
     o.next && S.facts([['Plan siguiente', '12 clases · empieza el sáb 12 dic']])]);
 const howMet = (o = {}) => (o.howErr ? [h2('¿Cómo nos conociste?'), P.note('alert', 'No pudimos leer este dato.', { danger: true })]
   : o.howBusy ? [h2('¿Cómo nos conociste?'), h('div', { role: 'status' }, tx('compacto', 'Cargando…'), S.bone('70%', 14))]
-    : o.correct ? [h2('¿Cómo nos conociste?'), S.field({ label: 'Canal', value: o.correctErr ? '' : 'Una instructora', placeholder: 'Elige un canal', right: 'down', error: o.correctErr && 'Elige cómo nos conoció.' }), S.field({ label: 'Código (opcional)', value: o.correctErr ? 'MARIA2' : 'DANIELA', error: o.correctErr ? 'No encontramos ese código. Revísalo o déjalo vacío.' : o.correctFail, hint: o.correctErr || o.correctFail ? null : 'De una clienta o de una instructora. Si lo escribes, decide el canal.' }), acts(act('Guardar'), linkBtn('Cancelar'))]
+    : o.correct ? [W.h2x('¿Cómo nos conociste?'), S.field({ label: 'Canal', value: o.correctErr ? '' : 'Una instructora', placeholder: 'Elige un canal', right: 'down', error: o.correctErr && 'Elige cómo nos conoció.' }), S.field({ label: 'Código (opcional)', value: o.correctErr ? 'MARIA2' : 'DANIELA', error: o.correctErr ? 'No encontramos ese código. Revísalo o déjalo vacío.' : o.correctFail, hint: o.correctErr || o.correctFail ? null : 'De una clienta o de una instructora. Si lo escribes, decide el canal.' }), acts(act('Guardar'), linkBtn('Cancelar'))]
       : [P.sec('¿Cómo nos conociste?', 'Corregir'), S.facts([['Canal', 'Una instructora'], ['Ella respondió', 'TikTok'], ['Código', 'DANIELA']]), tx('secundario', 'La trajo la instructora Daniela Ortiz')]);
 const actions = (o = {}) => [h2('Acciones'), acts(...(o.pending ? [] : [act('Devolver una clase', { kind: 'outline', href: 'RW-clientas-devolver.dc.html' })]), act('Editar perfil', { kind: 'outline', icon: 'pen', href: 'RW-clientas-ficha-editar.dc.html' }), act('Cerrar cuenta', { kind: 'danger', href: 'RW-clientas-cerrar-cuenta.dc.html' }))];
 const contact = (o = {}) => [h2('Contacto'), S.facts([['Correo', o.mail || 'mariana.quiroga@gmail.com'], ['Teléfono', o.phone || 'BO +591 70123456']])];
@@ -36,7 +37,7 @@ const editProfile = (e = {}) => [e.summary && P.note('alert', e.summary, { dange
   h2('Correo'), S.facts([['Correo', 'mariana.quiroga@gmail.com']]), tx('secundario', 'La clienta cambia su correo desde su app.'), e.fail && P.note('alert', e.fail, { danger: true }), acts(act('Guardar cambios'), linkBtn('Cancelar'))];
 const tabError = (what) => box(S.error({ icon: 'alert', text: `No pudimos cargar ${what}.`, retry: 'Reintentar' }));
 const reservas = (o = {}) => (o.error ? tabError('sus reservas') : o.empty ? [h2('Próximas'), P.note('info', 'No tiene clases reservadas.'), h2('Historial'), P.note('info', 'Todavía no tomó ninguna clase.')]
-  : [h2('Próximas'), P.rows([{ type: 'Reformer', top: '09:00', title: 'Reformer Pilates · sáb 28 nov', sub: 'Daniela Ortiz · Sucursal Achumani' }, { type: 'Mat', top: '19:00', title: 'Mat Pilates · lun 30 nov', sub: 'Lorena Choque · Sucursal Achumani', pill: ['En espera'] }]), h2('Historial'), P.rows([{ type: 'Reformer', top: '18:00', title: 'Reformer Pilates · mar 24 nov', sub: 'Daniela Ortiz · Sucursal Achumani', pill: ['Asistió'] }, { type: 'Mat', top: '07:00', title: 'Mat Pilates · jue 19 nov', sub: 'Lorena Choque · Sucursal Achumani', pill: ['No vino', 'danger'] }])]);
+  : [h2('Próximas'), P.rows([{ type: 'Reformer', top: '09:00', title: 'Reformer Pilates · sáb 28 nov', sub: 'Daniela Ortiz · Sucursal Achumani' }, { type: 'Mat', top: '19:00', title: 'Mat Pilates · lun 30 nov', sub: 'Lorena Choque · Sucursal Achumani', pill: ['En espera'] }]), h2('Historial'), P.rows([{ type: 'Reformer', top: '18:00', title: 'Reformer Pilates · mar 24 nov', sub: 'Daniela Ortiz · Sucursal Achumani', pill: ['Asistió'] }, { type: 'Mat', top: '07:00', title: 'Mat Pilates · jue 19 nov', sub: 'Lorena Choque · Sucursal Achumani', pill: [MARCA ? 'Faltó' : 'No vino', 'danger'] }])]);
 const pagos = (o = {}) => (o.error ? tabError('sus pagos') : o.empty ? [h2('Pagos'), P.note('info', 'Todavía no tiene pagos.')]
   : [h2('Pagos'), P.rows([{ icon: 'money', title: '8 clases', sub: 'jue 5 nov · 17:52 · QR', amount: 'Bs 502', pill: ['Confirmado'] }]), linkBtn('Ver en Dinero', { href: 'RW-pagos-todos.dc.html' })]);
 const evaluaciones = (o = {}) => (o.error ? tabError('sus evaluaciones') : o.with ? [h2('Evaluaciones'), P.rows([{ icon: 'leaf', title: 'Seguimiento', sub: 'Gabriela Rojas · mié 9 dic · 09:45', pill: ['Próxima', 'solid'] }, { icon: 'leaf', title: 'Primera evaluación', sub: 'Gabriela Rojas · lun 9 nov · 10:30' }])]
@@ -53,14 +54,14 @@ const ficha = (o = {}) => {
   return [o.error || o.gone ? '' : fileTop(o), o.toast, o.pendingO && pendingBlock(o.pendingO), o.disabled && P.note('lock', '<b style="font-weight:600">Cuenta desactivada.</b>'), !(o.error || o.gone) && TABS(coord && tab === 3 ? 2 : tab, coord), body];
 };
 const board = (id, title, o = {}) => page({ id, title: `Clientas · ${title}`, section: o.section || 'Clientas · ficha', lot: 13, group: 'Clientas', page: 'Todas', branch: 'Todo el estudio', role: o.coord ? 'coord' : 'admin', sideW: 460, fixed: !!o.over, covers: o.covers, phoneCovers: o.phoneCovers || o.covers, phoneReplaces: o.phoneReplaces,
-  head: HEAD(o), top: [o.noStats ? '' : stats, search('Buscar por nombre, correo o teléfono', { value: o.q }), filters(FILTERS, o.chip || 0), o.top],
-  main: o.main || [list(o.f ? (o.f.name || 'Mariana Quiroga') : null, o.rows), pager('Mostrando 8 de 48 clientas · página 1 de 6')],
+  head: HEAD(o), top: [o.noStats ? '' : stats(o.stats), search('Buscar por nombre, correo o teléfono', { value: o.q }), filters(o.filters || FILTERS, o.avisame ? 1 : (o.chip || 0) + (MARCA && o.chip ? 1 : 0)), o.top],
+  main: o.main || [list(o.f ? (o.f.name || 'Mariana Quiroga') : null, o.rows), pager(o.pager || 'Mostrando 8 de 48 clientas · página 1 de 6')],
   side: o.f && [panel(ficha(o.f))], phoneHead: o.f ? { title: o.f.name || 'Mariana Quiroga', back: 'Clientas', backHref: 'RW-clientas-cel.dc.html' } : undefined, tab: o.f ? false : undefined, phoneTop: o.f ? [] : undefined, phoneMain: o.f ? ficha(o.f).slice(1) : undefined, over: o.over });
 const listBoard = (id, title, o = {}) => board(id, title, { section: 'Clientas', ...o });
 const PAOLA_ROW = ['PQ', 'Paola Quiroga', 'Sin plan · pendiente de activación', 'Clienta desde jue 19 nov', 'Pendiente', 'solid'];
 const closeDialog = (o = {}) => dialog({ w: 520, title: '¿Cerrar la cuenta de Mariana Quiroga?', text: 'Su plan 8 clases termina hoy, sin reembolso; pierde las 5 clases que le quedan. Se cierra su sesión en todos sus dispositivos y su correo queda libre. Se borran su nombre, correo, teléfono y foto. Sus pagos y clases se conservan sin sus datos, para la contabilidad del estudio. Esta acción no se puede deshacer.',
-  body: [o.more && P.note('info', 'Se cancelan sus 2 reservas futuras y su evaluación nutricional, sin descontar nada. Sale de 1 lista de espera. Su próximo plan 12 clases, ya pagado, que empezaba el sáb 12 dic, también se cancela.'), o.blocked && [P.note('alert', 'No se puede cerrar todavía: tiene un pago por QR en revisión. Confírmalo o recházalo en Pagos y vuelve a intentarlo.', { danger: true }), linkBtn('Ir a Pagos', { href: 'RW-pagos-revisar.dc.html' })], o.fail && P.note('alert', o.fail, { danger: true })],
-  actions: [act('Cerrar cuenta', { kind: o.blocked ? 'off' : 'danger' }), act('Volver', { kind: 'outline' })] });
+  body: [o.more && P.note('info', 'Se cancelan sus 2 reservas futuras y su evaluación nutricional, sin descontar nada. Sale de 1 lista de espera. Su próximo plan 12 clases, ya pagado, que empezaba el sáb 12 dic, también se cancela.'), o.blocked && [P.note('alert', 'No se puede cerrar todavía: tiene un pago por QR en revisión.', { danger: true }), !MARCA && linkBtn('Ir a Pagos', { href: 'RW-pagos-revisar.dc.html' })], o.fail && P.note('alert', o.fail, { danger: true })],
+  actions: [o.blocked && MARCA ? act('Ir a Pagos', { href: 'RW-pagos-revisar.dc.html' }) : act('Cerrar cuenta', { kind: o.blocked ? 'off' : 'danger' }), act('Volver', { kind: 'outline' })] });
 const giveBack = (o = {}) => dialog({ title: '¿Registrar una clase devuelta?', text: 'La clase vuelve al plan vigente.', body: [S.field({ label: 'Clases', value: '1' }), o.fail && P.note('alert', o.fail, { danger: true })], actions: [act('Registrar devolución'), act('Volver', { kind: 'outline' })] });
 // Closed accounts that still receive promotions.
 const CLOSED = [['GA', 'Gabriela Antezana', 'gabriela.antezana@gmail.com · BO +591 70123499', 'Recibe promociones desde 02/11/2026'], ['NR', 'Natalia Ríos', 'natalia.rios@gmail.com · —', 'Recibe promociones desde 28/10/2026']];
@@ -74,7 +75,7 @@ const contactRows = (o = {}) => (ctx) => { const list = CONTACT.filter((c) => !(
   return ctx.wide ? P.rows(list.map(([i, n, ph, why, since]) => ({ initials: i, title: n, sub: `${why} · empezó el ${since}`, sub2: ph, after: h('span', 'display:flex;gap:8px;align-items:center', btns(ph)) })))
     : h('div', 'display:flex;flex-direction:column;gap:10px', list.map(([i, n, ph, why, since]) => P.card([h('div', 'display:flex;align-items:center;gap:10px', P.avatar(i), h('span', 'flex:1;display:flex;flex-direction:column;gap:1px', tx('titulo-fila', n), tx('secundario', `${why} · empezó el ${since}`), tx('secundario', ph))), h('div', 'display:flex;gap:8px;flex-wrap:wrap', btns(ph))], 'display:flex;flex-direction:column;gap:10px;padding:12px'))); };
 const contactBoard = (id, title, o = {}) => page({ id, title: `Clientas · para contactar · ${title}`, section: 'Clientas · para contactar', lot: 13, group: 'Clientas', page: 'Para contactar', branch: 'Todo el estudio', fixed: !!o.over, covers: o.covers, phoneCovers: o.covers, phoneReplaces: o.phoneReplaces,
-  head: { title: 'Para contactar', sub: `${o.n ?? 5} clientas · seguimiento de sus primeros 90 días` }, top: [P.note('info', 'Escríbeles por WhatsApp y márcalas como contactadas. Salen solas de la lista cuando reservan una clase.'), o.top],
+  head: { title: 'Para contactar', sub: `${o.n ?? 5} clientas${MARCA ? '' : ' · seguimiento de sus primeros 90 días'}` }, top: [P.note('info', MARCA ? 'Salen solas de la lista cuando reservan una clase.' : 'Escríbeles por WhatsApp y márcalas como contactadas. Salen solas de la lista cuando reservan una clase.'), o.top],
   main: o.main || [contactRows(o)], over: o.over });
 
 // --- freezes -------------------------------------------------------------------------------------------------------------------------
@@ -87,7 +88,7 @@ const freezeView = (o = {}) => [h('div', 'display:flex;flex-direction:column;gap
 const freezeBoard = (id, title, o = {}) => page({ id, title: `Clientas · congelamientos · ${title}`, section: 'Clientas · congelamientos', lot: 13, group: 'Clientas', page: 'Congelamientos', branch: 'Todo el estudio', sideW: 440, fixed: !!o.over, covers: o.covers, phoneCovers: o.covers, phoneReplaces: o.phoneReplaces,
   head: { title: 'Congelamientos', sub: o.decided ? 'Solicitudes aprobadas, rechazadas o retiradas.' : 'Solicitudes pendientes de una clienta.' }, top: [views([`Por decidir · ${o.n ?? 2}`, 'Decididos'], o.decided ? 1 : 0)],
   main: o.main || (o.decided ? [(ctx) => P.rows(DECIDED.map(([i, n, s, d, pl, v]) => ({ initials: i, title: n, sub: s, sub2: [d, v].filter(Boolean).join(' · '), [ctx.wide ? 'pill' : 'pillBelow']: pl })))]
-    : [(ctx) => P.rows(REQS.slice(0, o.n ?? 2).map(([i, n, s, v], k) => ({ initials: i, title: n, sub: s, sub2: v, sel: ctx.wide && o.view && k === 0, href: ctx.wide ? 'RW-clientas-revisar-congelamiento.dc.html' : 'RW-clientas-revisar-congelamiento-cel.dc.html' }))), P.note('info', 'Aprobar o rechazar se hace dentro de cada solicitud; rechazar pide confirmación.')]),
+    : [(ctx) => P.rows(REQS.slice(0, o.n ?? 2).map(([i, n, s, v], k) => ({ initials: i, title: n, sub: s, sub2: v, sel: ctx.wide && o.view && k === 0, href: ctx.wide ? 'RW-clientas-revisar-congelamiento.dc.html' : 'RW-clientas-revisar-congelamiento-cel.dc.html' }))), !MARCA && P.note('info', 'Aprobar o rechazar se hace dentro de cada solicitud; rechazar pide confirmación.')]),
   side: o.view && [panel(freezeView(o.view))], phoneHead: o.view ? { title: 'Revisar congelamiento', back: 'Congelamientos', backHref: 'RW-clientas-congelamientos-pendiente-cel.dc.html' } : undefined, tab: o.view ? false : undefined, phoneTop: o.view ? [] : undefined, phoneMain: o.view ? freezeView(o.view) : undefined, over: o.over });
 
 module.exports = [
@@ -165,5 +166,15 @@ module.exports = [
   ...freezeBoard('RW-clientas-revisar-congelamiento-error', 'revisar · ya empezó', { view: { fail: 'El congelamiento ya empezó. Recházalo y pide uno desde mañana.' } }),
   ...freezeBoard('RW-clientas-revisar-congelamiento-rechazo', 'revisar · otros rechazos', { view: { fail: 'Este congelamiento ya fue decidido.' }, covers: G(30) }),
   ...freezeBoard('RW-clientas-rechazar-congelamiento', 'rechazar', { view: {}, over: dialog({ title: '¿Rechazar el congelamiento de Sofía Guzmán?', text: 'Su plan sigue corriendo esas fechas. No se puede deshacer.', actions: [act('Sí, rechazar', { kind: 'danger' }), act('Volver', { kind: 'outline' })] }) }),
+  // «Avísame» (338b) and the phone that cannot be used (finding 74).
+  ...(MARCA ? [
+    ...listBoard('RW-clientas-avisame', 'chip Avísame', { avisame: true, sub: '3 clientas · ninguna con plan todavía', stats: [['Clientas', '3', 'ninguna con plan activo'], ['Por vencer', '0', 'en los próximos 7 días'], ['Sin reservar', '0', 'con plan y sin clase']],
+      filters: ['Todas · 3', 'Avísame · 3', 'Por vencer · 0', 'Sin reservar · 0', 'Con plan', 'Sin plan', 'Plan vencido', 'Fundadoras', 'Cuenta cerrada'], top: P.note('info', '3 clientas pidieron que les avisemos cuando empiece la preventa. Les llega una notificación cuando hagas visibles los planes.'),
+      rows: [['GT', 'Gilian Torres', '+591 70000021', 'Pidió aviso el jue 17 dic', 'Sin plan'], ['NV', 'Natalia Vaca', '+591 70000034', 'Pidió aviso el mar 15 dic', 'Sin plan'], ['JS', 'Jimena Soria', 'Sin celular', 'Pidió aviso el lun 14 dic', 'Sin plan']], pager: 'Mostrando 3 de 3 clientas' }),
+    ...listBoard('RW-clientas-avisame-vacio', 'chip Avísame sin clientas', { avisame: true, filters: FILTERS.map((f) => (f === 'Avísame · 3' ? 'Avísame · 0' : f)), main: [box(S.empty({ fig: 'side.png', title: 'Ninguna clienta pidió aviso de la preventa.' }))] }),
+    ...listBoard('RW-clientas-avisame-celular-incompleto', 'chip Avísame con un celular incompleto', { avisame: true, top: P.note('info', '3 clientas pidieron que les avisemos cuando empiece la preventa. Les llega una notificación cuando hagas visibles los planes.'),
+      rows: [['GT', 'Gilian Torres', 'Celular incompleto', 'Pidió aviso el jue 17 dic', 'Sin plan'], ['NV', 'Natalia Vaca', '+591 70000034', 'Pidió aviso el mar 15 dic', 'Sin plan'], ['JS', 'Jimena Soria', 'Sin celular', 'Pidió aviso el lun 14 dic', 'Sin plan']], pager: 'Mostrando 3 de 3 clientas' }),
+    ...board('RW-clientas-ficha-celular-incompleto', 'ficha · celular incompleto', { f: { phone: 'Celular incompleto' } }),
+  ] : []),
 ];
 Object.assign(module.exports, { FILTERS, cliRow, list, ficha, resumen });

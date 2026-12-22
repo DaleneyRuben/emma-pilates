@@ -6,9 +6,9 @@ const { MARCA, P, S, C, h, tx, page, act, linkBtn, views, drawer, pager, table, 
 
 const TABS = ['Tipos de clase', 'Planes', 'Sucursales', 'Reglas del estudio', 'QR del estudio'];
 // [name, validity, recommended a week, classes, price, visible, tag]
-const PLANS = [['Pase de invitada', '30 días', '—', '1 clase', 'Bs 0', false], ['Clase suelta', '30 días', '—', '1 clase', 'Bs 80', true], ['4 clases', '30 días', '1 por semana', '4 clases', 'Bs 290', true],
-  ['8 clases', '30 días', '2 por semana', '8 clases', 'Bs 590', true, 'Más elegido'], ['12 clases', '30 días', '3 por semana', '12 clases', 'Bs 820', true], ['Bimestral 16 clases', '60 días', '3 por semana', '16 clases', 'Bs 1.120', true, 'Mejor precio'],
-  ['Bimestral 24 clases', '60 días', '4 por semana', '24 clases', 'Bs 1.560', true], ['Trimestral 24 clases', '90 días', '3 por semana', '24 clases', 'Bs 1.590', true], ['Trimestral 36 clases', '90 días', '4 por semana', '36 clases', 'Bs 2.190', true]];
+const PLANS = [['Pase de invitada', '30 días', '—', '1 clase', 'Bs 0', false], ['Clase suelta', '30 días', '—', '1 clase', 'Bs 80', true], ['4 clases', '30 días', '—', '4 clases', 'Bs 290', true],
+  ['8 clases', '30 días', '—', '8 clases', 'Bs 590', true, 'Ideal para empezar'], ['12 clases', '30 días', '—', '12 clases', 'Bs 820', true], ['Bimestral 16 clases', '60 días', '3 por semana', '16 clases', 'Bs 1.120', true],
+  ['Bimestral 24 clases', '60 días', '4 por semana', '24 clases', 'Bs 1.560', true], ['Trimestral 24 clases', '90 días', '3 por semana', '24 clases', 'Bs 1.590', true], ['Trimestral 36 clases', '90 días', '4 por semana', '36 clases', 'Bs 2.190', true, 'Mejor precio']];
 const list = table({ cols: [['Nombre', 'minmax(0,1.6fr)'], ['Vigencia', '100px'], ['Recomendado', '130px'], ['Clases incluidas', '130px'], ['Precio', '110px', 'right'], ['Visibilidad', '110px']].map(([label, w, align]) => ({ label, w, align, sortable: false })), gap: 20,
   rows: PLANS.map(() => ''),
   tableRow: (i) => { const p = PLANS[i]; return [h('span', 'display:flex;align-items:center;gap:8px;flex-wrap:wrap', tx('titulo-fila', p[0]), p[6] && P.pill(p[6])), cell(p[1]), cell(p[2]), cell(p[3]), cell(p[4], 'compacto-600', 'text-align:right'), h('span', '', P.pill(p[5] ? 'Visible' : 'Oculto', p[5] ? 'solid' : 'outline'))]; },
