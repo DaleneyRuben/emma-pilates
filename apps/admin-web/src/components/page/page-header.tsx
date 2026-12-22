@@ -1,10 +1,9 @@
 import { useContext, type ReactNode } from "react";
 import { PageTabsContext } from "./page-tabs-context";
 
-// Follow-up 233, Rosa Emma (rw.py frame): the page title in Lora on the
-// Rubor band, the subtitle in `destacado` (the one Work Sans the band allows) and
-// the page's actions on the right; below the band, on the page, the
-// destination's tabs and the tab's views. The title names the page the tab
+// Follow-up 345: the page's title in Oranienbaum on the page's own ground,
+// its line under it and its actions on the right (under it on the phone);
+// below, the views of the destination. The title names the page the menu
 // opens, so a screen reader hears where it landed.
 export function PageHeader({
   title,
@@ -17,12 +16,12 @@ export function PageHeader({
 }) {
   const tabs = useContext(PageTabsContext);
   return (
-    <div className="flex flex-col gap-[18px]">
-      <div className="-mx-4 flex flex-col gap-3 bg-banda px-4 pt-3 pb-[22px] lg:-mx-9 lg:flex-row lg:flex-wrap lg:items-end lg:justify-between lg:gap-6 lg:px-9 lg:pt-[18px] lg:pb-[26px]">
-        <div className="flex min-w-0 flex-col gap-1.5 lg:min-w-[240px] lg:flex-1">
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center md:justify-between md:gap-6">
+        <div className="flex min-w-0 flex-col gap-1 md:min-w-[240px] md:flex-1">
           <h1 className="tipo-titulo-pagina text-texto">{title}</h1>
           {subtitle === undefined ? null : (
-            <p className="tipo-destacado text-texto">{subtitle}</p>
+            <p className="tipo-compacto text-texto">{subtitle}</p>
           )}
         </div>
         {actions === undefined ? null : (

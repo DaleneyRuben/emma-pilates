@@ -1,0 +1,79 @@
+import { useId, useLayoutEffect, useSyncExternalStore } from "react";
+import { cn } from "../../lib/cn";
+
+/*
+ * Follow-up 345 (RW-*-cargando, RW-marco-panel-cargando): while an area
+ * loads, the rows it will become, in the soft rose; a closed card on the
+ * laptop and flat between lines on the phone. Nothing is drawn for the first
+ * 400 ms (WEB-045, `.carga-demora`), and the area is announced once with the
+ * page's Spanish label.
+ *
+ * Only one is on screen at a time: when two areas of a page load at once
+ * (Informes › Dinero reads the accrued revenue and the report), the first
+ * one mounted shows its rows and the others draw nothing until it is gone.
+ */
+const shown: string[] = [];
+const listeners = new Set<() => void>();
+const notify = () => {
+  for (const listener of listeners) listener();
+};
+const subscribe = (listener: () => void) => {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+};
+const firstShown = () => shown[0];
+
+function useIsFirstLoader(id: string) {
+  useLayoutEffect(() => {
+    shown.push(id);
+    notify();
+    return () => {
+      const index = shown.indexOf(id);
+      if (index !== -1) shown.splice(index, 1);
+      notify();
+    };
+  }, [id]);
+  // Nothing until this area is registered: two areas mounting together
+  // never paint two logos, even for one frame.
+  return useSyncExternalStore(subscribe, firstShown, firstShown) === id;
+}
+
+const bar = "block shrink-0 bg-suave";
+
+export function LoadingArea({
+  label,
+  delayed,
+  rows = 6,
+}: {
+  /** The Spanish status, e.g. «Cargando el horario…»; the rows are not read. */
+  label: string;
+  /** The 400 ms of nothing; the router's page switch waits itself. */
+  delayed: boolean;
+  rows?: number;
+}) {
+  const first = useIsFirstLoader(useId());
+  if (!first) return null;
+  return (
+    <div role="status" aria-label={label}>
+      <div
+        aria-hidden="true"
+        data-slot="loading-rows"
+        className={cn(
+          "divide-y divide-borde border-y border-borde md:rounded-tarjeta md:border md:bg-superficie md:px-4",
+          delayed && "carga-demora",
+        )}
+      >
+        {Array.from({ length: rows }, (_, row) => (
+          <div key={row} className="flex items-center gap-2.5 py-3">
+            <span className={cn(bar, "size-12 rounded-full")} />
+            <span className="flex flex-1 flex-col gap-[7px]">
+              <span className={cn(bar, "h-3.5 w-[38%] rounded-[8px]")} />
+              <span className={cn(bar, "h-3 w-[62%] rounded-[8px]")} />
+            </span>
+            <span className={cn(bar, "h-[22px] w-14 rounded-full")} />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}

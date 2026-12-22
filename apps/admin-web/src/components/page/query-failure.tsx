@@ -1,6 +1,35 @@
-import { BrandedLoading } from "./branded-loading";
+import { ShieldOff, Wifi, type LucideIcon } from "lucide-react";
+import type { ReactNode } from "react";
 import { Button } from "../ui/button";
 import { isForbidden } from "./is-forbidden";
+import { LoadingArea } from "./loading-area";
+
+/** An error that takes a page's or a panel's place (345): no box, a glyph. */
+export function FailureMessage({
+  icon: Icon,
+  title,
+  children,
+  action,
+}: {
+  icon: LucideIcon;
+  title?: string;
+  children: ReactNode;
+  action?: ReactNode;
+}) {
+  return (
+    <div
+      role="alert"
+      className="flex flex-col items-center gap-2.5 px-2 py-8 text-center text-texto"
+    >
+      <span className="flex size-16 items-center justify-center rounded-full bg-superficie">
+        <Icon size={30} strokeWidth={1.7} aria-hidden="true" />
+      </span>
+      {title === undefined ? null : <h1 className="tipo-cifra">{title}</h1>}
+      <p className="max-w-[480px] tipo-cuerpo">{children}</p>
+      {action === undefined ? null : <div className="mt-2">{action}</div>}
+    </div>
+  );
+}
 
 /**
  * A read that failed: a 403 means this Administrator can no longer act here
@@ -18,33 +47,34 @@ export function QueryFailure({
 }) {
   if (isForbidden(error)) {
     return (
-      <p
-        role="alert"
-        className="rounded-tarjeta bg-superficie px-6 py-10 text-center tipo-cuerpo text-texto shadow-tarjeta"
-      >
+      <FailureMessage icon={ShieldOff}>
         No tienes permiso para ver esta sección.
-      </p>
+      </FailureMessage>
     );
   }
 
   return (
-    <div
-      role="alert"
-      className="flex flex-col items-center gap-3 rounded-tarjeta bg-superficie shadow-tarjeta px-6 py-10 text-center"
+    <FailureMessage
+      icon={Wifi}
+      action={
+        <Button variant="outline" onClick={onRetry}>
+          Reintentar
+        </Button>
+      }
     >
-      <p className="tipo-titulo-fila text-texto">No pudimos cargar {what}.</p>
-      <Button variant="neutral" size="sm" onClick={onRetry}>
-        Reintentar
-      </Button>
-    </div>
+      No pudimos cargar {what}.
+    </FailureMessage>
   );
 }
 
-/**
- * A page, tab, or panel waiting for its first read: follow-up 94's branded
- * state (WEB-045), the logo alone after 400 ms, announced with the page's
- * label. Kept under this name so every page keeps its import.
- */
-export function LoadingNotice({ children }: { children: string }) {
-  return <BrandedLoading label={children} delayed />;
+/** A page, a tab or a panel waiting for its first read (WEB-045). */
+export function LoadingNotice({
+  children,
+  rows,
+}: {
+  children: string;
+  /** How many rows to draw; a panel's block shows fewer. */
+  rows?: number;
+}) {
+  return <LoadingArea label={children} rows={rows} delayed />;
 }
