@@ -23,6 +23,7 @@ import type {
   HealthPauseReturn,
 } from './plan-health-pause';
 import { recoverFounderPlace } from './recover-founder';
+import { pauseAuditAction } from './pause-audit-action';
 import type { StoredHealthPause } from './stored-health-pause';
 
 type Transaction = Prisma.TransactionClient;
@@ -93,7 +94,7 @@ export const settleHealthPause = async (
   // The note stays out: an audit record is read by more people than it.
   await transaction.auditRecord.create({
     data: {
-      actionCode: `plan_pause.${event}`,
+      actionCode: pauseAuditAction(event),
       outcome: AuditOutcome.SUCCEEDED,
       actorKind: AuditActorKind.ACCOUNT,
       actorAccountId: actor.audit.accountId,
