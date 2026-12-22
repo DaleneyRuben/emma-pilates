@@ -171,6 +171,7 @@ describe('Administrator Client directory (PostgreSQL)', () => {
           extraClasses: null,
           planStartsOn: null,
           planEndsOn: null,
+          planPause: null,
           founderNumber: null,
           // Registered before the acquisition question: the Referral names her.
           invitedByName: 'Lucía Fernández',
@@ -192,6 +193,7 @@ describe('Administrator Client directory (PostgreSQL)', () => {
           extraClasses: 0,
           planStartsOn: null,
           planEndsOn: new Date('2026-09-30T00:00:00.000Z'),
+          planPause: null,
           founderNumber: null,
           invitedByName: null,
           // 2025-07-02 23:00 in Bolivia (FIX-065's CSV «Desde»).
@@ -215,6 +217,7 @@ describe('Administrator Client directory (PostgreSQL)', () => {
           subscriptionStatus: 'expired',
           remainingClassAllowance: null,
           planEndsOn: new Date('2026-06-30T00:00:00.000Z'),
+          planPause: null,
           invitedByName: 'Lucía Fernández',
         }),
       ],

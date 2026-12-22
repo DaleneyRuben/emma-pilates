@@ -18,6 +18,7 @@ import {
   planHealthPauseRemoval,
   type HealthPauseDates,
 } from './plan-health-pause';
+import { pauseAuditAction } from './pause-audit-action';
 import { loadHealthPause, type StoredHealthPause } from './stored-health-pause';
 
 type Transaction = Prisma.TransactionClient;
@@ -144,7 +145,7 @@ export const endHealthPausesOfVoidedPlan = async (
     });
     await transaction.auditRecord.create({
       data: {
-        actionCode: `plan_pause.${event}`,
+        actionCode: pauseAuditAction(event),
         outcome: AuditOutcome.SUCCEEDED,
         actorKind: AuditActorKind.ACCOUNT,
         actorAccountId: actor.accountId,
