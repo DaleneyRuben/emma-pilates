@@ -4,6 +4,7 @@
 const W = require('./00-piezas.cjs');
 const { MARCA, P, S, C, RADIO, h, tx, icon, page, act, acts, linkBtn, h2, views, panel, dialog, toast, filters, pager } = W;
 
+const PIEZA = MARCA ? require('./02-piezas-marca.cjs') : {};
 const SECTION = 'Estudio · personal';
 const A = (...n) => n.map((x) => `W-B-${x}`);
 const G = (...n) => n.map((x) => `W-G-${x}`);
@@ -72,7 +73,7 @@ const readOnly = (o = {}) => { const m = o.m || TEAM[2];
 const newMember = (o = {}) => [o.summary && P.note('alert', o.summary, { danger: true }),
   S.field({ label: 'Nombre', value: o.v ? 'Lorena Paz' : '', error: o.err && 'Escribe el nombre.' }),
   S.field({ label: 'Correo electrónico', value: o.v ? 'lorena.paz@gmail.com' : '', error: o.err && 'Escribe un correo válido.', hint: o.err ? null : 'Le enviaremos un enlace de activación a este correo. Vence en 7 días.' }),
-  S.field({ label: 'Celular', value: o.v ? '+591 70000011' : '+591', placeholder: '8 dígitos', error: o.err && 'Escribe su celular. Lo necesitamos para escribirle por WhatsApp.', hint: o.err ? null : 'La asistente lo usa para escribirle por WhatsApp.' }),
+  o.paises ? PIEZA.campo(S.field({ label: 'Celular', value: '+591', right: 'down' }), PIEZA[o.paises], 'left') : S.field({ label: 'Celular', value: o.v ? '+591 70000011' : '+591', placeholder: '8 dígitos', error: o.err && 'Escribe su celular. Lo necesitamos para escribirle por WhatsApp.', hint: o.err ? null : 'La asistente lo usa para escribirle por WhatsApp.' }),
   genderPick(o.v ? 0 : undefined, o.err && 'Elige el género.'), rolePick(o.v ? (o.admin ? 2 : 0) : -1, o.err && 'Elige un rol.'), branches({ role: o.admin ? 'Administradora' : 'Instructora', achumani: !o.noBranch, branchErr: o.noBranch && 'Elige al menos una sucursal.', ...o.br }), MARCA && !o.admin && (o.v || o.period) && [cobra('Período de pago', 3), tx('secundario', `Solo para instructoras. ${DIAS} Puedes cambiarlo después en su perfil.`)],
   o.fail && P.note('alert', o.fail, { danger: true }), o.wait && tx('compacto-600', o.wait), acts(act('Guardar', { kind: o.wait ? 'off' : 'solid' }))];
 const panelHead = (t, sub) => h('div', 'display:flex;align-items:center;gap:10px', h('div', 'flex:1;display:flex;flex-direction:column;gap:2px', tx('titulo-bloque', t), sub && tx('secundario', sub)), h('a', { style: `width:44px;height:44px;border-radius:22px;display:inline-flex;align-items:center;justify-content:center;color:${W.GRIS_X}`, href: 'RW-personal.dc.html', 'aria-label': 'Cerrar' }, icon('x', MARCA ? 22 : 20)));
@@ -140,5 +141,9 @@ module.exports = [
     ...board('RW-personal-periodo-sin-guardar', 'instructora · período de pago sin guardar', { sel: 'Daniela Ortiz', side: member({ m: TEAM[2], code: true, period: { on: 2, fail: true } }) }),
     ...board('RW-personal-sueldo-sin-leer', 'asistente · sueldo sin leer', { sel: 'Camila Rojas', side: member({ m: TEAM[1], salary: 'asistente', salaryOpts: { unread: true } }) }),
     ...board('RW-personal-nuevo-periodo', 'nuevo miembro · instructora con período de pago', { side: newMember({ v: true }), sideTitle: 'Nuevo miembro' }),
+  ] : []),
+  ...(MARCA ? [
+    ...board('RW-personal-nuevo-paises', 'nuevo miembro · lista de países', { side: newMember({ v: true, paises: 'countries' }), sideTitle: 'Nuevo miembro' }),
+    ...board('RW-personal-nuevo-pais-sin-resultado', 'nuevo miembro · país que no está', { side: newMember({ v: true, paises: 'sinPais' }), sideTitle: 'Nuevo miembro' }),
   ] : []),
 ];

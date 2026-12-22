@@ -18,7 +18,7 @@ const box = (x) => P.card(x, 'padding:8px 16px');
 // --- review --------------------------------------------------------------------------------------------------------------------------
 const marcoRecibo = (kids) => (MARCA ? h('div', { style: 'display:flex;flex-direction:column;gap:6px', 'data-c': 'comprobante' }, kids) : P.card(kids, 'display:flex;flex-direction:column;gap:10px;padding:16px'));
 const receipt = (o = {}) => marcoRecibo([h('div', 'display:flex;align-items:center;justify-content:space-between', tx(MARCA ? 'titulo-lista' : 'titulo-fila', 'Comprobante'), !o.state && linkBtn('Ver en grande', { style: 'enlace-secundario', href: 'RW-pagos-comprobante.dc.html' })),
-  o.state ? h('div', { style: `display:flex;align-items:flex-start;gap:8px;padding:12px;border-radius:${RADIO.celda}px;background:${C.r50}`, role: o.state === 'error' ? 'alert' : undefined }, icon(o.state === 'error' ? 'alert' : 'doc', 18), h('span', 'display:flex;flex-direction:column;gap:6px', tx('compacto', o.state === 'error' ? 'No pudimos mostrar el comprobante.' : o.state === 'gone' ? 'El comprobante ya no está disponible.' : 'Todavía no hay comprobante.'), o.state === 'error' && P.smallBtn('Reintentar', 'refresh')))
+  o.state ? h('div', { style: `display:flex;align-items:flex-start;gap:8px;padding:12px;border-radius:${RADIO.celda}px;background:${C.r50}${MARCA ? `;border:1px solid ${C.r200}` : ''}`, role: o.state === 'error' ? 'alert' : undefined }, icon(o.state === 'error' ? 'alert' : 'doc', 18), h('span', 'display:flex;flex-direction:column;gap:6px', tx('compacto', o.state === 'error' ? 'No pudimos mostrar el comprobante.' : o.state === 'gone' ? 'El comprobante ya no está disponible.' : 'Todavía no hay comprobante.'), o.state === 'error' && P.smallBtn('Reintentar', 'refresh')))
     : h('div', `display:flex;gap:14px;align-items:center;padding:12px;border-radius:${MARCA ? 20 : RADIO.celda}px;background:${MARCA ? C.blanco : C.r50};border:1px solid ${C.r100}`,
       h('span', `width:84px;height:112px;border-radius:10px;background:${C.blanco};border:1px solid ${C.r200};display:flex;flex-direction:column;gap:6px;padding:10px 8px;box-sizing:border-box;align-items:center;flex-shrink:0`, icon('qr', 30), S.bone(56, 6, 3), S.bone(44, 6, 3), S.bone(60, 10, 3, `background:${C.r400}`)),
       h('span', 'flex:1;display:flex;flex-direction:column;gap:2px', tx('compacto-600', 'Transferencia QR · Banco Unión'), tx('secundario', 'Bs 502,00 · vie 27 nov · 09:11'), tx('secundario', 'Comprobante · JPG')))]);
@@ -104,7 +104,7 @@ module.exports = [
   ...histBoard('RW-pagos-factura-vacio', 'factura por subir vacío', { chip: 5, covers: A(4), main: [box(S.empty({ fig: 'side.png', title: 'No hay facturas pendientes.', text: 'Cuando una venta con datos de factura se confirma, aparece aquí.' }))] }),
   ...histBoard('RW-pagos-filtro-vacio', 'filtro sin pagos', { chip: 4, covers: A(5), main: [box(S.empty({ fig: 'side.png', title: 'Todavía no hay ventas anuladas.' }))] }),
   ...histBoard('RW-pagos-exportar-error', 'error al exportar', { covers: A(6), top: P.note('alert', 'No pudimos exportar los pagos. Inténtalo de nuevo.', { danger: true }) }),
-  ...histBoard('RW-pagos-menu', 'menú de una venta', { sel: 5, fixed: true, over: menu([['doc', 'Ver factura', false, 'RW-pagos-factura.dc.html'], ['x', 'Anular venta', true, 'RW-pagos-anular.dc.html']]) }),
+  ...histBoard('RW-pagos-menu', 'menú de una venta', { sel: 5, fixed: true, over: menu([['doc', 'Ver factura', false, 'RW-pagos-factura.dc.html'], ['x', 'Anular venta', true, 'RW-pagos-anular.dc.html']]) }).filter((b) => !MARCA || b.w === 1440),
   ...page({ id: 'RW-pagos-menu-revisar', title: 'Pagos · menú de una venta por revisar', section: SECTION, lot: 15, only: 'laptop', group: 'Dinero', page: 'Pagos', branch: 'Todo el estudio', fixed: true, covers: A(9), head: HEAD, top: [CHIPS(1), search('Buscar por clienta')], main: [histTable({ sel: 0 })], over: menu([['eye', 'Revisar comprobante', false, 'RW-pagos-revisar.dc.html'], ['upload', 'Subir factura', false, 'RW-pagos-factura-subir.dc.html']]) }),
   ...histBoard('RW-pagos-anular', 'anular venta', { sel: 5, fixed: true, over: anular({ value: 'Se registró dos veces: el pago real es el de QR.' }) }),
   ...histBoard('RW-pagos-anular-rechazo', 'anular · rechazo en el diálogo', { sel: 5, fixed: true, covers: A(18), over: anular({ value: 'Se registró dos veces: el pago real es el de QR.', fail: 'Esta venta ya fue anulada.' }) }),
@@ -122,5 +122,10 @@ module.exports = [
   ...histBoard('RW-pagos-factura-conflicto', 'factura · conflicto al subir', { sel: 5, side: invoice({ ...CARLA, error: 'Este pago fue anulado y ya no recibe factura.' }), covers: A(25) }),
   ...histBoard('RW-pagos-factura-reemplazar', 'factura · reemplazar', { sel: 7, side: invoice({ drop: true, replace: true }), covers: A(26) }),
   ...histBoard('RW-pagos-factura-quitar-error', 'factura · error al quitar', { sel: 7, side: invoice({ file: true, fail: 'No pudimos quitar la factura. Inténtalo de nuevo.' }), covers: A(27) }),
+  // The receipt that is gone and the row's menu on the phone.
+  ...(MARCA ? [
+    ...reviewBoard('RW-pagos-revisar-comprobante-no-disponible', 'revisar · comprobante que ya no está', review({ state: 'gone' })),
+    ...histBoard('RW-pagos-menu', 'menú de una venta', { over: S.sheet({ title: 'Carla Mendoza', text: 'Trimestral 24 clases · Bs 1.352', closeHref: 'RW-pagos-todos-cel.dc.html', body: P.rows([{ icon: 'doc', title: 'Ver factura', href: 'RW-pagos-factura-cel.dc.html' }, { icon: 'x', title: 'Anular venta', danger: true, href: 'RW-pagos-anular-cel.dc.html' }]) }) }).filter((b) => b.w === 390),
+  ] : []),
 ];
 Object.assign(module.exports, { payRow, pending, receipt, review, hero, viewer });

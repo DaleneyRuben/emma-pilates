@@ -163,7 +163,7 @@ const newForm = (o = {}) => [o.summary && P.note('alert', o.summary, { danger: t
   field({ label: 'Capacidad', value: o.empty ? '' : o.bad ? '120' : '8', error: (o.empty || o.bad) && 'Entre 1 y 100 lugares.', hint: 'Se llena con la capacidad del tipo de clase; ajústala si hay equipo fuera de servicio.' }),
   o.weekly && [field({ label: 'Vigente desde', value: '28/11/2026', icon: 'cal', hint: 'Fecha en hora de Bolivia.' }), field({ label: 'Vigente hasta (opcional)', value: o.bad ? '31/02/2027' : '', placeholder: 'Sin fecha de fin', icon: 'cal', error: o.bad && 'Elige una fecha válida.', hint: o.bad ? null : 'Sin fecha de fin, la serie sigue cada semana hasta que la pauses o la termines.' })],
   o.fail && P.note('alert', o.fail, { danger: true }), acts(act('Guardar'))];
-const nueva = (id, title, o, covers, replaces) => page({ id, title: `Horario · nueva clase · ${title}`, section: SECTION, lot: 12, group: 'Horario', page: 'Clases', fixed: true, phoneFixed: false, laptopH: 1240, covers, phoneCovers: covers, replaces,
+const nueva = (id, title, o, covers, replaces) => page({ id, title: `Horario · nueva clase · ${title}`, section: SECTION, lot: 12, group: 'Horario', page: 'Clases', fixed: true, phoneFixed: false, laptopH: o.dup && MARCA ? 1310 : 1240, covers, phoneCovers: covers, replaces,
   head: head({ form: true }), top: [weekBar(), equipNote], main: [grid()], phoneHead: { title: 'Nueva clase', sub: 'Sucursal Achumani · sala única', back: 'Horario', backHref: 'RW-horario-cel.dc.html' }, tab: false, phoneTop: [], phoneMain: newForm(o),
   over: (ctx) => ctx.wide && drawer({ title: 'Nueva clase', sub: 'Sucursal Achumani · sala única', body: newForm(o), w: 520 })(ctx) });
 

@@ -176,7 +176,7 @@ const conRama = (o) => !MARCA || o.bare || o.group === 'Inicio';
 const laptopFrame = (o, hh) => h('div', { style: `width:1440px;height:${hh}px;position:relative;overflow:hidden;${ground(1440, Math.min(hh, 1100))}font-family:'Work Sans',sans-serif;color:${C.r600}`, 'data-c': 'pantalla', 'data-superficie': 'web' },
   conRama(o) && h('img', { src: 'ill/rama.png', alt: '', style: `position:absolute;right:-24px;top:58px;width:150px;opacity:.9;pointer-events:none${RAMA}` }),
   o.bare ? h('div', 'position:relative;min-height:100%;box-sizing:border-box;display:flex;flex-direction:column', o.body)
-    : h('div', 'position:relative;display:flex;gap:28px;padding:16px 40px 32px 16px;box-sizing:border-box;min-height:100%', sidebar(o.group, o.page, o.role),
+    : h('div', 'position:relative;display:flex;gap:28px;padding:16px 40px 32px 16px;box-sizing:border-box;min-height:100%', MARCA && hh === (o.vista || 0) ? sidebar(o.group, o.page, o.role).replace('align-self:stretch;', `align-self:flex-start;height:${hh - 32}px;`) : sidebar(o.group, o.page, o.role),
       h('main', 'flex:1;min-width:0;display:flex;flex-direction:column;gap:20px;padding-top:6px', topbar(o.branch), P.cerrar(R(o.body, ctxOf(true))))),
   o.over && h('div', 'position:absolute;inset:0;z-index:5', o.over));
 const phoneBar = (o = {}) => h('div', 'display:flex;align-items:center;gap:10px;min-height:44px', tx('titulo-lista', 'Emma Pilates Studio', 'flex:1'),
@@ -207,7 +207,7 @@ const page = (o) => {
     const file = `${o.id}.dc.html`;
     const hh = o.laptopH || (o.fixed ? 900 : HEIGHTS[file] || 1000);
     out.push({ file, title: `${o.title} · laptop`, w: 1440, h: hh, section: o.section, lot: o.lot, covers: o.covers, replaces: o.replaces,
-      html: laptopFrame({ group: o.group, page: o.page, role: o.role, branch: o.branch, bare: o.bare, body: o.bare ? R(o.main, ctx) : body, over: o.over && R(o.over, ctx) }, hh) });
+      html: laptopFrame({ vista: o.fixed && hh, group: o.group, page: o.page, role: o.role, branch: o.branch, bare: o.bare, body: o.bare ? R(o.main, ctx) : body, over: o.over && R(o.over, ctx) }, hh) });
   }
   if (o.only !== 'laptop') {
     const ctx = ctxOf(false);
@@ -216,7 +216,7 @@ const page = (o) => {
     const body = o.bare ? R(o.phoneMain || o.main, ctx)
       : [tab !== false && !(ph && ph.back) && o.phoneBar !== false && phoneBar({ branch: o.branch === 'Todo el estudio' || (o.branch || '').startsWith('nota:') ? false : undefined }), ph && R(head(ph), ctx), (o.phoneTop || o.top) && R(o.phoneTop || o.top, ctx), R(o.phoneMain || [...(o.main || []), ...(o.side || [])], ctx)];
     const file = `${o.id}-cel.dc.html`;
-    const hh = (o.phoneFixed ?? o.fixed) ? 844 : HEIGHTS[file] || 1400;
+    const hh = o.phoneH || (o.phoneFixed ?? o.fixed) ? o.phoneH || 844 : HEIGHTS[file] || 1400;
     out.push({ file, title: `${o.title} · celular`, w: 390, h: hh, section: o.section, lot: o.lot, covers: o.phoneCovers, replaces: o.phoneReplaces,
       html: phoneFrame({ tab: o.bare ? false : tab, role: o.role, group: o.group, bare: o.bare, body, over: o.over && R(o.over, ctx) }, hh) });
   }

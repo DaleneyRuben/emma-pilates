@@ -110,10 +110,10 @@ const branchTable = (b = {}) => {
     phone: (i) => { const r = list[i]; return { icon: 'pin', title: r[0], sub: r[1], pill: r === ARCH_BRANCH ? ['Archivada'] : undefined, href: r === ARCH_BRANCH ? 'RW-ajustes-sucursal-archivada-cel.dc.html' : 'RW-ajustes-sucursal-editar-cel.dc.html' }; } });
 };
 // Contact of a branch (follow-up 333): the Maps link and up to five WhatsApp numbers, each with its label.
-const contacto = (o = {}) => { const nums = o.nums || []; const cols = 'display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;gap:8px;align-items:start';
+const contacto = (o = {}) => { const nums = o.nums || []; const cols = 'display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:start';
   return [S.field({ label: 'Link de Google Maps', value: o.maps ?? '', error: o.mapsErr, hint: 'Opcional. Lo abre el botón «Cómo llegar» en la app de clientas.' }),
-    h('div', 'display:flex;flex-direction:column;gap:8px', tx('compacto-600', 'WhatsApp'), nums.length > 0 && h('div', cols, tx('secundario', 'Número'), tx('secundario', 'Etiqueta (opcional)'), h('span', '')),
-      nums.map(([n, l, e], i) => h('div', cols, S.field({ value: n, placeholder: '+591 69041516', error: e }), S.field({ value: l || '', placeholder: 'Ej.: Recepción' }), h('a', { style: `width:44px;height:52px;display:inline-flex;align-items:center;justify-content:center;color:${C.destructivo}`, href: '#', 'aria-label': `Quitar el número ${i + 1}` }, icon('trash', 18)))),
+    h('div', 'display:flex;flex-direction:column;gap:8px', tx('compacto-600', 'WhatsApp'), nums.length > 0 && h('div', cols, tx('secundario', 'Número'), tx('secundario', 'Etiqueta (opcional)'), h('span', 'width:48px')),
+      nums.map(([n, l, e], i) => h('div', cols, S.field({ value: n, placeholder: '+591 69041516', error: e }), S.field({ value: l || '', placeholder: 'Ej.: Recepción' }), h('span', 'width:48px;height:52px;display:flex;align-items:center;justify-content:center', linkBtn('Quitar', { danger: true, style: 'enlace-secundario' })))),
       nums.length < 5 ? h('span', '', P.smallBtn('Agregar número', 'plus')) : tx('secundario', 'Hasta 5 números.'), tx('secundario', 'Cada número sale en la app como «Escríbenos por WhatsApp». Con la etiqueta la clienta sabe a quién escribe.'))]; };
 const branchForm = (o = {}) => [o.summary && summary(o.summary),
   S.field({ label: 'Nombre', value: o.name ?? '', placeholder: 'Ej.: Equipetrol', error: o.nameErr, hint: o.edit ? undefined : 'Aparecerá en el selector de sucursal al guardarla.' }),
