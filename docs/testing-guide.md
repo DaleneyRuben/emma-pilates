@@ -13874,26 +13874,23 @@ a confirmed Plan **transfer** (buy a plan by transfer and approve it as Paola)
 and a class booked for later in the week, and a second Client for the void.
 
 1. **Observar pago (`E-D06c`).** As Paola, open the confirmed transfer from
-   Pagos › Revisados. Under the receipt sits the outlined «Observar pago» and
-   the line «Si el dinero no llegó, el plan queda en pausa hasta que la
-   clienta lo regularice.» A cash sale, an evaluation and a rejected or voided
+   Pagos › Revisados. Under the receipt sits the outlined «El dinero no
+   llegó», with no line beside it. A cash sale, an evaluation and a rejected or voided
    sale show no button.
-2. **The reason (`E-D06d`).** Tap it. The sheet «Observar pago» says
-   «{Nombre} verá el motivo y su plan quedará en pausa…», then «Motivo» with
-   the example «Ej.: El banco no muestra la transferencia.» and «La clienta lo
-   verá tal cual. Máximo 300 caracteres.» «Observar pago» stays disabled until
+2. **The reason (`E-D06d`).** Tap it. The sheet «El dinero no llegó» says
+   «{Nombre} no podrá reservar hasta regularizar su pago.», then «Motivo» with
+   «Máximo 300 caracteres.» Its button «El dinero no llegó» stays disabled until
    something is typed; more than 300 characters cannot be typed. Confirm:
-   you stay on the review, with the toast «Pago observado», the pill «En
-   pausa», «Observado por …» and no «Observar pago»; closing the toast keeps
+   you stay on the review, with the toast «Pago observado», the tag
+   «Esperando nuevo comprobante», «El dinero no llegó · …» and no button to
+   observe it again; closing the toast keeps
    the review, and back returns to Revisados (not Hoy).
-3. **Revisados (`E-D02d`).** The row reads «⏸ Observado por Paola · hh:mm»
-   with an outlined disc and a «En pausa» tag under the amount (white with a
-   rosa 200 rule: the boards fill it rosa 100; small text never sits on
-   rosa 100). Opening it: the pill reads «En pausa», a row «Observado por
-   Paola Mendoza» and a «Motivo» row with the reason; no «Observar pago».
+3. **Revisados (`E-D02d`).** The row reads «El dinero no llegó · Paola ·
+   hh:mm» with the tag «Esperando nuevo comprobante». Opening it: the same
+   tag, a row «El dinero no llegó · Paola Mendoza» and the reason; no button
+   to observe it again.
 4. **Her notice (`C19j`).** On the Client's phone: a push and a notification
-   «Revisa tu pago», «No pudimos confirmar tu pago del plan … Tu plan queda en
-   pausa hasta que lo regularices.» with «Regularizar mi pago».
+   «Revisa tu pago», «Regulariza el pago de tu plan … para reservar.» with «Regularizar mi pago».
 5. **Inicio (`C02n`).** The hero «Tienes un pago por regularizar», the plan, «No
    pudimos confirmar tu pago: El banco no muestra…» (the reason keeps the
    case Paola typed, so an acronym stays intact), «Regularízalo para volver
@@ -13904,8 +13901,9 @@ and a class booked for later in the week, and a second Client for the void.
    mi pago». No «Pausar plan» and no «Renovar» while on hold. Perfil's
    plan card shows «Pago por regularizar», never «Activo».
 7. **Booking is refused (`C04p`).** Open another class: the footer says
-   «Regulariza tu pago para reservar.» with «Regularizar mi
-   pago»; no Reservar, no waitlist. The class booked before stays in Mis
+   «Tienes un pago por regularizar» with «Regularizar mi pago» (if the payment
+   is observed while the class is open, the refusal reads «Regulariza tu pago
+   para reservar.»); no Reservar, no waitlist. The class booked before stays in Mis
    reservas and can still be cancelled. Rescheduling it is refused. Buying a
    new plan from Planes is still possible.
 8. **Regulariza tu pago (`C10r`).** «Monto exacto a transferir» with the same
@@ -14278,7 +14276,7 @@ L. **Buscar clienta, Nueva clienta and the file (E-C01 to E-C16).**
      correo» and «Cancelar invitación» (disabled, with its sub-lines, once she
      has payments or bookings).
    - The file: «Vence el lun 1 feb» under the count; expired «Venció el …» and
-     «clases sin usar» with no pill; Freeze «Aprobado» / «Por revisar»; no
+     «clases sin usar» with no pill; Freeze «Aprobada» / «Por revisar»; no
      plan «Sin plan activo» with **Registrar pago** and no sentence; a QR in
      review «Pago por confirmar».
    - **Ventas (E-C15, C15T).** Under the actions, one row per sale with its
@@ -15425,11 +15423,11 @@ B. **Client.** As a Client with a 90-day plan (Test 146):
    - Pausar plan: the title, «Puedes pausar hasta 15 días, una vez por plan.», «Días en pausa» in the summary, and each reason for a date that cannot be picked.
    - Inicio: «Plan en pausa» with **Ver mi pausa**. Reservar: «Plan en pausa del … al …» and «Viernes 27: plan en pausa». A class on a paused day: «Tu plan está en pausa hasta el …»; if the server refuses without a date, «Tu plan está en pausa ese día.».
    - Reglas del estudio: «Pausa tu plan una vez».
-C. **A payment that did not arrive is not a pause (Test 233).** Its days keep running, so nothing says «en pausa»: Inicio and the class say «Tienes un pago por regularizar», Mi plan and Perfil show the label «Pago por regularizar», and the class says «Regulariza tu pago para reservar.». After the new receipt: «Podrás reservar cuando el estudio lo confirme.». The notice reads «Regulariza el pago de tu plan … para reservar.». On a phone, look at Mi plan's card: the plan's name may take two lines beside the label.
+C. **A payment that did not arrive is not a pause (Test 233).** Its days keep running, so nothing says «en pausa»: Inicio and the class say «Tienes un pago por regularizar», Mi plan and Perfil show the label «Pago por regularizar», and a booking the server refuses reads «Regulariza tu pago para reservar.». After the new receipt: «Podrás reservar cuando el estudio lo confirme.». The notice reads «Regulariza el pago de tu plan … para reservar.». On a phone, look at Mi plan's card: the plan's name may take two lines beside the label.
 D. **Staff.**
    - Administrator and Coordinator: the **Pausas** tile and list, **Revisar pausa** («Pide pausar del …», «Aprobada por …», «Rechazada por …», «Retirada por la clienta»), a started one «Ya empezó: recházala y dile que pida otra desde mañana.».
    - **Rechazar pausa**: with «Faltan días de aviso» or «Otro motivo», «{Nombre} podrá pedir otra pausa.» shows. With «Ya usó su pausa» that line is gone.
    - Observar pago: «{Nombre} no podrá reservar hasta regularizar su pago.».
    - Reception, a client's file: «En pausa del … al …» with «Aprobada», or «Pidió pausar del … al …». Booking for her on a paused day: «Su plan está en pausa hasta el …».
-   - Notificaciones: «2 pedidos de pausa», «Pausa · 14 al 20 dic», «Pausa de … aprobada por …»; a payment stays «Pago de … confirmado por …».
+   - Notificaciones, as the Administrator: «Pausa · 14 al 20 dic», «Pausa de … aprobada por …»; a payment stays «Pago de … confirmado por …».
 E. **Notices the server writes, read by the 1.6.0 apps too.** «Pausa aprobada», «Pausa rechazada» with «Tu solicitud de pausa fue rechazada. Motivo: …», «Pausa por revisar» with «Tienes una solicitud de pausa pendiente.», and «Pausa de tu plan» on the locked screen. Notices already stored keep their old words.
