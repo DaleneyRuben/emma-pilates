@@ -53,11 +53,12 @@ export const toHealthPausePreviewDto = (
 });
 
 export const toClientHealthPausesDto = (
-  read: ClientHealthPauses,
+  read: ClientHealthPauses & { earliestStartsOn: Date | null },
 ): ClientHealthPausesDto => ({
   blocker: read.blocker,
   observedPaymentId: read.observedPaymentId,
   lastAttendedOn: civilOrNull(read.lastAttendedOn),
+  earliestStartsOn: civilOrNull(read.earliestStartsOn),
   pauses: read.pauses.map((pause) => ({
     ...pause,
     startsOn: civil(pause.startsOn),

@@ -6,6 +6,7 @@ import type { AuthenticatedPrincipal } from '../../system-identity/authenticatio
 import { addCivilDays, boliviaDate } from '../../time/bolivia-time';
 import { runsOperations } from '../staff-access';
 import { decideHealthPause } from './decide-health-pause';
+import { healthPauseRoleOf, requireStartWithinReach } from './earliest-start';
 import { HealthPauseError } from './health-pause-errors';
 import type { HealthPauseDates } from './plan-health-pause';
 import { removeHealthPause } from './remove-health-pause';
@@ -120,6 +121,12 @@ export const createHealthPauseCommands = (
       }
       const now = dependencies.now();
       const dates = { startsOn: command.startsOn, endsOn: command.endsOn };
+      requireStartWithinReach({
+        role: healthPauseRoleOf(principal),
+        startsOn: dates.startsOn,
+        currentStartsOn: null,
+        now,
+      });
       const { loaded, outcome } = await decideHealthPause(transaction, {
         clientId: command.clientId,
         dates,
@@ -212,14 +219,14 @@ export const createHealthPauseCommands = (
       if (current.version !== command.version) {
         throw new HealthPauseError('health_pause_changed');
       }
-      await applyChange(
-        transaction,
-        current,
-        next,
-        'changed',
-        actor,
-        dependencies.now(),
-      );
+      const now = dependencies.now();
+      requireStartWithinReach({
+        role: healthPauseRoleOf(principal),
+        startsOn: next.startsOn,
+        currentStartsOn: current.startsOn,
+        now,
+      });
+      await applyChange(transaction, current, next, 'changed', actor, now);
       return { id: current.id };
     });
   };

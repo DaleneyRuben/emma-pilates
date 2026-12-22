@@ -179,6 +179,15 @@ export class ClientHealthPausesDto {
     description: 'The last day she came: a pause can start after it',
   })
   lastAttendedOn!: string | null;
+
+  @ApiProperty({
+    type: String,
+    format: 'date',
+    nullable: true,
+    description:
+      'The earliest first day the person reading may choose; null for the Administrator, who has no limit. A pause that began before it keeps its first day',
+  })
+  earliestStartsOn!: string | null;
 }
 
 export class HealthPauseSessionDto {

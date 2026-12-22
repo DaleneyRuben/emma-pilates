@@ -1,6 +1,8 @@
+import { randomUUID } from 'node:crypto';
 import {
   at,
   dates,
+  day,
   pauseCodeOf,
   startHealthPauseWorld,
   today,
@@ -264,6 +266,56 @@ describe('changing and ending a health pause', () => {
       state: 'APPROVED',
       endsOn: new Date('2026-09-19T00:00:00.000Z'),
     });
+  });
+
+  it('keeps the Coordinator within sixty days, and off an older first day', async () => {
+    const client = await world.newClient('Hace meses');
+    await world.sell(client.clientId, '2026-07-01', '2026-10-10');
+    const asCoordinator = (startsOn: string, endsOn: string) =>
+      world.pauses().grant(
+        {
+          clientId: client.clientId,
+          startsOn: day(startsOn),
+          endsOn: day(endsOn),
+          note: null,
+          requestKey: randomUUID(),
+        },
+        world.coordinator,
+      );
+    await expect(
+      pauseCodeOf(asCoordinator('2026-07-22', '2026-09-30')),
+    ).resolves.toBe('health_pause_starts_too_early');
+    const { id } = await world.grant(
+      client.clientId,
+      '2026-07-22',
+      '2026-09-30',
+    );
+    const changeTo = (startsOn: string, endsOn: string, version: number) =>
+      pauseCodeOf(
+        world
+          .pauses()
+          .change(
+            { id, startsOn: day(startsOn), endsOn: day(endsOn), version },
+            world.coordinator,
+          ),
+      );
+    await expect(changeTo('2026-08-01', '2026-09-30', 1)).resolves.toBe(
+      'health_pause_starts_too_early',
+    );
+    await expect(changeTo('2026-07-22', '2026-10-05', 1)).resolves.toBe(
+      'resolved',
+    );
+    const read = (principal: typeof world.coordinator) =>
+      world.pauses().list({ clientId: client.clientId }, principal);
+    await expect(read(world.coordinator)).resolves.toMatchObject({
+      earliestStartsOn: day('2026-07-23'),
+    });
+    await expect(read(world.administrator)).resolves.toMatchObject({
+      earliestStartsOn: null,
+    });
+    await expect(
+      pauseCodeOf(world.pauses().end({ id, version: 2 }, world.coordinator)),
+    ).resolves.toBe('resolved');
   });
 
   it('changes only the note without telling her', async () => {

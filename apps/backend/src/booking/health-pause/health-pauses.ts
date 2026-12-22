@@ -2,6 +2,7 @@ import type { PrismaClient } from '../../generated/prisma/client';
 import type { NotificationRecorder } from '../../notifications/prisma-notification-store';
 import type { AuthenticatedPrincipal } from '../../system-identity/authentication/resolve-authenticated-principal';
 import { runsOperations } from '../staff-access';
+import { earliestStartFor, healthPauseRoleOf } from './earliest-start';
 import { HealthPauseError } from './health-pause-errors';
 import type { HealthPauseDates } from './plan-health-pause';
 import { createHealthPausePreviews } from './preview-health-pause';
@@ -27,29 +28,30 @@ export const createHealthPauses = (
       principal: AuthenticatedPrincipal,
     ) => {
       requireOperations(principal);
-      const read = await readClientHealthPauses(prisma, {
-        ...query,
-        now: dependencies.now(),
-      });
+      const now = dependencies.now();
+      const role = healthPauseRoleOf(principal);
+      const read = {
+        ...(await readClientHealthPauses(prisma, { ...query, now })),
+        earliestStartsOn: earliestStartFor(role, now),
+      };
       // The Coordinator does not open payments (ADR-0102).
-      const seesPayments =
-        principal.identity.kind === 'staff' &&
-        principal.identity.role === 'administrator';
-      return seesPayments ? read : { ...read, observedPaymentId: null };
+      return role === 'administrator'
+        ? read
+        : { ...read, observedPaymentId: null };
     },
     previewGrant: async (
       command: HealthPauseDates & { clientId: string },
       principal: AuthenticatedPrincipal,
     ) => {
       requireOperations(principal);
-      return previews.grant(command);
+      return previews.grant(command, healthPauseRoleOf(principal));
     },
     previewChange: async (
       command: HealthPauseDates & { id: string },
       principal: AuthenticatedPrincipal,
     ) => {
       requireOperations(principal);
-      return previews.change(command);
+      return previews.change(command, healthPauseRoleOf(principal));
     },
     previewEnd: async (
       command: { id: string },

@@ -3,6 +3,7 @@ import type { HealthPauseRefusalCode } from './plan-health-pause';
 export type HealthPauseErrorCode =
   | HealthPauseRefusalCode
   | 'health_pause_access_denied'
+  | 'health_pause_starts_too_early'
   | 'health_pause_client_not_found'
   | 'health_pause_not_found'
   | 'health_pause_changed'
@@ -19,6 +20,10 @@ const problems: Record<HealthPauseErrorCode, [status: number, text: string]> = {
   health_pause_ends_in_past: [
     409,
     'El último día de la pausa puede ser ayer o después.',
+  ],
+  health_pause_starts_too_early: [
+    409,
+    'Solo la administradora puede empezarla tan atrás.',
   ],
   health_pause_already_ended: [409, 'Esta pausa ya terminó.'],
   health_pause_overlaps: [409, 'Ya tiene una pausa en esas fechas.'],

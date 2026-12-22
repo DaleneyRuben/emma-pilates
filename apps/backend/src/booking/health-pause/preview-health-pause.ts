@@ -9,6 +9,10 @@ import {
   describeHealthPause,
   type HealthPauseDecision,
 } from './describe-health-pause';
+import {
+  requireStartWithinReach,
+  type HealthPauseRole,
+} from './earliest-start';
 import { HealthPauseError } from './health-pause-errors';
 import type { HealthPauseDates } from './plan-health-pause';
 import { decideHealthPauseRemoval } from './remove-health-pause';
@@ -109,9 +113,19 @@ export const createHealthPausePreviews = (
   };
 
   return {
-    grant: (command: HealthPauseDates & { clientId: string }) =>
+    grant: (
+      command: HealthPauseDates & { clientId: string },
+      role: HealthPauseRole,
+    ) =>
       reading(async (transaction) => {
         const { clientId, ...dates } = command;
+        const instant = now();
+        requireStartWithinReach({
+          role,
+          startsOn: dates.startsOn,
+          currentStartsOn: null,
+          now: instant,
+        });
         const client = await transaction.client.findFirst({
           where: { id: clientId, deletedAt: null },
           select: { id: true },
@@ -126,14 +140,24 @@ export const createHealthPausePreviews = (
             clientId,
             dates,
             current: null,
-            now: now(),
+            now: instant,
           }),
         );
       }),
-    change: (command: HealthPauseDates & { id: string }) =>
+    change: (
+      command: HealthPauseDates & { id: string },
+      role: HealthPauseRole,
+    ) =>
       reading(async (transaction) => {
         const { id, ...dates } = command;
         const current = await requirePause(transaction, id);
+        const instant = now();
+        requireStartWithinReach({
+          role,
+          startsOn: dates.startsOn,
+          currentStartsOn: current.startsOn,
+          now: instant,
+        });
         return describeHealthPause(
           transaction,
           await decideDates(transaction, {
@@ -141,7 +165,7 @@ export const createHealthPausePreviews = (
             clientId: current.clientId,
             dates,
             current,
-            now: now(),
+            now: instant,
           }),
         );
       }),
