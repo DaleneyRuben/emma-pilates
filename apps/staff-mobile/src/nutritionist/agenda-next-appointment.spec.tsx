@@ -40,7 +40,11 @@ describe("Nutritionist agenda: next appointment", () => {
     ).toBeOnTheScreen();
     expect(hero.getByText("Próxima cita")).toBeOnTheScreen();
     expect(hero.getByText("Mañana · 09:45")).toHaveStyle({ color: "#6A4643" });
-    expect(hero.getByText("VÁ")).toBeOnTheScreen();
+    // 1.7.0 E-N01: the initials in cacao on a #EFE1DD disc.
+    expect(hero.getByText("VÁ")).toHaveStyle({ color: "#6A4643" });
+    expect(hero.getByTestId("next-appointment-initials")).toHaveStyle({
+      backgroundColor: "#EFE1DD",
+    });
     expect(hero.getByText("Valeria Áñez")).toBeOnTheScreen();
     // §5: she sees no payment word; 2.5: no cancel.
     expect(hero.getByText("Primera evaluación · 45 min")).toBeOnTheScreen();

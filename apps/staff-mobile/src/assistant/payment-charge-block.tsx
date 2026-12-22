@@ -46,7 +46,7 @@ export function PaymentChargeBlock({
       <View style={styles.who}>
         {clientPhoto === null ? (
           <View style={styles.circle}>
-            <Text allowFontScaling={false} variant="pastilla">
+            <Text allowFontScaling={false} tone="onRose" variant="pastilla">
               {initials(clientName)}
             </Text>
           </View>
@@ -100,9 +100,10 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     justifyContent: "space-between",
   },
+  // 1.7.0: cacao initials on a #EFE1DD disc, as on every rose card.
   circle: {
     alignItems: "center",
-    backgroundColor: colors.onEmphasis,
+    backgroundColor: colors.secondaryTint,
     borderRadius: radii.pill,
     height: 32,
     justifyContent: "center",

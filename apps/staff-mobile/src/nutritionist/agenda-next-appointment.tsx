@@ -80,8 +80,8 @@ export function NextAppointment({
             {unmarked ? unmarkedEvaluationTitle(entry) : nextAppointmentTitle(entry, today)}
           </Text>
           <View style={styles.client}>
-            <View style={styles.circle}>
-              <Text allowFontScaling={false} variant="pastilla">
+            <View style={styles.circle} testID="next-appointment-initials">
+              <Text allowFontScaling={false} tone="onRose" variant="pastilla">
                 {initials(entry.clientName)}
               </Text>
             </View>
@@ -131,9 +131,10 @@ const styles = StyleSheet.create({
     padding: spacing.xlSm,
   },
   body: { gap: spacing.sm },
+  // 1.7.0 E-N01: cacao initials on a #EFE1DD disc.
   circle: {
     alignItems: "center",
-    backgroundColor: colors.onEmphasis,
+    backgroundColor: colors.secondaryTint,
     borderRadius: 20,
     height: 40,
     justifyContent: "center",

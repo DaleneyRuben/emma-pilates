@@ -23,7 +23,7 @@ export function HeroAttendees({ initials }: { initials: readonly string[] }) {
       {circles.map((text, index) => (
         <View key={`${text}-${index}`} style={styles.circle} testID="hero-attendee">
           {/* Initials in a fixed 32 pt disc: pastilla, never scaled out of it. */}
-          <Text allowFontScaling={false} variant="pastilla">
+          <Text allowFontScaling={false} tone="onRose" variant="pastilla">
             {text}
           </Text>
         </View>
@@ -33,9 +33,10 @@ export function HeroAttendees({ initials }: { initials: readonly string[] }) {
 }
 
 const styles = StyleSheet.create({
+  // 1.7.0: cacao initials on a #EFE1DD disc on the rose hero.
   circle: {
     alignItems: "center",
-    backgroundColor: colors.onEmphasis,
+    backgroundColor: colors.secondaryTint,
     borderRadius: 16,
     height: 32,
     justifyContent: "center",

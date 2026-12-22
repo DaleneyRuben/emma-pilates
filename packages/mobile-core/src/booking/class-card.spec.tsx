@@ -53,7 +53,7 @@ describe("NextClassHero", () => {
 });
 
 // «Propuestas actualizadas» (owner 2026-11-19): under the hero, who is coming
-// as Crema circles with Rosa profundo initials, «+N» past five.
+// as circles of initials, «+N» past five; 1.7.0: cacao on #EFE1DD.
 describe("NextClassHero attendees", () => {
   it("draws each attendee as a Crema initials circle", async () => {
     const screen = await render(
@@ -62,8 +62,8 @@ describe("NextClassHero attendees", () => {
 
     const circles = screen.getAllByTestId("hero-attendee");
     expect(circles).toHaveLength(2);
-    expect(circles[0]).toHaveStyle({ backgroundColor: "#6A4643" });
-    expect(screen.getByText("LM")).toHaveStyle({ color: "#4A4A4A" });
+    expect(circles[0]).toHaveStyle({ backgroundColor: "#EFE1DD" });
+    expect(screen.getByText("LM")).toHaveStyle({ color: "#6A4643" });
     expect(screen.getByTestId("next-class-hero").props.accessibilityLabel).toMatch(/Vienen 2 más$/);
   });
 
