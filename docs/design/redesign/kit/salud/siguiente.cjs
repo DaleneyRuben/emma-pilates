@@ -11,6 +11,8 @@ const filaClienta = (title, sub, raya = '') => `<div style="${raya}display:flex;
 const RAYA = `border-top:1px solid ${HILO};`;
 // Gilian: the pause of C12i, Dec 7 to 13, on a plan that ends on Feb 24. Her next plan starts the day after.
 const N = dias('2026-12-07', '2026-12-13'); const FIN = '2027-02-24'; const ANTES = mas(FIN, 1); const AHORA = mas(ANTES, N);
+// Sofía: the pause of Nov 30 to Dec 5 on a plan that ends on Dec 14, and a class booked on Dec 16 with the next plan, which now starts on Dec 21.
+const SDE = '2026-11-30'; const SA = '2026-12-05'; const SN = dias(SDE, SA); const SFIN = '2026-12-14'; const S_ANTES = mas(SFIN, 1); const RESERVA = '2026-12-16';
 // Valeria: E-D09's request, Dec 14 to 20, on a plan that ends on Dec 26.
 const VN = dias('2026-12-14', '2026-12-20'); const V_ANTES = mas('2026-12-26', 1); const V_AHORA = mas(V_ANTES, VN);
 
@@ -40,8 +42,17 @@ module.exports = (design) => { const files = [];
   const suya = K.linea + K.fila({ icon: 'calendario', title: `Su próximo plan empieza el ${f(V_AHORA)}`, sub: `Antes, el ${f(V_ANTES)}` });
   const vence = [/(?<=sáb 2 ene \(antes sáb 26 dic\)<\/span><\/div>)/, suya];
   const T = 'staff/tablet/';
-  put('staff/phone/E-D09.dc.html', 'staff/phone/E-D09d.dc.html', 'D09d · Revisar pausa · pedido, con el próximo plan ya pagado', [vence]);
+  // The request also lists what approving it cancels (E-C19): a booking made with the next plan before its new start. No row when there is none (E-D10c).
+  const filasSofia = K.linea + K.fila({ icon: 'calendario', title: `Su próximo plan empieza el ${f(mas(S_ANTES, SN))}`, sub: `Antes, el ${f(S_ANTES)}` }) + K.linea + K.fila({ icon: 'x', title: 'Se cancela 1 reserva', sub: `${f(RESERVA)} · 18:00 · vuelve a su plan` });
+  const pedidoSofia = [['>VQ<', '>SG<'], ['Valeria Quiroga', 'Sofía Guzmán'], ['del lun 14 al dom 20 dic (7 días)', `${K.rango(SDE, SA)} (${SN} días)`], ['Paquete de 12 clases', 'Paquete de 8 clases'], ['Viaje familiar', 'Viaje de trabajo a Santa Cruz.'],
+    [/sáb 2 ene \(antes sáb 26 dic\)<\/span><\/div>/, `${f(mas(SFIN, SN))} (antes ${f(SFIN)})</span></div>${filasSofia}`]];
+  put('staff/phone/E-D09.dc.html', 'staff/phone/E-D09d.dc.html', 'D09d · Revisar pausa · pedido, con el próximo plan ya pagado y una reserva que se cancela', pedidoSofia);
   put('staff/phone/E-D10.dc.html', 'staff/phone/E-D10c.dc.html', 'D10c · Revisar pausa · aprobada, con el próximo plan ya pagado', [vence]);
-  put(`${T}E-D09T-revisar-congelamiento.dc.html`, `${T}E-D09dT-revisar-pausa-con-proximo-plan.dc.html`, 'D09dT · Revisar pausa · pedido, con el próximo plan ya pagado', [vence]);
+  put(`${T}E-D09T-revisar-congelamiento.dc.html`, `${T}E-D09dT-revisar-pausa-con-proximo-plan.dc.html`, 'D09dT · Revisar pausa · pedido, con el próximo plan ya pagado y una reserva que se cancela', pedidoSofia);
   put(`${T}E-D09bT-congelamiento-decidido.dc.html`, `${T}E-D10cT-pausa-aprobada-con-proximo-plan.dc.html`, 'D10cT · Revisar pausa · aprobada, con el próximo plan ya pagado', [vence]);
+
+  // The notice she gets when the pause is approved and a booking was cancelled.
+  const corto = (d) => f(d).slice(4); const mensaje = ['Del 7 al 13 dic: tu plan ahora vence el 3 mar.', `Del ${corto(SDE)} al ${corto(SA)}: tu plan ahora vence el ${corto(mas(SFIN, SN))}. Se canceló 1 reserva y la clase volvió a tu plan.`];
+  put('client/phone/C19-notificaciones.dc.html', 'client/phone/C19s-notificaciones-pausa-aprobada-con-reserva-cancelada.dc.html', 'C19s · Notificaciones · pausa aprobada, se canceló una reserva', [mensaje]);
+  put('client/tablet/19T Notificaciones (Tablet).dc.html', 'client/tablet/19Ts-notificaciones-pausa-aprobada-con-reserva-cancelada.dc.html', '19Ts · Notificaciones · pausa aprobada, se canceló una reserva', [mensaje]);
   return files; };
