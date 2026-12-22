@@ -135,7 +135,7 @@ The code faults in [`web-inventory-2026-12.md`](../../web-inventory-2026-12.md) 
 | Calendario y lista de países | Sin diseño | Los de las apps (`12Ti-congelar-plan`, `C01b9`) | Apps aprobadas |
 | Menú que se abre (sucursal, cuenta, buscar, opciones) | #FFFBFB con sombra | #FFFDFA, línea 1 px #DABDB8, sin sombra; opción elegida en Rosa profundo con texto #FFFDFA | Derivado de «Hoja» y «Elegido» |
 | Velo | rgba(147,97,93,.5) | rgba(74,74,74,.5) | 344j |
-| Comprobante ampliado | Laptop: velo rgba(60,40,38,.72). Celular: .92, con barra #93615D arriba | Laptop: velo rgba(74,74,74,.7), pie y × en #FFFDFA. Celular: el visor claro a pantalla completa de la factura en la app del personal en tablet (`E-D29T`, 341a) | Derivado: laptop, del velo; celular, de ese visor |
+| Comprobante ampliado | Laptop: velo rgba(60,40,38,.72). Celular: .92, con barra #93615D arriba | Laptop: velo rgba(74,74,74,.8), más oscuro que el normal para que el pie se lea; pie y × en #FFFDFA. Celular: el visor claro a pantalla completa de la factura en la app del personal en tablet (`E-D29T`, 341a) | Derivado: laptop, del velo; celular, de ese visor |
 | Barra de pestañas (celular) | #FFFBFB, disco activo #93615D | #FFFDFA, borde #EFE1DD; activa sin disco, icono y texto Rosa profundo; la única sombra | 344j |
 
 ### Texto
@@ -177,7 +177,8 @@ The code faults in [`web-inventory-2026-12.md`](../../web-inventory-2026-12.md) 
 | Deshabilitado | Botón claro con contorno de guiones #CDA697; la flecha de mes en Informes, al 40 % | El botón nuevo al 40 %, con su motivo; los guiones quedan solo para lo cancelado y lo plegado | 344j (pregunta 10) |
 | Botón redondo de flecha (semana, mes) | #FFFBFB con sombra | #FFFDFA, borde 1 px #C8A09D, icono Plomo, sin sombra | Derivado del botón chico |
 | Botón redondo de volver (celular) | #FFFBFB con sombra | #FFFDFA, sin borde ni sombra, icono Plomo | Apps aprobadas |
-| Cerrar (×) | Rosa #93615D | Plomo al 70 % | 344j |
+| Cerrar (×) | Rosa #93615D | Plomo al 70 %, icono de 22 en un área de 44; en el visor del celular, Plomo como en `E-D29T` | 344j |
+| Bloque «Comprobante» (Revisar pago) | Tarjeta con el título y la imagen dentro | El título sale de la tarjeta, como los demás del panel, y queda una sola tarjeta | Tarjetas cerradas |
 
 ### Selección, estados y piezas
 
@@ -191,10 +192,11 @@ The code faults in [`web-inventory-2026-12.md`](../../web-inventory-2026-12.md) 
 | Clase cancelada, horas plegadas | Línea de guiones rosa, fondo #FEF6F2 | Guiones #C8A09D sobre Marfil, texto Plomo | Derivado |
 | Líneas de la semana y día sin clases | Líneas #F9E7DF; el domingo, #F9E7DF al 35 % | Líneas #EFE1DD; día sin clases, #EFE1DD al 35 % | Derivado |
 | Falta de equipos en una clase | Punto #A04640 | Igual | Derivado |
-| Etiqueta sólida («Por revisar») | #93615D | Rosa profundo, texto #FFFDFA SemiBold 12 | 344j |
+| Etiqueta sólida («Por revisar», «Activa») | #93615D | Rosa profundo, texto #FFFDFA SemiBold 12 | 344j |
 | Etiqueta «Llena» | Sólida #93615D | Con borde #C8A09D, texto Plomo, como en las apps | 344j |
+| «1 lugar» en una clase | Texto, como «3 lugares» | Etiqueta sólida Rosa profundo, como en las apps | 344j |
 | Etiqueta roja con borde («Rechazado») | Borde y texto #A04640 | Igual, sobre #FFFDFA | Derivado de la acción en rojo |
-| Etiqueta con borde («Activa», «Borrador») | Borde #CDA697 | #FFFDFA, borde #C8A09D, texto Plomo | 344j |
+| Etiqueta con borde («Confirmado», «Borrador») | Borde #CDA697 | #FFFDFA, borde #C8A09D, texto Plomo | 344j |
 | Contador del menú | #93615D, blanco | Rosa profundo, texto #FFFDFA; sobre la página abierta, #FFFDFA con número Rosa profundo | 344j; el segundo, derivado |
 | Iniciales | #93615D, letras blancas | #EFE1DD, letras Plomo SemiBold 14; sobre una tarjeta rosa, letras cacao | 344j, 344o |
 | Disco de icono | #F9E7DF | #EFE1DD, icono Plomo | 344j |
@@ -225,18 +227,20 @@ WCAG AA asks 4.5:1 for text and 3:1 for large text and the outline of a control.
 | Pair | Ratio | Use |
 |---|---|---|
 | Plomo on Marfil / #FFFDFA / #EFE1DD | 8.29 / 8.73 / 6.96 | All text, initials, icons |
-| Plomo on the darkest part of the corner | about 5.3 | Branch name over the corner |
+| Plomo on the darkest part of the corner | about 5.2 | Branch name over the corner |
 | Cacao on #DABDB8 / #EFE1DD | 4.65 / 6.41 | Rose cards |
 | Rosa profundo on Marfil / #FFFDFA | 4.78 / 5.03 | Links |
 | White / #FFFDFA on Rosa profundo | 5.11 / 5.03 | Buttons, selected items, tags |
 | #A04640 on #FFFDFA / Marfil / #EFE1DD | 6.00 / 5.70 / 4.79 | Errors, ending actions |
 | Plomo outline of a field on #FFFDFA | 8.73 | Fields |
+| #FFFDFA on the veil of the enlarged receipt (.8) | 5.12 | Its caption; at .7 it was 3.99 |
 
 **Pairs that fail and must never be drawn:**
 
 - **Rosa profundo on #DABDB8** (2.91) and **#A04640 on #DABDB8** (3.47). On a rose card everything is cacao.
 - **Rosa profundo on #EFE1DD** (4.01). No link and no pink text on a soft fill.
 - **Rosa profundo over the rose corner** (3.1 to 3.8). The web has actions there, such as «Otro período». They become small outlined buttons with Plomo text on #FFFDFA.
+- **Rosa profundo over the sand corner** (3.78). The same answer: on the phone, a link at the foot of a form, such as «Ocultar en la app», is a small outlined button.
 - **Plomo on Rosa profundo** (1.73). Text on a selected row is always light.
 
 The outlines #C8A09D (2.2) and #DABDB8 (1.6 to 1.7) are below 3:1, as in the approved apps. They are never the only sign of a control: its text or icon carries it.
@@ -285,7 +289,7 @@ Por ejemplo «¿Quitar a Lucía de esta clase?» tiene hoy «Quitar» y «Volver
 - **B:** dejamos el segundo botón, siempre con la misma palabra: «Volver».
 
 **P6. ¿Cambiamos «No vino» por «Faltó»?**
-En Horario y en Sueldos la web dice «No vino», y en otra parte de Sueldos ya dice «Faltó». Las apps dicen «Faltó».
+En Horario, en Sueldos y en la ficha de la clienta la web dice «No vino», y en otra parte de Sueldos ya dice «Faltó». Las apps dicen «Faltó».
 - **A (recomendada):** «Asistió» y «Faltó» en todas partes.
 - **B:** «No vino» en toda la web, también donde hoy dice «Faltó».
 
@@ -318,13 +322,15 @@ Six screens, each on the laptop (1440) and the phone (390), as **Antes | Propues
 | 2 | Horario, removing a client | `RW-horario-quitar` | The week, folded hours, full, cancelled and open class, detail column, panel tabs, initials, red action, veil, confirmation (P5) |
 | 3 | Pagos, reviewing a payment | `RW-pagos-revisar` | List beside its detail, selected row, rose card with the amount, receipt, data rows, main button beside a red one (P2) |
 | 4 | Pagos, every payment | `RW-pagos-todos` | Sortable table, tags, filters, search field, pages; rows on the phone |
-| 5 | Editar plan | `RW-ajustes-plan-editar-recomendacion`, with one field in error | Side panel, fields, selects, field in error, help text, plan tag preview, the new fields; its first phone board |
+| 5 | Editar plan | `RW-ajustes-plan-editar-error`: the form of `RW-ajustes-plan-editar-recomendacion` with one field in error | Side panel, fields, selects, field in error, help text, plan tag preview, the new fields; its first phone board |
 | 6 | Informes · Dinero | `RW-informes-dinero` | Highlighted figure in rose, closed figures, comparison table, chart with amounts, views (P7) |
-| 7 | Loose pieces | new system board | Menu for each role, opened menus, calendar, country list, toast, error and neutral notices, loading, empty, disabled button, enlarged receipt, sign-in with the correct logo, every text size; the plan card with its ring, a promotion card, a form section, the single-series chart, options to mark, the phone's day strip, closed selector, file zone, red tag, focused field |
+| 7 | Loose pieces | new system board | Menu for each role, opened menus, calendar, country list, toast, error and neutral notices, loading, empty, disabled button, enlarged receipt (`RW-pagos-comprobante`) and sign-in with the correct logo (`RW-acceso-login`), both as boards of their own, every text size; the plan card with its ring, a promotion card, a form section, the single-series chart, options to mark, the phone's day strip, closed selector, file zone, red tag, focused field |
 
 Board 7 carries every row of the table that the six screens do not show. `RW-horario-clase-llena` goes beside screen 2, because the veil of the confirmation hides the week.
 
 The boards come from the same generator: `MARCA_WEB=1 node docs/design/redesign/kit/build.cjs web <dir>` draws the Brand Book look, and without the variable it draws «opción 3».
+
+**Still to convert.** The generator already applies the look to every board, but these need their own pass: «No vino» in the client's file (`RW-clientas-ficha-reservas`), and the 24 laptop boards whose panel still draws «Cancelar» inside the form, such as `RW-pagos-rechazar`.
 
 After she approves them, every web board is converted by the generator and checked like the apps in 344q, and the gaps of section 1 are drawn.
 

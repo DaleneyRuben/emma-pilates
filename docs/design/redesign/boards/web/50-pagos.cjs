@@ -11,7 +11,7 @@ const CHIPS = (on) => filters(['Por revisar · 3', 'Todos', 'Confirmados', 'Rech
 const pending = M.PAYMENTS.filter((p) => p[5] === 'Por revisar');
 const payRow = (p, sel, href) => ({ initials: p[0], title: p[1], sub: p[2], sub2: p[3], amount: p[4], pill: [p[5], p[6]], sel, href: href || '#' });
 const HEAD = { title: 'Pagos', sub: 'Todo el estudio · 3 por revisar', actions: [P.smallBtn('Exportar CSV', 'download')] };
-const close = (href = 'RW-pagos.dc.html') => h('a', { style: `width:44px;height:44px;border-radius:22px;display:inline-flex;align-items:center;justify-content:center;color:${C.r600}`, href, 'aria-label': 'Cerrar' }, icon('x', 20));
+const close = (href = 'RW-pagos.dc.html') => h('a', { style: `width:44px;height:44px;border-radius:22px;display:inline-flex;align-items:center;justify-content:center;color:${MARCA ? 'rgba(74,74,74,.7)' : C.r600}`, href, 'aria-label': 'Cerrar' }, icon('x', MARCA ? 22 : 20));
 const panelTitle = (t, sub) => h('div', 'display:flex;align-items:center;gap:10px', h('div', 'flex:1;display:flex;flex-direction:column;gap:2px', tx('titulo-bloque', t), sub && tx('secundario', sub)), close());
 const box = (x) => P.card(x, 'padding:8px 16px');
 
@@ -63,8 +63,8 @@ const CARLA = { who: 'Carla Mendoza · Trimestral 24 clases', what: 'Trimestral 
 
 // --- receipt viewer ------------------------------------------------------------------------------------------------------------------
 const viewer = (ctx) => (ctx.wide
-  ? [h('div', { style: `position:absolute;inset:0;background:${MARCA ? 'rgba(74,74,74,.7)' : 'rgba(60,40,38,.72)'}`, 'data-c': 'velo' }), h('div', 'position:absolute;left:0;right:0;top:60px;display:flex;flex-direction:column;align-items:center;gap:12px',
-    h('div', `width:420px;height:640px;border-radius:16px;background:${C.blanco};display:flex;flex-direction:column;align-items:center;gap:16px;padding:40px 30px;box-sizing:border-box`, tx('titulo-bloque', 'Banco Unión'), icon('qr', 72), tx('cifra-grande', 'Bs 502,00'), S.bone('70%', 10), S.bone('60%', 10), S.bone('80%', 10), tx('secundario', 'Transferencia QR · vie 27 nov · 09:11')),
+  ? [h('div', { style: `position:absolute;inset:0;background:${MARCA ? 'rgba(74,74,74,.8)' : 'rgba(60,40,38,.72)'}`, 'data-c': 'velo' }), h('div', 'position:absolute;left:0;right:0;top:60px;display:flex;flex-direction:column;align-items:center;gap:12px',
+    h('div', `width:420px;height:640px;border-radius:16px;background:${C.blanco};display:flex;flex-direction:column;align-items:center;${MARCA ? 'justify-content:center;' : ''}gap:16px;padding:40px 30px;box-sizing:border-box`, tx('titulo-bloque', 'Banco Unión'), icon('qr', 72), tx('cifra-grande', 'Bs 502,00'), S.bone('70%', 10), S.bone('60%', 10), S.bone('80%', 10), tx('secundario', 'Transferencia QR · vie 27 nov · 09:11')),
     h('div', `display:flex;align-items:center;gap:12px;color:${C.blanco}`, tx('compacto-600', 'Comprobante · JPG'), h('a', { style: `width:44px;height:44px;border-radius:22px;background:${C.blanco};color:${C.r600};display:inline-flex;align-items:center;justify-content:center`, href: 'RW-pagos-revisar.dc.html', 'aria-label': 'Cerrar' }, icon('x', 20))))]
   : MARCA ? h('div', `position:absolute;inset:0;background:${C.r50};display:flex;flex-direction:column;gap:12px;padding:22px 16px 34px;box-sizing:border-box`, // the light full-screen viewer of the staff app (E-D29T)
     h('div', 'display:flex;align-items:center;gap:8px;margin:0 -8px', h('a', { style: `width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;color:${C.r600}`, href: 'RW-pagos-revisar-cel.dc.html', 'aria-label': 'Cerrar' }, icon('x', 22)), tx('titulo-fila', 'Comprobante · JPG', 'flex:1;text-align:center'), h('span', 'width:44px')),

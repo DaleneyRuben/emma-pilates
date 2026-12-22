@@ -33,7 +33,7 @@ const grid = (o = {}) => {
     const on = o.sel && d === o.sel[0] && hr === o.sel[1];
     if (isCancel(st)) {
       return h('a', { style: `position:absolute;left:3px;right:3px;top:${top(hr) + 3}px;height:${HH - 6}px;padding:4px 8px;box-sizing:border-box;border-radius:12px;border:1.5px dashed ${C.r400};display:flex;flex-direction:column;justify-content:center;gap:2px;text-decoration:none;${on ? `background:${C.r600};color:${C.blanco};border-color:${C.r600};` : `background:${C.r50};color:${C.r600};`}`, href: 'RW-horario-cancelada.dc.html', 'aria-label': `${pad(hr)}:00 ${type}, ${st}` },
-        tx('secundario', `${pad(hr)}:00 · ${type}`, 'text-decoration:line-through'), tx('pastilla', st));
+        (MARCA ? [`${pad(hr)}:00`, type] : [`${pad(hr)}:00 · ${type}`]).map((l) => tx('secundario', l, 'text-decoration:line-through')), (MARCA ? st.split(' · ') : [st]).map((l) => tx('pastilla', l)));
     }
     return h('a', { style: `position:absolute;left:3px;right:3px;top:${top(hr) + 3}px;height:${HH - 6}px;padding:6px 8px;box-sizing:border-box;border-radius:12px;text-decoration:none;display:flex;flex-direction:column;justify-content:center;gap:2px;overflow:hidden;${on ? `background:${C.r600};color:${C.blanco};box-shadow:${SOMBRA.principal};` : `background:${C.blanco};color:${C.r600};border:1px solid ${MARCA ? C.r400 : C.r200};box-shadow:${SOMBRA.disco};`}`, href: 'RW-horario-clase-llena.dc.html', 'data-sel': on ? '1' : undefined, 'aria-label': `${pad(hr)}:00 ${type} con ${who}, ${st}${flag === 'eq' ? ', más lugares que equipos' : ''}` },
       flag === 'eq' && h('span', { style: `position:absolute;top:7px;right:7px;width:9px;height:9px;border-radius:5px;background:${on ? C.blanco : C.destructivo}`, 'aria-hidden': 'true' }),
@@ -106,7 +106,7 @@ const seriesForm = (o = {}) => [P.note('info', 'Los cambios valen para esta clas
   o.fail && P.note('alert', o.fail, { danger: true }), acts(act('Guardar')),
   h2(o.paused ? 'Serie semanal · cada sábado 18:00 · en pausa' : 'Serie semanal · cada sábado 18:00'),
   acts(act(o.paused ? 'Reanudar la serie' : 'Pausar la serie', { kind: 'outline', href: 'RW-horario-pausar.dc.html' }), act('Terminar la serie', { kind: 'danger', href: 'RW-horario-terminar.dc.html' }))]];
-const panelHead = (k, o = {}) => [h('div', 'display:flex;flex-direction:column;gap:4px', h('div', 'display:flex;align-items:center;gap:10px', tx('etiqueta', k.ey, 'flex:1'), h('a', { style: `width:40px;height:40px;border-radius:20px;display:inline-flex;align-items:center;justify-content:center;color:${C.r600}`, href: 'RW-horario.dc.html', 'aria-label': 'Cerrar' }, icon('x', 18))),
+const panelHead = (k, o = {}) => [h('div', 'display:flex;flex-direction:column;gap:4px', h('div', 'display:flex;align-items:center;gap:10px', tx('etiqueta', k.ey, 'flex:1'), h('a', { style: `width:${MARCA ? 44 : 40}px;height:${MARCA ? 44 : 40}px;border-radius:22px;display:inline-flex;align-items:center;justify-content:center;color:${MARCA ? 'rgba(74,74,74,.7)' : C.r600}`, href: 'RW-horario.dc.html', 'aria-label': 'Cerrar' }, icon('x', MARCA ? 22 : 18))),
   h('div', 'display:flex;align-items:center;gap:10px;justify-content:space-between', tx('titulo-bloque', k.type), P.pill(...k.pill)), h('div', 'display:flex;align-items:center;gap:6px', icon('user', 16), tx('compacto', k.line))),
   o.paused && P.note('clock', '<b style="font-weight:600">Serie en pausa.</b> En pausa del 27 nov al 10 dic.'),
   k.eq && P.note('alert', 'Faltan equipos: 6 equipos Reformer funcionando para 8 lugares. Baja su capacidad o revisa Equipos.', { danger: true }),

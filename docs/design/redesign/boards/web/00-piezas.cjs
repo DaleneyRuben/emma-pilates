@@ -145,7 +145,7 @@ const dialog = (o0) => (ctx) => { const o = { ...o0, actions: unaAccion(o0.actio
 // A side panel that opens over the page on the laptop (forms: new class, edit plan…); a full screen on the phone.
 const drawer = (o) => (ctx) => (ctx.wide
   ? [h('div', { style: VELO, 'data-c': 'velo' }), h('aside', { style: `position:absolute;top:16px;right:16px;bottom:16px;width:${o.w || 520}px;background:${C.blanco};border-radius:${MARCA ? 20 : 26}px;box-shadow:${SOMBRA.flotante};padding:24px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px;overflow:hidden;color:${C.r600}`, 'data-c': 'panel-lateral', role: 'dialog', 'aria-label': o.title },
-    h('div', 'display:flex;align-items:center;gap:10px', h('div', 'flex:1;display:flex;flex-direction:column;gap:4px', o.ey && tx('etiqueta', o.ey), tx('titulo-bloque', o.title), o.sub && tx('secundario', o.sub)), h('a', { style: `width:44px;height:44px;border-radius:22px;display:inline-flex;align-items:center;justify-content:center;color:${MARCA ? 'rgba(74,74,74,.7)' : C.r600}`, href: '#', 'aria-label': 'Cerrar' }, icon('x', 20))),
+    h('div', 'display:flex;align-items:center;gap:10px', h('div', 'flex:1;display:flex;flex-direction:column;gap:4px', o.ey && tx('etiqueta', o.ey), tx('titulo-bloque', o.title), o.sub && tx('secundario', o.sub)), h('a', { style: `width:44px;height:44px;border-radius:22px;display:inline-flex;align-items:center;justify-content:center;color:${MARCA ? 'rgba(74,74,74,.7)' : C.r600}`, href: '#', 'aria-label': 'Cerrar' }, icon('x', MARCA ? 22 : 20))),
     P.cerrar(enPanel(R(o.body, ctx))))]
   : null);
 const toast = (text, o = {}) => (ctx) => (ctx.wide

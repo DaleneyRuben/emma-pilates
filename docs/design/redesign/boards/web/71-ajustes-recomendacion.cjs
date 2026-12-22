@@ -16,19 +16,19 @@ const list = table({ cols: [['Nombre', 'minmax(0,1.6fr)'], ['Vigencia', '100px']
 // The tag's field: its count on the label's line and the tag as the app shows it.
 const tagField = () => h('div', 'display:flex;flex-direction:column;gap:6px',
   h('div', 'display:flex;justify-content:space-between;align-items:baseline;gap:8px', tx('compacto-600', 'Etiqueta (opcional)'), tx('secundario', '12/20')), S.field({ value: 'Mejor precio' }),
-  h('span', 'display:flex;align-items:center;gap:8px;flex-wrap:wrap', tx('secundario', MARCA ? 'Así se ve en la app:' : 'Hasta 20 caracteres. En la app el plan se destaca con borde y esta etiqueta:'), P.pill('Mejor precio', 'solid')));
+  h('span', 'display:flex;align-items:center;gap:8px;flex-wrap:wrap', tx('secundario', 'Hasta 20 caracteres. En la app el plan se destaca con borde y esta etiqueta:'), P.pill('Mejor precio', 'solid')));
 const PRECIO = 'Escribe un monto como 1.050,00.';
 const form = [P.note('alert', '<b style="font-weight:600">Falta 1 dato para guardar</b><br>Precio', { danger: true }), S.field({ label: 'Nombre', value: 'Bimestral 16 clases' }), tagField(),
   h('div', 'display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:start', S.field({ label: 'Vigencia', value: '60 días', right: 'down' }), S.field({ label: 'Clases incluidas', value: '16' })),
-  !MARCA && tx('secundario', 'Cantidad fija para todo el periodo.'),
+  tx('secundario', 'Cantidad fija para todo el periodo.'),
   S.field({ label: 'Clases recomendadas por semana (opcional)', value: '3 clases por semana', right: 'down', hint: 'Solo es una sugerencia para la clienta; no limita sus reservas.' }),
-  S.field({ label: 'Precio', value: '1120 Bs', error: PRECIO, hint: MARCA ? null : 'En bolivianos.' }),
+  S.field({ label: 'Precio', value: '1120 Bs', error: PRECIO, hint: 'En bolivianos.' }),
   S.field({ label: 'Orden en la app', value: '6', hint: 'Los planes se muestran a las clientas de menor a mayor.' }),
   P.note('info', 'Las suscripciones vigentes y las compras ya iniciadas conservan su precio.'),
-  (ctx) => h('div', `display:flex;${ctx.wide ? 'align-items:center;gap:16px' : 'flex-direction:column;gap:8px'};margin-top:4px`, W.R([act('Guardar'), linkBtn('Ocultar en la app')], ctx))];
+  (ctx) => h('div', `display:flex;${ctx.wide ? 'align-items:center;gap:16px' : 'flex-direction:column;gap:8px'};margin-top:4px`, W.R([act('Guardar'), MARCA && !ctx.wide ? P.smallBtn('Ocultar en la app') : linkBtn('Ocultar en la app')], ctx))];
 
 module.exports = page({ id: 'RW-ajustes-plan-editar-error', title: 'Ajustes · Planes · editar con un dato por corregir', section: 'Ajustes · Planes', lot: 18, group: 'Ajustes', page: 'Planes', branch: 'Todo el estudio',
-  fixed: true, phoneFixed: false, laptopH: 1040,
+  fixed: true, phoneFixed: false, laptopH: 1130,
   head: { title: 'Planes', sub: MARCA ? undefined : 'El catálogo que las clientas ven al comprar un plan en la app.', actions: [act('Nuevo plan', { icon: 'plus', kind: 'outline' })] },
   top: [views(TABS, 1), P.select('Visibilidad: Todos', 'filter')], main: [list, pager('Mostrando 1–9 de 9 · página 1 de 1')],
   phoneHead: { title: 'Editar plan', back: 'Planes', backHref: 'RW-ajustes-planes-cel.dc.html' }, tab: false, phoneTop: [], phoneMain: form,

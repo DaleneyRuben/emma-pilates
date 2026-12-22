@@ -43,8 +43,8 @@ const error = (o) => h('div', { style: 'display:flex;flex-direction:column;align
   o.title && tx('titulo-bloque', o.title), tx('cuerpo', o.text), o.retry && h('div', 'align-self:stretch;margin-top:8px', btn(o.retry, { kind: o.retryKind || 'outline' })), o.extra);
 // Loading draws the shape of the screen in rosa tones (never a lone spinner). bone(w, h) is one placeholder block.
 const bone = (w, hh, r = 8, extra = '') => h('span', { style: `display:block;width:${typeof w === 'number' ? `${w}px` : w};height:${hh}px;border-radius:${r}px;background:${MARCA ? C.r100 : C.r200};flex-shrink:0;${extra}`, 'aria-hidden': 'true' });
-const boneRow = () => h('div', 'display:flex;align-items:center;gap:10px;padding:12px', bone(48, 48, 24), h('span', 'flex:1;display:flex;flex-direction:column;gap:7px', bone('38%', 14), bone('62%', 12)), bone(56, 22, 11));
-const boneList = (n = 4) => card(Array.from({ length: n }, (_, i) => [i > 0 && h('div', `height:1px;background:${C.r100};margin:0 12px`), boneRow()]), 'overflow:hidden', { 'data-c': 'cargando', role: 'status', 'aria-label': 'Cargando' });
+const boneRow = () => h('div', `display:flex;align-items:center;gap:10px;padding:12px ${MARCA ? 16 : 12}px`, bone(48, 48, 24), h('span', 'flex:1;display:flex;flex-direction:column;gap:7px', bone('38%', 14), bone('62%', 12)), bone(56, 22, 11));
+const boneList = (n = 4) => card(Array.from({ length: n }, (_, i) => [i > 0 && h('div', `height:1px;background:${C.r100};margin:0 ${MARCA ? 16 : 12}px`), boneRow()]), 'overflow:hidden', { 'data-c': 'cargando', role: 'status', 'aria-label': 'Cargando' });
 const boneHero = (hh = 170) => h('div', { style: `height:${hh}px;border-radius:${RADIO.principal}px;background:${C.r200};padding:20px;box-sizing:border-box;display:flex;flex-direction:column;gap:10px`, 'data-c': 'cargando', role: 'status', 'aria-label': 'Cargando' }, bone(120, 12, 6, `background:${C.r100}`), bone(190, 22, 8, `background:${C.r100}`), bone(150, 14, 7, `background:${C.r100}`));
 
 // The only horizontal strip of the app (follow-up 319): promotions, one card across the column at a time, the 72 px
