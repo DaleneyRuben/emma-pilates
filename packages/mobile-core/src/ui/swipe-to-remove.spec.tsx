@@ -86,7 +86,8 @@ describe("SwipeToRemove", () => {
 
   // C19c / E-F15 (audits CH-20, SE-12): the revealed action is rosa 50 with a
   // 200 rule on its left, its trash glyph and «Borrar» in Destructivo.
-  it("draws «Borrar» in Destructivo on rosa 50", async () => {
+  // 1.7.0 C19c: the action and the row sit on Marfil, flat like the list.
+  it("draws «Borrar» in Destructivo on Marfil", async () => {
     const screen = await render(
       <SwipeToRemove onRemove={jest.fn()} testID="row">
         <Text variant="cuerpo">Pago confirmado</Text>
@@ -95,11 +96,12 @@ describe("SwipeToRemove", () => {
     const action = screen.getByTestId("row-remove", { includeHiddenElements: true });
 
     expect(action).toHaveStyle({
-      backgroundColor: "#EFE1DD",
+      backgroundColor: "#FAF7F2",
       borderLeftColor: "#DABDB8",
       borderLeftWidth: 1,
       width: 96,
     });
+    expect(screen.getByTestId("row-content")).toHaveStyle({ backgroundColor: "#FAF7F2" });
     const glyph = within(action).getByTestId("glyph-trash", { includeHiddenElements: true });
     expect(glyph).toHaveProp("stroke", "#A04640");
     expect(glyph).toHaveProp("width", 20);
