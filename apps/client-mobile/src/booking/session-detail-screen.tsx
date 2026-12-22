@@ -232,7 +232,7 @@ export function SessionDetailScreen({
           // C6: the aviso strip with the calendar, in bold.
           <NoticeRow
             icon="calendar"
-            message="Tu plan está en pausa"
+            message="Tienes un pago por regularizar"
             strong
             testID="session-pause-notice"
           />

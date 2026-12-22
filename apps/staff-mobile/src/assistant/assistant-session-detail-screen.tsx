@@ -135,7 +135,7 @@ export function AssistantSessionDetailScreen({
       const date =
         error.detail === null ? null : /until (\d{4}-\d{2}-\d{2})$/.exec(error.detail)?.[1];
       if (date !== undefined && date !== null) {
-        return `Tu plan está congelado hasta el ${formatListDate(date)}.`;
+        return `Su plan está en pausa hasta el ${formatListDate(date)}.`;
       }
     }
     if (error instanceof AssistantApiError && error.code === "booking_before_start_date") {

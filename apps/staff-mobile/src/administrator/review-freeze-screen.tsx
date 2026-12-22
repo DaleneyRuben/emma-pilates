@@ -35,12 +35,12 @@ const decisionNotice = (body: unknown): DecisionNotice => {
   const code = (body as { code?: unknown } | null)?.code;
   // E-D09a: a plain aviso, the way on is in the words.
   if (code === "freeze_start_in_past") {
-    return { text: "Ya empezó: recházalo y pide uno desde mañana.", tone: "info" };
+    return { text: "Ya empezó: recházala y dile que pida otra desde mañana.", tone: "info" };
   }
   // E-D09b: the reloaded freeze says who decided it (`freezeDecidedNotice`).
   if (code === "freeze_already_decided") return { text: "", tone: "decided" };
   if (code === "freeze_access_denied") {
-    return { text: "No puedes decidir un congelamiento.", tone: "error" };
+    return { text: "No puedes decidir una pausa.", tone: "error" };
   }
   return { text: "No pudimos guardar la decisión.", tone: "error" };
 };
@@ -53,7 +53,7 @@ const decisionNotice = (body: unknown): DecisionNotice => {
 export function ReviewFreezeScreen({ route }: { route: { params: { freezeId: string } } }) {
   const navigation = useNavigation<ReviewNavigation>();
   const fetcher = useStaffFetcher();
-  // D09T keeps a 560 pt column; beside Congelamientos (D07T) it fills the panel.
+  // D09T keeps a 560 pt column; beside Pausas (D07T) it fills the panel.
   const inPanel = useInDetailPanel();
   const tablet = useIsTablet() && !inPanel;
   const review = useGetFreezeReview(route.params.freezeId, { fetcher });
@@ -87,12 +87,12 @@ export function ReviewFreezeScreen({ route }: { route: { params: { freezeId: str
       setNotice(null);
     } else navigation.goBack();
   };
-  const header = <BackBar onBack={back} title="Revisar congelamiento" />;
+  const header = <BackBar onBack={back} title="Revisar pausa" />;
   if (review.isPending) {
     return (
       <Screen style={styles.screen}>
         {header}
-        <LoadingState label="Cargando congelamiento" />
+        <LoadingState label="Cargando pausa" />
       </Screen>
     );
   }
@@ -100,10 +100,7 @@ export function ReviewFreezeScreen({ route }: { route: { params: { freezeId: str
     return (
       <Screen style={styles.screen}>
         {header}
-        <QueryFailure
-          label="No pudimos cargar el congelamiento."
-          onRetry={() => void review.refetch()}
-        />
+        <QueryFailure label="No pudimos cargar la pausa." onRetry={() => void review.refetch()} />
       </Screen>
     );
   }
@@ -144,7 +141,7 @@ export function ReviewFreezeScreen({ route }: { route: { params: { freezeId: str
             busy={pending === "refused"}
             error={error}
             firstName={firstName}
-            header={<BackBar onBack={back} title="Rechazar congelamiento" />}
+            header={<BackBar onBack={back} title="Rechazar pausa" />}
             onRefuse={(refusalReason) => void decide("refused", refusalReason)}
           />
         </FootColumn>

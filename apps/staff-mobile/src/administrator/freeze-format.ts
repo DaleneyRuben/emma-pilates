@@ -20,11 +20,11 @@ export function freezeRange(startsOn: string, endsOn: string): string {
   return `${weekday} ${day} al ${end}`;
 }
 
-/** E9 A: «Pide congelar del lun 9 al dom 15 nov (7 días)», «Pidió …» once decided. */
+/** E9 A: «Pide pausar del lun 9 al dom 15 nov (7 días)», «Pidió …» once decided. */
 export function freezeRequestLine(freeze: FreezeReviewDto): string {
   const verb = freeze.state === "requested" ? "Pide" : "Pidió";
   const { endsOn, startsOn } = freeze;
-  return `${verb} congelar del ${freezeRange(startsOn, endsOn)} (${freezeDays(startsOn, endsOn)})`;
+  return `${verb} pausar del ${freezeRange(startsOn, endsOn)} (${freezeDays(startsOn, endsOn)})`;
 }
 
 /**
@@ -82,11 +82,9 @@ export function freezeDecidedDetail(freeze: FreezeReviewDto): string {
   return `Aprobada · vence el ${formatListDate(after)}`;
 }
 
-const decidedVerb = { approved: "Aprobado", refused: "Rechazado", withdrawn: "Retirado" } as const;
-
 /**
  * E-D09b, E-D09b4: the notice of a freeze someone else decided while she
- * looked at it, «Aprobado por Patricia el 27 nov», with «Motivo: …» under a
+ * looked at it, «Aprobada por Patricia el 27 nov», with «Motivo: …» under a
  * refusal; undefined while it is still requested.
  */
 export function freezeDecidedNotice(
@@ -100,7 +98,7 @@ export function freezeDecidedNotice(
   const at = freeze.decidedAt
     ? ` el ${formatListDate(freeze.decidedAt).split(" ").slice(1).join(" ")}`
     : "";
-  const line = `${decidedVerb[freeze.state]}${by}${at}`;
+  const line = `${outcome(freeze)}${by}${at}`;
   const reason = freeze.state === "refused" ? freeze.refusalReason?.trim() : undefined;
   return reason ? { line, reason: `Motivo: ${reason}` } : { line };
 }

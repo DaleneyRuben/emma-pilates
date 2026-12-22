@@ -9,6 +9,7 @@ import {
   refusalNeedsMessage,
   refusalReasons,
   refusalReasonText,
+  spentReason,
   type RefusalReason,
 } from "./freeze-refusal";
 import { FootColumnScrollView } from "../ui/foot-column";
@@ -68,9 +69,12 @@ export function RefuseFreezeStep({
             value={message}
           />
         </View>
-        <View style={styles.notice} testID="refuse-freeze-notice">
-          <Text variant="cuerpo">{`${firstName} podrá pedir otro congelamiento.`}</Text>
-        </View>
+        {/* The plan's only one is spent with that reason: nothing to promise. */}
+        {reason === spentReason ? null : (
+          <View style={styles.notice} testID="refuse-freeze-notice">
+            <Text variant="cuerpo">{`${firstName} podrá pedir otra pausa.`}</Text>
+          </View>
+        )}
         {error}
         {/* Redesign (rule 27): the actions end the content, no footer panel. */}
         <View style={bodyScroll.end}>
