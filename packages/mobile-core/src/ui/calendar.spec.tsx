@@ -31,6 +31,15 @@ describe("Calendar", () => {
     ).toBeOnTheScreen();
   });
 
+  // Follow-up 347 (E-C18b): the days allowed may start months before the one shown.
+  it("opens on the month it is given, between the allowed ones", async () => {
+    const screen = await render(<Calendar {...base} initialMonth="2026-12" />);
+
+    expect(screen.getByRole("header", { name: "Diciembre 2026" })).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("button", { name: "Mes anterior" }));
+    expect(screen.getByRole("header", { name: "Noviembre 2026" })).toBeOnTheScreen();
+  });
+
   it("reports a tap on any day, off days included", async () => {
     const onPressDay = jest.fn();
     const screen = await render(<Calendar {...base} onPressDay={onPressDay} />);
