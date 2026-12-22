@@ -270,6 +270,9 @@ export function ClientSearchResults({
               trailing={
                 client.accountStatus === "pending" ? (
                   <ExceptionPill>Pendiente</ExceptionPill>
+                ) : client.pausedUntil ? (
+                  // E-C20c: whichever pause it is.
+                  <ExceptionPill>En pausa</ExceptionPill>
                 ) : undefined
               }
             />
