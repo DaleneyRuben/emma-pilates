@@ -3,7 +3,7 @@ import type { ClientPauseDto } from "@pilates/api-contracts";
 // Follow-up 331: the words of a Plan on hold, shared by Inicio (C2, C5), Mi
 // plan (C3), the class detail (C6) and «Regulariza tu pago».
 
-/** Follow-up 346: the held Plan's label on Mi plan and Perfil; its days keep running, so never «en pausa». */
+/** Follow-up 346: the held Plan's label on Perfil; its days keep running, so never «en pausa». */
 export const heldPlanLabel = "Pago por regularizar";
 
 /** C5: her new receipt is in review and the Plan stays on hold. */

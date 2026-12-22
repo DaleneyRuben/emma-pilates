@@ -13896,7 +13896,7 @@ and a class booked for later in the week, and a second Client for the void.
    case Paola typed, so an acronym stays intact), «Regularízalo para volver
    a reservar. Tus clases reservadas siguen en pie.», the amount and
    «Regularizar mi pago». «Reservar una clase» says «Tu pago no se confirmó».
-6. **Mi plan (`C12s`).** «Pago por regularizar» label, the end date unchanged, the card
+6. **Mi plan (`C12s`).** No label beside the plan, the end date unchanged, the card
    «No pudimos confirmar tu pago» with the reason as written and «Regularizar
    mi pago». No «Pausar plan» and no «Renovar» while on hold. Perfil's
    plan card shows «Pago por regularizar», never «Activo».
@@ -15423,7 +15423,7 @@ B. **Client.** As a Client with a 90-day plan (Test 146):
    - Pausar plan: the title, «Puedes pausar hasta 15 días, una vez por plan.», «Días en pausa» in the summary, and each reason for a date that cannot be picked.
    - Inicio: «Plan en pausa» with **Ver mi pausa**. Reservar: «Plan en pausa del … al …» and «Viernes 27: plan en pausa». A class on a paused day: «Tu plan está en pausa hasta el …»; if the server refuses without a date, «Tu plan está en pausa ese día.».
    - Reglas del estudio: «Pausa tu plan una vez».
-C. **A payment that did not arrive is not a pause (Test 233).** Its days keep running, so nothing says «en pausa»: Inicio and the class say «Tienes un pago por regularizar», Mi plan and Perfil show the label «Pago por regularizar», and a booking the server refuses reads «Regulariza tu pago para reservar.». After the new receipt: «Podrás reservar cuando el estudio lo confirme.». The notice reads «Regulariza el pago de tu plan … para reservar.». On a phone, look at Mi plan's card: the plan's name may take two lines beside the label.
+C. **A payment that did not arrive is not a pause (Test 233).** Its days keep running, so nothing says «en pausa»: Inicio and the class say «Tienes un pago por regularizar», Perfil shows the label «Pago por regularizar», Mi plan's card has no label, and a booking the server refuses reads «Regulariza tu pago para reservar.». After the new receipt: «Podrás reservar cuando el estudio lo confirme.». The notice reads «Regulariza el pago de tu plan … para reservar.».
 D. **Staff.**
    - Administrator and Coordinator: the **Pausas** tile and list, **Revisar pausa** («Pide pausar del …», «Aprobada por …», «Rechazada por …», «Retirada por la clienta»), a started one «Ya empezó: recházala y dile que pida otra desde mañana.».
    - **Rechazar pausa**: with «Faltan días de aviso» or «Otro motivo», «{Nombre} podrá pedir otra pausa.» shows. With «Ya usó su pausa» that line is gone.

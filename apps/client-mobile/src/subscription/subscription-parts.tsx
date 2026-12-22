@@ -16,7 +16,6 @@ import { Image, StyleSheet, View } from "react-native";
 
 import { formatCivilDate } from "../home/home-format";
 import { planClasses } from "../home/plan-classes";
-import { heldPlanLabel } from "./pause-copy";
 
 // FIX-089: the state in words, «Por vencer» included (Rosa Emma C12n:
 // a plain label on the rose card). Round 2 C12b/C12t: an ended plan has no tag,
@@ -100,7 +99,8 @@ export function SubscriptionHero({
         <Text style={styles.name} tone="onRose" variant="titulo-seccion">
           {name}
         </Text>
-        <StatePill tone="onRose">{paused ? heldPlanLabel : statusLabels[status]}</StatePill>
+        {/* C12s: beside a long name no label fits, and the card below says it. */}
+        {paused ? null : <StatePill tone="onRose">{statusLabels[status]}</StatePill>}
       </View>
       <View style={[styles.count, styles.countOnHero]} testID="subscription-hero-count">
         <View style={styles.ringSpace}>
