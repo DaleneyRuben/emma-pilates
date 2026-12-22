@@ -94,7 +94,13 @@ export const endHealthPausesOfVoidedPlan = async (
     const ofOtherPlans = loaded.facts.otherPauses.filter(
       (pause) => pause.subscriptionId !== subscriptionId,
     );
-    if (leavesPauseOutside(ofOtherPlans, planDates)) {
+    if (
+      leavesPauseOutside(
+        ofOtherPlans,
+        planDates,
+        loaded.stored.get(subscriptionId)!.startsOn,
+      )
+    ) {
       throw new HealthPauseError('health_pause_other_outside_plan');
     }
     const started = current.startsOn < today;

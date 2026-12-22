@@ -51,7 +51,13 @@ export const decideHealthPauseRemoval = async (
   const planDates = new Map<string, HealthPauseDates>(
     plans.map((plan) => [plan.id, plan]),
   );
-  if (leavesPauseOutside(loaded.facts.otherPauses, planDates)) {
+  if (
+    leavesPauseOutside(
+      loaded.facts.otherPauses,
+      planDates,
+      loaded.stored.get(current.subscriptionId)!.startsOn,
+    )
+  ) {
     throw new HealthPauseError('health_pause_other_outside_plan');
   }
   return {

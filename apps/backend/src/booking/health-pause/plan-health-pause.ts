@@ -215,18 +215,20 @@ const returnCause = (
 /**
  * Whether another pause would start on a day its plan no longer covers. The
  * days that one and those after it gave the plan do not count: a plan does
- * not reach a pause thanks to the pause itself.
+ * not reach a pause thanks to the pause itself. Plans before the paused one
+ * never change, so their pauses are not looked at.
  */
 export const leavesPauseOutside = (
   otherPauses: HealthPauseFacts['otherPauses'],
   terms: ReadonlyMap<string, HealthPauseDates>,
+  pausedPlanStart: Date,
 ): boolean =>
   otherPauses.some((other) => {
     const term =
       other.subscriptionId === undefined
         ? undefined
         : terms.get(other.subscriptionId);
-    if (term === undefined) return false;
+    if (term === undefined || term.startsOn < pausedPlanStart) return false;
     const ownDays = otherPauses
       .filter(
         (pause) =>
@@ -331,7 +333,7 @@ export const planHealthPause = (
     ...laterPlans.map((plan) => [plan.id, plan] as const),
     [target.id, { startsOn: target.startsOn, endsOn: planEndsOn }],
   ]);
-  if (leavesPauseOutside(facts.otherPauses, terms)) {
+  if (leavesPauseOutside(facts.otherPauses, terms, target.startsOn)) {
     return refuse('health_pause_other_outside_plan');
   }
   const returned = facts.classes.flatMap((booking) => {

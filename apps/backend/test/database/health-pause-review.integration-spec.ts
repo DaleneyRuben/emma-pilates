@@ -326,4 +326,22 @@ describe('a health pause next to other pauses, plans and sales', () => {
       state: 'voided',
     });
   });
+
+  it('forgets a pause that ended with a plan she renewed early', async () => {
+    const client = await world.newClient('Renovó al volver');
+    const first = await world.sell(client.clientId, '2026-09-01', '2026-09-30');
+    await world.grant(client.clientId, '2026-09-10', '2026-09-12', {
+      now: at('2026-09-10'),
+    });
+    // Her renewal on September 13 cut the plan to the day before.
+    await world.prisma.subscription.update({
+      where: { id: first.id },
+      data: { endsOn: day('2026-09-12') },
+    });
+    await world.sell(client.clientId, '2026-09-13', '2026-10-12');
+
+    await expect(
+      pauseCodeOf(world.grant(client.clientId, '2026-09-25', '2026-09-30')),
+    ).resolves.toBe('resolved');
+  });
 });
