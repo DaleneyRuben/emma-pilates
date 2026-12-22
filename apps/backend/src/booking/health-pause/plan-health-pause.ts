@@ -58,6 +58,8 @@ export type HealthPauseFacts = {
   sales: readonly HealthPauseSale[];
   freezes: readonly HealthPauseFreeze[];
   otherPauses: readonly HealthPauseDates[];
+  /** Days of the approved Freezes this pause already removed for good. */
+  withdrawnFreezeDays?: number;
 };
 
 export type HealthPauseReturn = {
@@ -180,23 +182,31 @@ const attendedSince = (
     );
   });
 
+const isCovered = (
+  booking: HealthPauseClass,
+  terms: ReadonlyMap<string, HealthPauseDates>,
+): boolean => {
+  const term = terms.get(booking.subscriptionId);
+  return term === undefined || covers(term, boliviaDate(booking.startsAt));
+};
+
 const returnCause = (
   booking: HealthPauseClass,
   now: Date,
   dates: HealthPauseDates,
   terms: ReadonlyMap<string, HealthPauseDates>,
+  paidPlans: ReadonlySet<string>,
 ): HealthPauseReturn['cause'] | null => {
   const day = boliviaDate(booking.startsAt);
   const paused = covers(dates, day);
+  const spentInside = paused && paidPlans.has(booking.subscriptionId);
   if (booking.state === 'cancelled_late') {
-    return paused ? 'late_cancellation' : null;
+    return spentInside ? 'late_cancellation' : null;
   }
   if (booking.startsAt > now) {
-    const term = terms.get(booking.subscriptionId);
-    const covered = term === undefined || covers(term, day);
-    return paused || !covered ? 'cancelled' : null;
+    return paused || !isCovered(booking, terms) ? 'cancelled' : null;
   }
-  return paused ? 'missed' : null;
+  return spentInside ? 'missed' : null;
 };
 
 /** Later plans keep their length and follow the days the plan gained. */
@@ -204,8 +214,8 @@ const movePlans = (
   plans: readonly HealthPausePlan[],
   target: HealthPausePlan,
   planEndsOn: Date,
+  gained: number,
 ): (HealthPauseDates & { id: string })[] => {
-  const gained = Math.max(0, daysFrom(target.endsOn, planEndsOn));
   let previousEnd = planEndsOn;
   return plans
     .filter((plan) => plan.kind === 'paid' && plan.startsOn > target.startsOn)
@@ -284,17 +294,20 @@ export const planHealthPause = (
       .filter((freeze) => freeze.subscriptionId === planId)
       .reduce((total, freeze) => total + freeze.unusedDays, 0);
   // Without the days of a removed Freeze the plan may end before the pause.
-  const target = facts.plans.find(
-    (plan) =>
-      plan.kind === 'paid' &&
-      covers(
-        {
-          startsOn: plan.startsOn,
-          endsOn: addCivilDays(plan.endsOn, -unusedDays(plan.id)),
-        },
-        dates.startsOn,
-      ),
-  );
+  // The newest one wins where an ended plan still shares days with it.
+  const target = [...facts.plans]
+    .sort((one, other) => other.startsOn.getTime() - one.startsOn.getTime())
+    .find(
+      (plan) =>
+        plan.kind === 'paid' &&
+        covers(
+          {
+            startsOn: plan.startsOn,
+            endsOn: addCivilDays(plan.endsOn, -unusedDays(plan.id)),
+          },
+          dates.startsOn,
+        ),
+    );
   if (target === undefined) return refuse('health_pause_no_plan');
   if (attendedSince(facts, dates)) return refuse('health_pause_attended');
   const onlyShorter =
@@ -307,7 +320,14 @@ export const planHealthPause = (
 
   const days = pausedDays(dates);
   const planEndsOn = addCivilDays(target.endsOn, days - unusedDays(target.id));
-  const laterPlans = movePlans(facts.plans, target, planEndsOn);
+  const gained = Math.max(
+    0,
+    daysFrom(target.endsOn, planEndsOn) - (facts.withdrawnFreezeDays ?? 0),
+  );
+  const laterPlans = movePlans(facts.plans, target, planEndsOn, gained);
+  const paidPlans = new Set(
+    facts.plans.filter((plan) => plan.kind === 'paid').map((plan) => plan.id),
+  );
   const terms = new Map<string, HealthPauseDates>([
     ...facts.plans.map((plan) => [plan.id, plan] as const),
     ...laterPlans.map((plan) => [plan.id, plan] as const),
@@ -315,7 +335,7 @@ export const planHealthPause = (
   ]);
   const returned = facts.classes.flatMap((booking) => {
     const { bookingId, subscriptionId } = booking;
-    const cause = returnCause(booking, facts.now, dates, terms);
+    const cause = returnCause(booking, facts.now, dates, terms, paidPlans);
     return cause === null ? [] : [{ bookingId, subscriptionId, cause }];
   });
   const wrongClasses = refuseClasses(
@@ -344,9 +364,31 @@ export const planHealthPause = (
     ),
     movedSales: moveSales(
       facts.sales,
-      Math.max(0, daysFrom(target.endsOn, planEndsOn)),
+      gained,
       laterPlans.at(-1)?.endsOn ?? planEndsOn,
     ),
     freezes: freezes.map((freeze) => freeze.effect),
   };
+};
+
+/**
+ * Taking off a pause that has not started. The facts are already without it;
+ * only a booking on a day no plan covers any more still has to go.
+ */
+export const planHealthPauseRemoval = (
+  facts: Pick<HealthPauseFacts, 'now' | 'plans' | 'classes'>,
+): HealthPauseReturn[] => {
+  const terms = new Map(facts.plans.map((plan) => [plan.id, plan] as const));
+  return facts.classes
+    .filter(
+      (booking) =>
+        booking.state === 'booked' &&
+        booking.startsAt > facts.now &&
+        !isCovered(booking, terms),
+    )
+    .map(({ bookingId, subscriptionId }) => ({
+      bookingId,
+      subscriptionId,
+      cause: 'cancelled',
+    }));
 };

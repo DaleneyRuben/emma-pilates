@@ -181,5 +181,4 @@ CREATE UNIQUE INDEX "health_pause_freeze_effects_one_live_per_freeze"
 ALTER TABLE "booking"."health_pause_sale_moves"
   ADD CONSTRAINT "health_pause_sale_moves_one_sale_check" CHECK (
       num_nonnulls("payment_id", "purchase_intent_id") = 1
-  ),
-  ADD CONSTRAINT "health_pause_sale_moves_days_check" CHECK ("days" >= 0);
+  );
