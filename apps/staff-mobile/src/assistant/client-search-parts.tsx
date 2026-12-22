@@ -304,7 +304,7 @@ const styles = StyleSheet.create({
     ...shadows.card,
     alignItems: "center",
     backgroundColor: colors.card,
-    borderColor: colors.border,
+    borderColor: colors.fieldBorder,
     borderRadius: radii.cell,
     borderWidth: 1,
     flexDirection: "row",
@@ -312,7 +312,7 @@ const styles = StyleSheet.create({
     minHeight: 52,
     paddingHorizontal: spacing.md + 1,
   },
-  fieldActive: { borderColor: colors.primary, borderWidth: 2, paddingHorizontal: spacing.md },
+  fieldActive: { borderColor: colors.fieldBorder, borderWidth: 2, paddingHorizontal: spacing.md },
   hint: { textAlign: "center" },
   hintCard: {
     ...surfaces.card,
@@ -341,7 +341,7 @@ const styles = StyleSheet.create({
   newClient: {
     alignItems: "center",
     backgroundColor: colors.card,
-    borderColor: colors.primary,
+    borderColor: colors.fieldBorder,
     borderRadius: radii.button,
     borderWidth: 1.5,
     flexDirection: "row",

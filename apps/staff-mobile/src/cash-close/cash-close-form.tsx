@@ -263,7 +263,7 @@ const styles = StyleSheet.create({
     height: 64,
     paddingHorizontal: spacing.xlSm,
   },
-  amountFocused: { borderColor: colors.primary, borderWidth: 2 },
+  amountFocused: { borderColor: colors.fieldBorder, borderWidth: 2 },
   card: { ...surfaces.card, gap: spacing.md, padding: spacing.lg },
   input: { flex: 1, padding: 0 },
 });
