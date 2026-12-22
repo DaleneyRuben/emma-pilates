@@ -126,8 +126,7 @@ export function SessionFacts({
 }
 
 const styles = StyleSheet.create({
-  // Audit CC-04 (C04): the hairline inset by the row's 14 pt sides.
-  hairline: { backgroundColor: colors.hairline, height: 1, marginHorizontal: spacing.mdLg },
+  hairline: { backgroundColor: colors.hairline, height: 1 },
   // Audit 8: the label yields room so a long value («jue 3 dic · 06:30») wraps, never cut.
   label: { flexShrink: 1, minWidth: 96 },
   row: {
@@ -135,9 +134,9 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: spacing.md,
     justifyContent: "space-between",
-    // Audit CC-04 (C04): the board's compact 9/14 row, labels compacto, values compacto-600.
-    paddingHorizontal: spacing.mdLg,
-    paddingVertical: 9,
+    // C04 (1.7.0): flush with the lines, 11 above and below.
+    paddingHorizontal: 0,
+    paddingVertical: 11,
   },
   table: { ...surfaces.card, overflow: "hidden" },
   oneLineValue: { flexShrink: 0, textAlign: "right" },

@@ -248,7 +248,7 @@ export function SessionDetailScreen({
             <Text accessibilityRole="header" variant="titulo-fila">
               Sobre la clase
             </Text>
-            <Text variant="compacto">{detail.classType.description}</Text>
+            <Text variant="cuerpo">{detail.classType.description}</Text>
           </View>
         )}
         {/* Redesign C04 (rule 27): the action and its line end the content. */}
@@ -342,9 +342,11 @@ const styles = StyleSheet.create({
   // Audit CC-06 (C04 sobre-la-clase): padding 10/14, gap 4.
   aboutCard: {
     ...surfaces.card,
+    // C04 (1.7.0): flush, with the facts' last line as the one between them.
+    borderTopWidth: 0,
     gap: spacing.xs,
-    paddingHorizontal: spacing.mdLg,
-    paddingVertical: spacing.smLg,
+    paddingHorizontal: 0,
+    paddingVertical: spacing.md,
   },
   actions: { gap: spacing.sm, marginTop: spacing.xs },
   centered: { textAlign: "center" },
