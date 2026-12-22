@@ -12,10 +12,10 @@ describe("A Staff notice row that swipes away", () => {
     const onRemove = jest.fn();
     const screen = await render(
       <SwipeToRemove onRemove={onRemove}>
-        <PlainRow label="Lucía pidió un congelamiento." onPress={jest.fn()} />
+        <PlainRow label="Lucía pidió una pausa." onPress={jest.fn()} />
       </SwipeToRemove>,
     );
-    const row = screen.getByRole("button", { name: "Lucía pidió un congelamiento." });
+    const row = screen.getByRole("button", { name: "Lucía pidió una pausa." });
 
     expect(row.props.accessibilityActions).toEqual([{ name: "remove", label: "Borrar" }]);
     await fireEvent(row, "accessibilityAction", { nativeEvent: { actionName: "remove" } });

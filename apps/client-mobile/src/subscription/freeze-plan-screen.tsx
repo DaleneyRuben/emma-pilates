@@ -33,7 +33,7 @@ import { freezeRequestFailure } from "./freeze-refusal-copy";
 import { FreezePlanLoading } from "./subscription-loading";
 import { dayMonth, freezeRefusal, freezeSummary, freezeWindow } from "./freeze-window";
 
-const genericRefusal = "No pudimos congelar tu plan con esas fechas.";
+const genericRefusal = "No pudimos pausar tu plan con esas fechas.";
 
 /**
  * Walkthrough finding 51 (DES-015, follow-up 259 A): pick the first and the
@@ -59,7 +59,7 @@ export function FreezePlanScreen() {
       backLabel="Mi plan"
       fullBleed
       onBack={() => navigation.goBack()}
-      title="Congelar plan"
+      title="Pausar plan"
     />
   );
 
@@ -98,8 +98,8 @@ export function FreezePlanScreen() {
     data.canRequestFreeze === true
       ? window.unavailableReason
       : data.freeze?.state === "requested" || data.freeze?.state === "approved"
-        ? "Ya pediste un congelamiento para este plan."
-        : "Solo los planes de 90 días se pueden congelar.";
+        ? "Ya pediste una pausa para este plan."
+        : "Solo los planes de 90 días se pueden pausar.";
   const open = window.available && data.canRequestFreeze === true;
   const choosingEnd = start !== null && end === null;
   const summary =
@@ -216,7 +216,7 @@ export function FreezePlanScreen() {
           {summary !== null || (why !== null && why !== window.endReason) ? null : (
             <NoticeRow
               icon="info"
-              message="Puedes congelar hasta 15 días, una vez por plan."
+              message="Puedes pausar hasta 15 días, una vez por plan."
               testID="freeze-rules"
             />
           )}
@@ -242,7 +242,7 @@ export function FreezePlanScreen() {
             <View style={styles.summary} testID="freeze-summary">
               <Text variant="titulo-bloque">{summary.range}</Text>
               <View style={styles.summaryRows}>
-                <SummaryRow label="Días congelados" value={summary.days} />
+                <SummaryRow label="Días en pausa" value={summary.days} />
                 <View style={styles.hairline} />
                 <SummaryRow label="Tu plan vencerá el" value={summary.newEnd} />
               </View>

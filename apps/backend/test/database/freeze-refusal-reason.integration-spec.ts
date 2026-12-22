@@ -96,7 +96,7 @@ describe('a refused freeze keeps its reason (PostgreSQL)', () => {
       select: { message: true },
     });
     expect(notice.message).toBe(
-      'Tu solicitud de congelamiento fue rechazada. Motivo: Esas fechas el estudio está cerrado',
+      'Tu solicitud de pausa fue rechazada. Motivo: Esas fechas el estudio está cerrado',
     );
 
     const decided = await world.commands().listDecidedFreezes(administrator);

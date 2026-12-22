@@ -34,7 +34,15 @@ const verbs: Record<NotificationReviewDto["outcome"], string> = {
   withdrawn: "retirado",
 };
 
-// E-F07 «Congelamiento · 14 al 20 dic»: no weekdays, the month once when shared.
+// «Pausa» is feminine; «Pago» keeps the words above.
+const freezeVerbs: typeof verbs = {
+  approved: "aprobada",
+  pending: "por revisar",
+  rejected: "rechazada",
+  withdrawn: "retirada",
+};
+
+// E-F07 «Pausa · 14 al 20 dic»: no weekdays, the month once when shared.
 function shortDays(startsOn: string | null, endsOn: string | null): string | null {
   if (startsOn === null || endsOn === null) return null;
   const start = new Date(`${startsOn}T12:00:00.000Z`);
@@ -106,17 +114,17 @@ export function reviewLine(notification: NotificationDto, now: Date): NoticeLine
         }
       : {
           title: `${review.clientName} · ${review.planName}`,
-          detail: ["Congelamiento", shortDays(review.startsOn, review.endsOn)]
-            .filter(Boolean)
-            .join(" · "),
+          detail: ["Pausa", shortDays(review.startsOn, review.endsOn)].filter(Boolean).join(" · "),
         };
   }
-  const subject = review.subject === "payment" ? "Pago" : "Congelamiento";
+  const subject = review.subject === "payment" ? "Pago" : "Pausa";
   // E-F07a: a payment is «confirmado»; a withdrawal names nobody.
   const verb =
-    review.subject === "payment" && review.outcome === "approved"
-      ? "confirmado"
-      : verbs[review.outcome];
+    review.subject !== "payment"
+      ? freezeVerbs[review.outcome]
+      : review.outcome === "approved"
+        ? "confirmado"
+        : verbs[review.outcome];
   const by =
     review.outcome === "withdrawn" ? verb : `${verb} por ${firstName(review.decidedByName)}`;
   const when =

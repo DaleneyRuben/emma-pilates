@@ -77,7 +77,7 @@ export function DayStrip({
         const isBooked = !isFrozen && booked(date);
         return (
           <Pressable
-            accessibilityLabel={`${label.weekday} ${label.day}${isFrozen ? ", congelado" : ""}${isBooked ? ", tienes una reserva" : ""}`}
+            accessibilityLabel={`${label.weekday} ${label.day}${isFrozen ? ", en pausa" : ""}${isBooked ? ", tienes una reserva" : ""}`}
             accessibilityRole="button"
             accessibilityState={{ selected: isSelected }}
             key={date}

@@ -128,7 +128,7 @@ screen's look is also walked by Test 189 against its board under `design/`.
 | S15 Mi agenda, S16 Mi disponibilidad, S17 Formulario de horario (Nutricionista) | 15, 19, 93, 149, 187, 236, 237 |
 | S20 Notificaciones, S23 Perfil | 9, 18, 46, 67, 95, 106, 187, 208, 236 |
 | S29 Mis pagos (every paid role since E8) | 95, 124, 127, 187, 236, 237 |
-| CON Congelamientos, Revisar congelamiento | 92, 124, 160, 187, 236 |
+| CON Pausas, Revisar pausa | 92, 124, 160, 187, 236 |
 | S21 Reservas de la clienta, S22 Historial de la clienta | 11, 54, 236 |
 | S24 Ver la app como…, the impersonation banner | 67, 71, 236 |
 | S27 Envíanos tu opinión | 19, 80, 209, 236 |
@@ -7753,7 +7753,7 @@ A. **The request (12).** As a Client with **Trimestral 36 clases**, open
    **Mi plan**. The form asks for a start, an end, and a reason. A 10-day
    request inside the current term is accepted and the screen says it is in
    review. A 30-day or 60-day Plan, a second request, or more than 15 days
-   answers `409` `freeze_not_allowed` and «Este plan no se puede congelar.»
+   answers `409` `freeze_not_allowed` and «Este plan no se puede pausar.»
    A start already in the past, a window outside the current term, and an
    extension that would reach a queued renewal answer the same code and the
    same sentence. A date that is not a calendar day, such as `2026-02-31`,
@@ -7775,12 +7775,12 @@ B. **The decision.** Paola opens **Back Office → Congelamientos**. The card
    `freeze_already_decided` and does not move the end again. A refusal may
    carry `refusalReason` (up to 300 characters): it is stored on the Freeze
    (FIX-091's column), the Client's notification reads «Tu solicitud de
-   congelamiento fue rechazada. Motivo: …», and the refused Freeze's review
+   pausa fue rechazada. Motivo: …», and the refused Freeze's review
    in the Staff app shows it as «Motivo del rechazo». `refusalReason` with
    `approved` answers `400`. The Staff app sends it from its refusal step
    (Test 187 E9); deploy the backend before the app.
 C. **The booking.** A Session inside an approved Freeze answers `409`
-   `booking_during_freeze` and «Tu plan está congelado hasta el {fecha}.»
+   `booking_during_freeze` and «Tu plan está en pausa hasta el {fecha}.»
    Joining its Waitlist, being promoted from it, and rescheduling into it
    answer the same code. A Reschedule before the Start Date answers `409`
    `booking_before_start_date`. A Session outside the Freeze books as before.
@@ -8892,19 +8892,19 @@ E. **Administración.** (Since Test 213 L the home is the Mosaico, E-D01;
    this step describes the 1.3.0 list.) Pagos pendientes (S11): «Por confirmar · N» with the
    total, person rows with the amount in Lora, and «Accesos» as plain rows
    without icons: **Facturas por subir** (count), **Cancelar una clase**,
-   **Congelamientos** («N por revisar») and **Cerrar caja**. With no
+   **Pausas** («N por revisar») and **Cerrar caja**. With no
    payments, one small card «Todo al día · No hay pagos por confirmar»
    (Test 177 E). Revisar pago (S12): the
    amount on the Rosa profundo card, Transferencia and «Enviado el …» rows,
    the receipt with **Ampliar**, **Confirmar pago** and **Rechazar** in Error;
    rejecting shows the person row, «Motivo del rechazo», the warning row «El
    plan no se activa hasta que envíe un comprobante válido.» and the solid
-   Error **Confirmar rechazo**. Congelamientos (CON): «Por revisar · N» with
+   Error **Confirmar rechazo**. Pausas (CON): «Por revisar · N» with
    «9 al 22 de noviembre · 14 días · viaje»; the review (Test 187 E9) shows
-   her initials, «Pide congelar del … (N días)», the rows Plan, Vencería and
+   her initials, «Pide pausar del … (N días)», the rows Plan, Vencería and
    Motivo, **Aprobar** and **Rechazar con un motivo**, which opens «Rechazar
-   congelamiento» with the reason chips «Faltan días de aviso», «Ya usó su
-   congelamiento» and «Otro motivo», «Mensaje para <clienta>» (optional
+   pausa» with the reason chips «Faltan días de aviso», «Ya usó su
+   pausa» and «Otro motivo», «Mensaje para <clienta>» (optional
    except with «Otro motivo»), the «Esto no se puede deshacer» notice,
    **Rechazar y avisar a <clienta>** and **Volver**. Cancelar una clase
    (S13): a fixed Branch line with one Branch (from two, **Todas las
@@ -9534,7 +9534,7 @@ G. **Clients' photos where the staff see them** (walkthrough n.º 30). Give
    Mariana a photo from the client app's **Editar perfil**. Her initials
    «MQ» become her photo in the Trainer's class roster, **Clientes** (Buscar cliente) and
    her file, Pagos pendientes and Revisar pago, Para contactar and
-   Congelamientos in the Staff app, and in Clientas, her file, Dinero ›
+   Pausas in the Staff app, and in Clientas, her file, Dinero ›
    Pagos, the class panel's «Reservaron» and Inicio's pending list on the
    admin web. `GET /api/v1/client-photos/{imageAssetId}` answers any Staff
    Role (`private, no-cache`, `ETag`, `304`) and `403 booking_access_denied`
@@ -9602,8 +9602,8 @@ A. **A decided receipt stops asking (n.º 13).** As Mariana in the Client app,
    from the Staff app's QR way (Test 124 D) settles the same way. A notice
    created after the decision is never marked by it.
 B. **A decided Freeze stops asking.** As Lucía request a Freeze (Test 92):
-   the Administrators get «Congelamiento por revisar». Approving or
-   refusing it from **Pagos › Congelamientos** (Staff app) or **Clientas ›
+   the Administrators get «Pausa por revisar». Approving or
+   refusing it from **Pagos › Pausas** (Staff app) or **Clientas ›
    Congelamientos** (admin web) marks every unread copy read in the same
    transaction. A decision refused as a conflict (someone decided it first)
    leaves the notices as they were. Notices that were already stale before
@@ -9799,7 +9799,7 @@ H. **Tab bars (follow-up 254 § 3).** Staff: the bar stays on the client
    file, Reservas de …, Notificaciones, Facturas por subir and the trainer's
    attendance list; it hides inside Registrar pago (Elige un plan included),
    Reservar para… (class list and detail), Reprogramar, Nuevo cliente,
-   Cancelar una clase, Revisar pago, Revisar congelamiento, Factura del
+   Cancelar una clase, Revisar pago, Revisar pausa, Factura del
    pago, Cambiar contraseña, Envíanos tu opinión, Reportar una falla, Mi
    código and Ver la app como. The Assistant's **Caja** keeps its bar (a
    tab root); the Administrator's Cerrar caja, opened from Pagos, hides it.
@@ -9884,7 +9884,7 @@ C. **Cancelled classes on the Staff Horario (n.º 48).** As Ana, **Accesos ›
    `cancellation`; a Client asking the same gets only standing classes.
 
 
-## Test 146: walkthrough findings 49–54 — founder deadline, one branch, Mi plan and Congelar plan, freeze review and history (FIX-053, DES-015)
+## Test 146: walkthrough findings 49–54 — founder deadline, one branch, Mi plan and Pausar plan, freeze review and history (FIX-053, DES-015)
 
 Design follow-ups 257–259 (option A). Run the API and the worker on a fresh
 copy of the walkthrough database, the client and staff apps on the iPhone 16
@@ -9901,21 +9901,21 @@ B. **One branch (n.º 50).** With only Achumani active, **Comprar un plan ›
 C. **Mi plan, one focus (n.º 54).** As Carla, **Mi plan**: the light plan
    card, then **Renovar mi plan** with the founder discount line under it
    (Test 176 E); the next plan, when there is one, is a row with an icon and
-   no fill; **Tu plan** holds **Congelar plan** as a row; there is no **Reservar una clase** button at
+   no fill; **Tu plan** holds **Pausar plan** as a row; there is no **Reservar una clase** button at
    the bottom (Reservar is on the tab bar).
-D. **Congelar plan (n.º 51).** **Mi plan › Congelar plan** opens a task
-   screen: «Puedes congelar hasta 15 días», a month calendar (Monday
+D. **Pausar plan (n.º 51).** **Mi plan › Pausar plan** opens a task
+   screen: «Puedes pausar hasta 15 días», a month calendar (Monday
    first, ‹ › within the plan). Days before today and after the plan's end
    are struck through; tap one: it explains why. Tap a first day, then a
-   16th day: «Puedes congelar hasta 15 días: el último día posible es el …».
+   16th day: «Puedes pausar hasta 15 días: el último día posible es el …».
    Pick 7 days: the summary shows the range, «7 días» and «Tu plan vencerá
    el …» with «antes, el …». **Enviar solicitud** stays off until **Motivo**
    has text. Send: back on Mi plan, the **En revisión** card shows the dates,
    the days and «Tu plan vencería el …».
 E. **Withdraw.** Under the **En revisión** card, the small grey underlined
    link **Retirar solicitud** opens «¿Retirar tu solicitud?» with «Tu plan
-   sigue igual y vence el …. Puedes pedir otro congelamiento después.»,
-   **Retirar solicitud** and **Volver**. Confirm: the card goes, **Congelar
+   sigue igual y vence el …. Podrás pedir otra después.»,
+   **Retirar solicitud** and **Volver**. Confirm: the card goes, **Pausar
    plan** is back and the toast says «Retiramos tu solicitud». The request
    leaves **Por revisar**; in the staff app's **Decididas** it reads
    «Retirada» («Retirada por la clienta el …»), in the admin web's **Vista ›
@@ -9924,15 +9924,15 @@ E. **Withdraw.** Under the **En revisión** card, the small grey underlined
    administración ya decidió tu solicitud. Mira cómo quedó.» and shows the
    decided card.
 F. **A next plan caps the freeze.** Buy a renewal for Carla starting 10
-   days after her end: the calendar stops at «puedes congelar hasta 9 días».
-   With a renewal starting the day after her end, the **Congelar plan** row
-   is off and says «… ya no se puede congelar.». If the renewal is bought
-   while Congelar plan is open, **Enviar solicitud** answers with that
+   days after her end: the calendar stops at «puedes pausar hasta 9 días».
+   With a renewal starting the day after her end, the **Pausar plan** row
+   is off and says «… ya no se puede pausar.». If the renewal is bought
+   while Pausar plan is open, **Enviar solicitud** answers with that
    sentence instead of a generic refusal.
 G. **Review in the staff app (n.º 52).** As Ana, **Pagos ›
-   Congelamientos**: the header matches the other staff lists; each row
-   shows «9 al 15 nov · 7 días» uncut. **Revisar congelamiento** (Test 187
-   E9): her initials, «Pide congelar del lun 9 al dom 15 nov (7 días)», the
+   Pausas**: the header matches the other staff lists; each row
+   shows «9 al 15 nov · 7 días» uncut. **Revisar pausa** (Test 187
+   E9): her initials, «Pide pausar del lun 9 al dom 15 nov (7 días)», the
    Plan, a Vencería row «vie 12 feb (antes vie 5 feb)» and the reason, then
    **Aprobar**. Approve: the list moves it to **Decididas**
    («Aprobada · ahora vence el 12 feb»); opening it says «Aprobada por Ana
@@ -9943,19 +9943,19 @@ H. **Admin web (n.º 52, 53d).** **Clientas › Congelamientos**: **Vista ›
    Decididas** lists approved and refused requests with the result, the end
    and «Decidido por … · 8 nov 10:15». Check 1440 and 420 px.
 I. **After approval, the Client (n.º 53).** Carla's notification reads
-   «Aprobamos tu congelamiento del 9 al 15 de noviembre. Tu plan ahora vence
-   el 12 de febrero.» (no ISO date). **Mi plan** shows the Freeze as one row
-   that opens its detail on tap (Test 176 E). Before the start: «Congelado
-   del lun 9 al dom 15 de noviembre» over «Aprobado · esos días no puedes
-   reservar», and on tap «Ahora vence el …»; while it runs: «Congelado hasta
-   el …» over «Congelado · vuelves a reservar el …». A refused request reads
-   «No aprobado · puedes pedir otro» and the row **Pedir otro
-   congelamiento**.
+   «Pausa aprobada» · «Del 9 al 15 nov: tu plan ahora vence
+   el 12 feb.» (no ISO date). **Mi plan** shows the Freeze as one row
+   that opens its detail on tap (Test 176 E). Before the start: «En pausa
+   del lun 9 al dom 15 de noviembre» over «Aprobada · esos días no puedes
+   reservar», and on tap «Ahora vence el …»; while it runs: «En pausa hasta
+   el …» over «En pausa · vuelves a reservar el …». A refused request reads
+   «No aprobada · puedes pedir otra» and the row **Volver a
+   pedir una pausa**.
 J. **No booking on a frozen day (n.º 53c).** Since C1 (Test 186 C) a frozen
-   day on Reservar shows the «Viernes 20: plan congelado» card instead of
+   day on Reservar shows the «Viernes 20: plan en pausa» card instead of
    its classes; the footer below shows only on a class opened before the
-   Freeze was approved. There the button itself reads **No disponible durante el
-   congelamiento**, off, over «Tu plan está congelado del vie 20 al dom 22
+   Freeze was approved. There the button itself reads **No disponible durante la
+   pausa**, off, over «Tu plan está en pausa del vie 20 al dom 22
    de noviembre.» and «Podrás reservar desde el lunes 23 de noviembre.», with
    **Elegir otro día** under it (Test 176, FIX-082); no «Usarás 1 de tus N
    clases.»; a full class on that day offers no waitlist. A class
@@ -10449,8 +10449,8 @@ API, the worker, both apps and the admin web on your own ports
    spent the line names the origins without counts («Clases extra: 1 ·
    Invitación · Campaña»). The campaign's name is not in the line: it lives
    only in the audit.
-3. **Congelamientos (n.º 94).** In the Staff app as Paola, **Pagos ›
-   Congelamientos**: «Pausan el plan de la clienta. Los días congelados se
+3. **Pausas (n.º 94).** In the Staff app as Paola, **Pagos ›
+   Pausas**: «Pausan el plan de la clienta. Los días en pausa se
    suman a su vencimiento.» sits under the title, above «No hay solicitudes
    por revisar» or «Por revisar · N», never between the sections.
 4. **Staff client file (n.º 95).** Open a Client whose stored phone fits no
@@ -11081,10 +11081,10 @@ C. **A class on a frozen day.** Since C1 (Test 186 C) Reservar shows the
    web): the block is a Crema card (day, «HH:MM · class», minutes)
    instead of the Palo de rosa one; the table's Lugares reads «N de M
    libres» and has no «Cancelas gratis hasta» row, and there is no «Te
-   quedan N clases esta semana». At the bottom, «Tu plan está congelado del
+   quedan N clases esta semana». At the bottom, «Tu plan está en pausa del
    vie 20 al dom 22 de noviembre.» in bold, «Podrás reservar desde el lunes
-   23 de noviembre.», the grey button **No disponible durante el
-   congelamiento**, and **Elegir otro día**, which goes back to the list. A
+   23 de noviembre.», the grey button **No disponible durante la
+   pausa**, and **Elegir otro día**, which goes back to the list. A
    class on Thursday 19 books as usual.
 D. **Invita a una amiga.** **Perfil › Invita a una amiga**: one Lino card
    with «TU CÓDIGO», `CARLA` in large Lora and a 44 pt outlined copy icon
@@ -11100,8 +11100,8 @@ E. **Mi plan.** Tap Inicio's plan row: a Lino card with «Trimestral 24
    and no bar. Right under it the solid **Renovar mi plan** with «Renueva
    antes del … y mantienes tu 15 % de descuento.» (without a founder
    deadline, «Eliges cuándo empieza el nuevo: entre el … y el …»). The
-   freeze is one row, «Congelado del vie 20 al dom 22 de noviembre» over
-   «Aprobado · esos días no puedes reservar» with «›»; a tap opens its days,
+   freeze is one row, «En pausa del vie 20 al dom 22 de noviembre» over
+   «Aprobada · esos días no puedes reservar» with «›»; a tap opens its days,
    the new end and the note. Then **Detalles** (Empezó, Vence). The end is
    said nowhere else: no «Tu plan vence el …» notice, no **Renovar mi plan**
    row with a pink disc.
@@ -11136,7 +11136,7 @@ Use the walkthrough database (`emma_vacia`, password «Password»): `ana@`
 A. **Notificaciones (pick A, grouped).** As Ana, Perfil → **Notificaciones**.
    One Lino list, no «Sin leer»/«Anteriores» headings and no pink rows.
    Notices of the same kind collapse into one row: «20 comentarios»,
-   «9 comprobantes por revisar», «2 congelamientos por revisar», each with
+   «9 comprobantes por revisar», «2 pausas por revisar», each with
    «N sin leer · » and the newest one's time, and a Palo de rosa dot while any
    is unread (a screen reader hears «…, N sin leer»; a lone unread notice
    «…, sin leer»). Tapping a
@@ -11165,8 +11165,8 @@ B. **Ficha de la clienta (pick A, clear card).** As Camila, **Clientes** →
    name in small capitals with «Activa» or «Plan vencido», the classes in
    Lora 40, «5 de 8 del plan · vence el …», the extra classes' origin and
    «Próximo plan ya pagado: …»; a Freeze sits on its own Crema row with an
-   Arcilla border («Congelado del … al …» over «Aprobado · no puede reservar
-   esos días», or «Pidió congelar del … al …» over «Está por revisar»);
+   Arcilla border («En pausa del … al …» over «Aprobada · no puede reservar
+   esos días», or «Pidió pausar del … al …» over «Está por revisar»);
    **Reservar clase** and **Registrar pago** sit side by side on top, and
    the rows are **Reservas** and **Historial de clases**. As
    `carolina.rivas@example.com` (Coordinator, Test 5A fixtures) the top of
@@ -11214,7 +11214,7 @@ E. **Pagos (Ronda 2 pick A, one line a day).** As Ana with nothing to
    pagos por confirmar» (no big disc, no «Ver el horario»). With pending
    payments the list shows there as before. «Accesos» is a plain list with no
    icon discs: **Facturas por subir** (count), **Cancelar una clase**,
-   **Congelamientos**, **Cerrar caja**, each with ›.
+   **Pausas**, **Cerrar caja**, each with ›.
 F. **Buscar cliente (Ronda 2 pick A, new as a link).** As Camila (or the
    Coordinator), **Clientes**: no big «Nuevo cliente» button. Since Test 192
    the field sits in the band, there is no hint, and under the results the
@@ -11437,10 +11437,10 @@ D. **Client fixes.** The tab reads «Mis reservas». A rejected payment's
    factura de tu plan 8 clases ya está en Mis facturas.».
 E. **Staff fixes.** Cerrar caja asks for the count first; the expected cash
    and the difference show only after a count. Lucía's ficha shows her
-   approved freeze («Congelado del … al …»). A day whose classes were all
+   approved freeze («En pausa del … al …»). A day whose classes were all
    cancelled says «Todas las clases de hoy se cancelaron» on Horario, Cancelar
    clase and Reservar una clase. Notification groups read «N comprobantes
-   recibidos» and «N pedidos de congelamiento». A new payout QR, or its expiry,
+   recibidos» and «N pedidos de pausa». A new payout QR, or its expiry,
    marks the older QR notices read, so Daniela no longer sees two that
    contradict each other.
 
@@ -11557,9 +11557,9 @@ as ana@, and check every step at 1440 px and at 420 px (open the menu with
     Under Motivo, **Motivo si rechazas (opcional)** says «Se lo enviamos a
     <nombre>». Type «Esas fechas el estudio está cerrado», **Rechazar** and
     **Sí, rechazar**: the clienta's notification reads «Tu solicitud de
-    congelamiento fue rechazada. Motivo: Esas fechas el estudio está
+    pausa fue rechazada. Motivo: Esas fechas el estudio está
     cerrado», and **Decididos** shows the reason under «Rechazada». Refusing
-    with the field empty sends the earlier «Tu solicitud de congelamiento fue
+    with the field empty sends the earlier «Tu solicitud de pausa fue
     rechazada.»; text in the field never travels with **Aprobar**. The Staff
     app refuses with a reason too since E9 (Test 187).
 
@@ -11610,19 +11610,19 @@ B. **C8 · A payment in review or rejected on Inicio.** As Lucía, **Perfil ›
    without the «Mientras…» sentence, and their locked booking row keeps
    «Tu pago está en revisión» or «Tu pago no se confirmó».
 C. **C1 · A frozen plan on Inicio and Reservar.** As Carla, ask for a Freeze
-   from Friday 20 to Sunday 22 November in **Mi plan › Congelar plan** (if
+   from Friday 20 to Sunday 22 November in **Mi plan › Pausar plan** (if
    the walkthrough copy does not already hold one) and approve it as Ana.
    From up to 7 days before it starts until it ends, **Inicio** shows a Palo
-   de rosa «PLAN CONGELADO» block: «Del vie 20 al dom 22 nov», «No puedes
+   de rosa «PLAN EN PAUSA» block: «Del vie 20 al dom 22 nov», «No puedes
    reservar esos días. Vuelves el lunes 23.» and the link **Ver mi
-   congelamiento**, which (like the block) opens **Mi plan**. On
+   pausa**, which (like the block) opens **Mi plan**. On
    **Reservar**, the chips of vie 20, sáb 21 and dom 22 carry a small lock
-   (VoiceOver reads «vie 20, congelado») and a line under the days reads
-   «Plan congelado del vie 20 al dom 22 nov». Tap **vie 20**: no class rows,
-   but a Crema card «Viernes 20: plan congelado», «Pediste congelar tu plan
+   (VoiceOver reads «vie 20, en pausa») and a line under the days reads
+   «Plan en pausa del vie 20 al dom 22 nov». Tap **vie 20**: no class rows,
+   but a Crema card «Viernes 20: plan en pausa», «Pediste pausar tu plan
    del vie 20 al dom 22 nov. Tu plan ahora vence el …», the button **Ver
    clases del lunes 23**, which selects that day and lists its classes, and
-   the link **Ver mi congelamiento**. The class detail's frozen footer
+   the link **Ver mi pausa**. The class detail's frozen footer
    (Tests 146 J, 176 C) now shows only on a class opened before the Freeze
    was approved.
 D. **C3 · Elige tu plan with her plan to renew on top.** As Lucía, **Mi plan
@@ -11657,7 +11657,7 @@ F. **C2 · Notificaciones with topics and direct links.** Create Sofía's
    clase» after a confirmed plan payment, «Ver factura» for a ready invoice,
    «Ver mi plan» for a freeze decision. The link opens that screen and marks
    the notice read. A refused Freeze's notice carries the reason chosen in
-   the Staff app or on the admin web («Tu solicitud de congelamiento fue
+   the Staff app or on the admin web («Tu solicitud de pausa fue
    rechazada. Motivo: …», Test 187 E9). **Marcar leídas** still moves everything to
    «Anteriores». The Staff app's Notificaciones are unchanged (Test 177 A).
 G. **C5 · The evaluation appointment block.** As Lucía, **Perfil ›
@@ -11774,8 +11774,8 @@ E. **E4 · The client file.** As Camila, **Clientas** › Lucía: the Plan in a
    «Plan vencido», the classes in Lora 40, «5 de 8 del plan · vence el …»,
    the extra classes' origin, «Próximo plan ya pagado: …» when one is
    queued); a Freeze, when she has one, on its own Crema row with an Arcilla
-   border («Congelado del … al …» over «Aprobado · no puede reservar esos
-   días», or «Pidió congelar del … al …» over «Está por revisar»); then
+   border («En pausa del … al …» over «Aprobada · no puede reservar esos
+   días», or «Pidió pausar del … al …» over «Está por revisar»); then
    **Reservar clase** and **Registrar pago** side by side on top (only the
    one that applies), and the rows **Reservas** («Próxima: …» on the right)
    and **Historial de clases**. As Carolina, the same Client shows
@@ -11837,21 +11837,22 @@ H. **E7 · The Assistant's «Hoy».** As Camila the tabs are **Hoy · Clientas
 I. **E9 · The freeze review and a refusal reason.** The Test 5A fixtures
    hold no quarterly Plan, so use Carla's request on the walkthrough copy
    (`emma_vacia`, password «Password», Test 186 C) and review it as the
-   Administrator (`ana@`) in **Pagos › Congelamientos › Revisar
-   congelamiento**: her initials, «Pide congelar del vie 20 al dom 22 nov (3
+   Administrator (`ana@`) in **Pagos › Pausas › Revisar
+   pausa**: her initials, «Pide pausar del vie 20 al dom 22 nov (3
    días)», the rows Plan, Vencería («… (antes …)») and Motivo, then
    **Aprobar** and **Rechazar con un motivo**. The second opens «Rechazar
-   congelamiento» («Carla recibirá este motivo en su app.») with the chips
-   «Faltan días de aviso», «Ya usó su congelamiento» and «Otro motivo»,
+   pausa» («Carla recibirá este motivo en su app.») with the chips
+   «Faltan días de aviso», «Ya usó su pausa» and «Otro motivo»,
    «Mensaje para Carla» (optional, required with «Otro motivo»; «Ej.:
-   Necesitamos 48 h de aviso para congelar.»), the Crema notice «Esto no se
-   puede deshacer» / «Carla podrá pedir otro congelamiento.», **Rechazar y
+   Necesitamos 48 h de aviso para pausar.»), the Crema notice «Esto no se
+   puede deshacer» / «Carla podrá pedir otra pausa.» (the second line hides
+   with «Ya usó su pausa», Test 253), **Rechazar y
    avisar a Carla** (off with «Elige un motivo.» until a chip is chosen) and
    **Volver**. Refuse with «Faltan días de aviso»: «Listo. La clienta ya fue
-   avisada.»; Carla's notification reads «Tu solicitud de congelamiento fue
+   avisada.»; Carla's notification reads «Tu solicitud de pausa fue
    rechazada. Motivo: Faltan días de aviso» (with a message, «Faltan días de
    aviso. <mensaje>»), and the refused Freeze's review
-   under **Decididas** shows «Pidió congelar …» and «Motivo del rechazo».
+   under **Decididas** shows «Pidió pausar …» and «Motivo del rechazo».
    An approved one shows a «Vence» row instead of «Vencería».
 
 ## Test 188: the admin web in Rosa Emma, and verification fixes W1, W2, W4 and W11
@@ -12032,7 +12033,7 @@ C. **Small text on white.** On the 100 screen, the 200 band and a 500 block you
    only see titles, figures and 19 pt bold text. Check the sheets that used to
    be 100: the phone prompt (Perfil › teléfono vacío), «Otra fecha» in
    Reservar, the country picker of a phone field, and the enlarged transfer
-   QR. They are white. Congelar plan's calendar and its «Toca el primer día»
+   QR. They are white. Pausar plan's calendar and its «Toca el primer día»
    line sit in one white card; in Mi plan › Renovar the «Tu plan actual vence
    el…» line and the start-date note are on white. On Hoy, with two Branches,
    the «Sucursal» line sits in a white card.
@@ -12223,7 +12224,7 @@ B. **Tab bar.** On a tablet the white bar shows the four tabs centred in one
    row, each 48 pt tall with the icon beside the label; the open tab is the
    600 pill with white icon and label. Tapping a tab opens it on its root
    screen, as on the phone. The bar hides on the same task screens as on the
-   phone (plans, payment, Congelar plan, booking an Evaluation, Reprogramar,
+   phone (plans, payment, Pausar plan, booking an Evaluation, Reprogramar,
    Editar perfil, Cambiar contraseña, Envíanos tu opinión, Cerrar mi cuenta).
 C. **Page and header.** Content keeps 40 pt from both sides. The Rubor band
    pads 40 pt and its title is Lora 36; on a pushed screen the white back
@@ -12265,7 +12266,7 @@ I. **Planes y pagos (08T–12T).** Elige tu plan: the plans as cards two per
    el QR» and «2 · Sube tu comprobante» side by side, «Enviar comprobante»
    at 480 pt. Estado del pago: a centred 480 pt column. Mi plan: the plan,
    «Renovar mi plan» and notes on the left, Freeze, «Detalles» and «Tu plan»
-   on the right. Congelar plan: a centred 560 pt column.
+   on the right. Pausar plan: a centred 560 pt column.
 J. **Evaluación nutricional (13T–15T).** With nothing booked: the offer and
    the nutritionist in a 300 pt column, the booking card with days and times
    beside it. With a booked Evaluation: the coming ones on the left, «¿Otra
@@ -12487,7 +12488,7 @@ D. **Reviews for the Administrator (n.º 12, E-F07).** As a Client submit a
    and opens Revisar pago. Approve it and go back: it moves to the dimmed «Ya
    revisados» card with a ✓ and no chevron, «Pago de <Client> aprobado por
    Paola · hace un momento» and «<plan> · Bs <amount>». A rejected receipt reads
-   «rechazado por»; a Freeze reads «Congelamiento de <Client> aprobado por …»
+   «rechazado por»; a Freeze reads «Pausa de <Client> aprobada por …»
    with «Del lun 23 al dom 29 nov». They are no longer grouped as «N
    comprobantes recibidos». Every other notice keeps its grouped rows.
 E. **A comment's notice (n.º 11, E-F20).** As Lucía send «Envíanos tu opinión»;
@@ -13130,7 +13131,7 @@ K. **Equipment faults in the Staff app (owner, placement A).** With the
    push «Nueva falla en Centro» / «Reformer 2 · Emma Vargas: «No frena»»
    (a counted type reads «Balones · 2 dañados · …»); Emma does not. Tapping
    it opens that Branch's «Fallas de equipos». Paola finds the row
-   «Fallas de equipos · N abiertas» under «Congelamientos» in Pagos ›
+   «Fallas de equipos · N abiertas» under «Pausas» in Pagos ›
    Accesos (E-D01; since Test 213 L the Mosaico tile «Fallas de equipos»); Carolina finds it under «Cancelar una clase» in Horario
    (E-H03); with nothing open the row has no number. The list (E-H06) has
    the Branch, «Abiertas · N» / «Resueltas», each fault with what was
@@ -13190,7 +13191,7 @@ L. **Staff payments (owner, 2026-11-28; boards E-D01, E-D31–E-D34,
       the Mosaico: the block «Por confirmar · N · Bs … en total» (it opens
       the payments to confirm), the tiles Sueldos («N por pagar»), Caja de
       hoy («Sin cerrar» while a Branch is open), Fallas de equipos
-      («Abiertas», opening the busiest Branch) and Congelamientos («Por
+      («Abiertas», opening the busiest Branch) and Pausas («Por
       revisar»), and the row «Facturas por subir · N». A tile with nothing
       pending says «Al día»; with no payment to confirm the block is the
       small «Todo al día» card; after confirming a payment she lands back
@@ -13349,7 +13350,7 @@ JavaScript only.
 A. **Back control.** Mi plan, Elige tu plan, Pago, Mis facturas, Evaluación
    nutricional and Invita a una amiga name the screen she came from:
    «‹ Inicio» from Inicio, «‹ Perfil» from Perfil, «‹ Mi plan» from Mi plan.
-   Detalle del plan says «‹ Elige tu plan»; Congelar plan «‹ Mi plan»;
+   Detalle del plan says «‹ Elige tu plan»; Pausar plan «‹ Mi plan»;
    Confirma tu cita «‹ Evaluación nutricional».
 B. **Elige tu plan (C08, C08r).** Each plan row has the name with the price
    in Lora on its line (the list price struck beside it), «8 clases» and no
@@ -13383,7 +13384,7 @@ F. **Mi plan (C12, 12T).** The plan is the main card with the ring on a white
    card
    with the cobra drawing. The freeze card, «Detalles» and «Tu plan» rows
    have their icon on a 36 pt rosa 100 disc.
-G. **Congelar plan (C12i, 12Ti).** The rules as a white line; the summary's
+G. **Pausar plan (C12i, 12Ti).** The rules as a white line; the summary's
    two facts on rosa 50 inside the card; why a day is off in red on rosa 50
    inside the calendar card; **Enviar solicitud** ends the form.
 H. **Mis facturas (C17).** «Lista» and «En preparación» as outline labels,
@@ -13443,7 +13444,7 @@ iPad Pro 11 and the Android emulator. JavaScript only.
 
 A. **Tab bar.** The assistant's Caja tab is a padlock.
 B. **Notes.** Informative lines across the staff app (Para contactar's
-   explanation, Congelamientos…) are white strips with their glyph and no
+   explanation, Pausas…) are white strips with their glyph and no
    outline.
 C. **Ficha de la clienta (E-C08).** As Camila, search «Luc» and open Lucía:
    the plan's main card says «Activa» on a white label; «Reservas» (with
@@ -13473,7 +13474,7 @@ A. **Inicio (E-D01, «Hoy» before round 2).** As Paola, each tile's icon sits
 B. **Confirmar pago (E-D04, E-D05, «Revisar pago» before round 2).**
    **Confirmar pago** and **Rechazar** are pinned at the foot on a phone
    (Test 236 P); «Rechazar» is an outline in Destructivo (decision 10). The
-   administrator's other task screens (Congelamiento, Cancelar clase, Pagar
+   administrator's other task screens (Pausa, Cancelar clase, Pagar
    sueldo, QR de cobro, Comentario, Factura) also end with their actions,
    with no white panel at the foot.
 C. **Perfil (E-F01).** Her photo or initials, name, role and branches, email
@@ -13553,7 +13554,7 @@ E. **Client tablets (rows 6, 25, 31–33).** The class chosen in Reservar is fil
    the card's edge; on the 800 pt Android tablet Inicio is one column where only
    the next class and the plan sit side by side.
 F. **Staff tablets, list and detail (E1).** On the iPad and the Android tablet,
-   Pagos pendientes, Congelamientos, Fallas de equipos, Facturas, Comentarios,
+   Pagos pendientes, Pausas, Fallas de equipos, Facturas, Comentarios,
    Sueldos, Mis pagos, Cancelar una clase and Horario show the list in a 377 pt
    column with a rosa 200 hairline and the first item's detail beside it, with
    no back control; tapping another item changes the detail in place and fills
@@ -13602,7 +13603,7 @@ B. **Notices and toasts.** Notices are white strips with radius 14 and 10/12
    weekly classes notice sits under the day strip in Reservar; toasts set their
    title in 14/600 and «Deshacer» as a link.
 C. **Empty and result states.** Empty lists (Mi plan without a plan, Reprogramar
-   with no options, Notificaciones, Comentarios, Para contactar, Congelamientos,
+   with no options, Notificaciones, Comentarios, Para contactar, Pausas,
    Horario, Fallas, Mis pagos, Buscar clienta without results) show the side
    drawing; «Revisa tu correo», «Correo verificado», «Tu cuenta está activa» and
    the email-change link pages put the title at the top left and a white card
@@ -13793,13 +13794,13 @@ of her past classes as attended, so both kinds show.
 6. **Staff.** The assistant's client history (`E-R10`) still lists attended
    classes only.
 
-## Test 230: warmer Congelar plan copy and today on the calendar (item 12, follow-up 328, 2026-12-04)
+## Test 230: warmer Pausar plan copy and today on the calendar (item 12, follow-up 328, 2026-12-04)
 
 JavaScript only. Check on the iPhone 16 Pro, the iPad Pro 11 and the Android
 tablet emulator, in portrait and landscape, signed in as a Client with an
 active plan that can be frozen.
 
-1. **Mi plan › Congelar plan (`C12i`, `12Ti`).** The empty Motivo field reads
+1. **Mi plan › Pausar plan (`C12i`, `12Ti`).** The empty Motivo field reads
    «Cuéntanos un poquito qué pasa». The note under it reads «Tranquila: si
    tienes clases reservadas esos días, las cancelamos por ti y vuelven a tu
    plan.», with its glyph, in its place.
@@ -13873,45 +13874,43 @@ a confirmed Plan **transfer** (buy a plan by transfer and approve it as Paola)
 and a class booked for later in the week, and a second Client for the void.
 
 1. **Observar pago (`E-D06c`).** As Paola, open the confirmed transfer from
-   Pagos › Revisados. Under the receipt sits the outlined «Observar pago» and
-   the line «Si el dinero no llegó, el plan queda en pausa hasta que la
-   clienta lo regularice.» A cash sale, an evaluation and a rejected or voided
+   Pagos › Revisados. Under the receipt sits the outlined «El dinero no
+   llegó», with no line beside it. A cash sale, an evaluation and a rejected or voided
    sale show no button.
-2. **The reason (`E-D06d`).** Tap it. The sheet «Observar pago» says
-   «{Nombre} verá el motivo y su plan quedará en pausa…», then «Motivo» with
-   the example «Ej.: El banco no muestra la transferencia.» and «La clienta lo
-   verá tal cual. Máximo 300 caracteres.» «Observar pago» stays disabled until
+2. **The reason (`E-D06d`).** Tap it. The sheet «El dinero no llegó» says
+   «{Nombre} no podrá reservar hasta regularizar su pago.», then «Motivo» with
+   «Máximo 300 caracteres.» Its button «El dinero no llegó» stays disabled until
    something is typed; more than 300 characters cannot be typed. Confirm:
-   you stay on the review, with the toast «Pago observado», the pill «En
-   pausa», «Observado por …» and no «Observar pago»; closing the toast keeps
+   you stay on the review, with the toast «Pago observado», the tag
+   «Esperando nuevo comprobante», «El dinero no llegó · …» and no button to
+   observe it again; closing the toast keeps
    the review, and back returns to Revisados (not Hoy).
-3. **Revisados (`E-D02d`).** The row reads «⏸ Observado por Paola · hh:mm»
-   with an outlined disc and a «En pausa» tag under the amount (white with a
-   rosa 200 rule: the boards fill it rosa 100; small text never sits on
-   rosa 100). Opening it: the pill reads «En pausa», a row «Observado por
-   Paola Mendoza» and a «Motivo» row with the reason; no «Observar pago».
+3. **Revisados (`E-D02d`).** The row reads «El dinero no llegó · Paola ·
+   hh:mm» with the tag «Esperando nuevo comprobante». Opening it: the same
+   tag, a row «El dinero no llegó · Paola Mendoza» and the reason; no button
+   to observe it again.
 4. **Her notice (`C19j`).** On the Client's phone: a push and a notification
-   «Revisa tu pago», «No pudimos confirmar tu pago del plan … Tu plan queda en
-   pausa hasta que lo regularices.» with «Regularizar mi pago».
-5. **Inicio (`C02n`).** The hero «Tu plan está en pausa», the plan, «No
+   «Revisa tu pago», «Regulariza el pago de tu plan … para reservar.» with «Regularizar mi pago».
+5. **Inicio (`C02n`).** The hero «Tienes un pago por regularizar», the plan, «No
    pudimos confirmar tu pago: El banco no muestra…» (the reason keeps the
    case Paola typed, so an acronym stays intact), «Regularízalo para volver
    a reservar. Tus clases reservadas siguen en pie.», the amount and
    «Regularizar mi pago». «Reservar una clase» says «Tu pago no se confirmó».
-6. **Mi plan (`C12s`).** «En pausa» pill, the end date unchanged, the card
+6. **Mi plan (`C12s`).** No label beside the plan, the end date unchanged, the card
    «No pudimos confirmar tu pago» with the reason as written and «Regularizar
-   mi pago». No «Congelar plan» and no «Renovar» while on hold. Perfil's
-   plan card shows the soft «En pausa» label, never «Activo».
-7. **Booking is refused (`C04p`).** Open another class: the footer says «Tu
-   plan está en pausa: regulariza tu pago para reservar.» with «Regularizar mi
-   pago»; no Reservar, no waitlist. The class booked before stays in Mis
+   mi pago». No «Pausar plan» and no «Renovar» while on hold. Perfil's
+   plan card shows «Pago por regularizar», never «Activo».
+7. **Booking is refused (`C04p`).** Open another class: the footer says
+   «Tienes un pago por regularizar» with «Regularizar mi pago» (if the payment
+   is observed while the class is open, the refusal reads «Regulariza tu pago
+   para reservar.»); no Reservar, no waitlist. The class booked before stays in Mis
    reservas and can still be cancelled. Rescheduling it is refused. Buying a
    new plan from Planes is still possible.
 8. **Regulariza tu pago (`C10r`).** «Monto exacto a transferir» with the same
    amount, «Plan … · el mismo monto de tu compra», the studio QR, the receipt
    upload and «Enviar comprobante». Send a receipt: back to Inicio, now «Tu
    pago está en revisión» (`C02n2`) with «Te avisamos apenas el estudio lo
-   confirme. Hasta entonces tu plan sigue en pausa.»; booking is still
+   confirme. Hasta entonces no puedes reservar.»; booking is still
    refused.
 9. **Por revisar (`E-D02e`).** As Paola, the payment is back in Por revisar
    with a «Regularización» tag; Hoy's count includes it. The review shows the
@@ -14277,7 +14276,7 @@ L. **Buscar clienta, Nueva clienta and the file (E-C01 to E-C16).**
      correo» and «Cancelar invitación» (disabled, with its sub-lines, once she
      has payments or bookings).
    - The file: «Vence el lun 1 feb» under the count; expired «Venció el …» and
-     «clases sin usar» with no pill; Freeze «Aprobado» / «Por revisar»; no
+     «clases sin usar» with no pill; Freeze «Aprobada» / «Por revisar»; no
      plan «Sin plan activo» with **Registrar pago** and no sentence; a QR in
      review «Pago por confirmar».
    - **Ventas (E-C15, C15T).** Under the actions, one row per sale with its
@@ -14317,7 +14316,7 @@ O. **Administrator Inicio (E-D01, D01f, D01fT).** As Paola the first tab is
    «Inicio» with the house icon and the title «Inicio»; screens opened from it
    go back with «‹ Inicio». The hero shows «Por confirmar · N», the amount and
    «Confirmar ›». Six equal tiles: Sueldos, Caja de hoy, Fallas,
-   Congelamientos, Asistencia por revisar, Días libres por aprobar (on a
+   Pausas, Asistencia por revisar, Días libres por aprobar (on a
    tablet on the right, with the hero and Facturas on the left). Caja reads
    «Sin cerrar» and «Esperado» while a Branch is open; once all close «Cuadra
    ✓» and «Contado · 2 sucursales», or «Faltan/Sobran Bs X» (tablet «1
@@ -14350,7 +14349,7 @@ P. **Pagos and Confirmar pago (E-D02 to E-D06, D39, D39a, D40 and T boards).**
    - A decided payment (Revisados or a notice): «Pago de Valeria», «Monto
      pagado», «Confirmado por Paola Mendoza»; voided adds «Anulado», «Anulado
      por …» and «Motivo». On a confirmed plan transfer, «El dinero no llegó»
-     opens a sheet with «El plan de Valeria queda en pausa.» and «Motivo»
+     opens a sheet with «Valeria no podrá reservar hasta regularizar su pago.» and «Motivo»
      («Máximo 300 caracteres.»); then «Pago observado» and the tag «Esperando
      nuevo comprobante».
 Q. **Asistencia por revisar, Días libres, Venta con error (E-D41 to E-D44a).**
@@ -14372,11 +14371,11 @@ Q. **Asistencia por revisar, Días libres, Venta con error (E-D41 to E-D44a).**
    - Venta con error: the seller, «Avisó el …», Clienta / Plan / Cobrado … /
      Vendido and «Lo que escribió», with no buttons (voiding stays on the
      web).
-R. **Congelamientos, Cancelar clase, Ver la app como… (E-D09 to E-D13,
-   D09b4).** Congelamientos has no explanation line; decided rows read
+R. **Pausas, Cancelar clase, Ver la app como… (E-D09 to E-D13,
+   D09b4).** Pausas has no explanation line; decided rows read
    «Aprobada · vence el …». A freeze already started reads «Ya empezó:
-   recházalo…»; one decided by another admin reads «Aprobado por X el 27 nov»
-   (or «Rechazado…» with «Motivo: …») with no buttons; approving shows «La
+   recházala y dile que pida otra desde mañana.»; one decided by another admin reads «Aprobada por X el 27 nov»
+   (or «Rechazada…» with «Motivo: …») with no buttons; approving shows «La
    clienta ya fue avisada.». Rechazar has no subtitle, example, «Volver» or «No
    se puede deshacer»; its button reads «Elige un motivo», then «Escribe el
    motivo» for «Otro motivo». Cancelar clase lists «Cada clienta recupera su
@@ -14413,7 +14412,7 @@ U. **Coordinator Inicio and contacts (E-K02 to E-K08, C16, K06T to K08T).**
      and she lands on Inicio («COORDINADORA», «Inicio», the bell; the tab
      carries the Para contactar count). «Para contactar · N» with «Ver todas»
      lists the three most urgent («Vence el …», then «Nueva · …», then
-     «Venció el …»). Tiles: Congelamientos and Días libres «Por aprobar» with
+     «Venció el …»). Tiles: Pausas and Días libres «Por aprobar» with
      a count, Fallas de equipos «Abiertas», Clases de hoy with the Branch tag,
      and «Facturas por subir» full width; no Bs amount. All clear: «Nadie para
      contactar» and tiles at 0. On an iPad a centred 560 column.
@@ -14473,7 +14472,7 @@ W. **Perfil, Notificaciones, QR and Comentarios (E-F01 to E-F25, F07T).**
      tienes notificaciones.». Gabriela: «Días libres aprobados · 14 al 16
      dic». The Administrator's «Por revisar» puts attendance, days off and
      sale-mistake notices on top (message as title, kind under it), then
-     «Comprobante por confirmar» and «Congelamiento · 14 al 20 dic»; decided
+     «Comprobante por confirmar» and «Pausa · 14 al 20 dic»; decided
      rows «confirmado por Patricia». Carolina's two requests group as «2
      pedidos de días libres».
    - The notices open: «Asistencia por revisar», «Días libres por aprobar» and
@@ -14610,10 +14609,10 @@ B. **Inicio (C02 to C02h).** Without a plan the quick rows read «Reservar una
    confirme.» and the locked row «Tu pago está en revisión» (a renewal only
    «Mientras, sigues usando tu plan actual.»). Rejected: the reason and amount
    and **Subir otro comprobante**, with no «Sube uno nuevo…». Frozen: «Plan
-   congelado» with the range and «Ver mi congelamiento»; the ring still says
+   en pausa» with the range and «Ver mi pausa»; the ring still says
    «Te quedan N clases». Paused: the reason, «Tus clases reservadas siguen en
-   pie.» and **Regularizar mi pago**; after sending «Tu plan sigue en pausa
-   hasta que el estudio lo confirme.». The heading on the dark card stays in
+   pie.» and **Regularizar mi pago**; after sending «Podrás reservar cuando
+   el estudio lo confirme.». The heading on the dark card stays in
    its light colour with the alert icon (OQ-31).
 C. **Reservar and the class detail (C03, C04 and their T boards).**
    - A filtered empty day «Hoy no hay Mat Pilates» with «Ver todas las
@@ -14632,8 +14631,8 @@ C. **Reservar and the class detail (C03, C04 and their T boards).**
      «Comprar un plan»; in review «Pago en revisión» and «Ver estado del
      pago»; rejected «Pago no confirmado» and «Subir otro comprobante»; same
      time «Otra reserva a las HH:MM» and «Ver esa reserva»; frozen day
-     «Congelado hasta el …» and «Elegir otro día»; paused «Tu plan está en
-     pausa» and **Regularizar mi pago**. Refusals are red notices above the
+     «En pausa hasta el …» and «Elegir otro día»; paused «Tienes un pago por
+     regularizar» and **Regularizar mi pago**. Refusals are red notices above the
      button («Tu plan todavía no empieza.», «Se liberó un lugar: ya puedes
      reservar.»).
    - Her booking: only the red outline «Cancelar reserva»; the sheet «¿Cancelar
@@ -14662,15 +14661,15 @@ E. **Plans and payment (C08 to C11).** Cards read «8 clases» / «24 clases»
    one line and **Listo**; confirmed «Tu plan ya está activo.» with «Reservar
    una clase» / «Ir al inicio»; rejected the reason with «Subir otro
    comprobante».
-F. **Mi plan and Congelar plan (C12).** Active: Detalles shows only «Empezó»
-   (and «Recomendado»), «Congelar plan · Hasta 15 días, una vez por plan», no
+F. **Mi plan and Pausar plan (C12).** Active: Detalles shows only «Empezó»
+   (and «Recomendado»), «Pausar plan · Hasta 15 días, una vez por plan», no
    line under «Renovar mi plan» unless the founder price applies. A paid next
    plan: «Tu plan siguiente empieza el …» / «… · ya está pagado.». No plan:
    «Aún no tienes un plan.» and «Comprar un plan». Expired or voided: no tag,
    «Venció el …» or «Compra anulada el …» under the ring and «Paquetes desde
    Bs 560.». A freeze in review «En revisión» («Retirar solicitud» sheet);
-   approved «Aprobado»; running «Congelado hasta el …»; refused «No aprobado»
-   with «Pedir otro congelamiento». Congelar plan: «Toca el primer día.», then
+   approved «Aprobada»; running «En pausa hasta el …»; refused «No aprobada»
+   with «Volver a pedir una pausa». Pausar plan: «Toca el primer día.», then
    «Toca el último día: hasta el …»; a past day red «Ese día ya pasó.»; Motivo
    with no placeholder and «Tus reservas de esos días se cancelan y vuelven a
    tu plan.».
@@ -14772,7 +14771,7 @@ E. **Client.**
      releases her evaluation, Inicio reads «Elige el nuevo horario»; Android
      back cancels a move first.
    - Revisa tu celular shows the error under the saved number from the start;
-     Editar tu código keeps the other half of its rule line; Congelar hides
+     Editar tu código keeps the other half of its rule line; Pausar plan hides
      its rules line once both days or a reason show.
 F. **Branch filter (staff).** Tapping «Sucursal X» swaps the line for the
    chips alone; choosing one closes them back to «Sucursal <new>».
@@ -14893,22 +14892,22 @@ G. **Blocked class detail (Client, owner's Option A, follow-up 337h).** Each
    tu plan.» + «Comprar un plan». Payment in review: «Tu pago está en revisión.
    Podrás reservar cuando lo confirmemos.» + «Ver mi pago». Payment rejected: «No
    pudimos confirmar tu pago.» + «Subir otro comprobante». Waitlist closed: «La
-   lista de espera ya está cerrada.» alone. Frozen day: «Tu plan está congelado
+   lista de espera ya está cerrada.» alone. Frozen day: «Tu plan está en pausa
    hasta el …» + «Elegir otro día» over the usual dark hero. Another booking at
    that time: «Ya tienes otra reserva a las HH:MM.» + «Ver esa reserva».
 H. **Refused bookings (Client).** Book while the server refuses: before the plan
    starts «Podrás reservar a partir del …» alone; a frozen date «Tu plan está
-   congelado en esa fecha.» + «Elegir otro día»; a guest on the last place «Un pase
+   en pausa ese día.» + «Elegir otro día»; a guest on the last place «Un pase
    de invitada no puede tomar el último lugar.» + «Elegir otra clase» (back to
    Reservar); a used pass «Ya usaste tu pase de invitada.» + «Comprar un plan»;
    already booked «Ya tienes una reserva en esta clase.» + «Ver mi reserva». A
    booking at the same time reloads the class onto the state of G. With the API
    stopped the line is red, «No pudimos reservar. Revisa tu conexión e inténtalo
    otra vez.», and «Reservar esta clase» stays on.
-I. **Congelar plan blocked (Client, follow-up 337k).** With a next plan that
-   starts the day after this one ends (or a freeze already asked): Congelar plan
+I. **Pausar plan blocked (Client, follow-up 337k).** With a next plan that
+   starts the day after this one ends (or a freeze already asked): Pausar plan
    shows only the neutral line (e.g. «Tu plan siguiente empieza el …: ya no se
-   puede congelar.»), with no rules line, no Motivo, no bookings note and no
+   puede pausar.»), with no rules line, no Motivo, no bookings note and no
    «Enviar solicitud».
 J. **Staff (follow-ups 337c, 337d, 337i).** Revisados' decision line wraps to two
    lines with no «…» on the iPhone and on the iPad in both orientations, the tag
@@ -15435,7 +15434,26 @@ The API only: the screens come with their own item. Sign in as the fixture Admin
 
 A. **Look before granting.** `POST clients/{clientId}/health-pauses/preview` with `startsOn` the day of the no-show and `endsOn` after the Booking answers the plan's end before and after, the no-show under `returnedClasses` and the Booking under `cancelledBookings`. Nothing changed: `GET clients/{clientId}/health-pauses` is still empty.
 B. **Grant.** `POST clients/{clientId}/health-pauses` with an `Idempotency-Key` and a `note` answers `201` with its `id`. The same request again answers the same `id` and the plan does not move twice. The two classes are back in her plan.
-C. **What each person sees.** In the Client app of 1.6.0, Mi plan and Reservar say the plan is stopped until that day, with no reason, and booking inside it answers `booking_during_freeze`. In the Assistant's client file the dates show and the note does not. **Congelamientos · Decididos** has it with «Por salud» and no note. As the Assistant or a Trainer every endpoint of the health pause answers `403` `health_pause_access_denied`.
+C. **What each person sees.** In the Client app of 1.6.0, Mi plan and Reservar say the plan is stopped until that day, with no reason, and booking inside it answers `booking_during_freeze`. In the Assistant's client file the dates show and the note does not. **Pausas · Decididas** has it with «Por salud» and no note. As the Assistant or a Trainer every endpoint of the health pause answers `403` `health_pause_access_denied`.
 D. **Change and end.** `PUT health-pauses/{id}` with an earlier `endsOn` and the `version` just read brings the plan's end back by as many days; an old `version` answers `409` `health_pause_changed`. `POST health-pauses/{id}/end` makes yesterday the last day, and she can book today. A cancelled class stays cancelled.
 E. **When it is refused.** A first day on or before a class she attended answers `409` `health_pause_attended` and says which class; a Payment under observation, `health_pause_payment_observed`; no class left after the returns, `health_pause_no_classes_left`; dates that cross another one, `health_pause_overlaps`; as the Coordinator, a first day more than 60 days ago, `health_pause_starts_too_early`.
 F. **Notices.** The Client is told on every grant, new date and end, and not when only the note changes. The Administrator is told when the Coordinator did it, and her lock screen does not name the Client.
+
+## Test 254: «Pausa» instead of «Congelamiento» in both apps (follow-up 346, owner approved 2026-12-22)
+
+Only words and one icon: the rules, dates, buttons and layout are the same, and codes, routes and the database still say `freeze`. The admin web's own words change with its own update. Check on a phone and a tablet of each platform.
+
+A. **The icon.** Two bars inside a circle, in the size and line weight the snowflake (or Mi plan's sun) had: Mi plan's **Pausar plan** row and pause row, Reglas del estudio, the pause notices of both apps, the **Pausas** tile of the Administrator and the Coordinator, and the pause row of a client's file. A plan's «90 días desde la fecha de inicio» and the days-off notices keep the sun; a blocked day in Reservar keeps the lock.
+B. **Client.** As a Client with a 90-day plan (Test 146):
+   - Mi plan: **Pausar plan** · «Hasta 15 días, una vez por plan»; in review; «En pausa del … al …» with «Aprobada»; «En pausa hasta el …» while it runs; «No aprobada» with **Volver a pedir una pausa**; «Ya no se puede pausar».
+   - Pausar plan: the title, «Puedes pausar hasta 15 días, una vez por plan.», «Días en pausa» in the summary, and each reason for a date that cannot be picked.
+   - Inicio: «Plan en pausa» with **Ver mi pausa**. Reservar: «Plan en pausa del … al …» and «Viernes 27: plan en pausa». A class on a paused day: «Tu plan está en pausa hasta el …»; if the server refuses without a date, «Tu plan está en pausa ese día.».
+   - Reglas del estudio: «Pausa tu plan una vez».
+C. **A payment that did not arrive is not a pause (Test 233).** Its days keep running, so nothing says «en pausa»: Inicio and the class say «Tienes un pago por regularizar», Perfil shows the label «Pago por regularizar», Mi plan's card has no label, and a booking the server refuses reads «Regulariza tu pago para reservar.». After the new receipt: «Podrás reservar cuando el estudio lo confirme.». The notice reads «Regulariza el pago de tu plan … para reservar.».
+D. **Staff.**
+   - Administrator and Coordinator: the **Pausas** tile and list, **Revisar pausa** («Pide pausar del …», «Aprobada por …», «Rechazada por …», «Retirada por la clienta»), a started one «Ya empezó: recházala y dile que pida otra desde mañana.».
+   - **Rechazar pausa**: with «Faltan días de aviso» or «Otro motivo», «{Nombre} podrá pedir otra pausa.» shows. With «Ya usó su pausa» that line is gone.
+   - Observar pago: «{Nombre} no podrá reservar hasta regularizar su pago.».
+   - Reception, a client's file: «En pausa del … al …» with «Aprobada», or «Pidió pausar del … al …». Booking for her on a paused day: «Su plan está en pausa hasta el …».
+   - Notificaciones, as the Administrator: «Pausa · 14 al 20 dic», «Pausa de … aprobada por …»; a payment stays «Pago de … confirmado por …».
+E. **Notices the server writes, read by the 1.6.0 apps too.** «Pausa aprobada», «Pausa rechazada» with «Tu solicitud de pausa fue rechazada. Motivo: …», «Pausa por revisar» with «Tienes una solicitud de pausa pendiente.», and «Pausa de tu plan» on the locked screen. Notices already stored keep their old words.

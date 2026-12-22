@@ -136,7 +136,7 @@ const toReview = (
   };
 };
 
-// The latest decisions first, so Congelamientos can show what was decided.
+// The latest decisions first, so Pausas can show what was decided.
 const decidedListLimit = 50;
 
 export const createFreezeReads = (prisma: PrismaClient) => ({
@@ -194,7 +194,7 @@ export const createFreezeReads = (prisma: PrismaClient) => ({
       if (forHealth !== null) return forHealth;
       throw new PaymentRuleError(
         'freeze_not_allowed',
-        'Este plan no se puede congelar.',
+        'Este plan no se puede pausar.',
       );
     }
     const ends = await loadDecisionEnds(prisma, [row]);

@@ -16,7 +16,7 @@ export function FrozenBookingFooter({
   return (
     <BlockedFooter
       action={{ label: "Elegir otro día", onPress: onOtherDay }}
-      reason={`Tu plan está congelado hasta el ${formatCivilDate(endsOn)}.`}
+      reason={`Tu plan está en pausa hasta el ${formatCivilDate(endsOn)}.`}
     />
   );
 }

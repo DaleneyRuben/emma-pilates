@@ -114,8 +114,8 @@ export function studioRuleSections(window: string | null, guest = false): readon
               detail: "Cada plan recomienda cuántas tomar.",
             },
             {
-              icon: "snowflake",
-              title: "Congela tu plan una vez",
+              icon: "circlePause",
+              title: "Pausa tu plan una vez",
               detail: "Hasta 15 días: tu plan se alarga.",
             },
           ],

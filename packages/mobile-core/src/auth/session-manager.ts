@@ -1,5 +1,6 @@
 import type { CurrentAuthenticationPrincipalDto } from "@pilates/api-contracts";
 
+import { failedToConnect } from "../api/connection-error";
 import { reportRecoveredError } from "../monitoring/error-reporting";
 import type { BiometricKeyApi } from "./biometric-key-api";
 import { type BiometricKeychainStore, createBiometricKeychain } from "./biometric-keychain";
@@ -242,9 +243,8 @@ export function createSessionManager(options: SessionManagerOptions): SessionMan
       try {
         return await Promise.race([resolveCredential(credential), timeout]);
       } catch (error) {
-        // Only no answer is unreachable: fetch fails with a TypeError when there
-        // is no network or server; any other failure (a 500) is a real error.
-        throw error instanceof TypeError ? new SessionUnreachableError(error) : error;
+        // Only no answer is unreachable; any other failure (a 500) is a real error.
+        throw failedToConnect(error) ? new SessionUnreachableError(error) : error;
       } finally {
         clearTimeout(timer);
       }

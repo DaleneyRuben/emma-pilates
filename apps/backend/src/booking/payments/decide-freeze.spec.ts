@@ -63,9 +63,9 @@ describe('decideFreeze', () => {
       category: 'subscription_payment',
       type: 'freeze_approved',
       businessEventKey: 'freeze-decided:freeze-1',
-      title: 'Congelamiento aprobado',
+      title: 'Pausa aprobada',
       // Walkthrough finding 53: the dates in words and the new end, never an
-      // ISO date, and no «está congelado» before the Freeze starts.
+      // ISO date, and no «está en pausa» before the Freeze starts.
       message: 'Del 1 al 10 nov: tu plan ahora vence el 9 feb.',
       destination: { type: 'subscription', id: 'subscription-1' },
       occurredAt: new Date('2026-10-23T15:00:00.000Z'),
@@ -139,8 +139,8 @@ describe('decideFreeze', () => {
     expect(record).toHaveBeenCalledWith(
       expect.objectContaining({
         type: 'freeze_refused',
-        title: 'Congelamiento rechazado',
-        message: 'Tu solicitud de congelamiento fue rechazada.',
+        title: 'Pausa rechazada',
+        message: 'Tu solicitud de pausa fue rechazada.',
       }),
     );
   });

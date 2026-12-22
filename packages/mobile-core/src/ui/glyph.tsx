@@ -272,8 +272,13 @@ export const glyphShapes = {
       <Path d="M16 16l4.5 4.5" />
     </>
   ),
-  // C2 C: a freeze's notice.
-  snowflake: <Path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9" />,
+  // Follow-up 346: a freeze, «Pausa» to people; the clock's circle.
+  circlePause: (
+    <>
+      <Circle cx={12} cy={12} r={8.5} />
+      <Path d="M10 9v6M14 9v6" />
+    </>
+  ),
   // Perfil's «Política de privacidad» (walkthrough n.º 16, C18): a shield
   // with a check, never the padlock (lucide shield-check).
   shield: (

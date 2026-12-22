@@ -44,7 +44,7 @@ function windowWidth(width: number) {
   jest.spyOn(Dimensions, "get").mockReturnValue({ fontScale: 1, height: 1194, scale: 2, width });
 }
 
-// Follow-up 289: 12T Mi plan and Congelar plan on a tablet.
+// Follow-up 289: 12T Mi plan and Pausar plan on a tablet.
 describe("Mi plan on a tablet", () => {
   afterEach(async () => {
     await cleanup();
@@ -64,8 +64,8 @@ describe("Mi plan on a tablet", () => {
     expect(within(right).getByText("Detalles")).toBeOnTheScreen();
     expect(within(right).getByText("Tu plan")).toBeOnTheScreen();
 
-    // Congelar plan: the form in 560 pt, its button as wide (344u).
-    await fireEvent.press(within(right).getByRole("button", { name: /^Congelar plan/ }));
+    // Pausar plan: the form in 560 pt, its button as wide (344u).
+    await fireEvent.press(within(right).getByRole("button", { name: /^Pausar plan/ }));
     await waitFor(() => expect(screen.getByTestId("freeze-footer")).toBeOnTheScreen());
     const [form] = screen.getAllByTestId("tablet-column");
     const footer = screen.getByTestId("freeze-footer-column");
@@ -80,7 +80,7 @@ describe("Mi plan on a tablet", () => {
     const screen = await openMiPlan();
 
     expect(screen.queryByTestId("tablet-columns")).toBeNull();
-    await fireEvent.press(screen.getByRole("button", { name: /^Congelar plan/ }));
+    await fireEvent.press(screen.getByRole("button", { name: /^Pausar plan/ }));
     await waitFor(() => expect(screen.getByTestId("freeze-footer")).toBeOnTheScreen());
     expect(screen.queryByTestId("tablet-column")).toBeNull();
   });

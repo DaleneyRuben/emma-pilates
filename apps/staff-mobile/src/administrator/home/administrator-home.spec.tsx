@@ -171,8 +171,9 @@ describe("the Administrator's home", () => {
     expect(
       await screen.findByRole("button", { name: "Fallas de equipos, 2, Abiertas" }),
     ).toBeOnTheScreen();
+    const freezes = await screen.findByRole("button", { name: "Pausas, 2, Por revisar" });
     expect(
-      await screen.findByRole("button", { name: "Congelamientos, 2, Por revisar" }),
+      within(freezes).getByTestId("glyph-circlePause", { includeHiddenElements: true }),
     ).toBeOnTheScreen();
     // E-D01: the two new tiles carry their count only, no tag while something waits.
     const attendance = await screen.findByRole("button", { name: "Asistencia por revisar, 2" });
@@ -209,9 +210,7 @@ describe("the Administrator's home", () => {
     expect(
       await screen.findByRole("button", { name: "Fallas de equipos, 0, Al día" }),
     ).toBeOnTheScreen();
-    expect(
-      await screen.findByRole("button", { name: "Congelamientos, 0, Al día" }),
-    ).toBeOnTheScreen();
+    expect(await screen.findByRole("button", { name: "Pausas, 0, Al día" })).toBeOnTheScreen();
     // E-D01a: the new tiles say «Al día» too.
     expect(
       await screen.findByRole("button", { name: "Asistencia por revisar, 0, Al día" }),
@@ -323,7 +322,7 @@ describe("the Administrator's home", () => {
     expect(await screen.findByTestId("fault-issue-reformer")).toBeOnTheScreen();
   });
 
-  it("opens Cerrar caja and Congelamientos from their tiles", async () => {
+  it("opens Cerrar caja and Pausas from their tiles", async () => {
     const screen = await openHome(busyRoutes, busyFaults);
 
     await fireEvent.press(
@@ -332,11 +331,9 @@ describe("the Administrator's home", () => {
     expect(await screen.findByTestId("cash-close-branch-branch-centro")).toBeOnTheScreen();
 
     await fireEvent.press(screen.getByTestId("back-bar"));
-    await fireEvent.press(
-      await screen.findByRole("button", { name: "Congelamientos, 2, Por revisar" }),
-    );
+    await fireEvent.press(await screen.findByRole("button", { name: "Pausas, 2, Por revisar" }));
     expect(
-      (await screen.findAllByLabelText("Revisar congelamiento de Lucía Fernández")).length,
+      (await screen.findAllByLabelText("Revisar la pausa de Lucía Fernández")).length,
     ).toBeGreaterThan(0);
   });
 });

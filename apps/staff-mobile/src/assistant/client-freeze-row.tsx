@@ -15,15 +15,15 @@ export function freezeLines(
   if (freeze == null || freeze.endsOn < today) return null;
   const days = `del ${formatListDate(freeze.startsOn)} al ${formatListDate(freeze.endsOn)}`;
   if (freeze.state === "approved") {
-    return { title: `Congelado ${days}`, note: "Aprobado" };
+    return { title: `En pausa ${days}`, note: "Aprobada" };
   }
   if (freeze.state === "requested") {
-    return { title: `Pidió congelar ${days}`, note: "Por revisar" };
+    return { title: `Pidió pausar ${days}`, note: "Por revisar" };
   }
   return null;
 }
 
-/** Staff pick E4 A (E-C09): the Freeze between its own lines, a snowflake ahead. */
+/** Staff pick E4 A (E-C09): the Freeze between its own lines, the pause ahead. */
 export function ClientFreezeRow({ freeze }: { freeze: Freeze | null | undefined }) {
   const lines = freezeLines(freeze, boliviaCivilDate(new Date()));
   if (lines === null) return null;
@@ -33,7 +33,7 @@ export function ClientFreezeRow({ freeze }: { freeze: Freeze | null | undefined 
       style={styles.row}
       testID="client-freeze-row"
     >
-      <Glyph color={colors.text} name="snowflake" size={22} strokeWidth={1.6} />
+      <Glyph color={colors.text} name="circlePause" size={22} strokeWidth={1.6} />
       <View style={styles.body}>
         <Text variant="titulo-fila">{lines.title}</Text>
         <Text variant="secundario">{lines.note}</Text>

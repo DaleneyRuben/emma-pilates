@@ -230,10 +230,7 @@ export const approveFreeze = async (
     renewalStartsOn,
   });
   if (!decision.allowed) {
-    throw new PaymentRuleError(
-      decision.code,
-      'Este plan no se puede congelar.',
-    );
+    throw new PaymentRuleError(decision.code, 'Este plan no se puede pausar.');
   }
   const cancelledBookings = await cancelBookingsInsideFreeze(transaction, {
     subscriptionId: row.subscriptionId,
@@ -277,7 +274,7 @@ export const approveFreeze = async (
   if (claimed.count !== 1) {
     throw new PaymentRuleError(
       'freeze_already_decided',
-      'Este congelamiento ya fue decidido.',
+      'Esta pausa ya fue decidida.',
     );
   }
   const extended = await transaction.subscription.updateMany({
@@ -287,7 +284,7 @@ export const approveFreeze = async (
   if (extended.count !== 1) {
     throw new PaymentRuleError(
       'freeze_already_decided',
-      'Este congelamiento ya fue decidido.',
+      'Esta pausa ya fue decidida.',
     );
   }
 };
@@ -334,7 +331,7 @@ export const refuseFreeze = async (
   if (claimed.count !== 1) {
     throw new PaymentRuleError(
       'freeze_already_decided',
-      'Este congelamiento ya fue decidido.',
+      'Esta pausa ya fue decidida.',
     );
   }
 };
