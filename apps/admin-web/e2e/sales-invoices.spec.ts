@@ -20,7 +20,7 @@ test("exports the unbilled sales and uploads a cash sale's invoice", async ({
 
   const row = page.getByRole("row", { name: /Renata Soliz/ });
   await expect(row.getByText("Efectivo")).toBeVisible();
-  await expect(row.getByText("4567891")).toBeVisible();
+  await expect(row.getByText("Por emitir")).toBeVisible();
 
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Exportar CSV" }).click();
@@ -36,7 +36,7 @@ test("exports the unbilled sales and uploads a cash sale's invoice", async ({
   // FIX-091 (W4 B): «Subir factura» is in the row's «⋯» menu.
   await row.getByRole("button", { name: "Acciones de Renata Soliz" }).click();
   await page.getByRole("menuitem", { name: "Subir factura" }).click();
-  const panel = page.getByRole("dialog", { name: "Factura" });
+  const panel = page.getByRole("region", { name: "Factura" });
   await panel.getByLabel("Archivo de la factura").setInputFiles({
     name: "factura-000123.pdf",
     mimeType: "application/pdf",
@@ -55,5 +55,9 @@ test("exports the unbilled sales and uploads a cash sale's invoice", async ({
     .getByRole("row", { name: /Renata Soliz/ })
     .filter({ hasText: "Efectivo" });
   await expect(issued.getByText("Emitida", { exact: true })).toBeVisible();
-  await expect(issued.getByText(/^por Paola Mendoza · /)).toBeVisible();
+  await issued
+    .getByRole("button", { name: "Acciones de Renata Soliz" })
+    .click();
+  await page.getByRole("menuitem", { name: "Ver factura" }).click();
+  await expect(panel.getByText(/subida por Paola Mendoza · /)).toBeVisible();
 });

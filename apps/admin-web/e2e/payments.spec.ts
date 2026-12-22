@@ -18,12 +18,12 @@ test("confirms one transfer and rejects another with a reason", async ({
   await expect(queue).toHaveText("Por revisar · 2");
 
   await page.getByRole("button", { name: "Mariana Peña", exact: true }).click();
-  const panel = page.getByRole("dialog", { name: "Revisar pago" });
+  const panel = page.getByRole("region", { name: "Revisar pago" });
   await expect(panel.getByText("Monto a verificar")).toBeVisible();
   // Mariana has no earlier Plan, so this sale reserves her founder place
   // and the panel shows the 15 % price.
-  await expect(panel.getByText("Bs 476")).toBeVisible();
-  await expect(panel.getByText("QR")).toBeVisible();
+  await expect(panel.getByText("Bs 476", { exact: true })).toBeVisible();
+  await expect(panel.getByText(/^QR · /)).toBeVisible();
   const receipt = panel.getByRole("img", {
     name: "Comprobante de Mariana Peña",
   });
