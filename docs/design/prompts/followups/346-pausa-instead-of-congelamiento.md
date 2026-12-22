@@ -58,7 +58,8 @@ A plan held because the money did not arrive also said «en pausa», but its day
 |---|---|
 | Tu plan está en pausa | Tienes un pago por regularizar |
 | Tu plan sigue en pausa hasta que el estudio lo confirme. | Podrás reservar cuando el estudio lo confirme. |
-| En pausa (label) | Pago por regularizar |
+| En pausa (label in Perfil) | Pago por regularizar |
+| En pausa (label in Mi plan, C12s) | no label |
 | Tu plan {plan} quedó en pausa. | Regulariza el pago de tu plan {plan} para reservar. |
 | El plan de {name} queda en pausa. | {Name} no podrá reservar hasta regularizar su pago. |
 
@@ -66,16 +67,19 @@ A plan held because the money did not arrive also said «en pausa», but its day
 
 Two bars in a circle replace the snowflake everywhere, and the sun of «Mi plan» in the client app, at the size and line weight each place already had. Web: `CirclePause` of `lucide-react`. Apps: a new glyph `circlePause`, `<Circle cx={12} cy={12} r={8.5} />` with `<Path d="M10 9v6M14 9v6" />`, because their own set has no pause in a circle. The sun stays in «90 días desde la fecha de inicio» and in the days off, and the lock stays on the blocked days of Reservar. 62 boards changed for the icon and the payment.
 
-## Open points
+## The last sentences (approved by the owner, 2026-12-22)
 
-- The staff app shows two bare bars, the glyph `pause`, beside «Esperando nuevo comprobante» (E-D02d). It looks like a pause of the plan. Recommendation: `clock`.
+| Board | Before | Now |
+|---|---|---|
+| `RW-clientas-ficha-congelado` | En pausa, three days before it starts | Activa until the first day, with the dates below |
+| E-D11c (new) | {Name} podrá pedir otra pausa. | Not shown with the reason «Ya usó su pausa». The other reasons keep it (E-D11, E-D11a, E-D11b) |
+| C12f | Pedir otra pausa | Volver a pedir una pausa |
+| E-D09a | Ya empezó: recházala y pide una desde mañana. | Ya empezó: recházala y dile que pida otra desde mañana. |
+| `RW-clientas-revisar-congelamiento-error` | Recházala y pide una desde mañana. | Recházala y dile que pida otra desde mañana. |
+| E-R06a | Tu plan está en pausa hasta el sáb 5 dic. | Su plan está en pausa hasta el sáb 5 dic. |
 
-Sentences that were already unclear before this change, found by the independent reader and left as they are:
-
-- `RW-clientas-ficha-congelado` shows «En pausa» three days before the pause starts; the staff app shows «Activa» (E-C09). Recommendation: «Activa» until the first day.
-- E-D11: with the reason «Ya usó su pausa», the screen still says «Valeria podrá pedir otra pausa.» Recommendation: hide it for that reason.
-- C12f: «Pedir otra pausa» sits above «una vez por plan». Recommendation: «Volver a pedir una pausa».
-- E-D09a and the web review: «pide una desde mañana» speaks to the administrator, but the client is the one who asks. Recommendation: «recházala y dile que pida otra desde mañana».
-- E-R06a: staff book for Carolina and read «Tu plan está en pausa». Recommendation: «Su plan está en pausa».
+- **C12s has no label in its card.** «Trimestral 36 clases» needs 214 of the 318 points of the card on a 390 phone, and «Por regularizar» 142: they do not fit on one line, and on a 360 phone less. The red line below already says it. Perfil keeps «Pago por regularizar», on its own line.
+- **E-D02d** shows `clock` beside «Esperando nuevo comprobante», not two bars.
+- None of these screens has a tablet board; the tablet uses the same texts.
 
 **Release note.** A staff app still on 1.6.0 keeps sending the reason «Ya usó su congelamiento» to the client until it updates.

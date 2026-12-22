@@ -57,7 +57,6 @@ const GENERO = [
 const PAGO = [
   [/^client\/phone\/(C02n|C02n2|C04p|C12s|C19j)-/, [
     [/^Tu plan está en pausa$/, 'Tienes un pago por regularizar'],
-    [/^En pausa$/, 'Pago por regularizar'],
     [/^Tu plan sigue en pausa hasta que el estudio lo confirme\.$/, 'Podrás reservar cuando el estudio lo confirme.'],
     [/^Tu plan (.+) quedó en pausa\.$/, 'Regulariza el pago de tu plan $1 para reservar.'],
     [/regularización en revisión, sigue en pausa/, 'pago regularizado, en revisión'],
@@ -72,14 +71,24 @@ const COPO = /M12 3v18M4\.2(00)? 7\.5/, SOL = /M12 3\.500v2M12 18\.500v2/;
 const iconos = (html, file) => html.replace(/(<svg[^>]*>)([\s\S]*?)(<\/svg>)/g, (all, open, inner, close) =>
   COPO.test(inner) || (SOL.test(inner) && /^client\/(phone\/C12|tablet\/12T)/.test(file)) ? open + PAUSA + close : all);
 
+// 346, the owner's last words (2026-12-22): the five sentences that were unclear, the clock of a payment that waits, and no label in the card of
+// «Mi plan» for an observed payment: «Trimestral 36 clases» needs 214 of its 318 points and «Por regularizar» 142, so they never share a line.
+const FRASES = [
+  [/^client\/phone\/C12f/, [[/^Pedir otra pausa$/, 'Volver a pedir una pausa']]],
+  [/^staff\/phone\/E-D09a/, [[/recházala y pide una desde mañana/, 'recházala y dile que pida otra desde mañana']]],
+  [/^staff\/phone\/E-R06a/, [[/^Tu plan está en pausa/, 'Su plan está en pausa']]],
+];
+const piezas = (html, file) => (/^client\/phone\/C12s/.test(file) ? html.replace(/<span style="[^"]*" data-c="etiqueta"><span[^>]*>En pausa<\/span><\/span>/, '')
+  : /^staff\/phone\/E-D02d/.test(file) ? html.replace('stroke-width="2.2" stroke-linecap="round" aria-hidden="true" style="flex-shrink:0;margin-top:2px"><path d="M9 6v12M15 6v12"/>', 'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;margin-top:2px"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>') : html);
+
 const cambiar = (text, file) => {
   let t = text;
   if (VIEJA.test(t)) for (const [from, to] of TEXTOS) t = t.replace(from, to);
-  for (const [boards, words] of [...GENERO, ...PAGO]) if (boards.test(file)) for (const [from, to] of words) t = t.replace(from, to);
+  for (const [boards, words] of [...GENERO, ...PAGO, ...FRASES]) if (boards.test(file)) for (const [from, to] of words) t = t.replace(from, to);
   if (VIEJA.test(t)) throw new Error(`${file}: «${t}» still says the old word`);
   return t;
 };
-const pausar = (html, file) => iconos(html, file)
+const pausar = (html, file) => piezas(iconos(html, file), file)
   .replace(/>([^<>]+)(?=<)/g, (m, t) => { const core = t.trim(); return core ? `>${t.replace(core, () => cambiar(core, file))}` : m; })
   .replace(/\b(aria-label|title|alt|placeholder)="([^"]*)"/g, (_, k, v) => `${k}="${cambiar(v, file)}"`);
 
