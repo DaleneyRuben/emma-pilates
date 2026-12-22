@@ -1,3 +1,4 @@
+import { boliviaDate } from '../../time/bolivia-time';
 import { realPlanWhere } from './prisma-plan-contact-alerts';
 import { randomUUID } from 'node:crypto';
 import type { PrismaClient } from '../../generated/prisma/client';
@@ -22,8 +23,15 @@ const reasonNames: Record<PrismaContactAlertReason, ContactAlertReason> = {
   PLAN_EXPIRED_NOT_RENEWED: 'plan_expired_not_renewed',
 };
 
+const pausedOn = (day: Date) => ({
+  deletedAt: null,
+  startsOn: { lte: day },
+  endsOn: { gte: day },
+});
+
 export const createPrismaContactAlerts = (
   prisma: PrismaClient,
+  now: () => Date = () => new Date(),
 ): {
   /** Every open alert, or one Client's (staff pick E4 A). */
   findOpen: (clientId?: string) => Promise<OpenContactAlert[]>;
@@ -53,7 +61,11 @@ export const createPrismaContactAlerts = (
           ...(clientId === undefined ? {} : { clientId }),
           contactedAt: null,
           deletedAt: null,
-          client: { deletedAt: null },
+          client: {
+            deletedAt: null,
+            // Nobody calls her while she is paused (booking ADR-0017).
+            healthPauses: { none: pausedOn(boliviaDate(now())) },
+          },
         },
         orderBy: [{ openedAt: 'asc' }, { id: 'asc' }],
         select: {

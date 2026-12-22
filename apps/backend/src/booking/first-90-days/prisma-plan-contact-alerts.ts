@@ -1,6 +1,7 @@
 import type { PrismaClient } from '../../generated/prisma/client';
 import { boliviaDate } from '../../time/bolivia-time';
 import { realPlanSaleWhere } from '../payments/real-plan-sale';
+import { clientsInHealthPause } from '../health-pause/live-pauses';
 import { planAlertChanges, type PlanAlertReason } from './plan-contact-alerts';
 
 const values = {
@@ -46,6 +47,8 @@ export const sweepPlanContactAlerts = async (
     select: { clientId: true, reason: true, openedAt: true, contactedAt: true },
   });
 
+  const paused = await clientsInHealthPause(prisma, clientIds, today);
+
   const toOpen: { clientId: string; reason: PlanAlertReason }[] = [];
   const toWithdraw: { clientId: string; reason: PlanAlertReason }[] = [];
   for (const row of latest) {
@@ -70,7 +73,7 @@ export const sweepPlanContactAlerts = async (
       },
       today,
     );
-    for (const reason of changes.open) {
+    for (const reason of paused.has(row.clientId) ? [] : changes.open) {
       toOpen.push({ clientId: row.clientId, reason });
     }
     for (const reason of changes.withdraw) {
