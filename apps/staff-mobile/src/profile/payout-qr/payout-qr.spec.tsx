@@ -173,7 +173,8 @@ describe("Mi QR de cobro", () => {
     );
 
     expect(await screen.findByText("Tu QR tiene un problema")).toBeOnTheScreen();
-    // E-M08: the problem is a white card, radius 20, with the 100 rule.
+    // E-M08 (344u): the problem and the QR stand between lines, one between the two.
+    expect(screen.getByTestId("payout-qr-card")).toHaveStyle({ borderTopWidth: 0, marginTop: -10 });
     expect(screen.getByTestId("payout-qr-problem")).toHaveStyle({
       backgroundColor: "transparent",
       borderColor: "#DABDB8",

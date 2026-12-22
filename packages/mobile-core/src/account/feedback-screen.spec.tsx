@@ -163,12 +163,12 @@ describe("FeedbackScreen (REL-012)", () => {
     // Follow-up 227: the brand is «Emma Pilates Studio»; the sent state is the v2 block.
     // C25b, E-F12: the title alone, then «Listo».
     expect(screen.queryByText(/Lo recibió el equipo/)).toBeNull();
-    // C25b/E-F12: the thanks in the kit's white resultado card, the check on a
+    // C25b/E-F12: the thanks without lines (344u), the check on a
     // 64 pt rosa 100 disc.
     expect(screen.getByTestId("feedback-thanks")).toHaveStyle({
       backgroundColor: "transparent",
       borderRadius: 0,
-      paddingTop: 24,
+      paddingTop: 6,
     });
     expect(screen.getByTestId("state-screen-disc")).toHaveStyle({
       backgroundColor: "#EFE1DD",

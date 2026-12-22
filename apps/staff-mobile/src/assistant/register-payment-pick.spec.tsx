@@ -96,6 +96,16 @@ describe("Registrar pago, pick E3 C", () => {
     expect(cash).toHaveProp("accessibilityState", { checked: true, disabled: false });
     expect(cash).toHaveStyle({ backgroundColor: brand.rosaProfundo });
     expect(qr).toHaveStyle({ backgroundColor: brand.white, borderColor: "#C8A09D" });
+    // 344u: «Empieza» on its closed card, whose border is the line over «Pide factura».
+    expect(screen.getByTestId("payment-start-days")).toHaveStyle({
+      borderRadius: 20,
+      paddingHorizontal: 16,
+      paddingVertical: 14,
+    });
+    expect(screen.getByTestId("invoice-switch-block")).toHaveStyle({
+      borderBottomWidth: 1,
+      borderTopWidth: 0,
+    });
     // E-P02: the options carry only their names, and no loose line ends the form.
     expect(screen.queryByText("Entra a la caja de hoy")).toBeNull();
     expect(screen.queryByText("Subes el comprobante")).toBeNull();

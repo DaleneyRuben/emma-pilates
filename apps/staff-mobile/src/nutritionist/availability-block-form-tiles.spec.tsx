@@ -1,4 +1,5 @@
 import { cleanup, fireEvent, waitFor, within } from "@testing-library/react-native";
+import { StyleSheet } from "react-native";
 import { agendaDayChipLabel, clearMobileQueryCache } from "@pilates/mobile-core";
 
 import { routeFetcher } from "../test-support";
@@ -37,5 +38,17 @@ describe("Nuevo horario tiles", () => {
     const tomorrowTile = screen.getByRole("button", { name: "Fecha Mañana" });
     expect(within(tomorrowTile).getByText(tomorrow.weekday.toLowerCase())).toBeOnTheScreen();
     expect(within(tomorrowTile).getByText(tomorrow.day)).toBeOnTheScreen();
+    // Board N07 (344u): the options have no lines; the day picker is a closed card
+    // whose days have the thin outline.
+    expect(StyleSheet.flatten(screen.getByTestId("block-weekday").props.style)).not.toHaveProperty(
+      "borderTopWidth",
+    );
+    expect(screen.getByTestId("block-first-day")).toHaveStyle({
+      borderRadius: 20,
+      borderWidth: 1,
+      paddingHorizontal: 16,
+      paddingVertical: 14,
+    });
+    expect(tomorrowTile).toHaveStyle({ borderColor: "#DABDB8", borderWidth: 1 });
   });
 });

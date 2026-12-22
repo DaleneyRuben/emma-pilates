@@ -96,16 +96,21 @@ describe("Fallas de equipos for the Coordinator", () => {
       ),
     ).toBeNull();
     expect(screen.getAllByTestId("fault-fact")).toHaveLength(2);
-    // Audit SF-10 (E-H07 aviso): «Fuera de servicio» on a white card ringed in rosa 400.
+    // Audit SF-10 (E-H07 aviso): «Fuera de servicio» between two rosa 400 lines.
     expect(screen.getByTestId("fault-out-of-service")).toHaveStyle({
-      backgroundColor: "#FFFDFA",
-      borderColor: "#C8A09D",
-      borderWidth: 1,
+      backgroundColor: "transparent",
+      borderBottomColor: "#C8A09D",
+      borderTopColor: "#C8A09D",
+    });
+    // 344u: one line between it and what the trainer wrote.
+    expect(screen.getByTestId("fault-description")).toHaveStyle({
+      borderTopWidth: 0,
+      marginTop: -10,
     });
     expect(screen.getByText("Lo que escribió")).toBeOnTheScreen();
     expect(screen.getByText("Daniela Ortiz")).toBeOnTheScreen();
-    // Audit SD-06 (E-D38 datos): each fact on its own 12/14 row, the label in
-    // compacto, the value in compacto-600, hairlines inset by 14 between them.
+    // Audit SD-06 (E-D38 datos): each fact on its own row, the label in
+    // compacto, the value in compacto-600, full lines between them.
     expect(screen.getByText("Reportó")).toHaveStyle({
       fontFamily: "FiraSans_400Regular",
       fontSize: 14,
@@ -114,12 +119,11 @@ describe("Fallas de equipos for the Coordinator", () => {
       fontFamily: "FiraSans_500Medium",
       fontSize: 14,
     });
-    expect(screen.getAllByTestId("fault-fact")[0]).toHaveStyle({
-      paddingHorizontal: 14,
-      paddingVertical: 12,
-    });
+    expect(screen.getAllByTestId("fault-fact")[0]).toHaveStyle({ paddingVertical: 12 });
     expect(screen.getAllByTestId("fault-fact-divider")).toHaveLength(1);
-    expect(screen.getAllByTestId("fault-fact-divider")[0]).toHaveStyle({ marginHorizontal: 14 });
+    expect(screen.getAllByTestId("fault-fact-divider")[0]).not.toHaveStyle({
+      marginHorizontal: 14,
+    });
 
     // Redesign E-H07 (rules 1 and 27): back to the list by name; the actions end the content.
     expect(screen.getByRole("button", { name: "Volver a Fallas de equipos" })).toBeOnTheScreen();

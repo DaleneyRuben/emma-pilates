@@ -1,4 +1,5 @@
 import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
+import { StyleSheet } from "react-native";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
 
 import App from "../../App";
@@ -84,6 +85,14 @@ describe("Confirmar pago as the board draws it", () => {
     expect(
       within(screen.getByTestId("review-facts")).getAllByTestId("plain-row-disc").length,
     ).toBeGreaterThan(1);
+    // 344u: receipt, breakdown and facts share one line, and the fold arrow ends with it.
+    for (const block of ["payment-breakdown", "review-facts"]) {
+      expect(screen.getByTestId(block)).toHaveStyle({ borderTopWidth: 0, marginTop: -10 });
+    }
+    const fold = within(screen.getByTestId("payment-breakdown")).getByTestId("chevron", {
+      includeHiddenElements: true,
+    });
+    expect(StyleSheet.flatten(fold.props.style).marginRight).toBeLessThan(0);
     // E-D04: «Podrás subir la factura…» is gone.
     expect(screen.queryByText(/^Podrás subir la factura/)).toBeNull();
     expect(screen.getByTestId("review-actions")).toHaveStyle({ backgroundColor: "#FAF7F2" });

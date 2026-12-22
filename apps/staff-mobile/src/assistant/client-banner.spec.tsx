@@ -23,11 +23,10 @@ describe("ClientBanner", () => {
     });
     expect(screen.getByText("Lucía Fernández")).toHaveStyle({ color: "#4A4A4A" });
     expect(screen.getByTestId("client-banner")).toHaveStyle({ backgroundColor: "transparent" });
-    // Audit SB-16 (E-R12 para-quien): padding 8/12, a 14 pt sentence with the name in 600.
-    expect(screen.getByTestId("client-banner")).toHaveStyle({
-      paddingHorizontal: 12,
-      paddingVertical: 8,
-    });
+    // Audit SB-16 (E-R12 para-quien): padding 8, a 14 pt sentence with the name in 600.
+    expect(screen.getByTestId("client-banner")).toHaveStyle({ paddingVertical: 8 });
+    // 344u: her face and the sentence start and end with the lines.
+    expect(screen.getByTestId("client-banner")).not.toHaveStyle({ paddingHorizontal: 12 });
     expect(screen.getByText("Reservando para Lucía Fernández · 8 clases en su plan")).toHaveStyle({
       fontFamily: "FiraSans_400Regular",
       fontSize: 14,

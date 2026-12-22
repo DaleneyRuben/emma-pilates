@@ -93,6 +93,11 @@ describe("A failed receipt download", () => {
     await waitFor(() => {
       expect(screen.getByRole("alert")).toHaveTextContent("No pudimos mostrar el comprobante.");
     });
+    // E-D04e (344u): with its full-width «Reintentar» the block has no lines.
+    expect(screen.getByTestId("review-receipt-card")).toHaveStyle({
+      borderBottomWidth: 0,
+      borderTopWidth: 0,
+    });
     expect(screen.queryByText("Cargando el comprobante…")).toBeNull();
     expect(screen.getByRole("button", { name: "Confirmar pago" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "Rechazar" })).toBeEnabled();

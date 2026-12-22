@@ -151,13 +151,10 @@ describe("Nutritionist agenda and availability", () => {
 
     await waitFor(() => {
       expect(screen.getByText("Aún no publicaste horarios")).toBeOnTheScreen();
-      // 1.7.0: the empty block is flat on Marfil with a line above and below.
-      expect(screen.getByText("Aún no publicaste horarios").parent?.parent).toHaveStyle({
-        backgroundColor: "transparent",
-        borderColor: "#DABDB8",
-        borderRadius: 0,
-      });
     });
+    // E-N06 (344u): with its full-width buttons the block has no lines.
+    expect(screen.getByTestId("availability-empty")).toHaveStyle({ paddingTop: 6 });
+    expect(screen.getByTestId("availability-empty")).not.toHaveStyle({ borderTopWidth: 1 });
     // E-N06: the title alone, no note.
     expect(screen.queryByText(/Publica un rango/)).toBeNull();
   });

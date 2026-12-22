@@ -15,7 +15,7 @@ describe("a chosen concept row", () => {
     );
 
     const row = screen.getByTestId("pay-group-row");
-    expect(row).toHaveStyle({ backgroundColor: "#93615D" });
+    expect(row).toHaveStyle({ backgroundColor: "#93615D", paddingHorizontal: 16 });
     expect(within(row).getByTestId("pay-group-dot")).toHaveStyle({
       borderColor: "#FFFDFA",
       borderWidth: 1.5,

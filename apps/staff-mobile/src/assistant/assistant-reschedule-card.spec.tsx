@@ -49,9 +49,14 @@ describe("Assistant reschedule option card", () => {
     return { button, card: within(button), screen };
   }
 
-  it("draws the option as the class row on its own card with the seats as a pill", async () => {
-    const { button, card } = await openReschedule();
+  it("draws the option as a class row between lines with the seats as a pill", async () => {
+    const { button, card, screen } = await openReschedule();
 
+    // 344u: the closed «Reserva actual» over them is their first line.
+    expect(screen.getByTestId("reschedule-options")).toHaveStyle({
+      borderBottomWidth: 1,
+      borderTopWidth: 0,
+    });
     expect(button).not.toHaveStyle({ borderWidth: 2 });
     expect(card.getByTestId("class-row-time")).toHaveTextContent(/^\d\d:\d\d$/);
     expect(card.getByTestId("class-row-time")).toHaveStyle(textVariants["hora-lista"]);
@@ -93,6 +98,8 @@ describe("Assistant reschedule option card", () => {
     expect(chosen).not.toHaveStyle({ borderWidth: 2 });
     const card = within(chosen);
     expect(card.getByTestId("class-option-row")).toHaveStyle({ backgroundColor: "#93615D" });
+    // E-R12: chosen and alone, its fill needs no line.
+    expect(screen.getByTestId("reschedule-options")).toHaveStyle({ borderBottomWidth: 0 });
     expect(card.getByText("Reformer Pilates")).toHaveStyle({ color: "#FFFDFA" });
     expect(card.getByText("Emma Vargas")).toHaveStyle({ color: "#FFFDFA" });
     expect(card.getByTestId("exception-pill")).toHaveStyle({

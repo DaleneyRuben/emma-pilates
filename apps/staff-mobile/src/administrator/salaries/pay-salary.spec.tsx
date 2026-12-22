@@ -108,6 +108,11 @@ describe("Pagar un sueldo", () => {
       screen.getByRole("button", { name: "Evaluaciones, 8 hechas · 1 faltó" }),
     ).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "QR de cobro, Ver" })).toBeOnTheScreen();
+    // E-D32 (344u): one line between «Fecha del pago» and the details.
+    expect(screen.getByTestId("pay-salary-details")).toHaveStyle({
+      borderTopWidth: 0,
+      marginTop: -10,
+    });
     // E-D32: the button itself says what it waits for; no helper under it.
     const button = screen.getByRole("button", { name: "Marcar como pagado" });
     expect(button).toBeDisabled();
@@ -182,6 +187,8 @@ describe("Pagar un sueldo", () => {
     ).toBeOnTheScreen();
 
     await fireEvent.press(screen.getByRole("button", { name: /^Fecha del pago, Hoy/ }));
+    // E-D32g (344u): the calendar is a closed card.
+    expect(screen.getByTestId("salary-calendar")).toHaveStyle({ borderRadius: 20, borderWidth: 1 });
     // The sheet offers the current month only.
     if (yesterday.slice(0, 7) !== today.slice(0, 7)) return;
     await fireEvent.press(screen.getByTestId(`calendar-day-${yesterday}`));

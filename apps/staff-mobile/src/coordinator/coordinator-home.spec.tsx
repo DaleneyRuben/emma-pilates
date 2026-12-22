@@ -170,6 +170,11 @@ describe("the Coordinator's Inicio (E-K06)", () => {
   it("opens Para contactar from «Ver todas» and a Client's sheet from her row", async () => {
     const screen = await openHome(busy);
 
+    // 344u (E-K06): the link carries its arrow, the tip on the line's end.
+    const link = within(await screen.findByTestId("coordinator-home-contacts"));
+    expect(link.getByTestId("chevron", { includeHiddenElements: true })).toHaveStyle({
+      marginRight: expect.any(Number),
+    });
     await fireEvent.press(await screen.findByTestId("contact-row-client-carla"));
     expect(await screen.findByRole("button", { name: "Llamar a Carla Mendoza" })).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("button", { name: "Cerrar" }));

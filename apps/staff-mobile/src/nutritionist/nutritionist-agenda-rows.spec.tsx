@@ -56,5 +56,14 @@ describe("Nutritionist agenda rows", () => {
     expect(screen.getByText("Hoy · Seguimiento")).toBeOnTheScreen();
     expect(screen.queryByText(/Pagada/)).toBeNull();
     expect(screen.queryByText("Cancelar evaluación")).toBeNull();
+    // 344u: one line between two appointments, and the week on a closed card.
+    const [first, second] = screen.getAllByTestId("later-appointment");
+    expect(first).toHaveStyle({ borderTopWidth: 1 });
+    expect(second).toHaveStyle({ borderTopWidth: 0, marginTop: -12 });
+    expect(screen.getByTestId("agenda-week-card")).toHaveStyle({
+      borderRadius: 20,
+      borderWidth: 1,
+      paddingHorizontal: 12,
+    });
   });
 });

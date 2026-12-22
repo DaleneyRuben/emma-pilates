@@ -43,6 +43,11 @@ describe("Assistant Client Bookings and the Studio Settings", () => {
     }
     expect(screen.queryByText(/faltan menos de/)).not.toBeOnTheScreen();
     expect(screen.getAllByText(/ · Emma Vargas · Centro$/)).toHaveLength(2);
+    // 344u (E-R07): «Cancelar» ends with the line.
+    expect(screen.getByTestId("booking-cancel-booking-soon")).toHaveStyle({ paddingRight: 0 });
+    const bookings = screen.getAllByTestId(/^booking-(?!cancel|reschedule)/);
+    expect(bookings[0]).toHaveStyle({ borderTopWidth: 1 });
+    expect(bookings[1]).toHaveStyle({ borderTopWidth: 0, marginTop: -10 });
   });
 
   it("keeps «Cambiar de clase» visible but off outside the window", async () => {
