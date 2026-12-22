@@ -44,7 +44,10 @@ import {
   todayOf,
 } from './prisma-start-date-allocation';
 import type { CreditSummary } from './credit-summary';
-import { saleStartsOn } from '../health-pause/load-health-pause';
+import {
+  saleStartsOn,
+  withMovedStart,
+} from '../health-pause/load-health-pause';
 import { PaymentRuleError } from './payment-errors';
 import { createPendingPayment } from './pending-payment';
 import {
@@ -702,20 +705,26 @@ export function createPrismaPaymentCommands(
 
   const readPaymentView = async (paymentId: string): Promise<PaymentView> =>
     toPaymentView(
-      await prisma.payment.findUniqueOrThrow({
-        where: { id: paymentId },
-        select: paymentSelect,
-      }),
+      await withMovedStart(
+        prisma,
+        await prisma.payment.findUniqueOrThrow({
+          where: { id: paymentId },
+          select: paymentSelect,
+        }),
+      ),
     );
 
   const readIntentView = async (
     intentId: string,
   ): Promise<PurchaseIntentView> =>
     toIntentView(
-      await prisma.purchaseIntent.findUniqueOrThrow({
-        where: { id: intentId },
-        select: intentSelect,
-      }),
+      await withMovedStart(
+        prisma,
+        await prisma.purchaseIntent.findUniqueOrThrow({
+          where: { id: intentId },
+          select: intentSelect,
+        }),
+      ),
     );
 
   const createPurchaseIntent = async (
@@ -1134,7 +1143,7 @@ export function createPrismaPaymentCommands(
       await loseFounderForGapOfSale(transaction, {
         paymentId: payment.id,
         clientId: payment.clientId,
-        nextStart: payment.startsOn,
+        nextStart: soldFor,
         today,
         now,
       });
@@ -1316,7 +1325,9 @@ export function createPrismaPaymentCommands(
       },
       select: intentSelect,
     });
-    return intent === null ? null : toIntentView(intent);
+    return intent === null
+      ? null
+      : toIntentView(await withMovedStart(prisma, intent));
   };
 
   const readCurrentPayment = async (
@@ -1328,7 +1339,9 @@ export function createPrismaPaymentCommands(
       orderBy: [{ submittedAt: 'desc' }, { id: 'desc' }],
       select: paymentSelect,
     });
-    return payment === null ? null : toPaymentView(payment);
+    return payment === null
+      ? null
+      : toPaymentView(await withMovedStart(prisma, payment));
   };
 
   // Credit is retired (booking ADR-0009): store builds from before PAY-005
@@ -1441,7 +1454,7 @@ export function createPrismaPaymentCommands(
       },
     });
     if (row === null) throw rule('payment_not_found', 'Payment not found');
-    return row;
+    return withMovedStart(prisma, row);
   };
 
   const readPaymentReview = async (

@@ -6,6 +6,7 @@ import {
   type FreezeRequestFacts,
 } from './freeze';
 import { isCivilDate } from './freeze.dto';
+import { saleStartsOn } from '../health-pause/load-health-pause';
 import { PaymentRuleError } from './payment-errors';
 import { boliviaDate } from '../../time/bolivia-time';
 
@@ -38,19 +39,19 @@ export const loadQueuedRenewalStart = async (
       orderBy: { startsOn: 'asc' },
       select: { startsOn: true },
     }),
-    transaction.payment.findFirst({
-      where: {
-        clientId: input.clientId,
-        state: PaymentState.PENDING,
-        startsOn: { gt: input.after },
-      },
-      orderBy: { startsOn: 'asc' },
-      select: { startsOn: true },
+    transaction.payment.findMany({
+      where: { clientId: input.clientId, state: PaymentState.PENDING },
+      select: { id: true, purchaseIntentId: true, startsOn: true },
     }),
   ]);
-  const starts = [renewal?.startsOn, pending?.startsOn].filter(
-    (start): start is Date => start !== undefined,
+  // A health pause moves a sale still in review (booking ADR-0017).
+  const pendingStarts = await Promise.all(
+    pending.map((payment) => saleStartsOn(transaction, payment)),
   );
+  const starts = [
+    ...(renewal === null ? [] : [renewal.startsOn]),
+    ...pendingStarts.filter((start) => start > input.after),
+  ];
   return starts.length === 0
     ? null
     : new Date(Math.min(...starts.map((start) => start.getTime())));

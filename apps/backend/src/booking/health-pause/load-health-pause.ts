@@ -314,3 +314,32 @@ export const saleStartsOn = async (
     payment.startsOn,
     await readSaleMoveDays(transaction, saleKey(payment)),
   );
+
+/**
+ * A sale nobody confirmed yet, with the start its plan will have. A Payment
+ * already decided keeps the day it was sold for.
+ */
+export const withMovedStart = async <
+  Sale extends { id: string; startsOn: Date; state: string },
+>(
+  transaction: Transaction,
+  sale: Sale & { purchaseIntentId?: string | null },
+): Promise<Sale> => {
+  if (
+    sale.state !== PaymentState.PENDING &&
+    sale.state !== PurchaseIntentState.OPEN
+  ) {
+    return sale;
+  }
+  const key: SaleKey =
+    sale.purchaseIntentId === undefined
+      ? { purchaseIntentId: sale.id }
+      : saleKey({ id: sale.id, purchaseIntentId: sale.purchaseIntentId });
+  return {
+    ...sale,
+    startsOn: addCivilDays(
+      sale.startsOn,
+      await readSaleMoveDays(transaction, key),
+    ),
+  };
+};

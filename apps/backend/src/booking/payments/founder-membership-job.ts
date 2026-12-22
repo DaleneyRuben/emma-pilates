@@ -15,6 +15,7 @@ import {
   recordNotification as defaultNotificationRecorder,
   type NotificationRecorder,
 } from '../../notifications/prisma-notification-store';
+import { saleStartsOn } from '../health-pause/load-health-pause';
 import { endLapsedFounderMemberships } from './end-lapsed-founder-memberships';
 
 const dayMilliseconds = 24 * 60 * 60 * 1_000;
@@ -148,6 +149,8 @@ export const createFounderMembershipJob = (
                 payments: {
                   where: { state: PaymentState.PENDING },
                   select: {
+                    id: true,
+                    purchaseIntentId: true,
                     startsOn: true,
                     createdAt: true,
                     purchaseIntent: { select: { createdAt: true } },
@@ -157,26 +160,30 @@ export const createFounderMembershipJob = (
             },
           },
         });
-        return rows.map((row) => {
-          const ends = realEnd(
-            row.client.subscriptions,
-            row.client.payments.map((payment) => ({
-              startsOn: payment.startsOn,
-              soldAt: soldAt(payment),
-            })),
-            today,
-          );
-          return {
-            id: row.id,
-            clientId: row.clientId,
-            accountId: row.client.account?.id ?? null,
-            number: row.number,
-            latestRealEnd:
-              ends.latestRealEnd === null ? null : civil(ends.latestRealEnd),
-            nextStart: ends.nextStart === null ? null : civil(ends.nextStart),
-            nextSoldOn: ends.nextSoldOn,
-          };
-        });
+        return Promise.all(
+          rows.map(async (row) => {
+            const ends = realEnd(
+              row.client.subscriptions,
+              await Promise.all(
+                row.client.payments.map(async (payment) => ({
+                  startsOn: await saleStartsOn(prisma, payment),
+                  soldAt: soldAt(payment),
+                })),
+              ),
+              today,
+            );
+            return {
+              id: row.id,
+              clientId: row.clientId,
+              accountId: row.client.account?.id ?? null,
+              number: row.number,
+              latestRealEnd:
+                ends.latestRealEnd === null ? null : civil(ends.latestRealEnd),
+              nextStart: ends.nextStart === null ? null : civil(ends.nextStart),
+              nextSoldOn: ends.nextSoldOn,
+            };
+          }),
+        );
       },
       markLost: (input) =>
         prisma.$transaction(async (transaction) => {
