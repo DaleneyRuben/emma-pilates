@@ -11,6 +11,11 @@ describe("Notificaciones while they load", () => {
     expect(area.getAllByTestId("notifications-loading-title")).toHaveLength(2);
     expect(area.getAllByTestId("skeleton-list")).toHaveLength(2);
     expect(area.getAllByTestId("skeleton-disc-row")).toHaveLength(5);
+    // 344u: the bones start where the loaded rows do.
+    for (const row of area.getAllByTestId("skeleton-disc-row")) {
+      expect(row).toHaveStyle({ paddingVertical: 14 });
+      expect(row).not.toHaveStyle({ padding: 14 });
+    }
     expect(area.queryByTestId("skeleton-row")).toBeNull();
   });
 });
