@@ -229,10 +229,11 @@ describe("Client Home", () => {
     await persistSeenQueries();
     const fetcher = createFetcher({
       "/api/v1/clients/current": () => {
-        throw new TypeError("Network request failed");
+        // A phone's fetch (Expo) rejects with a plain Error.
+        throw new Error("fetch failed: Could not connect to the server.");
       },
       "/api/v1/clients/current/subscription": () => {
-        throw new TypeError("Network request failed");
+        throw new Error("fetch failed: Could not connect to the server.");
       },
     });
     const screen = await render(<App runtime={createRuntime(fetcher)} />);
