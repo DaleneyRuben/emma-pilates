@@ -16,6 +16,7 @@ import {
   recordNotification as defaultNotificationRecorder,
   type NotificationRecorder,
 } from '../../notifications/prisma-notification-store';
+import { endHealthPausesOfVoidedPlan } from '../health-pause/end-with-voided-plan';
 import { addCivilDays, boliviaDate } from '../../time/bolivia-time';
 import { VoidSaleError, type VoidedSale } from './void-sale';
 import { reverseWhatTheSaleGranted } from './void-reversals';
@@ -92,6 +93,12 @@ export const createPrismaVoidPayment = (
     await transaction.subscription.update({
       where: { id: payment.subscription.id },
       data: { endsOn, endedByVoid: true },
+    });
+    await endHealthPausesOfVoidedPlan(transaction, {
+      subscriptionId: payment.subscription.id,
+      previousEndsOn: payment.subscription.endsOn,
+      actor: input.actor,
+      now: input.now,
     });
     await reverseWhatTheSaleGranted(transaction, {
       paymentId: payment.id,
