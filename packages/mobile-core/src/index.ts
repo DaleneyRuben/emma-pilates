@@ -73,7 +73,6 @@ export * from "./ui/brand-toast";
 export * from "./ui/chip";
 export * from "./ui/calendar";
 export * from "./ui/branch-picker-pill";
-export * from "./ui/card-action-row";
 export * from "./ui/card-footer";
 export * from "./ui/button-label";
 export * from "./ui/chevron";
