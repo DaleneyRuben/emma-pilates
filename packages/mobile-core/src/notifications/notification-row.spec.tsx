@@ -1,5 +1,6 @@
 import type { NotificationDto } from "@pilates/api-contracts";
 import { fireEvent, render } from "@testing-library/react-native";
+import { StyleSheet } from "react-native";
 
 import { NotificationGroup } from "./notification-row";
 
@@ -77,7 +78,11 @@ describe("NotificationGroup", () => {
       width: 40,
     });
     expect(screen.getByTestId("notification-glyph-money", hidden)).toHaveProp("stroke", "#FFFDFA");
-    expect(screen.getByTestId("notification-new-dot")).toHaveStyle({ backgroundColor: "#93615D" });
+    // Android clips the row at its edge: the dot stays a hair inside, whole.
+    expect(screen.getByTestId("notification-new-dot")).toHaveStyle({
+      backgroundColor: "#93615D",
+      marginRight: StyleSheet.hairlineWidth,
+    });
   });
 
   // Audit CH-17 (C19, E-F06T): the read disc is rosa 100, visible on the white card.
