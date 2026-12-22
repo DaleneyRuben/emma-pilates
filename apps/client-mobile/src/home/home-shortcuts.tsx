@@ -13,7 +13,7 @@ import { Pressable, StyleSheet, View } from "react-native";
 
 // 02's «Accesos rápidos» (Rosa Emma C02s, C02b): a `titulo-seccion` title,
 // closed Rosa empolvado tiles (1.7.0 C02) with the icon on a 40 pt 100 disc and
-// a `titulo-fila` label; without a Plan, rows in one white card split by a
+// a `titulo-fila` label; without a Plan, rows between two lines split by a
 // hairline (audit row 18), the booking row locked while a payment is pending.
 export function ShortcutSection({ children }: PropsWithChildren) {
   return (
@@ -24,7 +24,7 @@ export function ShortcutSection({ children }: PropsWithChildren) {
   );
 }
 
-/** Without a Plan (C02b–C02d): the rows in one white card, a hairline between them. */
+/** Without a Plan (C02b–C02d): the rows between two lines (344u), a hairline between them. */
 export function ShortcutRows({ children }: PropsWithChildren) {
   const rows = Children.toArray(children).filter(isValidElement);
   return (
@@ -86,7 +86,7 @@ export function LockedShortcutRow({ label, note }: { label: string; note?: strin
 }
 
 /**
- * A full-width white row: the icon, the label over its optional note, and a
+ * A full-width row: the icon, the label over its optional note, and a
  * chevron (C02b's rows without a Plan: one line each in round 2).
  */
 export function ShortcutRow({
@@ -115,7 +115,7 @@ export function ShortcutRow({
         <Text variant="titulo-fila">{label}</Text>
         {note === undefined ? null : <Text variant="secundario">{note}</Text>}
       </View>
-      <Chevron size={16} strokeWidth={1.7} testID="shortcut-row-chevron" />
+      <Chevron flush size={16} strokeWidth={1.7} testID="shortcut-row-chevron" />
     </Pressable>
   );
 }
@@ -178,15 +178,14 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     width: 40,
   },
-  hairline: { backgroundColor: colors.hairline, height: 1, marginHorizontal: spacing.md },
+  hairline: { backgroundColor: colors.hairline, height: 1 },
   pressed: { opacity: 0.7 },
-  // Audit CB-16 (C02b fila): gap 10, padding 10/12, at least 48 pt.
+  // Audit CB-16 (C02b fila): gap 10, padding 10/0 (344u), at least 48 pt.
   row: {
     alignItems: "center",
     flexDirection: "row",
     gap: spacing.smLg,
     minHeight: 48,
-    paddingHorizontal: spacing.md,
     paddingVertical: spacing.smLg,
   },
   rowBody: { flex: 1, gap: spacing.xxs },

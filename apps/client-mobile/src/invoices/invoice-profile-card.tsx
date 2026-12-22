@@ -90,7 +90,6 @@ const styles = StyleSheet.create({
   card: {
     ...surfaces.card,
     gap: spacing.sm,
-    paddingHorizontal: spacing.mdLg,
     paddingVertical: spacing.md,
   },
   disc: {

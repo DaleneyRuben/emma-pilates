@@ -258,7 +258,12 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.mdLg,
   },
   branchRule: { borderTopColor: colors.hairline, borderTopWidth: 1 },
-  branchSheet: { ...surfaces.card, gap: spacing.xxs, padding: spacing.lg },
+  branchSheet: {
+    ...surfaces.card,
+    gap: spacing.xxs,
+    paddingBottom: spacing.smd,
+    paddingTop: spacing.mdLg,
+  },
   branchText: { flex: 1, gap: spacing.xxs },
   // Kit `tira-de-dias` (audit row 25): each day a white tile with the disc
   // shadow, so it still reads on the tablet's white list panel.

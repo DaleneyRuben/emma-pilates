@@ -8,6 +8,8 @@ import {
   LoadingState,
   radii,
   spacing,
+  surfaces,
+  underCard,
 } from "@pilates/mobile-core";
 import { StyleSheet, View } from "react-native";
 
@@ -65,12 +67,13 @@ export function FreezePlanLoading() {
 
 const styles = StyleSheet.create({
   calendar: {
+    ...surfaces.outlined,
     paddingBottom: spacing.md,
     paddingHorizontal: spacing.smLg,
     paddingTop: spacing.smd,
   },
   day: { alignItems: "center", flex: 1 },
-  field: { gap: spacing.smLg, padding: spacing.mdLg },
+  field: { ...underCard, gap: spacing.smLg, paddingVertical: spacing.mdLg },
   month: { alignItems: "center", paddingBottom: spacing.smd, paddingTop: spacing.md },
   week: { flexDirection: "row" },
   weeks: { gap: spacing.lg, paddingVertical: spacing.sm },

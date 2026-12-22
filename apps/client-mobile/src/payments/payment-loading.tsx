@@ -107,14 +107,14 @@ const styles = StyleSheet.create({
     height: 218,
     padding: spacing.xlSm,
   },
-  how: { gap: spacing.smLg, padding: spacing.lg },
+  how: { gap: spacing.smLg, paddingVertical: spacing.lg },
   disc: { marginTop: spacing.sm },
-  discRow: { paddingHorizontal: spacing.mdLg, paddingVertical: spacing.sm },
+  discRow: { paddingVertical: spacing.sm },
   qrCard: {
     alignItems: "center",
     flexDirection: "row",
     gap: spacing.mdLg,
-    padding: spacing.mdLg,
+    paddingVertical: spacing.mdLg,
   },
   qrLines: { flex: 1, gap: 9 },
 });

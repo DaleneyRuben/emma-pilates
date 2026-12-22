@@ -6,6 +6,7 @@ import {
   BoneField,
   BoneList,
   BoneTitle,
+  joinedCard,
   LoadingState,
   spacing,
 } from "@pilates/mobile-core";
@@ -45,7 +46,7 @@ export function ProfileLoading() {
   );
 }
 
-/** C22a: the photo card, the three fields in a card and the button, 12 apart. */
+/** C22a: the photo, the three fields and the button; one line between blocks. */
 export function EditProfileLoading() {
   return (
     <LoadingState label="Cargando perfil">
@@ -65,7 +66,7 @@ export function EditProfileLoading() {
   );
 }
 
-/** C24a: the lead, the four consequences and the confirmation, 12 apart. */
+/** C24a: the lead, the four consequences and the confirmation, one line between them. */
 export function CloseAccountLoading() {
   return (
     <LoadingState label="Cargando">
@@ -86,7 +87,7 @@ export function CloseAccountLoading() {
             />
           ))}
         </BoneCard>
-        <BoneCard style={styles.lead}>
+        <BoneCard style={styles.confirm}>
           <Bone height={12} width="100%" />
           <Bone height={12} width="80%" />
           <View style={styles.confirmation}>
@@ -99,17 +100,21 @@ export function CloseAccountLoading() {
 }
 
 const styles = StyleSheet.create({
+  confirm: { ...joinedCard(spacing.md), gap: spacing.sm, paddingVertical: spacing.lg },
   confirmation: { marginTop: spacing.smLg },
-  consequences: { gap: spacing.lgXl, padding: spacing.mdLg },
-  lead: { gap: spacing.sm, padding: spacing.lg },
-  fields: { gap: spacing.lg, padding: spacing.lg },
+  consequences: {
+    ...joinedCard(spacing.md),
+    gap: spacing.lgXl,
+    paddingVertical: spacing.mdLg,
+  },
+  lead: { gap: spacing.sm, paddingVertical: spacing.lg },
+  fields: { ...joinedCard(spacing.md), gap: spacing.lg, paddingVertical: spacing.lg },
   form: { gap: spacing.md },
   photo: {
     alignItems: "center",
     gap: spacing.lg,
-    paddingHorizontal: spacing.lg,
     paddingVertical: spacing.xlSm,
   },
   identity: { marginTop: spacing.xs },
-  plan: { padding: spacing.mdLg },
+  plan: { paddingVertical: spacing.mdLg },
 });

@@ -74,7 +74,7 @@ export function ActionRow({
         <Text variant="titulo-fila">{label}</Text>
         <Text variant="secundario">{note}</Text>
       </View>
-      {onPress === undefined ? null : <Chevron size={18} strokeWidth={1.7} tone="muted" />}
+      {onPress === undefined ? null : <Chevron flush size={18} strokeWidth={1.7} tone="muted" />}
     </>
   );
   if (onPress === undefined) {

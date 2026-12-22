@@ -27,7 +27,7 @@ const steps = [
 
 /**
  * C16's «Cómo funciona» (Rosa Emma): three plain lines and the limits line in
- * one white card, no numbered discs.
+ * one block between lines, no numbered discs.
  */
 export function HowItWorks() {
   return (
@@ -93,9 +93,9 @@ export function ReferredList({ referred }: { referred: readonly ReferredClientDt
 }
 
 const styles = StyleSheet.create({
-  card: { ...surfaces.card, gap: spacing.smLg, padding: spacing.lg },
+  card: { ...surfaces.card, gap: spacing.smLg, paddingVertical: spacing.lg },
   group: { ...surfaces.card, overflow: "hidden" },
-  hairline: { backgroundColor: colors.hairline, height: 1, marginHorizontal: spacing.lg },
+  hairline: { backgroundColor: colors.hairline, height: 1 },
   initial: {
     alignItems: "center",
     backgroundColor: colors.text,
@@ -117,7 +117,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: spacing.md,
     minHeight: 56,
-    paddingHorizontal: spacing.lg,
     paddingVertical: spacing.smLg,
   },
 });

@@ -8,6 +8,8 @@ import {
   type EvaluationSlotDto,
 } from "@pilates/api-contracts";
 import {
+  FadeScrollView,
+  figureOnRose,
   footerEdges,
   FooterPanel,
   formatBolivianos,
@@ -25,13 +27,12 @@ import {
   TabletColumn,
   Text,
   usePushNotifications,
-  figureOnRose,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useQueryClient } from "@tanstack/react-query";
 import { randomUUID } from "expo-crypto";
 import { useRef, useState } from "react";
-import { Image, ScrollView, StyleSheet, View } from "react-native";
+import { Image, StyleSheet, View } from "react-native";
 
 import { useClientFetcher } from "../client-fetcher";
 import { ReceiptRow, receiptStateOf } from "../payments/receipt-row";
@@ -161,7 +162,7 @@ export function BookEvaluationScreen({
         onBack={() => navigation.goBack()}
         title="Confirma tu cita"
       />
-      <ScrollView contentContainerStyle={styles.content}>
+      <FadeScrollView contentContainerStyle={styles.content}>
         {/* 14T: the appointment in a centred 520 pt column. */}
         <TabletColumn gap={spacing.md} phoneGap={spacing.sm} width={520}>
           {/* Redesign C14: the slot as the main card, the hour first, the white plank on the right. */}
@@ -219,7 +220,7 @@ export function BookEvaluationScreen({
           )}
           {message !== null ? <NoticeRow danger message={message} /> : null}
         </TabletColumn>
-      </ScrollView>
+      </FadeScrollView>
       {/* C14: the button alone on the white footer; off until the receipt is in (C14b). */}
       <FooterPanel testID="evaluation-footer">
         <TabletColumn gap={spacing.smd} width={520}>

@@ -10,6 +10,7 @@ import {
   illustrations,
   formatBolivianos,
   Glyph,
+  joinedCard,
   QueryFailure,
   Screen,
   ScreenTopBar,
@@ -79,7 +80,7 @@ function InvoiceRow({
         <Text tone={tone} variant="secundario">{`${date} · ${amount}`}</Text>
       </View>
       <InvoiceState invoice={invoice} onDark={selected} />
-      <Chevron size={16} strokeWidth={1.5} tone={tone} />
+      <Chevron flush={!selected} size={16} strokeWidth={1.5} tone={tone} />
     </Pressable>
   );
 }
@@ -147,7 +148,11 @@ export function MyInvoicesScreen() {
           />
         ))}
       </ProfileRowCard>
-      <View style={styles.noteCard}>
+      {/* 344u: the list's closing line is the note's too. */}
+      <View
+        style={[styles.noteCard, joinedCard(wide ? spacing.mdLg : spacing.smLg)]}
+        testID="invoices-note"
+      >
         <Text variant="secundario">
           Las facturas salen a nombre del NIT o CI que diste al pagar. Si un dato está mal, avísale
           al estudio.
@@ -204,17 +209,20 @@ const styles = StyleSheet.create({
   },
   discSelected: { backgroundColor: colors.card },
   panelList: { gap: spacing.mdLg, padding: spacing.xl },
-  noteCard: { ...surfaces.card, paddingHorizontal: spacing.mdLg, paddingVertical: spacing.md },
+  noteCard: { ...surfaces.card, paddingVertical: spacing.md },
   pressed: { backgroundColor: colors.rowHover },
   row: {
     alignItems: "center",
     flexDirection: "row",
     gap: spacing.smLg,
     minHeight: 48,
-    paddingHorizontal: spacing.md,
     paddingVertical: spacing.smLg,
   },
   screen: { gap: spacing.md },
-  selected: { backgroundColor: colors.primary, borderRadius: radii.chosenRow },
+  selected: {
+    backgroundColor: colors.primary,
+    borderRadius: radii.chosenRow,
+    paddingHorizontal: spacing.lg,
+  },
   text: { flex: 1, gap: 2 },
 });

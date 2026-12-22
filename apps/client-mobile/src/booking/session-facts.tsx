@@ -60,18 +60,21 @@ function Trainer({ name }: { name: string }) {
 }
 
 /**
- * C4 A's facts on a white card (C04): the Trainer, the Branch, the free places, and until
+ * C4 A's facts between lines (C04): the Trainer, the Branch, the free places, and until
  * when a cancellation returns the class to the plan (M12). A full class has no such row
  * and no waitlist promise either (round 2, C04b–C04h). A limit already past, or unknown,
  * leaves its row out.
  */
 export function SessionFacts({
+  aboveCard = false,
   cancellationWindowMinutes,
   detail,
   full,
   hideBranch = false,
   paidPlan,
 }: {
+  /** C04z3 (344u): right over a closed card, whose border is their closing line. */
+  aboveCard?: boolean;
   cancellationWindowMinutes: number | undefined;
   detail: Detail;
   full: boolean;
@@ -114,7 +117,7 @@ export function SessionFacts({
     ...(lastRow === null ? [] : [lastRow]),
   ];
   return (
-    <View style={styles.table} testID="session-facts">
+    <View style={[styles.table, aboveCard && styles.aboveCard]} testID="session-facts">
       {facts.map((fact, index) => (
         <Fragment key={fact.key}>
           {index === 0 ? null : <View style={styles.hairline} testID="session-fact-divider" />}
@@ -126,6 +129,7 @@ export function SessionFacts({
 }
 
 const styles = StyleSheet.create({
+  aboveCard: { borderBottomWidth: 0 },
   hairline: { backgroundColor: colors.hairline, height: 1 },
   // Audit 8: the label yields room so a long value («jue 3 dic · 06:30») wraps, never cut.
   label: { flexShrink: 1, minWidth: 96 },

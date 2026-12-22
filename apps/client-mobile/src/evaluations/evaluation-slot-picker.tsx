@@ -1,5 +1,6 @@
 import type { EvaluationAvailabilityDto, EvaluationSlotDto } from "@pilates/api-contracts";
 import {
+  CardStrip,
   chipStyles,
   colors,
   dayChipLabel,
@@ -11,7 +12,7 @@ import {
   Text,
 } from "@pilates/mobile-core";
 import { useState, type ReactNode } from "react";
-import { Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 
 import { clockTime, evaluationDate } from "./evaluation-format";
 
@@ -96,11 +97,9 @@ export function EvaluationSlotPicker({
   return (
     <View style={plain ? styles.plain : styles.card} testID="evaluation-slot-card">
       <Text variant="etiqueta">Días disponibles</Text>
-      <ScrollView
+      <CardStrip
         contentContainerStyle={styles.days}
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        style={styles.dayStrip}
+        inset={spacing.lg}
         testID="evaluation-day-strip"
       >
         {days.map((day) => {
@@ -124,7 +123,7 @@ export function EvaluationSlotPicker({
             </Pressable>
           );
         })}
-      </ScrollView>
+      </CardStrip>
       {selected !== undefined ? (
         <>
           <View style={styles.dayHeader}>
@@ -161,7 +160,7 @@ export function EvaluationSlotPicker({
 }
 
 const styles = StyleSheet.create({
-  // 344s: closed like the tiles; the day strip is cut at its edge as it scrolls.
+  // 344u: closed like the tiles; the day strip stops before its border and fades.
   card: {
     ...surfaces.outlined,
     gap: spacing.smLg,
@@ -185,12 +184,8 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     marginTop: spacing.xs,
   },
-  // Kit `tira-de-dias` (`asoma`, audit row 33): the strip runs past the
-  // card's right padding to its edge, so the next day peeks out there
-  // instead of being cut inside the padding.
-  dayStrip: { flexGrow: 0, flexShrink: 0, marginRight: -spacing.lg },
   dayTitle: { flexShrink: 1 },
-  days: { gap: spacing.sm, paddingRight: spacing.lg },
+  days: { gap: spacing.sm },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
   nutritionist: {
     ...surfaces.card,

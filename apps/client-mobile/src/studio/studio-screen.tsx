@@ -31,14 +31,16 @@ export function StudioScreen() {
   const list = branches.data?.status === 200 ? branches.data.data : null;
 
   const rulesLink = (
-    <ProfileRowCard>
-      <ProfileRow
-        detail="Cancelaciones, faltas y tu plan"
-        icon="info"
-        label="Cómo funciona el estudio"
-        onPress={() => navigation.navigate("StudioRules")}
-      />
-    </ProfileRowCard>
+    <View style={styles.rulesLink} testID="studio-rules-link">
+      <ProfileRowCard>
+        <ProfileRow
+          detail="Cancelaciones, faltas y tu plan"
+          icon="info"
+          label="Cómo funciona el estudio"
+          onPress={() => navigation.navigate("StudioRules")}
+        />
+      </ProfileRowCard>
+    </View>
   );
 
   return (
@@ -90,5 +92,7 @@ export function StudioScreen() {
 const styles = StyleSheet.create({
   branches: { gap: spacing.smLg },
   content: { gap: spacing.smLg, paddingBottom: spacing.xl },
+  // 344u: 24 pt under the block above, each with its own lines.
+  rulesLink: { marginTop: spacing.mdLg },
   screen: { gap: spacing.lg },
 });

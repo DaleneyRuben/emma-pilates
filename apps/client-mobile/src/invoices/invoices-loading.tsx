@@ -5,12 +5,13 @@ import {
   BoneDiscRow,
   BoneList,
   BoneTitle,
+  joinedCard,
   LoadingState,
   spacing,
 } from "@pilates/mobile-core";
 import { StyleSheet } from "react-native";
 
-/** C17a: the billing data card, the list's title and three rows. */
+/** C17a: the billing data, the list's title and three rows. */
 export function MyInvoicesLoading() {
   return (
     <LoadingState label="Cargando facturas">
@@ -47,7 +48,7 @@ export function InvoiceLoading() {
 }
 
 const styles = StyleSheet.create({
-  data: { padding: spacing.mdLg },
-  facts: { gap: spacing.xlSm, paddingHorizontal: spacing.mdLg, paddingVertical: spacing.lg },
-  preview: { alignItems: "center", padding: spacing.md },
+  data: { paddingVertical: spacing.mdLg },
+  facts: { ...joinedCard(), gap: spacing.xlSm, paddingVertical: spacing.lg },
+  preview: { alignItems: "center", paddingVertical: spacing.md },
 });

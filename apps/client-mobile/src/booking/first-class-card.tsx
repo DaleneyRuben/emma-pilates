@@ -57,11 +57,9 @@ export function FirstClassCard({ onOpenGuide }: { onOpenGuide?: () => void }) {
 }
 
 const styles = StyleSheet.create({
-  // C04z3: the white card outlined 1.5 in 400, padded 12/14, 8 apart.
+  // C04z3 (344u): a closed card, padded 12/14, 8 apart.
   card: {
-    ...surfaces.card,
-    borderColor: colors.border,
-    borderWidth: 1.5,
+    ...surfaces.outlined,
     gap: spacing.sm,
     paddingHorizontal: spacing.mdLg,
     paddingVertical: spacing.md,

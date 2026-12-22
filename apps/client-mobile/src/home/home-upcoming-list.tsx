@@ -52,7 +52,7 @@ export function HomeUpcomingList({
                   <Text variant="compacto-600">{item.classTypeName}</Text>
                   <Text variant="secundario">{place}</Text>
                 </View>
-                <Chevron size={16} strokeWidth={1.7} />
+                <Chevron flush size={16} strokeWidth={1.7} />
               </Pressable>
             </View>
           );
@@ -64,14 +64,13 @@ export function HomeUpcomingList({
 
 const styles = StyleSheet.create({
   card: { ...surfaces.card, overflow: "hidden" },
-  hairline: { backgroundColor: colors.hairline, height: 1, marginHorizontal: spacing.md },
+  hairline: { backgroundColor: colors.hairline, height: 1 },
   pressed: { backgroundColor: colors.secondaryTint },
   row: {
     alignItems: "center",
     flexDirection: "row",
     gap: spacing.smLg,
     minHeight: 48,
-    paddingHorizontal: spacing.md,
     paddingVertical: spacing.smLg,
   },
   texts: { flex: 1, gap: 1, minWidth: 0 },

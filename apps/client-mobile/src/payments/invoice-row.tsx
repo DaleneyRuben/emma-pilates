@@ -77,8 +77,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: spacing.smLg,
     minHeight: 64,
-    paddingLeft: spacing.mdLg,
-    paddingRight: spacing.md,
     paddingVertical: spacing.sm,
   },
 });

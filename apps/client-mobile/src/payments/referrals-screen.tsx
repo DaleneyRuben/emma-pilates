@@ -118,7 +118,7 @@ export function ReferralsScreen() {
               <View>
                 <SectionTitle>Tus invitadas</SectionTitle>
                 {referred.length === 0 ? (
-                  // Rosa Emma C16b: the quiet line in a white card; sharing is above.
+                  // Rosa Emma C16b: the quiet line between lines; sharing is above.
                   <View style={styles.emptyCard} testID="referrals-empty">
                     <Text variant="cuerpo">Aún no invitaste a nadie.</Text>
                   </View>
@@ -137,6 +137,6 @@ export function ReferralsScreen() {
 
 const styles = StyleSheet.create({
   content: { gap: spacing.md, paddingBottom: spacing.xxl },
-  emptyCard: { ...surfaces.card, paddingHorizontal: spacing.lg, paddingVertical: spacing.mdLg },
+  emptyCard: { ...surfaces.card, paddingVertical: spacing.mdLg },
   screen: { gap: spacing.lg },
 });

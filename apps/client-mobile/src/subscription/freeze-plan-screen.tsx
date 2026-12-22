@@ -7,6 +7,7 @@ import {
   boliviaCivilDate,
   Calendar,
   colors,
+  FadeScrollView,
   FormErrorSummary,
   FormField,
   Glyph,
@@ -20,11 +21,12 @@ import {
   surfaces,
   TabletColumn,
   Text,
+  underCard,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { AccessibilityInfo, ScrollView, StyleSheet, View } from "react-native";
+import { AccessibilityInfo, StyleSheet, View } from "react-native";
 
 import { useClientFetcher } from "../client-fetcher";
 import { freezeRequestFailure } from "./freeze-refusal-copy";
@@ -204,7 +206,7 @@ export function FreezePlanScreen() {
   return (
     <Screen style={styles.screen}>
       {header}
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <FadeScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         {/* A tablet keeps the form in a centred 560 pt column. */}
         <TabletColumn gap={spacing.md} phoneGap={spacing.sm} width={560}>
           {attempted ? <FormErrorSummary fields={missing} /> : null}
@@ -218,8 +220,7 @@ export function FreezePlanScreen() {
               testID="freeze-rules"
             />
           )}
-          {/* Audit d4, d5: the calendar and its prompt on a white card, never
-              straight on the 100 screen (follow-up 285, rule 3). */}
+          {/* Audit d4, d5: the calendar and its prompt on a closed card (344u, C12i). */}
           <View style={styles.calendarCard} testID="freeze-calendar-card">
             <Calendar
               firstMonth={window.firstDay.slice(0, 7)}
@@ -231,7 +232,11 @@ export function FreezePlanScreen() {
               today={today}
             />
             {why === null ? null : <Reason live text={why} />}
-            {prompt === null ? null : <Text variant="cuerpo">{prompt}</Text>}
+            {prompt === null ? null : (
+              <Text style={styles.prompt} variant="cuerpo">
+                {prompt}
+              </Text>
+            )}
           </View>
           {summary === null ? null : (
             <View style={styles.summary} testID="freeze-summary">
@@ -246,7 +251,7 @@ export function FreezePlanScreen() {
               </Text>
             </View>
           )}
-          <View style={styles.reasonCard}>
+          <View style={styles.reasonCard} testID="freeze-reason-card">
             <FormField
               error={attempted && reason.trim().length === 0 ? "Falta este dato" : undefined}
               label="Motivo"
@@ -263,9 +268,9 @@ export function FreezePlanScreen() {
           </View>
           {message === null ? null : <NoticeRow danger message={message} />}
         </TabletColumn>
-        {/* Redesign C12i and 12Ti (rule 27): «Enviar solicitud» ends the form, in a 480 column. */}
+        {/* Redesign C12i and 12Ti (rule 27): «Enviar solicitud» ends the form, as wide as it. */}
         <View style={styles.end} testID="freeze-footer">
-          <TabletColumn width={480}>
+          <TabletColumn testID="freeze-footer-column" width={560}>
             <PrimaryButton
               busy={submitting}
               disabled={submitting}
@@ -274,7 +279,7 @@ export function FreezePlanScreen() {
             />
           </TabletColumn>
         </View>
-      </ScrollView>
+      </FadeScrollView>
     </Screen>
   );
 }
@@ -310,7 +315,7 @@ function Reason({ live = false, text }: { live?: boolean; text: string }) {
 
 const styles = StyleSheet.create({
   calendarCard: {
-    ...surfaces.card,
+    ...surfaces.outlined,
     gap: spacing.sm,
     paddingBottom: spacing.md,
     paddingHorizontal: spacing.smLg,
@@ -321,6 +326,7 @@ const styles = StyleSheet.create({
   hairline: { backgroundColor: colors.hairline, height: 1 },
   info: { alignItems: "flex-start", flexDirection: "row", gap: spacing.sm },
   infoText: { flex: 1 },
+  prompt: { paddingHorizontal: spacing.xs },
   reason: {
     alignItems: "flex-start",
     backgroundColor: colors.surfaceSubtle,
@@ -330,19 +336,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.smLg,
   },
-  reasonCard: {
-    ...surfaces.card,
-    gap: spacing.smLg,
-    paddingHorizontal: spacing.mdLg,
-    paddingVertical: spacing.md,
-  },
+  reasonCard: { ...surfaces.controls, gap: spacing.smLg },
   reasonText: { flex: 1 },
   screen: { gap: spacing.lg },
-  // Redesign C12j: the range, then its two facts on rosa 50 inside the white card.
+  // Redesign C12j: the range, then its two facts, under the calendar's
+  // closed card, whose border is the line over them (344u).
   summary: {
     ...surfaces.card,
+    ...underCard,
     gap: spacing.sm,
-    paddingHorizontal: spacing.lg,
     paddingVertical: spacing.mdLg,
   },
   summaryLabel: { flex: 1 },
@@ -351,7 +353,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: spacing.md,
     justifyContent: "space-between",
-    paddingHorizontal: spacing.mdLg,
     paddingVertical: spacing.smLg,
   },
   summaryRows: {

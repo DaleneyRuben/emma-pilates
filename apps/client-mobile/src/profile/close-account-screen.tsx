@@ -14,6 +14,7 @@ import {
   FormField,
   FormScrollView,
   Glyph,
+  joinedCard,
   PrimaryButton,
   QueryFailure,
   Screen,
@@ -193,16 +194,19 @@ export function CloseAccountScreen() {
         keyboardVerticalOffset={spacing.xxl}
       >
         {/* C24: the lead, the consequences, then the data note, the consent
-            and the password, each on a white card; on a tablet the
+            and the password on the ground (344u); on a tablet the
             consequences and the confirmation stand side by side. */}
         <TabletColumns
           left={
             <>
-              <View style={styles.card}>
+              <View style={styles.lead} testID="close-account-lead">
                 {/* C24 draws the lead as `titulo-fila`. */}
                 <Text variant="titulo-fila">Al cerrar tu cuenta:</Text>
               </View>
-              <View style={styles.lines} testID="close-account-lines">
+              <View
+                style={[styles.lines, joinedCard(wide ? spacing.lg : spacing.smLg)]}
+                testID="close-account-lines"
+              >
                 {closure.lines.map((line, index) => (
                   <View key={line} style={[styles.line, index > 0 && styles.divided]}>
                     <View style={styles.disc} testID="close-account-disc">
@@ -222,7 +226,7 @@ export function CloseAccountScreen() {
             </>
           }
           right={
-            <View style={styles.card} testID="close-account-confirm-card">
+            <View style={styles.confirm} testID="close-account-confirm-card">
               <Text variant="secundario">
                 Borramos tu nombre, correo, teléfono y foto. El estudio conserva tus pagos y tus
                 clases sin tus datos, para su contabilidad.
@@ -249,9 +253,9 @@ export function CloseAccountScreen() {
 }
 
 const styles = StyleSheet.create({
-  card: { ...surfaces.card, gap: spacing.mdLg, padding: spacing.lg },
+  confirm: { ...surfaces.controls, gap: spacing.mdLg },
   content: { gap: spacing.smLg, paddingBottom: spacing.lg },
-  // Kit `icoDisc` (audit row 28): rosa 100, so the disc shows on the white card.
+  // Kit `icoDisc` (audit row 28): rosa 100, so the disc shows on the ground.
   disc: {
     alignItems: "center",
     backgroundColor: colors.secondaryTint,
@@ -261,11 +265,11 @@ const styles = StyleSheet.create({
     width: 32,
   },
   divided: { borderTopColor: colors.hairline, borderTopWidth: 1 },
+  lead: { ...surfaces.card, paddingVertical: spacing.lg },
   line: {
     alignItems: "flex-start",
     flexDirection: "row",
     gap: spacing.md,
-    paddingHorizontal: spacing.mdLg,
     paddingVertical: spacing.smLg,
   },
   lineText: { flex: 1, paddingTop: spacing.smd },

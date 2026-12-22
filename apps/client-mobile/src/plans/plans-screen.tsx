@@ -5,6 +5,7 @@ import {
 } from "@pilates/api-contracts";
 import {
   colors,
+  FadeScrollView,
   Glyph,
   QueryFailure,
   radii,
@@ -18,7 +19,7 @@ import {
 } from "@pilates/mobile-core";
 import { useIsFocused, useNavigation } from "@react-navigation/native";
 import { useEffect, useState } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { comingSoonTitle } from "../presale/coming-soon";
 import { PresaleWelcome } from "../presale/presale-request";
@@ -161,7 +162,7 @@ function PlanList({
     : initialDurationTab(tabs, renewal);
   const shown = tabs.find((tab) => tab.key === selected)?.plans ?? [];
   return (
-    <ScrollView contentContainerStyle={styles.list}>
+    <FadeScrollView contentContainerStyle={styles.list}>
       {plans.some((plan) => plan.listPriceCentavos !== undefined) ? (
         <LaunchBanner placesLeft={launchPlacesLeft(plans)} />
       ) : null}
@@ -184,7 +185,7 @@ function PlanList({
           ))}
         </View>
       )}
-    </ScrollView>
+    </FadeScrollView>
   );
 }
 

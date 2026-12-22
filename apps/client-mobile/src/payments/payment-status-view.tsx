@@ -1,5 +1,6 @@
 import {
   colors,
+  joinedCard,
   PrimaryButton,
   spacing,
   StatusLayout,
@@ -23,9 +24,16 @@ type StatusPayment = {
   rejectionReason?: string | null;
 };
 
-function Facts({ rows }: { rows: readonly [string, string][] }) {
+function Facts({
+  joined = true,
+  rows,
+}: {
+  /** Right under the note, whose closing line is theirs too (344u, C11). */
+  joined?: boolean;
+  rows: readonly [string, string][];
+}) {
   return (
-    <View style={styles.facts} testID="payment-status-facts">
+    <View style={[styles.facts, joined && styles.joined]} testID="payment-status-facts">
       {rows.map(([label, value], index) => (
         <Fragment key={label}>
           {index === 0 ? null : <View style={styles.hairline} />}
@@ -55,7 +63,7 @@ type Action = { busy?: boolean; label: string; onPress: () => void; testID?: str
 /**
  * 11's three states (walkthrough n.º 15, Rosa Emma C11, C11b, C11c): the band
  * holds the line icon on a white disc and the `titulo-pagina` title; the owner's copy and
- * the Plan's facts are white cards; the buttons sit on the white footer.
+ * the Plan's facts share one line between them (344u); the buttons end the page.
  */
 function PaymentLayout({
   primaryAction,
@@ -160,6 +168,7 @@ export function PaymentStatusView({
         title="No pudimos confirmar tu pago"
       >
         <Facts
+          joined={reason !== ""}
           rows={[
             ["Plan", payment.planName],
             ["Monto esperado", amount],
@@ -189,15 +198,15 @@ export function PaymentStatusView({
 
 const styles = StyleSheet.create({
   facts: { ...surfaces.card, overflow: "hidden" },
-  hairline: { backgroundColor: colors.hairline, height: 1, marginHorizontal: spacing.mdLg },
+  hairline: { backgroundColor: colors.hairline, height: 1 },
+  joined: joinedCard(spacing.md),
   label: { flex: 1 },
-  // Redesign kit `facts`: key in compacto, value in compacto-600, 12 by 14.
+  // Redesign kit `facts`: key in compacto, value in compacto-600, 12 above and below.
   row: {
     alignItems: "baseline",
     flexDirection: "row",
     gap: spacing.md,
     justifyContent: "space-between",
-    paddingHorizontal: spacing.mdLg,
     paddingVertical: spacing.md,
   },
   value: { flexShrink: 1, textAlign: "right" },

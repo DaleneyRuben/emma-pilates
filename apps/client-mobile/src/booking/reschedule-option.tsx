@@ -16,7 +16,7 @@ import { Pressable, StyleSheet, View } from "react-native";
 
 import { placesWords } from "./session-row";
 
-/** C06's «Otras clases de hoy»: one white card, its rows divided by 100 hairlines. */
+/** C06's «Otras clases de hoy»: one block between lines, its rows divided by 100 hairlines. */
 export function RescheduleOptions({ children }: { children: ReactNode }) {
   return (
     <View style={styles.group} testID="reschedule-options">
@@ -92,8 +92,11 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: spacing.smLg,
     minHeight: 64,
-    paddingHorizontal: spacing.md,
     paddingVertical: spacing.smLg,
   },
-  rowOn: { backgroundColor: colors.primary, borderRadius: radii.chosenRow },
+  rowOn: {
+    backgroundColor: colors.primary,
+    borderRadius: radii.chosenRow,
+    paddingHorizontal: spacing.lg,
+  },
 });

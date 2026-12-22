@@ -219,6 +219,7 @@ export function SessionDetailScreen({
       >
         <SessionHero detail={detail} showDay={!inPanel} waitlisted={waitlisted} />
         <SessionFacts
+          aboveCard={firstBooking && pause === undefined}
           // A class she cannot book has nothing to cancel (FIX-082, follow-up 337h).
           cancellationWindowMinutes={blocked ? undefined : studioRules?.cancellationWindowMinutes}
           detail={detail}

@@ -116,7 +116,7 @@ export function ProfilePhotoSection({ client }: { client: ClientProfileDto }) {
   };
 
   return (
-    <View style={styles.section}>
+    <View style={styles.section} testID="profile-photo-section">
       <PhotoUploadRing size={avatarSize} uploading={uploading}>
         <ClientAvatar name={client.name} photoUri={shownUri} size={avatarSize} />
       </PhotoUploadRing>
@@ -171,6 +171,11 @@ const styles = StyleSheet.create({
   actions: { flexDirection: "row", gap: spacing.xlSm },
   link: { paddingHorizontal: 0 },
   stretch: { alignSelf: "stretch" },
-  // C22: the photo and its links on their own white card.
-  section: { ...surfaces.card, alignItems: "center", gap: spacing.smLg, padding: spacing.lgXl },
+  // C22: the photo and its links between their own lines.
+  section: {
+    ...surfaces.card,
+    alignItems: "center",
+    gap: spacing.smLg,
+    paddingVertical: spacing.lgXl,
+  },
 });

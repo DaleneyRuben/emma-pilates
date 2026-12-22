@@ -142,7 +142,7 @@ function EditProfileForm({
         <TabletColumn gap={spacing.md} width={560}>
           {wrong.length >= summaryFromFields ? <FormErrorSummary fields={wrong} /> : null}
           <ProfilePhotoSection client={client} />
-          <View style={styles.card}>
+          <View style={styles.card} testID="edit-profile-fields">
             <Controller
               control={control}
               name="name"
@@ -246,8 +246,8 @@ export function EditProfileScreen() {
 }
 
 const styles = StyleSheet.create({
-  // C22: the fields on one white card under the photo's card.
-  card: { ...surfaces.card, gap: spacing.mdLg, padding: spacing.lg },
+  // C22: the fields on the ground, as wide as the button (344u).
+  card: { ...surfaces.controls, gap: spacing.mdLg },
   form: { gap: spacing.md, paddingBottom: spacing.lg },
   screen: { gap: spacing.md },
 });

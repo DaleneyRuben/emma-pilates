@@ -107,9 +107,11 @@ export function TransferQrCard({ fetcher }: { fetcher: typeof globalThis.fetch }
   const size =
     ratio >= 1 ? { height: qrBox / ratio, width: qrBox } : { height: qrBox, width: qrBox * ratio };
 
+  const broken = uri === null && failed;
+
   return (
-    <View style={styles.card}>
-      {uri === null && failed ? (
+    <View style={broken ? styles.brokenCard : styles.card} testID="transfer-qr-card">
+      {broken ? (
         <>
           {/* Board C10q2 (audit row 17): a compact row with the red line, then
               round 2's outline «Reintentar» (the screen's solid is «Enviar»). */}
@@ -188,7 +190,9 @@ export function TransferQrCard({ fetcher }: { fetcher: typeof globalThis.fetch }
 const styles = StyleSheet.create({
   action: { alignItems: "center", flexDirection: "row", gap: spacing.smd, minHeight: 44 },
   actions: { columnGap: spacing.mdLg, flexDirection: "row", flexWrap: "wrap" },
-  card: { ...surfaces.card, gap: spacing.smLg, padding: spacing.mdLg },
+  // 344u (C10q2): with the full-width «Reintentar» the block has no lines.
+  brokenCard: { ...surfaces.controls, gap: spacing.smLg },
+  card: { ...surfaces.card, gap: spacing.smLg, paddingVertical: spacing.mdLg },
   failure: { alignItems: "center", flexDirection: "row", gap: spacing.md },
   failureDisc: {
     alignItems: "center",
