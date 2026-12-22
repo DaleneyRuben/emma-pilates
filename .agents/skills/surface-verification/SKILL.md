@@ -5,7 +5,7 @@ description: How to run the coding standards' surface verification fast on the i
 
 # Surface verification
 
-The coding standards (`«Surface verification»`) and [`testing-strategy`](../testing-strategy/SKILL.md) say **what** to verify: which screens and journeys on each device, and the admin web at 1440 and 420 px. This skill says **how** to do it without losing hours to the environment. The step-by-step reference stays in `docs/testing-guide.md`:
+The coding standards (`«Surface verification»`) and [`mobile-testing-strategy`](../mobile-testing-strategy/SKILL.md) say **what** to verify: which screens and journeys on each device, and the admin web at 1440 and 420 px. This skill says **how** to do it without losing hours to the environment. The step-by-step reference stays in `docs/testing-guide.md`:
 - Test 5A: fixtures
 - Test 19: Maestro suites
 - Test 31: Playwright
@@ -129,7 +129,7 @@ run --device emulator-5554   # Android
 - A flow's `env:` default wins over `-e`: put the Account in the flow, not on the command line.
 - For a folder run, `config.yaml` pins `flowsOrder`, because Maestro's own order is not the file order.
 
-**Order the batch for speed.** Run every changed flow on the iPhone first, and fix whatever it finds. Then run the flows that [`testing-strategy`](../testing-strategy/SKILL.md) keeps for the iPad and Android, unchanged.
+**Order the batch for speed.** Run every changed flow on the iPhone first, and fix whatever it finds. Then run the flows that [`mobile-testing-strategy`](../mobile-testing-strategy/SKILL.md) keeps for the iPad and Android, unchanged.
 
 **Seed in the flow, through the API.**
 - `apps/client-mobile/.maestro/scripts/seed.js` (Maestro `runScript`, GraalJS: `http.request`, `json()`, `output.x`) already seeds a full Session and a Session about to start. Add a mode there for your state, for example a founder cash sale, an expired intent, a paid Evaluation, or a guest pass.

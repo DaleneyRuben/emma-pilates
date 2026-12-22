@@ -1,5 +1,5 @@
 ---
-name: testing-strategy
+name: mobile-testing-strategy
 description: What to test, on which device, and how deeply, for the client and staff mobile apps, from automated tests to real phones and the days after a release. Read before writing a testing brief or checklist, before planning a device round, and before proposing a mobile store release.
 ---
 
