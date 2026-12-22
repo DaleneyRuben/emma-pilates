@@ -13,6 +13,12 @@ import { StyleSheet, View } from "react-native";
 
 import { useStaffFetcher } from "../staff-fetcher";
 
+/** Whether «Empieza» has its days: a first plan's wait for the studio's rules. */
+export function usePaymentStartDays(renewalStartsOn: string | undefined): boolean {
+  const studioRules = useStudioRules(useStaffFetcher());
+  return renewalStartsOn !== undefined || studioRules !== undefined;
+}
+
 /**
  * Staff pick E3 C: «Empieza» as a strip of days. A first Plan offers the
  * studio's window from today; a next Plan (booking ADR-0013) offers the day

@@ -17,14 +17,20 @@ import { Pressable, StyleSheet, View } from "react-native";
  */
 export function InvoiceSwitch({
   onChange,
+  underDays = true,
   value,
 }: {
   onChange: (choice: InvoiceChoice) => void;
+  /** Right under the days' closed card, whose border is its top line. */
+  underDays?: boolean;
   value: InvoiceChoice;
 }) {
   const on = value.wantsInvoice;
   return (
-    <View style={on ? styles.fields : styles.off} testID="invoice-switch-block">
+    <View
+      style={on ? styles.fields : [styles.off, underDays && underCard]}
+      testID="invoice-switch-block"
+    >
       <Pressable
         accessibilityLabel="Pide factura"
         accessibilityRole="switch"
@@ -52,6 +58,6 @@ export function InvoiceSwitch({
 const styles = StyleSheet.create({
   body: { flex: 1 },
   fields: { ...surfaces.controls, gap: spacing.md },
-  off: { ...surfaces.card, ...underCard, paddingVertical: spacing.sm },
+  off: { ...surfaces.card, paddingVertical: spacing.sm },
   row: { alignItems: "center", flexDirection: "row", gap: spacing.md, minHeight: 44 },
 });
