@@ -118,11 +118,12 @@ describe('what the rest of the studio does with a health pause', () => {
   });
 
   it('is one more decided row of «Pausas», without the note', async () => {
-    const { id } = await pausedClient('En la lista');
+    const { client, id } = await pausedClient('En la lista');
     const reads = createFreezeReads(world.prisma);
     const row = {
       id,
       kind: 'health',
+      clientId: client.clientId,
       state: 'approved',
       reason: 'Por salud',
       planEndsOn: '2026-11-29',

@@ -99,6 +99,13 @@ export class FreezeReviewDto {
   })
   kind?: 'freeze' | 'health';
 
+  @ApiPropertyOptional({
+    format: 'uuid',
+    description:
+      'Only with kind health: whose file has the pause, to open its detail (1.7.0)',
+  })
+  clientId?: string;
+
   @ApiProperty()
   clientName!: string;
 

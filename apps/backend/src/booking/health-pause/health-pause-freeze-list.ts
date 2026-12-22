@@ -6,6 +6,7 @@ import {
 
 const select = {
   id: true,
+  clientId: true,
   startsOn: true,
   endsOn: true,
   createdAt: true,
@@ -29,6 +30,7 @@ type Row = Prisma.HealthPauseGetPayload<{ select: typeof select }>;
 const toReview = (row: Row) => ({
   id: row.id,
   kind: 'health' as const,
+  clientId: row.clientId,
   ...clientNameAndPhoto(row.client),
   planName: row.subscription.planNameSnapshot,
   remainingClassAllowance: row.subscription.remainingClassAllowance,

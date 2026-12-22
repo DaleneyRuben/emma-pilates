@@ -31,6 +31,11 @@ export interface HealthPausePreviewDto {
   cancelledBookings: HealthPauseClassDto[];
   /** Classes given back before that count as used again */
   countedAgain: HealthPauseClassDto[];
+  /**
+   * Bookings this pause had cancelled on days it no longer pauses: they are not booked again, and their classes stay in her plan. 0 when granting
+   * @minimum 0
+   */
+  cancelledBookingsNotRestored?: number;
   /** Waitlists she leaves */
   waitlists: HealthPauseSessionDto[];
   /** She gets back the founder place she had lost */

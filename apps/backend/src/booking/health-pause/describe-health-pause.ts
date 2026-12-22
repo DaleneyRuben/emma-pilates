@@ -49,6 +49,11 @@ export type HealthPausePreview = {
   returnedClasses: HealthPauseClassLine[];
   cancelledBookings: HealthPauseClassLine[];
   countedAgain: HealthPauseClassLine[];
+  /**
+   * Bookings this pause had cancelled on days it no longer pauses: they are
+   * not booked again.
+   */
+  cancelledBookingsNotRestored: number;
   waitlists: Omit<HealthPauseClassLine, 'bookingId' | 'reason'>[];
   /** She lost her founder place to the gap, and this closes it. */
   recoversFounderPlace: boolean;
@@ -195,6 +200,28 @@ const readNextPlans = async (
   ].sort((one, other) => one.startsOn.getTime() - other.startsOn.getTime());
 };
 
+const countNotRestored = async (
+  transaction: Transaction,
+  { current, dates, action }: HealthPauseDecision,
+): Promise<number> => {
+  const cancelled = (current?.returnedClasses ?? []).filter(
+    (item) => item.cause === 'cancelled',
+  );
+  if (cancelled.length === 0) return 0;
+  const inside = {
+    gte: boliviaInstant(dates.startsOn, 0),
+    lt: boliviaInstant(addCivilDays(dates.endsOn, 1), 0),
+  };
+  return transaction.booking.count({
+    where: {
+      id: { in: cancelled.map((item) => item.bookingId) },
+      ...(action === 'remove'
+        ? {}
+        : { NOT: { session: { startsAt: inside } } }),
+    },
+  });
+};
+
 const readWaitlists = async (
   transaction: Transaction,
   { clientId, dates, now, action }: HealthPauseDecision,
@@ -242,6 +269,7 @@ export const describeHealthPause = async (
     nextPlans: await readNextPlans(transaction, decision),
     freezes: decision.freezes,
     ...(await readClasses(transaction, decision)),
+    cancelledBookingsNotRestored: await countNotRestored(transaction, decision),
     waitlists: await readWaitlists(transaction, decision),
     recoversFounderPlace:
       action !== 'remove' &&
