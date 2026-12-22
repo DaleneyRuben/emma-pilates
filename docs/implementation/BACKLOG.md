@@ -1069,6 +1069,7 @@ Acceptance criteria:
 - Only on 90-day Plans or longer, once per Plan, for up to 15 days, never starting in the past.
 - The Client asks from Mi plan with dates and a reason. The Administrator approves or refuses from the Staff app or the web, prompted by a push, and the Client gets a push with the result.
 - During the Freeze she cannot book; bookings already inside it are cancelled with the class returned. The end date moves by exactly the frozen days. A founder keeps her membership.
+- Since 2026-12-22 (1.7.0, follow-up 348) a next Plan does not limit the days: approving moves it by the same days, and her bookings before its new start are cancelled with the class returned.
 
 Acceptance criteria: a 10-day Freeze moves the end 10 days, and a second
 request is refused. Booking during the Freeze is refused with its own message.

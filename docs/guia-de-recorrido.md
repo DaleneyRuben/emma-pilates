@@ -752,17 +752,17 @@ ficha se abre a la derecha, sin perder la lista.
    Ana lo confirma, y no entra en la caja. Mientras un pago está en
    revisión, el otro camino queda apagado.
 7. Con un plan vigente que todavía tiene clases o una reserva futura,
-   **Registrar pago** vende el plan siguiente, y también elige cuándo
+   **Registrar pago** vende el próximo plan, y también elige cuándo
    **Empieza**: la franja va desde el día siguiente al vencimiento hasta 4
    semanas después, con el día siguiente marcado. Cada día dice el día de la
    semana, el número y el mes («dic», «ene»). Al lado dice «el actual vence
    el jue 5 dic», y debajo «El nuevo empieza el …; se puede elegir hasta el
    sáb 2 ene.». Al confirmar en efectivo el plan queda
    programado; por QR, **Comprobante enviado** dice «Administración lo revisa
-   y programa el plan siguiente de Rocío, que empieza el …» y muestra
+   y programa el próximo plan de Rocío, que empieza el …» y muestra
    **Empieza**. Una fundadora que compra así por adelantado conserva su
    lugar aunque el nuevo plan empiece más de 7 días después. Si ya tiene un
-   plan siguiente, el botón no está y el bloque del plan dice «Próximo plan
+   próximo plan, el botón no está y el bloque del plan dice «Próximo plan
    ya pagado: …, desde el …. Podrás registrar otro pago cuando empiece.».
 8. **Reservar clase** abre **Reservar una clase**, con la franja
    «Reservando para Lucía», la sede, los días (y **Otra** para una fecha más
@@ -832,10 +832,10 @@ Entra a la app del equipo como Ana. Su barra es **Pagos** · **Clientas** ·
    subir**, **Cancelar una clase**, **Pausas** (con «N por revisar»
    si hay) y **Cerrar caja** (la misma caja de Camila, con **Volver** en
    lugar de **Ir a Clientas**).
-   El comprobante por QR del plan siguiente de Rocío (paso 9) está ahí.
-   **Revisar pago** muestra Transferencia, «Enviado el …», la fila **Plan
-   siguiente** · «Empieza el 2 de enero» (o el día que eligió Camila) y la
-   factura. **Confirmar pago** vuelve a la lista con «Plan siguiente
+   El comprobante por QR del próximo plan de Rocío (paso 9) está ahí.
+   **Revisar pago** muestra Transferencia, «Enviado el …», la fila **Próximo
+   plan** · «Empieza el 2 de enero» (o el día que eligió Camila) y la
+   factura. **Confirmar pago** vuelve a la lista con «Próximo plan
    programado desde el 2 de enero». En la web, **Dinero › Pagos** muestra
    la misma fila en **Resumen**.
 2. **Cancelar una clase** (desde **Accesos** o desde arriba de la pestaña
@@ -919,15 +919,16 @@ tiene un plan de 30 días, así que este paso necesita un trimestral.
    de este paso cuando empiece el trimestral, o con una clienta de prueba
    cuyo plan vigente ya sea uno de 90 días.
 2. **Mi plan** tiene un solo bloque de color, la tarjeta del plan. Los avisos
-   (el plazo de la fundadora, «Tu plan vence…», el plan siguiente) son filas
+   (el plazo de la fundadora, «Tu plan vence…», el próximo plan) son filas
    con un ícono, sin fondo. Abajo, en **Tu plan**, están **Renovar mi plan**
    y **Pausar plan**; no hay botón **Reservar una clase** (está en la
    barra).
 3. Pulsa **Pausar plan**. Se abre un calendario del mes («Puedes pausar
    hasta 15 días, una vez por plan»). Toca el primer día y luego el último:
    el rango se pinta y el resumen dice los días y «Tu plan vencerá el …»
-   («antes, el …»). Los días que no se pueden elegir (ya pasados, después
-   del vencimiento, más allá del día 15 o del inicio de un plan siguiente)
+   («antes, el …»). Si ya tiene un próximo plan, también dice cuándo empieza
+   ahora («Tu próximo plan empieza el …», «Antes, el …»). Los días que no se pueden elegir (ya pasados, después
+   del vencimiento o más allá del día 15)
    están tachados y, al tocarlos, dicen por qué. Escribe el **Motivo** y
    pulsa **Enviar solicitud**. Mi plan muestra la tarjeta **En revisión** con
    las fechas, los días y el vencimiento que tendría. Debajo, el enlace gris
@@ -1453,7 +1454,7 @@ paso de arriba todavía no creó lo que esa pantalla necesita.
 - Un botón de guardar se queda pensando: la API del puerto 3100 no está
   respondiendo. Vuelve a la Terminal de `pnpm dev:backend`.
 - La recepcionista no ve **Registrar pago**: la clienta ya
-  tiene un plan siguiente comprado. Si el cobro se niega con «La clienta
+  tiene un próximo plan comprado. Si el cobro se niega con «La clienta
   tiene un pago en revisión.», hay una transferencia esperando a Ana en
   **Pagos pendientes**.
 - La consulta sale pagada cuando esperabas gratis: el plan no es de 90 días,
@@ -1461,5 +1462,5 @@ paso de arriba todavía no creó lo que esa pantalla necesita.
 - La pausa no se ofrece: el plan vigente no es de 90 días (un
   trimestral comprado como renovación cuenta recién cuando empieza), o ya
   tiene una pausa pedida o aprobada (una rechazada o retirada no
-  cuenta). Si la fila **Pausar plan** aparece apagada, su texto dice por
-  qué: un plan siguiente que empieza al día siguiente no deja lugar.
+  cuenta). Si la fila **Pausar plan** aparece apagada, es porque
+  su plan ya venció. Un próximo plan ya comprado no la impide.

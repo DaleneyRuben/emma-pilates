@@ -9858,8 +9858,8 @@ Android, and the admin web at 1440 and 420 px.
 A. **Revisar pago, next Plan (n.º 47).** As Camila, sell Rocío (Plan ending
    5 December, classes left) her next Plan by QR from **Registrar pago**, so
    it starts on 2 January. As Ana, **Pagos › Revisar pago** on it: under
-   «Enviado el …» a calendar row reads **Plan siguiente** · «Empieza el 2 de
-   enero». **Confirmar pago** returns to the list with «Plan siguiente
+   «Enviado el …» a calendar row reads **Próximo plan** · «Empieza el 2 de
+   enero». **Confirmar pago** returns to the list with «Próximo plan
    programado desde el 2 de enero». A first Plan bought for a later Start
    Date shows **Empieza** · «2 de enero» and confirms with «Plan programado
    desde el …»; a Plan that starts today shows no start row and still says
@@ -9998,7 +9998,7 @@ E. **The Plan after a spent Guest Pass (n.º 60).** Once the friend's guest
    class is booked and Ana confirms her first Plan (it starts the day after
    the class), Inicio's card reads «Tu plan · 12 clases», «Empieza el 17 de
    noviembre» with **Mi plan**; nothing offers **Comprar un plan**. Mi plan
-   shows «Tu plan siguiente empieza el 17 de noviembre.» and no ending
+   shows «Tu próximo plan empieza el 17 de noviembre.» and no ending
    notice for the pass. In the admin web, **Clientas** lists her with
    «12 clases», «Empieza el 17/11/2026» and «12 de 12»; her file shows
    **Plan siguiente** «12 clases · empieza el 17/11/2026». By API, the
@@ -10473,7 +10473,7 @@ API, the worker, both apps and the admin web on your own ports
    otra evaluación» section, so no turno there charges Bs 70 again.
    **Elegir turno** still lists the turnos to move it.
 7. **Mi plan with the next Plan paid (n.º 98).** As a founder with a next
-   Plan already bought (Test 88), **Mi plan** shows «Tu plan siguiente
+   Plan already bought (Test 88), **Mi plan** shows «Tu próximo plan
    empieza el … · ya está pagado.» and no «Renueva antes del …» notice.
 8. **Back from a server outage (n.º 99).** As Lucía open **Inicio**, stop the
    API (keep the phone's network), pull to refresh: «Sin conexión. Mostrando
@@ -14663,7 +14663,7 @@ E. **Plans and payment (C08 to C11).** Cards read «8 clases» / «24 clases»
 F. **Mi plan and Pausar plan (C12).** Active: Detalles shows only «Empezó»
    (and «Recomendado»), «Pausar plan · Hasta 15 días, una vez por plan», no
    line under «Renovar mi plan» unless the founder price applies. A paid next
-   plan: «Tu plan siguiente empieza el …» / «… · ya está pagado.». No plan:
+   plan: «Tu próximo plan empieza el …» / «… · ya está pagado.». No plan:
    «Aún no tienes un plan.» and «Comprar un plan». Expired or voided: no tag,
    «Venció el …» or «Compra anulada el …» under the ring and «Paquetes desde
    Bs 560.». A freeze in review «En revisión» («Retirar solicitud» sheet);
@@ -15491,3 +15491,17 @@ D. **The next plan has a pause of its own.** The approval answers `409` `freeze_
 E. **A health pause over it.** Grant one that removes the normal pause and has fewer days (Test 253): the next plan comes back by the difference, never before its original date. Remove the health pause and the next plan returns to where the normal pause had left it.
 
 Specs: `freeze-moves.integration-spec.ts`, `freeze-approval.integration-spec.ts`.
+
+## Test 257: the 15-day pause moves the next plan, in both apps (follow-up 348, owner approved 2026-12-22)
+
+Needs the API of Test 256. Check on a phone and a tablet of each platform; the boards are named in brackets.
+
+Set up: a Client on a Plan of 90 days with a next plan already paid that starts the day after this one ends, one class booked inside the days she will pause and one in the first days of the next plan.
+
+A. **Asking (C12h3, C12i10, 12Ti2).** Mi plan offers **Pausar plan**. She can choose up to 15 days. The summary adds «Tu próximo plan empieza el …» with «Antes, el …», and the note ends with «También las de tu próximo plan, si caen antes de su nueva fecha.». Without a next plan neither line is there. A 16th day, a past day and a day after the end still say why.
+B. **In review (C12c4).** Open the pause row in Mi plan: «Tu próximo plan empezaría el …». The notice «Tu próximo plan empieza el …» still gives today's date.
+C. **Deciding (E-D09d, E-D09dT).** Administrator and Coordinator, **Revisar pausa**: under «Vencería», «Su próximo plan empieza el …» and «Se cancelan 2 reservas» with one line each. With no next plan and bookings inside the pause, only the second row (E-D09e). With nothing cancelled, no row about it.
+D. **Approved (C12d3, 12Tx, E-D10c, E-D10cT).** Mi plan says «Tu próximo plan empieza el …» with «Antes, el …» in the pause row, before and during the pause. The decided review keeps the next plan and no longer lists bookings.
+E. **Bought after the approval.** A next plan bought once the pause is approved shows no «Antes, el …»: the pause did not move it.
+F. **Notice (C19s, 19Ts).** «Se cancelaron 2 reservas y las clases volvieron a tu plan.» after the new end date, whole and not cut.
+G. **One word.** «Próximo plan» in Mi plan, a refused purchase, Revisar pago, the payment notice and the sale at reception. Nothing says «plan siguiente».

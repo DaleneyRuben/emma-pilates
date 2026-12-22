@@ -52,7 +52,7 @@ Mismo precio para reformer, cadillac y mat.
 - Una vez por plan, hasta 15 días.
 - La clienta lo solicita desde la app con fechas y motivo; **la administradora lo aprueba** (notificación push).
 - No puede empezar en el pasado. Si la administradora aprueba cuando el inicio ya pasó, la aprobación se rechaza y no cancela ni devuelve clases ya dictadas.
-- La ventana queda dentro del plan actual. Una renovación ya comprada limita el congelamiento para que la extensión no la pise.
+- La ventana queda dentro del plan actual. Una renovación ya comprada no la limita: empieza los mismos días más tarde, y las reservas que quedan antes de su nueva fecha se cancelan y se devuelven (decisión de la dueña, 2026-12-22, que reemplaza el límite anterior; [follow-up 348](design/prompts/followups/348-next-plan-moves-with-the-pause.md)).
 - La fecha de fin del plan se extiende exactamente los días congelados. Una segunda aprobación no extiende otra vez.
 - Durante el congelamiento no se puede reservar, ni entrar a la lista de espera, ni ser promovida desde ella, ni reprogramar hacia un día congelado.
 - Las fundadoras no pierden su beneficio por congelar.
