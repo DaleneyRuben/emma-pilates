@@ -153,7 +153,7 @@ export function FreezeCard({
           </View>
           <Chevron
             flush
-            direction={open ? "down" : "right"}
+            direction={open ? "up" : "right"}
             size={18}
             strokeWidth={1.7}
             tone="muted"
