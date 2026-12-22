@@ -73,6 +73,19 @@ const catalog: Record<string, PushPresentation> = {
       body: 'Hay una respuesta a tu pedido. Abre la app para verla.',
     },
   },
+  // Booking ADR-0017: her plan's pause, said without its reason.
+  plan_paused: { sound: true, lockScreen: 'entry' },
+  plan_pause_changed: { sound: true, lockScreen: 'entry' },
+  plan_pause_ended: { sound: true, lockScreen: 'entry' },
+  founder_membership_recovered: { sound: false, lockScreen: 'entry' },
+  // The message names the Client (ADR-0025).
+  client_plan_pause: {
+    sound: false,
+    lockScreen: {
+      title: 'Pausa de un plan',
+      body: 'Abre la app para verla.',
+    },
+  },
   freeze_approved: { sound: true, lockScreen: 'entry' },
   freeze_refused: {
     sound: true,
