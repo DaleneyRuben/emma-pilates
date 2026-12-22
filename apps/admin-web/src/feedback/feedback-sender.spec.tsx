@@ -107,7 +107,7 @@ describe("AW38 Comentarios names the sender", () => {
     );
 
     expect(
-      await screen.findByRole("dialog", { name: "Valeria Quiroga" }),
+      await screen.findByRole("region", { name: "Valeria Quiroga" }),
     ).toBeInTheDocument();
     expect(clientReads.at(-1)?.get("q")).toBe("valeria@example.com");
     expect(

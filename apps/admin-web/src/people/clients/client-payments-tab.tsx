@@ -1,6 +1,8 @@
 import { formatDateTime } from "@pilates/api-contracts";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
+import { Banknote } from "lucide-react";
+import { IconDisc } from "../../components/ui/icon-disc";
 import { TextLink } from "../../components/ui/text-link";
 import { formatBolivianos } from "../../lib/money";
 import { methodLabels } from "../../payments/payments-csv";
@@ -31,21 +33,32 @@ export function ClientPaymentsTab({
           page.items.map((payment) => (
             <ClientFileItem
               key={payment.id}
-              title={payment.planName}
-              detail={`${formatDateTime(payment.submittedAt)} · ${methodLabels[payment.method]}`}
+              lead={
+                <IconDisc>
+                  <Banknote size={20} strokeWidth={1.7} aria-hidden="true" />
+                </IconDisc>
+              }
+              title={
+                <span className="tipo-titulo-fila">{payment.planName}</span>
+              }
               aside={
-                <span className="flex flex-col items-end gap-1">
-                  <span className="tipo-cifra text-texto">
+                <span className="flex shrink-0 flex-wrap items-center justify-end gap-x-2 gap-y-1">
+                  <span className="tipo-titulo-bloque whitespace-nowrap tabular">
                     {formatBolivianos(payment.amountDueCentavos)}
                   </span>
                   <PaymentStatePill state={payment.state} />
                 </span>
               }
-            />
+            >
+              <span className="tipo-secundario tabular">
+                {formatDateTime(payment.submittedAt)} ·{" "}
+                {methodLabels[payment.method]}
+              </span>
+            </ClientFileItem>
           ))
         }
       </ClientFileSection>
-      <TextLink asChild className="self-start rounded-control">
+      <TextLink asChild className="self-start">
         <Link
           to="/dinero/pagos"
           search={{ page: 1, pageSize: 20, status: "all", q: clientName }}

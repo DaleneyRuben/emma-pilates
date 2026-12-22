@@ -43,7 +43,7 @@ describe("AW21 a link to a Client's file", () => {
     await user.click(
       await screen.findByRole("link", { name: "Valeria Quiroga" }),
     );
-    await screen.findByRole("dialog", { name: "Valeria Quiroga" });
+    await screen.findByRole("region", { name: "Valeria Quiroga" });
     await waitFor(() =>
       expect(router.state.location.search).not.toHaveProperty("cliente"),
     );

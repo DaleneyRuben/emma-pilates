@@ -1,7 +1,14 @@
-import { Clock, Info } from "lucide-react";
+import { Asterisk, Check, Clock, Info, Lock, Star } from "lucide-react";
 import type { ReactNode } from "react";
 
-const glyphs = { clock: Clock, info: Info } as const;
+const glyphs = {
+  asterisk: Asterisk,
+  check: Check,
+  clock: Clock,
+  info: Info,
+  lock: Lock,
+  star: Star,
+} as const;
 
 /**
  * Follow-up 337i (owner's Option A): a blocked state says why once, in the

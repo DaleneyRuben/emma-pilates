@@ -2,83 +2,77 @@ import {
   type AdminClientDetailDto,
   formatListDate,
 } from "@pilates/api-contracts";
-import { SummaryBlock, SummaryRow } from "../../components/panel/summary-rows";
-import { StatusPill } from "../../components/ui/status-pill";
+import {
+  PanelBlock,
+  SummaryBlock,
+  SummaryRow,
+  SummaryRows,
+} from "../../components/panel/summary-rows";
+import { ClassRing } from "../../components/ui/class-ring";
+import { NeutralNotice } from "../../components/ui/neutral-notice";
 import { formatDayRange } from "../../lib/day-range";
 import { classesLeft } from "./client-columns";
 
-// AW22's Plan block. FIX-091 (W7 B): the Plan's own actions moved to the
-// file's «Acciones» at the end, and an approved Freeze names its days.
+// AW22's Plan block (345): a live Plan is a card with the ring of what is
+// left; an approved Freeze names its days under it and the Plan she already
+// bought follows (walkthrough n.º 60).
 export function ClientPlanBlock({
   view,
 }: {
   view: AdminClientDetailDto["subscription"];
 }) {
   const current = view.subscription;
-  if (current === null || current === undefined || view.status === "none") {
+  if (current == null || view.status === "none" || view.status === "expired") {
     return (
       <SummaryBlock title="Plan">
-        <SummaryRow label="Plan">
-          <span className="text-texto">Sin plan activo</span>
-        </SummaryRow>
-      </SummaryBlock>
-    );
-  }
-  if (view.status === "expired") {
-    return (
-      <SummaryBlock title="Plan">
-        <SummaryRow label="Plan">
-          <span className="flex items-center justify-end gap-2">
-            <span className="tipo-compacto text-texto">Sin plan activo</span>
-            <StatusPill tone="error">Plan vencido</StatusPill>
-          </span>
-        </SummaryRow>
-        <p className="px-3 py-2 tipo-secundario text-texto">
-          Último plan vencido el {formatListDate(current.endsOn)}.
-        </p>
-      </SummaryBlock>
-    );
-  }
-  const freeze = view.freeze;
-  return (
-    <SummaryBlock title="Plan">
-      <SummaryRow label="Plan">
-        <span className="flex items-center justify-end gap-2">
-          {current.planName}
-          <StatusPill tone="exito">Activa</StatusPill>
-        </span>
-      </SummaryRow>
-      <SummaryRow label="Vigencia">
-        <span className="tabular">
-          {formatListDate(current.startsOn)} – {formatListDate(current.endsOn)}
-        </span>
-      </SummaryRow>
-      {/* Every Plan grants a fixed number of classes (follow-up 11). */}
-      <SummaryRow label="Clases disponibles" figure>
-        {classesLeft(
-          current.remainingClassAllowance,
-          current.originalClassAllowance,
-          current.extraClasses,
+        <SummaryRow label="Plan">Sin plan activo</SummaryRow>
+        {current == null || view.status === "none" ? null : (
+          <SummaryRow label="Plan vencido">
+            Último plan vencido el {formatListDate(current.endsOn)}.
+          </SummaryRow>
         )}
-      </SummaryRow>
-      {freeze?.state === "approved" ? (
-        <SummaryRow label="Congelado">
-          <span className="tabular">
-            {formatDayRange(freeze.startsOn, freeze.endsOn)}
-          </span>
-        </SummaryRow>
-      ) : null}
-      {/* Walkthrough n.º 60: the Plan she already bought. */}
-      {view.nextSubscription == null ? null : (
-        <SummaryRow label="Plan siguiente">
-          {`${view.nextSubscription.planName} · empieza el ${formatListDate(view.nextSubscription.startsOn)}`}
-        </SummaryRow>
+      </SummaryBlock>
+    );
+  }
+  const freeze = view.freeze?.state === "approved" ? view.freeze : undefined;
+  const left = current.remainingClassAllowance;
+  const total = current.originalClassAllowance ?? left;
+  return (
+    <PanelBlock title="Plan">
+      <div className="flex items-center gap-3.5 rounded-tarjeta border border-borde bg-superficie p-3.5">
+        <ClassRing
+          left={left}
+          total={total}
+          label={classesLeft(left, total, current.extraClasses)}
+        />
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <p className="tipo-etiqueta">
+            {freeze === undefined ? "Plan actual" : "Plan actual · congelado"}
+          </p>
+          <p className="tipo-titulo-fila">{current.planName}</p>
+          <p className="tipo-secundario tabular">
+            Vigencia {formatListDate(current.startsOn)} –{" "}
+            {formatListDate(current.endsOn)}
+          </p>
+          {current.extraClassesLine ? (
+            <p className="tipo-secundario">{current.extraClassesLine}</p>
+          ) : null}
+        </div>
+      </div>
+      {freeze === undefined ? null : (
+        <NeutralNotice icon="asterisk">
+          <span className="tipo-compacto-500">Congelado</span> del{" "}
+          {formatDayRange(freeze.startsOn, freeze.endsOn)}. Vence ahora el{" "}
+          {formatListDate(current.endsOn)}.
+        </NeutralNotice>
       )}
-      {current.extraClassesLine ? (
-        <p className="px-3 py-2 tipo-secundario text-texto">
-          {current.extraClassesLine}
-        </p>
-      ) : null}
-    </SummaryBlock>
+      {view.nextSubscription == null ? null : (
+        <SummaryRows>
+          <SummaryRow label="Plan siguiente">
+            {`${view.nextSubscription.planName} · empieza el ${formatListDate(view.nextSubscription.startsOn)}`}
+          </SummaryRow>
+        </SummaryRows>
+      )}
+    </PanelBlock>
   );
 }

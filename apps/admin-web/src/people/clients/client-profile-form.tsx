@@ -1,3 +1,4 @@
+import { cn } from "../../lib/cn";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   getGetAdminClientQueryKey,
@@ -6,7 +7,8 @@ import {
   type AdminClientDetailDto,
 } from "@pilates/api-contracts";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { X } from "lucide-react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { adminFetch } from "../../api/fetcher";
@@ -24,10 +26,15 @@ import {
   phoneValue,
   keptOrRequiredPhone,
 } from "../../components/form/phone-value";
-import { SummaryBlock, SummaryRow } from "../../components/panel/summary-rows";
+import {
+  PanelBlock,
+  SummaryBlock,
+  SummaryRow,
+} from "../../components/panel/summary-rows";
 import { Button } from "../../components/ui/button";
 import { InlineError } from "../../components/ui/inline-error";
 import { Input } from "../../components/ui/input";
+import { closeButtonClass } from "../../components/ui/sheet";
 
 const profileSchema = (stored: string | null) =>
   z.object({
@@ -90,43 +97,58 @@ export function ClientProfileForm({
     }
   });
 
+  // «Editar perfil» is at the end of the file and the form at its top.
+  const { setFocus } = form;
+  useEffect(() => setFocus("name"), [setFocus]);
+
   return (
     <Form {...form}>
-      <form onSubmit={submit} noValidate className="flex flex-col gap-4">
-        <FormErrorSummary />
-        <FormField
-          control={form.control}
-          name="name"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Nombre</FormLabel>
-              <FormControl>
-                <Input autoComplete="off" {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <PhoneFormField control={form.control} name="phone" />
+      <form onSubmit={submit} noValidate className="flex flex-col gap-3.5">
+        <PanelBlock
+          title="Contacto"
+          action={
+            <button
+              type="button"
+              aria-label="Cerrar la edición"
+              onClick={onCancel}
+              className={cn(closeButtonClass, "-mr-2")}
+            >
+              <X size={22} strokeWidth={1.7} aria-hidden="true" />
+            </button>
+          }
+        >
+          <FormErrorSummary />
+          <FormField
+            control={form.control}
+            name="name"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Nombre</FormLabel>
+                <FormControl>
+                  <Input autoComplete="off" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <PhoneFormField control={form.control} name="phone" />
+        </PanelBlock>
         <SummaryBlock title="Correo">
-          <SummaryRow label="Correo">{client.email}</SummaryRow>
-          <p className="px-3 py-2 tipo-secundario text-texto">
-            La clienta cambia su correo desde su app.
-          </p>
+          <SummaryRow label="Correo">
+            <span className="wrap-anywhere">{client.email}</span>
+          </SummaryRow>
         </SummaryBlock>
+        <p className="tipo-secundario text-texto">
+          La clienta cambia su correo desde su app.
+        </p>
         {failed ? (
           <InlineError>
             No pudimos guardar los cambios. Inténtalo de nuevo.
           </InlineError>
         ) : null}
-        <div className="flex gap-2">
-          <Button type="button" variant="neutral" size="sm" onClick={onCancel}>
-            Cancelar
-          </Button>
-          <Button type="submit" size="sm" busy={save.isPending}>
-            Guardar cambios
-          </Button>
-        </div>
+        <Button type="submit" busy={save.isPending} className="md:self-start">
+          Guardar cambios
+        </Button>
       </form>
     </Form>
   );

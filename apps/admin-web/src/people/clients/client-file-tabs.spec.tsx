@@ -116,12 +116,12 @@ const fileHandlers = () => [
   }),
 ];
 
-const openLucia = async () => {
+const openLucia = async (role: "region" | "dialog" = "region") => {
   const rendered = renderAdmin("/clientas");
   await rendered.user.click(
     await screen.findByRole("button", { name: "Lucía Fernández" }),
   );
-  const panel = await screen.findByRole("dialog", { name: "Lucía Fernández" });
+  const panel = await screen.findByRole(role, { name: "Lucía Fernández" });
   return { ...rendered, panel };
 };
 
@@ -152,7 +152,9 @@ describe("The Client file's tabs", () => {
       "aria-selected",
       "true",
     );
-    expect(await within(panel).findByText("5 de 8")).toBeInTheDocument();
+    expect(
+      await within(panel).findByRole("img", { name: "5 de 8" }),
+    ).toBeVisible();
     // A tab reads its list only when it is opened.
     expect(fileReads).toEqual([]);
   });
@@ -164,17 +166,22 @@ describe("The Client file's tabs", () => {
     await user.click(within(panel).getByRole("tab", { name: "Reservas" }));
 
     const next = await within(panel).findByRole("region", { name: "Próximas" });
-    expect(within(next).getByText("Reformer Pilates")).toBeInTheDocument();
+    expect(within(next).getByText("18:30")).toBeInTheDocument();
     expect(
-      within(next).getByText("jue 5 nov · 18:30 · Daniela Ortiz · Centro"),
+      within(next).getByText("Reformer Pilates · jue 5 nov"),
     ).toBeInTheDocument();
+    expect(
+      within(next).getAllByText("Daniela Ortiz · Sucursal Centro"),
+    ).toHaveLength(2);
     expect(within(next).getByText("En espera")).toBeInTheDocument();
     const past = within(panel).getByRole("region", { name: "Historial" });
-    expect(within(past).getByText("Barre")).toBeInTheDocument();
+    expect(within(past).getByText("Barre · jue 29 oct")).toBeInTheDocument();
     expect(
-      within(past).getByText("jue 29 oct · 18:30 · Carla Rojas · Equipetrol"),
+      within(past).getByText("Carla Rojas · Sucursal Equipetrol"),
     ).toBeInTheDocument();
-    expect(within(panel).queryByText("5 de 8")).not.toBeInTheDocument();
+    expect(
+      within(panel).queryByRole("img", { name: "5 de 8" }),
+    ).not.toBeInTheDocument();
   });
 
   it("lists her sales under Pagos with a way to Dinero", async () => {
@@ -222,7 +229,9 @@ describe("The Client file's tabs", () => {
     const { panel } = await openLucia();
 
     expect(tabNames(panel)).toEqual(["Resumen", "Reservas", "Evaluaciones"]);
-    expect(await within(panel).findByText("5 de 8")).toBeInTheDocument();
+    expect(
+      await within(panel).findByRole("img", { name: "5 de 8" }),
+    ).toBeVisible();
     expect(
       within(panel).queryByRole("button", {
         name: "Dar clase de cortesía",
@@ -240,7 +249,7 @@ describe("The Client file at 420 px", () => {
 
   it("fills the screen with the same tabs", async () => {
     server.use(...fileHandlers(), ...signedInHandlers());
-    const { panel } = await openLucia();
+    const { panel } = await openLucia("dialog");
 
     expect(panel).toHaveAttribute("data-presentation", "full-screen");
     expect(tabNames(panel)).toHaveLength(4);

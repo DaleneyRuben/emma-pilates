@@ -1,10 +1,14 @@
-import type { AdminPromotionContactDto } from "@pilates/api-contracts";
+import {
+  formatListDate,
+  type AdminClientDto,
+  type AdminClientPageDto,
+  type AdminPromotionContactDto,
+} from "@pilates/api-contracts";
 import { ClientCounts } from "./client-counts";
 import { useQuery } from "@tanstack/react-query";
-import { Bell, Download } from "lucide-react";
+import { Download } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { CatalogPage } from "../../catalog/catalog-page";
-import { cn } from "../../lib/cn";
 import { ClientPhoto } from "../../components/client-photo";
 import type { SearchChange } from "../../catalog/catalog-search";
 import { PageNotice } from "../../components/page/page-notice";
@@ -12,13 +16,19 @@ import { countFormat } from "../../components/table/pagination";
 import { SearchFilter } from "../../components/table/search-filter";
 import { Button } from "../../components/ui/button";
 import { InlineError } from "../../components/ui/inline-error";
+import { NeutralNotice } from "../../components/ui/neutral-notice";
 import { useAdminRole } from "../../session/admin-role";
 import type { ClientFilter, ClientSearch } from "../people-search";
-import { clientColumns } from "./client-columns";
+import { clientCard } from "./client-card";
+import { clientColumns, clientTemplate } from "./client-columns";
 import { ClientFilterChips } from "./client-filter-chips";
 import { clientTableQueryOptions } from "./client-queries";
 import { ClientDetailPanel } from "./client-detail-panel";
-import { closedAccountColumns } from "./closed-accounts/closed-account-columns";
+import { ClientFileStatus } from "./client-file-status";
+import {
+  closedAccountCard,
+  closedAccountColumns,
+} from "./closed-accounts/closed-account-columns";
 import { closedAccountTableQueryOptions } from "./closed-accounts/closed-account-queries";
 import { founderPlacesQueryOptions } from "./founder-places-query";
 import { useClientsExport } from "./use-clients-export";
@@ -31,10 +41,21 @@ const fundadoras = (count: number) =>
 const exclientas = (count: number) =>
   `${countFormat.format(count)} ${count === 1 ? "exclienta" : "exclientas"}`;
 
-// Follow-up 285 (rule 3): a line about the list sits in a white pill, never
-// loose on the page 100.
-const whitePill =
-  "self-start rounded-full bg-superficie px-3.5 py-2 tipo-compacto text-texto shadow-tarjeta";
+// What the directory adds up to; what is none is said once or left out.
+const directoryLine = (page: AdminClientPageDto): string =>
+  [
+    clientas(page.studioClientCount),
+    ...(page.studioClientCount === 0
+      ? []
+      : [
+          page.activePlanClientCount === 0
+            ? "ninguna con plan todavía"
+            : `${countFormat.format(page.activePlanClientCount)} con plan activo`,
+        ]),
+    ...(page.founderClientCount === 0
+      ? []
+      : [fundadoras(page.founderClientCount)]),
+  ].join(" · ");
 
 // The old Fundadoras page's subtitle, under the Fundadora chip for the
 // Administrator only (ADR-0102, ADR-0108).
@@ -42,10 +63,10 @@ function FounderPlaces() {
   const places = useQuery(founderPlacesQueryOptions());
   if (places.data === undefined) return null;
   return (
-    <p className={whitePill}>
+    <NeutralNotice icon="star">
       {countFormat.format(places.data.granted)} de{" "}
       {countFormat.format(places.data.places)} lugares de fundadora otorgados
-    </p>
+    </NeutralNotice>
   );
 }
 
@@ -54,13 +75,12 @@ function PresaleLine({ count }: { count: number }) {
   if (count === 0) return null;
   const one = count === 1;
   return (
-    <p className={cn(whitePill, "flex items-center gap-2")}>
-      <Bell size={16} strokeWidth={1.8} aria-hidden="true" />
+    <NeutralNotice icon="info">
       {clientas(count)}{" "}
       {one ? "pidió que le avisemos" : "pidieron que les avisemos"} cuando
       empiece la preventa. {one ? "Le llega" : "Les llega"} una notificación
       cuando hagas visibles los planes.
-    </p>
+    </NeutralNotice>
   );
 }
 
@@ -80,6 +100,9 @@ const emptyChip: Record<Exclude<ClientFilter, "closed">, string> = {
   // Follow-up 338b.
   presale: "Ninguna clienta pidió aviso de la preventa.",
 };
+
+const since = (client: AdminClientDto) =>
+  `Clienta desde ${formatListDate(client.clientSince)}`;
 
 function EmptyDirectory({
   searching,
@@ -139,6 +162,7 @@ export function ClientsPage({
   onLinkedClientSettled?: () => void;
 }) {
   const closed = search.filter === "closed";
+  const presale = search.filter === "presale";
   // Under «Cuenta cerrada» the directory is read only for the studio counts.
   const query = useQuery(
     clientTableQueryOptions(
@@ -163,6 +187,7 @@ export function ClientsPage({
   const exportButton = (
     <Button
       variant="neutral"
+      size="sm"
       busy={exportClients.isPending}
       disabled={
         shown === undefined ||
@@ -174,13 +199,15 @@ export function ClientsPage({
         exportClients.mutate(undefined, { onSuccess: setNotice });
       }}
     >
-      <Download size={16} strokeWidth={1.8} aria-hidden="true" />
+      <Download aria-hidden="true" />
       Exportar CSV
     </Button>
   );
   const filter: ReactNode = (
-    <div className="flex flex-col gap-3">
-      {query.data === undefined ? null : <ClientCounts page={query.data} />}
+    <div className="flex flex-col gap-3 md:gap-4">
+      {query.data === undefined || studio === 0 ? null : (
+        <ClientCounts page={query.data} />
+      )}
       <SearchFilter
         label="Buscar por nombre, correo o teléfono"
         value={search.q ?? ""}
@@ -192,6 +219,7 @@ export function ClientsPage({
         value={search.filter}
         onChange={(chip) => changeSearch({ filter: chip, page: 1 })}
         counts={{
+          all: studio,
           presale: query.data?.presaleClientCount,
           expiring: query.data?.expiringClientCount,
           unbooked: query.data?.unbookedClientCount,
@@ -204,10 +232,10 @@ export function ClientsPage({
         <PresaleLine count={query.data.presaleClientCount ?? 0} />
       ) : null}
       {closed ? (
-        <p className="self-start rounded-tarjeta bg-superficie px-4 py-3 tipo-compacto text-texto shadow-tarjeta">
+        <NeutralNotice icon="info">
           Exclientas que cerraron su cuenta y pidieron seguir recibiendo
           promociones. No tienen ficha.
-        </p>
+        </NeutralNotice>
       ) : null}
       {exportClients.isError ? (
         <InlineError>
@@ -219,10 +247,7 @@ export function ClientsPage({
   );
   const shared = {
     title: "Clientas",
-    subtitle:
-      query.data === undefined
-        ? undefined
-        : `${clientas(query.data.studioClientCount)} · ${countFormat.format(query.data.activePlanClientCount)} con plan activo · ${fundadoras(query.data.founderClientCount)}`,
+    subtitle: query.data === undefined ? undefined : directoryLine(query.data),
     actions: exportButton,
     filter,
     search,
@@ -246,6 +271,7 @@ export function ClientsPage({
         }
         query={closedQuery}
         columns={() => closedAccountColumns(setNotice)}
+        card={(contact) => closedAccountCard(contact, setNotice)}
       />
     );
   }
@@ -262,17 +288,25 @@ export function ClientsPage({
       }
       panelTitles={{ create: "Detalle de clienta", edit: (row) => row.name }}
       rangeLabel={({ shown: count }) =>
-        `Mostrando ${countFormat.format(count)} de ${clientas(studio ?? 0)}`
+        studio === 0
+          ? undefined
+          : `Mostrando ${countFormat.format(count)} de ${clientas(studio ?? 0)}`
       }
       query={query}
       openRowId={search.cliente}
       onLinkSettled={onLinkedClientSettled}
-      columns={(open) =>
-        clientColumns(open, { presale: search.filter === "presale" })
-      }
-      avatar={(client) => (
-        <ClientPhoto name={client.name} photo={client.photo} size={40} />
-      )}
+      beside
+      detailHead={(client) => ({
+        avatar: (
+          <ClientPhoto name={client.name} photo={client.photo} size={64} />
+        ),
+        line: since(client),
+        status: <ClientFileStatus client={client} />,
+      })}
+      panelDescription={since}
+      template={clientTemplate}
+      columns={(open) => clientColumns(open, { presale })}
+      card={(client, open) => clientCard(client, open, { presale })}
       renderForm={(client, done) =>
         client === undefined ? null : (
           <ClientDetailPanel clientId={client.id} onClosed={done} />

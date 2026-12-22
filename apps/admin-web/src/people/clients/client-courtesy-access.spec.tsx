@@ -35,7 +35,7 @@ describe("no Acceso de prueba (courtesy grants removed)", () => {
     await user.click(
       await screen.findByRole("button", { name: "Lucía Fernández" }),
     );
-    const panel = await screen.findByRole("dialog", {
+    const panel = await screen.findByRole("region", {
       name: "Lucía Fernández",
     });
 

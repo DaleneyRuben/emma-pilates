@@ -49,7 +49,7 @@ describe("AW22 courtesy and class return", () => {
     await user.click(
       await screen.findByRole("button", { name: "Lucía Fernández" }),
     );
-    const panel = await screen.findByRole("dialog", {
+    const panel = await screen.findByRole("region", {
       name: "Lucía Fernández",
     });
     await within(panel).findByRole("button", { name: "Devolver una clase" });
@@ -63,7 +63,7 @@ describe("AW22 courtesy and class return", () => {
     await user.click(
       await screen.findByRole("button", { name: "Lucía Fernández" }),
     );
-    const panel = await screen.findByRole("dialog", {
+    const panel = await screen.findByRole("region", {
       name: "Lucía Fernández",
     });
     await user.click(

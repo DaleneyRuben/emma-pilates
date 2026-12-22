@@ -48,7 +48,7 @@ const openDialog = async () => {
   await rendered.user.click(
     await screen.findByRole("button", { name: "Lucía Fernández" }),
   );
-  const panel = await screen.findByRole("dialog", { name: "Lucía Fernández" });
+  const panel = await screen.findByRole("region", { name: "Lucía Fernández" });
   await rendered.user.click(
     await within(panel).findByRole("button", { name: "Cerrar cuenta" }),
   );
@@ -80,7 +80,7 @@ describe("AW22 Cerrar cuenta", () => {
       "Se borran su nombre, correo, teléfono y foto. Sus pagos y clases se conservan sin sus datos, para la contabilidad del estudio.",
       "Esta acción no se puede deshacer.",
     ]) {
-      expect(within(dialog).getByText(line)).toBeInTheDocument();
+      expect(dialog).toHaveTextContent(line);
     }
     expect(within(dialog).queryByText(/crédito/)).not.toBeInTheDocument();
     expect(
@@ -111,11 +111,9 @@ describe("AW22 Cerrar cuenta", () => {
     );
     const { dialog } = await openDialog();
 
-    expect(
-      within(dialog).getByText(
-        "Su próximo plan Mensual 16 clases, ya pagado, que empezaba el jue 3 dic, también termina, sin reembolso.",
-      ),
-    ).toBeInTheDocument();
+    expect(dialog).toHaveTextContent(
+      "Su próximo plan Mensual 16 clases, ya pagado, que empezaba el jue 3 dic, también termina, sin reembolso.",
+    );
   });
 
   it("names only the lines that always apply to a Client with nothing ahead", async () => {
@@ -134,7 +132,11 @@ describe("AW22 Cerrar cuenta", () => {
     );
     const { dialog } = await openDialog();
 
-    expect(within(dialog).getAllByRole("listitem")).toHaveLength(2);
+    expect(dialog).toHaveTextContent(
+      "Se cierra su sesión en todos sus dispositivos y su correo queda libre.",
+    );
+    expect(dialog).not.toHaveTextContent(/Su plan|Se cancelan|Sale de/);
+    expect(within(dialog).queryByRole("status")).not.toBeInTheDocument();
   });
 
   it("closes the Account, reloads Clientes, and says so above the table", async () => {
@@ -152,7 +154,7 @@ describe("AW22 Cerrar cuenta", () => {
     expect(closures).toEqual([lucia.id]);
     expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
     expect(
-      screen.queryByRole("dialog", { name: "Lucía Fernández" }),
+      screen.queryByRole("region", { name: "Lucía Fernández" }),
     ).not.toBeInTheDocument();
     await waitFor(() => expect(listReads).toBeGreaterThan(readsBefore));
   });
@@ -252,12 +254,17 @@ describe("AW22 Cerrar cuenta", () => {
     ).not.toBeInTheDocument();
 
     await user.click(within(dialog).getByRole("button", { name: "Cerrar" }));
-    await user.keyboard("{Escape}");
+    await user.click(
+      within(screen.getByRole("region", { name: "Lucía Fernández" })).getByRole(
+        "button",
+        { name: "Cerrar" },
+      ),
+    );
     bookings = 2;
     await user.click(
       await screen.findByRole("button", { name: "Lucía Fernández" }),
     );
-    const panel = await screen.findByRole("dialog", {
+    const panel = await screen.findByRole("region", {
       name: "Lucía Fernández",
     });
     await user.click(

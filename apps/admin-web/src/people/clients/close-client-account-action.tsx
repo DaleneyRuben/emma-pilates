@@ -8,7 +8,7 @@ import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { adminFetch } from "../../api/fetcher";
 import { isApiError } from "../../api/problem";
-import { ActionRow } from "../../components/panel/action-rows";
+import { ActionButton } from "../../components/panel/action-rows";
 import { NeutralNotice } from "../../components/ui/neutral-notice";
 import { Button } from "../../components/ui/button";
 import { ConfirmDialog } from "../../components/ui/confirm-dialog";
@@ -33,6 +33,7 @@ export function CloseClientAccountAction({
   const close = useMutation({
     mutationFn: () => closeAdminClientAccount(client.id, undefined, adminFetch),
   });
+  const outlook = describeClosureForAdministrator(client);
   const refused =
     outcome === "refused" || client.closure.transferPaymentPending;
 
@@ -55,8 +56,9 @@ export function CloseClientAccountAction({
   };
 
   return (
-    <ActionRow
+    <ActionButton
       label="Cerrar cuenta"
+      ends
       onClick={() => {
         setOutcome(null);
         setOpen(true);
@@ -77,18 +79,15 @@ export function CloseClientAccountAction({
         }
         onConfirm={() => void confirm()}
       >
-        <ul className="flex list-disc flex-col gap-1.5 pl-4 text-texto">
-          {describeClosureForAdministrator(client).map((line) => (
-            <li key={line}>{line}</li>
-          ))}
-        </ul>
-        <p className="tipo-titulo-fila text-texto">
-          Esta acción no se puede deshacer.
-        </p>
+        <p>{outlook.ends.join(" ")} Esta acción no se puede deshacer.</p>
         {refused ? (
           // Follow-up 337i (Option A): the reason once, in one neutral line.
           <NeutralNotice icon="info">
             No se puede cerrar todavía: tiene un pago por QR en revisión.
+          </NeutralNotice>
+        ) : outlook.cancelled.length > 0 ? (
+          <NeutralNotice icon="info">
+            {outlook.cancelled.join(" ")}
           </NeutralNotice>
         ) : null}
         {outcome === "failed" ? (
@@ -97,6 +96,6 @@ export function CloseClientAccountAction({
           </InlineError>
         ) : null}
       </ConfirmDialog>
-    </ActionRow>
+    </ActionButton>
   );
 }

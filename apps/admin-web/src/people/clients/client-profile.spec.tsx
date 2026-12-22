@@ -43,7 +43,7 @@ const openLucia = async () => {
   );
   return {
     ...rendered,
-    panel: await screen.findByRole("dialog", { name: "Lucía Fernández" }),
+    panel: await screen.findByRole("region", { name: "Lucía Fernández" }),
   };
 };
 

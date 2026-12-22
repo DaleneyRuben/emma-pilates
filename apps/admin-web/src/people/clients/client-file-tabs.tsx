@@ -56,7 +56,7 @@ export function ClientFileTabs({
     <div
       role="tablist"
       aria-label="Ficha de la clienta"
-      className={cn(segmentedBarClass, "-mt-2 mx-7")}
+      className={segmentedBarClass}
     >
       {tabs.map((tab, index) => {
         const selected = tab.value === value;
@@ -71,7 +71,11 @@ export function ClientFileTabs({
             tabIndex={selected ? 0 : -1}
             onClick={() => onChange(tab.value)}
             onKeyDown={(event) => move(event, index)}
-            className={cn(segmentClass, selected && segmentCurrentClass)}
+            className={cn(
+              segmentClass,
+              "px-1",
+              selected && segmentCurrentClass,
+            )}
           >
             {tab.label}
           </button>

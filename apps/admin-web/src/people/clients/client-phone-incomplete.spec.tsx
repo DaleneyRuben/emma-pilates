@@ -70,7 +70,7 @@ describe("AW21/AW22 an incomplete phone", () => {
     await user.click(
       await screen.findByRole("button", { name: "Sofia Paredes" }),
     );
-    const panel = await screen.findByRole("dialog", { name: "Sofia Paredes" });
+    const panel = await screen.findByRole("region", { name: "Sofia Paredes" });
 
     expect(await within(panel).findByText("Celular incompleto")).toBeVisible();
     expect(within(panel).queryByText("Sin teléfono")).not.toBeInTheDocument();
@@ -87,7 +87,7 @@ describe("AW21/AW22 an incomplete phone", () => {
     await user.click(
       await screen.findByRole("button", { name: "Mariana Quiroga" }),
     );
-    const panel = await screen.findByRole("dialog", {
+    const panel = await screen.findByRole("region", {
       name: "Mariana Quiroga",
     });
 

@@ -9,14 +9,14 @@ import {
   resendClientInvitation,
 } from "@pilates/api-contracts";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Mail } from "lucide-react";
 import { useState } from "react";
 import { adminFetch } from "../../api/fetcher";
 import { isApiError } from "../../api/problem";
-import { fieldMessageClass } from "../../components/form/form";
-import { avisoClass } from "../../components/ui/aviso";
 import { Button } from "../../components/ui/button";
+import { InlineError } from "../../components/ui/inline-error";
+import { NeutralNotice } from "../../components/ui/neutral-notice";
 import { StatusPill } from "../../components/ui/status-pill";
-import { cn } from "../../lib/cn";
 import { EmailLimitNotice } from "../staff/staff-email-limit";
 import { isAccountEmailLimit } from "../staff/staff-problems";
 import { useEmailLimit } from "../staff/use-email-limit";
@@ -31,8 +31,8 @@ const expiryLine = (expiresAt: string | null | undefined): string | null => {
 };
 
 /**
- * A staff-created Account still waiting for activation, drawn as a Rosa Emma
- * aviso with the Staff app's «Reenviar enlace» (S06). The resend is offered
+ * A staff-created Account still waiting for activation, a card over
+ * the file with the Staff app's «Reenviar enlace» (S06). The resend is offered
  * only while her invitation can be read, so a self-registered Client
  * waiting for verification shows the notice alone.
  */
@@ -105,65 +105,50 @@ export function ClientPendingActivation({ clientId }: { clientId: string }) {
 
   return (
     <>
-      {/* RW-clientas-ficha-pendiente / -correo-rebotado: the state as a pill
-          above its line; a bounce waits on staff, so it is the solid one. */}
-      <section className={cn(avisoClass, "flex flex-col gap-1.5")}>
-        <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <span>
-            {bounced ? (
-              <StatusPill tone="accion">El correo rebotó</StatusPill>
-            ) : (
-              <StatusPill tone="advertencia">
-                Pendiente de activación
-              </StatusPill>
-            )}
-          </span>
-          <p className="tipo-secundario text-texto">
-            {bounced
-              ? `No pudimos entregar el correo de activación a ${delivery.data?.email}: esa dirección no existe. Confirma el correo con la clienta.`
-              : "Todavía no abrió el enlace del correo para crear su contraseña."}
-          </p>
-          {expiry === null || bounced ? null : (
-            <p className="tipo-secundario text-texto">{expiry}</p>
-          )}
-          {invitation.data === undefined || bounced ? null : (
+      {/* RW-clientas-ficha-pendiente / -correo-rebotado: the state as a tag
+          above its line, a bounce in red. */}
+      <section className="flex flex-col items-start gap-2 rounded-tarjeta border border-borde bg-superficie p-3.5 tipo-secundario text-texto">
+        {bounced ? (
+          <StatusPill tone="error">El correo rebotó</StatusPill>
+        ) : (
+          <StatusPill tone="accion">Pendiente de activación</StatusPill>
+        )}
+        <p>
+          {bounced
+            ? `No pudimos entregar el correo de activación a ${delivery.data?.email}: esa dirección no existe. Confirma el correo con la clienta.`
+            : "Todavía no abrió el enlace del correo para crear su contraseña."}
+        </p>
+        {expiry === null || bounced ? null : <p>{expiry}</p>}
+        {result === null ? null : result.ok ? (
+          <NeutralNotice icon="check">{result.message}</NeutralNotice>
+        ) : (
+          <InlineError>{result.message}</InlineError>
+        )}
+        {invitation.data === undefined || bounced ? null : (
+          <Button
+            variant="neutral"
+            size="sm"
+            disabled={resend.isPending || limit.seconds > 0}
+            busy={resend.isPending}
+            onClick={() => void send()}
+          >
+            <Mail aria-hidden="true" />
+            Reenviar enlace
+          </Button>
+        )}
+        {unreadable ? (
+          <>
+            <p>No pudimos comprobar su enlace de activación.</p>
             <Button
-              variant="link"
+              variant="neutral"
               size="sm"
-              className="h-auto self-start px-0"
-              disabled={resend.isPending || limit.seconds > 0}
-              busy={resend.isPending}
-              onClick={() => void send()}
+              busy={invitation.isFetching}
+              onClick={() => void invitation.refetch()}
             >
-              Reenviar enlace
+              Reintentar
             </Button>
-          )}
-          {unreadable ? (
-            <div className="flex flex-wrap items-baseline gap-x-2">
-              <p className="tipo-secundario text-texto">
-                No pudimos comprobar su enlace de activación.
-              </p>
-              <Button
-                variant="link"
-                size="sm"
-                className="h-auto px-0"
-                busy={invitation.isFetching}
-                onClick={() => void invitation.refetch()}
-              >
-                Reintentar
-              </Button>
-            </div>
-          ) : null}
-          {result === null ? null : result.ok ? (
-            <p role="status" className="tipo-secundario text-texto">
-              {result.message}
-            </p>
-          ) : (
-            <p role="alert" className={fieldMessageClass}>
-              {result.message}
-            </p>
-          )}
-        </div>
+          </>
+        ) : null}
       </section>
       <EmailLimitNotice limit={limit} />
     </>

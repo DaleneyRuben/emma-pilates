@@ -62,7 +62,7 @@ const openLucia = async () => {
   await rendered.user.click(
     await screen.findByRole("button", { name: "Lucía Fernández" }),
   );
-  const panel = await screen.findByRole("dialog", { name: "Lucía Fernández" });
+  const panel = await screen.findByRole("region", { name: "Lucía Fernández" });
   const notice = (
     await within(panel).findByText("Pendiente de activación")
   ).closest("section") as HTMLElement;
@@ -123,8 +123,9 @@ describe("AW22 Pendiente de activación with «Reenviar enlace»", () => {
     expect(
       await within(notice).findByText(
         "Enviamos un nuevo enlace de activación.",
+        { selector: '[role="status"] *' },
       ),
-    ).toHaveAttribute("role", "status");
+    ).toBeVisible();
     expect(resends).toBe(1);
     expect(
       await within(notice).findByText("El enlace vence el jue 12 mar."),
@@ -185,8 +186,9 @@ describe("AW22 Pendiente de activación with «Reenviar enlace»", () => {
     expect(
       await within(notice).findByText(
         "Ya activó su cuenta o la invitación ya no existe; vuelve a abrir la ficha.",
+        { selector: '[role="alert"] *' },
       ),
-    ).toHaveAttribute("role", "alert");
+    ).toBeVisible();
   });
 
   it("asks to try again after any other failure", async () => {
@@ -198,8 +200,9 @@ describe("AW22 Pendiente de activación with «Reenviar enlace»", () => {
     expect(
       await within(notice).findByText(
         "No pudimos reenviar el enlace. Inténtalo de nuevo.",
+        { selector: '[role="alert"] *' },
       ),
-    ).toHaveAttribute("role", "alert");
+    ).toBeVisible();
   });
 
   it("still offers the resend after a passing failure to read her invitation", async () => {
