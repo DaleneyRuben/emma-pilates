@@ -601,6 +601,8 @@ if (CONVERT) {
       n += 1;
     }
   }
+  // 347: the boards of the health pause, drawn from the converted ones.
+  n += require('./salud/index.cjs').dibujar(path.join(out, 'design')).length;
   console.log(`${n} boards converted`);
   return;
 }
