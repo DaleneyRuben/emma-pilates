@@ -14,7 +14,7 @@ const boxed: (
   "primary" | "secondary" | "neutral" | "outline" | "destructive" | "ghost"
 )[] = ["primary", "secondary", "neutral", "outline", "destructive", "ghost"];
 
-export const buttonVariants = cva(
+const variants = cva(
   "inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-boton transition-[background-color,box-shadow] focus-visible:shadow-foco disabled:pointer-events-none disabled:opacity-40 [&_svg]:size-[18px] [&_svg]:shrink-0 [&_svg]:stroke-[1.7]",
   {
     variants: {
@@ -66,8 +66,12 @@ export const buttonVariants = cva(
   },
 );
 
+// Merged, so that a small button keeps its own border on a link too.
+export const buttonVariants = (props?: Parameters<typeof variants>[0]) =>
+  cn(variants(props));
+
 type ButtonProps = ComponentProps<"button"> &
-  VariantProps<typeof buttonVariants> & {
+  VariantProps<typeof variants> & {
     asChild?: boolean;
     /** Follow-up 93: a request this button sent is in flight. */
     busy?: boolean;

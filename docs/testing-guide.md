@@ -15432,3 +15432,8 @@ D. **The file.**
    - **Editar perfil** puts the form where Contacto was, with the focus on Nombre; its **×** leaves without saving.
    - Pending, bounced and deactivated accounts say so in a box over the tabs.
 E. **Cuenta cerrada.** Each former Client keeps **Dejar de enviar**; the confirmation is one paragraph.
+F. **Inicio.** The day and the Branch over the greeting (only the day on a phone). A rose card leads with today's bookings, occupancy and hours at the selected Branch, over a drawing; without classes it says «Sin clases hoy.» with another drawing.
+   - Beside it, **Cobrado hoy** has the total, Efectivo and QR in their own lines, and «3 QR por revisar, aún no cuentan» only when there are some. The Coordinator sees **Clientas** with three figures instead.
+   - **Por resolver** has one tile for each thing that waits: a number, its name and a note. The whole tile opens its page; there is no **Revisar** button. The order is payments, pauses, contacts, pay, comments, supplies.
+   - **Clases de hoy** lists each class with its places left («1 lugar» solid, «Llena» outlined) and opens Horario. Without classes the section is not there.
+   - **Recomendaciones** has one card per group, at most three, with **Ver las 9** beside the title. The Coordinator has no **Descartar**.

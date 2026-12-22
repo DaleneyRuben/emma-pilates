@@ -1,4 +1,9 @@
-import { useId, useLayoutEffect, useSyncExternalStore } from "react";
+import {
+  useId,
+  useLayoutEffect,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
 import { cn } from "../../lib/cn";
 
 /*
@@ -62,12 +67,15 @@ export function LoadingArea({
   label,
   delayed,
   rows = 6,
+  children,
 }: {
   /** The Spanish status, e.g. «Cargando el horario…»; the rows are not read. */
   label: string;
   /** The 400 ms of nothing; the router's page switch waits itself. */
   delayed: boolean;
   rows?: number;
+  /** The page's own shapes, where it does not become a list. */
+  children?: ReactNode;
 }) {
   const first = useIsFirstLoader(useId());
   if (!first) return null;
@@ -77,11 +85,12 @@ export function LoadingArea({
         aria-hidden="true"
         data-slot="loading-rows"
         className={cn(
-          "divide-y divide-borde border-y border-borde md:rounded-tarjeta md:border md:bg-superficie md:px-4",
+          children === undefined &&
+            "divide-y divide-borde border-y border-borde md:rounded-tarjeta md:border md:bg-superficie md:px-4",
           delayed && "carga-demora",
         )}
       >
-        <LoadingRows rows={rows} />
+        {children ?? <LoadingRows rows={rows} />}
       </div>
     </div>
   );

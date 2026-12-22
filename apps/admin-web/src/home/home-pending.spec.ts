@@ -11,7 +11,7 @@ const none = {
 
 // P01: «Por resolver», each row with the tab that settles it.
 describe("the Inicio pending list", () => {
-  it("names each waiting thing, the pay to approve first, with its tab", () => {
+  it("names each waiting thing in the boards' order, with its tab", () => {
     expect(
       pendingRows(
         {
@@ -25,20 +25,16 @@ describe("the Inicio pending list", () => {
         { branchName: "Centro", monthLabel: "noviembre de 2026" },
       ).map((row) => [row.title, row.note, row.to]),
     ).toEqual([
-      ["3 sueldos por aprobar", "noviembre de 2026", "/dinero/sueldos"],
-      ["1 pago por revisar", "Por QR, desde la app", "/dinero/pagos"],
+      ["Pago por revisar", "Por QR, desde la app", "/dinero/pagos"],
+      ["Pausa por decidir", "Pedida desde la app", "/clientas/congelamientos"],
       [
-        "1 congelamiento por decidir",
-        "Pedido desde la app",
-        "/clientas/congelamientos",
-      ],
-      [
-        "3 clientas para contactar",
+        "Clientas para contactar",
         "Primeros 90 días sin reservar",
         "/clientas/para-contactar",
       ],
-      ["2 comentarios nuevos", "Desde las apps", "/comentarios"],
-      ["1 insumo con stock bajo", "Sucursal Centro", "/estudio/insumos"],
+      ["Sueldos por aprobar", "noviembre de 2026", "/dinero/sueldos"],
+      ["Comentarios nuevos", "Desde las apps", "/comentarios"],
+      ["Insumo con stock bajo", "Sucursal Centro", "/estudio/insumos"],
     ]);
   });
 
@@ -48,7 +44,7 @@ describe("the Inicio pending list", () => {
         { ...none, payments: 2 },
         { branchName: undefined, monthLabel: "" },
       ).map((row) => row.title),
-    ).toEqual(["2 pagos por revisar"]);
+    ).toEqual(["Pagos por revisar"]);
     expect(
       pendingRows(none, { branchName: undefined, monthLabel: "" }),
     ).toEqual([]);

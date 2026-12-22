@@ -2,121 +2,78 @@ import { formatMoney } from "@pilates/api-contracts";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
+import type { AdminPath } from "../app/navigation";
 import { countFormat } from "../components/table/pagination";
+import { IconDisc } from "../components/ui/icon-disc";
+import {
+  Banknote,
+  CircleAlert,
+  Users,
+  type Icon,
+} from "../components/ui/icons";
+import { NeutralNotice } from "../components/ui/neutral-notice";
 import { TextLink } from "../components/ui/text-link";
 import { monthKpisQueryOptions } from "../indicators/indicator-queries";
-import { boliviaParts } from "../lib/bolivia-time";
 import { incomeReportQueryOptions } from "../report/report-queries";
-import { weekSessionsQueryOptions } from "../schedule/schedule-queries";
-import { cn } from "../lib/cn";
-import { todaySummary } from "./home-pending";
 
-// Rosa Emma (RW-inicio): a white card with its `etiqueta` label and its
-// figure in Lora; the money card is the page's one Rosa profundo block.
-export function SummaryCard({
+/** The card beside the rose one: a glyph, its name and where to follow. */
+function SummaryCard({
   title,
-  aside,
-  strong = false,
+  icon: Icon,
+  link,
   children,
 }: {
   title: string;
-  aside?: ReactNode;
-  strong?: boolean;
+  icon: Icon;
+  link: { to: AdminPath; label: string };
   children: ReactNode;
 }) {
   const id = `inicio-${title.replaceAll(" ", "-").toLowerCase()}`;
   return (
     <section
       aria-labelledby={id}
-      className={cn(
-        "flex min-h-[130px] flex-col gap-1.5 rounded-tarjeta px-5 py-[22px]",
-        strong
-          ? "bg-destacado text-sobre-destacado"
-          : "bg-superficie text-texto shadow-tarjeta",
-      )}
+      className="flex flex-col gap-1.5 rounded-tarjeta border border-borde bg-superficie px-[18px] pt-[18px] pb-2 text-texto"
     >
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex items-center gap-2.5">
+        <IconDisc>
+          <Icon size={20} aria-hidden="true" />
+        </IconDisc>
         <h2 id={id} className="tipo-etiqueta">
           {title}
         </h2>
-        {aside}
       </div>
       {children}
+      <TextLink asChild className="mt-auto -mb-1 self-start">
+        <Link to={link.to}>{link.label}</Link>
+      </TextLink>
     </section>
   );
 }
 
-function Figure({ value, label }: { value: string; label: string }) {
+function CardFailure({ children }: { children: string }) {
   return (
-    <span className="flex flex-col">
-      <span className="tipo-cifra text-texto">{value}</span>
-      <span className="tipo-secundario text-texto">{label}</span>
-    </span>
-  );
-}
-
-/**
- * P01's «Hoy», FIX-084 (Inicio A): today's classes at the selected Branch,
- * their bookings and occupancy as three figures, then each class with its
- * time as a figure (follow-up 285).
- */
-export function TodayCard({
-  branch,
-  today,
-  monday,
-}: {
-  branch: { id: string; name: string };
-  today: string;
-  monday: string;
-}) {
-  const week = useQuery(weekSessionsQueryOptions(branch.id, monday));
-  const day = todaySummary(week.data ?? [], today);
-  return (
-    <SummaryCard
-      title="Hoy"
-      aside={
-        <TextLink asChild>
-          <Link to="/horario">Ver horario</Link>
-        </TextLink>
-      }
+    <p
+      role="alert"
+      className="flex items-start gap-2 tipo-compacto text-peligro"
     >
-      <div className="grid grid-cols-3 gap-2">
-        <Figure
-          value={countFormat.format(day.classes)}
-          label={day.classes === 1 ? "clase" : "clases"}
-        />
-        <Figure
-          value={countFormat.format(day.bookings)}
-          label={day.bookings === 1 ? "reserva" : "reservas"}
-        />
-        <Figure
-          value={
-            day.occupancyPercent === null ? "—" : `${day.occupancyPercent} %`
-          }
-          label="ocupación"
-        />
-      </div>
-      {day.classes === 0 ? (
-        <p className="tipo-compacto text-texto">Sin clases hoy.</p>
-      ) : (
-        <ul className="flex flex-col gap-1 text-texto">
-          {day.sessions.map((session) => (
-            <li key={session.id} className="flex items-baseline gap-3">
-              <span className="tipo-cifra">
-                {boliviaParts(session.startsAt).time}
-              </span>
-              <span className="tipo-compacto tabular">
-                {`${session.classTypeName} · ${session.trainerName} (${session.bookedCount} de ${session.capacity})`}
-              </span>
-            </li>
-          ))}
-        </ul>
-      )}
-    </SummaryCard>
+      <CircleAlert size={18} aria-hidden="true" className="shrink-0" />
+      {children}
+    </p>
   );
 }
 
-/** P01's «Cobrado hoy», FIX-084 (Inicio A): the Administrator's day. */
+const bone = "block rounded-[8px] bg-suave";
+
+function Method({ label, centavos }: { label: string; centavos: number }) {
+  return (
+    <div className="flex justify-between gap-2.5 py-2.5">
+      <dt className="tipo-compacto">{label}</dt>
+      <dd className="tipo-compacto-500 tabular">{formatMoney(centavos)}</dd>
+    </div>
+  );
+}
+
+/** P01's «Cobrado hoy»: the Administrator's day, by method. */
 export function MoneyCard({
   today,
   pendingPayments,
@@ -130,36 +87,44 @@ export function MoneyCard({
   return (
     <SummaryCard
       title="Cobrado hoy"
-      strong
-      aside={
-        <TextLink asChild className="text-sobre-destacado">
-          <Link to="/dinero/pagos">Ver pagos</Link>
-        </TextLink>
-      }
+      icon={Banknote}
+      link={{ to: "/dinero/pagos", label: "Ver pagos" }}
     >
-      {income.data === undefined ? (
-        <p className="tipo-compacto">
-          {income.isError
-            ? "No pudimos cargar lo cobrado."
-            : "Cargando lo cobrado…"}
-        </p>
+      {income.data !== undefined ? (
+        <>
+          <p className="mt-1 tipo-cifra-grande">
+            {formatMoney(income.data.totalCentavos)}
+          </p>
+          <dl className="flex flex-col divide-y divide-borde">
+            <Method label="Efectivo" centavos={income.data.byMethod.cash} />
+            <Method label="QR" centavos={income.data.byMethod.transfer} />
+          </dl>
+          {pendingPayments === 0 ? null : (
+            <NeutralNotice still icon="clock">
+              {countFormat.format(pendingPayments)} QR por revisar, aún no
+              cuentan
+            </NeutralNotice>
+          )}
+        </>
+      ) : income.isError ? (
+        <CardFailure>No pudimos cargar lo cobrado.</CardFailure>
       ) : (
         <>
-          <span className="tipo-cifra-grande">
-            {formatMoney(income.data.totalCentavos)}
-          </span>
-          <span className="tipo-cuerpo tabular">
-            {[
-              `Efectivo ${formatMoney(income.data.byMethod.cash)}`,
-              `QR ${formatMoney(income.data.byMethod.transfer)}`,
-              pendingPayments === 0
-                ? "ninguno por revisar"
-                : `${countFormat.format(pendingPayments)} QR por revisar, aún no cuentan`,
-            ].join(" · ")}
-          </span>
+          <p className="tipo-compacto">Cargando lo cobrado…</p>
+          <span aria-hidden="true" className={`${bone} h-[34px] w-1/2`} />
+          <span aria-hidden="true" className={`${bone} h-3 w-4/5`} />
         </>
       )}
     </SummaryCard>
+  );
+}
+
+function Figure({ value, label }: { value: string; label: string }) {
+  return (
+    <div className="flex flex-col gap-0.5">
+      <span className="tipo-cifra">{value}</span>
+      <span className="tipo-secundario">{label}</span>
+    </div>
   );
 }
 
@@ -169,20 +134,11 @@ export function ClientsCard({ month }: { month: string }) {
   return (
     <SummaryCard
       title="Clientas"
-      aside={
-        <TextLink asChild>
-          <Link to="/clientas">Ver clientas</Link>
-        </TextLink>
-      }
+      icon={Users}
+      link={{ to: "/clientas", label: "Ver clientas" }}
     >
-      {kpis.data === undefined ? (
-        <p className="tipo-compacto text-texto">
-          {kpis.isError
-            ? "No pudimos cargar las clientas."
-            : "Cargando las clientas…"}
-        </p>
-      ) : (
-        <div className="grid grid-cols-3 gap-2">
+      {kpis.data !== undefined ? (
+        <div className="mt-2 grid grid-cols-3 gap-2">
           <Figure
             value={countFormat.format(kpis.data.activeClients)}
             label="activas"
@@ -193,6 +149,13 @@ export function ClientsCard({ month }: { month: string }) {
           />
           <Figure value={`${kpis.data.renewalPercent} %`} label="renovación" />
         </div>
+      ) : kpis.isError ? (
+        <CardFailure>No pudimos cargar las clientas.</CardFailure>
+      ) : (
+        <>
+          <p className="tipo-compacto">Cargando las clientas…</p>
+          <span aria-hidden="true" className={`${bone} h-[34px] w-4/5`} />
+        </>
       )}
     </SummaryCard>
   );

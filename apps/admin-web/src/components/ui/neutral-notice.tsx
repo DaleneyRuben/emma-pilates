@@ -17,14 +17,17 @@ const glyphs = {
 export function NeutralNotice({
   children,
   icon,
+  still = false,
 }: {
   children: ReactNode;
   icon: keyof typeof glyphs;
+  /** Part of the page at rest: read in its place, never announced. */
+  still?: boolean;
 }) {
   const Glyph = glyphs[icon];
   return (
     <p
-      role="status"
+      role={still ? undefined : "status"}
       data-notice="neutral"
       data-icon={icon}
       className="flex items-start gap-2 rounded-control bg-superficie px-3 py-2.5 tipo-compacto text-texto shadow-tarjeta"
