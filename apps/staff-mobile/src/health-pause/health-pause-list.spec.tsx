@@ -69,6 +69,13 @@ describe("Pausas with one for health", () => {
 
     expect(await screen.findByTestId("health-pause-facts")).toBeOnTheScreen();
     expect(screen.getByRole("header", { name: "Pausas" })).toBeOnTheScreen();
+    // The board's «‹ Andrea Rocha» goes where it says: her file.
+    const panel = within(screen.getByTestId("list-detail-detail"));
+    expect(panel.queryByRole("button", { name: "Volver a Pausas" })).toBeNull();
+    await fireEvent.press(panel.getByRole("button", { name: "Volver a Andrea Rocha" }));
+    expect(
+      await screen.findByRole("button", { name: /^Pausa por salud/ }, { timeout: 5000 }),
+    ).toBeOnTheScreen();
     jest.restoreAllMocks();
   });
 
