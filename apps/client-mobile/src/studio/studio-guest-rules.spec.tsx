@@ -49,6 +49,7 @@ describe("the studio's rules for a guest", () => {
       "Si faltas, la clase se descuenta",
       "Sin límite de clases por semana",
       "Pausa tu plan una vez",
+      "¿Necesitas más tiempo por salud?",
     ]) {
       expect(screen.queryByText(gone)).toBeNull();
     }

@@ -131,7 +131,7 @@ describe("Cómo funciona el estudio, round 2", () => {
       "Tu lugar pasa a la lista de espera.",
       "No usa clases. Te avisamos si hay lugar.",
       "Cada plan recomienda cuántas tomar.",
-      "Hasta 15 días: tu plan se alarga.",
+      "En planes de 90 días, hasta 15 días. Tu plan se alarga.",
       "Tolerancia: 10 min. Después se pierde.",
       "Avísale a la instructora.",
       "Reserva y cancela hasta 2 h 30 antes.",
@@ -151,6 +151,34 @@ describe("Cómo funciona el estudio, round 2", () => {
     // A rule with nothing to add is its title alone.
     expect(screen.getByLabelText("Si faltas, la clase se descuenta")).toBeOnTheScreen();
     expect(screen.getByLabelText("Medias antideslizantes obligatorias")).toBeOnTheScreen();
+  });
+
+  // Follow-up 347 (rule 28): the one place that offers a longer pause for her health.
+  it("opens WhatsApp with the message written when she needs more time", async () => {
+    const openURL = jest.spyOn(Linking, "openURL").mockResolvedValue(true);
+    const screen = await openRules();
+
+    expect(screen.getByText("¿Necesitas más tiempo por salud?")).toBeOnTheScreen();
+    const link = screen.getByRole("link", { name: /Escríbenos/ });
+    expect(link).toHaveStyle({ minHeight: 44 });
+    await fireEvent.press(link);
+    expect(openURL).toHaveBeenCalledWith(
+      `https://wa.me/59169041516?text=${encodeURIComponent(
+        "Hola, soy Sofía Guzmán. Quiero consultar por una pausa más larga para mi plan.",
+      )}`,
+    );
+  });
+
+  it("opens El estudio to choose when the studio has several numbers", async () => {
+    const openURL = jest.spyOn(Linking, "openURL").mockResolvedValue(true);
+    const screen = await openStudio([achumani, sopocachi]);
+    await fireEvent.press(screen.getByRole("button", { name: /^Cómo funciona el estudio/ }));
+    await fireEvent.press(await screen.findByRole("link", { name: /Escríbenos/ }));
+
+    await waitFor(() =>
+      expect(screen.getByRole("header", { name: "El estudio" })).toBeOnTheScreen(),
+    );
+    expect(openURL).not.toHaveBeenCalled();
   });
 
   it("writes the studio's Cancellation Window in every rule about it", async () => {

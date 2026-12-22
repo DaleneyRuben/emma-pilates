@@ -120,6 +120,39 @@ describe("Mi plan with a Freeze", () => {
     expect(screen.queryByText(/^En revisión/)).toBeNull();
   });
 
+  // Follow-up 347, rule 46 (C12e, C12z): both pauses read the same to her.
+  it.each([
+    ["En pausa", "from the first day", 0, "active"],
+    ["En pausa", "over «Por vencer»", -2, "expiring_soon"],
+    ["Activo", "not before it", 1, "active"],
+    ["Por vencer", "not before it, near her end", 1, "expiring_soon"],
+  ])("labels the plan card «%s», %s", async (label, _when, offset, status) => {
+    const start = addCivilDays(today, offset);
+    const screen = await openMiPlan({
+      "/api/v1/clients/current/subscription": () =>
+        jsonResponse(
+          view({
+            status,
+            freeze: {
+              id: "freeze-1",
+              state: "approved",
+              startsOn: start,
+              endsOn: addCivilDays(start, 23),
+            },
+            canRequestFreeze: false,
+          }),
+        ),
+    });
+
+    const card = within(screen.getByTestId("subscription-hero"));
+    for (const each of ["En pausa", "Activo", "Por vencer"]) {
+      if (each === label) expect(card.getByText(each)).toBeOnTheScreen();
+      else expect(card.queryByText(each)).toBeNull();
+    }
+    expect(screen.queryByRole("button", { name: /^Pausar plan/ })).toBeNull();
+    expect(screen.queryByText(/salud/i)).toBeNull();
+  });
+
   it("says «En pausa del … al …» before an approved Freeze starts", async () => {
     const start = addCivilDays(today, 1);
     const end = addCivilDays(start, 6);
