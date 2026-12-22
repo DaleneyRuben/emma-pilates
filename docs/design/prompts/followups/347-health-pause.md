@@ -1,6 +1,6 @@
 # Follow-up 347: the health pause («Pausa por salud»)
 
-Targets: 116 new boards in `design/client/`, `design/staff/` and `design/web/`. No approved board changed.
+Targets: 141 new boards in `design/client/`, `design/staff/` and `design/web/`. No approved board changed.
 
 Written 2026-12-22, for release 1.7.0. **Drawn, waiting for the owner's approval. No code before it.** This document is what the code is built from: the boards show the screens, and the rules are here.
 
@@ -9,7 +9,8 @@ Written 2026-12-22, for release 1.7.0. **Drawn, waiting for the owner's approval
 - **Owner, her 11 rules**: section 1.
 - **Owner, decided one by one**: 5, 6, 11, 12, 13, 25.
 - **Owner, confirmed from a short list**: 2, 9, 10, 15, 16, 17, 20, 22, 23, 26, 27.
-- **Accepted by the orchestrator, not seen one by one by the owner**: 1, 3, 4, 7, 8, 14, 18, 19, 21, 24, 28 and section 6. She can object before the code. They are marked «(orchestrator)».
+- **Owner, later on 2026-12-22**: the client asks through WhatsApp only, with no form in the app.
+- **Accepted by the orchestrator, not seen one by one by the owner**: 1, 3, 4, 7, 8, 14, 18, 19, 21, 24, 28, 29 to 45 and section 6. She can object before the code. They are marked «(orchestrator)».
 - **Details that appeared while drawing**: section 7. Nobody has confirmed them yet.
 
 ## 1. The owner's rules
@@ -36,6 +37,12 @@ Written 2026-12-22, for release 1.7.0. **Drawn, waiting for the owner's approval
 
 **4 (orchestrator). The first day can be corrected later**, in «Cambiar pausa», with the same rules. The plan and the returned classes are calculated again. Example: the first day was Nov 28 and should be Dec 5. The Dec 1 class counts as used again and the plan ends 7 days earlier.
 
+**29 (orchestrator). How far back.** The coordinator may start a pause up to 60 days before today. Earlier days are crossed out in her calendar, and touching one says why: «Antes del lun 28 sep, solo la administradora puede empezarla.» The administrator has no such limit. Example: on Nov 27 the coordinator's first possible day is Sep 28. If the pause started earlier, she may still change its last day, but not its first (E-C22e).
+
+**30 (orchestrator). She came this morning.** The pause starts tomorrow at the earliest. If she already came back and attended before anybody registered the pause, it cannot start before that class.
+
+**31 (orchestrator). The last paused day** may be yesterday or later. Example: she comes back today and the pause is registered today, until yesterday.
+
 Days are counted with both ends. Example: Nov 17 to Dec 20 is 34 days, and a plan that ended on Dec 11 ends on Jan 14.
 
 ## 3. Plans
@@ -54,7 +61,19 @@ Days are counted with both ends. Example: Nov 17 to Dec 20 is 34 days, and a pla
 
 **10. A payment to regularize blocks it** until it is resolved. She loses nothing, because the pause may start in the past. The coordinator reads «Hay un pago por regularizar. Lo resuelve la administradora.» and no amount. The administrator reads «Hay un pago por regularizar. Resuélvelo primero.» and «Ver el pago». Example: it is resolved on Dec 28 and that day the pause is granted from Dec 15.
 
-**23. A founder who already lost her benefit** because the plan expired before the pause was granted gets it back. Example: the plan ended on Dec 10, the system removed the benefit on Dec 18 and the pause is granted on Dec 22 from Nov 28.
+**23. A founder who already lost her benefit** because the plan expired before the pause was granted gets it back. Example: the plan ended on Dec 10, the system removed the benefit on Dec 18 and the pause is granted on Dec 22 from Nov 28. If she bought at the normal price in between, the benefit applies from her next purchase, with no refund. The review step adds the row «Recupera su membresía fundadora».
+
+**32 (orchestrator). Returning early moves the next plan back** by the same days, also if it was bought during the pause. It never starts before its original date. Example: the next plan was going to start on Jan 8 and the pause is 14 days shorter: it starts on Dec 25.
+
+**33 (orchestrator). The next plan moves by the days the current one really gets longer.** Example: a health pause of 30 days replaces an approved normal one of 7. The next plan moves 23 days from the date it has today.
+
+**34 (orchestrator). A plan at 0 with a booking after the pause** counts as having a class left.
+
+**35 (orchestrator). The payment is observed while she is paused.** The pause can be ended or shortened, not made longer until it is regularized: «Hay un pago por regularizar. Puedes acortar la pausa, no alargarla.»
+
+**36 (orchestrator). The sale is voided:** the pause ends with the plan.
+
+**37 (orchestrator). Only paid plans** can be paused, a single class included. A guest class and a courtesy access cannot.
 
 ## 4. The normal pause (15 days)
 
@@ -66,13 +85,25 @@ Days are counted with both ends. Example: Nov 17 to Dec 20 is 34 days, and a pla
 
 **13. Running:** it ends the day before the health pause and counts as used, with the days it lasted. Example: normal Dec 15 to 29, ill from Dec 20. The normal one lasted 5 days.
 
-**14 (orchestrator). «Pausar plan» is not shown to the client during a health pause.** It comes back afterwards if her plan allows it.
+**14 (orchestrator). «Pausar plan» is not shown to the client during a health pause.** It comes back afterwards if her plan allows it. It is not shown either while a health pause waits to start.
+
+**38 (orchestrator). A normal pause that the health pause removed** comes back only with «Quitar pausa», and only if it had been approved. It does not come back when the health pause is changed or ended. A withdrawn request does not come back.
+
+**39 (orchestrator). A normal pause covered from its first day** by the health pause is removed and she gets her right back, although it had started.
+
+**40 (orchestrator).** If the plan reaches the first paused day only thanks to the days of a normal pause that would be removed, the health pause cannot start on that day.
 
 ## 5. Changing, ending, classes, money and who sees what
 
 **15. She returns early.** The cancelled classes are not booked again, because somebody may have taken the place. She has them in her plan. The plan ends earlier, since only the days used are added. Example: until Feb 6, returns on Jan 25: 13 days less.
 
-**16. «Terminar pausa» counts from today.** Yesterday was the last paused day and she can book today. Before the first day the button is «Quitar pausa»: everything goes back, except the cancelled classes.
+**41 (orchestrator). She returns early and has a booking her plan no longer covers.** It is cancelled and returned, and the review step shows it before confirming. Example: the plan was going to end on Jan 19 and now ends on Jan 10. The class of Jan 12 is cancelled.
+
+**16. «Terminar pausa» counts from today.** Yesterday was the last paused day and she can book today. Before the first day, and also on the first day, the button is «Quitar pausa»: everything goes back, except the cancelled classes. On the first day the dialog says «Empezó hoy. Su plan queda como antes.»
+
+**42 (orchestrator). Correcting the first day makes a class count again and she already spent it:** it is not allowed. «Ya usó esa clase: cancela antes una reserva.»
+
+**43 (orchestrator). An instructor marks «Asistió» on a class that was returned.** The mark is saved and nothing moves. It is fixed in «Cambiar pausa».
 
 **17. Several health pauses in one plan** are allowed, without overlapping. One that ended is not changed: a new one is granted. Example: she returned on Feb 7 and falls ill again on Feb 20.
 
@@ -82,12 +113,18 @@ Days are counted with both ends. Example: Nov 17 to Dec 20 is 34 days, and a pla
 
 | When | Who | Title | Text |
 |---|---|---|---|
-| Granted, or its last day changed | Client | Tu plan está en pausa | Hasta el 20 dic. Ahora vence el 20 mar. |
-| Ended or removed by hand | Client | Tu pausa terminó | Ya puedes reservar. |
-| The coordinator grants, changes or ends one | Administrator | Andrea Rocha · en pausa hasta el dom 20 dic | Pausa por salud · la dio Ana Méndez |
-| It ends on its date | Nobody | | |
+| Granted | Client | Plan en pausa | Tu plan está en pausa hasta el 6 feb. |
+| Granted for later | Client | Plan en pausa | Tu plan estará en pausa del 10 ene al 6 feb. |
+| Its dates change | Client | Pausa cambiada | Tu plan está en pausa hasta el 20 feb. |
+| Ended by hand | Client | Pausa terminada | Tu pausa terminó: ya puedes reservar. |
+| Removed before it starts | Client | Pausa quitada | Tu plan ya no tendrá pausa. |
+| Her founder's benefit comes back | Client | Membresía fundadora | Tu membresía fundadora sigue activa. |
+| The coordinator grants one | Administrator | Plan en pausa | Camila puso en pausa el plan de Valeria hasta el 6 feb. |
+| The coordinator changes one | Administrator | Pausa cambiada | Camila cambió la pausa de Valeria: hasta el 20 feb. |
+| The coordinator ends or removes one | Administrator | Pausa terminada | Camila terminó la pausa de Valeria. |
+| It ends on its date, or only the note changes | Nobody | | |
 
-For a change the administrator's second line says «la cambió», and for an end «la terminó», with the title «Andrea Rocha · terminó su pausa».
+The administrator's lock screen never shows the client's name, only «Pausa de un plan · Abre la app para verla».
 
 **20. Classes cancelled late**, with the class discounted, are returned too since the first day. Example: she cancelled the Nov 28 class one hour before because of the pain.
 
@@ -95,15 +132,21 @@ For a change the administrator's second line says «la cambió», and for an end
 
 **22. Nutrition appointments are not touched.**
 
-**24 (orchestrator). «Para contactar»** does not list her during the pause: not for lack of bookings, few classes or a plan about to expire.
+**24 (orchestrator). «Para contactar»** does not list her during the pause: not for lack of bookings, few classes or a plan about to expire. The paused days do not count for any of its deadlines.
+
+**44 (orchestrator). The automatic messages of her first 90 days** are not sent during the pause and move by the same days.
+
+**45 (orchestrator). Money and data.** Finance spreads the income of the plan over its new days. Closing the account deletes the note.
 
 **25. The coordinator's renewal bonus** uses the month of the new end date. A month already paid does not change.
 
-**26. Reception** sees «En pausa hasta el dom 20 dic» and the day she can book. No «salud», no note, no link. **The instructor sees nothing.**
+**26. Reception** sees «En pausa hasta el dom 20 dic» and the day she can book. No «salud», no note, no link. If it has not started: «En pausa del lun 7 al dom 20 dic» and the same second line. **The instructor sees nothing.**
 
 **27. The client** never reads «por salud» about her own pause.
 
 **28 (orchestrator). «¿Necesitas más tiempo por salud?»** with «Escríbenos por WhatsApp» is in two places: «Pausar plan», under its rule, and Mi plan when the plan does not allow the normal pause (30 days, or already used).
+
+WhatsApp opens with this message written, and she can change it before sending: «Hola, soy Gilian Torres. Quiero consultar por una pausa más larga para mi plan.» It says nothing about her health. **The message waits for the owner's approval.** Today `studio-links.ts` opens WhatsApp with no text, so the message is new work in the app.
 
 ## 6. Taken as given (orchestrator)
 
@@ -114,10 +157,13 @@ For a change the administrator's second line says «la cambió», and for an end
 
 ## 7. Details that appeared while drawing
 
-- The last paused day cannot be before yesterday, so she can book today at the earliest.
 - With one studio number «Escríbenos por WhatsApp» opens the chat. With one number per branch it opens El estudio (C29b), where she chooses.
-- The review step shows only the rows that apply, always in this order: end of the plan, next plan, normal pause, returned classes, cancelled bookings, waitlists, notice.
-- The note can be edited in «Cambiar pausa». A change that touches only the first day or the note sends the client nothing.
+- The review step shows only the rows that apply, always in this order: end of the plan, next plan, normal pause, founder's benefit, returned classes, cancelled bookings, waitlists, notice. Each change shows the same rows.
+- The note can be edited in «Cambiar pausa». A change of the note alone sends nothing; any change of dates does.
+- For a pause granted before 60 days ago, the coordinator reads «Lo cambia la administradora» under the first day.
+- An expired plan also gets «Pausa por salud» in the client's file, since rule 5 brings it back. A client who never had a plan does not.
+- Until the first day of either pause the client's file and the lists say «Activa», with the dates of the pause below.
+- On the web an ended pause is read in Pausas · Decididas.
 - The administrator's notice moves to «Ya revisados» when she opens it. The web has no notices page: there she finds the pause in Pausas · Decididas.
 - On the web the coordinator's file gets an «Acciones» section with only «Pausa por salud».
 
@@ -128,27 +174,27 @@ For a change the administrator's second line says «la cambió», and for an end
 | Entry in the file | E-C17 coordinator, E-C17a administrator | `` , `-coordinadora` |
 | Blocked | E-C17b no classes, E-C17c and E-C17d payment | `-sin-clases`, `-pago-coordinadora`, `-pago` |
 | Loading, load error | E-C17e, E-C17f | `-cargando`, `-error` |
-| Dates and note | E-C18, E-C18a, E-C18b, E-C18c | `-fechas`, `-fechas-completas`, `-fechas-error` |
+| Dates and note | E-C18, E-C18a, E-C18b, E-C18c; E-C18d coordinator, over 60 days; E-C18e administrator, over 60 days | `-fechas`, `-fechas-completas`, `-fechas-error`, `-fechas-antigua-coordinadora` |
 | Review | E-C19; E-C19a normal pause removed and next plan; E-C19b normal pause running; E-C19c request withdrawn; E-C19d expired plan and newer plan | `-revisar`, `-revisar-plan-siguiente` |
 | Review, errors | E-C19e not saved, E-C19f she came to a class | `-revisar-error` |
 | Paused file and list | E-C20, E-C20a, E-C20b reception, E-C20c list, E-C20d future | `-dada`, `-en-curso`, `-en-curso-coordinadora`, `-futura`, `-lista` |
-| Detail | E-C21, E-C21a future, E-C21b ended | inside the file |
-| Change | E-C22, E-C22a later, E-C22b earlier, E-C22c first day | `-cambiar`, `-cambiar-revisar` |
-| End or remove | E-C23, E-C23a remove, E-C23b error | `-terminar`, `-terminar-error`, `-quitar` |
+| Detail | E-C21, E-C21a future, E-C21b ended | inside the file while it runs |
+| Change | E-C22, E-C22a later, E-C22b earlier with a booking not covered, E-C22c first day, E-C22d earlier with a next plan, E-C22e started over 60 days ago, E-C22f class already spent, E-C22g payment | `-cambiar`, `-cambiar-revisar`, `-cambiar-revisar-antes`, `-cambiar-antigua-coordinadora`, `-cambiar-error` |
+| End or remove | E-C23, E-C23a remove, E-C23b error, E-C23c booking not covered, E-C23d next plan | `-terminar`, `-terminar-plan-siguiente`, `-terminar-error`, `-quitar` |
 | Pausas list | E-D45 | `-decididas` |
 | Administrator's notice | E-F33 | no notices page |
 
-The web uses the same rows and words as the app for E-C19a to E-C19d and E-C22b and E-C22c.
+The web uses the same rows and words as the app for the states of the app that have no board of their own there.
 
-Client app: C02q Inicio, C03q Reservar, C04q class detail, C12u Mi plan paused, C12v and C12w Mi plan with «Escríbenos», C12x and C12y Pausar plan with «Escríbenos», C19q notices. Tablet: 12Tw, 12Tx, 12Ty, 19Tq.
+Client phone: `C02w-inicio-en-pausa`, `C03w-reservar-en-pausa`, `C04w-detalle-en-pausa`, `C12z-mi-plan-en-pausa`, `C12z2-mi-plan-mas-tiempo-por-salud` (30-day plan), `C12w-mi-plan-ya-uso-su-pausa`, `C12x-pausar-plan-mas-tiempo-por-salud`, `C12y-pausar-plan-bloqueado-escribenos`, `C19q-notificaciones-pausa`, `C19r-notificaciones-pausa-terminada`. Tablet: `02Tr-inicio-en-pausa`, `03Tq-reservar-en-pausa`, `12Tw-mi-plan-en-pausa`, `12Tx-mi-plan-mas-tiempo-por-salud`, `12Tx2-mi-plan-30-dias-mas-tiempo-por-salud`, `12Ty-pausar-plan-mas-tiempo-por-salud`, `19Tq` and `19Tr` notices.
 
-The new boards win over the older ones where they differ: every file with a plan gets the entry of E-C17 or E-C17a, Pausar plan is C12x or C12y, and Mi plan without the normal pause is C12v or C12w.
+The new boards win over the older ones where they differ: every file with a plan gets the entry of E-C17 or E-C17a, Pausar plan is C12x or C12y, and Mi plan without the normal pause is C12z2 or C12w.
 
 ## Sizes
 
 - **Staff phone**: every screen. **Staff tablet**: the main step of each flow has a board. The other states put the phone's content in the same right panel, and a sheet becomes the centred dialog of E-C18bT and E-C23T. **Landscape and Android tablet**: E-C19 and E-C20; the rest only gets wider.
-- **Client tablet**: Mi plan in the three frames, Pausar plan and the notices upright.
-- **No new drawing needed**: Inicio, Reservar and the class detail on the client tablet already have a paused state. Only its date changes.
+- **Client tablet**: Mi plan in the three frames; Inicio, Reservar, Pausar plan and the notices upright.
+- **No new drawing needed**: the class detail on the client tablet already has a paused state (04Tk4). Only its date changes.
 - **Web**: laptop and phone for every state.
 - **Instructor and nutritionist**: nothing changes in any size.
 
