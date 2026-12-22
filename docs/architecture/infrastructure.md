@@ -491,7 +491,8 @@ Values never go in the repository or a chat. «Mac» means the user's own
   PostgreSQL and never loads it. The same day `GHSA-42h4-gpjh-8xhf` was ignored
   (domutils 3.2.2 through `react-native-svg` and css-select 5; the fix exists
   only in the ESM-only 4.x line, and only `react-native-svg/css`, which no app
-  imports, loads it) and `es-toolkit` was held at `^1.53.1`
+  imports, loads it), with `GHSA-67qx-9g9r-35qr` for the same package (in
+  `getFeed()`, which css-select never calls), and `es-toolkit` was held at `^1.53.1`
   (`GHSA-mc5p-3gj7-h877`, through recharts, inside its range).
   `GHSA-q7qp-rjg7-q26m`
   (multer) and `GHSA-27r3-jxmh-p828` (body-parser) are pinned in
