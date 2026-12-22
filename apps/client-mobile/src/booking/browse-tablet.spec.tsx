@@ -145,6 +145,7 @@ describe("Reservar on a tablet", () => {
     // Audit (03T, rule 32): the chosen class is filled rosa profundo, marked selected.
     expect(screen.getByTestId("session-card-session-1")).toHaveStyle({
       backgroundColor: "#93615D",
+      borderRadius: 16,
     });
     expect(screen.getByTestId("session-card-session-1")).toHaveProp("accessibilityState", {
       selected: true,

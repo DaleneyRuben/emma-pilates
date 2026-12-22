@@ -139,7 +139,11 @@ describe("ClassRow in a ClassList", () => {
       />,
     );
 
-    expect(screen.getByTestId("row")).toHaveStyle({ backgroundColor: "#93615D" });
+    // 03T, E-H01T2: a closed block, radius 16.
+    expect(screen.getByTestId("row")).toHaveStyle({
+      backgroundColor: "#93615D",
+      borderRadius: 16,
+    });
     expect(screen.getByText("Reformer")).toHaveStyle({ color: "#FFFDFA" });
     expect(screen.getByText("1 de 8")).toHaveStyle({ color: "#FFFDFA" });
     // Its panel already shows it: no chevron (H01T).

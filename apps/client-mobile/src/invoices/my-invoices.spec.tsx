@@ -316,7 +316,7 @@ describe("Mis facturas", () => {
     expect(within(detail).queryByTestId("back-bar")).toBeNull();
     expect(row).toBeSelected();
     // Audit CH-11 (17T): the chosen row is filled 600 with white words, disc and label.
-    expect(row).toHaveStyle({ backgroundColor: "#93615D" });
+    expect(row).toHaveStyle({ backgroundColor: "#93615D", borderRadius: 16 });
     expect(within(row).getByText("Paquete de 8 clases")).toHaveStyle({ color: "#FFFDFA" });
     expect(within(row).getByText(/^jue 5 nov · /)).toHaveStyle({ color: "#FFFDFA" });
     expect(within(row).getByTestId("invoice-row-disc")).toHaveStyle({ backgroundColor: "#FFFDFA" });

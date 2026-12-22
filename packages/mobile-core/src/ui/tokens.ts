@@ -155,6 +155,8 @@ export const radii = {
   control: 8,
   inset: 14,
   card: 20,
+  /** A chosen class or invoice row, filled Rosa profundo. */
+  chosenRow: 16,
   frame: 20,
   hero: 24,
   // The header band's lower corners and a sheet's upper corners.

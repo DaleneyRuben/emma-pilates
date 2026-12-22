@@ -14,6 +14,7 @@ import {
   Screen,
   ScreenTopBar,
   SectionTitle,
+  radii,
   spacing,
   SplitPanels,
   surfaces,
@@ -214,6 +215,6 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.smLg,
   },
   screen: { gap: spacing.md },
-  selected: { backgroundColor: colors.primary },
+  selected: { backgroundColor: colors.primary, borderRadius: radii.chosenRow },
   text: { flex: 1, gap: 2 },
 });

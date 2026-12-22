@@ -6,7 +6,7 @@ import { Glyph, type GlyphName } from "../ui/glyph";
 import { Text } from "../ui/text";
 import { ClassThumb } from "../ui/redesign-pieces";
 import { attendeesLabel, HeroAttendees } from "./hero-attendees";
-import { colors, figureOnRose, spacing, surfaces } from "../ui/tokens";
+import { colors, figureOnRose, radii, spacing, surfaces } from "../ui/tokens";
 
 /** The places of a class, «N de M» (FIX-089). */
 export function placesLabel(booked: number, capacity: number): string {
@@ -361,7 +361,7 @@ const styles = StyleSheet.create({
     outlineWidth: 3,
   },
   // Rule 32: the chosen row is filled rosa profundo.
-  selected: { backgroundColor: colors.primary },
+  selected: { backgroundColor: colors.primary, borderRadius: radii.chosenRow },
   heroDetail: { alignItems: "center", flexDirection: "row", gap: spacing.smd },
   // Tester Android A1: a shrink-only line is measured one line tall on Android
   // and the hidden overflow clipped «reservas»; filling the row it wraps.

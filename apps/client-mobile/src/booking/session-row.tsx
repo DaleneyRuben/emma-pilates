@@ -2,6 +2,7 @@ import {
   Chevron,
   ClassThumb,
   formatStartTime,
+  radii,
   spacing,
   StatePill,
   Text,
@@ -105,6 +106,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.smLg,
   },
-  selected: { backgroundColor: colors.primary },
+  selected: { backgroundColor: colors.primary, borderRadius: radii.chosenRow },
   texts: { flex: 1, gap: 1, minWidth: 0 },
 });

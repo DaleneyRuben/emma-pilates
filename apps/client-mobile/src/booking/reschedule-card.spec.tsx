@@ -185,6 +185,7 @@ describe("Client reschedule option card", () => {
     });
     expect(screen.getByRole("button", { name: /^Reformer Pilates \d/ })).toHaveStyle({
       backgroundColor: "#93615D",
+      borderRadius: 16,
     });
     expect(screen.getByTestId("reschedule-radio")).toHaveStyle({ backgroundColor: "#FFFDFA" });
     // Round 2 (C06): no «Tu lugar de las … se libera» line above the button.

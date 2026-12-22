@@ -95,5 +95,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.smLg,
   },
-  rowOn: { backgroundColor: colors.primary },
+  rowOn: { backgroundColor: colors.primary, borderRadius: radii.chosenRow },
 });
