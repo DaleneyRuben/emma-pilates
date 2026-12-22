@@ -54,7 +54,7 @@ function ActionLink({
  * «Tu cita · en N días» on a label, the hour large with the day beside it, the Nutritionist's
  * initials with the Branch and the duration and what she pays. 1.7.0 (344p #3): the card holds
  * information only; the receipt upload is the solid button under it and «Cambiar fecha · Cancelar
- * cita» are centred links. The state's line sits
+ * cita» are centred links (a later appointment keeps them in its card). The state's line sits
  * on a white card under it. A slot the studio released sits between flush lines
  * with the time struck through and the exception on a 600 pill, then the line
  * and «Elegir turno» as wide as the cards (C13g). `secondary` draws a later
