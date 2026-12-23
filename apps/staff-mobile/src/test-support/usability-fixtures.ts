@@ -12,6 +12,7 @@ import type {
   PayStatementLineDto,
   SaleMistakeStateDto,
   TrainerRosterBookingDto,
+  UnfinishedPurchaseDto,
 } from "@pilates/api-contracts";
 
 /**
@@ -250,4 +251,23 @@ export const noticePage = (items: NotificationDto[]) => ({
   items,
   hasMore: false,
   nextCursor: null,
+});
+
+/** Booking ADR-0020: a Client who chose a Plan and did not send her receipt. */
+export const unfinishedPurchase = (
+  overrides: Partial<UnfinishedPurchaseDto> = {},
+): UnfinishedPurchaseDto => ({
+  purchaseIntentId: "intent-brenda",
+  clientId: "client-brenda",
+  name: "Brenda Aliaga",
+  photo: null,
+  phone: "+591 70000021",
+  classAllowance: 12,
+  amountDueCentavos: 69_700,
+  hasReceipt: true,
+  expiresAt: "2026-12-23T23:35:00.000Z",
+  open: true,
+  contactable: true,
+  holdsFounderPlace: true,
+  ...overrides,
 });

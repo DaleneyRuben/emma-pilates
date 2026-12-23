@@ -103,7 +103,7 @@ describe("E-K01 Para contactar", () => {
     const { screen } = await openContactList();
 
     expect(screen.getByRole("button", { name: /Inicio/ })).toBeOnTheScreen();
-    expect(screen.getByText("3 clientas")).toBeOnTheScreen();
+    expect(screen.getByRole("tab", { name: "Seguimiento · 3" })).toBeOnTheScreen();
     // E-K01, E-K01T: an inner screen that keeps the ground's branch.
     expect(screen.getByTestId("ground-decoration-rama")).toBeOnTheScreen();
     expect(screen.getAllByTestId(/^contact-row-/).map((row) => row.props.testID as string)).toEqual(
