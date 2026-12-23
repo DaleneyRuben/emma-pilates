@@ -134,6 +134,8 @@ describe("Buscar clienta and a paused Client", () => {
 
     const paused = await screen.findByTestId("client-result-client-andrea");
     expect(within(paused).getByText("En pausa")).toBeOnTheScreen();
+    // The tag stands at the middle of the row, not beside her name.
+    expect(within(paused).getByTestId("exception-pill")).toHaveStyle({ alignSelf: "center" });
     expect(within(screen.getByTestId("client-result-client-2")).queryByText("En pausa")).toBeNull();
   });
 });
