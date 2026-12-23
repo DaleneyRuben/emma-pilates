@@ -1,0 +1,130 @@
+import { createPrismaVoidPayment } from '../../src/booking/payments/prisma-void-payment';
+import {
+  day,
+  hour,
+  startFirstClassWorld,
+  type FirstClassWorld,
+} from './first-class-test-support';
+import { denied } from './unfinished-purchases-test-support';
+
+// «Primera clase»: who missed the first class, or came and bought no Plan.
+describe('First class list (PostgreSQL)', () => {
+  let studio: FirstClassWorld;
+  const names = async (at: Date) => {
+    const list = await studio.firstClass(at).list(studio.administrator);
+    return {
+      missed: list.missed.map((item) => item.name),
+      came: list.came.map((item) => item.name),
+    };
+  };
+
+  beforeAll(async () => {
+    studio = await startFirstClassWorld();
+  });
+  // Each spec starts past the 30 days of the one before.
+  beforeEach(async () => {
+    for (let times = 0; times < 5; times += 1) await studio.nextSpec();
+  });
+  afterAll(async () => {
+    await studio?.stop();
+  });
+
+  it('lists a guest who missed it and a single class that came', async () => {
+    const guest = await studio.guestOf('Mariana Quiroga', 'Abril Salinas');
+    const single = await studio.withSingleClass('Noelia Franco');
+    await studio.book(guest, studio.later(day), 'NO_SHOW');
+    await studio.book(single, studio.later(2 * day), 'ATTENDED');
+
+    const list = await studio
+      .firstClass(studio.later(3 * day))
+      .list(studio.coordinator);
+
+    expect(list.missed).toEqual([
+      {
+        clientId: guest.clientId,
+        name: 'Abril Salinas',
+        photo: null,
+        phone: null,
+        attended: false,
+        origin: 'guest',
+        hostName: 'Mariana Quiroga',
+        startsAt: studio.later(day),
+        classTypeName: 'Reformer suave',
+        trainerName: 'Daniela Ortiz',
+      },
+    ]);
+    expect(list.came).toEqual([
+      expect.objectContaining({
+        clientId: single.clientId,
+        origin: 'single_class',
+        hostName: null,
+      }),
+    ]);
+  });
+
+  it('waits until attendance is marked', async () => {
+    const single = await studio.withSingleClass('Sin asistencia');
+    await studio.book(single, studio.later(day));
+
+    await expect(names(studio.later(2 * day))).resolves.toEqual({
+      missed: [],
+      came: [],
+    });
+  });
+
+  it('drops who buys a plan, and lists her again when the sale is voided', async () => {
+    const single = await studio.withSingleClass('Camila Soto');
+    await studio.book(single, studio.later(day), 'ATTENDED');
+    const sale = await studio.sellForCash(
+      single.clientId,
+      studio.later(2 * day),
+    );
+    const at = studio.later(2 * day + hour);
+    await expect(names(at)).resolves.toEqual({ missed: [], came: [] });
+
+    await createPrismaVoidPayment(studio.prisma).voidPayment({
+      paymentId: sale.id,
+      reason: 'Se equivocó de plan',
+      actor: {
+        accountId: studio.administrator.accountId,
+        role: 'ADMINISTRATOR',
+        impersonationId: null,
+      },
+      now: at,
+    });
+
+    await expect(names(at)).resolves.toEqual({
+      missed: [],
+      came: ['Camila Soto'],
+    });
+  });
+
+  it('leaves an unfinished purchase to its own list', async () => {
+    const single = await studio.withSingleClass('Brenda Aliaga');
+    await studio.book(single, studio.later(day), 'ATTENDED');
+    await studio.beginFor(single, studio.later(2 * day));
+
+    const at = studio.later(2 * day + hour);
+    await expect(studio.namesAt(at)).resolves.toEqual(['Brenda Aliaga']);
+    await expect(names(at)).resolves.toEqual({ missed: [], came: [] });
+  });
+
+  it('does not write again after the team wrote about the purchase', async () => {
+    const single = await studio.withSingleClass('Ya le escribieron');
+    await studio.book(single, studio.later(day), 'ATTENDED');
+    const purchaseIntentId = await studio.beginFor(
+      single,
+      studio.later(2 * day),
+    );
+    const at = studio.later(3 * day + hour);
+    await studio
+      .purchases(at)
+      .markContacted(purchaseIntentId, studio.administrator);
+
+    await expect(names(at)).resolves.toEqual({ missed: [], came: [] });
+  });
+
+  it('is only for the Administrator and the Coordinator', async () => {
+    await denied(studio.firstClass(studio.later(0)).list(studio.assistant));
+  });
+});
