@@ -172,7 +172,7 @@ describe('the costs of a month (PostgreSQL)', () => {
     expect(paid.expected.salariesCentavos).toBe(coordinatorCentavos);
   });
 
-  it('takes one paid by hand before its month ends for that month', async () => {
+  it('takes one paid by hand for the oldest one owed, then the next', async () => {
     // The worker drafted February's, which stays unpaid.
     await draft({
       staffMemberId: carolina,
@@ -301,6 +301,44 @@ describe('the salaries the worker drafts (PostgreSQL)', () => {
   });
   afterAll(async () => {
     await world?.stop();
+  });
+
+  it('keeps an advance on a salary approved for the rest of it', async () => {
+    const { accountId } = await world.principalOf('paola.mendoza@example.com');
+    const payment = (amountCentavos: number, paidOn: string) =>
+      world.prisma.salaryPayment.create({
+        data: {
+          staffMemberId: camila,
+          amountCentavos,
+          paidOn: civil(paidOn),
+          recordedByAccountId: accountId,
+        },
+        select: { id: true },
+      });
+    // Bs 500 of January's Bs 2.800 by hand in February, and its statement
+    // approved for the rest the day after.
+    await payment(50_000, '2027-02-02');
+    const { id } = await payment(230_000, '2027-02-03');
+    await world.prisma.payStatement.create({
+      data: {
+        staffMemberId: camila,
+        month: civil('2027-01-01'),
+        periodStart: civil('2027-01-01'),
+        periodEnd: february.from,
+        state: 'APPROVED',
+        totalCentavos: 280_000,
+        salaryPaymentId: id,
+        approvedByAccountId: accountId,
+        approvedAt: now,
+      },
+    });
+    // February's, to pay in March, is whole.
+    const { expected } = await readMonthCosts(
+      world.prisma,
+      march,
+      civil('2027-03-10'),
+    );
+    expect(expected.salariesCentavos).toBe(1_300_000);
   });
 
   it('gives the same with the worker’s drafts as before them', async () => {

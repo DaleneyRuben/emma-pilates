@@ -32,6 +32,8 @@ const salary = (
   staffMemberId,
   kind: 'salaries',
   begins: day(begins),
+  // The Coordinator's waits a week past the end.
+  ends: day(dueOn.replace(/-08$/, '-01')),
   dueOn: day(dueOn),
   amountCentavos,
   classes: 0,
@@ -51,6 +53,7 @@ const classes = (
 const rent = { amountCentavos: 800_000 };
 const paid = (staffMemberId: string, paidOn: string, amount: number) => ({
   staffMemberId,
+  kind: 'salaries' as const,
   paidOn: day(paidOn),
   amountCentavos: amount,
   loose: false,
@@ -175,6 +178,47 @@ describe('a payment made by hand', () => {
     ).toBe(350_000);
   });
 
+  it('is the part missing from a pay settled later, not the next one’s', () => {
+    // 1.000 of January's 4.000 on the 3rd, and its statement for 3.000 on
+    // the 8th.
+    const march = monthOf('2027-03-01', '2027-04-01');
+    const { expected } = monthCosts(
+      facts({
+        month: march,
+        today: day('2027-03-02'),
+        dues: [
+          {
+            ...salary('carolina', '2027-01-01', '2027-02-08', 100_000),
+            settledOn: day('2027-02-08'),
+          },
+          salary('carolina', '2027-02-01', '2027-03-08'),
+        ],
+        payments: [
+          loose('carolina', '2027-02-03', 100_000),
+          paid('carolina', '2027-02-08', 300_000),
+        ],
+      }),
+    );
+    expect(expected.salariesCentavos).toBe(400_000);
+  });
+
+  it('settles nothing more of a pay approved for less', () => {
+    const settled = {
+      ...salary('carolina', '2026-12-01', '2027-01-08', 50_000),
+      settledOn: day('2027-01-08'),
+    };
+    const result = monthCosts(facts({ dues: [settled] }));
+    expect(result.expected.salariesCentavos).toBe(0);
+    expect(result.unpaidSalaryMonths).toEqual([]);
+    // What is paid after it is the next one's, all of it.
+    expect(
+      inFebruary({
+        dues: [settled, both[0]],
+        payments: [loose('carolina', '2027-01-25', 400_000)],
+      }),
+    ).toBe(0);
+  });
+
   it('never pays a period that had not begun, nor someone else’s', () => {
     expect(
       inFebruary({
@@ -241,6 +285,14 @@ describe('the classes and consultations still to pay', () => {
     expect(result.unpaidClasses).toMatchObject({ count: 200, month: null });
   });
 
+  it('names no month for a week of two', () => {
+    const week = classes('vale', '2026-12-28', '2027-01-04');
+    expect(
+      monthCosts(facts({ dues: [december[1], week] })).unpaidClasses.month,
+    ).toBeNull();
+    expect(monthCosts(facts({ dues: [week] })).unpaidClasses.month).toBeNull();
+  });
+
   it('counts each consultation, on its day', () => {
     const consultation = (on: string): StaffDue => ({
       ...salary('gabriela', on, on, 5_000),
@@ -281,6 +333,14 @@ describe('a month without costs of its own', () => {
     expect(known({ repeated: [rent] })).toBe(true);
     expect(known({ dues: december })).toBe(true);
     expect(known({ payments: [paid('emma', '2027-01-02', 1)] })).toBe(true);
+    // Paid, a consultation is no more of a goal than owed.
+    expect(
+      known({
+        payments: [
+          { ...paid('gabriela', '2027-01-05', 5_000), kind: 'nutritionist' },
+        ],
+      }),
+    ).toBe(false);
   });
 });
 
@@ -309,5 +369,9 @@ describe('the opening month', () => {
   it('says nothing once it is over, nor with no staff to pay', () => {
     expect(opening({ today: day('2027-02-01') })).toBe(false);
     expect(opening({ dues: [] })).toBe(false);
+    // Weekly pay alone counts in the month but for its last week.
+    expect(
+      opening({ dues: [classes('emma', '2027-01-25', '2027-02-01')] }),
+    ).toBe(false);
   });
 });
