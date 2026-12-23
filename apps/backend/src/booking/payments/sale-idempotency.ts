@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { toPrismaBytes } from '../../database/prisma-bytes';
-import type { Prisma } from '../../generated/prisma/client';
+import { PaymentState, type Prisma } from '../../generated/prisma/client';
 import { PaymentRuleError } from './payment-errors';
 
 // ADR-0060 replay window for lost responses.
@@ -25,6 +25,23 @@ const hashRequest = (request: unknown): Uint8Array<ArrayBuffer> =>
 const isDeskSale = (command: string) =>
   (deskSaleCommands as readonly string[]).includes(command);
 
+// The app keeps a desk sale's key after a lost reply. By then administration
+// may have voided the sale or rejected its receipt: what comes next under
+// that key is a new sale, not the undone one told as a success.
+const wasUndone = async (
+  transaction: Prisma.TransactionClient,
+  stored: Prisma.JsonValue,
+): Promise<boolean> => {
+  const { id } = stored as { id: string };
+  const undone = await transaction.payment.count({
+    where: {
+      id,
+      state: { in: [PaymentState.VOIDED, PaymentState.REJECTED] },
+    },
+  });
+  return undone > 0;
+};
+
 /**
  * Inside a sale transaction: answers the stored result of the same request, or
  * does the work and stores its result. A key that already belongs to another
@@ -46,10 +63,24 @@ export const withSaleIdempotency = async <Result extends Prisma.InputJsonValue>(
       idempotencyKey: record.idempotencyKey,
       deletedAt: null,
     },
-    select: { command: true, requestHash: true, responseBody: true },
+    select: {
+      id: true,
+      command: true,
+      requestHash: true,
+      responseBody: true,
+    },
   });
 
-  if (existing !== null) {
+  if (
+    existing !== null &&
+    isDeskSale(record.command) &&
+    (await wasUndone(transaction, existing.responseBody))
+  ) {
+    await transaction.idempotencyRecord.update({
+      where: { id: existing.id },
+      data: { deletedAt: now() },
+    });
+  } else if (existing !== null) {
     if (
       existing.command !== record.command ||
       !Buffer.from(existing.requestHash).equals(Buffer.from(requestHash))
