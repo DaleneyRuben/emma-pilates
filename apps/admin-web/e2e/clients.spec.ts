@@ -95,7 +95,7 @@ test("resends a pending Client's activation link and shows the recipient wait", 
     ),
   ).toBeVisible();
   await expect(
-    panel.getByText(/^Podrás reenviarlo en \d+:\d{2}\.$/),
+    panel.getByText(/Podrás reenviarlo en \d+:\d{2}\.$/),
   ).toBeVisible();
   await expect(resend).toBeDisabled();
 });

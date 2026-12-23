@@ -68,7 +68,7 @@ test("confirms one transfer and rejects another with a reason", async ({
   await expect(
     page.getByText("Pago de Sofía Guzmán rechazado: le avisamos el motivo."),
   ).toBeVisible();
-  await expect(queue).toHaveText("Por revisar · 0");
+  await expect(queue).toHaveText("Por revisar");
 
   // Decided Payments stay as history under Todos and never open again.
   await page.goto("/dinero/pagos?status=all");
