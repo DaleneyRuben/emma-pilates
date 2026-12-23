@@ -134,8 +134,8 @@ export function ReviewPaymentScreen({
     toast === null ? null : (
       <BrandToast
         brief
-        // E-D39: under the header, so it never covers the actions at the foot.
-        style={inPanel ? undefined : styles.underHeader}
+        // E-D39, E-D39T: under the header, so it never covers the actions.
+        inline
         testID="review-decided-notice"
         title={toast}
       />
@@ -145,16 +145,12 @@ export function ReviewPaymentScreen({
       <PaymentReview
         eyebrow={queueEyebrow(merged, paymentId)}
         key={`${paymentId}-${revision}`}
-        notice={inPanel ? null : notice}
+        notice={notice}
         onDecided={onDecided}
         paymentId={paymentId}
       />
-      {inPanel ? notice : null}
     </Screen>
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { paddingHorizontal: spacing.lg },
-  underHeader: { bottom: 0, left: 0, position: "relative", right: 0 },
-});
+const styles = StyleSheet.create({ screen: { paddingHorizontal: spacing.lg } });
