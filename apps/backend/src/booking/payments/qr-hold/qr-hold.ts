@@ -1,7 +1,7 @@
 import type { PrismaClient } from '../../../generated/prisma/client';
 import { FounderMembershipStatus } from '../../../generated/prisma/client';
 import type { AuthenticatedPrincipal } from '../../../system-identity/authentication/resolve-authenticated-principal';
-import { requireDeskRole, requireDeskSeller } from '../desk-seller';
+import { requireDeskRole } from '../desk-seller';
 import { quoteDeskTransfer } from '../desk-transfer-quote';
 import { deskHold, deskHoldMilliseconds } from '../founder-reservation';
 import { createSaleTransaction } from '../sale-transactions';
@@ -9,7 +9,6 @@ import { createSaleTransaction } from '../sale-transactions';
 export type ShowQrCommand = {
   clientId: string;
   planId: string;
-  branchId: string;
   startsOn?: string;
   expectedAmountCentavos?: number;
 };
@@ -49,7 +48,7 @@ export const createQrHolds = (
 
   return {
     show(command, principal) {
-      requireDeskSeller(principal, command.branchId);
+      requireDeskRole(principal);
       return inSaleTransaction(async (transaction) => {
         const now = dependencies.now();
         const { priced, amountDueCentavos, heldFounder } =

@@ -7168,6 +7168,36 @@
         ]
       }
     },
+    "/api/v1/administrator/unfinished-purchases/{purchaseIntentId}/contacted": {
+      "post": {
+        "operationId": "markUnfinishedPurchaseContacted",
+        "parameters": [
+          {
+            "name": "purchaseIntentId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "UnfinishedPurchases"
+        ]
+      }
+    },
     "/api/v1/administrator/unfinished-purchases/{purchaseIntentId}/close": {
       "post": {
         "operationId": "closeUnfinishedPurchase",
@@ -7262,6 +7292,36 @@
         "summary": "",
         "tags": [
           "DeskOpenPurchase"
+        ]
+      }
+    },
+    "/api/v1/purchase-intents/{purchaseIntentId}/close": {
+      "post": {
+        "operationId": "closePurchaseIntent",
+        "parameters": [
+          {
+            "name": "purchaseIntentId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "ClientOpenPurchase"
         ]
       }
     },
@@ -19026,11 +19086,6 @@
             "type": "string",
             "format": "uuid"
           },
-          "branchId": {
-            "type": "string",
-            "format": "uuid",
-            "description": "Branch of the front desk"
-          },
           "startsOn": {
             "type": "string",
             "format": "date",
@@ -19043,8 +19098,7 @@
           }
         },
         "required": [
-          "planId",
-          "branchId"
+          "planId"
         ]
       },
       "QrQuoteDto": {
@@ -21168,8 +21222,7 @@
           },
           "amountDueCentavos": {
             "type": "integer",
-            "nullable": true,
-            "description": "What she would pay; null for the Coordinator (ADR-0102)"
+            "description": "What she would pay"
           },
           "hasReceipt": {
             "type": "boolean",

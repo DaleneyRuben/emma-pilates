@@ -6,9 +6,6 @@ export class ShowQrDto {
   @ApiProperty({ format: 'uuid' })
   planId!: string;
 
-  @ApiProperty({ format: 'uuid', description: 'Branch of the front desk' })
-  branchId!: string;
-
   @ApiPropertyOptional({
     format: 'date',
     description: 'The Start Date on screen, as in the transfer itself',
@@ -37,7 +34,6 @@ export const parseShowQr = (value: unknown): ShowQrDto | null => {
   const result = z
     .strictObject({
       planId: z.uuid(),
-      branchId: z.uuid(),
       startsOn: z.iso.date().optional(),
       expectedAmountCentavos: expectedAmountField,
     })

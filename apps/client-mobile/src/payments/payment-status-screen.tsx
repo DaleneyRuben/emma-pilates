@@ -6,12 +6,14 @@ import {
 } from "@pilates/api-contracts";
 import {
   boliviaCivilDate,
+  bookingWindowDays,
   QueryFailure,
   Screen,
   ScreenTopBar,
   spacing,
   TabletColumn,
   useRefetchOnFocus,
+  useStudioRules,
 } from "@pilates/mobile-core";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { useCallback } from "react";
@@ -20,7 +22,7 @@ import { BackHandler, StyleSheet } from "react-native";
 import { useClientFetcher } from "../client-fetcher";
 import { useRetryCachedHome } from "../home/retry-cached-home";
 import { useBackLabel } from "../ui/back-label";
-import { confirmedTerm } from "./confirmed-term";
+import { bookingOpensOn, confirmedTerm } from "./confirmed-term";
 import { PaymentStatusLoading } from "./payment-loading";
 import { PaymentStatusView } from "./payment-status-view";
 import { useResendReceipt } from "./use-resend-receipt";
@@ -53,6 +55,7 @@ export function PaymentStatusScreen() {
     fetcher,
     query: { refetchOnMount: "always" },
   });
+  const studioRules = useStudioRules(fetcher);
   const { busy: retrying, error, resend } = useResendReceipt();
   // Tester item 3: the studio confirms while she waits here. Coming back to
   // the screen asks again; in review, so do the foreground and a timer.
@@ -109,17 +112,18 @@ export function PaymentStatusScreen() {
 
   const current = payment.data.data;
   const plans = subscription.data?.status === 200 ? subscription.data.data : undefined;
-  const term = confirmedTerm(
-    current,
-    plans?.subscription,
-    plans?.nextSubscription,
-    boliviaCivilDate(new Date()),
-  );
+  const today = boliviaCivilDate(new Date());
+  const term = confirmedTerm(current, plans?.subscription, plans?.nextSubscription, today);
+  const opensOn =
+    term.startsOn === undefined || plans === undefined
+      ? null
+      : bookingOpensOn(term.startsOn, bookingWindowDays(studioRules), plans.subscription, today);
 
   return (
     <Screen style={styles.screen}>
       <PaymentStatusView
         busy={retrying}
+        booking={opensOn === null ? null : { opensOn, open: opensOn <= today }}
         endsOn={term.endsOn}
         error={error}
         onHome={goHome}

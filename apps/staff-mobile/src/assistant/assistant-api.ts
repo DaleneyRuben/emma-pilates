@@ -6,11 +6,13 @@ import {
   correctClientInvitationEmail,
   createBooking,
   getClientOpenPurchase,
+  holdQrPrice,
   inviteClient,
   joinSessionWaitlist,
   leaveWaitlist,
   recordAssistantCashPayment,
   recordBookingArrival,
+  releaseQrPrice,
   reportSaleMistake,
   rescheduleBooking,
   resendClientInvitation,
@@ -24,6 +26,7 @@ import {
   type InvoiceDataDto,
   type OpenPurchaseDto,
   type SaleMistakeDto,
+  type ShowQrDto,
   type UnfinishedPurchaseDto,
 } from "@pilates/api-contracts";
 import { randomUUID } from "expo-crypto";
@@ -36,6 +39,8 @@ export class AssistantApiError extends Error {
     /** The server wait of a limited email (Retry-After), 0 when none. */
     readonly retryAfterSeconds = 0,
     readonly detail: string | null = null,
+    /** The whole problem, for the ones that carry more (price_changed). */
+    readonly problem: unknown = null,
   ) {
     super(`The Assistant request failed with ${status}`);
   }
@@ -66,16 +71,22 @@ export type AssistantApi = {
     branchId: string,
     startsOn: string | undefined,
     invoiceData: InvoiceDataDto | null,
+    /** What the screen said it costs; the API refuses any other amount. */
+    expectedAmountCentavos: number,
   ) => Promise<AssistantCashPaymentDto>;
+  /** ADR-0019: her price is hers for 15 minutes once the QR is on screen. */
+  holdQrPrice: (clientId: string, sale: ShowQrDto) => Promise<void>;
+  releaseQrPrice: (clientId: string) => Promise<void>;
   recordFrontDeskTransfer: (
     idempotencyKey: string,
     clientId: string,
     planId: string,
     branchId: string,
     imageAssetId: string,
-    startsOn?: string,
+    startsOn: string | undefined,
     /** Owner, 2026-11-28: the invoice, as with cash; null is «Sin factura». */
-    invoiceData?: InvoiceDataDto | null,
+    invoiceData: InvoiceDataDto | null,
+    expectedAmountCentavos: number,
   ) => Promise<{ id: string; state: string }>;
   rescheduleBooking: (bookingId: string, targetSessionId: string) => Promise<{ id: string }>;
   resendInvitation: (clientId: string) => Promise<ClientInvitationDto>;
@@ -105,6 +116,7 @@ function requireSuccess(response: { status: number; data: unknown; headers?: Hea
       problemField(response.data, "code"),
       retryAfter(response.headers),
       problemField(response.data, "detail"),
+      response.data,
     );
   }
   return response.data;
@@ -154,6 +166,7 @@ export function createAssistantApi(fetcher: typeof globalThis.fetch): AssistantA
       imageAssetId,
       startsOn,
       invoiceData,
+      expectedAmountCentavos,
     ) {
       const response = await fetcher(`/api/v1/assistant/clients/${clientId}/transfer-payments`, {
         method: "POST",
@@ -163,7 +176,8 @@ export function createAssistantApi(fetcher: typeof globalThis.fetch): AssistantA
           branchId,
           imageAssetId,
           ...(startsOn === undefined ? {} : { startsOn }),
-          ...(invoiceData == null ? {} : { invoiceData }),
+          ...(invoiceData === null ? {} : { invoiceData }),
+          expectedAmountCentavos,
         }),
       });
       return requireSuccess({
@@ -172,7 +186,21 @@ export function createAssistantApi(fetcher: typeof globalThis.fetch): AssistantA
         headers: response.headers,
       }) as { id: string; state: string };
     },
-    async recordCashPayment(idempotencyKey, clientId, planId, branchId, startsOn, invoiceData) {
+    async holdQrPrice(clientId, sale) {
+      requireSuccess(await holdQrPrice(clientId, sale, { headers: jsonHeaders }, fetcher));
+    },
+    async releaseQrPrice(clientId) {
+      requireSuccess(await releaseQrPrice(clientId, undefined, fetcher));
+    },
+    async recordCashPayment(
+      idempotencyKey,
+      clientId,
+      planId,
+      branchId,
+      startsOn,
+      invoiceData,
+      expectedAmountCentavos,
+    ) {
       const response = await recordAssistantCashPayment(
         clientId,
         {
@@ -180,6 +208,7 @@ export function createAssistantApi(fetcher: typeof globalThis.fetch): AssistantA
           branchId,
           ...(startsOn === undefined ? {} : { startsOn }),
           invoiceData,
+          expectedAmountCentavos,
         },
         { headers: idempotent(idempotencyKey) },
         fetcher,

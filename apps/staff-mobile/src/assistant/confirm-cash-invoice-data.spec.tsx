@@ -78,6 +78,7 @@ describe("Cash payment invoice data", () => {
       planId: "plan-8",
       branchId: "branch-centro",
       startsOn: "2026-10-08",
+      expectedAmountCentavos: 56_000,
       invoiceData: company,
     });
   });
@@ -96,6 +97,7 @@ describe("Cash payment invoice data", () => {
         planId: "plan-8",
         branchId: "branch-centro",
         startsOn: "2026-10-08",
+        expectedAmountCentavos: 56_000,
         invoiceData: null,
       });
     });

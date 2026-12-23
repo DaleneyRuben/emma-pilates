@@ -1,4 +1,5 @@
 import {
+  getQuoteAssistantClientPlansQueryKey,
   useGetAssistantClientInvoiceData,
   type AssistantCashPaymentDto,
   type PlanQuoteDto,
@@ -11,12 +12,13 @@ import {
   FormScrollView,
   invoiceChoiceFrom,
   invoiceDataPayload,
-  invoiceIncompleteNote,
   type InvoiceChoice,
   NoticeRow,
-  PrimaryButton,
+  priceChangeOf,
+  PriceChangedSheet,
   Screen,
   spacing,
+  usePriceChange,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useQueryClient } from "@tanstack/react-query";
@@ -43,11 +45,13 @@ import {
 } from "./front-desk-receipt-card";
 import { InvoiceSwitch } from "./invoice-switch";
 import { loadReceiptUpload } from "./load-receipt-upload";
+import { PaymentActions } from "./payment-actions";
 import { PaymentChargeBlock } from "./payment-charge-block";
 import { PaymentDone } from "./payment-done";
 import { PaymentMethodOptions, type PaymentMethod } from "./payment-method-options";
 import { PaymentStartDays, usePaymentStartDays } from "./payment-start-days";
 import { refreshClientAfterSale } from "./refresh-client-after-sale";
+import { useQrHold } from "./use-qr-hold";
 
 type ConfirmNavigation = {
   goBack: () => void;
@@ -64,6 +68,15 @@ const inReviewLine = "La clienta tiene un pago en revisión.";
 const recordedLine = "Este pago ya quedó registrado.";
 
 const openPurchaseLine = "La clienta tiene una compra en curso desde la app.";
+
+/** What reception was doing when the API named another price. */
+type Asking = "cash" | "send-qr" | "show-qr";
+
+const confirmLabels: Record<Asking, (amount: string) => string> = {
+  cash: (amount) => `Confirmar ${amount} en efectivo`,
+  "send-qr": (amount) => `Confirmar ${amount} por QR`,
+  "show-qr": (amount) => `Mostrar QR por ${amount}`,
+};
 
 const paymentProblems: Record<string, string> = {
   subscription_not_expired: "La clienta ya tiene un plan activo.",
@@ -88,16 +101,20 @@ export function ConfirmCashPaymentScreen({
 }: {
   route: { params: ClientContext & { quote: PlanQuoteDto; renewalStartsOn?: string } };
 }) {
-  const { clientId, clientName, clientPhoto, quote, renewalStartsOn } = route.params;
+  const { clientId, clientName, clientPhoto, renewalStartsOn } = route.params;
   const navigation = useNavigation<ConfirmNavigation>();
   const workspace = useAssistantWorkspace();
   const fetcher = useStaffFetcher();
   const queryClient = useQueryClient();
   const api = useMemo(() => createAssistantApi(fetcher), [fetcher]);
+  const price = usePriceChange();
+  const quote = price.priced(route.params.quote);
+  const hold = useQrHold(api, clientId);
   const branches = useCashBranches();
   const branchId = branches.branch?.id ?? null;
   const [method, setMethod] = useState<PaymentMethod>("cash");
   const [submitting, setSubmitting] = useState(false);
+  const [asking, setAsking] = useState<Asking>("cash");
   const [failure, setFailure] = useState<string | null>(null);
   // The path the API holds as pending, from this screen or before it.
   const [lockedTo, setLockedTo] = useState<PaymentMethod | null>(null);
@@ -110,7 +127,7 @@ export function ConfirmCashPaymentScreen({
   // Kept while the form is open, although a lost reply refreshes her file.
   const [standing] = useState(() => saleStanding(queryClient, clientId));
   const today = boliviaCivilDate(new Date());
-  const [startsOn, setStartsOn] = useState(today);
+  const [chosenStart, setChosenStart] = useState<string | null>(null);
   // booking ADR-0013: a next Plan picks its day too, the day after by default.
   const [nextStart, setNextStart] = useState(renewalStartsOn);
   const [receipt, setReceipt] = useState<FrontDeskReceipt | null>(null);
@@ -126,8 +143,8 @@ export function ConfirmCashPaymentScreen({
       lastInvoice.data?.status === 200 ? (lastInvoice.data.data.invoiceData ?? null) : null,
     );
   const invoiceData = invoiceDataPayload(invoice);
-  const hasDays = usePaymentStartDays(renewalStartsOn);
-  const start = renewalStartsOn === undefined ? startsOn : nextStart;
+  const { firstDay, hasDays } = usePaymentStartDays(renewalStartsOn, today);
+  const start = nextStart ?? chosenStart ?? firstDay;
   const amount = formatMoney(quote.priceCentavos);
 
   const refuse = (error: unknown, fallback: string) => {
@@ -163,11 +180,63 @@ export function ConfirmCashPaymentScreen({
     }
   };
 
-  const sendReceipt = async () => {
-    if (branchId === null || receipt === null || invoiceData === "incomplete") return;
+  // Everything the desk asks of the API goes at the amount on screen. When it
+  // is another one, «El precio cambió» asks before trying again (ADR-0019).
+  const attempt = async (
+    kind: Asking,
+    shownCentavos: number,
+    fallback: string,
+    work: () => Promise<void>,
+  ) => {
     setSubmitting(true);
     setFailure(null);
+    setAsking(kind);
     try {
+      await work();
+      price.settle();
+    } catch (error) {
+      const change =
+        error instanceof AssistantApiError ? priceChangeOf(error.problem, shownCentavos) : null;
+      if (change === null) {
+        price.settle();
+        refuse(error, fallback);
+        return;
+      }
+      price.ask(change);
+      void queryClient.invalidateQueries({
+        queryKey: getQuoteAssistantClientPlansQueryKey(clientId),
+      });
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const showQr = (shownCentavos: number, day: string | undefined = start) =>
+    attempt("show-qr", shownCentavos, "No pudimos mostrar el QR. Inténtalo de nuevo.", async () => {
+      await hold.show({ planId: quote.id, startsOn: day, expectedAmountCentavos: shownCentavos });
+      setMethod("qr");
+      // The receipt's module loads while she reads the QR, so the first photo
+      // does not wait for it (test session, Android).
+      void loadReceiptUpload().catch(() => undefined);
+    });
+
+  const payInCash = () => {
+    setMethod("cash");
+    setFailure(null);
+    hold.release();
+  };
+
+  const chooseDay = (day: string) => {
+    if (renewalStartsOn === undefined) setChosenStart(day);
+    else setNextStart(day);
+    // The day can change what she pays, and the QR is already on screen.
+    if (method === "qr") void showQr(quote.priceCentavos, day);
+  };
+
+  const sendReceipt = async (shownCentavos: number) => {
+    if (branchId === null || receipt === null || invoiceData === "incomplete") return;
+    const failed = "No pudimos enviar el comprobante. Inténtalo de nuevo.";
+    await attempt("send-qr", shownCentavos, failed, async () => {
       const recorded = await api.recordFrontDeskTransfer(
         deskSaleKey(clientId, standing),
         clientId,
@@ -176,23 +245,20 @@ export function ConfirmCashPaymentScreen({
         receipt.imageAssetId,
         start,
         invoiceData,
+        shownCentavos,
       );
       deskSaleRecorded(clientId);
+      hold.sold();
       void refreshClientAfterSale(queryClient, clientId);
       setLockedTo("qr");
       setSent({ kind: "transfer", paymentId: recorded.id });
-    } catch (error) {
-      refuse(error, "No pudimos enviar el comprobante. Inténtalo de nuevo.");
-    } finally {
-      setSubmitting(false);
-    }
+    });
   };
 
-  const confirm = async () => {
+  const confirm = async (shownCentavos: number) => {
     if (branchId === null || invoiceData === "incomplete") return;
-    setSubmitting(true);
-    setFailure(null);
-    try {
+    const failed = "No pudimos registrar el pago. Inténtalo de nuevo.";
+    await attempt("cash", shownCentavos, failed, async () => {
       const recorded = await api.recordCashPayment(
         deskSaleKey(clientId, standing),
         clientId,
@@ -200,16 +266,25 @@ export function ConfirmCashPaymentScreen({
         branchId,
         start,
         invoiceData,
+        shownCentavos,
       );
       deskSaleRecorded(clientId);
       await refreshClientAfterSale(queryClient, clientId);
       setLockedTo("cash");
       setSent({ kind: "cash", result: recorded });
-    } catch (error) {
-      refuse(error, "No pudimos registrar el pago. Inténtalo de nuevo.");
-    } finally {
-      setSubmitting(false);
-    }
+    });
+  };
+
+  const sendAt: Record<Asking, (shownCentavos: number) => Promise<void>> = {
+    cash: confirm,
+    "send-qr": sendReceipt,
+    "show-qr": showQr,
+  };
+
+  const keepNewPrice = () => {
+    price.settle();
+    // The QR on screen was for another amount: it is asked for again.
+    if (asking === "show-qr") payInCash();
   };
 
   if (sent !== null) {
@@ -236,68 +311,7 @@ export function ConfirmCashPaymentScreen({
   }
 
   const cash = method === "cash";
-  const purchaseInTheWay = failure === openPurchaseLine;
-  // E-P02b, E-P03a/b, E-P05: a disabled button's label is its reason; while
-  // the photo uploads (E-P05c/d) it only waits, with its own words.
-  const branchMissing = branchId === null ? "Elige la sucursal" : undefined;
-  // Redesign E-P02 (rule 27): the refusal (red, E-P02c) and the button end
-  // the form, with no loose line.
-  const footer = (
-    <View style={styles.end} testID="payment-actions">
-      {failure !== null ? <NoticeRow bordered danger message={failure} /> : null}
-      {purchaseInTheWay ? (
-        <CloseOpenPurchase
-          api={api}
-          clientId={clientId}
-          clientName={clientName}
-          onClosed={() => {
-            setFailure(null);
-            setPurchaseClosed(true);
-          }}
-          onGone={() => setFailure(null)}
-          onSent={() => setClosedLine(inReviewLine)}
-        />
-      ) : null}
-      {cash ? (
-        <PrimaryButton
-          busy={submitting}
-          disabled={
-            branchId === null ||
-            invoiceData === "incomplete" ||
-            lockedTo === "qr" ||
-            purchaseInTheWay
-          }
-          disabledReason={branchMissing ?? invoiceIncompleteNote(invoice) ?? undefined}
-          label={`Confirmar ${amount} en efectivo`}
-          onPress={() => void confirm()}
-          testID="cash-confirm"
-        />
-      ) : (
-        <PrimaryButton
-          busy={submitting}
-          disabled={
-            branchId === null ||
-            receipt === null ||
-            uploading !== null ||
-            invoiceData === "incomplete" ||
-            lockedTo === "cash" ||
-            purchaseInTheWay
-          }
-          disabledReason={
-            branchMissing ??
-            (uploading !== null
-              ? undefined
-              : receipt === null
-                ? "Falta el comprobante"
-                : (invoiceIncompleteNote(invoice) ?? undefined))
-          }
-          label={`Confirmar ${amount} por QR`}
-          onPress={() => void sendReceipt()}
-          testID="front-desk-send"
-        />
-      )}
-    </View>
-  );
+  const name = clientName.trim().split(/\s+/)[0] ?? clientName;
 
   return (
     <Screen style={styles.screen}>
@@ -322,11 +336,9 @@ export function ConfirmCashPaymentScreen({
                 <PaymentMethodOptions
                   lockedTo={lockedTo}
                   onSelect={(next) => {
-                    setMethod(next);
-                    setFailure(null);
-                    // The receipt's module loads while she reads the QR, so the
-                    // first photo does not wait for it (test session, Android).
-                    if (next !== "cash") void loadReceiptUpload().catch(() => undefined);
+                    if (submitting || next === method) return;
+                    if (next === "cash") payInCash();
+                    else void showQr(quote.priceCentavos);
                   }}
                   selected={method}
                 />
@@ -341,9 +353,9 @@ export function ConfirmCashPaymentScreen({
                   </>
                 )}
                 <PaymentStartDays
-                  onSelect={renewalStartsOn === undefined ? setStartsOn : setNextStart}
+                  onSelect={chooseDay}
                   renewalStartsOn={renewalStartsOn}
-                  selected={start ?? startsOn}
+                  selected={start}
                   today={today}
                 />
                 {/* PAY-007: cash and QR alike (owner, 2026-11-28). */}
@@ -355,7 +367,36 @@ export function ConfirmCashPaymentScreen({
                   selectedId={branchId}
                   testIDPrefix="cash-branch"
                 />
-                {footer}
+                <PaymentActions
+                  amount={amount}
+                  branchMissing={branchId === null}
+                  closePurchase={
+                    failure === openPurchaseLine ? (
+                      <CloseOpenPurchase
+                        api={api}
+                        clientId={clientId}
+                        clientName={clientName}
+                        onClosed={() => {
+                          setFailure(null);
+                          setPurchaseClosed(true);
+                        }}
+                        onGone={() => setFailure(null)}
+                        onSent={() => setClosedLine(inReviewLine)}
+                      />
+                    ) : null
+                  }
+                  failure={failure}
+                  invoice={invoice}
+                  lockedTo={lockedTo}
+                  method={method}
+                  onConfirm={() =>
+                    void (cash ? confirm(quote.priceCentavos) : sendReceipt(quote.priceCentavos))
+                  }
+                  receipt={
+                    uploading !== null ? "uploading" : receipt === null ? "missing" : "ready"
+                  }
+                  submitting={submitting}
+                />
               </>
             )}
           </FormScrollView>
@@ -367,6 +408,16 @@ export function ConfirmCashPaymentScreen({
           title="Compra cerrada. Ya puedes cobrarle."
         />
       ) : null}
+      <PriceChangedSheet
+        busy={submitting}
+        change={price.change}
+        confirmLabel={(newAmount) => confirmLabels[asking](newAmount)}
+        onClose={keepNewPrice}
+        onConfirm={() => {
+          if (price.change !== null) void sendAt[asking](price.change.amountDueCentavos);
+        }}
+        warning={`Avísale a ${name} antes de ${asking === "show-qr" ? "mostrar el QR" : "cobrar"}.`}
+      />
     </Screen>
   );
 }
