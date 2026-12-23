@@ -100,7 +100,13 @@ function CancelSessionById({ sessionId }: { sessionId: string }) {
   const navigation = useNavigation<CancelSessionNavigation>();
   const fetcher = useStaffFetcher();
   const detail = useGetSession(sessionId, { fetcher });
-  if (detail.data?.status === 200) return <CancelSession session={targetOf(detail.data.data)} />;
+  const loaded = detail.data?.status === 200 ? detail.data.data : null;
+  // Once cancelled the server no longer finds the class: the one last read
+  // stays, or its confirmation and whom to write to would go with it.
+  const [last, setLast] = useState(loaded);
+  if (loaded !== null && loaded !== last) setLast(loaded);
+  const shown = loaded ?? last;
+  if (shown !== null) return <CancelSession session={targetOf(shown)} />;
   return (
     <Screen style={styles.screen}>
       <BackBar onBack={() => navigation.goBack()} title="Cancelar clase" />

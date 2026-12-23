@@ -4,6 +4,7 @@ import { cleanup, fireEvent, render, screen, within } from "@testing-library/rea
 import { Dimensions, Linking } from "react-native";
 
 import App from "../../App";
+import { sessionDetail } from "../assistant/assistant-fixtures";
 import { administrator, classRosterRoutes } from "../schedule/class-roster-fixtures";
 import { createStaffRuntime, jsonResponse, routeFetcher } from "../test-support";
 
@@ -16,12 +17,19 @@ const client = (
 ): UnreachedClientDto => ({ clientId: name, guest: false, name, phone, photo: null, ...more });
 
 async function cancelClass(answer: Record<string, unknown>) {
+  // The server no longer finds a class once it is cancelled.
+  let cancelled = false;
   await render(
     <App
       runtime={createStaffRuntime(
         routeFetcher(
           classRosterRoutes(administrator, {
-            "POST /api/v1/administrator/sessions/session-1/cancel": () => jsonResponse(answer, 201),
+            "/api/v1/sessions/session-1": () =>
+              cancelled ? jsonResponse({ code: "not_found" }, 404) : jsonResponse(sessionDetail),
+            "POST /api/v1/administrator/sessions/session-1/cancel": () => {
+              cancelled = true;
+              return jsonResponse(answer, 201);
+            },
           }),
         ),
         "administrator",
