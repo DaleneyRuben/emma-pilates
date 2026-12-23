@@ -210,6 +210,44 @@ describe('First class list (PostgreSQL)', () => {
     ).resolves.toEqual([{ reason: 'PLAN_ENDS_WITHIN_5_DAYS' }]);
   });
 
+  it('stops counting a single class once its sale is voided', async () => {
+    const single = await studio.withSingleClass('Venta anulada');
+    await studio.book(single, studio.later(day), 'ATTENDED');
+    const at = studio.later(2 * day);
+    await expect(names(at)).resolves.toMatchObject({
+      came: ['Venta anulada'],
+    });
+    const sale = await studio.prisma.payment.findFirstOrThrow({
+      where: { clientId: single.clientId },
+      select: { id: true },
+    });
+    await createPrismaVoidPayment(studio.prisma).voidPayment({
+      paymentId: sale.id,
+      reason: 'Se cobró por error',
+      actor: {
+        accountId: studio.administrator.accountId,
+        role: 'ADMINISTRATOR',
+        impersonationId: null,
+      },
+      now: at,
+    });
+
+    await expect(names(at)).resolves.toEqual({ missed: [], came: [] });
+  });
+
+  it('waits for the next class, also while it has no attendance yet', async () => {
+    const single = await studio.withSingleClass('Con otra clase');
+    await studio.book(single, studio.later(day), 'NO_SHOW');
+    await studio.book(single, studio.later(3 * day));
+
+    for (const at of [2 * day, 3 * day + hour]) {
+      await expect(names(studio.later(at))).resolves.toEqual({
+        missed: [],
+        came: [],
+      });
+    }
+  });
+
   it('is only for the Administrator and the Coordinator', async () => {
     await denied(studio.firstClass(studio.later(0)).list(studio.assistant));
   });

@@ -27,10 +27,8 @@ export const createPrismaContactLists = (
   return {
     firstClass,
     beforeFollowUp: async (principal) => {
-      const [buying, { missed, came }] = await Promise.all([
-        withUnfinishedPurchase(principal),
-        firstClass.list(principal),
-      ]);
+      const buying = await withUnfinishedPurchase(principal);
+      const { missed, came } = await firstClass.list(principal, buying);
       return new Set([
         ...buying,
         ...[...missed, ...came].map((item) => item.clientId),

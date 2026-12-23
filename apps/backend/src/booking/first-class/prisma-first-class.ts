@@ -1,6 +1,7 @@
 import {
   AttendanceOutcome,
   BookingState,
+  PaymentMethod,
   PaymentState,
   type Prisma,
   type PrismaClient,
@@ -19,6 +20,7 @@ import {
   storeReviewExclusion,
 } from '../payments/real-plan-sale';
 import {
+  monthStart,
   firstClassList,
   listedDays,
   type FirstClassCandidate,
@@ -42,25 +44,49 @@ const markedClassSelect = {
         select: { host: { select: { name: true } } },
       },
       payment: {
-        select: { planPriceCentavos: true, classAllowanceSnapshot: true },
+        select: {
+          method: true,
+          planPriceCentavos: true,
+          classAllowanceSnapshot: true,
+          state: true,
+        },
       },
     },
   },
 } as const satisfies Prisma.BookingSelect;
 
+const notASale: PaymentState[] = [PaymentState.REJECTED, PaymentState.VOIDED];
+
+const paidOrigin = (
+  payment: {
+    method: PaymentMethod;
+    planPriceCentavos: number;
+    classAllowanceSnapshot: number;
+    state: PaymentState;
+  } | null,
+): MarkedClass['origin'] => {
+  if (
+    payment === null ||
+    payment.method === PaymentMethod.COURTESY ||
+    payment.planPriceCentavos === 0
+  ) {
+    return 'courtesy';
+  }
+  // Attendance outlives a voided sale, but nobody paid for that class.
+  return payment.classAllowanceSnapshot === 1 &&
+    !notASale.includes(payment.state)
+    ? 'single_class'
+    : 'other';
+};
+
 const toMarkedClass = (
   booking: Prisma.BookingGetPayload<{ select: typeof markedClassSelect }>,
 ): MarkedClass => {
   const { guestPasses, payment } = booking.subscription;
-  const singleClass =
-    payment !== null &&
-    payment.planPriceCentavos > 0 &&
-    payment.classAllowanceSnapshot === 1;
   return {
     startsAt: booking.session.startsAt,
     attended: booking.attendanceRecord?.outcome === AttendanceOutcome.ATTENDED,
-    origin:
-      guestPasses.length > 0 ? 'guest' : singleClass ? 'single_class' : 'other',
+    origin: guestPasses.length > 0 ? 'guest' : paidOrigin(payment),
     hostName: guestPasses[0]?.host.name ?? null,
     classTypeName: booking.session.classType.name,
     trainerName: booking.session.trainer.name,
@@ -72,6 +98,11 @@ const latest = (...dates: (Date | null | undefined)[]): Date | null =>
     (last, date) => (date && (last === null || date > last) ? date : last),
     null,
   );
+
+const boughtPlan: Prisma.PaymentWhereInput = {
+  ...realPlanSaleWhere,
+  state: { notIn: notASale },
+};
 
 /** «Primera clase», for the Administrator and the Coordinator. */
 export const createPrismaFirstClass = (
@@ -95,6 +126,20 @@ export const createPrismaFirstClass = (
       where: {
         deletedAt: null,
         ...storeReviewExclusion.client,
+        // Who has a Plan and came before this month is neither listed nor
+        // counted, so nobody reads all her classes.
+        NOT: {
+          payments: { some: boughtPlan },
+          bookings: {
+            some: {
+              state: BookingState.BOOKED,
+              attendanceRecord: { is: { outcome: AttendanceOutcome.ATTENDED } },
+              session: {
+                startsAt: { lt: boliviaInstant(monthStart(today), 0) },
+              },
+            },
+          },
+        },
         bookings: {
           some: {
             state: BookingState.BOOKED,
@@ -117,10 +162,7 @@ export const createPrismaFirstClass = (
           select: markedClassSelect,
         },
         payments: {
-          where: {
-            ...realPlanSaleWhere,
-            state: { notIn: [PaymentState.REJECTED, PaymentState.VOIDED] },
-          },
+          where: boughtPlan,
           take: 1,
           select: { id: true },
         },
@@ -151,7 +193,8 @@ export const createPrismaFirstClass = (
         where: {
           clientId: { in: clientIds },
           state: BookingState.BOOKED,
-          session: { startsAt: { gt: now } },
+          attendanceRecord: { is: null },
+          session: { startsAt: { gte: since } },
         },
         distinct: ['clientId'],
         select: { clientId: true },
@@ -179,12 +222,13 @@ export const createPrismaFirstClass = (
   return {
     list: async (
       principal: AuthenticatedPrincipal,
+      buying?: ReadonlySet<string>,
     ): Promise<FirstClassList> => {
       requireOperations(principal);
       const now = dependencies.now();
       const candidates = await readCandidates(
         now,
-        await dependencies.withUnfinishedPurchase(principal),
+        buying ?? (await dependencies.withUnfinishedPurchase(principal)),
       );
       return firstClassList(candidates, boliviaDate(now));
     },

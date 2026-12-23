@@ -11,8 +11,11 @@ export type FirstClassOrigin = 'guest' | 'single_class';
 export type MarkedClass = {
   startsAt: Date;
   attended: boolean;
-  /** `other`: a Plan of several classes, or free access. */
-  origin: FirstClassOrigin | 'other';
+  /**
+   * `other`: a Plan of several classes, or a sale that was voided. `courtesy`:
+   * free access, which never counts.
+   */
+  origin: FirstClassOrigin | 'other' | 'courtesy';
   /** Who invited a guest. */
   hostName: string | null;
   classTypeName: string;
@@ -31,6 +34,7 @@ export type FirstClassCandidate = Person & {
   classes: readonly MarkedClass[];
   /** A Plan of several classes, also while its transfer is in review. */
   boughtPlan: boolean;
+  /** Booked, and its attendance is not marked yet. */
   hasUpcomingClass: boolean;
   /** The last time the team wrote, from any list or from the file. */
   lastContactedAt: Date | null;
@@ -59,8 +63,9 @@ const toItem = (
   const shown =
     candidate.classes.find((marked) => marked.attended) ??
     candidate.classes.at(-1);
-  if (shown === undefined || shown.origin === 'other') return null;
+  if (shown === undefined) return null;
   const { origin, ...marked } = shown;
+  if (origin === 'other' || origin === 'courtesy') return null;
   if (
     candidate.boughtPlan ||
     candidate.paused ||
@@ -75,6 +80,10 @@ const toItem = (
   const { clientId, name, photo, phone } = candidate;
   return { clientId, name, photo, phone, ...marked, origin };
 };
+
+/** The first day of that month. */
+export const monthStart = (civilDate: Date): Date =>
+  new Date(Date.UTC(civilDate.getUTCFullYear(), civilDate.getUTCMonth(), 1));
 
 const monthOf = (civilDate: Date): string =>
   civilDate.toISOString().slice(0, 7);
@@ -95,6 +104,7 @@ export const firstClassList = (
     const first = candidate.classes.find((marked) => marked.attended);
     return (
       first !== undefined &&
+      first.origin !== 'courtesy' &&
       (first.origin !== 'other' || candidate.boughtPlan) &&
       monthOf(boliviaDate(first.startsAt)) === monthOf(today)
     );

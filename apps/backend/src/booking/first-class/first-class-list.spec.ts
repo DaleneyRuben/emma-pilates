@@ -5,6 +5,7 @@ import {
 } from './first-class-list';
 
 const today = new Date('2026-11-27T00:00:00.000Z');
+const day = (civilDate: string) => new Date(`${civilDate}T00:00:00.000Z`);
 // 10:00 in Bolivia.
 const at = (civilDate: string) => new Date(`${civilDate}T14:00:00.000Z`);
 
@@ -136,7 +137,7 @@ describe('first class list', () => {
   it('never lists free access or a class of a plan', () => {
     expect(
       names([
-        person('Cortesía', [marked('2026-11-24', true, 'other')]),
+        person('Cortesía', [marked('2026-11-24', true, 'courtesy')]),
         person('Plan', [marked('2026-11-24', false, 'other')], {
           boughtPlan: true,
         }),
@@ -155,7 +156,11 @@ describe('first class list', () => {
           lastContactedAt: at('2026-11-25'),
         }),
         person('Faltó', [marked('2026-11-24', false)]),
-        person('Cortesía', [marked('2026-11-24', true, 'other')]),
+        person('Cortesía', [marked('2026-11-24', true, 'courtesy')]),
+        person('Cortesía y plan', [marked('2026-11-05', true, 'courtesy')], {
+          boughtPlan: true,
+        }),
+        person('Venta anulada', [marked('2026-11-24', true, 'other')]),
         person('Octubre', [
           marked('2026-10-30', true),
           marked('2026-11-03', true),
@@ -179,5 +184,27 @@ describe('first class list', () => {
 
     expect(month).toEqual({ came: 2, bought: 0, withoutPlan: 2 });
     expect(came).toHaveLength(3);
+  });
+
+  it('counts an evening class on its own day in Bolivia', () => {
+    // 21:00 on 30 November, already December in UTC.
+    const evening = new Date('2026-12-01T01:00:00.000Z');
+    const late = (startsAt: Date) => ({
+      ...marked('2026-11-30', true),
+      startsAt,
+    });
+
+    expect(
+      firstClassList([person('Noche', [late(evening)])], day('2026-11-30'))
+        .month.came,
+    ).toBe(1);
+    expect(
+      firstClassList([person('Noche', [late(evening)])], day('2026-12-01'))
+        .month.came,
+    ).toBe(0);
+    expect(
+      firstClassList([person('Noche', [late(evening)])], day('2026-12-31'))
+        .came,
+    ).toEqual([]);
   });
 });
