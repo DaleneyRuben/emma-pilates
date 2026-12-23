@@ -11,6 +11,7 @@ import {
 import { DataTable } from "../../components/table/data-table";
 import type { RowCard } from "../../components/table/list-row";
 import { ClientPhoto } from "../../components/client-photo";
+import { FilterChips } from "../../components/ui/filter-chips";
 import { EmptyState } from "../../components/ui/empty-state";
 import { NeutralNotice } from "../../components/ui/neutral-notice";
 import { useIsNarrowViewport } from "../../shell/use-media-query";
@@ -23,6 +24,9 @@ import {
 } from "./contact-alert-copy";
 import { contactAlertListQueryOptions } from "./contact-alert-queries";
 import { ClientPhone } from "../clients/client-phone";
+import { compras } from "../unfinished-purchases/unfinished-purchase-copy";
+import { unfinishedPurchasesQueryOptions } from "../unfinished-purchases/unfinished-purchase-queries";
+import { UnfinishedPurchasesList } from "../unfinished-purchases/unfinished-purchases-list";
 
 function EmptyList() {
   return (
@@ -61,22 +65,14 @@ const alertCard = (
 type Notice =
   { kind: "success"; name: string } | { kind: "error"; name: string };
 
-export function ContactAlertsPage() {
+function FollowUpList() {
   const query = useQuery(contactAlertListQueryOptions());
   const narrow = useIsNarrowViewport();
   const [notice, setNotice] = useState<Notice | null>(null);
   const items = query.data?.items ?? [];
 
   return (
-    <article className="flex flex-col gap-3 md:gap-5">
-      <PageHeader
-        title="Para contactar"
-        subtitle={
-          query.data === undefined
-            ? undefined
-            : `${clientas(query.data.totalItems)} · seguimiento de sus primeros 90 días`
-        }
-      />
+    <>
       <NeutralNotice icon="info" still>
         Salen solas de la lista cuando reservan una clase.
       </NeutralNotice>
@@ -117,6 +113,42 @@ export function ContactAlertsPage() {
           }
         />
       )}
+    </>
+  );
+}
+
+/** «Seguimiento» and «Compras sin terminar», each with its own rules. */
+export function ContactAlertsPage() {
+  const [view, setView] = useState<"purchases" | undefined>(undefined);
+  const followUp = useQuery(contactAlertListQueryOptions()).data?.totalItems;
+  const purchases = useQuery(unfinishedPurchasesQueryOptions()).data
+    ?.totalItems;
+  const showsPurchases = view === "purchases";
+  const subtitle = showsPurchases
+    ? purchases === undefined
+      ? undefined
+      : compras(purchases)
+    : followUp === undefined
+      ? undefined
+      : `${clientas(followUp)} · seguimiento de sus primeros 90 días`;
+
+  return (
+    <article className="flex flex-col gap-3 md:gap-5">
+      <PageHeader title="Para contactar" subtitle={subtitle} />
+      <FilterChips
+        label="Qué lista ver"
+        value={view}
+        options={[
+          { value: undefined, label: "Seguimiento", count: followUp },
+          {
+            value: "purchases",
+            label: "Compras sin terminar",
+            count: purchases,
+          },
+        ]}
+        onChange={setView}
+      />
+      {showsPurchases ? <UnfinishedPurchasesList /> : <FollowUpList />}
     </article>
   );
 }
