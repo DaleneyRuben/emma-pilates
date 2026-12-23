@@ -96,6 +96,23 @@ describe('visibleContactAlerts', () => {
 });
 
 describe('plan reasons in «Para contactar»', () => {
+  it('drops a plan reason that a renewal answered before the next sweep', () => {
+    const renewed = { ...valeria, planEndsOn: new Date('2026-11-30') };
+    expect(
+      visibleContactAlerts(
+        [
+          { ...renewed, reason: 'plan_ends_within_5_days' },
+          {
+            ...renewed,
+            clientId: 'client-carla',
+            reason: 'plan_expired_not_renewed',
+          },
+        ],
+        today,
+      ),
+    ).toEqual([]);
+  });
+
   it('lists a plan ending past her first 90 days, even after she booked', () => {
     const late = new Date('2026-12-08T00:00:00.000Z');
     const bookedAt = [new Date('2026-12-08T13:00:00.000Z')];

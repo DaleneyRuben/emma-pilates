@@ -6,6 +6,7 @@ import {
   isWithinFirstNinetyDays,
   type ContactAlertReason,
 } from './first-90-days-alerts';
+import { planReasonHolds, type PlanAlertReason } from './plan-contact-alerts';
 
 export type OpenContactAlert = {
   clientId: string;
@@ -38,14 +39,23 @@ const planReasons: ContactAlertReason[] = [
   'plan_expired_not_renewed',
 ];
 
+const isPlanReason = (reason: ContactAlertReason): reason is PlanAlertReason =>
+  planReasons.includes(reason);
+
+// A renewal answers a plan reason at once, before the next sweep withdraws it.
+const stillHolds = (row: OpenContactAlert, today: Date): boolean =>
+  isPlanReason(row.reason)
+    ? row.planEndsOn === null ||
+      planReasonHolds(row.reason, row.planEndsOn, today)
+    : isWithinFirstNinetyDays(row.startedOn, today);
+
 export const visibleContactAlerts = (
   rows: OpenContactAlert[],
   today: Date,
 ): ContactAlertItem[] => {
   const byClient = new Map<string, OpenContactAlert[]>();
   for (const row of rows) {
-    const plan = planReasons.includes(row.reason);
-    if (!plan && !isWithinFirstNinetyDays(row.startedOn, today)) continue;
+    if (!stillHolds(row, today)) continue;
     const list = byClient.get(row.clientId) ?? [];
     list.push(row);
     byClient.set(row.clientId, list);
@@ -58,14 +68,12 @@ export const visibleContactAlerts = (
       );
       // A booking answers the first-90-days reasons, never a plan's end
       // (staff usability 4.1).
-      const early = byOpening.filter(
-        (row) => !planReasons.includes(row.reason),
-      );
+      const early = byOpening.filter((row) => !isPlanReason(row.reason));
       const booked =
         early[0] !== undefined &&
         hasBookedSince(early[0].openedAt, early[0].bookedAt);
       const sorted = byOpening.filter(
-        (row) => planReasons.includes(row.reason) || !booked,
+        (row) => isPlanReason(row.reason) || !booked,
       );
       const first = sorted[0];
       if (first === undefined) return [];
