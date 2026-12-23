@@ -6,7 +6,7 @@ import {
 } from "@pilates/api-contracts";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { useForm, useWatch } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { adminFetch } from "../api/fetcher";
 import {
@@ -18,10 +18,10 @@ import {
   FormLabel,
   FormMessage,
 } from "../components/form/form";
-import { ExampleHint } from "../components/form/example-hint";
 import { FormErrorSummary } from "../components/form/form-error-summary";
 import { SidePanelFooter } from "../components/panel/side-panel";
 import { Button } from "../components/ui/button";
+import { Check } from "../components/ui/icons";
 import { ConfirmDialog } from "../components/ui/confirm-dialog";
 import { InlineError } from "../components/ui/inline-error";
 import { Textarea } from "../components/ui/textarea";
@@ -89,22 +89,25 @@ function useDecision(review: PaymentReviewDto, clientId: string) {
 export function PaymentDecision({
   review,
   clientId,
+  rejecting,
+  onRejecting: setRejecting,
   onDone,
 }: {
   review: PaymentReviewDto;
   clientId: string;
+  /** The reason is being written, in the buttons' place. */
+  rejecting: boolean;
+  onRejecting: (rejecting: boolean) => void;
   onDone: (notice: string) => void;
 }) {
   const { mutation, afterConflict } = useDecision(review, clientId);
   const [confirming, setConfirming] = useState(false);
-  const [rejecting, setRejecting] = useState(false);
   const [cancelled, setCancelled] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
   const form = useForm<RejectionInput, unknown, RejectionOutput>({
     resolver: zodResolver(rejectionSchema),
     defaultValues: { reason: "" },
   });
-  const reason = useWatch({ control: form.control, name: "reason" });
 
   // A confirmation moves a Start Date already reached to today; a later one
   // (a chosen date, a renewal queued after the current Plan) stays.
@@ -116,7 +119,7 @@ export function PaymentDecision({
   // FIX-052 (n.º 47): her next Plan, queued after the one she still has.
   const nextPlan = startsLater !== null && review.nextPlan === true;
   const confirmedNotice = nextPlan
-    ? `Pago de ${review.clientName} confirmado: plan siguiente programado desde el ${startsLater}.`
+    ? `Pago de ${review.clientName} confirmado: próximo plan programado desde el ${startsLater}.`
     : `Pago de ${review.clientName} confirmado: su plan ${review.planName} empieza ${startsWhen}.`;
 
   const decide = async (decision: Decision) => {
@@ -166,25 +169,22 @@ export function PaymentDecision({
                     <Textarea
                       // The buttons are gone; the reason is the next step.
                       autoFocus
+                      placeholder="Ej.: el monto no coincide con el pago recibido."
                       {...field}
                     />
                   </FormControl>
                   <FormDescription>
-                    <ExampleHint example="el monto no coincide con el pago recibido.">
-                      La clienta verá este mensaje para corregir y volver a
-                      enviar.
-                    </ExampleHint>
+                    La clienta verá este mensaje para corregir y volver a
+                    enviar.
                   </FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
             />
-            <div className="flex items-center gap-3">
+            <div className="flex flex-col gap-2 md:flex-row md:items-center md:gap-2.5">
               <Button
                 type="submit"
-                size="lg"
-                className="flex-1"
-                disabled={reason.trim() === ""}
+                variant="destructive"
                 busy={mutation.isPending}
               >
                 Confirmar rechazo
@@ -203,17 +203,16 @@ export function PaymentDecision({
           </form>
         </Form>
       ) : (
-        <div className="grid grid-cols-2 gap-2">
+        <>
           <Button
-            size="lg"
             disabled={mutation.isPending}
             onClick={() => setConfirming(true)}
           >
+            <Check aria-hidden="true" />
             Confirmar pago
           </Button>
           <Button
             variant="destructive"
-            size="lg"
             disabled={mutation.isPending}
             // Back from the reason, focus returns to the button it left.
             autoFocus={cancelled}
@@ -224,22 +223,23 @@ export function PaymentDecision({
           >
             Rechazar
           </Button>
-        </div>
+        </>
       )}
       <ConfirmDialog
         open={confirming}
         onOpenChange={setConfirming}
         title={`¿Confirmar el pago de ${review.clientName}?`}
         confirmLabel="Confirmar pago"
+        confirmIcon={Check}
         tone="primary"
         busy={mutation.isPending}
         onConfirm={() => void decide({ kind: "confirm" })}
       >
         <p>
           Verifica que {formatBolivianos(review.amountDueCentavos)} llegó a la
-          cuenta del estudio. Al confirmar, su plan
-          {nextPlan ? " siguiente" : ""} {review.planName} empieza {startsWhen}{" "}
-          y le avisamos.
+          cuenta del estudio. Al confirmar, su{" "}
+          {nextPlan ? "próximo plan" : "plan"} {review.planName} empieza{" "}
+          {startsWhen} y le avisamos.
         </p>
       </ConfirmDialog>
     </SidePanelFooter>

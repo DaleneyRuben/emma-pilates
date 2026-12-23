@@ -8,14 +8,6 @@ import { list, memberPath, openMember } from "../../test/staff-panel-support";
 const limited = (code: string, retryAfter: string) => () =>
   problemResponse(429, code, { headers: { "Retry-After": retryAfter } });
 
-const pendingCard = (panel: HTMLElement) => {
-  const card = within(panel)
-    .getByText("Pendiente de activación")
-    .closest("section");
-  if (card === null) throw new Error("no pending card");
-  return card;
-};
-
 // FIX-038: the name and the phone are fields now.
 const contactRow = (panel: HTMLElement, label: string) => {
   const row = within(panel)
@@ -29,8 +21,8 @@ const follows = (first: Element, second: Element) =>
   (first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING) !==
   0;
 
-// WEB-014, follow-ups 54 and 78: AW24's pending panel draws both limits as the
-// clock notice at the top of the body, above the contact rows.
+// WEB-014 and follow-up 345: both limits are a clock notice right over the
+// button that waits.
 describe("AW24's pending panel limit placement", () => {
   useMockServer();
   beforeEach(() => server.use(...signedInHandlers(), allBranchesHandler()));
@@ -44,7 +36,7 @@ describe("AW24's pending panel limit placement", () => {
       "Podrás enviarlo en 14:52.",
     ],
   ])(
-    "draws %s limit first in the body, outside the pending card",
+    "draws %s limit before «Reenviar enlace»",
     async (_lane, code, retryAfter, wait) => {
       server.use(
         list(),
@@ -59,28 +51,43 @@ describe("AW24's pending panel limit placement", () => {
         within(panel).getByRole("button", { name: "Reenviar enlace" }),
       );
 
-      const countdown = await within(panel).findByText(wait);
-      const notice = countdown.closest('[role="status"]');
-      expect(notice).not.toBeNull();
-      expect(notice?.parentElement?.firstElementChild).toBe(notice);
-      expect(pendingCard(panel).contains(notice)).toBe(false);
-      expect(follows(notice as Element, contactRow(panel, "Nombre"))).toBe(
-        true,
-      );
-      expect(
-        within(panel).getByRole("button", { name: "Reenviar enlace" }),
-      ).toBeDisabled();
+      const notice = await within(panel).findByRole("status");
+      expect(notice).toHaveTextContent(wait);
+      expect(notice).toHaveAttribute("data-icon", "clock");
+      const resend = within(panel).getByRole("button", {
+        name: "Reenviar enlace",
+      });
+      expect(follows(contactRow(panel, "Nombre"), notice)).toBe(true);
+      expect(follows(notice, resend)).toBe(true);
+      expect(resend).toBeDisabled();
     },
   );
 
-  it("draws the pending card between the name and the phone, with no separate email row", async () => {
+  it("draws the invitation between the name and the phone, with no email field", async () => {
     server.use(list());
     const { panel } = await openMember("Valentina Soria");
 
-    const card = pendingCard(panel);
-    expect(follows(contactRow(panel, "Nombre"), card)).toBe(true);
-    expect(follows(card, contactRow(panel, "Celular"))).toBe(true);
-    expect(within(panel).queryByText("Correo", { selector: "dt" })).toBeNull();
-    expect(within(card).getByText(valentina.email)).toBeVisible();
+    const email = within(panel).getByText(valentina.email);
+    expect(follows(contactRow(panel, "Nombre"), email)).toBe(true);
+    expect(follows(email, contactRow(panel, "Celular"))).toBe(true);
+    expect(within(panel).queryByLabelText("Correo electrónico")).toBeNull();
+  });
+
+  it("leaves the new address unsent with the × beside it", async () => {
+    server.use(list());
+    const { panel, user } = await openMember("Valentina Soria");
+    await user.click(
+      within(panel).getByRole("button", { name: "Cambiar correo" }),
+    );
+    expect(within(panel).getByLabelText("Nuevo correo")).toBeVisible();
+
+    await user.click(
+      within(panel).getByRole("button", { name: "Cerrar la edición" }),
+    );
+
+    expect(within(panel).queryByLabelText("Nuevo correo")).toBeNull();
+    expect(
+      within(panel).getByRole("button", { name: "Cambiar correo" }),
+    ).toBeVisible();
   });
 });

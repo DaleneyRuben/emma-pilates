@@ -1,7 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { AdministratorSessionAvailabilityDto } from "@pilates/api-contracts";
 import { useQuery } from "@tanstack/react-query";
-import type { ReactNode } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import {
@@ -12,7 +11,6 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-  fieldMessageClass,
 } from "../components/form/form";
 import { FormErrorSummary } from "../components/form/form-error-summary";
 import { parseCivilDate } from "../components/form/civil-date";
@@ -20,7 +18,9 @@ import { CivilDateInput } from "../components/form/civil-date-input";
 import { CivilTimeInput } from "../components/form/civil-time-input";
 import { parseCivilTime } from "../components/form/civil-time";
 import { wholeNumberField } from "../components/form/number-field";
-import { SidePanelBody, SidePanelFooter } from "../components/panel/side-panel";
+import { SummaryRow, SummaryRows } from "../components/panel/summary-rows";
+import { InlineError } from "../components/ui/inline-error";
+import { panelFormClass } from "./panel-form";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
 import { Select } from "../components/ui/select";
@@ -68,14 +68,12 @@ export function OccurrenceForm({
   failure,
   onFailure,
   onDone,
-  footer,
 }: {
   session: Session;
   branchId: string;
   failure: string | null;
   onFailure: (message: string | null) => void;
   onDone: (notice: string | null) => void;
-  footer: ReactNode;
 }) {
   const today = boliviaToday();
   const start = boliviaParts(session.startsAt);
@@ -136,64 +134,61 @@ export function OccurrenceForm({
 
   return (
     <Form {...form}>
-      <form onSubmit={submit} noValidate className="flex flex-1 flex-col">
-        <SidePanelBody>
-          <FormErrorSummary />
-          <div className="flex flex-col gap-1.5">
-            <span className="tipo-etiqueta text-texto">Tipo de clase</span>
-            <p className="tipo-titulo-fila text-texto">
-              {session.classTypeName}
-            </p>
-          </div>
+      <form onSubmit={submit} noValidate className={panelFormClass}>
+        <FormErrorSummary />
+        <SummaryRows>
+          <SummaryRow label="Tipo de clase">{session.classTypeName}</SummaryRow>
+        </SummaryRows>
+        <FormField
+          control={form.control}
+          name="trainerStaffMemberId"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Instructora</FormLabel>
+              <FormControl>
+                <Select {...field}>
+                  <TrainerOptions trainers={trainers.data ?? []} />
+                </Select>
+              </FormControl>
+              <FormDescription>
+                Si cambias de instructora, le avisamos a la nueva.
+              </FormDescription>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <div className="grid grid-cols-2 gap-2.5">
           <FormField
             control={form.control}
-            name="trainerStaffMemberId"
+            name="date"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Instructora</FormLabel>
+                <FormLabel>Fecha</FormLabel>
                 <FormControl>
-                  <Select {...field}>
-                    <TrainerOptions trainers={trainers.data ?? []} />
-                  </Select>
+                  <CivilDateInput {...field} />
                 </FormControl>
-                <FormDescription>
-                  Si cambias de instructora, le avisamos a la nueva.
-                </FormDescription>
                 <FormMessage />
               </FormItem>
             )}
           />
-          <div className="grid grid-cols-2 gap-3">
-            <FormField
-              control={form.control}
-              name="date"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Fecha</FormLabel>
-                  <FormControl>
-                    <CivilDateInput {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="time"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Hora</FormLabel>
-                  <FormControl>
-                    <CivilTimeInput {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          </div>
-          <p className="tipo-secundario text-texto">
-            Si cambias el día o la hora, avisamos a las clientas con reserva.
-          </p>
+          <FormField
+            control={form.control}
+            name="time"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Hora</FormLabel>
+                <FormControl>
+                  <CivilTimeInput {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </div>
+        <p className="tipo-secundario text-texto">
+          Si cambias el día o la hora, avisamos a las clientas con reserva.
+        </p>
+        <div className="grid grid-cols-2 gap-2.5">
           <DurationField />
           <FormField
             control={form.control}
@@ -213,18 +208,11 @@ export function OccurrenceForm({
               </FormItem>
             )}
           />
-          {failure === null ? null : (
-            <p role="alert" className={fieldMessageClass}>
-              {failure}
-            </p>
-          )}
-        </SidePanelBody>
-        <SidePanelFooter>
-          <Button type="submit" size="lg" busy={change.isPending}>
-            Guardar
-          </Button>
-          {footer}
-        </SidePanelFooter>
+        </div>
+        {failure === null ? null : <InlineError>{failure}</InlineError>}
+        <Button type="submit" className="md:self-start" busy={change.isPending}>
+          Guardar
+        </Button>
       </form>
     </Form>
   );

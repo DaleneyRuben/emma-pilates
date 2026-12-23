@@ -37,11 +37,11 @@ const recordPatch = record("patch");
 
 const openNewType = async () => {
   const { user } = renderAdmin("/estudio/equipos");
-  await screen.findByRole("table", { name: "Equipos" });
+  await screen.findByRole("region", { name: "Equipos de la sucursal" });
   await user.click(
     screen.getByRole("button", { name: "Nuevo tipo de equipo" }),
   );
-  const panel = await screen.findByRole("dialog", {
+  const panel = await screen.findByRole("region", {
     name: "Nuevo tipo de equipo",
   });
   return { user, panel };
@@ -57,7 +57,7 @@ const openEdit = async (typeName: string, title: string) => {
   return {
     user,
     queryClient,
-    panel: await screen.findByRole("dialog", { name: title }),
+    panel: await screen.findByRole("region", { name: title }),
   };
 };
 

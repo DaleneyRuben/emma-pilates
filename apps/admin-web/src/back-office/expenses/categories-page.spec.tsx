@@ -46,7 +46,7 @@ describe("AW15 Categorías de gasto in the Gastos panel on a desktop browser", (
     await openCategories();
 
     const items = within(await list()).getAllByRole("listitem");
-    expect(items.map((item) => item.firstChild?.textContent)).toEqual([
+    expect(items.map((item) => item.children[1]?.textContent)).toEqual([
       "Limpieza",
       "Mantenimiento",
       "Reparación",
@@ -55,14 +55,10 @@ describe("AW15 Categorías de gasto in the Gastos panel on a desktop browser", (
       screen.getByRole("button", { name: "Eliminar Limpieza" }),
     ).toBeEnabled();
     expect(
-      screen.getByRole("button", { name: "Eliminar Reparación" }),
-    ).toBeDisabled();
+      screen.queryByRole("button", { name: "Eliminar Reparación" }),
+    ).not.toBeInTheDocument();
     expect(within(items[2]!).getByText("En uso")).toBeVisible();
-    expect(
-      screen.getByText(
-        "Todo el estudio · agrupan los gastos de cada sucursal en el reporte.",
-      ),
-    ).toBeVisible();
+    expect(screen.getByText("Todo el estudio")).toBeVisible();
   });
 
   it("adds a label from the inline row", async () => {
@@ -152,8 +148,8 @@ describe("AW15 Categorías de gasto in the Gastos panel on a desktop browser", (
     ).toBeInTheDocument();
     await waitFor(() =>
       expect(
-        screen.getByRole("button", { name: "Eliminar Limpieza" }),
-      ).toBeDisabled(),
+        screen.queryByRole("button", { name: "Eliminar Limpieza" }),
+      ).not.toBeInTheDocument(),
     );
   });
 

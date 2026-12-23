@@ -15,11 +15,6 @@ import {
   reviewOf,
   sofiaPayment,
 } from "../test/payment-fixtures";
-import {
-  expectClientInitials,
-  expectClientPhoto,
-  herPhoto,
-} from "../test/client-photo-fixtures";
 import { renderAdmin } from "../test/render-admin";
 import { signedInHandlers } from "../test/session-handlers";
 import { useNarrowViewport } from "../test/viewport";
@@ -44,12 +39,12 @@ const reviews: Record<string, PaymentReviewDto> = {
 const answerReviews = () =>
   handlers((paymentId) => jsonResponse(reviews[paymentId] ?? {}));
 
-const open = async (name: string) => {
+const open = async (name: string, role = "region") => {
   const rendered = renderAdmin("/dinero/pagos");
   await rendered.user.click(await screen.findByRole("button", { name }));
   return {
     ...rendered,
-    panel: await screen.findByRole("dialog", { name: "Revisar pago" }),
+    panel: await screen.findByRole(role, { name: "Revisar pago" }),
   };
 };
 
@@ -60,38 +55,23 @@ describe("AW29 Revisar pago on a desktop browser", () => {
     server.use(...signedInHandlers());
   });
 
-  it("FIX-041 shows whose transfer it is with her photo", async () => {
-    server.use(
-      ...handlers(() =>
-        jsonResponse(reviewOf({ ...sofiaPayment, clientPhoto: herPhoto })),
-      ),
-    );
-    const { panel } = await open("Sofía Guzmán");
-
-    await within(panel).findByText("Monto a verificar");
-    expectClientPhoto(panel, "Sofía Guzmán");
-  });
-
-  it("FIX-041 shows her initials when she has no photo", async () => {
-    server.use(...answerReviews());
-    const { panel } = await open("Sofía Guzmán");
-
-    await within(panel).findByText("Monto a verificar");
-    expectClientInitials(panel, "Sofía Guzmán", "SG");
-  });
-
   it("puts the amount asked, the date, and the method above the receipt", async () => {
     server.use(...answerReviews());
     const { panel } = await open("Sofía Guzmán");
 
-    expect(panel).toHaveAttribute("data-presentation", "side-panel");
-    expect(
-      within(panel).getByText("Sofía Guzmán · Paquete de 8 clases"),
-    ).toBeInTheDocument();
+    expect(panel).toHaveAttribute("data-presentation", "detail-column");
     expect(await within(panel).findByText("Monto a verificar")).toBeVisible();
+    expect(
+      within(panel).getAllByText("Sofía Guzmán · Paquete de 8 clases"),
+    ).toHaveLength(2);
     expect(within(panel).getByText("Bs 500")).toBeInTheDocument();
-    expect(within(panel).getByText("lun 21 sept · 14:05")).toBeInTheDocument();
-    expect(within(panel).getByText("QR")).toBeInTheDocument();
+    expect(
+      within(panel).getByText("QR · lun 21 sept · 14:05"),
+    ).toBeInTheDocument();
+    expect(within(panel).getByText("Transferencia QR")).toBeInTheDocument();
+    expect(
+      within(panel).getByText("Bs 500 · lun 21 sept · 14:05"),
+    ).toBeInTheDocument();
     const receipt = within(panel).getByRole("img", {
       name: "Comprobante de Sofía Guzmán",
     });
@@ -159,7 +139,7 @@ describe("AW29 Revisar pago on a desktop browser", () => {
       screen.queryByRole("dialog", { name: "Comprobante ampliado" }),
     ).not.toBeInTheDocument();
     expect(
-      screen.getByRole("dialog", { name: "Revisar pago" }),
+      screen.getByRole("region", { name: "Revisar pago" }),
     ).toBeInTheDocument();
 
     await user.click(
@@ -172,7 +152,7 @@ describe("AW29 Revisar pago on a desktop browser", () => {
     });
     await user.click(within(again).getByRole("button", { name: "Cerrar" }));
     expect(
-      screen.getByRole("dialog", { name: "Revisar pago" }),
+      screen.getByRole("region", { name: "Revisar pago" }),
     ).toBeInTheDocument();
   });
 
@@ -318,7 +298,7 @@ describe("AW29 Revisar pago on a narrow browser", () => {
 
   it("fills the screen and enlarges the receipt as a full-screen sheet", async () => {
     server.use(...answerReviews());
-    const { panel, user } = await open("Sofía Guzmán");
+    const { panel, user } = await open("Sofía Guzmán", "dialog");
 
     expect(panel).toHaveAttribute("data-presentation", "full-screen");
     await user.click(

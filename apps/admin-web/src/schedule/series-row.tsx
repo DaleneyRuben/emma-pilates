@@ -2,10 +2,10 @@ import type {
   AdminSessionScheduleDto,
   AdministratorSessionAvailabilityDto,
 } from "@pilates/api-contracts";
-import { CirclePause } from "lucide-react";
 import { useState } from "react";
+import { PanelBlock } from "../components/panel/summary-rows";
 import { Button } from "../components/ui/button";
-import { StatusPill } from "../components/ui/status-pill";
+import { NeutralNotice } from "../components/ui/neutral-notice";
 import {
   addDays,
   boliviaParts,
@@ -43,19 +43,10 @@ export function SeriesPauseNotice({
   const pause = activePause(schedule, boliviaToday());
   if (pause === null) return null;
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex items-center gap-2">
-        <StatusPill tone="advertencia">Serie en pausa</StatusPill>
-      </div>
-      <p className="flex items-center gap-3 rounded-tarjeta border-l-4 border-texto bg-superficie px-4 py-3 tipo-compacto text-texto">
-        <CirclePause
-          size={18}
-          aria-hidden="true"
-          className="shrink-0 text-texto"
-        />
-        {pauseNote(pause)}
-      </p>
-    </div>
+    <NeutralNotice icon="pause" still>
+      <strong className="tipo-boton-chico">Serie en pausa.</strong>{" "}
+      {pauseNote(pause)}
+    </NeutralNotice>
   );
 }
 
@@ -99,30 +90,24 @@ export function SeriesRow({
   };
 
   return (
-    <div className="flex flex-col gap-2 border-t border-borde px-7 pt-4 pb-6">
-      <p className="tipo-secundario text-texto">
-        Serie semanal · cada {weekday} {boliviaParts(session.startsAt).time}
-      </p>
-      <div className="flex flex-wrap gap-2">
+    <PanelBlock
+      title={`Serie semanal · cada ${weekday} ${boliviaParts(session.startsAt).time}${pause === null ? "" : " · en pausa"}`}
+    >
+      <div className="flex flex-col gap-2.5 md:flex-row md:flex-wrap">
         {pause === null ? (
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={() => setPausing(true)}
-          >
+          <Button variant="secondary" onClick={() => setPausing(true)}>
             Pausar la serie
           </Button>
         ) : (
           <Button
             variant="secondary"
-            size="sm"
             busy={change.isPending}
             onClick={() => void resume()}
           >
             Reanudar la serie
           </Button>
         )}
-        <Button variant="secondary" size="sm" onClick={() => setEnding(true)}>
+        <Button variant="destructive" onClick={() => setEnding(true)}>
           Terminar la serie
         </Button>
       </div>
@@ -144,6 +129,6 @@ export function SeriesRow({
         onDone={onDone}
         onFailure={onFailure}
       />
-    </div>
+    </PanelBlock>
   );
 }

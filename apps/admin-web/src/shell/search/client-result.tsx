@@ -1,5 +1,5 @@
 import type { AdminClientDto } from "@pilates/api-contracts";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight } from "../../components/ui/icons";
 import { ClientPhoto } from "../../components/client-photo";
 
 const planLine = (client: AdminClientDto): string => {
@@ -32,7 +32,6 @@ export function ClientResult({ client }: { client: AdminClientDto }) {
       </span>
       <ChevronRight
         size={16}
-        strokeWidth={1.7}
         aria-hidden="true"
         className="shrink-0 text-texto"
       />

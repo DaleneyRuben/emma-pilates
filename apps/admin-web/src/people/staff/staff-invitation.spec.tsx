@@ -47,7 +47,7 @@ describe("AW24 pending invitation", () => {
 
     expect(
       within(panel).getByText(
-        "Si no activa su cuenta en 30 días desde el último envío o cambio, la invitación se elimina. Es distinto de los 7 días de cada enlace.",
+        /Si no activa su cuenta en 30 días desde el último envío o cambio, la invitación se elimina. Es distinto de los 7 días de cada enlace.$/,
       ),
     ).toBeVisible();
     await user.click(
@@ -135,10 +135,9 @@ describe("AW24 pending invitation", () => {
 
     expect(
       await within(panel).findByText(
-        "Ya enviamos un correo a esa dirección hace poco. El enlace vigente sigue sirviendo.",
+        /^Ya enviamos un correo a esa dirección hace poco. El enlace vigente sigue sirviendo. Podrás reenviarlo en /,
       ),
     ).toBeVisible();
-    expect(within(panel).getByText("Podrás reenviarlo en 0:40.")).toBeVisible();
   });
 });
 
@@ -153,7 +152,7 @@ describe("AW24 Nuevo miembro with a known email", () => {
     await rendered.user.click(
       await screen.findByRole("button", { name: "Nuevo miembro" }),
     );
-    const panel = await screen.findByRole("dialog", { name: "Nuevo miembro" });
+    const panel = await screen.findByRole("region", { name: "Nuevo miembro" });
     await rendered.user.type(
       within(panel).getByLabelText("Nombre"),
       "Valentina Soria",

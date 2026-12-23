@@ -7,25 +7,31 @@ import { PageTabsContext } from "./page-tabs-context";
 // opens, so a screen reader hears where it landed.
 export function PageHeader({
   title,
+  eyebrow,
   subtitle,
   actions,
 }: {
   title: string;
+  /** A line over the title: the day on Inicio. */
+  eyebrow?: ReactNode;
   subtitle?: ReactNode;
   actions?: ReactNode;
 }) {
   const tabs = useContext(PageTabsContext);
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center md:justify-between md:gap-6">
-        <div className="flex min-w-0 flex-col gap-1 md:min-w-[240px] md:flex-1">
+      <div className="flex flex-col gap-2 md:flex-row md:flex-wrap md:items-end md:justify-between md:gap-4">
+        <div className="flex min-w-0 flex-col gap-1.5 md:min-w-[240px] md:flex-1">
+          {eyebrow === undefined ? null : (
+            <p className="tipo-compacto-500 text-texto">{eyebrow}</p>
+          )}
           <h1 className="tipo-titulo-pagina text-texto">{title}</h1>
           {subtitle === undefined ? null : (
             <p className="tipo-compacto text-texto">{subtitle}</p>
           )}
         </div>
         {actions === undefined ? null : (
-          <div className="flex flex-wrap items-center gap-2.5 max-md:[&>.bg-primario]:w-full">
+          <div className="flex flex-wrap items-center gap-2.5 max-md:[&>.bg-primario]:w-full max-md:[&>button:only-child]:w-full">
             {actions}
           </div>
         )}

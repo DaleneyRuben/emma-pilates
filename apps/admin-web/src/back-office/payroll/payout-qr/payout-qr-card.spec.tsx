@@ -45,7 +45,7 @@ describe("PayoutQrCard", () => {
   it("says when the person has not uploaded a QR yet", () => {
     render(<PayoutQrCard qr={null} staffName="Daniela Ortiz" />);
 
-    expect(screen.getByText("Sin QR de cobro")).toBeInTheDocument();
+    expect(screen.getByText("Sin QR de cobro.")).toBeInTheDocument();
     expect(
       screen.getByText(
         "Daniela todavía no subió su QR de cobro. Pídele que lo suba en la app, en Perfil › Mi QR de cobro.",
@@ -67,7 +67,7 @@ describe("PayoutQrCard", () => {
     );
 
     expect(
-      screen.getByText("Le avisaste que su QR tiene un problema"),
+      screen.getByText("Le avisaste que su QR tiene un problema."),
     ).toBeInTheDocument();
     expect(
       screen.getByText(

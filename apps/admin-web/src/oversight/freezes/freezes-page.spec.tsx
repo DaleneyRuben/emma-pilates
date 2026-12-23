@@ -27,7 +27,7 @@ const freeze = (
   ...extra,
 });
 
-describe("Congelamientos", () => {
+describe("Pausas", () => {
   useMockServer();
   beforeEach(() => server.use(...signedInHandlers()));
 

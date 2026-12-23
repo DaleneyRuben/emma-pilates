@@ -1,4 +1,4 @@
-import { X } from "lucide-react";
+import { X } from "../components/ui/icons";
 import { Dialog } from "radix-ui";
 import { BodyScrollLock } from "../components/ui/body-scroll-lock";
 import { closeButtonClass } from "../components/ui/sheet";
@@ -38,44 +38,54 @@ export function ReceiptDialog({
             if (event.key === "Escape") onOpenChange(false);
           }}
           className={cn(
-            "fixed z-50 flex flex-col gap-2 outline-none",
+            "fixed z-50 flex flex-col gap-3 outline-none",
             narrow
-              ? "inset-0 overflow-y-auto bg-superficie"
-              : "top-1/2 left-1/2 max-w-[min(900px,90vw)] -translate-x-1/2 -translate-y-1/2",
+              ? "inset-0 bg-superficie-hundida px-4 pt-[22px] pb-[34px]"
+              : "top-1/2 left-1/2 max-w-[min(900px,90vw)] -translate-x-1/2 -translate-y-1/2 items-center",
           )}
         >
           <BodyScrollLock />
           <Dialog.Title className="sr-only">Comprobante ampliado</Dialog.Title>
+          {narrow ? (
+            <div className="-mx-2 flex items-center gap-2 text-texto">
+              <Dialog.Close aria-label="Cerrar" className={closeButtonClass}>
+                <X size={22} aria-hidden="true" />
+              </Dialog.Close>
+              <p className="flex-1 pr-[52px] text-center tipo-titulo-fila">
+                {caption}
+              </p>
+            </div>
+          ) : null}
           <div
             className={cn(
-              "flex items-center justify-between gap-3",
-              narrow && "sticky top-0 bg-superficie px-4 py-3",
+              narrow &&
+                "min-h-0 flex-1 overflow-auto rounded-[8px] border border-borde-fuerte bg-superficie",
             )}
           >
-            {/* Follow-up 285: on the scrim the caption sits in a white
-                pill, never small white text on the veil (rule 3). */}
-            <span
+            <img
+              src={src}
+              alt={alt}
               className={cn(
-                "tipo-secundario text-texto",
-                !narrow &&
-                  "rounded-full bg-superficie px-3.5 py-2 shadow-tarjeta",
+                narrow
+                  ? "min-h-full w-full object-contain"
+                  : "max-h-[calc(90vh-60px)] max-w-full rounded-[16px] bg-superficie object-contain",
               )}
-            >
-              {caption}
-            </span>
-            <Dialog.Close aria-label="Cerrar" className={closeButtonClass}>
-              <X size={16} strokeWidth={1.6} aria-hidden="true" />
-            </Dialog.Close>
+            />
           </div>
-          <img
-            src={src}
-            alt={alt}
-            className={cn(
-              narrow
-                ? "w-full object-contain"
-                : "max-h-[90vh] max-w-full rounded-marco bg-superficie object-contain shadow-popover",
-            )}
-          />
+          {narrow ? null : (
+            <div className="flex items-center gap-3 text-blanco">
+              <p className="tipo-compacto-500">{caption}</p>
+              <Dialog.Close
+                aria-label="Cerrar"
+                className={cn(
+                  closeButtonClass,
+                  "bg-superficie [&_svg]:opacity-100",
+                )}
+              >
+                <X size={20} aria-hidden="true" />
+              </Dialog.Close>
+            </div>
+          )}
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

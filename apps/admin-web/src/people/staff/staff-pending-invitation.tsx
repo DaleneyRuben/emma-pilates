@@ -2,10 +2,15 @@ import { formatListDate } from "@pilates/api-contracts";
 import type { StaffMemberDto } from "@pilates/api-contracts";
 import { useId, useState } from "react";
 import { isApiError } from "../../api/problem";
-import { fieldMessageClass } from "../../components/form/form";
 import { Button } from "../../components/ui/button";
 import { ConfirmDialog } from "../../components/ui/confirm-dialog";
 import { Input } from "../../components/ui/input";
+import { Mail, X } from "../../components/ui/icons";
+import { InlineError } from "../../components/ui/inline-error";
+import { NeutralNotice } from "../../components/ui/neutral-notice";
+import { closeButtonClass } from "../../components/ui/sheet";
+import { TextLink } from "../../components/ui/text-link";
+import { EmailLimitNotice } from "./staff-email-limit";
 import { Label } from "../../components/ui/label";
 import { StatusPill } from "../../components/ui/status-pill";
 import { boliviaParts } from "../../lib/bolivia-time";
@@ -16,14 +21,10 @@ import { useStaffChange } from "./staff-queries";
 
 type Result = { ok: true; message: string } | { ok: false; message: string };
 
-// AW24 draws the card's actions as full-width quiet buttons; FIX-089 makes
-// them the secondary button (Crema, Rosa profundo border), 44 px tall.
-const cardButton = "h-[44px] w-full";
-
 /**
- * AW24's pending invitation (follow-ups 35–36, WEB-012): the address with
- * «Cambiar correo», the two lifetimes apart, and «Reenviar enlace»; the
- * panel draws the server's wait (`limit`) above the contact rows.
+ * AW24's pending invitation (follow-ups 35, 36 and 345): the address with
+ * «Cambiar correo», the two lifetimes apart, «Reenviar enlace» and the
+ * server's wait (`limit`) over it.
  */
 export function PendingInvitation({
   limit,
@@ -89,30 +90,50 @@ export function PendingInvitation({
     );
 
   return (
-    <section className="flex flex-col gap-2.5 rounded-tarjeta bg-superficie shadow-tarjeta p-4">
-      <div>
-        <StatusPill tone="advertencia">Pendiente de activación</StatusPill>
-      </div>
-      {editing ? (
-        <div className="flex w-full flex-col gap-2">
-          <Label htmlFor={fieldId}>Nuevo correo</Label>
-          <Input
-            id={fieldId}
-            type="email"
-            autoComplete="email"
-            value={draft}
-            onChange={(event) => setDraft(event.target.value)}
-          />
-          <p className="tipo-secundario text-texto">
-            {`Los enlaces enviados a ${email} dejarán de funcionar; enviaremos uno nuevo de 7 días.`}
-          </p>
+    <>
+      <div className="flex flex-col items-start gap-1.5 text-texto">
+        <div className="flex w-full items-center gap-2">
+          <span className="tipo-compacto-500">Correo electrónico</span>
+          <StatusPill tone="accion">Pendiente de activación</StatusPill>
+          {editing ? (
+            <button
+              type="button"
+              aria-label="Cerrar la edición"
+              onClick={() => setEditing(false)}
+              className={cn(closeButtonClass, "-my-3 -mr-2 ml-auto")}
+            >
+              <X size={22} aria-hidden="true" />
+            </button>
+          ) : null}
         </div>
-      ) : (
-        <div className="flex items-center justify-between gap-2.5">
-          <span className="break-all tipo-titulo-fila text-texto">{email}</span>
-          <Button
-            variant="link"
-            size="sm"
+        <span className="tipo-compacto break-all">{email}</span>
+        {editing ? (
+          <div className="mt-1.5 flex w-full flex-col items-start gap-1.5">
+            <Label htmlFor={fieldId}>Nuevo correo</Label>
+            <Input
+              id={fieldId}
+              type="email"
+              autoComplete="email"
+              value={draft}
+              onChange={(event) => setDraft(event.target.value)}
+            />
+            <p className="tipo-secundario">
+              {`Los enlaces enviados a ${email} dejarán de funcionar; enviaremos uno nuevo de 7 días.`}
+            </p>
+            <Button
+              variant="neutral"
+              size="sm"
+              disabled={change.isPending || accountWaiting}
+              busy={
+                change.isPending && change.variables?.kind === "correctEmail"
+              }
+              onClick={() => void correct()}
+            >
+              Guardar correo
+            </Button>
+          </div>
+        ) : (
+          <TextLink
             onClick={() => {
               setDraft(email);
               setResult(null);
@@ -120,58 +141,40 @@ export function PendingInvitation({
             }}
           >
             Cambiar correo
-          </Button>
-        </div>
-      )}
-      <p className="tipo-compacto text-texto">
-        {expiresAt === null || expiresAt === undefined
-          ? "El último enlace ya no es válido; envía uno nuevo."
-          : `El enlace vence el ${formatListDate(boliviaParts(expiresAt).date)}.`}
-      </p>
-      <p className="tipo-secundario text-texto">
-        Si no activa su cuenta en 30 días desde el último envío o cambio, la
-        invitación se elimina. Es distinto de los 7 días de cada enlace.
-      </p>
-      {editing ? (
-        <div className="flex gap-2">
-          <Button
-            variant="neutral"
-            className={cn(cardButton, "flex-1")}
-            disabled={change.isPending || accountWaiting}
-            busy={change.isPending && change.variables?.kind === "correctEmail"}
-            onClick={() => void correct()}
-          >
-            Guardar correo
-          </Button>
-          <Button
-            variant="neutral"
-            className={cn(cardButton, "flex-1")}
-            onClick={() => setEditing(false)}
-          >
-            Cancelar
-          </Button>
-        </div>
+          </TextLink>
+        )}
+      </div>
+      {expiresAt === null || expiresAt === undefined ? (
+        <InlineError still>
+          El último enlace ya no es válido; envía uno nuevo.
+        </InlineError>
+      ) : null}
+      <NeutralNotice icon="info" still>
+        {`${
+          expiresAt === null || expiresAt === undefined
+            ? ""
+            : `El enlace vence el ${formatListDate(boliviaParts(expiresAt).date)}. `
+        }Si no activa su cuenta en 30 días desde el último envío o cambio, la invitación se elimina. Es distinto de los 7 días de cada enlace.`}
+      </NeutralNotice>
+      <EmailLimitNotice limit={limit} />
+      {result === null ? null : result.ok ? (
+        <NeutralNotice icon="check">{result.message}</NeutralNotice>
       ) : (
+        <InlineError>{result.message}</InlineError>
+      )}
+      <div>
         <Button
           variant="neutral"
-          className={cardButton}
+          size="sm"
           disabled={change.isPending || waiting}
           busy={change.isPending && change.variables?.kind === "resend"}
           onClick={() => void resend()}
         >
+          <Mail size={16} aria-hidden="true" />
           Reenviar enlace
         </Button>
-      )}
-      {result === null ? null : result.ok ? (
-        <p role="status" className="tipo-secundario text-texto">
-          {result.message}
-        </p>
-      ) : (
-        <p role="alert" className={fieldMessageClass}>
-          {result.message}
-        </p>
-      )}
-    </section>
+      </div>
+    </>
   );
 }
 
@@ -204,7 +207,7 @@ export function CancelInvitationAction({
 
   return (
     <>
-      <Button variant="secondary" size="lg" onClick={() => setConfirming(true)}>
+      <Button variant="destructive" onClick={() => setConfirming(true)}>
         Cancelar invitación
       </Button>
       <ConfirmDialog

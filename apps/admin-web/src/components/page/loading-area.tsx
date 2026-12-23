@@ -1,4 +1,9 @@
-import { useId, useLayoutEffect, useSyncExternalStore } from "react";
+import {
+  useId,
+  useLayoutEffect,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
 import { cn } from "../../lib/cn";
 
 /*
@@ -8,9 +13,10 @@ import { cn } from "../../lib/cn";
  * 400 ms (WEB-045, `.carga-demora`), and the area is announced once with the
  * page's Spanish label.
  *
- * Only one is on screen at a time: when two areas of a page load at once
+ * Only one is announced at a time: when two areas of a page load at once
  * (Informes › Dinero reads the accrued revenue and the report), the first
- * one mounted shows its rows and the others draw nothing until it is gone.
+ * one mounted speaks. A list draws nothing until that one is gone; an area
+ * with its own shapes still draws them.
  */
 const shown: string[] = [];
 const listeners = new Set<() => void>();
@@ -62,26 +68,30 @@ export function LoadingArea({
   label,
   delayed,
   rows = 6,
+  children,
 }: {
   /** The Spanish status, e.g. «Cargando el horario…»; the rows are not read. */
   label: string;
   /** The 400 ms of nothing; the router's page switch waits itself. */
   delayed: boolean;
   rows?: number;
+  /** The page's own shapes, where it does not become a list. */
+  children?: ReactNode;
 }) {
   const first = useIsFirstLoader(useId());
-  if (!first) return null;
+  if (!first && children === undefined) return null;
   return (
-    <div role="status" aria-label={label}>
+    <div {...(first ? { role: "status", "aria-label": label } : {})}>
       <div
         aria-hidden="true"
         data-slot="loading-rows"
         className={cn(
-          "divide-y divide-borde border-y border-borde md:rounded-tarjeta md:border md:bg-superficie md:px-4",
+          children === undefined &&
+            "divide-y divide-borde border-y border-borde md:rounded-tarjeta md:border md:bg-superficie md:px-4",
           delayed && "carga-demora",
         )}
       >
-        <LoadingRows rows={rows} />
+        {children ?? <LoadingRows rows={rows} />}
       </div>
     </div>
   );

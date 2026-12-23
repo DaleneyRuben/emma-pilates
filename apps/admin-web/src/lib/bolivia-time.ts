@@ -114,6 +114,17 @@ export function formatWeekRange(monday: string): string {
   return `${first.day} – ${last.day} de ${last.month} de ${last.year}`;
 }
 
+/** «23 – 29 nov», «30 nov – 6 dic»: the week over the phone's day strip. */
+export function formatShortWeekRange(monday: string): string {
+  const first = dayMonth(monday);
+  const last = dayMonth(addDays(monday, 6));
+  const start =
+    first.month === last.month
+      ? String(first.day)
+      : `${first.day} ${first.month.slice(0, 3)}`;
+  return `${start} – ${last.day} ${last.month.slice(0, 3)}`;
+}
+
 export const formatDayTab = (date: string) => ({
   weekday: shortWeekdays[weekdayOf(date) - 1],
   day: String(Number(date.slice(8, 10))),

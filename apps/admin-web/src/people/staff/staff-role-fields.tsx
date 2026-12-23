@@ -4,18 +4,18 @@ import {
   type StaffGenderCode,
 } from "@pilates/api-contracts";
 import { useQuery } from "@tanstack/react-query";
+import type { ReactNode } from "react";
 import type { Control } from "react-hook-form";
+import { ChoiceChips, CheckOptions } from "../../components/form/choice-chips";
 import {
-  ChoiceChips,
-  MultiChoiceChips,
-} from "../../components/form/choice-chips";
-import {
-  fieldMessageClass,
   FormDescription,
   FormField,
   FormItem,
   FormMessage,
 } from "../../components/form/form";
+import { SegmentedChoice } from "../../components/form/segmented-choice";
+import { InlineError } from "../../components/ui/inline-error";
+import { NeutralNotice } from "../../components/ui/neutral-notice";
 import { activeBranchesQueryOptions } from "../../shell/branch/branch-queries";
 import { holdsEveryBranch, staffRoles, type StaffRole } from "../people-search";
 import type { StaffFormInput, StaffFormOutput } from "./staff-form-schema";
@@ -34,14 +34,6 @@ function FieldTitle({ children }: { children: string }) {
   );
 }
 
-function ReadOnlyRow({ children }: { children: string }) {
-  return (
-    <p className="rounded-control border border-borde bg-superficie px-3 py-2.5 tipo-compacto text-texto">
-      {children}
-    </p>
-  );
-}
-
 // AW24: exactly one Role among five (follow-up 157); the Administrator's and
 // the Coordinator's Branches are every Branch, so the picker becomes a
 // read-only row.
@@ -55,7 +47,7 @@ export function StaffRoleFields({
   role: StaffRole | "";
   gender: StaffGenderCode | "";
   /** Extra warning under the Branches (editing). */
-  branchNote?: string;
+  branchNote?: ReactNode;
 }) {
   const branches = useQuery(activeBranchesQueryOptions());
 
@@ -67,13 +59,12 @@ export function StaffRoleFields({
         render={({ field }) => (
           <FormItem>
             <FieldTitle>Género</FieldTitle>
-            <ChoiceChips
+            <SegmentedChoice
               legend="Género"
               name={field.name}
               value={field.value}
               options={staffGenderOptions}
               onChange={field.onChange}
-              className="grid grid-cols-2"
             />
             <FormDescription>
               Para nombrar su rol: Coordinadora o Coordinador.
@@ -94,7 +85,7 @@ export function StaffRoleFields({
               value={field.value}
               options={roleOptions(gender)}
               onChange={field.onChange}
-              className="grid grid-cols-3"
+              className="flex-wrap gap-1.5 [&>label]:flex-none"
             />
             <FormDescription>
               Un solo rol por persona: define qué app abre.
@@ -106,7 +97,9 @@ export function StaffRoleFields({
       {holdsEveryBranch(role) ? (
         <div className="flex flex-col gap-1.5">
           <FieldTitle>Sucursales asignadas</FieldTitle>
-          <ReadOnlyRow>Todas las sucursales (implícito por el rol)</ReadOnlyRow>
+          <NeutralNotice icon="info" still>
+            Todas las sucursales (implícito por el rol)
+          </NeutralNotice>
         </div>
       ) : (
         <FormField
@@ -120,11 +113,9 @@ export function StaffRoleFields({
                   Cargando sucursales…
                 </p>
               ) : branches.isError ? (
-                <p role="alert" className={fieldMessageClass}>
-                  No pudimos cargar las sucursales.
-                </p>
+                <InlineError>No pudimos cargar las sucursales.</InlineError>
               ) : (
-                <MultiChoiceChips
+                <CheckOptions
                   legend="Sucursales asignadas"
                   name={field.name}
                   values={field.value}

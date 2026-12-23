@@ -1,19 +1,15 @@
 import type { MonthResultDto } from "@pilates/api-contracts";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { MonthStepper } from "../components/table/month-stepper";
-import { LoadingNotice, QueryFailure } from "../components/page/query-failure";
+import { LoadingTiles } from "../components/page/loading-tiles";
+import { QueryFailure } from "../components/page/query-failure";
 import { Button } from "../components/ui/button";
 import { EmptyState } from "../components/ui/empty-state";
 import { StatTile } from "../components/ui/stat-tile";
-import { fieldMessageClass } from "../components/form/form";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "../components/ui/table";
+import { InlineError } from "../components/ui/inline-error";
+import { FigureTable } from "../components/table/figure-table";
+import { RowGlyph } from "../components/ui/icon-disc";
+import { ChartColumn, FileText } from "../components/ui/icons";
 import { boliviaMonth } from "../lib/bolivia-time";
 import { formatBolivianos, formatSignedBolivianos } from "../lib/money";
 import {
@@ -21,66 +17,52 @@ import {
   seedOpeningBudgetRequest,
 } from "./finance-queries";
 
-const Amount = ({ label, children }: { label: string; children: string }) => (
-  <TableCell data-label={label} className="tabular md:text-right">
-    {children}
-  </TableCell>
-);
-
 function BudgetTable({ result }: { result: MonthResultDto }) {
-  if (result.lines.length === 0) return null;
-  const totalRow =
-    "bg-superficie-hundida tipo-titulo-fila hover:bg-superficie-hundida";
+  const lines = [
+    ...result.lines.map((line) => ({
+      name: line.name,
+      total: false,
+      budget: formatBolivianos(line.budgetCentavos),
+      spent: formatBolivianos(line.actualCentavos),
+    })),
+    {
+      name: `Imprevistos (${result.contingencyPercent} %)`,
+      total: false,
+      budget: formatBolivianos(result.contingencyCentavos),
+      spent: "—",
+    },
+    {
+      name: "Total",
+      total: true,
+      budget: formatBolivianos(result.budgetTotalCentavos),
+      spent: formatBolivianos(
+        result.lines.reduce((total, line) => total + line.actualCentavos, 0),
+      ),
+    },
+  ];
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="tipo-titulo-seccion text-texto">
+      <h2 className="tipo-titulo-bloque text-texto">
         Presupuesto frente a lo gastado
       </h2>
-      <Table aria-label="Presupuesto frente a lo gastado">
-        <TableHeader>
-          <TableRow className="hover:bg-transparent">
-            <TableHead>Línea</TableHead>
-            <TableHead className="text-right">Presupuesto</TableHead>
-            <TableHead className="text-right">Gastado</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {result.lines.map((line) => (
-            <TableRow key={line.name}>
-              <TableCell data-label="Línea">{line.name}</TableCell>
-              <Amount label="Presupuesto">
-                {formatBolivianos(line.budgetCentavos)}
-              </Amount>
-              <Amount label="Gastado">
-                {formatBolivianos(line.actualCentavos)}
-              </Amount>
-            </TableRow>
-          ))}
-          <TableRow>
-            <TableCell data-label="Línea">
-              {`Imprevistos (${result.contingencyPercent} %)`}
-            </TableCell>
-            <Amount label="Presupuesto">
-              {formatBolivianos(result.contingencyCentavos)}
-            </Amount>
-            <Amount label="Gastado">—</Amount>
-          </TableRow>
-          <TableRow className={totalRow}>
-            <TableCell data-label="Línea">Total</TableCell>
-            <Amount label="Presupuesto">
-              {formatBolivianos(result.budgetTotalCentavos)}
-            </Amount>
-            <Amount label="Gastado">
-              {formatBolivianos(
-                result.lines.reduce(
-                  (total, line) => total + line.actualCentavos,
-                  0,
-                ),
-              )}
-            </Amount>
-          </TableRow>
-        </TableBody>
-      </Table>
+      <FigureTable
+        label="Presupuesto frente a lo gastado"
+        columns={[
+          { label: "Línea", text: true },
+          { label: "Presupuesto", width: "160px" },
+          { label: "Gastado", width: "160px" },
+        ]}
+        rows={lines.map((line) => ({
+          key: line.name,
+          total: line.total,
+          cells: [line.name, line.budget, line.spent],
+          card: {
+            avatar: <RowGlyph icon={line.total ? ChartColumn : FileText} />,
+            title: line.name,
+            lines: [`Presupuesto ${line.budget} · gastado ${line.spent}`],
+          },
+        }))}
+      />
     </section>
   );
 }
@@ -96,21 +78,18 @@ function EmptyBudget({ month }: { month: string }) {
   });
   return (
     <EmptyState
+      title="Aún no hay presupuesto."
       action={
-        <div className="flex flex-col items-center gap-2">
+        <div className="flex flex-col items-center gap-2 max-md:items-stretch">
           <Button busy={seed.isPending} onClick={() => seed.mutate()}>
             Cargar presupuesto de apertura
           </Button>
           {seed.isError ? (
-            <p role="alert" className={fieldMessageClass}>
-              No pudimos cargar el presupuesto.
-            </p>
+            <InlineError>No pudimos cargar el presupuesto.</InlineError>
           ) : null}
         </div>
       }
-    >
-      Aún no hay presupuesto.
-    </EmptyState>
+    />
   );
 }
 
@@ -127,7 +106,7 @@ export function FinancePanel({
   const result = query.data;
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-3 md:gap-4">
       <MonthStepper
         month={month}
         latest={boliviaMonth()}
@@ -140,21 +119,28 @@ export function FinancePanel({
           onRetry={() => void query.refetch()}
         />
       ) : result === undefined ? (
-        <LoadingNotice>Cargando las finanzas…</LoadingNotice>
+        <LoadingTiles count={4}>Cargando las finanzas…</LoadingTiles>
       ) : (
         <>
-          <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+          <div className="grid gap-2.5 md:grid-cols-2 md:gap-4 min-[1280px]:grid-cols-4">
             <StatTile
+              bigLabel
+              size="large"
+              tone="destacado"
               label="Ingresos en caja"
               figure={formatBolivianos(result.cashIncomeCentavos)}
               line="Pagos confirmados en el mes"
             />
             <StatTile
+              bigLabel
+              size="large"
               label="Impuesto"
               figure={formatBolivianos(result.taxCentavos)}
               line={`${result.taxRatePercent} % de los ingresos en caja`}
             />
             <StatTile
+              bigLabel
+              size="large"
               label="Resultado"
               figure={formatSignedBolivianos(result.resultCentavos)}
               line="Ingresos en caja menos impuesto, gastos, sueldos y nutricionista"
@@ -162,6 +148,8 @@ export function FinancePanel({
             {/* Finding 107 (h): without a budget the break-even is only the
                 Nutritionist's cost, a number that would pass for a real one. */}
             <StatTile
+              bigLabel
+              size="large"
               label="Punto de equilibrio"
               figure={
                 result.lines.length === 0
@@ -175,9 +163,7 @@ export function FinancePanel({
               }
             />
           </div>
-          {/* Follow-up 285: the two costs sit in a white card, never loose
-              on the page 100 (rule 3). */}
-          <div className="flex flex-col gap-1 rounded-tarjeta bg-superficie px-[18px] py-3 tipo-titulo-fila text-texto tabular shadow-tarjeta">
+          <div className="flex flex-col gap-0.5 rounded-tarjeta border border-borde bg-superficie px-[18px] py-3 tipo-compacto text-texto tabular">
             <p>
               {`Costo de la nutricionista ${formatBolivianos(result.nutritionistCostCentavos)}`}
             </p>

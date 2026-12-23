@@ -1,8 +1,9 @@
 import type { AdministratorSessionAvailabilityDto } from "@pilates/api-contracts";
 import { useQuery } from "@tanstack/react-query";
-import { Lock } from "lucide-react";
 import { useId, useState } from "react";
 import { PageNotice } from "../components/page/page-notice";
+import { SidePanelBody } from "../components/panel/side-panel";
+import { NeutralNotice } from "../components/ui/neutral-notice";
 import { useEquipmentFlag } from "./equipment-flag-data";
 import { EquipmentFlagNote } from "./equipment-flags";
 import { branchSchedulesQueryOptions } from "./schedule-queries";
@@ -28,14 +29,12 @@ export function SessionDetail({
   notice,
   onBook,
   onDone,
-  onClose,
 }: {
   session: Session;
   branchId: string;
   notice: string | null;
   onBook: () => void;
   onDone: (notice: string | null) => void;
-  onClose: () => void;
 }) {
   const idBase = useId();
   const [tab, setTab] = useState<SessionTab>("reservas");
@@ -68,37 +67,31 @@ export function SessionDetail({
       full={full}
       past={past}
       onBook={onBook}
-      onClose={onClose}
     />
   );
 
   return (
-    <div className="flex flex-1 flex-col">
-      <div className="flex flex-col gap-5 px-7 pt-4 empty:hidden">
-        {notice === null ? null : <PageNotice>{notice}</PageNotice>}
-        {flag === undefined ? null : <EquipmentFlagNote flag={flag} />}
-        {schedule === undefined || past ? null : (
-          <SeriesPauseNotice schedule={schedule} />
-        )}
-        {past ? (
-          <p className="flex items-center gap-2 rounded-tarjeta bg-superficie shadow-tarjeta px-4 py-3 tipo-compacto text-texto">
-            <Lock size={16} aria-hidden="true" className="text-texto" />
-            Clase pasada: solo lectura.
-          </p>
-        ) : null}
-      </div>
+    <SidePanelBody>
+      {notice === null ? null : <PageNotice>{notice}</PageNotice>}
+      {schedule === undefined || past ? null : (
+        <SeriesPauseNotice schedule={schedule} />
+      )}
+      {flag === undefined ? null : <EquipmentFlagNote flag={flag} />}
       {past ? (
-        bookings
+        <>
+          <NeutralNotice icon="clock" still>
+            Clase pasada: solo lectura.
+          </NeutralNotice>
+          {bookings}
+        </>
       ) : (
         <>
-          <div className="pt-4">
-            <SessionTabs
-              tabs={tabs}
-              value={tab}
-              onChange={setTab}
-              idBase={idBase}
-            />
-          </div>
+          <SessionTabs
+            tabs={tabs}
+            value={tab}
+            onChange={setTab}
+            idBase={idBase}
+          />
           <SessionTabPanel tab={tab} idBase={idBase}>
             {tab === "reservas" ? bookings : null}
             {tab === "editar" ? (
@@ -118,6 +111,6 @@ export function SessionDetail({
           </SessionTabPanel>
         </>
       )}
-    </div>
+    </SidePanelBody>
   );
 }

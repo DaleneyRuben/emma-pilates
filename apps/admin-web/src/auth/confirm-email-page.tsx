@@ -8,10 +8,10 @@ import {
   Check,
   CircleAlert,
   Clock,
+  type Icon,
   Mail,
   Wifi,
-  type LucideIcon,
-} from "lucide-react";
+} from "../components/ui/icons";
 import { adminFetch } from "../api/fetcher";
 import { useDocumentTitle } from "../app/use-document-title";
 import { buttonVariants } from "../components/ui/button";
@@ -23,29 +23,28 @@ type Outcome = EmailChangeCompletionResultDto["status"];
 
 // FIX-039 (DES-012): a Staff Member's change was asked by the studio, so each
 // outcome sends her back to the studio. Completing needs no session.
-const copy: Record<Outcome, { icon: LucideIcon; title: string; line: string }> =
-  {
-    changed: {
-      icon: Check,
-      title: "Correo confirmado",
-      line: "Desde ahora entras con tu correo nuevo. Tu contraseña no cambió.",
-    },
-    expired: {
-      icon: Clock,
-      title: "El enlace ya no sirve",
-      line: "Este enlace venció o ya no sirve. Pide en el estudio que te envíen otro; mientras tanto sigues entrando con tu correo anterior.",
-    },
-    email_unavailable: {
-      icon: Mail,
-      title: "No pudimos cambiar el correo",
-      line: "Ese correo ya lo usa otra cuenta, así que no lo cambiamos. Habla con el estudio.",
-    },
-    invalid: {
-      icon: CircleAlert,
-      title: "Enlace no válido",
-      line: "Este enlace no es válido.",
-    },
-  };
+const copy: Record<Outcome, { icon: Icon; title: string; line: string }> = {
+  changed: {
+    icon: Check,
+    title: "Correo confirmado",
+    line: "Desde ahora entras con tu correo nuevo. Tu contraseña no cambió.",
+  },
+  expired: {
+    icon: Clock,
+    title: "El enlace ya no sirve",
+    line: "Este enlace venció o ya no sirve. Pide en el estudio que te envíen otro; mientras tanto sigues entrando con tu correo anterior.",
+  },
+  email_unavailable: {
+    icon: Mail,
+    title: "No pudimos cambiar el correo",
+    line: "Ese correo ya lo usa otra cuenta, así que no lo cambiamos. Habla con el estudio.",
+  },
+  invalid: {
+    icon: CircleAlert,
+    title: "Enlace no válido",
+    line: "Este enlace no es válido.",
+  },
+};
 
 /**
  * The page the email-change link opens on a computer (the Staff app opens

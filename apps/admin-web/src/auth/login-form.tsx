@@ -4,7 +4,7 @@ import {
   type CurrentAuthenticationPrincipalDto,
 } from "@pilates/api-contracts";
 import { Link } from "@tanstack/react-router";
-import { Lock, Mail } from "lucide-react";
+import { Lock, Mail } from "../components/ui/icons";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";

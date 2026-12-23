@@ -7,7 +7,7 @@ import {
 } from "@pilates/api-contracts";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { CircleAlert, Clock, Wifi, X } from "lucide-react";
+import { CircleAlert, Clock, Wifi, X } from "../components/ui/icons";
 import { useState } from "react";
 import { adminFetch } from "../api/fetcher";
 import { useDocumentTitle } from "../app/use-document-title";

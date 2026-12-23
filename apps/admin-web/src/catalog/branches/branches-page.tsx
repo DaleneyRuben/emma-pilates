@@ -2,6 +2,9 @@ import type { AdminBranchDto } from "@pilates/api-contracts";
 import { useQuery } from "@tanstack/react-query";
 import { createColumnHelper } from "@tanstack/react-table";
 import { ListFilter } from "../../components/table/list-filter";
+import type { RowCard } from "../../components/table/list-row";
+import { RowGlyph } from "../../components/ui/icon-disc";
+import { MapPin } from "../../components/ui/icons";
 import { StatusPill } from "../../components/ui/status-pill";
 import { CatalogPage, RowOpener } from "../catalog-page";
 import type {
@@ -37,9 +40,21 @@ const branchColumns = (open: (row: AdminBranchDto) => void) => [
   }),
   columns.accessor("address", {
     header: "Dirección",
-    cell: ({ getValue }) => <span className="text-texto">{getValue()}</span>,
+    cell: ({ getValue }) => getValue(),
   }),
 ];
+
+const branchCard = (
+  row: AdminBranchDto,
+  open: (row: AdminBranchDto) => void,
+): RowCard => ({
+  avatar: <RowGlyph icon={MapPin} />,
+  title: <RowOpener label={row.name} onOpen={() => open(row)} />,
+  lines: [row.address],
+  ...(row.archivedAt === null
+    ? {}
+    : { status: () => <StatusPill tone="neutral">Archivada</StatusPill> }),
+});
 
 // AW19: the Branches that feed the top-bar selector. A Branch with history
 // is never deleted; it can be renamed or archived.
@@ -55,7 +70,6 @@ export function BranchesPage({
   return (
     <CatalogPage
       title="Sucursales"
-      subtitle="Cada sucursal tiene una sola sala y alimenta el selector de la barra superior."
       createLabel="Nueva sucursal"
       loadingMessage="Cargando sucursales…"
       what="las sucursales"
@@ -73,6 +87,8 @@ export function BranchesPage({
       onPageChange={(page) => onSearchChange({ page })}
       query={query}
       columns={branchColumns}
+      template="minmax(0,1fr) minmax(0,1.4fr)"
+      card={branchCard}
       renderForm={(branch, done) => (
         <BranchPanelForm branch={branch} onDone={done} />
       )}

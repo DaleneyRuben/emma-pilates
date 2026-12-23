@@ -48,14 +48,13 @@ describe("Simulador on a desktop browser", () => {
     expect(within(result).getByText("Bs 3.163,60")).toBeVisible();
     expect(within(result).getByText(/143 clases/)).toBeVisible();
     // FIX-091 (W12 A): what would come in and go out, beside the inputs.
-    const flows = screen.getByRole("list", { name: "Entraría y saldría" });
     expect(
-      within(within(flows).getByText("Entraría").closest("li")!).getByText(
+      within(within(result).getByText("Entraría").parentElement!).getByText(
         "Bs 40.040",
       ),
     ).toBeVisible();
     expect(
-      within(within(flows).getByText("Saldría").closest("li")!).getByText(
+      within(within(result).getByText("Saldría").parentElement!).getByText(
         "Bs 36.876,40",
       ),
     ).toBeVisible();

@@ -1,4 +1,4 @@
-import { ChevronDown } from "lucide-react";
+import { ChevronDown } from "../ui/icons";
 import { useRef, useState } from "react";
 import type { Control, FieldPath, FieldValues } from "react-hook-form";
 import { cn } from "../../lib/cn";
@@ -54,7 +54,6 @@ function PhoneInput({
             <span className="tabular">+{country.dial}</span>
             <ChevronDown
               size={18}
-              strokeWidth={1.7}
               aria-hidden="true"
               className={cn("transition-transform", open && "rotate-180")}
             />

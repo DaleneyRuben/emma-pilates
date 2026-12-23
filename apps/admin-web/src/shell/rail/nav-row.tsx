@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown } from "../../components/ui/icons";
 import type { Destination, Place } from "../../app/navigation";
 import { cn } from "../../lib/cn";
 import { CountTag } from "./count-tag";
@@ -47,9 +47,7 @@ export function NavRow({
         {count === undefined ? null : (
           <CountTag value={count.value} onCurrent={here} />
         )}
-        {open ? (
-          <ChevronDown size={16} strokeWidth={1.7} aria-hidden="true" />
-        ) : null}
+        {open ? <ChevronDown size={16} aria-hidden="true" /> : null}
       </Link>
       {open ? (
         <nav

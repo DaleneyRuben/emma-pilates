@@ -47,7 +47,7 @@ const openPanel = async (name: string) => {
   await rendered.user.click(
     await screen.findByRole("button", { name: `Pagar a ${name}` }),
   );
-  const panel = await screen.findByRole("dialog", { name: `Pagar a ${name}` });
+  const panel = await screen.findByRole("region", { name: `Pagar a ${name}` });
   return { ...rendered, panel };
 };
 
@@ -112,16 +112,18 @@ describe("Sueldos › Personal › Pagar", () => {
     });
     expect(within(owed).getByText("Bs 450")).toBeInTheDocument();
     expect(
-      within(owed).getByText("9 evaluaciones × Bs 50 (1 no vino)"),
+      within(owed).getByText("9 evaluaciones × Bs 50 (1 faltó)"),
     ).toBeInTheDocument();
     expect(
-      within(owed).getByText("jue 5 nov · Mariana Paz · no vino"),
-    ).toBeInTheDocument();
+      within(owed).getByText("Mariana Paz · faltó").nextSibling,
+    ).toHaveTextContent("jue 5 nov");
     expect(within(owed).queryByText(/Inés Gil/)).not.toBeInTheDocument();
     await user.click(
       within(owed).getByRole("button", { name: "Ver las 9 evaluaciones" }),
     );
-    expect(within(owed).getByText("lun 23 nov · Inés Gil")).toBeInTheDocument();
+    expect(within(owed).getByText("Inés Gil").nextSibling).toHaveTextContent(
+      "lun 23 nov",
+    );
 
     expect(
       await within(panel).findByRole("img", {
@@ -177,7 +179,7 @@ describe("Sueldos › Personal › Pagar", () => {
       ),
     ).toBeInTheDocument();
     expect(
-      screen.queryByRole("dialog", { name: "Pagar a Sofía Mercado" }),
+      screen.queryByRole("region", { name: "Pagar a Sofía Mercado" }),
     ).not.toBeInTheDocument();
     const row = await screen.findByRole("row", { name: /^Sofía Mercado/ });
     expect(

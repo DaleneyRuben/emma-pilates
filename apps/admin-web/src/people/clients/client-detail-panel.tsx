@@ -1,6 +1,6 @@
 import type { AdminClientDetailDto } from "@pilates/api-contracts";
 import { useQuery } from "@tanstack/react-query";
-import { Pencil } from "lucide-react";
+import { Pencil } from "../../components/ui/icons";
 import { useId, useState } from "react";
 import { isApiError } from "../../api/problem";
 import {
@@ -8,6 +8,7 @@ import {
   QueryFailure,
 } from "../../components/page/query-failure";
 import { ActionButton, ActionList } from "../../components/panel/action-rows";
+import { PageNotice } from "../../components/page/page-notice";
 import { SidePanelBody } from "../../components/panel/side-panel";
 import { SummaryBlock, SummaryRow } from "../../components/panel/summary-rows";
 import { InlineError } from "../../components/ui/inline-error";
@@ -18,13 +19,19 @@ import { ClientAcquisitionBlock } from "./client-acquisition-block";
 import { ClientBookingsTab } from "./client-bookings-tab";
 import { clientDetailQueryOptions } from "./client-detail-query";
 import { ClientEvaluationsTab } from "./client-evaluations-tab";
+import { isPaused, ordinaryPause } from "./client-pause";
 import { ClientFileTabs, type ClientFileTab } from "./client-file-tabs";
+import { ClientNextClass } from "./client-next-class";
 import { ClientPaymentsTab } from "./client-payments-tab";
 import { ClientPendingActivation } from "./client-pending-activation";
 import { ClientPhone } from "./client-phone";
 import { ClientPlanBlock } from "./client-plan-block";
 import { ClientProfileForm } from "./client-profile-form";
 import { CloseClientAccountAction } from "./close-client-account-action";
+import { HealthPauseAction } from "./health-pause/health-pause-action";
+import { HealthPauseBlock } from "./health-pause/health-pause-block";
+import { firstNameOf, isLivePause } from "./health-pause/health-pause-copy";
+import { healthPausesQueryOptions } from "./health-pause/health-pause-queries";
 
 // Her actions, together at the end of Resumen. The Coordinator only corrects
 // the name and phone (ADR-0102). A deactivated account keeps only the
@@ -32,11 +39,16 @@ import { CloseClientAccountAction } from "./close-client-account-action";
 function ClientActions({
   client,
   role,
+  pausable,
+  onPaused,
   onEdit,
   onClosed,
 }: {
   client: AdminClientDetailDto;
   role: AdminRole;
+  /** She has or had a Plan, and no health pause running or ahead. */
+  pausable: boolean;
+  onPaused: (notified: boolean) => void;
   onEdit: () => void;
   onClosed: (notice: string) => void;
 }) {
@@ -46,6 +58,13 @@ function ClientActions({
   if (!open && !(manages && active)) return null;
   return (
     <ActionList title="Acciones">
+      {open && pausable ? (
+        <HealthPauseAction
+          clientId={client.id}
+          clientName={client.name}
+          onSaved={onPaused}
+        />
+      ) : null}
       {/* 2026-11-27: courtesy classes and tester access are no longer
           granted (owner decision); a returned class remains. */}
       {manages && active ? (
@@ -67,6 +86,8 @@ function ClientSummary({
   editing,
   onEditing,
   onSaved,
+  onPaused,
+  onBookings,
   onClosed,
 }: {
   client: AdminClientDetailDto;
@@ -74,8 +95,21 @@ function ClientSummary({
   editing: boolean;
   onEditing: (editing: boolean) => void;
   onSaved: () => void;
+  onPaused: (notified: boolean) => void;
+  onBookings: () => void;
   onClosed: (notice: string) => void;
 }) {
+  const hadPlan = client.subscription.status !== "none";
+  const health = useQuery({
+    ...healthPausesQueryOptions(client.id),
+    enabled: hadPlan,
+  });
+  const live = (health.data?.pauses ?? [])
+    .filter(isLivePause)
+    .sort((one, other) => one.startsOn.localeCompare(other.startsOn));
+  const paused = isPaused(client);
+  // She has a pause, and which kind it is was never read.
+  const unknownPause = client.planPause != null && health.data === undefined;
   return (
     <>
       {editing ? (
@@ -94,7 +128,39 @@ function ClientSummary({
           </SummaryRow>
         </SummaryBlock>
       )}
-      <ClientPlanBlock view={client.subscription} />
+      <ClientPlanBlock
+        view={client.subscription}
+        paused={paused}
+        // Until her health pauses are read nobody knows which kind it is.
+        pause={
+          health.isSuccess && !health.isFetching
+            ? ordinaryPause(client, live)
+            : null
+        }
+      />
+      {unknownPause && health.isError ? (
+        <QueryFailure
+          error={health.error}
+          what="su pausa"
+          onRetry={() => void health.refetch()}
+        />
+      ) : null}
+      {live.map((pause) => (
+        <HealthPauseBlock
+          key={pause.id}
+          clientId={client.id}
+          clientName={client.name}
+          pause={pause}
+          onSaved={onPaused}
+        />
+      ))}
+      {client.subscription.status === "active" ? (
+        <ClientNextClass
+          clientId={client.id}
+          paused={paused}
+          onOpen={onBookings}
+        />
+      ) : null}
       <SummaryBlock title="Referidos">
         <SummaryRow label="Clientas referidas" figure>
           {client.referredClientCount === 0
@@ -109,6 +175,8 @@ function ClientSummary({
       <ClientActions
         client={client}
         role={role}
+        pausable={hadPlan && live.length === 0 && !unknownPause}
+        onPaused={onPaused}
         onEdit={() => onEditing(true)}
         onClosed={onClosed}
       />
@@ -133,6 +201,8 @@ export function ClientDetailPanel({
   const role = useAdminRole();
   const [editing, setEditing] = useState(false);
   const [saved, setSaved] = useState(false);
+  // Each notice is a new one, also when it says the same as the last.
+  const [told, setTold] = useState<{ id: number; text: string } | null>(null);
   const [tab, setTab] = useState<ClientFileTab>("resumen");
   const panelBase = useId();
   const account = query.data?.accountStatus;
@@ -144,6 +214,9 @@ export function ClientDetailPanel({
           Guardamos los cambios del perfil.
         </NeutralNotice>
       ) : null}
+      {told === null ? null : (
+        <PageNotice key={told.id}>{told.text}</PageNotice>
+      )}
       {account === "pending" ? (
         <ClientPendingActivation clientId={clientId} />
       ) : null}
@@ -155,6 +228,7 @@ export function ClientDetailPanel({
         value={tab}
         onChange={(next) => {
           setSaved(false);
+          setTold(null);
           setTab(next);
         }}
         panelBase={panelBase}
@@ -162,7 +236,7 @@ export function ClientDetailPanel({
       <div
         role="tabpanel"
         id={`${panelBase}-${tab}`}
-        className="flex flex-col gap-3.5"
+        className="flex flex-col gap-3 md:gap-3.5"
       >
         {tab === "reservas" ? (
           <ClientBookingsTab clientId={clientId} />
@@ -198,6 +272,17 @@ export function ClientDetailPanel({
               setEditing(false);
               setSaved(true);
             }}
+            onPaused={(notified) =>
+              setTold((last) =>
+                notified
+                  ? {
+                      id: (last?.id ?? 0) + 1,
+                      text: `Le avisamos a ${firstNameOf(query.data.name)}.`,
+                    }
+                  : null,
+              )
+            }
+            onBookings={() => setTab("reservas")}
             onClosed={onClosed}
           />
         )}

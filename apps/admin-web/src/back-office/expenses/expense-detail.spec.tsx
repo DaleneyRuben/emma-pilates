@@ -44,7 +44,7 @@ describe("expense detail", () => {
       within(table)
         .getAllByRole("columnheader")
         .map((header) => header.textContent),
-    ).toEqual(["Fecha", "Categoría", "Detalle", "Monto", ""]);
+    ).toEqual(["Fecha", "Categoría", "Detalle", "Monto", "Acción"]);
     const rows = within(table).getAllByRole("row");
     expect(within(rows[1]!).getByText("Cambio de resorte")).toBeInTheDocument();
     expect(within(rows[2]!).getByText("—")).toBeInTheDocument();
@@ -65,9 +65,10 @@ describe("expense detail", () => {
     await screen.findByRole("table");
     await user.click(screen.getByRole("button", { name: "Nuevo gasto" }));
     const panel = await screen.findByRole("dialog", { name: "Nuevo gasto" });
-    expect(
-      within(panel).getByLabelText("Detalle (opcional)"),
-    ).toHaveAccessibleDescription("Ej.: Productos de limpieza");
+    expect(within(panel).getByLabelText("Detalle (opcional)")).toHaveAttribute(
+      "placeholder",
+      "Ej.: Productos de limpieza",
+    );
     await user.selectOptions(
       within(panel).getByLabelText("Categoría"),
       maintenance.id,
@@ -104,7 +105,11 @@ describe("expense detail", () => {
       ),
     );
     const { user } = renderAdmin("/dinero/gastos");
-    await user.click(await screen.findByRole("button", { name: "Reparación" }));
+    await user.click(
+      await screen.findByRole("button", {
+        name: "Editar el gasto de Reparación",
+      }),
+    );
     const panel = await screen.findByRole("dialog", { name: "Editar gasto" });
     const detail = within(panel).getByLabelText("Detalle (opcional)");
     expect(detail).toHaveValue("Cambio de resorte");

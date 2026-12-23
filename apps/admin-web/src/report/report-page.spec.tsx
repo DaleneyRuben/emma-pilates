@@ -100,7 +100,7 @@ describe("AW16 Reporte on a desktop browser", () => {
       within(payroll).getByText("Viene de Nómina, no de las categorías"),
     ).toBeVisible();
     expect(within(payroll).getByRole("cell", { name: "Bs 3.500" })).toHaveClass(
-      "md:text-right",
+      "text-right",
     );
     expect(
       within(categories).getByRole("cell", { name: "Reparación" }),
@@ -307,7 +307,7 @@ describe("AW16 Reporte on a narrow browser", () => {
   useNarrowViewport();
   beforeEach(() => server.use(...signedInHandlers()));
 
-  it("stacks the figures and turns the tables into labelled cards", async () => {
+  it("stacks the figures and turns the tables into rows", async () => {
     server.use(...reports());
     renderAdmin(path);
 
@@ -318,8 +318,8 @@ describe("AW16 Reporte on a narrow browser", () => {
     ).toBeVisible();
     const months = screen.getByRole("table", { name: "Totales por mes" });
     expect(
-      within(months).getAllByRole("cell", { name: "Bs 1.500" })[0],
-    ).toHaveAttribute("data-label", "Ingresos");
+      within(months).getByText("Ingresos Bs 1.500 · gastos Bs 3.980,50"),
+    ).toBeVisible();
     expect(screen.getByRole("combobox", { name: "Sucursal" })).toBeVisible();
     expect(
       screen.queryByText("El reporte usa su propio filtro de sucursal"),

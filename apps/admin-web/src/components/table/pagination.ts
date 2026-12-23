@@ -32,6 +32,16 @@ export const countFormat = new Intl.NumberFormat("es-BO");
 export const pageCount = (totalItems: number, pageSize: number): number =>
   Math.max(1, Math.ceil(totalItems / pageSize));
 
+/** «Mostrando 1–3 de 3 gastos»; an empty list says so itself. */
+export const countedRange = (
+  window: PageWindow,
+  one: string,
+  many: string,
+): string | undefined =>
+  window.totalItems === 0
+    ? undefined
+    : `${pageRangeLabel(window)} ${window.totalItems === 1 ? one : many}`;
+
 export function pageRangeLabel({
   page,
   pageSize,

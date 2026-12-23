@@ -1,12 +1,21 @@
-import { Asterisk, Check, Clock, Info, Lock, Star } from "lucide-react";
+import {
+  Check,
+  CircleAlert,
+  CirclePause,
+  Clock,
+  Info,
+  Lock,
+  Star,
+} from "./icons";
 import type { ReactNode } from "react";
 
 const glyphs = {
-  asterisk: Asterisk,
+  alert: CircleAlert,
   check: Check,
   clock: Clock,
   info: Info,
   lock: Lock,
+  pause: CirclePause,
   star: Star,
 } as const;
 
@@ -17,17 +26,20 @@ const glyphs = {
 export function NeutralNotice({
   children,
   icon,
+  still = false,
 }: {
   children: ReactNode;
   icon: keyof typeof glyphs;
+  /** Part of the page at rest: read in its place, never announced. */
+  still?: boolean;
 }) {
   const Glyph = glyphs[icon];
   return (
     <p
-      role="status"
+      role={still ? undefined : "status"}
       data-notice="neutral"
       data-icon={icon}
-      className="flex items-start gap-2 rounded-control bg-superficie px-3 py-2.5 tipo-compacto text-texto shadow-tarjeta"
+      className="flex items-start gap-2 rounded-control border border-borde bg-superficie px-3 py-2.5 tipo-compacto text-texto"
     >
       <Glyph
         size={18}

@@ -1,0 +1,77 @@
+import { Link } from "@tanstack/react-router";
+import { countFormat } from "../components/table/pagination";
+import { IconDisc } from "../components/ui/icon-disc";
+import {
+  Banknote,
+  ChevronRight,
+  CirclePause,
+  FileText,
+  MessageSquare,
+  Package,
+  Users,
+  type Icon,
+} from "../components/ui/icons";
+import { NeutralNotice } from "../components/ui/neutral-notice";
+import { cn } from "../lib/cn";
+import type { PendingKind, PendingRow } from "./home-pending";
+import { HomeSection } from "./home-section";
+
+const icons: Record<PendingKind, Icon> = {
+  payments: Banknote,
+  freezes: CirclePause,
+  contactAlerts: Users,
+  statements: FileText,
+  feedback: MessageSquare,
+  lowStock: Package,
+};
+
+const columns: Record<number, string> = {
+  1: "md:grid-cols-1",
+  2: "md:grid-cols-2",
+  3: "md:grid-cols-3",
+  4: "md:grid-cols-4",
+};
+
+/** «Por resolver»: one tile for each waiting thing; the whole tile opens it. */
+export function PendingTiles({ rows }: { rows: readonly PendingRow[] }) {
+  return (
+    <HomeSection title="Por resolver">
+      {rows.length === 0 ? (
+        <NeutralNotice still icon="check">
+          Todo al día: nada espera tu respuesta.
+        </NeutralNotice>
+      ) : (
+        <ul
+          className={cn(
+            "grid grid-cols-2 gap-2.5 md:gap-4",
+            columns[rows.length] ?? "md:grid-cols-3",
+          )}
+        >
+          {rows.map(({ kind, count, title, note, to }) => {
+            const Glyph = icons[kind];
+            return (
+              <li key={kind} className="flex">
+                <Link
+                  to={to}
+                  className="flex min-w-0 flex-1 flex-col gap-1 rounded-tarjeta border border-borde bg-superficie p-4 focus-visible:shadow-foco"
+                >
+                  <span className="flex items-center justify-between">
+                    <IconDisc>
+                      <Glyph size={20} aria-hidden="true" />
+                    </IconDisc>
+                    <ChevronRight size={18} aria-hidden="true" />
+                  </span>
+                  <span className="mt-2.5 tipo-cifra-grande">
+                    {countFormat.format(count)}
+                  </span>{" "}
+                  <span className="tipo-compacto-500">{title}</span>{" "}
+                  <span className="tipo-secundario">{note}</span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </HomeSection>
+  );
+}

@@ -43,6 +43,23 @@ export const staffTableQueryOptions = (search: StaffSearch) => {
   });
 };
 
+/** «7 miembros activos» on the title's line, whatever the filter shows. */
+export const activeStaffCountQueryOptions = () => {
+  const params: ListStaffMembersParams = {
+    status: "active",
+    page: 1,
+    pageSize: 1,
+  };
+  return queryOptions({
+    queryKey: getListStaffMembersQueryKey(params),
+    queryFn: async ({ signal }) =>
+      (
+        (await listStaffMembers(params, { signal }, adminFetch))
+          .data as StaffMemberPageDto
+      ).totalItems,
+  });
+};
+
 type StaffChange =
   | { kind: "create"; input: CreateStaffMemberDto }
   | { kind: "resend"; staffMemberId: string }

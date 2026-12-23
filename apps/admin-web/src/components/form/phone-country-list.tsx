@@ -1,4 +1,4 @@
-import { Check, Search } from "lucide-react";
+import { Check, Search } from "../ui/icons";
 import { useState, type KeyboardEvent } from "react";
 import { cn } from "../../lib/cn";
 import {
@@ -55,9 +55,7 @@ function CountryOption({
       <span aria-hidden="true">{country.flag}</span>
       <span className="flex-1 truncate">{country.name}</span>
       <span className="tabular">+{country.dial}</span>
-      {selected ? (
-        <Check size={18} strokeWidth={1.7} aria-hidden="true" />
-      ) : null}
+      {selected ? <Check size={18} aria-hidden="true" /> : null}
     </button>
   );
 }
@@ -101,12 +99,7 @@ export function PhoneCountryList({
   return (
     <div className="flex max-h-[inherit] flex-col p-2" onKeyDown={moveFocus}>
       <label className="mx-1 mt-1 mb-2 flex h-[52px] shrink-0 items-center gap-2.5 rounded-control border border-texto bg-superficie px-3.5 focus-within:border-primario focus-within:shadow-[inset_0_0_0_1px_var(--color-primario)]">
-        <Search
-          size={18}
-          strokeWidth={1.7}
-          aria-hidden="true"
-          className="text-texto"
-        />
+        <Search size={18} aria-hidden="true" className="text-texto" />
         <input
           type="text"
           aria-label="Buscar país o código"

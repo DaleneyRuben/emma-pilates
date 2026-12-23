@@ -32,8 +32,10 @@ test.describe("Administrator sessions (AW01, AW33, ADR-0084)", () => {
       .click();
     const menu = page.getByRole("dialog", { name: "Tu cuenta" });
     await menu.getByRole("button", { name: "Cerrar sesión" }).click();
-    await expect(menu.getByText("¿Cerrar sesión?")).toBeVisible();
-    await menu.getByRole("button", { name: "Cerrar sesión" }).click();
+    await page
+      .getByRole("alertdialog", { name: "¿Cerrar sesión?" })
+      .getByRole("button", { name: "Cerrar sesión" })
+      .click();
 
     await expect(
       page.getByRole("button", { name: "Iniciar sesión" }),
@@ -78,7 +80,7 @@ test.describe("Administrator sessions (AW01, AW33, ADR-0084)", () => {
     // rail ask for the rest only then, and a 401 on any of them would
     // reach Login before the click below (WEB-026).
     await expect(
-      page.getByText(/^(Sin resultados|Mostrando .+)$/),
+      page.getByText(/^(No hay gastos en|Mostrando) .+$/),
     ).toBeVisible();
     await api.settled();
 

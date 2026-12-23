@@ -51,6 +51,8 @@ export const typeScale = {
   etiqueta: { family: "Fira Sans", size: 14, weight: 600, upper: true },
   /** Capitals over a figure in a tile. */
   "etiqueta-cifra": { family: "Fira Sans", size: 11, weight: 600, upper: true },
+  /** A name in the phone's tab bar. */
+  pestana: { family: "Fira Sans", size: 14, weight: 500 },
   /** A table column's name. */
   columna: { family: "Fira Sans", size: 12, weight: 600, upper: true },
   /** A tag, a filter, a counter. */

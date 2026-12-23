@@ -1,6 +1,7 @@
-import { ZoomIn } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Button } from "../components/ui/button";
+import { CircleAlert, FileText, RefreshCw } from "../components/ui/icons";
+import { TextLink } from "../components/ui/text-link";
 import { ReceiptDialog } from "./receipt-dialog";
 
 const formats: Record<string, string> = {
@@ -9,6 +10,9 @@ const formats: Record<string, string> = {
   "image/webp": "WEBP",
 };
 
+const boxClass =
+  "flex items-start gap-2 rounded-control border border-borde bg-superficie p-3 tipo-compacto text-texto";
+
 type ReceiptViewerProps = {
   /** The authenticated, never-cached receipt route; null once deleted. */
   receiptUrl: string | null;
@@ -16,6 +20,8 @@ type ReceiptViewerProps = {
   receiptMissing?: boolean;
   mediaType: string | undefined;
   clientName: string;
+  /** What to check on it: how it was sent, the amount and when. */
+  details: readonly string[];
   /** Reads the review again, so an ended session or a deleted receipt shows. */
   onRetry: () => Promise<unknown>;
 };
@@ -31,6 +37,7 @@ export function ReceiptViewer({
   receiptMissing = false,
   mediaType,
   clientName,
+  details,
   onRetry,
 }: ReceiptViewerProps) {
   const [failed, setFailed] = useState(false);
@@ -42,7 +49,8 @@ export function ReceiptViewer({
   if (receiptUrl === null) {
     return (
       <ReceiptSection>
-        <p className="rounded-control border border-borde bg-superficie px-3 py-6 text-center tipo-cuerpo text-texto">
+        <p className={boxClass}>
+          <FileText size={18} aria-hidden="true" className="shrink-0" />
           {receiptMissing
             ? "Todavía no hay comprobante."
             : "El comprobante ya no está disponible."}
@@ -54,25 +62,24 @@ export function ReceiptViewer({
   if (failed) {
     return (
       <ReceiptSection>
-        <div
-          role="alert"
-          className="flex flex-col items-center gap-2 rounded-control border border-borde bg-superficie px-3 py-6 text-center"
-        >
-          <p className="tipo-cuerpo text-texto">
-            No pudimos mostrar el comprobante.
-          </p>
-          <Button
-            variant="neutral"
-            size="sm"
-            onClick={() =>
-              void onRetry().then(() => {
-                setAttempt((count) => count + 1);
-                setFailed(false);
-              })
-            }
-          >
-            Reintentar
-          </Button>
+        <div role="alert" className={boxClass}>
+          <CircleAlert size={18} aria-hidden="true" className="shrink-0" />
+          <div className="flex flex-col items-start gap-1.5">
+            <p>No pudimos mostrar el comprobante.</p>
+            <Button
+              variant="neutral"
+              size="sm"
+              onClick={() =>
+                void onRetry().then(() => {
+                  setAttempt((count) => count + 1);
+                  setFailed(false);
+                })
+              }
+            >
+              <RefreshCw aria-hidden="true" />
+              Reintentar
+            </Button>
+          </div>
         </div>
       </ReceiptSection>
     );
@@ -81,26 +88,33 @@ export function ReceiptViewer({
   return (
     <ReceiptSection
       action={
-        <Button variant="link" size="sm" onClick={() => setEnlarged(true)}>
-          <ZoomIn size={14} strokeWidth={1.6} aria-hidden="true" />
-          Ver en grande
-        </Button>
+        <TextLink onClick={() => setEnlarged(true)}>Ver en grande</TextLink>
       }
     >
       <button
         type="button"
         onClick={() => setEnlarged(true)}
-        className="flex justify-center overflow-hidden rounded-control bg-superficie focus-visible:shadow-foco"
+        className="flex items-center gap-3.5 rounded-tarjeta border border-borde bg-superficie p-3 text-left focus-visible:shadow-foco"
       >
         <img
           key={attempt}
           src={receiptUrl}
           alt={label}
           onError={() => setFailed(true)}
-          className="max-h-[360px] w-auto object-contain"
+          className="h-28 w-[84px] shrink-0 rounded-[10px] border border-borde object-cover"
         />
+        <span className="flex min-w-0 flex-1 flex-col gap-0.5 tipo-secundario tabular">
+          {details.map((detail, index) => (
+            <span
+              key={detail}
+              className={index === 0 ? "tipo-compacto-500" : undefined}
+            >
+              {detail}
+            </span>
+          ))}
+          <span>{caption}</span>
+        </span>
       </button>
-      <p className="tipo-secundario text-texto">{caption}</p>
       <ReceiptDialog
         open={enlarged}
         onOpenChange={setEnlarged}
@@ -121,8 +135,8 @@ function ReceiptSection({
 }) {
   return (
     <section className="flex flex-col gap-1.5">
-      <div className="flex items-center justify-between gap-3">
-        <h3 className="tipo-etiqueta text-texto">Comprobante</h3>
+      <div className="flex min-h-[44px] items-center justify-between gap-3">
+        <h3 className="tipo-titulo-bloque">Comprobante</h3>
         {action}
       </div>
       {children}

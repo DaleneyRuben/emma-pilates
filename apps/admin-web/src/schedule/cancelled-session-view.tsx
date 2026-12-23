@@ -2,7 +2,9 @@ import type {
   AdministratorSessionAvailabilityDto,
   SessionCancellationSummaryDto,
 } from "@pilates/api-contracts";
-import { CalendarX } from "lucide-react";
+import { SidePanelBody } from "../components/panel/side-panel";
+import { SummaryRow, SummaryRows } from "../components/panel/summary-rows";
+import { NeutralNotice } from "../components/ui/neutral-notice";
 import { StatusPill } from "../components/ui/status-pill";
 import { cancellationNote, causeLabel } from "./session-cancellation";
 
@@ -22,34 +24,19 @@ export function CancelledSessionView({
       : `${cancellation.bookedCount} de ${session.capacity} al cancelarse`;
 
   return (
-    <div className="flex flex-col gap-5 px-7 py-4">
-      <div>
-        <StatusPill
-          tone={
-            cancellation.cause === "schedule_paused" ? "advertencia" : "neutral"
-          }
-        >
-          {causeLabel(cancellation.cause)}
-        </StatusPill>
+    <SidePanelBody>
+      <div className="flex">
+        <StatusPill tone="error">{causeLabel(cancellation.cause)}</StatusPill>
       </div>
-      <p className="flex items-center gap-3 rounded-tarjeta border-l-4 border-primario bg-superficie px-4 py-3 tipo-compacto text-texto">
-        <CalendarX
-          size={18}
-          aria-hidden="true"
-          className="shrink-0 text-texto"
-        />
+      <NeutralNotice icon="info" still>
         {cancellationNote(cancellation)}
-      </p>
-      <dl className="divide-y divide-borde rounded-tarjeta bg-superficie tipo-compacto text-texto shadow-tarjeta">
-        <div className="flex items-center justify-between gap-3 px-4 py-3">
-          <dt className="text-texto">Instructora</dt>
-          <dd>{session.trainerName}</dd>
-        </div>
-        <div className="flex items-center justify-between gap-3 px-4 py-3">
-          <dt className="text-texto">Lugares</dt>
-          <dd className="tabular">{seats}</dd>
-        </div>
-      </dl>
-    </div>
+      </NeutralNotice>
+      <SummaryRows>
+        <SummaryRow label="Instructora">{session.trainerName}</SummaryRow>
+        <SummaryRow label="Lugares" figure>
+          {seats}
+        </SummaryRow>
+      </SummaryRows>
+    </SidePanelBody>
   );
 }

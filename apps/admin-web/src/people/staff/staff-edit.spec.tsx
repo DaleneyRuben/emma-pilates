@@ -70,7 +70,12 @@ describe("AW24 Editar miembro", () => {
     ).toBeChecked();
     expect(
       within(panel).getByText(
-        "Si sacas una sucursal, sus clases ya asignadas no se reasignan solas. Cámbialas de instructora en Horario antes de guardar.",
+        "Si sacas una sucursal, sus clases ya asignadas no se reasignan solas.",
+      ),
+    ).toBeVisible();
+    expect(
+      within(panel).getByText(
+        "Cámbialas de instructora en Horario antes de guardar.",
       ),
     ).toBeVisible();
 
@@ -232,11 +237,8 @@ describe("AW24 Editar miembro", () => {
 
     expect(within(panel).getByText("Pendiente de activación")).toBeVisible();
     expect(
-      within(panel).getByText("El enlace vence el mié 30 sept."),
-    ).toBeVisible();
-    expect(
       within(panel).getByText(
-        "Si no activa su cuenta en 30 días desde el último envío o cambio, la invitación se elimina. Es distinto de los 7 días de cada enlace.",
+        /^El enlace vence el mié 30 sept. Si no activa su cuenta en 30 días desde el último envío o cambio, la invitación se elimina. Es distinto de los 7 días de cada enlace.$/,
       ),
     ).toBeVisible();
 
@@ -249,7 +251,7 @@ describe("AW24 Editar miembro", () => {
       ),
     ).toBeVisible();
     expect(
-      within(panel).getByText("El enlace vence el vie 2 oct."),
+      within(panel).getByText(/^El enlace vence el vie 2 oct. /),
     ).toBeVisible();
 
     await user.click(
@@ -257,7 +259,7 @@ describe("AW24 Editar miembro", () => {
     );
     expect(
       await within(panel).findByText(
-        "Ya enviamos un correo a esa dirección hace poco. El enlace vigente sigue sirviendo.",
+        /^Ya enviamos un correo a esa dirección hace poco. El enlace vigente sigue sirviendo. /,
       ),
     ).toBeVisible();
     expect(resends).toBe(2);

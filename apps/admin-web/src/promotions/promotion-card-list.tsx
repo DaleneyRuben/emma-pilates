@@ -19,11 +19,12 @@ export function PromotionCardList({
 
   const marker = (
     <li aria-hidden="true" className="relative h-0">
-      <span className="absolute inset-x-0 -top-[6px] flex items-center gap-2">
-        <span className="h-0.5 flex-1 rounded-full bg-primario" />
-        <span className="inline-flex h-[24px] items-center rounded-full bg-superficie px-3 tipo-pastilla text-texto inset-ring-[1.5px] inset-ring-borde-fuerte">
+      <span className="absolute inset-x-0 -top-[5px] flex -translate-y-1/2 items-center">
+        <span className="h-[3px] flex-1 rounded-full bg-primario" />
+        <span className="rounded-full bg-fondo px-2 py-1 tipo-pastilla text-texto">
           {order.insertion?.label}
         </span>
+        <span className="h-[3px] flex-1 rounded-full bg-primario" />
       </span>
     </li>
   );

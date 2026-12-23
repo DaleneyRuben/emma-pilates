@@ -142,7 +142,7 @@ describe("AW02 empty slots on a desktop browser", () => {
     await user.keyboard("{Escape}");
     await user.click(block);
     expect(
-      await screen.findByRole("dialog", { name: classPanelName }),
+      await screen.findByRole("region", { name: classPanelName }),
     ).toBeInTheDocument();
   });
 

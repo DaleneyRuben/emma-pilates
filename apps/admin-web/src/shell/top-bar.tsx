@@ -1,5 +1,5 @@
 import { useRouterState } from "@tanstack/react-router";
-import { MapPin, Search } from "lucide-react";
+import { MapPin, Search } from "../components/ui/icons";
 import { useState } from "react";
 import { findNavigationItem, morePath } from "../app/navigation";
 import { backClass, useBackName } from "../components/page/back";
@@ -24,7 +24,7 @@ function PhoneSearch() {
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger aria-label="Buscar una clienta" className={roundPillClass}>
-        <Search size={20} strokeWidth={1.7} aria-hidden="true" />
+        <Search size={20} aria-hidden="true" />
       </SheetTrigger>
       <SheetContent
         side="full"
@@ -83,7 +83,7 @@ export function TopBar() {
       <GlobalSearch />
       {wholeStudio ? (
         <span className="inline-flex h-11 items-center gap-2 px-3.5 tipo-compacto-500 whitespace-nowrap">
-          <MapPin size={16} strokeWidth={1.7} aria-hidden="true" />
+          <MapPin size={16} aria-hidden="true" />
           Todo el estudio
         </span>
       ) : (

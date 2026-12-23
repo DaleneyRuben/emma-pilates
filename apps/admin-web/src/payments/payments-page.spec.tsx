@@ -47,7 +47,8 @@ const statusChip = (name: string) =>
 
 const heading = () => screen.findByRole("heading", { level: 1, name: "Pagos" });
 const rowOf = async (name: RegExp) =>
-  (await screen.findByRole("cell", { name })).parentElement as HTMLElement;
+  (await screen.findAllByRole("cell", { name }))[0]!
+    .parentElement as HTMLElement;
 
 describe("AW28 Pagos on a desktop browser", () => {
   useMockServer();
@@ -85,25 +86,21 @@ describe("AW28 Pagos on a desktop browser", () => {
 
     expectLoadingArea("Cargando pagos…");
     const sofia = await rowOf(/Sofía Guzmán/);
-    const amount = within(sofia).getByRole("cell", { name: /Bs 500/ });
-    expect(amount).toHaveAttribute("data-label", "Monto");
-    expect(amount).toHaveClass("md:text-right");
-    // Credit is retired (PAY-005): an older Payment's Credit is not shown.
-    expect(within(amount).queryByText(/de crédito/)).not.toBeInTheDocument();
+    expect(within(sofia).getByText("Bs 500")).toBeInTheDocument();
+    expect(within(sofia).queryByText(/de crédito/)).not.toBeInTheDocument();
     expect(
-      within(sofia).getByRole("cell", { name: /^Paquete de 8 clases/ }),
+      within(sofia).getByText("Paquete de 8 clases · Plan · QR"),
     ).toBeInTheDocument();
-    expect(
-      within(sofia).getByRole("cell", { name: "lun 21 sept · 14:05" }),
-    ).toBeInTheDocument();
+    expect(within(sofia).getByText("lun 21 sept · 14:05")).toBeInTheDocument();
     // FIX-091 (W4 B): the exception pill says «Por revisar».
     expect(within(sofia).getByText("Por revisar")).toBeInTheDocument();
-    expect(within(sofia).getByText("Plan · QR")).toBeInTheDocument();
     const lucia = await rowOf(/Lucía Fernández/);
     expect(within(lucia).getByText("Bs 1.050")).toBeInTheDocument();
     expect(within(lucia).queryByText(/de crédito/)).not.toBeInTheDocument();
     expect(
-      within(screen.getByRole("main")).getByText("Todo el estudio"),
+      within(screen.getByRole("main")).getByText(
+        "Todo el estudio · 6 por revisar",
+      ),
     ).toBeVisible();
     expect(statusChip("Por revisar · 6")).toHaveAttribute(
       "aria-pressed",
@@ -200,7 +197,7 @@ describe("AW28 Pagos on a desktop browser", () => {
 
     await user.click(screen.getByRole("button", { name: "Sofía Guzmán" }));
     expect(
-      await screen.findByRole("dialog", { name: "Revisar pago" }),
+      await screen.findByRole("region", { name: "Revisar pago" }),
     ).toBeInTheDocument();
   });
 
@@ -212,7 +209,7 @@ describe("AW28 Pagos on a desktop browser", () => {
         problemResponse(500, "unexpected_error"),
       ),
     );
-    const { user } = renderAdmin("/dinero/pagos");
+    const { user } = renderAdmin("/dinero/pagos?status=all");
 
     await user.click(
       await screen.findByRole("button", { name: "Acciones de Sofía Guzmán" }),
@@ -222,7 +219,7 @@ describe("AW28 Pagos on a desktop browser", () => {
     );
 
     expect(
-      await screen.findByRole("dialog", { name: "Revisar pago" }),
+      await screen.findByRole("region", { name: "Revisar pago" }),
     ).toBeInTheDocument();
   });
 
@@ -233,14 +230,14 @@ describe("AW28 Pagos on a desktop browser", () => {
     renderAdmin("/dinero/pagos");
 
     expect(
-      await screen.findByText("No hay pagos pendientes."),
+      await screen.findByText("No hay pagos pendientes. Todo al día."),
     ).toBeInTheDocument();
     expect(
       screen.getByText(
-        "Todo al día. Cuando una clienta envíe un comprobante, aparece aquí.",
+        "Cuando una clienta envíe un comprobante, aparece aquí.",
       ),
     ).toBeInTheDocument();
-    expect(statusChip("Por revisar · 0")).toBeVisible();
+    expect(statusChip("Por revisar")).toBeVisible();
   });
 
   it("W4: lists every Payment after Todos when nothing waits for review", async () => {
@@ -258,14 +255,14 @@ describe("AW28 Pagos on a desktop browser", () => {
       ),
     );
     const { user } = renderAdmin("/dinero/pagos");
-    await screen.findByText("No hay pagos pendientes.");
+    await screen.findByText("No hay pagos pendientes. Todo al día.");
 
     await user.click(statusChip("Todos"));
 
     // The empty pending page is not «Todos»'s answer while that is on its way.
     expect(screen.queryByText("Todavía no hay pagos.")).not.toBeInTheDocument();
     expect(
-      screen.queryByText("No hay pagos pendientes."),
+      screen.queryByText("No hay pagos pendientes. Todo al día."),
     ).not.toBeInTheDocument();
     expect(await rowOf(/Valeria Quiroga/)).toBeVisible();
     expect(await rowOf(/Mariana Paz/)).toBeVisible();
@@ -283,7 +280,6 @@ describe("AW28 Pagos on a desktop browser", () => {
       screen.getByText("Revisa cómo escribiste el nombre de la clienta."),
     ).toBeInTheDocument();
     expect(screen.queryByRole("table")).not.toBeInTheDocument();
-    // FIX-090: an empty list draws no page buttons.
     expect(
       screen.queryByRole("button", { name: "Siguiente" }),
     ).not.toBeInTheDocument();
@@ -365,7 +361,9 @@ describe("AW28 Pagos on a narrow browser", () => {
     renderAdmin("/dinero/pagos");
 
     const card = compactCard(
-      (await screen.findByText("Paquete de 8 clases")).closest("tr")!,
+      (await screen.findByText("Paquete de 8 clases · Plan · QR")).closest(
+        "tr",
+      )!,
     );
     expect(card).toMatchObject({ compact: true, labels: 0 });
     expect(card.detail).toContain("Paquete de 8 clases");
@@ -376,5 +374,26 @@ describe("AW28 Pagos on a narrow browser", () => {
       "aria-pressed",
       "true",
     );
+  });
+
+  it("asks what to do with a confirmed sale in a bottom sheet", async () => {
+    server.use(paymentTable(() => jsonResponse(paymentPage([valeriaPayment]))));
+    const { user } = renderAdmin("/dinero/pagos?status=confirmed");
+
+    await user.click(
+      await screen.findByRole("button", { name: "Valeria Quiroga" }),
+    );
+    const sheet = await screen.findByRole("dialog", {
+      name: "Valeria Quiroga",
+    });
+    await user.click(
+      within(sheet).getByRole("button", { name: "Anular venta" }),
+    );
+
+    expect(
+      await screen.findByRole("alertdialog", {
+        name: "¿Anular la venta de Valeria Quiroga?",
+      }),
+    ).toBeVisible();
   });
 });

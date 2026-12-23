@@ -6,12 +6,11 @@ import {
 } from "../../components/panel/side-panel";
 import { fieldMessageClass } from "../../components/form/form";
 import { FormErrorSummaryBox } from "../../components/form/form-error-summary";
+import { OptionBox } from "../../components/form/option-box";
 import { Button } from "../../components/ui/button";
 import { ConfirmDialog } from "../../components/ui/confirm-dialog";
 import { Input } from "../../components/ui/input";
 import { Label } from "../../components/ui/label";
-import { selectedClass } from "../../components/ui/chip";
-import { cn } from "../../lib/cn";
 import { backOfficeProblem } from "../back-office-problems";
 import { Failure } from "./equipment-forms";
 import { parseQuantity, trackingLong, typeInUse } from "./equipment-format";
@@ -144,26 +143,17 @@ export function NewTypeForm({
             ¿Cómo lo llevas?
           </legend>
           {trackingChoices.map(([value, title, note]) => (
-            <label
+            <OptionBox
               key={value}
-              className={cn(
-                "flex cursor-pointer items-start gap-3 rounded-tarjeta bg-superficie shadow-tarjeta px-4 py-3 has-focus-visible:shadow-foco",
-                value === tracking && selectedClass,
-              )}
+              type="radio"
+              name="equipment-tracking"
+              value={value}
+              checked={value === tracking}
+              onChange={() => setTracking(value)}
+              note={note}
             >
-              <input
-                type="radio"
-                name="equipment-tracking"
-                value={value}
-                checked={value === tracking}
-                onChange={() => setTracking(value)}
-                className="mt-1 size-4 accent-primario"
-              />
-              <span className="flex flex-col gap-0.5">
-                <span className="tipo-titulo-fila text-texto">{title}</span>
-                <span className="tipo-secundario text-texto">{note}</span>
-              </span>
-            </label>
+              {title}
+            </OptionBox>
           ))}
         </fieldset>
         {tracking === "quantity" ? (
@@ -174,18 +164,11 @@ export function NewTypeForm({
             <Input
               id={quantityId}
               inputMode="numeric"
-              className="w-[140px]"
               value={quantity}
               aria-invalid={quantityError !== null}
-              aria-describedby={`${quantityId}-example`}
+              placeholder="Ej.: 0"
               onChange={(event) => setQuantity(event.target.value.trim())}
             />
-            <p
-              id={`${quantityId}-example`}
-              className="tipo-secundario text-texto"
-            >
-              Ej.: 0
-            </p>
             {quantityError === null ? null : (
               <p role="alert" className={fieldMessageClass}>
                 {quantityError}
@@ -281,14 +264,18 @@ export function EditTypeForm({
             error={nameError}
             onChange={setName}
           />
-          <p className="tipo-compacto text-texto">
+          <p className="tipo-secundario text-texto">
             {`${trackingLong[type.tracking]} No se puede cambiar.`}
           </p>
-          <div className="flex flex-col items-start gap-1.5 border-t border-borde pt-4">
+          <Failure message={failure} />
+        </SidePanelBody>
+        <SidePanelFooter>
+          <Button type="submit" size="lg" busy={change.isPending}>
+            Guardar
+          </Button>
+          <div className="mt-2 flex flex-col items-start gap-1.5">
             <Button
-              type="button"
-              variant="link"
-              className="h-auto px-0 text-texto disabled:bg-transparent"
+              variant="destructive"
               disabled={!removable}
               onClick={() => setConfirming(true)}
             >
@@ -300,12 +287,6 @@ export function EditTypeForm({
                 : typeInUse[type.tracking]}
             </p>
           </div>
-          <Failure message={failure} />
-        </SidePanelBody>
-        <SidePanelFooter>
-          <Button type="submit" size="lg" busy={change.isPending}>
-            Guardar
-          </Button>
         </SidePanelFooter>
       </form>
       <ConfirmDialog

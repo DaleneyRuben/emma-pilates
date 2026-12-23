@@ -46,7 +46,11 @@ export function DestinationTabs() {
               item={page}
               current={page.to === place.tab.to}
               label={countedName(page.label, countOf(page))}
-              className={phonePages === "chips" ? chipClass : segmentClass}
+              className={
+                phonePages === "chips"
+                  ? chipClass
+                  : cn(segmentClass, "max-md:flex-auto max-md:px-2")
+              }
               currentClassName={
                 phonePages === "chips" ? selectedClass : segmentCurrentClass
               }

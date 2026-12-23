@@ -19,7 +19,7 @@ const requested: FreezeReviewDto = {
 };
 
 // FIX-089: a destructive decision takes the secondary look and asks first.
-describe("Rechazar un congelamiento", () => {
+describe("Rechazar una pausa", () => {
   useMockServer();
 
   it("asks before refusing and sends nothing until confirmed", async () => {
@@ -42,14 +42,16 @@ describe("Rechazar un congelamiento", () => {
       "tr",
     ) as HTMLElement;
     // FIX-091 (W16 B): the decision is in the request's review panel.
-    await user.click(within(row).getByRole("button", { name: "Revisar" }));
-    const panel = await screen.findByRole("dialog", {
-      name: "Valeria Quiroga · congelamiento",
+    await user.click(
+      within(row).getByRole("button", { name: "Valeria Quiroga" }),
+    );
+    const panel = await screen.findByRole("region", {
+      name: "Valeria Quiroga · pausa",
     });
     await user.click(within(panel).getByRole("button", { name: "Rechazar" }));
 
     const dialog = await screen.findByRole("alertdialog", {
-      name: "¿Rechazar el congelamiento de Valeria Quiroga?",
+      name: "¿Rechazar la pausa de Valeria Quiroga?",
     });
     expect(decisions).toEqual([]);
     await user.click(

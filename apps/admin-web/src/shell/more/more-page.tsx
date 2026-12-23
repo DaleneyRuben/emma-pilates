@@ -1,5 +1,5 @@
 import { Link, Navigate } from "@tanstack/react-router";
-import { ChevronRight, Lock, LogOut } from "lucide-react";
+import { ChevronRight, Lock, LogOut } from "../../components/ui/icons";
 import type { ReactNode } from "react";
 import type { AdminPath } from "../../app/navigation";
 import { PageHeader } from "../../components/page/page-header";
@@ -68,11 +68,7 @@ export function MorePage() {
                     {count === undefined ? null : (
                       <CountTag value={count.value} />
                     )}
-                    <ChevronRight
-                      size={16}
-                      strokeWidth={1.7}
-                      aria-hidden="true"
-                    />
+                    <ChevronRight size={16} aria-hidden="true" />
                   </Link>
                 </li>
               );
@@ -88,10 +84,10 @@ export function MorePage() {
             onClick={account.changePassword}
           >
             <IconDisc>
-              <Lock size={20} strokeWidth={1.7} aria-hidden="true" />
+              <Lock size={20} aria-hidden="true" />
             </IconDisc>
             <span className="flex-1 tipo-titulo-fila">Cambiar contraseña</span>
-            <ChevronRight size={16} strokeWidth={1.7} aria-hidden="true" />
+            <ChevronRight size={16} aria-hidden="true" />
           </button>
         </li>
       </Section>

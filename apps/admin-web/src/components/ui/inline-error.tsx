@@ -1,4 +1,4 @@
-import { CircleAlert } from "lucide-react";
+import { CircleAlert } from "./icons";
 import type { ReactNode } from "react";
 import { cn } from "../../lib/cn";
 
@@ -10,26 +10,24 @@ export function InlineError({
   children,
   className,
   id,
+  still = false,
 }: {
   children: ReactNode;
   className?: string;
   id?: string;
+  /** Part of the page at rest: read in its place, never announced. */
+  still?: boolean;
 }) {
   return (
     <div
-      role="alert"
+      role={still ? undefined : "alert"}
       id={id}
       className={cn(
         "flex items-start gap-2 rounded-control bg-superficie px-3 py-2.5 tipo-compacto text-peligro inset-ring inset-ring-peligro",
         className,
       )}
     >
-      <CircleAlert
-        size={18}
-        strokeWidth={1.7}
-        aria-hidden="true"
-        className="mt-px shrink-0"
-      />
+      <CircleAlert size={18} aria-hidden="true" className="mt-px shrink-0" />
       <span className="min-w-0 flex-1">{children}</span>
     </div>
   );

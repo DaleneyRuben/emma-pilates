@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { signIn } from "./support/session";
+import { openFromMore, signIn } from "./support/session";
 
 test("reads the month report and asks a question at 1440 and 420", async ({
   page,
@@ -29,11 +29,7 @@ test("reads the month report and asks a question at 1440 and 420", async ({
   await expect(report).not.toContainText("Ana");
 
   await page.setViewportSize({ width: 420, height: 860 });
-  await page.getByRole("button", { name: "Abrir menú" }).click();
-  await page
-    .getByRole("dialog", { name: "Menú" })
-    .getByRole("link", { name: "Informes" })
-    .click();
+  await openFromMore(page, "El mes");
   await expect(report).toBeVisible();
   await expect(page.getByRole("region", { name: "Ocupación" })).toBeVisible();
 });

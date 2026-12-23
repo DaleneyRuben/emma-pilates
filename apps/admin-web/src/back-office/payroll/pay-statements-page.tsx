@@ -1,20 +1,21 @@
 import type { PayStatementDto } from "@pilates/api-contracts";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { RefreshCw } from "lucide-react";
+import { RefreshCw } from "../../components/ui/icons";
 import { useState } from "react";
 import {
   LoadingNotice,
   QueryFailure,
 } from "../../components/page/query-failure";
+import { PageNotice } from "../../components/page/page-notice";
 import { PageHeader } from "../../components/page/page-header";
 import { Button } from "../../components/ui/button";
 import { EmptyState } from "../../components/ui/empty-state";
+import { NeutralNotice } from "../../components/ui/neutral-notice";
 import { InlineError } from "../../components/ui/inline-error";
 import { TextLink } from "../../components/ui/text-link";
 import { boliviaToday } from "../../lib/bolivia-time";
 import { PayPeriodPicker } from "./pay-period-picker";
-import { DoneNotice } from "./pay-done-notice";
 import {
   windowOf,
   type PayPeriodQuery,
@@ -26,7 +27,6 @@ import {
 } from "./pay-statement-queries";
 import { payrollStaffQueryOptions } from "./payroll-queries";
 import { recalculationSummary } from "./recalculation-summary";
-import type { ApprovedNotice } from "./approve-statement-dialog";
 import { StatementCard } from "./statement-card";
 import { StaffPayView } from "./staff-pay/staff-pay-view";
 
@@ -53,7 +53,7 @@ export function PayStatementsPage({
   const shown = windowOf(search, today);
   const period = shown.query;
   const queryClient = useQueryClient();
-  const [notice, setNotice] = useState<ApprovedNotice | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const month = shown.kind === "month";
   const query = useQuery({
     ...payStatementsQueryOptions(period ?? noPeriod),
@@ -86,14 +86,10 @@ export function PayStatementsPage({
   };
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-3 md:gap-5">
       <PageHeader
         title="Sueldos"
-        subtitle={
-          month
-            ? "Todo el personal en un solo lugar: lo que se le debe a cada una según su período y lo que ya pagaste."
-            : "Todo el estudio · instructoras y coordinadora, con las tarifas vigentes."
-        }
+        subtitle="Todo el estudio"
         actions={
           month ? undefined : (
             <Button
@@ -105,7 +101,7 @@ export function PayStatementsPage({
                 // mutation, and a summary of the old period then never shows.
                 period &&
                 draft.mutate(period, {
-                  onSuccess: (text) => setNotice({ text }),
+                  onSuccess: setNotice,
                 })
               }
             >
@@ -119,7 +115,7 @@ export function PayStatementsPage({
       {draft.isError ? (
         <InlineError>No pudimos calcular el período.</InlineError>
       ) : null}
-      {notice === null ? null : <DoneNotice notice={notice} />}
+      {notice === null ? null : <PageNotice>{notice}</PageNotice>}
       {month ? (
         <StaffPayView
           month={search.month}
@@ -134,23 +130,21 @@ export function PayStatementsPage({
           onRetry={() => void query.refetch()}
         />
       ) : statements === undefined ? (
-        <LoadingNotice>Cargando los pagos…</LoadingNotice>
+        <LoadingNotice rows={3}>Cargando los pagos…</LoadingNotice>
       ) : statements.length === 0 ? (
-        <EmptyState>
-          {approvedCount === 0 ? (
-            `${shown.label}: sin pagos calculados.`
-          ) : (
-            <>
-              {`${shown.label}: todos los sueldos están aprobados. Están en `}
-              <TextLink asChild inline>
-                <Link to="/dinero/sueldos/pagados">Pagados</Link>
-              </TextLink>
-              .
-            </>
-          )}
-        </EmptyState>
+        approvedCount === 0 ? (
+          <EmptyState title={`${shown.label}: sin pagos calculados.`} />
+        ) : (
+          <NeutralNotice icon="check" still>
+            {`${shown.label}: todos los sueldos están aprobados. Están en `}
+            <TextLink asChild inline>
+              <Link to="/dinero/sueldos/pagados">Pagados</Link>
+            </TextLink>
+            .
+          </NeutralNotice>
+        )
       ) : (
-        <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
+        <div className="grid grid-cols-1 items-start gap-3 md:grid-cols-2 md:gap-5">
           {statements.map((statement) => (
             <StatementCard
               key={statement.id}

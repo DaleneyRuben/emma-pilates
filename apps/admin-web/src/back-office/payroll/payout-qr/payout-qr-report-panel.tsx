@@ -1,5 +1,8 @@
 import { useId, useState } from "react";
 import { Button } from "../../../components/ui/button";
+import { X } from "../../../components/ui/icons";
+import { closeButtonClass } from "../../../components/ui/sheet";
+import { cn } from "../../../lib/cn";
 import { InlineError } from "../../../components/ui/inline-error";
 import { Label } from "../../../components/ui/label";
 import { Textarea } from "../../../components/ui/textarea";
@@ -26,10 +29,21 @@ export function PayoutQrReportPanel({
   const [reason, setReason] = useState("");
   const id = useId();
   return (
-    <div className="flex w-full flex-col gap-3 text-left">
-      <span className="tipo-titulo-fila text-texto">
-        {`Avisar a ${firstName} que su QR tiene un problema`}
-      </span>
+    <div className="flex flex-col gap-2.5 text-texto">
+      <div className="flex items-center gap-2">
+        <h4 className="min-w-0 flex-1 tipo-titulo-fila">
+          {`Avisar a ${firstName} que su QR tiene un problema`}
+        </h4>
+        <button
+          type="button"
+          aria-label="Cerrar el aviso"
+          disabled={busy}
+          onClick={onCancel}
+          className={cn(closeButtonClass, "-mr-2.5 shrink-0")}
+        >
+          <X size={22} aria-hidden="true" />
+        </button>
+      </div>
       <div className="flex flex-col gap-1.5">
         <Label htmlFor={id}>
           ¿Qué problema tiene?{" "}
@@ -43,7 +57,7 @@ export function PayoutQrReportPanel({
         />
         <div className="flex justify-between gap-3 tipo-secundario text-texto">
           <span>Ej.: no se puede leer, la cuenta ya no existe.</span>
-          <span>{`${reason.length} / ${problemReasonMaxLength}`}</span>
+          <span className="whitespace-nowrap">{`${reason.length} / ${problemReasonMaxLength}`}</span>
         </div>
       </div>
       <span className="tipo-secundario text-texto">
@@ -53,18 +67,15 @@ export function PayoutQrReportPanel({
       {failed ? (
         <InlineError>No pudimos avisarle. Inténtalo de nuevo.</InlineError>
       ) : null}
-      <div className="flex items-center gap-4">
-        <Button
-          disabled={busy}
-          onClick={() => onSend(reason)}
-          variant="primary"
-        >
-          {`Avisar a ${firstName}`}
-        </Button>
-        <Button disabled={busy} onClick={onCancel} variant="link">
-          Cancelar
-        </Button>
-      </div>
+      <Button
+        variant="neutral"
+        size="sm"
+        className="self-start"
+        disabled={busy}
+        onClick={() => onSend(reason)}
+      >
+        {`Avisar a ${firstName}`}
+      </Button>
     </div>
   );
 }

@@ -22,7 +22,7 @@ const openCreate = async () => {
   );
   return {
     ...rendered,
-    panel: await screen.findByRole("dialog", { name: "Nuevo miembro" }),
+    panel: await screen.findByRole("region", { name: "Nuevo miembro" }),
   };
 };
 

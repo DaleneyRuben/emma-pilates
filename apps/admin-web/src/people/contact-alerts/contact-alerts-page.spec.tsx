@@ -82,8 +82,8 @@ describe("AW39 Para contactar", () => {
       "tr",
     ) as HTMLElement;
     expect(within(row).getByText("🇧🇴 +591 70011005")).toBeInTheDocument();
-    expect(within(row).getByText("7 días sin reservar")).toBeInTheDocument();
-    expect(within(row).getByText("vie 2 oct")).toBeInTheDocument();
+    expect(within(row).getByText(/^7 días sin reservar/)).toBeInTheDocument();
+    expect(within(row).getByText(/empezó el vie 2 oct$/)).toBeInTheDocument();
     const whatsapp = within(row).getByRole("link", { name: "Abrir WhatsApp" });
     expect(whatsapp).toHaveAttribute("href", "https://wa.me/59170011005");
     expect(whatsapp).toHaveAttribute("target", "_blank");
@@ -102,8 +102,8 @@ describe("AW39 Para contactar", () => {
       .closest("tr") as HTMLElement;
     expect(within(withoutPhone).getByText("Sin teléfono")).toBeInTheDocument();
     expect(
-      within(withoutPhone).getByRole("button", { name: "Abrir WhatsApp" }),
-    ).toBeDisabled();
+      within(withoutPhone).queryByRole("link", { name: "Abrir WhatsApp" }),
+    ).not.toBeInTheDocument();
     expect(
       within(withoutPhone).getByText("Menos de 2 clases a los 15 días"),
     ).toBeInTheDocument();
@@ -195,7 +195,7 @@ describe("AW39 Para contactar", () => {
       within(tabs)
         .getAllByRole("link")
         .map((link) => link.textContent),
-    ).toEqual(["Todas", "Para contactar", "Congelamientos"]);
+    ).toEqual(["Todas", "Para contactar", "Pausas"]);
   });
 });
 

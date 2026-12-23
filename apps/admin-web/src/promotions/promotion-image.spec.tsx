@@ -22,7 +22,7 @@ const openCreate = async () => {
   await rendered.user.click(
     screen.getByRole("button", { name: "Nueva promoción" }),
   );
-  const panel = await screen.findByRole("dialog", { name: "Nueva promoción" });
+  const panel = await screen.findByRole("region", { name: "Nueva promoción" });
   return { ...rendered, panel };
 };
 
@@ -103,9 +103,10 @@ describe("AW18 image upload (follow-up 60, UPL-002)", () => {
     });
     expect(seen.put).toEqual({ type: "image/png", byteLength: 8 });
     expect(seen.polls).toBe(2);
+    await user.click(within(panel).getByRole("button", { name: "Publicar" }));
     expect(
-      within(panel).getByRole("button", { name: "Publicar" }),
-    ).toBeDisabled();
+      within(panel).getByText("Faltan 4 datos para guardar"),
+    ).toBeVisible();
 
     await fillCopy(user, panel);
     expect(
@@ -234,8 +235,9 @@ describe("AW18 image upload (follow-up 60, UPL-002)", () => {
     expect(
       within(panel).getByRole("button", { name: "Sube una imagen" }),
     ).toBeVisible();
-    expect(
-      within(panel).getByRole("button", { name: "Publicar" }),
-    ).toBeDisabled();
+    await user.click(within(panel).getByRole("button", { name: "Publicar" }));
+    expect(within(panel).getByRole("alert")).toHaveTextContent(
+      "Sube una imagen antes de publicar.",
+    );
   });
 });

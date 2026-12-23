@@ -2,9 +2,10 @@ import { StatusPill } from "../components/ui/status-pill";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { LoadingNotice, QueryFailure } from "../components/page/query-failure";
+import { LoadingCards } from "../components/page/loading-tiles";
+import { QueryFailure } from "../components/page/query-failure";
 import { Button } from "../components/ui/button";
-import { EmptyState } from "../components/ui/empty-state";
+import { EmptyCard } from "../components/ui/empty-card";
 import { FilterChips } from "../components/ui/filter-chips";
 import { InlineError } from "../components/ui/inline-error";
 import { TextLink } from "../components/ui/text-link";
@@ -40,7 +41,7 @@ const weekdays = [
 function Subject({ item }: { item: RecommendationDto }) {
   if (item.rule === "inactive_client" && item.clientName != null) {
     return (
-      <TextLink asChild className="self-start rounded-control">
+      <TextLink asChild inline className="self-start">
         <Link
           to="/clientas"
           search={{
@@ -76,9 +77,7 @@ function Finding({
   pending: boolean;
 }) {
   return (
-    // Rosa Emma (RW-informes): each finding is its own white card, its
-    // state a pill (a new one solid) and «Descartar» a link.
-    <li className="flex flex-col gap-2 rounded-tarjeta bg-superficie px-[18px] py-4 shadow-tarjeta">
+    <li className="flex flex-col gap-2.5 rounded-tarjeta border border-borde bg-superficie px-[18px] py-4">
       <div className="flex min-w-0 flex-col gap-1.5">
         <Subject item={item} />
         <p className="tipo-compacto text-texto">{item.detail}</p>
@@ -89,11 +88,7 @@ function Finding({
         </StatusPill>
         {/* A resolved finding that holds again comes back unless discarded. */}
         {readOnly || item.state === "dismissed" ? null : (
-          <TextLink
-            disabled={pending}
-            onClick={() => onDismiss(item.id)}
-            className="rounded-control"
-          >
+          <TextLink disabled={pending} onClick={() => onDismiss(item.id)}>
             Descartar
           </TextLink>
         )}
@@ -148,9 +143,9 @@ function FindingsByKind({
         onChange={(kind) => setChosen(kind)}
       />
       {shown.length === 0 ? (
-        <EmptyState>Nada pendiente en este grupo.</EmptyState>
+        <EmptyCard>Nada pendiente en este grupo.</EmptyCard>
       ) : (
-        <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
+        <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-4">
           {shown.map((item) => (
             <Finding
               key={item.id}
@@ -208,7 +203,7 @@ export function RecommendationsSection({
       aria-labelledby="recomendaciones-del-mes"
       className="flex flex-col gap-3"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-tarjeta bg-superficie py-2 pr-2 pl-[18px] shadow-tarjeta">
+      <div className="flex min-h-[68px] items-center justify-between gap-2.5 rounded-tarjeta border border-borde bg-superficie py-1.5 pr-1.5 pl-[18px]">
         <h2 id="recomendaciones-del-mes" className="tipo-etiqueta text-texto">
           Recomendaciones del mes
         </h2>
@@ -235,9 +230,9 @@ export function RecommendationsSection({
           }}
         />
       ) : query.data === undefined ? (
-        <LoadingNotice>Cargando las recomendaciones…</LoadingNotice>
+        <LoadingCards count={4}>Cargando las recomendaciones…</LoadingCards>
       ) : query.data.recommendations.length === 0 ? (
-        <EmptyState>Nada que revisar este mes.</EmptyState>
+        <EmptyCard>Nada que revisar este mes.</EmptyCard>
       ) : (
         <FindingsByKind
           key={month}

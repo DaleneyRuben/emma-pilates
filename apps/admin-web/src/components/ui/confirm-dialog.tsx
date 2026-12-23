@@ -1,4 +1,4 @@
-import { X } from "lucide-react";
+import { X, type Icon } from "./icons";
 import { AlertDialog } from "radix-ui";
 import type { ReactNode } from "react";
 import { BodyScrollLock } from "./body-scroll-lock";
@@ -18,6 +18,7 @@ export function ConfirmDialog({
   title,
   children,
   confirmLabel,
+  confirmIcon: ConfirmIcon,
   pending = false,
   busy = false,
   tone = "destructive",
@@ -31,19 +32,20 @@ export function ConfirmDialog({
   title: string;
   children: ReactNode;
   confirmLabel: string;
+  confirmIcon?: Icon;
   /** Not available for another reason; the confirming button is grey. */
   pending?: boolean;
   /** The confirmation's own request is in flight (follow-up 93). */
   busy?: boolean;
   tone?: "destructive" | "primary";
-  /** Room for a picture beside the details (FIX-072's payout QR). */
+  /** Room for the payout QR and its links (FIX-072). */
   wide?: boolean;
   /** The id of what explains a grey confirming button. */
   confirmDescribedBy?: string;
   /**
    * Follow-up 337i (Option A): the action cannot happen for a reason the
    * dialog says once; this one next step takes the confirming button's
-   * place, so no grey button is shown.
+   * place, so no grey button is shown. Null when there is no next step.
    */
   blockedAction?: ReactNode;
   onConfirm: () => void;
@@ -58,7 +60,7 @@ export function ConfirmDialog({
             "max-md:inset-x-0 max-md:bottom-0 max-md:max-h-[90svh] max-md:overflow-y-auto max-md:rounded-t-[28px] max-md:px-5 max-md:pt-2.5 max-md:pb-[34px]",
             "md:top-1/2 md:left-1/2 md:max-h-[calc(100vh-32px)] md:-translate-x-1/2 md:-translate-y-1/2 md:overflow-y-auto md:rounded-hero md:p-6",
             wide
-              ? "md:w-[min(820px,calc(100vw-32px))]"
+              ? "md:w-[min(560px,calc(100vw-32px))]"
               : "md:w-[min(520px,calc(100vw-32px))]",
           )}
         >
@@ -72,19 +74,24 @@ export function ConfirmDialog({
           <AlertDialog.Description asChild>
             <div className="flex flex-col gap-3 tipo-cuerpo">{children}</div>
           </AlertDialog.Description>
-          <div className="mt-2 flex flex-col gap-2 md:flex-row md:flex-wrap md:items-center md:gap-2.5">
-            {blockedAction ?? (
-              <Button
-                variant={tone}
-                busy={busy}
-                disabled={pending}
-                aria-describedby={confirmDescribedBy}
-                onClick={onConfirm}
-              >
-                {confirmLabel}
-              </Button>
-            )}
-          </div>
+          {blockedAction === null ? null : (
+            <div className="mt-2 flex flex-col gap-2 md:flex-row md:flex-wrap md:items-center md:gap-2.5">
+              {blockedAction ?? (
+                <Button
+                  variant={tone}
+                  busy={busy}
+                  disabled={pending}
+                  aria-describedby={confirmDescribedBy}
+                  onClick={onConfirm}
+                >
+                  {ConfirmIcon === undefined ? null : (
+                    <ConfirmIcon aria-hidden="true" />
+                  )}
+                  {confirmLabel}
+                </Button>
+              )}
+            </div>
+          )}
           <AlertDialog.Cancel
             aria-label="Cerrar"
             className={cn(
@@ -92,7 +99,7 @@ export function ConfirmDialog({
               "absolute top-1.5 right-2 md:top-3 md:right-3",
             )}
           >
-            <X size={22} strokeWidth={1.7} aria-hidden="true" />
+            <X size={22} aria-hidden="true" />
           </AlertDialog.Cancel>
         </AlertDialog.Content>
       </AlertDialog.Portal>

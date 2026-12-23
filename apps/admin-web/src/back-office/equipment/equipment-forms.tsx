@@ -6,6 +6,7 @@ import {
 } from "../../components/panel/side-panel";
 import { fieldMessageClass } from "../../components/form/form";
 import { FormErrorSummaryBox } from "../../components/form/form-error-summary";
+import { OptionBox } from "../../components/form/option-box";
 import { Button } from "../../components/ui/button";
 import { InlineError } from "../../components/ui/inline-error";
 import { Input } from "../../components/ui/input";
@@ -87,7 +88,6 @@ export function AddUnitForm({
           <Input
             id={numberId}
             inputMode="numeric"
-            className="w-[140px]"
             value={number}
             aria-invalid={invalid}
             aria-describedby={`${numberId}-help`}
@@ -140,7 +140,6 @@ export function ReportIssueForm({
 }) {
   const change = useEquipmentChange(branchId);
   const descriptionId = useId();
-  const outId = useId();
   const [description, setDescription] = useState("");
   const [outOfService, setOutOfService] = useState(false);
   const [descriptionError, setDescriptionError] = useState<string | null>(null);
@@ -182,24 +181,14 @@ export function ReportIssueForm({
           error={descriptionError}
           onChange={setDescription}
         />
-        <div className="flex items-start gap-2.5">
-          <input
-            id={outId}
-            type="checkbox"
-            checked={outOfService}
-            onChange={(event) => setOutOfService(event.target.checked)}
-            aria-describedby={`${outId}-help`}
-            className="mt-0.5 size-4 accent-primario"
-          />
-          <div className="flex flex-col gap-0.5">
-            <label htmlFor={outId} className="tipo-cuerpo text-texto">
-              No se puede usar
-            </label>
-            <p id={`${outId}-help`} className="tipo-secundario text-texto">
-              Márcalo si nadie debería usarlo hasta que lo arreglen.
-            </p>
-          </div>
-        </div>
+        <OptionBox
+          type="checkbox"
+          checked={outOfService}
+          onChange={setOutOfService}
+          note="Márcalo si nadie debería usarlo hasta que lo arreglen."
+        >
+          No se puede usar
+        </OptionBox>
         <Failure message={failure} />
       </SidePanelBody>
       <SidePanelFooter>
@@ -233,12 +222,9 @@ export function DescriptionField({
         maxLength={500}
         value={value}
         aria-invalid={error !== null}
-        aria-describedby={`${id}-example`}
+        placeholder={`Ej.: ${example}`}
         onChange={(event) => onChange(event.target.value)}
       />
-      <p id={`${id}-example`} className="tipo-secundario text-texto">
-        {`Ej.: ${example}`}
-      </p>
       {error === null ? null : (
         <p role="alert" className={fieldMessageClass}>
           {error}

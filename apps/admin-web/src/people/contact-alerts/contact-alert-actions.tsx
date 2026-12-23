@@ -1,5 +1,5 @@
 import type { ContactAlertItemDto } from "@pilates/api-contracts";
-import { MessageSquare } from "lucide-react";
+import { Check, MessageSquare } from "../../components/ui/icons";
 import { Button } from "../../components/ui/button";
 import { isCompletePhone } from "../../lib/complete-phone";
 import { useMarkClientContacted } from "./contact-alert-queries";
@@ -15,42 +15,26 @@ export function ContactAlertActions({
   onFailed: (name: string) => void;
 }) {
   const mark = useMarkClientContacted();
-  // Walkthrough finding 114: WhatsApp opens only to a usable mobile.
+  // Walkthrough finding 114: WhatsApp opens only to a usable mobile;
+  // the row says «Sin teléfono» or «Celular incompleto» otherwise.
   const href =
     item.phone !== null && isCompletePhone(item.phone)
       ? whatsAppHref(item.phone)
       : null;
-  const missing =
-    item.phone === null || item.phone.trim() === ""
-      ? "Sin teléfono"
-      : "Celular incompleto";
 
   return (
-    <span className="flex justify-end gap-2 max-md:w-full">
-      {href === null ? (
-        <Button
-          variant="neutral"
-          size="sm"
-          disabled
-          title={missing}
-          // FIX-088: quieter than the enabled one, never a grey block.
-          className="max-md:flex-1 disabled:bg-transparent"
-        >
-          <MessageSquare size={14} strokeWidth={1.8} aria-hidden="true" />
-          Abrir WhatsApp
-        </Button>
-      ) : (
-        <Button asChild variant="neutral" size="sm" className="max-md:flex-1">
+    <span className="flex flex-wrap gap-2">
+      {href === null ? null : (
+        <Button asChild variant="neutral" size="sm">
           <a href={href} target="_blank" rel="noreferrer">
-            <MessageSquare size={14} strokeWidth={1.8} aria-hidden="true" />
+            <MessageSquare size={16} aria-hidden="true" />
             Abrir WhatsApp
           </a>
         </Button>
       )}
       <Button
-        variant="secondary"
+        variant="neutral"
         size="sm"
-        className="max-md:flex-1"
         busy={mark.isPending}
         onClick={() => {
           void mark
@@ -59,6 +43,7 @@ export function ContactAlertActions({
             .catch(() => onFailed(item.name));
         }}
       >
+        <Check size={16} aria-hidden="true" />
         Contactada
       </Button>
     </span>

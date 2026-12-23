@@ -7,7 +7,6 @@ import {
   boliviaToday,
   formatLongDay,
   formatMonth,
-  formatWeekRange,
   weekStartOf,
 } from "../../lib/bolivia-time";
 
@@ -92,7 +91,7 @@ export function windowOf(
       ...shared,
       date: monday,
       kind: "week",
-      label: `Semana del ${formatWeekRange(monday)}`,
+      label: `Semana del ${formatListDate(monday)} al ${formatListDate(addDays(monday, 6))} de ${addDays(monday, 6).slice(0, 4)}`,
       query: { from: monday, until: addDays(monday, 7) },
     };
   }

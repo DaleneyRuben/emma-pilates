@@ -1,12 +1,12 @@
 import { Link } from "@tanstack/react-router";
-import { Ellipsis } from "lucide-react";
+import { Ellipsis } from "../../components/ui/icons";
 import { morePath, type AdminPath } from "../../app/navigation";
 import { cn } from "../../lib/cn";
 import { DestinationIcon } from "./destination-icon";
 import { useRail } from "./use-rail";
 
 const tabClass =
-  "flex min-h-14 flex-col items-center justify-center gap-[3px] rounded-tarjeta tipo-compacto-500 text-texto focus-visible:shadow-foco";
+  "flex min-h-14 flex-col items-center justify-center gap-[3px] rounded-tarjeta tipo-pestana text-texto focus-visible:shadow-foco";
 const currentClass = "tipo-boton-chico text-primario";
 
 // Follow-up 345: the phone's floating tab bar. Four destinations and «Más»;
@@ -63,7 +63,7 @@ export function TabBar() {
       />
       <nav
         aria-label="Secciones"
-        className="fixed inset-x-4 bottom-[22px] z-30 grid h-[68px] grid-cols-5 items-center rounded-[34px] bg-superficie px-1 shadow-barra inset-ring inset-ring-suave"
+        className="fixed inset-x-4 bottom-[22px] z-30 grid h-[68px] grid-cols-5 items-center rounded-[34px] bg-superficie px-px shadow-barra inset-ring inset-ring-suave"
       >
         {tabs.map(({ label, to, icon, current }) => (
           <Link
@@ -83,7 +83,7 @@ export function TabBar() {
           aria-current={more ? "page" : undefined}
           className={cn(tabClass, more && currentClass)}
         >
-          <Ellipsis size={22} strokeWidth={1.7} aria-hidden="true" />
+          <Ellipsis size={22} aria-hidden="true" />
           Más
         </Link>
       </nav>

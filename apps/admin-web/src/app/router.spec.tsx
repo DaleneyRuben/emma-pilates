@@ -28,7 +28,7 @@ describe("admin navigation", () => {
       { label: "Horario", tabs: ["Clases", "Nutrición"] },
       {
         label: "Clientas",
-        tabs: ["Todas", "Para contactar", "Congelamientos"],
+        tabs: ["Todas", "Para contactar", "Pausas"],
       },
       {
         label: "Promociones",
@@ -119,7 +119,7 @@ describe("admin navigation", () => {
       { label: "Horario", tabs: ["Clases", "Nutrición"] },
       {
         label: "Clientas",
-        tabs: ["Todas", "Para contactar", "Congelamientos"],
+        tabs: ["Todas", "Para contactar", "Pausas"],
       },
       { label: "Promociones", tabs: ["Carrusel", "Referidos"] },
       { label: "Comentarios", tabs: ["Comentarios"] },

@@ -25,12 +25,12 @@ const pending: FreezeReviewDto = {
 
 // FIX-088 review: a phone card names what she asks and the new plan end;
 // FIX-091 (W16 B) moves the reason and the decision into the review panel.
-describe("Congelamientos on a phone", () => {
+describe("Pausas on a phone", () => {
   useMockServer();
   useNarrowViewport();
   beforeEach(() => server.use(...signedInHandlers()));
 
-  it("keeps the days asked, the plan end and «Revisar» in the card", async () => {
+  it("keeps the days asked, and the plan end in the row, which opens the review", async () => {
     server.use(http.get(apiUrl(freezesPath), () => jsonResponse([pending])));
     renderAdmin("/clientas/congelamientos");
 
@@ -39,6 +39,8 @@ describe("Congelamientos on a phone", () => {
     expect(card.compact).toBe(true);
     expect(card.detail).toContain("mar 10 al lun 16 nov");
     expect(card.detail).toContain("Vencería vie 12 feb");
-    expect(within(row).getByRole("button", { name: "Revisar" })).toBeVisible();
+    expect(
+      within(row).getByRole("button", { name: "Valeria Quiroga" }),
+    ).toBeVisible();
   });
 });

@@ -1,6 +1,7 @@
 import { useQueries } from "@tanstack/react-query";
 import { useState } from "react";
-import { LoadingNotice, QueryFailure } from "../components/page/query-failure";
+import { LoadingTiles } from "../components/page/loading-tiles";
+import { QueryFailure } from "../components/page/query-failure";
 import { PageHeader } from "../components/page/page-header";
 import { MonthStepper } from "../components/table/month-stepper";
 import { addMonths, boliviaMonth } from "../lib/bolivia-time";
@@ -9,7 +10,7 @@ import { IndicatorChart } from "./indicator-chart";
 import { hasAmounts, monthKpisQueryOptions } from "./indicator-queries";
 import { RecommendationsSection } from "../recommendations/recommendations-page";
 import { MonthNarrative } from "./month-narrative";
-import { EmptyState } from "../components/ui/empty-state";
+import { EmptyCard } from "../components/ui/empty-card";
 import { StatTile, StatTiles } from "../components/ui/stat-tile";
 
 const tenths = new Intl.NumberFormat("es-BO", {
@@ -28,10 +29,9 @@ export function IndicatorsPage({ readOnly = false }: { readOnly?: boolean }) {
   const failed = queries.find((query) => query.isError);
 
   return (
-    <article className="flex flex-col gap-6">
+    <article className="flex flex-col gap-3 md:gap-4">
       <PageHeader
         title="El mes"
-        subtitle="Asistencia, ocupación y clientas del mes"
         actions={
           <MonthStepper month={month} latest={latest} onChange={setMonth} />
         }
@@ -45,23 +45,34 @@ export function IndicatorsPage({ readOnly = false }: { readOnly?: boolean }) {
           }}
         />
       ) : data === undefined ? (
-        <LoadingNotice>Cargando los indicadores…</LoadingNotice>
+        <LoadingTiles count={4}>Cargando los indicadores…</LoadingTiles>
       ) : (
-        <StatTiles>
+        <StatTiles className="gap-2.5">
           <StatTile
+            bigLabel
+            size="large"
             label="Ocupación"
             tone="destacado"
             figure={`${data.occupancyPercent} %`}
           />
           <StatTile
+            bigLabel
+            size="large"
             label="Clientas por clase"
             figure={tenths.format(data.averageStudentsTimes10 / 10)}
           />
           <StatTile
+            bigLabel
+            size="large"
             label="Clientas activas"
             figure={String(data.activeClients)}
           />
-          <StatTile label="Renovación" figure={`${data.renewalPercent} %`} />
+          <StatTile
+            bigLabel
+            size="large"
+            label="Renovación"
+            figure={`${data.renewalPercent} %`}
+          />
         </StatTiles>
       )}
       {/* FIX-091 (W6 B): what to do comes right after the four figures. */}
@@ -69,24 +80,29 @@ export function IndicatorsPage({ readOnly = false }: { readOnly?: boolean }) {
       {failed !== undefined || data === undefined ? null : (
         <>
           {hasAmounts(data) ? (
-            // Audit 4.g.3: a money figure does not wrap, so one column below md.
-            <StatTiles className="grid-cols-1">
+            <StatTiles className="grid-cols-1 gap-2.5">
               <StatTile
+                bigLabel
+                size="large"
                 label="Cobrado"
                 figure={formatBolivianos(data.cashCentavos)}
               />
               <StatTile
+                bigLabel
+                size="large"
                 label="Devengado"
                 figure={formatBolivianos(data.accruedCentavos)}
               />
               <StatTile
+                bigLabel
+                size="large"
                 label="Diferido"
                 figure={formatBolivianos(data.deferredCentavos)}
               />
             </StatTiles>
           ) : null}
           {data.sessionsHeld === 0 ? (
-            <EmptyState>Sin clases dictadas en este mes.</EmptyState>
+            <EmptyCard>Sin clases dictadas en este mes.</EmptyCard>
           ) : (
             <IndicatorChart
               points={series.map((item, index) => ({

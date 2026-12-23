@@ -1,3 +1,4 @@
+import { formatListDate } from "@pilates/api-contracts";
 import {
   boliviaParts,
   boliviaToday,
@@ -44,6 +45,13 @@ export const owedLine = (owed: readonly { name: string }[]): string | null => {
 // the classes twice. The page warns while the name matches one already given.
 const sameName = (name: string): string =>
   name.trim().replace(/\s+/g, " ").toLocaleLowerCase("es");
+
+/** «lun 2 nov», and «lun 29 dic 2025» for another year's campaign. */
+export const givenOn = (grantedAt: string, now: Date = new Date()): string => {
+  const year = boliviaParts(grantedAt).date.slice(0, 4);
+  const day = formatListDate(grantedAt);
+  return year === boliviaToday(now).slice(0, 4) ? day : `${day} ${year}`;
+};
 
 export const pastCampaignLine = (
   name: string,
