@@ -6913,15 +6913,23 @@ build (Test 46).
 1. **24 hours before.** Book a class that starts in about 26 hours (Test 5
    B). In the database, move that Session to 23 hours from now:
    `update booking.sessions set starts_at = now() + interval '23 hours', ends_at = now() + interval '23 hours 50 minutes' where id = '<session>'`.
+   Date the Booking before that window too:
+   `update booking.bookings set created_at = now() - interval '2 days' where session_id = '<session>'`.
    Within a minute her inbox (Perfil → Notificaciones, screen 19) shows
    «Recordatorio» / «Mañana tienes {clase} a las {hora}.» when the Session
    is still the next Bolivia day, or «Hoy tienes {clase} a las {hora}.»
    when it is already that day, with the Bolivia clock time. If it is her
    first class and it is tomorrow, she reads the text of Test 268 M instead. Restart the
    worker: the inbox still has one entry.
-2. **3 hours before.** Move the same Session to 150 minutes from now. The
-   worker first runs the minimum check; the reminder goes out within a minute
-   of it, and never for a class that check cancels. The
+2. **3 hours before.** Use a class of today at 10:00 or later with two
+   Clients booked, so the minimum check keeps it. Move it to 175 minutes from
+   now, date Lucía's Booking before the reminder's time and ask for the check
+   again:
+   `update booking.sessions set starts_at = now() + interval '175 minutes', ends_at = now() + interval '225 minutes', empty_booking_check_completed_at = null where id = '<session>'`
+   and `update booking.bookings set created_at = now() - interval '2 days' where session_id = '<session>'`.
+   The reminder goes out within a minute or two, after the minimum check, and
+   never for a class that check cancels. At 150 minutes or less she reads the
+   sentence of a late cancellation instead. The
    inbox gains «Hoy: {clase} a las {hora}» / «Puedes cancelar sin perder la
    clase hasta las {límite}.», the limit being the class minus **Ventana de
    cancelación** in the studio rules (2 h 30). Past the limit the second line is
@@ -6934,7 +6942,8 @@ build (Test 46).
      worker off from 20:00 to midnight, it is not sent at dawn.
    - **Booked late.** Whoever books once it was due (3 hours before, or 20:00)
      gets none. Booked inside the last 24 hours but before that: only this one.
-   - **A class that moves.** The reminder goes out at its new time. If it had
+   - **A class that moves.** The reminder goes out by its new time, unless that
+     moment had already passed when she booked or its evening is over. If it had
      already gone out, it is not sent again: «Tu clase cambió de horario» tells her.
 3. **Nothing after a cancellation.** Cancel the Booking before the window
    (Mis reservas → Cancelar). Moving the Session into either window leaves
