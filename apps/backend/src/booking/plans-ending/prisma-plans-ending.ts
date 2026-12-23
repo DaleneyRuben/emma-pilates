@@ -10,7 +10,7 @@ import { clientPhotoOf } from '../client/client-photo-of';
 import { classesLeftOf } from '../first-90-days/classes-left';
 import { coveredPlan } from '../first-90-days/covered-plan';
 import { realPlanWhere } from '../first-90-days/prisma-plan-contact-alerts';
-import { clientsInHealthPause } from '../health-pause/live-pauses';
+import { readPlanPauses } from '../health-pause/live-pauses';
 import { readFounderRules } from '../payments/prisma-founder-membership';
 import { realPlanSaleWhere } from '../payments/real-plan-sale';
 import { plansEnding, type PlanEnding } from './plans-ending';
@@ -54,7 +54,7 @@ export const createPrismaPlansEnding = (
     const [classesLeft, paused, founders, { founderGapDays }] =
       await Promise.all([
         classesLeftOf(prisma, clientIds, today),
-        clientsInHealthPause(prisma, clientIds, today),
+        readPlanPauses(prisma, clientIds, today),
         prisma.founderMembership.findMany({
           where: {
             clientId: { in: clientIds },
@@ -76,7 +76,7 @@ export const createPrismaPlansEnding = (
         planEndsOn: endsOn,
         classesLeft: classesLeft.get(client.id) ?? 0,
         hasNextPlan: client.payments.length > 0,
-        paused: paused.has(client.id),
+        paused: paused.get(client.id)?.running === true,
         founderGapDays: withDiscount.has(client.id) ? founderGapDays : null,
       })),
       today,

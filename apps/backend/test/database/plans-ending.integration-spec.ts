@@ -70,6 +70,32 @@ describe('Plans about to end (PostgreSQL)', () => {
     await expect(list(plan.before(4))).resolves.toEqual([]);
   });
 
+  it('leaves out who is on a pause today, and lists her once it ends', async () => {
+    const plan = await sell('Lucía Vargas');
+    const { id: subscriptionId } =
+      await studio.prisma.subscription.findFirstOrThrow({
+        where: { clientId: plan.clientId, endsOn: plan.endsOn },
+        select: { id: true },
+      });
+    const until = (days: number) =>
+      new Date(plan.endsOn.getTime() - days * day);
+    await studio.prisma.freeze.create({
+      data: {
+        subscriptionId,
+        clientId: plan.clientId,
+        startsOn: until(6),
+        endsOn: until(4),
+        reason: 'Viaje',
+        state: 'APPROVED',
+        decidedByAccountId: studio.administrator.accountId,
+        decidedAt: until(7),
+      },
+    });
+
+    await expect(list(plan.before(4))).resolves.toEqual([]);
+    await expect(list(plan.before(3))).resolves.toHaveLength(1);
+  });
+
   it('never lists a single class', async () => {
     await studio.withSingleClass('Solo una clase');
     const names = (await list(studio.later(day))).map((item) => item.name);
