@@ -33,10 +33,13 @@ export const deadlineLine = (
 const messageFor = (
   purchase: Pick<
     UnfinishedPurchaseDto,
-    "name" | "classAllowance" | "hasReceipt"
+    "name" | "classAllowance" | "hasReceipt" | "open"
   >,
 ): string => {
   const name = firstNameOf(purchase.name);
+  if (purchase.hasReceipt && !purchase.open) {
+    return `Hola, ${name}. Tu compra se cerró antes de que enviaras tu comprobante. ¿Ya pagaste? Escríbeme y lo resolvemos.`;
+  }
   return purchase.hasReceipt
     ? `Hola, ${name}. Falta enviar tu comprobante. Abre tu compra, elige la foto otra vez y toca “Enviar comprobante”. ¿Te ayudo?`
     : `Hola, ${name}. ¿Te ayudo con tu plan de ${purchase.classAllowance} clases? Puedes comprarlo en la app o pagarlo en el estudio.`;
@@ -46,7 +49,7 @@ const messageFor = (
 export const purchaseWhatsAppHref = (
   purchase: Pick<
     UnfinishedPurchaseDto,
-    "name" | "phone" | "classAllowance" | "hasReceipt" | "contactable"
+    "name" | "phone" | "classAllowance" | "hasReceipt" | "open" | "contactable"
   >,
 ): string | null => {
   if (

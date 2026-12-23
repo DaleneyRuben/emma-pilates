@@ -11,8 +11,9 @@ import {
 import { DataTable } from "../../components/table/data-table";
 import type { RowCard } from "../../components/table/list-row";
 import { Button } from "../../components/ui/button";
+import { InlineError } from "../../components/ui/inline-error";
 import { EmptyState } from "../../components/ui/empty-state";
-import { MessageSquare } from "../../components/ui/icons";
+import { Check, MessageSquare } from "../../components/ui/icons";
 import { NeutralNotice } from "../../components/ui/neutral-notice";
 import { TextLink } from "../../components/ui/text-link";
 import { formatBolivianos } from "../../lib/money";
@@ -20,20 +21,29 @@ import { useIsNarrowViewport } from "../../shell/use-media-query";
 import { ClientPhone } from "../clients/client-phone";
 import { ClosePurchaseDialog } from "./close-purchase-dialog";
 import { deadlineLine, purchaseWhatsAppHref } from "./unfinished-purchase-copy";
-import { unfinishedPurchasesQueryOptions } from "./unfinished-purchase-queries";
+import {
+  unfinishedPurchasesQueryOptions,
+  useMarkPurchaseContacted,
+} from "./unfinished-purchase-queries";
 
 /** The rows are drawn by `purchaseCard` at every width. */
 const purchaseColumns: ColumnDef<UnfinishedPurchaseDto>[] = [
   { accessorKey: "name", header: "Clienta" },
 ];
 
+type Notice = { kind: "closed" | "marked" | "unmarked"; name: string };
+
+type RowEvents = {
+  onClose: (purchase: UnfinishedPurchaseDto) => void;
+  onNotice: (notice: Notice) => void;
+};
+
 function PurchaseActions({
   purchase,
   onClose,
-}: {
-  purchase: UnfinishedPurchaseDto;
-  onClose: () => void;
-}) {
+  onNotice,
+}: RowEvents & { purchase: UnfinishedPurchaseDto }) {
+  const mark = useMarkPurchaseContacted();
   const href = purchaseWhatsAppHref(purchase);
   return (
     <span className="flex flex-wrap items-center gap-2 md:min-w-[392px] md:justify-end">
@@ -45,8 +55,28 @@ function PurchaseActions({
           </a>
         </Button>
       )}
+      {purchase.contactable ? (
+        <Button
+          variant="neutral"
+          size="sm"
+          busy={mark.isPending}
+          onClick={() => {
+            const { name } = purchase;
+            void mark
+              .mutateAsync(purchase.purchaseIntentId)
+              .then(() => onNotice({ kind: "marked", name }))
+              .catch(() => onNotice({ kind: "unmarked", name }));
+          }}
+        >
+          <Check size={16} aria-hidden="true" />
+          Contactada
+        </Button>
+      ) : null}
       {purchase.open ? (
-        <TextLink onClick={onClose} className="max-md:basis-full md:px-2">
+        <TextLink
+          onClick={() => onClose(purchase)}
+          className="max-md:basis-full md:px-2"
+        >
           Cerrar compra
         </TextLink>
       ) : null}
@@ -66,20 +96,17 @@ const purchaseCard = (
     deadlineLine(purchase),
     <ClientPhone key="phone" phone={purchase.phone} />,
   ],
-  ...(purchase.amountDueCentavos === null
-    ? {}
-    : { amount: formatBolivianos(purchase.amountDueCentavos) }),
+  amount: formatBolivianos(purchase.amountDueCentavos),
   ...(narrow ? { foot: actions } : { aside: actions }),
 });
 
 function PurchaseGroup({
   title,
   purchases,
-  onClose,
-}: {
+  ...events
+}: RowEvents & {
   title: string;
   purchases: UnfinishedPurchaseDto[];
-  onClose: (purchase: UnfinishedPurchaseDto) => void;
 }) {
   const narrow = useIsNarrowViewport();
   if (purchases.length === 0) return null;
@@ -97,10 +124,7 @@ function PurchaseGroup({
           purchaseCard(
             purchase,
             narrow,
-            <PurchaseActions
-              purchase={purchase}
-              onClose={() => onClose(purchase)}
-            />,
+            <PurchaseActions purchase={purchase} {...events} />,
           )
         }
       />
@@ -108,65 +132,83 @@ function PurchaseGroup({
   );
 }
 
+const noticeWords: Record<Notice["kind"], (name: string) => string> = {
+  closed: (name) => `Cerraste la compra de ${name}. Ya puedes cobrarle.`,
+  marked: (name) => `Marcaste a ${name} como contactada.`,
+  unmarked: (name) => `No pudimos marcar a ${name}. Inténtalo de nuevo.`,
+};
+
 /** Who chose a plan in the app and did not send her receipt. */
 export function UnfinishedPurchasesList() {
   const query = useQuery(unfinishedPurchasesQueryOptions());
   const [closing, setClosing] = useState<UnfinishedPurchaseDto | null>(null);
-  const [closedName, setClosedName] = useState<string | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
+  const [notice, setNotice] = useState<Notice | null>(null);
+  const items = query.data?.items;
 
-  const dialog = (
+  const events: RowEvents = {
+    onClose: (purchase) => {
+      setNotice(null);
+      setClosing(purchase);
+      setRefreshing(true);
+      void query.refetch().finally(() => setRefreshing(false));
+    },
+    onNotice: setNotice,
+  };
+
+  return (
     <>
-      {closedName === null ? null : (
-        <PageNotice>
-          {`Cerraste la compra de ${closedName}. Ya puedes cobrarle.`}
-        </PageNotice>
+      {notice === null ? null : notice.kind === "unmarked" ? (
+        <InlineError>{noticeWords.unmarked(notice.name)}</InlineError>
+      ) : (
+        <PageNotice>{noticeWords[notice.kind](notice.name)}</PageNotice>
       )}
       {closing === null ? null : (
         <ClosePurchaseDialog
-          purchase={closing}
+          purchase={
+            items?.find(
+              (item) => item.purchaseIntentId === closing.purchaseIntentId,
+            ) ?? closing
+          }
+          refreshing={refreshing}
           onDismiss={() => setClosing(null)}
           onClosed={(name) => {
             setClosing(null);
-            setClosedName(name);
+            setNotice({ kind: "closed", name });
           }}
         />
       )}
+      {items !== undefined ? (
+        <PurchaseGroups items={items} {...events} />
+      ) : query.isError ? (
+        <QueryFailure
+          error={query.error}
+          what="las compras sin terminar"
+          onRetry={() => void query.refetch()}
+        />
+      ) : (
+        <LoadingNotice>Cargando compras sin terminar…</LoadingNotice>
+      )}
     </>
   );
+}
 
-  if (query.isPending) {
-    return <LoadingNotice>Cargando compras sin terminar…</LoadingNotice>;
-  }
-  if (query.isError) {
-    return (
-      <QueryFailure
-        error={query.error}
-        what="las compras sin terminar"
-        onRetry={() => void query.refetch()}
-      />
-    );
-  }
-  const { items } = query.data;
+function PurchaseGroups({
+  items,
+  ...events
+}: RowEvents & { items: UnfinishedPurchaseDto[] }) {
   if (items.length === 0) {
     return (
-      <>
-        {dialog}
-        <EmptyState title="Ninguna compra quedó a medias.">
-          <span data-titled="">
-            Aquí aparece quien empieza una compra en la app y no envía su
-            comprobante.
-          </span>
-        </EmptyState>
-      </>
+      <EmptyState title="Ninguna compra quedó a medias.">
+        <span data-titled="">
+          Aquí aparece quien empieza una compra en la app y no envía su
+          comprobante.
+        </span>
+      </EmptyState>
     );
   }
-  const ask = (purchase: UnfinishedPurchaseDto) => {
-    setClosedName(null);
-    setClosing(purchase);
-  };
   return (
     <>
-      {dialog}
       <NeutralNotice icon="info" still>
         Escribe una sola vez por compra. Salen de la lista cuando las contactas,
         envían su comprobante o pasan 3 días.
@@ -174,12 +216,12 @@ export function UnfinishedPurchasesList() {
       <PurchaseGroup
         title="Subieron la foto y falta enviarla"
         purchases={items.filter((item) => item.hasReceipt)}
-        onClose={ask}
+        {...events}
       />
       <PurchaseGroup
         title="No subieron la foto"
         purchases={items.filter((item) => !item.hasReceipt)}
-        onClose={ask}
+        {...events}
       />
     </>
   );

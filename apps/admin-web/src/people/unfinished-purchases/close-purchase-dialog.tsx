@@ -16,10 +16,13 @@ import { useCloseUnfinishedPurchase } from "./unfinished-purchase-queries";
  */
 export function ClosePurchaseDialog({
   purchase,
+  refreshing,
   onDismiss,
   onClosed,
 }: {
   purchase: UnfinishedPurchaseDto;
+  /** Its row is being read again: she may have uploaded the photo. */
+  refreshing: boolean;
   onDismiss: () => void;
   onClosed: (name: string) => void;
 }) {
@@ -54,7 +57,7 @@ export function ClosePurchaseDialog({
           : `¿Cerrar la compra de ${purchase.name}?`
       }
       confirmLabel="Cerrar compra"
-      busy={close.isPending}
+      busy={close.isPending || refreshing}
       blockedAction={
         !sent ? undefined : reviewsPayments ? (
           <Button asChild>
