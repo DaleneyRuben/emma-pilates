@@ -229,6 +229,12 @@ describe("Client Inicio on a tablet (02T)", () => {
     expect(
       StyleSheet.flatten(screen.getByTestId("home-notice").props.style).maxWidth,
     ).toBeUndefined();
+    // The button stands in the same block, so it is as wide.
+    expect(
+      within(screen.getByTestId("home-notice")).getByRole("button", {
+        name: "Subir otro comprobante",
+      }),
+    ).toBeOnTheScreen();
   });
 
   it("keeps a notice in the 720 pt column when nothing pairs up", async () => {
