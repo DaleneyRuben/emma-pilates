@@ -4,7 +4,7 @@ import { StyleSheet, View } from "react-native";
 import { Glyph, type GlyphName } from "./glyph";
 import { NoticeRow } from "./notice-row";
 import { ScreenHeader } from "./screen-header";
-import { FadeScrollView } from "./scroll-fade";
+import { FootScrollView } from "./foot-scroll";
 import { TabletColumn, useWideScreen } from "./tablet-layout";
 import { Text } from "./text";
 import { colors, shadows, spacing, surfaces } from "./tokens";
@@ -71,7 +71,7 @@ export function StatusLayout({
           {title}
         </Text>
       </ScreenHeader>
-      <FadeScrollView contentContainerStyle={styles.content} style={styles.scroll}>
+      <FootScrollView contentContainerStyle={styles.content} style={styles.scroll}>
         {/* 11T: the result in a centred 480 pt column. */}
         <TabletColumn gap={spacing.md} width={480}>
           {note === undefined ? null : (
@@ -87,7 +87,7 @@ export function StatusLayout({
             {actions}
           </View>
         </TabletColumn>
-      </FadeScrollView>
+      </FootScrollView>
     </>
   );
 }

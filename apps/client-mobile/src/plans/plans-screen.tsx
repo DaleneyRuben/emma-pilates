@@ -6,7 +6,7 @@ import {
 import {
   BrandToast,
   colors,
-  FadeScrollView,
+  FootScrollView,
   Glyph,
   QueryFailure,
   radii,
@@ -172,7 +172,7 @@ function PlanList({
     : initialDurationTab(tabs, renewal);
   const shown = tabs.find((tab) => tab.key === selected)?.plans ?? [];
   return (
-    <FadeScrollView contentContainerStyle={styles.list}>
+    <FootScrollView contentContainerStyle={styles.list}>
       {plans.some((plan) => plan.listPriceCentavos !== undefined) ? (
         <LaunchBanner placesLeft={launchPlacesLeft(plans)} />
       ) : null}
@@ -195,7 +195,7 @@ function PlanList({
           ))}
         </View>
       )}
-    </FadeScrollView>
+    </FootScrollView>
   );
 }
 

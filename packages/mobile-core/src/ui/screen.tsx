@@ -83,6 +83,12 @@ export type ScreenFrame = {
    * view reaches through with `useFootScroll`. Zero where no bar floats.
    */
   bottom: number;
+  /**
+   * The same on a task, where no bar floats: the bottom safe area the screen
+   * keeps and its own bottom padding. Zero on a tab screen, and where a footer
+   * panel owns the foot.
+   */
+  taskBottom: number;
 };
 
 export const ScreenFrameContext = createContext<ScreenFrame | null>(null);
@@ -110,11 +116,11 @@ function setsSidePadding(style: SafeAreaViewProps["style"]): boolean {
   ].some((value) => value !== undefined);
 }
 
-function keepsTopEdge(edges: SafeAreaViewProps["edges"]): boolean {
+function keepsEdge(edges: SafeAreaViewProps["edges"], edge: "bottom" | "top"): boolean {
   if (edges === undefined) return true;
-  if (Array.isArray(edges)) return edges.includes("top");
-  const top = (edges as Record<string, string | undefined>).top;
-  return top !== undefined && top !== "off";
+  if (Array.isArray(edges)) return edges.includes(edge);
+  const mode = (edges as Record<string, string | undefined>)[edge];
+  return mode !== undefined && mode !== "off";
 }
 
 export type ScreenProps = SafeAreaViewProps & {
@@ -146,18 +152,31 @@ export function Screen({ children, decoration, edges, style, ...props }: ScreenP
   const wide = useWideScreen() && !setsSidePadding(style);
   const wideStyle = wide ? { paddingHorizontal: tabletPageMargin } : undefined;
   const left = paddingOf([style, wideStyle], "Left", spacing.lg);
-  const reach = parent !== null ? parent.top : keepsTopEdge(chosen) ? insetTop : 0;
+  const reach = parent !== null ? parent.top : keepsEdge(chosen, "top") ? insetTop : 0;
   const top = paddingOf(style, "Top", spacing.lg) + reach;
   // The bar's room this screen keeps, or, nested in a screen that keeps it,
   // the parent's room and this screen's own bottom padding inside it.
   const barRoom = insideTabBar && parent === null ? floatingTabBarClearance(insetBottom) : 0;
+  const padding = paddingOf(style, "Bottom", spacing.lg);
   const bottom =
     barRoom > 0
       ? barRoom + ownBottom
       : parent !== null && parent.bottom > 0
-        ? parent.bottom + paddingOf(style, "Bottom", spacing.lg)
+        ? parent.bottom + padding
         : 0;
-  const frame = useMemo<ScreenFrame>(() => ({ bottom, ref, left, top }), [bottom, left, top]);
+  // A task's room, or, nested in one, the parent's and this screen's padding.
+  const taskBottom =
+    parent === null
+      ? insideTabBar
+        ? 0
+        : padding + (keepsEdge(chosen, "bottom") ? insetBottom : 0)
+      : parent.taskBottom > 0
+        ? parent.taskBottom + padding
+        : 0;
+  const frame = useMemo<ScreenFrame>(
+    () => ({ bottom, left, ref, taskBottom, top }),
+    [bottom, left, taskBottom, top],
+  );
 
   return (
     <ScreenFrameContext.Provider value={frame}>
@@ -267,12 +286,12 @@ function bottomPaddingOf(style: StyleProp<ViewStyle>): number {
 }
 
 /**
- * For a scroll view that ends a tab screen: it runs to the screen's foot,
- * under the fade and the floating capsule, instead of stopping above them with
- * a hard cut, and its content still ends with the bar's room so its last row
- * scrolls clear of the bar. Spread the result on the scroll view, or put its
- * `style` on the wrapper that reaches the foot. Elsewhere (a task, outside the
- * tabs) it hands the styles back as they are.
+ * For a scroll view that ends a screen: it runs to the screen's foot instead
+ * of stopping above it with a hard cut. On a tab screen that is under the fade
+ * and the floating capsule; on a task, under the phone's own bottom edge. Its
+ * content still ends with that room, so its last row scrolls clear of it.
+ * Spread the result on the scroll view, or put its `style` on the wrapper that
+ * reaches the foot. What stands under the scroll must not use it.
  */
 export function useFootScroll({
   contentContainerStyle,
@@ -281,7 +300,8 @@ export function useFootScroll({
   contentContainerStyle?: StyleProp<ViewStyle>;
   style?: StyleProp<ViewStyle>;
 } = {}): FootScroll {
-  const bottom = useContext(ScreenFrameContext)?.bottom ?? 0;
+  const frame = useContext(ScreenFrameContext);
+  const bottom = frame === null ? 0 : frame.bottom + frame.taskBottom;
   if (bottom === 0) return { contentContainerStyle, scrollIndicatorInsets: undefined, style };
   return {
     contentContainerStyle: [

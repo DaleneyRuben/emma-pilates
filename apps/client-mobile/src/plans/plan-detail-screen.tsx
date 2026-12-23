@@ -11,7 +11,7 @@ import {
   addCivilDays,
   boliviaCivilDate,
   discountDeadline,
-  FadeScrollView,
+  FootScrollView,
   NoticeRow,
   openingAhead,
   priceChangeOf,
@@ -225,7 +225,7 @@ export function PlanDetailScreen({ route }: { route: { params: { planId: string 
         onBack={() => navigation.goBack()}
         title={detail.name}
       />
-      <FadeScrollView
+      <FootScrollView
         contentContainerStyle={[styles.content, !wide && styles.contentToEdges]}
         style={!wide && styles.toEdges}
       >
@@ -290,7 +290,7 @@ export function PlanDetailScreen({ route }: { route: { params: { planId: string 
             />
           </TabletColumn>
         </View>
-      </FadeScrollView>
+      </FootScrollView>
       <PriceChangedSheet
         busy={busy}
         change={price.change}

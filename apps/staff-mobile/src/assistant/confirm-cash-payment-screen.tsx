@@ -9,7 +9,6 @@ import {
 import {
   boliviaCivilDate,
   BrandToast,
-  FormScrollView,
   invoiceChoiceFrom,
   invoiceDataPayload,
   type InvoiceChoice,
@@ -27,10 +26,10 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { StyleSheet, View } from "react-native";
 
-import { bodyScroll } from "../ui/card-pieces";
 import { BranchCard, useCashBranches } from "../ui/branch-chips";
 import { useStaffFetcher } from "../staff-fetcher";
 import { BackBar } from "../ui/back-bar";
+import { ClippedFormScrollView } from "../ui/foot-column";
 import { CenteredCard } from "./assistant-layout";
 import { useAssistantWorkspace } from "./assistant-workspace";
 import { AssistantApiError, createAssistantApi } from "./assistant-api";
@@ -326,89 +325,85 @@ export function ConfirmCashPaymentScreen({
       {/* E-P02T: the back link spans the screen at the gutter; the form is centred. */}
       <BackBar back="Elige un plan" onBack={() => navigation.goBack()} title="Registrar pago" />
       <CenteredCard maxWidth={520} style={styles.column}>
-        <View style={bodyScroll.clip}>
-          <FormScrollView contentContainerStyle={bodyScroll.content}>
-            <PaymentChargeBlock
-              clientName={clientName}
-              clientPhoto={clientPhoto}
-              pending={!cash && closedLine === null}
-              quote={quote}
-            />
-            {closedLine !== null ? (
-              // 337k (E-P02a, E-P02aT): the summary and one neutral line, no form.
-              <View style={styles.end}>
-                <NoticeRow icon="info" message={closedLine} testID="payment-in-review" />
-              </View>
-            ) : (
-              <>
-                <PaymentMethodOptions
-                  lockedTo={lockedTo}
-                  onSelect={(next) => {
-                    if (submitting || next === method) return;
-                    if (next === "cash") payInCash();
-                    else void showQr(quote.priceCentavos);
-                  }}
-                  selected={method}
-                />
-                {cash ? null : (
-                  <>
-                    <StudioQrCard />
-                    <FrontDeskReceiptCard
-                      onChoose={(source) => void chooseReceipt(source)}
-                      receipt={receipt}
-                      uploading={uploading}
+        <ClippedFormScrollView>
+          <PaymentChargeBlock
+            clientName={clientName}
+            clientPhoto={clientPhoto}
+            pending={!cash && closedLine === null}
+            quote={quote}
+          />
+          {closedLine !== null ? (
+            // 337k (E-P02a, E-P02aT): the summary and one neutral line, no form.
+            <View style={styles.end}>
+              <NoticeRow icon="info" message={closedLine} testID="payment-in-review" />
+            </View>
+          ) : (
+            <>
+              <PaymentMethodOptions
+                lockedTo={lockedTo}
+                onSelect={(next) => {
+                  if (submitting || next === method) return;
+                  if (next === "cash") payInCash();
+                  else void showQr(quote.priceCentavos);
+                }}
+                selected={method}
+              />
+              {cash ? null : (
+                <>
+                  <StudioQrCard />
+                  <FrontDeskReceiptCard
+                    onChoose={(source) => void chooseReceipt(source)}
+                    receipt={receipt}
+                    uploading={uploading}
+                  />
+                </>
+              )}
+              <PaymentStartDays
+                discount={discountDeadline(plan, firstDay)}
+                onSelect={chooseDay}
+                renewalStartsOn={renewalStartsOn}
+                selected={start}
+                today={today}
+              />
+              {/* PAY-007: cash and QR alike (owner, 2026-11-28). */}
+              <InvoiceSwitch onChange={setInvoiceEdit} underDays={hasDays} value={invoice} />
+              <BranchCard
+                label={cash ? "Sucursal donde recibes el efectivo" : "Sucursal de la venta"}
+                onSelect={branches.select}
+                options={branches.options}
+                selectedId={branchId}
+                testIDPrefix="cash-branch"
+              />
+              <PaymentActions
+                amount={amount}
+                branchMissing={branchId === null}
+                closePurchase={
+                  failure === openPurchaseLine ? (
+                    <CloseOpenPurchase
+                      api={api}
+                      clientId={clientId}
+                      onClosed={() => {
+                        setFailure(null);
+                        setPurchaseClosed(true);
+                      }}
+                      onGone={() => setFailure(null)}
+                      onSent={() => setClosedLine(inReviewLine)}
                     />
-                  </>
-                )}
-                <PaymentStartDays
-                  discount={discountDeadline(plan, firstDay)}
-                  onSelect={chooseDay}
-                  renewalStartsOn={renewalStartsOn}
-                  selected={start}
-                  today={today}
-                />
-                {/* PAY-007: cash and QR alike (owner, 2026-11-28). */}
-                <InvoiceSwitch onChange={setInvoiceEdit} underDays={hasDays} value={invoice} />
-                <BranchCard
-                  label={cash ? "Sucursal donde recibes el efectivo" : "Sucursal de la venta"}
-                  onSelect={branches.select}
-                  options={branches.options}
-                  selectedId={branchId}
-                  testIDPrefix="cash-branch"
-                />
-                <PaymentActions
-                  amount={amount}
-                  branchMissing={branchId === null}
-                  closePurchase={
-                    failure === openPurchaseLine ? (
-                      <CloseOpenPurchase
-                        api={api}
-                        clientId={clientId}
-                        onClosed={() => {
-                          setFailure(null);
-                          setPurchaseClosed(true);
-                        }}
-                        onGone={() => setFailure(null)}
-                        onSent={() => setClosedLine(inReviewLine)}
-                      />
-                    ) : null
-                  }
-                  failure={failure}
-                  invoice={invoice}
-                  lockedTo={lockedTo}
-                  method={method}
-                  onConfirm={() =>
-                    void (cash ? confirm(quote.priceCentavos) : sendReceipt(quote.priceCentavos))
-                  }
-                  receipt={
-                    uploading !== null ? "uploading" : receipt === null ? "missing" : "ready"
-                  }
-                  submitting={submitting}
-                />
-              </>
-            )}
-          </FormScrollView>
-        </View>
+                  ) : null
+                }
+                failure={failure}
+                invoice={invoice}
+                lockedTo={lockedTo}
+                method={method}
+                onConfirm={() =>
+                  void (cash ? confirm(quote.priceCentavos) : sendReceipt(quote.priceCentavos))
+                }
+                receipt={uploading !== null ? "uploading" : receipt === null ? "missing" : "ready"}
+                submitting={submitting}
+              />
+            </>
+          )}
+        </ClippedFormScrollView>
       </CenteredCard>
       {purchaseClosed ? (
         <BrandToast

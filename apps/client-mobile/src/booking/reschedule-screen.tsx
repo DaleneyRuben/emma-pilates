@@ -9,7 +9,7 @@ import {
 import {
   ClassList,
   ClassThumb,
-  FadeScrollView,
+  FootScrollView,
   formatStartTime,
   illustrations,
   NoticeRow,
@@ -152,7 +152,7 @@ export function RescheduleScreen({ route }: { route: { params: { booking: Moving
         onBack={() => navigation.goBack()}
         title="Reprogramar clase"
       />
-      <FadeScrollView contentContainerStyle={styles.content}>
+      <FootScrollView contentContainerStyle={styles.content}>
         {/* 06T: the booking on a 300 pt column, today's other classes beside it. */}
         <TabletColumns
           left={
@@ -242,7 +242,7 @@ export function RescheduleScreen({ route }: { route: { params: { booking: Moving
             </View>
           ) : null}
         </TabletColumn>
-      </FadeScrollView>
+      </FootScrollView>
     </Screen>
   );
 }

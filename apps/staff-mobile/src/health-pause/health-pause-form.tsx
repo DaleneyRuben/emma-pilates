@@ -21,7 +21,7 @@ import { StyleSheet, View } from "react-native";
 import { ChangeRow } from "../administrator/salaries/pay-salary-rows";
 import type { HealthPauseDraft, PausedClient } from "../navigation/staff-route-params";
 import { useStaffFetcher } from "../staff-fetcher";
-import { bodyScroll, RowCard } from "../ui/card-pieces";
+import { RowCard } from "../ui/card-pieces";
 import { ClippedFormScrollView } from "../ui/foot-column";
 import { canBookFromLine, pauseRefusal } from "./health-pause-copy";
 import { FirstDaySheet, LastDaySheet } from "./pause-day-sheet";
@@ -94,7 +94,7 @@ export function HealthPauseForm({
   };
 
   return (
-    <ClippedFormScrollView contentContainerStyle={bodyScroll.content}>
+    <ClippedFormScrollView foot="column">
       <RowCard>
         <ChangeRow
           detail={fixedFirstDay ? "Lo cambia la administradora" : undefined}
