@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { createPrismaSchedulePauses } from '../../src/booking/administration/prisma-schedule-pauses';
+import { createFounderMembershipJob } from '../../src/booking/payments/founder-membership-job';
 import { createFreezeReads } from '../../src/booking/payments/prisma-freeze-reads';
 import { createPrismaSessionMaterializer } from '../../src/booking/sessions/prisma-session-materializer';
 import { moveSalesToOpening } from '../../src/booking/studio-settings/move-sales-to-opening';
@@ -9,6 +10,7 @@ import {
   type CloseDaysWorld,
 } from './close-days-test-support';
 import { at, day, today } from './health-pause-test-support';
+import { plan as eightClasses } from './payment-lifecycle-test-support';
 
 // What the independent review found (2026-12-23).
 describe('closed days with a pause, a next plan and a new opening', () => {
@@ -188,5 +190,43 @@ describe('closed days with a pause, a next plan and a new opening', () => {
         FROM booking.subscriptions
        WHERE client_id = ${reviewer.clientId}::uuid`;
     expect(plans.starts).toEqual(['2026-10-12', '2026-11-01']);
+  });
+
+  it('keeps the discount of a next plan paid in advance that two closures moved', async () => {
+    const client = await world.newClient('Fundadora con próximo plan');
+    await world.sell(client.clientId, '2026-08-24', '2026-09-22');
+    const { id } = await world.prisma.founderMembership.create({
+      data: {
+        clientId: client.clientId,
+        number: 901,
+        status: 'ACTIVE',
+        since: at('2026-08-24'),
+      },
+    });
+    // The 28th day after her end, the last one she may choose.
+    await world.commands(today).recordCashPayment(
+      {
+        clientId: client.clientId,
+        planId: eightClasses.id,
+        branchId: world.branchId,
+        startsOn: '2026-10-20',
+      },
+      world.assistant,
+      randomUUID(),
+    );
+    await world.close('2026-10-21', '2026-10-21');
+    await world.close('2026-09-22', '2026-09-22');
+    expect((await world.termsOf(client.clientId))[1]).toMatch(/^2026-10-22 → /);
+
+    await createFounderMembershipJob(world.prisma, () =>
+      at('2026-09-22'),
+    ).execute();
+
+    await expect(
+      world.prisma.founderMembership.findUniqueOrThrow({
+        where: { id },
+        select: { status: true },
+      }),
+    ).resolves.toEqual({ status: 'ACTIVE' });
   });
 });

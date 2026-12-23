@@ -49,6 +49,22 @@ describe('founder gap for a Plan bought in advance', () => {
     ).toEqual({ lose: true, reason: 'gap' });
   });
 
+  // booking ADR-0024: a closed day may push the next Plan over another one.
+  it('counts the window without the days the studio closed', () => {
+    const closedDays = new Set([civil('2026-12-20').getTime()]);
+    const loses = (nextStart: string) =>
+      decideFounderGap({
+        today: civil('2026-12-20'),
+        rules: { ...rules, closedDays },
+        membership,
+        latestRealEnd: end,
+        nextStart: civil(nextStart),
+        nextSoldOn: civil('2026-11-06'),
+      }).lose;
+    expect(loses('2027-01-03')).toBe(false);
+    expect(loses('2027-01-04')).toBe(true);
+  });
+
   it('loses it when the next Plan was sold after the real end', () => {
     expect(
       decideFounderGap({
