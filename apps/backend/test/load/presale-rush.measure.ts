@@ -12,9 +12,12 @@ import {
 } from '../database/payment-lifecycle-test-support';
 import { startSlowDatabase } from './slow-database';
 
-// Not a test of the suite: run it by hand to measure the presale's rush.
-//   pnpm --filter @pilates/backend measure:presale
+// Not a test of the suite: run it by hand to measure the presale's rush, one
+// part per terminal to have both in under a minute.
+//   pnpm --filter @pilates/backend measure:presale -t purchases
+//   pnpm --filter @pilates/backend measure:presale -t receipts
 const buyers = Number(process.env.RUSH_BUYERS ?? 40);
+const receipts = Number(process.env.RUSH_RECEIPTS ?? 20);
 const perWave = Number(process.env.RUSH_PER_WAVE ?? 5);
 const waveMilliseconds = Number(process.env.RUSH_WAVE_MS ?? 2_000);
 const roundTrip = Number(process.env.RUSH_ROUND_TRIP_MS ?? 40);
@@ -77,30 +80,43 @@ describe('the presale rush', () => {
     await world?.stop();
   });
 
-  it('measures purchases, receipts and confirmations', async () => {
-    const commands = createPrismaPaymentCommands(prisma, { now: () => now });
-    const clients = await Promise.all(
-      Array.from({ length: buyers }, (_, n) => world.newClient(`Compra ${n}`)),
+  const slowCommands = () =>
+    createPrismaPaymentCommands(prisma, { now: () => now });
+
+  const newBuyers = (count: number) =>
+    Promise.all(
+      Array.from({ length: count }, (_, n) => world.newClient(`Compra ${n}`)),
     );
-    const intents = new Map<string, string>();
+
+  it('measures purchases', async () => {
+    const commands = slowCommands();
 
     report(
       'purchase',
-      await inWaves(clients, async (client) => {
-        const intent = await commands.createPurchaseIntent(
+      await inWaves(await newBuyers(buyers), (client) =>
+        commands.createPurchaseIntent(
           { planId: plan.id },
           client,
           randomUUID(),
-        );
-        intents.set(client.clientId, intent.id);
-      }),
+        ),
+      ),
     );
     const places = await world.prisma.founderMembership.count({
       where: { deletedAt: null, status: { in: ['ACTIVE', 'RESERVED'] } },
     });
     process.stdout.write(`founder places taken: ${places}\n`);
+  }, 600_000);
 
-    const bought = clients.filter((c) => intents.has(c.clientId)).slice(0, 20);
+  it('measures receipts and confirmations', async () => {
+    const commands = slowCommands();
+    const bought = await newBuyers(receipts);
+    const intents = new Map<string, string>();
+    for (const client of bought) {
+      const intent = await world
+        .commands()
+        .createPurchaseIntent({ planId: plan.id }, client, randomUUID());
+      intents.set(client.clientId, intent.id);
+    }
     const payments: string[] = [];
     report(
       'receipts sent at once',
