@@ -32,9 +32,9 @@ import { PasswordInput } from "../../components/ui/password-input";
 
 const changePasswordSchema = withMatchingConfirmation(
   z.object({
-    currentPassword: z.string().min(1),
+    currentPassword: z.string().min(1, "Escribe tu contraseña."),
     newPassword: newPasswordField,
-    confirmPassword: z.string().min(1),
+    confirmPassword: z.string().min(1, "Escribe tu contraseña."),
   }),
 );
 
