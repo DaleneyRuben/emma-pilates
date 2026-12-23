@@ -20,9 +20,11 @@ export const createRenewalRemindersJob = (
   );
   return {
     execute: async (): Promise<{ reminded: number }> => {
-      const { sent } = await classesRanOut.execute();
+      // One Client's notice that fails is reported once the others are sent.
+      const [first] = await Promise.allSettled([classesRanOut.execute()]);
       const { reminded } = await expiring.execute();
-      return { reminded: sent + reminded };
+      if (first.status === 'rejected') throw first.reason;
+      return { reminded: first.value.sent + reminded };
     },
   };
 };
