@@ -116,7 +116,6 @@ import { auditCashFounderGrant } from './founder-grant-audit';
 import {
   holdFounderPlace,
   releaseFounderReservationOf,
-  repointFounderReservation,
 } from './founder-reservation';
 import {
   collectOwedInviteReward,
@@ -866,10 +865,16 @@ export function createPrismaPaymentCommands(
             where: { id: intent.id },
             data: { state: PurchaseIntentState.SUBMITTED, submittedAt: now },
           });
-          await repointFounderReservation(transaction, {
-            clientId,
-            purchaseIntentId: intent.id,
-            paymentId: payment.id,
+          // Only the place this purchase reserved: one the desk's QR holds
+          // is not hers yet.
+          await transaction.founderMembership.updateMany({
+            where: {
+              clientId,
+              purchaseIntentId: intent.id,
+              status: 'RESERVED',
+              deletedAt: null,
+            },
+            data: { paymentId: payment.id },
           });
           await notifyPaymentSubmitted(transaction, recordNotification, {
             paymentId: payment.id,

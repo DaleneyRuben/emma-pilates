@@ -3,6 +3,7 @@ import { lookUpInviteCode } from '../../src/booking/acquisition/invite-code-look
 import { readInactiveInvite } from '../../src/booking/client/prisma-inactive-invite';
 import { openGuestPassForVerifiedClient } from '../../src/booking/payments/open-verified-guest-pass';
 import { createWaitingGuestPassJob } from '../../src/booking/payments/open-waiting-guest-passes';
+import { createPurchaseIntentExpiryJob } from '../../src/booking/payments/purchase-intent-expiry-job';
 import { createPrismaVoidPayment } from '../../src/booking/payments/prisma-void-payment';
 import { auditActorOf } from '../../src/system-identity/authentication/audit-actor';
 import {
@@ -189,6 +190,91 @@ describe('an invitation by a host whose paid Plan starts later', () => {
     await expect(work(opening)).resolves.toEqual({ opened: 1 });
     await buy(ana.clientId, at('2026-10-08'), '2026-10-08');
     await expect(prizes(renata.clientId)).resolves.toBe(1);
+  });
+
+  it('waits while the friend has a purchase to pay or to review', async () => {
+    const renata = await host();
+    const ana = await friend(renata.clientId);
+    await world
+      .commands(at('2026-10-04'))
+      .createPurchaseIntent({ planId: plan.id }, ana, randomUUID());
+
+    await expect(work(opening)).resolves.toEqual({ opened: 0 });
+    // Nobody paid it: a day later it is over, and her class opens.
+    await createPurchaseIntentExpiryJob(
+      world.prisma,
+      () => at('2026-10-06'),
+      () => Promise.resolve(),
+    ).execute();
+    await expect(work('2026-10-06')).resolves.toEqual({ opened: 1 });
+  });
+
+  it('follows the first day of the host’s Plan when it moves', async () => {
+    const renata = await host();
+    const ana = await friend(renata.clientId);
+    await world.prisma.subscription.updateMany({
+      where: { clientId: renata.clientId },
+      data: {
+        startsOn: new Date('2026-10-19'),
+        endsOn: new Date('2026-11-17'),
+      },
+    });
+
+    await expect(work(opening)).resolves.toEqual({ opened: 0 });
+    await expect(work('2026-10-19')).resolves.toEqual({ opened: 1 });
+    await expect(passOf(ana.clientId)).resolves.toMatchObject({
+      courtesySubscription: { startsOn: new Date('2026-10-19') },
+    });
+  });
+
+  it('gives no second class for a friend whose sale was voided after the first was used', async () => {
+    const renata = await host();
+    const ana = await friend(renata.clientId);
+    const first = await buy(ana.clientId, at('2026-09-24'));
+    const spent = await world.prisma.allowanceAdjustment.findFirstOrThrow({
+      where: { clientId: renata.clientId, reason: 'INVITE_CONVERTED' },
+    });
+    await world.prisma.allowanceAdjustment.create({
+      data: {
+        subscriptionId: spent.subscriptionId,
+        clientId: renata.clientId,
+        classes: -1,
+        reason: 'CONSUMPTION',
+        authorAccountId: renata.accountId,
+        createdAt: at('2026-09-24'),
+      },
+    });
+    await voidSale(first.id, at('2026-09-25'));
+    await work(opening);
+    await buy(ana.clientId, at('2026-10-08'), '2026-10-08');
+
+    await expect(prizes(renata.clientId)).resolves.toBe(1);
+  });
+
+  it('takes back the class of the friend whose sale is voided, not of another', async () => {
+    const renata = await host();
+    const elena = await friend(renata.clientId, '2026-10-01');
+    const ana = await friend(renata.clientId, '2026-09-22');
+    await buy(ana.clientId, at('2026-09-24'));
+    await work(opening);
+    const second = await buy(elena.clientId, at('2026-10-06'), '2026-10-06');
+    // Ana's, without a pass, is the latest on that Plan.
+    await world.prisma.allowanceAdjustment.updateMany({
+      where: {
+        clientId: renata.clientId,
+        reason: 'INVITE_CONVERTED',
+        createdAt: at('2026-09-24'),
+      },
+      data: { createdAt: at('2026-10-07') },
+    });
+    await voidSale(second.id, at('2026-10-08'));
+
+    const { referrals } = await world.commands().readReferrals(renata);
+    const statusOf = (clientId: string) =>
+      referrals.find(({ referredClientId }) => referredClientId === clientId)
+        ?.invitationStatus;
+    expect(statusOf(ana.clientId)).toBe('bought');
+    expect(statusOf(elena.clientId)).toBe('registered');
   });
 
   it('gives the host one class for each friend, also when she buys twice', async () => {

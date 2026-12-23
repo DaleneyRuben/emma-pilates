@@ -341,6 +341,25 @@ export const claimFounderPlace = async (
   return { founder: true, number: created.number };
 };
 
+// A place the desk's QR still holds belongs to no sale: a single class bought
+// meanwhile must not turn it into hers for good.
+const isReservedFor = async (
+  transaction: Transaction,
+  held: { paymentId: string | null; purchaseIntentId: string | null },
+  paymentId: string,
+): Promise<boolean> => {
+  if (held.paymentId === paymentId) return true;
+  const sale = await transaction.payment.findUniqueOrThrow({
+    where: { id: paymentId },
+    select: { purchaseIntentId: true, discountReason: true },
+  });
+  return (
+    sale.discountReason === 'founder' ||
+    (held.purchaseIntentId !== null &&
+      held.purchaseIntentId === sale.purchaseIntentId)
+  );
+};
+
 // Confirmation of a transfer flips the reservation; its transaction locked
 // the places first. A cash sale already activated it while pricing.
 export const confirmFounderPlace = async (
@@ -349,13 +368,20 @@ export const confirmFounderPlace = async (
 ): Promise<void> => {
   const held = await transaction.founderMembership.findFirst({
     where: { clientId: input.clientId, deletedAt: null },
-    select: { id: true, status: true, number: true },
+    select: {
+      id: true,
+      status: true,
+      number: true,
+      paymentId: true,
+      purchaseIntentId: true,
+    },
   });
   if (held === null) {
     await reclaimMissingFounderPlace(transaction, input);
     return;
   }
   if (held.status !== FounderMembershipStatus.RESERVED) return;
+  if (!(await isReservedFor(transaction, held, input.paymentId))) return;
   await transaction.founderMembership.update({
     where: { id: held.id },
     data: {

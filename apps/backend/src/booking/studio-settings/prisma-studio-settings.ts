@@ -1,8 +1,10 @@
-import { retrySerializable } from '../../database/retry-serializable';
+import { randomUUID } from 'node:crypto';
 import type { Prisma, PrismaClient } from '../../generated/prisma/client';
 import type { AuthenticatedPrincipal } from '../../system-identity/authentication/resolve-authenticated-principal';
 import { recordAdministratorAudit } from '../administration/administration-audit';
 import { requireOperations } from '../administration/administration-errors';
+import { createSaleTransaction } from '../payments/sale-transactions';
+import { moveSalesToOpening } from './move-sales-to-opening';
 import {
   updateStudioSettings,
   type EditableStudioSettings,
@@ -113,11 +115,10 @@ export const readCancellationWindowMinutes = async (
 ): Promise<number> =>
   (await readCurrentStudioSettings(client)).cancellationWindowMinutes;
 
-const serializable = { isolationLevel: 'Serializable' } as const;
-
 export const createPrismaStudioSettings = (
   prisma: PrismaClient,
   dependencies: { now: () => Date },
+  inSaleTransaction = createSaleTransaction(prisma),
 ) => ({
   read: async (
     principal: AuthenticatedPrincipal,
@@ -137,39 +138,48 @@ export const createPrismaStudioSettings = (
     command: { expectedVersion: number; values: EditableStudioSettings },
     principal: AuthenticatedPrincipal,
   ): Promise<StudioSettingsView> =>
-    retrySerializable(() =>
-      prisma.$transaction(async (transaction) => {
-        let saved: VersionRow | null = null;
-        await updateStudioSettings(command, {
-          principal,
-          loadCurrent: () => readCurrentStudioSettings(transaction),
-          saveVersion: async (next, changes, actor) => {
-            const occurredAt = dependencies.now();
-            saved = await transaction.studioSettingsVersion.create({
-              data: {
-                ...next,
-                openingDate:
-                  next.openingDate === null
-                    ? null
-                    : new Date(`${next.openingDate}T00:00:00.000Z`),
-                createdByAccountId: actor.accountId,
-                createdAt: occurredAt,
-              },
-              select: versionSelect,
-            });
-            await recordAdministratorAudit(transaction, actor, {
-              actionCode: 'studio_settings.updated',
-              targetType: 'studio_settings',
-              targetId: saved.id,
-              metadata: { ...changes, version: next.version },
-              occurredAt,
-            });
-            return next;
-          },
-        });
-        return toView(saved ?? (await currentRow(transaction)));
-      }, serializable),
-    ),
+    // As a sale (ADR-0117): it may move many of them.
+    inSaleTransaction(async (transaction) => {
+      let saved: VersionRow | null = null;
+      await updateStudioSettings(command, {
+        principal,
+        loadCurrent: () => readCurrentStudioSettings(transaction),
+        saveVersion: async (next, changes, actor) => {
+          const occurredAt = dependencies.now();
+          const id = randomUUID();
+          await moveSalesToOpening(transaction, {
+            previousOpening: (await readCurrentStudioSettings(transaction))
+              .openingDate,
+            openingDate: next.openingDate,
+            actor,
+            now: occurredAt,
+            correlationId: id,
+          });
+          saved = await transaction.studioSettingsVersion.create({
+            data: {
+              ...next,
+              id,
+              openingDate:
+                next.openingDate === null
+                  ? null
+                  : new Date(`${next.openingDate}T00:00:00.000Z`),
+              createdByAccountId: actor.accountId,
+              createdAt: occurredAt,
+            },
+            select: versionSelect,
+          });
+          await recordAdministratorAudit(transaction, actor, {
+            actionCode: 'studio_settings.updated',
+            targetType: 'studio_settings',
+            targetId: saved.id,
+            metadata: { ...changes, version: next.version },
+            occurredAt,
+          });
+          return next;
+        },
+      });
+      return toView(saved ?? (await currentRow(transaction)));
+    }),
 
   rules: async (): Promise<StudioRules> => {
     const [settings, cheapest] = await Promise.all([
