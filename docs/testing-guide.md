@@ -15824,3 +15824,15 @@ D. **The link changes later.** Change it in the web and open the same notice aga
 E. **The app on 1.6.0.** The notice shows its text with a bell and no button, and touching it only marks it read.
 
 Specs: `google-review.spec.ts`, `google-review.integration-spec.ts`, `google-review.spec.tsx`, `branch-contact.spec.ts`, `branch-contact.spec.tsx`, `notification-catalog.spec.ts`, `notification-topic.spec.ts`.
+
+## Test 273: close the studio some days, in the admin web (idea 8, owner approved 2026-12-23)
+
+Sign in to the admin web as the fixture Administrator, with classes in the next 30 days and one Client whose phone gets no notices.
+
+1. Horario → **Cerrar días**. The panel names the Branch. On a phone it is a screen of its own with «‹ Horario».
+2. Choose «Desde»: «Hasta» takes the same day. A day before today, or more than 30 days ahead, is refused under its field.
+3. Choose «Bloqueos»: «Días para los planes» starts on «Sumar N días». «Feriado» starts on «No sumar», and so does any reason while another Branch stays open those days. Your own choice stays when you change the reason.
+4. Choose «Otro motivo»: «Escribe el motivo» is required, 1 to 40 letters, and its help repeats «Las clientas leerán «Por …»».
+5. «Qué va a pasar» counts the classes, the plans, the evaluations and the notice. The button waits for the count, and stays off when those days have nothing to change.
+6. **Cerrar N días**: the panel becomes «Cerramos del … al …» with what was done, and the Clients to write to. **WhatsApp** opens the chat with the message written; «Celular incompleto» has no button. **Listo** goes back to Horario, with the classes cancelled.
+7. Close the same days again: «Esos días ya están cerrados.»
