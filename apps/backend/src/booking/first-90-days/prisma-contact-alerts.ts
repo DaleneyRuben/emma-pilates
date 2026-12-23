@@ -10,6 +10,7 @@ import {
   ContactAlertReason as PrismaContactAlertReason,
 } from '../../generated/prisma/enums';
 import { clientPhotoOf } from '../client/client-photo-of';
+import { netAllowanceClasses } from '../commands/net-allowance';
 import type { LastContact } from './client-contact';
 import type { ContactAlertReason } from './first-90-days-alerts';
 import type { OpenContactAlert } from './list-contact-alerts';
@@ -29,6 +30,33 @@ const pausedOn = (day: Date) => ({
   startsOn: { lte: day },
   endsOn: { gte: day },
 });
+
+/** By Client, over every Plan that has not ended, one paid ahead included. */
+const classesLeftOf = async (
+  prisma: PrismaClient,
+  clientId: { in: string[] },
+  today: Date,
+): Promise<Map<string, number>> => {
+  const plans = await prisma.subscription.findMany({
+    where: { ...coveredPlan(prisma), clientId, endsOn: { gte: today } },
+    select: {
+      clientId: true,
+      remainingClassAllowance: true,
+      allowanceAdjustments: {
+        where: { deletedAt: null },
+        select: { classes: true },
+      },
+    },
+  });
+  const left = new Map<string, number>();
+  for (const plan of plans) {
+    const classes =
+      plan.remainingClassAllowance +
+      Math.max(0, netAllowanceClasses(plan.allowanceAdjustments));
+    left.set(plan.clientId, (left.get(plan.clientId) ?? 0) + classes);
+  }
+  return left;
+};
 
 export const createPrismaContactAlerts = (
   prisma: PrismaClient,
@@ -97,14 +125,15 @@ export const createPrismaContactAlerts = (
         },
       })
       .then(async (rows) => {
-        const ends = await prisma.subscription.groupBy({
-          by: ['clientId'],
-          where: {
-            ...realPlanWhere,
-            clientId: { in: [...new Set(rows.map((row) => row.clientId))] },
-          },
-          _max: { endsOn: true },
-        });
+        const clientId = { in: [...new Set(rows.map((row) => row.clientId))] };
+        const [ends, classesLeft] = await Promise.all([
+          prisma.subscription.groupBy({
+            by: ['clientId'],
+            where: { ...realPlanWhere, clientId },
+            _max: { endsOn: true },
+          }),
+          classesLeftOf(prisma, clientId, boliviaDate(now())),
+        ]);
         const planEndsOn = new Map(
           ends.map((row) => [row.clientId, row._max.endsOn]),
         );
@@ -119,6 +148,7 @@ export const createPrismaContactAlerts = (
               phone: row.client.phone,
               startedOn,
               planEndsOn: planEndsOn.get(row.clientId) ?? null,
+              classesLeft: classesLeft.get(row.clientId) ?? 0,
               reason: reasonNames[row.reason],
               openedAt: row.openedAt,
               bookedAt: row.client.bookings.map((booking) => booking.createdAt),

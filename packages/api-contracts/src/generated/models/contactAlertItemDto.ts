@@ -25,6 +25,11 @@ export interface ContactAlertItemDto {
    * @nullable
    */
   planEndsOn?: string | null;
+  /**
+   * Classes she can still book, extra ones too: with none, the message is about renewing. Older builds ignore it.
+   * @minimum 0
+   */
+  classesLeft?: number;
   /** Her first-90-days reasons; empty when only a plan reason lists her */
   reasons: ContactAlertItemDtoReasonsItem[];
   /** Her plan reasons (staff usability 4.1). Older builds ignore them */

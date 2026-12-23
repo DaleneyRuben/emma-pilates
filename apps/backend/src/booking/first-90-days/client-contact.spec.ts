@@ -12,6 +12,7 @@ const alert: OpenContactAlert = {
   phone: '+591 70011005',
   startedOn: new Date('2026-10-01T00:00:00.000Z'),
   planEndsOn: null,
+  classesLeft: 3,
   reason: 'no_booking_7_days',
   openedAt,
   bookedAt: [],

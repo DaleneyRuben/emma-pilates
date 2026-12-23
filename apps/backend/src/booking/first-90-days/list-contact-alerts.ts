@@ -15,6 +15,8 @@ export type OpenContactAlert = {
   startedOn: Date;
   // End Date of her latest real Plan, for the plan reasons' copy.
   planEndsOn: Date | null;
+  /** Classes she can still book on what has not ended, extra ones too. */
+  classesLeft: number;
   reason: ContactAlertReason;
   openedAt: Date;
   bookedAt: Date[];
@@ -27,6 +29,7 @@ export type ContactAlertItem = {
   phone: string | null;
   startedOn: Date;
   planEndsOn: Date | null;
+  classesLeft: number;
   reasons: ContactAlertReason[];
 };
 
@@ -74,6 +77,7 @@ export const visibleContactAlerts = (
           phone: first.phone,
           startedOn: first.startedOn,
           planEndsOn: first.planEndsOn,
+          classesLeft: first.classesLeft,
           reasons: sorted.map((alert) => alert.reason),
           oldestOpenedAt: first.openedAt,
         },
@@ -90,6 +94,7 @@ export const visibleContactAlerts = (
       phone: item.phone,
       startedOn: item.startedOn,
       planEndsOn: item.planEndsOn,
+      classesLeft: item.classesLeft,
       reasons: item.reasons,
     }));
 };

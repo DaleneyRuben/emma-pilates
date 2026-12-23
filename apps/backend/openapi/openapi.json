@@ -22105,6 +22105,11 @@
             "nullable": true,
             "description": "End Date of her latest real Plan, for «Su plan vence…» (staff usability 4.1). Older builds ignore it."
           },
+          "classesLeft": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Classes she can still book, extra ones too: with none, the message is about renewing. Older builds ignore it."
+          },
           "reasons": {
             "type": "array",
             "description": "Her first-90-days reasons; empty when only a plan reason lists her",
