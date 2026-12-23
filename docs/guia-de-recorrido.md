@@ -1355,7 +1355,7 @@ verlos, deja la semana creada y espera, o acepta leerlos al día siguiente.
   si después se confirma, igual respeta el precio de fundadora que pagó.
 - Una cuenta que nunca activó el correo se retira a los 30 días. Un registro
   de clienta sin confirmar se retira a los 7 días.
-- Los recordatorios de una clase salen 24 horas antes y 2 horas antes. El
+- Los recordatorios de una clase salen 24 horas antes y 3 horas antes, después de revisar el mínimo. El
   recordatorio del plan sale cuando la fecha de fin está cerca. Hace falta
   que el teléfono tenga permiso de avisos. En Expo Go los avisos push no
   llegan. Llegan en un build de desarrollo o en la app de la tienda.

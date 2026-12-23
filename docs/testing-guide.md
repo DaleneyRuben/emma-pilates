@@ -6899,7 +6899,7 @@ for an automated pass.
 The worker's `class_reminders` sweep runs once at start and then every
 minute, beside the Evaluation reminders (`apps/backend/src/worker.ts`). A
 booked Client gets one inbox entry and one push 24 hours before her
-Session, and another 2 hours before. Restarting the worker in between
+Session, and another 3 hours before. Restarting the worker in between
 does not send either one twice: the key is the Booking plus the kind
 (`class-reminder-day:{bookingId}`, `class-reminder-hour:{bookingId}`).
 
@@ -6918,7 +6918,9 @@ build (Test 46).
    when it is already that day, with the Bolivia clock time. If it is her
    first class and it is tomorrow, she reads the text of Test 268 M instead. Restart the
    worker: the inbox still has one entry.
-2. **2 hours before.** Move the same Session to 90 minutes from now. The
+2. **3 hours before.** Move the same Session to 150 minutes from now. The
+   worker first runs the minimum check; the reminder goes out within a minute
+   of it, and never for a class that check cancels. The
    inbox gains «Hoy tienes {clase} a las {hora}.» A second restart adds
    nothing. A Booking made inside the last 24 hours gets only this one,
    never «Mañana».
