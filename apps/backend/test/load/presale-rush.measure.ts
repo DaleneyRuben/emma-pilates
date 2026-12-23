@@ -21,7 +21,8 @@ const receipts = Number(process.env.RUSH_RECEIPTS ?? 20);
 const perWave = Number(process.env.RUSH_PER_WAVE ?? 5);
 const waveMilliseconds = Number(process.env.RUSH_WAVE_MS ?? 2_000);
 const roundTrip = Number(process.env.RUSH_ROUND_TRIP_MS ?? 40);
-const connections = Number(process.env.RUSH_CONNECTIONS ?? 4);
+// DATABASE_POOL_MAX is 4 in production and pg-boss keeps one (connectionBudget).
+const connections = Number(process.env.RUSH_CONNECTIONS ?? 3);
 
 type Outcome = { milliseconds: number; result: string };
 

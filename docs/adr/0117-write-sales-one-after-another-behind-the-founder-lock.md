@@ -16,7 +16,7 @@ Three things added up:
   - PostgreSQL takes no snapshot for `LOCK TABLE`, so whoever waited reads what the previous sale left.
   - The mode conflicts with itself and not with ordinary reads or writes.
   - It covers purchase intents, receipts, confirmations, rejections and front-desk sales, with or without a founder place.
-- **A sale waits for its turn before it takes a connection.** At most two sales of one process are in a transaction: one works and the next waits for the lock. After 10 seconds a sale goes ahead without a turn.
+- **A sale waits for its turn before it takes a connection.** At most two sales of one process are in a transaction: one works and the next waits for the lock. When no turn has passed for 10 seconds, the next sale goes ahead without waiting for the stuck one, one at a time.
   - Turns only save connections. A second API instance or a sale without a turn is still correct, because the lock and Serializable decide.
 - **A sale is tried up to 20 times**, as racing Bookings are. Joining a Waitlist now is too.
 - **A sale reads in fewer round trips.** The buyer's row, Subscriptions, open purchase and founder place come in one query (`lockBuyer`), and the settings and founder count in another (`readSaleRules`).
@@ -29,6 +29,7 @@ Three things added up:
 
 ## Consequences
 
-- In the same measurement no purchase fails, the median is 1.3 seconds, the slowest 2.6, and exactly 40 founder places are sold.
+- In the same measurement, with the 3 connections the API really has for sales (pg-boss keeps the fourth), no purchase fails, the median is 1.3 seconds, the slowest 2.2, and exactly 40 founder places are sold.
+- Eighty purchases sent in the same instant all succeed too; the last one waits about 27 seconds.
 - Sales no longer run in parallel. Twenty receipts sent in the same instant all succeed, but the last one waits about 19 seconds.
 - A new command that writes a sale must use `createSaleTransaction`. Nothing slow may run inside it.
