@@ -268,7 +268,7 @@ const loadSales = async (
   );
   // A closure may have taken over days this pause had moved the sale, so what
   // it goes back is what it follows today. It was sold for no earlier day,
-  // and it never lands inside a plan that still has classes.
+  // and it never lands inside one of her plans.
   const withClosures = (sale: SaleKey, soldFor: Date, start: Date): Date => {
     const back = addOpenDaysToStart(start, -followed(saleId(sale)), closed);
     return [

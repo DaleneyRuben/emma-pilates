@@ -16,6 +16,7 @@ import {
 import type { HealthPauseSale } from '../health-pause/plan-health-pause';
 import { closePlans, daysToGive, type ClosedPlans } from './close-plans';
 import { daysOf, type CivilRange, type ClosedDays } from './closed-days';
+import { movePlans } from './move-plans';
 import { readClosedDays } from './read-closed-days';
 
 type Transaction = Prisma.TransactionClient;
@@ -176,16 +177,6 @@ export const writeClosureOfPlans = async (
     }
   }
   const plans = clients.flatMap((client) => client.plans);
-  const civil = (day: Date) => day.toISOString().slice(0, 10);
-  // In one statement: a row at a time would hold the sales for too long.
-  await transaction.$executeRaw`
-    UPDATE booking.subscriptions AS s
-       SET starts_on = moved.starts_on, ends_on = moved.ends_on,
-           updated_at = ${now}
-      FROM unnest(${plans.map(({ id }) => id)}::uuid[],
-                  ${plans.map(({ startsOn }) => civil(startsOn))}::date[],
-                  ${plans.map(({ endsOn }) => civil(endsOn))}::date[])
-        AS moved (id, starts_on, ends_on)
-     WHERE s.id = moved.id`;
+  await movePlans(transaction, plans, now);
   await transaction.studioClosureMove.createMany({ data: moves });
 };

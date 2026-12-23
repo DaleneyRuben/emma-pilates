@@ -1,15 +1,11 @@
 import type { Prisma } from '../../generated/prisma/client';
-import {
-  PaymentMethod,
-  PaymentState,
-  SubscriptionState,
-} from '../../generated/prisma/enums';
 import { addCivilDays } from '../../time/bolivia-time';
 import {
   endAfterOpenDays,
   openDaysIn,
   type ClosedDays,
 } from '../studio-closures/closed-days';
+import { movePlans } from '../studio-closures/move-plans';
 import type { SoldBefore, StartMove } from './opening-date-moves';
 
 const latest = (one: Date, other: Date): Date => (one > other ? one : other);
@@ -25,42 +21,37 @@ export const moveSoldPlansWithClosures = async (
   closed: ClosedDays,
 ): Promise<StartMove[]> => {
   const { openingDate, notStartedAfter } = input;
-  const live = {
-    state: SubscriptionState.ACTIVE,
-    endedByVoid: false,
-  } as const;
-  const soldBefore = {
-    ...live,
-    startsOn: { gt: notStartedAfter, lt: openingDate },
-    payment: {
-      state: PaymentState.CONFIRMED,
-      method: { not: PaymentMethod.COURTESY },
-    },
-  };
-  const sold = await transaction.subscription.findMany({
-    where: soldBefore,
-    orderBy: [{ startsOn: 'asc' }, { id: 'asc' }],
-    select: { id: true, clientId: true, startsOn: true, endsOn: true },
-  });
-  const soldIds = new Set(sold.map(({ id }) => id));
-  const next = await transaction.subscription.findMany({
-    where: {
-      ...live,
-      clientId: { in: [...new Set(sold.map(({ clientId }) => clientId))] },
-      id: { notIn: [...soldIds] },
-      startsOn: { gt: notStartedAfter },
-    },
-    orderBy: [{ startsOn: 'asc' }, { id: 'asc' }],
-    select: { id: true, clientId: true, startsOn: true, endsOn: true },
-  });
+  // In SQL, as without closures: the store-review wall hides Plans from a
+  // Prisma read, and theirs start with the studio too.
+  const plans = await transaction.$queryRaw<
+    (Pick<StartMove, 'id' | 'clientId' | 'startsOn'> & {
+      endsOn: Date;
+      sold: boolean;
+    })[]
+  >`
+    WITH ahead AS (
+      SELECT s.id, s.client_id, s.starts_on, s.ends_on,
+             coalesce(p.state = 'confirmed' AND p.method <> 'courtesy', false)
+               AND s.starts_on < ${openingDate}::date AS sold
+        FROM booking.subscriptions AS s
+        LEFT JOIN booking.payments AS p ON p.id = s.payment_id
+       WHERE s.state = 'active' AND NOT s.ended_by_void
+         AND s.starts_on > ${notStartedAfter}::date
+    )
+    SELECT id, client_id AS "clientId", starts_on AS "startsOn",
+           ends_on AS "endsOn", sold
+      FROM ahead
+     WHERE client_id IN (SELECT client_id FROM ahead WHERE sold)
+     ORDER BY sold DESC, starts_on, id`;
   const lastEnds = new Map<string, { before: Date; after: Date }>();
   const moves: StartMove[] = [];
-  for (const plan of [...sold, ...next]) {
-    const { id, clientId, startsOn: previousStartsOn } = plan;
+  const planDays: { id: string; startsOn: Date; endsOn: Date }[] = [];
+  for (const plan of plans) {
+    const { id, clientId, sold, startsOn: previousStartsOn } = plan;
     const last = lastEnds.get(clientId);
     // A free access she already had running beside them is not in the way.
-    if (!soldIds.has(id) && previousStartsOn <= last!.before) continue;
-    const startsOn = soldIds.has(id)
+    if (!sold && previousStartsOn <= last!.before) continue;
+    const startsOn = sold
       ? last === undefined
         ? openingDate
         : addCivilDays(last.after, 1)
@@ -74,10 +65,7 @@ export const moveSoldPlansWithClosures = async (
       : plan.endsOn;
     lastEnds.set(clientId, { before: plan.endsOn, after: endsOn });
     if (!moved) continue;
-    await transaction.subscription.update({
-      where: { id },
-      data: { startsOn, endsOn },
-    });
+    planDays.push({ id, startsOn, endsOn });
     moves.push({
       target: 'subscription',
       id,
@@ -86,5 +74,6 @@ export const moveSoldPlansWithClosures = async (
       startsOn,
     });
   }
+  await movePlans(transaction, planDays, input.now);
   return moves;
 };
