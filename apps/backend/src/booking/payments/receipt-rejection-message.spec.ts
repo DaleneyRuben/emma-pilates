@@ -8,6 +8,8 @@ describe('receiptRejectionMessage', () => {
     ['¡No se lee!', '¡No se lee!'],
     ['No se lee…', 'No se lee…'],
     ['No se lee  ', 'No se lee.'],
+    ['No se lee (está borroso.)', 'No se lee (está borroso.)'],
+    ['Dice «otro monto»', 'Dice «otro monto».'],
   ])('closes the reason «%s» once', (reason, sentence) => {
     expect(
       receiptRejectionMessage(reason, 'Sube uno nuevo para activar tu plan.'),
