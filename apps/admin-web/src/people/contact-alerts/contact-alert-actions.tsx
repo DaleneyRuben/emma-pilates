@@ -1,7 +1,6 @@
 import type { ContactAlertItemDto } from "@pilates/api-contracts";
 import { Check, MessageSquare } from "../../components/ui/icons";
 import { Button } from "../../components/ui/button";
-import { isCompletePhone } from "../../lib/complete-phone";
 import { useMarkClientContacted } from "./contact-alert-queries";
 import { whatsAppHref } from "./contact-alert-copy";
 
@@ -17,10 +16,7 @@ export function ContactAlertActions({
   const mark = useMarkClientContacted();
   // Walkthrough finding 114: WhatsApp opens only to a usable mobile;
   // the row says «Sin teléfono» or «Celular incompleto» otherwise.
-  const href =
-    item.phone !== null && isCompletePhone(item.phone)
-      ? whatsAppHref(item.phone)
-      : null;
+  const href = whatsAppHref(item.phone);
 
   return (
     <span className="flex flex-wrap gap-2">

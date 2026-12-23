@@ -16,3 +16,4 @@ export {
   storedPhone,
   theirPhoneRequiredMessage,
 } from "./phone-number";
+export { whatsAppHref } from "./whatsapp";

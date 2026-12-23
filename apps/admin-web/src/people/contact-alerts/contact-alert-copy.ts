@@ -15,18 +15,8 @@ export const contactAlertReasons: Record<
 export const startedOnLabel = (civilDate: string): string =>
   formatListDate(civilDate);
 
-// wa.me takes the digits alone, code first. FIX-037: a stored «+<code>
-// <digits>» already carries its country (any country); an older number
-// without one is Bolivian.
-export const whatsAppHref = (phone: string): string | null => {
-  const digits = phone.replace(/\D/g, "");
-  if (digits.length === 0) return null;
-  const withCountry =
-    phone.trim().startsWith("+") || digits.startsWith("591")
-      ? digits
-      : `591${digits}`;
-  return `https://wa.me/${withCountry}`;
-};
+// The Staff app opens the same chat (FIX-037).
+export { whatsAppHref } from "@pilates/phone-number";
 
 export const clientas = (count: number): string =>
   `${count} ${count === 1 ? "clienta" : "clientas"}`;
