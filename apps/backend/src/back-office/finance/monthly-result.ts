@@ -1,18 +1,48 @@
 // BKO-005 / decisions section 11. Money is centavos. Tax is a percent of cash
-// income. The break-even is the cash income that covers fixed costs, variable
-// costs, and the tax on that income: (fixed + variable) / (1 - rate).
+// income. The break-even is the cash income that covers the month's costs and
+// the tax on that income: costs / (1 - rate). The costs are month-costs.ts'.
+// The Simulador works its what-if out with the same formula
+// (packages/studio-economics), and break-even-agreement.spec.ts keeps the two
+// equal.
 
 export type BudgetLine = { name: string; monthlyCentavos: number };
 
 export const breakEvenCentavos = (input: {
-  fixedCostsCentavos: number;
-  variableCostsCentavos: number;
+  costsCentavos: number;
   taxRatePercent: number;
 }): number =>
-  Math.round(
-    (input.fixedCostsCentavos + input.variableCostsCentavos) /
-      (1 - input.taxRatePercent / 100),
+  Math.round(input.costsCentavos / (1 - input.taxRatePercent / 100));
+
+export type EightClassPlan = {
+  listPriceCentavos: number;
+  founderPriceCentavos: number;
+};
+
+// What the month still has to collect, and how many 8-class Plans that is at
+// each price. Whole Plans, rounded up: the last one is what reaches the goal.
+export const breakEvenProgress = (input: {
+  breakEvenCentavos: number;
+  cashIncomeCentavos: number;
+  plan: EightClassPlan | null;
+}): { missingCentavos: number; listPlans?: number; founderPlans?: number } => {
+  const missingCentavos = Math.max(
+    0,
+    input.breakEvenCentavos - input.cashIncomeCentavos,
   );
+  if (input.plan === null) return { missingCentavos };
+  return {
+    missingCentavos,
+    listPlans: Math.ceil(missingCentavos / input.plan.listPriceCentavos),
+    // A discount of 100 % leaves no price to divide by.
+    ...(input.plan.founderPriceCentavos > 0
+      ? {
+          founderPlans: Math.ceil(
+            missingCentavos / input.plan.founderPriceCentavos,
+          ),
+        }
+      : {}),
+  };
+};
 
 export const monthlyResult = (input: {
   cashIncomeCentavos: number;
@@ -46,11 +76,6 @@ export const monthlyResult = (input: {
     budgetSubtotalCentavos,
     contingencyCentavos,
     budgetTotalCentavos,
-    breakEvenCentavos: breakEvenCentavos({
-      fixedCostsCentavos: budgetTotalCentavos,
-      variableCostsCentavos: input.nutritionistCostCentavos,
-      taxRatePercent: input.taxRatePercent,
-    }),
     lines: input.budgetLines.map((line) => ({
       name: line.name,
       budgetCentavos: line.monthlyCentavos,

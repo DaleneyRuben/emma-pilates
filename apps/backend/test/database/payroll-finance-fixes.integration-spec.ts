@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { BackOfficeError } from '../../src/back-office/back-office-errors';
+import { readMonthCosts } from '../../src/back-office/finance/month-cost-facts';
 import { monthFacts } from '../../src/back-office/finance/month-facts';
 import { createPrismaFinance } from '../../src/back-office/finance/prisma-finance';
 import { coordinatorMonthFacts } from '../../src/back-office/payroll/coordinator-pay-facts';
@@ -40,6 +41,8 @@ describe('payroll and finance fixes', () => {
   const finance = () =>
     createPrismaFinance(world.prisma, {
       ofMonth: (from, until) => monthFacts(world.prisma, from, until),
+      costsOfMonth: (from, until) =>
+        readMonthCosts(world.prisma, { from, until }, from),
     });
   const statements = (now: Date) =>
     createPrismaPayStatements(world.prisma, {

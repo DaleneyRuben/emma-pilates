@@ -70,6 +70,8 @@ const sharedContextSlices = [
   // One real-sale rule, with REL-016's store-review seam, for first Plans,
   // renewals, and income.
   'booking/payments/real-plan-sale',
+  // The founder price a sale charges, for the break-even in 8-class Plans.
+  'booking/payments/founder-membership',
   // Staff management creates, reissues, and disables the Staff Member's
   // Account inside its own transaction through this System Identity slice
   // (IDN-007).
