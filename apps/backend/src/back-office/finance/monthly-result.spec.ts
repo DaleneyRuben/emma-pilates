@@ -23,24 +23,10 @@ describe('the monthly result', () => {
     // tax 16 %. (21,175 + 9,295) / 0.84 ≈ 36,270.
     expect(
       breakEvenCentavos({
-        fixedCostsCentavos: 2_117_500,
-        trainersCostCentavos: 929_500,
-        nutritionistCostCentavos: 0,
+        costsCentavos: 2_117_500 + 929_500,
         taxRatePercent: 16,
       }),
     ).toBe(3_627_381);
-  });
-
-  it('adds the Nutritionist to the fixed costs and the Trainers', () => {
-    // (21,175 + 9,295 + 150) / 0.84
-    expect(
-      breakEvenCentavos({
-        fixedCostsCentavos: 2_117_500,
-        trainersCostCentavos: 929_500,
-        nutritionistCostCentavos: 15_000,
-        taxRatePercent: 16,
-      }),
-    ).toBe(3_645_238);
   });
 
   it('charges tax on cash income and keeps the budget next to the actual', () => {
@@ -50,7 +36,6 @@ describe('the monthly result', () => {
       budgetLines,
       contingencyPercent: 10,
       actualByLineCentavos: { Alquiler: 850_000 },
-      trainersCostCentavos: 929_500,
       nutritionistCostCentavos: 15_000,
     });
 
@@ -59,15 +44,6 @@ describe('the monthly result', () => {
     expect(result.contingencyCentavos).toBe(192_500);
     expect(result.budgetTotalCentavos).toBe(2_117_500);
     expect(result.taxRatePercent).toBe(16);
-    expect(result.breakEvenCentavos).toBe(
-      breakEvenCentavos({
-        fixedCostsCentavos: 2_117_500,
-        trainersCostCentavos: 929_500,
-        nutritionistCostCentavos: 15_000,
-        taxRatePercent: 16,
-      }),
-    );
-    // The result keeps the salaries really paid, never the planned classes.
     expect(result.resultCentavos).toBe(4_000_000 - 640_000 - 850_000 - 15_000);
   });
 });
@@ -95,6 +71,16 @@ describe('the progress to the break-even', () => {
         }),
       ).toEqual({ missingCentavos: 0, listPlans: 0, founderPlans: 0 });
     }
+  });
+
+  it('says no founder Plans when the discount makes them free', () => {
+    expect(
+      breakEvenProgress({
+        breakEvenCentavos: 100_000,
+        cashIncomeCentavos: 0,
+        plan: { ...plan, founderPriceCentavos: 0 },
+      }),
+    ).toEqual({ missingCentavos: 100_000, listPlans: 2 });
   });
 
   it('leaves the Plans out when the studio sells none of 8 classes', () => {

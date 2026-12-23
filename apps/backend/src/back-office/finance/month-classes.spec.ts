@@ -1,4 +1,4 @@
-import { monthClasses } from './month-classes';
+import { monthClasses, trainerDays } from './month-classes';
 
 const day = (value: string) => new Date(`${value}T00:00:00.000Z`);
 
@@ -49,6 +49,8 @@ describe('the classes a month counts for the break-even', () => {
       ...weekly(20, '2027-03-01'),
     ];
     expect(monthClasses(later, january)).toBe(43);
+    // Before either starts, the first month with classes counts.
+    expect(monthClasses(later, { until: day('2027-01-01') })).toBe(43);
   });
 
   it('keeps a class paused for some days and leaves out one paused for good', () => {
@@ -72,5 +74,42 @@ describe('the classes a month counts for the break-even', () => {
         january,
       ),
     ).toBe(87);
+  });
+});
+
+describe('who gives the classes of each day', () => {
+  const given = (staffMemberId: string, from: string, until?: string) => ({
+    ...weekly(1, from, { until })[0],
+    trainerStaffMemberId: staffMemberId,
+  });
+  const month = { from: day('2027-01-01'), until: day('2027-02-01') };
+
+  it('follows the schedule of the day', () => {
+    const days = trainerDays(
+      [
+        given('emma', '2026-12-01', '2027-01-16'),
+        given('vale', '2027-01-16'),
+        given('sofia', '2026-12-01'),
+      ],
+      month,
+    );
+    expect(days).toHaveLength(31);
+    expect(days[14].shares).toEqual([
+      { staffMemberId: 'emma', share: 0.5 },
+      { staffMemberId: 'sofia', share: 0.5 },
+    ]);
+    expect(days[15].shares).toEqual([
+      { staffMemberId: 'vale', share: 0.5 },
+      { staffMemberId: 'sofia', share: 0.5 },
+    ]);
+  });
+
+  it('uses the month’s week for the days before the opening', () => {
+    const days = trainerDays([given('emma', '2027-01-20')], month);
+    expect(days[0].shares).toEqual([{ staffMemberId: 'emma', share: 1 }]);
+  });
+
+  it('is empty while nothing is published', () => {
+    expect(trainerDays([], month)).toEqual([]);
   });
 });
