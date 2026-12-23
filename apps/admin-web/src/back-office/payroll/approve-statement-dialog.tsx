@@ -6,6 +6,7 @@ import { SummaryRow, SummaryRows } from "../../components/panel/summary-rows";
 import { ConfirmDialog } from "../../components/ui/confirm-dialog";
 import { InlineError } from "../../components/ui/inline-error";
 import { formatBolivianos } from "../../lib/money";
+import { refreshAfterSalaryPayment } from "../back-office-cache";
 import { attendancePendingMessage } from "./attendance-pending-message";
 import { PayoutQrSlot } from "./payout-qr/payout-qr-slot";
 import { formatPayPeriod, type PayPeriodQuery } from "./pay-period-search";
@@ -14,6 +15,7 @@ import {
   approvePayStatementRequest,
   payStatementsQueryOptions,
 } from "./pay-statement-queries";
+import { staffPayKeyPrefix } from "./staff-pay/staff-pay-queries";
 
 const lower = (text: string) =>
   text.charAt(0).toLocaleLowerCase("es") + text.slice(1);
@@ -81,9 +83,14 @@ export function ApproveStatementDialog({
       onApproved(
         `Aprobamos ${total} a ${statement.staffMemberName} con su comprobante. Quedó en Pagados y ${firstName(statement.staffMemberName)} lo verá en su app.`,
       );
-      await queryClient.invalidateQueries({
-        queryKey: payStatementsQueryOptions(period).queryKey,
-      });
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: payStatementsQueryOptions(period).queryKey,
+        }),
+        // It is in Pagados now, and paid in Personal.
+        queryClient.invalidateQueries({ queryKey: staffPayKeyPrefix }),
+        refreshAfterSalaryPayment(queryClient),
+      ]);
     },
     onError: (error) => {
       if (isApiError(error) && error.code === "salary_receipt_not_ready") {
