@@ -270,7 +270,7 @@ describe("Client Plans", () => {
     const screen = await render(<App runtime={createClientRuntime(fetcher)} />);
     await fireEvent.press(await screen.findByRole("button", { name: "Comprar un plan" }));
 
-    expect(await screen.findByTestId("plans-grid-row")).toHaveStyle({
+    expect(await screen.findByTestId("tablet-grid-row")).toHaveStyle({
       alignItems: "flex-start",
       gap: 12,
     });
