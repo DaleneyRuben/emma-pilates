@@ -217,7 +217,10 @@ describe("freeze review", () => {
     const end = screen.getByText("vie 12 feb (antes vie 5 feb)");
     expect(StyleSheet.flatten(end.props.style)).toMatchObject({ flexShrink: 1 });
     expect(screen.getByRole("button", { name: "Aprobar" })).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Rechazar con un motivo" })).toBeOnTheScreen();
+    // E-D09, E-D09d (owner decision 10): refusing is the outline in Destructivo.
+    expect(screen.getByRole("button", { name: "Rechazar con un motivo" })).toHaveStyle({
+      borderColor: "#A04640",
+    });
   });
 
   // Follow-up 348 (E-D09d, E-D09dT): what else the approval moves and cancels.

@@ -1,6 +1,6 @@
-import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
+import { act, cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
 import { addCivilDays, boliviaCivilDate, clearMobileQueryCache } from "@pilates/mobile-core";
-import { Dimensions, StyleSheet } from "react-native";
+import { DeviceEventEmitter, Dimensions, StyleSheet } from "react-native";
 
 import App from "../../App";
 import { createClientRuntime, jsonResponse, routeFetcher } from "../test-support";
@@ -163,6 +163,25 @@ describe("Pausar plan", () => {
     expect(requests).toEqual([
       { subscriptionId: "subscription-1", startsOn: start, endsOn: end, reason: "Viaje familiar" },
     ]);
+  });
+
+  // Pauses round (iPhone): the keyboard covered «Motivo», so she typed blind.
+  it("moves up for the keyboard", async () => {
+    const { screen } = await openFreeze({
+      "/api/v1/clients/current/subscription": () => jsonResponse(view()),
+    });
+    await fireEvent(screen.getByTestId("freeze-form"), "layout", {
+      nativeEvent: { layout: { height: 800, width: 400, x: 0, y: 0 } },
+      persist: () => undefined,
+    });
+
+    await act(async () => {
+      DeviceEventEmitter.emit("keyboardWillShow", {
+        endCoordinates: { height: 300, screenX: 0, screenY: 500, width: 400 },
+      });
+    });
+
+    expect(screen.getByTestId("freeze-form")).toHaveStyle({ paddingBottom: 300 });
   });
 
   it("explains a day past the 15th instead of picking it", async () => {

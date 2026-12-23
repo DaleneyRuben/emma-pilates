@@ -169,7 +169,11 @@ describe("Client Reservar on a frozen day", () => {
     const screen = await openBrowse();
     await fireEvent.press(screen.getByTestId(`browse-day-${frozenTo}`));
 
-    await fireEvent.press(await screen.findByRole("button", { name: "Ver mi pausa" }));
+    // C03g, C03w: on the right with its arrow, as on Inicio.
+    const link = await screen.findByRole("button", { name: "Ver mi pausa" });
+    expect(link).toHaveStyle({ alignSelf: "flex-end", flexDirection: "row" });
+    expect(within(link).getByTestId("chevron", hidden)).toBeTruthy();
+    await fireEvent.press(link);
 
     expect(await screen.findByText("Mi plan")).toBeOnTheScreen();
   });

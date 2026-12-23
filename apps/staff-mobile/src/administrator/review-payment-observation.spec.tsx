@@ -172,6 +172,11 @@ describe("El dinero no llegó (Observar pago)", () => {
     expect(within(screen.getByTestId("review-reason")).getByText("Motivo")).toBeOnTheScreen();
     expect(screen.getByText("El banco no muestra la transferencia.")).toBeOnTheScreen();
     expect(screen.getByTestId("review-state")).toHaveTextContent("Esperando nuevo comprobante");
+    // Pauses round (iPhone): beside that long tag «MONTO PAGADO» was cut to
+    // «PAGAD / O»; the label keeps its width and the tag goes under it.
+    expect(screen.getByTestId("review-hero-top")).toHaveStyle({ flexWrap: "wrap" });
+    expect(screen.getByText("Monto pagado")).toHaveStyle({ flexShrink: 0 });
+    expect(screen.getByText("Monto pagado")).not.toHaveStyle({ flex: 1 });
     expect(screen.queryByTestId("review-observe")).toBeNull();
   });
 

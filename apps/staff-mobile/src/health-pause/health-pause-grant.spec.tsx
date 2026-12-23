@@ -1,4 +1,5 @@
 import { fireEvent, waitFor, within } from "@testing-library/react-native";
+import { ScrollView } from "react-native";
 
 import { jsonResponse } from "../test-support";
 import { grantPreview, noPauses } from "./health-pause-fixtures";
@@ -164,6 +165,25 @@ describe("Pausa por salud, giving one", () => {
 
     await waitFor(() => expect(screen.getByTestId("client-overview-rows")).toBeOnTheScreen());
     expect(screen.queryByText("Le avisamos a Andrea.")).toBeNull();
+  });
+
+  // Pauses round (E-C20): the file came back where she had left it, with the
+  // new «En pausa» out of sight above. With or without a notice to her.
+  it.each([true, false])("returns to the top of the file (told: %s)", async (notifiesClient) => {
+    const scrollTo = jest
+      .spyOn(ScrollView.prototype as { scrollTo: (to: object) => void }, "scrollTo")
+      .mockImplementation(() => undefined);
+    const { screen } = await openPauseForm("coordinator", {
+      [`${pausesPath}/preview`]: () => jsonResponse({ ...grantPreview, notifiesClient }),
+      [`POST ${pausesPath}`]: () => jsonResponse({ id: "pause-1" }, 201),
+    });
+    await review(screen);
+    scrollTo.mockClear();
+    await fireEvent.press(screen.getByRole("button", { name: "Dar la pausa" }));
+
+    await waitFor(() => expect(scrollTo).toHaveBeenCalledWith({ animated: false, y: 0 }));
+    expect(scrollTo).toHaveBeenCalledTimes(1);
+    scrollTo.mockRestore();
   });
 
   it("sends the same pause again after a failure (E-C19e)", async () => {
