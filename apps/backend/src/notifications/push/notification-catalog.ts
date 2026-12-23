@@ -121,6 +121,8 @@ const catalog: Record<string, PushPresentation> = {
   payment_confirmed: { sound: false, lockScreen: 'entry' },
   // FIX-044: names the purchase, never an amount.
   invoice_ready: { sound: false, lockScreen: 'entry' },
+  // Idea 17 (owner, 2026-12-23): it never says who bought a Plan.
+  guest_pass_reward: { sound: false, lockScreen: 'entry' },
   // Idea 5 (owner, 2026-12-23): it names neither the class nor its time.
   lifecycle_day_2: { sound: false, lockScreen: 'entry' },
   subscription_expiring: { sound: false, lockScreen: 'entry' },

@@ -493,6 +493,7 @@ export function createPrismaPaymentCommands(
       author,
       now,
       correlationId: payment.id,
+      recordNotification,
     });
 
     await grantGiftClass(transaction, {
