@@ -1,7 +1,4 @@
-import {
-  getListAdminPaymentsQueryKey,
-  voidPayment,
-} from "@pilates/api-contracts";
+import { voidPayment } from "@pilates/api-contracts";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useId, useState } from "react";
 import { adminFetch } from "../api/fetcher";
@@ -48,9 +45,8 @@ export function VoidSaleDialog({
     setFailure(null);
     try {
       await voidSale.mutateAsync();
-      await queryClient.invalidateQueries({
-        queryKey: getListAdminPaymentsQueryKey(),
-      });
+      // Her plans, bookings, founder place and the money all move with it.
+      await queryClient.invalidateQueries();
       setOpen(false);
       setReason("");
     } catch (error) {
