@@ -9,10 +9,8 @@ import {
   readBookingWindowDays,
   readCancellationWindowMinutes,
 } from '../studio-settings/prisma-studio-settings';
-import {
-  findApprovedFreeze,
-  findNotYetStartedSubscription,
-} from './eligible-subscription';
+import { boliviaDate } from '../../time/bolivia-time';
+import { findApprovedFreeze } from './eligible-subscription';
 import { refuseGuestPassLastPlace } from './guest-pass-reschedule';
 import { rescheduleBooking } from './reschedule-booking';
 import { moveConsumptionToBooking } from './restore-class';
@@ -90,8 +88,11 @@ export function executeReschedule(
       findApprovedFreeze(transaction, { clientId, onDate }),
     findHeldSubscription: ({ clientId, onDate }) =>
       findHeldSubscription(transaction, { clientId, onDate }),
-    findNotYetStartedSubscription: ({ clientId, onDate }) =>
-      findNotYetStartedSubscription(transaction, { clientId, onDate }),
+    findNotYetStartedSubscription: ({ subscriptionId, onDate }) =>
+      transaction.subscription.findFirst({
+        where: { id: subscriptionId, startsOn: { gt: boliviaDate(onDate) } },
+        select: { startsOn: true },
+      }),
     hasOverlappingBooking: (window) =>
       transaction.booking
         .findFirst({
