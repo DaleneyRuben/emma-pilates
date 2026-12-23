@@ -65,6 +65,31 @@ describe('createTurns', () => {
     await expect(next).resolves.toBe('sold');
   });
 
+  // Review: 80 buyers at once. Whoever went ahead together after waiting took
+  // every connection and the last ones failed.
+  it('lets the impatient go ahead one by one', async () => {
+    const takeTurn = createTurns({ atOnce: 1, patienceMilliseconds: 40 });
+    const stuck = deferred();
+    const works = [deferred(), deferred()];
+    const started: number[] = [];
+    const first = takeTurn(() => stuck.promise);
+    const runs = works.map((work, index) =>
+      takeTurn(() => {
+        started.push(index);
+        return work.promise;
+      }),
+    );
+
+    await new Promise((resolve) => setTimeout(resolve, 60));
+    expect(started).toEqual([0]);
+
+    await new Promise((resolve) => setTimeout(resolve, 40));
+    expect(started).toEqual([0, 1]);
+    works.forEach((work) => work.resolve());
+    stuck.resolve();
+    await Promise.all([first, ...runs]);
+  });
+
   it('goes ahead after waiting long enough, so a stuck work blocks nobody', async () => {
     const takeTurn = createTurns({ atOnce: 1, patienceMilliseconds: 20 });
     const stuck = deferred();
