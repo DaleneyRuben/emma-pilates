@@ -244,6 +244,64 @@ describe('the place held while the studio QR is on screen', () => {
     ).resolves.toMatchObject({ status: 'ACTIVE' });
   });
 
+  it('is never the place of a single class bought meanwhile, in cash or in her app', async () => {
+    await world.setFounderPlaces(2);
+    const single = await world.prisma.plan.create({
+      data: {
+        name: 'Clase suelta de prueba',
+        durationDays: 30,
+        classAllowance: 1,
+        priceCentavos: 8_000,
+        displayOrder: 9,
+      },
+    });
+    const inCash = await world.newClient('Suelta en efectivo');
+    const inApp = await world.newClient('Suelta en su app');
+    await show(inCash.clientId);
+    await show(inApp.clientId);
+
+    await world
+      .commands(after(3))
+      .recordCashPayment(
+        { clientId: inCash.clientId, planId: single.id, branchId: centro.id },
+        await assistant(),
+        randomUUID(),
+      );
+    const intent = await world
+      .commands(after(3))
+      .createPurchaseIntent({ planId: single.id }, inApp, randomUUID());
+    const receipt = await world.readyReceipt(inApp.accountId);
+    await world
+      .commands(after(4))
+      .attachReceipt(
+        { purchaseIntentId: intent.id, imageAssetId: receipt.id },
+        inApp,
+        randomUUID(),
+      );
+    const payment = await world
+      .commands(after(5))
+      .submitTransfer({ purchaseIntentId: intent.id }, inApp, randomUUID());
+    await world
+      .commands(after(6))
+      .confirmTransfer(
+        { paymentId: payment.id },
+        await world.staffPrincipal('paola.mendoza@example.com'),
+      );
+
+    await expect(
+      world.prisma.founderMembership.count({
+        where: { status: 'ACTIVE', deletedAt: null },
+      }),
+    ).resolves.toBe(0);
+    // Both holds end by themselves, so the two places are free again.
+    await expect(buyInApp('Compra una', after(16))).resolves.toMatchObject({
+      amountDueCentavos: founderPrice,
+    });
+    await expect(buyInApp('Compra dos', after(16))).resolves.toMatchObject({
+      amountDueCentavos: founderPrice,
+    });
+  });
+
   it('gives the last place to one of two QR shown at once', async () => {
     const clients = await Promise.all(
       ['Primera', 'Segunda', 'Tercera'].map((name) => world.newClient(name)),
