@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef, useState } from "react";
 import { cn } from "../../lib/cn";
 import { chipClass, selectedClass } from "./chip";
 
@@ -7,6 +8,35 @@ export type FilterChipOption<Value extends string> = {
   /** Shown after a dot («Sin leer · 19») when known. */
   readonly count?: number;
 };
+
+/** Which sides of a row that slides have more to see. */
+const useHiddenSides = (content: string) => {
+  const ref = useRef<HTMLDivElement>(null);
+  const [hidden, setHidden] = useState({ before: false, after: false });
+  const measure = () => {
+    const row = ref.current;
+    if (row === null) return;
+    const before = row.scrollLeft > 1;
+    const after = row.scrollWidth - row.clientWidth - row.scrollLeft > 1;
+    setHidden((last) =>
+      last.before === before && last.after === after ? last : { before, after },
+    );
+  };
+  useLayoutEffect(() => {
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [content]);
+  return { ref, hidden, measure };
+};
+
+const fades = {
+  after:
+    "[mask-image:linear-gradient(to_right,black_calc(100%-48px),transparent)]",
+  before:
+    "[mask-image:linear-gradient(to_left,black_calc(100%-48px),transparent)]",
+  both: "[mask-image:linear-gradient(to_right,transparent,black_48px,black_calc(100%-48px),transparent)]",
+} as const;
 
 /**
  * FIX-091: a list's filter as a row of chips, one chosen at a time (the
@@ -25,22 +55,36 @@ export function FilterChips<Value extends string>({
   onChange: (value: Value | undefined) => void;
   className?: string;
 }) {
+  const texts = options.map((option) =>
+    option.count === undefined
+      ? option.label
+      : `${option.label} · ${option.count}`,
+  );
+  const { ref, hidden, measure } = useHiddenSides(texts.join());
+  const side =
+    hidden.before && hidden.after
+      ? "both"
+      : hidden.after
+        ? "after"
+        : hidden.before
+          ? "before"
+          : null;
   return (
     <div
+      ref={ref}
       role="group"
       aria-label={label}
+      onScroll={measure}
       className={cn(
-        // On the phone the filters are one row that slides past the edge.
+        // On the phone the filters are one row that slides past the edge, and
+        // fades on the side that has more.
         "flex gap-1.5 max-md:-mx-4 max-md:-my-1 max-md:overflow-x-auto max-md:px-4 max-md:py-1 max-md:[scrollbar-width:none] md:flex-wrap",
+        side !== null && fades[side],
         className,
       )}
     >
-      {options.map((option) => {
+      {options.map((option, index) => {
         const chosen = option.value === value;
-        const text =
-          option.count === undefined
-            ? option.label
-            : `${option.label} · ${option.count}`;
         return (
           <button
             key={option.label}
@@ -49,7 +93,7 @@ export function FilterChips<Value extends string>({
             onClick={() => onChange(option.value)}
             className={cn(chipClass, chosen && selectedClass)}
           >
-            {text}
+            {texts[index]}
           </button>
         );
       })}
