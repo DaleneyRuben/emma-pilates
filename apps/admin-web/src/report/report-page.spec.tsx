@@ -58,18 +58,18 @@ describe("AW16 Reporte on a desktop browser", () => {
     ).toBeVisible();
     expect(within(tile("Salió")).getByText("Bs 4.380,50")).toBeVisible();
     expect(
-      within(tile("Salió")).getByText("Nómina más los gastos de cada sucursal"),
+      within(tile("Salió")).getByText(
+        "Sueldos y gastos pagados en estas fechas",
+      ),
     ).toBeVisible();
     expect(within(tile("Quedó")).getByText("−Bs 2.100,50")).toBeVisible();
     expect(
-      within(tile("Quedó")).getByText("Ingresos menos gastos"),
-    ).toBeVisible();
-    // FIX-091 (W5 B): the break-even of the month the range ends in.
-    expect(
-      await within(tile("Quedó")).findByText(
-        "Punto de equilibrio de septiembre: Bs 36.452,38",
+      within(tile("Quedó")).getByText(
+        "Lo que entró menos lo que salió en estas fechas",
       ),
     ).toBeVisible();
+    // The break-even is another account, in Finanzas and Inicio.
+    expect(screen.queryByText(/Punto de equilibrio/)).toBeNull();
     const accrued = screen.getByRole("region", { name: "Ingreso devengado" });
     expect(
       within(accrued).getByRole("region", { name: "Caja" }),
@@ -94,11 +94,9 @@ describe("AW16 Reporte on a desktop browser", () => {
     const categories = screen.getByRole("table", {
       name: "Gastos por categoría",
     });
-    const payroll = within(categories).getByRole("cell", { name: /Nómina/ })
+    const payroll = within(categories).getByRole("cell", { name: /^Sueldos/ })
       .parentElement as HTMLElement;
-    expect(
-      within(payroll).getByText("Viene de Nómina, no de las categorías"),
-    ).toBeVisible();
+    expect(within(payroll).getByText("Pagados en estas fechas")).toBeVisible();
     expect(within(payroll).getByRole("cell", { name: "Bs 3.500" })).toHaveClass(
       "text-right",
     );
@@ -161,8 +159,6 @@ describe("AW16 Reporte on a desktop browser", () => {
       within(tile("Salió")).getByText("Gastos registrados en Centro"),
     ).toBeVisible();
     expect(within(tile("Quedó")).getByText("Bs 299,50")).toBeVisible();
-    // The month's finance is the whole studio's, so a Branch has none.
-    expect(within(tile("Quedó")).queryByText(/Punto de equilibrio/)).toBeNull();
     expect(
       screen.getByText(
         "La nómina y los ingresos por QR se ven solo en «Todas las sucursales».",
@@ -171,7 +167,7 @@ describe("AW16 Reporte on a desktop browser", () => {
     const categories = screen.getByRole("table", {
       name: "Gastos por categoría",
     });
-    expect(within(categories).queryByText(/Nómina/)).toBeNull();
+    expect(within(categories).queryByText(/Sueldos/)).toBeNull();
     expect(incomeReads.at(-1)?.get("branchId")).toBe(centro.id);
     expect(expenseReads.at(-1)?.get("branchId")).toBe(centro.id);
     expect(router.state.matches.at(-1)?.search).toEqual({

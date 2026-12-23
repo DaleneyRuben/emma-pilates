@@ -2,6 +2,7 @@ import type {
   AdminBranchDto,
   ExpenseReportDto,
   IncomeReportDto,
+  MonthCostLineDto,
   MonthResultDto,
 } from "@pilates/api-contracts";
 import { centro } from "./booking-handlers";
@@ -59,6 +60,13 @@ const openingLines = [
   ["Insumos", 40_000],
 ] as const;
 
+export const costLine = (
+  kind: MonthCostLineDto["kind"],
+  name: string | null,
+  paidCentavos: number,
+  pendingCentavos: number,
+): MonthCostLineDto => ({ kind, name, paidCentavos, pendingCentavos });
+
 export const emptyMonthResult = (month: string): MonthResultDto => ({
   month: `${month}-01`,
   cashIncomeCentavos: 0,
@@ -91,10 +99,25 @@ export const seededMonthResult = (month: string): MonthResultDto => ({
     actualCentavos: name === "Alquiler" ? 850_000 : 0,
   })),
   nutritionistCostCentavos: 15_000,
-  resultCentavos: 228_000 - 36_480 - 850_000 - 15_000,
+  resultCentavos: 228_000 - 36_480 - 850_000 - 2_212_000,
   // (8,500 registered + 22,120 expected) / 0.84.
   breakEvenCentavos: 3_645_238,
-  costs: { registeredCentavos: 850_000, expectedCentavos: 2_212_000 },
+  costs: {
+    registeredCentavos: 850_000,
+    expectedCentavos: 2_212_000,
+    registeredExpensesCentavos: 850_000,
+    registeredSalariesCentavos: 0,
+    taxCentavos: 583_238,
+    lines: [
+      costLine("expense", "Internet", 0, 25_000),
+      costLine("expense", "Alquiler", 850_000, 0),
+      costLine("salaries", null, 0, 1_212_500),
+      costLine("trainers", null, 0, 929_500),
+      costLine("nutritionist", null, 0, 45_000),
+    ],
+    unpaidClasses: 143,
+    unpaidConsultations: 9,
+  },
   breakEvenProgress: {
     missingCentavos: 3_417_238,
     listPlans: 58,

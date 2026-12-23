@@ -59,8 +59,10 @@ describe("the break-even on Inicio", () => {
       ),
     ).toBeVisible();
     expect(
-      within(region).getByRole("link", { name: "Ver Finanzas" }),
-    ).toHaveAttribute("href", "/informes/dinero?branch=all&vista=finanzas");
+      within(region).getByText(
+        "Cuenta lo pagado, lo que falta pagar y el impuesto.",
+      ),
+    ).toBeVisible();
   });
 
   it("asks for the month of today", async () => {
@@ -133,7 +135,7 @@ describe("the break-even on Inicio", () => {
     renderAdmin("/");
     const region = await card();
     expect(
-      await within(region).findByText("Llegaste a la meta del mes."),
+      await within(region).findByText("Llegaste a la meta del mes"),
     ).toBeVisible();
     expect(
       within(region).getByText("Cobraste Bs 40.000 de Bs 36.273,81"),
@@ -142,20 +144,67 @@ describe("the break-even on Inicio", () => {
       "aria-valuenow",
       "100",
     );
+    expect(
+      within(region).getByText(
+        "Lo que cobres desde ahora es ganancia, menos el impuesto.",
+      ),
+    ).toBeVisible();
     expect(within(region).queryByText(/faltan|planes/)).toBeNull();
   });
 
-  it("asks for the budget while none is loaded, with no amount", async () => {
+  it("asks for the month's expenses while there is none, with no amount", async () => {
     server.use(month(emptyMonthResult("2026-11")));
     renderAdmin("/");
     const region = await card();
     expect(
-      await within(region).findByText("Carga tu presupuesto para calcularlo"),
+      await within(region).findByText(
+        "Registra tus gastos del mes y te decimos cuánto falta cobrar.",
+      ),
     ).toBeVisible();
     expect(region).not.toHaveTextContent("Bs");
     expect(within(region).queryByRole("progressbar")).toBeNull();
     expect(
-      within(region).getByRole("link", { name: "Ver Finanzas" }),
+      within(region).getByRole("link", { name: "Registrar un gasto" }),
+    ).toHaveAttribute("href", "/dinero/gastos");
+    expect(
+      within(region).queryByRole("button", { name: "Ver cómo se calcula" }),
+    ).toBeNull();
+  });
+
+  it("opens how it is worked out: paid, to pay, tax and goal", async () => {
+    server.use(month({ month: "2026-11-01" }));
+    const { user } = renderAdmin("/");
+    await user.click(
+      await within(await card()).findByRole("button", {
+        name: "Ver cómo se calcula",
+      }),
+    );
+    const panel = await screen.findByRole("dialog", {
+      name: "Cómo se calcula",
+    });
+    expect(
+      within(panel).getByText("noviembre · todo el estudio"),
+    ).toBeVisible();
+    const rows = within(panel)
+      .getAllByRole("term")
+      .map((term) => term.parentElement?.textContent);
+    expect(rows).toEqual([
+      "Gastos registradosBs 8.500",
+      "SueldosBs 0",
+      "InternetBs 250",
+      "Sueldos de recepción y coordinaciónBs 12.125",
+      "Instructoras · unas 143 clasesBs 9.295",
+      "Nutricionista · 9 consultasBs 450",
+      "16 % de lo que cobres hasta la metaBs 5.832,38",
+    ]);
+    expect(within(panel).getByText("Bs 22.120")).toBeVisible();
+    expect(
+      within(panel).getByText("Meta de noviembre").parentElement,
+    ).toHaveTextContent("Bs 36.452,38");
+    expect(
+      within(panel).getByText(
+        "Cuando registras un pago, el monto real reemplaza al esperado.",
+      ),
     ).toBeVisible();
   });
 

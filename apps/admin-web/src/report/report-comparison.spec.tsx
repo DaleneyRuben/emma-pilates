@@ -6,7 +6,6 @@ import { renderAdmin } from "../test/render-admin";
 import {
   centroExpenses,
   centroIncome,
-  emptyMonthResult,
   studioExpenses,
   studioIncome,
 } from "../test/report-fixtures";
@@ -80,7 +79,9 @@ describe("AW16 Reporte month against month", () => {
     expect(await within(plans).findByText("Bs 1.450")).toBeVisible();
     expect(await within(plans).findByText("Bs 760")).toBeVisible();
     expect(within(row(table, "Evaluaciones")).getByText("Bs 20")).toBeVisible();
-    expect(within(row(table, "Sueldos")).getByText("Bs 3.500")).toBeVisible();
+    expect(
+      within(row(table, "Sueldos pagados")).getByText("Bs 3.500"),
+    ).toBeVisible();
     expect(
       within(row(table, "Gastos del estudio")).getByText("Bs 400"),
     ).toBeVisible();
@@ -120,23 +121,7 @@ describe("AW16 Reporte month against month", () => {
     expect(
       within(row(table, "Entró")).getAllByRole("cell", { name: "Bs 780" }),
     ).toHaveLength(2);
-    expect(within(table).queryByRole("cell", { name: "Sueldos" })).toBeNull();
-  });
-
-  it("asks for the budget when the month has none to reach the break-even", async () => {
-    server.use(
-      ...reportHandlers(undefined, undefined, (month) =>
-        emptyMonthResult(month),
-      ),
-    );
-    renderAdmin("/informes/dinero?from=2026-09-01&to=2026-09-30");
-
-    const left = await screen.findByRole("region", { name: "Quedó" });
-    expect(
-      await within(left).findByText(
-        "Punto de equilibrio: carga el presupuesto en Finanzas",
-      ),
-    ).toBeVisible();
+    expect(within(table).queryByRole("cell", { name: /Sueldos/ })).toBeNull();
   });
 
   it("leaves the tables of the range below the comparison", async () => {
