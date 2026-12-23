@@ -115,6 +115,35 @@ describe('Reschedule and the Waitlist of the Session she leaves', () => {
     await expect(noticesOf(mover)).resolves.toEqual([]);
   });
 
+  // She waited for this Session before she moved into it, which leaves her
+  // entry open.
+  it('never books her again into the Session she just left', async () => {
+    const mover = await createFixture(prisma, { now, startsAt: hours(4) });
+    const target = await createFixture(prisma, { now, startsAt: hours(5) });
+    const booking = await book(mover.sessionId, mover);
+    const entry = await prisma.waitlistEntry.create({
+      data: {
+        sessionId: mover.sessionId,
+        clientId: mover.clientId,
+        joinedByAccountId: mover.accountId,
+      },
+    });
+
+    await moves.reschedule(
+      { bookingId: booking.id, targetSessionId: target.sessionId },
+      as(mover),
+    );
+
+    await expect(bookedClients(mover.sessionId)).resolves.toEqual([]);
+    await expect(classesLeft(mover.subscriptionId)).resolves.toBe(1);
+    await expect(
+      prisma.waitlistEntry.findUniqueOrThrow({
+        where: { id: entry.id },
+        select: { closureReason: true },
+      }),
+    ).resolves.toEqual({ closureReason: 'LEFT' });
+  });
+
   it('leaves the Waitlist alone when the move is refused', async () => {
     const mover = await createFixture(prisma, {
       now,
