@@ -47,6 +47,8 @@ describe("the price of the chosen start date", () => {
     expect(screen.getByRole("button", { name: "Pagar Bs 590" })).toBeOnTheScreen();
     expect(screen.queryByText("Desglose")).toBeNull();
     expect(screen.getByText(/^Para mantener tu 15 %/)).toBeOnTheScreen();
+    // The rule's own line is the one over the total: never two together.
+    expect(screen.getByTestId("plan-total")).toHaveStyle({ borderTopWidth: 0, marginTop: -8 });
 
     await fireEvent.press(screen.getByTestId(`start-date-${lastDay}`));
     expect(screen.getByText("Desglose")).toBeOnTheScreen();

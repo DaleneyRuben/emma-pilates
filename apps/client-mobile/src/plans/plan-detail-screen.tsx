@@ -30,6 +30,7 @@ import {
   usePriceChange,
   useStudioRules,
   useWideScreen,
+  joinedCard,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useQueryClient } from "@tanstack/react-query";
@@ -159,6 +160,11 @@ export function PlanDetailScreen({ route }: { route: { params: { planId: string 
     price.dayChanged(quoted);
   };
   const beforeGuestClass = firstStart !== null && startsOn < firstStart;
+  // What stands over the total ends in a line, unless it is the danger notice.
+  const gap = wide ? spacing.lg : spacing.sm;
+  const underLine =
+    renewalStartsOn !== undefined ||
+    (!beforeGuestClass && (keepsDiscount !== null || opening !== null || firstStart !== null));
 
   // A Purchase Intent freezes the amount to transfer: the Plan's full price,
   // since Credit is retired (PAY-005). The amount she saw goes with it, and
@@ -263,18 +269,25 @@ export function PlanDetailScreen({ route }: { route: { params: { planId: string 
               )}
               {keepsDiscount === null ? null : (
                 <Rule
+                  joined={renewalStartsOn === undefined ? undefined : gap}
                   text={`Para mantener tu ${keepsDiscount.percent} % de descuento, elige el ${formatCivilDate(keepsDiscount.day)} o antes.`}
                 />
               )}
               {opening === null || renewalStartsOn !== undefined ? null : (
-                <Rule text={`Abrimos el ${formatCivilDate(opening)}.`} />
+                <Rule
+                  joined={keepsDiscount === null ? undefined : gap}
+                  text={`Abrimos el ${formatCivilDate(opening)}.`}
+                />
               )}
               {firstStart === null || renewalStartsOn !== undefined ? null : beforeGuestClass ? (
                 <NoticeRow danger message={bookedClassRule} />
               ) : (
-                <Rule text={bookedClassRule} />
+                <Rule
+                  joined={keepsDiscount === null && opening === null ? undefined : gap}
+                  text={bookedClassRule}
+                />
               )}
-              <PlanBreakdown plan={detail} />
+              <PlanBreakdown joined={underLine ? gap : undefined} plan={detail} />
               {error === null ? null : <NoticeRow danger message={error} />}
             </>
           }
@@ -318,10 +331,13 @@ export function PlanDetailScreen({ route }: { route: { params: { planId: string 
   );
 }
 
-/** A quiet rule under the start dates (redesign C09g, kit `regla`), between lines. */
-function Rule({ text }: { text: string }) {
+/**
+ * A quiet rule under the start dates (redesign C09g, kit `regla`), between
+ * lines; `joined` that many points under another one, one line parts the two.
+ */
+function Rule({ joined, text }: { joined?: number; text: string }) {
   return (
-    <View style={styles.rule}>
+    <View style={[styles.rule, joined !== undefined && joinedCard(joined)]}>
       <Text variant="cuerpo">{text}</Text>
     </View>
   );
