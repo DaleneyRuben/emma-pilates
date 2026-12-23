@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { PrismaClient } from '../../src/generated/prisma/client';
 import { priceFounderPlanList } from '../../src/booking/payments/founder-plan-quote';
+import { createQrHolds } from '../../src/booking/payments/qr-hold/qr-hold';
 import { createPrismaUnfinishedPurchases } from '../../src/booking/payments/unfinished-purchases/prisma-unfinished-purchases';
 import { readCurrentStudioSettings } from '../../src/booking/studio-settings/prisma-studio-settings';
 import type { AuthenticatedPrincipal } from '../../src/system-identity/authentication/resolve-authenticated-principal';
@@ -172,6 +173,43 @@ describe('A Client who changes her open purchase (PostgreSQL)', () => {
     ).resolves.toMatchObject({ discountReason: 'founder' });
     await expect(placesOf(client.clientId)).resolves.toEqual([
       { status: 'ACTIVE', purchaseIntentId: null },
+    ]);
+  });
+
+  it('shows the QR until the end of the place she kept', async () => {
+    const client = await world.newClient('QR con lugar');
+    const first = await buy(client, now);
+    await closeOwn(first.id, client, later(hour));
+
+    await expect(
+      createQrHolds(prisma, { now: () => later(2 * hour) }).show(
+        { clientId: client.clientId, planId: plan.id },
+        assistant,
+      ),
+    ).resolves.toMatchObject({ heldUntil: later(day) });
+    await expect(placesOf(client.clientId)).resolves.toEqual([
+      { status: 'RESERVED', purchaseIntentId: first.id },
+    ]);
+  });
+
+  it('holds a new place for the QR when her purchase just ran out', async () => {
+    const client = await world.newClient('QR vencida');
+    await buy(client, now);
+    const at = later(day + 60_000);
+
+    // The expiry job has not run yet.
+    await expect(
+      createQrHolds(prisma, { now: () => at }).show(
+        { clientId: client.clientId, planId: plan.id },
+        assistant,
+      ),
+    ).resolves.toMatchObject({
+      amountDueCentavos: 47_600,
+      heldUntil: new Date(at.getTime() + 15 * 60_000),
+    });
+    await world.commands(at).expirePurchaseIntents();
+    await expect(placesOf(client.clientId)).resolves.toEqual([
+      { status: 'RESERVED', purchaseIntentId: null },
     ]);
   });
 
