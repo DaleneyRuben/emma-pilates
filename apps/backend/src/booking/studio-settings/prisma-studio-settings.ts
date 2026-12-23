@@ -4,6 +4,7 @@ import type { AuthenticatedPrincipal } from '../../system-identity/authenticatio
 import { recordAdministratorAudit } from '../administration/administration-audit';
 import { requireOperations } from '../administration/administration-errors';
 import { createSaleTransaction } from '../payments/sale-transactions';
+import { readBookingOpening } from './booking-opening';
 import { moveSalesToOpening } from './move-sales-to-opening';
 import {
   updateStudioSettings,
@@ -29,6 +30,8 @@ export type StudioRules = {
   startDateLimitDays: number;
   bookingWindowDays: number;
   openingDate: string | null;
+  // Booking ADR-0022: false while the schedule is the team's only.
+  bookingOpen: boolean;
 };
 
 type Client = Prisma.TransactionClient | PrismaClient;
@@ -182,12 +185,13 @@ export const createPrismaStudioSettings = (
     }),
 
   rules: async (): Promise<StudioRules> => {
-    const [settings, cheapest] = await Promise.all([
+    const [settings, cheapest, booking] = await Promise.all([
       readCurrentStudioSettings(prisma),
       prisma.plan.aggregate({
         where: { hiddenAt: null },
         _min: { priceCentavos: true },
       }),
+      readBookingOpening(prisma, dependencies.now()),
     ]);
     return {
       cancellationWindowMinutes: settings.cancellationWindowMinutes,
@@ -196,6 +200,7 @@ export const createPrismaStudioSettings = (
       startDateLimitDays: settings.startDateLimitDays,
       bookingWindowDays: settings.bookingWindowDays,
       openingDate: settings.openingDate,
+      bookingOpen: booking.open,
     };
   },
 });

@@ -81,6 +81,7 @@ type BranchCatalogHandler = () => Promise<BranchDirectoryEntry[]>;
 type ClassTypeCatalogHandler = () => Promise<ClassTypeSummary[]>;
 type SessionDetailHandler = (
   sessionId: string,
+  clientId: string | null,
 ) => Promise<SessionDetail | null>;
 
 const invalidRequest = (detail: string): BadRequestException =>
@@ -364,7 +365,10 @@ export class SessionDetailController {
       this.principalResolver,
       authorization,
     );
-    const detail = await this.findSessionDetail(parsedSessionId);
+    const detail = await this.findSessionDetail(
+      parsedSessionId,
+      principal.identity.kind === 'client' ? principal.identity.clientId : null,
+    );
 
     if (detail === null) {
       throw new NotFoundException({

@@ -5,6 +5,7 @@ import type {
   AdministratorSessionAvailabilityDto,
   SessionAvailabilityDto,
 } from './booking.dto';
+import { readBookingOpening } from './studio-settings/booking-opening';
 import {
   cancellationFields,
   countBookingsAtCancellation,
@@ -21,6 +22,8 @@ export type SessionAvailabilityHandler = (input: {
   includeCancelled?: boolean;
   /** E7: the Assistant's «Hoy» shows who is coming, by initials only. */
   includeAttendees?: boolean;
+  /** Before booking opens a Client gets none (booking ADR-0022). */
+  forClient?: boolean;
 }) => Promise<SessionAvailabilityDto[]>;
 
 const findScheduledSessions = async (
@@ -112,8 +115,14 @@ const findAttendeeInitials = async (
 };
 
 export const listSessionAvailability =
-  (prisma: PrismaClient): SessionAvailabilityHandler =>
+  (prisma: PrismaClient, now = () => new Date()): SessionAvailabilityHandler =>
   async (input) => {
+    if (
+      input.forClient === true &&
+      !(await readBookingOpening(prisma, now())).open
+    ) {
+      return [];
+    }
     const sessions = await findScheduledSessions(prisma, input);
     const attendees =
       input.includeAttendees === true

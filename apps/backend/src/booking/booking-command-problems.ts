@@ -72,6 +72,7 @@ export const commandProblem = (error: Error): HttpException | null => {
       'booking_not_reschedulable',
       'Booking is not reschedulable',
     ],
+    'Booking is not open yet': ['booking_not_open', 'Booking is not open yet'],
     'Session is beyond the Booking Window': [
       'booking_window_exceeded',
       'Session is beyond the Booking Window',

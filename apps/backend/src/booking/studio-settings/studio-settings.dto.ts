@@ -45,6 +45,13 @@ export class StudioRulesDto {
 
   @ApiProperty(civilDate)
   openingDate!: string | null;
+
+  @ApiProperty({
+    required: false,
+    description:
+      'False before the studio opens booking: no classes are listed and none can be booked. Absent means open',
+  })
+  bookingOpen?: boolean;
 }
 
 // The values the Administrator may change on the admin web.

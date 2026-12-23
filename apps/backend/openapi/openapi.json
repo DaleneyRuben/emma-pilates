@@ -20440,6 +20440,10 @@
             "format": "date",
             "nullable": true,
             "description": "The studio Opening Date (La Paz), or null while unknown"
+          },
+          "bookingOpen": {
+            "type": "boolean",
+            "description": "False before the studio opens booking: no classes are listed and none can be booked. Absent means open"
           }
         },
         "required": [

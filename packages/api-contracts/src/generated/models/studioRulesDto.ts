@@ -28,4 +28,6 @@ export interface StudioRulesDto {
    * @nullable
    */
   openingDate: string | null;
+  /** False before the studio opens booking: no classes are listed and none can be booked. Absent means open */
+  bookingOpen?: boolean;
 }
