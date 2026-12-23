@@ -25092,7 +25092,7 @@
           },
           "expectedCentavos": {
             "type": "number",
-            "description": "Repeated expenses, salaries, Trainers and consultations not paid yet, BOB centavos"
+            "description": "Repeated expenses not paid yet, and the staff’s pay that can be paid in this month or is late, BOB centavos"
           },
           "registeredExpensesCentavos": {
             "type": "number",
@@ -25114,7 +25114,37 @@
           },
           "unpaidClasses": {
             "type": "number",
-            "description": "About how many classes the Trainers are still to be paid"
+            "description": "How many classes the Trainers are still to be paid"
+          },
+          "unpaidClassesEstimated": {
+            "type": "boolean",
+            "description": "Some of those classes are still to be given, so the count may change"
+          },
+          "unpaidClassesMonth": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "First day of the month those classes were given in; null when they are of several or not over"
+          },
+          "unpaidSalaryMonths": {
+            "description": "First day of each month whose monthly salaries are still to pay in this one",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          "salaryMonths": {
+            "description": "The same, with the ones already paid in this month; empty when a payment made by hand does not say its month",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          "payStartsNextMonth": {
+            "type": "boolean",
+            "description": "The opening month: the pay it earns is all paid from the next month on"
           },
           "unpaidConsultations": {
             "type": "number",

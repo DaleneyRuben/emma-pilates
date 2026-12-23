@@ -9,7 +9,7 @@ import type { MonthCostLineDto } from "./monthCostLineDto";
 export interface MonthCostsDto {
   /** Expenses not voided and Salary Payments, BOB centavos */
   registeredCentavos: number;
-  /** Repeated expenses, salaries, Trainers and consultations not paid yet, BOB centavos */
+  /** Repeated expenses not paid yet, and the staff’s pay that can be paid in this month or is late, BOB centavos */
   expectedCentavos: number;
   /** BOB centavos */
   registeredExpensesCentavos?: number;
@@ -18,8 +18,21 @@ export interface MonthCostsDto {
   /** The tax on the income up to the break-even, BOB centavos */
   taxCentavos?: number;
   lines?: MonthCostLineDto[];
-  /** About how many classes the Trainers are still to be paid */
+  /** How many classes the Trainers are still to be paid */
   unpaidClasses?: number;
+  /** Some of those classes are still to be given, so the count may change */
+  unpaidClassesEstimated?: boolean;
+  /**
+   * First day of the month those classes were given in; null when they are of several or not over
+   * @nullable
+   */
+  unpaidClassesMonth?: string | null;
+  /** First day of each month whose monthly salaries are still to pay in this one */
+  unpaidSalaryMonths?: string[];
+  /** The same, with the ones already paid in this month; empty when a payment made by hand does not say its month */
+  salaryMonths?: string[];
+  /** The opening month: the pay it earns is all paid from the next month on */
+  payStartsNextMonth?: boolean;
   /** Consultations the Nutritionist is still to be paid */
   unpaidConsultations?: number;
 }
