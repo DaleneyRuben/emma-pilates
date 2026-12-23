@@ -86,3 +86,20 @@ export const monthsToOffer = (
   }
   return offers;
 };
+
+/** The categories a month up to `last` would still be paid in. */
+export const pendingCategories = (
+  expenses: readonly RepeatedExpense[],
+  last: Date,
+): Set<string> => {
+  const categories = new Set<string>();
+  for (const expense of expenses) {
+    const first = expense.payments.at(-1);
+    if (first === undefined) continue;
+    for (let month = first.month; month <= last; month = monthAfter(month)) {
+      const pending = pendingRepeated(expense, month);
+      if (pending !== null) categories.add(pending.expenseCategoryId);
+    }
+  }
+  return categories;
+};

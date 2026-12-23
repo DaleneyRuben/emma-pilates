@@ -5,6 +5,7 @@ import { civilText } from '../prisma-audit';
 import {
   monthAfter,
   monthOf,
+  pendingCategories,
   pendingRepeated,
   type RepeatedExpense,
 } from './repeated-expenses';
@@ -82,16 +83,38 @@ export const readRepeatedExpenses = async (
   });
 };
 
+/**
+ * The categories a repeated expense still needs, as far ahead as Gastos goes:
+ * its pending month is paid in that category, so it cannot be deleted.
+ */
+export const categoriesToPay = async (
+  database: Transaction | PrismaClient,
+  now: Date,
+  expenseCategoryId?: string,
+) =>
+  pendingCategories(
+    await readRepeatedExpenses(
+      database,
+      expenseCategoryId === undefined
+        ? {}
+        : { expenses: { some: { expenseCategoryId } } },
+    ),
+    monthAfter(boliviaDate(now)),
+  );
+
+// The second of two changes of one series waits here and then sees the first.
+const lockRepeated = (transaction: Transaction, id: string) =>
+  transaction.$queryRaw`
+    SELECT "id" FROM "back_office"."recurring_expenses"
+    WHERE "id" = ${id}::uuid
+    FOR UPDATE`;
+
 /** What a repeated expense is still to pay in `month`, held until commit. */
 export const lockPendingExpense = async (
   transaction: Transaction,
   input: { recurringExpenseId: string; month: Date; branchId?: string },
 ) => {
-  // The second of two payments of one month waits here and then sees the first.
-  await transaction.$queryRaw`
-    SELECT "id" FROM "back_office"."recurring_expenses"
-    WHERE "id" = ${input.recurringExpenseId}::uuid
-    FOR UPDATE`;
+  await lockRepeated(transaction, input.recurringExpenseId);
   const [repeated] = await readRepeatedExpenses(transaction, {
     id: input.recurringExpenseId,
   });
@@ -207,6 +230,7 @@ export const repeatEdited = async (
   }
   // The first payment took its month from its date, so a corrected date
   // corrects the month too, until another payment settles which is which.
+  await lockRepeated(transaction, recurringExpenseId);
   const payments = await transaction.expense.count({
     where: { recurringExpenseId },
   });
@@ -215,8 +239,16 @@ export const repeatEdited = async (
     previous.incurredOn.getTime() !== edit.incurredOn.getTime();
   const month = moves ? monthOf(edit.incurredOn) : recurringMonth;
   const data = { recurringMonth: month };
-  const repeated = previous.recurringExpense?.endedFrom === null;
+  const endedFrom = previous.recurringExpense?.endedFrom ?? null;
+  const repeated = endedFrom === null;
   if (repeatsMonthly === undefined || repeatsMonthly === repeated) {
+    // Unmarked from the month after this one, it stays so as the month moves.
+    if (endedFrom?.getTime() === monthAfter(recurringMonth).getTime()) {
+      await transaction.recurringExpense.update({
+        where: { id: recurringExpenseId },
+        data: { endedFrom: monthAfter(month) },
+      });
+    }
     return { data, metadata: {} };
   }
   if (repeatsMonthly) {

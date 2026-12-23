@@ -11,6 +11,7 @@ import { civilText, recordBackOfficeAudit } from '../prisma-audit';
 import { requireActiveBranch } from '../booking-references';
 import { runIdempotent } from '../prisma-idempotency';
 import {
+  categoriesToPay,
   expensesOfMonth,
   repeatEdited,
   repeatRecorded,
@@ -69,20 +70,6 @@ export const toExpenseView = (expense: ExpenseRow) => ({
   repeatsMonthly: expense.recurringExpense?.endedFrom === null,
   recurringMonth: expense.recurringMonth,
 });
-
-// A category is in use while an Expense that stands has it (finding 104), or
-// while it repeats: with its payments voided, it is still to pay.
-const usesCategory = {
-  OR: [
-    { voidedAt: null },
-    {
-      recurringExpense: {
-        endedFrom: null,
-        expenses: { none: { voidedAt: null } },
-      },
-    },
-  ],
-} satisfies Prisma.ExpenseWhereInput;
 
 const translate = (error: unknown): never => {
   if (error instanceof BackOfficeError) throw error;
@@ -149,18 +136,19 @@ export const createPrismaExpenses = (
   return {
     listExpenseCategories: async (principal: AuthenticatedPrincipal) => {
       requireAdministrator(principal);
+      const toPay = await categoriesToPay(prisma, dependencies.now());
       const categories = await prisma.expenseCategory.findMany({
         where: { deletedAt: null },
         orderBy: [{ name: 'asc' }, { id: 'asc' }],
         select: {
           id: true,
           name: true,
-          _count: { select: { expenses: { where: usesCategory } } },
+          _count: { select: { expenses: { where: { voidedAt: null } } } },
         },
       });
       return categories.map(({ _count, ...category }) => ({
         ...category,
-        inUse: _count.expenses > 0,
+        inUse: _count.expenses > 0 || toPay.has(category.id),
       }));
     },
 
@@ -199,10 +187,19 @@ export const createPrismaExpenses = (
         const uses = await transaction.expense.count({
           where: {
             expenseCategoryId: input.expenseCategoryId,
-            ...usesCategory,
+            voidedAt: null,
           },
         });
-        if (uses > 0) throw new BackOfficeError('expense_category_in_use');
+        // Finding 104: an Expense that stands has it, or a repeated one is
+        // still to pay in it.
+        const toPay = await categoriesToPay(
+          transaction,
+          dependencies.now(),
+          input.expenseCategoryId,
+        );
+        if (uses > 0 || toPay.has(input.expenseCategoryId)) {
+          throw new BackOfficeError('expense_category_in_use');
+        }
         await transaction.expenseCategory.update({
           where: { id: input.expenseCategoryId },
           data: { deletedAt: dependencies.now() },
