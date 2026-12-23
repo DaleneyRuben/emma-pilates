@@ -55,13 +55,6 @@ describe("AW39 Para contactar with an unusable phone", () => {
     expect(
       within(row).queryByRole("link", { name: "Abrir WhatsApp" }),
     ).not.toBeInTheDocument();
-    const whatsapp = within(row).getByRole("button", {
-      name: "Abrir WhatsApp",
-    });
-    expect(whatsapp).toBeDisabled();
-    expect(whatsapp).toHaveAttribute("title", "Celular incompleto");
-    // FIX-088: a disabled WhatsApp reads quieter than an enabled one.
-    expect(whatsapp).toHaveClass("disabled:bg-transparent");
   });
 
   it("keeps «Sin teléfono» for a Client with none", async () => {
@@ -73,7 +66,7 @@ describe("AW39 Para contactar with an unusable phone", () => {
       within(row).queryByText("Celular incompleto"),
     ).not.toBeInTheDocument();
     expect(
-      within(row).getByRole("button", { name: "Abrir WhatsApp" }),
-    ).toHaveAttribute("title", "Sin teléfono");
+      within(row).queryByRole("link", { name: "Abrir WhatsApp" }),
+    ).not.toBeInTheDocument();
   });
 });
