@@ -38,11 +38,11 @@ describe('a class given back after the renewal was confirmed', () => {
     return sale;
   };
 
-  const payInCash = async (clientId: string) => {
+  const payInCash = async (clientId: string, hours = 3) => {
     const { id: planId } = await world.prisma.plan.findFirstOrThrow({
       where: { classAllowance: 8 },
     });
-    await world.commands(after(3)).recordCashPayment(
+    await world.commands(after(hours)).recordCashPayment(
       {
         clientId,
         planId,
@@ -230,11 +230,15 @@ describe('a class given back after the renewal was confirmed', () => {
     expect(await world.plansOf(client)).toEqual(before);
   });
 
-  const courtesy = (clientId: string, endsOn: string, hours: number) =>
+  const courtesyFrom = (clientId: string, startsOn: string) =>
     createPrismaCourtesyAccess(world.prisma, {
-      now: () => after(hours),
+      now: () => after(1),
     }).grant(
-      { clientId, endsOn: new Date(endsOn) },
+      {
+        clientId,
+        startsOn: new Date(startsOn),
+        endsOn: new Date('2026-10-15'),
+      },
       world.administrator,
       randomUUID(),
     );
@@ -262,18 +266,18 @@ describe('a class given back after the renewal was confirmed', () => {
       '2026-10-15',
       0,
     );
-    await courtesy(client.clientId, '2026-10-15', 1);
+    await courtesyFrom(client.clientId, '2026-09-23');
     await world.giveBase(old.id);
-    await sweep(after(2));
+    await sweep(after(2 * 24));
     const [paid, given] = await world.plansOf(client);
     expect(paid).toMatch(/, 1 \+ 0$/);
     expect(given).toMatch(/ \+ 0$/);
-    await payInCash(client.clientId);
+    await payInCash(client.clientId, 3 * 24);
     await sweep();
-    const after3 = await world.plansOf(client);
-    expect(after3[0]).toMatch(/, 0 \+ 0$/);
-    expect(after3[1]).toMatch(/ \+ 0$/);
-    expect(after3[2]).toBe(`${renewed}, 8 + 1`);
+    const later = await world.plansOf(client);
+    expect(later[0]).toMatch(/, 0 \+ 0$/);
+    expect(later[1]).toMatch(/ \+ 0$/);
+    expect(later[2]).toBe(`${renewed}, 8 + 1`);
   });
 
   it('follows her to the plan she has now when the renewal is over too', async () => {
