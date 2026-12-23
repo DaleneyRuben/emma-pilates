@@ -5,9 +5,13 @@ type RetryOptions = {
   retryAlso?: (error: unknown) => boolean;
   /** Spreads each backoff so racing transactions do not retry in step. */
   random?: () => number;
+  /** Every try, the first included. */
+  maxAttempts?: number;
 };
 
-const maxAttempts = 5;
+const defaultMaxAttempts = 5;
+// The fifth attempt's base: a long race keeps retrying without waiting seconds.
+const maxBackoffMilliseconds = 160;
 
 type PrismaFailure = {
   code?: unknown;
@@ -41,6 +45,7 @@ export const retrySerializable = async <Result>(
     sleep = wait,
     retryAlso = () => false,
     random = Math.random,
+    maxAttempts = defaultMaxAttempts,
   }: RetryOptions = {},
 ): Promise<Result> => {
   for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
@@ -49,7 +54,7 @@ export const retrySerializable = async <Result>(
     } catch (error) {
       const retryable = isWriteConflict(error) || retryAlso(error);
       if (!retryable || attempt === maxAttempts - 1) throw error;
-      const backoff = 10 * 2 ** attempt;
+      const backoff = Math.min(10 * 2 ** attempt, maxBackoffMilliseconds);
       await sleep(backoff + Math.floor(random() * backoff));
     }
   }
