@@ -2,7 +2,8 @@ import { render, waitFor } from "@testing-library/react-native";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Text } from "../ui/text";
 
-import { addCivilDays, boliviaCivilDate } from "../time/session-format";
+import { addCivilDays } from "../plans/start-date-options";
+import { boliviaCivilDate } from "../time/session-format";
 import {
   bookingClosedUntil,
   bookingStrip,
