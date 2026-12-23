@@ -47,6 +47,8 @@ describe.each([
     );
     expect(content).toMatchObject({ alignSelf: "center", maxWidth: 560, width: "100%" });
     expect(screen.queryByTestId("list-detail")).toBeNull();
+    // Every tablet board draws the branch; the phone's do not.
+    expect(screen.getByTestId("ground-decoration-rama")).toBeOnTheScreen();
   });
 });
 
@@ -69,5 +71,6 @@ describe("Lo que ganaste por mes on a phone", () => {
       screen.getByTestId("month-earnings").props.contentContainerStyle,
     );
     expect(content.maxWidth).toBeUndefined();
+    expect(screen.queryByTestId("ground-decoration-rama")).toBeNull();
   });
 });

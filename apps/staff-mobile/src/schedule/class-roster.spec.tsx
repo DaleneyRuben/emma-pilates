@@ -143,6 +143,17 @@ describe("Clase (E-H12/H13)", () => {
     expect(screen.getByRole("button", { name: "Paola Méndez: Llegó" })).not.toBeSelected();
   });
 
+  // E-H12 to E-H12d and their tablet twins draw the branch; E-H13T does not.
+  it("keeps the ground's branch on the front desk's class only", async () => {
+    const { screen } = await openClass("assistant", assistant);
+    expect(screen.getByTestId("ground-decoration-rama")).toBeOnTheScreen();
+    await cleanup();
+    clearMobileQueryCache();
+
+    const other = await openClass("administrator", administrator);
+    expect(other.screen.queryByTestId("ground-decoration-rama")).toBeNull();
+  });
+
   it("opens a Client's file from her name", async () => {
     const { screen } = await openClass("assistant", assistant, {
       "/api/v1/assistant/clients/client-mariana": () =>
