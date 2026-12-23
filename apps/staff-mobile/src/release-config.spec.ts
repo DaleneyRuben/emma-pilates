@@ -133,7 +133,8 @@ describe("staff release configuration", () => {
     expect(packageJson.dependencies).toHaveProperty("expo-notifications");
     expect(appConfig.expo.plugins).toContainEqual([
       "expo-notifications",
-      { defaultChannel: "updates" },
+      // White on transparent: Android draws the full-colour icon as a grey square.
+      { icon: "./assets/notification-icon.png", defaultChannel: "updates" },
     ]);
     expect(appConfig.expo.android).toMatchObject({ googleServicesFile: "./google-services.json" });
     expect(
