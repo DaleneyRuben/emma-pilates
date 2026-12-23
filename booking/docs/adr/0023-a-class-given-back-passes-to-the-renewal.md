@@ -23,3 +23,5 @@ Restoring the class on the old Plan and leaving it there was the other option. S
 
 - A Plan spends its own classes before the extra ones, so on a void the class given back counts as used only when all the bought ones were used too.
 - If the old Plan's end has already passed when the renewal is voided, its classes go back to a Plan that is over.
+- A pause granted during the review moves the renewal behind the old Plan ([ADR-0017](./0017-pause-a-plan-for-health.md)), so the class stays where it is and the old Plan runs to its end.
+- With three Plans in a row, voiding the second and then the third leaves on the third a class that came from the first. Voiding them from the last to the first gives everything back.
