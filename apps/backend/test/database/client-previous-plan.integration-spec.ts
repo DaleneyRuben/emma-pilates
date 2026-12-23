@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { createAssistantClientOperations } from '../../src/booking/assistant/assistant-operations';
+import { createAllowanceAdjustmentCommand } from '../../src/booking/payments/allowance-adjustment-provider';
 import { clientSubscriptionPauseReads } from '../../src/booking/client/client-subscription-pause-reads';
 import {
   fixtures,
@@ -77,6 +78,26 @@ describe('a Plan yet to start: the one before it, and the desk search', () => {
       planName: 'Paquete de 4 clases',
       endsOn: '2026-09-18',
     });
+  });
+
+  it('takes the class an Administrator returns before its first day', async () => {
+    const { clientId } = await bought('Devolución por empezar');
+    const plan = await world.prisma.subscription.findFirstOrThrow({
+      where: { clientId },
+      select: { id: true },
+    });
+
+    await createAllowanceAdjustmentCommand(world.prisma, () => now)(
+      { clientId, classes: 1, reason: 'class_return' },
+      await world.staffPrincipal('emma.vargas@example.com'),
+    );
+
+    await expect(
+      world.prisma.allowanceAdjustment.findMany({
+        where: { clientId, reason: 'CLASS_RETURN' },
+        select: { subscriptionId: true, classes: true },
+      }),
+    ).resolves.toEqual([{ subscriptionId: plan.id, classes: 1 }]);
   });
 
   it('gives its day in the desk search, and none while another is in force', async () => {
