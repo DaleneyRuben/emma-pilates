@@ -3,6 +3,7 @@ import { createPrismaEvaluationCommands } from '../../src/booking/evaluations/pr
 import { createPrismaSessionMaterializer } from '../../src/booking/sessions/prisma-session-materializer';
 import { createPrismaAccountDevices } from '../../src/notifications/devices/prisma-account-devices';
 import { recordNotification } from '../../src/notifications/prisma-notification-store';
+import type { AuthenticatedPrincipal } from '../../src/system-identity/authentication/resolve-authenticated-principal';
 import { boliviaInstant } from '../../src/time/bolivia-time';
 import {
   closureCodeOf,
@@ -331,19 +332,54 @@ describe('what closing some days does to the agenda', () => {
     });
   });
 
+  it('lets only the Administrator close, or see what it would do', async () => {
+    const before = await world.prisma.session.count({
+      where: { state: 'SCHEDULED' },
+    });
+    const roles = [
+      'coordinator',
+      'assistant',
+      'trainer',
+      'nutritionist',
+    ] as const;
+    const others: AuthenticatedPrincipal[] = [
+      world.coordinator,
+      await world.newClient('Clienta').then(({ accountId, clientId }) => ({
+        accountId,
+        authenticationSessionId: randomUUID(),
+        identity: { kind: 'client' as const, clientId },
+      })),
+      ...roles.map((role) => ({
+        ...world.assistant,
+        identity: { ...world.assistant.identity, role },
+      })),
+    ] as AuthenticatedPrincipal[];
+    const command = world.closing('2026-10-05', '2026-10-07');
+    for (const principal of others) {
+      await expect(
+        closureCodeOf(world.closures().preview(command, principal)),
+      ).resolves.toBe('studio_closure_access_denied');
+      await expect(
+        closureCodeOf(world.closures().close(command, principal)),
+      ).resolves.toBe('studio_closure_access_denied');
+    }
+    await expect(world.prisma.studioClosure.count()).resolves.toBe(0);
+    await expect(
+      world.prisma.session.count({ where: { state: 'SCHEDULED' } }),
+    ).resolves.toBe(before);
+  });
+
   it('refuses what cannot be closed', async () => {
     const code = (
       startsOn: string,
       endsOn: string,
       options: Parameters<CloseDaysWorld['closing']>[2] = {},
-      who = world.administrator,
     ) =>
       closureCodeOf(
-        world.closures().close(world.closing(startsOn, endsOn, options), who),
+        world
+          .closures()
+          .close(world.closing(startsOn, endsOn, options), world.administrator),
       );
-    await expect(
-      code('2026-10-05', '2026-10-07', {}, world.assistant),
-    ).resolves.toBe('studio_closure_access_denied');
     await expect(code('2026-10-07', '2026-10-05')).resolves.toBe(
       'studio_closure_invalid',
     );
@@ -365,9 +401,7 @@ describe('what closing some days does to the agenda', () => {
     await expect(
       code('2026-10-05', '2026-10-05', { branchId: randomUUID() }),
     ).resolves.toBe('studio_closure_branch_not_found');
-    await expect(
-      code('2026-10-05', '2026-10-07', {}, world.coordinator),
-    ).resolves.toBe('resolved');
+    await expect(code('2026-10-05', '2026-10-07')).resolves.toBe('resolved');
     await expect(code('2026-10-06', '2026-10-06')).resolves.toBe(
       'studio_closure_already_closed',
     );
