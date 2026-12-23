@@ -215,6 +215,33 @@ describe('first 90 days job (PostgreSQL)', () => {
     ).toBe(0);
   });
 
+  it('counts the 7 days from her last class, not from the day she booked it', async () => {
+    const at = new Date('2026-10-12T16:00:00.000Z');
+    const withClass = async (name: string, startsAt: string) => {
+      const client = await createClientWithPlan(prisma, { name, startsOn });
+      await createBookedSession(prisma, {
+        clientId: client.clientId,
+        subscriptionId: client.subscriptionId,
+        accountId: client.accountId,
+        createdAt: new Date('2026-10-02T15:00:00.000Z'),
+        startsAt: new Date(startsAt),
+      });
+      return client.clientId;
+    };
+    const yesterday = await withClass('Vino ayer', '2026-10-11T15:00:00.000Z');
+    // 21:30 of 5 October in La Paz.
+    const aWeekAgo = await withClass('Hace 7 días', '2026-10-06T01:30:00.000Z');
+
+    await createFirst90DaysJob(prisma, () => at, recordNotification).execute();
+
+    await expect(
+      prisma.contactAlert.findMany({
+        where: { clientId: { in: [yesterday, aWeekAgo] } },
+        select: { clientId: true, reason: true },
+      }),
+    ).resolves.toEqual([{ clientId: aWeekAgo, reason: 'NO_BOOKING_7_DAYS' }]);
+  });
+
   it('ignores a class booked after day 15 when it opens the day-15 alert', async () => {
     const day15 = new Date('2026-10-16T16:00:00.000Z');
     const client = await createClientWithPlan(prisma, {

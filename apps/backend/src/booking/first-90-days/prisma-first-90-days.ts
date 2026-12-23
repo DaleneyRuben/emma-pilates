@@ -181,6 +181,11 @@ const alertStateFrom = (
         : latest,
     null,
   );
+  const lastClassAt = booked.reduce<Date | null>(
+    (latest, { session }) =>
+      latest === null || session.startsAt > latest ? session.startsAt : latest,
+    null,
+  );
   const openUncontacted: ClientAlertState['openUncontacted'] = {};
   const lastContactedAt: ClientAlertState['lastContactedAt'] = {};
   const everOpened: ClientAlertState['everOpened'] = {};
@@ -200,10 +205,10 @@ const alertStateFrom = (
   return {
     clientId,
     startsOn: withoutPausedDays(startsOn, today, pauses),
-    lastBookedOn:
-      lastBookedAt === null
+    lastClassOn:
+      lastClassAt === null
         ? null
-        : withoutPausedDays(boliviaDate(lastBookedAt), today, pauses),
+        : withoutPausedDays(boliviaDate(lastClassAt), today, pauses),
     lastBookedAt,
     hasUpcomingBooking: booked.some(
       (booking) => booking.session.startsAt > instant,
