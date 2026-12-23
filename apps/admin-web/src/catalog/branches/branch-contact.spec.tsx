@@ -210,6 +210,7 @@ describe("Sucursales: a Branch's Maps link and WhatsApp numbers", () => {
 
   it.each([
     "http://g.page/r/CdEfGh123/review",
+    "https:g.page/r/CdEfGh123/review",
     "https://www.facebook.com/emma/reviews",
     "https://google.com.example.com/review",
     "g.page/r/CdEfGh123/review",

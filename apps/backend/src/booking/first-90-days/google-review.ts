@@ -10,12 +10,12 @@ type Visit = {
 };
 
 /**
- * The Branch where she had most classes, the latest one if they tie, when it
+ * The Branch where she attended most classes, the latest one if they tie, when it
  * has a link for reviews. Never another Branch: she would review a place she
  * hardly knows.
  */
 export const reviewBranchOf = (
-  /** Her classes, the latest first. */
+  /** The classes she attended, the latest first. */
   visits: readonly Visit[],
 ): string | null => {
   const classes = new Map<string, number>();
@@ -35,17 +35,13 @@ export const reviewBranchOf = (
 export const findReviewBranch = async (
   prisma: PrismaClient,
   clientId: string,
-  now: Date,
 ): Promise<string | null> =>
   reviewBranchOf(
     await prisma.booking.findMany({
       where: {
         clientId,
         state: BookingState.BOOKED,
-        session: { startsAt: { lt: now } },
-        NOT: {
-          attendanceRecord: { is: { outcome: AttendanceOutcome.NO_SHOW } },
-        },
+        attendanceRecord: { is: { outcome: AttendanceOutcome.ATTENDED } },
       },
       orderBy: [{ session: { startsAt: 'desc' } }, { id: 'asc' }],
       select: {

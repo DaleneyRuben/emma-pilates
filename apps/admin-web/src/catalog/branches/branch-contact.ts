@@ -43,14 +43,9 @@ const googleHosts = new Set([
 ]);
 
 const isGoogleLink = (value: string): boolean => {
-  if (!URL.canParse(value)) return false;
-  const { protocol, host, username, password } = new URL(value);
-  return (
-    protocol === "https:" &&
-    googleHosts.has(host) &&
-    username === "" &&
-    password === ""
-  );
+  if (!value.startsWith("https://") || !URL.canParse(value)) return false;
+  const { host, username, password } = new URL(value);
+  return googleHosts.has(host) && username === "" && password === "";
 };
 
 export const contactSchema = {

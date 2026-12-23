@@ -366,8 +366,7 @@ export const createFirst90DaysJob = (
           today,
           occurredAt: morning,
           findFirstRealPlans: () => findFirstRealPlans(prisma, today),
-          findReviewBranch: (clientId) =>
-            findReviewBranch(prisma, clientId, instant),
+          findReviewBranch: (clientId) => findReviewBranch(prisma, clientId),
           record,
         }),
       ]);

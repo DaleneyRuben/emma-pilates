@@ -62,6 +62,8 @@ describe('branchContactInput', () => {
     'https://notgoogle.com/review',
     'https://sites.google.com/view/anyone',
     'https://',
+    'HTTPS://g.page/r/CdEfGh123/review',
+    'https:g.page/r/CdEfGh123/review',
     'g.page/r/CdEfGh123/review',
     `https://g.page/r/${'x'.repeat(500)}/review`,
   ])('rejects the review link %s', (reviewUrl) => {
