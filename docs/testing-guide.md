@@ -15492,6 +15492,20 @@ F. **Voiding the paused plan's sale.** Before the pause starts, the pause is tak
 
 Specs: `freeze-moves.integration-spec.ts`, `freeze-moves-health-pause.integration-spec.ts`, `founder-pauses.integration-spec.ts`, `freeze-void.integration-spec.ts`, `freeze-approval.integration-spec.ts`.
 
+## Test 256b: the 15-day pause moves the next plan, in both apps (follow-up 348, owner approved 2026-12-22)
+
+Needs the API of Test 256. Check on a phone and a tablet of each platform; the boards are named in brackets.
+
+Set up: a Client on a Plan of 90 days with a next plan already paid that starts the day after this one ends, one class booked inside the days she will pause and one in the first days of the next plan.
+
+A. **Asking (C12h3, C12i10, 12Ti2).** Mi plan offers **Pausar plan**. She can choose up to 15 days. The summary adds «Tu próximo plan empieza el …» with «Antes, el …», and the note ends with «También las de tu próximo plan, si caen antes de su nueva fecha.». Without a next plan neither line is there. A 16th day, a past day and a day after the end still say why.
+B. **In review (C12c4).** Open the pause row in Mi plan: «Tu próximo plan empezaría el …». The notice «Tu próximo plan empieza el …» still gives today's date.
+C. **Deciding (E-D09d, E-D09dT).** Administrator and Coordinator, **Revisar pausa**: under «Vencería», «Su próximo plan empieza el …» and «Se cancelan 2 reservas» with one line each. With no next plan and bookings inside the pause, only the second row (E-D09e). With nothing cancelled, no row about it.
+D. **Approved (C12d3, 12Tx, E-D10c, E-D10cT).** Mi plan says «Tu próximo plan empieza el …» with «Antes, el …» in the pause row, before and during the pause. The decided review keeps the next plan and no longer lists bookings.
+E. **Bought after the approval.** A next plan bought once the pause is approved shows no «Antes, el …»: the pause did not move it.
+F. **Notice (C19s, 19Ts).** «Se cancelaron 2 reservas y las clases volvieron a tu plan.» after the new end date, whole and not cut.
+G. **One word.** «Próximo plan» in Mi plan, a refused purchase, Revisar pago, the payment notice and the sale at reception. Nothing says «plan siguiente».
+
 ## Test 257: buying again after a voided plan (booking ADR-0012)
 
 Use a Client whose plan is running, and sell her a next plan. As the Administrator, void that next sale before it starts.
@@ -15513,16 +15527,15 @@ C. **Renewing late still loses it.** More than 7 days after her plan's end with 
 
 Specs: `founder-single-class.integration-spec.ts`.
 
-## Test 259: the 15-day pause moves the next plan, in both apps (follow-up 348, owner approved 2026-12-22)
+## Test 259: a void gives back the days its sale cut (booking ADR-0012)
 
-Needs the API of Test 256. Check on a phone and a tablet of each platform; the boards are named in brackets.
+Use a Client whose plan has no classes left and still has weeks to run. Note its end date.
 
-Set up: a Client on a Plan of 90 days with a next plan already paid that starts the day after this one ends, one class booked inside the days she will pause and one in the first days of the next plan.
+A. **The cut.** Sell her a plan that starts in a few days: her current plan now ends the day before it. By transfer the cut comes when the Administrator confirms it.
+B. **The void.** As the Administrator, void that sale. Mi plan and her file show the first plan with the end date you noted. The same happens when the voided plan had already started.
+C. **A courtesy.** Give a Client a courtesy, sell her a plan that starts tomorrow and void it: the courtesy has its end date and its classes back, and she can book.
+D. **A pause in between.** Grant a health pause on the cut plan before the void: after it, the plan ends on the old date plus the paused days.
+E. **Another plan sold after.** With a second real plan queued behind the voided one, the first plan ends the day before that second plan. Void the second too and the first gets its whole term back.
+F. **Founder.** She keeps the place while the restored plan runs, and loses it as usual when more than 7 days pass after its end.
 
-A. **Asking (C12h3, C12i10, 12Ti2).** Mi plan offers **Pausar plan**. She can choose up to 15 days. The summary adds «Tu próximo plan empieza el …» with «Antes, el …», and the note ends with «También las de tu próximo plan, si caen antes de su nueva fecha.». Without a next plan neither line is there. A 16th day, a past day and a day after the end still say why.
-B. **In review (C12c4).** Open the pause row in Mi plan: «Tu próximo plan empezaría el …». The notice «Tu próximo plan empieza el …» still gives today's date.
-C. **Deciding (E-D09d, E-D09dT).** Administrator and Coordinator, **Revisar pausa**: under «Vencería», «Su próximo plan empieza el …» and «Se cancelan 2 reservas» with one line each. With no next plan and bookings inside the pause, only the second row (E-D09e). With nothing cancelled, no row about it.
-D. **Approved (C12d3, 12Tx, E-D10c, E-D10cT).** Mi plan says «Tu próximo plan empieza el …» with «Antes, el …» in the pause row, before and during the pause. The decided review keeps the next plan and no longer lists bookings.
-E. **Bought after the approval.** A next plan bought once the pause is approved shows no «Antes, el …»: the pause did not move it.
-F. **Notice (C19s, 19Ts).** «Se cancelaron 2 reservas y las clases volvieron a tu plan.» after the new end date, whole and not cut.
-G. **One word.** «Próximo plan» in Mi plan, a refused purchase, Revisar pago, the payment notice and the sale at reception. Nothing says «plan siguiente».
+Specs: `void-gives-days-back.integration-spec.ts`.
