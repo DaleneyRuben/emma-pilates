@@ -46,6 +46,7 @@ describe("clientNotificationAction", () => {
     ],
     [notice("subscription_expiring"), "Renovar mi plan", ["ProfileTab", { screen: "Plans" }]],
     [notice("classes_ran_out"), "Renovar mi plan", ["ProfileTab", { screen: "Plans" }]],
+    [notice("founder_discount_ending"), "Renovar mi plan", ["ProfileTab", { screen: "Plans" }]],
     [notice("founder_membership_lost"), "Ver planes", ["ProfileTab", { screen: "Plans" }]],
     // Follow-up 338b (C19p): «¡Empezó la preventa de Emma Pilates Studio!».
     [notice("booking_opened", "booking"), "Reservar una clase", ["Booking", { screen: "Browse" }]],

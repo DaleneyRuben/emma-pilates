@@ -281,6 +281,24 @@ describe('founder renewal deadline', () => {
       civil('2026-10-31'),
     );
   });
+
+  it('is the last start the gap rule lets through', () => {
+    const latestRealEnd = civil('2026-10-23');
+    const today = civil('2026-10-25');
+    const deadline = founderRenewalDeadline(latestRealEnd, rules);
+    const loses = (nextStart: Date) =>
+      decideFounderGap({
+        today,
+        rules,
+        membership: { status: 'active', lostAt: null },
+        latestRealEnd,
+        nextStart,
+        nextSoldOn: today,
+      }).lose;
+
+    expect(loses(deadline)).toBe(false);
+    expect(loses(new Date(deadline.getTime() + day))).toBe(true);
+  });
 });
 
 describe('isFounder', () => {

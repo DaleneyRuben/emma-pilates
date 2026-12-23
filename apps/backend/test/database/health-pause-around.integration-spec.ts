@@ -257,9 +257,14 @@ describe('what the rest of the studio does with a health pause', () => {
             accountId: client.accountId,
             type: 'founder_membership_recovered',
           },
-          select: { message: true },
+          select: { title: true, message: true },
         }),
-      ).resolves.toEqual([{ message: 'Tu membresía fundadora sigue activa.' }]);
+      ).resolves.toEqual([
+        {
+          title: 'Recuperaste tu 15 % de descuento',
+          message: 'Vale desde tu próxima compra.',
+        },
+      ]);
       await nightly(at('2026-09-22'));
       await expect(status()).resolves.toBe('ACTIVE');
     });

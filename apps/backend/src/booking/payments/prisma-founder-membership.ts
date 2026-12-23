@@ -121,15 +121,6 @@ export const readFounderPrice = async (
   return { held, price };
 };
 
-export const readFounderRenewal = async (
-  transaction: Transaction,
-  clientId: string,
-): Promise<{ gapDays: number } | null> => {
-  if (!(await readIsFounder(transaction, clientId))) return null;
-  const rules = await readFounderRules(transaction);
-  return { gapDays: rules.founderGapDays };
-};
-
 // The list price stays on the Payment; the discount is stored beside it.
 export const priceFounderSale = async (
   transaction: Transaction,

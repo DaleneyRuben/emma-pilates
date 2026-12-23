@@ -32,6 +32,8 @@ const silent = [
   'payment_confirmed',
   'subscription_expiring',
   'classes_ran_out',
+  // Idea 9 (owner, 2026-12-23): «Guarda tu 15 % de descuento».
+  'founder_discount_ending',
   // Owner, 2026-11-28: the payout QR's only notice now.
   'payout_qr_problem',
   // Owner, 2026-11-28 (staff payments): quiet, as the other money notices.

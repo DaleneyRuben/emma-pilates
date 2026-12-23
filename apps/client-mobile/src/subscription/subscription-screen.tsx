@@ -314,6 +314,12 @@ export function SubscriptionScreen() {
                       label="Comprar un plan"
                       onPress={() => navigation.navigate("Plans")}
                     />
+                    {/* Idea 9 (owner, 2026-12-23): it stays after the plan ends. */}
+                    {!expired || founderRenewalDeadline == null ? null : (
+                      <Text style={styles.renewNote} variant="secundario">
+                        {`Tu próximo plan debe empezar el ${formatCivilDate(founderRenewalDeadline)} o antes para mantener tu 15 % de descuento.`}
+                      </Text>
+                    )}
                   </View>
                 </View>
               ) : guestPass === null && canFreeze ? (

@@ -114,6 +114,8 @@ En cada venta: NIT o CI, nombre o razón social, y una marca de "factura emitida
 - **15 % de descuento en cualquier plan**, excepto la clase suelta.
 - Ligada a la persona, no al plan: si cambia de plan, el descuento sigue.
 - Se pierde de forma **automática y definitiva** si pasan más de **7 días** entre el fin de un plan y el inicio del siguiente.
+- **Aviso antes de perderlo** (dueña, 23-12-2026): dos días antes del último día en que puede empezar el próximo plan (fin del plan más 8 días, contando lo que mueven las pausas), a las 09:00: «Guarda tu 15 % de descuento». Una sola vez, y no a quien ya compró, tiene un pago en revisión o una compra abierta, o está en pausa por salud. Mi plan mantiene la fecha después de que el plan termina.
+- **El precio sigue la fecha de inicio elegida** (dueña, 23-12-2026): pasado ese día, la app y recepción muestran y cobran el precio completo. La clienta nunca lee «Membresía fundadora».
 - No se acumula con la clase de regalo. Sí participa en "invita a una amiga" y en las campañas (17-11-2026: «TODAS las clientas»).
 - Guardar el descuento en el pago (`discountCentavos`, `discountReason`).
 

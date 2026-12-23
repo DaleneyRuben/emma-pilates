@@ -136,6 +136,8 @@ const catalog: Record<string, PushPresentation> = {
   lifecycle_day_2: { sound: false, lockScreen: 'entry' },
   // Idea 16 (owner, 2026-12-23): the approved lock screen shows it whole.
   google_review: { sound: false, lockScreen: 'entry' },
+  // Idea 9 (owner, 2026-12-23): a date and a discount, never an amount.
+  founder_discount_ending: { sound: false, lockScreen: 'entry' },
   subscription_expiring: { sound: false, lockScreen: 'entry' },
   // Idea 13 (owner, 2026-12-23): the approved lock screen shows it whole.
   classes_ran_out: { sound: false, lockScreen: 'entry' },

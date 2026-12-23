@@ -10,7 +10,12 @@ import {
   type NotificationRecorder,
 } from '../../notifications/prisma-notification-store';
 import { boliviaDate } from '../../time/bolivia-time';
-import { decideFounderGap, type FounderRules } from './founder-membership';
+import {
+  decideFounderGap,
+  founderRenewalDeadline,
+  type FounderRules,
+} from './founder-membership';
+import { discountLostNotice } from './founder-notices';
 import {
   countsInFounderGap,
   founderGapPaymentSelect,
@@ -28,10 +33,82 @@ type Transaction = Prisma.TransactionClient;
 const civil = (date: Date): Date =>
   new Date(`${date.toISOString().slice(0, 10)}T00:00:00.000Z`);
 
+// Voided and courtesy Subscriptions are not a real end.
+const readLatestRealEnd = async (
+  transaction: Transaction,
+  input: { clientId: string; since: Date },
+): Promise<Date | null> => {
+  const paid = await transaction.subscription.findMany({
+    where: {
+      clientId: input.clientId,
+      payment: {
+        state: { not: 'VOIDED' },
+        method: { not: PaymentMethod.COURTESY },
+      },
+    },
+    select: { endsOn: true, payment: { select: founderGapPaymentSelect } },
+  });
+  const latest = paid
+    .filter(({ payment }) => countsInFounderGap(payment, input.since))
+    .reduce<Date | null>(
+      (end, { endsOn }) => (end === null || endsOn > end ? endsOn : end),
+      null,
+    );
+  return latest === null ? null : civil(latest);
+};
+
+type FounderDeadline = { latestRealEnd: Date; deadline: Date };
+
+const readDeadline = async (
+  transaction: Transaction,
+  input: { clientId: string; today: Date; held?: HeldFounder | null },
+): Promise<FounderDeadline | null> => {
+  const held =
+    input.held === undefined
+      ? await readHeldFounder(transaction, input.clientId)
+      : input.held;
+  if (held?.status !== FounderMembershipStatus.ACTIVE) return null;
+  const latestRealEnd = await readLatestRealEnd(transaction, {
+    clientId: input.clientId,
+    since: held.since,
+  });
+  if (latestRealEnd === null) return null;
+  const deadline = founderRenewalDeadline(
+    latestRealEnd,
+    await readFounderRules(transaction),
+  );
+  return civil(input.today) > deadline ? null : { latestRealEnd, deadline };
+};
+
+const isoDay = (date: Date): string => date.toISOString().slice(0, 10);
+
+/** The last start that keeps her discount; null when there is none to keep. */
+export const readFounderRenewalDeadline = async (
+  transaction: Transaction,
+  clientId: string,
+  today: Date,
+): Promise<string | null> => {
+  const found = await readDeadline(transaction, { clientId, today });
+  return found === null ? null : isoDay(found.deadline);
+};
+
+/**
+ * That day for a Plan sold today. While her Plan runs there is none: one
+ * bought in advance keeps the discount on any day she may choose (ADR-0013).
+ */
+export const readDiscountStartsBy = async (
+  transaction: Transaction,
+  input: { clientId: string; today: Date; held: HeldFounder | null },
+): Promise<string | undefined> => {
+  const found = await readDeadline(transaction, input);
+  return found === null || civil(input.today) <= found.latestRealEnd
+    ? undefined
+    : isoDay(found.deadline);
+};
+
 // A future start that opens more than the allowed gap loses the membership.
 // Pricing asks first, so an abandoned transfer pays list without losing the
-// place. The loss is written when the sale is confirmed. Voided and courtesy
-// Subscriptions are not a real end.
+// place. The loss is written when the sale is confirmed.
 // soldOn is the day the next Plan was sold (booking ADR-0013); today when
 // the sale is being made now.
 export const founderGapWouldLose = async (
@@ -50,32 +127,16 @@ export const founderGapWouldLose = async (
       ? await readHeldFounder(transaction, input.clientId)
       : input.held;
   if (held?.status !== FounderMembershipStatus.ACTIVE) return false;
-  const paid = await transaction.subscription.findMany({
-    where: {
-      clientId: input.clientId,
-      payment: {
-        state: { not: 'VOIDED' },
-        method: { not: PaymentMethod.COURTESY },
-      },
-    },
-    select: { endsOn: true, payment: { select: founderGapPaymentSelect } },
+  const latestRealEnd = await readLatestRealEnd(transaction, {
+    clientId: input.clientId,
+    since: held.since,
   });
-  const subscriptions = paid.filter(({ payment }) =>
-    countsInFounderGap(payment, held.since),
-  );
-  const latestRealEnd = subscriptions.reduce<Date | null>(
-    (latest, subscription) =>
-      latest === null || subscription.endsOn.getTime() > latest.getTime()
-        ? subscription.endsOn
-        : latest,
-    null,
-  );
   const rules = input.rules ?? (await readFounderRules(transaction));
   const decision = decideFounderGap({
     today: civil(input.today),
     rules,
     membership: { status: 'active', lostAt: null },
-    latestRealEnd: latestRealEnd === null ? null : civil(latestRealEnd),
+    latestRealEnd,
     nextStart: civil(input.nextStart),
     nextSoldOn: civil(input.soldOn ?? input.today),
   });
@@ -169,8 +230,7 @@ export const loseFounderForGap = async (
       category: 'reminder',
       type: 'founder_membership_lost',
       businessEventKey: `founder-membership-lost:${held.id}`,
-      title: 'Membresía fundadora',
-      message: `Pasaron más de ${rules.founderGapDays} días sin plan, así que tu membresía fundadora se perdió.`,
+      ...discountLostNotice(rules),
       destination: { type: 'subscription', id: null },
       occurredAt: input.now,
     });

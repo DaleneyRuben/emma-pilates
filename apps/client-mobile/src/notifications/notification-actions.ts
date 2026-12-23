@@ -80,6 +80,8 @@ const byType: Readonly<Record<string, (notice: Notice) => ClientNotificationActi
   subscription_expiring: () => ({ ...plans, label: "Renovar mi plan" }),
   // Idea 13 (owner, 2026-12-23).
   classes_ran_out: () => ({ ...plans, label: "Renovar mi plan" }),
+  // Idea 9 (owner, 2026-12-23): two days left to keep her 15 %.
+  founder_discount_ending: () => ({ ...plans, label: "Renovar mi plan" }),
   founder_membership_lost: () => plans,
   // Follow-up 338b (C19p): «¡Empezó la preventa de Emma Pilates Studio!».
   presale_started: () => ({ ...plans, label: "Ver los planes" }),

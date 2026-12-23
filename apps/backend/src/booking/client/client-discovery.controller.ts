@@ -105,6 +105,9 @@ const toPlanDto = (plan: PlanSummary): PlanDto => ({
   ...(plan.launchPlacesLeft === undefined
     ? {}
     : { launchPlacesLeft: plan.launchPlacesLeft }),
+  ...(plan.discountStartsBy === undefined
+    ? {}
+    : { discountStartsBy: plan.discountStartsBy }),
 });
 
 @Controller({ path: 'clients/current', version: '1' })

@@ -10,11 +10,13 @@ import {
 import {
   addCivilDays,
   boliviaCivilDate,
+  discountDeadline,
   FadeScrollView,
   NoticeRow,
   openingAhead,
   priceChangeOf,
   PriceChangedSheet,
+  priceForStart,
   PrimaryButton,
   QueryFailure,
   Screen,
@@ -138,7 +140,7 @@ export function PlanDetailScreen({ route }: { route: { params: { planId: string 
     );
   }
 
-  const detail = price.priced(plan.data.data);
+  const quoted = price.priced(plan.data.data);
   const view = subscription.data?.status === 200 ? subscription.data.data : undefined;
   const renewalStartsOn = view?.renewalStartsOn;
   const firstStart = firstStartAfterGuestClass(view, today, new Date());
@@ -147,6 +149,15 @@ export function PlanDetailScreen({ route }: { route: { params: { planId: string 
   const earliest = opening ?? today;
   const startsOn =
     chosenStart ?? (firstStart !== null && firstStart > earliest ? firstStart : earliest);
+  const chosen = renewalStartsOn === undefined ? startsOn : (nextStart ?? renewalStartsOn);
+  // Owner, 2026-12-23: the price is the one of the day she chose.
+  const detail = priceForStart(quoted, chosen);
+  const keepsDiscount = discountDeadline(quoted, renewalStartsOn ?? earliest);
+  const chooseDay = (day: string) => {
+    if (renewalStartsOn === undefined) setChosenStart(day);
+    else setNextStart(day);
+    price.dayChanged(quoted);
+  };
   const beforeGuestClass = firstStart !== null && startsOn < firstStart;
 
   // A Purchase Intent freezes the amount to transfer: the Plan's full price,
@@ -160,7 +171,7 @@ export function PlanDetailScreen({ route }: { route: { params: { planId: string 
       const created = await createPurchaseIntent(
         {
           planId: detail.id,
-          startsOn: renewalStartsOn === undefined ? startsOn : (nextStart ?? renewalStartsOn),
+          startsOn: chosen,
           expectedAmountCentavos: shownCentavos,
         },
         { headers },
@@ -170,6 +181,7 @@ export function PlanDetailScreen({ route }: { route: { params: { planId: string 
       if (change !== null) {
         price.ask(change);
         void queryClient.invalidateQueries({ queryKey: getListPlansQueryKey() });
+        void plan.refetch();
         return;
       }
       price.settle();
@@ -234,7 +246,7 @@ export function PlanDetailScreen({ route }: { route: { params: { planId: string 
               {renewalStartsOn === undefined ? null : (
                 <RenewalStartChooser
                   firstDay={renewalStartsOn}
-                  onSelect={setNextStart}
+                  onSelect={chooseDay}
                   selected={nextStart ?? renewalStartsOn}
                 />
               )}
@@ -246,7 +258,12 @@ export function PlanDetailScreen({ route }: { route: { params: { planId: string 
                   selected={startsOn}
                   startDateLimitDays={studioRules.startDateLimitDays}
                   today={today}
-                  onSelect={setChosenStart}
+                  onSelect={chooseDay}
+                />
+              )}
+              {keepsDiscount === null ? null : (
+                <Rule
+                  text={`Para mantener tu ${keepsDiscount.percent} % de descuento, elige el ${formatCivilDate(keepsDiscount.day)} o antes.`}
                 />
               )}
               {opening === null || renewalStartsOn !== undefined ? null : (

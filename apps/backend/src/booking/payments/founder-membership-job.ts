@@ -22,6 +22,8 @@ import {
   founderGapPaymentSelect,
 } from './founder-plan-history';
 import { pausesMadeTheGap } from './founder-gap-by-pauses';
+import { discountLostNotice } from './founder-notices';
+import { remindDiscountDeadline } from './remind-discount-deadline';
 import { endLapsedFounderMemberships } from './end-lapsed-founder-memberships';
 
 const dayMilliseconds = 24 * 60 * 60 * 1_000;
@@ -230,6 +232,12 @@ export const createFounderMembershipJob = (
           clientId,
           nextConfirmedAt,
         }),
+      remindDeadline: remindDiscountDeadline(
+        prisma,
+        recordNotification,
+        version,
+        { now: instant, today, occurredAt },
+      ),
       markLost: (input) =>
         prisma.$transaction(async (transaction) => {
           const changed = await transaction.founderMembership.updateMany({
@@ -259,8 +267,7 @@ export const createFounderMembershipJob = (
             category: 'reminder',
             type: 'founder_membership_lost',
             businessEventKey: `founder-membership-lost:${input.id}`,
-            title: 'Membresía fundadora',
-            message: `Pasaron más de ${version.founderGapDays} días sin plan, así que tu membresía fundadora se perdió.`,
+            ...discountLostNotice(version),
             destination: { type: 'subscription', id: null },
             occurredAt,
           });
@@ -269,5 +276,3 @@ export const createFounderMembershipJob = (
     });
   },
 });
-
-export const founderCoveredUntil = addDays;

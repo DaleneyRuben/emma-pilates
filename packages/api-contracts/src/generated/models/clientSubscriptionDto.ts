@@ -25,7 +25,7 @@ export interface ClientSubscriptionDto {
    */
   nextSubscription?: ClientSubscriptionSummaryDto | null;
   /**
-   * A founder renews before this date. Absent when she is not a founder or has no current Subscription.
+   * The last day her next Plan may start and keep her discount, also after her Plan ended. Absent when she has no discount to keep.
    * @nullable
    */
   founderRenewalDeadline?: string | null;

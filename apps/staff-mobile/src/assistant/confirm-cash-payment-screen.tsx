@@ -14,8 +14,10 @@ import {
   invoiceDataPayload,
   type InvoiceChoice,
   NoticeRow,
+  discountDeadline,
   priceChangeOf,
   PriceChangedSheet,
+  priceForStart,
   Screen,
   spacing,
   usePriceChange,
@@ -108,7 +110,7 @@ export function ConfirmCashPaymentScreen({
   const queryClient = useQueryClient();
   const api = useMemo(() => createAssistantApi(fetcher), [fetcher]);
   const price = usePriceChange();
-  const quote = price.priced(route.params.quote);
+  const plan = price.priced(route.params.quote);
   const hold = useQrHold(api, clientId);
   const branches = useCashBranches();
   const branchId = branches.branch?.id ?? null;
@@ -145,6 +147,8 @@ export function ConfirmCashPaymentScreen({
   const invoiceData = invoiceDataPayload(invoice);
   const { firstDay, hasDays } = usePaymentStartDays(renewalStartsOn, today);
   const start = nextStart ?? chosenStart ?? firstDay;
+  // Owner, 2026-12-23: the amount is the one of the chosen day.
+  const quote = priceForStart(plan, start);
   const amount = formatMoney(quote.priceCentavos);
 
   const refuse = (error: unknown, fallback: string) => {
@@ -229,8 +233,10 @@ export function ConfirmCashPaymentScreen({
   const chooseDay = (day: string) => {
     if (renewalStartsOn === undefined) setChosenStart(day);
     else setNextStart(day);
+    price.dayChanged(plan);
+    const dayPlan = plan.discountStartsBy === undefined ? plan : route.params.quote;
     // The day can change what she pays, and the QR is already on screen.
-    if (method === "qr") void showQr(quote.priceCentavos, day);
+    if (method === "qr") void showQr(priceForStart(dayPlan, day).priceCentavos, day);
   };
 
   const sendReceipt = async (shownCentavos: number) => {
@@ -355,6 +361,7 @@ export function ConfirmCashPaymentScreen({
                   </>
                 )}
                 <PaymentStartDays
+                  discount={discountDeadline(plan, firstDay)}
                   onSelect={chooseDay}
                   renewalStartsOn={renewalStartsOn}
                   selected={start}
