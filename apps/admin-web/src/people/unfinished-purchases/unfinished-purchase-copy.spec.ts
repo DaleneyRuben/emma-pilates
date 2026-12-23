@@ -58,7 +58,7 @@ describe("«Compras sin terminar» in words", () => {
   it("asks who uploaded the photo whether she paid, once it closed", () => {
     const href = purchaseWhatsAppHref({ ...purchase, open: false });
     expect(new URL(href ?? "").searchParams.get("text")).toBe(
-      "Hola, Brenda. Tu compra se cerró antes de que enviaras tu comprobante. ¿Ya pagaste? Escríbeme y lo resolvemos.",
+      "Hola, Brenda. Tu compra se cerró antes de que enviaras tu comprobante. Si ya pagaste, respóndeme y lo resolvemos.",
     );
   });
 

@@ -3,7 +3,6 @@ import {
   unfinishedPurchaseMessage,
   type UnfinishedPurchaseDto,
 } from "@pilates/api-contracts";
-import { isCompletePhone } from "../../lib/complete-phone";
 import { whatsAppHref } from "../contact-alerts/contact-alert-copy";
 
 export const compras = (count: number): string =>
@@ -27,16 +26,7 @@ export const purchaseWhatsAppHref = (
     UnfinishedPurchaseDto,
     "name" | "phone" | "classAllowance" | "hasReceipt" | "open" | "contactable"
   >,
-): string | null => {
-  if (
-    !purchase.contactable ||
-    purchase.phone === null ||
-    !isCompletePhone(purchase.phone)
-  ) {
-    return null;
-  }
-  const href = whatsAppHref(purchase.phone);
-  return href === null
-    ? null
-    : `${href}?text=${encodeURIComponent(unfinishedPurchaseMessage(purchase))}`;
-};
+): string | null =>
+  purchase.contactable
+    ? whatsAppHref(purchase.phone, unfinishedPurchaseMessage(purchase))
+    : null;

@@ -18,5 +18,5 @@ export const unfinishedPurchaseMessage = (
   }
   return purchase.open
     ? `Hola, ${name}. Falta enviar tu comprobante. Abre tu compra, elige la foto otra vez y toca “Enviar comprobante”. ¿Te ayudo?`
-    : `Hola, ${name}. Tu compra se cerró antes de que enviaras tu comprobante. ¿Ya pagaste? Escríbeme y lo resolvemos.`;
+    : `Hola, ${name}. Tu compra se cerró antes de que enviaras tu comprobante. Si ya pagaste, respóndeme y lo resolvemos.`;
 };

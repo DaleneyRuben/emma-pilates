@@ -54,7 +54,7 @@ export function PurchaseSheet({
           onReach={(href) =>
             onReach(
               href === whatsApp
-                ? `${href}?text=${encodeURIComponent(unfinishedPurchaseMessage(purchase))}`
+                ? (contactWhatsAppHref(phone, unfinishedPurchaseMessage(purchase)) ?? href)
                 : href,
             )
           }
