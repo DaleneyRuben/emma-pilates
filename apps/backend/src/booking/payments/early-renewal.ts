@@ -27,14 +27,18 @@ export const nextPlanStartWindowDays = 28;
 
 // No date, or one before the window (older builds send today), is the day
 // after the end; a date past the window is refused.
-const nextPlanStart = (currentEndsOn: Date, requested: Date | null): Date => {
+const nextPlanStart = (
+  currentEndsOn: Date,
+  requested: Date | null,
+  sold: boolean,
+): Date => {
   const earliest = new Date(currentEndsOn.getTime() + dayMilliseconds);
   if (requested === null || requested.getTime() < earliest.getTime()) {
     return earliest;
   }
   const latest =
     currentEndsOn.getTime() + nextPlanStartWindowDays * dayMilliseconds;
-  if (requested.getTime() > latest) {
+  if (!sold && requested.getTime() > latest) {
     throw new PaymentRuleError(
       'start_date_out_of_window',
       'Start Date is outside the next Plan window',
@@ -55,6 +59,8 @@ export const decideRenewal = (context: {
   current: RenewalSubscription;
   futureSubscriptionId: string | null;
   requested: Date | null;
+  /** Judged when it was sold: a later opening may have moved it further. */
+  sold?: boolean;
 }): RenewalDecision => {
   if (context.futureSubscriptionId !== null) {
     throw new PaymentRuleError(
@@ -68,7 +74,11 @@ export const decideRenewal = (context: {
     isSubscriptionEffective(context.current, context.today)
   ) {
     return {
-      startsOn: nextPlanStart(context.current.endsOn, context.requested),
+      startsOn: nextPlanStart(
+        context.current.endsOn,
+        context.requested,
+        context.sold === true,
+      ),
       chosen: false,
       subscriptionIdToEndEarly: null,
     };

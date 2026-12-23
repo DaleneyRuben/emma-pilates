@@ -26,7 +26,7 @@ export interface AdminClientDto {
    * @nullable
    */
   planName: string | null;
-  /** `expired` when the Client had a Plan before, `none` if never */
+  /** `active` with a Plan in force or a paid one yet to start (then planStartsOn is set), `expired` when the Client had a Plan before, `none` if never */
   subscriptionStatus: AdminClientDtoSubscriptionStatus;
   /**
    * Classes left on the active Subscription, null without one

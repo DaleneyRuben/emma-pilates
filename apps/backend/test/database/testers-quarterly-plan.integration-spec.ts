@@ -1,5 +1,5 @@
 import { coveringSubscription } from '../../src/booking/evaluations/evaluation-coverage';
-import { hasActivePaidPlan } from '../../src/booking/payments/host-paid-plan';
+import { hasPaidPlanInForce } from '../../src/booking/payments/host-paid-plan';
 import { sellQuarterlyPlan } from '../../src/script-runner/scripts/testers-quarterly-plan/move-writes';
 import {
   now,
@@ -93,7 +93,7 @@ describe('testers move to «Trimestral 36 clases» (owner, 2026-11-27)', () => {
         subscription: { state: 'ACTIVE', startsOn: today },
       });
       await expect(
-        hasActivePaidPlan(world.prisma, moved.clientId, now),
+        hasPaidPlanInForce(world.prisma, moved.clientId, now),
       ).resolves.toBe(true);
       await expect(
         coveringSubscription(world.prisma, {

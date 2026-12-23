@@ -2,7 +2,7 @@ import { formatListDate, type ClientOverviewDto } from "@pilates/api-contracts";
 import { colors, spacing, StatePill, surfaces, Text } from "@pilates/mobile-core";
 import { StyleSheet, View } from "react-native";
 
-import { bookableClasses } from "./bookable-classes";
+import { bookableClasses, planToStartLabel } from "./bookable-classes";
 
 type Subscription = NonNullable<ClientOverviewDto["subscription"]["subscription"]>;
 
@@ -27,12 +27,15 @@ export function ClientPlanCard({
   active,
   nextPlan,
   paused = false,
+  startsLater = false,
   subscription,
 }: {
   active: boolean;
   nextPlan: Subscription | null;
   /** «En pausa» from the first day of either pause to its last (E-C20). */
   paused?: boolean;
+  /** Boards E1-ficha: paid, with its first day still ahead. */
+  startsLater?: boolean;
   subscription: Subscription;
 }) {
   const available = bookableClasses(subscription);
@@ -43,7 +46,11 @@ export function ClientPlanCard({
           {subscription.planName}
         </Text>
         {/* Redesign E-C08: «Activa» as a plain label; E-C11 draws none once it ended. */}
-        {active ? <StatePill tone="onRose">{paused ? "En pausa" : "Activa"}</StatePill> : null}
+        {active ? (
+          <StatePill tone="onRose">
+            {startsLater ? planToStartLabel : paused ? "En pausa" : "Activa"}
+          </StatePill>
+        ) : null}
       </View>
       <View style={styles.count}>
         <Text tone="onRose" variant="cifra-grande">
@@ -53,6 +60,11 @@ export function ClientPlanCard({
           {unitLabel(available, active)}
         </Text>
       </View>
+      {startsLater ? (
+        <Text tone="onRose" variant="cuerpo">
+          {`Empieza el ${formatListDate(subscription.startsOn)}`}
+        </Text>
+      ) : null}
       <Text tone="onRose" variant="cuerpo">
         {endsLine(subscription, active)}
       </Text>

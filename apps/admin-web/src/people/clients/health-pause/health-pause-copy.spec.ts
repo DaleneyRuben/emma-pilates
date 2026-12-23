@@ -5,6 +5,7 @@ import {
   endCopy,
   firstDayProblem,
   pauseRefusal,
+  canBookFromLine,
 } from "./health-pause-copy";
 import {
   healthPause,
@@ -117,5 +118,17 @@ describe("the words of a health pause (347)", () => {
     ).toEqual({ aboutDates: false, text: "No puedes." });
     expect(pauseRefusal(refusal("internal_error", "x"), false)).toBeNull();
     expect(pauseRefusal(new Error("offline"), false)).toBeNull();
+  });
+
+  // Booking ADR-0022: back before the studio opens, she still cannot book.
+  it("says when she can book only once booking is open", () => {
+    const rules = { bookingOpen: false, openingDate: "2026-12-22" } as never;
+    expect(canBookFromLine("2026-12-20", rules)).toBeNull();
+    expect(canBookFromLine("2026-12-21", rules)).toBe(
+      "Puede reservar desde el mar 22 dic.",
+    );
+    expect(canBookFromLine("2026-12-20")).toBe(
+      "Puede reservar desde el lun 21 dic.",
+    );
   });
 });

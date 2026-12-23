@@ -157,7 +157,7 @@ function ClientSummary({
       {client.subscription.status === "active" ? (
         <ClientNextClass
           clientId={client.id}
-          paused={paused}
+          quiet={paused || client.subscription.startsLater === true}
           onOpen={onBookings}
         />
       ) : null}

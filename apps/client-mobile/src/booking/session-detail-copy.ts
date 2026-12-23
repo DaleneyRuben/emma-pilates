@@ -1,6 +1,10 @@
 import { formatCivilDate } from "../home/home-format";
 import { bookingRejectionMessage } from "./booking-rejection-copy";
 
+/** She may book days before it, so it names the day, never when booking opens. */
+export const planStartsLine = (startsOn: string): string =>
+  `Tu plan empieza el ${formatCivilDate(startsOn)}.`;
+
 /** Why a Booking or a waitlist entry was refused, from the API's problem body. */
 export function problemMessage(body: unknown): string | null {
   if (typeof body !== "object" || body === null) return null;
@@ -12,7 +16,7 @@ export function problemMessage(body: unknown): string | null {
   }
   if (code === "booking_before_start_date" && typeof detail === "string") {
     const date = /: (\d{4}-\d{2}-\d{2})$/.exec(detail)?.[1];
-    if (date !== undefined) return `Podrás reservar a partir del ${formatCivilDate(date)}.`;
+    if (date !== undefined) return planStartsLine(date);
   }
   return typeof code === "string" ? bookingRejectionMessage(code) : null;
 }

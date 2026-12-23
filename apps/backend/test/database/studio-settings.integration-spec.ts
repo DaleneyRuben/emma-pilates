@@ -126,6 +126,7 @@ describe('Studio Settings on PostgreSQL', () => {
       startDateLimitDays: 14,
       bookingWindowDays: 7,
       openingDate: null,
+      bookingOpen: true,
     });
   });
 

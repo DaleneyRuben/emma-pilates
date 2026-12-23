@@ -102,6 +102,24 @@ describe("describeAccountClosure", () => {
 
   // Walkthrough n.º 78: closing also loses a Plan already paid that has not
   // started, and the classes she loses include her live extras (n.º 61).
+  it("names a Plan yet to start once", () => {
+    const plan = { planName: "8 clases", remainingClassAllowance: 8, startsOn: "2026-12-07" };
+    expect(
+      describeAccountClosure({
+        ...nothing,
+        subscription: {
+          status: "active",
+          startsLater: true,
+          subscription: plan,
+          nextSubscription: plan,
+        },
+      }).lines,
+    ).toEqual([
+      "Tu plan 8 clases termina hoy. No se devuelve dinero y pierdes las 8 clases que te quedan.",
+      ...always,
+    ]);
+  });
+
   it("names the queued Plan and counts extra classes", () => {
     expect(
       describeAccountClosure({

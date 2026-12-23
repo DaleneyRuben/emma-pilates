@@ -21,6 +21,7 @@ import { addDays, boliviaToday, weekStartOf } from "../lib/bolivia-time";
 import type { Branch } from "../shell/branch/branch-context";
 import { useBranchSelection } from "../shell/branch/use-branch-selection";
 import { useIsNarrowViewport, useMediaQuery } from "../shell/use-media-query";
+import { BookingAnnouncementBand } from "./booking-announcement-band";
 import { DayList } from "./day-list";
 import {
   EquipmentFlagsContext,
@@ -189,6 +190,7 @@ function BranchSchedule({
         />
         <WeekStepper monday={monday} today={today} onChange={onWeekChange} />
         {notice === null ? null : <PageNotice>{notice}</PageNotice>}
+        {narrow ? null : <BookingAnnouncementBand />}
         {sessions.isPending ? (
           <LoadingNotice>Cargando el horario…</LoadingNotice>
         ) : sessions.isError ? (
@@ -207,6 +209,7 @@ function BranchSchedule({
             onOpen={openSession}
             notice={
               <>
+                <BookingAnnouncementBand />
                 {equipment}
                 {cut}
               </>

@@ -5,12 +5,10 @@ import {
   WaitlistClosureReason,
 } from '../../generated/prisma/client';
 import type { AuthenticatedPrincipal } from '../../system-identity/authentication/resolve-authenticated-principal';
-import {
-  readBookingWindowDays,
-  readCancellationWindowMinutes,
-} from '../studio-settings/prisma-studio-settings';
 import { boliviaDate } from '../../time/bolivia-time';
+import { readCancellationWindowMinutes } from '../studio-settings/prisma-studio-settings';
 import { findApprovedFreeze } from './eligible-subscription';
+import { readOpenBookingWindowDays } from './open-booking-window';
 import { refuseGuestPassLastPlace } from './guest-pass-reschedule';
 import { rescheduleBooking } from './reschedule-booking';
 import { moveConsumptionToBooking } from './restore-class';
@@ -160,6 +158,6 @@ export function executeReschedule(
     },
     now,
     cancellationWindowMinutes: () => readCancellationWindowMinutes(transaction),
-    bookingWindowDays: () => readBookingWindowDays(transaction),
+    bookingWindowDays: () => readOpenBookingWindowDays(transaction, now()),
   });
 }

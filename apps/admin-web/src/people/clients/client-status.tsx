@@ -25,6 +25,13 @@ export function ClientStatus({
       </StatusPill>
     );
   }
+  if (client.planStartsOn != null) {
+    return (
+      <StatusPill tone="neutral" plain={plain}>
+        Por empezar
+      </StatusPill>
+    );
+  }
   switch (client.subscriptionStatus) {
     case "active":
       return soon && endsSoon(client) ? (

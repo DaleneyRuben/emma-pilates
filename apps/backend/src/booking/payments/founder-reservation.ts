@@ -3,9 +3,29 @@ import { FounderMembershipStatus } from '../../generated/prisma/client';
 
 type Transaction = Prisma.TransactionClient;
 
+/** How long the desk's QR keeps a place (owner, 2026-12-23). */
+export const deskHoldMilliseconds = 15 * 60 * 1_000;
+
+// A place held while the desk shows the QR has no sale yet: neither a
+// Purchase Intent nor a Payment names it. `since` is when it was taken.
+export const deskHold = {
+  status: FounderMembershipStatus.RESERVED,
+  deletedAt: null,
+  purchaseIntentId: null,
+  paymentId: null,
+} satisfies Prisma.FounderMembershipWhereInput;
+
+/** Its time is over: it is nobody's place, though no sale has cleared it. */
+export const lapsedDeskHold = (
+  now: Date,
+): Prisma.FounderMembershipWhereInput => ({
+  ...deskHold,
+  since: { lte: new Date(now.getTime() - deskHoldMilliseconds) },
+});
+
 // A reservation belongs to the sale that priced it. Releasing by client
 // frees a place a later sale already took over.
-export const repointFounderReservation = (
+const repointFounderReservation = (
   transaction: Transaction,
   input: {
     clientId: string;
@@ -24,6 +44,32 @@ export const repointFounderReservation = (
       paymentId: input.paymentId ?? null,
     },
   });
+
+// A founder-priced transfer holds its place until the review: a new place is
+// reserved in the sale's name, and one she already had follows the new sale.
+export const holdFounderPlace = (
+  transaction: Transaction,
+  input: {
+    clientId: string;
+    numberToReserve: number | null;
+    now: Date;
+    purchaseIntentId: string;
+    paymentId?: string;
+  },
+): Promise<unknown> =>
+  input.numberToReserve === null
+    ? repointFounderReservation(transaction, input)
+    : transaction.founderMembership.create({
+        data: {
+          clientId: input.clientId,
+          number: input.numberToReserve,
+          since: input.now,
+          status: FounderMembershipStatus.RESERVED,
+          purchaseIntentId: input.purchaseIntentId,
+          paymentId: input.paymentId ?? null,
+        },
+        select: { id: true },
+      });
 
 const reservationSale = (input: {
   purchaseIntentId?: string;

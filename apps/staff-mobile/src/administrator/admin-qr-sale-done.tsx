@@ -11,6 +11,7 @@ import { ValueRow } from "../ui/value-row";
 export function AdminQrSaleDone({
   amount,
   classes,
+  closed,
   firstName,
   onBack,
   onConfirm,
@@ -18,6 +19,8 @@ export function AdminQrSaleDone({
 }: {
   amount: string;
   classes: string;
+  /** Before the studio opens booking, confirming does not let her book. */
+  closed: boolean;
   firstName: string;
   onBack: () => void;
   onConfirm: () => void;
@@ -35,7 +38,7 @@ export function AdminQrSaleDone({
       actions={
         <PrimaryButton label="Confirmar ahora" onPress={onConfirm} testID="admin-qr-confirm-now" />
       }
-      note={`Confirma el pago para que ${firstName} pueda reservar.`}
+      note={closed ? undefined : `Confirma el pago para que ${firstName} pueda reservar.`}
       onBack={onBack}
       rows={rows}
       title="Comprobante guardado"

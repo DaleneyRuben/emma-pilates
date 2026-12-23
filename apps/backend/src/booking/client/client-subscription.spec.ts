@@ -324,6 +324,95 @@ describe('loadClientSubscription', () => {
     }
   });
 
+  // Presale: she pays in January for a Plan that starts on opening day. Builds
+  // up to 1.7.0 know no «yet to start» state: `active` with the same Plan as
+  // the next one draws her Plan, its start day, and no second purchase.
+  describe('with a paid Plan that has not started', () => {
+    const toStart = {
+      ...subscription(37),
+      id: 'to-start-id',
+      startsOn: new Date(today.getTime() + 7 * day),
+    };
+    const load = (
+      overrides: Partial<Parameters<typeof loadClientSubscription>[0]>,
+    ) =>
+      loadClientSubscription({
+        principal,
+        today,
+        findActiveSubscription: jest.fn().mockResolvedValue(null),
+        findLatestSubscription: jest.fn().mockResolvedValue(toStart),
+        findFutureSubscription: jest.fn().mockResolvedValue(toStart),
+        ...overrides,
+      });
+
+    it('reports it as yet to start, never as expired', async () => {
+      await expect(load({})).resolves.toEqual({
+        status: 'active',
+        startsLater: true,
+        subscription: toStart,
+        nextSubscription: toStart,
+        founderRenewalDeadline: null,
+        freeze: null,
+        canRequestFreeze: false,
+      });
+    });
+
+    it('reports it between a Plan that ended and the next one', async () => {
+      await expect(
+        load({
+          findLatestSubscription: jest.fn().mockResolvedValue(subscription(-3)),
+        }),
+      ).resolves.toMatchObject({ startsLater: true, subscription: toStart });
+    });
+
+    it('names the Plan that ended before it', async () => {
+      const previousPlan = { planName: '4 clases', endsOn: '2026-09-18' };
+      const readPreviousPlan = jest.fn().mockResolvedValue(previousPlan);
+
+      await expect(load({ readPreviousPlan })).resolves.toMatchObject({
+        startsLater: true,
+        previousPlan,
+      });
+      expect(readPreviousPlan).toHaveBeenCalledWith('client-id', today);
+    });
+
+    it('says when an Observation holds it', async () => {
+      const pause = {
+        paymentId: 'payment-id',
+        reason: 'El monto no coincide',
+        observedAt: '2026-09-20T15:00:00.000Z',
+        amountDueCentavos: 59_000,
+        regularization: 'awaiting_receipt' as const,
+      };
+      const readPause = jest.fn().mockResolvedValue(pause);
+
+      await expect(load({ readPause })).resolves.toMatchObject({ pause });
+      expect(readPause).toHaveBeenCalledWith('to-start-id');
+    });
+
+    it('names the Plan after a Guest Pass that has not started, not the pass', async () => {
+      const pass = {
+        ...toStart,
+        id: 'pass-id',
+        guestPass: { usedClassStartsAt: null },
+      };
+      const findFutureSubscription = jest
+        .fn()
+        .mockResolvedValueOnce(pass)
+        .mockResolvedValueOnce(null);
+
+      await expect(load({ findFutureSubscription })).resolves.toMatchObject({
+        startsLater: true,
+        subscription: pass,
+        nextSubscription: null,
+      });
+      expect(findFutureSubscription).toHaveBeenLastCalledWith(
+        'client-id',
+        pass.startsOn,
+      );
+    });
+  });
+
   it('denies Staff principals', async () => {
     await expect(
       loadClientSubscription({

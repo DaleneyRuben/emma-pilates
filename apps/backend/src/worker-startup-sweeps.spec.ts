@@ -57,6 +57,7 @@ describe('worker startup sweeps (EXT-002)', () => {
         classReminders: idle({ sent: 0 }),
         attendanceReminders: idle({ sent: 0 }),
         presaleStarted: idle({ sent: 0 }),
+        waitingGuestPasses: idle({ opened: 0 }),
         minimumBookingsChecks: idle({ checked: 0, cancelled: 0 }),
         windowCloseSnapshots: idle({ recorded: 0 }),
         startedSessionWaitlists: idle({ closed: 0 }),

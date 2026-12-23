@@ -1,8 +1,18 @@
-import { retrySerializable } from '../../database/retry-serializable';
+import { randomUUID } from 'node:crypto';
 import type { Prisma, PrismaClient } from '../../generated/prisma/client';
 import type { AuthenticatedPrincipal } from '../../system-identity/authentication/resolve-authenticated-principal';
 import { recordAdministratorAudit } from '../administration/administration-audit';
-import { requireOperations } from '../administration/administration-errors';
+import {
+  requireAdministrator,
+  requireOperations,
+} from '../administration/administration-errors';
+import { createSaleTransaction } from '../payments/sale-transactions';
+import { readBookingOpening } from './booking-opening';
+import {
+  countPlansMovedToOpening,
+  moveSalesToOpening,
+} from './move-sales-to-opening';
+import { saveNextVersion } from './save-next-version';
 import {
   updateStudioSettings,
   type EditableStudioSettings,
@@ -27,6 +37,8 @@ export type StudioRules = {
   startDateLimitDays: number;
   bookingWindowDays: number;
   openingDate: string | null;
+  // Booking ADR-0022: false while the schedule is the team's only.
+  bookingOpen: boolean;
 };
 
 type Client = Prisma.TransactionClient | PrismaClient;
@@ -113,11 +125,10 @@ export const readCancellationWindowMinutes = async (
 ): Promise<number> =>
   (await readCurrentStudioSettings(client)).cancellationWindowMinutes;
 
-const serializable = { isolationLevel: 'Serializable' } as const;
-
 export const createPrismaStudioSettings = (
   prisma: PrismaClient,
   dependencies: { now: () => Date },
+  inSaleTransaction = createSaleTransaction(prisma),
 ) => ({
   read: async (
     principal: AuthenticatedPrincipal,
@@ -137,47 +148,66 @@ export const createPrismaStudioSettings = (
     command: { expectedVersion: number; values: EditableStudioSettings },
     principal: AuthenticatedPrincipal,
   ): Promise<StudioSettingsView> =>
-    retrySerializable(() =>
-      prisma.$transaction(async (transaction) => {
-        let saved: VersionRow | null = null;
-        await updateStudioSettings(command, {
-          principal,
-          loadCurrent: () => readCurrentStudioSettings(transaction),
-          saveVersion: async (next, changes, actor) => {
-            const occurredAt = dependencies.now();
-            saved = await transaction.studioSettingsVersion.create({
-              data: {
-                ...next,
-                openingDate:
-                  next.openingDate === null
-                    ? null
-                    : new Date(`${next.openingDate}T00:00:00.000Z`),
-                createdByAccountId: actor.accountId,
-                createdAt: occurredAt,
-              },
-              select: versionSelect,
-            });
-            await recordAdministratorAudit(transaction, actor, {
-              actionCode: 'studio_settings.updated',
-              targetType: 'studio_settings',
-              targetId: saved.id,
-              metadata: { ...changes, version: next.version },
-              occurredAt,
-            });
-            return next;
-          },
-        });
-        return toView(saved ?? (await currentRow(transaction)));
-      }, serializable),
-    ),
+    // As a sale (ADR-0117): it may move many of them.
+    inSaleTransaction(async (transaction) => {
+      let saved: VersionRow | null = null;
+      await updateStudioSettings(command, {
+        principal,
+        loadCurrent: () => readCurrentStudioSettings(transaction),
+        saveVersion: async (next, changes, actor) => {
+          const occurredAt = dependencies.now();
+          const id = randomUUID();
+          await moveSalesToOpening(transaction, {
+            previousOpening: (await readCurrentStudioSettings(transaction))
+              .openingDate,
+            openingDate: next.openingDate,
+            actor,
+            now: occurredAt,
+            correlationId: id,
+          });
+          await saveNextVersion(transaction, {
+            id,
+            accountId: actor.accountId,
+            at: occurredAt,
+            values: next,
+          });
+          saved = await currentRow(transaction);
+          await recordAdministratorAudit(transaction, actor, {
+            actionCode: 'studio_settings.updated',
+            targetType: 'studio_settings',
+            targetId: saved.id,
+            metadata: { ...changes, version: next.version },
+            occurredAt,
+          });
+          return next;
+        },
+      });
+      return toView(saved ?? (await currentRow(transaction)));
+    }),
+
+  openingMoves: async (
+    openingDate: string,
+    principal: AuthenticatedPrincipal,
+  ): Promise<{ plans: number }> => {
+    requireAdministrator(principal);
+    const current = await readCurrentStudioSettings(prisma);
+    return {
+      plans: await countPlansMovedToOpening(prisma, {
+        previousOpening: current.openingDate,
+        openingDate,
+        now: dependencies.now(),
+      }),
+    };
+  },
 
   rules: async (): Promise<StudioRules> => {
-    const [settings, cheapest] = await Promise.all([
+    const [settings, cheapest, booking] = await Promise.all([
       readCurrentStudioSettings(prisma),
       prisma.plan.aggregate({
         where: { hiddenAt: null },
         _min: { priceCentavos: true },
       }),
+      readBookingOpening(prisma, dependencies.now()),
     ]);
     return {
       cancellationWindowMinutes: settings.cancellationWindowMinutes,
@@ -186,6 +216,7 @@ export const createPrismaStudioSettings = (
       startDateLimitDays: settings.startDateLimitDays,
       bookingWindowDays: settings.bookingWindowDays,
       openingDate: settings.openingDate,
+      bookingOpen: booking.open,
     };
   },
 });

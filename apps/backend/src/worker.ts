@@ -36,6 +36,7 @@ import { startSweeps } from './worker-sweeps';
 const pendingAccountCleanupIntervalMs = 60 * 60 * 1_000;
 const imageUploadCleanupIntervalMs = 60 * 60 * 1_000;
 const subscriptionReminderIntervalMs = 60 * 60 * 1_000;
+const waitingGuestPassIntervalMs = 60 * 60 * 1_000;
 const purchaseIntentExpiryIntervalMs = 5 * 60 * 1_000;
 const sessionScheduleIntervalMs = 60 * 60 * 1_000;
 const evaluationSlotIntervalMs = 60 * 60 * 1_000;
@@ -79,6 +80,9 @@ type WorkerDependencies = {
   };
   subscriptionReminders: {
     execute(): Promise<{ reminded: number }>;
+  };
+  waitingGuestPasses: {
+    execute(): Promise<{ opened: number }>;
   };
   founderMemberships: {
     execute(): Promise<{ ended: number }>;
@@ -206,6 +210,17 @@ export const startWorker = async (
           {
             job: 'first_90_days',
             execute: () => dependencies.first90Days.execute(),
+          },
+        ],
+      },
+      // Booking ADR-0021: a friend's free class opens on the first day of the
+      // host's Plan, at most an hour after midnight.
+      {
+        intervalMs: waitingGuestPassIntervalMs,
+        steps: [
+          {
+            job: 'waiting_guest_passes',
+            execute: () => dependencies.waitingGuestPasses.execute(),
           },
         ],
       },

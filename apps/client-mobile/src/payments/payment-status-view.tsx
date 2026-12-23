@@ -13,6 +13,7 @@ import { Fragment, type ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { formatCivilDate } from "../home/home-format";
+import { bookingOpensLine } from "../home/plan-to-start-card";
 import { formatBolivianos } from "../plans/plan-format";
 
 export type PaymentStatusState = "pending" | "confirmed" | "rejected";
@@ -92,7 +93,20 @@ function PaymentLayout({
   );
 }
 
+/** A Plan that starts later: when it starts, and whether she can book in it. */
+function laterStartNote(startsOn: string, booking: LaterBooking | null): string {
+  const starts = `Tu plan empieza el ${formatCivilDate(startsOn)}.`;
+  if (booking === null) return starts;
+  return booking.open
+    ? `${starts} Ya puedes reservar tu primera clase.`
+    : `${starts} ${bookingOpensLine(booking.opensOn)}`;
+}
+
+/** `opensOn` is null while the studio has not opened booking. */
+type LaterBooking = { open: boolean; opensOn: string | null };
+
 export function PaymentStatusView({
+  booking = null,
   busy = false,
   endsOn,
   error,
@@ -102,6 +116,8 @@ export function PaymentStatusView({
   startsOn,
   state,
 }: {
+  /** Her first classes, in a Plan that starts later; null while another one books. */
+  booking?: LaterBooking | null;
   busy?: boolean;
   /** The active Plan's end, once confirmed. */
   endsOn?: string;
@@ -121,19 +137,23 @@ export function PaymentStatusView({
   const home = { label: "Ir al inicio", onPress: onHome, testID: "payment-status-home" };
 
   if (state === "confirmed") {
+    // Owner, 2026-12-23: only «Listo» while there is no class she can book.
+    const waits = booking !== null && !booking.open;
     return (
       <PaymentLayout
         error={error}
         icon="check"
         note={
-          startsOn === undefined
-            ? "Tu plan ya está activo."
-            : `Tu plan empieza el ${formatCivilDate(startsOn)}.`
+          startsOn === undefined ? "Tu plan ya está activo." : laterStartNote(startsOn, booking)
         }
         primaryAction={
-          onPrimary === undefined ? undefined : { label: "Reservar una clase", onPress: onPrimary }
+          waits
+            ? { ...home, label: "Listo" }
+            : onPrimary === undefined
+              ? undefined
+              : { label: "Reservar una clase", onPress: onPrimary }
         }
-        textAction={home}
+        textAction={waits ? undefined : home}
         title="¡Pago confirmado!"
       >
         <Facts

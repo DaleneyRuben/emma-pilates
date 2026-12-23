@@ -105,6 +105,9 @@ const toDetailDto = (
     planPause: toPlanPauseDto(client.planPause),
     subscription: {
       status: client.subscription.status,
+      ...(client.subscription.startsLater === undefined
+        ? {}
+        : { startsLater: client.subscription.startsLater }),
       // Walkthrough n.º 60: the Plan bought after a Guest Pass.
       nextSubscription:
         client.subscription.nextSubscription == null

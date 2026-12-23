@@ -18,7 +18,7 @@ export interface ReferredClientDto {
   state: ReferredClientDtoState;
   /** BKM-014: the invitation's status. Older releases ignore it and read state. */
   invitationStatus: ReferredClientDtoInvitationStatus;
-  /** Walkthrough n.º 22: a Guest Pass was opened for her; false when the code was not active when she registered. */
+  /** Walkthrough n.º 22: a Guest Pass was opened for her, or it waits for the first day of the host's Plan, or she bought before that day; false when the invitation gives none. */
   freeClass: boolean;
   createdAt: string;
   /**

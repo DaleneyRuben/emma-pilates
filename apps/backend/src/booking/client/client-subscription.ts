@@ -103,6 +103,12 @@ export type ClientPause = {
 
 export type ClientSubscriptionView = {
   status: ClientSubscriptionStatus;
+  /**
+   * Nothing is in force and `subscription` is a paid Plan whose start is
+   * still ahead. `status` then reads `active`, the word builds up to 1.7.0
+   * know for a Plan she can book with.
+   */
+  startsLater?: true;
   subscription: ClientSubscriptionSummary | null;
   nextSubscription: ClientSubscriptionSummary | null;
   founderRenewalDeadline: string | null;
@@ -123,7 +129,11 @@ export type ClientSubscriptionView = {
   pause?: ClientPause;
   /** Follow-up 331: the expired Plan's sale was voided on this date. */
   voidedOn?: string;
+  /** With `startsLater`: the last Plan that ended before it. */
+  previousPlan?: PreviousPlan;
 };
+
+export type PreviousPlan = { planName: string; endsOn: string };
 
 /** `followsFreeze`: paid, so an approved Freeze moves it. */
 export type QueuedPlanStart = { startsOn: string; followsFreeze: boolean };
@@ -155,6 +165,10 @@ type LoadClientSubscriptionDependencies = {
   ): Promise<{ hostFirstName: string } | null>;
   readPause?(subscriptionId: string): Promise<ClientPause | null>;
   readVoidedOn?(subscriptionId: string): Promise<string | null>;
+  readPreviousPlan?(
+    clientId: string,
+    today: Date,
+  ): Promise<PreviousPlan | null>;
 };
 
 // The renewal reminder is sent 3 days before the paid-through date.
@@ -187,6 +201,10 @@ type SubscriptionLookup = {
   ): Promise<{ hostFirstName: string } | null>;
   readPause?(subscriptionId: string): Promise<ClientPause | null>;
   readVoidedOn?(subscriptionId: string): Promise<string | null>;
+  readPreviousPlan?(
+    clientId: string,
+    today: Date,
+  ): Promise<PreviousPlan | null>;
 };
 
 const renewalDeadline = async (
@@ -229,6 +247,39 @@ const withNextPlanStart = (
   return nextPlanStartsOnAfter === queuedPlanStartsOn
     ? { ...own, nextPlanStartsOn, nextPlanStartsOnAfter }
     : own;
+};
+
+// Bought for opening day, or between a Plan that ended and the next one. The
+// same Plan is also the next one: a build up to 1.7.0 then says which day it
+// starts and offers no second purchase, which the API would refuse.
+const describePlanToStart = async (
+  clientId: string,
+  dependencies: SubscriptionLookup,
+): Promise<ClientSubscriptionView | null> => {
+  const toStart = await dependencies.findFutureSubscription(
+    clientId,
+    dependencies.today,
+  );
+  if (toStart == null) return null;
+  const pause = (await dependencies.readPause?.(toStart.id)) ?? null;
+  const previousPlan =
+    (await dependencies.readPreviousPlan?.(clientId, dependencies.today)) ??
+    null;
+  return {
+    status: 'active',
+    startsLater: true,
+    subscription: toStart,
+    // A Guest Pass has its own card and is never «tu próximo plan».
+    nextSubscription:
+      toStart.guestPass == null
+        ? toStart
+        : await dependencies.findFutureSubscription(clientId, toStart.startsOn),
+    founderRenewalDeadline: null,
+    freeze: null,
+    canRequestFreeze: false,
+    ...(pause === null ? {} : { pause }),
+    ...(previousPlan === null ? {} : { previousPlan }),
+  };
 };
 
 export const describeSubscription = async (
@@ -292,6 +343,9 @@ export const describeSubscription = async (
       ...(pause === null ? {} : { pause }),
     };
   }
+
+  const toStart = await describePlanToStart(clientId, dependencies);
+  if (toStart !== null) return toStart;
 
   const latest = await dependencies.findLatestSubscription(clientId);
   const inactiveInvite =

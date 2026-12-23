@@ -63,14 +63,40 @@ describe('emailSourceWaitSeconds (BE-012 client and network lanes)', () => {
     ).toBe(minutes(60 * 4));
   });
 
-  it('gives the network lane five times the client budget', () => {
+  // Presale: 150 people sign up on the studio Wi-Fi within an hour. They may
+  // all press the button in the same few minutes, or need a second email.
+  it('lets 150 people behind one address sign up at once, or twice each within an hour', () => {
     expect(
       emailSourceWaitSeconds(
         'verification',
-        { client: [], network: burst(50, minutes(12)) },
+        { client: [], network: burst(149, minutes(10)) },
+        now,
+      ),
+    ).toBe(0);
+    // One request every 12 seconds: 75 in any quarter of an hour.
+    const steady = Array.from({ length: 299 }, (_, index) =>
+      ago(minutes(60) - index * 12),
+    );
+    expect(
+      emailSourceWaitSeconds(
+        'verification',
+        { client: [], network: steady },
+        now,
+      ),
+    ).toBe(0);
+  });
+
+  it('stops one address at 150 verification requests in 15 minutes', () => {
+    expect(
+      emailSourceWaitSeconds(
+        'verification',
+        { client: [], network: burst(150, minutes(12)) },
         now,
       ),
     ).toBe(minutes(3));
+  });
+
+  it('gives the recovery network lane five times the client budget', () => {
     expect(
       emailSourceWaitSeconds(
         'password_recovery',
@@ -87,16 +113,16 @@ describe('emailSourceWaitSeconds (BE-012 client and network lanes)', () => {
     ).toBe(0);
   });
 
-  it('caps the network lane at 200 verification and 100 recovery requests a day', () => {
+  it('caps the network lane at 600 verification and 100 recovery requests a day', () => {
     const spread = (count: number) =>
       Array.from({ length: count }, (_, index) =>
-        ago(minutes(60 * 22) - index * minutes(6)),
+        ago(minutes(60 * 22) - index * minutes(2)),
       );
 
     expect(
       emailSourceWaitSeconds(
         'verification',
-        { client: [], network: spread(200) },
+        { client: [], network: spread(600) },
         now,
       ),
     ).toBe(minutes(60 * 2));
@@ -123,7 +149,7 @@ describe('emailSourceWaitSeconds (BE-012 client and network lanes)', () => {
     expect(
       emailSourceWaitSeconds(
         'verification',
-        { client: burst(10, minutes(14)), network: burst(50, minutes(5)) },
+        { client: burst(10, minutes(14)), network: burst(150, minutes(5)) },
         now,
       ),
     ).toBe(minutes(10));

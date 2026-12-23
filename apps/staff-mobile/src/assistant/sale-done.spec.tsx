@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/re
 import { clearMobileQueryCache, formatStartTime } from "@pilates/mobile-core";
 
 import App from "../../App";
-import { createStaffRuntime, jsonResponse, routeFetcher } from "../test-support";
+import { createStaffRuntime, jsonResponse, routeFetcher, studioRules } from "../test-support";
 import { saleMistakeState } from "../test-support/usability-fixtures";
 import {
   assistant,
@@ -87,6 +87,30 @@ describe("the sale result (E-P06, E-P07)", () => {
   afterEach(async () => {
     await cleanup();
     clearMobileQueryCache();
+  });
+
+  it("says a first Plan sold before the opening is scheduled, with its day, in cash and by QR", async () => {
+    const beforeOpening = {
+      "/api/v1/studio-rules": () =>
+        jsonResponse({ ...studioRules, openingDate: "2099-12-07", bookingOpen: false }),
+    };
+    const inCash = await openLucia(saleRoutes(beforeOpening));
+    await sellEightClasses(inCash, "cash");
+    expect(inCash.getByText("El plan de Lucía queda programado.")).toBeOnTheScreen();
+    expect(inCash.queryByText(/ya está activo/)).toBeNull();
+    // Nobody books before the studio opens booking.
+    expect(inCash.queryByRole("button", { name: "Reservar clase para Lucía" })).toBeNull();
+    expect(inCash.getByRole("button", { name: "Listo" })).toBeOnTheScreen();
+    expect(inCash.getByText("lun 7 dic")).toBeOnTheScreen();
+    await cleanup();
+    clearMobileQueryCache();
+
+    const byQr = await openLucia(saleRoutes(beforeOpening));
+    await sellEightClasses(byQr, "qr");
+    expect(
+      await byQr.findByText("Administración confirma el pago y programa el plan."),
+    ).toBeOnTheScreen();
+    expect(byQr.getByText("lun 7 dic")).toBeOnTheScreen();
   });
 
   it("says the cash Plan is active and books a class for her from «Reservar clase para Lucía»", async () => {

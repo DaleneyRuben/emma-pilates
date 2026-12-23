@@ -5,7 +5,15 @@ import {
   previewHealthPause,
   previewHealthPauseChange,
 } from "@pilates/api-contracts";
-import { boliviaCivilDate, FormField, PrimaryButton, spacing, Text } from "@pilates/mobile-core";
+import {
+  boliviaCivilDate,
+  bookingClosedUntil,
+  FormField,
+  PrimaryButton,
+  spacing,
+  Text,
+  useStudioRules,
+} from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
@@ -43,6 +51,7 @@ export function HealthPauseForm({
   const navigation = useNavigation<PauseNavigation>();
   const fetcher = useStaffFetcher();
   const today = boliviaCivilDate(new Date());
+  const closedUntil = bookingClosedUntil(useStudioRules(fetcher));
   const mounted = useMounted();
   // What she wrote over an older version is let go: someone else changed it since.
   const kept = draft?.version === pause?.version ? draft : undefined;
@@ -94,7 +103,7 @@ export function HealthPauseForm({
           value={startsOn === null ? undefined : formatListDate(startsOn)}
         />
         <ChangeRow
-          detail={endsOn === null ? undefined : canBookFromLine(endsOn)}
+          detail={endsOn === null ? undefined : canBookFromLine(endsOn, closedUntil)}
           label="Último día en pausa"
           onPress={() => setPicking("last")}
           value={endsOn === null ? undefined : formatListDate(endsOn)}
@@ -145,6 +154,7 @@ export function HealthPauseForm({
       ) : null}
       {picking === "last" ? (
         <LastDaySheet
+          closedUntil={closedUntil}
           onClose={() => setPicking(null)}
           onUse={(day) => {
             setEndsOn(day);

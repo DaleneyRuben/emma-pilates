@@ -32,6 +32,8 @@ function openCoordinatorSale(paid: jest.Mock) {
     "/api/v1/transfer-instructions/qr": png,
     "/api/v1/assistant/clients/client-valeria/invoice-data": () =>
       jsonResponse({ invoiceData: { taxId: "6123457", name: "Valeria Mendoza" } }),
+    "POST /api/v1/assistant/clients/client-valeria/qr-hold": () =>
+      jsonResponse({ amountDueCentavos: 47_600, heldUntil: null }),
     "POST /api/v1/assistant/clients/client-valeria/cash-payments": (init) => {
       paid(JSON.parse(String(init?.body)));
       return jsonResponse({ code: "service_unavailable" }, 503);

@@ -1,3 +1,4 @@
+import { studioRulesQueryOptions } from "../../../studio-rules/studio-rules-queries";
 import type {
   ClientHealthPausesDto,
   HealthPauseDto,
@@ -66,6 +67,7 @@ function PauseSteps({
 }) {
   const queryClient = useQueryClient();
   const keyFor = useIdempotencyKey();
+  const studioRules = useQuery(studioRulesQueryOptions()).data;
   const today = boliviaToday();
   const changing = pause !== undefined;
   const [draft, setDraft] = useState(() => draftOf(pause));
@@ -127,7 +129,7 @@ function PauseSteps({
         }}
       >
         <p>
-          {`Del ${formatDayRange(startsOn, endsOn)} · ${formatDayCount(startsOn, endsOn)}. ${canBookFromLine(endsOn)}`}
+          {`Del ${formatDayRange(startsOn, endsOn)} · ${formatDayCount(startsOn, endsOn)}. ${canBookFromLine(endsOn, studioRules) ?? ""}`.trim()}
         </p>
         <h3 className="pt-1.5 tipo-titulo-bloque">Qué va a pasar</h3>
         <SummaryRows boxed>

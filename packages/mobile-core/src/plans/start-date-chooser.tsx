@@ -132,14 +132,14 @@ function StartDateChip({
 }) {
   const chip = dayChipLabel(option.date);
   const weekday = option.weekday === "" ? chip.weekday : option.weekday;
-  const day = option.weekday === "Día de apertura" ? "" : chip.day;
+  const { day } = chip;
   const [shortMonth, month] = monthOf(option.date);
   // The chosen tile changes ground and tone, never weight.
   const tone = selected ? "onDark" : "ink";
 
   return (
     <Pressable
-      accessibilityLabel={day === "" ? weekday : `${weekday} ${day} de ${month}`}
+      accessibilityLabel={`${weekday} ${day} de ${month}`}
       accessibilityRole="button"
       accessibilityState={{ selected }}
       onPress={() => onSelect(option.date)}
@@ -149,16 +149,12 @@ function StartDateChip({
       <Text tone={tone} variant="pastilla">
         {weekday}
       </Text>
-      {day === "" ? null : (
-        <>
-          <Text tone={tone} variant="titulo-lista">
-            {day}
-          </Text>
-          <Text tone={tone} variant="pastilla">
-            {shortMonth}
-          </Text>
-        </>
-      )}
+      <Text tone={tone} variant="titulo-lista">
+        {day}
+      </Text>
+      <Text tone={tone} variant="pastilla">
+        {shortMonth}
+      </Text>
     </Pressable>
   );
 }
@@ -189,7 +185,6 @@ const styles = StyleSheet.create({
     gap: 1,
     minHeight: 60,
     justifyContent: "center",
-    // «Día de apertura» is wider than a day.
     minWidth: 50,
     paddingHorizontal: spacing.xs,
     paddingVertical: 5,

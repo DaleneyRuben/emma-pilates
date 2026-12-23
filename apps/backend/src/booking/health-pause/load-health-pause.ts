@@ -7,6 +7,7 @@ import {
   SubscriptionState,
 } from '../../generated/prisma/client';
 import { addCivilDays } from '../../time/bolivia-time';
+import { startAfterOpening } from '../payments/opening-date-moves';
 import { netAllowanceClasses } from '../commands/net-allowance';
 import { daysToFollow, laterPaidPlans, movedByFreezes } from './later-plans';
 import { loadFreezeMoves, loadSoldWithoutFreeze } from './load-freeze-moves';
@@ -264,11 +265,18 @@ const loadSales = async (
   const soldStart = new Map<string, Date>();
   for (const { sale, soldAt, startsOn } of sales) {
     const days = await readSaleMoveDays(transaction, sale);
-    soldStart.set(saleId(sale), addCivilDays(startsOn, days));
+    soldStart.set(
+      saleId(sale),
+      await startAfterOpening(transaction, sale, addCivilDays(startsOn, days)),
+    );
     loaded.push({
       id: saleId(sale),
       kind: 'paymentId' in sale ? 'payment' : 'purchase_intent',
-      startsOn: addCivilDays(startsOn, days - movedBy(sale, soldAt)),
+      startsOn: await startAfterOpening(
+        transaction,
+        sale,
+        addCivilDays(startsOn, days - movedBy(sale, soldAt)),
+      ),
     });
   }
   return { sales: loaded, saleStarts: soldStart };
@@ -345,8 +353,28 @@ export const loadHealthPauseFacts = async (
   };
 };
 
+const movedStart = async (
+  transaction: Transaction,
+  sale: SaleKey,
+  startsOn: Date,
+): Promise<Date> =>
+  startAfterOpening(
+    transaction,
+    sale,
+    addCivilDays(startsOn, await readSaleMoveDays(transaction, sale)),
+  );
+
 /** The day a transfer under review starts, once every pause moved it. */
 export const saleStartsOn = async (
+  transaction: Transaction,
+  payment: { id: string; purchaseIntentId: string | null; startsOn: Date },
+): Promise<Date> => movedStart(transaction, saleKey(payment), payment.startsOn);
+
+/**
+ * The start her founder gap is judged on: a later opening is the studio's
+ * delay, never hers.
+ */
+export const saleStartForGap = async (
   transaction: Transaction,
   payment: { id: string; purchaseIntentId: string | null; startsOn: Date },
 ): Promise<Date> =>
@@ -377,9 +405,6 @@ export const withMovedStart = async <
       : saleKey({ id: sale.id, purchaseIntentId: sale.purchaseIntentId });
   return {
     ...sale,
-    startsOn: addCivilDays(
-      sale.startsOn,
-      await readSaleMoveDays(transaction, key),
-    ),
+    startsOn: await movedStart(transaction, key, sale.startsOn),
   };
 };

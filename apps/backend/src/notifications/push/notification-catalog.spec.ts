@@ -21,6 +21,8 @@ const audible = [
   'attendance_reminder',
   // Follow-up 338b: the preventa push says its own approved text.
   'presale_started',
+  // Booking ADR-0022: she was told she would hear of it.
+  'booking_opened',
 ];
 const silent = [
   'evaluation_booked',

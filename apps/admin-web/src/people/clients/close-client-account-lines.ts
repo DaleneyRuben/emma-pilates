@@ -59,8 +59,9 @@ export const describeClosureForAdministrator = (
               : `Sale de ${closure.activeWaitlistEntryCount} listas de espera.`,
           ]),
       // FIX-090: a Plan already paid that has not started ends too
-      // (walkthrough n.º 78).
-      ...(subscription.nextSubscription == null
+      // (walkthrough n.º 78). With none in force it is the Plan `ends` names.
+      ...(subscription.startsLater === true ||
+      subscription.nextSubscription == null
         ? []
         : [
             `Su próximo plan ${subscription.nextSubscription.planName}, ya pagado, que empezaba el ${formatListDate(subscription.nextSubscription.startsOn)}, también termina, sin reembolso.`,

@@ -212,16 +212,45 @@ describe('the notice of an invitation that won a class (PostgreSQL)', () => {
     await expect(wonBy(host.accountId)).resolves.toEqual([inTheNextOne]);
   });
 
-  it('follows where the class goes when her Plan has not started', async () => {
+  it('says it is in her Plan when that Plan has not started', async () => {
     const host = await newClient('Renata');
     const plan = await givePlan(host.clientId, '2026-10-01', '2026-10-30');
     await friendBuys(host.clientId);
 
-    const given = await prisma.allowanceAdjustment.count({
-      where: { subscriptionId: plan.id, reason: 'INVITE_CONVERTED' },
+    await expect(
+      prisma.allowanceAdjustment.count({
+        where: { subscriptionId: plan.id, reason: 'INVITE_CONVERTED' },
+      }),
+    ).resolves.toBe(1);
+    await expect(wonBy(host.accountId)).resolves.toEqual([inHerPlan]);
+  });
+
+  it('tells her when the friend buys before the opening, with no Guest Pass', async () => {
+    const host = await newClient('Renata');
+    const plan = await givePlan(host.clientId, '2026-10-01', '2026-10-30');
+    const friend = await newClient('Amiga');
+    await prisma.account.update({
+      where: { id: friend.accountId! },
+      data: { activatedAt: now },
     });
-    expect(given).toBe(0);
-    await expect(wonBy(host.accountId)).resolves.toEqual([inTheNextOne]);
+    await prisma.clientAcquisition.create({
+      data: {
+        clientId: friend.clientId,
+        declaredChannel: 'FRIEND',
+        channel: 'FRIEND',
+        referralCode: 'RENATA',
+        referrerClientId: host.clientId,
+      },
+    });
+
+    await pay(friend.clientId);
+
+    await expect(
+      prisma.allowanceAdjustment.count({
+        where: { subscriptionId: plan.id, reason: 'INVITE_CONVERTED' },
+      }),
+    ).resolves.toBe(1);
+    await expect(wonBy(host.accountId)).resolves.toEqual([inHerPlan]);
   });
 
   it('gives the class to a host without an account and tells nobody', async () => {

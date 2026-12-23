@@ -73,7 +73,8 @@ export class AdminClientDto {
 
   @ApiProperty({
     enum: directorySubscriptionStatuses,
-    description: '`expired` when the Client had a Plan before, `none` if never',
+    description:
+      '`active` with a Plan in force or a paid one yet to start (then planStartsOn is set), `expired` when the Client had a Plan before, `none` if never',
   })
   subscriptionStatus!: DirectorySubscriptionStatus;
 

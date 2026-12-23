@@ -8,6 +8,7 @@ import {
 } from '../../generated/prisma/client';
 import { netAllowanceClasses } from '../commands/net-allowance';
 import { recordAllowanceAdjustment } from './allowance-adjustments';
+import { readRewardsWithoutPass } from './reward-without-pass';
 import type { VoidAudit, VoidContext } from './void-reversals';
 
 type Transaction = Prisma.TransactionClient;
@@ -121,6 +122,42 @@ const reverseGift = async (
   }
 };
 
+// The class this friend earned the host: the one her own sale recorded or,
+// when it was owed first, the last on that Plan that no other friend's sale did.
+const findRewardOf = async (
+  transaction: Transaction,
+  friendClientId: string,
+  held: { hostClientId: string; subscriptionId: string },
+) => {
+  const friends = await transaction.clientAcquisition.findMany({
+    where: { referrerClientId: held.hostClientId, deletedAt: null },
+    select: { clientId: true },
+  });
+  const bySale = await readRewardsWithoutPass(transaction, [
+    friendClientId,
+    ...friends.map(({ clientId }) => clientId),
+  ]);
+  const own = bySale.get(friendClientId);
+  if (own !== undefined) return own;
+  return transaction.allowanceAdjustment.findFirst({
+    where: {
+      id: { notIn: [...bySale.values()].map(({ id }) => id) },
+      subscriptionId: held.subscriptionId,
+      clientId: held.hostClientId,
+      reason: AllowanceAdjustmentReason.INVITE_CONVERTED,
+      deletedAt: null,
+    },
+    orderBy: { createdAt: 'desc' },
+    select: {
+      id: true,
+      subscriptionId: true,
+      clientId: true,
+      classes: true,
+      reason: true,
+    },
+  });
+};
+
 // The voided sale was the friend's: the host's reward goes, unless she
 // already spent it or the friend still has another real sale.
 const reverseFriendReward = async (
@@ -140,23 +177,23 @@ const reverseFriendReward = async (
       rewardSubscriptionId: true,
     },
   });
-  if (pass === null) return;
+  if (pass === null) {
+    // She bought before her free class opened (booking ADR-0021).
+    const reward = (
+      await readRewardsWithoutPass(transaction, [context.clientId])
+    ).get(context.clientId);
+    if (
+      reward !== undefined &&
+      (await unspentOn(transaction, reward.subscriptionId, reward.classes))
+    ) {
+      await removeAdjustment(transaction, context, audit, reward);
+    }
+    return;
+  }
   if (pass.rewardedAt !== null && pass.rewardSubscriptionId !== null) {
-    const reward = await transaction.allowanceAdjustment.findFirst({
-      where: {
-        subscriptionId: pass.rewardSubscriptionId,
-        clientId: pass.hostClientId,
-        reason: AllowanceAdjustmentReason.INVITE_CONVERTED,
-        deletedAt: null,
-      },
-      orderBy: { createdAt: 'desc' },
-      select: {
-        id: true,
-        subscriptionId: true,
-        clientId: true,
-        classes: true,
-        reason: true,
-      },
+    const reward = await findRewardOf(transaction, context.clientId, {
+      hostClientId: pass.hostClientId,
+      subscriptionId: pass.rewardSubscriptionId,
     });
     if (
       reward === null ||

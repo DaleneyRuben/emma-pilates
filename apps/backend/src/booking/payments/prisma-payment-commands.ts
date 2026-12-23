@@ -1,4 +1,3 @@
-import { createHash } from 'node:crypto';
 import type { Prisma } from '../../generated/prisma/client';
 import {
   AuditActorKind,
@@ -14,8 +13,6 @@ import {
   ReferralState,
   SubscriptionState,
 } from '../../generated/prisma/client';
-import { toPrismaBytes } from '../../database/prisma-bytes';
-import { retrySerializable } from '../../database/retry-serializable';
 import {
   recordNotification as defaultNotificationRecorder,
   settleReviewNotices,
@@ -37,14 +34,22 @@ import {
   endSubscriptionEarly,
   recordStartDateMoved,
   startsOnAtConfirmation,
-  loadFutureSubscriptionId,
   parseRequestedStartDate,
-  readStartDateRules,
   subscriptionTermFor,
   todayOf,
 } from './prisma-start-date-allocation';
 import type { CreditSummary } from './credit-summary';
+import { activeSubscriptionOf, type Buyer, lockBuyer } from './lock-buyer';
+import { readSaleRules } from './sale-rules';
 import {
+  withSaleIdempotency,
+  type SaleCommandRecord,
+} from './sale-idempotency';
+import { requireDeskSeller } from './desk-seller';
+import { assertExpectedAmount } from './expected-amount';
+import { createSaleTransaction } from './sale-transactions';
+import {
+  saleStartForGap,
   saleStartsOn,
   withMovedStart,
 } from '../health-pause/load-health-pause';
@@ -88,7 +93,6 @@ import {
 } from './purchase-eligibility';
 import {
   expireSubscription,
-  loadActiveSubscription,
   notifyPaymentConfirmed,
   retireVoidedSubscriptions,
 } from './subscription-allocation';
@@ -110,8 +114,8 @@ import {
 } from './prisma-founder-membership';
 import { auditCashFounderGrant } from './founder-grant-audit';
 import {
+  holdFounderPlace,
   releaseFounderReservationOf,
-  repointFounderReservation,
 } from './founder-reservation';
 import {
   collectOwedInviteReward,
@@ -119,7 +123,9 @@ import {
 } from './grant-invite-reward';
 import { collectOwedCampaignClasses } from './owed-campaign-classes';
 import { hasEarlierRealPayment } from './gift-class-history';
-import { hasActivePaidPlan } from './host-paid-plan';
+import { hasPaidPlan } from './host-paid-plan';
+import { readRewardsWithoutPass } from './reward-without-pass';
+import { readWaitingInvitations } from './waiting-invitations';
 import { isNextPlanPayment } from './next-plan-payment';
 import { listPendingTransfers } from './prisma-pending-payments';
 import {
@@ -157,7 +163,6 @@ export type PaymentCommandsDependencies = {
 const hourMilliseconds = 60 * 60 * 1_000;
 const purchaseIntentLifetimeMilliseconds = 24 * hourMilliseconds;
 // Retained at least 48 hours after the Intent's 24-hour lifetime ends.
-const idempotencyRetentionMilliseconds = 72 * hourMilliseconds;
 const rejectionReasonMaxLength = 300;
 
 const requireClient = (principal: AuthenticatedPrincipal): string => {
@@ -182,9 +187,6 @@ const isUniqueViolation = (error: unknown): boolean =>
   'code' in error &&
   error.code === 'P2002';
 
-const hashRequest = (request: unknown): Uint8Array<ArrayBuffer> =>
-  toPrismaBytes(createHash('sha256').update(JSON.stringify(request)).digest());
-
 const rule = (code: PaymentRuleError['code'], message: string) =>
   new PaymentRuleError(code, message);
 
@@ -208,137 +210,42 @@ export function createPrismaPaymentCommands(
   });
   const freezeReads = createFreezeReads(prisma, dependencies.now);
 
-  const serializable = <Result>(
-    work: (transaction: Transaction) => Promise<Result>,
-  ): Promise<Result> =>
-    retrySerializable(() =>
-      prisma.$transaction(work, { isolationLevel: 'Serializable' }),
-    );
+  const inSaleTransaction = createSaleTransaction(prisma);
 
-  // Client rows are locked in stable UUID order before any money moves.
-  const lockClients = async (
+  const withIdempotency = <Result extends Prisma.InputJsonValue>(
     transaction: Transaction,
-    clientIds: string[],
-  ): Promise<void> => {
-    for (const clientId of [...new Set(clientIds)].sort()) {
-      await transaction.$queryRaw`SELECT "id" FROM "booking"."clients" WHERE "id" = ${clientId}::uuid FOR UPDATE`;
-    }
-  };
-
-  const withIdempotency = async <Result extends Prisma.InputJsonValue>(
-    transaction: Transaction,
-    record: {
-      accountId: string;
-      command: string;
-      idempotencyKey: string;
-      request: unknown;
-    },
+    record: SaleCommandRecord,
     work: () => Promise<Result>,
-  ): Promise<Result> => {
-    const requestHash = hashRequest(record.request);
-    const existing = await transaction.idempotencyRecord.findFirst({
-      where: {
-        accountId: record.accountId,
-        command: record.command,
-        idempotencyKey: record.idempotencyKey,
-        deletedAt: null,
-      },
-      select: { requestHash: true, responseBody: true },
-    });
+  ): Promise<Result> =>
+    withSaleIdempotency(transaction, record, dependencies.now, work);
 
-    if (existing !== null) {
-      if (!Buffer.from(existing.requestHash).equals(Buffer.from(requestHash))) {
-        throw rule(
-          'idempotency_key_reused',
-          'Idempotency Key was reused with a different request',
-        );
-      }
-      return existing.responseBody as Result;
-    }
-
-    const result = await work();
-    const createdAt = dependencies.now();
-    await transaction.idempotencyRecord.create({
-      data: {
-        accountId: record.accountId,
-        command: record.command,
-        idempotencyKey: record.idempotencyKey,
-        requestHash,
-        responseStatus: 201,
-        responseBody: result,
-        createdAt,
-        expiresAt: new Date(
-          createdAt.getTime() + idempotencyRetentionMilliseconds,
-        ),
-      },
-    });
-    return result;
-  };
-
-  // Eligibility reloads the effective Subscription, open Intent, pending
-  // Payment, and Plan inside the locked transaction; a Subscription that no
-  // longer holds is expired here before the new allocation record is created.
+  // Eligibility is judged on what lockBuyer read under the Client's lock; a
+  // Subscription that no longer holds is expired here before the new
+  // allocation record is created.
   const assertEligible = async (
     transaction: Transaction,
-    input: {
-      clientId: string;
-      planId: string;
-      ignorePurchaseIntentId?: string;
-      ignorePaymentId?: string;
-    },
+    input: { buyer: Buyer; planId: string; now: Date },
   ) => {
-    const now = dependencies.now();
-    const [plan, active, openIntent, pendingPayment] = await Promise.all([
-      transaction.plan.findUnique({
-        where: { id: input.planId },
-        select: {
-          id: true,
-          name: true,
-          durationDays: true,
-          weeklyClassCap: true,
-          classAllowance: true,
-          priceCentavos: true,
-          hiddenAt: true,
-        },
-      }),
-      loadActiveSubscription(transaction, input.clientId, now),
-      transaction.purchaseIntent.findFirst({
-        where: {
-          clientId: input.clientId,
-          state: PurchaseIntentState.OPEN,
-          expiresAt: { gt: now },
-          ...(input.ignorePurchaseIntentId
-            ? { id: { not: input.ignorePurchaseIntentId } }
-            : {}),
-        },
-        select: { id: true },
-      }),
-      transaction.payment.findFirst({
-        where: {
-          clientId: input.clientId,
-          state: PaymentState.PENDING,
-          kind: PaymentKind.PLAN,
-          ...(input.ignorePaymentId
-            ? { id: { not: input.ignorePaymentId } }
-            : {}),
-        },
-        select: { id: true },
-      }),
-    ]);
-
+    const { buyer, now } = input;
+    const plan = await transaction.plan.findUnique({
+      where: { id: input.planId },
+      select: {
+        id: true,
+        name: true,
+        durationDays: true,
+        weeklyClassCap: true,
+        classAllowance: true,
+        priceCentavos: true,
+        hiddenAt: true,
+      },
+    });
+    const active = await activeSubscriptionOf(transaction, buyer, now);
     const today = todayOf(now);
-    const futureSubscriptionId = await loadFutureSubscriptionId(
-      transaction,
-      input.clientId,
-      today,
-    );
     const eligibility = evaluatePurchaseEligibility({
+      ...buyer,
       today,
       plan,
       activeSubscription: active,
-      futureSubscriptionId,
-      openPurchaseIntentId: openIntent?.id ?? null,
-      pendingPaymentId: pendingPayment?.id ?? null,
     });
 
     if (eligibility.subscriptionIdToExpire !== null) {
@@ -352,29 +259,6 @@ export function createPrismaPaymentCommands(
     // evaluatePurchaseEligibility has thrown when the Plan is not purchasable.
     return { plan: plan!, active, today };
   };
-
-  const committedStartDate = async (
-    transaction: Transaction,
-    input: {
-      clientId: string;
-      requested: Date | null;
-      today: Date;
-      active: Awaited<ReturnType<typeof loadActiveSubscription>>;
-      sold?: boolean;
-    },
-  ) =>
-    allocateStartDate({
-      sold: input.sold,
-      today: input.today,
-      requested: input.requested,
-      rules: await readStartDateRules(transaction),
-      active: input.active,
-      futureSubscriptionId: await loadFutureSubscriptionId(
-        transaction,
-        input.clientId,
-        input.today,
-      ),
-    });
 
   const loadOwnedIntent = async (
     transaction: Transaction,
@@ -518,31 +402,6 @@ export function createPrismaPaymentCommands(
     return subscription.id;
   };
 
-  const requireCashCollector = (
-    principal: AuthenticatedPrincipal,
-    branchId: string,
-  ): void => {
-    if (
-      principal.identity.kind !== 'staff' ||
-      // Staff usability 3.3 (owner, 2026-12-05): the Coordinator sells at
-      // any Branch, into that day's caja; she still sees no totals.
-      (principal.identity.role !== 'assistant' &&
-        principal.identity.role !== 'coordinator' &&
-        principal.identity.role !== 'administrator')
-    ) {
-      throw new BookingAccessDeniedError();
-    }
-    if (
-      principal.identity.role === 'assistant' &&
-      !principal.identity.branchIds.includes(branchId)
-    ) {
-      throw rule(
-        'branch_not_assigned',
-        'Branch is not assigned to this Staff Member',
-      );
-    }
-  };
-
   // A cash Payment is created confirmed by its collector for the full Plan
   // price, and the Subscription activates at once.
   const settleCashPayment = async (
@@ -554,26 +413,34 @@ export function createPrismaPaymentCommands(
       principal: AuthenticatedPrincipal;
       branchId: string;
       invoiceData?: InvoiceData | null;
+      expectedAmountCentavos?: number;
     },
   ): Promise<{ id: string }> => {
     const now = dependencies.now();
-    await lockClients(transaction, [input.clientId]);
-    const eligible = await assertEligible(transaction, {
+    const buyer = await lockBuyer(transaction, {
       clientId: input.clientId,
+      now,
+    });
+    const { plan, active, today } = await assertEligible(transaction, {
+      buyer,
       planId: input.planId,
+      now,
     });
-    const { plan } = eligible;
-    const allocated = await committedStartDate(transaction, {
-      clientId: input.clientId,
+    const rules = await readSaleRules(transaction);
+    const allocated = allocateStartDate({
+      today,
       requested: parseRequestedStartDate(input.startsOn),
-      today: eligible.today,
-      active: eligible.active,
+      rules,
+      active,
+      futureSubscriptionId: buyer.futureSubscriptionId,
     });
-    await loseFounderForGap(transaction, {
+    const lostToGap = await loseFounderForGap(transaction, {
       clientId: input.clientId,
       nextStart: allocated.startsOn,
-      today: eligible.today,
+      today,
       now,
+      rules,
+      held: buyer.heldFounder,
     });
     const priced = await priceFounderSale(transaction, {
       clientId: input.clientId,
@@ -584,6 +451,17 @@ export function createPrismaPaymentCommands(
       courtesy: false,
       hidden: plan.hiddenAt !== null,
       activate: true,
+      rules,
+      held: lostToGap ? undefined : buyer.heldFounder,
+      earlierPlanPayment: buyer.earlierPlanPayment,
+    });
+    assertExpectedAmount({
+      expected: input.expectedAmountCentavos,
+      plan,
+      priced,
+      buyer,
+      discountPercent: rules.founderDiscountPercent,
+      lowerIsFine: false,
     });
 
     const payment = await transaction.payment.create({
@@ -663,19 +541,25 @@ export function createPrismaPaymentCommands(
   };
 
   const recordCashPayment = async (
-    command: {
+    {
+      // Left out of the stored request: a retry of a sale already recorded is
+      // that sale, whatever amount the screen shows by then.
+      expectedAmountCentavos,
+      ...command
+    }: {
       clientId: string;
       planId: string;
       branchId: string;
       startsOn?: string;
       invoiceData?: InvoiceData | null;
+      expectedAmountCentavos?: number;
     },
     principal: AuthenticatedPrincipal,
     idempotencyKey: string,
   ): Promise<PaymentView> => {
-    requireCashCollector(principal, command.branchId);
+    requireDeskSeller(principal, command.branchId);
 
-    const stored = await serializable((transaction) =>
+    const stored = await inSaleTransaction((transaction) =>
       withIdempotency(
         transaction,
         {
@@ -692,6 +576,7 @@ export function createPrismaPaymentCommands(
             principal,
             branchId: command.branchId,
             invoiceData: command.invoiceData,
+            expectedAmountCentavos,
           }),
       ),
     );
@@ -735,14 +620,18 @@ export function createPrismaPaymentCommands(
     );
 
   const createPurchaseIntent = async (
-    command: { planId: string; startsOn?: string },
+    command: {
+      planId: string;
+      startsOn?: string;
+      expectedAmountCentavos?: number;
+    },
     principal: AuthenticatedPrincipal,
     idempotencyKey: string,
   ): Promise<PurchaseIntentView> => {
     const clientId = requireClient(principal);
 
     try {
-      const stored = await serializable((transaction) =>
+      const stored = await inSaleTransaction((transaction) =>
         withIdempotency(
           transaction,
           {
@@ -752,27 +641,40 @@ export function createPrismaPaymentCommands(
             request: { planId: command.planId, startsOn: command.startsOn },
           },
           async () => {
-            await lockClients(transaction, [clientId]);
-            const eligible = await assertEligible(transaction, {
-              clientId,
-              planId: command.planId,
-            });
-            const { plan } = eligible;
-            const allocated = await committedStartDate(transaction, {
-              clientId,
-              requested: parseRequestedStartDate(command.startsOn),
-              today: eligible.today,
-              active: eligible.active,
-            });
             const now = dependencies.now();
+            const buyer = await lockBuyer(transaction, { clientId, now });
+            const { plan, active, today } = await assertEligible(transaction, {
+              buyer,
+              planId: command.planId,
+              now,
+            });
+            const rules = await readSaleRules(transaction);
+            const allocated = allocateStartDate({
+              today,
+              requested: parseRequestedStartDate(command.startsOn),
+              rules,
+              active,
+              futureSubscriptionId: buyer.futureSubscriptionId,
+            });
             const priced = await priceTransferForGap(transaction, {
               clientId,
               nextStart: allocated.startsOn,
-              today: eligible.today,
+              today,
               classAllowance: plan.classAllowance,
               priceCentavos: plan.priceCentavos,
               now,
               hidden: plan.hiddenAt !== null,
+              rules,
+              held: buyer.heldFounder,
+              earlierPlanPayment: buyer.earlierPlanPayment,
+            });
+            assertExpectedAmount({
+              expected: command.expectedAmountCentavos,
+              plan,
+              priced,
+              buyer,
+              discountPercent: rules.founderDiscountPercent,
+              lowerIsFine: true,
             });
 
             const intent = await transaction.purchaseIntent.create({
@@ -797,9 +699,11 @@ export function createPrismaPaymentCommands(
               },
               select: { id: true },
             });
-            if (priced.discountReason === 'founder') {
-              await repointFounderReservation(transaction, {
+            if (priced.holdsFounderPlace) {
+              await holdFounderPlace(transaction, {
                 clientId,
+                numberToReserve: priced.numberToReserve,
+                now,
                 purchaseIntentId: intent.id,
               });
             }
@@ -827,7 +731,7 @@ export function createPrismaPaymentCommands(
   ): Promise<PurchaseIntentView> => {
     const clientId = requireClient(principal);
 
-    const stored = await serializable((transaction) =>
+    const stored = await inSaleTransaction((transaction) =>
       withIdempotency(
         transaction,
         {
@@ -837,8 +741,8 @@ export function createPrismaPaymentCommands(
           request: command,
         },
         async () => {
-          await lockClients(transaction, [clientId]);
           const now = dependencies.now();
+          await lockBuyer(transaction, { clientId, now });
           const intent = await loadOwnedIntent(
             transaction,
             command.purchaseIntentId,
@@ -908,7 +812,7 @@ export function createPrismaPaymentCommands(
   ): Promise<PaymentView> => {
     const clientId = requireClient(principal);
 
-    const stored = await serializable((transaction) =>
+    const stored = await inSaleTransaction((transaction) =>
       withIdempotency(
         transaction,
         {
@@ -918,8 +822,12 @@ export function createPrismaPaymentCommands(
           request: command,
         },
         async () => {
-          await lockClients(transaction, [clientId]);
           const now = dependencies.now();
+          const buyer = await lockBuyer(transaction, {
+            clientId,
+            now,
+            ignorePurchaseIntentId: command.purchaseIntentId,
+          });
           const intent = await loadOwnedIntent(
             transaction,
             command.purchaseIntentId,
@@ -929,9 +837,9 @@ export function createPrismaPaymentCommands(
             throw rule('payment_receipt_required', 'Attach a receipt first');
           }
           await assertEligible(transaction, {
-            clientId,
+            buyer,
             planId: intent.planId,
-            ignorePurchaseIntentId: intent.id,
+            now,
           });
 
           const payment = await createPendingPayment(transaction, {
@@ -959,10 +867,16 @@ export function createPrismaPaymentCommands(
             where: { id: intent.id },
             data: { state: PurchaseIntentState.SUBMITTED, submittedAt: now },
           });
-          await repointFounderReservation(transaction, {
-            clientId,
-            purchaseIntentId: intent.id,
-            paymentId: payment.id,
+          // Only the place this purchase reserved: one the desk's QR holds
+          // is not hers yet.
+          await transaction.founderMembership.updateMany({
+            where: {
+              clientId,
+              purchaseIntentId: intent.id,
+              status: 'RESERVED',
+              deletedAt: null,
+            },
+            data: { paymentId: payment.id },
           });
           await notifyPaymentSubmitted(transaction, recordNotification, {
             paymentId: payment.id,
@@ -986,7 +900,7 @@ export function createPrismaPaymentCommands(
     let expired = 0;
 
     for (const { id } of due) {
-      const changed = await serializable(async (transaction) => {
+      const changed = await inSaleTransaction(async (transaction) => {
         const intent = await transaction.purchaseIntent.findUnique({
           where: { id },
           select: intentSelect,
@@ -994,7 +908,7 @@ export function createPrismaPaymentCommands(
         if (intent === null || intent.state !== PurchaseIntentState.OPEN) {
           return false;
         }
-        await lockClients(transaction, [intent.clientId]);
+        await lockBuyer(transaction, { clientId: intent.clientId, now });
         await transaction.purchaseIntent.update({
           where: { id },
           data: { state: PurchaseIntentState.EXPIRED, expiredAt: now },
@@ -1047,7 +961,7 @@ export function createPrismaPaymentCommands(
   ): Promise<PaymentView> => {
     requireAdministrator(principal);
 
-    const paymentId = await serializable(async (transaction) => {
+    const paymentId = await inSaleTransaction(async (transaction) => {
       const payment = await loadTransferPayment(transaction, command.paymentId);
       await settleReviewNotices(transaction, {
         businessEventKey: paymentSubmittedKey(payment.id),
@@ -1077,22 +991,24 @@ export function createPrismaPaymentCommands(
       }
 
       const now = dependencies.now();
-      await lockClients(transaction, [payment.clientId]);
-
-      const active = await loadActiveSubscription(
-        transaction,
-        payment.clientId,
+      const buyer = await lockBuyer(transaction, {
+        clientId: payment.clientId,
         now,
-      );
+      });
+      const active = await activeSubscriptionOf(transaction, buyer, now);
+      const rules = await readSaleRules(transaction);
       const today = todayOf(now);
-      const soldFor = await saleStartsOn(transaction, payment);
-      const startsOn = startsOnAtConfirmation(soldFor, today);
-      const allocated = await conflictIfQueued(
-        committedStartDate(transaction, {
-          clientId: payment.clientId,
+      const startsOn = startsOnAtConfirmation(
+        await saleStartsOn(transaction, payment),
+        today,
+      );
+      const allocated = conflictIfQueued(() =>
+        allocateStartDate({
           requested: startsOn,
           today,
+          rules,
           active,
+          futureSubscriptionId: buyer.futureSubscriptionId,
           sold: true,
         }),
       );
@@ -1138,9 +1054,10 @@ export function createPrismaPaymentCommands(
       await loseFounderForGapOfSale(transaction, {
         paymentId: payment.id,
         clientId: payment.clientId,
-        nextStart: soldFor,
+        nextStart: await saleStartForGap(transaction, payment),
         today,
         now,
+        rules,
       });
       await transaction.payment.update({
         where: { id: payment.id },
@@ -1210,7 +1127,7 @@ export function createPrismaPaymentCommands(
     requireAdministrator(principal);
     const reason = normalizeRejectionReason(command.reason);
 
-    const paymentId = await serializable(async (transaction) => {
+    const paymentId = await inSaleTransaction(async (transaction) => {
       const payment = await loadTransferPayment(transaction, command.paymentId);
       await settleReviewNotices(transaction, {
         businessEventKey: paymentSubmittedKey(payment.id),
@@ -1242,7 +1159,7 @@ export function createPrismaPaymentCommands(
       }
 
       const now = dependencies.now();
-      await lockClients(transaction, [payment.clientId]);
+      await lockBuyer(transaction, { clientId: payment.clientId, now });
       await transaction.payment.update({
         where: { id: payment.id },
         data: {
@@ -1367,7 +1284,7 @@ export function createPrismaPaymentCommands(
         where: { id: clientId },
         select: { referralCode: true },
       }),
-      hasActivePaidPlan(prisma, clientId, dependencies.now()),
+      hasPaidPlan(prisma, clientId, dependencies.now()),
       prisma.referral.findMany({
         where: { referrerClientId: clientId },
         orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
@@ -1391,6 +1308,18 @@ export function createPrismaPaymentCommands(
       }),
     ]);
 
+    const passless = referrals
+      .filter(({ referred }) => referred.guestPassesReceived.length === 0)
+      .map(({ referred }) => referred.id);
+    const [waiting, rewarded] =
+      passless.length === 0
+        ? [[], new Map<string, unknown>()]
+        : await Promise.all([
+            readWaitingInvitations(prisma, clientId),
+            readRewardsWithoutPass(prisma, passless),
+          ]);
+    const counts = new Set(waiting.map(({ friendClientId }) => friendClientId));
+
     return {
       referralCode: client.referralCode,
       codeActive,
@@ -1400,7 +1329,10 @@ export function createPrismaPaymentCommands(
           referredName: abbreviateName(referral.referred.name),
           state:
             referral.state === ReferralState.AWARDED ? 'awarded' : 'pending',
-          ...invitationOf(referral.referred.guestPassesReceived[0] ?? null),
+          ...invitationOf(referral.referred.guestPassesReceived[0] ?? null, {
+            counts: counts.has(referral.referred.id),
+            rewarded: rewarded.has(referral.referred.id),
+          }),
           createdAt: referral.createdAt,
           awardedAt: referral.awardedAt,
           awardCentavos: referral.awardCentavos,
