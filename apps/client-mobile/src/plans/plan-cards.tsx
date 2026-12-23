@@ -80,8 +80,9 @@ export function PlanDurationTabs({
 
 /**
  * C08c's Plan card: its classes and the recommendation on the left; the struck list
- * price, the price and the price per class on the right; a chevron. Style A
- * draws a badge as a 600 band on top of a card with a 600 border.
+ * price, the price and the price per class on the right; a chevron. A closed
+ * Rosa empolvado tile in cacao; the badged one is flat, with its band on top
+ * of a 2 pt Plomo frame (1.7.0 C08).
  */
 export function PlanOfferCard({
   onPress,
@@ -95,24 +96,35 @@ export function PlanOfferCard({
 }) {
   const badge = plan.badge?.trim() ? plan.badge.trim() : null;
   const terms = planCardTerms(plan);
+  const tone = badge === null ? "onRose" : "ink";
   const body = (
     <View style={styles.body}>
       <View style={styles.names}>
-        <Text variant="titulo-fila">{planCardTitle(plan)}</Text>
-        {terms === null ? null : <Text variant="secundario">{terms}</Text>}
+        <Text tone={tone} variant="titulo-fila">
+          {planCardTitle(plan)}
+        </Text>
+        {terms === null ? null : (
+          <Text tone={tone} variant="secundario">
+            {terms}
+          </Text>
+        )}
       </View>
       <View style={styles.prices}>
         <View style={styles.priceLine}>
           {plan.listPriceCentavos === undefined ? null : (
-            <Text strike variant="secundario">
+            <Text strike tone={tone} variant="secundario">
               {formatBolivianos(plan.listPriceCentavos)}
             </Text>
           )}
-          <Text variant="titulo-lista">{formatBolivianos(plan.priceCentavos)}</Text>
+          <Text tone={tone} variant="titulo-lista">
+            {formatBolivianos(plan.priceCentavos)}
+          </Text>
         </View>
-        <Text variant="compacto-600">{pricePerClass(plan)}</Text>
+        <Text tone={tone} variant="compacto-600">
+          {pricePerClass(plan)}
+        </Text>
       </View>
-      <Chevron size={16} strokeWidth={1.7} tone="muted" />
+      <Chevron size={16} strokeWidth={1.7} tone={badge === null ? "onRose" : "muted"} />
     </View>
   );
   return (
@@ -121,8 +133,7 @@ export function PlanOfferCard({
       accessibilityRole="button"
       onPress={onPress}
       style={({ pressed }) => [
-        styles.card,
-        badge !== null && styles.cardBadged,
+        badge === null ? styles.card : styles.cardBadged,
         wide && styles.cardWide,
         pressed && styles.pressed,
       ]}
@@ -160,9 +171,11 @@ const styles = StyleSheet.create({
     paddingRight: spacing.md,
     paddingVertical: spacing.md,
   },
-  card: { ...surfaces.card, overflow: "hidden" },
+  card: { ...surfaces.medio, overflow: "hidden" },
   // 1.7.0 C08: a 2 pt Plomo frame marks the badged Plan, flat like the rest.
   cardBadged: {
+    ...surfaces.card,
+    overflow: "hidden",
     borderBottomWidth: 2,
     borderColor: colors.text,
     borderTopWidth: 2,
