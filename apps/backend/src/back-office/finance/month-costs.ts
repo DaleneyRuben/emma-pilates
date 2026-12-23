@@ -15,6 +15,8 @@ export type StaffDue = {
   kind: StaffDueKind;
   /** The period's first day. */
   begins: Date;
+  /** The day after its last. */
+  ends: Date;
   /** The first day it can be paid. */
   dueOn: Date;
   amountCentavos: number;
@@ -22,10 +24,17 @@ export type StaffDue = {
   classes: number;
   /** The period is not over, so its classes are the published ones. */
   estimated: boolean;
+  /**
+   * Its statement was paid that day for less than its total: the amount is
+   * what was missing, which only an advance made by then explains. It is not
+   * owed any more.
+   */
+  settledOn?: Date;
 };
 
 export type StaffPayment = {
   staffMemberId: string;
+  kind: StaffDueKind;
   paidOn: Date;
   amountCentavos: number;
   /** Made by hand: no statement says which pay it is. */
@@ -78,7 +87,8 @@ const afterLoosePayments = (
     for (const due of owed) {
       if (
         due.staffMemberId !== payment.staffMemberId ||
-        due.begins > payment.paidOn
+        due.begins > payment.paidOn ||
+        (due.settledOn !== undefined && due.settledOn < payment.paidOn)
       ) {
         continue;
       }
@@ -87,7 +97,9 @@ const afterLoosePayments = (
       left -= used;
     }
   }
-  return owed.filter((due) => due.amountCentavos > 0);
+  return owed.filter(
+    (due) => due.amountCentavos > 0 && due.settledOn === undefined,
+  );
 };
 
 /** The months some days are in, each once, oldest first. */
@@ -95,6 +107,9 @@ export const distinctMonths = (days: Date[]): Date[] =>
   [...new Set(days.map((day) => monthOf(day).getTime()))]
     .sort((one, other) => one - other)
     .map((time) => new Date(time));
+
+const lastDayOf = (due: StaffDue): Date =>
+  new Date(due.ends.getTime() - 86_400_000);
 
 const monthsOf = (dues: StaffDue[]): Date[] =>
   distinctMonths(dues.map((due) => due.begins));
@@ -126,7 +141,10 @@ export const monthCosts = (facts: MonthCostFacts) => {
   };
 
   const classes = of('trainers');
-  const classMonths = monthsOf(classes);
+  // A week of two months names neither.
+  const classMonths = distinctMonths(
+    classes.flatMap((due) => [due.begins, lastDayOf(due)]),
+  );
   const estimated = classes.some((due) => due.estimated);
   return {
     registered,
@@ -147,7 +165,10 @@ export const monthCosts = (facts: MonthCostFacts) => {
     // has to be registered or owed first.
     known:
       registered.expensesCentavos > 0 ||
-      registered.salariesCentavos > 0 ||
+      facts.payments.some(
+        (payment) =>
+          payment.kind !== 'nutritionist' && isIn(payment.paidOn, month),
+      ) ||
       expected.repeatedExpensesCentavos > 0 ||
       expectedDues.some((due) => !due.estimated && due.kind !== 'nutritionist'),
   };
@@ -165,9 +186,16 @@ export const payStartsNextMonth = (
 ): boolean => {
   const { month, today } = facts;
   if (!isIn(today, month)) return false;
-  const dues = facts.dues.filter((due) => due.kind !== 'nutritionist');
+  const dues = facts.dues.filter(
+    (due) => due.kind !== 'nutritionist' && due.settledOn === undefined,
+  );
   return (
-    dues.some((due) => isIn(due.begins, month) && due.dueOn >= month.until) &&
+    dues.some(
+      (due) =>
+        due.kind === 'salaries' &&
+        isIn(due.begins, month) &&
+        due.dueOn >= month.until,
+    ) &&
     !dues.some((due) => due.begins < month.from) &&
     !facts.paidBegins.some((begins) => begins === null || begins < month.from)
   );

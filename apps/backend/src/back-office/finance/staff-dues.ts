@@ -60,6 +60,7 @@ export const statementDue = (
     staffMemberId: statement.staffMemberId,
     kind,
     begins: statement.periodStart,
+    ends: statement.periodEnd,
     dueOn: approvableOn({
       ...statement,
       staffMember: { role: statement.role },
@@ -123,6 +124,7 @@ export const openTrainerDues = (input: {
               staffMemberId: input.staffMemberId,
               kind: 'trainers' as const,
               begins: part.from,
+              ends: part.until,
               dueOn: part.until,
               amountCentavos,
               classes: drafted.classes + toCome,
@@ -158,6 +160,7 @@ export const unstatedSalaryDues = (
         staffMemberId,
         kind: 'salaries' as const,
         begins: month.from,
+        ends: month.until,
         dueOn: approvableOn({ periodEnd: month.until, staffMember: { role } }),
         amountCentavos: Math.round((amountCentavos * openDays) / daysOf(month)),
         classes: 0,

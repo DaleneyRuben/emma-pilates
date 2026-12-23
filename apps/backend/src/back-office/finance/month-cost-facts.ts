@@ -31,19 +31,12 @@ const monthBefore = ({ from }: PayPeriod): PayPeriod => ({
 const daysBefore = (day: Date, days: number) =>
   new Date(day.getTime() - days * 86_400_000);
 
-/** Live statements: what is unpaid of any month, and what is paid. */
-const readStatements = async (prisma: PrismaClient, window: PayPeriod) => {
+/** The live statements of any month, paid or not. */
+const readStatements = async (prisma: PrismaClient) => {
   const rows = await prisma.payStatement.findMany({
-    where: {
-      deletedAt: null,
-      OR: [
-        { state: 'DRAFT' },
-        // Its payment may have been corrected to another person since.
-        { state: 'APPROVED', salaryPaymentId: { not: null } },
-        { periodStart: { lt: window.until }, periodEnd: { gt: window.from } },
-      ],
-    },
+    where: { deletedAt: null },
     select: {
+      id: true,
       staffMemberId: true,
       periodStart: true,
       periodEnd: true,
@@ -51,21 +44,35 @@ const readStatements = async (prisma: PrismaClient, window: PayPeriod) => {
       state: true,
       totalCentavos: true,
       staffMember: { select: { role: true } },
-      salaryPayment: { select: { staffMemberId: true } },
-      lines: {
-        where: { deletedAt: null },
-        select: { kind: true, amountCentavos: true },
+      salaryPayment: {
+        select: { staffMemberId: true, amountCentavos: true, paidOn: true },
       },
     },
   });
-  return rows.map(({ staffMember, salaryPayment, state, ...row }) => ({
+  const statements = rows.map(({ staffMember, state, ...row }) => ({
     ...row,
     role: staffMember.role,
     // Its payment corrected to another person, a statement pays nobody.
     paid:
       state === 'APPROVED' &&
-      (salaryPayment === null ||
-        salaryPayment.staffMemberId === row.staffMemberId),
+      (row.salaryPayment === null ||
+        row.salaryPayment.staffMemberId === row.staffMemberId),
+  }));
+  // Only what a Trainer is still owed says its classes.
+  const lines = await prisma.payStatementLine.findMany({
+    where: {
+      deletedAt: null,
+      payStatementId: {
+        in: statements
+          .filter((row) => !row.paid && row.role === 'TRAINER')
+          .map((row) => row.id),
+      },
+    },
+    select: { payStatementId: true, kind: true, amountCentavos: true },
+  });
+  return statements.map((row) => ({
+    ...row,
+    lines: lines.filter((line) => line.payStatementId === row.id),
   }));
 };
 
@@ -172,7 +179,7 @@ const readUnstatedSalaries = async (
   );
 };
 
-/** The month's consultations without a statement: held today, or to come. */
+/** The month's consultations without a statement: to come, or not drafted. */
 const readUnstatedConsultations = async (
   prisma: PrismaClient,
   month: PayPeriod,
@@ -202,6 +209,7 @@ const readUnstatedConsultations = async (
     staffMemberId: held.staffMemberId,
     kind: 'nutritionist' as const,
     begins: held.day,
+    ends: new Date(held.day.getTime() + 86_400_000),
     dueOn: held.day,
     amountCentavos: perEvaluation.get(held.staffMemberId) ?? held.costCentavos,
     classes: 0,
@@ -220,6 +228,9 @@ export const readMonthCosts = async (
 ) => {
   const { from, until } = month;
   const before = monthBefore(month);
+  // A month that is over owes the staff nothing: what is late is the current
+  // month's.
+  const isOver = from < monthOf(today);
   const [expenses, repeatedExpenses, payRate, payments, statements] =
     await Promise.all([
       prisma.expense.findMany({
@@ -239,6 +250,7 @@ export const readMonthCosts = async (
         select: { classCentavos: true },
       }),
       prisma.salaryPayment.findMany({
+        where: isOver ? { paidOn: { gte: from, lt: until } } : {},
         select: {
           staffMemberId: true,
           amountCentavos: true,
@@ -249,12 +261,9 @@ export const readMonthCosts = async (
           },
         },
       }),
-      readStatements(prisma, { from: before.from, until }),
+      isOver ? Promise.resolve<Statement[]>([]) : readStatements(prisma),
     ]);
   const classCentavos = payRate?.classCentavos ?? 0;
-  const isOver = from < monthOf(today);
-  // A month that is over owes the staff nothing: what is late is the current
-  // month's.
   const dues = isOver
     ? []
     : (
@@ -268,6 +277,7 @@ export const readMonthCosts = async (
           }),
           readUnstatedSalaries(prisma, before, statements),
           readUnstatedSalaries(prisma, month, statements),
+          readUnstatedConsultations(prisma, before, statements),
           readUnstatedConsultations(prisma, month, statements),
         ])
       )
@@ -280,6 +290,23 @@ export const readMonthCosts = async (
                 !row.paid && (row.role !== 'TRAINER' || row.periodEnd <= today),
             )
             .map((row) => statementDue(row, classCentavos)),
+        )
+        .concat(
+          // Paid for less than its total: an advance made it up, if any.
+          statements.flatMap((row) => {
+            const missing =
+              row.totalCentavos -
+              (row.salaryPayment?.amountCentavos ?? row.totalCentavos);
+            return row.paid && row.salaryPayment !== null && missing > 0
+              ? [
+                  {
+                    ...statementDue(row, classCentavos),
+                    amountCentavos: missing,
+                    settledOn: row.salaryPayment.paidOn,
+                  },
+                ]
+              : [];
+          }),
         );
 
   const pending = repeatedExpenses.flatMap(
@@ -294,6 +321,7 @@ export const readMonthCosts = async (
         : null;
     return {
       staffMemberId: payment.staffMemberId,
+      kind: dueKindOf(payment.staffMember.role),
       role: payment.staffMember.role,
       amountCentavos: payment.amountCentavos,
       paidOn: payment.paidOn,
@@ -317,7 +345,7 @@ export const readMonthCosts = async (
   // The month of the salaries, paid or to pay; none when one of them, made by
   // hand, does not say.
   const salaryBegins = paidThisMonth
-    .filter((payment) => dueKindOf(payment.role) === 'salaries')
+    .filter((payment) => payment.kind === 'salaries')
     .map((payment) => payment.begins);
   const salaryMonths = salaryBegins.includes(null)
     ? []
@@ -333,7 +361,7 @@ export const readMonthCosts = async (
       today,
       dues,
       paidBegins: paidThisMonth
-        .filter((payment) => payment.role !== 'NUTRITIONIST')
+        .filter((payment) => payment.kind !== 'nutritionist')
         .map((payment) => payment.begins),
     }),
     lines: costLines({
