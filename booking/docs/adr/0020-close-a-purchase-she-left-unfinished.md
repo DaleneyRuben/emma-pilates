@@ -14,9 +14,9 @@ A Client who chooses a Plan in the app has 24 hours to send her receipt. If she 
 
 **An ended purchase is never opened again.** Her app says that its time is over and offers WhatsApp. If she had paid, reception registers the payment by hand. A Payment names the purchase it came from (`purchaseIntentId`), so an old notice opens its result instead.
 
-**The photo she chose stays on her phone until she sends it.** It is deleted when she sends or removes it, closes the purchase, the purchase ends, or she signs out.
+**The photo she chose stays on her phone until she sends it.** It is deleted when she sends or removes it, closes the purchase, the purchase ends, or she signs out. Removing it does not take back what already reached the server: the purchase still says that she added a photo, because she may have paid.
 
-**One reminder, four hours before the deadline.** When that is at night (21:00 to 09:00, Bolivia), it goes at 20:00 the evening before. It is not sent to a Client the team already contacted, nor once the receipt was sent. It never says that she paid.
+**One reminder, four hours before the deadline.** When that is at night (20:45 to 09:00, Bolivia; nothing is sent from 21:00), it goes at 20:00 the evening before. It is not sent to a Client the team already contacted, nor once the receipt was sent. It never says that she paid.
 
 **«Compras sin terminar» is for the Administrator and the Coordinator.** Both see the amount of each purchase, and no total. For the Coordinator it is an exception to [ADR-0102](../../../docs/adr/0102-coordinator-role-without-money.md) (owner, 2026-12-23): the price of an unfinished purchase is the public price of a Plan. Reception does not see the list. Each Client appears once, with her newest purchase, while it is open and for three days after its deadline. She leaves the list when she sends the receipt, buys again, is charged for a Plan, is paused for her health ([ADR-0017](./0017-pause-a-plan-for-health.md)), someone marks her as contacted, or someone closes the purchase. The mark keeps who and when, and can be undone.
 
