@@ -20,22 +20,20 @@ import {
 import { restoreBookedClass } from './restore-class';
 import { findUnreachedClients } from './unreached-clients';
 
+type SessionToCancel = {
+  sessionId: string;
+  cancelledByAccountId: string;
+  audit: AuditActor;
+};
+
 // Cancels every live Booking as session_cancelled, refunds one unit to each
-// Subscription, closes the active waitlist, audits, and notifies the booked
-// and queued Clients plus the assigned Trainer.
-export async function executeSessionCancellation(
+// Subscription, closes the active waitlist and audits. Whoever calls it tells
+// the people it answers with.
+export async function cancelSessionQuietly(
   transaction: Prisma.TransactionClient,
-  input: {
-    sessionId: string;
-    cancelledByAccountId: string;
-    audit: AuditActor;
-  },
-  dependencies: {
-    now: () => Date;
-    recordNotification: NotificationRecorder;
-  },
-): Promise<SessionCancellationResult> {
-  const now = dependencies.now();
+  input: SessionToCancel,
+  now: Date,
+) {
   const session = await transaction.session.findUniqueOrThrow({
     where: { id: input.sessionId },
     select: {
@@ -58,6 +56,7 @@ export async function executeSessionCancellation(
         where: { closedAt: null },
         select: {
           id: true,
+          clientId: true,
           client: { select: { account: { select: { id: true } } } },
         },
       },
@@ -77,20 +76,6 @@ export async function executeSessionCancellation(
     throw new Error('Session is not cancellable');
   }
 
-  const notifyClient = (accountId: string, holder: CancelledClassHolder) =>
-    dependencies.recordNotification(
-      transaction,
-      classCancelledNotice({
-        accountId,
-        sessionId: session.id,
-        classTypeName: session.classType.name,
-        startsAt: session.startsAt,
-        occurredAt: now,
-        holder,
-        belowMinimum: false,
-      }),
-    );
-
   for (const booking of session.bookings) {
     await transaction.booking.update({
       where: { id: booking.id },
@@ -107,12 +92,6 @@ export async function executeSessionCancellation(
       clientId: booking.clientId,
       now,
     });
-    if (booking.client.account !== null) {
-      await notifyClient(
-        booking.client.account.id,
-        holderOf(booking.subscription),
-      );
-    }
   }
 
   await transaction.waitlistEntry.updateMany({
@@ -122,24 +101,6 @@ export async function executeSessionCancellation(
       closureReason: WaitlistClosureReason.SESSION_CANCELLED,
     },
   });
-  for (const entry of session.waitlistEntries) {
-    if (entry.client.account !== null) {
-      await notifyClient(entry.client.account.id, 'waitlist');
-    }
-  }
-  if (session.trainer.account !== null) {
-    await dependencies.recordNotification(transaction, {
-      accountId: session.trainer.account.id,
-      category: 'booking_schedule',
-      type: 'session_cancelled',
-      businessEventKey: `session-cancelled:${session.id}`,
-      title: 'Clase cancelada',
-      message: `Tu clase de ${session.classType.name} fue cancelada por administración.`,
-      destination: { type: 'session', id: session.id },
-      occurredAt: now,
-    });
-  }
-
   await transaction.auditRecord.create({
     data: {
       actionCode: 'session.cancelled',
@@ -160,6 +121,61 @@ export async function executeSessionCancellation(
       },
     },
   });
+
+  return session;
+}
+
+// The same, telling the booked and queued Clients plus the assigned Trainer.
+export async function executeSessionCancellation(
+  transaction: Prisma.TransactionClient,
+  input: SessionToCancel,
+  dependencies: {
+    now: () => Date;
+    recordNotification: NotificationRecorder;
+  },
+): Promise<SessionCancellationResult> {
+  const now = dependencies.now();
+  const session = await cancelSessionQuietly(transaction, input, now);
+
+  const notifyClient = (accountId: string, holder: CancelledClassHolder) =>
+    dependencies.recordNotification(
+      transaction,
+      classCancelledNotice({
+        accountId,
+        sessionId: session.id,
+        classTypeName: session.classType.name,
+        startsAt: session.startsAt,
+        occurredAt: now,
+        holder,
+        belowMinimum: false,
+      }),
+    );
+
+  for (const booking of session.bookings) {
+    if (booking.client.account !== null) {
+      await notifyClient(
+        booking.client.account.id,
+        holderOf(booking.subscription),
+      );
+    }
+  }
+  for (const entry of session.waitlistEntries) {
+    if (entry.client.account !== null) {
+      await notifyClient(entry.client.account.id, 'waitlist');
+    }
+  }
+  if (session.trainer.account !== null) {
+    await dependencies.recordNotification(transaction, {
+      accountId: session.trainer.account.id,
+      category: 'booking_schedule',
+      type: 'session_cancelled',
+      businessEventKey: `session-cancelled:${session.id}`,
+      title: 'Clase cancelada',
+      message: `Tu clase de ${session.classType.name} fue cancelada por administración.`,
+      destination: { type: 'session', id: session.id },
+      occurredAt: now,
+    });
+  }
 
   return {
     affectedBookings: session.bookings.length,
