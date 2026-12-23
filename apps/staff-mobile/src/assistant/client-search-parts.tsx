@@ -280,10 +280,10 @@ export function ClientSearchResults({
               testID={`client-result-${client.id}`}
               trailing={
                 client.accountStatus === "pending" ? (
-                  <ExceptionPill>Pendiente</ExceptionPill>
+                  <ExceptionPill style={styles.tag}>Pendiente</ExceptionPill>
                 ) : client.pausedUntil ? (
                   // E-C20c: whichever pause it is.
-                  <ExceptionPill>En pausa</ExceptionPill>
+                  <ExceptionPill style={styles.tag}>En pausa</ExceptionPill>
                 ) : undefined
               }
             />
@@ -341,6 +341,8 @@ const styles = StyleSheet.create({
     paddingTop: spacing.xs,
   },
   count: { alignSelf: "center" },
+  // E-C02, E-C20c: at the middle of the row.
+  tag: { alignSelf: "center" },
   // Kit `icoDisc` (audit E16): rosa 100, no outline.
   disc: {
     alignItems: "center",
