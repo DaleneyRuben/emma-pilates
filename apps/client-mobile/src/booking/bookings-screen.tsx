@@ -22,6 +22,7 @@ import {
   SegmentedTabs,
   StateScreen,
   spacing,
+  useConnectionLost,
   useLoadFailed,
   useMountedAt,
   usePullToRefresh,
@@ -114,9 +115,10 @@ export function BookingsScreen({
   const queryKeys = [getListUpcomingBookingsQueryKey(), getGetCurrentClientSubscriptionQueryKey()];
   useRefetchOnFocus(queryKeys);
   const refreshControl = usePullToRefresh(queryKeys);
+  const connectionLost = useConnectionLost();
   const loadFailed = useLoadFailed(upcoming);
   // Without the error there is no «Reintentar»: ask again until the server answers.
-  useRetryCachedHome(upcoming.isError && !loadFailed, queryKeys);
+  useRetryCachedHome(connectionLost && !loadFailed, queryKeys);
 
   const refresh = () =>
     Promise.all([
@@ -236,10 +238,10 @@ export function BookingsScreen({
   const later = laterInDateOrder(items, next);
   // On a tablet the lists stand inside the columns' own scroll, which reaches the foot.
   const ListScroll = wide ? ScrollView : FootScrollView;
-  const upcomingView = upcoming.isPending ? (
-    <BookingsLoading />
-  ) : loadFailed ? (
+  const upcomingView = loadFailed ? (
     <QueryFailure label="No pudimos cargar tus reservas." onRetry={() => void upcoming.refetch()} />
+  ) : upcoming.isPending ? (
+    <BookingsLoading />
   ) : items.length === 0 ? (
     <ListScroll contentContainerStyle={styles.empty} refreshControl={refreshControl}>
       {/* Audit (C05e): the board's side drawing, not a small icon. */}

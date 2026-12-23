@@ -30,6 +30,11 @@ export function useRetryCachedHome(
         // A slow answer still in flight is left to finish, not restarted.
         void queryClient.refetchQueries({ queryKey, type: "active" }, { cancelRefetch: false });
       });
+      // Any other mounted read that failed keeps «Sin conexión» up until it is asked again.
+      void queryClient.refetchQueries(
+        { predicate: (query) => query.state.status === "error", type: "active" },
+        { cancelRefetch: false },
+      );
     };
     const timer = setInterval(retry, everyMilliseconds);
     const foreground = AppState.addEventListener("change", (state) => {

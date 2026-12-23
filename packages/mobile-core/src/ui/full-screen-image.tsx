@@ -5,6 +5,7 @@ import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { Line } from "react-native-svg";
 
 import { LineIcon } from "./line-icon";
+import { CoveringClock } from "./offline-banner";
 import { SmallButton } from "./small-button";
 import { Text } from "./text";
 import { colors, spacing, surfaces } from "./tokens";
@@ -86,6 +87,7 @@ export function FullScreenImage({
       {/* A Modal is its own window on Android: the zoom's gestures need a root in it. */}
       <GestureHandlerRootView style={styles.viewer}>
         <SafeAreaProvider>
+          {light && visible && uri !== null ? <CoveringClock /> : null}
           <SafeAreaView
             style={[
               styles.viewer,

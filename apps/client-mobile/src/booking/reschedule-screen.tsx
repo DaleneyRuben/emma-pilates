@@ -25,6 +25,7 @@ import {
   TabletColumn,
   TabletColumns,
   Text,
+  useLoadFailed,
 } from "@pilates/mobile-core";
 import { actionFailure } from "./action-failure";
 import { currentBookingDetail, otherClassesCopy } from "./reschedule-copy";
@@ -149,8 +150,14 @@ export function RescheduleScreen({
     }
   };
 
-  const loading = branches.isPending || alternatives.isPending;
-  const failed = branches.isError || alternatives.isError;
+  // Without the branches the day's classes are never asked for, so their
+  // failure is said first and is what «Reintentar» asks again.
+  const branchesFailed = useLoadFailed(branches);
+  const failed =
+    branchesFailed ||
+    alternatives.isError ||
+    (alternatives.isPending && alternatives.fetchStatus === "paused");
+  const loading = !failed && (branches.isPending || alternatives.isPending);
   const options = alternatives.data ?? [];
   const bookingDay = boliviaCivilDate(new Date(booking.startsAt));
   const currentWhen = `${bookingDay === boliviaCivilDate(new Date()) ? "Hoy" : formatListDate(bookingDay)} · ${formatStartTime(booking.startsAt)}`;
@@ -198,7 +205,9 @@ export function RescheduleScreen({
               ) : failed ? (
                 <QueryFailure
                   label="No pudimos cargar las clases del día."
-                  onRetry={() => void alternatives.refetch()}
+                  onRetry={() =>
+                    void (branchesFailed ? branches.refetch() : alternatives.refetch())
+                  }
                 />
               ) : options.length === 0 ? (
                 <StateScreen

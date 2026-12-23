@@ -12,6 +12,7 @@ import { StyleSheet } from "react-native";
 
 import { useClientFetcher } from "../client-fetcher";
 import { BlockedFooter } from "./blocked-footer";
+import { actionFailure } from "./action-failure";
 import { bookingRejectionMessage, problemCode } from "./booking-rejection-copy";
 
 /** Why she cannot book while she holds another class at that time (C04q, follow-up 337h). */
@@ -116,8 +117,8 @@ function BookedFooter({
         bookingRejectionMessage(problemCode(response.data)) ??
           "No pudimos cancelar la reserva. Inténtalo de nuevo.",
       );
-    } catch {
-      setFailure("No pudimos cancelar la reserva. Inténtalo de nuevo.");
+    } catch (error) {
+      setFailure(actionFailure("No pudimos cancelar la reserva.", error));
     } finally {
       started.current = false;
       setBusy(false);

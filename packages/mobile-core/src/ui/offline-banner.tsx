@@ -63,40 +63,60 @@ export function useConnectionLost(): boolean {
 export function useLoadFailed(query: {
   data: { status: number } | undefined;
   error: unknown;
+  fetchStatus: string;
   isError: boolean;
 }): boolean {
   const lost = useConnectionLost();
+  // With the phone offline a first read waits, paused, without failing.
+  if (query.data === undefined) return query.isError || query.fetchStatus === "paused";
   // Its own error is read too: the strip hears of it one render later.
-  const saved = query.data?.status === 200 && (lost || failedToConnect(query.error));
-  return query.data?.status !== 200 || (query.isError && !saved);
+  const saved = query.data.status === 200 && (lost || failedToConnect(query.error));
+  return query.data.status !== 200 || (query.isError && !saved);
+}
+
+/** How many mounted components hold something of the banner's, and the news of it. */
+function createHolders() {
+  let holders = 0;
+  const listeners = new Set<() => void>();
+  const change = (by: number) => {
+    holders += by;
+    listeners.forEach((listener) => listener());
+  };
+  return {
+    held: () => holders > 0,
+    hold: () => {
+      change(1);
+      return () => change(-1);
+    },
+    subscribe: (listener: () => void) => {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+  };
 }
 
 // C02i3: a screen that says «Sin conexión» itself (Inicio's aviso strip)
 // owns the notice while it is focused, and the top banner steps aside.
-let owners = 0;
-const ownerListeners = new Set<() => void>();
-const subscribeOwners = (listener: () => void) => {
-  ownerListeners.add(listener);
-  return () => ownerListeners.delete(listener);
-};
-const changeOwners = (by: number) => {
-  owners += by;
-  ownerListeners.forEach((listener) => listener());
-};
+const owners = createHolders();
 
 /** While `active`, the calling screen shows its own offline notice and the banner hides. */
 export function useOwnOfflineNotice(active: boolean) {
-  useEffect(() => {
-    if (!active) return undefined;
-    changeOwners(1);
-    return () => changeOwners(-1);
-  }, [active]);
+  useEffect(() => (active ? owners.hold() : undefined), [active]);
+}
+
+const covers = createHolders();
+
+/** The dark clock of a pale page over the whole screen, the strip included. */
+export function CoveringClock() {
+  useEffect(() => covers.hold(), []);
+  return <StatusBar style="dark" />;
 }
 
 /** The one «Sin conexión» banner, above every screen of both apps: white `cuerpo` on 600. */
 export function OfflineBanner() {
   const connectionLost = useConnectionLost();
-  const owned = useSyncExternalStore(subscribeOwners, () => owners > 0);
+  const owned = useSyncExternalStore(owners.subscribe, owners.held);
+  const covered = useSyncExternalStore(covers.subscribe, covers.held);
 
   if (!connectionLost || owned) return null;
 
@@ -106,7 +126,7 @@ export function OfflineBanner() {
   return (
     <SafeAreaView edges={["top"]} style={styles.area}>
       {/* The strip runs behind the clock, which was black on it (owner, 2026-12-22). */}
-      <StatusBar style="light" />
+      {covered ? null : <StatusBar style="light" />}
       <View accessibilityRole="alert" style={styles.banner}>
         <Text style={styles.text} tone="onDark" variant="cuerpo">
           Sin conexión. Mostrando lo último guardado.

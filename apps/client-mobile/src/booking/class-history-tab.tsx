@@ -4,6 +4,7 @@ import {
   EmptyState,
   illustrations,
   QueryFailure,
+  useConnectionLost,
   useLoadFailed,
   usePullToRefresh,
   useRefetchOnFocus,
@@ -31,10 +32,11 @@ export function ClassHistoryTab({ onSeeAll }: { onSeeAll?: () => void } = {}) {
   const queryKeys = [getListClassHistoryQueryKey(historyParams)];
   useRefetchOnFocus(queryKeys);
   const refreshControl = usePullToRefresh(queryKeys);
+  const connectionLost = useConnectionLost();
   const loadFailed = useLoadFailed(history);
-  useRetryCachedHome(history.isError && !loadFailed, queryKeys);
+  useRetryCachedHome(connectionLost && !loadFailed, queryKeys);
 
-  if (history.isPending) return <HistoryLoading />;
+  if (history.isPending && !loadFailed) return <HistoryLoading />;
   if (loadFailed || history.data?.status !== 200) {
     return (
       <QueryFailure
