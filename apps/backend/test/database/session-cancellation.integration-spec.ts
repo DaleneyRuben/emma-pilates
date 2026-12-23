@@ -113,7 +113,7 @@ describe('Administrator Session cancellation', () => {
 
     await expect(
       commands.cancelSession({ sessionId: session.id }, admin),
-    ).resolves.toEqual({ affectedBookings: 1 });
+    ).resolves.toMatchObject({ affectedBookings: 1 });
 
     await expect(
       prisma.session.findUniqueOrThrow({ where: { id: session.id } }),
@@ -252,7 +252,7 @@ describe('Administrator Session cancellation', () => {
 
     await expect(
       commands.cancelSession({ sessionId: empty.id }, admin),
-    ).resolves.toEqual({ affectedBookings: 0 });
+    ).resolves.toEqual({ affectedBookings: 0, unreachedClients: [] });
     await expect(
       prisma.session.findUniqueOrThrow({ where: { id: empty.id } }),
     ).resolves.toMatchObject({

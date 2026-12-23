@@ -12,6 +12,7 @@ import type { NotificationRecorder } from '../../notifications/prisma-notificati
 import type { AuditActor } from '../../system-identity/authentication/audit-actor';
 import type { SessionCancellationResult } from './cancel-session';
 import { restoreBookedClass } from './restore-class';
+import { findUnreachedClients } from './unreached-clients';
 
 // Cancels every live Booking as session_cancelled, refunds one unit to each
 // Subscription, closes the active waitlist, audits, and notifies the booked
@@ -147,5 +148,11 @@ export async function executeSessionCancellation(
     },
   });
 
-  return { affectedBookings: session.bookings.length };
+  return {
+    affectedBookings: session.bookings.length,
+    unreachedClients: await findUnreachedClients(transaction, {
+      sessionId: session.id,
+      at: now,
+    }),
+  };
 }

@@ -637,6 +637,7 @@ export * from "./trainerSessionRosterDto";
 export * from "./transferInstructionsDto";
 export * from "./triageFeedbackDto";
 export * from "./triageFeedbackDtoStatus";
+export * from "./unreachedClientDto";
 export * from "./unreadNotificationCountDto";
 export * from "./upcomingBookingDto";
 export * from "./upcomingBookingDtoKind";

@@ -1,5 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { z } from 'zod';
+import { ClientPhotoDto } from '../client/client-discovery.dto';
 import type { InvoiceData } from './invoice-data/invoice-data';
 import {
   InvoiceDataDto,
@@ -303,9 +304,41 @@ export const parseRejectPayment = (value: unknown): RejectPaymentDto | null => {
   return result.success ? result.data : null;
 };
 
+export class UnreachedClientDto {
+  @ApiProperty({ format: 'uuid' })
+  clientId!: string;
+
+  @ApiProperty()
+  name!: string;
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description: 'As written in her profile; it may be incomplete.',
+  })
+  phone!: string | null;
+
+  @ApiProperty({ type: ClientPhotoDto, nullable: true })
+  photo!: ClientPhotoDto | null;
+
+  @ApiProperty({
+    description:
+      'Whether the class came from a Guest Pass, so it returns to the pass and not to a Plan.',
+  })
+  guest!: boolean;
+}
+
 export class SessionCancellationDto {
   @ApiProperty({ minimum: 0 })
   affectedBookings!: number;
+
+  @ApiProperty({
+    type: UnreachedClientDto,
+    isArray: true,
+    description:
+      'The refunded Clients whose phone cannot receive the push notice: notices off, never signed in, or signed out. The notice still waits for them in the app.',
+  })
+  unreachedClients!: UnreachedClientDto[];
 }
 
 export class TransferInstructionsDto {

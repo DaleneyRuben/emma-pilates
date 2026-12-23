@@ -4,22 +4,9 @@ import {
   NotificationDeliveryState,
 } from '../../generated/prisma/enums';
 import type { DispatchPushDependencies } from './dispatch-push';
+import { reachableDevice } from './reachable-device';
 
 type PushDeliveries = Omit<DispatchPushDependencies, 'send' | 'now'>;
-
-// A device is reachable while it is active and an Authentication Session that
-// uses it is still live, so an expired sign-in stops receiving pushes.
-const reachableDevice = (at: Date): Prisma.AccountDeviceWhereInput => ({
-  deactivatedAt: null,
-  sessions: {
-    some: {
-      revokedAt: null,
-      deletedAt: null,
-      idleExpiresAt: { gt: at },
-      absoluteExpiresAt: { gt: at },
-    },
-  },
-});
 
 export const deactivateUnregisteredDevices = async (
   transaction: Prisma.TransactionClient,
