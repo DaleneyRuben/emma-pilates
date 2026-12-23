@@ -3110,7 +3110,8 @@ Bolivia time, whatever time zone your computer uses.
    cancelada.". A booked one says every Booking is refunded even inside the
    2 h 30 window and that the waitlist is notified; afterwards the Session
    disappears from the grid and the page says "Sesión cancelada: N reservas
-   reembolsadas y avisos enviados.". To try that, book a Session first as a
+   reembolsadas." (or, when some phone gets no notice, the panel stays open
+   with whom to write to, Test 269 D). To try that, book a Session first as a
    Client (Test 10 or the Staff app, Test 11).
 5. **Sucursales, Tipos de clase, Planes.** Each is a dense table with
    pagination and one filter in the address (`?status=archived`,
@@ -15664,9 +15665,9 @@ B. **The notice's place (staff, tablet).** «Reserva confirmada» in a Client's 
 C. **Confirmar pago (staff, phone).** The panel under **Confirmar pago** and **Rechazar** reaches both sides and the foot of the screen, with one line on top, and the buttons are as wide as the rows above. After deciding one of several payments, «Confirmaste el pago de …» shows under the next one's title for four seconds and never over the buttons, on a phone and in the panel beside **Pagos** on a tablet in portrait and landscape.
 D. **A cancellation that fails (client).** Without a connection, **Cancelar reserva** in the class: the alert stands beside the first word of its sentence, also on two lines. Do it without scrolling first, with the button partly under the tab bar: the class scrolls by itself until the sentence is in sight.
 
-## Test 269: move a late class, and whom to write to after cancelling one (ideas 14 and 7, 2026-12-23)
+## Test 269: move a late class, and whom to write to after cancelling one (ideas 14, 7 and 18, 2026-12-23)
 
-The server goes first: an app on an older server cancels as before and lists nobody. No migration, no native change. A on a phone and a tablet of each platform (client); B and C the same (staff). Both orientations on the tablets.
+The server goes first: an app on an older server cancels as before and lists nobody. No migration, no native change. A and E on a phone and a tablet of each platform (client); B and C the same (staff); D on the web. Both orientations on the tablets.
 
 A. **Cancelling late with another class today (client).** Book a class that starts in less than 2 h 30, with another class later today that has a place. **Cancelar reserva**: the sheet says «Faltan menos de 2 h 30: si cancelas, se descuenta de tu plan. Si la pasas a otra hora de hoy, no la pierdes.», with **Ver otras clases de hoy** solid on top and **Cancelar y descontar la clase** under it.
    1. **Ver otras clases de hoy** opens **Reprogramar clase** with today's classes. Choose one and confirm: Mis reservas shows the new class, and the plan keeps its count. Do it from Mis reservas and from the class opened in Reservar.
@@ -15679,5 +15680,12 @@ B. **Clase cancelada (staff).** Book a class with four kinds of clients: one wit
    3. A client with an incomplete number reads «Celular incompleto», one with none «Sin teléfono», without a button.
    4. When every phone gets the notice: «Cada clienta recuperó su clase.» and no list. Without bookings: only «Clase cancelada».
 C. **On a tablet (staff).** From **Cancelar una clase** the same list stands in the right panel, with no name or button cut, in portrait and landscape. With a long name on a phone and with large text, the button stays whole.
-
-The web still says «reservas reembolsadas y avisos enviados»; its screen comes apart.
+D. **Clase cancelada (web).** The same four clients as in B. Horario › the class › **Editar** › **Cancelar esta clase**: with a waitlist of two the dialog ends «El aviso queda en la app de cada una y de las 2 personas en lista de espera. No se puede deshacer.»
+   1. After **Sí, cancelar la clase** the panel stays open as «Clase cancelada»: «La canceló el estudio hoy a las 16:40. Las clientas que reservaron recuperaron su clase.», the same line of names as in B, and one row per client with her number and **WhatsApp**, which opens a new tab with the message written. On a desktop it stands beside the week with the class marked; on a landscape tablet over the week; on a portrait tablet and a phone on its own screen.
+   2. Close it and open the cancelled class again: the list is still there. After reloading the page it is not: the server says it only once.
+   3. When every phone gets the notice, the panel closes and only «Clase cancelada: 8 reservas reembolsadas.» shows.
+E. **What a late cancel costs, before and after booking (client).** Open a class from Reservar and from Mis reservas.
+   1. More than 2 h 30 before it starts, the last row still reads «Cancela y vuelve a tu plan hasta …». Past that moment it reads «Si cancelas, se descuenta la clase», before booking and once booked; it changes by itself with the class open.
+   2. A guest reads «Si cancelas, pierdes tu clase de invitada».
+   3. Change the cancellation window in the studio's rules: the row follows it.
+   4. No row on a full class she has not booked, without a plan, or once the class has started.
