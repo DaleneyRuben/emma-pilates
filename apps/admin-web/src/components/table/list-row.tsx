@@ -23,6 +23,8 @@ export type RowCard = {
   aside?: ReactNode;
   /** The row's own actions, under its text (the phone). */
   actions?: ReactNode;
+  /** Buttons on a line of their own, from the row's left edge (the phone). */
+  foot?: ReactNode;
 };
 
 // A fine line over every row but the first and the two that touch the solid
@@ -50,6 +52,7 @@ export function ListRow({
   status,
   aside,
   actions,
+  foot,
   selected = false,
   onClick,
   className,
@@ -81,6 +84,7 @@ export function ListRow({
       className={cn(
         "flex min-h-12 items-center gap-2.5 py-2.5 tipo-secundario md:px-4",
         lineClass,
+        foot !== undefined && "flex-wrap",
         onClick !== undefined && "cursor-pointer",
         selected &&
           "bg-primario text-sobre-primario md:m-1 md:rounded-[16px] md:p-3",
@@ -147,6 +151,11 @@ export function ListRow({
           className={cn(cell, "shrink-0")}
         >
           <ChevronRight size={16} />
+        </td>
+      )}
+      {foot === undefined ? null : (
+        <td data-part="actions" className={cn(cell, "basis-full")}>
+          {foot}
         </td>
       )}
     </tr>

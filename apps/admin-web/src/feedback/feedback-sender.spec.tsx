@@ -27,8 +27,9 @@ const clientReads: URLSearchParams[] = [];
 
 const rowOf = async (text: RegExp) => {
   await screen.findByRole("heading", { level: 1, name: "Comentarios" });
-  return (await screen.findByRole("cell", { name: text }))
-    .parentElement as HTMLElement;
+  return (await screen.findByRole("button", { name: text })).closest(
+    "tr",
+  ) as HTMLElement;
 };
 
 describe("AW38 Comentarios names the sender", () => {
@@ -57,13 +58,12 @@ describe("AW38 Comentarios names the sender", () => {
     const link = within(fromClient).getByRole("link", {
       name: "Valeria Quiroga",
     });
-    expect(link.closest("td")).toHaveAttribute("data-label", "Enviado por");
     expect(link).toHaveAttribute(
       "href",
       `/clientas?q=valeria%40example.com&cliente=${valeria.id}`,
     );
     const fromStaff = await rowOf(/Sería útil ver la lista/);
-    expect(within(fromStaff).getByText("Emma Vargas")).toBeInTheDocument();
+    expect(within(fromStaff).getByText(/^Emma Vargas/)).toBeInTheDocument();
     expect(within(fromStaff).queryByRole("link")).not.toBeInTheDocument();
   });
 
@@ -73,7 +73,7 @@ describe("AW38 Comentarios names the sender", () => {
     await user.click(
       screen.getByRole("button", { name: /Sería útil ver la lista/ }),
     );
-    const staffPanel = await screen.findByRole("dialog", {
+    const staffPanel = await screen.findByRole("region", {
       name: "Comentario",
     });
     expect(within(staffPanel).getByText("Enviado por")).toBeInTheDocument();
@@ -87,7 +87,7 @@ describe("AW38 Comentarios names the sender", () => {
     await user.click(
       await screen.findByRole("button", { name: /No puedo ver mis reservas/ }),
     );
-    const clientPanel = await screen.findByRole("dialog", {
+    const clientPanel = await screen.findByRole("region", {
       name: "Comentario",
     });
     expect(
@@ -111,7 +111,7 @@ describe("AW38 Comentarios names the sender", () => {
     ).toBeInTheDocument();
     expect(clientReads.at(-1)?.get("q")).toBe("valeria@example.com");
     expect(
-      screen.queryByRole("dialog", { name: "Comentario" }),
+      screen.queryByRole("region", { name: "Comentario" }),
     ).not.toBeInTheDocument();
   });
 
@@ -131,7 +131,7 @@ describe("AW38 Comentarios names the sender", () => {
     renderAdmin("/comentarios");
 
     const row = await rowOf(/No puedo ver mis reservas/);
-    expect(within(row).getByText("Valeria Quiroga")).toBeInTheDocument();
+    expect(within(row).getByText(/^Valeria Quiroga/)).toBeInTheDocument();
     expect(within(row).queryByRole("link")).not.toBeInTheDocument();
   });
 });

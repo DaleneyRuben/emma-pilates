@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 import { cn } from "../../lib/cn";
+import { IconDisc } from "./icon-disc";
+import type { Icon } from "./icons";
 
 const tones = {
   destacado: "border border-destacado bg-destacado text-sobre-destacado",
@@ -18,6 +20,7 @@ export function StatTile({
   line,
   tone = "tarjeta",
   bigLabel = false,
+  icon: Glyph,
   children,
 }: {
   label: string;
@@ -25,6 +28,8 @@ export function StatTile({
   tone?: keyof typeof tones;
   /** The larger capitals, over a figure of the month (Sueldos). */
   bigLabel?: boolean;
+  /** A glyph in a soft disc before the label, on the laptop. */
+  icon?: Icon;
   line?: ReactNode;
   children?: ReactNode;
 }) {
@@ -36,7 +41,17 @@ export function StatTile({
         tones[tone],
       )}
     >
-      <h2 className={bigLabel ? "tipo-etiqueta" : "tipo-etiqueta-cifra"}>
+      <h2
+        className={cn(
+          bigLabel ? "tipo-etiqueta" : "tipo-etiqueta-cifra",
+          Glyph !== undefined && "flex items-center gap-2",
+        )}
+      >
+        {Glyph === undefined ? null : (
+          <IconDisc className="size-9 max-md:hidden">
+            <Glyph size={18} aria-hidden="true" />
+          </IconDisc>
+        )}
         {label}
       </h2>
       <p className="tipo-cifra whitespace-nowrap max-md:mt-auto md:tipo-cifra-grande">

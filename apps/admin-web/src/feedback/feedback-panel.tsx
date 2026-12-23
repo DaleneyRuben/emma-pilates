@@ -5,7 +5,7 @@ import type {
 } from "@pilates/api-contracts";
 import { useId, useState, type FormEvent } from "react";
 import { isApiError } from "../api/problem";
-import { ChoiceChips } from "../components/form/choice-chips";
+import { SegmentedChoice } from "../components/form/segmented-choice";
 import { SidePanelBody, SidePanelFooter } from "../components/panel/side-panel";
 import { SummaryBlock, SummaryRow } from "../components/panel/summary-rows";
 import { Button } from "../components/ui/button";
@@ -17,6 +17,7 @@ import {
   roleLabelOf,
   statusLabels,
   systemLabel,
+  typeLabels,
   versionLabel,
 } from "./feedback-format";
 import { useTriageFeedback } from "./feedback-queries";
@@ -76,8 +77,11 @@ export function FeedbackPanel({
       className="flex flex-1 flex-col"
     >
       <SidePanelBody>
-        <blockquote className="rounded-control border border-borde-fuerte bg-superficie px-3 py-2.5 tipo-cuerpo whitespace-pre-wrap text-texto">
-          {feedback.text}
+        <p className="tipo-etiqueta text-texto">
+          {`${typeLabels[feedback.type]} · ${appLabels[feedback.app]}`}
+        </p>
+        <blockquote className="rounded-tarjeta border border-borde bg-superficie-hundida p-3.5 tipo-cuerpo whitespace-pre-wrap text-texto">
+          {`«${feedback.text}»`}
         </blockquote>
         <SummaryBlock title="Datos">
           <SummaryRow label="Fecha">
@@ -100,7 +104,7 @@ export function FeedbackPanel({
         </SummaryBlock>
         <section className="flex flex-col gap-1.5">
           <h3 className="tipo-compacto-500 text-texto">Estado</h3>
-          <ChoiceChips
+          <SegmentedChoice
             legend="Estado"
             name="feedback-status"
             value={status}
@@ -115,19 +119,17 @@ export function FeedbackPanel({
             value={note}
             maxLength={2000}
             rows={4}
+            placeholder="Ej.: Arreglamos la lista de reservas en la versión 1.0.2."
             onChange={(event) => setNote(event.target.value)}
           />
-          <p className="tipo-secundario text-texto">
-            Ej.: Arreglamos la lista de reservas en la versión 1.0.2.
-          </p>
           <p className="tipo-secundario text-texto">
             Nota interna: la clienta o el equipo no la ven. Va en el CSV.
           </p>
         </div>
-        {failure === null ? null : <InlineError>{failure}</InlineError>}
       </SidePanelBody>
       <SidePanelFooter>
-        <Button type="submit" size="lg" busy={triage.isPending}>
+        {failure === null ? null : <InlineError>{failure}</InlineError>}
+        <Button type="submit" busy={triage.isPending}>
           Guardar
         </Button>
       </SidePanelFooter>
