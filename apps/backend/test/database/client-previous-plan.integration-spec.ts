@@ -89,7 +89,7 @@ describe('a Plan yet to start: the one before it, and the desk search', () => {
 
     await createAllowanceAdjustmentCommand(world.prisma, () => now)(
       { clientId, classes: 1, reason: 'class_return' },
-      await world.staffPrincipal('emma.vargas@example.com'),
+      await world.staffPrincipal('paola.mendoza@example.com'),
     );
 
     await expect(
