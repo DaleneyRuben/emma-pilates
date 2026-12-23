@@ -93,8 +93,8 @@ describe('The reminder of an unfinished purchase (PostgreSQL)', () => {
     ]);
   });
 
-  it('skips a purchase that starts with its reminder time behind it', async () => {
-    const first = await studio.begin('Poco tiempo', chosenAt());
+  it('follows the new purchase of who changes her plan', async () => {
+    const first = await studio.begin('Cambia de plan', chosenAt());
     await studio
       .purchases(after(21 * hour))
       .closeOwn(first.purchaseIntentId, first.client);
@@ -105,5 +105,7 @@ describe('The reminder of an unfinished purchase (PostgreSQL)', () => {
     await expect(sweep(after(21 * hour + 300_000))).resolves.toEqual({
       sent: 0,
     });
+    // It ends at 15:20 of the second day.
+    await expect(sweep(after(41 * hour))).resolves.toEqual({ sent: 1 });
   });
 });

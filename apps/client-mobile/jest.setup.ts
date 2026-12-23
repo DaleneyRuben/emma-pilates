@@ -110,6 +110,9 @@ jest.mock("expo-file-system/legacy", () => {
     documentDirectory: "file:///documents/",
     EncodingType: { Base64: "base64" },
     getInfoAsync: jest.fn(async (path: string) => ({ exists: files.has(path) })),
+    readDirectoryAsync: jest.fn(async (folder: string) =>
+      [...files].filter((file) => file.startsWith(folder)).map((file) => file.slice(folder.length)),
+    ),
     makeDirectoryAsync: jest.fn().mockResolvedValue(undefined),
     readAsStringAsync: jest.fn().mockResolvedValue(""),
     writeAsStringAsync: jest.fn().mockResolvedValue(undefined),

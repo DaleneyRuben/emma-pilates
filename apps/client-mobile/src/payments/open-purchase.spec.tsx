@@ -4,96 +4,24 @@ import { onlineManager } from "@tanstack/react-query";
 import { Linking } from "react-native";
 
 import App from "../../App";
-import { createClientRuntime, jsonResponse, routeFetcher } from "../test-support";
+import { createClientRuntime, jsonResponse } from "../test-support";
 import {
-  baseRoutes,
-  intent,
-  payment,
-  pickReceiptPhoto,
-  plan,
-  uploadRoutes,
-} from "./purchase-test-support";
+  gone,
+  closePath,
+  biggerPlan,
+  branch,
+  activeSubscription,
+  studio,
+  openInicio,
+  openPayment,
+  choosePhoto,
+  sheetOf,
+  ended,
+} from "./open-purchase-test-support";
+import { intent, payment } from "./purchase-test-support";
 
 jest.setTimeout(30_000);
 jest.spyOn(Linking, "openURL").mockResolvedValue(undefined);
-
-type Routes = Parameters<typeof routeFetcher>[0];
-
-const gone = () => jsonResponse({ code: "purchase_intent_not_found" }, 404);
-const closePath = "POST /api/v1/purchase-intents/intent-1/close";
-const biggerPlan = {
-  ...plan,
-  classAllowance: 12,
-  id: "plan-12",
-  name: "Paquete de 12 clases",
-  priceCentavos: 82_000,
-};
-const branch = (whatsappNumbers: string[]) => ({
-  address: "Calle 10 de Achumani",
-  id: "branch-achumani",
-  mapsUrl: null,
-  name: "Achumani",
-  whatsappNumbers: whatsappNumbers.map((phone) => ({ label: null, phone })),
-});
-const activeSubscription = {
-  status: "active",
-  subscription: {
-    classesRemaining: 6,
-    endsOn: "2026-10-28",
-    id: "subscription-1",
-    planName: "Trimestral 36 clases",
-    startsOn: "2026-09-28",
-    totalClasses: 36,
-  },
-};
-
-/** The API with her purchase open until it is closed or sent. */
-function studio(extra: Routes = {}) {
-  let open = true;
-  let closed = 0;
-  const routes: Routes = {
-    ...baseRoutes(0),
-    ...uploadRoutes,
-    "/api/v1/plans": () => jsonResponse([plan, biggerPlan]),
-    "/api/v1/plans/plan-12": () => jsonResponse(biggerPlan),
-    "/api/v1/purchase-intents/current": () => (open ? jsonResponse(intent) : gone()),
-    [closePath]: () => {
-      open = false;
-      closed += 1;
-      return new Response(null, { status: 204 });
-    },
-    "POST /api/v1/purchase-intents/intent-1/submit": () => {
-      open = false;
-      return jsonResponse(payment, 201);
-    },
-    "/api/v1/payments/current": () =>
-      open || closed > 0 ? jsonResponse({ code: "payment_not_found" }, 404) : jsonResponse(payment),
-    ...extra,
-  };
-  return { closed: () => closed, fetcher: routeFetcher(routes) };
-}
-
-const openInicio = async (fetcher: typeof globalThis.fetch) => {
-  const runtime = createClientRuntime(fetcher);
-  const screen = await render(<App runtime={runtime} />);
-  await screen.findByText("Accesos rápidos", undefined, { timeout: 10_000 });
-  return Object.assign(screen, { runtime });
-};
-type Screen = Awaited<ReturnType<typeof openInicio>>;
-
-const openPayment = async (screen: Screen) => {
-  await fireEvent.press(await screen.findByTestId("home-send-receipt"));
-  await screen.findByText("Pago por transferencia");
-};
-const choosePhoto = async (screen: Screen) => {
-  pickReceiptPhoto();
-  await fireEvent.press(
-    await screen.findByRole("button", { name: "Sube tu comprobante de transferencia" }),
-  );
-  await screen.findByText("Comprobante listo");
-};
-const sheetOf = async (screen: Screen) => within(await screen.findByTestId("change-plan-sheet"));
-const ended = "Se terminó el plazo para enviar tu comprobante.";
 
 describe("a purchase the Client did not finish", () => {
   afterEach(async () => {
@@ -200,66 +128,6 @@ describe("a purchase the Client did not finish", () => {
     expect(await screen.findByText("Tu pago está en revisión")).toBeOnTheScreen();
   });
 
-  it("keeps the chosen photo until she sends it, even after closing the app", async () => {
-    const { fetcher } = studio();
-    const first = await openInicio(fetcher);
-    await openPayment(first);
-    await choosePhoto(first);
-    expect(first.getByText("Falta enviarlo")).toBeOnTheScreen();
-    await cleanup();
-    clearMobileQueryCache();
-
-    const screen = await openInicio(fetcher);
-    expect(await screen.findByText("Tu foto ya está lista.")).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole("button", { name: "Elegir otro plan" }));
-    const sheet = await sheetOf(screen);
-    expect(
-      sheet.getByText(
-        "Cerraremos tu compra de 8 clases. Tienes una foto sin enviar: si ya pagaste, envíala.",
-      ),
-    ).toBeOnTheScreen();
-    await fireEvent.press(sheet.getByRole("button", { name: "Enviar comprobante" }));
-
-    expect(await screen.findByText("Comprobante listo")).toBeOnTheScreen();
-    await waitFor(() =>
-      expect(screen.getByRole("button", { name: "Enviar comprobante" })).toBeEnabled(),
-    );
-    await fireEvent.press(screen.getByRole("button", { name: "Enviar comprobante" }));
-    expect(await screen.findByText("Tu pago está en revisión")).toBeOnTheScreen();
-  });
-
-  it("forgets the photo she removes", async () => {
-    const { fetcher } = studio();
-    const first = await openInicio(fetcher);
-    await openPayment(first);
-    await choosePhoto(first);
-    await fireEvent.press(first.getByRole("button", { name: "Quitar comprobante" }));
-    expect(first.getByRole("button", { name: "Enviar comprobante" })).toBeDisabled();
-    await cleanup();
-    clearMobileQueryCache();
-
-    const screen = await openInicio(fetcher);
-    expect(screen.queryByText("Tu foto ya está lista.")).toBeNull();
-  });
-
-  it("forgets the photo when she signs out", async () => {
-    const { fetcher } = studio();
-    const first = await openInicio(fetcher);
-    await openPayment(first);
-    await choosePhoto(first);
-    await fireEvent.press(first.getByRole("button", { name: /Inicio/ }));
-    await fireEvent.press(await first.findByTestId("tab-profile"));
-    await fireEvent.press(await first.findByRole("button", { name: "Cerrar sesión" }));
-    await fireEvent.press(first.getByTestId("logout-confirm"));
-    await waitFor(() => expect(first.runtime.sessionManager.logout).toHaveBeenCalled());
-    await first.findByText("Iniciar sesión");
-    await cleanup();
-    clearMobileQueryCache();
-
-    const screen = await openInicio(fetcher);
-    expect(screen.queryByText("Tu foto ya está lista.")).toBeNull();
-  });
-
   it("hides «Elegir otro plan» on the payment without a connection", async () => {
     const screen = await openInicio(studio().fetcher);
     await openPayment(screen);
@@ -348,7 +216,13 @@ describe("a purchase the Client did not finish", () => {
       ),
     ).toBeOnTheScreen();
     expect(sheet.getByRole("button", { name: "Enviar ese comprobante" })).toBeOnTheScreen();
+    // iOS presents one sheet at a time: a changed price would open the next.
+    const modal = screen.getByTestId("change-plan-sheet-modal");
+    const dismissed = modal.props.onDismiss as () => void;
     await fireEvent.press(sheet.getByRole("button", { name: "Cerrarla y elegir este plan" }));
+    await waitFor(() => expect(screen.queryByText("Tienes otra compra abierta")).toBeNull());
+    expect(created).toHaveLength(1);
+    await act(async () => dismissed());
 
     expect(await screen.findByText("Pago por transferencia")).toBeOnTheScreen();
     expect(screen.getByText(/^Plan Paquete de 12 clases/)).toBeOnTheScreen();
@@ -385,6 +259,28 @@ describe("a purchase the Client did not finish", () => {
     await fireEvent.press(await screen.findByText("Enviar comprobante"));
 
     expect(await screen.findByText(/Tu plan está activo|Pago confirmado/)).toBeOnTheScreen();
+    expect(screen.queryByText(ended)).toBeNull();
+  });
+
+  it("opens a purchase just made though it cannot be read again yet", async () => {
+    let made = false;
+    const { fetcher } = studio({
+      "/api/v1/purchase-intents/current": () => {
+        if (made) throw new TypeError("Network request failed");
+        return gone();
+      },
+      "/api/v1/payments/current": () => jsonResponse({ code: "payment_not_found" }, 404),
+      "POST /api/v1/purchase-intents": () => {
+        made = true;
+        return jsonResponse(intent, 201);
+      },
+    });
+    const screen = await openInicio(fetcher);
+    await fireEvent.press(screen.getByRole("button", { name: "Comprar un plan" }));
+    await fireEvent.press(await screen.findByRole("button", { name: /^Paquete de 8 clases,/ }));
+    await fireEvent.press(await screen.findByTestId("plan-continue-to-payment"));
+
+    expect(await screen.findByText("Envíalo hasta mañana a las 10:00")).toBeOnTheScreen();
     expect(screen.queryByText(ended)).toBeNull();
   });
 });

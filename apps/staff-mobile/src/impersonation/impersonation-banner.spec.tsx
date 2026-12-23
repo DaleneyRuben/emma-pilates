@@ -8,6 +8,14 @@ const metrics = {
   insets: { top: 54, right: 0, bottom: 34, left: 0 },
 };
 
+const mockStyles: string[] = [];
+jest.mock("expo-status-bar", () => ({
+  StatusBar: ({ style }: { style: string }) => {
+    mockStyles.push(style);
+    return null;
+  },
+}));
+
 // Audit SD-13 (E-D25): «Salir» is the board's 44 pt outlined button, 18 pt aside.
 describe("ImpersonationBanner", () => {
   it("draws «Salir» 44 pt tall with 18 pt sides", async () => {
@@ -34,6 +42,8 @@ describe("ImpersonationBanner", () => {
       minHeight: 44,
       paddingHorizontal: 18,
     });
+    // The strip is Rosa profundo behind the clock, as the offline one.
+    expect(new Set(mockStyles)).toEqual(new Set(["light"]));
     await screen.unmount();
   });
 });
