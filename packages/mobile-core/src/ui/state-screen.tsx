@@ -39,6 +39,8 @@ export type StateScreenProps = {
   layout?: "card" | "centred" | "ground" | "inList" | "middle" | "prompt" | "result";
   /** One note; keep it to two lines of copy. */
   note?: string;
+  /** The glyph and the title of a failure that stands alone (C02z draws them red). */
+  headTone?: "destructivo" | "ink";
   /** A retry notice in an error state is red (design principles §7b). */
   noteTone?: "destructivo" | "ink";
   primaryAction?: Action;
@@ -66,6 +68,7 @@ export function StateScreen({
   discSize = 64,
   figureSize = 148,
   flush = false,
+  headTone = "ink",
   icon,
   iconSize = 28,
   illustration,
@@ -111,7 +114,7 @@ export function StateScreen({
       {icon === undefined || illustration !== undefined ? null : (
         <View style={discStyle(layout, discSize)} testID={`${testIDPrefix}-disc`}>
           <Glyph
-            color={colors.text}
+            color={headTone === "destructivo" ? colors.destructivo : colors.text}
             name={icon}
             size={iconSize}
             strokeWidth={iconSize === 30 ? 1.7 : 1.6}
@@ -122,6 +125,7 @@ export function StateScreen({
       <Text
         accessibilityRole="header"
         style={styles.centredText}
+        tone={headTone}
         variant={layout === "prompt" ? "titulo-fila" : "titulo-bloque"}
       >
         {title}

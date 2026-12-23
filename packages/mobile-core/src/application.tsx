@@ -38,10 +38,10 @@ import { clearMobileQueryCache, MobileQueryProvider } from "./query/provider";
 import { fontAssets } from "./ui/fonts";
 import { useReleaseLaunchSplash } from "./ui/launch-splash";
 import { LoadingState } from "./ui/loading-state";
-import { QueryFailure } from "./ui/query-failure";
 import { RecoveryCopyProvider } from "./ui/recovery-screen";
 import { RenderErrorBoundary } from "./ui/render-error-boundary";
 import { Screen } from "./ui/screen";
+import { UnreachableScreen } from "./ui/unreachable-screen";
 
 export type MobileRuntime = {
   allowedLinkHosts: readonly string[];
@@ -218,15 +218,12 @@ function IdentityNavigation({
   if (identity.status === "unreachable") {
     // Audit rows 35–36: the saved session is kept; say so and ask again.
     return (
-      <Screen>
-        <QueryFailure
-          label="No pudimos conectarnos. Revisa tu conexión e inténtalo de nuevo."
-          onRetry={() => {
-            setRetried(true);
-            identity.retryRestore();
-          }}
-        />
-      </Screen>
+      <UnreachableScreen
+        onRetry={() => {
+          setRetried(true);
+          identity.retryRestore();
+        }}
+      />
     );
   }
 
