@@ -11,7 +11,7 @@ type RaceOptions = Omit<
 // Every racer for one Session reads its Bookings, so each round commits only
 // one of them and a Client may lose a round to every Client racing with her:
 // the bound must cover the Clients booking one Session at the same moment.
-const raceAttempts = 20;
+export const raceAttempts = 20;
 
 // OBS20: Bookings racing into one Session conflict at COMMIT; the losers
 // retry until the Session has no place left, which their own attempt then

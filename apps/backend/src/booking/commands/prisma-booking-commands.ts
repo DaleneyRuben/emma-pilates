@@ -23,7 +23,7 @@ import { executeSessionCancellation } from './execute-session-cancellation';
 import { leaveWaitlist } from './leave-waitlist';
 import { promoteWaitlistInTransaction } from './waitlist-promotion';
 import { retrySerializable } from '../../database/retry-serializable';
-import { raceForPlace } from './booking-race';
+import { raceAttempts, raceForPlace } from './booking-race';
 
 export class PrismaBookingCommands {
   constructor(
@@ -161,12 +161,14 @@ export class PrismaBookingCommands {
     command: { sessionId: string; clientId?: string },
     principal: AuthenticatedPrincipal,
   ): Promise<{ id: string }> {
-    return retrySerializable(() =>
-      this.prisma.$transaction(
-        async (transaction) =>
-          executeJoinWaitlist(transaction, command, principal, this.now),
-        { isolationLevel: 'Serializable' },
-      ),
+    return retrySerializable(
+      () =>
+        this.prisma.$transaction(
+          async (transaction) =>
+            executeJoinWaitlist(transaction, command, principal, this.now),
+          { isolationLevel: 'Serializable' },
+        ),
+      { maxAttempts: raceAttempts },
     );
   }
 
@@ -225,62 +227,64 @@ export class PrismaBookingCommands {
       )
       .digest();
 
-    return retrySerializable(() =>
-      this.prisma.$transaction(
-        async (transaction) => {
-          const existing = await transaction.idempotencyRecord.findFirst({
-            where: {
-              accountId: principal.accountId,
-              command: 'join_waitlist',
-              idempotencyKey,
-              deletedAt: null,
-            },
-            select: { requestHash: true, responseBody: true },
-          });
+    return retrySerializable(
+      () =>
+        this.prisma.$transaction(
+          async (transaction) => {
+            const existing = await transaction.idempotencyRecord.findFirst({
+              where: {
+                accountId: principal.accountId,
+                command: 'join_waitlist',
+                idempotencyKey,
+                deletedAt: null,
+              },
+              select: { requestHash: true, responseBody: true },
+            });
 
-          if (existing !== null) {
-            if (!Buffer.from(existing.requestHash).equals(requestHash)) {
-              throw new Error(
-                'Idempotency Key was reused with a different request',
-              );
+            if (existing !== null) {
+              if (!Buffer.from(existing.requestHash).equals(requestHash)) {
+                throw new Error(
+                  'Idempotency Key was reused with a different request',
+                );
+              }
+
+              if (
+                typeof existing.responseBody === 'object' &&
+                existing.responseBody !== null &&
+                'id' in existing.responseBody &&
+                typeof existing.responseBody.id === 'string'
+              ) {
+                return { id: existing.responseBody.id };
+              }
+
+              throw new Error('Stored idempotency response is invalid');
             }
 
-            if (
-              typeof existing.responseBody === 'object' &&
-              existing.responseBody !== null &&
-              'id' in existing.responseBody &&
-              typeof existing.responseBody.id === 'string'
-            ) {
-              return { id: existing.responseBody.id };
-            }
+            const result = await executeJoinWaitlist(
+              transaction,
+              command,
+              principal,
+              this.now,
+            );
+            const createdAt = this.now();
+            await transaction.idempotencyRecord.create({
+              data: {
+                accountId: principal.accountId,
+                command: 'join_waitlist',
+                idempotencyKey,
+                requestHash,
+                responseStatus: 201,
+                responseBody: result,
+                createdAt,
+                expiresAt: new Date(createdAt.getTime() + 24 * 60 * 60 * 1_000),
+              },
+            });
 
-            throw new Error('Stored idempotency response is invalid');
-          }
-
-          const result = await executeJoinWaitlist(
-            transaction,
-            command,
-            principal,
-            this.now,
-          );
-          const createdAt = this.now();
-          await transaction.idempotencyRecord.create({
-            data: {
-              accountId: principal.accountId,
-              command: 'join_waitlist',
-              idempotencyKey,
-              requestHash,
-              responseStatus: 201,
-              responseBody: result,
-              createdAt,
-              expiresAt: new Date(createdAt.getTime() + 24 * 60 * 60 * 1_000),
-            },
-          });
-
-          return result;
-        },
-        { isolationLevel: 'Serializable' },
-      ),
+            return result;
+          },
+          { isolationLevel: 'Serializable' },
+        ),
+      { maxAttempts: raceAttempts },
     );
   }
 
