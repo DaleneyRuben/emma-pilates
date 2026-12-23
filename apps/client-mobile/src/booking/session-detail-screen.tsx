@@ -33,14 +33,15 @@ import { useRetryCachedHome } from "../home/retry-cached-home";
 import { usePaymentStanding } from "../payments/payment-standing";
 import { useResendReceipt } from "../payments/use-resend-receipt";
 import { awaitsReceipt } from "../subscription/pause-copy";
-import { bookedSubscription, holdsPaidPlan, isGuestPass } from "./booked-subscription";
+import { holdsPaidPlan, isGuestPass } from "./booked-subscription";
 import { SessionDetailLoading } from "./booking-loading";
 import { BlockedFooter, refusalAction } from "./blocked-footer";
 import { BookingOffFooter, bookingOffReason } from "./booking-off-footer";
 import { FirstClassCard, useIsFirstBooking } from "./first-class-card";
 import { FooterNotice } from "./footer-notice";
 import { FrozenBookingFooter } from "./frozen-booking-footer";
-import { type MoveOffer, OwnBookingFooter } from "./own-booking-footer";
+import { moveOffer } from "./move-offer";
+import { OwnBookingFooter } from "./own-booking-footer";
 import { PausedBookingFooter } from "./paused-booking-footer";
 import { usesLine } from "./session-detail-copy";
 import { SessionFacts } from "./session-facts";
@@ -200,30 +201,13 @@ export function SessionDetailScreen({
     (next == null || classDay < next.startsOn);
   // Follow-up 337h (owner): a class she cannot book drops the cancel row.
   const ownBooking = detail.yourBooking ?? null;
-  // Idea 14: only a move the server takes is offered. It refuses every one while
-  // a payment holds the Plan or a Freeze covers the day; a guest keeps her sheet.
-  const move: MoveOffer | null =
-    ownBooking?.relation !== "this_class" ||
-    view === null ||
-    view.pause != null ||
-    frozenOnClassDay ||
-    guestClass
-      ? null
-      : {
-          booking: {
-            bookingId: ownBooking.bookingId,
-            classTypeName: detail.classType.name,
-            endsAt: detail.endsAt,
-            sessionId: detail.id,
-            startsAt: detail.startsAt,
-            trainerName: detail.trainerName,
-          },
-          movable: (subscriptionId) => {
-            const holder = bookedSubscription(view, subscriptionId);
-            return holder !== null && !isGuestPass(holder);
-          },
-          onOpen: (booking) => navigation.navigate("Reschedule", { booking }),
-        };
+  const move = moveOffer({
+    detail,
+    frozen: frozenOnClassDay,
+    guest: guestClass,
+    onOpen: (booking) => navigation.navigate("Reschedule", { booking }),
+    view,
+  });
   const blocked =
     ownBooking === null
       ? refusal !== null ||
