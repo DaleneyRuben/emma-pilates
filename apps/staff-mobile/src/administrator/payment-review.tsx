@@ -307,7 +307,7 @@ function PaymentFacts({
         : null;
   return (
     <AmountHero inPanel={inPanel}>
-      <View style={styles.heroTop}>
+      <View style={styles.heroTop} testID="review-hero-top">
         <Text style={styles.heroLabel} tone={tone} variant="etiqueta">
           {pending ? "Monto a verificar" : "Monto pagado"}
         </Text>
@@ -364,6 +364,14 @@ function AmountHero({ children, inPanel }: { children: ReactNode; inPanel: boole
 
 const styles = StyleSheet.create({
   amountCard: { ...surfaces.card, gap: spacing.smd, paddingVertical: spacing.xlSm },
-  heroLabel: { flex: 1 },
-  heroTop: { alignItems: "center", flexDirection: "row", gap: spacing.md },
+  heroLabel: { flexShrink: 0 },
+  // «Esperando nuevo comprobante» does not fit beside the label on a phone: it goes under it.
+  heroTop: {
+    alignItems: "center",
+    columnGap: spacing.md,
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "space-between",
+    rowGap: spacing.xs,
+  },
 });
