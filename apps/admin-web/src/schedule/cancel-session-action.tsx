@@ -29,17 +29,21 @@ const refundCopy = (
     session.bookedCount === 1
       ? "Se cancela la reserva y la clienta recupera su clase"
       : `Se cancelan las ${session.bookedCount} reservas y cada clienta recupera su clase`;
-  const waitlist =
+  const single = session.bookedCount === 1;
+  const waiting =
+    session.waitlistCount === 1
+      ? "la persona en lista de espera"
+      : `las ${session.waitlistCount} personas en lista de espera`;
+  const notice = `El aviso queda en ${single ? "su app" : "la app de cada una"}${
     session.waitlistCount === 0
-      ? "El aviso queda en la app de cada una."
-      : session.waitlistCount === 1
-        ? "El aviso queda en la app de cada una y de la persona en lista de espera."
-        : `El aviso queda en la app de cada una y de las ${session.waitlistCount} personas en lista de espera.`;
+      ? ""
+      : ` y ${single ? "en la de" : "de"} ${waiting}`
+  }.`;
   const window =
     cancellationWindowMinutes === undefined
       ? ""
       : `, aunque falten menos de ${formatCancellationWindow(cancellationWindowMinutes)}`;
-  return `${bookings}${window}. ${waitlist} No se puede deshacer.`;
+  return `${bookings}${window}. ${notice} No se puede deshacer.`;
 };
 
 type MinimumCheck = { minimumBookings: number; leadMinutes: number };
@@ -134,7 +138,10 @@ export function CancelSessionAction({
       </Button>
       <ConfirmDialog
         open={confirming}
-        onOpenChange={setConfirming}
+        // The answer names whom to write to only once: wait for it here.
+        onOpenChange={(open) => {
+          if (!change.isPending) setConfirming(open);
+        }}
         title="¿Cancelar esta clase?"
         confirmLabel="Sí, cancelar la clase"
         busy={change.isPending}

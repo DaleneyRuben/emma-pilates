@@ -125,7 +125,9 @@ function BranchSchedule({
     setNotice(message);
   };
   const writeTo = (session: Session, result: SessionCancellationDto) => {
-    setUnreached(new Map(unreached).set(session.id, result.unreachedClients));
+    setUnreached((known) =>
+      new Map(known).set(session.id, result.unreachedClients),
+    );
     setPanel({
       mode: "edit",
       session: {

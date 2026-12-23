@@ -165,6 +165,76 @@ describe("Clase cancelada: the clients whose phone gets no notice", () => {
   });
 });
 
+describe("¿Cancelar esta clase?", () => {
+  useMockServer();
+  beforeEach(() => {
+    server.use(...signedInHandlers(), ...sessionFormHandlers());
+  });
+
+  const confirm = async (extra: Partial<typeof wednesdayMat> = {}) => {
+    server.use(
+      http.get(apiUrl(sessionsPath), () =>
+        jsonResponse([{ ...wednesdayMat, ...extra }]),
+      ),
+    );
+    const { user } = renderAdmin(`/horario?week=${nextMonday}`);
+    await user.click(
+      await screen.findByRole("button", { name: /Mat Pilates, 16:00/ }),
+    );
+    const panel = await screen.findByRole("region", { name: classPanelName });
+    await openPanelTab(user, panel, "Editar");
+    await user.click(
+      within(panel).getByRole("button", { name: "Cancelar esta clase" }),
+    );
+    return user;
+  };
+
+  // The names come once: nobody leaves for another class before they arrive.
+  it("stays until the answer arrives", async () => {
+    let answer = () => {};
+    const waiting = new Promise<void>((resolve) => (answer = resolve));
+    server.use(
+      http.post(
+        apiUrl(`${sessionsPath}/${wednesdayMat.id}/cancel`),
+        async () => {
+          await waiting;
+          return jsonResponse(
+            { affectedBookings: 10, unreachedClients: [carla] },
+            201,
+          );
+        },
+      ),
+    );
+    const user = await confirm();
+    await user.click(
+      await screen.findByRole("button", { name: "Sí, cancelar la clase" }),
+    );
+    await user.keyboard("{Escape}");
+    expect(screen.getByRole("alertdialog")).toBeInTheDocument();
+
+    answer();
+
+    expect(
+      await screen.findByRole("link", { name: "WhatsApp a Carla Mendoza" }),
+    ).toBeInTheDocument();
+  });
+
+  it.each([
+    [0, "El aviso queda en su app."],
+    [1, "El aviso queda en su app y en la de la persona en lista de espera."],
+    [
+      2,
+      "El aviso queda en su app y en la de las 2 personas en lista de espera.",
+    ],
+  ])("speaks of a single booking with %d waiting", async (waiting, words) => {
+    await confirm({ bookedCount: 1, waitlistCount: waiting });
+
+    expect(await screen.findByRole("alertdialog")).toHaveTextContent(
+      `la clienta recupera su clase, aunque falten menos de 2 h 30. ${words} No se puede deshacer.`,
+    );
+  });
+});
+
 describe("Clase cancelada on a phone", () => {
   useMockServer();
   useNarrowViewport();

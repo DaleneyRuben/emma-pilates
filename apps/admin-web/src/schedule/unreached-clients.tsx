@@ -21,9 +21,7 @@ export function UnreachedClients({
 }) {
   return (
     <>
-      <p role="status" className="tipo-cuerpo text-texto">
-        {unreachedClientsNote(clients)}
-      </p>
+      <p className="tipo-cuerpo text-texto">{unreachedClientsNote(clients)}</p>
       <ul className="flex flex-col divide-y divide-borde border-y border-borde md:rounded-tarjeta md:border md:bg-superficie md:px-4">
         {clients.map((client) => {
           const href = whatsAppHref(
