@@ -1,12 +1,19 @@
 import type { FirstClassItemDto } from "@pilates/api-contracts";
-import { screen, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import { http } from "msw";
 import {
   firstClassList,
   firstClassPath,
 } from "../../test/first-class-fixtures";
+import { lucia, plansEndingList } from "../../test/plans-ending-fixtures";
 import { contactAlertsCount } from "../../test/home-fixtures";
-import { apiUrl, problemResponse, server, useMockServer } from "../../test/msw";
+import {
+  apiUrl,
+  jsonResponse,
+  problemResponse,
+  server,
+  useMockServer,
+} from "../../test/msw";
 import { renderAdmin } from "../../test/render-admin";
 import {
   coordinatorHandlers,
@@ -102,7 +109,7 @@ describe("«Primera clase» in Para contactar", () => {
       ),
     ).toBeVisible();
     expect(
-      within(missed).getByRole("link", { name: "Abrir WhatsApp" }),
+      within(missed).getByRole("link", { name: "WhatsApp" }),
     ).toHaveAttribute(
       "href",
       expect.stringContaining("https://wa.me/59170000031?text=Hola%2C%20Abril"),
@@ -115,6 +122,42 @@ describe("«Primera clase» in Para contactar", () => {
     ).toBeVisible();
     expect(within(came).getByText("Sin teléfono")).toBeVisible();
     expect(within(came).queryByRole("link")).toBeNull();
+  });
+
+  it("leaves when the contact is noted", async () => {
+    let people = [abril, noelia];
+    server.use(
+      http.get(apiUrl(firstClassPath), () =>
+        jsonResponse({
+          missed: people.filter((item) => !item.attended),
+          came: people.filter((item) => item.attended),
+          month,
+          totalItems: people.length,
+        }),
+      ),
+      http.post(
+        apiUrl(`/api/v1/administrator/clients/${noelia.clientId}/contacts`),
+        () => {
+          people = [abril];
+          return jsonResponse({}, 201);
+        },
+      ),
+    );
+    const { user } = await openList();
+    const row = await rowOf("Noelia Franco");
+    await user.click(
+      within(row).getByRole("button", { name: "Anotar contacto" }),
+    );
+    await user.click(await screen.findByRole("radio", { name: "Respondió" }));
+    await user.click(screen.getByRole("button", { name: "Guardar" }));
+
+    expect(
+      await screen.findByText("Contacto anotado · Respondió"),
+    ).toBeVisible();
+    await waitFor(() => {
+      expect(screen.queryByText("Noelia Franco")).toBeNull();
+    });
+    expect(screen.getByText("1 persona nueva")).toBeVisible();
   });
 
   it("keeps the month when nobody waits", async () => {
@@ -148,9 +191,14 @@ describe("«Primera clase» in Para contactar", () => {
     expect(screen.getByRole("button", { name: "Reintentar" })).toBeVisible();
   });
 
-  it("adds the three lists in the menu, for the Coordinator too", async () => {
+  it("adds the three lists for today in the menu, for the Coordinator too", async () => {
     server.use(...coordinatorHandlers());
-    server.use(contactAlertsCount(5), firstClassList([abril, noelia], month));
+    server.use(
+      contactAlertsCount(5),
+      firstClassList([abril, noelia], month),
+      // «Por vencer» looks ahead, so the menu leaves it out.
+      plansEndingList([lucia]),
+    );
     renderAdmin("/clientas/para-contactar");
 
     expect(

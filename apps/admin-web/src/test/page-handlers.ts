@@ -8,6 +8,7 @@ import {
 } from "./expense-fixtures";
 import { apiUrl, jsonResponse } from "./msw";
 import { firstClassList } from "./first-class-fixtures";
+import { plansEndingList } from "./plans-ending-fixtures";
 import { unfinishedPurchaseList } from "./unfinished-purchase-fixtures";
 import {
   evaluationPage,
@@ -34,6 +35,7 @@ export const emptyPageHandlers = () => [
   ),
   unfinishedPurchaseList([]),
   firstClassList([]),
+  plansEndingList([]),
   http.get(apiUrl(referralsPath), () => jsonResponse(referralPage([]))),
   http.get(apiUrl("/api/v1/administrator/founder-memberships"), () =>
     jsonResponse({ items: [], granted: 0, places: 40 }),

@@ -11,6 +11,10 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { adminFetch } from "../../api/fetcher";
+import {
+  contactListsInterval,
+  refreshContactLists,
+} from "../contact-alerts/contact-lists";
 
 export const unfinishedPurchasesQueryOptions = () =>
   queryOptions({
@@ -19,7 +23,7 @@ export const unfinishedPurchasesQueryOptions = () =>
       (await listUnfinishedPurchases({ signal }, adminFetch))
         .data as UnfinishedPurchaseListDto,
     // Purchases close and receipts arrive while the list is on screen.
-    refetchInterval: 60_000,
+    refetchInterval: contactListsInterval,
   });
 
 const useOnPurchase = (
@@ -29,10 +33,7 @@ const useOnPurchase = (
   return useMutation({
     mutationFn: work,
     // Refused or not, the list may have changed under her.
-    onSettled: () =>
-      queryClient.invalidateQueries({
-        queryKey: getListUnfinishedPurchasesQueryKey(),
-      }),
+    onSettled: () => refreshContactLists(queryClient),
   });
 };
 

@@ -52,6 +52,27 @@ const monica: ContactAlertItemDto = {
   reasons: ["fewer_than_4_classes_in_first_30_days"],
 };
 
+const gabriela: ContactAlertItemDto = {
+  ...valeria,
+  clientId: "c1000000-0000-5000-8000-000000000004",
+  name: "Gabriela Rojas",
+  planEndsOn: "2026-12-01",
+  reasons: [],
+  planReasons: ["plan_ends_within_5_days"],
+};
+
+const paola: ContactAlertItemDto = {
+  ...valeria,
+  clientId: "c1000000-0000-5000-8000-000000000005",
+  name: "Paola Quiroga",
+  phone: "+591 70088990",
+  planEndsOn: "2026-11-18",
+  reasons: [],
+  planReasons: ["plan_expired_not_renewed"],
+};
+
+const contactsPath = `/api/v1/administrator/clients/${valeria.clientId}/contacts`;
+
 const list = (items: ContactAlertItemDto[]): ContactAlertListDto => ({
   items,
   totalItems: items.length,
@@ -73,19 +94,24 @@ describe("AW39 Para contactar", () => {
       ),
     );
     renderAdmin("/clientas/para-contactar");
-    expect(
-      await screen.findByText(
-        "3 clientas · seguimiento de sus primeros 90 días",
-      ),
-    ).toBeVisible();
+    expect(await screen.findByText("3 clientas")).toBeVisible();
     const row = (await screen.findByText("Valeria Quiroga")).closest(
       "tr",
     ) as HTMLElement;
     expect(within(row).getByText("🇧🇴 +591 70011005")).toBeInTheDocument();
-    expect(within(row).getByText(/^7 días sin reservar/)).toBeInTheDocument();
-    expect(within(row).getByText(/empezó el vie 2 oct$/)).toBeInTheDocument();
-    const whatsapp = within(row).getByRole("link", { name: "Abrir WhatsApp" });
-    expect(whatsapp).toHaveAttribute("href", "https://wa.me/59170011005");
+    expect(
+      within(row).getByText("Nueva · 7 días sin reservar"),
+    ).toBeInTheDocument();
+    // The message is written and signed by who is signed in.
+    const whatsapp = within(row).getByRole("link", { name: "WhatsApp" });
+    await waitFor(() => {
+      expect(whatsapp).toHaveAttribute(
+        "href",
+        `https://wa.me/59170011005?text=${encodeURIComponent(
+          "Hola, Valeria. Soy Paola, de Emma Pilates Studio. ¿Te ayudo a encontrar un horario esta semana?",
+        )}`,
+      );
+    });
     expect(whatsapp).toHaveAttribute("target", "_blank");
 
     // FIX-037: a foreign number keeps its own code in the WhatsApp link.
@@ -94,18 +120,21 @@ describe("AW39 Para contactar", () => {
       .closest("tr") as HTMLElement;
     expect(within(foreign).getByText("🇦🇷 +54 91123456789")).toBeVisible();
     expect(
-      within(foreign).getByRole("link", { name: "Abrir WhatsApp" }),
-    ).toHaveAttribute("href", "https://wa.me/5491123456789");
+      within(foreign).getByRole("link", { name: "WhatsApp" }),
+    ).toHaveAttribute(
+      "href",
+      expect.stringMatching(/^https:\/\/wa\.me\/5491123456789\?text=/),
+    );
 
     const withoutPhone = screen
       .getByText("Daniela Rojas")
       .closest("tr") as HTMLElement;
     expect(within(withoutPhone).getByText("Sin teléfono")).toBeInTheDocument();
     expect(
-      within(withoutPhone).queryByRole("link", { name: "Abrir WhatsApp" }),
+      within(withoutPhone).queryByRole("link", { name: "WhatsApp" }),
     ).not.toBeInTheDocument();
     expect(
-      within(withoutPhone).getByText("Menos de 2 clases a los 15 días"),
+      within(withoutPhone).getByText("Nueva · 7 días sin reservar"),
     ).toBeInTheDocument();
   });
 
@@ -127,49 +156,94 @@ describe("AW39 Para contactar", () => {
     expectClientInitials(without, "Daniela Rojas", "DR");
   });
 
-  it("marks a Client contacted without a confirmation", async () => {
-    let items = [valeria, daniela, monica];
+  it("says the real reason, the most urgent first, and leaves WhatsApp empty once a plan ended", async () => {
+    server.use(
+      http.get(apiUrl(path), () =>
+        jsonResponse(list([paola, valeria, gabriela])),
+      ),
+    );
+    renderAdmin("/clientas/para-contactar");
+
+    const row = (await screen.findByText("Paola Quiroga")).closest(
+      "tr",
+    ) as HTMLElement;
+    expect(within(row).getByText("Venció el mié 18 nov")).toBeVisible();
+    expect(within(row).getByRole("link", { name: "WhatsApp" })).toHaveAttribute(
+      "href",
+      "https://wa.me/59170088990",
+    );
+    expect(screen.getByText("Vence el mar 1 dic")).toBeVisible();
+    expect(
+      screen
+        .getAllByText(/^(Gabriela Rojas|Valeria Quiroga|Paola Quiroga)$/)
+        .map((name) => name.textContent),
+    ).toEqual(["Gabriela Rojas", "Valeria Quiroga", "Paola Quiroga"]);
+  });
+
+  it("notes a contact with what happened and a note, and she leaves the list", async () => {
+    let items = [valeria, daniela];
+    const sent = jest.fn();
     server.use(
       http.get(apiUrl(path), () => jsonResponse(list(items))),
-      http.post(apiUrl(`${path}/${valeria.clientId}/contacted`), () => {
-        items = [daniela, monica];
-        return new Response(null, { status: 204 });
+      http.post(apiUrl(contactsPath), async ({ request }) => {
+        sent(await request.json());
+        items = [daniela];
+        return jsonResponse({}, 201);
       }),
     );
     const { user } = renderAdmin("/clientas/para-contactar");
     await screen.findByText("Valeria Quiroga");
 
     await user.click(
-      screen.getAllByRole("button", { name: "Contactada" })[0] as HTMLElement,
+      screen.getAllByRole("button", {
+        name: "Anotar contacto",
+      })[0] as HTMLElement,
     );
+    const panel = within(
+      await screen.findByRole("dialog", { name: "Anotar contacto" }),
+    );
+    expect(panel.getByText("Valeria Quiroga · 🇧🇴 +591 70011005")).toBeVisible();
+    await user.click(panel.getByRole("button", { name: "Guardar" }));
+    expect(await panel.findByText("Elige qué pasó.")).toBeVisible();
+    expect(sent).not.toHaveBeenCalled();
+
+    await user.click(panel.getByRole("radio", { name: "Va a renovar" }));
+    await user.type(panel.getByLabelText("Nota (opcional)"), " Paga el lunes ");
+    await user.click(panel.getByRole("button", { name: "Guardar" }));
+
     expect(
-      await screen.findByText("Marcaste a Valeria Quiroga como contactada."),
+      await screen.findByText("Contacto anotado · Va a renovar"),
     ).toBeVisible();
+    expect(sent).toHaveBeenCalledWith({
+      outcome: "will_renew",
+      note: "Paga el lunes",
+    });
     await waitFor(() => {
       expect(screen.queryByText("Valeria Quiroga")).not.toBeInTheDocument();
     });
-    expect(
-      screen.getByText("2 clientas · seguimiento de sus primeros 90 días"),
-    ).toBeVisible();
+    expect(screen.getByText("1 clienta")).toBeVisible();
   });
 
-  it("keeps the row and shows an error when marking fails", async () => {
+  it("keeps what was written when the contact cannot be noted", async () => {
     server.use(
       http.get(apiUrl(path), () => jsonResponse(list([valeria]))),
-      http.post(apiUrl(`${path}/${valeria.clientId}/contacted`), () =>
+      http.post(apiUrl(contactsPath), () =>
         problemResponse(500, "unexpected_error"),
       ),
     );
     const { user } = renderAdmin("/clientas/para-contactar");
-    await screen.findByText("Valeria Quiroga");
+    await user.click(
+      await screen.findByRole("button", { name: "Anotar contacto" }),
+    );
+    await user.click(await screen.findByRole("radio", { name: "Respondió" }));
+    await user.click(screen.getByRole("button", { name: "Guardar" }));
 
-    await user.click(screen.getByRole("button", { name: "Contactada" }));
     expect(
       await screen.findByText(
-        "No pudimos marcar a Valeria Quiroga. Inténtalo de nuevo.",
+        "No pudimos anotar el contacto. Inténtalo de nuevo.",
       ),
     ).toBeVisible();
-    expect(screen.getByText("Valeria Quiroga")).toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: "Respondió" })).toBeChecked();
   });
 
   it("shows the empty card", async () => {
@@ -211,7 +285,7 @@ describe("AW39 Para contactar at 420 px", () => {
     renderAdmin("/clientas/para-contactar");
     expect(await screen.findByText("Valeria Quiroga")).toBeVisible();
     expect(
-      screen.getByRole("button", { name: "Contactada" }),
+      screen.getByRole("button", { name: "Anotar contacto" }),
     ).toBeInTheDocument();
   });
 });

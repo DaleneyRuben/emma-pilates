@@ -2,6 +2,8 @@ import { formatListDate } from "./display-format";
 import type {
   ContactAlertItemDto,
   ContactAlertItemDtoReasonsItem,
+  LoggedClientContactDtoOutcome,
+  PlanEndingDto,
 } from "./generated/models";
 
 /** «Carla»: the first word of a name, with a capital letter; "" without one. */
@@ -142,3 +144,31 @@ export const contactAlertMessage = (
     item.classesLeft === 0 ? noClassesLine : offers[reason],
   );
 };
+
+/** The same for «Por vencer», where every plan is still running. */
+export const planEndingMessage = (
+  item: Pick<PlanEndingDto, "classesLeft" | "name" | "planEndsOn">,
+  sender: string | null | undefined,
+): string =>
+  signed(
+    item.name,
+    sender,
+    item.classesLeft === 0 ? noClassesLine : endsLine(item.planEndsOn),
+  );
+
+/** E-K07: the «¿Qué pasó?» chips, in the board's order. */
+export const contactOutcomeLabels: Record<
+  LoggedClientContactDtoOutcome,
+  string
+> = {
+  responded: "Respondió",
+  no_answer: "No respondió",
+  will_renew: "Va a renovar",
+  not_interested: "No le interesa",
+  will_book: "Va a reservar",
+};
+
+/** E-K04: «Contacto anotado · Va a renovar». */
+export const contactLoggedTitle = (
+  outcome: LoggedClientContactDtoOutcome,
+): string => `Contacto anotado · ${contactOutcomeLabels[outcome]}`;

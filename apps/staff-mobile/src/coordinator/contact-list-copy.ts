@@ -1,7 +1,7 @@
 import {
+  contactOutcomeLabels,
   formatListDate,
   type LoggedClientContactDto,
-  type LoggedClientContactDtoOutcome,
 } from "@pilates/api-contracts";
 import {
   boliviaCivilDate,
@@ -11,7 +11,12 @@ import {
 } from "@pilates/mobile-core";
 
 /** The reason, the order and the message are the web's too. */
-export { contactRowLine, sortContactAlerts } from "@pilates/api-contracts";
+export {
+  contactLoggedTitle,
+  contactOutcomeLabels,
+  contactRowLine,
+  sortContactAlerts,
+} from "@pilates/api-contracts";
 
 /** «tel:+59170011001», the WhatsApp link's digits (FIX-037 keeps her own code). */
 export const callHref = (whatsApp: string): string =>
@@ -38,19 +43,6 @@ export const contactUnreachable = (
   if (isCompletePhone(phone)) return null;
   return { kind: "incomplete", line: `Celular ${phone.trim()} incompleto: háblale en el estudio.` };
 };
-
-/** E-K07: the «¿Qué pasó?» chips, in the board's order. */
-export const contactOutcomeLabels: Record<LoggedClientContactDtoOutcome, string> = {
-  responded: "Respondió",
-  no_answer: "No respondió",
-  will_renew: "Va a renovar",
-  not_interested: "No le interesa",
-  will_book: "Va a reservar",
-};
-
-/** E-K04: «Contacto anotado · Va a renovar». */
-export const contactLoggedTitle = (outcome: LoggedClientContactDtoOutcome): string =>
-  `Contacto anotado · ${contactOutcomeLabels[outcome]}`;
 
 const contactDay = (contact: LoggedClientContactDto): string =>
   formatListDate(boliviaCivilDate(new Date(contact.contactedAt)));
