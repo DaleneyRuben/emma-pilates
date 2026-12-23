@@ -1712,15 +1712,15 @@ database only):
 insert into system.notifications
   (id, account_id, category, type, business_event_key, title, message, created_at)
 select gen_random_uuid(), a.id, 'booking_schedule', 'session_cancelled',
-       'manual:' || gen_random_uuid(), 'Clase cancelada',
-       'Tu clase de Reformer Pilates fue cancelada. Tu clase fue reembolsada a tu plan.',
+       'manual:' || gen_random_uuid(), 'Clase cancelada: mié 2 dic, 18:30',
+       'Reformer Pilates. La clase volvió a tu plan.',
        now() - interval '40 minutes'
 from system.accounts a where a.email = 'sofia@example.com';
 ```
 
 Pull the Perfil tab again: the badge shows `1`, and **Notificaciones** lists the
-row under **Nuevas · 1** (C2, Test 186 F): its title «Clase cancelada», a
-topic icon in a Palo de rosa circle, the message, a relative time such as
+row under **Nuevas · 1** (C2, Test 186 F): its title «Clase cancelada: mié 2 dic,
+18:30», a topic icon in a Palo de rosa circle, the message, a relative time such as
 "Hace 40 minutos" with a dot next to it (under a minute it reads "Hace un
 momento", never "Hace 0 minutos"; yesterday's rows read "Ayer, 18:05", older
 ones "Hace 2 días"), and the link **Reservar otra clase** under it, which
@@ -2192,15 +2192,14 @@ Load the fixtures (Test 5A), start the backend, and start the worker with
   cancelled with cause `minimum_not_met` and no actor. Each of its Bookings is
   cancelled as `session_cancelled` with no actor and the class goes back to the
   Client's Plan. Each booked Client receives a push and an inbox entry
-  "Tu clase de Mat Pilates del martes 22 de septiembre, 18:00 se canceló
-  porque no llegó al mínimo de reservas. Te devolvimos la clase a tu plan. Ese
-  día hay lugar en Reformer 19:00 y Mat Pilates 20:00." (the notice always
-  names the day, never "de hoy", because it stays in the inbox afterwards) It names the later Sessions that day at the same
-  Branch that still have places and that she has not booked (four at most,
-  then "y N más"), or ends "Ese día ya no quedan otras clases con lugar."; tapping
-  it opens Mis Reservas. The open Waitlist Entries close as
-  `session_cancelled` and each waitlisted Client receives "La clase de … a la
-  que estabas en lista de espera fue cancelada." The Trainer receives "Tu
+  «Clase cancelada: mar 22 sep, 18:00» / «Mat Pilates. No llegó al mínimo. La
+  clase volvió a tu plan.» (a guest on her pass reads «… Tu clase de invitada
+  sigue disponible.»; Test 266). The title always names the day, never "de
+  hoy", because it stays in the inbox afterwards; tapping it opens Mis
+  Reservas, and **Reservar otra clase** opens Reservar. The open Waitlist
+  Entries close as `session_cancelled` and each waitlisted Client receives the
+  same title with «Mat Pilates. Estabas en la lista de espera.» The Trainer
+  receives "Tu
   clase de Mat Pilates del martes 22 de septiembre, 18:00 se canceló: no llegó
   al mínimo de 2 reservas.", which opens their agenda. A Session that reaches the minimum
   stays scheduled. Either way the check is recorded in
@@ -4993,7 +4992,7 @@ key (gate 9), so the Simulators are checked with `xcrun simctl push`.
 (Home), then, as Paola, cancel a Session Lucía has booked:
 `POST /api/v1/administrator/sessions/{id}/cancel` with an `idempotency-key`
 (sign in with `POST /api/v1/authentication-sessions`, header
-`x-client-identifier`). Within seconds the shade shows «Clase cancelada»
+`x-client-identifier`). Within seconds the shade shows «Clase cancelada: …»
 with the full inbox text and the bell icon on channel `actionable`
 (`adb shell dumpsys notification --noredact | grep emmapilates`).
 `pgboss.job` has a completed `notifications.push-dispatch.v1` job, and
@@ -5042,7 +5041,7 @@ signed-in Account so the read call succeeds:
 cat > push.apns <<'JSON'
 {
   "Simulator Target Bundle": "com.emmapilates.client",
-  "aps": { "alert": { "title": "Clase cancelada", "body": "Tu clase de Reformer Pilates fue cancelada." },
+  "aps": { "alert": { "title": "Clase cancelada: mié 2 dic, 18:30", "body": "Reformer Pilates. La clase volvió a tu plan." },
            "sound": "default", "badge": 2 },
   "body": { "notificationId": "<unread notification id>", "type": "session_cancelled",
             "destinationType": "session", "destinationId": "<session id>" }
@@ -6221,8 +6220,8 @@ the admin web on `pilates_dev_sim` with the fixtures (Tests 5 A and 24).
    5 B). Then cancel Valeria's Booking (her **Cancelar** in Mis reservas, or
    `DELETE /api/v1/bookings/{id}`). Lucía's Waitlist Entry closes as
    `promoted`, a Booking is created for her in the same transaction, and
-   her inbox reads «Cupo liberado» / «¡Tienes un cupo! Te promovimos de la
-   lista de espera para tu clase de Mat Pilates.» (the Class Type varies);
+   her inbox reads «Ya tienes lugar: mar 1 dic, 11:00» / «Mat Pilates. Si no
+   puedes, cancela hasta las 08:30 de ese día.» (the class varies; Test 266);
    Mis reservas shows the class as a Booking and the Perfil badge counts
    one. A Client with no eligible Plan at that moment is skipped and the
    next entry is promoted.
@@ -7140,7 +7139,7 @@ describes (`POST /api/v1/authentication-sessions`, password
    (`PATCH /api/v1/administrator/sessions/{id}` `{"capacity": 2}`). Lucía's
    Waitlist Entry closes as `promoted` and she has a Booking; Isabel's Entry
    stays open, because one new seat promotes only the first eligible entry.
-   Lucía's inbox (`GET /api/v1/notifications`) reads «Cupo liberado». Lowering
+   Lucía's inbox (`GET /api/v1/notifications`) reads «Ya tienes lugar: …». Lowering
    the capacity back to 1 is refused (`409 capacity_below_bookings`) and
    neither Booking changes. `dropdb pilates_test_be027` when you finish.
 2. **A correction names both outcomes.** Book a Session that has already
@@ -9614,11 +9613,9 @@ B. **A decided Freeze stops asking.** As Lucía request a Freeze (Test 92):
    leaves the notices as they were. Notices that were already stale before
    FIX-046 stay unread: nothing back-fills them.
 C. **A minimum cancellation names the day (n.º 11).** Let the worker cancel a
-   class for the Minimum Bookings (Test 13). Lucía's notice reads «Tu clase de
-   Mat Pilates del miércoles 4 de noviembre, 18:00 se canceló porque no llegó
-   al mínimo de reservas. Te devolvimos la clase a tu plan.», then «Ese día
-   hay lugar en Reformer 19:00 y Mat Pilates 20:00.» or «Ese día ya no quedan
-   otras clases con lugar.»; the Trainer's reads «Tu clase de Mat Pilates del
+   class for the Minimum Bookings (Test 13). Lucía's notice reads «Clase
+   cancelada: mié 4 nov, 18:00» / «Mat Pilates. No llegó al mínimo. La clase
+   volvió a tu plan.»; the Trainer's reads «Tu clase de Mat Pilates del
    miércoles 4 de noviembre, 18:00 se canceló: no llegó al mínimo de 2
    reservas.». Never «de hoy», so the line still reads right the next day
    beside «Ayer, HH:MM».
@@ -13975,7 +13972,8 @@ ADR-0016 records the decisions.
    sheet «¿Cancelar esta reserva?» says «Faltan menos de 2 h 30: se descuenta
    de tu plan.», with «Cancelar y descontar la clase». Confirm: the
    plan keeps the class spent and the first client on the waitlist gets the
-   spot with «Lugar liberado». Once the class has started, the API answers
+   spot with «Ya tienes lugar: …», whose text says «Si cancelas ahora, se
+   descuenta la clase.» (Test 266). Once the class has started, the API answers
    `409 session_already_started`. No screen says «gratis» about cancelling.
    Staff still cannot cancel for her inside the window: «Quitar» in Horario
    answers `409 booking_cancellation_window` as before. Leave Mis reservas
@@ -15662,3 +15660,16 @@ A. **A class without the server (client).** In Mis reservas open a booked class,
 B. **The notice's place (staff, tablet).** «Reserva confirmada» in a Client's Reservas and «La clienta ya fue avisada.» in **Pausas** have their centre on the tab bar's centre, in portrait and landscape.
 C. **Confirmar pago (staff, phone).** The panel under **Confirmar pago** and **Rechazar** reaches both sides and the foot of the screen, with one line on top, and the buttons are as wide as the rows above. After deciding one of several payments, «Confirmaste el pago de …» shows under the next one's title for four seconds and never over the buttons, on a phone and in the panel beside **Pagos** on a tablet in portrait and landscape.
 D. **A cancellation that fails (client).** Without a connection, **Cancelar reserva** in the class: the alert stands beside the first word of its sentence, also on two lines. Do it without scrolling first, with the button partly under the tab bar: the class scrolls by itself until the sentence is in sight.
+
+## Test 266: class notices that say which class it is (2026-12-23)
+
+Server only: the installed 1.6.0 app shows the new texts too. Notices already in the inbox keep their old text. Class names, days and times vary; the time is always Bolivia's.
+
+A. **The studio cancels.** Book a class as Lucía, join its waitlist as Valeria, and cancel it as Paola. Lucía reads «Clase cancelada: mié 2 dic, 18:30» / «Reformer Pilates. La clase volvió a tu plan.» and her plan has the class again. Valeria reads the same title with «Reformer Pilates. Estabas en la lista de espera.» **Reservar otra clase** opens Reservar. The trainer's notice has not changed.
+B. **A guest.** The same with a Client on her Guest Pass: «Reformer Pilates. Tu clase de invitada sigue disponible.», and she can book another class with the pass.
+C. **The minimum is not reached.** Leave a class with one booking until three hours before it, with the worker running (Test 13): «Clase cancelada: vie 27 nov, 12:00» / «Mat Pilates. No llegó al mínimo. La clase volvió a tu plan.» No other class of that day is named. On a Guest Pass the last sentence is «Tu clase de invitada sigue disponible.»
+D. **A place from the waitlist, in time.** Fill a class for tomorrow, join its waitlist and free a place: «Ya tienes lugar: mar 1 dic, 11:00» / «Mat Pilates. Si no puedes, cancela hasta las 08:30 de ese día.» The time is the class's start less the Cancellation Window in Studio Settings (2 h 30 today). **Ver mis reservas** opens Mis reservas.
+E. **A place from the waitlist, after the deadline.** Free the place with less than 2 h 30 to go, by cancelling late or by moving that booking to another class: the same title with «Mat Pilates. Si cancelas ahora, se descuenta la clase.»
+F. **On the phone.** With the phone locked, the push shows the same title and text as the inbox. In the inbox a long title goes on to a second line and is never cut.
+
+Specs: `class-notices.spec.ts`, `class-notice-texts.integration-spec.ts`.

@@ -1338,9 +1338,9 @@ verlos, deja la semana creada y espera, o acepta leerlos al día siguiente.
   30 días. Si el lunes que viene todavía no está, espera a la hora siguiente
   o reinicia el worker.
 - Tres horas antes de una clase, si tiene menos de 2 reservas, se cancela
-  sola. Cada clienta recibe la clase de vuelta y un aviso que nombra el día
-  («del miércoles 4 de noviembre, 18:00»), para elegir otro horario: «Ese día
-  hay lugar en …» o «Ese día ya no quedan otras clases con lugar.». En **Horario › Clases** de la web
+  sola. Cada clienta recibe la clase de vuelta y un aviso que nombra la clase:
+  «Clase cancelada: mié 4 nov, 18:00» / «Mat Pilates. No llegó al mínimo. La
+  clase volvió a tu plan.», con **Reservar otra clase**. En **Horario › Clases** de la web
   queda como **Cancelada · mínimo**, y en la **Agenda** de la entrenadora
   al final del día, en «1 cancelada por mínimo» con **Ver**, como
   «Cancelada · mínimo no alcanzado». La instructora suma Bs 25 en la liquidación de ese

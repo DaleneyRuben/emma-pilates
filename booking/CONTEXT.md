@@ -61,7 +61,7 @@ A specific scheduled, bookable occurrence of a Class Type, at a given time and f
 _Avoid_: Class (when referring to a specific occurrence)
 
 **Minimum Bookings**:
-The fewest confirmed Bookings a Session needs to be taught: 2, configurable in Studio Settings. A one-time check 3 hours before the start cancels a Session below it with the cause «minimum not met», returns the class to each booked client, tells them which other Sessions that day have places, closes the Waitlist, and notifies the Trainer, who is paid a compensation for it. When the Cancellation Window closes, the Session records how many Bookings it has, which is what the Trainer is paid on ([ADR-0007](./docs/adr/0007-minimum-bookings-replace-the-zero-booking-check.md)).
+The fewest confirmed Bookings a Session needs to be taught: 2, configurable in Studio Settings. A one-time check 3 hours before the start cancels a Session below it with the cause «minimum not met», returns the class to each booked client and tells them which Session it was, closes the Waitlist, and notifies the Trainer, who is paid a compensation for it. When the Cancellation Window closes, the Session records how many Bookings it has, which is what the Trainer is paid on ([ADR-0007](./docs/adr/0007-minimum-bookings-replace-the-zero-booking-check.md)).
 _Avoid_: Quorum, minimum attendance
 
 **Session Schedule**:
