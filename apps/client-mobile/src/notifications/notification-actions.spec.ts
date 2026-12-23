@@ -79,6 +79,13 @@ describe("clientNotificationAction", () => {
     ],
     [notice("lifecycle_day_2"), "Reservar una clase", ["Booking", { screen: "Browse" }]],
     [notice("lifecycle_day_90"), "Ver planes", ["ProfileTab", { screen: "Plans" }]],
+    // Idea 17: the class won by an invitation, in her plan or in the next one.
+    [
+      notice("guest_pass_reward", "subscription"),
+      "Ver mi plan",
+      ["ProfileTab", { screen: "Subscription" }],
+    ],
+    [notice("guest_pass_reward", "plans"), "Ver planes", ["ProfileTab", { screen: "Plans" }]],
     // Follow-up 331 (C1, C7): an observed payment, a voided sale and what follows.
     [
       notice("payment_observed", "payment", "payment-1"),

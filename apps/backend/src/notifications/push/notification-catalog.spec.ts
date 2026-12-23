@@ -118,4 +118,11 @@ describe('notification catalog (ADR-0070)', () => {
       lockScreen: 'entry',
     });
   });
+
+  it('reads the class won by an invitation on the lock screen, without a sound', () => {
+    expect(presentNotification('guest_pass_reward')).toEqual({
+      sound: false,
+      lockScreen: 'entry',
+    });
+  });
 });
