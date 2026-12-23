@@ -236,6 +236,50 @@ describe('A Client who changes her open purchase (PostgreSQL)', () => {
     ]);
   });
 
+  it('does not make her a founder for a single class bought meanwhile', async () => {
+    const client = await world.newClient('Clase suelta con lugar');
+    const single = await prisma.plan.create({
+      data: {
+        name: `Clase suelta ${randomUUID()}`,
+        durationDays: 30,
+        classAllowance: 1,
+        priceCentavos: 8_000,
+        displayOrder: 0,
+      },
+      select: { id: true },
+    });
+    const first = await buy(client, now);
+    await closeOwn(first.id, client, later(hour));
+    const receipt = await world.readyReceipt(assistant.accountId);
+    const { id: paymentId } = await world
+      .commands(later(2 * hour))
+      .recordFrontDeskTransfer(
+        {
+          clientId: client.clientId,
+          planId: single.id,
+          branchId: fixtures.branches.find((b) => b.name.includes('Centro'))!
+            .id,
+          imageAssetId: receipt.id,
+        },
+        assistant,
+        randomUUID(),
+      );
+    await world
+      .commands(later(3 * hour))
+      .confirmTransfer(
+        { paymentId },
+        await world.staffPrincipal('paola.mendoza@example.com'),
+      );
+
+    // Still kept for the Plan she chooses before the first deadline.
+    await expect(placesOf(client.clientId)).resolves.toEqual([
+      { status: 'RESERVED', purchaseIntentId: first.id },
+    ]);
+    await expect(
+      buy(client, later(4 * hour), otherPlanId),
+    ).resolves.toMatchObject({ discountReason: 'founder' });
+  });
+
   it('shows the QR until the end of the place she kept', async () => {
     const client = await world.newClient('QR con lugar');
     const first = await buy(client, now);
