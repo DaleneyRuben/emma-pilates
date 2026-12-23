@@ -1,8 +1,6 @@
 import type { AdminClientDto } from "@pilates/api-contracts";
 import { useQuery } from "@tanstack/react-query";
-import { StatusPill } from "../../components/ui/status-pill";
 import { clientDetailQueryOptions } from "./client-detail-query";
-import { isPaused } from "./client-pause";
 import { ClientStatus } from "./client-status";
 
 /**
@@ -12,8 +10,13 @@ import { ClientStatus } from "./client-status";
 export function ClientFileStatus({ client }: { client: AdminClientDto }) {
   const { data } = useQuery(clientDetailQueryOptions(client.id));
   if ((data ?? client).accountStatus !== "active") return null;
-  if (isPaused(data ?? client)) {
-    return <StatusPill tone="neutral">En pausa</StatusPill>;
-  }
-  return <ClientStatus client={client} soon />;
+  // The file is newer than the list row it was opened from.
+  return (
+    <ClientStatus
+      client={
+        data === undefined ? client : { ...client, planPause: data.planPause }
+      }
+      soon
+    />
+  );
 }

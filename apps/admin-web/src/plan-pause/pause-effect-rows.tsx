@@ -11,10 +11,10 @@ export function PauseEffectRows({
 }: {
   effects: readonly PauseEffect[];
 }) {
-  return effects.map(({ icon: Glyph, title, details }) => (
+  return effects.map(({ icon: Glyph, title, details }, row) => (
     <div
-      key={title}
-      className="relative flex min-h-[60px] flex-col justify-center gap-px py-2.5 pl-[50px]"
+      key={`${row}-${title}`}
+      className="relative flex min-h-[68px] flex-col justify-center gap-px py-2.5 pl-[50px]"
     >
       <dt className="tipo-titulo-fila text-texto">
         <IconDisc
@@ -27,6 +27,8 @@ export function PauseEffectRows({
         </IconDisc>
         {title}
       </dt>
+      {/* A term needs a definition, also when its title says it all. */}
+      {details.length === 0 ? <dd className="sr-only">Sí</dd> : null}
       {details.map((detail, index) => (
         <dd
           key={`${index}-${detail}`}

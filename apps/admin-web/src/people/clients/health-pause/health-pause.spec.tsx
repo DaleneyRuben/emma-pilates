@@ -1,11 +1,14 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import { http } from "msw";
-import type {
-  AdminClientDetailDto,
-  ClientHealthPausesDto,
-} from "@pilates/api-contracts";
+import type { AdminClientDetailDto } from "@pilates/api-contracts";
 import {
-  grantPreview,
+  answerPreview,
+  openFile,
+  openPause,
+  pausesPath,
+  reachReview,
+} from "../../../test/health-pause-file";
+import {
   healthPause,
   noHealthPauses,
 } from "../../../test/health-pause-fixtures";
@@ -16,77 +19,7 @@ import {
   server,
   useMockServer,
 } from "../../../test/msw";
-import {
-  acquisitionHandler,
-  clientPage,
-  clientsPath,
-  lucia,
-  luciaDetail,
-} from "../../../test/people-fixtures";
-import { renderAdmin } from "../../../test/render-admin";
-import {
-  coordinatorHandlers,
-  signedInHandlers,
-} from "../../../test/session-handlers";
-
-const pausesPath = `${clientsPath}/:clientId/health-pauses`;
-const pausePath = "/api/v1/administrator/health-pauses/:pauseId";
-
-const openFile = async ({
-  health = noHealthPauses,
-  detail = luciaDetail,
-  coordinator = false,
-}: {
-  health?: ClientHealthPausesDto | (() => Response);
-  detail?: AdminClientDetailDto;
-  coordinator?: boolean;
-} = {}) => {
-  server.use(
-    http.get(apiUrl(clientsPath), () =>
-      jsonResponse(clientPage([{ ...lucia, planPause: detail.planPause }])),
-    ),
-    http.get(apiUrl(`${clientsPath}/:clientId`), () => jsonResponse(detail)),
-    http.get(apiUrl(pausesPath), () =>
-      typeof health === "function" ? health() : jsonResponse(health),
-    ),
-    acquisitionHandler(),
-    ...(coordinator ? coordinatorHandlers() : signedInHandlers()),
-  );
-  const { user } = renderAdmin("/clientas");
-  await user.click(await screen.findByRole("button", { name: lucia.name }));
-  const panel = await screen.findByRole("region", { name: lucia.name });
-  await within(panel).findByText("Acciones");
-  return { user, panel };
-};
-
-const openPause = async (options?: Parameters<typeof openFile>[0]) => {
-  const { user, panel } = await openFile(options);
-  await user.click(
-    await within(panel).findByRole("button", { name: "Pausa por salud" }),
-  );
-  const dialog = await screen.findByRole("alertdialog", {
-    name: "Pausa por salud",
-  });
-  return { user, panel, dialog };
-};
-
-const answerPreview = (body = grantPreview) =>
-  server.use(
-    http.post(apiUrl(`${pausesPath}/preview`), () => jsonResponse(body)),
-  );
-
-type User = Awaited<ReturnType<typeof openFile>>["user"];
-
-const reachReview = async (user: User) => {
-  await user.type(
-    await screen.findByLabelText("Primer día en pausa"),
-    "25/11/2026",
-  );
-  await user.type(screen.getByLabelText("Último día en pausa"), "31/12/2099");
-  await user.type(screen.getByLabelText("Nota (opcional)"), "Reposo");
-  await user.click(screen.getByRole("button", { name: "Continuar" }));
-  return screen.findByRole("alertdialog", { name: "Revisa la pausa" });
-};
+import { luciaDetail } from "../../../test/people-fixtures";
 
 // 347: the Administrator and the Coordinator pause a Plan for her health.
 describe("giving a health pause", () => {
@@ -229,118 +162,5 @@ describe("giving a health pause", () => {
     expect(
       within(panel).queryByRole("button", { name: "Pausa por salud" }),
     ).not.toBeInTheDocument();
-  });
-});
-
-describe("a health pause in the Client's file", () => {
-  useMockServer();
-
-  const pausedFile = (daysAgo: number, extra = {}) => {
-    const pause = healthPause(daysAgo, extra);
-    const { startsOn, endsOn } = pause;
-    return openFile({
-      health: { ...noHealthPauses, pauses: [pause] },
-      detail: {
-        ...luciaDetail,
-        planPause: { running: daysAgo >= 0, startsOn, endsOn },
-      },
-    });
-  };
-
-  it("shows it once, with its private note, and no second pause", async () => {
-    const { panel } = await pausedFile(3);
-
-    expect(
-      await within(panel).findByRole("heading", { name: "Pausa por salud" }),
-    ).toBeVisible();
-    expect(
-      within(panel).getByText(
-        "Operación de rodilla. Reposo de cuatro semanas.",
-      ),
-    ).toBeVisible();
-    expect(
-      within(panel).getByText("mié 30 dic (antes vie 4 dic)"),
-    ).toBeVisible();
-    expect(within(panel).getByText("Ana Méndez · vie 27 nov")).toBeVisible();
-    expect(within(panel).queryByText(/Vence ahora el/)).not.toBeInTheDocument();
-    expect(
-      within(panel).queryByRole("button", { name: "Pausa por salud" }),
-    ).not.toBeInTheDocument();
-  });
-
-  it("changes it with its version, and erases the note", async () => {
-    let sent: unknown;
-    const { user, panel } = await pausedFile(3);
-    server.use(
-      http.post(apiUrl(`${pausePath}/preview`), () =>
-        jsonResponse({ ...grantPreview, action: "change" }),
-      ),
-      http.put(apiUrl(pausePath), async ({ request }) => {
-        sent = await request.json();
-        return jsonResponse(healthPause(3));
-      }),
-    );
-    await user.click(
-      await within(panel).findByRole("button", { name: "Cambiar pausa" }),
-    );
-    const note = await screen.findByLabelText("Nota (opcional)");
-    expect(note).toHaveValue("Operación de rodilla. Reposo de cuatro semanas.");
-    await user.clear(note);
-    await user.click(screen.getByRole("button", { name: "Continuar" }));
-    await user.click(
-      await screen.findByRole("button", { name: "Guardar cambios" }),
-    );
-
-    await waitFor(() => expect(sent).toMatchObject({ version: 2, note: null }));
-  });
-
-  it("keeps the first day when only the Administrator may move it", async () => {
-    const { user, panel } = await pausedFile(12, { canChangeFirstDay: false });
-    await user.click(
-      await within(panel).findByRole("button", { name: "Cambiar pausa" }),
-    );
-    expect(
-      await screen.findByText("Lo cambia la administradora."),
-    ).toBeVisible();
-    expect(
-      screen.queryByLabelText("Primer día en pausa"),
-    ).not.toBeInTheDocument();
-  });
-
-  it("ends the one that runs, after saying what happens", async () => {
-    let sent: unknown;
-    const { user, panel } = await pausedFile(3);
-    server.use(
-      http.post(apiUrl(`${pausePath}/preview`), () =>
-        jsonResponse({ ...grantPreview, action: "end" }),
-      ),
-      http.post(apiUrl(`${pausePath}/end`), async ({ request }) => {
-        sent = await request.json();
-        return jsonResponse(healthPause(3));
-      }),
-    );
-    await user.click(
-      await within(panel).findByRole("button", { name: "Terminar pausa" }),
-    );
-    const dialog = await screen.findByRole("alertdialog", {
-      name: "¿Terminar la pausa hoy?",
-    });
-    expect(
-      await within(dialog).findByText("Lucía puede reservar desde hoy."),
-    ).toBeVisible();
-    expect(sent).toBeUndefined();
-    await user.click(
-      within(dialog).getByRole("button", { name: "Terminar pausa" }),
-    );
-    await waitFor(() => expect(sent).toEqual({ version: 2 }));
-  });
-
-  it("removes one still to start", async () => {
-    const { panel } = await pausedFile(-3);
-    expect(
-      await within(panel).findByRole("button", { name: "Quitar pausa" }),
-    ).toBeVisible();
-    expect(within(panel).getByText("Empieza")).toBeVisible();
-    expect(within(panel).getByText("Plan actual")).toBeVisible();
   });
 });

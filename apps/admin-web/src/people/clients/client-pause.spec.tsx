@@ -109,4 +109,35 @@ describe("a paused Plan in the Client's file", () => {
     expect(within(panel).getByText("Activa")).toBeVisible();
     expect(datesLine(panel)).toBeUndefined();
   });
+
+  it("believes the file over an older list row", async () => {
+    const day = boliviaToday();
+    server.use(
+      http.get(apiUrl(clientsPath), () =>
+        jsonResponse(
+          clientPage([
+            {
+              ...lucia,
+              planEndsOn: addDays(day, 40),
+              planPause: { running: true, startsOn: day, endsOn: day },
+            },
+          ]),
+        ),
+      ),
+      http.get(apiUrl(`${clientsPath}/:clientId`), () =>
+        jsonResponse({ ...luciaDetail, planPause: null }),
+      ),
+      acquisitionHandler(),
+      ...signedInHandlers(),
+    );
+    const { user } = renderAdmin("/clientas");
+    await user.click(
+      await screen.findByRole("button", { name: "Lucía Fernández" }),
+    );
+    const panel = await screen.findByRole("region", {
+      name: "Lucía Fernández",
+    });
+    expect(await within(panel).findByText("Activa")).toBeVisible();
+    expect(within(panel).queryByText("En pausa")).not.toBeInTheDocument();
+  });
 });

@@ -6,7 +6,12 @@ import { InlineError } from "../../../components/ui/inline-error";
 import { boliviaToday } from "../../../lib/bolivia-time";
 import { PauseEffectRows } from "../../../plan-pause/pause-effect-rows";
 import { healthPauseEffects } from "../../../plan-pause/pause-effects";
-import { endCopy, firstNameOf, pauseRefusal } from "./health-pause-copy";
+import {
+  endCopy,
+  firstNameOf,
+  pauseRefusal,
+  wasChanged,
+} from "./health-pause-copy";
 import { endPreviewQueryOptions, sendEnd } from "./health-pause-queries";
 import { PauseLoading } from "./pause-loading";
 
@@ -17,7 +22,7 @@ import { PauseLoading } from "./pause-loading";
 export function EndPauseDialog({
   pause,
   clientName,
-  onClose,
+  onClose: close,
   onSaved,
 }: {
   pause: HealthPauseDto;
@@ -37,13 +42,17 @@ export function EndPauseDialog({
       onSaved(preview?.notifiesClient === true);
       void queryClient.invalidateQueries();
     },
-    // Someone else may have changed it meanwhile.
     onError: (error) => {
-      if (pauseRefusal(error, false) !== null) {
-        void queryClient.invalidateQueries();
-      }
+      if (wasChanged(error)) void queryClient.invalidateQueries();
     },
   });
+  // Any other refusal is read here first: the file may no longer have it.
+  const onClose = () => {
+    close();
+    if (pauseRefusal(end.error ?? query.error, false) !== null) {
+      void queryClient.invalidateQueries();
+    }
+  };
 
   if (preview === undefined) {
     const refusal = pauseRefusal(query.error, false);

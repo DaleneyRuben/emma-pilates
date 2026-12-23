@@ -5,7 +5,7 @@ import type {
 } from "@pilates/api-contracts";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useIdempotencyKey } from "../../../api/idempotency-key";
 import { SummaryRows } from "../../../components/panel/summary-rows";
 import { Button } from "../../../components/ui/button";
@@ -22,6 +22,8 @@ import {
   canBookFromLine,
   firstNameOf,
   pauseRefusal,
+  rulesFor,
+  wasChanged,
 } from "./health-pause-copy";
 import {
   healthPausesQueryOptions,
@@ -50,9 +52,18 @@ function PauseSteps({
   clientName,
   pause,
   rules,
+  failure,
+  onFailure: setFailure,
+  onRefused,
   onClose,
   onSaved,
-}: DialogProps & { rules: ClientHealthPausesDto }) {
+}: DialogProps & {
+  rules: ClientHealthPausesDto;
+  /** Kept outside, so it survives another version of the pause. */
+  failure: string | null;
+  onFailure: (failure: string | null) => void;
+  onRefused: (error: unknown) => void;
+}) {
   const queryClient = useQueryClient();
   const keyFor = useIdempotencyKey();
   const today = boliviaToday();
@@ -62,16 +73,16 @@ function PauseSteps({
     dates: PauseDates;
     preview: HealthPausePreviewDto;
   } | null>(null);
-  const [failure, setFailure] = useState<string | null>(null);
   const check = checkDraft(draft, rules, pause, today);
 
   const look = useMutation({
     mutationFn: (dates: PauseDates) => readPausePreview(clientId, pause, dates),
     onSuccess: (preview, dates) => setReview({ dates, preview }),
-    onError: (error) =>
-      setFailure(
-        pauseRefusal(error, changing)?.text ?? "No pudimos cargar sus clases.",
-      ),
+    onError: (error) => {
+      const refusal = pauseRefusal(error, changing);
+      setFailure(refusal?.text ?? "No pudimos cargar sus clases.");
+      if (refusal !== null) onRefused(error);
+    },
   });
   const save = useMutation({
     mutationFn: async (dates: PauseDates) => {
@@ -92,9 +103,9 @@ function PauseSteps({
       const refusal = pauseRefusal(error, changing);
       setFailure(refusal?.text ?? "No pudimos guardar la pausa.");
       if (refusal === null) return;
-      // Other dates may do: back to them, with what she has now.
+      // Other dates may do: back to them, with what was written.
       if (refusal.aboutDates) setReview(null);
-      void queryClient.invalidateQueries();
+      onRefused(error);
     },
   });
 
@@ -170,7 +181,20 @@ function PauseSteps({
  * changes a pause already given. The reason and the note stay with them.
  */
 export function HealthPauseDialog(props: DialogProps) {
-  const { clientId, clientName, pause, onClose } = props;
+  const { clientId, clientName, pause } = props;
+  const queryClient = useQueryClient();
+  const [failure, setFailure] = useState<string | null>(null);
+  // What she has now may no longer offer this dialog, so a refusal is read
+  // here first and the file is brought up to date on closing.
+  const outdated = useRef(false);
+  const onRefused = (error: unknown) => {
+    if (wasChanged(error)) void queryClient.invalidateQueries();
+    else outdated.current = true;
+  };
+  const onClose = () => {
+    props.onClose();
+    if (outdated.current) void queryClient.invalidateQueries();
+  };
   const role = useAdminRole();
   const query = useQuery(healthPausesQueryOptions(clientId));
   const title = pause === undefined ? "Pausa por salud" : "Cambiar pausa";
@@ -179,7 +203,17 @@ export function HealthPauseDialog(props: DialogProps) {
   // A later read that fails keeps the last answer, and what is written.
   if (rules !== undefined && (pause !== undefined || rules.blocker === null)) {
     // Another version starts again: its dates and its version go together.
-    return <PauseSteps key={pause?.version} {...props} rules={rules} />;
+    return (
+      <PauseSteps
+        key={pause?.version}
+        {...props}
+        rules={rulesFor(rules, pause)}
+        failure={failure}
+        onFailure={setFailure}
+        onRefused={onRefused}
+        onClose={onClose}
+      />
+    );
   }
   return (
     <ConfirmDialog

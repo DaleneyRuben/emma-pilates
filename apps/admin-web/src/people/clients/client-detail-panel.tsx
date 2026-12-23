@@ -108,6 +108,8 @@ function ClientSummary({
     .filter(isLivePause)
     .sort((one, other) => one.startsOn.localeCompare(other.startsOn));
   const paused = isPaused(client);
+  // She has a pause, and which kind it is was never read.
+  const unknownPause = client.planPause != null && health.data === undefined;
   return (
     <>
       {editing ? (
@@ -130,8 +132,19 @@ function ClientSummary({
         view={client.subscription}
         paused={paused}
         // Until her health pauses are read nobody knows which kind it is.
-        pause={hadPlan && health.isPending ? null : ordinaryPause(client, live)}
+        pause={
+          health.isSuccess && !health.isFetching
+            ? ordinaryPause(client, live)
+            : null
+        }
       />
+      {unknownPause && health.isError ? (
+        <QueryFailure
+          error={health.error}
+          what="su pausa"
+          onRetry={() => void health.refetch()}
+        />
+      ) : null}
       {live.map((pause) => (
         <HealthPauseBlock
           key={pause.id}
@@ -162,7 +175,7 @@ function ClientSummary({
       <ClientActions
         client={client}
         role={role}
-        pausable={hadPlan && live.length === 0}
+        pausable={hadPlan && live.length === 0 && !unknownPause}
         onPaused={onPaused}
         onEdit={() => onEditing(true)}
         onClosed={onClosed}
@@ -188,7 +201,8 @@ export function ClientDetailPanel({
   const role = useAdminRole();
   const [editing, setEditing] = useState(false);
   const [saved, setSaved] = useState(false);
-  const [told, setTold] = useState<string | null>(null);
+  // Each notice is a new one, also when it says the same as the last.
+  const [told, setTold] = useState<{ id: number; text: string } | null>(null);
   const [tab, setTab] = useState<ClientFileTab>("resumen");
   const panelBase = useId();
   const account = query.data?.accountStatus;
@@ -200,7 +214,9 @@ export function ClientDetailPanel({
           Guardamos los cambios del perfil.
         </NeutralNotice>
       ) : null}
-      {told === null ? null : <PageNotice>{told}</PageNotice>}
+      {told === null ? null : (
+        <PageNotice key={told.id}>{told.text}</PageNotice>
+      )}
       {account === "pending" ? (
         <ClientPendingActivation clientId={clientId} />
       ) : null}
@@ -257,9 +273,12 @@ export function ClientDetailPanel({
               setSaved(true);
             }}
             onPaused={(notified) =>
-              setTold(
+              setTold((last) =>
                 notified
-                  ? `Le avisamos a ${firstNameOf(query.data.name)}.`
+                  ? {
+                      id: (last?.id ?? 0) + 1,
+                      text: `Le avisamos a ${firstNameOf(query.data.name)}.`,
+                    }
                   : null,
               )
             }

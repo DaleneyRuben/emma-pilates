@@ -37,6 +37,24 @@ export function blockedLine(
   }
 }
 
+/** Someone changed it meanwhile: its new version must be read at once. */
+export const wasChanged = (error: unknown): boolean =>
+  isApiError(error) && error.code === "health_pause_changed";
+
+/**
+ * The rules for the first day. Moving a pause that already covers the last
+ * class she attended (a mark corrected later) is the API's to decide.
+ */
+export const rulesFor = (
+  rules: ClientHealthPausesDto,
+  pause: HealthPauseDto | undefined,
+): ClientHealthPausesDto =>
+  pause !== undefined &&
+  rules.lastAttendedOn !== null &&
+  rules.lastAttendedOn >= pause.startsOn
+    ? { ...rules, lastAttendedOn: null }
+    : rules;
+
 type DateRules = Pick<
   ClientHealthPausesDto,
   "lastAttendedOn" | "earliestStartsOn"

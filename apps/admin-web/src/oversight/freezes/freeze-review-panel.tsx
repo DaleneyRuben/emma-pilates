@@ -17,10 +17,6 @@ import { formatDayCount, formatDayRange } from "../../lib/day-range";
 import { PauseEffectRows } from "../../plan-pause/pause-effect-rows";
 import { freezeEffects } from "../../plan-pause/pause-effects";
 import { freezePendingPlanEnd } from "./freeze-format";
-import {
-  decidedFreezesQueryOptions,
-  requestedFreezesQueryOptions,
-} from "./freeze-queries";
 
 const problemOf = (error: unknown): string | null => {
   if (error === null) return null;
@@ -78,14 +74,8 @@ export function FreezeReviewPanel({
       );
     },
     onSuccess: async (_result, decision) => {
-      await Promise.all([
-        queryClient.invalidateQueries({
-          queryKey: requestedFreezesQueryOptions().queryKey,
-        }),
-        queryClient.invalidateQueries({
-          queryKey: decidedFreezesQueryOptions().queryKey,
-        }),
-      ]);
+      // 348: her plans, bookings and the counts may have moved too.
+      await queryClient.invalidateQueries();
       onDone(decision === "approved" ? "Pausa aprobada" : "Pausa rechazada");
     },
   });
