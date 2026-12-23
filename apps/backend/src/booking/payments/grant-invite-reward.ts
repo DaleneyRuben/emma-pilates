@@ -19,6 +19,7 @@ export const grantInviteReward = async (
     friendClientId: string;
     author: AdjustmentAuthor;
     now: Date;
+    /** The friend's Payment. */
     correlationId: string;
     recordNotification: NotificationRecorder;
   },
@@ -29,6 +30,7 @@ export const grantInviteReward = async (
       id: true,
       hostClientId: true,
       rewardedAt: true,
+      rewardOwed: true,
       host: { select: { account: { select: { id: true } } } },
     },
   });
@@ -61,12 +63,15 @@ export const grantInviteReward = async (
     currentSubscriptionIsGuestPass: guestPass !== null,
   });
   if (decision === null) return;
-  if (pass.host.account !== null) {
+  // A class already owed is not news when her friend buys again.
+  const stillOwed = pass.rewardOwed && decision.owed;
+  if (pass.host.account !== null && !stillOwed) {
     await input.recordNotification(
       transaction,
       inviteRewardNotice({
         accountId: pass.host.account.id,
         guestPassId: pass.id,
+        paymentId: input.correlationId,
         subscriptionId: decision.subscriptionId,
         occurredAt: input.now,
       }),
