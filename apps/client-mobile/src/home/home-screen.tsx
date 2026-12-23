@@ -98,12 +98,8 @@ export function HomeScreen() {
 
   // Follow-up 246: the hero waits for the Payment too, so a Client whose
   // receipt is in review never sees «Comprar un plan» flash first.
-  if (
-    profile.isPending ||
-    subscription.isPending ||
-    paymentPending ||
-    openPurchase.query.isLoading
-  ) {
+  const purchasePending = paymentPending || openPurchase.query.isLoading;
+  if (profile.isPending || subscription.isPending || purchasePending) {
     return (
       // Owner decision 9 (C02i): the title and the shape of Inicio.
       <Screen>
