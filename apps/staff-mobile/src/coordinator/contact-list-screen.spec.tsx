@@ -70,6 +70,9 @@ const jimena = contactAlert({
   startedOn: "2026-11-14",
 });
 
+const carlaMessage =
+  "Hola, Carla. Soy Carolina, de Emma Pilates Studio. ¿Te ayudo a encontrar un horario esta semana?";
+
 const list = (items: (typeof carla)[]) => jsonResponse({ items, totalItems: items.length });
 
 const coordinatorRoutes = (extra: Parameters<typeof routeFetcher>[0] = {}) => ({
@@ -210,8 +213,12 @@ describe("E-K01 Para contactar", () => {
 
     await fireEvent.press(screen.getByTestId("contact-row-client-carla"));
     const sheet = within(await screen.findByTestId("contact-sheet"));
+    // The message as it will be sent, signed by who is signed in.
+    expect(await sheet.findByText(carlaMessage)).toBeOnTheScreen();
     await fireEvent.press(sheet.getByRole("button", { name: "WhatsApp" }));
-    expect(Linking.openURL).toHaveBeenCalledWith("https://wa.me/59170077007");
+    expect(Linking.openURL).toHaveBeenCalledWith(
+      `https://wa.me/59170077007?text=${encodeURIComponent(carlaMessage)}`,
+    );
 
     await appGoes("background");
     await appGoes("active");
@@ -234,6 +241,15 @@ describe("E-K01 Para contactar", () => {
       expect(screen.getByTestId("contact-row-client-carla")).toBeOnTheScreen();
     });
     expect(undone).toHaveBeenCalledTimes(1);
+  });
+
+  it("opens an empty WhatsApp for a plan that ended", async () => {
+    const { screen } = await openContactList();
+    await fireEvent.press(screen.getByTestId("contact-row-client-paola"));
+    const sheet = within(await screen.findByTestId("contact-sheet"));
+    expect(sheet.queryByText("El mensaje ya va escrito")).toBeNull();
+    await fireEvent.press(sheet.getByRole("button", { name: "WhatsApp" }));
+    expect(Linking.openURL).toHaveBeenLastCalledWith("https://wa.me/59170033003");
   });
 
   it("shows no banner when she never left the app", async () => {

@@ -1,12 +1,11 @@
 import { type FirstClassItemDto, firstClassMessage } from "@pilates/api-contracts";
-import { colors, FormSheet, OutlinedButton, radii, spacing, Text } from "@pilates/mobile-core";
+import { FormSheet } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { type ReactNode, useState } from "react";
-import { StyleSheet, View } from "react-native";
 
-import { contactUnreachable, contactWhatsAppHref } from "../contact-list-copy";
-import { ContactActions, ContactSheetHeader } from "../contact-list-parts";
+import { ContactSheetHeader } from "../contact-list-parts";
 import type { ContactLogging } from "../contact-logging";
+import { ContactReach } from "../contact-reach";
 import { firstClassSheetLine } from "./first-class-copy";
 
 type FirstClassNavigation = {
@@ -71,9 +70,6 @@ function FirstClassSheet({
   onReach: (href: string) => void;
   person: FirstClassItemDto;
 }) {
-  const whatsApp = contactWhatsAppHref(person.phone);
-  const unreachable = contactUnreachable(person.phone);
-  const message = firstClassMessage(person);
   return (
     <FormSheet onClose={onClose} testID="first-class-sheet" visible>
       <ContactSheetHeader
@@ -81,50 +77,13 @@ function FirstClassSheet({
         name={person.name}
         onOpenFile={onOpenFile}
       />
-      {whatsApp !== null ? (
-        <>
-          <View style={styles.written}>
-            <Text variant="compacto-600">El mensaje ya va escrito</Text>
-            <View style={styles.message}>
-              <Text variant="cuerpo">{message}</Text>
-            </View>
-          </View>
-          <ContactActions
-            name={person.name}
-            onReach={(href) =>
-              onReach(
-                href === whatsApp ? (contactWhatsAppHref(person.phone, message) ?? href) : href,
-              )
-            }
-            whatsApp={whatsApp}
-          />
-        </>
-      ) : (
-        <>
-          {unreachable?.kind === "incomplete" ? (
-            <Text variant="cuerpo">{unreachable.line}</Text>
-          ) : (
-            <View style={styles.noPhone}>
-              <Text variant="secundario">Sin teléfono</Text>
-              <Text variant="cuerpo">Háblale en el estudio.</Text>
-            </View>
-          )}
-          <OutlinedButton label="Anotar contacto" onPress={onLog} />
-        </>
-      )}
+      <ContactReach
+        message={firstClassMessage(person)}
+        name={person.name}
+        onLog={onLog}
+        onReach={onReach}
+        phone={person.phone}
+      />
     </FormSheet>
   );
 }
-
-const styles = StyleSheet.create({
-  message: {
-    backgroundColor: colors.surface,
-    borderColor: colors.hairline,
-    borderRadius: radii.inset,
-    borderWidth: 1,
-    paddingHorizontal: 14,
-    paddingVertical: spacing.md,
-  },
-  noPhone: { gap: spacing.xs },
-  written: { gap: 6 },
-});

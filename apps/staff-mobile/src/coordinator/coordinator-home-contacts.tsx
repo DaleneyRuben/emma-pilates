@@ -10,7 +10,8 @@ import { View } from "react-native";
 
 import { RowCard } from "../ui/card-pieces";
 import type { ContactLogging } from "./contact-logging";
-import { ContactRow, ContactSheet } from "./contact-list-parts";
+import { ContactRow } from "./contact-list-parts";
+import { ContactSheet } from "./contact-sheet";
 import { FirstClassRow } from "./first-class/first-class-list";
 import { homeOrder } from "./unfinished-purchases/purchase-copy";
 import { PurchaseRow } from "./unfinished-purchases/purchase-row";
