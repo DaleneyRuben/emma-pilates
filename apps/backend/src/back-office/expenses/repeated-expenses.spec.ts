@@ -1,52 +1,116 @@
-import { expectedRepeated } from './month-costs';
+import {
+  monthsToOffer,
+  pendingRepeated,
+  type RepeatedExpense,
+} from './repeated-expenses';
 
 const day = (text: string) => new Date(`${text}T00:00:00.000Z`);
-const december = { from: day('2026-12-01') };
+const october = day('2026-10-01');
+const november = day('2026-11-01');
+const december = day('2026-12-01');
+const january = day('2027-01-01');
 
-describe('what a repeated expense is expected to cost', () => {
-  const pays = (month: string, amountCentavos: number, voided = false) => ({
-    month: day(month),
-    amountCentavos,
-    voided,
-  });
-  const november = day('2026-11-01');
+const pays = (month: Date, amountCentavos: number, voided = false) => ({
+  month,
+  amountCentavos,
+  voided,
+  expenseCategoryId: 'rent',
+  expenseCategoryName: 'Alquiler',
+  detail: 'Local de Achumani',
+});
+// Payments come latest first, as they are read.
+const repeated = (
+  payments: ReturnType<typeof pays>[],
+  endedFrom: Date | null = null,
+): RepeatedExpense => ({ id: 'one', branchId: 'centro', endedFrom, payments });
+const amountIn = (expense: RepeatedExpense, month: Date) =>
+  pendingRepeated(expense, month)?.expectedCentavos ?? null;
 
-  it('is what the month before it cost', () => {
+describe('a repeated expense still to pay in a month', () => {
+  it('is what the month before it cost, with its category and detail', () => {
     expect(
-      expectedRepeated(
-        [pays('2026-10-01', 800_000), pays('2026-11-01', 850_000)],
-        december.from,
+      pendingRepeated(
+        repeated([pays(november, 850_000), pays(october, 800_000)]),
+        december,
       ),
-    ).toBe(850_000);
+    ).toEqual({
+      recurringExpenseId: 'one',
+      branchId: 'centro',
+      month: december,
+      expectedCentavos: 850_000,
+      previousMonth: november,
+      expenseCategoryId: 'rent',
+      expenseCategoryName: 'Alquiler',
+      detail: 'Local de Achumani',
+    });
   });
 
-  it('adds up a month paid in parts, in any order', () => {
-    const parts = [pays('2026-11-01', 850_000), pays('2026-11-01', 100_000)];
-    expect(expectedRepeated(parts, december.from)).toBe(950_000);
-    expect(expectedRepeated([...parts].reverse(), december.from)).toBe(950_000);
+  it('is nothing once the month has its payment, nor before the first one', () => {
+    const expense = repeated([pays(november, 850_000)]);
+    expect(pendingRepeated(expense, november)).toBeNull();
+    expect(pendingRepeated(expense, october)).toBeNull();
   });
 
-  it('skips a voided one while another is left', () => {
-    const payments = [
-      pays('2026-10-01', 800_000),
-      pays('2026-11-01', 850_000, true),
-    ];
-    expect(expectedRepeated(payments, november)).toBe(800_000);
-    expect(expectedRepeated(payments, december.from)).toBe(800_000);
-  });
-
-  it('is still pending when the only one is voided: only unmarking stops it', () => {
-    const payments = [pays('2026-11-01', 850_000, true)];
-    expect(expectedRepeated(payments, november)).toBe(850_000);
-    expect(expectedRepeated(payments, december.from)).toBe(850_000);
-  });
-
-  it('is nothing for the months before the first one', () => {
+  it('adds up a month paid in parts', () => {
     expect(
-      expectedRepeated([pays('2026-12-01', 850_000)], november),
-    ).toBeNull();
+      amountIn(
+        repeated([pays(november, 100_000), pays(november, 850_000)]),
+        december,
+      ),
+    ).toBe(950_000);
+  });
+
+  it('comes back when its payment is voided, at the amount of the one left', () => {
+    const expense = repeated([
+      pays(november, 850_000, true),
+      pays(october, 800_000),
+    ]);
+    expect(amountIn(expense, november)).toBe(800_000);
+    expect(amountIn(expense, december)).toBe(800_000);
+  });
+
+  it('comes back when the only one is voided: voiding is not unmarking', () => {
+    const expense = repeated([
+      pays(november, 850_000, true),
+      pays(november, 900_000, true),
+    ]);
+    expect(pendingRepeated(expense, november)).toMatchObject({
+      expectedCentavos: 850_000,
+      previousMonth: null,
+    });
+    expect(amountIn(expense, october)).toBeNull();
+  });
+
+  it('is nothing from the month it was unmarked, and still is before it', () => {
+    const expense = repeated([pays(october, 800_000)], december);
+    expect(amountIn(expense, november)).toBe(800_000);
+    expect(amountIn(expense, december)).toBeNull();
+    expect(amountIn(expense, january)).toBeNull();
+  });
+});
+
+describe('the months a new expense could be paying', () => {
+  const today = day('2026-12-30');
+
+  it('are the ones still to pay up to this month', () => {
+    expect(monthsToOffer(repeated([pays(october, 1)]), today)).toEqual([
+      november,
+      december,
+    ]);
+  });
+
+  it('are next month only once this one is paid', () => {
+    expect(monthsToOffer(repeated([pays(december, 1)]), today)).toEqual([
+      january,
+    ]);
     expect(
-      expectedRepeated([pays('2026-12-01', 850_000, true)], november),
-    ).toBeNull();
+      monthsToOffer(repeated([pays(january, 1), pays(december, 1)]), today),
+    ).toEqual([]);
+  });
+
+  it('are none once it does not repeat', () => {
+    expect(
+      monthsToOffer(repeated([pays(november, 1)], december), today),
+    ).toEqual([]);
   });
 });
