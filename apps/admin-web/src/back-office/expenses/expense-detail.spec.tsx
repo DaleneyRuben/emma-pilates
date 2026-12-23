@@ -5,7 +5,8 @@ import { centro } from "../../test/booking-handlers";
 import {
   categoriesHandler,
   expensePage,
-  expenseReportHandler,
+  expenseMonthHandler,
+  pendingExpensesHandler,
   expenseRow,
   expensesPath,
   maintenance,
@@ -29,7 +30,8 @@ describe("expense detail", () => {
   beforeEach(() => {
     server.use(
       ...signedInHandlers(),
-      expenseReportHandler(),
+      pendingExpensesHandler(),
+      expenseMonthHandler(),
       categoriesHandler(),
       http.get(apiUrl(expensesPath), () =>
         jsonResponse(expensePage([withDetail, withoutDetail])),
