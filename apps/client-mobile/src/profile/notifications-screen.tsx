@@ -53,6 +53,7 @@ export function ClientNotificationsScreen() {
         const route = clientNotificationDestination(
           notification.destinationType ?? null,
           notification.type,
+          notification.destinationId,
         );
         if (route !== null) navigation.navigate(...route);
       }}

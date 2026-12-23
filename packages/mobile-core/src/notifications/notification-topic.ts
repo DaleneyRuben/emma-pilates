@@ -7,6 +7,8 @@ const byType: Readonly<Record<string, GlyphName>> = {
   payment_confirmed: "money",
   payment_rejected: "money",
   payment_submitted: "money",
+  // I2-aviso: her receipt is still to be uploaded and sent.
+  purchase_unfinished: "upload",
   invoice_ready: "document",
   freeze_approved: "circlePause",
   freeze_refused: "circlePause",

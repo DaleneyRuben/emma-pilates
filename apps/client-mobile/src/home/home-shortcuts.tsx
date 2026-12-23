@@ -8,7 +8,13 @@ import {
   surfaces,
   Text,
 } from "@pilates/mobile-core";
-import { Children, Fragment, isValidElement, type PropsWithChildren } from "react";
+import {
+  Children,
+  type ComponentProps,
+  Fragment,
+  isValidElement,
+  type PropsWithChildren,
+} from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 
 // 02's «Accesos rápidos» (Rosa Emma C02s, C02b): a `titulo-seccion` title,
@@ -165,6 +171,35 @@ export function ShortcutTile({
         ) : null}
       </View>
     </Pressable>
+  );
+}
+
+/**
+ * Follow-up 294 §2 (C02b): she may browse without a Plan; an observed payment,
+ * one in review or rejected, or a purchase to finish keeps its lock (C02c,
+ * C02d, I2-inicio-falta). Round 2: only C02c's lock keeps its note.
+ * Walkthrough n.º 22: only a paid plan can give a free class.
+ */
+export function WithoutPlanShortcuts({
+  evaluation,
+  locked,
+  lockedNote,
+  onBook,
+}: {
+  evaluation: ComponentProps<typeof ShortcutRow>;
+  locked: boolean;
+  lockedNote?: string;
+  onBook: () => void;
+}) {
+  return (
+    <ShortcutRows>
+      {locked ? (
+        <LockedShortcutRow label="Reservar una clase" note={lockedNote} />
+      ) : (
+        <ShortcutRow icon="calendar" label="Reservar una clase" onPress={onBook} />
+      )}
+      <ShortcutRow {...evaluation} />
+    </ShortcutRows>
   );
 }
 

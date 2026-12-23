@@ -35,12 +35,15 @@ export const receiptStateOf = (
  * buttons: the row itself no longer is.
  */
 export function ReceiptRow({
+  note,
   onAttach,
   onOpen,
   onRemove,
   receipt,
   testID = "payment-receipt",
 }: {
+  /** Under «Comprobante listo»: «Falta enviarlo» (I2-pago-foto). */
+  note?: string;
   onAttach: () => void;
   /** Opens the receipt big (C10v); without it the thumbnail is only a picture. */
   onOpen?: () => void;
@@ -101,15 +104,12 @@ export function ReceiptRow({
         </Pressable>
       )}
       {/* Shrinks a little rather than cut on a narrow phone or a large text size. */}
-      <Text
-        adjustsFontSizeToFit
-        minimumFontScale={0.8}
-        numberOfLines={1}
-        style={styles.body}
-        variant="compacto-600"
-      >
-        Comprobante listo
-      </Text>
+      <View style={styles.body}>
+        <Text adjustsFontSizeToFit minimumFontScale={0.8} numberOfLines={1} variant="compacto-600">
+          Comprobante listo
+        </Text>
+        {note === undefined ? null : <Text variant="compacto">{note}</Text>}
+      </View>
       <View style={styles.readyActions} testID="receipt-ready-actions">
         <Pressable
           accessibilityLabel="Cambiar"

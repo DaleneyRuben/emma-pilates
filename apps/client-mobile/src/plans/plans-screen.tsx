@@ -4,6 +4,7 @@ import {
   type PlanDto,
 } from "@pilates/api-contracts";
 import {
+  BrandToast,
   colors,
   FadeScrollView,
   Glyph,
@@ -15,6 +16,7 @@ import {
   surfaces,
   TabletGrid,
   Text,
+  useStickyNotice,
   useWideScreen,
 } from "@pilates/mobile-core";
 import { useIsFocused, useNavigation } from "@react-navigation/native";
@@ -31,12 +33,17 @@ import { currentPlan, type DurationKey, initialDurationTab, planCatalog } from "
 import { PlansLoading } from "./plans-loading";
 
 /** Set when «Subir otro comprobante» found the rejected Plan no longer sold. */
-export type PlansParams = { rejectedPlanGone?: true };
+export type PlansParams = {
+  /** She closed her open purchase to choose again: «Compra cerrada.» (I2-elige). */
+  purchaseClosed?: true;
+  rejectedPlanGone?: true;
+};
 
 type PlansNavigation = {
   goBack: () => void;
   navigate: (screen: "PlanDetail", params: { planId: string }) => void;
   replace: (screen: "PaymentStatus") => void;
+  setParams: (params: PlansParams) => void;
 };
 
 /** The places left the API sends (BKM-019) only while 10 or fewer remain. */
@@ -109,6 +116,8 @@ export function PlansScreen({ route }: { route?: { params?: PlansParams } }) {
     if (blocked && focused) navigation.replace("PaymentStatus");
   }, [blocked, focused, navigation]);
 
+  const dismissClosed = () => navigation.setParams({ purchaseClosed: undefined });
+  const purchaseClosed = useStickyNotice(route?.params?.purchaseClosed, dismissClosed);
   const backLabel = useBackLabel();
   const comingSoon = plans.data?.status === 200 && plans.data.data.length === 0;
   return (
@@ -133,6 +142,9 @@ export function PlansScreen({ route }: { route?: { params?: PlansParams } }) {
           plans={plans.data.data}
           renewal={currentPlan(view, plans.data.data)}
         />
+      )}
+      {purchaseClosed === null ? null : (
+        <BrandToast onClose={dismissClosed} title="Compra cerrada." />
       )}
     </Screen>
   );

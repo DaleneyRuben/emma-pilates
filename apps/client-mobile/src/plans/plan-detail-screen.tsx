@@ -40,6 +40,7 @@ import { holdsPaidPlan } from "../booking/booked-subscription";
 import { useBackLabel } from "../ui/back-label";
 import { useClientFetcher } from "../client-fetcher";
 import { formatCivilDate } from "../home/home-format";
+import { ChangePlanSheet, useChangePlan } from "../payments/change-plan";
 import { PlanBreakdown, PlanIncludes } from "./plan-detail-parts";
 import { formatBolivianos } from "./plan-format";
 import { PlanDetailLoading } from "./plans-loading";
@@ -105,6 +106,9 @@ export function PlanDetailScreen({ route }: { route: { params: { planId: string 
   const [chosenStart, setChosenStart] = useState<string | undefined>(undefined);
   const [nextStart, setNextStart] = useState<string | undefined>(undefined);
   const price = usePriceChange();
+  // I2-detalle-otra: another purchase is open; closed, this one goes on.
+  const [shown, setShown] = useState(0);
+  const openPurchase = useChangePlan();
 
   if (plan.isPending) {
     return (
@@ -178,7 +182,12 @@ export function PlanDetailScreen({ route }: { route: { params: { planId: string 
       if (code === "purchase_intent_open_exists") {
         const open = await getCurrentPurchaseIntent(undefined, fetcher);
         if (open.status === 200) {
-          navigation.navigate("Payment", { purchaseIntentId: open.data.id });
+          if (open.data.planId === detail.id) {
+            navigation.navigate("Payment", { purchaseIntentId: open.data.id });
+            return;
+          }
+          setShown(shownCentavos);
+          openPurchase.ask(open.data);
           return;
         }
       }
@@ -272,6 +281,20 @@ export function PlanDetailScreen({ route }: { route: { params: { planId: string 
         onConfirm={() => {
           if (price.change !== null) void continueToPayment(price.change.amountDueCentavos);
         }}
+      />
+      <ChangePlanSheet
+        change={openPurchase}
+        onClosed={() => continueToPayment(shown)}
+        onSend={() => {
+          const open = openPurchase.step?.kind === "asking" ? openPurchase.step.purchase.id : null;
+          openPurchase.dismiss();
+          if (open !== null) navigation.navigate("Payment", { purchaseIntentId: open });
+        }}
+        onStatus={() => {
+          openPurchase.dismiss();
+          navigation.navigate("PaymentStatus");
+        }}
+        other
       />
     </Screen>
   );

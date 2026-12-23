@@ -11,6 +11,7 @@ export type ClientNotificationRoute =
           | "RegularizePayment";
       },
     ]
+  | readonly ["ProfileTab", { screen: "Payment"; params: { purchaseIntentId?: string } }]
   | readonly ["Bookings", { screen: "MyBookings" }];
 
 const routes: Readonly<Record<string, ClientNotificationRoute>> = {
@@ -39,7 +40,15 @@ const byType: Readonly<Record<string, ClientNotificationRoute>> = {
 export function clientNotificationDestination(
   destinationType: string | null,
   type?: string,
+  destinationId?: string | null,
 ): ClientNotificationRoute | null {
+  // Booking ADR-0020: «Te falta un paso» opens that purchase, not a payment's status.
+  if (type === "purchase_unfinished") {
+    return [
+      "ProfileTab",
+      { screen: "Payment", params: { purchaseIntentId: destinationId ?? undefined } },
+    ];
+  }
   const route =
     type !== undefined && Object.hasOwn(byType, type)
       ? byType[type]

@@ -15,6 +15,7 @@ export type ClientNotificationActionRoute =
           | "Subscription";
       },
     ]
+  | readonly ["ProfileTab", { screen: "Payment"; params: { purchaseIntentId?: string } }]
   | readonly ["ProfileTab", { screen: "InvoiceDetail"; params: { paymentId: string } }];
 
 export type ClientNotificationAction = { label: string; route: ClientNotificationActionRoute };
@@ -53,6 +54,14 @@ const byType: Readonly<Record<string, (notice: Notice) => ClientNotificationActi
       destinationId === null || destinationId === undefined
         ? ["ProfileTab", { screen: "MyInvoices" }]
         : ["ProfileTab", { screen: "InvoiceDetail", params: { paymentId: destinationId } }],
+  }),
+  // Booking ADR-0020: her purchase ends soon (I2-aviso).
+  purchase_unfinished: ({ destinationId }) => ({
+    label: "Enviar comprobante",
+    route: [
+      "ProfileTab",
+      { screen: "Payment", params: { purchaseIntentId: destinationId ?? undefined } },
+    ],
   }),
   payment_observed: () => regularize,
   payment_regularization_rejected: () => regularize,
