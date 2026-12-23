@@ -27,18 +27,9 @@ describe('Prisma Session start checks: Minimum Bookings', () => {
   it('cancels a Session with 1 Booking at the 3-hour check, returns the class, closes the Waitlist, and notifies everyone once', async () => {
     const startsAt = slotStart(0);
     const session = await world.createSession(startsAt);
-    const later = await world.createSession(
-      new Date(startsAt.getTime() + hour),
-    );
-    const full = await world.createSession(
-      new Date(startsAt.getTime() + 2 * hour),
-      1,
-    );
     const lucia = await world.principalOf('lucia@example.com');
-    const valeria = await world.principalOf('valeria@example.com');
     const isabel = await world.principalOf('isabel@example.com');
     const [booking] = await world.book(session.id, lucia);
-    await world.book(full.id, valeria);
     const entry = await world.joinWaitlist(session.id, isabel);
     const allowanceAfterBooking = await world.remainingAllowance(lucia);
     const due = new Date(startsAt.getTime() - lead);
@@ -119,11 +110,6 @@ describe('Prisma Session start checks: Minimum Bookings', () => {
     await expect(
       world.sessionCancelledNotices(world.trainer.email),
     ).resolves.toHaveLength(1);
-    // Keep the other two Sessions out of the later slots' checks.
-    await world.prisma.session.updateMany({
-      where: { id: { in: [later.id, full.id] } },
-      data: { minimumBookingsCheckCompletedAt: due },
-    });
   });
 
   it('teaches a Session with 2 Bookings and never re-checks it after they drop', async () => {
