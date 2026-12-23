@@ -13,6 +13,8 @@ export type ClassReminderBooking = {
   classTypeName: string;
   startsAt: Date;
   createdAt: Date;
+  /** The first class she booked and was not marked absent from. */
+  isFirstClass: boolean;
 };
 
 // The day reminder covers [starts_at − 24 h, starts_at − 2 h) and only a
@@ -37,15 +39,24 @@ export const dueClassReminder = (
 
 const dayMilliseconds = 24 * 60 * 60 * 1_000;
 
-const classReminderMessage = (
+const classReminderCopy = (
   facts: ClassReminderBooking & { kind: ClassReminderKind; occurredAt: Date },
-): string => {
-  const when =
+): { title: string; message: string } => {
+  const isTomorrow =
     boliviaDate(facts.occurredAt).getTime() + dayMilliseconds ===
-    boliviaDate(facts.startsAt).getTime()
-      ? 'Mañana'
-      : 'Hoy';
-  return `${when} tienes ${facts.classTypeName} a las ${clockTime(facts.startsAt)}.`;
+    boliviaDate(facts.startsAt).getTime();
+  const time = clockTime(facts.startsAt);
+  // Idea 5 (owner, 2026-12-23): what to bring, while she packs her bag.
+  if (facts.isFirstClass && facts.kind === 'day' && isTomorrow) {
+    return {
+      title: `Mañana es tu primera clase: ${time}`,
+      message: 'Trae medias antideslizantes y llega 5 a 10 minutos antes.',
+    };
+  }
+  return {
+    title: 'Recordatorio',
+    message: `${isTomorrow ? 'Mañana' : 'Hoy'} tienes ${facts.classTypeName} a las ${time}.`,
+  };
 };
 
 const clockTime = (instant: Date): string => {
@@ -72,8 +83,7 @@ export const classReminderNotice = (
   category: 'reminder',
   type: facts.kind === 'day' ? 'class_reminder_day' : 'class_reminder_hour',
   businessEventKey: `class-reminder-${facts.kind}:${facts.bookingId}`,
-  title: 'Recordatorio',
-  message: classReminderMessage(facts),
+  ...classReminderCopy(facts),
   destination: { type: 'booking', id: facts.bookingId },
   occurredAt: facts.occurredAt,
 });

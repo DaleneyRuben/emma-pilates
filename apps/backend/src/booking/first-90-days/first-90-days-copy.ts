@@ -1,14 +1,15 @@
 import type { ContactAlertReason } from './first-90-days-alerts';
 import type { LifecycleMilestone } from './first-90-days-milestones';
 
-// They go out by days since the plan started: never assume she came.
+// Only day_2 waits for her first class. The others go out by days since the
+// plan started: never assume she came.
 export const lifecycleCopy: Record<
   LifecycleMilestone,
   { title: string; message: string }
 > = {
   day_2: {
-    title: 'Tus primeras clases',
-    message: 'Reserva cuando quieras y elige el horario que te quede mejor.',
+    title: '¿Cómo te fue en tu primera clase?',
+    message: 'Elige tu próxima clase cuando quieras.',
   },
   week_1: {
     title: 'Tu primera semana',

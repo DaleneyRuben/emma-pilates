@@ -2,16 +2,13 @@ import type { PrismaClient } from '../generated/prisma/client';
 import { retrySerializable } from '../database/retry-serializable';
 import { sweepEach } from '../jobs/sweep-each';
 import type { NotificationRecorder } from './prisma-notification-store';
-import { classReminderNotice, type ClassReminderKind } from './class-reminders';
+import {
+  classReminderNotice,
+  type ClassReminderBooking,
+  type ClassReminderKind,
+} from './class-reminders';
 
-type DueReminder = {
-  bookingId: string;
-  accountId: string;
-  classTypeName: string;
-  startsAt: Date;
-  createdAt: Date;
-  kind: ClassReminderKind;
-};
+type DueReminder = ClassReminderBooking & { kind: ClassReminderKind };
 
 export const createClassReminderJob = (
   prisma: PrismaClient,
@@ -33,6 +30,17 @@ export const createClassReminderJob = (
                class_type.name AS "classTypeName",
                session.starts_at AS "startsAt",
                booking.created_at AS "createdAt",
+               NOT EXISTS (
+                 SELECT 1 FROM booking.bookings AS earlier
+                 JOIN booking.sessions AS earlier_session
+                   ON earlier_session.id = earlier.session_id
+                 LEFT JOIN booking.attendance_records AS attendance
+                   ON attendance.booking_id = earlier.id
+                 WHERE earlier.client_id = booking.client_id
+                   AND earlier.state = 'booked'
+                   AND earlier_session.starts_at < session.starts_at
+                   AND attendance.outcome IS DISTINCT FROM 'no_show'
+               ) AS "isFirstClass",
                CASE
                  WHEN session.starts_at - interval '2 hours' <= ${instant} THEN 'hour'
                  WHEN booking.created_at < session.starts_at - interval '24 hours' THEN 'day'
