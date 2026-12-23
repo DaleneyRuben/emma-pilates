@@ -31,6 +31,7 @@ const silent = [
   'evaluation_cancelled',
   'payment_confirmed',
   'subscription_expiring',
+  'classes_ran_out',
   // Owner, 2026-11-28: the payout QR's only notice now.
   'payout_qr_problem',
   // Owner, 2026-11-28 (staff payments): quiet, as the other money notices.
