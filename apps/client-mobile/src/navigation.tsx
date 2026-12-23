@@ -92,7 +92,7 @@ const planScreens = {
   // Follow-up 331: Inicio, Mi plan, the class detail and C1 open it.
   RegularizePayment: RegularizePaymentScreen,
   Subscription: SubscriptionScreen,
-  // Finding 51: Congelar plan, a task over Mi plan (follow-up 259 A).
+  // Finding 51: Pausar plan, a task over Mi plan (follow-up 259 A).
   FreezePlan: FreezePlanScreen,
 };
 

@@ -23,7 +23,7 @@ export function EvaluationAttendance({
 }) {
   return (
     <View style={styles.row} testID="evaluation-attendance">
-      <Text style={styles.question} tone="onDark" variant="compacto-600">
+      <Text style={styles.question} tone="onRose" variant="compacto-600">
         {question}
       </Text>
       <AttendanceChoice

@@ -134,7 +134,7 @@ export function BookingRow({
         <Text variant="secundario">{detail}</Text>
         {waitlist ? <StatePill style={styles.rowPill}>En lista de espera</StatePill> : null}
       </View>
-      {waitlist ? null : <Chevron size={16} strokeWidth={1.7} />}
+      {waitlist ? null : <Chevron flush size={16} strokeWidth={1.7} />}
     </>
   );
   const testID = `booking-row-${item.bookingId ?? item.waitlistEntryId}`;
@@ -207,14 +207,13 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: spacing.smLg,
     minHeight: 48,
-    paddingHorizontal: spacing.md,
     paddingVertical: spacing.smLg,
   },
-  // Kit `linked`: the link under the texts, 70 pt in (12 + the 48 pt drawing + 10).
+  // Kit `linked`: the link under the texts, 58 pt in (the 48 pt drawing + 10).
   rowLink: {
     alignSelf: "flex-start",
     justifyContent: "center",
-    marginLeft: spacing.md + 48 + spacing.smLg,
+    marginLeft: 48 + spacing.smLg,
     marginTop: -spacing.sm,
     minHeight: 44,
   },

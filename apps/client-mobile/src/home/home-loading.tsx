@@ -44,7 +44,7 @@ export function HomeLoading() {
 }
 
 const styles = StyleSheet.create({
-  plan: { padding: spacing.mdLg },
+  plan: { paddingVertical: spacing.mdLg },
   tile: { flex: 1 },
   tiles: { flexDirection: "row", gap: spacing.smLg },
 });

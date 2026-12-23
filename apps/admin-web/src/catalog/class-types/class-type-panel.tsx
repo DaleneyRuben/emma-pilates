@@ -13,16 +13,17 @@ import {
   FormLabel,
   FormMessage,
 } from "../../components/form/form";
-import { ExampleHint } from "../../components/form/example-hint";
 import { FormErrorSummary } from "../../components/form/form-error-summary";
 import { wholeNumberField } from "../../components/form/number-field";
 import {
   SidePanelBody,
   SidePanelFooter,
 } from "../../components/panel/side-panel";
+import { SecondAction } from "../../components/panel/second-action";
 import { Button } from "../../components/ui/button";
 import { ConfirmDialog } from "../../components/ui/confirm-dialog";
 import { InlineError } from "../../components/ui/inline-error";
+import { NeutralNotice } from "../../components/ui/neutral-notice";
 import { Input } from "../../components/ui/input";
 import { Textarea } from "../../components/ui/textarea";
 import { useClassTypeChange } from "./class-type-queries";
@@ -137,13 +138,12 @@ export function ClassTypePanelForm({
                   ? undefined
                   : "numeric"
               }
+              placeholder={`Ej.: ${example}`}
               {...field}
               value={field.value ?? ""}
             />
           </FormControl>
-          <FormDescription>
-            <ExampleHint example={example}>{helpers[name]}</ExampleHint>
-          </FormDescription>
+          <FormDescription>{helpers[name]}</FormDescription>
           <FormMessage />
         </FormItem>
       )}
@@ -174,10 +174,10 @@ export function ClassTypePanelForm({
           />
           {numberFields.map(renderText)}
           {classType === undefined ? null : (
-            <p className="rounded-control border border-borde bg-superficie px-3 py-2 tipo-compacto text-texto">
+            <NeutralNotice icon="info" still>
               Los cambios se aplican a las clases que se generen desde ahora;
               las ya programadas no cambian.
-            </p>
+            </NeutralNotice>
           )}
           {failure === null ? null : <InlineError>{failure}</InlineError>}
         </SidePanelBody>
@@ -186,13 +186,9 @@ export function ClassTypePanelForm({
             Guardar
           </Button>
           {classType === undefined || classType.archivedAt !== null ? null : (
-            <Button
-              variant="link"
-              className="self-center"
-              onClick={() => setConfirming(true)}
-            >
+            <SecondAction danger onClick={() => setConfirming(true)}>
               Archivar tipo de clase
-            </Button>
+            </SecondAction>
           )}
         </SidePanelFooter>
       </form>

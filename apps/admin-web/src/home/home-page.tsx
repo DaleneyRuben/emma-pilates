@@ -1,8 +1,5 @@
 import { PageHeader } from "../components/page/page-header";
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
-import { LoadingNotice } from "../components/page/query-failure";
-import { buttonVariants } from "../components/ui/button";
 import {
   boliviaMonth,
   boliviaToday,
@@ -12,59 +9,22 @@ import {
 import { useAdminRole } from "../session/admin-role";
 import { staffProfileQueryOptions } from "../session/staff-profile-query";
 import { useBranchSelection } from "../shell/branch/use-branch-selection";
-import { ClientsCard, MoneyCard, TodayCard } from "./home-cards";
+import { cn } from "../lib/cn";
+import { weekSessionsQueryOptions } from "../schedule/schedule-queries";
+import { ClientsCard, MoneyCard } from "./home-cards";
+import { TodayClasses } from "./home-classes";
 import { homeGreeting } from "./home-greeting";
+import { TodayHero } from "./home-hero";
+import { HomeLoading } from "./home-loading";
 import { HomeRecommendations } from "./home-recommendations";
-import { pendingRows, type PendingRow } from "./home-pending";
+import { pendingRows, todaySummary } from "./home-pending";
+import { PendingTiles } from "./home-pending-tiles";
 import { usePendingCounts } from "./use-pending-counts";
 
-// FIX-084 (Inicio A): «Por resolver» is one white list; only its first,
-// most urgent row gets the solid button.
-function PendingList({ rows }: { rows: readonly PendingRow[] }) {
-  return (
-    <section
-      aria-labelledby="inicio-por-resolver"
-      className="flex flex-col gap-2.5"
-    >
-      <h2 id="inicio-por-resolver" className="tipo-titulo-seccion text-texto">
-        Por resolver
-      </h2>
-      {rows.length === 0 ? (
-        <p className="rounded-tarjeta bg-superficie shadow-tarjeta px-5 py-4 tipo-cuerpo text-texto">
-          Todo al día: nada espera tu respuesta.
-        </p>
-      ) : (
-        <ul className="flex flex-col rounded-tarjeta bg-superficie shadow-tarjeta">
-          {rows.map((row, index) => (
-            <li
-              key={row.kind}
-              className="flex min-h-[72px] items-center gap-3 border-t border-superficie-hundida px-4 py-3 first:border-t-0 md:px-5"
-            >
-              <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <span className="tipo-titulo-fila text-texto">{row.title}</span>
-                <span className="tipo-secundario text-texto">{row.note}</span>
-              </span>
-              <Link
-                to={row.to}
-                data-emphasis={index === 0 ? "primary" : "outline"}
-                className={buttonVariants({
-                  variant: index === 0 ? "primary" : "outline",
-                  size: "sm",
-                })}
-              >
-                Revisar
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
-  );
-}
-
-// P01 (Administrator), P01b (Coordinator), P01c (nothing pending), P01d
-// (one column at 420 px). FIX-084 (Inicio A): what waits first, then two
-// quiet cards and the grouped recommendations.
+// P01 (Administrator), P01b (Coordinator), P01c (nothing pending), P01d (the
+// phone), as RW-inicio draws them: today on the rose card with the money or
+// the Clientas beside it, what waits as tiles, then the classes and the
+// month's recommendations.
 export function HomePage() {
   const { data: profile } = useQuery(staffProfileQueryOptions());
   const role = useAdminRole();
@@ -85,36 +45,61 @@ export function HomePage() {
     monthLabel: formatMonth(month),
   });
 
+  const week = useQuery({
+    ...weekSessionsQueryOptions(selectedBranch?.id ?? "", weekStartOf(today)),
+    enabled: selectedBranch !== undefined,
+  });
+  const classes =
+    week.data === undefined ? undefined : todaySummary(week.data, today);
+  const hasClasses = classes !== undefined && classes.classes > 0;
+  const summary = seesMoney ? (
+    <MoneyCard today={today} pendingPayments={counts.payments} />
+  ) : (
+    <ClientsCard month={month} />
+  );
+
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-3 md:gap-3.5">
       <PageHeader
         title={title}
-        subtitle={
-          selectedBranch === undefined
-            ? day
-            : `${day} · Sucursal ${selectedBranch.name}`
+        eyebrow={
+          selectedBranch === undefined ? (
+            day
+          ) : (
+            <>
+              {day}
+              {/* On the phone the selector over it names the Branch. */}
+              <span className="max-md:hidden">{` · Sucursal ${selectedBranch.name}`}</span>
+            </>
+          )
         }
       />
       {counts.loading || branchStatus === "pending" ? (
-        <LoadingNotice>Cargando el inicio…</LoadingNotice>
+        <HomeLoading />
       ) : (
         <>
-          <PendingList rows={rows} />
-          <div className="grid grid-cols-1 items-stretch gap-4 md:grid-cols-2">
-            {selectedBranch === undefined ? null : (
-              <TodayCard
-                branch={selectedBranch}
-                today={today}
-                monday={weekStartOf(today)}
+          {selectedBranch === undefined ? (
+            <div className="grid md:max-w-[420px]">{summary}</div>
+          ) : (
+            <div className="grid gap-3 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] md:gap-5">
+              <TodayHero
+                branchName={selectedBranch.name}
+                day={classes}
+                failed={week.isError}
               />
+              {summary}
+            </div>
+          )}
+          <PendingTiles rows={rows} />
+          <div
+            className={cn(
+              "grid items-start gap-3 md:gap-5",
+              hasClasses && "md:grid-cols-2",
             )}
-            {seesMoney ? (
-              <MoneyCard today={today} pendingPayments={counts.payments} />
-            ) : (
-              <ClientsCard month={month} />
-            )}
+          >
+            {hasClasses ? <TodayClasses classes={classes.sessions} /> : null}
+            <HomeRecommendations month={month} readOnly={!seesMoney} />
           </div>
-          <HomeRecommendations month={month} readOnly={!seesMoney} />
         </>
       )}
     </div>

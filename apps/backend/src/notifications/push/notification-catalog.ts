@@ -1,10 +1,12 @@
 // ADR-0070: sound and lock-screen text are separate, explicit choices per
 // notification type. `entry` shows the inbox entry's own title and message;
 // types whose message names an Evaluation, a Client, a rejection reason, or an
-// amount use generic copy instead (ADR-0025). The inbox keeps the full text.
+// amount use generic copy instead (ADR-0025). `entry_first_sentence` keeps the
+// message short there. The inbox keeps the full text.
 export type PushPresentation = {
   sound: boolean;
-  lockScreen: 'entry' | { title: string; body: string };
+  lockScreen:
+    'entry' | 'entry_first_sentence' | { title: string; body: string };
 };
 
 const catalog: Record<string, PushPresentation> = {
@@ -73,11 +75,25 @@ const catalog: Record<string, PushPresentation> = {
       body: 'Hay una respuesta a tu pedido. Abre la app para verla.',
     },
   },
-  freeze_approved: { sound: true, lockScreen: 'entry' },
+  // Booking ADR-0017: her plan's pause, said without its reason.
+  plan_paused: { sound: true, lockScreen: 'entry' },
+  plan_pause_changed: { sound: true, lockScreen: 'entry' },
+  plan_pause_ended: { sound: true, lockScreen: 'entry' },
+  founder_membership_recovered: { sound: false, lockScreen: 'entry' },
+  // The message names the Client (ADR-0025).
+  client_plan_pause: {
+    sound: false,
+    lockScreen: {
+      title: 'Pausa de un plan',
+      body: 'Abre la app para verla.',
+    },
+  },
+  // What it cancelled is said in the inbox alone (owner, 2026-12-22).
+  freeze_approved: { sound: true, lockScreen: 'entry_first_sentence' },
   freeze_refused: {
     sound: true,
     lockScreen: {
-      title: 'Congelamiento',
+      title: 'Pausa de tu plan',
       body: 'Revisa tu plan en la app.',
     },
   },

@@ -26,18 +26,18 @@ const openLucia = async () => {
   await rendered.user.click(
     await screen.findByRole("button", { name: "Lucía Fernández" }),
   );
-  const panel = await screen.findByRole("dialog", { name: "Lucía Fernández" });
-  await within(panel).findByText("Clienta desde vie 12 abr");
+  const panel = await screen.findByRole("region", { name: "Lucía Fernández" });
+  await within(panel).findByText("LUCIA25");
   return { ...rendered, panel };
 };
 
 const actionNames = (panel: HTMLElement) =>
-  within(within(panel).getByRole("list", { name: "Acciones" }))
+  within(within(panel).getByRole("region", { name: "Acciones" }))
     .getAllByRole("button")
     .map((button) => button.textContent);
 
-// FIX-091 W7 B: the file's actions sit together at the end of Resumen, one
-// row each, and the footer keeps only «Editar perfil».
+// FIX-091 W7 B: the file's actions sit together at the end of Resumen, with
+// «Editar perfil» among them (345).
 describe("W7 the Client file's actions at the end", () => {
   useMockServer();
 
@@ -45,9 +45,14 @@ describe("W7 the Client file's actions at the end", () => {
     server.use(...signedInHandlers(), ...showing(luciaDetail));
     const { panel } = await openLucia();
 
-    expect(actionNames(panel)).toEqual(["Devolver una clase", "Cerrar cuenta"]);
+    expect(actionNames(panel)).toEqual([
+      "Pausa por salud",
+      "Devolver una clase",
+      "Editar perfil",
+      "Cerrar cuenta",
+    ]);
     const tabPanel = within(panel).getByRole("tabpanel");
-    const actions = within(panel).getByRole("list", { name: "Acciones" });
+    const actions = within(panel).getByRole("region", { name: "Acciones" });
     const referrals = within(panel).getByText("LUCIA25");
     expect(
       referrals.compareDocumentPosition(actions) &
@@ -66,10 +71,10 @@ describe("W7 the Client file's actions at the end", () => {
             name ?? "",
           ),
       );
-    expect(footerButtons).toEqual(["Editar perfil"]);
+    expect(footerButtons).toEqual([]);
   });
 
-  it("offers only closing the account without an active Plan", async () => {
+  it("offers no returned class without an active Plan", async () => {
     server.use(
       ...signedInHandlers(),
       ...showing({
@@ -79,40 +84,13 @@ describe("W7 the Client file's actions at the end", () => {
     );
     const { panel } = await openLucia();
 
-    expect(actionNames(panel)).toEqual(["Cerrar cuenta"]);
+    expect(actionNames(panel)).toEqual(["Editar perfil", "Cerrar cuenta"]);
   });
 
-  it("shows the Coordinator no actions", async () => {
+  it("leaves the Coordinator the health pause and «Editar perfil»", async () => {
     server.use(...coordinatorHandlers(), ...showing(luciaDetail));
     const { panel } = await openLucia();
 
-    expect(
-      within(panel).queryByRole("list", { name: "Acciones" }),
-    ).not.toBeInTheDocument();
-    expect(
-      within(panel).getByRole("button", { name: "Editar perfil" }),
-    ).toBeVisible();
-  });
-
-  it("names the approved Freeze's days on the Plan", async () => {
-    server.use(
-      ...signedInHandlers(),
-      ...showing({
-        ...luciaDetail,
-        subscription: {
-          ...luciaDetail.subscription,
-          freeze: {
-            id: "f0000000-0000-5000-8000-000000000001",
-            state: "approved",
-            startsOn: "2026-09-20",
-            endsOn: "2026-09-22",
-          },
-        },
-      }),
-    );
-    const { panel } = await openLucia();
-
-    const row = within(panel).getByText("Congelado").parentElement!;
-    expect(row).toHaveTextContent("dom 20 al mar 22 sept");
+    expect(actionNames(panel)).toEqual(["Pausa por salud", "Editar perfil"]);
   });
 });

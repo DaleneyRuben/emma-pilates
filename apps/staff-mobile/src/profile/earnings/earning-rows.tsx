@@ -1,5 +1,5 @@
 import { formatMoney, type OwnEarlierMonthDto } from "@pilates/api-contracts";
-import { Chevron, colors, Glyph, rosa, spacing, Text } from "@pilates/mobile-core";
+import { Chevron, colors, Glyph, spacing, Text } from "@pilates/mobile-core";
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { RowCard } from "../../ui/card-pieces";
@@ -59,7 +59,7 @@ export function EarningRows({
             testID="earning-row"
           >
             {content}
-            <Chevron size={16} strokeWidth={1.5} tone="muted" />
+            <Chevron flush size={16} strokeWidth={1.5} tone="muted" />
           </Pressable>
         );
       })}
@@ -107,7 +107,7 @@ export function EarlierMonths({
               </View>
               <Text variant="secundario">{line}</Text>
             </View>
-            <Chevron size={16} strokeWidth={1.5} tone="muted" />
+            <Chevron flush size={16} strokeWidth={1.5} tone="muted" />
           </Pressable>
         );
       })}
@@ -119,7 +119,7 @@ const styles = StyleSheet.create({
   body: { flex: 1, gap: 2 },
   disc: {
     alignItems: "center",
-    backgroundColor: rosa[100],
+    backgroundColor: colors.secondaryTint,
     borderRadius: 20,
     height: 40,
     justifyContent: "center",
@@ -132,20 +132,17 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: 10,
     minHeight: 48,
-    paddingHorizontal: spacing.md,
     paddingVertical: 10,
   },
   monthTitle: { flex: 1 },
   monthTop: { alignItems: "baseline", flexDirection: "row", gap: spacing.sm },
   pressed: { backgroundColor: colors.surfaceSubtle },
-  quietDot: { backgroundColor: rosa[200] },
+  quietDot: { backgroundColor: colors.skeleton },
   row: {
     alignItems: "center",
     flexDirection: "row",
     gap: spacing.md,
     minHeight: 64,
-    paddingLeft: spacing.lg,
-    paddingRight: spacing.md,
     paddingVertical: spacing.md,
   },
 });

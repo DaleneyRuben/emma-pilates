@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, waitFor } from "@testing-library/react-native";
-import { clearMobileQueryCache, colors } from "@pilates/mobile-core";
+import { clearMobileQueryCache } from "@pilates/mobile-core";
 import { Dimensions } from "react-native";
 
 import { jsonResponse } from "../test-support";
@@ -24,7 +24,7 @@ describe("Buscar clienta layout (redesign option A)", () => {
     const screen = await openClientSearch(assistantRoutes());
 
     expect(screen.getByTestId("client-search-panel")).toHaveStyle({
-      borderRightColor: "#E7CCBF",
+      borderRightColor: "#DABDB8",
       borderRightWidth: 1,
       width: 377,
     });
@@ -45,8 +45,11 @@ describe("Buscar clienta layout (redesign option A)", () => {
     const screen = await openClientSearch(assistantRoutes());
 
     const input = screen.getByTestId("client-search-input");
-    expect(input).toHaveStyle({ fontFamily: "WorkSans_400Regular" });
-    expect(input.parent).toHaveStyle({ borderColor: colors.border, borderWidth: 1 });
+    expect(input).toHaveStyle({ fontFamily: "FiraSans_400Regular" });
+    // E-S01, E-S03: Plomo outlines, 1 pt empty and 2 pt once she types.
+    expect(input.parent).toHaveStyle({ borderColor: "#4A4A4A", borderWidth: 1 });
+    await fireEvent(input, "focus");
+    expect(input.parent).toHaveStyle({ borderColor: "#4A4A4A", borderWidth: 2 });
   });
 
   it("opens Nueva clienta from the shortcuts card before a search", async () => {
@@ -104,7 +107,7 @@ describe("Buscar clienta layout (redesign option A)", () => {
 
     await waitFor(() =>
       expect(screen.getByTestId("client-search-invoice-count")).toHaveStyle({
-        backgroundColor: "#FFFBFB",
+        backgroundColor: "#FFFDFA",
         borderRadius: 8,
       }),
     );

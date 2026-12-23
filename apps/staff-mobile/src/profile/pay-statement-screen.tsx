@@ -93,10 +93,10 @@ export function PayStatementScreen({ route }: { route: { params: PayStatementPar
               style={bodyScroll.scroll}
             >
               <EmphasisCard eyebrow="Total" testID="pay-statement-total">
-                <Text tone="onDark" variant="cifra-grande">
+                <Text tone="onRose" variant="cifra-grande">
                   {formatMoney(statement.totalCentavos)}
                 </Text>
-                <Text tone="onDark" variant="titulo-fila">
+                <Text tone="onRose" variant="titulo-fila">
                   {totalStateLine(statement, status)}
                 </Text>
               </EmphasisCard>

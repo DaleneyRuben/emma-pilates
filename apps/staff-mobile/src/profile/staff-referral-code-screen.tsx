@@ -79,7 +79,7 @@ export function StaffReferralCodeScreen() {
           onCopied={() => setNotice("Código copiado")}
           onShare={() => void Share.share({ message: shareMessage(code) })}
         />
-        <RowCard label="Cómo funciona">
+        <RowCard heading="Cómo funciona" headingLine={false} headingRoom={spacing.xxs}>
           {steps.map((step, index) => (
             <View key={step} style={styles.row}>
               <Text style={styles.number} variant="cifra">
@@ -106,7 +106,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: spacing.md,
     minHeight: 52,
-    paddingHorizontal: spacing.lg,
   },
   screen: { paddingHorizontal: spacing.lg },
 });

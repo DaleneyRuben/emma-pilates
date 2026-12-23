@@ -1,10 +1,10 @@
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis } from "recharts";
 import { formatMonth } from "../lib/bolivia-time";
 
-// FIX-089: Recharts paints SVG attributes, so the palette's hex goes in
-// directly (Palo de rosa bars, Rosa profundo ticks).
-const paloDeRosa = "#b78380";
-const rosaProfundo = "#93615d";
+// Recharts paints SVG attributes, which read the theme's own colours.
+const bars = "var(--color-primario)";
+const words = "var(--color-texto)";
+const ground = "var(--color-borde)";
 
 const shortMonth = (month: string) => {
   const name = formatMonth(month);
@@ -19,15 +19,14 @@ export function IndicatorChart({
   return (
     <figure
       aria-label="Clases dictadas"
-      className="m-0 flex min-w-0 flex-col gap-3 rounded-tarjeta bg-superficie shadow-tarjeta px-5 py-4"
+      className="m-0 flex min-w-0 flex-col gap-3.5 rounded-tarjeta border border-borde bg-superficie px-5 py-4"
     >
       <h2 className="tipo-titulo-seccion text-texto">Clases dictadas</h2>
-      {/* FIX-088: as wide as the card, never past a 420 px screen. */}
-      <div className="h-48 w-full max-w-[480px] min-w-0">
+      <div className="h-[214px] w-full min-w-0 tipo-secundario">
         <ResponsiveContainer
           width="100%"
-          height={192}
-          initialDimension={{ width: 480, height: 192 }}
+          height={214}
+          initialDimension={{ width: 480, height: 214 }}
         >
           <BarChart
             data={points.map((point) => ({
@@ -35,22 +34,26 @@ export function IndicatorChart({
               sessionsHeld: point.sessionsHeld,
             }))}
             accessibilityLayer
+            barCategoryGap="28%"
+            margin={{ top: 8, right: 0, bottom: 0, left: 0 }}
           >
             <XAxis
               dataKey="month"
               tickLine={false}
-              axisLine={false}
-              tick={{ fill: rosaProfundo }}
+              axisLine={{ stroke: ground }}
+              tick={{ fill: words }}
             />
             <YAxis
               allowDecimals={false}
+              width={36}
               tickLine={false}
               axisLine={false}
-              tick={{ fill: rosaProfundo }}
+              tick={{ fill: words }}
             />
             <Bar
               dataKey="sessionsHeld"
-              fill={paloDeRosa}
+              fill={bars}
+              maxBarSize={104}
               radius={[4, 4, 0, 0]}
             />
           </BarChart>

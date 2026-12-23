@@ -3,8 +3,8 @@ import { StyleSheet, View } from "react-native";
 
 /**
  * The transient strip of C10q3 / C10a2 after «Guardar QR»: the kit's aviso
- * with a plain check and 14/600 words, rosa 50 on the card and white on the
- * enlarged view.
+ * with a plain check and 14/600 words, rosa 50 on the card, starting with its
+ * lines (344u), and white on the enlarged view.
  */
 export function QrSavedNotice({ onView = false }: { onView?: boolean }) {
   return (
@@ -14,6 +14,7 @@ export function QrSavedNotice({ onView = false }: { onView?: boolean }) {
         message="QR guardado en tus fotos."
         soft={!onView}
         strong
+        style={onView ? undefined : styles.betweenLines}
         testID="qr-saved-notice"
       />
     </View>
@@ -42,6 +43,7 @@ export function QrSaveFailure() {
 }
 
 const styles = StyleSheet.create({
+  betweenLines: { paddingHorizontal: 0 },
   centered: { textAlign: "center" },
   failure: {
     alignSelf: "stretch",

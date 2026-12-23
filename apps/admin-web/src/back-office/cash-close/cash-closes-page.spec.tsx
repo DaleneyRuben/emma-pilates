@@ -8,7 +8,7 @@ import {
   server,
   useMockServer,
 } from "../../test/msw";
-import { compactCard } from "../../test/compact-card";
+import { compactCard, findListRow } from "../../test/compact-card";
 import { renderAdmin } from "../../test/render-admin";
 import { signedInHandlers } from "../../test/session-handlers";
 import { useNarrowViewport } from "../../test/viewport";
@@ -139,7 +139,9 @@ describe("AW151 Cierres de caja on a desktop browser", () => {
     expect(
       screen.getByRole("button", { name: "Mes siguiente" }),
     ).toBeDisabled();
-    expect(screen.getByText(`Sucursal ${centro.name}`)).toBeVisible();
+    expect(
+      within(screen.getByRole("main")).getByText(`Sucursal ${centro.name}`),
+    ).toBeVisible();
     expect(reads[0]?.get("month")).toBe(boliviaMonth());
     expect(reads[0]?.get("branchId")).toBe(centro.id);
     expect(screen.getByRole("link", { name: "Caja" })).toHaveAttribute(
@@ -177,8 +179,11 @@ describe("AW151 Cierres de caja on a desktop browser", () => {
 
     const day = await rowOf("vie 23 oct");
     expect(
-      within(day).getByText("Ventas anuladas (efectivo en caja): Bs 290"),
+      screen.getByText(
+        "vie 23 oct · Ventas anuladas (efectivo en caja): Bs 290",
+      ),
     ).toBeVisible();
+    expect(within(day).getAllByText("Bs 520")).toHaveLength(2);
   });
 
   it("lists the month's days with their status, highlighting differences and flagging days left unclosed", async () => {
@@ -186,17 +191,17 @@ describe("AW151 Cierres de caja on a desktop browser", () => {
     renderAdmin("/dinero/caja?month=2026-10");
 
     expect(
-      await screen.findByText("1 día con ventas en efectivo sin cierre"),
+      await screen.findByText("1 día con ventas en efectivo sin cierre."),
     ).toBeVisible();
     expect(
-      screen.getByText("Revisa con la asistente qué pasó esos días."),
+      screen.getByText(/Revisa con la asistente qué pasó esos días\./),
     ).toBeVisible();
 
     const short = await rowOf("vie 23 oct");
     expect(within(short).getByText("Cerrada")).toBeVisible();
     expect(within(short).getByRole("cell", { name: "Bs 520" })).toBeVisible();
     expect(within(short).getByRole("cell", { name: "Bs 510" })).toBeVisible();
-    expect(within(short).getByText("−Bs 10")).toHaveClass("text-texto");
+    expect(within(short).getByText("−Bs 10")).toHaveClass("text-peligro");
     expect(short).toHaveAttribute("data-difference", "short");
     // FIX-088: every row keeps the same ground; the figure carries the color.
     expect(short.className).not.toMatch(/bg-texto|bg-texto/);
@@ -211,14 +216,16 @@ describe("AW151 Cierres de caja on a desktop browser", () => {
     expect(missing).not.toHaveAttribute("data-difference");
 
     const adjusted = await rowOf("mié 21 oct");
-    expect(within(adjusted).getByText("Bs 0")).toHaveClass("text-texto");
-    expect(within(adjusted).getByText("−Bs 250")).toHaveAttribute(
-      "title",
-      "Una venta registrada después del cierre cambió las ventas del día.",
-    );
+    expect(within(adjusted).getByText("Bs 0")).toBeVisible();
+    expect(within(adjusted).getByText("−Bs 250")).toBeVisible();
+    expect(
+      screen.getByText(
+        "mié 21 oct · Una venta registrada después del cierre cambió las ventas del día.",
+      ),
+    ).toBeVisible();
 
     const over = await rowOf("mar 20 oct");
-    expect(within(over).getByText("+Bs 5")).toHaveClass("text-texto");
+    expect(within(over).getByText("+Bs 5")).not.toHaveClass("text-peligro");
     expect(over).toHaveAttribute("data-difference", "over");
     expect(over.className).not.toMatch(/bg-texto|bg-texto/);
 
@@ -264,10 +271,10 @@ describe("AW151 Cierres de caja on a narrow browser", () => {
     server.use(history(() => jsonResponse(october)));
     renderAdmin("/dinero/caja?month=2026-10");
 
-    const short = await rowOf("vie 23 oct");
+    const short = await findListRow("vie 23 oct");
     const card = compactCard(short);
     expect(card).toMatchObject({ compact: true, labels: 0 });
-    expect(card.detail).toContain("Contado Bs 510");
-    expect(card.detail).toContain("Diferencia −Bs 10");
+    expect(card.detail).toContain("contado Bs 510");
+    expect(card.detail).toContain("diferencia −Bs 10");
   });
 });

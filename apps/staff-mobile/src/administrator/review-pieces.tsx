@@ -12,7 +12,7 @@ import { StyleSheet, View } from "react-native";
 
 /**
  * Pieces the Administrator's review boards share (E-D41a, D43, D44): the
- * tablet's 560 column, the 600 hero with a person, the white `datos` card and
+ * tablet's 560 column, the 600 hero with a person, the `datos` between lines and
  * a row tag.
  */
 
@@ -70,12 +70,12 @@ export function PersonHero({
       {name === undefined ? null : (
         <View style={styles.identity}>
           {face}
-          <Text style={styles.name} tone="onDark" variant="cifra">
+          <Text style={styles.name} tone="onRose" variant="cifra">
             {name}
           </Text>
         </View>
       )}
-      <Text tone="onDark" variant="compacto">
+      <Text tone="onRose" variant="compacto">
         {line}
       </Text>
     </View>
@@ -102,7 +102,7 @@ export const firstNameOf = (name: string) => name.trim().split(/\s+/)[0] ?? name
 
 const styles = StyleSheet.create({
   column: { alignSelf: "center", flex: 1, width: "100%" },
-  data: { ...surfaces.card, paddingHorizontal: spacing.mdLg },
+  data: surfaces.card,
   divided: { borderTopColor: colors.hairline, borderTopWidth: 1 },
   hero: {
     ...surfaces.emphasis,

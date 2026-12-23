@@ -5,10 +5,16 @@
  * OpenAPI spec version: 1.0.0
  */
 import type { ClientPhotoDto } from "./clientPhotoDto";
+import type { FreezeCancelledBookingDto } from "./freezeCancelledBookingDto";
+import type { FreezeReviewDtoKind } from "./freezeReviewDtoKind";
 import type { FreezeReviewDtoState } from "./freezeReviewDtoState";
 
 export interface FreezeReviewDto {
   id: string;
+  /** health: a pause the studio granted for her health, already decided; its id opens the health pause (1.7.0) */
+  kind?: FreezeReviewDtoKind;
+  /** Only with kind health: whose file has the pause, to open its detail (1.7.0) */
+  clientId?: string;
   clientName: string;
   /**
    * The Client photo (FIX-041), null while her initials stand in
@@ -32,6 +38,12 @@ export interface FreezeReviewDto {
    * @nullable
    */
   planEndsOnAfter?: string | null;
+  /** The start of her next plan, or of a sale still to confirm, before this Freeze. Absent when nothing comes after the plan or nothing moves (1.7.0) */
+  nextPlanStartsOn?: string;
+  /** That start once this Freeze is approved. Travels with nextPlanStartsOn (1.7.0) */
+  nextPlanStartsOnAfter?: string;
+  /** Every booking the approval cancels, on the paused days or in the next plan before its new start, soonest first; each class comes back to her plan. Only while the request is to decide; empty when it cancels none (1.7.0) */
+  cancelledBookings?: FreezeCancelledBookingDto[];
   /** @nullable */
   decidedAt?: string | null;
   /**

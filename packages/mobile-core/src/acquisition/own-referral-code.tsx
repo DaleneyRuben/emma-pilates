@@ -57,7 +57,7 @@ export function EditReferralCode({
   if (current === null) return null;
   if (editableFrom !== null && new Date(editableFrom).getTime() > mountedAt) {
     return (
-      <Text style={styles.waitLine} tone={onDark ? "onDark" : "ink"} variant="secundario">
+      <Text style={styles.waitLine} tone={onDark ? "onRose" : "ink"} variant="secundario">
         Podrás cambiarlo de nuevo el {formatListDate(editableFrom)}
       </Text>
     );
@@ -95,7 +95,8 @@ export function EditReferralCode({
         label="Editar código"
         onPress={open}
         style={styles.edit}
-        tone={onDark ? "onDark" : "ink"}
+        tone={onDark ? "onRose" : "ink"}
+        trailingChevron
       />
       <ReferralCodeSheet
         code={code}
@@ -125,6 +126,6 @@ export function EditReferralCode({
 }
 
 const styles = StyleSheet.create({
-  edit: { alignSelf: "flex-start", minHeight: 40, paddingHorizontal: 0 },
-  waitLine: { paddingVertical: spacing.sm },
+  edit: { minHeight: 44, paddingHorizontal: 0 },
+  waitLine: { paddingVertical: spacing.sm, width: "100%" },
 });

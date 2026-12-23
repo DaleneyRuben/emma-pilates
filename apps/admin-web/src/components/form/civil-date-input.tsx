@@ -1,5 +1,5 @@
 import { formatListDate } from "@pilates/api-contracts";
-import { CalendarDays } from "lucide-react";
+import { CalendarDays } from "../ui/icons";
 import { useRef, useState, type ChangeEvent, type ComponentProps } from "react";
 import { boliviaToday } from "../../lib/bolivia-time";
 import { cn } from "../../lib/cn";
@@ -104,7 +104,7 @@ export function CivilDateInput({
             placeholder={placeholder}
             disabled={disabled}
             value={shown}
-            className={cn("pr-11", inputClassName)}
+            className={cn("pl-[42px]", inputClassName)}
             onClick={(event) => {
               onClick?.(event);
               setFromButton(false);
@@ -134,9 +134,9 @@ export function CivilDateInput({
               setFromButton(true);
               setOpen(!open);
             }}
-            className="absolute inset-y-0.5 right-0.5 flex aspect-square items-center justify-center rounded-control text-texto hover:bg-superficie-hundida focus-visible:shadow-foco disabled:text-texto"
+            className="absolute inset-y-1 left-px flex aspect-square items-center justify-center rounded-control text-texto hover:bg-superficie-hundida focus-visible:shadow-foco"
           >
-            <CalendarDays aria-hidden className="size-5" />
+            <CalendarDays aria-hidden size={18} strokeWidth={1.7} />
           </button>
         </div>
       </PopoverAnchor>
@@ -144,7 +144,7 @@ export function CivilDateInput({
         role="dialog"
         aria-label="Calendario"
         align={align}
-        className="w-[304px] p-3"
+        className="w-[360px] max-w-[calc(100vw-32px)] px-3 py-2"
         onOpenAutoFocus={(event) => event.preventDefault()}
         onCloseAutoFocus={(event) => {
           event.preventDefault();

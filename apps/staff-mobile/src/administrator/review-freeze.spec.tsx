@@ -1,5 +1,5 @@
-import { cleanup, fireEvent, render, waitFor } from "@testing-library/react-native";
-import { StyleSheet } from "react-native";
+import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
+import { Dimensions, StyleSheet } from "react-native";
 import type { FreezeReviewDto } from "@pilates/api-contracts";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
 
@@ -28,10 +28,17 @@ const profile = {
   branches: [],
 };
 
+const cancelled = (bookingId: string, startsAt: string) => ({
+  bookingId,
+  startsAt,
+  classTypeName: "Reformer Pilates",
+  branchName: "Centro",
+});
+
 const openReview = async (
   review: FreezeReviewDto,
   entry: string,
-  rowLabel = "Revisar congelamiento de",
+  rowLabel = "Revisar la pausa de",
 ) => {
   const requested = review.state === "requested";
   const fetcher = routeFetcher({
@@ -48,7 +55,7 @@ const openReview = async (
   const row = `${rowLabel} ${review.clientName}`;
   await waitFor(() => expect(screen.getByRole("button", { name: row })).toBeOnTheScreen());
   await fireEvent.press(screen.getByRole("button", { name: row }));
-  await waitFor(() => expect(screen.getByLabelText("Revisar congelamiento")).toBeOnTheScreen());
+  await waitFor(() => expect(screen.getByLabelText("Revisar pausa")).toBeOnTheScreen());
   await waitFor(() => expect(screen.getByText(review.planName)).toBeOnTheScreen());
   return screen;
 };
@@ -56,6 +63,7 @@ const openReview = async (
 describe("freeze review", () => {
   afterEach(async () => {
     await cleanup();
+    jest.restoreAllMocks();
     clearMobileQueryCache();
   });
 
@@ -70,8 +78,8 @@ describe("freeze review", () => {
               id: "n1",
               category: "booking_schedule",
               type: "freeze_requested",
-              title: "Congelamiento",
-              message: "Lucía pidió un congelamiento.",
+              title: "Pausa",
+              message: "Lucía pidió una pausa.",
               destinationType: "freeze",
               destinationId: freeze.id,
               createdAt: "2026-10-29T15:00:00.000Z",
@@ -95,10 +103,8 @@ describe("freeze review", () => {
     await waitFor(() => expect(screen.getByTestId("tab-profile")).toBeOnTheScreen());
     await fireEvent.press(screen.getByTestId("tab-profile"));
     await fireEvent.press(screen.getByRole("button", { name: /Notificaciones/ }));
-    await waitFor(() =>
-      expect(screen.getByText("Lucía pidió un congelamiento.")).toBeOnTheScreen(),
-    );
-    await fireEvent.press(screen.getByText("Lucía pidió un congelamiento."));
+    await waitFor(() => expect(screen.getByText("Lucía pidió una pausa.")).toBeOnTheScreen());
+    await fireEvent.press(screen.getByText("Lucía pidió una pausa."));
     await waitFor(() => expect(screen.getByText("Lucía Fernández")).toBeOnTheScreen());
     // iPad walk: the scroller under the fixed band reaches the screen edge, so
     // the card's shadow is not clipped.
@@ -111,13 +117,13 @@ describe("freeze review", () => {
       paddingHorizontal: 16,
     });
     // E9 A: what she asks for with the days counted, then the table.
-    expect(
-      screen.getByText("Pide congelar del mar 27 oct al mar 3 nov (8 días)"),
-    ).toBeOnTheScreen();
+    expect(screen.getByText("Pide pausar del mar 27 oct al mar 3 nov (8 días)")).toBeOnTheScreen();
     expect(screen.getByText("Viaje de trabajo")).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("button", { name: "Aprobar" }));
     await waitFor(() =>
-      expect(screen.getByText("Ya empezó: recházalo y pide uno desde mañana.")).toBeOnTheScreen(),
+      expect(
+        screen.getByText("Ya empezó: recházala y dile que pida otra desde mañana."),
+      ).toBeOnTheScreen(),
     );
   });
 
@@ -126,12 +132,12 @@ describe("freeze review", () => {
 
   // Redesign round 2 (E-D09b, E-D09b4): someone else decided it meanwhile. The
   // review reloads, drops its buttons and says who decided and when, instead
-  // of «Este congelamiento ya fue decidido.».
+  // of «Esta pausa ya fue decidida.».
   it.each([
     [
       "approved",
       { ...approvedFreeze, id: requestedFreeze.id, decidedByName: "Patricia Quispe" },
-      ["Aprobado por Patricia el 8 nov"],
+      ["Aprobada por Patricia el 8 nov"],
     ],
     [
       "refused",
@@ -141,7 +147,7 @@ describe("freeze review", () => {
         decidedByName: "Patricia Quispe",
         refusalReason: "el viaje es después de que vence su plan.",
       },
-      ["Rechazado por Patricia el 7 nov", "Motivo: el viaje es después de que vence su plan."],
+      ["Rechazada por Patricia el 7 nov", "Motivo: el viaje es después de que vence su plan."],
     ],
   ] as const)(
     "says who already %s it when the decision comes too late",
@@ -161,19 +167,15 @@ describe("freeze review", () => {
       });
       const screen = await render(<App runtime={createStaffRuntime(fetcher, "administrator")} />);
       await fireEvent.press(
-        await screen.findByRole(
-          "button",
-          { name: "Congelamientos, 1, Por revisar" },
-          { timeout: 10_000 },
-        ),
+        await screen.findByRole("button", { name: "Pausas, 1, Por revisar" }, { timeout: 10_000 }),
       );
       await fireEvent.press(
-        await screen.findByRole("button", { name: "Revisar congelamiento de Lucía Fernández" }),
+        await screen.findByRole("button", { name: "Revisar la pausa de Lucía Fernández" }),
       );
       await fireEvent.press(await screen.findByRole("button", { name: "Aprobar" }));
 
       for (const line of lines) expect(await screen.findByText(line)).toBeOnTheScreen();
-      expect(screen.queryByText("Este congelamiento ya fue decidido.")).toBeNull();
+      expect(screen.queryByText("Esta pausa ya fue decidida.")).toBeNull();
       expect(screen.queryByRole("button", { name: "Aprobar" })).toBeNull();
       expect(screen.queryByRole("button", { name: "Rechazar con un motivo" })).toBeNull();
     },
@@ -193,59 +195,111 @@ describe("freeze review", () => {
     });
     const screen = await render(<App runtime={createStaffRuntime(fetcher, "administrator")} />);
     await fireEvent.press(
-      await screen.findByRole(
-        "button",
-        { name: "Congelamientos, 1, Por revisar" },
-        { timeout: 10_000 },
-      ),
+      await screen.findByRole("button", { name: "Pausas, 1, Por revisar" }, { timeout: 10_000 }),
     );
     await fireEvent.press(
-      await screen.findByRole("button", { name: "Revisar congelamiento de Lucía Fernández" }),
+      await screen.findByRole("button", { name: "Revisar la pausa de Lucía Fernández" }),
     );
     await fireEvent.press(await screen.findByRole("button", { name: "Aprobar" }));
 
-    expect(await screen.findByText("No puedes decidir un congelamiento.")).toHaveStyle({
+    expect(await screen.findByText("No puedes decidir una pausa.")).toHaveStyle({
       color: "#A04640",
     });
   });
 
   it("shows the dates, the days and where the plan end moves on their own rows", async () => {
-    const screen = await openReview(requestedFreeze, "Congelamientos, 1, Por revisar");
+    const screen = await openReview(requestedFreeze, "Pausas, 1, Por revisar");
 
     // Walkthrough finding 52 and E9 A: the days with the dates, and where the
     // plan end would move as its own table row, its value free to wrap.
-    expect(screen.getByText("Pide congelar del lun 9 al dom 15 nov (7 días)")).toBeOnTheScreen();
+    expect(screen.getByText("Pide pausar del lun 9 al dom 15 nov (7 días)")).toBeOnTheScreen();
     expect(screen.getByLabelText("Vencería: vie 12 feb (antes vie 5 feb)")).toBeOnTheScreen();
     const end = screen.getByText("vie 12 feb (antes vie 5 feb)");
     expect(StyleSheet.flatten(end.props.style)).toMatchObject({ flexShrink: 1 });
     expect(screen.getByRole("button", { name: "Aprobar" })).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Rechazar con un motivo" })).toBeOnTheScreen();
+    // E-D09, E-D09d (owner decision 10): refusing is the outline in Destructivo.
+    expect(screen.getByRole("button", { name: "Rechazar con un motivo" })).toHaveStyle({
+      borderColor: "#A04640",
+    });
+  });
+
+  // Follow-up 348 (E-D09d, E-D09dT): what else the approval moves and cancels.
+  it.each([390, 1024])("says the next plan moves and a booking goes, at %i pt", async (width) => {
+    jest.spyOn(Dimensions, "get").mockReturnValue({ width, height: 1000, scale: 2, fontScale: 1 });
+    const screen = await openReview(
+      {
+        ...requestedFreeze,
+        nextPlanStartsOn: "2027-02-06",
+        nextPlanStartsOnAfter: "2027-02-13",
+        cancelledBookings: [cancelled("booking-1", "2027-02-10T22:00:00.000Z")],
+      },
+      "Pausas, 1, Por revisar",
+    );
+
+    const data = within(screen.getByTestId("freeze-review-data"));
+    expect(data.getAllByLabelText(/./).map((row) => row.props.accessibilityLabel)).toEqual([
+      "Plan: Trimestral 36 clases",
+      "Vencería: vie 12 feb (antes vie 5 feb)",
+      "Su próximo plan empieza el sáb 13 feb. Antes, el sáb 6 feb",
+      "Se cancela 1 reserva. mié 10 feb · 18:00 · vuelve a su plan",
+      "Motivo: Viaje de trabajo",
+    ]);
+  });
+
+  it("lists every booking the approval cancels, without a next plan (E-D09e)", async () => {
+    const screen = await openReview(
+      {
+        ...requestedFreeze,
+        cancelledBookings: [
+          cancelled("booking-1", "2026-11-11T22:00:00.000Z"),
+          cancelled("booking-2", "2026-11-13T22:00:00.000Z"),
+        ],
+      },
+      "Pausas, 1, Por revisar",
+    );
+
+    expect(screen.getByText("Se cancelan 2 reservas")).toBeOnTheScreen();
+    expect(screen.getByText("mié 11 nov · 18:00 · vuelve a su plan")).toBeOnTheScreen();
+    expect(screen.getByText("vie 13 nov · 18:00 · vuelve a su plan")).toBeOnTheScreen();
+    expect(screen.queryByText(/próximo plan/)).toBeNull();
+  });
+
+  it("keeps where the next plan went once approved, with no empty rows (E-D10c)", async () => {
+    const screen = await openReview(
+      {
+        ...approvedFreeze,
+        nextPlanStartsOn: "2027-01-11",
+        nextPlanStartsOnAfter: "2027-01-16",
+        cancelledBookings: [],
+      },
+      "Pausas, 0, Al día",
+      "Ver la pausa de",
+    );
+
+    expect(screen.getByText("Su próximo plan empieza el sáb 16 ene")).toBeOnTheScreen();
+    expect(screen.getByText("Antes, el lun 11 ene")).toBeOnTheScreen();
+    expect(screen.queryByText(/reserva/)).toBeNull();
   });
 
   it("names who approved it and the new plan end", async () => {
-    const screen = await openReview(
-      approvedFreeze,
-      "Congelamientos, 0, Al día",
-      "Ver congelamiento de",
-    );
+    const screen = await openReview(approvedFreeze, "Pausas, 0, Al día", "Ver la pausa de");
 
     expect(
       screen.getByText("Aprobada por Paola Mendoza el dom 8 nov a las 10:15"),
     ).toBeOnTheScreen();
+    // E-D10 (344u): the decision shares the line of the facts over it.
+    expect(screen.getByTestId("review-freeze-decision")).toHaveStyle({
+      borderTopWidth: 0,
+      marginTop: -10,
+    });
     expect(screen.getByLabelText("Vence: vie 15 ene (antes dom 10 ene)")).toBeOnTheScreen();
-    expect(
-      screen.getByText("Pidió congelar del lun 30 nov al vie 4 dic (5 días)"),
-    ).toBeOnTheScreen();
+    expect(screen.getByText("Pidió pausar del lun 30 nov al vie 4 dic (5 días)")).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: "Aprobar" })).toBeNull();
     expect(screen.queryByText("Esta solicitud ya fue decidida.")).toBeNull();
   });
 
   it("names who refused it and keeps the plan end", async () => {
-    const screen = await openReview(
-      refusedFreeze,
-      "Congelamientos, 0, Al día",
-      "Ver congelamiento de",
-    );
+    const screen = await openReview(refusedFreeze, "Pausas, 0, Al día", "Ver la pausa de");
 
     expect(
       screen.getByText("Rechazada por Paola Mendoza el sáb 7 nov a las 18:40"),
@@ -257,28 +311,24 @@ describe("freeze review", () => {
   it("shows the stored refusal reason of a refused freeze", async () => {
     const screen = await openReview(
       { ...refusedFreeze, refusalReason: "Faltan días de aviso" },
-      "Congelamientos, 0, Al día",
-      "Ver congelamiento de",
+      "Pausas, 0, Al día",
+      "Ver la pausa de",
     );
 
     expect(screen.getByLabelText("Motivo del rechazo: Faltan días de aviso")).toBeOnTheScreen();
   });
 
   it("leaves the refusal reason row out when none was given", async () => {
-    const screen = await openReview(
-      refusedFreeze,
-      "Congelamientos, 0, Al día",
-      "Ver congelamiento de",
-    );
+    const screen = await openReview(refusedFreeze, "Pausas, 0, Al día", "Ver la pausa de");
 
     expect(screen.queryByText("Motivo del rechazo")).toBeNull();
   });
 
   it("leaves out the plan end when an older API does not send it", async () => {
     const { planEndsOn: _before, planEndsOnAfter: _after, ...older } = requestedFreeze;
-    const screen = await openReview(older, "Congelamientos, 1, Por revisar");
+    const screen = await openReview(older, "Pausas, 1, Por revisar");
 
-    expect(screen.getByText("Pide congelar del lun 9 al dom 15 nov (7 días)")).toBeOnTheScreen();
+    expect(screen.getByText("Pide pausar del lun 9 al dom 15 nov (7 días)")).toBeOnTheScreen();
     expect(screen.queryByText(/vence/i)).toBeNull();
   });
 });

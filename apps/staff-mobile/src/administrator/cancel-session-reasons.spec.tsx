@@ -83,7 +83,7 @@ describe("Cancelar clase (S14) without bookings and its refusals", () => {
     expect(screen.queryByRole("button", { name: "Volver" })).toBeNull();
     // E-D14a: the notice is the kit aviso with its rosa 200 rule.
     expect(screen.getByTestId("cancel-session-notice")).toHaveStyle({
-      borderColor: "#E7CCBF",
+      borderColor: "#DABDB8",
       borderWidth: 1,
     });
     expect(screen.queryByText("Qué va a pasar")).toBeNull();

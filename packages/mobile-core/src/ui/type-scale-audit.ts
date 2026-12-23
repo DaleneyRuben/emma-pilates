@@ -34,6 +34,9 @@ const initialsVariants = new Set<TextVariant>([
 /** White text belongs on 600 and 500; ink never sits on them (contrast). */
 const darkGrounds = new Set<string>([rosa[500], rosa[600]]);
 const lightGrounds = new Set<string>([
+  brand.marfil,
+  brand.tint,
+  brand.rosaEmpolvado,
   rosa[50],
   rosa[100],
   rosa[200],
@@ -104,25 +107,25 @@ function auditText(node: RenderedNode, ground: string | undefined, opacity: numb
     if (style.color === textTones.ink && darkGrounds.has(ground)) {
       problems.push(`${label} is ink on ${ground}`);
     }
+    // 344l: on Rosa empolvado, text is rosa cacao, never Plomo.
+    if (style.color === textTones.ink && ground === brand.rosaEmpolvado) {
+      problems.push(`${label} is Plomo on Rosa empolvado`);
+    }
     // Follow-up 292: Destructivo reads only on white and the light grounds.
     if (style.color === textTones.destructivo && darkGrounds.has(ground)) {
       problems.push(`${label} is destructivo on ${ground}`);
     }
   }
-  // Follow-up 293: the footer's styles and tone go together, on the screen's
-  // ground only (rosa 50 since the redesign).
+  // The footer's styles sit on the screen's ground only (Marfil in 1.7.0).
   const footer = footerTextVariants.includes(variant);
-  const footerTone = style.color === textTones["texto-pie"];
-  if (footer && !footerTone) problems.push(`${label} is ${variant} outside texto-pie`);
-  if (footerTone && !footer) problems.push(`${label} is texto-pie outside the footer styles`);
-  if (footer && ground !== undefined && ground !== rosa[50]) {
+  if (footer && ground !== undefined && ground !== brand.marfil) {
     problems.push(`${label} is ${variant} on ${ground}`);
   }
   if (
     ground !== undefined &&
     colouredGrounds.has(ground) &&
     !largeTextVariants.includes(variant) &&
-    !(footer && ground === rosa[50])
+    !(footer && ground === brand.marfil)
   ) {
     problems.push(`${label} is small text (${variant}) on ${ground}`);
   }
@@ -152,10 +155,25 @@ function auditField(node: RenderedNode): string[] {
     : [];
 }
 
+/**
+ * Owner, 2026-12-22 (1.7.0): a disabled main button is its 600 fill at 40 %,
+ * text included, and she accepted the lower contrast. No other text is dimmed.
+ */
+function isDisabledMainButton(node: RenderedNode, style: TextStyle): boolean {
+  const state = node.props.accessibilityState as { disabled?: boolean } | undefined;
+  return (
+    node.props.accessibilityRole === "button" &&
+    state?.disabled === true &&
+    style.backgroundColor === rosa[600] &&
+    style.opacity === 0.4
+  );
+}
+
 function walk(node: RenderedNode | string, ground: string | undefined, opacity: number): string[] {
   if (typeof node === "string") return [];
   const style = StyleSheet.flatten(node.props.style as TextStyle) ?? {};
-  const own = typeof style.opacity === "number" ? style.opacity : 1;
+  const dims = typeof style.opacity === "number" && !isDisabledMainButton(node, style);
+  const own = dims ? Number(style.opacity) : 1;
   const nextOpacity = opacity * own;
   const nextGround = typeof style.backgroundColor === "string" ? style.backgroundColor : ground;
   const here =

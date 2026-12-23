@@ -1,4 +1,4 @@
-import { ChevronDown } from "lucide-react";
+import { ChevronDown } from "../ui/icons";
 import { useRef, useState } from "react";
 import type { Control, FieldPath, FieldValues } from "react-hook-form";
 import { cn } from "../../lib/cn";
@@ -42,19 +42,18 @@ function PhoneInput({
   };
 
   return (
-    <div className="flex min-h-[44px] w-full rounded-panel border-[1.5px] border-borde-fuerte bg-superficie focus-within:border-primario focus-within:shadow-foco has-[input[aria-invalid=true]]:border-2 has-[input[aria-invalid=true]]:border-primario">
+    <div className="flex h-[52px] w-full rounded-control border border-texto bg-superficie focus-within:border-primario focus-within:shadow-[inset_0_0_0_1px_var(--color-primario)] has-[input[aria-invalid=true]]:border-peligro has-[input[aria-invalid=true]]:shadow-[inset_0_0_0_1px_var(--color-peligro)]">
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
           <button
             type="button"
             aria-label={`País: ${country.name}, +${country.dial}`}
-            className="flex shrink-0 items-center gap-1.5 rounded-l-panel border-r border-borde pr-2.5 pl-3 tipo-cuerpo text-texto hover:bg-superficie-hundida focus-visible:shadow-foco"
+            className="flex shrink-0 items-center gap-1.5 rounded-l-control pr-2.5 pl-3.5 tipo-cuerpo text-texto hover:bg-superficie-hundida focus-visible:shadow-foco"
           >
             <span aria-hidden="true">{country.flag}</span>
             <span className="tabular">+{country.dial}</span>
             <ChevronDown
               size={18}
-              strokeWidth={1.6}
               aria-hidden="true"
               className={cn("transition-transform", open && "rotate-180")}
             />
@@ -62,7 +61,7 @@ function PhoneInput({
         </PopoverTrigger>
         <PopoverContent
           aria-label="Elige el país"
-          className="flex max-h-[min(420px,var(--radix-popover-content-available-height))] w-[340px] max-w-[calc(100vw-32px)] flex-col"
+          className="flex max-h-[min(420px,var(--radix-popover-content-available-height))] w-[360px] max-w-[calc(100vw-32px)] flex-col"
           collisionPadding={16}
           onCloseAutoFocus={(event) => {
             if (!picked.current) return;
@@ -74,6 +73,7 @@ function PhoneInput({
           <PhoneCountryList chosen={country} onPick={pick} />
         </PopoverContent>
       </Popover>
+      <span aria-hidden="true" className="my-2 w-px shrink-0 bg-borde" />
       <FormControl>
         <input
           ref={digitsRef}
@@ -87,7 +87,7 @@ function PhoneInput({
             onChange({ ...value, digits: event.target.value })
           }
           onBlur={onBlur}
-          className="min-w-0 flex-1 bg-transparent px-3.5 tipo-cuerpo text-texto tabular outline-none"
+          className="min-w-0 flex-1 bg-transparent px-3 tipo-cuerpo text-texto tabular outline-none focus-visible:shadow-none"
         />
       </FormControl>
     </div>

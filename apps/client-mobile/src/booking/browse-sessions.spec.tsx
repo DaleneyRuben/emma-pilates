@@ -301,8 +301,8 @@ describe("Client Browse Sessions", () => {
     // The picker pill names the Branch too (MOB-042), so read the sheet row's
     // label: palette B marks it by weight, not by another colour (FIX-089).
     expect(within(screen.getByRole("button", { name: "Centro" })).getByText("Centro")).toHaveStyle({
-      color: "#93615D",
-      fontFamily: "WorkSans_600SemiBold",
+      color: "#4A4A4A",
+      fontFamily: "FiraSans_500Medium",
     });
     expect(
       screen.getByTestId("picker-check-branch-centro", { includeHiddenElements: true }),

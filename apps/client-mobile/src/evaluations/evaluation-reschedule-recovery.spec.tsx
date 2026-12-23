@@ -115,7 +115,7 @@ describe("Around a paid Evaluation move", () => {
       await screen.findByText("No pudimos reprogramar la evaluación. Inténtalo de nuevo."),
     ).toHaveStyle({ color: "#A04640", fontSize: 14 });
     expect(screen.getByTestId("evaluation-failure")).toHaveStyle({
-      backgroundColor: "#FFFBFB",
+      backgroundColor: "#FFFDFA",
       borderRadius: 14,
     });
 

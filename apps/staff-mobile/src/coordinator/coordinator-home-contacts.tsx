@@ -57,6 +57,7 @@ export function CoordinatorHomeContacts({
     <View>
       <SectionTitle
         action={{
+          arrow: true,
           label: "Ver todas",
           onPress: () => navigation.navigate("ContactList"),
           testID: "coordinator-home-contacts",

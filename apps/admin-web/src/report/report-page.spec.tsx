@@ -16,7 +16,7 @@ import {
 } from "../test/report-handlers";
 import { signedInHandlers } from "../test/session-handlers";
 import { useNarrowViewport } from "../test/viewport";
-import { expectBrandedLoading } from "../test/branded-loading";
+import { expectLoadingArea } from "../test/loading-area";
 
 const path = "/informes/dinero?from=2026-08-01&to=2026-09-30";
 const heading = () =>
@@ -41,7 +41,7 @@ describe("AW16 Reporte on a desktop browser", () => {
     expect(screen.getAllByRole("status")).toHaveLength(1);
     // The accrued revenue sits at the end now, so the report's own loader
     // is the first one on the page.
-    expectBrandedLoading("Cargando el reporte…");
+    expectLoadingArea("Cargando el reporte…");
     expect(
       await within(
         await screen.findByRole("region", { name: "Entró" }),
@@ -100,7 +100,7 @@ describe("AW16 Reporte on a desktop browser", () => {
       within(payroll).getByText("Viene de Nómina, no de las categorías"),
     ).toBeVisible();
     expect(within(payroll).getByRole("cell", { name: "Bs 3.500" })).toHaveClass(
-      "md:text-right",
+      "text-right",
     );
     expect(
       within(categories).getByRole("cell", { name: "Reparación" }),
@@ -288,13 +288,13 @@ describe("AW16 Reporte on a desktop browser", () => {
     ).toBeInTheDocument();
   });
 
-  it("replaces the shell's Branch selector with a note", async () => {
+  it("keeps the shell's Branch selector away from its own filter", async () => {
     server.use(...reports());
     renderAdmin(path);
     await heading();
 
     expect(
-      screen.getByText("El reporte usa su propio filtro de sucursal"),
+      within(screen.getByRole("banner")).getByText("Todo el estudio"),
     ).toBeVisible();
     expect(
       screen.queryByRole("button", { name: /^Sucursal/ }),
@@ -307,7 +307,7 @@ describe("AW16 Reporte on a narrow browser", () => {
   useNarrowViewport();
   beforeEach(() => server.use(...signedInHandlers()));
 
-  it("stacks the figures and turns the tables into labelled cards", async () => {
+  it("stacks the figures and turns the tables into rows", async () => {
     server.use(...reports());
     renderAdmin(path);
 
@@ -318,8 +318,8 @@ describe("AW16 Reporte on a narrow browser", () => {
     ).toBeVisible();
     const months = screen.getByRole("table", { name: "Totales por mes" });
     expect(
-      within(months).getAllByRole("cell", { name: "Bs 1.500" })[0],
-    ).toHaveAttribute("data-label", "Ingresos");
+      within(months).getByText("Ingresos Bs 1.500 · gastos Bs 3.980,50"),
+    ).toBeVisible();
     expect(screen.getByRole("combobox", { name: "Sucursal" })).toBeVisible();
     expect(
       screen.queryByText("El reporte usa su propio filtro de sucursal"),

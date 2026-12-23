@@ -1,0 +1,15 @@
+import { ChevronLeft } from "../ui/icons";
+import { useContext } from "react";
+import { PageNameContext } from "./page-name-context";
+
+export function BackLabel() {
+  const page = useContext(PageNameContext);
+  return (
+    <>
+      <span className="inline-flex size-9 items-center justify-center rounded-full bg-superficie">
+        <ChevronLeft size={18} aria-hidden="true" />
+      </span>
+      <span className="tipo-compacto-500">{page ?? "Volver"}</span>
+    </>
+  );
+}

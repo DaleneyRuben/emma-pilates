@@ -31,9 +31,9 @@ const receipt = (id: string, outcome: "pending" | "approved", clientName: string
     },
   }) as unknown as NotificationDto;
 
-// Audit SE-07 (E-F07): a 14 pt inset rule between rows only, none under a heading.
+// Audit SE-07 (E-F07): a full rule between rows only, none under a heading.
 describe("ReviewSections", () => {
-  it("draws inset hairlines between rows and none under the headings", async () => {
+  it("draws full lines between rows and none under the headings", async () => {
     const screen = await render(
       <ReviewSections
         decided={[receipt("d1", "approved", "Valeria Quiroga"), receipt("d2", "approved", "Ana")]}
@@ -56,12 +56,17 @@ describe("ReviewSections", () => {
       expect(hairlines).toHaveLength(rules);
       for (const hairline of hairlines) {
         expect(StyleSheet.flatten(hairline.props.style)).toMatchObject({
-          backgroundColor: "#F9E7DF",
+          backgroundColor: "#DABDB8",
           height: 1,
-          marginHorizontal: 14,
         });
+        expect(StyleSheet.flatten(hairline.props.style)).not.toHaveProperty("marginHorizontal");
       }
     }
+    // 344u: «Ya revisados» shares the last line of «Por revisar».
+    expect(screen.getByTestId("review-decided")).toHaveStyle({
+      borderTopWidth: 0,
+      marginTop: -10,
+    });
     const row = screen.getByRole("button", { name: /Mariana Peña/ });
     expect(StyleSheet.flatten(row.props.style).borderTopWidth).toBeUndefined();
   });

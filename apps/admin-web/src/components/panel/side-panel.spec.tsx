@@ -2,18 +2,15 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { SidePanel } from "./side-panel";
 
 describe("SidePanel", () => {
-  it("closes with Rosa Emma's 40 px square on 50, the one the receipt viewer draws", () => {
+  it("closes with a 44 px ×, the one every sheet draws", () => {
     render(
       <SidePanel open onOpenChange={() => undefined} title="Nueva sucursal">
         <p>Formulario</p>
       </SidePanel>,
     );
 
-    // Rosa Emma (rw.py panel): a 40 px square on 50, no border.
     expect(screen.getByRole("button", { name: "Cerrar" })).toHaveClass(
-      "size-[40px]",
-      "bg-superficie-hundida",
-      "rounded-panel",
+      "size-[44px]",
     );
   });
 

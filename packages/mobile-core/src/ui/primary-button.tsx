@@ -26,8 +26,8 @@ type PrimaryButtonProps = {
 
 /**
  * The screen's one solid action: 600 with a white `boton` label (redesign,
- * option 3). Disabled, it turns white with a dashed 400 outline; with a reason
- * the reason is its label, never a loose line beside it.
+ * option 3). Disabled, whatever its tone, it is that solid button at 40 % (owner,
+ * 2026-12-22); with a reason the reason is its label, never a loose line beside it.
  */
 export function PrimaryButton({
   icon,
@@ -42,9 +42,8 @@ export function PrimaryButton({
 }: PrimaryButtonProps) {
   // Busy keeps the fill: a disabled look would read as unavailable, not as working.
   const greyed = disabled && !busy;
-  const ending = tone === "error" || tone === "destructivo";
-  const onDark = tone === "onDark";
-  const quiet = ending || greyed || onDark;
+  // 1.7.0 (344n/344p): no white pieces on rose cards, so «onDark» is the solid button too.
+  const ending = !greyed && (tone === "error" || tone === "destructivo");
   const reason = greyed && disabledReason ? disabledReason : undefined;
   return (
     <Pressable
@@ -54,12 +53,13 @@ export function PrimaryButton({
       accessibilityState={{ busy, disabled: disabled || busy }}
       disabled={disabled || busy}
       onPress={onPress}
+      // Android would fade the fill and the label apart, and the label would read fainter.
+      needsOffscreenAlphaCompositing
       style={[
         styles.button,
         size === "compact" && styles.compact,
         ending && styles.destructivo,
-        onDark && styles.onDark,
-        greyed && styles.disabledButton,
+        greyed && styles.disabled,
       ]}
       testID={testID}
     >
@@ -67,9 +67,9 @@ export function PrimaryButton({
         busy={busy}
         icon={icon}
         label={reason ?? label}
-        spinnerColor={ending ? colors.destructivo : quiet ? colors.primary : colors.onPrimary}
+        spinnerColor={ending ? colors.destructivo : colors.onPrimary}
         testID="primary-button-spinner"
-        tone={ending && !greyed ? "destructivo" : quiet ? "ink" : "onDark"}
+        tone={ending ? "destructivo" : "button"}
       />
     </Pressable>
   );
@@ -81,11 +81,12 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary,
     borderColor: colors.primary,
     borderRadius: radii.button,
-    // AFT-043: Android keeps a dashed style no style resets.
     borderStyle: "solid",
     borderWidth: 1.5,
     justifyContent: "center",
     minHeight: 52,
+    // Said here too: Android keeps a style that no style resets (AFT-043).
+    opacity: 1,
     paddingHorizontal: spacing.lg,
   },
   compact: {
@@ -95,10 +96,5 @@ const styles = StyleSheet.create({
     backgroundColor: colors.card,
     borderColor: colors.destructivo,
   },
-  disabledButton: {
-    backgroundColor: colors.card,
-    borderColor: colors.borderStrong,
-    borderStyle: "dashed",
-  },
-  onDark: { backgroundColor: colors.card, borderColor: colors.card },
+  disabled: { opacity: 0.4 },
 });

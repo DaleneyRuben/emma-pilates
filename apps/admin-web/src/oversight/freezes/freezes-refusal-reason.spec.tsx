@@ -19,8 +19,8 @@ const requested: FreezeReviewDto = {
 };
 
 // W16 B/C (owner 2026-11-19): «Motivo si rechazas (opcional)», sent to the
-// Client with the refusal and shown in «Decididos».
-describe("congelamiento: motivo si rechazas", () => {
+// Client with the refusal and shown in «Decididas».
+describe("pausa: motivo si rechazas", () => {
   useMockServer();
 
   const openReview = async () => {
@@ -41,9 +41,11 @@ describe("congelamiento: motivo si rechazas", () => {
     const row = (await screen.findByText("Valeria Quiroga")).closest(
       "tr",
     ) as HTMLElement;
-    await user.click(within(row).getByRole("button", { name: "Revisar" }));
-    const panel = await screen.findByRole("dialog", {
-      name: "Valeria Quiroga · congelamiento",
+    await user.click(
+      within(row).getByRole("button", { name: "Valeria Quiroga" }),
+    );
+    const panel = await screen.findByRole("region", {
+      name: "Valeria Quiroga · pausa",
     });
     return { decisions, user, panel };
   };
@@ -80,7 +82,7 @@ describe("congelamiento: motivo si rechazas", () => {
     await waitFor(() => expect(decisions).toEqual([{ decision: "approved" }]));
   });
 
-  it("shows a refusal's reason in «Decididos»", async () => {
+  it("shows a refusal's reason in «Decididas»", async () => {
     server.use(...signedInHandlers());
     server.use(
       http.get(apiUrl(`${freezesPath}/decided`), () =>
@@ -99,13 +101,15 @@ describe("congelamiento: motivo si rechazas", () => {
     );
     const user = userEvent.setup();
     renderAdmin("/clientas/congelamientos");
-    await user.click(await screen.findByRole("button", { name: "Decididos" }));
+    await user.click(await screen.findByRole("button", { name: "Decididas" }));
     const row = (await screen.findByText("Valeria Quiroga")).closest(
       "tr",
     ) as HTMLElement;
     expect(within(row).getByText("Rechazada")).toBeInTheDocument();
     expect(
-      within(row).getByText("Esas fechas el estudio está cerrado"),
+      within(row).getByText(
+        /Motivo enviado: «Esas fechas el estudio está cerrado»$/,
+      ),
     ).toBeInTheDocument();
   });
 });

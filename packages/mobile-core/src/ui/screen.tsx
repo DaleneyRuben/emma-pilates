@@ -6,6 +6,7 @@ import {
   useContext,
   useMemo,
   useRef,
+  useState,
 } from "react";
 import {
   type Insets,
@@ -31,6 +32,12 @@ import {
   useNoticeOverTabBar,
 } from "./floating-tab-bar";
 import { Ground, type GroundDecoration } from "./ground";
+import {
+  createNoticeStore,
+  LiftedNotices,
+  type NoticeStore,
+  OuterNoticesContext,
+} from "./notice-layer";
 import { tabletPageMargin, useWideScreen } from "./tablet-layout";
 import { colors, spacing } from "./tokens";
 
@@ -46,12 +53,16 @@ export function InsideTabBar({ children }: { children: ReactNode }) {
   return <InsideTabBarContext.Provider value>{children}</InsideTabBarContext.Provider>;
 }
 
+// The notices of the screen around, for the screens nested in it.
+const NoticesContext = createContext<NoticeStore | null>(null);
+
 const TabRootContext = createContext(false);
 
 /**
  * The root screen of a tab's stack. Only there, and on a sign-in page with no
- * back control, does the ground draw the branch top right; a pushed screen or
- * a form leaves it out (redesign batch 2, audit row 19, kit `deco: 'none'`).
+ * back control, does the ground draw the branch top right by itself; a pushed
+ * screen or a form leaves it out (redesign batch 2, audit row 19, kit
+ * `deco: 'none'`) unless its board draws it and it asks for it (`decoration`).
  */
 export function TabRoot({ children }: { children: ReactNode }) {
   return <TabRootContext.Provider value>{children}</TabRootContext.Provider>;
@@ -107,7 +118,7 @@ function keepsTopEdge(edges: SafeAreaViewProps["edges"]): boolean {
 }
 
 export type ScreenProps = SafeAreaViewProps & {
-  /** The drawing top right of the ground; the branch on a tab's root, none elsewhere. */
+  /** The drawing top right of the ground; by default the branch on a tab's root, none elsewhere. */
   decoration?: GroundDecoration;
 };
 
@@ -118,6 +129,11 @@ export function Screen({ children, decoration, edges, style, ...props }: ScreenP
   // starts at its parent's content: its band reaches up through the parent's
   // top padding instead of a safe area it does not overlap.
   const parent = useContext(ScreenFrameContext);
+  // A notice raised in that inner screen stands on this one (E-C20T).
+  const outerNotices = useContext(NoticesContext);
+  const [ownNotices] = useState(createNoticeStore);
+  const nested = parent !== null;
+  const notices = nested ? outerNotices : ownNotices;
   // The recovery screen can stand above the app's safe area provider.
   const insetTop = useContext(SafeAreaInsetsContext)?.top ?? 0;
   const insetBottom = useContext(SafeAreaInsetsContext)?.bottom ?? 0;
@@ -151,6 +167,7 @@ export function Screen({ children, decoration, edges, style, ...props }: ScreenP
         ref={ref}
         style={[
           styles.screen,
+          parent !== null && styles.nested,
           style,
           wideStyle,
           // The floating bar's room comes on top of the screen's own bottom
@@ -161,7 +178,12 @@ export function Screen({ children, decoration, edges, style, ...props }: ScreenP
       >
         {/* A screen nested in another (the iPad's client file) stands on its parent's ground. */}
         {parent === null ? <Ground decoration={decoration ?? (tabRoot ? "rama" : "none")} /> : null}
-        {children}
+        <NoticesContext.Provider value={notices}>
+          <OuterNoticesContext.Provider value={nested ? notices : null}>
+            {children}
+          </OuterNoticesContext.Provider>
+        </NoticesContext.Provider>
+        {nested ? null : <LiftedNotices store={ownNotices} />}
       </SafeAreaView>
     </ScreenFrameContext.Provider>
   );
@@ -196,7 +218,14 @@ export function useBandScroll(): {
  * content has moved (audit row 16, «Crea tu cuenta»); at rest the ground and
  * its drawing show there as the boards draw them.
  */
-export function StatusVeil({ visible }: { visible: boolean }) {
+export function StatusVeil({
+  onScreen = false,
+  visible,
+}: {
+  /** It is the screen's own child, placed from the screen's corner instead of its content's. */
+  onScreen?: boolean;
+  visible: boolean;
+}) {
   const frame = useContext(ScreenFrameContext);
   const insetTop = useContext(SafeAreaInsetsContext)?.top ?? 0;
   if (!visible || frame === null || insetTop === 0) return null;
@@ -205,7 +234,10 @@ export function StatusVeil({ visible }: { visible: boolean }) {
       pointerEvents="none"
       style={[
         styles.veil,
-        { height: insetTop, left: -frame.left, right: -frame.left, top: -frame.top },
+        { height: insetTop },
+        onScreen
+          ? { left: 0, right: 0, top: 0 }
+          : { left: -frame.left, right: -frame.left, top: -frame.top },
       ]}
       testID="status-veil"
     />
@@ -213,6 +245,7 @@ export function StatusVeil({ visible }: { visible: boolean }) {
 }
 
 const styles = StyleSheet.create({
+  nested: { backgroundColor: "transparent" },
   veil: { backgroundColor: colors.surface, position: "absolute", zIndex: 1 },
   screen: {
     backgroundColor: colors.surface,
@@ -260,31 +293,44 @@ export function useFootScroll({
   };
 }
 
-/** A screen's scroll view whose content starts with the header band. */
+/**
+ * A screen's scroll view whose content starts with the header band. Once it
+ * moves, the veil keeps its greeting from passing under the status bar.
+ */
 export function BandScrollView({
   contentContainerStyle,
+  onScroll,
   refreshControl,
   style,
   ...props
 }: ScrollViewProps) {
+  const [scrolled, setScrolled] = useState(false);
   const bleed = useBandScroll();
   const foot = useFootScroll({
     contentContainerStyle: [bleed.contentContainerStyle, contentContainerStyle],
     style: [bleed.style, style],
   });
   return (
-    <ScrollView
-      scrollIndicatorInsets={foot.scrollIndicatorInsets}
-      {...props}
-      contentContainerStyle={foot.contentContainerStyle}
-      refreshControl={
-        // The pull spinner starts under the status bar, not behind it.
-        refreshControl === undefined || bleed.refreshOffset === 0
-          ? refreshControl
-          : cloneElement(refreshControl, { progressViewOffset: bleed.refreshOffset })
-      }
-      style={foot.style}
-    />
+    <>
+      <ScrollView
+        scrollIndicatorInsets={foot.scrollIndicatorInsets}
+        scrollEventThrottle={16}
+        {...props}
+        contentContainerStyle={foot.contentContainerStyle}
+        refreshControl={
+          // The pull spinner starts under the status bar, not behind it.
+          refreshControl === undefined || bleed.refreshOffset === 0
+            ? refreshControl
+            : cloneElement(refreshControl, { progressViewOffset: bleed.refreshOffset })
+        }
+        onScroll={(event) => {
+          setScrolled(event.nativeEvent.contentOffset.y > 0);
+          onScroll?.(event);
+        }}
+        style={foot.style}
+      />
+      <StatusVeil onScreen visible={scrolled} />
+    </>
   );
 }
 

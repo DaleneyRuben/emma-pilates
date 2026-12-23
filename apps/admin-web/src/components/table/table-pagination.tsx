@@ -1,3 +1,4 @@
+import { useIsNarrowViewport } from "../../shell/use-media-query";
 import { Button } from "../ui/button";
 import {
   countFormat,
@@ -6,7 +7,10 @@ import {
   type PageWindow,
 } from "./pagination";
 
-export type RangeLabel = (window: PageWindow & { shown: number }) => string;
+/** What the list says under it; nothing when it answers `undefined`. */
+export type RangeLabel = (
+  window: PageWindow & { shown: number },
+) => string | undefined;
 
 type TablePaginationProps = PageWindow & {
   onPageChange: (page: number) => void;
@@ -23,41 +27,53 @@ export function TablePagination({
   shown = 0,
   rangeLabel,
 }: TablePaginationProps) {
+  const phone = useIsNarrowViewport();
   const pages = pageCount(totalItems, pageSize);
+  const steps = [
+    { label: "Anterior", to: page - 1, off: page <= 1 },
+    { label: "Siguiente", to: page + 1, off: page >= pages },
+    // The phone draws only the step that can be taken.
+  ].filter((step) => !(phone && step.off));
+  // An empty list says so itself; only a caller's own count goes under it.
+  const range =
+    rangeLabel === undefined
+      ? totalItems === 0
+        ? undefined
+        : pageRangeLabel({ page, pageSize, totalItems })
+      : rangeLabel({ page, pageSize, totalItems, shown });
+  if (range === undefined) return null;
   return (
     <nav
       aria-label="Paginación"
-      className="flex flex-wrap items-center justify-between gap-3 tipo-secundario text-texto tabular"
+      className="flex flex-wrap items-center gap-2.5 tipo-secundario text-texto tabular"
     >
-      <p>
-        {rangeLabel === undefined
-          ? pageRangeLabel({ page, pageSize, totalItems })
-          : rangeLabel({ page, pageSize, totalItems, shown })}
+      <p className="flex min-w-0 flex-1 flex-col md:block">
+        <span>{range}</span>
+        {/* FIX-090: an empty list has no page count («Página 2 de 1»). */}
+        {totalItems === 0 || pages === 1 ? null : (
+          <span>
+            <span aria-hidden="true" className="whitespace-pre max-md:hidden">
+              {" · "}
+            </span>
+            <span>
+              página {countFormat.format(page)} de {countFormat.format(pages)}
+            </span>
+          </span>
+        )}
       </p>
-      {/* FIX-090: an empty list says so, with no page count («Página 2 de 1»). */}
-      {totalItems === 0 ? null : (
-        <div className="flex items-center gap-2">
-          <p>
-            Página {countFormat.format(page)} de {countFormat.format(pages)}
-          </p>
-          <Button
-            variant="neutral"
-            size="sm"
-            disabled={page <= 1}
-            onClick={() => onPageChange(page - 1)}
-          >
-            Anterior
-          </Button>
-          <Button
-            variant="neutral"
-            size="sm"
-            disabled={page >= pages}
-            onClick={() => onPageChange(page + 1)}
-          >
-            Siguiente
-          </Button>
-        </div>
-      )}
+      {totalItems === 0
+        ? null
+        : steps.map((step) => (
+            <Button
+              key={step.label}
+              variant="neutral"
+              size="sm"
+              disabled={step.off}
+              onClick={() => onPageChange(step.to)}
+            >
+              {step.label}
+            </Button>
+          ))}
     </nav>
   );
 }

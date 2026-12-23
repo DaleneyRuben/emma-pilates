@@ -5,7 +5,6 @@ import {
   formatTimeRange,
   Glyph,
   radii,
-  rosa,
   spacing,
   surfaces,
   Text,
@@ -17,7 +16,7 @@ import { Pressable, StyleSheet, View } from "react-native";
 
 import { placesWords } from "./session-row";
 
-/** C06's «Otras clases de hoy»: one white card, its rows divided by 100 hairlines. */
+/** C06's «Otras clases de hoy»: one block between lines, its rows divided by 100 hairlines. */
 export function RescheduleOptions({ children }: { children: ReactNode }) {
   return (
     <View style={styles.group} testID="reschedule-options">
@@ -57,7 +56,7 @@ export function RescheduleOption({
     >
       <ClassThumb classType={session.classTypeName} />
       <View style={styles.body}>
-        <Text testID="reschedule-time" tone={tone} variant="titulo-lista">
+        <Text testID="reschedule-time" tone={tone} variant="hora-lista">
           {formatStartTime(session.startsAt)}
         </Text>
         <Text tone={tone} variant="compacto-600">
@@ -80,7 +79,7 @@ const styles = StyleSheet.create({
   hairline: { backgroundColor: colors.hairline, height: 1 },
   radio: {
     alignItems: "center",
-    borderColor: rosa[500],
+    borderColor: colors.border,
     borderRadius: radii.pill,
     borderWidth: 1.5,
     height: 24,
@@ -93,8 +92,11 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: spacing.smLg,
     minHeight: 64,
-    paddingHorizontal: spacing.md,
     paddingVertical: spacing.smLg,
   },
-  rowOn: { backgroundColor: colors.primary },
+  rowOn: {
+    backgroundColor: colors.primary,
+    borderRadius: radii.chosenRow,
+    paddingHorizontal: spacing.lg,
+  },
 });

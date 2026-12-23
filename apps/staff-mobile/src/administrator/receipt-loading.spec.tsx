@@ -81,7 +81,7 @@ describe("Revisar pago while the receipt loads", () => {
 
     expect(await screen.findByTestId("receipt-frame")).toHaveStyle({ height: 320, width: "100%" });
     expect(screen.getByLabelText("Cargando: Comprobante de transferencia")).toHaveStyle({
-      backgroundColor: "#F9E7DF",
+      backgroundColor: "#EFE1DD",
     });
     expect(screen.queryByText("Cargando el comprobante…")).toBeNull();
   });

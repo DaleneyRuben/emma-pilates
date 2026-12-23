@@ -45,8 +45,8 @@ describe("Recuperar contraseña for the team", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Enviar enlace" }));
 
     expect(screen.getByTestId("wait-notice")).toHaveStyle({
-      backgroundColor: "#FFFBFB",
-      borderColor: "#E7CCBF",
+      backgroundColor: "#FFFDFA",
+      borderColor: "#DABDB8",
       borderRadius: 14,
       borderWidth: 1,
     });

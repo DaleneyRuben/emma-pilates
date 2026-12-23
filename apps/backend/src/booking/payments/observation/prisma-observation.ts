@@ -122,7 +122,7 @@ export const createPrismaObservation = (
         businessEventKey: `payment-observed:${observation.id}`,
         title: 'Revisa tu pago',
         // BG-2 (board C19): one short line.
-        message: `Tu plan ${payment.planNameSnapshot} quedó en pausa.`,
+        message: `Regulariza el pago de tu plan ${payment.planNameSnapshot} para reservar.`,
         destination: { type: 'payment', id: payment.id },
         occurredAt: input.now,
       });

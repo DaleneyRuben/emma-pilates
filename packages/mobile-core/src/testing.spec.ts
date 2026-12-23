@@ -11,7 +11,7 @@ const onScale: Tree = {
   children: ["Hola"],
   props: {
     maxFontSizeMultiplier: 1.3,
-    style: { color: "#93615D", fontFamily: "WorkSans_400Regular", fontSize: 15, lineHeight: 23 },
+    style: { color: "#93615D", fontFamily: "FiraSans_400Regular", fontSize: 15, lineHeight: 23 },
   },
   type: "Text",
 };

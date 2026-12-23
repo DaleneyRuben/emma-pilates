@@ -2,8 +2,9 @@
 // role and branches, the instructor's code, the salary section, invitations and e-mail changes. The Coordinator sees the list and
 // a read-only file, and may only change an instructor's branches and photo.
 const W = require('./00-piezas.cjs');
-const { P, S, C, RADIO, h, tx, icon, page, act, acts, linkBtn, h2, views, panel, dialog, toast, filters, pager } = W;
+const { MARCA, P, S, C, RADIO, h, tx, icon, page, act, acts, linkBtn, h2, views, panel, dialog, toast, filters, pager } = W;
 
+const PIEZA = MARCA ? require('./02-piezas-marca.cjs') : {};
 const SECTION = 'Estudio · personal';
 const A = (...n) => n.map((x) => `W-B-${x}`);
 const G = (...n) => n.map((x) => `W-G-${x}`);
@@ -22,7 +23,7 @@ const TEAM = [
 const teamRows = (o = {}) => (ctx) => P.rows((o.list || TEAM).map((m, i) => ({ initials: m[0], title: m[1], sub: `${m[2]} · ${m[5]}`, sub2: o.pendingMail && m[1] === 'Camila Rojas' ? 'Por confirmar: camila.rojas@example.com' : `${m[3]} · ${m[4]}`, [ctx.wide ? 'pill' : 'pillBelow']: [m[6], m[7] || 'outline'], sel: ctx.wide && o.sel === m[1], href: ctx.wide ? 'RW-personal-editar.dc.html' : 'RW-personal-editar-cel.dc.html' })));
 const head = (o = {}) => ({ title: 'Personal', sub: `Todo el estudio · ${o.count || 7} miembros activos`, actions: o.coord ? undefined : [act('Nuevo miembro', { icon: 'plus', kind: o.form ? 'outline' : 'solid', href: 'RW-personal-nuevo.dc.html' })] });
 const ROLES = ['Instructora', 'Asistente', 'Administradora', 'Nutricionista', 'Coordinadora'];
-const photo = (ini, o = {}) => h('div', 'display:flex;align-items:center;gap:14px', h('span', `width:64px;height:64px;border-radius:32px;background:${C.r600};color:${C.blanco};display:inline-flex;align-items:center;justify-content:center;flex:none`, tx('titulo-bloque', ini)),
+const photo = (ini, o = {}) => h('div', 'display:flex;align-items:center;gap:14px', h('span', `width:64px;height:64px;border-radius:32px;${W.INICIALES}display:inline-flex;align-items:center;justify-content:center;flex:none`, tx('titulo-bloque', ini)),
   h('div', 'display:flex;flex-direction:column;gap:4px', o.photoState ? (o.photoState.startsWith('Elige') || o.photoState.startsWith('No pudimos') ? h('span', `display:flex;gap:6px;color:${C.destructivo}`, icon('alert', 16), tx('secundario', o.photoState)) : h('span', { style: 'display:flex;gap:8px;align-items:center', role: 'status' }, h('span', `width:16px;height:16px;border-radius:8px;border:2px solid ${C.r200};border-top-color:${C.r600};box-sizing:border-box`), tx('compacto-600', o.photoState)))
     : h('div', 'display:flex;gap:10px;align-items:center', P.smallBtn('Cambiar foto', 'camera'), !o.noRemove && linkBtn('Quitar foto', { danger: true, style: 'enlace-secundario' })), tx('secundario', 'JPG, PNG o WebP, hasta 5 MB.')));
 const branches = (o = {}) => (o.branches === 'busy' ? h('div', { style: 'display:flex;flex-direction:column;gap:6px', role: 'status' }, tx('compacto-600', 'Sucursales asignadas'), tx('compacto', 'Cargando sucursales…'))
@@ -35,13 +36,20 @@ const genderPick = (on, err) => h('div', 'display:flex;flex-direction:column;gap
 const SAL = {
   asistente: { label: 'Sueldo mensual', value: 'Bs 2.800', since: 'Desde nov 2026', field: 'Nuevo sueldo mensual', fieldValue: '3.000,00', ex: 'Ej.: 2.800,00', keep: 'Noviembre y los meses anteriores se siguen pagando con Bs 2.800.', hist: [['Bs 2.800', 'desde nov 2026'], ['Bs 2.600', 'ago – oct 2026']], foot: 'Con este sueldo calculamos lo que se le debe en Sueldos › Personal. Al pagar, puedes ajustar el monto.' },
   coordinadora: { label: 'Sueldo base', value: 'Bs 3.500', since: 'Desde ago 2026', note: 'Además de la base, cada mes se suman Bs 50 u 80 por cada clienta nueva y el bono de Bs 400 si se cumple la meta de renovaciones.', change: 'Cambiar sueldo base', hist: [['Bs 3.500', 'desde ago 2026']] },
-  nutricionista: { label: 'Pago por evaluación', value: 'Bs 50', since: 'Desde ago 2026', field: 'Nuevo pago por evaluación', fieldValue: '60,00', ex: 'Ej.: 50,00', keep: 'Las evaluaciones de noviembre y de antes se siguen pagando a Bs 50.', hist: [['Bs 50 por evaluación', 'desde ago 2026']], foot: 'Su pago del mes es este monto por cada evaluación. Cuenta también cuando la clienta no vino y no avisó. Al pagar, puedes ajustar el monto.' },
+  nutricionista: { label: 'Pago por evaluación', value: 'Bs 50', since: 'Desde ago 2026', field: 'Nuevo pago por evaluación', fieldValue: '60,00', ex: 'Ej.: 50,00', keep: 'Las evaluaciones de noviembre y de antes se siguen pagando a Bs 50.', hist: [['Bs 50 por evaluación', 'desde ago 2026']], foot: 'Su pago del mes es este monto por cada evaluación. Cuenta también cuando la clienta faltó y no avisó. Al pagar, puedes ajustar el monto.' },
 };
 const salary = (k, o = {}) => { const s = SAL[k];
+  if (o.unread) return [h2('Sueldo'), P.note('alert', 'No pudimos leer su sueldo.', { danger: true })];
   return [h2('Sueldo'), o.none ? P.note('info', 'Todavía no tiene sueldo mensual. Escríbelo para que Sueldos › Personal calcule lo que se le debe.') : P.card([tx('etiqueta', s.label), tx('cifra-grande', s.value), tx('secundario', s.since)], 'display:flex;flex-direction:column;gap:4px;padding:14px'),
     s.note && tx('secundario', s.note), s.change && P.smallBtn(s.change, 'pen'),
     s.field && ((ctx) => h('div', `display:grid;grid-template-columns:${ctx.wide ? 'minmax(0,1fr) minmax(0,1fr)' : '1fr'};gap:10px`, S.field({ label: s.field, value: o.err ? '0' : s.fieldValue, placeholder: s.ex, error: o.err }), S.field({ label: 'Desde', value: 'Diciembre de 2026', right: 'down' }))),
-    s.keep && tx('secundario', s.keep), h2('Historial'), P.rows(s.hist.map(([v, d]) => ({ icon: 'money', title: v, sub: d, pad: 6 }))), s.foot && tx('secundario', s.foot)]; };
+    s.keep && !(o.none && MARCA) && tx('secundario', s.keep), !(o.none && MARCA) && h2('Historial'), !(o.none && MARCA) && P.rows(s.hist.map(([v, d]) => ({ icon: 'money', title: v, sub: d, pad: 6 }))), s.foot && tx('secundario', s.foot)]; };
+// How often an Instructora is paid (follow-ups 339 and 339a).
+const PERIODOS = ['Diario', 'Semanal', 'Quincenal', 'Mensual'];
+const DIAS = 'Diario, semanal (lunes a domingo), quincenal (1–15 y 16–fin de mes) o mensual.';
+const cobra = (label, on) => h('div', 'display:flex;flex-direction:column;gap:8px', tx('compacto-600', label), h('div', 'display:flex;flex-wrap:wrap;gap:6px', W.R(P.chips(PERIODOS, on, true), {})));
+const payPeriod = (o = {}) => [h2('Período de pago'), o.unread ? P.note('alert', 'No pudimos leer su período de pago.', { danger: true })
+  : [cobra('Cada cuánto cobra', o.on ?? 2), o.change !== false && tx('secundario', 'Hoy cobra por semana. Quincenal empieza el vie 1 ene; del lun 21 al jue 31 dic se le paga como un período corto.'), tx('secundario', `${DIAS} Se elige al crearla y empieza en mensual si no se cambia.`), o.fail && P.note('alert', 'No pudimos guardar el período de pago. Inténtalo de nuevo.', { danger: true })]];
 // The member's panel (laptop side, phone screen).
 const member = (o = {}) => { const m = o.m || TEAM[1]; const first = m[1].split(' ')[0];
   return [o.banner, h2('Datos'), photo(m[0], o),
@@ -50,24 +58,25 @@ const member = (o = {}) => { const m = o.m || TEAM[1]; const first = m[1].split(
       o.expired ? P.note('alert', 'El último enlace ya no es válido; envía uno nuevo.', { danger: true }) : P.note('info', 'El enlace vence el jue 3 dic. Si no activa su cuenta en 30 días desde el último envío o cambio, la invitación se elimina. Es distinto de los 7 días de cada enlace.'),
       o.limit && P.note('clock', 'Ya enviamos un correo a esa dirección hace poco. El enlace vigente sigue sirviendo. Podrás reenviarlo en 0:42.'), P.smallBtn('Reenviar enlace', 'mail')]
       : [S.field({ label: 'Correo electrónico', value: o.mail || m[3] }), o.pending && P.card([tx('titulo-fila', `Esperando que ${first} confirme`), tx('compacto', `Enviamos un enlace a camila.rojas@example.com. Hasta que lo abra, sigue entrando con ${m[3]}.`), tx('secundario', 'El enlace vence el sáb 28 de noviembre a las 11:40.'), o.pendingNote && P.note(o.pendingNote.startsWith('Podrás') ? 'clock' : 'check', o.pendingNote), h('div', 'display:flex;gap:10px;align-items:center;flex-wrap:wrap', P.smallBtn('Reenviar enlace', 'mail'), linkBtn('Cancelar cambio', { danger: true, style: 'enlace-secundario' }))], `display:flex;flex-direction:column;gap:8px;padding:14px;background:${C.r50}`)],
-    S.field({ label: 'Celular', value: m[4] }),
+    MARCA ? PIEZA.celular({ value: m[4].replace(/^\+591 /, '') }) : S.field({ label: 'Celular', value: m[4] }),
     h2('Rol y sucursales'), genderPick(0), rolePick(ROLES.indexOf(o.role || m[2])), branches({ role: o.role || m[2], norte: m[5].includes('Norte'), achumani: m[5].includes('Achumani'), instructor: (o.role || m[2]) === 'Instructora', ...o.br }),
-    o.code && [h2('Código de invitación'), S.field({ label: 'Código personal', value: o.codeValue || 'DANIELA', placeholder: 'Ej.: CARLA', error: o.code === true ? null : o.code, hint: o.code === true ? 'Las clientas que se registran con este código quedan como traídas por ella.' : null })],
+    MARCA && (o.role || m[2]) === 'Instructora' && !o.invite && payPeriod(o.period || { on: 1, change: false }),
+    o.code && [h2('Código de invitación'), o.code === 'unread' ? P.note('alert', 'No pudimos leer su código personal.', { danger: true }) : S.field({ label: 'Código personal', value: o.codeValue || 'DANIELA', placeholder: 'Ej.: CARLA', error: o.code === true ? null : o.code, hint: o.code === true ? 'Las clientas que se registran con este código quedan como traídas por ella.' : null })],
     o.salary && salary(o.salary, o.salaryOpts || {}),
     o.fail && P.note('alert', o.fail, { danger: true }),
     acts(act('Guardar cambios'), o.invite ? act('Cancelar invitación', { kind: 'danger' }) : act('Desactivar cuenta', { kind: 'danger', href: 'RW-personal-desactivar.dc.html' }))];
 };
 const readOnly = (o = {}) => { const m = o.m || TEAM[2];
-  return [o.photoEdit ? photo(m[0]) : h('div', 'display:flex;align-items:center;gap:14px', h('span', `width:64px;height:64px;border-radius:32px;background:${C.r600};color:${C.blanco};display:inline-flex;align-items:center;justify-content:center`, tx('titulo-bloque', m[0])), tx('titulo-bloque', m[1])),
+  return [o.photoEdit ? photo(m[0]) : h('div', 'display:flex;align-items:center;gap:14px', h('span', `width:64px;height:64px;border-radius:32px;${W.INICIALES}display:inline-flex;align-items:center;justify-content:center`, tx('titulo-bloque', m[0])), tx('titulo-bloque', m[1])),
     P.note(o.noteIcon || 'lock', o.note), S.facts([['Nombre', m[1]], ['Correo', m[3]], ['Teléfono', m[4]], ...(o.branchEdit ? [] : [['Rol', m[2]], ['Sucursales asignadas', m[5]]])]),
     o.branchEdit && [branches({ norte: true, instructor: true }), acts(act('Guardar'))]]; };
 const newMember = (o = {}) => [o.summary && P.note('alert', o.summary, { danger: true }),
   S.field({ label: 'Nombre', value: o.v ? 'Lorena Paz' : '', error: o.err && 'Escribe el nombre.' }),
   S.field({ label: 'Correo electrónico', value: o.v ? 'lorena.paz@gmail.com' : '', error: o.err && 'Escribe un correo válido.', hint: o.err ? null : 'Le enviaremos un enlace de activación a este correo. Vence en 7 días.' }),
-  S.field({ label: 'Celular', value: o.v ? '+591 70000011' : '+591', placeholder: '8 dígitos', error: o.err && 'Escribe su celular. Lo necesitamos para escribirle por WhatsApp.', hint: o.err ? null : 'La asistente lo usa para escribirle por WhatsApp.' }),
-  genderPick(o.v ? 0 : undefined, o.err && 'Elige el género.'), rolePick(o.v ? (o.admin ? 2 : 0) : -1, o.err && 'Elige un rol.'), branches({ role: o.admin ? 'Administradora' : 'Instructora', achumani: !o.noBranch, branchErr: o.noBranch && 'Elige al menos una sucursal.', ...o.br }),
+  o.paises ? PIEZA.campo(PIEZA.celular({}), PIEZA[o.paises], 'left') : (MARCA ? PIEZA.celular : S.field)({ label: 'Celular', value: MARCA ? (o.v ? '70000011' : '') : o.v ? '+591 70000011' : '+591', placeholder: '8 dígitos', error: o.err && 'Escribe su celular. Lo necesitamos para escribirle por WhatsApp.', hint: o.err ? null : 'La asistente lo usa para escribirle por WhatsApp.' }),
+  genderPick(o.v ? 0 : undefined, o.err && 'Elige el género.'), rolePick(o.v ? (o.admin ? 2 : 0) : -1, o.err && 'Elige un rol.'), branches({ role: o.admin ? 'Administradora' : 'Instructora', achumani: !o.noBranch, branchErr: o.noBranch && 'Elige al menos una sucursal.', ...o.br }), MARCA && !o.admin && (o.v || o.period) && [cobra('Período de pago', 3), tx('secundario', `Solo para instructoras. ${DIAS} Puedes cambiarlo después en su perfil.`)],
   o.fail && P.note('alert', o.fail, { danger: true }), o.wait && tx('compacto-600', o.wait), acts(act('Guardar', { kind: o.wait ? 'off' : 'solid' }))];
-const panelHead = (t, sub) => h('div', 'display:flex;align-items:center;gap:10px', h('div', 'flex:1;display:flex;flex-direction:column;gap:2px', tx('titulo-bloque', t), sub && tx('secundario', sub)), h('a', { style: `width:44px;height:44px;border-radius:22px;display:inline-flex;align-items:center;justify-content:center;color:${C.r600}`, href: 'RW-personal.dc.html', 'aria-label': 'Cerrar' }, icon('x', 20)));
+const panelHead = (t, sub) => h('div', 'display:flex;align-items:center;gap:10px', h('div', 'flex:1;display:flex;flex-direction:column;gap:2px', tx('titulo-bloque', t), sub && tx('secundario', sub)), h('a', { style: `width:44px;height:44px;border-radius:22px;display:inline-flex;align-items:center;justify-content:center;color:${W.GRIS_X}`, href: 'RW-personal.dc.html', 'aria-label': 'Cerrar' }, icon('x', MARCA ? 22 : 20)));
 const board = (id, title, o = {}) => page({ id, title: `Personal · ${title}`, section: SECTION, lot: 16, group: 'Estudio', page: 'Personal', branch: 'Todo el estudio', role: o.coord ? 'coord' : 'admin', sideW: 460, fixed: !!o.over, covers: o.covers, phoneCovers: o.phoneCovers || o.covers, phoneReplaces: o.phoneReplaces,
   head: head({ ...o, form: !!o.side && !o.coord }), top: [filters(['Todos los roles', 'Instructoras', 'Asistentes', 'Nutricionistas', 'Coordinadoras', 'Administradoras'], o.filter || 0)],
   main: o.main || [teamRows(o), pager(`Mostrando 1–${(o.list || TEAM).length} de ${(o.list || TEAM).length} miembros · página 1 de 1`)],
@@ -125,4 +134,16 @@ module.exports = [
   ...board('RW-personal-sueldo-nutricionista', 'pago por evaluación', { sel: 'Gabriela Rojas', side: member({ m: TEAM[3], salary: 'nutricionista' }) }),
   ...board('RW-personal-sueldo-sin', 'todavía sin sueldo', { sel: 'Camila Rojas', side: member({ salary: 'asistente', salaryOpts: { none: true } }), covers: A(88) }),
   ...board('RW-personal-sueldo-error', 'errores del sueldo', { sel: 'Camila Rojas', side: member({ salary: 'asistente', salaryOpts: { err: 'Escribe un monto mayor a cero, como 2.800,00.' } }), covers: A(89) }),
+  // Boards of follow-up 339 and states the code has that no board drew.
+  ...(MARCA ? [
+    ...board('RW-personal-periodo', 'instructora · cambiar cada cuánto cobra', { sel: 'Daniela Ortiz', side: member({ m: TEAM[2], code: true, period: { on: 2 } }) }),
+    ...board('RW-personal-periodo-sin-leer', 'instructora · período de pago y código sin leer', { sel: 'Daniela Ortiz', side: member({ m: TEAM[2], code: 'unread', period: { unread: true } }) }),
+    ...board('RW-personal-periodo-sin-guardar', 'instructora · período de pago sin guardar', { sel: 'Daniela Ortiz', side: member({ m: TEAM[2], code: true, period: { on: 2, fail: true } }) }),
+    ...board('RW-personal-sueldo-sin-leer', 'asistente · sueldo sin leer', { sel: 'Camila Rojas', side: member({ m: TEAM[1], salary: 'asistente', salaryOpts: { unread: true } }) }),
+    ...board('RW-personal-nuevo-periodo', 'nuevo miembro · instructora con período de pago', { side: newMember({ v: true }), sideTitle: 'Nuevo miembro' }),
+  ] : []),
+  ...(MARCA ? [
+    ...board('RW-personal-nuevo-paises', 'nuevo miembro · lista de países', { side: newMember({ v: true, paises: 'countries' }), sideTitle: 'Nuevo miembro' }),
+    ...board('RW-personal-nuevo-pais-sin-resultado', 'nuevo miembro · país que no está', { side: newMember({ v: true, paises: 'sinPais' }), sideTitle: 'Nuevo miembro' }),
+  ] : []),
 ];

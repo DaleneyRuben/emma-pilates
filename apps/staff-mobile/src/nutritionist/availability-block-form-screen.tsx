@@ -9,6 +9,7 @@ import {
   type AvailabilityBlockInputDto,
 } from "@pilates/api-contracts";
 import {
+  CardStrip,
   colors,
   FootScrollView,
   Glyph,
@@ -25,7 +26,7 @@ import { useNavigation } from "@react-navigation/native";
 import { useQueryClient } from "@tanstack/react-query";
 import { randomUUID } from "expo-crypto";
 import { useRef, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 
 import { bodyScroll, CardLabel } from "../ui/card-pieces";
 import { useStaffFetcher } from "../staff-fetcher";
@@ -194,8 +195,8 @@ export function AvailabilityBlockFormScreen({
   };
 
   const Frame = embedded ? View : Screen;
-  // Boards N07–N08: the band stays fixed, each step is a white card with its
-  // label inside, and the white footer holds «Guardar» (and «Quitar horario»).
+  // Boards N07–N08: the band and the white footer stay fixed; each step is a block
+  // of options under its label, and the first day is a closed card.
   return (
     <Frame style={embedded ? styles.panel : styles.screen}>
       {embedded ? (
@@ -211,7 +212,7 @@ export function AvailabilityBlockFormScreen({
         />
       )}
       <FootScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
-        <View style={styles.card}>
+        <View style={styles.card} testID="block-weekday">
           <CardLabel>Día</CardLabel>
           <View style={styles.weekdays}>
             {weekdayNames.map((name, index) => (
@@ -254,14 +255,9 @@ export function AvailabilityBlockFormScreen({
             {timeField("end", endsAtLocal)}
           </View>
         </View>
-        <View style={styles.card}>
+        <View style={styles.dateCard} testID="block-first-day">
           <CardLabel>{editing ? "Aplicar cambios desde" : "A partir del"}</CardLabel>
-          <ScrollView
-            contentContainerStyle={styles.dates}
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            style={styles.dateStrip}
-          >
+          <CardStrip contentContainerStyle={styles.dates}>
             {Array.from({ length: effectiveDateChoices }, (_, offset) => {
               const date = addCivilDays(today, offset);
               return (
@@ -279,7 +275,7 @@ export function AvailabilityBlockFormScreen({
                 />
               );
             })}
-          </ScrollView>
+          </CardStrip>
           <LastDayField onPress={() => setPickingLastDay(true)} value={lastDay} />
           {turnos > 0 ? (
             <View style={styles.turnos}>
@@ -367,11 +363,16 @@ export function AvailabilityBlockFormScreen({
 }
 
 const styles = StyleSheet.create({
-  card: { ...surfaces.card, gap: spacing.smLg, padding: spacing.lg },
-  dateStrip: { flexGrow: 0, marginHorizontal: -spacing.lg },
-  dates: { flexDirection: "row", gap: 6, paddingHorizontal: spacing.lg },
+  card: { ...surfaces.controls, gap: spacing.smLg },
+  // Board N07: the day picker is a closed card; its strip fades at the border (344u).
+  dateCard: {
+    ...surfaces.outlined,
+    gap: spacing.smLg,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.mdLg,
+  },
+  dates: { gap: spacing.smd },
   pills: pillRow,
-  // Beside the list: its own side room, so the date strip's bleed stays in the panel.
   panel: { flex: 1, paddingHorizontal: spacing.lg },
   panelTitle: { paddingBottom: spacing.sm, paddingTop: spacing.md },
   screen: { paddingHorizontal: spacing.lg },

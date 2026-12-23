@@ -57,6 +57,11 @@ describe("Venta con error (E-D43)", () => {
     expect(screen.getByLabelText("Cobrado en efectivo: Bs 476")).toBeOnTheScreen();
     expect(screen.getByLabelText("Vendido: vie 27 nov · 10:20")).toBeOnTheScreen();
     expect(screen.getByText("Lo que escribió")).toBeOnTheScreen();
+    // 344u: one line between the facts and her words.
+    expect(screen.getByTestId("sale-mistake-reason")).toHaveStyle({
+      borderTopWidth: 0,
+      marginTop: -10,
+    });
     expect(screen.getByText(mistakeReport.report.reason)).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: /Anular/ })).toBeNull();
   });

@@ -88,9 +88,37 @@ export class FreezeWithdrawalDto {
   state!: 'withdrawn';
 }
 
+export class FreezeCancelledBookingDto {
+  @ApiProperty({ format: 'uuid' })
+  bookingId!: string;
+
+  @ApiProperty({ format: 'date-time' })
+  startsAt!: string;
+
+  @ApiProperty()
+  classTypeName!: string;
+
+  @ApiProperty()
+  branchName!: string;
+}
+
 export class FreezeReviewDto {
   @ApiProperty({ format: 'uuid' })
   id!: string;
+
+  @ApiPropertyOptional({
+    enum: ['freeze', 'health'],
+    description:
+      'health: a pause the studio granted for her health, already decided; its id opens the health pause (1.7.0)',
+  })
+  kind?: 'freeze' | 'health';
+
+  @ApiPropertyOptional({
+    format: 'uuid',
+    description:
+      'Only with kind health: whose file has the pause, to open its detail (1.7.0)',
+  })
+  clientId?: string;
 
   @ApiProperty()
   clientName!: string;
@@ -138,6 +166,28 @@ export class FreezeReviewDto {
       "The plan's end once this Freeze is approved; null when it was refused or withdrawn",
   })
   planEndsOnAfter?: string | null;
+
+  @ApiPropertyOptional({
+    format: 'date',
+    description:
+      'The start of her next plan, or of a sale still to confirm, before this Freeze. Absent when nothing comes after the plan or nothing moves (1.7.0)',
+  })
+  nextPlanStartsOn?: string;
+
+  @ApiPropertyOptional({
+    format: 'date',
+    description:
+      'That start once this Freeze is approved. Travels with nextPlanStartsOn (1.7.0)',
+  })
+  nextPlanStartsOnAfter?: string;
+
+  @ApiPropertyOptional({
+    type: () => FreezeCancelledBookingDto,
+    isArray: true,
+    description:
+      'Every booking the approval cancels, on the paused days or in the next plan before its new start, soonest first; each class comes back to her plan. Only while the request is to decide; empty when it cancels none (1.7.0)',
+  })
+  cancelledBookings?: FreezeCancelledBookingDto[];
 
   @ApiPropertyOptional({ type: String, format: 'date-time', nullable: true })
   decidedAt?: string | null;

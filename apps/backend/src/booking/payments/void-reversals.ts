@@ -59,7 +59,7 @@ const audit = (
   });
 
 // The founder place this sale granted becomes free again; one granted by an
-// earlier sale stays. When another real sale of hers remains (a sale
+// earlier sale stays. When another real Plan of hers remains (a sale
 // recorded twice), the place now names that sale (owner decision 3).
 const releaseFounderPlace = async (
   transaction: Transaction,
@@ -189,7 +189,11 @@ export const reverseWhatTheSaleGranted = async (
   context: VoidContext,
 ): Promise<void> => {
   const other = await otherRealSale(transaction, context);
-  await releaseFounderPlace(transaction, context, other);
+  await releaseFounderPlace(
+    transaction,
+    context,
+    await otherRealSale(transaction, context, 'founder'),
+  );
   await reverseRewards(
     transaction,
     context,

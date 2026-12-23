@@ -49,6 +49,7 @@ export function TrainerNextClass({
           testID: `agenda-session-${session.sessionId}`,
         }}
         title={`${startTime(session.startsAt, session.endsAt)} · ${session.classTypeName}`}
+        titleIsHour
       />
     </View>
   );

@@ -33,20 +33,25 @@ describe("Nutritionist agenda: next appointment", () => {
     );
 
     const hero = within(await screen.findByTestId("next-appointment"));
-    expect(screen.getByTestId("next-appointment")).toHaveStyle({ backgroundColor: "#93615D" });
-    // Redesign E-N01: the white side drawing on the main card.
+    expect(screen.getByTestId("next-appointment")).toHaveStyle({ backgroundColor: "#DABDB8" });
+    // Redesign E-N01: the cacao side drawing on the main card.
     expect(
       hero.getByTestId("next-appointment-figure", { includeHiddenElements: true }),
-    ).toBeOnTheScreen();
+    ).toHaveStyle({ tintColor: "#6A4643" });
     expect(hero.getByText("Próxima cita")).toBeOnTheScreen();
-    expect(hero.getByText("Mañana · 09:45")).toHaveStyle({ color: "#FFFBFB" });
-    expect(hero.getByText("VÁ")).toBeOnTheScreen();
+    expect(hero.getByText("Mañana · 09:45")).toHaveStyle({ color: "#6A4643" });
+    // 1.7.0 E-N01: the initials in cacao on a #EFE1DD disc.
+    expect(hero.getByText("VÁ")).toHaveStyle({ color: "#6A4643" });
+    expect(hero.getByTestId("next-appointment-initials")).toHaveStyle({
+      backgroundColor: "#EFE1DD",
+    });
     expect(hero.getByText("Valeria Áñez")).toBeOnTheScreen();
     // §5: she sees no payment word; 2.5: no cancel.
     expect(hero.getByText("Primera evaluación · 45 min")).toBeOnTheScreen();
     expect(hero.queryByText("Cancelar evaluación")).toBeNull();
 
-    await fireEvent.press(hero.getByRole("button", { name: "Escribirle por WhatsApp" }));
+    // 344p #3: the action sits under the rose card.
+    await fireEvent.press(screen.getByRole("button", { name: "Escribirle por WhatsApp" }));
     expect(Linking.openURL).toHaveBeenCalledWith("https://wa.me/59170011001");
   });
 

@@ -81,12 +81,14 @@ describe("AW21 and AW22 plan extras and the Plan after a Guest Pass", () => {
     await user.click(
       await screen.findByRole("button", { name: "Lucía Fernández" }),
     );
-    const panel = await screen.findByRole("dialog", {
+    const panel = await screen.findByRole("region", {
       name: "Lucía Fernández",
     });
 
-    expect(await within(panel).findByText("5 de 8 + 1")).toBeInTheDocument();
-    expect(within(panel).getByText("Plan siguiente")).toBeInTheDocument();
+    expect(
+      await within(panel).findByRole("img", { name: "5 de 8 + 1" }),
+    ).toBeVisible();
+    expect(within(panel).getByText("Próximo plan")).toBeInTheDocument();
     expect(
       within(panel).getByText("12 clases · empieza el jue 1 oct"),
     ).toBeInTheDocument();

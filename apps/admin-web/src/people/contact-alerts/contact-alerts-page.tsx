@@ -1,22 +1,19 @@
 import type { ContactAlertItemDto } from "@pilates/api-contracts";
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import type { ColumnDef } from "@tanstack/react-table";
+import { useState, type ReactNode } from "react";
 import { PageHeader } from "../../components/page/page-header";
 import { PageNotice } from "../../components/page/page-notice";
 import {
   LoadingNotice,
   QueryFailure,
 } from "../../components/page/query-failure";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "../../components/ui/table";
+import { DataTable } from "../../components/table/data-table";
+import type { RowCard } from "../../components/table/list-row";
 import { ClientPhoto } from "../../components/client-photo";
 import { EmptyState } from "../../components/ui/empty-state";
+import { NeutralNotice } from "../../components/ui/neutral-notice";
+import { useIsNarrowViewport } from "../../shell/use-media-query";
 import { InlineError } from "../../components/ui/inline-error";
 import { ContactAlertActions } from "./contact-alert-actions";
 import {
@@ -30,77 +27,48 @@ import { ClientPhone } from "../clients/client-phone";
 function EmptyList() {
   return (
     <EmptyState title="Nadie para contactar por ahora.">
-      Aquí aparecen las clientas nuevas que dejan de reservar o toman pocas
-      clases en sus primeros 90 días.
+      <span data-titled="">
+        Aquí aparecen las clientas nuevas que dejan de reservar o toman pocas
+        clases en sus primeros 90 días.
+      </span>
     </EmptyState>
   );
 }
 
-function ClientCell({
-  name,
-  photo,
-}: {
-  name: string;
-  photo: ContactAlertItemDto["photo"];
-}) {
-  return (
-    <span className="flex items-center gap-2.5">
-      <ClientPhoto name={name} photo={photo} />
-      <span className="tipo-titulo-fila text-texto">{name}</span>
-    </span>
-  );
-}
+/** The rows are drawn by `alertCard` at every width (345). */
+const alertColumns: ColumnDef<ContactAlertItemDto>[] = [
+  { accessorKey: "name", header: "Clienta" },
+];
 
-function AlertRow({
-  item,
-  onMarked,
-  onFailed,
-}: {
-  item: ContactAlertItemDto;
-  onMarked: (name: string) => void;
-  onFailed: (name: string) => void;
-}) {
-  return (
-    <TableRow>
-      <TableCell data-label="Clienta">
-        <ClientCell name={item.name} photo={item.photo} />
-      </TableCell>
-      <TableCell data-label="Teléfono">
-        <ClientPhone phone={item.phone} tone="text-texto" />
-      </TableCell>
-      <TableCell data-label="Motivo">
-        <span className="flex flex-col tipo-secundario text-texto">
-          {item.reasons.map((reason) => (
-            <span key={reason}>{contactAlertReasons[reason]}</span>
-          ))}
-        </span>
-      </TableCell>
-      <TableCell data-label="Empezó el">
-        <span className="text-texto tabular">
-          {startedOnLabel(item.startedOn)}
-        </span>
-      </TableCell>
-      <TableCell className="md:text-right max-md:before:content-none">
-        <ContactAlertActions
-          item={item}
-          onMarked={onMarked}
-          onFailed={onFailed}
-        />
-      </TableCell>
-    </TableRow>
-  );
-}
+const alertCard = (
+  item: ContactAlertItemDto,
+  narrow: boolean,
+  actions: ReactNode,
+): RowCard => ({
+  avatar: <ClientPhoto name={item.name} photo={item.photo} size={40} />,
+  title: item.name,
+  lines: [
+    ...item.reasons.map((reason, index) =>
+      index === item.reasons.length - 1
+        ? `${contactAlertReasons[reason]} · empezó el ${startedOnLabel(item.startedOn)}`
+        : contactAlertReasons[reason],
+    ),
+    <ClientPhone key="phone" phone={item.phone} />,
+  ],
+  ...(narrow ? { foot: actions } : { aside: actions }),
+});
 
 type Notice =
   { kind: "success"; name: string } | { kind: "error"; name: string };
 
 export function ContactAlertsPage() {
   const query = useQuery(contactAlertListQueryOptions());
+  const narrow = useIsNarrowViewport();
   const [notice, setNotice] = useState<Notice | null>(null);
   const items = query.data?.items ?? [];
 
   return (
-    <article className="flex flex-col gap-5">
+    <article className="flex flex-col gap-3 md:gap-5">
       <PageHeader
         title="Para contactar"
         subtitle={
@@ -109,28 +77,9 @@ export function ContactAlertsPage() {
             : `${clientas(query.data.totalItems)} · seguimiento de sus primeros 90 días`
         }
       />
-      {/* Rosa Emma (RW-clientas-contactar): the page's one Rosa profundo
-          block, the count in Lora over how to work the list. */}
-      <section className="flex flex-col gap-2 rounded-hero bg-destacado px-5 py-4 text-sobre-primario shadow-destacado">
-        {query.data === undefined ? null : (
-          <p className="flex items-center gap-3">
-            <span className="tipo-cifra-grande tabular">
-              {query.data.totalItems}
-            </span>
-            <span className="tipo-destacado">
-              {query.data.totalItems === 1
-                ? "clienta para contactar"
-                : "clientas para contactar"}
-              <br />
-              en sus primeros 90 días
-            </span>
-          </p>
-        )}
-        <p className="tipo-cuerpo">
-          Escríbeles por WhatsApp y márcalas como contactadas. Salen solas de la
-          lista cuando reservan una clase.
-        </p>
-      </section>
+      <NeutralNotice icon="info" still>
+        Salen solas de la lista cuando reservan una clase.
+      </NeutralNotice>
       {notice?.kind === "success" ? (
         <PageNotice>{`Marcaste a ${notice.name} como contactada.`}</PageNotice>
       ) : null}
@@ -150,27 +99,23 @@ export function ContactAlertsPage() {
       ) : items.length === 0 ? (
         <EmptyList />
       ) : (
-        <Table>
-          <TableHeader>
-            <TableRow className="hover:bg-transparent">
-              <TableHead>Clienta</TableHead>
-              <TableHead>Teléfono</TableHead>
-              <TableHead>Motivo</TableHead>
-              <TableHead>Empezó el</TableHead>
-              <TableHead />
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {items.map((item) => (
-              <AlertRow
-                key={item.clientId}
+        <DataTable
+          columns={alertColumns}
+          rows={items}
+          rowId={(item) => item.clientId}
+          asRows
+          card={(item) =>
+            alertCard(
+              item,
+              narrow,
+              <ContactAlertActions
                 item={item}
                 onMarked={(name) => setNotice({ kind: "success", name })}
                 onFailed={(name) => setNotice({ kind: "error", name })}
-              />
-            ))}
-          </TableBody>
-        </Table>
+              />,
+            )
+          }
+        />
       )}
     </article>
   );

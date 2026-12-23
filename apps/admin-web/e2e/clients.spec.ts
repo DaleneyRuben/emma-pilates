@@ -13,7 +13,7 @@ test("refuses to close a Client with a transfer in review, then closes another",
   await expect(page.getByText("Mostrando 6 de 6 clientas")).toBeVisible();
 
   await page.getByRole("button", { name: "Sofía Guzmán" }).click();
-  const sofia = page.getByRole("dialog", { name: "Sofía Guzmán" });
+  const sofia = page.getByRole("region", { name: "Sofía Guzmán" });
   await sofia.getByRole("button", { name: "Cerrar cuenta" }).click();
   const refused = page.getByRole("alertdialog", {
     name: "¿Cerrar la cuenta de Sofía Guzmán?",
@@ -29,37 +29,31 @@ test("refuses to close a Client with a transfer in review, then closes another",
   await expect(
     refused.getByRole("button", { name: "Cerrar cuenta" }),
   ).toHaveCount(0);
-  await refused.getByRole("button", { name: "Volver" }).click();
+  await refused.getByRole("button", { name: "Cerrar" }).click();
   await expect(refused).toHaveCount(0);
   await page.keyboard.press("Escape");
   await expect(sofia).toHaveCount(0);
 
   await page.getByRole("button", { name: "Lucía Fernández" }).click();
-  const lucia = page.getByRole("dialog", { name: "Lucía Fernández" });
+  const lucia = page.getByRole("region", { name: "Lucía Fernández" });
   // UX-018: a panel with no field opens on its heading.
   await expect(
     lucia.getByRole("heading", { name: "Lucía Fernández" }),
   ).toBeFocused();
-  await expect(lucia.getByText("5 de 8")).toBeVisible();
+  await expect(lucia.getByRole("img", { name: "5 de 8" })).toBeVisible();
   await lucia.getByRole("button", { name: "Cerrar cuenta" }).click();
   const dialog = page.getByRole("alertdialog", {
     name: "¿Cerrar la cuenta de Lucía Fernández?",
   });
-  await expect(
-    dialog.getByText(
-      "Su plan Paquete de 8 clases termina hoy, sin reembolso; pierde las 5 clases que le quedan.",
-    ),
-  ).toBeVisible();
-  await expect(
-    dialog.getByText(
-      "Se cierra su sesión en todos sus dispositivos y su correo queda libre.",
-    ),
-  ).toBeVisible();
-  await expect(
-    dialog.getByText(
-      "Se borran su nombre, correo, teléfono y foto. Sus pagos y clases se conservan sin sus datos, para la contabilidad del estudio.",
-    ),
-  ).toBeVisible();
+  await expect(dialog).toContainText(
+    "Su plan Paquete de 8 clases termina hoy, sin reembolso; pierde las 5 clases que le quedan.",
+  );
+  await expect(dialog).toContainText(
+    "Se cierra su sesión en todos sus dispositivos y su correo queda libre.",
+  );
+  await expect(dialog).toContainText(
+    "Se borran su nombre, correo, teléfono y foto. Sus pagos y clases se conservan sin sus datos, para la contabilidad del estudio.",
+  );
   await dialog.getByRole("button", { name: "Cerrar cuenta" }).click();
 
   await expect(
@@ -88,7 +82,7 @@ test("resends a pending Client's activation link and shows the recipient wait", 
   await signIn(page, "/clientas");
 
   await page.getByRole("button", { name: "Daniela Rojas" }).click();
-  const panel = page.getByRole("dialog", { name: "Daniela Rojas" });
+  const panel = page.getByRole("region", { name: "Daniela Rojas" });
   await expect(panel.getByText("Pendiente de activación")).toBeVisible();
   await expect(panel.getByText(/^El enlace vence el /)).toBeVisible();
 
@@ -101,7 +95,7 @@ test("resends a pending Client's activation link and shows the recipient wait", 
     ),
   ).toBeVisible();
   await expect(
-    panel.getByText(/^Podrás reenviarlo en \d+:\d{2}\.$/),
+    panel.getByText(/Podrás reenviarlo en \d+:\d{2}\.$/),
   ).toBeVisible();
   await expect(resend).toBeDisabled();
 });
@@ -120,7 +114,9 @@ for (const width of [1440, 420]) {
     await signIn(page, "/clientas");
 
     await page.getByRole("button", { name: `Rebote ${width}` }).click();
-    const panel = page.getByRole("dialog", { name: `Rebote ${width}` });
+    const panel = page.getByRole(width === 420 ? "dialog" : "region", {
+      name: `Rebote ${width}`,
+    });
     await expect(panel.getByText("El correo rebotó")).toBeVisible();
     await expect(
       panel.getByText(

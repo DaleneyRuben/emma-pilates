@@ -69,9 +69,17 @@ describe('notification catalog (ADR-0070)', () => {
   });
 
   it.each(
-    [...audible, ...silent].filter((type) => !privateTypes.includes(type)),
+    [...audible, ...silent].filter(
+      (type) => !privateTypes.includes(type) && type !== 'freeze_approved',
+    ),
   )('shows the inbox text of %s', (type) => {
     expect(presentNotification(type).lockScreen).toBe('entry');
+  });
+
+  it('shows the first sentence of an approved Freeze', () => {
+    expect(presentNotification('freeze_approved').lockScreen).toBe(
+      'entry_first_sentence',
+    );
   });
 
   it('delivers an uncatalogued type silently with generic copy', () => {
@@ -84,10 +92,18 @@ describe('notification catalog (ADR-0070)', () => {
     });
   });
 
+  it('names a refused freeze as the pause of her plan', () => {
+    expect(presentNotification('freeze_refused').lockScreen).toEqual({
+      title: 'Pausa de tu plan',
+      body: 'Revisa tu plan en la app.',
+    });
+  });
+
   it('never puts names, reasons, or amounts in generic copy', () => {
     for (const type of privateTypes) {
       const { lockScreen } = presentNotification(type);
-      if (lockScreen === 'entry') throw new Error(`${type} shows its entry`);
+      if (typeof lockScreen === 'string')
+        throw new Error(`${type} shows its entry`);
       expect(`${lockScreen.title} ${lockScreen.body}`).not.toMatch(
         /\d|Bs|evaluaci/i,
       );

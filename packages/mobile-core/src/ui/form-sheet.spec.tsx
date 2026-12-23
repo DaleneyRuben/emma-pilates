@@ -4,7 +4,6 @@ import { Dimensions } from "react-native";
 import { FormSheet, swipeClosesSheet } from "./form-sheet";
 import { SheetHeading } from "./sheet-header";
 import { Text } from "./text";
-import { rosa } from "./tokens";
 
 const hidden = { includeHiddenElements: true };
 
@@ -37,7 +36,7 @@ describe("FormSheet", () => {
       paddingTop: 12,
     });
     expect(within(sheet).getByTestId("sheet-grabber")).toHaveStyle({
-      backgroundColor: rosa[300],
+      backgroundColor: "#D8C9BB",
       borderRadius: 3,
       height: 5,
       width: 36,

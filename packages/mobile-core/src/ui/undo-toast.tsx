@@ -2,6 +2,7 @@ import { useEffect, useEffectEvent } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { Glyph, type GlyphName } from "./glyph";
+import { NoticeLayer } from "./notice-layer";
 import { useNoticeBottom } from "./screen";
 import { Text } from "./text";
 import { colors, radii, shadows, spacing } from "./tokens";
@@ -51,47 +52,49 @@ export function UndoToast({
 
   const pill = actionLook === "pill";
   return (
-    <View
-      accessibilityLiveRegion="polite"
-      accessibilityRole="alert"
-      style={[styles.toast, withAction && styles.withAction, { bottom }]}
-      testID="undo-toast"
-    >
-      <Glyph
-        color={colors.onEmphasis}
-        name={icon}
-        size={withAction ? 20 : 18}
-        strokeWidth={withAction ? 1.8 : 1.7}
-      />
-      <Text
-        style={styles.title}
-        tone="onDark"
-        variant={withAction ? "titulo-fila" : "compacto-600"}
+    <NoticeLayer>
+      <View
+        accessibilityLiveRegion="polite"
+        accessibilityRole="alert"
+        style={[styles.toast, withAction && styles.withAction, { bottom }]}
+        testID="undo-toast"
       >
-        {title}
-      </Text>
-      <Pressable
-        accessibilityLabel={actionLabel}
-        accessibilityRole="button"
-        hitSlop={pill ? undefined : spacing.sm}
-        onPress={onAction}
-        style={pill ? styles.pill : withAction ? styles.link : undefined}
-      >
-        <Text tone={pill ? "ink" : "onDark"} variant={pill ? "compacto-600" : "enlace"}>
-          {actionLabel}
-        </Text>
-      </Pressable>
-      {withAction ? (
-        <Pressable
-          accessibilityLabel="Cerrar aviso"
-          accessibilityRole="button"
-          onPress={onExpire}
-          style={styles.close}
+        <Glyph
+          color={colors.white}
+          name={icon}
+          size={withAction ? 20 : 18}
+          strokeWidth={withAction ? 1.8 : 1.7}
+        />
+        <Text
+          style={styles.title}
+          tone="onDark"
+          variant={withAction ? "titulo-fila" : "compacto-600"}
         >
-          <Glyph color={colors.onEmphasis} name="cross" size={16} strokeWidth={1.7} />
+          {title}
+        </Text>
+        <Pressable
+          accessibilityLabel={actionLabel}
+          accessibilityRole="button"
+          hitSlop={pill ? undefined : spacing.sm}
+          onPress={onAction}
+          style={pill ? styles.pill : withAction ? styles.link : undefined}
+        >
+          <Text tone={pill ? "ink" : "onDark"} variant={pill ? "compacto-600" : "enlace"}>
+            {actionLabel}
+          </Text>
         </Pressable>
-      ) : null}
-    </View>
+        {withAction ? (
+          <Pressable
+            accessibilityLabel="Cerrar aviso"
+            accessibilityRole="button"
+            onPress={onExpire}
+            style={styles.close}
+          >
+            <Glyph color={colors.white} name="cross" size={16} strokeWidth={1.7} />
+          </Pressable>
+        ) : null}
+      </View>
+    </NoticeLayer>
   );
 }
 
@@ -122,7 +125,7 @@ const styles = StyleSheet.create({
   toast: {
     ...shadows.hero,
     alignItems: "center",
-    backgroundColor: colors.emphasis,
+    backgroundColor: colors.primary,
     borderRadius: radii.button,
     flexDirection: "row",
     gap: spacing.smLg,

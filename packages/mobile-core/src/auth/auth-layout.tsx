@@ -160,7 +160,7 @@ export function AuthenticationScreen({
           {teamAccess && topBar !== undefined ? <TeamAccessBadge start /> : null}
           {outcomeInCard ? <OutcomeDisc {...badge} surface="result" /> : null}
           {/* Audit (C01c, C20b, kit `resultado`): the client outcome is a
-              left-aligned card, the disc first; under a titled bar its title
+              left-aligned block, the disc first; under a titled bar its title
               follows in titulo-bloque. */}
           {outcomeOnBand || outcomeOnScreen ? <OutcomeDisc {...badge} surface="result" /> : null}
           {outcomeOnScreen ? <Text variant="titulo-bloque">{title}</Text> : null}
@@ -222,20 +222,18 @@ const styles = StyleSheet.create({
     ...surfaces.card,
     gap: spacing.mdLg,
     marginTop: spacing.xs,
-    padding: spacing.xlSm,
+    paddingVertical: spacing.xlSm,
   },
   panelOutcome: {
     alignItems: "center",
     gap: spacing.md,
-    paddingHorizontal: spacing.xlSm,
     paddingVertical: spacing.xxl - spacing.xs,
   },
-  // Kit `resultado` (C01c, C20b): left-aligned, 18/18/20, gap 10.
+  // Kit `resultado` (C01c, C20b): left-aligned between lines (344u), 18 over and 20 under, gap 10.
   panelResult: {
     alignItems: "flex-start",
     gap: spacing.smLg,
     paddingBottom: spacing.xlSm,
-    paddingHorizontal: spacing.lgXl,
     paddingTop: spacing.lgXl,
   },
   screen: {

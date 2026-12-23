@@ -4,22 +4,22 @@ import {
   illustrationAspect,
   illustrations,
   PlanRing,
-  radii,
   SectionTitle,
-  shadows,
   spacing,
   StatePill,
   surfaces,
   Text,
+  figureOnRose,
 } from "@pilates/mobile-core";
 import { Fragment } from "react";
 import { Image, StyleSheet, View } from "react-native";
 
 import { formatCivilDate } from "../home/home-format";
 import { planClasses } from "../home/plan-classes";
+import { pausedPlanLabel } from "./pause-copy";
 
 // FIX-089: the state in words, «Por vencer» included (Rosa Emma C12n:
-// `pastilla`, white on the hero). Round 2 C12b/C12t: an ended plan has no tag,
+// a plain label on the rose card). Round 2 C12b/C12t: an ended plan has no tag,
 // since «Venció el …» or «Compra anulada el …» already says it.
 const statusLabels = {
   active: "Activo",
@@ -42,12 +42,15 @@ function extraOrigin(line: string | null | undefined): string | null {
  * «Comprar un plan» is then the screen's solid block.
  */
 export function SubscriptionHero({
+  held = false,
   paused = false,
   status,
   subscription,
   voidedOn,
 }: {
   /** Follow-up 331 (C3): an observed payment holds the Plan. */
+  held?: boolean;
+  /** Follow-up 347, rule 46: a pause of either kind runs today (C12e, C12z). */
   paused?: boolean;
   status: keyof typeof statusLabels | "expired";
   subscription: ClientSubscriptionSummaryDto;
@@ -86,7 +89,7 @@ export function SubscriptionHero({
       </View>
     );
   }
-  // Redesign C12: the main card, the ring on a white disc, the white plank on the right.
+  // Redesign C12: the main card, the cacao ring with no disc, the plank on the right.
   return (
     <View style={styles.hero} testID="subscription-hero">
       <Image
@@ -97,26 +100,23 @@ export function SubscriptionHero({
         style={styles.figure}
       />
       <View style={styles.between}>
-        <Text style={styles.name} tone="onDark" variant="titulo-seccion">
+        <Text style={styles.name} tone="onRose" variant="titulo-seccion">
           {name}
         </Text>
-        {paused ? (
-          <StatePill tone="soft">En pausa</StatePill>
-        ) : (
-          <View style={styles.pill}>
-            <Text variant="pastilla">{statusLabels[status]}</Text>
-          </View>
+        {/* C12s: beside a long name no label fits, and the card below says it. */}
+        {held ? null : (
+          <StatePill tone="onRose">{paused ? pausedPlanLabel : statusLabels[status]}</StatePill>
         )}
       </View>
       <View style={[styles.count, styles.countOnHero]} testID="subscription-hero-count">
-        <View style={styles.ringDisc}>
-          <PlanRing left={left} of={of} />
+        <View style={styles.ringSpace}>
+          <PlanRing left={left} of={of} onRose />
         </View>
         <View style={styles.countText}>
-          <Text tone="onDark" variant="titulo-fila">
+          <Text tone="onRose" variant="titulo-fila">
             {label}
           </Text>
-          <Text tone="onDark" variant="compacto">
+          <Text tone="onRose" variant="compacto">
             {detail}
           </Text>
         </View>
@@ -125,7 +125,7 @@ export function SubscriptionHero({
   );
 }
 
-/** A white card of label and value rows, such as C12's «Detalles». */
+/** Label and value rows between lines, such as C12's «Detalles». */
 export function DetailRows({
   rows,
   title,
@@ -172,21 +172,21 @@ const styles = StyleSheet.create({
   countOnHero: { paddingRight: FIGURE_WIDTH - FIGURE_OVERHANG - spacing.xlSm },
   countText: { flex: 1, gap: 3 },
   ended: {
-    ...surfaces.card,
+    ...surfaces.outlined,
     gap: spacing.md,
     paddingHorizontal: spacing.lgXl,
     paddingVertical: spacing.lg,
   },
   figure: {
     height: FIGURE_WIDTH / illustrationAspect.plank,
-    opacity: 0.9,
+    ...figureOnRose,
     position: "absolute",
     right: -FIGURE_OVERHANG,
     top: 62,
     width: FIGURE_WIDTH,
   },
   group: { ...surfaces.card, overflow: "hidden" },
-  hairline: { backgroundColor: colors.hairline, height: 1, marginHorizontal: spacing.mdLg },
+  hairline: { backgroundColor: colors.hairline, height: 1 },
   hero: {
     ...surfaces.emphasis,
     gap: spacing.md,
@@ -194,18 +194,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xlSm,
     paddingVertical: spacing.lgXl,
   },
-  pill: {
-    backgroundColor: colors.card,
-    borderRadius: radii.control,
-    height: 24,
-    justifyContent: "center",
-    paddingHorizontal: spacing.sm,
-  },
-  ringDisc: {
-    ...shadows.disc,
+  ringSpace: {
     alignItems: "center",
-    backgroundColor: colors.card,
-    borderRadius: 42,
     height: 84,
     justifyContent: "center",
     width: 84,
@@ -214,13 +204,12 @@ const styles = StyleSheet.create({
   // so a date («jue 10 dic») is never squeezed out of its month on Android.
   label: { flexShrink: 0 },
   name: { flexShrink: 1 },
-  // Redesign kit `facts`: key in compacto, value in compacto-600, 12 by 14.
+  // Redesign kit `facts`: key in compacto, value in compacto-600, flush with the lines (344s).
   row: {
     alignItems: "baseline",
     flexDirection: "row",
     gap: spacing.md,
     justifyContent: "space-between",
-    paddingHorizontal: spacing.mdLg,
     paddingVertical: spacing.md,
   },
   value: { flex: 1, textAlign: "right" },

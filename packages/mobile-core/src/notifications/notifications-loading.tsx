@@ -42,5 +42,5 @@ const styles = StyleSheet.create({
   area: { flex: 1, marginTop: spacing.smd },
   group: { gap: spacing.smLg },
   later: { marginTop: spacing.xs },
-  row: { padding: spacing.mdLg },
+  row: { paddingVertical: spacing.mdLg },
 });

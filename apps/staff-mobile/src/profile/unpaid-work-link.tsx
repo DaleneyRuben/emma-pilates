@@ -24,7 +24,7 @@ export function UnpaidWorkLinks({ lines, onPress }: { lines: UnpaidLine[]; onPre
           <Text numberOfLines={1} style={styles.text} variant="compacto-600">
             {line.text}
           </Text>
-          <Chevron size={16} strokeWidth={1.7} />
+          <Chevron flush size={16} strokeWidth={1.7} />
         </Pressable>
       ))}
     </View>

@@ -1,8 +1,8 @@
 import type { AdminPromotionContactDto } from "@pilates/api-contracts";
 import { useState } from "react";
-import { Button } from "../../../components/ui/button";
 import { ConfirmDialog } from "../../../components/ui/confirm-dialog";
 import { InlineError } from "../../../components/ui/inline-error";
+import { TextLink } from "../../../components/ui/text-link";
 import { useWithdrawPromotionContact } from "./closed-account-queries";
 
 // BE-022: a «stop» request erases a former Client's contact for good
@@ -33,9 +33,8 @@ export function WithdrawContactAction({
 
   return (
     <>
-      <Button
-        variant="link"
-        size="sm"
+      <TextLink
+        danger
         aria-label={`Dejar de enviar a ${contact.name}`}
         onClick={() => {
           setFailed(false);
@@ -43,7 +42,7 @@ export function WithdrawContactAction({
         }}
       >
         Dejar de enviar
-      </Button>
+      </TextLink>
       <ConfirmDialog
         open={open}
         onOpenChange={setOpen}
@@ -52,12 +51,9 @@ export function WithdrawContactAction({
         busy={withdraw.isPending}
         onConfirm={() => void confirm()}
       >
-        <p className="text-texto">
+        <p>
           Borramos su nombre, correo y teléfono de esta lista. Usa esto cuando
-          la persona te pida que paremos.
-        </p>
-        <p className="tipo-titulo-fila text-texto">
-          Esta acción no se puede deshacer.
+          la persona te pida que paremos. Esta acción no se puede deshacer.
         </p>
         {failed ? (
           <InlineError>

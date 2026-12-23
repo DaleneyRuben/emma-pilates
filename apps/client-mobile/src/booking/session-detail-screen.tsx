@@ -1,5 +1,6 @@
 import {
   getGetCurrentClientSubscriptionQueryKey,
+  getGetSessionQueryKey,
   getListUpcomingBookingsQueryKey,
   useGetCurrentClientSubscription,
   useGetSession,
@@ -16,6 +17,7 @@ import {
   spacing,
   surfaces,
   Text,
+  useLoadFailed,
   useStudioRules,
   useWideScreen,
   FootScrollView,
@@ -27,6 +29,7 @@ import { StyleSheet, View } from "react-native";
 
 import { useBackLabel } from "../ui/back-label";
 import { useClientFetcher } from "../client-fetcher";
+import { useRetryCachedHome } from "../home/retry-cached-home";
 import { usePaymentStanding } from "../payments/payment-standing";
 import { useResendReceipt } from "../payments/use-resend-receipt";
 import { awaitsReceipt } from "../subscription/pause-copy";
@@ -70,6 +73,12 @@ export function SessionDetailScreen({
     fetcher,
     query: { refetchOnMount: "always" },
   });
+  // Offline the class already saved stays, as in Mis reservas; without the
+  // error's «Reintentar» it asks again until the server answers.
+  const loadFailed = useLoadFailed(session);
+  useRetryCachedHome(session.isError && !loadFailed, [
+    getGetSessionQueryKey(route.params.sessionId),
+  ]);
   const studioRules = useStudioRules(fetcher);
   // AFT-017a: asked for once, until she closes or answers the late sheet.
   const [lateAsked, setLateAsked] = useState(route.params.lateCancel === true);
@@ -125,7 +134,7 @@ export function SessionDetailScreen({
     />
   );
 
-  if (session.isPending) {
+  if (session.isPending && !loadFailed) {
     return (
       <Screen {...screenProps}>
         {header}
@@ -134,7 +143,7 @@ export function SessionDetailScreen({
     );
   }
 
-  if (session.isError || session.data.status !== 200) {
+  if (loadFailed || session.data?.status !== 200) {
     return (
       <Screen {...screenProps}>
         {header}
@@ -219,6 +228,7 @@ export function SessionDetailScreen({
       >
         <SessionHero detail={detail} showDay={!inPanel} waitlisted={waitlisted} />
         <SessionFacts
+          aboveCard={firstBooking && pause === undefined}
           // A class she cannot book has nothing to cancel (FIX-082, follow-up 337h).
           cancellationWindowMinutes={blocked ? undefined : studioRules?.cancellationWindowMinutes}
           detail={detail}
@@ -231,7 +241,7 @@ export function SessionDetailScreen({
           // C6: the aviso strip with the calendar, in bold.
           <NoticeRow
             icon="calendar"
-            message="Tu plan está en pausa"
+            message="Tienes un pago por regularizar"
             strong
             testID="session-pause-notice"
           />
@@ -248,7 +258,7 @@ export function SessionDetailScreen({
             <Text accessibilityRole="header" variant="titulo-fila">
               Sobre la clase
             </Text>
-            <Text variant="compacto">{detail.classType.description}</Text>
+            <Text variant="cuerpo">{detail.classType.description}</Text>
           </View>
         )}
         {/* Redesign C04 (rule 27): the action and its line end the content. */}
@@ -342,9 +352,11 @@ const styles = StyleSheet.create({
   // Audit CC-06 (C04 sobre-la-clase): padding 10/14, gap 4.
   aboutCard: {
     ...surfaces.card,
+    // C04 (1.7.0): flush, with the facts' last line as the one between them.
+    borderTopWidth: 0,
     gap: spacing.xs,
-    paddingHorizontal: spacing.mdLg,
-    paddingVertical: spacing.smLg,
+    paddingHorizontal: 0,
+    paddingVertical: spacing.md,
   },
   actions: { gap: spacing.sm, marginTop: spacing.xs },
   centered: { textAlign: "center" },

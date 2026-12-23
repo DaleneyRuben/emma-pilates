@@ -1,77 +1,76 @@
 import { Link } from "@tanstack/react-router";
+import type { ReactNode } from "react";
 import type { NavigationItem } from "../app/navigation";
-import { countFormat } from "../components/table/pagination";
+import { chipClass, selectedClass } from "../components/ui/chip";
 import {
-  segmentBadgeClass,
   segmentClass,
-  segmentCompactClass,
   segmentCurrentClass,
   segmentedBarClass,
 } from "../components/ui/segmented";
 import { cn } from "../lib/cn";
 import { countedName, useRail } from "./rail/use-rail";
+import { useIsNarrowViewport } from "./use-media-query";
 
-// Rosa Emma (rw.py tabs / views): a destination's pages as a white
-// segmented bar on the page, the current one solid Rosa profundo with white
-// text; a tab's views as the same bar, one step smaller, under it.
+const slidingRowClass =
+  "-mx-4 flex gap-1.5 overflow-x-auto px-4 [scrollbar-width:none]";
+
+// Follow-up 345 (P7): what a page switches between, under its title. The
+// laptop's menu already lists the destination's pages, so only the phone
+// draws them here, and only where the boards do; a page's own views
+// (Sueldos, Insumos) are a selector at both sizes.
 export function DestinationTabs() {
+  const narrow = useIsNarrowViewport();
   const { destinations, place, countOf } = useRail();
   if (place === undefined) return null;
-  const destination = destinations.find(
-    (shown) => shown.label === place.destination.label,
-  );
-  const tabs = destination?.tabs ?? [];
+  const phonePages = narrow ? place.destination.phonePages : undefined;
+  const pages =
+    phonePages === undefined
+      ? []
+      : (destinations.find((shown) => shown.label === place.destination.label)
+          ?.tabs ?? []);
   const views =
     place.tab.views === undefined ? [] : [place.tab, ...place.tab.views];
 
   return (
     <>
-      {tabs.length > 1 ? (
+      {pages.length > 1 ? (
         <nav
           aria-label={`Páginas de ${place.destination.label}`}
-          className={segmentedBarClass}
+          className={
+            phonePages === "chips" ? slidingRowClass : segmentedBarClass
+          }
         >
-          {tabs.map((tab) => {
-            const count = countOf(tab);
-            return (
-              <PageLink
-                key={tab.to}
-                item={tab}
-                current={tab.to === place.tab.to}
-                label={countedName(tab.label, count)}
-                className={segmentClass}
-                currentClassName={segmentCurrentClass}
-              >
-                {tab.label}
-                {count === undefined ? null : (
-                  <span
-                    aria-hidden="true"
-                    className={cn(
-                      segmentBadgeClass,
-                      tab.to === place.tab.to
-                        ? "bg-blanco text-texto"
-                        : "bg-primario text-sobre-primario",
-                    )}
-                  >
-                    {countFormat.format(count.value)}
-                  </span>
-                )}
-              </PageLink>
-            );
-          })}
+          {pages.map((page) => (
+            <PageLink
+              key={page.to}
+              item={page}
+              current={page.to === place.tab.to}
+              label={countedName(page.label, countOf(page))}
+              className={
+                phonePages === "chips"
+                  ? chipClass
+                  : cn(segmentClass, "max-md:flex-auto max-md:px-2")
+              }
+              currentClassName={
+                phonePages === "chips" ? selectedClass : segmentCurrentClass
+              }
+            >
+              {page.label}
+            </PageLink>
+          ))}
         </nav>
       ) : null}
       {views.length > 0 ? (
         <nav
           aria-label={`Vistas de ${place.tab.label}`}
-          className={segmentedBarClass}
+          className={cn(segmentedBarClass, "md:w-[300px]")}
         >
           {views.map((view) => (
             <PageLink
               key={view.to}
               item={view}
               current={view.to === place.page.to}
-              className={cn(segmentClass, segmentCompactClass)}
+              className={segmentClass}
               currentClassName={segmentCurrentClass}
             >
               {view === place.tab ? (view.viewLabel ?? view.label) : view.label}
@@ -96,7 +95,7 @@ function PageLink({
   label?: string;
   className: string;
   currentClassName: string;
-  children: React.ReactNode;
+  children: ReactNode;
 }) {
   return (
     <Link
@@ -104,11 +103,7 @@ function PageLink({
       activeOptions={{ exact: true, includeSearch: false }}
       aria-current={current ? "page" : undefined}
       aria-label={label}
-      className={cn(
-        "focus-visible:shadow-foco",
-        className,
-        current && currentClassName,
-      )}
+      className={cn(className, current && currentClassName)}
     >
       {children}
     </Link>

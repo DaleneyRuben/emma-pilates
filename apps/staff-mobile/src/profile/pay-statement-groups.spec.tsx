@@ -69,7 +69,7 @@ describe("Staff statement by concept", () => {
     const detail = within(screen.getByTestId("pay-statement"));
     const total = within(detail.getByTestId("pay-statement-total"));
     expect(total.getByText("Total")).toBeOnTheScreen();
-    expect(total.getByText("Bs 264,90")).toHaveStyle({ fontSize: 34 });
+    expect(total.getByText("Bs 264,90")).toHaveStyle({ fontSize: 38 });
     expect(
       total.getByText("Período en curso · administración lo revisa desde el mié 18 nov"),
     ).toBeOnTheScreen();
@@ -110,6 +110,10 @@ describe("Staff statement by concept", () => {
     expect(group.getByText("lunes 2 nov")).toBeOnTheScreen();
     expect(group.getByText("2 · Bs 50")).toBeOnTheScreen();
     expect(group.getByText("miércoles 4 nov")).toBeOnTheScreen();
+    // E-M07 (344u): one line between a day's classes and the next day.
+    const [firstDay, nextDay] = group.getAllByTestId("pay-day-strip");
+    expect(firstDay).toHaveStyle({ borderBottomWidth: 0, borderTopWidth: 1 });
+    expect(nextDay).toHaveStyle({ borderBottomWidth: 0, borderTopWidth: 0 });
     expect(group.getByText("1 · Bs 25")).toBeOnTheScreen();
     expect(group.getAllByText("08:00")).toHaveLength(1);
     expect(group.getByText("18:00")).toBeOnTheScreen();

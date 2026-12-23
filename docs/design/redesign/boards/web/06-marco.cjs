@@ -3,7 +3,7 @@
 // the coordinator kept out of money pages, and the phone's «Más» page (the rest of the menu behind the tab bar).
 const W = require('./00-piezas.cjs');
 const I = require('./10-inicio.cjs');
-const { P, S, C, SOMBRA, RADIO, h, tx, icon, page, act, acts, linkBtn, h2, views, panel, dialog, drawer, toast, skelList, skelHead, skelPanel, LINK, cel } = W;
+const { MARCA, P, S, C, SOMBRA, RADIO, h, tx, icon, page, act, acts, linkBtn, h2, views, panel, dialog, drawer, toast, skelList, skelHead, skelPanel, LINK, cel } = W;
 
 const SECTION = 'Marco';
 const cv = (...n) => n.map((x) => `W-A-${x}`);
@@ -16,14 +16,16 @@ const pop = (pos, kids, label) => (ctx) => h('div', { style: `${BOX}${pos};paddi
 // --- client search ------------------------------------------------------------------------------------------------------------------
 const RESULTS = [['VQ', 'Valeria Quiroga', '+591 70011001 · 8 clases · 5 restantes'], ['VA', 'Valentina Arce', 'Sin teléfono · Sin plan'], ['VR', 'Valeria Rojas', '+591 60712345 · Plan vencido']];
 const field = (value, focus = true) => h('div', `display:flex;align-items:center;gap:10px;min-height:48px;padding:0 12px;border-radius:${RADIO.celda}px;border:2px solid ${focus ? C.r600 : C.r400};background:${C.blanco}`, icon('search', 18), tx('cuerpo', value || 'Buscar una clienta', 'flex:1'), value && icon('x', 18));
+// Inside a menu that opens, rows and links start where its title and its line start.
+const alinear = (r, y) => (MARCA ? String(r).replace(/padding:\d+px var\(--lado\)|align-self:flex-start;padding:0;/, (m) => (m.startsWith('align') ? 'align-self:flex-start;padding:0 8px;' : `padding:${y}px 8px`)) : r);
 const results = (state) => [state === 'results'
-  ? [tx('etiqueta', 'Clientas', 'padding:10px 8px 4px'), RESULTS.map(([i, n, s]) => P.row({ initials: i, title: n, sub: s, href: 'RW-clientas-ficha.dc.html', pad: 8 })), h('div', `height:1px;background:${C.r100};margin:6px 8px`), P.link('Ver todas las clientas con «val»', { center: false, href: 'RW-clientas.dc.html' })]
+  ? [tx('etiqueta', 'Clientas', 'padding:10px 8px 4px'), RESULTS.map(([i, n, s]) => alinear(P.row({ initials: i, title: n, sub: s, href: 'RW-clientas-ficha.dc.html', pad: 8 }), 0)), h('div', `height:1px;background:${C.r100};margin:6px 8px`), W.pie(alinear(P.link('Ver todas las clientas con «val»', { center: false, href: 'RW-clientas.dc.html' }), 0), 6)]
   : state === 'empty' ? h('div', 'padding:16px 8px;display:flex;flex-direction:column;gap:4px', tx('compacto', 'Busca clientas por nombre, celular o correo'), tx('compacto-600', 'Ninguna clienta con «zz»'))
     : state === 'busy' ? h('div', 'padding:16px 8px;display:flex;flex-direction:column;gap:8px', tx('compacto', 'Busca clientas por nombre, celular o correo'), h('div', { style: 'display:flex;align-items:center;gap:8px', role: 'status' }, h('span', `width:16px;height:16px;border-radius:8px;border:2px solid ${C.r200};border-top-color:${C.r600};box-sizing:border-box`), tx('compacto-600', 'Buscando…')), S.boneRow(), S.boneRow())
       : h('div', { style: `padding:16px 8px;display:flex;align-items:flex-start;gap:8px;color:${C.destructivo}`, role: 'alert' }, icon('alert', 18), tx('compacto', 'No pudimos buscar. Inténtalo de nuevo.'))];
 const searchBoard = (id, title, value, state, cover) => page({ id, title: `Marco · buscar una clienta · ${title}`, section: SECTION, lot: 11, group: 'Inicio', fixed: true, covers: cover && cv(cover), phoneCovers: cover && cv(cover),
   phoneReplaces: id === 'RW-marco-buscar' ? ['RW-marco-buscar-420.dc.html'] : undefined, main: inicio, phoneHead: { title: 'Buscar una clienta', back: 'Inicio', backHref: cel(LINK.inicio) }, tab: false,
-  phoneMain: [field(value), P.card(results(state), 'padding:8px;display:flex;flex-direction:column')],
+  phoneMain: [field(value), !MARCA ? P.card(results(state), 'padding:8px;display:flex;flex-direction:column') : state === 'results' ? [tx('etiqueta', 'Clientas'), P.rows(RESULTS.map(([i, n, s]) => ({ initials: i, title: n, sub: s, href: 'RW-clientas-ficha-cel.dc.html' }))), P.link('Ver todas las clientas con «val»', { center: false, href: 'RW-clientas-cel.dc.html' })] : results(state)],
   over: (ctx) => ctx.wide && [h('div', 'position:absolute;inset:0;background:rgba(147,97,93,.18)'), pop('left:292px;top:16px;width:560px', [field(value), results(state)], 'Buscar una clienta')] });
 
 // --- branch selector ----------------------------------------------------------------------------------------------------------------
@@ -37,9 +39,9 @@ const branchBoard = (id, title, state, cover) => page({ id, title: `Marco · sel
 
 // --- account ------------------------------------------------------------------------------------------------------------------------
 const who = h('div', 'display:flex;align-items:center;gap:10px;padding:10px 8px', P.avatar('AM'), h('span', 'flex:1;display:flex;flex-direction:column', tx('compacto-600', 'Ana Méndez'), tx('secundario', 'ana@example.com')), P.pill('Administradora'));
-const accountRows = [who, h('div', `height:1px;background:${C.r100};margin:4px 8px`), P.row({ icon: 'lock', title: 'Cambiar contraseña', href: 'RW-marco-cambiar-contrasena.dc.html', pad: 6 }), P.row({ icon: 'out', title: 'Cerrar sesión', href: 'RW-marco-cerrar-sesion.dc.html', pad: 6, chev: false })];
+const accountRows = (wide) => [who, h('div', `height:1px;background:${C.r100};margin:4px 8px`), ...[P.row({ icon: 'lock', title: 'Cambiar contraseña', href: 'RW-marco-cambiar-contrasena.dc.html', pad: 6 }), P.row({ icon: 'out', title: 'Cerrar sesión', danger: true, href: 'RW-marco-cerrar-sesion.dc.html', pad: 6, chev: false })].map((r) => alinear(r, wide ? 0 : 6))];
 const accountBoard = () => page({ id: 'RW-marco-cuenta', title: 'Marco · menú de cuenta', section: SECTION, lot: 11, group: 'Inicio', fixed: true, phoneReplaces: ['RW-marco-cuenta-420.dc.html'], phoneCovers: ['W-G-1'], main: inicio, tab: 0, phoneHead: null, phoneBar: false,
-  over: (ctx) => (ctx.wide ? pop('left:28px;bottom:92px;width:320px', accountRows, 'Tu cuenta') : S.sheet({ title: 'Tu cuenta', body: W.R(accountRows, ctx) })) });
+  over: (ctx) => (ctx.wide ? pop('left:28px;bottom:92px;width:320px', accountRows(true), 'Tu cuenta') : S.sheet({ title: 'Tu cuenta', body: W.R(accountRows(false), ctx) })) });
 const signOut = (o = {}) => dialog({ title: '¿Cerrar sesión?', text: 'Se descartará cualquier panel sin guardar.', body: o.error ? [P.note('alert', 'No pudimos cerrar la sesión. Inténtalo de nuevo.', { danger: true })] : [], actions: [W.act('Cerrar sesión', { kind: 'danger', busy: o.busy }), W.act('Cancelar', { kind: 'outline' })] });
 const signOutBoard = (id, title, o, cover) => page({ id, title: `Marco · ¿cerrar sesión?${title}`, section: SECTION, lot: 11, group: 'Inicio', fixed: true, covers: cover && cv(cover), phoneCovers: cover && cv(cover), main: inicio, tab: 0, phoneHead: null, phoneBar: false, over: signOut(o) });
 
@@ -51,9 +53,9 @@ const pwd = (o = {}) => [o.summary && P.note('alert', o.summary, { danger: true 
   o.error && P.note('alert', o.error, { danger: true }), P.note('info', 'Tu sesión seguirá abierta en este navegador.'),
   W.acts(W.act('Guardar contraseña', { busy: o.busy }), W.linkBtn('Cancelar'))];
 const pwdBoard = (id, title, o, cover) => page({ id, title: `Marco · cambiar contraseña${title}`, section: SECTION, lot: 11, group: 'Inicio', fixed: !o.saved, covers: cover && cv(cover), phoneCovers: cover && cv(cover),
-  main: inicio, phoneHead: { title: 'Cambiar contraseña', back: 'Inicio', backHref: cel(LINK.inicio) }, tab: false,
-  phoneMain: o.saved ? [P.note('check', 'Tu contraseña se actualizó. Cerramos tus otras sesiones abiertas.')] : pwd(o),
-  over: (ctx) => (ctx.wide ? (o.saved ? toast('Tu contraseña se actualizó. Cerramos tus otras sesiones abiertas.')(ctx) : drawer({ title: 'Cambiar contraseña', body: pwd(o), w: 480 })(ctx)) : o.saved && toast('Tu contraseña se actualizó. Cerramos tus otras sesiones abiertas.', { tabs: false })(ctx)) });
+  main: inicio, phoneBar: MARCA && o.saved ? false : undefined, phoneHead: MARCA && o.saved ? null : { title: 'Cambiar contraseña', back: 'Inicio', backHref: cel(LINK.inicio) }, tab: MARCA && o.saved ? undefined : false,
+  phoneMain: o.saved && MARCA ? undefined : o.saved ? [P.note('check', 'Tu contraseña se actualizó. Cerramos tus otras sesiones abiertas.')] : pwd(o),
+  over: (ctx) => (ctx.wide ? (o.saved ? toast('Tu contraseña se actualizó. Cerramos tus otras sesiones abiertas.')(ctx) : drawer({ title: 'Cambiar contraseña', body: pwd(o), w: 480 })(ctx)) : o.saved && toast('Tu contraseña se actualizó. Cerramos tus otras sesiones abiertas.', { tabs: MARCA })(ctx)) });
 
 // --- pages that could not show ------------------------------------------------------------------------------------------------------
 const horarioHead = { title: 'Horario', sub: 'Sucursal Achumani · sala única' };
@@ -64,7 +66,7 @@ const noPermission = S.error({ icon: 'lock', text: 'No tienes permiso para ver e
 const card = (kids) => P.card(kids, 'padding:24px 16px');
 
 // --- the phone's «Más» page ---------------------------------------------------------------------------------------------------------
-const MORE = [['Horario', [['clock', 'Nutrición', 'nutricion']]], ['Clientas', [['users', 'Para contactar', 'contactar', '5'], ['snow', 'Congelamientos', 'congelamientos']]],
+const MORE = [['Horario', [['clock', 'Nutrición', 'nutricion']]], ['Clientas', [['users', 'Para contactar', 'contactar', '5'], ['pausa', 'Pausas', 'congelamientos']]],
   ['Promociones', [['gift', 'Carrusel', 'promos'], ['star', 'Clases de campaña', 'campana'], ['heart', 'Referidos', 'referidos']]], ['Comentarios', [['chat', 'Comentarios', 'comentarios']]],
   ['Dinero', [['lock', 'Caja', 'caja'], ['doc', 'Sueldos', 'sueldos'], ['money', 'Gastos', 'gastos']]], ['Estudio', [['users', 'Personal', 'personal'], ['box', 'Insumos', 'insumos', '2'], ['tool', 'Equipos', 'equipos']]],
   ['Informes', [['chart', 'El mes', 'informes'], ['money', 'Dinero', 'informes-dinero'], ['star', 'Simulador', 'simulador']]],
@@ -74,8 +76,8 @@ const more = (coord) => [W.R(MORE.filter(([g]) => !coord || !['Dinero'].includes
 
 module.exports = [
   ...page({ id: 'RW-marco-arranque', title: 'Marco · arranque', section: SECTION, lot: 11, bare: true, covers: cv(22), phoneCovers: cv(22), fixed: true,
-    main: [h('div', { style: `flex:1;min-height:900px;display:flex;align-items:center;justify-content:center;background:${C.crema}`, role: 'status', 'aria-label': 'Cargando' }, h('img', { src: 'emma-logo.png', alt: 'Emma Pilates Studio', style: 'width:260px' }))],
-    phoneMain: [h('div', { style: `flex:1;min-height:844px;margin:-22px -16px -34px;display:flex;align-items:center;justify-content:center;background:${C.crema}`, role: 'status', 'aria-label': 'Cargando' }, h('img', { src: 'emma-logo.png', alt: 'Emma Pilates Studio', style: 'width:220px' }))] }),
+    main: [h('div', { style: `flex:1;min-height:900px;display:flex;align-items:center;justify-content:center;background:${C.crema}`, role: 'status', 'aria-label': 'Cargando' }, h('img', { src: W.MARCA ? 'emma-logo-marca.png' : 'emma-logo.png', alt: 'Emma Pilates Studio', style: 'width:260px' }))],
+    phoneMain: [h('div', { style: `flex:1;min-height:844px;margin:-22px -16px -34px;display:flex;align-items:center;justify-content:center;background:${C.crema}`, role: 'status', 'aria-label': 'Cargando' }, h('img', { src: W.MARCA ? 'emma-logo-marca.png' : 'emma-logo.png', alt: 'Emma Pilates Studio', style: 'width:220px' }))] }),
   ...page({ id: 'RW-marco-cargando', title: 'Marco · cargando la página', section: SECTION, lot: 11, group: 'Horario', page: 'Clases', fixed: true, head: horarioHead, top: horarioTop, main: [skelList(7)] }),
   ...page({ id: 'RW-marco-panel-cargando', title: 'Marco · panel lateral cargando', section: SECTION, lot: 11, group: 'Clientas', page: 'Todas', branch: 'Todo el estudio', fixed: true, covers: cv(23), phoneCovers: cv(23),
     head: { title: 'Clientas', sub: '48 clientas · 41 con plan activo · 32 fundadoras' }, main: [skelList(7)], side: [skelPanel()], phoneHead: { title: 'Mariana Quiroga', back: 'Clientas' }, tab: false, phoneMain: [skelPanel()] }),

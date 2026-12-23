@@ -57,6 +57,11 @@ export const createPersonalDataSteps = (
       where: { id: input.clientId },
       select: { profileImageAssetId: true },
     });
+    // Why her plan was paused is about her health (booking ADR-0017).
+    await transaction.healthPause.updateMany({
+      where: { clientId: input.clientId, note: { not: null } },
+      data: { note: null },
+    });
     await transaction.client.update({
       where: { id: input.clientId },
       data: {

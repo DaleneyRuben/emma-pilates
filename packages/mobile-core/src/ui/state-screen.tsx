@@ -6,7 +6,7 @@ import { illustrationAspect } from "./illustrations";
 import { PrimaryButton } from "./primary-button";
 import { TextButton } from "./text-button";
 import { Text } from "./text";
-import { colors, rosa, shadows, spacing, surfaces } from "./tokens";
+import { colors, shadows, spacing, surfaces } from "./tokens";
 
 type Action = { label: string; onPress: () => void; testID?: string };
 
@@ -15,6 +15,8 @@ export type StateScreenProps = {
   children?: ReactNode;
   /** A result's disc: 56 pt (kit `resultado` on most boards) or 64 pt. */
   discSize?: 56 | 64;
+  /** With `ground`, no side inset: its button is as wide as the cards (344s). */
+  flush?: boolean;
   icon?: GlyphName;
   /** The error kit's alert is 30 pt with a 1.7 stroke; other glyphs are 28 pt. */
   iconSize?: 28 | 30;
@@ -29,7 +31,7 @@ export type StateScreenProps = {
    * `centred` (the default) fills the space under the header and keeps the
    * block at its top; `middle` fills it too and holds the block in its
    * middle (C02z «Algo salió mal»); `ground` and `inList` place it in the
-   * flow of a list. `card` draws the kit's white `tarjeta` around the block;
+   * flow of a list. `card` draws the block between lines, or without them around a button (344u);
    * `result` is the kit's `resultado` card with a rosa 100 disc; `prompt` is
    * a tablet panel's «nothing chosen» block (in the panel's card) with a
    * rosa 50 disc and a `titulo-fila` title.
@@ -37,6 +39,8 @@ export type StateScreenProps = {
   layout?: "card" | "centred" | "ground" | "inList" | "middle" | "prompt" | "result";
   /** One note; keep it to two lines of copy. */
   note?: string;
+  /** The glyph of a failure that stands alone (C02z2 draws it red). */
+  iconTone?: "destructivo" | "ink";
   /** A retry notice in an error state is red (design principles §7b). */
   noteTone?: "destructivo" | "ink";
   primaryAction?: Action;
@@ -63,8 +67,10 @@ export function StateScreen({
   children,
   discSize = 64,
   figureSize = 148,
+  flush = false,
   icon,
   iconSize = 28,
+  iconTone = "ink",
   illustration,
   layout = "centred",
   note,
@@ -84,9 +90,15 @@ export function StateScreen({
       style={[
         styles.block,
         layout === "inList" && styles.inList,
+        flush && styles.flush,
         layout === "result" && styles.result,
         layout === "result" && tightResult && styles.resultTight,
         layout === "prompt" && styles.prompt,
+        // Its button is as wide as the screen's content (344u).
+        primaryAction !== undefined && styles.flush,
+        primaryAction !== undefined &&
+          (layout === "prompt" || layout === "result") &&
+          styles.controls,
       ]}
       testID={wrapped ? undefined : testID}
     >
@@ -102,7 +114,7 @@ export function StateScreen({
       {icon === undefined || illustration !== undefined ? null : (
         <View style={discStyle(layout, discSize)} testID={`${testIDPrefix}-disc`}>
           <Glyph
-            color={colors.text}
+            color={iconTone === "destructivo" ? colors.destructivo : colors.text}
             name={icon}
             size={iconSize}
             strokeWidth={iconSize === 30 ? 1.7 : 1.6}
@@ -133,7 +145,7 @@ export function StateScreen({
   );
   if (layout === "card") {
     return (
-      <View style={styles.card} testID={testID}>
+      <View style={primaryAction === undefined ? styles.card : surfaces.controls} testID={testID}>
         {block}
       </View>
     );
@@ -177,9 +189,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.xl,
   },
-  // Kit `tarjeta` around the empty block (S21, boards E-I04, C12a: 0 16 8).
-  card: { ...surfaces.card, paddingBottom: spacing.sm, paddingHorizontal: spacing.lg },
+  // Kit `tarjeta` around the empty block (S21, board E-I04).
+  card: { ...surfaces.card, paddingBottom: spacing.sm },
   centred: { flex: 1 },
+  controls: { ...surfaces.controls, borderBottomWidth: 0, borderTopWidth: 0, paddingBottom: 0 },
   centredText: { textAlign: "center" },
   disc: { ...shadows.card, backgroundColor: colors.card },
   discBox: { alignItems: "center", justifyContent: "center" },
@@ -191,26 +204,31 @@ const styles = StyleSheet.create({
     overflow: "hidden",
   },
   figureImage: { resizeMode: "contain" },
+  flush: { alignSelf: "stretch", paddingHorizontal: 0 },
   inList: { alignSelf: "stretch" },
   // A tablet panel's «nothing chosen» prompt (03Tc, 17Tn, E-C01T, audit row
-  // 32): gap 12 on its own white card, 28/24.
+  // 32): gap 12, 28 over and under.
   prompt: {
     ...surfaces.card,
     alignSelf: "stretch",
     gap: spacing.md,
-    paddingHorizontal: spacing.xl,
+    paddingHorizontal: 0,
     paddingVertical: spacing.xlLg + 2,
   },
-  promptDisc: { backgroundColor: rosa[50], borderColor: rosa[200], borderWidth: 1 },
-  // Kit `resultado` (C24b, C25b, E-P06): a white card, 24/18/20, gap 10.
+  promptDisc: {
+    backgroundColor: colors.secondaryTint,
+    borderColor: colors.borderSoft,
+    borderWidth: 1,
+  },
+  // Kit `resultado` (C24b, C25b, E-P06): 24 over and 20 under, gap 10.
   result: {
     ...surfaces.card,
     alignSelf: "stretch",
     paddingBottom: spacing.xlSm,
-    paddingHorizontal: spacing.lgXl,
+    paddingHorizontal: 0,
     paddingTop: spacing.xl,
   },
-  resultDisc: { backgroundColor: rosa[100] },
+  resultDisc: { backgroundColor: colors.secondaryTint },
   resultTight: { gap: spacing.sm, paddingBottom: 22, paddingTop: 22 },
   middle: { justifyContent: "center" },
 });

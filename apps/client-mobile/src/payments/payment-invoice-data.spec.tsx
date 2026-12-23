@@ -282,7 +282,7 @@ describe("Client payment invoice row", () => {
   it("shows the amount on the hero and the two numbered steps", async () => {
     const { screen } = await openPaymentWithReceipt();
 
-    expect(screen.getByTestId("payment-hero")).toHaveStyle({ backgroundColor: "#93615D" });
+    expect(screen.getByTestId("payment-hero")).toHaveStyle({ backgroundColor: "#DABDB8" });
     expect(screen.getByText("Monto exacto a transferir")).toBeOnTheScreen();
     expect(screen.getByText("1 · Paga con el QR del estudio")).toBeOnTheScreen();
     expect(screen.getByText("2 · Sube tu comprobante")).toBeOnTheScreen();

@@ -3,17 +3,18 @@ import { StyleSheet, View } from "react-native";
 import { Glyph } from "./glyph";
 import { PrimaryButton } from "./primary-button";
 import { Text } from "./text";
-import { colors, rosa, shadows, spacing, surfaces } from "./tokens";
+import { colors, shadows, spacing, surfaces } from "./tokens";
 
 type QueryFailureProps = {
   label: string;
   onRetry: () => void;
   /**
    * `screen` (the default) fills the space under the header; `card` is a
-   * section's failure in its own white card (C13a3); `inCard` sits bare
-   * inside another card (C13k3). Both card variants use the soft disc.
+   * section's failure, its button as wide as the section; `flush` stands on the ground
+   * with no lines or padding, its button as wide as the cards (C13a3, 344s);
+   * `inCard` sits bare inside another card (C13k3). All three use the soft disc.
    */
-  variant?: "card" | "inCard" | "screen";
+  variant?: "card" | "flush" | "inCard" | "screen";
 };
 
 /**
@@ -30,7 +31,11 @@ export function QueryFailure({ label, onRetry, variant = "screen" }: QueryFailur
       style={
         screen
           ? styles.block
-          : [styles.sectionBlock, variant === "card" ? styles.card : styles.inCard]
+          : [
+              styles.sectionBlock,
+              variant === "card" && styles.card,
+              variant === "inCard" && styles.inCard,
+            ]
       }
       testID="query-failure"
     >
@@ -54,7 +59,6 @@ const styles = StyleSheet.create({
   block: {
     alignItems: "center",
     gap: spacing.smLg,
-    paddingHorizontal: spacing.sm,
     paddingVertical: spacing.xl,
   },
   disc: {
@@ -66,15 +70,15 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     width: 64,
   },
-  card: { ...surfaces.card, paddingHorizontal: spacing.lgXl, paddingVertical: 20 },
+  card: surfaces.controls,
   inCard: { paddingBottom: 2, paddingTop: 6 },
   label: { textAlign: "center" },
   sectionAction: { alignSelf: "stretch" },
   sectionBlock: { alignItems: "center", gap: spacing.md },
   softDisc: {
     alignItems: "center",
-    backgroundColor: rosa[50],
-    borderColor: rosa[200],
+    backgroundColor: colors.secondaryTint,
+    borderColor: colors.borderSoft,
     borderRadius: 28,
     borderWidth: 1,
     height: 56,

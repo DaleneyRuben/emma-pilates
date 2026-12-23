@@ -4,6 +4,7 @@ import {
   type CurrentAuthenticationPrincipalDto,
 } from "@pilates/api-contracts";
 import { Link } from "@tanstack/react-router";
+import { Lock, Mail } from "../components/ui/icons";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -12,13 +13,11 @@ import { isApiError } from "../api/problem";
 import {
   Form,
   FormControl,
-  FormDescription,
   FormField,
   FormItem,
   FormLabel,
   FormMessage,
 } from "../components/form/form";
-import { ExampleHint } from "../components/form/example-hint";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
 import { PasswordInput } from "../components/ui/password-input";
@@ -78,7 +77,7 @@ export function LoginForm({ redirect }: { redirect: string | undefined }) {
 
   return (
     <Form {...form}>
-      <form onSubmit={submit} noValidate className="flex flex-col gap-4">
+      <form onSubmit={submit} noValidate className="flex flex-col gap-3.5">
         <FormField
           control={form.control}
           name="email"
@@ -86,11 +85,14 @@ export function LoginForm({ redirect }: { redirect: string | undefined }) {
             <FormItem>
               <FormLabel>Correo electrónico</FormLabel>
               <FormControl>
-                <Input type="email" autoComplete="username" {...field} />
+                <Input
+                  type="email"
+                  icon={Mail}
+                  autoComplete="username"
+                  placeholder="Ej.: tu@correo.com"
+                  {...field}
+                />
               </FormControl>
-              <FormDescription>
-                <ExampleHint example="tu@correo.com" />
-              </FormDescription>
               <FormMessage />
             </FormItem>
           )}
@@ -102,14 +104,17 @@ export function LoginForm({ redirect }: { redirect: string | undefined }) {
             <FormItem>
               <FormLabel>Contraseña</FormLabel>
               <FormControl>
-                <PasswordInput autoComplete="current-password" {...field} />
+                <PasswordInput
+                  icon={Lock}
+                  autoComplete="current-password"
+                  {...field}
+                />
               </FormControl>
               <FormMessage />
             </FormItem>
           )}
         />
         {throttled ? (
-          // DES-007: the same neutral pause as recovery, never red text.
           <WaitNotice
             message="Demasiados intentos. Intenta de nuevo en un momento."
             seconds={waitSeconds}

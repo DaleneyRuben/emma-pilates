@@ -1,12 +1,12 @@
 import type { FreezeReviewDto } from "@pilates/api-contracts";
-import { Chevron, ClientFace, colors, spacing, Text } from "@pilates/mobile-core";
+import { Chevron, ClientFace, colors, radii, spacing, Text } from "@pilates/mobile-core";
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { useStaffFetcher } from "../staff-fetcher";
 import { freezeDays, freezeRange } from "./freeze-format";
 
 /**
- * A freeze in the Congelamientos list: the Client's face and name over the
+ * A freeze in the Pausas list: the Client's face and name over the
  * dates and days, which wrap rather than truncate, then a second quiet line
  * (the reason, or how it was decided). `PersonRow` keeps a single ellipsized
  * line, which cut the dates (walkthrough finding 52); this mirrors its look.
@@ -49,7 +49,7 @@ export function FreezeRow({
           {note}
         </Text>
       </View>
-      {selected ? null : <Chevron size={16} strokeWidth={1.5} tone="muted" />}
+      {selected ? null : <Chevron flush size={16} strokeWidth={1.5} tone="muted" />}
     </Pressable>
   );
 }
@@ -57,13 +57,17 @@ export function FreezeRow({
 const styles = StyleSheet.create({
   body: { flex: 1, gap: spacing.xxs },
   pressed: { opacity: 0.7 },
-  selected: { backgroundColor: colors.primary },
+  // Filled, the row keeps its words 16 pt inside.
+  selected: {
+    backgroundColor: colors.primary,
+    borderRadius: radii.chosenRow,
+    paddingHorizontal: spacing.lg,
+  },
   row: {
     alignItems: "center",
     flexDirection: "row",
     gap: spacing.md,
     minHeight: 64,
-    paddingHorizontal: spacing.lg,
     paddingVertical: spacing.sm,
   },
 });

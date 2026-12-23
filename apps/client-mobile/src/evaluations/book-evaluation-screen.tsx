@@ -8,6 +8,8 @@ import {
   type EvaluationSlotDto,
 } from "@pilates/api-contracts";
 import {
+  FadeScrollView,
+  figureOnRose,
   footerEdges,
   FooterPanel,
   formatBolivianos,
@@ -30,7 +32,7 @@ import { useNavigation } from "@react-navigation/native";
 import { useQueryClient } from "@tanstack/react-query";
 import { randomUUID } from "expo-crypto";
 import { useRef, useState } from "react";
-import { Image, ScrollView, StyleSheet, View } from "react-native";
+import { Image, StyleSheet, View } from "react-native";
 
 import { useClientFetcher } from "../client-fetcher";
 import { ReceiptRow, receiptStateOf } from "../payments/receipt-row";
@@ -160,7 +162,7 @@ export function BookEvaluationScreen({
         onBack={() => navigation.goBack()}
         title="Confirma tu cita"
       />
-      <ScrollView contentContainerStyle={styles.content}>
+      <FadeScrollView contentContainerStyle={styles.content}>
         {/* 14T: the appointment in a centred 520 pt column. */}
         <TabletColumn gap={spacing.md} phoneGap={spacing.sm} width={520}>
           {/* Redesign C14: the slot as the main card, the hour first, the white plank on the right. */}
@@ -172,13 +174,13 @@ export function BookEvaluationScreen({
               source={illustrations.plankWhite}
               style={styles.figure}
             />
-            <Text tone="onDark" variant="etiqueta">
+            <Text tone="onRose" variant="etiqueta">
               {capitalized(evaluationDate(slot.startsAt))}
             </Text>
-            <Text style={styles.hour} tone="onDark" variant="hora-grande">
+            <Text style={styles.hour} tone="onRose" variant="hora-grande">
               {clockTime(slot.startsAt)}
             </Text>
-            <Text style={styles.heroLine} tone="onDark" variant="compacto">
+            <Text style={styles.heroLine} tone="onRose" variant="compacto">
               {`${slot.durationMinutes} minutos · ${slot.nutritionistName} · ${slot.branchName}`}
             </Text>
           </View>
@@ -218,7 +220,7 @@ export function BookEvaluationScreen({
           )}
           {message !== null ? <NoticeRow danger message={message} /> : null}
         </TabletColumn>
-      </ScrollView>
+      </FadeScrollView>
       {/* C14: the button alone on the white footer; off until the receipt is in (C14b). */}
       <FooterPanel testID="evaluation-footer">
         <TabletColumn gap={spacing.smd} width={520}>
@@ -242,7 +244,7 @@ const styles = StyleSheet.create({
   content: { gap: spacing.sm, paddingBottom: spacing.lg, paddingTop: spacing.xxs },
   figure: {
     height: 112 / illustrationAspect.plank,
-    opacity: 0.9,
+    ...figureOnRose,
     position: "absolute",
     right: -14,
     top: spacing.smLg,

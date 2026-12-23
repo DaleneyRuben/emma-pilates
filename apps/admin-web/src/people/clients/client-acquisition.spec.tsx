@@ -26,7 +26,7 @@ const openLucia = async () => {
   await rendered.user.click(
     await screen.findByRole("button", { name: "Lucía Fernández" }),
   );
-  const panel = await screen.findByRole("dialog", { name: "Lucía Fernández" });
+  const panel = await screen.findByRole("region", { name: "Lucía Fernández" });
   return {
     ...rendered,
     panel,
@@ -57,10 +57,12 @@ describe("AW22 «¿Cómo nos conociste?»", () => {
 
     expect(within(block).getByText("Una instructora")).toBeInTheDocument();
     expect(within(block).getByText("EMMA")).toBeInTheDocument();
-    expect(within(block).getByText("Emma Vargas")).toBeInTheDocument();
     expect(
-      within(block).getByText("Ella respondió: Instagram"),
+      within(block).getByText("La trajo la instructora Emma Vargas"),
     ).toBeInTheDocument();
+    expect(
+      within(block).getByText("Ella respondió").nextElementSibling,
+    ).toHaveTextContent("Instagram");
   });
 
   it("says when the Client registered before the question", async () => {

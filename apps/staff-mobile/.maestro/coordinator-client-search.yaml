@@ -1,5 +1,5 @@
 # Critical journey (IDN-009, ADR-0102): the Coordinator finds a Client, sees
-# her overview with booking but no sale, and opens «Cancelar una clase» from
+# her overview with booking and the sale (decision 1.5), and opens «Cancelar una clase» from
 # her Horario tab (v2). Since FIX-040 her search offers «Nueva clienta».
 appId: ${APP_ID}
 env:
@@ -50,5 +50,8 @@ env:
       text: "Historial.*|Reservas.*"
     timeout: 15000
 - assertVisible: "Reservar clase"
-- assertNotVisible: "Registrar pago"
+- scrollUntilVisible:
+    element: "Registrar pago"
+    direction: DOWN
+    timeout: 15000
 - takeScreenshot: staff-coordinator-overview

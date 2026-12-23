@@ -1,5 +1,5 @@
 # Critical journey: the Trainer records attendance after a class (S03). Needs
-# the five-minute Session seed.mjs leaves for Emma with Lucía booked; the
+# the five-minute Session seed.mjs leaves for Emma with Lucía and Valeria booked; the
 # roster offers «Asistió» by itself once the class has started, so the flow reopens
 # it every half minute until then. Runs last: nothing after it needs Emma.
 appId: ${APP_ID}
@@ -45,8 +45,13 @@ env:
                 timeout: 30000
                 optional: true
 - takeScreenshot: staff-attendance-2-roster
+# «Guardar asistencia» waits until every Client is marked.
 - tapOn:
     id: "roster-attended-.*"
+    index: 0
+- tapOn:
+    id: "roster-attended-.*"
+    index: 1
 - tapOn:
     id: "roster-save"
 - extendedWaitUntil:

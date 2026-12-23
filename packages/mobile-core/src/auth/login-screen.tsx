@@ -102,6 +102,7 @@ export function LoginScreen({
     : teamAccess
       ? logoWidths.teamTablet
       : logoWidths.clientTablet;
+  const submitRow = useRef<View>(null);
   const [retryAfterSeconds, startRetryWait] = useCountdown();
   const {
     control,
@@ -133,7 +134,12 @@ export function LoginScreen({
       <View pointerEvents="none" style={styles.underlay}>
         <View style={styles.underlaySheet} />
       </View>
-      <FormScrollView contentContainerStyle={styles.content}>
+      <FormScrollView
+        contentContainerStyle={styles.content}
+        fade={false}
+        revealAboveKeyboard={submitRow}
+        testID="login-form"
+      >
         {/* Follow-up 288 A, redesign C01h: the logo on the ground fills the top,
             and the form sits in a white sheet anchored to the bottom edge. */}
         <View style={styles.hero} testID="login-hero">
@@ -212,13 +218,15 @@ export function LoginScreen({
                 {/* Board C01 (audit row 34): a 2 pt spacer, so the button stands
                     a full 30 pt under the fields, twice the sheet's gap. */}
                 <View style={styles.beforeSubmit} testID="login-before-submit" />
-                <PrimaryButton
-                  busy={isSubmitting}
-                  disabled={retryAfterSeconds > 0}
-                  label="Iniciar sesión"
-                  onPress={submitLogin}
-                  testID="login-submit"
-                />
+                <View collapsable={false} ref={submitRow} testID="login-submit-row">
+                  <PrimaryButton
+                    busy={isSubmitting}
+                    disabled={retryAfterSeconds > 0}
+                    label="Iniciar sesión"
+                    onPress={submitLogin}
+                    testID="login-submit"
+                  />
+                </View>
                 {onForgotPassword === undefined ? null : (
                   <TextButton
                     label="¿Olvidaste tu contraseña?"

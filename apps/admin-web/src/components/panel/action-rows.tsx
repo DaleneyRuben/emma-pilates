@@ -1,8 +1,12 @@
-import { ChevronRight } from "lucide-react";
+import { type Icon } from "../ui/icons";
 import type { ReactNode } from "react";
+import { Button } from "../ui/button";
+import { PanelBlock } from "./summary-rows";
 
-// FIX-091 (W7 B): a panel's actions gathered at its end, one row each with a
-// chevron, under the same spaced capitals and Arcilla frame as SummaryBlock.
+/**
+ * A record's actions, together at its end (345): outlined buttons side by
+ * side on the laptop, one under the other on the phone.
+ */
 export function ActionList({
   title,
   children,
@@ -11,39 +15,36 @@ export function ActionList({
   children: ReactNode;
 }) {
   return (
-    <section className="flex flex-col gap-1.5">
-      <h3 className="tipo-etiqueta text-texto">{title}</h3>
-      <ul
-        aria-label={title}
-        className="flex flex-col divide-y divide-borde overflow-hidden rounded-tarjeta bg-superficie shadow-tarjeta"
-      >
+    <PanelBlock title={title}>
+      <div className="flex flex-col gap-2 md:gap-2.5 md:flex-row md:flex-wrap md:items-center">
         {children}
-      </ul>
-    </section>
+      </div>
+    </PanelBlock>
   );
 }
 
 /** One action of an ActionList; the dialog it opens renders beside it. */
-export function ActionRow({
+export function ActionButton({
   label,
+  icon: Icon,
+  ends = false,
   onClick,
   children,
 }: {
   label: string;
+  icon?: Icon;
+  /** It ends something, so it is red. */
+  ends?: boolean;
   onClick: () => void;
   children?: ReactNode;
 }) {
   return (
-    <li>
-      <button
-        type="button"
-        onClick={onClick}
-        className="flex min-h-[44px] w-full items-center justify-between gap-3 px-3 py-2 text-left tipo-compacto text-texto hover:bg-superficie-hundida focus-visible:shadow-foco"
-      >
+    <>
+      <Button variant={ends ? "destructive" : "secondary"} onClick={onClick}>
+        {Icon === undefined ? null : <Icon aria-hidden="true" />}
         {label}
-        <ChevronRight size={18} strokeWidth={1.8} aria-hidden="true" />
-      </button>
+      </Button>
       {children}
-    </li>
+    </>
   );
 }

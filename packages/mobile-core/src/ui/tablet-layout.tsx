@@ -126,10 +126,13 @@ export function TabletColumns({
  * after another on a phone, unchanged.
  */
 export function TabletGrid({
+  align = "stretch",
   children,
   gap = spacing.lg,
   testID = "tablet-grid",
 }: {
+  /** «flex-start» keeps each card's own height beside a taller one (08T). */
+  align?: "flex-start" | "stretch";
   children: ReactNode;
   gap?: number;
   testID?: string;
@@ -142,7 +145,7 @@ export function TabletGrid({
   return (
     <View style={{ gap }} testID={testID}>
       {rows.map((row, index) => (
-        <View key={index} style={[styles.row, { gap }]}>
+        <View key={index} style={[styles.row, { alignItems: align, gap }]} testID={`${testID}-row`}>
           {row.map((item, cell) => (
             <View key={cell} style={styles.cell}>
               {item}
@@ -195,7 +198,7 @@ const styles = StyleSheet.create({
     borderRightWidth: 1,
     width: splitListWidth,
   },
-  row: { alignItems: "stretch", flexDirection: "row" },
+  row: { flexDirection: "row" },
   split: { flex: 1, flexDirection: "row" },
   splitWide: { marginHorizontal: -tabletPageMargin },
 });

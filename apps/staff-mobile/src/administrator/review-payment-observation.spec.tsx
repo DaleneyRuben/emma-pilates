@@ -123,7 +123,9 @@ describe("El dinero no llegó (Observar pago)", () => {
 
     // E-D06d: the sheet's one line, the field's one rule, no example.
     const sheet = await screen.findByTestId("observe-sheet");
-    expect(within(sheet).getByText("El plan de Valeria queda en pausa.")).toBeOnTheScreen();
+    expect(
+      within(sheet).getByText("Valeria no podrá reservar hasta regularizar su pago."),
+    ).toBeOnTheScreen();
     expect(within(sheet).getByText("Máximo 300 caracteres.")).toBeOnTheScreen();
     expect(within(sheet).getByTestId("observe-reason")).not.toHaveProp("placeholder");
     expect(within(sheet).getByTestId("observe-confirm")).toBeDisabled();
@@ -170,6 +172,11 @@ describe("El dinero no llegó (Observar pago)", () => {
     expect(within(screen.getByTestId("review-reason")).getByText("Motivo")).toBeOnTheScreen();
     expect(screen.getByText("El banco no muestra la transferencia.")).toBeOnTheScreen();
     expect(screen.getByTestId("review-state")).toHaveTextContent("Esperando nuevo comprobante");
+    // Pauses round (iPhone): beside that long tag «MONTO PAGADO» was cut to
+    // «PAGAD / O»; the label keeps its width and the tag goes under it.
+    expect(screen.getByTestId("review-hero-top")).toHaveStyle({ flexWrap: "wrap" });
+    expect(screen.getByText("Monto pagado")).toHaveStyle({ flexShrink: 0 });
+    expect(screen.getByText("Monto pagado")).not.toHaveStyle({ flex: 1 });
     expect(screen.queryByTestId("review-observe")).toBeNull();
   });
 
@@ -230,6 +237,8 @@ describe("El dinero no llegó (Observar pago)", () => {
 
     await fireEvent.press(await screen.findByTestId("review-reject"));
     await fireEvent.press(await screen.findByRole("radio", { name: "Otro motivo" }));
+    // E-D05 (344u): the reasons and the message have no lines.
+    expect(screen.getByTestId("review-reject-options")).not.toHaveStyle({ borderTopWidth: 1 });
     await fireEvent.changeText(screen.getByTestId("review-reject-reason"), "El monto no coincide.");
     await fireEvent.press(screen.getByTestId("review-reject-confirm"));
 

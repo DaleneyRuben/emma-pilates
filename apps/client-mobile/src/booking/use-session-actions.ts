@@ -16,6 +16,7 @@ import { useFocusEffect } from "@react-navigation/native";
 import { useCallback, useState } from "react";
 
 import { useClientFetcher } from "../client-fetcher";
+import { actionFailure } from "./action-failure";
 import { blocksBooking } from "./blocked-footer";
 import { problemMessage } from "./session-detail-copy";
 import type { ConfirmedBooking } from "./session-detail-screen";
@@ -210,8 +211,8 @@ export function useSessionActions(
         return;
       }
       setMessage(leaveFailure);
-    } catch {
-      setMessage(leaveFailure);
+    } catch (error) {
+      setMessage(actionFailure("No pudimos sacarte de la lista de espera.", error));
     } finally {
       setSubmitting(false);
     }

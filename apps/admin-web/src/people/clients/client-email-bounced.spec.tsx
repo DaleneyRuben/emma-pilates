@@ -45,7 +45,7 @@ const openLucia = async () => {
   await rendered.user.click(
     await screen.findByRole("button", { name: "Lucía Fernández" }),
   );
-  return screen.findByRole("dialog", { name: "Lucía Fernández" });
+  return screen.findByRole("region", { name: "Lucía Fernández" });
 };
 
 // Walkthrough n.º 2 (RW-clientas-ficha-correo-rebotado): Resend reported a
@@ -69,9 +69,8 @@ describe("a pending Client whose email bounced", () => {
         "No pudimos entregar el correo de activación a lucia@ejemplo.con: esa dirección no existe. Confirma el correo con la clienta.",
       ),
     ).toBeVisible();
-    // The board's state pill: solid Rosa profundo, since it waits on staff.
     expect(within(notice).getByText("El correo rebotó")).toHaveClass(
-      "bg-primario",
+      "text-peligro",
     );
     expect(within(panel).queryByText("Pendiente de activación")).toBeNull();
     expect(
@@ -86,9 +85,9 @@ describe("a pending Client whose email bounced", () => {
     expect(
       await within(panel).findByText("Pendiente de activación"),
     ).toBeVisible();
-    // RW-clientas-ficha-pendiente: the white pill with the Arcilla ring.
+    // RW-clientas-ficha-pendiente: the solid tag, since it waits.
     expect(within(panel).getByText("Pendiente de activación")).toHaveClass(
-      "bg-superficie",
+      "bg-primario",
     );
     expect(within(panel).queryByText("El correo rebotó")).toBeNull();
   });

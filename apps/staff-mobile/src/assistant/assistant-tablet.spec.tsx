@@ -85,20 +85,20 @@ describe("Assistant flows on a tablet", () => {
   it("draws the empty panel as the board's white card with a rosa 50 disc", async () => {
     const screen = await openClientSearch(assistantRoutes());
 
-    // Boards E-C01T/E-C04T: a white card (28/24), a rosa 50 disc ringed in
+    // Boards E-C01T/E-C04T: a block between lines (344u), a rosa 50 disc ringed in
     // rosa 200 and a Work Sans 16/600 title.
     expect(screen.getByTestId("client-panel-empty-card")).toHaveStyle({
-      backgroundColor: "#FFFBFB",
-      borderRadius: 20,
-      paddingHorizontal: 24,
+      backgroundColor: "transparent",
+      borderRadius: 0,
+      paddingHorizontal: 0,
       paddingVertical: 28,
     });
     expect(screen.getByTestId("empty-state-disc", { includeHiddenElements: true })).toHaveStyle({
-      backgroundColor: "#FEF6F2",
-      borderColor: "#E7CCBF",
+      backgroundColor: "#EFE1DD",
+      borderColor: "#DABDB8",
     });
     expect(screen.getByText(emptyPanel)).toHaveStyle({
-      fontFamily: "WorkSans_600SemiBold",
+      fontFamily: "FiraSans_500Medium",
       fontSize: 16,
     });
   });

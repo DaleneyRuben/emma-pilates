@@ -2,14 +2,15 @@ import { formatListDate } from "@pilates/api-contracts";
 import { useQuery } from "@tanstack/react-query";
 import type { SearchChange } from "../catalog/catalog-search";
 import { PageHeader } from "../components/page/page-header";
-import { LoadingNotice, QueryFailure } from "../components/page/query-failure";
-import { EmptyState } from "../components/ui/empty-state";
+import { LoadingTiles } from "../components/page/loading-tiles";
+import { QueryFailure } from "../components/page/query-failure";
+import { EmptyCard } from "../components/ui/empty-card";
+import { MapPin } from "../components/ui/icons";
 import { ListFilter } from "../components/table/list-filter";
 import { useKnownOption } from "../components/table/use-known-option";
 import { boliviaMonth, boliviaToday } from "../lib/bolivia-time";
 import {
   segmentClass,
-  segmentCompactClass,
   segmentCurrentClass,
   segmentedBarClass,
 } from "../components/ui/segmented";
@@ -47,7 +48,7 @@ function ReportTabs({
     <div
       role="tablist"
       aria-label="Vistas del reporte"
-      className={segmentedBarClass}
+      className={cn(segmentedBarClass, "md:w-[300px]")}
     >
       {tabs.map((tab) => {
         const selected = vista === tab.value;
@@ -58,11 +59,7 @@ function ReportTabs({
             role="tab"
             aria-selected={selected}
             onClick={() => onChange(tab.value)}
-            className={cn(
-              segmentClass,
-              segmentCompactClass,
-              selected && segmentCurrentClass,
-            )}
+            className={cn(segmentClass, selected && segmentCurrentClass)}
           >
             {tab.label}
           </button>
@@ -117,7 +114,7 @@ export function ReportPage({
   const months = reportMonths(range.from, range.to);
 
   return (
-    <article className="flex flex-col gap-5">
+    <article className="flex flex-col gap-3 md:gap-5">
       <PageHeader
         title="Dinero"
         subtitle={
@@ -125,33 +122,31 @@ export function ReportPage({
             ? "Caja del mes · Todas las sucursales"
             : `${formatListDate(range.from)} – ${formatListDate(range.to)} · ${scope}`
         }
-        actions={
-          finance ? undefined : (
-            <div className="flex flex-wrap items-start gap-3">
-              <ReportPeriodPicker
-                range={range}
-                today={today}
-                onChange={(next) => onSearchChange(next)}
-              />
-              <ListFilter
-                label="Sucursal"
-                value={search.branch}
-                options={[
-                  { value: "all", label: "Todas las sucursales" },
-                  ...(branches.data ?? []).map((option) => ({
-                    value: option.id,
-                    label:
-                      option.archivedAt === null
-                        ? option.name
-                        : `${option.name} (archivada)`,
-                  })),
-                ]}
-                onChange={(value) => onSearchChange({ branch: value })}
-              />
-            </div>
-          )
-        }
       />
+      {finance ? null : (
+        <ReportPeriodPicker
+          range={range}
+          today={today}
+          onChange={(next) => onSearchChange(next)}
+        >
+          <ListFilter
+            label="Sucursal"
+            icon={MapPin}
+            value={search.branch}
+            options={[
+              { value: "all", label: "Todas las sucursales" },
+              ...(branches.data ?? []).map((option) => ({
+                value: option.id,
+                label:
+                  option.archivedAt === null
+                    ? option.name
+                    : `${option.name} (archivada)`,
+              })),
+            ]}
+            onChange={(value) => onSearchChange({ branch: value })}
+          />
+        </ReportPeriodPicker>
+      )}
       <ReportTabs
         vista={search.vista}
         onChange={(vista) => onSearchChange({ vista })}
@@ -165,7 +160,7 @@ export function ReportPage({
         </div>
       ) : null}
       {finance || branchId === undefined ? null : (
-        <p className="rounded-tarjeta bg-superficie px-[18px] py-3 tipo-cuerpo text-texto shadow-tarjeta">
+        <p className="rounded-tarjeta border border-borde bg-superficie px-[18px] py-3 tipo-cuerpo text-texto">
           La nómina y los ingresos por QR se ven solo en «Todas las sucursales».
         </p>
       )}
@@ -179,7 +174,7 @@ export function ReportPage({
           }}
         />
       ) : income.data === undefined || expenses.data === undefined ? (
-        <LoadingNotice>Cargando el reporte…</LoadingNotice>
+        <LoadingTiles count={3}>Cargando el reporte…</LoadingTiles>
       ) : (
         <>
           <VoidedSales sales={income.data.voided} />
@@ -198,7 +193,7 @@ export function ReportPage({
           />
           {income.data.totalCentavos === 0 &&
           expenses.data.totalCentavos === 0 ? (
-            <EmptyState>Sin ingresos ni gastos en este rango.</EmptyState>
+            <EmptyCard>Sin ingresos ni gastos en este rango.</EmptyCard>
           ) : (
             <MonthChart
               months={monthTotals(
@@ -208,7 +203,7 @@ export function ReportPage({
               )}
             />
           )}
-          <div className="grid gap-5 min-[1100px]:grid-cols-2">
+          <div className="grid gap-5 min-[1280px]:grid-cols-2">
             <CategoryTable
               expenses={expenses.data}
               allBranches={branchId === undefined}

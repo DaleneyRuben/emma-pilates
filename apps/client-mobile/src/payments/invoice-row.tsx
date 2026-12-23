@@ -66,7 +66,7 @@ const styles = StyleSheet.create({
   // Redesign C10: the glyph on a 36 pt 100 disc, as the receipt's.
   icon: {
     alignItems: "center",
-    backgroundColor: colors.hairline,
+    backgroundColor: colors.secondaryTint,
     borderRadius: 18,
     height: 36,
     justifyContent: "center",
@@ -77,8 +77,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: spacing.smLg,
     minHeight: 64,
-    paddingLeft: spacing.mdLg,
-    paddingRight: spacing.md,
     paddingVertical: spacing.sm,
   },
 });

@@ -3,7 +3,6 @@ import { fireEvent, render, within } from "@testing-library/react-native";
 import { AuthenticationApiError, type AuthenticationApi } from "./authentication-api";
 import { AuthenticationFlow } from "./authentication-flow";
 import { CheckEmailScreen } from "./pending-registration-screens";
-import { shadows } from "../ui/tokens";
 
 function createApiMock(overrides: Partial<AuthenticationApi> = {}): AuthenticationApi {
   return {
@@ -72,23 +71,23 @@ describe("Revisa tu correo (01)", () => {
     expect(screen.getByRole("button", { name: "Cancelar registro" })).toBeOnTheScreen();
     // Audit CA-13 (C01o): 48 pt rows with 40 pt rosa 100 discs and 20 pt glyphs in a
     // rosa 100 list, the hairline inset 12 pt; the shared grabber on top.
-    expect(screen.getByTestId("sheet-grabber")).toHaveStyle({ backgroundColor: "#DAB9AB" });
+    expect(screen.getByTestId("sheet-grabber")).toHaveStyle({ backgroundColor: "#D8C9BB" });
     expect(screen.getByTestId("check-email-options")).toHaveStyle({
-      borderColor: "#F9E7DF",
-      boxShadow: shadows.card.boxShadow,
+      borderColor: "#DABDB8",
     });
     expect(screen.getByRole("button", { name: "Cambiar correo" })).toHaveStyle({
       minHeight: 48,
-      paddingHorizontal: 12,
       paddingVertical: 10,
     });
     const discs = screen.getAllByTestId("check-email-option-disc");
-    expect(discs[0]).toHaveStyle({ backgroundColor: "#F9E7DF", height: 40, width: 40 });
+    expect(discs[0]).toHaveStyle({ backgroundColor: "#EFE1DD", height: 40, width: 40 });
     expect(screen.getByTestId("glyph-mail", { includeHiddenElements: true })).toHaveProp(
       "width",
       20,
     );
-    expect(screen.getByTestId("check-email-options-divider")).toHaveStyle({ marginHorizontal: 12 });
+    expect(screen.getByTestId("check-email-options-divider")).not.toHaveStyle({
+      marginHorizontal: 12,
+    });
     // C01o: the rows carry no hints, and the deadline is one short line.
     expect(screen.queryByText("Si lo escribiste mal")).toBeNull();
     expect(screen.queryByText("Libera el correo para empezar de nuevo")).toBeNull();
@@ -110,8 +109,8 @@ describe("Revisa tu correo (01)", () => {
     // C01c4: after the card, before the buttons, the white aviso with its check.
     const notice = within(screen.getByTestId("auth-actions")).getByTestId("resent-notice");
     expect(notice).toHaveStyle({
-      backgroundColor: "#FFFBFB",
-      borderColor: "#E7CCBF",
+      backgroundColor: "#FFFDFA",
+      borderColor: "#DABDB8",
       borderRadius: 14,
       paddingHorizontal: 14,
       paddingVertical: 12,
@@ -188,7 +187,7 @@ describe("Revisa tu correo (01)", () => {
     ).toBeOnTheScreen();
     // Audit CA-08 (C01x): the confirming action is the Destructivo outline.
     expect(screen.getByRole("button", { name: "Sí, cancelar registro" })).toHaveStyle({
-      backgroundColor: "#FFFBFB",
+      backgroundColor: "#FFFDFA",
       borderColor: "#A04640",
     });
     expect(screen.queryByRole("button", { name: "Volver" })).toBeNull();

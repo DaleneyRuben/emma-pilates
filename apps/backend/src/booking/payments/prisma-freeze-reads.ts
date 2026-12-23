@@ -6,6 +6,11 @@ import {
   clientNameAndPhoto,
   clientNameSelect,
 } from '../client/client-photo-of';
+import {
+  listHealthPauseReviews,
+  readHealthPauseReview,
+} from '../health-pause/health-pause-freeze-list';
+import { readFreezeEffects, type FreezeEffects } from './freeze-moves';
 import { PaymentRuleError } from './payment-errors';
 
 const reviewSelect = {
@@ -36,14 +41,17 @@ const addCivil = (date: Date, days: number) =>
 const frozenDays = (startsOn: Date, endsOn: Date) =>
   Math.round((endsOn.getTime() - startsOn.getTime()) / 86_400_000) + 1;
 
-type DecisionEnds = { planEndsOn?: string; planEndsOnAfter?: string };
+type DecisionEnds = {
+  planEndsOn?: string;
+  planEndsOnAfter?: string;
+} & FreezeEffects;
 
 const isCivilText = (value: unknown): value is string =>
   typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value);
 
 // The ends written into the decision's audit record (approve, refuse,
 // withdraw). Older decisions have none and fall back to the derivation.
-const loadDecisionEnds = async (
+export const loadDecisionEnds = async (
   prisma: PrismaClient,
   rows: readonly { state: FreezeState; auditRecordId: string | null }[],
 ): Promise<Map<string, DecisionEnds>> => {
@@ -67,6 +75,13 @@ const loadDecisionEnds = async (
             : {}),
           ...(isCivilText(metadata.planEndsOnAfter)
             ? { planEndsOnAfter: metadata.planEndsOnAfter }
+            : {}),
+          ...(isCivilText(metadata.nextPlanStartsOn) &&
+          isCivilText(metadata.nextPlanStartsOnAfter)
+            ? {
+                nextPlanStartsOn: metadata.nextPlanStartsOn,
+                nextPlanStartsOnAfter: metadata.nextPlanStartsOnAfter,
+              }
             : {}),
         },
       ];
@@ -106,13 +121,14 @@ const toReview = (
     row.state === FreezeState.REFUSED || row.state === FreezeState.WITHDRAWN
       ? null
       : addCivil(before, days);
-  // A withdrawn request was decided by the Client herself, not by staff.
+  // The Client withdraws her own request; a health pause or a voided sale
+  // takes one off by the staff member who did that.
   const decidedByName =
-    row.state === FreezeState.WITHDRAWN
-      ? row.client.name
-      : (row.decidedByAccount?.staffMember?.name ?? null);
+    row.decidedByAccount?.staffMember?.name ??
+    (row.state === FreezeState.WITHDRAWN ? row.client.name : null);
   return {
     id: row.id,
+    kind: 'freeze' as const,
     ...clientNameAndPhoto(row.client),
     planName: row.subscription.planNameSnapshot,
     // FIX-091 (W16 B): what her Plan has left, as the review panel says.
@@ -125,16 +141,28 @@ const toReview = (
     planEndsOn: recorded.planEndsOn ?? civil(before),
     planEndsOnAfter:
       after === null ? null : (recorded.planEndsOnAfter ?? civil(after)),
+    ...(recorded.nextPlanStartsOn === undefined
+      ? {}
+      : {
+          nextPlanStartsOn: recorded.nextPlanStartsOn,
+          nextPlanStartsOnAfter: recorded.nextPlanStartsOnAfter,
+        }),
+    ...(recorded.cancelledBookings === undefined
+      ? {}
+      : { cancelledBookings: recorded.cancelledBookings }),
     decidedAt: row.decidedAt?.toISOString() ?? null,
     decidedByName,
     refusalReason: row.refusalReason,
   };
 };
 
-// The latest decisions first, so Congelamientos can show what was decided.
+// The latest decisions first, so Pausas can show what was decided.
 const decidedListLimit = 50;
 
-export const createFreezeReads = (prisma: PrismaClient) => ({
+export const createFreezeReads = (
+  prisma: PrismaClient,
+  now: () => Date = () => new Date(),
+) => ({
   listRequestedFreezes: async (principal: AuthenticatedPrincipal) => {
     requireOperations(principal);
     const rows = await prisma.freeze.findMany({
@@ -142,7 +170,14 @@ export const createFreezeReads = (prisma: PrismaClient) => ({
       orderBy: { createdAt: 'asc' },
       select: reviewSelect,
     });
-    return rows.map((row) => toReview(row));
+    // One at a time: each reads all her plans, and the list is short.
+    const reviews: ReturnType<typeof toReview>[] = [];
+    for (const row of rows) {
+      reviews.push(
+        toReview(row, await readFreezeEffects(prisma, row.id, now())),
+      );
+    }
+    return reviews;
   },
   listDecidedFreezes: async (principal: AuthenticatedPrincipal) => {
     requireOperations(principal);
@@ -162,9 +197,18 @@ export const createFreezeReads = (prisma: PrismaClient) => ({
       select: reviewSelect,
     });
     const ends = await loadDecisionEnds(prisma, rows);
-    return rows.map((row) =>
-      toReview(row, ends.get(row.auditRecordId ?? '') ?? {}),
-    );
+    // Booking ADR-0017: the pauses for health, in the same list.
+    const forHealth = await listHealthPauseReviews(prisma, decidedListLimit);
+    const instant = (review: { decidedAt: string | null }) =>
+      review.decidedAt ?? '';
+    return [
+      ...rows.map((row) =>
+        toReview(row, ends.get(row.auditRecordId ?? '') ?? {}),
+      ),
+      ...forHealth,
+    ]
+      .sort((one, other) => instant(other).localeCompare(instant(one)))
+      .slice(0, decidedListLimit);
   },
   readFreezeReview: async (
     command: { freezeId: string },
@@ -176,10 +220,15 @@ export const createFreezeReads = (prisma: PrismaClient) => ({
       select: reviewSelect,
     });
     if (row === null) {
+      const forHealth = await readHealthPauseReview(prisma, command.freezeId);
+      if (forHealth !== null) return forHealth;
       throw new PaymentRuleError(
         'freeze_not_allowed',
-        'Este plan no se puede congelar.',
+        'Este plan no se puede pausar.',
       );
+    }
+    if (row.state === FreezeState.REQUESTED) {
+      return toReview(row, await readFreezeEffects(prisma, row.id, now()));
     }
     const ends = await loadDecisionEnds(prisma, [row]);
     return toReview(row, ends.get(row.auditRecordId ?? '') ?? {});

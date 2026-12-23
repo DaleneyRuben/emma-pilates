@@ -92,6 +92,8 @@ export function MonthEarningsScreen({
   const navigation = useNavigation<EarningsNavigation>();
   const backLabel = usePreviousScreenLabel();
   const tablet = useIsTablet();
+  // Every tablet board (E-M10cT to E-M10qT) draws the branch, the phone's do not.
+  const decoration = tablet ? "rama" : "none";
   const [today] = useState(() => currentMonth(new Date()));
   const month = route.params?.month ?? today;
   const earnings = useMonthEarnings(month, month === today);
@@ -108,7 +110,7 @@ export function MonthEarningsScreen({
   if (earnings.pending) {
     return (
       <WideScreens>
-        <Screen style={styles.screen}>
+        <Screen decoration={decoration} style={styles.screen}>
           {header}
           <LoadingState label="Cargando lo que ganaste" />
         </Screen>
@@ -118,7 +120,7 @@ export function MonthEarningsScreen({
   if (earnings.loaded === null) {
     return (
       <WideScreens>
-        <Screen style={styles.screen}>
+        <Screen decoration={decoration} style={styles.screen}>
           {header}
           <QueryFailure label="No pudimos cargar lo que ganaste." onRetry={earnings.retry} />
         </Screen>
@@ -131,7 +133,7 @@ export function MonthEarningsScreen({
     navigation.navigate("PayStatement", { statementId });
   return (
     <WideScreens>
-      <Screen style={styles.screen}>
+      <Screen decoration={decoration} style={styles.screen}>
         <FootColumn style={styles.body}>
           {header}
           <FootColumnScrollView
@@ -141,11 +143,11 @@ export function MonthEarningsScreen({
             testID="month-earnings"
           >
             <EmphasisCard eyebrow={totalEyebrow(loaded)} testID="month-earnings-total">
-              <Text tone="onDark" variant="cifra-grande">
+              <Text tone="onRose" variant="cifra-grande">
                 {formatMoney(loaded.totalCentavos)}
               </Text>
               {note === null ? null : (
-                <Text tone="onDark" variant="titulo-fila">
+                <Text tone="onRose" variant="titulo-fila">
                   {note}
                 </Text>
               )}

@@ -70,7 +70,7 @@ const open = async () => {
   );
   return {
     ...rendered,
-    panel: await screen.findByRole("dialog", { name: "Factura" }),
+    panel: (await screen.findAllByRole("region", { name: "Factura" }))[0]!,
   };
 };
 

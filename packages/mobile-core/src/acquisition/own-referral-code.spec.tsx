@@ -79,8 +79,8 @@ describe("own referral code (BKM-017)", () => {
     );
 
     expect(screen.getByTestId("referral-code-card")).toHaveStyle({
-      backgroundColor: "#93615D",
-      paddingBottom: 12,
+      backgroundColor: "#DABDB8",
+      paddingBottom: 4,
       paddingHorizontal: 20,
       paddingTop: 20,
     });
@@ -113,7 +113,7 @@ describe("own referral code (BKM-017)", () => {
     expect(screen.queryByText("Cancelar")).toBeNull();
     expect(screen.getByRole("button", { name: "Cerrar" })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Guardar código" })).toHaveStyle({ minHeight: 52 });
-    expect(screen.getByTestId("sheet-grabber")).toHaveStyle({ backgroundColor: "#DAB9AB" });
+    expect(screen.getByTestId("sheet-grabber")).toHaveStyle({ backgroundColor: "#D8C9BB" });
     const field = screen.getByLabelText("Tu nuevo código");
     await fireEvent.changeText(field, "sofia");
     await act(async () => {

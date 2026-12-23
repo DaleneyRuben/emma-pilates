@@ -1,59 +1,74 @@
 import type { ReactNode } from "react";
 import { cn } from "../../lib/cn";
+import { IconDisc } from "./icon-disc";
+import type { Icon } from "./icons";
 
 const tones = {
-  destacado: "bg-destacado text-sobre-primario shadow-destacado",
-  medio: "bg-medio text-sobre-primario",
-  tarjeta: "bg-superficie text-texto shadow-tarjeta",
+  destacado: "border border-destacado bg-destacado text-sobre-destacado",
+  tarjeta: "border border-borde bg-superficie text-texto",
 } as const;
 
-type StatTileProps = {
-  label: string;
-  figure: string;
-} & (
-  | {
-      tone?: "destacado" | "tarjeta";
-      line?: ReactNode;
-      children?: ReactNode;
-    }
-  | {
-      /**
-       * A Palo de rosa block carries large white text only (rule 3), so it
-       * takes no small line and no children.
-       */
-      tone: "medio";
-      line?: never;
-      children?: never;
-    }
-);
-
 /**
- * FIX-091, Rosa Emma (rw.py kpis), follow-up 285: the one KPI of the admin
- * web. The row leads with the Rosa profundo block (`destacado`, its
- * `etiqueta` on 600); a Palo de rosa block (`medio`) carries large white
- * text only, so its label sits under the figure in `destacado`; the rest are
- * white cards. The figure is `cifra-grande` (28 px below md).
+ * A figure (follow-up 345): a closed card with its small capitals, the
+ * number and one line under it. `destacado` is the one that leads, on Rosa
+ * empolvado, where everything is cacao. On the phone the number is smaller
+ * and sits at the foot of the card, level with its neighbours.
  */
 export function StatTile({
   label,
   figure,
   line,
   tone = "tarjeta",
+  bigLabel = false,
+  size = "auto",
+  icon: Glyph,
   children,
-}: StatTileProps) {
-  const medio = tone === "medio";
+}: {
+  label: string;
+  figure: string;
+  tone?: keyof typeof tones;
+  /** The larger capitals, over a figure of the month (Sueldos). */
+  bigLabel?: boolean;
+  /** The large figure on the phone too, or Crimson on the laptop too. */
+  size?: "auto" | "large" | "small";
+  /** A glyph in a soft disc before the label, on the laptop. */
+  icon?: Icon;
+  line?: ReactNode;
+  children?: ReactNode;
+}) {
   return (
     <section
       aria-label={label}
       className={cn(
-        "flex min-w-0 flex-col gap-1.5 rounded-tarjeta px-5 py-[18px]",
-        medio && "justify-end gap-0.5",
+        "flex min-w-0 flex-col gap-1 rounded-tarjeta p-3.5",
         tones[tone],
       )}
     >
-      {medio ? null : <h2 className="tipo-etiqueta">{label}</h2>}
-      <p className="tipo-cifra-grande whitespace-nowrap">{figure}</p>
-      {medio ? <h2 className="tipo-destacado">{label}</h2> : null}
+      <h2
+        className={cn(
+          bigLabel ? "tipo-etiqueta" : "tipo-etiqueta-cifra",
+          Glyph !== undefined && "flex items-center gap-2",
+        )}
+      >
+        {Glyph === undefined ? null : (
+          <IconDisc className="size-9 max-md:hidden">
+            <Glyph size={18} aria-hidden="true" />
+          </IconDisc>
+        )}
+        {label}
+      </h2>
+      <p
+        className={cn(
+          "whitespace-nowrap",
+          size === "large"
+            ? "tipo-cifra-grande"
+            : size === "small"
+              ? "tipo-cifra"
+              : "tipo-cifra max-md:mt-auto md:tipo-cifra-grande",
+        )}
+      >
+        {figure}
+      </p>
       {line === undefined ? null : (
         <div className="flex flex-col gap-1 tipo-secundario">{line}</div>
       )}

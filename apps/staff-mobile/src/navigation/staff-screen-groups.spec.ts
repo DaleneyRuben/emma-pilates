@@ -47,6 +47,19 @@ describe("the Staff tabs and their stacks", () => {
     );
   });
 
+  // Follow-up 347: a health pause opens from her file and from Pausas, never for reception.
+  it.each([
+    ["administrator", "PaymentsTab"],
+    ["coordinator", "HomeTab"],
+    ["administrator", "ClientsTab"],
+    ["coordinator", "ClientsTab"],
+  ] as const)("opens a health pause from the %s's %s", (role, tab) => {
+    const steps = ["HealthPauseDetail", "ChangeHealthPause", "HealthPauseReview"];
+    expect(stack(role, tab)).toEqual(expect.arrayContaining(steps));
+    expect(stack("assistant", "ClientsTab")).not.toEqual(expect.arrayContaining(steps));
+    for (const step of [...steps, "HealthPause"]) expect(taskRoutes.has(step)).toBe(true);
+  });
+
   // E-K06 / E-C01: the Coordinator's «Facturas por subir» is on her Inicio,
   // never in Clientas, where the Assistant and the Administrator keep it.
   it("keeps Facturas out of the Coordinator's Clientas", () => {

@@ -172,7 +172,7 @@ describe('freeze approval bounds', () => {
     });
   });
 
-  it('refuses a Freeze that would overlap a queued renewal', async () => {
+  it('lets her ask for a Freeze when a renewal is queued right after', async () => {
     const client = await world.newClient('Renovada');
     const sale = await cash(client.clientId, quarterly.id);
     const subscription = await prisma.subscription.findFirstOrThrow({
@@ -213,12 +213,12 @@ describe('freeze approval bounds', () => {
             subscriptionId: subscription.id,
             startsOn: overlappingStart,
             endsOn: subscription.endsOn.toISOString().slice(0, 10),
-            reason: 'Pisa la renovación',
+            reason: 'Con renovación',
           },
           client,
         ),
       ),
-    ).resolves.toBe('freeze_not_allowed');
+    ).resolves.toBe('resolved');
   });
 
   it('does not extend the plan a second time when approval races', async () => {

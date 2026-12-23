@@ -5,7 +5,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { loadPdfPage } from "./load-pdf-page";
 import { Text as ScaleText } from "../ui/text";
-import { colors, rosa } from "../ui/tokens";
+import { colors } from "../ui/tokens";
 import { PdfInvoice } from "./pdf-invoice";
 
 // FIX-051 (verification n.º 45, design follow-up 256 § 3, ADR-0110): a PDF
@@ -139,7 +139,7 @@ describe("PdfInvoice", () => {
     const screen = await renderInvoice(pageFetcher(2));
 
     const page = await screen.findByRole("button", { name: "Ver la factura, 2 páginas" });
-    expect(page).toHaveStyle({ borderColor: rosa[200], borderRadius: 8, width: 140 });
+    expect(page).toHaveStyle({ borderColor: "#DABDB8", borderRadius: 8, width: 140 });
     expect(screen.getByTestId("pdf-invoice-pill")).toHaveStyle({
       borderRadius: 8,
       height: 24,
@@ -153,7 +153,7 @@ describe("PdfInvoice", () => {
     const tile = await screen.findByLabelText("Factura en PDF", {}, { timeout: 5000 });
     expect(tile).toHaveStyle({
       backgroundColor: colors.card,
-      borderColor: rosa[200],
+      borderColor: "#DABDB8",
       width: 140,
     });
   });
@@ -163,7 +163,7 @@ describe("PdfInvoice", () => {
     const screen = await renderInvoice(pageFetcher(1), true);
 
     const page = await screen.findByRole("button", { name: "Ver la factura, 1 página" });
-    expect(page).toHaveStyle({ borderColor: rosa[100], width: 64 });
+    expect(page).toHaveStyle({ borderColor: "#DABDB8", width: 64 });
   });
 
   // E-D29: the Staff viewer names the file, «factura-131.pdf · 1 de 2».

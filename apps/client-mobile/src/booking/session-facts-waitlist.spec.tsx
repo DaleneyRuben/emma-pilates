@@ -43,33 +43,32 @@ describe("SessionFacts beside the list", () => {
   });
 });
 
-// Audit CC-04 (C04, C04b): compact rows (padding 9/14), labels in compacto,
-// values in compacto-600, hairlines inset by 14.
+// C04, C04b (1.7.0): compact rows flush with their lines (padding 11/0), labels
+// in compacto, values in compacto-600.
 describe("SessionFacts rows", () => {
-  it("draws compact rows with inset hairlines", async () => {
+  it("draws compact rows flush with their hairlines", async () => {
     const screen = await render(
       <SessionFacts paidPlan cancellationWindowMinutes={150} detail={detail} full />,
     );
 
     const branch = screen.getByTestId("session-fact-branch");
-    expect(branch).toHaveStyle({ paddingHorizontal: 14, paddingVertical: 9 });
+    expect(branch).toHaveStyle({ paddingHorizontal: 0, paddingVertical: 11 });
     expect(branch).not.toHaveStyle({ minHeight: 48 });
     expect(screen.getByText("Sucursal")).toHaveStyle({
-      fontFamily: "WorkSans_400Regular",
+      fontFamily: "FiraSans_400Regular",
       fontSize: 14,
     });
     expect(screen.getByText("Centro")).toHaveStyle({
-      fontFamily: "WorkSans_600SemiBold",
+      fontFamily: "FiraSans_500Medium",
       fontSize: 14,
     });
     expect(screen.getByTestId("session-trainer-name")).toHaveStyle({ fontSize: 14 });
     expect(screen.getByText("Lugares")).toHaveStyle({
-      fontFamily: "WorkSans_400Regular",
+      fontFamily: "FiraSans_400Regular",
       fontSize: 14,
     });
-    expect(screen.getAllByTestId("session-fact-divider")[0]).toHaveStyle({
-      height: 1,
-      marginHorizontal: 14,
-    });
+    const divider = screen.getAllByTestId("session-fact-divider")[0];
+    expect(divider).toHaveStyle({ height: 1 });
+    expect(divider).not.toHaveStyle({ marginHorizontal: 14 });
   });
 });

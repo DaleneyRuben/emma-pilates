@@ -1,4 +1,3 @@
-import { StatusBar } from "expo-status-bar";
 import { createContext, useContext, type ReactNode } from "react";
 import { Modal, Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
@@ -6,6 +5,7 @@ import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from "react-native-
 import { Line } from "react-native-svg";
 
 import { LineIcon } from "../ui/line-icon";
+import { CoveringClock } from "../ui/offline-banner";
 import { useIsTablet } from "../ui/tablet-layout";
 import { Text } from "../ui/text";
 import { colors, spacing } from "../ui/tokens";
@@ -103,7 +103,7 @@ export function ViewerFrame({
       <GestureHandlerRootView style={styles.root}>
         <SafeAreaProvider>
           {/* The light ground takes the dark status bar (follow-up 341a). */}
-          {visible ? <StatusBar style="dark" /> : null}
+          {visible ? <CoveringClock /> : null}
           <SafeAreaView style={styles.viewer} testID="pdf-invoice-ground">
             <View
               style={[

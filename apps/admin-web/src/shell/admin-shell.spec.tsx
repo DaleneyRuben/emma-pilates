@@ -33,8 +33,9 @@ const destinations = [
   "Ajustes",
 ];
 
-// Follow-up 232 (P01–P09): the icon rail, the top bar with the global
-// search, and each destination's pages as tabs.
+// Follow-up 345 (RW-marco): the side menu with the open destination's pages
+// under it, the search and the Branch over the page, and on the phone the
+// tab bar and «Más».
 describe("admin shell", () => {
   useMockServer();
   beforeEach(() => server.use(...signedInHandlers(), ...emptyPageHandlers()));
@@ -56,8 +57,7 @@ describe("admin shell", () => {
       expect(
         within(rail()).getByRole("link", { name: "Inicio" }),
       ).toHaveAttribute("aria-current", "page");
-      // Rosa Emma (design/web): «Emma Pilates Studio» heads the Rosa
-      // profundo sidebar, then Inicio; no logo image.
+      // «Emma Pilates Studio» heads the menu, then Inicio; no logo image.
       expect(
         within(rail()).queryByRole("img", { name: "Emma Pilates Studio" }),
       ).toBeNull();
@@ -80,7 +80,7 @@ describe("admin shell", () => {
       expect(router.state.location.pathname).toBe("/dinero/pagos");
       expect(
         within(rail()).getByRole("link", { name: "Dinero" }),
-      ).toHaveAttribute("aria-current", "page");
+      ).toHaveAttribute("aria-current");
       const tabs = screen.getByRole("navigation", {
         name: "Páginas de Dinero",
       });
@@ -149,7 +149,7 @@ describe("admin shell", () => {
       ).not.toBeInTheDocument();
     });
 
-    it("carries the search, the Branch and the account in the top bar", async () => {
+    it("carries the search and the Branch over the page, and the account at the foot of the menu", async () => {
       renderShell("/horario");
       await heading("Horario");
 
@@ -161,9 +161,7 @@ describe("admin shell", () => {
         await within(topBar).findByRole("button", { name: "Sucursal Centro" }),
       ).toBeInTheDocument();
       expect(
-        await within(topBar).findByRole("button", {
-          name: "Tu cuenta: Paola Mendoza",
-        }),
+        await screen.findByRole("button", { name: "Tu cuenta: Paola Mendoza" }),
       ).toBeInTheDocument();
     });
 
@@ -182,20 +180,24 @@ describe("admin shell", () => {
       await waitFor(() => expect(screen.getByRole("main")).toHaveFocus());
     });
 
-    it("counts what waits on the destination and on its tab", async () => {
+    it("counts what waits on a closed destination, and on its page once open", async () => {
       server.use(pendingBadgeHandler(3));
-      renderShell("/dinero/gastos");
-      await heading("Gastos");
+      const { user } = renderShell("/horario");
+      await heading("Horario");
 
-      expect(
+      await user.click(
         await within(rail()).findByRole("link", {
           name: "Dinero, 3 por revisar",
         }),
-      ).toBeInTheDocument();
+      );
+      await heading("Pagos");
       expect(
         within(
           screen.getByRole("navigation", { name: "Páginas de Dinero" }),
         ).getByRole("link", { name: "Pagos, 3 por revisar" }),
+      ).toBeInTheDocument();
+      expect(
+        within(rail()).getByRole("link", { name: "Dinero" }),
       ).toBeInTheDocument();
     });
 
@@ -228,49 +230,103 @@ describe("admin shell", () => {
   describe("on a narrow browser", () => {
     useNarrowViewport();
 
-    it("opens the nine destinations from the menu button and closes after navigating", async () => {
-      const { user } = renderShell("/");
+    const linksOf = (container: HTMLElement) =>
+      within(container)
+        .getAllByRole("link")
+        .map((link) => link.textContent);
+
+    it("moves with the tab bar and lists every other page in «Más»", async () => {
+      const { user, router } = renderShell("/");
       await heading(/^Buen/);
 
+      expect(linksOf(rail())).toEqual([
+        "Inicio",
+        "Horario",
+        "Clientas",
+        "Pagos",
+        "Más",
+      ]);
       expect(
-        screen.queryByRole("navigation", { name: "Secciones" }),
-      ).not.toBeInTheDocument();
-      expect(
-        within(screen.getByRole("banner")).getByText("Emma Pilates Studio"),
-      ).toBeInTheDocument();
+        within(rail()).getByRole("link", { name: "Inicio" }),
+      ).toHaveAttribute("aria-current", "page");
 
-      await user.click(screen.getByRole("button", { name: "Abrir menú" }));
-
-      const drawer = await screen.findByRole("dialog", { name: "Menú" });
-      expect(
-        within(drawer)
-          .getAllByRole("link")
-          .map((link) => link.textContent),
-      ).toEqual(destinations);
-      await user.click(within(drawer).getByRole("link", { name: "Estudio" }));
-
-      await heading("Personal");
-      expect(
-        screen.queryByRole("dialog", { name: "Menú" }),
-      ).not.toBeInTheDocument();
-      expect(
-        screen.getByRole("navigation", { name: "Páginas de Estudio" }),
-      ).toBeInTheDocument();
-    });
-
-    it("closes the menu from its own button", async () => {
-      const { user } = renderShell("/");
-      await heading(/^Buen/);
-
-      await user.click(screen.getByRole("button", { name: "Abrir menú" }));
-      const drawer = await screen.findByRole("dialog", { name: "Menú" });
-      await user.click(
-        within(drawer).getByRole("button", { name: "Cerrar menú" }),
+      await user.click(within(rail()).getByRole("link", { name: "Más" }));
+      await heading("Más");
+      expect(document.title).toBe("Más · Emma");
+      expect(within(rail()).getByRole("link", { name: "Más" })).toHaveAttribute(
+        "aria-current",
+        "page",
       );
+      const section = (name: string) => screen.getByRole("region", { name });
+      expect(linksOf(section("Horario"))).toEqual(["Nutrición"]);
+      expect(linksOf(section("Clientas"))).toEqual([
+        "Para contactar",
+        "Pausas",
+      ]);
+      expect(linksOf(section("Dinero"))).toEqual(["Caja", "Sueldos", "Gastos"]);
+      expect(linksOf(section("Ajustes"))).toHaveLength(5);
 
-      expect(
-        screen.queryByRole("dialog", { name: "Menú" }),
-      ).not.toBeInTheDocument();
+      await user.click(
+        within(section("Estudio")).getByRole("link", { name: "Personal" }),
+      );
+      await heading("Personal");
+      expect(router.state.location.pathname).toBe("/estudio/personal");
+      expect(within(rail()).getByRole("link", { name: "Más" })).toHaveAttribute(
+        "aria-current",
+        "page",
+      );
     });
+
+    it("switches between a destination's pages under the title only where the boards do", async () => {
+      renderShell("/horario");
+      await heading("Horario");
+      expect(
+        linksOf(screen.getByRole("navigation", { name: "Páginas de Horario" })),
+      ).toEqual(["Clases", "Nutrición"]);
+    });
+
+    it("draws no switch on Clientas, whose other pages are in «Más»", async () => {
+      renderShell("/clientas");
+      await heading("Clientas");
+      expect(
+        screen.queryByRole("navigation", { name: /^Páginas de/ }),
+      ).not.toBeInTheDocument();
+      expect(
+        within(rail()).getByRole("link", { name: "Clientas" }),
+      ).toHaveAttribute("aria-current", "page");
+    });
+
+    it("asks before logging out from «Más»", async () => {
+      const { user } = renderShell("/mas");
+      await heading("Más");
+      await user.click(screen.getByRole("button", { name: "Cerrar sesión" }));
+      expect(
+        await screen.findByRole("alertdialog", { name: "¿Cerrar sesión?" }),
+      ).toBeInTheDocument();
+    });
+
+    it("searches on a screen of its own, with the way back to the page", async () => {
+      const { user } = renderShell("/horario");
+      await heading("Horario");
+      await user.click(
+        screen.getByRole("button", { name: "Buscar una clienta" }),
+      );
+      const search = await screen.findByRole("dialog", {
+        name: "Buscar una clienta",
+      });
+      expect(
+        within(search).getByRole("combobox", { name: "Buscar una clienta" }),
+      ).toBeInTheDocument();
+      await user.click(
+        within(search).getByRole("button", { name: "Volver a Horario" }),
+      );
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
+  });
+
+  it("opens Inicio for the phone's «Más» on a desktop browser", async () => {
+    const { router } = renderShell("/mas");
+    await heading(/^Buen/);
+    expect(router.state.location.pathname).toBe("/");
   });
 });

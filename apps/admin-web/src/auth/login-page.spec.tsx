@@ -163,9 +163,7 @@ describe("AW01 Login", () => {
 
     expect(
       screen.getByRole("textbox", { name: "Correo electrónico" }),
-    ).toHaveAccessibleDescription(
-      "Ej.: tu@correo.com Escribe un correo electrónico válido.",
-    );
+    ).toHaveAccessibleDescription("Escribe un correo electrónico válido.");
     expect(screen.getByLabelText("Contraseña")).toHaveAccessibleDescription(
       "Escribe tu contraseña.",
     );

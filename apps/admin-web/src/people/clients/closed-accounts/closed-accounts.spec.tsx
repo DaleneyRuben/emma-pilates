@@ -176,11 +176,8 @@ describe("Clientas › Cuenta cerrada", () => {
     });
     expect(
       within(dialog).getByText(
-        "Borramos su nombre, correo y teléfono de esta lista. Usa esto cuando la persona te pida que paremos.",
+        "Borramos su nombre, correo y teléfono de esta lista. Usa esto cuando la persona te pida que paremos. Esta acción no se puede deshacer.",
       ),
-    ).toBeInTheDocument();
-    expect(
-      within(dialog).getByText("Esta acción no se puede deshacer."),
     ).toBeInTheDocument();
     await user.click(
       within(dialog).getByRole("button", { name: "Borrar contacto" }),

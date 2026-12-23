@@ -29,7 +29,7 @@ describe("Nutritionist agenda: attendance on the hero", () => {
 
     const hero = within(await screen.findByTestId("next-appointment"));
     expect(hero.getByText("En curso")).toBeOnTheScreen();
-    expect(hero.getByText("¿Asistió Mariana?")).toHaveStyle({ color: "#FFFBFB" });
+    expect(hero.getByText("¿Asistió Mariana?")).toHaveStyle({ color: "#6A4643" });
     expect(hero.getByRole("button", { name: "Mariana Peña: Asistió" })).not.toBeSelected();
     expect(hero.getByRole("button", { name: "Mariana Peña: Faltó" })).toHaveStyle({
       minHeight: 44,

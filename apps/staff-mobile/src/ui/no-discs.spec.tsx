@@ -65,16 +65,16 @@ describe("Staff rows without discs", () => {
       </>,
     );
     expect(backgrounds(screen.toJSON() as Node)).not.toContain(rubor);
-    expect(screen.getByText("Cerrar sesión")).toHaveStyle({ color: "#93615D" });
+    expect(screen.getByText("Cerrar sesión")).toHaveStyle({ color: "#4A4A4A" });
   });
 
   it("draws a person's initials in bold white on rosa profundo", async () => {
     const screen = await render(<PersonRow name="Carla Mendoza" />);
 
     expect(screen.getByText("CM")).toHaveStyle({
-      color: "#FFFBFB",
-      fontFamily: "WorkSans_700Bold",
+      color: "#4A4A4A",
+      fontFamily: "FiraSans_600SemiBold",
     });
-    expect(screen.getByText("CM").parent).toHaveStyle({ backgroundColor: "#93615D" });
+    expect(screen.getByText("CM").parent).toHaveStyle({ backgroundColor: "#EFE1DD" });
   });
 });

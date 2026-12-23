@@ -13,11 +13,21 @@ export const subscriptionEndsWithinReminderWindow = (
   return endsOn >= today && endsOn <= latest;
 };
 
+// A plan with a health pause has a new end, so it is reminded again, once
+// for each end (booking ADR-0017).
+export const expiryReminderKey = (subscription: {
+  id: string;
+  movedEndsOn: Date | null;
+}): string =>
+  subscription.movedEndsOn === null
+    ? `subscription-expiring:${subscription.id}`
+    : `subscription-expiring:${subscription.id}:${subscription.movedEndsOn.toISOString().slice(0, 10)}`;
+
 type RemindExpiringSubscriptionsDependencies = {
   today: Date;
   findSubscriptionsEndingWithin(
     today: Date,
-  ): Promise<{ id: string; accountId: string }[]>;
+  ): Promise<{ id: string; accountId: string; movedEndsOn: Date | null }[]>;
   record(notification: NewNotification): Promise<void>;
 };
 
@@ -33,7 +43,7 @@ export const remindExpiringSubscriptions = async (
       accountId: subscription.accountId,
       category: 'reminder',
       type: 'subscription_expiring',
-      businessEventKey: `subscription-expiring:${subscription.id}`,
+      businessEventKey: expiryReminderKey(subscription),
       title: 'Plan por vencer',
       message:
         'Tu plan vence en 3 días. Renueva cuando quieras y elige tu fecha de inicio.',

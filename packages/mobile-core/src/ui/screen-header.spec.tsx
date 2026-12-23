@@ -4,7 +4,8 @@ import { Dimensions, StyleSheet } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { Screen, ScreenHeader, ScreenTopBar, WideScreens } from "../index";
-import { spacing } from "./tokens";
+import { DetailPanelContext } from "./detail-panel-context";
+import { colors, spacing } from "./tokens";
 import { textVariants } from "./type-scale";
 import { Text } from "./text";
 
@@ -22,7 +23,7 @@ describe("ScreenHeader", () => {
 
     expect(screen.getByRole("header", { name: "Mi plan" })).toHaveStyle({
       ...textVariants["titulo-pagina"],
-      color: "#93615D",
+      color: "#4A4A4A",
     });
     const back = screen.getByRole("button", { name: "Volver" });
     expect(back).toHaveStyle({ minHeight: 44, minWidth: 44 });
@@ -67,7 +68,7 @@ describe("ScreenHeader", () => {
     expect(holder.paddingHorizontal).toBeUndefined();
     expect(screen.getByText("3 sin leer")).toHaveStyle({
       ...textVariants.compacto,
-      color: "#93615D",
+      color: "#4A4A4A",
     });
   });
 
@@ -87,7 +88,7 @@ describe("ScreenHeader", () => {
     );
 
     expect(screen.getByTestId("back-disc")).toHaveStyle({
-      backgroundColor: "#FFFBFB",
+      backgroundColor: "#FFFDFA",
       borderRadius: 18,
       height: 36,
       width: 36,
@@ -128,6 +129,23 @@ describe("ScreenHeader", () => {
     });
   });
 
+  // E-D04 and E-D04T: the queue's place is a small tag, never a second capsule.
+  it("ends the back row with the eyebrow as a tag and lifts it over the title beside a list", async () => {
+    const header = <ScreenHeader eyebrow="2 de 3" eyebrowTag onBack={jest.fn()} title="Pago" />;
+    const screen = await render(header);
+
+    const tag = screen.getByTestId("screen-header-eyebrow-tag");
+    expect(tag).toHaveStyle({ backgroundColor: colors.secondaryTint, borderRadius: 8 });
+    expect(tag.parent?.parent).toContainElement(screen.getByTestId("back-bar"));
+    expect(screen.queryByTestId("screen-header-eyebrow-capsule")).toBeNull();
+
+    await screen.rerender(
+      <DetailPanelContext.Provider value={true}>{header}</DetailPanelContext.Provider>,
+    );
+    expect(screen.queryByTestId("back-bar")).toBeNull();
+    expect(screen.getByTestId("screen-header-eyebrow-tag")).toBeOnTheScreen();
+  });
+
   it("puts the eyebrow on a white capsule and an accessory at the end of the title", async () => {
     const screen = await render(
       <ScreenHeader
@@ -139,7 +157,7 @@ describe("ScreenHeader", () => {
 
     expect(screen.getByText("Instructora · Jueves 19")).toHaveStyle(textVariants.etiqueta);
     expect(screen.getByText("Instructora · Jueves 19").parent).toHaveStyle({
-      backgroundColor: "#FFFBFB",
+      backgroundColor: "#FFFDFA",
     });
     expect(screen.getByText("Campana")).toBeOnTheScreen();
   });

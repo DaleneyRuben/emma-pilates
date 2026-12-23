@@ -1,5 +1,10 @@
 import { Link } from "@tanstack/react-router";
-import { Check, ChevronDown, MapPin } from "lucide-react";
+import {
+  Check,
+  ChevronDown,
+  CircleAlert,
+  MapPin,
+} from "../../components/ui/icons";
 import {
   useId,
   useState,
@@ -7,6 +12,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from "react";
+import { IconDisc } from "../../components/ui/icon-disc";
 import {
   Popover,
   PopoverContent,
@@ -15,17 +21,17 @@ import {
 import {
   Sheet,
   SheetContent,
+  SheetHandle,
   SheetTitle,
   SheetTrigger,
 } from "../../components/ui/sheet";
+import { TextLink } from "../../components/ui/text-link";
 import { cn } from "../../lib/cn";
-import { bandPillClass } from "../band-pill";
+import { useAdminRole } from "../../session/admin-role";
+import { pillClass } from "../pill";
 import { useIsNarrowViewport } from "../use-media-query";
 import type { Branch } from "./branch-context";
 import { useBranchSelection } from "./use-branch-selection";
-
-// AW34's group label, in `etiqueta` (follow-up 285).
-const labelClass = "px-4 pt-1 pb-2 tipo-etiqueta text-texto";
 
 // A listbox with a roving tabindex: Tab reaches the selected Branch, the
 // arrow keys (and Home/End) move between the options, Enter or Space choose.
@@ -53,16 +59,15 @@ function BranchRows({
   title,
   labelId,
   onDone,
-  rowHeightClass,
 }: {
   /** The "Sucursal" label: a plain line in the popover, the sheet's title. */
   title: ReactNode;
   labelId: string;
   onDone: () => void;
-  rowHeightClass: string;
 }) {
   const { branches, status, selectedBranch, selectBranch } =
     useBranchSelection();
+  const role = useAdminRole();
 
   const choose = (branch: Branch) => {
     selectBranch(branch.id);
@@ -70,25 +75,45 @@ function BranchRows({
   };
 
   return (
-    <div className="flex flex-col py-2">
+    <div className="flex flex-col">
       {title}
       {branches.length === 0 ? (
-        <p
-          role={status === "error" ? "alert" : undefined}
-          className="px-4 py-2 tipo-compacto text-texto"
-        >
-          {status === "error"
-            ? "No pudimos cargar las sucursales. Inténtalo de nuevo."
-            : status === "pending"
-              ? "Cargando sucursales…"
-              : "Todavía no hay sucursales activas."}
-        </p>
+        status === "error" ? (
+          <p
+            role="alert"
+            className="flex items-start gap-2 px-2 py-3 tipo-compacto text-peligro"
+          >
+            <CircleAlert
+              size={18}
+              aria-hidden="true"
+              className="mt-px shrink-0"
+            />
+            No pudimos cargar las sucursales. Inténtalo de nuevo.
+          </p>
+        ) : status === "pending" ? (
+          <div role="status" className="flex flex-col gap-2 px-2 py-3">
+            <span className="tipo-compacto">Cargando sucursales…</span>
+            <span
+              aria-hidden="true"
+              className="h-3.5 w-4/5 rounded-[8px] bg-suave"
+            />
+            <span
+              aria-hidden="true"
+              className="h-3.5 w-3/5 rounded-[8px] bg-suave"
+            />
+          </div>
+        ) : (
+          <div className="flex flex-col gap-0.5 px-2 py-3">
+            <span className="tipo-compacto-500">Sin sucursal</span>
+            <p className="tipo-compacto">Todavía no hay sucursales activas.</p>
+          </div>
+        )
       ) : null}
       <div
         role="listbox"
         aria-labelledby={labelId}
         onKeyDown={moveFocus}
-        className="flex flex-col"
+        className="flex flex-col gap-1"
       >
         {branches.map((branch) => {
           const selected = branch.id === selectedBranch?.id;
@@ -101,32 +126,33 @@ function BranchRows({
               tabIndex={selected ? 0 : -1}
               onClick={() => choose(branch)}
               className={cn(
-                "flex items-center justify-between gap-3 px-4 text-left tipo-compacto text-texto hover:bg-superficie-hundida focus-visible:bg-superficie-hundida focus-visible:shadow-none",
-                rowHeightClass,
-                selected && "bg-superficie-hundida hover:bg-superficie-hundida",
+                "flex min-h-12 items-center gap-2.5 rounded-[16px] p-3 text-left hover:bg-superficie-hundida focus-visible:shadow-foco",
+                selected &&
+                  "bg-primario text-sobre-primario hover:bg-primario focus-visible:shadow-foco-solido",
               )}
             >
-              <span className="flex min-w-0 flex-col">
-                <span className="truncate">{branch.name}</span>
-                <span className="truncate tipo-secundario text-texto">
+              <IconDisc className="text-texto">
+                <MapPin size={20} aria-hidden="true" />
+              </IconDisc>
+              <span className="flex min-w-0 flex-1 flex-col gap-px">
+                <span className="truncate tipo-titulo-fila">{branch.name}</span>
+                <span className="truncate tipo-secundario">
                   {branch.address}
                 </span>
               </span>
-              {selected ? (
-                <Check size={16} strokeWidth={1.8} aria-hidden="true" />
-              ) : null}
+              {selected ? <Check size={18} aria-hidden="true" /> : null}
             </button>
           );
         })}
       </div>
-      <div className="mx-4 my-2 h-px bg-borde" aria-hidden="true" />
-      <Link
-        to="/ajustes/sucursales"
-        onClick={onDone}
-        className="flex h-9 items-center px-4 tipo-compacto text-texto hover:bg-superficie-hundida"
-      >
-        Gestionar sucursales
-      </Link>
+      {/* Only the Administrator opens Sucursales. */}
+      {role === "administrator" ? (
+        <TextLink asChild className="mt-1 self-start px-2">
+          <Link to="/ajustes/sucursales" onClick={onDone}>
+            Gestionar sucursales
+          </Link>
+        </TextLink>
+      ) : null}
     </div>
   );
 }
@@ -134,6 +160,7 @@ function BranchRows({
 type BranchTriggerProps = ComponentProps<"button"> & {
   open: boolean;
   branch?: Branch;
+  compact: boolean;
 };
 
 // Radix Slot merges the trigger props (ref, aria-expanded, handlers) into
@@ -141,67 +168,69 @@ type BranchTriggerProps = ComponentProps<"button"> & {
 function BranchTrigger({
   open,
   branch,
+  compact,
   className,
   ...props
 }: BranchTriggerProps) {
+  const name =
+    branch === undefined ? "Sin sucursal" : `Sucursal ${branch.name}`;
   return (
     <button
       type="button"
-      className={cn(bandPillClass, open && "bg-superficie-hundida", className)}
+      aria-label={name}
+      className={cn(
+        pillClass,
+        "min-w-0 shrink",
+        compact && "gap-1.5 px-3 tipo-pastilla",
+        className,
+      )}
       {...props}
     >
-      <MapPin
-        size={18}
-        strokeWidth={1.6}
-        aria-hidden="true"
-        className="text-texto"
-      />
-      {branch === undefined ? (
-        <span className="text-texto">Sin sucursal</span>
-      ) : (
-        <span>
-          Sucursal <span>{branch.name}</span>
-        </span>
+      <MapPin size={16} aria-hidden="true" className="shrink-0" />
+      <span className="truncate">
+        {compact ? (branch?.name ?? name) : name}
+      </span>
+      {compact ? null : (
+        <ChevronDown
+          size={16}
+          aria-hidden="true"
+          className={cn("shrink-0 transition-transform", open && "rotate-180")}
+        />
       )}
-      <ChevronDown
-        size={16}
-        strokeWidth={1.7}
-        aria-hidden="true"
-        className={cn("text-texto transition-transform", open && "rotate-180")}
-      />
     </button>
   );
 }
 
-export function BranchSelector() {
+/** `compact`: the phone's small pill, the Branch's name alone. */
+export function BranchSelector({ compact = false }: { compact?: boolean }) {
   const [open, setOpen] = useState(false);
   const labelId = useId();
   const narrow = useIsNarrowViewport();
   const { selectedBranch } = useBranchSelection();
   const close = () => setOpen(false);
+  const trigger = (
+    <BranchTrigger open={open} branch={selectedBranch} compact={compact} />
+  );
 
   if (narrow) {
     return (
       <Sheet open={open} onOpenChange={setOpen}>
-        <SheetTrigger asChild>
-          <BranchTrigger open={open} branch={selectedBranch} />
-        </SheetTrigger>
+        <SheetTrigger asChild>{trigger}</SheetTrigger>
         <SheetContent
           side="bottom"
           data-side="bottom"
           aria-labelledby={labelId}
-          hideClose
-          className="pb-[env(safe-area-inset-bottom)]"
+          aria-describedby={undefined}
         >
+          <SheetHandle />
           <BranchRows
             title={
-              <SheetTitle id={labelId} className={labelClass}>
+              <SheetTitle id={labelId} className="pb-3">
                 Sucursal
               </SheetTitle>
             }
             labelId={labelId}
             onDone={close}
-            rowHeightClass="min-h-12"
           />
         </SheetContent>
       </Sheet>
@@ -210,19 +239,20 @@ export function BranchSelector() {
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <BranchTrigger open={open} branch={selectedBranch} />
-      </PopoverTrigger>
-      <PopoverContent align="start" aria-labelledby={labelId}>
+      <PopoverTrigger asChild>{trigger}</PopoverTrigger>
+      <PopoverContent
+        align="end"
+        aria-labelledby={labelId}
+        className="w-[320px] p-2"
+      >
         <BranchRows
           title={
-            <p id={labelId} className={labelClass}>
+            <p id={labelId} className="px-2 pt-2.5 pb-1.5 tipo-etiqueta">
               Sucursal
             </p>
           }
           labelId={labelId}
           onDone={close}
-          rowHeightClass="min-h-10"
         />
       </PopoverContent>
     </Popover>

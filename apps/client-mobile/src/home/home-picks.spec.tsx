@@ -6,6 +6,7 @@ import { StyleSheet } from "react-native";
 import App from "../../App";
 import { payment } from "../payments/purchase-test-support";
 import { createClientRuntime, jsonResponse, routeFetcher } from "../test-support";
+import { dayMonth } from "../subscription/freeze-window";
 
 jest.setTimeout(20_000);
 
@@ -180,7 +181,7 @@ describe("Client Inicio with a payment in review or rejected (C8 A + C)", () => 
     });
 
     const notice = await screen.findByTestId("home-payment-card");
-    expect(notice).toHaveStyle({ backgroundColor: "#93615D" });
+    expect(notice).toHaveStyle({ backgroundColor: "#DABDB8" });
     expect(within(notice).getByText("Tu pago está en revisión")).toBeOnTheScreen();
     expect(within(notice).getByText("Trimestral 24")).toBeOnTheScreen();
     expect(
@@ -219,7 +220,7 @@ describe("Client Inicio with a payment in review or rejected (C8 A + C)", () => 
     });
     // The block holds the one solid action, so booking turns secondary.
     expect(screen.getByRole("button", { name: "Reservar una clase" })).toHaveStyle({
-      backgroundColor: "#FFFBFB",
+      backgroundColor: "#FFFDFA",
     });
   });
 });
@@ -245,8 +246,8 @@ describe("Client Inicio with a frozen plan (C1 C)", () => {
     const screen = await openHome(frozen(addCivilDays(today, 1), addCivilDays(today, 3)));
 
     const notice = await screen.findByTestId("home-freeze-notice");
-    expect(notice).toHaveStyle({ backgroundColor: "#93615D" });
-    expect(within(notice).getByText("Plan congelado")).toBeOnTheScreen();
+    expect(notice).toHaveStyle({ backgroundColor: "#DABDB8" });
+    expect(within(notice).getByText("Plan en pausa")).toBeOnTheScreen();
     expect(within(notice).getByText(/^Del /)).toBeOnTheScreen();
     // Round 2 (C02g): the range only, no «No puedes reservar…» line.
     const backDay = formatTitleDate(back).split(" de ")[0]!.toLowerCase();
@@ -255,6 +256,16 @@ describe("Client Inicio with a frozen plan (C1 C)", () => {
 
     await fireEvent.press(notice);
     expect(await screen.findByRole("header", { name: "Mi plan" })).toBeOnTheScreen();
+  });
+
+  // Owner, 2026-12-22 (C02g, C02w): once it started, only until when, for either pause.
+  it("says only until when once the pause started", async () => {
+    const last = addCivilDays(today, 3);
+    const screen = await openHome(frozen(today, last));
+
+    const notice = await screen.findByTestId("home-freeze-notice");
+    expect(within(notice).getByText(`Hasta el ${dayMonth(last)}`)).toBeOnTheScreen();
+    expect(within(notice).queryByText(/^Del /)).toBeNull();
   });
 
   it("stays quiet for a Freeze more than a week away or already over", async () => {

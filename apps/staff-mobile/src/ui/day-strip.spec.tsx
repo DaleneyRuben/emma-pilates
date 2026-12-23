@@ -99,7 +99,7 @@ describe("Staff day strip", () => {
       />,
     );
     expect(other.getByTestId("other-day")).toHaveStyle({
-      backgroundColor: "#FFFBFB",
+      backgroundColor: "#FFFDFA",
       borderWidth: 0,
     });
   });

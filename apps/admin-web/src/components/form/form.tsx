@@ -148,7 +148,8 @@ export function FormDescription({
     <p
       data-slot="form-description"
       id={formDescriptionId}
-      className={cn("tipo-secundario text-texto", className)}
+      // The error sits right under its field, the help after it (345).
+      className={cn("order-last tipo-secundario text-texto", className)}
       {...props}
     >
       {children}
@@ -156,9 +157,8 @@ export function FormDescription({
   );
 }
 
-/** Follow-up 285: an invalid field's message, `secundario` after a «!». */
-export const fieldMessageClass =
-  "tipo-secundario text-texto before:content-['!_']";
+/** An invalid field's message: red, after its small glyph. */
+export const fieldMessageClass = "marca-error tipo-secundario text-peligro";
 
 export function FormMessage({
   className,

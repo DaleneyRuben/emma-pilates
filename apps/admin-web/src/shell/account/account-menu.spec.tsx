@@ -29,11 +29,10 @@ describe("AW33 user menu on a desktop browser", () => {
     });
     expect(within(trigger).getByText("PM")).toBeInTheDocument();
     expect(within(trigger).getByText("Paola Mendoza")).toBeInTheDocument();
-    // Follow-up 232: the top bar names her Role under her name.
+    // Her Role under her name (follow-up 232).
     expect(within(trigger).getByText("Administradora")).toBeInTheDocument();
 
     const menu = await openMenu(user);
-    expect(menu).toHaveAttribute("data-presentation", "popover");
     expect(within(menu).getByText("Paola Mendoza")).toBeInTheDocument();
     expect(
       within(menu).getByText("paola.mendoza@example.com"),
@@ -78,6 +77,9 @@ describe("AW33 user menu on a desktop browser", () => {
     expect(await within(panel).findByRole("alert")).toHaveTextContent(
       "Faltan 3 datos para guardar",
     );
+    expect(within(panel).getAllByText("Escribe tu contraseña.")).toHaveLength(
+      2,
+    );
 
     await user.type(
       within(panel).getByLabelText("Contraseña actual"),
@@ -93,9 +95,13 @@ describe("AW33 user menu on a desktop browser", () => {
     );
     await user.click(save);
 
-    expect(await within(panel).findByRole("status")).toHaveTextContent(
-      "Tu contraseña se actualizó. Cerramos tus otras sesiones abiertas.",
-    );
+    // The panel closes and the page says it.
+    expect(
+      await screen.findByText(
+        "Tu contraseña se actualizó. Cerramos tus otras sesiones abiertas.",
+      ),
+    ).toBeInTheDocument();
+    expect(panel).not.toBeInTheDocument();
     expect(body).toEqual({
       currentPassword: "emma-local-2026",
       newPassword: "nueva-clave-2026",
@@ -152,34 +158,26 @@ describe("AW33 user menu on a desktop browser", () => {
       }),
     );
     const { router, user } = renderAdmin("/dinero/gastos");
-    let menu = await openMenu(user);
+    const ask = async () => {
+      await user.click(
+        within(await openMenu(user)).getByRole("button", {
+          name: "Cerrar sesión",
+        }),
+      );
+      return screen.findByRole("alertdialog", { name: "¿Cerrar sesión?" });
+    };
 
-    await user.click(
-      within(menu).getByRole("button", { name: "Cerrar sesión" }),
-    );
-    expect(within(menu).getByText("¿Cerrar sesión?")).toBeInTheDocument();
+    let dialog = await ask();
     expect(
-      within(menu).getByText("Se descartará cualquier panel sin guardar."),
+      within(dialog).getByText("Se descartará cualquier panel sin guardar."),
     ).toBeInTheDocument();
-    // The clicked row is gone: focus lands on the way back, never on body.
-    expect(
-      within(menu).getByRole("button", { name: "Cancelar" }),
-    ).toHaveFocus();
-    await user.click(within(menu).getByRole("button", { name: "Cancelar" }));
-    expect(
-      within(menu).getByRole("button", { name: "Cambiar contraseña" }),
-    ).toBeInTheDocument();
-    expect(
-      within(menu).getByRole("button", { name: "Cerrar sesión" }),
-    ).toHaveFocus();
+    await user.click(within(dialog).getByRole("button", { name: "Cerrar" }));
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
     expect(loggedOut).toBe(false);
 
+    dialog = await ask();
     await user.click(
-      within(menu).getByRole("button", { name: "Cerrar sesión" }),
-    );
-    menu = screen.getByRole("dialog", { name: "Tu cuenta" });
-    await user.click(
-      within(menu).getByRole("button", { name: "Cerrar sesión" }),
+      within(dialog).getByRole("button", { name: "Cerrar sesión" }),
     );
 
     expect(

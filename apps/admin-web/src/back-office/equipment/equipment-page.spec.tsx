@@ -8,7 +8,13 @@ import {
   piece,
   reformer5,
 } from "../../test/equipment-fixtures";
-import { apiUrl, jsonResponse, server, useMockServer } from "../../test/msw";
+import {
+  apiUrl,
+  jsonResponse,
+  problemResponse,
+  server,
+  useMockServer,
+} from "../../test/msw";
 import { renderAdmin } from "../../test/render-admin";
 import {
   coordinatorHandlers,
@@ -38,7 +44,7 @@ describe("AW37 Equipos on a desktop browser", () => {
     server.use(...signedInHandlers());
   });
 
-  it("draws one table row per type in API order with its counts", async () => {
+  it("draws one card per type in API order with its counts", async () => {
     server.use(...equipmentHandlers());
     renderAdmin("/estudio/equipos");
 
@@ -47,21 +53,24 @@ describe("AW37 Equipos on a desktop browser", () => {
         "Sucursal Centro · 5 tipos de equipo · 3 fallas abiertas",
       ),
     ).toBeVisible();
-    const table = await screen.findByRole("table", { name: "Equipos" });
-    const rows = within(table)
-      .getAllByRole("row")
-      .slice(1)
-      .map((row) =>
-        within(row)
-          .getAllByRole("cell")
-          .map((cell) => cell.textContent),
-      );
-    expect(rows).toEqual([
-      ["ReformerCon número", "4", "2", "2", "Ver Reformer"],
-      ["CadillacCon número", "1", "1", "—", "Ver Cadillac"],
-      ["MatCon número", "0", "0", "—", "Ver Mat"],
-      ["ArosPor cantidad", "0", "0", "—", "Ver Aros"],
-      ["BalonesPor cantidad", "12", "11", "1", "Ver Balones"],
+    const types = await screen.findByRole("region", {
+      name: "Equipos de la sucursal",
+    });
+    expect(within(types).getByText("5 tipos")).toBeVisible();
+    expect(
+      within(types)
+        .getAllByRole("listitem")
+        .map((card) =>
+          [...card.querySelectorAll("p, [data-status]")].map(
+            (part) => part.textContent,
+          ),
+        ),
+    ).toEqual([
+      ["Reformer", "Con número · 4 en total · 2 funcionando", "2 con falla"],
+      ["Cadillac", "Con número · 1 en total · 1 funcionando"],
+      ["Mat", "Con número · 0 en total · 0 funcionando"],
+      ["Aros", "Por cantidad · 0 en total · 0 funcionando"],
+      ["Balones", "Por cantidad · 12 en total · 11 funcionando", "1 con falla"],
     ]);
     expect(screen.queryByRole("region", { name: /^Reformer ·/ })).toBeNull();
   });
@@ -82,8 +91,8 @@ describe("AW37 Equipos on a desktop browser", () => {
       within(unitOf(reformers, "Reformer 2")).getByText("Con falla"),
     ).toBeInTheDocument();
     expect(
-      within(unitOf(reformers, "Reformer 1")).getByText("Funciona"),
-    ).toBeInTheDocument();
+      within(unitOf(reformers, "Reformer 1")).queryByText(/Con falla|servicio/),
+    ).not.toBeInTheDocument();
     expect(
       within(await typeDetail(user, "Mat")).getByText(
         "Sin unidades en esta sucursal.",
@@ -92,8 +101,8 @@ describe("AW37 Equipos on a desktop browser", () => {
 
     const balls = await typeDetail(user, "Balones");
     expect(within(balls).getByText("en esta sucursal")).toBeInTheDocument();
-    expect(within(balls).getByText("11 se pueden usar")).toBeInTheDocument();
-    expect(within(balls).getByText("1 dañado")).toBeInTheDocument();
+    expect(within(balls).getByText("se pueden usar")).toBeInTheDocument();
+    expect(within(balls).getByText("dañado")).toBeInTheDocument();
     expect(
       within(balls).queryByRole("button", { name: "Agregar" }),
     ).not.toBeInTheDocument();
@@ -107,11 +116,13 @@ describe("AW37 Equipos on a desktop browser", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("puts the faults above the equipment table", async () => {
+  it("puts the faults above the equipment", async () => {
     server.use(...equipmentHandlers());
     renderAdmin("/estudio/equipos");
     const faults = await sectionOf(/^Fallas abiertas · 3/);
-    const table = await screen.findByRole("table", { name: "Equipos" });
+    const table = await screen.findByRole("region", {
+      name: "Equipos de la sucursal",
+    });
     expect(
       faults.compareDocumentPosition(table) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
@@ -157,7 +168,7 @@ describe("AW37 Equipos on a desktop browser", () => {
         name: "Registrar falla",
       }),
     );
-    const panel = await screen.findByRole("dialog", {
+    const panel = await screen.findByRole("region", {
       name: "Registrar falla · Reformer 1",
     });
     await user.type(
@@ -222,6 +233,50 @@ describe("AW37 Equipos on a desktop browser", () => {
     expect(bodies).toEqual([null, null]);
   });
 
+  // The page can be far above the row she acted on.
+  it("keeps the question open with the reason when a unit or a fault is refused", async () => {
+    server.use(
+      ...equipmentHandlers(),
+      http.post(apiUrl(`${equipmentPath}/:equipmentId/archive`), () =>
+        problemResponse(409, "equipment_archived"),
+      ),
+      http.post(apiUrl(`${equipmentIssuesPath}/:issueId/resolve`), () =>
+        problemResponse(500, "unexpected_error"),
+      ),
+    );
+    const { user } = renderAdmin("/estudio/equipos");
+    const reformers = await typeDetail(user, "Reformer");
+    await user.click(
+      within(unitOf(reformers, "Reformer 5")).getByRole("button", {
+        name: "Dar de baja",
+      }),
+    );
+    const retiring = await screen.findByRole("alertdialog");
+    await user.click(
+      within(retiring).getByRole("button", { name: "Dar de baja" }),
+    );
+    expect(
+      await within(retiring).findByText(/Este equipo ya se dio de baja/),
+    ).toBeVisible();
+    await user.click(within(retiring).getByRole("button", { name: "Cerrar" }));
+
+    const faults = await sectionOf(/^Fallas/);
+    await user.click(
+      within(faults).getAllByRole("button", {
+        name: "Marcar resuelta",
+      })[0] as HTMLElement,
+    );
+    const resolving = await screen.findByRole("alertdialog");
+    await user.click(
+      within(resolving).getByRole("button", { name: "Marcar resuelta" }),
+    );
+    expect(
+      await within(resolving).findByText(/No pudimos guardar/),
+    ).toBeVisible();
+    await user.click(within(resolving).getByRole("button", { name: "Cerrar" }));
+    expect(screen.queryByText(/No pudimos guardar/)).not.toBeInTheDocument();
+  });
+
   it("shows the resolved faults with who resolved or wrote them off", async () => {
     server.use(...equipmentHandlers());
     const { user } = renderAdmin("/estudio/equipos");
@@ -232,7 +287,9 @@ describe("AW37 Equipos on a desktop browser", () => {
         /Resuelta por Paola Mendoza · mar 20 oct/,
       ),
     ).toBeInTheDocument();
-    expect(within(faults).getByText("Balones · 2 dañados")).toBeInTheDocument();
+    expect(
+      within(faults).getByText("Balones · 2 dañados · Dos se reventaron."),
+    ).toBeInTheDocument();
     expect(
       within(faults).getByText(/Dada de baja por Paola Mendoza · lun 19 oct/),
     ).toBeInTheDocument();
@@ -257,8 +314,8 @@ describe("AW37 Equipos on a desktop browser", () => {
       ).toBeInTheDocument();
     }
     expect(
-      within(await typeDetail(user, "Balones")).getByText("0 se pueden usar"),
-    ).toBeInTheDocument();
+      within(await typeDetail(user, "Balones")).getAllByText("0"),
+    ).toHaveLength(3);
   });
 });
 
@@ -287,16 +344,13 @@ describe("AW37 Equipos on a narrow browser", () => {
   useNarrowViewport();
   beforeEach(() => server.use(...signedInHandlers()));
 
-  it("keeps the table and its destination in the drawer", async () => {
+  it("keeps the types and «Más» marked in the tab bar", async () => {
     server.use(...equipmentHandlers());
     const { user } = renderAdmin("/estudio/equipos");
     await typeDetail(user, "Reformer");
-    await user.click(screen.getByRole("button", { name: "Abrir menú" }));
-    expect(
-      within(await screen.findByRole("dialog", { name: "Menú" })).getByRole(
-        "link",
-        { name: "Estudio" },
-      ),
-    ).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: "Más" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
   });
 });

@@ -96,30 +96,34 @@ describe("Fallas de equipos for the Coordinator", () => {
       ),
     ).toBeNull();
     expect(screen.getAllByTestId("fault-fact")).toHaveLength(2);
-    // Audit SF-10 (E-H07 aviso): «Fuera de servicio» on a white card ringed in rosa 400.
+    // Audit SF-10 (E-H07 aviso): «Fuera de servicio» between two rosa 400 lines.
     expect(screen.getByTestId("fault-out-of-service")).toHaveStyle({
-      backgroundColor: "#FFFBFB",
-      borderColor: "#CDA697",
-      borderWidth: 1,
+      backgroundColor: "transparent",
+      borderBottomColor: "#C8A09D",
+      borderTopColor: "#C8A09D",
+    });
+    // 344u: one line between it and what the trainer wrote.
+    expect(screen.getByTestId("fault-description")).toHaveStyle({
+      borderTopWidth: 0,
+      marginTop: -10,
     });
     expect(screen.getByText("Lo que escribió")).toBeOnTheScreen();
     expect(screen.getByText("Daniela Ortiz")).toBeOnTheScreen();
-    // Audit SD-06 (E-D38 datos): each fact on its own 12/14 row, the label in
-    // compacto, the value in compacto-600, hairlines inset by 14 between them.
+    // Audit SD-06 (E-D38 datos): each fact on its own row, the label in
+    // compacto, the value in compacto-600, full lines between them.
     expect(screen.getByText("Reportó")).toHaveStyle({
-      fontFamily: "WorkSans_400Regular",
+      fontFamily: "FiraSans_400Regular",
       fontSize: 14,
     });
     expect(screen.getByText("Daniela Ortiz")).toHaveStyle({
-      fontFamily: "WorkSans_600SemiBold",
+      fontFamily: "FiraSans_500Medium",
       fontSize: 14,
     });
-    expect(screen.getAllByTestId("fault-fact")[0]).toHaveStyle({
-      paddingHorizontal: 14,
-      paddingVertical: 12,
-    });
+    expect(screen.getAllByTestId("fault-fact")[0]).toHaveStyle({ paddingVertical: 12 });
     expect(screen.getAllByTestId("fault-fact-divider")).toHaveLength(1);
-    expect(screen.getAllByTestId("fault-fact-divider")[0]).toHaveStyle({ marginHorizontal: 14 });
+    expect(screen.getAllByTestId("fault-fact-divider")[0]).not.toHaveStyle({
+      marginHorizontal: 14,
+    });
 
     // Redesign E-H07 (rules 1 and 27): back to the list by name; the actions end the content.
     expect(screen.getByRole("button", { name: "Volver a Fallas de equipos" })).toBeOnTheScreen();
@@ -166,13 +170,13 @@ describe("Fallas de equipos for the Coordinator", () => {
 
     const notice = await screen.findByTestId("fault-resolve-failure");
     expect(notice).toHaveStyle({
-      backgroundColor: "#FFFBFB",
-      borderColor: "#E7CCBF",
+      backgroundColor: "#FFFDFA",
+      borderColor: "#DABDB8",
       borderWidth: 1,
     });
     expect(
       within(notice).getByText("No pudimos marcar resuelta la falla. Inténtalo de nuevo."),
-    ).toHaveStyle({ color: "#93615D", fontSize: 15 });
+    ).toHaveStyle({ color: "#4A4A4A", fontSize: 15 });
   });
 
   it("asks about a counted type in its own words", async () => {
@@ -208,9 +212,9 @@ describe("Fallas de equipos for the Coordinator", () => {
     // Board E-H11: the empty block sits in the kit's white tarjeta.
     expect(screen.getByTestId("empty-state-illustration")).toHaveStyle({ height: 148 });
     expect(screen.getByText("No hay fallas abiertas").parent?.parent).toHaveStyle({
-      backgroundColor: "#FFFBFB",
-      borderColor: "#F9E7DF",
-      borderRadius: 20,
+      backgroundColor: "transparent",
+      borderColor: "#DABDB8",
+      borderRadius: 0,
     });
     // §3.6: an empty state is its drawing and one sentence, no second line.
     expect(

@@ -71,9 +71,9 @@ export function SelfRegisteredNotice({
     }
   };
 
-  // E-C07: on S05 the notice is its own white card, an alert glyph on top.
+  // E-C07: on S05 an alert glyph leads the notice; its button takes the full width.
   return (
-    <View style={[styles.notice, surface === "screen" && styles.card]}>
+    <View style={[styles.notice, surface === "screen" && surfaces.controls]}>
       {surface === "screen" ? (
         <Glyph color={colors.text} name="alert" size={26} strokeWidth={1.6} />
       ) : null}
@@ -120,6 +120,5 @@ export function SelfRegisteredNotice({
 }
 
 const styles = StyleSheet.create({
-  card: { ...surfaces.card, padding: spacing.xlSm },
   notice: { gap: spacing.md },
 });

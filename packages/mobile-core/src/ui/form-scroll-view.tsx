@@ -13,10 +13,13 @@ import {
   type NativeSyntheticEvent,
   ScrollView,
   type StyleProp,
+  type View,
   type ViewStyle,
 } from "react-native";
 
+import { useRevealAboveKeyboard } from "./keyboard-reveal";
 import { StatusVeil, useBandScroll, useFootScroll } from "./screen";
+import { useScrollFade } from "./scroll-fade";
 
 /**
  * A form's scrolling column that moves up above the keyboard. Android draws
@@ -37,10 +40,12 @@ export function FormScrollView({
   band = false,
   children,
   contentContainerStyle,
+  fade: fades = true,
   footer,
   footScroll = true,
   keyboardDismissMode,
   keyboardVerticalOffset,
+  revealAboveKeyboard,
   revealEndWithKeyboard = false,
   revealTopOn = null,
   scrollRef,
@@ -50,12 +55,16 @@ export function FormScrollView({
   /** The header band scrolls inside the form (sign-in): reach the screen's edges. */
   band?: boolean;
   contentContainerStyle?: StyleProp<ViewStyle>;
+  /** Off where no fixed title stands over the form (the sign-in sheets). */
+  fade?: boolean;
   footer?: ReactNode;
   /** Off for a form whose wrapper reaches the foot itself (`useFootScroll`). */
   footScroll?: boolean;
   /** «on-drag» lets a long form put the keyboard away (tester BUG2, Reportar una falla). */
   keyboardDismissMode?: "interactive" | "none" | "on-drag";
   keyboardVerticalOffset?: number;
+  /** What must show whole above the open keyboard: the sign-in's button (owner, 2026-12-22). */
+  revealAboveKeyboard?: RefObject<View | null>;
   revealEndWithKeyboard?: boolean;
   /**
    * A notice the form shows above its fields (a server error, a wait): when it
@@ -88,6 +97,19 @@ export function FormScrollView({
   const revealEnd = () => {
     if (reveal.current && keyboardUp.current) scroller.current?.scrollToEnd({ animated: true });
   };
+
+  const above = useRevealAboveKeyboard(scroller, revealAboveKeyboard);
+  const keepsAbove = revealAboveKeyboard !== undefined;
+  const { fade, handlers } = useScrollFade(
+    {
+      // A line that appears under the last field, such as «Código de
+      // Lucía», grows the content after the keyboard is up.
+      onLayout: keepsAbove ? above.onLayout : revealEndWithKeyboard ? revealEnd : undefined,
+      onScroll: keepsAbove ? above.onScroll : band ? onScroll : undefined,
+      scrollEventThrottle: band || keepsAbove ? 16 : undefined,
+    },
+    fades && !band,
+  );
 
   useEffect(() => {
     if (revealTopOn !== null) scroller.current?.scrollTo({ animated: true, y: 0 });
@@ -132,19 +154,19 @@ export function FormScrollView({
         }
         keyboardDismissMode={keyboardDismissMode}
         keyboardShouldPersistTaps="handled"
-        // A line that appears under the last field, such as «Código de
-        // Lucía», grows the content after the keyboard is up.
-        onContentSizeChange={revealEndWithKeyboard ? revealEnd : undefined}
-        onLayout={revealEndWithKeyboard ? revealEnd : undefined}
-        onScroll={band ? onScroll : undefined}
+        onContentSizeChange={
+          keepsAbove ? above.onContentSizeChange : revealEndWithKeyboard ? revealEnd : undefined
+        }
+        {...handlers}
+        onFocus={keepsAbove ? above.onFocus : undefined}
         ref={scroller}
         scrollIndicatorInsets={reachFoot ? foot.scrollIndicatorInsets : undefined}
-        scrollEventThrottle={band ? 16 : undefined}
         testID={testID === undefined ? undefined : `${testID}-scroll`}
         style={band ? bleed.style : undefined}
       >
         {children}
       </ScrollView>
+      {fade}
       {band ? <StatusVeil visible={scrolled} /> : null}
       {footer}
     </KeyboardAvoidingView>

@@ -23,7 +23,7 @@ import { compactCard } from "../../test/compact-card";
 import { renderAdmin } from "../../test/render-admin";
 import { signedInHandlers } from "../../test/session-handlers";
 import { useNarrowViewport } from "../../test/viewport";
-import { expectBrandedLoading } from "../../test/branded-loading";
+import { expectLoadingArea } from "../../test/loading-area";
 
 const reads: URLSearchParams[] = [];
 const clientTable = (respond: (params: URLSearchParams) => Response) =>
@@ -50,12 +50,16 @@ describe("AW21 Clientes on a desktop browser", () => {
     renderAdmin("/clientas");
     await heading();
 
-    expectBrandedLoading("Cargando clientas…");
+    expectLoadingArea("Cargando clientas…");
     const row = (await screen.findByRole("cell", { name: /Lucía Fernández/ }))
       .parentElement as HTMLElement;
     expect(
       within(row).getByRole("cell", { name: /lucia@example.com/ }),
     ).toHaveAttribute("data-label", "Contacto");
+    expect(within(row).getByText("lucia@example.com")).toHaveAttribute(
+      "title",
+      "lucia@example.com",
+    );
     expect(within(row).getByText("🇧🇴 +591 70011001")).toBeInTheDocument();
     expect(
       within(row).getByRole("cell", { name: "Paquete de 8 clases" }),
@@ -145,23 +149,18 @@ describe("AW21 Clientes on a desktop browser", () => {
     server.use(clientTable(() => jsonResponse(clientPage([]))));
     renderAdmin("/clientas?q=rodrigues");
 
-    const table = await screen.findByRole("table");
     expect(
-      await within(table).findByText("No se encontró ninguna clienta."),
+      await screen.findByText("No se encontró ninguna clienta."),
     ).toBeInTheDocument();
     expect(
-      within(table).getByText(
-        "Revisa cómo escribiste el nombre o el teléfono.",
-      ),
+      screen.getByText("Revisa cómo escribiste el nombre o el teléfono."),
     ).toBeInTheDocument();
     expect(
-      within(table).getByText(
+      screen.getByText(
         "Las cuentas se crean desde la app del personal o cuando la clienta se registra.",
       ),
     ).toBeInTheDocument();
-    expect(
-      within(table).getByRole("columnheader", { name: "Estado" }),
-    ).toBeInTheDocument();
+    expect(screen.queryByRole("table")).not.toBeInTheDocument();
     expect(screen.getByText("Mostrando 0 de 148 clientas")).toBeVisible();
     // FIX-090: an empty list draws no page count or page buttons.
     expect(
@@ -195,9 +194,7 @@ describe("AW21 Clientes on a desktop browser", () => {
     expect(
       await screen.findByText("Todavía no hay clientas."),
     ).toBeInTheDocument();
-    expect(
-      screen.getByText("0 clientas · 0 con plan activo · 0 fundadoras"),
-    ).toBeVisible();
+    expect(screen.getByText("0 clientas")).toBeVisible();
   });
 
   it("offers a retry when the directory cannot load", async () => {
@@ -259,7 +256,9 @@ describe("AW21 Clientes on a narrow browser", () => {
     renderAdmin("/clientas");
 
     const card = compactCard(
-      (await screen.findByText("Paquete de 8 clases")).closest("tr")!,
+      (await screen.findByRole("button", { name: "Lucía Fernández" })).closest(
+        "tr",
+      )!,
     );
     expect(card).toMatchObject({ compact: true, labels: 0 });
     expect(card.detail).toContain("Paquete de 8 clases");

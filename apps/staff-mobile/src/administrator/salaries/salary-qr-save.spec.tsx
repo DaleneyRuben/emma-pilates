@@ -63,6 +63,8 @@ describe("saving and sharing a payout QR", () => {
 
     expect(screen.getByTestId("salary-qr-save")).toHaveStyle({ paddingHorizontal: 8 });
     expect(screen.getByTestId("salary-qr-share")).toHaveStyle({ paddingHorizontal: 8 });
+    // E-D36 (344u): the QR over its two buttons, with no lines.
+    expect(screen.getByTestId("salary-qr-block")).not.toHaveStyle({ borderTopWidth: 1 });
   });
 
   it("saves the QR in Fotos and says so (E-D36f)", async () => {

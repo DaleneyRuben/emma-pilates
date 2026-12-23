@@ -1,4 +1,5 @@
-import type { CashCloseHistoryDto } from "@pilates/api-contracts";
+import { formatListDate } from "@pilates/api-contracts";
+import type { CashCloseHistoryDto, CashDayDto } from "@pilates/api-contracts";
 import { useQuery } from "@tanstack/react-query";
 import type { SearchChange } from "../../catalog/catalog-search";
 import { NoBranchPage } from "../../components/page/no-branch-page";
@@ -9,10 +10,18 @@ import {
 } from "../../components/page/query-failure";
 import { DataTable } from "../../components/table/data-table";
 import { MonthStepper } from "../../components/table/month-stepper";
+import { NeutralNotice } from "../../components/ui/neutral-notice";
 import { boliviaMonth } from "../../lib/bolivia-time";
 import type { Branch } from "../../shell/branch/branch-context";
 import { useBranchSelection } from "../../shell/branch/use-branch-selection";
-import { cashDayColumns, cashDayRowProps } from "./cash-close-columns";
+import {
+  cashDayCard,
+  cashDayColumns,
+  cashDayRowProps,
+  cashDayRowsQuery,
+  cashDayTemplate,
+  dayReasons,
+} from "./cash-close-columns";
 import { cashCloseHistoryQueryOptions } from "./cash-close-queries";
 import type { CashCloseSearch } from "./cash-close-search";
 
@@ -31,15 +40,30 @@ const summary = (history: CashCloseHistoryDto): string => {
 
 function MissingNotice({ count }: { count: number }) {
   return (
-    <section
-      role="status"
-      className="flex flex-col gap-0.5 rounded-control border border-borde-fuerte bg-aviso px-3 py-2.5 text-texto"
-    >
-      <p className="tipo-destacado">
-        {`${plural(count, "día", "días")} con ventas en efectivo sin cierre`}
-      </p>
-      <p className="tipo-cuerpo">Revisa con la asistente qué pasó esos días.</p>
-    </section>
+    <NeutralNotice icon="alert">
+      <strong className="tipo-compacto-500">
+        {`${plural(count, "día", "días")} con ventas en efectivo sin cierre.`}
+      </strong>{" "}
+      Revisa con la asistente qué pasó esos días.
+    </NeutralNotice>
+  );
+}
+
+/** What changed a day's sales: voided ones, or one sold after its close. */
+function DayNotices({ days }: { days: CashDayDto[] }) {
+  const explained = days.flatMap((day) => {
+    const reasons = dayReasons(day);
+    return reasons.length === 0 ? [] : [{ day, reasons }];
+  });
+  if (explained.length === 0) return null;
+  return (
+    <NeutralNotice icon="info" still>
+      {explained.map(({ day, reasons }) => (
+        <span key={day.businessDate} className="block">
+          {[formatListDate(day.businessDate), ...reasons].join(" · ")}
+        </span>
+      ))}
+    </NeutralNotice>
   );
 }
 
@@ -66,7 +90,7 @@ function BranchCashCloses({
   const query = useQuery(cashCloseHistoryQueryOptions(branch.id, month));
 
   return (
-    <article className="flex flex-col gap-5">
+    <article className="flex flex-col gap-3.5 md:gap-5">
       <PageHeader title="Caja" subtitle={`Sucursal ${branch.name}`} />
       <MonthStepper
         month={month}
@@ -74,7 +98,7 @@ function BranchCashCloses({
         onChange={(next) => onSearchChange({ month: next })}
       />
       {query.isPending ? (
-        <LoadingNotice>Cargando cierres de caja…</LoadingNotice>
+        <LoadingNotice rows={4}>Cargando cierres de caja…</LoadingNotice>
       ) : query.isError ? (
         <QueryFailure
           error={query.error}
@@ -86,17 +110,20 @@ function BranchCashCloses({
           {query.data.missingDays === 0 ? null : (
             <MissingNotice count={query.data.missingDays} />
           )}
+          <DayNotices days={query.data.days} />
           <DataTable
             columns={cashDayColumns}
             rows={query.data.days}
             rowId={(day) => day.businessDate}
             rowProps={cashDayRowProps}
+            card={cashDayCard}
+            template={cashDayTemplate}
+            columnGap={20}
+            rowsQuery={cashDayRowsQuery}
             emptyMessage={<EmptyMonth />}
           />
           {query.data.days.length === 0 ? null : (
-            // Follow-up 285: the month summary is small text, so it sits in a
-            // white card, never loose on the page 100 (rule 3).
-            <p className="rounded-tarjeta bg-superficie px-5 py-3 tipo-secundario text-texto tabular shadow-tarjeta">
+            <p className="tipo-secundario text-texto tabular">
               {summary(query.data)}
             </p>
           )}

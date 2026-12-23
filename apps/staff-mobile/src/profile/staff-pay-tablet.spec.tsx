@@ -50,6 +50,8 @@ describe("Staff Mis pagos on a tablet", () => {
     await waitFor(() => expect(detail().getByTestId("pay-statement")).toBeOnTheScreen());
     expect(screen.getByRole("button", { name: /^Pago de octubre,/ })).toHaveStyle({
       backgroundColor: "#93615D",
+      // E-M01T: 16 pt corners.
+      borderRadius: 16,
     });
   });
 

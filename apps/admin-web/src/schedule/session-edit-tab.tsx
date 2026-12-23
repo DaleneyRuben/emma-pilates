@@ -1,5 +1,6 @@
 import type { AdministratorSessionAvailabilityDto } from "@pilates/api-contracts";
 import { useState } from "react";
+import { NeutralNotice } from "../components/ui/neutral-notice";
 import { CancelSessionAction } from "./cancel-session-action";
 import { OccurrenceForm } from "./occurrence-form";
 
@@ -19,11 +20,11 @@ export function SessionEditTab({
   const [failure, setFailure] = useState<string | null>(null);
 
   return (
-    <div className="flex flex-1 flex-col">
+    <>
       {session.sessionScheduleId === null ? null : (
-        <p className="px-7 pt-4 tipo-compacto text-texto">
+        <NeutralNotice icon="info" still>
           Cambia solo esta clase. Para cambiar la serie, usa Serie semanal.
-        </p>
+        </NeutralNotice>
       )}
       <OccurrenceForm
         session={session}
@@ -31,15 +32,13 @@ export function SessionEditTab({
         failure={failure}
         onFailure={setFailure}
         onDone={onDone}
-        footer={
-          <CancelSessionAction
-            session={session}
-            branchId={branchId}
-            onDone={onDone}
-            onFailure={setFailure}
-          />
-        }
       />
-    </div>
+      <CancelSessionAction
+        session={session}
+        branchId={branchId}
+        onDone={onDone}
+        onFailure={setFailure}
+      />
+    </>
   );
 }

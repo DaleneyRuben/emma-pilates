@@ -8,8 +8,6 @@ import {
 import {
   boliviaCivilDate,
   BrandToast,
-  CardActionRow,
-  cardWithActionRow,
   dayChipLabel,
   EmptyState,
   ExceptionPill,
@@ -18,6 +16,7 @@ import {
   formatTimeRange,
   illustrations,
   isInsideCancellationWindow,
+  joinedCard,
   LoadingState,
   NoticeRow,
   PrimaryButton,
@@ -26,6 +25,7 @@ import {
   spacing,
   surfaces,
   Text,
+  TextButton,
   useStickyNotice,
   useStudioRules,
 } from "@pilates/mobile-core";
@@ -68,12 +68,15 @@ function DateDisc({ startsAt }: { startsAt: string }) {
 
 function BookingCard({
   cancellationWindowMinutes,
+  first,
   item,
   onCancel,
   onLeave,
   onReschedule,
 }: {
   cancellationWindowMinutes: number | undefined;
+  /** The next ones share the line of the booking over them (344u). */
+  first: boolean;
   item: AssistantClientBookingDto;
   onCancel: () => void;
   onLeave: () => void;
@@ -91,7 +94,7 @@ function BookingCard({
   const id = item.bookingId ?? item.waitlistEntryId ?? item.sessionId;
 
   return (
-    <View style={[styles.card, styles.withAction]}>
+    <View style={[styles.card, !first && joinedCard()]} testID={`booking-${id}`}>
       <View style={styles.cardBody}>
         <DateDisc startsAt={item.startsAt} />
         <View style={styles.cardText}>
@@ -101,29 +104,44 @@ function BookingCard({
           {locked ? <Text variant="secundario">Solo en tus sucursales</Text> : null}
         </View>
       </View>
-      {item.kind === "waitlist" ? (
-        <CardActionRow disabled={locked} label="Salir de la lista" onPress={onLeave} />
-      ) : locked ? (
-        // E-R07a: a booking at another Branch is not hers to change.
-        <CardActionRow disabled label="Cancelar reserva" onPress={onCancel} />
-      ) : (
-        <CardActionRow
-          disabled={!windowKnown}
-          label="Cancelar"
-          onPress={onCancel}
-          secondary={{
-            disabled: !insideWindow,
-            // Tester OBS18: off outside the window, it says from when it opens.
-            disabledReason: windowKnown
-              ? `Cambiar de clase · desde ${formatCancellationWindow(cancellationWindowMinutes)} antes`
-              : undefined,
-            label: "Cambiar de clase",
-            onPress: onReschedule,
-            testID: `booking-reschedule-${id}`,
-          }}
-          testID={`booking-cancel-${id}`}
-        />
-      )}
+      {/* 344u (E-R07): no line between a class and its actions; they end with the line. */}
+      <View style={styles.actions}>
+        {item.kind === "waitlist" ? (
+          <TextButton
+            disabled={locked}
+            label="Salir de la lista"
+            onPress={onLeave}
+            style={styles.action}
+          />
+        ) : locked ? (
+          // E-R07a: a booking at another Branch is not hers to change.
+          <TextButton disabled label="Cancelar reserva" onPress={onCancel} style={styles.action} />
+        ) : (
+          <>
+            <TextButton
+              disabled={!insideWindow}
+              // Tester OBS18: off outside the window, it says from when it opens.
+              disabledReason={
+                windowKnown
+                  ? `Cambiar de clase · desde ${formatCancellationWindow(cancellationWindowMinutes)} antes`
+                  : undefined
+              }
+              label="Cambiar de clase"
+              onPress={onReschedule}
+              style={styles.secondAction}
+              testID={`booking-reschedule-${id}`}
+              textAlign="right"
+            />
+            <TextButton
+              disabled={!windowKnown}
+              label="Cancelar"
+              onPress={onCancel}
+              style={styles.action}
+              testID={`booking-cancel-${id}`}
+            />
+          </>
+        )}
+      </View>
     </View>
   );
 }
@@ -238,9 +256,10 @@ export function ClientBookingsScreen({
         />
       ) : (
         <FootScrollView contentContainerStyle={styles.list} style={bodyScroll.scroll}>
-          {items.map((item) => (
+          {items.map((item, index) => (
             <BookingCard
               cancellationWindowMinutes={windowMinutes}
+              first={index === 0}
               item={item}
               key={item.bookingId ?? item.waitlistEntryId}
               onCancel={() => {
@@ -282,16 +301,15 @@ export function ClientBookingsScreen({
 }
 
 const styles = StyleSheet.create({
-  card: {
-    ...surfaces.card,
-    gap: spacing.md,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.mdLg,
-  },
+  // Tester NEW-F: «Cancelar» keeps its width; only the longer action wraps.
+  action: { flexShrink: 0, paddingLeft: spacing.md, paddingRight: 0 },
+  actions: { flexDirection: "row", justifyContent: "flex-end" },
+  // The actions' 44 pt height gives the space under them.
+  card: { ...surfaces.card, gap: spacing.smLg, paddingTop: spacing.mdLg },
   cardBody: { alignItems: "flex-start", flexDirection: "row", gap: spacing.md },
   cardText: { alignItems: "flex-start", flex: 1, gap: spacing.xs },
-  // FIX-089: the date stands alone, with no tinted box behind it.
-  disc: { alignItems: "center", width: 44 },
+  // FIX-089: the date stands alone, starting with the line (344u).
+  disc: { alignItems: "flex-start", width: 44 },
   list: {
     gap: spacing.smLg,
     paddingBottom: spacing.xxl,
@@ -299,5 +317,5 @@ const styles = StyleSheet.create({
     paddingTop: spacing.xs,
   },
   screen: { gap: spacing.md, paddingHorizontal: spacing.lg },
-  withAction: cardWithActionRow,
+  secondAction: { flexShrink: 1, paddingLeft: 0, paddingRight: spacing.md },
 });

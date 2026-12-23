@@ -5,6 +5,7 @@ import {
 } from "@pilates/api-contracts";
 import {
   colors,
+  FadeScrollView,
   Glyph,
   QueryFailure,
   radii,
@@ -18,7 +19,7 @@ import {
 } from "@pilates/mobile-core";
 import { useIsFocused, useNavigation } from "@react-navigation/native";
 import { useEffect, useState } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { comingSoonTitle } from "../presale/coming-soon";
 import { PresaleWelcome } from "../presale/presale-request";
@@ -66,7 +67,7 @@ function LaunchBanner({ placesLeft }: { placesLeft: number | null }) {
         <View style={styles.flameDisc}>
           <Glyph color={colors.text} name="flame" size={22} strokeWidth={1.7} />
         </View>
-        <Text style={styles.bannerText} tone="onDark" variant="titulo-lista">
+        <Text style={styles.bannerText} tone="onRose" variant="titulo-lista">
           {scarcityLine(placesLeft)}
         </Text>
       </View>
@@ -109,17 +110,15 @@ export function PlansScreen({ route }: { route?: { params?: PlansParams } }) {
   }, [blocked, focused, navigation]);
 
   const backLabel = useBackLabel();
+  const comingSoon = plans.data?.status === 200 && plans.data.data.length === 0;
   return (
-    <Screen style={styles.screen}>
+    // C08m, 08Tm: what is coming keeps the ground's branch; the list of Plans does not.
+    <Screen decoration={comingSoon ? "rama" : "none"} style={styles.screen}>
       <ScreenTopBar
         backLabel={backLabel}
         fullBleed
         onBack={() => navigation.goBack()}
-        title={
-          plans.data?.status === 200 && plans.data.data.length === 0
-            ? comingSoonTitle
-            : "Elige tu plan"
-        }
+        title={comingSoon ? comingSoonTitle : "Elige tu plan"}
       />
       {plans.isPending || paymentPending || blocked ? (
         <PlansLoading />
@@ -161,7 +160,7 @@ function PlanList({
     : initialDurationTab(tabs, renewal);
   const shown = tabs.find((tab) => tab.key === selected)?.plans ?? [];
   return (
-    <ScrollView contentContainerStyle={styles.list}>
+    <FadeScrollView contentContainerStyle={styles.list}>
       {plans.some((plan) => plan.listPriceCentavos !== undefined) ? (
         <LaunchBanner placesLeft={launchPlacesLeft(plans)} />
       ) : null}
@@ -172,9 +171,9 @@ function PlanList({
         <PlanDurationTabs onSelect={setChosen} selected={selected} tabs={tabs} />
       )}
       {wide ? (
-        <TabletGrid gap={spacing.mdLg}>
+        <TabletGrid align="flex-start" gap={spacing.md}>
           {shown.map((plan) => (
-            <PlanOfferCard key={plan.id} onPress={() => onOpen(plan.id)} plan={plan} wide />
+            <PlanOfferCard key={plan.id} onPress={() => onOpen(plan.id)} plan={plan} />
           ))}
         </TabletGrid>
       ) : (
@@ -184,7 +183,7 @@ function PlanList({
           ))}
         </View>
       )}
-    </ScrollView>
+    </FadeScrollView>
   );
 }
 

@@ -1,14 +1,15 @@
 import {
   getGetAdminClientQueryKey,
+  getListAdminClientsQueryKey,
   recordAllowanceAdjustment,
   type RecordAllowanceAdjustmentDtoReason,
 } from "@pilates/api-contracts";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { adminFetch } from "../../api/fetcher";
-import { ActionRow } from "../../components/panel/action-rows";
-import { fieldMessageClass } from "../../components/form/form";
+import { ActionButton } from "../../components/panel/action-rows";
 import { ConfirmDialog } from "../../components/ui/confirm-dialog";
+import { InlineError } from "../../components/ui/inline-error";
 import { Input } from "../../components/ui/input";
 
 const forms = {
@@ -49,9 +50,14 @@ export function AllowanceAdjustmentAction({
     setFailure(null);
     try {
       await record.mutateAsync();
-      await queryClient.invalidateQueries({
-        queryKey: getGetAdminClientQueryKey(clientId),
-      });
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: getGetAdminClientQueryKey(clientId),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: getListAdminClientsQueryKey(),
+        }),
+      ]);
       setOpen(false);
     } catch {
       setFailure("No pudimos registrar la clase. Inténtalo de nuevo.");
@@ -59,7 +65,7 @@ export function AllowanceAdjustmentAction({
   };
 
   return (
-    <ActionRow
+    <ActionButton
       label={copy.open}
       onClick={() => {
         setFailure(null);
@@ -77,8 +83,8 @@ export function AllowanceAdjustmentAction({
         onConfirm={() => void confirm()}
       >
         <p>{copy.note}</p>
-        <label className="flex flex-col gap-1 text-texto">
-          <span className="tipo-compacto-600 text-texto">Clases</span>
+        <label className="flex flex-col gap-1.5">
+          <span className="tipo-compacto-500 text-texto">Clases</span>
           <Input
             aria-label="Clases"
             type="number"
@@ -87,12 +93,8 @@ export function AllowanceAdjustmentAction({
             onChange={(event) => setClasses(event.target.value)}
           />
         </label>
-        {failure === null ? null : (
-          <p role="alert" className={fieldMessageClass}>
-            {failure}
-          </p>
-        )}
+        {failure === null ? null : <InlineError>{failure}</InlineError>}
       </ConfirmDialog>
-    </ActionRow>
+    </ActionButton>
   );
 }

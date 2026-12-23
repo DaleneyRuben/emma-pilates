@@ -60,8 +60,10 @@ function classDay(startsAt: string, now: Date): Day {
  * back to Horario or Hoy. Opened from a class row or the «Próxima» card.
  */
 export function ClassRosterScreen({ route }: { route: { params: ClassRosterParams } }) {
+  // The front desk's boards (E-H12 to E-H12dT) draw the branch; the others' do not.
+  const decoration = useStaffRole() === "assistant" ? "rama" : "none";
   return (
-    <Screen style={styles.screen} testID="class-roster">
+    <Screen decoration={decoration} style={styles.screen} testID="class-roster">
       <ClassRoster sessionId={route.params.sessionId} />
     </Screen>
   );
@@ -147,7 +149,7 @@ function ClassRoster({ panel = false, sessionId }: { panel?: boolean; sessionId:
     <>
       {header}
       <FootScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
-        <Hero day={day} panel={panel} session={session} time={time} />
+        <Hero day={day} drawn={assistant} panel={panel} session={session} time={time} />
         {roster.failure === null ? null : (
           <View accessibilityLabel={roster.failure} accessibilityRole="alert">
             <NoticeRow bordered danger message={roster.failure} />
@@ -213,11 +215,14 @@ function ClassRoster({ panel = false, sessionId }: { panel?: boolean; sessionId:
 
 function Hero({
   day,
+  drawn,
   panel,
   session,
   time,
 }: {
   day: Day;
+  /** The front desk's boards (E-H12) draw the class; E-H13 does not. */
+  drawn: boolean;
   panel: boolean;
   session: SessionDetailDto;
   time: string;
@@ -230,6 +235,7 @@ function Hero({
       // Phone (E-H12): «Hoy · Achumani», the class in the header. Tablet
       // (H12T): «Hoy · 18:00» and the class on the card.
       eyebrow={panel ? `${day.eyebrow} · ${time}` : `${day.eyebrow} · ${session.branch.name}`}
+      figureOf={drawn ? session.classType.name : undefined}
       full={session.availableSeats <= 0}
       title={panel ? session.classType.name : undefined}
       waitlistCount={session.waitlistCount}

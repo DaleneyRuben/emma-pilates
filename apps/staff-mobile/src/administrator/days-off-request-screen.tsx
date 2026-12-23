@@ -194,6 +194,7 @@ export function DaysOffRequestScreen({ route }: { route: { params: DaysOffReques
               setFailure(null);
               setRejecting(true);
             }}
+            tone="error"
           />
         </ActionBlock>
       ) : null}

@@ -1,9 +1,10 @@
 // Screen frames of the redesign (phone 390 × 844, tablet 834 × 1194) and the .dc.html document around a board.
-const { C, h, flat } = require('./base.cjs');
+const { MARCA, marca, C, h, flat } = require('./base.cjs');
+const FUENTES = MARCA ? 'family=Crimson+Pro:wght@400;600&family=Fira+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Oranienbaum' : 'family=Lora:wght@400;500;600&family=Work+Sans:wght@400;500;600;700';
 const { tabBar } = require('./parts.cjs');
 
 // The ground: near-white rosa 50 with soft brand-tone blobs kept in the corners, away from small text (rule 7), and the branch top right.
-const ground = (w, hh) => `background-color:${C.r50};background-image:radial-gradient(${Math.round(w * 0.62)}px ${Math.round(hh * 0.2)}px at 100% 0,rgba(231,204,191,.95),rgba(231,204,191,0) 72%),radial-gradient(${Math.round(w * 0.7)}px ${Math.round(hh * 0.22)}px at 0 100%,rgba(231,204,191,.7),rgba(231,204,191,0) 70%);`;
+const ground = (w, hh) => (MARCA ? `background-color:${C.r50};background-image:radial-gradient(${Math.round(w * (w > 800 ? 0.62 : 1.1))}px ${Math.round(hh * (w > 800 ? 0.24 : 0.36))}px at 100% 0,rgba(218,189,184,.95),rgba(218,189,184,0) 72%),radial-gradient(${Math.round(w * (w > 800 ? 0.7 : 1.1))}px ${Math.round(hh * (w > 800 ? 0.24 : 0.36))}px at 0 100%,rgba(216,201,187,.75),rgba(216,201,187,0) 70%);` : `background-color:${C.r50};background-image:radial-gradient(${Math.round(w * 0.62)}px ${Math.round(hh * 0.2)}px at 100% 0,rgba(231,204,191,.95),rgba(231,204,191,0) 72%),radial-gradient(${Math.round(w * 0.7)}px ${Math.round(hh * 0.22)}px at 0 100%,rgba(231,204,191,.7),rgba(231,204,191,0) 70%);`);
 const DECO = {
   rama: (s) => h('img', { src: 'ill/rama.png', alt: '', style: `position:absolute;right:${-20 * s}px;top:${30 * s}px;width:${112 * s}px;opacity:.9;pointer-events:none` }),
   plank: (s) => h('img', { src: 'ill/plank.png', alt: '', style: `position:absolute;right:${-34 * s}px;top:${12 * s}px;width:${128 * s}px;opacity:.45;pointer-events:none` }),
@@ -32,8 +33,8 @@ const doc = (b) => `<!doctype html>
 </head>
 <body>
 <x-dc>
-<helmet><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600&family=Work+Sans:wght@400;500;600;700&display=swap"><style>body{margin:0}a{color:#93615D}a:hover{color:#93615D}${flat(b.html).includes('animation:latido') ? '@keyframes latido{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}' : ''}</style></helmet>
-${flat(b.html)}
+<helmet><link rel="stylesheet" href="https://fonts.googleapis.com/css2?${FUENTES}&display=swap"><style>body{margin:0}a{color:${MARCA ? C.plomo : C.r600}}a:hover{color:${MARCA ? C.plomo : C.r600}}${flat(b.html).includes('animation:latido') ? '@keyframes latido{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}' : ''}</style></helmet>
+${marca(flat(b.html))}
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":${b.w},"height":${b.h}}}'>
 class Component extends DCLogic { renderVals() { return {}; } }

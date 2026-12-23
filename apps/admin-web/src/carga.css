@@ -1,9 +1,7 @@
 /*
- * WEB-035, design follow-up 107: the loading states. index.html links this
- * file so the first-load state is styled before the bundle runs; the
- * router's pending state reuses `.carga-halo` and `.carga-logo`. Only the logo, breathing as
- * the mobile apps' loading state does (follow-up 94), still under Reduce
- * Motion. The Content-Security-Policy (WEB-030) allows no inline styles, so
+ * WEB-035: the first-load state and how a loading area appears. index.html
+ * links this file so the start-up screen is styled before the bundle runs.
+ * The Content-Security-Policy (WEB-030) allows no inline styles, so
  * everything the static markup needs is here.
  */
 @keyframes carga-aparece {
@@ -11,23 +9,22 @@
     opacity: 0;
   }
   to {
-    opacity: 0.8;
+    opacity: 1;
   }
 }
 
 @keyframes carga-respira {
   from {
-    opacity: 0.8;
     transform: scale(0.96);
   }
   to {
-    opacity: 1;
     transform: scale(1);
   }
 }
 
-/* The first load: the whole viewport, Rosa 100 (the page), over whatever React draws
-   until the first page is on screen. */
+/* The first load (345, RW-marco-arranque): the studio's logo on the soft
+   rose, over whatever React draws until the first page is on screen. The
+   logo breathes as the apps' does (follow-up 94). */
 .carga-pantalla {
   position: fixed;
   inset: 0;
@@ -35,85 +32,37 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: #f9e7df;
-}
-
-/* Follow-ups 286 and 287 (Rosa Emma, option A): the logo sits on a white
-   halo, 1.25 times its width, solid to 52 % of the radius with a soft edge
-   gone by 70 %, so it reads clearly on Rosa 100. The halo breathes and
-   carries the logo with it, as one piece; at rest it stays at 0.8. */
-.carga-halo {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 300px;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background-image: radial-gradient(
-    circle,
-    #fffbfb 0%,
-    #fffbfb 52%,
-    rgb(255 251 251 / 60%) 60%,
-    rgb(255 251 251 / 0%) 70%
-  );
-  opacity: 0.8;
-  transform: scale(0.96);
-  animation:
-    carga-aparece 300ms ease-out both,
-    carga-respira 1.4s ease-in-out 300ms infinite alternate;
+  background-color: #efe1dd;
 }
 
 .carga-logo {
   display: block;
-  width: 240px;
+  width: 220px;
   height: auto;
-}
-
-/* WEB-045: a loading area is centred in the space it replaces. It grows
-   (`flex-1`) inside its flex column, and so does every flex-column child
-   on the way up that holds it (a page under its header, a side panel's
-   tab, a panel section), so the logo sits in the middle of what is left
-   rather than at the top of a short band. */
-.flex-col > :has(.carga-area) {
-  flex-grow: 1;
-}
-
-/* WEB-045, follow-up 94: an in-page read draws nothing for its first
-   400 ms, so a fast answer never flashes the logo. */
-.carga-halo-demora {
   animation:
-    carga-aparece 300ms ease-out 400ms both,
-    carga-respira 1.4s ease-in-out 700ms infinite alternate;
+    carga-aparece 300ms ease-out both,
+    carga-respira 1.4s ease-in-out infinite alternate;
 }
 
-@keyframes carga-quieto {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+/* WEB-045: an in-page read draws nothing for its first 400 ms, so a fast
+   answer never flashes the loading rows. */
+.carga-demora {
+  animation: carga-aparece 300ms ease-out 400ms both;
 }
 
 @media (min-width: 1024px) {
-  .carga-halo {
-    width: 375px;
-  }
-
   .carga-logo {
-    width: 300px;
+    width: 260px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .carga-halo {
+  .carga-logo {
     animation: none;
-    opacity: 1;
-    transform: none;
   }
 
   /* Still, but after the same 400 ms: one step from hidden to shown. */
-  .carga-halo-demora {
-    animation: carga-quieto 0s step-end 400ms both;
+  .carga-demora {
+    animation: carga-aparece 0s step-end 400ms both;
   }
 }

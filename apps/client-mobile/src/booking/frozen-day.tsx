@@ -1,8 +1,7 @@
 import { formatTitleDate, useGetCurrentClientSubscription } from "@pilates/api-contracts";
 import {
+  Chevron,
   addCivilDays,
-  colors,
-  Glyph,
   NoticeRow,
   PrimaryButton,
   spacing,
@@ -11,7 +10,7 @@ import {
 } from "@pilates/mobile-core";
 import { Pressable, StyleSheet, View } from "react-native";
 
-import { dayMonth, freezeRange } from "../subscription/freeze-window";
+import { dayMonth, pauseDays } from "../subscription/freeze-window";
 
 export type ApprovedFreeze = {
   startsOn: string;
@@ -57,9 +56,9 @@ export function weekdayAndDay(civil: string): string {
   return formatTitleDate(civil).split(" de ")[0] ?? civil;
 }
 
-/** «del vie 20 al dom 22 nov», for inside a sentence. */
+/** «del vie 20 al dom 22 nov» or «hasta el dom 22 nov», for inside a sentence. */
 function rangeInSentence(freeze: ApprovedFreeze): string {
-  const range = freezeRange(freeze.startsOn, freeze.endsOn);
+  const range = pauseDays(freeze);
   return `${range.charAt(0).toLowerCase()}${range.slice(1)}`;
 }
 
@@ -68,7 +67,7 @@ export function FrozenLegend({ freeze }: { freeze: ApprovedFreeze }) {
   return (
     <NoticeRow
       icon="lock"
-      message={`Plan congelado ${rangeInSentence(freeze)}`}
+      message={`Plan en pausa ${rangeInSentence(freeze)}`}
       testID="browse-frozen-legend"
     />
   );
@@ -77,7 +76,7 @@ export function FrozenLegend({ freeze }: { freeze: ApprovedFreeze }) {
 /**
  * C1 B (owner 2026-11-19): a frozen day on Reservar explains the Freeze and
  * offers the first day she can book, instead of greyed-out classes. C03g
- * draws it as the screen's 600 hero (snowflake disc, white link) with the
+ * draws it as the screen's 600 hero (white link) with the
  * day she is back as the solid button under it; C03p has no button.
  */
 export function FrozenDayCard({
@@ -94,36 +93,27 @@ export function FrozenDayCard({
   onOpenFreeze: () => void;
   onShowDay: (day: string) => void;
 }) {
+  // 344p (owner 2026-12-19): no icon; the card starts with its title.
   // Round 2 (C03g, C03p): «Del vie 27 al dom 29 nov. Tu plan vence el sáb 27 feb.»
   const moved =
     freeze.planEndsOn === null ? "" : ` Tu plan vence el ${dayMonth(freeze.planEndsOn)}.`;
   return (
     <>
       <View style={styles.card} testID="browse-frozen-day">
-        <View style={styles.disc} testID="browse-frozen-disc">
-          <Glyph color={colors.primary} name="snowflake" size={22} strokeWidth={1.7} />
-        </View>
-        <Text
-          accessibilityRole="header"
-          style={styles.title}
-          tone="onDark"
-          variant="titulo-seccion"
-        >
-          {`${weekdayAndDay(day)}: plan congelado`}
+        <Text accessibilityRole="header" tone="onRose" variant="titulo-seccion">
+          {`${weekdayAndDay(day)}: plan en pausa`}
         </Text>
-        <Text
-          tone="onDark"
-          variant="cuerpo"
-        >{`${freezeRange(freeze.startsOn, freeze.endsOn)}.${moved}`}</Text>
+        <Text tone="onRose" variant="cuerpo">{`${pauseDays(freeze)}.${moved}`}</Text>
         <Pressable
-          accessibilityLabel="Ver mi congelamiento"
+          accessibilityLabel="Ver mi pausa"
           accessibilityRole="button"
           onPress={onOpenFreeze}
           style={styles.link}
         >
-          <Text tone="onDark" variant="enlace">
-            Ver mi congelamiento
+          <Text tone="onRose" variant="boton-chico">
+            Ver mi pausa
           </Text>
+          <Chevron size={16} strokeWidth={1.7} tone="onRose" />
         </Pressable>
       </View>
       {backOn === null ? null : (
@@ -147,18 +137,17 @@ const styles = StyleSheet.create({
   card: {
     ...surfaces.emphasis,
     gap: spacing.sm,
-    paddingBottom: spacing.smLg,
+    paddingBottom: spacing.sm,
     paddingHorizontal: spacing.xlSm,
     paddingTop: spacing.xlSm,
   },
-  disc: {
+  // C03g, C03p, C03w: at the right with its arrow, as on Inicio's card.
+  link: {
     alignItems: "center",
-    backgroundColor: colors.card,
-    borderRadius: 22,
-    height: 44,
-    justifyContent: "center",
-    width: 44,
+    alignSelf: "flex-end",
+    flexDirection: "row",
+    gap: spacing.xxs,
+    marginTop: spacing.xs,
+    minHeight: 44,
   },
-  link: { alignSelf: "flex-start", justifyContent: "center", minHeight: 44 },
-  title: { marginTop: spacing.xs },
 });

@@ -3,6 +3,7 @@ import {
   Chevron,
   colors,
   Glyph,
+  joinedCard,
   PersonAvatar,
   radii,
   SmallButton,
@@ -56,14 +57,14 @@ function CommentRow({
           {comment.text}
         </Text>
       </View>
-      {selected ? null : <Chevron size={18} strokeWidth={1.7} />}
+      {selected ? null : <Chevron flush size={18} strokeWidth={1.7} />}
     </Pressable>
   );
 }
 
 /**
- * E-F18, E-F25, E-F26: one tab's comments as rows of one white card split by
- * hairlines, each opening E-F19.
+ * E-F18, E-F25, E-F26: one tab's comments as rows split by full lines, each
+ * opening E-F19; the first line is the filter's, right over them (344u).
  */
 export function CommentsList({
   comments,
@@ -114,7 +115,7 @@ export function FilterButton({ count, onPress }: { count: number; onPress: () =>
 }
 
 const styles = StyleSheet.create({
-  card: { ...surfaces.card, overflow: "hidden" },
+  card: { ...surfaces.card, ...joinedCard(), overflow: "hidden" },
   filterOn: {
     alignItems: "center",
     alignSelf: "flex-start",
@@ -128,18 +129,16 @@ const styles = StyleSheet.create({
     minHeight: 44,
     paddingHorizontal: spacing.mdLg,
   },
-  // Board E-F18 (audit E25): the dividers keep the row's 16 pt inset.
-  hairline: { backgroundColor: colors.hairline, height: 1, marginHorizontal: spacing.lg },
+  hairline: { backgroundColor: colors.hairline, height: 1 },
   name: { flex: 1 },
   pressed: { opacity: 0.7 },
   row: {
     alignItems: "flex-start",
     flexDirection: "row",
     gap: spacing.md,
-    paddingHorizontal: spacing.lg,
     paddingVertical: spacing.md,
   },
   rowBody: { flex: 1, gap: 3, minWidth: 0 },
-  selected: { backgroundColor: colors.primary },
+  selected: { backgroundColor: colors.primary, paddingHorizontal: spacing.lg },
   rowHead: { flexDirection: "row", gap: spacing.sm, justifyContent: "space-between" },
 });

@@ -28,8 +28,9 @@ const heading = () =>
   screen.findByRole("heading", { level: 1, name: "Comentarios" });
 
 const rowOf = async (text: RegExp) =>
-  (await screen.findByRole("cell", { name: text }))
-    .parentElement as HTMLElement;
+  (await screen.findByRole("button", { name: text })).closest(
+    "tr",
+  ) as HTMLElement;
 
 // jsdom's Blob has no text().
 const readBlob = (blob: Blob) =>
@@ -56,20 +57,19 @@ describe("AW38 Comentarios (REL-012)", () => {
     const row = await rowOf(/No puedo ver mis reservas/);
     expect(within(row).getByText("VQ")).toBeInTheDocument();
     expect(within(row).getByText("Valeria Quiroga")).toBeInTheDocument();
-    expect(within(row).getByText("Problema")).toBeInTheDocument();
+    expect(within(row).getByText(/Problema/)).toBeInTheDocument();
     expect(
       within(row).getByText("App de clientas · 1.0.1 (3) · Android 14"),
     ).toBeInTheDocument();
-    expect(within(row).getByText("jue 22 oct · 20:30")).toBeInTheDocument();
-    // FIX-091 (W3 B): «Nuevo» is a plain word, no pill.
+    expect(within(row).getByText(/jue 22 oct · 20:30/)).toBeInTheDocument();
+    // 345: «Nuevo» is the solid tag, the others an outline.
     const fresh = within(row).getByText("Nuevo");
-    expect(fresh).not.toHaveAttribute("data-status-pill");
+    expect(fresh).toHaveAttribute("data-status-pill");
     const resolved = await rowOf(/Sería útil/);
     expect(within(resolved).getByText("Resuelto")).toBeInTheDocument();
     expect(
       within(resolved).getByText("App del personal · 1.0.1 (4) · iOS 18.2"),
     ).toBeInTheDocument();
-    expect(screen.getByText("Desde las dos apps")).toBeVisible();
     expect(
       within(screen.getByRole("navigation", { name: "Secciones" })).getByRole(
         "link",
@@ -119,7 +119,7 @@ describe("AW38 Comentarios (REL-012)", () => {
     await waitFor(() =>
       expect(router.state.location.search).toMatchObject({ page: 1 }),
     );
-    expect(screen.getByText("Página 1 de 1")).toBeVisible();
+    expect(screen.queryByText(/página/)).not.toBeInTheDocument();
     expect(
       screen.queryByText("Todavía no hay comentarios."),
     ).not.toBeInTheDocument();
@@ -207,10 +207,10 @@ describe("AW38 Comentarios (REL-012)", () => {
     await user.click(
       await screen.findByRole("button", { name: /No puedo ver mis reservas/ }),
     );
-    const panel = await screen.findByRole("dialog", { name: "Comentario" });
+    const panel = await screen.findByRole("region", { name: "Comentario" });
     expect(
       within(panel).getByText(
-        "No puedo ver mis reservas de mañana en la lista.",
+        "«No puedo ver mis reservas de mañana en la lista.»",
       ),
     ).toBeInTheDocument();
     expect(within(panel).getByText("valeria@example.com")).toBeInTheDocument();
@@ -230,7 +230,9 @@ describe("AW38 Comentarios (REL-012)", () => {
       status: "resolved",
       changeNote: "Arreglamos la lista.",
     });
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("region", { name: "Comentario" }),
+    ).not.toBeInTheDocument();
   });
 
   it("keeps the panel open when saving fails", async () => {
@@ -245,7 +247,7 @@ describe("AW38 Comentarios (REL-012)", () => {
     await user.click(
       await screen.findByRole("button", { name: /No puedo ver mis reservas/ }),
     );
-    const panel = await screen.findByRole("dialog", { name: "Comentario" });
+    const panel = await screen.findByRole("region", { name: "Comentario" });
     await user.click(within(panel).getByLabelText("Revisado"));
     await user.click(within(panel).getByRole("button", { name: "Guardar" }));
 

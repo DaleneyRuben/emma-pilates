@@ -1,5 +1,10 @@
-import { useListDecidedFreezes, useListRequestedFreezes } from "@pilates/api-contracts";
 import {
+  type FreezeReviewDto,
+  useListDecidedFreezes,
+  useListRequestedFreezes,
+} from "@pilates/api-contracts";
+import {
+  BrandToast,
   DetailPanel,
   FootScrollView,
   illustrations,
@@ -10,10 +15,13 @@ import {
   spacing,
   StateScreen,
   useListDetail,
+  useStickyNotice,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { StyleSheet } from "react-native";
 
+import { PauseDetailPanel } from "../health-pause/pause-detail-panel";
+import type { HealthPauseDetailParams } from "../navigation/staff-route-params";
 import { bodyScroll, RowCard } from "../ui/card-pieces";
 import { useStaffFetcher } from "../staff-fetcher";
 import { BackBar } from "../ui/back-bar";
@@ -24,34 +32,67 @@ import { useIsTablet } from "../ui/use-is-tablet";
 
 type FreezesNavigation = {
   goBack: () => void;
-  navigate: (screen: "ReviewFreeze", params: { freezeId: string }) => void;
+  navigate: {
+    (screen: "HealthPauseDetail", params: HealthPauseDetailParams): void;
+    (screen: "ReviewFreeze", params: { freezeId: string }): void;
+  };
+  setParams: (params: { notice: undefined }) => void;
 };
 
+/** E-D45: a health pause opens its own detail, not a request's review. */
+const healthPauseOf = (freeze: FreezeReviewDto): HealthPauseDetailParams | null =>
+  freeze.kind === "health" && freeze.clientId !== undefined
+    ? {
+        clientId: freeze.clientId,
+        clientName: freeze.clientName,
+        clientPhoto: freeze.clientPhoto,
+        pauseId: freeze.id,
+      }
+    : null;
+
 /**
- * CON Congelamientos, opened from Pagos (owner, 2026-11-02): the requests
+ * CON Pausas, opened from Pagos (owner, 2026-11-02): the requests
  * still to decide, then the decided ones (walkthrough finding 52). The title
  * sits in the bar as on its Accesos siblings, Facturas and Cancelar una clase.
  */
-export function FreezesScreen() {
+export function FreezesScreen({ route }: { route?: { params?: { notice?: string } } }) {
   const navigation = useNavigation<FreezesNavigation>();
   const fetcher = useStaffFetcher();
   const requested = useListRequestedFreezes({ fetcher, query: { refetchOnMount: "always" } });
   const decided = useListDecidedFreezes({ fetcher, query: { refetchOnMount: "always" } });
-  const header = <BackBar onBack={() => navigation.goBack()} title="Congelamientos" />;
+  const header = <BackBar onBack={() => navigation.goBack()} title="Pausas" />;
   // Audit E1 (decision 7, D07T): on a tablet the chosen request stands beside the list.
   const tablet = useIsTablet();
   const toDecide = requested.data?.status === 200 ? requested.data.data : [];
   const done = decided.data?.status === 200 ? decided.data.data : [];
-  const panel = useListDetail([...toDecide, ...done].map((freeze) => freeze.id));
+  const listed = [...toDecide, ...done].map((freeze) => freeze.id);
+  const panel = useListDetail(listed);
+  // A removed health pause leaves the list for good, so the panel lets it go too.
+  const settled =
+    requested.data?.status === 200 &&
+    decided.data?.status === 200 &&
+    !requested.isFetching &&
+    !decided.isFetching;
+  if (settled && panel.chosenId !== null && !listed.includes(panel.chosenId)) panel.close();
   const split = tablet && panel.chosenId !== null;
-  const open = (freezeId: string) =>
-    split ? panel.choose(freezeId) : navigation.navigate("ReviewFreeze", { freezeId });
+  const open = (freeze: FreezeReviewDto) => {
+    const health = healthPauseOf(freeze);
+    if (split) panel.choose(freeze.id);
+    else if (health !== null) navigation.navigate("HealthPauseDetail", health);
+    else navigation.navigate("ReviewFreeze", { freezeId: freeze.id });
+  };
+  const chosenRow = done.find(({ id }) => id === panel.chosenId);
+  const chosenHealth = chosenRow === undefined ? null : healthPauseOf(chosenRow);
+  // «Le avisamos a Andrea.», carried back by the health pause she ended or changed.
+  const forgetNotice = () => navigation.setParams({ notice: undefined });
+  const notice = useStickyNotice(route?.params?.notice, forgetNotice);
+  const toast = notice === null ? null : <BrandToast onClose={forgetNotice} title={notice} />;
 
   if (requested.isPending) {
     return (
       <Screen style={styles.screen}>
         {header}
-        <LoadingState label="Cargando congelamientos" />
+        <LoadingState label="Cargando pausas" />
       </Screen>
     );
   }
@@ -60,7 +101,7 @@ export function FreezesScreen() {
       <Screen style={styles.screen}>
         {header}
         <QueryFailure
-          label="No pudimos cargar los congelamientos."
+          label="No pudimos cargar las pausas."
           onRetry={() => void requested.refetch()}
         />
       </Screen>
@@ -85,11 +126,11 @@ export function FreezesScreen() {
         <RowCard label={`Por revisar · ${freezes.length}`}>
           {freezes.map((freeze) => (
             <FreezeRow
-              accessibilityLabel={`Revisar congelamiento de ${freeze.clientName}`}
+              accessibilityLabel={`Revisar la pausa de ${freeze.clientName}`}
               freeze={freeze}
               key={freeze.id}
               note={freeze.reason}
-              onPress={() => open(freeze.id)}
+              onPress={() => open(freeze)}
               selected={split && freeze.id === panel.chosenId}
             />
           ))}
@@ -99,11 +140,11 @@ export function FreezesScreen() {
         <RowCard label="Decididas">
           {decidedFreezes.map((freeze) => (
             <FreezeRow
-              accessibilityLabel={`Ver congelamiento de ${freeze.clientName}`}
+              accessibilityLabel={`Ver la pausa de ${freeze.clientName}`}
               freeze={freeze}
               key={freeze.id}
               note={freezeDecidedDetail(freeze)}
-              onPress={() => open(freeze.id)}
+              onPress={() => open(freeze)}
               selected={split && freeze.id === panel.chosenId}
             />
           ))}
@@ -117,12 +158,17 @@ export function FreezesScreen() {
       <Screen style={styles.screen}>
         <ListDetail
           detail={
-            <DetailPanel onClose={panel.close}>
-              <ReviewFreezeScreen
-                key={panel.chosenId}
-                route={{ params: { freezeId: panel.chosenId } }}
-              />
-            </DetailPanel>
+            chosenHealth === null ? (
+              <DetailPanel onClose={panel.close}>
+                <ReviewFreezeScreen
+                  key={panel.chosenId}
+                  onDecided={forgetNotice}
+                  route={{ params: { freezeId: panel.chosenId } }}
+                />
+              </DetailPanel>
+            ) : (
+              <PauseDetailPanel key={panel.chosenId} onClose={panel.close} params={chosenHealth} />
+            )
           }
           list={
             <>
@@ -131,6 +177,7 @@ export function FreezesScreen() {
             </>
           }
         />
+        {toast}
       </Screen>
     );
   }
@@ -138,6 +185,7 @@ export function FreezesScreen() {
     <Screen style={styles.screen}>
       {header}
       {list}
+      {toast}
     </Screen>
   );
 }

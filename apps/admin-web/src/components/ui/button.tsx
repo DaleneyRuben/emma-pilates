@@ -3,47 +3,61 @@ import { Slot } from "radix-ui";
 import type { ComponentProps } from "react";
 import { cn } from "../../lib/cn";
 
-// Rosa Emma (rw.py btn): Primary is the one solid fill, Rosa profundo with a
-// white bold label. Secondary, neutral and outline are white with a 1.5 px
-// Rosa profundo outline. Destructive looks like Secondary (never red); the
-// action asks first (ConfirmDialog). Disabled is 50 with an Arcilla ring. A
-// small button is 44 px tall at phone width (audit 8.2) and 36 px from md up.
-// Follow-up 285: the label is `boton` (16) or `boton-chico` (14) and a link
-// is `enlace`; hover never changes a colour or a weight (rules 4 and 6), so
-// the primary fill stays 600 and lifts with a shadow.
+// The Brand Book's buttons (follow-up 345, P2). Primary is the one solid
+// fill, Rosa profundo; every other box is outlined in Plomo, and an action
+// that ends something in red. 44 px tall on the laptop, 52 on the phone. A
+// small button is a pill with a fine rose line, 44 px at both sizes. Off is
+// the same button at 40 %, beside its reason; hover never changes a colour.
 const quiet =
-  "bg-superficie text-texto inset-ring-[1.5px] inset-ring-primario hover:bg-superficie-hundida";
-const bare = "disabled:bg-transparent disabled:inset-ring-0";
+  "bg-superficie text-texto border-[1.5px] border-texto hover:bg-superficie-hundida";
 const boxed: (
   "primary" | "secondary" | "neutral" | "outline" | "destructive" | "ghost"
 )[] = ["primary", "secondary", "neutral", "outline", "destructive", "ghost"];
 
-export const buttonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-boton transition-[background-color,box-shadow] focus-visible:shadow-foco disabled:pointer-events-none disabled:bg-superficie-hundida disabled:text-texto disabled:shadow-none disabled:inset-ring-[1.5px] disabled:inset-ring-borde-fuerte [&_svg]:shrink-0",
+const variants = cva(
+  "inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-boton transition-[background-color,box-shadow] focus-visible:shadow-foco disabled:pointer-events-none disabled:opacity-40 [&_svg]:size-[18px] [&_svg]:shrink-0 [&_svg]:stroke-[1.7]",
   {
     variants: {
       variant: {
-        primary:
-          "bg-primario text-sobre-primario hover:shadow-destacado focus-visible:shadow-foco-solido",
+        primary: "bg-primario text-blanco focus-visible:shadow-foco-solido",
         secondary: quiet,
         neutral: quiet,
         outline: quiet,
-        destructive: quiet,
-        // FIX-088: a disabled text link stays text, never a block.
-        link: cn("h-auto px-0 text-texto", bare),
-        ghost: cn("text-texto hover:bg-superficie-hundida", bare),
+        destructive:
+          "bg-superficie text-peligro border-[1.5px] border-peligro hover:bg-superficie-hundida",
+        link: "min-h-[44px] px-0 text-primario",
+        ghost: "text-texto hover:bg-superficie-hundida",
       },
       size: {
-        sm: "h-[44px] px-3.5 md:h-[36px]",
-        md: "h-[44px] px-[18px]",
-        lg: "h-[48px] px-5",
+        sm: "h-[44px] px-3.5",
+        md: "h-[52px] px-5 md:h-[44px]",
+        lg: "h-[52px] px-5 md:h-[44px]",
         icon: "size-[44px] p-0",
       },
     },
     compoundVariants: [
       { variant: "link", class: "tipo-enlace" },
-      { variant: boxed, size: "sm", class: "tipo-boton-chico" },
-      { variant: boxed, size: ["md", "lg", "icon"], class: "tipo-boton" },
+      { variant: "primary", size: ["md", "lg", "icon"], class: "tipo-boton" },
+      {
+        variant: ["secondary", "neutral", "outline", "destructive", "ghost"],
+        size: ["md", "lg", "icon"],
+        class: "tipo-boton-borde",
+      },
+      {
+        variant: boxed,
+        size: "sm",
+        class: "gap-1.5 rounded-full tipo-boton-chico [&_svg]:size-4",
+      },
+      {
+        variant: ["secondary", "neutral", "outline"],
+        size: "sm",
+        class: "border border-borde-fuerte",
+      },
+      {
+        variant: "destructive",
+        size: "sm",
+        class: "border border-peligro",
+      },
     ],
     defaultVariants: {
       variant: "primary",
@@ -52,8 +66,12 @@ export const buttonVariants = cva(
   },
 );
 
+// Merged, so that a small button keeps its own border on a link too.
+export const buttonVariants = (props?: Parameters<typeof variants>[0]) =>
+  cn(variants(props));
+
 type ButtonProps = ComponentProps<"button"> &
-  VariantProps<typeof buttonVariants> & {
+  VariantProps<typeof variants> & {
     asChild?: boolean;
     /** Follow-up 93: a request this button sent is in flight. */
     busy?: boolean;
@@ -82,6 +100,9 @@ export function Button({
   return (
     <Component
       data-slot="button"
+      data-solid={
+        variant === undefined || variant === "primary" ? "" : undefined
+      }
       type={asChild ? undefined : type}
       className={cn(
         buttonVariants({ variant, size, className }),

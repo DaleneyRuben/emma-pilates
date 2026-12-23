@@ -28,14 +28,14 @@ const branches = [
 ];
 
 // Owner, 2026-11-28 (placement A, E-D01): the Administrator finds the faults
-// under «Congelamientos» in Pagos › Accesos, counted across every Branch.
+// under «Pausas» in Pagos › Accesos, counted across every Branch.
 describe("Fallas de equipos for the Administrator", () => {
   afterEach(async () => {
     await cleanup();
     clearMobileQueryCache();
   });
 
-  it("counts the open faults of every Branch under «Congelamientos» and opens them", async () => {
+  it("counts the open faults of every Branch under «Pausas» and opens them", async () => {
     const fetcher = withFaults(
       routeFetcher({
         "/api/v1/staff-members/current": () => jsonResponse(administrator),

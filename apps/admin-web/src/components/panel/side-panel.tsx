@@ -1,7 +1,12 @@
-import type { ReactNode } from "react";
+import { useContext, type ReactNode } from "react";
+import { cn } from "../../lib/cn";
 import { useIsNarrowViewport } from "../../shell/use-media-query";
+import { backClass, useBackName } from "../page/back";
+import { BackLabel } from "../page/back-label";
+import { InColumnContext } from "./in-column-context";
 import {
   Sheet,
+  SheetClose,
   SheetContent,
   SheetDescription,
   SheetHeader,
@@ -9,9 +14,9 @@ import {
 } from "../ui/sheet";
 
 /**
- * Design system → Side-panel form convention: a 408 px panel over the
- * dimmed page on desktop, a full-screen sheet on narrow browsers. Closing it
- * (icon, scrim, Esc) discards what was typed.
+ * A panel over the page (345, P1): a 480 px card at the laptop's right edge;
+ * on the phone a screen of its own, with «‹» and the page's name on top.
+ * Closing it (×, «‹», scrim, Esc) discards what was typed.
  */
 export function SidePanel({
   open,
@@ -27,6 +32,7 @@ export function SidePanel({
   children: ReactNode;
 }) {
   const narrow = useIsNarrowViewport();
+  const backName = useBackName();
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
@@ -37,6 +43,7 @@ export function SidePanel({
           {...(description === undefined
             ? { "aria-describedby": undefined }
             : {})}
+          hideClose={narrow}
           className="overflow-y-auto"
           onOpenAutoFocus={(event) => {
             const panel = event.currentTarget;
@@ -48,8 +55,15 @@ export function SidePanel({
               ?.focus();
           }}
         >
-          <SheetHeader className="pr-20">
-            <SheetTitle>{title}</SheetTitle>
+          {narrow ? (
+            <SheetClose aria-label={backName} className={backClass}>
+              <BackLabel />
+            </SheetClose>
+          ) : null}
+          <SheetHeader className="max-md:mt-1.5 max-md:min-h-0 max-md:p-0 md:pr-20">
+            <SheetTitle className="max-md:tipo-titulo-pagina">
+              {title}
+            </SheetTitle>
             {description === undefined ? null : (
               <SheetDescription>{description}</SheetDescription>
             )}
@@ -62,12 +76,30 @@ export function SidePanel({
 }
 
 export function SidePanelBody({ children }: { children: ReactNode }) {
-  return <div className="flex flex-1 flex-col gap-5 px-7 py-4">{children}</div>;
+  const inColumn = useContext(InColumnContext);
+  return (
+    <div
+      className={cn(
+        "flex flex-col gap-3 md:gap-3.5",
+        inColumn ? undefined : "py-3.5 md:px-6",
+      )}
+    >
+      {children}
+    </div>
+  );
 }
 
+/** The panel's action, right after its content; full width on the phone. */
 export function SidePanelFooter({ children }: { children: ReactNode }) {
+  const inColumn = useContext(InColumnContext);
   return (
-    <div className="flex flex-col gap-3 border-t border-borde px-7 py-4">
+    <div
+      className={cn(
+        "flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center md:[&>:not(button,a)]:basis-full md:[&>a]:w-auto md:[&>button]:w-auto",
+        // A form in the column has no gap of its own.
+        inColumn ? "[form>&]:mt-3.5" : "md:px-6 md:pb-6",
+      )}
+    >
       {children}
     </div>
   );

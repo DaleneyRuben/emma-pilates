@@ -13,8 +13,8 @@ const turno = (instant: string) => {
 
 /**
  * The note over the turnos while she moves an Evaluation (follow-up 264): a
- * white card with the one sentence (C13v, round 2). The header's back leaves
- * the move, so the card has no «Volver».
+ * block between lines with the one sentence (C13v, round 2). The header's back leaves
+ * the move, so the block has no «Volver».
  */
 export function MovingBand({ evaluation }: { evaluation: ClientEvaluationDto }) {
   return (
@@ -54,8 +54,7 @@ const styles = StyleSheet.create({
     ...surfaces.card,
     alignItems: "flex-start",
     gap: spacing.xs,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.mdLg,
+    paddingVertical: spacing.md,
   },
   offer: {
     alignItems: "center",

@@ -29,7 +29,7 @@ describe("PersonRow", () => {
       <PersonRow name="Camila Rojas" onPress={jest.fn()} selected testID="row" />,
     );
 
-    expect(screen.getByText("CR")).toHaveStyle({ color: "#93615D" });
+    expect(screen.getByText("CR")).toHaveStyle({ color: "#4A4A4A" });
   });
 
   // Audit SC-11 (E-D02a, E-D05, E-D16): the amount in Lora 18 and a 40 pt initials disc.
@@ -38,7 +38,10 @@ describe("PersonRow", () => {
       <PersonRow amount="Bs 476" name="Lucía Fernández" onPress={jest.fn()} />,
     );
 
-    expect(screen.getByText("Bs 476")).toHaveStyle({ fontFamily: "Lora_500Medium", fontSize: 18 });
+    expect(screen.getByText("Bs 476")).toHaveStyle({
+      fontFamily: "CrimsonPro_600SemiBold",
+      fontSize: 20,
+    });
     expect(discOf(screen.getByText("LF"))).toHaveStyle({ height: 40, width: 40 });
   });
 });

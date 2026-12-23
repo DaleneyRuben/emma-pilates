@@ -1,6 +1,6 @@
 import { ChoiceChips } from "../../../components/form/choice-chips";
-import { fieldMessageClass } from "../../../components/form/form";
-import { StaffFormSection } from "../staff-form-section";
+import { InlineError } from "../../../components/ui/inline-error";
+import { PanelBlock } from "../../../components/panel/summary-rows";
 import { payPeriodOptions } from "./pay-period-options";
 import type { PayPeriodDraft } from "./use-pay-period-draft";
 
@@ -11,9 +11,9 @@ import type { PayPeriodDraft } from "./use-pay-period-draft";
  */
 export function StaffPayPeriodSection({ draft }: { draft: PayPeriodDraft }) {
   return (
-    <StaffFormSection title="Período de pago">
+    <PanelBlock title="Período de pago">
       {draft.query.isError ? (
-        <p className={fieldMessageClass}>No pudimos leer su período de pago.</p>
+        <InlineError still>No pudimos leer su período de pago.</InlineError>
       ) : (
         <div className="flex flex-col gap-1.5">
           <ChoiceChips
@@ -23,7 +23,7 @@ export function StaffPayPeriodSection({ draft }: { draft: PayPeriodDraft }) {
             value={draft.value ?? ""}
             options={payPeriodOptions}
             onChange={draft.choose}
-            className="flex-wrap"
+            className="flex-wrap gap-1.5 [&>label]:flex-none"
           />
           {draft.line === null ? null : (
             <p className="tipo-secundario text-texto">{draft.line}</p>
@@ -33,12 +33,10 @@ export function StaffPayPeriodSection({ draft }: { draft: PayPeriodDraft }) {
             o mensual. Se elige al crearla y empieza en mensual si no se cambia.
           </p>
           {draft.error === null ? null : (
-            <p role="alert" className={fieldMessageClass}>
-              {draft.error}
-            </p>
+            <InlineError>{draft.error}</InlineError>
           )}
         </div>
       )}
-    </StaffFormSection>
+    </PanelBlock>
   );
 }

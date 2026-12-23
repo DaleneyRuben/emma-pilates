@@ -1,4 +1,11 @@
-import { illustrationAspect, illustrations, spacing, surfaces, Text } from "@pilates/mobile-core";
+import {
+  illustrationAspect,
+  illustrations,
+  spacing,
+  surfaces,
+  Text,
+  figureOnRose,
+} from "@pilates/mobile-core";
 import { Image, StyleSheet, View } from "react-native";
 
 import { formatBolivianos } from "../plans/plan-format";
@@ -20,13 +27,13 @@ export function TransferAmountHero({
         source={illustrations.plankWhite}
         style={styles.figure}
       />
-      <Text tone="onDark" variant="etiqueta">
+      <Text tone="onRose" variant="etiqueta">
         Monto exacto a transferir
       </Text>
-      <Text tone="onDark" variant="cifra-grande">
+      <Text tone="onRose" variant="cifra-grande">
         {formatBolivianos(amountCentavos)}
       </Text>
-      <Text style={styles.heroLine} tone="onDark" variant="compacto">
+      <Text style={styles.heroLine} tone="onRose" variant="compacto">
         {line}
       </Text>
     </View>
@@ -37,7 +44,7 @@ const styles = StyleSheet.create({
   figure: {
     bottom: spacing.smLg,
     height: 128 / illustrationAspect.plank,
-    opacity: 0.9,
+    ...figureOnRose,
     position: "absolute",
     right: -8,
     width: 128,

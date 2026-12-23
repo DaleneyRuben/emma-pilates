@@ -107,10 +107,10 @@ function EvaluationDetail({
             <EmphasisCard
               lead={
                 <View style={styles.eyebrow}>
-                  <Text style={styles.when} tone="onDark" variant="etiqueta">
+                  <Text style={styles.when} tone="onRose" variant="etiqueta">
                     {evaluationWhen(evaluation)}
                   </Text>
-                  {tag === null ? null : <StatePill tone="white">{tag}</StatePill>}
+                  {tag === null ? null : <StatePill tone="onRose">{tag}</StatePill>}
                 </View>
               }
               note={kindLine(evaluation)}

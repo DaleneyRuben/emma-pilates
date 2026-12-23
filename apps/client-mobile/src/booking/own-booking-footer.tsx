@@ -8,10 +8,10 @@ import {
   useMountedAt,
 } from "@pilates/mobile-core";
 import { useRef, useState } from "react";
-import { StyleSheet } from "react-native";
 
 import { useClientFetcher } from "../client-fetcher";
 import { BlockedFooter } from "./blocked-footer";
+import { actionFailure } from "./action-failure";
 import { bookingRejectionMessage, problemCode } from "./booking-rejection-copy";
 
 /** Why she cannot book while she holds another class at that time (C04q, follow-up 337h). */
@@ -116,8 +116,8 @@ function BookedFooter({
         bookingRejectionMessage(problemCode(response.data)) ??
           "No pudimos cancelar la reserva. Inténtalo de nuevo.",
       );
-    } catch {
-      setFailure("No pudimos cancelar la reserva. Inténtalo de nuevo.");
+    } catch (error) {
+      setFailure(actionFailure("No pudimos cancelar la reserva.", error));
     } finally {
       started.current = false;
       setBusy(false);
@@ -139,7 +139,7 @@ function BookedFooter({
       />
       {failure === null ? null : (
         // C04p6, C04p7: a 13 pt sentence under the footer's action.
-        <InlineError centered field style={styles.centered}>
+        <InlineError centered field>
           {failure}
         </InlineError>
       )}
@@ -177,7 +177,3 @@ function BookedFooter({
     </>
   );
 }
-
-const styles = StyleSheet.create({
-  centered: { textAlign: "center" },
-});

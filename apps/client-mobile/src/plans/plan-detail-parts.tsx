@@ -84,7 +84,7 @@ function BreakdownRow({ label, value }: { label: string; value: string }) {
 }
 
 /**
- * C09's «Desglose»: a white card with the list price, the discount, and the
+ * C09's «Desglose»: between lines, the list price, the discount, and the
  * total in `cifra`. Round 2 (C09s): without a discount, only the total.
  */
 export function PlanBreakdown({ plan }: { plan: PlanDto }) {
@@ -126,15 +126,14 @@ const styles = StyleSheet.create({
   fact: { alignItems: "center", flexDirection: "row", gap: spacing.smLg, minHeight: 28 },
   factText: { flex: 1 },
   group: { ...surfaces.card, overflow: "hidden" },
-  includes: { ...surfaces.card, paddingHorizontal: spacing.mdLg, paddingVertical: spacing.smd },
-  hairline: { backgroundColor: colors.hairline, height: 1, marginHorizontal: spacing.mdLg },
+  includes: { ...surfaces.card, paddingVertical: spacing.smd },
+  hairline: { backgroundColor: colors.hairline, height: 1 },
   row: {
     alignItems: "center",
     flexDirection: "row",
     gap: spacing.md,
     justifyContent: "space-between",
     minHeight: 40,
-    paddingHorizontal: spacing.mdLg,
     paddingVertical: 7,
   },
   rowLabel: { flex: 1 },

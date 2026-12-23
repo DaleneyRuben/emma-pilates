@@ -34,10 +34,13 @@ export function HomeHeader({
   onNotifications,
   onProfile,
   profile,
+  wide = false,
 }: {
   onNotifications: () => void;
   onProfile: () => void;
   profile: ClientProfileDto;
+  /** 02T: spans the page, in line with the iPad's pairs. */
+  wide?: boolean;
 }) {
   const fetcher = useClientFetcher();
   const unread = useGetUnreadNotificationCount({ fetcher });
@@ -73,7 +76,7 @@ export function HomeHeader({
       }
       eyebrow={todayLabel(new Date())}
       eyebrowPlain
-      tabletWidth={720}
+      tabletWidth={wide ? undefined : 720}
       testID="home-header"
       title={`Hola, ${firstName(profile.name)}`}
       titleLabel="Inicio"

@@ -130,7 +130,7 @@ export function SalaryPayoutQrScreen({ route }: { route: { params: SalaryPayoutQ
             }
           />
         ) : (
-          <View style={styles.card}>
+          <View style={styles.card} testID="salary-qr-block">
             <View style={styles.qrBox}>
               {image.data === undefined ? (
                 <View style={[styles.placeholder, { width: box, height: box }]}>
@@ -222,13 +222,11 @@ export function SalaryPayoutQrScreen({ route }: { route: { params: SalaryPayoutQ
 const styles = StyleSheet.create({
   action: { flex: 1 },
   actions: { alignSelf: "stretch", flexDirection: "row", gap: spacing.sm },
+  // E-D36: the QR and its two buttons, with no lines (344u).
   card: {
-    ...surfaces.card,
+    ...surfaces.controls,
     alignItems: "center",
     gap: spacing.md,
-    paddingBottom: spacing.lg,
-    paddingHorizontal: spacing.lg,
-    paddingTop: 22,
   },
   placeholder: { alignItems: "center", justifyContent: "center" },
   // FIX-072: the QR on white with a 1 pt 200 ring, so it scans.

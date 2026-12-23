@@ -19,7 +19,7 @@ import { compactCard } from "../../test/compact-card";
 import { renderAdmin } from "../../test/render-admin";
 import { signedInHandlers } from "../../test/session-handlers";
 import { useNarrowViewport } from "../../test/viewport";
-import { expectBrandedLoading } from "../../test/branded-loading";
+import { expectLoadingArea } from "../../test/loading-area";
 
 const reads: URLSearchParams[] = [];
 const payrollTable = (respond: (params: URLSearchParams) => Response) =>
@@ -52,7 +52,7 @@ describe("AW11 Nómina on a desktop browser", () => {
     renderAdmin("/dinero/sueldos/pagados");
     await heading();
 
-    expectBrandedLoading("Cargando pagos…");
+    expectLoadingArea("Cargando pagos…");
     const row = await rowOf("Emma Vargas");
     const amount = within(row).getByRole("cell", { name: "Bs 3.500" });
     expect(amount).toHaveAttribute("data-label", "Monto");
@@ -62,11 +62,6 @@ describe("AW11 Nómina on a desktop browser", () => {
     ).toBeVisible();
     expect(
       within(await rowOf("Camila Rojas")).getByText("Bs 2.800,50"),
-    ).toBeVisible();
-    expect(
-      screen.getByText(
-        "Todo el estudio · solo registra que el pago se hizo, no cómo se calculó.",
-      ),
     ).toBeVisible();
     expect(screen.getByText("Mostrando 1–2 de 2 pagos")).toBeVisible();
     expect(

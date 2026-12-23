@@ -9,6 +9,7 @@ import {
   colors,
   FormErrorSummary,
   FormField,
+  FormScrollView,
   Glyph,
   NoticeRow,
   PrimaryButton,
@@ -20,18 +21,26 @@ import {
   surfaces,
   TabletColumn,
   Text,
+  underCard,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { AccessibilityInfo, ScrollView, StyleSheet, View } from "react-native";
+import { AccessibilityInfo, StyleSheet, View } from "react-native";
 
 import { useClientFetcher } from "../client-fetcher";
 import { freezeRequestFailure } from "./freeze-refusal-copy";
 import { FreezePlanLoading } from "./subscription-loading";
-import { dayMonth, freezeRefusal, freezeSummary, freezeWindow } from "./freeze-window";
+import {
+  dayMonth,
+  freezeRefusal,
+  freezeSummary,
+  freezeWindow,
+  movedNextPlan,
+} from "./freeze-window";
+import { NextPlanLine } from "./subscription-actions";
 
-const genericRefusal = "No pudimos congelar tu plan con esas fechas.";
+const genericRefusal = "No pudimos pausar tu plan con esas fechas.";
 
 /**
  * Walkthrough finding 51 (DES-015, follow-up 259 A): pick the first and the
@@ -57,7 +66,7 @@ export function FreezePlanScreen() {
       backLabel="Mi plan"
       fullBleed
       onBack={() => navigation.goBack()}
-      title="Congelar plan"
+      title="Pausar plan"
     />
   );
 
@@ -87,7 +96,6 @@ export function FreezePlanScreen() {
     today,
     termStartsOn: subscription.startsOn,
     termEndsOn: subscription.endsOn,
-    queuedPlanStartsOn: data.queuedPlanStartsOn ?? null,
   };
   const window = freezeWindow(term);
   // Review: reached by a stale back stack or a link, the screen checks what
@@ -96,12 +104,20 @@ export function FreezePlanScreen() {
     data.canRequestFreeze === true
       ? window.unavailableReason
       : data.freeze?.state === "requested" || data.freeze?.state === "approved"
-        ? "Ya pediste un congelamiento para este plan."
-        : "Solo los planes de 90 días se pueden congelar.";
+        ? "Ya pediste una pausa para este plan."
+        : "Solo los planes de 90 días se pueden pausar.";
   const open = window.available && data.canRequestFreeze === true;
   const choosingEnd = start !== null && end === null;
   const summary =
     start !== null && end !== null ? freezeSummary(subscription.endsOn, start, end) : null;
+  const nextPlan = summary === null ? null : movedNextPlan(data, summary.frozenDays);
+  // Follow-up 348: her bookings of the next plan may go too.
+  const cancels = [
+    "Tus reservas de esos días se cancelan y vuelven a tu plan.",
+    ...(movedNextPlan(data, 0) === null
+      ? []
+      : ["También las de tu próximo plan, si caen antes de su nueva fecha."]),
+  ].join(" ");
   // Round 2 C12i5/C12i9: the last day she can pick, unless the reason above
   // already names it.
   const prompt =
@@ -157,8 +173,7 @@ export function FreezePlanScreen() {
         return;
       }
       // The API answers one code for every refusal: read the plan again and
-      // name what changed (a next plan bought meanwhile, a request already
-      // sent, a day that passed).
+      // name what changed (a request already sent, a day that passed).
       const fresh = await view.refetch();
       const again = fresh.data?.status === 200 ? fresh.data.data : null;
       const explained =
@@ -169,7 +184,6 @@ export function FreezePlanScreen() {
                 today: boliviaCivilDate(new Date()),
                 termStartsOn: again.subscription.startsOn,
                 termEndsOn: again.subscription.endsOn,
-                queuedPlanStartsOn: again.queuedPlanStartsOn ?? null,
                 freezeState: again.freeze?.state ?? null,
               },
               start,
@@ -188,7 +202,7 @@ export function FreezePlanScreen() {
     ...(reason.trim().length === 0 ? ["Motivo"] : []),
   ];
 
-  // Follow-up 337k (owner, Option A; C12j–C12j3): when she cannot freeze,
+  // Follow-up 337k (owner, Option A; C12j, C12j2): when she cannot freeze,
   // one neutral line says why and nothing else; the form would be dead.
   if (!open) {
     return (
@@ -204,22 +218,21 @@ export function FreezePlanScreen() {
   return (
     <Screen style={styles.screen}>
       {header}
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <FormScrollView contentContainerStyle={styles.content} testID="freeze-form">
         {/* A tablet keeps the form in a centred 560 pt column. */}
         <TabletColumn gap={spacing.md} phoneGap={spacing.sm} width={560}>
           {attempted ? <FormErrorSummary fields={missing} /> : null}
           {/* Redesign C12i1: the rules as an informative line, led by the info glyph;
               it goes once the range is chosen (C12i, C12i6) or a reason says the
-              rule (C12i3, C12i4, C12i9). The plan's end keeps it (C12i8). */}
+              rule (C12i3, C12i9). The plan's end keeps it (C12i8). */}
           {summary !== null || (why !== null && why !== window.endReason) ? null : (
             <NoticeRow
               icon="info"
-              message="Puedes congelar hasta 15 días, una vez por plan."
+              message="Puedes pausar hasta 15 días, una vez por plan."
               testID="freeze-rules"
             />
           )}
-          {/* Audit d4, d5: the calendar and its prompt on a white card, never
-              straight on the 100 screen (follow-up 285, rule 3). */}
+          {/* Audit d4, d5: the calendar and its prompt on a closed card (344u, C12i). */}
           <View style={styles.calendarCard} testID="freeze-calendar-card">
             <Calendar
               firstMonth={window.firstDay.slice(0, 7)}
@@ -231,22 +244,31 @@ export function FreezePlanScreen() {
               today={today}
             />
             {why === null ? null : <Reason live text={why} />}
-            {prompt === null ? null : <Text variant="cuerpo">{prompt}</Text>}
+            {prompt === null ? null : (
+              <Text style={styles.prompt} variant="cuerpo">
+                {prompt}
+              </Text>
+            )}
           </View>
           {summary === null ? null : (
             <View style={styles.summary} testID="freeze-summary">
               <Text variant="titulo-bloque">{summary.range}</Text>
               <View style={styles.summaryRows}>
-                <SummaryRow label="Días congelados" value={summary.days} />
+                <SummaryRow label="Días en pausa" value={summary.days} />
                 <View style={styles.hairline} />
                 <SummaryRow label="Tu plan vencerá el" value={summary.newEnd} />
               </View>
               <Text style={styles.was} variant="secundario">
                 {summary.was}
               </Text>
+              {nextPlan === null ? null : (
+                <View style={styles.nextPlan}>
+                  <NextPlanLine nextPlan={nextPlan} />
+                </View>
+              )}
             </View>
           )}
-          <View style={styles.reasonCard}>
+          <View style={styles.reasonCard} testID="freeze-reason-card">
             <FormField
               error={attempted && reason.trim().length === 0 ? "Falta este dato" : undefined}
               label="Motivo"
@@ -257,15 +279,15 @@ export function FreezePlanScreen() {
             <View style={styles.info}>
               <Glyph color={colors.text} name="alert" size={18} strokeWidth={1.7} />
               <Text style={styles.infoText} variant="secundario">
-                Tus reservas de esos días se cancelan y vuelven a tu plan.
+                {cancels}
               </Text>
             </View>
           </View>
           {message === null ? null : <NoticeRow danger message={message} />}
         </TabletColumn>
-        {/* Redesign C12i and 12Ti (rule 27): «Enviar solicitud» ends the form, in a 480 column. */}
+        {/* Redesign C12i and 12Ti (rule 27): «Enviar solicitud» ends the form, as wide as it. */}
         <View style={styles.end} testID="freeze-footer">
-          <TabletColumn width={480}>
+          <TabletColumn testID="freeze-footer-column" width={560}>
             <PrimaryButton
               busy={submitting}
               disabled={submitting}
@@ -274,7 +296,7 @@ export function FreezePlanScreen() {
             />
           </TabletColumn>
         </View>
-      </ScrollView>
+      </FormScrollView>
     </Screen>
   );
 }
@@ -310,7 +332,7 @@ function Reason({ live = false, text }: { live?: boolean; text: string }) {
 
 const styles = StyleSheet.create({
   calendarCard: {
-    ...surfaces.card,
+    ...surfaces.outlined,
     gap: spacing.sm,
     paddingBottom: spacing.md,
     paddingHorizontal: spacing.smLg,
@@ -321,6 +343,9 @@ const styles = StyleSheet.create({
   hairline: { backgroundColor: colors.hairline, height: 1 },
   info: { alignItems: "flex-start", flexDirection: "row", gap: spacing.sm },
   infoText: { flex: 1 },
+  // C12i10: the last line of the card, whose own padding ends it.
+  nextPlan: { marginBottom: -spacing.mdLg },
+  prompt: { paddingHorizontal: spacing.xs },
   reason: {
     alignItems: "flex-start",
     backgroundColor: colors.surfaceSubtle,
@@ -330,19 +355,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.smLg,
   },
-  reasonCard: {
-    ...surfaces.card,
-    gap: spacing.smLg,
-    paddingHorizontal: spacing.mdLg,
-    paddingVertical: spacing.md,
-  },
+  reasonCard: { ...surfaces.controls, gap: spacing.smLg },
   reasonText: { flex: 1 },
   screen: { gap: spacing.lg },
-  // Redesign C12j: the range, then its two facts on rosa 50 inside the white card.
+  // Redesign C12j: the range, then its two facts, under the calendar's
+  // closed card, whose border is the line over them (344u).
   summary: {
     ...surfaces.card,
+    ...underCard,
     gap: spacing.sm,
-    paddingHorizontal: spacing.lg,
     paddingVertical: spacing.mdLg,
   },
   summaryLabel: { flex: 1 },
@@ -351,7 +372,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: spacing.md,
     justifyContent: "space-between",
-    paddingHorizontal: spacing.mdLg,
     paddingVertical: spacing.smLg,
   },
   summaryRows: {

@@ -56,7 +56,7 @@ describe("ClientFace", () => {
     );
 
     const letters = screen.getByText("SP");
-    expect(letters).toHaveStyle({ color: "#FFFBFB" });
-    expect(letters.parent).toHaveStyle({ backgroundColor: "#93615D" });
+    expect(letters).toHaveStyle({ color: "#4A4A4A" });
+    expect(letters.parent).toHaveStyle({ backgroundColor: "#EFE1DD" });
   });
 });

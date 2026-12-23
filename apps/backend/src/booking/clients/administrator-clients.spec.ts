@@ -73,6 +73,7 @@ const directory = (
   findActiveSubscription: jest.fn().mockResolvedValue(subscription),
   findLatestSubscription: jest.fn().mockResolvedValue(subscription),
   findFutureSubscription: jest.fn().mockResolvedValue(null),
+  readPlanPause: jest.fn().mockResolvedValue(null),
   readClosureOutlook: jest.fn().mockResolvedValue(outlook),
   saveProfile: jest.fn(),
   recordExport: jest.fn().mockResolvedValue(undefined),
@@ -177,6 +178,7 @@ describe('Administrator Client detail', () => {
         freeze: null,
         canRequestFreeze: false,
       },
+      planPause: null,
       creditAvailableCentavos: 0,
       closure: outlook,
     });

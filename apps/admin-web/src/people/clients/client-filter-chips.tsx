@@ -12,7 +12,12 @@ export function ClientFilterChips({
 }: {
   value: ClientFilter | undefined;
   onChange: (value: ClientFilter | undefined) => void;
-  counts?: { presale?: number; expiring?: number; unbooked?: number };
+  counts?: {
+    all?: number;
+    presale?: number;
+    expiring?: number;
+    unbooked?: number;
+  };
 }) {
   return (
     <FilterChips
@@ -20,7 +25,7 @@ export function ClientFilterChips({
       value={value}
       onChange={onChange}
       options={[
-        { value: undefined, label: "Todas" },
+        { value: undefined, label: "Todas", count: counts?.all },
         { value: "presale", label: "Avísame", count: counts?.presale },
         { value: "expiring", label: "Por vencer", count: counts?.expiring },
         { value: "unbooked", label: "Sin reservar", count: counts?.unbooked },

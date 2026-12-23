@@ -46,7 +46,7 @@ describe("Client file header", () => {
 
     expect(screen.getByText(/🇧🇴 \+591 70011001/)).toBeOnTheScreen();
     // Board E-C08 (audit E27): plain text under her name, no white capsule.
-    expect(screen.getByTestId("client-contact")).not.toHaveStyle({ backgroundColor: "#FFFBFB" });
+    expect(screen.getByTestId("client-contact")).not.toHaveStyle({ backgroundColor: "#FFFDFA" });
     expect(screen.queryByText("Celular incompleto")).toBeNull();
   });
 

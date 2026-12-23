@@ -11,8 +11,9 @@
 //   A Client whose Plan is still active cannot buy, so this needs the
 //   fixtures as they ship, not a database the Client suite has used.
 // - A five-minute Reformer Session for Emma at Centro starting in about two
-//   minutes, booked by Lucía, for trainer-attendance.yaml; it has ended by
-//   the time the suite reaches that flow.
+//   minutes, booked by Lucía and Valeria (with one booking the worker cancels
+//   it under the minimum), for trainer-attendance.yaml; it has ended by the
+//   time the suite reaches that flow.
 import { createHash, randomUUID } from "node:crypto";
 import { deflateSync } from "node:zlib";
 
@@ -130,6 +131,7 @@ async function seedFinishedSession() {
   const centro = branches.find((branch) => branch.name === "Centro");
   const reformer = classTypes.find((classType) => classType.name === "Reformer Pilates");
   const emma = staff.find((member) => member.name === "Emma Vargas");
+  const clients = [await login("lucia@example.com"), await login("valeria@example.com")];
   const from = Math.ceil((Date.now() + 2 * minute) / minute) * minute;
   // Another class at Centro or Emma's own may hold the slot: step 10 minutes.
   for (let step = 0; step < 12; step += 1) {
@@ -145,11 +147,12 @@ async function seedFinishedSession() {
           durationMinutes: 5,
         },
       });
-      await call("POST", `/sessions/${session.id}/bookings`, {
-        token: await login("lucia@example.com"),
-        body: {},
-        headers: idempotent(),
-      });
+      for (const token of clients)
+        await call("POST", `/sessions/${session.id}/bookings`, {
+          token,
+          body: {},
+          headers: idempotent(),
+        });
       console.log(`finished Session for Emma at ${startsAt}, ends five minutes later`);
       return;
     } catch (error) {

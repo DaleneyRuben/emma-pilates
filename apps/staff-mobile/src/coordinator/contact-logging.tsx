@@ -69,7 +69,7 @@ export function useContactLogging(): ContactLogging {
         <UndoToast
           actionLabel="Anotar"
           actionLook="pill"
-          icon="chat"
+          icon="whatsapp"
           onAction={() => startLog(banner)}
           onExpire={returnBanner.dismiss}
           title={`¿Anotar el contacto con ${firstNameOf(banner.name)}?`}

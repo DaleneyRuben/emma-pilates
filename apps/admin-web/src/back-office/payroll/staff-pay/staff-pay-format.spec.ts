@@ -70,7 +70,7 @@ describe("staff pay wording", () => {
 
   it("counts the evaluations the Client missed only in the panel", () => {
     expect(owedSummary(sofiaMercado, { missed: true })).toBe(
-      "9 evaluaciones × Bs 50 (1 no vino)",
+      "9 evaluaciones × Bs 50 (1 faltó)",
     );
     expect(owedSummary(daniela, { missed: true })).toBe("22 clases");
   });

@@ -57,14 +57,15 @@ const movement = (
 
 const openPanel = async (
   action: "Registrar retiro" | "Registrar reposición",
+  role: "dialog" | "region" = "region",
 ) => {
   const rendered = renderAdmin("/estudio/insumos");
-  await screen.findByRole("cell", { name: "Detergente" });
+  await screen.findByText("Detergente");
   // FIX-088: each row opens it with its own Supply already chosen.
   await rendered.user.click(
     screen.getByRole("button", { name: `${action} de Detergente` }),
   );
-  const panel = await screen.findByRole("dialog", { name: action });
+  const panel = await screen.findByRole(role, { name: action });
   return { ...rendered, panel };
 };
 
@@ -107,7 +108,7 @@ describe("AW10 Registrar retiro on a desktop browser", () => {
     );
     await user.type(quantity, "13");
     expect(quantity).toHaveAccessibleDescription(
-      "Ej.: 1 Máximo: 12 unid. Solo hay 12 unid. en stock.",
+      "Máximo: 12 unid. Solo hay 12 unid. en stock.",
     );
     expect(
       within(panel).getByRole("button", { name: "Registrar" }),
@@ -148,7 +149,7 @@ describe("AW10 Registrar retiro on a desktop browser", () => {
     expect(sent).toEqual([
       { key: expect.stringMatching(uuid), body: { quantity: 3 } },
     ]);
-    expect(await screen.findByRole("cell", { name: "9" })).toBeVisible();
+    expect(await screen.findByText("9 unid. en stock")).toBeVisible();
     expect(listReads).toBeGreaterThan(readsBefore);
   });
 
@@ -196,7 +197,7 @@ describe("AW10 Registrar retiro on a desktop browser", () => {
       expect(
         quantityField(panel, "Cantidad retirada"),
       ).toHaveAccessibleDescription(
-        "Ej.: 1 Máximo: 4 unid. Solo hay 4 unid. en stock.",
+        "Máximo: 4 unid. Solo hay 4 unid. en stock.",
       ),
     );
     expect(
@@ -262,7 +263,7 @@ describe("Registrar reposición on a desktop browser", () => {
     expect(quantity).not.toHaveAccessibleDescription(/Máximo/);
     await user.click(within(panel).getByRole("button", { name: "Registrar" }));
     expect(quantity).toHaveAccessibleDescription(
-      "Ej.: 1 Escribe un número entero desde 1.",
+      "Escribe un número entero desde 1.",
     );
     await user.type(quantity, "30");
     await user.click(within(panel).getByRole("button", { name: "Registrar" }));
@@ -290,7 +291,7 @@ describe("Supply movements on a narrow browser", () => {
         jsonResponse(supplyPage([detergent])),
       ),
     );
-    const { panel } = await openPanel("Registrar retiro");
+    const { panel } = await openPanel("Registrar retiro", "dialog");
     expect(panel).toHaveAttribute("data-presentation", "full-screen");
     expect(
       within(panel).getByText("No hay insumos en esta sucursal."),

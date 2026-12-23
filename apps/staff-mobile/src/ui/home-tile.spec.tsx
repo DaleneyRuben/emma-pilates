@@ -21,10 +21,16 @@ describe("HomeTile", () => {
     );
 
     const tile = screen.getByRole("button", { name: "Caja de hoy, Bs 850, Sin cerrar, Esperado" });
-    expect(tile).toHaveStyle({ minHeight: 148 });
-    expect(screen.getByTestId("home-tile-figure")).toHaveStyle({ fontSize: 24 });
+    expect(tile).toHaveStyle({
+      backgroundColor: "#FFFDFA",
+      borderColor: "#DABDB8",
+      borderRadius: 20,
+      borderWidth: 1,
+      minHeight: 148,
+    });
+    expect(screen.getByTestId("home-tile-figure")).toHaveStyle({ fontSize: 26 });
     expect(screen.getByText("Caja de hoy")).toHaveStyle({ fontSize: 14 });
-    expect(screen.getByText("Esperado")).toHaveStyle({ fontSize: 12 });
+    expect(screen.getByText("Esperado")).toHaveStyle({ fontSize: 14 });
     expect(screen.getByTestId("cash-close-entry-pill")).toHaveTextContent("Sin cerrar");
     await fireEvent.press(tile);
     expect(onPress).toHaveBeenCalled();
@@ -39,12 +45,12 @@ describe("HomeTile", () => {
     expect(screen.getByText("Días libres por aprobar")).not.toHaveProp("numberOfLines");
   });
 
-  it("goes without a tag or sub-line, as the coordinator's «Congelamientos»", async () => {
+  it("goes without a tag or sub-line, as the coordinator's «Pausas»", async () => {
     const screen = await render(
-      <HomeTile figure="0" icon="snowflake" label="Congelamientos" onPress={jest.fn()} />,
+      <HomeTile figure="0" icon="circlePause" label="Pausas" onPress={jest.fn()} />,
     );
 
-    expect(screen.getByRole("button", { name: "Congelamientos, 0" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Pausas, 0" })).toBeOnTheScreen();
     expect(screen.queryByTestId("exception-pill")).toBeNull();
   });
 

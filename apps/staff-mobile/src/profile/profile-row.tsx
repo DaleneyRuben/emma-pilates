@@ -1,4 +1,4 @@
-import { Chevron, colors, Glyph, type GlyphName, rosa, spacing, Text } from "@pilates/mobile-core";
+import { Chevron, colors, Glyph, type GlyphName, spacing, Text } from "@pilates/mobile-core";
 import { Pressable, StyleSheet, View } from "react-native";
 
 /**
@@ -53,7 +53,7 @@ export function ProfileRow({
           {value}
         </Text>
       )}
-      {error ? null : <Chevron size={16} strokeWidth={1.5} tone="muted" />}
+      {error ? null : <Chevron flush size={16} strokeWidth={1.5} tone="muted" />}
     </>
   );
   return (
@@ -90,7 +90,7 @@ const styles = StyleSheet.create({
   // Walkthrough n.º 16 (E-F01): the 40 pt disc on rosa 100.
   disc: {
     alignItems: "center",
-    backgroundColor: rosa[100],
+    backgroundColor: colors.secondaryTint,
     borderRadius: 20,
     height: 40,
     justifyContent: "center",
@@ -99,13 +99,13 @@ const styles = StyleSheet.create({
   // E-F01: the row's label takes the room; its value keeps to 60 percent.
   label: { flex: 1 },
   pressed: { opacity: 0.7 },
-  // Audit SE-01 (E-F01 fila): gap 10, padding 5/12, at least 48 pt.
+  // Audit SE-01 (E-F01 fila): gap 10; flush with the lines (344u).
   row: {
     alignItems: "center",
     flexDirection: "row",
     gap: spacing.smLg,
-    minHeight: 48,
-    paddingHorizontal: spacing.md,
+    // The boards add the padding to their 48 pt: 58 in all (E-F01, E-F02T).
+    minHeight: 58,
     paddingVertical: 5,
   },
   value: { flexShrink: 1, maxWidth: "60%" },

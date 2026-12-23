@@ -12,8 +12,8 @@ describe("Text", () => {
     const screen = await render(<Text variant="cuerpo">Tu clase está confirmada.</Text>);
 
     expect(styleOf(screen.getByText("Tu clase está confirmada."))).toEqual({
-      color: "#93615D",
-      fontFamily: "WorkSans_400Regular",
+      color: "#4A4A4A",
+      fontFamily: "FiraSans_400Regular",
       fontSize: 15,
       lineHeight: 23,
     });
@@ -27,9 +27,9 @@ describe("Text", () => {
     );
 
     expect(styleOf(screen.getByText("Reformer"))).toMatchObject({
-      color: "#FFFBFB",
-      fontFamily: "Lora_500Medium",
-      fontSize: 22,
+      color: "#FFFDFA",
+      fontFamily: "CrimsonPro_600SemiBold",
+      fontSize: 24,
     });
   });
 
@@ -59,7 +59,7 @@ describe("Text", () => {
     );
 
     expect(styleOf(screen.getByText("Bs 450"))).toMatchObject({
-      fontSize: 13,
+      fontSize: 14,
       marginTop: 4,
       textAlign: "center",
       textDecorationLine: "line-through",
@@ -82,7 +82,7 @@ describe("Text", () => {
     );
 
     expect(styleOf(screen.getByText("Hola"))).toMatchObject({
-      color: "#93615D",
+      color: "#4A4A4A",
       fontSize: 15,
       marginTop: 4,
     });

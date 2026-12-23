@@ -73,32 +73,34 @@ describe("Client Home shortcut tiles", () => {
     clearMobileQueryCache();
   });
 
-  // Redesign C02 (kit `tiles`): two white tiles, the icon on a 100 disc
-  // beside a compacto-600 label, under a titulo-lista section title.
-  it("draws two white tiles with the icon on a 100 disc beside the label", async () => {
+  // 1.7.0 C02 (`acceso`): two closed Rosa empolvado tiles of radius 20 with
+  // cacao text, the icon on a 100 disc, under a titulo-lista section title.
+  it("draws two closed rose tiles with the icon on a 100 disc beside the label", async () => {
     const screen = await openHome(active);
 
     expect(screen.getByText("Accesos rápidos")).toHaveStyle({
-      color: "#93615D",
-      fontFamily: "Lora_500Medium",
-      fontSize: 18,
+      color: "#4A4A4A",
+      fontFamily: "CrimsonPro_600SemiBold",
+      fontSize: 20,
     });
     for (const label of ["Evaluación nutricional", "Invita a una amiga"]) {
       expect(screen.getByRole("button", { name: label })).toHaveStyle({
-        backgroundColor: "#FFFBFB",
+        backgroundColor: "#DABDB8",
         borderRadius: 20,
+        padding: 12,
       });
       expect(screen.getByRole("button", { name: label })).toHaveStyle({ flexDirection: "row" });
       expect(screen.getByText(label)).toHaveStyle({
-        fontFamily: "WorkSans_600SemiBold",
+        color: "#6A4643",
+        fontFamily: "FiraSans_500Medium",
         fontSize: 14,
       });
     }
     expect(screen.getAllByTestId("shortcut-disc")[0]).toHaveStyle({
-      backgroundColor: "#F9E7DF",
+      backgroundColor: "#EFE1DD",
       width: 40,
     });
-    expect(screen.getByTestId("glyph-leaf", hidden)).toHaveProp("stroke", "#93615D");
+    expect(screen.getByTestId("glyph-leaf", hidden)).toHaveProp("stroke", "#6A4643");
     expect(screen.getByTestId("glyph-leaf", hidden)).toHaveProp("width", 20);
     expect(screen.getByTestId("glyph-heart", hidden)).toHaveProp("width", 20);
     expect(screen.getByTestId("shortcut-tiles")).toHaveStyle({ flexDirection: "row", gap: 10 });
@@ -113,15 +115,15 @@ describe("Client Home shortcut tiles", () => {
     expect(row).toBeEnabled();
     expect(row).toHaveStyle({ flexDirection: "row" });
     // Audit row 18: the rows share one white card, a hairline between them.
-    expect(screen.getByTestId("shortcut-rows")).toHaveStyle({ backgroundColor: "#FFFBFB" });
+    expect(screen.getByTestId("shortcut-rows")).toHaveStyle({ backgroundColor: "transparent" });
     expect(screen.getAllByTestId("shortcut-divider")).toHaveLength(1);
     // Round 2 (C02b, 02Tb): one line per row, no note under the label.
     expect(screen.queryByText("Mira los horarios")).toBeNull();
     expect(screen.queryByText("Necesitas un plan activo")).toBeNull();
     expect(screen.queryByTestId("shortcut-lock", hidden)).toBeNull();
     expect(screen.getAllByTestId("shortcut-row-chevron", hidden)).toHaveLength(2);
-    // Audit CB-16 (C02b fila): gap 10, padding 10/12, min-height 48, a 16 pt chevron.
-    expect(row).toHaveStyle({ gap: 10, minHeight: 48, paddingHorizontal: 12, paddingVertical: 10 });
+    // Audit CB-16 (C02b fila): gap 10, padding 10/0, min-height 48, a 16 pt chevron.
+    expect(row).toHaveStyle({ gap: 10, minHeight: 48, paddingVertical: 10 });
     expect(screen.getAllByTestId("shortcut-row-chevron", hidden)[0]).toHaveProp("width", 16);
     expect(screen.queryByText("Agenda tu cita")).toBeNull();
     // Walkthrough n.º 22 (C02b): only a paid plan can give a free class.
@@ -163,7 +165,6 @@ describe("LockedShortcutRow", () => {
     expect(screen.getByRole("button", { name: "Reservar una clase" })).toHaveStyle({
       gap: 10,
       minHeight: 48,
-      paddingHorizontal: 12,
       paddingVertical: 10,
     });
     expect(screen.getByTestId("shortcut-lock", hidden)).toHaveProp("width", 18);

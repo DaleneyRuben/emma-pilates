@@ -154,7 +154,7 @@ function CancelSession({ session }: { session: CancelTarget }) {
             tightResult
             title="Clase cancelada"
           />
-          <RowCard>
+          <RowCard joined>
             <ValueRow compact label="Clase" value={session.classTypeName} />
             <ValueRow compact label="Fecha" value={`${day} · ${time.split(" – ")[0]}`} />
           </RowCard>
@@ -225,7 +225,7 @@ function CancelSession({ session }: { session: CancelTarget }) {
 }
 
 const styles = StyleSheet.create({
-  card: { ...surfaces.card, gap: spacing.smd, padding: spacing.lg },
+  card: { ...surfaces.card, gap: spacing.smd, paddingVertical: spacing.lg },
   failure: { borderColor: colors.destructivo },
   screen: { paddingHorizontal: spacing.lg },
 });

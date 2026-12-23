@@ -41,7 +41,7 @@ describe("Staff unread language", () => {
     });
     // Follow-up 285: the count is a white pastilla inside the 600 badge.
     const count = screen.getByTestId("notification-bell-count");
-    expect(count).toHaveStyle({ ...textVariants.pastilla, color: "#FFFBFB" });
+    expect(count).toHaveStyle({ ...textVariants.pastilla, color: "#FFFDFA" });
     expect(count.parent).toHaveStyle({ backgroundColor: "#93615D" });
   });
 
@@ -59,7 +59,7 @@ describe("Staff unread language", () => {
       backgroundColor: "#93615D",
       borderRadius: 8,
     });
-    expect(screen.getAllByText("9+").at(-1)).toHaveStyle({ color: "#FFFBFB" });
+    expect(screen.getAllByText("9+").at(-1)).toHaveStyle({ color: "#FFFDFA" });
     expect(screen.getAllByText("9+").length).toBeGreaterThan(0);
     expect(
       screen.getByRole("button", {

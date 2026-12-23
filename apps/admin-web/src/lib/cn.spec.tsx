@@ -19,11 +19,11 @@ describe("cn", () => {
     );
 
     expect(screen.getByRole("button", { name: "Grande" })).toHaveClass(
-      "text-sobre-primario",
+      "text-blanco",
       "tipo-boton",
     );
     expect(screen.getByRole("button", { name: "Chico" })).toHaveClass(
-      "text-sobre-primario",
+      "text-blanco",
       "tipo-boton-chico",
     );
   });

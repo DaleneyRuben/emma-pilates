@@ -196,12 +196,12 @@ describe("Administrator Session cancellation", () => {
     });
     // Board E-D15: the white resultado card with the check on a 56 pt rosa 100 disc.
     expect(screen.getByTestId("cancel-session-done")).toHaveStyle({
-      backgroundColor: "#FFFBFB",
-      borderRadius: 20,
-      // Audit SC-04 (E-D15, E-D15a, E-D15b): the card is 22/18, its blocks 8 apart.
+      backgroundColor: "transparent",
+      borderRadius: 0,
+      // Audit SC-04 (E-D15, E-D15a, E-D15b): 22 over and under, its blocks 8 apart.
       gap: 8,
       paddingBottom: 22,
-      paddingHorizontal: 18,
+      paddingHorizontal: 0,
       paddingTop: 22,
     });
     expect(
@@ -209,7 +209,7 @@ describe("Administrator Session cancellation", () => {
         includeHiddenElements: true,
       }),
     ).toHaveStyle({
-      backgroundColor: "#F9E7DF",
+      backgroundColor: "#EFE1DD",
       height: 56,
       width: 56,
     });

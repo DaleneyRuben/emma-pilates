@@ -8,7 +8,6 @@ import {
 import {
   boliviaCivilDate,
   BrandToast,
-  colors,
   EmphasisCard,
   LoadingState,
   NoticeRow,
@@ -29,9 +28,9 @@ import { StyleSheet, View } from "react-native";
 
 import { firstName } from "../notifications/review-notices";
 import { useStaffFetcher } from "../staff-fetcher";
-import { ActionBlock } from "../ui/card-pieces";
+import { ActionBlock, RowCard } from "../ui/card-pieces";
 import { ClippedFormScrollView } from "../ui/foot-column";
-import { PlainRow, PlainRowGroup } from "../ui/plain-rows";
+import { PlainRow } from "../ui/plain-rows";
 import { usePreviousScreenLabel } from "../ui/previous-screen-label";
 import { createAdministratorApi } from "./administrator-api";
 import { describeSale } from "./administrator-format";
@@ -63,10 +62,13 @@ export const reviewLoadingTitle = "Confirmar pago";
  */
 export function PaymentReview({
   eyebrow,
+  notice = null,
   onDecided,
   paymentId,
 }: {
   eyebrow?: string;
+  /** The last decision's brief notice, under the header (E-D39). */
+  notice?: ReactNode;
   onDecided: (decided: PaymentDecided) => void | Promise<void>;
   paymentId: string;
 }) {
@@ -97,13 +99,17 @@ export function PaymentReview({
           ? `Rechazar pago de ${name}`
           : `Confirmar pago de ${name}`;
   const header = (
-    <ScreenHeader
-      backLabel={back}
-      eyebrow={pending && !rejecting ? eyebrow : undefined}
-      onBack={rejecting ? () => setRejecting(false) : () => navigation.goBack()}
-      testID="back-bar-block"
-      title={title}
-    />
+    <>
+      <ScreenHeader
+        backLabel={back}
+        eyebrow={pending && !rejecting ? eyebrow : undefined}
+        eyebrowTag
+        onBack={rejecting ? () => setRejecting(false) : () => navigation.goBack()}
+        testID="back-bar-block"
+        title={title}
+      />
+      {notice}
+    </>
   );
 
   if (review.isPending) {
@@ -215,9 +221,17 @@ export function PaymentReview({
       {header}
       <ClippedFormScrollView>
         <PaymentFacts inPanel={inPanel} payment={payment} pending={pending} />
-        <PaymentReceiptCard hasReceipt={payment.receipt != null} receipt={receipt} />
-        <PaymentBreakdown payment={payment} />
-        <FactRows payment={payment} />
+        <PaymentReceiptCard
+          hasReceipt={payment.receipt != null}
+          joined={inPanel}
+          receipt={receipt}
+        />
+        {/* E-D04e: a failed receipt has no closing line to share (344u). */}
+        <PaymentBreakdown joined={!receipt.isError} payment={payment} />
+        <FactRows
+          joined={!receipt.isError || (payment.discountCentavos ?? 0) > 0}
+          payment={payment}
+        />
         {observable ? (
           <ActionBlock>
             {failureRow}
@@ -271,7 +285,7 @@ function confirmedNotice(payment: PaymentReviewDto): PaymentsNotice {
   const startsLater = laterStart(payment);
   if (startsLater === null) return "Pago confirmado";
   return payment.nextPlan === true
-    ? `Plan siguiente programado desde el ${startsLater}`
+    ? `Próximo plan programado desde el ${startsLater}`
     : `Plan programado desde el ${startsLater}`;
 }
 
@@ -279,7 +293,7 @@ function confirmedNotice(payment: PaymentReviewDto): PaymentsNotice {
  * E-D04 «Monto a verificar» while it waits, «Monto pagado» once decided
  * (E-D06), no state pill but «Anulado» (E-D06b) and «Esperando nuevo
  * comprobante» (decision 5.3). Beside Pagos, whose total is the hero, it is a
- * white card (D02T, rule 19).
+ * block between lines (D02T, rule 19).
  */
 function PaymentFacts({
   inPanel,
@@ -290,7 +304,7 @@ function PaymentFacts({
   payment: PaymentReviewDto;
   pending: boolean;
 }) {
-  const tone = inPanel ? "ink" : "onDark";
+  const tone = inPanel ? "ink" : "onRose";
   const tag =
     payment.state === "voided"
       ? "Anulado"
@@ -299,12 +313,12 @@ function PaymentFacts({
         : null;
   return (
     <AmountHero inPanel={inPanel}>
-      <View style={styles.heroTop}>
+      <View style={styles.heroTop} testID="review-hero-top">
         <Text style={styles.heroLabel} tone={tone} variant="etiqueta">
           {pending ? "Monto a verificar" : "Monto pagado"}
         </Text>
         {tag === null ? null : (
-          <StatePill style={inPanel && styles.pillOnCard} testID="review-state" tone="white">
+          <StatePill testID="review-state" tone={inPanel ? "soft" : "onRose"}>
             {tag}
           </StatePill>
         )}
@@ -318,17 +332,17 @@ function PaymentFacts({
 }
 
 /** Board E-D04 (audit E20): the facts as rows with their icon on a rosa 100 disc. */
-function FactRows({ payment }: { payment: PaymentReviewDto }) {
+function FactRows({ joined, payment }: { joined: boolean; payment: PaymentReviewDto }) {
   // FIX-044: whether she asked for an invoice, and in whose name (n.º 24).
   const invoice = payment.invoiceData ?? null;
   const startsLater = laterStart(payment);
   return (
-    <PlainRowGroup testID="review-facts">
+    <RowCard joined={joined} testID="review-facts">
       <PlainRow icon="money" label="Transferencia" />
       <PlainRow icon="clock" label={`Enviado el ${formatDateTime(payment.submittedAt)}`} />
       {decisionRows(payment)}
       {startsLater === null ? null : payment.nextPlan === true ? (
-        <PlainRow icon="calendar" label="Plan siguiente" value={`Empieza el ${startsLater}`} />
+        <PlainRow icon="calendar" label="Próximo plan" value={`Empieza el ${startsLater}`} />
       ) : (
         <PlainRow icon="calendar" label="Empieza" value={startsLater} />
       )}
@@ -341,7 +355,7 @@ function FactRows({ payment }: { payment: PaymentReviewDto }) {
           label="Factura"
         />
       )}
-    </PlainRowGroup>
+    </RowCard>
   );
 }
 
@@ -355,9 +369,15 @@ function AmountHero({ children, inPanel }: { children: ReactNode; inPanel: boole
 }
 
 const styles = StyleSheet.create({
-  amountCard: { ...surfaces.card, gap: spacing.smd, padding: spacing.xlSm },
-  heroLabel: { flex: 1 },
-  heroTop: { alignItems: "center", flexDirection: "row", gap: spacing.md },
-  // On the white card a rosa 200 rule draws the label (small text never sits on 100).
-  pillOnCard: { borderColor: colors.borderSoft, borderWidth: 1 },
+  amountCard: { ...surfaces.card, gap: spacing.smd, paddingVertical: spacing.xlSm },
+  heroLabel: { flexShrink: 0 },
+  // «Esperando nuevo comprobante» does not fit beside the label on a phone: it goes under it.
+  heroTop: {
+    alignItems: "center",
+    columnGap: spacing.md,
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "space-between",
+    rowGap: spacing.xs,
+  },
 });

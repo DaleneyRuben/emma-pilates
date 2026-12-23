@@ -229,7 +229,7 @@ describe("Assistant invitations (S05, S06)", () => {
     expect(screen.getByRole("button", { name: /^Cancelar invitación/ })).toBeDisabled();
     // Audit CD-17: the boards' 40×4 rosa 300 grabber, as on every sheet.
     expect(within(screen.getByTestId("invitation-menu")).getByTestId("sheet-grabber")).toHaveStyle({
-      backgroundColor: "#DAB9AB",
+      backgroundColor: "#D8C9BB",
       height: 5,
       width: 36,
     });

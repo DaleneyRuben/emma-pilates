@@ -1,16 +1,21 @@
 /**
  * Follow-up 285: every text takes its family, size, weight, line-height,
  * letter-spacing and case from one `tipo-*` class (src/index.css), and its
- * colour is the ink (`text-texto`) or white on 600 (`text-sobre-primario`).
+ * colour is a role: Plomo (`text-texto`), light on Rosa profundo, cacao on
+ * the rose card, Rosa profundo for a link and red for an error or an end.
  *
  * The rule reads every string and template part as a list of classes and
  * reports the utilities that would set typography by hand: sizes, families,
  * weights, leading, tracking, case, underlines, opacity, and any text colour
- * other than those two (aliases, hover colours, an alpha suffix).
+ * other than those (aliases, hover colours, an alpha suffix).
  */
 const TEXT_ALLOWED = new Set([
   "texto",
   "sobre-primario",
+  "sobre-destacado",
+  "blanco",
+  "primario",
+  "peligro",
   "left",
   "center",
   "right",
@@ -25,8 +30,14 @@ const TEXT_ALLOWED = new Set([
   "clip",
 ]);
 
-// Show and hide transitions use full opacity steps, never a dimmed text.
-const OPACITY_ALLOWED = new Set(["opacity-0", "opacity-100"]);
+// Show and hide transitions use full steps. What is switched off is at 40 %
+// and the glyph of a × at 70 %; no text is dimmed.
+const OPACITY_ALLOWED = new Set([
+  "opacity-0",
+  "opacity-100",
+  "opacity-40",
+  "opacity-70",
+]);
 
 /** The utility without its variants (`md:`, `hover:`) or `!` marks. */
 function utilityOf(token) {

@@ -28,7 +28,7 @@ describe("BiometricOfferSheet", () => {
     expect(screen.queryByText(/Perfil/)).toBeNull();
     // Audit CA-16 (C01q, E-A11a): a 56 pt rosa 100 disc around a 28 pt glyph.
     expect(screen.getByTestId("biometric-offer-disc")).toHaveStyle({
-      backgroundColor: "#F9E7DF",
+      backgroundColor: "#EFE1DD",
       borderRadius: 28,
       height: 56,
       width: 56,
@@ -36,7 +36,7 @@ describe("BiometricOfferSheet", () => {
     expect(screen.getByTestId("glyph-faceId", hidden)).toHaveProp("width", 28);
     // Design principles §6 (E-A11a): the boards' 36×5 rosa 300 grabber.
     expect(screen.getByTestId("sheet-grabber")).toHaveStyle({
-      backgroundColor: "#DAB9AB",
+      backgroundColor: "#D8C9BB",
       height: 5,
     });
     // Design principles §2: no «Ahora no»; the X declines.

@@ -10,37 +10,75 @@ import {
 import { Children, Fragment, type ReactNode } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 
+import { dayMonth, type MovedNextPlan } from "./freeze-window";
+
 export type PlanNotice = { icon: GlyphName; text: string; note?: string };
 
 /**
  * Finding 54 (follow-up 259 A, Rosa Emma C12n): Mi plan's notices as one
- * white card, an icon on a 50 disc each, so the plan card stays the one focus.
+ * block between lines, an icon on a 50 disc each, so the plan card stays the one focus.
  */
 export function NoticeList({ notices }: { notices: readonly PlanNotice[] }) {
   return (
     <View style={styles.notices} testID="subscription-notices">
       {notices.map((notice, index) => (
-        <View key={notice.text} style={[styles.notice, index > 0 && styles.noticeRule]}>
-          <IconDisc icon={notice.icon} />
-          <View style={styles.noticeBody}>
-            <Text variant="titulo-fila">{notice.text}</Text>
-            {notice.note === undefined ? null : <Text variant="secundario">{notice.note}</Text>}
-          </View>
-        </View>
+        <NoticeLine key={notice.text} notice={notice} ruled={index > 0} />
       ))}
     </View>
   );
 }
 
-function IconDisc({ icon }: { icon: GlyphName }) {
+function NoticeLine({
+  iconSize,
+  notice,
+  ruled,
+}: {
+  iconSize?: number;
+  notice: PlanNotice;
+  ruled: boolean;
+}) {
   return (
-    <View style={styles.disc}>
-      <Glyph color={colors.text} name={icon} size={18} strokeWidth={1.7} />
+    <View style={[styles.notice, ruled && styles.noticeRule]}>
+      <IconDisc icon={notice.icon} size={iconSize} />
+      <View style={styles.noticeBody}>
+        <Text variant="titulo-fila">{notice.text}</Text>
+        {notice.note === undefined ? null : <Text variant="secundario">{notice.note}</Text>}
+      </View>
     </View>
   );
 }
 
-/** «Tu plan»: renewing and freezing as rows of a white card. */
+/** Follow-up 348 (C12i10, C12c4, C12d3): when her next plan starts once the pause moves it. */
+export function NextPlanLine({
+  asked = false,
+  nextPlan,
+}: {
+  /** Still in review: «empezaría». */
+  asked?: boolean;
+  nextPlan: MovedNextPlan;
+}) {
+  return (
+    <NoticeLine
+      iconSize={20}
+      notice={{
+        icon: "calendar",
+        text: `Tu próximo plan ${asked ? "empezaría" : "empieza"} el ${dayMonth(nextPlan.startsOnAfter)}`,
+        note: `Antes, el ${dayMonth(nextPlan.startsOn)}`,
+      }}
+      ruled
+    />
+  );
+}
+
+function IconDisc({ icon, size = 18 }: { icon: GlyphName; size?: number }) {
+  return (
+    <View style={styles.disc}>
+      <Glyph color={colors.text} name={icon} size={size} strokeWidth={1.7} />
+    </View>
+  );
+}
+
+/** «Tu plan»: renewing and freezing as rows between lines. */
 export function ActionRows({ children }: { children: ReactNode }) {
   const rows = Children.toArray(children);
   return (
@@ -74,7 +112,7 @@ export function ActionRow({
         <Text variant="titulo-fila">{label}</Text>
         <Text variant="secundario">{note}</Text>
       </View>
-      {onPress === undefined ? null : <Chevron size={18} strokeWidth={1.7} tone="muted" />}
+      {onPress === undefined ? null : <Chevron flush size={18} strokeWidth={1.7} tone="muted" />}
     </>
   );
   if (onPress === undefined) {
@@ -98,10 +136,10 @@ export function ActionRow({
 }
 
 const styles = StyleSheet.create({
-  // Redesign kit `fila`: the icon on a 36 pt 100 disc, 10 by 14 around the row.
+  // Redesign kit `fila`: the icon on a 36 pt 100 disc, the row flush with its lines (344s).
   disc: {
     alignItems: "center",
-    backgroundColor: colors.hairline,
+    backgroundColor: colors.secondaryTint,
     borderRadius: 18,
     height: 36,
     justifyContent: "center",
@@ -114,7 +152,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: spacing.md,
     minHeight: 64,
-    paddingHorizontal: spacing.mdLg,
     paddingVertical: spacing.smLg,
   },
   noticeBody: { flex: 1, gap: spacing.xxs },
@@ -126,7 +163,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: spacing.md,
     minHeight: 64,
-    paddingHorizontal: spacing.mdLg,
     paddingVertical: spacing.smLg,
   },
   rowBody: { flex: 1, gap: spacing.xxs },

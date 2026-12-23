@@ -2,11 +2,17 @@ import { notificationTopicIcon } from "./notification-topic";
 
 describe("notificationTopicIcon", () => {
   it.each([
-    ["payment_confirmed", "subscription_payment", "card"],
-    ["payment_rejected", "subscription_payment", "card"],
+    ["payment_confirmed", "subscription_payment", "money"],
+    ["payment_rejected", "subscription_payment", "money"],
     ["invoice_ready", "subscription_payment", "document"],
-    ["freeze_approved", "subscription_payment", "snowflake"],
-    ["freeze_refused", "subscription_payment", "snowflake"],
+    ["freeze_approved", "subscription_payment", "circlePause"],
+    ["freeze_refused", "subscription_payment", "circlePause"],
+    ["freeze_requested", "subscription_payment", "circlePause"],
+    ["plan_paused", "subscription_payment", "circlePause"],
+    ["plan_pause_changed", "subscription_payment", "circlePause"],
+    ["plan_pause_ended", "subscription_payment", "circlePause"],
+    ["client_plan_pause", "subscription_payment", "circlePause"],
+    ["founder_membership_recovered", "subscription_payment", "tag"],
     ["subscription_expiring", "reminder", "hourglass"],
     ["founder_membership_lost", "reminder", "tag"],
     ["session_cancelled", "booking_schedule", "calendarX"],
@@ -26,7 +32,7 @@ describe("notificationTopicIcon", () => {
   it.each([
     ["booking_schedule", "calendar"],
     ["reminder", "bell"],
-    ["subscription_payment", "card"],
+    ["subscription_payment", "money"],
     ["announcement", "message"],
   ] as const)("falls back to the %s category's icon for an unknown type", (category, icon) => {
     expect(notificationTopicIcon({ category, type: "something_new" })).toBe(icon);

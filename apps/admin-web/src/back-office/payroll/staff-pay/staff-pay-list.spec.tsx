@@ -33,11 +33,6 @@ describe("Sueldos › Personal", () => {
   it("totals the month and lists each person with what she is owed", async () => {
     renderAdmin("/dinero/sueldos?month=2026-11");
 
-    expect(
-      await screen.findByText(
-        "Todo el personal en un solo lugar: lo que se le debe a cada una según su período y lo que ya pagaste.",
-      ),
-    ).toBeInTheDocument();
     const toPay = await screen.findByRole("region", { name: "Por pagar" });
     expect(within(toPay).getByText("Bs 5.720")).toBeInTheDocument();
     expect(within(toPay).getByText("4 personas")).toBeInTheDocument();

@@ -126,7 +126,7 @@ describe("Administrator impersonation in the Staff app (FUT-001)", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Ver la app como…" }));
     await waitFor(() => expect(screen.getByText("Diego Rojas")).toBeOnTheScreen());
     // v2 S24: one list of the team, each with her role and Branches.
-    expect(screen.getByText("El equipo")).toBeOnTheScreen();
+    expect(screen.getByText("El equipo")).toHaveStyle({ textTransform: "uppercase" });
     expect(screen.getByText("Instructora · Equipetrol, Centro")).toBeOnTheScreen();
     expect(screen.getByText("Instructor · Equipetrol")).toBeOnTheScreen();
     expect(screen.queryByText("Paola Mendoza")).not.toBeOnTheScreen();
@@ -141,7 +141,7 @@ describe("Administrator impersonation in the Staff app (FUT-001)", () => {
     // Audit SD-07 (E-D24): the facts on 36 pt rosa 100 discs, in cuerpo, no card.
     expect(sheet.getByText("Durante 30 minutos verás sus clases")).toHaveStyle({ fontSize: 15 });
     expect(sheet.getAllByTestId("sheet-fact-disc")[0]).toHaveStyle({
-      backgroundColor: "#F9E7DF",
+      backgroundColor: "#EFE1DD",
       height: 36,
     });
     // E-D24: one fact, then one line; no «Sales cuando quieras…».

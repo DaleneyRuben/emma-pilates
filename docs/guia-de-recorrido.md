@@ -418,7 +418,7 @@ primera pestaña de cada rol, arriba a la derecha, está la campana de
 4. Ana también puede entrar a la app del equipo. Llega a **Pagos**: **Pagos
    pendientes** vacío dice «Todo al día» y «No hay pagos por confirmar», y
    debajo **Accesos**: **Facturas por subir**, **Cancelar una clase**,
-   **Congelamientos** y **Cerrar caja**. Su perfil dice «Tus datos se
+   **Pausas** y **Cerrar caja**. Su perfil dice «Tus datos se
    editan en la web de administración.», **Sucursales** «Todas las
    sucursales» y, en **Ajustes**, además **Ver la app como…** (sin **Mis
    pagos**: la dueña paga, no cobra aquí).
@@ -752,17 +752,17 @@ ficha se abre a la derecha, sin perder la lista.
    Ana lo confirma, y no entra en la caja. Mientras un pago está en
    revisión, el otro camino queda apagado.
 7. Con un plan vigente que todavía tiene clases o una reserva futura,
-   **Registrar pago** vende el plan siguiente, y también elige cuándo
+   **Registrar pago** vende el próximo plan, y también elige cuándo
    **Empieza**: la franja va desde el día siguiente al vencimiento hasta 4
    semanas después, con el día siguiente marcado. Cada día dice el día de la
    semana, el número y el mes («dic», «ene»). Al lado dice «el actual vence
    el jue 5 dic», y debajo «El nuevo empieza el …; se puede elegir hasta el
    sáb 2 ene.». Al confirmar en efectivo el plan queda
-   programado; por QR, **Comprobante enviado** dice «Administración lo revisa
-   y programa el plan siguiente de Rocío, que empieza el …» y muestra
+   programado; por QR, **Comprobante enviado** dice «Administración
+   confirma el pago y programa el plan.» y muestra
    **Empieza**. Una fundadora que compra así por adelantado conserva su
    lugar aunque el nuevo plan empiece más de 7 días después. Si ya tiene un
-   plan siguiente, el botón no está y el bloque del plan dice «Próximo plan
+   próximo plan, el botón no está y el bloque del plan dice «Próximo plan
    ya pagado: …, desde el …. Podrás registrar otro pago cuando empiece.».
 8. **Reservar clase** abre **Reservar una clase**, con la franja
    «Reservando para Lucía», la sede, los días (y **Otra** para una fecha más
@@ -829,13 +829,13 @@ Entra a la app del equipo como Ana. Su barra es **Pagos** · **Clientas** ·
 1. **Pagos** abre **Pagos pendientes**. Con nada en revisión dice «Todo al
    día · No hay pagos por confirmar»; con pagos, un bloque rosa «Por
    confirmar · N» con el total. Debajo, en **Accesos**, están **Facturas por
-   subir**, **Cancelar una clase**, **Congelamientos** (con «N por revisar»
+   subir**, **Cancelar una clase**, **Pausas** (con «N por revisar»
    si hay) y **Cerrar caja** (la misma caja de Camila, con **Volver** en
    lugar de **Ir a Clientas**).
-   El comprobante por QR del plan siguiente de Rocío (paso 9) está ahí.
-   **Revisar pago** muestra Transferencia, «Enviado el …», la fila **Plan
-   siguiente** · «Empieza el 2 de enero» (o el día que eligió Camila) y la
-   factura. **Confirmar pago** vuelve a la lista con «Plan siguiente
+   El comprobante por QR del próximo plan de Rocío (paso 9) está ahí.
+   **Revisar pago** muestra Transferencia, «Enviado el …», la fila **Próximo
+   plan** · «Empieza el 2 de enero» (o el día que eligió Camila) y la
+   factura. **Confirmar pago** vuelve a la lista con «Próximo plan
    programado desde el 2 de enero». En la web, **Dinero › Pagos** muestra
    la misma fila en **Resumen**.
 2. **Cancelar una clase** (desde **Accesos** o desde arriba de la pestaña
@@ -876,7 +876,7 @@ sus datos:
   cuentas de revisión. No cuenta como ingreso, ni como fundadora, ni como
   comisión.
 
-## Paso 11. Fundadoras, congelamiento e invitación
+## Paso 11. Fundadoras, pausa e invitación
 
 Estos tres viven de un plan ya pagado. Hazlos en este orden.
 
@@ -894,7 +894,7 @@ mano.
 2. El lugar 41 se niega: la clienta número 41 paga el precio de lista y sí
    recibe la clase de regalo. Si Lucía deja pasar más de 7 días entre el fin
    de un plan y el inicio del siguiente, el beneficio se pierde solo y no
-   vuelve. Congelar no lo quita.
+   vuelve. Pausar no lo quita.
 
 En la app de Lucía, **Mi plan** dice «Renueva antes del … para mantener tu 15 %
 de descuento.»: es el plazo para conservar el descuento, aunque el plan nuevo
@@ -903,9 +903,9 @@ empiece más tarde. La clienta nunca ve la palabra «fundadora».
 Una fundadora nunca recibe la clase de regalo. Las clases de campaña sí le
 llegan, como a todas (paso 14).
 
-### Congelamiento
+### Pausa
 
-Solo un plan de 90 días se puede congelar, una vez, hasta 15 días. Lucía
+Solo un plan de 90 días se puede pausar, una vez, hasta 15 días. Lucía
 tiene un plan de 30 días, así que este paso necesita un trimestral.
 
 1. En la app de Lucía, compra **Trimestral 24 clases** como renovación
@@ -914,32 +914,33 @@ tiene un plan de 30 días, así que este paso necesita un trimestral.
    clases** ofrece la fecha de inicio en una franja con el mes en cada día: desde el
    día siguiente al fin del plan actual hasta 4 semanas después. Deja el día
    siguiente. Sube el comprobante y Ana lo confirma.
-   **Congelar plan** solo aparece cuando el trimestral ya está en curso:
+   **Pausar plan** solo aparece cuando el trimestral ya está en curso:
    mientras siga el plan de 30 días, **Mi plan** no lo ofrece. Haz el resto
    de este paso cuando empiece el trimestral, o con una clienta de prueba
    cuyo plan vigente ya sea uno de 90 días.
 2. **Mi plan** tiene un solo bloque de color, la tarjeta del plan. Los avisos
-   (el plazo de la fundadora, «Tu plan vence…», el plan siguiente) son filas
+   (el plazo de la fundadora, «Tu plan vence…», el próximo plan) son filas
    con un ícono, sin fondo. Abajo, en **Tu plan**, están **Renovar mi plan**
-   y **Congelar plan**; no hay botón **Reservar una clase** (está en la
+   y **Pausar plan**; no hay botón **Reservar una clase** (está en la
    barra).
-3. Pulsa **Congelar plan**. Se abre un calendario del mes («Puedes congelar
+3. Pulsa **Pausar plan**. Se abre un calendario del mes («Puedes pausar
    hasta 15 días, una vez por plan»). Toca el primer día y luego el último:
    el rango se pinta y el resumen dice los días y «Tu plan vencerá el …»
-   («antes, el …»). Los días que no se pueden elegir (ya pasados, después
-   del vencimiento, más allá del día 15 o del inicio de un plan siguiente)
+   («antes, el …»). Si ya tiene un próximo plan, también dice cuándo empieza
+   ahora («Tu próximo plan empieza el …», «Antes, el …»). Los días que no se pueden elegir (ya pasados, después
+   del vencimiento o más allá del día 15)
    están tachados y, al tocarlos, dicen por qué. Escribe el **Motivo** y
    pulsa **Enviar solicitud**. Mi plan muestra la tarjeta **En revisión** con
    las fechas, los días y el vencimiento que tendría. Debajo, el enlace gris
    **Retirar solicitud** pregunta «¿Retirar tu solicitud?» («Tu plan sigue
-   igual y vence el …»); al confirmar, la tarjeta se va, vuelve **Congelar
+   igual y vence el …»); al confirmar, la tarjeta se va, vuelve **Pausar
    plan** y sale «Retiramos tu solicitud». Una solicitud retirada no cuenta
-   como el congelamiento del plan, y en el historial del equipo y de la web
+   como la pausa del plan, y en el historial del equipo y de la web
    queda como **Retirada**.
 4. Ana lo ve en la app del equipo, en **Pagos** › **Accesos** ›
-   **Congelamientos** («lun 9 al dom 15 nov · 7 días»), y en la web en
-   **Clientas › Congelamientos** y en **Inicio**. **Revisar congelamiento**
-   dice «Pide congelar del lun 9 al dom 15 nov (7 días)» y, en la tabla,
+   **Pausas** («lun 9 al dom 15 nov · 7 días»), y en la web en
+   **Clientas › Pausas** y en **Inicio**. **Revisar pausa**
+   dice «Pide pausar del lun 9 al dom 15 nov (7 días)» y, en la tabla,
    **Vencería** «vie 12 feb (antes vie 5 feb)». Pulsa **Aprobar** (o
    **Rechazar con un motivo**, que pide el motivo y avisa a la clienta).
    La coordinadora también puede, desde la web. El fin del plan se corre
@@ -947,16 +948,16 @@ tiene un plan de 30 días, así que este paso necesita un trimestral.
    **Vista › Decididas** (web), con quién y cuándo. El aviso de la
    solicitud, en la campana de Ana y de la coordinadora, queda leído al
    decidirla o si la clienta la retira.
-5. Lucía recibe «Aprobamos tu congelamiento del 9 al 15 de noviembre. Tu
-   plan ahora vence el 12 de febrero.». En **Mi plan**, la tarjeta dice
-   **Aprobado** («Congelado del … al …») hasta que empieza y **Congelado**
-   («Congelado hasta el …») mientras dura. Desde 7 días antes de que empiece,
-   **Inicio** muestra arriba el bloque «Plan congelado», con las fechas, «No
-   puedes reservar esos días. Vuelves el …» y **Ver mi congelamiento**. Esos
+5. Lucía recibe «Pausa aprobada» («Del 9 al 15 nov: tu plan ahora vence el 12
+   feb.»). En **Mi plan**, la tarjeta dice
+   **Aprobada** («En pausa del … al …») hasta que empieza y, mientras dura,
+   «En pausa hasta el …». Desde 7 días antes de que empiece,
+   **Inicio** muestra arriba el bloque «Plan en pausa», con las fechas
+   («Hasta el …» cuando ya empezó) y **Ver mi pausa**. Esos
    días no puede reservar: en **Reservar** llevan un candado y, al tocar uno,
-   en lugar de clases dice «Viernes 20: plan congelado», con **Ver clases
-   del …** (el primer día de vuelta) y **Ver mi congelamiento**. Si Ana lo rechaza, la tarjeta dice
-   **No aprobado** y aparece **Pedir otro congelamiento**.
+   en lugar de clases dice «Viernes 20: plan en pausa», con **Ver clases
+   del …** (el primer día de vuelta) y **Ver mi pausa**. Si Ana la rechaza, la tarjeta dice
+   **No aprobada** y aparece **Volver a pedir una pausa**.
 
 ### Invita a una amiga
 
@@ -1293,7 +1294,7 @@ Entra a la web con ella. Es el contacto con clientas y equipo, sin dinero:
 - El riel no tiene **Dinero**. **Inicio** muestra un resumen de clientas en
   lugar del dinero, y sus pendientes no incluyen pagos ni sueldos.
 - Ve **Horario** (clases y nutrición, y puede reservar a una clienta),
-  **Clientas** (todas, para contactar y congelamientos, que puede aprobar o
+  **Clientas** (todas, para contactar y pausas, que puede aprobar o
   rechazar), **Promociones** (puede crear y publicar en el carrusel; no ve
   **Clases de campaña**), **Comentarios**, **Estudio** (personal solo para
   asignar sedes, insumos y equipos), **Informes › El mes** sin montos y
@@ -1395,7 +1396,7 @@ paso de arriba todavía no creó lo que esa pantalla necesita.
 | Clientas › Todas | Ficha con pestañas, filtro Fundadora, «Invitada por», cortesía, acceso de prueba | 10, 11 |
 | Clientas › Cuenta cerrada | Las cuentas cerradas que pidieron promociones, «Dejar de enviar», «Exportar CSV» | 14 |
 | Clientas › Para contactar | Seguimiento de los primeros 90 días | 16 |
-| Clientas › Congelamientos | Aprobar el congelamiento de un trimestral | 11 |
+| Clientas › Pausas | Aprobar la pausa de un trimestral | 11 |
 | Promociones › Carrusel | Borrador, publicar, dejar de publicar, eliminar | 14 |
 | Promociones › Clases de campaña | Clases extra para todas las clientas activas | 14 |
 | Promociones › Referidos | Quién invitó a quién, si la invitada compró y la clase de premio | 14 |
@@ -1424,7 +1425,7 @@ paso de arriba todavía no creó lo que esa pantalla necesita.
 | Reservar | Semana, filtros, detalle, reserva, lista de espera | 8 |
 | Mis Reservas | Próximas, cancelar, reprogramar, historial | 8 |
 | Perfil | Datos, foto, plan, evaluaciones, invitación, avisos | 6, 13 |
-| Mi plan | Clases, vigencia, regalo, extras, congelar | 7, 11 |
+| Mi plan | Clases, vigencia, regalo, extras, pausar | 7, 11 |
 | Evaluación nutricional | Turnos y pago de la consulta | 12 |
 | Invita a una amiga | Código, una amiga al mes | 11 |
 | Pago | QR, comprobante, en revisión, confirmado, rechazado | 7 |
@@ -1435,7 +1436,7 @@ paso de arriba todavía no creó lo que esa pantalla necesita.
 
 | Rol | Barra de abajo | Qué hace ahí | Paso |
 | --- | --- | --- | --- |
-| Administración | Pagos · Clientas · Horario · Perfil | Pagos pendientes; en Accesos, facturas por subir, cancelar una clase, congelamientos y cerrar caja; la ficha de la clienta con efectivo; la semana; ver como otra persona | 4, 7, 10, 11, 16 |
+| Administración | Pagos · Clientas · Horario · Perfil | Pagos pendientes; en Accesos, facturas por subir, cancelar una clase, pausas y cerrar caja; la ficha de la clienta con efectivo; la semana; ver como otra persona | 4, 7, 10, 11, 16 |
 | Asistente | Hoy · Clientas · Horario · Caja · Perfil | El día de la sede y lo pendiente; buscar, alta, efectivo, QR de mostrador, reservas; la semana para leer; el cierre de caja; sus pagos desde Perfil | 4, 9 |
 | Entrenadora | Agenda · Mis pagos · Perfil | Pasar lista, reportar una falla, sus liquidaciones y pagos recibidos, su código de referido | 5, 8, 15 |
 | Nutricionista | Agenda · Disponibilidad · Mis pagos · Perfil | Sus evaluaciones y cancelarlas; sus horarios semanales; sus pagos | 12 |
@@ -1453,13 +1454,12 @@ paso de arriba todavía no creó lo que esa pantalla necesita.
 - Un botón de guardar se queda pensando: la API del puerto 3100 no está
   respondiendo. Vuelve a la Terminal de `pnpm dev:backend`.
 - La recepcionista no ve **Registrar pago**: la clienta ya
-  tiene un plan siguiente comprado. Si el cobro se niega con «La clienta
+  tiene un próximo plan comprado. Si el cobro se niega con «La clienta
   tiene un pago en revisión.», hay una transferencia esperando a Ana en
   **Pagos pendientes**.
 - La consulta sale pagada cuando esperabas gratis: el plan no es de 90 días,
   o la consulta gratis del trimestre ya se usó.
-- El congelamiento no se ofrece: el plan vigente no es de 90 días (un
+- La pausa no se ofrece: el plan vigente no es de 90 días (un
   trimestral comprado como renovación cuenta recién cuando empieza), o ya
-  tiene un congelamiento pedido o aprobado (uno rechazado o retirado no
-  cuenta). Si la fila **Congelar plan** aparece apagada, su texto dice por
-  qué: un plan siguiente que empieza al día siguiente no deja lugar.
+  tiene una pausa pedida o aprobada (una rechazada o retirada no
+  cuenta). Un próximo plan ya comprado no la impide.

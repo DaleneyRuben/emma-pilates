@@ -1,15 +1,12 @@
-import {
-  getListAdminPaymentsQueryKey,
-  voidPayment,
-} from "@pilates/api-contracts";
+import { voidPayment } from "@pilates/api-contracts";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useId, useState } from "react";
 import { adminFetch } from "../api/fetcher";
 import { isApiError } from "../api/problem";
-import { fieldMessageClass } from "../components/form/form";
 import { ConfirmDialog } from "../components/ui/confirm-dialog";
-import { Input } from "../components/ui/input";
+import { InlineError } from "../components/ui/inline-error";
 import { Label } from "../components/ui/label";
+import { Textarea } from "../components/ui/textarea";
 
 const problems: Record<string, string> = {
   payment_already_voided: "Esta venta ya fue anulada.",
@@ -48,9 +45,8 @@ export function VoidSaleDialog({
     setFailure(null);
     try {
       await voidSale.mutateAsync();
-      await queryClient.invalidateQueries({
-        queryKey: getListAdminPaymentsQueryKey(),
-      });
+      // Her plans, bookings, founder place and the money all move with it.
+      await queryClient.invalidateQueries();
       setOpen(false);
       setReason("");
     } catch (error) {
@@ -78,18 +74,15 @@ export function VoidSaleDialog({
       </p>
       <div className="flex flex-col gap-1.5">
         <Label htmlFor={reasonId}>Motivo</Label>
-        <Input
+        <Textarea
           id={reasonId}
+          placeholder="Ej.: se registró dos veces."
           value={reason}
           maxLength={300}
           onChange={(event) => setReason(event.target.value)}
         />
       </div>
-      {failure === null ? null : (
-        <p role="alert" className={fieldMessageClass}>
-          {failure}
-        </p>
-      )}
+      {failure === null ? null : <InlineError>{failure}</InlineError>}
     </ConfirmDialog>
   );
 }

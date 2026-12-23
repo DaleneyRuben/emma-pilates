@@ -22,13 +22,19 @@ describe("Assistant surfaces on Superficie", () => {
     jest.restoreAllMocks();
   });
 
-  // Follow-up 225 §6: the in-list state block stands on Lino, not the dashed box.
-  it("draws S06's «Sin plan activo» as the v2 state block on Lino", async () => {
+  // 344u (E-C10): with its button it is a closed card, and its border is the
+  // line over the rows right under it.
+  it("draws S06's «Sin plan activo» as a closed card over the rows", async () => {
     const screen = await openLucia(withoutPlan());
 
     expect(screen.getByTestId("client-no-plan")).toHaveStyle({
-      backgroundColor: "#FFFBFB",
       borderRadius: 20,
+      borderWidth: 1,
+      paddingHorizontal: 18,
+    });
+    expect(screen.getByTestId("client-overview-rows")).toHaveStyle({
+      borderBottomWidth: 1,
+      borderTopWidth: 0,
     });
   });
 
@@ -50,7 +56,7 @@ describe("Assistant surfaces on Superficie", () => {
     const screen = await openClientSearch(assistantRoutes());
 
     const panel = screen.getByText("Selecciona una clienta para ver sus detalles").parent;
-    expect(StyleSheet.flatten(panel?.props.style)).toHaveProperty("backgroundColor", "#FFFBFB");
+    expect(StyleSheet.flatten(panel?.props.style)).toHaveProperty("backgroundColor", "transparent");
     expect(StyleSheet.flatten(panel?.parent?.props.style)).not.toHaveProperty("backgroundColor");
   });
 
@@ -89,8 +95,8 @@ describe("Assistant cards and empty states (MOB-039)", () => {
 
     expect(screen.getByText("Historial de clases")).toBeOnTheScreen();
     expect(screen.getByTestId("client-overview-history").parent).toHaveStyle({
-      backgroundColor: "#FFFBFB",
-      borderRadius: 20,
+      backgroundColor: "transparent",
+      borderRadius: 0,
     });
   });
 

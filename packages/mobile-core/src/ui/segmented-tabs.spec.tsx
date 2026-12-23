@@ -24,8 +24,8 @@ describe("SegmentedTabs", () => {
     );
 
     expect(screen.getByTestId("tabs")).toHaveStyle({
-      backgroundColor: "#FFFBFB",
-      borderRadius: 16,
+      backgroundColor: "#FFFDFA",
+      borderRadius: 999,
       flexDirection: "row",
       gap: 4,
       padding: 4,
@@ -42,7 +42,7 @@ describe("SegmentedTabs", () => {
     expect(selected).toHaveProp("accessibilityState", { selected: true });
     expect(selected).toHaveStyle({
       backgroundColor: "#93615D",
-      borderRadius: 12,
+      borderRadius: 999,
       flex: 1,
       height: 44,
     });
@@ -52,11 +52,11 @@ describe("SegmentedTabs", () => {
     // Follow-up 285, rule 4: boton-chico in the same weight, chosen or not.
     expect(screen.getByText("Próximas")).toHaveStyle({
       ...textVariants["boton-chico"],
-      color: "#FFFBFB",
+      color: "#FFFDFA",
     });
     expect(screen.getByText("Historial")).toHaveStyle({
       ...textVariants["boton-chico"],
-      color: "#93615D",
+      color: "#4A4A4A",
     });
   });
 
@@ -85,6 +85,6 @@ describe("SegmentedTabs", () => {
     expect(off).toHaveProp("accessibilityState", { disabled: true, selected: false });
     await fireEvent.press(off);
     expect(onSelect).not.toHaveBeenCalled();
-    expect(screen.getByText("Historial")).toHaveStyle({ color: "#93615D" });
+    expect(screen.getByText("Historial")).toHaveStyle({ color: "#4A4A4A" });
   });
 });

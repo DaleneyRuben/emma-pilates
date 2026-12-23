@@ -65,7 +65,8 @@ export function ContactListScreen() {
   const header = <BackBar onBack={() => navigation.goBack()} title="Para contactar" />;
 
   return (
-    <Screen style={styles.screen}>
+    // E-K01, E-K01T: an inner screen whose board keeps the branch.
+    <Screen decoration="rama" style={styles.screen}>
       {header}
       {list.isPending ? (
         <LoadingState label="Cargando la lista" />

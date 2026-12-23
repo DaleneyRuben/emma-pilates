@@ -5,6 +5,7 @@ import {
   type ColumnDef,
   type RowData,
 } from "@tanstack/react-table";
+import { EmptyState } from "../ui/empty-state";
 import {
   Table,
   TableBody,
@@ -18,6 +19,7 @@ import { cn } from "../../lib/cn";
 import { useMediaQuery } from "../../shell/use-media-query";
 import { CompactRow } from "./compact-row";
 import type { PageWindow } from "./pagination";
+import { ListRow, type RowCard } from "./list-row";
 import { TablePagination, type RangeLabel } from "./table-pagination";
 
 declare module "@tanstack/react-table" {
@@ -40,8 +42,8 @@ declare module "@tanstack/react-table" {
 
 export type CardPart = "title" | "detail" | "status" | "actions" | "hidden";
 
-/** Below md (a phone) a row is a compact card, not a stack of labels. */
-export const phoneViewportQuery = "(max-width: 767px)";
+/** Below md (a phone) the list is rows, not a table. */
+export const phoneViewportQuery = "(max-width: 1023px)";
 
 type DataTableProps<Row> = {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- TanStack's accessor columns carry their own value type per column.
@@ -55,6 +57,18 @@ type DataTableProps<Row> = {
   canClickRow?: (row: Row) => boolean;
   /** FIX-089 (ListaC): a person list's 40 px circle in the phone card. */
   avatar?: (row: Row) => ReactNode;
+  /** The row drawn by hand, where its columns would not say it well. */
+  card?: (row: Row) => RowCard;
+  /** The columns' widths as a CSS grid; the browser shares them otherwise. */
+  template?: string;
+  /** Pixels between a `template`'s columns; 12 by default. */
+  columnGap?: number;
+  /** Rows instead of the table, whatever the width. */
+  asRows?: boolean;
+  /** Where the columns do not fit; the phone by default. */
+  rowsQuery?: string;
+  /** The row whose record is open beside the list. */
+  selectedId?: string;
   /** Extra attributes for a row, such as AW151's tint for a difference. */
   rowProps?: (row: Row) => ComponentProps<"tr">;
   /** A month view (AW151) shows every row and its own summary instead. */
@@ -64,11 +78,15 @@ type DataTableProps<Row> = {
   };
 };
 
+// The columns of a `template` are the grid's, so its cells keep no sides.
+const gridRow = "grid items-center px-4";
+const gridCell = "block h-auto p-0 first:pl-0 last:pr-0";
+
 /**
- * Dense list table (design system → List pages): TanStack Table owns the
- * row model, the caller owns the page window (from the route search) and
- * the data (from TanStack Query). Cells carry their column name so the
- * narrow-browser card reflow can label them.
+ * A list (design system → List pages): TanStack Table owns the row model,
+ * the caller owns the page window (from the route search) and the data (from
+ * TanStack Query). It is a table where its columns fit and rows (ListRow)
+ * where they do not: on the phone, and beside an open record.
  */
 export function DataTable<Row>({
   columns,
@@ -78,6 +96,12 @@ export function DataTable<Row>({
   onRowClick,
   canClickRow = () => true,
   avatar,
+  card,
+  template,
+  columnGap = 12,
+  asRows = false,
+  rowsQuery = phoneViewportQuery,
+  selectedId,
   rowProps,
   pagination,
 }: DataTableProps<Row>) {
@@ -93,32 +117,110 @@ export function DataTable<Row>({
     rowCount: pagination?.totalItems ?? rows.length,
   });
 
-  const phone = useMediaQuery(phoneViewportQuery);
+  const narrow = useMediaQuery(rowsQuery);
+  const compact = narrow || asRows;
   const headerLabel = (columnId: string): string => {
     const header = table.getColumn(columnId)?.columnDef.header;
     return typeof header === "string" ? header : "";
   };
+  const grid =
+    template === undefined
+      ? undefined
+      : { gridTemplateColumns: template, columnGap };
+  const clickOf = (row: Row) =>
+    onRowClick !== undefined && canClickRow(row)
+      ? () => onRowClick(row)
+      : undefined;
+  const pages =
+    pagination === undefined ? null : (
+      <TablePagination {...pagination} shown={rows.length} />
+    );
+
+  if (rows.length === 0) {
+    return (
+      <div className="flex flex-col gap-3.5">
+        <EmptyState
+          title={typeof emptyMessage === "string" ? emptyMessage : undefined}
+        >
+          {typeof emptyMessage === "string" ? undefined : (
+            // A message of two lines leads with its first one as the title.
+            <div
+              data-titled=""
+              className="[&>span:not(:has(span))]:tipo-titulo-seccion [&>span>span:first-child]:mb-1 [&>span>span:first-child]:tipo-titulo-seccion"
+            >
+              {emptyMessage}
+            </div>
+          )}
+        </EmptyState>
+        {pages}
+      </div>
+    );
+  }
+
+  if (compact) {
+    return (
+      <div className="flex flex-col gap-3.5">
+        <Table flat className="block">
+          <TableBody className="flex flex-col">
+            {table.getRowModel().rows.map((row) => {
+              const extra = rowProps?.(row.original) ?? {};
+              const shown = card?.(row.original);
+              const selected = row.id === selectedId;
+              const shared = {
+                "data-row-id": row.id,
+                selected,
+                onClick: clickOf(row.original),
+              };
+              return shown === undefined ? (
+                <CompactRow
+                  key={row.id}
+                  row={row}
+                  extra={extra}
+                  avatar={avatar?.(row.original)}
+                  {...shared}
+                />
+              ) : (
+                <ListRow
+                  key={row.id}
+                  {...extra}
+                  {...shown}
+                  {...shared}
+                  status={shown.status?.(selected)}
+                />
+              );
+            })}
+          </TableBody>
+        </Table>
+        {pages}
+      </div>
+    );
+  }
 
   return (
-    <div className="flex flex-col gap-3">
-      <Table
-        footer={
-          pagination === undefined ? undefined : (
-            <TablePagination {...pagination} shown={rows.length} />
-          )
-        }
-      >
-        <TableHeader>
+    <div className="flex flex-col gap-3.5">
+      <Table className={grid === undefined ? undefined : "block"}>
+        <TableHeader className={grid === undefined ? undefined : "block"}>
           {table.getHeaderGroups().map((headerGroup) => (
-            <TableRow key={headerGroup.id} className="hover:bg-transparent">
+            <TableRow
+              key={headerGroup.id}
+              style={grid}
+              className={cn(
+                "hover:bg-transparent",
+                grid !== undefined && gridRow,
+              )}
+            >
               {headerGroup.headers.map((header) => (
                 <TableHead
                   key={header.id}
-                  className={
-                    header.column.columnDef.meta?.align === "right"
-                      ? "text-right"
-                      : undefined
-                  }
+                  className={cn(
+                    header.column.columnDef.meta?.align === "right" &&
+                      "text-right",
+                    grid !== undefined &&
+                      "flex items-center p-0 first:pl-0 last:pr-0",
+                    grid !== undefined &&
+                      header.column.columnDef.meta?.align === "right" &&
+                      "justify-end",
+                  )}
                 >
                   {header.isPlaceholder
                     ? null
@@ -131,73 +233,46 @@ export function DataTable<Row>({
             </TableRow>
           ))}
         </TableHeader>
-        <TableBody>
-          {rows.length === 0 ? (
-            // The header stays and the message sits in the body, so an empty
-            // result reads as "nothing matched", not as a broken page.
-            <TableRow className="hover:bg-transparent max-md:border-0 max-md:bg-transparent">
-              <TableCell
-                colSpan={columns.length}
-                // Follow-up 285: a multi-line empty message leads with its
-                // first line in `titulo-fila`, never Lora; one line is `cuerpo`.
-                className="px-3 py-9 text-center tipo-cuerpo text-texto max-md:block max-md:before:content-none [&>span>span:first-child]:mb-1 [&>span>span:first-child]:tipo-titulo-fila"
+        <TableBody className={grid === undefined ? undefined : "block"}>
+          {table.getRowModel().rows.map((row) => {
+            const extra = rowProps?.(row.original) ?? {};
+            const onClick = clickOf(row.original);
+            return (
+              <TableRow
+                key={row.id}
+                data-row-id={row.id}
+                data-selected={row.id === selectedId ? "" : undefined}
+                {...extra}
+                style={grid}
+                onClick={onClick}
+                className={cn(
+                  onClick === undefined ? undefined : "cursor-pointer",
+                  grid !== undefined && [gridRow, "min-h-[72px] py-2.5"],
+                  "data-selected:bg-primario data-selected:text-sobre-primario data-selected:hover:bg-primario",
+                  // The row whose «⋯» is open.
+                  "has-[[aria-haspopup=menu][data-state=open]]:bg-primario has-[[aria-haspopup=menu][data-state=open]]:text-sobre-primario",
+                  extra.className,
+                )}
               >
-                {emptyMessage}
-              </TableCell>
-            </TableRow>
-          ) : (
-            table.getRowModel().rows.map((row) => {
-              const clickable =
-                onRowClick !== undefined && canClickRow(row.original);
-              const extra = rowProps?.(row.original) ?? {};
-              if (phone) {
-                const clickRow = clickable
-                  ? () => onRowClick(row.original)
-                  : undefined;
-                return (
-                  <CompactRow
-                    key={row.id}
-                    row={row}
-                    extra={extra}
-                    avatar={avatar?.(row.original)}
-                    onClick={clickRow}
-                  />
-                );
-              }
-              return (
-                <TableRow
-                  key={row.id}
-                  {...extra}
-                  onClick={
-                    clickable ? () => onRowClick(row.original) : undefined
-                  }
-                  className={cn(
-                    clickable ? "cursor-pointer" : undefined,
-                    extra.className,
-                  )}
-                >
-                  {row.getVisibleCells().map((cell) => (
-                    <TableCell
-                      key={cell.id}
-                      className={
-                        cell.column.columnDef.meta?.align === "right"
-                          ? "md:text-right"
-                          : undefined
-                      }
-                      data-label={headerLabel(cell.column.id)}
-                    >
-                      {flexRender(
-                        cell.column.columnDef.cell,
-                        cell.getContext(),
-                      )}
-                    </TableCell>
-                  ))}
-                </TableRow>
-              );
-            })
-          )}
+                {row.getVisibleCells().map((cell) => (
+                  <TableCell
+                    key={cell.id}
+                    className={cn(
+                      grid !== undefined && gridCell,
+                      cell.column.columnDef.meta?.align === "right" &&
+                        "md:text-right",
+                    )}
+                    data-label={headerLabel(cell.column.id)}
+                  >
+                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                  </TableCell>
+                ))}
+              </TableRow>
+            );
+          })}
         </TableBody>
       </Table>
+      {pages}
     </div>
   );
 }

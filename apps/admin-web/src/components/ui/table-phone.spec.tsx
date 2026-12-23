@@ -21,7 +21,7 @@ describe("a table at phone width", () => {
     );
     const row = screen.getByTestId("row");
     expect(row.className).not.toMatch(
-      /max-md:rounded-tarjeta|max-md:border-borde-fuerte|max-md:bg-blanco/,
+      /max-md:rounded-tarjeta|max-md:border-borde-fuerte|max-md:bg-superficie/,
     );
     expect(row.className).toMatch(/(^| )first:border-t-0/);
     expect(row.parentElement?.className).not.toMatch(/max-md:gap-2/);

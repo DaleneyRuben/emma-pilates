@@ -186,13 +186,102 @@ describe('loadClientSubscription', () => {
         findFutureSubscription: jest.fn().mockResolvedValue(null),
         readFreeze: jest.fn().mockResolvedValue(refused),
         readPlanDurationDays: jest.fn().mockResolvedValue(90),
-        readQueuedPlanStart: jest.fn().mockResolvedValue('2026-11-30'),
+        readQueuedPlanStart: jest.fn().mockResolvedValue({
+          startsOn: '2026-11-30',
+          followsFreeze: true,
+        }),
       }),
     ).resolves.toMatchObject({
       freeze: refused,
       canRequestFreeze: true,
       queuedPlanStartsOn: '2026-11-30',
+      freezeMovesNextPlan: true,
     });
+  });
+
+  it.each([
+    ['2026-12-05', { nextPlanStartsOn: '2026-11-30' }],
+    ['2026-12-09', {}],
+  ])(
+    'says where the next plan was only while it starts on the moved day (%s)',
+    async (queued, expected) => {
+      const approved = {
+        id: 'freeze-id',
+        state: 'approved' as const,
+        startsOn: '2026-10-01',
+        endsOn: '2026-10-05',
+      };
+      const view = await loadClientSubscription({
+        principal,
+        today,
+        findActiveSubscription: jest.fn().mockResolvedValue(subscription(60)),
+        findLatestSubscription: jest.fn(),
+        findFutureSubscription: jest.fn().mockResolvedValue(null),
+        readFreeze: jest.fn().mockResolvedValue({
+          ...approved,
+          nextPlanStartsOn: '2026-11-30',
+          nextPlanStartsOnAfter: '2026-12-05',
+        }),
+        readQueuedPlanStart: jest.fn().mockResolvedValue({
+          startsOn: queued,
+          followsFreeze: true,
+        }),
+      });
+      expect(view.freeze).toEqual({
+        ...approved,
+        ...expected,
+        ...('nextPlanStartsOn' in expected
+          ? { nextPlanStartsOnAfter: queued }
+          : {}),
+      });
+    },
+  );
+
+  it('says where the next plan would start once a request is approved', async () => {
+    const view = await loadClientSubscription({
+      principal,
+      today,
+      findActiveSubscription: jest.fn().mockResolvedValue(subscription(60)),
+      findLatestSubscription: jest.fn(),
+      findFutureSubscription: jest.fn().mockResolvedValue(null),
+      readFreeze: jest.fn().mockResolvedValue({
+        id: 'freeze-id',
+        state: 'requested',
+        startsOn: '2026-10-01',
+        endsOn: '2026-10-05',
+      }),
+      readQueuedPlanStart: jest.fn().mockResolvedValue({
+        startsOn: '2026-11-30',
+        followsFreeze: true,
+      }),
+    });
+    expect(view.freeze).toMatchObject({
+      nextPlanStartsOn: '2026-11-30',
+      nextPlanStartsOnAfter: '2026-12-05',
+    });
+  });
+
+  it('promises no new start for a courtesy, which no Freeze moves', async () => {
+    const view = await loadClientSubscription({
+      principal,
+      today,
+      findActiveSubscription: jest.fn().mockResolvedValue(subscription(60)),
+      findLatestSubscription: jest.fn(),
+      findFutureSubscription: jest.fn().mockResolvedValue(null),
+      readFreeze: jest.fn().mockResolvedValue({
+        id: 'freeze-id',
+        state: 'requested',
+        startsOn: '2026-10-01',
+        endsOn: '2026-10-05',
+      }),
+      readQueuedPlanStart: jest.fn().mockResolvedValue({
+        startsOn: '2026-11-30',
+        followsFreeze: false,
+      }),
+    });
+    expect(view.queuedPlanStartsOn).toBe('2026-11-30');
+    expect(view).not.toHaveProperty('freezeMovesNextPlan');
+    expect(view.freeze).not.toHaveProperty('nextPlanStartsOn');
   });
 
   it('offers another Freeze after she withdrew one', async () => {

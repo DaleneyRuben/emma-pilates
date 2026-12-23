@@ -10,7 +10,7 @@ import {
 } from "../test/msw";
 import userEvent from "@testing-library/user-event";
 import { RecommendationsSection } from "./recommendations-page";
-import { findBrandedLoading } from "../test/branded-loading";
+import { findLoadingArea } from "../test/loading-area";
 
 const listPath = "/api/v1/administrator/recommendations";
 
@@ -192,6 +192,6 @@ describe("AW44 Recomendaciones del mes", () => {
     server.use(http.get(apiUrl(listPath), () => new Promise(() => undefined)));
     renderSection();
 
-    await findBrandedLoading("Cargando las recomendaciones…");
+    await findLoadingArea("Cargando las recomendaciones…");
   });
 });

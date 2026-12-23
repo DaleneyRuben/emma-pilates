@@ -25,17 +25,12 @@ describe("a launch the server cannot answer", () => {
       .mockResolvedValueOnce({ accountId: "account-1", role: "client" });
     const screen = await render(<App runtime={runtime} />);
 
-    expect(
-      await screen.findByText("No pudimos conectarnos. Revisa tu conexión e inténtalo de nuevo."),
-    ).toBeOnTheScreen();
+    expect(await screen.findByRole("header", { name: "No pudimos conectarnos" })).toBeOnTheScreen();
+    expect(screen.getByText("Revisa tu conexión e inténtalo de nuevo.")).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: "Iniciar sesión" })).toBeNull();
 
     await fireEvent.press(screen.getByRole("button", { name: "Reintentar" }));
-    await waitFor(() =>
-      expect(
-        screen.queryByText("No pudimos conectarnos. Revisa tu conexión e inténtalo de nuevo."),
-      ).toBeNull(),
-    );
+    await waitFor(() => expect(screen.queryByText("No pudimos conectarnos")).toBeNull());
     expect(runtime.sessionManager.restore).toHaveBeenCalledTimes(2);
   });
 

@@ -1,7 +1,6 @@
 import type { KeyboardEvent, ReactNode } from "react";
 import {
   segmentClass,
-  segmentCompactClass,
   segmentCurrentClass,
   segmentedBarClass,
 } from "../components/ui/segmented";
@@ -13,9 +12,8 @@ const sessionTabId = (base: string, tab: SessionTab) => `${base}-tab-${tab}`;
 const sessionTabPanelId = (base: string, tab: SessionTab) =>
   `${base}-panel-${tab}`;
 
-// FIX-091 (W1, Editar clase A): the class panel's tabs on a Rubor hairline,
-// the chosen one in bold over a Rosa profundo underline. Arrow keys move
-// between them (WAI-ARIA tabs).
+// FIX-091 (W1, Editar clase A): the class panel's tabs as the selector, the
+// chosen one solid Rosa profundo. Arrow keys move between them (WAI-ARIA).
 export function SessionTabs({
   tabs,
   value,
@@ -42,9 +40,7 @@ export function SessionTabs({
     <div
       role="tablist"
       aria-label="Clase"
-      // Rosa Emma (RW-horario-clase): the panel's tabs as the white
-      // segmented bar, the chosen one solid Rosa profundo.
-      className={cn(segmentedBarClass, "mx-7 flex-nowrap overflow-x-auto")}
+      className={cn(segmentedBarClass, "gap-0")}
     >
       {tabs.map((tab, index) => {
         const selected = tab.value === value;
@@ -61,8 +57,7 @@ export function SessionTabs({
             onKeyDown={(event) => move(event, index)}
             className={cn(
               segmentClass,
-              segmentCompactClass,
-              "shrink-0",
+              "px-1",
               selected && segmentCurrentClass,
             )}
           >
@@ -88,7 +83,7 @@ export function SessionTabPanel({
       role="tabpanel"
       id={sessionTabPanelId(idBase, tab)}
       aria-labelledby={sessionTabId(idBase, tab)}
-      className="flex flex-1 flex-col"
+      className="flex flex-col gap-3 md:gap-3.5"
     >
       {children}
     </div>

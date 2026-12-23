@@ -15,6 +15,7 @@ import {
   ExceptionPill,
   FootScrollView,
   Glyph,
+  joinedCard,
   LoadingState,
   QueryFailure,
   Screen,
@@ -75,7 +76,7 @@ const homeNotice = (notice: string) =>
 /**
  * E-D01 (owner, 2026-11-28, «Mosaico»; redesign round 2): the
  * Administrator's home. The payments to confirm lead as the one 600 block;
- * Sueldos, Caja de hoy, Fallas de equipos, Congelamientos, Asistencia por
+ * Sueldos, Caja de hoy, Fallas de equipos, Pausas, Asistencia por
  * revisar and Días libres por aprobar are tiles, Facturas por subir a row.
  * «Cancelar una clase» lives in Horario only.
  */
@@ -173,15 +174,15 @@ export function AdministratorHomeScreen({
         testID="administrator-home-to-confirm"
       >
         <EmphasisCard eyebrow={`Por confirmar · ${payments.length}`}>
-          <Text tone="onDark" variant="cifra-grande">
+          <Text tone="onRose" variant="cifra-grande">
             {formatMoney(total)}
           </Text>
           {/* Redesign round 2 (E-D01): «Confirmar ›» bottom right. */}
           <View style={styles.review}>
-            <Text tone="onDark" variant="boton-chico">
+            <Text tone="onRose" variant="boton-chico">
               Confirmar
             </Text>
-            <Chevron size={16} strokeWidth={1.7} tone="onDark" />
+            <Chevron size={16} strokeWidth={1.7} tone="onRose" />
           </View>
         </EmphasisCard>
       </Pressable>
@@ -191,7 +192,12 @@ export function AdministratorHomeScreen({
       accessibilityLabel={`Facturas por subir, ${invoiceCount > 0 ? invoiceCount : allClearPill}`}
       accessibilityRole="button"
       onPress={() => navigation.navigate("Invoices")}
-      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+      style={({ pressed }) => [
+        styles.row,
+        // On a tablet it stands right under «Todo al día»: one line between the two (344u).
+        tablet && payments.length === 0 && joinedCard(),
+        pressed && styles.pressed,
+      ]}
       testID="pending-payments-invoices"
     >
       <View style={styles.disc}>
@@ -204,7 +210,7 @@ export function AdministratorHomeScreen({
       <ExceptionPill style={styles.rowPill} testID="pending-payments-invoices-pill">
         {invoiceCount > 0 ? String(invoiceCount) : allClearPill}
       </ExceptionPill>
-      <Chevron size={16} strokeWidth={1.5} tone="quiet" />
+      <Chevron flush size={16} strokeWidth={1.5} tone="quiet" />
     </Pressable>
   );
   const tiles = (
@@ -240,8 +246,8 @@ export function AdministratorHomeScreen({
         />
         <HomeTile
           figure={String(freezeCount)}
-          icon="snowflake"
-          label="Congelamientos"
+          icon="circlePause"
+          label="Pausas"
           onPress={() => navigation.navigate("Freezes")}
           pill={counted(freezeCount, "Por revisar")}
           testID="pending-payments-freezes"
@@ -312,7 +318,7 @@ function TileRow({ children }: { children: ReactNode }) {
 const styles = StyleSheet.create({
   disc: {
     alignItems: "center",
-    backgroundColor: colors.hairline,
+    backgroundColor: colors.secondaryTint,
     borderRadius: 20,
     height: 40,
     justifyContent: "center",
@@ -329,7 +335,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: spacing.md,
     minHeight: 52,
-    paddingHorizontal: spacing.lg,
   },
   rowLabel: { flex: 1 },
   review: {

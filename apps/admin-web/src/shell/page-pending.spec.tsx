@@ -92,7 +92,7 @@ describe("a page slow to arrive (WEB-035, follow-up 107)", () => {
     return router;
   };
 
-  it("shows only the logo in the content area after 400 ms, keeping the shell", async () => {
+  it("shows only the loading rows in the content area after 400 ms, keeping the shell", async () => {
     await renderShellOnHorario();
 
     await advance(399);
@@ -106,7 +106,9 @@ describe("a page slow to arrive (WEB-035, follow-up 107)", () => {
     const status = within(main).getByRole("status", {
       name: "Cargando la página",
     });
-    expect(status.querySelector("img.carga-logo")).toHaveAttribute("alt", "");
+    expect(
+      status.querySelector("[data-slot=loading-rows]"),
+    ).toBeInTheDocument();
     expect(status).toHaveTextContent("");
     expect(screen.queryByRole("heading", { level: 1 })).not.toBeInTheDocument();
     expect(

@@ -44,6 +44,7 @@ describe('soft delete schema', () => {
       'booking.founder_memberships',
       'booking.freezes',
       'booking.guest_passes',
+      'booking.health_pauses',
       'booking.lifecycle_messages',
       'booking.owed_campaign_classes',
       'booking.payment_mistake_reports',

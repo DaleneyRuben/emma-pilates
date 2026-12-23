@@ -16,7 +16,6 @@ import {
   Screen,
   ScreenTopBar,
   StateScreen,
-  surfaces,
   SectionTitle,
   spacing,
   TabletColumns,
@@ -49,8 +48,9 @@ type SubscriptionNavigation = {
 };
 
 /**
- * C12 Mi plan (Rosa Emma): the plan card is the 600 hero; renewing sits with
- * its hint in a white card; notices, details and freezing are white cards.
+ * C12 Mi plan (344s): the plan card is the main card; a block with a
+ * full-width button has no lines and no side padding; notices, details and
+ * freezing are rows between lines, flush with them.
  * Reservar lives on the tab bar.
  */
 export function SubscriptionScreen() {
@@ -105,28 +105,34 @@ export function SubscriptionScreen() {
     return (
       <Screen style={styles.screen}>
         {header}
-        {/* Rosa Emma C12a/12Ta: the white tarjeta (4/14/14) around the side drawing. */}
-        <View style={styles.noneCard} testID="subscription-none">
-          {/* Follow-up 338b (C12v, 12Tv): no Plan is visible yet. */}
-          {studioRules?.plansFromPriceCentavos === null ? (
-            <StateScreen
-              illustration={illustrations.side}
-              layout="ground"
-              title="Los planes llegan muy pronto."
-            >
+        {/* C12a/12Ta (344s): on the ground, its button as wide as the cards. */}
+        {/* Follow-up 338b (C12v, 12Tv): no Plan is visible yet. */}
+        {studioRules?.plansFromPriceCentavos === null ? (
+          <StateScreen
+            flush
+            illustration={illustrations.side}
+            layout="ground"
+            testID="subscription-none"
+            title="Los planes llegan muy pronto."
+          >
+            <View style={styles.noneAction}>
               <OutlinedButton label={seeWhatsComing} onPress={() => navigation.navigate("Plans")} />
-            </StateScreen>
-          ) : (
-            <StateScreen
-              icon="card"
-              illustration={illustrations.side}
-              layout="ground"
-              title="Aún no tienes un plan."
-            >
-              <PrimaryButton label="Comprar un plan" onPress={() => navigation.navigate("Plans")} />
-            </StateScreen>
-          )}
-        </View>
+            </View>
+          </StateScreen>
+        ) : (
+          <StateScreen
+            flush
+            icon="card"
+            illustration={illustrations.side}
+            layout="ground"
+            primaryAction={{
+              label: "Comprar un plan",
+              onPress: () => navigation.navigate("Plans"),
+            }}
+            testID="subscription-none"
+            title="Aún no tienes un plan."
+          />
+        )}
       </Screen>
     );
   }
@@ -156,7 +162,7 @@ export function SubscriptionScreen() {
   if (nextSubscription) {
     notices.push({
       icon: "calendar",
-      text: `Tu plan siguiente empieza el ${formatCivilDate(nextSubscription.startsOn)}.`,
+      text: `Tu próximo plan empieza el ${formatCivilDate(nextSubscription.startsOn)}.`,
       note: `${nextSubscription.planName} · ya está pagado.`,
     });
   }
@@ -166,7 +172,6 @@ export function SubscriptionScreen() {
     today,
     termStartsOn: subscription.startsOn,
     termEndsOn: subscription.endsOn,
-    queuedPlanStartsOn: data.queuedPlanStartsOn ?? null,
   });
   const canFreeze = !expired && pause === undefined && data.canRequestFreeze === true;
   const canRenew =
@@ -190,7 +195,8 @@ export function SubscriptionScreen() {
             <>
               {guestPass === null ? (
                 <SubscriptionHero
-                  paused={pause !== undefined}
+                  held={pause !== undefined}
+                  paused={cardState === "running"}
                   status={status}
                   subscription={subscription}
                   voidedOn={voidedOn}
@@ -215,7 +221,7 @@ export function SubscriptionScreen() {
                 />
               )}
               {canRenew ? (
-                // Rosa Emma C12: the button and its hint together in a white card.
+                // C12 (344s): the button as wide as the plan card, its hint under it.
                 <View style={styles.renew} testID="subscription-renew">
                   <PrimaryButton
                     label="Renovar mi plan"
@@ -268,13 +274,17 @@ export function SubscriptionScreen() {
                   <ActionRows>
                     {window.available ? (
                       <ActionRow
-                        icon="sun"
-                        label={refused ? "Pedir otro congelamiento" : "Congelar plan"}
+                        icon="circlePause"
+                        label={refused ? "Volver a pedir una pausa" : "Pausar plan"}
                         note="Hasta 15 días, una vez por plan"
                         onPress={() => navigation.navigate("FreezePlan")}
                       />
                     ) : (
-                      <ActionRow icon="sun" label="Congelar plan" note="Ya no se puede congelar" />
+                      <ActionRow
+                        icon="circlePause"
+                        label="Pausar plan"
+                        note="Ya no se puede pausar"
+                      />
                     )}
                   </ActionRows>
                 </View>
@@ -301,14 +311,9 @@ function guestPassIcon(copy: { eyebrow?: string; title: string }): GlyphName {
 
 const styles = StyleSheet.create({
   content: { gap: spacing.smLg, paddingBottom: spacing.xl },
-  noneCard: {
-    ...surfaces.card,
-    paddingBottom: spacing.mdLg,
-    paddingHorizontal: spacing.mdLg,
-    paddingTop: spacing.xs,
-  },
-  purchase: { ...surfaces.card, gap: spacing.md, padding: spacing.lg },
-  renew: { ...surfaces.card, gap: spacing.smLg, padding: spacing.mdLg },
+  noneAction: { alignSelf: "stretch", marginTop: spacing.sm },
+  purchase: { gap: spacing.md },
+  renew: { gap: spacing.smLg },
   renewNote: { textAlign: "center" },
   screen: { gap: spacing.lg },
 });

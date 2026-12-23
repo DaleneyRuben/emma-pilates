@@ -3,17 +3,15 @@ import { Button } from "../components/ui/button";
 
 /**
  * AW18 footer (follow-up 39 §3). A private draft, or a published Promotion
- * whose image is about to change, offers «Guardar borrador» and «Publicar»
- * (disabled until image, title, description, and both dates exist). A
- * published Promotion keeps «Guardar cambios» and «Dejar de publicar».
- * One solid button per view: «Publicar» or «Guardar cambios».
+ * whose image is about to change, offers «Guardar borrador» and «Publicar»,
+ * which says what is missing (345). A published Promotion keeps «Guardar
+ * cambios» and «Dejar de publicar». One solid button per view.
  */
 /** The footer button whose request is in flight spins (follow-up 93). */
 export type FooterAction = "draft" | "changes" | "publish" | "unpublish";
 
 export function PromotionPanelFooter({
   published,
-  publishable,
   pending,
   sending,
   editing,
@@ -24,7 +22,6 @@ export function PromotionPanelFooter({
   onDelete,
 }: {
   published: boolean;
-  publishable: boolean;
   pending: boolean;
   sending: FooterAction | null;
   /** An existing Promotion can also be deleted. */
@@ -38,10 +35,9 @@ export function PromotionPanelFooter({
   return (
     <SidePanelFooter>
       {published ? (
-        <div className="grid grid-cols-2 gap-2">
+        <>
           <Button
             type="submit"
-            size="lg"
             disabled={pending}
             busy={sending === "changes"}
             onClick={(event) => {
@@ -52,21 +48,19 @@ export function PromotionPanelFooter({
             Guardar cambios
           </Button>
           <Button
-            variant="destructive"
-            size="lg"
+            variant="secondary"
             disabled={pending}
             busy={sending === "unpublish"}
             onClick={onUnpublish}
           >
             Dejar de publicar
           </Button>
-        </div>
+        </>
       ) : (
-        <div className="grid grid-cols-2 gap-2">
+        <>
           <Button
             type="submit"
             variant="secondary"
-            size="lg"
             disabled={pending}
             busy={sending === "draft"}
             onClick={(event) => {
@@ -77,22 +71,16 @@ export function PromotionPanelFooter({
             Guardar borrador
           </Button>
           <Button
-            size="lg"
-            disabled={!publishable || pending}
+            disabled={pending}
             busy={sending === "publish"}
             onClick={onPublish}
           >
             Publicar
           </Button>
-        </div>
+        </>
       )}
       {editing ? (
-        <Button
-          variant="link"
-          className="self-center"
-          disabled={pending}
-          onClick={onDelete}
-        >
+        <Button variant="destructive" disabled={pending} onClick={onDelete}>
           Eliminar promoción
         </Button>
       ) : null}

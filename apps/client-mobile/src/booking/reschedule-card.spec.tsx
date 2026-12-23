@@ -76,6 +76,9 @@ describe("Client reschedule option card", () => {
               jsonResponse([{ id: "branch-centro", name: "Centro", address: "Calle 1" }]),
             [`/api/v1/sessions?branchId=branch-centro&from=${encodeURIComponent(from)}&until=${encodeURIComponent(until)}&limit=100`]:
               () => jsonResponse(alternatives),
+            "/api/v1/bookings/booking-soon/reschedule": () => {
+              throw new TypeError("Network request failed");
+            },
           }),
         )}
       />,
@@ -104,6 +107,19 @@ describe("Client reschedule option card", () => {
     const button = screen.getByRole("button", { name: /^Reformer Pilates \d/ });
     return { button, card: within(button), screen };
   }
+
+  // Owner, 2026-12-22: moving a class needs a connection, and says so when it is lost.
+  it("says to check the connection when the change never reaches the server", async () => {
+    const { button, screen } = await openReschedule();
+    await fireEvent.press(button);
+    await fireEvent.press(screen.getByRole("button", { name: "Confirmar cambio" }));
+
+    expect(
+      await screen.findByText(
+        "No pudimos reprogramar la reserva. Revisa tu conexión e inténtalo otra vez.",
+      ),
+    ).toBeOnTheScreen();
+  });
 
   // Tester iPad 2c: a class she already holds a booking for is no place to move to.
   it("leaves out the classes she is already booked into", async () => {
@@ -153,23 +169,23 @@ describe("Client reschedule option card", () => {
     const { button, card, screen } = await openReschedule();
 
     expect(screen.getByTestId("reschedule-options")).toHaveStyle({
-      backgroundColor: "#FFFBFB",
-      borderRadius: 20,
+      backgroundColor: "transparent",
+      borderRadius: 0,
     });
     expect(button).toHaveStyle({ minHeight: 64 });
     // Redesign C06: the class drawing, the hour first in Lora 18, the free places in words.
     expect(card.getByTestId("class-thumb")).toBeOnTheScreen();
     expect(card.getByText(/^\d\d:\d\d$/)).toHaveStyle({
-      fontFamily: "Lora_500Medium",
-      fontSize: 18,
+      fontFamily: "CrimsonPro_600SemiBold",
+      fontSize: 22,
     });
     expect(card.getByText("Reformer Pilates")).toHaveStyle({ fontSize: 14 });
     expect(card.getByText("Emma Vargas · 8 lugares")).toHaveStyle({
-      color: "#93615D",
-      fontSize: 13,
+      color: "#4A4A4A",
+      fontSize: 14,
     });
     // C06 (audit CD-19): an unselected mark is rosa 500.
-    expect(card.getByTestId("reschedule-radio")).toHaveStyle({ borderColor: "#B78380" });
+    expect(card.getByTestId("reschedule-radio")).toHaveStyle({ borderColor: "#C8A09D" });
   });
 
   // Redesign (lote 3): the chosen option is a filled rosa profundo row with a white mark.
@@ -185,8 +201,9 @@ describe("Client reschedule option card", () => {
     });
     expect(screen.getByRole("button", { name: /^Reformer Pilates \d/ })).toHaveStyle({
       backgroundColor: "#93615D",
+      borderRadius: 16,
     });
-    expect(screen.getByTestId("reschedule-radio")).toHaveStyle({ backgroundColor: "#FFFBFB" });
+    expect(screen.getByTestId("reschedule-radio")).toHaveStyle({ backgroundColor: "#FFFDFA" });
     // Round 2 (C06): no «Tu lugar de las … se libera» line above the button.
     expect(screen.queryByText(/se libera al confirmar$/)).toBeNull();
   });

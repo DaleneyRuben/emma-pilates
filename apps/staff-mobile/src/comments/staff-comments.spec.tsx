@@ -153,7 +153,11 @@ describe("Comentarios in the Staff app", () => {
     });
     expect(screen.getByTestId("comment-sent-at")).not.toHaveStyle({ textAlign: "right" });
     expect(screen.getByTestId("comment-sent-at")).not.toHaveProp("numberOfLines");
-    expect(screen.getByTestId("comment-fact-hairline")).toHaveStyle({ marginHorizontal: 16 });
+    expect(screen.getByTestId("comment-fact-hairline")).not.toHaveStyle({ marginHorizontal: 16 });
+    // 344u: the text and the facts share the line of the block over them.
+    for (const id of ["comment-text", "comment-facts"]) {
+      expect(screen.getByTestId(id)).toHaveStyle({ borderTopWidth: 0, marginTop: -10 });
+    }
     // E-F19: no «Ej.:» placeholder in «Qué cambiamos».
     expect(screen.getByLabelText("Qué cambiamos")).not.toHaveProp("placeholder");
     await fireEvent.press(screen.getByRole("tab", { name: "Revisado" }));
@@ -179,7 +183,7 @@ describe("Comentarios in the Staff app", () => {
 
     const sender = within(await screen.findByTestId("comment-sender"));
     expect(sender.queryByTestId("avatar-circle")).toBeNull();
-    expect(sender.getByText("AP")).toHaveStyle({ color: "#FFFBFB", fontSize: 12 });
+    expect(sender.getByText("AP")).toHaveStyle({ color: "#4A4A4A", fontSize: 12 });
     expect(sender.getByTestId("comment-type")).toHaveStyle({
       backgroundColor: "#93615D",
       borderRadius: 8,

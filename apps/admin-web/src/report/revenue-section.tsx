@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
-import { LoadingNotice, QueryFailure } from "../components/page/query-failure";
-import { StatTile } from "../components/ui/stat-tile";
+import { LoadingTiles } from "../components/page/loading-tiles";
+import { QueryFailure } from "../components/page/query-failure";
+import { StatTile, StatTiles } from "../components/ui/stat-tile";
 import { formatBolivianos } from "../lib/money";
 import { formatMonth } from "../lib/bolivia-time";
 import { revenueReportQueryOptions } from "./report-queries";
@@ -32,7 +33,7 @@ export function RevenueSection({
 
   return (
     <section aria-label="Ingreso devengado" className="flex flex-col gap-3">
-      <h2 className="tipo-titulo-seccion text-texto">
+      <h2 className="tipo-titulo-bloque text-texto">
         {`Ingreso devengado · ${formatMonth(month)}`}
       </h2>
       {revenue.isError ? (
@@ -44,26 +45,30 @@ export function RevenueSection({
           }}
         />
       ) : revenue.data === undefined ? (
-        <LoadingNotice>Cargando el ingreso devengado…</LoadingNotice>
+        <LoadingTiles count={3}>Cargando el ingreso devengado…</LoadingTiles>
       ) : (
         <>
-          <div className="grid gap-3 md:grid-cols-3">
+          <StatTiles className="grid-cols-1 gap-2.5">
             <StatTile
+              bigLabel
+              size="small"
               label="Caja"
               figure={formatBolivianos(revenue.data.cashCentavos)}
             />
             <StatTile
+              bigLabel
+              size="small"
               label="Devengado"
               figure={formatBolivianos(revenue.data.accruedCentavos)}
             />
             <StatTile
+              bigLabel
+              size="small"
               label="Diferido"
               figure={formatBolivianos(revenue.data.deferredCentavos)}
             />
-          </div>
-          {/* Follow-up 285: the studio-wide note sits in the white card,
-              never loose on the page 100 (rule 3). */}
-          <div className="flex flex-col gap-1 rounded-tarjeta bg-superficie px-[18px] py-3 text-texto shadow-tarjeta">
+          </StatTiles>
+          <div className="flex flex-col gap-0.5 rounded-tarjeta border border-borde bg-superficie px-[18px] py-3 text-texto">
             <p className="tipo-titulo-fila">
               {`Clases pendientes de dar hoy: ${countFormat.format(revenue.data.classesStillOwed)}`}
             </p>

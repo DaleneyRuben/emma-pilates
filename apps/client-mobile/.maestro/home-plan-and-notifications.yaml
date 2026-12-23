@@ -4,8 +4,8 @@
 appId: ${APP_ID}
 env:
   EMAIL: lucia@example.com
-  PROMOTION_1: "Nueva sala de Reformer en Urubó"
-  PROMOTION_2: "Clases de Barre los sábados"
+  PROMOTION_1: ${PROMOTION_1 || "Nueva sala de Reformer en Urubó"}
+  PROMOTION_2: ${PROMOTION_2 || "Clases de Barre los sábados"}
 ---
 - runFlow: subflows/login.yaml
 - extendedWaitUntil:

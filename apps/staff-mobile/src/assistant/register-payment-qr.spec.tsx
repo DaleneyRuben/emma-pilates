@@ -61,20 +61,23 @@ describe("Registrar pago by QR (S10)", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Fotografiar comprobante" }));
     await waitFor(() => expect(screen.getByText("Comprobante listo")).toBeOnTheScreen());
     expect(screen.queryByText("Todavía no se envió")).toBeNull();
+    // 344u (E-P05c): right under the QR's line, «Cambiar» at its end.
+    expect(screen.getByTestId("studio-qr-card")).toHaveStyle({ borderBottomWidth: 1 });
+    expect(screen.getByTestId("front-desk-change")).toHaveStyle({ paddingRight: 0 });
     expect(sent).not.toHaveBeenCalled();
 
     await fireEvent.press(screen.getByRole("button", { name: "Confirmar Bs 560 por QR" }));
     await waitFor(() => expect(screen.getByText("Comprobante enviado")).toBeOnTheScreen());
     // Board E-P07: the check on a 56 pt rosa 100 disc inside the white resultado card.
     expect(screen.getByTestId("payment-done-result")).toHaveStyle({
-      backgroundColor: "#FFFBFB",
-      borderRadius: 20,
+      backgroundColor: "transparent",
+      borderRadius: 0,
     });
     expect(
       within(screen.getByTestId("payment-done-result")).getByTestId("state-screen-disc", {
         includeHiddenElements: true,
       }),
-    ).toHaveStyle({ backgroundColor: "#F9E7DF", height: 56, width: 56 });
+    ).toHaveStyle({ backgroundColor: "#EFE1DD", height: 56, width: 56 });
     expect(sent).toHaveBeenCalledWith(
       expect.objectContaining({
         planId: "plan-8",

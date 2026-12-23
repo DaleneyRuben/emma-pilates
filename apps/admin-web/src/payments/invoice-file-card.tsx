@@ -3,11 +3,13 @@ import type {
   StaffInvoiceDto,
   StaffInvoiceFileDto,
 } from "@pilates/api-contracts";
-import { Download, FileText } from "lucide-react";
+import { Download, FileText, Upload } from "../components/ui/icons";
 import { useState } from "react";
-import { WarningRow } from "../auth/auth-notices";
 import { Button, buttonVariants } from "../components/ui/button";
 import { ConfirmDialog } from "../components/ui/confirm-dialog";
+import { IconDisc } from "../components/ui/icon-disc";
+import { InlineError } from "../components/ui/inline-error";
+import { TextLink } from "../components/ui/text-link";
 import { invoiceFileUrl, useRemoveInvoice } from "./invoice-queries";
 
 const sizeFormat = new Intl.NumberFormat("es-BO", {
@@ -38,54 +40,62 @@ export function InvoiceFileCard({
   const firstName = invoice.clientName.split(" ")[0];
 
   return (
-    <section className="flex flex-col gap-3">
-      <div className="flex items-center gap-3 rounded-tarjeta bg-superficie shadow-tarjeta px-3.5 py-3">
-        <span className="flex size-11 flex-none items-center justify-center rounded-control bg-superficie text-texto">
-          <FileText size={22} strokeWidth={1.5} aria-hidden="true" />
-        </span>
-        <span className="flex min-w-0 flex-col">
-          <span className="truncate tipo-titulo-fila text-texto">
-            {file.fileName}
+    <>
+      <section
+        aria-label="Archivo de la factura"
+        className="flex flex-col gap-2.5 rounded-tarjeta border border-borde bg-superficie p-3.5 text-texto"
+      >
+        <div className="flex items-center gap-3">
+          <IconDisc className="size-11">
+            <FileText size={22} aria-hidden="true" />
+          </IconDisc>
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="tipo-compacto-500 break-words">
+              {file.fileName}
+            </span>
+            <span className="tipo-secundario">
+              {`${kindOf(file.mediaType)} · ${sizeOf(file.byteSize)} · subida por ${file.uploadedByName} · ${formatDateTime(file.uploadedAt)}`}
+            </span>
           </span>
-          <span className="tipo-secundario text-texto">
-            {`${kindOf(file.mediaType)} · ${sizeOf(file.byteSize)} · subida por ${file.uploadedByName} · ${formatDateTime(file.uploadedAt)}`}
-          </span>
-        </span>
-      </div>
-      <div className="flex flex-wrap items-center gap-2">
-        <a
-          href={invoiceFileUrl(invoice.paymentId)}
-          download={file.fileName}
-          aria-label="Descargar factura"
-          className={buttonVariants({ variant: "secondary", size: "sm" })}
-        >
-          <Download size={16} strokeWidth={1.8} aria-hidden="true" />
-          Descargar
-        </a>
-        <span className="flex-1" />
-        {onReplace === undefined ? null : (
-          <Button variant="ghost" size="sm" onClick={onReplace}>
-            Reemplazar
-          </Button>
-        )}
-        {/* Owner, 2026-11-05: a voided sale's invoice stays with the Client. */}
-        {invoice.voided ? null : (
-          <Button variant="ghost" size="sm" onClick={() => setAsking(true)}>
-            Quitar factura
-          </Button>
-        )}
-      </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <a
+            href={invoiceFileUrl(invoice.paymentId)}
+            download={file.fileName}
+            aria-label="Descargar factura"
+            className={buttonVariants({ variant: "secondary", size: "sm" })}
+          >
+            <Download aria-hidden="true" />
+            Descargar
+          </a>
+          {onReplace === undefined ? null : (
+            <Button variant="secondary" size="sm" onClick={onReplace}>
+              <Upload aria-hidden="true" />
+              Reemplazar
+            </Button>
+          )}
+          {/* Owner, 2026-11-05: a voided sale's invoice stays with the Client. */}
+          {invoice.voided ? null : (
+            <TextLink
+              danger
+              className="max-md:basis-full"
+              onClick={() => setAsking(true)}
+            >
+              Quitar factura
+            </TextLink>
+          )}
+        </div>
+      </section>
       {remove.isError ? (
-        <WarningRow>
+        <InlineError>
           No pudimos quitar la factura. Inténtalo de nuevo.
-        </WarningRow>
+        </InlineError>
       ) : null}
       <ConfirmDialog
         open={asking}
         onOpenChange={setAsking}
         title="¿Quitar la factura?"
         confirmLabel="Quitar factura"
-        cancelLabel="Cancelar"
         busy={remove.isPending}
         onConfirm={() =>
           remove.mutate(undefined, { onSettled: () => setAsking(false) })
@@ -95,6 +105,6 @@ export function InvoiceFileCard({
           {`${firstName} dejará de verla en Mis facturas y el pago vuelve a quedar por emitir. Queda registrado quién la quitó.`}
         </p>
       </ConfirmDialog>
-    </section>
+    </>
   );
 }

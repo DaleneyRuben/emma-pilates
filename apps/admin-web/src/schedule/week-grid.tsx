@@ -1,26 +1,25 @@
 import type { AdministratorSessionAvailabilityDto } from "@pilates/api-contracts";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, ChevronUp } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { TextLink } from "../components/ui/text-link";
-import { addDays, formatDayTab } from "../lib/bolivia-time";
+import { Button } from "../components/ui/button";
+import { addDays, boliviaParts, formatDayTab } from "../lib/bolivia-time";
 import { cn } from "../lib/cn";
 import type { SessionStart } from "./session-create-form";
-import { SessionBlock } from "./session-block";
+import { cancellationOf } from "./session-cancellation";
+import { GridBlock } from "./grid-block";
 import { EmptySlot } from "./empty-slot";
 import { hasFolds, weekAxis, weekSegments } from "./week-folds";
 import { dayItems, hourLabel, sessionSpan } from "./week-slots";
 
 type Session = AdministratorSessionAvailabilityDto;
 
-// W2 (verification 2026-11-20): a class is two lines (type; trainer and
-// places), so an hour needs less height than FIX-084's four.
-const hourHeight = 64;
-// FIX-091 (W2, Horario B): a cancelled class is one thin line at its start.
-const cancelledLineHeight = 22;
-const minimumBlockHeight = 52;
+const hourHeight = 90;
+/** The air between a block and the lines around it. */
+const inset = 3;
+// A class of 45 minutes or more always has room for its three lines.
+const minimumBlockHeight = (minutes: number) => (minutes >= 45 ? 64 : 40);
 
-const hourLines = (color: string) =>
-  `repeating-linear-gradient(to bottom, transparent 0, transparent ${hourHeight - 1}px, var(${color}) ${hourHeight - 1}px, var(${color}) ${hourHeight}px)`;
+const columnsClass = "grid grid-cols-[52px_repeat(7,minmax(0,1fr))]";
 
 /** The hours the grid spans: 06:00–22:00, widened to fit every Session. */
 function hourRange(sessions: readonly Session[]) {
@@ -34,18 +33,53 @@ function hourRange(sessions: readonly Session[]) {
   return { first, last };
 }
 
-// AW02 desktop: seven day columns on a shared Bolivia time axis. A Branch
-// has one studio room, so each column is a single stack of blocks.
+const classCount = (count: number) =>
+  count === 0 ? "Sin clases" : count === 1 ? "1 clase" : `${count} clases`;
+
+function DayHeader({
+  day,
+  today,
+  count,
+}: {
+  day: string;
+  today: boolean;
+  count: number;
+}) {
+  const tab = formatDayTab(day);
+  return (
+    <span
+      role="columnheader"
+      className="flex flex-col items-center gap-0.5 py-2.5 text-texto"
+    >
+      <span className="tipo-columna">{tab.weekday}</span>
+      <span
+        className={cn(
+          "flex h-[34px] min-w-[34px] items-center justify-center rounded-full tipo-titulo-bloque tabular",
+          today && "bg-primario text-sobre-primario",
+        )}
+      >
+        {tab.day}
+      </span>
+      <span className="tipo-pastilla">{today ? "Hoy" : classCount(count)}</span>
+    </span>
+  );
+}
+
+// AW02 desktop: seven day columns on a shared Bolivia time axis, in one
+// card. A Branch has one studio room, so each column is a single stack.
 export function WeekGrid({
   monday,
   today,
   sessions,
+  selectedId,
   onOpen,
   onCreate,
 }: {
   monday: string;
   today: string;
   sessions: readonly Session[];
+  /** The class open beside the grid. */
+  selectedId?: string;
   onOpen: (session: Session) => void;
   onCreate: (start: SessionStart) => void;
 }) {
@@ -72,59 +106,56 @@ export function WeekGrid({
     (folded ? firstStrip : foldAgain).current?.focus();
   }, [folded]);
   const segments = weekSegments(hours, sessions, folded);
+  const firstFold = segments.findIndex((segment) => segment.kind === "fold");
   const axis = weekAxis(segments, hourHeight);
   const { height } = axis;
+  // Where the open week folds again: at the first stretch it would fold.
+  const foldStart = weekSegments(hours, sessions, true).find(
+    (segment) => segment.kind === "fold",
+  )?.from;
+  const standing = sessions.filter(
+    (session) => cancellationOf(session) === null,
+  );
+  const lines = [
+    ...axis.openHours.map((hour) => axis.top(hour * 60)),
+    ...segments.flatMap((segment, index) =>
+      segment.kind === "fold" ? [axis.starts[index] ?? 0] : [],
+    ),
+  ].filter((top) => top > 0);
 
   return (
-    <div role="table" aria-label="Semana" className="flex flex-col gap-2">
-      <div
-        role="row"
-        className="grid grid-cols-[44px_repeat(7,minmax(0,1fr))] gap-1.5 lg:grid-cols-7 xl:grid-cols-[64px_repeat(7,minmax(0,1fr))]"
-      >
-        <span aria-hidden="true" className="lg:hidden xl:block" />
-        {days.map((day) => {
-          const tab = formatDayTab(day);
-          return (
-            <span
-              key={day}
-              role="columnheader"
-              className={cn(
-                // Rosa Emma (RW-horario): a white pill per day; today's is
-                // solid Rosa profundo with «· HOY», its column only soft 50.
-                "flex items-baseline justify-center gap-1.5 rounded-panel bg-superficie px-1.5 py-[9px] tipo-etiqueta text-texto",
-                day === today && "bg-primario text-sobre-primario",
-              )}
-            >
-              {tab.weekday}
-              <span className="tipo-titulo-fila tabular">{tab.day}</span>
-              {day === today ? <span>· hoy</span> : null}
-            </span>
-          );
-        })}
+    <div
+      role="table"
+      aria-label="Semana"
+      className="overflow-hidden rounded-tarjeta border border-borde bg-superficie px-2.5 pb-2.5"
+    >
+      <div role="row" className={cn(columnsClass, "border-b border-borde")}>
+        <span aria-hidden="true" />
+        {days.map((day) => (
+          <DayHeader
+            key={day}
+            day={day}
+            today={day === today}
+            count={
+              standing.filter(
+                (session) => boliviaParts(session.startsAt).date === day,
+              ).length
+            }
+          />
+        ))}
       </div>
-      <div
-        role="row"
-        className="relative grid grid-cols-[44px_repeat(7,minmax(0,1fr))] gap-1.5 lg:grid-cols-7 xl:grid-cols-[64px_repeat(7,minmax(0,1fr))]"
-        style={{ backgroundImage: hourLines("--color-borde") }}
-      >
-        <div
-          aria-hidden="true"
-          className="relative lg:hidden xl:block"
-          style={{ height }}
-        >
-          {axis.openHours.map((hour) => {
-            const top = axis.top(hour * 60);
-            return top === 0 ? null : (
-              <span
-                key={hour}
-                data-hour-label=""
-                className="absolute left-0 -translate-y-1/2 tipo-destacado text-texto tabular"
-                style={{ top }}
-              >
-                {hourLabel(hour)}
-              </span>
-            );
-          })}
+      <div role="row" className={cn(columnsClass, "relative")}>
+        <div aria-hidden="true" className="relative" style={{ height }}>
+          {axis.openHours.map((hour) => (
+            <span
+              key={hour}
+              data-hour-label=""
+              className="absolute right-2 tipo-secundario text-texto tabular"
+              style={{ top: axis.top(hour * 60) + 4 }}
+            >
+              {hourLabel(hour)}
+            </span>
+          ))}
         </div>
         {segments.map((segment, index) =>
           segment.kind === "fold" ? (
@@ -134,48 +165,66 @@ export function WeekGrid({
             <div
               key={`fold-${segment.from}`}
               role="cell"
-              className="absolute right-0 left-[50px] z-10 lg:left-0 xl:left-[70px]"
-              style={{
-                top: (axis.starts[index] ?? 0) + 2,
-                height: hourHeight - 4,
-              }}
+              className="absolute right-0 left-[52px] z-10 h-11"
+              style={{ top: axis.starts[index] ?? 0 }}
             >
               <button
-                ref={
-                  segments.findIndex((each) => each.kind === "fold") === index
-                    ? firstStrip
-                    : undefined
-                }
+                ref={firstFold === index ? firstStrip : undefined}
                 type="button"
                 aria-expanded={false}
                 onClick={() => toggle(false)}
-                className="flex size-full items-center justify-center gap-1 rounded-panel border border-dashed border-borde-fuerte bg-superficie px-3 tipo-compacto text-texto hover:bg-superficie-hundida focus-visible:shadow-foco"
+                className="flex size-full items-center justify-center gap-2 border-y border-dashed border-borde-fuerte bg-superficie-hundida px-3 text-texto focus-visible:shadow-foco"
               >
-                <span className="tipo-compacto-600">
+                <ChevronDown size={16} strokeWidth={1.7} aria-hidden="true" />
+                <span className="tipo-compacto-500">
                   {`Ver de ${hourLabel(segment.from)} a ${hourLabel(segment.to)}`}
+                </span>{" "}
+                <span className="tipo-secundario">
+                  · sin clases esta semana
                 </span>
-                <span>{" · sin clases esta semana"}</span>
-                <ChevronDown size={18} strokeWidth={1.6} aria-hidden="true" />
               </button>
             </div>
           ) : null,
         )}
+        {!folded && foldStart !== undefined && hasFolds(hours, sessions) ? (
+          // RW-horario-desplegado: the open week folds again.
+          <div
+            role="cell"
+            className="absolute right-2 z-30"
+            style={{ top: axis.top(foldStart * 60) + 8 }}
+          >
+            <Button
+              ref={foldAgain}
+              variant="neutral"
+              size="sm"
+              className="h-9 px-3 tipo-pastilla [&_svg]:size-3.5"
+              onClick={() => toggle(true)}
+            >
+              <ChevronUp aria-hidden="true" />
+              Plegar las horas sin clases
+            </Button>
+          </div>
+        ) : null}
         {days.map((day) => (
           <div
             key={day}
             role="cell"
             className={cn(
-              "relative",
-              day === today && "rounded-panel bg-superficie-hundida",
+              "relative border-l border-suave",
+              !standing.some(
+                (session) => boliviaParts(session.startsAt).date === day,
+              ) && "bg-suave/35",
             )}
-            style={{
-              height,
-              // Today's soft column covers the row's lines: it draws its own.
-              ...(day === today
-                ? { backgroundImage: hourLines("--color-borde") }
-                : {}),
-            }}
+            style={{ height }}
           >
+            {lines.map((top) => (
+              <span
+                key={top}
+                aria-hidden="true"
+                className="absolute inset-x-0 h-px bg-suave"
+                style={{ top }}
+              />
+            ))}
             {dayItems(day, axis.openHours, sessions).map((item) => {
               if (item.kind === "slot") {
                 return (
@@ -185,59 +234,39 @@ export function WeekGrid({
                     hour={item.hour}
                     onCreate={onCreate}
                     style={{
-                      top: axis.top(item.hour * 60) + 1,
-                      height: hourHeight - 2,
+                      top: axis.top(item.hour * 60) + inset,
+                      height: hourHeight - inset * 2,
                     }}
                   />
                 );
               }
-              const { session } = item;
-              const top = axis.top(item.minutes) + 1;
-              if ((session.cancellation ?? null) !== null) {
-                return (
-                  <SessionBlock
-                    key={session.id}
-                    session={session}
-                    onOpen={onOpen}
-                    className="absolute inset-x-1 z-20"
-                    style={{ top, height: cancelledLineHeight }}
-                  />
-                );
-              }
-              const minutes =
-                (new Date(session.endsAt).getTime() -
-                  new Date(session.startsAt).getTime()) /
-                60_000;
+              const { start, end } = sessionSpan(item.session);
               return (
-                <SessionBlock
-                  key={session.id}
-                  session={session}
+                <GridBlock
+                  key={item.session.id}
+                  session={item.session}
+                  selected={item.session.id === selectedId}
                   onOpen={onOpen}
-                  className="absolute inset-x-1 z-20"
-                  style={{
-                    top,
-                    // Room for both lines even when the type wraps (W2).
-                    height: Math.max(
-                      (minutes / 60) * hourHeight - 2,
-                      minimumBlockHeight,
-                    ),
-                  }}
+                  top={axis.top(item.minutes) + inset}
+                  height={Math.max(
+                    ((end - start) / 60) * hourHeight - inset * 2,
+                    minimumBlockHeight(end - start),
+                  )}
                 />
               );
             })}
           </div>
         ))}
+        {sessions.length === 0 ? (
+          <p
+            role="cell"
+            className="pointer-events-none absolute right-0 left-[52px] z-20 mx-auto w-fit rounded-full border border-borde bg-superficie px-5 py-3 tipo-compacto-500 text-texto"
+            style={{ top: hourHeight + 22 }}
+          >
+            No hay clases programadas esta semana.
+          </p>
+        ) : null}
       </div>
-      {!folded && hasFolds(hours, sessions) ? (
-        // RW-horario-desplegado: the open week folds again.
-        <TextLink
-          ref={foldAgain}
-          className="self-center"
-          onClick={() => toggle(true)}
-        >
-          Plegar las horas sin clases
-        </TextLink>
-      ) : null}
     </div>
   );
 }

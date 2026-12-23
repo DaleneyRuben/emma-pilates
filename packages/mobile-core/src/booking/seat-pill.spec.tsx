@@ -9,8 +9,8 @@ describe("SeatPill", () => {
     const screen = await render(<SeatPill>3 cupos</SeatPill>);
 
     expect(screen.getByTestId("seat-pill")).toHaveStyle({
-      color: "#93615D",
-      fontFamily: "WorkSans_700Bold",
+      color: "#4A4A4A",
+      fontFamily: "FiraSans_600SemiBold",
       fontSize: 12,
     });
   });
@@ -18,7 +18,7 @@ describe("SeatPill", () => {
   it("says a full class the same way", async () => {
     const screen = await render(<SeatPill full>Completa</SeatPill>);
 
-    expect(screen.getByText("Completa")).toHaveStyle({ color: "#93615D", fontSize: 12 });
+    expect(screen.getByText("Completa")).toHaveStyle({ color: "#4A4A4A", fontSize: 12 });
     expect(screen.getByTestId("seat-pill")).not.toHaveStyle({ borderRadius: 999 });
   });
 

@@ -10,6 +10,7 @@ import {
   colors,
   FormField,
   InlineError,
+  joinedCard,
   LoadingState,
   PersonAvatar,
   PrimaryButton,
@@ -81,7 +82,7 @@ function Triage({ children, comment }: { children: ReactNode; comment: AdminFeed
   return (
     <ClippedFormScrollView>
       {children}
-      <View style={styles.card}>
+      <View style={styles.status} testID="comment-status">
         <Text variant="etiqueta">Estado</Text>
         <SegmentedTabs
           onSelect={(next) => {
@@ -172,11 +173,11 @@ export function CommentScreen({
             </Text>
           </View>
         </View>
-        <View style={styles.card}>
+        <View style={[styles.card, joinedCard()]} testID="comment-text">
           <Text variant="cuerpo">{row.text}</Text>
         </View>
         {/* Audit SE-22 (E-F19): each fact's label stands over its value. */}
-        <View style={styles.facts}>
+        <View style={styles.facts} testID="comment-facts">
           <View style={styles.fact}>
             <Text variant="cuerpo">App</Text>
             <Text variant="titulo-fila">{appLine(row)}</Text>
@@ -195,18 +196,18 @@ export function CommentScreen({
 }
 
 const styles = StyleSheet.create({
-  card: { ...surfaces.card, gap: spacing.smd, padding: spacing.lg },
+  card: { ...surfaces.card, paddingVertical: spacing.mdLg },
   fact: {
     flexDirection: "column",
     gap: spacing.xxs,
-    paddingHorizontal: spacing.lg,
     paddingVertical: spacing.md,
   },
-  facts: { ...surfaces.card, overflow: "hidden" },
-  hairline: { backgroundColor: colors.hairline, height: 1, marginHorizontal: spacing.lg },
+  facts: { ...surfaces.card, ...joinedCard(), overflow: "hidden" },
+  hairline: { backgroundColor: colors.hairline, height: 1 },
   screen: { paddingHorizontal: spacing.lg },
   sender: { alignItems: "center", flexDirection: "row", gap: spacing.md },
   senderText: { flex: 1, gap: 2 },
+  status: { ...surfaces.controls, gap: spacing.smd },
   type: {
     backgroundColor: colors.primary,
     borderRadius: radii.control,

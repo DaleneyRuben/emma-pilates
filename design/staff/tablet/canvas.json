@@ -92,7 +92,7 @@
    "y": 2194,
    "w": 834,
    "h": 1194,
-   "title": "D09T · Revisar congelamiento · pedido"
+   "title": "D09T · Revisar pausa · pedido"
   },
   "E-S05T-cerrar-caja.dc.html": {
    "x": 6398,
@@ -246,7 +246,7 @@
    "y": 4088,
    "w": 834,
    "h": 1194,
-   "title": "D07T · Congelamientos · con un pedido, el de Valeria al lado"
+   "title": "D07T · Pausas · con un pedido, el de Valeria al lado"
   },
   "E-D12aT-cancelar-una-clase.dc.html": {
    "x": 14624,
@@ -876,14 +876,14 @@
    "y": 9304,
    "w": 834,
    "h": 1194,
-   "title": "D09bT · Revisar congelamiento · ya fue aprobado"
+   "title": "D09bT · Revisar pausa · ya fue aprobada"
   },
   "E-D09b4T-congelamiento-rechazado.dc.html": {
    "x": 0,
    "y": 10578,
    "w": 834,
    "h": 1194,
-   "title": "D09b4T · Revisar congelamiento · ya fue rechazado"
+   "title": "D09b4T · Revisar pausa · ya fue rechazada"
   },
   "E-D36fT-qr-guardado-en-fotos.dc.html": {
    "x": 914,

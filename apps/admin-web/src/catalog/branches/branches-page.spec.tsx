@@ -16,7 +16,7 @@ import {
 import { renderAdmin } from "../../test/render-admin";
 import { signedInHandlers } from "../../test/session-handlers";
 import { useNarrowViewport } from "../../test/viewport";
-import { expectBrandedLoading } from "../../test/branded-loading";
+import { expectLoadingArea } from "../../test/loading-area";
 
 const antigua = {
   id: "0b6f6f2e-1d38-5a52-9d44-7a0cf0a1c009",
@@ -51,7 +51,7 @@ describe("AW19 Sucursales on a desktop browser", () => {
     renderAdmin("/ajustes/sucursales");
     await heading();
 
-    expectBrandedLoading("Cargando sucursales…");
+    expectLoadingArea("Cargando sucursales…");
     const row = (await screen.findByRole("cell", { name: "Equipetrol" }))
       .parentElement as HTMLElement;
     expect(
@@ -269,7 +269,7 @@ describe("AW19 Sucursales on a narrow browser", () => {
   it("opens the Branch form as a full-screen sheet", async () => {
     server.use(branchTable(() => jsonResponse(page([centro]))));
     const { user } = renderAdmin("/ajustes/sucursales");
-    await screen.findByRole("cell", { name: "Centro" });
+    await screen.findByText("Centro");
 
     await user.click(screen.getByRole("button", { name: "Nueva sucursal" }));
     expect(
@@ -283,7 +283,7 @@ describe("AW19 Sucursales on a narrow browser", () => {
       http.post(apiUrl(branchesPath), () => HttpResponse.error()),
     );
     const { user } = renderAdmin("/ajustes/sucursales");
-    await screen.findByRole("cell", { name: "Centro" });
+    await screen.findByText("Centro");
     await user.click(screen.getByRole("button", { name: "Nueva sucursal" }));
     const panel = await screen.findByRole("dialog", { name: "Nueva sucursal" });
 

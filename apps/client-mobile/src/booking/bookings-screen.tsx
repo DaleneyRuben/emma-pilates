@@ -22,6 +22,8 @@ import {
   SegmentedTabs,
   StateScreen,
   spacing,
+  useConnectionLost,
+  useLoadFailed,
   useMountedAt,
   usePullToRefresh,
   useRefetchOnFocus,
@@ -40,6 +42,8 @@ import { useRef, useState } from "react";
 import { ScrollView, StyleSheet } from "react-native";
 
 import { useClientFetcher } from "../client-fetcher";
+import { useRetryCachedHome } from "../home/retry-cached-home";
+import { actionFailure } from "./action-failure";
 import { bookingRejectionMessage, problemCode } from "./booking-rejection-copy";
 import { BookingRow, CancelBookingFacts } from "./booking-card";
 import { BookingsLoading } from "./booking-loading";
@@ -111,6 +115,10 @@ export function BookingsScreen({
   const queryKeys = [getListUpcomingBookingsQueryKey(), getGetCurrentClientSubscriptionQueryKey()];
   useRefetchOnFocus(queryKeys);
   const refreshControl = usePullToRefresh(queryKeys);
+  const connectionLost = useConnectionLost();
+  const loadFailed = useLoadFailed(upcoming);
+  // Without the error there is no «Reintentar»: ask again until the server answers.
+  useRetryCachedHome(connectionLost && !loadFailed, queryKeys);
 
   const refresh = () =>
     Promise.all([
@@ -159,8 +167,8 @@ export function BookingsScreen({
             "No pudimos cancelar la reserva. Inténtalo de nuevo.",
         );
       }
-    } catch {
-      setFailure("No pudimos cancelar la reserva. Inténtalo de nuevo.");
+    } catch (error) {
+      setFailure(actionFailure("No pudimos cancelar la reserva.", error));
     } finally {
       cancelStarted.current = false;
       setCancelInFlight(false);
@@ -183,8 +191,8 @@ export function BookingsScreen({
       } else {
         setFailure("No pudimos sacarte de la lista de espera. Inténtalo de nuevo.");
       }
-    } catch {
-      setFailure("No pudimos sacarte de la lista de espera. Inténtalo de nuevo.");
+    } catch (error) {
+      setFailure(actionFailure("No pudimos sacarte de la lista de espera.", error));
     } finally {
       await refresh();
     }
@@ -230,10 +238,10 @@ export function BookingsScreen({
   const later = laterInDateOrder(items, next);
   // On a tablet the lists stand inside the columns' own scroll, which reaches the foot.
   const ListScroll = wide ? ScrollView : FootScrollView;
-  const upcomingView = upcoming.isPending ? (
-    <BookingsLoading />
-  ) : upcoming.isError || upcoming.data.status !== 200 ? (
+  const upcomingView = loadFailed ? (
     <QueryFailure label="No pudimos cargar tus reservas." onRetry={() => void upcoming.refetch()} />
+  ) : upcoming.isPending ? (
+    <BookingsLoading />
   ) : items.length === 0 ? (
     <ListScroll contentContainerStyle={styles.empty} refreshControl={refreshControl}>
       {/* Audit (C05e): the board's side drawing, not a small icon. */}

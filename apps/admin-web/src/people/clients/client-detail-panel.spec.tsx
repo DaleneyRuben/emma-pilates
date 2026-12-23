@@ -1,3 +1,4 @@
+import { findListRow } from "../../test/compact-card";
 import type { AdminClientDetailDto } from "@pilates/api-contracts";
 import { screen, within } from "@testing-library/react";
 import { delay, http } from "msw";
@@ -23,7 +24,7 @@ import {
 import { renderAdmin } from "../../test/render-admin";
 import { signedInHandlers } from "../../test/session-handlers";
 import { useNarrowViewport } from "../../test/viewport";
-import { expectBrandedLoading } from "../../test/branded-loading";
+import { expectLoadingArea } from "../../test/loading-area";
 
 const detailReads: string[] = [];
 const handlers = (respond: () => Response) => [
@@ -34,14 +35,14 @@ const handlers = (respond: () => Response) => [
   }),
 ];
 
-const openLucia = async () => {
+const openLucia = async (role: "region" | "dialog" = "region") => {
   const rendered = renderAdmin("/clientas");
   await rendered.user.click(
     await screen.findByRole("button", { name: "Lucía Fernández" }),
   );
   return {
     ...rendered,
-    panel: await screen.findByRole("dialog", { name: "Lucía Fernández" }),
+    panel: await screen.findByRole(role, { name: "Lucía Fernández" }),
   };
 };
 
@@ -59,17 +60,20 @@ describe("AW22 Detalle de cliente on a desktop browser", () => {
 
   it("FIX-041 heads the file with her photo", async () => {
     server.use(
+      http.get(apiUrl(clientsPath), () =>
+        jsonResponse(clientPage([{ ...lucia, photo: herPhoto }])),
+      ),
       ...handlers(() => jsonResponse({ ...luciaDetail, photo: herPhoto })),
     );
     const { panel } = await openLucia();
-    await within(panel).findByText("Clienta desde vie 12 abr");
+    await within(panel).findByText(/^Clienta desde/);
     expectClientPhoto(panel, "Lucía Fernández");
   });
 
   it("FIX-041 heads the file with her initials when she has no photo", async () => {
     server.use(...handlers(() => jsonResponse(luciaDetail)));
     const { panel } = await openLucia();
-    await within(panel).findByText("Clienta desde vie 12 abr");
+    await within(panel).findByText(/^Clienta desde/);
     expectClientInitials(panel, "Lucía Fernández", "LF");
   });
 
@@ -77,21 +81,21 @@ describe("AW22 Detalle de cliente on a desktop browser", () => {
     server.use(...handlers(() => jsonResponse(luciaDetail)));
     const { panel } = await openLucia();
 
-    expect(panel).toHaveAttribute("data-presentation", "side-panel");
+    expect(panel).toHaveAttribute("data-presentation", "detail-column");
     expect(
       within(panel).getByRole("heading", { name: "Lucía Fernández" }),
     ).toHaveFocus();
     expect(
-      await within(panel).findByText("Clienta desde vie 12 abr"),
+      await within(panel).findByText(/^Clienta desde/),
     ).toBeInTheDocument();
     expect(within(panel).getByText("lucia@example.com")).toBeInTheDocument();
     expect(within(panel).getByText("🇧🇴 +591 70011001")).toBeInTheDocument();
     expect(within(panel).getByText("Paquete de 8 clases")).toBeInTheDocument();
-    expect(within(panel).getByText("Activa")).toBeInTheDocument();
+    expect(within(panel).getByText("Por vencer")).toBeInTheDocument();
     expect(
-      within(panel).getByText("mar 1 sept – mié 30 sept"),
+      within(panel).getByText("Vigencia mar 1 sept – mié 30 sept"),
     ).toBeInTheDocument();
-    expect(within(panel).getByText("5 de 8")).toBeInTheDocument();
+    expect(within(panel).getByRole("img", { name: "5 de 8" })).toBeVisible();
     expect(within(panel).queryByText("Crédito")).not.toBeInTheDocument();
     expect(within(panel).queryByText("Bs 1.050,00")).not.toBeInTheDocument();
     expect(
@@ -138,7 +142,7 @@ describe("AW22 Detalle de cliente on a desktop browser", () => {
     );
     const { panel } = await openLucia();
 
-    expectBrandedLoading("Cargando la ficha…", within(panel));
+    expectLoadingArea("Cargando la ficha…", within(panel));
   });
 
   it("collapses the Plan to the last expiry when none is active", async () => {
@@ -195,7 +199,7 @@ describe("AW22 Detalle de cliente on a desktop browser", () => {
     const { panel } = await openLucia();
 
     expect(
-      await within(panel).findByText("Cuenta desactivada"),
+      await within(panel).findByText("Cuenta desactivada."),
     ).toBeInTheDocument();
     expect(
       within(panel).queryByRole("button", { name: "Cerrar cuenta" }),
@@ -214,10 +218,10 @@ describe("AW22 Detalle de cliente on a desktop browser", () => {
     const { panel } = await openLucia();
 
     expect(
-      await within(panel).findByText("Cuenta desactivada"),
+      await within(panel).findByText("Cuenta desactivada."),
     ).toBeInTheDocument();
     expect(
-      within(panel).queryByRole("list", { name: "Acciones" }),
+      within(panel).queryByRole("region", { name: "Acciones" }),
     ).not.toBeInTheDocument();
   });
 
@@ -231,7 +235,7 @@ describe("AW22 Detalle de cliente on a desktop browser", () => {
     await user.click(within(panel).getByRole("button", { name: "Cerrar" }));
     server.use(...handlers(() => problemResponse(500, "unexpected_error")));
     await user.click(screen.getByRole("button", { name: "Lucía Fernández" }));
-    const again = await screen.findByRole("dialog", {
+    const again = await screen.findByRole("region", {
       name: "Lucía Fernández",
     });
     expect(
@@ -247,6 +251,60 @@ describe("AW22 Detalle de cliente on a desktop browser", () => {
   });
 });
 
+// 345 (P1): on a wide window the file is a column, not a dialog.
+describe("the file beside the list", () => {
+  useMockServer();
+  beforeEach(() =>
+    server.use(
+      ...signedInHandlers(),
+      acquisitionHandler(),
+      ...handlers(() => jsonResponse(luciaDetail)),
+    ),
+  );
+
+  it("turns the table into rows, fills hers, and keeps the list usable", async () => {
+    await openLucia();
+
+    expect(screen.queryByRole("columnheader")).not.toBeInTheDocument();
+    expect(await findListRow("Lucía Fernández")).toHaveAttribute(
+      "aria-current",
+      "true",
+    );
+    expect(screen.getByRole("searchbox")).toBeEnabled();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it.each(["Esc", "×"])(
+    "closes with %s and goes back to her row",
+    async (how) => {
+      const { panel, user } = await openLucia();
+      await within(panel).findByText("LUCIA25");
+
+      if (how === "Esc") await user.keyboard("{Escape}");
+      else
+        await user.click(within(panel).getByRole("button", { name: "Cerrar" }));
+
+      expect(panel).not.toBeInTheDocument();
+      expect(screen.getAllByRole("columnheader").length).toBeGreaterThan(0);
+      expect(
+        screen.getByRole("button", { name: "Lucía Fernández" }),
+      ).toHaveFocus();
+    },
+  );
+
+  it("stays open when Esc closes a dialog opened from it", async () => {
+    const { panel, user } = await openLucia();
+    await user.click(
+      await within(panel).findByRole("button", { name: "Cerrar cuenta" }),
+    );
+    await screen.findByRole("alertdialog");
+    await user.keyboard("{Escape}");
+
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+    expect(panel).toBeInTheDocument();
+  });
+});
+
 describe("AW22 Detalle de cliente on a narrow browser", () => {
   useMockServer();
   useNarrowViewport();
@@ -254,9 +312,11 @@ describe("AW22 Detalle de cliente on a narrow browser", () => {
 
   it("fills the screen with the same summary", async () => {
     server.use(...handlers(() => jsonResponse(luciaDetail)));
-    const { panel } = await openLucia();
+    const { panel } = await openLucia("dialog");
 
     expect(panel).toHaveAttribute("data-presentation", "full-screen");
-    expect(await within(panel).findByText("5 de 8")).toBeInTheDocument();
+    expect(
+      await within(panel).findByRole("img", { name: "5 de 8" }),
+    ).toBeVisible();
   });
 });

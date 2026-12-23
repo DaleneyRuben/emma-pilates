@@ -21,7 +21,7 @@ const openEdit = async (headline: string) => {
   await rendered.user.click(
     await screen.findByRole("button", { name: headline }),
   );
-  const panel = await screen.findByRole("dialog", { name: "Editar promoción" });
+  const panel = await screen.findByRole("region", { name: "Editar promoción" });
   return { ...rendered, panel };
 };
 
@@ -59,7 +59,7 @@ describe("AW18 Eliminar promoción (BKM-001: delete archives)", () => {
       ),
     ).toBeVisible();
 
-    await user.click(within(dialog).getByRole("button", { name: "Volver" }));
+    await user.click(within(dialog).getByRole("button", { name: "Cerrar" }));
     expect(deleted).toEqual([]);
     expect(panel).toBeInTheDocument();
 

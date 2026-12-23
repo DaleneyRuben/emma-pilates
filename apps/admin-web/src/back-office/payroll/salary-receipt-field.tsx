@@ -1,4 +1,3 @@
-import { ImagePlus } from "lucide-react";
 import { useRef, useState } from "react";
 import { adminFetch } from "../../api/fetcher";
 import {
@@ -8,7 +7,11 @@ import {
   uploadImage,
 } from "../../api/upload-image";
 import { fieldMessageClass } from "../../components/form/form";
-import { Button } from "../../components/ui/button";
+import { IconDisc } from "../../components/ui/icon-disc";
+import { Camera, FileText } from "../../components/ui/icons";
+import { StatusPill } from "../../components/ui/status-pill";
+import { TextLink } from "../../components/ui/text-link";
+import { cn } from "../../lib/cn";
 import { ReceiptDialog } from "../../payments/receipt-dialog";
 
 /** The receipt the form will save: one just uploaded, or the one attached. */
@@ -25,6 +28,9 @@ type Status =
   | { kind: "idle" }
   | { kind: "uploading" }
   | { kind: "failed"; message: string };
+
+const boxClass =
+  "flex items-center rounded-control border border-borde bg-superficie-hundida";
 
 const acceptedTypes = "image/jpeg,image/png,image/webp";
 
@@ -88,14 +94,14 @@ export function SalaryReceiptField({
     value === null
       ? null
       : value.kind === "attached"
-        ? { thumbnail: `${value.url}?variant=thumbnail`, full: value.url }
-        : { thumbnail: value.previewUrl, full: value.previewUrl };
+        ? value.url
+        : value.previewUrl;
 
   return (
-    <div className="flex flex-col gap-1.5">
-      <span className="flex items-baseline gap-2">
-        <span className="tipo-compacto-600 text-texto">Comprobante</span>
-        <span className="tipo-secundario text-texto">Obligatorio</span>
+    <div className="flex flex-col gap-1.5 text-texto">
+      <span className="flex items-center gap-2">
+        <span className="tipo-compacto-500">Comprobante</span>
+        <StatusPill tone="neutral">Obligatorio</StatusPill>
       </span>
       <input
         ref={input}
@@ -112,8 +118,12 @@ export function SalaryReceiptField({
       {status.kind === "uploading" ? (
         <p
           role="status"
-          className="rounded-control border border-dashed border-borde-fuerte bg-superficie px-4 py-6 text-center tipo-secundario text-texto"
+          className={cn(boxClass, "gap-2.5 p-3.5 tipo-compacto-500")}
         >
+          <span
+            aria-hidden="true"
+            className="size-[18px] animate-spin rounded-full border-2 border-borde border-t-primario"
+          />
           Subiendo el comprobante…
         </p>
       ) : shown === null ? (
@@ -121,45 +131,35 @@ export function SalaryReceiptField({
           type="button"
           aria-describedby={hintId}
           onClick={() => input.current?.click()}
-          className="flex h-24 flex-col items-center justify-center gap-2 rounded-control border border-dashed border-borde-fuerte bg-superficie tipo-titulo-fila text-texto hover:border-primario focus-visible:shadow-foco"
+          className={cn(
+            "flex min-h-16 items-center justify-center gap-2 rounded-control border-[1.5px] border-dashed bg-superficie-hundida tipo-compacto-500 hover:border-primario focus-visible:shadow-foco",
+            status.kind === "failed" ? "border-peligro" : "border-borde-fuerte",
+          )}
         >
-          <ImagePlus
-            size={20}
-            strokeWidth={1.6}
-            aria-hidden="true"
-            className="text-texto"
-          />
+          <Camera size={20} aria-hidden="true" />
           Subir foto del comprobante
         </button>
       ) : (
-        <div className="flex items-center gap-3 rounded-tarjeta bg-superficie shadow-tarjeta p-2.5">
-          <img
-            src={shown.thumbnail}
-            alt="Comprobante del pago"
-            className="size-14 flex-none rounded-[6px] border border-borde object-cover"
-          />
-          <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-            <span className="tipo-cuerpo text-texto">Comprobante adjunto</span>
+        <div className={cn(boxClass, "gap-2.5 px-3 py-2.5")}>
+          <IconDisc className="size-9">
+            <FileText size={18} aria-hidden="true" />
+          </IconDisc>
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="tipo-compacto-500">Comprobante adjunto</span>
             {value?.kind === "uploaded" ? (
-              <span className="truncate tipo-secundario text-texto">
-                {value.name}
-              </span>
+              <span className="tipo-secundario break-words">{value.name}</span>
             ) : null}
           </span>
-          <Button variant="link" size="sm" onClick={() => setEnlarged(true)}>
+          <TextLink className="px-2" onClick={() => setEnlarged(true)}>
             Ver
-          </Button>
-          <Button
-            variant="link"
-            size="sm"
-            onClick={() => input.current?.click()}
-          >
+          </TextLink>
+          <TextLink className="px-2" onClick={() => input.current?.click()}>
             Cambiar
-          </Button>
+          </TextLink>
           <ReceiptDialog
             open={enlarged}
             onOpenChange={setEnlarged}
-            src={shown.full}
+            src={shown}
             alt="Comprobante del pago, ampliado"
             caption="Comprobante del pago"
           />

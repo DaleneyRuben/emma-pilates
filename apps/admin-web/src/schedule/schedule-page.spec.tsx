@@ -31,7 +31,7 @@ import {
   signedInHandlers,
 } from "../test/session-handlers";
 import { useNarrowViewport } from "../test/viewport";
-import { findBrandedLoading } from "../test/branded-loading";
+import { findLoadingArea } from "../test/loading-area";
 
 const reads: URLSearchParams[] = [];
 const sessionReads = (respond: (params: URLSearchParams) => Response) =>
@@ -75,23 +75,15 @@ describe("AW02 Horario on a desktop browser", () => {
     const full = screen.getByRole("button", {
       name: "Mat Pilates, 16:00, Daniela Ortiz, 10 de 10 lugares, 3 en lista de espera",
     });
-    expect(
-      within(full).getByText("Daniela · Llena · 3 en espera"),
-    ).toBeInTheDocument();
+    expect(within(full).getByText("Llena · 3")).toBeInTheDocument();
     expect(
       screen.getAllByRole("columnheader").map((header) => header.textContent),
     ).toHaveLength(7);
-    // UX-011, W2: the Class Type has a line of its own over the trainer and
-    // the places, so a 1024 px week shows «Reformer Pilates», never «Refo…».
-    const block = screen.getByRole("button", {
-      name: "Reformer Pilates, 07:00, Valeria Peña, 4 de 10 lugares",
-    });
-    const [type, rest] = within(block).getAllByText(/./, {
-      selector: "span[data-line]",
-    });
-    expect(type).toHaveTextContent("Reformer Pilates");
-    expect(rest).toHaveTextContent("Valeria · 4 de 10");
-    expect(type).not.toHaveClass("truncate");
+    expect(
+      within(
+        screen.getByRole("button", { name: /^Reformer Pilates, 07:00/ }),
+      ).getByText("6 lugares"),
+    ).toBeInTheDocument();
 
     const read = reads.find((params) => params.get("branchId") === centro.id);
     expect(read?.get("from")).toBe(boliviaInstant(nextMonday, "00:00"));
@@ -170,7 +162,7 @@ describe("AW02 Horario on a desktop browser", () => {
       ),
     );
 
-    await findBrandedLoading("Cargando el horario…");
+    await findLoadingArea("Cargando el horario…");
     expect(
       screen.queryByRole("button", { name: /Reformer Pilates, 07:00/ }),
     ).not.toBeInTheDocument();
@@ -185,7 +177,7 @@ describe("AW02 Horario on a desktop browser", () => {
     );
     renderAdmin(`/horario?week=${nextMonday}`);
 
-    await findBrandedLoading("Cargando el horario…");
+    await findLoadingArea("Cargando el horario…");
     expect(
       await screen.findByText("No tienes permiso para ver esta sección."),
     ).toBeInTheDocument();

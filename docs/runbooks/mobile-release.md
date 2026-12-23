@@ -114,6 +114,13 @@ developer account «Daleney Labs» (`docs/architecture/infrastructure.md`).
   that feature to the plugin's list. Changing the list changes the
   fingerprint on both platforms (the plugin is hashed for iOS too, though it
   does nothing there), so it needs a store build of iOS and Android.
+- **Text on Android 15 and later:** `@pilates/mobile-core/text-width-plugin`
+  gives both apps a text style with `android:useBoundsForWidth="false"`, so a
+  text is drawn with the width React Native measured. Without it a short text
+  can lose its last word («Ver mi» for «Ver mi reserva»). It only works in a
+  native build made with the plugin (1.7.0 and later), not through an OTA.
+  React Native does the same from 0.89 (react-native#58280): remove the plugin
+  with that upgrade.
 
 ## Confirm a Client's email by hand (fallback)
 

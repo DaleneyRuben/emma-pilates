@@ -55,7 +55,7 @@ describe("ReceiptRow", () => {
   });
 
   // Testing session: «Comprobante l…» on a 402 pt iPhone. The board's
-  // measures leave the title whole: 14 pt row sides, «Cambiar» in 14 pt bold
+  // measures leave the title whole: no row sides (344u), «Cambiar» in 14 pt bold
   // with 14 pt sides, 8 pt between it and the ×, and the title shrinks a
   // little rather than cut on a narrower phone or a larger text size.
   it("lays the ready row out as C10b so the title is never cut", async () => {
@@ -63,10 +63,8 @@ describe("ReceiptRow", () => {
       <ReceiptRow {...handlers()} receipt={{ localUri: "file:///r.jpg", status: "ready" }} />,
     );
 
-    // Redesign C10b: 14 pt on the left, the bare × close to the right edge.
+    // C10b (344u): the photo starts and the × ends with the lines around the row.
     expect(screen.getByTestId("payment-receipt")).toHaveStyle({
-      paddingHorizontal: 14,
-      paddingRight: 4,
       paddingVertical: 8,
     });
     expect(screen.getByText("Cambiar")).toHaveStyle({ fontSize: 14 });

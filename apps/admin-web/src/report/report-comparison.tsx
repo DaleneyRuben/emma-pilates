@@ -1,14 +1,8 @@
 import { QueryFailure } from "../components/page/query-failure";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "../components/ui/table";
-import { formatMonth } from "../lib/bolivia-time";
-import { cn } from "../lib/cn";
+import { FigureTable } from "../components/table/figure-table";
+import { RowGlyph } from "../components/ui/icon-disc";
+import { Banknote, ChartColumn } from "../components/ui/icons";
+import { formatMonth, monthName } from "../lib/bolivia-time";
 import { formatBolivianos, formatSignedBolivianos } from "../lib/money";
 import type { MonthComparison, MonthReport } from "./use-month-comparison";
 
@@ -58,9 +52,6 @@ const concepts = (allBranches: boolean): Concept[] => [
   },
 ];
 
-const totalRow =
-  "bg-superficie-hundida tipo-titulo-fila hover:bg-superficie-hundida";
-
 export function ComparisonTable({
   comparison,
   allBranches,
@@ -79,45 +70,43 @@ export function ComparisonTable({
   }
   if (comparison.pair === undefined) return null;
   const reports = comparison.pair;
+  const figure = (concept: Concept, report: MonthReport) =>
+    (concept.signed ? formatSignedBolivianos : formatBolivianos)(
+      concept.amount(report),
+    );
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="tipo-titulo-seccion text-texto">Mes contra mes</h2>
-      <Table aria-label="Mes contra mes">
-        <TableHeader>
-          <TableRow className="hover:bg-transparent">
-            <TableHead>Concepto</TableHead>
-            {reports.map((report) => (
-              <TableHead key={report.month.month} className="text-right">
-                {formatMonth(report.month.month)}
-              </TableHead>
-            ))}
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {concepts(allBranches).map((concept) => (
-            <TableRow
-              key={concept.name}
-              className={cn(concept.total && totalRow)}
-            >
-              {/* At phone width the concept is the card's title, not a labelled line. */}
-              <TableCell className="max-md:tipo-titulo-fila max-md:before:content-none">
-                {concept.name}
-              </TableCell>
-              {reports.map((report) => (
-                <TableCell
-                  key={report.month.month}
-                  data-label={formatMonth(report.month.month)}
-                  className="whitespace-nowrap tabular md:text-right"
-                >
-                  {(concept.signed ? formatSignedBolivianos : formatBolivianos)(
-                    concept.amount(report),
-                  )}
-                </TableCell>
-              ))}
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+      <h2 className="tipo-titulo-bloque text-texto">Mes contra mes</h2>
+      <FigureTable
+        label="Mes contra mes"
+        columns={[
+          { label: "Concepto", text: true },
+          ...reports.map((report) => ({
+            label: formatMonth(report.month.month),
+            width: "200px",
+          })),
+        ]}
+        rows={concepts(allBranches).map((concept) => ({
+          key: concept.name,
+          total: concept.total,
+          cells: [
+            concept.name,
+            ...reports.map((report) => figure(concept, report)),
+          ],
+          card: {
+            avatar: <RowGlyph icon={concept.total ? ChartColumn : Banknote} />,
+            title: concept.name,
+            lines: [
+              reports
+                .map(
+                  (report) =>
+                    `${monthName(report.month.month)} ${figure(concept, report)}`,
+                )
+                .join(" · "),
+            ],
+          },
+        }))}
+      />
     </section>
   );
 }

@@ -1,6 +1,6 @@
 import { formatMoney } from "@pilates/api-contracts";
 import type { OwnSalaryPaymentDto, PayStatementDto } from "@pilates/api-contracts";
-import { Chevron, colors, Glyph, rosa, spacing, Text } from "@pilates/mobile-core";
+import { Chevron, colors, Glyph, radii, spacing, Text } from "@pilates/mobile-core";
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { RowCard } from "../ui/card-pieces";
@@ -74,7 +74,7 @@ export function PayHistory({
               {amount}
             </Text>
             {selected || statementId === null ? null : (
-              <Chevron size={16} strokeWidth={1.5} tone="muted" />
+              <Chevron flush size={16} strokeWidth={1.5} tone="muted" />
             )}
           </Pressable>
         );
@@ -86,19 +86,22 @@ export function PayHistory({
 const styles = StyleSheet.create({
   body: { flex: 1, gap: spacing.xs },
   pressed: { backgroundColor: colors.surfaceSubtle },
-  selected: { backgroundColor: colors.primary },
+  // Filled, the row keeps its words 16 pt inside.
+  selected: {
+    backgroundColor: colors.primary,
+    borderRadius: radii.chosenRow,
+    paddingHorizontal: spacing.lg,
+  },
   row: {
     alignItems: "center",
     flexDirection: "row",
     gap: spacing.md,
     minHeight: 68,
-    paddingLeft: spacing.lg,
-    paddingRight: spacing.md,
     paddingVertical: spacing.md,
   },
   disc: {
     alignItems: "center",
-    backgroundColor: rosa[100],
+    backgroundColor: colors.secondaryTint,
     borderRadius: 20,
     height: 40,
     justifyContent: "center",

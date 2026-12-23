@@ -10,8 +10,7 @@ export type FilterChipOption<Value extends string> = {
 
 /**
  * FIX-091: a list's filter as a row of chips, one chosen at a time (the
- * catch-all chip carries `undefined`). The chosen chip is the solid Rosa
- * profundo of the base (FIX-089).
+ * catch-all chip carries `undefined`).
  */
 export function FilterChips<Value extends string>({
   label,
@@ -30,7 +29,11 @@ export function FilterChips<Value extends string>({
     <div
       role="group"
       aria-label={label}
-      className={cn("flex flex-wrap gap-2", className)}
+      className={cn(
+        // On the phone the filters are one row that slides past the edge.
+        "flex gap-1.5 max-md:-mx-4 max-md:-my-1 max-md:overflow-x-auto max-md:px-4 max-md:py-1 max-md:[scrollbar-width:none] md:flex-wrap",
+        className,
+      )}
     >
       {options.map((option) => {
         const chosen = option.value === value;

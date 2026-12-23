@@ -118,7 +118,7 @@ describe("Staff push notifications (NOT-002)", () => {
     await fireEvent.press(await screen.findByRole("button", { name: /Notificaciones/ }));
     const notice = await screen.findByTestId("notifications-denied-notice");
     expect(notice).toHaveStyle({
-      backgroundColor: "#FFFBFB",
+      backgroundColor: "#FFFDFA",
       borderRadius: 14,
       paddingVertical: 10,
     });
@@ -141,11 +141,11 @@ describe("Staff push notifications (NOT-002)", () => {
     // E-A11: the 36×5 rosa 300 grabber, the bell on a 56 pt rosa 100 disc.
     const sheet = within(screen.getByTestId("push-permission-sheet"));
     expect(sheet.getByTestId("sheet-grabber")).toHaveStyle({
-      backgroundColor: "#DAB9AB",
+      backgroundColor: "#D8C9BB",
       height: 5,
     });
     expect(sheet.getByTestId("push-permission-disc")).toHaveStyle({
-      backgroundColor: "#F9E7DF",
+      backgroundColor: "#EFE1DD",
       height: 56,
     });
   });

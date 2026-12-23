@@ -29,7 +29,7 @@ describe("ImpersonationBanner", () => {
     );
 
     expect(screen.getByTestId("impersonation-exit")).toHaveStyle({
-      borderColor: "#FFFBFB",
+      borderColor: "#FFFDFA",
       borderWidth: 1.5,
       minHeight: 44,
       paddingHorizontal: 18,

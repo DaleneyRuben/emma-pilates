@@ -24,6 +24,7 @@ export const loadActiveSubscription = async (
     where: {
       clientId,
       state: SubscriptionState.ACTIVE,
+      endedByVoid: false,
       startsOn: { lte: today },
     },
     orderBy: [{ endsOn: 'desc' }, { id: 'desc' }],
@@ -68,6 +69,19 @@ export const loadActiveSubscription = async (
             : boliviaDate(active.bookings[0].session.startsAt),
       };
 };
+
+// A voided sale ends its Subscription but leaves the row active, with its
+// start ahead when it had not begun, and the database takes one future
+// active row per Client. Called before a new Subscription is created.
+export const retireVoidedSubscriptions = (
+  transaction: Transaction,
+  clientId: string,
+  now: Date,
+) =>
+  transaction.subscription.updateMany({
+    where: { clientId, state: SubscriptionState.ACTIVE, endedByVoid: true },
+    data: { state: SubscriptionState.EXPIRED, expiredAt: now },
+  });
 
 export const expireSubscription = (
   transaction: Transaction,

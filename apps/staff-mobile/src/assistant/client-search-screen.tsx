@@ -88,7 +88,11 @@ function ClientSearchBody() {
     return <Screen style={styles.screen}>{content}</Screen>;
   }
   return (
-    <Screen style={styles.split}>
+    // E-C18T to E-C23T: no branch behind a health pause's steps, whose links it would cross.
+    <Screen
+      decoration={workspace.panel?.view.startsWith("pause") ? "none" : undefined}
+      style={styles.split}
+    >
       <FootColumn style={styles.searchPanel} testID="client-search-panel">
         {content}
       </FootColumn>

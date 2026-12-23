@@ -44,12 +44,17 @@ import {
   todayOf,
 } from './prisma-start-date-allocation';
 import type { CreditSummary } from './credit-summary';
-import { PaymentRuleError } from './payment-errors';
+import {
+  saleStartsOn,
+  withMovedStart,
+} from '../health-pause/load-health-pause';
+import { conflictIfQueued, PaymentRuleError } from './payment-errors';
 import { createPendingPayment } from './pending-payment';
 import {
   intentSelect,
   paymentMethods,
   paymentSelect,
+  planStartOf,
   toIntentView,
   toPaymentView,
   type CreditActivityEntry,
@@ -85,6 +90,7 @@ import {
   expireSubscription,
   loadActiveSubscription,
   notifyPaymentConfirmed,
+  retireVoidedSubscriptions,
 } from './subscription-allocation';
 
 import { grantGiftClass } from './allowance-adjustments';
@@ -199,7 +205,7 @@ export function createPrismaPaymentCommands(
     now: dependencies.now,
     recordNotification,
   });
-  const freezeReads = createFreezeReads(prisma);
+  const freezeReads = createFreezeReads(prisma, dependencies.now);
 
   const serializable = <Result>(
     work: (transaction: Transaction) => Promise<Result>,
@@ -353,9 +359,11 @@ export function createPrismaPaymentCommands(
       requested: Date | null;
       today: Date;
       active: Awaited<ReturnType<typeof loadActiveSubscription>>;
+      sold?: boolean;
     },
   ) =>
     allocateStartDate({
+      sold: input.sold,
       today: input.today,
       requested: input.requested,
       rules: await readStartDateRules(transaction),
@@ -439,6 +447,7 @@ export function createPrismaPaymentCommands(
       payment.startsOn,
       payment.durationDaysSnapshot,
     );
+    await retireVoidedSubscriptions(transaction, payment.clientId, now);
     const subscription = await transaction.subscription.create({
       data: {
         clientId: payment.clientId,
@@ -701,20 +710,26 @@ export function createPrismaPaymentCommands(
 
   const readPaymentView = async (paymentId: string): Promise<PaymentView> =>
     toPaymentView(
-      await prisma.payment.findUniqueOrThrow({
-        where: { id: paymentId },
-        select: paymentSelect,
-      }),
+      await withMovedStart(
+        prisma,
+        await prisma.payment.findUniqueOrThrow({
+          where: { id: paymentId },
+          select: paymentSelect,
+        }),
+      ),
     );
 
   const readIntentView = async (
     intentId: string,
   ): Promise<PurchaseIntentView> =>
     toIntentView(
-      await prisma.purchaseIntent.findUniqueOrThrow({
-        where: { id: intentId },
-        select: intentSelect,
-      }),
+      await withMovedStart(
+        prisma,
+        await prisma.purchaseIntent.findUniqueOrThrow({
+          where: { id: intentId },
+          select: intentSelect,
+        }),
+      ),
     );
 
   const createPurchaseIntent = async (
@@ -1068,28 +1083,17 @@ export function createPrismaPaymentCommands(
         now,
       );
       const today = todayOf(now);
-      const startsOn = startsOnAtConfirmation(payment.startsOn, today);
-      const allocated = await (async () => {
-        try {
-          return await committedStartDate(transaction, {
-            clientId: payment.clientId,
-            requested: startsOn,
-            today,
-            active,
-          });
-        } catch (error) {
-          if (
-            error instanceof PaymentRuleError &&
-            error.code === 'future_subscription_exists'
-          ) {
-            throw rule(
-              'payment_confirmation_conflict',
-              'The Client already has a future Subscription',
-            );
-          }
-          throw error;
-        }
-      })();
+      const soldFor = await saleStartsOn(transaction, payment);
+      const startsOn = startsOnAtConfirmation(soldFor, today);
+      const allocated = await conflictIfQueued(
+        committedStartDate(transaction, {
+          clientId: payment.clientId,
+          requested: startsOn,
+          today,
+          active,
+          sold: true,
+        }),
+      );
       if (allocated.startsOn.getTime() !== startsOn.getTime()) {
         throw rule(
           'payment_confirmation_conflict',
@@ -1132,7 +1136,7 @@ export function createPrismaPaymentCommands(
       await loseFounderForGapOfSale(transaction, {
         paymentId: payment.id,
         clientId: payment.clientId,
-        nextStart: payment.startsOn,
+        nextStart: soldFor,
         today,
         now,
       });
@@ -1314,7 +1318,9 @@ export function createPrismaPaymentCommands(
       },
       select: intentSelect,
     });
-    return intent === null ? null : toIntentView(intent);
+    return intent === null
+      ? null
+      : toIntentView(await withMovedStart(prisma, intent));
   };
 
   const readCurrentPayment = async (
@@ -1326,7 +1332,9 @@ export function createPrismaPaymentCommands(
       orderBy: [{ submittedAt: 'desc' }, { id: 'desc' }],
       select: paymentSelect,
     });
-    return payment === null ? null : toPaymentView(payment);
+    return payment === null
+      ? null
+      : toPaymentView(await withMovedStart(prisma, payment));
   };
 
   // Credit is retired (booking ADR-0009): store builds from before PAY-005
@@ -1439,7 +1447,7 @@ export function createPrismaPaymentCommands(
       },
     });
     if (row === null) throw rule('payment_not_found', 'Payment not found');
-    return row;
+    return withMovedStart(prisma, row);
   };
 
   const readPaymentReview = async (
@@ -1466,7 +1474,7 @@ export function createPrismaPaymentCommands(
       ...evaluationStartsAtOf(row),
       nextPlan: await isNextPlanPayment(
         prisma,
-        { ...view, clientId: row.clientId, startsOn: row.startsOn, kind },
+        { ...view, clientId: row.clientId, startsOn: planStartOf(row), kind },
         dependencies.now(),
       ),
       // FIX-044: S12 shows whether she asked for an invoice, and in whose name.

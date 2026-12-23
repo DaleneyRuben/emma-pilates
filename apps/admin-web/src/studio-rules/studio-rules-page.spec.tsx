@@ -7,7 +7,7 @@ import {
   server,
   useMockServer,
 } from "../test/msw";
-import { findBrandedLoading } from "../test/branded-loading";
+import { findLoadingArea } from "../test/loading-area";
 import { renderAdmin } from "../test/render-admin";
 import { classTypesPath } from "../test/schedule-fixtures";
 import { signedInHandlers } from "../test/session-handlers";
@@ -81,7 +81,7 @@ describe("AW36 Reglas del estudio", () => {
     );
     renderAdmin("/ajustes/reglas-del-estudio");
 
-    await findBrandedLoading("Cargando las reglas…");
+    await findLoadingArea("Cargando las reglas…");
   });
 
   it("shows the editable values and the fixed rules", async () => {

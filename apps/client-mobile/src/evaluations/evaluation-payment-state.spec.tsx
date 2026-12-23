@@ -33,7 +33,7 @@ const hidden = { includeHiddenElements: true };
 // C13c–C13h, C15: the state line is the kit's aviso strip with its glyph.
 const expectLine = (screen: Awaited<ReturnType<typeof openWith>>, glyph: string) => {
   const line = screen.getByTestId("next-evaluation-line");
-  expect(line).toHaveStyle({ backgroundColor: "#FFFBFB", borderRadius: 14, paddingVertical: 10 });
+  expect(line).toHaveStyle({ backgroundColor: "#FFFDFA", borderRadius: 14, paddingVertical: 10 });
   expect(within(line).getByTestId(`glyph-${glyph}`, hidden)).toBeTruthy();
 };
 
@@ -115,8 +115,8 @@ describe("The payment state of a paid Evaluation", () => {
     const pill = screen.getByTestId("evaluation-past-state");
     expect(within(pill).getByText("Pago en revisión")).toBeOnTheScreen();
     expect(pill).toHaveStyle({
-      backgroundColor: "#FFFBFB",
-      borderColor: "#CDA697",
+      backgroundColor: "#FFFDFA",
+      borderColor: "#C8A09D",
       borderRadius: 8,
       borderWidth: 1,
     });

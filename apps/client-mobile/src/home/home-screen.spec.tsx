@@ -76,7 +76,7 @@ describe("Client Home", () => {
     });
     // Redesign C02: a white Plan card with its ring, no «Activo» pill and no
     // «Mi plan» pill; the whole card opens Mi plan.
-    expect(screen.getByTestId("home-plan-card")).toHaveStyle({ backgroundColor: "#FFFBFB" });
+    expect(screen.getByTestId("home-plan-card")).toHaveStyle({ backgroundColor: "#FFFDFA" });
     expect(screen.getByText("Paquete de 8 clases")).toBeOnTheScreen();
     // Follow-up 332 (C02o2): the classes left, and no end date on Inicio.
     expect(screen.getByText("Te quedan 5 clases")).toBeOnTheScreen();
@@ -162,8 +162,8 @@ describe("Client Home", () => {
     await waitFor(() => {
       expect(screen.getByText(/^Tu próxima clase · /)).toBeOnTheScreen();
     });
-    expect(screen.getByTestId("home-next-class")).toHaveStyle({ backgroundColor: "#93615D" });
-    expect(screen.getByText("08:00 · Mat Pilates")).toHaveStyle({ color: "#FFFBFB" });
+    expect(screen.getByTestId("home-next-class")).toHaveStyle({ backgroundColor: "#DABDB8" });
+    expect(screen.getByText("08:00 · Mat Pilates")).toHaveStyle({ color: "#6A4643" });
     expect(screen.getByText("Achumani · Daniela Ortiz")).toBeOnTheScreen();
     expect(screen.queryByText(/Reformer/)).toBeNull();
 
@@ -229,10 +229,11 @@ describe("Client Home", () => {
     await persistSeenQueries();
     const fetcher = createFetcher({
       "/api/v1/clients/current": () => {
-        throw new TypeError("Network request failed");
+        // A phone's fetch (Expo) rejects with a plain Error.
+        throw new Error("fetch failed: Could not connect to the server.");
       },
       "/api/v1/clients/current/subscription": () => {
-        throw new TypeError("Network request failed");
+        throw new Error("fetch failed: Could not connect to the server.");
       },
     });
     const screen = await render(<App runtime={createRuntime(fetcher)} />);
@@ -245,7 +246,7 @@ describe("Client Home", () => {
     // under the greeting, with the wifi glyph, instead of the top banner.
     expect(screen.getAllByText("Sin conexión. Mostrando lo último guardado.")).toHaveLength(1);
     const notice = screen.getByTestId("home-offline-notice");
-    expect(notice).toHaveStyle({ backgroundColor: "#FFFBFB", borderRadius: 14 });
+    expect(notice).toHaveStyle({ backgroundColor: "#FFFDFA", borderRadius: 14 });
     expect(within(notice).getByTestId("glyph-wifi", { includeHiddenElements: true })).toBeTruthy();
     expect(within(notice).getByText("Sin conexión. Mostrando lo último guardado.")).toHaveStyle({
       fontSize: 14,

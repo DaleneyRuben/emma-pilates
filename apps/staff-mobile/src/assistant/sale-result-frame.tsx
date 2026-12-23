@@ -10,8 +10,8 @@ import { CenteredCard } from "./assistant-layout";
 
 /**
  * The layout every sale result shares (E-P06, E-P07, E-P09b, E-D42): the back
- * link to the tab's root, the state card, the sale's rows on one card (with
- * the «¿Te equivocaste?» row closing it), then the actions. `after` floats
+ * link to the tab's root, the state, the sale's rows right under it with one line
+ * between them (the «¿Te equivocaste?» row closes them), then the actions. `after` floats
  * over it: the sheet and the toast.
  */
 export function SaleResultFrame({
@@ -73,7 +73,9 @@ export function SaleResultFrame({
             testID="payment-done-result"
             title={title}
           />
-          <RowCard testID="payment-done-rows">{cardRows}</RowCard>
+          <RowCard joined testID="payment-done-rows">
+            {cardRows}
+          </RowCard>
           {/* Redesign (rule 27): the actions end the content, no footer panel. */}
           <View style={bodyScroll.end} testID="payment-done-actions">
             {actions}

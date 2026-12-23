@@ -4,14 +4,15 @@ import { PageHeader } from "../components/page/page-header";
 import { InlineError } from "../components/ui/inline-error";
 import { Input } from "../components/ui/input";
 import { Label } from "../components/ui/label";
-import { StatTile } from "../components/ui/stat-tile";
+import { EmptyCard } from "../components/ui/empty-card";
+import { SummaryRow, SummaryRows } from "../components/panel/summary-rows";
 import { formatBolivianos, formatSignedBolivianos } from "../lib/money";
 import { staffProfileQueryOptions } from "../session/staff-profile-query";
 import { ProjectionSection } from "./projection-section";
 import { simulateMonth, type SimulatorInput } from "./simulate-month";
 
 const cardClass =
-  "flex flex-col gap-4 rounded-tarjeta bg-superficie shadow-tarjeta p-6 max-md:p-4";
+  "flex flex-col gap-3.5 rounded-tarjeta border border-borde bg-superficie p-4 text-texto md:p-6";
 
 // The owner's opening month: 33 classes a week, 4 students paying about Bs 70
 // a class (diagnosis 3.4), Trainer pay of Bs 65 with up to 4 students and
@@ -60,16 +61,6 @@ function Field({
   );
 }
 
-// FIX-091 (W12 A): Entraría and Saldría under the result, one row each.
-function Flow({ name, figure }: { name: string; figure: string }) {
-  return (
-    <li className="flex items-baseline justify-between gap-3 border-t border-borde px-4 py-3 first:border-t-0">
-      <span className="tipo-cuerpo">{name}</span>
-      <span className="tipo-titulo-fila tabular">{figure}</span>
-    </li>
-  );
-}
-
 // The draft as the calculation's input, or null while a field is not a
 // whole number or the tax is 100 % or more.
 function parseDraft(draft: Draft): SimulatorInput | null {
@@ -107,39 +98,52 @@ function parseDraft(draft: Draft): SimulatorInput | null {
 function Result({ input }: { input: SimulatorInput }) {
   const { fixedCostsCentavos, taxRatePercent } = input;
   const month = simulateMonth(input);
+  const titleId = useId();
+  const breakEvenId = useId();
   return (
-    <div className="flex flex-col gap-3">
-      <StatTile
-        label="Quedaría al mes"
-        tone="destacado"
-        figure={formatSignedBolivianos(month.resultCentavos)}
-        line={`${month.classes} clases · ingreso ${formatBolivianos(month.incomeCentavos)}`}
-      />
-      <ul
-        aria-label="Entraría y saldría"
-        className="flex flex-col rounded-tarjeta bg-superficie shadow-tarjeta text-texto"
-      >
-        <Flow name="Entraría" figure={formatBolivianos(month.incomeCentavos)} />
-        <Flow
-          name="Saldría"
-          figure={formatBolivianos(
+    <section aria-labelledby={titleId} className={cardClass}>
+      <h2 id={titleId} className="tipo-etiqueta">
+        Quedaría al mes
+      </h2>
+      <p className="-mt-1.5 tipo-cifra-grande whitespace-nowrap">
+        {formatSignedBolivianos(month.resultCentavos)}
+      </p>
+      <p className="-mt-1.5 tipo-secundario tabular">
+        {`${month.classes} clases · ingreso ${formatBolivianos(month.incomeCentavos)}`}
+      </p>
+      {/* FIX-091 (W12 A): one row each under the result. */}
+      <SummaryRows>
+        <SummaryRow label="Entraría" figure>
+          {formatBolivianos(month.incomeCentavos)}
+        </SummaryRow>
+        <SummaryRow label="Saldría" figure>
+          {formatBolivianos(
             month.taxCentavos +
               fixedCostsCentavos +
               month.variableCostsCentavos,
           )}
-        />
-      </ul>
-      <StatTile
-        label="Punto de equilibrio"
-        figure={formatBolivianos(month.breakEvenCentavos)}
-        line="Ingreso en caja que cubre los costos fijos, el pago a instructoras y el impuesto"
+        </SummaryRow>
+      </SummaryRows>
+      <section
+        aria-labelledby={breakEvenId}
+        className="flex flex-col gap-1 rounded-tarjeta border border-borde bg-suave p-3.5"
       >
+        <h3 id={breakEvenId} className="tipo-etiqueta-cifra">
+          Punto de equilibrio
+        </h3>
+        <p className="tipo-cifra whitespace-nowrap">
+          {formatBolivianos(month.breakEvenCentavos)}
+        </p>
+        <p className="tipo-secundario">
+          Ingreso en caja que cubre los costos fijos, el pago a instructoras y
+          el impuesto
+        </p>
         {/* FIX-088: the owner's check in words and bolivianos. */}
-        <p className="mt-1.5 rounded-panel bg-superficie-hundida px-3 py-2.5 tipo-secundario text-texto tabular">
+        <p className="tipo-secundario tabular">
           {`(costos fijos ${formatBolivianos(fixedCostsCentavos)} + pago a instructoras ${formatBolivianos(month.variableCostsCentavos)}) ÷ (1 − ${taxRatePercent} % de impuesto) = ${formatBolivianos(month.breakEvenCentavos)}`}
         </p>
-      </StatTile>
-    </div>
+      </section>
+    </section>
   );
 }
 
@@ -155,30 +159,27 @@ export function SimulatorPage() {
 
   if (profile.data !== undefined && profile.data.role !== "administrator") {
     return (
-      <div className="flex flex-col gap-5">
+      <div className="flex flex-col gap-3 md:gap-5">
         <PageHeader title="Simulador" />
-        <p
-          role="alert"
-          className="rounded-tarjeta bg-superficie shadow-tarjeta px-6 py-10 text-center tipo-cuerpo text-texto"
-        >
-          No tienes permiso para ver esta sección.
-        </p>
+        <div role="alert">
+          <EmptyCard>No tienes permiso para ver esta sección.</EmptyCard>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-3 md:gap-5">
       <PageHeader
         title="Simulador"
-        subtitle="Prueba un mes con otros números. Nada se guarda: es un cálculo de este momento."
+        subtitle="Nada se guarda: es un cálculo de este momento."
       />
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <div className="grid items-start gap-3 md:gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <section aria-labelledby={assumptionsId} className={cardClass}>
           <h2 id={assumptionsId} className="tipo-etiqueta text-texto">
             Tus supuestos
           </h2>
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid gap-3.5 md:grid-cols-2">
             <Field
               label="Clases por semana"
               value={draft.classesPerWeek}

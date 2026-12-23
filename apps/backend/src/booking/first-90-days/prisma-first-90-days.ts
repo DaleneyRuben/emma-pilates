@@ -1,8 +1,19 @@
+import { readHealthPauses } from '../health-pause/live-pauses';
+import {
+  isPausedOn,
+  windowDays,
+  withoutPausedDays,
+  type PausedDates,
+} from './paused-days';
 import { sweepPlanContactAlerts } from './prisma-plan-contact-alerts';
 import { boliviaDate } from '../../time/bolivia-time';
 import { dateTriggeredPushInstant } from '../../notifications/date-triggered-push';
-import { classesInsideFirstDays } from './first-90-days-alerts';
+import {
+  classesInsideFirstDays,
+  isWithinFirstNinetyDays,
+} from './first-90-days-alerts';
 import type { Prisma, PrismaClient } from '../../generated/prisma/client';
+import { coveredPlan } from './covered-plan';
 import {
   BookingState,
   ContactAlertReason as PrismaContactAlertReason,
@@ -84,10 +95,16 @@ const withinNinetyDays = (today: Date) => ({
   lte: today,
 });
 
-const findFirstRealPlans = (prisma: PrismaClient): Promise<FirstRealPlan[]> =>
-  prisma.subscription
+// Days in a health pause are not days of hers: nothing is sent on them, and
+// what is due later waits as many days (booking ADR-0017).
+const findFirstRealPlans = async (
+  prisma: PrismaClient,
+  today: Date,
+): Promise<FirstRealPlan[]> => {
+  const plans = await prisma.subscription
     .findMany({
       where: {
+        ...coveredPlan(prisma),
         plan: { priceCentavos: { gt: 0 } },
         // A Client sent the day-90 message has nothing left to receive.
         client: {
@@ -116,6 +133,22 @@ const findFirstRealPlans = (prisma: PrismaClient): Promise<FirstRealPlan[]> =>
       },
     })
     .then(firstRealPlan);
+  const pauses = await readHealthPauses(
+    prisma,
+    plans.map((plan) => plan.clientId),
+  );
+  return plans.flatMap((plan) => {
+    const own = pauses.get(plan.clientId) ?? [];
+    return isPausedOn(today, own)
+      ? []
+      : [
+          {
+            ...plan,
+            startsOn: withoutPausedDays(plan.startsOn, today, own),
+          },
+        ];
+  });
+};
 
 const alertStateFrom = (
   startsOn: Date,
@@ -128,9 +161,11 @@ const alertStateFrom = (
     reason: PrismaContactAlertReason;
     contactedAt: Date | null;
   }[],
+  pauses: readonly PausedDates[],
   instant: Date,
 ): ClientAlertState => {
   const booked = bookings;
+  const today = boliviaDate(instant);
   const lastBookedAt = booked.reduce<Date | null>(
     (latest, booking) =>
       latest === null || booking.createdAt > latest
@@ -156,20 +191,23 @@ const alertStateFrom = (
   }
   return {
     clientId,
-    startsOn,
-    lastBookedOn: lastBookedAt === null ? null : boliviaDate(lastBookedAt),
+    startsOn: withoutPausedDays(startsOn, today, pauses),
+    lastBookedOn:
+      lastBookedAt === null
+        ? null
+        : withoutPausedDays(boliviaDate(lastBookedAt), today, pauses),
     lastBookedAt,
     hasUpcomingBooking: booked.some(
       (booking) => booking.session.startsAt > instant,
     ),
     bookedClassCount: classesInsideFirstDays(
       startsOn,
-      15,
+      windowDays(startsOn, 15, pauses),
       booked.map((booking) => booking.session.startsAt),
     ),
     bookedClassCount30: classesInsideFirstDays(
       startsOn,
-      30,
+      windowDays(startsOn, 30, pauses),
       booked.map((booking) => booking.session.startsAt),
     ),
     openUncontacted,
@@ -184,23 +222,36 @@ const findClientAlertStates = async (
 ): Promise<ClientAlertState[]> => {
   // The clock starts at each Client's first real Plan; a renewal within the
   // window never restarts it.
-  const firsts = await prisma.subscription.groupBy({
-    by: ['clientId'],
-    where: {
-      plan: { priceCentavos: { gt: 0 } },
-      client: { deletedAt: null },
-    },
-    _min: { startsOn: true },
-    having: { startsOn: { _min: withinNinetyDays(boliviaDate(instant)) } },
-  });
+  const today = boliviaDate(instant);
+  const firstPlans = (
+    client: Prisma.ClientWhereInput,
+    startsOn: Prisma.DateTimeFilter,
+  ) =>
+    prisma.subscription.groupBy({
+      by: ['clientId'],
+      where: {
+        ...coveredPlan(prisma),
+        plan: { priceCentavos: { gt: 0 } },
+        client: { deletedAt: null, ...client },
+      },
+      _min: { startsOn: true },
+      having: { startsOn: { _min: startsOn } },
+    });
+  // Paused days are not days of hers, so those Clients are inside the ninety
+  // days for longer than the calendar says.
+  const [recent, paused] = await Promise.all([
+    firstPlans({}, withinNinetyDays(today)),
+    firstPlans({ healthPauses: { some: { deletedAt: null } } }, { lte: today }),
+  ]);
   const firstStarts = new Map<string, Date>();
-  for (const row of firsts) {
+  for (const row of [...recent, ...paused]) {
     if (row._min.startsOn !== null)
       firstStarts.set(row.clientId, row._min.startsOn);
   }
   const clientIds = [...firstStarts.keys()];
   if (clientIds.length === 0) return [];
-  const [bookings, alerts] = await Promise.all([
+  const [pauses, bookings, alerts] = await Promise.all([
+    readHealthPauses(prisma, clientIds),
     prisma.booking.findMany({
       where: { clientId: { in: clientIds }, state: BookingState.BOOKED },
       select: {
@@ -226,15 +277,24 @@ const findClientAlertStates = async (
     list.push(alert);
     alertsByClient.set(alert.clientId, list);
   }
-  return [...firstStarts.entries()].map(([clientId, startsOn]) =>
-    alertStateFrom(
-      startsOn,
-      clientId,
-      bookingsByClient.get(clientId) ?? [],
-      alertsByClient.get(clientId) ?? [],
-      instant,
-    ),
-  );
+  return [...firstStarts.entries()]
+    .filter(([clientId, startsOn]) => {
+      const own = pauses.get(clientId) ?? [];
+      return (
+        !isPausedOn(today, own) &&
+        isWithinFirstNinetyDays(withoutPausedDays(startsOn, today, own), today)
+      );
+    })
+    .map(([clientId, startsOn]) =>
+      alertStateFrom(
+        startsOn,
+        clientId,
+        bookingsByClient.get(clientId) ?? [],
+        alertsByClient.get(clientId) ?? [],
+        pauses.get(clientId) ?? [],
+        instant,
+      ),
+    );
 };
 
 const recordLifecycle = async (
@@ -291,7 +351,7 @@ export const createFirst90DaysJob = (
         : sendLifecycleMessages({
             today,
             occurredAt,
-            findFirstRealPlans: () => findFirstRealPlans(prisma),
+            findFirstRealPlans: () => findFirstRealPlans(prisma, today),
             record: (send) =>
               prisma.$transaction((transaction) =>
                 recordLifecycle(transaction, recordNotification, send, instant),

@@ -83,15 +83,15 @@ describe("Mi plan with a Freeze", () => {
       within(card).getByTestId("chevron-right", { includeHiddenElements: true }),
     ).toBeOnTheScreen();
     await openFreezeRow(screen);
-    // Audit CF-07 (C12c): the open card's chevron points down.
+    // C12c: the open card's chevron points up.
     expect(
-      within(card).getByTestId("chevron-down", { includeHiddenElements: true }),
+      within(card).getByTestId("chevron-up", { includeHiddenElements: true }),
     ).toBeOnTheScreen();
     expect(screen.getByText("Tu plan vencería el")).toBeOnTheScreen();
     expect(screen.getByText(dayMonth(addCivilDays(termEndsOn, 7)))).toBeOnTheScreen();
-    expect(screen.queryByText("Tu solicitud de congelamiento está en revisión.")).toBeNull();
+    expect(screen.queryByText("Tu solicitud de pausa está en revisión.")).toBeNull();
     expect(screen.queryByText("Te avisamos cuando la administración responda.")).toBeNull();
-    expect(screen.queryByRole("button", { name: /^Congelar plan/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Pausar plan/ })).toBeNull();
 
     // Owner 2026-11-08 («LO APRUEBO»): a discreet link, a sheet like
     // «¿Cerrar sesión?», then the freeze row again and a toast.
@@ -100,27 +100,60 @@ describe("Mi plan with a Freeze", () => {
       expect(screen.getByText("¿Retirar tu solicitud?")).toBeOnTheScreen();
     });
     expect(
-      screen.getByText(`Vence el ${dayMonth(termEndsOn)}. Podrás pedir otro después.`),
+      screen.getByText(`Vence el ${dayMonth(termEndsOn)}. Podrás pedir otra después.`),
     ).toBeOnTheScreen();
     // The sheet closes from its X; only the top bar says «Volver a Inicio».
     expect(screen.getAllByRole("button", { name: /^Volver/ })).toHaveLength(1);
     const confirm = screen.getAllByRole("button", { name: "Retirar solicitud" });
     // Audit CF-06 (C12c2, decision 10): the confirming action is the Destructivo outline.
     expect(confirm[confirm.length - 1]).toHaveStyle({
-      backgroundColor: "#FFFBFB",
+      backgroundColor: "#FFFDFA",
       borderColor: "#A04640",
     });
     await fireEvent.press(confirm[confirm.length - 1]);
 
     await waitFor(() => {
-      expect(screen.getByRole("button", { name: /^Congelar plan/ })).toBeOnTheScreen();
+      expect(screen.getByRole("button", { name: /^Pausar plan/ })).toBeOnTheScreen();
     });
     expect(screen.getByText("Retiramos tu solicitud")).toBeOnTheScreen();
     expect(withdrawn).toEqual(["freeze-1"]);
     expect(screen.queryByText(/^En revisión/)).toBeNull();
   });
 
-  it("says «Congelado del … al …» before an approved Freeze starts", async () => {
+  // Follow-up 347, rule 46 (C12e, C12z): both pauses read the same to her.
+  it.each([
+    ["En pausa", "from the first day", 0, "active"],
+    ["En pausa", "over «Por vencer»", -2, "expiring_soon"],
+    ["Activo", "not before it", 1, "active"],
+    ["Por vencer", "not before it, near her end", 1, "expiring_soon"],
+  ])("labels the plan card «%s», %s", async (label, _when, offset, status) => {
+    const start = addCivilDays(today, offset);
+    const screen = await openMiPlan({
+      "/api/v1/clients/current/subscription": () =>
+        jsonResponse(
+          view({
+            status,
+            freeze: {
+              id: "freeze-1",
+              state: "approved",
+              startsOn: start,
+              endsOn: addCivilDays(start, 23),
+            },
+            canRequestFreeze: false,
+          }),
+        ),
+    });
+
+    const card = within(screen.getByTestId("subscription-hero"));
+    for (const each of ["En pausa", "Activo", "Por vencer"]) {
+      if (each === label) expect(card.getByText(each)).toBeOnTheScreen();
+      else expect(card.queryByText(each)).toBeNull();
+    }
+    expect(screen.queryByRole("button", { name: /^Pausar plan/ })).toBeNull();
+    expect(screen.queryByText(/salud/i)).toBeNull();
+  });
+
+  it("says «En pausa del … al …» before an approved Freeze starts", async () => {
     const start = addCivilDays(today, 1);
     const end = addCivilDays(start, 6);
     const screen = await openMiPlan({
@@ -134,17 +167,15 @@ describe("Mi plan with a Freeze", () => {
         ),
     });
 
-    expect(screen.getByText("Aprobado")).toBeOnTheScreen();
-    expect(
-      screen.getByText(`Congelado ${freezeRange(start, end).toLowerCase()}`),
-    ).toBeOnTheScreen();
+    expect(screen.getByText("Aprobada")).toBeOnTheScreen();
+    expect(screen.getByText(`En pausa ${freezeRange(start, end).toLowerCase()}`)).toBeOnTheScreen();
     await openFreezeRow(screen);
     expect(screen.getByText("Ahora vence el")).toBeOnTheScreen();
     expect(screen.getByText("Tus reservas de esos días volvieron a tu plan.")).toBeOnTheScreen();
-    expect(screen.queryByText(/está congelado hasta/)).toBeNull();
+    expect(screen.queryByText(/está en pausa hasta/)).toBeNull();
   });
 
-  it("says «Congelado hasta …» while the Freeze runs", async () => {
+  it("says «En pausa hasta …» while the Freeze runs", async () => {
     const start = addCivilDays(today, -2);
     const end = addCivilDays(today, 4);
     const screen = await openMiPlan({
@@ -158,8 +189,8 @@ describe("Mi plan with a Freeze", () => {
     });
 
     // Round 2 C12e: the title alone, no tag and no note.
-    expect(screen.queryByText(/^Congelado ·/)).toBeNull();
-    expect(screen.getByText(`Congelado hasta el ${dayMonth(end)}`)).toBeOnTheScreen();
+    expect(screen.queryByText(/^En pausa ·/)).toBeNull();
+    expect(screen.getByText(`En pausa hasta el ${dayMonth(end)}`)).toBeOnTheScreen();
     await openFreezeRow(screen);
     expect(screen.getByText("Vuelves a reservar")).toBeOnTheScreen();
     expect(screen.getByText(dayMonth(addCivilDays(end, 1)))).toBeOnTheScreen();
@@ -182,21 +213,76 @@ describe("Mi plan with a Freeze", () => {
         ),
     });
 
-    expect(screen.getByText("No aprobado")).toBeOnTheScreen();
-    expect(screen.queryByText(/no aprobó este congelamiento/)).toBeNull();
-    expect(screen.getByRole("button", { name: /^Pedir otro congelamiento/ })).toBeOnTheScreen();
+    expect(screen.getByText("No aprobada")).toBeOnTheScreen();
+    expect(screen.queryByText(/no aprobó esta pausa/)).toBeNull();
+    expect(screen.getByRole("button", { name: /^Volver a pedir una pausa/ })).toBeOnTheScreen();
   });
 
-  it("turns the freeze row off when the next plan starts the day after", async () => {
+  // Follow-up 348 (C12c4, C12d3, 12Tx): the pause moves her next plan too.
+  it.each([
+    ["requested", 2, "Tu próximo plan empezaría el", "Tu plan vencería el"],
+    ["approved", 2, "Tu próximo plan empieza el", "Ahora vence el"],
+    ["approved", -1, "Tu próximo plan empieza el", "Ahora vence el"],
+  ])("says where a %s pause takes her next plan (day %i)", async (state, from, words, end) => {
+    const first = addCivilDays(today, from);
+    const dates = { startsOn: first, endsOn: addCivilDays(first, 6) };
+    const nextPlanStartsOn = addCivilDays(termEndsOn, 1);
+    const nextPlanStartsOnAfter = addCivilDays(termEndsOn, 8);
+    const screen = await openMiPlan({
+      "/api/v1/clients/current/subscription": () =>
+        jsonResponse(
+          view({
+            canRequestFreeze: false,
+            freeze: { id: "freeze-1", state, ...dates, nextPlanStartsOn, nextPlanStartsOnAfter },
+          }),
+        ),
+    });
+    await openFreezeRow(screen);
+
+    const card = within(screen.getByTestId("freeze-card"));
+    const texts = card.getAllByText(/./).map((node) => node.props.children);
+    const at = texts.indexOf(end);
+    // Under the plan's new end and before the note.
+    expect(texts.slice(at + 2, at + 4)).toEqual([
+      `${words} ${dayMonth(nextPlanStartsOnAfter)}`,
+      `Antes, el ${dayMonth(nextPlanStartsOn)}`,
+    ]);
+  });
+
+  it.each(["approved", "refused"])(
+    "says nothing of a next plan a %s pause did not move",
+    async (state) => {
+      const screen = await openMiPlan({
+        "/api/v1/clients/current/subscription": () =>
+          jsonResponse(
+            view({
+              canRequestFreeze: false,
+              queuedPlanStartsOn: addCivilDays(termEndsOn, 1),
+              freezeMovesNextPlan: true,
+              freeze: {
+                id: "freeze-1",
+                state,
+                startsOn: addCivilDays(today, 2),
+                endsOn: addCivilDays(today, 8),
+              },
+            }),
+          ),
+      });
+      await openFreezeRow(screen);
+
+      expect(screen.getByText("7 días")).toBeOnTheScreen();
+      expect(screen.queryByText(/^Tu próximo plan/)).toBeNull();
+    },
+  );
+
+  it("offers the pause when the next plan starts the day after (C12h3)", async () => {
     const screen = await openMiPlan({
       "/api/v1/clients/current/subscription": () =>
         jsonResponse(view({ queuedPlanStartsOn: addCivilDays(termEndsOn, 1) })),
     });
 
-    // Round 2 C12h: the row's subtitle is short; the notice says the date.
-    expect(screen.getByText("Ya no se puede congelar")).toBeOnTheScreen();
-    expect(screen.queryByText(/al día siguiente de que vence este/)).toBeNull();
-    expect(screen.queryByRole("button", { name: /^Congelar plan/ })).toBeNull();
+    expect(screen.getByRole("button", { name: /^Pausar plan/ })).toBeOnTheScreen();
+    expect(screen.queryByText("Ya no se puede pausar")).toBeNull();
   });
 
   it("keeps one focus: the discount under Renovar and no bottom booking button", async () => {
@@ -226,7 +312,7 @@ describe("Mi plan with a Freeze", () => {
         ),
     });
 
-    expect(screen.getByText(`Congelado el ${dayMonth(day)}`)).toBeOnTheScreen();
+    expect(screen.getByText(`En pausa el ${dayMonth(day)}`)).toBeOnTheScreen();
   });
 
   it("re-reads the plan when the request was decided before the withdrawal", async () => {
@@ -252,7 +338,7 @@ describe("Mi plan with a Freeze", () => {
     await fireEvent.press(confirm[confirm.length - 1]);
 
     await waitFor(() => {
-      expect(screen.getByText("Aprobado")).toBeOnTheScreen();
+      expect(screen.getByText("Aprobada")).toBeOnTheScreen();
     });
     expect(screen.getByText("La administración ya decidió tu solicitud.")).toBeOnTheScreen();
   });

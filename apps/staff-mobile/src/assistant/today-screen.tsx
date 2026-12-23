@@ -10,7 +10,6 @@ import {
   QueryFailure,
   Screen,
   spacing,
-  surfaces,
   usePullToRefresh,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
@@ -75,13 +74,12 @@ export function TodayScreen() {
     navigation.navigate("ClientsTab", { screen: "ClientSearch" });
   };
   const newClient = () => navigation.navigate("NewClient");
-  const newClientLink = <NewClientLink onPress={newClient} />;
 
   let day;
   if (search.searching) {
     day = (
       <ClientSearchResults
-        newClientLink={newClientLink}
+        newClientLink={<NewClientLink onPress={newClient} />}
         onNewClient={newClient}
         onOpen={open}
         search={search}
@@ -99,7 +97,7 @@ export function TodayScreen() {
         refreshControl={refreshControl}
         style={styles.scroll}
       >
-        {newClientLink}
+        <NewClientLink onPress={newClient} small />
         <TodayAgenda
           branchId={branch.id}
           key={branch.id}
@@ -124,15 +122,13 @@ export function TodayScreen() {
       <CenteredCard maxWidth={640} reachesFoot>
         <View style={styles.top}>
           {branch !== null && branches.options.length > 1 ? (
-            // Small text never sits on the 100 screen (follow-up 285 rule 3).
-            <View style={styles.branchCard} testID="today-branch-card">
-              <BranchField
-                onSelect={branches.select}
-                options={branches.options}
-                selectedId={branch.id}
-                selectedName={branch.name}
-              />
-            </View>
+            <BranchField
+              block={{ style: styles.branchCard, testID: "today-branch-card" }}
+              onSelect={branches.select}
+              options={branches.options}
+              selectedId={branch.id}
+              selectedName={branch.name}
+            />
           ) : null}
           <ClientSearchField search={search} />
         </View>
@@ -143,7 +139,7 @@ export function TodayScreen() {
 }
 
 const styles = StyleSheet.create({
-  branchCard: { ...surfaces.card, paddingHorizontal: spacing.mdLg, paddingVertical: spacing.smLg },
+  branchCard: { paddingVertical: spacing.smLg },
   header: { marginBottom: spacing.md },
   day: {
     gap: spacing.md,

@@ -91,14 +91,14 @@ describe("Cerrar caja (S25)", () => {
     });
     // Board E-S07: the check on a 56 pt rosa 100 disc inside the white resultado card.
     expect(screen.getByTestId("cash-close-result")).toHaveStyle({
-      backgroundColor: "#FFFBFB",
-      borderRadius: 20,
+      backgroundColor: "transparent",
+      borderRadius: 0,
     });
     expect(
       within(screen.getByTestId("cash-close-result")).getByTestId("state-screen-disc", {
         includeHiddenElements: true,
       }),
-    ).toHaveStyle({ backgroundColor: "#F9E7DF", height: 56, width: 56 });
+    ).toHaveStyle({ backgroundColor: "#EFE1DD", height: 56, width: 56 });
     expect(posted).toEqual([
       {
         body: { branchId: "branch-centro", countedCentavos: 51_000, note: "Faltó cambio" },
@@ -130,7 +130,7 @@ describe("Cerrar caja (S25)", () => {
     await fireEvent.changeText(screen.getByLabelText("¿Cuánto efectivo hay en la caja?"), "520");
     expect(screen.getByLabelText("Esperado según los pagos, Bs 520")).toBeOnTheScreen();
     expect(screen.getByLabelText("Diferencia · Bs 0 · Cuadra")).toBeOnTheScreen();
-    expect(screen.getByText("Cuadra")).toHaveStyle({ color: "#93615D" });
+    expect(screen.getByText("Cuadra")).toHaveStyle({ color: "#4A4A4A" });
     await fireEvent.changeText(screen.getByLabelText("¿Cuánto efectivo hay en la caja?"), "525,50");
     expect(screen.getByLabelText("Diferencia · +Bs 5,50 · Sobra efectivo")).toBeOnTheScreen();
     await fireEvent.changeText(screen.getByLabelText("¿Cuánto efectivo hay en la caja?"), "510");
@@ -227,7 +227,7 @@ describe("Cerrar caja (S25)", () => {
     expect(screen.queryByTestId("cash-close-confirm")).toBeNull();
     // E-S07a: the ruled kit aviso, its words in cuerpo ink.
     expect(screen.getByText("No pudimos cerrar la caja. Inténtalo de nuevo.")).toHaveStyle({
-      color: "#93615D",
+      color: "#4A4A4A",
       fontSize: 15,
     });
     expect(screen.queryByLabelText("Caja cerrada")).toBeNull();
@@ -254,6 +254,12 @@ describe("Cerrar caja (S25)", () => {
     expect(screen.getByTestId("cash-close-amount")).toHaveStyle({
       height: 64,
       paddingHorizontal: 20,
+    });
+    // E-S05b: a typed count takes the 2 pt Plomo outline.
+    await fireEvent.changeText(screen.getByLabelText("¿Cuánto efectivo hay en la caja?"), "850");
+    expect(screen.getByTestId("cash-close-amount")).toHaveStyle({
+      borderColor: "#4A4A4A",
+      borderWidth: 2,
     });
   });
 

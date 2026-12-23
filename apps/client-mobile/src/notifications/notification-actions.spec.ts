@@ -35,6 +35,15 @@ describe("clientNotificationAction", () => {
     [notice("invoice_ready", "invoice"), "Ver factura", ["ProfileTab", { screen: "MyInvoices" }]],
     [notice("freeze_approved"), "Ver mi plan", ["ProfileTab", { screen: "Subscription" }]],
     [notice("freeze_refused"), "Ver mi plan", ["ProfileTab", { screen: "Subscription" }]],
+    // Follow-up 347 (C19q, C19r).
+    [notice("plan_paused"), "Ver mi plan", ["ProfileTab", { screen: "Subscription" }]],
+    [notice("plan_pause_changed"), "Ver mi plan", ["ProfileTab", { screen: "Subscription" }]],
+    [notice("plan_pause_ended"), "Reservar una clase", ["Booking", { screen: "Browse" }]],
+    [
+      notice("founder_membership_recovered"),
+      "Ver mi plan",
+      ["ProfileTab", { screen: "Subscription" }],
+    ],
     [notice("subscription_expiring"), "Renovar mi plan", ["ProfileTab", { screen: "Plans" }]],
     [notice("founder_membership_lost"), "Ver planes", ["ProfileTab", { screen: "Plans" }]],
     // Follow-up 338b (C19p): «¡Empezó la preventa de Emma Pilates Studio!».

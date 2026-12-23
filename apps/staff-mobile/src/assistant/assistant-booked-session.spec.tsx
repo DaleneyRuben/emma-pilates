@@ -48,8 +48,8 @@ describe("Assistant booked Session", () => {
       expect(card.getByText("Ya reservada")).toBeOnTheScreen();
     });
     expect(card.queryByText("6/12 reservas")).toBeNull();
-    // Rule 13: with the class's drawing, the state reads on the hero's white label.
-    expect(card.getByText("Ya reservada")).toHaveStyle({ color: "#93615D" });
+    // Rule 13: with the class's drawing, the state reads as the hero's plain label.
+    expect(card.getByText("Ya reservada")).toHaveStyle({ color: "#6A4643" });
     expect(
       screen.getByTestId(/^session-card-.*-figure$/, { includeHiddenElements: true }),
     ).toBeOnTheScreen();

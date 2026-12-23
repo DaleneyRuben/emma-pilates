@@ -25,6 +25,8 @@ describe("UndoToast", () => {
       paddingVertical: 12,
     });
     expect(screen.getByTestId("glyph-trash", hidden)).toHaveProp("width", 18);
+    // C19d: the icon is white like the words beside it.
+    expect(screen.getByTestId("glyph-trash", hidden)).toHaveProp("stroke", "#FFFDFA");
     expect(screen.queryByTestId("glyph-check", hidden)).toBeNull();
     expect(screen.getByText("Notificación borrada")).toHaveStyle(textVariants["compacto-600"]);
     expect(screen.getByText("Deshacer")).toHaveStyle(textVariants.enlace);
@@ -58,10 +60,10 @@ describe("UndoToast with an action", () => {
     );
     expect(screen.getByTestId("glyph-phone", hidden)).toHaveProp("width", 20);
     expect(screen.getByRole("button", { name: "Anotar" })).toHaveStyle({
-      backgroundColor: "#FFFBFB",
+      backgroundColor: "#FFFDFA",
       minHeight: 44,
     });
-    expect(screen.getByText("Anotar")).toHaveStyle({ color: "#93615D" });
+    expect(screen.getByText("Anotar")).toHaveStyle({ color: "#4A4A4A" });
     await fireEvent.press(screen.getByRole("button", { name: "Anotar" }));
     expect(onAction).toHaveBeenCalledTimes(1);
 

@@ -386,7 +386,7 @@
    "y": 5356,
    "w": 390,
    "h": 844,
-   "title": "C09 · Ficha · congelada y con el próximo plan pagado"
+   "title": "C09 · Ficha · en pausa y con el próximo plan pagado"
   },
   "E-C10.dc.html": {
    "x": 4700,
@@ -645,7 +645,7 @@
    "y": 10412,
    "w": 390,
    "h": 844,
-   "title": "D03 · Hoy · plan siguiente programado"
+   "title": "D03 · Hoy · próximo plan programado"
   },
   "E-D04.dc.html": {
    "x": 1410,
@@ -673,35 +673,35 @@
    "y": 10412,
    "w": 390,
    "h": 844,
-   "title": "D07 · Congelamientos · con un pedido (una decidida, retirada)"
+   "title": "D07 · Pausas · con un pedido (una decidida, retirada)"
   },
   "E-D08.dc.html": {
    "x": 3290,
    "y": 10412,
    "w": 390,
    "h": 844,
-   "title": "D08 · Congelamientos · sin pedidos"
+   "title": "D08 · Pausas · sin pedidos"
   },
   "E-D09.dc.html": {
    "x": 3760,
    "y": 10412,
    "w": 390,
    "h": 844,
-   "title": "D09 · Revisar congelamiento · pedido"
+   "title": "D09 · Revisar pausa · pedido"
   },
   "E-D10.dc.html": {
    "x": 4230,
    "y": 10412,
    "w": 390,
    "h": 844,
-   "title": "D10 · Revisar congelamiento · aprobado"
+   "title": "D10 · Revisar pausa · aprobada"
   },
   "E-D11.dc.html": {
    "x": 4700,
    "y": 10412,
    "w": 390,
    "h": 844,
-   "title": "D11 · Rechazar congelamiento · otro motivo, con mensaje"
+   "title": "D11 · Rechazar pausa · otro motivo, con mensaje"
   },
   "E-D12.dc.html": {
    "x": 5170,
@@ -855,7 +855,7 @@
    "y": 12940,
    "w": 390,
    "h": 844,
-   "title": "F07 · Notificaciones (administradora) · por revisar (tres comprobantes y un congelamiento)"
+   "title": "F07 · Notificaciones (administradora) · por revisar (tres comprobantes y una pausa)"
   },
   "E-F08.dc.html": {
    "x": 3290,
@@ -1737,7 +1737,7 @@
    "y": 27600,
    "w": 390,
    "h": 844,
-   "title": "C09a · Ficha · congelamiento pedido, por revisar"
+   "title": "C09a · Ficha · pausa pedida, por revisar"
   },
   "E-C10a.dc.html": {
    "x": 6580,
@@ -1898,7 +1898,7 @@
    "y": 27600,
    "w": 390,
    "h": 844,
-   "title": "R06a · Detalle de clase · otro rechazo (plan congelado)"
+   "title": "R06a · Detalle de clase · otro rechazo (plan en pausa)"
   },
   "E-R07a.dc.html": {
    "x": 17390,
@@ -2003,14 +2003,14 @@
    "y": 27600,
    "w": 390,
    "h": 844,
-   "title": "P06a · Pago registrado · efectivo, plan siguiente"
+   "title": "P06a · Pago registrado · efectivo, próximo plan"
   },
   "E-P07a.dc.html": {
    "x": 24440,
    "y": 27600,
    "w": 390,
    "h": 844,
-   "title": "P07a · Comprobante enviado · QR, plan siguiente"
+   "title": "P07a · Comprobante enviado · QR, próximo plan"
   },
   "E-K01a.dc.html": {
    "x": 24910,
@@ -2122,7 +2122,7 @@
    "y": 29144,
    "w": 390,
    "h": 844,
-   "title": "D04b · Revisar pago · empieza más adelante, sin ser plan siguiente (dato de este tablero: Fabiola empieza el lun 30 nov)"
+   "title": "D04b · Revisar pago · empieza más adelante, sin ser próximo plan (dato de este tablero: Fabiola empieza el lun 30 nov)"
   },
   "E-D04c.dc.html": {
    "x": 3760,
@@ -2185,63 +2185,63 @@
    "y": 29144,
    "w": 390,
    "h": 844,
-   "title": "D10a · Revisar congelamiento · rechazado, con su motivo (el vencimiento no se mueve)"
+   "title": "D10a · Revisar pausa · rechazada, con su motivo (el vencimiento no se mueve)"
   },
   "E-D10b.dc.html": {
    "x": 7990,
    "y": 29144,
    "w": 390,
    "h": 844,
-   "title": "D10b · Revisar congelamiento · retirado por la clienta (el vencimiento no se mueve)"
+   "title": "D10b · Revisar pausa · retirada por la clienta (el vencimiento no se mueve)"
   },
   "E-D09a.dc.html": {
    "x": 8460,
    "y": 29144,
    "w": 390,
    "h": 844,
-   "title": "D09a · Revisar congelamiento · ya empezó (dato de este tablero: pide desde el jue 26 nov)"
+   "title": "D09a · Revisar pausa · ya empezó (dato de este tablero: pide desde el jue 26 nov)"
   },
   "E-D09b.dc.html": {
    "x": 8930,
    "y": 29144,
    "w": 390,
    "h": 844,
-   "title": "D09b · Revisar congelamiento · ya fue decidido"
+   "title": "D09b · Revisar pausa · ya fue decidida"
   },
   "E-D09b2.dc.html": {
    "x": 9400,
    "y": 29144,
    "w": 390,
    "h": 844,
-   "title": "D09b2 · Revisar congelamiento · no puedes decidir un congelamiento"
+   "title": "D09b2 · Revisar pausa · no puedes decidir una pausa"
   },
   "E-D09b3.dc.html": {
    "x": 0,
    "y": 30108,
    "w": 390,
    "h": 844,
-   "title": "D09b3 · Revisar congelamiento · no se pudo guardar la decisión"
+   "title": "D09b3 · Revisar pausa · no se pudo guardar la decisión"
   },
   "E-D09c.dc.html": {
    "x": 470,
    "y": 30108,
    "w": 390,
    "h": 844,
-   "title": "D09c · Revisar congelamiento · no se pudo cargar"
+   "title": "D09c · Revisar pausa · no se pudo cargar"
   },
   "E-D11a.dc.html": {
    "x": 940,
    "y": 30108,
    "w": 390,
    "h": 844,
-   "title": "D11a · Rechazar congelamiento · sin motivo elegido"
+   "title": "D11a · Rechazar pausa · sin motivo elegido"
   },
   "E-D11b.dc.html": {
    "x": 1410,
    "y": 30108,
    "w": 390,
    "h": 844,
-   "title": "D11b · Rechazar congelamiento · otro motivo, falta el mensaje"
+   "title": "D11b · Rechazar pausa · otro motivo, falta el mensaje"
   },
   "E-D12a.dc.html": {
    "x": 1880,
@@ -2808,7 +2808,7 @@
    "y": 33964,
    "w": 390,
    "h": 844,
-   "title": "F07a · Notificaciones (administradora) · desplazado: ya revisados, decididos hoy y retirado por la clienta"
+   "title": "F07a · Notificaciones (administradora) · desplazado: ya revisados, decididos hoy y una pausa retirada por la clienta"
   },
   "E-F07b.dc.html": {
    "x": 470,
@@ -3592,7 +3592,7 @@
    "y": 41838,
    "w": 390,
    "h": 844,
-   "title": "D09b4 · Revisar congelamiento · ya fue rechazado"
+   "title": "D09b4 · Revisar pausa · ya fue rechazada"
   },
   "E-D36f.dc.html": {
    "x": 1410,
@@ -4489,7 +4489,7 @@
   "t8": {
    "x": 0,
    "y": 10152,
-   "text": "Administración · Pagos, congelamientos y cancelar clases",
+   "text": "Administración · Pagos, pausas y cancelar clases",
    "kind": "title1",
    "maxW": 7050
   },

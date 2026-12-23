@@ -50,6 +50,7 @@ const directory = (
   findActiveSubscription: jest.fn().mockResolvedValue(null),
   findLatestSubscription: jest.fn().mockResolvedValue(null),
   findFutureSubscription: jest.fn().mockResolvedValue(null),
+  readPlanPause: jest.fn().mockResolvedValue(null),
   readClosureOutlook: jest.fn().mockResolvedValue(outlook),
   saveProfile: jest
     .fn()

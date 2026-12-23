@@ -1,3 +1,4 @@
+import { cn } from "../../lib/cn";
 import {
   correctClientAcquisition,
   getClientAcquisition,
@@ -10,15 +11,22 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
+import { X } from "../../components/ui/icons";
 import { useId, useState } from "react";
 import { adminFetch } from "../../api/fetcher";
 import { isApiError } from "../../api/problem";
 import { fieldMessageClass } from "../../components/form/form";
-import { SummaryRow } from "../../components/panel/summary-rows";
+import {
+  PanelBlock,
+  SummaryRow,
+  SummaryRows,
+} from "../../components/panel/summary-rows";
 import { Button } from "../../components/ui/button";
+import { InlineError } from "../../components/ui/inline-error";
 import { Input } from "../../components/ui/input";
 import { Label } from "../../components/ui/label";
 import { Select } from "../../components/ui/select";
+import { closeButtonClass } from "../../components/ui/sheet";
 import {
   channelLabels,
   declaredChannels,
@@ -92,7 +100,7 @@ function AcquisitionForm({
   };
 
   return (
-    <div className="flex flex-col gap-3 rounded-control border border-borde bg-superficie p-3">
+    <div className="flex flex-col gap-3.5">
       <div className="flex flex-col gap-1.5">
         <Label htmlFor={`${ids}-channel`}>Canal</Label>
         <Select
@@ -134,19 +142,13 @@ function AcquisitionForm({
           </p>
         ) : null}
       </div>
-      <div className="flex flex-wrap gap-2">
-        <Button
-          type="button"
-          size="sm"
-          busy={correction.isPending}
-          onClick={save}
-        >
-          Guardar
-        </Button>
-        <Button type="button" size="sm" variant="ghost" onClick={onDone}>
-          Cancelar
-        </Button>
-      </div>
+      <Button
+        busy={correction.isPending}
+        onClick={save}
+        className="md:self-start"
+      >
+        Guardar
+      </Button>
     </div>
   );
 }
@@ -156,46 +158,33 @@ function AcquisitionRows({
 }: {
   acquisition: ClientAcquisitionDto;
 }) {
+  const { referrer } = acquisition;
   const answeredOtherwise =
     acquisition.declaredChannel !== "unknown" &&
     acquisition.declaredChannel !== acquisition.channel;
   return (
-    <dl className="flex flex-col divide-y divide-borde rounded-control border border-borde bg-superficie">
-      <SummaryRow label="Canal">
-        <span className="flex flex-col items-end">
-          <span
-            className={
-              acquisition.channel === "unknown" ? "text-texto" : undefined
-            }
-          >
-            {channelLabels[acquisition.channel]}
-          </span>
-          {answeredOtherwise ? (
-            <span className="tipo-secundario text-texto">
-              Ella respondió: {channelLabels[acquisition.declaredChannel]}
-            </span>
-          ) : null}
-        </span>
-      </SummaryRow>
-      {acquisition.referralCode === null ? null : (
-        <SummaryRow label="Código">
-          <span className="rounded-control border border-borde-fuerte bg-superficie px-2 py-0.5 tipo-titulo-fila text-texto tabular">
-            {acquisition.referralCode}
-          </span>
+    <>
+      <SummaryRows>
+        <SummaryRow label="Canal">
+          {channelLabels[acquisition.channel]}
         </SummaryRow>
+        {answeredOtherwise ? (
+          <SummaryRow label="Ella respondió">
+            {channelLabels[acquisition.declaredChannel]}
+          </SummaryRow>
+        ) : null}
+        {acquisition.referralCode === null ? null : (
+          <SummaryRow label="Código">{acquisition.referralCode}</SummaryRow>
+        )}
+      </SummaryRows>
+      {referrer === null ? null : (
+        <p className="tipo-secundario text-texto">
+          {referrer.kind === "trainer"
+            ? `La trajo la instructora ${referrer.name}`
+            : `La recomendó ${referrer.name}`}
+        </p>
       )}
-      {acquisition.referrer === null ? null : (
-        <SummaryRow
-          label={
-            acquisition.referrer.kind === "trainer"
-              ? "La trajo la instructora"
-              : "La recomendó"
-          }
-        >
-          {acquisition.referrer.name}
-        </SummaryRow>
-      )}
-    </dl>
+    </>
   );
 }
 
@@ -204,37 +193,51 @@ function AcquisitionRows({
 export function ClientAcquisitionBlock({ clientId }: { clientId: string }) {
   const query = useQuery(acquisitionQueryOptions(clientId));
   const [editing, setEditing] = useState(false);
-  const titleId = useId();
 
   return (
-    <section aria-labelledby={titleId} className="flex flex-col gap-1.5">
-      <div className="flex items-center justify-between gap-3">
-        <h3 id={titleId} className="tipo-etiqueta text-texto">
-          ¿Cómo nos conociste?
-        </h3>
-        {query.data === undefined || editing ? null : (
-          <Button
+    <PanelBlock
+      title="¿Cómo nos conociste?"
+      action={
+        query.data === undefined ? undefined : editing ? (
+          <button
             type="button"
-            variant="link"
-            size="sm"
+            aria-label="Cerrar la corrección"
+            onClick={() => setEditing(false)}
+            className={cn(closeButtonClass, "-mr-2")}
+          >
+            <X size={22} aria-hidden="true" />
+          </button>
+        ) : (
+          <button
+            type="button"
             onClick={() => setEditing(true)}
+            className="inline-flex min-h-11 items-center rounded-[6px] tipo-compacto-500 focus-visible:shadow-foco"
           >
             Corregir
-          </Button>
-        )}
-      </div>
-      {query.data === undefined ? (
-        <p className="tipo-cuerpo text-texto">
-          {query.isError ? "No pudimos leer este dato." : "Cargando…"}
-        </p>
-      ) : editing ? (
-        <AcquisitionForm
-          acquisition={query.data}
-          onDone={() => setEditing(false)}
-        />
+          </button>
+        )
+      }
+    >
+      {query.data !== undefined ? (
+        editing ? (
+          <AcquisitionForm
+            acquisition={query.data}
+            onDone={() => setEditing(false)}
+          />
+        ) : (
+          <AcquisitionRows acquisition={query.data} />
+        )
+      ) : query.isError ? (
+        <InlineError>No pudimos leer este dato.</InlineError>
       ) : (
-        <AcquisitionRows acquisition={query.data} />
+        <div className="flex flex-col gap-2 tipo-compacto">
+          <p>Cargando…</p>
+          <span
+            aria-hidden="true"
+            className="h-3.5 w-[70%] rounded-[8px] bg-suave"
+          />
+        </div>
       )}
-    </section>
+    </PanelBlock>
   );
 }

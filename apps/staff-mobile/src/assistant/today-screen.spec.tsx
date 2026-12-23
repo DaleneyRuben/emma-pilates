@@ -84,13 +84,13 @@ describe("Hoy, the Assistant's first tab (E7 pick A)", () => {
     expect(within(hero).getByText(/^\d{2}:\d{2} · Mat Pilates$/)).toBeOnTheScreen();
     expect(within(hero).getByText("3/8 reservas")).toBeOnTheScreen();
     expect(within(hero).getAllByTestId("hero-attendee")).toHaveLength(3);
-    // Redesign E-S01: the class drawing on the card and the places on a white label.
+    // Redesign E-S01: the class drawing on the card and the places as a plain label.
     expect(
       within(hero).getByTestId("today-session-session-next-figure", {
         includeHiddenElements: true,
       }),
     ).toBeOnTheScreen();
-    expect(within(hero).getByText("3/8 reservas")).toHaveStyle({ color: "#93615D" });
+    expect(within(hero).getByText("3/8 reservas")).toHaveStyle({ color: "#6A4643" });
     expect(within(screen.getByTestId("today-later")).getByText("Reformer Pilates")).toBeTruthy();
     expect(screen.queryByTestId("schedule-session-session-early")).toBeNull();
   });
@@ -105,7 +105,7 @@ describe("Hoy, the Assistant's first tab (E7 pick A)", () => {
     expect(screen.queryByText("Al final del día")).toBeNull();
     expect(screen.queryByText(/facturas? pendientes?/)).toBeNull();
     // Redesign E-S01: «Pendientes» is the group's title, each row's icon on a disc.
-    expect(screen.getByRole("header", { name: "Pendientes" })).toHaveStyle({ fontSize: 18 });
+    expect(screen.getByRole("header", { name: "Pendientes" })).toHaveStyle({ fontSize: 20 });
     expect(
       within(screen.getByTestId("today-pending")).getAllByTestId("plain-row-disc", {
         includeHiddenElements: true,
@@ -143,6 +143,18 @@ describe("Hoy, the Assistant's first tab (E7 pick A)", () => {
 
     await fireEvent.press(screen.getByRole("button", { name: "Crear clienta nueva" }));
     await waitFor(() => expect(screen.getByLabelText("Nueva clienta")).toBeOnTheScreen());
+  });
+
+  // E-S01, E-S02: small on the day; E-S03 draws it full size under the results.
+  it("draws «Crear clienta nueva» small on the day and full size under a search", async () => {
+    const screen = await openToday();
+    const link = () => screen.getByTestId("client-search-new-client");
+    expect(link()).toHaveStyle({ minHeight: 44 });
+
+    await fireEvent.changeText(screen.getByPlaceholderText("Nombre, teléfono o correo"), "luc");
+    await screen.findByRole("button", { name: "Ver clienta Lucía Fernández" });
+
+    expect(link()).toHaveStyle({ minHeight: 52 });
   });
 
   it("follows the Branch picked when she works at several, titled «Hoy» (E-S01a)", async () => {

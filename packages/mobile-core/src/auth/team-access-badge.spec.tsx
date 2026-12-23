@@ -9,9 +9,8 @@ describe("TeamAccessBadge", () => {
     const screen = await render(<TeamAccessBadge />);
 
     expect(screen.getByTestId("team-access-badge")).toHaveStyle({
-      backgroundColor: "#FFFBFB",
+      backgroundColor: "#FFFDFA",
       borderRadius: 999,
-      boxShadow: "0 2px 6px rgba(147,97,93,0.14)",
       height: 26,
       paddingHorizontal: 11,
     });

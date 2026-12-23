@@ -46,37 +46,37 @@ export function PaymentChargeBlock({
       <View style={styles.who}>
         {clientPhoto === null ? (
           <View style={styles.circle}>
-            <Text allowFontScaling={false} variant="pastilla">
+            <Text allowFontScaling={false} tone="onRose" variant="pastilla">
               {initials(clientName)}
             </Text>
           </View>
         ) : (
           <ClientFace fetcher={fetcher} name={clientName} photo={clientPhoto} size={32} />
         )}
-        <Text style={styles.name} tone="onDark" variant="compacto-600">
+        <Text style={styles.name} tone="onRose" variant="compacto-600">
           {`${clientName} · ${quote.name}`}
         </Text>
         {pending ? (
-          <StatePill style={styles.tag} testID="payment-pending-tag" tone="white">
+          <StatePill style={styles.tag} testID="payment-pending-tag" tone="onRose">
             Por confirmar
           </StatePill>
         ) : null}
       </View>
       <View style={styles.bottom}>
         <View>
-          <Text tone="onDark" variant="etiqueta">
+          <Text tone="onRose" variant="etiqueta">
             A cobrar
           </Text>
-          <Text tone="onDark" variant="cifra-grande">
+          <Text tone="onRose" variant="cifra-grande">
             {formatMoney(quote.priceCentavos)}
           </Text>
         </View>
         <View style={styles.detail}>
-          <Text style={styles.detailLine} tone="onDark" variant="compacto">
+          <Text style={styles.detailLine} tone="onRose" variant="compacto">
             {staffPlanPrice(quote)}
           </Text>
           {discount > 0 ? (
-            <Text style={styles.detailLine} tone="onDark" variant="compacto">
+            <Text style={styles.detailLine} tone="onRose" variant="compacto">
               {`Descuento · −${formatMoney(discount)}`}
             </Text>
           ) : null}
@@ -100,9 +100,10 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     justifyContent: "space-between",
   },
+  // 1.7.0: cacao initials on a #EFE1DD disc, as on every rose card.
   circle: {
     alignItems: "center",
-    backgroundColor: colors.onEmphasis,
+    backgroundColor: colors.secondaryTint,
     borderRadius: radii.pill,
     height: 32,
     justifyContent: "center",

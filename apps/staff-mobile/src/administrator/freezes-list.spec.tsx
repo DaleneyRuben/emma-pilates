@@ -14,7 +14,7 @@ import {
 
 jest.setTimeout(30_000);
 
-const explanation = "Pausan el plan de la clienta. Los días congelados se suman a su vencimiento.";
+const explanation = "Pausan el plan de la clienta. Los días en pausa se suman a su vencimiento.";
 
 const openFreezes = async (
   requested: FreezeReviewDto[],
@@ -39,9 +39,7 @@ const openFreezes = async (
   const screen = await render(<App runtime={createStaffRuntime(fetcher, "administrator")} />);
   await waitFor(() => expect(screen.getByRole("button", { name: entry })).toBeOnTheScreen());
   await fireEvent.press(screen.getByRole("button", { name: entry }));
-  await waitFor(() =>
-    expect(screen.getByRole("header", { name: "Congelamientos" })).toBeOnTheScreen(),
-  );
+  await waitFor(() => expect(screen.getByRole("header", { name: "Pausas" })).toBeOnTheScreen());
   return screen;
 };
 
@@ -52,21 +50,21 @@ describe("freezes list", () => {
   });
 
   it("heads the list like Facturas, with no explanation line (E-D07)", async () => {
-    const screen = await openFreezes([requestedFreeze], [], "Congelamientos, 1, Por revisar");
+    const screen = await openFreezes([requestedFreeze], [], "Pausas, 1, Por revisar");
 
     await waitFor(() => expect(screen.getByText("Por revisar · 1")).toBeOnTheScreen());
     // Walkthrough finding 52: the title sits in the bar, as on Facturas and
     // Cancelar una clase, instead of a cramped subtitle under it.
     expect(
-      StyleSheet.flatten(screen.getByRole("header", { name: "Congelamientos" }).props.style),
-    ).toMatchObject({ fontSize: 30 });
+      StyleSheet.flatten(screen.getByRole("header", { name: "Pausas" }).props.style),
+    ).toMatchObject({ fontSize: 34 });
     // Redesign round 2 (E-D07): the note «Pausan el plan…» is gone.
     expect(screen.queryByText(explanation)).toBeNull();
   });
 
   // Redesign round 2 (E-D08): the empty state is the drawing and its title only.
   it("shows the empty state without a note or an explanation", async () => {
-    const screen = await openFreezes([], [approvedFreeze], "Congelamientos, 0, Al día");
+    const screen = await openFreezes([], [approvedFreeze], "Pausas, 0, Al día");
 
     await waitFor(() =>
       expect(screen.getByText("No hay solicitudes por revisar")).toBeOnTheScreen(),
@@ -78,27 +76,28 @@ describe("freezes list", () => {
   });
 
   it("shows the dates and days whole, with the reason on its own line", async () => {
-    const screen = await openFreezes([requestedFreeze], [], "Congelamientos, 1, Por revisar");
+    const screen = await openFreezes([requestedFreeze], [], "Pausas, 1, Por revisar");
 
     await waitFor(() => expect(screen.getByText("lun 9 al dom 15 nov · 7 días")).toBeOnTheScreen());
     expect(screen.getByText("lun 9 al dom 15 nov · 7 días").props.numberOfLines).toBeUndefined();
     expect(screen.getByText("Viaje de trabajo")).toBeOnTheScreen();
     // Review: the row's label replaces its text for screen readers, so the
     // dates, days and reason are its hint.
-    expect(
-      screen.getByRole("button", { name: "Revisar congelamiento de Lucía Fernández" }),
-    ).toHaveProp("accessibilityHint", "lun 9 al dom 15 nov · 7 días · Viaje de trabajo");
-    await fireEvent.press(
-      screen.getByRole("button", { name: "Revisar congelamiento de Lucía Fernández" }),
+    expect(screen.getByRole("button", { name: "Revisar la pausa de Lucía Fernández" })).toHaveProp(
+      "accessibilityHint",
+      "lun 9 al dom 15 nov · 7 días · Viaje de trabajo",
     );
-    await waitFor(() => expect(screen.getByLabelText("Revisar congelamiento")).toBeOnTheScreen());
+    await fireEvent.press(
+      screen.getByRole("button", { name: "Revisar la pausa de Lucía Fernández" }),
+    );
+    await waitFor(() => expect(screen.getByLabelText("Revisar pausa")).toBeOnTheScreen());
   });
 
   it("lists the decided requests under the pending ones and opens them", async () => {
     const screen = await openFreezes(
       [requestedFreeze],
       [approvedFreeze, refusedFreeze],
-      "Congelamientos, 1, Por revisar",
+      "Pausas, 1, Por revisar",
     );
 
     await waitFor(() => expect(screen.getByText("Decididas")).toBeOnTheScreen());
@@ -108,7 +107,7 @@ describe("freezes list", () => {
     expect(screen.getByText("Carla Vaca")).toBeOnTheScreen();
     expect(screen.getByText("Rechazada")).toBeOnTheScreen();
 
-    await fireEvent.press(screen.getByRole("button", { name: "Ver congelamiento de Ana Rojas" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Ver la pausa de Ana Rojas" }));
     await waitFor(() =>
       expect(
         screen.getByText("Aprobada por Paola Mendoza el dom 8 nov a las 10:15"),
@@ -118,7 +117,7 @@ describe("freezes list", () => {
   });
 
   it("keeps the decided section when nothing waits for review", async () => {
-    const screen = await openFreezes([], [approvedFreeze], "Congelamientos, 0, Al día");
+    const screen = await openFreezes([], [approvedFreeze], "Pausas, 0, Al día");
 
     await waitFor(() =>
       expect(screen.getByText("No hay solicitudes por revisar")).toBeOnTheScreen(),
@@ -128,7 +127,7 @@ describe("freezes list", () => {
   });
 
   it("still lists the pending requests when an older API has no decided list", async () => {
-    const screen = await openFreezes([requestedFreeze], null, "Congelamientos, 1, Por revisar");
+    const screen = await openFreezes([requestedFreeze], null, "Pausas, 1, Por revisar");
 
     await waitFor(() => expect(screen.getByText("Por revisar · 1")).toBeOnTheScreen());
     expect(screen.queryByText("Decididas")).toBeNull();
@@ -140,26 +139,22 @@ describe("freezes list", () => {
     jest
       .spyOn(Dimensions, "get")
       .mockReturnValue({ width: 1024, height: 1366, scale: 2, fontScale: 1 });
-    const screen = await openFreezes(
-      [requestedFreeze],
-      [approvedFreeze],
-      "Congelamientos, 1, Por revisar",
-    );
+    const screen = await openFreezes([requestedFreeze], [approvedFreeze], "Pausas, 1, Por revisar");
 
     const detail = () => within(screen.getByTestId("list-detail-detail"));
     await waitFor(() =>
-      expect(detail().getByRole("header", { name: "Revisar congelamiento" })).toBeOnTheScreen(),
+      expect(detail().getByRole("header", { name: "Revisar pausa" })).toBeOnTheScreen(),
     );
     expect(detail().getByRole("button", { name: "Aprobar" })).toBeOnTheScreen();
     expect(detail().queryByRole("button", { name: /^Volver/ })).toBeNull();
     expect(
       screen.getByRole("button", {
-        name: `Revisar congelamiento de ${requestedFreeze.clientName}`,
+        name: `Revisar la pausa de ${requestedFreeze.clientName}`,
       }),
-    ).toHaveStyle({ backgroundColor: "#93615D" });
+    ).toHaveStyle({ backgroundColor: "#93615D", borderRadius: 16 });
 
     await fireEvent.press(
-      screen.getByRole("button", { name: `Ver congelamiento de ${approvedFreeze.clientName}` }),
+      screen.getByRole("button", { name: `Ver la pausa de ${approvedFreeze.clientName}` }),
     );
     await waitFor(() => expect(detail().queryByRole("button", { name: "Aprobar" })).toBeNull());
     jest.restoreAllMocks();

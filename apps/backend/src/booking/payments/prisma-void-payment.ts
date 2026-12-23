@@ -17,6 +17,11 @@ import {
   type NotificationRecorder,
 } from '../../notifications/prisma-notification-store';
 import { addCivilDays, boliviaDate } from '../../time/bolivia-time';
+import { endPausesOfVoidedPlan } from './end-pauses-with-voided-plan';
+import {
+  recoverFounderLostByCut,
+  restorePlansCutBySale,
+} from './restore-cut-plan';
 import { VoidSaleError, type VoidedSale } from './void-sale';
 import { reverseWhatTheSaleGranted } from './void-reversals';
 
@@ -79,6 +84,13 @@ export const createPrismaVoidPayment = (
       throw new VoidSaleError('payment_not_voidable');
     }
 
+    const voided = {
+      clientId: payment.clientId,
+      subscriptionId: payment.subscription.id,
+      actor: input.actor,
+      now: input.now,
+    };
+    await endPausesOfVoidedPlan(transaction, recordNotification, voided);
     const endsOn = addCivilDays(boliviaDate(input.now), -1);
     await transaction.payment.update({
       where: { id: payment.id },
@@ -92,6 +104,11 @@ export const createPrismaVoidPayment = (
     await transaction.subscription.update({
       where: { id: payment.subscription.id },
       data: { endsOn, endedByVoid: true },
+    });
+    // First: what follows asks which plans she still has.
+    const cutPlans = await restorePlansCutBySale(transaction, {
+      ...voided,
+      paymentId: payment.id,
     });
     await reverseWhatTheSaleGranted(transaction, {
       paymentId: payment.id,
@@ -132,6 +149,13 @@ export const createPrismaVoidPayment = (
         recordNotification,
       });
     }
+
+    await recoverFounderLostByCut(
+      transaction,
+      recordNotification,
+      { ...voided, paymentId: payment.id },
+      cutPlans,
+    );
 
     await transaction.auditRecord.create({
       data: {

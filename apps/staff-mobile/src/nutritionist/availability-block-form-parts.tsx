@@ -79,7 +79,7 @@ export function Pill({
   );
 }
 
-/** S17's «A partir del» tile: the weekday (or «Hoy») over the `cifra` day number. */
+/** S17's «A partir del» tile, thinly outlined on its closed card: the weekday (or «Hoy») over the `cifra` day number. */
 export function DateTile({
   accessibilityLabel,
   date,
@@ -100,7 +100,7 @@ export function DateTile({
       accessibilityRole="button"
       accessibilityState={{ selected }}
       onPress={onPress}
-      style={[styles.tile, chipStyles.box, selected && chipStyles.boxSelected]}
+      style={[chipStyles.box, styles.tile, selected && chipStyles.boxSelected]}
     >
       <Text tone={selected ? "onDark" : "ink"} variant="pastilla">
         {date === today ? "Hoy" : weekday.toLowerCase()}
@@ -161,7 +161,9 @@ const styles = StyleSheet.create({
   fill: { borderRadius: 12, flex: 1, minHeight: 40, minWidth: 0, paddingHorizontal: 0 },
   tile: {
     alignItems: "center",
+    borderColor: colors.borderSoft,
     borderRadius: 12,
+    borderWidth: 1,
     gap: spacing.xxs,
     height: 60,
     justifyContent: "center",

@@ -10,7 +10,7 @@ export function VoidedSales({ sales }: { sales: VoidedSale[] }) {
   return (
     <section
       aria-label="Ventas anuladas"
-      className="flex flex-col gap-2 rounded-tarjeta bg-superficie shadow-tarjeta px-4 py-3"
+      className="flex flex-col gap-1.5 rounded-tarjeta border border-borde bg-superficie px-4 py-3"
     >
       <h2 className="tipo-titulo-fila text-texto">Ventas anuladas</h2>
       <p className="tipo-secundario text-texto">

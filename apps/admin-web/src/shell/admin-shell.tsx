@@ -1,27 +1,28 @@
 import { useQuery } from "@tanstack/react-query";
 import { CatchBoundary, Outlet, useRouterState } from "@tanstack/react-router";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { currentSessionQueryOptions } from "../session/session-queries";
-import { pageTitleOf } from "../app/navigation";
+import { pageNameOf, pageTitleOf } from "../app/navigation";
 import { useDocumentTitle } from "../app/use-document-title";
 import { PageRecoveryState } from "../components/page/page-recovery-state";
+import { Leaf } from "../components/page/leaf";
+import { PageNameContext } from "../components/page/page-name-context";
 import { PageTabsContext } from "../components/page/page-tabs-context";
 import { activeBranchesQueryOptions } from "./branch/branch-queries";
 import { BranchProvider } from "./branch/branch-provider";
 import { DestinationTabs } from "./destination-tabs";
 import { Sidebar } from "./rail/sidebar";
-import { BranchCell, TopBar } from "./top-bar";
+import { TabBar } from "./rail/tab-bar";
+import { TopBar } from "./top-bar";
 import { useIsNarrowViewport } from "./use-media-query";
 
-// Rosa Emma (design/web): the Rosa profundo sidebar on the left, the
-// Rubor band with the top bar over the page header, and the page on 100
-// (each page's header draws its destination's tabs); at phone width the
-// sidebar becomes the menu drawer of a Rosa profundo top bar and the Branch
-// cell opens the band. A
-// page that throws while drawing is replaced by the recovery state inside
-// the main area (WEB-032); Reintentar resets it, and so does another page's
-// match once it is committed (the location moves before the matches do, so
-// the pathname would reset the boundary onto the page that just failed).
+// Follow-up 345: on the laptop the side menu is a closed card and the page
+// sits beside it on the studio's ground; on the phone the page fills the
+// screen above a floating tab bar. The leaf is Inicio's alone. A page that
+// throws while drawing is replaced by the recovery state inside the main
+// area (WEB-032); Reintentar resets it, and so does another page's match
+// once it is committed (the location moves before the matches do, so the
+// pathname would reset the boundary onto the page that just failed).
 const noBranches: never[] = [];
 const tabs = <DestinationTabs />;
 
@@ -43,7 +44,12 @@ function useFocusContentOnNavigation(
   return pathname;
 }
 
-export function AdminShell() {
+export function AdminShell({
+  children = <Outlet />,
+}: {
+  /** What the shell frames when the address is none of its pages. */
+  children?: ReactNode;
+}) {
   const narrow = useIsNarrowViewport();
   const branches = useQuery(activeBranchesQueryOptions());
   const accountId = useQuery(currentSessionQueryOptions()).data?.accountId;
@@ -60,42 +66,37 @@ export function AdminShell() {
       branches={branches.data ?? noBranches}
       status={branches.status}
     >
-      <a
-        href="#contenido"
-        className="sr-only tipo-secundario text-texto focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-control focus:bg-superficie-hundida focus:px-3 focus:py-2 focus:shadow-popover"
-      >
-        Saltar al contenido
-      </a>
-      <div className="flex min-h-svh bg-fondo text-texto">
-        {narrow ? null : <Sidebar />}
-        <div className="flex min-w-0 flex-1 flex-col">
-          <TopBar />
-          <main
-            id="contenido"
-            ref={main}
-            tabIndex={-1}
-            className="flex flex-1 flex-col bg-fondo px-4 pb-8 outline-none focus-visible:shadow-none lg:px-9 lg:pb-14"
-          >
-            {narrow ? (
-              <div className="-mx-4 flex bg-banda px-4 pt-[18px]">
-                <BranchCell />
-              </div>
-            ) : null}
-            {/* WEB-045: a flex column, so a loading state in the page can
-                grow into what the main area has left (src/carga.css). */}
-            <div className="flex min-w-0 flex-col">
+      <PageNameContext.Provider value={pageNameOf(pathname)}>
+        <a
+          href="#contenido"
+          className="sr-only tipo-boton-chico text-sobre-primario focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:inline-flex focus:h-11 focus:items-center focus:rounded-full focus:bg-primario focus:px-4 focus:shadow-foco-solido"
+        >
+          Saltar al contenido
+        </a>
+        <div className="relative flex min-h-svh overflow-x-clip fondo-marca text-texto md:gap-7 md:pt-4 md:pr-10 md:pb-4 md:pl-4">
+          {pathname === "/" ? <Leaf /> : null}
+          {narrow ? null : <Sidebar />}
+          <div className="relative flex min-w-0 flex-1 flex-col gap-3 px-4 pt-[22px] pb-[132px] md:gap-5 md:px-0 md:pt-1.5 md:pb-4">
+            <TopBar />
+            <main
+              id="contenido"
+              ref={main}
+              tabIndex={-1}
+              className="flex min-w-0 flex-1 flex-col outline-none focus-visible:shadow-none"
+            >
               <PageTabsContext.Provider value={tabs}>
                 <CatchBoundary
                   getResetKey={() => pageKey}
                   errorComponent={PageRecoveryState}
                 >
-                  <Outlet />
+                  {children}
                 </CatchBoundary>
               </PageTabsContext.Provider>
-            </div>
-          </main>
+            </main>
+          </div>
+          {narrow ? <TabBar /> : null}
         </div>
-      </div>
+      </PageNameContext.Provider>
     </BranchProvider>
   );
 }

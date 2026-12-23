@@ -24,10 +24,11 @@ const linesOf = (row: StaffPayRowDto, kind: string) =>
   row.statement.lines.filter((line) => line.kind === kind);
 
 // A Nutritionist's evaluation the Client missed still counts (owner,
-// 2026-11-28); its detail ends «· no vino».
+// 2026-11-28); its detail ends «· faltó» («· no vino» on an older one).
+const missedMark = /(no vino|faltó)$/;
 const missedOf = (row: StaffPayRowDto) =>
   linesOf(row, "evaluation").filter((line) =>
-    line.detail.trim().endsWith("no vino"),
+    missedMark.test(line.detail.trim()),
   ).length;
 
 function evaluationSummary(row: StaffPayRowDto, missed: boolean): string {
@@ -41,7 +42,7 @@ function evaluationSummary(row: StaffPayRowDto, missed: boolean): string {
       : count;
   const noShows = missedOf(row);
   if (!missed || noShows === 0) return base;
-  return `${base} (${noShows} ${noShows === 1 ? "no vino" : "no vinieron"})`;
+  return `${base} (${noShows} ${noShows === 1 ? "faltó" : "faltaron"})`;
 }
 
 // «Base Bs 3.500, 6 clientas nuevas y bono»: the parts with something in.
@@ -284,5 +285,5 @@ export function rowSummary(row: StaffPayRowDto): string {
 /** One evaluation line: the Client and her mark, then the day. */
 export function evaluationLine(detail: string): { who: string; day: string } {
   const [day = "", ...rest] = detail.split(" · ");
-  return { who: rest.join(" · "), day };
+  return { who: rest.join(" · ").replace(/no vino$/, "faltó"), day };
 }

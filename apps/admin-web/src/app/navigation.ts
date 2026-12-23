@@ -1,10 +1,10 @@
 import type { AdminRole } from "../session/admin-role";
 
 /**
- * The admin web's structure as follow-up 232 approves it: an icon rail with
- * nine destinations, each destination's pages as tabs under its title, and
- * a tab's own views (Sueldos, Gastos, Insumos) as a switch under the tabs.
- * Every page is a typed route; never "Descuentos" (ADR-0007).
+ * The admin web's structure: nine destinations (follow-up 232) in the side
+ * menu, each destination's pages under it while it is open (345, P7), and a
+ * page's own views (Sueldos, Insumos) as a selector under its title. The
+ * phone has five tabs and the rest in «Más». Every page is a typed route; never "Descuentos" (ADR-0007).
  */
 export type AdminPath =
   | "/"
@@ -33,11 +33,14 @@ export type AdminPath =
   | "/ajustes/planes"
   | "/ajustes/sucursales"
   | "/ajustes/reglas-del-estudio"
-  | "/ajustes/qr-del-estudio";
+  | "/ajustes/qr-del-estudio"
+  | "/mas";
 
 export type NavigationItem = {
-  /** The tab's or view's label, as the boards in design/web draw it. */
+  /** The page's or view's label in the menu. */
   label: string;
+  /** Its name out of the menu, where the label alone says too little. */
+  title?: string;
   to: AdminPath;
   /**
    * A studio-wide page: the top bar shows «Todo el estudio» instead of the
@@ -77,7 +80,12 @@ export type DestinationIcon =
 export type Destination = {
   label: string;
   icon: DestinationIcon;
-  /** Its pages, drawn as tabs when more than one is open to the Role. */
+  /**
+   * The phone switches between its pages under the title: a selector of
+   * equal parts, or a row of chips that slides. Without it, «Más» lists them.
+   */
+  phonePages?: "selector" | "chips";
+  /** Its pages, listed in the menu when more than one is open to the Role. */
   tabs: readonly NavigationItem[];
 };
 
@@ -90,8 +98,14 @@ export const destinations: readonly Destination[] = [
   {
     label: "Horario",
     icon: "horario",
+    phonePages: "selector",
     tabs: [
-      { label: "Clases", to: "/horario", coordinator: true },
+      {
+        label: "Clases",
+        title: "Horario",
+        to: "/horario",
+        coordinator: true,
+      },
       {
         label: "Nutrición",
         to: "/horario/nutricion",
@@ -106,6 +120,7 @@ export const destinations: readonly Destination[] = [
     tabs: [
       {
         label: "Todas",
+        title: "Clientas",
         to: "/clientas",
         list: true,
         studioWide: true,
@@ -119,7 +134,7 @@ export const destinations: readonly Destination[] = [
         coordinator: true,
       },
       {
-        label: "Congelamientos",
+        label: "Pausas",
         to: "/clientas/congelamientos",
         list: true,
         studioWide: true,
@@ -130,11 +145,13 @@ export const destinations: readonly Destination[] = [
   {
     label: "Promociones",
     icon: "promociones",
+    phonePages: "selector",
     tabs: [
       // AW17 is the one list drawn as cards, unpaged, because its order is
       // what the page edits.
       {
         label: "Carrusel",
+        title: "Promociones",
         to: "/promociones",
         studioWide: true,
         coordinator: true,
@@ -232,6 +249,7 @@ export const destinations: readonly Destination[] = [
   {
     label: "Informes",
     icon: "informes",
+    phonePages: "selector",
     tabs: [
       { label: "El mes", to: "/informes", studioWide: true, coordinator: true },
       { label: "Dinero", to: "/informes/dinero", ownBranchFilter: true },
@@ -241,6 +259,7 @@ export const destinations: readonly Destination[] = [
   {
     label: "Ajustes",
     icon: "ajustes",
+    phonePages: "chips",
     tabs: [
       {
         label: "Tipos de clase",
@@ -296,8 +315,19 @@ export const findNavigationItem = (
   pathname: string,
 ): NavigationItem | undefined => placeOf(pathname)?.page;
 
+/** «Más», the phone's fifth tab: every page the other four do not open. */
+export const morePath = "/mas";
+
+/** What a panel's or a screen's «‹» says it goes back to. */
+export const pageNameOf = (pathname: string): string | undefined => {
+  if (pathname === morePath) return "Más";
+  const place = placeOf(pathname);
+  return place?.page.title ?? place?.tab.label;
+};
+
 /** The browser tab names the page: «Dinero · Pagos», or just «Inicio». */
 export const pageTitleOf = (pathname: string): string | undefined => {
+  if (pathname === morePath) return "Más";
   const place = placeOf(pathname);
   if (place === undefined) return undefined;
   return place.destination.tabs.length === 1
@@ -323,6 +353,7 @@ export const destinationsFor = (role: AdminRole): readonly Destination[] =>
 
 /** Whether the Coordinator may open a page; the API refuses the rest. */
 export const coordinatorMayOpen = (pathname: string): boolean => {
+  if (pathname === morePath) return true;
   const place = placeOf(pathname);
   return (
     place !== undefined &&

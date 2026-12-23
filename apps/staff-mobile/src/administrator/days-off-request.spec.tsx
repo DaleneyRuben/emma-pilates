@@ -94,7 +94,10 @@ describe("Días libres (E-D44/D44a)", () => {
     expect(evaluationsCall).toContain(`until=${encodeURIComponent("2026-12-17T04:00:00.000Z")}`);
 
     expect(screen.getByRole("button", { name: "Aprobar" })).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Rechazar" })).toBeOnTheScreen();
+    // E-D44 (owner decision 10): refusing is the outline in Destructivo.
+    expect(screen.getByRole("button", { name: "Rechazar" })).toHaveStyle({
+      borderColor: "#A04640",
+    });
   });
 
   it("approves the request", async () => {
@@ -129,6 +132,8 @@ describe("Días libres (E-D44/D44a)", () => {
     expect(row.getByText("Gabriela Rojas")).toBeOnTheScreen();
     expect(row.getByText("Del lun 14 al mié 16 dic")).toBeOnTheScreen();
     expect(row.getByText("3 días")).toBeOnTheScreen();
+    // E-D44a (344u): her reason is a field, with no lines.
+    expect(screen.getByTestId("days-off-reject-reason")).not.toHaveStyle({ borderTopWidth: 1 });
     const confirm = screen.getByRole("button", { name: "Rechazar el pedido" });
     expect(confirm).toBeDisabled();
 

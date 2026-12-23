@@ -2,8 +2,8 @@ import { expect, test } from "@playwright/test";
 import { signIn, sidebar } from "./support/session";
 
 // Walkthrough 2026-11-04 n.º 1: «Promociones» once drew wider than the rail
-// and lost its first letter. Since Rosa Emma the rail is the 232 px sidebar
-// with 15 px labels; each label must still sit inside its own link.
+// and lost its first letter. Since the Brand Book it is a 248 px card with
+// 14 px labels; each label must still sit inside its own link.
 test.describe("the sidebar", () => {
   for (const width of [1440, 1900]) {
     test(`fits every label inside the rail at ${width}px`, async ({ page }) => {
@@ -14,10 +14,8 @@ test.describe("the sidebar", () => {
 
       const overflowing = await links.evaluateAll((elements) =>
         elements.flatMap((link) => {
-          const text = [...link.childNodes].find(
-            (node) => node.nodeType === Node.TEXT_NODE,
-          );
-          if (text === undefined) return [];
+          const text = link.querySelector("span");
+          if (text === null) return ["a link with no label"];
           const range = document.createRange();
           range.selectNodeContents(text);
           const label = range.getBoundingClientRect();
@@ -29,10 +27,10 @@ test.describe("the sidebar", () => {
       );
 
       expect(overflowing).toEqual([]);
-      // Follow-up 285: a nav row is `titulo-fila`, 16 px.
+      // Follow-up 345: a nav row is `compacto`, 14 px.
       await expect(sidebar(page).getByRole("link").first()).toHaveCSS(
         "font-size",
-        "16px",
+        "14px",
       );
     });
   }

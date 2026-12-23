@@ -2,7 +2,7 @@ import { screen, waitFor, within } from "@testing-library/react";
 import { http } from "msw";
 import { apiUrl, jsonResponse, server, useMockServer } from "../test/msw";
 import { emptyPageHandlers } from "../test/page-handlers";
-import { findBrandedLoading } from "../test/branded-loading";
+import { findLoadingArea } from "../test/loading-area";
 import { renderAdmin } from "../test/render-admin";
 import { signedInHandlers } from "../test/session-handlers";
 
@@ -84,7 +84,7 @@ describe("AW21 Campaña", () => {
       name: "Campañas dadas",
     });
     expect(within(history).getByText("Fin de año")).toBeVisible();
-    expect(within(history).getByText("mar 17 nov")).toBeVisible();
+    expect(within(history).getByText(/^mar 17 nov/)).toBeVisible();
 
     const panel = await openPanel(user);
     expect(
@@ -95,14 +95,15 @@ describe("AW21 Campaña", () => {
       within(summary).getByText("Vas a regalar 12 clases en total"),
     ).toBeVisible();
     expect(
-      within(summary).getByText("12 clientas la recibirán."),
+      within(summary).getByText(
+        "12 clientas la recibirán. No se puede deshacer.",
+      ),
     ).toBeVisible();
     expect(
       within(summary).getByText(
         "1 sin plan: se le suma en su próximo plan (Sofía).",
       ),
     ).toBeVisible();
-    expect(within(summary).getByText("No se puede deshacer.")).toBeVisible();
 
     await user.clear(within(panel).getByLabelText("Clases para cada clienta"));
     await user.type(
@@ -141,7 +142,7 @@ describe("AW21 Campaña", () => {
     );
     renderAdmin("/promociones/clases-de-campana");
 
-    await findBrandedLoading("Cargando las clientas…");
+    await findLoadingArea("Cargando las clientas…");
   });
 
   it("submits the campaign and counts every Client it reached", async () => {
@@ -247,7 +248,7 @@ describe("AW21 Campaña", () => {
     const { user } = renderAdmin("/promociones/clases-de-campana");
 
     const panel = await openPanel(user);
-    expect(within(panel).getByText("0 clientas la recibirán.")).toBeVisible();
+    expect(within(panel).getByText(/^0 clientas la recibirán\./)).toBeVisible();
     expect(within(panel).queryByText(/fundadora/)).not.toBeInTheDocument();
     expect(within(panel).queryByText(/sin plan/)).not.toBeInTheDocument();
     expect(
@@ -270,5 +271,44 @@ describe("AW21 Campaña", () => {
         "Cada clienta activa recibe las clases: en su plan vigente o, si no tiene uno, en su próximo plan. Ningún precio cambia.",
       ),
     ).toBeVisible();
+  });
+
+  it("counts the classes with the buttons beside them", async () => {
+    const { user } = renderAdmin("/promociones/clases-de-campana");
+    const panel = await openPanel(user);
+    const classes = within(panel).getByLabelText("Clases para cada clienta");
+    expect(
+      within(panel).getByRole("button", { name: "Una menos" }),
+    ).toBeDisabled();
+
+    await user.click(within(panel).getByRole("button", { name: "Una más" }));
+    expect(classes).toHaveValue("2");
+    expect(
+      within(panel).getByRole("button", { name: "Regalar 24 clases" }),
+    ).toBeEnabled();
+  });
+
+  it("gives nothing while the classes are not 1 to 4", async () => {
+    const { user } = renderAdmin("/promociones/clases-de-campana");
+    const panel = await openPanel(user);
+    await user.type(
+      within(panel).getByLabelText("Nombre de la campaña"),
+      "Navidad",
+    );
+    const classes = within(panel).getByLabelText("Clases para cada clienta");
+    await user.clear(classes);
+    await user.type(classes, "5");
+    await user.click(
+      within(panel).getByRole("button", { name: "Regalar las clases" }),
+    );
+
+    expect(within(panel).getByText("Falta 1 dato para guardar")).toBeVisible();
+    expect(
+      within(panel).getByRole("button", { name: "Regalar las clases" }),
+    ).toBeDisabled();
+    await user.click(within(panel).getByRole("button", { name: "Una menos" }));
+    expect(
+      within(panel).getByRole("button", { name: "Regalar 48 clases" }),
+    ).toBeEnabled();
   });
 });

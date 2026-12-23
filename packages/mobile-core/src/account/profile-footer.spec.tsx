@@ -27,7 +27,7 @@ describe("ProfileFooter", () => {
 
     const footer = screen.getByTestId("profile-footer");
     expect(footer).toHaveStyle({ alignItems: "center", gap: 2, marginTop: 6, paddingVertical: 4 });
-    expect(footer).not.toHaveStyle({ backgroundColor: "#FFFBFB" });
+    expect(footer).not.toHaveStyle({ backgroundColor: "#FFFDFA" });
   });
 
   it("draws the links on one line, underlined in bold, split by a dot", async () => {

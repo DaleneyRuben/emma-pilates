@@ -11,6 +11,10 @@ import {
 } from '../../notifications/prisma-notification-store';
 import { boliviaDate } from '../../time/bolivia-time';
 import { decideFounderGap, type FounderRules } from './founder-membership';
+import {
+  countsInFounderGap,
+  founderGapPaymentSelect,
+} from './founder-plan-history';
 import { priceFounderSale } from './prisma-founder-membership';
 
 type Transaction = Prisma.TransactionClient;
@@ -47,10 +51,10 @@ export const founderGapWouldLose = async (
       deletedAt: null,
       status: FounderMembershipStatus.ACTIVE,
     },
-    select: { id: true },
+    select: { since: true },
   });
   if (held === null) return false;
-  const subscriptions = await transaction.subscription.findMany({
+  const paid = await transaction.subscription.findMany({
     where: {
       clientId: input.clientId,
       payment: {
@@ -58,8 +62,11 @@ export const founderGapWouldLose = async (
         method: { not: PaymentMethod.COURTESY },
       },
     },
-    select: { endsOn: true },
+    select: { endsOn: true, payment: { select: founderGapPaymentSelect } },
   });
+  const subscriptions = paid.filter(({ payment }) =>
+    countsInFounderGap(payment, held.since),
+  );
   const latestRealEnd = subscriptions.reduce<Date | null>(
     (latest, subscription) =>
       latest === null || subscription.endsOn.getTime() > latest.getTime()

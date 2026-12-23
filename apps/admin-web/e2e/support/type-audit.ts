@@ -6,9 +6,8 @@ import {
 } from "../../src/components/ui/typography";
 
 /**
- * Follow-up 285's checker for the running admin web: the rules of
- * design/system/revisor/revisar.cjs (which measures the boards), applied
- * to every visible text node of a page.
+ * The checker of the type scale and the colours for the running admin web,
+ * applied to every visible text node of a page (follow-up 345).
  */
 
 /** One visible text node, measured in the browser (see `collectTexts`). */
@@ -21,20 +20,33 @@ export type MeasuredText = {
   background: string;
   opacity: number;
   upper: boolean;
-  boxed: boolean;
+  /** Inside a disabled control. */
+  off: boolean;
   underlined: boolean;
 };
 
-const INK = "rgb(147, 97, 93)";
-const WHITES = new Set(["rgb(255, 251, 251)", "rgb(255, 255, 255)"]);
-// White, 50, crema and 600: the only grounds small text may sit on.
-const SMALL_TEXT_GROUNDS = new Set([
-  "rgb(255, 251, 251)",
-  "rgb(255, 255, 255)",
-  "rgb(254, 246, 242)",
-  "rgb(249, 244, 242)",
-  INK,
-]);
+const PLOMO = "rgb(74, 74, 74)";
+const CACAO = "rgb(106, 70, 67)";
+const PROFUNDO = "rgb(147, 97, 93)";
+const ROJO = "rgb(160, 70, 64)";
+const EMPOLVADO = "rgb(218, 189, 184)";
+const SUAVE = "rgb(239, 225, 221)";
+const LIGHT = new Set(["rgb(255, 253, 250)", "rgb(255, 255, 255)"]);
+
+// What each text colour may never sit on (345, «Pairs that fail»). Light
+// text needs Rosa profundo or cacao under it.
+const FORBIDDEN: Record<string, readonly string[]> = {
+  [PLOMO]: [PROFUNDO],
+  [CACAO]: [PROFUNDO],
+  [PROFUNDO]: [EMPOLVADO, SUAVE, PROFUNDO],
+  [ROJO]: [EMPOLVADO, PROFUNDO],
+};
+
+function badPair({ color, background }: MeasuredText): boolean {
+  return LIGHT.has(color)
+    ? background !== PROFUNDO && background !== CACAO
+    : (FORBIDDEN[color] ?? []).includes(background);
+}
 
 type Entry = [name: string, style: TypeStyle];
 const styles = Object.entries(typeScale) as Entry[];
@@ -44,25 +56,17 @@ function sizesOf([name, style]: Entry, narrow: boolean): readonly number[] {
   return [narrow && style.narrow !== undefined ? style.narrow : style.size];
 }
 
+const families = ["Oranienbaum", "Crimson Pro", "Fira Sans"] as const;
+
 function matches(text: MeasuredText, family: string, narrow: boolean) {
   return (entry: Entry) => {
     const [, style] = entry;
-    if (style.family !== family || style.weight !== text.weight) return false;
-    if (!sizesOf(entry, narrow).some((s) => Math.abs(s - text.size) < 0.5)) {
-      return false;
-    }
-    switch (style.mark) {
-      case "underline":
-        return text.underlined;
-      case "upper":
-        return text.upper;
-      case "lower":
-        return !text.upper;
-      case "box":
-        return text.boxed && !text.underlined;
-      default:
-        return true;
-    }
+    return (
+      style.family === family &&
+      style.weight === text.weight &&
+      (style.upper ?? false) === text.upper &&
+      sizesOf(entry, narrow).some((s) => Math.abs(s - text.size) < 0.5)
+    );
   };
 }
 
@@ -71,37 +75,32 @@ export function findTypeProblems(
   narrow: boolean,
 ): { text: string; problems: string[] }[] {
   return texts.flatMap((text) => {
-    const family = text.family.includes("Lora") ? "Lora" : "Work Sans";
-    const match = styles.find(matches(text, family, narrow));
+    const family =
+      families.find((name) => text.family.includes(name)) ?? text.family;
     const problems: string[] = [];
-    if (!match) {
-      problems.push(`off the scale (${family} ${text.size} ${text.weight})`);
+    if (!styles.some(matches(text, family, narrow))) {
+      problems.push(
+        `off the scale (${family} ${text.size} ${text.weight}${text.upper ? " upper" : ""})`,
+      );
     }
-    if (text.size < 12) problems.push("under 12 px");
-    if (match && !match[1].large && !SMALL_TEXT_GROUNDS.has(text.background)) {
-      problems.push(`small text on ${text.background}`);
-    }
-    if (text.color !== INK && !WHITES.has(text.color)) {
+    if (!LIGHT.has(text.color) && FORBIDDEN[text.color] === undefined) {
       problems.push(`colour ${text.color}`);
+    } else if (badPair(text)) {
+      problems.push(`${text.color} on ${text.background}`);
     }
-    if (text.opacity < 0.99) {
+    // A control that is off is drawn at 40 %; nothing else is dimmed.
+    if (text.opacity < 0.99 && !text.off) {
       problems.push(`opacity ${text.opacity.toFixed(2)}`);
     }
-    if (text.underlined && text.weight !== 700) {
-      problems.push("underlined but not bold (links are 700)");
-    }
-    if (text.upper && match?.[0] !== "etiqueta") {
-      problems.push("uppercase outside etiqueta");
-    }
+    if (text.underlined) problems.push("underlined (no link is, 345)");
     return problems.length ? [{ text: text.text, problems }] : [];
   });
 }
 
 /**
- * Measures every visible text node of the page as revisar.cjs does: the
- * computed family, size, weight, colour, accumulated opacity, case, the
- * first painted background behind it, whether it sits in a box (a button
- * or a rounded filled or outlined shape) and whether it is underlined.
+ * Measures every visible text node of the page: the computed family, size,
+ * weight, colour, accumulated opacity, case, the first painted background
+ * behind it, whether its control is off and whether it is underlined.
  */
 export function collectTexts(page: Page): Promise<MeasuredText[]> {
   return page.evaluate(() => {
@@ -134,19 +133,6 @@ export function collectTexts(page: Page): Promise<MeasuredText[]> {
         o *= Number(getComputedStyle(e).opacity);
       }
       return o;
-    };
-    const boxed = (el: Element) => {
-      let e: Element | null = el;
-      for (let k = 0; e && k < 3; e = e.parentElement, k++) {
-        const s = getComputedStyle(e);
-        if (e.tagName === "BUTTON") return true;
-        const shaped =
-          s.boxShadow !== "none" ||
-          parseFloat(s.borderTopWidth) > 0 ||
-          !clear(s.backgroundColor);
-        if (parseFloat(s.borderRadius) > 0 && shaped) return true;
-      }
-      return false;
     };
     const underlined = (el: Element) => {
       let e: Element | null = el;
@@ -185,7 +171,7 @@ export function collectTexts(page: Page): Promise<MeasuredText[]> {
         background: backgroundOf(el),
         opacity: opacityOf(el),
         upper: cs.textTransform === "uppercase",
-        boxed: boxed(el),
+        off: el.closest(":disabled, [aria-disabled=true]") !== null,
         underlined: underlined(el),
       });
     }

@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/re
 import { addCivilDays, boliviaCivilDate, clearMobileQueryCache } from "@pilates/mobile-core";
 
 import App from "../../App";
+import { expectButtonBlock } from "../block-test-support";
 import { formatCivilDate } from "../home/home-format";
 import { createClientRuntime, jsonResponse, routeFetcher, studioRules } from "../test-support";
 
@@ -74,6 +75,12 @@ describe("Mi plan, round 2", () => {
     expect(screen.getByText("Aún no tienes un plan.")).toBeOnTheScreen();
     expect(screen.queryByText("Elige el paquete que mejor te acomode.")).toBeNull();
     expect(screen.getByRole("button", { name: "Comprar un plan" })).toBeOnTheScreen();
+    // Follow-up 344s: the button is as wide as a card.
+    expect(screen.getByTestId("subscription-none")).toHaveStyle({
+      alignSelf: "stretch",
+      paddingHorizontal: 0,
+    });
+    expect(screen.getByTestId("state-screen-actions")).toHaveStyle({ alignSelf: "stretch" });
   });
 
   // Follow-up 338b (C12v, 12Tv): while no Plan is visible there is nothing to
@@ -84,6 +91,14 @@ describe("Mi plan, round 2", () => {
     expect(await screen.findByText("Los planes llegan muy pronto.")).toBeOnTheScreen();
     expect(screen.queryByText("Aún no tienes un plan.")).toBeNull();
     expect(screen.queryByRole("button", { name: "Comprar un plan" })).toBeNull();
+    expect(screen.getByTestId("subscription-none")).toHaveStyle({
+      alignSelf: "stretch",
+      paddingHorizontal: 0,
+    });
+    expect(screen.getByRole("button", { name: "Ver lo que viene" }).parent).toHaveStyle({
+      alignSelf: "stretch",
+      marginTop: 8,
+    });
 
     await fireEvent.press(screen.getByRole("button", { name: "Ver lo que viene" }));
     await waitFor(() => {
@@ -99,6 +114,7 @@ describe("Mi plan, round 2", () => {
     const purchase = within(await screen.findByTestId("subscription-purchase"));
     await waitFor(() => expect(purchase.getByText("Paquetes desde Bs 560.")).toBeOnTheScreen());
     expect(screen.queryByText(/Puedes pagar en el estudio/)).toBeNull();
+    expectButtonBlock(screen.getByTestId("subscription-purchase"));
   });
 
   it("drops the line when the lowest price is unknown (C12b2)", async () => {

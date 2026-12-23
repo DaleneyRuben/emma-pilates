@@ -39,6 +39,41 @@ const T = {
   'enlace-secundario': f(S, 13, 700, 1.3, 'text-decoration:underline;'),
 };
 
+// The Brand Book look of the web (follow-up 345, owner's answers of 2026-12-22): MARCA_WEB=1 turns every token and text style into its
+// row of the approved table. Without it the kit draws «opción 3» exactly as before. The boards write rosa 600 both for text and for
+// fills; marca() below, run on the finished markup, turns the text ones into Plomo. C.enlace marks the text that stays Rosa profundo.
+const MARCA = process.env.MARCA_WEB === '1';
+C.enlace = C.r600; C.cacao = C.blanco; C.rosa = C.r600; C.suave = C.r100; C.linea = C.r100;
+if (MARCA) {
+  Object.assign(C, { r50: '#FAF7F2', r100: '#EFE1DD', r200: '#DABDB8', r300: '#DABDB8', r400: '#C8A09D', r500: '#93615D', r600: '#93615D', crema: '#EFE1DD', blanco: '#FFFDFA',
+    enlace: 'var(--enlace)', cacao: '#6A4643', rosa: '#DABDB8', suave: 'var(--suave)', linea: '#DABDB8', plomo: '#4A4A4A', arena: '#D8C9BB' });
+  Object.keys(SOMBRA).forEach((k) => { SOMBRA[k] = 'none'; });
+  const O = 'Oranienbaum,serif'; const K = "'Crimson Pro',serif"; const F = "'Fira Sans',sans-serif";
+  Object.assign(T, {
+    'titulo-pagina': f(O, 34, 400, 1.1, 'letter-spacing:-.01em;'), 'hora-grande': f(O, 54, 400, 1), 'titulo-seccion': f(K, 26, 600, 1.15), 'titulo-bloque': f(K, 24, 600, 1.2),
+    'titulo-lista': f(K, 20, 600, 1.2), 'hora-lista': f(K, 22, 600, 1.15), 'cifra-grande': f(O, 38, 400, 1), cifra: f(K, 26, 600, 1), destacado: f(F, 19, 600, 1.3), 'titulo-fila': f(F, 16, 500, 1.25),
+    boton: f(F, 19, 700, 1.2), 'boton-borde': f(F, 16, 600, 1.2), 'boton-laptop': f(F, 16, 700, 1.2), 'borde-laptop': f(F, 15, 600, 1.2), 'boton-chico': f(F, 14, 600, 1.2), cuerpo: f(F, 15, 400, 1.45),
+    ejemplo: f(F, 15, 400, 1.45, 'font-style:italic;'), compacto: f(F, 14, 400, 1.4), 'compacto-600': f(F, 14, 500, 1.4), secundario: f(F, 14, 400, 1.35),
+    etiqueta: f(F, 14, 600, 1.2, 'letter-spacing:.12em;text-transform:uppercase;'), columna: f(F, 12, 600, 1.2, 'letter-spacing:.08em;text-transform:uppercase;'), pastilla: f(F, 12, 600, 1.2), pestana: f(F, 14, 500, 1.2), 'pestana-activa': f(F, 14, 600, 1.2),
+    enlace: f(F, 14, 600, 1.3), 'enlace-cuerpo': f(F, 15, 600, 1.4), 'enlace-secundario': f(F, 14, 600, 1.3),
+  });
+}
+// The last pass over a Brand Book board: text in Plomo, dividers in Rosa empolvado, the only shadow on the tab bar, Fira Sans, and
+// the two filters that recolour the drawings (the same ones the approved app boards carry).
+const matrix = (id, r, g, bl) => `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="${id}" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 ${r} 0 0 0 0 ${g} 0 0 0 0 ${bl} 0 0 0 1 0"/></filter></svg>`;
+const marca = (html) => (!MARCA ? html : matrix('ilustracion-cacao', '0.4157', '0.2745', '0.2627') + matrix('rama-propuesta', '0.7843', '0.6275', '0.6157') + html
+  .replace(/(?<![-\w])color:#93615D/g, 'color:#4A4A4A')
+  .replace(/(border(?:-top|-bottom|-left)?:1px (?:solid|dashed) )#EFE1DD/g, '$1#DABDB8').replace(/height:1px;background:#EFE1DD/g, 'height:1px;background:#DABDB8')
+  .replace(/<a style="(?![^"]*text-decoration)/g, '<a style="text-decoration:none;')
+  .replace(/box-shadow:(?!inset|var)[^;"]*;?/g, '')
+  .replace(/'Work Sans',sans-serif/g, "'Fira Sans',sans-serif")
+  .replace(/rgba\(231,204,191/g, 'rgba(218,189,184').replace(/rgba\(147,97,93,\.5\)/g, 'rgba(74,74,74,.5)').replace(/rgba\(254,246,242,0\)/g, 'rgba(250,247,242,0)')
+  .replace(/ · /g, '\u00a0· ') // the dot stays with the word before it: no line starts with «·»
+  .replace(/Bs (?=\d)/g, 'Bs\u00a0') // an amount never breaks after «Bs»
+  .replace(/--riel:[12];/g, 'border:1px solid #DABDB8;') // every selector has its outline (owner, 2026-12-22)
+  .replace(/var\(--sombra-barra\)/g, '0 8px 22px -8px rgba(74,74,74,.55)').replace(/var\(--enlace\)/g, '#93615D').replace(/var\(--suave\)/g, '#EFE1DD')
+  .replace(/src="ill\/((?!rama)[a-z0-9_]+\.png)"( alt="[^"]*")? style="/g, 'src="ill/$1"$2 style="filter:url(#ilustracion-cacao);'));
+
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const flat = (x) => (Array.isArray(x) ? x.map(flat).join('') : x === null || x === undefined || x === false ? '' : String(x));
 // h('div', 'style', child, ...) or h('a', { style, href, 'data-c': 'x' }, child, ...). Children are trusted markup; use tx() for copy.
@@ -83,6 +118,7 @@ const PATHS = {
   qr: '<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2.500v2.500H14zM17.500 17.500H20V20h-2.500zM20 14v.5M14 20v-.5"/>',
   money: '<rect x="3" y="6.500" width="18" height="11" rx="2.500"/><circle cx="12" cy="12" r="2.500"/><path d="M6.500 9.500v5M17.500 9.500v5"/>',
   snow: '<path d="M12 3v18M4.200 7.500l15.600 9M19.800 7.500l-15.600 9"/>',
+  pausa: '<circle cx="12" cy="12" r="8.500"/><path d="M10 9v6M14 9v6"/>',
   gift: '<rect x="4" y="10" width="16" height="10" rx="2"/><path d="M3 7h18v3H3zM12 7v13M12 7c-1.500-3.500-5.500-3-4.500 0M12 7c1.500-3.500 5.500-3 4.500 0"/>',
   share: '<path d="M12 15V4M8 7.500L12 4l4 3.500M6 12v6a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-6"/>',
   copy: '<rect x="8.500" y="8.500" width="11" height="11" rx="2.500"/><path d="M15.500 8.500V6.500a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/>',
@@ -107,4 +143,4 @@ const col = (gap, ...kids) => h('div', `display:flex;flex-direction:column;gap:$
 const rowf = (gap, ...kids) => h('div', `display:flex;align-items:center;gap:${gap}px`, ...kids);
 const gap = (px) => h('div', `height:${px}px;flex-shrink:0`);
 
-module.exports = { C, SOMBRA, RADIO, T, L, S, esc, flat, h, tx, icon, PATHS, col, rowf, gap };
+module.exports = { MARCA, marca, C, SOMBRA, RADIO, T, L, S, esc, flat, h, tx, icon, PATHS, col, rowf, gap };

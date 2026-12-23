@@ -29,20 +29,22 @@ const supplyTable = (rows = () => [detergent, paper]) =>
     return jsonResponse(supplyPage(rows()));
   });
 
-const openCreate = async () => {
+const openCreate = async (role: "dialog" | "region" = "region") => {
   const rendered = renderAdmin("/estudio/insumos");
-  await screen.findByRole("cell", { name: "Detergente" });
+  await screen.findByText("Detergente");
   await rendered.user.click(
     screen.getByRole("button", { name: "Nuevo insumo" }),
   );
-  const panel = await screen.findByRole("dialog", { name: "Nuevo insumo" });
+  const panel = await screen.findByRole(role, { name: "Nuevo insumo" });
   return { ...rendered, panel };
 };
 
 const openEdit = async (name = "Papel higiénico") => {
   const rendered = renderAdmin("/estudio/insumos");
-  await rendered.user.click(await screen.findByRole("button", { name }));
-  const panel = await screen.findByRole("dialog", { name: "Editar insumo" });
+  await rendered.user.click(
+    await screen.findByRole("button", { name: `Editar ${name}` }),
+  );
+  const panel = await screen.findByRole("region", { name: "Editar insumo" });
   return { ...rendered, panel };
 };
 
@@ -67,16 +69,16 @@ describe("AW09 Supply form on a desktop browser", () => {
       }),
     );
     const { panel, user } = await openCreate();
-    expect(panel).toHaveAttribute("data-presentation", "side-panel");
+    expect(panel).toHaveAttribute("data-presentation", "detail-column");
     expect(
       within(panel).getByLabelText("Cantidad en stock"),
     ).toHaveAccessibleDescription(
-      "Ej.: 10 Solo al crearlo: después cambia con retiros y reposiciones.",
+      "Solo al crearlo: después cambia con retiros y reposiciones.",
     );
 
     await user.click(within(panel).getByRole("button", { name: "Guardar" }));
     expect(within(panel).getByLabelText("Nombre")).toHaveAccessibleDescription(
-      "Ej.: Papel higiénico Escribe el nombre.",
+      "Escribe el nombre.",
     );
     expect(
       within(panel).getByLabelText("Umbral de alerta"),
@@ -94,7 +96,7 @@ describe("AW09 Supply form on a desktop browser", () => {
       await screen.findByText("Insumo «Toallas» creado con 12 unid."),
     ).toBeInTheDocument();
     expect(
-      screen.queryByRole("dialog", { name: "Nuevo insumo" }),
+      screen.queryByRole("region", { name: "Nuevo insumo" }),
     ).not.toBeInTheDocument();
     expect(created).toEqual({
       branchId: centro.id,
@@ -102,7 +104,7 @@ describe("AW09 Supply form on a desktop browser", () => {
       initialQuantity: 12,
       lowStockThreshold: 4,
     });
-    expect(await screen.findByRole("cell", { name: "Toallas" })).toBeVisible();
+    expect(await screen.findByRole("cell", { name: /^Toallas/ })).toBeVisible();
     expect(tableReads).toBeGreaterThan(readsBefore);
   });
 
@@ -123,7 +125,7 @@ describe("AW09 Supply form on a desktop browser", () => {
       expect(
         within(panel).getByLabelText("Nombre"),
       ).toHaveAccessibleDescription(
-        "Ej.: Papel higiénico Ya hay un insumo activo con ese nombre en esta sucursal.",
+        "Ya hay un insumo activo con ese nombre en esta sucursal.",
       ),
     );
     expect(within(panel).getByLabelText("Nombre")).toHaveValue("detergente");
@@ -180,7 +182,7 @@ describe("AW09 Supply form on a desktop browser", () => {
 
     await waitFor(() =>
       expect(
-        screen.queryByRole("dialog", { name: "Editar insumo" }),
+        screen.queryByRole("region", { name: "Editar insumo" }),
       ).not.toBeInTheDocument(),
     );
     expect(puts).toEqual([]);
@@ -216,22 +218,22 @@ describe("AW09 Supply form on a desktop browser", () => {
     ).toBeInTheDocument();
     await waitFor(() =>
       expect(
-        screen.queryByRole("cell", { name: "Papel higiénico" }),
+        screen.queryByRole("cell", { name: /^Papel higiénico/ }),
       ).not.toBeInTheDocument(),
     );
   });
 
-  it("goes back from the archive confirmation with Volver (59 §8)", async () => {
+  it("goes back from the archive confirmation with the × (345)", async () => {
     server.use(supplyTable());
     const { panel, user } = await openEdit();
     await user.click(
       within(panel).getByRole("button", { name: "Archivar insumo" }),
     );
     const dialog = await screen.findByRole("alertdialog");
-    await user.click(within(dialog).getByRole("button", { name: "Volver" }));
+    await user.click(within(dialog).getByRole("button", { name: "Cerrar" }));
 
     expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
-    expect(screen.getByRole("dialog", { name: "Editar insumo" })).toBeVisible();
+    expect(screen.getByRole("region", { name: "Editar insumo" })).toBeVisible();
   });
 
   it("explains a Supply archived or removed elsewhere", async () => {
@@ -263,7 +265,7 @@ describe("AW09 Supply form on a narrow browser", () => {
       supplyTable(),
       http.post(apiUrl(suppliesPath), () => HttpResponse.error()),
     );
-    const { panel, user } = await openCreate();
+    const { panel, user } = await openCreate("dialog");
     expect(panel).toHaveAttribute("data-presentation", "full-screen");
     await user.type(within(panel).getByLabelText("Nombre"), "Toallas");
     await user.type(within(panel).getByLabelText("Cantidad en stock"), "5");

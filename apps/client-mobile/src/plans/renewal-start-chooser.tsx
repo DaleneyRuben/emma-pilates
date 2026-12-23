@@ -39,5 +39,5 @@ export function RenewalStartChooser({
 
 const styles = StyleSheet.create({
   block: { gap: spacing.md },
-  lineCard: { ...surfaces.card, paddingHorizontal: spacing.lg, paddingVertical: spacing.md },
+  lineCard: { ...surfaces.card, paddingVertical: spacing.md },
 });

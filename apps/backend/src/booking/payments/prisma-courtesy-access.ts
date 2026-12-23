@@ -34,13 +34,14 @@ import { grantGiftClass } from './allowance-adjustments';
 import {
   allocateStartDate,
   endSubscriptionEarly,
-  loadFutureSubscriptionId,
+  loadPlanBlockingCourtesy,
   readStartDateRules,
 } from './prisma-start-date-allocation';
 import {
   expireSubscription,
   loadActiveSubscription,
   notifyPaymentConfirmed,
+  retireVoidedSubscriptions,
 } from './subscription-allocation';
 import { collectOwedCampaignClasses } from './owed-campaign-classes';
 
@@ -154,11 +155,13 @@ export const createPrismaCourtesyAccess = (
           )?.courtesySubscriptionId ?? null)
         : null;
     const current = replacedGuestPassId === null ? active : null;
-    const futureSubscriptionId = await loadFutureSubscriptionId(
-      transaction,
-      command.clientId,
+    const futureSubscriptionId = await loadPlanBlockingCourtesy(transaction, {
+      clientId: command.clientId,
       today,
-    );
+      startsOn: command.startsOn ?? today,
+      endsOn: command.endsOn,
+      running: current !== null,
+    });
     const eligibility = evaluateCourtesyGrant({
       today,
       endsOn: command.endsOn,
@@ -218,6 +221,7 @@ export const createPrismaCourtesyAccess = (
         paymentId: payment.id,
       });
     }
+    await retireVoidedSubscriptions(transaction, command.clientId, now);
     const subscription = await transaction.subscription.create({
       data: {
         clientId: command.clientId,

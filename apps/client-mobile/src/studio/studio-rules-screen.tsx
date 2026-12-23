@@ -11,6 +11,7 @@ import { StyleSheet, View } from "react-native";
 
 import { useClientFetcher } from "../client-fetcher";
 import { ProfileRowCard } from "../profile/profile-rows";
+import { LongerPauseLine } from "./longer-pause-line";
 import { RuleRow } from "./rule-row";
 import { studioRuleSections, useCancellationWindow, useIsGuest } from "./studio-rules";
 
@@ -34,7 +35,11 @@ export function StudioRulesScreen() {
             <SectionTitle>{section.title}</SectionTitle>
             <ProfileRowCard>
               {section.note === undefined ? (
-                section.rules.map((rule) => <RuleRow key={rule.title} {...rule} />)
+                section.rules.map((rule) => (
+                  <RuleRow key={rule.title} {...rule}>
+                    {rule.id === "pause" ? <LongerPauseLine /> : null}
+                  </RuleRow>
+                ))
               ) : (
                 // C28b: until she buys a plan, one line in the card's row padding.
                 <Text style={styles.note} variant="secundario">
@@ -51,6 +56,6 @@ export function StudioRulesScreen() {
 
 const styles = StyleSheet.create({
   content: { gap: spacing.smLg, paddingBottom: spacing.xl },
-  note: { paddingHorizontal: spacing.md, paddingVertical: spacing.smLg },
+  note: { paddingVertical: spacing.smLg },
   screen: { gap: spacing.lg },
 });

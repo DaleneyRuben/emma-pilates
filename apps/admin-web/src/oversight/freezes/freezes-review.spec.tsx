@@ -1,8 +1,15 @@
 import type { FreezeReviewDto } from "@pilates/api-contracts";
 import { screen, waitFor, within } from "@testing-library/react";
 import { http } from "msw";
+import { compactCard } from "../../test/compact-card";
 import { freezesPath } from "../../test/home-handlers";
-import { apiUrl, jsonResponse, server, useMockServer } from "../../test/msw";
+import {
+  apiUrl,
+  jsonResponse,
+  problemResponse,
+  server,
+  useMockServer,
+} from "../../test/msw";
 import { renderAdmin } from "../../test/render-admin";
 import { signedInHandlers } from "../../test/session-handlers";
 
@@ -35,9 +42,9 @@ const rowOf = async (name: string) =>
   (await screen.findByText(name)).closest("tr") as HTMLElement;
 
 // FIX-091 (W16 A + B): each pending request says what it asks and what the
-// Plan would end on, with «Revisar»; the panel it opens holds the context
+// Plan would end on; the panel it opens holds the context
 // and the decision.
-describe("Congelamientos por decidir", () => {
+describe("Pausas por decidir", () => {
   useMockServer();
   const decisions: unknown[] = [];
   beforeEach(() => {
@@ -56,47 +63,34 @@ describe("Congelamientos por decidir", () => {
     );
   });
 
-  it("lists what each one asks, its days, and the new end, with «Revisar»", async () => {
+  it("lists what each one asks, its days, and the new end in one row", async () => {
     renderAdmin("/clientas/congelamientos");
 
     const row = await rowOf("Valeria Quiroga");
-    const views = screen.getByRole("group", { name: "Congelamientos" });
+    const views = screen.getByRole("group", { name: "Pausas" });
     expect(
       within(views).getByRole("button", { name: "Por decidir · 2" }),
     ).toHaveAttribute("aria-pressed", "true");
     expect(
-      within(views).getByRole("button", { name: "Decididos" }),
+      within(views).getByRole("button", { name: "Decididas" }),
     ).toHaveAttribute("aria-pressed", "false");
-    expect(
-      within(row).getByRole("cell", { name: "sáb 21 al mar 24 nov" }),
-    ).toHaveAttribute("data-label", "Pide");
-    expect(within(row).getByRole("cell", { name: "4 días" })).toHaveAttribute(
-      "data-label",
-      "Días",
+    expect(compactCard(row).detail).toBe(
+      "sáb 21 al mar 24 nov · 4 díasVencería vie 12 feb",
     );
-    expect(
-      within(row).getByRole("cell", { name: "vie 12 feb" }),
-    ).toHaveAttribute("data-label", "Vencería");
-    expect(
-      within(row).getByRole("button", { name: "Revisar" }),
-    ).toBeInTheDocument();
     expect(
       within(row).queryByRole("button", { name: "Aprobar" }),
     ).not.toBeInTheDocument();
-    expect(
-      screen.getByText(
-        "Aprobar o rechazar se hace dentro de cada solicitud; rechazar pide confirmación.",
-      ),
-    ).toBeInTheDocument();
   });
 
   it("opens the request with its context and approves it", async () => {
     const { user } = renderAdmin("/clientas/congelamientos");
     const row = await rowOf("Valeria Quiroga");
-    await user.click(within(row).getByRole("button", { name: "Revisar" }));
+    await user.click(
+      within(row).getByRole("button", { name: "Valeria Quiroga" }),
+    );
 
-    const panel = await screen.findByRole("dialog", {
-      name: "Valeria Quiroga · congelamiento",
+    const panel = await screen.findByRole("region", {
+      name: "Valeria Quiroga · pausa",
     });
     const value = (label: string) =>
       within(panel).getByText(label).nextElementSibling?.textContent;
@@ -107,13 +101,11 @@ describe("Congelamientos por decidir", () => {
 
     await user.click(within(panel).getByRole("button", { name: "Aprobar" }));
     await waitFor(() => expect(decisions).toEqual([{ decision: "approved" }]));
-    expect(
-      await screen.findByText("Congelamiento aprobado"),
-    ).toBeInTheDocument();
+    expect(await screen.findByText("Pausa aprobada")).toBeInTheDocument();
     await waitFor(() =>
       expect(
-        screen.queryByRole("dialog", {
-          name: "Valeria Quiroga · congelamiento",
+        screen.queryByRole("region", {
+          name: "Valeria Quiroga · pausa",
         }),
       ).not.toBeInTheDocument(),
     );
@@ -122,22 +114,98 @@ describe("Congelamientos por decidir", () => {
   it("asks before refusing from the panel and sends nothing until confirmed", async () => {
     const { user } = renderAdmin("/clientas/congelamientos");
     const row = await rowOf("Valeria Quiroga");
-    await user.click(within(row).getByRole("button", { name: "Revisar" }));
-    const panel = await screen.findByRole("dialog", {
-      name: "Valeria Quiroga · congelamiento",
+    await user.click(
+      within(row).getByRole("button", { name: "Valeria Quiroga" }),
+    );
+    const panel = await screen.findByRole("region", {
+      name: "Valeria Quiroga · pausa",
     });
 
     await user.click(within(panel).getByRole("button", { name: "Rechazar" }));
     const confirm = await screen.findByRole("alertdialog", {
-      name: "¿Rechazar el congelamiento de Valeria Quiroga?",
+      name: "¿Rechazar la pausa de Valeria Quiroga?",
     });
     expect(decisions).toEqual([]);
     await user.click(
       within(confirm).getByRole("button", { name: "Sí, rechazar" }),
     );
     await waitFor(() => expect(decisions).toEqual([{ decision: "refused" }]));
+    expect(await screen.findByText("Pausa rechazada")).toBeInTheDocument();
+  });
+
+  it("says where her next plan goes and each booking it cancels", async () => {
+    server.use(
+      http.get(apiUrl(freezesPath), () =>
+        jsonResponse([
+          {
+            ...valeria,
+            nextPlanStartsOn: "2027-02-09",
+            nextPlanStartsOnAfter: "2027-02-13",
+            cancelledBookings: [
+              {
+                bookingId: "booking-1",
+                startsAt: "2026-11-21T22:00:00.000Z",
+                classTypeName: "Reformer",
+                branchName: "Centro",
+              },
+              {
+                bookingId: "booking-2",
+                startsAt: "2027-02-10T22:00:00.000Z",
+                classTypeName: "Reformer",
+                branchName: "Centro",
+              },
+            ],
+          },
+        ]),
+      ),
+    );
+    const { user } = renderAdmin("/clientas/congelamientos");
+    const row = await rowOf("Valeria Quiroga");
+    await user.click(
+      within(row).getByRole("button", { name: "Valeria Quiroga" }),
+    );
+    const panel = await screen.findByRole("region", {
+      name: "Valeria Quiroga · pausa",
+    });
+
     expect(
-      await screen.findByText("Congelamiento rechazado"),
-    ).toBeInTheDocument();
+      within(panel).getByText("Su próximo plan empieza el sáb 13 feb"),
+    ).toBeVisible();
+    expect(within(panel).getByText("Antes, el mar 9 feb")).toBeVisible();
+    expect(within(panel).getByText("Se cancelan 2 reservas")).toBeVisible();
+    expect(
+      within(panel).getByText("sáb 21 nov · 18:00 · vuelve a su plan"),
+    ).toBeVisible();
+    expect(
+      within(panel).getByText("mié 10 feb · 18:00 · vuelve a su plan"),
+    ).toBeVisible();
+  });
+
+  it.each([
+    [
+      "freeze_start_in_past",
+      undefined,
+      "La pausa ya empezó. Recházala y dile que pida otra desde mañana.",
+    ],
+    ["freeze_already_decided", undefined, "Esta pausa ya fue decidida."],
+    [
+      "freeze_next_plan_paused",
+      "Su próximo plan ya tiene una pausa. Por eso no se puede aprobar esta.",
+      "Su próximo plan ya tiene una pausa. Por eso no se puede aprobar esta.",
+    ],
+  ])("says why it cannot be approved: %s", async (code, detail, text) => {
+    server.use(
+      http.post(apiUrl(`${freezesPath}/freeze-1/decision`), () =>
+        problemResponse(409, code, { detail }),
+      ),
+    );
+    const { user } = renderAdmin("/clientas/congelamientos");
+    const row = await rowOf("Valeria Quiroga");
+    await user.click(
+      within(row).getByRole("button", { name: "Valeria Quiroga" }),
+    );
+    await user.click(await screen.findByRole("button", { name: "Aprobar" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(text);
   });
 });

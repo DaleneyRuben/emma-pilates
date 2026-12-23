@@ -188,7 +188,7 @@ const column = { alignSelf: "center", maxWidth: 560, width: "100%" } as const;
 
 const styles = StyleSheet.create({
   // C25: white chips with a 1.5 pt 400 outline, the chosen one 600.
-  card: { ...surfaces.card, gap: spacing.md, padding: spacing.lg },
+  card: { ...surfaces.controls, gap: spacing.md },
   chip: {
     alignItems: "center",
     backgroundColor: colors.card,

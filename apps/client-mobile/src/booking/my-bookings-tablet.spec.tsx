@@ -161,7 +161,7 @@ describe("Mis reservas on a tablet", () => {
     expect(screen.getByTestId("class-history-grid")).toHaveStyle({ gap: 12 });
     const rows = screen.getAllByTestId("class-history-row");
     expect(rows).toHaveLength(4);
-    expect(rows[0]).toHaveStyle({ backgroundColor: "#FFFBFB", borderRadius: 20 });
+    expect(rows[0]).toHaveStyle({ backgroundColor: "#FFFDFA", borderRadius: 20 });
     await fireEvent.press(screen.getByRole("button", { name: /Mis reservas/ }));
     await waitFor(() => expect(screen.getByTestId("bookings-next-class")).toBeOnTheScreen());
   });

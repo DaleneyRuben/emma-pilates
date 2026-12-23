@@ -22,7 +22,7 @@ import { compactCard } from "../../test/compact-card";
 import { renderAdmin } from "../../test/render-admin";
 import { signedInHandlers } from "../../test/session-handlers";
 import { useNarrowViewport } from "../../test/viewport";
-import { expectBrandedLoading } from "../../test/branded-loading";
+import { expectLoadingArea } from "../../test/loading-area";
 
 const reads: URLSearchParams[] = [];
 const expenseTable = (respond: (params: URLSearchParams) => Response) =>
@@ -55,7 +55,7 @@ describe("AW13 Gastos on a desktop browser", () => {
     renderAdmin("/dinero/gastos");
     await heading();
 
-    expectBrandedLoading("Cargando gastos…");
+    expectLoadingArea("Cargando gastos…");
     const row = await rowOf("Reparación");
     const amount = within(row).getByRole("cell", { name: "Bs 450,50" });
     expect(amount).toHaveAttribute("data-label", "Monto");
@@ -66,7 +66,9 @@ describe("AW13 Gastos on a desktop browser", () => {
     expect(
       within(await rowOf("Mantenimiento")).getByText("Bs 1.200"),
     ).toBeVisible();
-    expect(screen.getByText("Sucursal Centro")).toBeVisible();
+    expect(
+      within(screen.getByRole("main")).getByText("Sucursal Centro"),
+    ).toBeVisible();
     expect(screen.getByText("Mostrando 1–2 de 2 gastos")).toBeVisible();
     expect(screen.getByRole("button", { name: "Nuevo gasto" })).toBeVisible();
     expect(reads[0]?.get("branchId")).toBe(centro.id);
@@ -149,7 +151,9 @@ describe("AW13 Gastos on a desktop browser", () => {
       ),
     );
     expect(await screen.findByText("Bs 99")).toBeVisible();
-    expect(screen.getByText("Sucursal Equipetrol")).toBeVisible();
+    expect(
+      within(screen.getByRole("main")).getByText("Sucursal Equipetrol"),
+    ).toBeVisible();
     expect(reads.at(-1)?.get("branchId")).toBe(equipetrol.id);
   });
 

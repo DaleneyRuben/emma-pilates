@@ -35,7 +35,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: spacing.md,
     minHeight: 56,
-    paddingHorizontal: spacing.lg,
     paddingVertical: spacing.sm,
   },
   text: { flex: 1, flexDirection: "column", gap: 1, minWidth: 0 },

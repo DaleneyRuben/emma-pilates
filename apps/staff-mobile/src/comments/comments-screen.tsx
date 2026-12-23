@@ -243,6 +243,6 @@ const styles = StyleSheet.create({
     width: 24,
   },
   screen: { paddingHorizontal: spacing.lg },
-  summary: { ...surfaces.card, gap: spacing.smd, padding: spacing.sm, paddingLeft: spacing.lg },
+  summary: { ...surfaces.card, gap: spacing.smd, paddingVertical: spacing.sm },
   summaryHead: { alignItems: "center", flexDirection: "row", justifyContent: "flex-end" },
 });

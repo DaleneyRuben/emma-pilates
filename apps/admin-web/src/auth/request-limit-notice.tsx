@@ -1,9 +1,9 @@
-import { Clock3 } from "lucide-react";
+import { WarningRow } from "./auth-notices";
 import { formatWait } from "./use-countdown";
 
 /**
- * A server limit drawn as a neutral pause, not an error, with only the wait
- * the server's Retry-After gave (AW30, AW24).
+ * A server limit: what happened, then only the wait the server's
+ * Retry-After gave (AW30, AW24).
  */
 export function WaitNotice({
   message,
@@ -16,22 +16,11 @@ export function WaitNotice({
   waitLabel: string;
 }) {
   return (
-    <div
-      role="status"
-      className="flex items-start gap-3 rounded-tarjeta bg-superficie shadow-tarjeta px-3.5 py-3"
-    >
-      <Clock3
-        size={18}
-        strokeWidth={1.4}
-        className="mt-px flex-none text-texto"
-        aria-hidden="true"
-      />
-      <div className="flex flex-col gap-0.5">
-        <span className="tipo-cuerpo text-texto">{message}</span>
-        <span className="tipo-secundario text-texto tabular">
-          {`${waitLabel} ${formatWait(seconds)}.`}
-        </span>
-      </div>
+    <div role="status" className="flex flex-col gap-3.5">
+      <WarningRow role={null}>{message}</WarningRow>
+      <span className="tipo-compacto-500 tabular">
+        {`${waitLabel} ${formatWait(seconds)}.`}
+      </span>
     </div>
   );
 }

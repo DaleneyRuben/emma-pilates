@@ -30,6 +30,7 @@ const row = {
   extraClasses: 1,
   planStartsOn: null,
   planEndsOn: new Date('2026-09-30T00:00:00.000Z'),
+  planPause: null,
   founderNumber: 3,
   invitedByName: 'Sofía Guzmán',
   clientSince: new Date('2025-07-02T00:00:00.000Z'),
@@ -59,6 +60,7 @@ const detail = {
   clientSince: new Date('2025-07-02T00:00:00.000Z'),
   referralCode: 'LUCIA25',
   referredClientCount: 2,
+  planPause: null,
   subscription: {
     status: 'active',
     nextSubscription: null,
@@ -149,6 +151,7 @@ describe('administrator Client endpoints (e2e)', () => {
             {
               ...row,
               planEndsOn: '2026-09-30',
+              planPause: null,
               clientSince: '2025-07-02',
               lastClassOn: '2026-09-18',
               presaleRequestedAt: '2026-09-17T14:00:00.000Z',

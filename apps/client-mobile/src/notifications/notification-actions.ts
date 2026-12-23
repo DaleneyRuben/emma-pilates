@@ -61,6 +61,11 @@ const byType: Readonly<Record<string, (notice: Notice) => ClientNotificationActi
   purchase_voided: () => myPlan,
   freeze_approved: () => myPlan,
   freeze_refused: () => myPlan,
+  // Follow-up 347 (C19q, C19r): a pause the studio gave, changed, ended or removed.
+  plan_paused: () => myPlan,
+  plan_pause_changed: () => myPlan,
+  plan_pause_ended: () => book,
+  founder_membership_recovered: () => myPlan,
   subscription_expiring: () => ({ ...plans, label: "Renovar mi plan" }),
   founder_membership_lost: () => plans,
   // Follow-up 338b (C19p): «¡Empezó la preventa de Emma Pilates Studio!».

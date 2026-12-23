@@ -70,7 +70,7 @@ describe("Plan detail «Qué incluye» and the Branches", () => {
     });
     // Redesign C09: the facts are compact words, not row titles.
     expect(screen.getByText("En cualquier sucursal")).toHaveStyle({
-      fontFamily: "WorkSans_400Regular",
+      fontFamily: "FiraSans_400Regular",
       fontSize: 14,
     });
   });

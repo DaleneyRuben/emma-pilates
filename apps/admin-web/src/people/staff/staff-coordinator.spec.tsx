@@ -43,16 +43,13 @@ describe("the Coordinator Role in Personal", () => {
 
     const row = await screen.findByRole("row", { name: /Carolina Rivas/ });
     // FIX-081: her Role reads in her gender, «Coordinadora».
-    expect(within(row).getByText("Coordinadora")).toBeInTheDocument();
-    expect(within(row).getByText("Todas")).toBeInTheDocument();
+    expect(within(row).getByText("Coordinadora · Todas")).toBeInTheDocument();
     expect(
-      within(screen.getByLabelText("Rol")).getByRole("option", {
-        name: "Coordinadora",
-      }),
+      screen.getByRole("button", { name: "Coordinadoras" }),
     ).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Nuevo miembro" }));
-    const panel = await screen.findByRole("dialog", { name: "Nuevo miembro" });
+    const panel = await screen.findByRole("region", { name: "Nuevo miembro" });
     await user.type(within(panel).getByLabelText("Nombre"), "Mario Rivas");
     await user.type(
       within(panel).getByLabelText("Correo electrónico"),
@@ -104,7 +101,7 @@ describe("the Coordinator Role in Personal", () => {
     await user.click(
       await screen.findByRole("button", { name: "Emma Vargas" }),
     );
-    const panel = await screen.findByRole("dialog", { name: "Emma Vargas" });
+    const panel = await screen.findByRole("region", { name: "Emma Vargas" });
     expect(
       within(panel).queryByRole("radio", { name: "Coordinador" }),
     ).not.toBeInTheDocument();
@@ -137,7 +134,7 @@ describe("the Coordinator Role in Personal", () => {
     const { user } = renderAdmin("/estudio/personal");
 
     await user.click(await screen.findByRole("button", { name: "Lorena Paz" }));
-    const panel = await screen.findByRole("dialog", { name: "Lorena Paz" });
+    const panel = await screen.findByRole("region", { name: "Lorena Paz" });
     await user.click(within(panel).getByRole("button", { name: "Guardar" }));
 
     await screen.findByText(/Guardamos las sucursales/);
@@ -155,7 +152,7 @@ describe("the Coordinator Role in Personal", () => {
     await user.click(
       await screen.findByRole("button", { name: "Carolina Rivas" }),
     );
-    const panel = await screen.findByRole("dialog", { name: "Carolina Rivas" });
+    const panel = await screen.findByRole("region", { name: "Carolina Rivas" });
     expect(
       screen.queryByRole("button", { name: "Nuevo miembro" }),
     ).not.toBeInTheDocument();

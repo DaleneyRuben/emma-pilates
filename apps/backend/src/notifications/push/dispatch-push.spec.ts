@@ -47,6 +47,31 @@ const dependencies = (
 });
 
 describe('dispatchPush', () => {
+  it('keeps what an approved Freeze cancelled off the lock screen', async () => {
+    const short = 'Del 30 nov al 5 dic: tu plan ahora vence el 20 dic.';
+    const messages = [
+      short,
+      `${short} Se canceló 1 reserva y la clase volvió a tu plan.`,
+    ];
+    for (const message of messages) {
+      const send = jest.fn().mockResolvedValue([{ status: 'ok', id: 'one' }]);
+      await dispatchPush(
+        job,
+        dependencies({
+          findNotification: jest.fn().mockResolvedValue({
+            ...notification,
+            type: 'freeze_approved',
+            message,
+          }),
+          send,
+        }),
+      );
+      expect(send).toHaveBeenCalledWith([
+        expect.objectContaining({ body: short }),
+      ]);
+    }
+  });
+
   it('does nothing when the inbox entry is gone', async () => {
     const deps = dependencies({
       findNotification: jest.fn().mockResolvedValue(null),

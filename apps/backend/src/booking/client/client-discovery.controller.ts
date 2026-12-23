@@ -199,6 +199,9 @@ export class ClientProfileController {
       ...(view.queuedPlanStartsOn === undefined
         ? {}
         : { queuedPlanStartsOn: view.queuedPlanStartsOn }),
+      ...(view.freezeMovesNextPlan === undefined
+        ? {}
+        : { freezeMovesNextPlan: view.freezeMovesNextPlan }),
       // Walkthrough n.º 22 (C02j): whose code was not active yet.
       ...(view.inactiveInvite === undefined
         ? {}

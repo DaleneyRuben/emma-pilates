@@ -89,7 +89,7 @@ describe("AW24 Editar miembro email change", () => {
     expect(
       within(dialog).getByText(`También le avisamos a ${camila.email}.`),
     ).toBeVisible();
-    await user.click(within(dialog).getByRole("button", { name: "Volver" }));
+    await user.click(within(dialog).getByRole("button", { name: "Cerrar" }));
     expect(sent).toEqual([]);
 
     await user.click(
@@ -215,7 +215,7 @@ describe("AW24 Editar miembro email change", () => {
 
     expect(
       await within(panel).findByText(
-        "Ya enviamos un correo a esa dirección hace poco. El enlace vigente sigue sirviendo.",
+        /^Ya enviamos un correo a esa dirección hace poco. El enlace vigente sigue sirviendo. Podrás reenviarlo en /,
       ),
     ).toBeVisible();
     expect(
@@ -298,7 +298,7 @@ describe("AW24 Editar miembro email change", () => {
 
     expect(
       await within(panel).findByText(
-        "Enviaste muchos correos en poco tiempo. Espera un momento para enviar otro; los enlaces que ya enviaste siguen sirviendo.",
+        /^Enviaste muchos correos en poco tiempo. Espera un momento para enviar otro; los enlaces que ya enviaste siguen sirviendo. Podrás enviarlo en /,
       ),
     ).toBeVisible();
   });

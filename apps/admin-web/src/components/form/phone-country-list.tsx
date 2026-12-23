@@ -1,4 +1,4 @@
-import { Check, Search } from "lucide-react";
+import { Check, Search } from "../ui/icons";
 import { useState, type KeyboardEvent } from "react";
 import { cn } from "../../lib/cn";
 import {
@@ -8,7 +8,7 @@ import {
   type PhoneCountry,
 } from "../../lib/phone-number";
 
-const sectionClass = "px-4 pt-2.5 pb-1 tipo-etiqueta text-texto";
+const sectionClass = "px-3 pt-2.5 pb-0.5 tipo-etiqueta text-texto";
 
 // The arrow keys move from the search into the options and between them
 // (Home/End jump); Enter or Space choose, as in the Branch selector.
@@ -47,21 +47,15 @@ function CountryOption({
       tabIndex={-1}
       onClick={() => onPick(country)}
       className={cn(
-        "flex min-h-10 w-full items-center gap-3 px-4 text-left tipo-compacto text-texto hover:bg-superficie-hundida focus-visible:bg-superficie-hundida focus-visible:shadow-none",
-        selected && "bg-superficie-hundida hover:bg-superficie-hundida",
+        "flex min-h-12 w-full items-center gap-3 rounded-control px-3 text-left tipo-cuerpo text-texto hover:bg-superficie-hundida focus-visible:bg-superficie-hundida focus-visible:shadow-none",
+        selected &&
+          "bg-primario text-sobre-primario hover:bg-primario focus-visible:bg-primario",
       )}
     >
       <span aria-hidden="true">{country.flag}</span>
       <span className="flex-1 truncate">{country.name}</span>
-      <span className="tipo-compacto text-texto tabular">+{country.dial}</span>
-      {selected ? (
-        <Check
-          size={18}
-          strokeWidth={1.8}
-          aria-hidden="true"
-          className="text-texto"
-        />
-      ) : null}
+      <span className="tabular">+{country.dial}</span>
+      {selected ? <Check size={18} aria-hidden="true" /> : null}
     </button>
   );
 }
@@ -103,21 +97,16 @@ export function PhoneCountryList({
   const matches = searchPhoneCountries(query);
 
   return (
-    <div className="flex max-h-[inherit] flex-col py-2" onKeyDown={moveFocus}>
-      <label className="mx-3 mb-2 flex h-10 shrink-0 items-center gap-2 rounded-control border border-borde-fuerte bg-superficie px-3 focus-within:shadow-foco">
-        <Search
-          size={18}
-          strokeWidth={1.6}
-          aria-hidden="true"
-          className="text-texto"
-        />
+    <div className="flex max-h-[inherit] flex-col p-2" onKeyDown={moveFocus}>
+      <label className="mx-1 mt-1 mb-2 flex h-[52px] shrink-0 items-center gap-2.5 rounded-control border border-texto bg-superficie px-3.5 focus-within:border-primario focus-within:shadow-[inset_0_0_0_1px_var(--color-primario)]">
+        <Search size={18} aria-hidden="true" className="text-texto" />
         <input
           type="text"
           aria-label="Buscar país o código"
           placeholder="Buscar país o código"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          className="min-w-0 flex-1 bg-transparent tipo-compacto text-texto outline-none"
+          className="min-w-0 flex-1 bg-transparent tipo-cuerpo text-texto outline-none focus-visible:shadow-none"
         />
       </label>
       <div
@@ -151,7 +140,7 @@ export function PhoneCountryList({
         )}
       </div>
       {searching && matches.length === 0 ? (
-        <p className="px-4 py-2 tipo-secundario text-texto">
+        <p className="px-3 py-2 tipo-secundario text-texto">
           No encontramos ese país.
         </p>
       ) : null}

@@ -1,107 +1,56 @@
 import type { StaffProfileDto } from "@pilates/api-contracts";
-import { useState } from "react";
-import { Button } from "../../components/ui/button";
-import { InlineError } from "../../components/ui/inline-error";
-import { Separator } from "../../components/ui/separator";
+import { ChevronRight, Lock, LogOut } from "../../components/ui/icons";
+import { StaffPhoto } from "../../components/staff-photo";
+import { IconDisc } from "../../components/ui/icon-disc";
+import { StatusPill } from "../../components/ui/status-pill";
 import { cn } from "../../lib/cn";
 import { roleLabelOf } from "./role-label";
-import { useLogout } from "./use-logout";
 
 const rowClass =
-  "flex h-9 w-full items-center px-4 text-left tipo-compacto hover:bg-superficie-hundida focus-visible:bg-superficie-hundida focus-visible:shadow-none";
+  "flex min-h-[52px] w-full items-center gap-2.5 rounded-control px-2 py-1.5 text-left tipo-titulo-fila hover:bg-superficie-hundida focus-visible:shadow-foco md:min-h-12 md:py-1";
 
-function LogoutConfirmation({ onCancel }: { onCancel: () => void }) {
-  const { logout, failed, pending } = useLogout();
-
-  return (
-    <div className="flex flex-col gap-3 p-4">
-      <p className="tipo-titulo-fila text-texto">¿Cerrar sesión?</p>
-      <p className="tipo-compacto text-texto">
-        Se descartará cualquier panel sin guardar.
-      </p>
-      {failed ? (
-        <InlineError>
-          No pudimos cerrar la sesión. Inténtalo de nuevo.
-        </InlineError>
-      ) : null}
-      <Button
-        variant="destructive"
-        size="sm"
-        busy={pending}
-        onClick={() => void logout()}
-      >
-        Cerrar sesión
-      </Button>
-      <Button
-        variant="link"
-        size="sm"
-        className="self-center"
-        // The row that opened this is gone; focus lands on the way back.
-        autoFocus
-        onClick={onCancel}
-      >
-        Cancelar
-      </Button>
-    </div>
-  );
-}
-
-// AW33: header with the Administrator, then its rows; "Cerrar sesión" only
-// carries the Error tone on its text and asks before logging out. Follow-up
-// 232 keeps only these two rows (Reglas del estudio moved to Ajustes).
+// AW33 (RW-marco-cuenta): who is signed in, then her two actions; «Cerrar
+// sesión» is red and asks before it ends the session.
 export function AccountMenu({
   profile,
   onChangePassword,
+  onLogout,
 }: {
   profile: StaffProfileDto | undefined;
   onChangePassword: () => void;
+  onLogout: () => void;
 }) {
-  const [confirming, setConfirming] = useState(false);
-  const [cancelled, setCancelled] = useState(false);
-
-  if (confirming) {
-    return (
-      <LogoutConfirmation
-        onCancel={() => {
-          setConfirming(false);
-          setCancelled(true);
-        }}
-      />
-    );
-  }
-
+  const name = profile?.name ?? "";
   return (
-    <div className="flex flex-col py-2">
-      <div className="flex flex-col gap-0.5 px-4 pt-1 pb-3">
-        <span className="tipo-titulo-fila text-texto">
-          {profile?.name ?? ""}
+    <div className="flex flex-col">
+      <div className="flex items-center gap-2.5 px-2 py-2.5">
+        <StaffPhoto name={name} photo={profile?.photo} size={40} />
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="truncate tipo-compacto-500">{name}</span>
+          <span className="truncate tipo-secundario">
+            {profile?.email ?? ""}
+          </span>
         </span>
-        <span className="tipo-secundario text-texto">
-          {profile?.email ?? ""}
-        </span>
-        <span className="pt-1 tipo-secundario text-texto">
-          {roleLabelOf(profile)}
-        </span>
+        <StatusPill tone="neutral">{roleLabelOf(profile)}</StatusPill>
       </div>
-      <Separator />
-      <div className="flex flex-col pt-2">
-        <button
-          type="button"
-          className={cn(rowClass, "text-texto")}
-          onClick={onChangePassword}
-        >
-          Cambiar contraseña
-        </button>
-        <button
-          type="button"
-          className={cn(rowClass, "text-texto")}
-          // Back from the confirmation, focus returns to the row it left.
-          autoFocus={cancelled}
-          onClick={() => setConfirming(true)}
-        >
-          Cerrar sesión
-        </button>
-      </div>
+      <span aria-hidden="true" className="mx-2 my-1 h-px bg-borde" />
+      <button type="button" onClick={onChangePassword} className={rowClass}>
+        <IconDisc>
+          <Lock size={20} aria-hidden="true" />
+        </IconDisc>
+        <span className="flex-1">Cambiar contraseña</span>
+        <ChevronRight size={16} aria-hidden="true" />
+      </button>
+      <button
+        type="button"
+        onClick={onLogout}
+        className={cn(rowClass, "text-peligro")}
+      >
+        <IconDisc>
+          <LogOut size={20} aria-hidden="true" />
+        </IconDisc>
+        <span className="flex-1">Cerrar sesión</span>
+      </button>
     </div>
   );
 }

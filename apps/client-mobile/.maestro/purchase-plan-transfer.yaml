@@ -51,10 +51,9 @@ env:
 - tapOn:
     id: "payment-receipt"
 - runFlow: subflows/pick-first-photo.yaml
-# The card's label hides its «Comprobante listo» text from Maestro; it
-# changes once the upload is ready and attached.
+# The row says it once the upload is ready and attached.
 - extendedWaitUntil:
-    visible: "Comprobante adjunto. Toca para cambiarlo."
+    visible: "Comprobante listo"
     timeout: 90000
 - takeScreenshot: client-purchase-4-receipt
 - swipe:
@@ -102,10 +101,10 @@ env:
     text: ".*Pilates \\d\\d:\\d\\d.*"
     index: 0
 - extendedWaitUntil:
-    visible: "Tu pago está en revisión. Podrás reservar cuando el estudio lo confirme."
+    visible: "Tu pago está en revisión. Podrás reservar cuando lo confirmemos."
     timeout: 15000
 - takeScreenshot: client-purchase-7-class-review
-- tapOn: "Ver estado del pago"
+- tapOn: "Ver mi pago"
 - extendedWaitUntil:
     visible: "Suele tomar unos minutos en horario de atención."
     timeout: 15000

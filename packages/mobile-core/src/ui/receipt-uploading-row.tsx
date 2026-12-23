@@ -91,7 +91,7 @@ const styles = StyleSheet.create({
   // C10u2: the glyph on a 36 pt rosa 100 disc, as ReceiptRow draws it.
   icon: {
     alignItems: "center",
-    backgroundColor: colors.hairline,
+    backgroundColor: colors.secondaryTint,
     borderRadius: 18,
     height: 36,
     justifyContent: "center",
@@ -102,7 +102,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: spacing.md,
     minHeight: 64,
-    paddingHorizontal: spacing.lg,
     paddingVertical: spacing.sm,
   },
   softIcon: { backgroundColor: colors.surfaceSubtle },

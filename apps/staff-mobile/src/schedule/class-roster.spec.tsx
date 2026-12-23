@@ -61,6 +61,10 @@ describe("Clase (E-H12/H13)", () => {
     expect(hero.getByText("Emma Vargas · 50 min")).toBeOnTheScreen();
     expect(hero.getByText("6/12")).toBeOnTheScreen();
     expect(hero.getByText("reservas")).toBeOnTheScreen();
+    expect(
+      hero.getByTestId("class-roster-figure", { includeHiddenElements: true }),
+    ).toBeOnTheScreen();
+    expect(hero.getByTestId("capacity-track")).toHaveStyle({ backgroundColor: "#EFE1DD" });
 
     expect(screen.getByText("Reservadas")).toBeOnTheScreen();
     expect(
@@ -70,7 +74,19 @@ describe("Clase (E-H12/H13)", () => {
       within(screen.getByTestId("class-roster-booking-booking-paola")).getByText("Primera clase"),
     ).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Mariana Peña: Llegó" })).not.toBeSelected();
-    expect(screen.getByRole("button", { name: "Sofía Guzmán: Llegó" })).toBeSelected();
+    // E-H12: a small button's label at 84 wide, not a tag's.
+    expect(screen.getByRole("button", { name: "Mariana Peña: Llegó" })).toHaveStyle({
+      minWidth: 84,
+    });
+    expect(
+      within(screen.getByRole("button", { name: "Mariana Peña: Llegó" })).getByText("Llegó"),
+    ).toHaveStyle({ fontSize: 14 });
+    const arrived = screen.getByRole("button", { name: "Sofía Guzmán: Llegó" });
+    expect(arrived).toBeSelected();
+    expect(within(arrived).getByTestId("glyph-check", { includeHiddenElements: true })).toHaveProp(
+      "stroke",
+      "#FFFDFA",
+    );
     // Tester OBS6: an empty waitlist draws no bare «Lista de espera» title.
     expect(screen.queryByText("Lista de espera")).toBeNull();
     expect(screen.getByRole("button", { name: "Agregar una clienta" })).toBeOnTheScreen();
@@ -125,6 +141,17 @@ describe("Clase (E-H12/H13)", () => {
 
     expect(await screen.findByText("No pudimos marcar la llegada.")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Paola Méndez: Llegó" })).not.toBeSelected();
+  });
+
+  // E-H12 to E-H12d and their tablet twins draw the branch; E-H13T does not.
+  it("keeps the ground's branch on the front desk's class only", async () => {
+    const { screen } = await openClass("assistant", assistant);
+    expect(screen.getByTestId("ground-decoration-rama")).toBeOnTheScreen();
+    await cleanup();
+    clearMobileQueryCache();
+
+    const other = await openClass("administrator", administrator);
+    expect(other.screen.queryByTestId("ground-decoration-rama")).toBeNull();
   });
 
   it("opens a Client's file from her name", async () => {

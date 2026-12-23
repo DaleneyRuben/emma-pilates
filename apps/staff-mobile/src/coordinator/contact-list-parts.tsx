@@ -67,7 +67,7 @@ export function ContactActions({
   onReach: (href: string) => void;
   whatsApp: string;
 }) {
-  const button = { icon: "chat" as const, label: "WhatsApp", onPress: () => onReach(whatsApp) };
+  const button = { icon: "whatsapp" as const, label: "WhatsApp", onPress: () => onReach(whatsApp) };
   return (
     <View style={styles.actions} testID="contact-actions">
       <View style={styles.wide}>
@@ -80,7 +80,7 @@ export function ContactActions({
         style={({ pressed }) => [styles.call, pressed && styles.pressed]}
         testID="contact-call"
       >
-        <Glyph color={colors.primary} name="phone" size={22} strokeWidth={1.8} />
+        <Glyph color={colors.primary} name="handset" size={22} strokeWidth={1.8} />
       </Pressable>
     </View>
   );
@@ -121,7 +121,7 @@ export function ContactSheet({
           <Text variant="titulo-bloque">{item.name}</Text>
           <Text variant="cuerpo">{contactRowLine(item)}</Text>
         </View>
-        <Chevron tone="quiet" />
+        <Chevron flush tone="quiet" />
       </Pressable>
       {whatsApp !== null ? (
         <ContactActions

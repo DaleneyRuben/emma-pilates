@@ -37,21 +37,35 @@ describe("Nutritionist agenda rows", () => {
     await waitFor(() => {
       expect(screen.getByText("Valeria Áñez")).toBeOnTheScreen();
     });
-    // Redesign E-N01: the column holds the hour alone in Lora 18 (`titulo-lista`)
+    // Redesign E-N01: the column holds the hour alone in Crimson 22 (`hora-lista`, 344e)
     // and its length; the quiet line carries the day and the kind.
-    expect(screen.getByText("09:00")).toHaveStyle({ fontFamily: "Lora_500Medium", fontSize: 18 });
+    expect(screen.getByText("09:00")).toHaveStyle({
+      fontFamily: "CrimsonPro_600SemiBold",
+      fontSize: 22,
+    });
     expect(screen.getByText("09:00")).toHaveProp("numberOfLines", 1);
-    expect(screen.getAllByText("45 min")[0]).toHaveStyle({ color: "#93615D", fontSize: 13 });
-    expect(screen.getByText("Valeria Áñez")).toHaveStyle({ color: "#93615D", fontSize: 16 });
+    // The board's 60: at 56 an iPhone cut the hour to «09:…».
+    expect(screen.getByText("09:00").parent).toHaveStyle({ minWidth: 60 });
+    expect(screen.getAllByText("45 min")[0]).toHaveStyle({ color: "#4A4A4A", fontSize: 14 });
+    expect(screen.getByText("Valeria Áñez")).toHaveStyle({ color: "#4A4A4A", fontSize: 16 });
     expect(screen.getByText(`${formatListDate(inDays(2))} · Primera evaluación`)).toHaveStyle({
-      color: "#93615D",
-      fontSize: 13,
+      color: "#4A4A4A",
+      fontSize: 14,
     });
     expect(screen.getByLabelText("09:00 Valeria Áñez")).toBeOnTheScreen();
     // Today's card says «Hoy»; the payment word and the cancel are gone (§5, 2.5).
-    expect(screen.getByText("23:30")).toHaveStyle({ fontSize: 18 });
+    expect(screen.getByText("23:30")).toHaveStyle({ fontSize: 22 });
     expect(screen.getByText("Hoy · Seguimiento")).toBeOnTheScreen();
     expect(screen.queryByText(/Pagada/)).toBeNull();
     expect(screen.queryByText("Cancelar evaluación")).toBeNull();
+    // 344u: one line between two appointments, and the week on a closed card.
+    const [first, second] = screen.getAllByTestId("later-appointment");
+    expect(first).toHaveStyle({ borderTopWidth: 1 });
+    expect(second).toHaveStyle({ borderTopWidth: 0, marginTop: -12 });
+    expect(screen.getByTestId("agenda-week-card")).toHaveStyle({
+      borderRadius: 20,
+      borderWidth: 1,
+      paddingHorizontal: 12,
+    });
   });
 });

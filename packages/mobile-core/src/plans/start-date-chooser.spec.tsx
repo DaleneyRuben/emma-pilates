@@ -1,4 +1,5 @@
 import { render } from "@testing-library/react-native";
+import { StyleSheet } from "react-native";
 
 import { colors } from "../ui/tokens";
 import { StartDateChooser, StartDateStrip } from "./start-date-chooser";
@@ -26,8 +27,8 @@ describe("StartDateChooser", () => {
 
     expect(screen.getAllByText("Fecha de inicio")).toHaveLength(1);
     expect(screen.getByRole("header", { name: "Fecha de inicio" })).toHaveStyle({
-      fontFamily: "Lora_500Medium",
-      fontSize: 18,
+      fontFamily: "CrimsonPro_600SemiBold",
+      fontSize: 20,
     });
   });
 
@@ -43,7 +44,21 @@ describe("StartDateChooser", () => {
     expect(screen.getByTestId("start-date-2026-11-02")).toHaveStyle({
       backgroundColor: colors.primary,
     });
-    expect(screen.getByText("3")).toHaveStyle({ fontFamily: "Lora_500Medium", fontSize: 18 });
+    expect(screen.getByText("3")).toHaveStyle({
+      fontFamily: "CrimsonPro_600SemiBold",
+      fontSize: 20,
+    });
+  });
+
+  // C09: the days are cut by the phone's edge, not by the page's side margin.
+  it("runs to the screen's edges on a phone, its first day in line with the page", async () => {
+    const screen = await renderChooser();
+    const strip = screen.getByTestId("start-date-chooser");
+
+    expect(strip).toHaveStyle({ marginHorizontal: -16 });
+    expect(StyleSheet.flatten(strip.props.contentContainerStyle)).toMatchObject({
+      paddingHorizontal: 16,
+    });
   });
 
   // Staff pick E3 C: Registrar pago titles the days «Empieza» and notes the

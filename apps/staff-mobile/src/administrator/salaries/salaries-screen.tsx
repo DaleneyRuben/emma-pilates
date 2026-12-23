@@ -76,6 +76,7 @@ function SalaryRow({
       name={name}
       onPress={onPay}
       selected={selected}
+      squareSelected
       testID={`salary-row-${row.statement.id}`}
     />
   );
@@ -150,7 +151,7 @@ export function SalariesScreen({ route }: { route: { params?: SalariesParams } }
             accessible
           >
             <EmphasisCard eyebrow={`Por pagar · ${toPay.count}`}>
-              <Text tone="onDark" variant="cifra-grande">
+              <Text tone="onRose" variant="cifra-grande">
                 {formatMoney(toPay.totalCentavos)}
               </Text>
             </EmphasisCard>
@@ -169,14 +170,14 @@ export function SalariesScreen({ route }: { route: { params?: SalariesParams } }
         </>
       )}
       {later.length === 0 ? null : (
-        <RowCard label="Más adelante">
+        <RowCard heading="Más adelante" joined testID="salaries-later">
           {later.map((row) => (
             <SalaryRow key={row.statement.id} row={row} today={today} />
           ))}
         </RowCard>
       )}
       {paid.length === 0 ? null : (
-        <RowCard label="Pagado">
+        <RowCard heading="Pagado" joined testID="salaries-paid">
           {paid.map((row) => (
             <SalaryRow key={row.statement.id} row={row} today={today} />
           ))}

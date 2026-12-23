@@ -43,7 +43,7 @@ describe("the staff link pages' frame", () => {
     expect(screen.getByTestId("ground-decoration-rama")).toBeOnTheScreen();
     const sheet = screen.getByTestId("staff-access-sheet");
     expect(flat(sheet)).toMatchObject({
-      backgroundColor: "#FFFBFB",
+      backgroundColor: "#FFFDFA",
       borderTopLeftRadius: 28,
       borderTopRightRadius: 28,
       gap: 14,
@@ -53,8 +53,8 @@ describe("the staff link pages' frame", () => {
     expect(sheet).toContainElement(screen.getByText("Crea tu contraseña"));
     // SA-05 (E-A06): the form's title is Lora 24 under its eyebrow.
     expect(screen.getByText("Crea tu contraseña")).toHaveStyle({
-      fontFamily: "Lora_500Medium",
-      fontSize: 24,
+      fontFamily: "CrimsonPro_600SemiBold",
+      fontSize: 26,
     });
     expect(sheet).toContainElement(screen.getAllByText("Activar cuenta")[0]);
   });
@@ -68,7 +68,7 @@ describe("the staff link pages' frame", () => {
     expect(sheet).toContainElement(screen.getByText("Esta invitación ya no está activa"));
     expect(sheet).toContainElement(screen.getByText("Ir a iniciar sesión"));
     expect(screen.getByText("Esta invitación ya no está activa")).toHaveStyle({
-      fontSize: 24,
+      fontSize: 26,
       textAlign: "center",
     });
   });

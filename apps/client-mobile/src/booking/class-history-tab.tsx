@@ -4,11 +4,14 @@ import {
   EmptyState,
   illustrations,
   QueryFailure,
+  useConnectionLost,
+  useLoadFailed,
   usePullToRefresh,
   useRefetchOnFocus,
 } from "@pilates/mobile-core";
 
 import { useClientFetcher } from "../client-fetcher";
+import { useRetryCachedHome } from "../home/retry-cached-home";
 import { HistoryLoading } from "./booking-loading";
 import { RecentClassHistory } from "./recent-class-history";
 
@@ -29,9 +32,12 @@ export function ClassHistoryTab({ onSeeAll }: { onSeeAll?: () => void } = {}) {
   const queryKeys = [getListClassHistoryQueryKey(historyParams)];
   useRefetchOnFocus(queryKeys);
   const refreshControl = usePullToRefresh(queryKeys);
+  const connectionLost = useConnectionLost();
+  const loadFailed = useLoadFailed(history);
+  useRetryCachedHome(connectionLost && !loadFailed, queryKeys);
 
-  if (history.isPending) return <HistoryLoading />;
-  if (history.isError || history.data.status !== 200) {
+  if (history.isPending && !loadFailed) return <HistoryLoading />;
+  if (loadFailed || history.data?.status !== 200) {
     return (
       <QueryFailure
         label="No pudimos cargar tu historial."

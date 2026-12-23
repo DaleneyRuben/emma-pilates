@@ -15,22 +15,23 @@ import { useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { useClientFetcher } from "../client-fetcher";
-import { dayMonth, freezeRange, freezeSummary } from "./freeze-window";
+import { dayMonth, freezeRange, freezeSummary, type MovedNextPlan } from "./freeze-window";
+import { NextPlanLine } from "./subscription-actions";
 
 type CardState = "requested" | "approved" | "running" | "refused";
 
 // Round 2 C12c–f: the tag alone, without a «· …» tail; a running Freeze has
-// none, since its title already says «Congelado hasta …» (C12e).
+// none, since its title already says «En pausa hasta …» (C12e).
 const tags: Record<CardState, string | null> = {
   requested: "En revisión",
-  approved: "Aprobado",
+  approved: "Aprobada",
   running: null,
-  refused: "No aprobado",
+  refused: "No aprobada",
 };
 
 /**
  * Which card a Freeze shows today: none once an approved Freeze is over or
- * after she withdrew it (Mi plan then offers Congelar plan again).
+ * after she withdrew it (Mi plan then offers Pausar plan again).
  */
 export function freezeCardState(freeze: ClientFreezeDto, today: string): CardState | null {
   if (freeze.state === "requested") return "requested";
@@ -40,9 +41,18 @@ export function freezeCardState(freeze: ClientFreezeDto, today: string): CardSta
   return today <= freeze.endsOn ? "running" : null;
 }
 
+/** Where the pause takes her next plan: only the server knows what it moves. */
+function nextPlanOf({
+  nextPlanStartsOn,
+  nextPlanStartsOnAfter,
+}: ClientFreezeDto): MovedNextPlan | null {
+  if (nextPlanStartsOn === undefined || nextPlanStartsOnAfter === undefined) return null;
+  return { startsOn: nextPlanStartsOn, startsOnAfter: nextPlanStartsOnAfter };
+}
+
 /**
  * Walkthrough findings 51 and 53 (follow-up 259 A, Rosa Emma C12c–f): the
- * Freeze as a white card with its icon on a 50 disc, with its state, dates, days and plan end, instead of a loose line.
+ * Freeze between lines with its icon on a disc, its state, dates, days and plan end.
  * A request in review can be withdrawn (owner, 2026-11-08).
  */
 export function FreezeCard({
@@ -67,6 +77,7 @@ export function FreezeCard({
   const summary = freezeSummary(planEndsOn, freeze.startsOn, freeze.endsOn);
   const range = freezeRange(freeze.startsOn, freeze.endsOn);
   const tag = tags[state];
+  const nextPlan = nextPlanOf(freeze);
 
   const withdraw = async () => {
     setBusy(true);
@@ -110,8 +121,8 @@ export function FreezeCard({
     approved: {
       title:
         freeze.startsOn === freeze.endsOn
-          ? `Congelado el ${dayMonth(freeze.startsOn)}`
-          : `Congelado d${range.slice(1)}`,
+          ? `En pausa el ${dayMonth(freeze.startsOn)}`
+          : `En pausa d${range.slice(1)}`,
       rows: [
         ["Días", summary.days],
         ["Ahora vence el", dayMonth(planEndsOn)],
@@ -119,7 +130,7 @@ export function FreezeCard({
       note: "Tus reservas de esos días volvieron a tu plan.",
     },
     running: {
-      title: `Congelado hasta el ${dayMonth(freeze.endsOn)}`,
+      title: `En pausa hasta el ${dayMonth(freeze.endsOn)}`,
       rows: [
         ["Vuelves a reservar", dayMonth(addCivilDays(freeze.endsOn, 1))],
         ["Ahora vence el", dayMonth(planEndsOn)],
@@ -145,16 +156,22 @@ export function FreezeCard({
           style={({ pressed }) => [styles.summary, pressed && styles.pressed]}
         >
           <View style={styles.disc}>
-            <Glyph color={colors.text} name="sun" size={18} strokeWidth={1.7} />
+            <Glyph color={colors.text} name="circlePause" size={18} strokeWidth={1.7} />
           </View>
           <View style={styles.summaryBody}>
             <Text variant="titulo-fila">{content.title}</Text>
             {tag === null ? null : <Text variant="secundario">{tag}</Text>}
           </View>
-          <Chevron direction={open ? "down" : "right"} size={18} strokeWidth={1.7} tone="muted" />
+          <Chevron
+            flush
+            direction={open ? "up" : "right"}
+            size={18}
+            strokeWidth={1.7}
+            tone="muted"
+          />
         </Pressable>
         {open ? (
-          <View style={styles.detail}>
+          <View>
             {content.rows.map(([label, value]) => (
               <View key={label} style={[styles.row, styles.rowRule]}>
                 <Text style={styles.rowLabel} variant="cuerpo">
@@ -165,6 +182,9 @@ export function FreezeCard({
                 </Text>
               </View>
             ))}
+            {nextPlan === null ? null : (
+              <NextPlanLine asked={state === "requested"} nextPlan={nextPlan} />
+            )}
             {content.note === null ? null : (
               <Text style={styles.detailNote} variant="secundario">
                 {content.note}
@@ -194,7 +214,7 @@ export function FreezeCard({
       <ConfirmationSheet
         busy={busy}
         confirmLabel="Retirar solicitud"
-        note={`Vence el ${dayMonth(planEndsOn)}. Podrás pedir otro después.`}
+        note={`Vence el ${dayMonth(planEndsOn)}. Podrás pedir otra después.`}
         onConfirm={() => void withdraw()}
         onDismiss={() => setConfirming(false)}
         title="¿Retirar tu solicitud?"
@@ -207,40 +227,38 @@ export function FreezeCard({
 const styles = StyleSheet.create({
   block: { gap: spacing.md },
   card: { ...surfaces.card, overflow: "hidden" },
-  detail: { borderTopColor: colors.hairline, borderTopWidth: 1 },
   detailNote: {
+    borderTopColor: colors.hairline,
+    borderTopWidth: 1,
     paddingBottom: spacing.md,
-    paddingHorizontal: spacing.mdLg,
     paddingTop: spacing.smLg,
   },
-  // Redesign C12c: the sun on a 36 pt 100 disc.
+  // Redesign C12c: the icon on a 36 pt 100 disc.
   disc: {
     alignItems: "center",
-    backgroundColor: colors.hairline,
+    backgroundColor: colors.secondaryTint,
     borderRadius: 18,
     height: 36,
     justifyContent: "center",
     width: 36,
   },
-  errorCard: { ...surfaces.card, paddingHorizontal: spacing.mdLg, paddingVertical: spacing.md },
+  errorCard: { ...surfaces.card, paddingVertical: spacing.md },
   pressed: { opacity: 0.7 },
   row: {
     alignItems: "center",
     flexDirection: "row",
     gap: spacing.md,
     justifyContent: "space-between",
-    paddingHorizontal: spacing.mdLg,
     paddingVertical: spacing.smLg,
   },
   rowLabel: { flex: 1 },
-  rowRule: { borderBottomColor: colors.hairline, borderBottomWidth: 1 },
+  rowRule: { borderTopColor: colors.hairline, borderTopWidth: 1 },
   rowValue: { flexShrink: 1, textAlign: "right" },
   summary: {
     alignItems: "center",
     flexDirection: "row",
     gap: spacing.md,
     minHeight: 64,
-    paddingHorizontal: spacing.mdLg,
     paddingVertical: spacing.smLg,
   },
   summaryBody: { flex: 1, gap: spacing.xxs },

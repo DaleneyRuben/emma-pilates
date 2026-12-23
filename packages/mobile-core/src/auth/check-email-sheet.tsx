@@ -5,7 +5,7 @@ import { FormSheet } from "../ui/form-sheet";
 import { Glyph, type GlyphName } from "../ui/glyph";
 import { SheetHeading } from "../ui/sheet-header";
 import { Text } from "../ui/text";
-import { colors, radii, rosa, shadows, spacing } from "../ui/tokens";
+import { colors, spacing, surfaces } from "../ui/tokens";
 import { SecondaryButton } from "./auth-parts";
 
 export type CheckEmailSheetKind = "cancel" | "options" | null;
@@ -32,7 +32,7 @@ function OptionRow({
       <Text style={styles.optionText} variant="titulo-fila">
         {label}
       </Text>
-      <Chevron size={16} strokeWidth={1.5} />
+      <Chevron flush size={16} strokeWidth={1.5} />
     </Pressable>
   );
 }
@@ -91,33 +91,24 @@ export function CheckEmailSheet({
 
 const styles = StyleSheet.create({
   actions: { marginTop: spacing.md },
-  // C01o: the divider inset 12 pt from each side.
-  hairline: { backgroundColor: colors.hairline, height: 1, marginHorizontal: spacing.md },
+  hairline: { backgroundColor: colors.hairline, height: 1 },
   option: {
     alignItems: "center",
     flexDirection: "row",
     gap: spacing.smLg,
     minHeight: 48,
-    paddingHorizontal: spacing.md,
     paddingVertical: spacing.smLg,
   },
   optionDisc: {
     alignItems: "center",
-    backgroundColor: rosa[100],
+    backgroundColor: colors.secondaryTint,
     borderRadius: 20,
     height: 40,
     justifyContent: "center",
     width: 40,
   },
   optionText: { flex: 1 },
-  // The choices sit on white with a 1 pt 100 rule (C01o).
-  options: {
-    ...shadows.card,
-    backgroundColor: colors.card,
-    borderColor: colors.hairline,
-    borderRadius: radii.card,
-    borderWidth: 1,
-    overflow: "hidden",
-  },
+  // C01o (344u): the choices between lines, flush with them.
+  options: { ...surfaces.card, overflow: "hidden" },
   pressed: { backgroundColor: colors.rowHover },
 });

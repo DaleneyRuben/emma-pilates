@@ -8,6 +8,10 @@ import {
 import { useMemo } from "react";
 import { StyleSheet, View } from "react-native";
 
+import { HealthPauseDetailScreen } from "../health-pause/health-pause-detail-screen";
+import { HealthPauseReviewScreen } from "../health-pause/health-pause-review-screen";
+import { ChangeHealthPauseScreen, HealthPauseScreen } from "../health-pause/health-pause-screen";
+import { pausedClientOf } from "../health-pause/use-health-pause";
 import { InClientPanel, useAssistantWorkspace, type ClientPanel } from "./assistant-workspace";
 import { ClientBookingsScreen } from "./client-bookings-screen";
 import { ClientHistoryScreen } from "./client-history-screen";
@@ -17,7 +21,30 @@ const panelViews: Record<string, ClientPanel["view"]> = {
   ClientBookings: "bookings",
   ClientHistory: "history",
   ClientOverview: "overview",
+  HealthPause: "pause",
+  ChangeHealthPause: "pauseChange",
+  HealthPauseDetail: "pauseDetail",
+  HealthPauseReview: "pauseReview",
 };
+
+/**
+ * What «‹» shows from each view: her file, except between the steps of a
+ * health pause, where the dates get back what she had filled in.
+ */
+export function panelBehind(panel: ClientPanel): ClientPanel | null {
+  if (panel.view === "overview") return null;
+  if (panel.view === "pauseReview") {
+    const { draft, pause } = panel;
+    const client = pausedClientOf(panel);
+    return pause === undefined
+      ? { view: "pause", ...client, draft }
+      : { view: "pauseChange", ...client, draft, pauseId: pause.id };
+  }
+  if (panel.view === "pauseChange") {
+    return { view: "pauseDetail", ...pausedClientOf(panel), pauseId: panel.pauseId };
+  }
+  return { view: "overview", clientId: panel.clientId };
+}
 
 // The tablet detail panel. The Client screens keep calling navigation as on a
 // phone; moves between overview, Bookings, and history stay in the panel and
@@ -37,13 +64,9 @@ export function ClientDetailPanel() {
     };
     return {
       ...parent,
-      goBack: () =>
-        show(
-          panel === null || panel.view === "overview"
-            ? null
-            : { view: "overview", clientId: panel.clientId },
-        ),
+      goBack: () => show(panel === null ? null : panelBehind(panel)),
       navigate,
+      popTo: navigate,
       popToTop: () => show(null),
       setParams: (params: Record<string, unknown>) =>
         panel === null ? undefined : show({ ...panel, ...params } as ClientPanel),
@@ -74,8 +97,16 @@ export function ClientDetailPanel() {
           <ClientOverviewScreen key={key} route={{ params: panel }} />
         ) : panel.view === "bookings" ? (
           <ClientBookingsScreen key={key} route={{ params: panel }} />
-        ) : (
+        ) : panel.view === "history" ? (
           <ClientHistoryScreen key={key} route={{ params: panel }} />
+        ) : panel.view === "pause" ? (
+          <HealthPauseScreen key={key} route={{ params: panel }} />
+        ) : panel.view === "pauseChange" ? (
+          <ChangeHealthPauseScreen key={key} route={{ params: panel }} />
+        ) : panel.view === "pauseDetail" ? (
+          <HealthPauseDetailScreen key={key} route={{ params: panel }} />
+        ) : (
+          <HealthPauseReviewScreen key={key} route={{ params: panel }} />
         )}
       </NavigationContext.Provider>
     </InClientPanel>

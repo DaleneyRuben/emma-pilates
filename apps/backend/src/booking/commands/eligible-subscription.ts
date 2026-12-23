@@ -67,22 +67,30 @@ export const findCoveringSubscription = async (
   return spentPass === undefined ? null : { id: spentPass.id };
 };
 
-// One approved Freeze covers a Client on a Bolivia date. Booking, waitlist
-// join, promotion, and reschedule all ask the same question.
-export const findApprovedFreeze = (
+// One approved Freeze or health pause (booking ADR-0017) covers a Client on
+// a Bolivia date. Booking, waitlist join, promotion, and reschedule all ask
+// the same question, and the answer never says which of the two it is.
+export const findApprovedFreeze = async (
   transaction: Transaction,
   input: { clientId: string; onDate: Date },
-) =>
-  transaction.freeze.findFirst({
-    where: {
-      clientId: input.clientId,
-      state: 'APPROVED',
-      deletedAt: null,
-      startsOn: { lte: boliviaDate(input.onDate) },
-      endsOn: { gte: boliviaDate(input.onDate) },
-    },
-    select: { endsOn: true },
-  });
+): Promise<{ endsOn: Date } | null> => {
+  const covering = {
+    clientId: input.clientId,
+    deletedAt: null,
+    startsOn: { lte: boliviaDate(input.onDate) },
+    endsOn: { gte: boliviaDate(input.onDate) },
+  };
+  return (
+    (await transaction.freeze.findFirst({
+      where: { ...covering, state: 'APPROVED' },
+      select: { endsOn: true },
+    })) ??
+    (await transaction.healthPause.findFirst({
+      where: covering,
+      select: { endsOn: true },
+    }))
+  );
+};
 
 export const findNotYetStartedSubscription = (
   transaction: Transaction,

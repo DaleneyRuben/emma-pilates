@@ -27,6 +27,20 @@ export const clientDirectoryFilters = [
   'presale',
 ] as const satisfies readonly (ClientDirectoryFilter | 'all')[];
 
+export class ClientPlanPauseDto {
+  @ApiProperty({
+    description:
+      'Today is one of its days («En pausa»); false before it starts',
+  })
+  running!: boolean;
+
+  @ApiProperty({ format: 'date', description: 'The first paused day' })
+  startsOn!: string;
+
+  @ApiProperty({ format: 'date', description: 'The last paused day' })
+  endsOn!: string;
+}
+
 export class AdminClientDto {
   @ApiProperty({ format: 'uuid' })
   id!: string;
@@ -136,6 +150,14 @@ export class AdminClientDto {
       'Bolivia civil date of the latest class she kept that already started, not counting a no-show; null if none (FIX-091)',
   })
   lastClassOn?: string | null;
+
+  @ApiPropertyOptional({
+    type: ClientPlanPauseDto,
+    nullable: true,
+    description:
+      'The pause her Plan is in, or the next one it has, whatever the reason; null if none (1.7.0)',
+  })
+  planPause?: ClientPlanPauseDto | null;
 
   @ApiProperty({
     type: String,
@@ -254,6 +276,14 @@ export class AdminClientDetailDto {
 
   @ApiProperty({ type: ClientSubscriptionDto })
   subscription!: ClientSubscriptionDto;
+
+  @ApiPropertyOptional({
+    type: ClientPlanPauseDto,
+    nullable: true,
+    description:
+      'The pause her Plan is in, or the next one it has, whatever the reason; null if none (1.7.0)',
+  })
+  planPause?: ClientPlanPauseDto | null;
 
   @ApiProperty({
     minimum: 0,

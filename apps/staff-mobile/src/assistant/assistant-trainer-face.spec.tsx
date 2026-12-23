@@ -86,7 +86,7 @@ describe("The Trainer's face on the Assistant's screens", () => {
       }),
     );
     // Audit SB-09 (E-R03): «Instructora» is the quiet line under her name, not at the right.
-    expect(within(row).getByText("Instructora")).toHaveStyle({ fontSize: 13 });
+    expect(within(row).getByText("Instructora")).toHaveStyle({ fontSize: 14 });
     expect(within(row).getByText("Instructora")).not.toHaveStyle({ textAlign: "right" });
     expect(within(row).getByTestId("face-row-text")).toHaveStyle({ flexDirection: "column" });
     expect(within(row).queryByTestId("icon-row-disc")).toBeNull();

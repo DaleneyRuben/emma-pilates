@@ -3,12 +3,13 @@ import Svg, { Defs, Ellipse, RadialGradient, Stop } from "react-native-svg";
 
 import { illustrationAspect, illustrations } from "./illustrations";
 import { useIsTablet } from "./tablet-layout";
-import { rosa } from "./tokens";
+import { brand } from "./tokens";
 
 export type GroundDecoration = "none" | "plank" | "rama";
 
 /**
- * The redesign's ground (kit `shell.cjs`): rosa 50 with a soft Rubor blob in
+ * The 1.7.0 ground (344j): Marfil with a Rosa empolvado blob top right and an
+ * Arena blob bottom left, larger than before. Older note: rosa 50 with a soft Rubor blob in
  * the top-right and the bottom-left corners, kept away from small text
  * (rule 7), and a drawing top right. It fills its parent behind the content.
  */
@@ -28,16 +29,16 @@ export function Ground({ decoration = "rama" }: { decoration?: GroundDecoration 
       >
         <Defs>
           <RadialGradient cx="50%" cy="50%" id="top" rx="50%" ry="50%">
-            <Stop offset="0" stopColor={rosa[200]} stopOpacity={0.95} />
-            <Stop offset="0.72" stopColor={rosa[200]} stopOpacity={0} />
+            <Stop offset="0" stopColor={brand.rosaEmpolvado} stopOpacity={0.95} />
+            <Stop offset="0.72" stopColor={brand.rosaEmpolvado} stopOpacity={0} />
           </RadialGradient>
           <RadialGradient cx="50%" cy="50%" id="bottom" rx="50%" ry="50%">
-            <Stop offset="0" stopColor={rosa[200]} stopOpacity={0.7} />
-            <Stop offset="0.7" stopColor={rosa[200]} stopOpacity={0} />
+            <Stop offset="0" stopColor={brand.arena} stopOpacity={0.7} />
+            <Stop offset="0.7" stopColor={brand.arena} stopOpacity={0} />
           </RadialGradient>
         </Defs>
-        <Ellipse cx={100} cy={0} fill="url(#top)" rx={62} ry={20} />
-        <Ellipse cx={0} cy={100} fill="url(#bottom)" rx={70} ry={22} />
+        <Ellipse cx={100} cy={0} fill="url(#top)" rx={74} ry={24} />
+        <Ellipse cx={0} cy={100} fill="url(#bottom)" rx={84} ry={26} />
       </Svg>
       {decoration === "rama" ? (
         <Image
@@ -50,6 +51,8 @@ export function Ground({ decoration = "rama" }: { decoration?: GroundDecoration 
               top: 30 * scale,
               width: 112 * scale,
             },
+            // Open question 19: the branch in the palette's outline #C8A09D.
+            { tintColor: brand.outline },
           ]}
           testID="ground-decoration-rama"
         />

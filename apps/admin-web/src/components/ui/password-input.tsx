@@ -10,7 +10,7 @@ export function PasswordInput({
   disabled,
   ref,
   ...props
-}: Omit<ComponentProps<"input">, "type">) {
+}: Omit<ComponentProps<typeof Input>, "type">) {
   const [shown, setShown] = useState(false);
   const input = useRef<HTMLInputElement | null>(null);
   const caret = useRef<[number | null, number | null] | null>(null);
@@ -69,7 +69,7 @@ export function PasswordInput({
             field === null ? null : [field.selectionStart, field.selectionEnd];
           setShown((current) => !current);
         }}
-        className="absolute top-1/2 right-[2px] flex size-[40px] -translate-y-1/2 items-center justify-center rounded-control text-texto focus-visible:shadow-foco disabled:text-texto"
+        className="absolute top-1/2 right-1 flex size-[44px] -translate-y-1/2 items-center justify-center rounded-control text-texto focus-visible:shadow-foco disabled:text-texto"
       >
         <svg
           width="20"
@@ -77,7 +77,7 @@ export function PasswordInput({
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
-          strokeWidth="1.3"
+          strokeWidth="1.7"
           strokeLinecap="round"
           strokeLinejoin="round"
           aria-hidden="true"

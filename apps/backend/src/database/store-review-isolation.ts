@@ -54,6 +54,7 @@ const filters = {
     client: client(r),
   }),
   Freeze: (r): Prisma.FreezeWhereInput => ({ client: client(r) }),
+  HealthPause: (r): Prisma.HealthPauseWhereInput => ({ client: client(r) }),
   FounderMembership: (r): Prisma.FounderMembershipWhereInput => ({
     client: client(r),
   }),

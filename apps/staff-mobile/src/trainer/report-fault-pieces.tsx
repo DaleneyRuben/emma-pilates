@@ -5,7 +5,8 @@ import { Pressable, StyleSheet, Switch, View } from "react-native";
 import { CardLabel } from "../ui/card-pieces";
 
 // S26's pieces (FIX-067, FIX-076): the labelled numbered tiles and the switch of a per-unit
-// type, and the damage counter of a by-quantity type. Each is its own white card (I10, I11).
+// type, and the damage counter of a by-quantity type. The tiles are options, with no lines;
+// the counter and the switch stand between lines (I10, I11, 344u).
 
 export const unitName = (piece: EquipmentDto) => `${piece.typeName} ${piece.number}`;
 
@@ -21,7 +22,7 @@ export function UnitTiles({
   units: EquipmentDto[];
 }) {
   return (
-    <View style={styles.card}>
+    <View style={styles.options} testID="report-fault-units">
       <CardLabel>Número del equipo</CardLabel>
       <View accessibilityLabel={label} style={styles.tiles}>
         {units.map((piece) => {
@@ -103,7 +104,7 @@ export function DamageCounter({
       </View>
     );
   return (
-    <View style={styles.card}>
+    <View style={styles.card} testID="report-fault-counter">
       {titled ? <Text variant="titulo-fila">{`Hay ${usable} que se pueden usar`}</Text> : null}
       <Text variant="cuerpo">¿Cuántos se dañaron?</Text>
       <View style={styles.stepper}>
@@ -164,8 +165,9 @@ export function OutOfServiceSwitch({
 }
 
 const styles = StyleSheet.create({
-  card: { ...surfaces.card, gap: spacing.smLg, padding: spacing.lg },
+  card: { ...surfaces.card, gap: spacing.smLg, paddingVertical: spacing.lg },
   count: { minWidth: 40, textAlign: "center" },
+  options: { ...surfaces.controls, gap: spacing.smLg },
   // Board I11: the stepper's square buttons, white with a 600 outline.
   step: {
     alignItems: "center",
@@ -186,7 +188,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     flexDirection: "row",
     gap: spacing.md,
-    paddingHorizontal: spacing.lg,
     paddingVertical: spacing.mdLg,
   },
   switchText: { flex: 1, gap: spacing.xxs },

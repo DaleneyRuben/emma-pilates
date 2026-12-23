@@ -272,10 +272,10 @@ export function InvoiceScreen({ route }: { route: { params: { paymentId: string 
       <ClippedFormScrollView>
         <EmphasisCard>
           <View style={styles.heroTop}>
-            <Text style={styles.heroLabel} tone="onDark" variant="etiqueta">
+            <Text style={styles.heroLabel} tone="onRose" variant="etiqueta">
               Monto
             </Text>
-            <StatePill testID="invoice-state" tone="white">
+            <StatePill testID="invoice-state" tone="onRose">
               {current.voided
                 ? "Anulado"
                 : current.file === null
@@ -283,15 +283,15 @@ export function InvoiceScreen({ route }: { route: { params: { paymentId: string 
                   : "Factura emitida"}
             </StatePill>
           </View>
-          <Text tone="onDark" variant="cifra-grande">
+          <Text tone="onRose" variant="cifra-grande">
             {formatMoney(current.amountDueCentavos)}
           </Text>
           <Text
-            tone="onDark"
+            tone="onRose"
             variant="cuerpo"
           >{`${current.clientName} · ${current.purchaseLabel}`}</Text>
         </EmphasisCard>
-        <RowCard label="Datos de la factura">
+        <RowCard heading="Datos de la factura">
           {data === null ? (
             <IconRow icon="document" label="Sin factura" value="No la pidió" />
           ) : (

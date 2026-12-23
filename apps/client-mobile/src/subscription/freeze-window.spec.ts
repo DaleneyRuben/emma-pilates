@@ -1,4 +1,4 @@
-import { freezeRefusal, freezeSummary, freezeWindow } from "./freeze-window";
+import { freezeRefusal, freezeSummary, freezeWindow, movedNextPlan } from "./freeze-window";
 
 // Walkthrough finding 51: the calendar refuses before sending what the
 // backend refuses (booking ADR-0010, freeze.ts), and says why.
@@ -6,7 +6,6 @@ const term = {
   today: "2026-11-08",
   termStartsOn: "2026-11-02",
   termEndsOn: "2027-01-30",
-  queuedPlanStartsOn: null,
 };
 
 describe("freezeWindow", () => {
@@ -25,32 +24,14 @@ describe("freezeWindow", () => {
 
     expect(window.whyOff("2026-11-07", null)).toBe("Ese día ya pasó.");
     expect(window.whyOff("2027-01-31", null)).toBe(
-      "Tu plan vence el sáb 30 ene: el congelamiento tiene que terminar ese día o antes.",
+      "Tu plan vence el sáb 30 ene: la pausa tiene que terminar ese día o antes.",
     );
     expect(window.whyOff("2026-12-01", "2026-11-16")).toBe(
-      "Puedes congelar hasta 15 días: el último día posible es el lun 30 nov.",
+      "Puedes pausar hasta 15 días: el último día posible es el lun 30 nov.",
     );
     expect(window.whyOff("2026-11-30", "2026-11-16")).toBeNull();
     // A day before the chosen start begins a new range.
     expect(window.whyOff("2026-11-10", "2026-11-16")).toBeNull();
-  });
-
-  it("caps the days so the moved end stays before a queued plan", () => {
-    const window = freezeWindow({ ...term, queuedPlanStartsOn: "2027-02-10" });
-
-    expect(window.maxDays("2026-11-16")).toBe(10);
-    expect(window.whyOff("2026-11-26", "2026-11-16")).toBe(
-      "Tu plan siguiente empieza el mié 10 feb: puedes congelar hasta 10 días.",
-    );
-  });
-
-  it("is off when the queued plan starts the day after this one ends", () => {
-    const window = freezeWindow({ ...term, queuedPlanStartsOn: "2027-01-31" });
-
-    expect(window.available).toBe(false);
-    expect(window.unavailableReason).toBe(
-      "Tu plan siguiente empieza el dom 31 ene: ya no se puede congelar.",
-    );
   });
 });
 
@@ -74,15 +55,8 @@ describe("freezeSummary", () => {
 describe("freezeRefusal", () => {
   it("names what failed once the plan is read again", () => {
     expect(freezeRefusal({ ...term, freezeState: "requested" }, "2026-11-16", "2026-11-22")).toBe(
-      "Ya pediste un congelamiento para este plan.",
+      "Ya pediste una pausa para este plan.",
     );
-    expect(
-      freezeRefusal(
-        { ...term, queuedPlanStartsOn: "2027-01-31", freezeState: null },
-        "2026-11-16",
-        "2026-11-22",
-      ),
-    ).toBe("Tu plan siguiente empieza el dom 31 ene: ya no se puede congelar.");
     expect(
       freezeRefusal(
         { ...term, today: "2026-11-17", freezeState: null },
@@ -91,5 +65,19 @@ describe("freezeRefusal", () => {
       ),
     ).toBe("Ese día ya pasó.");
     expect(freezeRefusal({ ...term, freezeState: null }, "2026-11-16", "2026-11-22")).toBeNull();
+  });
+});
+
+// Follow-up 348: the next plan starts as many days later as the pause lasts.
+describe("movedNextPlan", () => {
+  it("moves the start by the paused days and keeps the date before", () => {
+    expect(
+      movedNextPlan({ queuedPlanStartsOn: "2027-02-25", freezeMovesNextPlan: true }, 7),
+    ).toEqual({ startsOn: "2027-02-25", startsOnAfter: "2027-03-04" });
+  });
+
+  it("says nothing without a next plan, or when the server does not move it", () => {
+    expect(movedNextPlan({}, 7)).toBeNull();
+    expect(movedNextPlan({ queuedPlanStartsOn: "2027-02-25" }, 7)).toBeNull();
   });
 });

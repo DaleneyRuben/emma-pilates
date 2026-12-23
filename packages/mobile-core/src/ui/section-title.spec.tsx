@@ -1,4 +1,5 @@
 import { fireEvent, render } from "@testing-library/react-native";
+import { StyleSheet } from "react-native";
 
 import { SectionTitle } from "./section-title";
 import { textVariants } from "./type-scale";
@@ -10,7 +11,7 @@ describe("SectionTitle", () => {
     const screen = await render(<SectionTitle testID="section-title">Qué incluye</SectionTitle>);
 
     const title = screen.getByText("Qué incluye");
-    expect(title).toHaveStyle({ ...textVariants["titulo-lista"], color: "#93615D" });
+    expect(title).toHaveStyle({ ...textVariants["titulo-lista"], color: "#4A4A4A" });
     expect(title).toHaveProp("accessibilityRole", "header");
     expect(screen.getByTestId("section-title")).toHaveStyle({ marginBottom: 12 });
   });
@@ -42,6 +43,20 @@ describe("SectionTitle", () => {
     expect(screen.getByText("Pedir días libres")).toHaveStyle(textVariants.enlace);
     await fireEvent.press(link);
     expect(onPress).toHaveBeenCalledTimes(1);
+  });
+
+  // 344u (E-S05): the arrow's tip ends with the lines under the title.
+  it("draws the link's arrow when it has one", async () => {
+    const action = { label: "Ver todas", onPress: jest.fn(), testID: "all" };
+    const screen = await render(<SectionTitle action={action}>Para contactar</SectionTitle>);
+    const hidden = { includeHiddenElements: true };
+    expect(screen.queryByTestId("chevron", hidden)).toBeNull();
+
+    await screen.rerender(
+      <SectionTitle action={{ ...action, arrow: true }}>Para contactar</SectionTitle>,
+    );
+    const arrow = StyleSheet.flatten(screen.getByTestId("chevron", hidden).props.style);
+    expect(arrow.marginRight).toBeLessThan(0);
   });
 
   it("keeps the count on the title's baseline", async () => {

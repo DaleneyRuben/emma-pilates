@@ -1,6 +1,6 @@
 import type { EquipmentDto } from "@pilates/api-contracts";
 import { useQuery } from "@tanstack/react-query";
-import { Plus } from "lucide-react";
+import { Plus } from "../../components/ui/icons";
 import { useState } from "react";
 import { NoBranchPage } from "../../components/page/no-branch-page";
 import { PageHeader } from "../../components/page/page-header";
@@ -9,7 +9,7 @@ import {
   LoadingNotice,
   QueryFailure,
 } from "../../components/page/query-failure";
-import { SidePanel } from "../../components/panel/side-panel";
+import { PageWithPanel } from "../../components/panel/page-with-panel";
 import { Button } from "../../components/ui/button";
 import { ConfirmDialog } from "../../components/ui/confirm-dialog";
 import { InlineError } from "../../components/ui/inline-error";
@@ -27,7 +27,7 @@ import {
   equipmentTypesQueryOptions,
   useEquipmentChange,
 } from "./equipment-queries";
-import { EquipmentTable } from "./equipment-table";
+import { EquipmentTypes } from "./equipment-types";
 import type { EquipmentAction } from "./equipment-type-detail";
 import { DamageForm, QuantityForm } from "./equipment-stock-forms";
 import { EditTypeForm, NewTypeForm } from "./equipment-type-forms";
@@ -61,6 +61,7 @@ function BranchEquipment({ branch }: { branch: Branch }) {
   const openIssues = useQuery(branchIssuesQueryOptions(branch.id, "open"));
   const change = useEquipmentChange(branch.id);
   const [panel, setPanel] = useState<Panel>({ mode: "closed" });
+  const [opener, setOpener] = useState<Element | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
   const close = () => setPanel({ mode: "closed" });
@@ -69,17 +70,18 @@ function BranchEquipment({ branch }: { branch: Branch }) {
     setNotice(message);
   };
   const open = (next: Panel) => {
+    setOpener(document.activeElement);
     setNotice(null);
     setFailure(null);
     setPanel(next);
   };
 
   const archive = async (piece: EquipmentDto) => {
+    setFailure(null);
     try {
       await change.mutateAsync({ kind: "archive", equipmentId: piece.id });
       done(`Dimos de baja ${pieceName(piece)}.`);
     } catch (error) {
-      close();
       setFailure(backOfficeProblem(error).message);
     }
   };
@@ -95,6 +97,34 @@ function BranchEquipment({ branch }: { branch: Branch }) {
       ? `Sucursal ${branch.name}`
       : `Sucursal ${branch.name} · ${plural(holdings.length, "tipo de equipo", "tipos de equipo")} · ${plural(openIssues.data.length, "falla abierta", "fallas abiertas")}`;
   const sidePanel = panel.mode !== "closed" && panel.mode !== "archive";
+  const title = panelTitle(panel);
+  const content =
+    panel.mode === "create-type" ? (
+      <NewTypeForm branch={branch} onDone={done} />
+    ) : panel.mode === "report" ? (
+      <ReportIssueForm
+        branchId={branch.id}
+        equipment={{ id: panel.piece.id, name: pieceName(panel.piece) }}
+        onDone={done}
+      />
+    ) : panel.mode === "add" && panel.holding.tracking === "unit" ? (
+      <AddUnitForm
+        branchId={branch.id}
+        type={panel.holding.type}
+        onDone={done}
+      />
+    ) : panel.mode === "edit" ? (
+      <EditTypeForm
+        branchId={branch.id}
+        type={panel.holding.type}
+        removable={holdsNone(panel.holding)}
+        onDone={done}
+      />
+    ) : panel.mode === "damage" ? (
+      <DamageForm branchId={branch.id} stock={panel.stock} onDone={done} />
+    ) : panel.mode === "quantity" ? (
+      <QuantityForm branch={branch} stock={panel.stock} onDone={done} />
+    ) : null;
 
   return (
     <article className="flex flex-col gap-5">
@@ -103,67 +133,42 @@ function BranchEquipment({ branch }: { branch: Branch }) {
         subtitle={subtitle}
         actions={
           administrator ? (
-            <Button onClick={() => open({ mode: "create-type" })}>
-              <Plus size={16} strokeWidth={1.8} aria-hidden="true" />
+            <Button
+              variant={panel.mode === "create-type" ? "secondary" : "primary"}
+              onClick={() => open({ mode: "create-type" })}
+            >
+              <Plus size={16} aria-hidden="true" />
               Nuevo tipo de equipo
             </Button>
           ) : undefined
         }
       />
       {notice === null ? null : <PageNotice>{notice}</PageNotice>}
-      {failure === null ? null : <InlineError>{failure}</InlineError>}
-      {failed !== undefined ? (
-        <QueryFailure
-          error={failed.error}
-          what="los equipos"
-          onRetry={() => reads.forEach((read) => void read.refetch())}
-        />
-      ) : holdings === undefined ? (
-        <LoadingNotice>Cargando equipos…</LoadingNotice>
-      ) : (
-        <>
-          <EquipmentIssuesCard branchId={branch.id} onNotice={setNotice} />
-          <EquipmentTable
-            holdings={holdings}
-            canEditTypes={administrator}
-            onAction={open}
-          />
-        </>
-      )}
-      <SidePanel
-        open={sidePanel}
-        onOpenChange={(isOpen) => {
-          if (!isOpen) close();
-        }}
-        title={panelTitle(panel)}
+      <PageWithPanel
+        panel={sidePanel ? { key: title, title, content } : null}
+        width={420}
+        opener={opener}
+        onClose={close}
       >
-        {panel.mode === "create-type" ? (
-          <NewTypeForm branch={branch} onDone={done} />
-        ) : panel.mode === "report" ? (
-          <ReportIssueForm
-            branchId={branch.id}
-            equipment={{ id: panel.piece.id, name: pieceName(panel.piece) }}
-            onDone={done}
+        {failed !== undefined ? (
+          <QueryFailure
+            error={failed.error}
+            what="los equipos"
+            onRetry={() => reads.forEach((read) => void read.refetch())}
           />
-        ) : panel.mode === "add" && panel.holding.tracking === "unit" ? (
-          <AddUnitForm
-            branchId={branch.id}
-            type={panel.holding.type}
-            onDone={done}
-          />
-        ) : panel.mode === "edit" ? (
-          <EditTypeForm
-            branchId={branch.id}
-            type={panel.holding.type}
-            removable={holdsNone(panel.holding)}
-            onDone={done}
-          />
-        ) : panel.mode === "damage" ? (
-          <DamageForm branchId={branch.id} stock={panel.stock} onDone={done} />
-        ) : panel.mode === "quantity" ? (
-          <QuantityForm branch={branch} stock={panel.stock} onDone={done} />
-        ) : null}
-      </SidePanel>
+        ) : holdings === undefined ? (
+          <LoadingNotice>Cargando equipos…</LoadingNotice>
+        ) : (
+          <>
+            <EquipmentIssuesCard branchId={branch.id} onNotice={setNotice} />
+            <EquipmentTypes
+              holdings={holdings}
+              canEditTypes={administrator}
+              onAction={open}
+            />
+          </>
+        )}
+      </PageWithPanel>
       <ConfirmDialog
         open={panel.mode === "archive"}
         onOpenChange={(isOpen) => {
@@ -184,6 +189,7 @@ function BranchEquipment({ branch }: { branch: Branch }) {
           Deja de aparecer en la lista y de contar para las clases. Sus fallas
           quedan en el historial.
         </p>
+        {failure === null ? null : <InlineError>{failure}</InlineError>}
       </ConfirmDialog>
     </article>
   );
@@ -199,6 +205,7 @@ export function EquipmentPage() {
         title="Equipos"
         pending={status === "pending"}
         loadingMessage="Cargando equipos…"
+        emptyTitle="Sin sucursal"
         emptyMessage="Todavía no hay sucursales activas. Crea una en Sucursales para registrar sus equipos."
       />
     );

@@ -1,19 +1,19 @@
 import type { ClientEvaluationDto } from "@pilates/api-contracts";
 import {
   boliviaCivilDate,
-  ButtonLabel,
   colors,
   illustrationAspect,
   illustrations,
   initials,
   NoticeRow,
+  OutlinedButton,
   PrimaryButton,
-  radii,
   spacing,
   StatePill,
   surfaces,
   Text,
   useMountedAt,
+  figureOnRose,
 } from "@pilates/mobile-core";
 import { Image, Pressable, StyleSheet, View } from "react-native";
 
@@ -25,54 +25,25 @@ import {
 import { clockTime, evaluationDate } from "./evaluation-format";
 import { nextEvaluationState } from "./next-evaluation-state";
 
-/**
- * A white 44 pt action inside the 600 block (C13c, C13d); `stretch` shares
- * its row with «Cancelar», otherwise it spans the card.
- */
-function BlockButton({
-  busy = false,
+/** A centred Rosa profundo link under the card (344p #3: «Cambiar fecha · Cancelar cita»). */
+function ActionLink({
+  accessibilityLabel,
   label,
   onPress,
-  outlined,
-  stretch = false,
 }: {
-  busy?: boolean;
+  accessibilityLabel?: string;
   label: string;
   onPress: () => void;
-  /** On a white card the action keeps a 600 outline. */
-  outlined: boolean;
-  stretch?: boolean;
 }) {
   return (
     <Pressable
-      accessibilityLabel={label}
-      accessibilityRole="button"
-      accessibilityState={{ busy, disabled: busy }}
-      disabled={busy}
-      onPress={onPress}
-      style={({ pressed }) => [
-        styles.blockButton,
-        stretch && styles.blockButtonStretch,
-        outlined && styles.blockButtonOutlined,
-        pressed && styles.pressed,
-      ]}
-    >
-      <ButtonLabel busy={busy} label={label} spinnerColor={colors.primary} variant="boton-chico" />
-    </Pressable>
-  );
-}
-
-/** «Cancelar» as an underlined link beside «Cambiar fecha» (C13e). */
-function CancelLink({ onPress, tone }: { onPress: () => void; tone: "ink" | "onDark" }) {
-  return (
-    <Pressable
-      accessibilityLabel="Cancelar evaluación"
+      accessibilityLabel={accessibilityLabel ?? label}
       accessibilityRole="button"
       onPress={onPress}
-      style={({ pressed }) => [styles.cancelLink, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.link, pressed && styles.pressed]}
     >
-      <Text tone={tone} variant="enlace">
-        Cancelar
+      <Text tone="link" variant="enlace">
+        {label}
       </Text>
     </Pressable>
   );
@@ -81,11 +52,14 @@ function CancelLink({ onPress, tone }: { onPress: () => void; tone: "ink" | "onD
 /**
  * C5 pick C «Todo en la cita»: the appointment in the 600 hero,
  * «Tu cita · en N días» on a label, the hour large with the day beside it, the Nutritionist's
- * initials with the Branch and the duration and what she pays, with «Cambiar fecha» and «Cancelar» inside. The state's line sits
- * on a white card under it. A slot the studio released draws a white card with
- * the time struck through and the exception on a 600 pill, then the line and
- * «Elegir turno» on their own white card (C13g). `secondary` draws a later
- * appointment on a white card, since the screen keeps one hero (C15).
+ * initials with the Branch and the duration and what she pays. 1.7.0 (344p #3): the card holds
+ * information only; the receipt upload is the solid button under it and «Cambiar fecha · Cancelar
+ * cita» are centred links (a later appointment keeps them in its card). The state's line sits
+ * on a white card under it. A slot the studio released sits between flush lines
+ * with the time struck through and the exception on a 600 pill, then the line
+ * and «Elegir turno» as wide as the cards (C13g). `secondary` draws a later
+ * appointment as a closed white card with its actions inside, since the screen
+ * keeps one hero (C15, 344t).
  */
 export function NextEvaluationCard({
   cancelWindow,
@@ -105,7 +79,7 @@ export function NextEvaluationCard({
   onAttachReceipt: () => void;
   onCancel: () => void;
   onMove: () => void;
-  /** A later appointment: a white card, not the hero (C15). */
+  /** A later appointment: a closed white card, not the hero (C15). */
   secondary?: boolean;
   uploading: boolean;
 }) {
@@ -125,7 +99,7 @@ export function NextEvaluationCard({
           </Text>
           <StatePill tone="solid">{state.chip}</StatePill>
         </View>
-        <View style={[styles.lineCard, styles.releasedNext]}>
+        <View style={moving ? styles.releasedLine : styles.releasedAction}>
           <Text variant="cuerpo">{state.line}</Text>
           {moving ? null : <PrimaryButton label="Elegir turno" onPress={onMove} />}
         </View>
@@ -136,15 +110,38 @@ export function NextEvaluationCard({
   const today = boliviaCivilDate(new Date(shownAt));
   const showActions = !moving && (state.needsReceipt || state.canMove || state.canCancel);
   // White on the 600 hero; ink on a later appointment's white card.
-  const tone = secondary ? "ink" : "onDark";
+  const tone = secondary ? "ink" : "onRose";
+  const moveLink = state.canMove && !secondary;
+  const actions = showActions ? (
+    <View style={secondary ? styles.cardActions : styles.actions}>
+      {state.needsReceipt ? (
+        <PrimaryButton busy={uploading} label="Subir comprobante" onPress={onAttachReceipt} />
+      ) : null}
+      {state.canMove && secondary ? (
+        <OutlinedButton label="Cambiar fecha" onPress={onMove} size="compact" />
+      ) : null}
+      {moveLink || state.canCancel ? (
+        <View style={styles.actionRow} testID="evaluation-action-row">
+          {moveLink ? <ActionLink label="Cambiar fecha" onPress={onMove} /> : null}
+          {moveLink && state.canCancel ? (
+            <Text tone="link" variant="enlace">
+              ·
+            </Text>
+          ) : null}
+          {state.canCancel ? (
+            <ActionLink
+              accessibilityLabel="Cancelar evaluación"
+              label="Cancelar cita"
+              onPress={onCancel}
+            />
+          ) : null}
+        </View>
+      ) : null}
+    </View>
+  ) : null;
   return (
     <View style={styles.wrapper}>
-      <View
-        style={
-          secondary ? styles.cardBlock : [styles.block, !showActions && styles.blockWithoutActions]
-        }
-        testID="next-evaluation"
-      >
+      <View style={secondary ? styles.cardBlock : styles.block} testID="next-evaluation">
         {secondary ? null : (
           // C15: the white side figure top right of the hero.
           <Image
@@ -158,9 +155,16 @@ export function NextEvaluationCard({
         )}
         {/* Lote 5 «Tarjeta de la cita»: the lead on a label, then the hour
             large with the short day beside it. */}
-        <StatePill testID="evaluation-lead" tone={secondary ? "outline" : "white"}>
-          {appointmentLead(evaluation.startsAt, today)}
-        </StatePill>
+        {secondary ? (
+          <StatePill testID="evaluation-lead" tone="outline">
+            {appointmentLead(evaluation.startsAt, today)}
+          </StatePill>
+        ) : (
+          // 1.7.0 C13e: on the rose card the lead is a plain cacao label.
+          <Text testID="evaluation-lead" tone="onRose" variant="etiqueta">
+            {appointmentLead(evaluation.startsAt, today)}
+          </Text>
+        )}
         <View style={styles.when}>
           <Text tone={tone} variant={secondary ? "cifra-grande" : "hora-grande"}>
             {clockTime(evaluation.startsAt)}
@@ -170,8 +174,11 @@ export function NextEvaluationCard({
           </Text>
         </View>
         <View style={styles.person}>
-          <View style={[styles.initials, secondary && styles.initialsOnCard]}>
-            <Text allowFontScaling={false} variant="pastilla">
+          <View
+            style={[styles.initials, secondary && styles.initialsOnCard]}
+            testID="evaluation-initials"
+          >
+            <Text allowFontScaling={false} tone={tone} variant="pastilla">
               {initials(evaluation.nutritionistName)}
             </Text>
           </View>
@@ -182,32 +189,9 @@ export function NextEvaluationCard({
         <Text tone={tone} variant="titulo-fila">
           {appointmentPayment(evaluation)}
         </Text>
-        {showActions ? (
-          <View style={styles.actions}>
-            {state.needsReceipt ? (
-              <BlockButton
-                busy={uploading}
-                label="Sube tu comprobante de transferencia"
-                onPress={onAttachReceipt}
-                outlined={secondary}
-              />
-            ) : null}
-            {state.canMove || state.canCancel ? (
-              <View style={styles.actionRow} testID="evaluation-action-row">
-                {state.canMove ? (
-                  <BlockButton
-                    label="Cambiar fecha"
-                    onPress={onMove}
-                    outlined={secondary}
-                    stretch
-                  />
-                ) : null}
-                {state.canCancel ? <CancelLink onPress={onCancel} tone={tone} /> : null}
-              </View>
-            ) : null}
-          </View>
-        ) : null}
+        {secondary ? actions : null}
       </View>
+      {secondary ? null : actions}
       {/* C13d, C13f, C15: the deadline on the kit's aviso strip with its clock;
           while she moves it, the line under the turnos says it (C13v, C13w). */}
       {state.line === null || moving ? null : (
@@ -218,43 +202,43 @@ export function NextEvaluationCard({
 }
 
 const styles = StyleSheet.create({
-  actionRow: { alignItems: "center", flexDirection: "row", gap: spacing.md },
-  actions: { gap: spacing.sm, marginTop: spacing.smd },
-  // C13c: 16/20 with 10 under the actions; 18 without them (C13f2).
+  actionRow: {
+    alignItems: "center",
+    flexDirection: "row",
+    gap: spacing.xs,
+    justifyContent: "center",
+  },
+  actions: { gap: spacing.xs },
+  // C13c: the card holds information only (344p #3).
   block: {
     ...surfaces.emphasis,
     gap: spacing.smd,
     overflow: "hidden",
-    paddingBottom: spacing.smLg,
+    paddingBottom: spacing.lgXl,
     paddingHorizontal: spacing.xlSm,
     paddingTop: spacing.lg,
   },
-  blockWithoutActions: { paddingBottom: spacing.lgXl },
-  blockButton: {
-    alignItems: "center",
-    backgroundColor: colors.card,
-    borderColor: colors.card,
-    borderRadius: radii.button,
-    borderWidth: 1.5,
-    justifyContent: "center",
-    minHeight: 44,
-    paddingHorizontal: spacing.mdLg,
+  cardActions: { gap: spacing.sm, marginTop: spacing.smd },
+  // 344t: closed on four sides, like the days and times card.
+  cardBlock: {
+    ...surfaces.outlined,
+    gap: spacing.smd,
+    overflow: "hidden",
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.mdLg,
   },
-  blockButtonOutlined: { borderColor: colors.primary },
-  blockButtonStretch: { flex: 1 },
-  cancelLink: { justifyContent: "center", minHeight: 44, paddingHorizontal: spacing.smd },
-  cardBlock: { ...surfaces.card, gap: spacing.xs, padding: spacing.lg },
   figure: {
     height: 116 / illustrationAspect.side,
-    opacity: 0.9,
+    ...figureOnRose,
     position: "absolute",
     right: -22,
     top: 8,
     width: 116,
   },
+  // 1.7.0 C13e: a #EFE1DD disc with cacao initials on the rose card.
   initials: {
     alignItems: "center",
-    backgroundColor: colors.onEmphasis,
+    backgroundColor: colors.secondaryTint,
     borderRadius: 15,
     height: 30,
     justifyContent: "center",
@@ -265,18 +249,14 @@ const styles = StyleSheet.create({
     borderColor: colors.borderSoft,
     borderWidth: 1,
   },
-  // The state's line on its own white card under the block.
-  lineCard: {
-    ...surfaces.card,
-    gap: spacing.md,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
-  },
+  link: { justifyContent: "center", minHeight: 44, paddingHorizontal: spacing.sm },
   person: { alignItems: "center", flexDirection: "row", gap: spacing.sm },
   personText: { flex: 1 },
   pressed: { opacity: 0.85 },
-  releasedCard: { ...surfaces.card, gap: spacing.sm, padding: spacing.lgXl },
-  releasedNext: { padding: spacing.lg },
+  releasedCard: { ...surfaces.card, gap: spacing.smd, paddingVertical: spacing.lg },
+  // 344s: «Elegir turno» as wide as the cards; without it, the line between flush lines (C13g2).
+  releasedAction: { gap: spacing.md },
+  releasedLine: { ...surfaces.card, paddingVertical: spacing.mdLg },
   when: {
     alignItems: "baseline",
     flexDirection: "row",

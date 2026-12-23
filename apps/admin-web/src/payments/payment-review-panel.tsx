@@ -1,41 +1,71 @@
 import { formatDateTime } from "@pilates/api-contracts";
 import type { AdminPaymentDto, PaymentReviewDto } from "@pilates/api-contracts";
 import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
 import { isApiError } from "../api/problem";
-import { ClientPhoto } from "../components/client-photo";
 import { LoadingNotice, QueryFailure } from "../components/page/query-failure";
 import { SidePanelBody } from "../components/panel/side-panel";
-import { SummaryBlock, SummaryRow } from "../components/panel/summary-rows";
+import {
+  SummaryBlock,
+  SummaryRow,
+  SummaryRows,
+} from "../components/panel/summary-rows";
+import { QrCode, User } from "../components/ui/icons";
+import { InlineError } from "../components/ui/inline-error";
+import { NeutralNotice } from "../components/ui/neutral-notice";
 import { boliviaToday, formatLongDay } from "../lib/bolivia-time";
 import { formatBolivianos } from "../lib/money";
 import { PaymentDecision } from "./payment-decision";
 import { paymentReviewQueryOptions } from "./payment-queries";
-import { PaymentStatePill } from "./payment-state-pill";
+import { stateLabels } from "./payment-text";
 import { ReceiptViewer } from "./receipt-viewer";
 
 // The amount asked is what the Client transferred. Credit is retired
 // (PAY-005), so no Credit line is shown, even on an older Payment.
-function PaymentSummary({ review }: { review: PaymentReviewDto }) {
+function AmountCard({ review }: { review: PaymentReviewDto }) {
   return (
-    <SummaryBlock title="Resumen">
-      <SummaryRow label="Monto a verificar" figure>
+    <section
+      aria-labelledby="monto-a-verificar"
+      className="relative flex flex-col gap-1.5 overflow-hidden rounded-hero bg-destacado px-5 pt-5 pb-[62px] text-sobre-destacado"
+    >
+      <img
+        src="/ilustraciones/cobra-ancha.png"
+        alt=""
+        className="pointer-events-none absolute -right-2.5 bottom-[18px] w-[170px] mask-[linear-gradient(90deg,transparent_0,#000_40%),linear-gradient(#000_78%,transparent_98%)] mask-intersect md:w-[200px]"
+      />
+      <h3 id="monto-a-verificar" className="relative tipo-etiqueta">
+        Monto a verificar
+      </h3>
+      <p className="relative tipo-cifra-grande tabular">
         {formatBolivianos(review.amountDueCentavos)}
-      </SummaryRow>
-      <SummaryRow label="Fecha">
-        <span className="tabular">{formatDateTime(review.submittedAt)}</span>
-      </SummaryRow>
-      <SummaryRow label="Método">QR</SummaryRow>
-      <StartRow review={review} />
-      {review.state === "pending" ? null : (
-        <SummaryRow label="Estado">
-          <PaymentStatePill state={review.state} />
-        </SummaryRow>
-      )}
-      {review.rejectionReason === null ||
-      review.rejectionReason === undefined ? null : (
-        <SummaryRow label="Motivo">{review.rejectionReason}</SummaryRow>
-      )}
-    </SummaryBlock>
+      </p>
+      <p className="relative flex max-w-[230px] items-start gap-1.5 tipo-compacto">
+        <User size={16} aria-hidden="true" className="mt-0.5 shrink-0" />
+        {`${review.clientName} · ${review.planName}`}
+      </p>
+      <p className="relative flex items-center gap-1.5 tipo-compacto tabular">
+        <QrCode size={16} aria-hidden="true" className="shrink-0" />
+        {`QR · ${formatDateTime(review.submittedAt)}`}
+      </p>
+    </section>
+  );
+}
+
+/** Someone else decided it: how, and why when it was refused. */
+function Decided({ review }: { review: PaymentReviewDto }) {
+  if (review.state === "pending") return null;
+  return (
+    <>
+      <NeutralNotice icon="info">
+        Otra persona ya decidió este pago.
+      </NeutralNotice>
+      <SummaryRows>
+        <SummaryRow label="Estado">{stateLabels[review.state]}</SummaryRow>
+        {review.rejectionReason ? (
+          <SummaryRow label="Motivo">{review.rejectionReason}</SummaryRow>
+        ) : null}
+      </SummaryRows>
+    </>
   );
 }
 
@@ -52,10 +82,14 @@ function StartRow({ review }: { review: PaymentReviewDto }) {
     return null;
   }
   const day = formatLongDay(review.startsOn);
-  return review.nextPlan === true ? (
-    <SummaryRow label="Plan siguiente">Empieza el {day}</SummaryRow>
-  ) : (
-    <SummaryRow label="Empieza">{day}</SummaryRow>
+  return (
+    <SummaryRows>
+      {review.nextPlan === true ? (
+        <SummaryRow label="Próximo plan">Empieza el {day}</SummaryRow>
+      ) : (
+        <SummaryRow label="Empieza">{day}</SummaryRow>
+      )}
+    </SummaryRows>
   );
 }
 
@@ -64,23 +98,28 @@ function StartRow({ review }: { review: PaymentReviewDto }) {
 function InvoiceRequest({ review }: { review: PaymentReviewDto }) {
   const data = review.invoiceData ?? null;
   return (
-    <SummaryBlock title="Factura">
-      {data === null ? (
-        <SummaryRow label="Sin factura">No la pidió</SummaryRow>
-      ) : (
-        <>
-          <SummaryRow label="NIT o CI">
-            <span className="tabular">{data.taxId}</span>
-          </SummaryRow>
-          <SummaryRow label="A nombre de">{data.name}</SummaryRow>
-          {review.state === "pending" ? (
-            <SummaryRow label="Estado">
-              Podrás subir la factura cuando confirmes el pago.
+    <>
+      <SummaryBlock title="Factura">
+        {data === null ? (
+          <SummaryRow label="Sin factura">No la pidió</SummaryRow>
+        ) : (
+          <>
+            <SummaryRow label="NIT o CI" figure>
+              {data.taxId}
             </SummaryRow>
-          ) : null}
-        </>
-      )}
-    </SummaryBlock>
+            <SummaryRow label="A nombre de">{data.name}</SummaryRow>
+            {review.state === "pending" ? (
+              <SummaryRow label="Estado">Por emitir</SummaryRow>
+            ) : null}
+          </>
+        )}
+      </SummaryBlock>
+      {data !== null && review.state === "pending" ? (
+        <NeutralNotice icon="info" still>
+          Podrás subir la factura cuando confirmes el pago.
+        </NeutralNotice>
+      ) : null}
+    </>
   );
 }
 
@@ -95,35 +134,37 @@ function ReviewBody({
   onRetry: () => Promise<unknown>;
   onDone: (notice: string) => void;
 }) {
+  const [rejecting, setRejecting] = useState(false);
   return (
     <>
       <SidePanelBody>
-        {review.state === "pending" ? null : (
-          <p
-            role="status"
-            className="rounded-control border border-borde bg-superficie px-3 py-2 tipo-compacto text-texto"
-          >
-            Otra persona ya decidió este pago.
-          </p>
-        )}
-        {/* FIX-041: whose transfer it is; her name heads the panel. */}
-        <ClientPhoto
-          name={review.clientName}
-          photo={review.clientPhoto}
-          size={40}
-        />
-        <PaymentSummary review={review} />
-        <InvoiceRequest review={review} />
+        <Decided review={review} />
+        <AmountCard review={review} />
+        <StartRow review={review} />
         <ReceiptViewer
           receiptUrl={review.receiptUrl ?? null}
           receiptMissing={review.receipt === null}
           mediaType={review.receipt?.mediaType}
           clientName={review.clientName}
+          details={[
+            "Transferencia QR",
+            `${formatBolivianos(review.amountDueCentavos)} · ${formatDateTime(review.submittedAt)}`,
+          ]}
           onRetry={onRetry}
         />
+        {/* The reason takes the invoice's place while it is written. */}
+        {rejecting && review.state === "pending" ? null : (
+          <InvoiceRequest review={review} />
+        )}
       </SidePanelBody>
       {review.state === "pending" ? (
-        <PaymentDecision review={review} clientId={clientId} onDone={onDone} />
+        <PaymentDecision
+          review={review}
+          clientId={clientId}
+          rejecting={rejecting}
+          onRejecting={setRejecting}
+          onDone={onDone}
+        />
       ) : null}
     </>
   );
@@ -143,7 +184,7 @@ export function PaymentReviewPanel({
   if (review.isPending) {
     return (
       <SidePanelBody>
-        <LoadingNotice>Cargando el pago…</LoadingNotice>
+        <LoadingNotice rows={3}>Cargando el pago…</LoadingNotice>
       </SidePanelBody>
     );
   }
@@ -152,9 +193,9 @@ export function PaymentReviewPanel({
       <SidePanelBody>
         {isApiError(review.error) &&
         review.error.code === "payment_not_found" ? (
-          <p role="alert" className="tipo-cuerpo text-texto">
+          <InlineError>
             Este pago ya no existe. Cierra el panel y vuelve a abrir la lista.
-          </p>
+          </InlineError>
         ) : (
           <QueryFailure
             error={review.error}

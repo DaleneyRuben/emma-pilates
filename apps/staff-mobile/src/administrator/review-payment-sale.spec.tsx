@@ -148,21 +148,19 @@ describe("Confirmar pago folds the breakdown of a discounted Plan", () => {
     expect(screen.getByText("Descuento 15 %")).toBeOnTheScreen();
     expect(screen.getByText("−Bs 123")).toBeOnTheScreen();
     expect(screen.getByText("Total")).toBeOnTheScreen();
-    // Audit SC-18 (E-D04 Desglose): keys 14/400, values 14/600, rows 14 pt from the
-    // sides; only «Total» stays 16/600.
+    // Audit SC-18 (E-D04 Desglose): keys 14/400, values 14/600, rows flush
+    // with the lines (344u); only «Total» stays 16/600.
     expect(screen.getByText("Precio del plan")).toHaveStyle({
-      fontFamily: "WorkSans_400Regular",
+      fontFamily: "FiraSans_400Regular",
       fontSize: 14,
     });
     expect(screen.getByText("Bs 820")).toHaveStyle({
-      fontFamily: "WorkSans_600SemiBold",
+      fontFamily: "FiraSans_500Medium",
       fontSize: 14,
     });
     expect(screen.getByText("Total")).toHaveStyle({ fontSize: 16 });
-    expect(screen.getAllByTestId("value-row")[0]).toHaveStyle({
-      minHeight: 44,
-      paddingHorizontal: 14,
-    });
+    expect(screen.getAllByTestId("value-row")[0]).toHaveStyle({ minHeight: 44 });
+    expect(screen.getAllByTestId("value-row")[0]).not.toHaveStyle({ paddingHorizontal: 14 });
   });
 
   it("adds no breakdown without a discount", async () => {

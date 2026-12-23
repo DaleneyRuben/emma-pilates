@@ -49,17 +49,22 @@ describe("Assistant reschedule option card", () => {
     return { button, card: within(button), screen };
   }
 
-  it("draws the option as the class row on its own card with the seats as a pill", async () => {
-    const { button, card } = await openReschedule();
+  it("draws the option as a class row between lines with the seats as a pill", async () => {
+    const { button, card, screen } = await openReschedule();
 
+    // 344u: the closed «Reserva actual» over them is their first line.
+    expect(screen.getByTestId("reschedule-options")).toHaveStyle({
+      borderBottomWidth: 1,
+      borderTopWidth: 0,
+    });
     expect(button).not.toHaveStyle({ borderWidth: 2 });
     expect(card.getByTestId("class-row-time")).toHaveTextContent(/^\d\d:\d\d$/);
-    expect(card.getByTestId("class-row-time")).toHaveStyle(textVariants["titulo-lista"]);
-    expect(card.getByText("Reformer Pilates")).toHaveStyle({ color: "#93615D" });
+    expect(card.getByTestId("class-row-time")).toHaveStyle(textVariants["hora-lista"]);
+    expect(card.getByText("Reformer Pilates")).toHaveStyle({ color: "#4A4A4A" });
     // The owner's pick C: her name only, without her face or initials.
     expect(card.queryByText("EV")).toBeNull();
-    expect(card.getByText("Emma Vargas")).toHaveStyle({ color: "#93615D" });
-    expect(card.getByTestId("exception-pill")).toHaveStyle({ backgroundColor: "#FFFBFB" });
+    expect(card.getByText("Emma Vargas")).toHaveStyle({ color: "#4A4A4A" });
+    expect(card.getByTestId("exception-pill")).toHaveStyle({ backgroundColor: "#FFFDFA" });
     // Owner answer 13: «N/M reservas» here too, never «N lugares libres».
     expect(card.getByText("6/12 reservas")).toBeOnTheScreen();
     expect(card.queryByTestId("chevron", hidden)).toBeNull();
@@ -93,11 +98,13 @@ describe("Assistant reschedule option card", () => {
     expect(chosen).not.toHaveStyle({ borderWidth: 2 });
     const card = within(chosen);
     expect(card.getByTestId("class-option-row")).toHaveStyle({ backgroundColor: "#93615D" });
-    expect(card.getByText("Reformer Pilates")).toHaveStyle({ color: "#FFFBFB" });
-    expect(card.getByText("Emma Vargas")).toHaveStyle({ color: "#FFFBFB" });
+    // E-R12: chosen and alone, its fill needs no line.
+    expect(screen.getByTestId("reschedule-options")).toHaveStyle({ borderBottomWidth: 0 });
+    expect(card.getByText("Reformer Pilates")).toHaveStyle({ color: "#FFFDFA" });
+    expect(card.getByText("Emma Vargas")).toHaveStyle({ color: "#FFFDFA" });
     expect(card.getByTestId("exception-pill")).toHaveStyle({
-      backgroundColor: "#FFFBFB",
-      borderColor: "#FFFBFB",
+      backgroundColor: "#FFFDFA",
+      borderColor: "#FFFDFA",
     });
   });
 

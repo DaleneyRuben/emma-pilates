@@ -80,7 +80,7 @@ describe("AW28 Pagos invoices", () => {
     server.use(pendingBadgeHandler(1));
   });
 
-  it("shows the method and the invoice data of every sale", async () => {
+  it("shows the method and where the invoice of every sale stands", async () => {
     server.use(
       paymentTable(() =>
         jsonResponse(
@@ -96,14 +96,14 @@ describe("AW28 Pagos invoices", () => {
     const { user } = renderAdmin("/dinero/pagos?status=all");
 
     const pending = await rowOf(/Sofía Guzmán/);
-    expect(within(pending).getByText("Plan · QR")).toBeVisible();
-    expect(within(invoiceCell(pending)).getByText("4567891")).toBeVisible();
+    expect(within(pending).getByText(/ · Plan · QR$/)).toBeVisible();
+    expect(within(invoiceCell(pending)).getByText("—")).toBeVisible();
     expect(
       within(pending).queryByRole("button", { name: /Marcar emitida/ }),
     ).not.toBeInTheDocument();
 
     const cash = await rowOf(/Ana Pérez/);
-    expect(within(cash).getByText("Plan · Efectivo")).toBeVisible();
+    expect(within(cash).getByText(/ · Plan · Efectivo$/)).toBeVisible();
     // FIX-044: «Marcar emitida» is gone; the invoice is uploaded instead.
     expect(within(invoiceCell(cash)).getByText("Por emitir")).toBeVisible();
     expect(await menuItems(user, cash, "Ana Pérez")).toContain("Subir factura");
@@ -114,8 +114,9 @@ describe("AW28 Pagos invoices", () => {
 
     // A mark set before FIX-044 has no file: «Emitida · sin archivo».
     const issued = await rowOf(/Valeria Quiroga/);
-    expect(within(invoiceCell(issued)).getByText("Emitida")).toBeVisible();
-    expect(within(invoiceCell(issued)).getByText("sin archivo")).toBeVisible();
+    expect(
+      within(invoiceCell(issued)).getByText("Emitida · sin archivo"),
+    ).toBeVisible();
     expect(await menuItems(user, issued, "Valeria Quiroga")).toContain(
       "Subir factura",
     );
@@ -143,7 +144,9 @@ describe("AW28 Pagos invoices", () => {
     const { router, user } = renderAdmin("/dinero/pagos");
     await rowOf(/Sofía Guzmán/);
 
-    await user.click(screen.getByRole("button", { name: "Factura por subir" }));
+    await user.click(
+      screen.getByRole("button", { name: /^Factura por subir/ }),
+    );
 
     expect(await rowOf(/Ana Pérez/)).toBeInTheDocument();
     expect(reads.at(-1)?.get("invoice")).toBe("unissued");
@@ -157,9 +160,8 @@ describe("AW28 Pagos invoices", () => {
     server.use(paymentTable(() => jsonResponse(paymentPage([]))));
     renderAdmin("/dinero/pagos?status=all&invoice=unissued");
 
-    const table = await screen.findByRole("table");
     expect(
-      await within(table).findByText("No hay facturas pendientes."),
+      await screen.findByText("No hay facturas pendientes."),
     ).toBeInTheDocument();
   });
 

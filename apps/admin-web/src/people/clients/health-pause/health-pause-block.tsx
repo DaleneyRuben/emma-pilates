@@ -1,0 +1,97 @@
+import { formatListDate, type HealthPauseDto } from "@pilates/api-contracts";
+import { useState } from "react";
+import {
+  PanelBlock,
+  SummaryRow,
+  SummaryRows,
+} from "../../../components/panel/summary-rows";
+import { Button } from "../../../components/ui/button";
+import { boliviaToday } from "../../../lib/bolivia-time";
+import { EndPauseDialog } from "./end-pause-dialog";
+import { endCopy, firstNameOf, lastChangeBy } from "./health-pause-copy";
+import { HealthPauseDialog } from "./health-pause-dialog";
+
+/**
+ * 347 (RW-pausa-salud-en-curso, -futura): the health pause her Plan is in,
+ * or the one it will have, with its private note and what to do with it.
+ */
+export function HealthPauseBlock({
+  clientId,
+  clientName,
+  pause,
+  onSaved,
+}: {
+  clientId: string;
+  clientName: string;
+  pause: HealthPauseDto;
+  onSaved: (notified: boolean) => void;
+}) {
+  const [asking, setAsking] = useState<"change" | "end" | null>(null);
+  const copy = endCopy(pause, firstNameOf(clientName), boliviaToday());
+  const moved = pause.planEndsOn !== pause.planEndsOnBefore;
+  const granted = lastChangeBy(pause, "granted");
+  const changed = lastChangeBy(pause, "changed");
+  const close = () => setAsking(null);
+  const saved = (notified: boolean) => {
+    close();
+    onSaved(notified);
+  };
+  return (
+    <PanelBlock title="Pausa por salud">
+      <SummaryRows>
+        <SummaryRow label={pause.state === "active" ? "Desde" : "Empieza"}>
+          {formatListDate(pause.startsOn)}
+        </SummaryRow>
+        <SummaryRow label="Hasta">{formatListDate(pause.endsOn)}</SummaryRow>
+        <SummaryRow label="Puede reservar desde">
+          {formatListDate(pause.canBookFrom)}
+        </SummaryRow>
+        <SummaryRow label="Vence">
+          {`${formatListDate(pause.planEndsOn)}${moved ? ` (antes ${formatListDate(pause.planEndsOnBefore)})` : ""}`}
+        </SummaryRow>
+        {granted === null ? null : (
+          <SummaryRow label="La dio">{granted}</SummaryRow>
+        )}
+        {changed === null ? null : (
+          <SummaryRow label="La cambió">{changed}</SummaryRow>
+        )}
+        {pause.note === null ? null : (
+          <SummaryRow label="Nota">{pause.note}</SummaryRow>
+        )}
+      </SummaryRows>
+      {pause.note === null ? null : (
+        <p className="tipo-secundario">
+          La nota solo la ven administración y coordinación.
+        </p>
+      )}
+      <div className="flex flex-col gap-2 md:flex-row md:flex-wrap md:items-center md:gap-2.5">
+        <Button variant="secondary" onClick={() => setAsking("change")}>
+          Cambiar pausa
+        </Button>
+        <Button
+          variant={copy.removes ? "destructive" : "secondary"}
+          onClick={() => setAsking("end")}
+        >
+          {copy.action}
+        </Button>
+      </div>
+      {asking === "change" ? (
+        <HealthPauseDialog
+          clientId={clientId}
+          clientName={clientName}
+          pause={pause}
+          onClose={close}
+          onSaved={saved}
+        />
+      ) : null}
+      {asking === "end" ? (
+        <EndPauseDialog
+          pause={pause}
+          clientName={clientName}
+          onClose={close}
+          onSaved={saved}
+        />
+      ) : null}
+    </PanelBlock>
+  );
+}

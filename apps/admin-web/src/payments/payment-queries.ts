@@ -49,6 +49,21 @@ export const pendingPaymentCountQueryOptions = () =>
     select: (page) => page.pendingCount,
   });
 
+// «Factura por subir · 1»: the same one row, for the sales without invoice.
+const unissuedParams: ListAdminPaymentsParams = {
+  page: 1,
+  pageSize: 1,
+  status: "all",
+  invoice: "unissued",
+};
+
+export const unissuedInvoiceCountQueryOptions = () =>
+  queryOptions({
+    queryKey: getListAdminPaymentsQueryKey(unissuedParams),
+    queryFn: ({ signal }) => readPage(unissuedParams, signal),
+    select: (page) => page.totalItems,
+  });
+
 // The review is re-read every time the panel opens: another Administrator
 // or the Staff app may have decided the Payment meanwhile (ADR-0006).
 export const paymentReviewQueryOptions = (paymentId: string) =>

@@ -2,6 +2,7 @@ import {
   formatDateTime,
   getGetAssistantClientOverviewQueryKey,
   getGetClientInvitationQueryKey,
+  getListClientHealthPausesQueryKey,
   useGetAssistantClientOverview,
 } from "@pilates/api-contracts";
 import {
@@ -15,31 +16,34 @@ import {
   ScreenHeader,
   spacing,
   Text,
+  underCard,
   OutlinedButton,
   BrandToast,
   usePullToRefresh,
   useRefetchOnFocus,
+  useStickyNotice,
   useTransientNotice,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
-import { useMemo, useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { type ScrollView, StyleSheet, View } from "react-native";
 
 import { ClientContactActions, ClientContactsCard } from "../coordinator/client-contact-blocks";
+import { contactWhatsAppHref } from "../coordinator/contact-list-copy";
 import { useContactLogging } from "../coordinator/contact-logging";
 import { useStaffFetcher } from "../staff-fetcher";
-import { bodyScroll } from "../ui/card-pieces";
+import { bodyScroll, RowCard } from "../ui/card-pieces";
 import { useStaffRole } from "../staff-role";
 import { BackBar } from "../ui/back-bar";
-import { PlainRow, PlainRowGroup } from "../ui/plain-rows";
+import { PlainRow } from "../ui/plain-rows";
 import { useInClientPanel } from "./assistant-workspace";
 import { canBookFor } from "./bookable-classes";
-import { ClientFreezeRow } from "./client-freeze-row";
+import { ClientFreezeRow, useClientPauses } from "./client-freeze-row";
 import { ClientPlanCard } from "./client-plan-card";
 import { StateCard } from "./state-card";
 import { PendingInvitationCard } from "./pending-invitation-card";
 import { describeContact } from "./assistant-format";
-import { ClientSalesCard } from "./client-sales-card";
+import { ClientSalesCard, useClientSalesEnd } from "./client-sales-card";
 
 /** Whose behalf the Assistant acts on, carried from her file to each step. */
 export type ClientContext = {
@@ -56,16 +60,27 @@ type OverviewNavigation = {
     (screen: "SelectPlan", params: ClientContext): void;
     (screen: "ClientBookings", params: ClientContext): void;
     (screen: "ClientHistory", params: ClientContext): void;
+    (screen: "HealthPause", params: ClientContext): void;
+    (screen: "HealthPauseDetail", params: ClientContext & { pauseId: string }): void;
   };
+  setParams: (params: { pauseNotice: undefined }) => void;
 };
 
 /** S06, the Client's file (v2, walkthrough 17). */
 export function ClientOverviewScreen({
   route,
 }: {
-  route: { params: { clientId: string; reopened?: boolean } };
+  route: {
+    params: {
+      clientId: string;
+      pauseNotice?: string;
+      /** Set each time a pause of hers is saved: the file is shown from its top. */
+      pauseSavedAt?: number;
+      reopened?: boolean;
+    };
+  };
 }) {
-  const { clientId, reopened = false } = route.params;
+  const { clientId, pauseNotice, pauseSavedAt, reopened = false } = route.params;
   const navigation = useNavigation<OverviewNavigation>();
   const fetcher = useStaffFetcher();
   // Redesign round 2 (decision 1.5): the Coordinator sells too, from rows under
@@ -86,11 +101,27 @@ export function ClientOverviewScreen({
     () => [
       getGetAssistantClientOverviewQueryKey(clientId),
       getGetClientInvitationQueryKey(clientId),
+      getListClientHealthPausesQueryKey(clientId),
     ],
     [clientId],
   );
   useRefetchOnFocus(refreshKeys);
   const refreshControl = usePullToRefresh(refreshKeys);
+
+  const salesEnd = useClientSalesEnd(clientId);
+  const pauses = useClientPauses(
+    clientId,
+    overview.data?.status === 200 ? overview.data.data.subscription : undefined,
+  );
+  // E-C20: «Le avisamos a Andrea.», carried back by the step that saved it.
+  const forgetPause = () => navigation.setParams({ pauseNotice: undefined });
+  const pauseToast = useStickyNotice(pauseNotice, forgetPause);
+
+  // E-C20: «En pausa» stands at the top of the file, which kept its place below.
+  const scroller = useRef<ScrollView>(null);
+  useEffect(() => {
+    if (pauseSavedAt !== undefined) scroller.current?.scrollTo({ animated: false, y: 0 });
+  }, [pauseSavedAt]);
 
   // Beside the search on a tablet there is nowhere to go back to.
   const inPanel = useInClientPanel();
@@ -147,6 +178,14 @@ export function ClientOverviewScreen({
     testID: "client-overview-book",
   };
 
+  // 344u: what stands right over a block says whose line is between the two.
+  const saleCard = canBuy && !coordinator && data.pendingPayment === undefined;
+  const linesOver = subscription === null ? !saleCard : pauses.shown;
+  const pair = !coordinator && subscription !== null && (canBook || canBuy);
+  const rowsJoined =
+    salesEnd === "line" || (salesEnd === "none" && (coordinator || (linesOver && !pair)));
+  const rowsUnderCard = salesEnd === "none" && saleCard && subscription === null;
+
   return (
     <Screen style={styles.screen}>
       {/* E-C08: her face, name and contact sit in the band, which stays put. */}
@@ -186,6 +225,7 @@ export function ClientOverviewScreen({
       </ScreenHeader>
       <FootScrollView
         contentContainerStyle={bodyScroll.content}
+        ref={scroller}
         refreshControl={refreshControl}
         style={bodyScroll.scroll}
         testID="client-overview-scroll"
@@ -228,22 +268,37 @@ export function ClientOverviewScreen({
           />
         ) : (
           <>
-            <ClientPlanCard active={active} nextPlan={futurePlan} subscription={subscription} />
-            <ClientFreezeRow freeze={data.subscription.freeze} />
+            <ClientPlanCard
+              active={active}
+              nextPlan={futurePlan}
+              paused={pauses.running}
+              subscription={subscription}
+            />
+            <ClientFreezeRow
+              onOpen={({ id }) =>
+                navigation.navigate("HealthPauseDetail", { ...context, pauseId: id })
+              }
+              pauses={pauses}
+            />
           </>
         )}
         {coordinator ? (
           <>
             {/* E-C14 / C10b: WhatsApp and the phone, outline when «Registrar pago» is the solid one. */}
             <ClientContactActions
+              joined={linesOver}
               logging={logging}
               look={noPlanSale ? "outline" : "solid"}
               target={contactTarget}
             />
             {noPlanSale ? <PrimaryButton {...cash} /> : null}
-            <ClientContactsCard logging={logging} target={contactTarget} />
+            <ClientContactsCard
+              joined={!noPlanSale && contactWhatsAppHref(contactTarget.phone) === null}
+              logging={logging}
+              target={contactTarget}
+            />
           </>
-        ) : subscription !== null && (canBook || canBuy) ? (
+        ) : pair ? (
           // Staff pick E4 A: «Reservar clase» solid, «Registrar pago» beside it.
           <View style={styles.pair} testID="client-overview-actions">
             {canBook ? (
@@ -262,7 +317,11 @@ export function ClientOverviewScreen({
           clientId={client.id}
           onReported={() => setReported("Avisamos a administración")}
         />
-        <PlainRowGroup testID="client-overview-rows">
+        <RowCard
+          joined={rowsJoined}
+          style={rowsUnderCard && underCard}
+          testID="client-overview-rows"
+        >
           {coordinator && subscription !== null && canBook ? (
             <PlainRow icon="calendar" {...book} />
           ) : null}
@@ -290,9 +349,18 @@ export function ClientOverviewScreen({
             onPress={() => navigation.navigate("ClientHistory", context)}
             testID="client-overview-history"
           />
-        </PlainRowGroup>
+          {pauses.canGive ? (
+            <PlainRow
+              icon="circlePause"
+              label="Pausa por salud"
+              onPress={() => navigation.navigate("HealthPause", context)}
+              testID="client-overview-health-pause"
+            />
+          ) : null}
+        </RowCard>
       </FootScrollView>
       {reportedToast === null ? null : <BrandToast brief title={reportedToast} />}
+      {pauseToast === null ? null : <BrandToast onClose={forgetPause} title={pauseToast} />}
       {logging.overlay}
     </Screen>
   );

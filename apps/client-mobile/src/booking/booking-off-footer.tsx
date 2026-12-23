@@ -1,5 +1,4 @@
 import { InlineError, PrimaryButton } from "@pilates/mobile-core";
-import { StyleSheet } from "react-native";
 
 import type { PaymentStanding } from "../payments/payment-standing";
 import { BlockedFooter } from "./blocked-footer";
@@ -53,14 +52,10 @@ export function BookingOffFooter({
       />
       {/* C04f3: a centred group, a 16 pt alert and a 13 pt sentence. */}
       {error === null ? null : (
-        <InlineError centered field style={styles.error}>
+        <InlineError centered field>
           {error}
         </InlineError>
       )}
     </>
   );
 }
-
-const styles = StyleSheet.create({
-  error: { textAlign: "center" },
-});

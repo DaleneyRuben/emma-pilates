@@ -1,4 +1,5 @@
 import type { PayStatementLineDto } from "@pilates/api-contracts";
+import { SummaryRow, SummaryRows } from "../../components/panel/summary-rows";
 import { formatBolivianos } from "../../lib/money";
 import { conceptsOf, type PayConcept } from "./pay-statement-concepts";
 
@@ -29,29 +30,23 @@ export function ConceptRows({
   extra?: { label: string; value: string };
 }) {
   return (
-    <ul className="flex flex-col">
+    <SummaryRows>
       {conceptsOf(lines).map((concept) => (
-        <li
+        <SummaryRow
           key={concept.key}
-          className="flex items-baseline justify-between gap-3 border-b border-borde py-2.5 last:border-b-0"
+          label={conceptName(concept)}
+          figure
+          wideLabel
         >
-          <span className="min-w-0 tipo-cuerpo text-texto">
-            {conceptName(concept)}
-          </span>
-          <span className="tipo-titulo-fila tabular whitespace-nowrap text-texto">
+          <span className="whitespace-nowrap">
             {formatBolivianos(concept.subtotalCentavos)}
           </span>
-        </li>
+        </SummaryRow>
       ))}
       {extra === undefined ? null : (
-        <li className="flex items-baseline justify-between gap-3 py-2.5">
-          <span className="min-w-0 tipo-cuerpo text-texto">{extra.label}</span>
-          <span className="tipo-titulo-fila whitespace-nowrap text-texto">
-            {extra.value}
-          </span>
-        </li>
+        <SummaryRow label={extra.label}>{extra.value}</SummaryRow>
       )}
-    </ul>
+    </SummaryRows>
   );
 }
 
@@ -64,19 +59,20 @@ export function StatementLines({
   lines: PayStatementLineDto[];
 }) {
   return (
+    // On the phone both lists are flat: this one starts on the other's end.
     <ul
       id={id}
-      className="max-h-[360px] overflow-y-auto rounded-control bg-superficie"
+      className="flex max-h-[420px] flex-col divide-y divide-borde overflow-y-auto border-y border-borde max-md:-mt-px md:rounded-tarjeta md:border md:px-4"
     >
       {conceptsOf(lines).flatMap((concept) =>
         concept.lines.map((line, index) => (
           // Lines have no identity of their own; their order is the statement's.
           <li
             key={`${concept.key}-${index}`}
-            className="flex items-center justify-between gap-3 border-borde px-3 py-2 tipo-secundario text-texto not-first:border-t"
+            className="flex items-center justify-between gap-3 py-3"
           >
-            <span className="min-w-0">{line.detail}</span>
-            <span className="tabular whitespace-nowrap">
+            <span className="min-w-0 tipo-titulo-fila">{line.detail}</span>
+            <span className="tipo-compacto-500 whitespace-nowrap tabular">
               {formatBolivianos(line.amountCentavos)}
             </span>
           </li>

@@ -57,7 +57,7 @@ describe("Clientas › «Avísame»", () => {
       screen.getByRole("group", { name: "Filtrar clientas" }),
     ).getAllByRole("button");
     expect(chips.slice(0, 3).map((button) => button.textContent)).toEqual([
-      "Todas",
+      expect.stringMatching(/^Todas · \d+$/),
       "Avísame · 2",
       "Por vencer · 4",
     ]);

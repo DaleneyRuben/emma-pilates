@@ -1,7 +1,7 @@
 import { addCivilDays } from "@pilates/mobile-core";
 
 import type { ApprovedFreeze } from "../booking/frozen-day";
-import { freezeRange } from "../subscription/freeze-window";
+import { pauseDays } from "../subscription/freeze-window";
 import { HomeNotice } from "./home-notice";
 
 /** How far ahead Inicio starts announcing an approved Freeze. */
@@ -17,8 +17,9 @@ export function freezeToAnnounce(
 }
 
 /**
- * C1 C (owner 2026-11-19): «Plan congelado» on Inicio with its days. Round 2
- * (C02g): the range is the whole message, without «No puedes reservar…».
+ * C1 C (owner 2026-11-19): «Plan en pausa» on Inicio with its days. Round 2
+ * (C02g): the days are the whole message, without «No puedes reservar…»;
+ * once it started, only until when (owner, 2026-12-22).
  */
 export function HomeFreezeNotice({
   freeze,
@@ -29,12 +30,12 @@ export function HomeFreezeNotice({
 }) {
   return (
     <HomeNotice
-      eyebrow="Plan congelado"
+      eyebrow="Plan en pausa"
       lines={[]}
-      link={{ label: "Ver mi congelamiento", onPress: onOpen, testID: "home-freeze-open" }}
+      link={{ label: "Ver mi pausa", onPress: onOpen, testID: "home-freeze-open" }}
       onPress={onOpen}
       testID="home-freeze-notice"
-      title={freezeRange(freeze.startsOn, freeze.endsOn)}
+      title={pauseDays(freeze)}
     />
   );
 }

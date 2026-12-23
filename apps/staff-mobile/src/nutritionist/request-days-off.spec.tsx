@@ -219,6 +219,9 @@ describe("Nutritionist days off", () => {
     const panel = within(screen.getByTestId("availability-form-panel"));
     expect(panel.getByRole("header", { name: "Pedir días libres" })).toBeOnTheScreen();
     expect(panel.getByRole("button", { name: "Desde: Elegir" })).toBeOnTheScreen();
+    // E-N11 (344u): a block of fields has no lines.
+    expect(panel.getByTestId("days-off-days")).toHaveStyle({ paddingTop: 6 });
+    expect(panel.getByTestId("days-off-days")).not.toHaveStyle({ borderTopWidth: 1 });
     expect(panel.queryByRole("button", { name: /^Volver|^Mi disponibilidad/ })).toBeNull();
   });
 });

@@ -96,9 +96,7 @@ describe("One Evaluación nutricional across commands", () => {
     });
     const screen = await openProfileRow(fetcher, "Evaluación nutricional");
 
-    await fireEvent.press(
-      await screen.findByRole("button", { name: "Sube tu comprobante de transferencia" }),
-    );
+    await fireEvent.press(await screen.findByRole("button", { name: "Subir comprobante" }));
     await fireEvent.press(
       within(screen.getByTestId("evaluation-receipt-sheet")).getByTestId(
         "evaluation-receipt-sheet-row",

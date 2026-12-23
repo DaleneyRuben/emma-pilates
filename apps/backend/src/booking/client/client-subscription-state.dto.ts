@@ -12,6 +12,20 @@ export class ClientFreezeDto {
 
   @ApiProperty({ format: 'date' })
   endsOn!: string;
+
+  @ApiPropertyOptional({
+    format: 'date',
+    description:
+      'Where her next plan starts without this Freeze. Requested: today. Approved: before the approval moved it; absent when it moved none or that plan has changed since. Never for a refused, a withdrawn or a health one (1.7.0)',
+  })
+  nextPlanStartsOn?: string;
+
+  @ApiPropertyOptional({
+    format: 'date',
+    description:
+      'Where that plan starts with this Freeze. Requested: if it is approved. Approved: today. Travels with nextPlanStartsOn (1.7.0)',
+  })
+  nextPlanStartsOnAfter?: string;
 }
 
 // Booking ADR-0015 (follow-up 331): an Observation holds her current Plan

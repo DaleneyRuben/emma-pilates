@@ -102,8 +102,19 @@ const studioQrRoute = createRoute({
   ),
 });
 
+// 345: the phone's «Más».
+const moreRoute = createRoute({
+  getParentRoute: () => authenticatedRoute,
+  path: "/mas",
+  component: lazyRouteComponent(
+    () => import("../shell/more/more-page"),
+    "MorePage",
+  ),
+});
+
 const pageRoutes = [
   homeRoute,
+  moreRoute,
   scheduleRoute,
   branchesRoute,
   classTypesRoute,

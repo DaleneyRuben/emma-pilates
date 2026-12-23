@@ -2,8 +2,10 @@ import { useQuery } from "@tanstack/react-query";
 import { useId, useState } from "react";
 import { PageHeader } from "../components/page/page-header";
 import { PageNotice } from "../components/page/page-notice";
-import { LoadingNotice, QueryFailure } from "../components/page/query-failure";
-import { avisoClass } from "../components/ui/aviso";
+import { LoadingCards } from "../components/page/loading-tiles";
+import { QueryFailure } from "../components/page/query-failure";
+import { SummaryRow, SummaryRows } from "../components/panel/summary-rows";
+import { NeutralNotice } from "../components/ui/neutral-notice";
 import { useAdminRole } from "../session/admin-role";
 import {
   configurableRules,
@@ -14,7 +16,7 @@ import { StudioRulesForm } from "./studio-rules-form";
 import { studioSettingsQueryOptions } from "./studio-rules-queries";
 
 const cardClass =
-  "flex flex-col gap-4 rounded-tarjeta bg-superficie shadow-tarjeta p-6 max-md:p-4";
+  "flex min-w-0 flex-col gap-4 text-texto md:rounded-tarjeta md:border md:border-borde md:bg-superficie md:p-6";
 
 const conflictMessage =
   "Alguien guardó otras reglas mientras editabas. Te mostramos las actuales: revisa y vuelve a guardar.";
@@ -37,19 +39,13 @@ function RuleCard({
         </h2>
         <p className="tipo-secundario text-texto">{note}</p>
       </div>
-      <dl className="flex flex-col divide-y divide-borde">
+      <SummaryRows bare>
         {rules.map((rule) => (
-          <div
-            key={rule.label}
-            className="flex justify-between gap-6 py-2.5 max-md:flex-col max-md:gap-0.5"
-          >
-            <dt className="tipo-compacto text-texto">{rule.label}</dt>
-            <dd className="tipo-titulo-fila text-texto md:text-right">
-              {rule.value}
-            </dd>
-          </div>
+          <SummaryRow key={rule.label} label={rule.label}>
+            {rule.value}
+          </SummaryRow>
         ))}
-      </dl>
+      </SummaryRows>
     </section>
   );
 }
@@ -67,17 +63,15 @@ export function StudioRulesPage() {
     <div className="flex flex-col gap-5">
       <PageHeader
         title="Reglas del estudio"
-        subtitle="Las reglas que siguen las apps y el sistema. Un cambio llega a las apps en un minuto, sin actualizarlas."
+        subtitle="Un cambio llega a las apps en un minuto, sin actualizarlas."
       />
       {notice === "saved" ? (
         <PageNotice>Guardamos las reglas del estudio.</PageNotice>
       ) : notice === "conflict" ? (
-        <p role="alert" className={avisoClass}>
-          {conflictMessage}
-        </p>
+        <NeutralNotice icon="alert">{conflictMessage}</NeutralNotice>
       ) : null}
       {settings.isPending ? (
-        <LoadingNotice>Cargando las reglas…</LoadingNotice>
+        <LoadingCards count={2}>Cargando las reglas…</LoadingCards>
       ) : settings.isError ? (
         <QueryFailure
           error={settings.error}
@@ -85,7 +79,7 @@ export function StudioRulesPage() {
           onRetry={() => void settings.refetch()}
         />
       ) : (
-        <>
+        <div className="grid items-start gap-5 min-[1280px]:grid-cols-2">
           {edits ? (
             <section aria-labelledby={formTitleId} className={cardClass}>
               <div className="flex flex-col gap-1">
@@ -118,7 +112,7 @@ export function StudioRulesPage() {
             note="Solo cambian con una actualización del sistema."
             rules={fixedRules(settings.data)}
           />
-        </>
+        </div>
       )}
     </div>
   );

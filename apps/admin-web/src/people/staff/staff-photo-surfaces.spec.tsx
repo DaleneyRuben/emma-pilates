@@ -128,7 +128,7 @@ describe("staff photos on the admin web", () => {
     await user.click(
       await screen.findByRole("button", { name: "Paola Mendoza" }),
     );
-    const panel = await screen.findByRole("dialog", { name: "Editar miembro" });
+    const panel = await screen.findByRole("region", { name: "Editar miembro" });
 
     await user.upload(photoFileInput(panel), imageFile("paola.png"));
 

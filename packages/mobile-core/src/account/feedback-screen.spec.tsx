@@ -163,15 +163,15 @@ describe("FeedbackScreen (REL-012)", () => {
     // Follow-up 227: the brand is «Emma Pilates Studio»; the sent state is the v2 block.
     // C25b, E-F12: the title alone, then «Listo».
     expect(screen.queryByText(/Lo recibió el equipo/)).toBeNull();
-    // C25b/E-F12: the thanks in the kit's white resultado card, the check on a
+    // C25b/E-F12: the thanks without lines (344u), the check on a
     // 64 pt rosa 100 disc.
     expect(screen.getByTestId("feedback-thanks")).toHaveStyle({
-      backgroundColor: "#FFFBFB",
-      borderRadius: 20,
-      paddingTop: 24,
+      backgroundColor: "transparent",
+      borderRadius: 0,
+      paddingTop: 6,
     });
     expect(screen.getByTestId("state-screen-disc")).toHaveStyle({
-      backgroundColor: "#F9E7DF",
+      backgroundColor: "#EFE1DD",
       height: 64,
     });
     expect(fetcher).toHaveBeenCalledTimes(1);
@@ -233,7 +233,7 @@ describe("FeedbackScreen (REL-012)", () => {
     // Destructivo inside a white box with a Destructivo rule.
     const box = screen.getByTestId("feedback-failure");
     expect(box).toHaveStyle({
-      backgroundColor: "#FFFBFB",
+      backgroundColor: "#FFFDFA",
       borderColor: "#A04640",
       borderWidth: 1.5,
     });

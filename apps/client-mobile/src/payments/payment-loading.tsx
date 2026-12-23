@@ -8,8 +8,8 @@ import {
   BoneTitle,
   LoadingState,
   radii,
-  rosa,
   spacing,
+  colors,
 } from "@pilates/mobile-core";
 import { StyleSheet, View } from "react-native";
 
@@ -101,20 +101,20 @@ export function InviteLoading() {
 const styles = StyleSheet.create({
   centered: { alignItems: "center" },
   hero: {
-    backgroundColor: rosa[200],
+    backgroundColor: colors.skeleton,
     borderRadius: radii.hero,
     gap: spacing.mdLg,
     height: 218,
     padding: spacing.xlSm,
   },
-  how: { gap: spacing.smLg, padding: spacing.lg },
+  how: { gap: spacing.smLg, paddingVertical: spacing.lg },
   disc: { marginTop: spacing.sm },
-  discRow: { paddingHorizontal: spacing.mdLg, paddingVertical: spacing.sm },
+  discRow: { paddingVertical: spacing.sm },
   qrCard: {
     alignItems: "center",
     flexDirection: "row",
     gap: spacing.mdLg,
-    padding: spacing.mdLg,
+    paddingVertical: spacing.mdLg,
   },
   qrLines: { flex: 1, gap: 9 },
 });

@@ -35,13 +35,13 @@ describe("Assistant rows", () => {
     expect(row).toHaveStyle({ alignItems: "center", flexDirection: "row", minHeight: 64 });
     // FIX-089 (ListaC): bold Crema initials on a Palo de rosa circle, in
     // pastilla under 44 pt (follow-up 285).
-    expect(screen.getByText("LF")).toHaveStyle({ ...textVariants.pastilla, color: "#FFFBFB" });
-    expect(screen.getByText("Lucía Fernández")).toHaveStyle({ color: "#93615D", fontSize: 16 });
+    expect(screen.getByText("LF")).toHaveStyle({ ...textVariants.pastilla, color: "#4A4A4A" });
+    expect(screen.getByText("Lucía Fernández")).toHaveStyle({ color: "#4A4A4A", fontSize: 16 });
     expect(screen.getByText("🇧🇴 +591 70011001")).toHaveStyle({
-      color: "#93615D",
-      fontSize: 13,
+      color: "#4A4A4A",
+      fontSize: 14,
     });
-    expect(within(row).getByTestId("chevron", hidden)).toHaveProp("stroke", "#93615D");
+    expect(within(row).getByTestId("chevron", hidden)).toHaveProp("stroke", "#4A4A4A");
   });
 
   it("draws the picker pill and the Session card on the booking screen", async () => {
@@ -59,7 +59,7 @@ describe("Assistant rows", () => {
     // FIX-089 (ClaseE): today's only class leads as the hero, «N/M reservas»
     // (redesign round 2), no pill; the trainer alone, the branch is in the filters.
     const card = within(screen.getByRole("button", { name: /^Reformer Pilates \d/ }));
-    expect(card.getByText(/ · Reformer Pilates$/)).toHaveStyle({ color: "#FFFBFB" });
+    expect(card.getByText(/ · Reformer Pilates$/)).toHaveStyle({ color: "#6A4643" });
     expect(card.getByText("Emma Vargas")).toBeOnTheScreen();
     expect(card.getByText("6/12 reservas")).toBeOnTheScreen();
     expect(card.queryByTestId("exception-pill")).toBeNull();
@@ -86,7 +86,7 @@ describe("Assistant rows", () => {
       .map((card) => within(card));
     expect(cards[0].getByText("6/12 reservas")).toBeOnTheScreen();
     expect(cards[0].queryByTestId("exception-pill")).toBeNull();
-    expect(cards[1].getByTestId("exception-pill")).toHaveStyle({ backgroundColor: "#FFFBFB" });
+    expect(cards[1].getByTestId("exception-pill")).toHaveStyle({ backgroundColor: "#FFFDFA" });
     expect(cards[1].getByText("Llena")).toBeOnTheScreen();
   });
 });

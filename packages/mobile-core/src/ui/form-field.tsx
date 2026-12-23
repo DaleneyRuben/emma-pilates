@@ -130,7 +130,7 @@ const styles = StyleSheet.create({
   // Rosa Emma: white, a 1.5 pt 400 outline, radius 14, 52 pt high.
   input: {
     backgroundColor: colors.card,
-    borderColor: colors.borderStrong,
+    borderColor: colors.fieldBorder,
     borderRadius: radii.inset,
     borderWidth: 1.5,
     minHeight: 52,

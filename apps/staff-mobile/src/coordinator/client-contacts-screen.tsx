@@ -41,7 +41,7 @@ function ContactEntry({ contact }: { contact: LoggedClientContactDto }) {
   return (
     <View style={styles.entry} testID={`client-contact-${contact.contactId}`}>
       <View style={styles.disc}>
-        <Glyph color={colors.primary} name="chat" size={18} strokeWidth={1.7} />
+        <Glyph color={colors.primary} name="handset" size={18} strokeWidth={1.7} />
       </View>
       <View style={styles.entryBody}>
         <Text variant="titulo-fila">{contactHistoryTitle(contact)}</Text>
@@ -127,18 +127,17 @@ export function ClientContactsScreen({ route }: { route: { params: ClientContact
 const styles = StyleSheet.create({
   disc: {
     alignItems: "center",
-    backgroundColor: colors.hairline,
+    backgroundColor: colors.secondaryTint,
     borderRadius: 20,
     height: 40,
     justifyContent: "center",
     width: 40,
   },
-  empty: { ...surfaces.card, padding: spacing.lg },
+  empty: { ...surfaces.card, paddingVertical: spacing.lg },
   entry: {
     alignItems: "flex-start",
     flexDirection: "row",
     gap: spacing.smLg,
-    paddingHorizontal: spacing.md,
     paddingVertical: spacing.smLg,
   },
   entryBody: { flex: 1, gap: spacing.xxs },

@@ -1,4 +1,4 @@
-import { colors, EmphasisCard, spacing, StatePill, Text } from "@pilates/mobile-core";
+import { colors, EmphasisCard, spacing, StatePill, Text, figureOnRose } from "@pilates/mobile-core";
 import { Image, StyleSheet, View } from "react-native";
 
 import { fullLabel } from "../ui/capacity-text";
@@ -50,19 +50,19 @@ export function CapacitySummary({
       title={title}
     >
       {full ? (
-        <StatePill testID="capacity-full" tone="white">
+        <StatePill testID="capacity-full" tone="onRose">
           {fullLabel}
         </StatePill>
       ) : null}
       <View style={styles.count}>
-        <Text tone="onDark" variant="cifra-grande">
+        <Text tone="onRose" variant="cifra-grande">
           {`${bookedCount}/${capacity}`}
         </Text>
-        <Text style={styles.of} tone="onDark" variant="destacado">
+        <Text style={styles.of} tone="onRose" variant="destacado">
           {waitlistCount > 0 ? `reservas · ${waitlistCount} en espera` : "reservas"}
         </Text>
       </View>
-      <View style={styles.track}>
+      <View style={styles.track} testID="capacity-track">
         <View style={[styles.bar, { width: `${booked * 100}%` }]} testID="capacity-bar" />
       </View>
     </EmphasisCard>
@@ -74,7 +74,7 @@ const styles = StyleSheet.create({
   count: { alignItems: "baseline", flexDirection: "row", flexWrap: "wrap", gap: spacing.smLg },
   figure: {
     height: 96 / 1.07,
-    opacity: 0.9,
+    ...figureOnRose,
     position: "absolute",
     right: 10,
     top: 30,
@@ -82,7 +82,7 @@ const styles = StyleSheet.create({
   },
   of: { flexShrink: 1 },
   track: {
-    backgroundColor: colors.medio,
+    backgroundColor: colors.secondaryTint,
     borderRadius: spacing.xs,
     height: spacing.sm,
     marginTop: spacing.sm,

@@ -1,10 +1,10 @@
-import { formatListDate } from "@pilates/api-contracts";
-import { addCivilDays } from "@pilates/mobile-core";
+import { type ClientSubscriptionDto, formatListDate } from "@pilates/api-contracts";
+import { addCivilDays, boliviaCivilDate } from "@pilates/mobile-core";
 
 // Walkthrough finding 51: the Freeze rules of booking ADR-0010 and the
-// backend's freeze.ts, so Congelar plan refuses before sending and says why:
-// the first day is today or later, the last on or before the term's end, at
-// most 15 days, and the moved end stays before a queued next plan.
+// backend's freeze.ts, so Pausar plan refuses before sending and says why:
+// the first day is today or later, the last on or before the term's end, and
+// at most 15 days. A next plan takes no days away: it moves too (348).
 export const maxFreezeDays = 15;
 
 const weekdays = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"];
@@ -24,7 +24,6 @@ export type FreezeTerm = {
   today: string;
   termStartsOn: string;
   termEndsOn: string;
-  queuedPlanStartsOn: string | null;
 };
 
 export type FreezeWindow = {
@@ -40,22 +39,11 @@ export type FreezeWindow = {
 };
 
 export function freezeWindow(term: FreezeTerm): FreezeWindow {
-  const queuedCap =
-    term.queuedPlanStartsOn === null
-      ? maxFreezeDays
-      : civilDaysBetween(term.termEndsOn, term.queuedPlanStartsOn) - 1;
   const firstDay = term.today > term.termStartsOn ? term.today : term.termStartsOn;
-  const endReason = `Tu plan vence el ${dayMonth(term.termEndsOn)}: el congelamiento tiene que terminar ese día o antes.`;
-  const queuedReason = (days: number) =>
-    `Tu plan siguiente empieza el ${dayMonth(term.queuedPlanStartsOn ?? term.termEndsOn)}: puedes congelar hasta ${days === 1 ? "1 día" : `${days} días`}.`;
+  const endReason = `Tu plan vence el ${dayMonth(term.termEndsOn)}: la pausa tiene que terminar ese día o antes.`;
   const maxDays = (start: string) =>
-    Math.min(maxFreezeDays, civilDaysBetween(start, term.termEndsOn) + 1, queuedCap);
-  const unavailableReason =
-    queuedCap < 1
-      ? `Tu plan siguiente empieza el ${dayMonth(term.queuedPlanStartsOn ?? term.termEndsOn)}: ya no se puede congelar.`
-      : firstDay > term.termEndsOn
-        ? endReason
-        : null;
+    Math.min(maxFreezeDays, civilDaysBetween(start, term.termEndsOn) + 1);
+  const unavailableReason = firstDay > term.termEndsOn ? endReason : null;
   return {
     available: unavailableReason === null,
     unavailableReason,
@@ -69,9 +57,8 @@ export function freezeWindow(term: FreezeTerm): FreezeWindow {
       if (start === null || day < start) return null;
       const max = maxDays(start);
       if (civilDaysBetween(start, day) + 1 <= max) return null;
-      if (max === queuedCap && queuedCap < maxFreezeDays) return queuedReason(max);
       if (max === civilDaysBetween(start, term.termEndsOn) + 1) return endReason;
-      return `Puedes congelar hasta ${maxFreezeDays} días: el último día posible es el ${dayMonth(addCivilDays(start, maxFreezeDays - 1))}.`;
+      return `Puedes pausar hasta ${maxFreezeDays} días: el último día posible es el ${dayMonth(addCivilDays(start, maxFreezeDays - 1))}.`;
     },
   };
 }
@@ -99,6 +86,24 @@ export function freezeSummary(termEndsOn: string, start: string, end: string): F
   };
 }
 
+/** What the server says of the plan after this one. */
+export type QueuedPlan = Pick<ClientSubscriptionDto, "freezeMovesNextPlan" | "queuedPlanStartsOn">;
+
+/** When her next plan starts, before and after the pause. */
+export type MovedNextPlan = { startsOn: string; startsOnAfter: string };
+
+/** Follow-up 348: where the days she chose take her next plan; null when nothing moves. */
+export function movedNextPlan(
+  { freezeMovesNextPlan, queuedPlanStartsOn }: QueuedPlan,
+  days: number,
+): MovedNextPlan | null {
+  if (freezeMovesNextPlan !== true || queuedPlanStartsOn === undefined) return null;
+  return {
+    startsOn: queuedPlanStartsOn,
+    startsOnAfter: addCivilDays(queuedPlanStartsOn, days),
+  };
+}
+
 /** «Del lun 16 al dom 22 nov», both months when it crosses one. */
 export function freezeRange(start: string, end: string): string {
   if (start === end) return `El ${dayMonth(start)}`;
@@ -107,6 +112,14 @@ export function freezeRange(start: string, end: string): string {
     ? `${weekdays[asDate(start).getUTCDay()]} ${asDate(start).getUTCDate()}`
     : dayMonth(start);
   return `Del ${first} al ${dayMonth(end)}`;
+}
+
+/** «Hasta el dom 20 dic» once a pause started, its days before (Inicio and Reservar). */
+export function pauseDays(
+  { endsOn, startsOn }: { endsOn: string; startsOn: string },
+  today = boliviaCivilDate(new Date()),
+): string {
+  return startsOn <= today ? `Hasta el ${dayMonth(endsOn)}` : freezeRange(startsOn, endsOn);
 }
 
 /**
@@ -122,7 +135,7 @@ export function freezeRefusal(
   end: string,
 ): string | null {
   if (facts.freezeState === "requested" || facts.freezeState === "approved") {
-    return "Ya pediste un congelamiento para este plan.";
+    return "Ya pediste una pausa para este plan.";
   }
   const window = freezeWindow(facts);
   if (!window.available) return window.unavailableReason;

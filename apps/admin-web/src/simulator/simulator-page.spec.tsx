@@ -48,14 +48,13 @@ describe("Simulador on a desktop browser", () => {
     expect(within(result).getByText("Bs 3.163,60")).toBeVisible();
     expect(within(result).getByText(/143 clases/)).toBeVisible();
     // FIX-091 (W12 A): what would come in and go out, beside the inputs.
-    const flows = screen.getByRole("list", { name: "Entraría y saldría" });
     expect(
-      within(within(flows).getByText("Entraría").closest("li")!).getByText(
+      within(within(result).getByText("Entraría").parentElement!).getByText(
         "Bs 40.040",
       ),
     ).toBeVisible();
     expect(
-      within(within(flows).getByText("Saldría").closest("li")!).getByText(
+      within(within(result).getByText("Saldría").parentElement!).getByText(
         "Bs 36.876,40",
       ),
     ).toBeVisible();
@@ -153,7 +152,7 @@ describe("Simulador on a narrow browser", () => {
   useNarrowViewport();
   beforeEach(() => server.use(...signedInHandlers()));
 
-  it("keeps the figures readable and the sidebar behind the menu", async () => {
+  it("keeps the figures readable and the tab bar in place of the sidebar", async () => {
     renderAdmin("/informes/simulador");
     expect(await heading()).toBeVisible();
     expect(
@@ -162,8 +161,9 @@ describe("Simulador on a narrow browser", () => {
     expect(screen.getByRole("region", { name: "Proyección" })).toBeVisible();
     expect(screen.getByRole("row", { name: /12 meses Alto/ })).toBeVisible();
     expect(
-      screen.queryByRole("navigation", { name: "Secciones" }),
-    ).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Abrir menú" })).toBeVisible();
+      within(screen.getByRole("navigation", { name: "Secciones" }))
+        .getAllByRole("link")
+        .map((link) => link.textContent),
+    ).toEqual(["Inicio", "Horario", "Clientas", "Pagos", "Más"]);
   });
 });

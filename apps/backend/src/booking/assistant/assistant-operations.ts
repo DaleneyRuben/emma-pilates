@@ -2,6 +2,7 @@ import type { PrismaClient } from '../../generated/prisma/client';
 import { boliviaDate } from '../../time/bolivia-time';
 import { createCatalogRepository } from '../catalog/prisma-catalog-repository';
 import { toSubscriptionSummary } from '../client/client-subscription';
+import { readPlanPauses } from '../health-pause/live-pauses';
 import { clientSubscriptionFreezeReads } from '../client/client-subscription-freeze-reads';
 import { readClientContact } from '../first-90-days/client-contact';
 import { createPrismaContactAlerts } from '../first-90-days/prisma-contact-alerts';
@@ -31,7 +32,9 @@ export const createAssistantClientOperations = (input: {
 }): AssistantClientOperations => {
   const catalog = createCatalogRepository(input.prisma);
   const clients = createAssistantClientRepository(input.prisma);
-  const contactAlerts = createPrismaContactAlerts(input.prisma);
+  const contactAlerts = createPrismaContactAlerts(input.prisma, () =>
+    input.now(),
+  );
   const subscriptions = {
     findActiveSubscription: (clientId: string, onDate: Date) =>
       catalog
@@ -49,7 +52,24 @@ export const createAssistantClientOperations = (input: {
     search: (command, principal) =>
       searchClients(command, {
         principal,
-        search: (input) => clients.searchClients(input),
+        search: async (query) => {
+          const found = await clients.searchClients(query);
+          const paused = await readPlanPauses(
+            input.prisma,
+            found.map((client) => client.id),
+            boliviaDate(input.now()),
+          );
+          return found.map((client) => {
+            const pause = paused.get(client.id);
+            return {
+              ...client,
+              pausedUntil:
+                pause?.running === true
+                  ? pause.endsOn.toISOString().slice(0, 10)
+                  : null,
+            };
+          });
+        },
       }),
     overview: (command, principal) =>
       readClientOverview(command, {
@@ -64,7 +84,9 @@ export const createAssistantClientOperations = (input: {
         readRenewalStartsOn: (clientId) =>
           readRenewalStartsOn(input.prisma, clientId, input.now()),
         // FIX-090: the ficha shows the plan's Freeze (audit C3).
-        readFreeze: clientSubscriptionFreezeReads(input.prisma).readFreeze,
+        readFreeze: clientSubscriptionFreezeReads(input.prisma, () =>
+          input.now(),
+        ).readFreeze,
         // Test session (item 3): a Plan payment still in review.
         readPendingPayment: async (clientId) => {
           const payment = await input.prisma.payment.findFirst({

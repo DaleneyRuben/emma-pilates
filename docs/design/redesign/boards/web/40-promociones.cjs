@@ -123,7 +123,7 @@ module.exports = [
   ...campBoard('RW-campana-panel', 'nueva campaña', { form: {}, phoneReplaces: ['RW-campana-panel-420.dc.html'] }),
   ...campBoard('RW-campana-errores', 'nueva · sin nombre', { form: { summary: 'Falta 1 dato para guardar', nameErr: 'Escribe el nombre de la campaña.' } }),
   ...campBoard('RW-campana-clases-fuera', 'nueva · 5 clases', { form: { name: 'Navidad 2026', n: 5, summary: 'Falta 1 dato para guardar' } }),
-  ...campBoard('RW-campana-nombre-largo', 'nueva · nombre de más de 80 caracteres (fallo: texto en inglés)', { form: { name: 'Navidad 2026 para todas las clientas activas de la Sucursal Achumani y de la Sucursal Norte', nameErr: 'Too big: expected string to have <=80 characters' }, covers: G(36) }),
+  ...campBoard('RW-campana-nombre-largo', 'nueva · nombre de más de 80 caracteres ', { form: { name: 'Navidad 2026 para todas las clientas activas de la Sucursal Achumani y de la Sucursal Norte', nameErr: 'Hasta 80 caracteres.' }, covers: G(36) }),
   ...campBoard('RW-campana-sin-clientas', 'nueva · ninguna clienta activa', { form: { name: 'Navidad 2026', none: true }, covers: G(37) }),
   ...campBoard('RW-campana-repetida', 'nueva · nombre ya dado', { form: { name: 'Campaña de noviembre', n: 2, repeat: true } }),
   ...campBoard('RW-campana-fallo', 'nueva · no se pudieron dar las clases', { form: { name: 'Navidad 2026', fail: 'No pudimos dar las clases. Inténtalo de nuevo.' }, covers: A(118) }),

@@ -161,7 +161,7 @@ describe("Mi QR de cobro", () => {
 
     expect(await screen.findByTestId("full-screen-image-card")).toBeOnTheScreen();
     expect(screen.getByTestId("full-screen-image-page")).toHaveStyle({
-      backgroundColor: "#FEF6F2",
+      backgroundColor: "#EFE1DD",
     });
   });
 
@@ -173,11 +173,12 @@ describe("Mi QR de cobro", () => {
     );
 
     expect(await screen.findByText("Tu QR tiene un problema")).toBeOnTheScreen();
-    // E-M08: the problem is a white card, radius 20, with the 100 rule.
+    // E-M08 (344u): the problem and the QR stand between lines, one between the two.
+    expect(screen.getByTestId("payout-qr-card")).toHaveStyle({ borderTopWidth: 0, marginTop: -10 });
     expect(screen.getByTestId("payout-qr-problem")).toHaveStyle({
-      backgroundColor: "#FFFBFB",
-      borderColor: "#F9E7DF",
-      borderRadius: 20,
+      backgroundColor: "transparent",
+      borderColor: "#DABDB8",
+      borderRadius: 0,
     });
     // E42: opened from Perfil, the back control says so.
     expect(screen.getByRole("button", { name: "Volver a Perfil" })).toBeOnTheScreen();
@@ -293,8 +294,8 @@ describe("Mi QR de cobro", () => {
       fontSize: 14,
     });
     expect(screen.getByTestId("payout-qr-failure")).toHaveStyle({
-      backgroundColor: "#FFFBFB",
-      borderColor: "#E7CCBF",
+      backgroundColor: "#FFFDFA",
+      borderColor: "#DABDB8",
       borderRadius: 14,
       paddingHorizontal: 14,
       paddingVertical: 12,

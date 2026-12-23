@@ -10,6 +10,7 @@ import {
 import {
   addCivilDays,
   boliviaCivilDate,
+  FadeScrollView,
   NoticeRow,
   PrimaryButton,
   QueryFailure,
@@ -22,12 +23,13 @@ import {
   TabletColumns,
   Text,
   useStudioRules,
+  useWideScreen,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useQueryClient } from "@tanstack/react-query";
 import { randomUUID } from "expo-crypto";
 import { useState } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { holdsPaidPlan } from "../booking/booked-subscription";
 import { useBackLabel } from "../ui/back-label";
@@ -46,7 +48,7 @@ const purchaseErrorCopy: Record<string, string> = {
   subscription_not_expired: "Tu plan actual sigue activo. Podrás comprar uno nuevo cuando venza.",
   plan_not_purchasable: "Este plan no está disponible para compra.",
   start_date_out_of_window: "Esa fecha de inicio no está disponible.",
-  future_subscription_exists: "Ya tienes un plan siguiente.",
+  future_subscription_exists: "Ya tienes un próximo plan.",
   start_date_before_booked_class: "Elige un inicio después de tu clase reservada.",
 };
 
@@ -74,6 +76,7 @@ const problemCode = (data: unknown): string | null =>
 export function PlanDetailScreen({ route }: { route: { params: { planId: string } } }) {
   const navigation = useNavigation<PlanDetailNavigation>();
   const backLabel = useBackLabel();
+  const wide = useWideScreen();
   const fetcher = useClientFetcher();
   const queryClient = useQueryClient();
   const studioRules = useStudioRules(fetcher);
@@ -180,7 +183,10 @@ export function PlanDetailScreen({ route }: { route: { params: { planId: string 
         onBack={() => navigation.goBack()}
         title={detail.name}
       />
-      <ScrollView contentContainerStyle={styles.content}>
+      <FadeScrollView
+        contentContainerStyle={[styles.content, !wide && styles.contentToEdges]}
+        style={!wide && styles.toEdges}
+      >
         {/* 09T: what it includes beside the start and the breakdown. */}
         <TabletColumns
           left={
@@ -234,12 +240,12 @@ export function PlanDetailScreen({ route }: { route: { params: { planId: string 
             />
           </TabletColumn>
         </View>
-      </ScrollView>
+      </FadeScrollView>
     </Screen>
   );
 }
 
-/** A quiet rule under the start dates (redesign C09g, kit `regla`): a white card. */
+/** A quiet rule under the start dates (redesign C09g, kit `regla`), between lines. */
 function Rule({ text }: { text: string }) {
   return (
     <View style={styles.rule}>
@@ -250,8 +256,11 @@ function Rule({ text }: { text: string }) {
 
 const styles = StyleSheet.create({
   content: { gap: spacing.sm, paddingBottom: spacing.lg },
+  // C09: a phone's start days run past the side margin, so their scroll view does too.
+  contentToEdges: { paddingHorizontal: spacing.lg },
   // «pie-de-accion»: 2 pt more above the line than the page's gap.
   footer: { marginTop: spacing.xxs },
-  rule: { ...surfaces.card, paddingHorizontal: spacing.mdLg, paddingVertical: spacing.md },
+  rule: { ...surfaces.card, paddingVertical: spacing.md },
   screen: { gap: spacing.lg },
+  toEdges: { marginHorizontal: -spacing.lg },
 });

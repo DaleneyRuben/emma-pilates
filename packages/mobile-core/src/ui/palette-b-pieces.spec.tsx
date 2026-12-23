@@ -28,7 +28,7 @@ describe("Chip", () => {
       minHeight: 38,
     });
     expect(screen.getByRole("button", { name: "Hoy" })).toBeSelected();
-    expect(screen.getByText("Hoy")).toHaveStyle({ ...textVariants.pastilla, color: "#FFFBFB" });
+    expect(screen.getByText("Hoy")).toHaveStyle({ ...textVariants.pastilla, color: "#FFFDFA" });
   });
 
   it("outlines the unselected chip in Arcilla on Crema and reaches 44 pt", async () => {
@@ -37,13 +37,13 @@ describe("Chip", () => {
 
     const chip = screen.getByRole("button", { name: "Mañana" });
     expect(chip).toHaveStyle({
-      backgroundColor: "#FFFBFB",
-      borderColor: "#CDA697",
+      backgroundColor: "#FFFDFA",
+      borderColor: "#C8A09D",
       borderWidth: 1.5,
     });
     expect(chip).toHaveProp("hitSlop", { bottom: 3, left: 0, right: 0, top: 3 });
     // Follow-up 285, rule 4: the same weight selected or not.
-    expect(screen.getByText("Mañana")).toHaveStyle({ ...textVariants.pastilla, color: "#93615D" });
+    expect(screen.getByText("Mañana")).toHaveStyle({ ...textVariants.pastilla, color: "#4A4A4A" });
     await fireEvent.press(chip);
     expect(onPress).toHaveBeenCalled();
   });
@@ -56,28 +56,42 @@ describe("ExceptionPill", () => {
     const screen = await render(<ExceptionPill>Por vencer</ExceptionPill>);
 
     expect(screen.getByTestId("exception-pill")).toHaveStyle({
-      backgroundColor: "#FFFBFB",
-      borderColor: "#CDA697",
+      backgroundColor: "#FFFDFA",
+      borderColor: "#C8A09D",
       borderRadius: 8,
       minHeight: 24,
     });
     expect(screen.getByText("Por vencer")).toHaveStyle({
       ...textVariants.pastilla,
-      color: "#93615D",
+      color: "#4A4A4A",
     });
   });
 });
 
 describe("StatePill tones", () => {
   it.each([
-    ["solid", "#93615D", "#FFFBFB"],
-    ["white", "#FFFBFB", "#93615D"],
-    ["danger", "#FFFBFB", "#A04640"],
+    ["solid", "#93615D", "#FFFDFA"],
+    ["white", "#FFFDFA", "#4A4A4A"],
+    ["danger", "#FFFDFA", "#A04640"],
   ] as const)("draws the %s label", async (tone, ground, ink) => {
     const screen = await render(<StatePill tone={tone}>1 lugar</StatePill>);
 
     expect(screen.getByTestId("exception-pill")).toHaveStyle({ backgroundColor: ground });
     expect(screen.getByText("1 lugar")).toHaveStyle({ color: ink });
+  });
+
+  // Owner decision 344n: a tag on a rose card is words alone, with no box.
+  it("says a tag on a rose card as a plain cacao label", async () => {
+    const screen = await render(<StatePill tone="onRose">1 lugar</StatePill>);
+
+    const tag = screen.getByTestId("exception-pill");
+    expect(tag).not.toHaveStyle({ backgroundColor: "#FFFDFA" });
+    expect(tag).not.toHaveStyle({ borderWidth: 1 });
+    expect(tag).not.toHaveStyle({ paddingHorizontal: 8 });
+    expect(screen.getByText("1 lugar")).toHaveStyle({
+      ...textVariants.etiqueta,
+      color: "#6A4643",
+    });
   });
 });
 
@@ -86,7 +100,7 @@ describe("SeatPill", () => {
     const screen = await render(<SeatPill>4 de 8 lugares</SeatPill>);
 
     expect(screen.getByTestId("seat-pill")).not.toHaveStyle({ backgroundColor: "#E7CCBF" });
-    expect(screen.getByText("4 de 8 lugares")).toHaveStyle({ color: "#93615D" });
+    expect(screen.getByText("4 de 8 lugares")).toHaveStyle({ color: "#4A4A4A" });
   });
 });
 
@@ -96,7 +110,7 @@ describe("FormErrorSummary (FormB)", () => {
     const screen = await render(<FormErrorSummary fields={["Clases", "Precio"]} />);
 
     expect(screen.getByTestId("form-error-summary")).toHaveStyle({
-      backgroundColor: "#FFFBFB",
+      backgroundColor: "#FFFDFA",
       borderColor: "#A04640",
     });
     expect(
@@ -140,8 +154,8 @@ describe("FormField (FormB)", () => {
     expect(screen.getByText("Celular")).toHaveStyle(textVariants["compacto-600"]);
     expect(screen.getByText("Ej.: 77712345")).toHaveStyle(textVariants.secundario);
     expect(screen.getByLabelText("Celular")).toHaveStyle({
-      backgroundColor: "#FFFBFB",
-      borderColor: "#CDA697",
+      backgroundColor: "#FFFDFA",
+      borderColor: "#4A4A4A",
       borderRadius: 14,
       borderWidth: 1.5,
       minHeight: 52,
@@ -216,7 +230,7 @@ describe("PersonAvatar", () => {
   it("draws white pastilla initials on a 600 circle", async () => {
     const screen = await render(<PersonAvatar name="Carla Prueba" photoUri={null} size={40} />);
 
-    expect(screen.getByText("CP")).toHaveStyle({ ...textVariants.pastilla, color: "#FFFBFB" });
-    expect(screen.toJSON()).toHaveStyle({ backgroundColor: "#93615D" });
+    expect(screen.getByText("CP")).toHaveStyle({ ...textVariants.pastilla, color: "#4A4A4A" });
+    expect(screen.toJSON()).toHaveStyle({ backgroundColor: "#EFE1DD" });
   });
 });

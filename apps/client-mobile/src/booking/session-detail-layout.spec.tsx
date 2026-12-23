@@ -25,7 +25,7 @@ describe("Client Session detail layout", () => {
     const { screen } = await openDetail({});
 
     const hero = within(screen.getByTestId("session-hero"));
-    expect(screen.getByTestId("session-hero")).toHaveStyle({ backgroundColor: "#93615D" });
+    expect(screen.getByTestId("session-hero")).toHaveStyle({ backgroundColor: "#DABDB8" });
     expect(hero.getByText(formatTitleDate(startsAt))).toBeOnTheScreen();
     expect(
       hero.getByRole("header", {
@@ -58,7 +58,7 @@ describe("Client Session detail layout", () => {
     const { screen } = await openDetail({});
 
     const table = screen.getByTestId("session-facts");
-    expect(table).toHaveStyle({ backgroundColor: "#FFFBFB", borderRadius: 20 });
+    expect(table).toHaveStyle({ backgroundColor: "transparent", borderRadius: 0 });
     expect(factValue(screen, "trainer").getByText("Instructora")).toBeOnTheScreen();
     expect(factValue(screen, "trainer").getByText("Emma Vargas")).toBeOnTheScreen();
     expect(factValue(screen, "trainer").queryByText("EV")).toBeNull();
@@ -68,9 +68,11 @@ describe("Client Session detail layout", () => {
     expect(
       factValue(screen, "cancel").getByText("Cancela y vuelve a tu plan hasta"),
     ).toBeOnTheScreen();
-    // Audit 9: the day's label grows with its text instead of a fixed 24 pt.
-    expect(screen.getByTestId("session-hero-day")).toHaveStyle({ minHeight: 24 });
-    expect(screen.getByTestId("session-hero-day")).not.toHaveStyle({ height: 24 });
+    // Board C04 (owner decision 344n): the day is a plain cacao label, with no box.
+    expect(screen.getByTestId("session-hero-day")).toHaveStyle({
+      color: "#6A4643",
+      textTransform: "uppercase",
+    });
     // Follow-up 334 (C04z): the deadline's date and time stay on one line; the
     // label beside it wraps instead (this replaces audit 8's wrapping value).
     const deadlineValue = factValue(screen, "cancel").getByText(/\d\d:\d\d$/);
@@ -79,18 +81,23 @@ describe("Client Session detail layout", () => {
     expect(factValue(screen, "cancel").getByText(formatDateTime(deadline))).toBeOnTheScreen();
   });
 
-  // Audit CC-06 (C04 sobre-la-clase): padding 10/14, gap 4, the body in compacto.
-  it("draws «Sobre la clase» as the board's compact card", async () => {
+  // C04 (1.7.0): the facts and «Sobre la clase» sit flush with their lines, with one line between.
+  it("draws «Sobre la clase» flush under the facts", async () => {
     const { screen } = await openDetail({});
 
     expect(screen.getByTestId("session-about")).toHaveStyle({
       gap: 4,
-      paddingHorizontal: 14,
-      paddingVertical: 10,
+      borderTopWidth: 0,
+      paddingHorizontal: 0,
+      paddingVertical: 12,
+    });
+    expect(screen.getByTestId("session-fact-trainer")).toHaveStyle({
+      paddingHorizontal: 0,
+      paddingVertical: 11,
     });
     expect(
       screen.getByText("Clase de Pilates con Reformer, ideal para tonificar todo el cuerpo."),
-    ).toHaveStyle({ fontFamily: "WorkSans_400Regular", fontSize: 14 });
+    ).toHaveStyle({ fontFamily: "FiraSans_400Regular", fontSize: 15 });
   });
 
   it.each([
@@ -112,7 +119,7 @@ describe("Client Session detail layout", () => {
     expect(screen.queryByText(/^Usarás/)).toBeNull();
     const footer = within(screen.getByTestId("session-footer"));
     // Redesign C04 (rule 27): the action ends the content, inside the scroll, not a white panel.
-    expect(screen.getByTestId("session-footer")).not.toHaveStyle({ backgroundColor: "#FFFBFB" });
+    expect(screen.getByTestId("session-footer")).not.toHaveStyle({ backgroundColor: "#FFFDFA" });
     expect(footer.getByRole("button", { name: "Reservar esta clase" })).toBeOnTheScreen();
   });
 

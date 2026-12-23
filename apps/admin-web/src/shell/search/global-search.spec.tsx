@@ -123,7 +123,7 @@ describe("the global search", () => {
         await screen.findByRole("option", { name: /^Valeria Quiroga/ }),
       );
 
-      await screen.findByRole("dialog", { name: "Valeria Quiroga" });
+      await screen.findByRole("region", { name: "Valeria Quiroga" });
       expect(router.state.location.pathname).toBe("/clientas");
       // Her file is modal, so the top bar sits behind it.
       expect(

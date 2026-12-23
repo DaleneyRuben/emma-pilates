@@ -28,12 +28,11 @@ const expectResult = (
 ) => {
   const panel = screen.getByTestId("authentication-panel");
   const disc = within(panel).getByTestId("outcome-badge", hidden);
-  expect(disc).toHaveStyle({ backgroundColor: "#F9E7DF", borderRadius: 28, height: 56 });
+  expect(disc).toHaveStyle({ backgroundColor: "#EFE1DD", borderRadius: 28, height: 56 });
   expect(panel).toHaveStyle({
     alignItems: "flex-start",
     gap: 10,
     paddingBottom: 20,
-    paddingHorizontal: 18,
     paddingTop: 18,
   });
   const drawn = screen.getByTestId(`outcome-icon-${icon}`, hidden);
@@ -58,12 +57,12 @@ describe("The outcome badge (MOB-035)", () => {
       if (staff) {
         // Audit SA-02 (E-A05): the 56 pt rosa 100 disc, centred, over a 24 pt title.
         expect(screen.getByTestId("outcome-badge", hidden)).toHaveStyle({
-          backgroundColor: "#F9E7DF",
+          backgroundColor: "#EFE1DD",
           height: 56,
         });
         expect(screen.getByTestId("outcome-icon-check", hidden)).toHaveProp("width", 28);
         expect(screen.getByText("Revisa tu correo")).toHaveStyle({
-          fontSize: 24,
+          fontSize: 26,
           textAlign: "center",
         });
         return;
@@ -71,7 +70,7 @@ describe("The outcome badge (MOB-035)", () => {
       // Audit (C20b, kit `resultado`): a client's outcome under its titled bar
       // is a left-aligned card, a 56 pt rosa 100 disc and a titulo-bloque title.
       expect(screen.getByTestId("outcome-badge", hidden)).toHaveStyle({
-        backgroundColor: "#F9E7DF",
+        backgroundColor: "#EFE1DD",
         height: 56,
         width: 56,
       });

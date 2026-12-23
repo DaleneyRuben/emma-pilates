@@ -56,7 +56,7 @@ export type PaymentsNotice =
   | "Pago confirmado"
   | "Esperando nuevo comprobante"
   | "Pago rechazado"
-  | `Plan siguiente programado desde el ${string}`
+  | `Próximo plan programado desde el ${string}`
   | `Plan programado desde el ${string}`;
 
 type PendingPaymentsNavigation = {
@@ -194,7 +194,7 @@ export function PendingPaymentsScreen({ route }: { route?: { params?: { done?: s
           testID="pending-payments-total"
         >
           <EmphasisCard eyebrow={`Por confirmar · ${payments.length}`}>
-            <Text tone="onDark" variant="cifra-grande">
+            <Text tone="onRose" variant="cifra-grande">
               {formatMoney(total)}
             </Text>
           </EmphasisCard>
@@ -291,7 +291,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     flexDirection: "row",
     gap: spacing.md,
-    paddingHorizontal: spacing.lg,
     paddingVertical: spacing.mdLg,
   },
   allClearText: { flex: 1 },

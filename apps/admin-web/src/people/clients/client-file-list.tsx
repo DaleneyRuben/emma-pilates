@@ -1,39 +1,66 @@
 import type { UseQueryResult } from "@tanstack/react-query";
-import { useId, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import {
   LoadingNotice,
   QueryFailure,
 } from "../../components/page/query-failure";
+import { PanelBlock } from "../../components/panel/summary-rows";
+import { ChevronRight } from "../../components/ui/icons";
+import { NeutralNotice } from "../../components/ui/neutral-notice";
+import { cn } from "../../lib/cn";
 
-/** One line of a Client file list: what, when and who, and a pill. */
+/** One row of a Client file list: a circle, what and when, and a tag. */
 export function ClientFileItem({
+  lead,
   title,
-  detail,
+  children,
   aside,
+  onOpen,
 }: {
-  title: string;
-  detail: string;
+  lead: ReactNode;
+  title: ReactNode;
+  /** The lines under the title. */
+  children: ReactNode;
   aside?: ReactNode;
+  /** The whole row opens something, with a chevron. */
+  onOpen?: () => void;
 }) {
-  return (
-    <li className="flex items-center justify-between gap-3 px-3 py-2.5">
-      <span className="flex min-w-0 flex-col">
-        <span className="tipo-titulo-fila text-texto">{title}</span>
-        <span className="tipo-secundario text-texto tabular">{detail}</span>
+  const content = (
+    <>
+      {lead}
+      <span className="flex min-w-0 flex-1 flex-col gap-px">
+        {title}
+        {children}
       </span>
       {aside}
+    </>
+  );
+  const row = "flex min-h-12 items-center gap-2.5 py-2.5";
+  return onOpen === undefined ? (
+    <li className={row}>{content}</li>
+  ) : (
+    <li>
+      <button
+        type="button"
+        onClick={onOpen}
+        className={cn(row, "w-full text-left focus-visible:shadow-foco")}
+      >
+        {content}
+        <ChevronRight size={16} aria-hidden="true" className="shrink-0" />
+      </button>
     </li>
   );
 }
 
-// P03's file lists: a titled section over hairline rows, read with its own
-// loading, failure and empty states.
+// P03's file lists: a titled block of rows, read with its own loading,
+// failure and empty states.
 export function ClientFileSection<Data>({
   title,
   query,
   what,
   loading,
   empty,
+  rowCount = 2,
   children,
 }: {
   title: string;
@@ -42,18 +69,16 @@ export function ClientFileSection<Data>({
   what: string;
   loading: string;
   empty: string;
+  /** The rows drawn while it loads. */
+  rowCount?: number;
   /** The rows, or null when there is none. */
   children: (data: Data) => ReactNode[] | null;
 }) {
-  const headingId = useId();
   const rows = query.data === undefined ? null : children(query.data);
   return (
-    <section aria-labelledby={headingId} className="flex flex-col gap-1.5">
-      <h3 id={headingId} className="tipo-etiqueta text-texto">
-        {title}
-      </h3>
+    <PanelBlock title={title}>
       {query.isPending ? (
-        <LoadingNotice>{loading}</LoadingNotice>
+        <LoadingNotice rows={rowCount}>{loading}</LoadingNotice>
       ) : query.isError ? (
         <QueryFailure
           error={query.error}
@@ -61,12 +86,12 @@ export function ClientFileSection<Data>({
           onRetry={() => void query.refetch()}
         />
       ) : rows === null || rows.length === 0 ? (
-        <p className="tipo-compacto text-texto">{empty}</p>
+        <NeutralNotice icon="info">{empty}</NeutralNotice>
       ) : (
-        <ul className="flex flex-col divide-y divide-borde rounded-control border border-borde bg-superficie">
+        <ul className="flex flex-col divide-y divide-borde border-y border-borde md:rounded-tarjeta md:border md:bg-superficie md:px-4">
           {rows}
         </ul>
       )}
-    </section>
+    </PanelBlock>
   );
 }

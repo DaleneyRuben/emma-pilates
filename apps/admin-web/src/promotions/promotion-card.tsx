@@ -1,6 +1,6 @@
 import type { AdminPromotionDto } from "@pilates/api-contracts";
-import { GripVertical, Image } from "lucide-react";
 import type { KeyboardEvent, PointerEvent, Ref } from "react";
+import { Grip } from "../components/ui/icons";
 import { StatusPill } from "../components/ui/status-pill";
 import { cn } from "../lib/cn";
 import {
@@ -24,10 +24,10 @@ export type HandleState = {
 };
 
 /**
- * AW17 card (design/web, RW-promos boards; drag to reorder): a six-dot handle on the
- * left edge, the carousel position in a 26 px badge, the 16:9 thumbnail
- * first (read from the private route with the session cookie, never
- * cached), the headline and window, and the derived state (follow-up 39).
+ * AW17 card (RW-promos): the carousel position and a six-dot handle to move
+ * it (follow-up 39), the 16:9 thumbnail (read from the private route with
+ * the session cookie, never cached), the headline and window, and the
+ * derived state. On the phone the position and the state go under the rest.
  */
 export function PromotionCard({
   promotion,
@@ -55,43 +55,29 @@ export function PromotionCard({
       data-promotion-id={promotion.id}
       data-dragging={card.dragging ? "true" : undefined}
       data-dimmed={card.dimmed ? "true" : undefined}
-      onClick={onOpen}
+      onClick={(event) => {
+        // Where the focus comes back to when the panel closes.
+        event.currentTarget
+          .querySelector<HTMLElement>("[data-headline]")
+          ?.focus();
+        onOpen();
+      }}
       style={
         card.offsetY === 0
           ? undefined
-          : { transform: `translateY(${card.offsetY}px) rotate(-0.6deg)` }
+          : { transform: `translateY(${card.offsetY}px) rotate(-1.2deg)` }
       }
       className={cn(
-        "relative flex cursor-pointer items-center gap-3 rounded-tarjeta bg-superficie shadow-tarjeta py-3 pr-4 pl-1 transition-shadow hover:bg-superficie-hundida",
-        card.dragging && "z-10 border-primario shadow-arrastre",
+        "relative grid cursor-pointer grid-cols-[96px_minmax(0,1fr)_44px] items-center gap-x-2.5 gap-y-2 rounded-tarjeta border border-borde bg-superficie p-3 text-texto hover:bg-superficie-hundida md:flex md:gap-3 md:py-2.5",
+        card.dragging && "z-10 shadow-barra",
         // Follow-up 285: no opacity on text (rule 5); while another card is
-        // carried, the rest step back to the 50 ground with full ink.
-        card.dimmed && "bg-superficie-hundida shadow-none",
+        // carried, the rest step back to the soft ground with full ink.
+        card.dimmed && "bg-suave hover:bg-suave",
       )}
     >
-      <button
-        type="button"
-        aria-label={`Mover ${promotion.headline}`}
-        aria-pressed={handle.grabbed}
-        aria-describedby={handle.describedBy}
-        onPointerDown={handle.onPointerDown}
-        onKeyDown={handle.onKeyDown}
-        onClick={(event) => event.stopPropagation()}
-        className={cn(
-          "flex h-10 w-7 shrink-0 cursor-grab touch-none items-center justify-center rounded-control text-texto hover:bg-superficie-hundida focus-visible:shadow-foco active:cursor-grabbing",
-          handle.grabbed && "bg-superficie-hundida text-texto",
-        )}
-      >
-        <GripVertical size={18} strokeWidth={1.6} aria-hidden="true" />
-      </button>
-      <span className="inline-flex w-6 shrink-0 justify-center tipo-cifra text-texto tabular">
-        <span className="sr-only">Posición {position}</span>
-        <span aria-hidden="true">{position}</span>
-      </span>
       {promotion.image === null || promotion.image === undefined ? (
-        <span className="flex aspect-video w-[120px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-control bg-superficie-hundida text-texto max-md:w-[88px]">
-          <Image size={18} strokeWidth={1.5} aria-hidden="true" />
-          <span className="tipo-pastilla">Sin imagen</span>
+        <span className="flex aspect-video w-24 shrink-0 items-center justify-center rounded-[12px] border-[1.5px] border-dashed border-borde-fuerte bg-superficie-hundida tipo-pastilla md:order-3 md:w-28">
+          Sin imagen
         </span>
       ) : (
         <img
@@ -101,31 +87,56 @@ export function PromotionCard({
             promotion.image.imageAssetId,
           )}
           alt=""
-          width={120}
-          height={68}
-          className="aspect-video w-[120px] shrink-0 rounded-control bg-superficie-hundida object-cover max-md:w-[88px]"
+          width={112}
+          height={63}
+          className="aspect-video w-24 shrink-0 rounded-[12px] bg-suave object-cover md:order-3 md:w-28"
         />
       )}
-      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5 md:order-4">
         <button
           type="button"
+          data-headline=""
           onClick={(event) => {
             event.stopPropagation();
             onOpen();
           }}
-          className="truncate rounded-control text-left tipo-titulo-fila text-texto focus-visible:shadow-foco max-md:line-clamp-2 max-md:whitespace-normal"
+          className="line-clamp-2 rounded-[6px] text-left break-words tipo-titulo-fila focus-visible:shadow-foco md:line-clamp-1"
         >
           {promotion.headline}
         </button>
-        <span className="tipo-secundario text-texto tabular">
+        <span className="tipo-secundario tabular">
           {formatDisplayWindow(
             promotion.displayStartsOn,
             promotion.displayEndsOn,
           )}
         </span>
       </span>
+      <button
+        type="button"
+        aria-label={`Mover ${promotion.headline}`}
+        aria-pressed={handle.grabbed}
+        aria-describedby={handle.describedBy}
+        onPointerDown={handle.onPointerDown}
+        onKeyDown={handle.onKeyDown}
+        onClick={(event) => event.stopPropagation()}
+        className={cn(
+          "flex size-11 shrink-0 cursor-grab touch-none items-center justify-center rounded-[12px] focus-visible:shadow-foco active:cursor-grabbing md:order-1",
+          handle.grabbed && "bg-suave",
+        )}
+      >
+        <Grip size={18} aria-hidden="true" />
+      </button>
+      <span className="tipo-pastilla md:sr-only">Posición {position}</span>
+      <span
+        aria-hidden="true"
+        className="hidden size-7 shrink-0 items-center justify-center rounded-full bg-suave tipo-pastilla tabular md:order-2 md:inline-flex"
+      >
+        {position}
+      </span>
       {pill === undefined ? null : (
-        <StatusPill tone={pill.tone}>{pill.label}</StatusPill>
+        <span className="col-span-2 flex justify-end md:order-5">
+          <StatusPill tone={pill.tone}>{pill.label}</StatusPill>
+        </span>
       )}
     </article>
   );

@@ -44,6 +44,14 @@ describe("Glyph", () => {
     }
   });
 
+  // Follow-up 346: a freeze is a «Pausa», two bars in the clock's circle.
+  it("knows the pause in a circle and no longer the snowflake", () => {
+    const [circle, bars] = glyphShapes.circlePause.props.children;
+    expect(circle.props).toMatchObject({ cx: 12, cy: 12, r: 8.5 });
+    expect(bars.props.d).toBe("M10 9v6M14 9v6");
+    expect(glyphShapes).not.toHaveProperty("snowflake");
+  });
+
   it("knows the shapes the client v2 boards add", async () => {
     const names = [
       "camera",
@@ -72,6 +80,9 @@ describe("Glyph", () => {
       "walk",
       "chat",
       "list",
+      // E-C14, E-C20, E-K02: calling and writing to a Client.
+      "handset",
+      "whatsapp",
     ] as const;
     const screen = await render(
       <>

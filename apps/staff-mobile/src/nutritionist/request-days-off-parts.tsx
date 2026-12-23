@@ -53,7 +53,7 @@ export function BookedPreview({ booked }: { booked: NutritionistAgendaEntryDto[]
         {booked.map((entry) => (
           <View key={entry.evaluationId} style={styles.row}>
             <View style={styles.time}>
-              <Text numberOfLines={1} variant="titulo-lista">
+              <Text numberOfLines={1} variant="hora-lista">
                 {clockTime(entry.startsAt)}
               </Text>
               <Text variant="secundario">{`${entry.durationMinutes} min`}</Text>
@@ -91,9 +91,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     flexDirection: "row",
     gap: spacing.lg,
-    paddingHorizontal: spacing.mdLg,
     paddingVertical: spacing.md,
   },
-  time: { flexShrink: 0, gap: spacing.xxs, width: 56 },
+  time: { flexShrink: 0, gap: spacing.xxs, minWidth: 60 },
   who: { flex: 1, gap: 1, minWidth: 0 },
 });

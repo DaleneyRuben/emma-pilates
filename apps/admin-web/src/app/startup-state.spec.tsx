@@ -13,7 +13,7 @@ import {
 } from "../test/session-handlers";
 import { startupStateId } from "./startup-state";
 
-// WEB-035, design follow-up 107: index.html draws the logo on Crema before
+// WEB-035, design follow-up 107: index.html draws the logo before
 // any script runs, and the page keeps it until the router has drawn the
 // first page, so the browser never shows a blank page or a blink between
 // the static logo and React's own.
@@ -33,10 +33,7 @@ describe("the first-load state in index.html", () => {
     expect(indexHtml).toMatch(/role="status"/);
     expect(indexHtml).toMatch(/aria-label="Cargando la administración"/);
     expect(indexHtml).toMatch(/<img[^>]*src="\/emma-logo\.png"[^>]*alt=""/);
-    // Follow-up 286: on its soft halo, which breathes with it.
-    expect(indexHtml).toMatch(
-      /<span class="carga-halo">\s*<img\s+class="carga-logo"/,
-    );
+    expect(indexHtml).toMatch(/<img\s+class="carga-logo"/);
     expect(indexHtml.indexOf(`id="${startupStateId}"`)).toBeLessThan(
       indexHtml.indexOf('id="root"'),
     );
@@ -105,4 +102,22 @@ describe("the first-load state while the app starts", () => {
     );
     await waitFor(() => expect(startupState()).not.toBeInTheDocument());
   });
+
+  // An address under a real one is matched up to it, and those matches never
+  // load: the page not found is what is on screen.
+  it.each(["/no-existe", "/estudio/no", "/estudio/insumos/no"])(
+    "leaves once the page not found is drawn for %s",
+    async (path) => {
+      server.use(...signedInHandlers(), ...emptyPageHandlers());
+      renderAdmin(path);
+
+      expect(
+        await screen.findByRole("heading", {
+          level: 1,
+          name: "Página no encontrada",
+        }),
+      ).toBeInTheDocument();
+      await waitFor(() => expect(startupState()).not.toBeInTheDocument());
+    },
+  );
 });

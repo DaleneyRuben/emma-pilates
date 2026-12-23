@@ -17,7 +17,7 @@ describe("mobile UI primitives", () => {
     const screen = await render(<Screen testID="app-screen" />);
 
     expect(screen.getByTestId("app-screen")).toHaveStyle({
-      backgroundColor: "#FEF6F2",
+      backgroundColor: "#FAF7F2",
     });
   });
 

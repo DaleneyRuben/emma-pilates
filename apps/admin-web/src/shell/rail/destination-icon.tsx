@@ -1,36 +1,76 @@
 import {
-  BarChart3,
-  CalendarDays,
   Banknote,
+  ChartColumn,
+  CirclePause,
+  Clock,
+  FileText,
+  Flag,
+  Gift,
+  Heart,
   House,
-  Megaphone,
-  MessagesSquare,
+  type Icon,
+  type IconProps,
+  Lock,
+  MapPin,
+  MessageSquare,
+  Package,
+  QrCode,
   Settings,
-  Store,
+  Star,
   Users,
-  type LucideProps,
-} from "lucide-react";
-import type { DestinationIcon as Icon } from "../../app/navigation";
+  Wrench,
+} from "../../components/ui/icons";
+import type {
+  AdminPath,
+  DestinationIcon as DestinationName,
+} from "../../app/navigation";
 
-// The boards draw Material Symbols (home, calendar_month, group, campaign,
-// forum, payments, storefront, bar_chart, settings); the admin web keeps the
-// line icons it already ships, one for each.
 const icons = {
   inicio: House,
-  horario: CalendarDays,
+  horario: Clock,
   clientas: Users,
-  promociones: Megaphone,
-  comentarios: MessagesSquare,
+  promociones: Gift,
+  comentarios: MessageSquare,
   dinero: Banknote,
-  estudio: Store,
-  informes: BarChart3,
+  estudio: Wrench,
+  informes: ChartColumn,
   ajustes: Settings,
-} satisfies Record<Icon, unknown>;
+} satisfies Record<DestinationName, Icon>;
 
 export function DestinationIcon({
   icon,
   ...props
-}: { icon: Icon } & LucideProps) {
+}: { icon: DestinationName } & IconProps) {
   const Component = icons[icon];
-  return <Component strokeWidth={1.6} aria-hidden="true" {...props} />;
+  return <Component aria-hidden="true" {...props} />;
+}
+
+const pageIcons: Partial<Record<AdminPath, Icon>> = {
+  "/horario/nutricion": Clock,
+  "/clientas/para-contactar": Users,
+  "/clientas/congelamientos": CirclePause,
+  "/promociones": Gift,
+  "/promociones/clases-de-campana": Star,
+  "/promociones/referidos": Heart,
+  "/comentarios": MessageSquare,
+  "/dinero/caja": Lock,
+  "/dinero/sueldos": FileText,
+  "/dinero/gastos": Banknote,
+  "/estudio/personal": Users,
+  "/estudio/insumos": Package,
+  "/estudio/equipos": Wrench,
+  "/informes": ChartColumn,
+  "/informes/dinero": Banknote,
+  "/informes/simulador": Star,
+  "/ajustes/tipos-de-clase": Flag,
+  "/ajustes/planes": FileText,
+  "/ajustes/sucursales": MapPin,
+  "/ajustes/reglas-del-estudio": Settings,
+  "/ajustes/qr-del-estudio": QrCode,
+};
+
+/** A page's glyph in «Más». */
+export function PageIcon({ to, ...props }: { to: AdminPath } & IconProps) {
+  const Component = pageIcons[to] ?? Star;
+  return <Component aria-hidden="true" {...props} />;
 }

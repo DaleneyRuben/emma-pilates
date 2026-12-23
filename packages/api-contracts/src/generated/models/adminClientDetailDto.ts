@@ -7,6 +7,7 @@
 import type { AdminClientClosureOutlookDto } from "./adminClientClosureOutlookDto";
 import type { AdminClientDetailDtoAccountStatus } from "./adminClientDetailDtoAccountStatus";
 import type { ClientPhotoDto } from "./clientPhotoDto";
+import type { ClientPlanPauseDto } from "./clientPlanPauseDto";
 import type { ClientSubscriptionDto } from "./clientSubscriptionDto";
 
 export interface AdminClientDetailDto {
@@ -25,6 +26,11 @@ export interface AdminClientDetailDto {
   /** Bolivia date of creation */
   clientSince: string;
   subscription: ClientSubscriptionDto;
+  /**
+   * The pause her Plan is in, or the next one it has, whatever the reason; null if none (1.7.0)
+   * @nullable
+   */
+  planPause?: ClientPlanPauseDto | null;
   /**
    * Deprecated (PAY-005): Credit was retired; always 0
    * @deprecated

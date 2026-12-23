@@ -57,7 +57,7 @@ describe("BiometricSwitchRow", () => {
     // Audit SE-02 / CH-14 (E-F01, C18h1): the 40 pt 100 disc of the Perfil rows
     // with a 20 pt glyph, the row padded 8/12.
     expect(screen.getByTestId("biometric-switch-disc")).toHaveStyle({
-      backgroundColor: "#F9E7DF",
+      backgroundColor: "#EFE1DD",
       height: 40,
       width: 40,
     });
@@ -67,15 +67,14 @@ describe("BiometricSwitchRow", () => {
     );
     expect(screen.getByTestId("biometric-switch-row")).toHaveStyle({
       gap: 10,
-      minHeight: 48,
-      paddingHorizontal: 12,
+      minHeight: 60,
       paddingVertical: 8,
     });
     // Audit CH-14 (C18h1): the board's own switch, an outlined 48 × 28 track
     // with the 600 knob while off, filled in 600 with a white knob while on.
     expect(screen.getByTestId("switch-track")).toHaveStyle({
-      backgroundColor: "#FFFBFB",
-      borderColor: "#B78380",
+      backgroundColor: "#FFFDFA",
+      borderColor: "#93615D",
       borderWidth: 1.5,
       height: 28,
       width: 48,

@@ -66,23 +66,15 @@ describe("Client Subscription detail", () => {
     await waitFor(() => expect(screen.getByRole("header", { name: "Mi plan" })).toBeOnTheScreen());
 
     expect(screen.getByText("Aún no tienes un plan.")).toBeOnTheScreen();
-    // Boards C12a/12Ta: the side drawing in its 148 pt disc, in a white tarjeta
-    // (4/14/14) under the header.
+    // Boards C12a/12Ta: the side drawing in its 148 pt disc, straight on the ground.
     expect(screen.getByTestId("state-screen-illustration")).toHaveStyle({ height: 148 });
-    expect(screen.getByTestId("subscription-none")).toHaveStyle({
-      backgroundColor: "#FFFBFB",
-      borderRadius: 20,
-      paddingBottom: 14,
-      paddingHorizontal: 14,
-      paddingTop: 4,
-    });
   });
 
   it("shows the active Plan with allowance and dates", async () => {
     const screen = await openSubscription(subscription("active", 5));
 
     // C12: the plan card, then «Detalles» as rows. Rosa Emma: the 600 hero.
-    expect(screen.getByTestId("subscription-hero")).toHaveStyle({ backgroundColor: "#93615D" });
+    expect(screen.getByTestId("subscription-hero")).toHaveStyle({ backgroundColor: "#DABDB8" });
     expect(screen.getByText("Paquete de 12 clases")).toBeOnTheScreen();
     expect(screen.getByText("Activo")).toBeOnTheScreen();
     expect(screen.getByText("5")).toBeOnTheScreen();
@@ -92,11 +84,11 @@ describe("Client Subscription detail", () => {
     expect(screen.getByText("mar 25 ago")).toBeOnTheScreen();
     // Audit CF-02 (C12 datos): the key in compacto, the value in compacto-600.
     expect(screen.getByText("Empezó")).toHaveStyle({
-      fontFamily: "WorkSans_400Regular",
+      fontFamily: "FiraSans_400Regular",
       fontSize: 14,
     });
     expect(screen.getByText("mar 25 ago")).toHaveStyle({
-      fontFamily: "WorkSans_600SemiBold",
+      fontFamily: "FiraSans_500Medium",
       fontSize: 14,
     });
     // Round 2 C12 (one fact once): the end is said under the ring only.
@@ -178,8 +170,8 @@ describe("Refreshed Mi plan (Client 12)", () => {
       },
     });
 
-    // Round 2 C12h: the notice names it, so the «Siguiente plan» row goes.
-    expect(screen.getByText("Tu plan siguiente empieza el vie 25 sept.")).toBeOnTheScreen();
+    // C12n: the notice names it, so the «Siguiente plan» row goes.
+    expect(screen.getByText("Tu próximo plan empieza el vie 25 sept.")).toBeOnTheScreen();
     expect(screen.getByText("Paquete de 8 clases · ya está pagado.")).toBeOnTheScreen();
     expect(screen.queryByText("Siguiente plan")).toBeNull();
   });
@@ -200,7 +192,7 @@ describe("Refreshed Mi plan (Client 12)", () => {
     });
 
     expect(screen.queryByText(/Renueva antes del/)).toBeNull();
-    expect(screen.getByText("Tu plan siguiente empieza el vie 25 sept.")).toBeOnTheScreen();
+    expect(screen.getByText("Tu próximo plan empieza el vie 25 sept.")).toBeOnTheScreen();
   });
 
   it("names the founder renewal deadline from the current Subscription", async () => {
@@ -242,6 +234,12 @@ describe("Refreshed Mi plan (Client 12)", () => {
 
     // Round 2 C12b: no «Plan vencido» tag; «Venció el …» already says it.
     expect(within(screen.getByTestId("subscription-hero")).queryByText("Plan vencido")).toBeNull();
+    // C12b: a closed white card.
+    expect(screen.getByTestId("subscription-hero")).toHaveStyle({
+      borderColor: "#DABDB8",
+      borderRadius: 20,
+      borderWidth: 1,
+    });
     expect(screen.getByText("Venció el jue 24 sept")).toBeOnTheScreen();
     expect(screen.queryByText("Venció")).toBeNull();
     expect(screen.getByText("clases disponibles")).toBeOnTheScreen();

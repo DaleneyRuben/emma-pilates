@@ -1,12 +1,24 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 
+import type {
+  ChangeHealthPauseParams,
+  HealthPauseDetailParams,
+  HealthPauseParams,
+  HealthPauseReviewParams,
+} from "../navigation/staff-route-params";
 import { useIsTablet } from "../ui/use-is-tablet";
 import type { ConfirmedBooking } from "./assistant-session-detail-screen";
 
 // On tablets the Client Overview, her Bookings, and her history live in a
 // detail panel beside Client Search instead of being pushed as screens.
 export type ClientPanel =
-  | { view: "overview"; clientId: string; reopened?: boolean }
+  | {
+      view: "overview";
+      clientId: string;
+      pauseNotice?: string;
+      pauseSavedAt?: number;
+      reopened?: boolean;
+    }
   | {
       view: "bookings";
       clientId: string;
@@ -14,7 +26,12 @@ export type ClientPanel =
       clientPhoto: ClientPhoto;
       confirmed?: ConfirmedBooking;
     }
-  | { view: "history"; clientId: string; clientName: string; clientPhoto: ClientPhoto };
+  | { view: "history"; clientId: string; clientName: string; clientPhoto: ClientPhoto }
+  // Follow-up 347: every step of a health pause stays beside the search (E-C18T).
+  | ({ view: "pause" } & HealthPauseParams)
+  | ({ view: "pauseChange" } & ChangeHealthPauseParams)
+  | ({ view: "pauseDetail" } & HealthPauseDetailParams)
+  | ({ view: "pauseReview" } & HealthPauseReviewParams);
 
 type ClientPhoto = { imageAssetId: string } | null;
 

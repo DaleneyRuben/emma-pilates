@@ -73,14 +73,14 @@ export function EvaluationBookingSection({
     moving !== null && moveNote !== null ? <Text variant="secundario">{moveNote}</Text> : null;
   const body =
     availability === null ? (
-      // C13a3 / C13k3: in its own card, or bare inside «¿Otra evaluación?».
+      // C13a3 / C13k3: on the ground, or bare inside «¿Otra evaluación?».
       <QueryFailure
         label="No pudimos cargar los horarios de evaluación."
         onRetry={onRetry}
-        variant={otherOne ? "inCard" : "card"}
+        variant={otherOne ? "inCard" : "flush"}
       />
     ) : locked ? (
-      <View style={otherOne ? styles.inCard : styles.card}>
+      <View style={styles.inCard}>
         <Text variant="cuerpo">Necesitas un plan activo para reservar.</Text>
         <TextButton label="Ver planes" onPress={onPlans} style={styles.link} />
       </View>
@@ -143,13 +143,21 @@ export function EvaluationBookingSection({
 }
 
 const styles = StyleSheet.create({
-  card: { ...surfaces.card, gap: spacing.smLg, padding: spacing.lg },
+  // 344s: closed, and it cuts the day strip at its edge once «Ver más días» opens it.
+  card: {
+    ...surfaces.outlined,
+    gap: spacing.smLg,
+    overflow: "hidden",
+    paddingBottom: spacing.mdLg,
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.md,
+  },
   header: {
     alignItems: "center",
     flexDirection: "row",
     justifyContent: "space-between",
   },
-  inCard: { gap: spacing.xs },
+  inCard: { gap: spacing.xxs },
   link: { alignSelf: "flex-start", paddingHorizontal: 0 },
   more: { justifyContent: "center", minHeight: 32 },
   section: { gap: spacing.md },

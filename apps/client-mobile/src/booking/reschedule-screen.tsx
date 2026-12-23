@@ -10,6 +10,7 @@ import {
 import {
   ClassList,
   ClassThumb,
+  FadeScrollView,
   formatStartTime,
   illustrations,
   NoticeRow,
@@ -24,13 +25,15 @@ import {
   TabletColumn,
   TabletColumns,
   Text,
+  useLoadFailed,
 } from "@pilates/mobile-core";
+import { actionFailure } from "./action-failure";
 import { currentBookingDetail, otherClassesCopy } from "./reschedule-copy";
 import { useNavigation } from "@react-navigation/native";
 import { useQuery } from "@tanstack/react-query";
 import { randomUUID } from "expo-crypto";
 import { useRef, useState } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { useClientFetcher } from "../client-fetcher";
 import { useBackLabel } from "../ui/back-label";
@@ -140,15 +143,21 @@ export function RescheduleScreen({
         bookingRejectionMessage(problemCode(response.data)) ??
           "No pudimos reprogramar la reserva. Inténtalo de nuevo.",
       );
-    } catch {
-      setFailure("No pudimos reprogramar la reserva. Inténtalo de nuevo.");
+    } catch (error) {
+      setFailure(actionFailure("No pudimos reprogramar la reserva.", error));
     } finally {
       setSubmitting(false);
     }
   };
 
-  const loading = branches.isPending || alternatives.isPending;
-  const failed = branches.isError || alternatives.isError;
+  // Without the branches the day's classes are never asked for, so their
+  // failure is said first and is what «Reintentar» asks again.
+  const branchesFailed = useLoadFailed(branches);
+  const failed =
+    branchesFailed ||
+    alternatives.isError ||
+    (alternatives.isPending && alternatives.fetchStatus === "paused");
+  const loading = !failed && (branches.isPending || alternatives.isPending);
   const options = alternatives.data ?? [];
   const bookingDay = boliviaCivilDate(new Date(booking.startsAt));
   const currentWhen = `${bookingDay === boliviaCivilDate(new Date()) ? "Hoy" : formatListDate(bookingDay)} · ${formatStartTime(booking.startsAt)}`;
@@ -162,7 +171,7 @@ export function RescheduleScreen({
         onBack={() => navigation.goBack()}
         title="Reprogramar clase"
       />
-      <ScrollView contentContainerStyle={styles.content}>
+      <FadeScrollView contentContainerStyle={styles.content}>
         {/* 06T: the booking on a 300 pt column, today's other classes beside it. */}
         <TabletColumns
           left={
@@ -196,7 +205,9 @@ export function RescheduleScreen({
               ) : failed ? (
                 <QueryFailure
                   label="No pudimos cargar las clases del día."
-                  onRetry={() => void alternatives.refetch()}
+                  onRetry={() =>
+                    void (branchesFailed ? branches.refetch() : alternatives.refetch())
+                  }
                 />
               ) : options.length === 0 ? (
                 <StateScreen
@@ -250,7 +261,7 @@ export function RescheduleScreen({
             </View>
           ) : null}
         </TabletColumn>
-      </ScrollView>
+      </FadeScrollView>
     </Screen>
   );
 }
@@ -264,7 +275,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: spacing.smLg,
     minHeight: 48,
-    paddingHorizontal: spacing.md,
     paddingVertical: spacing.smLg,
   },
   replaced: { marginTop: spacing.xs },

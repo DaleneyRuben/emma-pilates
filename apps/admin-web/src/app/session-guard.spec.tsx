@@ -97,7 +97,9 @@ describe("admin session guard", () => {
       within(menu).getByRole("button", { name: "Cerrar sesión" }),
     );
     await user.click(
-      within(menu).getByRole("button", { name: "Cerrar sesión" }),
+      within(
+        await screen.findByRole("alertdialog", { name: "¿Cerrar sesión?" }),
+      ).getByRole("button", { name: "Cerrar sesión" }),
     );
     await heading("Inicia sesión");
 

@@ -15,7 +15,6 @@ import {
   LineIcon,
   QueryFailure,
   radii,
-  rosa,
   shadows,
   spacing,
   StatePill,
@@ -69,31 +68,42 @@ const newClientLabel = "Crear clienta nueva";
 
 // The Buscar clienta redesign (option A, 2026-11-21): under the results «Crear
 // clienta nueva» is an outlined button with a plus, not another white row.
-export function NewClientLink({ onPress }: { onPress: () => void }) {
+// At rest Hoy draws it small (E-S01, E-S01T): 44 high in `boton-chico`.
+export function NewClientLink({
+  onPress,
+  small = false,
+}: {
+  onPress: () => void;
+  small?: boolean;
+}) {
   return (
     <Pressable
       accessibilityLabel={newClientLabel}
       accessibilityRole="button"
       onPress={onPress}
-      style={({ pressed }) => [styles.newClient, pressed && styles.pressed]}
+      style={({ pressed }) => [
+        styles.newClient,
+        small && styles.newClientSmall,
+        pressed && styles.pressed,
+      ]}
       testID="client-search-new-client"
     >
-      <PlusIcon />
-      <Text variant="boton">{newClientLabel}</Text>
+      <PlusIcon size={small ? 18 : 20} />
+      <Text variant={small ? "boton-chico" : "boton"}>{newClientLabel}</Text>
     </Pressable>
   );
 }
 
-function PlusIcon() {
+function PlusIcon({ size = 20 }: { size?: number }) {
   return (
-    <LineIcon color={colors.text} size={20} strokeWidth={1.7}>
+    <LineIcon color={colors.text} size={size} strokeWidth={1.7}>
       <Path d="M12 5v14M5 12h14" />
     </LineIcon>
   );
 }
 
 /**
- * Before a search (option A): one white card with «Nueva clienta» and
+ * Before a search (option A): one block of rows with «Nueva clienta» and
  * «Facturas por subir», each behind a 50 disc. No hint asks for two letters;
  * the results simply appear from the second one.
  */
@@ -123,7 +133,7 @@ export function ClientSearchShortcuts({
         <Text style={styles.shortcutBody} variant="titulo-fila">
           Nueva clienta
         </Text>
-        <Chevron size={16} strokeWidth={1.5} tone="muted" />
+        <Chevron flush size={16} strokeWidth={1.5} tone="muted" />
       </Pressable>
       {onInvoices === undefined ? null : (
         <>
@@ -149,7 +159,7 @@ export function ClientSearchShortcuts({
                 {String(invoiceCount)}
               </StatePill>
             ) : null}
-            <Chevron size={16} strokeWidth={1.5} tone="muted" />
+            <Chevron flush size={16} strokeWidth={1.5} tone="muted" />
           </Pressable>
         </>
       )}
@@ -270,7 +280,10 @@ export function ClientSearchResults({
               testID={`client-result-${client.id}`}
               trailing={
                 client.accountStatus === "pending" ? (
-                  <ExceptionPill>Pendiente</ExceptionPill>
+                  <ExceptionPill style={styles.tag}>Pendiente</ExceptionPill>
+                ) : client.pausedUntil ? (
+                  // E-C20c: whichever pause it is.
+                  <ExceptionPill style={styles.tag}>En pausa</ExceptionPill>
                 ) : undefined
               }
             />
@@ -305,7 +318,7 @@ const styles = StyleSheet.create({
     ...shadows.card,
     alignItems: "center",
     backgroundColor: colors.card,
-    borderColor: colors.border,
+    borderColor: colors.fieldBorder,
     borderRadius: radii.cell,
     borderWidth: 1,
     flexDirection: "row",
@@ -313,12 +326,11 @@ const styles = StyleSheet.create({
     minHeight: 52,
     paddingHorizontal: spacing.md + 1,
   },
-  fieldActive: { borderColor: colors.primary, borderWidth: 2, paddingHorizontal: spacing.md },
+  fieldActive: { borderColor: colors.fieldBorder, borderWidth: 2, paddingHorizontal: spacing.md },
   hint: { textAlign: "center" },
   hintCard: {
     ...surfaces.card,
     alignItems: "center",
-    paddingHorizontal: spacing.xlSm,
     paddingVertical: spacing.xlSm,
   },
   input: { flex: 1, minHeight: 50 },
@@ -329,10 +341,12 @@ const styles = StyleSheet.create({
     paddingTop: spacing.xs,
   },
   count: { alignSelf: "center" },
+  // E-C02, E-C20c: at the middle of the row.
+  tag: { alignSelf: "center" },
   // Kit `icoDisc` (audit E16): rosa 100, no outline.
   disc: {
     alignItems: "center",
-    backgroundColor: rosa[100],
+    backgroundColor: colors.secondaryTint,
     borderRadius: 20,
     height: 40,
     justifyContent: "center",
@@ -342,7 +356,7 @@ const styles = StyleSheet.create({
   newClient: {
     alignItems: "center",
     backgroundColor: colors.card,
-    borderColor: colors.primary,
+    borderColor: colors.fieldBorder,
     borderRadius: radii.button,
     borderWidth: 1.5,
     flexDirection: "row",
@@ -351,6 +365,7 @@ const styles = StyleSheet.create({
     minHeight: 52,
     paddingHorizontal: spacing.lg,
   },
+  newClientSmall: { minHeight: 44 },
   pressed: { opacity: 0.7 },
   // The list reaches the screen's sides so the cards' shadows show.
   scroll: { marginHorizontal: -spacing.lg },
@@ -359,7 +374,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: spacing.md,
     minHeight: 64,
-    paddingHorizontal: spacing.lg,
     paddingVertical: spacing.smLg,
   },
   shortcutBody: { flex: 1, gap: spacing.xxs },

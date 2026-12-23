@@ -46,15 +46,16 @@ const openEdit = async (headline: string) => {
   await rendered.user.click(
     await screen.findByRole("button", { name: headline }),
   );
-  const panel = await screen.findByRole("dialog", { name: "Editar promoción" });
+  const panel = await screen.findByRole("region", { name: "Editar promoción" });
   return { ...rendered, panel };
 };
 
+// The buttons with words, by their name.
 const buttonNames = (panel: HTMLElement) =>
   within(panel)
     .getAllByRole("button")
-    .map((button) => button.textContent?.trim() ?? "")
-    .filter((name) => name !== "");
+    .filter((button) => button.textContent !== "")
+    .map((button) => button.getAttribute("aria-label") ?? button.textContent);
 
 describe("AW18 Editar promoción (follow-up 39)", () => {
   useMockServer();
@@ -209,9 +210,10 @@ describe("AW18 Editar promoción (follow-up 39)", () => {
       "Publicar",
       "Eliminar promoción",
     ]);
-    expect(
-      within(panel).getByRole("button", { name: "Publicar" }),
-    ).toBeDisabled();
+    await user.click(within(panel).getByRole("button", { name: "Publicar" }));
+    expect(within(panel).getByRole("alert")).toHaveTextContent(
+      "Sube una imagen antes de publicar.",
+    );
 
     await user.click(
       within(panel).getByRole("button", { name: "Guardar borrador" }),
@@ -326,7 +328,7 @@ describe("AW18 Editar promoción (follow-up 39)", () => {
     );
   });
 
-  it("offers Guardar borrador and Publicar on a draft, Publicar only once it has an image", async () => {
+  it("offers Guardar borrador and Publicar on a draft, which publishes only once it has an image", async () => {
     const { panel, user } = await openEdit(horario.headline);
     expect(buttonNames(panel)).toEqual([
       "Sube una imagen",
@@ -334,9 +336,10 @@ describe("AW18 Editar promoción (follow-up 39)", () => {
       "Publicar",
       "Eliminar promoción",
     ]);
-    expect(
-      within(panel).getByRole("button", { name: "Publicar" }),
-    ).toBeDisabled();
+    await user.click(within(panel).getByRole("button", { name: "Publicar" }));
+    expect(within(panel).getByRole("alert")).toHaveTextContent(
+      "Sube una imagen antes de publicar.",
+    );
     expect(
       within(panel).queryByText(
         /Se está mostrando ahora|Hoy está fuera del rango:/,
@@ -347,7 +350,7 @@ describe("AW18 Editar promoción (follow-up 39)", () => {
     await user.click(
       screen.getByRole("button", { name: draftWithImage.headline }),
     );
-    const other = await screen.findByRole("dialog", {
+    const other = await screen.findByRole("region", {
       name: "Editar promoción",
     });
     expect(

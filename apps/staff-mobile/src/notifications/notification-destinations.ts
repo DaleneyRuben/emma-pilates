@@ -15,7 +15,10 @@ export type StaffNotificationRoute =
   | readonly ["AgendaTab", { screen: "Agenda" }]
   | readonly ["AgendaTab", { screen: "Roster"; params: { sessionId: string }; initial: false }]
   | readonly ["AvailabilityTab", { screen: "Availability" }]
-  | readonly ["ClientsTab", { screen: "ClientOverview"; params: { clientId: string } }]
+  | readonly [
+      "ClientsTab",
+      { screen: "ClientOverview"; params: { clientId: string }; initial: false },
+    ]
   | readonly ["PaymentsTab", { screen: "PendingPayments" | "Salaries"; initial: false }]
   | readonly [
       "PaymentsTab",
@@ -113,8 +116,16 @@ export function staffNotificationDestination(
       ];
     }
   }
-  if (role === "assistant" && destinationType === "client" && destinationId !== null) {
-    return ["ClientsTab", { screen: "ClientOverview", params: { clientId: destinationId } }];
+  // Follow-up 347 (E-F33): the Administrator hears of a health pause the Coordinator gave.
+  if (
+    (role === "assistant" || role === "administrator") &&
+    destinationType === "client" &&
+    destinationId !== null
+  ) {
+    return [
+      "ClientsTab",
+      { screen: "ClientOverview", params: { clientId: destinationId }, initial: false },
+    ];
   }
   if (role === "administrator" && destinationType === "freeze") {
     return destinationId === null

@@ -26,7 +26,7 @@ import { compactCard } from "../../test/compact-card";
 import { renderAdmin } from "../../test/render-admin";
 import { signedInHandlers } from "../../test/session-handlers";
 import { useNarrowViewport } from "../../test/viewport";
-import { expectBrandedLoading } from "../../test/branded-loading";
+import { expectLoadingArea } from "../../test/loading-area";
 
 const reads: URLSearchParams[] = [];
 const staffReads: URLSearchParams[] = [];
@@ -69,22 +69,15 @@ describe("AW25 Evaluaciones nutricionales on a desktop browser", () => {
     const { user } = renderAdmin(september21);
     await heading();
 
-    expectBrandedLoading("Cargando evaluaciones…");
-    const row = (await screen.findByRole("cell", { name: /Andrea Céspedes/ }))
-      .parentElement as HTMLElement;
-    expect(within(row).getByText("Primera evaluación")).toBeInTheDocument();
+    expectLoadingArea("Cargando evaluaciones…");
+    const row = await screen.findByRole("row", { name: /Andrea Céspedes/ });
     expect(
-      within(row).getByRole("cell", { name: "Verónica Zambrana" }),
-    ).toHaveAttribute("data-label", "Nutricionista");
-    expect(
-      within(row).getByRole("cell", { name: "lun 21 sept · 09:00" }),
-    ).toHaveAttribute("data-label", "Fecha y hora");
-    const followUp = screen.getByRole("cell", { name: /Daniela Rojas Peña/ })
-      .parentElement as HTMLElement;
-    expect(within(followUp).getByText("Seguimiento")).toBeInTheDocument();
-    expect(
-      within(followUp).getByRole("cell", { name: "jue 24 sept · 16:30" }),
-    ).toBeInTheDocument();
+      within(row).getByText("Primera evaluación · Verónica Zambrana"),
+    ).toBeVisible();
+    expect(within(row).getByText("lun 21 sept · 09:00")).toBeVisible();
+    const followUp = screen.getByRole("row", { name: /Daniela Rojas Peña/ });
+    expect(within(followUp).getByText(/^Seguimiento · /)).toBeVisible();
+    expect(within(followUp).getByText("jue 24 sept · 16:30")).toBeVisible();
     expect(
       screen.getByText("Sucursal Centro · 2 evaluaciones agendadas"),
     ).toBeVisible();
@@ -190,22 +183,18 @@ describe("AW25 Evaluaciones nutricionales on a desktop browser", () => {
     );
     renderAdmin(`${september21}&nutritionistStaffMemberId=${lorena.id}`);
 
-    const table = await screen.findByRole("table");
     expect(
-      await within(table).findByText("Sin evaluaciones en este rango."),
+      await screen.findByText("Sin evaluaciones en este rango."),
     ).toBeInTheDocument();
     expect(
-      within(table).getByText(
+      screen.getByText(
         "Prueba con otra semana o quita el filtro de nutricionista.",
       ),
     ).toBeInTheDocument();
+    expect(screen.queryByRole("table")).not.toBeInTheDocument();
     expect(
-      within(table).getByRole("columnheader", { name: "Nutricionista" }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText("Sucursal Centro · ninguna evaluación agendada"),
+      await screen.findByText("Sucursal Centro · ninguna evaluación agendada"),
     ).toBeVisible();
-    expect(screen.getByText("Sin resultados")).toBeVisible();
   });
 
   it("follows the Branch selector and never shows another Branch's Evaluations", async () => {

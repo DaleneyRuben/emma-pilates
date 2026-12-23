@@ -77,13 +77,11 @@ describe("Nutritionist agenda and availability", () => {
     await waitFor(() => {
       expect(screen.getByText("No tienes evaluaciones")).toBeOnTheScreen();
     });
-    // Board E-N04: the empty block sits in the kit's white tarjeta.
+    // Board E-N04: the empty block stands around its button, with no lines (344u).
     expect(screen.getByTestId("state-screen-illustration")).toHaveStyle({ height: 148 });
-    expect(screen.getByText("No tienes evaluaciones").parent?.parent).toHaveStyle({
-      backgroundColor: "#FFFBFB",
-      borderColor: "#F9E7DF",
-      borderRadius: 20,
-    });
+    const empty = screen.getByText("No tienes evaluaciones").parent?.parent;
+    expect(empty).toHaveStyle({ backgroundColor: "transparent", paddingTop: 6 });
+    expect(empty).not.toHaveStyle({ borderTopWidth: 1 });
     // E-N04: the title alone, no note.
     expect(screen.queryByText(/Revisa tu disponibilidad/)).toBeNull();
     await fireEvent.press(screen.getByRole("button", { name: "Ver mi disponibilidad" }));
@@ -122,6 +120,11 @@ describe("Nutritionist agenda and availability", () => {
     await waitFor(() => {
       expect(screen.getByText("Horarios semanales · 3 horarios")).toBeOnTheScreen();
     });
+    // E-N05: in small capitals inside the block, 10 over its line.
+    expect(screen.getByText("Horarios semanales · 3 horarios")).toHaveStyle({
+      paddingBottom: 10,
+      textTransform: "uppercase",
+    });
     const cards = screen.getAllByRole("button", { name: /^Editar horario/ });
     expect(cards.map((card) => card.props.accessibilityLabel)).toEqual([
       "Editar horario Lunes, 9:00 – 13:00",
@@ -151,13 +154,10 @@ describe("Nutritionist agenda and availability", () => {
 
     await waitFor(() => {
       expect(screen.getByText("Aún no publicaste horarios")).toBeOnTheScreen();
-      // Board E-N06: the empty block sits in the kit's white tarjeta.
-      expect(screen.getByText("Aún no publicaste horarios").parent?.parent).toHaveStyle({
-        backgroundColor: "#FFFBFB",
-        borderColor: "#F9E7DF",
-        borderRadius: 20,
-      });
     });
+    // E-N06 (344u): with its full-width buttons the block has no lines.
+    expect(screen.getByTestId("availability-empty")).toHaveStyle({ paddingTop: 6 });
+    expect(screen.getByTestId("availability-empty")).not.toHaveStyle({ borderTopWidth: 1 });
     // E-N06: the title alone, no note.
     expect(screen.queryByText(/Publica un rango/)).toBeNull();
   });

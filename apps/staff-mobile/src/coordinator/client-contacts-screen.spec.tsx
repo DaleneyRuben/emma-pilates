@@ -96,6 +96,11 @@ describe("the Coordinator's contacts on the ficha", () => {
     });
 
     expect(screen.getByText("Sin teléfono: háblale en el estudio.")).toBeOnTheScreen();
+    // 344u (E-C14a): one line between the note and «Contactos».
+    expect(screen.getByTestId("client-contacts-card")).toHaveStyle({
+      borderTopWidth: 0,
+      marginTop: -10,
+    });
     expect(screen.queryByRole("button", { name: "WhatsApp" })).toBeNull();
     expect(await screen.findByText("Todavía no hay contactos anotados.")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Anotar contacto" })).toBeOnTheScreen();

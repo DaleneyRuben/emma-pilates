@@ -77,7 +77,7 @@ describe("Inicio and Mi plan plan cards", () => {
     await fireEvent.press(card.getByRole("button", { name: "Mi plan" }));
     await waitFor(() => expect(screen.getByRole("header", { name: "Mi plan" })).toBeOnTheScreen());
 
-    expect(screen.getByText("Tu plan siguiente empieza el mar 17 nov.")).toBeOnTheScreen();
+    expect(screen.getByText("Tu próximo plan empieza el mar 17 nov.")).toBeOnTheScreen();
     // C12k3: the same line in Mi plan leads with the info glyph, never a check.
     const guestLine = within(screen.getByTestId("subscription-guest-pass"));
     expect(guestLine.getByTestId("glyph-info", { includeHiddenElements: true })).toBeTruthy();

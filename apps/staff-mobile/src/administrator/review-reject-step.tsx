@@ -67,7 +67,7 @@ export function ReviewRejectStep({
           name={payment.clientName}
         />
       </RowCard>
-      <View style={styles.card}>
+      <View style={styles.card} testID="review-reject-options">
         <Text variant="compacto-600">Motivo del rechazo</Text>
         <View
           accessibilityLabel="Motivo del rechazo"
@@ -113,7 +113,7 @@ export function ReviewRejectStep({
 }
 
 const styles = StyleSheet.create({
-  card: { ...surfaces.card, gap: spacing.smLg, padding: spacing.mdLg },
+  card: { ...surfaces.controls, gap: spacing.smLg },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
   // E-D05: the message box, 112 high; 2 pt rosa profundo once it holds a message.
   message: {

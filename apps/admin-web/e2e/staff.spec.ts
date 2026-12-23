@@ -15,26 +15,26 @@ test("invites a Nutritionist and deactivates an Assistant", async ({
   await signIn(page, "/estudio/personal");
   await expect(page.getByRole("cell", { name: /Camila Rojas/ })).toBeVisible();
   expect(page.viewportSize()).toEqual({ width: 1440, height: 900 });
-  const roleFilter = page.getByLabel("Rol");
-  await expect(roleFilter.locator("option")).toHaveText([
-    "Todos",
-    "Instructora",
-    "Asistente",
-    "Administradora",
-    "Nutricionista",
-    "Coordinadora",
+  const roleFilter = page.getByRole("group", { name: "Rol" });
+  await expect(roleFilter.getByRole("button")).toHaveText([
+    "Todos los roles",
+    "Instructoras",
+    "Asistentes",
+    "Nutricionistas",
+    "Coordinadoras",
+    "Administradoras",
   ]);
   await expect(
-    page.getByRole("row", { name: /Emma Vargas/ }).getByText("Instructora"),
+    page.getByRole("row", { name: /Emma Vargas/ }).getByText(/^Instructora · /),
   ).toBeVisible();
   await expect(
     page
       .getByRole("row", { name: /Paola Mendoza/ })
-      .getByText("Administradora"),
+      .getByText("Administradora · Todas"),
   ).toBeVisible();
 
   await page.getByRole("button", { name: "Nuevo miembro" }).click();
-  const panel = page.getByRole("dialog", { name: "Nuevo miembro" });
+  const panel = page.getByRole("region", { name: "Nuevo miembro" });
   await expect(
     panel.getByText(
       "Le enviaremos un enlace de activación a este correo. Vence en 7 días.",
@@ -69,11 +69,11 @@ test("invites a Nutritionist and deactivates an Assistant", async ({
   ).toBeVisible();
   await expect(panel).toHaveCount(0);
   const valentina = page.getByRole("row", { name: /Valentina Soria/ });
-  await expect(valentina.getByText("Nutricionista")).toBeVisible();
-  await expect(valentina.getByText("Pendiente")).toBeVisible();
+  await expect(valentina.getByText("Nutricionista · Centro")).toBeVisible();
+  await expect(valentina.getByText("Pendiente de activación")).toBeVisible();
 
   await page.getByRole("button", { name: "Valentina Soria" }).click();
-  const pending = page.getByRole("dialog", { name: "Editar miembro" });
+  const pending = page.getByRole("region", { name: "Editar miembro" });
   await expect(pending.getByText("Pendiente de activación")).toBeVisible();
   await expect(pending.getByText("valentina@emmapilates.bo")).toBeVisible();
   await expect(
@@ -95,7 +95,7 @@ test("invites a Nutritionist and deactivates an Assistant", async ({
 
   // FIX-038: the Administrator gives an active member a phone.
   await page.getByRole("button", { name: "Camila Rojas" }).click();
-  const contact = page.getByRole("dialog", { name: "Editar miembro" });
+  const contact = page.getByRole("region", { name: "Editar miembro" });
   await contact.getByLabel("Celular", { exact: true }).fill("7000 0001");
   await contact
     .getByRole("button", { name: "Guardar cambios", exact: true })
@@ -107,11 +107,11 @@ test("invites a Nutritionist and deactivates an Assistant", async ({
   await expect(
     page
       .getByRole("row", { name: /Camila Rojas/ })
-      .getByText("🇧🇴 +591 70000001"),
+      .getByText(/ · 🇧🇴 \+591 70000001$/),
   ).toBeVisible();
 
   await page.getByRole("button", { name: "Camila Rojas" }).click();
-  const camila = page.getByRole("dialog", { name: "Editar miembro" });
+  const camila = page.getByRole("region", { name: "Editar miembro" });
   await camila.getByRole("button", { name: "Desactivar cuenta" }).click();
   const confirm = page.getByRole("alertdialog", {
     name: "¿Desactivar a Camila Rojas?",

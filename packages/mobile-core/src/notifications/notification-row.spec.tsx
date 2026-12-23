@@ -1,5 +1,6 @@
 import type { NotificationDto } from "@pilates/api-contracts";
 import { fireEvent, render } from "@testing-library/react-native";
+import { StyleSheet } from "react-native";
 
 import { NotificationGroup } from "./notification-row";
 
@@ -38,10 +39,10 @@ describe("NotificationGroup", () => {
     );
 
     expect(screen.getByTestId("notification-group")).toHaveStyle({
-      backgroundColor: "#FFFBFB",
-      borderRadius: 20,
+      backgroundColor: "transparent",
+      borderRadius: 0,
     });
-    expect(screen.getByTestId("notification-divider")).toHaveStyle({ backgroundColor: "#F9E7DF" });
+    expect(screen.getByTestId("notification-divider")).toHaveStyle({ backgroundColor: "#DABDB8" });
   });
 
   it("shows the title and the message of each notice", async () => {
@@ -76,8 +77,12 @@ describe("NotificationGroup", () => {
       height: 40,
       width: 40,
     });
-    expect(screen.getByTestId("notification-glyph-card", hidden)).toHaveProp("stroke", "#FFFBFB");
-    expect(screen.getByTestId("notification-new-dot")).toHaveStyle({ backgroundColor: "#93615D" });
+    expect(screen.getByTestId("notification-glyph-money", hidden)).toHaveProp("stroke", "#FFFDFA");
+    // Android clips the row at its edge: the dot stays a hair inside, whole.
+    expect(screen.getByTestId("notification-new-dot")).toHaveStyle({
+      backgroundColor: "#93615D",
+      marginRight: StyleSheet.hairlineWidth,
+    });
   });
 
   // Audit CH-17 (C19, E-F06T): the read disc is rosa 100, visible on the white card.
@@ -86,10 +91,10 @@ describe("NotificationGroup", () => {
       <NotificationGroup items={[invoice]} now={now} onOpen={jest.fn()} />,
     );
 
-    expect(screen.getByTestId("notification-icon-n2")).toHaveStyle({ backgroundColor: "#F9E7DF" });
+    expect(screen.getByTestId("notification-icon-n2")).toHaveStyle({ backgroundColor: "#EFE1DD" });
     expect(screen.getByTestId("notification-glyph-document", hidden)).toHaveProp(
       "stroke",
-      "#93615D",
+      "#4A4A4A",
     );
     expect(screen.queryByTestId("notification-new-dot")).toBeNull();
   });

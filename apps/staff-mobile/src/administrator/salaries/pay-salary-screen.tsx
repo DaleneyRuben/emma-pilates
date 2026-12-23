@@ -23,7 +23,7 @@ import { StyleSheet, View } from "react-native";
 import { useStaffFetcher } from "../../staff-fetcher";
 import { bodyScroll, RowCard, SoftNote } from "../../ui/card-pieces";
 import { useIsTablet } from "../../ui/use-is-tablet";
-import { PaySalaryHero } from "./pay-salary-hero";
+import { PaySalaryChanges, PaySalaryHero } from "./pay-salary-hero";
 import { ChangeRow, LinkRow, ValueLinkRow } from "./pay-salary-rows";
 import type { SalariesParams } from "./salaries-screen";
 import { firstName, paidOnLabel, payEyebrow, salaryLinesRow } from "./salary-format";
@@ -148,15 +148,15 @@ function PayRow({ initialSide, row }: { initialSide?: PaySalarySide; row: StaffP
   const body = (
     <FootScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
       <PaySalaryHero amount={amount} onOpenQr={() => openSide("qr")} row={row} />
-      <RowCard>
+      <PaySalaryChanges>
         <LinkRow label="Cambiar monto" onPress={() => setSheet("amount")} />
         <ChangeRow
           label="Fecha del pago"
           onPress={() => setSheet("date")}
           value={paidOnLabel(paidOn, today)}
         />
-      </RowCard>
-      <RowCard>
+      </PaySalaryChanges>
+      <RowCard joined testID="pay-salary-details">
         {linesRow === null ? null : (
           <ValueLinkRow
             label={linesRow.label}

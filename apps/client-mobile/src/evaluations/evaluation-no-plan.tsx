@@ -4,7 +4,6 @@ import {
   Glyph,
   PrimaryButton,
   spacing,
-  surfaces,
   Text,
 } from "@pilates/mobile-core";
 import { StyleSheet, View } from "react-native";
@@ -14,11 +13,11 @@ const note = "Con el plan trimestral, la primera evaluación del trimestre es gr
 
 /**
  * C13b (follow-up 294 §2): with no Plan that covers an Evaluation she sees
- * the real times; this card stands in for the Plan's offer above them.
+ * the real times; this block stands in for the Plan's offer above them.
  */
 export function NoPlanNotice({ onPlans }: { onPlans: () => void }) {
   return (
-    <View style={styles.card} testID="evaluation-no-plan-notice">
+    <View style={styles.block} testID="evaluation-no-plan-notice">
       <View style={styles.row}>
         <Glyph color={colors.text} name="lock" size={20} strokeWidth={1.7} />
         <View style={styles.text}>
@@ -56,7 +55,8 @@ export function NoPlanSheet({
 }
 
 const styles = StyleSheet.create({
-  card: { ...surfaces.card, gap: spacing.smd, padding: spacing.lg },
-  row: { alignItems: "flex-start", flexDirection: "row", gap: spacing.smd },
+  // 344s: no lines or side padding, so the button is as wide as the card under it.
+  block: { gap: spacing.smLg },
+  row: { alignItems: "flex-start", flexDirection: "row", gap: spacing.smLg },
   text: { flex: 1, gap: spacing.xxs },
 });

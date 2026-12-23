@@ -41,14 +41,14 @@ describe("ClassHistoryList", () => {
   it("opens with the lead and the count since the oldest month on the hero", async () => {
     const screen = await render(<ClassHistoryList entries={history} lead="Has asistido a" />);
 
-    expect(screen.getByText("Has asistido a")).toHaveStyle({ color: "#FFFBFB", fontSize: 14 });
+    expect(screen.getByText("Has asistido a")).toHaveStyle({ color: "#6A4643", fontSize: 14 });
     expect(screen.getByText("3 clases desde agosto")).toHaveStyle({
-      color: "#FFFBFB",
-      fontFamily: "Lora_500Medium",
-      fontSize: 24,
+      color: "#6A4643",
+      fontFamily: "CrimsonPro_600SemiBold",
+      fontSize: 26,
     });
     expect(screen.getByTestId("class-history-summary")).toHaveStyle({
-      backgroundColor: "#93615D",
+      backgroundColor: "#DABDB8",
       borderRadius: 24,
       gap: 4,
       minHeight: 92,
@@ -96,15 +96,14 @@ describe("ClassHistoryList", () => {
     );
 
     const heading = screen.getByText("Agosto 2026");
-    expect(heading).toHaveStyle({ fontFamily: "WorkSans_700Bold", fontSize: 12 });
+    expect(heading).toHaveStyle({ fontFamily: "FiraSans_600SemiBold", fontSize: 14 });
     expect(heading.parent).toHaveStyle({
-      backgroundColor: "#F9F4F2",
-      borderColor: "#F9E7DF",
-      paddingHorizontal: 18,
+      backgroundColor: "#FAF7F2",
+      borderColor: "#DABDB8",
       paddingVertical: 14,
     });
     expect(screen.getByText("2 clases")).toHaveStyle({
-      fontFamily: "WorkSans_700Bold",
+      fontFamily: "FiraSans_600SemiBold",
       fontSize: 12,
     });
     jest.restoreAllMocks();
@@ -116,16 +115,16 @@ describe("ClassHistoryList", () => {
     const screen = await render(<ClassHistoryList entries={history} lead="Has asistido a" />);
 
     const heading = screen.getByRole("header", { name: "Agosto 2026" });
-    expect(heading).toHaveStyle({ fontFamily: "Lora_500Medium", fontSize: 18 });
+    expect(heading).toHaveStyle({ fontFamily: "CrimsonPro_600SemiBold", fontSize: 20 });
     expect(heading.parent).not.toHaveStyle({ backgroundColor: "#FEF6F2" });
     expect(screen.getByText("2 clases")).toHaveStyle({
-      fontFamily: "WorkSans_600SemiBold",
+      fontFamily: "FiraSans_500Medium",
       fontSize: 14,
     });
     expect(screen.getByText("1 clase")).toBeOnTheScreen();
     const cards = screen.getAllByTestId("class-history-card");
     expect(cards).toHaveLength(2);
-    expect(cards[1]).toHaveStyle({ backgroundColor: "#FFFBFB", borderRadius: 20 });
+    expect(cards[1]).toHaveStyle({ backgroundColor: "transparent", borderRadius: 0 });
     expect(within(cards[1]).queryByText("Agosto 2026")).toBeNull();
     expect(within(cards[1]).getAllByTestId("class-history-row")).toHaveLength(2);
   });
@@ -139,25 +138,27 @@ describe("ClassHistoryList", () => {
     expect(rows).toHaveLength(3);
     for (const row of rows) {
       expect(flat(row)).not.toHaveProperty("backgroundColor");
-      expect(flat(row)).toMatchObject({ gap: 10, paddingHorizontal: 12, paddingVertical: 10 });
+      expect(flat(row)).toMatchObject({ gap: 10, paddingVertical: 10 });
+      // 344u: it starts and ends with the lines.
+      expect(flat(row)).not.toHaveProperty("paddingHorizontal");
     }
     // The last row of a group has no rule under it.
-    expect(flat(rows[1])).toMatchObject({ borderBottomColor: "#F9E7DF", borderBottomWidth: 1 });
+    expect(flat(rows[1])).toMatchObject({ borderBottomColor: "#DABDB8", borderBottomWidth: 1 });
     expect(flat(rows[2])).not.toHaveProperty("borderBottomWidth");
 
     expect(screen.getAllByTestId("class-thumb")).toHaveLength(3);
     expect(screen.getByText("sáb 5 sept · 09:00")).toHaveStyle({
-      fontFamily: "Lora_500Medium",
-      fontSize: 18,
+      fontFamily: "CrimsonPro_600SemiBold",
+      fontSize: 20,
     });
     expect(screen.queryByText("05")).toBeNull();
     expect(screen.getByText("Mat Pilates")).toHaveStyle({
-      fontFamily: "WorkSans_600SemiBold",
+      fontFamily: "FiraSans_500Medium",
       fontSize: 14,
     });
     expect(screen.getByText("Daniela Ortiz · Urubó")).toHaveStyle({
-      color: "#93615D",
-      fontSize: 13,
+      color: "#4A4A4A",
+      fontSize: 14,
     });
   });
 
@@ -191,7 +192,7 @@ describe("ClassHistoryList", () => {
 
       expect(screen.getByText("2 clases desde octubre")).toBeOnTheScreen();
       expect(screen.getByText("Las faltas también descuentan una clase de tu plan.")).toHaveStyle({
-        fontSize: 13,
+        fontSize: 14,
         textAlign: "center",
       });
       expect(screen.getByText("1 clase · 1 falta")).toBeOnTheScreen();
@@ -199,12 +200,12 @@ describe("ClassHistoryList", () => {
       expect(rows).toHaveLength(3);
       const missed = within(rows[1]);
       expect(missed.getByText("No asististe")).toHaveStyle({
-        color: "#93615D",
-        fontFamily: "WorkSans_700Bold",
+        color: "#4A4A4A",
+        fontFamily: "FiraSans_600SemiBold",
         fontSize: 12,
       });
       expect(missed.getByTestId("class-history-absent")).toHaveStyle({
-        borderColor: "#CDA697",
+        borderColor: "#C8A09D",
         borderRadius: 999,
         borderWidth: 1.5,
       });

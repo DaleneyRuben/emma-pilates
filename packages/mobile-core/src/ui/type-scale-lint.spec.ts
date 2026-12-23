@@ -87,7 +87,7 @@ describe("the type scale lint rule", () => {
     const messages = lint(
       "src/booking/sample.tsx",
       [
-        "export const box = { backgroundColor: '#FFFBFB', marginTop: 4, textAlign: 'center' };",
+        "export const box = { backgroundColor: '#FFFDFA', marginTop: 4, textAlign: 'center' };",
         "export const icon = ({ color }: { color: string }) => color;",
       ].join("\n"),
     );

@@ -2,6 +2,7 @@ import { cleanup } from "@testing-library/react-native";
 import { formatListDate } from "@pilates/api-contracts";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
 
+import { freezeRange } from "../administrator/freeze-format";
 import { jsonResponse } from "../test-support";
 import { assistantRoutes, openLucia, overview, today } from "./assistant-fixtures";
 
@@ -29,16 +30,17 @@ describe("the plan card names the plan's Freeze", () => {
     clearMobileQueryCache();
   });
 
+  // E-C20b (follow-up 347): reception reads when she is back, whichever pause it is.
   it("names an approved Freeze that has not ended", async () => {
     const startsOn = civilIn(2);
     const endsOn = civilIn(4);
     const screen = await openLucia(withFreeze({ state: "approved", startsOn, endsOn }));
 
     // Staff pick E4 A: the Freeze on its own row.
+    expect(screen.getByText(`En pausa del ${freezeRange(startsOn, endsOn)}`)).toBeOnTheScreen();
     expect(
-      screen.getByText(`Congelado del ${formatListDate(startsOn)} al ${formatListDate(endsOn)}`),
+      screen.getByText(`Puede reservar desde el ${formatListDate(civilIn(5))}`),
     ).toBeOnTheScreen();
-    expect(screen.getByText("Aprobado")).toBeOnTheScreen();
   });
 
   it("names a Freeze still in review", async () => {
@@ -47,9 +49,7 @@ describe("the plan card names the plan's Freeze", () => {
     const screen = await openLucia(withFreeze({ state: "requested", startsOn, endsOn }));
 
     expect(
-      screen.getByText(
-        `Pidió congelar del ${formatListDate(startsOn)} al ${formatListDate(endsOn)}`,
-      ),
+      screen.getByText(`Pidió pausar del ${formatListDate(startsOn)} al ${formatListDate(endsOn)}`),
     ).toBeOnTheScreen();
     expect(screen.getByText("Por revisar")).toBeOnTheScreen();
   });
@@ -61,7 +61,7 @@ describe("the plan card names the plan's Freeze", () => {
       { state: "withdrawn", startsOn: civilIn(2), endsOn: civilIn(4) },
     ]) {
       const screen = await openLucia(withFreeze(freeze));
-      expect(screen.queryByText(/^Congelado del|^Pidió congelar/)).toBeNull();
+      expect(screen.queryByText(/^En pausa del|^Pidió pausar/)).toBeNull();
       await cleanup();
       clearMobileQueryCache();
     }

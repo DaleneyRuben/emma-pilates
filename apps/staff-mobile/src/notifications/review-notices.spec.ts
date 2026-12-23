@@ -1,5 +1,6 @@
 import type { NotificationDto } from "@pilates/api-contracts";
 
+import { notificationIcon } from "./notification-groups";
 import { feedbackLine, reviewLine, splitStaffNotices } from "./review-notices";
 
 const now = new Date("2026-11-26T17:00:00.000Z");
@@ -41,7 +42,7 @@ const freeze = (outcome: "pending" | "approved"): NotificationDto =>
     ...base,
     id: `freeze-${outcome}`,
     type: "freeze_requested",
-    title: "Congelamiento por revisar",
+    title: "Pausa por revisar",
     destinationType: "freeze",
     destinationId: "freeze-1",
     review: {
@@ -74,15 +75,42 @@ describe("the Administrator's review and feedback notices", () => {
     expect(split.rest.map((item) => item.id)).toEqual(["x", "old"]);
   });
 
+  // Follow-up 347 (E-F33): what the Coordinator did waits until it is read.
+  it("puts an unread health pause first and a read one below", () => {
+    const pause = (id: string, readAt: string | null) =>
+      ({
+        ...base,
+        id,
+        readAt,
+        type: "client_plan_pause",
+        title: "Plan en pausa",
+        message: "Ana puso en pausa el plan de Andrea hasta el 20 dic.",
+      }) as NotificationDto;
+    const split = splitStaffNotices([
+      payment("b", "pending"),
+      pause("new", null),
+      pause("old", "2026-11-26T16:50:00.000Z"),
+    ]);
+
+    expect(split.pending.map((item) => item.id)).toEqual(["new", "b"]);
+    expect(split.decided.map((item) => item.id)).toEqual(["old"]);
+    expect(split.rest).toEqual([]);
+    expect(reviewLine(pause("new", null), now)).toEqual({
+      title: "Plan en pausa",
+      detail: "Ana puso en pausa el plan de Andrea hasta el 20 dic.",
+    });
+    expect(notificationIcon("client_plan_pause")).toBe("circlePause");
+  });
+
   it("says whose receipt waits, for which plan and how much", () => {
     expect(reviewLine(payment("b", "pending"), now)).toEqual({
       title: "Ana Pérez · Trimestral 36 clases · Bs 1.862",
       detail: "Comprobante por confirmar",
     });
-    // E-F07: «Congelamiento · 14 al 20 dic», no weekdays.
+    // E-F07: «Pausa · 14 al 20 dic», no weekdays.
     expect(reviewLine(freeze("pending"), now)).toEqual({
       title: "Lucía Fernández · Trimestral 36 clases",
-      detail: "Congelamiento · 23 al 29 nov",
+      detail: "Pausa · 23 al 29 nov",
     });
   });
 
@@ -103,23 +131,31 @@ describe("the Administrator's review and feedback notices", () => {
       ).title,
     ).toBe("Pago de Ana Pérez rechazado por Ana · hace 10 minutos");
     expect(reviewLine(freeze("approved"), now)).toEqual({
-      title: "Congelamiento de Lucía Fernández aprobado por Ana · hace 2 días",
+      title: "Pausa de Lucía Fernández aprobada por Ana · hace 2 días",
       detail: "Del lun 23 al dom 29 nov",
     });
+  });
+
+  it("says a refused Freeze was «rechazada»", () => {
+    const decided = freeze("approved");
+    const review = { ...decided.review!, outcome: "rejected" as const };
+    expect(reviewLine({ ...decided, review }, now).title).toBe(
+      "Pausa de Lucía Fernández rechazada por Ana · hace 2 días",
+    );
   });
 
   it("says a withdrawn Freeze was withdrawn, by nobody (E-F07a)", () => {
     const withdrawn = freeze("approved");
     const review = { ...withdrawn.review!, outcome: "withdrawn" as const, decidedByName: null };
     expect(reviewLine({ ...withdrawn, review }, now).title).toBe(
-      "Congelamiento de Lucía Fernández retirado · hace 2 días",
+      "Pausa de Lucía Fernández retirada · hace 2 días",
     );
   });
 
   it("shows the freeze range across months without weekdays", () => {
     const pending = freeze("pending");
     const review = { ...pending.review!, startsOn: "2026-11-30", endsOn: "2026-12-05" };
-    expect(reviewLine({ ...pending, review }, now).detail).toBe("Congelamiento · 30 nov al 5 dic");
+    expect(reviewLine({ ...pending, review }, now).detail).toBe("Pausa · 30 nov al 5 dic");
   });
 
   // E-F07: the three round 2 reviews sit on top of «Por revisar». Their

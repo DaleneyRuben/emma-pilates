@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from "rea
 import { Chevron } from "./chevron";
 import { Glyph, type GlyphName } from "./glyph";
 import { Text } from "./text";
-import { colors, rosa, spacing, surfaces } from "./tokens";
+import { colors, spacing, surfaces } from "./tokens";
 
 export type IconRowProps = {
   /** A quiet chevron at the end, for a row that opens something. */
@@ -57,7 +57,7 @@ export function IconRow({
           {value}
         </Text>
       )}
-      {chevron && !error ? <Chevron size={16} strokeWidth={1.5} tone="muted" /> : null}
+      {chevron && !error ? <Chevron flush size={16} strokeWidth={1.5} tone="muted" /> : null}
     </>
   );
   if (onPress === undefined) {
@@ -108,15 +108,14 @@ export function IconRowGroup({
 const styles = StyleSheet.create({
   disc: {
     alignItems: "center",
-    backgroundColor: rosa[100],
+    backgroundColor: colors.secondaryTint,
     borderRadius: 20,
     height: 40,
     justifyContent: "center",
     width: 40,
   },
   group: { ...surfaces.card, overflow: "hidden" },
-  // 16 side padding + 18 glyph + 12 gap.
-  hairline: { backgroundColor: colors.hairline, height: 1, marginLeft: 46 },
+  hairline: { backgroundColor: colors.hairline, height: 1 },
   // The label keeps its width; a long value wraps under itself instead.
   label: { flexGrow: 1, flexShrink: 0 },
   // Without a value the label is the row's note: it wraps instead of running off.
@@ -127,7 +126,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: spacing.md,
     minHeight: 56,
-    paddingHorizontal: spacing.lg,
     paddingVertical: spacing.sm,
   },
   value: { flexShrink: 1, textAlign: "right" },

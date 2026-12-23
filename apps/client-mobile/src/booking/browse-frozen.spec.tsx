@@ -10,6 +10,7 @@ import { formatTitleDate } from "@pilates/api-contracts";
 
 import App from "../../App";
 import { createClientRuntime, jsonResponse, routeFetcher } from "../test-support";
+import { dayMonth } from "../subscription/freeze-window";
 
 jest.setTimeout(20_000);
 
@@ -55,7 +56,7 @@ const sessionOn = (id: string, day: string) => ({
   classesLeftThisWeek: null,
 });
 
-async function openBrowse() {
+async function openBrowse(freeze = subscription.freeze) {
   const routes: Record<string, () => Response> = {
     "/api/v1/clients/current": () =>
       jsonResponse({
@@ -65,7 +66,7 @@ async function openBrowse() {
         phone: "+59170000000",
         referralCode: "REF-CARLA",
       }),
-    "/api/v1/clients/current/subscription": () => jsonResponse(subscription),
+    "/api/v1/clients/current/subscription": () => jsonResponse({ ...subscription, freeze }),
     "/api/v1/branches": () =>
       jsonResponse([{ id: "branch-centro", name: "Centro", address: "Calle Ayacucho 245" }]),
     "/api/v1/class-types": () =>
@@ -93,7 +94,7 @@ describe("Client Reservar on a frozen day", () => {
     clearMobileQueryCache();
   });
 
-  // The 12 pt floor leaves no room for «congelado» on a phone chip, so the
+  // The 12 pt floor leaves no room for «en pausa» on a phone chip, so the
   // chip carries a lock and says it aloud; one line under the days names them.
   it("marks each frozen day on its chip, on Crema, never a Rubor fill", async () => {
     const screen = await openBrowse();
@@ -101,18 +102,18 @@ describe("Client Reservar on a frozen day", () => {
     for (const day of [frozenFrom, addCivilDays(today, 2), frozenTo]) {
       const chip = screen.getByTestId(`browse-day-${day}`);
       expect(within(chip).getByTestId("glyph-lock", hidden)).toBeTruthy();
-      expect(chip.props.accessibilityLabel).toMatch(/, congelado$/);
-      expect(chip).toHaveStyle({ backgroundColor: "#FFFBFB" });
+      expect(chip.props.accessibilityLabel).toMatch(/, en pausa$/);
+      expect(chip).toHaveStyle({ backgroundColor: "#FFFDFA" });
     }
     const after = screen.getByTestId(`browse-day-${backOn}`);
     expect(within(after).queryByTestId("glyph-lock", hidden)).toBeNull();
     const legend = screen.getByTestId("browse-frozen-legend");
-    expect(legend).toHaveTextContent(/^Plan congelado del /);
+    expect(legend).toHaveTextContent(/^Plan en pausa del /);
     // C03j: a full-width aviso strip with an 18 pt lock and compacto words.
     expect(legend).toHaveStyle({ borderRadius: 14, paddingHorizontal: 12, paddingVertical: 10 });
     expect(legend).not.toHaveStyle({ alignSelf: "flex-start" });
     expect(within(legend).getByTestId("glyph-lock", hidden)).toHaveProp("width", 18);
-    expect(within(legend).getByText(/^Plan congelado del /)).toHaveStyle({ fontSize: 14 });
+    expect(within(legend).getByText(/^Plan en pausa del /)).toHaveStyle({ fontSize: 14 });
   });
 
   it("explains the frozen day instead of its classes and offers the day she is back", async () => {
@@ -121,20 +122,16 @@ describe("Client Reservar on a frozen day", () => {
     await fireEvent.press(screen.getByTestId(`browse-day-${frozenFrom}`));
 
     const card = await screen.findByTestId("browse-frozen-day");
-    expect(within(card).getByText(`${dayName(frozenFrom)}: plan congelado`)).toBeOnTheScreen();
+    expect(within(card).getByText(`${dayName(frozenFrom)}: plan en pausa`)).toBeOnTheScreen();
     // Round 2 (C03g): «Del vie 27 al dom 29 nov. Tu plan vence el sáb 27 feb.»
     expect(within(card).getByText(/^Del .+\. Tu plan vence el .+\.$/)).toBeOnTheScreen();
-    expect(within(card).queryByText(/Pediste congelar/)).toBeNull();
+    expect(within(card).queryByText(/Pediste pausar/)).toBeNull();
     expect(screen.queryByTestId("session-card-s-1")).toBeNull();
-    // Audit CB-01 (C03g): a white disc with the snowflake opens the card, the
-    // title is the 24 pt serif, and only «Ver mi congelamiento» stays inside;
-    // the day she is back is the solid 600 button under the card.
-    expect(within(card).getByTestId("browse-frozen-disc")).toHaveStyle({
-      backgroundColor: "#FFFBFB",
-      height: 44,
-      width: 44,
-    });
-    expect(within(card).getByTestId("glyph-snowflake", hidden)).toBeOnTheScreen();
+    // 344p (C03g): no icon, the card starts with its serif title, and only
+    // «Ver mi pausa» stays inside; the day she is back is the solid
+    // button under the card.
+    expect(within(card).queryByTestId("browse-frozen-disc")).toBeNull();
+    expect(within(card).queryByTestId("glyph-circlePause", hidden)).toBeNull();
     expect(within(card).getByRole("header")).toHaveStyle({
       fontFamily: textVariants["titulo-seccion"].fontFamily,
       fontSize: textVariants["titulo-seccion"].fontSize,
@@ -152,11 +149,31 @@ describe("Client Reservar on a frozen day", () => {
     expect(await screen.findByTestId("session-card-s-4")).toBeOnTheScreen();
   });
 
-  it("opens Mi plan from «Ver mi congelamiento»", async () => {
+  // Owner, 2026-12-22 (C03g, C03p, C03w): once it started, only until when.
+  it("says only until when once the pause started", async () => {
+    const screen = await openBrowse({ ...subscription.freeze, startsOn: today });
+    await fireEvent.press(screen.getByTestId(`browse-day-${frozenFrom}`));
+
+    const until = dayMonth(frozenTo);
+    const card = await screen.findByTestId("browse-frozen-day");
+    expect(
+      within(card).getByText(
+        `Hasta el ${until}. Tu plan vence el ${dayMonth(subscription.subscription.endsOn)}.`,
+      ),
+    ).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId(`browse-day-${backOn}`));
+    expect(await screen.findByText(`Plan en pausa hasta el ${until}`)).toBeOnTheScreen();
+  });
+
+  it("opens Mi plan from «Ver mi pausa»", async () => {
     const screen = await openBrowse();
     await fireEvent.press(screen.getByTestId(`browse-day-${frozenTo}`));
 
-    await fireEvent.press(await screen.findByRole("button", { name: "Ver mi congelamiento" }));
+    // C03g, C03w: on the right with its arrow, as on Inicio.
+    const link = await screen.findByRole("button", { name: "Ver mi pausa" });
+    expect(link).toHaveStyle({ alignSelf: "flex-end", flexDirection: "row" });
+    expect(within(link).getByTestId("chevron", hidden)).toBeTruthy();
+    await fireEvent.press(link);
 
     expect(await screen.findByText("Mi plan")).toBeOnTheScreen();
   });

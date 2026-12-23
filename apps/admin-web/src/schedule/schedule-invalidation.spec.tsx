@@ -54,7 +54,7 @@ describe("Horario cache after a change", () => {
     await user.click(
       await screen.findByRole("button", { name: /Reformer Pilates, 09:00/ }),
     );
-    const panel = await screen.findByRole("dialog", { name: classPanelName });
+    const panel = await screen.findByRole("region", { name: classPanelName });
     await openPanelTab(user, panel, "Editar");
     await user.clear(within(panel).getByLabelText("Capacidad"));
     await user.type(within(panel).getByLabelText("Capacidad"), "8");

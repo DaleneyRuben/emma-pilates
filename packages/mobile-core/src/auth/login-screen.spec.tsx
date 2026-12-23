@@ -31,7 +31,7 @@ describe("LoginScreen", () => {
 
     expect(screen.getByTestId("login-before-submit")).toHaveStyle({ height: 2 });
     expect(screen.getByTestId("login-register")).toHaveStyle({
-      borderTopColor: "#F9E7DF",
+      borderTopColor: "#DABDB8",
       borderTopWidth: 1,
       paddingTop: 4,
     });
@@ -53,7 +53,7 @@ describe("LoginScreen", () => {
       const sheet = screen.getByTestId("login-sheet");
       expect(hero).toHaveStyle({ flexGrow: 1 });
       expect(hero).toContainElement(screen.getByRole("image", { name: "Emma Pilates Studio" }));
-      expect(sheet).toHaveStyle({ backgroundColor: "#FFFBFB", borderTopLeftRadius: 28 });
+      expect(sheet).toHaveStyle({ backgroundColor: "#FFFDFA", borderTopLeftRadius: 28 });
       expect(sheet).toContainElement(screen.getByTestId("login-submit"));
       expect(hero).not.toContainElement(screen.getByTestId("login-submit"));
       if (teamAccess) {
@@ -101,7 +101,7 @@ describe("LoginScreen", () => {
       }),
     ).toBeOnTheScreen();
     // C01e: on the white sheet the alert fills rosa 50.
-    expect(screen.getByTestId("form-alert")).toHaveStyle({ backgroundColor: "#FEF6F2" });
+    expect(screen.getByTestId("form-alert")).toHaveStyle({ backgroundColor: "#FFFDFA" });
   });
 
   it("uses the server retry time and disables Login when throttled", async () => {
@@ -119,7 +119,7 @@ describe("LoginScreen", () => {
     ).toBeOnTheScreen();
     expect(screen.getByText("Podrás intentarlo en 0:30.")).toBeOnTheScreen();
     // C01t: on the white sheet the wait keeps the 50 fill.
-    expect(screen.getByTestId("wait-notice")).toHaveStyle({ backgroundColor: "#FEF6F2" });
+    expect(screen.getByTestId("wait-notice")).toHaveStyle({ backgroundColor: "#FAF7F2" });
     expect(screen.getByRole("button", { name: "Iniciar sesión" })).toBeDisabled();
   });
 
@@ -180,11 +180,11 @@ describe("LoginScreen", () => {
     );
 
     const words = screen.getByText("Cerramos tu cuenta. Gracias por entrenar con nosotras.");
-    expect(words).toHaveStyle({ color: "#93615D", fontSize: 15 });
+    expect(words).toHaveStyle({ color: "#4A4A4A", fontSize: 15 });
     // C01n, C01c2: the soft aviso, a 200 rule and an 18 pt ink check.
     expect(screen.getByTestId("login-notice")).toHaveStyle({
-      backgroundColor: "#FEF6F2",
-      borderColor: "#E7CCBF",
+      backgroundColor: "#FAF7F2",
+      borderColor: "#DABDB8",
       borderRadius: 14,
       borderWidth: 1,
       gap: 10,
@@ -193,6 +193,6 @@ describe("LoginScreen", () => {
     });
     const check = screen.getByTestId("glyph-check", { includeHiddenElements: true });
     expect(check).toHaveProp("width", 18);
-    expect(check).toHaveProp("stroke", "#93615D");
+    expect(check).toHaveProp("stroke", "#4A4A4A");
   });
 });

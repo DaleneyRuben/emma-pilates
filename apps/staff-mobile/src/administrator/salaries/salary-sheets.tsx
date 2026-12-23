@@ -101,7 +101,7 @@ export function PaidOnSheet({
       tone="primary"
       visible={visible}
     >
-      <View style={styles.calendar}>
+      <View style={styles.calendar} testID="salary-calendar">
         <Calendar
           firstMonth={monthOf(today)}
           isOff={(candidate) => candidate > today}
@@ -134,6 +134,12 @@ const styles = StyleSheet.create({
     height: 88,
     paddingHorizontal: spacing.lgXl,
   },
-  calendar: { ...surfaces.card },
+  // E-D32g: the calendar is a closed card (344u).
+  calendar: {
+    ...surfaces.outlined,
+    paddingBottom: spacing.sm,
+    paddingHorizontal: spacing.smLg,
+    paddingTop: spacing.xs,
+  },
   input: { flex: 1, padding: 0 },
 });

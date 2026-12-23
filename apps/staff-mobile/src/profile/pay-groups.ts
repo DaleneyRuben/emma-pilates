@@ -1,6 +1,6 @@
 import { formatMoney } from "@pilates/api-contracts";
 import type { PayStatementLineDto } from "@pilates/api-contracts";
-import { colors, rosa } from "@pilates/mobile-core";
+import { colors } from "@pilates/mobile-core";
 
 type LineKind = PayStatementLineDto["kind"];
 
@@ -20,16 +20,17 @@ export type PayGroup = {
 
 // S29: the statement sums by concept in this order; E-M06b and E-M12 fill
 // each in its tone. E2 B names the Trainer's commission by what it pays for.
+// 1.7.0 (344j/344k #17): only Plomo, Rosa empolvado and Rosa profundo, as the boards draw them.
 const concepts: { kind: LineKind; label: string; fill: string }[] = [
-  { kind: "class", label: "Clases dictadas", fill: colors.medio },
-  { kind: "nobody_attended", label: "Nadie asistió", fill: rosa[200] },
-  { kind: "minimum_not_met", label: "Clases canceladas por pocas reservas", fill: rosa[300] },
+  { kind: "class", label: "Clases dictadas", fill: colors.text },
+  { kind: "nobody_attended", label: "Nadie asistió", fill: colors.medio },
+  { kind: "minimum_not_met", label: "Clases canceladas por pocas reservas", fill: colors.medio },
   { kind: "commission", label: "Comisiones de primer plan", fill: colors.primary },
-  { kind: "base", label: "Base", fill: rosa[200] },
+  { kind: "base", label: "Base", fill: colors.medio },
   { kind: "new_client", label: "Clientas nuevas", fill: colors.primary },
-  { kind: "bonus", label: "Bono", fill: rosa[400] },
+  { kind: "bonus", label: "Bono", fill: colors.primary },
   // Owner, 2026-11-28: the Nutritionist is paid per Evaluation she held.
-  { kind: "evaluation", label: "Evaluaciones", fill: colors.medio },
+  { kind: "evaluation", label: "Evaluaciones", fill: colors.text },
 ];
 
 // Owner, round 4 (E-M12): a class waiting for attendance or in review, and a
@@ -110,7 +111,7 @@ export function payGroups(lines: PayStatementLineDto[]): PayGroup[] {
     {
       key: "other" as const,
       label: "Otros",
-      fill: rosa[300],
+      fill: colors.medio,
       lines: shown.filter((line) => !known.has(line.kind)),
     },
   ];

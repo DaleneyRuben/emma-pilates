@@ -3,7 +3,6 @@ import {
   colors,
   Glyph,
   type GlyphName,
-  rosa,
   spacing,
   StatePill,
   type StatePillTone,
@@ -69,12 +68,12 @@ export function ProfileRow({
       ) : (
         <Text variant="pastilla">{value}</Text>
       )}
-      {chevron ? <Chevron size={16} strokeWidth={1.5} /> : null}
+      {chevron ? <Chevron flush size={16} strokeWidth={1.5} /> : null}
     </Pressable>
   );
 }
 
-/** A Perfil section's rows on one white card, split by 100 hairlines. */
+/** A Perfil section's rows between lines, split by hairlines. */
 export function ProfileRowCard({ children }: { children: ReactNode }) {
   const rows = Children.toArray(children).filter(isValidElement);
   return (
@@ -94,25 +93,24 @@ const styles = StyleSheet.create({
   // Redesign (kit `menu`): the icon on a 40 pt 100 disc.
   disc: {
     alignItems: "center",
-    backgroundColor: rosa[100],
+    backgroundColor: colors.secondaryTint,
     borderRadius: 20,
     height: 40,
     justifyContent: "center",
     width: 40,
   },
   endPill: { alignSelf: "center" },
-  // Audit CH-13 (C18): the hairline inset by the row's 12 pt sides.
-  hairline: { backgroundColor: colors.hairline, height: 1, marginHorizontal: spacing.md },
+  // C18 (344u): the hairline as wide as the lines.
+  hairline: { backgroundColor: colors.hairline, height: 1 },
   label: { flex: 1 },
   labels: { flex: 1, gap: 1 },
   pressed: { backgroundColor: colors.rowHover },
-  // Audit CH-13 (C18 fila): gap 10, padding 6/12, at least 48 pt.
+  // Audit CH-13 (C18 fila): gap 10, padding 6/0 (344u) added to 48 pt, 60 in all.
   row: {
     alignItems: "center",
     flexDirection: "row",
     gap: spacing.smLg,
-    minHeight: 48,
-    paddingHorizontal: spacing.md,
+    minHeight: 60,
     paddingVertical: spacing.smd,
   },
 });

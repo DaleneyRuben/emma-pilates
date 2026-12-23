@@ -98,10 +98,10 @@ describe("Client Mis reservas, palette B", () => {
     const screen = await openMyBookings([waitlisted, soon, later]);
 
     const hero = screen.getByTestId("bookings-next-class");
-    expect(hero).toHaveStyle({ backgroundColor: "#93615D" });
+    expect(hero).toHaveStyle({ backgroundColor: "#DABDB8" });
     // Redesign C05 (rule 21): the hour first, large, then the class.
-    expect(within(hero).getByText(/^\d\d:\d\d$/)).toHaveStyle({ color: "#FFFBFB", fontSize: 48 });
-    expect(within(hero).getByText("Mat Pilates")).toHaveStyle({ color: "#FFFBFB" });
+    expect(within(hero).getByText(/^\d\d:\d\d$/)).toHaveStyle({ color: "#6A4643", fontSize: 54 });
+    expect(within(hero).getByText("Mat Pilates")).toHaveStyle({ color: "#6A4643" });
     expect(within(hero).getByText("Urubó · Daniela Ortiz")).toBeOnTheScreen();
     // E23 (owner decision 6, C05; M12): until when the class returns to the plan.
     // Tester NEW-D: beside its clock the line wraps inside the card, never past its edge.
@@ -109,8 +109,10 @@ describe("Client Mis reservas, palette B", () => {
       flexShrink: 1,
     });
     expect(within(hero).queryByText(/gratis/)).toBeNull();
-    // The day is the card's white label (kit heroBig).
-    expect(within(hero).getByText(/^Próxima · /)).toHaveStyle({ color: "#93615D" });
+    // Owner decision 344n: the day is a plain cacao label, with no box.
+    const day = within(hero).getByText(/^Próxima · /);
+    expect(day).toHaveStyle({ color: "#6A4643", textTransform: "uppercase" });
+    expect(ancestorBackgrounds(day)[0]).toBe("#DABDB8");
     // A screen reader hears the eyebrow in sentence case, not spelled out.
     expect(within(hero).getByLabelText(/^Próxima · /)).toBeOnTheScreen();
     // Decision 6: only the next booking carries its link; the rest open their detail.
@@ -129,10 +131,13 @@ describe("Client Mis reservas, palette B", () => {
   it("draws the side stretch on the main card whatever the class", async () => {
     const screen = await openMyBookings([soon]);
 
-    expect(
-      screen.getByTestId("bookings-next-class-figure", { includeHiddenElements: true }),
-    ).toHaveProp("source", illustrations.sideWhite);
-    expect(screen.getByTestId("bookings-next-class")).toHaveStyle({ paddingBottom: 4 });
+    const figure = screen.getByTestId("bookings-next-class-figure", {
+      includeHiddenElements: true,
+    });
+    expect(figure).toHaveProp("source", illustrations.sideWhite);
+    // 344n: the drawing is cacao on the rose card.
+    expect(figure).toHaveStyle({ tintColor: "#6A4643", top: 14 });
+    expect(screen.getByTestId("bookings-next-class")).toHaveStyle({ paddingBottom: 8 }); // 344n: 8 under a card that ends in a link.
   });
 
   // Audit CD-15 (C05k): without an action link the card closes with 16 pt.
@@ -149,17 +154,21 @@ describe("Client Mis reservas, palette B", () => {
     const screen = await openMyBookings([waitlisted, soon]);
 
     const words = screen.getByText("En lista de espera");
-    expect(words).toHaveStyle({ color: "#93615D", fontFamily: "WorkSans_700Bold" });
+    expect(words).toHaveStyle({ color: "#4A4A4A", fontFamily: "FiraSans_600SemiBold" });
     expect(ancestorBackgrounds(words)).not.toContain("#E7CCBF");
   });
 
-  // C05m / C05m2 (audit CD-12): the last place or a full class is a second
-  // white label at the right of the top row, like the day's.
-  it("draws «1 lugar» on a white label at the hero's top right", async () => {
+  // C05m / C05m2 (owner decision 344n): the last place or a full class is a
+  // second plain label at the right of the top row, like the day's.
+  it("draws «1 lugar» as a plain label at the hero's top right", async () => {
     const screen = await openMyBookings([{ ...soon, capacity: 8, bookedCount: 7 }]);
 
     const places = within(screen.getByTestId("bookings-next-class")).getByText("1 lugar");
-    expect(places).toHaveStyle({ color: "#93615D" });
-    expect(ancestorBackgrounds(places)[0]).toBe("#FFFBFB");
+    expect(places).toHaveStyle({ color: "#6A4643" });
+    expect(ancestorBackgrounds(places)[0]).toBe("#DABDB8");
+    // C05m: the drawing starts lower, so it never crosses the label.
+    expect(
+      screen.getByTestId("bookings-next-class-figure", { includeHiddenElements: true }),
+    ).toHaveStyle({ top: 46 });
   });
 });

@@ -129,11 +129,11 @@ export function SelectPlanScreen({ route }: { route: { params: ClientContext } }
         )}
         <Text variant="cifra">{formatMoney(plan.priceCentavos)}</Text>
       </View>
-      <Chevron size={16} strokeWidth={1.5} tone="muted" />
+      <Chevron flush={!tablet} size={16} strokeWidth={1.5} tone="muted" />
     </Pressable>
   ));
 
-  // E-P01: on a phone the Plans are rows of one white card under its label;
+  // E-P01: on a phone the Plans are rows between lines under their label;
   // a tablet keeps a grid of cards.
   return (
     <Screen style={styles.screen}>
@@ -146,7 +146,12 @@ export function SelectPlanScreen({ route }: { route: { params: ClientContext } }
             <TabletGrid testID="assistant-plan-grid">{rows}</TabletGrid>
           </>
         ) : (
-          <RowCard label="Planes disponibles" testID="assistant-plan-grid">
+          <RowCard
+            heading="Planes disponibles"
+            headingLine={false}
+            joined
+            testID="assistant-plan-grid"
+          >
             {rows}
           </RowCard>
         )}
@@ -156,7 +161,8 @@ export function SelectPlanScreen({ route }: { route: { params: ClientContext } }
 }
 
 const styles = StyleSheet.create({
-  card: surfaces.card,
+  // 344q: a card in the tablet grid is closed, like the plan card.
+  card: { ...surfaces.outlined, paddingHorizontal: spacing.lg },
   gapped: { gap: spacing.md },
   pressed: { opacity: 0.7 },
   prices: { alignItems: "flex-end" },
@@ -165,7 +171,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: spacing.md,
     minHeight: 64,
-    paddingHorizontal: spacing.lg,
     paddingVertical: spacing.md,
   },
   rowBody: { flex: 1, gap: spacing.xxs },

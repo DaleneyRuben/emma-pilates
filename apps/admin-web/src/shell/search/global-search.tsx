@@ -1,7 +1,8 @@
 import type { AdminClientDto } from "@pilates/api-contracts";
 import { useNavigate } from "@tanstack/react-router";
-import { Search } from "lucide-react";
+import { CircleAlert, Search, X } from "../../components/ui/icons";
 import { useEffect, useId, useRef, useState } from "react";
+import { LoadingRows } from "../../components/page/loading-area";
 import { cn } from "../../lib/cn";
 import { ClientResult } from "./client-result";
 import { useClientMatches } from "./use-client-matches";
@@ -10,12 +11,18 @@ type Result =
   { kind: "client"; client: AdminClientDto } | { kind: "all"; words: string };
 
 /**
- * Follow-up 232's global search, Ctrl K, narrowed by FIX-091 (W9 B) to
- * Clientas: her matches answer while typing and open her file; the last
- * result lists every match in Clientas. Classes and payments are searched in
- * Horario, Pagos and her file.
+ * The search for a Clienta, Ctrl K (FIX-091, W9 B): her matches answer while
+ * typing and open her file; the last result lists every match in Clientas.
+ * On the laptop the pill opens into a panel over the veiled page; on the
+ * phone it fills its own screen (`screen`), whose way back closes it.
  */
-export function GlobalSearch({ className }: { className?: string }) {
+export function GlobalSearch({
+  screen = false,
+  onDone,
+}: {
+  screen?: boolean;
+  onDone?: () => void;
+}) {
   const navigate = useNavigate();
   const input = useRef<HTMLInputElement>(null);
   const listId = useId();
@@ -53,6 +60,7 @@ export function GlobalSearch({ className }: { className?: string }) {
   };
   const choose = (result: Result) => {
     close();
+    onDone?.();
     if (result.kind === "all") {
       void navigate({ to: "/clientas", search: { q: result.words } });
     } else {
@@ -66,106 +74,188 @@ export function GlobalSearch({ className }: { className?: string }) {
   };
   const optionId = (index: number) => `${listId}-${index}`;
   const open = results.length > 0;
-  const status = (() => {
-    if (words === "" || open) return null;
-    if (matches.failed) return "No pudimos buscar. Inténtalo de nuevo.";
-    return matches.settled ? `Ninguna clienta con «${words}»` : "Buscando…";
-  })();
+  const boxed = screen || words !== "";
+  const waiting = words !== "" && !open && !matches.failed && !matches.settled;
 
-  return (
-    <div className={cn("relative", className)}>
-      <label className="flex h-11 items-center gap-2.5 rounded-boton bg-superficie px-3.5 shadow-tarjeta focus-within:shadow-foco">
-        <Search
-          size={18}
-          strokeWidth={1.6}
-          aria-hidden="true"
-          className="shrink-0 text-texto"
-        />
-        <input
-          ref={input}
-          role="combobox"
-          aria-label="Buscar una clienta"
-          aria-expanded={open}
-          aria-controls={listId}
-          aria-autocomplete="list"
-          aria-activedescendant={open ? optionId(current) : undefined}
-          placeholder="Buscar una clienta"
-          value={query}
-          onChange={(event) => {
-            setQuery(event.target.value);
-            setActive(0);
+  const field = (
+    <label
+      className={cn(
+        "flex items-center gap-2.5 bg-superficie",
+        boxed
+          ? "h-12 rounded-control px-3 inset-ring-2 inset-ring-primario"
+          : "h-11 rounded-full border border-borde-fuerte pr-2 pl-4 focus-within:shadow-foco",
+      )}
+    >
+      <Search size={18} aria-hidden="true" className="shrink-0" />
+      <input
+        ref={input}
+        data-slot="search"
+        role="combobox"
+        aria-label="Buscar una clienta"
+        aria-expanded={open}
+        aria-controls={listId}
+        aria-autocomplete="list"
+        aria-activedescendant={open ? optionId(current) : undefined}
+        placeholder={screen ? undefined : "Buscar una clienta"}
+        value={query}
+        onChange={(event) => {
+          setQuery(event.target.value);
+          setActive(0);
+        }}
+        onBlur={screen ? undefined : close}
+        onKeyDown={(event) => {
+          if (event.key === "Escape" && !screen) {
+            close();
+          } else if (open && event.key === "ArrowDown") {
+            event.preventDefault();
+            setActive((current + 1) % results.length);
+          } else if (open && event.key === "ArrowUp") {
+            event.preventDefault();
+            setActive((current - 1 + results.length) % results.length);
+          } else if (words !== "" && event.key === "Enter") {
+            event.preventDefault();
+            // Before the matches answer these words (none yet, or older
+            // ones), Enter lists every match instead of opening a Clienta.
+            const result =
+              open && matches.settled
+                ? results[current]
+                : ({ kind: "all", words } as const);
+            if (result !== undefined) choose(result);
+          }
+        }}
+        className={cn(
+          "min-w-0 flex-1 bg-transparent outline-none focus-visible:shadow-none",
+          boxed ? "tipo-cuerpo" : "tipo-compacto",
+        )}
+      />
+      {query !== "" ? (
+        <button
+          type="button"
+          aria-label="Borrar la búsqueda"
+          // The input keeps focus.
+          onMouseDown={(event) => event.preventDefault()}
+          onClick={() => {
+            close();
+            input.current?.focus();
           }}
-          onBlur={close}
-          onKeyDown={(event) => {
-            if (event.key === "Escape") {
-              close();
-            } else if (open && event.key === "ArrowDown") {
-              event.preventDefault();
-              setActive((current + 1) % results.length);
-            } else if (open && event.key === "ArrowUp") {
-              event.preventDefault();
-              setActive((current - 1 + results.length) % results.length);
-            } else if (words !== "" && event.key === "Enter") {
-              event.preventDefault();
-              // Before the matches answer these words (none yet, or older
-              // ones), Enter lists every match instead of opening a Clienta.
-              const result =
-                open && matches.settled
-                  ? results[current]
-                  : ({ kind: "all", words } as const);
-              if (result !== undefined) choose(result);
-            }
-          }}
-          className="min-w-0 flex-1 bg-transparent tipo-compacto text-texto outline-none focus-visible:shadow-none"
-        />
-        <kbd className="hidden rounded-[6px] px-1.5 py-0.5 tipo-pastilla text-texto ring-1 ring-borde lg:inline">
+          className="-mr-3 inline-flex size-11 items-center justify-center rounded-full focus-visible:shadow-foco"
+        >
+          <X size={18} aria-hidden="true" />
+        </button>
+      ) : screen ? null : (
+        <kbd className="inline-flex rounded-[8px] border border-borde px-2 py-[3px] tipo-pastilla">
           Ctrl K
         </kbd>
-      </label>
-      {words === "" ? null : (
-        <div className="absolute inset-x-0 top-[calc(100%+8px)] z-50 flex flex-col gap-1 rounded-[18px] bg-superficie p-2 shadow-popover">
-          <p className="px-3 pt-1 tipo-secundario text-texto">
+      )}
+    </label>
+  );
+
+  const answers = (
+    <>
+      {matches.failed && words !== "" ? (
+        <p
+          role="status"
+          className="flex items-start gap-2 px-2 py-4 tipo-compacto text-peligro"
+        >
+          <CircleAlert
+            size={18}
+            aria-hidden="true"
+            className="mt-px shrink-0"
+          />
+          No pudimos buscar. Inténtalo de nuevo.
+        </p>
+      ) : open ? (
+        <>
+          <p className={cn("tipo-etiqueta", !screen && "px-2 pt-2.5 pb-1")}>
+            Clientas
+          </p>
+          <ul
+            id={listId}
+            role="listbox"
+            aria-label="Clientas"
+            className="flex flex-col"
+          >
+            {results.map((result, index) => (
+              <li
+                key={result.kind === "client" ? result.client.id : "all"}
+                id={optionId(index)}
+                role="option"
+                aria-selected={index === current}
+                // The input keeps focus, so its blur does not close the
+                // list before the click lands.
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={() => choose(result)}
+                className={cn(
+                  "flex cursor-pointer items-center gap-2.5",
+                  result.kind === "client"
+                    ? screen
+                      ? "border-t border-borde py-2.5"
+                      : "min-h-12 rounded-control px-2 py-1"
+                    : cn(
+                        "min-h-11 border-t border-borde tipo-enlace text-primario",
+                        screen ? "" : "mx-2 mt-1.5",
+                      ),
+                  index === current && !screen && "bg-superficie-hundida",
+                )}
+              >
+                {result.kind === "client" ? (
+                  <ClientResult client={result.client} />
+                ) : (
+                  `Ver todas las clientas con «${result.words}»`
+                )}
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : (
+        <div className={cn("flex flex-col gap-2 py-4", !screen && "px-2")}>
+          <p className="tipo-compacto">
             Busca clientas por nombre, celular o correo
           </p>
-          {status === null ? null : (
-            <p role="status" className="px-3 py-2 tipo-titulo-fila text-texto">
-              {status}
+          {words === "" ? null : (
+            <p
+              role="status"
+              className="flex items-center gap-2 tipo-compacto-500"
+            >
+              {waiting ? (
+                <span
+                  aria-hidden="true"
+                  className="size-4 animate-[spin_0.9s_linear_infinite] rounded-full border-2 border-borde border-t-primario"
+                />
+              ) : null}
+              {waiting ? "Buscando…" : `Ninguna clienta con «${words}»`}
             </p>
           )}
-          {open ? (
-            <ul
-              id={listId}
-              role="listbox"
-              aria-label="Clientas"
-              className="flex flex-col"
-            >
-              {results.map((result, index) => (
-                <li
-                  key={result.kind === "client" ? result.client.id : "all"}
-                  id={optionId(index)}
-                  role="option"
-                  aria-selected={index === current}
-                  // The input keeps focus, so its blur does not close the
-                  // list before the click lands.
-                  onMouseDown={(event) => event.preventDefault()}
-                  onClick={() => choose(result)}
-                  className={cn(
-                    "flex min-h-11 cursor-pointer items-center gap-3 rounded-[10px] px-3 py-1.5 tipo-cuerpo",
-                    index === current && "bg-superficie-hundida",
-                    result.kind === "all" && "tipo-enlace text-texto",
-                  )}
-                >
-                  {result.kind === "client" ? (
-                    <ClientResult client={result.client} />
-                  ) : (
-                    `Ver todas las clientas con «${result.words}»`
-                  )}
-                </li>
-              ))}
-            </ul>
-          ) : null}
+          {waiting ? <LoadingRows rows={2} /> : null}
         </div>
       )}
-    </div>
+    </>
+  );
+
+  if (screen) {
+    return (
+      <div className="flex flex-col gap-3">
+        {field}
+        {answers}
+      </div>
+    );
+  }
+  return (
+    <>
+      {boxed ? (
+        <div aria-hidden="true" className="fixed inset-0 z-40 bg-primario/18" />
+      ) : null}
+      <div className="relative h-11 w-[360px] min-w-0">
+        <div
+          className={cn(
+            boxed &&
+              "absolute -top-1.5 left-0 z-50 flex w-[560px] max-w-[calc(100vw-332px)] flex-col rounded-tarjeta bg-superficie p-2 shadow-popover",
+          )}
+        >
+          {field}
+          {boxed ? answers : null}
+        </div>
+      </div>
+    </>
   );
 }

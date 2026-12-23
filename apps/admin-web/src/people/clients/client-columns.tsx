@@ -4,8 +4,10 @@ import { createColumnHelper } from "@tanstack/react-table";
 import { RowOpener } from "../../catalog/catalog-page";
 import { ClientPhoto } from "../../components/client-photo";
 import { StatusPill } from "../../components/ui/status-pill";
-import { addDays, boliviaToday } from "../../lib/bolivia-time";
+import { ClientEmail } from "./client-email";
 import { ClientPhone } from "./client-phone";
+import { endsSoon } from "./client-ends-soon";
+import { ClientStatus } from "./client-status";
 
 const columns = createColumnHelper<AdminClientDto>();
 
@@ -26,12 +28,9 @@ const endsLabel = (client: AdminClientDto): string | null => {
   return client.subscriptionStatus === "active" ? date : `Venció el ${date}`;
 };
 
-// FIX-091 (W8 A): «Por vencer», the 3 days of her own renewal reminder, the
-// one exception the list marks with the Rubor pill.
-const endsSoon = (client: AdminClientDto): boolean =>
-  client.subscriptionStatus === "active" &&
-  client.planEndsOn !== null &&
-  client.planEndsOn <= addDays(boliviaToday(), 3);
+// 345: the boards' widths; where they do not fit the list is `clientCard` rows.
+export const clientTemplate =
+  "minmax(0,1.5fr) minmax(0,1.6fr) 126px 88px 84px 90px minmax(0,.9fr) 92px";
 
 // AW21 on P03 (follow-up 232): Clienta (with her Fundadora number), Contacto,
 // Plan, Le quedan, Vence, Invitada por, Estado. FIX-091 (W8 A): «Última
@@ -47,8 +46,12 @@ export const clientColumns = (
     header: "Clienta",
     cell: ({ row }) => (
       <span className="flex items-center gap-2.5">
-        <ClientPhoto name={row.original.name} photo={row.original.photo} />
-        <span className="flex flex-col items-start gap-0.5">
+        <ClientPhoto
+          name={row.original.name}
+          photo={row.original.photo}
+          size={40}
+        />
+        <span className="flex flex-col min-w-0 items-start gap-px">
           <RowOpener
             label={row.original.name}
             onOpen={() => open(row.original)}
@@ -69,10 +72,9 @@ export const clientColumns = (
   }),
   columns.accessor("email", {
     header: "Contacto",
-    meta: { card: "hidden" },
     cell: ({ row }) => (
       <span className="flex flex-col tipo-secundario text-texto">
-        <span>{row.original.email}</span>
+        <ClientEmail email={row.original.email} />
         <ClientPhone
           phone={row.original.phone}
           tone="text-texto"
@@ -130,19 +132,9 @@ export const clientColumns = (
       const label = endsLabel(row.original);
       if (label === null) return none;
       if (endsSoon(row.original)) {
-        return <StatusPill tone="advertencia">{label}</StatusPill>;
+        return <StatusPill tone="accion">{label}</StatusPill>;
       }
-      return (
-        <span
-          className={
-            row.original.subscriptionStatus === "active"
-              ? "text-texto tabular"
-              : "text-texto tabular"
-          }
-        >
-          {label}
-        </span>
-      );
+      return <span className="tabular">{label}</span>;
     },
   }),
   columns.accessor("lastClassOn", {
@@ -158,7 +150,6 @@ export const clientColumns = (
   }),
   columns.accessor("invitedByName", {
     header: "Invitada por",
-    meta: { card: "hidden" },
     cell: ({ getValue }) => {
       const name = getValue();
       return name === null ? none : <span className="text-texto">{name}</span>;
@@ -166,16 +157,6 @@ export const clientColumns = (
   }),
   columns.accessor("subscriptionStatus", {
     header: "Estado",
-    cell: ({ getValue }) => {
-      switch (getValue()) {
-        case "active":
-          return <StatusPill tone="exito">Activa</StatusPill>;
-        case "expired":
-          return <StatusPill tone="error">Plan vencido</StatusPill>;
-        default:
-          // Never bought a Plan: nothing expired (follow-up 54).
-          return <StatusPill tone="neutral">Sin plan</StatusPill>;
-      }
-    },
+    cell: ({ row }) => <ClientStatus client={row.original} />,
   }),
 ];

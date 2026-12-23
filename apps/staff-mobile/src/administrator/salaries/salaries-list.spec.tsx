@@ -56,13 +56,19 @@ describe("Sueldos del personal", () => {
     // Audit SD-02 (E-D31): «QR con problema» in compacto-600, the amount in Lora 18.
     expect(
       within(screen.getByTestId("salary-row-statement-camila")).getByText("QR con problema"),
-    ).toHaveStyle({ fontFamily: "WorkSans_600SemiBold", fontSize: 14 });
-    expect(sofia.getByText("Bs 450")).toHaveStyle({ fontFamily: "Lora_500Medium", fontSize: 18 });
-    expect(screen.getByText("Más adelante")).toBeOnTheScreen();
+    ).toHaveStyle({ fontFamily: "FiraSans_500Medium", fontSize: 14 });
+    expect(sofia.getByText("Bs 450")).toHaveStyle({
+      fontFamily: "CrimsonPro_600SemiBold",
+      fontSize: 20,
+    });
+    // E-D31: both groups carry their title in small capitals, joined to the list above.
+    expect(screen.getByText("Más adelante")).toHaveStyle({ textTransform: "uppercase" });
+    expect(screen.getByTestId("salaries-later")).toHaveStyle({ borderTopWidth: 0, marginTop: -10 });
+    expect(screen.getByTestId("salaries-paid")).toHaveStyle({ borderTopWidth: 0, marginTop: -10 });
     expect(
       within(screen.getByTestId("salary-row-statement-paula")).getByText("Desde el 8 dic"),
     ).toBeOnTheScreen();
-    expect(screen.getByText("Pagado")).toBeOnTheScreen();
+    expect(screen.getByText("Pagado")).toHaveStyle({ textTransform: "uppercase" });
     const paid = within(screen.getByTestId("salary-row-statement-lucia"));
     expect(paid.getByText("Pagado el 25 nov")).toBeOnTheScreen();
     expect(paid.getByText("Bs 975")).toBeOnTheScreen();
@@ -128,9 +134,16 @@ describe("Sueldos del personal", () => {
       expect(detail().getByRole("header", { name: firstName })).toBeOnTheScreen(),
     );
     expect(detail().queryByRole("button", { name: /^Volver/ })).toBeNull();
-    expect(first).toHaveStyle({ backgroundColor: "#93615D" });
+    // E-D31T, E-D32T: the open salary row is square, its words 12 inside.
+    expect(first).toHaveStyle({
+      backgroundColor: "#93615D",
+      borderRadius: 0,
+      paddingHorizontal: 12,
+    });
     // Board D32T (rule 19): beside Sueldos' hero the payment's amount is a white card.
-    expect(detail().getByTestId("pay-salary-block")).toHaveStyle({ backgroundColor: "#FFFBFB" });
+    expect(detail().getByTestId("pay-salary-block")).toHaveStyle({
+      backgroundColor: "transparent",
+    });
 
     await fireEvent.press(screen.getByRole("button", { name: "Pagar a Sofía Mercado, Bs 450" }));
     await waitFor(() =>

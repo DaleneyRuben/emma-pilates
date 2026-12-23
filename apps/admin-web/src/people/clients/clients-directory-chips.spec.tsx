@@ -54,7 +54,7 @@ const foundersHandler = () =>
     return jsonResponse({ granted: 3, places: 40, items: [] });
   });
 
-const chip = (name: string) =>
+const chip = (name: string | RegExp) =>
   within(screen.getByRole("group", { name: "Filtrar clientas" })).getByRole(
     "button",
     { name },
@@ -76,7 +76,7 @@ describe("Clientas › Todas chips and columns", () => {
 
     expect(
       [
-        "Todas",
+        /^Todas/,
         // Follow-up 338b (RW-clientas-avisame).
         "Avísame · 3",
         "Por vencer · 4",
@@ -115,7 +115,7 @@ describe("Clientas › Todas chips and columns", () => {
 
     // Todas' first page is cached since the address past its last page
     // stepped back to it (FIX-090), so the address is what changes.
-    await user.click(chip("Todas"));
+    await user.click(chip(/^Todas/));
     await waitFor(() =>
       expect(router.state.matches.at(-1)?.search).toEqual({
         page: 1,

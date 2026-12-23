@@ -41,7 +41,7 @@ export function CashCloseSummary({
         />
       </View>
       <View accessibilityLabel={difference} accessible style={styles.difference}>
-        <Text tone="onDark" variant="cifra-grande">
+        <Text tone="onRose" variant="cifra-grande">
           {difference}
         </Text>
       </View>

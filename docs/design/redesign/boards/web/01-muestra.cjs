@@ -2,21 +2,23 @@
 // The moment drawn: viernes 27 de noviembre de 2026, 09:41, Sucursal Achumani (sala única), Ana Méndez (Administradora).
 // Counts that must agree: 3 pagos por revisar (Valeria, Fabiola, Isabel), cobrado hoy Bs 1.199 (Elena en efectivo Bs 697 +
 // Valentina por QR Bs 502), 5 clientas para contactar, 48 clientas (41 con plan activo, 32 fundadoras), 4 clases hoy con 22 reservas.
+// «Por vencer» marks a plan that ends within 3 days, as client-directory-filter.ts counts them (owner, 2026-12-22).
 const CLIENTS = [
   // [initials, name, plan line, expiry line, state label, state kind]
   ['CM', 'Carla Mendoza', 'Trimestral 24 clases · le quedan 18 de 24', 'Vence lun 8 feb', 'Activa'],
   ['EP', 'Elena Paredes', '12 clases · le quedan 9 de 12', 'Vence mié 16 dic', 'Activa'],
   ['FT', 'Fabiola Torrez', 'Sin plan · evaluación nutricional', 'Clienta desde vie 27 nov', 'Sin plan'],
   ['IA', 'Isabel Arce', '12 clases · le quedan 11 de 12', 'Vence mar 22 dic', 'Activa'],
-  ['LF', 'Lucía Fernández', '12 clases · le quedan 2 de 12', 'Vence mar 1 dic', 'Por vencer', 'solid'],
-  ['MQ', 'Mariana Quiroga', '8 clases · le quedan 5 de 8 + 1', 'Vence vie 4 dic', 'Por vencer', 'solid'],
+  ['LF', 'Lucía Fernández', '12 clases · le quedan 2 de 12', 'Vence lun 30 nov', 'Por vencer', 'solid'],
+  ['MQ', 'Mariana Quiroga', '8 clases · le quedan 5 de 8 + 1', 'Vence vie 4 dic', 'Activa'],
   ['RV', 'Rocío Vargas', '4 clases · no le quedan clases', 'Venció vie 20 nov', 'Plan vencido'],
   ['SG', 'Sofía Guzmán', '8 clases · le quedan 6 de 8', 'Vence lun 14 dic', 'Activa'],
 ];
+const LLENA = process.env.MARCA_WEB === '1' ? ['Llena'] : ['Llena', 'solid'];
 const TODAY = [
-  { hour: '07:00', type: 'Mat Pilates', who: 'Lorena Choque', st: ['Llena', 'solid'] },
+  { hour: '07:00', type: 'Mat Pilates', who: 'Lorena Choque', st: LLENA },
   { hour: '10:00', type: 'Reformer Pilates', who: 'Daniela Ortiz', st: ['2 lugares'] },
-  { hour: '18:00', type: 'Reformer Pilates', who: 'Daniela Ortiz', st: ['Llena', 'solid'] },
+  { hour: '18:00', type: 'Reformer Pilates', who: 'Daniela Ortiz', st: LLENA },
   { hour: '19:00', type: 'Mat Pilates', who: 'Lorena Choque', st: ['8 lugares'] },
 ];
 const PAYMENTS = [

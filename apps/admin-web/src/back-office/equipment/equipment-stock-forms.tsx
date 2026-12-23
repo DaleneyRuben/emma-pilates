@@ -1,5 +1,4 @@
 import type { EquipmentStockDto } from "@pilates/api-contracts";
-import { Minus, Plus } from "lucide-react";
 import { useId, useState, type FormEvent } from "react";
 import {
   SidePanelBody,
@@ -7,6 +6,7 @@ import {
 } from "../../components/panel/side-panel";
 import { fieldMessageClass } from "../../components/form/form";
 import { FormErrorSummaryBox } from "../../components/form/form-error-summary";
+import { StepButtons } from "../../components/form/step-buttons";
 import { Button } from "../../components/ui/button";
 import { Input } from "../../components/ui/input";
 import { Label } from "../../components/ui/label";
@@ -31,37 +31,24 @@ function Stepper({
       aria-labelledby={labelId}
       className="flex flex-col gap-1.5"
     >
-      <span id={labelId} className="tipo-compacto-600 text-texto">
+      <span id={labelId} className="tipo-compacto-500 text-texto">
         ¿Cuántos?
       </span>
-      <div className="flex items-center gap-3">
-        <Button
-          type="button"
-          variant="neutral"
-          size="icon"
-          aria-label="Uno menos"
-          disabled={value <= 1}
-          onClick={() => onChange(value - 1)}
-        >
-          <Minus size={18} strokeWidth={1.8} aria-hidden="true" />
-        </Button>
+      <StepButtons
+        value={value}
+        min={1}
+        max={max}
+        less="Uno menos"
+        more="Uno más"
+        onChange={onChange}
+      >
         <span
           aria-live="polite"
-          className="min-w-10 text-center tipo-cifra text-texto"
+          className="flex h-[52px] min-w-16 items-center justify-center rounded-control border border-borde-fuerte bg-superficie px-3 tipo-titulo-bloque text-texto tabular"
         >
           {value}
         </span>
-        <Button
-          type="button"
-          variant="neutral"
-          size="icon"
-          aria-label="Uno más"
-          disabled={value >= max}
-          onClick={() => onChange(value + 1)}
-        >
-          <Plus size={18} strokeWidth={1.8} aria-hidden="true" />
-        </Button>
-      </div>
+      </StepButtons>
       <p className="tipo-secundario text-texto">{`De ${max} que se pueden usar.`}</p>
     </div>
   );
@@ -215,21 +202,20 @@ export function QuantityForm({
           <Input
             id={quantityId}
             inputMode="numeric"
-            className="w-[140px]"
             value={quantity}
             aria-invalid={error !== null}
             aria-describedby={`${quantityId}-help`}
             onChange={(event) => setQuantity(event.target.value.trim())}
           />
-          <p id={`${quantityId}-help`} className="tipo-secundario text-texto">
-            Cuenta también los dañados. Si se perdieron o se botaron, baja el
-            número.
-          </p>
           {error === null ? null : (
             <p role="alert" className={fieldMessageClass}>
               {error}
             </p>
           )}
+          <p id={`${quantityId}-help`} className="tipo-secundario text-texto">
+            Cuenta también los dañados. Si se perdieron o se botaron, baja el
+            número.
+          </p>
         </div>
         <Failure message={failure} />
       </SidePanelBody>

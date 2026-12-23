@@ -134,14 +134,13 @@ export function EquipmentFaultsScreen({
       style={bodyScroll.scroll}
     >
       {branches.options.length > 1 ? (
-        <View style={styles.card}>
-          <BranchField
-            onSelect={setPicked}
-            options={branchChoices}
-            selectedId={branch.id}
-            selectedName={branch.name}
-          />
-        </View>
+        <BranchField
+          block={{ style: styles.branch }}
+          onSelect={setPicked}
+          options={branchChoices}
+          selectedId={branch.id}
+          selectedName={branch.name}
+        />
       ) : null}
       <SegmentedTabs
         onSelect={setStatus}
@@ -161,7 +160,7 @@ export function EquipmentFaultsScreen({
           />
         ) : null
       ) : (
-        <View style={styles.list}>
+        <View style={styles.list} testID="equipment-faults-list">
           {items.map((issue, index) => (
             <View key={issue.id}>
               {index === 0 ? null : <View style={styles.divider} />}
@@ -224,8 +223,8 @@ export function EquipmentFaultsScreen({
 }
 
 const styles = StyleSheet.create({
-  card: { ...surfaces.card, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm },
-  divider: { backgroundColor: colors.hairline, height: 1, marginHorizontal: spacing.lg },
+  branch: { paddingVertical: spacing.sm },
+  divider: { backgroundColor: colors.hairline, height: 1 },
   list: { ...surfaces.card, overflow: "hidden" },
   screen: { paddingHorizontal: spacing.lg },
 });

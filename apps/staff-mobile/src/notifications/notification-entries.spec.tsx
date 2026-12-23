@@ -45,7 +45,7 @@ describe("NotificationEntries", () => {
       expect(disc).toHaveStyle({ borderRadius: 20, height: 40, width: 40 });
     }
     expect(screen.getByText("Te pagamos Bs 2.340 por octubre.")).toHaveStyle({
-      fontFamily: "WorkSans_600SemiBold",
+      fontFamily: "FiraSans_500Medium",
       fontSize: 14,
     });
     expect(screen.getByText("2 clases asignadas")).toHaveStyle({ fontSize: 16 });
@@ -59,8 +59,8 @@ describe("NotificationEntries", () => {
     await fireEvent.press(screen.getByTestId("notification-group-session_assigned"));
 
     const row = StyleSheet.flatten(screen.getByTestId("notification-row-a1").props.style);
-    // 16 side padding + 40 disc + 12 gap.
-    expect(row.paddingLeft).toBe(68);
+    // 40 disc + 12 gap.
+    expect(row.paddingLeft).toBe(52);
     expect(screen.getByText("Se te asignó una clase: Mat Pilates.")).toHaveStyle({ fontSize: 14 });
   });
 
@@ -80,7 +80,7 @@ describe("NotificationEntries", () => {
 
     await fireEvent.press(screen.getByTestId("notification-group-feedback_received"));
 
-    expect(screen.getByTestId("see-all-comments")).toHaveStyle({ paddingLeft: 68 });
+    expect(screen.getByTestId("see-all-comments")).toHaveStyle({ paddingLeft: 52 });
   });
 
   // E-F06b: an opened group says «1 sin leer» with no time.

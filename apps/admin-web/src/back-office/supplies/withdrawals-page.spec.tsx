@@ -21,7 +21,7 @@ import {
   server,
   useMockServer,
 } from "../../test/msw";
-import { compactCard } from "../../test/compact-card";
+import { compactCard, findListRow } from "../../test/compact-card";
 import { renderAdmin } from "../../test/render-admin";
 import { signedInHandlers } from "../../test/session-handlers";
 import { useNarrowViewport } from "../../test/viewport";
@@ -85,9 +85,10 @@ describe("AW31 Movimientos de insumos on a desktop browser", () => {
     expect(reads[0]?.get("month")).toBe(boliviaMonth());
     expect(reads[0]?.get("branchId")).toBe(centro.id);
     expect(reads[0]?.has("supplyId")).toBe(false);
-    expect(
-      screen.getByRole("link", { name: "Volver a Insumos" }),
-    ).toHaveAttribute("href", "/estudio/insumos");
+    expect(screen.getByRole("link", { name: "Stock" })).toHaveAttribute(
+      "href",
+      "/estudio/insumos",
+    );
     expect(screen.getByRole("link", { name: "Insumos" })).toHaveAttribute(
       "aria-current",
       "page",
@@ -111,9 +112,12 @@ describe("AW31 Movimientos de insumos on a desktop browser", () => {
     expect(
       screen.getByText("2 movimientos en septiembre de 2026."),
     ).toBeVisible();
-    expect(
-      screen.getByText("Detergente: 5 unid. · Papel higiénico: 2 unid."),
-    ).toBeVisible();
+    const totals = within(
+      screen.getByRole("region", { name: "Consumo del mes" }),
+    );
+    expect(totals.getByText("Detergente")).toBeVisible();
+    expect(totals.getByText("5 unid.")).toBeVisible();
+    expect(totals.getByText("2 unid.")).toBeVisible();
     expect(screen.getByText("Mostrando 1–2 de 2 movimientos")).toBeVisible();
     expect(reads[0]?.get("month")).toBe("2026-09");
   });
@@ -226,7 +230,9 @@ describe("AW31 Movimientos de insumos on a desktop browser", () => {
         { name: /Equipetrol/ },
       ),
     );
-    expect(await screen.findByText("Sucursal Equipetrol")).toBeVisible();
+    expect(
+      await within(screen.getByRole("main")).findByText("Sucursal Equipetrol"),
+    ).toBeVisible();
     expect(reads.at(-1)?.get("branchId")).toBe(equipetrol.id);
   });
 
@@ -265,7 +271,7 @@ describe("AW31 on a narrow browser", () => {
   it("labels each card's cells", async () => {
     server.use(history(() => jsonResponse(september)));
     renderAdmin("/estudio/insumos/retiros?month=2026-09");
-    const row = await rowOf("Detergente");
+    const row = await findListRow("Detergente");
     const card = compactCard(row);
     expect(card).toMatchObject({ compact: true, labels: 0 });
     expect(card.detail).toContain("lun 21 sept · 11:00");

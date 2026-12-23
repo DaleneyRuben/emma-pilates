@@ -142,12 +142,12 @@ describe("AuthenticationFlow with an unconfirmed registration", () => {
       panel.getByTestId("outcome-icon-mail", { includeHiddenElements: true }),
     ).toBeOnTheScreen();
     expect(panel.getByTestId("outcome-badge", { includeHiddenElements: true })).toHaveStyle({
-      backgroundColor: "#F9E7DF",
+      backgroundColor: "#EFE1DD",
       height: 56,
     });
     expect(panel.getByText("El correo rebotó")).toHaveStyle({
-      fontFamily: "Lora_500Medium",
-      fontSize: 22,
+      fontFamily: "CrimsonPro_600SemiBold",
+      fontSize: 24,
     });
     expect(screen.queryByTestId("glyph-alert", { includeHiddenElements: true })).toBeNull();
     expect(

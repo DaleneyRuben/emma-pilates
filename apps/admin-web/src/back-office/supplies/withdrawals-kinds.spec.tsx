@@ -73,7 +73,11 @@ describe("AW31 Movimientos de insumos by kind", () => {
       screen.getByText("2 movimientos en noviembre de 2026."),
     ).toBeVisible();
     // The consumption report still counts Withdrawals only.
-    expect(screen.getByText("Papel higiénico: 16 unid.")).toBeVisible();
+    expect(
+      within(screen.getByRole("region", { name: "Consumo del mes" })).getByText(
+        "16 unid.",
+      ),
+    ).toBeVisible();
     // Insumos' second view is named after what it now lists.
     expect(
       screen.getByRole("link", { name: "Movimientos", current: "page" }),
@@ -122,11 +126,12 @@ describe("AW31 Movimientos de insumos on a narrow browser", () => {
     );
   });
 
-  it("labels who recorded each card", async () => {
+  it("says what moved, who recorded it and when", async () => {
     renderAdmin("/estudio/insumos/retiros?month=2026-11");
-    // FIX-088: the phone card leaves out who recorded it.
-    const row = (await screen.findByText("mié 18 nov · 10:00")).closest("tr")!;
+    const row = (
+      await screen.findByText("Papel higiénico · retiro de 16")
+    ).closest("tr")!;
     expect(compactCard(row)).toMatchObject({ compact: true, labels: 0 });
-    expect(row).not.toHaveTextContent("Paola Mendoza");
+    expect(row).toHaveTextContent("Paola Mendoza · mié 18 nov · 10:00");
   });
 });

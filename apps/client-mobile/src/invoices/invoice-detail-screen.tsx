@@ -10,6 +10,7 @@ import {
   EmptyState,
   formatBolivianos,
   FormScrollView,
+  joinedCard,
   loadPrivateImageWithRatio,
   NoticeRow,
   PdfInvoice,
@@ -34,7 +35,7 @@ import { invoiceDate } from "./invoice-parts";
 import { InvoiceLoading } from "./invoices-loading";
 import { useInInvoicePanel } from "./invoice-panel-context";
 
-function Details({ invoice }: { invoice: ClientInvoiceDto }) {
+function Details({ invoice, joined = false }: { invoice: ClientInvoiceDto; joined?: boolean }) {
   const rows: [string, string][] = [
     ["Compra", `${invoice.purchaseLabel} · ${formatBolivianos(invoice.amountDueCentavos)}`],
     ["NIT o CI", invoice.invoiceData.taxId],
@@ -43,7 +44,7 @@ function Details({ invoice }: { invoice: ClientInvoiceDto }) {
   if (invoice.file !== null) rows.push(["Emitida", invoiceDate(invoice.file.uploadedAt)]);
   if (invoice.voided) rows.push(["Estado", "Pago anulado"]);
   return (
-    <View style={styles.card} testID="invoice-details">
+    <View style={[styles.card, joined && styles.joined]} testID="invoice-details">
       {rows.map(([label, value], index) => (
         <Fragment key={label}>
           {index === 0 ? null : <View style={styles.hairline} testID="invoice-fact-divider" />}
@@ -203,7 +204,7 @@ export function InvoiceDetailScreen({ route }: { route: { params: { paymentId: s
     <Screen {...screenProps}>
       <FormScrollView contentContainerStyle={styles.content}>
         {header}
-        <View style={styles.previewCard}>
+        <View style={styles.previewCard} testID="invoice-preview-card">
           {/* C17v (follow-up 341a): the viewer's «Descargar» is the standard
               primary button on its light ground. */}
           <Preview
@@ -213,7 +214,7 @@ export function InvoiceDetailScreen({ route }: { route: { params: { paymentId: s
             onOpen={() => setFailed(false)}
           />
         </View>
-        <Details invoice={invoice} />
+        <Details invoice={invoice} joined />
         {/* Audit CH-08 (C17c, C17j, 17T): the failure notice and «Descargar»
             follow the data card in the content, with no panel of their own. */}
         <View style={styles.actions} testID="invoice-actions">
@@ -226,7 +227,13 @@ export function InvoiceDetailScreen({ route }: { route: { params: { paymentId: s
         </View>
       </FormScrollView>
       {saved === null ? null : (
-        <BrandToast onClose={() => setSaved(null)} style={styles.toast} title={saved} />
+        <BrandToast
+          onClose={() => setSaved(null)}
+          // From the panel it stands on the whole screen, over the tab bar.
+          style={inPanel ? undefined : styles.toast}
+          testID="invoice-toast"
+          title={saved}
+        />
       )}
     </Screen>
   );
@@ -236,13 +243,14 @@ const styles = StyleSheet.create({
   actions: { gap: spacing.sm, marginTop: 2 },
   card: { ...surfaces.card, overflow: "hidden" },
   content: { gap: spacing.md, paddingBottom: spacing.xl },
-  // Audit CH-07 (C17c datos): 14 pt rows, padding 12/14, a hairline inset by 14.
-  hairline: { backgroundColor: colors.hairline, height: 1, marginHorizontal: spacing.mdLg },
+  // Audit CH-07 (C17c datos): 14 pt rows, padding 12/0, a hairline as wide as the lines (344u).
+  hairline: { backgroundColor: colors.hairline, height: 1 },
+  // 344u (C17c): under the preview, whose closing line is theirs too.
+  joined: joinedCard(spacing.md),
   kv: {
     flexDirection: "row",
     gap: spacing.md,
     justifyContent: "space-between",
-    paddingHorizontal: spacing.mdLg,
     paddingVertical: spacing.md,
   },
   kvValue: { flexShrink: 1, textAlign: "right" },
@@ -257,7 +265,7 @@ const styles = StyleSheet.create({
     height: 200,
     width: 150,
   },
-  previewCard: { ...surfaces.card, padding: spacing.md },
+  previewCard: { ...surfaces.card, paddingVertical: spacing.md },
   screen: { gap: spacing.md },
   toast: { bottom: spacing.xl * 4, left: 0, position: "absolute", right: 0 },
 });

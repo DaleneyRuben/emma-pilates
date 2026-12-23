@@ -8,39 +8,26 @@ import {
   FormLabel,
   FormMessage,
 } from "../components/form/form";
+import { fieldClass } from "../components/ui/field";
 import { cn } from "../lib/cn";
 
-// Follow-up 98: AW07's former Duración box, with the fixed «min» suffix
-// inside the control; a weekly row uses the compact padding.
-export function MinutesInput({
-  className,
-  compact = false,
-  ...props
-}: ComponentProps<"input"> & { compact?: boolean }) {
+// Follow-up 98: a length in minutes, read as «60 min» inside its field.
+export function MinutesInput({ className, ...props }: ComponentProps<"input">) {
   return (
     <div
+      onClick={(event) => event.currentTarget.querySelector("input")?.focus()}
       className={cn(
-        "flex h-[44px] min-w-0 items-center overflow-hidden rounded-panel border-[1.5px] border-borde-fuerte bg-superficie focus-within:border-primario focus-within:shadow-foco has-[[aria-invalid=true]]:border-2 has-[[aria-invalid=true]]:border-primario",
+        fieldClass,
+        "flex h-[52px] min-w-0 cursor-text items-center gap-1 overflow-hidden focus-within:border-primario focus-within:shadow-[inset_0_0_0_1px_var(--color-primario)] has-[[aria-invalid=true]]:border-peligro has-[[aria-invalid=true]]:shadow-[inset_0_0_0_1px_var(--color-peligro)]",
         className,
       )}
     >
       <input
         inputMode="numeric"
-        className={cn(
-          "h-full min-w-0 flex-1 bg-transparent tipo-cuerpo text-texto tabular outline-none",
-          compact ? "pr-2 pl-2.5" : "px-3",
-        )}
+        className="field-sizing-content h-full max-w-[70%] min-w-[2ch] bg-transparent tabular outline-none focus-visible:shadow-none"
         {...props}
       />
-      <span
-        aria-hidden="true"
-        className={cn(
-          "flex h-full items-center border-l border-borde bg-superficie tipo-secundario text-texto",
-          compact ? "px-2" : "px-3",
-        )}
-      >
-        min
-      </span>
+      <span aria-hidden="true">min</span>
     </div>
   );
 }

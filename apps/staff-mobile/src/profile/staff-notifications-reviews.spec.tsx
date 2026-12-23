@@ -165,6 +165,8 @@ describe("Staff Notificaciones for the Administrator", () => {
       screen.queryByRole("button", { name: /Pago de Sofía Paredes confirmado/ }),
     ).not.toBeOnTheScreen();
     expect(screen.queryByText(/comprobantes recibidos/)).not.toBeOnTheScreen();
+    // 344u: the reviews' last line is the first of the other notices.
+    expect(screen.getByTestId("notification-entries")).toHaveStyle({ borderTopWidth: 0 });
     // Board E-F07 (audit E24): a pending review leads with its kind's icon on a disc.
     const pending = within(screen.getByTestId("review-pending"));
     expect(pending.getAllByTestId("review-disc").length).toBeGreaterThan(0);

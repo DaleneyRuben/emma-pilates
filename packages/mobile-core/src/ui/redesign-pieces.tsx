@@ -6,7 +6,7 @@ import { Chevron } from "./chevron";
 import { StatePill, type StatePillTone } from "./exception-pill";
 import { classThumbnail } from "./illustrations";
 import { Text } from "./text";
-import { colors, rosa, spacing, surfaces } from "./tokens";
+import { colors, spacing, surfaces } from "./tokens";
 
 const ringSize = 72;
 const ringStroke = 7;
@@ -17,7 +17,17 @@ const ringRadius = ringSize / 2 - 5;
  * total is, the figure in `cifra` and «de N» under it, fixed in size like
  * the ring (follow-up 285's rule for words on a fixed disc).
  */
-export function PlanRing({ left, of }: { left: number; of: number }) {
+export function PlanRing({
+  left,
+  of,
+  onRose = false,
+}: {
+  left: number;
+  of: number;
+  /** On a rose card the arc and the words are cacao, with no disc (344o #3). */
+  onRose?: boolean;
+}) {
+  const tone = onRose ? "onRose" : "ink";
   const circumference = 2 * Math.PI * ringRadius;
   const share = of > 0 ? Math.max(0, Math.min(1, left / of)) : 0;
   const centre = ringSize / 2;
@@ -34,7 +44,7 @@ export function PlanRing({ left, of }: { left: number; of: number }) {
           cy={centre}
           fill="none"
           r={ringRadius}
-          stroke={rosa[100]}
+          stroke={colors.secondaryTint}
           strokeWidth={ringStroke}
           testID="plan-ring-track"
         />
@@ -43,7 +53,7 @@ export function PlanRing({ left, of }: { left: number; of: number }) {
           cy={centre}
           fill="none"
           r={ringRadius}
-          stroke={rosa[600]}
+          stroke={onRose ? colors.onEmphasis : colors.primary}
           strokeDasharray={`${(share * circumference).toFixed(1)} ${circumference.toFixed(1)}`}
           strokeLinecap="round"
           strokeWidth={ringStroke}
@@ -53,10 +63,12 @@ export function PlanRing({ left, of }: { left: number; of: number }) {
       {/* Audit row 38: the ring keeps its size, so its words do too; at the
           largest text size «21 de 24» would touch the stroke. */}
       <View style={styles.ringText}>
-        <Text allowFontScaling={false} variant="cifra">
+        <Text allowFontScaling={false} tone={tone} variant="cifra">
           {String(left)}
         </Text>
-        <Text allowFontScaling={false} variant="pastilla">{`de ${of}`}</Text>
+        <Text allowFontScaling={false} tone={tone} variant="pastilla">
+          {`de ${of}`}
+        </Text>
       </View>
     </View>
   );
@@ -116,7 +128,7 @@ export function ListRow({
         {detail === undefined ? null : <Text variant="secundario">{detail}</Text>}
       </View>
       {state === undefined ? null : <StatePill tone={stateTone}>{state}</StatePill>}
-      {onPress === undefined ? null : <Chevron size={16} testID="list-row-chevron" />}
+      {onPress === undefined ? null : <Chevron flush size={16} testID="list-row-chevron" />}
     </>
   );
   if (onPress === undefined) {
@@ -197,7 +209,7 @@ export function PlanRingCard({
 const styles = StyleSheet.create({
   planBody: { flex: 1, gap: spacing.xxs, minWidth: 0 },
   planCard: {
-    ...surfaces.card,
+    ...surfaces.outlined,
     alignItems: "center",
     flexDirection: "row",
     gap: spacing.mdLg,
@@ -215,14 +227,13 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: spacing.smLg,
     minHeight: 48,
-    paddingHorizontal: spacing.md,
     paddingVertical: spacing.smLg,
   },
   texts: { flex: 1, gap: 1, minWidth: 0 },
   thumbMuted: { filter: [{ grayscale: 0.6 }], opacity: 0.45 },
   thumb: {
-    backgroundColor: rosa[100],
-    borderColor: rosa[200],
+    backgroundColor: colors.secondaryTint,
+    borderColor: colors.borderSoft,
     borderRadius: 24,
     borderWidth: 1,
     height: 48,

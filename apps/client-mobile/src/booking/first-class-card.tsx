@@ -1,5 +1,5 @@
 import { useGetCurrentClientHome } from "@pilates/api-contracts";
-import { colors, Glyph, type GlyphName, rosa, spacing, surfaces, Text } from "@pilates/mobile-core";
+import { colors, Glyph, type GlyphName, spacing, surfaces, Text } from "@pilates/mobile-core";
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { useClientFetcher } from "../client-fetcher";
@@ -57,11 +57,9 @@ export function FirstClassCard({ onOpenGuide }: { onOpenGuide?: () => void }) {
 }
 
 const styles = StyleSheet.create({
-  // C04z3: the white card outlined 1.5 in 400, padded 12/14, 8 apart.
+  // C04z3 (344u): a closed card, padded 12/14, 8 apart.
   card: {
-    ...surfaces.card,
-    borderColor: rosa[400],
-    borderWidth: 1.5,
+    ...surfaces.outlined,
     gap: spacing.sm,
     paddingHorizontal: spacing.mdLg,
     paddingVertical: spacing.md,

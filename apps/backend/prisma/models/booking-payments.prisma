@@ -65,36 +65,38 @@ enum ReferralState {
 }
 
 model PurchaseIntent {
-  id                     String              @id @default(uuid()) @db.Uuid
-  clientId               String              @map("client_id") @db.Uuid
-  planId                 String              @map("plan_id") @db.Uuid
-  planNameSnapshot       String              @map("plan_name_snapshot")
+  id                     String                @id @default(uuid()) @db.Uuid
+  clientId               String                @map("client_id") @db.Uuid
+  planId                 String                @map("plan_id") @db.Uuid
+  planNameSnapshot       String                @map("plan_name_snapshot")
   // Deprecated (booking ADR-0005): nothing writes it.
-  durationMonthsSnapshot Int?                @map("duration_months_snapshot") @db.SmallInt
-  durationDaysSnapshot   Int                 @map("duration_days_snapshot") @db.SmallInt
-  weeklyClassCapSnapshot Int?                @map("weekly_class_cap_snapshot") @db.SmallInt
-  classAllowanceSnapshot Int                 @map("class_allowance_snapshot")
-  planPriceCentavos      Int                 @map("plan_price_centavos")
-  creditReservedCentavos Int                 @map("credit_reserved_centavos")
-  discountCentavos       Int                 @default(0) @map("discount_centavos")
-  discountReason         String?             @map("discount_reason")
-  amountDueCentavos      Int                 @map("amount_due_centavos")
-  startsOn               DateTime            @map("starts_on") @db.Date
-  receiptImageAssetId    String?             @unique @map("receipt_image_asset_id") @db.Uuid
-  state                  PurchaseIntentState @default(OPEN)
-  createdByAccountId     String              @map("created_by_account_id") @db.Uuid
-  createdAt              DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
-  expiresAt              DateTime            @map("expires_at") @db.Timestamptz(3)
-  submittedAt            DateTime?           @map("submitted_at") @db.Timestamptz(3)
-  expiredAt              DateTime?           @map("expired_at") @db.Timestamptz(3)
-  updatedAt              DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
-  client                 Client              @relation(fields: [clientId], references: [id], onDelete: Restrict)
-  plan                   Plan                @relation(fields: [planId], references: [id], onDelete: Restrict)
-  receiptImageAsset      ImageAsset?         @relation("PurchaseIntentReceipt", fields: [receiptImageAssetId], references: [id], onDelete: Restrict)
-  createdByAccount       Account             @relation("PurchaseIntentCreatedBy", fields: [createdByAccountId], references: [id], onDelete: Restrict)
+  durationMonthsSnapshot Int?                  @map("duration_months_snapshot") @db.SmallInt
+  durationDaysSnapshot   Int                   @map("duration_days_snapshot") @db.SmallInt
+  weeklyClassCapSnapshot Int?                  @map("weekly_class_cap_snapshot") @db.SmallInt
+  classAllowanceSnapshot Int                   @map("class_allowance_snapshot")
+  planPriceCentavos      Int                   @map("plan_price_centavos")
+  creditReservedCentavos Int                   @map("credit_reserved_centavos")
+  discountCentavos       Int                   @default(0) @map("discount_centavos")
+  discountReason         String?               @map("discount_reason")
+  amountDueCentavos      Int                   @map("amount_due_centavos")
+  startsOn               DateTime              @map("starts_on") @db.Date
+  receiptImageAssetId    String?               @unique @map("receipt_image_asset_id") @db.Uuid
+  state                  PurchaseIntentState   @default(OPEN)
+  createdByAccountId     String                @map("created_by_account_id") @db.Uuid
+  createdAt              DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
+  expiresAt              DateTime              @map("expires_at") @db.Timestamptz(3)
+  submittedAt            DateTime?             @map("submitted_at") @db.Timestamptz(3)
+  expiredAt              DateTime?             @map("expired_at") @db.Timestamptz(3)
+  updatedAt              DateTime              @updatedAt @map("updated_at") @db.Timestamptz(3)
+  client                 Client                @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  plan                   Plan                  @relation(fields: [planId], references: [id], onDelete: Restrict)
+  receiptImageAsset      ImageAsset?           @relation("PurchaseIntentReceipt", fields: [receiptImageAssetId], references: [id], onDelete: Restrict)
+  createdByAccount       Account               @relation("PurchaseIntentCreatedBy", fields: [createdByAccountId], references: [id], onDelete: Restrict)
   payment                Payment?
   creditReservation      CreditReservation?
   founderMembership      FounderMembership?
+  healthPauseMoves       HealthPauseSaleMove[]
+  freezeMoves            FreezeMove[]
 
   @@unique([id, clientId])
   @@unique([id, clientId, planId])
@@ -165,6 +167,8 @@ model Payment {
   invoices                 PaymentInvoice[]
   observations             PaymentObservation[]
   mistakeReports           PaymentMistakeReport[]
+  healthPauseMoves         HealthPauseSaleMove[]
+  freezeMoves              FreezeMove[]
 
   @@unique([id, clientId])
   @@unique([id, clientId, planId])

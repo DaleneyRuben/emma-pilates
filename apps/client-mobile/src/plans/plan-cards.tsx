@@ -6,7 +6,6 @@ import {
   Glyph,
   ListRow,
   radii,
-  rosa,
   shadows,
   spacing,
   surfaces,
@@ -81,39 +80,42 @@ export function PlanDurationTabs({
 
 /**
  * C08c's Plan card: its classes and the recommendation on the left; the struck list
- * price, the price and the price per class on the right; a chevron. Style A
- * draws a badge as a 600 band on top of a card with a 600 border.
+ * price, the price and the price per class on the right; a chevron. A closed
+ * Rosa empolvado tile in cacao; the badged one is flat, with its band on top
+ * of a 2 pt Plomo frame (1.7.0 C08).
  */
-export function PlanOfferCard({
-  onPress,
-  plan,
-  wide = false,
-}: {
-  onPress: () => void;
-  plan: PlanDto;
-  /** 08T: two cards to a row of equal height on a tablet. */
-  wide?: boolean;
-}) {
+export function PlanOfferCard({ onPress, plan }: { onPress: () => void; plan: PlanDto }) {
   const badge = plan.badge?.trim() ? plan.badge.trim() : null;
   const terms = planCardTerms(plan);
+  const tone = badge === null ? "onRose" : "ink";
   const body = (
     <View style={styles.body}>
       <View style={styles.names}>
-        <Text variant="titulo-fila">{planCardTitle(plan)}</Text>
-        {terms === null ? null : <Text variant="secundario">{terms}</Text>}
+        <Text tone={tone} variant="titulo-fila">
+          {planCardTitle(plan)}
+        </Text>
+        {terms === null ? null : (
+          <Text tone={tone} variant="secundario">
+            {terms}
+          </Text>
+        )}
       </View>
       <View style={styles.prices}>
         <View style={styles.priceLine}>
           {plan.listPriceCentavos === undefined ? null : (
-            <Text strike variant="secundario">
+            <Text strike tone={tone} variant="secundario">
               {formatBolivianos(plan.listPriceCentavos)}
             </Text>
           )}
-          <Text variant="titulo-lista">{formatBolivianos(plan.priceCentavos)}</Text>
+          <Text tone={tone} variant="titulo-lista">
+            {formatBolivianos(plan.priceCentavos)}
+          </Text>
         </View>
-        <Text variant="compacto-600">{pricePerClass(plan)}</Text>
+        <Text tone={tone} variant="compacto-600">
+          {pricePerClass(plan)}
+        </Text>
       </View>
-      <Chevron size={16} strokeWidth={1.7} tone="muted" />
+      <Chevron size={16} strokeWidth={1.7} tone={badge === null ? "onRose" : "muted"} />
     </View>
   );
   return (
@@ -122,16 +124,14 @@ export function PlanOfferCard({
       accessibilityRole="button"
       onPress={onPress}
       style={({ pressed }) => [
-        styles.card,
-        badge !== null && styles.cardBadged,
-        wide && styles.cardWide,
+        badge === null ? styles.card : styles.cardBadged,
         pressed && styles.pressed,
       ]}
       testID={`plan-card-${plan.id}`}
     >
       {badge === null ? null : (
         <View style={styles.band} testID={`plan-badge-${plan.id}`}>
-          <Glyph color={colors.onEmphasis} name="heart" size={15} strokeWidth={1.7} />
+          <Glyph color={colors.white} name="heart" size={15} strokeWidth={1.7} />
           <Text tone="onDark" variant="etiqueta">
             {badge}
           </Text>
@@ -146,7 +146,7 @@ const styles = StyleSheet.create({
   anchor: { ...surfaces.card, overflow: "hidden" },
   band: {
     alignItems: "center",
-    backgroundColor: colors.emphasis,
+    backgroundColor: colors.primary,
     flexDirection: "row",
     gap: spacing.smd,
     paddingHorizontal: spacing.mdLg,
@@ -161,17 +161,19 @@ const styles = StyleSheet.create({
     paddingRight: spacing.md,
     paddingVertical: spacing.md,
   },
-  card: { ...surfaces.card, overflow: "hidden" },
-  // Style A: the 600 border and a deeper shadow mark the badged Plan.
+  card: { ...surfaces.medio, overflow: "hidden" },
+  // 1.7.0 C08: a 2 pt Plomo frame marks the badged Plan, flat like the rest.
   cardBadged: {
-    borderColor: colors.emphasis,
+    ...surfaces.card,
+    overflow: "hidden",
+    borderBottomWidth: 2,
+    borderColor: colors.text,
+    borderTopWidth: 2,
     borderWidth: 2,
-    boxShadow: "0 8px 18px -10px rgba(147,97,93,0.7)",
   },
-  cardWide: { flex: 1 },
   disc: {
     alignItems: "center",
-    backgroundColor: rosa[100],
+    backgroundColor: colors.secondaryTint,
     borderRadius: 20,
     height: 40,
     justifyContent: "center",

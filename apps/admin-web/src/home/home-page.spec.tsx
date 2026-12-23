@@ -10,10 +10,12 @@ import {
   payStatementsPath,
   recommendationsPath,
 } from "../test/home-handlers";
+import { boliviaToday } from "../lib/bolivia-time";
 import { apiUrl, jsonResponse, server, useMockServer } from "../test/msw";
 import { pendingBadgeHandler } from "../test/payment-fixtures";
 import { incomeReportPath } from "../test/report-fixtures";
-import { findBrandedLoading } from "../test/branded-loading";
+import { sessionsPath } from "../test/schedule-fixtures";
+import { findLoadingArea } from "../test/loading-area";
 import { renderAdmin } from "../test/render-admin";
 import {
   coordinatorHandlers,
@@ -81,7 +83,7 @@ describe("Inicio for the Administrator", () => {
   useMockServer();
   beforeEach(() => server.use(...signedInHandlers()));
 
-  it("lists what waits in one list, the pay to approve first with the one solid button", async () => {
+  it("shows what waits as tiles, each one the link that settles it", async () => {
     server.use(
       pendingBadgeHandler(2),
       contactAlertsCount(1),
@@ -91,26 +93,21 @@ describe("Inicio for the Administrator", () => {
     renderAdmin("/");
 
     const pending = await screen.findByRole("region", { name: "Por resolver" });
-    // FIX-084 (Inicio A): no «N pendientes» block, only the list.
-    expect(screen.queryByText(/pendientes$/)).toBeNull();
     const links = await within(pending).findAllByRole("link");
     expect(
       links.map((link) => [link.textContent, link.getAttribute("href")]),
     ).toEqual([
-      ["Revisar", "/dinero/sueldos"],
-      ["Revisar", "/dinero/pagos"],
-      ["Revisar", "/clientas/congelamientos"],
-      ["Revisar", "/clientas/para-contactar"],
+      ["2 Pagos por revisar Por QR, desde la app", "/dinero/pagos"],
+      ["1 Pausa por decidir Pedida desde la app", "/clientas/congelamientos"],
+      [
+        "1 Clienta para contactar Primeros 90 días sin reservar",
+        "/clientas/para-contactar",
+      ],
+      [
+        expect.stringMatching(/^1 Sueldo por aprobar \S+ de \d{4}$/),
+        "/dinero/sueldos",
+      ],
     ]);
-    expect(links[0]).toHaveAttribute("data-emphasis", "primary");
-    expect(
-      links.slice(1).map((link) => link.getAttribute("data-emphasis")),
-    ).toEqual(["outline", "outline", "outline"]);
-    expect(within(pending).getByText("1 sueldo por aprobar")).toBeVisible();
-    expect(within(pending).getByText("2 pagos por revisar")).toBeVisible();
-    expect(
-      within(pending).getByText("1 congelamiento por decidir"),
-    ).toBeVisible();
   });
 
   it("says everything is up to date when nothing waits", async () => {
@@ -129,7 +126,7 @@ describe("Inicio for the Administrator", () => {
     );
     renderAdmin("/");
 
-    await findBrandedLoading("Cargando el inicio…");
+    await findLoadingArea("Cargando el inicio…");
     expect(screen.getByRole("heading", { level: 1 })).toBeVisible();
     expect(screen.queryByRole("region", { name: "Por resolver" })).toBeNull();
     expect(screen.queryByText("Nada por resolver.")).toBeNull();
@@ -157,7 +154,7 @@ describe("Inicio for the Administrator", () => {
       ),
     );
 
-    await screen.findByText(/Sucursal Equipetrol$/);
+    await within(screen.getByRole("main")).findByText("Sucursal Equipetrol");
     expect(screen.getByRole("region", { name: "Por resolver" })).toBeVisible();
     expect(screen.queryByRole("status")).toBeNull();
   });
@@ -177,9 +174,12 @@ describe("Inicio for the Administrator", () => {
     const money = await screen.findByRole("region", { name: "Cobrado hoy" });
     expect(await within(money).findByText("Bs 802,50")).toBeVisible();
     expect(
-      within(money).getByText(
-        "Efectivo Bs 502,50 · QR Bs 300 · 2 QR por revisar, aún no cuentan",
-      ),
+      within(money)
+        .getAllByRole("definition")
+        .map((amount) => amount.textContent),
+    ).toEqual(["Bs 502,50", "Bs 300"]);
+    expect(
+      within(money).getByText("2 QR por revisar, aún no cuentan"),
     ).toBeVisible();
     expect(
       within(money).getByRole("link", { name: "Ver pagos" }),
@@ -187,24 +187,66 @@ describe("Inicio for the Administrator", () => {
     expect(new Set(ranges).size).toBe(1);
   });
 
-  it("summarizes today's classes at the selected Branch as three figures", async () => {
+  it("says there are no classes today, and draws no list of them", async () => {
     renderAdmin("/");
 
     const today = await screen.findByRole("region", { name: "Hoy" });
-    for (const [figure, label] of [
-      ["0", "clases"],
-      ["0", "reservas"],
-      ["—", "ocupación"],
-    ] as const) {
-      const caption = within(today).getByText(label);
-      expect(caption).toHaveClass("tipo-secundario");
-      expect(caption.previousElementSibling).toHaveTextContent(figure);
-      expect(caption.previousElementSibling).toHaveClass("tipo-cifra");
-    }
-    expect(within(today).getByText("Sin clases hoy.")).toBeVisible();
+    expect(await within(today).findByText("Sin clases hoy.")).toBeVisible();
+    expect(within(today).getByText("Sucursal Centro")).toBeVisible();
     expect(
       within(today).getByRole("link", { name: "Ver horario" }),
     ).toHaveAttribute("href", "/horario");
+    expect(screen.queryByRole("region", { name: "Clases de hoy" })).toBeNull();
+  });
+
+  it("leads with today's bookings and lists the classes with their places", async () => {
+    const today = boliviaToday();
+    const session = (hour: number, booked: number, classTypeName: string) => ({
+      id: `session-${hour}`,
+      startsAt: `${today}T${hour + 4}:00:00.000Z`,
+      endsAt: `${today}T${hour + 5}:00:00.000Z`,
+      classTypeName,
+      trainerName: "Daniela Ortiz",
+      bookedCount: booked,
+      capacity: 10,
+    });
+    server.use(
+      http.get(apiUrl(sessionsPath), () =>
+        jsonResponse([
+          session(18, 9, "Reformer Pilates"),
+          session(9, 10, "Mat Pilates"),
+          session(11, 3, "Reformer Pilates"),
+        ]),
+      ),
+    );
+    renderAdmin("/");
+
+    const hero = await screen.findByRole("region", { name: "Hoy" });
+    expect(await within(hero).findByText("22 reservas")).toBeVisible();
+    expect(within(hero).getByText("Hoy · 3 clases")).toBeVisible();
+    expect(within(hero).getByText("73 % de ocupación")).toBeVisible();
+    expect(within(hero).getByText("De 09:00 a 19:00")).toBeVisible();
+    expect(
+      within(screen.getByRole("region", { name: "Clases de hoy" }))
+        .getAllByRole("link")
+        .map((link) => link.textContent),
+    ).toEqual([
+      "09:00 Mat Pilates Daniela OrtizLlena",
+      "11:00 Reformer Pilates Daniela Ortiz7 lugares",
+      "18:00 Reformer Pilates Daniela Ortiz1 lugar",
+    ]);
+  });
+
+  it("says when it could not read today's classes", async () => {
+    server.use(
+      http.get(apiUrl(sessionsPath), () => new Response(null, { status: 500 })),
+    );
+    renderAdmin("/");
+
+    expect(
+      await screen.findByText("No pudimos cargar las clases de hoy."),
+    ).toBeVisible();
+    expect(screen.queryByText("Sin clases hoy.")).toBeNull();
   });
 
   it("groups the month's recommendations, hides settled ones, and shows at most three", async () => {
@@ -232,11 +274,7 @@ describe("Inicio for the Administrator", () => {
       name: "Recomendaciones",
     });
     const rows = await within(section).findAllByRole("listitem");
-    // Three groups, then «Ver las N» as the white list's last row.
-    expect(rows).toHaveLength(4);
-    expect(
-      rows.slice(0, 3).map((row) => row.querySelector("p")?.textContent),
-    ).toEqual([
+    expect(rows.map((row) => row.querySelector("p")?.textContent)).toEqual([
       "Revisa el horario de Daniela Ortiz",
       "Revisa el horario de Valeria Peña",
       "Revisa el horario de Emma Vargas",
@@ -247,7 +285,7 @@ describe("Inicio for the Administrator", () => {
       ),
     ).toBeVisible();
     expect(
-      within(rows[3]!).getByRole("link", { name: "Ver las 10" }),
+      within(section).getByRole("link", { name: "Ver las 10" }),
     ).toHaveAttribute("href", "/informes");
     expect(screen.queryByText("Recalcular")).toBeNull();
   });
@@ -326,7 +364,7 @@ describe("Inicio for the Coordinator", () => {
 
     const pending = await screen.findByRole("region", { name: "Por resolver" });
     expect(
-      await within(pending).findByText("3 clientas para contactar"),
+      await within(pending).findByText("Clientas para contactar"),
     ).toBeVisible();
     expect(
       await screen.findByRole("region", { name: "Clientas" }),

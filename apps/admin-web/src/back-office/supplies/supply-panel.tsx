@@ -12,13 +12,13 @@ import {
   FormLabel,
   FormMessage,
 } from "../../components/form/form";
-import { ExampleHint } from "../../components/form/example-hint";
 import { FormErrorSummary } from "../../components/form/form-error-summary";
 import { wholeNumberField } from "../../components/form/number-field";
 import {
   SidePanelBody,
   SidePanelFooter,
 } from "../../components/panel/side-panel";
+import { SummaryRow, SummaryRows } from "../../components/panel/summary-rows";
 import { Button } from "../../components/ui/button";
 import { InlineError } from "../../components/ui/inline-error";
 import { ConfirmDialog } from "../../components/ui/confirm-dialog";
@@ -134,11 +134,8 @@ export function SupplyPanelForm({
               <FormItem>
                 <FormLabel>Nombre</FormLabel>
                 <FormControl>
-                  <Input {...field} />
+                  <Input placeholder="Ej.: Papel higiénico" {...field} />
                 </FormControl>
-                <FormDescription>
-                  <ExampleHint example="Papel higiénico" />
-                </FormDescription>
                 <FormMessage />
               </FormItem>
             )}
@@ -151,24 +148,26 @@ export function SupplyPanelForm({
                 <FormItem>
                   <FormLabel>Cantidad en stock</FormLabel>
                   <FormControl>
-                    <Input inputMode="numeric" {...field} />
+                    <Input
+                      inputMode="numeric"
+                      placeholder="Ej.: 10"
+                      {...field}
+                    />
                   </FormControl>
                   <FormDescription>
-                    <ExampleHint example="10">
-                      Solo al crearlo: después cambia con retiros y
-                      reposiciones.
-                    </ExampleHint>
+                    Solo al crearlo: después cambia con retiros y reposiciones.
                   </FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
             />
           ) : (
-            <div className="flex flex-col gap-1.5">
-              <p className="tipo-compacto-600 text-texto">Cantidad en stock</p>
-              <p className="rounded-control border border-borde bg-superficie px-3 py-2.5 tipo-cuerpo text-texto tabular">
-                {unitsLabel(supply.quantityOnHand)}
-              </p>
+            <div className="flex flex-col gap-2">
+              <SummaryRows>
+                <SummaryRow label="Cantidad en stock" figure>
+                  {unitsLabel(supply.quantityOnHand)}
+                </SummaryRow>
+              </SummaryRows>
               <p className="tipo-secundario text-texto">
                 Cambia solo con «Registrar retiro» y «Registrar reposición».
               </p>
@@ -181,12 +180,10 @@ export function SupplyPanelForm({
               <FormItem>
                 <FormLabel>Umbral de alerta</FormLabel>
                 <FormControl>
-                  <Input inputMode="numeric" {...field} />
+                  <Input inputMode="numeric" placeholder="Ej.: 4" {...field} />
                 </FormControl>
                 <FormDescription>
-                  <ExampleHint example="4">
-                    Con esta cantidad o menos, Insumos lo marca con stock bajo.
-                  </ExampleHint>
+                  Con esta cantidad o menos, Insumos lo marca con stock bajo.
                 </FormDescription>
                 <FormMessage />
               </FormItem>
@@ -200,8 +197,8 @@ export function SupplyPanelForm({
           </Button>
           {supply === undefined ? null : (
             <Button
-              variant="link"
-              className="self-center"
+              variant="destructive"
+              size="lg"
               onClick={() => setConfirming(true)}
             >
               Archivar insumo
@@ -215,7 +212,6 @@ export function SupplyPanelForm({
           onOpenChange={setConfirming}
           title="¿Archivar este insumo?"
           confirmLabel="Archivar"
-          cancelLabel="Volver"
           busy={change.isPending}
           onConfirm={() => void archive()}
         >

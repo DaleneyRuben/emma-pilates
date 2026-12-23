@@ -50,6 +50,8 @@ test("serves the security headers and stays within its policy", async ({
   await sidebar(page)
     .getByRole("link", { name: /^Dinero(,|$)/ })
     .click();
+  // A roomy window opens the review beside the list, which locks nothing.
+  await page.setViewportSize({ width: 1100, height: 800 });
   await page.getByRole("button", { name: "Isabel Arce", exact: true }).click();
   const panel = page.getByRole("dialog", { name: "Revisar pago" });
   await expect(panel.getByText("Monto a verificar")).toBeVisible();
@@ -69,7 +71,7 @@ test("serves the security headers and stays within its policy", async ({
   });
   await expect(confirm).toBeVisible();
   expect(await bodyScrollable(page)).toBe(false);
-  await confirm.getByRole("button", { name: "Volver" }).click();
+  await confirm.getByRole("button", { name: "Cerrar" }).click();
   await expect(confirm).toHaveCount(0);
   expect(await bodyScrollable(page)).toBe(false);
 

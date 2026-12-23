@@ -272,8 +272,13 @@ export const glyphShapes = {
       <Path d="M16 16l4.5 4.5" />
     </>
   ),
-  // C2 C: a freeze's notice.
-  snowflake: <Path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9" />,
+  // Follow-up 346: a freeze, «Pausa» to people; the clock's circle.
+  circlePause: (
+    <>
+      <Circle cx={12} cy={12} r={8.5} />
+      <Path d="M10 9v6M14 9v6" />
+    </>
+  ),
   // Perfil's «Política de privacidad» (walkthrough n.º 16, C18): a shield
   // with a check, never the padlock (lucide shield-check).
   shield: (
@@ -318,6 +323,16 @@ export const glyphShapes = {
     </>
   ),
   chat: <Path d="M5 19l1.3-3.6A7.5 7.5 0 1 1 9 18.4z" />,
+  // E-C14, E-C20, E-K02: calling a Client, and WhatsApp's own mark.
+  handset: (
+    <Path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" />
+  ),
+  whatsapp: (
+    <>
+      <Path d="M4 20l1.3-3.9A8 8 0 1 1 8 18.7z" />
+      <Path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 .8a4 4 0 0 1-1.8-1.8l.8-1-1-2z" />
+    </>
+  ),
   list: <Path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01" />,
 } as const;
 

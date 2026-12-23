@@ -17,11 +17,11 @@ import {
   server,
   useMockServer,
 } from "../../test/msw";
-import { compactCard } from "../../test/compact-card";
+import { compactCard, findListRow } from "../../test/compact-card";
 import { renderAdmin } from "../../test/render-admin";
 import { signedInHandlers } from "../../test/session-handlers";
 import { useNarrowViewport } from "../../test/viewport";
-import { expectBrandedLoading } from "../../test/branded-loading";
+import { expectLoadingArea } from "../../test/loading-area";
 
 const reads: URLSearchParams[] = [];
 // The table's own read; the badge and panel list (100 rows) fall through.
@@ -36,7 +36,8 @@ const supplyTable = (respond: (params: URLSearchParams) => Response) =>
 const heading = () =>
   screen.findByRole("heading", { level: 1, name: "Insumos" });
 const rowOf = async (name: string) =>
-  (await screen.findByRole("cell", { name })).parentElement as HTMLElement;
+  (await screen.findByRole("cell", { name: new RegExp(`^${name}`) }))
+    .parentElement as HTMLElement;
 
 describe("AW08 Insumos on a desktop browser", () => {
   useMockServer();
@@ -52,18 +53,16 @@ describe("AW08 Insumos on a desktop browser", () => {
     renderAdmin("/estudio/insumos");
     await heading();
 
-    expectBrandedLoading("Cargando insumos…");
+    expectLoadingArea("Cargando insumos…");
     const paperRow = await rowOf("Papel higiénico");
-    const stock = within(paperRow).getByRole("cell", { name: "2" });
-    expect(stock).toHaveAttribute("data-label", "Cantidad en stock");
-    expect(stock).toHaveClass("md:text-right");
+    expect(within(paperRow).getByText("2 unid. en stock")).toBeVisible();
     expect(within(paperRow).getByText("Stock bajo")).toBeInTheDocument();
     expect(
       within(await rowOf("Alcohol en gel")).getByText("Stock bajo"),
     ).toBeInTheDocument();
     expect(
-      within(await rowOf("Detergente")).queryByText("Stock bajo"),
-    ).not.toBeInTheDocument();
+      within(await rowOf("Detergente")).getByText("Suficiente"),
+    ).toBeInTheDocument();
     expect(
       screen.getByText("Sucursal Centro · 2 con stock bajo"),
     ).toBeVisible();
@@ -99,7 +98,7 @@ describe("AW08 Insumos on a desktop browser", () => {
     );
     // Supply movements spec checks the chosen Supply inside the panel.
     expect(
-      await screen.findByRole("dialog", { name: "Registrar reposición" }),
+      await screen.findByRole("region", { name: "Registrar reposición" }),
     ).toBeInTheDocument();
     expect(screen.getByText("Sucursal Centro · ningún insumo con stock bajo"));
   });
@@ -132,7 +131,7 @@ describe("AW08 Insumos on a desktop browser", () => {
     );
 
     expect(await rowOf("Toallas")).toBeVisible();
-    expect(screen.queryByRole("cell", { name: "Detergente" })).toBeNull();
+    expect(screen.queryByRole("cell", { name: /^Detergente/ })).toBeNull();
     expect(screen.getByText(/^Sucursal Equipetrol ·/)).toBeVisible();
     expect(reads.at(-1)?.get("branchId")).toBe(equipetrol.id);
   });
@@ -214,24 +213,31 @@ describe("AW08 Insumos on a narrow browser", () => {
   useNarrowViewport();
   beforeEach(() => server.use(...signedInHandlers()));
 
-  it("labels each card's cells and shows the badge in the drawer", async () => {
+  it("labels each card's cells and shows the badge in «Más»", async () => {
     server.use(
       branchSuppliesHandler([paper]),
       supplyTable(() => jsonResponse(supplyPage([paper]))),
     );
     const { user } = renderAdmin("/estudio/insumos");
-    const row = await rowOf("Papel higiénico");
-    // FIX-088: the phone card, «Stock bajo» on its right.
+    const row = await findListRow("Papel higiénico");
+    // 345: the phone row, its tag and its two movements under the name.
     expect(compactCard(row)).toMatchObject({
       compact: true,
       title: "Papel higiénico",
       status: "Stock bajo",
       labels: 0,
     });
+    for (const action of ["Registrar retiro", "Registrar reposición"]) {
+      expect(
+        within(row).getByRole("button", {
+          name: `${action} de Papel higiénico`,
+        }),
+      ).toBeVisible();
+    }
 
-    await user.click(screen.getByRole("button", { name: "Abrir menú" }));
+    await user.click(screen.getByRole("link", { name: "Más" }));
     expect(
-      await screen.findByRole("link", { name: "Estudio, 1 con stock bajo" }),
+      await screen.findByRole("link", { name: "Insumos, 1 con stock bajo" }),
     ).toBeInTheDocument();
   });
 });

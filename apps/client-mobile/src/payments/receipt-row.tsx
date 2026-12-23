@@ -64,7 +64,7 @@ export function ReceiptRow({
         <Text style={styles.body} variant="titulo-fila">
           Elegir comprobante
         </Text>
-        <Chevron size={16} strokeWidth={1.7} tone="muted" />
+        <Chevron flush size={16} strokeWidth={1.7} tone="muted" />
       </Pressable>
     );
   }
@@ -126,7 +126,9 @@ export function ReceiptRow({
           onPress={onRemove}
           style={({ pressed }) => [styles.remove, pressed && styles.pressed]}
         >
-          <Glyph color={colors.text} name="cross" size={16} strokeWidth={1.6} />
+          <View style={styles.removeGlyph}>
+            <Glyph color={colors.text} name="cross" size={16} strokeWidth={1.6} />
+          </View>
         </Pressable>
       </View>
     </View>
@@ -148,7 +150,7 @@ const styles = StyleSheet.create({
   // Redesign C10: the glyph on a 36 pt 100 disc.
   icon: {
     alignItems: "center",
-    backgroundColor: colors.hairline,
+    backgroundColor: colors.secondaryTint,
     borderRadius: 18,
     height: 36,
     justifyContent: "center",
@@ -156,16 +158,16 @@ const styles = StyleSheet.create({
   },
   pressed: { opacity: 0.7 },
   readyActions: { alignItems: "center", flexDirection: "row" },
-  // Redesign C10b: the × sits at the row's edge, so less room on the right.
-  readyRow: { gap: spacing.sm, paddingRight: spacing.xs },
-  // Redesign C10b: a bare × on a 44 pt target.
-  remove: { alignItems: "center", height: 44, justifyContent: "center", width: 44 },
+  readyRow: { gap: spacing.sm },
+  // C10b (344u): a bare × ending with the lines. Its 44 pt target stays inside
+  // the row, as the scroll view cuts any touch past the column.
+  remove: { alignItems: "flex-end", height: 44, justifyContent: "center", width: 44 },
+  removeGlyph: { marginRight: -spacing.xs },
   row: {
     alignItems: "center",
     flexDirection: "row",
     gap: spacing.md,
     minHeight: 64,
-    paddingHorizontal: spacing.mdLg,
     paddingVertical: spacing.sm,
   },
   thumbnail: { borderRadius: radii.control, height: 48, width: 44 },

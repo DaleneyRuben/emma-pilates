@@ -143,7 +143,7 @@ export function RequestDaysOffScreen({
         revealEndWithKeyboard={writing}
         testID="days-off-form"
       >
-        <View style={styles.card}>
+        <View style={styles.card} testID="days-off-days">
           <CardLabel>Días</CardLabel>
           <View style={styles.days}>
             <DayBox label="Desde" onPress={() => setPicking("from")} value={startsOn} />
@@ -209,7 +209,8 @@ export function RequestDaysOffScreen({
 }
 
 const styles = StyleSheet.create({
-  card: { ...surfaces.card, gap: spacing.smLg, padding: spacing.lg },
+  // E-N11: a caption and its fields, with no lines (344u).
+  card: { ...surfaces.controls, gap: spacing.smLg },
   days: { flexDirection: "row", gap: spacing.smLg },
   panel: { flex: 1, paddingHorizontal: spacing.lg },
   panelTitle: { paddingBottom: spacing.sm, paddingTop: spacing.md },

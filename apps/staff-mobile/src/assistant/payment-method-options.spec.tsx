@@ -17,7 +17,7 @@ describe("PaymentMethodOptions", () => {
     const cash = within(screen.getByTestId("payment-method-cash"));
     expect(cash.getByTestId("glyph-check", { includeHiddenElements: true })).toHaveProp(
       "stroke",
-      colors.onEmphasis,
+      colors.white,
     );
     expect(
       within(screen.getByTestId("payment-method-qr")).queryByTestId("glyph-check", {

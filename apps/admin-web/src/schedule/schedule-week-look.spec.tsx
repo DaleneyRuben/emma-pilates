@@ -26,11 +26,10 @@ const cancelled = {
   },
 };
 
-// FIX-091 W2 (Horario B), verification 2026-11-20 and Rosa Emma (RW-horario):
-// today's header solid Rosa profundo over a soft 50 column (no strong Rubor
-// fill), each class in two lines, and each cancelled class as one thin line
-// in its place, still opening its read-only view.
-describe("W2 Horario: today marked softly, compact classes, cancelled lines", () => {
+// RW-horario (345): the week in one card, today's number in a solid circle,
+// each class with its hour, short type and places, and a cancelled one in its
+// place in a dashed box.
+describe("RW-horario: today, the classes and the cancelled ones", () => {
   useMockServer();
   beforeEach(() => {
     server.use(...signedInHandlers(), ...sessionFormHandlers());
@@ -42,26 +41,20 @@ describe("W2 Horario: today marked softly, compact classes, cancelled lines", ()
 
     const week = await screen.findByRole("table", { name: "Semana" });
     const headers = within(week).getAllByRole("columnheader");
-    // The day columns, not the strips of folded hours.
-    const cells = within(week)
-      .getAllByRole("cell")
-      .filter((cell) => cell.querySelector("[aria-expanded]") === null);
-    const todayIndex = headers.findIndex((header) =>
-      header.textContent?.includes("hoy"),
+    const today = headers.findIndex((header) =>
+      header.textContent?.endsWith("Hoy"),
     );
-    expect(todayIndex).toBeGreaterThanOrEqual(0);
-    expect(headers[todayIndex]).toHaveClass(
+    expect(today).toBeGreaterThanOrEqual(0);
+    const number = String(Number(boliviaToday().slice(8)));
+    expect(within(headers[today]!).getByText(number)).toHaveClass(
       "bg-primario",
       "text-sobre-primario",
     );
-    expect(cells[todayIndex]).toHaveClass("bg-superficie-hundida");
-    expect(cells[todayIndex]).not.toHaveClass("bg-rosa-200");
-    const otherDay = (todayIndex + 1) % 7;
-    expect(headers[otherDay]).toHaveClass("bg-superficie");
-    expect(cells[otherDay]).not.toHaveClass("bg-superficie-hundida");
+    // The other days count their classes instead.
+    expect(headers[(today + 1) % 7]).toHaveTextContent(/Sin clases$/);
   });
 
-  it("draws a class in two lines: its type, then the trainer and the places", async () => {
+  it("draws a class with its hour, its short type and the places left", async () => {
     server.use(
       http.get(apiUrl(sessionsPath), () =>
         jsonResponse([mondayReformer, wednesdayMat]),
@@ -72,25 +65,20 @@ describe("W2 Horario: today marked softly, compact classes, cancelled lines", ()
     const reformer = await screen.findByRole("button", {
       name: /^Reformer Pilates, 07:00/,
     });
-    const lines = within(reformer).getAllByText(/./, {
-      selector: "span[data-line]",
-    });
-    expect(lines.map((line) => line.textContent)).toEqual([
-      "Reformer Pilates",
-      `${mondayReformer.trainerName.split(" ")[0]} · 4 de ${mondayReformer.capacity}`,
+    expect([...reformer.children].map((line) => line.textContent)).toEqual([
+      "07:00",
+      "Reformer",
+      `${mondayReformer.capacity - 4} lugares`,
     ]);
     const full = screen.getByRole("button", { name: /^Mat Pilates, 16:00/ });
-    expect(
-      within(full)
-        .getAllByText(/./, { selector: "span[data-line]" })
-        .map((line) => line.textContent),
-    ).toEqual([
-      "Mat Pilates",
-      `${wednesdayMat.trainerName.split(" ")[0]} · Llena · 3 en espera`,
+    expect([...full.children].map((line) => line.textContent)).toEqual([
+      "16:00",
+      "Mat",
+      "Llena · 3",
     ]);
   });
 
-  it("draws a cancelled class as one thin line that still opens it", async () => {
+  it("draws a cancelled class in its place, and opens it", async () => {
     server.use(
       http.get(apiUrl(sessionsPath), () =>
         jsonResponse([mondayReformer, cancelled]),
@@ -98,32 +86,16 @@ describe("W2 Horario: today marked softly, compact classes, cancelled lines", ()
     );
     const { user } = renderAdmin(`/horario?week=${nextMonday}`);
 
-    const line = await screen.findByRole("button", {
+    const block = await screen.findByRole("button", {
       name: "Mat Pilates, 16:00, Daniela Ortiz, Cancelada · mínimo no alcanzado",
     });
-    expect(line).toHaveTextContent(/^cancelada · mínimo$/);
-    expect(line).toHaveAttribute("data-cancelled", "line");
-    expect(line.style.height).toBe("22px");
+    expect(within(block).getByText("16:00")).toHaveClass("line-through");
+    expect(block).toHaveClass("border-dashed");
+
+    await user.click(block);
     expect(
-      screen.getByText("Las canceladas quedan como una línea fina."),
+      await screen.findByRole("region", { name: /^Mat Pilates · / }),
     ).toBeInTheDocument();
-
-    await user.click(line);
-    expect(
-      await screen.findByRole("dialog", { name: "Clase cancelada" }),
-    ).toBeInTheDocument();
-  });
-
-  it("leaves the legend out of a week with nothing cancelled", async () => {
-    server.use(
-      http.get(apiUrl(sessionsPath), () => jsonResponse([mondayReformer])),
-    );
-    renderAdmin(`/horario?week=${nextMonday}`);
-
-    await screen.findByRole("button", { name: /Reformer Pilates, 07:00/ });
-    expect(
-      screen.queryByText("Las canceladas quedan como una línea fina."),
-    ).toBeNull();
   });
 
   describe("on a phone", () => {
@@ -144,18 +116,32 @@ describe("W2 Horario: today marked softly, compact classes, cancelled lines", ()
       );
     });
 
-    it("rings today's day tab on 50 while another day is shown", async () => {
+    it("counts each day's classes and names the day that is open", async () => {
+      server.use(
+        http.get(apiUrl(sessionsPath), () =>
+          jsonResponse([mondayReformer, cancelled]),
+        ),
+      );
+      renderAdmin(`/horario?week=${nextMonday}`);
+      const monday = await screen.findByRole("tab", { name: /^Lun/ });
+      expect(monday).toHaveAccessibleName(/, 1 clase$/);
+      expect(screen.getByRole("tab", { name: /^Mié/ })).toHaveAccessibleName(
+        /, sin clases$/,
+      );
+      expect(
+        screen.getByRole("heading", { name: /^Lunes \d+$/ }),
+      ).toBeVisible();
+    });
+
+    it("offers «Nueva clase» in a week with no class", async () => {
       server.use(http.get(apiUrl(sessionsPath), () => jsonResponse([])));
-      const today = boliviaToday();
-      const { user } = renderAdmin(`/horario?week=${weekStartOf(today)}`);
-      const tabs = await screen.findAllByRole("tab");
-      const todayTab = tabs.find((tab) => tab.textContent?.includes("hoy"));
-      const other = tabs.find((tab) => !tab.textContent?.includes("hoy"));
-      if (todayTab === undefined || other === undefined) throw new Error();
-      await user.click(other);
-      expect(todayTab).toHaveAttribute("aria-selected", "false");
-      expect(todayTab).toHaveClass("bg-superficie-hundida");
-      expect(todayTab).not.toHaveClass("bg-rosa-200");
+      renderAdmin(`/horario?week=${nextMonday}`);
+      expect(
+        await screen.findByText("No hay clases programadas esta semana."),
+      ).toBeVisible();
+      expect(
+        screen.getAllByRole("button", { name: "Nueva clase" }),
+      ).toHaveLength(2);
     });
   });
 });

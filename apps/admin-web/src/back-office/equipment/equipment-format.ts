@@ -95,7 +95,7 @@ export const holdingCount = (holding: TypeHolding) =>
     ? plural(holding.units.length, "unidad", "unidades")
     : `${holding.stock.quantity} en total`;
 
-/** FIX-091 (W10 A): a type's row in the Equipos table. */
+/** FIX-091 (W10 A): the counts a type's card says. */
 export const holdingSummary = (holding: TypeHolding) =>
   holding.tracking === "unit"
     ? {
@@ -117,11 +117,12 @@ export const holdsNone = (holding: TypeHolding) =>
     ? holding.units.length === 0
     : holding.stock.quantity === 0;
 
-export const statusPills = {
-  working: { tone: "exito", label: "Funciona" },
-  faulty: { tone: "advertencia", label: "Con falla" },
+/** What keeps a unit from working well; a working one says nothing. */
+export const unitFaults = {
+  working: null,
+  faulty: { tone: "neutral", label: "Con falla" },
   out_of_service: { tone: "error", label: "Fuera de servicio" },
 } as const satisfies Record<
   EquipmentDto["status"],
-  { tone: "exito" | "advertencia" | "error"; label: string }
+  { tone: "error" | "neutral"; label: string } | null
 >;

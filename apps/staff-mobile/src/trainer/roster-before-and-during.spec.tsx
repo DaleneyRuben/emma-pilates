@@ -75,10 +75,10 @@ describe("Trainer roster before and during the class (E6 B + A)", () => {
       block.getByText(`${formatListDate(startsAt)} · Achumani · 3/8 reservas`),
     ).toBeOnTheScreen();
     expect(screen.getByRole("header", { name: "Quién viene" })).toBeOnTheScreen();
-    // Audit E32 (E-I05, rule 13): the class's white drawing on the main card.
+    // Audit E32 (E-I05, rule 13): the class's cacao drawing on the main card.
     expect(
       screen.getByTestId("roster-block-hero-figure", { includeHiddenElements: true }),
-    ).toBeOnTheScreen();
+    ).toHaveStyle({ tintColor: "#6A4643" });
     expect(screen.getByText("12.ª clase")).toBeOnTheScreen();
     expect(screen.getByText("Primera clase")).toBeOnTheScreen();
     expect(screen.getByText("Nueva")).toBeOnTheScreen();
@@ -175,16 +175,16 @@ describe("Trainer roster before and during the class (E6 B + A)", () => {
       StyleSheet.flatten(panel.getByTestId("roster-scroll").props.contentContainerStyle),
     ).not.toMatchObject({ maxWidth: 560 });
     expect(panel.getByTestId("roster-footer")).toBeOnTheScreen();
-    // Audit SF-07 (E-I01T): the hero, rows and actions sit on one white panel.
+    // 1.7.0 E-I01T: the hero, rows and actions stand on the ground, flush with
+    // the column, under one line; no shadow and no closed panel.
     const sheet = panel.getByTestId("roster-sheet");
     expect(sheet).toHaveStyle({
-      backgroundColor: "#FFFBFB",
-      borderColor: "#F9E7DF",
-      borderRadius: 26,
-      borderWidth: 1,
+      borderColor: "#DABDB8",
+      borderTopWidth: 1,
       gap: 12,
-      padding: 14,
+      paddingVertical: 14,
     });
+    expect(StyleSheet.flatten(sheet.props.style)).not.toHaveProperty("boxShadow");
     expect(within(sheet).getByTestId("roster-block")).toBeOnTheScreen();
     expect(within(sheet).getByTestId("roster-footer")).toBeOnTheScreen();
     // Redesign E-I01T: the panel's list is titled by what it holds.

@@ -121,7 +121,7 @@ export function ViewAsScreen() {
             variant="plain"
           />
         ) : (
-          <RowCard label="El equipo">
+          <RowCard heading="El equipo">
             {people.map((member) => (
               <PersonRow
                 accessibilityLabel={member.name}

@@ -7,15 +7,19 @@ import {
 } from "@pilates/api-contracts";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Link2Off } from "lucide-react";
+import { CircleAlert, Clock, Wifi, X } from "../components/ui/icons";
 import { useState } from "react";
 import { adminFetch } from "../api/fetcher";
 import { useDocumentTitle } from "../app/use-document-title";
 import { buttonVariants } from "../components/ui/button";
 import { currentSessionQueryOptions } from "../session/session-queries";
 import { useStartSession } from "../session/use-start-session";
-import { AuthHeading, AuthLayout } from "./auth-layout";
-import { MessageDisc } from "./auth-notices";
+import {
+  AuthHeading,
+  AuthLayout,
+  AuthMessage,
+  AuthWaiting,
+} from "./auth-layout";
 import { BackToLoginLink } from "./back-to-login-link";
 import { CreatePasswordForm } from "./create-password-form";
 
@@ -40,32 +44,22 @@ const copy: Record<Purpose, { title: string; line: string }> = {
   },
 };
 
-function Message({ title, children }: { title: string; children: string }) {
-  return (
-    <div className="flex flex-col items-center gap-3 text-center">
-      <MessageDisc icon={Link2Off} />
-      <h1 className="tipo-titulo-pagina text-texto">{title}</h1>
-      <p className="tipo-cuerpo text-texto">{children}</p>
-    </div>
-  );
-}
-
 function ExpiredLink({ purpose }: { purpose: Purpose }) {
   if (purpose === "activation") {
     // Only the studio can issue a new invitation (follow-up 35).
     return (
-      <Message title="Este enlace ya no es válido">
+      <AuthMessage icon={Clock} title="Este enlace ya no es válido">
         Las invitaciones vencen a los 7 días y sirven una sola vez. Pide a la
         administración del estudio que te envíe una nueva.
-      </Message>
+      </AuthMessage>
     );
   }
   return (
     <>
-      <Message title="Este enlace ya no es válido">
+      <AuthMessage icon={Clock} title="Este enlace ya no es válido">
         Los enlaces para restablecer la contraseña vencen a los 30 minutos y
         sirven una sola vez.
-      </Message>
+      </AuthMessage>
       <Link
         to="/recuperar-contrasena"
         className={buttonVariants({ size: "lg" })}
@@ -175,30 +169,28 @@ export function CreatePasswordPage({ token }: { token: string | undefined }) {
   return (
     <AuthLayout>
       {state === "loading" ? (
-        <p role="status" className="text-center tipo-cuerpo text-texto">
-          Revisando el enlace…
-        </p>
+        <AuthWaiting>Revisando el enlace…</AuthWaiting>
       ) : null}
       {state === "unavailable" ? (
-        <p role="alert" className="text-center tipo-cuerpo text-texto">
+        <AuthMessage icon={Wifi} role="alert">
           No pudimos revisar el enlace. Inténtalo de nuevo en unos minutos.
-        </p>
+        </AuthMessage>
       ) : null}
       {typeof state === "object" && state.status === "invalid" ? (
-        <Message title="Este enlace no es válido">
+        <AuthMessage icon={CircleAlert} title="Este enlace no es válido">
           Abre el enlace completo del correo más reciente que recibiste.
-        </Message>
+        </AuthMessage>
       ) : null}
       {typeof state === "object" && state.status === "expired" ? (
         <ExpiredLink purpose={state.purpose} />
       ) : null}
       {typeof state === "object" && state.status === "removed" ? (
         // Follow-up 35: the 30-day cleanup removed the invitation.
-        <Message title="Esta invitación ya no está activa">
+        <AuthMessage icon={X} title="Esta invitación ya no está activa">
           Pasaron 30 días sin activarla, así que se eliminó. Para tener una
           cuenta, una administradora tiene que crear una invitación nueva en
           Personal.
-        </Message>
+        </AuthMessage>
       ) : null}
       {typeof state === "object" && state.status === "current" ? (
         <>

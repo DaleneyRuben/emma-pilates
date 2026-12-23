@@ -40,7 +40,11 @@ describe("Gastos: an eliminated Expense under «Ver gastos borrados»", () => {
 
   it("says where the Expense goes and lists it there", async () => {
     const { user } = renderAdmin("/dinero/gastos?month=2026-09");
-    await user.click(await screen.findByRole("button", { name: "Reparación" }));
+    await user.click(
+      await screen.findByRole("button", {
+        name: "Editar el gasto de Reparación",
+      }),
+    );
     const panel = await screen.findByRole("dialog", { name: "Editar gasto" });
     await user.click(
       within(panel).getByRole("button", { name: "Eliminar gasto" }),
