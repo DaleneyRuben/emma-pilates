@@ -1,4 +1,7 @@
-import type { UnfinishedPurchaseDto } from "@pilates/api-contracts";
+import {
+  classCountLabel,
+  type UnfinishedPurchaseDto,
+} from "@pilates/api-contracts";
 import { useQuery } from "@tanstack/react-query";
 import type { ColumnDef } from "@tanstack/react-table";
 import { useState, type ReactNode } from "react";
@@ -92,7 +95,7 @@ const purchaseCard = (
   avatar: <ClientPhoto name={purchase.name} photo={purchase.photo} size={40} />,
   title: purchase.name,
   lines: [
-    `${purchase.classAllowance} clases`,
+    classCountLabel(purchase.classAllowance),
     deadlineLine(purchase),
     <ClientPhone key="phone" phone={purchase.phone} />,
   ],

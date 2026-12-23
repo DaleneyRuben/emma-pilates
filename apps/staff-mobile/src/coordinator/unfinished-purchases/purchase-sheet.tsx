@@ -1,4 +1,5 @@
 import {
+  classCountLabel,
   formatMoney,
   unfinishedPurchaseMessage,
   type UnfinishedPurchaseDto,
@@ -43,7 +44,7 @@ export function PurchaseSheet({
   return (
     <FormSheet onClose={onClose} testID="unfinished-purchase-sheet" visible>
       <ContactSheetHeader
-        detail={`${purchase.classAllowance} clases · ${formatMoney(purchase.amountDueCentavos)}`}
+        detail={`${classCountLabel(purchase.classAllowance)} · ${formatMoney(purchase.amountDueCentavos)}`}
         name={name}
         onOpenFile={onOpenFile}
       />

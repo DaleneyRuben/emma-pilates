@@ -5,6 +5,10 @@ import type { UnfinishedPurchaseDto } from "./generated/models";
 export const formatDeadline = (expiresAt: string, now?: Date): string =>
   `${formatNearDay(expiresAt, now)} a las ${formatTime(expiresAt)}`;
 
+/** «12 clases», «1 clase». */
+export const classCountLabel = (count: number): string =>
+  `${count} ${count === 1 ? "clase" : "clases"}`;
+
 /** What the team writes to a Client who did not finish her purchase. */
 export const unfinishedPurchaseMessage = (
   purchase: Pick<
@@ -14,7 +18,7 @@ export const unfinishedPurchaseMessage = (
 ): string => {
   const name = purchase.name.trim().split(/\s+/)[0] ?? purchase.name;
   if (!purchase.hasReceipt) {
-    return `Hola, ${name}. ¿Te ayudo con tu plan de ${purchase.classAllowance} clases? Puedes comprarlo en la app o pagarlo en el estudio.`;
+    return `Hola, ${name}. ¿Te ayudo con tu plan de ${classCountLabel(purchase.classAllowance)}? Puedes comprarlo en la app o pagarlo en el estudio.`;
   }
   return purchase.open
     ? `Hola, ${name}. Falta enviar tu comprobante. Abre tu compra, elige la foto otra vez y toca “Enviar comprobante”. ¿Te ayudo?`
