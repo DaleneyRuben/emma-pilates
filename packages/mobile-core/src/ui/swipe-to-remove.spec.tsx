@@ -1,5 +1,5 @@
 import { fireEvent, render, within } from "@testing-library/react-native";
-import { Pressable } from "react-native";
+import { Pressable, StyleSheet } from "react-native";
 
 import { Text } from "./text";
 import { SwipeToRemove, useRemoveAction } from "./swipe-to-remove";
@@ -101,7 +101,18 @@ describe("SwipeToRemove", () => {
       borderLeftWidth: 1,
       width: 96,
     });
-    expect(screen.getByTestId("row-content")).toHaveStyle({ backgroundColor: "#FAF7F2" });
+    // C19, 19T: at rest the row lets the ground show, so the rose behind it
+    // is never cut; the Marfil and «Borrar» come with the swipe.
+    expect(StyleSheet.flatten(screen.getByTestId("row-content").props.style)).not.toHaveProperty(
+      "backgroundColor",
+    );
+    expect(screen.getByTestId("row-backdrop", { includeHiddenElements: true })).toHaveStyle({
+      backgroundColor: "#FAF7F2",
+      opacity: 0,
+    });
+    expect(screen.getByTestId("row-under", { includeHiddenElements: true })).toHaveStyle({
+      opacity: 0,
+    });
     const glyph = within(action).getByTestId("glyph-trash", { includeHiddenElements: true });
     expect(glyph).toHaveProp("stroke", "#A04640");
     expect(glyph).toHaveProp("width", 20);
