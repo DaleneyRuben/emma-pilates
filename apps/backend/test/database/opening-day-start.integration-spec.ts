@@ -129,15 +129,15 @@ describe('the start of a Plan sold before the studio opens', () => {
     await expect(
       world.prisma.subscription.findUniqueOrThrow({ where: { id: free.id } }),
     ).resolves.toMatchObject({ endsOn: new Date('2026-10-11') });
-    // Her access still books today, so the notice stays as it was.
+    // Nobody books before the opening (booking ADR-0022), her access included.
     await expect(
       world.prisma.notification.findMany({
         where: { accountId: guest.accountId, type: 'payment_confirmed' },
         select: { message: true },
       }),
     ).resolves.toEqual([
-      { message: '¡Ya puedes reservar clases!' },
-      { message: '¡Ya puedes reservar clases!' },
+      { message: 'Te avisaremos cuando puedas reservar.' },
+      { message: 'Te avisaremos cuando puedas reservar.' },
     ]);
   });
 });
