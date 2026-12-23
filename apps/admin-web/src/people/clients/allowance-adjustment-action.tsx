@@ -1,5 +1,6 @@
 import {
   getGetAdminClientQueryKey,
+  getListAdminClientsQueryKey,
   recordAllowanceAdjustment,
   type RecordAllowanceAdjustmentDtoReason,
 } from "@pilates/api-contracts";
@@ -49,9 +50,14 @@ export function AllowanceAdjustmentAction({
     setFailure(null);
     try {
       await record.mutateAsync();
-      await queryClient.invalidateQueries({
-        queryKey: getGetAdminClientQueryKey(clientId),
-      });
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: getGetAdminClientQueryKey(clientId),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: getListAdminClientsQueryKey(),
+        }),
+      ]);
       setOpen(false);
     } catch {
       setFailure("No pudimos registrar la clase. Inténtalo de nuevo.");

@@ -1,3 +1,4 @@
+import { getListAdminClientsQueryKey } from "@pilates/api-contracts";
 import { screen, waitFor, within } from "@testing-library/react";
 import { http } from "msw";
 import { apiUrl, jsonResponse, server, useMockServer } from "../../test/msw";
@@ -78,6 +79,33 @@ describe("AW22 courtesy and class return", () => {
 
     await waitFor(() =>
       expect(adjustments).toEqual([{ classes: 1, reason: "class_return" }]),
+    );
+  });
+
+  // Her row beside the file says «le quedan N de M» too.
+  it("reads the list again after a returned class", async () => {
+    const { user, queryClient } = renderAdmin("/clientas");
+    await user.click(
+      await screen.findByRole("button", { name: "Lucía Fernández" }),
+    );
+    const panel = await screen.findByRole("region", {
+      name: "Lucía Fernández",
+    });
+    const refreshed = jest.spyOn(queryClient, "invalidateQueries");
+    await user.click(
+      await within(panel).findByRole("button", { name: "Devolver una clase" }),
+    );
+    const dialog = await screen.findByRole("alertdialog", {
+      name: /clase devuelta/,
+    });
+    await user.click(
+      within(dialog).getByRole("button", { name: "Registrar devolución" }),
+    );
+
+    await waitFor(() =>
+      expect(refreshed).toHaveBeenCalledWith({
+        queryKey: getListAdminClientsQueryKey(),
+      }),
     );
   });
 });
