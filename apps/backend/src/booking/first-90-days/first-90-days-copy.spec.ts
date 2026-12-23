@@ -1,14 +1,13 @@
 import { lifecycleCopy } from './first-90-days-copy';
 
-// They go out by days since the plan started, so none may say or assume that
-// the Client already came to a class.
+// Only day_2 may say that the Client came: it waits for her first class. The
+// others go out by days since the plan started.
 describe('lifecycleCopy', () => {
   it('keeps every milestone to one or two short sentences', () => {
     expect(lifecycleCopy).toEqual({
       day_2: {
-        title: 'Tus primeras clases',
-        message:
-          'Reserva cuando quieras y elige el horario que te quede mejor.',
+        title: '¿Cómo te fue en tu primera clase?',
+        message: 'Elige tu próxima clase cuando quieras.',
       },
       week_1: {
         title: 'Tu primera semana',

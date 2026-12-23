@@ -1,9 +1,9 @@
 import { sendLifecycleMessages } from './send-lifecycle-messages';
 
 const startsOn = new Date('2026-10-01T00:00:00.000Z');
-const today = new Date('2026-10-08T00:00:00.000Z');
+const today = new Date('2026-10-31T00:00:00.000Z');
 // 09:00 on the same day in La Paz, when date-triggered pushes go out.
-const occurredAt = new Date('2026-10-08T13:00:00.000Z');
+const occurredAt = new Date('2026-10-31T13:00:00.000Z');
 
 describe('sendLifecycleMessages', () => {
   it('records each due milestone once with destination none', async () => {
@@ -29,20 +29,21 @@ describe('sendLifecycleMessages', () => {
     expect(record).toHaveBeenCalledWith({
       clientId: 'client-1',
       accountId: 'account-1',
-      milestone: 'day_2',
+      milestone: 'week_1',
       notification: null,
     });
     expect(record).toHaveBeenNthCalledWith(2, {
       clientId: 'client-1',
       accountId: 'account-1',
-      milestone: 'week_1',
+      milestone: 'day_30',
       notification: {
         accountId: 'account-1',
         category: 'reminder',
-        type: 'lifecycle_week_1',
-        businessEventKey: 'lifecycle:week_1:client-1',
-        title: 'Tu primera semana',
-        message: '¿Dudas sobre los ejercicios? Cuéntale a tu instructora.',
+        type: 'lifecycle_day_30',
+        businessEventKey: 'lifecycle:day_30:client-1',
+        title: 'Tu primer mes',
+        message:
+          '¿Qué te gustaría trabajar ahora? Cuéntalo en tu próxima clase.',
         destination: null,
         occurredAt,
       },
@@ -61,7 +62,7 @@ describe('sendLifecycleMessages', () => {
             clientId: 'client-1',
             accountId: 'account-1',
             startsOn,
-            sentMilestones: ['day_2', 'week_1'],
+            sentMilestones: ['week_1', 'day_30'],
           },
         ]),
         record,
@@ -100,7 +101,7 @@ describe('sendLifecycleMessages', () => {
       clientId,
       accountId: `account-${clientId}`,
       startsOn,
-      sentMilestones: ['day_2'],
+      sentMilestones: ['week_1'],
     });
 
     await expect(
@@ -114,7 +115,7 @@ describe('sendLifecycleMessages', () => {
       }),
     ).rejects.toThrow('first_90_days failed for 1 item: broken');
     expect(record).toHaveBeenLastCalledWith(
-      expect.objectContaining({ clientId: 'fine', milestone: 'week_1' }),
+      expect.objectContaining({ clientId: 'fine', milestone: 'day_30' }),
     );
   });
 });

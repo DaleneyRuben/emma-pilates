@@ -10,6 +10,7 @@ const booking = {
   classTypeName: 'Mat Pilates',
   startsAt,
   createdAt: at('2026-09-20T15:00:00.000Z'),
+  isFirstClass: false,
 };
 
 describe('due class reminders', () => {
@@ -69,6 +70,40 @@ describe('class reminder copy', () => {
       destination: { type: 'booking', id: 'booking-1' },
       occurredAt: at('2026-09-21T22:00:00.000Z'),
     });
+  });
+
+  it('tells her what to bring the day before her first class', () => {
+    expect(
+      classReminderNotice({
+        ...booking,
+        isFirstClass: true,
+        kind: 'day',
+        occurredAt: at('2026-09-21T22:00:00.000Z'),
+      }),
+    ).toMatchObject({
+      type: 'class_reminder_day',
+      businessEventKey: 'class-reminder-day:booking-1',
+      title: 'Mañana es tu primera clase: 18:00',
+      message: 'Trae medias antideslizantes y llega 5 a 10 minutos antes.',
+      destination: { type: 'booking', id: 'booking-1' },
+    });
+  });
+
+  it('keeps the usual words for her first class once the day has come', () => {
+    const today = at('2026-09-22T12:00:00.000Z');
+    for (const kind of ['day', 'hour'] as const) {
+      expect(
+        classReminderNotice({
+          ...booking,
+          isFirstClass: true,
+          kind,
+          occurredAt: today,
+        }),
+      ).toMatchObject({
+        title: 'Recordatorio',
+        message: 'Hoy tienes Mat Pilates a las 18:00.',
+      });
+    }
   });
 
   it('says the class starts in 2 hours when it is still tomorrow', () => {
