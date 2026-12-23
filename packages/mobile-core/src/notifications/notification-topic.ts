@@ -29,6 +29,7 @@ const byType: Readonly<Record<string, GlyphName>> = {
   class_reminder_day: "clock",
   class_reminder_hour: "clock",
   feedback_received: "message",
+  google_review: "star",
   payout_qr_expiring: "receipt",
   payout_qr_expired: "receipt",
   payout_qr_problem: "receipt",

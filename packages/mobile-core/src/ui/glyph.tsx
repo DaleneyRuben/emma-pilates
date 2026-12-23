@@ -111,6 +111,8 @@ export const glyphShapes = {
   ),
   // Kit `hourglass` (C11's pending payment): two curved bulbs between caps.
   hourglass: <Path d="M7 4h10M7 20h10M8 4c0 4 4 5 4 8s-4 4-4 8M16 4c0 4-4 5-4 8s4 4 4 8" />,
+  // Idea 16: the request for a Google review.
+  star: <Path d="M12 4l2.4 5 5.4.7-4 3.8 1 5.4L12 16.3 7.2 18.9l1-5.4-4-3.8 5.4-.7z" />,
   leaf: (
     <>
       <Path d="M5.5 18.5c0-7.5 5-12.5 13-13.5-.6 8.3-5.6 13.5-13 13.5z" />
