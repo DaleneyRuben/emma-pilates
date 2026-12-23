@@ -2,8 +2,10 @@ import {
   cancelBooking,
   cancelBookingLate,
   cancelClientInvitation,
+  closeClientOpenPurchase,
   correctClientInvitationEmail,
   createBooking,
+  getClientOpenPurchase,
   inviteClient,
   joinSessionWaitlist,
   leaveWaitlist,
@@ -20,7 +22,9 @@ import {
   type ClientInvitationResultDto,
   type InviteClientDto,
   type InvoiceDataDto,
+  type OpenPurchaseDto,
   type SaleMistakeDto,
+  type UnfinishedPurchaseDto,
 } from "@pilates/api-contracts";
 import { randomUUID } from "expo-crypto";
 
@@ -43,6 +47,9 @@ export type AssistantApi = {
   /** E-R13: inside the window the class is spent; the app has said so. */
   cancelBookingLate: (bookingId: string) => Promise<void>;
   cancelInvitation: (clientId: string) => Promise<void>;
+  /** The purchase a Client left open in her app, which stops a sale. */
+  findOpenPurchase: (clientId: string) => Promise<UnfinishedPurchaseDto | null>;
+  closeOpenPurchase: (purchaseIntentId: string) => Promise<void>;
   correctInvitationEmail: (clientId: string, email: string) => Promise<ClientInvitationDto>;
   inviteClient: (input: InviteClientDto) => Promise<ClientInvitationResultDto>;
   leaveWaitlist: (waitlistEntryId: string) => Promise<void>;
@@ -185,6 +192,13 @@ export function createAssistantApi(fetcher: typeof globalThis.fetch): AssistantA
     },
     async undoArrival(bookingId) {
       requireSuccess(await undoBookingArrival(bookingId, undefined, fetcher));
+    },
+    async findOpenPurchase(clientId) {
+      const response = await getClientOpenPurchase(clientId, undefined, fetcher);
+      return (requireSuccess(response) as OpenPurchaseDto).purchase;
+    },
+    async closeOpenPurchase(purchaseIntentId) {
+      requireSuccess(await closeClientOpenPurchase(purchaseIntentId, undefined, fetcher));
     },
     async reportSaleMistake(paymentId, reason) {
       const response = await reportSaleMistake(paymentId, { reason }, undefined, fetcher);

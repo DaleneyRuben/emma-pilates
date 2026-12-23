@@ -7,6 +7,7 @@ import {
 } from "@pilates/api-contracts";
 import {
   boliviaCivilDate,
+  BrandToast,
   FormScrollView,
   invoiceChoiceFrom,
   invoiceDataPayload,
@@ -31,6 +32,7 @@ import { useAssistantWorkspace } from "./assistant-workspace";
 import { AssistantApiError, createAssistantApi } from "./assistant-api";
 import { describeClasses } from "./assistant-format";
 import type { ClientContext } from "./client-overview-screen";
+import { CloseOpenPurchase } from "./close-open-purchase";
 import { deskSaleKey, deskSaleRecorded } from "./desk-sale-keys";
 import {
   FrontDeskReceiptCard,
@@ -61,9 +63,11 @@ type Sent =
 const inReviewLine = "La clienta tiene un pago en revisión.";
 const recordedLine = "Este pago ya quedó registrado.";
 
+const openPurchaseLine = "La clienta tiene una compra en curso desde la app.";
+
 const paymentProblems: Record<string, string> = {
   subscription_not_expired: "La clienta ya tiene un plan activo.",
-  purchase_intent_open_exists: "La clienta tiene una compra en curso desde la app.",
+  purchase_intent_open_exists: openPurchaseLine,
   branch_not_assigned: "Solo puedes registrar pagos en tus sucursales.",
   plan_not_purchasable: "Este plan ya no está disponible.",
   start_date_out_of_window: "Esa fecha de inicio no está disponible.",
@@ -100,6 +104,8 @@ export function ConfirmCashPaymentScreen({
   // 337k (E-P02a): the API holds a payment in review, or this very sale with
   // other data (its first reply was lost), so nothing here can be sent.
   const [closedLine, setClosedLine] = useState<string | null>(null);
+  // Reception closed the purchase that stopped this sale.
+  const [purchaseClosed, setPurchaseClosed] = useState(false);
   const [sent, setSent] = useState<Sent | null>(null);
   const today = boliviaCivilDate(new Date());
   const [startsOn, setStartsOn] = useState(today);
@@ -228,6 +234,7 @@ export function ConfirmCashPaymentScreen({
   }
 
   const cash = method === "cash";
+  const purchaseInTheWay = failure === openPurchaseLine;
   // E-P02b, E-P03a/b, E-P05: a disabled button's label is its reason; while
   // the photo uploads (E-P05c/d) it only waits, with its own words.
   const branchMissing = branchId === null ? "Elige la sucursal" : undefined;
@@ -236,10 +243,28 @@ export function ConfirmCashPaymentScreen({
   const footer = (
     <View style={styles.end} testID="payment-actions">
       {failure !== null ? <NoticeRow bordered danger message={failure} /> : null}
+      {purchaseInTheWay ? (
+        <CloseOpenPurchase
+          api={api}
+          clientId={clientId}
+          clientName={clientName}
+          onClosed={() => {
+            setFailure(null);
+            setPurchaseClosed(true);
+          }}
+          onGone={() => setFailure(null)}
+          onSent={() => setClosedLine(inReviewLine)}
+        />
+      ) : null}
       {cash ? (
         <PrimaryButton
           busy={submitting}
-          disabled={branchId === null || invoiceData === "incomplete" || lockedTo === "qr"}
+          disabled={
+            branchId === null ||
+            invoiceData === "incomplete" ||
+            lockedTo === "qr" ||
+            purchaseInTheWay
+          }
           disabledReason={branchMissing ?? invoiceIncompleteNote(invoice) ?? undefined}
           label={`Confirmar ${amount} en efectivo`}
           onPress={() => void confirm()}
@@ -253,7 +278,8 @@ export function ConfirmCashPaymentScreen({
             receipt === null ||
             uploading !== null ||
             invoiceData === "incomplete" ||
-            lockedTo === "cash"
+            lockedTo === "cash" ||
+            purchaseInTheWay
           }
           disabledReason={
             branchMissing ??
@@ -333,6 +359,12 @@ export function ConfirmCashPaymentScreen({
           </FormScrollView>
         </View>
       </CenteredCard>
+      {purchaseClosed ? (
+        <BrandToast
+          onClose={() => setPurchaseClosed(false)}
+          title="Compra cerrada. Ya puedes cobrarle."
+        />
+      ) : null}
     </Screen>
   );
 }
