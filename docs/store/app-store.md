@@ -129,8 +129,10 @@ Transparency prompt).
 | User Content | Photos (profile, transfer receipts); Customer Support (the feedback text) | Yes | App Functionality |
 | Identifiers | User ID; Device ID (the random installation identifier for push) | Yes | App Functionality |
 | Diagnostics | Crash Data | No | App Functionality |
+| Health & Fitness (**Emma Pilates Staff only**, from 1.7.0) | Health (the optional note of a health pause that Administrators and the Coordinator write) | Yes | App Functionality |
 
-No location, contacts, health data, browsing history, or usage analytics.
+No location, contacts, browsing history, or usage analytics in either app, and
+no health data in the Client app.
 
 ### Before each submission
 

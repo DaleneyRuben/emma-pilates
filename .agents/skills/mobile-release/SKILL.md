@@ -62,6 +62,7 @@ Run this list for **both apps** on every store version and every listing change.
 - **Play listing upload:** upload one file at a time, about 10 s apart. Parallel uploads overwrite each other.
 - **AI asset declaration** (Play): ask her every time. Until now the answer has been «No etiquetar».
 - **Review accounts** in Play «App content → App access» and App Store «Sign-in information» match the store-review Accounts ([run-script runbook](../../../docs/runbooks/run-script.md)). She types the passwords.
+- **Privacy forms, with 1.7.0 (Staff only).** Update both store forms of Emma Pilates Staff: Play «Data safety» gains Health info ([answers](../../../docs/store/play-data-safety.md#data-types-staff-app)) and the App Store «App Privacy» gains Health ([table](../../../docs/store/app-store.md#app-privacy-labels)).
 - **Release notes** in es-419: short bullets in her words, one per change a user can notice.
 
 **Store settings, both apps alike** (if one differs, tell her and change it only with her OK)
