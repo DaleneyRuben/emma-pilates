@@ -22,6 +22,7 @@ import {
   SegmentedTabs,
   StateScreen,
   spacing,
+  useLoadFailed,
   useMountedAt,
   usePullToRefresh,
   useRefetchOnFocus,
@@ -40,6 +41,8 @@ import { useRef, useState } from "react";
 import { ScrollView, StyleSheet } from "react-native";
 
 import { useClientFetcher } from "../client-fetcher";
+import { useRetryCachedHome } from "../home/retry-cached-home";
+import { actionFailure } from "./action-failure";
 import { bookingRejectionMessage, problemCode } from "./booking-rejection-copy";
 import { BookingRow, CancelBookingFacts } from "./booking-card";
 import { BookingsLoading } from "./booking-loading";
@@ -111,6 +114,9 @@ export function BookingsScreen({
   const queryKeys = [getListUpcomingBookingsQueryKey(), getGetCurrentClientSubscriptionQueryKey()];
   useRefetchOnFocus(queryKeys);
   const refreshControl = usePullToRefresh(queryKeys);
+  const loadFailed = useLoadFailed(upcoming);
+  // Without the error there is no «Reintentar»: ask again until the server answers.
+  useRetryCachedHome(upcoming.isError && !loadFailed, queryKeys);
 
   const refresh = () =>
     Promise.all([
@@ -159,8 +165,8 @@ export function BookingsScreen({
             "No pudimos cancelar la reserva. Inténtalo de nuevo.",
         );
       }
-    } catch {
-      setFailure("No pudimos cancelar la reserva. Inténtalo de nuevo.");
+    } catch (error) {
+      setFailure(actionFailure("No pudimos cancelar la reserva.", error));
     } finally {
       cancelStarted.current = false;
       setCancelInFlight(false);
@@ -183,8 +189,8 @@ export function BookingsScreen({
       } else {
         setFailure("No pudimos sacarte de la lista de espera. Inténtalo de nuevo.");
       }
-    } catch {
-      setFailure("No pudimos sacarte de la lista de espera. Inténtalo de nuevo.");
+    } catch (error) {
+      setFailure(actionFailure("No pudimos sacarte de la lista de espera.", error));
     } finally {
       await refresh();
     }
@@ -232,7 +238,7 @@ export function BookingsScreen({
   const ListScroll = wide ? ScrollView : FootScrollView;
   const upcomingView = upcoming.isPending ? (
     <BookingsLoading />
-  ) : upcoming.isError || upcoming.data.status !== 200 ? (
+  ) : loadFailed ? (
     <QueryFailure label="No pudimos cargar tus reservas." onRetry={() => void upcoming.refetch()} />
   ) : items.length === 0 ? (
     <ListScroll contentContainerStyle={styles.empty} refreshControl={refreshControl}>

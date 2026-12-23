@@ -26,6 +26,7 @@ import {
   TabletColumns,
   Text,
 } from "@pilates/mobile-core";
+import { actionFailure } from "./action-failure";
 import { currentBookingDetail, otherClassesCopy } from "./reschedule-copy";
 import { useNavigation } from "@react-navigation/native";
 import { useQuery } from "@tanstack/react-query";
@@ -141,8 +142,8 @@ export function RescheduleScreen({
         bookingRejectionMessage(problemCode(response.data)) ??
           "No pudimos reprogramar la reserva. Inténtalo de nuevo.",
       );
-    } catch {
-      setFailure("No pudimos reprogramar la reserva. Inténtalo de nuevo.");
+    } catch (error) {
+      setFailure(actionFailure("No pudimos reprogramar la reserva.", error));
     } finally {
       setSubmitting(false);
     }

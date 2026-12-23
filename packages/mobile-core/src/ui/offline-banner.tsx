@@ -1,4 +1,5 @@
 import { notifyManager, onlineManager, useQueryClient } from "@tanstack/react-query";
+import { StatusBar } from "expo-status-bar";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -54,6 +55,22 @@ export function useConnectionLost(): boolean {
   return !online || unreachable;
 }
 
+/**
+ * Whether a screen has to show its load failure. While «Sin conexión.
+ * Mostrando lo último guardado» is up, an answer already saved shows instead
+ * (owner, 2026-12-22); without one, or when the server answers badly, it fails.
+ */
+export function useLoadFailed(query: {
+  data: { status: number } | undefined;
+  error: unknown;
+  isError: boolean;
+}): boolean {
+  const lost = useConnectionLost();
+  // Its own error is read too: the strip hears of it one render later.
+  const saved = query.data?.status === 200 && (lost || failedToConnect(query.error));
+  return query.data?.status !== 200 || (query.isError && !saved);
+}
+
 // C02i3: a screen that says «Sin conexión» itself (Inicio's aviso strip)
 // owns the notice while it is focused, and the top banner steps aside.
 let owners = 0;
@@ -88,6 +105,8 @@ export function OfflineBanner() {
   // top inset of their own.
   return (
     <SafeAreaView edges={["top"]} style={styles.area}>
+      {/* The strip runs behind the clock, which was black on it (owner, 2026-12-22). */}
+      <StatusBar style="light" />
       <View accessibilityRole="alert" style={styles.banner}>
         <Text style={styles.text} tone="onDark" variant="cuerpo">
           Sin conexión. Mostrando lo último guardado.

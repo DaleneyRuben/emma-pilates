@@ -119,6 +119,7 @@ export * from "./ui/redesign-pieces";
 export * from "./ui/main-card";
 export * from "./ui/failure-box";
 export * from "./ui/notice-row";
+export * from "./api/connection-error";
 export * from "./ui/offline-banner";
 export * from "./ui/outlined-button";
 export * from "./ui/photo-upload-ring";
