@@ -3,7 +3,7 @@ import type {
   StudioClosureDto,
 } from "@pilates/api-contracts";
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   SidePanel,
   SidePanelBody,
@@ -11,11 +11,13 @@ import {
 } from "../components/panel/side-panel";
 import { Button } from "../components/ui/button";
 import { NeutralNotice } from "../components/ui/neutral-notice";
+import { firstNameOf } from "../people/clients/health-pause/health-pause-copy";
 import type { Branch } from "../shell/branch/branch-context";
 import { CloseDaysForm, type ClosurePreview } from "./close-days-form";
 import {
   closurePreviewQueryOptions,
   closureProblem,
+  mayHaveClosed,
   useCloseStudio,
 } from "./close-days-queries";
 import { closedSummary, closedTitle } from "./close-days-words";
@@ -29,8 +31,17 @@ function Closed({
   closure: StudioClosureDto;
   onDone: () => void;
 }) {
+  const top = useRef<HTMLDivElement>(null);
+  // The panel stays, so it starts again at its top, on its new title.
+  useEffect(() => {
+    const panel = top.current?.closest('[role="dialog"]');
+    if (!panel) return;
+    panel.scrollTop = 0;
+    panel.querySelector<HTMLElement>("[data-slot=sheet-title]")?.focus();
+  }, []);
   return (
     <>
+      <div ref={top} hidden />
       <SidePanelBody>
         <NeutralNotice icon="check" still>
           {closedSummary(closure)}
@@ -39,7 +50,7 @@ function Closed({
           <UnreachedClients
             clients={closure.unreachedClients}
             messageFor={({ name, message }) =>
-              `Hola, ${name.trim().split(/\s+/)[0] ?? name}. Te escribimos de Emma Pilates Studio. ${message}`
+              `Hola, ${firstNameOf(name)}. Te escribimos de Emma Pilates Studio. ${message}`
             }
           />
         )}
@@ -63,9 +74,25 @@ export function CloseDaysPanel({
   onClose: () => void;
 }) {
   const [dates, setDates] = useState<StudioClosureDatesDto | null>(null);
-  const counted = useQuery(closurePreviewQueryOptions(branch.id, dates));
   const close = useCloseStudio(branch.id);
   const closure = close.data;
+  const unsure = close.isError && mayHaveClosed(close.error);
+  const locked = close.isPending || unsure;
+  const counted = useQuery(
+    closurePreviewQueryOptions(
+      branch.id,
+      dates,
+      !locked && closure === undefined,
+    ),
+  );
+  const { reset } = close;
+  const changeDates = useCallback(
+    (next: StudioClosureDatesDto | null) => {
+      reset();
+      setDates(next);
+    },
+    [reset],
+  );
   const preview: ClosurePreview =
     dates === null
       ? { status: "none" }
@@ -77,9 +104,8 @@ export function CloseDaysPanel({
 
   return (
     <SidePanel
-      // What was done starts at its top, on its title.
-      key={closure === undefined ? "form" : "closed"}
       open
+      stays={locked || closure !== undefined}
       onOpenChange={(open) => {
         // The answer names whom to write to only once: wait for it here.
         if (!open && !close.isPending) onClose();
@@ -95,8 +121,10 @@ export function CloseDaysPanel({
         <CloseDaysForm
           preview={preview}
           busy={close.isPending}
+          locked={locked}
+          onEdit={reset}
           failure={close.isError ? closureProblem(close.error) : null}
-          onDatesChange={setDates}
+          onDatesChange={changeDates}
           onSubmit={(input) => {
             if (!close.isPending) close.mutate(input);
           }}

@@ -20,6 +20,7 @@ import { isApiError } from "../api/problem";
 export const closurePreviewQueryOptions = (
   branchId: string,
   dates: StudioClosureDatesDto | null,
+  counting: boolean,
 ) =>
   queryOptions({
     queryKey: ["studio-closure-preview", branchId, dates],
@@ -35,6 +36,8 @@ export const closurePreviewQueryOptions = (
                 adminFetch,
               )
             ).data as StudioClosurePreviewDto,
+    // While closing, and after, the count that was shown stays.
+    enabled: counting,
     staleTime: 0,
     gcTime: 0,
   });
@@ -44,6 +47,8 @@ export function useCloseStudio(branchId: string) {
   const queryClient = useQueryClient();
   const keyFor = useIdempotencyKey();
   return useMutation({
+    // It cannot be undone: never kept to be sent when the network is back.
+    networkMode: "always",
     mutationFn: async (closure: CloseStudioDto) =>
       (
         await closeStudio(
@@ -60,6 +65,10 @@ export function useCloseStudio(branchId: string) {
     },
   });
 }
+
+/** No answer, or a broken one: the days may be closed already. */
+export const mayHaveClosed = (error: unknown): boolean =>
+  !isApiError(error) || error.status === 0 || error.status >= 500;
 
 const problems: Record<string, string> = {
   studio_closure_invalid: "Revisa las fechas.",

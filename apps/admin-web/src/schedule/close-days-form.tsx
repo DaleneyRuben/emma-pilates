@@ -149,13 +149,18 @@ function WhatWillHappen({
 export function CloseDaysForm({
   preview,
   busy,
+  locked,
   failure,
+  onEdit,
   onDatesChange,
   onSubmit,
 }: {
   preview: ClosurePreview;
   busy: boolean;
+  /** Sent, without knowing yet whether it closed: only that can be sent. */
+  locked: boolean;
   failure: string | null;
+  onEdit: () => void;
   /** The days to count, or null while they cannot be closed. */
   onDatesChange: (dates: StudioClosureDatesDto | null) => void;
   onSubmit: (closure: CloseStudioDto) => void;
@@ -184,6 +189,12 @@ export function CloseDaysForm({
         : { startsOn, endsOn },
     );
   }, [startsOn, endsOn, onDatesChange]);
+  // An error can depend on another field: check again when that one changes.
+  const { trigger, formState } = form;
+  const { isSubmitted } = formState;
+  useEffect(() => {
+    if (isSubmitted) void trigger();
+  }, [from, to, reason, isSubmitted, trigger]);
 
   const effect =
     days !== null && preview.status === "ready" ? preview.effect : null;
@@ -210,126 +221,133 @@ export function CloseDaysForm({
 
   return (
     <Form {...form}>
-      <form onSubmit={submit} noValidate className="flex flex-1 flex-col">
+      <form
+        onSubmit={submit}
+        onChange={onEdit}
+        noValidate
+        className="flex flex-1 flex-col"
+      >
         <SidePanelBody>
           <FormErrorSummary />
-          <div className="grid grid-cols-2 gap-2.5">
-            <FormField
-              control={form.control}
-              name="from"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Desde</FormLabel>
-                  <FormControl>
-                    <CivilDateInput
-                      {...field}
-                      {...limits}
-                      onChange={(next) => {
-                        field.onChange(next);
-                        // One day is the shortest closure.
-                        if (parseCivilDate(next) !== null && to === "") {
-                          form.setValue("to", next);
-                        }
-                      }}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="to"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Hasta</FormLabel>
-                  <FormControl>
-                    <CivilDateInput
-                      {...field}
-                      {...limits}
-                      rangeStart={from}
-                      align="end"
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          </div>
-          <FormField
-            control={form.control}
-            name="reason"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Motivo</FormLabel>
-                <FormControl>
-                  <Select {...field}>
-                    <option value="">Elige el motivo</option>
-                    {closureReasons.map(([value, label]) => (
-                      <option key={value} value={value}>
-                        {label}
-                      </option>
-                    ))}
-                  </Select>
-                </FormControl>
-                {reason === "other" ? null : (
-                  <FormDescription>
-                    Las clientas lo leen en su aviso.
-                  </FormDescription>
+          <fieldset disabled={locked} className="contents">
+            <div className="grid grid-cols-2 gap-2.5">
+              <FormField
+                control={form.control}
+                name="from"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Desde</FormLabel>
+                    <FormControl>
+                      <CivilDateInput
+                        {...field}
+                        {...limits}
+                        onChange={(next) => {
+                          field.onChange(next);
+                          // One day is the shortest closure.
+                          if (parseCivilDate(next) !== null && to === "") {
+                            form.setValue("to", next);
+                          }
+                        }}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
                 )}
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          {reason === "other" ? (
+              />
+              <FormField
+                control={form.control}
+                name="to"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Hasta</FormLabel>
+                    <FormControl>
+                      <CivilDateInput
+                        {...field}
+                        {...limits}
+                        rangeStart={from}
+                        align="end"
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
             <FormField
               control={form.control}
-              name="customReason"
+              name="reason"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Escribe el motivo</FormLabel>
+                  <FormLabel>Motivo</FormLabel>
                   <FormControl>
-                    <Input {...field} autoComplete="off" />
+                    <Select {...field}>
+                      <option value="">Elige el motivo</option>
+                      {closureReasons.map(([value, label]) => (
+                        <option key={value} value={value}>
+                          {label}
+                        </option>
+                      ))}
+                    </Select>
                   </FormControl>
-                  <FormDescription>
-                    {written === ""
-                      ? "Las clientas lo leen en su aviso."
-                      : `Las clientas leerán «Por ${written}».`}{" "}
-                    Hasta {reasonLetters} letras.
-                  </FormDescription>
+                  {reason === "other" ? null : (
+                    <FormDescription>
+                      Las clientas lo leen en su aviso.
+                    </FormDescription>
+                  )}
                   <FormMessage />
                 </FormItem>
               )}
             />
-          ) : null}
-          <FormField
-            control={form.control}
-            name="planDays"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Días para los planes</FormLabel>
-                <FormControl>
-                  <Select {...field} value={adds ? "add" : "none"}>
-                    {gained === 0 ? null : (
-                      <option value="add">
-                        {gained === null
-                          ? "Sumar los días"
-                          : `Sumar ${closingDays(gained)}`}
-                      </option>
-                    )}
-                    <option value="none">No sumar</option>
-                  </Select>
-                </FormControl>
-                <FormDescription>
-                  {gained === 0
-                    ? `Los planes ya ganaron ${days === 1 ? "este día" : "estos días"}.`
-                    : adds
-                      ? "Así nadie pierde días que ya pagó."
-                      : `Los planes no ganan ${days === 1 ? "este día" : "estos días"}.`}
-                </FormDescription>
-              </FormItem>
-            )}
-          />
+            {reason === "other" ? (
+              <FormField
+                control={form.control}
+                name="customReason"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Escribe el motivo</FormLabel>
+                    <FormControl>
+                      <Input {...field} autoComplete="off" />
+                    </FormControl>
+                    <FormDescription>
+                      {written === ""
+                        ? "Las clientas lo leen en su aviso."
+                        : `Las clientas leerán «Por ${written}».`}{" "}
+                      Hasta {reasonLetters} letras.
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            ) : null}
+            <FormField
+              control={form.control}
+              name="planDays"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Días para los planes</FormLabel>
+                  <FormControl>
+                    <Select {...field} value={adds ? "add" : "none"}>
+                      {gained === 0 ? null : (
+                        <option value="add">
+                          {gained === null
+                            ? "Sumar los días"
+                            : `Sumar ${closingDays(gained)}`}
+                        </option>
+                      )}
+                      <option value="none">No sumar</option>
+                    </Select>
+                  </FormControl>
+                  <FormDescription>
+                    {gained === 0
+                      ? `Los planes ya ganaron ${days === 1 ? "este día" : "estos días"}.`
+                      : adds
+                        ? "Así nadie pierde días que ya pagó."
+                        : `Los planes no ganan ${days === 1 ? "este día" : "estos días"}.`}
+                  </FormDescription>
+                </FormItem>
+              )}
+            />
+          </fieldset>
           {days === null ? null : (
             <WhatWillHappen preview={preview} adds={adds} />
           )}
