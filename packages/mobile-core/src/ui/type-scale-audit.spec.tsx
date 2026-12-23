@@ -92,6 +92,31 @@ describe("offScaleTexts", () => {
     ).toEqual(["«Reenviar invitación» is transparent (0.5)"]);
   });
 
+  // Owner, 2026-12-22 (1.7.0): the one dimmed text is a disabled main button's.
+  it("lets a disabled main button stand at 40 % and nothing else", async () => {
+    const button = (style: object, disabled = true) => (
+      <View
+        accessibilityRole="button"
+        accessibilityState={{ disabled }}
+        style={{ backgroundColor: "#93615D", opacity: 0.4, ...style }}
+      >
+        <Text tone="onDark" variant="boton">
+          Reservar
+        </Text>
+      </View>
+    );
+
+    expect(await audit(button({}))).toEqual([]);
+    expect(await audit(button({}, false))).toEqual(["«Reservar» is transparent (0.4)"]);
+    expect(await audit(button({ opacity: 0.3 }))).toEqual(["«Reservar» is transparent (0.3)"]);
+    expect(await audit(button({ backgroundColor: "#B78380" }))).toEqual([
+      "«Reservar» is transparent (0.4)",
+    ]);
+    expect(await audit(<View style={{ opacity: 0.5 }}>{button({})}</View>)).toEqual([
+      "«Reservar» is transparent (0.5)",
+    ]);
+  });
+
   it("reports small text on 100, 200 or 500 but lets titles, figures and destacado stand there", async () => {
     expect(
       await audit(
