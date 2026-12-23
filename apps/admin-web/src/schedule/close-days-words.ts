@@ -90,7 +90,7 @@ export const effectLines = (
     },
     (bookings > 0 || plans > 0 || evaluations > 0) && {
       icon: Bell,
-      title: `Un solo aviso a ${plans > 0 ? "cada clienta" : "quien tenía reserva"}`,
+      title: `Avisamos a ${plans > 0 ? "cada clienta" : "quien tenía reserva"}`,
       note: "Después te decimos a quién escribirle",
     },
   ];

@@ -15833,7 +15833,7 @@ Sign in to the admin web as the fixture Administrator, with classes in the next 
 2. Choose «Desde»: «Hasta» takes the same day. A day before today, or more than 30 days ahead, is refused under its field.
 3. Choose «Bloqueos»: «Días para los planes» starts on «Sumar N días». «Feriado» starts on «No sumar», and so does any reason while another Branch stays open those days. Your own choice stays when you change the reason.
 4. Choose «Otro motivo»: «Escribe el motivo» is required, 1 to 40 letters, and its help repeats «Las clientas leerán «Por …»».
-5. «Qué va a pasar» counts the classes, the plans, the evaluations and the notice. The button waits for the count, and stays off when those days have nothing to change.
+5. «Qué va a pasar» counts the classes, the plans, the evaluations and who is told: «Avisamos a cada clienta», or «Avisamos a quien tenía reserva» without added days. The button waits for the count, and stays off when those days have nothing to change.
 6. **Cerrar N días**: the panel becomes «Cerramos del … al …» with what was done, and the Clients to write to. **WhatsApp** opens the chat with the message written; «Celular incompleto» has no button. **Listo** goes back to Horario, with the classes cancelled.
 7. Close the same days again: «Esos días ya están cerrados.»
 
