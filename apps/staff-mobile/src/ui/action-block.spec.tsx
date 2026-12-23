@@ -1,5 +1,6 @@
 import { render } from "@testing-library/react-native";
 import { Text } from "@pilates/mobile-core";
+import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 
 import { ActionBlock, bodyScroll } from "./card-pieces";
 
@@ -36,6 +37,24 @@ describe("ActionBlock", () => {
       gap: 8,
       paddingHorizontal: 16,
       paddingTop: 12,
+    });
+  });
+
+  // E-D04: the panel reaches both sides and the foot of the screen, over the
+  // screen's 16 of padding and its safe area, so its actions are as wide as the rows.
+  it("reaches the sides and the foot of its screen when pinned", async () => {
+    const screen = await render(
+      <SafeAreaInsetsContext.Provider value={{ bottom: 34, left: 0, right: 0, top: 47 }}>
+        <ActionBlock pinned testID="actions">
+          <Text variant="boton">Confirmar pago</Text>
+        </ActionBlock>
+      </SafeAreaInsetsContext.Provider>,
+    );
+
+    expect(screen.getByTestId("actions")).toHaveStyle({
+      marginBottom: -50,
+      marginHorizontal: -16,
+      paddingBottom: 34,
     });
   });
 });
