@@ -224,6 +224,12 @@ export class ClientSubscriptionDto {
   renewalStartsOn?: string;
 
   @ApiPropertyOptional({
+    description:
+      'True when the current paid Plan has no class left, base or extra, and no class booked, and she can renew it today: Inicio then offers the renewal instead of a booking (1.7.0). Absent otherwise, and for a single class.',
+  })
+  classesRanOut?: boolean;
+
+  @ApiPropertyOptional({
     type: String,
     format: 'date',
     description:

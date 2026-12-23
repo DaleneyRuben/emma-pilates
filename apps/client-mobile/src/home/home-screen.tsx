@@ -144,6 +144,7 @@ export function HomeScreen() {
       ? nextBookedClass(bookings.data.data)
       : undefined;
   const today = boliviaCivilDate(new Date());
+  const ranOut = view.classesRanOut === true && nothingBought && nextClass === undefined;
   // Owner, 2026-12-23 (idea 1): her Plan starts later; until a class is booked
   // its day leads Inicio, where the next class would.
   const ahead = pause === undefined ? planToStart(view) : null;
@@ -209,7 +210,9 @@ export function HomeScreen() {
     bookable && !closed && !aheadLeads && view.subscription?.guestPass === undefined ? (
       <HomeBookButton
         another={nextClass !== undefined}
-        onPress={() => navigation.navigate("Booking", bookingList())}
+        onBook={() => navigation.navigate("Booking", bookingList())}
+        onRenew={() => navigation.navigate("Plans")}
+        ranOut={ranOut}
         // A rejected receipt's block holds the solid action (C8 C).
         secondary={standing.kind === "rejected"}
       />
@@ -229,6 +232,7 @@ export function HomeScreen() {
           closed={closed}
           frozen={isFrozen(today, approvedFreeze(view, today))}
           onPress={() => navigation.navigate("Subscription")}
+          ranOut={ranOut}
           startsLater={ahead !== null}
           subscription={view.subscription!}
         />

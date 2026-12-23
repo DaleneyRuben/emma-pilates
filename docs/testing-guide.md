@@ -15795,3 +15795,20 @@ E. **What a late cancel costs, before and after booking (client).** Open a class
    2. A guest reads «Si cancelas, pierdes tu clase de invitada».
    3. Change the cancellation window in the studio's rules: the row follows it.
    4. No row on a full class she has not booked, without a plan, or once the class has started.
+
+## Test 270: no classes left in the plan (idea 13, 2026-12-23)
+
+The server sends the notice and tells Inicio; the app adds the button, the line and the notice's icon. No migration, no native change. On a phone and a tablet of each platform.
+
+Prepare a Client on a plan of several classes, with days still ahead, whose last class was yesterday: no class left, extra ones included, and nothing booked.
+
+A. **The notice.** From 09:00 of the day after her last class, within the hour: «Ya no te quedan clases en tu plan» / «Renueva y elige cuándo empezar.», the same on the locked screen, without a sound. The inbox shows the hourglass and **Renovar mi plan**, which opens the plans. It comes once for each plan. The day of the last class is the day it started, or the day a late cancellation took it.
+B. **Inicio.** As soon as the last class starts: **Renovar mi plan** in place of **Reservar una clase**, and «No te quedan clases» on the plan's card, even in a week with classes attended. The button opens the plans, where the start day can be today.
+C. **Nobody else.** Neither the notice nor the button for: a class left (of the plan or extra), a class booked, a single class, a guest, a courtesy, an approved pause that has not ended, an observed payment, a receipt in review, an open purchase, or the next plan already bought. After a pause ends with nothing left, the notice goes out the next morning.
+D. **One of the two.** With the plan ending within 3 days on the same morning, only this notice arrives, not «Plan por vencer». If «Plan por vencer» went out first, this one does not.
+E. **The new plan is whole.** Renew from the app with a receipt, by QR at the desk and in cash, starting two days later. Once confirmed: the old plan ends the day before, the new one starts on the chosen day with all its classes and days, and a founder pays her price and stays a founder.
+F. **A class given back while the receipt waits (booking ADR-0023).** Renew from the app for two days later and leave the receipt in review. As the Administrator, add a class to her from her record, and book one for her on the new plan's first day. Confirm the receipt: it goes through; the old plan ends the day before, the new one starts on the chosen day with all its classes, and that booking is charged to the new plan without spending one of them. Cancel the booking in time: the new plan shows «Clases extra: 1». Do it again with the class unused: it shows as an extra one. Then void the renewal: the old plan has its days and its class back.
+G. **A class that comes back later.** With the renewal confirmed for two days later and a class of hers booked for tomorrow, cancel that class from the studio, or add one from her record. The old plan shows it and she can book with it until its last day. Within an hour of the new plan's first day the old one shows none and the new one «Clases extra: 1». Do it with a renewal in cash too. Void the renewal then: the class and the days are on the old plan again. A plan whose renewal waited behind it keeps its unused classes, as always.
+H. **The app on 1.6.0.** The notice shows with a bell and opens Mi plan; Inicio stays as before.
+
+Specs: `classes-ran-out.integration-spec.ts`, `renewal-after-last-class.integration-spec.ts`, `returned-class-passes-on.integration-spec.ts`, `class-left-behind-passes-on.integration-spec.ts`, `void-returns-moved-classes.integration-spec.ts`, `client-subscription-ran-out.spec.ts`, `classes-ran-out.spec.tsx`, `plan-card-copy.spec.ts`, `notification-actions.spec.ts`, `notification-topic.spec.ts`.

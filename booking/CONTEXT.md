@@ -17,7 +17,7 @@ The first day of a Subscription, chosen by the client (or the Assistant) at purc
 _Avoid_: Activation date, purchase date
 
 **Early Renewal**:
-Buying the next Plan while the current Subscription is still effective. If the current Subscription still has classes (base or extra), the new one starts on a chosen day from the day after the current one ends through 28 days after that end, the day after by default ([ADR-0013](./docs/adr/0013-next-plan-chooses-its-start-within-four-weeks.md)). If it has none left, the new one starts on the Start Date the client chooses and the current one ends the day before. Only one future Subscription may exist.
+Buying the next Plan while the current Subscription is still effective. If the current Subscription still has classes (base or extra), the new one starts on a chosen day from the day after the current one ends through 28 days after that end, the day after by default ([ADR-0013](./docs/adr/0013-next-plan-chooses-its-start-within-four-weeks.md)). If it has none left, the new one starts on the Start Date the client chooses and the current one ends the day before; a class given back while that sale is in review passes to the new one ([ADR-0023](./docs/adr/0023-a-class-given-back-passes-to-the-renewal.md)). Only one future Subscription may exist.
 _Avoid_: Auto-renewal, extension
 
 **Recommended weekly classes**:

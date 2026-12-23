@@ -15,6 +15,7 @@ describe("notificationTopicIcon", () => {
     ["founder_membership_recovered", "subscription_payment", "tag"],
     ["guest_pass_reward", "subscription_payment", "gift"],
     ["subscription_expiring", "reminder", "hourglass"],
+    ["classes_ran_out", "reminder", "hourglass"],
     ["founder_membership_lost", "reminder", "tag"],
     ["session_cancelled", "booking_schedule", "calendarX"],
     ["session_rescheduled_by_studio", "booking_schedule", "calendar"],

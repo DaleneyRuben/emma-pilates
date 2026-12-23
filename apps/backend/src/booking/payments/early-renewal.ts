@@ -18,6 +18,8 @@ export type RenewalDecision = {
   chosen: boolean;
   subscriptionIdToEndEarly: string | null;
   endsOn?: Date;
+  /** The Plan that ends early still holds classes, which pass to this one. */
+  classesMove?: true;
 };
 
 // booking ADR-0013: the next Plan of a Subscription that still holds classes
@@ -73,6 +75,21 @@ export const decideRenewal = (context: {
     !context.current.courtesy &&
     isSubscriptionEffective(context.current, context.today)
   ) {
+    // booking ADR-0023: a sale judged inside the current Plan was made with
+    // no classes left. One given back since does not move the day she bought.
+    if (
+      context.sold === true &&
+      context.requested !== null &&
+      context.requested.getTime() <= context.current.endsOn.getTime()
+    ) {
+      return {
+        startsOn: context.requested,
+        chosen: false,
+        subscriptionIdToEndEarly: context.current.id,
+        endsOn: new Date(context.requested.getTime() - dayMilliseconds),
+        classesMove: true,
+      };
+    }
     return {
       startsOn: nextPlanStart(
         context.current.endsOn,

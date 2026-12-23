@@ -129,6 +129,8 @@ export type ClientSubscriptionView = {
   pause?: ClientPause;
   /** Follow-up 331: the expired Plan's sale was voided on this date. */
   voidedOn?: string;
+  /** The Plan in force has no classes left and she can renew it today. */
+  classesRanOut?: true;
   /** With `startsLater`: the last Plan that ended before it. */
   previousPlan?: PreviousPlan;
 };
@@ -164,6 +166,7 @@ type LoadClientSubscriptionDependencies = {
     clientId: string,
   ): Promise<{ hostFirstName: string } | null>;
   readPause?(subscriptionId: string): Promise<ClientPause | null>;
+  readClassesRanOut?(subscriptionId: string): Promise<boolean>;
   readVoidedOn?(subscriptionId: string): Promise<string | null>;
   readPreviousPlan?(
     clientId: string,
@@ -200,6 +203,7 @@ type SubscriptionLookup = {
     clientId: string,
   ): Promise<{ hostFirstName: string } | null>;
   readPause?(subscriptionId: string): Promise<ClientPause | null>;
+  readClassesRanOut?(subscriptionId: string): Promise<boolean>;
   readVoidedOn?(subscriptionId: string): Promise<string | null>;
   readPreviousPlan?(
     clientId: string,
@@ -306,6 +310,9 @@ export const describeSubscription = async (
       (await dependencies.readPlanDurationDays?.(active.id)) ?? 0;
     const renewalStartsOn =
       (await dependencies.readRenewalStartsOn?.(clientId)) ?? null;
+    const ranOut =
+      active.remainingClassAllowance === 0 &&
+      (await dependencies.readClassesRanOut?.(active.id)) === true;
     const queued =
       (await dependencies.readQueuedPlanStart?.(clientId, active.endsOn)) ??
       null;
@@ -341,6 +348,7 @@ export const describeSubscription = async (
               : {}),
           }),
       ...(pause === null ? {} : { pause }),
+      ...(ranOut ? { classesRanOut: true as const } : {}),
     };
   }
 

@@ -29,6 +29,7 @@ import {
 import { evaluationReceiptOf } from '../evaluations/evaluation-payment-receipt';
 import { createFreezeCommands } from './prisma-freeze';
 import { createFreezeReads } from './prisma-freeze-reads';
+import { moveReturnedClasses } from './move-returned-classes';
 import {
   allocateStartDate,
   endSubscriptionEarly,
@@ -1065,6 +1066,25 @@ export function createPrismaPaymentCommands(
         now,
         await readIsFounder(transaction, payment.clientId),
       );
+      if (
+        allocated.classesMove === true &&
+        allocated.subscriptionIdToEndEarly !== null
+      ) {
+        await moveReturnedClasses(
+          transaction,
+          {
+            clientId: payment.clientId,
+            paymentId: payment.id,
+            actor: auditActorOf(principal),
+            now,
+          },
+          {
+            from: allocated.subscriptionIdToEndEarly,
+            to: subscriptionId,
+            startsOn,
+          },
+        );
+      }
       await recordPaymentAudit(transaction, {
         actionCode: 'payment.transfer_confirmed',
         principal,

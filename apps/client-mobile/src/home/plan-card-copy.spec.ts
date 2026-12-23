@@ -99,6 +99,12 @@ describe("planCardSubtitle", () => {
     expect(planCardSubtitle({ home, left: 0, today })).toBe("No te quedan clases");
   });
 
+  it("says none are left over the week's count once she can renew (idea 13)", () => {
+    expect(
+      planCardSubtitle({ home: { ...home, attendedThisWeek: 2 }, left: 0, ranOut: true, today }),
+    ).toBe("No te quedan clases");
+  });
+
   it("says the classes left while the summary loads or fails", () => {
     expect(planCardSubtitle({ home: undefined, left: 35, today })).toBe("Te quedan 35 clases");
   });

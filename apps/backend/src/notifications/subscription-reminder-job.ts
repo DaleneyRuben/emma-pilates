@@ -1,4 +1,5 @@
 import { addCivilDays, boliviaDate } from '../time/bolivia-time';
+import { classesRanOutKey } from './classes-ran-out-notice';
 import { dateTriggeredPushInstant } from './date-triggered-push';
 import type { PrismaClient } from '../generated/prisma/client';
 import {
@@ -90,14 +91,24 @@ export const createSubscriptionReminderJob = (
 
         const alreadySent = await prisma.notification.findMany({
           where: {
-            type: 'subscription_expiring',
-            deletedAt: null,
-            businessEventKey: {
-              in: candidates.flatMap((candidate) => [
-                expiryReminderKey(candidate),
-                expiryReminderKey(forNewEnd(candidate)),
-              ]),
-            },
+            OR: [
+              {
+                type: 'subscription_expiring',
+                deletedAt: null,
+                businessEventKey: {
+                  in: candidates.flatMap((candidate) => [
+                    expiryReminderKey(candidate),
+                    expiryReminderKey(forNewEnd(candidate)),
+                  ]),
+                },
+              },
+              // Whoever was told she has no classes left was asked to renew.
+              {
+                businessEventKey: {
+                  in: candidates.map(({ id }) => classesRanOutKey(id)),
+                },
+              },
+            ],
           },
           select: { businessEventKey: true, createdAt: true },
         });
@@ -109,6 +120,7 @@ export const createSubscriptionReminderJob = (
         );
 
         return candidates
+          .filter(({ id }) => !sentAt.has(classesRanOutKey(id)))
           .map((candidate) => {
             // With a Freeze the key says which end it was, so an approval
             // after a reminder sends one more. One already sent after an old
