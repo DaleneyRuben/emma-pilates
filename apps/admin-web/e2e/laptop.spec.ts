@@ -25,7 +25,8 @@ const nowrapFigures = async (page: Page) => {
   const months = page.getByRole("table", { name: "Totales por mes" });
   const month = months.getByText(/de 20\d\d/).first();
   // FIX-090: whole amounts drop «,00».
-  const amount = months.getByText(/Bs [\d.]+(,\d{2})?$/).first();
+  // The figure alone: on a phone a row's line joins two of them and may wrap.
+  const amount = months.getByText(/^\D?Bs [\d.]+(,\d{2})?$/).first();
   await expect(month).toBeVisible();
   await expect(month).toHaveCSS("white-space", "nowrap");
   await expect(amount).toHaveCSS("white-space", "nowrap");

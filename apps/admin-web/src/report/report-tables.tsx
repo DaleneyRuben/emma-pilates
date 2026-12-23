@@ -155,7 +155,7 @@ export function MonthTable({ months }: { months: readonly ReportMonth[] }) {
               avatar: (
                 <RowGlyph icon={row.total ? ChartColumn : CalendarDays} />
               ),
-              title: row.name,
+              title: <span className="whitespace-nowrap">{row.name}</span>,
               lines: [`Ingresos ${income} · gastos ${expenses}`],
               amount: net,
             },
