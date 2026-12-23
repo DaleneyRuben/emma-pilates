@@ -36,27 +36,10 @@ env:
     end: "50%,30%"
 - tapOn:
     id: "review-confirm"
+# E-D39: deciding one opens the next in place, Sofía's.
 - extendedWaitUntil:
-    visible:
-      id: "administrator-home-salaries"
+    visible: "Confirmar pago de Sofía"
     timeout: 15000
-- extendedWaitUntil:
-    notVisible:
-      id: "pending-payment-${output.confirmId}"
-    timeout: 15000
-# E-D01: the payments to confirm open from the home's «Por confirmar» block.
-- extendedWaitUntil:
-    visible:
-      id: "administrator-home-to-confirm"
-    timeout: 30000
-- tapOn:
-    id: "administrator-home-to-confirm"
-- extendedWaitUntil:
-    visible:
-      id: "pending-payment-${output.rejectId}"
-    timeout: 15000
-- tapOn:
-    id: "pending-payment-${output.rejectId}"
 - extendedWaitUntil:
     visible:
       id: "review-reject"
@@ -95,13 +78,14 @@ env:
 - takeScreenshot: staff-review-3-reason
 - tapOn:
     id: "review-reject-confirm"
-# Back on her home (E-D03) without Sofía's transfer.
+# E-D39a: the queue ends on Pagos, all clear, and «Listo» goes to Inicio.
+- extendedWaitUntil:
+    visible: "Todo al día"
+    timeout: 15000
+- takeScreenshot: staff-review-4-done
+- tapOn:
+    id: "pending-payments-done"
 - extendedWaitUntil:
     visible:
       id: "administrator-home-salaries"
     timeout: 15000
-- extendedWaitUntil:
-    notVisible:
-      id: "pending-payment-${output.rejectId}"
-    timeout: 15000
-- takeScreenshot: staff-review-4-done
