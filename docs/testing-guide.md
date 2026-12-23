@@ -15643,7 +15643,7 @@ E. **After Dar la pausa (staff).** Scroll down the Client's file, give a health 
 JavaScript only. A to C on a tablet of each platform, in portrait and landscape; D and E on a phone too.
 
 A. **Pausa por salud beside the search (staff).** No branch is drawn behind **Pausa por salud**, **Revisa la pausa**, the pause's detail and **Cambiar pausa**; **Elegir** and **Cambiar** read clean. It is back on the Client's file.
-B. **«Le avisamos a …» (staff).** After giving a health pause the notice is centred on the whole screen, right above the tab bar, and its **×** closes it. The same for «La clienta ya fue avisada.» in **Pausas**, and for «Reserva confirmada» in a Client's Reservas.
+B. **«Le avisamos a …» (staff).** After giving a health pause the notice is centred on the whole screen, right above the tab bar, and its **×** closes it. The same for «La clienta ya fue avisada.» in **Pausas**, and for «Reserva confirmada» in a Client's Reservas. In **Pausas**, a new decision's notice takes the place of the last one. In the client app, **Descargar** in Mis facturas on an Android tablet puts «Guardada en Descargas» in the same place.
 C. **Another tab.** With a notice up, open another tab and come back: it does not follow her to the other tab.
 D. **Buscar clienta (staff).** «En pausa» and «Pendiente» stand at the middle of the row.
 E. **Calling and writing (staff).** The Client's file and **Para contactar** show a handset on the call button and the WhatsApp mark on **WhatsApp**; «¿Anotar el contacto…?» shows the mark, and each contact of the history a handset.
