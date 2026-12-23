@@ -35,6 +35,8 @@ export type AssistantClientSummary = {
   photo: ClientPhotoRef;
   /** Only in a search: the last paused day, `YYYY-MM-DD`. */
   pausedUntil?: string | null;
+  /** Only in a search: the day her paid Plan starts, with none in force. */
+  planStartsOn?: string | null;
 };
 
 export type AssistantClientBooking = UpcomingClientBooking & {
