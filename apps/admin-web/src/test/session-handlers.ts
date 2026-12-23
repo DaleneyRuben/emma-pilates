@@ -4,6 +4,7 @@ import { clientFileHandlers } from "./client-file-handlers";
 import { activeBranchesHandler } from "./booking-handlers";
 import { coordinatorHomeHandlers, homeHandlers } from "./home-handlers";
 import { apiUrl, jsonResponse, problemResponse } from "./msw";
+import { unfinishedPurchaseList } from "./unfinished-purchase-fixtures";
 import { pendingBadgeHandler } from "./payment-fixtures";
 import { emptyRosterHandler } from "./roster-fixtures";
 import {
@@ -58,6 +59,7 @@ export const signedInHandlers = () => [
   http.get(apiUrl("/api/v1/administrator/contact-alerts"), () =>
     jsonResponse({ items: [], totalItems: 0 }),
   ),
+  unfinishedPurchaseList([]),
   studioRulesHandler(),
   studioSettingsHandler(),
   ...homeHandlers(),
@@ -107,6 +109,7 @@ export const coordinatorHandlers = () => [
   http.get(apiUrl("/api/v1/administrator/contact-alerts"), () =>
     jsonResponse({ items: [], totalItems: 0 }),
   ),
+  unfinishedPurchaseList([]),
   http.get(apiUrl("/api/v1/administrator/equipment-flags"), () =>
     jsonResponse([]),
   ),
