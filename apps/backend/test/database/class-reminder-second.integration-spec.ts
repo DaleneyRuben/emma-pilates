@@ -3,6 +3,7 @@ import { createPrismaAdapter } from '../../src/database/prisma-adapter';
 import { applyDevelopmentFixtures } from '../../src/development-fixtures/apply-development-fixtures';
 import { buildDevelopmentFixtures } from '../../src/development-fixtures/development-fixtures';
 import { PrismaClient } from '../../src/generated/prisma/client';
+import { acrossStoreReviewWall } from '../../src/database/store-review-scope';
 import { createClassReminderJob } from '../../src/notifications/class-reminder-job';
 import { recordNotification } from '../../src/notifications/prisma-notification-store';
 import { boliviaInstant } from '../../src/time/bolivia-time';
@@ -184,6 +185,24 @@ describe('the second class reminder (PostgreSQL)', () => {
 
     await expect(reminders(evening.booking.id)).resolves.toEqual([]);
     await expect(reminders(sameDay.booking.id)).resolves.toEqual([]);
+  });
+
+  // The minimum check is the real studio's: it never runs on this side.
+  it('does not wait for a check on the store review side', async () => {
+    const { booking, session } = await book(at(14, 18), { checked: false });
+    const branch = await prisma.branch.create({
+      data: { name: 'Sede Revisión', address: 'Oculta', storeReview: true },
+    });
+    await prisma.session.update({
+      where: { id: session.id },
+      data: { branchId: branch.id },
+    });
+
+    await acrossStoreReviewWall(
+      createClassReminderJob(prisma, () => at(14, 15), recordNotification),
+    ).execute();
+
+    await expect(reminders(booking.id)).resolves.toHaveLength(1);
   });
 
   it('follows a moved class to its new time and sends one only', async () => {
