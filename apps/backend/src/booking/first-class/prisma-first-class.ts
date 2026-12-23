@@ -128,14 +128,18 @@ export const createPrismaFirstClass = (
         ...storeReviewExclusion.client,
         // Who has a Plan and came before this month is neither listed nor
         // counted, so nobody reads all her classes.
-        NOT: {
-          payments: { some: boughtPlan },
-          bookings: {
-            some: {
-              state: BookingState.BOOKED,
-              attendanceRecord: { is: { outcome: AttendanceOutcome.ATTENDED } },
-              session: {
-                startsAt: { lt: boliviaInstant(monthStart(today), 0) },
+        AND: {
+          NOT: {
+            payments: { some: boughtPlan },
+            bookings: {
+              some: {
+                state: BookingState.BOOKED,
+                attendanceRecord: {
+                  is: { outcome: AttendanceOutcome.ATTENDED },
+                },
+                session: {
+                  startsAt: { lt: boliviaInstant(monthStart(today), 0) },
+                },
               },
             },
           },
