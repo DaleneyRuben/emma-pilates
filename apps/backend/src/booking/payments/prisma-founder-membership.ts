@@ -4,6 +4,7 @@ import {
   AuditOutcome,
   FounderMembershipStatus,
 } from '../../generated/prisma/client';
+import { scopedClientWhere } from '../../database/store-review-sql-fragments';
 import {
   decideFounderPlace,
   founderDiscount,
@@ -201,6 +202,23 @@ export const grantFounderPlace = async (
 export const lockFounderPlaces = (transaction: Transaction) =>
   transaction.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${founderLockKey}, 0))`;
 
+// Each side of the store-review wall fills its own places, but a number is
+// unique across both: a place a store reviewer once held keeps its number.
+const countFounderPlaces = async (
+  transaction: Transaction,
+): Promise<{ taken: number; highest: number }> => {
+  const [places] = await transaction.$queryRaw<
+    { taken: number; highest: number }[]
+  >`SELECT count(*) FILTER (
+             WHERE place.deleted_at IS NULL
+               AND place.status IN ('active', 'reserved')
+               AND ${scopedClientWhere('place.client_id')}
+           )::int AS taken,
+           coalesce(max(place.number), 0)::int AS highest
+      FROM booking.founder_memberships place`;
+  return places;
+};
+
 const qualifiesForAPlace = (input: {
   courtesy: boolean;
   hidden: boolean;
@@ -257,25 +275,12 @@ export const claimFounderPlace = async (
   }
 
   const rules = await readFounderRules(transaction);
-  const [assigned, highest] = await Promise.all([
-    transaction.founderMembership.count({
-      where: {
-        deletedAt: null,
-        status: {
-          in: [
-            FounderMembershipStatus.ACTIVE,
-            FounderMembershipStatus.RESERVED,
-          ],
-        },
-      },
-    }),
-    transaction.founderMembership.aggregate({ _max: { number: true } }),
-  ]);
+  const { taken, highest } = await countFounderPlaces(transaction);
   const decision = decideFounderPlace({
     places:
       input.overCap === true ? Number.MAX_SAFE_INTEGER : rules.founderPlaces,
-    assigned,
-    nextNumber: (highest._max.number ?? 0) + 1,
+    assigned: taken,
+    nextNumber: highest + 1,
     alreadyHeld: false,
     courtesy: false,
   });
