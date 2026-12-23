@@ -1,6 +1,9 @@
-import type { ClientSubscriptionSummaryDto } from "@pilates/api-contracts";
+import type { ClientSubscriptionSummaryDto, StudioRulesDto } from "@pilates/api-contracts";
 import {
+  bookingClosedUntil,
   bookingNoticeLine,
+  bookingOpensOn,
+  bookingWindowDays,
   illustrations,
   MainCard,
   OutlinedButton,
@@ -17,6 +20,13 @@ export const planToStartLabel = "Por empezar";
 
 /** «Empieza el lun 30 nov». */
 export const startsOnLine = (startsOn: string): string => `Empieza el ${formatCivilDate(startsOn)}`;
+
+/** The first day she can book in that Plan, or null while the studio has not opened booking. */
+export const bookingOpensForPlan = (
+  startsOn: string,
+  rules: StudioRulesDto | undefined,
+): string | null =>
+  bookingClosedUntil(rules) === null ? bookingOpensOn(startsOn, bookingWindowDays(rules)) : null;
 
 /**
  * Before her first class enters the booking window: from which day she can

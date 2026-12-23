@@ -10,8 +10,6 @@ import {
   BandScrollView,
   boliviaCivilDate,
   bookingClosedUntil,
-  bookingOpensOn,
-  bookingWindowDays,
   NoticeRow,
   OutlinedButton,
   planToStart,
@@ -36,7 +34,7 @@ import { HomeLoading } from "./home-loading";
 import { evaluationShortcut, referralShortcut } from "./home-format";
 import { GuestPassCard, InactiveInviteNotice, PurchasePlanCard } from "./home-plan-card";
 import { PlanRow } from "./home-plan-row";
-import { PlanToStartCard } from "./plan-to-start-card";
+import { bookingOpensForPlan, PlanToStartCard } from "./plan-to-start-card";
 import {
   LockedShortcutRow,
   ShortcutRow,
@@ -143,11 +141,7 @@ export function HomeScreen() {
   // Owner, 2026-12-23 (boards AP): before the studio opens booking, Inicio
   // offers none, and says she will be told.
   const closed = bookingClosedUntil(studioRules) !== null;
-  const aheadOpensOn = closed
-    ? null
-    : ahead === null
-      ? today
-      : bookingOpensOn(ahead.startsOn, bookingWindowDays(studioRules));
+  const aheadOpensOn = ahead === null ? null : bookingOpensForPlan(ahead.startsOn, studioRules);
   const aheadLeads = ahead !== null && nextClass === undefined;
   const freezeNotice = hasActivePlan ? freezeToAnnounce(approvedFreeze(view, today), today) : null;
   const evaluationTile = {
