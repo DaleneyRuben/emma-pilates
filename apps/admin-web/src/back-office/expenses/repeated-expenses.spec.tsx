@@ -204,11 +204,13 @@ describe("Gastos with expenses that repeat every month", () => {
   });
 
   it("says when someone else paid that month first", async () => {
+    let pending = [rentDue(current)];
     server.use(
-      ...page([cleaningRow], () => [rentDue(current)]),
-      http.post(apiUrl(expensesPath), () =>
-        problemResponse(409, "recurring_expense_not_pending"),
-      ),
+      ...page([cleaningRow], () => pending),
+      http.post(apiUrl(expensesPath), () => {
+        pending = [];
+        return problemResponse(409, "recurring_expense_not_pending");
+      }),
     );
     const { user } = renderAdmin("/dinero/gastos");
     await user.click(within(await toPay(current)).getByRole("button"));
@@ -216,5 +218,7 @@ describe("Gastos with expenses that repeat every month", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Este pago ya no está por pagar.",
     );
+    // «Cierra el panel para ver la lista actual»: it is.
+    await waitFor(() => expect(screen.queryByText(/^Por pagar/)).toBeNull());
   });
 });

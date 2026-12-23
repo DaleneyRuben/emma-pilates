@@ -266,6 +266,83 @@ describe('repeated expenses (PostgreSQL)', () => {
     });
   });
 
+  it('stays unmarked when the date of its one payment is corrected', async () => {
+    const marked = await record({ repeatsMonthly: true });
+    const change = async (date: string, repeatsMonthly?: boolean) =>
+      expenses().updateExpense(
+        {
+          expenseId: marked.id,
+          expenseCategoryId: rent.id,
+          amountCentavos: 650_000,
+          incurredOn: civil(date),
+          ...(repeatsMonthly === undefined ? {} : { repeatsMonthly }),
+        },
+        await administrator(),
+      );
+    await change('2026-11-05', false);
+    await change('2026-10-31');
+    expect((await monthOf(november)).pending).toEqual([]);
+  });
+
+  it('never moves its one payment to a month paid meanwhile', async () => {
+    const marked = await record({ repeatsMonthly: true });
+    const [{ recurringExpenseId }] = (await monthOf(december)).pending;
+    await Promise.all([
+      administrator().then((admin) =>
+        expenses().updateExpense(
+          {
+            expenseId: marked.id,
+            expenseCategoryId: rent.id,
+            amountCentavos: 650_000,
+            incurredOn: civil('2026-12-05'),
+          },
+          admin,
+        ),
+      ),
+      record({ pays: { recurringExpenseId, month: december } }).catch(
+        (error: unknown) => {
+          if (!(error instanceof BackOfficeError)) throw error;
+        },
+      ),
+    ]);
+    const paid = await world.prisma.expense.findMany({
+      where: { recurringExpenseId },
+      select: { recurringMonth: true },
+    });
+    const months = paid.map((row) => row.recurringMonth?.toISOString());
+    expect(new Set(months).size).toBe(paid.length);
+  });
+
+  it('keeps the category of a month still to pay, though it ended after it', async () => {
+    const marked = await record({ repeatsMonthly: true });
+    await expenses().updateExpense(
+      {
+        expenseId: marked.id,
+        expenseCategoryId: rent.id,
+        amountCentavos: 650_000,
+        incurredOn: civil('2026-11-05'),
+        repeatsMonthly: false,
+      },
+      await administrator(),
+    );
+    await createPrismaVoidExpense(world.prisma, {
+      now: () => now,
+    }).voidExpense({ expenseId: marked.id }, await administrator());
+    expect((await monthOf(november)).pending).toHaveLength(1);
+    const remove = async () =>
+      expenses().deleteExpenseCategory(
+        { expenseCategoryId: rent.id },
+        await administrator(),
+      );
+    await expect(codeOf(remove())).resolves.toBe('expense_category_in_use');
+    const [{ recurringExpenseId }] = (await monthOf(november)).pending;
+    await months().endRepeatedExpense(
+      { recurringExpenseId, month: november },
+      await administrator(),
+    );
+    await expect(codeOf(remove())).resolves.toBe('resolved');
+  });
+
   it('offers a new expense of the same category the months still to pay', async () => {
     await record({ repeatsMonthly: true });
     const other = await expenses().createExpenseCategory(

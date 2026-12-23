@@ -179,6 +179,18 @@ describe("«Nuevo gasto» and «Editar gasto» with expenses that repeat", () =>
         `Si la quitas, deja de contar desde ${monthName(next)}.`,
       ),
     ).toBeVisible();
+    // Its month may move with its date, so no month is named then.
+    const date = within(panel).getByLabelText("Fecha");
+    const saved = (date as HTMLInputElement).value;
+    await user.clear(date);
+    await user.type(date, "2026-01-15");
+    expect(
+      within(panel).getByText(
+        "Si la quitas, deja de contar desde el mes siguiente.",
+      ),
+    ).toBeVisible();
+    await user.clear(date);
+    await user.type(date, saved);
     await user.click(mark);
     await user.click(within(panel).getByRole("button", { name: save }));
     await waitFor(() =>
