@@ -2,7 +2,11 @@ import { findHeldSubscription } from './held-subscription';
 import type { Prisma } from '../../generated/prisma/client';
 import { WaitlistClosureReason } from '../../generated/prisma/client';
 import type { NotificationRecorder } from '../../notifications/prisma-notification-store';
-import { waitlistPlaceNotice } from '../sessions/class-notices';
+import {
+  holderOf,
+  holderSelect,
+  waitlistPlaceNotice,
+} from '../sessions/class-notices';
 import { readCancellationWindowMinutes } from '../studio-settings/prisma-studio-settings';
 import { promoteWaitlist } from './promote-waitlist';
 import {
@@ -120,6 +124,7 @@ export const promoteWaitlistInTransaction = (
           where: { id: bookingId },
           select: {
             client: { select: { account: { select: { id: true } } } },
+            subscription: { select: holderSelect },
             session: {
               select: { startsAt: true, classType: { select: { name: true } } },
             },
@@ -138,6 +143,7 @@ export const promoteWaitlistInTransaction = (
               occurredAt: closedAt,
               cancellationWindowMinutes:
                 await readCancellationWindowMinutes(transaction),
+              holder: holderOf(promoted.subscription),
             }),
           );
         }

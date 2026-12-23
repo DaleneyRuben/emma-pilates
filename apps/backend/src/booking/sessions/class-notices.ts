@@ -15,7 +15,10 @@ type ClassFacts = {
 };
 
 /** What the cancelled class was to her: a plan's class, her Guest Pass, or a wait. */
-export type CancelledClassHolder = 'plan' | 'guest_pass' | 'waitlist';
+export type CancelledClassHolder = BookedClassHolder | 'waitlist';
+
+/** What pays for a booked class. */
+export type BookedClassHolder = 'plan' | 'guest_pass';
 
 /** Selects what `holderOf` reads: a Guest Pass funds its own Subscription. */
 export const holderSelect = {
@@ -24,7 +27,7 @@ export const holderSelect = {
 
 export const holderOf = (subscription: {
   guestPasses: unknown[];
-}): CancelledClassHolder =>
+}): BookedClassHolder =>
   subscription.guestPasses.length > 0 ? 'guest_pass' : 'plan';
 
 const outcomes: Record<CancelledClassHolder, string> = {
@@ -58,14 +61,17 @@ export const classCancelledNotice = (
 });
 
 // Booking ADR-0016: until the Cancellation Window opens the class returns to
-// her; from then on cancelling spends it.
+// her; from then on cancelling spends it, and a guest has no other.
 const cancellationAdvice = (
   startsAt: Date,
   now: Date,
   cancellationWindowMinutes: number,
+  holder: BookedClassHolder,
 ): string => {
   if (isInsideCancellationWindow(startsAt, now, cancellationWindowMinutes)) {
-    return 'Si cancelas ahora, se descuenta la clase.';
+    return holder === 'guest_pass'
+      ? 'Si cancelas ahora, pierdes tu clase de invitada.'
+      : 'Si cancelas ahora, se descuenta la clase.';
   }
   const deadline = new Date(
     startsAt.getTime() - cancellationWindowMinutes * 60_000,
@@ -82,6 +88,7 @@ export const waitlistPlaceNotice = (
     bookingId: string;
     now: Date;
     cancellationWindowMinutes: number;
+    holder: BookedClassHolder;
   },
 ): NewNotification => ({
   accountId: facts.accountId,
@@ -93,6 +100,7 @@ export const waitlistPlaceNotice = (
     facts.startsAt,
     facts.now,
     facts.cancellationWindowMinutes,
+    facts.holder,
   )}`,
   destination: { type: 'booking', id: facts.bookingId },
   occurredAt: facts.occurredAt,
