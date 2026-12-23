@@ -174,5 +174,9 @@ describe("Staff selected states", () => {
       screen.getByText("Lucía Fernández"),
     );
     expect(screen.getByText("70011001")).toHaveStyle({ color: crema });
+    // E-C02T, E-D02T, E-D16T: 16 pt corners, like every chosen row.
+    expect(screen.getByRole("button", { name: "Lucía Fernández" })).toHaveStyle({
+      borderRadius: 16,
+    });
   });
 });

@@ -1,5 +1,5 @@
 import type { FreezeReviewDto } from "@pilates/api-contracts";
-import { Chevron, ClientFace, colors, spacing, Text } from "@pilates/mobile-core";
+import { Chevron, ClientFace, colors, radii, spacing, Text } from "@pilates/mobile-core";
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { useStaffFetcher } from "../staff-fetcher";
@@ -58,7 +58,11 @@ const styles = StyleSheet.create({
   body: { flex: 1, gap: spacing.xxs },
   pressed: { opacity: 0.7 },
   // Filled, the row keeps its words 16 pt inside.
-  selected: { backgroundColor: colors.primary, paddingHorizontal: spacing.lg },
+  selected: {
+    backgroundColor: colors.primary,
+    borderRadius: radii.chosenRow,
+    paddingHorizontal: spacing.lg,
+  },
   row: {
     alignItems: "center",
     flexDirection: "row",

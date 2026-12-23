@@ -3,6 +3,7 @@ import { addCivilDays, boliviaCivilDate, clearMobileQueryCache } from "@pilates/
 import { Dimensions, type StyleProp, StyleSheet, type ViewStyle } from "react-native";
 
 import App from "../../App";
+import { payment } from "../payments/purchase-test-support";
 import { createClientRuntime, jsonResponse, routeFetcher } from "../test-support";
 
 jest.setTimeout(20_000);
@@ -41,6 +42,11 @@ const booking = {
   bookedCount: 3,
   attendeeInitials: ["LM", "SP"],
 };
+const rejectedPayment = {
+  ...payment,
+  state: "rejected",
+  rejectionReason: "El monto no coincide.",
+};
 const promotion = {
   id: "promotion-1",
   headline: "Trae a una amiga en diciembre",
@@ -61,7 +67,7 @@ function useWidth(width: number) {
   jest.spyOn(Dimensions, "get").mockReturnValue({ fontScale: 1, height: 1194, scale: 2, width });
 }
 
-async function openHome(bookings: unknown[]) {
+async function openHome(bookings: unknown[], extra: Parameters<typeof routeFetcher>[0] = {}) {
   const screen = await render(
     <App
       runtime={createClientRuntime(
@@ -70,6 +76,7 @@ async function openHome(bookings: unknown[]) {
           "/api/v1/clients/current": () => jsonResponse(profile),
           "/api/v1/clients/current/subscription": () => jsonResponse(active),
           "/api/v1/promotions": () => jsonResponse([promotion]),
+          ...extra,
         }),
       )}
     />,
@@ -208,6 +215,36 @@ describe("Client Inicio on a tablet (02T)", () => {
     let node = card.parent;
     while (node !== null && !hasStyle(node, { width: 770 })) node = node.parent;
     expect(node).not.toBeNull();
+  });
+
+  // On the paired layout every block spans the content width, so the rejected
+  // payment's card and its button do too (round 1.7.0, point 5).
+  it.each([834, 1194])("spans the %i pt iPad with a rejected payment's card", async (width) => {
+    useWidth(width);
+    const screen = await openHome([booking], {
+      "/api/v1/payments/current": () => jsonResponse(rejectedPayment),
+    });
+
+    await waitFor(() => expect(screen.getByTestId("home-notice")).toBeOnTheScreen());
+    expect(
+      StyleSheet.flatten(screen.getByTestId("home-notice").props.style).maxWidth,
+    ).toBeUndefined();
+    // The button stands in the same block, so it is as wide.
+    expect(
+      within(screen.getByTestId("home-notice")).getByRole("button", {
+        name: "Subir otro comprobante",
+      }),
+    ).toBeOnTheScreen();
+  });
+
+  it("keeps a notice in the 720 pt column when nothing pairs up", async () => {
+    useWidth(1194);
+    const screen = await openHome([], {
+      "/api/v1/payments/current": () => jsonResponse(rejectedPayment),
+    });
+
+    await waitFor(() => expect(screen.getByTestId("home-notice")).toBeOnTheScreen());
+    expect(screen.getByTestId("home-notice")).toHaveStyle({ maxWidth: 720 });
   });
 
   // Follow-up 319 on the iPad Pro 11 (834 pt): the 720 pt column is centred, so

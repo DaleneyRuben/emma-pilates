@@ -151,7 +151,7 @@ describe("freezes list", () => {
       screen.getByRole("button", {
         name: `Revisar la pausa de ${requestedFreeze.clientName}`,
       }),
-    ).toHaveStyle({ backgroundColor: "#93615D" });
+    ).toHaveStyle({ backgroundColor: "#93615D", borderRadius: 16 });
 
     await fireEvent.press(
       screen.getByRole("button", { name: `Ver la pausa de ${approvedFreeze.clientName}` }),

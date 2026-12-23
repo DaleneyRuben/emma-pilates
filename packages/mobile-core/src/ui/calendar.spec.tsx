@@ -96,6 +96,60 @@ describe("Calendar", () => {
     });
   });
 
+  // C12i, 12Ti: a Marfil band between two thin lines joins the two
+  // filled days, starting and ending at the middle of their circles.
+  it("draws the chosen range as a band between two lines", async () => {
+    const screen = await render(
+      <Calendar
+        firstMonth="2026-12"
+        isOff={() => false}
+        lastMonth="2026-12"
+        onPressDay={jest.fn()}
+        rangeEnd="2026-12-13"
+        rangeStart="2026-12-07"
+        today="2026-12-01"
+      />,
+    );
+
+    // The circles stand 1 pt over and under the band, as on the boards.
+    const inside = within(screen.getByTestId("calendar-day-2026-12-09"));
+    expect(inside.getByTestId("calendar-band")).toHaveStyle({
+      bottom: 3,
+      top: 3,
+      backgroundColor: "#FAF7F2",
+      borderBottomWidth: 1,
+      borderColor: "#DABDB8",
+      borderTopWidth: 1,
+    });
+    const start = within(screen.getByTestId("calendar-day-2026-12-07"));
+    expect(start.getByTestId("calendar-band-half")).toHaveStyle({
+      bottom: 3,
+      top: 3,
+      backgroundColor: "#FAF7F2",
+      left: "50%",
+      right: 0,
+    });
+    const end = within(screen.getByTestId("calendar-day-2026-12-13"));
+    expect(end.getByTestId("calendar-band-half")).toHaveStyle({ left: 0, right: "50%" });
+    expect(end.getByTestId("calendar-dot")).toHaveStyle({ backgroundColor: "#93615D" });
+  });
+
+  it("draws no band for one chosen day", async () => {
+    const screen = await render(
+      <Calendar
+        firstMonth="2026-12"
+        isOff={() => false}
+        lastMonth="2026-12"
+        onPressDay={jest.fn()}
+        rangeEnd={null}
+        rangeStart="2026-12-07"
+        today="2026-12-01"
+      />,
+    );
+
+    expect(screen.queryByTestId("calendar-band-half")).toBeNull();
+  });
+
   // C12i, E-D32, E-N11: the boards draw ‹ › straight on the card.
   it("draws the month arrows bare, with no square behind them", async () => {
     const screen = await render(<Calendar {...base} />);

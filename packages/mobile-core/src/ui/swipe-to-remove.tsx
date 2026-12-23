@@ -64,14 +64,22 @@ function createSwipe() {
     },
     onPanResponderTerminate: () => settle(opened),
   });
-  return { offset, responder };
+  // Nothing under the row shows until it moves.
+  const moved = offset.interpolate({
+    extrapolate: "clamp",
+    inputRange: [-1, 0],
+    outputRange: [1, 0],
+  });
+  return { moved, offset, responder };
 }
 
 /**
  * Walkthrough n.º 10 (C19c, E-F15): swiping the row to the left uncovers a
  * 96 pt «Borrar» in Destructivo on Marfil (1.7.0 C19c); tapping it removes the row. Screen
  * readers reach the same «Borrar» as the action of the row inside, which
- * takes it from `useRemoveAction`; Maestro taps the button by `${testID}-remove`.
+ * takes it from `useRemoveAction`. At rest the row has no fill, so the ground
+ * behind it is never cut (C19, 19T); its Marfil comes with the swipe.
+ * Maestro taps the button by `${testID}-remove`.
  * Built on React Native's own responder, so it needs no native module (an OTA
  * carries it).
  */
@@ -85,7 +93,7 @@ export function SwipeToRemove({
   testID?: string;
 }) {
   // Built once: the responder keeps the row's offset and whether it is open.
-  const [{ offset, responder }] = useState(createSwipe);
+  const [{ moved, offset, responder }] = useState(createSwipe);
 
   return (
     <View
@@ -96,25 +104,35 @@ export function SwipeToRemove({
       style={styles.frame}
       testID={testID}
     >
-      <Pressable
-        accessibilityLabel="Borrar"
-        accessibilityRole="button"
-        // Hidden from screen readers: the row's action says the same.
-        importantForAccessibility="no-hide-descendants"
-        onPress={onRemove}
-        style={styles.action}
-        testID={testID === undefined ? undefined : `${testID}-remove`}
-      >
-        <Glyph color={colors.destructivo} name="trash" size={20} strokeWidth={1.7} />
-        <Text tone="destructivo" variant="boton-chico">
-          Borrar
-        </Text>
-      </Pressable>
       <Animated.View
-        style={[styles.content, { transform: [{ translateX: offset }] }]}
+        style={[styles.under, { opacity: moved }]}
+        testID={testID === undefined ? undefined : `${testID}-under`}
+      >
+        <Pressable
+          accessibilityLabel="Borrar"
+          accessibilityRole="button"
+          // Hidden from screen readers: the row's action says the same.
+          importantForAccessibility="no-hide-descendants"
+          onPress={onRemove}
+          style={styles.action}
+          testID={testID === undefined ? undefined : `${testID}-remove`}
+        >
+          <Glyph color={colors.destructivo} name="trash" size={20} strokeWidth={1.7} />
+          <Text tone="destructivo" variant="boton-chico">
+            Borrar
+          </Text>
+        </Pressable>
+      </Animated.View>
+      <Animated.View
+        style={{ transform: [{ translateX: offset }] }}
         testID={testID === undefined ? undefined : `${testID}-content`}
         {...responder.panHandlers}
       >
+        <Animated.View
+          pointerEvents="none"
+          style={[styles.backdrop, { opacity: moved }]}
+          testID={testID === undefined ? undefined : `${testID}-backdrop`}
+        />
         <RemoveContext.Provider value={onRemove}>{children}</RemoveContext.Provider>
       </Animated.View>
     </View>
@@ -127,15 +145,13 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surfaceSubtle,
     borderLeftColor: colors.borderSoft,
     borderLeftWidth: 1,
-    bottom: 0,
+    flex: 1,
     gap: 4,
     justifyContent: "center",
-    position: "absolute",
-    right: 0,
-    top: 0,
     width: actionWidth,
   },
-  // Opaque over the action, in the ground's Marfil so the row stays flat (C19).
-  content: { backgroundColor: colors.surfaceSubtle },
+  // Opaque over the action while the row moves, in the ground's Marfil.
+  backdrop: { ...StyleSheet.absoluteFill, backgroundColor: colors.surfaceSubtle },
   frame: { overflow: "hidden", position: "relative" },
+  under: { bottom: 0, position: "absolute", right: 0, top: 0 },
 });

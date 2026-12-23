@@ -104,6 +104,11 @@ describe("Evaluation appointment block", () => {
       paddingHorizontal: 4,
       paddingVertical: 6,
     });
+    // As wide as the box, or Android drops the day's number («jue» for «jue 24»).
+    expect(within(first).getAllByText(/^[a-zé]+ \d+$/i)[0]).toHaveStyle({
+      alignSelf: "stretch",
+      textAlign: "center",
+    });
     expect(screen.getByRole("button", { name: /^Turno .+ 09:45$/ })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: /^Turno .+ 15:00$/ })).toBeOnTheScreen();
     // The full calendar waits behind Ver más días.

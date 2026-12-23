@@ -1,6 +1,6 @@
 import { formatMoney } from "@pilates/api-contracts";
 import type { OwnSalaryPaymentDto, PayStatementDto } from "@pilates/api-contracts";
-import { Chevron, colors, Glyph, spacing, Text } from "@pilates/mobile-core";
+import { Chevron, colors, Glyph, radii, spacing, Text } from "@pilates/mobile-core";
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { RowCard } from "../ui/card-pieces";
@@ -87,7 +87,11 @@ const styles = StyleSheet.create({
   body: { flex: 1, gap: spacing.xs },
   pressed: { backgroundColor: colors.surfaceSubtle },
   // Filled, the row keeps its words 16 pt inside.
-  selected: { backgroundColor: colors.primary, paddingHorizontal: spacing.lg },
+  selected: {
+    backgroundColor: colors.primary,
+    borderRadius: radii.chosenRow,
+    paddingHorizontal: spacing.lg,
+  },
   row: {
     alignItems: "center",
     flexDirection: "row",

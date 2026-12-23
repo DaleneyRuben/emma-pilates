@@ -163,14 +163,18 @@ export function Calendar({
                   accessibilityState={{ selected: place !== null }}
                   key={day}
                   onPress={() => onPressDay(day)}
-                  style={[
-                    styles.cell,
-                    place === "inside" && styles.band,
-                    place === "start" && styles.bandStart,
-                    place === "end" && styles.bandEnd,
-                  ]}
+                  style={styles.cell}
                   testID={`calendar-day-${day}`}
                 >
+                  {place === "inside" ? (
+                    <View style={[styles.band, styles.bandInside]} testID="calendar-band" />
+                  ) : null}
+                  {place === "start" || place === "end" ? (
+                    <View
+                      style={[styles.band, place === "start" ? styles.bandStart : styles.bandEnd]}
+                      testID="calendar-band-half"
+                    />
+                  ) : null}
                   {/* Item 12 (owner, Android tablet): today picked kept its ring and lost its
                       white digit. Selected wins: the ring is reset to 0 and the circle is a
                       fresh view whenever its state changes. */}
@@ -199,6 +203,7 @@ export function Calendar({
 
 const cellHeight = 44;
 const dotSize = 40;
+const bandInset = (cellHeight - dotSize) / 2 + 1;
 
 const styles = StyleSheet.create({
   // Bare on the card, as every calendar board draws it.
@@ -209,17 +214,23 @@ const styles = StyleSheet.create({
     width: 44,
   },
   arrowOff: { opacity: 0.35 },
-  band: { backgroundColor: colors.primaryTint },
-  bandEnd: {
-    backgroundColor: colors.primaryTint,
-    borderBottomRightRadius: 22,
-    borderTopRightRadius: 22,
+  // C12i, 12Ti: Marfil between two thin lines, from the middle of the first
+  // circle to the middle of the last; the circles stand 1 pt past it.
+  band: {
+    backgroundColor: colors.surfaceSubtle,
+    bottom: bandInset,
+    position: "absolute",
+    top: bandInset,
   },
-  bandStart: {
-    backgroundColor: colors.primaryTint,
-    borderBottomLeftRadius: 22,
-    borderTopLeftRadius: 22,
+  bandEnd: { left: 0, right: "50%" },
+  bandInside: {
+    borderBottomWidth: 1,
+    borderColor: colors.hairline,
+    borderTopWidth: 1,
+    left: 0,
+    right: 0,
   },
+  bandStart: { left: "50%", right: 0 },
   calendar: { alignSelf: "stretch", gap: spacing.sm },
   cell: {
     alignItems: "center",

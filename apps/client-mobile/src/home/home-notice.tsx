@@ -1,6 +1,8 @@
 import { type GlyphName, MainCard, PrimaryButton, spacing, Text } from "@pilates/mobile-core";
+import { useContext } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 
+import { HomeFullWidth } from "./home-width";
 import { promotionCardMaxWidth } from "./promotion-image";
 
 type Action = {
@@ -38,6 +40,7 @@ export function HomeNotice({
   testID: string;
   title: string;
 }) {
+  const fullWidth = useContext(HomeFullWidth);
   const card = (
     <MainCard
       eyebrow={eyebrow}
@@ -55,7 +58,7 @@ export function HomeNotice({
     </MainCard>
   );
   return (
-    <View style={styles.stack}>
+    <View style={[styles.stack, !fullWidth && styles.capped]} testID="home-notice">
       {onPress === undefined ? (
         card
       ) : (
@@ -80,10 +83,6 @@ export function HomeNotice({
 
 const styles = StyleSheet.create({
   // On a tablet it lines up with Inicio's button and plan row, from the left.
-  stack: {
-    alignSelf: "flex-start",
-    gap: spacing.md,
-    maxWidth: promotionCardMaxWidth,
-    width: "100%",
-  },
+  capped: { maxWidth: promotionCardMaxWidth },
+  stack: { alignSelf: "flex-start", gap: spacing.md, width: "100%" },
 });

@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
-import { StyleSheet } from "react-native";
+import { Dimensions, StyleSheet } from "react-native";
 
 import App from "../../App";
 import { createClientRuntime, jsonResponse, routeFetcher } from "../test-support";
@@ -238,6 +238,48 @@ describe("Client Plans", () => {
     expect(screen.queryByText(/fundadora|40/i)).toBeNull();
   });
 
+  // C08, 08T: a Plan with no badge is a closed Rosa empolvado tile in cacao.
+  it("draws a Plan without a badge as a closed rose tile", async () => {
+    const fetcher = routeFetcher({
+      "/api/v1/clients/current": () => jsonResponse(profile),
+      "/api/v1/clients/current/subscription": () =>
+        jsonResponse({ status: "none", subscription: null }),
+      "/api/v1/plans": () => jsonResponse([{ ...plans[0], badge: null }]),
+    });
+    const screen = await render(<App runtime={createClientRuntime(fetcher)} />);
+    await fireEvent.press(await screen.findByRole("button", { name: "Comprar un plan" }));
+
+    const card = await screen.findByTestId("plan-card-plan-8");
+    expect(card).toHaveStyle({ backgroundColor: "#DABDB8", borderRadius: 20 });
+    expect(StyleSheet.flatten(card.props.style).borderTopWidth ?? 0).toBe(0);
+    expect(within(card).getByText("8 clases")).toHaveStyle({ color: "#6A4643" });
+    expect(within(card).getByText(/por clase$/)).toHaveStyle({ color: "#6A4643" });
+  });
+
+  // 08T: a row of tiles 12 pt apart, each with its own height beside a badged one.
+  it("keeps each tile's own height on a tablet", async () => {
+    jest
+      .spyOn(Dimensions, "get")
+      .mockReturnValue({ fontScale: 1, height: 1194, scale: 2, width: 834 });
+    const fetcher = routeFetcher({
+      "/api/v1/clients/current": () => jsonResponse(profile),
+      "/api/v1/clients/current/subscription": () =>
+        jsonResponse({ status: "none", subscription: null }),
+      "/api/v1/plans": () => jsonResponse([{ ...plans[0], badge: "Ideal para empezar" }]),
+    });
+    const screen = await render(<App runtime={createClientRuntime(fetcher)} />);
+    await fireEvent.press(await screen.findByRole("button", { name: "Comprar un plan" }));
+
+    expect(await screen.findByTestId("tablet-grid-row")).toHaveStyle({
+      alignItems: "flex-start",
+      gap: 12,
+    });
+    expect(
+      StyleSheet.flatten(screen.getByTestId("plan-card-plan-8").props.style),
+    ).not.toHaveProperty("flex");
+    jest.restoreAllMocks();
+  });
+
   // C08c style A: a 600 border and a 600 band holding the badge, never «la más elegida».
   it("draws a Plan's badge as a band on top of its card", async () => {
     const badged = [
@@ -270,6 +312,7 @@ describe("Client Plans", () => {
       }),
     ).toHaveProp("stroke", "#FFFDFA");
     expect(screen.queryByText(/la más elegida/i)).toBeNull();
+    expect(screen.queryByTestId("ground-decoration-rama")).toBeNull();
 
     // Tapping the anchor opens the Clase suelta like any Plan.
     await fireEvent.press(screen.getByRole("button", { name: /^¿Solo quieres probar\?/ }));
@@ -297,5 +340,7 @@ describe("Client Plans", () => {
         screen.getByRole("header", { name: "Muy pronto abrimos Emma Pilates Studio" }),
       ).toBeOnTheScreen();
     });
+    // C08m, 08Tm: an inner screen that keeps the ground's branch.
+    expect(screen.getByTestId("ground-decoration-rama")).toBeOnTheScreen();
   });
 });

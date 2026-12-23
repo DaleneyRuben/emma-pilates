@@ -51,8 +51,9 @@ const TabRootContext = createContext(false);
 
 /**
  * The root screen of a tab's stack. Only there, and on a sign-in page with no
- * back control, does the ground draw the branch top right; a pushed screen or
- * a form leaves it out (redesign batch 2, audit row 19, kit `deco: 'none'`).
+ * back control, does the ground draw the branch top right by itself; a pushed
+ * screen or a form leaves it out (redesign batch 2, audit row 19, kit
+ * `deco: 'none'`) unless its board draws it and it asks for it (`decoration`).
  */
 export function TabRoot({ children }: { children: ReactNode }) {
   return <TabRootContext.Provider value>{children}</TabRootContext.Provider>;
@@ -108,7 +109,7 @@ function keepsTopEdge(edges: SafeAreaViewProps["edges"]): boolean {
 }
 
 export type ScreenProps = SafeAreaViewProps & {
-  /** The drawing top right of the ground; the branch on a tab's root, none elsewhere. */
+  /** The drawing top right of the ground; by default the branch on a tab's root, none elsewhere. */
   decoration?: GroundDecoration;
 };
 
