@@ -158,6 +158,8 @@ const catalog: Record<string, PushPresentation> = {
       body: 'Mira el detalle en Mis pagos.',
     },
   },
+  // Follow-up 338b: she asked for this one, and its text names nobody.
+  presale_started: { sound: true, lockScreen: 'entry' },
   // REL-012: names only the type and the app, never the text or the sender.
   feedback_received: { sound: false, lockScreen: 'entry' },
 };
