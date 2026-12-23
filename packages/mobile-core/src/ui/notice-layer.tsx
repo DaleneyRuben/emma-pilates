@@ -68,7 +68,9 @@ export function LiftedNotices({ store }: { store: NoticeStore }) {
   const lifted = useSyncExternalStore(store.subscribe, store.get);
   return lifted.map(({ id, notice }) => (
     <View key={id} pointerEvents="box-none" style={styles.layer} testID="notice-layer">
-      {notice}
+      <View pointerEvents="box-none" style={styles.column} testID="notice-column">
+        {notice}
+      </View>
     </View>
   ));
 }
@@ -77,12 +79,15 @@ export function LiftedNotices({ store }: { store: NoticeStore }) {
 const layerWidth = tabletNoticeWidth + 2 * spacing.lg;
 
 const styles = StyleSheet.create({
+  column: { flex: 1, width: layerWidth },
+  // Side to side, not «left: 50%»: React Native reads a percentage inside the
+  // screen's padding, which put the notice off centre by half of it.
   layer: {
+    alignItems: "center",
     bottom: 0,
-    left: "50%",
-    marginLeft: -layerWidth / 2,
+    left: 0,
     position: "absolute",
+    right: 0,
     top: 0,
-    width: layerWidth,
   },
 });
