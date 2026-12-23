@@ -107,6 +107,12 @@ describe('what a repeated expense is expected to cost', () => {
     ).toBe(850_000);
   });
 
+  it('adds up a month paid in parts, in any order', () => {
+    const parts = [pays('2026-11-01', 850_000), pays('2026-11-01', 100_000)];
+    expect(expectedRepeated(parts, december.from)).toBe(950_000);
+    expect(expectedRepeated([...parts].reverse(), december.from)).toBe(950_000);
+  });
+
   it('skips a voided one while another is left', () => {
     const payments = [
       pays('2026-10-01', 800_000),
@@ -295,6 +301,23 @@ describe('the Trainers of a month', () => {
   it('takes a substitute’s pay off the others’, who gave fewer classes', () => {
     expect(expected({ payments: [byStatement('sofia', 13_000)] })).toBe(
       916_500,
+    );
+  });
+
+  it('takes nothing off for the settlement of one who already left', () => {
+    expect(expected({ payments: [loose('sofia', 300_000)] })).toBe(929_500);
+  });
+
+  it('takes a payment without a statement off only once after a change of role', () => {
+    const { expected: owed } = monthCosts(
+      facts({
+        trainers,
+        monthlySalaries: [{ staffMemberId: 'vale', amountCentavos: 340_000 }],
+        payments: [loose('vale', 100_000)],
+      }),
+    );
+    expect(owed.salariesCentavos + owed.trainersCentavos).toBe(
+      340_000 + 929_500 - 100_000,
     );
   });
 

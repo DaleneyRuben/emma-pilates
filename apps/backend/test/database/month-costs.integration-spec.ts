@@ -245,6 +245,23 @@ describe('the costs of a month (PostgreSQL)', () => {
     );
   });
 
+  it('expects a Trainer’s closed month again when her payment is corrected to another', async () => {
+    const june = { from: civil('2027-06-01'), until: civil('2027-07-01') };
+    const paymentId = await pay({
+      staffMemberId: emma,
+      amountCentavos: 450_000,
+      paidOn: '2027-07-02',
+      statement: { from: '2027-06-01', until: '2027-07-01' },
+    });
+    const over = () => costs(june, civil('2027-07-05'));
+    expect((await over()).expected.trainersCentavos).toBe(0);
+    await world.prisma.salaryPayment.update({
+      where: { id: paymentId },
+      data: { staffMemberId: camila },
+    });
+    expect((await over()).expected.trainersCentavos).toBe(450_000);
+  });
+
   it('expects nothing of a Coordinator who left', async () => {
     const before = await costs(may);
     await world.prisma.account.updateMany({
