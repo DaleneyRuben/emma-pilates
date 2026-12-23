@@ -25,6 +25,14 @@ describe("clientNotificationDestination", () => {
     },
   );
 
+  // Booking ADR-0020: «Te falta un paso» opens the purchase it speaks of.
+  it("opens the unfinished purchase of its reminder", () => {
+    expect(clientNotificationDestination("payment", "purchase_unfinished", "intent-1")).toEqual([
+      "ProfileTab",
+      { screen: "Payment", params: { purchaseIntentId: "intent-1" } },
+    ]);
+  });
+
   it("keeps a payment's other notices on its status", () => {
     expect(clientNotificationDestination("payment", "payment_rejected")).toEqual([
       "ProfileTab",

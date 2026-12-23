@@ -98,12 +98,23 @@ jest.mock("expo-image-manipulator", () => ({
   manipulateAsync: jest.fn(),
 }));
 
-jest.mock("expo-file-system/legacy", () => ({
-  cacheDirectory: "file:///cache/",
-  EncodingType: { Base64: "base64" },
-  readAsStringAsync: jest.fn().mockResolvedValue(""),
-  writeAsStringAsync: jest.fn().mockResolvedValue(undefined),
-}));
+jest.mock("expo-file-system/legacy", () => {
+  // The files the app copies, by path; each test file starts with none.
+  const files = new Set<string>();
+  return {
+    cacheDirectory: "file:///cache/",
+    copyAsync: jest.fn(async ({ to }: { to: string }) => void files.add(to)),
+    deleteAsync: jest.fn(async (path: string) => {
+      for (const file of files) if (file.startsWith(path)) files.delete(file);
+    }),
+    documentDirectory: "file:///documents/",
+    EncodingType: { Base64: "base64" },
+    getInfoAsync: jest.fn(async (path: string) => ({ exists: files.has(path) })),
+    makeDirectoryAsync: jest.fn().mockResolvedValue(undefined),
+    readAsStringAsync: jest.fn().mockResolvedValue(""),
+    writeAsStringAsync: jest.fn().mockResolvedValue(undefined),
+  };
+});
 
 jest.mock("expo-media-library/legacy", () => ({
   requestPermissionsAsync: jest.fn().mockResolvedValue({ granted: true }),
