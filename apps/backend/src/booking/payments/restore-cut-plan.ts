@@ -4,8 +4,13 @@ import {
   AuditOutcome,
   SubscriptionState,
 } from '../../generated/prisma/client';
+import type { NotificationRecorder } from '../../notifications/prisma-notification-store';
 import type { AuditActor } from '../../system-identity/authentication/audit-actor';
 import { addCivilDays } from '../../time/bolivia-time';
+import {
+  findFounderToRecover,
+  recoverFounderPlace,
+} from '../health-pause/recover-founder';
 import { cutSubscription } from './prisma-start-date-allocation';
 
 type Transaction = Prisma.TransactionClient;
@@ -32,6 +37,7 @@ const daysCut = ({ previousEndsOn, endsOn }: Cut): number =>
  */
 export const restorePlansCutBySale = async (
   transaction: Transaction,
+  recordNotification: NotificationRecorder,
   input: { clientId: string; paymentId: string; actor: AuditActor; now: Date },
 ): Promise<void> => {
   const { clientId, paymentId, actor, now } = input;
@@ -54,6 +60,7 @@ export const restorePlansCutBySale = async (
     },
     select: { targetId: true, metadata: true },
   });
+  const asCut = new Map<string, { startsOn: Date; endsOn: Date }>();
   for (const { targetId, metadata } of cuts) {
     if (targetId === null || !isCut(metadata)) continue;
     const plan = await transaction.subscription.findFirst({
@@ -68,6 +75,7 @@ export const restorePlansCutBySale = async (
       select: { id: true, startsOn: true, endsOn: true },
     });
     if (plan === null) continue;
+    asCut.set(plan.id, { startsOn: plan.startsOn, endsOn: plan.endsOn });
     const endsOn = addCivilDays(plan.endsOn, daysCut(metadata));
     await transaction.subscription.update({
       where: { id: plan.id },
@@ -96,6 +104,39 @@ export const restorePlansCutBySale = async (
     });
     await stopBeforeNextPlan(transaction, { ...input, plan });
   }
+  if (asCut.size > 0) {
+    await recoverFounderLostByCut(
+      transaction,
+      recordNotification,
+      input,
+      asCut,
+    );
+  }
+};
+
+// Her founder place comes back only when it was the cut days that cost it:
+// with them still missing, she would not recover it.
+const recoverFounderLostByCut = async (
+  transaction: Transaction,
+  recordNotification: NotificationRecorder,
+  input: { clientId: string; paymentId: string; actor: AuditActor; now: Date },
+  asCut: ReadonlyMap<string, { startsOn: Date; endsOn: Date }>,
+): Promise<void> => {
+  const { clientId, paymentId, actor, now } = input;
+  const plans = await transaction.subscription.findMany({
+    where: { clientId, endedByVoid: false },
+    select: { id: true, startsOn: true, endsOn: true },
+  });
+  const before = { clientId, now, plans, planDates: asCut };
+  if ((await findFounderToRecover(transaction, before)) !== null) return;
+  await recoverFounderPlace(transaction, recordNotification, {
+    clientId,
+    now,
+    plans,
+    planDates: new Map(),
+    correlationId: paymentId,
+    actor: { accountId: actor.accountId, audit: actor },
+  });
 };
 
 // Another plan sold since keeps its days. It is written as that sale's own

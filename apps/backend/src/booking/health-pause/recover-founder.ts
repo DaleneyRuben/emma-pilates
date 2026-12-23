@@ -126,7 +126,8 @@ export const recoverFounderPlace = async (
   recordNotification: NotificationRecorder,
   input: FounderPlans & {
     clientId: string;
-    pauseId: string;
+    /** The pause, or the voided sale, that gives it back. */
+    correlationId: string;
     actor: Actor;
     now: Date;
   },
@@ -152,7 +153,7 @@ export const recoverFounderPlace = async (
       impersonationId: actor.audit.impersonationId,
       targetType: 'founder_membership',
       targetId: lost.id,
-      correlationId: input.pauseId,
+      correlationId: input.correlationId,
       occurredAt: now,
       metadata: { lostAt: lost.lostAt.toISOString() },
     },
@@ -166,7 +167,7 @@ export const recoverFounderPlace = async (
       accountId: account.id,
       category: 'subscription_payment',
       type: 'founder_membership_recovered',
-      businessEventKey: `founder-membership-recovered:${lost.id}:${input.pauseId}`,
+      businessEventKey: `founder-membership-recovered:${lost.id}:${input.correlationId}`,
       title: 'Membresía fundadora',
       message: 'Tu membresía fundadora sigue activa.',
       destination: { type: 'subscription', id: null },

@@ -142,7 +142,7 @@ export const createPrismaVoidPayment = (
       });
     }
 
-    await restorePlansCutBySale(transaction, {
+    await restorePlansCutBySale(transaction, recordNotification, {
       ...voided,
       paymentId: payment.id,
     });
