@@ -77,7 +77,7 @@ export const endedNotice = (
 export const cancelledNotice = (affectedBookings: number): string =>
   affectedBookings === 0
     ? "Clase cancelada."
-    : `Clase cancelada: ${count(affectedBookings, "reserva reembolsada", "reservas reembolsadas")} y avisos enviados.`;
+    : `Clase cancelada: ${count(affectedBookings, "reserva reembolsada", "reservas reembolsadas")}.`;
 
 // BKM-018 (follow-up 234): the toasts after pausing and resuming a series.
 export const pausedNotice = (pausedUntil: string | null): string =>

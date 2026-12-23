@@ -1,4 +1,7 @@
-import type { AdministratorSessionAvailabilityDto } from "@pilates/api-contracts";
+import type {
+  AdministratorSessionAvailabilityDto,
+  SessionCancellationDto,
+} from "@pilates/api-contracts";
 import { useState } from "react";
 import { NeutralNotice } from "../components/ui/neutral-notice";
 import { CancelSessionAction } from "./cancel-session-action";
@@ -12,10 +15,12 @@ export function SessionEditTab({
   session,
   branchId,
   onDone,
+  onUnreached,
 }: {
   session: AdministratorSessionAvailabilityDto;
   branchId: string;
   onDone: (notice: string | null) => void;
+  onUnreached: (result: SessionCancellationDto) => void;
 }) {
   const [failure, setFailure] = useState<string | null>(null);
 
@@ -37,6 +42,7 @@ export function SessionEditTab({
         session={session}
         branchId={branchId}
         onDone={onDone}
+        onUnreached={onUnreached}
         onFailure={setFailure}
       />
     </>

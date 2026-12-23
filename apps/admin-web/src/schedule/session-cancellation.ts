@@ -2,7 +2,7 @@ import type {
   AdministratorSessionAvailabilityDto,
   SessionCancellationSummaryDto,
 } from "@pilates/api-contracts";
-import { boliviaParts, formatLongDay } from "../lib/bolivia-time";
+import { boliviaParts, boliviaToday, formatLongDay } from "../lib/bolivia-time";
 
 type Cause = SessionCancellationSummaryDto["cause"];
 
@@ -37,8 +37,11 @@ export function cancellationNote(
   switch (cancellation.cause) {
     case "minimum_not_met":
       return `Se canceló sola ${when}: no llegó al mínimo de reservas.${booked ? " Las clientas que reservaron recuperaron su clase." : ""}`;
-    case "studio":
-      return `La canceló el estudio ${when}.${booked ? " Las clientas que reservaron recuperaron su clase y les llegó un aviso." : ""}`;
+    case "studio": {
+      const day =
+        moment.date === boliviaToday() ? `hoy a las ${moment.time}` : when;
+      return `La canceló el estudio ${day}.${booked ? " Las clientas que reservaron recuperaron su clase." : ""}`;
+    }
     case "schedule_paused":
       return "Esta clase no se publica: su serie está en pausa.";
   }

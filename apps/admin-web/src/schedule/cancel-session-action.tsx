@@ -1,4 +1,7 @@
-import type { AdministratorSessionAvailabilityDto } from "@pilates/api-contracts";
+import type {
+  AdministratorSessionAvailabilityDto,
+  SessionCancellationDto,
+} from "@pilates/api-contracts";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Button } from "../components/ui/button";
@@ -28,10 +31,10 @@ const refundCopy = (
       : `Se cancelan las ${session.bookedCount} reservas y cada clienta recupera su clase`;
   const waitlist =
     session.waitlistCount === 0
-      ? "Avisamos a cada clienta."
+      ? "El aviso queda en la app de cada una."
       : session.waitlistCount === 1
-        ? "Avisamos a cada clienta y a la persona en lista de espera."
-        : `Avisamos a cada clienta y a las ${session.waitlistCount} personas en lista de espera.`;
+        ? "El aviso queda en la app de cada una y de la persona en lista de espera."
+        : `El aviso queda en la app de cada una y de las ${session.waitlistCount} personas en lista de espera.`;
   const window =
     cancellationWindowMinutes === undefined
       ? ""
@@ -64,15 +67,19 @@ const minimumNote = (
 // AW03 and S14: cancelling a Session that has not started (FIX-027). Every
 // Booking is refunded, even inside the Cancellation Window, and booked and
 // waitlisted Clients are notified; an empty Session simply leaves the apps.
+// When some phone gets no notice, `onUnreached` keeps the class open to write
+// to them (idea 7); a server before 1.7.0 does not say.
 export function CancelSessionAction({
   session,
   branchId,
   onDone,
+  onUnreached,
   onFailure,
 }: {
   session: AdministratorSessionAvailabilityDto;
   branchId: string;
   onDone: (notice: string) => void;
+  onUnreached: (result: SessionCancellationDto) => void;
   onFailure: (message: string) => void;
 }) {
   const change = useScheduleChange(branchId);
@@ -97,7 +104,13 @@ export function CancelSessionAction({
       });
       setConfirming(false);
       if (outcome.kind === "cancel-session") {
-        onDone(cancelledNotice(outcome.result.affectedBookings));
+        const { result } = outcome;
+        const unreached:
+          SessionCancellationDto["unreachedClients"] | undefined =
+          result.unreachedClients;
+        if (unreached !== undefined && unreached.length > 0)
+          onUnreached(result);
+        else onDone(cancelledNotice(result.affectedBookings));
       }
     } catch (error) {
       setConfirming(false);

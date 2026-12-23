@@ -1,5 +1,9 @@
 import { formatDateTime } from "@pilates/api-contracts";
-import type { AdministratorSessionAvailabilityDto } from "@pilates/api-contracts";
+import type {
+  AdministratorSessionAvailabilityDto,
+  SessionCancellationDto,
+  UnreachedClientDto,
+} from "@pilates/api-contracts";
 import { useQuery } from "@tanstack/react-query";
 
 import { useContext, useState, type ReactNode } from "react";
@@ -81,14 +85,19 @@ export function SessionPanel({
   session,
   beside,
   branch,
+  unreached,
   onClose,
   onDone,
+  onUnreached,
 }: {
   session: Session;
   beside: boolean;
   branch: Branch;
+  /** Whom to write to, once this class was cancelled here (idea 7). */
+  unreached: readonly UnreachedClientDto[] | undefined;
   onClose: () => void;
   onDone: (notice: string | null) => void;
+  onUnreached: (result: SessionCancellationDto) => void;
 }) {
   const pageName = useContext(PageNameContext);
   const [booking, setBooking] = useState(false);
@@ -119,6 +128,7 @@ export function SessionPanel({
             <CancelledSessionView
               session={session}
               cancellation={cancellation}
+              unreached={unreached}
             />
           ),
         }
@@ -177,6 +187,7 @@ export function SessionPanel({
                   setBooking(true);
                 }}
                 onDone={onDone}
+                onUnreached={onUnreached}
               />
             ),
           };
@@ -187,7 +198,10 @@ export function SessionPanel({
   if (beside) {
     return (
       <DetailColumn
-        key={booking ? "booking" : "class"}
+        // A new view takes the focus to its title.
+        key={
+          booking ? "booking" : cancellation === null ? "class" : "cancelled"
+        }
         title={view.title}
         head={view.head}
         onClose={close}
