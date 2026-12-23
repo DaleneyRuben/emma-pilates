@@ -25,7 +25,7 @@ A month's cash and accrued revenue, the estimated tax (16 % of sales, Studio Set
 _Avoid_: P&L, balance sheet
 
 **Break-even Point**:
-The month's revenue that covers its costs after tax: what is registered (Expenses, Salary Payments) plus what is expected and not paid yet (Recurring Expenses, configured salaries, Trainers by the published schedule, consultations), expressed also as Clients and as students per Session.
+The month's revenue that covers its costs after tax: what is registered (Expenses, Salary Payments) plus what is expected and not paid yet (Recurring Expenses, and the staff's pay that can first be paid in the month or is late). The staff's pay counts in the month it is paid, not the one worked. It is expressed also as Clients and as students per Session.
 _Avoid_: Target
 
 **Indicator**:
