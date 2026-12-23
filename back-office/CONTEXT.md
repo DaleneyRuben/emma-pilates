@@ -49,8 +49,12 @@ A fault reported on one piece of Equipment: when and by whom it was reported, a 
 _Avoid_: Ticket, Incident, Falla (in code)
 
 **Cost Budget Line**:
-The monthly amount budgeted for an expense line (rent, the Coordinator, the front desk, utilities, software, cleaning, the accountant, maintenance, advertising, supplies), plus a contingency of 10 % of their sum, compared with what was actually spent. The fee owed to the Nutritionist for each Evaluation held (Bs 50) is a cost too.
+The monthly amount budgeted for an expense line (rent, the Coordinator, the front desk, utilities, software, cleaning, the accountant, maintenance, advertising, supplies), plus a contingency of 10 % of their sum, compared with what was actually spent. The fee owed to the Nutritionist for each Evaluation held (Bs 50) is a cost too. Kept as data only: since 2026-12-23 the Break-even Point reads the month's real costs and no screen shows the budget.
 _Avoid_: Forecast, target
+
+**Recurring Expense**:
+An Expense marked «Se repite cada mes» at one Branch, expected again every month after its first payment with the amount of the last one. Each payment is an ordinary Expense that also names the month it pays, which may differ from its date: Gastos and the month's goal count it in the month it pays, Informes › Dinero on its date. A month has at most one payment not voided. It ends from a month on; what was paid stays (owner, 2026-12-23).
+_Avoid_: Subscription, Cost Budget Line
 
 **Expense Category**:
 An Administrator-managed label for grouping Expenses (e.g. "Mantenimiento," "Reparación"). The Administrator can add new categories at any time; every Expense references exactly one.

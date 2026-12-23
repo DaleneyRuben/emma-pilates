@@ -3552,10 +3552,10 @@ dates whatever your computer's time zone.
    ("Bs 780,00") stay on one line at 1024 px, and so does each tile caption
    (Test 75).
 4. **Gastos por categoría.** In Todas las sucursales the first row is
-   **Nómina** ("Viene de Nómina, no de las categorías"), then each Expense
+   **Sueldos** ("Pagados en estas fechas"), then each Expense
    Category, then **Total de gastos**.
 5. **One Branch.** Choose Centro in **Sucursal**: income counts only the cash
-   collected at Centro, expenses only Centro's Expenses, the Nómina row is
+   collected at Centro, expenses only Centro's Expenses, the Sueldos row is
    gone, and a line says "La nómina y los ingresos por transferencia se ven
    solo en «Todas las sucursales»." Archived Branches are listed as
    "(archivada)" so their history stays readable. The Branch and the range
@@ -8047,45 +8047,26 @@ they run on a shared database. Follow-ups 206 and 207 stay pending.
 
 ## Test 94: the month result and the break-even (BKO-005)
 
-**Reporte** (AW16) now has two tabs. **Reporte** is the income and expense
-report of Test 30. **Finanzas** is one Bolivia month: cash income, the tax
-from the studio rules, the fixed-cost budget against what was spent, the
-Nutritionist's cost, the result, and the break-even
-([decisions §11](./decisiones-emma-pilates.md)). Paola is the Administrator.
-Camila, the Assistant, gets `403` on both endpoints. Log in as Test 24
-describes.
+**Informes › Dinero** (AW16) has a second tab, **Finanzas**: one Bolivia
+month with its cash income, the tax from the studio rules, the result, the
+break-even and each cost, paid and to pay. Since 2026-12-23 every figure
+comes from the month's real costs (Test 270): the opening budget is kept in
+the database and is no longer shown or counted. Paola is the Administrator.
+Camila, the Assistant, gets `403` on both endpoints.
 
-1. **Tabs.** **Reporte** opens on the **Reporte** tab, with Desde, Hasta,
-   and Sucursal as before. **Finanzas** replaces those controls with a month
-   stepper that cannot go past the current month. The address keeps the tab
-   (`?vista=finanzas&month=2026-10`). The top bar still says "El reporte usa
-   su propio filtro de sucursal" on a wide window and leaves that line out
-   at a phone width.
-2. **Empty budget.** With no budget loaded, the four figures read Bs 0,00
-   and the page says "Aún no hay presupuesto." with one button, **Cargar
-   presupuesto de apertura**. Press it once. The ten opening lines appear
-   (Alquiler Bs 8.500,00 through Insumos Bs 400,00), **Imprevistos (10 %)**
-   reads Bs 1.925,00 with "—" under Gastado, and **Total** reads
-   Bs 21.175,00. Pressing it again does not add lines.
-3. **The month.** **Ingresos en caja** is the confirmed Payments of that
-   month. **Impuesto** is 16 % of them ("16 % de los ingresos en caja").
-   **Resultado** is cash income less the tax, the spent lines, and the
-   Nutritionist's cost, with a minus sign when it is a loss. **Punto de
-   equilibrio** is the cash income that covers the budget and that cost
-   after tax. With no Nutritionist cost it reads Bs 25.208,33. The line
-   under the figures names the cost ("Costo de la nutricionista Bs 0,00").
-   Money is written `Bs 1.925,00`, never in centavos.
-4. **One expense.** Record a Gasto whose category is named exactly like a
-   budget line (Alquiler) in the month on screen. Gastado on that row grows
-   by the amount, and Resultado falls by it. A category with another name
-   does not move a budget row.
-5. **Narrow browser.** At 420 px the figures stack and the budget table
-   becomes labelled cards (Línea, Presupuesto, Gastado). The sidebar opens
-   from **Abrir menú**.
+1. **Tabs.** The page opens on the report. **Finanzas** replaces its
+   controls with a month stepper that cannot go past the current month. The
+   address keeps the tab (`?vista=finanzas&month=2026-10`).
+2. **The month.** **Ingresos en caja** is the confirmed Payments of that
+   month. **Impuesto** is 16 % of them. **Resultado** is the income less the
+   tax and every cost of the month, paid and to pay, with a minus sign when
+   it is a loss; under it, «Por pagar Bs …» when something is still to pay.
+   **Punto de equilibrio** is the costs divided by 0,84, and says what is
+   left to collect or «Llegaste a la meta del mes».
+3. **Narrow browser.** At 420 px the figures stack and **Costos de <mes>**
+   becomes cards («Pagado Bs 0 · por pagar Bs 6.500»).
 
-The migration `20261023230000_cost_budget_lines` needs owner approval before
-it runs on a shared database. The accrued-revenue view (decisions §11) is
-not on this page. Follow-up 208 stays pending.
+The accrued-revenue view (decisions §11) is not on this tab.
 
 ## Test 97: simulate a month (STU-004)
 
@@ -10821,9 +10802,10 @@ the Bookings it held, written by the same recompute as the session facts.
 6. **Dinero with one Branch.** Choose «Centro» in Sucursal. Expected: under
    «Ingreso devengado», «Todo el estudio, no solo Centro: no se separa por
    sucursal.» With «Todas las sucursales» the line is absent.
-7. **Finanzas without a budget.** On a month with no budget, «Punto de
-   equilibrio» reads «—» and «Carga tu presupuesto para calcularlo». After
-   «Cargar presupuesto de apertura» it shows the amount again.
+7. **Finanzas without costs.** On a month with no expense, salary or
+   repeated expense, «Punto de equilibrio» reads «—» and «Registra tus gastos
+   del mes y te decimos cuánto falta cobrar.» After an expense it shows the
+   amount (Test 270).
 8. **Minimum cancellations in the facts.** Let the worker cancel a class for
    the minimum (or use a database where it did), then press **Recalcular**.
    Expected: one live row per such class in `studio.cancelled_session_facts`
@@ -11511,9 +11493,8 @@ as ana@, and check every step at 1440 px and at 420 px (open the menu with
    «Anular venta» dialog does not open the row's panel behind it.
 5. **W5 Informes › Dinero.** A **Período** chip row (**Este mes** by
    default, **Últimos 3 meses**, **Últimos 6 meses**, **Elegir fechas** for
-   the Desde/Hasta fields). Three figures **Entró / Salió / Quedó**; Quedó
-   adds «Punto de equilibrio de <mes>: Bs X» for Todas las sucursales (or
-   «carga el presupuesto en Finanzas» without a budget); Entró adds «+N % que
+   the Desde/Hasta fields). Three figures **Entró / Salió / Quedó**, all by the
+   date the money moved (the break-even is in Finanzas and Inicio); Entró adds «+N % que
    <mes>» on the month so far. **Mes contra mes** compares the month with the
    previous one (at 420 px each concept is a card titled by its name). The
    chart, Gastos por categoría, Totales por mes, voided sales and Ingreso
@@ -15777,3 +15758,23 @@ E. **What a late cancel costs, before and after booking (client).** Open a class
    2. A guest reads «Si cancelas, pierdes tu clase de invitada».
    3. Change the cancellation window in the studio's rules: the row follows it.
    4. No row on a full class she has not booked, without a plan, or once the class has started.
+
+## Test 270: the break-even from the month's real costs (2026-12-23)
+
+Server and web go out together: the new web asks for things an older server refuses. The migration `20261223200000_recurring_expenses` adds one table and two columns, and changes no row. On a computer, a tablet in both orientations and a phone. Paola is the Administrator.
+
+The goal is (what the month paid + what it still has to pay) / (1 − the tax). To pay: the expenses that repeat and this month does not have, the configured salaries, the trainers by the published classes, and the nutritionist by consultation. What is registered takes the place of what was expected, never both. A one-off purchase counts in its month.
+
+A. **An expense that repeats.** Dinero › Gastos, last month. **Nuevo gasto**: Alquiler, 6500, a date of that month, and tick **Se repite cada mes**: the line under it names the month it starts to be expected. It is listed with «Cada mes». Under the branch the panel says «Los sueldos van en Sueldos. El impuesto ya se cuenta solo.»
+B. **To pay.** Go to this month: «Por pagar en <mes>» lists Alquiler, «Bs 6.500 en <mes pasado>» and **Registrar pago**, with the total at the right. The category filter filters it too. A month that owes nothing shows no such block.
+C. **Registrar pago.** The amount and today's date are there. Change the amount to 6800: «En <mes pasado> fueron Bs 6.500. Desde <mes siguiente> contamos Bs 6.800.» Save: it moves to the list of the month, and the goal counts 6.800 once.
+D. **Next month.** The arrow goes one month ahead and no further. January, seen in December, shows only what there is to pay. Pay it with today's date: the page stays in January, and the list shows the payment with its December date. Informes › Dinero counts it in December, by its date; the goal and Gastos count it in January.
+E. **It is the same payment?** With Alquiler to pay, record it through **Nuevo gasto**: «¿Es el alquiler de <mes>?» **Sí, es ese** counts it once; **No, es otro gasto** adds a second one and Alquiler stays to pay; × records nothing. In the last three days of a month next month's is offered too: «¿Es uno de estos pagos?»
+F. **It stops.** **Registrar pago** › **Ya no se repite** › **Sí, ya no se repite**: it is no longer to pay from that month, and what was paid stays. Or edit the last paid one and untick **Se repite cada mes**: it stops from the month after.
+G. **Voiding.** Eliminate a repeated payment: that month has it to pay again. A category that a repeated expense uses cannot be deleted.
+H. **Two people at once.** Open **Registrar pago** of the same month in two windows and save in both: the second reads «Este pago ya no está por pagar.» and nothing is counted twice.
+I. **Inicio.** Without costs: «Registra tus gastos del mes y te decimos cuánto falta cobrar.» and **Registrar un gasto**. With them: what is left, the plans it takes, «Cuenta lo pagado, lo que falta pagar y el impuesto.» and **Ver cómo se calcula**: «Ya pagado», «Falta pagar» and «Impuesto» add up to the goal, to the cent. Once reached: «Llegaste a la meta del mes».
+J. **Finanzas.** Costos de <mes> lists each cost with what is paid and what is to pay; its two totals are those of **Ver cómo se calcula**, and the goal is the one on Inicio.
+K. **A salary.** Pay a configured salary in Dinero › Sueldos: in Finanzas it moves from «Por pagar» to «Pagado» in the month it covers, and the goal stays the same.
+
+Specs: `repeated-expenses.spec.ts`, `month-costs.spec.ts`, `cost-lines.spec.ts`, `monthly-result.spec.ts`, `back-office-repeated-expenses.e2e-spec.ts`, `repeated-expenses.integration-spec.ts`, `month-costs.integration-spec.ts`; web: `repeated-expenses.spec.tsx`, `repeated-expense-form.spec.tsx`, `home-break-even.spec.tsx`, `finance-panel.spec.tsx`.

@@ -21,11 +21,11 @@ Each Subscription's Payment spread evenly over the days of its date range, so a 
 _Avoid_: Earned income, devengado (in code)
 
 **Monthly Statement**:
-A month's cash and accrued revenue, the estimated tax (16 % of sales, Studio Settings), fixed costs budgeted and actual, staff pay, Nutritionist fees, the result, and the margin, compared with the previous month and with the break-even point.
+A month's cash and accrued revenue, the estimated tax (16 % of sales, Studio Settings), the month's costs paid and to pay, staff pay, Nutritionist fees, the result, and the margin, compared with the previous month and with the break-even point.
 _Avoid_: P&L, balance sheet
 
 **Break-even Point**:
-The month's revenue that covers its costs after tax: what is registered (Expenses, Salary Payments) plus what is expected and not paid yet (configured salaries, Trainers by the published schedule, consultations), expressed also as Clients and as students per Session.
+The month's revenue that covers its costs after tax: what is registered (Expenses, Salary Payments) plus what is expected and not paid yet (Recurring Expenses, configured salaries, Trainers by the published schedule, consultations), expressed also as Clients and as students per Session.
 _Avoid_: Target
 
 **Indicator**:
