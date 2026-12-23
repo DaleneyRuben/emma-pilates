@@ -74,6 +74,9 @@ const openList = async () => {
   return rendered;
 };
 
+const marking = (purchase: UnfinishedPurchaseDto) =>
+  apiUrl(`${unfinishedPurchasesPath}/${purchase.purchaseIntentId}/contacted`);
+
 const closing = (purchase: UnfinishedPurchaseDto) =>
   apiUrl(`${unfinishedPurchasesPath}/${purchase.purchaseIntentId}/close`);
 
@@ -130,11 +133,108 @@ describe("«Compras sin terminar» in Para contactar", () => {
       within(open).getByRole("button", { name: "Cerrar compra" }),
     ).toBeVisible();
 
+    expect(
+      within(open).queryByRole("button", { name: "Contactada" }),
+    ).not.toBeInTheDocument();
+
     const closed = await rowOf("Jimena Soria");
     expect(within(closed).getByText("Sin teléfono")).toBeVisible();
     expect(
       within(closed).queryByRole("button", { name: "Cerrar compra" }),
     ).not.toBeInTheDocument();
+  });
+
+  it("marks who was written to, and she leaves the list", async () => {
+    let items = [brenda, jimena];
+    server.use(
+      http.get(apiUrl(unfinishedPurchasesPath), () =>
+        jsonResponse({ items, totalItems: items.length }),
+      ),
+      http.post(marking(brenda), () => {
+        items = [jimena];
+        return new Response(null, { status: 204 });
+      }),
+    );
+    const { user } = await openList();
+    await user.click(
+      within(await rowOf("Brenda Aliaga")).getByRole("button", {
+        name: "Contactada",
+      }),
+    );
+
+    expect(
+      await screen.findByText("Marcaste a Brenda Aliaga como contactada."),
+    ).toBeVisible();
+    await waitFor(() => {
+      expect(screen.queryByText("Brenda Aliaga")).not.toBeInTheDocument();
+    });
+  });
+
+  it("says so when she could not be marked", async () => {
+    server.use(
+      unfinishedPurchaseList([jimena]),
+      http.post(marking(jimena), () =>
+        problemResponse(500, "unexpected_error"),
+      ),
+    );
+    const { user } = await openList();
+    await user.click(await screen.findByRole("button", { name: "Contactada" }));
+
+    expect(
+      await screen.findByText(
+        "No pudimos marcar a Jimena Soria. Inténtalo de nuevo.",
+      ),
+    ).toBeVisible();
+    expect(screen.getByText("Jimena Soria")).toBeVisible();
+  });
+
+  it("asks with what she did meanwhile, not with what the list showed", async () => {
+    let hasReceipt = false;
+    server.use(
+      http.get(apiUrl(unfinishedPurchasesPath), () =>
+        jsonResponse({ items: [{ ...gilian, hasReceipt }], totalItems: 1 }),
+      ),
+    );
+    const { user } = await openList();
+    const close = await screen.findByRole("button", { name: "Cerrar compra" });
+    hasReceipt = true;
+    await user.click(close);
+
+    expect(
+      await within(await screen.findByRole("alertdialog")).findByText(
+        /Subió una foto/,
+      ),
+    ).toBeVisible();
+  });
+
+  it("keeps the question when neither closing nor the list answers", async () => {
+    let down = false;
+    server.use(
+      http.get(apiUrl(unfinishedPurchasesPath), () =>
+        down
+          ? problemResponse(500, "unexpected_error")
+          : jsonResponse({ items: [brenda], totalItems: 1 }),
+      ),
+      http.post(closing(brenda), () =>
+        problemResponse(500, "unexpected_error"),
+      ),
+    );
+    const { user } = await openList();
+    await user.click(
+      await screen.findByRole("button", { name: "Cerrar compra" }),
+    );
+    const dialog = await screen.findByRole("alertdialog");
+    down = true;
+    await user.click(
+      within(dialog).getByRole("button", { name: "Cerrar compra" }),
+    );
+
+    expect(
+      await within(dialog).findByText(
+        "No pudimos cerrar la compra. Inténtalo de nuevo.",
+      ),
+    ).toBeVisible();
+    expect(screen.getByRole("alertdialog")).toBeVisible();
   });
 
   it("closes a purchase after asking, and says she can be charged", async () => {
@@ -293,16 +393,16 @@ describe("«Compras sin terminar» for the Coordinator", () => {
     server.use(...coordinatorHandlers());
   });
 
-  it("shows no amount and sends her to the Administrator", async () => {
+  it("shows the amount too, and leaves the Payment to the Administrator", async () => {
     server.use(
-      unfinishedPurchaseList([{ ...brenda, amountDueCentavos: null }]),
+      unfinishedPurchaseList([brenda]),
       http.post(closing(brenda), () =>
         problemResponse(409, "purchase_intent_not_open"),
       ),
     );
     const { user } = await openList();
     const row = await rowOf("Brenda Aliaga");
-    expect(within(row).queryByText(/^Bs/)).not.toBeInTheDocument();
+    expect(within(row).getByText("Bs 697")).toBeVisible();
     await user.click(
       within(row).getByRole("button", { name: "Cerrar compra" }),
     );
