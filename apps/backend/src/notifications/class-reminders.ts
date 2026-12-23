@@ -5,7 +5,8 @@ export type ClassReminderKind = 'day' | 'hour';
 
 const hourMilliseconds = 60 * 60 * 1_000;
 const dayLeadMilliseconds = 24 * hourMilliseconds;
-const hourLeadMilliseconds = 2 * hourMilliseconds;
+// Idea 3 (owner, 2026-12-23): before the cancellation limit, not after it.
+const hourLeadMilliseconds = 3 * hourMilliseconds;
 
 export type ClassReminderBooking = {
   bookingId: string;
@@ -15,11 +16,14 @@ export type ClassReminderBooking = {
   createdAt: Date;
   /** The first class she booked and was not marked absent from. */
   isFirstClass: boolean;
+  /** The minimum check is done: the class goes ahead. */
+  minimumChecked: boolean;
 };
 
-// The day reminder covers [starts_at − 24 h, starts_at − 2 h) and only a
+// The day reminder covers [starts_at − 24 h, starts_at − 3 h) and only a
 // Booking made before that window, so a late booking never hears "mañana".
-// The hour reminder covers [starts_at − 2 h, starts_at).
+// The hour reminder covers [starts_at − 3 h, starts_at) once the minimum check
+// is done: before it the class may still be cancelled at that very time.
 export const dueClassReminder = (
   booking: ClassReminderBooking,
   now: Date,
@@ -29,7 +33,9 @@ export const dueClassReminder = (
   const instant = now.getTime();
 
   if (instant >= hourDue) {
-    return instant < booking.startsAt.getTime() ? 'hour' : null;
+    return booking.minimumChecked && instant < booking.startsAt.getTime()
+      ? 'hour'
+      : null;
   }
 
   return instant >= dayDue && booking.createdAt.getTime() < dayDue

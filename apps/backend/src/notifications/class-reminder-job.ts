@@ -18,8 +18,9 @@ export const createClassReminderJob = (
   execute: async (): Promise<{ sent: number }> => {
     const instant = now();
     // The windows of dueClassReminder, in SQL: the hour reminder covers
-    // [starts_at − 2 h, starts_at); the day one [starts_at − 24 h,
-    // starts_at − 2 h), for a Booking made before it. Only reminders not yet
+    // [starts_at − 3 h, starts_at) once the minimum check is done, so a class
+    // that check cancels is never announced; the day one [starts_at − 24 h,
+    // starts_at − 3 h), for a Booking made before it. Only reminders not yet
     // in the inbox come back, so a sweep with nothing due opens no
     // transaction. A reminder counts as sent even once deleted, as the unique
     // (account, business event key) index does.
@@ -41,8 +42,10 @@ export const createClassReminderJob = (
                    AND earlier_session.starts_at < session.starts_at
                    AND attendance.outcome IS DISTINCT FROM 'no_show'
                ) AS "isFirstClass",
+               session.empty_booking_check_completed_at IS NOT NULL AS "minimumChecked",
                CASE
-                 WHEN session.starts_at - interval '2 hours' <= ${instant} THEN 'hour'
+                 WHEN session.starts_at - interval '3 hours' <= ${instant} THEN
+                   CASE WHEN session.empty_booking_check_completed_at IS NOT NULL THEN 'hour' END
                  WHEN booking.created_at < session.starts_at - interval '24 hours' THEN 'day'
                END AS kind
         FROM booking.bookings AS booking
@@ -73,13 +76,16 @@ export const createClassReminderJob = (
         sent += await retrySerializable(() =>
           prisma.$transaction(
             async (transaction) => {
-              // A Booking cancelled since the read hears nothing.
+              // A Booking cancelled since the read hears nothing, nor one
+              // whose class moved and awaits its minimum check again.
               const live = await transaction.$queryRaw<unknown[]>`
                 SELECT booking.id FROM booking.bookings AS booking
                 JOIN booking.sessions AS session ON session.id = booking.session_id
                 WHERE booking.id = ${row.bookingId}::uuid
                   AND booking.state = 'booked'
                   AND session.state = 'scheduled'
+                  AND (${row.kind} = 'day'
+                    OR session.empty_booking_check_completed_at IS NOT NULL)
                 FOR UPDATE OF booking`;
               if (live.length === 0) return 0;
               const count = await transaction.notification.count({
