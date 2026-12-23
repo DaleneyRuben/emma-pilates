@@ -1,6 +1,6 @@
 import type { Prisma, PrismaClient } from '../../generated/prisma/client';
 import { AuditActorKind, AuditOutcome } from '../../generated/prisma/client';
-import type { NotificationRecorder } from '../../notifications/prisma-notification-store';
+import type { NotificationsRecorder } from '../../notifications/prisma-notification-store';
 import { auditActorOf } from '../../system-identity/authentication/audit-actor';
 import type { AuthenticatedPrincipal } from '../../system-identity/authentication/resolve-authenticated-principal';
 import { cancelSessionQuietly } from '../commands/execute-session-cancellation';
@@ -68,7 +68,7 @@ export type StudioClosures = {
 
 type Dependencies = {
   now: () => Date;
-  recordNotification: NotificationRecorder;
+  recordNotifications: NotificationsRecorder;
   /** Cancels one Evaluation, with its own notice, inside the transaction. */
   cancelEvaluation(
     transaction: Transaction,
@@ -223,7 +223,7 @@ const closeDays = async (
     people,
     { dependencies, principal, now },
   );
-  await writeClosureOfPlans(transaction, closure.id, plans);
+  await writeClosureOfPlans(transaction, closure.id, plans, now);
   await addGainedDays(transaction, people, plans);
 
   const told = people.all();
@@ -235,20 +235,17 @@ const closeDays = async (
   const accountOf = new Map(
     accounts.map(({ id, account }) => [id, account?.id]),
   );
-  for (const person of told.filter(isToldOfClosure)) {
-    const accountId = accountOf.get(person.clientId);
-    if (accountId === undefined) continue;
-    await dependencies.recordNotification(
-      transaction,
-      closureNotice(announced, { ...person, accountId }, now),
-    );
-  }
-  for (const [accountId, classes] of trainers) {
-    await dependencies.recordNotification(
-      transaction,
+  await dependencies.recordNotifications(transaction, [
+    ...told.filter(isToldOfClosure).flatMap((person) => {
+      const accountId = accountOf.get(person.clientId);
+      return accountId === undefined
+        ? []
+        : [closureNotice(announced, { ...person, accountId }, now)];
+    }),
+    ...[...trainers].map(([accountId, classes]) =>
       closureTrainerNotice(announced, { accountId, classes }, now),
-    );
-  }
+    ),
+  ]);
 
   const result = {
     id: closure.id,

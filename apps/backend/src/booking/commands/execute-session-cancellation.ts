@@ -17,7 +17,7 @@ import {
   holderSelect,
   type CancelledClassHolder,
 } from '../sessions/class-notices';
-import { restoreBookedClass } from './restore-class';
+import { restoreBookedClasses } from './restore-class';
 import { findUnreachedClients } from './unreached-clients';
 
 type SessionToCancel = {
@@ -76,9 +76,9 @@ export async function cancelSessionQuietly(
     throw new Error('Session is not cancellable');
   }
 
-  for (const booking of session.bookings) {
-    await transaction.booking.update({
-      where: { id: booking.id },
+  if (session.bookings.length > 0) {
+    await transaction.booking.updateMany({
+      where: { id: { in: session.bookings.map(({ id }) => id) } },
       data: {
         state: BookingState.CANCELLED,
         cancelledAt: now,
@@ -86,12 +86,7 @@ export async function cancelSessionQuietly(
         cancellationCause: BookingCancellationCause.SESSION_CANCELLED,
       },
     });
-    await restoreBookedClass(transaction, {
-      bookingId: booking.id,
-      subscriptionId: booking.subscriptionId,
-      clientId: booking.clientId,
-      now,
-    });
+    await restoreBookedClasses(transaction, session.bookings, now);
   }
 
   await transaction.waitlistEntry.updateMany({

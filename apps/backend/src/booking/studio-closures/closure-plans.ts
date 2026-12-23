@@ -1,9 +1,14 @@
 import type { Prisma } from '../../generated/prisma/client';
-import { FreezeState, SubscriptionState } from '../../generated/prisma/client';
+import {
+  FreezeState,
+  PaymentState,
+  PurchaseIntentState,
+  SubscriptionState,
+} from '../../generated/prisma/client';
 import { startAfterOpening } from '../payments/opening-date-moves';
 import { addCivilDays } from '../../time/bolivia-time';
 import { daysFrom } from '../health-pause/later-plans';
-import { readSaleMoveDays } from '../health-pause/load-health-pause';
+import { readSaleMoveDays } from '../health-pause/sale-starts';
 import {
   loadUnconfirmedSales,
   saleId,
@@ -50,6 +55,25 @@ const loadSales = async (
     });
   }
   return sales;
+};
+
+// Few have one, so the rest are not asked one by one.
+const clientsWithUnconfirmedSales = async (
+  transaction: Transaction,
+  now: Date,
+): Promise<ReadonlySet<string>> => {
+  const select = { clientId: true } as const;
+  const [payments, intents] = await Promise.all([
+    transaction.payment.findMany({
+      where: { state: PaymentState.PENDING, kind: 'PLAN' },
+      select,
+    }),
+    transaction.purchaseIntent.findMany({
+      where: { state: PurchaseIntentState.OPEN, expiresAt: { gt: now } },
+      select,
+    }),
+  ]);
+  return new Set([...payments, ...intents].map(({ clientId }) => clientId));
 };
 
 const groupByClient = <Row extends { clientId: string }>(
@@ -107,12 +131,15 @@ export const decideClosureOfPlans = async (
     select: { id: true, clientId: true, startsOn: true, endsOn: true },
   });
   const pausedDaysOf = await loadPausedDays(transaction, closure);
+  const selling = await clientsWithUnconfirmedSales(transaction, now);
   const clients: ClosureOfClient[] = [];
   for (const [clientId, own] of groupByClient(plans)) {
     const facts = { plans: own, paused: pausedDaysOf(clientId), before, after };
     // The sales are asked for only when something moves.
     if (closePlans({ ...facts, sales: [] }).plans.length === 0) continue;
-    const sales = await loadSales(transaction, clientId, now);
+    const sales = selling.has(clientId)
+      ? await loadSales(transaction, clientId, now)
+      : [];
     clients.push({
       clientId,
       ...closePlans({ ...facts, sales }),
@@ -130,14 +157,11 @@ export const writeClosureOfPlans = async (
   transaction: Transaction,
   studioClosureId: string,
   { clients }: ClosureOfPlans,
+  now: Date,
 ): Promise<void> => {
   const moves: Prisma.StudioClosureMoveCreateManyInput[] = [];
   for (const { plans, sales, saleStarts } of clients) {
-    for (const { id, startsOn, endsOn, moved } of plans) {
-      await transaction.subscription.update({
-        where: { id },
-        data: { startsOn, endsOn },
-      });
+    for (const { id, moved } of plans) {
       if (moved > 0)
         moves.push({ studioClosureId, subscriptionId: id, days: moved });
     }
@@ -151,5 +175,17 @@ export const writeClosureOfPlans = async (
       });
     }
   }
+  const plans = clients.flatMap((client) => client.plans);
+  const civil = (day: Date) => day.toISOString().slice(0, 10);
+  // In one statement: a row at a time would hold the sales for too long.
+  await transaction.$executeRaw`
+    UPDATE booking.subscriptions AS s
+       SET starts_on = moved.starts_on, ends_on = moved.ends_on,
+           updated_at = ${now}
+      FROM unnest(${plans.map(({ id }) => id)}::uuid[],
+                  ${plans.map(({ startsOn }) => civil(startsOn))}::date[],
+                  ${plans.map(({ endsOn }) => civil(endsOn))}::date[])
+        AS moved (id, starts_on, ends_on)
+     WHERE s.id = moved.id`;
   await transaction.studioClosureMove.createMany({ data: moves });
 };
