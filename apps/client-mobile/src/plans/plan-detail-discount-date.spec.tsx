@@ -1,0 +1,61 @@
+import { cleanup, fireEvent, waitFor } from "@testing-library/react-native";
+import { addCivilDays, boliviaCivilDate, clearMobileQueryCache } from "@pilates/mobile-core";
+import { formatListDate } from "@pilates/api-contracts";
+
+import { baseRoutes, intent, openPlanDetail, plan } from "../payments/purchase-test-support";
+import { jsonResponse, routeFetcher } from "../test-support";
+
+jest.setTimeout(30_000);
+
+// Owner, 2026-12-23 (idea 9): the button said Bs 502 and the QR asked Bs 590.
+describe("the price of the chosen start date", () => {
+  afterEach(async () => {
+    await cleanup();
+    clearMobileQueryCache();
+  });
+
+  it("drops the discount past the last day, and gives it back on a day in time", async () => {
+    const lastDay = addCivilDays(boliviaCivilDate(new Date()), 2);
+    const dated = {
+      ...plan,
+      priceCentavos: 50_200,
+      listPriceCentavos: 59_000,
+      discountStartsBy: lastDay,
+    };
+    const sent = jest.fn();
+    const screen = await openPlanDetail(
+      routeFetcher({
+        ...baseRoutes(0),
+        "/api/v1/plans": () => jsonResponse([dated]),
+        "/api/v1/plans/plan-8": () => jsonResponse(dated),
+        "POST /api/v1/purchase-intents": (init) => {
+          sent(JSON.parse(String(init?.body)));
+          return jsonResponse(intent, 201);
+        },
+      }),
+    );
+
+    expect(
+      await screen.findByText(
+        `Para mantener tu 15 % de descuento, elige el ${formatListDate(lastDay)} o antes.`,
+      ),
+    ).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Pagar Bs 502" })).toBeOnTheScreen();
+
+    const late = addCivilDays(lastDay, 1);
+    await fireEvent.press(await screen.findByTestId(`start-date-${late}`));
+    expect(screen.getByRole("button", { name: "Pagar Bs 590" })).toBeOnTheScreen();
+    expect(screen.queryByText("Desglose")).toBeNull();
+    expect(screen.getByText(/^Para mantener tu 15 %/)).toBeOnTheScreen();
+
+    await fireEvent.press(screen.getByTestId(`start-date-${lastDay}`));
+    expect(screen.getByText("Desglose")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId(`start-date-${late}`));
+    await fireEvent.press(screen.getByRole("button", { name: "Pagar Bs 590" }));
+    await waitFor(() =>
+      expect(sent).toHaveBeenCalledWith(
+        expect.objectContaining({ startsOn: late, expectedAmountCentavos: 59_000 }),
+      ),
+    );
+  });
+});
