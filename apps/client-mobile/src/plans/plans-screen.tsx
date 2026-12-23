@@ -171,7 +171,7 @@ function PlanList({
         <PlanDurationTabs onSelect={setChosen} selected={selected} tabs={tabs} />
       )}
       {wide ? (
-        <TabletGrid align="flex-start" gap={spacing.md} testID="plans-grid">
+        <TabletGrid align="flex-start" gap={spacing.md}>
           {shown.map((plan) => (
             <PlanOfferCard key={plan.id} onPress={() => onOpen(plan.id)} plan={plan} />
           ))}
