@@ -119,7 +119,7 @@ export function PaymentDecision({
   // FIX-052 (n.º 47): her next Plan, queued after the one she still has.
   const nextPlan = startsLater !== null && review.nextPlan === true;
   const confirmedNotice = nextPlan
-    ? `Pago de ${review.clientName} confirmado: plan siguiente programado desde el ${startsLater}.`
+    ? `Pago de ${review.clientName} confirmado: próximo plan programado desde el ${startsLater}.`
     : `Pago de ${review.clientName} confirmado: su plan ${review.planName} empieza ${startsWhen}.`;
 
   const decide = async (decision: Decision) => {
@@ -237,9 +237,9 @@ export function PaymentDecision({
       >
         <p>
           Verifica que {formatBolivianos(review.amountDueCentavos)} llegó a la
-          cuenta del estudio. Al confirmar, su plan
-          {nextPlan ? " siguiente" : ""} {review.planName} empieza {startsWhen}{" "}
-          y le avisamos.
+          cuenta del estudio. Al confirmar, su{" "}
+          {nextPlan ? "próximo plan" : "plan"} {review.planName} empieza{" "}
+          {startsWhen} y le avisamos.
         </p>
       </ConfirmDialog>
     </SidePanelFooter>

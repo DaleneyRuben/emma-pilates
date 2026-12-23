@@ -98,9 +98,7 @@ describe("AW29 names the Plan's real start", () => {
       await screen.findByRole("button", { name: "Sofía Guzmán" }),
     );
     const panel = await screen.findByRole("region", { name: "Revisar pago" });
-    expect(
-      await within(panel).findByText("Plan siguiente"),
-    ).toBeInTheDocument();
+    expect(await within(panel).findByText("Próximo plan")).toBeInTheDocument();
     expect(
       within(panel).getByText(`Empieza el ${formatLongDay(startsOn)}`),
     ).toBeInTheDocument();
@@ -113,7 +111,7 @@ describe("AW29 names the Plan's real start", () => {
     });
     expect(
       within(dialog).getByText(
-        `Verifica que Bs 500 llegó a la cuenta del estudio. Al confirmar, su plan siguiente Paquete de 8 clases empieza el ${formatLongDay(startsOn)} y le avisamos.`,
+        `Verifica que Bs 500 llegó a la cuenta del estudio. Al confirmar, su próximo plan Paquete de 8 clases empieza el ${formatLongDay(startsOn)} y le avisamos.`,
       ),
     ).toBeInTheDocument();
     await user.click(
@@ -121,7 +119,7 @@ describe("AW29 names the Plan's real start", () => {
     );
     expect(
       await screen.findByText(
-        `Pago de Sofía Guzmán confirmado: plan siguiente programado desde el ${formatLongDay(startsOn)}.`,
+        `Pago de Sofía Guzmán confirmado: próximo plan programado desde el ${formatLongDay(startsOn)}.`,
       ),
     ).toBeInTheDocument();
   });
@@ -138,7 +136,7 @@ describe("AW29 names the Plan's real start", () => {
     expect(
       within(panel).getByText(formatLongDay(startsOn)),
     ).toBeInTheDocument();
-    expect(within(panel).queryByText("Plan siguiente")).toBeNull();
+    expect(within(panel).queryByText("Próximo plan")).toBeNull();
   });
 
   it("adds no start row for a Plan that starts today", async () => {
@@ -150,7 +148,7 @@ describe("AW29 names the Plan's real start", () => {
     const panel = await screen.findByRole("region", { name: "Revisar pago" });
     await within(panel).findByText("Monto a verificar");
     expect(within(panel).queryByText("Empieza")).toBeNull();
-    expect(within(panel).queryByText("Plan siguiente")).toBeNull();
+    expect(within(panel).queryByText("Próximo plan")).toBeNull();
   });
 
   it.each([
@@ -171,6 +169,6 @@ describe("AW29 names the Plan's real start", () => {
     const panel = await screen.findByRole("region", { name: "Revisar pago" });
     await within(panel).findByText("Monto a verificar");
     expect(within(panel).queryByText("Empieza")).toBeNull();
-    expect(within(panel).queryByText("Plan siguiente")).toBeNull();
+    expect(within(panel).queryByText("Próximo plan")).toBeNull();
   });
 });

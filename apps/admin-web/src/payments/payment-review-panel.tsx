@@ -85,7 +85,7 @@ function StartRow({ review }: { review: PaymentReviewDto }) {
   return (
     <SummaryRows>
       {review.nextPlan === true ? (
-        <SummaryRow label="Plan siguiente">Empieza el {day}</SummaryRow>
+        <SummaryRow label="Próximo plan">Empieza el {day}</SummaryRow>
       ) : (
         <SummaryRow label="Empieza">{day}</SummaryRow>
       )}
