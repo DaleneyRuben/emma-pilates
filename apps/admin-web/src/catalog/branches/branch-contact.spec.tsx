@@ -83,6 +83,7 @@ describe("Sucursales: a Branch's Maps link and WhatsApp numbers", () => {
         name: "Centro",
         address: "Calle Ayacucho 245",
         mapsUrl: "https://maps.app.goo.gl/mnNDYQfm1F5TAUGy7",
+        reviewUrl: null,
         whatsappNumbers: [reception, { phone: "+59171234567", label: null }],
       }),
     );
@@ -119,6 +120,7 @@ describe("Sucursales: a Branch's Maps link and WhatsApp numbers", () => {
         name: "Centro",
         address: "Calle Ayacucho 245",
         mapsUrl: null,
+        reviewUrl: null,
         whatsappNumbers: [onDuty],
       }),
     );
@@ -160,6 +162,70 @@ describe("Sucursales: a Branch's Maps link and WhatsApp numbers", () => {
     ).toHaveAccessibleDescription(
       expect.stringContaining(
         "Escribe el número con el código del país, como +591 69041516.",
+      ),
+    );
+    expect(body).toBeUndefined();
+  });
+
+  // Idea 16 (owner, 2026-12-23): the link behind «Dejar una reseña en Google».
+  it("sets the link for reviews, under the Maps one", async () => {
+    let body: unknown;
+    const { user, panel } = await editBranch(
+      { ...centro, mapsUrl: null, reviewUrl: null, whatsappNumbers: [] },
+      (sent) => (body = sent),
+    );
+
+    const field = within(panel).getByLabelText("Link para dejar una reseña");
+    expect(field).toHaveAccessibleDescription(
+      "Opcional. Lo abre el botón del mensaje «Tu primer mes».",
+    );
+    expect(
+      within(panel)
+        .getByLabelText("Link de Google Maps")
+        .compareDocumentPosition(field) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    await user.type(field, " https://g.page/r/CdEfGh123/review ");
+    await user.click(within(panel).getByRole("button", { name: "Guardar" }));
+
+    await waitFor(() =>
+      expect(body).toMatchObject({
+        reviewUrl: "https://g.page/r/CdEfGh123/review",
+      }),
+    );
+  });
+
+  it("starts from the stored link for reviews and clears it", async () => {
+    let body: unknown;
+    const { user, panel } = await editBranch(
+      { ...centro, reviewUrl: "https://g.page/r/old/review" },
+      (sent) => (body = sent),
+    );
+
+    const field = within(panel).getByLabelText("Link para dejar una reseña");
+    expect(field).toHaveValue("https://g.page/r/old/review");
+    await user.clear(field);
+    await user.click(within(panel).getByRole("button", { name: "Guardar" }));
+    await waitFor(() => expect(body).toMatchObject({ reviewUrl: null }));
+  });
+
+  it.each([
+    "http://g.page/r/CdEfGh123/review",
+    "https://www.facebook.com/emma/reviews",
+    "https://google.com.example.com/review",
+    "g.page/r/CdEfGh123/review",
+  ])("refuses %s as a link for reviews", async (link) => {
+    let body: unknown;
+    const { user, panel } = await editBranch(
+      { ...centro, reviewUrl: null },
+      (sent) => (body = sent),
+    );
+
+    const field = within(panel).getByLabelText("Link para dejar una reseña");
+    await user.type(field, link);
+    await user.click(within(panel).getByRole("button", { name: "Guardar" }));
+    expect(field).toHaveAccessibleDescription(
+      expect.stringContaining(
+        "Pega un link de Google que empiece con https://.",
       ),
     );
     expect(body).toBeUndefined();
