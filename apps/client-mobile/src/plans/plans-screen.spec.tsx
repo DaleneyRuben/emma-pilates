@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
-import { StyleSheet } from "react-native";
+import { Dimensions, StyleSheet } from "react-native";
 
 import App from "../../App";
 import { createClientRuntime, jsonResponse, routeFetcher } from "../test-support";
@@ -254,6 +254,30 @@ describe("Client Plans", () => {
     expect(StyleSheet.flatten(card.props.style).borderTopWidth ?? 0).toBe(0);
     expect(within(card).getByText("8 clases")).toHaveStyle({ color: "#6A4643" });
     expect(within(card).getByText(/por clase$/)).toHaveStyle({ color: "#6A4643" });
+  });
+
+  // 08T: a row of tiles 12 pt apart, each with its own height beside a badged one.
+  it("keeps each tile's own height on a tablet", async () => {
+    jest
+      .spyOn(Dimensions, "get")
+      .mockReturnValue({ fontScale: 1, height: 1194, scale: 2, width: 834 });
+    const fetcher = routeFetcher({
+      "/api/v1/clients/current": () => jsonResponse(profile),
+      "/api/v1/clients/current/subscription": () =>
+        jsonResponse({ status: "none", subscription: null }),
+      "/api/v1/plans": () => jsonResponse([{ ...plans[0], badge: "Ideal para empezar" }]),
+    });
+    const screen = await render(<App runtime={createClientRuntime(fetcher)} />);
+    await fireEvent.press(await screen.findByRole("button", { name: "Comprar un plan" }));
+
+    expect(await screen.findByTestId("plans-grid-row")).toHaveStyle({
+      alignItems: "flex-start",
+      gap: 12,
+    });
+    expect(
+      StyleSheet.flatten(screen.getByTestId("plan-card-plan-8").props.style),
+    ).not.toHaveProperty("flex");
+    jest.restoreAllMocks();
   });
 
   // C08c style A: a 600 border and a 600 band holding the badge, never «la más elegida».
