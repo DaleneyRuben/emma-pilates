@@ -1,4 +1,4 @@
-import { CardStrip, Chip, spacing } from "@pilates/mobile-core";
+import { CardStrip, cardStripFade, Chip, spacing, useChosenInView } from "@pilates/mobile-core";
 import { ScrollView, StyleSheet } from "react-native";
 
 export type FilterOption = { id: string; label: string };
@@ -6,7 +6,8 @@ export type FilterOption = { id: string; label: string };
 /**
  * The class-type filter (S07, S13) as palette B chips (FIX-089): the chosen
  * one Rosa profundo, the others Crema with an Arcilla outline. The strip keeps
- * its height under a long list (`flexShrink: 0`, walkthrough 18).
+ * its height under a long list (`flexShrink: 0`, walkthrough 18) and keeps the
+ * chosen one whole in view.
  */
 export function FilterChips({
   cardInset,
@@ -28,10 +29,16 @@ export function FilterChips({
   selected: string;
   testID?: string;
 }) {
+  // In a closed card the next chip shows past the fade.
+  const { onChipLayout, strip } = useChosenInView(
+    selected,
+    cardInset === undefined ? undefined : cardStripFade,
+  );
   const chips = options.map((option) => (
     <Chip
       key={option.id}
       label={option.label}
+      onLayout={onChipLayout(option.id)}
       onPress={() => onSelect(option.id)}
       role={role}
       selected={option.id === selected}
@@ -39,13 +46,14 @@ export function FilterChips({
   ));
   if (cardInset !== undefined) {
     return (
-      <CardStrip contentContainerStyle={styles.chips} inset={cardInset} testID={testID}>
+      <CardStrip {...strip} contentContainerStyle={styles.chips} inset={cardInset} testID={testID}>
         {chips}
       </CardStrip>
     );
   }
   return (
     <ScrollView
+      {...strip}
       accessibilityLabel={label}
       accessibilityRole={role === "tab" ? "tablist" : undefined}
       horizontal

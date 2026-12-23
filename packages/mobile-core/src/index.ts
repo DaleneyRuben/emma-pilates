@@ -75,6 +75,7 @@ export * from "./ui/avatar-circle";
 export * from "./ui/back-link";
 export * from "./ui/brand-toast";
 export * from "./ui/chip";
+export * from "./ui/chosen-in-view";
 export * from "./ui/calendar";
 export * from "./ui/branch-picker-pill";
 export * from "./ui/card-footer";

@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet } from "react-native";
+import { type LayoutChangeEvent, Pressable, StyleSheet } from "react-native";
 
 import { Text } from "./text";
 import { colors, radii, spacing } from "./tokens";
@@ -30,6 +30,7 @@ export function Chip({
   accessibilityLabel,
   disabled = false,
   label,
+  onLayout,
   onPress,
   role = "button",
   selected,
@@ -40,6 +41,8 @@ export function Chip({
   /** Locked on another answer, as «¿Cómo nos conociste?» under a valid code (#18). */
   disabled?: boolean;
   label: string;
+  /** Where it stands in its row (`useChosenInView`). */
+  onLayout?: (event: LayoutChangeEvent) => void;
   onPress: () => void;
   role?: "button" | "radio" | "tab";
   selected: boolean;
@@ -56,6 +59,7 @@ export function Chip({
       }
       disabled={disabled}
       hitSlop={{ bottom: 3, left: 0, right: 0, top: 3 }}
+      onLayout={onLayout}
       onPress={onPress}
       style={[
         styles.chip,

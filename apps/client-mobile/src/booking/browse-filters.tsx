@@ -10,6 +10,7 @@ import {
   spacing,
   surfaces,
   Text,
+  useChosenInView,
 } from "@pilates/mobile-core";
 import type { ReactNode } from "react";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
@@ -202,10 +203,12 @@ export function ClassTypeStrip({
   selected: string;
   wrap?: boolean;
 }) {
+  const { onChipLayout, strip } = useChosenInView(selected);
   const chips = options.map((option) => (
     <Chip
       key={option.id}
       label={option.label}
+      onLayout={onChipLayout(option.id)}
       onPress={() => onSelect(option.id)}
       selected={option.id === selected}
     />
@@ -219,6 +222,7 @@ export function ClassTypeStrip({
   }
   return (
     <ScrollView
+      {...strip}
       contentContainerStyle={[styles.tabRow, styles.tabRowToEdge]}
       horizontal
       showsHorizontalScrollIndicator={false}

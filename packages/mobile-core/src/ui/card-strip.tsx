@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { type Ref, useState } from "react";
 import {
   type NativeScrollEvent,
   type NativeSyntheticEvent,
@@ -11,7 +11,7 @@ import {
 import { colors, spacing } from "./tokens";
 
 /** How far a strip's end fades, and how far the strip stops from the card's border. */
-const fadeWidth = 34;
+export const cardStripFade = 34;
 const edge = spacing.sm;
 
 /**
@@ -30,6 +30,7 @@ export function CardStrip({
 }: Omit<ScrollViewProps, "horizontal"> & {
   /** The card's side padding, which the strip runs into. */
   inset?: number;
+  ref?: Ref<ScrollView>;
 }) {
   const [content, setContent] = useState(0);
   const [width, setWidth] = useState(0);
@@ -85,6 +86,6 @@ const styles = StyleSheet.create({
     experimental_backgroundImage: `linear-gradient(to left, ${clear}, ${colors.card})`,
     left: 0,
   },
-  fade: { bottom: 0, position: "absolute", top: 0, width: fadeWidth },
+  fade: { bottom: 0, position: "absolute", top: 0, width: cardStripFade },
   strip: { flexGrow: 0, flexShrink: 0 },
 });
