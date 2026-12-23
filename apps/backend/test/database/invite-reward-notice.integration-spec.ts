@@ -176,7 +176,8 @@ describe('the notice of an invitation that won a class (PostgreSQL)', () => {
       select: { id: true },
     });
     const sale = await prisma.payment.findFirstOrThrow({
-      where: { clientId: friend.clientId },
+      // Not the free one of her Guest Pass.
+      where: { clientId: friend.clientId, method: { not: 'COURTESY' } },
       select: { id: true },
     });
     await createPrismaVoidPayment(prisma).voidPayment({
