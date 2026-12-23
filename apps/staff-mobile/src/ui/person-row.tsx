@@ -36,6 +36,7 @@ export function PersonRow({
   name,
   onPress,
   selected = false,
+  squareSelected = false,
   testID,
   trailing,
 }: {
@@ -62,6 +63,8 @@ export function PersonRow({
   name: string;
   onPress?: () => void;
   selected?: boolean;
+  /** Sueldos' open row is square, its words 12 inside (E-D31T, E-D32T). */
+  squareSelected?: boolean;
   testID?: string;
   trailing?: ReactNode;
 }) {
@@ -161,7 +164,7 @@ export function PersonRow({
       onPress={onPress}
       style={({ pressed }) => [
         styles.row,
-        selected && [chipStyles.boxSelected, styles.selected],
+        selected && [chipStyles.boxSelected, styles.selected, squareSelected && styles.square],
         pressed && styles.pressed,
       ]}
       testID={testID}
@@ -217,4 +220,5 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
   },
   selected: { borderRadius: radii.chosenRow, paddingHorizontal: spacing.lg },
+  square: { borderRadius: 0, paddingHorizontal: spacing.md },
 });
