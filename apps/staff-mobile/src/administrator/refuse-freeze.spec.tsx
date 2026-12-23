@@ -25,11 +25,9 @@ const openReview = async () => {
     },
   });
   const screen = await render(<App runtime={createStaffRuntime(fetcher, "administrator")} />);
-  await waitFor(() =>
-    expect(screen.getByRole("button", { name: /^Congelamientos/ })).toBeOnTheScreen(),
-  );
-  await fireEvent.press(screen.getByRole("button", { name: /^Congelamientos/ }));
-  const row = `Revisar congelamiento de ${requestedFreeze.clientName}`;
+  await waitFor(() => expect(screen.getByRole("button", { name: /^Pausas/ })).toBeOnTheScreen());
+  await fireEvent.press(screen.getByRole("button", { name: /^Pausas/ }));
+  const row = `Revisar la pausa de ${requestedFreeze.clientName}`;
   await fireEvent.press(await screen.findByRole("button", { name: row }));
   await screen.findByRole("button", { name: "Aprobar" });
   return { decisions, screen };
@@ -47,7 +45,7 @@ describe("reviewing and refusing a freeze", () => {
     const card = within(screen.getByTestId("freeze-review-card"));
     expect(card.getByText("LF")).toBeOnTheScreen();
     expect(card.getByText("Lucía Fernández")).toBeOnTheScreen();
-    expect(card.getByText("Pide congelar del lun 9 al dom 15 nov (7 días)")).toBeOnTheScreen();
+    expect(card.getByText("Pide pausar del lun 9 al dom 15 nov (7 días)")).toBeOnTheScreen();
     expect(card.getByText("Trimestral 36 clases")).toBeOnTheScreen();
     expect(card.getByText("Vencería")).toBeOnTheScreen();
     expect(card.getByText("vie 12 feb (antes vie 5 feb)")).toBeOnTheScreen();
@@ -71,7 +69,7 @@ describe("reviewing and refusing a freeze", () => {
       ...textVariants.cifra,
       color: "#6A4643",
     });
-    expect(inHero.getByText("Pide congelar del lun 9 al dom 15 nov (7 días)")).toHaveStyle({
+    expect(inHero.getByText("Pide pausar del lun 9 al dom 15 nov (7 días)")).toHaveStyle({
       ...textVariants.compacto,
       color: "#6A4643",
     });
@@ -85,14 +83,14 @@ describe("reviewing and refusing a freeze", () => {
     const { decisions, screen } = await openReview();
 
     await fireEvent.press(screen.getByRole("button", { name: "Rechazar con un motivo" }));
-    expect(await screen.findByText("Rechazar congelamiento")).toBeOnTheScreen();
+    expect(await screen.findByText("Rechazar pausa")).toBeOnTheScreen();
     // Redesign round 2 (E-D11): no subtitle, no example, no «Volver»; OQ-24 (a)
     // drops «No se puede deshacer.», since refusing is itself the confirmation.
     expect(screen.queryByText("Lucía recibirá este motivo en su app.")).toBeNull();
     expect(screen.queryByText(/no se puede deshacer/i)).toBeNull();
     expect(screen.queryByText(/^Ej\.:/)).toBeNull();
     expect(screen.queryByRole("button", { name: "Volver" })).toBeNull();
-    expect(screen.getByText("Lucía podrá pedir otro congelamiento.")).toBeOnTheScreen();
+    expect(screen.getByText("Lucía podrá pedir otra pausa.")).toBeOnTheScreen();
     // E-D11 (344u): the reasons have no lines; the note stands between two.
     expect(screen.getByTestId("refuse-freeze-reasons")).not.toHaveStyle({ borderTopWidth: 1 });
     expect(screen.getByTestId("refuse-freeze-notice")).toHaveStyle({
@@ -108,7 +106,7 @@ describe("reviewing and refusing a freeze", () => {
     await fireEvent.press(screen.getByRole("radio", { name: "Faltan días de aviso" }));
     await fireEvent.changeText(
       screen.getByLabelText("Mensaje para Lucía (opcional)"),
-      "Necesitamos 48 h de aviso para congelar.",
+      "Necesitamos 48 h de aviso para pausar.",
     );
     // Audit SC-01 (E-D11, decision 10): enabled, it is the Destructivo outline.
     expect(screen.getByRole("button", { name: "Rechazar y avisar a Lucía" })).toHaveStyle({
@@ -121,11 +119,24 @@ describe("reviewing and refusing a freeze", () => {
       expect(decisions).toEqual([
         {
           decision: "refused",
-          refusalReason: "Faltan días de aviso. Necesitamos 48 h de aviso para congelar.",
+          refusalReason: "Faltan días de aviso. Necesitamos 48 h de aviso para pausar.",
         },
       ]),
     );
     expect(await screen.findByText("La clienta ya fue avisada.")).toBeOnTheScreen();
+  });
+
+  // Owner, 2026-12-22: with that reason she already had the plan's only one.
+  it("does not promise another one when she already used hers", async () => {
+    const { screen } = await openReview();
+    await fireEvent.press(screen.getByRole("button", { name: "Rechazar con un motivo" }));
+
+    await fireEvent.press(await screen.findByRole("radio", { name: "Ya usó su pausa" }));
+    expect(screen.queryByText("Lucía podrá pedir otra pausa.")).toBeNull();
+    expect(screen.queryByTestId("refuse-freeze-notice")).toBeNull();
+
+    await fireEvent.press(screen.getByRole("radio", { name: "Faltan días de aviso" }));
+    expect(screen.getByText("Lucía podrá pedir otra pausa.")).toBeOnTheScreen();
   });
 
   it("asks for her message when the reason is «Otro motivo»", async () => {
@@ -152,7 +163,7 @@ describe("reviewing and refusing a freeze", () => {
     const { decisions, screen } = await openReview();
 
     await fireEvent.press(screen.getByRole("button", { name: "Rechazar con un motivo" }));
-    await screen.findByText("Rechazar congelamiento");
+    await screen.findByText("Rechazar pausa");
     await fireEvent.press(screen.getByTestId("back-bar"));
 
     expect(await screen.findByRole("button", { name: "Aprobar" })).toBeOnTheScreen();

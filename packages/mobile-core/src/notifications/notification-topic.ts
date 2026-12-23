@@ -3,13 +3,14 @@ import type { NotificationDto } from "@pilates/api-contracts";
 import type { GlyphName } from "../ui/glyph";
 
 const byType: Readonly<Record<string, GlyphName>> = {
-  payment_confirmed: "card",
-  payment_rejected: "card",
-  payment_submitted: "card",
+  // C19, 19T: the bill.
+  payment_confirmed: "money",
+  payment_rejected: "money",
+  payment_submitted: "money",
   invoice_ready: "document",
-  freeze_approved: "snowflake",
-  freeze_refused: "snowflake",
-  freeze_requested: "snowflake",
+  freeze_approved: "circlePause",
+  freeze_refused: "circlePause",
+  freeze_requested: "circlePause",
   subscription_expiring: "hourglass",
   founder_membership_lost: "tag",
   session_cancelled: "calendarX",
@@ -32,7 +33,7 @@ const byPrefix: readonly (readonly [string, GlyphName])[] = [
 const byCategory: Readonly<Record<string, GlyphName>> = {
   booking_schedule: "calendar",
   reminder: "bell",
-  subscription_payment: "card",
+  subscription_payment: "money",
   announcement: "message",
 };
 

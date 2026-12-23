@@ -34,13 +34,13 @@ describe("Client Session detail while the Plan is on hold", () => {
     });
 
     expect(
-      within(screen.getByTestId("session-pause-notice")).getByText("Tu plan está en pausa"),
+      within(screen.getByTestId("session-pause-notice")).getByText(
+        "Tienes un pago por regularizar",
+      ),
     ).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: "Reservar esta clase" })).toBeNull();
     // C04p (round 2): the notice says it once; no line under the button.
-    expect(
-      screen.queryByText("Tu plan está en pausa: regulariza tu pago para reservar."),
-    ).toBeNull();
+    expect(screen.queryByText("Regulariza tu pago para reservar.")).toBeNull();
     // The class's facts stay, the free cancellation line included.
     expect(screen.getByText("Cancela y vuelve a tu plan hasta")).toBeOnTheScreen();
 
@@ -65,7 +65,7 @@ describe("Client Session detail while the Plan is on hold", () => {
       "/api/v1/clients/current/subscription": () => jsonResponse(pause("in_review")),
     });
 
-    expect(screen.getByText("Tu plan está en pausa")).toBeOnTheScreen();
+    expect(screen.getByText("Tienes un pago por regularizar")).toBeOnTheScreen();
     // Follow-up 337h (Option A): the same neutral line as C04e, no off button.
     expect(screen.queryByText(/^Te avisamos apenas el estudio lo confirme/)).toBeNull();
     expectNeutralReason(screen, "Tu pago está en revisión. Podrás reservar cuando lo confirmemos.");
@@ -84,12 +84,10 @@ describe("Client Session detail while the Plan is on hold", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Reservar esta clase" }));
 
     await waitFor(() =>
-      expect(
-        screen.getByText("Tu plan está en pausa: regulariza tu pago para reservar."),
-      ).toBeOnTheScreen(),
+      expect(screen.getByText("Regulariza tu pago para reservar.")).toBeOnTheScreen(),
     );
     // Option A: a refusal a retry cannot fix is the neutral line, Reservar goes.
-    expectNeutralReason(screen, "Tu plan está en pausa: regulariza tu pago para reservar.");
+    expectNeutralReason(screen, "Regulariza tu pago para reservar.");
     expect(screen.queryByRole("button", { name: "Reservar esta clase" })).toBeNull();
   });
 });

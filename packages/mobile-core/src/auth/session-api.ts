@@ -6,6 +6,7 @@ import {
 } from "@pilates/api-contracts";
 
 import { createApiFetcher } from "../api/fetcher";
+import { SessionUnreachableError } from "./session-manager";
 
 type SessionApiOptions = {
   baseUrl: string;
@@ -89,6 +90,11 @@ export function createSessionApi(options: SessionApiOptions) {
 
       if (status !== 200) {
         throw new Error(`Current Authentication Session failed with ${status}`);
+      }
+
+      // A 200 with nothing in it is an answer the connection cut (Expo, Android).
+      if ((response.data as Partial<CurrentAuthenticationPrincipalDto>).identity === undefined) {
+        throw new SessionUnreachableError();
       }
 
       return response.data;

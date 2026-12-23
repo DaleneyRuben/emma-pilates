@@ -274,13 +274,17 @@ export function SubscriptionScreen() {
                   <ActionRows>
                     {window.available ? (
                       <ActionRow
-                        icon="sun"
-                        label={refused ? "Pedir otro congelamiento" : "Congelar plan"}
+                        icon="circlePause"
+                        label={refused ? "Volver a pedir una pausa" : "Pausar plan"}
                         note="Hasta 15 días, una vez por plan"
                         onPress={() => navigation.navigate("FreezePlan")}
                       />
                     ) : (
-                      <ActionRow icon="sun" label="Congelar plan" note="Ya no se puede congelar" />
+                      <ActionRow
+                        icon="circlePause"
+                        label="Pausar plan"
+                        note="Ya no se puede pausar"
+                      />
                     )}
                   </ActionRows>
                 </View>

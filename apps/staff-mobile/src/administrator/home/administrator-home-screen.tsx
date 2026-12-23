@@ -76,7 +76,7 @@ const homeNotice = (notice: string) =>
 /**
  * E-D01 (owner, 2026-11-28, «Mosaico»; redesign round 2): the
  * Administrator's home. The payments to confirm lead as the one 600 block;
- * Sueldos, Caja de hoy, Fallas de equipos, Congelamientos, Asistencia por
+ * Sueldos, Caja de hoy, Fallas de equipos, Pausas, Asistencia por
  * revisar and Días libres por aprobar are tiles, Facturas por subir a row.
  * «Cancelar una clase» lives in Horario only.
  */
@@ -246,8 +246,8 @@ export function AdministratorHomeScreen({
         />
         <HomeTile
           figure={String(freezeCount)}
-          icon="snowflake"
-          label="Congelamientos"
+          icon="circlePause"
+          label="Pausas"
           onPress={() => navigation.navigate("Freezes")}
           pill={counted(freezeCount, "Por revisar")}
           testID="pending-payments-freezes"

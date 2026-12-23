@@ -63,10 +63,12 @@ export function NextSlots({
               onPress={() => onPick(slot)}
               style={({ pressed }) => [styles.box, pressed && styles.pressed]}
             >
-              <Text variant="pastilla">{dayLabel}</Text>
+              <Text style={styles.line} variant="pastilla">
+                {dayLabel}
+              </Text>
               <Text variant="cifra">{time}</Text>
               {extra.map((caption) => (
-                <Text key={caption} variant="pastilla">
+                <Text key={caption} style={styles.line} variant="pastilla">
                   {caption}
                 </Text>
               ))}
@@ -92,6 +94,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xs,
     paddingVertical: spacing.smd,
   },
+  // As wide as the box: Android rounds a tight text down and drops its last
+  // word, so «jue 24» read «jue».
+  line: { alignSelf: "stretch", textAlign: "center" },
   pressed: { opacity: 0.85 },
   row: { flexDirection: "row", gap: spacing.sm },
 });

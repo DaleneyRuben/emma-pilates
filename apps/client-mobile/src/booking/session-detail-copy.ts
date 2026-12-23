@@ -8,7 +8,7 @@ export function problemMessage(body: unknown): string | null {
   const detail = (body as { detail?: unknown }).detail;
   if (code === "booking_during_freeze" && typeof detail === "string") {
     const date = /until (\d{4}-\d{2}-\d{2})$/.exec(detail)?.[1];
-    if (date !== undefined) return `Tu plan está congelado hasta el ${formatCivilDate(date)}.`;
+    if (date !== undefined) return `Tu plan está en pausa hasta el ${formatCivilDate(date)}.`;
   }
   if (code === "booking_before_start_date" && typeof detail === "string") {
     const date = /: (\d{4}-\d{2}-\d{2})$/.exec(detail)?.[1];

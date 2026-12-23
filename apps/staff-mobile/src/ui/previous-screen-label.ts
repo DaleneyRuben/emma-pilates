@@ -28,7 +28,7 @@ export const screenTitles: Readonly<Record<string, string>> = {
   EvaluationDetail: "Evaluación",
   FaultBranchPicker: "Reportar una falla",
   Feedback: "Envíanos tu opinión",
-  Freezes: "Congelamientos",
+  Freezes: "Pausas",
   Invoice: "Factura del pago",
   Invoices: "Facturas",
   // Follow-up 339a (E-M10p): the eyebrow of «Lo que ganaste por mes».
@@ -48,7 +48,7 @@ export const screenTitles: Readonly<Record<string, string>> = {
   ReferralCode: "Tu código de referido",
   ReportFault: "Reportar una falla",
   RequestDaysOff: "Pedir días libres",
-  ReviewFreeze: "Revisar congelamiento",
+  ReviewFreeze: "Revisar pausa",
   Salaries: "Sueldos",
   SaleMistake: "Venta con error",
   Schedule: "Horario",

@@ -75,10 +75,14 @@ describe("groupNotifications", () => {
     // FIX-090 (audit S10): a group counts settled notices too, so it never
     // claims they are all still «por revisar».
     expect(pair("payment_submitted")).toMatchObject({ label: "2 comprobantes recibidos" });
-    expect(pair("freeze_requested")).toMatchObject({ label: "2 pedidos de congelamiento" });
+    expect(pair("freeze_requested")).toMatchObject({ label: "2 pedidos de pausa" });
     expect(pair("session_cancelled")).toMatchObject({ label: "2 clases canceladas" });
     expect(pair("session_assigned")).toMatchObject({ label: "2 clases asignadas" });
     expect(pair("evaluation_booked")).toMatchObject({ label: "2 evaluaciones agendadas" });
+  });
+
+  it("draws a freeze request with the pause in a circle", () => {
+    expect(notificationIcon("freeze_requested")).toBe("circlePause");
   });
 
   it("names the round 2 kinds (E-F06d, E-F07b)", () => {

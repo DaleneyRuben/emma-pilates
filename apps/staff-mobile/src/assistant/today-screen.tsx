@@ -74,13 +74,12 @@ export function TodayScreen() {
     navigation.navigate("ClientsTab", { screen: "ClientSearch" });
   };
   const newClient = () => navigation.navigate("NewClient");
-  const newClientLink = <NewClientLink onPress={newClient} />;
 
   let day;
   if (search.searching) {
     day = (
       <ClientSearchResults
-        newClientLink={newClientLink}
+        newClientLink={<NewClientLink onPress={newClient} />}
         onNewClient={newClient}
         onOpen={open}
         search={search}
@@ -98,7 +97,7 @@ export function TodayScreen() {
         refreshControl={refreshControl}
         style={styles.scroll}
       >
-        {newClientLink}
+        <NewClientLink onPress={newClient} small />
         <TodayAgenda
           branchId={branch.id}
           key={branch.id}

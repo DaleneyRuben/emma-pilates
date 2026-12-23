@@ -48,7 +48,7 @@ describe("the studio's rules for a guest", () => {
       "Si cancelas después, se descuenta",
       "Si faltas, la clase se descuenta",
       "Sin límite de clases por semana",
-      "Congela tu plan una vez",
+      "Pausa tu plan una vez",
     ]) {
       expect(screen.queryByText(gone)).toBeNull();
     }
@@ -83,6 +83,10 @@ describe("the studio's rules for a guest", () => {
       expect(screen.getByText("Si cancelas después, se descuenta")).toBeOnTheScreen(),
     );
     expect(screen.queryByText("Cuando compres tu plan, verás aquí sus reglas")).toBeNull();
+    expect(screen.getByText("Pausa tu plan una vez")).toBeOnTheScreen();
+    expect(
+      screen.getByTestId("glyph-circlePause", { includeHiddenElements: true }),
+    ).toBeOnTheScreen();
   });
 
   it("says what an on-time cancel keeps in the welcome (C27b)", async () => {

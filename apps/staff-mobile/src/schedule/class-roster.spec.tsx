@@ -61,6 +61,9 @@ describe("Clase (E-H12/H13)", () => {
     expect(hero.getByText("Emma Vargas · 50 min")).toBeOnTheScreen();
     expect(hero.getByText("6/12")).toBeOnTheScreen();
     expect(hero.getByText("reservas")).toBeOnTheScreen();
+    expect(
+      hero.getByTestId("class-roster-figure", { includeHiddenElements: true }),
+    ).toBeOnTheScreen();
     expect(hero.getByTestId("capacity-track")).toHaveStyle({ backgroundColor: "#EFE1DD" });
 
     expect(screen.getByText("Reservadas")).toBeOnTheScreen();
@@ -71,6 +74,13 @@ describe("Clase (E-H12/H13)", () => {
       within(screen.getByTestId("class-roster-booking-booking-paola")).getByText("Primera clase"),
     ).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Mariana Peña: Llegó" })).not.toBeSelected();
+    // E-H12: a small button's label at 84 wide, not a tag's.
+    expect(screen.getByRole("button", { name: "Mariana Peña: Llegó" })).toHaveStyle({
+      minWidth: 84,
+    });
+    expect(
+      within(screen.getByRole("button", { name: "Mariana Peña: Llegó" })).getByText("Llegó"),
+    ).toHaveStyle({ fontSize: 14 });
     const arrived = screen.getByRole("button", { name: "Sofía Guzmán: Llegó" });
     expect(arrived).toBeSelected();
     expect(within(arrived).getByTestId("glyph-check", { includeHiddenElements: true })).toHaveProp(

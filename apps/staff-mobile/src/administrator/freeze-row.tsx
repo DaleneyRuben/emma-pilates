@@ -6,7 +6,7 @@ import { useStaffFetcher } from "../staff-fetcher";
 import { freezeDays, freezeRange } from "./freeze-format";
 
 /**
- * A freeze in the Congelamientos list: the Client's face and name over the
+ * A freeze in the Pausas list: the Client's face and name over the
  * dates and days, which wrap rather than truncate, then a second quiet line
  * (the reason, or how it was decided). `PersonRow` keeps a single ellipsized
  * line, which cut the dates (walkthrough finding 52); this mirrors its look.

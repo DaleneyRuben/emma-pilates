@@ -6,6 +6,7 @@ import {
   useContext,
   useMemo,
   useRef,
+  useState,
 } from "react";
 import {
   type Insets,
@@ -197,7 +198,14 @@ export function useBandScroll(): {
  * content has moved (audit row 16, «Crea tu cuenta»); at rest the ground and
  * its drawing show there as the boards draw them.
  */
-export function StatusVeil({ visible }: { visible: boolean }) {
+export function StatusVeil({
+  onScreen = false,
+  visible,
+}: {
+  /** It is the screen's own child, placed from the screen's corner instead of its content's. */
+  onScreen?: boolean;
+  visible: boolean;
+}) {
   const frame = useContext(ScreenFrameContext);
   const insetTop = useContext(SafeAreaInsetsContext)?.top ?? 0;
   if (!visible || frame === null || insetTop === 0) return null;
@@ -206,7 +214,10 @@ export function StatusVeil({ visible }: { visible: boolean }) {
       pointerEvents="none"
       style={[
         styles.veil,
-        { height: insetTop, left: -frame.left, right: -frame.left, top: -frame.top },
+        { height: insetTop },
+        onScreen
+          ? { left: 0, right: 0, top: 0 }
+          : { left: -frame.left, right: -frame.left, top: -frame.top },
       ]}
       testID="status-veil"
     />
@@ -262,31 +273,44 @@ export function useFootScroll({
   };
 }
 
-/** A screen's scroll view whose content starts with the header band. */
+/**
+ * A screen's scroll view whose content starts with the header band. Once it
+ * moves, the veil keeps its greeting from passing under the status bar.
+ */
 export function BandScrollView({
   contentContainerStyle,
+  onScroll,
   refreshControl,
   style,
   ...props
 }: ScrollViewProps) {
+  const [scrolled, setScrolled] = useState(false);
   const bleed = useBandScroll();
   const foot = useFootScroll({
     contentContainerStyle: [bleed.contentContainerStyle, contentContainerStyle],
     style: [bleed.style, style],
   });
   return (
-    <ScrollView
-      scrollIndicatorInsets={foot.scrollIndicatorInsets}
-      {...props}
-      contentContainerStyle={foot.contentContainerStyle}
-      refreshControl={
-        // The pull spinner starts under the status bar, not behind it.
-        refreshControl === undefined || bleed.refreshOffset === 0
-          ? refreshControl
-          : cloneElement(refreshControl, { progressViewOffset: bleed.refreshOffset })
-      }
-      style={foot.style}
-    />
+    <>
+      <ScrollView
+        scrollIndicatorInsets={foot.scrollIndicatorInsets}
+        scrollEventThrottle={16}
+        {...props}
+        contentContainerStyle={foot.contentContainerStyle}
+        refreshControl={
+          // The pull spinner starts under the status bar, not behind it.
+          refreshControl === undefined || bleed.refreshOffset === 0
+            ? refreshControl
+            : cloneElement(refreshControl, { progressViewOffset: bleed.refreshOffset })
+        }
+        onScroll={(event) => {
+          setScrolled(event.nativeEvent.contentOffset.y > 0);
+          onScroll?.(event);
+        }}
+        style={foot.style}
+      />
+      <StatusVeil onScreen visible={scrolled} />
+    </>
   );
 }
 

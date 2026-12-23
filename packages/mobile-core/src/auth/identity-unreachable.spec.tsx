@@ -4,7 +4,7 @@ import { Pressable } from "react-native";
 import { noBiometrics } from "../testing";
 import { Text } from "../ui/text";
 import { MobileIdentityProvider, useMobileIdentity } from "./identity-provider";
-import { SessionUnreachableError } from "./session-manager";
+import { createSessionManager, SessionUnreachableError } from "./session-manager";
 
 jest.mock("../monitoring/error-reporting", () => ({ reportRecoveredError: jest.fn() }));
 
@@ -57,5 +57,34 @@ describe("an unreachable launch", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Reintentar" }));
     await waitFor(() => expect(screen.getByText("signed-in:client")).toBeOnTheScreen());
     expect(restore).toHaveBeenCalledTimes(2);
+  });
+
+  it("keeps the saved session through a launch with no server on a phone", async () => {
+    const clear = jest.fn();
+    const manager = createSessionManager({
+      clearAccountCache: jest.fn(),
+      credentialStore: {
+        clear,
+        load: jest.fn().mockResolvedValue("stored-credential"),
+        save: jest.fn(),
+      },
+      resolveCurrent: jest
+        .fn()
+        .mockRejectedValueOnce(new Error("fetch failed: Could not connect to the server."))
+        .mockResolvedValueOnce({ accountId: "account-1", identity: { kind: "client" } }),
+      revokeCurrent: jest.fn(),
+    });
+    const screen = await render(
+      <MobileIdentityProvider manager={manager}>
+        <Probe />
+      </MobileIdentityProvider>,
+    );
+    await waitFor(() => expect(screen.queryByText("restoring")).toBeNull());
+    expect(screen.getByText("unreachable")).toBeOnTheScreen();
+
+    await fireEvent.press(screen.getByRole("button", { name: "Reintentar" }));
+
+    await waitFor(() => expect(screen.getByText("signed-in:client")).toBeOnTheScreen());
+    expect(clear).not.toHaveBeenCalled();
   });
 });

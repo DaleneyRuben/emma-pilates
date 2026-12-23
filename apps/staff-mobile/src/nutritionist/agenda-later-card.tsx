@@ -45,6 +45,6 @@ const styles = StyleSheet.create({
   // The agenda sets them 12 apart.
   joined: joinedCard(spacing.md),
   // Board N01: a 56 pt column for the hour and its length.
-  timeColumn: { flexShrink: 0, gap: spacing.xxs, width: 56 },
+  timeColumn: { flexShrink: 0, gap: spacing.xxs, minWidth: 60 },
   who: { flex: 1, gap: 1, minWidth: 0 },
 });

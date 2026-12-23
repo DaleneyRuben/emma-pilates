@@ -246,7 +246,7 @@ describe("Client Inicio with a frozen plan (C1 C)", () => {
 
     const notice = await screen.findByTestId("home-freeze-notice");
     expect(notice).toHaveStyle({ backgroundColor: "#DABDB8" });
-    expect(within(notice).getByText("Plan congelado")).toBeOnTheScreen();
+    expect(within(notice).getByText("Plan en pausa")).toBeOnTheScreen();
     expect(within(notice).getByText(/^Del /)).toBeOnTheScreen();
     // Round 2 (C02g): the range only, no «No puedes reservar…» line.
     const backDay = formatTitleDate(back).split(" de ")[0]!.toLowerCase();

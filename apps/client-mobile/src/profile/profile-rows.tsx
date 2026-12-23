@@ -105,12 +105,12 @@ const styles = StyleSheet.create({
   label: { flex: 1 },
   labels: { flex: 1, gap: 1 },
   pressed: { backgroundColor: colors.rowHover },
-  // Audit CH-13 (C18 fila): gap 10, padding 6/0 (344u), at least 48 pt.
+  // Audit CH-13 (C18 fila): gap 10, padding 6/0 (344u) added to 48 pt, 60 in all.
   row: {
     alignItems: "center",
     flexDirection: "row",
     gap: spacing.smLg,
-    minHeight: 48,
+    minHeight: 60,
     paddingVertical: spacing.smd,
   },
 });

@@ -98,7 +98,7 @@ describe("the Coordinator's Staff app", () => {
     );
 
     expect(await screen.findByText("Nadie para contactar")).toBeOnTheScreen();
-    for (const label of ["Congelamientos", "Días libres", "Fallas de equipos", "Clases de hoy"]) {
+    for (const label of ["Pausas", "Días libres", "Fallas de equipos", "Clases de hoy"]) {
       expect(screen.getByText(label)).toBeOnTheScreen();
     }
     expect(screen.getByTestId("coordinator-home-invoices")).toBeOnTheScreen();

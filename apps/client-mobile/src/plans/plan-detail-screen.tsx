@@ -23,6 +23,7 @@ import {
   TabletColumns,
   Text,
   useStudioRules,
+  useWideScreen,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useQueryClient } from "@tanstack/react-query";
@@ -75,6 +76,7 @@ const problemCode = (data: unknown): string | null =>
 export function PlanDetailScreen({ route }: { route: { params: { planId: string } } }) {
   const navigation = useNavigation<PlanDetailNavigation>();
   const backLabel = useBackLabel();
+  const wide = useWideScreen();
   const fetcher = useClientFetcher();
   const queryClient = useQueryClient();
   const studioRules = useStudioRules(fetcher);
@@ -181,7 +183,10 @@ export function PlanDetailScreen({ route }: { route: { params: { planId: string 
         onBack={() => navigation.goBack()}
         title={detail.name}
       />
-      <FadeScrollView contentContainerStyle={styles.content}>
+      <FadeScrollView
+        contentContainerStyle={[styles.content, !wide && styles.contentToEdges]}
+        style={!wide && styles.toEdges}
+      >
         {/* 09T: what it includes beside the start and the breakdown. */}
         <TabletColumns
           left={
@@ -251,8 +256,11 @@ function Rule({ text }: { text: string }) {
 
 const styles = StyleSheet.create({
   content: { gap: spacing.sm, paddingBottom: spacing.lg },
+  // C09: a phone's start days run past the side margin, so their scroll view does too.
+  contentToEdges: { paddingHorizontal: spacing.lg },
   // «pie-de-accion»: 2 pt more above the line than the page's gap.
   footer: { marginTop: spacing.xxs },
   rule: { ...surfaces.card, paddingVertical: spacing.md },
   screen: { gap: spacing.lg },
+  toEdges: { marginHorizontal: -spacing.lg },
 });

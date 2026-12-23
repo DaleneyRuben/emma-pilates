@@ -63,9 +63,9 @@ describe('decideFreeze with a refusal reason', () => {
     expect(record).toHaveBeenCalledWith(
       expect.objectContaining({
         type: 'freeze_refused',
-        title: 'Congelamiento rechazado',
+        title: 'Pausa rechazada',
         message:
-          'Tu solicitud de congelamiento fue rechazada. Motivo: Esas fechas el estudio está cerrado',
+          'Tu solicitud de pausa fue rechazada. Motivo: Esas fechas el estudio está cerrado',
       }),
     );
   });
@@ -77,7 +77,7 @@ describe('decideFreeze with a refusal reason', () => {
     );
     expect(record).toHaveBeenCalledWith(
       expect.objectContaining({
-        message: 'Tu solicitud de congelamiento fue rechazada.',
+        message: 'Tu solicitud de pausa fue rechazada.',
       }),
     );
   });

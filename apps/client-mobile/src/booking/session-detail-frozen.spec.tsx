@@ -59,9 +59,9 @@ describe("Client Session detail on a frozen day", () => {
     const endsOn = addCivilDays(classDay, 2);
     const { screen } = await openFrozen(addCivilDays(classDay, -1), endsOn);
 
-    expectNeutralReason(screen, `Tu plan está congelado hasta el ${formatCivilDate(endsOn)}.`);
+    expectNeutralReason(screen, `Tu plan está en pausa hasta el ${formatCivilDate(endsOn)}.`);
     expect(screen.queryByRole("button", { name: "Reservar esta clase" })).toBeNull();
-    expect(screen.queryByText(/^Congelado hasta/)).toBeNull();
+    expect(screen.queryByText(/^En pausa hasta/)).toBeNull();
     expect(screen.queryByText(/^Usarás/)).toBeNull();
     expectNoCancelRow(screen);
   });
@@ -89,7 +89,7 @@ describe("Client Session detail on a frozen day", () => {
   it("closes the waitlist of a full class on a frozen day", async () => {
     const { screen } = await openFrozen(classDay, classDay, {}, 0);
 
-    expectNeutralReason(screen, `Tu plan está congelado hasta el ${formatCivilDate(classDay)}.`);
+    expectNeutralReason(screen, `Tu plan está en pausa hasta el ${formatCivilDate(classDay)}.`);
     expect(screen.queryByRole("button", { name: "Reservar esta clase" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Unirme a la lista de espera" })).toBeNull();
   });
@@ -98,6 +98,6 @@ describe("Client Session detail on a frozen day", () => {
     const { screen } = await openFrozen(addCivilDays(classDay, 1), addCivilDays(classDay, 3));
 
     expect(screen.getByRole("button", { name: "Reservar esta clase" })).toBeEnabled();
-    expect(screen.queryByText(/congelado/)).toBeNull();
+    expect(screen.queryByText(/en pausa/)).toBeNull();
   });
 });

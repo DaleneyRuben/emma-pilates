@@ -3,6 +3,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { failedToConnect } from "../api/connection-error";
 import { Text } from "./text";
 import { colors, spacing } from "./tokens";
 
@@ -15,17 +16,11 @@ export function useIsOnline(): boolean {
 }
 
 /**
- * FIX-090: true while a query on a mounted screen last failed to connect
- * (fetch rejects with a network TypeError; a bug's TypeError does not count). The device can report a network while
- * the API is out of reach; an answer from the API, even an error, means it
- * is reachable.
+ * FIX-090: true while a query on a mounted screen last failed to connect (a
+ * bug's TypeError does not count). The device can report a network while the
+ * API is out of reach; an answer from the API, even an error, means it is
+ * reachable.
  */
-// What fetch says when it cannot reach a server: React Native, browsers, Node.
-const networkFailure = /network request failed|failed to fetch|fetch failed|load failed/i;
-
-const failedToConnect = (error: unknown) =>
-  error instanceof TypeError && networkFailure.test(error.message);
-
 function useApiUnreachable(): boolean {
   const queryClient = useQueryClient();
   const [unreachable, setUnreachable] = useState(false);

@@ -81,7 +81,7 @@ export const decideFreeze = async (
   if (freeze.state !== 'requested') {
     throw new PaymentRuleError(
       'freeze_already_decided',
-      'Este congelamiento ya fue decidido.',
+      'Esta pausa ya fue decidida.',
     );
   }
   const decidedAt = dependencies.now();
@@ -100,12 +100,12 @@ export const decideFreeze = async (
     category: 'subscription_payment',
     type: approved ? 'freeze_approved' : 'freeze_refused',
     businessEventKey: `freeze-decided:${freeze.id}`,
-    title: approved ? 'Congelamiento aprobado' : 'Congelamiento rechazado',
+    title: approved ? 'Pausa aprobada' : 'Pausa rechazada',
     message: approved
       ? approvalMessage(freeze)
       : refusalReason === null
-        ? 'Tu solicitud de congelamiento fue rechazada.'
-        : `Tu solicitud de congelamiento fue rechazada. Motivo: ${refusalReason}`,
+        ? 'Tu solicitud de pausa fue rechazada.'
+        : `Tu solicitud de pausa fue rechazada. Motivo: ${refusalReason}`,
     destination: { type: 'subscription', id: freeze.subscriptionId },
     occurredAt: decidedAt,
   });
