@@ -76,6 +76,9 @@ describe("Client reschedule option card", () => {
               jsonResponse([{ id: "branch-centro", name: "Centro", address: "Calle 1" }]),
             [`/api/v1/sessions?branchId=branch-centro&from=${encodeURIComponent(from)}&until=${encodeURIComponent(until)}&limit=100`]:
               () => jsonResponse(alternatives),
+            "/api/v1/bookings/booking-soon/reschedule": () => {
+              throw new TypeError("Network request failed");
+            },
           }),
         )}
       />,
@@ -104,6 +107,19 @@ describe("Client reschedule option card", () => {
     const button = screen.getByRole("button", { name: /^Reformer Pilates \d/ });
     return { button, card: within(button), screen };
   }
+
+  // Owner, 2026-12-22: moving a class needs a connection, and says so when it is lost.
+  it("says to check the connection when the change never reaches the server", async () => {
+    const { button, screen } = await openReschedule();
+    await fireEvent.press(button);
+    await fireEvent.press(screen.getByRole("button", { name: "Confirmar cambio" }));
+
+    expect(
+      await screen.findByText(
+        "No pudimos reprogramar la reserva. Revisa tu conexión e inténtalo otra vez.",
+      ),
+    ).toBeOnTheScreen();
+  });
 
   // Tester iPad 2c: a class she already holds a booking for is no place to move to.
   it("leaves out the classes she is already booked into", async () => {
