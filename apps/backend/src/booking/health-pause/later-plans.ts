@@ -1,5 +1,6 @@
 import { addCivilDays } from '../../time/bolivia-time';
 import {
+  addOpenDaysToStart,
   endAfterOpenDays,
   noClosedDays,
   openDaysIn,
@@ -80,7 +81,10 @@ export type LostWithFreezes = {
   moved: (targetId: string) => number;
 };
 
-/** Later plans keep their own days and follow the paused one. */
+/**
+ * Later plans keep their own days and follow the paused one. Every number of
+ * days here is of open ones.
+ */
 export const movePlans = (
   plans: readonly Pick<
     HealthPausePlan,
@@ -103,21 +107,30 @@ export const movePlans = (
     lost.moved,
   );
   let previousEnd = target.endsOn;
-  return {
-    saleFollows: follow.sale,
-    plans: later.map((plan) => {
-      const startsOn = latest(
-        addCivilDays(plan.startsOn, follow.plans.get(plan.id)!),
-        addCivilDays(previousEnd, 1),
-      );
-      const endsOn = endAfterOpenDays(
-        startsOn,
-        openDaysIn(plan, closedBefore) - lost.now(plan.id),
+  // While closing: days closed now inside the plans before this one.
+  let closing = 0;
+  const moved = later.map((plan) => {
+    const startsOn = latest(
+      addOpenDaysToStart(
+        plan.startsOn,
+        follow.plans.get(plan.id)! + closing,
         closed,
-      );
-      previousEnd = endsOn;
-      return { id: plan.id, startsOn, endsOn };
-    }),
+      ),
+      addCivilDays(previousEnd, 1),
+    );
+    const days = openDaysIn(plan, closedBefore);
+    closing += days - openDaysIn(plan, closed);
+    // A free access given for closed days alone has no open one.
+    const endsOn = latest(
+      startsOn,
+      endAfterOpenDays(startsOn, days - lost.now(plan.id), closed),
+    );
+    previousEnd = endsOn;
+    return { id: plan.id, startsOn, endsOn };
+  });
+  return {
+    saleFollows: (id) => follow.sale(id) + closing,
+    plans: moved,
   };
 };
 
@@ -125,11 +138,12 @@ export const moveSales = (
   sales: readonly HealthPauseSale[],
   follows: (saleId: string) => number,
   lastEndsOn: Date,
+  closed: ClosedDays = noClosedDays,
 ): HealthPauseSale[] =>
   sales.flatMap((sale) => {
     const startsOn = earliest(
       latest(
-        addCivilDays(sale.startsOn, follows(sale.id)),
+        addOpenDaysToStart(sale.startsOn, follows(sale.id), closed),
         addCivilDays(lastEndsOn, 1),
       ),
       addCivilDays(lastEndsOn, renewalWindowDays),

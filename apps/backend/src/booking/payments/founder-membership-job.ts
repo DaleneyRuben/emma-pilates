@@ -17,7 +17,7 @@ import {
   recordNotification as defaultNotificationRecorder,
   type NotificationRecorder,
 } from '../../notifications/prisma-notification-store';
-import { saleStartForGap } from '../health-pause/load-health-pause';
+import { saleStartForGap } from '../health-pause/sale-starts';
 import {
   countsInFounderGap,
   founderGapPaymentSelect,

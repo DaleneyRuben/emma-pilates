@@ -89,6 +89,7 @@ export const decideFreezeMoves = async (
     sales,
     later.saleFollows,
     later.plans.at(-1)?.endsOn ?? extendedEndsOn,
+    closed,
   );
   const dates = new Map<string, HealthPauseDates>([
     ...later.plans.map((plan) => [plan.id, plan] as const),

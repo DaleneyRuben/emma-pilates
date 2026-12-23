@@ -1,5 +1,9 @@
 import { addCivilDays } from '../../time/bolivia-time';
-import { addOpenDays, noClosedDays } from '../studio-closures/closed-days';
+import {
+  addOpenDays,
+  addOpenDaysToStart,
+  noClosedDays,
+} from '../studio-closures/closed-days';
 import { movedByFreezes, movePlans, renewalWindowDays } from './later-plans';
 import type {
   HealthPauseDates,
@@ -69,7 +73,11 @@ export const withoutHealthPause = (
       ...later.plans.map((plan) => [plan.id, plan] as const),
     ]),
     sales: facts.sales.map((sale) => {
-      const startsOn = addCivilDays(sale.startsOn, later.saleFollows(sale.id));
+      const startsOn = addOpenDaysToStart(
+        sale.startsOn,
+        later.saleFollows(sale.id),
+        closed,
+      );
       return {
         ...sale,
         startsOn: startsOn > latestStart ? latestStart : startsOn,

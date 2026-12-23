@@ -53,6 +53,26 @@ export const addOpenDays = (
   return end;
 };
 
+/**
+ * The start of a Plan that many open days later, or earlier. Counted from the
+ * first day she can use, so coming back undoes going.
+ */
+export const addOpenDaysToStart = (
+  startsOn: Date,
+  days: number,
+  closed: ClosedDays,
+): Date => {
+  if (closed.size === 0 || days === 0) return addCivilDays(startsOn, days);
+  const step = days < 0 ? -1 : 1;
+  let start = startsOn;
+  while (isClosed(closed, start)) start = addCivilDays(start, 1);
+  for (let left = Math.abs(days); left > 0;) {
+    start = addCivilDays(start, step);
+    if (!isClosed(closed, start)) left -= 1;
+  }
+  return start;
+};
+
 /** The last day of a Plan of that many open days that starts that day. */
 export const endAfterOpenDays = (
   startsOn: Date,

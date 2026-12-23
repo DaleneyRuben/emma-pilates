@@ -2,13 +2,12 @@ import type { Prisma } from '../../generated/prisma/client';
 import {
   FreezeState,
   PaymentMethod,
-  PaymentState,
-  PurchaseIntentState,
   SubscriptionState,
 } from '../../generated/prisma/client';
 import { addCivilDays } from '../../time/bolivia-time';
 import {
   addOpenDays,
+  addOpenDaysToStart,
   endAfterOpenDays,
   openDaysIn,
   type ClosedDays,
@@ -27,6 +26,7 @@ import {
   type SaleKey,
   type UnconfirmedSale,
 } from './load-unconfirmed-sales';
+import { readSaleMoveDays } from './sale-starts';
 import type {
   HealthPauseFacts,
   HealthPauseFreeze,
@@ -157,7 +157,7 @@ const loadPlans = async (
     const moved = followed?.plans.get(row.id) ?? 0;
     const shortened =
       current === null ? 0 : unusedDays(current, 'shortened', row.id, closed);
-    const startsOn = addCivilDays(row.startsOn, -moved);
+    const startsOn = addOpenDaysToStart(row.startsOn, -moved, closed);
     return {
       id: row.id,
       kind: kindOf(row),
@@ -243,32 +243,13 @@ const loadFreezes = async (
   };
 };
 
-/**
- * Days the health pauses, the approved Freezes and the closed days moved an unconfirmed sale.
- * A health pause taken off counts too: it left in its own row whatever brings
- * the sale back, also what a Freeze it removed had moved.
- */
-export const readSaleMoveDays = async (
-  transaction: Transaction,
-  sale: SaleKey,
-): Promise<number> => {
-  const moves = { where: sale, _sum: { days: true } } as const;
-  const [forHealth, frozen, closed] = await Promise.all([
-    transaction.healthPauseSaleMove.aggregate(moves),
-    transaction.freezeMove.aggregate(moves),
-    transaction.studioClosureMove.aggregate(moves),
-  ]);
-  return [forHealth, frozen, closed].reduce(
-    (total, { _sum }) => total + (_sum.days ?? 0),
-    0,
-  );
-};
-
 const loadSales = async (
   transaction: Transaction,
   sales: readonly UnconfirmedSale[],
   current: StoredHealthPause | null,
   followed: (id: string) => number,
+  plans: readonly HealthPausePlan[],
+  closed: ClosedDays,
 ): Promise<{ sales: HealthPauseSale[]; saleStarts: Map<string, Date> }> => {
   // One sold before the pause goes back what it was moved; one sold since was
   // given its start with the paused days already in.
@@ -281,6 +262,20 @@ const loadSales = async (
       )?.days ?? 0
     );
   };
+  const lastEnd = plans.reduce<Date | null>(
+    (last, { endsOn }) => (last === null || endsOn > last ? endsOn : last),
+    null,
+  );
+  // A closure may have taken over days this pause had moved the sale, so what
+  // it goes back is what it follows today. It was sold for no earlier day,
+  // and it never lands inside a plan that still has classes.
+  const withClosures = (sale: SaleKey, soldFor: Date, start: Date): Date => {
+    const back = addOpenDaysToStart(start, -followed(saleId(sale)), closed);
+    return [
+      soldFor,
+      ...(lastEnd === null ? [] : [addCivilDays(lastEnd, 1)]),
+    ].reduce((latest, day) => (day > latest ? day : latest), back);
+  };
   const loaded: HealthPauseSale[] = [];
   const soldStart = new Map<string, Date>();
   for (const { sale, soldAt, startsOn } of sales) {
@@ -289,13 +284,16 @@ const loadSales = async (
       saleId(sale),
       await startAfterOpening(transaction, sale, addCivilDays(startsOn, days)),
     );
+    const moved = movedBy(sale, soldAt);
     loaded.push({
       id: saleId(sale),
       kind: 'paymentId' in sale ? 'payment' : 'purchase_intent',
       startsOn: await startAfterOpening(
         transaction,
         sale,
-        addCivilDays(startsOn, days - movedBy(sale, soldAt)),
+        closed.size === 0 || moved === 0
+          ? addCivilDays(startsOn, days - moved)
+          : withClosures(sale, startsOn, addCivilDays(startsOn, days)),
       ),
     });
   }
@@ -349,6 +347,8 @@ export const loadHealthPauseFacts = async (
     unconfirmed,
     current,
     saleFollowed,
+    plans,
+    closedDays,
   );
   return {
     stored,
@@ -373,61 +373,5 @@ export const loadHealthPauseFacts = async (
             ]),
       ),
     },
-  };
-};
-
-const movedStart = async (
-  transaction: Transaction,
-  sale: SaleKey,
-  startsOn: Date,
-): Promise<Date> =>
-  startAfterOpening(
-    transaction,
-    sale,
-    addCivilDays(startsOn, await readSaleMoveDays(transaction, sale)),
-  );
-
-/** The day a transfer under review starts, once every pause moved it. */
-export const saleStartsOn = async (
-  transaction: Transaction,
-  payment: { id: string; purchaseIntentId: string | null; startsOn: Date },
-): Promise<Date> => movedStart(transaction, saleKey(payment), payment.startsOn);
-
-/**
- * The start her founder gap is judged on: a later opening is the studio's
- * delay, never hers.
- */
-export const saleStartForGap = async (
-  transaction: Transaction,
-  payment: { id: string; purchaseIntentId: string | null; startsOn: Date },
-): Promise<Date> =>
-  addCivilDays(
-    payment.startsOn,
-    await readSaleMoveDays(transaction, saleKey(payment)),
-  );
-
-/**
- * A sale nobody confirmed yet, with the start its plan will have. A Payment
- * already decided keeps the day it was sold for.
- */
-export const withMovedStart = async <
-  Sale extends { id: string; startsOn: Date; state: string },
->(
-  transaction: Transaction,
-  sale: Sale & { purchaseIntentId?: string | null },
-): Promise<Sale> => {
-  if (
-    sale.state !== PaymentState.PENDING &&
-    sale.state !== PurchaseIntentState.OPEN
-  ) {
-    return sale;
-  }
-  const key: SaleKey =
-    sale.purchaseIntentId === undefined
-      ? { purchaseIntentId: sale.id }
-      : saleKey({ id: sale.id, purchaseIntentId: sale.purchaseIntentId });
-  return {
-    ...sale,
-    startsOn: await movedStart(transaction, key, sale.startsOn),
   };
 };

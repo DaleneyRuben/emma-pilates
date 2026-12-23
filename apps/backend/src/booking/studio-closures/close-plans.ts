@@ -55,14 +55,15 @@ export const closePlans = (input: {
   ]);
   const gainedIn = (range: CivilRange): number =>
     openDaysIn(range, credited) - openDaysIn(range, after);
-  const firstEnd = addOpenDays(first.endsOn, gainedIn(first), after);
+  const firstGained = gainedIn(first);
+  const firstEnd = addOpenDays(first.endsOn, firstGained, after);
   const later = movePlans(
     // A courtesy waiting its turn makes room as a sold Plan does.
     plans.map((plan) => ({ ...plan, kind: 'paid' as const })),
     {
       startsOn: first.startsOn,
       endsOn: firstEnd,
-      gained: daysFrom(first.endsOn, firstEnd),
+      gained: firstGained,
     },
     nothingLost,
     after,
@@ -94,6 +95,7 @@ export const closePlans = (input: {
             input.sales.filter((sale) => sale.startsOn > lastOld.endsOn),
             later.saleFollows,
             last.endsOn,
+            after,
           ),
   };
 };

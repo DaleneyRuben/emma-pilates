@@ -410,6 +410,7 @@ export const planHealthPause = (
       facts.sales,
       saleFollows,
       laterPlans.at(-1)?.endsOn ?? planEndsOn,
+      closed,
     ),
     freezes: freezes.map((freeze) => freeze.effect),
   };

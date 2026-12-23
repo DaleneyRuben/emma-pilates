@@ -55,7 +55,7 @@ import {
   saleStartForGap,
   saleStartsOn,
   withMovedStart,
-} from '../health-pause/load-health-pause';
+} from '../health-pause/sale-starts';
 import { conflictIfQueued, PaymentRuleError } from './payment-errors';
 import { createPendingPayment } from './pending-payment';
 import {
