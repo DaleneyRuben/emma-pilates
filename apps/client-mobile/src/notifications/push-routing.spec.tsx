@@ -99,6 +99,38 @@ describe("Client push notifications (NOT-002)", () => {
     await waitFor(() => expect(screen.getByRole("header", { name: "Mi plan" })).toBeOnTheScreen());
   });
 
+  // Booking ADR-0022: the same notice, for who can book and who cannot yet.
+  describe.each(["tapped", "launched the app"])("the announcement of booking that %s", (how) => {
+    const open = async (destinationType: string) => {
+      const push = {
+        ...subscriptionPush,
+        type: "booking_opened",
+        destinationType,
+        destinationId: null,
+      };
+      if (how !== "tapped") {
+        return renderSignedIn(createMemoryPushPlatform("granted", { launchTap: push }));
+      }
+      const signedIn = await renderSignedIn();
+      await act(async () => signedIn.device.tap(push));
+      return signedIn;
+    };
+
+    it("opens Mi plan for who cannot book yet", async () => {
+      const { screen } = await open("subscription");
+
+      await waitFor(() =>
+        expect(screen.getByRole("header", { name: "Mi plan" })).toBeOnTheScreen(),
+      );
+    });
+
+    it("opens Reservar for who can", async () => {
+      const { screen } = await open("booking");
+
+      await waitFor(() => expect(screen.getByTestId("tab-booking")).toBeSelected());
+    });
+  });
+
   it("keeps the app badge on the unread count", async () => {
     const { device } = await renderSignedIn();
 

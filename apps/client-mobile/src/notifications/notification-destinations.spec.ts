@@ -33,6 +33,14 @@ describe("clientNotificationDestination", () => {
     ]);
   });
 
+  // Booking ADR-0022: who cannot book yet gets her own date, and Mi plan.
+  it.each([
+    ["booking", ["Booking", { screen: "Browse" }]],
+    ["subscription", ["ProfileTab", { screen: "Subscription" }]],
+  ])("opens the announcement of booking where its %s says", (destinationType, route) => {
+    expect(clientNotificationDestination(destinationType, "booking_opened", null)).toEqual(route);
+  });
+
   it("keeps a payment's other notices on its status", () => {
     expect(clientNotificationDestination("payment", "payment_rejected")).toEqual([
       "ProfileTab",
