@@ -175,6 +175,7 @@ import { daysOffWiring } from './evaluations/days-off/days-off-wiring';
 import { clientContactsWiring } from './first-90-days/client-contacts-wiring';
 import { saleMistakesWiring } from './payments/mistake-reports/sale-mistakes-wiring';
 import { trainerPendingAttendanceWiring } from './trainer-pending-attendance.controller';
+import { unfinishedPurchasesWiring } from './payments/unfinished-purchases/unfinished-purchases-wiring';
 import { clientSalesWiring } from './payments/client-sales/client-sales.controller';
 import { clientPhotoWiring } from './client/client-photo-wiring';
 import { clientHomeWiring } from './client/home/client-home-wiring';
@@ -233,6 +234,7 @@ import { observationWiring } from './payments/observation/observation-wiring';
     ...saleMistakesWiring.controllers,
     ...trainerPendingAttendanceWiring.controllers,
     ...clientSalesWiring.controllers,
+    ...unfinishedPurchasesWiring.controllers,
     ...acquisitionWiring.controllers,
     ...clientPhotoWiring.controllers,
     ...clientHomeWiring.controllers,
@@ -608,6 +610,7 @@ import { observationWiring } from './payments/observation/observation-wiring';
     ...saleMistakesWiring.providers(PRISMA_CLIENT),
     ...trainerPendingAttendanceWiring.providers(PRISMA_CLIENT),
     ...clientSalesWiring.providers(PRISMA_CLIENT),
+    ...unfinishedPurchasesWiring.providers(PRISMA_CLIENT),
     ...acquisitionWiring.providers(PRISMA_CLIENT),
     ...clientPhotoWiring.providers(PRISMA_CLIENT),
     ...clientHomeWiring.providers(PRISMA_CLIENT),

@@ -1,0 +1,251 @@
+import {
+  AuditActorKind,
+  AuditOutcome,
+  CreditLedgerActorKind,
+  FounderMembershipStatus,
+  PaymentKind,
+  PaymentState,
+  PurchaseIntentState,
+  type Prisma,
+  type PrismaClient,
+} from '../../../generated/prisma/client';
+import { auditActorOf } from '../../../system-identity/authentication/audit-actor';
+import type { AuthenticatedPrincipal } from '../../../system-identity/authentication/resolve-authenticated-principal';
+import { boliviaDate } from '../../../time/bolivia-time';
+import {
+  AdministrationError,
+  requireOperations,
+} from '../../administration/administration-errors';
+import { clientPhotoOf } from '../../client/client-photo-of';
+import { PaymentRuleError } from '../payment-errors';
+import { createSaleTransaction } from '../sale-transactions';
+import { releasePurchaseIntent } from './release-purchase-intent';
+import {
+  byUrgency,
+  listedAfterDeadlineMilliseconds,
+  type UnfinishedPurchase,
+} from './unfinished-purchase';
+
+const purchaseSelect = {
+  id: true,
+  clientId: true,
+  createdAt: true,
+  classAllowanceSnapshot: true,
+  amountDueCentavos: true,
+  receiptImageAssetId: true,
+  state: true,
+  expiresAt: true,
+  client: { select: { name: true, phone: true, profileImageAssetId: true } },
+  founderMembership: { select: { status: true, deletedAt: true } },
+} as const satisfies Prisma.PurchaseIntentSelect;
+
+type PurchaseRow = Prisma.PurchaseIntentGetPayload<{
+  select: typeof purchaseSelect;
+}>;
+
+const toPurchase = (
+  row: PurchaseRow,
+  view: { now: Date; seesAmounts: boolean },
+): UnfinishedPurchase => {
+  const open =
+    row.state === PurchaseIntentState.OPEN && row.expiresAt > view.now;
+  const hasReceipt = row.receiptImageAssetId !== null;
+  return {
+    purchaseIntentId: row.id,
+    clientId: row.clientId,
+    name: row.client.name,
+    photo: clientPhotoOf(row.client.profileImageAssetId),
+    phone: row.client.phone,
+    classAllowance: row.classAllowanceSnapshot,
+    amountDueCentavos: view.seesAmounts ? row.amountDueCentavos : null,
+    hasReceipt,
+    expiresAt: row.expiresAt,
+    open,
+    contactable: hasReceipt || !open,
+    holdsFounderPlace:
+      row.founderMembership?.status === FounderMembershipStatus.RESERVED &&
+      row.founderMembership.deletedAt === null,
+  };
+};
+
+// Whoever charges a Client may see and close the purchase that stops the sale.
+const requireSalesDesk = (principal: AuthenticatedPrincipal): void => {
+  if (
+    principal.identity.kind !== 'staff' ||
+    !['assistant', 'coordinator', 'administrator'].includes(
+      principal.identity.role,
+    )
+  ) {
+    throw new AdministrationError('administration_access_denied');
+  }
+};
+
+const seesAmounts = (principal: AuthenticatedPrincipal): boolean =>
+  principal.identity.kind === 'staff' &&
+  principal.identity.role !== 'coordinator';
+
+// «Compras sin terminar»: a Client chose a Plan in the app and did not send
+// her receipt.
+export const createPrismaUnfinishedPurchases = (
+  prisma: PrismaClient,
+  dependencies: { now: () => Date } = { now: () => new Date() },
+) => {
+  const inSaleTransaction = createSaleTransaction(prisma);
+
+  // A Client counts once, with her newest purchase, and not at all after a
+  // later sale.
+  const withoutLaterSale = async (
+    rows: PurchaseRow[],
+  ): Promise<PurchaseRow[]> => {
+    const clientIds = [...new Set(rows.map((row) => row.clientId))];
+    const [intents, payments] = await Promise.all([
+      prisma.purchaseIntent.groupBy({
+        by: ['clientId'],
+        where: { clientId: { in: clientIds } },
+        _max: { createdAt: true },
+      }),
+      prisma.payment.groupBy({
+        by: ['clientId'],
+        where: {
+          clientId: { in: clientIds },
+          kind: PaymentKind.PLAN,
+          state: { not: PaymentState.REJECTED },
+        },
+        _max: { submittedAt: true },
+      }),
+    ]);
+    const newest = new Map(
+      intents.map((row) => [row.clientId, row._max.createdAt]),
+    );
+    const paid = new Map(
+      payments.map((row) => [row.clientId, row._max.submittedAt]),
+    );
+    return rows.filter((row) => {
+      const lastPaid = paid.get(row.clientId) ?? null;
+      return (
+        newest.get(row.clientId)?.getTime() === row.createdAt.getTime() &&
+        (lastPaid === null || lastPaid < row.createdAt)
+      );
+    });
+  };
+
+  return {
+    list: async (
+      principal: AuthenticatedPrincipal,
+    ): Promise<{ items: UnfinishedPurchase[]; totalItems: number }> => {
+      requireOperations(principal);
+      const now = dependencies.now();
+      const today = boliviaDate(now);
+      const rows = await prisma.purchaseIntent.findMany({
+        where: {
+          expiresAt: {
+            gt: new Date(now.getTime() - listedAfterDeadlineMilliseconds),
+          },
+          OR: [
+            { state: PurchaseIntentState.OPEN },
+            // One closed by hand ended before its deadline.
+            {
+              state: PurchaseIntentState.EXPIRED,
+              expiredAt: { gte: prisma.purchaseIntent.fields.expiresAt },
+            },
+          ],
+          client: {
+            deletedAt: null,
+            // Nobody writes to her while she is paused (booking ADR-0017).
+            healthPauses: {
+              none: {
+                deletedAt: null,
+                startsOn: { lte: today },
+                endsOn: { gte: today },
+              },
+            },
+          },
+        },
+        select: purchaseSelect,
+      });
+      const items = (await withoutLaterSale(rows))
+        .map((row) =>
+          toPurchase(row, { now, seesAmounts: seesAmounts(principal) }),
+        )
+        .sort(byUrgency);
+      return { items, totalItems: items.length };
+    },
+
+    /** The purchase that stops a sale at the desk, or null. */
+    findOpenOf: async (
+      clientId: string,
+      principal: AuthenticatedPrincipal,
+    ): Promise<UnfinishedPurchase | null> => {
+      requireSalesDesk(principal);
+      const now = dependencies.now();
+      const row = await prisma.purchaseIntent.findFirst({
+        where: {
+          clientId,
+          state: PurchaseIntentState.OPEN,
+          expiresAt: { gt: now },
+        },
+        select: purchaseSelect,
+      });
+      return row === null
+        ? null
+        : toPurchase(row, { now, seesAmounts: seesAmounts(principal) });
+    },
+
+    // Closing one that already ended changes nothing; one whose receipt was
+    // sent is a Payment to review, and is refused.
+    close: async (
+      purchaseIntentId: string,
+      principal: AuthenticatedPrincipal,
+    ): Promise<void> => {
+      requireSalesDesk(principal);
+      const actor = auditActorOf(principal);
+      await inSaleTransaction(async (transaction) => {
+        const now = dependencies.now();
+        const intent = await transaction.purchaseIntent.findUnique({
+          where: { id: purchaseIntentId },
+          select: { state: true },
+        });
+        if (intent === null) {
+          throw new PaymentRuleError(
+            'purchase_intent_not_found',
+            'Purchase Intent not found',
+          );
+        }
+        if (intent.state === PurchaseIntentState.SUBMITTED) {
+          throw new PaymentRuleError(
+            'purchase_intent_not_open',
+            'The receipt was already sent',
+          );
+        }
+        const released = await releasePurchaseIntent(transaction, {
+          purchaseIntentId,
+          now,
+          actor: {
+            kind: CreditLedgerActorKind.ACCOUNT,
+            accountId: principal.accountId,
+          },
+        });
+        if (released === null) return;
+        await transaction.auditRecord.create({
+          data: {
+            actionCode: 'purchase_intent.closed',
+            outcome: AuditOutcome.SUCCEEDED,
+            actorKind: AuditActorKind.ACCOUNT,
+            actorAccountId: actor.accountId,
+            actorRole: actor.role,
+            impersonationId: actor.impersonationId,
+            targetType: 'purchase_intent',
+            targetId: purchaseIntentId,
+            correlationId: purchaseIntentId,
+            occurredAt: now,
+            metadata: released,
+          },
+        });
+      });
+    },
+  };
+};
+
+export type UnfinishedPurchases = ReturnType<
+  typeof createPrismaUnfinishedPurchases
+>;
