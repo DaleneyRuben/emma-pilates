@@ -1,8 +1,8 @@
-import { readCurrentStudioSettings } from '../booking/studio-settings/prisma-studio-settings';
-import type { PrismaClient } from '../generated/prisma/client';
-import { retrySerializable } from '../database/retry-serializable';
-import { sweepEach } from '../jobs/sweep-each';
-import type { NotificationRecorder } from './prisma-notification-store';
+import { readCurrentStudioSettings } from '../studio-settings/prisma-studio-settings';
+import type { PrismaClient } from '../../generated/prisma/client';
+import { retrySerializable } from '../../database/retry-serializable';
+import { sweepEach } from '../../jobs/sweep-each';
+import type { NotificationRecorder } from '../../notifications/prisma-notification-store';
 import {
   classReminderNotice,
   dueClassReminder,

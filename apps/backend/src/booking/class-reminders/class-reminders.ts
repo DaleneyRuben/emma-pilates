@@ -1,15 +1,15 @@
 import {
   lateCancellationCost,
   type BookedClassHolder,
-} from '../booking/sessions/class-notices';
-import { isInsideCancellationWindow } from '../booking/studio-settings/studio-settings';
+} from '../sessions/class-notices';
+import { isInsideCancellationWindow } from '../studio-settings/studio-settings';
 import {
   addCivilDays,
   boliviaDate,
   boliviaInstant,
-} from '../time/bolivia-time';
-import { clockOf } from '../time/list-moment';
-import type { NewNotification } from './prisma-notification-store';
+} from '../../time/bolivia-time';
+import { clockOf } from '../../time/list-moment';
+import type { NewNotification } from '../../notifications/prisma-notification-store';
 
 export type ClassReminderKind = 'day' | 'hour';
 

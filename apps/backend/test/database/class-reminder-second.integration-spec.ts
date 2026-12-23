@@ -4,7 +4,7 @@ import { applyDevelopmentFixtures } from '../../src/development-fixtures/apply-d
 import { buildDevelopmentFixtures } from '../../src/development-fixtures/development-fixtures';
 import { PrismaClient } from '../../src/generated/prisma/client';
 import { acrossStoreReviewWall } from '../../src/database/store-review-scope';
-import { createClassReminderJob } from '../../src/notifications/class-reminder-job';
+import { createClassReminderJob } from '../../src/booking/class-reminders/class-reminder-job';
 import { recordNotification } from '../../src/notifications/prisma-notification-store';
 import { boliviaInstant } from '../../src/time/bolivia-time';
 import {

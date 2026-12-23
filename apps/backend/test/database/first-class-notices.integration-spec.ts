@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { createFirst90DaysJob } from '../../src/booking/first-90-days/prisma-first-90-days';
 import { createPrismaAdapter } from '../../src/database/prisma-adapter';
 import { PrismaClient } from '../../src/generated/prisma/client';
-import { createClassReminderJob } from '../../src/notifications/class-reminder-job';
+import { createClassReminderJob } from '../../src/booking/class-reminders/class-reminder-job';
 import { recordNotification } from '../../src/notifications/prisma-notification-store';
 import {
   DatabaseTestContext,

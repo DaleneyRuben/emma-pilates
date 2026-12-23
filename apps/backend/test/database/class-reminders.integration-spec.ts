@@ -6,7 +6,7 @@ import { PrismaBookingCommands } from '../../src/booking/commands/prisma-booking
 import { createPrismaAdapter } from '../../src/database/prisma-adapter';
 import { applyDevelopmentFixtures } from '../../src/development-fixtures/apply-development-fixtures';
 import { buildDevelopmentFixtures } from '../../src/development-fixtures/development-fixtures';
-import { createClassReminderJob } from '../../src/notifications/class-reminder-job';
+import { createClassReminderJob } from '../../src/booking/class-reminders/class-reminder-job';
 import { recordNotification } from '../../src/notifications/prisma-notification-store';
 import type { AuthenticatedPrincipal } from '../../src/system-identity/authentication/resolve-authenticated-principal';
 import { boliviaDate } from '../../src/time/bolivia-time';
