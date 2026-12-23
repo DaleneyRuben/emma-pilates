@@ -56,7 +56,8 @@ describe('What the class notices say to a Client', () => {
     });
     await prisma.classType.update({
       where: { id: classTypeId },
-      data: { name },
+      // Archived, so the next test may use the same name.
+      data: { name, archivedAt: now },
     });
     const trainer = await prisma.account.create({
       data: {
