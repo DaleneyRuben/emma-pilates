@@ -15795,3 +15795,17 @@ E. **What a late cancel costs, before and after booking (client).** Open a class
    2. A guest reads «Si cancelas, pierdes tu clase de invitada».
    3. Change the cancellation window in the studio's rules: the row follows it.
    4. No row on a full class she has not booked, without a plan, or once the class has started.
+
+## Test 270: «Primera clase» in Para contactar (2026-12-23)
+
+The server goes first. Prepare, with attendance marked in the last 30 days: a guest who missed her first class, a guest who came, somebody with a single class who came, and one of them without a phone.
+
+A. **The list (admin web, laptop and phone width).** As the Administrator and as the Coordinator open **Clientas → Para contactar → Primera clase**. On top, «Primeras clases de …» with this month's **Vinieron**, **Compraron** and **Sin plan**. Under it, «Faltaron a su primera clase» and «Vinieron y no compraron un plan», each row with where she came from («Invitada de Mariana Quiroga» or «Clase suelta»), her class, its trainer and its day.
+B. **The message.** **Abrir WhatsApp** opens her chat with the message written. Who missed it is offered another time. Who paid for a single class is told about the plans. A guest who came is only asked how it felt, with no plan in the message. Without a phone the row says «Sin teléfono» and has no WhatsApp.
+C. **Who is not there.** Somebody without attendance marked, somebody who missed it and already has another booking, and an «Acceso de cortesía».
+D. **Leaving the list.** Sell her a Plan: she leaves, and «Compraron» goes up by one. Void that sale: she is back. A transfer in review counts as bought until it is rejected. Thirty days after the class she leaves by herself.
+E. **One person, one list.** Start a purchase in the app as somebody on the list and stop halfway: she is in **Compras sin terminar** and no longer in **Primera clase**. Nobody is in two of the three lists.
+F. **The numbers.** The number beside **Para contactar** in the web menu, and the one on **Inicio** in the staff app, add the three lists.
+G. **Staff app (phone and tablet).** Para contactar has three chips in a row that slides: **Seguimiento**, **Compras sin terminar** and **Primera clase**. Tap somebody of **Primera clase**: her class, «El mensaje ya va escrito» with the message, **WhatsApp** and the phone button. On the way back from WhatsApp, **Anotar** asks what happened; **Guardar** takes her off the list, and **Deshacer** brings her back. Without a phone the sheet has **Anotar contacto**. With nobody left, the month's figures stay over «Nadie para contactar».
+
+Specs: `first-class-list.spec.ts`, `first-class-list.integration-spec.ts`, `first-class-copy.spec.ts`, `first-class.spec.tsx` (web and staff).

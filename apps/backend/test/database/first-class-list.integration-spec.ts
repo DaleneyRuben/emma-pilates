@@ -1,5 +1,7 @@
+import { createPrismaClientContacts } from '../../src/booking/first-90-days/client-contacts';
 import { listContactAlerts } from '../../src/booking/first-90-days/list-contact-alerts';
 import { createPrismaContactAlerts } from '../../src/booking/first-90-days/prisma-contact-alerts';
+import { sweepPlanContactAlerts } from '../../src/booking/first-90-days/prisma-plan-contact-alerts';
 import { createPrismaVoidPayment } from '../../src/booking/payments/prisma-void-payment';
 import { boliviaDate } from '../../src/time/bolivia-time';
 import {
@@ -158,6 +160,54 @@ describe('First class list (PostgreSQL)', () => {
     await expect(follow(studio.later(2 * day + hour))).resolves.toEqual([
       'Solo seguimiento',
     ]);
+  });
+
+  it('leaves when a contact is logged, and comes back when it is undone', async () => {
+    const guest = await studio.guestOf('Isabel Arce', 'Con contacto');
+    await studio.book(guest, studio.later(day), 'NO_SHOW');
+    const at = studio.later(2 * day);
+    const contacts = createPrismaClientContacts(studio.prisma, () => at);
+
+    const { contactId } = await contacts.log(
+      guest.clientId,
+      { outcome: 'no_answer' },
+      studio.coordinator,
+    );
+    await expect(names(at)).resolves.toEqual({ missed: [], came: [] });
+
+    await contacts.undo(guest.clientId, contactId, studio.coordinator);
+    await expect(names(at)).resolves.toEqual({
+      missed: ['Con contacto'],
+      came: [],
+    });
+  });
+
+  it('still asks to write later, for another reason, to who was contacted', async () => {
+    const single = await studio.withSingleClass('Compra después');
+    await studio.book(single, studio.later(day), 'ATTENDED');
+    const wroteAt = studio.later(2 * day);
+    await createPrismaClientContacts(studio.prisma, () => wroteAt).log(
+      single.clientId,
+      { outcome: 'responded' },
+      studio.coordinator,
+    );
+    await studio.sellForCash(single.clientId, studio.later(3 * day));
+    const { _max } = await studio.prisma.subscription.aggregate({
+      where: { clientId: single.clientId },
+      _max: { endsOn: true },
+    });
+
+    await sweepPlanContactAlerts(
+      studio.prisma,
+      new Date(_max.endsOn!.getTime() - 2 * day),
+    );
+
+    await expect(
+      studio.prisma.contactAlert.findMany({
+        where: { clientId: single.clientId, contactedAt: null },
+        select: { reason: true },
+      }),
+    ).resolves.toEqual([{ reason: 'PLAN_ENDS_WITHIN_5_DAYS' }]);
   });
 
   it('is only for the Administrator and the Coordinator', async () => {
