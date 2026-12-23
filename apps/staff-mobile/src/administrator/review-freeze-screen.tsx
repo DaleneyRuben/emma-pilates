@@ -183,6 +183,7 @@ export function ReviewFreezeScreen({ route }: { route: { params: { freezeId: str
                   setNotice(null);
                   setRefusing(true);
                 }}
+                tone="error"
               />
             </View>
           ) : null}
