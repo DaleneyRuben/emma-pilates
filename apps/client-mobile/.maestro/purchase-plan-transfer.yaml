@@ -104,7 +104,7 @@ env:
     visible: "Tu pago está en revisión. Podrás reservar cuando lo confirmemos."
     timeout: 15000
 - takeScreenshot: client-purchase-7-class-review
-- tapOn: "Ver estado del pago"
+- tapOn: "Ver mi pago"
 - extendedWaitUntil:
     visible: "Suele tomar unos minutos en horario de atención."
     timeout: 15000
