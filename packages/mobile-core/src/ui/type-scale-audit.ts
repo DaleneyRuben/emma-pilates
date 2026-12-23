@@ -155,10 +155,25 @@ function auditField(node: RenderedNode): string[] {
     : [];
 }
 
+/**
+ * Owner, 2026-12-22 (1.7.0): a disabled main button is its 600 fill at 40 %,
+ * text included, and she accepted the lower contrast. No other text is dimmed.
+ */
+function isDisabledMainButton(node: RenderedNode, style: TextStyle): boolean {
+  const state = node.props.accessibilityState as { disabled?: boolean } | undefined;
+  return (
+    node.props.accessibilityRole === "button" &&
+    state?.disabled === true &&
+    style.backgroundColor === rosa[600] &&
+    style.opacity === 0.4
+  );
+}
+
 function walk(node: RenderedNode | string, ground: string | undefined, opacity: number): string[] {
   if (typeof node === "string") return [];
   const style = StyleSheet.flatten(node.props.style as TextStyle) ?? {};
-  const own = typeof style.opacity === "number" ? style.opacity : 1;
+  const dims = typeof style.opacity === "number" && !isDisabledMainButton(node, style);
+  const own = dims ? Number(style.opacity) : 1;
   const nextOpacity = opacity * own;
   const nextGround = typeof style.backgroundColor === "string" ? style.backgroundColor : ground;
   const here =
