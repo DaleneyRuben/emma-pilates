@@ -266,6 +266,38 @@ describe("a health pause in the Client's file", () => {
     );
   });
 
+  it("keeps the question open when ending it fails, and ends it on retry", async () => {
+    let fails = true;
+    const { user, panel } = await pausedFile(3);
+    server.use(
+      http.post(apiUrl(`${pausePath}/preview`), () =>
+        jsonResponse({ ...grantPreview, action: "end" }),
+      ),
+      http.post(apiUrl(`${pausePath}/end`), () =>
+        fails
+          ? problemResponse(500, "unexpected_error")
+          : jsonResponse(healthPause(3)),
+      ),
+    );
+    await user.click(
+      await within(panel).findByRole("button", { name: "Terminar pausa" }),
+    );
+    const dialog = await screen.findByRole("alertdialog", {
+      name: "¿Terminar la pausa hoy?",
+    });
+    const confirm = await within(dialog).findByRole("button", {
+      name: "Terminar pausa",
+    });
+    await user.click(confirm);
+    expect(await within(dialog).findByRole("alert")).toHaveTextContent(
+      "No pudimos terminar la pausa.",
+    );
+    fails = false;
+    await user.click(confirm);
+    expect(await screen.findByText("Le avisamos a Lucía.")).toBeVisible();
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+  });
+
   it("removes it, tells her again, and says a refusal in the question", async () => {
     let refused = true;
     const { user, panel } = await pausedFile(-3);
