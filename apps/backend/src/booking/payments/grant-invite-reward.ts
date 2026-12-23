@@ -1,9 +1,11 @@
 import type { Prisma } from '../../generated/prisma/client';
 import { SubscriptionState } from '../../generated/prisma/client';
+import type { NotificationRecorder } from '../../notifications/prisma-notification-store';
 import { boliviaDate } from '../../time/bolivia-time';
 import { recordAllowanceAdjustment } from './allowance-adjustments';
 import type { AdjustmentAuthor } from './allowance-adjustments';
 import { decideInviteReward } from './guest-pass';
+import { tellInviteReward } from './invite-reward-notice';
 
 type Transaction = Prisma.TransactionClient;
 
@@ -17,12 +19,19 @@ export const grantInviteReward = async (
     friendClientId: string;
     author: AdjustmentAuthor;
     now: Date;
+    /** The friend's Payment. */
     correlationId: string;
+    recordNotification: NotificationRecorder;
   },
 ): Promise<void> => {
   const pass = await transaction.guestPass.findFirst({
     where: { friendClientId: input.friendClientId, deletedAt: null },
-    select: { id: true, hostClientId: true, rewardedAt: true },
+    select: {
+      id: true,
+      hostClientId: true,
+      rewardedAt: true,
+      rewardOwed: true,
+    },
   });
   if (pass === null) return;
 
@@ -53,6 +62,15 @@ export const grantInviteReward = async (
     currentSubscriptionIsGuestPass: guestPass !== null,
   });
   if (decision === null) return;
+  // A class already owed is not news when her friend buys again.
+  if (!(pass.rewardOwed && decision.owed)) {
+    await tellInviteReward(transaction, input.recordNotification, {
+      hostClientId: pass.hostClientId,
+      paymentId: input.correlationId,
+      subscriptionId: decision.subscriptionId,
+      occurredAt: input.now,
+    });
+  }
   if (decision.subscriptionId === null) {
     await transaction.guestPass.updateMany({
       where: { id: pass.id, rewardedAt: null, deletedAt: null },

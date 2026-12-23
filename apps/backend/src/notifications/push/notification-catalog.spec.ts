@@ -111,4 +111,18 @@ describe('notification catalog (ADR-0070)', () => {
       );
     }
   });
+
+  it('reads the question about her first class on the lock screen, without a sound', () => {
+    expect(presentNotification('lifecycle_day_2')).toEqual({
+      sound: false,
+      lockScreen: 'entry',
+    });
+  });
+
+  it('reads the class won by an invitation on the lock screen, without a sound', () => {
+    expect(presentNotification('guest_pass_reward')).toEqual({
+      sound: false,
+      lockScreen: 'entry',
+    });
+  });
 });

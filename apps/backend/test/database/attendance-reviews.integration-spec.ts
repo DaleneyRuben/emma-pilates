@@ -11,6 +11,7 @@ import { buildDevelopmentFixtures } from '../../src/development-fixtures/develop
 import { recordNotification } from '../../src/notifications/prisma-notification-store';
 import type { AuthenticatedPrincipal } from '../../src/system-identity/authentication/resolve-authenticated-principal';
 import { boliviaDate } from '../../src/time/bolivia-time';
+import { listMoment } from '../../src/time/list-moment';
 import {
   DatabaseTestContext,
   startDatabaseTestContext,
@@ -147,6 +148,19 @@ describe('attendance reviews on PostgreSQL', () => {
     ]);
     expect(await reviewNotices(session.id)).toBeGreaterThan(0);
     const firstNotices = await reviewNotices(session.id);
+    const { classType } = await prisma.session.findUniqueOrThrow({
+      where: { id: session.id },
+      select: { classType: { select: { name: true } } },
+    });
+    await expect(
+      prisma.notification.findFirstOrThrow({
+        where: { type: 'attendance_review', destinationId: session.id },
+        select: { title: true, message: true },
+      }),
+    ).resolves.toEqual({
+      title: 'Asistencia por revisar',
+      message: `Emma marcó asistencia y recepción no: ${classType.name}, ${listMoment(session.startsAt)}.`,
+    });
 
     const arrivals = createPrismaBookingArrivals(
       prisma,

@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { PrismaBookingCommands } from '../../src/booking/commands/prisma-booking-commands';
+import { openGuestPass } from '../../src/booking/payments/open-guest-pass';
 import {
   at,
   dates,
@@ -283,6 +284,52 @@ describe('granting a health pause', () => {
     await expect(
       bookings.create({ sessionId: back.id }, client),
     ).resolves.toBeDefined();
+  });
+
+  it('gives the last seat she frees to a Client with a Plan, not to the guest before her', async () => {
+    const client = await world.newClient('En pausa con invitada');
+    const plan = await world.sell(client.clientId, '2026-09-01', '2026-10-30');
+    const guest = await world.newClient('Invitada en espera');
+    await world.prisma.$transaction((transaction) =>
+      openGuestPass(transaction, {
+        hostClientId: client.clientId,
+        friendClientId: guest.clientId,
+        authorAccountId: client.accountId,
+        now: today,
+      }),
+    );
+    const waiting = await world.newClient('Con plan en espera');
+    await world.sell(waiting.clientId, '2026-09-01', '2026-10-30');
+    const { id: sessionId } = await world.session('2026-09-25', 1);
+    await world.book(plan, '2026-09-25', { sessionId });
+    for (const [person, joinedAt] of [
+      [guest, at('2026-09-19')],
+      [waiting, at('2026-09-20')],
+    ] as const) {
+      await world.prisma.waitlistEntry.create({
+        data: {
+          sessionId,
+          clientId: person.clientId,
+          joinedByAccountId: person.accountId,
+          joinedAt,
+        },
+      });
+    }
+
+    await world.grant(client.clientId, '2026-09-21', '2026-09-26');
+
+    await expect(
+      world.prisma.booking.findMany({
+        where: { sessionId, state: 'BOOKED' },
+        select: { clientId: true },
+      }),
+    ).resolves.toEqual([{ clientId: waiting.clientId }]);
+    await expect(
+      world.prisma.waitlistEntry.findMany({
+        where: { sessionId, closedAt: null },
+        select: { clientId: true },
+      }),
+    ).resolves.toEqual([{ clientId: guest.clientId }]);
   });
 
   it('tells her without the reason, and the Administrators when a Coordinator does it', async () => {

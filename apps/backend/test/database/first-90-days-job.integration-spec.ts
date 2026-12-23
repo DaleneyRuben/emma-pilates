@@ -50,7 +50,7 @@ describe('first 90 days job (PostgreSQL)', () => {
       where: { clientId: client.clientId },
       orderBy: { milestone: 'asc' },
     });
-    expect(messages.map((row) => row.milestone)).toEqual(['DAY_2', 'WEEK_1']);
+    expect(messages.map((row) => row.milestone)).toEqual(['WEEK_1']);
     const inbox = await prisma.notification.findMany({
       where: { accountId: client.accountId },
       orderBy: { type: 'asc' },
@@ -99,7 +99,7 @@ describe('first 90 days job (PostgreSQL)', () => {
       await prisma.lifecycleMessage.count({
         where: { clientId: hidden.clientId },
       }),
-    ).toBe(2);
+    ).toBe(1);
     expect(
       await prisma.contactAlert.count({ where: { clientId: hidden.clientId } }),
     ).toBe(1);
@@ -135,7 +135,6 @@ describe('first 90 days job (PostgreSQL)', () => {
       select: { milestone: true },
     });
     expect(milestones.map((row) => row.milestone).sort()).toEqual([
-      'DAY_2',
       'DAY_30',
       'DAY_90',
       'WEEK_1',
@@ -261,7 +260,7 @@ describe('first 90 days job (PostgreSQL)', () => {
       await prisma.lifecycleMessage.count({
         where: { clientId: client.clientId },
       }),
-    ).toBe(4);
+    ).toBe(3);
     expect(
       await prisma.contactAlert.count({ where: { clientId: client.clientId } }),
     ).toBe(0);

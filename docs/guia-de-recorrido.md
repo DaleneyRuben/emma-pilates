@@ -1318,8 +1318,8 @@ contactar** lista a las clientas en sus primeros 90 días (contados desde el
 inicio de su primer plan) que cumplen una de tres reglas, y cada fila dice
 cuál: «7 días sin reservar» (y sin una clase reservada por delante), «Menos
 de 2 clases a los 15 días» o «Menos de 4 clases en su primer mes» (a los 30
-días). Los mensajes del día 2, la semana 1, el día 30 y el día 90 le llegan a
-la clienta y no ponen a nadie en esta lista. Con una sola clienta recién
+días). Los mensajes del día después de su primera clase, la semana 1, el día 30 y el
+día 90 le llegan a la clienta y no ponen a nadie en esta lista. Con una sola clienta recién
 llegada, la lista puede tener una fila o ninguna, según el día.
 
 ### Los primeros 90 días
@@ -1338,9 +1338,9 @@ verlos, deja la semana creada y espera, o acepta leerlos al día siguiente.
   30 días. Si el lunes que viene todavía no está, espera a la hora siguiente
   o reinicia el worker.
 - Tres horas antes de una clase, si tiene menos de 2 reservas, se cancela
-  sola. Cada clienta recibe la clase de vuelta y un aviso que nombra el día
-  («del miércoles 4 de noviembre, 18:00»), para elegir otro horario: «Ese día
-  hay lugar en …» o «Ese día ya no quedan otras clases con lugar.». En **Horario › Clases** de la web
+  sola. Cada clienta recibe la clase de vuelta y un aviso que nombra la clase:
+  «Clase cancelada: mié 4 nov, 18:00» / «Mat Pilates. No llegó al mínimo. La
+  clase volvió a tu plan.», con **Reservar otra clase**. En **Horario › Clases** de la web
   queda como **Cancelada · mínimo**, y en la **Agenda** de la entrenadora
   al final del día, en «1 cancelada por mínimo» con **Ver**, como
   «Cancelada · mínimo no alcanzado». La instructora suma Bs 25 en la liquidación de ese
@@ -1355,7 +1355,10 @@ verlos, deja la semana creada y espera, o acepta leerlos al día siguiente.
   si después se confirma, igual respeta el precio de fundadora que pagó.
 - Una cuenta que nunca activó el correo se retira a los 30 días. Un registro
   de clienta sin confirmar se retira a los 7 días.
-- Los recordatorios de una clase salen 24 horas antes y 2 horas antes. El
+- Los recordatorios de una clase salen 24 horas antes y 3 horas antes,
+  después de revisar el mínimo, y dicen hasta qué hora puede cancelar. Si la
+  clase es antes de las 10:00, el segundo sale a las 20:00 de la noche
+  anterior. Quien reserva después de esa hora no lo recibe. El
   recordatorio del plan sale cuando la fecha de fin está cerca. Hace falta
   que el teléfono tenga permiso de avisos. En Expo Go los avisos push no
   llegan. Llegan en un build de desarrollo o en la app de la tienda.

@@ -6,7 +6,7 @@ import {
   type PausedDates,
 } from './paused-days';
 import { sweepPlanContactAlerts } from './prisma-plan-contact-alerts';
-import { boliviaDate } from '../../time/bolivia-time';
+import { boliviaDate, boliviaInstant } from '../../time/bolivia-time';
 import { dateTriggeredPushInstant } from '../../notifications/date-triggered-push';
 import {
   classesInsideFirstDays,
@@ -14,6 +14,7 @@ import {
 } from './first-90-days-alerts';
 import type { Prisma, PrismaClient } from '../../generated/prisma/client';
 import { coveredPlan } from './covered-plan';
+import { askAboutFirstClass } from './first-class-question';
 import {
   BookingState,
   ContactAlertReason as PrismaContactAlertReason,
@@ -106,13 +107,20 @@ const findFirstRealPlans = async (
       where: {
         ...coveredPlan(prisma),
         plan: { priceCentavos: { gt: 0 } },
-        // A Client sent the day-90 message has nothing left to receive.
+        // A Client sent the day-90 message has nothing left to receive, and
+        // one asked about her first class today gets the next one tomorrow.
         client: {
           deletedAt: null,
           lifecycleMessages: {
             none: {
-              milestone: PrismaLifecycleMilestone.DAY_90,
               deletedAt: null,
+              OR: [
+                { milestone: PrismaLifecycleMilestone.DAY_90 },
+                {
+                  milestone: PrismaLifecycleMilestone.DAY_2,
+                  sentAt: { gte: boliviaInstant(today, 0) },
+                },
+              ],
             },
           },
         },
@@ -343,20 +351,37 @@ export const createFirst90DaysJob = (
     const instant = now();
     const today = boliviaDate(instant);
     const occurredAt = dateTriggeredPushInstant(instant);
+    const record = (send: LifecycleSend) =>
+      prisma.$transaction((transaction) =>
+        recordLifecycle(transaction, recordNotification, send, instant),
+      );
+    // The question goes first, so the others know who heard from us today.
+    const sendMessages = async (morning: Date): Promise<{ sent: number }> => {
+      const [asked] = await Promise.allSettled([
+        askAboutFirstClass(prisma, morning, record),
+      ]);
+      const [counted] = await Promise.allSettled([
+        sendLifecycleMessages({
+          today,
+          occurredAt: morning,
+          findFirstRealPlans: () => findFirstRealPlans(prisma, today),
+          record,
+        }),
+      ]);
+      if (asked.status === 'rejected' && counted.status === 'rejected') {
+        const errors = [asked.reason, counted.reason];
+        throw new AggregateError(errors, errors.map(String).join('; '));
+      }
+      if (asked.status === 'rejected') throw asked.reason;
+      if (counted.status === 'rejected') throw counted.reason;
+      return { sent: asked.value.sent + counted.value.sent };
+    };
     // A lifecycle message that fails must not keep the alerts from opening:
     // its failure is raised once the alerts are swept.
     const messages =
       occurredAt === null
         ? Promise.resolve({ sent: 0 })
-        : sendLifecycleMessages({
-            today,
-            occurredAt,
-            findFirstRealPlans: () => findFirstRealPlans(prisma, today),
-            record: (send) =>
-              prisma.$transaction((transaction) =>
-                recordLifecycle(transaction, recordNotification, send, instant),
-              ),
-          });
+        : sendMessages(occurredAt);
     const [sending, alerts, plans] = await Promise.allSettled([
       messages,
       sweepContactAlerts({

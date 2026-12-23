@@ -66,6 +66,8 @@ const byType: Readonly<Record<string, (notice: Notice) => ClientNotificationActi
   plan_pause_changed: () => myPlan,
   plan_pause_ended: () => book,
   founder_membership_recovered: () => myPlan,
+  // Idea 17: the class won by an invitation, in her plan or in the next one.
+  guest_pass_reward: ({ destinationType }) => (destinationType === "plans" ? plans : myPlan),
   subscription_expiring: () => ({ ...plans, label: "Renovar mi plan" }),
   founder_membership_lost: () => plans,
   // Follow-up 338b (C19p): «¡Empezó la preventa de Emma Pilates Studio!».

@@ -18,6 +18,7 @@ import { BookingAccessDeniedError } from '../commands/create-booking';
 import { PaymentRuleError } from '../payments/payment-errors';
 import { paymentSubmittedKey } from '../payments/payment-submitted-notice';
 import { scheduleReceiptDeletion } from '../payments/purchase-intent-settlement';
+import { receiptRejectionMessage } from '../payments/receipt-rejection-message';
 import { releaseSlot } from './evaluation-slot-release';
 import { readCancellationWindowMinutes } from '../studio-settings/prisma-studio-settings';
 import { isEvaluationBookable } from './evaluation-rules';
@@ -177,9 +178,6 @@ const rejectEvaluationTransfer = async (
       cause: EvaluationCancellationCause.PAYMENT_REJECTED,
     });
   }
-  const sentence = input.reason.endsWith('.')
-    ? input.reason
-    : `${input.reason}.`;
   await finishDecision(transaction, recordNotification, {
     payment: input.payment,
     principal: input.principal,
@@ -189,9 +187,12 @@ const rejectEvaluationTransfer = async (
     newState: 'rejected',
     type: 'payment_rejected',
     title: 'Comprobante rechazado',
-    message: keepsSlot
-      ? `Tu comprobante fue rechazado: ${sentence} Sube uno nuevo para mantener tu cita.`
-      : `Tu comprobante fue rechazado: ${sentence} Puedes reservar la evaluación de nuevo.`,
+    message: receiptRejectionMessage(
+      input.reason,
+      keepsSlot
+        ? 'Sube uno nuevo para mantener tu cita.'
+        : 'Puedes reservar la evaluación de nuevo.',
+    ),
   });
 };
 

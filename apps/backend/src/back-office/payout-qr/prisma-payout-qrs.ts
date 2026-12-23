@@ -47,8 +47,8 @@ const toPayoutQr = (row: QrRow): PayoutQr => ({
 // Owner, 2026-11-28: the push that sends her to «Mi QR de cobro».
 const problemMessage = (reason: string | null) =>
   reason === null
-    ? 'Administración avisó que tu QR de cobro tiene un problema. Sube uno nuevo para que puedan pagarte.'
-    : `Administración avisó: «${reason}» Sube uno nuevo para que puedan pagarte.`;
+    ? 'Sube uno nuevo para que puedan pagarte.'
+    : `«${reason}» Sube uno nuevo para que puedan pagarte.`;
 
 // Two first uploads both see no current QR; the partial unique index refuses
 // the second, and a fresh snapshot then replaces the first (BKM-017's retry).

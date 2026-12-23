@@ -151,7 +151,7 @@ describe('regularize an observed payment (PostgreSQL)', () => {
       accountId: client.accountId,
       type: 'payment_regularization_rejected',
       message:
-        'Tu comprobante fue rechazado: El monto no coincide. Sube uno nuevo para regularizar tu pago.',
+        'Motivo: El monto no coincide. Sube uno nuevo para regularizar tu pago.',
     });
     const bookings = new PrismaBookingCommands(world.prisma, () => now);
     await expect(

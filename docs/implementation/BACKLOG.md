@@ -1178,7 +1178,7 @@ Open questions:
 - The courtesy adjustment's author is the friend's own new Account at self-registration, or the Assistant's Account at the front desk, with role null on the registration path. The reward's author is the Account that approved the friend's Payment, matching the gift. The pass's courtesy author being the friend herself is odd; it stays because the adjustment requires an Account and registration has no staff actor.
 - A second `openGuestPass` for the same friend is refused by the unique index (Prisma P2002) and is not translated into a named `GuestPassError`. A second registration of the same friend is already refused by the one-Referral rule, so the index is a backstop. The acceptance test covers the second class, not a second registration.
 - The Coordinator Role does not exist (IDN-009).
-- Waitlist promotion does not know the last-place rule. A guest pass could be promoted into the last place.
+- Waitlist promotion does not know the last-place rule. A guest pass could be promoted into the last place. Closed 2026-12-23: a guest is skipped for the last place and keeps her position, and a promoted guest's pass is marked used.
 - The 2026-10-23 notes that registration opens the pass, that a second registration answers `409` `guest_pass_monthly_limit`, and that a cancelled guest-pass Booking leaves `bookingId` set are superseded by FIX-005.
 - The confirmation still writes the Bs 60 credit ledger entry. PAY-005 (#157) removes it. This branch does not.
 

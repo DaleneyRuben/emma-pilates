@@ -243,7 +243,7 @@ describe("Client purchase flow", () => {
               type: "payment_rejected",
               title: "Comprobante rechazado",
               message:
-                "Tu comprobante fue rechazado: El monto no coincide con el plan. Sube uno nuevo para activar tu plan.",
+                "Motivo: El monto no coincide con el plan. Sube uno nuevo para activar tu plan.",
               destinationType: "payment",
               destinationId: "payment-1",
               createdAt: "2026-09-21T17:00:00.000Z",
@@ -268,9 +268,9 @@ describe("Client purchase flow", () => {
     });
     await fireEvent.press(screen.getByRole("button", { name: "Notificaciones" }));
     await waitFor(() => {
-      expect(screen.getByText(/Tu comprobante fue rechazado/)).toBeOnTheScreen();
+      expect(screen.getByText(/Motivo: El monto/)).toBeOnTheScreen();
     });
-    await fireEvent.press(screen.getByText(/Tu comprobante fue rechazado/));
+    await fireEvent.press(screen.getByText(/Motivo: El monto/));
 
     await waitFor(() => {
       expect(screen.getByText("No pudimos confirmar tu pago")).toBeOnTheScreen();

@@ -139,6 +139,7 @@ import {
   notifyPaymentSubmitted,
   paymentSubmittedKey,
 } from './payment-submitted-notice';
+import { receiptRejectionMessage } from './receipt-rejection-message';
 
 type Transaction = Prisma.TransactionClient;
 
@@ -492,6 +493,7 @@ export function createPrismaPaymentCommands(
       author,
       now,
       correlationId: payment.id,
+      recordNotification,
     });
 
     await grantGiftClass(transaction, {
@@ -1287,14 +1289,16 @@ export function createPrismaPaymentCommands(
         select: { account: { select: { id: true } } },
       });
       if (client.account !== null) {
-        const sentence = reason.endsWith('.') ? reason : `${reason}.`;
         await recordNotification(transaction, {
           accountId: client.account.id,
           category: 'subscription_payment',
           type: 'payment_rejected',
           businessEventKey: `payment-rejected:${payment.id}`,
           title: 'Comprobante rechazado',
-          message: `Tu comprobante fue rechazado: ${sentence} Sube uno nuevo para activar tu plan.`,
+          message: receiptRejectionMessage(
+            reason,
+            'Sube uno nuevo para activar tu plan.',
+          ),
           destination: { type: 'payment', id: payment.id },
           occurredAt: now,
         });

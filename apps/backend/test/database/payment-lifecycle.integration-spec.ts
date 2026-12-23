@@ -367,7 +367,7 @@ describe('Prisma payment lifecycle', () => {
       }),
     ).resolves.toMatchObject({
       message:
-        'Tu comprobante fue rechazado: El monto no coincide con el plan. Sube uno nuevo para activar tu plan.',
+        'Motivo: El monto no coincide con el plan. Sube uno nuevo para activar tu plan.',
     });
     await expect(
       prisma.notification.count({

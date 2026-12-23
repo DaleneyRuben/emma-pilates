@@ -61,7 +61,7 @@ A specific scheduled, bookable occurrence of a Class Type, at a given time and f
 _Avoid_: Class (when referring to a specific occurrence)
 
 **Minimum Bookings**:
-The fewest confirmed Bookings a Session needs to be taught: 2, configurable in Studio Settings. A one-time check 3 hours before the start cancels a Session below it with the cause «minimum not met», returns the class to each booked client, tells them which other Sessions that day have places, closes the Waitlist, and notifies the Trainer, who is paid a compensation for it. When the Cancellation Window closes, the Session records how many Bookings it has, which is what the Trainer is paid on ([ADR-0007](./docs/adr/0007-minimum-bookings-replace-the-zero-booking-check.md)).
+The fewest confirmed Bookings a Session needs to be taught: 2, configurable in Studio Settings. A one-time check 3 hours before the start cancels a Session below it with the cause «minimum not met», returns the class to each booked client and tells them which Session it was, closes the Waitlist, and notifies the Trainer, who is paid a compensation for it. When the Cancellation Window closes, the Session records how many Bookings it has, which is what the Trainer is paid on ([ADR-0007](./docs/adr/0007-minimum-bookings-replace-the-zero-booking-check.md)).
 _Avoid_: Quorum, minimum attendance
 
 **Session Schedule**:
@@ -73,7 +73,7 @@ A client's reserved spot in a Session, with its own status (booked / cancelled /
 _Avoid_: Reservation, registration
 
 **Waitlist**:
-The ordered queue of clients waiting for a spot in a Session that is at capacity. A client may join only before the Session enters its Cancellation Window, only with an active Subscription whose date range includes the Session, with no weekly limit. Joining consumes no allowance and does not require allowance to remain, so a client can sit on several Waitlists at once. When a spot frees, the first eligible client in the queue is promoted automatically into a real Booking — consuming one allowance unit at that moment — and notified. A client is skipped, but stays queued, if they can't take the spot: no allowance left, an expired Subscription, or an existing Booking that overlaps the Session's time at any Branch. Promotion runs until the Session starts, so a spot freed by a late cancellation is offered to the queue ([ADR-0016](./docs/adr/0016-no-weekly-cap-and-late-cancellation-deducts.md)). Entries that remain when the Session starts close without a notification. A Waitlist belongs to a Session only — Evaluations have none, and a freed Evaluation slot just becomes bookable again.
+The ordered queue of clients waiting for a spot in a Session that is at capacity. A client may join only before the Session enters its Cancellation Window, only with an active Subscription whose date range includes the Session, with no weekly limit. Joining consumes no allowance and does not require allowance to remain, so a client can sit on several Waitlists at once. When a spot frees, the first eligible client in the queue is promoted automatically into a real Booking — consuming one allowance unit at that moment — and notified. A client is skipped, but stays queued, if they can't take the spot: no allowance left, an expired Subscription, an existing Booking that overlaps the Session's time at any Branch, or a Guest Pass when only the last place is left (owner, 2026-12-23). Promotion runs until the Session starts, so a spot freed by a late cancellation is offered to the queue ([ADR-0016](./docs/adr/0016-no-weekly-cap-and-late-cancellation-deducts.md)). Entries that remain when the Session starts close without a notification. A Waitlist belongs to a Session only — Evaluations have none, and a freed Evaluation slot just becomes bookable again.
 _Avoid_: Queue, standby, wait list
 
 **Attendance**:
@@ -113,7 +113,7 @@ How a Client found the studio, asked at registration and at the front desk: Inst
 _Avoid_: Source, lead source
 
 **Guest Pass**:
-A friend's single free class, given once in her life, when she registers with a Client's Referral Code (in the app or at the front desk) and verifies her email, or activates the account the Assistant invited. It is for a Session with a free place that is not the last one, and each host may invite one friend a month. An unverified registration does not spend that month. Cancelling that class in time lets her book another one under the same rules (owner, 2026-10-28). If the friend buys a Plan, the host gets one extra class on her current real Subscription, or on her next one if she has none, never on the host's own Guest Pass. A Guest Pass is not a current Plan.
+A friend's single free class, given once in her life, when she registers with a Client's Referral Code (in the app or at the front desk) and verifies her email, or activates the account the Assistant invited. It is for a Session with a free place that is not the last one, also when the place comes from the Waitlist: there a guest is skipped for the last place, keeps her position, and the next Client with a Plan gets it (owner, 2026-12-23). Each host may invite one friend a month. An unverified registration does not spend that month. Cancelling that class in time lets her book another one under the same rules (owner, 2026-10-28). If the friend buys a Plan, the host gets one extra class on her current real Subscription, or on her next one if she has none, never on the host's own Guest Pass. A Guest Pass is not a current Plan.
 _Avoid_: Referral reward, free trial, invite (without the Guest Pass qualifier)
 
 **Purchase Intent**:
@@ -169,7 +169,7 @@ The day the studio opens, entered by the Administrator when known. It allows pre
 _Avoid_: Launch date (the apps' store launch is a different event)
 
 **Lifecycle Message**:
-One of the push and inbox messages a new Client receives on day 2, week 1, day 30, and day 90 after her first real Subscription starts, each sent once.
+One of the push and inbox messages a new Client receives, each sent once: the day after her first class, once she is marked attended (owner, 2026-12-23; before, day 2), and week 1, day 30, and day 90 after her first real Subscription starts. Her first class is the first one she booked and was not marked absent from.
 _Avoid_: Drip, campaign
 
 **Contact Alert**:

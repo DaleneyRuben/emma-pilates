@@ -223,7 +223,7 @@ La coordinadora usa la web de administración (secciones operativas) y la app de
 
 ## 12. Seguimiento de los primeros 90 días
 
-- Mensajes por push e inbox de la app (día 2, semana 1, día 30, día 90).
+- Mensajes por push e inbox de la app: el día después de su primera clase, semana 1, día 30 y día 90. (Cambiado el 23 de diciembre de 2026: el primero era «día 2» del plan, aunque todavía no hubiera venido. Ahora sale solo si su asistencia quedó marcada.)
 - Alertas: 7 días sin reservar y menos de 4 clases en el primer mes.
 - Lista "para contactar" para que la coordinadora escriba por WhatsApp a mano. Sin integración de WhatsApp por ahora.
 - Claude Code redacta los textos; la dueña los aprueba.
