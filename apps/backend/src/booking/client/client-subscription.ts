@@ -5,6 +5,12 @@ import {
 import type { AuthenticatedPrincipal } from '../../system-identity/authentication/resolve-authenticated-principal';
 import type { SubscriptionSummary } from '../catalog/catalog-repository';
 import { BookingAccessDeniedError } from '../commands/create-booking';
+import {
+  addOpenDaysToStart,
+  noClosedDays,
+  openDaysIn,
+  type ClosedDays,
+} from '../studio-closures/closed-days';
 import { nameInitials } from './name-initials';
 
 export type ClientSubscriptionSummary = {
@@ -162,6 +168,7 @@ type LoadClientSubscriptionDependencies = {
     clientId: string,
   ): Promise<Pick<FounderRules, 'founderGapDays' | 'closedDays'> | null>;
   readFreeze?(subscriptionId: string): Promise<ClientFreezeSummary | null>;
+  readClosedDays?(): Promise<ClosedDays>;
   readPlanDurationDays?(subscriptionId: string): Promise<number | null>;
   readRenewalStartsOn?(clientId: string): Promise<string | null>;
   readQueuedPlanStart?(
@@ -201,6 +208,7 @@ type SubscriptionLookup = {
     clientId: string,
   ): Promise<Pick<FounderRules, 'founderGapDays' | 'closedDays'> | null>;
   readFreeze?(subscriptionId: string): Promise<ClientFreezeSummary | null>;
+  readClosedDays?(): Promise<ClosedDays>;
   readPlanDurationDays?(subscriptionId: string): Promise<number | null>;
   readRenewalStartsOn?(clientId: string): Promise<string | null>;
   readQueuedPlanStart?(
@@ -229,29 +237,32 @@ const renewalDeadline = async (
   return founderRenewalDeadline(realEnd, founder).toISOString().slice(0, 10);
 };
 
-const addDays = (day: string, days: number): string =>
-  new Date(new Date(`${day}T00:00:00.000Z`).getTime() + days * dayMilliseconds)
-    .toISOString()
-    .slice(0, 10);
-
 // Requested: what approving it would do. Approved: what it did, unless
 // something else has moved, voided or started that plan since.
 const withNextPlanStart = (
   freeze: ClientFreezeSummary | null,
   queuedPlanStartsOn: string | null,
+  closed: ClosedDays,
 ): ClientFreezeSummary | null => {
   if (freeze === null) return null;
   const { nextPlanStartsOn, nextPlanStartsOnAfter, ...own } = freeze;
   if (queuedPlanStartsOn === null) return own;
   if (freeze.state === 'requested') {
-    const days =
-      (Date.parse(freeze.endsOn) - Date.parse(freeze.startsOn)) /
-        dayMilliseconds +
-      1;
+    const day = (text: string) => new Date(`${text}T00:00:00.000Z`);
+    const days = openDaysIn(
+      { startsOn: day(freeze.startsOn), endsOn: day(freeze.endsOn) },
+      closed,
+    );
     return {
       ...own,
       nextPlanStartsOn: queuedPlanStartsOn,
-      nextPlanStartsOnAfter: addDays(queuedPlanStartsOn, days),
+      nextPlanStartsOnAfter: addOpenDaysToStart(
+        day(queuedPlanStartsOn),
+        days,
+        closed,
+      )
+        .toISOString()
+        .slice(0, 10),
     };
   }
   return nextPlanStartsOnAfter === queuedPlanStartsOn
@@ -334,6 +345,7 @@ export const describeSubscription = async (
       freeze: withNextPlanStart(
         freeze,
         queued?.followsFreeze === true ? queued.startsOn : null,
+        (await dependencies.readClosedDays?.()) ?? noClosedDays,
       ),
       // booking ADR-0010: a refused or withdrawn Freeze does not count; she
       // may ask again.

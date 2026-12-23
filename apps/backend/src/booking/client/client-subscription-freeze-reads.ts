@@ -3,6 +3,7 @@ import { boliviaDate } from '../../time/bolivia-time';
 import { readLiveHealthPause } from '../health-pause/live-pauses';
 import { loadQueuedRenewalStart } from '../payments/freeze-window';
 import { loadDecisionEnds } from '../payments/prisma-freeze-reads';
+import { readClosedDays } from '../studio-closures/read-closed-days';
 import { clientSubscriptionPauseReads } from './client-subscription-pause-reads';
 import { readInactiveInvite } from './prisma-inactive-invite';
 import type { ClientFreezeSummary } from './client-subscription';
@@ -62,6 +63,7 @@ export const clientSubscriptionFreezeReads = (
     loadQueuedRenewalStart(prisma, { clientId, after }).then((queued) =>
       queued === null ? null : { ...queued, startsOn: civil(queued.startsOn) },
     ),
+  readClosedDays: () => readClosedDays(prisma),
   readFreeze: async (
     subscriptionId: string,
   ): Promise<ClientFreezeSummary | null> => {
