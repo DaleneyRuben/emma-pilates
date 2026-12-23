@@ -38,6 +38,8 @@ export interface ClientSubscriptionDto {
   canRequestFreeze?: boolean;
   /** The current Plan still has classes, so a Plan bought now starts after it ends: this is the day after its end, the default, and any day through 27 days later may be chosen (booking ADR-0013). Absent when she chooses from today. */
   renewalStartsOn?: string;
+  /** True when the current paid Plan has no class left, base or extra, and no class booked, and she can renew it today: Inicio then offers the renewal instead of a booking (1.7.0). Absent otherwise, and for a single class. */
+  classesRanOut?: boolean;
   /** The start of a next plan already queued (bought, or a transfer in review). The app on 1.6.0 caps the days of a Freeze with it (walkthrough finding 51). Absent when none is queued. */
   queuedPlanStartsOn?: string;
   /** True when an approved Freeze moves the queued plan by its days, so queuedPlanStartsOn does not cap them: the new start is queuedPlanStartsOn plus the days (1.7.0). Absent when that plan is a courtesy, which nothing moves */

@@ -20,6 +20,7 @@ export function PlanRow({
   closed,
   frozen = false,
   onPress,
+  ranOut = false,
   startsLater = false,
   subscription,
 }: {
@@ -28,6 +29,8 @@ export function PlanRow({
   /** Follow-up 334 (C02g): today falls in an approved freeze. */
   frozen?: boolean;
   onPress: () => void;
+  /** Idea 13: nothing left to book, so the line says that over the week's count. */
+  ranOut?: boolean;
   /** Board I1-inicio-reservada: her Plan has not started, so the line gives its day. */
   startsLater?: boolean;
   subscription: ActiveSubscription;
@@ -43,7 +46,7 @@ export function PlanRow({
     : planCardTitle(subscription.planName, subscription.endsOn, today);
   const subtitle = startsLater
     ? startsOnLine(subscription.startsOn)
-    : planCardSubtitle({ closed, frozen, home, left, today });
+    : planCardSubtitle({ closed, frozen, home, left, ranOut, today });
   const spoken = [
     "Mi plan",
     subscription.planName,

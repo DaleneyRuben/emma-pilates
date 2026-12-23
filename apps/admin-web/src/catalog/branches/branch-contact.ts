@@ -2,7 +2,8 @@ import type { AdminBranchDto } from "@pilates/api-contracts";
 import { z } from "zod";
 
 // The backend's branch-contact rules (booking/catalog/branch-contact.ts):
-// an https link up to 500 characters, and up to five distinct numbers in
+// an https link up to 500 characters, a link for reviews on one of Google's
+// own addresses, and up to five distinct numbers in
 // E.164 once spaces, brackets and dashes are dropped.
 export const whatsappNumbersLimit = 5;
 
@@ -27,6 +28,26 @@ const whatsappNumber = z.object({
     .transform((label) => (label === "" ? null : label)),
 });
 
+const googleHosts = new Set([
+  "g.page",
+  "g.co",
+  "goo.gl",
+  "maps.app.goo.gl",
+  "share.google",
+  "google.com",
+  "www.google.com",
+  "google.com.bo",
+  "www.google.com.bo",
+  "maps.google.com",
+  "search.google.com",
+]);
+
+const isGoogleLink = (value: string): boolean => {
+  if (!value.startsWith("https://") || !URL.canParse(value)) return false;
+  const { host, username, password } = new URL(value);
+  return googleHosts.has(host) && username === "" && password === "";
+};
+
 export const contactSchema = {
   mapsUrl: z
     .string()
@@ -35,6 +56,15 @@ export const contactSchema = {
     .refine(
       (url) => url === "" || url.startsWith("https://"),
       "Pega un link que empiece con https://.",
+    )
+    .transform((url) => (url === "" ? null : url)),
+  reviewUrl: z
+    .string()
+    .trim()
+    .max(500, "Hasta 500 caracteres.")
+    .refine(
+      (url) => url === "" || isGoogleLink(url),
+      "Pega un link de Google que empiece con https://.",
     )
     .transform((url) => (url === "" ? null : url)),
   whatsappNumbers: z
@@ -54,6 +84,7 @@ export const contactSchema = {
 
 export type ContactValues = {
   mapsUrl: string;
+  reviewUrl: string;
   whatsappNumbers: { phone: string; label: string }[];
 };
 
@@ -61,6 +92,7 @@ export const contactDefaults = (
   branch: AdminBranchDto | undefined,
 ): ContactValues => ({
   mapsUrl: branch?.mapsUrl ?? "",
+  reviewUrl: branch?.reviewUrl ?? "",
   whatsappNumbers: (branch?.whatsappNumbers ?? []).map((number) => ({
     phone: number.phone,
     label: number.label ?? "",

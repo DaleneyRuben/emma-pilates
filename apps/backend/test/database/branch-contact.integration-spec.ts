@@ -9,6 +9,8 @@ import {
 
 const achumaniMaps = 'https://maps.app.goo.gl/mnNDYQfm1F5TAUGy7?g_st=ic';
 
+const achumaniReview = 'https://g.page/r/CdEfGh123/review';
+
 // «El estudio» (follow-up 332): an Administrator keeps each Branch's Maps
 // link and WhatsApp numbers; the client app reads them with the Branches.
 describe('Branch contact on PostgreSQL', () => {
@@ -31,12 +33,14 @@ describe('Branch contact on PostgreSQL', () => {
         name: 'Achumani contacto',
         address: 'Av. García Lanza esq. calle 9, N.º 80, frente a Farmacorp',
         mapsUrl: achumaniMaps,
+        reviewUrl: achumaniReview,
         whatsappNumbers: [{ phone: '+59169041516', label: null }],
       },
       await administrator(),
     );
     expect(created).toMatchObject({
       mapsUrl: achumaniMaps,
+      reviewUrl: achumaniReview,
       whatsappNumbers: [{ phone: '+59169041516', label: null }],
     });
 
@@ -44,6 +48,7 @@ describe('Branch contact on PostgreSQL', () => {
       { branchId: created.id, name: 'Achumani', address: created.address },
       await administrator(),
     );
+    expect(renamed.reviewUrl).toBe(achumaniReview);
     expect(renamed.whatsappNumbers).toEqual([
       { phone: '+59169041516', label: null },
     ]);
@@ -89,6 +94,7 @@ describe('Branch contact on PostgreSQL', () => {
       name: 'Achumani',
       address: created.address,
       mapsUrl: null,
+      reviewUrl: achumaniReview,
       whatsappNumbers: updated.whatsappNumbers,
     });
   });

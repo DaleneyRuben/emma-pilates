@@ -46,6 +46,24 @@ describe('decideRenewal', () => {
     expect(decideRenewal({ ...context, sold: true }).startsOn).toEqual(far);
   });
 
+  it('keeps the day of a sale made with none left when one came back since', () => {
+    expect(
+      decideRenewal({
+        today,
+        current,
+        futureSubscriptionId: null,
+        requested: civil('2026-10-24'),
+        sold: true,
+      }),
+    ).toEqual({
+      startsOn: civil('2026-10-24'),
+      chosen: false,
+      subscriptionIdToEndEarly: 'current',
+      endsOn: today,
+      classesMove: true,
+    });
+  });
+
   it('counts a future booked Session as a class still held', () => {
     expect(
       decideRenewal({

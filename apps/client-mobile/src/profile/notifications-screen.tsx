@@ -11,6 +11,7 @@ import {
 import { useNavigation, useNavigationState } from "@react-navigation/native";
 
 import { useClientFetcher } from "../client-fetcher";
+import { useGoogleReviewAction } from "../notifications/google-review";
 import {
   clientNotificationAction,
   type ClientNotificationActionRoute,
@@ -34,6 +35,7 @@ export function ClientNotificationsScreen() {
   });
   const fetcher = useClientFetcher();
   const subscription = useGetCurrentClientSubscription({ fetcher });
+  const googleReviewAction = useGoogleReviewAction(fetcher);
   const studioRules = useStudioRules(fetcher);
   const windowDays = bookingWindowDays(studioRules);
   const ahead = planToStart(subscription.data?.status === 200 ? subscription.data.data : undefined);
@@ -46,7 +48,7 @@ export function ClientNotificationsScreen() {
       actionFor={(notification) => {
         const action = clientNotificationAction(notification, cannotBookYet);
         return action === null
-          ? null
+          ? googleReviewAction(notification)
           : { label: action.label, onPress: () => navigation.navigate(...action.route) };
       }}
       fetcher={fetcher}

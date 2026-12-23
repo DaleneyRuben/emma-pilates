@@ -12,6 +12,7 @@ import {
   classesInsideFirstDays,
   isWithinFirstNinetyDays,
 } from './first-90-days-alerts';
+import { findReviewBranch } from './google-review';
 import type { Prisma, PrismaClient } from '../../generated/prisma/client';
 import { coveredPlan } from './covered-plan';
 import { askAboutFirstClass } from './first-class-question';
@@ -365,6 +366,7 @@ export const createFirst90DaysJob = (
           today,
           occurredAt: morning,
           findFirstRealPlans: () => findFirstRealPlans(prisma, today),
+          findReviewBranch: (clientId) => findReviewBranch(prisma, clientId),
           record,
         }),
       ]);

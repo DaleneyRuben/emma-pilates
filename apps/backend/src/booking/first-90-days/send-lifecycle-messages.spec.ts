@@ -5,7 +5,46 @@ const today = new Date('2026-10-31T00:00:00.000Z');
 // 09:00 on the same day in La Paz, when date-triggered pushes go out.
 const occurredAt = new Date('2026-10-31T13:00:00.000Z');
 
+const noBranch = () => Promise.resolve(null);
+
 describe('sendLifecycleMessages', () => {
+  it('asks for the review in the notice of the month, and looks for a branch only then', async () => {
+    const record = jest.fn().mockResolvedValue(true);
+    const findReviewBranch = jest.fn().mockResolvedValue('centro');
+    const send = (sinceStart: string) =>
+      sendLifecycleMessages({
+        today: new Date(sinceStart),
+        occurredAt,
+        findReviewBranch,
+        findFirstRealPlans: () =>
+          Promise.resolve([
+            {
+              clientId: 'client-1',
+              accountId: 'account-1',
+              startsOn,
+              sentMilestones: [],
+            },
+          ]),
+        record,
+      });
+
+    await send('2026-10-08T00:00:00.000Z');
+    await send('2026-12-30T00:00:00.000Z');
+    expect(findReviewBranch).not.toHaveBeenCalled();
+
+    await send('2026-10-31T00:00:00.000Z');
+    expect(findReviewBranch).toHaveBeenCalledWith('client-1');
+    expect(record).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        milestone: 'day_30',
+        notification: expect.objectContaining({
+          type: 'google_review',
+          destination: { type: 'branch', id: 'centro' },
+        }) as unknown,
+      }),
+    );
+  });
+
   it('records each due milestone once with destination none', async () => {
     const record = jest.fn().mockResolvedValue(true);
 
@@ -13,6 +52,7 @@ describe('sendLifecycleMessages', () => {
       sendLifecycleMessages({
         today,
         occurredAt,
+        findReviewBranch: noBranch,
         findFirstRealPlans: jest.fn().mockResolvedValue([
           {
             clientId: 'client-1',
@@ -57,6 +97,7 @@ describe('sendLifecycleMessages', () => {
       sendLifecycleMessages({
         today,
         occurredAt,
+        findReviewBranch: noBranch,
         findFirstRealPlans: jest.fn().mockResolvedValue([
           {
             clientId: 'client-1',
@@ -78,6 +119,7 @@ describe('sendLifecycleMessages', () => {
       sendLifecycleMessages({
         today,
         occurredAt,
+        findReviewBranch: noBranch,
         findFirstRealPlans: jest.fn().mockResolvedValue([
           {
             clientId: 'client-1',
@@ -108,6 +150,7 @@ describe('sendLifecycleMessages', () => {
       sendLifecycleMessages({
         today,
         occurredAt,
+        findReviewBranch: noBranch,
         findFirstRealPlans: jest
           .fn()
           .mockResolvedValue([plan('broken'), plan('fine')]),

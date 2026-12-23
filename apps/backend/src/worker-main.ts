@@ -22,7 +22,7 @@ import { createClassReminderJob } from './booking/class-reminders/class-reminder
 import { createAttendanceReminderJob } from './booking/sessions/attendance-reminder-job';
 import { createPresaleStartedJob } from './booking/presale/presale-started-job';
 import { createFirst90DaysJob } from './booking/first-90-days/prisma-first-90-days';
-import { createSubscriptionReminderJob } from './notifications/subscription-reminder-job';
+import { createRenewalRemindersJob } from './booking/payments/renewal-reminders-job';
 import { createFounderMembershipJob } from './booking/payments/founder-membership-job';
 import { CleanupExpiredPendingAccounts } from './system-identity/registration/cleanup-expired-pending-accounts';
 import { PrismaClientRegistrationUnitOfWork } from './system-identity/registration/prisma-client-registration-unit-of-work';
@@ -112,7 +112,7 @@ async function bootstrap(): Promise<void> {
     imageUploadCleanup: {
       execute: () => cleanupAbandonedUploads({ ...uploadCleanupGateway, now }),
     },
-    subscriptionReminders: createSubscriptionReminderJob(
+    subscriptionReminders: createRenewalRemindersJob(
       prisma,
       now,
       recordNotification,

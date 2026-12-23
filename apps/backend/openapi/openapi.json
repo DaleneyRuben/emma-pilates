@@ -15402,6 +15402,10 @@
             "format": "date",
             "description": "The current Plan still has classes, so a Plan bought now starts after it ends: this is the day after its end, the default, and any day through 27 days later may be chosen (booking ADR-0013). Absent when she chooses from today."
           },
+          "classesRanOut": {
+            "type": "boolean",
+            "description": "True when the current paid Plan has no class left, base or extra, and no class booked, and she can renew it today: Inicio then offers the renewal instead of a booking (1.7.0). Absent otherwise, and for a single class."
+          },
           "queuedPlanStartsOn": {
             "type": "string",
             "format": "date",
@@ -15546,6 +15550,11 @@
             "type": "string",
             "nullable": true,
             "description": "Google Maps link behind «Cómo llegar»; https only."
+          },
+          "reviewUrl": {
+            "type": "string",
+            "nullable": true,
+            "description": "Google link behind «Dejar una reseña en Google»."
           },
           "whatsappNumbers": {
             "maxItems": 5,
@@ -16222,6 +16231,13 @@
             "example": "https://maps.app.goo.gl/mnNDYQfm1F5TAUGy7",
             "description": "https Google Maps link; omit to keep, empty or null clears."
           },
+          "reviewUrl": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 500,
+            "example": "https://g.page/r/CdEfGh123/review",
+            "description": "https link on a Google address; omit to keep, empty or null clears."
+          },
           "whatsappNumbers": {
             "maxItems": 5,
             "description": "Replaces the list in this order; omit to keep it.",
@@ -16250,6 +16266,10 @@
             "type": "string"
           },
           "mapsUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "reviewUrl": {
             "type": "string",
             "nullable": true
           },

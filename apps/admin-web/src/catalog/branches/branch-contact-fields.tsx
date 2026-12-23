@@ -52,6 +52,22 @@ export function BranchContactFields() {
           </FormItem>
         )}
       />
+      <FormField
+        control={form.control}
+        name="reviewUrl"
+        render={({ field }) => (
+          <FormItem>
+            <FormLabel>Link para dejar una reseña</FormLabel>
+            <FormControl>
+              <Input inputMode="url" {...field} />
+            </FormControl>
+            <FormDescription>
+              Opcional. Lo abre el botón del mensaje «Tu primer mes».
+            </FormDescription>
+            <FormMessage />
+          </FormItem>
+        )}
+      />
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-2 tipo-compacto-500 text-texto">WhatsApp</legend>
         {numbers.fields.length === 0 ? null : (

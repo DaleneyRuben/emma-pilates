@@ -15754,7 +15754,7 @@ F. **On the phone.** With the phone locked, the push shows the same title and te
 
 Nine more notices got shorter. On the locked screen the private ones keep their fixed words. The QR notice shows its reason there, and «Asistencia por revisar» the trainer's first name, as before.
 
-G. **First 90 days (Test 84).** «Tu primer mes» / «¿Qué te gustaría trabajar ahora? Cuéntalo en tu próxima clase.»; «Tres meses con nosotras» / «Gracias por acompañarnos. ¡Nos alegra tenerte aquí!» They go out by days since the plan started, so none says she came. Locked screen: «Emma Pilates» / «Tienes una notificación nueva.» The first of the four is M.
+G. **First 90 days (Test 84).** «Tu primer mes» / «¿Qué te gustaría trabajar ahora? Cuéntalo en tu próxima clase.»; «Tres meses con nosotras» / «Gracias por acompañarnos. ¡Nos alegra tenerte aquí!» They go out by days since the plan started, so none says she came. Locked screen: «Emma Pilates» / «Tienes una notificación nueva.» The first of the four is M. With a link for reviews saved, «Tu primer mes» is the one of Test 272.
 H. **Evaluation cancelled by the studio.** «Evaluación cancelada» / «El estudio canceló la del vie 27 nov, 10:00. Ya puedes reservar otra.» Locked screen: the private text, without the date.
 I. **Receipt rejected.** «Comprobante rechazado» / «Motivo: El monto no coincide. Sube uno nuevo para activar tu plan.» For an evaluation it ends «Sube uno nuevo para mantener tu cita.» or, when the place was lost, «Puedes reservar la evaluación de nuevo.»; for an observed payment, «Sube uno nuevo para regularizar tu pago.» Locked screen: no reason.
 J. **Staff.** The staff inbox row shows the message alone; the title is on the locked screen. Nutritionist: «Evaluación reprogramada» / «Valeria Quiroga: ahora es el mar 1 dic, 11:00. Antes era el vie 27 nov, 10:00.» Administrator: «Asistencia por revisar» / «Andrea marcó asistencia y recepción no: Reformer Pilates, mié 2 dic, 18:30.» Any role: «Tu QR de cobro tiene un problema» / «Sube uno nuevo para que puedan pagarte.», after the quoted reason when there is one.
@@ -15795,3 +15795,32 @@ E. **What a late cancel costs, before and after booking (client).** Open a class
    2. A guest reads «Si cancelas, pierdes tu clase de invitada».
    3. Change the cancellation window in the studio's rules: the row follows it.
    4. No row on a full class she has not booked, without a plan, or once the class has started.
+
+## Test 270: no classes left in the plan (idea 13, 2026-12-23)
+
+The server sends the notice and tells Inicio; the app adds the button, the line and the notice's icon. No migration, no native change. On a phone and a tablet of each platform.
+
+Prepare a Client on a plan of several classes, with days still ahead, whose last class was yesterday: no class left, extra ones included, and nothing booked.
+
+A. **The notice.** From 09:00 of the day after her last class, within the hour: «Ya no te quedan clases en tu plan» / «Renueva y elige cuándo empezar.», the same on the locked screen, without a sound. The inbox shows the hourglass and **Renovar mi plan**, which opens the plans. It comes once for each plan. The day of the last class is the day it started, or the day a late cancellation took it.
+B. **Inicio.** As soon as the last class starts: **Renovar mi plan** in place of **Reservar una clase**, and «No te quedan clases» on the plan's card, even in a week with classes attended. The button opens the plans, where the start day can be today.
+C. **Nobody else.** Neither the notice nor the button for: a class left (of the plan or extra), a class booked, a single class, a guest, a courtesy, an approved pause that has not ended, an observed payment, a receipt in review, an open purchase, or the next plan already bought. After a pause ends with nothing left, the notice goes out the next morning.
+D. **One of the two.** With the plan ending within 3 days on the same morning, only this notice arrives, not «Plan por vencer». If «Plan por vencer» went out first, this one does not.
+E. **The new plan is whole.** Renew from the app with a receipt, by QR at the desk and in cash, starting two days later. Once confirmed: the old plan ends the day before, the new one starts on the chosen day with all its classes and days, and a founder pays her price and stays a founder.
+F. **A class given back while the receipt waits (booking ADR-0023).** Renew from the app for two days later and leave the receipt in review. As the Administrator, add a class to her from her record, and book one for her on the new plan's first day. Confirm the receipt: it goes through; the old plan ends the day before, the new one starts on the chosen day with all its classes, and that booking is charged to the new plan without spending one of them. Cancel the booking in time: the new plan shows «Clases extra: 1». Do it again with the class unused: it shows as an extra one. Then void the renewal: the old plan has its days and its class back.
+G. **A class that comes back later.** With the renewal confirmed for two days later and a class of hers booked for tomorrow, cancel that class from the studio, or add one from her record. The old plan shows it and she can book with it until its last day. Within an hour of the new plan's first day the old one shows none and the new one «Clases extra: 1». Do it with a renewal in cash too. Void the renewal then: the class and the days are on the old plan again. A plan whose renewal waited behind it keeps its unused classes, as always.
+H. **The app on 1.6.0.** The notice shows with a bell and opens Mi plan; Inicio stays as before.
+
+Specs: `classes-ran-out.integration-spec.ts`, `renewal-after-last-class.integration-spec.ts`, `returned-class-passes-on.integration-spec.ts`, `class-left-behind-passes-on.integration-spec.ts`, `void-returns-moved-classes.integration-spec.ts`, `client-subscription-ran-out.spec.ts`, `classes-ran-out.spec.tsx`, `plan-card-copy.spec.ts`, `notification-actions.spec.ts`, `notification-topic.spec.ts`.
+
+## Test 272: the Google review at one month (idea 16, 2026-12-23)
+
+The server goes first: a web on an older server cannot save the new field. One new optional column on the branch, no native change. A in the web at desktop and phone width; B to D on a phone and a tablet of each platform.
+
+A. **The link (web).** Ajustes › Sucursales › a branch: **Link para dejar una reseña** stands under **Link de Google Maps**, with «Opcional. Lo abre el botón del mensaje «Tu primer mes».» Save the link of the studio's Google page (`https://g.page/r/…/review`) and open the branch again: it is there. An address that is not Google's, or without https, reads «Pega un link de Google que empiece con https://.» and saves nothing. Clear it and save: it is empty again.
+B. **The notice.** A Client marked as attended in classes of that branch, on day 30 of her first paid plan, from 09:00: «Tu primer mes» / «Si quieres, cuenta en Google cómo te fue.», the same on the locked screen, without a sound. The inbox shows a star and **Dejar una reseña en Google**, which opens the studio's page in Google. It comes once, and no other notice of the month comes with it.
+C. **Today's message stays** («¿Qué te gustaría trabajar ahora? Cuéntalo en tu próxima clase.», without a button) when her branch has no link or no class of hers is marked as attended. With several branches, hers is the one where she attended most classes, the latest if they tie; another branch's link is never used.
+D. **The link changes later.** Change it in the web and open the same notice again: the button opens the new one. Clear it: the notice stays, without the button.
+E. **The app on 1.6.0.** The notice shows its text with a bell and no button, and touching it only marks it read.
+
+Specs: `google-review.spec.ts`, `google-review.integration-spec.ts`, `google-review.spec.tsx`, `branch-contact.spec.ts`, `branch-contact.spec.tsx`, `notification-catalog.spec.ts`, `notification-topic.spec.ts`.

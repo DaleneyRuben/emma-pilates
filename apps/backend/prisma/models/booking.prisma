@@ -188,6 +188,8 @@ model Branch {
   address            String
   // «El estudio»: the Google Maps link behind «Cómo llegar» (https only).
   mapsUrl            String?                 @map("maps_url")
+  // Idea 16: the Google link behind «Dejar una reseña en Google» (https only).
+  reviewUrl          String?                 @map("review_url")
   createdAt          DateTime                @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt          DateTime                @updatedAt @map("updated_at") @db.Timestamptz(3)
   archivedAt         DateTime?               @map("archived_at") @db.Timestamptz(3)
