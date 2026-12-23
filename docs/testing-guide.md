@@ -1190,7 +1190,7 @@ with a key need an `idempotency-key` header with a fresh UUID.
 | Client | `GET /api/v1/evaluations?scope=upcoming` / `scope=past` | Booked Evaluations (past ones newest first, `cursor` pages); cancelled ones are not listed |
 | Client | `DELETE /api/v1/evaluations/{evaluationId}` | `204`; the slot and the month are free again and Gabriela is told |
 | Nutritionist | `GET /api/v1/nutritionist/evaluations` | Her upcoming booked Evaluations with the Client's name and `kind` `first` or `follow_up` |
-| Nutritionist | `DELETE /api/v1/nutritionist/evaluations/{evaluationId}` | `204` at any time before the start; the Client gets "El estudio canceló la del vie 27 nov, 10:00. Ya puedes reservar otra." and an `evaluation.cancelled_by_staff` audit row is written |
+| Administrator, Coordinator | `DELETE /api/v1/administrator/evaluations/{evaluationId}` | `204` at any time before the start (the Nutritionist gets a 403); the Client gets "El estudio canceló la del vie 27 nov, 10:00. Ya puedes reservar otra." and an `evaluation.cancelled_by_staff` audit row is written |
 | Nutritionist | `GET /api/v1/nutritionist/availability-blocks` | Current and scheduled blocks by weekday with `effectiveFrom`, `effectiveUntil`, `slotsPerWeek`, and `upcomingBookedCount` |
 | Nutritionist | 🔑 `POST /api/v1/nutritionist/availability-blocks` | `201` with the new block; its slots exist immediately |
 | Nutritionist | 🔑 `POST …/availability-blocks/{blockId}/replacement` | The ended block, its replacement from the chosen date, and how many unbooked slots were withdrawn and booked Evaluations kept |
@@ -8297,7 +8297,8 @@ friend is already refused by the one-Referral rule. The monthly limit never
 answers `409` on registration.
 
 The friend books a Session with exactly one place left: `409`
-`guest_pass_last_place`. A Client with a Plan takes that place as usual.
+`guest_pass_last_place`, however close the class is. A Client with a Plan
+takes that place as usual. The Waitlist follows the same rule (Test 268 L).
 Her second booking answers `409` `guest_pass_already_used`.
 
 If she cancels that free class in time, the pass is restored. She can book
@@ -15678,8 +15679,9 @@ Nine more notices got shorter. On the locked screen the private ones keep their 
 G. **First 90 days (Test 84).** «Tus primeras clases» / «Reserva cuando quieras y elige el horario que te quede mejor.»; «Tu primer mes» / «¿Qué te gustaría trabajar ahora? Cuéntalo en tu próxima clase.»; «Tres meses con nosotras» / «Gracias por acompañarnos. ¡Nos alegra tenerte aquí!» They go out by days since the plan started, so none says she came. Locked screen: «Emma Pilates» / «Tienes una notificación nueva.»
 H. **Evaluation cancelled by the studio.** «Evaluación cancelada» / «El estudio canceló la del vie 27 nov, 10:00. Ya puedes reservar otra.» Locked screen: the private text, without the date.
 I. **Receipt rejected.** «Comprobante rechazado» / «Motivo: El monto no coincide. Sube uno nuevo para activar tu plan.» For an evaluation it ends «Sube uno nuevo para mantener tu cita.» or, when the place was lost, «Puedes reservar la evaluación de nuevo.»; for an observed payment, «Sube uno nuevo para regularizar tu pago.» Locked screen: no reason.
-J. **Staff.** Nutritionist: «Evaluación reprogramada» / «Valeria Quiroga: ahora es el mar 1 dic, 11:00. Antes era el vie 27 nov, 10:00.» Administrator: «Asistencia por revisar» / «Andrea marcó asistencia y recepción no: Reformer Pilates, mié 2 dic, 18:30.» Any role: «Tu QR de cobro tiene un problema» / «Sube uno nuevo para que puedan pagarte.», after the quoted reason when there is one.
+J. **Staff.** The staff inbox row shows the message alone; the title is on the locked screen. Nutritionist: «Evaluación reprogramada» / «Valeria Quiroga: ahora es el mar 1 dic, 11:00. Antes era el vie 27 nov, 10:00.» Administrator: «Asistencia por revisar» / «Andrea marcó asistencia y recepción no: Reformer Pilates, mié 2 dic, 18:30.» Any role: «Tu QR de cobro tiene un problema» / «Sube uno nuevo para que puedan pagarte.», after the quoted reason when there is one.
 K. **Pause approved.** With bookings cancelled: «Tu plan ahora vence el 8 ene. Se canceló 1 reserva y la clase volvió a tu plan.» (or «Se cancelaron 2 reservas y las clases volvieron a tu plan.»); locked screen: only «Tu plan ahora vence el 8 ene.» With nothing cancelled: «Del 1 al 10 nov: tu plan ahora vence el 9 feb.», as before.
-L. **The narrowest phone.** Read every notice of A to K on the narrowest phone at hand, in the inbox and on the locked screen: whole in the inbox, no word broken, and the first words say what happened on the locked screen.
+L. **A guest on the waitlist.** Fill a class, then join its waitlist with a guest first and a Client with a Plan second. Free one place: the Client with a Plan gets it, and the guest stays first in the list with no notice. With only guests waiting, the place stays free for a direct booking. Free two places, or raise the capacity by two: the guest gets one and her pass shows as used. She cancels in time: the pass comes back, and she can book another class.
+M. **The narrowest phone.** Read every notice of A to K on the narrowest phone at hand, in the inbox and on the locked screen: whole in the inbox, no word broken, and the first words say what happened on the locked screen.
 
-Specs: `class-notices.spec.ts`, `class-notice-texts.integration-spec.ts`, `first-90-days-copy.spec.ts`, `evaluation-notifications.spec.ts`, `decide-freeze.spec.ts`, `receipt-rejection-message.spec.ts`, `dispatch-push.spec.ts`.
+Specs: `class-notices.spec.ts`, `class-notice-texts.integration-spec.ts`, `first-90-days-copy.spec.ts`, `evaluation-notifications.spec.ts`, `decide-freeze.spec.ts`, `receipt-rejection-message.spec.ts`, `dispatch-push.spec.ts`, `promote-waitlist.spec.ts`, `guest-waitlist-promotion.integration-spec.ts`, `health-pause-grant.integration-spec.ts`.
