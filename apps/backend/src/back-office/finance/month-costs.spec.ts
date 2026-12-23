@@ -1,373 +1,313 @@
-import { costInMonth, monthCosts, type MonthCostFacts } from './month-costs';
+import {
+  monthCosts,
+  payStartsNextMonth,
+  type MonthCostFacts,
+  type StaffDue,
+} from './month-costs';
 
 const day = (text: string) => new Date(`${text}T00:00:00.000Z`);
-const december = { from: day('2026-12-01'), until: day('2027-01-01') };
+const monthOf = (from: string, until: string) => ({
+  from: day(from),
+  until: day(until),
+});
+const january = monthOf('2027-01-01', '2027-02-01');
+const february = monthOf('2027-02-01', '2027-03-01');
 
 const facts = (rest: Partial<MonthCostFacts> = {}): MonthCostFacts => ({
-  month: december,
+  month: january,
+  today: day('2027-01-10'),
   expenses: [],
   repeated: [],
-  monthlySalaries: [],
-  trainers: {
-    classes: 143,
-    classCentavos: 6_500,
-    days: [],
-    payees: [],
-    drafts: null,
-  },
-  consultations: [],
+  dues: [],
   payments: [],
-  paidPeriods: [],
   ...rest,
 });
-
-const rent = { amountCentavos: 850_000 };
-const whole = (staffMemberId: string) => ({
+// A month's salary, paid from the first of the next one.
+const salary = (
+  staffMemberId: string,
+  begins: string,
+  dueOn: string,
+  amountCentavos = 400_000,
+): StaffDue => ({
   staffMemberId,
-  from: december.from,
-  until: december.until,
-  evaluationId: null,
-});
-const loose = (staffMemberId: string, amountCentavos: number) => ({
-  staffMemberId,
+  kind: 'salaries',
+  begins: day(begins),
+  dueOn: day(dueOn),
   amountCentavos,
-  fromStatement: false,
+  classes: 0,
+  estimated: false,
 });
-const byStatement = (staffMemberId: string, amountCentavos: number) => ({
+const classes = (
+  staffMemberId: string,
+  begins: string,
+  dueOn: string,
+  rest: Partial<StaffDue> = {},
+): StaffDue => ({
+  ...salary(staffMemberId, begins, dueOn, 900_000),
+  kind: 'trainers',
+  classes: 100,
+  ...rest,
+});
+const rent = { amountCentavos: 800_000 };
+const paid = (staffMemberId: string, paidOn: string, amount: number) => ({
   staffMemberId,
-  amountCentavos,
-  fromStatement: true,
+  paidOn: day(paidOn),
+  amountCentavos: amount,
+  loose: false,
 });
+const loose = (staffMemberId: string, paidOn: string, amount: number) => ({
+  ...paid(staffMemberId, paidOn, amount),
+  loose: true,
+});
+const december = [
+  salary('carolina', '2026-12-01', '2027-01-08'),
+  classes('emma', '2026-12-01', '2027-01-01'),
+];
+const ofJanuary = [
+  salary('carolina', '2027-01-01', '2027-02-08'),
+  classes('emma', '2027-01-01', '2027-02-01'),
+];
 
 describe('the expenses of a month', () => {
-  it('counts the ones registered and the repeated ones still to pay', () => {
-    const result = monthCosts(
-      facts({
-        expenses: [{ amountCentavos: 900_000 }, { amountCentavos: 100_000 }],
-        repeated: [rent],
-      }),
-    );
-    expect(result.registered.expensesCentavos).toBe(1_000_000);
-    expect(result.expected.repeatedExpensesCentavos).toBe(850_000);
-  });
-});
-
-describe('the configured salaries of a month', () => {
-  const reception = { staffMemberId: 'camila', amountCentavos: 340_000 };
-  const costs = (rest: Partial<MonthCostFacts>) => {
-    const { registered, expected } = monthCosts(
-      facts({ monthlySalaries: [reception], ...rest }),
-    );
-    return [registered.salariesCentavos, expected.salariesCentavos];
-  };
-
-  it('expects one not paid yet', () => {
-    expect(costs({})).toEqual([0, 340_000]);
-  });
-
-  it('expects the rest of one paid in parts, and nothing past its amount', () => {
-    expect(costs({ payments: [loose('camila', 100_000)] })).toEqual([
-      100_000, 240_000,
-    ]);
-    expect(
-      costs({
-        payments: [loose('camila', 100_000), loose('camila', 260_000)],
-      }),
-    ).toEqual([360_000, 0]);
-  });
-
-  it('counts only what was paid once its statement is approved', () => {
-    expect(
-      costs({
-        payments: [byStatement('camila', 300_000)],
-        paidPeriods: [whole('camila')],
-      }),
-    ).toEqual([300_000, 0]);
-  });
-
-  it('expects only the days another kind of pay does not cover', () => {
-    // A Trainer until the 6th, on the salary since.
-    expect(
-      costs({
-        paidPeriods: [
-          {
-            ...whole('camila'),
-            from: day('2026-11-30'),
-            until: day('2026-12-07'),
-          },
-        ],
-      }),
-    ).toEqual([0, Math.round((340_000 * 25) / 31)]);
-    expect(
-      costs({
-        paidPeriods: [
-          {
-            staffMemberId: 'camila',
-            from: day('2026-12-03'),
-            until: day('2026-12-04'),
-            evaluationId: 'one',
-          },
-        ],
-      }),
-    ).toEqual([0, 340_000]);
-  });
-
-  it('does not take another person’s payment for hers', () => {
-    expect(costs({ payments: [loose('carolina', 350_000)] })).toEqual([
-      350_000, 340_000,
-    ]);
-  });
-});
-
-describe('the Trainers of a month', () => {
-  const daysOf = (
-    shares: (date: number) => { staffMemberId: string; share: number }[],
-  ) =>
-    Array.from({ length: 31 }, (_, index) => ({
-      day: new Date(Date.UTC(2026, 11, index + 1)),
-      shares: shares(index + 1),
-    }));
-  const trainers: MonthCostFacts['trainers'] = {
-    classes: 143,
-    classCentavos: 6_500,
-    days: daysOf(() => [
-      { staffMemberId: 'emma', share: 20 / 33 },
-      { staffMemberId: 'vale', share: 13 / 33 },
-    ]),
-    payees: ['emma', 'vale', 'sofia'],
-    drafts: null,
-  };
-  const expected = (rest: Partial<MonthCostFacts>) =>
-    monthCosts(facts({ trainers, ...rest })).expected.trainersCentavos;
-
-  it('expects the planned classes at the base rate', () => {
-    expect(expected({})).toBe(929_500);
-  });
-
-  it('expects only the others once one is paid for the month', () => {
-    expect(
-      expected({
-        payments: [byStatement('emma', 600_000)],
-        paidPeriods: [whole('emma')],
-      }),
-    ).toBe(Math.round((929_500 * 13) / 33));
-  });
-
-  it('expects the days her paid periods leave open', () => {
-    // 1 to 15 of 31 days paid.
-    expect(
-      expected({
-        paidPeriods: [{ ...whole('emma'), until: day('2026-12-16') }],
-      }),
-    ).toBe(Math.round((929_500 * 13) / 33 + (929_500 * 20 * 16) / (33 * 31)));
-  });
-
-  it('takes a week that began the month before only for its days here', () => {
-    expect(
-      expected({
-        paidPeriods: [
-          {
-            ...whole('emma'),
-            from: day('2026-11-30'),
-            until: day('2026-12-07'),
-          },
-        ],
-      }),
-    ).toBe(Math.round((929_500 * 13) / 33 + (929_500 * 20 * 25) / (33 * 31)));
-  });
-
-  it('takes a payment without a statement off what is expected of her', () => {
-    expect(expected({ payments: [loose('vale', 100_000)] })).toBe(829_500);
-  });
-
-  it('counts the plan’s classes once while nothing is published', () => {
-    const none = { ...trainers, days: [] };
-    expect(expected({ trainers: none })).toBe(929_500);
-    expect(
-      expected({ trainers: none, payments: [loose('emma', 100_000)] }),
-    ).toBe(829_500);
-    // Someone who is not a Trainer takes nothing off.
-    expect(
-      expected({ trainers: none, payments: [loose('camila', 100_000)] }),
-    ).toBe(929_500);
-  });
-
-  it('counts a month once when one replaces another in the middle', () => {
-    const replaced = {
-      ...trainers,
-      days: daysOf((date) => [
-        { staffMemberId: date <= 15 ? 'emma' : 'vale', share: 1 },
-      ]),
+  it('counts the ones registered and the repeated ones still to pay, also once it is over', () => {
+    const month = {
+      expenses: [{ amountCentavos: 900_000 }, { amountCentavos: 100_000 }],
+      repeated: [rent],
     };
-    const result = monthCosts(
-      facts({
-        trainers: replaced,
-        payments: [byStatement('emma', 450_000)],
-        paidPeriods: [{ ...whole('emma'), until: day('2026-12-16') }],
-      }),
-    );
-    expect(result.registered.salariesCentavos).toBe(450_000);
-    expect(result.expected.trainersCentavos).toBe(
-      Math.round((929_500 * 16) / 31),
-    );
-  });
-
-  it('takes a substitute’s pay off the others’, who gave fewer classes', () => {
-    expect(expected({ payments: [byStatement('sofia', 13_000)] })).toBe(
-      916_500,
-    );
-  });
-
-  it('takes nothing off for the settlement of one who already left', () => {
-    expect(expected({ payments: [loose('sofia', 300_000)] })).toBe(929_500);
-  });
-
-  it('takes a payment without a statement off only once after a change of role', () => {
-    const { expected: owed } = monthCosts(
-      facts({
-        trainers,
-        monthlySalaries: [{ staffMemberId: 'vale', amountCentavos: 340_000 }],
-        payments: [loose('vale', 100_000)],
-      }),
-    );
-    expect(owed.salariesCentavos + owed.trainersCentavos).toBe(
-      340_000 + 929_500 - 100_000,
-    );
-  });
-
-  it('expects only the drafted statements once the month is over', () => {
-    const over = { ...trainers, drafts: [] };
-    expect(expected({ trainers: over })).toBe(0);
-    expect(
-      expected({
-        trainers: {
-          ...over,
-          drafts: [{ staffMemberId: 'vale', amountCentavos: 80_000 }],
-        },
-        payments: [loose('vale', 30_000)],
-      }),
-    ).toBe(50_000);
+    for (const today of ['2027-01-10', '2027-02-10']) {
+      const result = monthCosts(facts({ ...month, today: day(today) }));
+      expect(result.registered.expensesCentavos).toBe(1_000_000);
+      expect(result.expected.repeatedExpensesCentavos).toBe(800_000);
+    }
   });
 });
 
-describe('the Nutritionist of a month', () => {
-  const consultation = (evaluationId: string, date: string) => ({
-    evaluationId,
-    staffMemberId: 'gabriela',
-    day: day(date),
-    costCentavos: 5_000,
+// The owner, 2026-12-23: the pay of the staff counts in the month it is paid.
+describe('the pay of the staff', () => {
+  it('is expected in the month it can be paid, not in the one worked', () => {
+    const { expected, totalCentavos } = monthCosts(
+      facts({ repeated: [rent], dues: [...december, ...ofJanuary] }),
+    );
+    expect(expected.salariesCentavos).toBe(400_000);
+    expect(expected.trainersCentavos).toBe(900_000);
+    expect(totalCentavos).toBe(2_100_000);
   });
-  const consultations = [
-    consultation('one', '2026-12-03'),
-    consultation('two', '2026-12-10'),
+
+  it('is only the rent in an opening month, and the pay comes the next', () => {
+    const opening = [
+      ofJanuary[0],
+      { ...ofJanuary[1], amountCentavos: 406_452 },
+    ];
+    expect(
+      monthCosts(facts({ repeated: [rent], dues: opening })).totalCentavos,
+    ).toBe(800_000);
+    expect(
+      monthCosts(
+        facts({
+          month: february,
+          today: day('2027-02-01'),
+          repeated: [rent],
+          dues: opening,
+        }),
+      ).totalCentavos,
+    ).toBe(1_606_452);
+  });
+
+  it('is counted once when it is paid, whatever period it covers', () => {
+    const result = monthCosts(
+      facts({
+        repeated: [rent],
+        // Neither is owed any more.
+        dues: [],
+        payments: [
+          paid('carolina', '2027-01-08', 410_000),
+          paid('emma', '2027-01-02', 900_000),
+          paid('emma', '2027-02-02', 900_000),
+          paid('emma', '2026-12-31', 900_000),
+        ],
+      }),
+    );
+    expect(result.registered.salariesCentavos).toBe(1_310_000);
+    expect(result.totalCentavos).toBe(2_110_000);
+  });
+
+  it('unpaid after its month is expected in the current one only', () => {
+    const late = { repeated: [rent], dues: [...december, ...ofJanuary] };
+    const today = day('2027-02-10');
+    expect(monthCosts(facts({ ...late, today })).totalCentavos).toBe(800_000);
+    const now = monthCosts(facts({ ...late, today, month: february }));
+    expect(now.totalCentavos).toBe(800_000 + 1_300_000 + 1_300_000);
+    expect(now.unpaidSalaryMonths).toEqual([
+      day('2026-12-01'),
+      day('2027-01-01'),
+    ]);
+  });
+});
+
+describe('a payment made by hand', () => {
+  const both = [
+    salary('carolina', '2027-01-01', '2027-02-08'),
+    salary('carolina', '2026-12-01', '2027-01-08'),
   ];
-  const costs = (rest: Partial<MonthCostFacts>) => {
-    const { registered, expected } = monthCosts(
-      facts({ consultations, ...rest }),
+  const inFebruary = (rest: Partial<MonthCostFacts>) =>
+    monthCosts(facts({ month: february, today: day('2027-02-10'), ...rest }))
+      .expected.salariesCentavos;
+
+  it('before the month ends pays that month, so the next expects nothing', () => {
+    const early = {
+      dues: [both[0]],
+      payments: [loose('carolina', '2027-01-25', 400_000)],
+    };
+    expect(monthCosts(facts(early)).totalCentavos).toBe(400_000);
+    expect(inFebruary(early)).toBe(0);
+  });
+
+  it('pays the oldest one first, in parts, and passes on what is left', () => {
+    const payments = [loose('carolina', '2027-01-25', 100_000)];
+    expect(
+      monthCosts(facts({ dues: both, payments })).expected.salariesCentavos,
+    ).toBe(300_000);
+    expect(
+      inFebruary({
+        dues: both,
+        payments: [...payments, loose('carolina', '2027-02-03', 350_000)],
+      }),
+    ).toBe(350_000);
+  });
+
+  it('never pays a period that had not begun, nor someone else’s', () => {
+    expect(
+      inFebruary({
+        dues: [both[0]],
+        payments: [
+          loose('carolina', '2026-12-31', 400_000),
+          loose('camila', '2027-01-25', 400_000),
+        ],
+      }),
+    ).toBe(400_000);
+  });
+
+  it('counts once for someone owed two kinds of pay', () => {
+    const { expected } = monthCosts(
+      facts({
+        dues: [
+          salary('vale', '2026-12-16', '2027-01-01'),
+          classes('vale', '2026-12-01', '2026-12-16'),
+        ],
+        payments: [loose('vale', '2027-01-02', 1_000_000)],
+      }),
     );
-    return [registered.salariesCentavos, expected.nutritionistCentavos];
-  };
-
-  it('expects each consultation until it is paid, never both', () => {
-    expect(costs({})).toEqual([0, 10_000]);
-    expect(
-      costs({
-        payments: [byStatement('gabriela', 6_000)],
-        paidPeriods: [
-          {
-            staffMemberId: 'gabriela',
-            from: day('2026-12-03'),
-            until: day('2026-12-04'),
-            evaluationId: 'one',
-          },
-        ],
-      }),
-    ).toEqual([6_000, 5_000]);
-  });
-
-  it('takes a month paid whole for all of them', () => {
-    expect(
-      costs({
-        payments: [byStatement('gabriela', 10_000)],
-        paidPeriods: [whole('gabriela')],
-      }),
-    ).toEqual([10_000, 0]);
-  });
-
-  it('takes one consultation’s payment only for that one, even the same day', () => {
-    expect(
-      costs({
-        consultations: [
-          consultation('one', '2026-12-03'),
-          consultation('two', '2026-12-03'),
-        ],
-        paidPeriods: [
-          {
-            staffMemberId: 'gabriela',
-            from: day('2026-12-03'),
-            until: day('2026-12-04'),
-            evaluationId: 'one',
-          },
-        ],
-      }),
-    ).toEqual([0, 5_000]);
+    expect(expected.trainersCentavos).toBe(0);
+    expect(expected.salariesCentavos).toBe(300_000);
   });
 });
 
-describe('the costs of a month together', () => {
-  it('adds what is registered to what is expected', () => {
+describe('the classes and consultations still to pay', () => {
+  it('names the month of the classes when every period is over', () => {
+    const result = monthCosts(facts({ dues: december }));
+    expect(result.unpaidClasses).toEqual({
+      count: 100,
+      estimated: false,
+      month: day('2026-12-01'),
+    });
+    expect(result.unpaidSalaryMonths).toEqual([day('2026-12-01')]);
+  });
+
+  it('is an estimate, without a month, while a week is not over', () => {
     const result = monthCosts(
       facts({
-        repeated: [rent],
-        expenses: [{ amountCentavos: 50_000 }],
-        monthlySalaries: [{ staffMemberId: 'camila', amountCentavos: 340_000 }],
-        payments: [loose('camila', 40_000)],
+        dues: [
+          december[1],
+          classes('vale', '2027-01-25', '2027-01-30', {
+            classes: 12,
+            estimated: true,
+          }),
+        ],
       }),
     );
-    expect(result.totalCentavos).toBe(
-      50_000 + 40_000 + 850_000 + 300_000 + 929_500,
-    );
+    expect(result.unpaidClasses).toEqual({
+      count: 112,
+      estimated: true,
+      month: null,
+    });
   });
 
-  it('knows no costs for a month with no data: planned classes are no goal', () => {
-    expect(monthCosts(facts()).known).toBe(false);
-    expect(monthCosts(facts({ repeated: [rent] })).known).toBe(true);
-    expect(monthCosts(facts({ payments: [loose('emma', 1)] })).known).toBe(
-      true,
+  it('names no month when they are of two', () => {
+    const result = monthCosts(
+      facts({
+        dues: [december[1], classes('vale', '2027-01-04', '2027-01-11')],
+      }),
     );
+    expect(result.unpaidClasses).toMatchObject({ count: 200, month: null });
+  });
+
+  it('counts each consultation, on its day', () => {
+    const consultation = (on: string): StaffDue => ({
+      ...salary('gabriela', on, on, 5_000),
+      kind: 'nutritionist',
+    });
+    const result = monthCosts(
+      facts({
+        dues: [consultation('2027-01-05'), consultation('2027-01-20')],
+      }),
+    );
+    expect(result.expected.nutritionistCentavos).toBe(10_000);
+    expect(result.unpaidConsultations).toBe(2);
   });
 });
 
-describe('what a Salary Payment costs a month', () => {
-  const january = { from: day('2027-01-01'), until: day('2027-02-01') };
+describe('a month without costs of its own', () => {
+  it('is not known by an estimate of classes alone', () => {
+    const known = (rest: Partial<MonthCostFacts>) =>
+      monthCosts(facts(rest)).known;
+    expect(known({})).toBe(false);
+    expect(
+      known({
+        dues: [
+          classes('vale', '2027-01-25', '2027-01-30', { estimated: true }),
+        ],
+      }),
+    ).toBe(false);
+    expect(
+      known({
+        dues: [
+          {
+            ...salary('gabriela', '2027-01-05', '2027-01-05', 5_000),
+            kind: 'nutritionist',
+          },
+        ],
+      }),
+    ).toBe(false);
+    expect(known({ repeated: [rent] })).toBe(true);
+    expect(known({ dues: december })).toBe(true);
+    expect(known({ payments: [paid('emma', '2027-01-02', 1)] })).toBe(true);
+  });
+});
 
-  it('is all of it in the month its statement covers, though paid the next', () => {
-    const payment = {
-      amountCentavos: 340_000,
-      paidOn: day('2027-01-02'),
-      covers: december,
-    };
-    expect(costInMonth(payment, december)).toBe(340_000);
-    expect(costInMonth(payment, january)).toBe(0);
+describe('the opening month', () => {
+  const opening = (rest: Partial<Parameters<typeof payStartsNextMonth>[0]>) =>
+    payStartsNextMonth({
+      month: january,
+      today: day('2027-01-20'),
+      dues: ofJanuary,
+      paidBegins: [],
+      ...rest,
+    });
+
+  it('pays its first salaries the month after', () => {
+    expect(opening({})).toBe(true);
+    // A week of its own, already paid, changes nothing.
+    expect(opening({ paidBegins: [day('2027-01-18')] })).toBe(true);
   });
 
-  it('is split by days between the two months a week covers, to the centavo', () => {
-    const payment = {
-      amountCentavos: 100_000,
-      paidOn: day('2027-01-04'),
-      covers: { from: day('2026-12-28'), until: day('2027-01-04') },
-    };
-    expect(costInMonth(payment, december)).toBe(57_143);
-    expect(costInMonth(payment, january)).toBe(42_857);
+  it('is not one with pay from before, owed or paid', () => {
+    expect(opening({ dues: [...december, ...ofJanuary] })).toBe(false);
+    expect(opening({ paidBegins: [day('2026-12-01')] })).toBe(false);
+    expect(opening({ paidBegins: [null] })).toBe(false);
   });
 
-  it('is in the month it was paid without a statement', () => {
-    const payment = {
-      amountCentavos: 100_000,
-      paidOn: day('2026-12-31'),
-      covers: null,
-    };
-    expect(costInMonth(payment, december)).toBe(100_000);
-    expect(costInMonth(payment, january)).toBe(0);
+  it('says nothing once it is over, nor with no staff to pay', () => {
+    expect(opening({ today: day('2027-02-01') })).toBe(false);
+    expect(opening({ dues: [] })).toBe(false);
   });
 });

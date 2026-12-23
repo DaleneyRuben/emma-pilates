@@ -3,6 +3,10 @@ import { createPrismaExpenses } from '../../src/back-office/expenses/prisma-expe
 import { createPrismaVoidExpense } from '../../src/back-office/expenses/prisma-void-expense';
 import { readMonthCosts } from '../../src/back-office/finance/month-cost-facts';
 import { deterministicId } from '../../src/development-fixtures/deterministic-id';
+import { coordinatorMonthFacts } from '../../src/back-office/payroll/coordinator-pay-facts';
+import { createPrismaPayStatements } from '../../src/back-office/payroll/prisma-pay-statements';
+import { salariedMonthFacts } from '../../src/back-office/payroll/salaried-pay-facts';
+import { trainerMonthFacts } from '../../src/back-office/payroll/trainer-pay-facts';
 import {
   branchIdOf,
   startEvaluationTestWorld,
@@ -12,6 +16,7 @@ import {
 const civil = (text: string) => new Date(`${text}T00:00:00.000Z`);
 const february = { from: civil('2027-02-01'), until: civil('2027-03-01') };
 const march = { from: civil('2027-03-01'), until: civil('2027-04-01') };
+const april = { from: civil('2027-04-01'), until: civil('2027-05-01') };
 const now = new Date('2027-03-10T15:00:00.000Z');
 
 const camila = deterministicId('staff-member:camila');
@@ -23,7 +28,8 @@ const coordinatorCentavos = 350_000;
 const assistantCentavos = 280_000;
 
 // The month's costs read from PostgreSQL: what is registered, and what is
-// expected until it is paid (owner, 2026-12-23).
+// expected until it is paid. The pay of the staff counts in the month it is
+// paid (owner, 2026-12-23).
 describe('the costs of a month (PostgreSQL)', () => {
   let world: EvaluationTestWorld;
   const administrator = () => world.principalOf('paola.mendoza@example.com');
@@ -73,16 +79,51 @@ describe('the costs of a month (PostgreSQL)', () => {
     return payment.id;
   };
 
-  it('starts with the configured salaries expected and nothing registered', async () => {
+  // A statement still to pay, as the worker drafts it.
+  const draft = (input: {
+    staffMemberId: string;
+    from: string;
+    until: string;
+    totalCentavos: number;
+  }) =>
+    world.prisma.payStatement.create({
+      data: {
+        staffMemberId: input.staffMemberId,
+        month: civil(`${input.from.slice(0, 7)}-01`),
+        periodStart: civil(input.from),
+        periodEnd: civil(input.until),
+        state: 'DRAFT',
+        totalCentavos: input.totalCentavos,
+        lines: {
+          create: [
+            {
+              kind: 'CLASS',
+              detail: 'Mat · 2 alumnas',
+              amountCentavos: input.totalCentavos,
+              position: 0,
+              createdAt: now,
+            },
+          ],
+        },
+      },
+      select: { id: true },
+    });
+
+  it('expects the salaries of the month before, and this month’s in the next', async () => {
     const result = await costs(february);
     expect(result.known).toBe(true);
     expect(result.expected.salariesCentavos).toBe(
       coordinatorCentavos + assistantCentavos,
     );
+    expect(result.unpaidSalaryMonths).toEqual([civil('2027-01-01')]);
+    expect(result.payStartsNextMonth).toBe(false);
     expect(result.registered).toEqual({
       expensesCentavos: 0,
       salariesCentavos: 0,
     });
+    // February's own are the next month's.
+    const next = await costs(march, civil('2027-03-01'));
+    expect(next.unpaidSalaryMonths).toEqual([civil('2027-02-01')]);
   });
 
   it('counts an expense in the month of its date, until it is voided', async () => {
@@ -112,164 +153,185 @@ describe('the costs of a month (PostgreSQL)', () => {
     expect((await costs(february)).registered.expensesCentavos).toBe(0);
   });
 
-  it('expects a configured salary, then counts its payment in the month it covers', async () => {
-    await world.prisma.staffSalary.create({
-      data: {
-        staffMemberId: camila,
-        kind: 'MONTHLY',
-        amountCentavos: 340_000,
-        effectiveFrom: february.from,
-      },
-    });
-    const before = await costs(february);
-    expect(before.expected.salariesCentavos).toBe(
-      coordinatorCentavos + 340_000,
-    );
-    expect(before.known).toBe(true);
-
+  it('counts a salary once, in the month it is paid', async () => {
     await pay({
       staffMemberId: camila,
-      amountCentavos: 330_000,
+      amountCentavos: 270_000,
       paidOn: '2027-03-02',
       statement: { from: '2027-02-01', until: '2027-03-01' },
     });
-    const paid = await costs(february);
-    expect(paid.registered.salariesCentavos).toBe(330_000);
+    const today = civil('2027-03-10');
+    const covered = await costs(february, today);
+    expect(covered.registered.salariesCentavos).toBe(0);
+    // A month that is over expects no pay: what is late is the current one's.
+    expect(covered.expected.salariesCentavos).toBe(0);
+    const paid = await costs(march, today);
+    expect(paid.registered.salariesCentavos).toBe(270_000);
+    // Hers is paid and the Coordinator's is not: both are February's.
+    expect(paid.salaryMonths).toEqual([february.from]);
     expect(paid.expected.salariesCentavos).toBe(coordinatorCentavos);
-    // March still expects its own, and February's pay is not in it.
-    const next = await costs(march);
-    expect(next.registered.salariesCentavos).toBe(0);
-    expect(next.expected.salariesCentavos).toBe(coordinatorCentavos + 340_000);
   });
 
-  it('takes a part paid without a statement off what is expected', async () => {
-    await pay({
-      staffMemberId: camila,
-      amountCentavos: 100_000,
-      paidOn: '2027-03-05',
+  it('takes one paid by hand before its month ends for that month', async () => {
+    // The worker drafted February's, which stays unpaid.
+    await draft({
+      staffMemberId: carolina,
+      from: '2027-02-01',
+      until: '2027-03-01',
+      totalCentavos: coordinatorCentavos,
     });
-    const result = await costs(march);
-    expect(result.registered.salariesCentavos).toBe(100_000);
-    expect(result.expected.salariesCentavos).toBe(
-      coordinatorCentavos + 240_000,
-    );
+    await pay({
+      staffMemberId: carolina,
+      amountCentavos: coordinatorCentavos,
+      paidOn: '2027-03-25',
+    });
+    // February's, the oldest one she is owed, is the one it pays.
+    const marchPaid = await costs(march, civil('2027-03-26'));
+    // One made by hand does not say which month it is.
+    expect(marchPaid.salaryMonths).toEqual([]);
+    expect(marchPaid.expected.salariesCentavos).toBe(0);
+    expect((await costs(april, civil('2027-04-02'))).expected).toMatchObject({
+      salariesCentavos: coordinatorCentavos + assistantCentavos,
+    });
+    await pay({
+      staffMemberId: carolina,
+      amountCentavos: coordinatorCentavos,
+      paidOn: '2027-03-28',
+    });
+    expect((await costs(april, civil('2027-04-02'))).expected).toMatchObject({
+      salariesCentavos: assistantCentavos,
+    });
   });
 
-  it('expects the published week’s Trainers until their pay, and the plan’s 33 with none', async () => {
-    const schedule = await world.prisma.sessionSchedule.findMany({
-      where: {
-        effectiveFrom: { lt: february.until },
-        OR: [
-          { effectiveUntil: null },
-          { effectiveUntil: { gte: february.until } },
-        ],
-      },
-      select: { trainerStaffMemberId: true },
-    });
-    const hers = schedule.filter(
-      (weekly) => weekly.trainerStaffMemberId === emma,
-    ).length;
-    expect(hers).toBeGreaterThan(0);
-    const planned = Math.round(schedule.length * 4.33) * 6_500;
-    expect((await costs(february)).expected.trainersCentavos).toBe(planned);
-
-    await pay({
+  it('expects a Trainer’s closed month where it is paid, with its classes', async () => {
+    const today = civil('2027-04-02');
+    const before = await costs(april, today);
+    await draft({
       staffMemberId: emma,
-      amountCentavos: 120_000,
-      paidOn: '2027-03-01',
-      statement: { from: '2027-02-01', until: '2027-03-01' },
+      from: '2027-03-01',
+      until: '2027-04-01',
+      totalCentavos: 65_000,
     });
-    const paid = await costs(february);
-    expect(paid.registered.salariesCentavos).toBe(330_000 + 120_000);
-    expect(paid.expected.trainersCentavos).toBe(
-      Math.round((planned * (schedule.length - hers)) / schedule.length),
-    );
-
-    await world.prisma.$executeRaw`UPDATE booking.session_schedules
-      SET paused_from = effective_from, paused_until = NULL`;
-    expect((await costs(march)).expected.trainersCentavos).toBe(929_500);
+    const owed = await costs(april, today);
+    expect(
+      owed.expected.trainersCentavos - before.expected.trainersCentavos,
+    ).toBe(65_000);
+    expect(owed.unpaidClasses.month).toEqual(march.from);
+    expect((await costs(march, today)).expected.trainersCentavos).toBe(0);
   });
 
-  // April to June, away from the months above.
-  const april = { from: civil('2027-04-01'), until: civil('2027-05-01') };
-  const may = { from: civil('2027-05-01'), until: civil('2027-06-01') };
+  it('keeps what is late in the current month until it is paid', async () => {
+    const may = { from: civil('2027-05-01'), until: civil('2027-06-01') };
+    const today = civil('2027-05-03');
+    expect((await costs(april, today)).expected.trainersCentavos).toBe(0);
+    const late = await costs(may, today);
+    expect(late.expected.trainersCentavos).toBeGreaterThanOrEqual(65_000);
+  });
 
-  it('splits a week’s pay between the two months it covers', async () => {
+  it('does not split a week between two months', async () => {
+    const today = civil('2027-05-05');
+    const may = { from: civil('2027-05-01'), until: civil('2027-06-01') };
     await pay({
       staffMemberId: emma,
       amountCentavos: 70_000,
       paidOn: '2027-05-04',
       statement: { from: '2027-04-26', until: '2027-05-03' },
     });
-    expect((await costs(april)).registered.salariesCentavos).toBe(50_000);
-    expect((await costs(may)).registered.salariesCentavos).toBe(20_000);
-  });
-
-  it('expects only the drafted pay once the month is over', async () => {
-    expect((await costs(april)).expected.trainersCentavos).toBe(
-      929_500 - 50_000,
-    );
-    const over = () => costs(april, civil('2027-05-01'));
-    expect((await over()).expected.trainersCentavos).toBe(0);
-    await world.prisma.payStatement.create({
-      data: {
-        staffMemberId: emma,
-        month: april.from,
-        periodStart: civil('2027-04-19'),
-        periodEnd: civil('2027-04-26'),
-        state: 'DRAFT',
-        totalCentavos: 65_000,
-      },
-    });
-    expect((await over()).expected.trainersCentavos).toBe(65_000);
+    expect((await costs(april, today)).registered.salariesCentavos).toBe(0);
+    expect((await costs(may, today)).registered.salariesCentavos).toBe(70_000);
   });
 
   it('expects a salary again when its payment is corrected to another person', async () => {
+    const today = civil('2027-07-10');
+    const july = { from: civil('2027-07-01'), until: civil('2027-08-01') };
     const paymentId = await pay({
       staffMemberId: camila,
-      amountCentavos: 340_000,
-      paidOn: '2027-05-02',
-      statement: { from: '2027-04-01', until: '2027-05-01' },
+      amountCentavos: assistantCentavos,
+      paidOn: '2027-07-02',
+      statement: { from: '2027-06-01', until: '2027-07-01' },
     });
-    expect((await costs(april)).expected.salariesCentavos).toBe(
-      coordinatorCentavos,
-    );
+    const paid = await costs(july, today);
+    expect(paid.expected.salariesCentavos).toBe(coordinatorCentavos);
     await world.prisma.salaryPayment.update({
       where: { id: paymentId },
       data: { staffMemberId: carolina },
     });
-    const corrected = await costs(april);
-    expect(corrected.registered.salariesCentavos).toBe(50_000 + 340_000);
+    const corrected = await costs(july, today);
+    expect(corrected.registered.salariesCentavos).toBe(assistantCentavos);
     expect(corrected.expected.salariesCentavos).toBe(
-      340_000 + (coordinatorCentavos - 340_000),
+      assistantCentavos + (coordinatorCentavos - assistantCentavos),
     );
   });
 
-  it('expects a Trainer’s closed month again when her payment is corrected to another', async () => {
-    const june = { from: civil('2027-06-01'), until: civil('2027-07-01') };
-    const paymentId = await pay({
-      staffMemberId: emma,
-      amountCentavos: 450_000,
-      paidOn: '2027-07-02',
-      statement: { from: '2027-06-01', until: '2027-07-01' },
-    });
-    const over = () => costs(june, civil('2027-07-05'));
-    expect((await over()).expected.trainersCentavos).toBe(0);
-    await world.prisma.salaryPayment.update({
-      where: { id: paymentId },
-      data: { staffMemberId: camila },
-    });
-    expect((await over()).expected.trainersCentavos).toBe(450_000);
-  });
-
   it('expects nothing of a Coordinator who left', async () => {
-    const before = await costs(may);
+    const september = { from: civil('2027-09-01'), until: civil('2027-10-01') };
+    const today = civil('2027-09-02');
+    const before = await costs(september, today);
     await world.prisma.account.updateMany({
       where: { staffMember: { is: { id: carolina } } },
       data: { disabledAt: new Date('2027-05-10T15:00:00.000Z') },
     });
-    expect((await costs(may)).expected.salariesCentavos).toBe(
+    expect((await costs(september, today)).expected.salariesCentavos).toBe(
       before.expected.salariesCentavos - coordinatorCentavos,
     );
+  });
+});
+
+// The same answer whether or not the hourly worker has drafted the months.
+describe('the salaries the worker drafts (PostgreSQL)', () => {
+  let world: EvaluationTestWorld;
+  beforeAll(async () => {
+    world = await startEvaluationTestWorld();
+    await world.prisma.staffSalary.createMany({
+      data: [
+        {
+          staffMemberId: carolina,
+          kind: 'MONTHLY',
+          amountCentavos: 400_000,
+          effectiveFrom: february.from,
+        },
+        {
+          staffMemberId: camila,
+          kind: 'MONTHLY',
+          amountCentavos: 900_000,
+          effectiveFrom: february.from,
+        },
+      ],
+    });
+  });
+  afterAll(async () => {
+    await world?.stop();
+  });
+
+  it('gives the same with the worker’s drafts as before them', async () => {
+    const today = civil('2027-03-10');
+    const read = async (month: { from: Date; until: Date }) =>
+      (await readMonthCosts(world.prisma, month, today)).expected
+        .salariesCentavos;
+    expect([await read(february), await read(march)]).toEqual([0, 1_300_000]);
+    const statements = createPrismaPayStatements(world.prisma, {
+      now: () => now,
+      factsOfMonth: (from, until) =>
+        trainerMonthFacts(world.prisma, from, until),
+      coordinatorFactsOfMonth: (from, until) =>
+        coordinatorMonthFacts(world.prisma, from, until),
+      salariedFactsOfMonth: (from, until) =>
+        salariedMonthFacts(world.prisma, from, until, now),
+    });
+    await statements.draftMonth(february.from);
+    await statements.draftMonth(march.from);
+    const drafts = await world.prisma.payStatement.findMany({
+      where: {
+        staffMemberId: { in: [carolina, camila] },
+        periodStart: february.from,
+        deletedAt: null,
+      },
+      select: { totalCentavos: true },
+    });
+    expect(drafts).toHaveLength(2);
+    expect([await read(february), await read(march)]).toEqual([
+      0,
+      drafts.reduce((total, row) => total + row.totalCentavos, 0),
+    ]);
   });
 });

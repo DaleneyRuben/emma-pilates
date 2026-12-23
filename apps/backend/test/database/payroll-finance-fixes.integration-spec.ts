@@ -90,7 +90,7 @@ describe('payroll and finance fixes', () => {
     expect(line('Recepción')).toBe(340_000);
     expect(result.salariesCentavos).toBe(810_000);
     // Beside what is paid, the result takes off what is still to pay
-    // (owner, 2026-12-23): here, only the plan's classes.
+    // (owner, 2026-12-23): here, only the Trainers' classes.
     expect(result.costs.registeredCentavos).toBe(810_000);
     expect(result.costs.lines).toEqual([
       {
