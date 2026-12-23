@@ -1,3 +1,7 @@
+import {
+  getGetIncomeReportQueryKey,
+  getListAdminClientsQueryKey,
+} from "@pilates/api-contracts";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { http } from "msw";
 import {
@@ -132,6 +136,39 @@ describe("AW28 Anular venta", () => {
     await user.click(within(dialog).getByRole("textbox", { name: "Motivo" }));
 
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  // The void may give back days to her earlier plan and her founder place.
+  it("leaves nothing read before the void as current", async () => {
+    server.use(
+      http.get(apiUrl(paymentsPath), () =>
+        jsonResponse(paymentPage([valeriaPayment], { pendingCount: 0 })),
+      ),
+      http.post(apiUrl(`${paymentsPath}/:paymentId/void`), () =>
+        jsonResponse({ paymentId: valeriaPayment.id, state: "voided" }),
+      ),
+    );
+    const { user, queryClient } = renderAdmin("/dinero/pagos?status=confirmed");
+    const clients = getListAdminClientsQueryKey({ page: 1, pageSize: 20 });
+    const income = getGetIncomeReportQueryKey();
+    const row = (await screen.findByRole("cell", { name: /Valeria Quiroga/ }))
+      .parentElement as HTMLElement;
+    queryClient.setQueryData(clients, {});
+    queryClient.setQueryData(income, {});
+    await voidFromMenu(user, row, "Valeria Quiroga");
+    const dialog = await screen.findByRole("alertdialog");
+    fireEvent.change(within(dialog).getByRole("textbox", { name: "Motivo" }), {
+      target: { value: "Un error de caja" },
+    });
+    await user.click(
+      within(dialog).getByRole("button", { name: "Anular venta" }),
+    );
+
+    await waitFor(() =>
+      expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument(),
+    );
+    expect(queryClient.getQueryState(clients)?.isInvalidated).toBe(true);
+    expect(queryClient.getQueryState(income)?.isInvalidated).toBe(true);
   });
 
   it("keeps the dialog open when the void is refused", async () => {
