@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { createFounderMembershipJob } from '../../src/booking/payments/founder-membership-job';
+import { createPrismaVoidPayment } from '../../src/booking/payments/prisma-void-payment';
 import { recordNotification } from '../../src/notifications/prisma-notification-store';
 import { plan as eightClasses } from './payment-lifecycle-test-support';
 import { at, startHealthPauseWorld } from './health-pause-test-support';
@@ -38,7 +39,7 @@ describe('a single class and the founder place', () => {
         );
     const place = async () => {
       const row = await world.prisma.founderMembership.findFirst({
-        where: { clientId: client.clientId },
+        where: { clientId: client.clientId, deletedAt: null },
       });
       return row === null ? 'none' : row.status;
     };
@@ -151,6 +152,25 @@ describe('a single class and the founder place', () => {
     expect(await b.place()).toBe('ACTIVE');
     await b.night(at('2026-08-20'));
     expect(await b.place()).toBe('LOST');
+  });
+
+  it('frees the place when her first plan is voided and only the class remains', async () => {
+    const b = await buyer('Plan anulado');
+    await b.pay(singleId, '2026-08-10', at('2026-08-10'));
+    const plan = await b.pay(eightClasses.id, '2026-09-20', at('2026-09-20'));
+    await createPrismaVoidPayment(world.prisma).voidPayment({
+      paymentId: plan.id,
+      reason: 'Error',
+      actor: {
+        accountId: world.administrator.accountId,
+        role: 'ADMINISTRATOR',
+        impersonationId: null,
+      },
+      now: at('2026-09-21'),
+    });
+    expect(await b.place()).toBe('none');
+    await b.pay(eightClasses.id, '2026-09-22', at('2026-09-22'));
+    expect(await b.place()).toBe('ACTIVE');
   });
 
   it('lets a founder fill the time between two plans with a single class', async () => {
