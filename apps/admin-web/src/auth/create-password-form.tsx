@@ -19,7 +19,7 @@ import { newPasswordField, withMatchingConfirmation } from "./password-fields";
 const createPasswordSchema = withMatchingConfirmation(
   z.object({
     newPassword: newPasswordField,
-    confirmPassword: z.string().min(1),
+    confirmPassword: z.string().min(1, "Escribe tu contraseña."),
   }),
 );
 

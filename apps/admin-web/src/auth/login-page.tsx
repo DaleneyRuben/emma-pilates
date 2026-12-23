@@ -1,22 +1,20 @@
-import { CircleCheck } from "lucide-react";
-import { Clock, type Icon } from "../components/ui/icons";
 import { useDocumentTitle } from "../app/use-document-title";
 import type { LoginNotice, LoginSearch } from "./auth-search";
 import { AuthHeading, AuthLayout } from "./auth-layout";
-import { InfoRow } from "./auth-notices";
+import { NeutralNotice } from "../components/ui/neutral-notice";
 import { LoginForm } from "./login-form";
 
-const notices: Record<LoginNotice, { icon: Icon; text: string }> = {
+const notices: Record<LoginNotice, { icon: "check" | "info"; text: string }> = {
   "session-ended": {
-    icon: Clock,
+    icon: "info",
     text: "Tu sesión terminó. Vuelve a iniciar sesión.",
   },
   activated: {
-    icon: CircleCheck,
+    icon: "check",
     text: "Tu cuenta está activa. Inicia sesión con tu nueva contraseña.",
   },
   "password-updated": {
-    icon: CircleCheck,
+    icon: "check",
     text: "Tu contraseña se actualizó. Inicia sesión con la nueva contraseña.",
   },
 };
@@ -30,9 +28,9 @@ export function LoginPage({ search }: { search: LoginSearch }) {
         line="Para Administración y Coordinación."
       />
       {search.notice === undefined ? null : (
-        <InfoRow icon={notices[search.notice].icon}>
+        <NeutralNotice icon={notices[search.notice].icon}>
           {notices[search.notice].text}
-        </InfoRow>
+        </NeutralNotice>
       )}
       <LoginForm redirect={search.redirect} />
     </AuthLayout>

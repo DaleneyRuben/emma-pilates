@@ -83,7 +83,6 @@ export function RecoverPasswordPage() {
       />
       <Form {...form}>
         <form onSubmit={submit} noValidate className="flex flex-col gap-3.5">
-          {throttled ? <RequestLimitNotice seconds={waitSeconds} /> : null}
           <FormField
             control={form.control}
             name="email"
@@ -103,6 +102,7 @@ export function RecoverPasswordPage() {
               </FormItem>
             )}
           />
+          {throttled ? <RequestLimitNotice seconds={waitSeconds} /> : null}
           {!throttled && failed ? (
             <WarningRow>
               No pudimos enviar el enlace. Inténtalo de nuevo en unos minutos.

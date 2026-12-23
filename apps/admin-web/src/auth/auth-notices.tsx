@@ -1,29 +1,5 @@
-import { type Icon } from "../components/ui/icons";
-import { CircleAlert } from "lucide-react";
 import type { ReactNode } from "react";
-import { avisoClass } from "../components/ui/aviso";
-import { cn } from "../lib/cn";
-
-/** Information the page was opened with, such as «Tu sesión terminó». */
-export function InfoRow({
-  icon: Icon,
-  children,
-}: {
-  icon: Icon;
-  children: ReactNode;
-}) {
-  return (
-    <p role="status" className={cn(avisoClass, "flex items-start gap-2")}>
-      <Icon
-        size={18}
-        strokeWidth={1.7}
-        aria-hidden="true"
-        className="mt-px flex-none"
-      />
-      <span>{children}</span>
-    </p>
-  );
-}
+import { CircleAlert } from "../components/ui/icons";
 
 /** A request that failed or must wait: red words after their glyph. */
 export function WarningRow({
