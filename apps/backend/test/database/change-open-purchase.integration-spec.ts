@@ -20,7 +20,8 @@ let now = firstDay;
 const later = (milliseconds: number) => new Date(now.getTime() + milliseconds);
 
 // Owner, 2026-12-23: with «Elegir otro plan» she closes her own purchase and
-// keeps her discounted place until the deadline of the first one.
+// keeps her discounted place until the deadline of the first one; the new
+// purchase has its own 24 hours.
 describe('A Client who changes her open purchase (PostgreSQL)', () => {
   let world: PaymentWorld;
   let prisma: PrismaClient;
@@ -84,7 +85,7 @@ describe('A Client who changes her open purchase (PostgreSQL)', () => {
     await world?.stop();
   });
 
-  it('keeps her place, and her first deadline, when she chooses again', async () => {
+  it('takes her place along, and gives the new purchase its own 24 hours', async () => {
     const client = await world.newClient('Cambia de plan');
     const first = await buy(client, now);
     await closeOwn(first.id, client, later(10 * hour));
@@ -92,16 +93,75 @@ describe('A Client who changes her open purchase (PostgreSQL)', () => {
     await expect(placesOf(client.clientId)).resolves.toEqual([
       { status: 'RESERVED', purchaseIntentId: first.id },
     ]);
-    const second = await buy(client, later(11 * hour), otherPlanId);
+    const second = await buy(client, later(16 * hour), otherPlanId);
     expect(second).toMatchObject({ discountReason: 'founder' });
-    expect(new Date(second.expiresAt)).toEqual(later(day));
+    expect(new Date(second.expiresAt)).toEqual(later(40 * hour));
 
-    // Changing twice extends nothing either.
-    await closeOwn(second.id, client, later(12 * hour));
-    const third = await buy(client, later(13 * hour));
-    expect(new Date(third.expiresAt)).toEqual(later(day));
+    // Again before the first deadline: the same place, and 24 hours more.
+    await closeOwn(second.id, client, later(20 * hour));
+    const third = await buy(client, later(23 * hour));
+    expect(third).toMatchObject({ discountReason: 'founder' });
+    expect(new Date(third.expiresAt)).toEqual(later(47 * hour));
     await expect(placesOf(client.clientId)).resolves.toEqual([
       { status: 'RESERVED', purchaseIntentId: third.id },
+    ]);
+  });
+
+  it('ends the place kept after a second change at the first deadline', async () => {
+    await onlyPlaces(1);
+    const [client, other] = [
+      await world.newClient('Cambia dos veces'),
+      await world.newClient('Quiere el lugar'),
+    ];
+    const first = await buy(client, now);
+    await closeOwn(first.id, client, later(10 * hour));
+    const second = await buy(client, later(16 * hour), otherPlanId);
+    await closeOwn(second.id, client, later(20 * hour));
+
+    await expect(buy(other, later(23 * hour))).resolves.toMatchObject({
+      discountReason: null,
+    });
+    await expect(buy(client, later(day))).resolves.toMatchObject({
+      discountReason: 'founder',
+      expiresAt: later(2 * day),
+    });
+    await onlyPlaces(40);
+  });
+
+  it('frees her place when she changes again after the first deadline', async () => {
+    await onlyPlaces(1);
+    const [client, other] = [
+      await world.newClient('Cambia tarde'),
+      await world.newClient('Llega a tiempo'),
+    ];
+    const first = await buy(client, now);
+    await closeOwn(first.id, client, later(10 * hour));
+    const second = await buy(client, later(16 * hour), otherPlanId);
+    // Until she closes it, the second purchase holds the place.
+    await expect(placesOf(client.clientId)).resolves.toHaveLength(1);
+    await closeOwn(second.id, client, later(30 * hour));
+
+    await expect(placesOf(client.clientId)).resolves.toEqual([]);
+    await expect(buy(other, later(31 * hour))).resolves.toMatchObject({
+      discountReason: 'founder',
+    });
+    await expect(buy(client, later(32 * hour))).resolves.toMatchObject({
+      discountReason: null,
+    });
+    await onlyPlaces(40);
+  });
+
+  it('counts from her purchase when the desk QR had taken the place', async () => {
+    const client = await world.newClient('QR y luego la app');
+    await createQrHolds(prisma, { now: () => now }).show(
+      { clientId: client.clientId, planId: plan.id },
+      assistant,
+    );
+    const first = await buy(client, later(10 * 60_000));
+    await closeOwn(first.id, client, later(day + 5 * 60_000));
+
+    await expect(placesOf(client.clientId)).resolves.toEqual([
+      { status: 'RESERVED', purchaseIntentId: first.id },
     ]);
   });
 
