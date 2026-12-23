@@ -85,6 +85,7 @@ import {
   qrHolds,
 } from './payments/qr-hold/qr-hold.controller';
 import { priceFounderPlanList } from './payments/founder-plan-quote';
+import { isOutOfClasses } from './payments/classes-ran-out';
 import { readRenewalStartsOn } from './payments/prisma-start-date-allocation';
 import {
   ClientEvaluationsController,
@@ -477,6 +478,8 @@ import { observationWiring } from './payments/observation/observation-wiring';
               readFounderRenewal(prisma, clientId),
             readRenewalStartsOn: (clientId) =>
               readRenewalStartsOn(prisma, clientId, new Date()),
+            readClassesRanOut: (subscriptionId) =>
+              isOutOfClasses(prisma, { subscriptionId, now: new Date() }),
             ...clientSubscriptionFreezeReads(prisma),
           });
         },
