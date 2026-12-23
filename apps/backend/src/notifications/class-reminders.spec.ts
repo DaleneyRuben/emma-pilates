@@ -12,54 +12,107 @@ const booking = {
   createdAt: at('2026-09-20T15:00:00.000Z'),
   isFirstClass: false,
   minimumChecked: true,
+  holder: 'plan' as const,
+  cancellationWindowMinutes: 150,
 };
 
+// The minimum check looks at a class 3 hours before it.
+const due = (
+  facts: Partial<typeof booking>,
+  instant: string,
+  checkLeadMinutes = 180,
+) => dueClassReminder({ ...booking, ...facts }, at(instant), checkLeadMinutes);
+
 describe('due class reminders', () => {
-  it('sends the day reminder from 24 hours before until the 3 hour reminder takes over', () => {
-    expect(
-      dueClassReminder(booking, at('2026-09-21T21:59:59.999Z')),
-    ).toBeNull();
-    expect(dueClassReminder(booking, at('2026-09-21T22:00:00.000Z'))).toBe(
-      'day',
-    );
-    expect(dueClassReminder(booking, at('2026-09-22T18:59:59.999Z'))).toBe(
-      'day',
-    );
+  it('sends the day reminder from 24 hours before until the second one takes over', () => {
+    expect(due({}, '2026-09-21T21:59:59.999Z')).toBeNull();
+    expect(due({}, '2026-09-21T22:00:00.000Z')).toBe('day');
+    expect(due({}, '2026-09-22T18:59:59.999Z')).toBe('day');
   });
 
-  it('sends the hour reminder from 3 hours before until the Session starts', () => {
-    expect(dueClassReminder(booking, at('2026-09-22T19:00:00.000Z'))).toBe(
-      'hour',
-    );
-    expect(dueClassReminder(booking, at('2026-09-22T21:59:59.999Z'))).toBe(
-      'hour',
-    );
-    expect(dueClassReminder(booking, startsAt)).toBeNull();
+  it('sends the second one from 3 hours before until the Session starts', () => {
+    expect(due({}, '2026-09-22T19:00:00.000Z')).toBe('hour');
+    expect(due({}, '2026-09-22T21:59:59.999Z')).toBe('hour');
+    expect(due({}, '2026-09-22T22:00:00.000Z')).toBeNull();
   });
 
   it('waits for the minimum check, as the class may still be cancelled', () => {
-    const unchecked = { ...booking, minimumChecked: false };
-    expect(
-      dueClassReminder(unchecked, at('2026-09-22T19:00:00.000Z')),
-    ).toBeNull();
-    expect(dueClassReminder(unchecked, at('2026-09-22T18:00:00.000Z'))).toBe(
-      'day',
-    );
+    const unchecked = { minimumChecked: false };
+    expect(due(unchecked, '2026-09-22T18:00:00.000Z')).toBe('day');
+    expect(due(unchecked, '2026-09-22T19:00:00.000Z')).toBeNull();
+    // A check the studio moved to 1 hour before is not awaited until then.
+    expect(due(unchecked, '2026-09-22T19:00:00.000Z', 60)).toBe('hour');
+    expect(due(unchecked, '2026-09-22T21:00:00.000Z', 60)).toBeNull();
   });
 
   it('skips the day reminder when the Booking was made inside its window', () => {
+    const late = { createdAt: at('2026-09-22T10:00:00.000Z') };
+    expect(due(late, '2026-09-22T12:00:00.000Z')).toBeNull();
+    expect(due(late, '2026-09-22T19:00:00.000Z')).toBe('hour');
+  });
+
+  it('sends nothing to whoever booked once the second one was due', () => {
     expect(
-      dueClassReminder(
-        { ...booking, createdAt: at('2026-09-22T10:00:00.000Z') },
-        at('2026-09-22T12:00:00.000Z'),
-      ),
-    ).toBeNull();
-    expect(
-      dueClassReminder(
-        { ...booking, createdAt: at('2026-09-22T10:00:00.000Z') },
-        at('2026-09-22T20:00:00.000Z'),
+      due(
+        { createdAt: at('2026-09-22T18:59:59.999Z') },
+        '2026-09-22T19:00:00.000Z',
       ),
     ).toBe('hour');
+    expect(
+      due(
+        { createdAt: at('2026-09-22T19:00:00.000Z') },
+        '2026-09-22T19:01:00.000Z',
+      ),
+    ).toBeNull();
+  });
+});
+
+// Wednesday 23, 07:00 in Bolivia: three hours before is the small hours.
+const early = {
+  startsAt: at('2026-09-23T11:00:00.000Z'),
+  minimumChecked: false,
+};
+
+describe('the second reminder of a class before 10:00', () => {
+  it('goes out at 20:00 of the evening before', () => {
+    expect(due(early, '2026-09-22T23:59:59.999Z')).toBe('day');
+    expect(due(early, '2026-09-23T00:00:00.000Z')).toBe('hour');
+  });
+
+  it('is not sent once that evening is over, nor at dawn', () => {
+    // 23:59 and midnight in Bolivia, then 04:00.
+    expect(due(early, '2026-09-23T03:59:59.999Z')).toBe('hour');
+    expect(due(early, '2026-09-23T04:00:00.000Z')).toBeNull();
+    expect(
+      due({ ...early, minimumChecked: true }, '2026-09-23T08:00:00.000Z'),
+    ).toBeNull();
+  });
+
+  it('is not sent to whoever booked from 20:00 on', () => {
+    expect(
+      due(
+        { ...early, createdAt: at('2026-09-23T00:00:00.000Z') },
+        '2026-09-23T00:01:00.000Z',
+      ),
+    ).toBeNull();
+  });
+
+  it('covers 09:59, and leaves 10:00 to the three hours', () => {
+    const at959 = { startsAt: at('2026-09-23T13:59:00.000Z') };
+    const at10 = { startsAt: at('2026-09-23T14:00:00.000Z') };
+    expect(due(at959, '2026-09-23T00:00:00.000Z')).toBe('hour');
+    expect(due(at10, '2026-09-23T00:00:00.000Z')).toBe('day');
+    expect(due(at10, '2026-09-23T10:59:59.999Z')).toBe('day');
+    expect(due(at10, '2026-09-23T11:00:00.000Z')).toBe('hour');
+  });
+
+  it('covers a class at midnight, by the Bolivia day', () => {
+    const midnight = {
+      startsAt: at('2026-09-23T04:00:00.000Z'),
+      minimumChecked: true,
+    };
+    expect(due(midnight, '2026-09-22T23:59:59.999Z')).toBe('day');
+    expect(due(midnight, '2026-09-23T00:00:00.000Z')).toBe('hour');
   });
 });
 
@@ -101,55 +154,85 @@ describe('class reminder copy', () => {
   });
 
   it('keeps the usual words for her first class once the day has come', () => {
-    const today = at('2026-09-22T12:00:00.000Z');
-    for (const kind of ['day', 'hour'] as const) {
-      expect(
-        classReminderNotice({
-          ...booking,
-          isFirstClass: true,
-          kind,
-          occurredAt: today,
-        }),
-      ).toMatchObject({
-        title: 'Recordatorio',
-        message: 'Hoy tienes Mat Pilates a las 18:00.',
-      });
-    }
-  });
-
-  it('names the class and its time on the day of the class', () => {
     expect(
       classReminderNotice({
         ...booking,
-        kind: 'hour',
-        // 16:00 Bolivia, class at 18:00 the same day.
-        occurredAt: at('2026-09-22T20:00:00.000Z'),
+        isFirstClass: true,
+        kind: 'day',
+        occurredAt: at('2026-09-22T12:00:00.000Z'),
       }),
     ).toMatchObject({
-      type: 'class_reminder_hour',
-      businessEventKey: 'class-reminder-hour:booking-1',
+      title: 'Recordatorio',
       message: 'Hoy tienes Mat Pilates a las 18:00.',
     });
   });
+});
 
-  it('says tomorrow when the second reminder falls the Bolivia day before the class', () => {
+// Idea 3 (owner, 2026-12-23): in time to cancel, and until when.
+describe('the copy of the second reminder', () => {
+  const second = (
+    facts: Partial<Parameters<typeof classReminderNotice>[0]>,
+    occurredAt: string,
+  ) => {
+    const { title, message } = classReminderNotice({
+      ...booking,
+      ...facts,
+      kind: 'hour',
+      occurredAt: at(occurredAt),
+    });
+    return [title, message];
+  };
+
+  it('names the class today and the limit of the studio', () => {
+    expect(second({}, '2026-09-22T19:00:00.000Z')).toEqual([
+      'Hoy: Mat Pilates a las 18:00',
+      'Puedes cancelar sin perder la clase hasta las 15:30.',
+    ]);
+    expect(
+      second({ cancellationWindowMinutes: 120 }, '2026-09-22T19:00:00.000Z')[1],
+    ).toBe('Puedes cancelar sin perder la clase hasta las 16:00.');
+  });
+
+  it('names the class tomorrow the evening before', () => {
+    expect(second(early, '2026-09-23T00:00:00.000Z')).toEqual([
+      'Mañana: Mat Pilates a las 07:00',
+      'Puedes cancelar sin perder la clase hasta las 04:30.',
+    ]);
+  });
+
+  it('speaks to a guest of her guest class', () => {
+    expect(
+      second({ holder: 'guest_pass' }, '2026-09-22T19:00:00.000Z')[1],
+    ).toBe('Puedes cancelar sin perder tu clase de invitada hasta las 15:30.');
+  });
+
+  it('says what cancelling costs once the limit has come', () => {
+    expect(second({}, '2026-09-22T19:29:59.999Z')[1]).toBe(
+      'Puedes cancelar sin perder la clase hasta las 15:30.',
+    );
+    expect(second({}, '2026-09-22T19:30:00.000Z')).toEqual([
+      'Hoy: Mat Pilates a las 18:00',
+      'Si cancelas ahora, se descuenta la clase.',
+    ]);
+    expect(
+      second({ holder: 'guest_pass' }, '2026-09-22T20:00:00.000Z')[1],
+    ).toBe('Si cancelas ahora, pierdes tu clase de invitada.');
+  });
+
+  it('keeps its type, its key and the Booking it opens', () => {
     expect(
       classReminderNotice({
         ...booking,
-        startsAt: at('2026-09-22T12:00:00.000Z'),
+        isFirstClass: true,
         kind: 'hour',
-        // 06:00 Bolivia on the 22nd, class at 08:00 the same morning.
-        occurredAt: at('2026-09-22T10:00:00.000Z'),
-      }).message,
-    ).toBe('Hoy tienes Mat Pilates a las 08:00.');
-    expect(
-      classReminderNotice({
-        ...booking,
-        startsAt: at('2026-09-22T12:00:00.000Z'),
-        kind: 'hour',
-        // 22:00 Bolivia on the 21st, class at 08:00 the next morning.
-        occurredAt: at('2026-09-22T02:00:00.000Z'),
-      }).message,
-    ).toBe('Mañana tienes Mat Pilates a las 08:00.');
+        occurredAt: at('2026-09-22T19:00:00.000Z'),
+      }),
+    ).toMatchObject({
+      category: 'reminder',
+      type: 'class_reminder_hour',
+      businessEventKey: 'class-reminder-hour:booking-1',
+      title: 'Hoy: Mat Pilates a las 18:00',
+      destination: { type: 'booking', id: 'booking-1' },
+    });
   });
 });

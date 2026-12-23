@@ -137,7 +137,7 @@ describe('class reminder worker', () => {
 
   it('records the day reminder once when the worker restarts inside its window', async () => {
     const lucia = await principalOf('lucia@example.com');
-    const startsAt = new Date(base.getTime() + 26 * hour);
+    const startsAt = laPazNoonFrom(new Date(base.getTime() + 26 * hour));
     const session = await createSession(startsAt);
     const booking = await bookings.create({ sessionId: session.id }, lucia);
 
@@ -191,7 +191,8 @@ describe('class reminder worker', () => {
     ).resolves.toEqual([
       expect.objectContaining({
         type: 'class_reminder_hour',
-        message: `Hoy tienes ${classType.name} a las ${boliviaClock(startsAt)}.`,
+        title: `Hoy: ${classType.name} a las 12:00`,
+        message: 'Puedes cancelar sin perder la clase hasta las 09:30.',
         destinationId: booked.id,
       }),
     ]);
@@ -205,7 +206,7 @@ describe('class reminder worker', () => {
     ).resolves.toEqual([]);
   });
 
-  it('sends the hour reminder as Hoy when the class is later the same Bolivia day', async () => {
+  it('says what cancelling costs when the worker comes back after the limit', async () => {
     const lucia = await principalOf('lucia@example.com');
     const startsAt = laPazNoonFrom(new Date(base.getTime() + 120 * hour));
     // Up to seven La Paz days ahead, past the Booking Window (FIX-026), so
@@ -219,13 +220,14 @@ describe('class reminder worker', () => {
         where: { businessEventKey: `class-reminder-hour:${booking.id}` },
       }),
     ).resolves.toMatchObject({
-      message: `Hoy tienes ${classType.name} a las ${boliviaClock(startsAt)}.`,
+      title: `Hoy: ${classType.name} a las 12:00`,
+      message: 'Si cancelas ahora, se descuenta la clase.',
     });
   });
 
   it('does not send a day reminder for a Booking made inside the day window', async () => {
     const lucia = await principalOf('lucia@example.com');
-    const startsAt = new Date(base.getTime() + 80 * hour);
+    const startsAt = laPazNoonFrom(new Date(base.getTime() + 80 * hour));
     const session = await createSession(startsAt);
     const booking = await bookings.create({ sessionId: session.id }, lucia);
     await prisma.booking.update({
@@ -322,7 +324,7 @@ describe('class reminder worker', () => {
 
   it('opens no transaction once the due reminder was sent', async () => {
     const lucia = await principalOf('lucia@example.com');
-    const startsAt = new Date(base.getTime() + 200 * hour);
+    const startsAt = laPazNoonFrom(new Date(base.getTime() + 200 * hour));
     await bookDirectly(lucia, startsAt);
     clock = new Date(startsAt.getTime() - 20 * hour);
     await expect(job().execute()).resolves.toEqual({ sent: 1 });
@@ -339,7 +341,7 @@ describe('class reminder worker', () => {
 
   it('sends the other reminders when one cannot be recorded, then reports it', async () => {
     const lucia = await principalOf('lucia@example.com');
-    const first = new Date(base.getTime() + 150 * hour);
+    const first = laPazNoonFrom(new Date(base.getTime() + 150 * hour));
     const broken = await bookDirectly(lucia, first);
     const fine = await bookDirectly(lucia, new Date(first.getTime() + hour));
     clock = new Date(first.getTime() - hour);
