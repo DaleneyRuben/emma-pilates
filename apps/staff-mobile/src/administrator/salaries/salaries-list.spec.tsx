@@ -61,11 +61,14 @@ describe("Sueldos del personal", () => {
       fontFamily: "CrimsonPro_600SemiBold",
       fontSize: 20,
     });
-    expect(screen.getByText("Más adelante")).toBeOnTheScreen();
+    // E-D31: both groups carry their title in small capitals, joined to the list above.
+    expect(screen.getByText("Más adelante")).toHaveStyle({ textTransform: "uppercase" });
+    expect(screen.getByTestId("salaries-later")).toHaveStyle({ borderTopWidth: 0, marginTop: -10 });
+    expect(screen.getByTestId("salaries-paid")).toHaveStyle({ borderTopWidth: 0, marginTop: -10 });
     expect(
       within(screen.getByTestId("salary-row-statement-paula")).getByText("Desde el 8 dic"),
     ).toBeOnTheScreen();
-    expect(screen.getByText("Pagado")).toBeOnTheScreen();
+    expect(screen.getByText("Pagado")).toHaveStyle({ textTransform: "uppercase" });
     const paid = within(screen.getByTestId("salary-row-statement-lucia"));
     expect(paid.getByText("Pagado el 25 nov")).toBeOnTheScreen();
     expect(paid.getByText("Bs 975")).toBeOnTheScreen();

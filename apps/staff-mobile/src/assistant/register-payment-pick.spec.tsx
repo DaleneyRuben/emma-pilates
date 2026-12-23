@@ -209,7 +209,8 @@ describe("Registrar pago, pick E3 C", () => {
         jsonResponse({ cancellationWindowHours: 2.5, openingDate: null, startDateLimitDays: 14 }),
     });
 
-    expect(screen.getByText("Empieza")).toBeOnTheScreen();
+    // E-P02, E-P04: small capitals on the closed card.
+    expect(screen.getByText("Empieza")).toHaveStyle({ textTransform: "uppercase" });
     expect(screen.getByText("el actual vence el lun 12 oct")).toBeOnTheScreen();
     expect(screen.getByTestId("start-date-2026-10-13")).toHaveProp("accessibilityState", {
       selected: true,

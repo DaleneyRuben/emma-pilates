@@ -126,7 +126,7 @@ describe("Administrator impersonation in the Staff app (FUT-001)", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Ver la app como…" }));
     await waitFor(() => expect(screen.getByText("Diego Rojas")).toBeOnTheScreen());
     // v2 S24: one list of the team, each with her role and Branches.
-    expect(screen.getByText("El equipo")).toBeOnTheScreen();
+    expect(screen.getByText("El equipo")).toHaveStyle({ textTransform: "uppercase" });
     expect(screen.getByText("Instructora · Equipetrol, Centro")).toBeOnTheScreen();
     expect(screen.getByText("Instructor · Equipetrol")).toBeOnTheScreen();
     expect(screen.queryByText("Paola Mendoza")).not.toBeOnTheScreen();

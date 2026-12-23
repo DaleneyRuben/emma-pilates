@@ -271,6 +271,11 @@ describe("Assistant Client flows", () => {
     await waitFor(() => {
       expect(screen.getByLabelText("Elige un plan")).toBeOnTheScreen();
     });
+    // E-P01: on a phone, small capitals joined to the client's row.
+    expect(await screen.findByText("Planes disponibles")).toHaveStyle({
+      textTransform: "uppercase",
+    });
+    expect(screen.getByTestId("assistant-plan-grid")).toHaveStyle({ borderTopWidth: 0 });
     expect(screen.getByText("Registrando pago para Lucía Fernández")).toBeOnTheScreen();
     // The quotes may still carry an older Credit figure; the screen ignores it.
     await waitFor(() => {
