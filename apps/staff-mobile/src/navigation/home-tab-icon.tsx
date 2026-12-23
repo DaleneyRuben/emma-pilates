@@ -25,5 +25,7 @@ export function ContactsHomeTabIcon({ color, focused }: { color: string; focused
 }
 
 const styles = StyleSheet.create({
-  badge: { left: 14, position: "absolute", top: -6 },
+  // Its own width, for the pill to keep «9+» on one line at any text size: an
+  // absolute box with none is never wider than its parent, the 22 pt icon.
+  badge: { alignItems: "flex-start", left: 14, position: "absolute", top: -6, width: 48 },
 });
