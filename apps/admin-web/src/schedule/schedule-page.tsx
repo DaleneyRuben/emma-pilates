@@ -188,6 +188,7 @@ function BranchSchedule({
                 {mayCloseDays ? (
                   <Button
                     variant="secondary"
+                    className="border border-primario text-primario"
                     onClick={() => {
                       close();
                       setNotice(null);
