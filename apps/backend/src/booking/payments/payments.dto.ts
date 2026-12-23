@@ -148,6 +148,15 @@ export class PaymentDto {
   @ApiProperty({ format: 'uuid' })
   id!: string;
 
+  @ApiPropertyOptional({
+    type: String,
+    format: 'uuid',
+    nullable: true,
+    description:
+      'The Purchase Intent this receipt was sent for; null for a sale at the desk. Absent from an API older than 1.7.0.',
+  })
+  purchaseIntentId?: string | null;
+
   @ApiProperty({
     enum: ['transfer', 'cash', 'credit_only', 'courtesy'],
     description: '`courtesy` is a Bs 0 Courtesy Access grant (REL-011).',

@@ -17613,6 +17613,12 @@
             "type": "string",
             "format": "uuid"
           },
+          "purchaseIntentId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "The Purchase Intent this receipt was sent for; null for a sale at the desk. Absent from an API older than 1.7.0."
+          },
           "method": {
             "type": "string",
             "enum": [
@@ -18099,6 +18105,12 @@
           "id": {
             "type": "string",
             "format": "uuid"
+          },
+          "purchaseIntentId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "The Purchase Intent this receipt was sent for; null for a sale at the desk. Absent from an API older than 1.7.0."
           },
           "method": {
             "type": "string",

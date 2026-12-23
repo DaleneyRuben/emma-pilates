@@ -354,6 +354,7 @@ export const createPrismaCourtesyAccess = (
     });
     return {
       id: row.id,
+      purchaseIntentId: null,
       method: 'courtesy',
       state: 'confirmed',
       planId: row.planId,
