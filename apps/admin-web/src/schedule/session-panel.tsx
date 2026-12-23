@@ -213,6 +213,8 @@ export function SessionPanel({
   return (
     <PageNameContext value={booking ? name : pageName}>
       <SidePanel
+        // Cancelling it starts the new screen at its top, on its title.
+        key={cancellation === null ? "class" : "cancelled"}
         open
         onOpenChange={(open) => {
           if (!open) close();

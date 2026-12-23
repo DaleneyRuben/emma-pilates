@@ -187,5 +187,10 @@ describe("Clase cancelada on a phone", () => {
       ),
     ).toBeInTheDocument();
     expect(writeTo("Carla Mendoza")).toBeInTheDocument();
+    await waitFor(() =>
+      expect(
+        within(screenOfClass).getByRole("heading", { name: "Clase cancelada" }),
+      ).toHaveFocus(),
+    );
   });
 });
