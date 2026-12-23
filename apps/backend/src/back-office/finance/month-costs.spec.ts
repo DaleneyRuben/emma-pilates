@@ -91,40 +91,43 @@ describe('the repeated expenses of a month', () => {
 });
 
 describe('what a repeated expense is expected to cost', () => {
-  const paid = (
-    incurredOn: string,
-    amountCentavos: number,
-    voided = false,
-  ) => ({
-    incurredOn: day(incurredOn),
+  const pays = (month: string, amountCentavos: number, voided = false) => ({
+    month: day(month),
     amountCentavos,
     voided,
   });
+  const november = day('2026-11-01');
 
-  it('is its latest amount before the month', () => {
+  it('is what the month before it cost', () => {
     expect(
       expectedRepeated(
-        [paid('2026-10-05', 800_000), paid('2026-11-05', 850_000)],
+        [pays('2026-10-01', 800_000), pays('2026-11-01', 850_000)],
         december.from,
       ),
     ).toBe(850_000);
   });
 
-  it('skips a voided one, and is nothing once every one is voided', () => {
-    expect(
-      expectedRepeated(
-        [paid('2026-10-05', 800_000), paid('2026-11-05', 850_000, true)],
-        december.from,
-      ),
-    ).toBe(800_000);
-    expect(
-      expectedRepeated([paid('2026-11-05', 850_000, true)], december.from),
-    ).toBeNull();
+  it('skips a voided one while another is left', () => {
+    const payments = [
+      pays('2026-10-01', 800_000),
+      pays('2026-11-01', 850_000, true),
+    ];
+    expect(expectedRepeated(payments, november)).toBe(800_000);
+    expect(expectedRepeated(payments, december.from)).toBe(800_000);
+  });
+
+  it('is still pending when the only one is voided: only unmarking stops it', () => {
+    const payments = [pays('2026-11-01', 850_000, true)];
+    expect(expectedRepeated(payments, november)).toBe(850_000);
+    expect(expectedRepeated(payments, december.from)).toBe(850_000);
   });
 
   it('is nothing for the months before the first one', () => {
     expect(
-      expectedRepeated([paid('2026-12-05', 850_000)], december.from),
+      expectedRepeated([pays('2026-12-01', 850_000)], november),
+    ).toBeNull();
+    expect(
+      expectedRepeated([pays('2026-12-01', 850_000, true)], november),
     ).toBeNull();
   });
 });
