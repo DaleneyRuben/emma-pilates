@@ -1,5 +1,5 @@
 import type { AdminClientDetailDto } from "@pilates/api-contracts";
-import { screen, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import { http } from "msw";
 import {
   apiUrl,
@@ -90,6 +90,50 @@ describe("AW22 Editar perfil", () => {
       { name: "Lucía Fernández Paz", phone: "+591 71234567" },
     ]);
     expect(within(panel).getByText(luciaDetail.email)).toBeInTheDocument();
+  });
+
+  it("marks that she does not want promotions, and takes the mark off", async () => {
+    const contactLists = jest.fn();
+    server.use(...signedInHandlers(), ...handlers(luciaDetail));
+    server.use(
+      http.get(apiUrl("/api/v1/administrator/contact-alerts"), () => {
+        contactLists();
+        return jsonResponse({ items: [], totalItems: 0 });
+      }),
+    );
+    const { panel, user } = await openLucia();
+    // The menu's count read it once.
+    await waitFor(() => expect(contactLists).toHaveBeenCalledTimes(1));
+    const choose = async (option: string) => {
+      await user.click(
+        await within(panel).findByRole("button", { name: "Editar perfil" }),
+      );
+      const field = within(panel).getByLabelText("Promociones");
+      expect(field).toHaveAccessibleDescription(
+        "Los avisos de su plan y sus clases siguen igual.",
+      );
+      await user.selectOptions(field, option);
+      await user.click(
+        within(panel).getByRole("button", { name: "Guardar cambios" }),
+      );
+    };
+
+    await choose("No quiere recibirlas");
+    await within(panel).findByText("Guardamos los cambios del perfil.");
+    expect(saved).toEqual([
+      {
+        name: "Lucía Fernández",
+        phone: luciaDetail.phone,
+        promotionsRefused: true,
+      },
+    ]);
+    // «Para contactar» does not keep the message from before.
+    await waitFor(() => expect(contactLists).toHaveBeenCalledTimes(2));
+
+    server.use(...handlers({ ...luciaDetail, promotionsRefused: true }));
+    await choose("Sin indicar");
+    await waitFor(() => expect(saved).toHaveLength(2));
+    expect(saved[1]).toMatchObject({ promotionsRefused: false });
   });
 
   // FIX-037 review: a stored phone left untouched goes back as it was, even

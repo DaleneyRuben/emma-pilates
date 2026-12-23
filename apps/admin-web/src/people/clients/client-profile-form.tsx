@@ -15,6 +15,7 @@ import { adminFetch } from "../../api/fetcher";
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -34,7 +35,9 @@ import {
 import { Button } from "../../components/ui/button";
 import { InlineError } from "../../components/ui/inline-error";
 import { Input } from "../../components/ui/input";
+import { Select } from "../../components/ui/select";
 import { closeButtonClass } from "../../components/ui/sheet";
+import { refreshContactLists } from "../contact-alerts/contact-lists";
 
 const profileSchema = (stored: string | null) =>
   z.object({
@@ -44,6 +47,7 @@ const profileSchema = (stored: string | null) =>
       .min(1, "Escribe el nombre de la clienta.")
       .max(100, "Usa como máximo 100 caracteres."),
     phone: keptOrRequiredPhone(stored),
+    promotions: z.enum(["unknown", "refused"]),
   });
 
 type ProfileInput = z.input<ReturnType<typeof profileSchema>>;
@@ -53,6 +57,7 @@ type ProfileValues = z.output<ReturnType<typeof profileSchema>>;
 // Client's name and phone in place; the login email stays hers (IDN-008).
 // FIX-037 (follow-up 236): the phone is the «Celular» field; a stored phone
 // left untouched goes back as it was, and any change must be a valid mobile.
+// «Promociones» goes only when it changes: nobody saving a name marks her.
 export function ClientProfileForm({
   client,
   onCancel,
@@ -63,6 +68,7 @@ export function ClientProfileForm({
   onSaved: () => void;
 }) {
   const queryClient = useQueryClient();
+  const refused = client.promotionsRefused === true;
   const [failed, setFailed] = useState(false);
   const save = useMutation({
     mutationFn: async (values: ProfileValues) =>
@@ -72,6 +78,9 @@ export function ClientProfileForm({
           {
             name: values.name,
             phone: values.phone,
+            ...((values.promotions === "refused") === refused
+              ? {}
+              : { promotionsRefused: !refused }),
           },
           undefined,
           adminFetch,
@@ -80,7 +89,11 @@ export function ClientProfileForm({
   });
   const form = useForm<ProfileInput, unknown, ProfileValues>({
     resolver: zodResolver(profileSchema(client.phone)),
-    defaultValues: { name: client.name, phone: phoneValue(client.phone) },
+    defaultValues: {
+      name: client.name,
+      phone: phoneValue(client.phone),
+      promotions: refused ? "refused" : "unknown",
+    },
   });
 
   const submit = form.handleSubmit(async (values) => {
@@ -91,6 +104,8 @@ export function ClientProfileForm({
       await queryClient.invalidateQueries({
         queryKey: getListAdminClientsQueryKey(),
       });
+      // «Para contactar» writes to her by this name, phone and mark.
+      void refreshContactLists(queryClient);
       onSaved();
     } catch {
       setFailed(true);
@@ -132,6 +147,24 @@ export function ClientProfileForm({
             )}
           />
           <PhoneFormField control={form.control} name="phone" />
+          <FormField
+            control={form.control}
+            name="promotions"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Promociones</FormLabel>
+                <FormControl>
+                  <Select {...field}>
+                    <option value="unknown">Sin indicar</option>
+                    <option value="refused">No quiere recibirlas</option>
+                  </Select>
+                </FormControl>
+                <FormDescription>
+                  Los avisos de su plan y sus clases siguen igual.
+                </FormDescription>
+              </FormItem>
+            )}
+          />
         </PanelBlock>
         <SummaryBlock title="Correo">
           <SummaryRow label="Correo">
