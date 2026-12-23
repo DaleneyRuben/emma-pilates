@@ -23,6 +23,8 @@ export type BackOfficeErrorCode =
   | 'pay_statement_attendance_pending'
   | 'expense_not_found'
   | 'expense_voided'
+  | 'recurring_expense_not_found'
+  | 'recurring_expense_not_pending'
   | 'expense_category_not_found'
   | 'expense_category_name_taken'
   | 'expense_category_in_use'
@@ -74,6 +76,8 @@ const statuses: Record<BackOfficeErrorCode, number> = {
   pay_statement_attendance_pending: 409,
   expense_not_found: 404,
   expense_voided: 409,
+  recurring_expense_not_found: 404,
+  recurring_expense_not_pending: 409,
   expense_category_not_found: 404,
   expense_category_name_taken: 409,
   expense_category_in_use: 409,

@@ -28,6 +28,7 @@ const voided = {
   voidedAt: new Date('2026-11-18T18:30:00.000Z'),
   voidedByName: 'Paola Mendoza',
   voidReason: null,
+  recurringMonth: null,
 };
 
 type Operation = jest.Mock<(...args: unknown[]) => Promise<unknown>>;

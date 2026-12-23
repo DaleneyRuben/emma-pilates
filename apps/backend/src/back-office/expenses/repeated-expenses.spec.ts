@@ -90,27 +90,27 @@ describe('a repeated expense still to pay in a month', () => {
 });
 
 describe('the months a new expense could be paying', () => {
-  const today = day('2026-12-30');
+  const offered = (expense: RepeatedExpense, today: string) =>
+    monthsToOffer(expense, day(today)).map((offer) => offer.month);
 
   it('are the ones still to pay up to this month', () => {
-    expect(monthsToOffer(repeated([pays(october, 1)]), today)).toEqual([
-      november,
-      december,
-    ]);
+    const expense = repeated([pays(october, 1)]);
+    expect(offered(expense, '2026-11-27')).toEqual([november]);
+    expect(offered(expense, '2026-12-10')).toEqual([november, december]);
   });
 
-  it('are next month only once this one is paid', () => {
-    expect(monthsToOffer(repeated([pays(december, 1)]), today)).toEqual([
-      january,
-    ]);
-    expect(
-      monthsToOffer(repeated([pays(january, 1), pays(december, 1)]), today),
-    ).toEqual([]);
+  it('are also the next one in the last three days of the month', () => {
+    const expense = repeated([pays(november, 1)]);
+    expect(offered(expense, '2026-12-28')).toEqual([december]);
+    expect(offered(expense, '2026-12-29')).toEqual([december, january]);
+    const paid = repeated([pays(december, 1)]);
+    expect(offered(paid, '2026-12-30')).toEqual([january]);
+    expect(offered(paid, '2026-12-10')).toEqual([]);
   });
 
   it('are none once it does not repeat', () => {
     expect(
-      monthsToOffer(repeated([pays(november, 1)], december), today),
+      offered(repeated([pays(november, 1)], december), '2026-12-30'),
     ).toEqual([]);
   });
 });

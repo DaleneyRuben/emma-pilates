@@ -10,6 +10,11 @@ import {
 import { civilText, recordBackOfficeAudit } from '../prisma-audit';
 import { requireActiveBranch } from '../booking-references';
 import { runIdempotent } from '../prisma-idempotency';
+import {
+  expensesOfMonth,
+  repeatEdited,
+  repeatRecorded,
+} from './prisma-repeated-expenses';
 
 type Transaction = Prisma.TransactionClient;
 
@@ -20,8 +25,12 @@ export type ExpenseInput = {
   incurredOn: Date;
   /** W11 A: absent on an edit keeps the current detail. */
   detail?: string | null;
+  /** «Se repite cada mes». Absent on an edit keeps it as it is. */
+  repeatsMonthly?: boolean;
+  /** The month of a repeated expense it pays, whatever its date. */
+  pays?: { recurringExpenseId: string; month: Date };
 };
-export type ExpenseChange = Omit<ExpenseInput, 'branchId'> & {
+export type ExpenseChange = Omit<ExpenseInput, 'branchId' | 'pays'> & {
   expenseId: string;
 };
 
@@ -34,22 +43,46 @@ export const expenseSelect = {
   detail: true,
   voidedAt: true,
   voidReason: true,
+  recurringMonth: true,
+  recurringExpenseId: true,
+  recurringExpense: { select: { endedFrom: true } },
   expenseCategory: { select: { name: true } },
   voidedByAccount: { select: { staffMember: { select: { name: true } } } },
 } satisfies Prisma.ExpenseSelect;
 
 type ExpenseRow = Prisma.ExpenseGetPayload<{ select: typeof expenseSelect }>;
 
-export const toExpenseView = ({
-  expenseCategory,
-  voidedByAccount,
-  ...expense
-}: ExpenseRow) => ({
-  ...expense,
-  expenseCategoryName: expenseCategory.name,
+export const toExpenseView = (expense: ExpenseRow) => ({
+  id: expense.id,
+  branchId: expense.branchId,
+  expenseCategoryId: expense.expenseCategoryId,
+  expenseCategoryName: expense.expenseCategory.name,
+  amountCentavos: expense.amountCentavos,
+  incurredOn: expense.incurredOn,
+  detail: expense.detail,
+  voidedAt: expense.voidedAt,
+  voidReason: expense.voidReason,
   voidedByName:
-    voidedByAccount === null ? null : (voidedByAccount.staffMember?.name ?? ''),
+    expense.voidedByAccount === null
+      ? null
+      : (expense.voidedByAccount.staffMember?.name ?? ''),
+  repeatsMonthly: expense.recurringExpense?.endedFrom === null,
+  recurringMonth: expense.recurringMonth,
 });
+
+// A category is in use while an Expense that stands has it (finding 104), or
+// while it repeats: with its payments voided, it is still to pay.
+const usesCategory = {
+  OR: [
+    { voidedAt: null },
+    {
+      recurringExpense: {
+        endedFrom: null,
+        expenses: { none: { voidedAt: null } },
+      },
+    },
+  ],
+} satisfies Prisma.ExpenseWhereInput;
 
 const translate = (error: unknown): never => {
   if (error instanceof BackOfficeError) throw error;
@@ -122,8 +155,7 @@ export const createPrismaExpenses = (
         select: {
           id: true,
           name: true,
-          // An eliminated Expense no longer uses its category (finding 104).
-          _count: { select: { expenses: { where: { voidedAt: null } } } },
+          _count: { select: { expenses: { where: usesCategory } } },
         },
       });
       return categories.map(({ _count, ...category }) => ({
@@ -165,7 +197,10 @@ export const createPrismaExpenses = (
           throw new BackOfficeError('expense_category_not_found');
         }
         const uses = await transaction.expense.count({
-          where: { expenseCategoryId: input.expenseCategoryId, voidedAt: null },
+          where: {
+            expenseCategoryId: input.expenseCategoryId,
+            ...usesCategory,
+          },
         });
         if (uses > 0) throw new BackOfficeError('expense_category_in_use');
         await transaction.expenseCategory.update({
@@ -181,6 +216,8 @@ export const createPrismaExpenses = (
         expenseCategoryId?: string;
         from?: Date;
         to?: Date;
+        /** Its Expenses, a repeated one by the month it pays. */
+        month?: Date;
         voided?: boolean;
         page: number;
         pageSize: number;
@@ -197,6 +234,7 @@ export const createPrismaExpenses = (
           ...(query.from === undefined ? {} : { gte: query.from }),
           ...(query.to === undefined ? {} : { lte: query.to }),
         },
+        ...(query.month === undefined ? {} : expensesOfMonth(query.month)),
         ...(query.voided === undefined
           ? {}
           : { voidedAt: query.voided ? { not: null } : null }),
@@ -236,13 +274,25 @@ export const createPrismaExpenses = (
           accountId: actor.accountId,
           command: 'record_expense',
           idempotencyKey,
-          request: { ...input, incurredOn: civilText(input.incurredOn) },
+          request: {
+            ...input,
+            incurredOn: civilText(input.incurredOn),
+            ...(input.pays === undefined
+              ? {}
+              : {
+                  pays: { ...input.pays, month: civilText(input.pays.month) },
+                }),
+          },
           now: dependencies.now,
         },
         async (transaction) => {
           await requireActiveBranch(transaction, input.branchId);
           await requireCategory(transaction, input.expenseCategoryId);
           const now = dependencies.now();
+          const repeated = await repeatRecorded(transaction, input, {
+            accountId: actor.accountId,
+            now,
+          });
           const expense = await transaction.expense.create({
             data: {
               branchId: input.branchId,
@@ -250,6 +300,7 @@ export const createPrismaExpenses = (
               amountCentavos: input.amountCentavos,
               incurredOn: input.incurredOn,
               detail: input.detail ?? null,
+              ...repeated,
               recordedByAccountId: actor.accountId,
               createdAt: now,
               updatedAt: now,
@@ -264,15 +315,29 @@ export const createPrismaExpenses = (
               incurredOn: civilText(expense.incurredOn),
               expenseCategoryId: expense.expenseCategoryId,
               ...(expense.detail === null ? {} : { detail: expense.detail }),
+              ...(expense.recurringMonth === null
+                ? {}
+                : { recurringMonth: civilText(expense.recurringMonth) }),
             },
           });
           const view = toExpenseView(expense);
-          return { ...view, incurredOn: civilText(view.incurredOn) };
+          return {
+            ...view,
+            incurredOn: civilText(view.incurredOn),
+            recurringMonth:
+              view.recurringMonth === null
+                ? null
+                : civilText(view.recurringMonth),
+          };
         },
       ).catch(translate);
       return {
         ...response,
         incurredOn: new Date(`${response.incurredOn}T00:00:00Z`),
+        // Absent in a response stored before «Se repite cada mes».
+        recurringMonth: response.recurringMonth
+          ? new Date(`${response.recurringMonth}T00:00:00Z`)
+          : null,
       };
     },
 
@@ -285,6 +350,11 @@ export const createPrismaExpenses = (
       requireValues(input);
       const expense = await prisma
         .$transaction(async (transaction) => {
+          // Two edits at once never mark it twice.
+          await transaction.$queryRaw`
+            SELECT "id" FROM "back_office"."expenses"
+            WHERE "id" = ${input.expenseId}::uuid
+            FOR UPDATE`;
           const previous = await transaction.expense.findUnique({
             where: { id: input.expenseId },
             select: expenseSelect,
@@ -297,6 +367,13 @@ export const createPrismaExpenses = (
             throw new BackOfficeError('expense_voided');
           }
           await requireCategory(transaction, input.expenseCategoryId);
+          const repeated = await repeatEdited(transaction, {
+            previous,
+            incurredOn: input.incurredOn,
+            repeatsMonthly: input.repeatsMonthly,
+            accountId: actor.accountId,
+            now: dependencies.now(),
+          });
           const updated = await transaction.expense
             .update({
               where: { id: previous.id, voidedAt: null },
@@ -305,6 +382,7 @@ export const createPrismaExpenses = (
                 amountCentavos: input.amountCentavos,
                 incurredOn: input.incurredOn,
                 ...(input.detail === undefined ? {} : { detail: input.detail }),
+                ...repeated.data,
                 updatedAt: dependencies.now(),
               },
               select: expenseSelect,
@@ -316,7 +394,9 @@ export const createPrismaExpenses = (
               }
               throw error;
             });
-          const metadata: Record<string, string | number | null> = {};
+          const metadata: Record<string, string | number | boolean | null> = {
+            ...repeated.metadata,
+          };
           if (previous.expenseCategoryId !== updated.expenseCategoryId) {
             metadata.previousExpenseCategoryId = previous.expenseCategoryId;
             metadata.expenseCategoryId = updated.expenseCategoryId;

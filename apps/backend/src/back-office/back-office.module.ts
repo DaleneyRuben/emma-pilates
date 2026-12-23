@@ -14,6 +14,7 @@ import { createPrismaEquipmentStocks } from './equipment/prisma-equipment-stocks
 import { createPrismaEquipmentTypes } from './equipment/prisma-equipment-types';
 import { createPrismaSessionEquipment } from './equipment/prisma-session-equipment';
 import { createPrismaExpenses } from './expenses/prisma-expenses';
+import { createPrismaExpenseMonth } from './expenses/prisma-expense-month';
 import { createPrismaVoidExpense } from './expenses/prisma-void-expense';
 import { createPrismaFinance } from './finance/prisma-finance';
 import { readMonthCosts } from './finance/month-cost-facts';
@@ -72,6 +73,7 @@ import type { NotificationRecorder } from '../notifications/prisma-notification-
           expenses: {
             ...createPrismaExpenses(prisma, { now }),
             ...createPrismaVoidExpense(prisma, { now }),
+            ...createPrismaExpenseMonth(prisma, { now }),
           },
           report: createPrismaExpenseReport(prisma, { now }),
           finance: createPrismaFinance(prisma, {

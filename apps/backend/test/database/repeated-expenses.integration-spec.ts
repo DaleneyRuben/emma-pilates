@@ -244,6 +244,28 @@ describe('repeated expenses (PostgreSQL)', () => {
     await expect(world.prisma.recurringExpense.count()).resolves.toBe(1);
   });
 
+  it('follows a corrected date only while it is its one payment', async () => {
+    const marked = await record({ repeatsMonthly: true });
+    const moveTo = async (date: string) =>
+      expenses().updateExpense(
+        {
+          expenseId: marked.id,
+          expenseCategoryId: rent.id,
+          amountCentavos: 650_000,
+          incurredOn: civil(date),
+        },
+        await administrator(),
+      );
+    await expect(moveTo('2026-10-31')).resolves.toMatchObject({
+      recurringMonth: civil('2026-10-01'),
+    });
+    const [{ recurringExpenseId }] = (await monthOf(november)).pending;
+    await record({ pays: { recurringExpenseId, month: november } });
+    await expect(moveTo('2026-09-30')).resolves.toMatchObject({
+      recurringMonth: civil('2026-10-01'),
+    });
+  });
+
   it('offers a new expense of the same category the months still to pay', async () => {
     await record({ repeatsMonthly: true });
     const other = await expenses().createExpenseCategory(
@@ -251,7 +273,7 @@ describe('repeated expenses (PostgreSQL)', () => {
       await administrator(),
     );
     await expect(offersFor(other.id)).resolves.toEqual([]);
-    await expect(offersFor(rent.id)).resolves.toEqual([december]);
+    await expect(offersFor(rent.id)).resolves.toEqual([december, january]);
     const [{ recurringExpenseId }] = (await monthOf(december)).pending;
     await record({
       incurredOn: civil('2026-12-02'),
