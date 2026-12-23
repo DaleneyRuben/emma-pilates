@@ -256,6 +256,19 @@ describe("E-K01 Para contactar", () => {
     );
   });
 
+  it("opens WhatsApp empty for a plan that ended when she does not want promotions", async () => {
+    const { screen } = await openContactList(
+      coordinatorRoutes({
+        "/api/v1/administrator/contact-alerts": () => list([{ ...paola, promotionsRefused: true }]),
+      }),
+    );
+    await fireEvent.press(screen.getByTestId("contact-row-client-paola"));
+    const sheet = within(await screen.findByTestId("contact-sheet"));
+    expect(sheet.queryByText("El mensaje ya va escrito")).toBeNull();
+    await fireEvent.press(sheet.getByRole("button", { name: "WhatsApp" }));
+    expect(Linking.openURL).toHaveBeenLastCalledWith("https://wa.me/59170033003");
+  });
+
   it("shows no banner when she never left the app", async () => {
     const { screen } = await openContactList();
     await fireEvent.press(screen.getByTestId("contact-row-client-carla"));

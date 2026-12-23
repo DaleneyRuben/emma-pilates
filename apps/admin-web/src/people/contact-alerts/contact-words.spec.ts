@@ -75,6 +75,13 @@ describe("the message to somebody in «Seguimiento»", () => {
       message({ planEndsOn, planReasons: ["plan_expired_not_renewed"] }),
     ).toBe(text);
     expect(message({ planEndsOn, classesLeft: 0 })).toBe(text);
+    expect(message({ planEndsOn, promotionsRefused: false })).toBe(text);
+  });
+
+  it("writes nothing about a plan that ended to who does not want promotions", () => {
+    const marked = { promotionsRefused: true };
+    expect(message({ ...marked, planEndsOn: "2026-11-18" })).toBeNull();
+    expect(message(marked)).toContain("un horario");
   });
 
   it("reads well without a name or a sender", () => {

@@ -184,6 +184,25 @@ describe("AW39 Para contactar", () => {
     ).toEqual(["Gabriela Rojas", "Valeria Quiroga", "Paola Quiroga"]);
   });
 
+  it("says who does not want promotions, and opens WhatsApp empty once her plan ended", async () => {
+    server.use(
+      http.get(apiUrl(path), () =>
+        jsonResponse(list([{ ...paola, promotionsRefused: true }, valeria])),
+      ),
+    );
+    renderAdmin("/clientas/para-contactar");
+
+    const row = (await screen.findByText("Paola Quiroga")).closest(
+      "tr",
+    ) as HTMLElement;
+    expect(screen.getAllByText("No quiere promociones")).toHaveLength(1);
+    expect(within(row).getByText("No quiere promociones")).toBeVisible();
+    expect(within(row).getByRole("link", { name: "WhatsApp" })).toHaveAttribute(
+      "href",
+      "https://wa.me/59170088990",
+    );
+  });
+
   it("notes a contact with what happened and a note, and she leaves the list", async () => {
     let items = [valeria, daniela];
     const sent = jest.fn();

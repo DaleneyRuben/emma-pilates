@@ -51,7 +51,10 @@ export function FollowUpList({
       </NeutralNotice>
       <ContactRows<ContactAlertItemDto>
         people={sortContactAlerts(query.data.items)}
-        lines={(item) => [contactRowLine(item)]}
+        lines={(item) => [
+          contactRowLine(item),
+          ...(item.promotionsRefused === true ? ["No quiere promociones"] : []),
+        ]}
         message={contactAlertMessage}
         onLog={onLog}
       />

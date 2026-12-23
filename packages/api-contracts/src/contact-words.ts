@@ -116,7 +116,8 @@ const signed = (
 
 /**
  * TX12: what WhatsApp opens with for somebody on the follow-up, by her most
- * urgent reason. Null when she never had a plan to speak of. Never her health, an amount, or that she stopped coming.
+ * urgent reason. Null when she never had a plan to speak of, or it ended and
+ * she does not want promotions. Never her health, an amount, or that she stopped coming.
  */
 export const contactAlertMessage = (
   item: ContactAlertItemDto,
@@ -129,6 +130,7 @@ export const contactAlertMessage = (
     .slice(0, 10);
   const ended = typeof item.planEndsOn === "string" && item.planEndsOn < today;
   if (ended || has(item, "plan_expired_not_renewed")) {
+    if (item.promotionsRefused === true) return null;
     const date = planDate(item);
     return signed(
       item.name,
