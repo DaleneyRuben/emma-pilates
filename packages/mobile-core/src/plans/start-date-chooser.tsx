@@ -55,13 +55,21 @@ export function StartDateStrip({
 }) {
   const Strip = inCard ? CardStrip : ScrollView;
   const toEdges = !useWideScreen() && !inCard;
+  // E-P02, E-P04: on its closed card the title is in small capitals.
+  const heading = inCard ? (
+    <Text accessibilityRole="header" style={styles.cardTitle} variant="etiqueta">
+      {title}
+    </Text>
+  ) : (
+    <SectionTitle>{title}</SectionTitle>
+  );
   return (
     <View>
       {aside === undefined ? (
-        <SectionTitle>{title}</SectionTitle>
+        heading
       ) : (
         <View style={styles.titleRow}>
-          <SectionTitle>{title}</SectionTitle>
+          {heading}
           {/* Small text on a white capsule, never straight on 100 (audit d7). */}
           <View style={styles.aside}>
             <Text style={styles.asideText} variant="secundario">
@@ -164,6 +172,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.xs,
   },
   asideText: { textAlign: "right" },
+  cardTitle: { marginBottom: spacing.smLg },
   // Redesign C09: 50 wide, 60 high, radius 14, the disc shadow.
   chip: {
     ...shadows.disc,

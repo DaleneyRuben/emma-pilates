@@ -35,10 +35,15 @@ export function CardLabel({ children, end }: { children: string; end?: string })
 /**
  * One white card of rows split by full hairlines (the kit's `rows`). Its
  * label is the group's Lora title above the card (redesign `sec`), with an
- * optional count at its end. Children are the rows themselves.
+ * optional count at its end; a `heading` is the group's title in small
+ * capitals inside the block (E-D19, E-D23, E-D31, E-F13, E-N05, E-P01).
+ * Children are the rows themselves.
  */
 export function RowCard({
   children,
+  heading,
+  headingLine = true,
+  headingRoom = spacing.xs,
   joined = false,
   label,
   labelEnd,
@@ -46,6 +51,11 @@ export function RowCard({
   testID,
 }: {
   children: ReactNode;
+  heading?: string;
+  /** The line between the heading and the first row. */
+  headingLine?: boolean;
+  /** What stands under the heading's words. */
+  headingRoom?: number;
   /** Right under another block of rows on a `bodyScroll`: one line between the two (344u). */
   joined?: boolean;
   label?: string;
@@ -59,9 +69,20 @@ export function RowCard({
   const card =
     rows.length === 0 ? null : (
       <View style={[styles.card, joined && joinedCard(), style]} testID={testID}>
+        {heading === undefined ? null : (
+          <Text
+            accessibilityRole="header"
+            style={[styles.heading, { paddingBottom: headingRoom }]}
+            variant="etiqueta"
+          >
+            {heading}
+          </Text>
+        )}
         {rows.map((row, index) => (
           <Fragment key={row.key ?? index}>
-            {index === 0 ? null : <View style={styles.hairline} testID="row-card-hairline" />}
+            {index === 0 && (heading === undefined || !headingLine) ? null : (
+              <View style={styles.hairline} testID="row-card-hairline" />
+            )}
             {row}
           </Fragment>
         ))}
@@ -193,6 +214,7 @@ const styles = StyleSheet.create({
     paddingTop: spacing.mdLg,
   },
   hairline: { backgroundColor: colors.hairline, height: 1 },
+  heading: { paddingTop: spacing.mdLg },
   label: { flex: 1 },
   labelRow: { alignItems: "center", flexDirection: "row", gap: spacing.md },
   note: {

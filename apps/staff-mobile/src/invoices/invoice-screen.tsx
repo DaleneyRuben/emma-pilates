@@ -291,7 +291,7 @@ export function InvoiceScreen({ route }: { route: { params: { paymentId: string 
             variant="cuerpo"
           >{`${current.clientName} · ${current.purchaseLabel}`}</Text>
         </EmphasisCard>
-        <RowCard label="Datos de la factura">
+        <RowCard heading="Datos de la factura">
           {data === null ? (
             <IconRow icon="document" label="Sin factura" value="No la pidió" />
           ) : (

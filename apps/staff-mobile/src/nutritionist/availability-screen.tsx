@@ -212,7 +212,10 @@ export function AvailabilityScreen() {
       testID="availability-list"
     >
       {notice}
-      <RowCard label={`Horarios semanales · ${countLabel(sorted.length, "horario", "horarios")}`}>
+      <RowCard
+        headingRoom={spacing.smLg}
+        heading={`Horarios semanales · ${countLabel(sorted.length, "horario", "horarios")}`}
+      >
         {sorted.map((block) => (
           <AvailabilityBlockRow
             block={block}
