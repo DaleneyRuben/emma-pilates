@@ -845,10 +845,10 @@ Entra a la app del equipo como Ana. Su barra es **Pagos** · **Clientas** ·
    (reservas de la capacidad). **Cancelar clase** explica **Qué va a pasar**: sin
    reservas, solo «Esto no se puede deshacer. La clase no tiene reservas.»;
    con Lucía anotada, «Se cancela la reserva», «Cada clienta recupera su
-   clase, aun fuera del plazo de 2 h 30» y «Avisamos a cada clienta por
-   notificación». **Sí, cancelar clase** muestra **Clase cancelada** (con
-   Lucía anotada, «Avisamos a la clienta y recuperó su clase.») y **Volver a
-   las clases**; **Volver** la deja como estaba. Confirma solo si quieres perder esa clase.
+   clase» y «A cada una le queda el aviso en su app». **Sí, cancelar clase**
+   muestra **Clase cancelada** (con Lucía anotada, «Cada clienta recuperó su
+   clase.», o «Lucía no recibe avisos en el teléfono. Escríbele.» con su botón
+   **WhatsApp**) y **Listo**. Confirma solo si quieres perder esa clase.
 3. **Clientas** es la misma búsqueda y la misma ficha de Camila, con el
    cobro en efectivo. **Horario** es la semana para leer, con **Cancelar una
    clase** arriba. La prenatal que cancelaste queda al final de ese día, en

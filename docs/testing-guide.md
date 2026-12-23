@@ -14382,8 +14382,9 @@ R. **Pausas, Cancelar clase, Ver la app como… (E-D09 to E-D13,
    clienta ya fue avisada.». Rechazar has no subtitle, example, «Volver» or «No
    se puede deshacer»; its button reads «Elige un motivo», then «Escribe el
    motivo» for «Otro motivo». Cancelar clase lists «Cada clienta recupera su
-   clase», «Avisamos a cada clienta» and «No se puede deshacer.», shows a red
-   box offline and ends with «Avisamos a las N clientas.» and **Listo**; empty
+   clase», «A cada una le queda el aviso en su app» and «No se puede
+   deshacer.», shows a red box offline and ends with «Clase cancelada», whom
+   to write to (Test 269) and **Listo**; empty
    days show only «Elegir otra fecha». Ver la app como… has no intro or
    footnote, one fact and «Sus datos privados no se ven…».
 S. **Sueldos and Pagar sueldo (E-D30 to E-D36f).** Sueldos: «‹ Inicio», with a
@@ -15662,3 +15663,21 @@ A. **A class without the server (client).** In Mis reservas open a booked class,
 B. **The notice's place (staff, tablet).** «Reserva confirmada» in a Client's Reservas and «La clienta ya fue avisada.» in **Pausas** have their centre on the tab bar's centre, in portrait and landscape.
 C. **Confirmar pago (staff, phone).** The panel under **Confirmar pago** and **Rechazar** reaches both sides and the foot of the screen, with one line on top, and the buttons are as wide as the rows above. After deciding one of several payments, «Confirmaste el pago de …» shows under the next one's title for four seconds and never over the buttons, on a phone and in the panel beside **Pagos** on a tablet in portrait and landscape.
 D. **A cancellation that fails (client).** Without a connection, **Cancelar reserva** in the class: the alert stands beside the first word of its sentence, also on two lines. Do it without scrolling first, with the button partly under the tab bar: the class scrolls by itself until the sentence is in sight.
+
+## Test 269: move a late class, and whom to write to after cancelling one (ideas 14 and 7, 2026-12-23)
+
+The server goes first: an app on an older server cancels as before and lists nobody. No migration, no native change. A on a phone and a tablet of each platform (client); B and C the same (staff). Both orientations on the tablets.
+
+A. **Cancelling late with another class today (client).** Book a class that starts in less than 2 h 30, with another class later today that has a place. **Cancelar reserva**: the sheet says «Faltan menos de 2 h 30: si cancelas, se descuenta de tu plan. Si la pasas a otra hora de hoy, no la pierdes.», with **Ver otras clases de hoy** solid on top and **Cancelar y descontar la clase** under it.
+   1. **Ver otras clases de hoy** opens **Reprogramar clase** with today's classes. Choose one and confirm: Mis reservas shows the new class, and the plan keeps its count. Do it from Mis reservas and from the class opened in Reservar.
+   2. With no other class today that has a place, the sheet is the old one: «Faltan menos de 2 h 30: se descuenta de tu plan.» with only **Cancelar y descontar la clase**. The same without a connection, and for a guest («pierdes tu clase de invitada.»).
+   3. A class that overlaps the booked one, or another booking of hers, does not count as another class.
+   4. A client who already bought her next plan can move a class of the current one (the server refused it before).
+B. **Clase cancelada (staff).** Book a class with four kinds of clients: one with the client app open and its notices allowed, one who never signed in, one who turned notices off in the phone's settings (and opened the app after), one who signed out. Horario › the class › **Cancelar esta clase**: the last line reads «A cada una le queda el aviso en su app». Cancel it.
+   1. The first client gets the notice on her phone and is not listed. The other three are, between «Clase cancelada» and «Clase», each with her initials or photo, her number and **WhatsApp**. The line above names up to three («Carla, Rosa y Julia no reciben avisos en el teléfono. Escríbeles.») and counts from four on.
+   2. **WhatsApp** opens the chat with the message written: «Hola, Carla. Te escribimos de Emma Pilates Studio. Cancelamos la clase de hoy, vie 27 nov, a las 18:00 y ya está de vuelta en tu plan.» Another day reads «la clase del mié 2 dic a las 18:30»; a guest reads «Tu clase de invitada sigue disponible.» Nothing is sent by itself. Coming back, the list is still there.
+   3. A client with an incomplete number reads «Celular incompleto», one with none «Sin teléfono», without a button.
+   4. When every phone gets the notice: «Cada clienta recuperó su clase.» and no list. Without bookings: only «Clase cancelada».
+C. **On a tablet (staff).** From **Cancelar una clase** the same list stands in the right panel, with no name or button cut, in portrait and landscape. With a long name on a phone and with large text, the button stays whole.
+
+The web still says «reservas reembolsadas y avisos enviados»; its screen comes apart.
