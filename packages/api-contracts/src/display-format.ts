@@ -99,6 +99,26 @@ export function formatDateTime(input: DateInput): string {
     : `${formatListDate(input)} · ${date.time}`;
 }
 
+const dayIndex = ({ year, month, day }: Civil): number =>
+  Date.UTC(year, month - 1, day) / 86_400_000;
+
+/** «hoy», «mañana», «ayer», and «el jue 19 nov» further away. */
+export function formatNearDay(
+  input: DateInput,
+  now: Date = new Date(),
+): string {
+  const away = dayIndex(civil(input)) - dayIndex(civil(now));
+  if (away === 0) return "hoy";
+  if (away === 1) return "mañana";
+  if (away === -1) return "ayer";
+  return `el ${formatListDate(input)}`;
+}
+
+/** «18:20», in La Paz. */
+export function formatTime(instant: string | Date): string {
+  return civil(instant).time ?? "";
+}
+
 // Grouped by hand: Hermes may read `useGrouping: "always"` as `true`, and
 // Spanish then groups only from 10.000 («Bs 1534,90»).
 function grouped(whole: number): string {
