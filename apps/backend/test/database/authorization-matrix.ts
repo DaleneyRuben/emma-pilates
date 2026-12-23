@@ -181,6 +181,7 @@ export const authorizationMatrix: Record<string, MatrixRow> = {
   'GET /api/v1/bookings': both('deny'),
   'POST /api/v1/purchase-intents': both('deny'),
   'GET /api/v1/purchase-intents/current': both('deny'),
+  'POST /api/v1/purchase-intents/{purchaseIntentId}/close': both('deny'),
   'POST /api/v1/purchase-intents/{purchaseIntentId}/receipt': both('deny'),
   // Booking ADR-0015: the Client's new receipt for an observed Payment.
   'POST /api/v1/payments/{paymentId}/regularization': both('deny', {
