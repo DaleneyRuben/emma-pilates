@@ -87,8 +87,7 @@ describe("Calendar", () => {
     });
   });
 
-  // C12i, E-D32, E-N11: the boards draw ‹ › straight on the card.
-  // C12i, C12i1, 12Ti: a Marfil band between two thin lines joins the two
+  // C12i, 12Ti: a Marfil band between two thin lines joins the two
   // filled days, starting and ending at the middle of their circles.
   it("draws the chosen range as a band between two lines", async () => {
     const screen = await render(
@@ -103,8 +102,11 @@ describe("Calendar", () => {
       />,
     );
 
-    const inside = screen.getByTestId("calendar-day-2026-12-09");
-    expect(inside).toHaveStyle({
+    // The circles stand 1 pt over and under the band, as on the boards.
+    const inside = within(screen.getByTestId("calendar-day-2026-12-09"));
+    expect(inside.getByTestId("calendar-band")).toHaveStyle({
+      bottom: 3,
+      top: 3,
       backgroundColor: "#FAF7F2",
       borderBottomWidth: 1,
       borderColor: "#DABDB8",
@@ -112,6 +114,8 @@ describe("Calendar", () => {
     });
     const start = within(screen.getByTestId("calendar-day-2026-12-07"));
     expect(start.getByTestId("calendar-band-half")).toHaveStyle({
+      bottom: 3,
+      top: 3,
       backgroundColor: "#FAF7F2",
       left: "50%",
       right: 0,
@@ -137,6 +141,7 @@ describe("Calendar", () => {
     expect(screen.queryByTestId("calendar-band-half")).toBeNull();
   });
 
+  // C12i, E-D32, E-N11: the boards draw ‹ › straight on the card.
   it("draws the month arrows bare, with no square behind them", async () => {
     const screen = await render(<Calendar {...base} />);
 
