@@ -1,3 +1,7 @@
+import {
+  founderRenewalDeadline,
+  type FounderRules,
+} from '../payments/founder-membership';
 import type { AuthenticatedPrincipal } from '../../system-identity/authentication/resolve-authenticated-principal';
 import type { SubscriptionSummary } from '../catalog/catalog-repository';
 import { BookingAccessDeniedError } from '../commands/create-booking';
@@ -154,7 +158,9 @@ type LoadClientSubscriptionDependencies = {
     clientId: string,
     after: Date,
   ): Promise<ClientSubscriptionSummary | null>;
-  readFounderRenewal?(clientId: string): Promise<{ gapDays: number } | null>;
+  readFounderRenewal?(
+    clientId: string,
+  ): Promise<Pick<FounderRules, 'founderGapDays' | 'closedDays'> | null>;
   readFreeze?(subscriptionId: string): Promise<ClientFreezeSummary | null>;
   readPlanDurationDays?(subscriptionId: string): Promise<number | null>;
   readRenewalStartsOn?(clientId: string): Promise<string | null>;
@@ -191,7 +197,9 @@ type SubscriptionLookup = {
     clientId: string,
     after: Date,
   ): Promise<ClientSubscriptionSummary | null>;
-  readFounderRenewal?(clientId: string): Promise<{ gapDays: number } | null>;
+  readFounderRenewal?(
+    clientId: string,
+  ): Promise<Pick<FounderRules, 'founderGapDays' | 'closedDays'> | null>;
   readFreeze?(subscriptionId: string): Promise<ClientFreezeSummary | null>;
   readPlanDurationDays?(subscriptionId: string): Promise<number | null>;
   readRenewalStartsOn?(clientId: string): Promise<string | null>;
@@ -218,9 +226,7 @@ const renewalDeadline = async (
 ): Promise<string | null> => {
   const founder = await dependencies.readFounderRenewal?.(clientId);
   if (founder == null) return null;
-  return new Date(realEnd.getTime() + (founder.gapDays + 1) * dayMilliseconds)
-    .toISOString()
-    .slice(0, 10);
+  return founderRenewalDeadline(realEnd, founder).toISOString().slice(0, 10);
 };
 
 const addDays = (day: string, days: number): string =>

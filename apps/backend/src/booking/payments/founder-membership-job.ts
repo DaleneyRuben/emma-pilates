@@ -1,4 +1,5 @@
 import type { PrismaClient } from '../../generated/prisma/client';
+import { readClosedDays } from '../studio-closures/read-closed-days';
 import { readOpeningDays } from './opening-date-moves';
 import {
   AuditActorKind,
@@ -132,7 +133,7 @@ export const createFounderMembershipJob = (
     return endLapsedFounderMemberships({
       today,
       occurredAt,
-      rules: version,
+      rules: { ...version, closedDays: await readClosedDays(prisma) },
       findActive: async () => {
         const rows = await prisma.founderMembership.findMany({
           where: { status: FounderMembershipStatus.ACTIVE, deletedAt: null },

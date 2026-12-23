@@ -15,6 +15,7 @@ import {
 import { hasEarlierPlanPayment } from './founder-plan-history';
 import { readSaleRules, type SaleRules } from './sale-rules';
 import { lapsedHold } from './founder-reservation';
+import { readClosedDays } from '../studio-closures/read-closed-days';
 import { reclaimMissingFounderPlace } from './founder-grant-audit';
 
 type Transaction = Prisma.TransactionClient;
@@ -41,7 +42,7 @@ export const readFounderRules = async (
     },
   });
   if (version === null) throw new Error('Studio Settings have no version');
-  return version;
+  return { ...version, closedDays: await readClosedDays(transaction) };
 };
 
 const founderStatusOf = (status: FounderMembershipStatus): 'active' | 'lost' =>
@@ -124,10 +125,9 @@ export const readFounderPrice = async (
 export const readFounderRenewal = async (
   transaction: Transaction,
   clientId: string,
-): Promise<{ gapDays: number } | null> => {
+): Promise<Pick<FounderRules, 'founderGapDays' | 'closedDays'> | null> => {
   if (!(await readIsFounder(transaction, clientId))) return null;
-  const rules = await readFounderRules(transaction);
-  return { gapDays: rules.founderGapDays };
+  return readFounderRules(transaction);
 };
 
 // The list price stays on the Payment; the discount is stored beside it.

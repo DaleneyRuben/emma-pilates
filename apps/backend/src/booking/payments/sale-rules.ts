@@ -1,5 +1,6 @@
 import { scopedClientWhere } from '../../database/store-review-sql-fragments';
 import type { Prisma } from '../../generated/prisma/client';
+import { readClosedDays } from '../studio-closures/read-closed-days';
 import type { FounderRules } from './founder-membership';
 import type { StartDateRules } from './prisma-start-date-allocation';
 
@@ -35,5 +36,5 @@ export const readSaleRules = async (
      ORDER BY settings.version DESC
      LIMIT 1`;
   if (rules === undefined) throw new Error('Studio Settings have no version');
-  return rules;
+  return { ...rules, closedDays: await readClosedDays(transaction) };
 };

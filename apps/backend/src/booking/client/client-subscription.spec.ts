@@ -136,7 +136,7 @@ describe('loadClientSubscription', () => {
         findActiveSubscription: jest.fn().mockResolvedValue(active),
         findLatestSubscription: jest.fn(),
         findFutureSubscription: jest.fn().mockResolvedValue(null),
-        readFounderRenewal: jest.fn().mockResolvedValue({ gapDays: 7 }),
+        readFounderRenewal: jest.fn().mockResolvedValue({ founderGapDays: 7 }),
       }),
     ).resolves.toEqual({
       status: 'active',
