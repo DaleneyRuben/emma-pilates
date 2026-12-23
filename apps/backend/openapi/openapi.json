@@ -7196,6 +7196,34 @@
         "tags": [
           "UnfinishedPurchases"
         ]
+      },
+      "delete": {
+        "operationId": "undoUnfinishedPurchaseContacted",
+        "parameters": [
+          {
+            "name": "purchaseIntentId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "UnfinishedPurchases"
+        ]
       }
     },
     "/api/v1/administrator/unfinished-purchases/{purchaseIntentId}/close": {

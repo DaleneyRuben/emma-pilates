@@ -291,6 +291,35 @@ export const createPrismaUnfinishedPurchases = (
       });
     },
 
+    /** «Deshacer»: she comes back to the list while she belongs there. */
+    undoContacted: async (
+      purchaseIntentId: string,
+      principal: AuthenticatedPrincipal,
+    ): Promise<void> => {
+      requireOperations(principal);
+      const actor = auditActorOf(principal);
+      await prisma.$transaction(async (transaction) => {
+        const now = dependencies.now();
+        const intent = await transaction.purchaseIntent.findUnique({
+          where: { id: purchaseIntentId },
+          select: { clientId: true },
+        });
+        if (intent === null) throw purchaseNotFound();
+        const undone = await transaction.purchaseIntent.updateMany({
+          where: { id: purchaseIntentId, contactedAt: { not: null } },
+          data: { contactedAt: null, contactedByAccountId: null },
+        });
+        if (undone.count === 0) return;
+        await transaction.auditRecord.create({
+          data: {
+            actionCode: 'purchase_intent.contact_undone',
+            ...purchaseAudit(actor, purchaseIntentId, now),
+            metadata: { clientId: intent.clientId },
+          },
+        });
+      });
+    },
+
     close: async (
       purchaseIntentId: string,
       principal: AuthenticatedPrincipal,

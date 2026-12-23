@@ -27815,6 +27815,132 @@ export const useMarkUnfinishedPurchaseContacted = <
   );
 };
 
+export type undoUnfinishedPurchaseContactedResponse204 = {
+  data: void;
+  status: 204;
+};
+
+export type undoUnfinishedPurchaseContactedResponseSuccess =
+  undoUnfinishedPurchaseContactedResponse204 & {
+    headers: Headers;
+  };
+export type undoUnfinishedPurchaseContactedResponse =
+  undoUnfinishedPurchaseContactedResponseSuccess;
+
+export const getUndoUnfinishedPurchaseContactedUrl = (
+  purchaseIntentId: string,
+) => {
+  return `/api/v1/administrator/unfinished-purchases/${purchaseIntentId}/contacted`;
+};
+
+export const undoUnfinishedPurchaseContacted = async (
+  purchaseIntentId: string,
+  options?: RequestInit,
+  fetchFn?: typeof globalThis.fetch,
+): Promise<undoUnfinishedPurchaseContactedResponse> => {
+  const res = await (fetchFn ?? fetch)(
+    getUndoUnfinishedPurchaseContactedUrl(purchaseIntentId),
+    {
+      ...options,
+      method: "DELETE",
+    },
+  );
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: undoUnfinishedPurchaseContactedResponse["data"] = body
+    ? JSON.parse(body)
+    : undefined;
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as undoUnfinishedPurchaseContactedResponse;
+};
+
+export const getUndoUnfinishedPurchaseContactedMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof undoUnfinishedPurchaseContacted>>,
+    TError,
+    UndoUnfinishedPurchaseContactedMutationVariables,
+    TContext
+  >;
+  fetch?: RequestInit;
+  fetcher?: typeof globalThis.fetch;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof undoUnfinishedPurchaseContacted>>,
+  TError,
+  UndoUnfinishedPurchaseContactedMutationVariables,
+  TContext
+> => {
+  const mutationKey = ["undoUnfinishedPurchaseContacted"];
+  const {
+    mutation: mutationOptions,
+    fetch: fetchOptions,
+    fetcher: fetcherFn,
+  } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, fetch: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof undoUnfinishedPurchaseContacted>>,
+    UndoUnfinishedPurchaseContactedMutationVariables
+  > = (props) => {
+    const { purchaseIntentId } = props ?? {};
+
+    return undoUnfinishedPurchaseContacted(
+      purchaseIntentId,
+      fetchOptions,
+      fetcherFn,
+    );
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UndoUnfinishedPurchaseContactedMutationResult = NonNullable<
+  Awaited<ReturnType<typeof undoUnfinishedPurchaseContacted>>
+>;
+
+export type UndoUnfinishedPurchaseContactedMutationError = unknown;
+export type UndoUnfinishedPurchaseContactedMutationVariables = {
+  purchaseIntentId: string;
+};
+
+export const useUndoUnfinishedPurchaseContacted = <
+  TError = unknown,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof undoUnfinishedPurchaseContacted>>,
+      TError,
+      UndoUnfinishedPurchaseContactedMutationVariables,
+      TContext
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof undoUnfinishedPurchaseContacted>>,
+  TError,
+  UndoUnfinishedPurchaseContactedMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getUndoUnfinishedPurchaseContactedMutationOptions(options),
+    queryClient,
+  );
+};
+
 export type closeUnfinishedPurchaseResponse204 = {
   data: void;
   status: 204;

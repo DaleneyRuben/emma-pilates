@@ -1,5 +1,6 @@
 import {
   Controller,
+  Delete,
   Get,
   Header,
   Headers,
@@ -77,6 +78,26 @@ export class UnfinishedPurchasesController {
     );
     await runPaymentCommand(() =>
       run(() => this.purchases.markContacted(id, principal)),
+    );
+  }
+
+  @Delete(':purchaseIntentId/contacted')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ operationId: 'undoUnfinishedPurchaseContacted' })
+  @ApiParam({ name: 'purchaseIntentId', format: 'uuid' })
+  @ApiNoContentResponse()
+  @Header('Cache-Control', 'no-store')
+  async undoContacted(
+    @Param('purchaseIntentId') purchaseIntentId: string,
+    @Headers('authorization') authorization: string | undefined,
+  ): Promise<void> {
+    const id = requirePurchaseId(purchaseIntentId);
+    const principal = await authenticateBearer(
+      this.principalResolver,
+      authorization,
+    );
+    await runPaymentCommand(() =>
+      run(() => this.purchases.undoContacted(id, principal)),
     );
   }
 
