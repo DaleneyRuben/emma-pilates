@@ -46,6 +46,7 @@ import { PhonePrompt } from "./phone-prompt";
 import { HomeStandingNotice } from "./home-standing-notice";
 import { ComingSoonShortcuts, PresaleHomeCard } from "../presale/presale-request";
 import { bookingList, type BookingListParams } from "../booking/booking-list";
+import { HomeFullWidth } from "./home-width";
 import { promotionCardMaxWidth } from "./promotion-image";
 import { PromotionsCarousel } from "./promotions-carousel";
 import { useHomeRefresh } from "./use-home-refresh";
@@ -309,21 +310,23 @@ export function HomeScreen() {
               testID="home-offline-notice"
             />
           ) : null}
-          <HomeStandingNotice
-            hasActivePlan={hasActivePlan}
-            onOpenPayment={() => navigation.navigate("PaymentStatus")}
-            onOpenSubscription={() => navigation.navigate("Subscription")}
-            onRegularize={() => navigation.navigate("RegularizePayment")}
-            pause={pause}
-            planName={view.subscription?.planName ?? ""}
-            standing={standing}
-          />
-          {freezeNotice === null ? null : (
-            <HomeFreezeNotice
-              freeze={freezeNotice}
-              onOpen={() => navigation.navigate("Subscription")}
+          <HomeFullWidth.Provider value={iPadPairs}>
+            <HomeStandingNotice
+              hasActivePlan={hasActivePlan}
+              onOpenPayment={() => navigation.navigate("PaymentStatus")}
+              onOpenSubscription={() => navigation.navigate("Subscription")}
+              onRegularize={() => navigation.navigate("RegularizePayment")}
+              pause={pause}
+              planName={view.subscription?.planName ?? ""}
+              standing={standing}
             />
-          )}
+            {freezeNotice === null ? null : (
+              <HomeFreezeNotice
+                freeze={freezeNotice}
+                onOpen={() => navigation.navigate("Subscription")}
+              />
+            )}
+          </HomeFullWidth.Provider>
           {narrowPair ? (
             <>
               <TabletColumns left={nextClassBlock} right={planBlock} testID="home-pair" />
