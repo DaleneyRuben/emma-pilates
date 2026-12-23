@@ -120,6 +120,9 @@ export const Banknote = icon(
     <path d="M6.5 9.5v5M17.5 9.5v5" />
   </>,
 );
+export const Bell = icon(
+  <path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5h4" />,
+);
 export const CirclePause = icon(
   <>
     <circle cx="12" cy="12" r="8.5" />

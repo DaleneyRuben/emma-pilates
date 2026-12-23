@@ -1,6 +1,6 @@
 import type { FreezeReviewDto } from "@pilates/api-contracts";
+import { formatDayCount } from "../../lib/day-range";
 import {
-  freezeDayCount,
   freezeDecidedBy,
   freezeDecidedPlanEnd,
   freezePendingPlanEnd,
@@ -21,9 +21,9 @@ const base: FreezeReviewDto = {
 
 describe("freeze format (walkthrough findings 52/53)", () => {
   it("counts both frozen days", () => {
-    expect(freezeDayCount("2026-11-10", "2026-11-16")).toBe("7 días");
-    expect(freezeDayCount("2026-11-30", "2026-12-02")).toBe("3 días");
-    expect(freezeDayCount("2026-11-10", "2026-11-10")).toBe("1 día");
+    expect(formatDayCount("2026-11-10", "2026-11-16")).toBe("7 días");
+    expect(formatDayCount("2026-11-30", "2026-12-02")).toBe("3 días");
+    expect(formatDayCount("2026-11-10", "2026-11-10")).toBe("1 día");
   });
 
   it("shows what approving a pending request does to the plan end", () => {
@@ -72,13 +72,13 @@ describe("freeze format (walkthrough findings 52/53)", () => {
       decidedByName: "Paola Mendoza",
     };
     expect(freezeDecidedBy(decided)).toBe(
-      "Decidido por Paola Mendoza · dom 8 nov · 10:15",
+      "Decidida por Paola Mendoza · dom 8 nov · 10:15",
     );
     expect(freezeDecidedBy({ ...decided, decidedByName: null })).toBe(
-      "Decidido · dom 8 nov · 10:15",
+      "Decidida · dom 8 nov · 10:15",
     );
     expect(freezeDecidedBy({ ...decided, decidedAt: null })).toBe(
-      "Decidido por Paola Mendoza",
+      "Decidida por Paola Mendoza",
     );
     expect(
       freezeDecidedBy({ ...decided, decidedAt: null, decidedByName: null }),
@@ -88,7 +88,7 @@ describe("freeze format (walkthrough findings 52/53)", () => {
 
 // Owner 2026-11-08: a withdrawal is the Client's, never a refusal.
 describe("a withdrawn freeze", () => {
-  it("reads «Retirado por la clienta» with the unchanged end", () => {
+  it("reads «Retirada por la clienta» with the unchanged end", () => {
     const withdrawn: FreezeReviewDto = {
       ...base,
       state: "withdrawn",
@@ -97,8 +97,20 @@ describe("a withdrawn freeze", () => {
       decidedByName: "Valeria Quiroga",
     };
     expect(freezeDecidedBy(withdrawn)).toBe(
-      "Retirado por la clienta · dom 8 nov · 10:15",
+      "Retirada por la clienta · dom 8 nov · 10:15",
     );
     expect(freezeDecidedPlanEnd(withdrawn)).toBe("vie 5 feb");
+  });
+
+  it("says who gave a pause for her health, and the day", () => {
+    expect(
+      freezeDecidedBy({
+        ...base,
+        kind: "health",
+        state: "approved",
+        decidedAt: "2026-11-27T15:00:00.000Z",
+        decidedByName: "Paola Mendoza",
+      }),
+    ).toBe("La dio Paola Mendoza · vie 27 nov");
   });
 });

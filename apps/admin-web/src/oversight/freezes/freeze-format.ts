@@ -4,17 +4,8 @@ import {
   type FreezeReviewDto,
 } from "@pilates/api-contracts";
 
-const civilUtc = (date: string) => new Date(`${date}T00:00:00.000Z`).getTime();
-
 /** «jue 5 feb», the shared list date (FIX-090). */
 const shortDay = (date: string): string => formatListDate(date);
-
-/** «7 días» from the first to the last frozen day, both counted. */
-export function freezeDayCount(startsOn: string, endsOn: string): string {
-  const days =
-    Math.round((civilUtc(endsOn) - civilUtc(startsOn)) / 86_400_000) + 1;
-  return days === 1 ? "1 día" : `${days} días`;
-}
 
 /**
  * «jue 12 feb (antes jue 5 feb)»: what approving a pending request does to
@@ -49,20 +40,26 @@ export function freezeDecidedPlanEnd(
 }
 
 /**
- * «Decidido por Paola Mendoza · dom 8 nov · 10:15» in La Paz time, dropping what
- * an older API leaves out.
+ * «Decidida por Paola Mendoza · dom 8 nov · 10:15» in La Paz time, dropping what
+ * an older API leaves out. A pause for her health was given, not decided.
  */
 export function freezeDecidedBy(freeze: FreezeReviewDto): string | undefined {
   const { decidedAt, decidedByName } = freeze;
   // A withdrawal is the Client's own (owner 2026-11-08), never a refusal.
   const withdrawn = freeze.state === "withdrawn";
   if (!decidedAt && !decidedByName && !withdrawn) return undefined;
-  const verb = withdrawn ? "Retirado" : "Decidido";
+  const verb = withdrawn
+    ? "Retirada"
+    : freeze.kind === "health"
+      ? "La dio"
+      : "Decidida";
   const by = withdrawn
     ? " por la clienta"
     : decidedByName
-      ? ` por ${decidedByName}`
+      ? `${freeze.kind === "health" ? " " : " por "}${decidedByName}`
       : "";
   if (!decidedAt) return `${verb}${by}`;
-  return `${verb}${by} · ${formatDateTime(decidedAt)}`;
+  const when =
+    freeze.kind === "health" ? shortDay(decidedAt) : formatDateTime(decidedAt);
+  return `${verb}${by} · ${when}`;
 }

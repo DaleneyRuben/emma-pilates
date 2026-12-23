@@ -124,8 +124,6 @@
    * Nothing casts a shadow but the phone's tab bar. A card's edge is a 1 px
    * line, drawn as a ring so it never moves what is inside.
    */
-  --shadow-tarjeta: 0 0 0 1px var(--color-borde);
-  --shadow-tarjeta-hover: 0 0 0 1px var(--color-borde-fuerte);
   --shadow-popover: 0 0 0 1px var(--color-borde);
   --shadow-barra: 0 8px 22px -8px rgba(74, 74, 74, 0.55);
   --shadow-foco: 0 0 0 3px rgba(147, 97, 93, 0.4);

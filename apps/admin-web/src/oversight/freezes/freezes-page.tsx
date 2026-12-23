@@ -1,19 +1,30 @@
 import type { FreezeReviewDto } from "@pilates/api-contracts";
 import { useQuery } from "@tanstack/react-query";
+import { useNavigate } from "@tanstack/react-router";
 import { useState, type ReactNode } from "react";
 import { CatalogPage } from "../../catalog/catalog-page";
-import { FilterChips } from "../../components/ui/filter-chips";
-import { decidedFreezeColumns, pendingFreezeColumns } from "./freeze-columns";
+import {
+  segmentClass,
+  segmentCurrentClass,
+  segmentedBarClass,
+} from "../../components/ui/segmented";
+import { cn } from "../../lib/cn";
 import {
   decidedFreezesQueryOptions,
   requestedFreezesQueryOptions,
 } from "./freeze-queries";
 import { FreezeReviewPanel } from "./freeze-review-panel";
+import {
+  decidedFreezeCard,
+  freezeColumns,
+  opensFile,
+  pendingFreezeCard,
+} from "./freeze-rows";
 
 type FreezeView = "pending" | "decided";
 
-// FIX-091 (W16 A): the two views as chips, the pending one with its count.
-function ViewChips({
+/** The page's two views, the pending one with its count (345). */
+function Views({
   view,
   pending,
   onChange,
@@ -22,25 +33,42 @@ function ViewChips({
   pending: number | undefined;
   onChange: (view: FreezeView) => void;
 }) {
+  const options = [
+    {
+      value: "pending",
+      label: pending === undefined ? "Por decidir" : `Por decidir · ${pending}`,
+    },
+    { value: "decided", label: "Decididas" },
+  ] as const;
   return (
-    <FilterChips<FreezeView>
-      label="Congelamientos"
-      value={view}
-      options={[
-        { value: "pending", label: "Por decidir", count: pending },
-        { value: "decided", label: "Decididos" },
-      ]}
-      onChange={(next) => onChange(next ?? "pending")}
-    />
+    <div
+      role="group"
+      aria-label="Pausas"
+      className={cn(segmentedBarClass, "md:w-[300px]")}
+    >
+      {options.map(({ value, label }) => (
+        <button
+          key={value}
+          type="button"
+          aria-pressed={value === view}
+          onClick={() => onChange(value)}
+          className={cn(segmentClass, value === view && segmentCurrentClass)}
+        >
+          {label}
+        </button>
+      ))}
+    </div>
   );
 }
 
 const listProps = {
-  title: "Congelamientos",
-  loadingMessage: "Cargando congelamientos…",
-  what: "los congelamientos",
+  title: "Pausas",
+  loadingMessage: "Cargando pausas…",
+  what: "las pausas",
   search: { page: 1, pageSize: 40 },
   onPageChange: () => undefined,
+  columns: () => freezeColumns,
+  rows: true,
 };
 
 function PendingFreezes({ filter }: { filter: ReactNode }) {
@@ -49,28 +77,21 @@ function PendingFreezes({ filter }: { filter: ReactNode }) {
     <CatalogPage<FreezeReviewDto>
       {...listProps}
       subtitle="Solicitudes pendientes de una clienta."
-      emptyMessage={
-        <span className="text-texto">No hay solicitudes pendientes.</span>
-      }
+      emptyMessage="No hay solicitudes pendientes."
       filter={filter}
       query={query}
-      columns={(open) => pendingFreezeColumns(open)}
+      card={pendingFreezeCard}
+      beside
+      detailWidth={440}
       panelTitles={{
-        create: "Congelamiento",
-        edit: (freeze) => `${freeze.clientName} · congelamiento`,
+        create: "Pausa",
+        edit: (freeze) => `${freeze.clientName} · pausa`,
       }}
+      detailHead={() => ({ compact: true, line: "Solicitud de la clienta" })}
+      panelDescription={() => "Solicitud de la clienta"}
       renderForm={(freeze, done) =>
         freeze === undefined ? null : (
           <FreezeReviewPanel freeze={freeze} onDone={done} />
-        )
-      }
-      footer={
-        query.data === undefined || query.data.totalItems === 0 ? null : (
-          // Follow-up 285 (rule 3): in a white card, never loose on the 100.
-          <p className="rounded-tarjeta bg-superficie px-4 py-3 tipo-compacto text-texto shadow-tarjeta">
-            Aprobar o rechazar se hace dentro de cada solicitud; rechazar pide
-            confirmación.
-          </p>
         )
       }
     />
@@ -79,34 +100,39 @@ function PendingFreezes({ filter }: { filter: ReactNode }) {
 
 function DecidedFreezes({ filter }: { filter: ReactNode }) {
   const query = useQuery(decidedFreezesQueryOptions());
+  const navigate = useNavigate();
+  const openFile = ({ clientId, clientName }: FreezeReviewDto) =>
+    void navigate({
+      to: "/clientas",
+      search: { q: clientName, cliente: clientId },
+    });
   return (
-    <CatalogPage
+    <CatalogPage<FreezeReviewDto>
       {...listProps}
       subtitle="Solicitudes aprobadas, rechazadas o retiradas."
-      emptyMessage={
-        <span className="text-texto">
-          Todavía no hay congelamientos decididos.
-        </span>
-      }
+      emptyMessage="Todavía no hay pausas decididas."
       filter={filter}
       query={query}
-      columns={decidedFreezeColumns}
+      card={(freeze) => decidedFreezeCard(freeze, openFile)}
+      canOpen={opensFile}
+      onTap={(freeze) => {
+        openFile(freeze);
+        return true;
+      }}
+      renderForm={() => null}
     />
   );
 }
 
 // Findings 52/53: the pending requests show what approving does to the plan
-// end; «Decididos» keeps the approved and refused ones as history. FIX-091
-// (W16 A + B): each pending one is decided in its review panel.
+// end; «Decididas» keeps what was decided as history, with the pauses given
+// for a Client's health (347). FIX-091 (W16 A + B): each pending one is
+// decided in its review panel.
 export function FreezesPage() {
   const [view, setView] = useState<FreezeView>("pending");
   const pending = useQuery(requestedFreezesQueryOptions());
   const filter = (
-    <ViewChips
-      view={view}
-      pending={pending.data?.totalItems}
-      onChange={setView}
-    />
+    <Views view={view} pending={pending.data?.totalItems} onChange={setView} />
   );
 
   return view === "pending" ? (
