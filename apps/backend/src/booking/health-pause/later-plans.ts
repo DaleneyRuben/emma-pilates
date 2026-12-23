@@ -1,4 +1,10 @@
 import { addCivilDays } from '../../time/bolivia-time';
+import {
+  endAfterOpenDays,
+  noClosedDays,
+  openDaysIn,
+  type ClosedDays,
+} from '../studio-closures/closed-days';
 import type {
   HealthPauseDates,
   HealthPausePlan,
@@ -76,9 +82,15 @@ export type LostWithFreezes = {
 
 /** Later plans keep their own days and follow the paused one. */
 export const movePlans = (
-  plans: readonly HealthPausePlan[],
+  plans: readonly Pick<
+    HealthPausePlan,
+    'id' | 'kind' | 'startsOn' | 'endsOn'
+  >[],
   target: HealthPauseDates & { gained: number },
   lost: LostWithFreezes,
+  closed: ClosedDays = noClosedDays,
+  /** What each plan's length already left out: differs only while closing. */
+  closedBefore: ClosedDays = closed,
 ): {
   plans: (HealthPauseDates & { id: string })[];
   saleFollows: (saleId: string) => number;
@@ -98,9 +110,10 @@ export const movePlans = (
         addCivilDays(plan.startsOn, follow.plans.get(plan.id)!),
         addCivilDays(previousEnd, 1),
       );
-      const endsOn = addCivilDays(
+      const endsOn = endAfterOpenDays(
         startsOn,
-        daysFrom(plan.startsOn, plan.endsOn) - lost.now(plan.id),
+        openDaysIn(plan, closedBefore) - lost.now(plan.id),
+        closed,
       );
       previousEnd = endsOn;
       return { id: plan.id, startsOn, endsOn };

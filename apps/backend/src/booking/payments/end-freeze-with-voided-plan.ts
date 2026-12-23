@@ -4,6 +4,11 @@ import type { AuditActor } from '../../system-identity/authentication/audit-acto
 import { addCivilDays, boliviaDate } from '../../time/bolivia-time';
 import { recordFreezeAudit } from '../health-pause/apply-health-pause-freezes';
 import { writePlanDates } from '../health-pause/apply-health-pause-plans';
+import {
+  addOpenDays,
+  noClosedDays,
+  openDaysIn,
+} from '../studio-closures/closed-days';
 import { daysFrom } from '../health-pause/later-plans';
 import {
   loadHealthPauseFacts,
@@ -73,22 +78,23 @@ export const endFreezeOfVoidedPlan = async (
   });
   if (freeze === null) return false;
   const running = freeze.startsOn < today;
-  const unused = running
-    ? daysFrom(yesterday, freeze.endsOn)
-    : daysFrom(freeze.startsOn, freeze.endsOn) + 1;
-
   const loaded = await loadHealthPauseFacts(transaction, {
     clientId,
     since: today,
     now,
     current: null,
   });
+  const closed = loaded.facts.closedDays ?? noClosedDays;
+  const unused = openDaysIn(
+    { startsOn: running ? today : freeze.startsOn, endsOn: freeze.endsOn },
+    closed,
+  );
   const { planDates, sales } = withoutHealthPause(
     {
       ...loaded.facts,
       plans: loaded.facts.plans.map((plan) =>
         plan.id === subscriptionId
-          ? { ...plan, endsOn: addCivilDays(plan.endsOn, -unused) }
+          ? { ...plan, endsOn: addOpenDays(plan.endsOn, -unused, closed) }
           : plan,
       ),
       withdrawnFreezes: [freeze.id],
@@ -107,9 +113,10 @@ export const endFreezeOfVoidedPlan = async (
       pauseId: freeze.id,
       audit: actor,
       now,
-      planEndsOn: addCivilDays(
+      planEndsOn: addOpenDays(
         loaded.stored.get(subscriptionId)!.endsOn,
         -unused,
+        closed,
       ),
     },
   );

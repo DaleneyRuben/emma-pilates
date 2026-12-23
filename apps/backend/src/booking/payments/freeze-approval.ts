@@ -23,6 +23,7 @@ import {
   refuseWhenNextPlanIsPaused,
   writeFreezeMoves,
 } from './freeze-moves';
+import { readClosedDays } from '../studio-closures/read-closed-days';
 import { isPlanHeld } from './freeze-window';
 import { readLiveHealthPause } from '../health-pause/live-pauses';
 import { PaymentRuleError } from './payment-errors';
@@ -152,6 +153,7 @@ export const approveFreeze = async (
     existingRequest: null,
     subscriptionStartsOn: row.subscription.startsOn,
     held: await isPlanHeld(transaction, row.subscriptionId),
+    closedDays: await readClosedDays(transaction),
   });
   // A health pause withdraws every request; one sent at the same moment may
   // have outlived it.

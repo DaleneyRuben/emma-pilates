@@ -133,6 +133,9 @@ const readUnconfirmed = (
                  + coalesce((SELECT sum(days) FROM booking.freeze_moves
                               WHERE payment_id = sale.payment_id
                                  OR purchase_intent_id = sale.intent_id), 0)::int
+                 + coalesce((SELECT sum(days) FROM booking.studio_closure_moves
+                              WHERE payment_id = sale.payment_id
+                                 OR purchase_intent_id = sale.intent_id), 0)::int
                  + coalesce((SELECT sum(days) FROM booking.health_pause_sale_moves
                               WHERE payment_id = sale.payment_id
                                  OR purchase_intent_id = sale.intent_id), 0)::int

@@ -1,5 +1,6 @@
 import type { Prisma } from '../../generated/prisma/client';
 import type { NotificationRecorder } from '../../notifications/prisma-notification-store';
+import { noClosedDays, openDaysIn } from '../studio-closures/closed-days';
 import {
   applyFreezeEffects,
   restorableFreezes,
@@ -14,7 +15,7 @@ import {
 } from './plan-health-pause';
 import { settleHealthPause, type Actor } from './settle-health-pause';
 import { withoutHealthPause } from './without-health-pause';
-import { pausedDays, type StoredHealthPause } from './stored-health-pause';
+import type { StoredHealthPause } from './stored-health-pause';
 
 type Transaction = Prisma.TransactionClient;
 
@@ -29,6 +30,7 @@ export const decideHealthPauseRemoval = async (
     now,
     current,
   });
+  const closed = loaded.facts.closedDays ?? noClosedDays;
   const freezes = await restorableFreezes(transaction, current, now);
   const { planDates, sales } = withoutHealthPause(
     loaded.facts,
@@ -36,10 +38,13 @@ export const decideHealthPauseRemoval = async (
     freezes.map((effect) => ({
       freezeId: effect.freezeId,
       subscriptionId: effect.freeze.subscriptionId,
-      days: pausedDays({
-        startsOn: effect.freeze.startsOn,
-        endsOn: effect.endsOnBefore,
-      }),
+      days: openDaysIn(
+        {
+          startsOn: effect.freeze.startsOn,
+          endsOn: effect.endsOnBefore,
+        },
+        closed,
+      ),
     })),
   );
   if (
@@ -47,6 +52,7 @@ export const decideHealthPauseRemoval = async (
       loaded.facts.otherPauses,
       planDates,
       loaded.stored.get(current.subscriptionId)!.startsOn,
+      closed,
     )
   ) {
     throw new HealthPauseError('health_pause_other_outside_plan');

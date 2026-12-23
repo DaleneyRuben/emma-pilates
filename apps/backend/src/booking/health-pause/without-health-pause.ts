@@ -1,4 +1,5 @@
 import { addCivilDays } from '../../time/bolivia-time';
+import { addOpenDays, noClosedDays } from '../studio-closures/closed-days';
 import { movedByFreezes, movePlans, renewalWindowDays } from './later-plans';
 import type {
   HealthPauseDates,
@@ -26,6 +27,7 @@ export const withoutHealthPause = (
   planDates: Map<string, HealthPauseDates>;
   sales: HealthPauseSale[];
 } => {
+  const closed = facts.closedDays ?? noClosedDays;
   const restoredDays = (planId: string): number =>
     restored
       .filter((freeze) => freeze.subscriptionId === planId)
@@ -38,7 +40,7 @@ export const withoutHealthPause = (
   );
   const plans = facts.plans.map((plan) => ({
     ...plan,
-    endsOn: addCivilDays(plan.endsOn, restoredDays(plan.id)),
+    endsOn: addOpenDays(plan.endsOn, restoredDays(plan.id), closed),
   }));
   const paused = plans.find((plan) => plan.id === pausedPlanId)!;
   const later = movePlans(
@@ -53,6 +55,7 @@ export const withoutHealthPause = (
       before: lost,
       moved: movedByFreezes(facts.freezeMoves, gone),
     },
+    closed,
   );
   // The latest start its confirmation accepts. There is no earliest one here:
   // a renewal may start before the plan ends when no class was left.

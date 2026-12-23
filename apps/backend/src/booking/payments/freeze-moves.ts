@@ -1,6 +1,8 @@
 import type { Prisma } from '../../generated/prisma/client';
 import { FreezeState } from '../../generated/prisma/client';
-import { addCivilDays, boliviaDate } from '../../time/bolivia-time';
+import { boliviaDate } from '../../time/bolivia-time';
+import { noClosedDays, openDaysIn } from '../studio-closures/closed-days';
+import { readClosedDays } from '../studio-closures/read-closed-days';
 import {
   loadHealthPauseFacts,
   type LoadedHealthPause,
@@ -21,6 +23,7 @@ import {
   describeCancellations,
   type FreezeCancelledBooking,
 } from './freeze-cancellations';
+import { endWithFreeze } from './freeze';
 import { PaymentRuleError } from './payment-errors';
 
 type Transaction = Prisma.TransactionClient;
@@ -71,14 +74,16 @@ export const decideFreezeMoves = async (
   const frozen = plans.find((plan) => plan.id === subscriptionId);
   if (frozen === undefined) return { moves: [], uncovered: [], loaded };
   const none = () => 0;
+  const closed = loaded.facts.closedDays ?? noClosedDays;
   const later = movePlans(
     plans,
     {
       startsOn: frozen.startsOn,
       endsOn: extendedEndsOn,
-      gained: daysFrom(input.freeze.startsOn, input.freeze.endsOn) + 1,
+      gained: openDaysIn(input.freeze, closed),
     },
     { now: none, before: none, moved: none },
+    closed,
   );
   const movedSales = moveSales(
     sales,
@@ -208,12 +213,15 @@ export const readFreezeEffects = async (
     },
   });
   if (freeze === null) return {};
-  const days = daysFrom(freeze.startsOn, freeze.endsOn) + 1;
   const following = await decideFreezeMoves(transaction, {
     clientId: freeze.clientId,
     subscriptionId: freeze.subscriptionId,
     freeze,
-    extendedEndsOn: addCivilDays(freeze.subscription.endsOn, days),
+    extendedEndsOn: endWithFreeze(
+      freeze.subscription.endsOn,
+      freeze,
+      await readClosedDays(transaction),
+    ),
     now,
   });
   const inside = await bookingsInsideFreeze(transaction, { ...freeze, now });
