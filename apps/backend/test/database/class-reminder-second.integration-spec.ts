@@ -212,20 +212,26 @@ describe('the second class reminder (PostgreSQL)', () => {
 
   it('never announces the old time of a class moved while the reminders go out', async () => {
     const first = await book(at(15, 18));
-    const second = await book(at(15, 19));
+    const second = await book(at(15, 20));
     const [early, late] = [first, second].sort((one, other) =>
       one.booking.id.localeCompare(other.booking.id),
     );
 
     // The later Booking's class moves once the sweep has read both.
-    await run(at(15, 16), async (transaction, notice) => {
+    await run(at(15, 17), async (transaction, notice) => {
       if (notice.businessEventKey.endsWith(early.booking.id)) {
-        await move(late.session.id, at(15, 21));
+        await move(late.session.id, at(15, 19));
+        await prisma.session.update({
+          where: { id: late.session.id },
+          data: { minimumBookingsCheckCompletedAt: at(15, 16) },
+        });
       }
       return recordNotification(transaction, notice);
     });
 
     await expect(reminders(early.booking.id)).resolves.toHaveLength(1);
-    await expect(reminders(late.booking.id)).resolves.toEqual([]);
+    await expect(reminders(late.booking.id)).resolves.toEqual([
+      [`Hoy: ${classType.name} a las 19:00`, expect.any(String)],
+    ]);
   });
 });
