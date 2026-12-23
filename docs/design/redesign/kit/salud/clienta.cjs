@@ -14,8 +14,8 @@ module.exports = (design) => { const files = [];
   const cambia = (html, pares, name) => pares.reduce((s, [a, b]) => { const hit = typeof a === 'string' ? s.includes(a) : a.test(s); if (!hit) throw new Error(`347: ${name} no longer has ${a}`); return typeof a === 'string' ? s.split(a).join(b) : s.replace(a, () => b); }, html);
   const put = (from, to, title, pares) => { const html = cambia(lee(from), [[/<title>[^<]*<\/title>/, `<title>${title}</title>`], ...pares], from); fs.writeFileSync(path.join(design, 'client', to), html); files.push(`client/${to}`); return html; };
 
-  put('phone/C02g-inicio-plan-congelado.dc.html', 'phone/C02w-inicio-en-pausa.dc.html', 'C02w · Inicio · plan en pausa, dada por el estudio', [['Del lun 23 al dom 29 nov', `Hasta el ${f(A)}`]]);
-  put('phone/C03p-reservar-congelado-sin-dia-de-vuelta.dc.html', 'phone/C03w-reservar-en-pausa.dc.html', 'C03w · Reservar · plan en pausa, dada por el estudio', [['Del vie 27 nov al dom 6 dic. Tu plan vence el sáb 6 mar.', `Hasta el ${f(A)}. Tu plan vence el ${f(VENCE)}.`]]);
+  put('phone/C02g-inicio-plan-congelado.dc.html', 'phone/C02w-inicio-en-pausa.dc.html', 'C02w · Inicio · plan en pausa, dada por el estudio', [['Hasta el dom 29 nov', `Hasta el ${f(A)}`]]);
+  put('phone/C03p-reservar-congelado-sin-dia-de-vuelta.dc.html', 'phone/C03w-reservar-en-pausa.dc.html', 'C03w · Reservar · plan en pausa, dada por el estudio', [['Hasta el dom 6 dic. Tu plan vence el sáb 6 mar.', `Hasta el ${f(A)}. Tu plan vence el ${f(VENCE)}.`]]);
   put('phone/C04j-detalle-dia-congelado.dc.html', 'phone/C04w-detalle-en-pausa.dc.html', 'C04w · Detalle · plan en pausa ese día, dada por el estudio', [['Tu plan está en pausa hasta el jue 3 dic.', `Tu plan está en pausa hasta el ${f(A)}.`]]);
   const enPausa = [['En pausa hasta el dom 29 nov', `En pausa hasta el ${f(A)}`], ['lun 30 nov', f(VUELVE)], ['sáb 27 feb', f(VENCE)], EMPEZO];
   const mi = put('phone/C12e-mi-plan-congelado-ahora.dc.html', 'phone/C12z-mi-plan-en-pausa.dc.html', 'C12z · Mi plan · en pausa, dada por el estudio', enPausa);
@@ -43,6 +43,11 @@ module.exports = (design) => { const files = [];
   const tira = /<div style="[^"]*" data-c="tira-de-dias">.*?<\/a><\/div>/; const enPausaHoy = trozo(reservar, /<div style="[^"]*" data-c="tarjeta-principal">.*?<\/a><\/div><\/div>/, 'C03w');
   put('tablet/02Tn-inicio-sin-proxima-clase.dc.html', 'tablet/02Tr-inicio-en-pausa.dc.html', '02Tr · Inicio · plan en pausa, dada por el estudio', [[/(?<=data-c="columna">)(?=<a style="[^"]*" href="[^"]*" data-c="boton-solido">)/, tarjeta], [/<span style="[^"]*">¡Llevas 1 clase esta semana! 💪<\/span>/, '']]);
   put('tablet/03Tc-reservar-dia-vacio.dc.html', 'tablet/03Tq-reservar-en-pausa.dc.html', '03Tq · Reservar · plan en pausa, dada por el estudio', [[tira, trozo(reservar, tira, 'C03w')], [/<div style="[^"]*" data-c="vacio"><span[^>]*><img.*?Ver el lunes 30<\/span><\/a><\/div><\/div>/, enPausaHoy]]);
+
+  // Perfil: «En pausa» takes the place of «Por vencer» while a pause runs. The tablet takes the plan card of the phone.
+  const perfil = put('phone/C18p1-perfil-plan-por-vencer.dc.html', 'phone/C18w-perfil-en-pausa.dc.html', 'C18w · Perfil · plan en pausa', [['aria-label="Plan actual, Por vencer"', 'aria-label="Plan actual, En pausa"'], ['>Por vencer<', '>En pausa<']]);
+  const ficha = /<a [^>]*data-c="plan"[^>]*>.*?<\/a>/;
+  put('tablet/18T Perfil (Tablet).dc.html', 'tablet/18Tw-perfil-en-pausa.dc.html', '18Tw · Perfil · plan en pausa', [[ficha, trozo(perfil, ficha, 'C18w').replace(/href="[^"]*"/, 'href="#"')]]);
 
   // Tablet: Mi plan keeps its two columns; upright, on its side and Android (12Tv frames).
   const T12 = 'tablet/12T Mi Plan (Tablet).dc.html';

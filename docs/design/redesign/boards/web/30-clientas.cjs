@@ -59,7 +59,7 @@ const TABS = (on, coord) => P.seg(coord ? ['Resumen', 'Reservas', 'Evaluaciones'
 const plan = (o = {}) => (o.none ? S.facts([['Plan', 'Sin plan activo'], ...(o.expired ? [['Plan vencido', 'Último plan vencido el vie 13 nov.']] : [])])
   : [P.planCard({ n: 5, of: 8, ey: 'Plan actual', name: '8 clases', lines: [`Vigencia jue 5 nov – vie ${MARCA && o.frozen ? 11 : 4} dic`, 'Más 1 clase extra · Campaña de noviembre'], chev: false }),
     o.frozen && P.note('pausa', '<b style="font-weight:600">En pausa</b> del lun 30 nov al dom 6 dic. Vence ahora el vie 11 dic.'),
-    o.next && S.facts([['Plan siguiente', '12 clases · empieza el sáb 12 dic']])]);
+    o.next && S.facts([['Próximo plan', '12 clases · empieza el sáb 12 dic']])]);
 const howMet = (o = {}) => (o.howErr ? [h2('¿Cómo nos conociste?'), P.note('alert', 'No pudimos leer este dato.', { danger: true })]
   : o.howBusy ? [h2('¿Cómo nos conociste?'), h('div', { role: 'status' }, tx('compacto', 'Cargando…'), S.bone('70%', 14))]
     : o.correct ? [W.h2x('¿Cómo nos conociste?'), S.field({ label: 'Canal', value: o.correctErr ? '' : 'Una instructora', placeholder: 'Elige un canal', right: 'down', error: o.correctErr && 'Elige cómo nos conoció.' }), S.field({ label: 'Código (opcional)', value: o.correctErr ? 'MARIA2' : 'DANIELA', error: o.correctErr ? 'No encontramos ese código. Revísalo o déjalo vacío.' : o.correctFail, hint: o.correctErr || o.correctFail ? null : 'De una clienta o de una instructora. Si lo escribes, decide el canal.' }), acts(act('Guardar'), linkBtn('Cancelar'))]
@@ -121,14 +121,18 @@ const contactBoard = (id, title, o = {}) => page({ id, title: `Clientas · para 
 // --- freezes -------------------------------------------------------------------------------------------------------------------------
 const REQS = [['SG', 'Sofía Guzmán', 'lun 30 nov al dom 6 dic · 7 días', 'Vencería lun 21 dic'], ['IA', 'Isabel Arce', 'sáb 5 al lun 7 dic · 3 días', 'Vencería vie 25 dic']];
 const DECIDED = [['CM', 'Carla Mendoza', 'Trimestral 24 clases · vie 20 al dom 22 nov · 3 días', 'Decidida por Ana Méndez · mié 18 nov · 13:48', ['Aprobada'], 'Vence lun 8 feb (antes vie 5 feb)'], ['LF', 'Lucía Fernández', '12 clases · lun 16 al mié 18 nov · 3 días', 'Decidida por Ana Méndez · vie 13 nov · 10:02', ['Rechazada', 'danger'], 'Motivo enviado: «El plan vence antes de esas fechas.»'], ['RV', 'Rocío Vargas', '4 clases · lun 9 al mar 10 nov · 2 días', 'Retirada por la clienta · dom 8 nov · 21:15', ['Retirada']]];
+const PEDIDO = [['Pide', 'lun 30 nov al dom 6 dic (7 días)'], ['Plan', '8 clases · 6 restantes'], ['Vencería', 'lun 21 dic (antes lun 14 dic)'], ['Motivo', 'Viaje de trabajo a Santa Cruz.']];
+// 348: the icon rows of the health pause, among the facts: the next plan and the booking it no longer covers.
+const SIGUE = [['cal', 'Su próximo plan empieza el lun 21 dic', 'Antes, el mar 15 dic'], ['x', 'Se cancela 1 reserva', 'mié 16 dic · 18:00 · vuelve a su plan']].map(([ico, title, sub]) => h('div', { style: `display:flex;align-items:center;gap:10px;padding:10px var(--lado);min-height:48px;color:${C.plomo}`, 'data-c': 'fila' },
+  h('span', 'width:40px;height:40px;border-radius:50%;background:#EFE1DD;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0', icon(ico, 20)), h('span', 'flex:1;min-width:0;display:flex;flex-direction:column;gap:1px', tx('titulo-fila', title), tx('secundario', sub))));
 const freezeView = (o = {}) => [h('div', 'display:flex;flex-direction:column;gap:2px', tx('titulo-bloque', 'Sofía Guzmán · pausa'), tx('secundario', 'Solicitud de la clienta')),
-  S.facts([['Pide', 'lun 30 nov al dom 6 dic (7 días)'], ['Plan', '8 clases · 6 restantes'], ['Vencería', 'lun 21 dic (antes lun 14 dic)'], ['Motivo', 'Viaje de trabajo a Santa Cruz.']]),
+  S.facts(o.sigue ? [['Pide', 'lun 30 nov al sáb 5 dic (6 días)'], PEDIDO[1], ['Vencería', 'dom 20 dic (antes lun 14 dic)'], ...SIGUE.map((x) => [0, 0, x]), PEDIDO[3]] : PEDIDO),
   S.field({ label: 'Motivo si rechazas (opcional)', area: true, hint: 'Se lo enviamos a Sofía' }), o.fail && P.note('alert', o.fail, { danger: true }),
   acts(act('Aprobar'), act('Rechazar', { kind: 'danger', href: 'RW-clientas-rechazar-congelamiento.dc.html' }))];
 const freezeBoard = (id, title, o = {}) => page({ id, title: `Clientas · pausas · ${title}`, section: 'Clientas · pausas', lot: 13, group: 'Clientas', page: 'Pausas', branch: 'Todo el estudio', sideW: 440, fixed: !!o.over, covers: o.covers, phoneCovers: o.covers, phoneReplaces: o.phoneReplaces,
   head: { title: 'Pausas', sub: o.decided ? 'Solicitudes aprobadas, rechazadas o retiradas.' : 'Solicitudes pendientes de una clienta.' }, top: [views([`Por decidir · ${o.n ?? 2}`, 'Decididas'], o.decided ? 1 : 0)],
   main: o.main || (o.decided ? [(ctx) => P.rows(DECIDED.map(([i, n, s, d, pl, v]) => ({ initials: i, title: n, sub: s, sub2: [d, v].filter(Boolean).join(' · '), [ctx.wide ? 'pill' : 'pillBelow']: pl })))]
-    : [(ctx) => P.rows(REQS.slice(0, o.n ?? 2).map(([i, n, s, v], k) => ({ initials: i, title: n, sub: s, sub2: v, sel: ctx.wide && o.view && k === 0, href: ctx.wide ? 'RW-clientas-revisar-congelamiento.dc.html' : 'RW-clientas-revisar-congelamiento-cel.dc.html' }))), !MARCA && P.note('info', 'Aprobar o rechazar se hace dentro de cada solicitud; rechazar pide confirmación.')]),
+    : [(ctx) => P.rows((o.reqs || REQS).slice(0, o.n ?? 2).map(([i, n, s, v], k) => ({ initials: i, title: n, sub: s, sub2: v, sel: ctx.wide && o.view && k === 0, href: ctx.wide ? 'RW-clientas-revisar-congelamiento.dc.html' : 'RW-clientas-revisar-congelamiento-cel.dc.html' }))), !MARCA && P.note('info', 'Aprobar o rechazar se hace dentro de cada solicitud; rechazar pide confirmación.')]),
   side: o.view && [panel(freezeView(o.view))], phoneHead: o.view ? { title: 'Revisar pausa', back: 'Pausas', backHref: 'RW-clientas-congelamientos-pendiente-cel.dc.html' } : undefined, tab: o.view ? false : undefined, phoneTop: o.view ? [] : undefined, phoneMain: o.view ? freezeView(o.view) : undefined, over: o.over });
 
 // Before the presale nobody has a plan yet.
@@ -158,7 +162,7 @@ module.exports = [
   // The client's file.
   ...board('RW-clientas-ficha', 'ficha · resumen', { f: {}, phoneReplaces: ['RW-clientas-ficha-420.dc.html'] }),
   ...board('RW-clientas-ficha-coordinadora', 'ficha · coordinadora', { coord: true, f: { coord: true }, covers: A(86) }),
-  ...board('RW-clientas-ficha-congelado', 'ficha · pausa aprobada que todavía no empieza y plan siguiente', { rows: MARCA ? M.CLIENTS.map((c) => (c[1] === 'Mariana Quiroga' ? [...c.slice(0, 3), 'Vence vie 11 dic', ...c.slice(4)] : c)) : undefined, f: { frozen: true, next: true }, covers: A(89) }),
+  ...board('RW-clientas-ficha-congelado', 'ficha · pausa aprobada que todavía no empieza y próximo plan', { rows: MARCA ? M.CLIENTS.map((c) => (c[1] === 'Mariana Quiroga' ? [...c.slice(0, 3), 'Vence vie 11 dic', ...c.slice(4)] : c)) : undefined, f: { frozen: true, next: true }, covers: A(89) }),
   ...board('RW-clientas-ficha-error', 'ficha · error de carga', { f: { error: true }, covers: A(87) }),
   ...board('RW-clientas-ficha-no-existe', 'ficha · la clienta ya no existe', { f: { gone: true }, covers: A(88) }),
   ...board('RW-clientas-ficha-reservas', 'ficha · reservas', { f: { tab: 1 } }),
@@ -207,6 +211,7 @@ module.exports = [
   ...freezeBoard('RW-clientas-congelamientos-error', 'error de carga', { main: box(S.error({ icon: 'alert', text: 'No pudimos cargar las pausas.', retry: 'Reintentar' })), covers: A(103) }),
   ...freezeBoard('RW-clientas-congelamientos-decidido', 'aviso tras decidir', { n: 1, main: [(ctx) => P.rows(REQS.slice(1).map(([i, n, s, v]) => ({ initials: i, title: n, sub: s, sub2: v, href: '#' })))], over: toast('Pausa aprobada'), covers: A(105) }),
   ...freezeBoard('RW-clientas-revisar-congelamiento', 'revisar', { view: {} }),
+  ...freezeBoard('RW-clientas-revisar-pausa-proximo-plan', 'revisar · con el próximo plan ya pagado y una reserva que se cancela', { view: { sigue: true }, reqs: [['SG', 'Sofía Guzmán', 'lun 30 nov al sáb 5 dic · 6 días', 'Vencería dom 20 dic'], REQS[1]] }), // 348
   ...freezeBoard('RW-clientas-revisar-congelamiento-error', 'revisar · ya empezó', { view: { fail: 'La pausa ya empezó. Recházala y dile que pida otra desde mañana.' } }),
   ...freezeBoard('RW-clientas-revisar-congelamiento-rechazo', 'revisar · otros rechazos', { view: { fail: 'Esta pausa ya fue decidida.' }, covers: G(30) }),
   ...freezeBoard('RW-clientas-rechazar-congelamiento', 'rechazar', { view: {}, over: dialog({ title: '¿Rechazar la pausa de Sofía Guzmán?', text: 'Su plan sigue corriendo esas fechas. No se puede deshacer.', actions: [act('Sí, rechazar', { kind: 'danger' }), act('Volver', { kind: 'outline' })] }) }),

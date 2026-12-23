@@ -53,14 +53,16 @@ const VALENTINA = { ini: 'VR', name: 'Valentina Rojas', nombre: 'Valentina' }; c
 const LUCIA = { ini: 'LF', name: 'Lucía Fernández', nombre: 'Lucía' }; const lu = { de: '2026-12-07', a: '2026-12-31' };
 
 // --- the pause itself ------------------------------------------------------------------------------------------------------------------
-const detalle = ({ de = ANDREA.de, a = ANDREA.a, fin = NUEVO, futura, terminada, cambio }) => () => [cab('Pausa por salud'), quienPausa(ANDREA, de, a),
-  K.datos([['Vence', `${f(fin)} (antes ${f(ANDREA.vence)})`], ['La dio', `${ANA} · ${f(HOY)}`], cambio && ['La cambió', `${PATRICIA} · lun 30 nov`], terminada && ['Terminó', f(a)]]),
+const detalle = ({ c = ANDREA, de = ANDREA.de, a = ANDREA.a, fin = NUEVO, antes = ANDREA.vence, futura, terminada, cambio }) => () => [cab('Pausa por salud', c.name), quienPausa(c, de, a),
+  K.datos([['Vence', `${f(fin)} (antes ${f(antes)})`], ['La dio', `${ANA} · ${f(HOY)}`], cambio && ['La cambió', `${PATRICIA} · lun 30 nov`], terminada && ['Terminó', f(a)]]),
   K.h2('Nota'), lista([`<div style="padding:12px 0;display:flex;flex-direction:column;gap:4px">${t('cuerpo', NOTA)}${t('sec', 'Solo la ven administración y coordinación.')}</div>`], '', 'nota'),
   !terminada && pie(boton('Cambiar pausa', { href: 'E-C22.dc.html' }), boton(futura ? 'Quitar pausa' : 'Terminar pausa', { kind: futura ? 'rojo' : 'linea', href: futura ? 'E-C23a.dc.html' : 'E-C23.dc.html' }))];
 const corta = dias(ANDREA.de, mas(HOY, -1)); const finCorto = mas(ANDREA.vence, corta);
 const NO_LLEGA = fila({ icon: 'x', title: 'Se cancela 1 reserva', sub: [`${clase('2027-01-08')} · vuelve a su plan`, 'Su plan ya no llega a ese día'] });
 const terminar = (error, extra) => ['¿Terminar la pausa hoy?', [t('cuerpo', 'Andrea puede reservar desde hoy.'), lista([vence(finCorto, `Con la pausa completa, el ${f(NUEVO)}`), extra, fila({ icon: 'x', title: 'La reserva cancelada no se repone', sub: 'La clase sigue en su plan' }), avisa('Andrea')]), error && K.aviso(error, true), pie(boton('Terminar pausa', { href: 'E-C17.dc.html' }))]];
 const quitar = ['¿Quitar la pausa?', [t('cuerpo', 'Todavía no empezó. Su plan queda como antes.'), lista([vence(ANDREA.vence, `Con la pausa, el ${f(mas(ANDREA.vence, 14))}`), fila({ icon: 'x', title: 'La reserva cancelada no se repone', sub: 'La clase sigue en su plan' }), avisa('Andrea')]), pie(boton('Quitar pausa', { kind: 'rojo', href: 'E-C17.dc.html' }))]];
+// Removing it gives the approved 15-day pause back, as long as that pause has not started (Carolina of E-C19a).
+const quitarVuelve = ['¿Quitar la pausa?', [t('cuerpo', 'Todavía no empezó. Su plan queda como antes.'), lista([vence('2026-12-14', `Con la pausa, el ${f(cvFin)}`), fila({ icon: 'calendario', title: 'Su próximo plan empieza el mar 15 dic', sub: `Con la pausa, el ${f(mas(cvFin, 1))}` }), fila({ icon: 'pausa', title: 'Vuelve su pausa de 15 días', sub: 'lun 30 nov al sáb 5 dic' }), fila({ icon: 'x', title: 'La reserva cancelada no se repone', sub: 'La clase sigue en su plan' }), avisa('Carolina')]), pie(boton('Quitar pausa', { kind: 'rojo', href: 'E-C17.dc.html' }))]];
 const calen = (cual) => (cual === 'de' ? ['Primer día en pausa', [K.calendario('2026-11', { from: ANDREA.de, to: ANDREA.de, no: (d) => d <= '2026-11-16', hoy: HOY }), t('cuerpo', 'Vino por última vez el lun 16 nov.'), boton('Usar esta fecha', { href: 'E-C18.dc.html' })]]
   : ['Último día en pausa', [K.calendario('2026-12', { from: ANDREA.de, to: ANDREA.a, hoy: HOY }), t('cuerpo', `Puede reservar desde el ${f(mas(ANDREA.a, 1))}.`), boton('Usar esta fecha', { href: 'E-C18c.dc.html' })]]);
 // How far back: 60 days for the coordinator, no limit for the administrator.
@@ -80,6 +82,7 @@ const TABLEROS = [
   G('E-C17', 'Ficha · coordinadora, con «Pausa por salud»', ficha('coord'), { rol: 'coord', h: 940, tabs: 'T' }),
   G('E-C17a', 'Ficha · administradora, con «Pausa por salud»', ficha('admin'), { rol: 'admin', tabs: 'T' }),
   G('E-C17b', 'Pausa por salud · no le quedan clases', bloqueo('No le quedan clases en este plan.')),
+  G('E-C17g', 'Pausa por salud · solo tiene un plan de cortesía o un pase de invitada', () => [cab('Pausa por salud', 'Noelia Campos'), K.nota('No tiene un plan pagado.')]),
   G('E-C17c', 'Pausa por salud · pago por regularizar, coordinadora', bloqueo('Hay un pago por regularizar. Lo resuelve la administradora.')),
   G('E-C17d', 'Pausa por salud · pago por regularizar, administradora', bloqueo('Hay un pago por regularizar. Resuélvelo primero.', 'Ver el pago')),
   G('E-C17e', 'Pausa por salud · cargando', cargando),
@@ -111,10 +114,11 @@ const TABLEROS = [
   G('E-C22c', 'Revisa los cambios · se corrige el primer día', revisar({ title: 'Revisa los cambios', de: '2026-11-19', ok: 'Guardar cambios', filas: [vence(mas(ANDREA.vence, dias('2026-11-19', ANDREA.a)), `Antes, el ${f(NUEVO)}`), fila({ icon: 'x', title: '1 clase vuelve a contar como usada', sub: clase('2026-11-18', 'Faltó') }), avisa('Andrea')] })),
   G('E-C22d', 'Revisa los cambios · vuelve antes y tiene plan siguiente', revisar({ c: CAROLINA, title: 'Revisa los cambios', de: cv.de, a: '2026-12-13', ok: 'Guardar cambios', filas: [vence(cvAntes, `Antes, el ${f(cvFin)}`), fila({ icon: 'calendario', title: `Su próximo plan empieza el ${f(mas(cvAntes, 1))}`, sub: `Antes, el ${f(mas(cvFin, 1))}` }), avisa('Carolina')] })),
   G('E-C22e', 'Cambiar pausa · coordinadora, empezó hace más de 60 días', formulario({ title: 'Cambiar pausa', back: 'Pausa por salud', de: '2026-09-11', a: '2026-12-13', fijo: true })),
-  G('E-C22f', 'Revisa los cambios · la clase que vuelve a contar ya la usó', revisar({ title: 'Revisa los cambios', de: '2026-11-19', filas: [vence(mas(ANDREA.vence, dias('2026-11-19', ANDREA.a)), `Antes, el ${f(NUEVO)}`), fila({ icon: 'x', title: '1 clase vuelve a contar como usada', sub: clase('2026-11-18', 'Faltó') })], error: 'Ya usó esa clase: cancela antes una reserva.', otro: 'Cambiar las fechas' })),
+  G('E-C22f', 'Cambiar pausa · la clase que vuelve a contar ya la usó', formulario({ title: 'Cambiar pausa', back: 'Pausa por salud', de: '2026-11-19', a: ANDREA.a, nota: NOTA, error: 'Ya usó esa clase: cancela antes una reserva.' })),
   G('E-C22g', 'Cambiar pausa · pago por regularizar', formulario({ title: 'Cambiar pausa', back: 'Pausa por salud', de: ANDREA.de, a: '2027-01-01', nota: NOTA, error: 'Hay un pago por regularizar. Puedes acortar la pausa, no alargarla.' })),
   G('E-C23', '¿Terminar la pausa hoy?', detalle({}), { hoja: terminar(), tabs: 'T', paused: true }),
   G('E-C23a', '¿Quitar la pausa?', detalle({ de: '2026-12-07', a: '2026-12-20', fin: mas(ANDREA.vence, 14), futura: true }), { hoja: quitar }),
+  G('E-C23e', '¿Quitar la pausa? · vuelve su pausa de 15 días', detalle({ c: CAROLINA, ...cv, fin: cvFin, antes: '2026-12-14', futura: true }), { hoja: quitarVuelve, tabs: 'T', c: CAROLINA }),
   G('E-C23b', '¿Terminar la pausa hoy? · no se pudo guardar', detalle({}), { hoja: terminar('No pudimos terminar la pausa.') }),
   G('E-C23c', '¿Terminar la pausa hoy? · una reserva que su plan ya no cubre', detalle({}), { hoja: terminar(null, NO_LLEGA) }),
   G('E-C23d', '¿Terminar la pausa hoy? · con plan siguiente', detalle({}), { hoja: terminar(null, fila({ icon: 'calendario', title: `Su próximo plan empieza el ${f(mas(finCorto, 1))}`, sub: `Con la pausa completa, el ${f(mas(NUEVO, 1))}` })) }),

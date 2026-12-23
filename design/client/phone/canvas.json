@@ -456,7 +456,7 @@
    "y": 4932,
    "w": 390,
    "h": 844,
-   "title": "C12n · Mi plan · por vencer con el siguiente ya pagado"
+   "title": "C12n · Mi plan · por vencer con el próximo ya pagado"
   },
   "C12a-mi-plan-sin-plan.dc.html": {
    "x": 7990,
@@ -478,13 +478,6 @@
    "w": 390,
    "h": 844,
    "title": "C12k · Mi plan · clase gratis de invitada"
-  },
-  "C12h-mi-plan-no-se-puede-congelar.dc.html": {
-   "x": 9400,
-   "y": 4932,
-   "w": 390,
-   "h": 844,
-   "title": "C12h · Mi plan · pausar no disponible: el siguiente empieza al día siguiente"
   },
   "C12c-mi-plan-congelamiento-en-revision.dc.html": {
    "x": 9870,
@@ -2220,7 +2213,7 @@
    "y": 20372,
    "w": 390,
    "h": 844,
-   "title": "C09e4 · Detalle del plan · compra rechazada: ya hay un plan siguiente"
+   "title": "C09e4 · Detalle del plan · compra rechazada: ya hay un próximo plan"
   },
   "C10l-pago-cargando.dc.html": {
    "x": 8930,
@@ -2523,13 +2516,6 @@
    "h": 844,
    "title": "C12i9 · Pausar plan · último día más allá de 15 días"
   },
-  "C12i4-congelar-plan-plan-siguiente-en-cola.dc.html": {
-   "x": 9870,
-   "y": 21916,
-   "w": 390,
-   "h": 844,
-   "title": "C12i4 · Pausar plan · último día más allá de lo que permite el plan siguiente"
-  },
   "C12o-congelar-plan-cargando.dc.html": {
    "x": 10340,
    "y": 21916,
@@ -2550,13 +2536,6 @@
    "w": 390,
    "h": 844,
    "title": "C12j2 · Pausar plan · bloqueado: plan de menos de 90 días"
-  },
-  "C12j3-congelar-plan-siguiente-al-dia-siguiente.dc.html": {
-   "x": 11750,
-   "y": 21916,
-   "w": 390,
-   "h": 844,
-   "title": "C12j3 · Pausar plan · bloqueado: el plan siguiente empieza al día siguiente"
   },
   "C12j4-congelar-plan-plazo-terminado.dc.html": {
    "x": 12220,
@@ -3235,7 +3214,7 @@
    "y": 25004,
    "w": 390,
    "h": 844,
-   "title": "C24p · Cerrar mi cuenta · con el plan siguiente ya pagado"
+   "title": "C24p · Cerrar mi cuenta · con el próximo plan ya pagado"
   },
   "C24c-cerrar-cuenta-lista-para-cerrar.dc.html": {
    "x": 14100,
@@ -3671,7 +3650,6 @@
   "C12a-mi-plan-sin-plan.dc.html",
   "C12b-mi-plan-vencido.dc.html",
   "C12k-mi-plan-clase-de-invitada.dc.html",
-  "C12h-mi-plan-no-se-puede-congelar.dc.html",
   "C12c-mi-plan-congelamiento-en-revision.dc.html",
   "C12c2-retirar-solicitud.dc.html",
   "C12d-mi-plan-congelamiento-aprobado.dc.html",
@@ -3963,11 +3941,9 @@
   "C12i3-congelar-plan-dia-que-ya-paso.dc.html",
   "C12i8-congelar-plan-dia-despues-del-fin-del-plan.dc.html",
   "C12i9-congelar-plan-mas-de-15-dias.dc.html",
-  "C12i4-congelar-plan-plan-siguiente-en-cola.dc.html",
   "C12o-congelar-plan-cargando.dc.html",
   "C12o2-congelar-plan-error.dc.html",
   "C12j2-congelar-plan-plan-de-menos-de-90-dias.dc.html",
-  "C12j3-congelar-plan-siguiente-al-dia-siguiente.dc.html",
   "C12j4-congelar-plan-plazo-terminado.dc.html",
   "C12q-congelar-plan-rechazo-sin-explicacion.dc.html",
   "C12q2-congelar-plan-no-se-puede-congelar.dc.html",
@@ -4127,7 +4103,7 @@
    "x": 3760,
    "y": 1204,
    "w": 390,
-   "text": "El mismo bloque, ya usada: «Tu plan · Trimestral 24 clases» / «Empieza el mar 17 nov» / «Tu clase de invitada ya se usó.» + «Mi plan». Sin plan siguiente: «Clase de invitada usada» / «mar 17, 08:00» + «Comprar un plan».",
+   "text": "El mismo bloque, ya usada: «Tu plan · Trimestral 24 clases» / «Empieza el mar 17 nov» / «Tu clase de invitada ya se usó.» + «Mi plan». Sin próximo plan: «Clase de invitada usada» / «mar 17, 08:00» + «Comprar un plan».",
    "size": "s"
   },
   "n-reservar": {
