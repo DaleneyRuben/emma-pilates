@@ -103,7 +103,7 @@ export function SheetHeader({ className, ...props }: ComponentProps<"div">) {
     <div
       data-slot="sheet-header"
       className={cn(
-        "flex min-h-[68px] flex-col justify-center gap-1 px-6 pt-6",
+        "flex min-h-[68px] shrink-0 flex-col justify-center gap-1 px-6 pt-6",
         className,
       )}
       {...props}
