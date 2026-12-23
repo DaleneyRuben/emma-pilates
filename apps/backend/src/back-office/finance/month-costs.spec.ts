@@ -1,0 +1,321 @@
+import {
+  costMonthOf,
+  expectedRepeated,
+  monthCosts,
+  type MonthCostFacts,
+} from './month-costs';
+
+const day = (text: string) => new Date(`${text}T00:00:00.000Z`);
+const december = { from: day('2026-12-01'), until: day('2027-01-01') };
+
+const facts = (rest: Partial<MonthCostFacts> = {}): MonthCostFacts => ({
+  month: december,
+  expenses: [],
+  repeated: [],
+  monthlySalaries: [],
+  trainers: { classes: 143, classCentavos: 6_500, week: [] },
+  consultations: [],
+  payments: [],
+  paidPeriods: [],
+  ...rest,
+});
+
+const rent = { id: 'rent', endedFrom: null, latestCentavos: 850_000 };
+const paidRent = (amountCentavos: number) => ({
+  amountCentavos,
+  recurringExpenseId: 'rent',
+});
+const whole = (staffMemberId: string) => ({
+  staffMemberId,
+  from: december.from,
+  until: december.until,
+  evaluationId: null,
+});
+const loose = (staffMemberId: string, amountCentavos: number) => ({
+  staffMemberId,
+  amountCentavos,
+  fromStatement: false,
+});
+const byStatement = (staffMemberId: string, amountCentavos: number) => ({
+  staffMemberId,
+  amountCentavos,
+  fromStatement: true,
+});
+
+describe('the repeated expenses of a month', () => {
+  const costs = (rest: Partial<MonthCostFacts>) => monthCosts(facts(rest));
+
+  it('expects one the month does not have yet, at its latest amount', () => {
+    const result = costs({ repeated: [rent] });
+    expect(result.expected.repeatedExpensesCentavos).toBe(850_000);
+    expect(result.registered.expensesCentavos).toBe(0);
+  });
+
+  it('counts only the real one once paid, whatever its amount', () => {
+    const result = costs({ repeated: [rent], expenses: [paidRent(900_000)] });
+    expect(result.registered.expensesCentavos).toBe(900_000);
+    expect(result.expected.repeatedExpensesCentavos).toBe(0);
+  });
+
+  it('counts both when it was paid twice, and expects nothing more', () => {
+    const result = costs({
+      repeated: [rent],
+      expenses: [paidRent(850_000), paidRent(100_000)],
+    });
+    expect(result.registered.expensesCentavos).toBe(950_000);
+    expect(result.expected.repeatedExpensesCentavos).toBe(0);
+  });
+
+  it('does not take another expense for it', () => {
+    const result = costs({
+      repeated: [rent],
+      expenses: [{ amountCentavos: 850_000, recurringExpenseId: null }],
+    });
+    expect(result.registered.expensesCentavos).toBe(850_000);
+    expect(result.expected.repeatedExpensesCentavos).toBe(850_000);
+  });
+
+  it('stops expecting it from the month it was unmarked, not before', () => {
+    const unmarkedIn = (month: string) =>
+      costs({ repeated: [{ ...rent, endedFrom: day(month) }] }).expected
+        .repeatedExpensesCentavos;
+    expect(unmarkedIn('2026-12-01')).toBe(0);
+    expect(unmarkedIn('2027-01-01')).toBe(850_000);
+  });
+});
+
+describe('what a repeated expense is expected to cost', () => {
+  const paid = (
+    incurredOn: string,
+    amountCentavos: number,
+    voided = false,
+  ) => ({
+    incurredOn: day(incurredOn),
+    amountCentavos,
+    voided,
+  });
+
+  it('is its latest amount before the month', () => {
+    expect(
+      expectedRepeated(
+        [paid('2026-10-05', 800_000), paid('2026-11-05', 850_000)],
+        december.from,
+      ),
+    ).toBe(850_000);
+  });
+
+  it('skips a voided one, and is nothing once every one is voided', () => {
+    expect(
+      expectedRepeated(
+        [paid('2026-10-05', 800_000), paid('2026-11-05', 850_000, true)],
+        december.from,
+      ),
+    ).toBe(800_000);
+    expect(
+      expectedRepeated([paid('2026-11-05', 850_000, true)], december.from),
+    ).toBeNull();
+  });
+
+  it('is nothing for the months before the first one', () => {
+    expect(
+      expectedRepeated([paid('2026-12-05', 850_000)], december.from),
+    ).toBeNull();
+  });
+});
+
+describe('the configured salaries of a month', () => {
+  const reception = { staffMemberId: 'camila', amountCentavos: 340_000 };
+  const costs = (rest: Partial<MonthCostFacts>) => {
+    const { registered, expected } = monthCosts(
+      facts({ monthlySalaries: [reception], ...rest }),
+    );
+    return [registered.salariesCentavos, expected.salariesCentavos];
+  };
+
+  it('expects one not paid yet', () => {
+    expect(costs({})).toEqual([0, 340_000]);
+  });
+
+  it('expects the rest of one paid in parts, and nothing past its amount', () => {
+    expect(costs({ payments: [loose('camila', 100_000)] })).toEqual([
+      100_000, 240_000,
+    ]);
+    expect(
+      costs({
+        payments: [loose('camila', 100_000), loose('camila', 260_000)],
+      }),
+    ).toEqual([360_000, 0]);
+  });
+
+  it('counts only what was paid once its statement is approved', () => {
+    expect(
+      costs({
+        payments: [byStatement('camila', 300_000)],
+        paidPeriods: [whole('camila')],
+      }),
+    ).toEqual([300_000, 0]);
+  });
+
+  it('does not take another person’s payment for hers', () => {
+    expect(costs({ payments: [loose('carolina', 350_000)] })).toEqual([
+      350_000, 340_000,
+    ]);
+  });
+});
+
+describe('the Trainers of a month', () => {
+  const week = [
+    { staffMemberId: 'emma', classesPerWeek: 20 },
+    { staffMemberId: 'vale', classesPerWeek: 13 },
+  ];
+  const trainers = { classes: 143, classCentavos: 6_500, week };
+  const expected = (rest: Partial<MonthCostFacts>) =>
+    monthCosts(facts({ trainers, ...rest })).expected.trainersCentavos;
+
+  it('expects the planned classes at the base rate', () => {
+    expect(expected({})).toBe(929_500);
+  });
+
+  it('expects only the others once one is paid for the month', () => {
+    expect(
+      expected({
+        payments: [byStatement('emma', 600_000)],
+        paidPeriods: [whole('emma')],
+      }),
+    ).toBe(Math.round((929_500 * 13) / 33));
+  });
+
+  it('expects the days her paid periods leave open', () => {
+    // 1 to 15 of 31 days paid.
+    expect(
+      expected({
+        paidPeriods: [{ ...whole('emma'), until: day('2026-12-16') }],
+      }),
+    ).toBe(Math.round((929_500 * 13) / 33 + (929_500 * 20 * 16) / (33 * 31)));
+  });
+
+  it('takes a week that began the month before only for its days here', () => {
+    expect(
+      expected({
+        paidPeriods: [
+          {
+            ...whole('emma'),
+            from: day('2026-11-30'),
+            until: day('2026-12-07'),
+          },
+        ],
+      }),
+    ).toBe(Math.round((929_500 * 13) / 33 + (929_500 * 20 * 25) / (33 * 31)));
+  });
+
+  it('takes a payment without a statement off what is expected of her', () => {
+    expect(expected({ payments: [loose('vale', 100_000)] })).toBe(829_500);
+  });
+
+  it('uses the plan’s classes while nobody has a published class', () => {
+    const none = { ...trainers, week: [] };
+    expect(expected({ trainers: none })).toBe(929_500);
+  });
+});
+
+describe('the Nutritionist of a month', () => {
+  const consultation = (evaluationId: string, date: string) => ({
+    evaluationId,
+    staffMemberId: 'gabriela',
+    day: day(date),
+    costCentavos: 5_000,
+  });
+  const consultations = [
+    consultation('one', '2026-12-03'),
+    consultation('two', '2026-12-10'),
+  ];
+  const costs = (rest: Partial<MonthCostFacts>) => {
+    const { registered, expected } = monthCosts(
+      facts({ consultations, ...rest }),
+    );
+    return [registered.salariesCentavos, expected.nutritionistCentavos];
+  };
+
+  it('expects each consultation until it is paid, never both', () => {
+    expect(costs({})).toEqual([0, 10_000]);
+    expect(
+      costs({
+        payments: [byStatement('gabriela', 6_000)],
+        paidPeriods: [
+          {
+            staffMemberId: 'gabriela',
+            from: day('2026-12-03'),
+            until: day('2026-12-04'),
+            evaluationId: 'one',
+          },
+        ],
+      }),
+    ).toEqual([6_000, 5_000]);
+  });
+
+  it('takes a month paid whole for all of them', () => {
+    expect(
+      costs({
+        payments: [byStatement('gabriela', 10_000)],
+        paidPeriods: [whole('gabriela')],
+      }),
+    ).toEqual([10_000, 0]);
+  });
+
+  it('takes one consultation’s payment only for that one, even the same day', () => {
+    expect(
+      costs({
+        consultations: [
+          consultation('one', '2026-12-03'),
+          consultation('two', '2026-12-03'),
+        ],
+        paidPeriods: [
+          {
+            staffMemberId: 'gabriela',
+            from: day('2026-12-03'),
+            until: day('2026-12-04'),
+            evaluationId: 'one',
+          },
+        ],
+      }),
+    ).toEqual([0, 5_000]);
+  });
+});
+
+describe('the costs of a month together', () => {
+  it('adds what is registered to what is expected', () => {
+    const result = monthCosts(
+      facts({
+        repeated: [rent],
+        expenses: [{ amountCentavos: 50_000, recurringExpenseId: null }],
+        monthlySalaries: [{ staffMemberId: 'camila', amountCentavos: 340_000 }],
+        payments: [loose('camila', 40_000)],
+      }),
+    );
+    expect(result.totalCentavos).toBe(
+      50_000 + 40_000 + 850_000 + 300_000 + 929_500,
+    );
+  });
+
+  it('knows no costs for a month with no data: planned classes are no goal', () => {
+    expect(monthCosts(facts()).known).toBe(false);
+    expect(monthCosts(facts({ repeated: [rent] })).known).toBe(true);
+    expect(monthCosts(facts({ payments: [loose('emma', 1)] })).known).toBe(
+      true,
+    );
+  });
+});
+
+describe('the month a Salary Payment is a cost of', () => {
+  it('is the month its statement covers, though it is paid the next one', () => {
+    expect(
+      costMonthOf({ paidOn: day('2027-01-02'), statementMonth: december.from }),
+    ).toEqual(december.from);
+  });
+
+  it('is the month it was paid in without a statement', () => {
+    expect(
+      costMonthOf({ paidOn: day('2026-12-31'), statementMonth: null }),
+    ).toEqual(december.from);
+  });
+});
