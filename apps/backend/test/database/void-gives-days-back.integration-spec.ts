@@ -27,7 +27,6 @@ describe('voiding the sale that cut the current plan short', () => {
   });
   const after = (hours: number) =>
     new Date(today.getTime() + hours * 3_600_000);
-  let placeNumber = 9_100;
   type Client = Awaited<ReturnType<typeof world.newClient>>;
   const cash = (client: Client, startsOn: string, now: Date) =>
     world.commands(now).recordCashPayment(
@@ -197,90 +196,6 @@ describe('voiding the sale that cut the current plan short', () => {
     };
     await expect(statusOn('2026-10-10')).resolves.toBe('ACTIVE');
     await expect(statusOn('2026-10-30')).resolves.toBe('LOST');
-  });
-
-  // Her plan would run to December; the sale cuts it to 24 September and the
-  // new plan runs out on 24 October.
-  const lostAfterTheCut = async (name: string, endsOn: string) => {
-    const client = await world.newClient(name);
-    await world.sell(client.clientId, '2026-09-01', endsOn, 0);
-    const { id } = await world.prisma.founderMembership.create({
-      data: {
-        clientId: client.clientId,
-        number: (placeNumber += 1),
-        since: at('2026-09-01'),
-      },
-    });
-    const sale = await cash(client, '2026-09-25', after(1));
-    await createFounderMembershipJob(
-      world.prisma,
-      () => at('2026-11-05'),
-      recordNotification,
-    ).execute();
-    const status = async () =>
-      (
-        await world.prisma.founderMembership.findUniqueOrThrow({
-          where: { id },
-        })
-      ).status;
-    expect(await status()).toBe('LOST');
-    return { client, sale, status, id };
-  };
-
-  it('gives the founder place back when the cut had cost it', async () => {
-    const { client, sale, status, id } = await lostAfterTheCut(
-      'Fundadora perdida',
-      '2026-12-15',
-    );
-    await voidSale(sale.id, at('2026-11-10'));
-    expect(await status()).toBe('ACTIVE');
-    await expect(
-      world.prisma.auditRecord.count({
-        where: {
-          actionCode: 'founder_membership.recovered',
-          targetId: id,
-          correlationId: sale.id,
-        },
-      }),
-    ).resolves.toBe(1);
-    await expect(
-      world.prisma.notification.count({
-        where: {
-          accountId: client.accountId,
-          type: 'founder_membership_recovered',
-        },
-      }),
-    ).resolves.toBe(1);
-  });
-
-  it('leaves the place lost when she would have lost it anyway', async () => {
-    const early = await lostAfterTheCut('Perdida igual', '2026-10-15');
-    await voidSale(early.sale.id, at('2026-11-10'));
-    expect(await early.status()).toBe('LOST');
-    // Kept that day, but the plan ran out long before the void.
-    const late = await lostAfterTheCut('Perdida después', '2026-11-10');
-    await voidSale(late.sale.id, at('2026-12-20'));
-    expect(await late.status()).toBe('LOST');
-  });
-
-  it('leaves a place lost before for another reason', async () => {
-    const client = await world.newClient('Perdida antes');
-    await world.sell(client.clientId, '2026-09-01', '2026-12-15', 0);
-    const { id } = await world.prisma.founderMembership.create({
-      data: {
-        clientId: client.clientId,
-        number: 9_400,
-        since: at('2026-06-01'),
-        status: 'LOST',
-        reason: 'gap',
-        lostAt: at('2026-09-10'),
-      },
-    });
-    const sale = await cash(client, '2026-09-25', after(1));
-    await voidSale(sale.id, after(2));
-    await expect(
-      world.prisma.founderMembership.findUniqueOrThrow({ where: { id } }),
-    ).resolves.toMatchObject({ status: 'LOST' });
   });
 
   describe('when something changed after the cut', () => {

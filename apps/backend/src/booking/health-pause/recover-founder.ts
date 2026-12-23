@@ -106,19 +106,30 @@ export const findFounderToRecover = async (
   const lateSale = real.find(
     (row) => row.payment?.decidedAt?.getTime() === lostAt.getTime(),
   );
-  const next =
-    lateSale === undefined
-      ? null
-      : {
-          startsOn: plansOf([lateSale])[0]?.startsOn ?? boliviaDate(lostAt),
-          soldOn: boliviaDate(
-            lateSale.payment!.purchaseIntent?.createdAt ??
-              lateSale.payment!.createdAt,
-          ),
-        };
+  const asNext = (row: (typeof real)[number]) => ({
+    startsOn: plansOf([row])[0]?.startsOn ?? boliviaDate(lostAt),
+    soldOn: boliviaDate(
+      row.payment!.purchaseIntent?.createdAt ?? row.payment!.createdAt,
+    ),
+  });
+  const next = lateSale === undefined ? null : asNext(lateSale);
   const closesTheGap = keeps(boliviaDate(lostAt), plansOf(had), next);
+  // What she bought afterwards must not have left a gap of its own.
+  const soldAt = (row: (typeof real)[number]) =>
+    row.payment?.decidedAt ?? lostAt;
+  const noLaterGap = real
+    .filter((row) => soldAt(row) > lostAt)
+    .every((row) =>
+      keeps(
+        boliviaDate(now),
+        plansOf(real.filter((other) => soldAt(other) < soldAt(row))),
+        asNext(row),
+      ),
+    );
   const coveredSince = keeps(boliviaDate(now), plansOf(real), null);
-  return closesTheGap && coveredSince ? { id: lost.id, lostAt } : null;
+  return closesTheGap && noLaterGap && coveredSince
+    ? { id: lost.id, lostAt }
+    : null;
 };
 
 export const recoverFounderPlace = async (

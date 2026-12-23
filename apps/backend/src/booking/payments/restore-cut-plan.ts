@@ -120,7 +120,8 @@ export const restorePlansCutBySale = async (
 };
 
 // Her founder place comes back only when it was the cut days that cost it:
-// with them still missing, she would not recover it.
+// she lost it after this sale, and with them still missing she would not
+// recover it.
 export const recoverFounderLostByCut = async (
   transaction: Transaction,
   recordNotification: NotificationRecorder,
@@ -133,13 +134,19 @@ export const recoverFounderLostByCut = async (
     where: { clientId, endedByVoid: false },
     select: { id: true, startsOn: true, endsOn: true },
   });
-  const before = { clientId, now, plans, planDates: asCut };
+  const sale = await transaction.payment.findUniqueOrThrow({
+    where: { id: paymentId },
+    select: { decidedAt: true, createdAt: true },
+  });
+  const whole = { clientId, now, plans, planDates: new Map() };
+  const lost = await findFounderToRecover(transaction, whole);
+  if (lost === null || lost.lostAt <= (sale.decidedAt ?? sale.createdAt)) {
+    return;
+  }
+  const before = { ...whole, planDates: asCut };
   if ((await findFounderToRecover(transaction, before)) !== null) return;
   await recoverFounderPlace(transaction, recordNotification, {
-    clientId,
-    now,
-    plans,
-    planDates: new Map(),
+    ...whole,
     correlationId: paymentId,
     actor: { accountId: actor.accountId, audit: actor },
   });
