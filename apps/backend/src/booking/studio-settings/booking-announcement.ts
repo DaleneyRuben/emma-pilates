@@ -5,7 +5,10 @@ import {
   SessionState,
   SubscriptionState,
 } from '../../generated/prisma/enums';
-import type { NotificationRecorder } from '../../notifications/prisma-notification-store';
+import type {
+  NewNotification,
+  NotificationRecorder,
+} from '../../notifications/prisma-notification-store';
 import { reachableDevice } from '../../notifications/push/reachable-device';
 import type { AuthenticatedPrincipal } from '../../system-identity/authentication/resolve-authenticated-principal';
 import {
@@ -20,7 +23,9 @@ import { clientPhotoOf, type ClientPhotoRef } from '../client/client-photo-of';
 import { createSaleTransaction } from '../payments/sale-transactions';
 import { BookingAnnouncementError } from './booking-announcement-error';
 import { readBookingOpening } from './booking-opening';
+import { readBookingWindowDays } from './prisma-studio-settings';
 import { saveNextVersion } from './save-next-version';
+import { bookingOpensOn } from './studio-settings';
 
 type Client = Prisma.TransactionClient | PrismaClient;
 
@@ -77,6 +82,29 @@ const wasTold: Prisma.AccountWhereInput = {
   disabledAt: null,
   client: { deletedAt: null },
   notifications: { some: { type: 'booking_opened' } },
+};
+
+/**
+ * What the notice says (owner, 2026-12-23): who can book a class of her Plan
+ * today is told so; anybody else, the day Inicio shows her.
+ */
+const wordsFor = (
+  planStartsOn: Date,
+  input: { today: Date; openingDate: Date; windowDays: number },
+): Pick<NewNotification, 'title' | 'message' | 'destination'> => {
+  const opens = `Abrimos el ${civilListDate(input.openingDate)}.`;
+  const bookableFrom = bookingOpensOn(planStartsOn, input.windowDays);
+  return bookableFrom <= input.today
+    ? {
+        title: 'Ya puedes reservar tu primera clase',
+        message: `${opens} Elige tu horario.`,
+        destination: { type: 'booking', id: null },
+      }
+    : {
+        title: `Podrás reservar desde el ${civilListDate(bookableFrom)}`,
+        message: `${opens} Tu plan empieza el ${civilListDate(planStartsOn)}.`,
+        destination: { type: 'subscription', id: null },
+      };
 };
 
 // Every buyer's notice is written in it, a few queries each.
@@ -187,20 +215,41 @@ export const createBookingAnnouncement = (
         announces: true,
       });
       const openingDate = new Date(`${before.openingDate}T00:00:00.000Z`);
+      const today = boliviaDate(now);
+      const windowDays = await readBookingWindowDays(transaction);
       const accounts = await transaction.account.findMany({
-        where: toTell(boliviaDate(now)),
+        where: toTell(today),
         orderBy: { id: 'asc' },
-        select: { id: true, clientId: true },
+        select: {
+          id: true,
+          clientId: true,
+          client: {
+            select: {
+              // The first one that covers a class decides, free access too.
+              subscriptions: {
+                where: {
+                  state: SubscriptionState.ACTIVE,
+                  endedByVoid: false,
+                  endsOn: { gte: openingDate },
+                },
+                orderBy: { startsOn: 'asc' },
+                select: { startsOn: true },
+                take: 1,
+              },
+            },
+          },
+        },
       });
       for (const account of accounts) {
         await dependencies.recordNotification(transaction, {
           accountId: account.id,
           category: 'announcement',
           type: 'booking_opened',
-          title: 'Ya puedes reservar tu primera clase',
-          message: `Abrimos el ${civilListDate(openingDate)}. Elige tu horario.`,
+          ...wordsFor(
+            account.client?.subscriptions[0]?.startsOn ?? openingDate,
+            { today, openingDate, windowDays },
+          ),
           businessEventKey: eventKey(account.clientId ?? account.id),
-          destination: { type: 'booking', id: null },
           occurredAt: now,
         });
       }
