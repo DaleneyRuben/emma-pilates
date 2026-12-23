@@ -1,4 +1,8 @@
 import { fireEvent, render, waitFor } from "@testing-library/react-native";
+import { encodeBase64 } from "@pilates/mobile-core";
+import * as FileSystem from "expo-file-system/legacy";
+import * as ImageManipulator from "expo-image-manipulator";
+import * as ImagePicker from "expo-image-picker";
 
 import App from "../../App";
 import { createClientRuntime, jsonResponse, routeFetcher } from "../test-support";
@@ -33,8 +37,8 @@ export const intent = {
   amountDueCentavos: 56_000,
   state: "open",
   receiptAttached: false,
-  createdAt: "2026-09-21T15:00:00.000Z",
-  expiresAt: "2026-09-22T15:00:00.000Z",
+  createdAt: "2026-10-08T14:00:00.000Z",
+  expiresAt: "2026-10-09T14:00:00.000Z",
 };
 export const payment = {
   id: "payment-1",
@@ -83,7 +87,15 @@ export async function openPlanDetail(
   fetcher: ReturnType<typeof routeFetcher>,
   overrides: Parameters<typeof createClientRuntime>[1] = {},
 ) {
-  const screen = await render(<App runtime={createClientRuntime(fetcher, overrides)} />);
+  // Inicio shows an open purchase first: there is none until she starts it here.
+  let started = false;
+  const beforeBuying = ((input: string, init?: RequestInit) => {
+    if (input === "/api/v1/purchase-intents" && init?.method === "POST") started = true;
+    return input === "/api/v1/purchase-intents/current" && !started
+      ? Promise.resolve(jsonResponse({ code: "purchase_intent_not_found" }, 404))
+      : fetcher(input, init);
+  }) as typeof globalThis.fetch;
+  const screen = await render(<App runtime={createClientRuntime(beforeBuying, overrides)} />);
   await waitFor(
     () => {
       expect(screen.getByRole("button", { name: "Comprar un plan" })).toBeOnTheScreen();
@@ -110,3 +122,35 @@ export function pngHeader(width: number, height: number): Uint8Array<ArrayBuffer
   view.setUint32(20, height);
   return bytes;
 }
+
+/** The photo picker gives this photo, whatever she picks. */
+export function pickReceiptPhoto() {
+  jest.mocked(ImagePicker.launchImageLibraryAsync).mockResolvedValue({
+    canceled: false,
+    assets: [{ uri: "file:///receipt.png", width: 10, height: 10 }],
+  } as never);
+  jest
+    .mocked(ImageManipulator.manipulateAsync)
+    .mockResolvedValue({ uri: "file:///receipt.jpg", width: 10, height: 10 });
+  jest.mocked(FileSystem.readAsStringAsync).mockResolvedValue(encodeBase64(receiptBytes));
+}
+
+/** Uploading a receipt and attaching it to «intent-1». */
+export const uploadRoutes = {
+  "POST /api/v1/uploads": () =>
+    jsonResponse(
+      {
+        id: "asset-1",
+        uploadUrl: "/api/v1/uploads/asset-1/object",
+        expiresAt: "2026-10-08T14:15:00.000Z",
+      },
+      201,
+    ),
+  "PUT /api/v1/uploads/asset-1/object": () => new Response(null, { status: 204 }),
+  "POST /api/v1/uploads/asset-1/finalize": () =>
+    jsonResponse({ id: "asset-1", state: "processing" }, 202),
+  "/api/v1/uploads/asset-1": () =>
+    jsonResponse({ id: "asset-1", state: "ready", mediaType: "image/jpeg" }),
+  "POST /api/v1/purchase-intents/intent-1/receipt": () =>
+    jsonResponse({ ...intent, receiptAttached: true }),
+};
