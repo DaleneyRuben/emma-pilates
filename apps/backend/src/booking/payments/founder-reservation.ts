@@ -25,7 +25,7 @@ export const lapsedDeskHold = (
 
 // A reservation belongs to the sale that priced it. Releasing by client
 // frees a place a later sale already took over.
-export const repointFounderReservation = (
+const repointFounderReservation = (
   transaction: Transaction,
   input: {
     clientId: string;

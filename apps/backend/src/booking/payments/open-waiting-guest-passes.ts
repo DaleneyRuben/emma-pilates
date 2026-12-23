@@ -1,4 +1,4 @@
-import type { PrismaClient } from '../../generated/prisma/client';
+import type { Prisma, PrismaClient } from '../../generated/prisma/client';
 import { retrySerializable } from '../../database/retry-serializable';
 import { sweepEach } from '../../jobs/sweep-each';
 import { boliviaDate } from '../../time/bolivia-time';
@@ -6,6 +6,20 @@ import { hasEarlierRealPayment } from './gift-class-history';
 import { paidPlanWhere } from './host-paid-plan';
 import { openGuestPass } from './open-guest-pass';
 import { readWaitingInvitations } from './waiting-invitations';
+
+// Her transfer waits for the review, or her purchase is open. A class booked
+// with the pass could stop that sale from being confirmed. The next pass of
+// the job opens hers if it comes to nothing.
+const isBuying = async (
+  transaction: Prisma.TransactionClient,
+  clientId: string,
+): Promise<boolean> =>
+  (await transaction.payment.count({
+    where: { clientId, kind: 'PLAN', state: 'PENDING' },
+  })) > 0 ||
+  (await transaction.purchaseIntent.count({
+    where: { clientId, state: 'OPEN' },
+  })) > 0;
 
 /**
  * Booking ADR-0021: opens the free class of each friend who registered before
@@ -40,7 +54,8 @@ export const createWaitingGuestPassJob = (
                 endsOn: { gte: today },
               },
               select: { id: true },
-            })) !== null
+            })) !== null ||
+            (await isBuying(transaction, friendClientId))
           ) {
             return false;
           }

@@ -108,6 +108,22 @@ export const grantInviteReward = async (
   });
   if (pass === null) return grantRewardWithoutPass(transaction, input);
 
+  // She bought before her pass opened and that sale was voided once the host
+  // had used her class: it stays, and this sale earns no other.
+  const kept = (
+    await readRewardsWithoutPass(transaction, [input.friendClientId])
+  ).get(input.friendClientId);
+  if (pass.rewardedAt === null && kept !== undefined) {
+    await transaction.guestPass.updateMany({
+      where: { id: pass.id, rewardedAt: null, deletedAt: null },
+      data: {
+        rewardSubscriptionId: kept.subscriptionId,
+        rewardedAt: input.now,
+        rewardOwed: false,
+      },
+    });
+    return;
+  }
   const target = await findRewardSubscription(
     transaction,
     pass.hostClientId,
