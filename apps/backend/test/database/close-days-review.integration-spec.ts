@@ -3,6 +3,7 @@ import { createPrismaSchedulePauses } from '../../src/booking/administration/pri
 import { createFreezeReads } from '../../src/booking/payments/prisma-freeze-reads';
 import { createPrismaSessionMaterializer } from '../../src/booking/sessions/prisma-session-materializer';
 import { moveSalesToOpening } from '../../src/booking/studio-settings/move-sales-to-opening';
+import { isolateStoreReview } from '../../src/database/store-review-isolation';
 import {
   startCloseDaysWorld,
   type CloseDaysWorld,
@@ -13,6 +14,25 @@ import { at, day, today } from './health-pause-test-support';
 describe('closed days with a pause, a next plan and a new opening', () => {
   let world: CloseDaysWorld;
   const hour = (hours: number) => new Date(today.getTime() + hours * 3_600_000);
+
+  const openOn = (openingDate: string) =>
+    isolateStoreReview(world.prisma).$transaction((transaction) =>
+      moveSalesToOpening(transaction, {
+        previousOpening: '2026-09-28',
+        openingDate,
+        now: hour(24),
+        actor: {
+          accountId: world.administrator.accountId,
+          staffMemberId: randomUUID(),
+          audit: {
+            accountId: world.administrator.accountId,
+            role: 'ADMINISTRATOR',
+            impersonationId: null,
+          },
+        },
+        correlationId: randomUUID(),
+      }),
+    );
 
   beforeAll(async () => {
     world = await startCloseDaysWorld();
@@ -148,24 +168,25 @@ describe('closed days with a pause, a next plan and a new opening', () => {
         '2026-09-28 → 2026-10-30',
         '2026-10-31 → 2026-11-29',
       ]);
-      await world.prisma.$transaction((transaction) =>
-        moveSalesToOpening(transaction, {
-          previousOpening: '2026-09-28',
-          openingDate,
-          now: hour(24),
-          actor: {
-            accountId: world.administrator.accountId,
-            staffMemberId: randomUUID(),
-            audit: {
-              accountId: world.administrator.accountId,
-              role: 'ADMINISTRATOR',
-              impersonationId: null,
-            },
-          },
-          correlationId: randomUUID(),
-        }),
-      );
+      await openOn(openingDate);
       await expect(world.termsOf(client.clientId)).resolves.toEqual(terms);
     },
   );
+
+  it('moves the plans of a store reviewer too, as with no closed days', async () => {
+    await world.close('2026-10-05', '2026-10-07');
+    const reviewer = await world.newClient('Revisora');
+    await world.sell(reviewer.clientId, '2026-10-08', '2026-10-27');
+    await world.sell(reviewer.clientId, '2026-10-28', '2026-11-26');
+    await world.prisma.account.updateMany({
+      where: { clientId: reviewer.clientId },
+      data: { storeReview: true },
+    });
+    await openOn('2026-10-12');
+    const [plans] = await world.prisma.$queryRaw<{ starts: string[] }[]>`
+      SELECT array_agg(starts_on::text ORDER BY starts_on) AS starts
+        FROM booking.subscriptions
+       WHERE client_id = ${reviewer.clientId}::uuid`;
+    expect(plans.starts).toEqual(['2026-10-12', '2026-11-01']);
+  });
 });
