@@ -271,6 +271,17 @@ export const authorizationMatrix: Record<string, MatrixRow> = {
     'allow',
     { realIds: { clientId: 'clientId' } },
   ),
+  // «Compras sin terminar»: operations, and the Coordinator gets no amount.
+  'GET /api/v1/administrator/unfinished-purchases': both('allow'),
+  'POST /api/v1/administrator/unfinished-purchases/{purchaseIntentId}/close':
+    both('allow'),
+  'GET /api/v1/assistant/clients/{clientId}/open-purchase': both('allow', {
+    bearer: true,
+  }),
+  'POST /api/v1/assistant/purchase-intents/{purchaseIntentId}/close': both(
+    'allow',
+    { bearer: true },
+  ),
   // BKM-008: extra classes. Administrator only; Coordinator sees no money
   // and does not grant classes. Body must pass the DTO before the Role check.
   'POST /api/v1/administrator/clients/{clientId}/allowance-adjustments':

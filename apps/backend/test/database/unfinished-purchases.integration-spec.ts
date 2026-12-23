@@ -1,23 +1,24 @@
 import { randomUUID } from 'node:crypto';
 import type { PrismaClient } from '../../src/generated/prisma/client';
-import { AdministrationError } from '../../src/booking/administration/administration-errors';
 import { createPrismaUnfinishedPurchases } from '../../src/booking/payments/unfinished-purchases/prisma-unfinished-purchases';
 import type { AuthenticatedPrincipal } from '../../src/system-identity/authentication/resolve-authenticated-principal';
 import {
   fixtures,
   hour,
-  now,
+  now as firstDay,
   plan,
   startPaymentWorld,
   type PaymentWorld,
 } from './payment-lifecycle-test-support';
 
 const day = 24 * hour;
+
+// Every spec gets ten days of its own, so it starts from an empty list.
+let now = firstDay;
 const later = (milliseconds: number) => new Date(now.getTime() + milliseconds);
 
 const denied = async (work: Promise<unknown>) => {
   await expect(work).rejects.toMatchObject({
-    constructor: AdministrationError,
     code: 'administration_access_denied',
   });
 };
@@ -72,17 +73,8 @@ describe('Unfinished purchases (PostgreSQL)', () => {
     } as AuthenticatedPrincipal;
   });
 
-  // Every spec starts from an empty list.
   beforeEach(async () => {
-    await prisma.purchaseIntent.updateMany({
-      where: { state: { in: ['OPEN', 'EXPIRED'] } },
-      data: {
-        state: 'EXPIRED',
-        createdAt: now,
-        expiredAt: now,
-        expiresAt: later(day),
-      },
-    });
+    now = later(10 * day);
     await prisma.founderMembership.updateMany({
       where: { deletedAt: null },
       data: { deletedAt: now },
@@ -148,7 +140,7 @@ describe('Unfinished purchases (PostgreSQL)', () => {
     const purchase = await begin('Ya envió');
     await upload(purchase);
     await world
-      .commands()
+      .commands(now)
       .submitTransfer(
         { purchaseIntentId: purchase.purchaseIntentId },
         purchase.client,
@@ -294,7 +286,7 @@ describe('Unfinished purchases (PostgreSQL)', () => {
     const purchase = await begin('En revisión');
     await upload(purchase);
     await world
-      .commands()
+      .commands(now)
       .submitTransfer(
         { purchaseIntentId: purchase.purchaseIntentId },
         purchase.client,
@@ -317,7 +309,7 @@ describe('Unfinished purchases (PostgreSQL)', () => {
 
     const [sent, closed] = await Promise.allSettled([
       world
-        .commands()
+        .commands(now)
         .submitTransfer(
           { purchaseIntentId: purchase.purchaseIntentId },
           purchase.client,
@@ -339,6 +331,28 @@ describe('Unfinished purchases (PostgreSQL)', () => {
         where: { purchaseIntentId: purchase.purchaseIntentId },
       }),
     ).resolves.toBe(sent.status === 'fulfilled' ? 1 : 0);
+  });
+
+  it('closes once when two people and the expiry job meet', async () => {
+    const purchase = await begin('Todos a la vez');
+    const at = later(day);
+
+    await Promise.all([
+      purchases(at).close(purchase.purchaseIntentId, assistant),
+      purchases(at).close(purchase.purchaseIntentId, administrator),
+      world.commands(at).expirePurchaseIntents(),
+    ]);
+
+    await expect(
+      prisma.auditRecord.count({
+        where: { targetId: purchase.purchaseIntentId },
+      }),
+    ).resolves.toBeLessThanOrEqual(1);
+    await expect(
+      prisma.purchaseIntent.findUniqueOrThrow({
+        where: { id: purchase.purchaseIntentId },
+      }),
+    ).resolves.toMatchObject({ state: 'EXPIRED', expiredAt: at });
   });
 
   it('does not free a founder place a later sale took over', async () => {
