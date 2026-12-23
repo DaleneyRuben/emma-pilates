@@ -15476,3 +15476,9 @@ O. **Promociones.** On a phone three tabs lead to **Carrusel**, **Clases de camp
    - **Referidos** is a list of rows: who invited, who came, when she registered and bought, and a tag for the extra class. Nothing opens.
 P. **Comentarios.** Three figures (**Sin leer**, **Revisados**, **Resueltos**), two rows of chips and one row per comment; what nobody read has a solid **Nuevo**. From 1280 px a comment opens beside the list; under that, over it. A Client's name opens her file, in the row and in the comment.
 Q. **Para contactar.** One row per Client with her reasons, when she started and her phone, with **Abrir WhatsApp** and **Contactada**. Without a usable phone there is no **Abrir WhatsApp**; the row says «Sin teléfono» or «Celular incompleto».
+R. **Informes.** On a phone three tabs lead to **El mes**, **Dinero** and **Simulador**; on a laptop the side menu has them. The Coordinator sees **El mes** only, without the money, **Recalcular**, **Descartar** or the month's report.
+   - **El mes** has four figures, then the recommendations as cards in two columns (one on a phone), a chart over the whole width and the month's report. If the figures fail to load, the recommendations stay.
+   - **Dinero** has the range as one selector (chips that slide on a phone) with **Sucursal** beside it. **Elegir fechas** opens **Desde** and **Hasta**; a start after the end says so and keeps the last report. **Reporte** and **Finanzas** are under them.
+   - **Mes por mes** shows income in dark rose and expenses in light rose, each bar with its amount. With more than six months (three on a phone) the amounts appear when you point at a month.
+   - On a phone every table is a list of rows. In **Finanzas** the four figures are one under the other.
+   - **Simulador** shows the result beside the form. A number that is not whole, or a tax of 100 %, shows a notice in its place. A loss is red in **Proyección**.

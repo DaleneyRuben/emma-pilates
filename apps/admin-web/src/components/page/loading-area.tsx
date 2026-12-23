@@ -13,9 +13,10 @@ import { cn } from "../../lib/cn";
  * 400 ms (WEB-045, `.carga-demora`), and the area is announced once with the
  * page's Spanish label.
  *
- * Only one is on screen at a time: when two areas of a page load at once
+ * Only one is announced at a time: when two areas of a page load at once
  * (Informes › Dinero reads the accrued revenue and the report), the first
- * one mounted shows its rows and the others draw nothing until it is gone.
+ * one mounted speaks. A list draws nothing until that one is gone; an area
+ * with its own shapes still draws them.
  */
 const shown: string[] = [];
 const listeners = new Set<() => void>();
@@ -78,9 +79,9 @@ export function LoadingArea({
   children?: ReactNode;
 }) {
   const first = useIsFirstLoader(useId());
-  if (!first) return null;
+  if (!first && children === undefined) return null;
   return (
-    <div role="status" aria-label={label}>
+    <div {...(first ? { role: "status", "aria-label": label } : {})}>
       <div
         aria-hidden="true"
         data-slot="loading-rows"

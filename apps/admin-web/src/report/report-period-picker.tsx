@@ -1,7 +1,15 @@
-import { useId, useState } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { parseCivilDate } from "../components/form/civil-date";
 import { CivilDateInput } from "../components/form/civil-date-input";
-import { fieldMessageClass } from "../components/form/form";
+import { InlineError } from "../components/ui/inline-error";
+import { Label } from "../components/ui/label";
+import {
+  segmentClass,
+  segmentCurrentClass,
+  segmentedBarClass,
+} from "../components/ui/segmented";
+import { cn } from "../lib/cn";
+import { useIsNarrowViewport } from "../shell/use-media-query";
 import { FilterChips } from "../components/ui/filter-chips";
 import { periodOf, periodRange, type ReportPeriod } from "./report-period";
 import type { ReportRange } from "./report-search";
@@ -21,10 +29,8 @@ function DateField({
 }) {
   const id = useId();
   return (
-    <div className="flex items-center gap-2">
-      <label htmlFor={id} className="tipo-compacto-500 text-texto">
-        {label}
-      </label>
+    <div className="flex min-w-0 flex-col gap-1.5">
+      <Label htmlFor={id}>{label}</Label>
       <CivilDateInput
         id={id}
         value={value}
@@ -32,8 +38,6 @@ function DateField({
         rangeStart={rangeStart}
         rangeEnd={rangeEnd}
         align={rangeStart === undefined ? "start" : "end"}
-        className="w-auto"
-        inputClassName="h-[34px] tipo-compacto"
       />
     </div>
   );
@@ -67,10 +71,8 @@ function RangeFields({
   };
 
   return (
-    // Follow-up 285: the band 200 takes no small text (rule 3), so the
-    // labels and the range error sit in a white card.
-    <div className="flex flex-col gap-1.5 rounded-tarjeta bg-superficie px-3.5 py-2.5 shadow-tarjeta">
-      <div className="flex flex-wrap items-center gap-3">
+    <div className="flex flex-col gap-2.5">
+      <div className="grid grid-cols-2 gap-2.5 md:grid-cols-[200px_200px]">
         <DateField
           label="Desde"
           value={draft.from}
@@ -85,9 +87,9 @@ function RangeFields({
         />
       </div>
       {backwards ? (
-        <p role="alert" className={fieldMessageClass}>
+        <InlineError>
           La fecha inicial no puede ser posterior a la final.
-        </p>
+        </InlineError>
       ) : null}
     </div>
   );
@@ -103,34 +105,66 @@ const chips: { value: Chip; label: string }[] = [
 ];
 
 /**
- * FIX-091 (W5 B): the period as chips that end today. «Elegir fechas», or
- * an address naming a range no chip is, shows the Desde and Hasta fields.
+ * FIX-091 (W5 B): the period as one choice that ends today, a selector on the
+ * laptop and chips on the phone (345), with the Branch beside it. «Elegir
+ * fechas», or an address naming a range no choice is, shows Desde and Hasta.
  */
 export function ReportPeriodPicker({
   range,
   today,
   onChange,
+  children,
 }: {
   range: ReportRange;
   today: string;
   onChange: (range: ReportRange) => void;
+  /** The filter that shares the line. */
+  children: ReactNode;
 }) {
+  const narrow = useIsNarrowViewport();
   const [choosing, setChoosing] = useState(false);
   const chosen: Chip = choosing
     ? "custom"
     : (periodOf(range, today) ?? "custom");
+  const choose = (value: Chip | undefined) => {
+    if (value === undefined) return;
+    setChoosing(value === "custom");
+    if (value !== "custom") onChange(periodRange(value, today));
+  };
   return (
-    <div className="flex flex-col items-end gap-2">
-      <FilterChips<Chip>
-        label="Período"
-        value={chosen}
-        options={chips}
-        onChange={(value) => {
-          if (value === undefined) return;
-          setChoosing(value === "custom");
-          if (value !== "custom") onChange(periodRange(value, today));
-        }}
-      />
+    <div className="flex flex-col gap-2.5">
+      <div className="flex flex-col gap-2.5 md:flex-row md:flex-wrap md:items-center">
+        {narrow ? (
+          <FilterChips<Chip>
+            label="Período"
+            value={chosen}
+            options={chips}
+            onChange={choose}
+          />
+        ) : (
+          <div
+            role="group"
+            aria-label="Período"
+            className={cn(segmentedBarClass, "w-[560px]")}
+          >
+            {chips.map((chip) => (
+              <button
+                key={chip.value}
+                type="button"
+                aria-pressed={chip.value === chosen}
+                onClick={() => choose(chip.value)}
+                className={cn(
+                  segmentClass,
+                  chip.value === chosen && segmentCurrentClass,
+                )}
+              >
+                {chip.label}
+              </button>
+            ))}
+          </div>
+        )}
+        <div className="flex">{children}</div>
+      </div>
       {chosen === "custom" ? (
         <RangeFields range={range} onChange={onChange} />
       ) : null}

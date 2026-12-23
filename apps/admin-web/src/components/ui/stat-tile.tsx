@@ -20,6 +20,7 @@ export function StatTile({
   line,
   tone = "tarjeta",
   bigLabel = false,
+  size = "auto",
   icon: Glyph,
   children,
 }: {
@@ -28,6 +29,8 @@ export function StatTile({
   tone?: keyof typeof tones;
   /** The larger capitals, over a figure of the month (Sueldos). */
   bigLabel?: boolean;
+  /** The large figure on the phone too, or Crimson on the laptop too. */
+  size?: "auto" | "large" | "small";
   /** A glyph in a soft disc before the label, on the laptop. */
   icon?: Icon;
   line?: ReactNode;
@@ -54,7 +57,16 @@ export function StatTile({
         )}
         {label}
       </h2>
-      <p className="tipo-cifra whitespace-nowrap max-md:mt-auto md:tipo-cifra-grande">
+      <p
+        className={cn(
+          "whitespace-nowrap",
+          size === "large"
+            ? "tipo-cifra-grande"
+            : size === "small"
+              ? "tipo-cifra"
+              : "tipo-cifra max-md:mt-auto md:tipo-cifra-grande",
+        )}
+      >
         {figure}
       </p>
       {line === undefined ? null : (

@@ -195,7 +195,7 @@ describe("AW16 Finanzas on a narrow browser", () => {
   useNarrowViewport();
   beforeEach(() => server.use(...signedInHandlers()));
 
-  it("turns the budget table into labelled cards", async () => {
+  it("turns the budget table into rows", async () => {
     server.use(...finance());
     renderAdmin("/informes/dinero?vista=finanzas&month=2026-10");
 
@@ -203,7 +203,7 @@ describe("AW16 Finanzas on a narrow browser", () => {
       name: "Presupuesto frente a lo gastado",
     });
     expect(
-      within(table).getAllByRole("cell", { name: "Bs 8.500" })[0],
-    ).toHaveAttribute("data-label", "Presupuesto");
+      within(table).getByText(/^Presupuesto Bs 8\.500 · gastado Bs /),
+    ).toBeVisible();
   });
 });
