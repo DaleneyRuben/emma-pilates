@@ -15,6 +15,16 @@ import { cutSubscription } from './prisma-start-date-allocation';
 
 type Transaction = Prisma.TransactionClient;
 
+type VoidedCut = {
+  clientId: string;
+  paymentId: string;
+  actor: AuditActor;
+  now: Date;
+};
+
+/** The dates the cut plans had before the void. */
+export type CutPlans = ReadonlyMap<string, { startsOn: Date; endsOn: Date }>;
+
 type Cut = { previousEndsOn: string; endsOn: string; expired: boolean };
 
 const civil = (date: Date): string => date.toISOString().slice(0, 10);
@@ -37,10 +47,10 @@ const daysCut = ({ previousEndsOn, endsOn }: Cut): number =>
  */
 export const restorePlansCutBySale = async (
   transaction: Transaction,
-  recordNotification: NotificationRecorder,
-  input: { clientId: string; paymentId: string; actor: AuditActor; now: Date },
-): Promise<void> => {
+  input: VoidedCut,
+): Promise<CutPlans> => {
   const { clientId, paymentId, actor, now } = input;
+  const asCut = new Map<string, { startsOn: Date; endsOn: Date }>();
   // A closed account's plans stay ended.
   const client = await transaction.client.findFirst({
     where: {
@@ -50,7 +60,7 @@ export const restorePlansCutBySale = async (
     },
     select: { id: true },
   });
-  if (client === null) return;
+  if (client === null) return asCut;
 
   const cuts = await transaction.auditRecord.findMany({
     where: {
@@ -60,7 +70,6 @@ export const restorePlansCutBySale = async (
     },
     select: { targetId: true, metadata: true },
   });
-  const asCut = new Map<string, { startsOn: Date; endsOn: Date }>();
   for (const { targetId, metadata } of cuts) {
     if (targetId === null || !isCut(metadata)) continue;
     const plan = await transaction.subscription.findFirst({
@@ -68,18 +77,21 @@ export const restorePlansCutBySale = async (
         id: targetId,
         clientId,
         endedByVoid: false,
-        state: metadata.expired
-          ? SubscriptionState.EXPIRED
-          : SubscriptionState.ACTIVE,
       },
-      select: { id: true, startsOn: true, endsOn: true },
+      select: { id: true, startsOn: true, endsOn: true, state: true },
     });
     if (plan === null) continue;
+    // A courtesy replaced it since: it stays ended, with its days back for
+    // the day that courtesy is voided too.
+    const replaced =
+      !metadata.expired && plan.state === SubscriptionState.EXPIRED;
     asCut.set(plan.id, { startsOn: plan.startsOn, endsOn: plan.endsOn });
     const endsOn = addCivilDays(plan.endsOn, daysCut(metadata));
     await transaction.subscription.update({
       where: { id: plan.id },
-      data: { endsOn, state: SubscriptionState.ACTIVE, expiredAt: null },
+      data: replaced
+        ? { endsOn }
+        : { endsOn, state: SubscriptionState.ACTIVE, expiredAt: null },
     });
     await transaction.auditRecord.create({
       data: {
@@ -102,26 +114,20 @@ export const restorePlansCutBySale = async (
         },
       },
     });
-    await stopBeforeNextPlan(transaction, { ...input, plan });
+    if (!replaced) await stopBeforeNextPlan(transaction, { ...input, plan });
   }
-  if (asCut.size > 0) {
-    await recoverFounderLostByCut(
-      transaction,
-      recordNotification,
-      input,
-      asCut,
-    );
-  }
+  return asCut;
 };
 
 // Her founder place comes back only when it was the cut days that cost it:
 // with them still missing, she would not recover it.
-const recoverFounderLostByCut = async (
+export const recoverFounderLostByCut = async (
   transaction: Transaction,
   recordNotification: NotificationRecorder,
-  input: { clientId: string; paymentId: string; actor: AuditActor; now: Date },
-  asCut: ReadonlyMap<string, { startsOn: Date; endsOn: Date }>,
+  input: VoidedCut,
+  asCut: CutPlans,
 ): Promise<void> => {
+  if (asCut.size === 0) return;
   const { clientId, paymentId, actor, now } = input;
   const plans = await transaction.subscription.findMany({
     where: { clientId, endedByVoid: false },
@@ -143,13 +149,7 @@ const recoverFounderLostByCut = async (
 // cut, so voiding it later gives the rest back.
 const stopBeforeNextPlan = async (
   transaction: Transaction,
-  input: {
-    clientId: string;
-    paymentId: string;
-    actor: AuditActor;
-    now: Date;
-    plan: { id: string; startsOn: Date };
-  },
+  input: VoidedCut & { plan: { id: string; startsOn: Date } },
 ): Promise<void> => {
   const { plan } = input;
   const next = await transaction.subscription.findFirst({
