@@ -275,6 +275,7 @@ import type {
   PromotionOrderDto,
   PromotionsConsentDto,
   PurchaseIntentDto,
+  QrQuoteDto,
   ReadinessResponseDto,
   RecommendationDto,
   RecommendationListDto,
@@ -327,6 +328,7 @@ import type {
   SetStaffPhotoDto,
   SetStaffSalaryDto,
   SetTrainerReferralCodeDto,
+  ShowQrDto,
   StaffInvoiceDto,
   StaffInvoiceListDto,
   StaffMemberDto,
@@ -19633,6 +19635,235 @@ export const useRecordAssistantFrontDeskTransfer = <
     getRecordAssistantFrontDeskTransferMutationOptions(options),
     queryClient,
   );
+};
+
+export type holdQrPriceResponse200 = {
+  data: QrQuoteDto;
+  status: 200;
+};
+
+export type holdQrPriceResponseSuccess = holdQrPriceResponse200 & {
+  headers: Headers;
+};
+export type holdQrPriceResponse = holdQrPriceResponseSuccess;
+
+export const getHoldQrPriceUrl = (clientId: string) => {
+  return `/api/v1/assistant/clients/${clientId}/qr-hold`;
+};
+
+export const holdQrPrice = async (
+  clientId: string,
+  showQrDto: ShowQrDto,
+  options?: RequestInit,
+  fetchFn?: typeof globalThis.fetch,
+): Promise<holdQrPriceResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit["headers"]>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+  const res = await (fetchFn ?? fetch)(getHoldQrPriceUrl(clientId), {
+    ...options,
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      ...getHeaders(options?.headers),
+    },
+    body: JSON.stringify(showQrDto),
+  });
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: holdQrPriceResponse["data"] = body ? JSON.parse(body) : {};
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as holdQrPriceResponse;
+};
+
+export const getHoldQrPriceMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof holdQrPrice>>,
+    TError,
+    HoldQrPriceMutationVariables,
+    TContext
+  >;
+  fetch?: RequestInit;
+  fetcher?: typeof globalThis.fetch;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof holdQrPrice>>,
+  TError,
+  HoldQrPriceMutationVariables,
+  TContext
+> => {
+  const mutationKey = ["holdQrPrice"];
+  const {
+    mutation: mutationOptions,
+    fetch: fetchOptions,
+    fetcher: fetcherFn,
+  } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, fetch: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof holdQrPrice>>,
+    HoldQrPriceMutationVariables
+  > = (props) => {
+    const { clientId, data } = props ?? {};
+
+    return holdQrPrice(clientId, data, fetchOptions, fetcherFn);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type HoldQrPriceMutationResult = NonNullable<
+  Awaited<ReturnType<typeof holdQrPrice>>
+>;
+export type HoldQrPriceMutationBody = ShowQrDto;
+export type HoldQrPriceMutationError = unknown;
+export type HoldQrPriceMutationVariables = {
+  clientId: string;
+  data: ShowQrDto;
+};
+
+export const useHoldQrPrice = <TError = unknown, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof holdQrPrice>>,
+      TError,
+      HoldQrPriceMutationVariables,
+      TContext
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof holdQrPrice>>,
+  TError,
+  HoldQrPriceMutationVariables,
+  TContext
+> => {
+  return useMutation(getHoldQrPriceMutationOptions(options), queryClient);
+};
+
+export type releaseQrPriceResponse204 = {
+  data: void;
+  status: 204;
+};
+
+export type releaseQrPriceResponseSuccess = releaseQrPriceResponse204 & {
+  headers: Headers;
+};
+export type releaseQrPriceResponse = releaseQrPriceResponseSuccess;
+
+export const getReleaseQrPriceUrl = (clientId: string) => {
+  return `/api/v1/assistant/clients/${clientId}/qr-hold`;
+};
+
+export const releaseQrPrice = async (
+  clientId: string,
+  options?: RequestInit,
+  fetchFn?: typeof globalThis.fetch,
+): Promise<releaseQrPriceResponse> => {
+  const res = await (fetchFn ?? fetch)(getReleaseQrPriceUrl(clientId), {
+    ...options,
+    method: "DELETE",
+  });
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: releaseQrPriceResponse["data"] = body
+    ? JSON.parse(body)
+    : undefined;
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as releaseQrPriceResponse;
+};
+
+export const getReleaseQrPriceMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof releaseQrPrice>>,
+    TError,
+    ReleaseQrPriceMutationVariables,
+    TContext
+  >;
+  fetch?: RequestInit;
+  fetcher?: typeof globalThis.fetch;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof releaseQrPrice>>,
+  TError,
+  ReleaseQrPriceMutationVariables,
+  TContext
+> => {
+  const mutationKey = ["releaseQrPrice"];
+  const {
+    mutation: mutationOptions,
+    fetch: fetchOptions,
+    fetcher: fetcherFn,
+  } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, fetch: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof releaseQrPrice>>,
+    ReleaseQrPriceMutationVariables
+  > = (props) => {
+    const { clientId } = props ?? {};
+
+    return releaseQrPrice(clientId, fetchOptions, fetcherFn);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ReleaseQrPriceMutationResult = NonNullable<
+  Awaited<ReturnType<typeof releaseQrPrice>>
+>;
+
+export type ReleaseQrPriceMutationError = unknown;
+export type ReleaseQrPriceMutationVariables = { clientId: string };
+
+export const useReleaseQrPrice = <TError = unknown, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof releaseQrPrice>>,
+      TError,
+      ReleaseQrPriceMutationVariables,
+      TContext
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof releaseQrPrice>>,
+  TError,
+  ReleaseQrPriceMutationVariables,
+  TContext
+> => {
+  return useMutation(getReleaseQrPriceMutationOptions(options), queryClient);
 };
 
 export type listAdminClientsResponse200 = {

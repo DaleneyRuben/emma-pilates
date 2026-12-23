@@ -4,6 +4,7 @@ import type {
 } from '../../generated/prisma/client';
 import { boliviaDate } from '../../time/bolivia-time';
 import { earlierPlanPaymentSql } from './founder-plan-history';
+import { deskHoldMilliseconds } from './founder-reservation';
 import type { HeldFounder } from './prisma-founder-membership';
 import type { ActiveSubscriptionFacts } from './purchase-eligibility';
 import { loadSubscriptionFacts } from './subscription-allocation';
@@ -40,13 +41,23 @@ const newcomer: Buyer = {
 
 // Locks the Client's row before any money moves and reads, in the same round
 // trip, everything that decides whether she may buy. A first purchase learns
-// here that she has no Plan, and asks nothing else about it.
+// here that she has no Plan, and asks nothing else about it. The places a QR
+// at the desk held for too long are freed on the way: `released` runs whole
+// although nothing reads it but the join, which still sees them as they were.
 export const lockBuyer = async (
   transaction: Transaction,
   input: { clientId: string; now: Date; ignorePurchaseIntentId?: string },
 ): Promise<Buyer> => {
   const today = boliviaDate(input.now).toISOString().slice(0, 10);
+  const lapsed = new Date(input.now.getTime() - deskHoldMilliseconds);
   const [row] = await transaction.$queryRaw<BuyerRow[]>`
+    WITH released AS (
+      UPDATE booking.founder_memberships
+         SET deleted_at = ${input.now}, updated_at = ${input.now}
+       WHERE status = 'reserved' AND deleted_at IS NULL
+         AND purchase_intent_id IS NULL AND payment_id IS NULL
+         AND since <= ${lapsed}
+      RETURNING id)
     SELECT (SELECT id FROM booking.subscriptions
              WHERE client_id = client.id AND state = 'active'
                AND NOT ended_by_void AND starts_on <= ${today}::date
@@ -77,6 +88,7 @@ export const lockBuyer = async (
       FROM booking.clients client
       LEFT JOIN booking.founder_memberships held
         ON held.client_id = client.id AND held.deleted_at IS NULL
+       AND held.id NOT IN (SELECT id FROM released)
      WHERE client.id = ${input.clientId}::uuid
        FOR UPDATE OF client`;
   if (row === undefined) return newcomer;

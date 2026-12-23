@@ -15,23 +15,13 @@ import type { NotificationRecorder } from '../../notifications/prisma-notificati
 import { recordNotification as defaultNotificationRecorder } from '../../notifications/prisma-notification-store';
 import type { AuthenticatedPrincipal } from '../../system-identity/authentication/resolve-authenticated-principal';
 import { requireDeskSeller } from './desk-seller';
-import { assertExpectedAmount } from './expected-amount';
+import { quoteDeskTransfer } from './desk-transfer-quote';
 import { PaymentRuleError } from './payment-errors';
 import { createPendingPayment } from './pending-payment';
 import { notifyPaymentSubmitted } from './payment-submitted-notice';
-import { summarizeCredit } from './credit-summary';
-import {
-  allocateStartDate,
-  parseRequestedStartDate,
-  todayOf,
-} from './prisma-start-date-allocation';
 import { expireSubscription } from './subscription-allocation';
-import { activeSubscriptionOf, lockBuyer } from './lock-buyer';
-import { readSaleRules } from './sale-rules';
 import { withSaleIdempotency } from './sale-idempotency';
 import { createSaleTransaction } from './sale-transactions';
-import { evaluatePurchaseEligibility } from './purchase-eligibility';
-import { priceTransferForGap } from './founder-gap';
 import { holdFounderPlace } from './founder-reservation';
 import { invoiceColumns, type InvoiceData } from './invoice-data/invoice-data';
 
@@ -74,10 +64,6 @@ export const createFrontDeskTransfer = (
       transaction: Prisma.TransactionClient,
     ): Promise<{ id: string }> => {
       const now = dependencies.now();
-      const buyer = await lockBuyer(transaction, {
-        clientId: command.clientId,
-        now,
-      });
       const asset = await transaction.imageAsset.findUnique({
         where: { id: command.imageAssetId },
         select: { ownerAccountId: true, purpose: true, state: true },
@@ -93,90 +79,34 @@ export const createFrontDeskTransfer = (
         throw rule('payment_receipt_not_ready', 'Receipt is not ready');
       }
 
-      const plan = await transaction.plan.findUnique({
-        where: { id: command.planId },
-        select: {
-          id: true,
-          name: true,
-          durationDays: true,
-          weeklyClassCap: true,
-          classAllowance: true,
-          priceCentavos: true,
-          hiddenAt: true,
-        },
-      });
-      const active = await activeSubscriptionOf(transaction, buyer, now);
       // The same eligibility and Start Date as the Client's own
       // transfer (H5): only a Plan whose term has passed expires now. One
       // still in its term is shortened at confirmation, so a rejected
       // receipt leaves her Plan and its extra classes as they were.
-      const today = todayOf(now);
-      const eligibility = evaluatePurchaseEligibility({
-        ...buyer,
-        today,
+      const {
         plan,
-        activeSubscription: active,
-      });
-      if (eligibility.subscriptionIdToExpire !== null) {
-        await expireSubscription(
-          transaction,
-          eligibility.subscriptionIdToExpire,
-          now,
-        );
-      }
-      const rules = await readSaleRules(transaction);
-      const allocated = allocateStartDate({
-        today,
-        requested: parseRequestedStartDate(command.startsOn),
-        rules,
-        active,
-        futureSubscriptionId: buyer.futureSubscriptionId,
-      });
-      const entries = await transaction.creditLedgerEntry.findMany({
-        where: { clientId: command.clientId },
-        select: { kind: true, amountCentavos: true },
-      });
-      const credit = summarizeCredit(
-        entries.map((entry) => ({
-          kind: entry.kind.toLowerCase() as Lowercase<CreditLedgerEntryKind>,
-          amountCentavos: entry.amountCentavos,
-        })),
-      );
-      const priced = await priceTransferForGap(transaction, {
-        clientId: command.clientId,
-        nextStart: allocated.startsOn,
-        today,
-        classAllowance: plan!.classAllowance,
-        priceCentavos: plan!.priceCentavos,
+        priced,
+        allocated,
+        reserved,
+        amountDueCentavos,
+        subscriptionIdToExpire,
+      } = await quoteDeskTransfer(transaction, {
+        ...command,
+        expectedAmountCentavos,
         now,
-        hidden: plan!.hiddenAt !== null,
-        rules,
-        held: buyer.heldFounder,
-        earlierPlanPayment: buyer.earlierPlanPayment,
       });
-      const reserved = Math.min(
-        credit.availableCentavos,
-        plan!.priceCentavos - priced.discountCentavos,
-      );
-      const amountDueCentavos =
-        plan!.priceCentavos - priced.discountCentavos - reserved;
-      assertExpectedAmount({
-        expected: expectedAmountCentavos,
-        plan: plan!,
-        priced: { ...priced, amountDueCentavos },
-        buyer,
-        discountPercent: rules.founderDiscountPercent,
-        lowerIsFine: false,
-      });
+      if (subscriptionIdToExpire !== null) {
+        await expireSubscription(transaction, subscriptionIdToExpire, now);
+      }
       const intent = await transaction.purchaseIntent.create({
         data: {
           clientId: command.clientId,
-          planId: plan!.id,
-          planNameSnapshot: plan!.name,
-          durationDaysSnapshot: plan!.durationDays,
-          weeklyClassCapSnapshot: plan!.weeklyClassCap,
-          classAllowanceSnapshot: plan!.classAllowance,
-          planPriceCentavos: plan!.priceCentavos,
+          planId: plan.id,
+          planNameSnapshot: plan.name,
+          durationDaysSnapshot: plan.durationDays,
+          weeklyClassCapSnapshot: plan.weeklyClassCap,
+          classAllowanceSnapshot: plan.classAllowance,
+          planPriceCentavos: plan.priceCentavos,
           creditReservedCentavos: reserved,
           discountCentavos: priced.discountCentavos,
           discountReason: priced.discountReason,
@@ -224,13 +154,13 @@ export const createFrontDeskTransfer = (
       });
       const payment = await createPendingPayment(transaction, {
         clientId: command.clientId,
-        planId: plan!.id,
+        planId: plan.id,
         purchaseIntentId: intent.id,
-        planNameSnapshot: plan!.name,
-        durationDaysSnapshot: plan!.durationDays,
-        weeklyClassCapSnapshot: plan!.weeklyClassCap,
-        classAllowanceSnapshot: plan!.classAllowance,
-        planPriceCentavos: plan!.priceCentavos,
+        planNameSnapshot: plan.name,
+        durationDaysSnapshot: plan.durationDays,
+        weeklyClassCapSnapshot: plan.weeklyClassCap,
+        classAllowanceSnapshot: plan.classAllowance,
+        planPriceCentavos: plan.priceCentavos,
         creditAppliedCentavos: reserved,
         discountCentavos: priced.discountCentavos,
         discountReason: priced.discountReason,

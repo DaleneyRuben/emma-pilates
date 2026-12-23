@@ -5102,6 +5102,81 @@
         ]
       }
     },
+    "/api/v1/assistant/clients/{clientId}/qr-hold": {
+      "post": {
+        "operationId": "holdQrPrice",
+        "parameters": [
+          {
+            "name": "clientId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShowQrDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QrQuoteDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "QrHold"
+        ]
+      },
+      "delete": {
+        "operationId": "releaseQrPrice",
+        "parameters": [
+          {
+            "name": "clientId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "QrHold"
+        ]
+      }
+    },
     "/api/v1/administrator/clients": {
       "get": {
         "operationId": "listAdminClients",
@@ -18818,6 +18893,53 @@
           "planId",
           "branchId",
           "imageAssetId"
+        ]
+      },
+      "ShowQrDto": {
+        "type": "object",
+        "properties": {
+          "planId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "branchId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Branch of the front desk"
+          },
+          "startsOn": {
+            "type": "string",
+            "format": "date",
+            "description": "The Start Date on screen, as in the transfer itself"
+          },
+          "expectedAmountCentavos": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "The amount the screen showed. When it no longer holds nothing is created and the answer is 409 price_changed, with amountDueCentavos, listPriceCentavos and reason (founder_places_gone, founder_gap or price_updated). Omitted means no check, as older builds do."
+          }
+        },
+        "required": [
+          "planId",
+          "branchId"
+        ]
+      },
+      "QrQuoteDto": {
+        "type": "object",
+        "properties": {
+          "amountDueCentavos": {
+            "type": "integer",
+            "description": "What this QR charges"
+          },
+          "heldUntil": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "Until when her discounted place counts as taken, 15 minutes after the QR was first shown. Null when the amount depends on no free place."
+          }
+        },
+        "required": [
+          "amountDueCentavos",
+          "heldUntil"
         ]
       },
       "ClientPlanPauseDto": {

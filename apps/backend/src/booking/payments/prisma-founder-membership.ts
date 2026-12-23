@@ -14,6 +14,7 @@ import {
 } from './founder-membership';
 import { hasEarlierPlanPayment } from './founder-plan-history';
 import { readSaleRules, type SaleRules } from './sale-rules';
+import { lapsedDeskHold } from './founder-reservation';
 import { reclaimMissingFounderPlace } from './founder-grant-audit';
 
 type Transaction = Prisma.TransactionClient;
@@ -81,9 +82,14 @@ export type HeldFounder = {
 export const readHeldFounder = (
   transaction: Transaction,
   clientId: string,
+  now?: Date,
 ): Promise<HeldFounder | null> =>
   transaction.founderMembership.findFirst({
-    where: { clientId, deletedAt: null },
+    where: {
+      clientId,
+      deletedAt: null,
+      ...(now === undefined ? {} : { NOT: lapsedDeskHold(now) }),
+    },
     select: { id: true, status: true, number: true, since: true },
   });
 
@@ -96,11 +102,12 @@ export const readFounderPrice = async (
     paymentId?: string;
     held?: HeldFounder | null;
     earlierPlanPayment?: boolean;
+    now?: Date;
   },
 ) => {
   const held =
     input.held === undefined
-      ? await readHeldFounder(transaction, input.clientId)
+      ? await readHeldFounder(transaction, input.clientId, input.now)
       : input.held;
   const place = heldFounderPlace(held);
   const price = founderPriceFrom({
