@@ -1,7 +1,10 @@
 import type { Prisma } from '../../generated/prisma/client';
 import { SubscriptionState } from '../../generated/prisma/client';
 import { AuditActorKind, AuditOutcome } from '../../generated/prisma/client';
-import { auditActorOf } from '../../system-identity/authentication/audit-actor';
+import {
+  auditActorOf,
+  type AuditActor,
+} from '../../system-identity/authentication/audit-actor';
 import type { AuthenticatedPrincipal } from '../../system-identity/authentication/resolve-authenticated-principal';
 import { boliviaDate } from '../../time/bolivia-time';
 import { decideRenewal } from './early-renewal';
@@ -127,7 +130,7 @@ export const allocateStartDate = (input: {
       'The Plan must start after the class the current pass holds',
     );
   }
-  if (renewal.chosen) {
+  if (renewal.chosen && input.sold !== true) {
     resolveStartDate({
       today: input.today,
       requested: renewal.startsOn,
@@ -144,16 +147,28 @@ const rule = (code: PaymentRuleError['code'], message: string) =>
 // the same transaction, and audits who shortened it and why. A renewal that
 // starts the day the current one started leaves no day to keep: it expires
 // instead, since an end before the start is only a void's (ADR-0012).
-export const endSubscriptionEarly = async (
+export const endSubscriptionEarly = (
   transaction: Transaction,
-  input: {
-    subscriptionId: string;
-    endsOn: Date;
-    startsOn: Date;
-    principal: AuthenticatedPrincipal;
-    now: Date;
-    paymentId: string;
-  },
+  {
+    principal,
+    ...input
+  }: Omit<PlanCut, 'actor'> & { principal: AuthenticatedPrincipal },
+): Promise<void> =>
+  cutSubscription(transaction, { ...input, actor: auditActorOf(principal) });
+
+type PlanCut = {
+  subscriptionId: string;
+  endsOn: Date;
+  startsOn: Date;
+  actor: AuditActor;
+  now: Date;
+  paymentId: string;
+};
+
+// The audit is what a void reads to give the days back.
+export const cutSubscription = async (
+  transaction: Transaction,
+  input: PlanCut,
 ): Promise<void> => {
   const current = await transaction.subscription.findUniqueOrThrow({
     where: { id: input.subscriptionId },
@@ -173,7 +188,7 @@ export const endSubscriptionEarly = async (
       data: { endsOn: input.endsOn },
     });
   }
-  const actor = auditActorOf(input.principal);
+  const { actor } = input;
   await transaction.auditRecord.create({
     data: {
       actionCode: 'subscription.ended_early',

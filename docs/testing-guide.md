@@ -15474,3 +15474,16 @@ B. **The class fills a gap.** A founder whose plan ended buys a single class wit
 C. **Renewing late still loses it.** More than 7 days after her plan's end with nothing bought, the nightly check ends the place.
 
 Specs: `founder-single-class.integration-spec.ts`.
+
+## Test 259: a void gives back the days its sale cut (booking ADR-0012)
+
+Use a Client whose plan has no classes left and still has weeks to run. Note its end date.
+
+A. **The cut.** Sell her a plan that starts in a few days: her current plan now ends the day before it. By transfer the cut comes when the Administrator confirms it.
+B. **The void.** As the Administrator, void that sale. Mi plan and her file show the first plan with the end date you noted. The same happens when the voided plan had already started.
+C. **A courtesy.** Give a Client a courtesy, sell her a plan that starts tomorrow and void it: the courtesy has its end date and its classes back, and she can book.
+D. **A pause in between.** Grant a health pause on the cut plan before the void: after it, the plan ends on the old date plus the paused days.
+E. **Another plan sold after.** With a second real plan queued behind the voided one, the first plan ends the day before that second plan. Void the second too and the first gets its whole term back.
+F. **Founder.** She keeps the place while the restored plan runs, and loses it as usual when more than 7 days pass after its end.
+
+Specs: `void-gives-days-back.integration-spec.ts`.

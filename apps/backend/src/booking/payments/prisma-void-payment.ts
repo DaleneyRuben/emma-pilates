@@ -18,6 +18,7 @@ import {
 } from '../../notifications/prisma-notification-store';
 import { addCivilDays, boliviaDate } from '../../time/bolivia-time';
 import { endPausesOfVoidedPlan } from './end-pauses-with-voided-plan';
+import { restorePlansCutBySale } from './restore-cut-plan';
 import { VoidSaleError, type VoidedSale } from './void-sale';
 import { reverseWhatTheSaleGranted } from './void-reversals';
 
@@ -140,6 +141,11 @@ export const createPrismaVoidPayment = (
         recordNotification,
       });
     }
+
+    await restorePlansCutBySale(transaction, {
+      ...voided,
+      paymentId: payment.id,
+    });
 
     await transaction.auditRecord.create({
       data: {
