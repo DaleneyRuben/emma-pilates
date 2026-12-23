@@ -7,8 +7,15 @@ export type SegmentedTabsProps<Key extends string> = {
   accessibilityLabel?: string;
   onSelect: (key: Key) => void;
   /** `disabled` marks a segment that cannot be chosen now (S10 after a payment is sent):
-   * it ignores taps and says so to a screen reader; its label stays ink. */
-  options: readonly { disabled?: boolean; key: Key; label: string; testID?: string }[];
+   * it ignores taps and says so to a screen reader; its label stays ink.
+   * `weight` widens a segment with a longer label (EQ-lista). */
+  options: readonly {
+    disabled?: boolean;
+    key: Key;
+    label: string;
+    testID?: string;
+    weight?: number;
+  }[];
   selected: Key;
   testID?: string;
 };
@@ -48,7 +55,11 @@ export function SegmentedTabs<Key extends string>({
             onPress={() => {
               if (option.disabled !== true) onSelect(option.key);
             }}
-            style={[styles.segment, isSelected && styles.selected]}
+            style={[
+              styles.segment,
+              option.weight !== undefined && { flex: option.weight },
+              isSelected && styles.selected,
+            ]}
             testID={option.testID}
           >
             <Text tone={isSelected ? "onDark" : "ink"} variant="boton-chico">

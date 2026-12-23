@@ -86,6 +86,32 @@ export function ContactActions({
   );
 }
 
+/** Her name over one line; › opens her ficha. */
+export function ContactSheetHeader({
+  detail,
+  name,
+  onOpenFile,
+}: {
+  detail: string;
+  name: string;
+  onOpenFile: () => void;
+}) {
+  return (
+    <Pressable
+      accessibilityLabel={`Ver la ficha de ${name}`}
+      accessibilityRole="button"
+      onPress={onOpenFile}
+      style={styles.header}
+    >
+      <View style={styles.headerText}>
+        <Text variant="titulo-bloque">{name}</Text>
+        <Text variant="cuerpo">{detail}</Text>
+      </View>
+      <Chevron flush tone="quiet" />
+    </Pressable>
+  );
+}
+
 /**
  * E-K02 / K03 / K03a, the Para contactar sheet: her name and reason (›
  * opens her ficha), then WhatsApp and the phone, or why there is none with
@@ -111,18 +137,11 @@ export function ContactSheet({
   const unreachable = contactUnreachable(item.phone);
   return (
     <FormSheet onClose={onClose} testID="contact-sheet" visible>
-      <Pressable
-        accessibilityLabel={`Ver la ficha de ${item.name}`}
-        accessibilityRole="button"
-        onPress={() => onOpenFile(item)}
-        style={styles.header}
-      >
-        <View style={styles.headerText}>
-          <Text variant="titulo-bloque">{item.name}</Text>
-          <Text variant="cuerpo">{contactRowLine(item)}</Text>
-        </View>
-        <Chevron flush tone="quiet" />
-      </Pressable>
+      <ContactSheetHeader
+        detail={contactRowLine(item)}
+        name={item.name}
+        onOpenFile={() => onOpenFile(item)}
+      />
       {whatsApp !== null ? (
         <ContactActions
           name={item.name}

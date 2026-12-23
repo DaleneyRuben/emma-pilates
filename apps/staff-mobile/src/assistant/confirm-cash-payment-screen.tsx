@@ -375,7 +375,6 @@ export function ConfirmCashPaymentScreen({
                       <CloseOpenPurchase
                         api={api}
                         clientId={clientId}
-                        clientName={clientName}
                         onClosed={() => {
                           setFailure(null);
                           setPurchaseClosed(true);

@@ -1,16 +1,13 @@
-import { useListContactAlerts } from "@pilates/api-contracts";
 import { UnreadCountPill } from "@pilates/mobile-core";
 import { StyleSheet, View } from "react-native";
 
-import { useStaffFetcher } from "../staff-fetcher";
+import { useContactCount } from "../coordinator/use-contact-count";
 import { StaffTabIcon } from "./staff-tab-icon";
 
 // E-K06: the Coordinator's «Inicio» carries how many Clients wait for a
 // contact, the badge «Para contactar» had while it was a tab.
 export function ContactsHomeTabIcon({ color, focused }: { color: string; focused: boolean }) {
-  const fetcher = useStaffFetcher();
-  const alerts = useListContactAlerts({ fetcher });
-  const count = alerts.data?.status === 200 ? alerts.data.data.totalItems : 0;
+  const count = useContactCount();
   return (
     <View>
       <StaffTabIcon color={color} focused={focused} name="home" />

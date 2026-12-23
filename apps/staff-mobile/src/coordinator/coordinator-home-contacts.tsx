@@ -1,4 +1,4 @@
-import type { ContactAlertItemDto } from "@pilates/api-contracts";
+import type { ContactAlertItemDto, UnfinishedPurchaseDto } from "@pilates/api-contracts";
 import { NoticeRow, SectionTitle } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useState, type ReactNode } from "react";
@@ -7,6 +7,8 @@ import { View } from "react-native";
 import { RowCard } from "../ui/card-pieces";
 import type { ContactLogging } from "./contact-logging";
 import { ContactRow, ContactSheet } from "./contact-list-parts";
+import { homeOrder } from "./unfinished-purchases/purchase-copy";
+import { PurchaseRow } from "./unfinished-purchases/purchase-row";
 
 type ContactsNavigation = {
   navigate: {
@@ -24,21 +26,28 @@ const shownRows = 3;
 /**
  * E-K06 «Para contactar · N» with «Ver todas» and the three most urgent rows
  * (already sorted, OQ-20); each row opens her K02/K03 sheet, as on Para
- * contactar. E-K06a: «Para contactar» over the «Nadie para contactar» aviso.
+ * contactar. EQ-inicio-coord: the purchases that only lack the receipt lead,
+ * and the count adds both lists. E-K06a: «Para contactar» over the «Nadie para contactar» aviso.
  * The sheet's K07/K08/K04 overlay is the screen's (`logging`).
  */
 export function CoordinatorHomeContacts({
   items,
   logging,
+  onOpenPurchase,
+  purchases,
 }: {
   items: readonly ContactAlertItemDto[];
   logging: ContactLogging;
+  onOpenPurchase: (purchase: UnfinishedPurchaseDto) => void;
+  purchases: readonly UnfinishedPurchaseDto[];
 }): ReactNode {
   const navigation = useNavigation<ContactsNavigation>();
   const [openId, setOpenId] = useState<string | null>(null);
   const open = items.find((item) => item.clientId === openId) ?? null;
 
-  if (items.length === 0) {
+  const waiting = homeOrder(purchases, items);
+
+  if (waiting.length === 0) {
     return (
       <View>
         <SectionTitle>Para contactar</SectionTitle>
@@ -63,12 +72,27 @@ export function CoordinatorHomeContacts({
           testID: "coordinator-home-contacts",
         }}
       >
-        {`Para contactar · ${items.length}`}
+        {`Para contactar · ${waiting.length}`}
       </SectionTitle>
       <RowCard>
-        {items.slice(0, shownRows).map((item) => (
-          <ContactRow item={item} key={item.clientId} onOpen={(row) => setOpenId(row.clientId)} />
-        ))}
+        {waiting
+          .slice(0, shownRows)
+          .map((row) =>
+            row.kind === "purchase" ? (
+              <PurchaseRow
+                atHome
+                key={row.purchase.purchaseIntentId}
+                onOpen={onOpenPurchase}
+                purchase={row.purchase}
+              />
+            ) : (
+              <ContactRow
+                item={row.alert}
+                key={row.alert.clientId}
+                onOpen={(item) => setOpenId(item.clientId)}
+              />
+            ),
+          )}
       </RowCard>
       <ContactSheet
         item={open}
