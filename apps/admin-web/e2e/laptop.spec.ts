@@ -71,6 +71,21 @@ test.describe("a 1024 px laptop", () => {
   });
 });
 
+// The menu scrolls on a low window: its last page was out of view.
+test.describe("a low window", () => {
+  test.use({ viewport: { width: 1024, height: 768 } });
+
+  test("keeps the current page of the menu in view", async ({ page }) => {
+    await signIn(page, "/ajustes/qr-del-estudio");
+    await expect(
+      page.getByRole("heading", { level: 1, name: "QR del estudio" }),
+    ).toBeVisible();
+    await expect(
+      sidebar(page).getByRole("link", { name: "QR del estudio" }),
+    ).toBeInViewport({ ratio: 1 });
+  });
+});
+
 test.describe("the drawn widths", () => {
   test("keep the side menu at 1440 and the tab bar at 420", async ({
     page,
