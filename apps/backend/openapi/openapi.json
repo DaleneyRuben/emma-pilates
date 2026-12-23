@@ -14834,6 +14834,23 @@
           "name"
         ]
       },
+      "ClientPreviousPlanDto": {
+        "type": "object",
+        "properties": {
+          "planName": {
+            "type": "string",
+            "example": "8 clases"
+          },
+          "endsOn": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "planName",
+          "endsOn"
+        ]
+      },
       "ClientGuestPassDto": {
         "type": "object",
         "properties": {
@@ -15031,6 +15048,14 @@
           "startsLater": {
             "type": "boolean",
             "description": "True when nothing is in force and `subscription` is a paid Plan that starts after today, on its startsOn. `status` is then `active` and `nextSubscription` the same Plan, which builds up to 1.7.0 draw. Absent otherwise."
+          },
+          "previousPlan": {
+            "description": "With startsLater: the last Plan that ended before it. Absent when it is her first Plan.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ClientPreviousPlanDto"
+              }
+            ]
           },
           "subscription": {
             "nullable": true,

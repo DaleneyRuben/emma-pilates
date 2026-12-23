@@ -5,6 +5,7 @@ import {
 } from '../../generated/prisma/client';
 import type { NotificationRecorder } from '../../notifications/prisma-notification-store';
 import { boliviaDate } from '../../time/bolivia-time';
+import { civilListDate } from '../../time/list-moment';
 import { netAllowanceClasses } from '../commands/net-allowance';
 import type { ActiveSubscriptionFacts } from './purchase-eligibility';
 
@@ -113,6 +114,34 @@ export const expireSubscription = (
     data: { state: SubscriptionState.EXPIRED, expiredAt: now },
   });
 
+// Owner, 2026-12-23: with nothing in force and a Plan bought for a later day,
+// «ya puedes reservar» is false; the line gives the day it starts instead.
+const confirmedMessage = async (
+  transaction: Transaction,
+  input: { clientId: string; subscriptionId: string; now: Date },
+): Promise<string> => {
+  const today = boliviaDate(input.now);
+  const { startsOn } = await transaction.subscription.findUniqueOrThrow({
+    where: { id: input.subscriptionId },
+    select: { startsOn: true },
+  });
+  const inForce =
+    startsOn <= today ||
+    (await transaction.subscription.count({
+      where: {
+        clientId: input.clientId,
+        state: SubscriptionState.ACTIVE,
+        endedByVoid: false,
+        startsOn: { lte: today },
+        endsOn: { gte: today },
+      },
+    })) > 0;
+  // BG-2 (board C19): one short line.
+  return inForce
+    ? '¡Ya puedes reservar clases!'
+    : `Tu plan empieza el ${civilListDate(startsOn)}.`;
+};
+
 export const notifyPaymentConfirmed = async (
   recordNotification: NotificationRecorder,
   transaction: Transaction,
@@ -134,8 +163,7 @@ export const notifyPaymentConfirmed = async (
     type: 'payment_confirmed',
     businessEventKey: `payment-confirmed:${input.paymentId}`,
     title: 'Pago confirmado',
-    // BG-2 (board C19): one short line.
-    message: '¡Ya puedes reservar clases!',
+    message: await confirmedMessage(transaction, input),
     destination: { type: 'subscription', id: input.subscriptionId },
     occurredAt: input.now,
   });

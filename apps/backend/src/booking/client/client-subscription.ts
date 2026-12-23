@@ -129,7 +129,11 @@ export type ClientSubscriptionView = {
   pause?: ClientPause;
   /** Follow-up 331: the expired Plan's sale was voided on this date. */
   voidedOn?: string;
+  /** With `startsLater`: the last Plan that ended before it. */
+  previousPlan?: PreviousPlan;
 };
+
+export type PreviousPlan = { planName: string; endsOn: string };
 
 /** `followsFreeze`: paid, so an approved Freeze moves it. */
 export type QueuedPlanStart = { startsOn: string; followsFreeze: boolean };
@@ -161,6 +165,10 @@ type LoadClientSubscriptionDependencies = {
   ): Promise<{ hostFirstName: string } | null>;
   readPause?(subscriptionId: string): Promise<ClientPause | null>;
   readVoidedOn?(subscriptionId: string): Promise<string | null>;
+  readPreviousPlan?(
+    clientId: string,
+    today: Date,
+  ): Promise<PreviousPlan | null>;
 };
 
 // The renewal reminder is sent 3 days before the paid-through date.
@@ -193,6 +201,10 @@ type SubscriptionLookup = {
   ): Promise<{ hostFirstName: string } | null>;
   readPause?(subscriptionId: string): Promise<ClientPause | null>;
   readVoidedOn?(subscriptionId: string): Promise<string | null>;
+  readPreviousPlan?(
+    clientId: string,
+    today: Date,
+  ): Promise<PreviousPlan | null>;
 };
 
 const renewalDeadline = async (
@@ -250,6 +262,9 @@ const describePlanToStart = async (
   );
   if (toStart == null) return null;
   const pause = (await dependencies.readPause?.(toStart.id)) ?? null;
+  const previousPlan =
+    (await dependencies.readPreviousPlan?.(clientId, dependencies.today)) ??
+    null;
   return {
     status: 'active',
     startsLater: true,
@@ -263,6 +278,7 @@ const describePlanToStart = async (
     freeze: null,
     canRequestFreeze: false,
     ...(pause === null ? {} : { pause }),
+    ...(previousPlan === null ? {} : { previousPlan }),
   };
 };
 

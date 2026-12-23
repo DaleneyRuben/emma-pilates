@@ -7,6 +7,7 @@
 import type { ClientFreezeDto } from "./clientFreezeDto";
 import type { ClientInactiveInviteDto } from "./clientInactiveInviteDto";
 import type { ClientPauseDto } from "./clientPauseDto";
+import type { ClientPreviousPlanDto } from "./clientPreviousPlanDto";
 import type { ClientSubscriptionDtoStatus } from "./clientSubscriptionDtoStatus";
 import type { ClientSubscriptionSummaryDto } from "./clientSubscriptionSummaryDto";
 
@@ -14,6 +15,8 @@ export interface ClientSubscriptionDto {
   status: ClientSubscriptionDtoStatus;
   /** True when nothing is in force and `subscription` is a paid Plan that starts after today, on its startsOn. `status` is then `active` and `nextSubscription` the same Plan, which builds up to 1.7.0 draw. Absent otherwise. */
   startsLater?: boolean;
+  /** With startsLater: the last Plan that ended before it. Absent when it is her first Plan. */
+  previousPlan?: ClientPreviousPlanDto;
   /** @nullable */
   subscription?: ClientSubscriptionSummaryDto | null;
   /**

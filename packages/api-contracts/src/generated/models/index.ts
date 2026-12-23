@@ -167,6 +167,7 @@ export * from "./clientPauseDtoRegularization";
 export * from "./clientPendingPaymentDto";
 export * from "./clientPhotoDto";
 export * from "./clientPlanPauseDto";
+export * from "./clientPreviousPlanDto";
 export * from "./clientProfileDto";
 export * from "./clientSaleDto";
 export * from "./clientSaleDtoKind";
