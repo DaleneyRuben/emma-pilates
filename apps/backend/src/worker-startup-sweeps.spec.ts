@@ -15,6 +15,7 @@ const sweeps = () => ({
   founderMemberships: idle({ ended: 0 }),
   first90Days: idle({ messages: 0, alerts: 0 }),
   purchaseIntentExpiry: idle({ expired: 0 }),
+  purchaseReminders: idle({ sent: 0 }),
 });
 
 describe('worker startup sweeps (EXT-002)', () => {
@@ -28,6 +29,7 @@ describe('worker startup sweeps (EXT-002)', () => {
     ['subscriptionReminders', 'subscription_reminders_failed'],
     ['first90Days', 'first_90_days_failed'],
     ['purchaseIntentExpiry', 'purchase_intent_expiry_failed'],
+    ['purchaseReminders', 'purchase_reminders_failed'],
   ] as const)(
     'keeps the worker running when the first %s pass fails',
     async (sweep, event) => {

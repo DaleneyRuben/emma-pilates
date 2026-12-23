@@ -9,6 +9,8 @@ const audible = [
   'evaluation_reminder_hour',
   'class_reminder_day',
   'class_reminder_hour',
+  // Owner, 2026-12-23: «Te falta un paso», before her purchase expires.
+  'purchase_unfinished',
   'evaluation_cancelled_by_studio',
   'payment_submitted',
   'payment_rejected',
@@ -43,6 +45,8 @@ const privateTypes = [
   'evaluation_reminder_hour',
   'class_reminder_day',
   'class_reminder_hour',
+  // Owner, 2026-12-23: «Te falta un paso», before her purchase expires.
+  'purchase_unfinished',
   'evaluation_cancelled_by_studio',
   'evaluation_booked',
   'evaluation_cancelled',

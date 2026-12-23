@@ -42,6 +42,7 @@ const startWithJobs = async ({
     founderMemberships: idle({ ended: 0 }),
     first90Days: idle({ messages: 0, alerts: 0 }),
     purchaseIntentExpiry: idle({ expired: 0 }),
+    purchaseReminders: idle({ sent: 0 }),
     sessionSchedules: idle({ schedules: 0, created: 0, skipped: 0 }),
     evaluationSlots: idle({ blocks: 0, created: 0, skipped: 0 }),
     evaluationReminders,
