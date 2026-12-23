@@ -72,6 +72,14 @@ const problems: Record<string, Omit<BackOfficeProblem, "code">> = {
     message:
       "Este gasto ya fue eliminado. Cierra el panel y vuelve a abrir la lista.",
   },
+  recurring_expense_not_found: {
+    message:
+      "Este pago ya no existe. Cierra el panel y vuelve a abrir la lista.",
+  },
+  recurring_expense_not_pending: {
+    message:
+      "Este pago ya no está por pagar. Cierra el panel para ver la lista actual.",
+  },
   expense_category_not_found: {
     field: "expenseCategoryId",
     message: "Esa categoría ya no existe. Elige otra.",

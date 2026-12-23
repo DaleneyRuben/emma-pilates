@@ -28,18 +28,11 @@ import {
   refreshAfterCategoryChange,
   refreshAfterExpense,
 } from "../back-office-cache";
-import { addDays, addMonths } from "../../lib/bolivia-time";
 import type { ExpenseSearch } from "./expense-search";
-
-/** A Bolivia month `YYYY-MM` as its first and last civil dates. */
-export const monthRange = (month: string) => ({
-  from: `${month}-01`,
-  to: addDays(`${addMonths(month, 1)}-01`, -1),
-});
 
 // ADR-0042: the key names the Branch, so another Branch's Expenses never
 // show and a change refreshes only its own Branch. FIX-091 (W11 B): one
-// month, its standing Expenses or, under «borrados», its eliminated ones.
+// month, its standing Expenses (a repeated one in the month it pays) or, under «borrados», its eliminated ones.
 export const expenseTableQueryOptions = (
   branchId: string,
   month: string,
@@ -47,7 +40,7 @@ export const expenseTableQueryOptions = (
 ) => {
   const params: ListAdminExpensesParams = {
     branchId,
-    ...monthRange(month),
+    month,
     voided: search.borrados === true,
     page: search.page,
     pageSize: search.pageSize,
