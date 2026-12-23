@@ -23,6 +23,7 @@ const byType: Readonly<Record<string, GlyphName>> = {
   founder_membership_lost: "tag",
   founder_membership_recovered: "tag",
   session_cancelled: "calendarX",
+  studio_closed: "calendar",
   session_rescheduled_by_studio: "calendar",
   session_assigned: "calendar",
   waitlist_promoted: "calendar",
