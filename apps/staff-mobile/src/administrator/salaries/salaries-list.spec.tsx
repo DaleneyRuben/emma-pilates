@@ -134,7 +134,12 @@ describe("Sueldos del personal", () => {
       expect(detail().getByRole("header", { name: firstName })).toBeOnTheScreen(),
     );
     expect(detail().queryByRole("button", { name: /^Volver/ })).toBeNull();
-    expect(first).toHaveStyle({ backgroundColor: "#93615D" });
+    // E-D31T, E-D32T: the open salary row is square, its words 12 inside.
+    expect(first).toHaveStyle({
+      backgroundColor: "#93615D",
+      borderRadius: 0,
+      paddingHorizontal: 12,
+    });
     // Board D32T (rule 19): beside Sueldos' hero the payment's amount is a white card.
     expect(detail().getByTestId("pay-salary-block")).toHaveStyle({
       backgroundColor: "transparent",
