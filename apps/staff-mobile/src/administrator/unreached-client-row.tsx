@@ -1,11 +1,10 @@
-import type { UnreachedClientDto } from "@pilates/api-contracts";
+import { cancelledClassMessage, type UnreachedClientDto } from "@pilates/api-contracts";
 import { ClientFace, colors, Glyph, spacing, Text } from "@pilates/mobile-core";
 import { Linking, Pressable, StyleSheet } from "react-native";
 
 import { contactPhoneLabel, contactWhatsAppHref } from "../coordinator/contact-list-copy";
 import { useStaffFetcher } from "../staff-fetcher";
 import { PersonRow } from "../ui/person-row";
-import { cancelledClassMessage } from "./unreached-clients-copy";
 
 /**
  * Boards E7: a Client whose phone gets no notice of the cancelled class, with

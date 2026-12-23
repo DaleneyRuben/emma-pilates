@@ -1,6 +1,6 @@
-import type { UnreachedClientDto } from "@pilates/api-contracts";
+import { cancelledClassMessage, type UnreachedClientDto } from "@pilates/api-contracts";
 
-import { cancelledClassMessage, cancelledNote } from "./unreached-clients-copy";
+import { cancelledNote } from "./unreached-clients-copy";
 
 const client = (name: string, more: Partial<UnreachedClientDto> = {}): UnreachedClientDto => ({
   clientId: name,
