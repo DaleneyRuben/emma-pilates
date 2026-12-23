@@ -244,6 +244,42 @@ describe('Unfinished purchases (PostgreSQL)', () => {
     ).resolves.toMatchObject({ purchaseIntentId: id });
   });
 
+  it('lists her again when the mark is undone, and records who', async () => {
+    const purchase = await studio.begin('Sin querer');
+    const { purchaseIntentId } = purchase;
+    const desk = studio.purchases(studio.later(hour));
+    await desk.markContacted(purchaseIntentId, studio.administrator);
+    await desk.undoContacted(purchaseIntentId, studio.coordinator);
+    // Nothing is left to undo.
+    await desk.undoContacted(purchaseIntentId, studio.coordinator);
+
+    await expect(studio.namesAt(studio.later(2 * hour))).resolves.toEqual([
+      'Sin querer',
+    ]);
+    await expect(
+      studio.prisma.purchaseIntent.findUniqueOrThrow({
+        where: { id: purchaseIntentId },
+      }),
+    ).resolves.toMatchObject({
+      contactedAt: null,
+      contactedByAccountId: null,
+    });
+    await expect(
+      studio.prisma.auditRecord.findMany({
+        where: { targetId: purchaseIntentId },
+        orderBy: { actionCode: 'asc' },
+        select: { actionCode: true },
+      }),
+    ).resolves.toEqual([
+      { actionCode: 'purchase_intent.contact_undone' },
+      { actionCode: 'purchase_intent.contacted' },
+    ]);
+    await denied(desk.undoContacted(purchaseIntentId, studio.assistant));
+    await expect(
+      desk.undoContacted(randomUUID(), studio.administrator),
+    ).rejects.toMatchObject({ code: 'purchase_intent_not_found' });
+  });
+
   it('marks an expired purchase, but not one already sent', async () => {
     const expired = await studio.begin('Venció');
     await studio.world.commands(studio.later(day)).expirePurchaseIntents();

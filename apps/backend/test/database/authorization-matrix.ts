@@ -276,6 +276,8 @@ export const authorizationMatrix: Record<string, MatrixRow> = {
   'GET /api/v1/administrator/unfinished-purchases': both('allow'),
   'POST /api/v1/administrator/unfinished-purchases/{purchaseIntentId}/close':
     both('allow'),
+  'DELETE /api/v1/administrator/unfinished-purchases/{purchaseIntentId}/contacted':
+    both('allow'),
   'POST /api/v1/administrator/unfinished-purchases/{purchaseIntentId}/contacted':
     both('allow'),
   'GET /api/v1/assistant/clients/{clientId}/open-purchase': both('allow', {
