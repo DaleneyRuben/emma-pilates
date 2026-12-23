@@ -25,6 +25,32 @@ export const repointFounderReservation = (
     },
   });
 
+// A founder-priced transfer holds its place until the review: a new place is
+// reserved in the sale's name, and one she already had follows the new sale.
+export const holdFounderPlace = (
+  transaction: Transaction,
+  input: {
+    clientId: string;
+    numberToReserve: number | null;
+    now: Date;
+    purchaseIntentId: string;
+    paymentId?: string;
+  },
+): Promise<unknown> =>
+  input.numberToReserve === null
+    ? repointFounderReservation(transaction, input)
+    : transaction.founderMembership.create({
+        data: {
+          clientId: input.clientId,
+          number: input.numberToReserve,
+          since: input.now,
+          status: FounderMembershipStatus.RESERVED,
+          purchaseIntentId: input.purchaseIntentId,
+          paymentId: input.paymentId ?? null,
+        },
+        select: { id: true },
+      });
+
 const reservationSale = (input: {
   purchaseIntentId?: string;
   paymentId?: string;

@@ -10,6 +10,50 @@ import type { ActiveSubscriptionFacts } from './purchase-eligibility';
 
 type Transaction = Prisma.TransactionClient;
 
+const factsSelect = (now: Date) =>
+  ({
+    id: true,
+    startsOn: true,
+    endsOn: true,
+    remainingClassAllowance: true,
+    payment: { select: { method: true } },
+    allowanceAdjustments: {
+      where: { deletedAt: null },
+      select: { classes: true },
+    },
+    _count: {
+      select: {
+        bookings: {
+          where: { state: 'BOOKED', session: { startsAt: { gt: now } } },
+        },
+      },
+    },
+    bookings: {
+      where: { state: 'BOOKED', session: { startsAt: { gt: now } } },
+      orderBy: { session: { startsAt: 'desc' } },
+      take: 1,
+      select: { session: { select: { startsAt: true } } },
+    },
+  }) satisfies Prisma.SubscriptionSelect;
+
+const toFacts = (
+  active: Prisma.SubscriptionGetPayload<{
+    select: ReturnType<typeof factsSelect>;
+  }>,
+): ActiveSubscriptionFacts => ({
+  id: active.id,
+  startsOn: active.startsOn,
+  endsOn: active.endsOn,
+  remainingClassAllowance: active.remainingClassAllowance,
+  extraClasses: netAllowanceClasses(active.allowanceAdjustments),
+  futureBookedCount: active._count.bookings,
+  courtesy: active.payment?.method === PaymentMethod.COURTESY,
+  lastBookedOn:
+    active.bookings[0] === undefined
+      ? null
+      : boliviaDate(active.bookings[0].session.startsAt),
+});
+
 // Shared by every way a Subscription is allocated (a sale or Courtesy
 // Access): the Client's current Subscription, the one already in force, with
 // what decides whether it is still effective. A future Subscription is a
@@ -28,47 +72,23 @@ export const loadActiveSubscription = async (
       startsOn: { lte: today },
     },
     orderBy: [{ endsOn: 'desc' }, { id: 'desc' }],
-    select: {
-      id: true,
-      startsOn: true,
-      endsOn: true,
-      remainingClassAllowance: true,
-      payment: { select: { method: true } },
-      allowanceAdjustments: {
-        where: { deletedAt: null },
-        select: { classes: true },
-      },
-      _count: {
-        select: {
-          bookings: {
-            where: { state: 'BOOKED', session: { startsAt: { gt: now } } },
-          },
-        },
-      },
-      bookings: {
-        where: { state: 'BOOKED', session: { startsAt: { gt: now } } },
-        orderBy: { session: { startsAt: 'desc' } },
-        take: 1,
-        select: { session: { select: { startsAt: true } } },
-      },
-    },
+    select: factsSelect(now),
   });
-  return active === null
-    ? null
-    : {
-        id: active.id,
-        startsOn: active.startsOn,
-        endsOn: active.endsOn,
-        remainingClassAllowance: active.remainingClassAllowance,
-        extraClasses: netAllowanceClasses(active.allowanceAdjustments),
-        futureBookedCount: active._count.bookings,
-        courtesy: active.payment?.method === PaymentMethod.COURTESY,
-        lastBookedOn:
-          active.bookings[0] === undefined
-            ? null
-            : boliviaDate(active.bookings[0].session.startsAt),
-      };
+  return active === null ? null : toFacts(active);
 };
+
+/** The same facts of a Subscription this transaction already found. */
+export const loadSubscriptionFacts = async (
+  transaction: Transaction,
+  subscriptionId: string,
+  now: Date,
+): Promise<ActiveSubscriptionFacts> =>
+  toFacts(
+    await transaction.subscription.findUniqueOrThrow({
+      where: { id: subscriptionId },
+      select: factsSelect(now),
+    }),
+  );
 
 // A voided sale ends its Subscription but leaves the row active, with its
 // start ahead when it had not begun, and the database takes one future

@@ -73,11 +73,9 @@ export class PaymentRuleError extends Error {
 }
 
 /** A review tells a next plan already queued as a conflict of its own. */
-export const conflictIfQueued = async <Result>(
-  work: Promise<Result>,
-): Promise<Result> => {
+export const conflictIfQueued = <Result>(allocate: () => Result): Result => {
   try {
-    return await work;
+    return allocate();
   } catch (error) {
     if (
       error instanceof PaymentRuleError &&
