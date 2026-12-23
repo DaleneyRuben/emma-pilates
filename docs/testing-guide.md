@@ -7753,13 +7753,13 @@ B. **The price (08, 09, S09).** As a founder, **Elige tu plan** shows the
    founder is pending at the discounted amount.
 C. **The banner (12).** As a founder with a current Subscription, **Mi
    plan** shows «Renueva antes del {fecha}.» The date is the day after 7
-   uncovered days: the real end plus 8 days. No banner when she has no current
-   Subscription, or when the membership is lost.
+   uncovered days: the real end plus 8 days. After the Plan ended the date
+   stays under **Comprar un plan** (Test 270). None when the membership is lost.
 D. **The gap.** A nightly job ends a membership when more than 7 days are
    uncovered after the stored end. A gap of exactly 7 uncovered days keeps it.
    A lost membership does not return on a later Payment. Running the job
    twice ends nothing the second time. The Client receives a push and an
-   inbox notification titled «Membresía fundadora».
+   inbox notification titled «Tu 15 % de descuento terminó».
 E. **The income report.** A founder's later sale shows the list price, the
    discount (`discountReason` `founder`), and the amount paid.
 F. **Fundadoras (AW40, a chip since WEB-040).** As Paola, open **Clientas ›
@@ -15561,7 +15561,7 @@ G. **Notices.** When the Coordinator gives, changes or ends a pause, the Adminis
 H. **Client.** She never reads «por salud» about her pause.
    - Mi plan: the card says **EN PAUSA** from the first day of either pause (before it, «Activo» or «Por vencer»), with «En pausa hasta el …» and no **Pausar plan** (C12e, C12z). Perfil says «En pausa» where it would say «Por vencer».
    - Inicio, Reservar and a class on a paused day, as in Test 254 (C02w, C03w, C04w).
-   - Notificaciones: «Plan en pausa» and «Pausa cambiada» with **Ver mi plan**, «Pausa terminada» and «Pausa quitada» with **Reservar una clase**, «Membresía fundadora» with **Ver mi plan** (C19q, C19r).
+   - Notificaciones: «Plan en pausa» and «Pausa cambiada» with **Ver mi plan**, «Pausa terminada» and «Pausa quitada» with **Reservar una clase**, «Recuperaste tu 15 % de descuento» with **Ver mi plan** (C19q, C19r).
    - Perfil, El estudio, **Cómo funciona el estudio** (C28): «En planes de 90 días, hasta 15 días. Tu plan se alarga.» and, under it, «¿Necesitas más tiempo por salud? **Escríbenos**». It opens WhatsApp with «Hola, soy {her name}. Quiero consultar por una pausa más larga para mi plan.»; with several numbers, it opens El estudio. A guest does not see it.
 
 ## Test 256: a normal pause moves the next plan, in the API (booking ADR-0010)
@@ -15795,3 +15795,18 @@ E. **What a late cancel costs, before and after booking (client).** Open a class
    2. A guest reads «Si cancelas, pierdes tu clase de invitada».
    3. Change the cancellation window in the studio's rules: the row follows it.
    4. No row on a full class she has not booked, without a plan, or once the class has started.
+
+## Test 270: the notice before losing the 15 %, and the price of the chosen day (idea 9, 2026-12-23)
+
+The server goes first: an app on an older server shows the prices as before. No migration, no native change. A, B and C on a phone and a tablet of each platform (client); D the same (staff). The admin web sells no plans, so nothing changes there. Use a client with the founder discount whose Plan ended on Wednesday 25 November: her last day is Thursday 3 December.
+
+A. **The notice (client).** On 1 December at 09:00, with the worker running: «Guarda tu 15 % de descuento» / «Tu próximo plan debe empezar el jue 3 dic o antes.», with the tag icon and **Renovar mi plan**, which opens Elige tu plan. The locked screen shows the same words.
+   1. It comes once. Nothing on 2 or 3 December.
+   2. Nothing for a client whose next Plan is bought or whose payment is in review, with an open purchase, or on a health pause. If the open purchase expires before the last day, she is told at the next 09:00.
+   3. A pause that made her Plan end later moves the date and the notice with it.
+   4. When it is lost: «Tu 15 % de descuento terminó» / «Pasaron más de 7 días sin un plan.» with **Ver planes**. When a health pause or a voided sale gives it back: «Recuperaste tu 15 % de descuento» / «Vale desde tu próxima compra.» with **Ver mi plan**.
+B. **Mi plan (client).** After the Plan ended, under **Comprar un plan**: «Tu próximo plan debe empezar el jue 3 dic o antes para mantener tu 15 % de descuento.» From 4 December it is gone.
+C. **The detail of a plan (client).** Under «Fecha de inicio»: «Para mantener tu 15 % de descuento, elige el jue 3 dic o antes.» With 3 December: Desglose with the discount, and **Pagar Bs 502**. With 4 December: only «Total Bs 590» and **Pagar Bs 590**, and the QR asks for Bs 590. Going back to 3 December brings the discount back. The single class shows neither the line nor a change. With a Plan still running there is no line, and every day keeps the discount.
+D. **Registrar pago (staff).** Under the days: «Con 15 % de descuento, hasta el jue 3 dic.» With 4 December the card on top reads only «Bs 590» and the button **Confirmar Bs 590 en efectivo**; by QR, **Confirmar Bs 590 por QR**. Change the day with the QR on screen: the amount follows, without «El precio cambió».
+
+Specs: `founder-discount-deadline.integration-spec.ts`, `client-subscription-deadline.spec.ts`, `start-price.spec.ts`, `plan-detail-discount-date.spec.tsx`, `register-payment-discount-date.spec.tsx`, `subscription-screen.spec.tsx`, `notification-actions.spec.ts`.
