@@ -1,4 +1,3 @@
-import { createHash } from 'node:crypto';
 import type { Prisma } from '../../generated/prisma/client';
 import {
   AuditActorKind,
@@ -14,7 +13,6 @@ import {
   ReferralState,
   SubscriptionState,
 } from '../../generated/prisma/client';
-import { toPrismaBytes } from '../../database/prisma-bytes';
 import {
   recordNotification as defaultNotificationRecorder,
   settleReviewNotices,
@@ -43,6 +41,10 @@ import {
 import type { CreditSummary } from './credit-summary';
 import { activeSubscriptionOf, type Buyer, lockBuyer } from './lock-buyer';
 import { readSaleRules } from './sale-rules';
+import {
+  withSaleIdempotency,
+  type SaleCommandRecord,
+} from './sale-idempotency';
 import { createSaleTransaction } from './sale-transactions';
 import {
   saleStartsOn,
@@ -156,7 +158,6 @@ export type PaymentCommandsDependencies = {
 const hourMilliseconds = 60 * 60 * 1_000;
 const purchaseIntentLifetimeMilliseconds = 24 * hourMilliseconds;
 // Retained at least 48 hours after the Intent's 24-hour lifetime ends.
-const idempotencyRetentionMilliseconds = 72 * hourMilliseconds;
 const rejectionReasonMaxLength = 300;
 
 const requireClient = (principal: AuthenticatedPrincipal): string => {
@@ -180,9 +181,6 @@ const isUniqueViolation = (error: unknown): boolean =>
   error !== null &&
   'code' in error &&
   error.code === 'P2002';
-
-const hashRequest = (request: unknown): Uint8Array<ArrayBuffer> =>
-  toPrismaBytes(createHash('sha256').update(JSON.stringify(request)).digest());
 
 const rule = (code: PaymentRuleError['code'], message: string) =>
   new PaymentRuleError(code, message);
@@ -209,55 +207,12 @@ export function createPrismaPaymentCommands(
 
   const inSaleTransaction = createSaleTransaction(prisma);
 
-  const withIdempotency = async <Result extends Prisma.InputJsonValue>(
+  const withIdempotency = <Result extends Prisma.InputJsonValue>(
     transaction: Transaction,
-    record: {
-      accountId: string;
-      command: string;
-      idempotencyKey: string;
-      request: unknown;
-    },
+    record: SaleCommandRecord,
     work: () => Promise<Result>,
-  ): Promise<Result> => {
-    const requestHash = hashRequest(record.request);
-    const existing = await transaction.idempotencyRecord.findFirst({
-      where: {
-        accountId: record.accountId,
-        command: record.command,
-        idempotencyKey: record.idempotencyKey,
-        deletedAt: null,
-      },
-      select: { requestHash: true, responseBody: true },
-    });
-
-    if (existing !== null) {
-      if (!Buffer.from(existing.requestHash).equals(Buffer.from(requestHash))) {
-        throw rule(
-          'idempotency_key_reused',
-          'Idempotency Key was reused with a different request',
-        );
-      }
-      return existing.responseBody as Result;
-    }
-
-    const result = await work();
-    const createdAt = dependencies.now();
-    await transaction.idempotencyRecord.create({
-      data: {
-        accountId: record.accountId,
-        command: record.command,
-        idempotencyKey: record.idempotencyKey,
-        requestHash,
-        responseStatus: 201,
-        responseBody: result,
-        createdAt,
-        expiresAt: new Date(
-          createdAt.getTime() + idempotencyRetentionMilliseconds,
-        ),
-      },
-    });
-    return result;
-  };
+  ): Promise<Result> =>
+    withSaleIdempotency(transaction, record, dependencies.now, work);
 
   // Eligibility is judged on what lockBuyer read under the Client's lock; a
   // Subscription that no longer holds is expired here before the new

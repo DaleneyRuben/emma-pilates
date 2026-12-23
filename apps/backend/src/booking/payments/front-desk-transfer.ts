@@ -1,5 +1,4 @@
-import { createHash } from 'node:crypto';
-import type { PrismaClient } from '../../generated/prisma/client';
+import type { Prisma, PrismaClient } from '../../generated/prisma/client';
 import {
   AuditActorKind,
   AuditOutcome,
@@ -11,7 +10,6 @@ import {
   PaymentState,
   PurchaseIntentState,
 } from '../../generated/prisma/client';
-import { toPrismaBytes } from '../../database/prisma-bytes';
 import { auditActorOf } from '../../system-identity/authentication/audit-actor';
 import type { NotificationRecorder } from '../../notifications/prisma-notification-store';
 import { recordNotification as defaultNotificationRecorder } from '../../notifications/prisma-notification-store';
@@ -29,6 +27,7 @@ import {
 import { expireSubscription } from './subscription-allocation';
 import { activeSubscriptionOf, lockBuyer } from './lock-buyer';
 import { readSaleRules } from './sale-rules';
+import { withSaleIdempotency } from './sale-idempotency';
 import { createSaleTransaction } from './sale-transactions';
 import { evaluatePurchaseEligibility } from './purchase-eligibility';
 import { priceTransferForGap } from './founder-gap';
@@ -37,7 +36,6 @@ import { invoiceColumns, type InvoiceData } from './invoice-data/invoice-data';
 
 const hour = 60 * 60 * 1_000;
 const intentLifetime = 24 * hour;
-const idempotencyRetention = 72 * hour;
 
 const rule = (code: PaymentRuleError['code'], message: string) =>
   new PaymentRuleError(code, message);
@@ -84,18 +82,9 @@ export const createFrontDeskTransfer = (
     }
     const audit = auditActorOf(principal);
 
-    return createSaleTransaction(prisma)(async (transaction) => {
-      const replay = await transaction.idempotencyRecord.findFirst({
-        where: {
-          accountId: principal.accountId,
-          command: 'record_front_desk_transfer',
-          idempotencyKey,
-          deletedAt: null,
-        },
-        select: { responseBody: true },
-      });
-      if (replay !== null) return replay.responseBody as { id: string };
-
+    const submit = async (
+      transaction: Prisma.TransactionClient,
+    ): Promise<{ id: string }> => {
       const now = dependencies.now();
       const buyer = await lockBuyer(transaction, {
         clientId: command.clientId,
@@ -291,23 +280,22 @@ export const createFrontDeskTransfer = (
           },
         },
       });
-      const response = { id: payment.id };
-      await transaction.idempotencyRecord.create({
-        data: {
+      return { id: payment.id };
+    };
+
+    return createSaleTransaction(prisma)((transaction) =>
+      withSaleIdempotency(
+        transaction,
+        {
           accountId: principal.accountId,
           command: 'record_front_desk_transfer',
           idempotencyKey,
-          requestHash: toPrismaBytes(
-            createHash('sha256').update(JSON.stringify(command)).digest(),
-          ),
-          responseStatus: 201,
-          responseBody: response,
-          createdAt: now,
-          expiresAt: new Date(now.getTime() + idempotencyRetention),
+          request: command,
         },
-      });
-      return response;
-    });
+        dependencies.now,
+        () => submit(transaction),
+      ),
+    );
   };
 
   return { record };
