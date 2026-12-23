@@ -233,8 +233,10 @@ export function ConfirmCashPaymentScreen({
   const chooseDay = (day: string) => {
     if (renewalStartsOn === undefined) setChosenStart(day);
     else setNextStart(day);
+    price.dayChanged(plan);
+    const dayPlan = plan.discountStartsBy === undefined ? plan : route.params.quote;
     // The day can change what she pays, and the QR is already on screen.
-    if (method === "qr") void showQr(priceForStart(plan, day).priceCentavos, day);
+    if (method === "qr") void showQr(priceForStart(dayPlan, day).priceCentavos, day);
   };
 
   const sendReceipt = async (shownCentavos: number) => {

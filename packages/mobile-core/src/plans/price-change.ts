@@ -42,6 +42,13 @@ export function usePriceChange() {
     /** A second change while the sheet is open keeps the amount she first saw. */
     ask: (next: PriceChange) =>
       setChange((open) => (open === null ? next : { ...next, shownCentavos: open.shownCentavos })),
+    /**
+     * Another start date: a price named for one day says nothing about the
+     * others while the discount depends on the day.
+     */
+    dayChanged: (plan: { discountStartsBy?: string }) => {
+      if (plan.discountStartsBy !== undefined) setPrice(null);
+    },
     settle: () => {
       if (change === null) return;
       setPrice({
