@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { createFounderMembershipJob } from '../../src/booking/payments/founder-membership-job';
 import {
   createPrismaStudioSettings,
   readCurrentStudioSettings,
@@ -241,6 +242,14 @@ describe('moving the Opening Date with Plans already sold', () => {
     // Far enough for the two Plans to start before it.
     const far = '2026-11-20';
     await setOpening(far, opening);
+    expect(
+      (await moves()).find(({ targetType }) => targetType === 'payment')
+        ?.metadata,
+    ).toEqual({
+      clientId: inReview.clientId,
+      previousStartsOn: '2026-11-11',
+      startsOn: plusDays(far, plan.durationDays),
+    });
 
     const terms = await world.prisma.subscription.findMany({
       where: { clientId: both.clientId },
@@ -301,6 +310,11 @@ describe('moving the Opening Date with Plans already sold', () => {
       .confirmTransfer({ paymentId: payment.id }, await administrator());
 
     await expect(termOf(buyer.clientId)).resolves.toEqual(whole(far));
+    await expect(founderStatus(buyer.clientId)).resolves.toBe('ACTIVE');
+    // Nor does the night's pass take it, weeks after her first Plan ended.
+    await createFounderMembershipJob(world.prisma, () =>
+      at('2026-12-15'),
+    ).execute();
     await expect(founderStatus(buyer.clientId)).resolves.toBe('ACTIVE');
   });
 
