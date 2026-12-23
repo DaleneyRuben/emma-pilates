@@ -124,7 +124,7 @@ describe("The late-cancel sheet with other classes that day", () => {
 
   it("offers the other classes first and keeps the late cancel under them", async () => {
     const cancelled = jest.fn();
-    const { sheet } = await openLateSheet({
+    const { screen, sheet } = await openLateSheet({
       alternatives: () => jsonResponse([other("session-alt", 3 * hour)]),
       routes: {
         "DELETE /api/v1/bookings/booking-soon": () => {
@@ -134,6 +134,12 @@ describe("The late-cancel sheet with other classes that day", () => {
       },
     });
 
+    // Idea 18: the class under the sheet says what a cancel costs.
+    expect(
+      await screen.findByText("Si cancelas, se descuenta la clase", {
+        includeHiddenElements: true,
+      }),
+    ).toBeTruthy();
     const move = await sheet.findByRole("button", { name: "Ver otras clases de hoy" });
     expect(move).toHaveStyle({ backgroundColor: "#93615D" });
     expect(sheet.getByText(offerNote)).toBeOnTheScreen();

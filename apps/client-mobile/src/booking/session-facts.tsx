@@ -1,10 +1,11 @@
-import { colors, spacing, surfaces, Text, useMountedAt } from "@pilates/mobile-core";
+import { colors, spacing, surfaces, Text } from "@pilates/mobile-core";
 import { formatDateTime, staffRoleLabel, type StaffGenderCode } from "@pilates/api-contracts";
 import { Fragment, type ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 
-import { cancelUntilLead } from "./cancellation-deadline";
+import { cancelUntilLead, lateCancelCost, planReturnEnd } from "./cancellation-deadline";
 import { placesWords } from "./session-row";
+import { useHasPassed } from "./use-has-passed";
 
 type Detail = {
   availableSeats: number;
@@ -27,12 +28,14 @@ type Fact = {
   value?: ReactNode;
   /** Follow-up 334 (C04z): the value stays on one line; the label wraps instead. */
   oneLine?: boolean;
+  /** Idea 18: the row is one sentence, in the values' weight. */
+  strong?: boolean;
 };
 
 function FactRow({ fact }: { fact: Fact }) {
   return (
     <View style={styles.row} testID={`session-fact-${fact.key}`}>
-      <Text style={styles.label} variant="compacto">
+      <Text style={styles.label} variant={fact.strong === true ? "compacto-600" : "compacto"}>
         {fact.label}
       </Text>
       {typeof fact.value === "string" ? (
@@ -62,22 +65,29 @@ function Trainer({ name }: { name: string }) {
 /**
  * C4 A's facts between lines (C04): the Trainer, the Branch, the free places, and until
  * when a cancellation returns the class to the plan (M12). A full class has no such row
- * and no waitlist promise either (round 2, C04b–C04h). A limit already past, or unknown,
- * leaves its row out.
+ * and no waitlist promise either (round 2, C04b–C04h). Past that limit the row says what a
+ * cancel costs (idea 18), also in a full class she booked; once the class starts, or
+ * with the limit unknown, it is left out.
  */
 export function SessionFacts({
   aboveCard = false,
+  booked = false,
   cancellationWindowMinutes,
   detail,
   full,
+  guest = false,
   hideBranch = false,
   paidPlan,
 }: {
   /** C04z3 (344u): right over a closed card, whose border is their closing line. */
   aboveCard?: boolean;
+  /** This class is one of her bookings. */
+  booked?: boolean;
   cancellationWindowMinutes: number | undefined;
   detail: Detail;
   full: boolean;
+  /** The class is, or would be, the one of her Guest Pass. */
+  guest?: boolean;
   /** 03Tr/04Tz: beside Reservar's list the band's pill already names the Branch. */
   hideBranch?: boolean;
   /**
@@ -86,15 +96,21 @@ export function SessionFacts({
    */
   paidPlan: boolean | undefined;
 }) {
-  const mountedAt = useMountedAt();
   const deadline =
     cancellationWindowMinutes === undefined
       ? undefined
-      : new Date(new Date(detail.startsAt).getTime() - cancellationWindowMinutes * 60_000);
-  // OQ-1 (a): the M12 wording everywhere, never «gratis».
-  const lastRow: Fact | null = full
-    ? null
-    : deadline === undefined || paidPlan === undefined || deadline.getTime() <= mountedAt
+      : planReturnEnd(detail.startsAt, cancellationWindowMinutes);
+  const late = useHasPassed(deadline?.getTime());
+  const started = useHasPassed(new Date(detail.startsAt).getTime());
+  const cancelRow = (): Fact | null => {
+    if (deadline === undefined || paidPlan === undefined || started) return null;
+    if (late) {
+      const cost =
+        (full && !booked) || !(guest || paidPlan || booked) ? null : lateCancelCost(guest);
+      return cost === null ? null : { key: "cancel", label: cost, strong: true };
+    }
+    // OQ-1 (a): the M12 wording everywhere, never «gratis».
+    return full
       ? null
       : {
           key: "cancel",
@@ -102,6 +118,8 @@ export function SessionFacts({
           oneLine: true,
           value: formatDateTime(deadline),
         };
+  };
+  const lastRow = cancelRow();
   const facts: Fact[] = [
     {
       key: "trainer",

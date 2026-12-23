@@ -255,10 +255,12 @@ export function SessionDetailScreen({
         <SessionHero detail={detail} showDay={!inPanel} waitlisted={waitlisted} />
         <SessionFacts
           aboveCard={firstBooking && pause === undefined}
+          booked={ownBooking?.relation === "this_class"}
           // A class she cannot book has nothing to cancel (FIX-082, follow-up 337h).
           cancellationWindowMinutes={blocked ? undefined : studioRules?.cancellationWindowMinutes}
           detail={detail}
           full={full}
+          guest={guestClass}
           hideBranch={inPanel}
           // AFT-016: the class returns to a paid Plan, the one in force or the next one.
           paidPlan={paidPlan}
