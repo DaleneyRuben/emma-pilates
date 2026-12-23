@@ -59,7 +59,7 @@ const outcomeOf = (person: ClosureOfPerson): string[] => {
       ? ['Estabas en la lista de espera.']
       : []),
     ...(days > 0 && person.guestDays && !person.guestClass
-      ? [`Tu clase de invitada gana ${daysText(days)}.`]
+      ? [`Tienes ${daysText(days)} más para usar tu clase de invitada.`]
       : []),
     ...(days > 0 && !person.guestDays
       ? [`Tu plan gana ${daysText(days)}.`]
