@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { createAssistantClientOperations } from '../../src/booking/assistant/assistant-operations';
 import { clientSubscriptionPauseReads } from '../../src/booking/client/client-subscription-pause-reads';
 import {
   fixtures,
@@ -13,7 +14,7 @@ const today = civil('2026-09-21');
 const centro = fixtures.branches.find((branch) => branch.name === 'Centro')!;
 
 // Owner, 2026-12-23: with a Plan yet to start, Mi plan also says which one ended.
-describe('the Plan that ended before the one yet to start', () => {
+describe('a Plan yet to start: the one before it, and the desk search', () => {
   let world: PaymentWorld;
 
   beforeAll(async () => {
@@ -75,6 +76,37 @@ describe('the Plan that ended before the one yet to start', () => {
     await expect(read(client.clientId)).resolves.toEqual({
       planName: 'Paquete de 4 clases',
       endsOn: '2026-09-18',
+    });
+  });
+
+  it('gives its day in the desk search, and none while another is in force', async () => {
+    await bought('Buscada por empezar');
+    const running = await bought('Buscada con plan');
+    await ended(running.clientId, '2026-09-30').then(({ id }) =>
+      world.prisma.subscription.update({
+        where: { id },
+        data: { state: 'ACTIVE', expiredAt: null },
+      }),
+    );
+    await world.newClient('Buscada sin plan');
+
+    const found = await createAssistantClientOperations({
+      prisma: world.prisma,
+      payments: world.commands(),
+      now: () => now,
+    }).search(
+      { query: 'Buscada' },
+      await world.staffPrincipal('camila.rojas@example.com'),
+    );
+
+    expect(
+      Object.fromEntries(
+        found.map(({ name, planStartsOn }) => [name, planStartsOn]),
+      ),
+    ).toEqual({
+      'Buscada con plan': null,
+      'Buscada por empezar': '2026-10-05',
+      'Buscada sin plan': null,
     });
   });
 });
