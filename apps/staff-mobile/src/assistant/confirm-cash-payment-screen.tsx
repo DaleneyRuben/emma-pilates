@@ -283,6 +283,8 @@ export function ConfirmCashPaymentScreen({
 
   if (sent !== null) {
     const result = sent.kind === "cash" ? sent.result : null;
+    const startsOn = result?.payment.startsOn ?? start;
+    const scheduled = renewalStartsOn !== undefined || startsOn > today;
     return (
       <Screen style={styles.screen}>
         <PaymentDone
@@ -297,8 +299,8 @@ export function ConfirmCashPaymentScreen({
             navigation.popToTop();
           }}
           paymentId={sent.kind === "cash" ? sent.result.payment.id : sent.paymentId}
-          scheduled={renewalStartsOn !== undefined}
-          startsOn={nextStart === undefined ? undefined : formatListDate(nextStart)}
+          scheduled={scheduled}
+          startsOn={scheduled ? formatListDate(startsOn) : undefined}
         />
       </Screen>
     );
