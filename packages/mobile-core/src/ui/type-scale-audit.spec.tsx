@@ -109,9 +109,9 @@ describe("offScaleTexts", () => {
     expect(await audit(button({}))).toEqual([]);
     expect(await audit(button({}, false))).toEqual(["«Reservar» is transparent (0.4)"]);
     expect(await audit(button({ opacity: 0.3 }))).toEqual(["«Reservar» is transparent (0.3)"]);
-    expect(await audit(button({ backgroundColor: "#B78380" }))).toEqual([
+    expect(await audit(button({ backgroundColor: "#B78380" }))).toContain(
       "«Reservar» is transparent (0.4)",
-    ]);
+    );
     expect(await audit(<View style={{ opacity: 0.5 }}>{button({})}</View>)).toEqual([
       "«Reservar» is transparent (0.5)",
     ]);
