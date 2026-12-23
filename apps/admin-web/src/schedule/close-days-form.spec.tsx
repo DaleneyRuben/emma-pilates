@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { displayCivilDate } from "../components/form/civil-date";
 import { addDays, boliviaToday } from "../lib/bolivia-time";
@@ -27,6 +27,8 @@ function open(props: Partial<Props> = {}) {
     <CloseDaysForm
       preview={{ status: "ready", effect }}
       busy={false}
+      locked={false}
+      onEdit={() => undefined}
       failure={null}
       onDatesChange={onDatesChange}
       onSubmit={onSubmit}
@@ -218,6 +220,31 @@ describe("«Cerrar días»", () => {
     expect(await screen.findAllByText("Elige la fecha.")).not.toHaveLength(0);
     expect(screen.getAllByText("Elige el motivo.")).not.toHaveLength(0);
     expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it("forgets an error once another field settles it", async () => {
+    const { user } = open();
+    await reason(user, "Otro motivo");
+    await user.click(screen.getByRole("button", { name: "Cerrar días" }));
+    expect(await screen.findAllByText("Elige la fecha.")).toHaveLength(2);
+    await user.click(screen.getByLabelText("Desde"));
+    await date(user, "Desde", to);
+    await reason(user, "Bloqueos");
+    await waitFor(() =>
+      expect(screen.queryByText("Elige la fecha.")).toBeNull(),
+    );
+    expect(screen.queryByText(/^Faltan? \d/)).toBeNull();
+
+    await date(user, "Hasta", from);
+    expect(
+      await screen.findByText("Elige el mismo día o uno posterior."),
+    ).toBeVisible();
+    await date(user, "Desde", from);
+    await waitFor(() =>
+      expect(
+        screen.queryByText("Elige el mismo día o uno posterior."),
+      ).toBeNull(),
+    );
   });
 
   it("does not close before saying what will happen", async () => {

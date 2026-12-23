@@ -2,8 +2,15 @@ import type {
   StudioClosureDto,
   StudioClosurePreviewDto,
 } from "@pilates/api-contracts";
-import { screen, waitFor, within } from "@testing-library/react";
-import { http } from "msw";
+import { onlineManager } from "@tanstack/react-query";
+import {
+  act,
+  fireEvent,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
+import { http, HttpResponse } from "msw";
 import { displayCivilDate } from "../components/form/civil-date";
 import { addDays, boliviaToday } from "../lib/bolivia-time";
 import { centro } from "../test/booking-handlers";
@@ -159,8 +166,18 @@ describe("«Cerrar días» on Horario", () => {
     // The week behind is read again.
     await waitFor(() => expect(weeks).toBeGreaterThan(before));
 
+    // The list comes only once: a stray click or key does not lose it.
+    expect(
+      within(done).getByRole("heading", { name: closedTitle(from, to) }),
+    ).toHaveFocus();
+    await user.keyboard("{Escape}");
+    const scrim = done.previousElementSibling;
+    if (scrim !== null) fireEvent.pointerDown(scrim);
+    expect(done).toBeVisible();
+
     await user.click(within(done).getByRole("button", { name: "Listo" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(screen.getByRole("button", { name: "Cerrar días" })).toHaveFocus();
   });
 
   it("says only what was done when every phone gets the notice", async () => {
@@ -176,7 +193,7 @@ describe("«Cerrar días» on Horario", () => {
   });
 
   it("sends the same request again after a lost answer", async () => {
-    const { sent } = closures([
+    const { sent, counted } = closures([
       () => problemResponse(500, "unexpected_error"),
       () => jsonResponse(closure, 201),
     ]);
@@ -185,9 +202,34 @@ describe("«Cerrar días» on Horario", () => {
     expect(await within(panel).findByRole("alert")).toHaveTextContent(
       "No pudimos cerrar los días. Inténtalo de nuevo.",
     );
+    // It may have closed them: what was said and chosen stays as it was.
+    expect(within(panel).getByLabelText("Hasta")).toBeDisabled();
+    expect(within(panel).getByLabelText("Días para los planes")).toBeDisabled();
+    const before = counted.length;
+    act(() => {
+      onlineManager.setOnline(false);
+      onlineManager.setOnline(true);
+    });
     await user.click(close);
     await screen.findByRole("dialog", { name: closedTitle(from, to) });
-    expect(sent[1]?.key).toBe(sent[0]?.key);
+    expect(sent[1]).toEqual(sent[0]);
+    expect(counted).toHaveLength(before);
+  });
+
+  it("fails at once without a connection, never closing later", async () => {
+    const { sent } = closures([]);
+    const { user, panel, close } = await fill();
+    server.use(http.post(apiUrl(path), () => HttpResponse.error()));
+    act(() => onlineManager.setOnline(false));
+    try {
+      await user.click(close);
+      expect(await within(panel).findByRole("alert")).toHaveTextContent(
+        "No pudimos cerrar los días. Inténtalo de nuevo.",
+      );
+    } finally {
+      act(() => onlineManager.setOnline(true));
+    }
+    expect(sent).toHaveLength(0);
   });
 
   it("says that the days were closed meanwhile", async () => {
@@ -197,6 +239,9 @@ describe("«Cerrar días» on Horario", () => {
     expect(await within(panel).findByRole("alert")).toHaveTextContent(
       "Esos días ya están cerrados.",
     );
+    // Another choice starts over.
+    await user.selectOptions(within(panel).getByLabelText("Motivo"), "Feriado");
+    expect(within(panel).queryByRole("alert")).toBeNull();
   });
 });
 
