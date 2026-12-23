@@ -15836,5 +15836,6 @@ D. **A Trainer** with three classes inside gets one: «Tus 3 clases se cancelaro
 E. **The plan.** A plan that ends inside gains the three days; one that starts inside, the days left; the next plan starts later by the same days. A plan sold afterwards, for a day before the closure, already ends later. Close days that overlap: only the new ones are added.
 F. **With a pause.** Pause a plan for ten days that include the closed ones: its end moves by the other seven only, whichever was done first. Take the pause off: the closed days stay.
 G. **The app on 1.6.0.** The notice shows its text, with a calendar in the client app and a bell in the staff app, and no button.
+H. **Only the Administrator.** The Coordinator does not see the button, and the server refuses that role with «No tienes permiso para esto.», also to see what closing would do.
 
 Specs: `close-days-plans.integration-spec.ts`, `close-days-pauses.integration-spec.ts`, `close-days-agenda.integration-spec.ts`, `closed-days.spec.ts`, `closure-notices.spec.ts`, `notification-actions.spec.ts`, `notification-topic.spec.ts`.

@@ -56,8 +56,8 @@ const run = async <Result>(work: () => Promise<Result>): Promise<Result> => {
   }
 };
 
-// «Cerrar días» (web idea 8, owner 2026-12-23): whoever may cancel a class,
-// the Administrator and the Coordinator.
+// «Cerrar días» (web idea 8, owner 2026-12-23): only the Administrator, to
+// see what closing would do and to close.
 @Controller({ path: 'administrator/branches/:branchId/closures', version: '1' })
 @ApiBearerAuth()
 export class StudioClosuresController {

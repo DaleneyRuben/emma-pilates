@@ -169,7 +169,7 @@ The day the studio opens, entered by the Administrator when known. It allows pre
 _Avoid_: Launch date (the apps' store launch is a different event)
 
 **Studio Closure**:
-Some days a Branch closes, with the reason its Clients read: blockades, a holiday, repairs, or one that is typed. It cancels the classes and the Evaluations of those days in one step and tells each person once. When the days are given back, no Plan spends them ([ADR-0024](./docs/adr/0024-count-a-plan-in-the-days-the-studio-is-open.md)). People read «Cerrar días».
+Some days an Administrator closes a Branch, with the reason its Clients read: blockades, a holiday, repairs, or one that is typed. It cancels the classes and the Evaluations of those days in one step and tells each person once. When the days are given back, no Plan spends them ([ADR-0024](./docs/adr/0024-count-a-plan-in-the-days-the-studio-is-open.md)). People read «Cerrar días».
 _Avoid_: Holiday (one of its reasons), Schedule pause (it stops one Session Schedule), Health Pause (it is one Client's)
 
 **Lifecycle Message**:

@@ -13,6 +13,8 @@ The studio closes some days: blockades, a holiday, repairs. Until now each class
 - A day two closures share counts once. So does one that a health pause or a Freeze covers.
 - The closed days do not count in the days a founder has to renew and keep her discount.
 
+Only the Administrator closes days, or sees what closing would do; the Coordinator still cancels one class at a time.
+
 It is one transaction: all of it happens or none does. It cannot be undone.
 
 ## How it is held

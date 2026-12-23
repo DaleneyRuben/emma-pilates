@@ -8,7 +8,6 @@ import { PaymentRuleError } from '../payments/payment-errors';
 import { withSaleIdempotency } from '../payments/sale-idempotency';
 import { createSaleTransaction } from '../payments/sale-transactions';
 import { holderOf } from '../sessions/class-notices';
-import { runsOperations } from '../staff-access';
 import { daysOf, type CivilRange } from './closed-days';
 import {
   countAgenda,
@@ -89,8 +88,10 @@ const closureMilliseconds = 60_000;
 
 const civil = (day: Date): string => day.toISOString().slice(0, 10);
 
-const assertAccess = (principal: AuthenticatedPrincipal): void => {
-  if (!runsOperations(principal)) {
+// Only the Administrator (owner, 2026-12-23), though the Coordinator may
+// cancel one class: this one moves every Plan and cannot be undone.
+const assertAccess = ({ identity }: AuthenticatedPrincipal): void => {
+  if (identity.kind !== 'staff' || identity.role !== 'administrator') {
     throw new StudioClosureError('studio_closure_access_denied');
   }
 };
