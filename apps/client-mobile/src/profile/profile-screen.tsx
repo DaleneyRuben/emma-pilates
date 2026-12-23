@@ -37,7 +37,7 @@ import { StyleSheet, View } from "react-native";
 import { useClientFetcher } from "../client-fetcher";
 import { approvedFreeze, isFrozen } from "../booking/frozen-day";
 import { formatCivilDate } from "../home/home-format";
-import { planClasses } from "../home/plan-classes";
+import { planCount } from "../home/plan-classes";
 import { planToStartLabel, startsOnLine } from "../home/plan-to-start-card";
 import { heldPlanLabel, pausedPlanLabel } from "../subscription/pause-copy";
 import { ProfileIdentity } from "./profile-identity";
@@ -193,7 +193,7 @@ export function ProfileScreen({ route }: { route: { params?: ProfileParams } }) 
                 <PlanRingCard
                   accessibilityLabel={`${planEyebrow}, ${ringPlan.planName}${planState === undefined ? "" : `, ${planState}`}`}
                   eyebrow={planEyebrow}
-                  left={planClasses(ringPlan).left}
+                  left={planCount(ringPlan, status).left}
                   lines={[
                     ahead !== null
                       ? startsOnLine(ahead.startsOn)
@@ -202,7 +202,7 @@ export function ProfileScreen({ route }: { route: { params?: ProfileParams } }) 
                         : `Compra anulada el ${formatCivilDate(voidedOn)}`,
                   ]}
                   name={ringPlan.planName}
-                  of={ringPlan.originalClassAllowance + (ringPlan.extraClasses ?? 0)}
+                  of={planCount(ringPlan, status).of}
                   onPress={() => navigation.navigate("Subscription")}
                   state={planState}
                   stateTone={held || voidedOn !== undefined ? "soft" : "outline"}

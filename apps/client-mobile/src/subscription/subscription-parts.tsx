@@ -15,7 +15,7 @@ import { Fragment } from "react";
 import { Image, StyleSheet, View } from "react-native";
 
 import { formatCivilDate } from "../home/home-format";
-import { planClasses } from "../home/plan-classes";
+import { planCount } from "../home/plan-classes";
 import { planToStartLabel } from "../home/plan-to-start-card";
 import { pausedPlanLabel } from "./pause-copy";
 
@@ -63,7 +63,7 @@ export function SubscriptionHero({
 }) {
   const expired = status === "expired";
   // Walkthrough n.º 61: live extra classes count with the Plan's own.
-  const { left, breakdown } = expired ? { left: 0, breakdown: null } : planClasses(subscription);
+  const { breakdown, left, of } = planCount(subscription, status);
   const origin = extraOrigin(subscription.extraClassesLine);
   const end = startsLater
     ? `empieza el ${formatCivilDate(subscription.startsOn)}`
@@ -74,7 +74,6 @@ export function SubscriptionHero({
     breakdown === null
       ? end.charAt(0).toUpperCase() + end.slice(1)
       : `${breakdown}${origin === null ? "" : ` (${origin})`} · ${end}`;
-  const of = subscription.originalClassAllowance + (expired ? 0 : (subscription.extraClasses ?? 0));
   const name = expired ? `Último plan · ${subscription.planName}` : subscription.planName;
   const label = expired ? "clases disponibles" : "clases restantes";
   if (expired) {
@@ -85,7 +84,7 @@ export function SubscriptionHero({
           {name}
         </Text>
         <View style={styles.count}>
-          <PlanRing left={0} of={of} />
+          <PlanRing left={left} of={of} />
           <View style={styles.countText}>
             <Text variant="titulo-fila">{label}</Text>
             <Text variant="compacto">{detail}</Text>

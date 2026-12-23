@@ -192,6 +192,16 @@ describe("Client Profile", () => {
     expect(screen.getByRole("button", { name: "Cerrar sesión" })).toBeOnTheScreen();
   });
 
+  // Round 1.7.0: Perfil said «8 de 8» with «Plan vencido» and Mi plan «0 de 8».
+  it("leaves nothing in the ring of an expired Plan, as Mi plan does", async () => {
+    const screen = await openProfile();
+    const ring = within(screen.getByTestId("profile-plan"));
+
+    expect(ring.getByText("0")).toBeOnTheScreen();
+    expect(ring.getByText("de 8")).toBeOnTheScreen();
+    expect(ring.queryByText("3")).toBeNull();
+  });
+
   it("opens the expired Plan detail with a purchase action", async () => {
     const screen = await openProfile();
 
