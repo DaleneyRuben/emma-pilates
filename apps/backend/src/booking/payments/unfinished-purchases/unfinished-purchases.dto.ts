@@ -15,12 +15,8 @@ export class UnfinishedPurchaseDto {
   @ApiProperty({ type: String, nullable: true }) phone!: string | null;
   @ApiProperty({ type: 'integer', description: 'Classes of the Plan' })
   classAllowance!: number;
-  @ApiProperty({
-    type: 'integer',
-    nullable: true,
-    description: 'What she would pay; null for the Coordinator (ADR-0102)',
-  })
-  amountDueCentavos!: number | null;
+  @ApiProperty({ type: 'integer', description: 'What she would pay' })
+  amountDueCentavos!: number;
   @ApiProperty({ description: 'She uploaded the photo and did not send it' })
   hasReceipt!: boolean;
   @ApiProperty({ format: 'date-time' }) expiresAt!: Date;

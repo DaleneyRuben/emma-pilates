@@ -12,8 +12,8 @@ export type UnfinishedPurchase = {
   photo: ClientPhotoRef;
   phone: string | null;
   classAllowance: number;
-  /** Null for the Coordinator, who sees no amount (ADR-0102). */
-  amountDueCentavos: number | null;
+  /** What she would pay. The Coordinator sees it too (booking ADR-0020). */
+  amountDueCentavos: number;
   /** She uploaded the photo and did not send it. */
   hasReceipt: boolean;
   expiresAt: Date;

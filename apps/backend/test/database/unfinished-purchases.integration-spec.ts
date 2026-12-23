@@ -180,14 +180,14 @@ describe('Unfinished purchases (PostgreSQL)', () => {
     await expect(namesAt(later(day + 2 * hour))).resolves.toEqual([]);
   });
 
-  it('never sends the Coordinator an amount', async () => {
-    await begin('Sin monto');
+  // Owner, 2026-12-23: the price of a Plan is public, so she sees it too.
+  it('sends the Coordinator what the Administrator reads', async () => {
+    await begin('Con monto');
 
     const list = await purchases().list(coordinator);
 
-    expect(list.items).toEqual([
-      expect.objectContaining({ name: 'Sin monto', amountDueCentavos: null }),
-    ]);
+    expect(list).toEqual(await purchases().list(administrator));
+    expect(list.items[0]?.amountDueCentavos).toBeGreaterThan(0);
   });
 
   it('is only for the Administrator and the Coordinator', async () => {
@@ -212,6 +212,76 @@ describe('Unfinished purchases (PostgreSQL)', () => {
       purchases(later(day)).findOpenOf(clientId, assistant),
     ).resolves.toBeNull();
     await denied(purchases().findOpenOf(clientId, purchase.client));
+  });
+
+  it('drops her once someone marks her as contacted, and records who', async () => {
+    const purchase = await begin('Contactada');
+    await upload(purchase);
+    const id = purchase.purchaseIntentId;
+
+    await purchases(later(hour)).markContacted(id, coordinator);
+    await purchases(later(2 * hour)).markContacted(id, administrator);
+
+    await expect(namesAt(later(3 * hour))).resolves.toEqual([]);
+    await expect(
+      prisma.purchaseIntent.findUniqueOrThrow({ where: { id } }),
+    ).resolves.toMatchObject({
+      state: 'OPEN',
+      contactedAt: later(hour),
+      contactedByAccountId: coordinator.accountId,
+    });
+    await expect(
+      prisma.auditRecord.findMany({
+        where: { targetId: id },
+        select: { actionCode: true, metadata: true },
+      }),
+    ).resolves.toEqual([
+      {
+        actionCode: 'purchase_intent.contacted',
+        metadata: { clientId: purchase.client.clientId },
+      },
+    ]);
+    // Reception still finds what stops the sale.
+    await expect(
+      purchases(later(3 * hour)).findOpenOf(
+        purchase.client.clientId,
+        assistant,
+      ),
+    ).resolves.toMatchObject({ purchaseIntentId: id });
+  });
+
+  it('marks an expired purchase, but not one already sent', async () => {
+    const expired = await begin('Venció');
+    await world.commands(later(day)).expirePurchaseIntents();
+    await purchases(later(day + hour)).markContacted(
+      expired.purchaseIntentId,
+      administrator,
+    );
+    await expect(namesAt(later(day + hour))).resolves.toEqual([]);
+
+    const sent = await begin('Ya la envió');
+    await upload(sent);
+    await world
+      .commands(now)
+      .submitTransfer(
+        { purchaseIntentId: sent.purchaseIntentId },
+        sent.client,
+        randomUUID(),
+      );
+    await expect(
+      purchases().markContacted(sent.purchaseIntentId, administrator),
+    ).rejects.toMatchObject({ code: 'purchase_intent_not_open' });
+  });
+
+  it('lets only the Administrator and the Coordinator mark her', async () => {
+    const purchase = await begin('Sin permiso');
+    const id = purchase.purchaseIntentId;
+
+    await denied(purchases().markContacted(id, assistant));
+    await denied(purchases().markContacted(id, purchase.client));
+    await expect(
+      purchases().markContacted(randomUUID(), administrator),
+    ).rejects.toMatchObject({ code: 'purchase_intent_not_found' });
   });
 
   it('closes a purchase, frees its founder place and lets reception charge', async () => {

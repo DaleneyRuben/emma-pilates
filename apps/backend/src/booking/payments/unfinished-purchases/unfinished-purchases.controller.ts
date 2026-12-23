@@ -60,6 +60,26 @@ export class UnfinishedPurchasesController {
     return run(() => this.purchases.list(principal));
   }
 
+  @Post(':purchaseIntentId/contacted')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ operationId: 'markUnfinishedPurchaseContacted' })
+  @ApiParam({ name: 'purchaseIntentId', format: 'uuid' })
+  @ApiNoContentResponse()
+  @Header('Cache-Control', 'no-store')
+  async markContacted(
+    @Param('purchaseIntentId') purchaseIntentId: string,
+    @Headers('authorization') authorization: string | undefined,
+  ): Promise<void> {
+    const id = requirePurchaseId(purchaseIntentId);
+    const principal = await authenticateBearer(
+      this.principalResolver,
+      authorization,
+    );
+    await runPaymentCommand(() =>
+      run(() => this.purchases.markContacted(id, principal)),
+    );
+  }
+
   @Post(':purchaseIntentId/close')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ operationId: 'closeUnfinishedPurchase' })

@@ -43,12 +43,8 @@ type PurchaseRow = Prisma.PurchaseIntentGetPayload<{
   select: typeof purchaseSelect;
 }>;
 
-const toPurchase = (
-  row: PurchaseRow,
-  view: { now: Date; seesAmounts: boolean },
-): UnfinishedPurchase => {
-  const open =
-    row.state === PurchaseIntentState.OPEN && row.expiresAt > view.now;
+const toPurchase = (row: PurchaseRow, now: Date): UnfinishedPurchase => {
+  const open = row.state === PurchaseIntentState.OPEN && row.expiresAt > now;
   const hasReceipt = row.receiptImageAssetId !== null;
   return {
     purchaseIntentId: row.id,
@@ -57,7 +53,7 @@ const toPurchase = (
     photo: clientPhotoOf(row.client.profileImageAssetId),
     phone: row.client.phone,
     classAllowance: row.classAllowanceSnapshot,
-    amountDueCentavos: view.seesAmounts ? row.amountDueCentavos : null,
+    amountDueCentavos: row.amountDueCentavos,
     hasReceipt,
     expiresAt: row.expiresAt,
     open,
@@ -80,9 +76,33 @@ const requireSalesDesk = (principal: AuthenticatedPrincipal): void => {
   }
 };
 
-const seesAmounts = (principal: AuthenticatedPrincipal): boolean =>
-  principal.identity.kind === 'staff' &&
-  principal.identity.role !== 'coordinator';
+const purchaseNotFound = () =>
+  new PaymentRuleError(
+    'purchase_intent_not_found',
+    'Purchase Intent not found',
+  );
+
+const receiptSent = () =>
+  new PaymentRuleError(
+    'purchase_intent_not_open',
+    'The receipt was already sent',
+  );
+
+const purchaseAudit = (
+  actor: ReturnType<typeof auditActorOf>,
+  purchaseIntentId: string,
+  now: Date,
+) => ({
+  outcome: AuditOutcome.SUCCEEDED,
+  actorKind: AuditActorKind.ACCOUNT,
+  actorAccountId: actor.accountId,
+  actorRole: actor.role,
+  impersonationId: actor.impersonationId,
+  targetType: 'purchase_intent',
+  targetId: purchaseIntentId,
+  correlationId: purchaseIntentId,
+  occurredAt: now,
+});
 
 // «Compras sin terminar»: a Client chose a Plan in the app and did not send
 // her receipt.
@@ -138,6 +158,7 @@ export const createPrismaUnfinishedPurchases = (
       const today = boliviaDate(now);
       const rows = await prisma.purchaseIntent.findMany({
         where: {
+          contactedAt: null,
           expiresAt: {
             gt: new Date(now.getTime() - listedAfterDeadlineMilliseconds),
           },
@@ -164,9 +185,7 @@ export const createPrismaUnfinishedPurchases = (
         select: purchaseSelect,
       });
       const items = (await withoutLaterSale(rows))
-        .map((row) =>
-          toPurchase(row, { now, seesAmounts: seesAmounts(principal) }),
-        )
+        .map((row) => toPurchase(row, now))
         .sort(byUrgency);
       return { items, totalItems: items.length };
     },
@@ -186,9 +205,48 @@ export const createPrismaUnfinishedPurchases = (
         },
         select: purchaseSelect,
       });
-      return row === null
-        ? null
-        : toPurchase(row, { now, seesAmounts: seesAmounts(principal) });
+      return row === null ? null : toPurchase(row, now);
+    },
+
+    // «Contactada»: she is written to once for each purchase, so it leaves the
+    // list and sends no reminder. A second mark keeps the first.
+    markContacted: async (
+      purchaseIntentId: string,
+      principal: AuthenticatedPrincipal,
+    ): Promise<void> => {
+      requireOperations(principal);
+      const actor = auditActorOf(principal);
+      await prisma.$transaction(async (transaction) => {
+        const now = dependencies.now();
+        const intent = await transaction.purchaseIntent.findUnique({
+          where: { id: purchaseIntentId },
+          select: { clientId: true },
+        });
+        if (intent === null) throw purchaseNotFound();
+        const marked = await transaction.purchaseIntent.updateMany({
+          where: {
+            id: purchaseIntentId,
+            contactedAt: null,
+            state: { not: PurchaseIntentState.SUBMITTED },
+          },
+          data: { contactedAt: now, contactedByAccountId: principal.accountId },
+        });
+        if (marked.count === 0) {
+          const { state } = await transaction.purchaseIntent.findUniqueOrThrow({
+            where: { id: purchaseIntentId },
+            select: { state: true },
+          });
+          if (state === PurchaseIntentState.SUBMITTED) throw receiptSent();
+          return;
+        }
+        await transaction.auditRecord.create({
+          data: {
+            actionCode: 'purchase_intent.contacted',
+            ...purchaseAudit(actor, purchaseIntentId, now),
+            metadata: { clientId: intent.clientId },
+          },
+        });
+      });
     },
 
     // Closing one that already ended changes nothing; one whose receipt was
@@ -205,18 +263,8 @@ export const createPrismaUnfinishedPurchases = (
           where: { id: purchaseIntentId },
           select: { state: true },
         });
-        if (intent === null) {
-          throw new PaymentRuleError(
-            'purchase_intent_not_found',
-            'Purchase Intent not found',
-          );
-        }
-        if (intent.state === PurchaseIntentState.SUBMITTED) {
-          throw new PaymentRuleError(
-            'purchase_intent_not_open',
-            'The receipt was already sent',
-          );
-        }
+        if (intent === null) throw purchaseNotFound();
+        if (intent.state === PurchaseIntentState.SUBMITTED) throw receiptSent();
         const released = await releasePurchaseIntent(transaction, {
           purchaseIntentId,
           now,
@@ -229,15 +277,7 @@ export const createPrismaUnfinishedPurchases = (
         await transaction.auditRecord.create({
           data: {
             actionCode: 'purchase_intent.closed',
-            outcome: AuditOutcome.SUCCEEDED,
-            actorKind: AuditActorKind.ACCOUNT,
-            actorAccountId: actor.accountId,
-            actorRole: actor.role,
-            impersonationId: actor.impersonationId,
-            targetType: 'purchase_intent',
-            targetId: purchaseIntentId,
-            correlationId: purchaseIntentId,
-            occurredAt: now,
+            ...purchaseAudit(actor, purchaseIntentId, now),
             metadata: released,
           },
         });
