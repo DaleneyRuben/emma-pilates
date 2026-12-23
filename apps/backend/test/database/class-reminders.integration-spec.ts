@@ -1,6 +1,7 @@
 import { jest } from '@jest/globals';
 import { randomUUID } from 'node:crypto';
 import { PrismaClient } from '../../src/generated/prisma/client';
+import { createPrismaSessionStartChecks } from '../../src/booking/sessions/prisma-session-start-checks';
 import { PrismaBookingCommands } from '../../src/booking/commands/prisma-booking-commands';
 import { createPrismaAdapter } from '../../src/database/prisma-adapter';
 import { applyDevelopmentFixtures } from '../../src/development-fixtures/apply-development-fixtures';
@@ -31,7 +32,7 @@ const minute = 60 * 1_000;
 // Bookings take the database clock, so every Session starts well after it.
 const base = new Date(Math.ceil(Date.now() / hour) * hour + 30 * hour);
 // Noon in La Paz (16:00 UTC) on or after `from`: a class at a fixed hour, so
-// a reminder two hours before it never crosses midnight whenever CI runs.
+// a reminder three hours before it never crosses midnight whenever CI runs.
 const laPazNoonFrom = (from: Date): Date => {
   const noon = new Date(from);
   noon.setUTCHours(16, 0, 0, 0);
@@ -67,7 +68,8 @@ describe('class reminder worker', () => {
     };
   };
 
-  const createSession = (startsAt: Date) =>
+  // The minimum check is done unless the case is about it.
+  const createSession = (startsAt: Date, minimumChecked = true) =>
     prisma.session.create({
       data: {
         branchId: trainer.branchIds[0],
@@ -76,6 +78,9 @@ describe('class reminder worker', () => {
         startsAt,
         endsAt: new Date(startsAt.getTime() + 50 * minute),
         capacity: 10,
+        minimumBookingsCheckCompletedAt: minimumChecked
+          ? new Date(startsAt.getTime() - 3 * hour)
+          : null,
       },
     });
 
@@ -84,6 +89,7 @@ describe('class reminder worker', () => {
   const bookDirectly = async (
     principal: AuthenticatedPrincipal,
     startsAt: Date,
+    minimumChecked = true,
   ) => {
     if (principal.identity.kind !== 'client') throw new Error('not a Client');
     const { clientId } = principal.identity;
@@ -93,7 +99,7 @@ describe('class reminder worker', () => {
     });
     return prisma.booking.create({
       data: {
-        sessionId: (await createSession(startsAt)).id,
+        sessionId: (await createSession(startsAt, minimumChecked)).id,
         clientId,
         subscriptionId: subscription.id,
         createdByAccountId: principal.accountId,
@@ -171,7 +177,7 @@ describe('class reminder worker', () => {
     );
     await bookings.cancel({ bookingId: cancelled.id }, lucia);
 
-    clock = new Date(startsAt.getTime() - 2 * hour);
+    clock = new Date(startsAt.getTime() - 3 * hour);
     await expect(job().execute()).resolves.toEqual({ sent: 1 });
     await expect(job().execute()).resolves.toEqual({ sent: 0 });
 
@@ -227,7 +233,7 @@ describe('class reminder worker', () => {
       data: { createdAt: new Date(startsAt.getTime() - 20 * hour) },
     });
 
-    clock = new Date(startsAt.getTime() - 3 * hour);
+    clock = new Date(startsAt.getTime() - 4 * hour);
     await expect(job().execute()).resolves.toEqual({ sent: 0 });
     await expect(
       prisma.notification.findMany({
@@ -237,6 +243,81 @@ describe('class reminder worker', () => {
         },
       }),
     ).resolves.toEqual([]);
+  });
+
+  const checkMinimum = () =>
+    createPrismaSessionStartChecks(prisma, {
+      now: () => clock,
+      recordNotification,
+    }).checkMinimumBookings();
+  // Settings are append-only: a change is a new version.
+  const setMinimum = async (minimumBookings: number) => {
+    const { id, createdAt, ...values } =
+      await prisma.studioSettingsVersion.findFirstOrThrow({
+        orderBy: { version: 'desc' },
+      });
+    void id;
+    void createdAt;
+    const author = await prisma.account.findFirstOrThrow({
+      where: { email: 'paola.mendoza@example.com', deletedAt: null },
+      select: { id: true },
+    });
+    await prisma.studioSettingsVersion.create({
+      data: {
+        ...values,
+        minimumBookings,
+        version: values.version + 1,
+        createdByAccountId: author.id,
+      },
+    });
+  };
+  const noticesOf = (bookingId: string, sessionId: string) =>
+    prisma.notification.findMany({
+      where: {
+        OR: [
+          { businessEventKey: { contains: bookingId } },
+          { businessEventKey: { contains: sessionId } },
+        ],
+      },
+      select: { type: true },
+    });
+
+  it('waits for the minimum check, then sends the second reminder once', async () => {
+    const lucia = await principalOf('lucia@example.com');
+    const startsAt = laPazNoonFrom(new Date(base.getTime() + 240 * hour));
+    const booking = await bookDirectly(lucia, startsAt, false);
+    await setMinimum(1);
+
+    clock = new Date(startsAt.getTime() - 3 * hour);
+    await expect(job().execute()).resolves.toEqual({ sent: 0 });
+    await checkMinimum();
+    await expect(job().execute()).resolves.toEqual({ sent: 1 });
+    await expect(job().execute()).resolves.toEqual({ sent: 0 });
+
+    await expect(noticesOf(booking.id, booking.sessionId)).resolves.toEqual([
+      { type: 'class_reminder_hour' },
+    ]);
+  });
+
+  it('never reminds her of a class the minimum check cancels', async () => {
+    const lucia = await principalOf('lucia@example.com');
+    const startsAt = laPazNoonFrom(new Date(base.getTime() + 290 * hour));
+    const booking = await bookDirectly(lucia, startsAt, false);
+    await setMinimum(2);
+
+    clock = new Date(startsAt.getTime() - 3 * hour);
+    await expect(job().execute()).resolves.toEqual({ sent: 0 });
+    await checkMinimum();
+    await expect(job().execute()).resolves.toEqual({ sent: 0 });
+
+    await expect(
+      prisma.session.findUniqueOrThrow({ where: { id: booking.sessionId } }),
+    ).resolves.toMatchObject({ state: 'CANCELLED' });
+    const types = (await noticesOf(booking.id, booking.sessionId)).map(
+      ({ type }) => type,
+    );
+    // Hers and the trainer's.
+    expect(types).toEqual(['session_cancelled', 'session_cancelled']);
   });
 
   it('opens no transaction once the due reminder was sent', async () => {

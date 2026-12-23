@@ -11,29 +11,40 @@ const booking = {
   startsAt,
   createdAt: at('2026-09-20T15:00:00.000Z'),
   isFirstClass: false,
+  minimumChecked: true,
 };
 
 describe('due class reminders', () => {
-  it('sends the day reminder from 24 hours before until the 2 hour reminder takes over', () => {
+  it('sends the day reminder from 24 hours before until the 3 hour reminder takes over', () => {
     expect(
       dueClassReminder(booking, at('2026-09-21T21:59:59.999Z')),
     ).toBeNull();
     expect(dueClassReminder(booking, at('2026-09-21T22:00:00.000Z'))).toBe(
       'day',
     );
-    expect(dueClassReminder(booking, at('2026-09-22T19:59:59.999Z'))).toBe(
+    expect(dueClassReminder(booking, at('2026-09-22T18:59:59.999Z'))).toBe(
       'day',
     );
   });
 
-  it('sends the hour reminder from 2 hours before until the Session starts', () => {
-    expect(dueClassReminder(booking, at('2026-09-22T20:00:00.000Z'))).toBe(
+  it('sends the hour reminder from 3 hours before until the Session starts', () => {
+    expect(dueClassReminder(booking, at('2026-09-22T19:00:00.000Z'))).toBe(
       'hour',
     );
     expect(dueClassReminder(booking, at('2026-09-22T21:59:59.999Z'))).toBe(
       'hour',
     );
     expect(dueClassReminder(booking, startsAt)).toBeNull();
+  });
+
+  it('waits for the minimum check, as the class may still be cancelled', () => {
+    const unchecked = { ...booking, minimumChecked: false };
+    expect(
+      dueClassReminder(unchecked, at('2026-09-22T19:00:00.000Z')),
+    ).toBeNull();
+    expect(dueClassReminder(unchecked, at('2026-09-22T18:00:00.000Z'))).toBe(
+      'day',
+    );
   });
 
   it('skips the day reminder when the Booking was made inside its window', () => {
@@ -106,7 +117,7 @@ describe('class reminder copy', () => {
     }
   });
 
-  it('says the class starts in 2 hours when it is still tomorrow', () => {
+  it('names the class and its time on the day of the class', () => {
     expect(
       classReminderNotice({
         ...booking,
@@ -121,7 +132,7 @@ describe('class reminder copy', () => {
     });
   });
 
-  it('says tomorrow when the 2 hour reminder falls the Bolivia day before the class', () => {
+  it('says tomorrow when the second reminder falls the Bolivia day before the class', () => {
     expect(
       classReminderNotice({
         ...booking,
