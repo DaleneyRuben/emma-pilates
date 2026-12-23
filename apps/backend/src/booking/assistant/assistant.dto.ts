@@ -66,6 +66,15 @@ export class AssistantClientDto {
       'In a search: the last paused day while her Plan is paused today, whatever the reason; null otherwise (1.7.0)',
   })
   pausedUntil?: string | null;
+
+  @ApiPropertyOptional({
+    type: String,
+    format: 'date',
+    nullable: true,
+    description:
+      'In a search: the day her paid Plan starts while no other is in force; null otherwise (1.7.0)',
+  })
+  planStartsOn?: string | null;
 }
 
 export class AssistantClientBookingDto extends UpcomingBookingDto {

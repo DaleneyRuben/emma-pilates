@@ -1,4 +1,12 @@
-import { NotificationsScreen } from "@pilates/mobile-core";
+import { useGetCurrentClientSubscription } from "@pilates/api-contracts";
+import {
+  boliviaCivilDate,
+  bookingOpensOn,
+  bookingWindowDays,
+  NotificationsScreen,
+  planToStart,
+  useStudioRules,
+} from "@pilates/mobile-core";
 import { useNavigation, useNavigationState } from "@react-navigation/native";
 
 import { useClientFetcher } from "../client-fetcher";
@@ -24,11 +32,16 @@ export function ClientNotificationsScreen() {
     return previous === "Profile" ? "Perfil" : previous === "Home" ? "Inicio" : undefined;
   });
   const fetcher = useClientFetcher();
+  const subscription = useGetCurrentClientSubscription({ fetcher });
+  const windowDays = bookingWindowDays(useStudioRules(fetcher));
+  const ahead = planToStart(subscription.data?.status === 200 ? subscription.data.data : undefined);
+  const cannotBookYet =
+    ahead !== null && bookingOpensOn(ahead.startsOn, windowDays) > boliviaCivilDate(new Date());
 
   return (
     <NotificationsScreen
       actionFor={(notification) => {
-        const action = clientNotificationAction(notification);
+        const action = clientNotificationAction(notification, cannotBookYet);
         return action === null
           ? null
           : { label: action.label, onPress: () => navigation.navigate(...action.route) };

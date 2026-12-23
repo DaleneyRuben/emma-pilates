@@ -212,6 +212,9 @@ export class ClientProfileController {
       // Follow-up 331: the hold, or the void that ended her Plan.
       ...(view.pause === undefined ? {} : { pause: view.pause }),
       ...(view.voidedOn === undefined ? {} : { voidedOn: view.voidedOn }),
+      ...(view.previousPlan === undefined
+        ? {}
+        : { previousPlan: view.previousPlan }),
       subscription:
         view.subscription === null
           ? null

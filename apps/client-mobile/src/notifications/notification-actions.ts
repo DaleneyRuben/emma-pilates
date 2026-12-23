@@ -87,9 +87,14 @@ const byType: Readonly<Record<string, (notice: Notice) => ClientNotificationActi
  * C2 C (owner 2026-11-19): the direct action under a Client notice, on a
  * screen the Client app has; a notice with nothing sensible to do has none.
  */
-export function clientNotificationAction(notice: Notice): ClientNotificationAction | null {
+export function clientNotificationAction(
+  notice: Notice,
+  /** Her paid Plan starts so late that none of its classes is open (I1-aviso-pago-lejos). */
+  cannotBookYet = false,
+): ClientNotificationAction | null {
   if (!Object.hasOwn(byType, notice.type)) return null;
-  const { label, route } = byType[notice.type](notice);
+  const action = byType[notice.type](notice);
+  const { label, route } = cannotBookYet && action === book ? myPlan : action;
   // Walkthrough n.º 55: React Navigation applies a params object only once,
   // so each notice gets its own copy.
   return { label, route: [route[0], { ...route[1] }] as ClientNotificationActionRoute };

@@ -38,6 +38,11 @@ describe('the start of a Plan sold before the studio opens', () => {
     await world?.stop();
   });
 
+  const noticeOf = (accountId: string) =>
+    world.prisma.notification
+      .findFirstOrThrow({ where: { accountId, type: 'payment_confirmed' } })
+      .then(({ message }) => message);
+
   const cash = async (clientId: string, startsOn?: string) =>
     world.commands().recordCashPayment(
       {
@@ -88,6 +93,10 @@ describe('the start of a Plan sold before the studio opens', () => {
       opening,
       '2026-11-10',
     ]);
+    // Owner, 2026-12-23: the notice says the day, since she cannot use it yet.
+    await expect(noticeOf(inCash.accountId)).resolves.toBe(
+      'Tu plan empieza el lun 12 oct.',
+    );
   });
 
   it('may be up to 14 days after the opening, and no later', async () => {
@@ -120,5 +129,15 @@ describe('the start of a Plan sold before the studio opens', () => {
     await expect(
       world.prisma.subscription.findUniqueOrThrow({ where: { id: free.id } }),
     ).resolves.toMatchObject({ endsOn: new Date('2026-10-11') });
+    // Her access still books today, so the notice stays as it was.
+    await expect(
+      world.prisma.notification.findMany({
+        where: { accountId: guest.accountId, type: 'payment_confirmed' },
+        select: { message: true },
+      }),
+    ).resolves.toEqual([
+      { message: '¡Ya puedes reservar clases!' },
+      { message: '¡Ya puedes reservar clases!' },
+    ]);
   });
 });

@@ -9,8 +9,11 @@ import {
 import {
   BandScrollView,
   boliviaCivilDate,
+  bookingOpensOn,
+  bookingWindowDays,
   NoticeRow,
   OutlinedButton,
+  planToStart,
   PrimaryButton,
   QueryFailure,
   Screen,
@@ -32,6 +35,7 @@ import { HomeLoading } from "./home-loading";
 import { evaluationShortcut, referralShortcut } from "./home-format";
 import { GuestPassCard, InactiveInviteNotice, PurchasePlanCard } from "./home-plan-card";
 import { PlanRow } from "./home-plan-row";
+import { PlanToStartCard } from "./plan-to-start-card";
 import {
   LockedShortcutRow,
   ShortcutRow,
@@ -132,6 +136,12 @@ export function HomeScreen() {
       ? nextBookedClass(bookings.data.data)
       : undefined;
   const today = boliviaCivilDate(new Date());
+  // Owner, 2026-12-23 (idea 1): her Plan starts later; until a class is booked
+  // its day leads Inicio, where the next class would.
+  const ahead = pause === undefined ? planToStart(view) : null;
+  const aheadOpensOn =
+    ahead === null ? today : bookingOpensOn(ahead.startsOn, bookingWindowDays(studioRules));
+  const aheadLeads = ahead !== null && nextClass === undefined;
   const freezeNotice = hasActivePlan ? freezeToAnnounce(approvedFreeze(view, today), today) : null;
   const evaluationTile = {
     hint: evaluationShortcut(upcomingEvaluations),
@@ -149,8 +159,17 @@ export function HomeScreen() {
 
   const promotionCount = promotions.data?.status === 200 ? promotions.data.data.length : 0;
   const promotionsShown = promotions.isPending || promotionCount > 0;
-  const nextClassBlock =
-    nextClass === undefined ? null : (
+  const leadBlock =
+    ahead !== null && aheadLeads ? (
+      <PlanToStartCard
+        first={view.previousPlan === undefined}
+        onBook={() => navigation.navigate("Booking", bookingList())}
+        onDetail={() => navigation.navigate("Subscription")}
+        open={aheadOpensOn <= today}
+        opensOn={aheadOpensOn}
+        plan={ahead}
+      />
+    ) : nextClass === undefined ? null : (
       // C7 A (owner 2026-11-19): the next class leads Inicio.
       <View style={styles.underPromotion}>
         <NextClassCard
@@ -177,7 +196,7 @@ export function HomeScreen() {
     />
   );
   const bookBlock =
-    bookable && view.subscription?.guestPass === undefined ? (
+    bookable && !aheadLeads && view.subscription?.guestPass === undefined ? (
       // FIX-082 (Inicio option A): the one solid action, under the promotion;
       // a Guest Pass card carries its own. A rejected receipt's block holds
       // the solid action, so booking turns secondary there (C8 C).
@@ -210,6 +229,7 @@ export function HomeScreen() {
         <PlanRow
           frozen={isFrozen(today, approvedFreeze(view, today))}
           onPress={() => navigation.navigate("Subscription")}
+          startsLater={ahead !== null}
           subscription={view.subscription!}
         />
       ) : null
@@ -242,10 +262,18 @@ export function HomeScreen() {
     />
   ) : (
     <ShortcutSection>
-      {bookable ? (
+      {aheadLeads ? (
+        <ShortcutRows>
+          <ShortcutRow
+            {...evaluationTile}
+            note={nextEvaluation === undefined ? undefined : evaluationTile.hint}
+          />
+        </ShortcutRows>
+      ) : bookable ? (
         <ShortcutTiles stacked={iPadPairs}>
           <ShortcutTile {...evaluationTile} stacked={iPadPairs} />
-          <ShortcutTile {...referralTile} stacked={iPadPairs} />
+          {/* Boards I1-inicio: no invitation here until her Plan starts. */}
+          {ahead === null ? <ShortcutTile {...referralTile} stacked={iPadPairs} /> : null}
         </ShortcutTiles>
       ) : (
         <ShortcutRows>
@@ -329,7 +357,7 @@ export function HomeScreen() {
           </HomeFullWidth.Provider>
           {narrowPair ? (
             <>
-              <TabletColumns left={nextClassBlock} right={planBlock} testID="home-pair" />
+              <TabletColumns left={leadBlock} right={planBlock} testID="home-pair" />
               {bookBlock}
               {promotionsBlock}
               <HomeUpcomingList
@@ -342,7 +370,7 @@ export function HomeScreen() {
             <>
               <TabletColumns
                 gap={spacing.xl}
-                left={nextClassBlock}
+                left={leadBlock}
                 ratio={iPadRatio}
                 right={
                   <>
@@ -369,7 +397,7 @@ export function HomeScreen() {
           ) : guestPass ? (
             // C02f: the guest card comes before any promotion.
             <>
-              {nextClassBlock}
+              {leadBlock}
               {planBlock}
               {promotionsBlock}
             </>
@@ -377,10 +405,10 @@ export function HomeScreen() {
             // Redesign C02, C02p: the next class, the one solid button, the
             // promotions strip, then the plan.
             <>
-              {nextClassBlock}
+              {leadBlock}
               {bookBlock}
               {promotionsBlock}
-              {planBlock}
+              {aheadLeads ? null : planBlock}
             </>
           )}
           {pairedOnTablet || guestPass ? null : shortcutsBlock}

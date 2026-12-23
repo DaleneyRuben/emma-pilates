@@ -365,6 +365,17 @@ describe('loadClientSubscription', () => {
       ).resolves.toMatchObject({ startsLater: true, subscription: toStart });
     });
 
+    it('names the Plan that ended before it', async () => {
+      const previousPlan = { planName: '4 clases', endsOn: '2026-09-18' };
+      const readPreviousPlan = jest.fn().mockResolvedValue(previousPlan);
+
+      await expect(load({ readPreviousPlan })).resolves.toMatchObject({
+        startsLater: true,
+        previousPlan,
+      });
+      expect(readPreviousPlan).toHaveBeenCalledWith('client-id', today);
+    });
+
     it('says when an Observation holds it', async () => {
       const pause = {
         paymentId: 'payment-id',
