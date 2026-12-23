@@ -216,5 +216,5 @@ const styles = StyleSheet.create({
     minHeight: 64,
     paddingVertical: spacing.sm,
   },
-  selected: { borderRadius: radii.card, paddingHorizontal: spacing.lg },
+  selected: { borderRadius: radii.chosenRow, paddingHorizontal: spacing.lg },
 });
