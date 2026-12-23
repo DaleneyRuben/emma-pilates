@@ -1,5 +1,6 @@
 import { Outlet, useRouterState } from "@tanstack/react-router";
 import { useLayoutEffect } from "react";
+import { pageIsDrawn } from "./page-is-drawn";
 
 // WEB-035, design follow-up 107: index.html draws the logo on Crema before
 // any script runs, outside the React root, so React's first commit does not
@@ -10,9 +11,7 @@ export const startupStateId = "arranque";
 
 export function RootLayout() {
   const firstPageDrawn = useRouterState({
-    select: (state) =>
-      state.matches.length > 0 &&
-      state.matches.every((match) => match.status !== "pending"),
+    select: (state) => pageIsDrawn(state.matches.map((match) => match.status)),
   });
 
   useLayoutEffect(() => {

@@ -11,6 +11,7 @@ import {
   signedInHandlers,
   signedOutHandlers,
 } from "../test/session-handlers";
+import { pageIsDrawn } from "./page-is-drawn";
 import { startupStateId } from "./startup-state";
 
 // WEB-035, design follow-up 107: index.html draws the logo before
@@ -101,5 +102,18 @@ describe("the first-load state while the app starts", () => {
       "No pudimos conectar con el servidor",
     );
     await waitFor(() => expect(startupState()).not.toBeInTheDocument());
+  });
+
+  // The page under a refused guard never loads: its match stays pending
+  // behind the error, which is what is on screen.
+  it.each([
+    [["success", "success", "success"], true],
+    [["success", "error", "pending"], true],
+    [["success", "pending", "pending"], false],
+    [["success", "success", "pending"], false],
+    [["pending", "error"], false],
+    [[], false],
+  ])("knows from the matches %j whether a page is drawn: %s", (all, drawn) => {
+    expect(pageIsDrawn(all)).toBe(drawn);
   });
 });
