@@ -1,6 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import { createLeftBehindClassesJob } from '../../src/booking/payments/left-behind-classes-job';
 import { createPrismaCourtesyAccess } from '../../src/booking/payments/prisma-courtesy-access';
+import { isolateStoreReview } from '../../src/database/store-review-isolation';
+import { runInStoreReviewScope } from '../../src/database/store-review-scope';
 import { fixtures } from './payment-lifecycle-test-support';
 import {
   after,
@@ -36,11 +38,11 @@ describe('a class given back after the renewal was confirmed', () => {
     return sale;
   };
 
-  const payInCash = async (clientId: string) => {
+  const payInCash = async (clientId: string, hours = 3) => {
     const { id: planId } = await world.prisma.plan.findFirstOrThrow({
       where: { classAllowance: 8 },
     });
-    await world.commands(after(3)).recordCashPayment(
+    await world.commands(after(hours)).recordCashPayment(
       {
         clientId,
         planId,
@@ -226,5 +228,88 @@ describe('a class given back after the renewal was confirmed', () => {
     expect(before[0]).toMatch(/→ 2026-09-24, [1-9]/);
     await sweep();
     expect(await world.plansOf(client)).toEqual(before);
+  });
+
+  const courtesyFrom = (clientId: string, startsOn: string) =>
+    createPrismaCourtesyAccess(world.prisma, {
+      now: () => after(1),
+    }).grant(
+      {
+        clientId,
+        startsOn: new Date(startsOn),
+        endsOn: new Date('2026-10-15'),
+      },
+      world.administrator,
+      randomUUID(),
+    );
+
+  it('passes the class of a plan from before payments were recorded', async () => {
+    const { client, old } = await confirmed('Sin pago');
+    await world.prisma.subscription.update({
+      where: { id: old.id },
+      data: { paymentId: null },
+    });
+    await world.giveBase(old.id);
+    await sweep();
+    expect(await world.plansOf(client)).toEqual([
+      `${cutOld}, 0 + 0`,
+      `${renewed}, 8 + 1`,
+    ]);
+  });
+
+  // A courtesy would end with it: it waits for the Plan she buys next.
+  it('never leaves it on a courtesy that cut her plan', async () => {
+    const client = await world.newClient('Cortesía encima');
+    const old = await world.sell(
+      client.clientId,
+      '2026-09-01',
+      '2026-10-15',
+      0,
+    );
+    await courtesyFrom(client.clientId, '2026-09-23');
+    await world.giveBase(old.id);
+    await sweep(after(2 * 24));
+    const [paid, given] = await world.plansOf(client);
+    expect(paid).toMatch(/, 1 \+ 0$/);
+    expect(given).toMatch(/ \+ 0$/);
+    await payInCash(client.clientId, 3 * 24);
+    await sweep();
+    const later = await world.plansOf(client);
+    expect(later[0]).toMatch(/, 0 \+ 0$/);
+    expect(later[1]).toMatch(/ \+ 0$/);
+    expect(later[2]).toBe(`${renewed}, 8 + 1`);
+  });
+
+  it('follows her to the plan she has now when the renewal is over too', async () => {
+    const { client, old, paymentId } = await confirmed('Tres planes');
+    await world.prisma.subscription.update({
+      where: { paymentId },
+      data: { remainingClassAllowance: 0 },
+    });
+    await world.sell(client.clientId, '2026-10-25', '2026-11-23', 8);
+    await world.giveBase(old.id);
+    await sweep(after(36 * 24));
+    expect(await world.plansOf(client)).toEqual([
+      `${cutOld}, 0 + 0`,
+      `${renewed}, 0 + 0`,
+      '2026-10-25 → 2026-11-23, 8 + 1',
+    ]);
+  });
+
+  // AFT-039: the worker works for the real studio alone.
+  it('does not see the plans of a store reviewer', async () => {
+    const { client, old } = await confirmed('Revisora');
+    await world.giveBase(old.id);
+    await world.prisma.account.update({
+      where: { id: client.accountId },
+      data: { storeReview: true },
+    });
+    const real = isolateStoreReview(world.prisma);
+    await expect(
+      runInStoreReviewScope('real', () =>
+        createLeftBehindClassesJob(real, () => newPlanStarted).execute(),
+      ),
+    ).resolves.toEqual({ moved: 0 });
+    expect((await world.plansOf(client))[0]).toBe(`${cutOld}, 1 + 0`);
   });
 });

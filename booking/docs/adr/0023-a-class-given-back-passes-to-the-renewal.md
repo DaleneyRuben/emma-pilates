@@ -8,7 +8,7 @@ A Client with no classes left renews by transfer for a day she chooses, and her 
 - **The class passes to the new Plan** as an extra one, on top of the classes she bought.
 - **A class already booked** before the new start stays on the old Plan. One booked from the new start on passes to the new Plan with the class that pays for it, so none of the bought ones is spent.
 - **A class that comes back once the renewal is confirmed**, transfer or cash, stays on the old Plan while it runs, so she can still use it, and passes to the new Plan when the old one ends. It does not matter how it came back: a Booking cancelled in time, a class the studio cancels, one it adds, a campaign, an invitation.
-- **Only a Plan its renewal cut short** passes its classes. One that ran to its own end, with the next waiting behind it, keeps them, and so does a courtesy ([ADR-0005](./0005-validity-in-days-with-a-chosen-start-date.md)).
+- **Only a Plan its renewal cut short** passes its classes. One that ran to its own end, with the next waiting behind it, keeps them, and so does a courtesy ([ADR-0005](./0005-validity-in-days-with-a-chosen-start-date.md)). If the renewal is over too, or a courtesy was what cut the Plan, the class goes to the next Plan she pays for.
 - **Voiding the renewal** gives the old Plan its days back, the classes she did not use, and what she had booked with them before the sale was confirmed. A class she took stays used.
 
 A sale in cash is confirmed on the spot, so nothing can come back during a review. A class given back before it is there when she pays, and the renewal waits for the end of the current Plan as always.
