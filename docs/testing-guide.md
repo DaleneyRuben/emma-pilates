@@ -13259,8 +13259,8 @@ F. **Cards and states.** The main card (Mi plan, the staff profile, the
    día») are small rounded rectangles, white with an Arcilla rule. An empty
    list («Aún no tienes reservas», «Todavía no tienes pagos») stands on the
    ground with its icon on a white disc and a serif title, with no second
-   sentence. A disabled button is white with a dashed outline and reads its
-   reason as its label (Test 236 A).
+   sentence. A disabled main button is the same solid rose at 40 % and reads
+   its reason as its label (Tests 236 A and 262 C).
 
 ## Test 215: the client's access, Inicio and Perfil in the redesign (PR 2 of 7)
 
@@ -15028,8 +15028,8 @@ A. **One state per observed payment (Staff, Administrator, AFT-042).** Mark a
    `GET /api/v1/administrator/payments/decided` answers
    `regularizationPending: true` for it while the receipt waits.
 B. **Solid outlines on Android (AFT-043).** As the Assistant: a class › a
-   Client › «Cambiar de clase». «Confirmar cambio» is dashed until a class is
-   chosen, then solid, in Rosa profundo, filled. As the Administrator: Sueldos ›
+   Client › «Cambiar de clase». «Confirmar cambio» is rose at 40 % until a class is
+   chosen, then at full strength (Test 262 C). As the Administrator: Sueldos ›
    a Staff Member › «QR de cobro · Ver»: «Guardar en fotos» and «Compartir» are
    solid outlines on the Android phone and tablet (they were dashed). iOS looks
    as before.
@@ -15614,3 +15614,16 @@ D. **Approved (C12d3, 12Tx, E-D10c, E-D10cT).** Mi plan says «Tu próximo plan 
 E. **Bought after the approval.** A next plan bought once the pause is approved shows no «Antes, el …»: the pause did not move it.
 F. **Notice (C19s, 19Ts).** «Se cancelaron 2 reservas y las clases volvieron a tu plan.» after the new end date, whole and not cut.
 G. **One word.** «Próximo plan» in Mi plan, a refused purchase, Revisar pago, the payment notice and the sale at reception. Nothing says «plan siguiente».
+
+## Test 262: without a connection, and the disabled main button (owner approved 2026-12-22)
+
+JavaScript only. Check on a phone and a tablet of each platform. To lose the server but not the network, stop the API; to lose the network, use Test 9 F.
+
+A. **Mis reservas (client).** Open Mis reservas once, stop the API, go to another tab and come back.
+   - The strip «Sin conexión. Mostrando lo último guardado.» shows over the saved bookings, with no «No pudimos cargar tus reservas». **Historial** does the same, and on a tablet both columns stay.
+   - **Cancelar reserva**, **Salir de la lista de espera** and **Reprogramar** fail with their sentence and «Revisa tu conexión e inténtalo otra vez.». Nothing changes in the list.
+   - Start the API: the strip goes within about 15 seconds, or at once with a pull.
+   - Install the app fresh, sign in, and stop the API before the first visit to Mis reservas: the error and **Reintentar** show, because nothing is saved.
+   - While the strip shows, the clock and the battery are white on it. They are dark again when it goes. On Inicio, which says it under the greeting, they stay dark.
+B. **Opening without a server (client and staff).** With a session saved, close the app, stop the API and open it. In the middle of the screen: the red alert on a white disc, «No pudimos conectarnos», «Revisa tu conexión e inténtalo de nuevo.» and **Reintentar**, whose button is at most 400 wide on a tablet. Start the API and tap it: the app opens.
+C. **The disabled main button (both apps).** The solid rose at 40 % with its white label, or its reason. Look at **Confirmar cambio** before choosing a class (client) and at **Confirmar rechazo** before writing the reason (staff). Enabled, it is at full strength, with nothing left of the dashed outline on Android. A disabled secondary button keeps its dashed outline. VoiceOver and TalkBack say it is disabled, and the reason.
