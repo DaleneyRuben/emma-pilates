@@ -212,4 +212,30 @@ describe('Reschedule and the Waitlist of the Session she leaves', () => {
 
     await expect(deadlocks()).resolves.toBe(before);
   }, 60_000);
+
+  it('moves a whole Session leaving at the same moment', async () => {
+    const source = await createFixture(prisma, { now, startsAt: hours(4) });
+    const others = await Promise.all(
+      Array.from({ length: 7 }, () => createClientWithSubscription(prisma)),
+    );
+    const movers = [source, ...others];
+    const bookings: string[] = [];
+    for (const mover of movers) {
+      bookings.push((await book(source.sessionId, mover)).id);
+    }
+    const target = await createFixture(prisma, { now, startsAt: hours(5) });
+
+    const results = await Promise.allSettled(
+      movers.map((mover, index) =>
+        moves.reschedule(
+          { bookingId: bookings[index], targetSessionId: target.sessionId },
+          as(mover),
+        ),
+      ),
+    );
+
+    expect(results.filter(({ status }) => status === 'rejected')).toEqual([]);
+    await expect(bookedClients(source.sessionId)).resolves.toEqual([]);
+    await expect(bookedClients(target.sessionId)).resolves.toHaveLength(8);
+  });
 });
