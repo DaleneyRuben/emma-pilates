@@ -67,7 +67,7 @@ describe("AW16 Reporte on a desktop browser", () => {
     // FIX-091 (W5 B): the break-even of the month the range ends in.
     expect(
       await within(tile("Quedó")).findByText(
-        "Punto de equilibrio de septiembre: Bs 25.386,90",
+        "Punto de equilibrio de septiembre: Bs 36.452,38",
       ),
     ).toBeVisible();
     const accrued = screen.getByRole("region", { name: "Ingreso devengado" });

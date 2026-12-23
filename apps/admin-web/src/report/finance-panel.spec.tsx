@@ -90,7 +90,7 @@ describe("AW16 Finanzas on a desktop browser", () => {
     expect(
       within(
         screen.getByRole("region", { name: "Punto de equilibrio" }),
-      ).getByText("Bs 25.386,90"),
+      ).getByText("Bs 36.452,38"),
     ).toBeVisible();
     expect(screen.getByText("Costo de la nutricionista Bs 150")).toBeVisible();
     const table = screen.getByRole("table", {

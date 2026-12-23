@@ -71,7 +71,9 @@ export const emptyMonthResult = (month: string): MonthResultDto => ({
   lines: [],
   nutritionistCostCentavos: 0,
   resultCentavos: 0,
-  breakEvenCentavos: 0,
+  breakEvenCentavos: 1_106_548,
+  costs: { registeredCentavos: 0, expectedCentavos: 929_500 },
+  breakEvenProgress: null,
 });
 
 export const seededMonthResult = (month: string): MonthResultDto => ({
@@ -90,7 +92,14 @@ export const seededMonthResult = (month: string): MonthResultDto => ({
   })),
   nutritionistCostCentavos: 15_000,
   resultCentavos: 228_000 - 36_480 - 850_000 - 15_000,
-  breakEvenCentavos: 2_538_690,
+  // (8,500 registered + 22,120 expected) / 0.84.
+  breakEvenCentavos: 3_645_238,
+  costs: { registeredCentavos: 850_000, expectedCentavos: 2_212_000 },
+  breakEvenProgress: {
+    missingCentavos: 3_417_238,
+    listPlans: 58,
+    founderPlans: 69,
+  },
 });
 
 export const centroIncome: IncomeReportDto = {
