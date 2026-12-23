@@ -289,7 +289,7 @@ describe('SessionDetailController', () => {
     findSessionDetail.mockResolvedValue(detail);
 
     await expect(controller.get(sessionId, bearer)).resolves.toEqual(detail);
-    expect(findSessionDetail).toHaveBeenCalledWith(sessionId, clientId);
+    expect(findSessionDetail).toHaveBeenCalledWith(sessionId, 'client-id');
   });
 
   it('returns a stable not-found problem for cancelled or unknown Sessions', async () => {
