@@ -2,7 +2,6 @@ import { randomUUID } from 'node:crypto';
 import { createPrismaScheduleAdministration } from '../../src/booking/administration/prisma-schedule-administration';
 import { PrismaBookingCommands } from '../../src/booking/commands/prisma-booking-commands';
 import { openGuestPass } from '../../src/booking/payments/open-guest-pass';
-import { createPrismaPaymentCommands } from '../../src/booking/payments/prisma-payment-commands';
 import { createPrismaAdapter } from '../../src/database/prisma-adapter';
 import { PrismaClient } from '../../src/generated/prisma/client';
 import {
@@ -27,7 +26,8 @@ const as = ({ accountId, clientId }: Booker) => ({
 });
 
 // Owner, 2026-12-23: the last place stays for a Client with a Plan on the
-// Waitlist too, however the place opens.
+// Waitlist too, however the place opens. A pause that opens one is in
+// health-pause-grant.integration-spec.ts.
 describe('Guests on the Waitlist', () => {
   let context: DatabaseTestContext;
   let prisma: PrismaClient;
@@ -48,11 +48,8 @@ describe('Guests on the Waitlist', () => {
 
   /** A full Session tomorrow, with everyone who booked it. */
   const createFullClass = async (capacity: number) => {
-    const first = await createFixture(prisma, {
-      now,
-      startsAt: later(24 * 60),
-      capacity,
-    });
+    const startsAt = later(24 * 60);
+    const first = await createFixture(prisma, { now, startsAt, capacity });
     const booked: (Booker & { bookingId: string; subscriptionId: string })[] =
       [];
     for (let place = 0; place < capacity; place += 1) {
@@ -64,7 +61,7 @@ describe('Guests on the Waitlist', () => {
       );
       booked.push({ ...client, bookingId: id });
     }
-    return { ...first, booked };
+    return { ...first, booked, startsAt };
   };
 
   const createGuest = async (host: Booker): Promise<Booker> => {
@@ -150,41 +147,16 @@ describe('Guests on the Waitlist', () => {
         at(now).cancel({ bookingId: leaving.bookingId }, as(leaving)),
     ],
     [
-      'a class moved',
-      async ({ booked: [leaving] }) => {
+      'a class moved on the same day',
+      async ({ booked: [leaving], startsAt }) => {
         const target = await createFixture(prisma, {
           now,
-          startsAt: later(26 * 60),
+          startsAt: new Date(startsAt.getTime() + 60 * minute),
         });
-        await at(now).reschedule(
+        const close = new Date(startsAt.getTime() - 60 * minute);
+        await at(close).reschedule(
           { bookingId: leaving.bookingId, targetSessionId: target.sessionId },
           as(leaving),
-        );
-      },
-    ],
-    [
-      'a pause',
-      async ({ booked: [leaving] }) => {
-        // Only a Plan of 90 days can be paused.
-        await prisma.subscription.update({
-          where: { id: leaving.subscriptionId },
-          data: { durationDaysSnapshot: 90 },
-        });
-        const freeze = await prisma.freeze.create({
-          data: {
-            clientId: leaving.clientId,
-            subscriptionId: leaving.subscriptionId,
-            startsOn: new Date('2026-09-16'),
-            endsOn: new Date('2026-09-18'),
-            reason: 'Viaje',
-            state: 'REQUESTED',
-          },
-        });
-        await createPrismaPaymentCommands(prisma, {
-          now: () => now,
-        }).decideFreeze(
-          { freezeId: freeze.id, decision: 'approved' },
-          await administrator(),
         );
       },
     ],
@@ -316,12 +288,12 @@ describe('Guests on the Waitlist', () => {
     const { id } = await bookingOf(full.sessionId, guest);
     const lastPlace = await createFixture(prisma, {
       now,
-      startsAt: later(48 * 60),
+      startsAt: later(25 * 60),
       capacity: 1,
     });
 
     await expect(
-      at(now).reschedule(
+      at(later(23 * 60)).reschedule(
         { bookingId: id, targetSessionId: lastPlace.sessionId },
         as(guest),
       ),
