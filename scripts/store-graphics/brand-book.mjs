@@ -65,22 +65,26 @@ const targets = [
   { out: "apple/ipad-13", device: "t", width: 2064, height: 2752 },
 ];
 
-const ICONS = `<svg width="54" height="13" viewBox="0 0 54 13" aria-hidden="true" style="display:block"><g fill="#1F1B1A"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="6" width="3" height="6" rx="1"/><rect x="10" y="3.5" width="3" height="8.5" rx="1"/><rect x="15" y="1" width="3" height="11" rx="1"/><path d="M27 3.2a9 9 0 0 1 6.4 2.6l1.2-1.2A10.7 10.7 0 0 0 27 1.5a10.7 10.7 0 0 0-7.6 3.1l1.2 1.2A9 9 0 0 1 27 3.2zm0 3.3a5.7 5.7 0 0 1 4 1.6l1.2-1.2A7.4 7.4 0 0 0 27 4.8a7.4 7.4 0 0 0-5.2 2.1L23 8.1a5.7 5.7 0 0 1 4-1.6zm0 3.3a2.4 2.4 0 0 1 1.7.7L27 12.2l-1.7-1.7a2.4 2.4 0 0 1 1.7-.7z"/><rect x="38.5" y="1.5" width="13" height="9" rx="2.6" fill="none" stroke="#1F1B1A" stroke-opacity=".45"/><rect x="40" y="3" width="10" height="6" rx="1.5"/><rect x="52.3" y="4.5" width="1.4" height="3" rx=".7" fill-opacity=".45"/></g></svg>`;
+// The captures: an iPhone 16 Pro at 402 × 874 pt with its own 9:41 status bar,
+// and an iPad Pro 11 at 834 × 1210 pt whose English status bar is scrolled out
+// of the frame (24 pt).
+const U = { p: [402, 874], t: [834, 1210] };
+const TSCROLL = 24;
 const cap = (d, name) => asset(`cap/${d === "p" ? "phone" : "tablet"}/${name}.jpg`);
 
 // A plain black iPhone with a titanium edge and the Dynamic Island, or an
-// iPad: the real screen from its top (the iPad's scrolled by `scroll` points).
-function device(d, name, x, y, w, scroll = 0) {
+// iPad: the real screen, the iPad's scrolled by `scroll` points.
+function device(d, name, x, y, w, scroll) {
+  const [uw, uh] = U[d];
   if (d === "p") {
-    const b = w * 0.03, s = (w - 2 * b) / 390, sh = 844 * s;
+    const b = w * 0.03, s = (w - 2 * b) / uw, sh = uh * s;
     return `<div style="position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${sh + 2 * b}px;box-sizing:border-box;padding:${b}px;border-radius:${w * 0.16}px;background:#151312;box-shadow:inset 0 0 0 ${w * 0.006}px #6E6862,0 0 0 ${w * 0.007}px #3A3633,0 40px 70px -24px rgba(74,74,74,.5)">`
-      + `<div style="position:relative;width:100%;height:${sh}px;border-radius:${w * 0.13}px;overflow:hidden;background:#FEF6F2"><img src="${cap(d, name)}" alt="" style="position:absolute;left:0;top:0;width:100%">`
-      + `<div style="position:absolute;left:0;right:0;top:0;height:${54 * s}px;display:flex;align-items:center;justify-content:space-between;padding:0 ${30 * s}px 0 ${44 * s}px;box-sizing:border-box"><span style="font-family:-apple-system,'SF Pro Text','Fira Sans',sans-serif;font-weight:600;font-size:${16 * s}px;color:#1F1B1A">9:41</span><span style="transform:scale(${s});transform-origin:100% 50%">${ICONS}</span></div>`
-      + `<div style="position:absolute;left:50%;top:${11 * s}px;width:${122 * s}px;height:${36 * s}px;margin-left:${-61 * s}px;border-radius:${18 * s}px;background:#0B0A0A"></div></div></div>`;
+      + `<div style="position:relative;width:100%;height:${sh}px;border-radius:${w * 0.13}px;overflow:hidden;background:#FAF7F2"><img src="${cap(d, name)}" alt="" style="position:absolute;left:0;top:0;width:100%">`
+      + `<div style="position:absolute;left:50%;top:${11 * s}px;width:${126 * s}px;height:${37 * s}px;margin-left:${-63 * s}px;border-radius:${18.5 * s}px;background:#0B0A0A"></div></div></div>`;
   }
-  const b = w * 0.022, s = (w - 2 * b) / 834, sh = 1194 * s;
+  const b = w * 0.022, s = (w - 2 * b) / uw, sh = (uh - scroll) * s;
   return `<div style="position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${sh + 2 * b}px;box-sizing:border-box;padding:${b}px;border-radius:${w * 0.055}px;background:#151312;box-shadow:inset 0 0 0 ${w * 0.003}px #6E6862,0 0 0 ${w * 0.004}px #3A3633,0 50px 90px -30px rgba(74,74,74,.5)">`
-    + `<div style="position:relative;width:100%;height:${sh}px;border-radius:${w * 0.035}px;overflow:hidden;background:#FEF6F2"><img src="${cap(d, name)}" alt="" style="position:absolute;left:0;top:${-scroll * s}px;width:100%"></div></div>`;
+    + `<div style="position:relative;width:100%;height:${sh}px;border-radius:${w * 0.035}px;overflow:hidden;background:#FAF7F2"><img src="${cap(d, name)}" alt="" style="position:absolute;left:0;top:${-scroll * s}px;width:100%"></div></div>`;
 }
 
 const circle = (cx, cy, r, color, o) => `<div style="position:absolute;left:${cx - r}px;top:${cy - r}px;width:${2 * r}px;height:${2 * r}px;border-radius:50%;background:${color};opacity:${o}"></div>`;
@@ -92,16 +96,16 @@ const rule = (cx, y, w, h) => `<div style="position:absolute;left:${cx - w / 2}p
 // has little free space above and below) with a soft shadow. rect is
 // [x, y, w, h, radius] in the screen's own points.
 function callout(d, name, x, y, w, rect, shift, label, scroll, z) {
-  const p = d === "p", U = p ? 390 : 834, b = w * (p ? 0.03 : 0.022), sc = (w - 2 * b) / U;
+  const p = d === "p", uw = U[d][0], b = w * (p ? 0.03 : 0.022), sc = (w - 2 * b) / uw;
   const [rx, ry, rw, rh, rr] = rect, cw = rw * sc * z, ch = rh * sc * z;
   const cx = x + b + (rx + rw / 2) * sc - cw / 2 + shift, cy = y + b + (ry - scroll + rh / 2) * sc - ch / 2;
-  return `<div role="img" aria-label="${label}" style="position:absolute;left:${cx}px;top:${cy}px;width:${cw}px;height:${ch}px;border-radius:${rr * sc * z}px;background:#FEF6F2 url(${cap(d, name)}) ${-rx * sc * z}px ${-ry * sc * z}px / ${U * sc * z}px auto no-repeat;box-shadow:0 ${28 * w / 432}px ${50 * w / 432}px ${-14 * w / 432}px rgba(74,74,74,.5),0 ${6 * w / 432}px ${14 * w / 432}px ${-6 * w / 432}px rgba(74,74,74,.3)"></div>`;
+  return `<div role="img" aria-label="${label}" style="position:absolute;left:${cx}px;top:${cy}px;width:${cw}px;height:${ch}px;border-radius:${rr * sc * z}px;background:#FAF7F2 url(${cap(d, name)}) ${-rx * sc * z}px ${-ry * sc * z}px / ${uw * sc * z}px auto no-repeat;box-shadow:0 ${28 * w / 432}px ${50 * w / 432}px ${-14 * w / 432}px rgba(74,74,74,.5),0 ${6 * w / 432}px ${14 * w / 432}px ${-6 * w / 432}px rgba(74,74,74,.3)"></div>`;
 }
 const CALL = {
-  reservar: { p: [14, 172, 362, 110, 18], t: [30, 148, 378, 122, 18], label: "Días de la semana y filtros Todas, Mat, Barre, Prenatal y 60+" },
-  clase: { p: [16, 112.7, 358, 168, 18], t: [416, 181, 394, 139, 20], label: "Martes 1 de diciembre, 11:00, Mat, 50 minutos" },
-  inicio: { p: [16, 166, 358, 196, 18], t: [32, 163, 399, 182, 20], label: "Tu próxima clase: lunes 30, 09:00, Barre", z: 1.08 },
-  invita: { p: [16, 155, 358, 223, 20], t: [32, 143, 377, 222, 20], label: "Tu código: GILIAN", z: 1.08 },
+  reservar: { p: [12, 168, 378, 132, 18], t: [22, 154, 356, 126, 18], label: "Días de la semana y filtros Todas, Mat, Barre, Prenatal y 60+" },
+  clase: { p: [16, 138.6, 370, 169, 24], t: [416, 163, 394, 161, 24], label: "La fecha, la hora y el tipo de la clase" },
+  inicio: { p: [16, 185.4, 370, 194, 24], t: [32, 149, 399, 221, 24], label: "Tu próxima clase", z: 1.08 },
+  invita: { p: [16, 191.6, 370, 145, 24], t: [32, 153, 377, 146, 24], label: "Tu código" },
 };
 
 // The five frames side by side as one strip W × H, so the soft circles can
@@ -140,19 +144,19 @@ function strip(d, W, H) {
       ]
     : [
         { dy: 470, img: "reformers", c: [190, 1060, 640], pos: "40% 40%", size: "auto 100%" },
-        { dy: 720, dw: 1300, scroll: 165, img: "barre", c: [W - 300, 1200, 820], pos: "-520px -70px", size: "2300px 1155px" },
+        { dy: 720, dw: 1300, scroll: 150, img: "barre", c: [W - 300, 1200, 820], pos: "-520px -70px", size: "2300px 1155px" },
         { dy: 470, img: "arcos", c: [190, 1060, 640], pos: "96% 62%", size: "auto 175%" },
         { dy: 470, img: "shop", c: [190, 1060, 640], pos: "-260px 0px", size: "auto 100%" },
       ];
   F.forEach((f, j) => {
-    const i = j + 1, name = shots[i].cap, r = CALL[name][d];
+    const i = j + 1, name = shots[i].cap, r = CALL[name][d], scroll = p ? 0 : f.scroll || TSCROLL;
     let dw, dx, shift;
     if (p) { dw = 432; dx = f.devRight ? W - dw - 24 : 24; shift = f.devRight ? -34 : 34; }
     else { dw = f.dw || 1500; const b = dw * 0.022, sc = (dw - 2 * b) / 834; dx = W / 2 - (b + (r[0] + r[2] / 2) * sc); shift = 0; }
     s += frame(i, head(30 * k, HY, W - 60 * k, shots[i].head, HS) + rule(W / 2, RY, RW, RH)
       + photo(f.c[0], f.c[1] + dy, f.c[2], f.img, f.pos, f.size)
-      + device(d, name, dx, f.dy + dy, dw, f.scroll || 0)
-      + callout(d, name, dx, f.dy + dy, dw, r, shift, CALL[name].label, f.scroll || 0, CALL[name].z || 1.15));
+      + device(d, name, dx, f.dy + dy, dw, scroll)
+      + callout(d, name, dx, f.dy + dy, dw, r, shift, CALL[name].label, scroll, CALL[name].z || 1.15));
   });
   return s;
 }
