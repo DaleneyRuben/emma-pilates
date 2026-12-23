@@ -157,7 +157,13 @@ const moveBase = async (
   };
   await transaction.subscription.update({
     where: { id: plans.from },
-    data: { remainingClassAllowance: 0 },
+    // Less what was read: a class that comes back meanwhile stays, and the
+    // worker passes it later.
+    data: {
+      remainingClassAllowance: {
+        decrement: input.classes - input.paidByBase.length,
+      },
+    },
   });
   const { id } = await transaction.allowanceAdjustment.create({
     data: {

@@ -12,7 +12,10 @@ type Transaction = Prisma.TransactionClient;
 export type ClassMove = {
   clientId: string;
   paymentId: string;
+  /** Who the classes that move are written under. */
   actor: AuditActor;
+  /** The worker moved them: the audit names nobody. */
+  byWorker?: true;
   now: Date;
 };
 
@@ -113,10 +116,14 @@ export const auditClassMove = (
     data: {
       actionCode: record.actionCode,
       outcome: AuditOutcome.SUCCEEDED,
-      actorKind: AuditActorKind.ACCOUNT,
-      actorAccountId: move.actor.accountId,
-      actorRole: move.actor.role,
-      impersonationId: move.actor.impersonationId,
+      ...(move.byWorker === true
+        ? { actorKind: AuditActorKind.WORKER }
+        : {
+            actorKind: AuditActorKind.ACCOUNT,
+            actorAccountId: move.actor.accountId,
+            actorRole: move.actor.role,
+            impersonationId: move.actor.impersonationId,
+          }),
       targetType: 'subscription',
       targetId: record.subscriptionId,
       correlationId: move.paymentId,

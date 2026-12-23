@@ -44,20 +44,31 @@ export const returnMovedClasses = async (
   transaction: Transaction,
   move: ClassMove,
 ): Promise<void> => {
-  const record = await transaction.auditRecord.findFirst({
+  // The one at the confirmation, then any the worker made: the first alone
+  // names Bookings.
+  const records = await transaction.auditRecord.findMany({
     where: {
       actionCode: 'subscription.classes_moved',
       targetType: 'subscription',
       correlationId: move.paymentId,
     },
+    orderBy: [{ occurredAt: 'asc' }, { id: 'asc' }],
     select: { targetId: true, metadata: true },
   });
-  if (record === null || record.targetId === null) return;
-  if (!isMoved(record.metadata)) return;
-  const moved = record.metadata;
+  for (const { targetId, metadata } of records) {
+    if (targetId === null || !isMoved(metadata)) continue;
+    await returnMove(transaction, move, { planId: targetId, moved: metadata });
+  }
+};
+
+const returnMove = async (
+  transaction: Transaction,
+  move: ClassMove,
+  { planId, moved }: { planId: string; moved: MovedClasses },
+): Promise<void> => {
   const old = await transaction.subscription.findFirst({
     // One voided too keeps nothing.
-    where: { id: record.targetId, endedByVoid: false },
+    where: { id: planId, endedByVoid: false },
     select: { id: true, state: true, startsOn: true, endsOn: true },
   });
   if (old === null) return;
