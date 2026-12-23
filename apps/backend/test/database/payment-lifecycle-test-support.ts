@@ -3,6 +3,7 @@ import { PrismaClient } from '../../src/generated/prisma/client';
 import { BookingAccessDeniedError } from '../../src/booking/commands/create-booking';
 import { PaymentRuleError } from '../../src/booking/payments/payment-errors';
 import { createPrismaPaymentCommands } from '../../src/booking/payments/prisma-payment-commands';
+import { readCurrentStudioSettings } from '../../src/booking/studio-settings/prisma-studio-settings';
 import { createPrismaAdapter } from '../../src/database/prisma-adapter';
 import { toPrismaBytes } from '../../src/database/prisma-bytes';
 import { applyDevelopmentFixtures } from '../../src/development-fixtures/apply-development-fixtures';
@@ -213,8 +214,28 @@ export const startPaymentWorld = async () => {
     return { paymentId: payment.id, client };
   };
 
+  // Settings are versioned: a new version is the only way to change them.
+  const setFounderPlaces = async (founderPlaces: number) => {
+    const author = await prisma.account.findFirstOrThrow({
+      where: { email: 'paola.mendoza@example.com', deletedAt: null },
+      select: { id: true },
+    });
+    const current = await readCurrentStudioSettings(prisma);
+    await prisma.studioSettingsVersion.create({
+      data: {
+        ...current,
+        version: current.version + 1,
+        founderPlaces,
+        openingDate: null,
+        createdByAccountId: author.id,
+      },
+    });
+  };
+
   return {
     prisma,
+    setFounderPlaces,
+    databaseUrl: context.databaseUrl,
     pool: context.pool,
     commands,
     staffPrincipal,
