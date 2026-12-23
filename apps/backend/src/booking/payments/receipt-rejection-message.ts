@@ -5,6 +5,6 @@ export const receiptRejectionMessage = (
   nextStep: string,
 ): string => {
   const written = reason.trim();
-  const sentence = /[.!?…]$/.test(written) ? written : `${written}.`;
+  const sentence = /[.!?…][)»”"]?$/.test(written) ? written : `${written}.`;
   return `Motivo: ${sentence} ${nextStep}`;
 };
