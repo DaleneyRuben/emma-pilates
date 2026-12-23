@@ -83,21 +83,46 @@ describe('renewing after the last class', () => {
     startsOn,
   });
 
+  const byDeskQr = async (buyer: Buyer, startsOn: string, at: Date) => {
+    const staff = await assistant();
+    const receipt = await world.readyReceipt(staff.accountId);
+    return world
+      .commands(at)
+      .recordFrontDeskTransfer(
+        { ...sale(buyer, startsOn), imageAssetId: receipt.id },
+        staff,
+        randomUUID(),
+      );
+  };
+
+  const expectFounderPrice = async (
+    buyer: Buyer,
+    firstId: string,
+    secondId: string,
+  ) => {
+    const [first, second] = await Promise.all(
+      [firstId, secondId].map((id) =>
+        prisma.payment.findUniqueOrThrow({ where: { id } }),
+      ),
+    );
+    expect(first.discountCentavos).toBeGreaterThan(0);
+    expect(second).toMatchObject({
+      state: 'CONFIRMED',
+      discountCentavos: first.discountCentavos,
+      amountDueCentavos: first.amountDueCentavos,
+    });
+    await expect(
+      prisma.founderMembership.findFirstOrThrow({
+        where: { clientId: buyer.clientId, deletedAt: null },
+      }),
+    ).resolves.toMatchObject({ status: 'ACTIVE' });
+  };
+
   const renewals = {
     'in the app': async (buyer: Buyer, startsOn: string, at: Date) =>
       confirm((await byTransfer(buyer, startsOn, at)).id, at),
-    'by QR at the desk': async (buyer: Buyer, startsOn: string, at: Date) => {
-      const staff = await assistant();
-      const receipt = await world.readyReceipt(staff.accountId);
-      const pending = await world
-        .commands(at)
-        .recordFrontDeskTransfer(
-          { ...sale(buyer, startsOn), imageAssetId: receipt.id },
-          staff,
-          randomUUID(),
-        );
-      return confirm(pending.id, at);
-    },
+    'by QR at the desk': async (buyer: Buyer, startsOn: string, at: Date) =>
+      confirm((await byDeskQr(buyer, startsOn, at)).id, at),
     'in cash': async (buyer: Buyer, startsOn: string, at: Date) => {
       const paid = await world
         .commands(at)
@@ -173,22 +198,7 @@ describe('renewing after the last class', () => {
         remainingClassAllowance: plan.classAllowance,
         allowanceAdjustments: [],
       });
-      const [first, second] = await Promise.all(
-        [current.paymentId!, paymentId].map((id) =>
-          prisma.payment.findUniqueOrThrow({ where: { id } }),
-        ),
-      );
-      expect(first.discountCentavos).toBeGreaterThan(0);
-      expect(second).toMatchObject({
-        state: 'CONFIRMED',
-        discountCentavos: first.discountCentavos,
-        amountDueCentavos: first.amountDueCentavos,
-      });
-      await expect(
-        prisma.founderMembership.findFirstOrThrow({
-          where: { clientId: buyer.clientId, deletedAt: null },
-        }),
-      ).resolves.toMatchObject({ status: 'ACTIVE' });
+      await expectFounderPrice(buyer, current.paymentId!, paymentId);
     },
   );
 
@@ -217,11 +227,16 @@ describe('renewing after the last class', () => {
 
   // Her money is with the studio, so nothing that happens to the old Plan
   // while the receipt waits may stop the new one.
-  it.each(Object.entries(giveBack))(
-    'confirms on the day she bought it for when the old Plan gets back %s',
-    async (_what, returnClass) => {
+  it.each(
+    Object.entries(giveBack).flatMap(([what, returnClass]) => [
+      [what, 'the app', returnClass, byTransfer] as const,
+      [what, 'the desk', returnClass, byDeskQr] as const,
+    ]),
+  )(
+    'confirms on the day she bought it for when the old Plan gets back %s (QR in %s)',
+    async (_what, _where, returnClass, send) => {
       const { buyer, current } = await spentPlan('Le devolvieron una clase');
-      const pending = await byTransfer(buyer, civil(renewalDay), morningAfter);
+      const pending = await send(buyer, civil(renewalDay), morningAfter);
       await returnClass(buyer, current.id);
 
       await confirm(pending.id, morningAfter);
@@ -234,6 +249,7 @@ describe('renewing after the last class', () => {
       await expect(
         prisma.subscription.findUniqueOrThrow({ where: { id: current.id } }),
       ).resolves.toMatchObject({ endsOn: addCivilDays(renewalDay, -1) });
+      await expectFounderPrice(buyer, current.paymentId!, pending.id);
     },
   );
 });
