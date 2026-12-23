@@ -77,17 +77,26 @@ export const addGainedDays = async (
   }
 };
 
-/** What her Evaluation's own notice says, after it was cancelled. */
-export const evaluationText = async (
+/** Whom a cancelled Evaluation concerns, and what its own notice says. */
+export const readCancelledEvaluation = async (
   transaction: Transaction,
   evaluationId: string,
-): Promise<{ clientId: string; text: string }> => {
+): Promise<{
+  clientId: string;
+  text: string;
+  nutritionistAccountId: string | undefined;
+}> => {
   const evaluation = await transaction.evaluation.findUniqueOrThrow({
     where: { id: evaluationId },
     select: {
       clientId: true,
       slotReleasedAt: true,
-      slot: { select: { startsAt: true } },
+      slot: {
+        select: {
+          startsAt: true,
+          nutritionist: { select: { account: { select: { id: true } } } },
+        },
+      },
     },
   });
   // A paid one waits for another day instead of being cancelled.
@@ -104,6 +113,7 @@ export const evaluationText = async (
   return {
     clientId: evaluation.clientId,
     text: `${notice.title}. ${notice.message}`,
+    nutritionistAccountId: evaluation.slot.nutritionist.account?.id,
   };
 };
 

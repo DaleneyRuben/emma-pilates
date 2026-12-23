@@ -2,7 +2,7 @@
 
 Status: accepted (owner, 2026-12-23).
 
-The studio closes some days: blockades, a holiday, repairs. Until now each class was cancelled by hand, each Client got a notice for each class, and nobody got the days back. «Cerrar días» does it in one step for a Branch, from today to thirty days ahead: it cancels the classes and the Evaluations, returns the Bookings, and sends one notice to each Client and one to each Trainer.
+The studio closes some days: blockades, a holiday, repairs. Until now each class was cancelled by hand, each Client got a notice for each class, and nobody got the days back. «Cerrar días» does it in one step for a Branch, from today to thirty days ahead: it cancels the classes and the Evaluations, returns the Bookings, and sends one notice to each Client, one to each Trainer and one to each Nutritionist with Evaluations inside.
 
 **Giving the days back is a choice made each time.** The web starts with it on, except for a holiday, or when another Branch stays open. When it is on, every Plan gains the closed days, whichever Branch the Client goes to: a Plan works in all of them. So do Guest Passes and Courtesy Access.
 
@@ -41,4 +41,4 @@ Adding the days to each end once, and subtracting them wherever a pause overlapp
 - A class booked with the next Plan, in another Branch or after the closure, stays booked when that Plan moves past it.
 - A pause of the next Plan keeps its dates when the closure moves that Plan.
 - A one-off class can still be created by hand on a closed day.
-- The Nutritionist gets no notice: cancelling an Evaluation from the studio never sent one.
+- The Nutritionist gets one notice with the count of the Evaluations cancelled (owner, 2026-12-23). Cancelling a single Evaluation from the studio still sends them none.

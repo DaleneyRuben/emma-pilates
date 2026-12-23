@@ -1,5 +1,6 @@
 import {
   closureMessage,
+  closureNutritionistNotice,
   closureTitle,
   closureTrainerNotice,
   type ClosureOfPerson,
@@ -40,7 +41,14 @@ describe('what a closure tells', () => {
       { guestClass: true, days: 3, guestDays: true },
       'Tu clase de invitada sigue disponible.',
     ],
-    [{ days: 3, guestDays: true }, 'Tu clase de invitada gana 3 días.'],
+    [
+      { days: 3, guestDays: true },
+      'Tienes 3 días más para usar tu clase de invitada.',
+    ],
+    [
+      { days: 1, guestDays: true },
+      'Tienes 1 día más para usar tu clase de invitada.',
+    ],
   ])('says what it means to her: %o', (person, text) => {
     expect(closureMessage(blockades, { ...nothing, ...person })).toBe(
       `Por bloqueos. ${text}`,
@@ -85,5 +93,26 @@ describe('what a closure tells', () => {
     expect(textFor(3)).toBe(
       'Tus 3 clases se cancelaron. Cerramos del lun 30 nov al mié 2 dic por bloqueos.',
     );
+  });
+
+  it('tells a Nutritionist how many of their Evaluations it cancels', () => {
+    const noticeFor = (evaluations: number) =>
+      closureNutritionistNotice(
+        {
+          id: 'closure',
+          startsOn: day('2026-11-30'),
+          endsOn: day('2026-12-02'),
+          ...blockades,
+        },
+        { accountId: 'a', evaluations },
+        new Date(),
+      );
+    expect(noticeFor(1).title).toBe('Tu evaluación se canceló');
+    expect(noticeFor(3)).toMatchObject({
+      type: 'studio_closed',
+      title: 'Tus 3 evaluaciones se cancelaron',
+      message: 'Cerramos del lun 30 nov al mié 2 dic por bloqueos.',
+      destination: { type: 'nutritionist_agenda', id: null },
+    });
   });
 });
