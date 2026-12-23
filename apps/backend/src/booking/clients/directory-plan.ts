@@ -1,6 +1,6 @@
 // The Plan a Clientas row describes (walkthrough n.º 60 and 61): the current
-// Subscription with its live extra classes, or, once a Guest Pass's class is
-// spent, the Plan she bought after it.
+// Subscription with its live extra classes, or the paid Plan yet to start when
+// nothing is in force or only a Guest Pass whose class is spent.
 export const directoryPlanSelect = {
   planNameSnapshot: true,
   remainingClassAllowance: true,
@@ -61,7 +61,9 @@ export const directoryPlan = (
   active: DirectoryPlanRow | undefined,
   next: DirectoryPlanRow | undefined,
 ): DirectoryPlan | null => {
-  if (active === undefined) return null;
+  if (active === undefined) {
+    return next === undefined ? null : describe(next, true);
+  }
   const spentGuestPass = active.guestPasses.some(
     (pass) => pass.bookingId !== null,
   );

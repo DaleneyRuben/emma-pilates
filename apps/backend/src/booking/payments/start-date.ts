@@ -14,27 +14,25 @@ export type ResolvedStartDate = {
   chosen: boolean;
 };
 
-const sameDay = (left: Date, right: Date): boolean =>
-  left.getTime() === right.getTime();
-
 // booking ADR-0005: today by default, through today plus the Studio Settings
-// limit, inclusive. Before the Opening Date, that date itself may be chosen
-// even when it sits past the limit. A null Opening Date is no presale.
+// limit, inclusive. Before the Opening Date the same window starts that day
+// (booking ADR-0018), and an earlier one, which apps before 1.7.0 still send,
+// is moved to it. A null Opening Date is no presale.
 export const resolveStartDate = (
   context: StartDateContext,
 ): ResolvedStartDate => {
-  const startsOn = context.requested ?? context.today;
-  const latest =
-    context.today.getTime() + context.startDateLimitDays * dayMilliseconds;
-  const insideWindow =
-    startsOn.getTime() >= context.today.getTime() &&
-    startsOn.getTime() <= latest;
+  const { today, requested, openingDate } = context;
   const presale =
-    context.openingDate !== null &&
-    context.openingDate.getTime() > context.today.getTime() &&
-    sameDay(startsOn, context.openingDate);
+    openingDate !== null && openingDate.getTime() > today.getTime();
+  const earliest = presale ? openingDate : today;
+  const startsOn =
+    requested === null || (presale && requested.getTime() < earliest.getTime())
+      ? earliest
+      : requested;
+  const latest =
+    earliest.getTime() + context.startDateLimitDays * dayMilliseconds;
 
-  if (!insideWindow && !presale) {
+  if (startsOn.getTime() < earliest.getTime() || startsOn.getTime() > latest) {
     throw new PaymentRuleError(
       'start_date_out_of_window',
       'Start Date is outside the allowed window',

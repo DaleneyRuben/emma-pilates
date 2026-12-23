@@ -78,6 +78,11 @@ import {
 import { TransferInstructionsController } from './transfer-qr/transfer-instructions.controller';
 import { createPrismaPaymentCommands } from './payments/prisma-payment-commands';
 import { readFounderRenewal } from './payments/prisma-founder-membership';
+import { createQrHolds } from './payments/qr-hold/qr-hold';
+import {
+  QrHoldController,
+  qrHolds,
+} from './payments/qr-hold/qr-hold.controller';
 import { priceFounderPlanList } from './payments/founder-plan-quote';
 import { readRenewalStartsOn } from './payments/prisma-start-date-allocation';
 import {
@@ -219,6 +224,7 @@ import { observationWiring } from './payments/observation/observation-wiring';
     ClientFreezesController,
     AdministratorSessionsController,
     AssistantClientsController,
+    QrHoldController,
     ...adminWebReads.controllers,
     ...accountClosure.controllers,
     ...promotionsWiring.controllers,
@@ -547,6 +553,12 @@ import { observationWiring } from './payments/observation/observation-wiring';
           payments,
           now: () => new Date(),
         }),
+    },
+    {
+      provide: qrHolds,
+      inject: [PRISMA_CLIENT],
+      useFactory: (prisma: PrismaClient) =>
+        createQrHolds(prisma, { now: () => new Date() }),
     },
     {
       provide: receiptObjectStorage,

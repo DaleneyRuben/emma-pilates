@@ -1,6 +1,7 @@
 import type { Prisma } from '../../generated/prisma/client';
 import { FounderMembershipStatus } from '../../generated/prisma/client';
 import { founderGapWouldLose } from './founder-gap';
+import { lapsedDeskHold } from './founder-reservation';
 import { priceFounderPlans } from './founder-membership';
 import {
   readFounderPrice,
@@ -54,7 +55,10 @@ const quotesFounderPrice = async (
   rules: { founderPlaces: number },
   now: Date,
 ): Promise<{ placesLeft: number | null } | null> => {
-  const { held, price } = await readFounderPrice(transaction, { clientId });
+  const { held, price } = await readFounderPrice(transaction, {
+    clientId,
+    now,
+  });
   if (price === 'list') return null;
   // A founder's renewal keeps 15 % whatever the places, so no count shows.
   const renewal = { placesLeft: null };
@@ -75,6 +79,7 @@ const quotesFounderPrice = async (
       status: {
         in: [FounderMembershipStatus.ACTIVE, FounderMembershipStatus.RESERVED],
       },
+      NOT: lapsedDeskHold(now),
     },
   });
   return placesTaken < rules.founderPlaces

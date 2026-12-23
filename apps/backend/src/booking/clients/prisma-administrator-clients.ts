@@ -35,6 +35,14 @@ const activeOn = (today: Date) =>
     endsOn: { gte: today },
   }) satisfies Prisma.SubscriptionWhereInput;
 
+// A paid Plan whose start is still ahead; a voided sale's is not coming.
+const startingAfter = (today: Date) =>
+  ({
+    state: 'ACTIVE',
+    endedByVoid: false,
+    startsOn: { gt: today },
+  }) satisfies Prisma.SubscriptionWhereInput;
+
 // A reserved place is not hers yet and a lost one is no longer.
 const liveFounderPlace = {
   is: { status: 'ACTIVE', deletedAt: null },
@@ -106,7 +114,13 @@ export const createPrismaAdministratorClients = (
             WHERE c.deleted_at IS NULL AND NOT a.store_review ${search}`,
         prisma.client.count({ where: withAccount }),
         prisma.client.count({
-          where: { ...withAccount, subscriptions: { some: activeOn(today) } },
+          where: {
+            ...withAccount,
+            OR: [
+              { subscriptions: { some: activeOn(today) } },
+              { subscriptions: { some: startingAfter(today) } },
+            ],
+          },
         }),
         prisma.client.count({
           where: { ...withAccount, founderMembership: liveFounderPlace },
@@ -160,9 +174,7 @@ export const createPrismaAdministratorClients = (
           prisma.subscription.findMany({
             where: {
               clientId: { in: pageIds },
-              state: 'ACTIVE',
-              endedByVoid: false,
-              startsOn: { gt: today },
+              ...startingAfter(today),
             },
             orderBy: [{ startsOn: 'desc' }, { id: 'desc' }],
             select: { clientId: true, ...directoryPlanSelect },

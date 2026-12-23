@@ -9,8 +9,8 @@ const saleAttempts = 20;
 
 // Shared by every sale this process writes, whichever command starts it. One
 // works while the next has its transaction open and waits for the lock, so
-// no round trip is lost between them. A turn is waited for as long as a
-// transaction may wait to start (prismaTransactionOptions).
+// no round trip is lost between them. A sale stuck for as long as a
+// transaction may wait to start (prismaTransactionOptions) is not waited for.
 const takeSaleTurn = createTurns({
   atOnce: 2,
   patienceMilliseconds: 10_000,

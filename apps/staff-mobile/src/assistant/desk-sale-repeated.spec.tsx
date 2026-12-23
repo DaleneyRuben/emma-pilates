@@ -2,7 +2,13 @@ import { cleanup, fireEvent, waitFor } from "@testing-library/react-native";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
 
 import { jsonResponse } from "../test-support";
-import { assistantRoutes, expiredOverview, openLucia } from "./assistant-fixtures";
+import {
+  assistantRoutes,
+  expiredOverview,
+  openLucia,
+  overview,
+  subscription,
+} from "./assistant-fixtures";
 import { forgetDeskSaleKeys } from "./desk-sale-keys";
 
 jest.setTimeout(20_000);
@@ -40,6 +46,10 @@ const cashResult = {
   },
   subscription: null,
 };
+const activeOverview = {
+  ...overview,
+  subscription: { status: "active", subscription: { ...subscription, id: "subscription-2" } },
+};
 const recorded = () => jsonResponse(cashResult, 201);
 const lost = (): Response => {
   throw new TypeError("Network request failed");
@@ -48,7 +58,11 @@ const lost = (): Response => {
 type Answer = () => Response;
 
 // Each send takes the next answer; the keys are the ones that travelled.
-async function openPayment(answers: { cash?: Answer[]; transfer?: Answer[] }) {
+async function openPayment(answers: {
+  cash?: Answer[];
+  transfer?: Answer[];
+  overview?: () => unknown;
+}) {
   const keys: (string | null)[] = [];
   const route = (left: Answer[]) => async (init?: RequestInit) => {
     keys.push(new Headers(init?.headers).get("idempotency-key"));
@@ -56,7 +70,8 @@ async function openPayment(answers: { cash?: Answer[]; transfer?: Answer[] }) {
   };
   const screen = await openLucia({
     ...assistantRoutes(),
-    "/api/v1/assistant/clients/client-lucia": () => jsonResponse(expiredOverview),
+    "/api/v1/assistant/clients/client-lucia": () =>
+      jsonResponse(answers.overview?.() ?? expiredOverview),
     [cashPath]: route(answers.cash ?? []),
     [transferPath]: route(answers.transfer ?? []),
   });
@@ -144,6 +159,33 @@ describe("A desk sale sent again", () => {
     await cash(2);
 
     expect(keys[1]).toBe(keys[0]);
+  });
+
+  // Review: the sale had been recorded, her file says so, and what reception
+  // charges now is her next plan. Under the old key the API would answer that
+  // it was already recorded and nobody would charge it.
+  it("gives a new sale a new key once her file shows the first one", async () => {
+    let recordedMeanwhile = false;
+    const { screen, keys, cash, choosePlan } = await openPayment({
+      cash: [
+        () => {
+          recordedMeanwhile = true;
+          return lost();
+        },
+        recorded,
+      ],
+      overview: () => (recordedMeanwhile ? activeOverview : expiredOverview),
+    });
+
+    await cash(1);
+    await screen.findByText(failed);
+    await fireEvent.press(screen.getByRole("button", { name: "Volver a Elige un plan" }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Volver a Lucía Fernández" }));
+    await screen.findByText("Activa");
+    await choosePlan();
+    await cash(2);
+
+    expect(keys[1]).not.toBe(keys[0]);
   });
 
   it("gives a new sale a new key once the first one is recorded", async () => {

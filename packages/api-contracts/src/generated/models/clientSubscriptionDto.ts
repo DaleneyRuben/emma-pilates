@@ -12,6 +12,8 @@ import type { ClientSubscriptionSummaryDto } from "./clientSubscriptionSummaryDt
 
 export interface ClientSubscriptionDto {
   status: ClientSubscriptionDtoStatus;
+  /** True when nothing is in force and `subscription` is a paid Plan that starts after today, on its startsOn. `status` is then `active` and `nextSubscription` the same Plan, which builds up to 1.7.0 draw. Absent otherwise. */
+  startsLater?: boolean;
   /** @nullable */
   subscription?: ClientSubscriptionSummaryDto | null;
   /**

@@ -1,6 +1,6 @@
 # Plans last a number of days from a Start Date the client chooses
 
-Status: accepted (2026-10-23)
+Status: accepted (2026-10-23). The presale part was replaced by [ADR-0018](./0018-start-presale-plans-on-the-opening-day.md) (2026-12-23).
 
 Plans were built in calendar months (1, 3, 6, 12) starting the day the Payment was confirmed, and a new Plan could be bought only once the current Subscription had expired. The owner's rules for Emma Pilates ([decisions](../../../docs/decisiones-emma-pilates.md), section 2) are different, and they win:
 

@@ -33,7 +33,7 @@ import { AssistantApiError, createAssistantApi } from "./assistant-api";
 import { describeClasses } from "./assistant-format";
 import type { ClientContext } from "./client-overview-screen";
 import { CloseOpenPurchase } from "./close-open-purchase";
-import { deskSaleKey, deskSaleRecorded } from "./desk-sale-keys";
+import { deskSaleKey, deskSaleRecorded, saleStanding } from "./desk-sale-keys";
 import {
   FrontDeskReceiptCard,
   StudioQrCard,
@@ -107,6 +107,8 @@ export function ConfirmCashPaymentScreen({
   // Reception closed the purchase that stopped this sale.
   const [purchaseClosed, setPurchaseClosed] = useState(false);
   const [sent, setSent] = useState<Sent | null>(null);
+  // Kept while the form is open, although a lost reply refreshes her file.
+  const [standing] = useState(() => saleStanding(queryClient, clientId));
   const today = boliviaCivilDate(new Date());
   const [startsOn, setStartsOn] = useState(today);
   // booking ADR-0013: a next Plan picks its day too, the day after by default.
@@ -167,7 +169,7 @@ export function ConfirmCashPaymentScreen({
     setFailure(null);
     try {
       const recorded = await api.recordFrontDeskTransfer(
-        deskSaleKey(clientId),
+        deskSaleKey(clientId, standing),
         clientId,
         quote.id,
         branchId,
@@ -192,7 +194,7 @@ export function ConfirmCashPaymentScreen({
     setFailure(null);
     try {
       const recorded = await api.recordCashPayment(
-        deskSaleKey(clientId),
+        deskSaleKey(clientId, standing),
         clientId,
         quote.id,
         branchId,

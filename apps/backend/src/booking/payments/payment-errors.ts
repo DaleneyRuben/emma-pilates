@@ -26,7 +26,8 @@ export type PaymentRuleCode =
   | 'freeze_outside_term'
   | 'freeze_already_decided'
   | 'freeze_next_plan_paused'
-  | 'invalid_civil_date';
+  | 'invalid_civil_date'
+  | 'price_changed';
 
 const statuses: Record<PaymentRuleCode, number> = {
   subscription_not_expired: 409,
@@ -57,6 +58,7 @@ const statuses: Record<PaymentRuleCode, number> = {
   freeze_already_decided: 409,
   freeze_next_plan_paused: 409,
   invalid_civil_date: 400,
+  price_changed: 409,
 };
 
 export class PaymentRuleError extends Error {
@@ -65,6 +67,8 @@ export class PaymentRuleError extends Error {
   constructor(
     readonly code: PaymentRuleCode,
     message: string,
+    /** Members the problem carries beside the code (RFC 9457 § 3.2). */
+    readonly extensions: Readonly<Record<string, string | number>> = {},
   ) {
     super(message);
     this.name = 'PaymentRuleError';
