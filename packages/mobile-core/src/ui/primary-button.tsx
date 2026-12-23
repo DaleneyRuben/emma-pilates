@@ -53,6 +53,8 @@ export function PrimaryButton({
       accessibilityState={{ busy, disabled: disabled || busy }}
       disabled={disabled || busy}
       onPress={onPress}
+      // Android would fade the fill and the label apart, and the label would read fainter.
+      needsOffscreenAlphaCompositing
       style={[
         styles.button,
         size === "compact" && styles.compact,
