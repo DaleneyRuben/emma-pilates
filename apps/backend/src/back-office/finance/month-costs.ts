@@ -1,4 +1,5 @@
-import { monthOf, type PayPeriod } from '../payroll/pay-period';
+import type { PayPeriod } from '../payroll/pay-period';
+import type { TrainerDay } from './month-classes';
 
 // What a month costs (owner, 2026-12-23): what is registered, plus what is
 // expected and not paid yet. The real one takes the place of the expected
@@ -34,8 +35,16 @@ export type MonthCostFacts = {
     /** The month's planned classes (`monthClasses`). */
     classes: number;
     classCentavos: number;
-    /** Who gives the published week; empty while nothing is published. */
-    week: { staffMemberId: string; classesPerWeek: number }[];
+    /** Who gives them (`trainerDays`); empty while nothing is published. */
+    days: TrainerDay[];
+    /** Everyone paid as a Trainer, scheduled or not. */
+    payees: string[];
+    /**
+     * Once the month is over, what the drafted statements still owe; null
+     * before. A period without classes has no statement, so nothing would
+     * ever take the plan's estimate for it away.
+     */
+    drafts: { staffMemberId: string; amountCentavos: number }[] | null;
   };
   consultations: {
     evaluationId: string;
@@ -43,7 +52,7 @@ export type MonthCostFacts = {
     day: Date;
     costCentavos: number;
   }[];
-  /** The Salary Payments that are a cost of the month (`costMonthOf`). */
+  /** The Salary Payments that are a cost of the month (`costInMonth`). */
   payments: {
     staffMemberId: string;
     amountCentavos: number;
@@ -53,37 +62,101 @@ export type MonthCostFacts = {
   paidPeriods: PaidPeriod[];
 };
 
-// A salary is approved once its period ended, so it is paid the next month:
-// it stays a cost of the month it covers. Without a statement only its date
-// says which month it is.
-export const costMonthOf = (payment: {
-  paidOn: Date;
-  statementMonth: Date | null;
-}): Date => payment.statementMonth ?? monthOf(payment.paidOn);
-
-/** The latest amount before the month, voided ones aside; null with none. */
-export const expectedRepeated = (
-  payments: { incurredOn: Date; amountCentavos: number; voided: boolean }[],
-  monthStart: Date,
-): number | null =>
-  payments
-    .filter((payment) => !payment.voided && payment.incurredOn < monthStart)
-    .reduce<(typeof payments)[number] | null>(
-      (latest, payment) =>
-        latest === null || payment.incurredOn >= latest.incurredOn
-          ? payment
-          : latest,
-      null,
-    )?.amountCentavos ?? null;
-
-const sum = (amounts: number[]): number =>
-  amounts.reduce((total, amount) => total + amount, 0);
-
 const daysBetween = (from: Date, until: Date): number =>
   Math.max(0, (until.getTime() - from.getTime()) / dayMilliseconds);
 
 const later = (one: Date, other: Date) => (one > other ? one : other);
 const earlier = (one: Date, other: Date) => (one < other ? one : other);
+
+// The only place that decides which month a Salary Payment is a cost of. A
+// salary is approved once its period ended, so it is paid the next month: it
+// stays a cost of the days it covers, and a week between two months is split
+// by its days. Without a statement only its date says which month it is.
+export const costInMonth = (
+  payment: { amountCentavos: number; paidOn: Date; covers: PayPeriod | null },
+  month: PayPeriod,
+): number => {
+  const { amountCentavos, paidOn, covers } = payment;
+  if (covers === null) {
+    return month.from <= paidOn && paidOn < month.until ? amountCentavos : 0;
+  }
+  const days = daysBetween(covers.from, covers.until);
+  // Rounded from the period's start, so the months add up to the payment.
+  const paidUpTo = (day: Date): number =>
+    Math.round(
+      (amountCentavos * daysBetween(covers.from, earlier(day, covers.until))) /
+        days,
+    );
+  return paidUpTo(month.until) - paidUpTo(month.from);
+};
+
+/**
+ * What a repeated expense is expected to cost a month it is not paid for: its
+ * latest amount up to then. Voiding is not unmarking, so with every payment
+ * voided the latest of those still says it. Null before the first one.
+ */
+export const expectedRepeated = (
+  payments: { month: Date; amountCentavos: number; voided: boolean }[],
+  month: Date,
+): number | null => {
+  const upTo = payments
+    .filter((payment) => payment.month <= month)
+    .sort((left, right) => right.month.getTime() - left.month.getTime());
+  const latest = upTo.find((payment) => !payment.voided) ?? upTo.at(0);
+  return latest?.amountCentavos ?? null;
+};
+
+const sum = (amounts: number[]): number =>
+  amounts.reduce((total, amount) => total + amount, 0);
+
+const addTo = (totals: Map<string, number>, id: string, amount: number) =>
+  totals.set(id, (totals.get(id) ?? 0) + amount);
+
+const expectedTrainers = (
+  { trainers, payments }: MonthCostFacts,
+  pay: {
+    periodsOf: (staffMemberId: string) => PaidPeriod[];
+    stillExpected: (staffMemberId: string, centavos: number) => number;
+  },
+): number => {
+  const owed = new Map<string, number>();
+  const owedInAll = () =>
+    sum([...owed].map(([id, centavos]) => pay.stillExpected(id, centavos)));
+  if (trainers.drafts !== null) {
+    for (const draft of trainers.drafts) {
+      addTo(owed, draft.staffMemberId, draft.amountCentavos);
+    }
+    return owedInAll();
+  }
+  const plannedCentavos = trainers.classes * trainers.classCentavos;
+  const scheduled = new Set<string>();
+  for (const { day, shares } of trainers.days) {
+    for (const { staffMemberId, share } of shares) {
+      scheduled.add(staffMemberId);
+      const isPaid = pay
+        .periodsOf(staffMemberId)
+        .some((period) => period.from <= day && day < period.until);
+      if (isPaid) continue;
+      addTo(
+        owed,
+        staffMemberId,
+        (plannedCentavos * share) / trainers.days.length,
+      );
+    }
+  }
+  // A substitute gives classes that were planned for someone else.
+  const paidToOthersCentavos = sum(
+    payments
+      .filter(
+        ({ staffMemberId }) =>
+          trainers.payees.includes(staffMemberId) &&
+          !scheduled.has(staffMemberId),
+      )
+      .map((payment) => payment.amountCentavos),
+  );
+  const expected = trainers.days.length === 0 ? plannedCentavos : owedInAll();
+  return Math.max(0, Math.round(expected - paidToOthersCentavos));
+};
 
 export const monthCosts = (facts: MonthCostFacts) => {
   const { month } = facts;
@@ -107,15 +180,18 @@ export const monthCosts = (facts: MonthCostFacts) => {
     facts.paidPeriods.filter(
       (period) => period.staffMemberId === staffMemberId,
     );
-  // The share of the month her approved statements leave to pay.
+  // The share of the month her approved statements leave to pay. An
+  // Evaluation's statement pays only that one.
   const openShare = (staffMemberId: string): number => {
     const paidDays = sum(
-      periodsOf(staffMemberId).map((period) =>
-        daysBetween(
-          later(period.from, month.from),
-          earlier(period.until, month.until),
+      periodsOf(staffMemberId)
+        .filter((period) => period.evaluationId === null)
+        .map((period) =>
+          daysBetween(
+            later(period.from, month.from),
+            earlier(period.until, month.until),
+          ),
         ),
-      ),
     );
     return Math.max(0, 1 - paidDays / daysBetween(month.from, month.until));
   };
@@ -132,30 +208,17 @@ export const monthCosts = (facts: MonthCostFacts) => {
 
   const salariesCentavos = sum(
     facts.monthlySalaries.map((salary) =>
-      periodsOf(salary.staffMemberId).length > 0
-        ? 0
-        : stillExpected(salary.staffMemberId, salary.amountCentavos),
+      stillExpected(
+        salary.staffMemberId,
+        Math.round(salary.amountCentavos * openShare(salary.staffMemberId)),
+      ),
     ),
   );
 
-  const plannedCentavos = facts.trainers.classes * facts.trainers.classCentavos;
-  const perWeek = sum(facts.trainers.week.map((row) => row.classesPerWeek));
-  const trainersCentavos =
-    perWeek === 0
-      ? plannedCentavos
-      : Math.round(
-          sum(
-            facts.trainers.week.map((row) =>
-              stillExpected(
-                row.staffMemberId,
-                (plannedCentavos *
-                  row.classesPerWeek *
-                  openShare(row.staffMemberId)) /
-                  perWeek,
-              ),
-            ),
-          ),
-        );
+  const trainersCentavos = expectedTrainers(facts, {
+    periodsOf,
+    stillExpected,
+  });
 
   const isPaid = (
     consultation: MonthCostFacts['consultations'][number],
@@ -168,10 +231,10 @@ export const monthCosts = (facts: MonthCostFacts) => {
   const owedByNutritionist = new Map<string, number>();
   for (const consultation of facts.consultations) {
     if (isPaid(consultation)) continue;
-    owedByNutritionist.set(
+    addTo(
+      owedByNutritionist,
       consultation.staffMemberId,
-      (owedByNutritionist.get(consultation.staffMemberId) ?? 0) +
-        consultation.costCentavos,
+      consultation.costCentavos,
     );
   }
   const nutritionistCentavos = sum(
