@@ -84,16 +84,7 @@ export function PlanDurationTabs({
  * Rosa empolvado tile in cacao; the badged one is flat, with its band on top
  * of a 2 pt Plomo frame (1.7.0 C08).
  */
-export function PlanOfferCard({
-  onPress,
-  plan,
-  wide = false,
-}: {
-  onPress: () => void;
-  plan: PlanDto;
-  /** 08T: two cards to a row of equal height on a tablet. */
-  wide?: boolean;
-}) {
+export function PlanOfferCard({ onPress, plan }: { onPress: () => void; plan: PlanDto }) {
   const badge = plan.badge?.trim() ? plan.badge.trim() : null;
   const terms = planCardTerms(plan);
   const tone = badge === null ? "onRose" : "ink";
@@ -134,7 +125,6 @@ export function PlanOfferCard({
       onPress={onPress}
       style={({ pressed }) => [
         badge === null ? styles.card : styles.cardBadged,
-        wide && styles.cardWide,
         pressed && styles.pressed,
       ]}
       testID={`plan-card-${plan.id}`}
@@ -181,7 +171,6 @@ const styles = StyleSheet.create({
     borderTopWidth: 2,
     borderWidth: 2,
   },
-  cardWide: { flex: 1 },
   disc: {
     alignItems: "center",
     backgroundColor: colors.secondaryTint,
