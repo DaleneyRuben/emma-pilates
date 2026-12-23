@@ -69,6 +69,7 @@ export * from "./plans/price-changed-sheet";
 export * from "./plans/start-date-chooser";
 export * from "./plans/plan-to-start";
 export * from "./plans/start-date-options";
+export * from "./plans/start-price";
 export * from "./time/session-format";
 export * from "./ui/avatar-circle";
 export * from "./ui/back-link";

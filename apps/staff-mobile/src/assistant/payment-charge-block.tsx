@@ -41,6 +41,8 @@ export function PaymentChargeBlock({
 }) {
   const fetcher = useStaffFetcher();
   const discount = quoteDiscount(quote);
+  // Past the last day that keeps her discount: the amount alone (idea 9).
+  const amountOnly = quote.discountStartsBy !== undefined && quote.listPriceCentavos === undefined;
   return (
     <View style={styles.block} testID="payment-charge-block">
       <View style={styles.who}>
@@ -72,9 +74,11 @@ export function PaymentChargeBlock({
           </Text>
         </View>
         <View style={styles.detail}>
-          <Text style={styles.detailLine} tone="onRose" variant="compacto">
-            {staffPlanPrice(quote)}
-          </Text>
+          {amountOnly ? null : (
+            <Text style={styles.detailLine} tone="onRose" variant="compacto">
+              {staffPlanPrice(quote)}
+            </Text>
+          )}
           {discount > 0 ? (
             <Text style={styles.detailLine} tone="onRose" variant="compacto">
               {`Descuento · −${formatMoney(discount)}`}

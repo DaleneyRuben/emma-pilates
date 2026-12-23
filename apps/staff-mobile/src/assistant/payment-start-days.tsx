@@ -38,17 +38,26 @@ export function usePaymentStartDays(
  * own closed card, where it fades before the border (E-P02, 344u).
  */
 export function PaymentStartDays({
+  discount,
   onSelect,
   renewalStartsOn,
   selected,
   today,
 }: {
+  /** The last day that keeps her discount, once her plan ended (idea 9). */
+  discount: { day: string; percent: number } | null;
   onSelect: (date: string) => void;
   renewalStartsOn: string | undefined;
   selected: string;
   today: string;
 }) {
   const studioRules = useStudioRules(useStaffFetcher());
+  const discountLine =
+    discount === null ? null : (
+      <Text variant="cuerpo">
+        {`Con ${discount.percent} % de descuento, hasta el ${formatListDate(discount.day)}.`}
+      </Text>
+    );
   if (renewalStartsOn !== undefined) {
     const options = nextPlanStartOptions(renewalStartsOn);
     const last = options[options.length - 1]?.date ?? renewalStartsOn;
@@ -63,6 +72,7 @@ export function PaymentStartDays({
           title="Empieza"
         />
         <Text variant="cuerpo">{`Se puede elegir hasta el ${formatListDate(last)}.`}</Text>
+        {discountLine}
       </View>
     );
   }
@@ -81,6 +91,7 @@ export function PaymentStartDays({
         selected={selected}
         title="Empieza"
       />
+      {discountLine}
       {opening === null ? null : (
         <Text variant="cuerpo">{`El estudio abre el ${formatListDate(opening)}.`}</Text>
       )}
