@@ -172,11 +172,12 @@ describe('first class list', () => {
       [
         person('Noviembre', [marked('2026-11-30', true)]),
         person('Diciembre', [marked('2026-12-01', true)]),
+        person('Diciembre dos', [marked('2026-12-01', true)]),
       ],
       new Date('2026-12-01T00:00:00.000Z'),
     );
 
-    expect(month).toEqual({ came: 1, bought: 0, withoutPlan: 1 });
-    expect(came).toHaveLength(2);
+    expect(month).toEqual({ came: 2, bought: 0, withoutPlan: 2 });
+    expect(came).toHaveLength(3);
   });
 });
