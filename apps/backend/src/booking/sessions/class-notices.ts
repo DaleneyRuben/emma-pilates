@@ -60,6 +60,12 @@ export const classCancelledNotice = (
   occurredAt: facts.occurredAt,
 });
 
+/** What cancelling costs once the Cancellation Window is open. */
+export const lateCancellationCost = (holder: BookedClassHolder): string =>
+  holder === 'guest_pass'
+    ? 'Si cancelas ahora, pierdes tu clase de invitada.'
+    : 'Si cancelas ahora, se descuenta la clase.';
+
 // Booking ADR-0016: until the Cancellation Window opens the class returns to
 // her; from then on cancelling spends it, and a guest has no other.
 const cancellationAdvice = (
@@ -69,9 +75,7 @@ const cancellationAdvice = (
   holder: BookedClassHolder,
 ): string => {
   if (isInsideCancellationWindow(startsAt, now, cancellationWindowMinutes)) {
-    return holder === 'guest_pass'
-      ? 'Si cancelas ahora, pierdes tu clase de invitada.'
-      : 'Si cancelas ahora, se descuenta la clase.';
+    return lateCancellationCost(holder);
   }
   const deadline = new Date(
     startsAt.getTime() - cancellationWindowMinutes * 60_000,
