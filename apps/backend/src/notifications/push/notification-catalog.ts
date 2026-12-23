@@ -42,6 +42,15 @@ const catalog: Record<string, PushPresentation> = {
       body: 'Tienes una clase próxima. Abre la app para ver el detalle.',
     },
   },
+  // Owner, 2026-12-23: her unfinished purchase, before it expires. Money stays
+  // off the lock screen (ADR-0025).
+  purchase_unfinished: {
+    sound: true,
+    lockScreen: {
+      title: 'Te falta un paso',
+      body: 'Abre la app para verlo.',
+    },
+  },
   evaluation_cancelled_by_studio: {
     sound: true,
     lockScreen: {

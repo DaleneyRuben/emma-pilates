@@ -14,6 +14,7 @@ import { createPrismaSessionMaterializer } from './booking/sessions/prisma-sessi
 import { createPrismaSessionStartChecks } from './booking/sessions/prisma-session-start-checks';
 import { createPrismaRetentionSweeps } from './system-identity/retention/prisma-retention-sweeps';
 import { createPurchaseIntentExpiryJob } from './booking/payments/purchase-intent-expiry-job';
+import { createPurchaseReminderJob } from './booking/payments/unfinished-purchases/purchase-reminder-job';
 import { createNotificationRecorder } from './notifications/prisma-notification-store';
 import { createPushDeliveryRuntime } from './notifications/push/push-delivery-runtime';
 import { createClassReminderJob } from './notifications/class-reminder-job';
@@ -124,6 +125,9 @@ async function bootstrap(): Promise<void> {
     // Holds, Purchase Intents and reminders reach the review side too.
     purchaseIntentExpiry: acrossStoreReviewWall(
       createPurchaseIntentExpiryJob(prisma, now, recordNotification),
+    ),
+    purchaseReminders: acrossStoreReviewWall(
+      createPurchaseReminderJob(prisma, now, recordNotification),
     ),
     sessionSchedules: {
       execute: () => sessionMaterializer.materializeSessions(),

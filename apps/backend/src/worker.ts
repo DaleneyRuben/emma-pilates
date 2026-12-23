@@ -101,6 +101,9 @@ type WorkerDependencies = {
   classReminders: {
     execute(): Promise<{ sent: number }>;
   };
+  purchaseReminders: {
+    execute(): Promise<{ sent: number }>;
+  };
   minimumBookingsChecks: {
     execute(): Promise<{ checked: number; cancelled: number }>;
   };
@@ -215,6 +218,11 @@ export const startWorker = async (
           {
             job: 'purchase_intent_expiry',
             execute: () => dependencies.purchaseIntentExpiry.execute(),
+          },
+          // Booking ADR-0020: «Te falta un paso», before it expires.
+          {
+            job: 'purchase_reminders',
+            execute: () => dependencies.purchaseReminders.execute(),
           },
         ],
       },
