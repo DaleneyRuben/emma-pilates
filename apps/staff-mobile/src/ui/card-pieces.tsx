@@ -151,7 +151,8 @@ export function FooterPanel({
  * A screen's actions (action block §6): the 52 pt primary, then at most one
  * secondary (an outline button or one link) 12 below, 24 under the content.
  * `pinned` is D04's «pie de acción»: a rosa 50 panel with a rubor rule on top,
- * pinned at the foot for a task whose actions must stay in reach.
+ * pinned at the foot for a task whose actions must stay in reach. It goes
+ * through the `Screen`'s 16 pt of padding and its bottom safe area to the edges.
  */
 export function ActionBlock({
   children,
@@ -171,7 +172,13 @@ export function ActionBlock({
       </View>
     );
   return (
-    <View style={[styles.pinned, { paddingBottom: Math.max(spacing.lg, bottom) }]} testID={testID}>
+    <View
+      style={[
+        styles.pinned,
+        { marginBottom: -(spacing.lg + bottom), paddingBottom: Math.max(spacing.lg, bottom) },
+      ]}
+      testID={testID}
+    >
       {children}
     </View>
   );
@@ -235,6 +242,7 @@ const styles = StyleSheet.create({
     borderTopColor: colors.hairline,
     borderTopWidth: 1,
     gap: spacing.sm,
+    marginHorizontal: -spacing.lg,
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.md,
   },
