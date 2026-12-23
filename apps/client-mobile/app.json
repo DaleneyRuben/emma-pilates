@@ -127,6 +127,7 @@
       ],
       "@pilates/mobile-core/launch-tap-plugin",
       "@pilates/mobile-core/optional-features-plugin",
+      "@pilates/mobile-core/text-width-plugin",
       "@sentry/react-native/expo"
     ],
     "extra": {
