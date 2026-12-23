@@ -51,7 +51,7 @@ export const createQrHolds = (
       requireDeskRole(principal);
       return inSaleTransaction(async (transaction) => {
         const now = dependencies.now();
-        const { priced, amountDueCentavos, heldFounder } =
+        const { priced, amountDueCentavos, heldFounder, keptPlaceUntil } =
           await quoteDeskTransfer(transaction, { ...command, now });
         if (priced.numberToReserve !== null) {
           await transaction.founderMembership.create({
@@ -70,7 +70,10 @@ export const createQrHolds = (
           heldFounder?.status === FounderMembershipStatus.RESERVED;
         return {
           amountDueCentavos,
-          heldUntil: ownHold ? heldUntil(heldFounder.since) : null,
+          // A place kept from a purchase she closed ends with it (ADR-0020).
+          heldUntil: ownHold
+            ? (keptPlaceUntil ?? heldUntil(heldFounder.since))
+            : null,
         };
       });
     },

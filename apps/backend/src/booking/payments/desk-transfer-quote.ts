@@ -103,5 +103,6 @@ export const quoteDeskTransfer = async (
     amountDueCentavos,
     subscriptionIdToExpire,
     heldFounder: buyer.heldFounder,
+    keptPlaceUntil: buyer.keptPlaceUntil,
   };
 };

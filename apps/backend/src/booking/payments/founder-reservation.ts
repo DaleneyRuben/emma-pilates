@@ -18,15 +18,20 @@ export const deskHold = {
   paymentId: null,
 } satisfies Prisma.FounderMembershipWhereInput;
 
-// She closed her own purchase to choose another Plan, so its place waits for
-// her until that purchase's deadline (booking ADR-0020). No other reserved
-// place names an expired purchase: every other ending releases it.
-const lapsedKeptPlace = (now: Date): Prisma.FounderMembershipWhereInput => ({
+// The place of a purchase never sent ends with that purchase's deadline: also
+// when she closed it to choose another Plan (booking ADR-0020), and before the
+// job that expires it runs.
+const lapsedPurchasePlace = (
+  now: Date,
+): Prisma.FounderMembershipWhereInput => ({
   status: FounderMembershipStatus.RESERVED,
   deletedAt: null,
   paymentId: null,
   purchaseIntent: {
-    is: { state: PurchaseIntentState.EXPIRED, expiresAt: { lte: now } },
+    is: {
+      state: { not: PurchaseIntentState.SUBMITTED },
+      expiresAt: { lte: now },
+    },
   },
 });
 
@@ -37,7 +42,7 @@ export const lapsedHold = (now: Date): Prisma.FounderMembershipWhereInput => ({
       ...deskHold,
       since: { lte: new Date(now.getTime() - deskHoldMilliseconds) },
     },
-    lapsedKeptPlace(now),
+    lapsedPurchasePlace(now),
   ],
 });
 

@@ -48,8 +48,7 @@ const newcomer: Buyer = {
 // Locks the Client's row before any money moves and reads, in the same round
 // trip, everything that decides whether she may buy. A first purchase learns
 // here that she has no Plan, and asks nothing else about it. The places held
-// for too long, by a QR at the desk or by a purchase she closed to choose
-// another Plan, are freed on the way: `released` runs whole
+// for too long, by a QR at the desk or by a purchase past its deadline, are freed on the way: `released` runs whole
 // although nothing reads it but the join, which still sees them as they were.
 export const lockBuyer = async (
   transaction: Transaction,
@@ -66,7 +65,7 @@ export const lockBuyer = async (
          AND ((purchase_intent_id IS NULL AND since <= ${lapsed})
            OR purchase_intent_id IN (
              SELECT id FROM booking.purchase_intents
-              WHERE state = 'expired' AND expires_at <= ${input.now}))
+              WHERE state <> 'submitted' AND expires_at <= ${input.now}))
       RETURNING id)
     SELECT (SELECT id FROM booking.subscriptions
              WHERE client_id = client.id AND state = 'active'
