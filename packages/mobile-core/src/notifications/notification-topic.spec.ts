@@ -1,5 +1,30 @@
 import { notificationTopicIcon } from "./notification-topic";
 
+// The package's TypeScript setup has no Node types, so the spec types the one
+// file-system call it needs; Jest runs on Node and provides both.
+declare const __dirname: string;
+const { readFileSync } = jest.requireActual<{
+  readFileSync(path: string, encoding: "utf8"): string;
+}>("fs");
+
+// Notices whose approved icon is their category's. A new type goes here only
+// when its drawing shows that icon; any other gets its own in the map.
+const drawnByCategory = [
+  "attendance_reminder",
+  "attendance_review",
+  "day_off_approved",
+  "day_off_rejected",
+  "day_off_requested",
+  "equipment_issue_reported",
+  "presale_started",
+  "salaries_due",
+  "salary_attendance_missing",
+  "salary_held",
+  "salary_paid",
+  "salary_ready",
+  "sale_mistake_reported",
+];
+
 describe("notificationTopicIcon", () => {
   it.each([
     ["payment_confirmed", "subscription_payment", "money"],
@@ -26,6 +51,10 @@ describe("notificationTopicIcon", () => {
     ["evaluation_reminder_day", "reminder", "leaf"],
     ["lifecycle_week_1", "reminder", "message"],
     ["google_review", "reminder", "star"],
+    ["booking_opened", "announcement", "calendar"],
+    ["purchase_unfinished", "reminder", "upload"],
+    ["founder_discount_ending", "reminder", "tag"],
+    ["lifecycle_day_2", "reminder", "message"],
     // Owner, 2026-11-28: the payout QR's only notice.
     ["payout_qr_problem", "reminder", "receipt"],
   ] as const)("draws %s with its topic icon", (type, category, icon) => {
@@ -39,5 +68,22 @@ describe("notificationTopicIcon", () => {
     ["announcement", "message"],
   ] as const)("falls back to the %s category's icon for an unknown type", (category, icon) => {
     expect(notificationTopicIcon({ category, type: "something_new" })).toBe(icon);
+  });
+
+  // «Ya puedes reservar tu primera clase» drew the bubble of an announcement:
+  // the server's catalogue is the list of every notice it can send.
+  it("has an icon of its own for every notice the server sends, or an approved category", () => {
+    const catalogue = readFileSync(
+      `${__dirname}/../../../../apps/backend/src/notifications/push/notification-catalog.ts`,
+      "utf8",
+    );
+    const types = [...catalogue.matchAll(/^ {2}([a-z_0-9]+): \{/gm)].map(([, type]) => type);
+    expect(types).toContain("booking_opened");
+
+    // With no category to fall back on, only an icon of its own is not the bell.
+    const without = types.filter(
+      (type) => notificationTopicIcon({ category: "none", type } as never) === "bell",
+    );
+    expect(without.sort()).toEqual(drawnByCategory);
   });
 });

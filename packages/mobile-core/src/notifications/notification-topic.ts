@@ -23,6 +23,8 @@ const byType: Readonly<Record<string, GlyphName>> = {
   founder_discount_ending: "tag",
   founder_membership_lost: "tag",
   founder_membership_recovered: "tag",
+  // Booking ADR-0022: «Ya puedes reservar tu primera clase».
+  booking_opened: "calendar",
   session_cancelled: "calendarX",
   session_rescheduled_by_studio: "calendar",
   session_assigned: "calendar",
