@@ -289,6 +289,9 @@ export class AssistantClientsController {
         ...(plan.listPriceCentavos === undefined
           ? {}
           : { listPriceCentavos: plan.listPriceCentavos }),
+        ...(plan.discountStartsBy === undefined
+          ? {}
+          : { discountStartsBy: plan.discountStartsBy }),
         creditAppliedCentavos: plan.creditAppliedCentavos,
         amountDueCentavos: plan.amountDueCentavos,
       })),

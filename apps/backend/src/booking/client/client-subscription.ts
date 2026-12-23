@@ -152,7 +152,7 @@ type LoadClientSubscriptionDependencies = {
     clientId: string,
     after: Date,
   ): Promise<ClientSubscriptionSummary | null>;
-  readFounderRenewal?(clientId: string): Promise<{ gapDays: number } | null>;
+  readFounderRenewalDeadline?(clientId: string): Promise<string | null>;
   readFreeze?(subscriptionId: string): Promise<ClientFreezeSummary | null>;
   readPlanDurationDays?(subscriptionId: string): Promise<number | null>;
   readRenewalStartsOn?(clientId: string): Promise<string | null>;
@@ -188,7 +188,7 @@ type SubscriptionLookup = {
     clientId: string,
     after: Date,
   ): Promise<ClientSubscriptionSummary | null>;
-  readFounderRenewal?(clientId: string): Promise<{ gapDays: number } | null>;
+  readFounderRenewalDeadline?(clientId: string): Promise<string | null>;
   readFreeze?(subscriptionId: string): Promise<ClientFreezeSummary | null>;
   readPlanDurationDays?(subscriptionId: string): Promise<number | null>;
   readRenewalStartsOn?(clientId: string): Promise<string | null>;
@@ -205,18 +205,6 @@ type SubscriptionLookup = {
     clientId: string,
     today: Date,
   ): Promise<PreviousPlan | null>;
-};
-
-const renewalDeadline = async (
-  clientId: string,
-  realEnd: Date,
-  dependencies: SubscriptionLookup,
-): Promise<string | null> => {
-  const founder = await dependencies.readFounderRenewal?.(clientId);
-  if (founder == null) return null;
-  return new Date(realEnd.getTime() + (founder.gapDays + 1) * dayMilliseconds)
-    .toISOString()
-    .slice(0, 10);
 };
 
 const addDays = (day: string, days: number): string =>
@@ -313,11 +301,8 @@ export const describeSubscription = async (
       status: daysLeft <= renewalReminderDays ? 'expiring_soon' : 'active',
       subscription: active,
       nextSubscription: next,
-      founderRenewalDeadline: await renewalDeadline(
-        clientId,
-        active.endsOn,
-        dependencies,
-      ),
+      founderRenewalDeadline:
+        (await dependencies.readFounderRenewalDeadline?.(clientId)) ?? null,
       freeze: withNextPlanStart(
         freeze,
         queued?.followsFreeze === true ? queued.startsOn : null,
@@ -371,7 +356,8 @@ export const describeSubscription = async (
         status: 'expired',
         subscription: latest,
         nextSubscription: null,
-        founderRenewalDeadline: null,
+        founderRenewalDeadline:
+          (await dependencies.readFounderRenewalDeadline?.(clientId)) ?? null,
         freeze: null,
         canRequestFreeze: false,
         ...(voidedOn === null ? {} : { voidedOn }),

@@ -197,7 +197,7 @@ export class ClientSubscriptionDto {
     format: 'date',
     nullable: true,
     description:
-      'A founder renews before this date. Absent when she is not a founder or has no current Subscription.',
+      'The last day her next Plan may start and keep her discount, also after her Plan ended. Absent when she has no discount to keep.',
   })
   founderRenewalDeadline?: string | null;
 
@@ -325,6 +325,13 @@ export class PlanDto {
       'Launch-price places left, present only on a discounted Plan when 10 or fewer remain (BKM-019). Absent otherwise.',
   })
   launchPlacesLeft?: number;
+
+  @ApiPropertyOptional({
+    format: 'date',
+    description:
+      'priceCentavos holds for a start up to this day; a later one pays listPriceCentavos. Absent when every day she may choose keeps the discount.',
+  })
+  discountStartsBy?: string;
 }
 
 export class BranchDto {

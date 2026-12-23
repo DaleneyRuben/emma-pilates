@@ -18,6 +18,7 @@ import { decideFounderGap } from '../payments/founder-membership';
 import { readFounderRules } from '../payments/prisma-founder-membership';
 import type { PlanDates } from './apply-health-pause-plans';
 import { saleStartForGap } from './load-health-pause';
+import { discountRecoveredNotice } from '../payments/founder-notices';
 import type { HealthPauseDates } from './plan-health-pause';
 import type { Actor } from './settle-health-pause';
 import { civilDaysBetween } from './stored-health-pause';
@@ -208,8 +209,7 @@ export const recoverFounderPlace = async (
       category: 'subscription_payment',
       type: 'founder_membership_recovered',
       businessEventKey: `founder-membership-recovered:${lost.id}:${input.correlationId}`,
-      title: 'Membresía fundadora',
-      message: 'Tu membresía fundadora sigue activa.',
+      ...discountRecoveredNotice(await readFounderRules(transaction)),
       destination: { type: 'subscription', id: null },
       occurredAt: now,
     });

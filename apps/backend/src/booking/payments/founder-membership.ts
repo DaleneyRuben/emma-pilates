@@ -6,11 +6,6 @@ import { nextPlanStartWindowDays } from './early-renewal';
 const dayMilliseconds = 24 * 60 * 60 * 1_000;
 const singleClassAllowance = 1;
 
-// Uncovered days are the days after the real end and before the next start.
-// A gap of exactly the allowed days keeps the membership (FIX-001).
-export const uncoveredDays = (realEnd: Date, next: Date): number =>
-  (next.getTime() - realEnd.getTime()) / dayMilliseconds - 1;
-
 export type FounderRules = {
   founderPlaces: number;
   founderDiscountPercent: number;
@@ -79,6 +74,16 @@ export const decideFounderPlace = (input: {
   return { assign: true, number: input.nextNumber };
 };
 
+// The last day her next Plan may start and keep the place. The days after the
+// real end and before that start are uncovered, and a gap of exactly the
+// allowed days keeps it (FIX-001). The loss, its notice, the prices and Mi
+// plan all read this one date.
+export const founderRenewalDeadline = (
+  realEnd: Date,
+  rules: Pick<FounderRules, 'founderGapDays'>,
+): Date =>
+  new Date(realEnd.getTime() + (rules.founderGapDays + 1) * dayMilliseconds);
+
 // booking ADR-0013: a next Plan sold on or before the real end that starts
 // inside the next Plan window keeps the place, however long the wait.
 const boughtInAdvance = (
@@ -109,8 +114,7 @@ export const decideFounderGap = (input: {
     return { lose: false };
   }
   const coveredUntil = input.nextStart === null ? input.today : input.nextStart;
-  return uncoveredDays(input.latestRealEnd, coveredUntil) >
-    input.rules.founderGapDays
+  return coveredUntil > founderRenewalDeadline(input.latestRealEnd, input.rules)
     ? { lose: true, reason: 'gap' }
     : { lose: false };
 };
@@ -140,9 +144,3 @@ export const priceFounderPlans = <
       listPriceCentavos: plan.priceCentavos,
     };
   });
-
-export const founderRenewalDeadline = (
-  realEnd: Date,
-  rules: Pick<FounderRules, 'founderGapDays'>,
-): Date =>
-  new Date(realEnd.getTime() + (rules.founderGapDays + 1) * dayMilliseconds);

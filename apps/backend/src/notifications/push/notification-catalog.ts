@@ -134,6 +134,8 @@ const catalog: Record<string, PushPresentation> = {
   guest_pass_reward: { sound: false, lockScreen: 'entry' },
   // Idea 5 (owner, 2026-12-23): it names neither the class nor its time.
   lifecycle_day_2: { sound: false, lockScreen: 'entry' },
+  // Idea 9 (owner, 2026-12-23): a date and a discount, never an amount.
+  founder_discount_ending: { sound: false, lockScreen: 'entry' },
   subscription_expiring: { sound: false, lockScreen: 'entry' },
   // Owner, 2026-11-28: the Administrator's reason, never an account or an amount.
   payout_qr_problem: { sound: false, lockScreen: 'entry' },

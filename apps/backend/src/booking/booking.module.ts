@@ -78,7 +78,7 @@ import {
 } from './payments/payments.controller';
 import { TransferInstructionsController } from './transfer-qr/transfer-instructions.controller';
 import { createPrismaPaymentCommands } from './payments/prisma-payment-commands';
-import { readFounderRenewal } from './payments/prisma-founder-membership';
+import { readFounderRenewalDeadline } from './payments/founder-gap';
 import { createQrHolds } from './payments/qr-hold/qr-hold';
 import {
   QrHoldController,
@@ -473,8 +473,12 @@ import { observationWiring } from './payments/observation/observation-wiring';
               repository
                 .findFutureSubscription(clientId, after)
                 .then((found) => (found === null ? null : toSummary(found))),
-            readFounderRenewal: (clientId) =>
-              readFounderRenewal(prisma, clientId),
+            readFounderRenewalDeadline: (clientId) =>
+              readFounderRenewalDeadline(
+                prisma,
+                clientId,
+                boliviaDate(new Date()),
+              ),
             readRenewalStartsOn: (clientId) =>
               readRenewalStartsOn(prisma, clientId, new Date()),
             ...clientSubscriptionFreezeReads(prisma),

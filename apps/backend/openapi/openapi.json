@@ -15381,7 +15381,7 @@
             "type": "string",
             "format": "date",
             "nullable": true,
-            "description": "A founder renews before this date. Absent when she is not a founder or has no current Subscription."
+            "description": "The last day her next Plan may start and keep her discount, also after her Plan ended. Absent when she has no discount to keep."
           },
           "freeze": {
             "nullable": true,
@@ -15507,6 +15507,11 @@
             "minimum": 1,
             "maximum": 10,
             "description": "Launch-price places left, present only on a discounted Plan when 10 or fewer remain (BKM-019). Absent otherwise."
+          },
+          "discountStartsBy": {
+            "type": "string",
+            "format": "date",
+            "description": "priceCentavos holds for a start up to this day; a later one pays listPriceCentavos. Absent when every day she may choose keeps the discount."
           }
         },
         "required": [
@@ -19136,6 +19141,11 @@
             "minimum": 1,
             "maximum": 10,
             "description": "Launch-price places left, present only on a discounted Plan when 10 or fewer remain (BKM-019). Absent otherwise."
+          },
+          "discountStartsBy": {
+            "type": "string",
+            "format": "date",
+            "description": "priceCentavos holds for a start up to this day; a later one pays listPriceCentavos. Absent when every day she may choose keeps the discount."
           },
           "creditAppliedCentavos": {
             "type": "number",
