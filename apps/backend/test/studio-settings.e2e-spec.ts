@@ -89,6 +89,7 @@ describe('studio settings (e2e)', () => {
       startDateLimitDays: 14,
       bookingWindowDays: 7,
       openingDate: null,
+      bookingOpen: true,
     });
 
     const moduleFixture: TestingModule = await Test.createTestingModule({
@@ -121,6 +122,7 @@ describe('studio settings (e2e)', () => {
         startDateLimitDays: 14,
         bookingWindowDays: 7,
         openingDate: null,
+        bookingOpen: true,
       });
     expect(resolvePrincipal).not.toHaveBeenCalled();
   });
