@@ -41,6 +41,7 @@ import {
   expireSubscription,
   loadActiveSubscription,
   notifyPaymentConfirmed,
+  retireVoidedSubscriptions,
 } from './subscription-allocation';
 import { collectOwedCampaignClasses } from './owed-campaign-classes';
 
@@ -218,6 +219,7 @@ export const createPrismaCourtesyAccess = (
         paymentId: payment.id,
       });
     }
+    await retireVoidedSubscriptions(transaction, command.clientId, now);
     const subscription = await transaction.subscription.create({
       data: {
         clientId: command.clientId,

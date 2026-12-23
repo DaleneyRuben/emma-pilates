@@ -82,6 +82,7 @@ const saleBlockOf = async (
       where: {
         clientId,
         state: SubscriptionState.ACTIVE,
+        endedByVoid: false,
         startsOn: { gt: today },
       },
       select: { id: true },

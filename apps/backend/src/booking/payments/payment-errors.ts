@@ -71,3 +71,23 @@ export class PaymentRuleError extends Error {
     this.status = statuses[code];
   }
 }
+
+/** A review tells a next plan already queued as a conflict of its own. */
+export const conflictIfQueued = async <Result>(
+  work: Promise<Result>,
+): Promise<Result> => {
+  try {
+    return await work;
+  } catch (error) {
+    if (
+      error instanceof PaymentRuleError &&
+      error.code === 'future_subscription_exists'
+    ) {
+      throw new PaymentRuleError(
+        'payment_confirmation_conflict',
+        'The Client already has a future Subscription',
+      );
+    }
+    throw error;
+  }
+};

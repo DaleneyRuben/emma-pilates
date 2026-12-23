@@ -69,6 +69,17 @@ describe('evaluatePurchaseEligibility', () => {
     ).toBe('payment_pending_exists');
   });
 
+  it('refuses while a future plan is queued, with or without a current one', () => {
+    expect(
+      codeOf(() =>
+        evaluatePurchaseEligibility({
+          ...baseline,
+          futureSubscriptionId: 'subscription-2',
+        }),
+      ),
+    ).toBe('future_subscription_exists');
+  });
+
   it('allows a renewal while the active subscription is still effective', () => {
     const effective = {
       id: 'subscription-1',

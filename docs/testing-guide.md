@@ -15453,3 +15453,16 @@ E. **A health pause over it.** Grant one that removes the normal pause and has f
 F. **Voiding the paused plan's sale.** Before the pause starts, the pause is taken off and the next plan returns to its original date. While it runs, the pause ends yesterday and the next plan starts later only by the days already paused.
 
 Specs: `freeze-moves.integration-spec.ts`, `freeze-moves-health-pause.integration-spec.ts`, `founder-pauses.integration-spec.ts`, `freeze-void.integration-spec.ts`, `freeze-approval.integration-spec.ts`.
+
+## Test 257: buying again after a voided plan (booking ADR-0012)
+
+Use a Client whose plan is running, and sell her a next plan. As the Administrator, void that next sale before it starts.
+
+A. **Nothing is queued.** Inicio, Mi plan, the Client's file and Clientas show no next plan. Within 3 days of her plan's end she gets the renewal reminder.
+B. **At reception.** Sell her another next plan in cash, and with another Client by transfer: both go through, from the day after her plan ends up to 28 days after.
+C. **In the app.** Buy a plan by transfer: it starts the day after her plan ends, and the Administrator can confirm it.
+D. **A real next plan still blocks.** With one of those sold, another purchase answers «future_subscription_exists».
+E. **A running plan voided.** She can buy one that starts today, or up to the start limit of Ajustes. If a next plan was in review, confirming it keeps the day she bought it for. If a next plan was already confirmed, another purchase is still refused.
+F. **A first plan voided before it starts.** She can buy again, and no first-90-days message or contact alert comes from the voided one.
+
+Specs: `buy-after-void.integration-spec.ts`.

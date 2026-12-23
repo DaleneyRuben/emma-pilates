@@ -40,6 +40,7 @@ export const loadFutureSubscriptionId = async (
     where: {
       clientId,
       state: SubscriptionState.ACTIVE,
+      endedByVoid: false,
       startsOn: { gt: today },
     },
     select: { id: true },
@@ -55,12 +56,17 @@ export const allocateStartDate = (input: {
   rules: StartDateRules;
   active: ActiveSubscriptionFacts | null;
   futureSubscriptionId: string | null;
+  /** A sale under review: its Start Date was judged when it was sold. */
+  sold?: boolean;
 }): {
   startsOn: Date;
   subscriptionIdToEndEarly: string | null;
   endsOn?: Date;
 } => {
   if (input.active === null) {
+    if (input.sold === true && input.requested !== null) {
+      return { startsOn: input.requested, subscriptionIdToEndEarly: null };
+    }
     return {
       startsOn: resolveStartDate({
         today: input.today,
