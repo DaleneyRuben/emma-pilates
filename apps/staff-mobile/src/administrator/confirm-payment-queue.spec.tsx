@@ -195,6 +195,13 @@ describe("Confirmar pago, one payment after another", () => {
     ).toBeOnTheScreen();
     expect(confirmed).toHaveBeenCalledWith("payment-1");
     expect(screen.getByText("Confirmaste el pago de Carla")).toBeOnTheScreen();
+    // E-D39: under the header, never over «Rechazar» at the foot.
+    expect(screen.getByTestId("review-decided-notice")).toHaveStyle({
+      bottom: 0,
+      left: 0,
+      position: "relative",
+      right: 0,
+    });
     expect(screen.getByText("2 de 2 por confirmar")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Volver a Pagos" })).toBeOnTheScreen();
     await waitFor(() => {
