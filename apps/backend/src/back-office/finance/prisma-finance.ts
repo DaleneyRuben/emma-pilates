@@ -152,7 +152,12 @@ export const createPrismaFinance = (
         registeredSalariesCentavos: costs.registered.salariesCentavos,
         taxCentavos: goalCentavos - costs.totalCentavos,
         lines: costs.lines,
-        unpaidClasses: costs.unpaidClasses,
+        unpaidClasses: costs.unpaidClasses.count,
+        unpaidClassesEstimated: costs.unpaidClasses.estimated,
+        unpaidClassesMonth: costs.unpaidClasses.month,
+        unpaidSalaryMonths: costs.unpaidSalaryMonths,
+        salaryMonths: costs.salaryMonths,
+        payStartsNextMonth: costs.payStartsNextMonth,
         unpaidConsultations: costs.unpaidConsultations,
       },
       // Without any cost of the studio's own there is no goal yet.

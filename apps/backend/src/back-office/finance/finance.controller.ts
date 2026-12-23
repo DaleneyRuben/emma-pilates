@@ -68,6 +68,15 @@ export class AdministratorFinanceController extends BackOfficeController {
     return {
       ...result,
       month: civilMonth(result.month),
+      costs: {
+        ...result.costs,
+        unpaidClassesMonth:
+          result.costs.unpaidClassesMonth === null
+            ? null
+            : civilMonth(result.costs.unpaidClassesMonth),
+        salaryMonths: result.costs.salaryMonths.map(civilMonth),
+        unpaidSalaryMonths: result.costs.unpaidSalaryMonths.map(civilMonth),
+      },
       contingencyPercent,
     };
   }

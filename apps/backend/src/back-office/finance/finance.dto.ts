@@ -39,7 +39,7 @@ export class MonthCostsDto {
   registeredCentavos!: number;
   @ApiProperty({
     description:
-      'Repeated expenses, salaries, Trainers and consultations not paid yet, BOB centavos',
+      'Repeated expenses not paid yet, and the staff’s pay that can be paid in this month or is late, BOB centavos',
   })
   expectedCentavos!: number;
   @ApiPropertyOptional({ description: 'BOB centavos' })
@@ -53,9 +53,43 @@ export class MonthCostsDto {
   @ApiPropertyOptional({ type: MonthCostLineDto, isArray: true })
   lines?: MonthCostLineDto[];
   @ApiPropertyOptional({
-    description: 'About how many classes the Trainers are still to be paid',
+    description: 'How many classes the Trainers are still to be paid',
   })
   unpaidClasses?: number;
+  @ApiPropertyOptional({
+    description:
+      'Some of those classes are still to be given, so the count may change',
+  })
+  unpaidClassesEstimated?: boolean;
+  @ApiPropertyOptional({
+    type: String,
+    format: 'date',
+    nullable: true,
+    description:
+      'First day of the month those classes were given in; null when they are of several or not over',
+  })
+  unpaidClassesMonth?: string | null;
+  @ApiPropertyOptional({
+    type: String,
+    format: 'date',
+    isArray: true,
+    description:
+      'First day of each month whose monthly salaries are still to pay in this one',
+  })
+  unpaidSalaryMonths?: string[];
+  @ApiPropertyOptional({
+    type: String,
+    format: 'date',
+    isArray: true,
+    description:
+      'The same, with the ones already paid in this month; empty when a payment made by hand does not say its month',
+  })
+  salaryMonths?: string[];
+  @ApiPropertyOptional({
+    description:
+      'The opening month: the pay it earns is all paid from the next month on',
+  })
+  payStartsNextMonth?: boolean;
   @ApiPropertyOptional({
     description: 'Consultations the Nutritionist is still to be paid',
   })

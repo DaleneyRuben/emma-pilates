@@ -1,7 +1,10 @@
 // «Costos de noviembre» and «Cómo se calcula» (owner, 2026-12-23): each cost
 // of the month, what is paid beside what is left to pay. Money is centavos.
 
-export type CostLineKind = 'expense' | 'salaries' | 'trainers' | 'nutritionist';
+import type { StaffDueKind } from './month-costs';
+import { dueKindOf } from './staff-dues';
+
+export type CostLineKind = 'expense' | StaffDueKind;
 export type CostLine = {
   kind: CostLineKind;
   /** The Expense Category; null for what the staff is paid. */
@@ -10,11 +13,6 @@ export type CostLine = {
   pendingCentavos: number;
 };
 type Amount = { categoryName: string; amountCentavos: number };
-
-const kindOf = (role: string): CostLineKind => {
-  if (role === 'TRAINER') return 'trainers';
-  return role === 'NUTRITIONIST' ? 'nutritionist' : 'salaries';
-};
 
 export const costLines = (month: {
   expenses: Amount[];
@@ -51,7 +49,7 @@ export const costLines = (month: {
     kind,
     name: null,
     paidCentavos: month.payments
-      .filter((payment) => kindOf(payment.role) === kind)
+      .filter((payment) => dueKindOf(payment.role) === kind)
       .reduce((total, payment) => total + payment.amountCentavos, 0),
     pendingCentavos,
   });

@@ -1,247 +1,174 @@
-import type { PayPeriod } from '../payroll/pay-period';
-import type { TrainerDay } from './month-classes';
+import { monthOf, monthPeriod, type PayPeriod } from '../payroll/pay-period';
 
 // What a month costs (owner, 2026-12-23): what is registered, plus what is
 // expected and not paid yet. The real one takes the place of the expected
-// one, never both. Money is centavos; dates are Bolivia civil dates at UTC
-// midnight (ADR-0057).
+// one, never both. An expense counts in its month (`expensesOfMonth`); the
+// pay of the staff counts in the month it is PAID, so it is expected in the
+// month it can first be paid. Money is centavos; dates are Bolivia civil
+// dates at UTC midnight (ADR-0057).
 
-const dayMilliseconds = 86_400_000;
+export type StaffDueKind = 'salaries' | 'trainers' | 'nutritionist';
 
-export type PaidPeriod = {
+/** Pay someone is owed for a period (staff-dues.ts). */
+export type StaffDue = {
   staffMemberId: string;
-  from: Date;
-  until: Date;
-  /** A Nutritionist's statement for one Evaluation. */
-  evaluationId: string | null;
+  kind: StaffDueKind;
+  /** The period's first day. */
+  begins: Date;
+  /** The first day it can be paid. */
+  dueOn: Date;
+  amountCentavos: number;
+  /** A Trainer's classes in it. */
+  classes: number;
+  /** The period is not over, so its classes are the published ones. */
+  estimated: boolean;
+};
+
+export type StaffPayment = {
+  staffMemberId: string;
+  paidOn: Date;
+  amountCentavos: number;
+  /** Made by hand: no statement says which pay it is. */
+  loose: boolean;
 };
 
 export type MonthCostFacts = {
   month: PayPeriod;
+  today: Date;
   /** Not voided (`expensesOfMonth`). */
   expenses: { amountCentavos: number }[];
   /** The repeated ones the month does not have yet (`pendingRepeated`). */
   repeated: { amountCentavos: number }[];
-  /** The Assistants' and Coordinators' amounts in force. */
-  monthlySalaries: { staffMemberId: string; amountCentavos: number }[];
-  trainers: {
-    /** The month's planned classes (`monthClasses`). */
-    classes: number;
-    classCentavos: number;
-    /** Who gives them (`trainerDays`); empty while nothing is published. */
-    days: TrainerDay[];
-    /** Everyone paid as a Trainer, scheduled or not. */
-    payees: string[];
-    /**
-     * Once the month is over, what the drafted statements still owe; null
-     * before. A period without classes has no statement, so nothing would
-     * ever take the plan's estimate for it away.
-     */
-    drafts: { staffMemberId: string; amountCentavos: number }[] | null;
-  };
-  consultations: {
-    evaluationId: string;
-    staffMemberId: string;
-    day: Date;
-    costCentavos: number;
-  }[];
-  /** The Salary Payments that are a cost of the month (`costInMonth`). */
-  payments: {
-    staffMemberId: string;
-    amountCentavos: number;
-    fromStatement: boolean;
-  }[];
-  /** The approved statements that touch the month. */
-  paidPeriods: PaidPeriod[];
+  /** Everything not paid by a statement, of this month and of others. */
+  dues: StaffDue[];
+  /** Of any month; only the month's count as registered. */
+  payments: StaffPayment[];
 };
 
 const sum = (amounts: number[]): number =>
   amounts.reduce((total, amount) => total + amount, 0);
 
-const daysBetween = (from: Date, until: Date): number =>
-  Math.max(0, (until.getTime() - from.getTime()) / dayMilliseconds);
+const isIn = (day: Date, month: PayPeriod): boolean =>
+  month.from <= day && day < month.until;
 
-const later = (one: Date, other: Date) => (one > other ? one : other);
-const earlier = (one: Date, other: Date) => (one < other ? one : other);
-
-// The only place that decides which month a Salary Payment is a cost of. A
-// salary is approved once its period ended, so it is paid the next month: it
-// stays a cost of the days it covers, and a week between two months is split
-// by its days. Without a statement only its date says which month it is.
-export const costInMonth = (
-  payment: { amountCentavos: number; paidOn: Date; covers: PayPeriod | null },
-  month: PayPeriod,
-): number => {
-  const { amountCentavos, paidOn, covers } = payment;
-  if (covers === null) {
-    return month.from <= paidOn && paidOn < month.until ? amountCentavos : 0;
-  }
-  const days = daysBetween(covers.from, covers.until);
-  // Rounded from the period's start, so the months add up to the payment.
-  const paidUpTo = (day: Date): number =>
-    Math.round(
-      (amountCentavos * daysBetween(covers.from, earlier(day, covers.until))) /
-        days,
-    );
-  return paidUpTo(month.until) - paidUpTo(month.from);
+// The only place that decides which month a pay still owed is expected in: the
+// one it can be paid in and, once that is over, the current one. So a late
+// salary never disappears, and never counts in two months.
+const expectedIn = (due: StaffDue, month: PayPeriod, today: Date): boolean => {
+  const current = monthPeriod(today).from;
+  return isIn(due.dueOn < current ? current : due.dueOn, month);
 };
 
-const addTo = (totals: Map<string, number>, id: string, amount: number) =>
-  totals.set(id, (totals.get(id) ?? 0) + amount);
-
-const expectedTrainers = (
-  { trainers, payments }: MonthCostFacts,
-  pay: {
-    periodsOf: (staffMemberId: string) => PaidPeriod[];
-    stillExpected: (staffMemberId: string, centavos: number) => number;
-  },
-): number => {
-  const owed = new Map<string, number>();
-  const owedInAll = () =>
-    sum([...owed].map(([id, centavos]) => pay.stillExpected(id, centavos)));
-  if (trainers.drafts !== null) {
-    for (const draft of trainers.drafts) {
-      addTo(owed, draft.staffMemberId, draft.amountCentavos);
-    }
-    return owedInAll();
-  }
-  const plannedCentavos = trainers.classes * trainers.classCentavos;
-  const scheduled = new Set<string>();
-  for (const { day, shares } of trainers.days) {
-    for (const { staffMemberId, share } of shares) {
-      scheduled.add(staffMemberId);
-      const isPaid = pay
-        .periodsOf(staffMemberId)
-        .some((period) => period.from <= day && day < period.until);
-      if (isPaid) continue;
-      addTo(
-        owed,
-        staffMemberId,
-        (plannedCentavos * share) / trainers.days.length,
-      );
+/**
+ * What the payments made by hand leave to pay. Each covers that person's
+ * oldest pay already begun that day, then the next, and is used up once.
+ */
+const afterLoosePayments = (
+  dues: StaffDue[],
+  payments: StaffPayment[],
+): StaffDue[] => {
+  const owed = [...dues]
+    .sort((one, other) => one.begins.getTime() - other.begins.getTime())
+    .map((due) => ({ ...due }));
+  const byHand = payments
+    .filter((payment) => payment.loose)
+    .sort((one, other) => one.paidOn.getTime() - other.paidOn.getTime());
+  for (const payment of byHand) {
+    let left = payment.amountCentavos;
+    for (const due of owed) {
+      if (
+        due.staffMemberId !== payment.staffMemberId ||
+        due.begins > payment.paidOn
+      ) {
+        continue;
+      }
+      const used = Math.min(left, due.amountCentavos);
+      due.amountCentavos -= used;
+      left -= used;
     }
   }
-  // A substitute's statement pays classes that were planned for someone else;
-  // a payment without one may be an old debt, so it counts on top. While
-  // nothing is published every payment is for the plan's classes. One who also
-  // has classes of her own adds the substituted ones until the other's
-  // statement is approved or the month is over.
-  const paidToOthersCentavos = sum(
-    payments
-      .filter(
-        ({ staffMemberId, fromStatement }) =>
-          (fromStatement || trainers.days.length === 0) &&
-          trainers.payees.includes(staffMemberId) &&
-          !scheduled.has(staffMemberId),
-      )
-      .map((payment) => payment.amountCentavos),
-  );
-  const expected = trainers.days.length === 0 ? plannedCentavos : owedInAll();
-  return Math.max(0, Math.round(expected - paidToOthersCentavos));
+  return owed.filter((due) => due.amountCentavos > 0);
 };
+
+/** The months some days are in, each once, oldest first. */
+export const distinctMonths = (days: Date[]): Date[] =>
+  [...new Set(days.map((day) => monthOf(day).getTime()))]
+    .sort((one, other) => one - other)
+    .map((time) => new Date(time));
+
+const monthsOf = (dues: StaffDue[]): Date[] =>
+  distinctMonths(dues.map((due) => due.begins));
 
 export const monthCosts = (facts: MonthCostFacts) => {
-  const { month } = facts;
-  // A payment without a statement does not say what it pays: it is taken off
-  // what is still expected of that person.
-  // Each payment is used up once, also for someone owed two kinds of pay after
-  // a change of role.
-  const looselyPaid = new Map<string, number>();
-  for (const payment of facts.payments) {
-    if (payment.fromStatement) continue;
-    addTo(looselyPaid, payment.staffMemberId, payment.amountCentavos);
-  }
-  const stillExpected = (staffMemberId: string, centavos: number): number => {
-    const loose = looselyPaid.get(staffMemberId) ?? 0;
-    const used = Math.min(loose, centavos);
-    looselyPaid.set(staffMemberId, loose - used);
-    return centavos - used;
-  };
-  const periodsOf = (staffMemberId: string): PaidPeriod[] =>
-    facts.paidPeriods.filter(
-      (period) => period.staffMemberId === staffMemberId,
-    );
-  // The share of the month her approved statements leave to pay. An
-  // Evaluation's statement pays only that one.
-  const openShare = (staffMemberId: string): number => {
-    const paidDays = sum(
-      periodsOf(staffMemberId)
-        .filter((period) => period.evaluationId === null)
-        .map((period) =>
-          daysBetween(
-            later(period.from, month.from),
-            earlier(period.until, month.until),
-          ),
-        ),
-    );
-    return Math.max(0, 1 - paidDays / daysBetween(month.from, month.until));
-  };
-
-  const repeatedExpensesCentavos = sum(
-    facts.repeated.map((repeated) => repeated.amountCentavos),
-  );
-
-  const salariesCentavos = sum(
-    facts.monthlySalaries.map((salary) =>
-      stillExpected(
-        salary.staffMemberId,
-        Math.round(salary.amountCentavos * openShare(salary.staffMemberId)),
-      ),
-    ),
-  );
-
-  const trainersCentavos = expectedTrainers(facts, {
-    periodsOf,
-    stillExpected,
-  });
-
-  const isPaid = (
-    consultation: MonthCostFacts['consultations'][number],
-  ): boolean =>
-    periodsOf(consultation.staffMemberId).some((period) =>
-      period.evaluationId === null
-        ? period.from <= consultation.day && consultation.day < period.until
-        : period.evaluationId === consultation.evaluationId,
-    );
-  const owedByNutritionist = new Map<string, number>();
-  const unpaid = facts.consultations.filter((held) => !isPaid(held));
-  for (const consultation of unpaid) {
-    addTo(
-      owedByNutritionist,
-      consultation.staffMemberId,
-      consultation.costCentavos,
-    );
-  }
-  const nutritionistCentavos = sum(
-    [...owedByNutritionist].map(([staffMemberId, centavos]) =>
-      stillExpected(staffMemberId, centavos),
-    ),
-  );
+  const { month, today } = facts;
+  const owed = afterLoosePayments(facts.dues, facts.payments);
+  const expectedDues = owed.filter((due) => expectedIn(due, month, today));
+  const of = (kind: StaffDueKind) =>
+    expectedDues.filter((due) => due.kind === kind);
+  const owedTo = (kind: StaffDueKind) =>
+    sum(of(kind).map((due) => due.amountCentavos));
 
   const registered = {
     expensesCentavos: sum(facts.expenses.map((row) => row.amountCentavos)),
-    salariesCentavos: sum(facts.payments.map((row) => row.amountCentavos)),
+    salariesCentavos: sum(
+      facts.payments
+        .filter((payment) => isIn(payment.paidOn, month))
+        .map((payment) => payment.amountCentavos),
+    ),
   };
   const expected = {
-    repeatedExpensesCentavos,
-    salariesCentavos,
-    trainersCentavos,
-    nutritionistCentavos,
+    repeatedExpensesCentavos: sum(
+      facts.repeated.map((row) => row.amountCentavos),
+    ),
+    salariesCentavos: owedTo('salaries'),
+    trainersCentavos: owedTo('trainers'),
+    nutritionistCentavos: owedTo('nutritionist'),
   };
+
+  const classes = of('trainers');
+  const classMonths = monthsOf(classes);
+  const estimated = classes.some((due) => due.estimated);
   return {
     registered,
     expected,
-    unpaidConsultations: unpaid.length,
     totalCentavos: sum([
       ...Object.values(registered),
       ...Object.values(expected),
     ]),
-    // The planned classes alone are no goal: something of the studio's own
-    // has to be registered or configured first.
+    unpaidClasses: {
+      count: sum(classes.map((due) => due.classes)),
+      estimated,
+      /** «73 clases de octubre»: all of one month, and over. */
+      month: !estimated && classMonths.length === 1 ? classMonths[0] : null,
+    },
+    unpaidSalaryMonths: monthsOf(of('salaries')),
+    unpaidConsultations: of('nutritionist').length,
+    // The published classes or a consultation alone are no goal: something of the studio's own
+    // has to be registered or owed first.
     known:
       registered.expensesCentavos > 0 ||
       registered.salariesCentavos > 0 ||
-      repeatedExpensesCentavos > 0 ||
-      facts.monthlySalaries.length > 0,
+      expected.repeatedExpensesCentavos > 0 ||
+      expectedDues.some((due) => !due.estimated && due.kind !== 'nutritionist'),
   };
+};
+
+/**
+ * The opening month: the pay it earns is all paid later, and none from before
+ * is paid or owed, so its goal is lower than those that follow.
+ */
+export const payStartsNextMonth = (
+  facts: Pick<MonthCostFacts, 'month' | 'today' | 'dues'> & {
+    /** The month's payments: when what each one pays began, if it says so. */
+    paidBegins: (Date | null)[];
+  },
+): boolean => {
+  const { month, today } = facts;
+  if (!isIn(today, month)) return false;
+  const dues = facts.dues.filter((due) => due.kind !== 'nutritionist');
+  return (
+    dues.some((due) => isIn(due.begins, month) && due.dueOn >= month.until) &&
+    !dues.some((due) => due.begins < month.from) &&
+    !facts.paidBegins.some((begins) => begins === null || begins < month.from)
+  );
 };
