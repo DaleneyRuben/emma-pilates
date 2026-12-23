@@ -47,7 +47,7 @@ export function TablePagination({
       aria-label="Paginación"
       className="flex flex-wrap items-center gap-2.5 tipo-secundario text-texto tabular"
     >
-      <p className="flex min-w-0 flex-1 flex-col md:flex-row">
+      <p className="flex min-w-0 flex-1 flex-col md:block">
         <span>{range}</span>
         {/* FIX-090: an empty list has no page count («Página 2 de 1»). */}
         {totalItems === 0 || pages === 1 ? null : (

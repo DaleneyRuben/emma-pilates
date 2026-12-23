@@ -125,7 +125,7 @@ describe("the member panel's photo removal", () => {
     await user.click(
       await screen.findByRole("button", { name: "Emma Vargas" }),
     );
-    const panel = await screen.findByRole("dialog", { name: "Emma Vargas" });
+    const panel = await screen.findByRole("region", { name: "Emma Vargas" });
     expect(
       within(panel).getByText(
         "Puedes cambiar sus sedes y su foto. Invitar y cambiar roles lo hace Administración.",
@@ -154,7 +154,7 @@ describe("the member panel's photo removal", () => {
     await user.click(
       await screen.findByRole("button", { name: "Carolina Rivas" }),
     );
-    const panel = await screen.findByRole("dialog", { name: "Carolina Rivas" });
+    const panel = await screen.findByRole("region", { name: "Carolina Rivas" });
 
     expect(
       within(panel).getByRole("button", { name: "Cambiar foto" }),

@@ -1,4 +1,4 @@
-import type { LucideIcon } from "lucide-react";
+import { type Icon } from "../components/ui/icons";
 import type { ReactNode } from "react";
 import { Leaf } from "../components/page/leaf";
 
@@ -17,7 +17,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
           className="h-auto w-[220px] md:w-[260px]"
         />
       </div>
-      <main className="relative flex w-full flex-col gap-3.5 rounded-t-[28px] bg-superficie px-5 pt-[26px] pb-10 md:w-[460px] md:rounded-[28px] md:p-8 md:shadow-tarjeta">
+      <main className="relative flex w-full flex-col gap-3.5 rounded-t-[28px] bg-superficie px-5 pt-[26px] pb-10 md:w-[460px] md:rounded-[28px] md:p-8 md:border md:border-borde">
         {children}
       </main>
     </div>
@@ -41,7 +41,7 @@ export function AuthMessage({
   children,
   role,
 }: {
-  icon: LucideIcon;
+  icon: Icon;
   title?: string;
   children: ReactNode;
   role?: "alert";

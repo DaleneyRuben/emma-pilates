@@ -1,4 +1,3 @@
-import { ImagePlus } from "lucide-react";
 import { useId, useRef, useState, type DragEvent } from "react";
 import { adminFetch } from "../api/fetcher";
 import {
@@ -8,9 +7,11 @@ import {
   uploadFailureMessage,
   uploadImage,
 } from "../api/upload-image";
-import { fieldMessageClass } from "../components/form/form";
 import { Button } from "../components/ui/button";
-import { Label } from "../components/ui/label";
+import { Upload } from "../components/ui/icons";
+import { InlineError } from "../components/ui/inline-error";
+import { TextLink } from "../components/ui/text-link";
+import { cn } from "../lib/cn";
 import { PromotionImagePreview } from "./promotion-image-preview";
 
 /** The image the form will save: the current one or a freshly uploaded one. */
@@ -78,17 +79,20 @@ export function PromotionImageField({
     }
   };
 
-  const onDrop = (event: DragEvent<HTMLDivElement>) => {
+  const onDrop = (event: DragEvent<HTMLButtonElement>) => {
     event.preventDefault();
     const file = event.dataTransfer.files[0];
     if (file !== undefined) void choose(file);
   };
 
+  const box = cn(
+    "flex min-h-[150px] flex-col items-center justify-center gap-1.5 rounded-control border-[1.5px] border-dashed border-borde-fuerte bg-superficie-hundida p-4 text-center text-texto",
+    status.kind === "failed" && "border-peligro",
+  );
+
   return (
-    <div className="flex flex-col gap-1.5">
-      <Label asChild>
-        <span>Imagen</span>
-      </Label>
+    <div className="flex flex-col gap-2.5">
+      <p className="tipo-titulo-bloque text-texto">Imagen</p>
       <input
         ref={input}
         type="file"
@@ -102,52 +106,45 @@ export function PromotionImageField({
         }}
       />
       {status.kind === "uploading" ? (
-        <p
-          role="status"
-          className="rounded-control border border-dashed border-borde-fuerte bg-superficie px-4 py-6 text-center tipo-cuerpo text-texto"
-        >
-          Subiendo la imagen…
-        </p>
+        <div role="status" className={box}>
+          <span
+            aria-hidden="true"
+            className="size-7 animate-[spin_0.8s_linear_infinite] rounded-full border-3 border-borde border-t-primario"
+          />
+          <p className="tipo-compacto-500">Subiendo la imagen…</p>
+        </div>
       ) : value === null ? (
-        <div
+        <button
+          type="button"
           data-testid="promotion-drop-target"
+          aria-label="Sube una imagen"
+          aria-describedby={hintId}
+          onClick={() => input.current?.click()}
           onDragOver={(event) => event.preventDefault()}
           onDrop={onDrop}
-          className="flex flex-col items-center gap-1 rounded-control border border-dashed border-borde-fuerte bg-superficie px-4 py-6 text-center"
+          className={cn(box, "cursor-pointer focus-visible:shadow-foco")}
         >
-          <button
-            type="button"
-            aria-describedby={hintId}
-            onClick={() => input.current?.click()}
-            className="flex flex-col items-center gap-1 rounded-control tipo-boton-chico text-texto focus-visible:shadow-foco"
-          >
-            <ImagePlus
-              size={22}
-              strokeWidth={1.5}
-              aria-hidden="true"
-              className="text-texto"
-            />
-            Sube una imagen
-          </button>
-          <p id={hintId} className="tipo-secundario text-texto">
+          <Upload size={26} aria-hidden="true" />
+          <span className="tipo-compacto-500">Sube una imagen</span>
+          <span id={hintId} className="tipo-secundario">
             Arrastra el archivo o haz clic · JPG, PNG o WEBP horizontal, mínimo
             1200 × 675 px
-          </p>
-        </div>
+          </span>
+        </button>
       ) : (
         <>
           <PromotionImagePreview image={value} />
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
             <Button
               variant="neutral"
               size="sm"
               onClick={() => input.current?.click()}
             >
+              <Upload size={16} aria-hidden="true" />
               Cambiar imagen
             </Button>
-            <Button
-              variant="link"
-              size="sm"
+            <TextLink
+              danger
               onClick={() => {
                 if (value.previewUrl.startsWith("blob:")) {
                   URL.revokeObjectURL(value.previewUrl);
@@ -156,14 +153,12 @@ export function PromotionImageField({
               }}
             >
               Quitar
-            </Button>
+            </TextLink>
           </div>
         </>
       )}
       {status.kind === "failed" ? (
-        <p role="alert" className={fieldMessageClass}>
-          {status.message}
-        </p>
+        <InlineError>{status.message}</InlineError>
       ) : null}
     </div>
   );

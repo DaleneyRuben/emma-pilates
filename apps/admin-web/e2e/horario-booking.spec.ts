@@ -20,15 +20,15 @@ test("books a Client into a class from Horario", async ({ page }) => {
       name: new RegExp(`Reformer Pilates, ${time}, Emma Vargas, 0 de 6`),
     })
     .click();
-  // FIX-091 (W1): the panel is titled by the class and opens on Reservas.
-  const detail = page.getByRole("dialog", {
-    name: new RegExp(` · ${time} · Reformer Pilates$`),
-  });
+  // The class is titled by its type and opens on Reservas.
+  const detail = page.getByRole("dialog", { name: "Reformer Pilates" });
   await expect(detail.getByText("Nadie reservó todavía.")).toBeVisible();
   await detail.getByRole("button", { name: "Reservar a una clienta" }).click();
 
   const booking = page.getByRole("dialog", { name: "Reservar a una clienta" });
-  await booking.getByLabel("Buscar clienta").fill("Valeria");
+  await booking
+    .getByRole("searchbox", { name: "Buscar clienta" })
+    .fill("Valeria");
   await booking
     .getByRole("button", { name: "Elegir a Valeria Quiroga" })
     .click();

@@ -1,5 +1,6 @@
 import { useRouter } from "@tanstack/react-router";
-import { RotateCw, Wifi } from "lucide-react";
+import { RotateCw } from "lucide-react";
+import { Wifi } from "../components/ui/icons";
 import { AuthLayout, AuthMessage } from "../auth/auth-layout";
 import { Button } from "../components/ui/button";
 

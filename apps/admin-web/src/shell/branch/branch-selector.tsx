@@ -1,5 +1,10 @@
 import { Link } from "@tanstack/react-router";
-import { Check, ChevronDown, CircleAlert, MapPin } from "lucide-react";
+import {
+  Check,
+  ChevronDown,
+  CircleAlert,
+  MapPin,
+} from "../../components/ui/icons";
 import {
   useId,
   useState,
@@ -80,7 +85,6 @@ function BranchRows({
           >
             <CircleAlert
               size={18}
-              strokeWidth={1.7}
               aria-hidden="true"
               className="mt-px shrink-0"
             />
@@ -128,7 +132,7 @@ function BranchRows({
               )}
             >
               <IconDisc className="text-texto">
-                <MapPin size={20} strokeWidth={1.7} aria-hidden="true" />
+                <MapPin size={20} aria-hidden="true" />
               </IconDisc>
               <span className="flex min-w-0 flex-1 flex-col gap-px">
                 <span className="truncate tipo-titulo-fila">{branch.name}</span>
@@ -136,9 +140,7 @@ function BranchRows({
                   {branch.address}
                 </span>
               </span>
-              {selected ? (
-                <Check size={18} strokeWidth={1.7} aria-hidden="true" />
-              ) : null}
+              {selected ? <Check size={18} aria-hidden="true" /> : null}
             </button>
           );
         })}
@@ -184,19 +186,13 @@ function BranchTrigger({
       )}
       {...props}
     >
-      <MapPin
-        size={16}
-        strokeWidth={1.7}
-        aria-hidden="true"
-        className="shrink-0"
-      />
+      <MapPin size={16} aria-hidden="true" className="shrink-0" />
       <span className="truncate">
         {compact ? (branch?.name ?? name) : name}
       </span>
       {compact ? null : (
         <ChevronDown
           size={16}
-          strokeWidth={1.7}
           aria-hidden="true"
           className={cn("shrink-0 transition-transform", open && "rotate-180")}
         />

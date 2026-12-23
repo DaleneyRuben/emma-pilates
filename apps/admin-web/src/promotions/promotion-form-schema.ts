@@ -53,10 +53,16 @@ export const windowStatus = (
   today: string,
   startsOn: string,
   endsOn: string,
-): string =>
+): { showing: boolean; text: string } =>
   today >= startsOn && today <= endsOn
-    ? "Se está mostrando ahora: hoy está dentro del rango."
-    : "Hoy está fuera del rango: se guarda pero no se muestra.";
+    ? {
+        showing: true,
+        text: "Se está mostrando ahora: hoy está dentro del rango.",
+      }
+    : {
+        showing: false,
+        text: "Hoy está fuera del rango: se guarda pero no se muestra.",
+      };
 
 /** Follow-up 39: a changed or removed image unpublishes on save. */
 export const imageChangeWarning = (hasImage: boolean): string =>

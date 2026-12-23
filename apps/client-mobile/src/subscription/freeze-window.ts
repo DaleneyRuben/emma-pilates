@@ -2,7 +2,7 @@ import { formatListDate } from "@pilates/api-contracts";
 import { addCivilDays } from "@pilates/mobile-core";
 
 // Walkthrough finding 51: the Freeze rules of booking ADR-0010 and the
-// backend's freeze.ts, so Congelar plan refuses before sending and says why:
+// backend's freeze.ts, so Pausar plan refuses before sending and says why:
 // the first day is today or later, the last on or before the term's end, at
 // most 15 days, and the moved end stays before a queued next plan.
 export const maxFreezeDays = 15;
@@ -45,14 +45,14 @@ export function freezeWindow(term: FreezeTerm): FreezeWindow {
       ? maxFreezeDays
       : civilDaysBetween(term.termEndsOn, term.queuedPlanStartsOn) - 1;
   const firstDay = term.today > term.termStartsOn ? term.today : term.termStartsOn;
-  const endReason = `Tu plan vence el ${dayMonth(term.termEndsOn)}: el congelamiento tiene que terminar ese día o antes.`;
+  const endReason = `Tu plan vence el ${dayMonth(term.termEndsOn)}: la pausa tiene que terminar ese día o antes.`;
   const queuedReason = (days: number) =>
-    `Tu plan siguiente empieza el ${dayMonth(term.queuedPlanStartsOn ?? term.termEndsOn)}: puedes congelar hasta ${days === 1 ? "1 día" : `${days} días`}.`;
+    `Tu plan siguiente empieza el ${dayMonth(term.queuedPlanStartsOn ?? term.termEndsOn)}: puedes pausar hasta ${days === 1 ? "1 día" : `${days} días`}.`;
   const maxDays = (start: string) =>
     Math.min(maxFreezeDays, civilDaysBetween(start, term.termEndsOn) + 1, queuedCap);
   const unavailableReason =
     queuedCap < 1
-      ? `Tu plan siguiente empieza el ${dayMonth(term.queuedPlanStartsOn ?? term.termEndsOn)}: ya no se puede congelar.`
+      ? `Tu plan siguiente empieza el ${dayMonth(term.queuedPlanStartsOn ?? term.termEndsOn)}: ya no se puede pausar.`
       : firstDay > term.termEndsOn
         ? endReason
         : null;
@@ -71,7 +71,7 @@ export function freezeWindow(term: FreezeTerm): FreezeWindow {
       if (civilDaysBetween(start, day) + 1 <= max) return null;
       if (max === queuedCap && queuedCap < maxFreezeDays) return queuedReason(max);
       if (max === civilDaysBetween(start, term.termEndsOn) + 1) return endReason;
-      return `Puedes congelar hasta ${maxFreezeDays} días: el último día posible es el ${dayMonth(addCivilDays(start, maxFreezeDays - 1))}.`;
+      return `Puedes pausar hasta ${maxFreezeDays} días: el último día posible es el ${dayMonth(addCivilDays(start, maxFreezeDays - 1))}.`;
     },
   };
 }
@@ -122,7 +122,7 @@ export function freezeRefusal(
   end: string,
 ): string | null {
   if (facts.freezeState === "requested" || facts.freezeState === "approved") {
-    return "Ya pediste un congelamiento para este plan.";
+    return "Ya pediste una pausa para este plan.";
   }
   const window = freezeWindow(facts);
   if (!window.available) return window.unavailableReason;

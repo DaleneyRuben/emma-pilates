@@ -31,7 +31,7 @@ const openSeriesClass = async () => {
   await view.user.click(
     await screen.findByRole("button", { name: /Reformer Pilates, 07:00/ }),
   );
-  const panel = await screen.findByRole("dialog", { name: classPanelName });
+  const panel = await screen.findByRole("region", { name: classPanelName });
   await openPanelTab(view.user, panel, "Serie semanal");
   return { ...view, panel };
 };
@@ -161,7 +161,7 @@ describe("AW03 pausing a weekly series", () => {
         `En pausa del ${dayMonth(dayOfNextWeek(14))} al ${dayMonth(addDays(dayOfNextWeek(28), -1))}.`,
       ),
     ).toBeInTheDocument();
-    expect(within(panel).getByText("Serie en pausa")).toBeInTheDocument();
+    expect(within(panel).getByText("Serie en pausa.")).toBeInTheDocument();
     await user.click(
       within(panel).getByRole("button", { name: "Reanudar la serie" }),
     );

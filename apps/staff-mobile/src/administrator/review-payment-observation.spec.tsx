@@ -123,7 +123,9 @@ describe("El dinero no llegó (Observar pago)", () => {
 
     // E-D06d: the sheet's one line, the field's one rule, no example.
     const sheet = await screen.findByTestId("observe-sheet");
-    expect(within(sheet).getByText("El plan de Valeria queda en pausa.")).toBeOnTheScreen();
+    expect(
+      within(sheet).getByText("Valeria no podrá reservar hasta regularizar su pago."),
+    ).toBeOnTheScreen();
     expect(within(sheet).getByText("Máximo 300 caracteres.")).toBeOnTheScreen();
     expect(within(sheet).getByTestId("observe-reason")).not.toHaveProp("placeholder");
     expect(within(sheet).getByTestId("observe-confirm")).toBeDisabled();

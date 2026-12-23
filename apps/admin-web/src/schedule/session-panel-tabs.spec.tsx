@@ -4,6 +4,7 @@ import { formatDateTime } from "@pilates/api-contracts";
 import {
   addDays,
   boliviaInstant,
+  boliviaParts,
   boliviaToday,
   weekStartOf,
 } from "../lib/bolivia-time";
@@ -32,7 +33,7 @@ const pastReformer = {
 const openSession = async (name: RegExp, week = nextMonday) => {
   const view = renderAdmin(`/horario?week=${week}`);
   await view.user.click(await screen.findByRole("button", { name }));
-  const panel = await screen.findByRole("dialog", { name: classPanelName });
+  const panel = await screen.findByRole("region", { name: classPanelName });
   return { ...view, panel };
 };
 
@@ -63,12 +64,18 @@ describe("W1 the class panel in tabs", () => {
     const { panel } = await openSession(/Reformer Pilates, 07:00/);
 
     const when = formatDateTime(mondayReformer.startsAt);
-    const title = `${when.charAt(0).toUpperCase()}${when.slice(1)} · Reformer Pilates`;
-    expect(title).toMatch(classPanelName);
-    expect(screen.getByRole("dialog", { name: title })).toBe(panel);
+    expect(screen.getByRole("region", { name: "Reformer Pilates" })).toBe(
+      panel,
+    );
     expect(
-      within(panel).getByText("4 de 10 lugares · Valeria Peña"),
-    ).toBeInTheDocument();
+      within(panel).getByText(
+        `${when.charAt(0).toUpperCase()}${when.slice(1)} – ${boliviaParts(mondayReformer.endsAt).time}`,
+      ),
+    ).toBeVisible();
+    expect(
+      within(panel).getByText("Valeria Peña · 4 de 10 reservas"),
+    ).toBeVisible();
+    expect(within(panel).getByText("6 lugares")).toBeVisible();
     const tabs = within(panel).getAllByRole("tab");
     expect(tabs.map((tab) => tab.textContent)).toEqual([
       "Reservas · 4",

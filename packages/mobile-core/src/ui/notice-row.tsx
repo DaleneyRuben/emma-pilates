@@ -47,7 +47,8 @@ export function NoticeRow({
   /** A bold first line over the words, in the same strip (C02j). */
   title?: string;
 }) {
-  const redGlyph = danger || (bordered && icon === "alert");
+  // 1.7.0: only an alert or a refusal is brick; a clock, a tag or an info is Plomo.
+  const redGlyph = danger || icon === "alert";
   const words = (
     <Text
       accessibilityRole={danger ? "alert" : undefined}
@@ -64,7 +65,7 @@ export function NoticeRow({
       testID={testID}
     >
       <Glyph
-        color={redGlyph ? colors.destructivo : colors.error}
+        color={redGlyph ? colors.destructivo : colors.text}
         name={icon}
         size={bordered && icon === "alert" ? 20 : 18}
         strokeWidth={1.7}

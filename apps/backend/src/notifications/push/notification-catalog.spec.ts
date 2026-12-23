@@ -92,6 +92,13 @@ describe('notification catalog (ADR-0070)', () => {
     });
   });
 
+  it('names a refused freeze as the pause of her plan', () => {
+    expect(presentNotification('freeze_refused').lockScreen).toEqual({
+      title: 'Pausa de tu plan',
+      body: 'Revisa tu plan en la app.',
+    });
+  });
+
   it('never puts names, reasons, or amounts in generic copy', () => {
     for (const type of privateTypes) {
       const { lockScreen } = presentNotification(type);

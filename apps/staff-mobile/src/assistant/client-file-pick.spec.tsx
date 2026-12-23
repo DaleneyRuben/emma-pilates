@@ -73,10 +73,13 @@ describe("Ficha de la clienta, pick E4 A", () => {
     expect(row).toHaveStyle({ backgroundColor: "transparent", borderRadius: 0 });
     expect(
       within(row).getByText(
-        `Congelado del ${formatListDate(startsOn)} al ${formatListDate(endsOn)}`,
+        `En pausa del ${formatListDate(startsOn)} al ${formatListDate(endsOn)}`,
       ),
     ).toBeOnTheScreen();
-    expect(within(row).getByText("Aprobado")).toBeOnTheScreen();
+    expect(within(row).getByText("Aprobada")).toBeOnTheScreen();
+    expect(
+      within(row).getByTestId("glyph-circlePause", { includeHiddenElements: true }),
+    ).toBeOnTheScreen();
   });
   // The Coordinator's contact actions and «Contactos» card: coordinator/client-contacts-screen.spec.tsx.
 });

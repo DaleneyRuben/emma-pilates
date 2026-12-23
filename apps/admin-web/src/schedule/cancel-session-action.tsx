@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Button } from "../components/ui/button";
 import { ConfirmDialog } from "../components/ui/confirm-dialog";
+import { NeutralNotice } from "../components/ui/neutral-notice";
 import { formatCancellationWindow } from "../studio-rules/studio-rules-format";
 import {
   studioRulesQueryOptions,
@@ -107,11 +108,13 @@ export function CancelSessionAction({
   return (
     <>
       {note === null ? null : (
-        <p className="text-center tipo-secundario text-texto">{note}</p>
+        <NeutralNotice icon="info" still>
+          {note}
+        </NeutralNotice>
       )}
       <Button
-        variant="link"
-        className="self-center"
+        variant="destructive"
+        className="md:self-start"
         onClick={() => setConfirming(true)}
       >
         Cancelar esta clase

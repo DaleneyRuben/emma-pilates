@@ -1,4 +1,4 @@
-import type { LucideIcon } from "lucide-react";
+import { type Icon } from "../ui/icons";
 import type { ReactNode } from "react";
 import { Button } from "../ui/button";
 import { PanelBlock } from "./summary-rows";
@@ -16,7 +16,7 @@ export function ActionList({
 }) {
   return (
     <PanelBlock title={title}>
-      <div className="flex flex-col gap-2.5 md:flex-row md:flex-wrap md:items-center">
+      <div className="flex flex-col gap-2 md:gap-2.5 md:flex-row md:flex-wrap md:items-center">
         {children}
       </div>
     </PanelBlock>
@@ -32,7 +32,7 @@ export function ActionButton({
   children,
 }: {
   label: string;
-  icon?: LucideIcon;
+  icon?: Icon;
   /** It ends something, so it is red. */
   ends?: boolean;
   onClick: () => void;

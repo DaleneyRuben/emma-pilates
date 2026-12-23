@@ -23,7 +23,7 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        "flex flex-col items-center gap-2 px-6 text-center text-texto",
+        "flex flex-col items-center gap-2 text-center md:px-6 text-texto",
         bare ? "py-8" : "py-8 md:py-10",
         className,
       )}
@@ -41,7 +41,9 @@ export function EmptyState({
         </p>
       )}
       {children === undefined ? null : (
-        <div className="max-w-[420px] tipo-cuerpo">{children}</div>
+        <div className="max-w-[420px] tipo-cuerpo has-[[data-titled]]:max-w-[640px]">
+          {children}
+        </div>
       )}
       {action === undefined ? null : (
         <div className="mt-2 max-md:w-full max-md:[&>*]:w-full">{action}</div>

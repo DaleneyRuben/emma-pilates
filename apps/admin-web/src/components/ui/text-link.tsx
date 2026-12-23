@@ -29,6 +29,8 @@ export function TextLink({
           ? "tipo-enlace-en-linea"
           : "inline-flex min-h-[44px] items-center tipo-enlace",
         danger ? "text-peligro" : "text-primario",
+        // On the solid row of the open record it takes that row's light text.
+        "in-data-selected:text-sobre-primario",
         "cursor-pointer rounded-[6px] text-left focus-visible:shadow-foco disabled:cursor-default disabled:opacity-40",
         className,
       )}

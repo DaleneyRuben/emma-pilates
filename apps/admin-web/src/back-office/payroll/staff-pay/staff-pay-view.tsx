@@ -5,20 +5,30 @@ import {
   LoadingNotice,
   QueryFailure,
 } from "../../../components/page/query-failure";
+import { tightViewportQuery } from "../../../catalog/catalog-page";
+import { DetailColumn } from "../../../components/panel/detail-column";
+import { SidePanel } from "../../../components/panel/side-panel";
+import { useColumnFocus } from "../../../components/panel/use-column-focus";
+import { useMediaQuery } from "../../../shell/use-media-query";
 import { EmptyState } from "../../../components/ui/empty-state";
 import { StatTile, StatTiles } from "../../../components/ui/stat-tile";
 import { formatBolivianos } from "../../../lib/money";
-import type { DoneNoticeText } from "../pay-done-notice";
 import { payrollStaffQueryOptions } from "../payroll-queries";
-import { PayStaffPanel } from "./pay-staff-panel";
-import { laterNote, paidNote, peopleCount, peopleIn } from "./staff-pay-format";
+import { PayStaffForm } from "./pay-staff-form";
+import {
+  laterNote,
+  paidNote,
+  panelLine,
+  peopleCount,
+  peopleIn,
+} from "./staff-pay-format";
 import { staffPayQueryOptions } from "./staff-pay-queries";
 import { StaffPayTable } from "./staff-pay-table";
 
 /**
  * Owner, 2026-11-28 (RW-sueldos-personal): Sueldos › Personal for one
- * month, its three totals over one row per person. «Pagar» opens the same
- * panel for every Role (RW-sueldos-personal-nutricionista).
+ * month, its three totals over one row per payment. «Pagar» opens the same
+ * form for every Role, beside the list (RW-sueldos-personal-nutricionista).
  */
 export function StaffPayView({
   month,
@@ -28,11 +38,15 @@ export function StaffPayView({
   month: string;
   /** «Noviembre de 2026». */
   label: string;
-  onPaid: (notice: DoneNoticeText) => void;
+  onPaid: (notice: string) => void;
 }) {
   const query = useQuery(staffPayQueryOptions(month));
   const staff = useQuery(payrollStaffQueryOptions());
   const [paying, setPaying] = useState<StaffPayRowDto | null>(null);
+  // Beside the list where both fit; over it, or a screen, elsewhere.
+  const roomy = !useMediaQuery(tightViewportQuery);
+  const column = roomy ? paying : null;
+  useColumnFocus(column?.statement.id);
 
   if (query.isError) {
     return (
@@ -44,45 +58,90 @@ export function StaffPayView({
     );
   }
   if (query.data === undefined) {
-    return <LoadingNotice>Cargando los sueldos…</LoadingNotice>;
+    return <LoadingNotice rows={5}>Cargando los sueldos…</LoadingNotice>;
   }
   const pay = query.data;
   const standing = (which: StaffPayRowDto["standing"]) =>
     pay.rows.filter((row) => row.standing === which);
+  // Three zeros say nothing: an empty month is only its message.
+  const listing =
+    pay.rows.length === 0 ? (
+      <EmptyState
+        title={`${label}: nadie tiene un sueldo por pagar ni pagado.`}
+      />
+    ) : (
+      <>
+        <StatTiles className="grid-cols-1 gap-2 md:grid-flow-row md:grid-cols-3">
+          <StatTile
+            bigLabel
+            label="Por pagar"
+            figure={formatBolivianos(pay.toPay.totalCentavos)}
+            // AFT-027: the API counts payments; the cards count people.
+            line={peopleCount(peopleIn(standing("to_pay")))}
+          />
+          <StatTile
+            bigLabel
+            label="Ya pagado"
+            figure={formatBolivianos(pay.paid.totalCentavos)}
+            line={paidNote(standing("paid"), month)}
+          />
+          <StatTile
+            bigLabel
+            label="Se paga más adelante"
+            figure={formatBolivianos(pay.later.totalCentavos)}
+            line={laterNote(standing("later"))}
+          />
+        </StatTiles>
+        <StaffPayTable
+          rows={pay.rows}
+          staff={staff.data}
+          payingId={column?.statement.id}
+          onPay={setPaying}
+        />
+      </>
+    );
+  const close = () => setPaying(null);
+  const form = (row: StaffPayRowDto) => (
+    <PayStaffForm
+      key={row.statement.id}
+      row={row}
+      onPaid={(notice) => {
+        close();
+        onPaid(notice);
+      }}
+    />
+  );
+  const title = (row: StaffPayRowDto) =>
+    `Pagar a ${row.statement.staffMemberName}`;
   return (
     <>
-      <StatTiles className="md:grid-cols-3 md:grid-flow-row">
-        <StatTile
-          label="Por pagar"
-          figure={formatBolivianos(pay.toPay.totalCentavos)}
-          // AFT-027: the API counts payments; the cards count people.
-          line={peopleCount(peopleIn(standing("to_pay")))}
-        />
-        <StatTile
-          label="Ya pagado"
-          figure={formatBolivianos(pay.paid.totalCentavos)}
-          line={paidNote(standing("paid"), month)}
-        />
-        <StatTile
-          label="Se paga más adelante"
-          figure={formatBolivianos(pay.later.totalCentavos)}
-          line={laterNote(standing("later"))}
-        />
-      </StatTiles>
-      {pay.rows.length === 0 ? (
-        <EmptyState>{`${label}: nadie tiene un sueldo por pagar ni pagado.`}</EmptyState>
+      {column === null ? (
+        listing
       ) : (
-        <StaffPayTable rows={pay.rows} staff={staff.data} onPay={setPaying} />
+        <div className="grid grid-cols-[minmax(0,1fr)_440px] items-start gap-5">
+          <div className="flex min-w-0 flex-col gap-5">{listing}</div>
+          <DetailColumn
+            key={column.statement.id}
+            title={title(column)}
+            head={{ compact: true, line: panelLine(column, staff.data) }}
+            onClose={close}
+          >
+            {form(column)}
+          </DetailColumn>
+        </div>
       )}
-      <PayStaffPanel
-        row={paying}
-        staff={staff.data}
-        onClose={() => setPaying(null)}
-        onPaid={(notice) => {
-          setPaying(null);
-          onPaid(notice);
+      <SidePanel
+        open={paying !== null && column === null}
+        onOpenChange={(open) => {
+          if (!open) close();
         }}
-      />
+        title={paying === null ? "" : title(paying)}
+        description={
+          paying === null ? undefined : panelLine(paying, staff.data)
+        }
+      >
+        {paying === null ? null : form(paying)}
+      </SidePanel>
     </>
   );
 }

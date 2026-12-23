@@ -1,22 +1,27 @@
 import { formatDateTime } from "@pilates/api-contracts";
 import type { AdminSupplyDto, WithdrawalDto } from "@pilates/api-contracts";
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
 import { createColumnHelper } from "@tanstack/react-table";
-import { ChevronLeft } from "lucide-react";
+import { useId } from "react";
+import { tightWithAsideQuery } from "../../catalog/catalog-page";
 import type { SearchChange } from "../../catalog/catalog-search";
 import { NoBranchPage } from "../../components/page/no-branch-page";
 import { PageHeader } from "../../components/page/page-header";
-import { buttonVariants } from "../../components/ui/button";
 import {
   LoadingNotice,
   QueryFailure,
 } from "../../components/page/query-failure";
 import { DataTable } from "../../components/table/data-table";
+import type { RowCard } from "../../components/table/list-row";
 import { ListFilter } from "../../components/table/list-filter";
 import { MonthStepper } from "../../components/table/month-stepper";
-import { countFormat, pageRangeLabel } from "../../components/table/pagination";
+import { countFormat, countedRange } from "../../components/table/pagination";
 import { useKnownOption } from "../../components/table/use-known-option";
+import { SummaryRow } from "../../components/panel/summary-rows";
+import { IconDisc } from "../../components/ui/icon-disc";
+import { Package } from "../../components/ui/icons";
+import { StatusPill } from "../../components/ui/status-pill";
+import { cn } from "../../lib/cn";
 import { boliviaMonth, formatMonth } from "../../lib/bolivia-time";
 import { archivedLast, namesById } from "../../lib/named";
 import type { Branch } from "../../shell/branch/branch-context";
@@ -51,42 +56,61 @@ const kindOptions = [
   { value: "restock", label: "Reposiciones" },
 ] as const;
 
+// What leaves is outlined and what comes in is solid.
+function MovementPill({ kind }: { kind: MovementKind }) {
+  return (
+    <StatusPill tone={kind === "restock" ? "accion" : "neutral"}>
+      {kindLabels[kind]}
+    </StatusPill>
+  );
+}
+
 const columns = createColumnHelper<WithdrawalDto>();
 
 const movementColumns = [
   columns.accessor("supplyName", {
     header: "Insumo",
     cell: ({ getValue }) => (
-      <span className="tipo-titulo-fila text-texto">{getValue()}</span>
+      <span className="tipo-compacto-500">{getValue()}</span>
     ),
   }),
   columns.accessor("kind", {
     header: "Movimiento",
-    cell: ({ getValue }) => (
-      <span className="text-texto">{kindLabels[getValue()]}</span>
-    ),
+    cell: ({ getValue }) => <MovementPill kind={getValue()} />,
   }),
   columns.accessor("quantity", {
     header: "Cantidad",
     meta: { align: "right" },
     cell: ({ getValue }) => (
-      <span className="tipo-titulo-fila text-texto tabular">
+      <span className="tipo-titulo-bloque tabular">
         {countFormat.format(getValue())}
       </span>
     ),
   }),
   columns.accessor("recordedByName", {
     header: "Registró",
-    meta: { card: "hidden" },
-    cell: ({ getValue }) => <span className="text-texto">{getValue()}</span>,
   }),
   columns.accessor("recordedAt", {
     header: "Fecha",
     cell: ({ getValue }) => (
-      <span className="text-texto tabular">{formatDateTime(getValue())}</span>
+      <span className="whitespace-nowrap tabular">
+        {formatDateTime(getValue())}
+      </span>
     ),
   }),
 ];
+
+const movementCard = (movement: WithdrawalDto): RowCard => ({
+  avatar: (
+    <IconDisc>
+      <Package size={20} aria-hidden="true" />
+    </IconDisc>
+  ),
+  title: `${movement.supplyName} · ${kindLabels[movement.kind].toLowerCase()} de ${countFormat.format(movement.quantity)}`,
+  lines: [
+    `${movement.recordedByName} · ${formatDateTime(movement.recordedAt)}`,
+  ],
+});
 
 // Active Supplies by name, then the archived ones, whose Withdrawals stay.
 const supplyOptions = (supplies: AdminSupplyDto[]) => [
@@ -126,6 +150,7 @@ function BranchWithdrawals({
   search: WithdrawalSearch;
   onSearchChange: SearchChange<WithdrawalSearch>;
 }) {
+  const totalsId = useId();
   const latest = boliviaMonth();
   const month = search.month ?? latest;
   const kind = search.kind ?? "all";
@@ -144,26 +169,16 @@ function BranchWithdrawals({
   return (
     <article className="flex flex-col gap-5">
       <PageHeader title="Insumos" subtitle={`Sucursal ${branch.name}`} />
-      {/* Below the band, as a white button: small text stays on white. */}
-      <Link
-        to="/estudio/insumos"
-        className={buttonVariants({
-          variant: "secondary",
-          size: "sm",
-          className: "self-start",
-        })}
-      >
-        <ChevronLeft size={16} strokeWidth={1.8} aria-hidden="true" />
-        Volver a Insumos
-      </Link>
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center gap-2.5">
         <MonthStepper
+          inline
           month={month}
           latest={latest}
           onChange={(next) => onSearchChange({ month: next, page: 1 })}
         />
         <ListFilter
           label="Insumo"
+          icon={Package}
           value={search.supplyId ?? "all"}
           options={supplyOptions(supplies.data?.items ?? [])}
           onChange={(value) =>
@@ -194,53 +209,69 @@ function BranchWithdrawals({
           onRetry={() => void query.refetch()}
         />
       ) : (
-        <>
-          {query.data.totalItems === 0 ? null : (
-            // Follow-up 285 (RW-insumos-movimientos): the period's summary is a
-            // white card, never small text loose on the page 100 (rule 3).
-            <p className="rounded-tarjeta bg-superficie px-5 py-3.5 tipo-titulo-fila text-texto shadow-tarjeta">
-              {summary(query.data.totalItems, kind, month, supplyName)}
-            </p>
+        <div
+          className={cn(
+            "grid items-start gap-5",
+            query.data.totals.length > 0 &&
+              "md:grid-cols-[minmax(0,1fr)_300px]",
           )}
-          <DataTable
-            columns={movementColumns}
-            rows={query.data.items}
-            rowId={(row) => row.id}
-            emptyMessage={<EmptyHistory kind={kind} />}
-            pagination={{
-              page: search.page,
-              pageSize: search.pageSize,
-              totalItems: query.data.totalItems,
-              onPageChange: (page) => onSearchChange({ page }),
-              rangeLabel: (window) =>
-                window.totalItems === 0
-                  ? pageRangeLabel(window)
-                  : `${pageRangeLabel(window)} ${counted(window.totalItems, kind)}`,
-            }}
-          />
-          {query.data.totals.length === 0 ? null : (
-            // Rosa Emma (RW-insumos-movimientos): the month's use is the 600
-            // block, white on Rosa profundo.
-            <section className="flex flex-col gap-1 rounded-control border border-borde bg-superficie px-3 py-2.5 text-texto">
-              <h2 className="tipo-etiqueta">Consumo del mes</h2>
-              <p className="tipo-titulo-fila tabular">
-                {query.data.totals
-                  .map(
-                    (total) =>
-                      `${total.supplyName}: ${unitsLabel(total.quantity)}`,
-                  )
-                  .join(" · ")}
+        >
+          <div className="flex min-w-0 flex-col gap-3.5">
+            {query.data.totalItems === 0 ? null : (
+              <p className="tipo-compacto text-texto">
+                {summary(query.data.totalItems, kind, month, supplyName)}
               </p>
+            )}
+            <DataTable
+              columns={movementColumns}
+              rows={query.data.items}
+              rowId={(row) => row.id}
+              emptyMessage={<EmptyHistory kind={kind} />}
+              card={movementCard}
+              rowsQuery={tightWithAsideQuery}
+              template="minmax(0,1.3fr) 110px 80px minmax(0,1fr) 150px"
+              columnGap={24}
+              pagination={{
+                page: search.page,
+                pageSize: search.pageSize,
+                totalItems: query.data.totalItems,
+                onPageChange: (page) => onSearchChange({ page }),
+                rangeLabel: (window) => countedRange(window, ...nouns[kind]),
+              }}
+            />
+          </div>
+          {query.data.totals.length === 0 ? null : (
+            <section
+              aria-labelledby={totalsId}
+              className="flex flex-col gap-2 rounded-tarjeta border border-borde bg-superficie p-4 text-texto"
+            >
+              <h2 id={totalsId} className="tipo-etiqueta">
+                Consumo del mes
+              </h2>
+              <dl className="flex flex-col divide-y divide-borde">
+                {query.data.totals.map((total) => (
+                  <SummaryRow
+                    key={total.supplyId}
+                    label={total.supplyName}
+                    figure
+                    wideLabel
+                  >
+                    <span className="whitespace-nowrap">
+                      {unitsLabel(total.quantity)}
+                    </span>
+                  </SummaryRow>
+                ))}
+              </dl>
             </section>
           )}
-        </>
+        </div>
       )}
     </article>
   );
 }
 
 // AW31: the monthly consumption record (back-office/CONTEXT.md, Withdrawal),
-// reached only from AW08's link (invariant 6), with the Restocks beside the
+// Insumos' second view, with the Restocks beside the
 // Withdrawals and who recorded each (walkthrough finding 102). Nothing here
 // is editable: movements are immutable once logged.
 export function WithdrawalsPage({
@@ -257,6 +288,7 @@ export function WithdrawalsPage({
         title="Insumos"
         pending={status === "pending"}
         loadingMessage="Cargando movimientos…"
+        emptyTitle="Sin sucursal"
         emptyMessage="Todavía no hay sucursales activas."
       />
     );

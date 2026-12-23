@@ -13,7 +13,7 @@ const bookingRejections: Record<string, string> = {
   session_full: "La clase ya no tiene lugares.",
   // C04k3: the short refusal when the server names no date.
   booking_before_start_date: "Tu plan todavía no empieza.",
-  booking_during_freeze: "Tu plan está congelado en esa fecha.",
+  booking_during_freeze: "Tu plan está en pausa ese día.",
   // Follow-up 331 (C6): an observed payment holds the Plan.
   subscription_paused: pausedBookingLine,
   booking_window_exceeded: "Esa clase todavía no abre para reservar.",

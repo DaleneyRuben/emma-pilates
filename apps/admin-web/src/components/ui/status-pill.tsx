@@ -31,8 +31,8 @@ export function StatusPill({
           : tone === "accion"
             ? "bg-primario text-sobre-primario"
             : tone === "error"
-              ? "bg-superficie text-peligro inset-ring inset-ring-peligro"
-              : "bg-superficie text-texto inset-ring inset-ring-borde-fuerte",
+              ? "bg-superficie text-peligro border border-peligro"
+              : "bg-superficie text-texto border border-borde-fuerte",
       )}
     >
       {children}

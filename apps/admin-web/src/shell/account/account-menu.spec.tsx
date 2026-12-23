@@ -77,6 +77,9 @@ describe("AW33 user menu on a desktop browser", () => {
     expect(await within(panel).findByRole("alert")).toHaveTextContent(
       "Faltan 3 datos para guardar",
     );
+    expect(within(panel).getAllByText("Escribe tu contraseña.")).toHaveLength(
+      2,
+    );
 
     await user.type(
       within(panel).getByLabelText("Contraseña actual"),

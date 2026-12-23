@@ -1,5 +1,5 @@
 import { cn } from "../../lib/cn";
-import { X } from "lucide-react";
+import { X } from "../ui/icons";
 import {
   useEffect,
   useEffectEvent,
@@ -11,10 +11,14 @@ import { closeButtonClass } from "../ui/sheet";
 import { InColumnContext } from "./in-column-context";
 
 export type DetailHead = {
+  /** Capitals over the name, beside the ×: when a class is. */
+  eyebrow?: string;
   avatar?: ReactNode;
   /** One short line under the name. */
   line?: ReactNode;
   status?: ReactNode;
+  /** An action on the record («Revisar pago»): the title is a block's. */
+  compact?: boolean;
 };
 
 /**
@@ -56,6 +60,30 @@ export function DetailColumn({
     return () => document.removeEventListener("keydown", onKeyDown);
   }, []);
 
+  const name = (
+    <h2
+      id={titleId}
+      ref={heading}
+      tabIndex={-1}
+      className={cn(
+        head.compact ? "tipo-titulo-bloque" : "tipo-titulo-seccion",
+        "break-words outline-none focus-visible:shadow-none",
+      )}
+    >
+      {title}
+    </h2>
+  );
+  const closing = (
+    <button
+      type="button"
+      aria-label="Cerrar"
+      onClick={onClose}
+      className={cn(closeButtonClass, "-mr-2 shrink-0")}
+    >
+      <X size={22} aria-hidden="true" />
+    </button>
+  );
+
   return (
     <section
       ref={section}
@@ -65,31 +93,35 @@ export function DetailColumn({
       data-presentation="detail-column"
       className="flex min-w-0 flex-col gap-3.5 rounded-tarjeta border border-borde bg-superficie p-5 text-texto outline-none"
     >
-      <div className="flex items-center gap-3.5">
-        {head.avatar}
-        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <h2
-            id={titleId}
-            ref={heading}
-            tabIndex={-1}
-            className="tipo-titulo-seccion break-words outline-none focus-visible:shadow-none"
-          >
-            {title}
-          </h2>
+      {head.eyebrow === undefined ? (
+        <div className="flex items-center gap-3.5">
+          {head.avatar}
+          <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+            {name}
+            {head.line === undefined ? null : (
+              <p className="tipo-secundario">{head.line}</p>
+            )}
+          </div>
+          {head.status}
+          {closing}
+        </div>
+      ) : (
+        <div className="flex flex-col gap-1">
+          <div className="flex items-center gap-2.5">
+            <p className="flex-1 tipo-etiqueta">{head.eyebrow}</p>
+            {closing}
+          </div>
+          <div className="flex items-center justify-between gap-2.5">
+            {name}
+            {head.status}
+          </div>
           {head.line === undefined ? null : (
-            <p className="tipo-secundario">{head.line}</p>
+            <p className="flex items-start gap-1.5 tipo-secundario">
+              {head.line}
+            </p>
           )}
         </div>
-        {head.status}
-        <button
-          type="button"
-          aria-label="Cerrar"
-          onClick={onClose}
-          className={cn(closeButtonClass, "-mr-2 shrink-0")}
-        >
-          <X size={22} strokeWidth={1.7} aria-hidden="true" />
-        </button>
-      </div>
+      )}
       <InColumnContext value={true}>{children}</InColumnContext>
     </section>
   );

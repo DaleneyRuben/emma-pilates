@@ -2,6 +2,7 @@ import type { AdministratorSessionAvailabilityDto } from "@pilates/api-contracts
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { LoadingNotice } from "../components/page/query-failure";
+import { NeutralNotice } from "../components/ui/neutral-notice";
 import { branchSchedulesQueryOptions } from "./schedule-queries";
 import { SeriesForm } from "./series-form";
 import { SeriesRow } from "./series-row";
@@ -25,39 +26,38 @@ export function SessionSeriesTab({
     (candidate) => candidate.id === session.sessionScheduleId,
   );
 
-  if (schedule === undefined) {
-    return schedules.isPending ? (
-      <div className="px-7 py-4">
-        <LoadingNotice>Cargando la serie semanal…</LoadingNotice>
-      </div>
-    ) : (
-      <p role="alert" className="px-7 py-4 tipo-cuerpo text-texto">
-        Esta serie semanal ya no está vigente. Cambia solo esta clase en Editar.
-      </p>
-    );
+  if (schedule === undefined && schedules.isPending) {
+    return <LoadingNotice rows={3}>Cargando la serie semanal…</LoadingNotice>;
   }
-
   return (
-    <div className="flex flex-1 flex-col">
-      <p className="px-7 pt-4 tipo-compacto text-texto">
+    <>
+      <NeutralNotice icon="info" still>
         Los cambios valen para esta clase y las siguientes de la serie.
-      </p>
-      <SeriesForm
-        session={session}
-        schedule={schedule}
-        branchId={branchId}
-        failure={failure}
-        onFailure={setFailure}
-        onDone={onDone}
-        footer={null}
-      />
-      <SeriesRow
-        session={session}
-        schedule={schedule}
-        branchId={branchId}
-        onDone={onDone}
-        onFailure={setFailure}
-      />
-    </div>
+      </NeutralNotice>
+      {schedule === undefined ? (
+        <NeutralNotice icon="alert">
+          Esta serie semanal ya no está vigente. Cambia solo esta clase en
+          Editar.
+        </NeutralNotice>
+      ) : (
+        <>
+          <SeriesForm
+            session={session}
+            schedule={schedule}
+            branchId={branchId}
+            failure={failure}
+            onFailure={setFailure}
+            onDone={onDone}
+          />
+          <SeriesRow
+            session={session}
+            schedule={schedule}
+            branchId={branchId}
+            onDone={onDone}
+            onFailure={setFailure}
+          />
+        </>
+      )}
+    </>
   );
 }

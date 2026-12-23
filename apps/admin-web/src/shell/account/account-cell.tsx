@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown } from "../../components/ui/icons";
 import { useState } from "react";
 import { StaffPhoto } from "../../components/staff-photo";
 import {
@@ -57,7 +57,6 @@ export function AccountCell() {
           </span>
           <ChevronDown
             size={16}
-            strokeWidth={1.7}
             aria-hidden="true"
             className={cn("transition-transform", menuOpen && "rotate-180")}
           />

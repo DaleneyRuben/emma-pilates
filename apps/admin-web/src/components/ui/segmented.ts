@@ -2,7 +2,7 @@
 // the chosen part is solid Rosa profundo. Page views and a panel's tabs use
 // it, and a count rides on a part as a small round tag.
 export const segmentedBarClass =
-  "flex max-w-full gap-0.5 rounded-full bg-superficie p-1 shadow-tarjeta";
+  "flex max-w-full gap-0.5 rounded-full border border-borde bg-superficie p-1";
 
 export const segmentClass =
   "inline-flex h-11 min-w-0 flex-1 cursor-pointer items-center justify-center gap-2 rounded-full px-3 tipo-boton-chico whitespace-nowrap text-texto hover:bg-superficie-hundida focus-visible:shadow-foco";

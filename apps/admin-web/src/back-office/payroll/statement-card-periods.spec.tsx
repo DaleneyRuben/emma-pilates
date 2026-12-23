@@ -110,6 +110,6 @@ describe("Sueldos › otro período by each Trainer's period", () => {
           "Falta guardar la asistencia de Reformer del mar 15 dic, 19:00: se aprueba cuando se guarde.",
         )
         .closest("[data-notice]"),
-    ).toHaveAttribute("data-icon", "info");
+    ).toHaveAttribute("data-icon", "clock");
   });
 });

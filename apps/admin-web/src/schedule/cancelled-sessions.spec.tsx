@@ -73,14 +73,13 @@ describe("FIX-042 cancelled classes stay in the Horario", () => {
       name: "Mat Pilates, 16:00, Daniela Ortiz, Cancelada · mínimo no alcanzado",
     });
     expect(asked?.get("includeCancelled")).toBe("true");
-    // FIX-091 (W2, Horario B): one thin line that reads «cancelada · mínimo».
-    expect(minimum).toHaveTextContent("cancelada · mínimo");
-    expect(minimum).toHaveAttribute("data-cancelled", "line");
+    expect(minimum).toHaveTextContent("16:00Matcanceladamínimo");
+    expect(minimum).toHaveAttribute("data-cancelled");
     expect(
       screen.getByRole("button", {
         name: "Reformer Pilates, 18:30, Valeria Peña, Cancelada por el estudio",
       }),
-    ).toHaveTextContent("cancelada · estudio");
+    ).toHaveTextContent("canceladaestudio");
     expect(
       screen.getByRole("button", {
         name: "Reformer Pilates, 10:00, Valeria Peña, Serie en pausa",
@@ -96,8 +95,8 @@ describe("FIX-042 cancelled classes stay in the Horario", () => {
       }),
     );
 
-    const panel = await screen.findByRole("dialog", {
-      name: "Clase cancelada",
+    const panel = await screen.findByRole("region", {
+      name: /^Mat Pilates · /,
     });
     expect(
       within(panel).getByText("Cancelada · mínimo no alcanzado"),
@@ -123,7 +122,9 @@ describe("FIX-042 cancelled classes stay in the Horario", () => {
         name: /Reformer Pilates, 18:30, .*Cancelada por el estudio/,
       }),
     );
-    let panel = await screen.findByRole("dialog", { name: "Clase cancelada" });
+    let panel = await screen.findByRole("region", {
+      name: /^Reformer Pilates · /,
+    });
     expect(
       within(panel).getByText(
         `La canceló el estudio el ${formatLongDay(dayOfNextWeek(1))} a las 10:12. Las clientas que reservaron recuperaron su clase y les llegó un aviso.`,
@@ -139,7 +140,7 @@ describe("FIX-042 cancelled classes stay in the Horario", () => {
         name: /Reformer Pilates, 10:00, .*Serie en pausa/,
       }),
     );
-    panel = await screen.findByRole("dialog", { name: "Clase cancelada" });
+    panel = await screen.findByRole("region", { name: /^Reformer Pilates · / });
     expect(
       within(panel).getByText(
         "Esta clase no se publica: su serie está en pausa.",

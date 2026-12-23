@@ -78,7 +78,7 @@
   --text-cifra-grande: 38px;
   --text-cifra-grande--line-height: 1;
   --text-cifra: 26px;
-  --text-cifra--line-height: 1.15;
+  --text-cifra--line-height: 1;
   --text-titulo-seccion: 24px;
   --text-titulo-seccion--line-height: 1.2;
   --text-hora: 22px;
@@ -138,14 +138,13 @@
     background-color: var(--color-fondo);
     color: var(--color-texto);
     font-family: var(--font-sans);
+  }
+
+  /* On the body, so a rem stays 16 px and every measure is the boards'. */
+  body {
     font-size: var(--text-cuerpo);
     font-weight: 400;
     line-height: var(--text-cuerpo--line-height);
-    -webkit-font-smoothing: antialiased;
-    text-rendering: optimizeLegibility;
-  }
-
-  body {
     margin: 0;
     min-height: 100svh;
   }
@@ -403,6 +402,16 @@
   line-height: var(--text-etiqueta-cifra--line-height);
   letter-spacing: 0.12em;
   text-transform: uppercase;
+}
+
+/* A name in the phone's tab bar, under its icon. */
+@utility tipo-pestana {
+  font-family: var(--font-sans);
+  font-size: var(--text-etiqueta);
+  font-weight: 500;
+  line-height: var(--text-etiqueta--line-height);
+  letter-spacing: normal;
+  text-transform: none;
 }
 
 /* A table column's name. */

@@ -5,20 +5,22 @@ import { z } from "zod";
 import {
   Form,
   FormControl,
-  FormDescription,
   FormField,
   FormItem,
   FormLabel,
   FormMessage,
 } from "../../components/form/form";
-import { ExampleHint } from "../../components/form/example-hint";
 import { Button } from "../../components/ui/button";
 import { Input } from "../../components/ui/input";
 import { backOfficeProblem } from "../back-office-problems";
 import { useCategoryChange } from "./expense-queries";
 
 const categorySchema = z.object({
-  name: z.string().trim().min(1, "Escribe el nombre.").max(60),
+  name: z
+    .string()
+    .trim()
+    .min(1, "Escribe el nombre.")
+    .max(60, "Hasta 60 caracteres."),
 });
 type CategoryInput = z.infer<typeof categorySchema>;
 
@@ -58,10 +60,11 @@ export function CategoryAdder({
         render={({ field }) => (
           <FormItem>
             <FormLabel>Nombre de la categoría</FormLabel>
-            <div className="flex gap-2">
+            <div className="flex items-center gap-2.5">
               <FormControl>
                 <Input
                   autoFocus={autoFocus}
+                  placeholder="Ej.: Limpieza"
                   {...field}
                   onKeyDown={(event) => {
                     if (event.key !== "Enter") return;
@@ -72,16 +75,13 @@ export function CategoryAdder({
               </FormControl>
               <Button
                 variant="neutral"
-                className="h-[44px]"
+                size="sm"
                 busy={change.isPending}
                 onClick={() => void add()}
               >
                 Agregar
               </Button>
             </div>
-            <FormDescription>
-              <ExampleHint example="Limpieza" />
-            </FormDescription>
             <FormMessage />
           </FormItem>
         )}

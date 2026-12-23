@@ -36,9 +36,9 @@ describe("the plan card names the plan's Freeze", () => {
 
     // Staff pick E4 A: the Freeze on its own row.
     expect(
-      screen.getByText(`Congelado del ${formatListDate(startsOn)} al ${formatListDate(endsOn)}`),
+      screen.getByText(`En pausa del ${formatListDate(startsOn)} al ${formatListDate(endsOn)}`),
     ).toBeOnTheScreen();
-    expect(screen.getByText("Aprobado")).toBeOnTheScreen();
+    expect(screen.getByText("Aprobada")).toBeOnTheScreen();
   });
 
   it("names a Freeze still in review", async () => {
@@ -47,9 +47,7 @@ describe("the plan card names the plan's Freeze", () => {
     const screen = await openLucia(withFreeze({ state: "requested", startsOn, endsOn }));
 
     expect(
-      screen.getByText(
-        `Pidió congelar del ${formatListDate(startsOn)} al ${formatListDate(endsOn)}`,
-      ),
+      screen.getByText(`Pidió pausar del ${formatListDate(startsOn)} al ${formatListDate(endsOn)}`),
     ).toBeOnTheScreen();
     expect(screen.getByText("Por revisar")).toBeOnTheScreen();
   });
@@ -61,7 +59,7 @@ describe("the plan card names the plan's Freeze", () => {
       { state: "withdrawn", startsOn: civilIn(2), endsOn: civilIn(4) },
     ]) {
       const screen = await openLucia(withFreeze(freeze));
-      expect(screen.queryByText(/^Congelado del|^Pidió congelar/)).toBeNull();
+      expect(screen.queryByText(/^En pausa del|^Pidió pausar/)).toBeNull();
       await cleanup();
       clearMobileQueryCache();
     }

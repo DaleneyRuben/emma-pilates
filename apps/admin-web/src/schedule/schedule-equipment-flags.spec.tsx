@@ -62,16 +62,14 @@ describe("AW02 equipment flags", () => {
     const flagged = await screen.findByRole("button", {
       name: "Reformer Pilates, 07:00, Valeria Peña, 4 de 10 lugares, faltan equipos: 7 equipos Reformer funcionando para 10 lugares",
     });
-    // FIX-084 (Horario A): one small amber dot, no warning line in the block.
+    // FIX-084 (Horario A): one small red dot, no warning line in the block.
     expect(within(flagged).getByTestId("equipment-dot")).toBeInTheDocument();
     expect(
       within(flagged).queryByText(/Faltan equipos/),
     ).not.toBeInTheDocument();
-    const notice = screen.getByRole("status", {
-      name: "2 clases con más lugares que equipos",
-    });
+    const notice = screen.getByRole("status");
     expect(notice).toHaveTextContent(
-      "2 clases con más lugares que equipos · Revisar",
+      "2 clases con más lugares que equipos. Baja su capacidad o revisa Equipos. Revisar",
     );
     expect(
       within(notice).getByRole("link", { name: "Revisar" }),
@@ -89,9 +87,7 @@ describe("AW02 equipment flags", () => {
     server.use(flags(reformerShort.slice(0, 1)));
     showWeek();
     expect(
-      await screen.findByRole("status", {
-        name: "1 clase con más lugares que equipos",
-      }),
+      await screen.findByText("1 clase con más lugares que equipos."),
     ).toBeInTheDocument();
   });
 
@@ -118,7 +114,9 @@ describe("AW02 equipment flags", () => {
         name: /^Reformer Pilates, 07:00, .*faltan equipos: 7 equipos Reformer/,
       }),
     );
-    const dialog = await screen.findByRole("dialog");
+    const dialog = await screen.findByRole("region", {
+      name: "Reformer Pilates",
+    });
     expect(
       within(dialog).getByText(
         "Faltan equipos: 7 equipos Reformer funcionando para 10 lugares. Baja su capacidad o revisa",

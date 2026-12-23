@@ -10,7 +10,6 @@ import { CivilDateInput } from "../components/form/civil-date-input";
 import {
   Form,
   FormControl,
-  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -18,10 +17,10 @@ import {
 } from "../components/form/form";
 import { FormErrorSummary } from "../components/form/form-error-summary";
 import { SidePanelBody } from "../components/panel/side-panel";
-import { avisoClass } from "../components/ui/aviso";
 import { ConfirmDialog } from "../components/ui/confirm-dialog";
 import { InlineError } from "../components/ui/inline-error";
 import { Input } from "../components/ui/input";
+import { NeutralNotice } from "../components/ui/neutral-notice";
 import { Textarea } from "../components/ui/textarea";
 import { boliviaToday } from "../lib/bolivia-time";
 import {
@@ -41,7 +40,7 @@ import {
   PromotionPanelFooter,
   type FooterAction,
 } from "./promotion-panel-footer";
-import { promotionFailureMessage } from "./promotion-problems";
+import { imageRequired, promotionFailureMessage } from "./promotion-problems";
 import { usePromotionChange } from "./promotion-queries";
 
 const attachedImage = (
@@ -106,18 +105,16 @@ export function PromotionPanelForm({
     },
   });
   const typed = useWatch({ control: form.control });
-  const publishable =
-    image !== null &&
-    [
-      typed.headline,
-      typed.description,
-      typed.displayStartsOn,
-      typed.displayEndsOn,
-    ].every((value) => (value ?? "").trim() !== "");
   const imageChanged =
     (image?.imageAssetId ?? null) !== (saved?.image?.imageAssetId ?? null);
   const wasPublished = saved?.publishedAt != null;
   const published = wasPublished && !imageChanged;
+
+  const range = windowStatus(
+    boliviaToday(),
+    typed.displayStartsOn ?? "",
+    typed.displayEndsOn ?? "",
+  );
 
   const run = async (work: () => Promise<string>) => {
     setFailure(null);
@@ -153,6 +150,11 @@ export function PromotionPanelForm({
   };
 
   const save = (outcome: Outcome) => {
+    if (outcome === "publish" && image === null) {
+      setFailure(imageRequired);
+      return undefined;
+    }
+    setFailure(null);
     mode.current = outcome === "draft" ? "draft" : "publish";
     return form.handleSubmit((values) => {
       setSending(outcome);
@@ -197,7 +199,9 @@ export function PromotionPanelForm({
           <FormErrorSummary />
           <PromotionImageField value={image} onChange={setImage} />
           {wasPublished && imageChanged ? (
-            <p className={avisoClass}>{imageChangeWarning(image !== null)}</p>
+            <NeutralNotice icon="info">
+              {imageChangeWarning(image !== null)}
+            </NeutralNotice>
           ) : null}
           <FormField
             control={form.control}
@@ -225,7 +229,7 @@ export function PromotionPanelForm({
               </FormItem>
             )}
           />
-          <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-3 max-md:grid-cols-1">
+          <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-2.5">
             <FormField
               control={form.control}
               name="displayStartsOn"
@@ -257,29 +261,24 @@ export function PromotionPanelForm({
                       minReason="La fecha de fin no puede ser anterior a la de inicio."
                     />
                   </FormControl>
-                  <FormDescription>
-                    Entre esas dos fechas la promoción aparece en el inicio de
-                    la app; fuera del rango se guarda pero no se muestra.
-                  </FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
             />
           </div>
+          <p className="tipo-secundario text-texto">
+            Entre esas dos fechas la promoción aparece en el inicio de la app;
+            fuera del rango se guarda pero no se muestra.
+          </p>
           {wasPublished ? (
-            <p className="rounded-control border border-borde bg-superficie px-3 py-2 tipo-compacto text-texto">
-              {windowStatus(
-                boliviaToday(),
-                typed.displayStartsOn ?? "",
-                typed.displayEndsOn ?? "",
-              )}
-            </p>
+            <NeutralNotice icon={range.showing ? "check" : "clock"} still>
+              {range.text}
+            </NeutralNotice>
           ) : null}
           {failure === null ? null : <InlineError>{failure}</InlineError>}
         </SidePanelBody>
         <PromotionPanelFooter
           published={published}
-          publishable={publishable}
           pending={change.isPending}
           sending={sending}
           editing={saved !== undefined}

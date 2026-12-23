@@ -4,9 +4,11 @@ import type {
 } from "@pilates/api-contracts";
 import {
   chipStyles,
+  classFigureWhite,
   ClientFace,
   colors,
   EmphasisCard,
+  figureOnRose,
   Glyph,
   radii,
   spacing,
@@ -14,7 +16,7 @@ import {
   Text,
 } from "@pilates/mobile-core";
 import type { ReactNode } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Image, Pressable, StyleSheet, View } from "react-native";
 
 import { RowCard } from "../ui/card-pieces";
 import { fullLabel } from "../ui/capacity-text";
@@ -37,6 +39,7 @@ export function ClassRosterHero({
   capacity,
   detail,
   eyebrow,
+  figureOf,
   full,
   title,
   waitlistCount,
@@ -45,6 +48,8 @@ export function ClassRosterHero({
   capacity: number;
   detail: string;
   eyebrow: string;
+  /** The class whose drawing stands behind the bar (E-H12, E-H12T); the boards of E-H13 draw none. */
+  figureOf?: string;
   full: boolean;
   title?: string;
   waitlistCount: number;
@@ -52,6 +57,16 @@ export function ClassRosterHero({
   const share = Math.min(1, booked / Math.max(capacity, 1));
   return (
     <EmphasisCard eyebrow={eyebrow} note={detail} testID="class-roster-hero" title={title}>
+      {figureOf === undefined ? null : (
+        <Image
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          resizeMode="contain"
+          source={classFigureWhite(figureOf)}
+          style={styles.figure}
+          testID="class-roster-figure"
+        />
+      )}
       {full ? (
         <StatePill testID="class-roster-full" tone="onRose">
           {fullLabel}
@@ -232,7 +247,7 @@ function ArrivalToggle({
       style={[chipStyles.box, arrived && chipStyles.boxSelected, styles.toggle]}
     >
       {arrived ? <Glyph color={colors.white} name="check" size={16} strokeWidth={1.8} /> : null}
-      <Text tone={arrived ? "onDark" : "ink"} variant="pastilla">
+      <Text tone={arrived ? "onDark" : "ink"} variant="boton-chico">
         Llegó
       </Text>
     </Pressable>
@@ -244,6 +259,7 @@ const styles = StyleSheet.create({
   body: { flex: 1, gap: spacing.xxs },
   count: { alignItems: "baseline", flexDirection: "row", flexWrap: "wrap", gap: spacing.smLg },
   emptyRow: { paddingVertical: spacing.mdLg },
+  figure: { ...figureOnRose, height: 96, position: "absolute", right: 4, top: 34, width: 104 },
   of: { flexShrink: 1 },
   person: { alignItems: "center", flex: 1, flexDirection: "row", gap: spacing.smLg },
   pressed: { opacity: 0.7 },
@@ -261,7 +277,8 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
     justifyContent: "center",
     minHeight: 44,
-    paddingHorizontal: spacing.mdLg,
+    minWidth: 84,
+    paddingHorizontal: spacing.md,
   },
   track: {
     backgroundColor: colors.secondaryTint,

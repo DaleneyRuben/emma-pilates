@@ -7,7 +7,7 @@ import {
   type AdminClientDetailDto,
 } from "@pilates/api-contracts";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { X } from "lucide-react";
+import { X } from "../../components/ui/icons";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -113,7 +113,7 @@ export function ClientProfileForm({
               onClick={onCancel}
               className={cn(closeButtonClass, "-mr-2")}
             >
-              <X size={22} strokeWidth={1.7} aria-hidden="true" />
+              <X size={22} aria-hidden="true" />
             </button>
           }
         >

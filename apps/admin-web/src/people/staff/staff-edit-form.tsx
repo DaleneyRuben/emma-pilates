@@ -14,6 +14,8 @@ import {
 } from "../../components/panel/side-panel";
 import { Button } from "../../components/ui/button";
 import { InlineError } from "../../components/ui/inline-error";
+import { NeutralNotice } from "../../components/ui/neutral-notice";
+import { BranchNote } from "./branch-note";
 import { activeBranchesQueryOptions } from "../../shell/branch/branch-queries";
 import type { StaffRole } from "../people-search";
 import { DeactivateAction } from "./staff-account-actions";
@@ -40,7 +42,7 @@ import { StaffPhotoBlock } from "./staff-photo-block";
 import { isAccountEmailLimit, staffProblem } from "./staff-problems";
 import { useStaffChange } from "./staff-queries";
 import { StaffRoleFields } from "./staff-role-fields";
-import { StaffFormSection } from "./staff-form-section";
+import { PanelBlock } from "../../components/panel/summary-rows";
 import { TrainerReferralCodeField } from "./trainer-referral-code-field";
 import { useReferralCodeDraft } from "./use-referral-code-draft";
 import { StaffSalarySection } from "./salary/staff-salary-section";
@@ -85,6 +87,7 @@ export function StaffEditForm({
   // FIX-039: the change waiting for the new address, kept from each answer.
   const [pending, setPending] = useState(member.pendingEmail);
   const [emailNotice, setEmailNotice] = useState<string | null>(null);
+  const [halfSaved, setHalfSaved] = useState(false);
   const [confirming, setConfirming] = useState<StaffFormOutput | null>(null);
   const active = member.status === "active";
   const trainer = member.role === "trainer";
@@ -113,6 +116,7 @@ export function StaffEditForm({
   }: StaffFormOutput) => {
     setFailure(null);
     setEmailNotice(null);
+    setHalfSaved(false);
     const emailChanged = active && !sameEmail(email, member.email);
     const branchIds = shown(chosen);
     // FIX-081: the gender travels with the contact, only when it changed.
@@ -185,9 +189,7 @@ export function StaffEditForm({
       if (othersSaved && emailChanged) {
         // The other changes landed before the email request failed.
         if (contactChanged || roleChanged || branchesChanged) {
-          setEmailNotice(
-            "Guardamos el nombre, el teléfono, el rol y las sucursales, pero no el correo.",
-          );
+          setHalfSaved(true);
         }
         if (isAccountEmailLimit(error)) {
           limit.start("account", error.problem.retryAfterSeconds ?? 0);
@@ -239,9 +241,13 @@ export function StaffEditForm({
       <form onSubmit={submit} noValidate className="flex flex-1 flex-col">
         <SidePanelBody>
           <FormErrorSummary />
-          {/* A limit notice stays first in the body (AW24). */}
-          <EmailLimitNotice limit={limit} />
-          <StaffFormSection title="Datos">
+          {halfSaved ? (
+            <InlineError>
+              Guardamos el nombre, el teléfono, el rol y las sucursales, pero no
+              el correo.
+            </InlineError>
+          ) : null}
+          <PanelBlock title="Datos">
             <StaffPhotoBlock member={member} />
             <StaffContactField control={form.control} name="name" />
             {member.status === "pending" ? (
@@ -254,7 +260,9 @@ export function StaffEditForm({
                   name={member.name}
                   typed={typedEmail}
                 />
-                {pending === null ? null : (
+                {pending === null ? (
+                  <EmailLimitNotice limit={limit} />
+                ) : (
                   <PendingEmailChange
                     limit={limit}
                     member={member}
@@ -269,60 +277,51 @@ export function StaffEditForm({
                   />
                 )}
                 {emailNotice === null ? null : (
-                  <p role="status" className="tipo-secundario text-texto">
-                    {emailNotice}
-                  </p>
+                  <NeutralNotice icon="check">{emailNotice}</NeutralNotice>
                 )}
               </>
             )}
             <PhoneFormField control={form.control} name="phone" />
-          </StaffFormSection>
-          <StaffFormSection title="Rol y sucursales">
+          </PanelBlock>
+          <PanelBlock title="Rol y sucursales">
             <StaffRoleFields
               control={form.control}
               role={role}
               gender={gender}
-              branchNote={`Si sacas una sucursal, sus clases ya asignadas no se reasignan solas.${
-                trainer
-                  ? " Cámbialas de instructora en Horario antes de guardar."
-                  : ""
-              }`}
+              branchNote={<BranchNote trainer={trainer} />}
             />
-          </StaffFormSection>
+          </PanelBlock>
           {trainer && role === "trainer" ? (
             <StaffPayPeriodSection draft={payPeriod} />
           ) : null}
           {trainer ? (
-            <StaffFormSection title="Código de invitación">
+            <PanelBlock title="Código de invitación">
               <TrainerReferralCodeField draft={referral} />
-            </StaffFormSection>
+            </PanelBlock>
           ) : null}
           <StaffSalarySection draft={salary} role={member.role as StaffRole} />
           {failure === null ? null : <InlineError>{failure}</InlineError>}
         </SidePanelBody>
         <SidePanelFooter>
-          <div className="flex flex-wrap items-center justify-end gap-3">
-            {member.status === "pending" ? (
-              <CancelInvitationAction
-                member={member}
-                onDone={onDone}
-                onFailure={setFailure}
-              />
-            ) : (
-              <DeactivateAction
-                member={member}
-                onDone={onDone}
-                onFailure={setFailure}
-              />
-            )}
-            <Button
-              type="submit"
-              size="lg"
-              busy={form.formState.isSubmitting || change.isPending}
-            >
-              Guardar cambios
-            </Button>
-          </div>
+          <Button
+            type="submit"
+            busy={form.formState.isSubmitting || change.isPending}
+          >
+            Guardar cambios
+          </Button>
+          {member.status === "pending" ? (
+            <CancelInvitationAction
+              member={member}
+              onDone={onDone}
+              onFailure={setFailure}
+            />
+          ) : (
+            <DeactivateAction
+              member={member}
+              onDone={onDone}
+              onFailure={setFailure}
+            />
+          )}
         </SidePanelFooter>
       </form>
       <EmailChangeDialog

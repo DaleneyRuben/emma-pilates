@@ -53,10 +53,13 @@ describe("Editar clase header after a booking", () => {
     await user.click(
       await screen.findByRole("button", { name: "Reservar a una clienta" }),
     );
-    const panel = await screen.findByRole("dialog", {
+    const panel = await screen.findByRole("region", {
       name: "Reservar a una clienta",
     });
-    await user.type(within(panel).getByLabelText("Buscar clienta"), "Ma");
+    await user.type(
+      within(panel).getByRole("searchbox", { name: "Buscar clienta" }),
+      "Ma",
+    );
     await user.click(
       await within(panel).findByRole("button", {
         name: `Elegir a ${mariana.name}`,
@@ -66,13 +69,13 @@ describe("Editar clase header after a booking", () => {
       within(panel).getByRole("button", { name: "Confirmar la reserva" }),
     );
 
-    const detail = await screen.findByRole("dialog", { name: classPanelName });
+    const detail = await screen.findByRole("region", { name: classPanelName });
     expect(
       await within(detail).findByText("Mariana Peña quedó reservada."),
     ).toBeInTheDocument();
     expect(
       await within(detail).findByText(
-        new RegExp(`^5 de ${mondayReformer.capacity} lugares ·`),
+        new RegExp(`· 5 de ${mondayReformer.capacity} reservas$`),
       ),
     ).toBeInTheDocument();
     expect(

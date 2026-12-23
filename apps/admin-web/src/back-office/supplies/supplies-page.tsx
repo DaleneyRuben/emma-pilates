@@ -1,6 +1,5 @@
 import type { AdminSupplyDto } from "@pilates/api-contracts";
 import { useQuery } from "@tanstack/react-query";
-import { createColumnHelper } from "@tanstack/react-table";
 import {
   CatalogPage,
   RowOpener,
@@ -10,19 +9,23 @@ import type { SearchChange } from "../../catalog/catalog-search";
 import { NoBranchPage } from "../../components/page/no-branch-page";
 import {
   countFormat,
-  pageRangeLabel,
+  countedRange,
   type ListSearch,
 } from "../../components/table/pagination";
+import type { RowCard } from "../../components/table/list-row";
+import { Button } from "../../components/ui/button";
+import { IconDisc } from "../../components/ui/icon-disc";
+import { Package } from "../../components/ui/icons";
 import { StatusPill } from "../../components/ui/status-pill";
 import { TextLink } from "../../components/ui/text-link";
 import { useAdminRole } from "../../session/admin-role";
 import type { Branch } from "../../shell/branch/branch-context";
 import { useBranchSelection } from "../../shell/branch/use-branch-selection";
+import { useIsNarrowViewport } from "../../shell/use-media-query";
 import { SupplyMovementForm } from "./movement-panel";
+import { unitsLabel } from "./supply-format";
 import { SupplyPanelForm } from "./supply-panel";
 import { supplyTableQueryOptions } from "./supply-queries";
-
-const columns = createColumnHelper<AdminSupplyDto>();
 
 // The Coordinator records movements but never edits a Supply (ADR-0108), so
 // her rows name the Supply without opening it.
@@ -42,76 +45,102 @@ const movementAction = (
   ),
 });
 
-// FIX-090: 44 px targets, apart, so a phone tap lands on the one meant.
-// Follow-up 285: they are links (`enlace`); hover thickens the underline and
-// never changes the colour (rule 6).
-const rowLink =
-  "inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-control px-2";
+/** FIX-088 (Insumos B): each row logs its own Withdrawal or Restock. */
+function MovementButtons({
+  branchId,
+  supply,
+  act,
+}: {
+  branchId: string;
+  supply: AdminSupplyDto;
+  act: (action: PanelAction) => void;
+}) {
+  return (["withdrawal", "restock"] as const).map((kind) => {
+    const action = movementAction(branchId, kind, supply);
+    return (
+      <Button
+        key={kind}
+        variant="neutral"
+        size="sm"
+        aria-label={`${action.label} de ${supply.name}`}
+        // Nothing to withdraw from an empty Supply.
+        disabled={kind === "withdrawal" && supply.quantityOnHand <= 0}
+        onClick={(event) => {
+          event.stopPropagation();
+          act(action);
+        }}
+      >
+        {kind === "withdrawal" ? "Retiro" : "Reposición"}
+      </Button>
+    );
+  });
+}
 
-const supplyColumns =
-  (branchId: string, managesCatalog: boolean) =>
-  (open: (row: AdminSupplyDto) => void, act: (action: PanelAction) => void) => [
-    columns.accessor("name", {
-      header: "Nombre",
-      cell: ({ row }) =>
-        managesCatalog ? (
+// Follow-up 345 (RW-insumos): the box, the Supply with its stock, its state
+// and its actions; on the phone the row itself opens the edit.
+const supplyCard =
+  (branchId: string, managesCatalog: boolean, narrow: boolean) =>
+  (
+    supply: AdminSupplyDto,
+    open: (row: AdminSupplyDto) => void,
+    act: (action: PanelAction) => void,
+  ): RowCard => {
+    const movements = (
+      <MovementButtons branchId={branchId} supply={supply} act={act} />
+    );
+    return {
+      avatar: (
+        <IconDisc>
+          <Package size={20} aria-hidden="true" />
+        </IconDisc>
+      ),
+      title:
+        managesCatalog && narrow ? (
           <RowOpener
-            label={row.original.name}
-            onOpen={() => open(row.original)}
+            label={supply.name}
+            action={`Editar ${supply.name}`}
+            onOpen={() => open(supply)}
           />
         ) : (
-          <span className="tipo-titulo-fila text-texto">
-            {row.original.name}
-          </span>
+          supply.name
         ),
-    }),
-    columns.accessor("quantityOnHand", {
-      header: "Cantidad en stock",
-      meta: { align: "right" },
-      cell: ({ getValue }) => (
-        <span className="tipo-titulo-fila text-texto tabular">
-          {countFormat.format(getValue())}
-        </span>
+      lines: [`${unitsLabel(supply.quantityOnHand)} en stock`],
+      // At or below the threshold (BKO-001 D8).
+      status: (selected) => (
+        <StatusPill
+          tone={supply.lowStock ? "accion" : "neutral"}
+          plain={selected}
+        >
+          {supply.lowStock ? "Stock bajo" : "Suficiente"}
+        </StatusPill>
       ),
-    }),
-    // At or below the threshold (BKO-001 D8); nothing otherwise.
-    columns.accessor("lowStock", {
-      header: "Estado",
-      cell: ({ getValue }) =>
-        getValue() ? (
-          <StatusPill tone="advertencia">Stock bajo</StatusPill>
-        ) : (
-          <span className="text-texto">Suficiente</span>
-        ),
-    }),
-    // FIX-088 (Insumos B): each row logs its own Withdrawal or Restock.
-    columns.display({
-      id: "actions",
-      header: "",
-      meta: { align: "right" },
-      cell: ({ row }) => (
-        <span className="inline-flex gap-3">
-          {(["withdrawal", "restock"] as const).map((kind) => (
-            <TextLink
-              key={kind}
-              aria-label={`${kind === "withdrawal" ? "Registrar retiro" : "Registrar reposición"} de ${row.original.name}`}
-              // Nothing to withdraw from an empty Supply.
-              disabled={
-                kind === "withdrawal" && row.original.quantityOnHand <= 0
-              }
-              className={rowLink}
-              onClick={(event) => {
-                event.stopPropagation();
-                act(movementAction(branchId, kind, row.original));
-              }}
-            >
-              {kind === "withdrawal" ? "Retiro" : "Reposición"}
-            </TextLink>
-          ))}
-        </span>
-      ),
-    }),
-  ];
+      chevron: narrow,
+      ...(narrow
+        ? { actions: <span className="flex gap-2">{movements}</span> }
+        : {
+            aside: (
+              <span className="flex items-center gap-2">
+                {movements}
+                {managesCatalog ? (
+                  <TextLink
+                    className="ml-0.5"
+                    aria-label={`Editar ${supply.name}`}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      open(supply);
+                    }}
+                  >
+                    Editar
+                  </TextLink>
+                ) : null}
+              </span>
+            ),
+          }),
+    };
+  };
+
+// The rows are drawn by `supplyCard`; a list has no columns of its own.
+const noColumns = () => [];
 
 const lowStockLine = (branch: Branch, count: number | undefined) =>
   count === undefined
@@ -140,6 +169,7 @@ function BranchSupplies({
 }) {
   const query = useQuery(supplyTableQueryOptions(branch.id, search));
   const managesCatalog = useAdminRole() === "administrator";
+  const narrow = useIsNarrowViewport();
 
   return (
     <CatalogPage
@@ -153,13 +183,13 @@ function BranchSupplies({
       filter={null}
       search={search}
       onPageChange={(page) => onSearchChange({ page })}
-      rangeLabel={(window) =>
-        window.totalItems === 0
-          ? pageRangeLabel(window)
-          : `${pageRangeLabel(window)} ${window.totalItems === 1 ? "insumo" : "insumos"}`
-      }
+      rangeLabel={(window) => countedRange(window, "insumo", "insumos")}
       query={query}
-      columns={supplyColumns(branch.id, managesCatalog)}
+      rows
+      beside
+      detailWidth={420}
+      columns={noColumns}
+      card={supplyCard(branch.id, managesCatalog, narrow)}
       canOpen={() => managesCatalog}
       renderForm={(supply, done) => (
         <SupplyPanelForm branchId={branch.id} supply={supply} onDone={done} />
@@ -185,6 +215,7 @@ export function SuppliesPage({
         title="Insumos"
         pending={status === "pending"}
         loadingMessage="Cargando insumos…"
+        emptyTitle="Sin sucursal"
         emptyMessage="Todavía no hay sucursales activas. Crea una en Sucursales para llevar sus insumos."
       />
     );

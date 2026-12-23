@@ -14,14 +14,38 @@ export async function signIn(
   await page.getByLabel("Correo electrónico").fill(account.email);
   await page.getByLabel("Contraseña", { exact: true }).fill(fixtures.password);
   await page.getByRole("button", { name: "Iniciar sesión" }).click();
+  // The phone keeps the account cell on «Más».
+  const phone = (page.viewportSize()?.width ?? 1280) < 1024;
   await expect(
-    page.getByRole("button", { name: `Tu cuenta: ${account.name}` }),
+    phone
+      ? tabBar(page)
+      : page.getByRole("button", { name: `Tu cuenta: ${account.name}` }),
   ).toBeVisible();
 }
 
-/** Follow-up 232's icon rail, present from the lg breakpoint up. */
+/** The phone's floating tab bar (follow-up 345). */
+export const tabBar = (page: Page) =>
+  page
+    .getByRole("navigation", { name: "Secciones" })
+    .filter({ has: page.getByRole("link", { name: /^Más/ }) });
+
+/** Opens a page the tab bar does not hold, from «Más». */
+export async function openFromMore(
+  page: Page,
+  name: string | RegExp,
+): Promise<void> {
+  await tabBar(page).getByRole("link", { name: /^Más/ }).click();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Más" }),
+  ).toBeVisible();
+  await page.getByRole("main").getByRole("link", { name }).click();
+}
+
+/** The side menu, present from the lg breakpoint up. */
 export const sidebar = (page: Page) =>
-  page.getByRole("navigation", { name: "Secciones" });
+  page
+    .getByRole("navigation", { name: "Secciones" })
+    .filter({ hasNot: page.getByRole("link", { name: /^Más/ }) });
 
 /**
  * Counts the page's `/api/` requests from now on; `settled()` waits until

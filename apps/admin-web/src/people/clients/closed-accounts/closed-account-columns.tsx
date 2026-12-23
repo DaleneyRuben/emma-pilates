@@ -4,6 +4,7 @@ import { ClientPhoto } from "../../../components/client-photo";
 import type { RowCard } from "../../../components/table/list-row";
 import { StatusPill } from "../../../components/ui/status-pill";
 import { phoneWithFlag } from "../../../lib/phone-number";
+import { ClientEmail } from "../client-email";
 import { sinceDate } from "../clients-csv";
 import { WithdrawContactAction } from "./withdraw-contact-action";
 
@@ -26,7 +27,7 @@ export const closedAccountColumns = (onWithdrawn: (notice: string) => void) => [
     header: "Contacto",
     cell: ({ row }) => (
       <span className="flex flex-col tipo-secundario text-texto">
-        <span className="break-all">{row.original.email}</span>
+        <ClientEmail email={row.original.email} />
         {/* No «Celular incompleto» warning: nobody can complete it now. */}
         {row.original.phone === null ? (
           <span className="text-texto">—</span>

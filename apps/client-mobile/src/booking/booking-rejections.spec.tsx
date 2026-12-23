@@ -138,7 +138,7 @@ describe("Client booking rejection messages", () => {
     ["session_full", "La clase ya no tiene lugares."],
     // C04k3: the short refusal.
     ["booking_before_start_date", "Tu plan todavía no empieza."],
-    ["booking_during_freeze", "Tu plan está congelado en esa fecha."],
+    ["booking_during_freeze", "Tu plan está en pausa ese día."],
     ["booking_window_exceeded", "Esa clase todavía no abre para reservar."],
   ])("names a refused reschedule by %s", async (code, message) => {
     const { from, until } = civilDateRange(boliviaCivilDate(new Date(insideWindow.startsAt)));

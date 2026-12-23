@@ -125,9 +125,7 @@ describe("AW14 Expense form on a desktop browser", () => {
     );
     const name = within(panel).getByLabelText("Nombre de la categoría");
     await user.click(within(panel).getByRole("button", { name: "Agregar" }));
-    expect(name).toHaveAccessibleDescription(
-      "Ej.: Limpieza Escribe el nombre.",
-    );
+    expect(name).toHaveAccessibleDescription("Escribe el nombre.");
 
     await user.type(name, " Limpieza {Enter}");
 
@@ -164,9 +162,7 @@ describe("AW14 Expense form on a desktop browser", () => {
     await waitFor(() =>
       expect(
         within(panel).getByLabelText("Nombre de la categoría"),
-      ).toHaveAccessibleDescription(
-        "Ej.: Limpieza Ya existe una categoría con ese nombre.",
-      ),
+      ).toHaveAccessibleDescription("Ya existe una categoría con ese nombre."),
     );
   });
 
@@ -184,7 +180,11 @@ describe("AW14 Expense form on a desktop browser", () => {
       ),
     );
     const { user } = renderAdmin("/dinero/gastos");
-    await user.click(await screen.findByRole("button", { name: "Reparación" }));
+    await user.click(
+      await screen.findByRole("button", {
+        name: "Editar el gasto de Reparación",
+      }),
+    );
     const panel = await screen.findByRole("dialog", { name: "Editar gasto" });
     expect(within(panel).getByLabelText("Categoría")).toHaveValue(repair.id);
     expect(within(panel).getByLabelText("Monto")).toHaveValue("450,50");

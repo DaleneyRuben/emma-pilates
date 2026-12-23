@@ -1,5 +1,6 @@
 import { cn } from "../../lib/cn";
 import { chipClass as baseChip, selectedClass } from "../ui/chip";
+import { OptionBox } from "./option-box";
 
 const chipClass = cn(baseChip, "flex flex-1 cursor-pointer");
 const chosenClass = selectedClass;
@@ -17,7 +18,6 @@ export function ChoiceChips<Value extends string>({
   onChange,
   className,
   showLegend = false,
-  onStrong = false,
 }: {
   legend: string;
   name: string;
@@ -28,8 +28,6 @@ export function ChoiceChips<Value extends string>({
   className?: string;
   /** Draw the legend as a field label above the chips. */
   showLegend?: boolean;
-  /** Over the rose card: no white, the chosen one solid cacao. */
-  onStrong?: boolean;
 }) {
   return (
     <fieldset className={cn("flex gap-2", className)}>
@@ -41,14 +39,7 @@ export function ChoiceChips<Value extends string>({
       {options.map(([option, label]) => (
         <label
           key={option}
-          className={cn(
-            chipClass,
-            option === value && chosenClass,
-            onStrong &&
-              (option === value
-                ? "bg-sobre-destacado text-sobre-primario inset-ring-sobre-destacado hover:bg-sobre-destacado"
-                : "bg-transparent text-sobre-destacado inset-ring-sobre-destacado hover:bg-transparent"),
-          )}
+          className={cn(chipClass, option === value && chosenClass)}
         >
           <input
             type="radio"
@@ -65,8 +56,11 @@ export function ChoiceChips<Value extends string>({
   );
 }
 
-/** The same chips over native checkboxes, for a choice of several. */
-export function MultiChoiceChips<Value extends string>({
+/**
+ * A choice of several (345): one closed box per option over a native
+ * checkbox; the chosen ones have the rose line.
+ */
+export function CheckOptions<Value extends string>({
   legend,
   name,
   values,
@@ -80,33 +74,26 @@ export function MultiChoiceChips<Value extends string>({
   onChange: (values: Value[]) => void;
 }) {
   return (
-    <fieldset className="flex flex-wrap gap-2">
+    <fieldset className="flex flex-col gap-2">
       <legend className="sr-only">{legend}</legend>
-      {options.map(([option, label]) => {
-        const checked = values.includes(option);
-        return (
-          <label
-            key={option}
-            className={cn(chipClass, "flex-none", checked && chosenClass)}
-          >
-            <input
-              type="checkbox"
-              name={name}
-              value={option}
-              checked={checked}
-              onChange={() =>
-                onChange(
-                  checked
-                    ? values.filter((value) => value !== option)
-                    : [...values, option],
-                )
-              }
-              className="sr-only"
-            />
-            {label}
-          </label>
-        );
-      })}
+      {options.map(([option, label]) => (
+        <OptionBox
+          key={option}
+          type="checkbox"
+          name={name}
+          value={option}
+          checked={values.includes(option)}
+          onChange={(checked) =>
+            onChange(
+              checked
+                ? [...values, option]
+                : values.filter((value) => value !== option),
+            )
+          }
+        >
+          {label}
+        </OptionBox>
+      ))}
     </fieldset>
   );
 }

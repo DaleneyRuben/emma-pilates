@@ -81,7 +81,7 @@ export const createFreezeCommands = (
     if (reason.length < 1 || reason.length > 300) {
       throw new PaymentRuleError(
         'freeze_not_allowed',
-        'Este plan no se puede congelar.',
+        'Este plan no se puede pausar.',
       );
     }
     return prisma.$transaction(async (transaction) => {
@@ -99,7 +99,7 @@ export const createFreezeCommands = (
       if (subscription === null) {
         throw new PaymentRuleError(
           'freeze_not_allowed',
-          'Este plan no se puede congelar.',
+          'Este plan no se puede pausar.',
         );
       }
       const decision = await assertFreezeRequestAllowed(transaction, {
@@ -153,8 +153,8 @@ export const createFreezeCommands = (
           category: 'subscription_payment',
           type: 'freeze_requested',
           businessEventKey: `freeze-requested:${created.id}`,
-          title: 'Congelamiento por revisar',
-          message: 'Tienes una solicitud de congelamiento pendiente.',
+          title: 'Pausa por revisar',
+          message: 'Tienes una solicitud de pausa pendiente.',
           destination: { type: 'freeze', id: created.id },
           occurredAt: now,
         });
@@ -256,13 +256,13 @@ export const createFreezeCommands = (
       if (freeze === null) {
         throw new PaymentRuleError(
           'freeze_not_allowed',
-          'Este plan no se puede congelar.',
+          'Este plan no se puede pausar.',
         );
       }
       if (freeze.state !== FreezeState.REQUESTED) {
         throw new PaymentRuleError(
           'freeze_already_decided',
-          'Este congelamiento ya fue decidido.',
+          'Esta pausa ya fue decidida.',
         );
       }
       const now = dependencies.now();
@@ -277,7 +277,7 @@ export const createFreezeCommands = (
       if (withdrawn.count === 0) {
         throw new PaymentRuleError(
           'freeze_already_decided',
-          'Este congelamiento ya fue decidido.',
+          'Esta pausa ya fue decidida.',
         );
       }
       const auditRecordId = await audit(transaction, {

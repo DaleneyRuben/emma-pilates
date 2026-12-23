@@ -66,7 +66,7 @@ export function FrozenLegend({ freeze }: { freeze: ApprovedFreeze }) {
   return (
     <NoticeRow
       icon="lock"
-      message={`Plan congelado ${rangeInSentence(freeze)}`}
+      message={`Plan en pausa ${rangeInSentence(freeze)}`}
       testID="browse-frozen-legend"
     />
   );
@@ -75,7 +75,7 @@ export function FrozenLegend({ freeze }: { freeze: ApprovedFreeze }) {
 /**
  * C1 B (owner 2026-11-19): a frozen day on Reservar explains the Freeze and
  * offers the first day she can book, instead of greyed-out classes. C03g
- * draws it as the screen's 600 hero (snowflake disc, white link) with the
+ * draws it as the screen's 600 hero (white link) with the
  * day she is back as the solid button under it; C03p has no button.
  */
 export function FrozenDayCard({
@@ -100,20 +100,20 @@ export function FrozenDayCard({
     <>
       <View style={styles.card} testID="browse-frozen-day">
         <Text accessibilityRole="header" tone="onRose" variant="titulo-seccion">
-          {`${weekdayAndDay(day)}: plan congelado`}
+          {`${weekdayAndDay(day)}: plan en pausa`}
         </Text>
         <Text
           tone="onRose"
           variant="cuerpo"
         >{`${freezeRange(freeze.startsOn, freeze.endsOn)}.${moved}`}</Text>
         <Pressable
-          accessibilityLabel="Ver mi congelamiento"
+          accessibilityLabel="Ver mi pausa"
           accessibilityRole="button"
           onPress={onOpenFreeze}
           style={styles.link}
         >
           <Text tone="onRose" variant="enlace">
-            Ver mi congelamiento
+            Ver mi pausa
           </Text>
         </Pressable>
       </View>

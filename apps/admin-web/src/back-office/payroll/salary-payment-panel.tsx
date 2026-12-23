@@ -11,13 +11,11 @@ import { pastCivilDateField } from "../../components/form/date-field";
 import {
   Form,
   FormControl,
-  FormDescription,
   FormField,
   FormItem,
   FormLabel,
   FormMessage,
 } from "../../components/form/form";
-import { ExampleHint } from "../../components/form/example-hint";
 import { FormErrorSummary } from "../../components/form/form-error-summary";
 import {
   bolivianosField,
@@ -148,6 +146,9 @@ export function SalaryPaymentPanelForm({
             render={({ field }) => (
               <FormItem>
                 <FormLabel>Persona</FormLabel>
+                {staff.isError ? (
+                  <InlineError>No pudimos cargar al personal</InlineError>
+                ) : null}
                 <FormControl>
                   <Select {...field} disabled={!staff.isSuccess}>
                     <option value="">
@@ -178,11 +179,12 @@ export function SalaryPaymentPanelForm({
               <FormItem>
                 <FormLabel>Monto</FormLabel>
                 <FormControl>
-                  <Input inputMode="decimal" {...field} />
+                  <Input
+                    inputMode="decimal"
+                    placeholder="Ej.: 3.500,00"
+                    {...field}
+                  />
                 </FormControl>
-                <FormDescription>
-                  <ExampleHint example="3.500,00" />
-                </FormDescription>
                 <FormMessage />
               </FormItem>
             )}
@@ -216,7 +218,6 @@ export function SalaryPaymentPanelForm({
         <SidePanelFooter>
           <Button
             type="submit"
-            size="lg"
             busy={change.isPending}
             disabled={receipt === null || uploading}
             aria-describedby={receipt === null ? receiptHintId : undefined}

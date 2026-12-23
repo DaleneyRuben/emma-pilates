@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import type { StaffMemberDto, StaffPayRowDto } from "@pilates/api-contracts";
+import type { StaffPayRowDto } from "@pilates/api-contracts";
 import { formatListDate } from "@pilates/api-contracts";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useId, useState } from "react";
@@ -21,7 +21,6 @@ import {
   bolivianosText,
 } from "../../../components/form/money-field";
 import {
-  SidePanel,
   SidePanelBody,
   SidePanelFooter,
 } from "../../../components/panel/side-panel";
@@ -33,14 +32,13 @@ import { formatBolivianos, parseBolivianos } from "../../../lib/money";
 import { refreshAfterSalaryPayment } from "../../back-office-cache";
 import { backOfficeProblem } from "../../back-office-problems";
 import { attendancePendingMessage } from "../attendance-pending-message";
-import type { DoneNoticeText } from "../pay-done-notice";
 import { PayoutQrSlot } from "../payout-qr/payout-qr-slot";
 import {
   SalaryReceiptField,
   type SalaryReceipt,
 } from "../salary-receipt-field";
 import { OwedBlock } from "./owed-block";
-import { calculatedHelp, panelLine } from "./staff-pay-format";
+import { calculatedHelp } from "./staff-pay-format";
 import { payStatementRequest, staffPayKeyPrefix } from "./staff-pay-queries";
 
 const paySchema = z.object({
@@ -72,12 +70,17 @@ function failureOf(error: unknown, row: StaffPayRowDto): string {
   return backOfficeProblem(error).message;
 }
 
-function PayStaffForm({
+/**
+ * Owner, 2026-11-28 (RW-sueldos-personal-nutricionista): «Pagar» pays the
+ * person's statement for any Role. Paying approves it with the receipt,
+ * the amount and the day chosen; the API tells her (salary_paid).
+ */
+export function PayStaffForm({
   row,
   onPaid,
 }: {
   row: StaffPayRowDto;
-  onPaid: (notice: DoneNoticeText) => void;
+  onPaid: (notice: string) => void;
 }) {
   const queryClient = useQueryClient();
   const receiptHintId = useId();
@@ -102,9 +105,9 @@ function PayStaffForm({
         paidOn: values.date,
       }),
     onSuccess: async (_, values) => {
-      onPaid({
-        text: `Pagaste ${formatBolivianos(values.amountCentavos)} a ${name}. Le avisamos y ya lo ve en Mis pagos.`,
-      });
+      onPaid(
+        `Pagaste ${formatBolivianos(values.amountCentavos)} a ${name}. Le avisamos y ya lo ve en Mis pagos.`,
+      );
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: staffPayKeyPrefix }),
         refreshAfterSalaryPayment(queryClient),
@@ -134,7 +137,7 @@ function PayStaffForm({
             staffName={name}
           />
           <div className="flex flex-col gap-2">
-            <div className="grid grid-cols-1 gap-4 min-[480px]:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-2.5">
               <FormField
                 control={form.control}
                 name="amountCentavos"
@@ -182,7 +185,6 @@ function PayStaffForm({
         <SidePanelFooter>
           <Button
             type="submit"
-            size="lg"
             busy={pay.isPending}
             disabled={receipt?.kind !== "uploaded" || uploading}
             aria-describedby={receipt === null ? receiptHintId : undefined}
@@ -191,43 +193,11 @@ function PayStaffForm({
               ? "Pagar"
               : `Pagar ${formatBolivianos(typed)}`}
           </Button>
-          <p className="text-center tipo-secundario text-texto">
+          <p className="tipo-secundario text-texto">
             {`${firstName(name)} recibe un aviso y lo ve en Mis pagos.`}
           </p>
         </SidePanelFooter>
       </form>
     </Form>
-  );
-}
-
-/**
- * Owner, 2026-11-28 (RW-sueldos-personal-nutricionista): «Pagar» pays the
- * person's statement for any Role. Paying approves it with the receipt,
- * the amount and the day chosen; the API tells her (salary_paid).
- */
-export function PayStaffPanel({
-  row,
-  staff,
-  onClose,
-  onPaid,
-}: {
-  row: StaffPayRowDto | null;
-  staff: StaffMemberDto[] | undefined;
-  onClose: () => void;
-  onPaid: (notice: DoneNoticeText) => void;
-}) {
-  return (
-    <SidePanel
-      open={row !== null}
-      onOpenChange={(open) => {
-        if (!open) onClose();
-      }}
-      title={row === null ? "" : `Pagar a ${row.statement.staffMemberName}`}
-      description={row === null ? undefined : panelLine(row, staff)}
-    >
-      {row === null ? null : (
-        <PayStaffForm key={row.statement.id} row={row} onPaid={onPaid} />
-      )}
-    </SidePanel>
   );
 }

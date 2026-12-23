@@ -95,14 +95,14 @@ describe("Horario: the hours with no class fold", () => {
     ).toHaveLength(2);
   });
 
-  it("folds a week with no class into one strip", async () => {
+  it("folds only the middle of the day in a week with no class", async () => {
     server.use(http.get(apiUrl(sessionsPath), () => jsonResponse([])));
     renderAdmin(`/horario?week=${nextMonday}`);
     const week = await screen.findByRole("table", { name: "Semana" });
 
     expect(
       await within(week).findByRole("button", {
-        name: "Ver de 06:00 a 22:00 · sin clases esta semana",
+        name: "Ver de 11:00 a 18:00 · sin clases esta semana",
       }),
     ).toBeInTheDocument();
   });
@@ -121,7 +121,7 @@ describe("Horario: the hours with no class fold", () => {
       within(week)
         .getAllByText(/^\d\d:00$/, { selector: "[data-hour-label]" })
         .map((label) => label.textContent),
-    ).toEqual(["07:00", "16:00"]);
+    ).toEqual(["06:00", "07:00", "16:00"]);
   });
 
   // Independent review: the strip is a cell of the week that says it is

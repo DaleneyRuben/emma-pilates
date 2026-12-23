@@ -89,9 +89,9 @@ describe("Mi plan with a Freeze", () => {
     ).toBeOnTheScreen();
     expect(screen.getByText("Tu plan vencería el")).toBeOnTheScreen();
     expect(screen.getByText(dayMonth(addCivilDays(termEndsOn, 7)))).toBeOnTheScreen();
-    expect(screen.queryByText("Tu solicitud de congelamiento está en revisión.")).toBeNull();
+    expect(screen.queryByText("Tu solicitud de pausa está en revisión.")).toBeNull();
     expect(screen.queryByText("Te avisamos cuando la administración responda.")).toBeNull();
-    expect(screen.queryByRole("button", { name: /^Congelar plan/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Pausar plan/ })).toBeNull();
 
     // Owner 2026-11-08 («LO APRUEBO»): a discreet link, a sheet like
     // «¿Cerrar sesión?», then the freeze row again and a toast.
@@ -100,7 +100,7 @@ describe("Mi plan with a Freeze", () => {
       expect(screen.getByText("¿Retirar tu solicitud?")).toBeOnTheScreen();
     });
     expect(
-      screen.getByText(`Vence el ${dayMonth(termEndsOn)}. Podrás pedir otro después.`),
+      screen.getByText(`Vence el ${dayMonth(termEndsOn)}. Podrás pedir otra después.`),
     ).toBeOnTheScreen();
     // The sheet closes from its X; only the top bar says «Volver a Inicio».
     expect(screen.getAllByRole("button", { name: /^Volver/ })).toHaveLength(1);
@@ -113,14 +113,14 @@ describe("Mi plan with a Freeze", () => {
     await fireEvent.press(confirm[confirm.length - 1]);
 
     await waitFor(() => {
-      expect(screen.getByRole("button", { name: /^Congelar plan/ })).toBeOnTheScreen();
+      expect(screen.getByRole("button", { name: /^Pausar plan/ })).toBeOnTheScreen();
     });
     expect(screen.getByText("Retiramos tu solicitud")).toBeOnTheScreen();
     expect(withdrawn).toEqual(["freeze-1"]);
     expect(screen.queryByText(/^En revisión/)).toBeNull();
   });
 
-  it("says «Congelado del … al …» before an approved Freeze starts", async () => {
+  it("says «En pausa del … al …» before an approved Freeze starts", async () => {
     const start = addCivilDays(today, 1);
     const end = addCivilDays(start, 6);
     const screen = await openMiPlan({
@@ -134,17 +134,15 @@ describe("Mi plan with a Freeze", () => {
         ),
     });
 
-    expect(screen.getByText("Aprobado")).toBeOnTheScreen();
-    expect(
-      screen.getByText(`Congelado ${freezeRange(start, end).toLowerCase()}`),
-    ).toBeOnTheScreen();
+    expect(screen.getByText("Aprobada")).toBeOnTheScreen();
+    expect(screen.getByText(`En pausa ${freezeRange(start, end).toLowerCase()}`)).toBeOnTheScreen();
     await openFreezeRow(screen);
     expect(screen.getByText("Ahora vence el")).toBeOnTheScreen();
     expect(screen.getByText("Tus reservas de esos días volvieron a tu plan.")).toBeOnTheScreen();
-    expect(screen.queryByText(/está congelado hasta/)).toBeNull();
+    expect(screen.queryByText(/está en pausa hasta/)).toBeNull();
   });
 
-  it("says «Congelado hasta …» while the Freeze runs", async () => {
+  it("says «En pausa hasta …» while the Freeze runs", async () => {
     const start = addCivilDays(today, -2);
     const end = addCivilDays(today, 4);
     const screen = await openMiPlan({
@@ -158,8 +156,8 @@ describe("Mi plan with a Freeze", () => {
     });
 
     // Round 2 C12e: the title alone, no tag and no note.
-    expect(screen.queryByText(/^Congelado ·/)).toBeNull();
-    expect(screen.getByText(`Congelado hasta el ${dayMonth(end)}`)).toBeOnTheScreen();
+    expect(screen.queryByText(/^En pausa ·/)).toBeNull();
+    expect(screen.getByText(`En pausa hasta el ${dayMonth(end)}`)).toBeOnTheScreen();
     await openFreezeRow(screen);
     expect(screen.getByText("Vuelves a reservar")).toBeOnTheScreen();
     expect(screen.getByText(dayMonth(addCivilDays(end, 1)))).toBeOnTheScreen();
@@ -182,9 +180,9 @@ describe("Mi plan with a Freeze", () => {
         ),
     });
 
-    expect(screen.getByText("No aprobado")).toBeOnTheScreen();
-    expect(screen.queryByText(/no aprobó este congelamiento/)).toBeNull();
-    expect(screen.getByRole("button", { name: /^Pedir otro congelamiento/ })).toBeOnTheScreen();
+    expect(screen.getByText("No aprobada")).toBeOnTheScreen();
+    expect(screen.queryByText(/no aprobó esta pausa/)).toBeNull();
+    expect(screen.getByRole("button", { name: /^Volver a pedir una pausa/ })).toBeOnTheScreen();
   });
 
   it("turns the freeze row off when the next plan starts the day after", async () => {
@@ -194,9 +192,9 @@ describe("Mi plan with a Freeze", () => {
     });
 
     // Round 2 C12h: the row's subtitle is short; the notice says the date.
-    expect(screen.getByText("Ya no se puede congelar")).toBeOnTheScreen();
+    expect(screen.getByText("Ya no se puede pausar")).toBeOnTheScreen();
     expect(screen.queryByText(/al día siguiente de que vence este/)).toBeNull();
-    expect(screen.queryByRole("button", { name: /^Congelar plan/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Pausar plan/ })).toBeNull();
   });
 
   it("keeps one focus: the discount under Renovar and no bottom booking button", async () => {
@@ -226,7 +224,7 @@ describe("Mi plan with a Freeze", () => {
         ),
     });
 
-    expect(screen.getByText(`Congelado el ${dayMonth(day)}`)).toBeOnTheScreen();
+    expect(screen.getByText(`En pausa el ${dayMonth(day)}`)).toBeOnTheScreen();
   });
 
   it("re-reads the plan when the request was decided before the withdrawal", async () => {
@@ -252,7 +250,7 @@ describe("Mi plan with a Freeze", () => {
     await fireEvent.press(confirm[confirm.length - 1]);
 
     await waitFor(() => {
-      expect(screen.getByText("Aprobado")).toBeOnTheScreen();
+      expect(screen.getByText("Aprobada")).toBeOnTheScreen();
     });
     expect(screen.getByText("La administración ya decidió tu solicitud.")).toBeOnTheScreen();
   });

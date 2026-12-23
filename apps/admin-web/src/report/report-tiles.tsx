@@ -43,15 +43,17 @@ export function ReportTiles({
   finance: MonthResultDto | undefined;
 }) {
   return (
-    <StatTiles className="max-md:grid-cols-1">
+    <StatTiles className="grid-cols-1 gap-2.5">
       <StatTile
+        bigLabel
+        size="large"
         label="Entró"
         tone="destacado"
         figure={formatBolivianos(income.totalCentavos)}
       >
-        <div className="flex flex-col gap-0.5 tipo-secundario">
+        <div className="flex flex-col gap-1 tipo-secundario">
           {change === null ? null : (
-            <p className="tipo-titulo-fila">{change}</p>
+            <p className="tipo-compacto-500">{change}</p>
           )}
           {branchName === undefined ? (
             <>
@@ -69,6 +71,8 @@ export function ReportTiles({
         </div>
       </StatTile>
       <StatTile
+        bigLabel
+        size="large"
         label="Salió"
         figure={formatBolivianos(expenses.totalCentavos)}
         line={
@@ -78,12 +82,14 @@ export function ReportTiles({
         }
       />
       <StatTile
+        bigLabel
+        size="large"
         label="Quedó"
         figure={formatSignedBolivianos(
           income.totalCentavos - expenses.totalCentavos,
         )}
       >
-        <div className="flex flex-col gap-0.5 tipo-secundario">
+        <div className="flex flex-col gap-1 tipo-secundario">
           <Line>Ingresos menos gastos</Line>
           {branchName === undefined && finance !== undefined ? (
             <Line>{breakEvenLine(finance)}</Line>

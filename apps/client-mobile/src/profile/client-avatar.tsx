@@ -5,10 +5,10 @@ import { Image, StyleSheet, View } from "react-native";
 // initials when the Client has none (prompt 22, follow-up 60 §1): white on
 // 600, or 600 on a white disc over the Perfil hero (C18, Rosa Emma). The
 // initials are Lora on the Perfil discs (audit row 13: `cifra` from 60 pt,
-// `cifra-grande` from 88 pt), `destacado` from 44 pt and `pastilla` below,
+// `cifra-grande` from 84 pt), `destacado` from 44 pt and `pastilla` below,
 // and never grow with the phone's text size (follow-up 285).
 const initialsVariant = (size: number) =>
-  size >= 88 ? "cifra-grande" : size >= 60 ? "cifra" : size >= 44 ? "destacado" : "pastilla";
+  size >= 84 ? "cifra-grande" : size >= 60 ? "cifra" : size >= 44 ? "destacado" : "pastilla";
 
 export function ClientAvatar({
   name,

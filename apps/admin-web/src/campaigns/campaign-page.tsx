@@ -1,4 +1,4 @@
-import { formatListDate, type PastCampaignDto } from "@pilates/api-contracts";
+import type { PastCampaignDto } from "@pilates/api-contracts";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ColumnDef } from "@tanstack/react-table";
@@ -9,9 +9,12 @@ import { PageHeader } from "../components/page/page-header";
 import { PageNotice } from "../components/page/page-notice";
 import { LoadingNotice, QueryFailure } from "../components/page/query-failure";
 import { DataTable } from "../components/table/data-table";
+import type { RowCard } from "../components/table/list-row";
 import { Button } from "../components/ui/button";
+import { IconDisc } from "../components/ui/icon-disc";
+import { Gift } from "../components/ui/icons";
 import { ConfirmDialog } from "../components/ui/confirm-dialog";
-import { grantedLine, owedLine } from "./campaign-copy";
+import { givenOn, grantedLine, owedLine } from "./campaign-copy";
 import {
   campaignSchema,
   type CampaignInput,
@@ -33,17 +36,25 @@ const failureMessage = (error: unknown): string => {
   return "No pudimos dar las clases. Inténtalo de nuevo.";
 };
 
-// The API keeps each campaign's name and its latest grant only, so the
-// history has no count of Clients or classes (FIX-091 gap).
 const historyColumns: ColumnDef<PastCampaignDto>[] = [
   { accessorKey: "name", header: "Campaña" },
-  {
-    id: "grantedAt",
-    header: "Fecha",
-    cell: ({ row }) => formatListDate(row.original.grantedAt),
-    meta: { align: "right" },
-  },
 ];
+
+// The API keeps each campaign's name and its latest grant only, so the
+// history has no count of Clients or classes (FIX-091 gap).
+const campaignRow = (campaign: PastCampaignDto): RowCard => ({
+  avatar: (
+    <IconDisc>
+      <Gift size={20} aria-hidden="true" />
+    </IconDisc>
+  ),
+  title: campaign.name,
+  aside: (
+    <span className="tipo-compacto-500 tabular">
+      {givenOn(campaign.grantedAt)}
+    </span>
+  ),
+});
 
 // AW21 (BKM-015): the Administrator grants extra classes for a campaign, a
 // start of year or a holiday, to every active Client, founders included
@@ -103,10 +114,13 @@ export function CampaignPage() {
     <div className="flex flex-col gap-5">
       <PageHeader
         title="Clases de campaña"
-        subtitle="Clases extra para el inicio de año o las vacaciones. No cambia ningún precio."
+        subtitle="No cambia ningún precio."
         actions={
           preview.data === undefined ? undefined : (
-            <Button onClick={() => changePanel(true)}>Nueva campaña</Button>
+            <Button onClick={() => changePanel(true)}>
+              <Gift size={18} aria-hidden="true" />
+              Nueva campaña
+            </Button>
           )
         }
       />
@@ -131,6 +145,8 @@ export function CampaignPage() {
               // An older backend answers without `pastCampaigns`.
               rows={preview.data.pastCampaigns ?? []}
               rowId={(campaign) => campaign.name}
+              asRows
+              card={campaignRow}
               emptyMessage="Aún no diste ninguna campaña."
             />
           </section>

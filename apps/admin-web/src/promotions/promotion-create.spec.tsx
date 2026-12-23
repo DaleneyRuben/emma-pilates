@@ -20,13 +20,13 @@ import { useNarrowViewport } from "../test/viewport";
 
 type Sent = { key: string | null; body: unknown };
 
-const openCreate = async () => {
+const openCreate = async (role: "region" | "dialog" = "region") => {
   const rendered = renderAdmin("/promociones");
   await screen.findByRole("article", { name: reformer.headline });
   await rendered.user.click(
     screen.getByRole("button", { name: "Nueva promoción" }),
   );
-  const panel = await screen.findByRole("dialog", { name: "Nueva promoción" });
+  const panel = await screen.findByRole(role, { name: "Nueva promoción" });
   return { ...rendered, panel };
 };
 
@@ -63,10 +63,10 @@ describe("AW18 Nueva promoción (follow-up 39)", () => {
     );
   });
 
-  it("opens the image-first form and keeps Publicar disabled until everything is there", async () => {
-    const { panel } = await openCreate();
+  it("opens the image-first form and asks for an image before publishing", async () => {
+    const { panel, user } = await openCreate();
 
-    expect(panel).toHaveAttribute("data-presentation", "side-panel");
+    expect(panel).toHaveAttribute("data-presentation", "detail-column");
     expect(
       within(panel).getByText("Entrará al final del carrusel"),
     ).toBeVisible();
@@ -77,12 +77,12 @@ describe("AW18 Nueva promoción (follow-up 39)", () => {
           button.getAttribute("aria-label") ?? button.textContent?.trim() ?? "",
       );
     expect(controls).toEqual([
+      "Cerrar",
       "Sube una imagen",
       "Elegir en el calendario",
       "Elegir en el calendario",
       "Guardar borrador",
       "Publicar",
-      "Cerrar",
     ]);
     expect(
       within(panel).getByRole("button", { name: "Sube una imagen" }),
@@ -102,9 +102,10 @@ describe("AW18 Nueva promoción (follow-up 39)", () => {
         "Entre esas dos fechas la promoción aparece en el inicio de la app; fuera del rango se guarda pero no se muestra.",
       ),
     ).toBeVisible();
-    expect(
-      within(panel).getByRole("button", { name: "Publicar" }),
-    ).toBeDisabled();
+    await user.click(within(panel).getByRole("button", { name: "Publicar" }));
+    expect(within(panel).getByRole("alert")).toHaveTextContent(
+      "Sube una imagen antes de publicar.",
+    );
     expect(
       within(panel).getByRole("button", { name: "Guardar borrador" }),
     ).toBeEnabled();
@@ -258,7 +259,7 @@ describe("AW18 Nueva promoción on a narrow browser", () => {
   );
 
   it("opens the form as a full-screen sheet with the dates stacked", async () => {
-    const { panel } = await openCreate();
+    const { panel } = await openCreate("dialog");
 
     expect(panel).toHaveAttribute("data-presentation", "full-screen");
     expect(within(panel).getByLabelText("Fecha de inicio")).toBeVisible();

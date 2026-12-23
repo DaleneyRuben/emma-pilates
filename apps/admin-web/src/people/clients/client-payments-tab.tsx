@@ -1,7 +1,7 @@
 import { formatDateTime } from "@pilates/api-contracts";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { Banknote } from "lucide-react";
+import { Banknote } from "../../components/ui/icons";
 import { IconDisc } from "../../components/ui/icon-disc";
 import { TextLink } from "../../components/ui/text-link";
 import { formatBolivianos } from "../../lib/money";
@@ -35,7 +35,7 @@ export function ClientPaymentsTab({
               key={payment.id}
               lead={
                 <IconDisc>
-                  <Banknote size={20} strokeWidth={1.7} aria-hidden="true" />
+                  <Banknote size={20} aria-hidden="true" />
                 </IconDisc>
               }
               title={

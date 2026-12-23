@@ -1,122 +1,87 @@
 import { formatListDate } from "@pilates/api-contracts";
 import type { AdminSalaryPaymentDto } from "@pilates/api-contracts";
 import { useQuery } from "@tanstack/react-query";
-import { Image as ImageIcon, ImagePlus } from "lucide-react";
-import { useState } from "react";
 import { createColumnHelper } from "@tanstack/react-table";
 import { CatalogPage, RowOpener } from "../../catalog/catalog-page";
 import type { SearchChange } from "../../catalog/catalog-search";
 import { ListFilter } from "../../components/table/list-filter";
-import { pageRangeLabel } from "../../components/table/pagination";
+import { countedRange } from "../../components/table/pagination";
 import { useKnownOption } from "../../components/table/use-known-option";
-import { Button } from "../../components/ui/button";
+import { User } from "../../components/ui/icons";
+import { ClientPhoto } from "../../components/client-photo";
+import type { RowCard } from "../../components/table/list-row";
+import { ReceiptLink } from "./receipt-link";
 import { formatBolivianos } from "../../lib/money";
 import { staffOptionLabel } from "./payroll-format";
 import {
   payrollStaffQueryOptions,
   payrollTableQueryOptions,
 } from "./payroll-queries";
-import { ReceiptDialog } from "../../payments/receipt-dialog";
 import type { PayrollSearch } from "./payroll-search";
 import { SalaryPaymentPanelForm } from "./salary-payment-panel";
 
 const columns = createColumnHelper<AdminSalaryPaymentDto>();
 
+const nameOpener = (
+  payment: AdminSalaryPaymentDto,
+  open: (row: AdminSalaryPaymentDto) => void,
+) => <RowOpener label={payment.staffMemberName} onOpen={() => open(payment)} />;
+
+const receiptOf = (
+  payment: AdminSalaryPaymentDto,
+  open: (row: AdminSalaryPaymentDto) => void,
+) => (
+  <ReceiptLink
+    url={payment.receiptUrl}
+    name={payment.staffMemberName}
+    onAttach={() => open(payment)}
+  />
+);
+
 const payrollColumns = (open: (row: AdminSalaryPaymentDto) => void) => [
   columns.accessor("staffMemberName", {
     header: "Persona",
-    cell: ({ row }) => (
-      <RowOpener
-        label={row.original.staffMemberName}
-        onOpen={() => open(row.original)}
-      />
+    cell: ({ row, getValue }) => (
+      <span className="flex items-center gap-2.5">
+        <ClientPhoto name={getValue()} photo={null} size={40} />
+        {nameOpener(row.original, open)}
+      </span>
     ),
   }),
   columns.accessor("amountCentavos", {
     header: "Monto",
     meta: { align: "right" },
     cell: ({ getValue }) => (
-      <span className="text-texto tabular">{formatBolivianos(getValue())}</span>
+      <span className="tipo-titulo-bloque whitespace-nowrap tabular">
+        {formatBolivianos(getValue())}
+      </span>
     ),
   }),
   columns.accessor("paidOn", {
     header: "Fecha",
     cell: ({ getValue }) => (
-      <span className="text-texto tabular">{formatListDate(getValue())}</span>
+      <span className="tabular">{formatListDate(getValue())}</span>
     ),
   }),
-  columns.accessor("receiptUrl", {
+  columns.display({
+    id: "receipt",
     header: "Comprobante",
     meta: { align: "right" },
-    cell: ({ row, getValue }) => (
-      <ReceiptCell
-        url={getValue()}
-        name={row.original.staffMemberName}
-        onAttach={() => open(row.original)}
-      />
-    ),
+    cell: ({ row }) => receiptOf(row.original, open),
   }),
 ];
 
-// Follow-up 224: «Ver» opens AW29's enlarged viewer. Finding 112: a payment
-// recorded before receipts were required offers «Adjuntar», which opens
-// AW12 on it, where saving waits for the photo.
-function ReceiptCell({
-  url,
-  name,
-  onAttach,
-}: {
-  url: string | null;
-  name: string;
-  onAttach: () => void;
-}) {
-  const [open, setOpen] = useState(false);
-  // The row opens AW12 on a click, and React bubbles the dialog's portal
-  // events through this cell, so neither may reach the row.
-  if (url === null) {
-    return (
-      <span
-        className="contents"
-        onClick={(event) => event.stopPropagation()}
-        onKeyDown={(event) => event.stopPropagation()}
-      >
-        <Button
-          variant="link"
-          size="sm"
-          aria-label={`Adjuntar comprobante de ${name}`}
-          onClick={onAttach}
-        >
-          <ImagePlus size={14} strokeWidth={1.7} aria-hidden="true" />
-          Adjuntar
-        </Button>
-      </span>
-    );
-  }
-  return (
-    <span
-      className="contents"
-      onClick={(event) => event.stopPropagation()}
-      onKeyDown={(event) => event.stopPropagation()}
-    >
-      <Button
-        variant="link"
-        size="sm"
-        aria-label={`Ver comprobante de ${name}`}
-        onClick={() => setOpen(true)}
-      >
-        <ImageIcon size={14} strokeWidth={1.7} aria-hidden="true" />
-        Ver
-      </Button>
-      <ReceiptDialog
-        open={open}
-        onOpenChange={setOpen}
-        src={url}
-        alt={`Comprobante de ${name}, ampliado`}
-        caption={`Comprobante de ${name}`}
-      />
-    </span>
-  );
-}
+const payrollCard = (
+  payment: AdminSalaryPaymentDto,
+  open: (row: AdminSalaryPaymentDto) => void,
+): RowCard => ({
+  avatar: <ClientPhoto name={payment.staffMemberName} photo={null} size={40} />,
+  title: nameOpener(payment, open),
+  lines: [formatListDate(payment.paidOn)],
+  amount: formatBolivianos(payment.amountCentavos),
+  aside: receiptOf(payment, open),
+  chevron: false,
+});
 
 // AW11: every Salary Payment of the studio. A payment covers all of a Staff
 // Member's work, so payroll is never split by Branch (back-office/CONTEXT.md).
@@ -136,7 +101,7 @@ export function PayrollPage({
   return (
     <CatalogPage
       title="Sueldos"
-      subtitle="Todo el estudio · solo registra que el pago se hizo, no cómo se calculó."
+      subtitle="Todo el estudio"
       createLabel="Registrar pago"
       loadingMessage="Cargando pagos…"
       what="la nómina"
@@ -149,6 +114,7 @@ export function PayrollPage({
       filter={
         <ListFilter
           label="Persona"
+          icon={User}
           value={search.staffMemberId ?? "all"}
           options={[
             { value: "all", label: "Todos" },
@@ -167,13 +133,11 @@ export function PayrollPage({
       }
       search={search}
       onPageChange={(page) => onSearchChange({ page })}
-      rangeLabel={(window) =>
-        window.totalItems === 0
-          ? pageRangeLabel(window)
-          : `${pageRangeLabel(window)} ${window.totalItems === 1 ? "pago" : "pagos"}`
-      }
+      rangeLabel={(window) => countedRange(window, "pago", "pagos")}
       query={query}
       columns={payrollColumns}
+      card={payrollCard}
+      template="minmax(0,1.5fr) 140px 140px 140px"
       renderForm={(payment, done) => (
         <SalaryPaymentPanelForm payment={payment} onDone={done} />
       )}

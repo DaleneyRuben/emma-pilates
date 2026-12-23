@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 import { cn } from "../lib/cn";
 
 const carouselRatio = 16 / 9;
-const previewHeight = 240;
+const previewHeight = 280;
 
 type Crop = "none" | "sides" | "ends";
 
@@ -35,13 +35,11 @@ export function PromotionImagePreview({
 }) {
   const crop = cropOf(image.width, image.height);
   const band = `${((1 - keptFraction(image.width, image.height)) / 2) * 100}%`;
-  const portrait = image.height > image.width;
   const box: CSSProperties = {
     aspectRatio: `${image.width} / ${image.height}`,
-    maxHeight: previewHeight,
-    width: portrait ? (previewHeight * image.width) / image.height : "100%",
+    width: `min(100%, ${(previewHeight * image.width) / image.height}px)`,
   };
-  const bandClass = "absolute bg-scrim-fuerte";
+  const bandClass = "absolute bg-scrim";
 
   return (
     <figure data-crop={crop} className="flex flex-col gap-1">

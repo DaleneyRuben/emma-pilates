@@ -29,11 +29,15 @@ export function FormErrorSummaryBox({
   );
 }
 
-/** An unlabelled control's own name: its aria-label or its label's text. */
+/**
+ * An unlabelled control's own name: its group's («Rol», never its first
+ * option), its aria-label or its label's text.
+ */
 const controlName = (path: string): string | undefined => {
   const [control] = document.getElementsByName(path);
   if (control === undefined) return undefined;
   const label =
+    control.closest("fieldset")?.querySelector("legend")?.textContent ??
     control.getAttribute("aria-label") ??
     (control as HTMLInputElement).labels?.[0]?.textContent ??
     undefined;

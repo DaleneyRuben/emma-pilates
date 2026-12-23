@@ -1,5 +1,5 @@
 import { cva, type VariantProps } from "class-variance-authority";
-import { X } from "lucide-react";
+import { X } from "./icons";
 import { Dialog as SheetPrimitive } from "radix-ui";
 import { useRef, type ComponentProps } from "react";
 import { cn } from "../../lib/cn";
@@ -80,7 +80,7 @@ export function SheetContent({
             )}
             aria-label={closeLabel}
           >
-            <X size={22} strokeWidth={1.7} aria-hidden="true" />
+            <X size={22} aria-hidden="true" />
           </SheetPrimitive.Close>
         )}
       </SheetPrimitive.Content>

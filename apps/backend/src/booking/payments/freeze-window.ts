@@ -138,7 +138,7 @@ export const assertFreezeRequestAllowed = async (
     // still sends them.
     throw new PaymentRuleError(
       'freeze_not_allowed',
-      'Este plan no se puede congelar.',
+      'Este plan no se puede pausar.',
     );
   }
   return { frozenDays: decision.frozenDays };

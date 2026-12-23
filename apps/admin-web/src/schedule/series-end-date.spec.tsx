@@ -52,7 +52,7 @@ const openSeries = async () => {
   await view.user.click(
     await screen.findByRole("button", { name: /Reformer Pilates, 07:00/ }),
   );
-  const panel = await screen.findByRole("dialog", { name: classPanelName });
+  const panel = await screen.findByRole("region", { name: classPanelName });
   await openPanelTab(view.user, panel, "Serie semanal");
   await within(panel).findByLabelText("Día de la semana");
   return { ...view, panel };

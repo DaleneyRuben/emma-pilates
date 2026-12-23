@@ -1,6 +1,6 @@
 import { formatDateTime } from "@pilates/api-contracts";
 import { useQuery } from "@tanstack/react-query";
-import { Leaf } from "lucide-react";
+import { Leaf } from "../../components/ui/icons";
 import { useState } from "react";
 import { IconDisc } from "../../components/ui/icon-disc";
 import { StatusPill } from "../../components/ui/status-pill";
@@ -27,7 +27,7 @@ export function ClientEvaluationsTab({ clientId }: { clientId: string }) {
             key={evaluation.evaluationId}
             lead={
               <IconDisc>
-                <Leaf size={20} strokeWidth={1.7} aria-hidden="true" />
+                <Leaf size={20} aria-hidden="true" />
               </IconDisc>
             }
             title={

@@ -4,6 +4,7 @@ import { createColumnHelper } from "@tanstack/react-table";
 import { RowOpener } from "../../catalog/catalog-page";
 import { ClientPhoto } from "../../components/client-photo";
 import { StatusPill } from "../../components/ui/status-pill";
+import { ClientEmail } from "./client-email";
 import { ClientPhone } from "./client-phone";
 import { endsSoon } from "./client-ends-soon";
 import { ClientStatus } from "./client-status";
@@ -73,7 +74,7 @@ export const clientColumns = (
     header: "Contacto",
     cell: ({ row }) => (
       <span className="flex flex-col tipo-secundario text-texto">
-        <span className="wrap-anywhere">{row.original.email}</span>
+        <ClientEmail email={row.original.email} />
         <ClientPhone
           phone={row.original.phone}
           tone="text-texto"

@@ -20,17 +20,17 @@ import { dayMonth, freezeRange, freezeSummary } from "./freeze-window";
 type CardState = "requested" | "approved" | "running" | "refused";
 
 // Round 2 C12c–f: the tag alone, without a «· …» tail; a running Freeze has
-// none, since its title already says «Congelado hasta …» (C12e).
+// none, since its title already says «En pausa hasta …» (C12e).
 const tags: Record<CardState, string | null> = {
   requested: "En revisión",
-  approved: "Aprobado",
+  approved: "Aprobada",
   running: null,
-  refused: "No aprobado",
+  refused: "No aprobada",
 };
 
 /**
  * Which card a Freeze shows today: none once an approved Freeze is over or
- * after she withdrew it (Mi plan then offers Congelar plan again).
+ * after she withdrew it (Mi plan then offers Pausar plan again).
  */
 export function freezeCardState(freeze: ClientFreezeDto, today: string): CardState | null {
   if (freeze.state === "requested") return "requested";
@@ -110,8 +110,8 @@ export function FreezeCard({
     approved: {
       title:
         freeze.startsOn === freeze.endsOn
-          ? `Congelado el ${dayMonth(freeze.startsOn)}`
-          : `Congelado d${range.slice(1)}`,
+          ? `En pausa el ${dayMonth(freeze.startsOn)}`
+          : `En pausa d${range.slice(1)}`,
       rows: [
         ["Días", summary.days],
         ["Ahora vence el", dayMonth(planEndsOn)],
@@ -119,7 +119,7 @@ export function FreezeCard({
       note: "Tus reservas de esos días volvieron a tu plan.",
     },
     running: {
-      title: `Congelado hasta el ${dayMonth(freeze.endsOn)}`,
+      title: `En pausa hasta el ${dayMonth(freeze.endsOn)}`,
       rows: [
         ["Vuelves a reservar", dayMonth(addCivilDays(freeze.endsOn, 1))],
         ["Ahora vence el", dayMonth(planEndsOn)],
@@ -145,7 +145,7 @@ export function FreezeCard({
           style={({ pressed }) => [styles.summary, pressed && styles.pressed]}
         >
           <View style={styles.disc}>
-            <Glyph color={colors.text} name="sun" size={18} strokeWidth={1.7} />
+            <Glyph color={colors.text} name="circlePause" size={18} strokeWidth={1.7} />
           </View>
           <View style={styles.summaryBody}>
             <Text variant="titulo-fila">{content.title}</Text>
@@ -200,7 +200,7 @@ export function FreezeCard({
       <ConfirmationSheet
         busy={busy}
         confirmLabel="Retirar solicitud"
-        note={`Vence el ${dayMonth(planEndsOn)}. Podrás pedir otro después.`}
+        note={`Vence el ${dayMonth(planEndsOn)}. Podrás pedir otra después.`}
         onConfirm={() => void withdraw()}
         onDismiss={() => setConfirming(false)}
         title="¿Retirar tu solicitud?"
@@ -219,7 +219,7 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.md,
     paddingTop: spacing.smLg,
   },
-  // Redesign C12c: the sun on a 36 pt 100 disc.
+  // Redesign C12c: the icon on a 36 pt 100 disc.
   disc: {
     alignItems: "center",
     backgroundColor: colors.secondaryTint,

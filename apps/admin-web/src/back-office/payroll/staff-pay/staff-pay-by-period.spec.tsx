@@ -27,11 +27,6 @@ describe("Sueldos by each person's period", () => {
   it("totals the cards by people and names each row's period", async () => {
     renderAdmin("/dinero/sueldos?month=2026-12");
 
-    expect(
-      await screen.findByText(
-        "Todo el personal en un solo lugar: lo que se le debe a cada una según su período y lo que ya pagaste.",
-      ),
-    ).toBeInTheDocument();
     const toPay = await screen.findByRole("region", { name: "Por pagar" });
     expect(within(toPay).getByText("Bs 880")).toBeInTheDocument();
     expect(within(toPay).getByText("3 personas")).toBeInTheDocument();
@@ -106,7 +101,7 @@ describe("Sueldos by each person's period", () => {
         name: "Pagar a Gabriela Rojas · Evaluación · Mariana Peña",
       }),
     );
-    const panel = await screen.findByRole("dialog", {
+    const panel = await screen.findByRole("region", {
       name: "Pagar a Gabriela Rojas",
     });
 

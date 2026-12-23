@@ -2,6 +2,7 @@ import type { PayStatementDto } from "@pilates/api-contracts";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useId, useState } from "react";
 import { isApiError } from "../../api/problem";
+import { SummaryRow, SummaryRows } from "../../components/panel/summary-rows";
 import { ConfirmDialog } from "../../components/ui/confirm-dialog";
 import { InlineError } from "../../components/ui/inline-error";
 import { formatBolivianos } from "../../lib/money";
@@ -44,9 +45,6 @@ const failureOf = (error: unknown, statement: PayStatementDto): string => {
   );
 };
 
-/** What Sueldos says after approving. */
-export type ApprovedNotice = { text: string };
-
 const firstName = (name: string) => name.trim().split(/\s+/)[0] ?? name;
 
 // Finding 105: approving creates the Salary Payment, so it always names the
@@ -63,7 +61,7 @@ export function ApproveStatementDialog({
   period: PayPeriodQuery;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onApproved: (notice: ApprovedNotice) => void;
+  onApproved: (notice: string) => void;
 }) {
   const queryClient = useQueryClient();
   const [receipt, setReceipt] = useState<SalaryReceipt | null>(null);
@@ -80,9 +78,9 @@ export function ApproveStatementDialog({
     onSuccess: async () => {
       onOpenChange(false);
       setReceipt(null);
-      onApproved({
-        text: `Aprobamos ${total} a ${statement.staffMemberName} con su comprobante. Quedó en Pagados y ${firstName(statement.staffMemberName)} lo verá en su app.`,
-      });
+      onApproved(
+        `Aprobamos ${total} a ${statement.staffMemberName} con su comprobante. Quedó en Pagados y ${firstName(statement.staffMemberName)} lo verá en su app.`,
+      );
       await queryClient.invalidateQueries({
         queryKey: payStatementsQueryOptions(period).queryKey,
       });
@@ -115,33 +113,28 @@ export function ApproveStatementDialog({
         if (receipt?.kind === "uploaded") approve.mutate(receipt.imageAssetId);
       }}
     >
-      <div className="grid gap-6 min-[640px]:grid-cols-[280px_minmax(0,1fr)]">
-        {/* FIX-072 (follow-up 276): the QR she is paid by, or why there is none. */}
-        <PayoutQrSlot
-          staffMemberId={statement.staffMemberId}
-          staffName={statement.staffMemberName}
-        />
-        <div className="flex flex-col gap-2">
-          <dl className="grid grid-cols-[110px_minmax(0,1fr)] gap-x-3 gap-y-1 text-texto">
-            <dt className="text-texto">Período</dt>
-            <dd className="tipo-titulo-fila">{periodText}</dd>
-            <dt className="text-texto">Líneas</dt>
-            <dd className="tipo-titulo-fila">{`${lines} ${lines === 1 ? "línea" : "líneas"}`}</dd>
-            <dt className="text-texto">Se registra</dt>
-            <dd className="tipo-titulo-fila">
-              Pago de sueldo con fecha de hoy
-            </dd>
-          </dl>
-          <p>Después de aprobarlo ya no cambia aunque vuelvas a calcular.</p>
-          <SalaryReceiptField
-            value={receipt}
-            onChange={setReceipt}
-            action="aprobar"
-            hintId={receiptHintId}
-            onUploadingChange={setUploading}
-          />
-        </div>
-      </div>
+      {/* FIX-072 (follow-up 276): the QR she is paid by, or why there is none. */}
+      <PayoutQrSlot
+        staffMemberId={statement.staffMemberId}
+        staffName={statement.staffMemberName}
+      />
+      <SummaryRows boxed>
+        <SummaryRow label="Período">{periodText}</SummaryRow>
+        <SummaryRow label="Líneas">{`${lines} ${lines === 1 ? "línea" : "líneas"}`}</SummaryRow>
+        <SummaryRow label="Se registra">
+          Pago de sueldo con fecha de hoy
+        </SummaryRow>
+      </SummaryRows>
+      <p className="tipo-secundario">
+        Después de aprobarlo ya no cambia aunque vuelvas a calcular.
+      </p>
+      <SalaryReceiptField
+        value={receipt}
+        onChange={setReceipt}
+        action="aprobar"
+        hintId={receiptHintId}
+        onUploadingChange={setUploading}
+      />
       {approve.isError ? (
         <InlineError>{failureOf(approve.error, statement)}</InlineError>
       ) : null}

@@ -41,7 +41,7 @@ const civil = (date: string) => formatListDate(date);
 const openSession = async (name: RegExp, tab?: string) => {
   const view = renderAdmin(`/horario?week=${nextMonday}`);
   await view.user.click(await screen.findByRole("button", { name }));
-  const panel = await screen.findByRole("dialog", { name: classPanelName });
+  const panel = await screen.findByRole("region", { name: classPanelName });
   if (tab !== undefined) await openPanelTab(view.user, panel, tab);
   return { ...view, panel };
 };
@@ -72,9 +72,11 @@ describe("AW03 Editar clase on a desktop browser", () => {
     );
 
     expect(
-      within(panel).getByText("4 de 10 lugares · Valeria Peña"),
+      within(panel).getByText("Valeria Peña · 4 de 10 reservas"),
     ).toBeInTheDocument();
-    expect(within(panel).getByText("Reformer Pilates")).toBeInTheDocument();
+    expect(
+      within(panel).getByText("Reformer Pilates", { selector: "dd" }),
+    ).toBeInTheDocument();
     expect(
       within(panel).getByLabelText("Capacidad"),
     ).toHaveAccessibleDescription(
@@ -274,7 +276,7 @@ describe("AW03 Editar clase on a desktop browser", () => {
 
     expect(
       within(panel).getByText(
-        "10 de 10 lugares · 3 en lista de espera · Daniela Ortiz",
+        "Daniela Ortiz · 10 de 10 reservas · 3 en lista de espera",
       ),
     ).toBeInTheDocument();
     expect(
@@ -374,7 +376,13 @@ describe("AW03 Editar clase on a narrow browser", () => {
   });
 
   it("opens as a full-screen sheet", async () => {
-    const { panel } = await openSession(/Reformer Pilates, 07:00/);
-    expect(panel).toHaveAttribute("data-presentation", "full-screen");
+    const { user } = renderAdmin(`/horario?week=${nextMonday}`);
+    await user.click(await screen.findByRole("tab", { name: /^Lun/ }));
+    await user.click(
+      await screen.findByRole("button", { name: /Reformer Pilates, 07:00/ }),
+    );
+    expect(
+      await screen.findByRole("dialog", { name: "Reformer Pilates" }),
+    ).toHaveAttribute("data-presentation", "full-screen");
   });
 });

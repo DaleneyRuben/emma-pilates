@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { signIn } from "./support/session";
+import { sidebar, signIn, tabBar } from "./support/session";
 
 const openSimulator = async (page: Page) => {
   await signIn(page, "/informes/simulador");
@@ -27,16 +27,10 @@ test("the administrator sees the three horizons", async ({ page }) => {
 test("a narrow browser still shows the three horizons", async ({ page }) => {
   await page.setViewportSize({ width: 420, height: 860 });
   await openSimulator(page);
-  await expect(page.getByRole("navigation", { name: "Secciones" })).toHaveCount(
-    0,
-  );
-  await page.getByRole("button", { name: "Abrir menú" }).click();
+  await expect(sidebar(page)).toHaveCount(0);
   await expect(
-    page.getByRole("dialog", { name: "Menú" }).getByRole("link", {
-      name: "Informes",
-    }),
+    tabBar(page).getByRole("link", { name: /^Más/ }),
   ).toHaveAttribute("aria-current", "page");
-  await page.keyboard.press("Escape");
   const projection = page.getByRole("region", { name: "Proyección" });
   await expect(
     projection.getByRole("row", { name: /3 meses Base/ }),

@@ -18,12 +18,12 @@ test("confirms one transfer and rejects another with a reason", async ({
   await expect(queue).toHaveText("Por revisar · 2");
 
   await page.getByRole("button", { name: "Mariana Peña", exact: true }).click();
-  const panel = page.getByRole("dialog", { name: "Revisar pago" });
+  const panel = page.getByRole("region", { name: "Revisar pago" });
   await expect(panel.getByText("Monto a verificar")).toBeVisible();
   // Mariana has no earlier Plan, so this sale reserves her founder place
   // and the panel shows the 15 % price.
-  await expect(panel.getByText("Bs 476")).toBeVisible();
-  await expect(panel.getByText("QR")).toBeVisible();
+  await expect(panel.getByText("Bs 476", { exact: true })).toBeVisible();
+  await expect(panel.getByText(/^QR · /)).toBeVisible();
   const receipt = panel.getByRole("img", {
     name: "Comprobante de Mariana Peña",
   });
@@ -61,13 +61,14 @@ test("confirms one transfer and rejects another with a reason", async ({
   const reason = panel.getByRole("textbox", { name: "Motivo del rechazo" });
   await expect(reason).toBeFocused();
   const reject = panel.getByRole("button", { name: "Confirmar rechazo" });
-  await expect(reject).toBeDisabled();
+  await reject.click();
+  await expect(panel.getByText("Falta 1 dato para guardar")).toBeVisible();
   await reason.fill("El monto no coincide con el pago recibido.");
   await reject.click();
   await expect(
     page.getByText("Pago de Sofía Guzmán rechazado: le avisamos el motivo."),
   ).toBeVisible();
-  await expect(queue).toHaveText("Por revisar · 0");
+  await expect(queue).toHaveText("Por revisar");
 
   // Decided Payments stay as history under Todos and never open again.
   await page.goto("/dinero/pagos?status=all");

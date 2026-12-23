@@ -93,7 +93,7 @@ const catalog: Record<string, PushPresentation> = {
   freeze_refused: {
     sound: true,
     lockScreen: {
-      title: 'Congelamiento',
+      title: 'Pausa de tu plan',
       body: 'Revisa tu plan en la app.',
     },
   },

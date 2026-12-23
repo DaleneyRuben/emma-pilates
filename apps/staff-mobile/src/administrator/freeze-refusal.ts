@@ -1,14 +1,13 @@
 // E9 B (owner 2026-11-19): why a freeze is refused, as chips, plus an
 // optional message. The API takes one `refusalReason` (≤ 300), stores it on the
-// freeze (FIX-091) and sends it in the Client's «Congelamiento rechazado»
+// freeze (FIX-091) and sends it in the Client's «Pausa rechazada»
 // notification.
-export const refusalReasons = [
-  "Faltan días de aviso",
-  "Ya usó su congelamiento",
-  "Otro motivo",
-] as const;
+export const refusalReasons = ["Faltan días de aviso", "Ya usó su pausa", "Otro motivo"] as const;
 
 export type RefusalReason = (typeof refusalReasons)[number];
+
+/** She already had the one Freeze a plan allows. */
+export const spentReason: RefusalReason = "Ya usó su pausa";
 
 const otherReason: RefusalReason = "Otro motivo";
 

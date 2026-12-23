@@ -55,7 +55,7 @@ describe("payout QR in AW12's Registrar pago", () => {
     await user.click(screen.getByRole("button", { name: "Registrar pago" }));
     const panel = await screen.findByRole("dialog", { name: "Registrar pago" });
     expect(
-      within(panel).queryByText("Sin QR de cobro"),
+      within(panel).queryByText("Sin QR de cobro."),
     ).not.toBeInTheDocument();
 
     await user.selectOptions(within(panel).getByLabelText("Persona"), emma.id);
@@ -69,7 +69,7 @@ describe("payout QR in AW12's Registrar pago", () => {
       within(panel).getByLabelText("Persona"),
       camila.id,
     );
-    expect(await within(panel).findByText("Sin QR de cobro")).toBeVisible();
+    expect(await within(panel).findByText("Sin QR de cobro.")).toBeVisible();
     expect(
       within(panel).getByText(
         "Camila todavía no subió su QR de cobro. Pídele que lo suba en la app, en Perfil › Mi QR de cobro.",
@@ -124,7 +124,9 @@ describe("payout QR in AW12's Registrar pago", () => {
     );
 
     expect(
-      await within(panel).findByText("Le avisaste que su QR tiene un problema"),
+      await within(panel).findByText(
+        "Le avisaste que su QR tiene un problema.",
+      ),
     ).toBeVisible();
     expect(sent).toEqual([{ reason: "No se puede leer" }]);
     expect(
@@ -132,7 +134,7 @@ describe("payout QR in AW12's Registrar pago", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("closes the report with «Cancelar» and sends nothing", async () => {
+  it("closes the report with its × and sends nothing", async () => {
     const sent: unknown[] = [];
     server.use(
       http.post(apiUrl(`${qrPath(emma.id)}/problem`), async ({ request }) => {
@@ -150,7 +152,9 @@ describe("payout QR in AW12's Registrar pago", () => {
         name: "Avisar que el QR tiene un problema",
       }),
     );
-    await user.click(within(panel).getByRole("button", { name: "Cancelar" }));
+    await user.click(
+      within(panel).getByRole("button", { name: "Cerrar el aviso" }),
+    );
 
     expect(
       within(panel).queryByText("Avisar a Emma que su QR tiene un problema"),

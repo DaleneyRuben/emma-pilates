@@ -253,7 +253,7 @@ describe("AW24 Editar miembro › Sueldo", () => {
       await within(section).findByText("Elige este mes o uno posterior."),
     ).toBeVisible();
     expect(
-      screen.getByRole("dialog", { name: "Editar miembro" }),
+      screen.getByRole("region", { name: "Editar miembro" }),
     ).toBeInTheDocument();
   });
 

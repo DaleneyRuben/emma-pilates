@@ -11,7 +11,7 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
-import { X } from "lucide-react";
+import { X } from "../../components/ui/icons";
 import { useId, useState } from "react";
 import { adminFetch } from "../../api/fetcher";
 import { isApiError } from "../../api/problem";
@@ -205,7 +205,7 @@ export function ClientAcquisitionBlock({ clientId }: { clientId: string }) {
             onClick={() => setEditing(false)}
             className={cn(closeButtonClass, "-mr-2")}
           >
-            <X size={22} strokeWidth={1.7} aria-hidden="true" />
+            <X size={22} aria-hidden="true" />
           </button>
         ) : (
           <button

@@ -1,5 +1,8 @@
 import { isApiError } from "../api/problem";
 
+/** Publishing needs an image; saving a draft does not. */
+export const imageRequired = "Sube una imagen antes de publicar.";
+
 const messages: Record<string, string> = {
   promotion_not_found:
     "Esta promoción ya no existe. Cierra el panel y vuelve a abrir la lista.",
@@ -7,7 +10,7 @@ const messages: Record<string, string> = {
     "Esta promoción ya fue eliminada. Cierra el panel y vuelve a abrir la lista.",
   promotion_image_not_ready:
     "La imagen todavía se está procesando. Espera un momento y vuelve a intentarlo.",
-  promotion_image_required: "Sube una imagen antes de publicar.",
+  promotion_image_required: imageRequired,
   promotion_dates_required:
     "Elige la fecha de inicio y la de fin antes de publicar.",
   idempotency_key_reused:

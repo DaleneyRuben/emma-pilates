@@ -2,7 +2,7 @@ import { refusalDisabledReason, refusalReasonText } from "./freeze-refusal";
 
 describe("freeze refusal reason", () => {
   it("joins the chip and her message, or sends the chip alone", () => {
-    expect(refusalReasonText("Ya usó su congelamiento", "  ")).toBe("Ya usó su congelamiento");
+    expect(refusalReasonText("Ya usó su pausa", "  ")).toBe("Ya usó su pausa");
     expect(refusalReasonText("Faltan días de aviso", " Avisa antes. ")).toBe(
       "Faltan días de aviso. Avisa antes.",
     );

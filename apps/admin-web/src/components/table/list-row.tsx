@@ -1,4 +1,4 @@
-import { ChevronRight } from "lucide-react";
+import { ChevronRight } from "../ui/icons";
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "../../lib/cn";
 import { useIsNarrowViewport } from "../../shell/use-media-query";
@@ -9,10 +9,22 @@ export type RowCard = {
   title: ReactNode;
   /** Each on its own line under the title. */
   lines?: ReactNode[];
+  /** False where `aside` says what the row does. */
+  chevron?: boolean;
+  /** On the phone too, the tag at the right instead of under the lines. */
+  tagBeside?: boolean;
+  /** On the laptop too, the tag under the lines. */
+  tagBelow?: boolean;
+  /** Money in Crimson at the right; the tag then stays beside it. */
+  amount?: ReactNode;
   /** A tag; `selected` asks for the plain word on the solid row. */
   status?: (selected: boolean) => ReactNode;
   /** A link at the row's right end, for a row that opens nothing. */
   aside?: ReactNode;
+  /** The row's own actions, under its text (the phone). */
+  actions?: ReactNode;
+  /** Buttons on a line of their own, from the row's left edge (the phone). */
+  foot?: ReactNode;
 };
 
 // A fine line over every row but the first and the two that touch the solid
@@ -33,9 +45,14 @@ export function ListRow({
   title,
   lines = [],
   detail,
+  amount,
+  chevron = true,
+  tagBeside = amount !== undefined,
+  tagBelow = false,
   status,
   aside,
   actions,
+  foot,
   selected = false,
   onClick,
   className,
@@ -45,12 +62,11 @@ export function ListRow({
     status?: ReactNode;
     /** One line that joins several cells, instead of `lines`. */
     detail?: ReactNode;
-    /** The row's own actions, under its text. */
-    actions?: ReactNode;
     selected?: boolean;
     onClick?: () => void;
   }) {
-  const phone = useIsNarrowViewport();
+  const narrow = useIsNarrowViewport();
+  const phone = tagBelow || (narrow && !tagBeside);
   const tag =
     status === undefined || status === null ? null : (
       <span data-part="status" className="shrink-0 tipo-secundario">
@@ -68,6 +84,7 @@ export function ListRow({
       className={cn(
         "flex min-h-12 items-center gap-2.5 py-2.5 tipo-secundario md:px-4",
         lineClass,
+        foot !== undefined && "flex-wrap",
         onClick !== undefined && "cursor-pointer",
         selected &&
           "bg-primario text-sobre-primario md:m-1 md:rounded-[16px] md:p-3",
@@ -110,19 +127,35 @@ export function ListRow({
           )}
         </span>
       </td>
+      {amount === undefined ? null : (
+        <td
+          data-part="amount"
+          className={cn(
+            cell,
+            "shrink-0 tipo-titulo-bloque whitespace-nowrap tabular",
+          )}
+        >
+          {amount}
+        </td>
+      )}
       {!phone && tag !== null ? (
         <td className={cn(cell, "shrink-0")}>{tag}</td>
       ) : null}
       {aside === undefined ? null : (
         <td className={cn(cell, "shrink-0")}>{aside}</td>
       )}
-      {onClick === undefined ? null : (
+      {onClick === undefined || !chevron ? null : (
         <td
           aria-hidden="true"
           data-part="chevron"
           className={cn(cell, "shrink-0")}
         >
-          <ChevronRight size={16} strokeWidth={1.7} />
+          <ChevronRight size={16} />
+        </td>
+      )}
+      {foot === undefined ? null : (
+        <td data-part="actions" className={cn(cell, "basis-full")}>
+          {foot}
         </td>
       )}
     </tr>

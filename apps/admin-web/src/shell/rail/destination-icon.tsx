@@ -1,38 +1,29 @@
 import {
-  Asterisk,
   Banknote,
   ChartColumn,
+  CirclePause,
   Clock,
-  createLucideIcon,
   FileText,
   Flag,
   Gift,
   Heart,
   House,
+  type Icon,
+  type IconProps,
   Lock,
   MapPin,
   MessageSquare,
   Package,
   QrCode,
+  Settings,
   Star,
   Users,
   Wrench,
-  type LucideIcon,
-  type LucideProps,
-} from "lucide-react";
-import type { AdminPath, DestinationIcon as Icon } from "../../app/navigation";
-
-// The boards' own glyph for Ajustes: a ring with eight short rays.
-const Settings = createLucideIcon("ajustes", [
-  ["circle", { cx: "12", cy: "12", r: "3", key: "ring" }],
-  [
-    "path",
-    {
-      d: "M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6 6l1.6 1.6M16.4 16.4 18 18M6 18l1.6-1.6M16.4 7.6 18 6",
-      key: "rays",
-    },
-  ],
-]);
+} from "../../components/ui/icons";
+import type {
+  AdminPath,
+  DestinationIcon as DestinationName,
+} from "../../app/navigation";
 
 const icons = {
   inicio: House,
@@ -44,20 +35,20 @@ const icons = {
   estudio: Wrench,
   informes: ChartColumn,
   ajustes: Settings,
-} satisfies Record<Icon, LucideIcon>;
+} satisfies Record<DestinationName, Icon>;
 
 export function DestinationIcon({
   icon,
   ...props
-}: { icon: Icon } & LucideProps) {
+}: { icon: DestinationName } & IconProps) {
   const Component = icons[icon];
-  return <Component strokeWidth={1.7} aria-hidden="true" {...props} />;
+  return <Component aria-hidden="true" {...props} />;
 }
 
-const pageIcons: Partial<Record<AdminPath, LucideIcon>> = {
+const pageIcons: Partial<Record<AdminPath, Icon>> = {
   "/horario/nutricion": Clock,
   "/clientas/para-contactar": Users,
-  "/clientas/congelamientos": Asterisk,
+  "/clientas/congelamientos": CirclePause,
   "/promociones": Gift,
   "/promociones/clases-de-campana": Star,
   "/promociones/referidos": Heart,
@@ -79,7 +70,7 @@ const pageIcons: Partial<Record<AdminPath, LucideIcon>> = {
 };
 
 /** A page's glyph in «Más». */
-export function PageIcon({ to, ...props }: { to: AdminPath } & LucideProps) {
+export function PageIcon({ to, ...props }: { to: AdminPath } & IconProps) {
   const Component = pageIcons[to] ?? Star;
-  return <Component strokeWidth={1.7} aria-hidden="true" {...props} />;
+  return <Component aria-hidden="true" {...props} />;
 }

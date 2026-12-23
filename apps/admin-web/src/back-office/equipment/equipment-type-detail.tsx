@@ -1,13 +1,12 @@
 import type { EquipmentDto, EquipmentStockDto } from "@pilates/api-contracts";
-import { Plus } from "lucide-react";
+import { Pencil, Plus } from "../../components/ui/icons";
 import { Button } from "../../components/ui/button";
 import { StatusPill } from "../../components/ui/status-pill";
+import { TextLink } from "../../components/ui/text-link";
 import {
-  damagedLabel,
   holdingCount,
   pieceName,
-  statusPills,
-  trackingLong,
+  unitFaults,
   type TypeHolding,
 } from "./equipment-format";
 
@@ -18,108 +17,78 @@ export type EquipmentAction =
 
 export type OnAction = (action: EquipmentAction) => void;
 
-const emptyNote =
-  "rounded-tarjeta bg-superficie shadow-tarjeta px-4 py-3 tipo-compacto text-texto";
-
-function UnitActions({
+function UnitRow({
   piece,
   onAction,
 }: {
   piece: EquipmentDto;
   onAction: OnAction;
 }) {
+  const fault = unitFaults[piece.status];
   return (
-    <span className="inline-flex gap-4">
-      <Button
-        variant="link"
-        onClick={() => onAction({ mode: "report", piece })}
-      >
-        Registrar falla
-      </Button>
-      <Button
-        variant="link"
-        onClick={() => onAction({ mode: "archive", piece })}
-      >
-        Dar de baja
-      </Button>
-    </span>
+    <li className="flex flex-wrap items-center gap-x-3.5 border-t border-borde px-3 py-1">
+      <p className="min-w-[84px] flex-1 tipo-compacto-500 whitespace-nowrap">
+        {pieceName(piece)}
+      </p>
+      {fault === null ? null : (
+        <StatusPill tone={fault.tone}>{fault.label}</StatusPill>
+      )}
+      <span className="ml-auto flex gap-3.5">
+        <TextLink onClick={() => onAction({ mode: "report", piece })}>
+          Registrar falla
+        </TextLink>
+        <TextLink danger onClick={() => onAction({ mode: "archive", piece })}>
+          Dar de baja
+        </TextLink>
+      </span>
+    </li>
   );
 }
 
-// One Crema block of divided rows: the unit's name and state on the left,
-// its actions on the right (stacked under the name at phone width).
-function UnitRows({
-  units,
-  onAction,
-}: {
-  units: readonly EquipmentDto[];
-  onAction: OnAction;
-}) {
-  if (units.length === 0) {
-    return <p className={emptyNote}>Sin unidades en esta sucursal.</p>;
-  }
-  return (
-    <ul className="rounded-tarjeta bg-superficie shadow-tarjeta">
-      {units.map((piece) => {
-        const pill = statusPills[piece.status];
-        return (
-          <li
-            key={piece.id}
-            className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-borde px-4 py-3 first:border-t-0"
-          >
-            <p className="min-w-[120px] tipo-titulo-fila text-texto">
-              {pieceName(piece)}
-            </p>
-            <StatusPill tone={pill.tone}>{pill.label}</StatusPill>
-            <span className="flex-1" />
-            <UnitActions piece={piece} onAction={onAction} />
-          </li>
-        );
-      })}
-    </ul>
-  );
-}
-
-function QuantityCard({
+function StockFigures({
   stock,
   onAction,
 }: {
   stock: EquipmentStockDto;
   onAction: OnAction;
 }) {
+  const figures = [
+    [stock.quantity, "en esta sucursal"],
+    [stock.usable, "se pueden usar"],
+    [stock.damaged, stock.damaged === 1 ? "dañado" : "dañados"],
+  ] as const;
   return (
-    <div className="flex flex-wrap items-center gap-3 rounded-tarjeta bg-superficie shadow-tarjeta px-5 py-4 max-md:p-4">
-      <p className="flex items-baseline gap-2 max-md:w-full">
-        <span className="tipo-cifra-grande text-texto">{stock.quantity}</span>
-        <span className="tipo-compacto text-texto">en esta sucursal</span>
-      </p>
-      <StatusPill tone="exito">{`${stock.usable} se pueden usar`}</StatusPill>
-      {stock.damaged > 0 ? (
-        <StatusPill tone="advertencia">
-          {damagedLabel(stock.damaged)}
-        </StatusPill>
-      ) : null}
-      <span className="flex-1 max-md:hidden" />
-      <span className="flex gap-4 max-md:w-full">
+    <div className="flex flex-col gap-2.5 border-t border-borde p-3">
+      <ul className="grid grid-cols-3 gap-2">
+        {figures.map(([count, label]) => (
+          <li key={label} className="flex flex-col">
+            <span className="tipo-cifra tabular">{count}</span>{" "}
+            <span className="tipo-secundario">{label}</span>
+          </li>
+        ))}
+      </ul>
+      <div className="flex flex-wrap gap-2.5">
         <Button
-          variant="link"
+          variant="neutral"
+          size="sm"
           disabled={stock.usable <= 0}
           onClick={() => onAction({ mode: "damage", stock })}
         >
           Registrar daño
         </Button>
         <Button
-          variant="link"
+          variant="neutral"
+          size="sm"
           onClick={() => onAction({ mode: "quantity", stock })}
         >
           Cambiar cantidad
         </Button>
-      </span>
+      </div>
     </div>
   );
 }
 
-// FIX-091 (W10 A): what «Ver» opens under a type's row: its units or its
+// FIX-091 (W10 A): what «Ver» opens in a type's card: its units or its
 // stock, with every action the type's former section had.
 export function TypeDetail({
   id,
@@ -132,40 +101,47 @@ export function TypeDetail({
   canEditTypes: boolean;
   onAction: OnAction;
 }) {
-  const { type } = holding;
   return (
     <section
       id={id}
-      aria-label={`${type.name} · ${holdingCount(holding)}`}
-      className="flex flex-col gap-2"
+      aria-label={`${holding.type.name} · ${holdingCount(holding)}`}
+      className="flex flex-col"
     >
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-        <p className="tipo-compacto text-texto">
-          {trackingLong[type.tracking]}
-        </p>
-        <span className="flex-1" />
+      {/* Under the name, past the 40 px disc. */}
+      <div className="flex flex-wrap gap-2.5 pb-2.5 pl-[62px] empty:hidden">
         {holding.tracking === "unit" ? (
           <Button
-            variant="link"
+            variant="neutral"
+            size="sm"
             onClick={() => onAction({ mode: "add", holding })}
           >
-            <Plus size={16} strokeWidth={1.8} aria-hidden="true" />
+            <Plus size={16} aria-hidden="true" />
             Agregar
           </Button>
         ) : null}
         {canEditTypes ? (
           <Button
-            variant="link"
+            variant="neutral"
+            size="sm"
             onClick={() => onAction({ mode: "edit", holding })}
           >
+            <Pencil size={16} aria-hidden="true" />
             Editar tipo
           </Button>
         ) : null}
       </div>
-      {holding.tracking === "unit" ? (
-        <UnitRows units={holding.units} onAction={onAction} />
+      {holding.tracking === "quantity" ? (
+        <StockFigures stock={holding.stock} onAction={onAction} />
+      ) : holding.units.length === 0 ? (
+        <p className="border-t border-borde px-3 py-2.5 tipo-compacto">
+          Sin unidades en esta sucursal.
+        </p>
       ) : (
-        <QuantityCard stock={holding.stock} onAction={onAction} />
+        <ul>
+          {holding.units.map((piece) => (
+            <UnitRow key={piece.id} piece={piece} onAction={onAction} />
+          ))}
+        </ul>
       )}
     </section>
   );
