@@ -111,6 +111,7 @@ describe("notificationIcon", () => {
     expect(notificationIcon("day_off_approved")).toBe("sun");
     expect(notificationIcon("day_off_rejected")).toBe("sun");
     expect(notificationIcon("sale_mistake_reported")).toBe("money");
+    expect(notificationIcon("studio_closed")).toBe("calendar");
   });
 });
 

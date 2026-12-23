@@ -50,6 +50,7 @@ describe("clientNotificationAction", () => {
     // Follow-up 338b (C19p): «¡Empezó la preventa de Emma Pilates Studio!».
     [notice("booking_opened", "booking"), "Reservar una clase", ["Booking", { screen: "Browse" }]],
     [notice("presale_started", "plans"), "Ver los planes", ["ProfileTab", { screen: "Plans" }]],
+    [notice("studio_closed"), "Ver mi plan", ["ProfileTab", { screen: "Subscription" }]],
     [notice("session_cancelled"), "Reservar otra clase", ["Booking", { screen: "Browse" }]],
     [
       notice("session_rescheduled_by_studio"),
