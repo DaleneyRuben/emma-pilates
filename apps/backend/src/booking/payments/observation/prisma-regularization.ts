@@ -14,6 +14,7 @@ import type { AuthenticatedPrincipal } from '../../../system-identity/authentica
 import { PaymentRuleError } from '../payment-errors';
 import { notifyPaymentSubmitted } from '../payment-submitted-notice';
 import { scheduleReceiptDeletion } from '../purchase-intent-settlement';
+import { receiptRejectionMessage } from '../receipt-rejection-message';
 import { ObservationError } from './observation-errors';
 import { clientAccountOf, recordObservationAudit } from './prisma-observation';
 
@@ -234,16 +235,16 @@ export const createPrismaRegularization = (
         });
         return;
       }
-      const sentence = decision.reason.endsWith('.')
-        ? decision.reason
-        : `${decision.reason}.`;
       await recordNotification(transaction, {
         accountId,
         category: 'subscription_payment',
         type: 'payment_regularization_rejected',
         businessEventKey: `payment-regularization-rejected:${pending.id}`,
         title: 'Comprobante rechazado',
-        message: `Tu comprobante fue rechazado: ${sentence} Sube uno nuevo para regularizar tu pago.`,
+        message: receiptRejectionMessage(
+          decision.reason,
+          'Sube uno nuevo para regularizar tu pago.',
+        ),
         destination: { type: 'payment', id: input.paymentId },
         occurredAt: input.now,
       });
