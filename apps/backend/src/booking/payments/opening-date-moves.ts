@@ -46,7 +46,7 @@ export type StartMove = {
  * moves. Read before its version is written: afterwards they already say it.
  */
 export const readUnconfirmedMoves = async (
-  transaction: Prisma.TransactionClient,
+  transaction: Pick<Prisma.TransactionClient, '$queryRaw'>,
   openingDate: Date,
 ): Promise<StartMove[]> => {
   const rows = await transaction.$queryRaw<
@@ -86,19 +86,10 @@ export const readUnconfirmedMoves = async (
   return rows.map((row) => ({ ...row, startsOn: openingDate }));
 };
 
-/**
- * Plans already sold that would start before the new Opening Date start that
- * day and keep their length. One running already stays, and so does a free
- * access, which is no sale. What the Client has after it makes room.
- */
-export const moveSoldPlans = async (
-  transaction: Prisma.TransactionClient,
-  input: { openingDate: Date; notStartedAfter: Date; now: Date },
-): Promise<StartMove[]> => {
-  // The next Plan follows by as many days as the two would overlap.
-  const rows = await transaction.$queryRaw<
-    Pick<StartMove, 'id' | 'clientId' | 'previousStartsOn' | 'startsOn'>[]
-  >`
+type SoldBefore = { openingDate: Date; notStartedAfter: Date };
+
+// The next Plan follows by as many days as the two would overlap.
+const soldPlansMoved = (input: SoldBefore): Prisma.Sql => Prisma.sql`
     WITH sold AS (
       SELECT s.id, s.client_id, s.starts_on, s.ends_on,
              ${input.openingDate}::date - s.starts_on AS days
@@ -121,7 +112,32 @@ export const moveSoldPlans = async (
          AND next.state = 'active' AND NOT next.ended_by_void
        WHERE next.id NOT IN (SELECT id FROM sold)
        GROUP BY next.id, next.starts_on
-    )
+    )`;
+
+/** How many Plans would start on the new Opening Date itself. */
+export const countSoldPlansMoved = async (
+  client: Pick<Prisma.TransactionClient, '$queryRaw'>,
+  input: SoldBefore,
+): Promise<number> => {
+  const [row] = await client.$queryRaw<{ plans: number }[]>`
+    ${soldPlansMoved(input)}
+    SELECT count(*)::int AS plans FROM sold`;
+  return row.plans;
+};
+
+/**
+ * Plans already sold that would start before the new Opening Date start that
+ * day and keep their length. One running already stays, and so does a free
+ * access, which is no sale. What the Client has after it makes room.
+ */
+export const moveSoldPlans = async (
+  transaction: Prisma.TransactionClient,
+  input: SoldBefore & { now: Date },
+): Promise<StartMove[]> => {
+  const rows = await transaction.$queryRaw<
+    Pick<StartMove, 'id' | 'clientId' | 'previousStartsOn' | 'startsOn'>[]
+  >`
+    ${soldPlansMoved(input)}
     UPDATE booking.subscriptions AS s
        SET starts_on = s.starts_on + moved.days,
            ends_on = s.ends_on + moved.days,

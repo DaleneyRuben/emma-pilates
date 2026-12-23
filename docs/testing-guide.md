@@ -15688,3 +15688,4 @@ K. **Before booking opens (server and both apps).** With the opening date ahead:
    - The installed 1.6.0 app shows days without classes.
    - On the opening day, or without an opening date, everything is as before.
    - A first Plan sold at the desk says «El plan de … queda programado.» with its «Empieza» row, in cash; by QR, «Administración confirma el pago y programa el plan.».
+L. **How many plans move (admin web).** With Plans sold and the opening ahead, open **Ajustes → Reglas del estudio** and type a later opening date: under the field it says «12 planes pasarán al lun 18 ene.» before saving. No line when none moves.

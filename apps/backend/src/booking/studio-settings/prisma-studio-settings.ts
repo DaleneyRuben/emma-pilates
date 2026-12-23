@@ -2,10 +2,16 @@ import { randomUUID } from 'node:crypto';
 import type { Prisma, PrismaClient } from '../../generated/prisma/client';
 import type { AuthenticatedPrincipal } from '../../system-identity/authentication/resolve-authenticated-principal';
 import { recordAdministratorAudit } from '../administration/administration-audit';
-import { requireOperations } from '../administration/administration-errors';
+import {
+  requireAdministrator,
+  requireOperations,
+} from '../administration/administration-errors';
 import { createSaleTransaction } from '../payments/sale-transactions';
 import { readBookingOpening } from './booking-opening';
-import { moveSalesToOpening } from './move-sales-to-opening';
+import {
+  countPlansMovedToOpening,
+  moveSalesToOpening,
+} from './move-sales-to-opening';
 import {
   updateStudioSettings,
   type EditableStudioSettings,
@@ -183,6 +189,21 @@ export const createPrismaStudioSettings = (
       });
       return toView(saved ?? (await currentRow(transaction)));
     }),
+
+  openingMoves: async (
+    openingDate: string,
+    principal: AuthenticatedPrincipal,
+  ): Promise<{ plans: number }> => {
+    requireAdministrator(principal);
+    const current = await readCurrentStudioSettings(prisma);
+    return {
+      plans: await countPlansMovedToOpening(prisma, {
+        previousOpening: current.openingDate,
+        openingDate,
+        now: dependencies.now(),
+      }),
+    };
+  },
 
   rules: async (): Promise<StudioRules> => {
     const [settings, cheapest, booking] = await Promise.all([

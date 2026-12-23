@@ -6386,6 +6386,43 @@
         ]
       }
     },
+    "/api/v1/administrator/studio-settings/opening-moves": {
+      "get": {
+        "operationId": "getOpeningMoves",
+        "parameters": [
+          {
+            "name": "openingDate",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "format": "date",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpeningMovesDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "AdministratorStudioSettings"
+        ]
+      }
+    },
     "/api/v1/studio-rules": {
       "get": {
         "operationId": "getStudioRules",
@@ -20352,6 +20389,18 @@
           "nutritionistFeeCentavos",
           "updatedAt",
           "updatedByName"
+        ]
+      },
+      "OpeningMovesDto": {
+        "type": "object",
+        "properties": {
+          "plans": {
+            "type": "number",
+            "description": "Paid Plans, confirmed or in review, that would start on that day if it were saved as the Opening Date"
+          }
+        },
+        "required": [
+          "plans"
         ]
       },
       "UpdateStudioSettingsDto": {

@@ -75,6 +75,14 @@ export class StudioSettingsValuesDto {
   openingDate!: string | null;
 }
 
+export class OpeningMovesDto {
+  @ApiProperty({
+    description:
+      'Paid Plans, confirmed or in review, that would start on that day if it were saved as the Opening Date',
+  })
+  plans!: number;
+}
+
 export class UpdateStudioSettingsDto extends StudioSettingsValuesDto {
   @ApiProperty({ description: 'The version the form was read from' })
   expectedVersion!: number;

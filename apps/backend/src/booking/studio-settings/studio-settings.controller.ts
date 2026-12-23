@@ -8,18 +8,21 @@ import {
   HttpException,
   Inject,
   Put,
+  Query,
 } from '@nestjs/common';
 import {
   ApiBearerAuth,
   ApiBody,
   ApiOkResponse,
   ApiOperation,
+  ApiQuery,
 } from '@nestjs/swagger';
 import { authenticatedPrincipalResolver } from '../../system-identity/authentication/authentication.controller';
 import {
   authenticateBearer,
   type PrincipalResolver,
 } from '../../system-identity/authentication/bearer-principal';
+import { isCivilDate } from '../payments/freeze.dto';
 import { run } from '../administration/administration-http';
 import type {
   StudioSettingsOperations,
@@ -27,6 +30,7 @@ import type {
 } from './prisma-studio-settings';
 import { StudioSettingsError } from './studio-settings';
 import {
+  OpeningMovesDto,
   parseUpdateStudioSettings,
   StudioRulesDto,
   StudioSettingsDto,
@@ -85,6 +89,30 @@ export class AdministratorStudioSettingsController {
       authorization,
     );
     return toDto(await runSettings(() => this.operations.read(principal)));
+  }
+
+  @Get('opening-moves')
+  @ApiOperation({ operationId: 'getOpeningMoves' })
+  @ApiQuery({ name: 'openingDate', type: String, format: 'date' })
+  @ApiOkResponse({ type: OpeningMovesDto })
+  @Header('Cache-Control', 'no-store')
+  async openingMoves(
+    @Headers('authorization') authorization: string | undefined,
+    @Query('openingDate') openingDate: unknown,
+  ): Promise<OpeningMovesDto> {
+    const principal = await authenticateBearer(
+      this.principalResolver,
+      authorization,
+    );
+    if (typeof openingDate !== 'string' || !isCivilDate(openingDate)) {
+      throw new BadRequestException({
+        code: 'invalid_request',
+        detail: 'Invalid Opening Date',
+      });
+    }
+    return runSettings(() =>
+      this.operations.openingMoves(openingDate, principal),
+    );
   }
 
   @Put()
