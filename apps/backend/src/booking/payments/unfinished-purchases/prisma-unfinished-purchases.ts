@@ -24,6 +24,7 @@ import { releasePurchaseIntent } from './release-purchase-intent';
 import {
   byUrgency,
   listedAfterDeadlineMilliseconds,
+  restAfterContactMilliseconds,
   type UnfinishedPurchase,
 } from './unfinished-purchase';
 
@@ -230,6 +231,25 @@ export const createPrismaUnfinishedPurchases = (
         .map((row) => toPurchase(row, now))
         .sort(byUrgency);
       return { items, totalItems: items.length };
+    },
+
+    /** Who was marked «Contactada» less than seven days ago. */
+    contactedLately: async (
+      principal: AuthenticatedPrincipal,
+    ): Promise<string[]> => {
+      requireOperations(principal);
+      const rows = await prisma.purchaseIntent.findMany({
+        where: {
+          contactedAt: {
+            gt: new Date(
+              dependencies.now().getTime() - restAfterContactMilliseconds,
+            ),
+          },
+        },
+        distinct: ['clientId'],
+        select: { clientId: true },
+      });
+      return rows.map((row) => row.clientId);
     },
 
     /** The purchase that stops a sale at the desk, or null. */

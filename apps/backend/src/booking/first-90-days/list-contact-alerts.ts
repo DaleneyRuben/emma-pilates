@@ -115,7 +115,10 @@ type ListContactAlertsDependencies = {
   now: () => Date;
   today: (instant: Date) => Date;
   findOpen(): Promise<OpenContactAlert[]>;
-  /** Clients «Compras sin terminar» or «Primera clase» show: one list each. */
+  /**
+   * Clients «Compras sin terminar» or «Primera clase» show, one list each, or
+   * contacted about a purchase in the last seven days.
+   */
   onAnotherList?: () => Promise<ReadonlySet<string>>;
 };
 

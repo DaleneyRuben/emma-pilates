@@ -5,6 +5,9 @@ const dayMilliseconds = 24 * 60 * 60 * 1_000;
 /** She leaves the list three days after her deadline. */
 export const listedAfterDeadlineMilliseconds = 3 * dayMilliseconds;
 
+/** «Contactada» keeps her out of «Seguimiento» for seven days. */
+export const restAfterContactMilliseconds = 7 * dayMilliseconds;
+
 export type UnfinishedPurchase = {
   purchaseIntentId: string;
   clientId: string;

@@ -12,7 +12,10 @@ export const createPrismaContactLists = (
   dependencies: { now: () => Date } = { now: () => new Date() },
 ): {
   firstClass: FirstClass;
-  /** Who one of the first two lists shows. */
+  /**
+   * Who one of the first two lists shows, or was written to about a purchase
+   * in the last seven days (booking ADR-0020).
+   */
   beforeFollowUp: (
     principal: AuthenticatedPrincipal,
   ) => Promise<ReadonlySet<string>>;
@@ -28,9 +31,13 @@ export const createPrismaContactLists = (
     firstClass,
     beforeFollowUp: async (principal) => {
       const buying = await withUnfinishedPurchase(principal);
-      const { missed, came } = await firstClass.list(principal, buying);
+      const [{ missed, came }, contacted] = await Promise.all([
+        firstClass.list(principal, buying),
+        purchases.contactedLately(principal),
+      ]);
       return new Set([
         ...buying,
+        ...contacted,
         ...[...missed, ...came].map((item) => item.clientId),
       ]);
     },
