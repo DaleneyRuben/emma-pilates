@@ -1,7 +1,8 @@
-import type {
-  AdministratorSessionAvailabilityDto,
-  SessionCancellationSummaryDto,
-  UnreachedClientDto,
+import {
+  cancelledClassMessage,
+  type AdministratorSessionAvailabilityDto,
+  type SessionCancellationSummaryDto,
+  type UnreachedClientDto,
 } from "@pilates/api-contracts";
 import { SidePanelBody } from "../components/panel/side-panel";
 import { SummaryRow, SummaryRows } from "../components/panel/summary-rows";
@@ -37,7 +38,12 @@ export function CancelledSessionView({
         {cancellationNote(cancellation)}
       </NeutralNotice>
       {unreached.length === 0 ? null : (
-        <UnreachedClients clients={unreached} startsAt={session.startsAt} />
+        <UnreachedClients
+          clients={unreached}
+          messageFor={(client) =>
+            cancelledClassMessage(client, session.startsAt)
+          }
+        />
       )}
       <SummaryRows>
         <SummaryRow label="Instructora">{session.trainerName}</SummaryRow>

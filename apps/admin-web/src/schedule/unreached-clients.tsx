@@ -1,5 +1,4 @@
 import {
-  cancelledClassMessage,
   unreachedClientsNote,
   type UnreachedClientDto,
 } from "@pilates/api-contracts";
@@ -9,25 +8,27 @@ import { Button } from "../components/ui/button";
 import { MessageSquare } from "../components/ui/icons";
 import { ClientPhone } from "../people/clients/client-phone";
 
-// Idea 7 (owner, 2026-12-23): the Clients of a class just cancelled whose
+// Idea 7 (owner, 2026-12-23): the Clients of a class or of some days just cancelled whose
 // phone gets no notice, with WhatsApp and its message written. A phone that
 // cannot be written to is named, without a button.
-export function UnreachedClients({
+export function UnreachedClients<
+  Client extends Pick<
+    UnreachedClientDto,
+    "clientId" | "name" | "phone" | "photo"
+  >,
+>({
   clients,
-  startsAt,
+  messageFor,
 }: {
-  clients: readonly UnreachedClientDto[];
-  startsAt: string;
+  clients: readonly Client[];
+  messageFor: (client: Client) => string;
 }) {
   return (
     <>
       <p className="tipo-cuerpo text-texto">{unreachedClientsNote(clients)}</p>
       <ul className="flex flex-col divide-y divide-borde border-y border-borde md:rounded-tarjeta md:border md:bg-superficie md:px-4">
         {clients.map((client) => {
-          const href = whatsAppHref(
-            client.phone,
-            cancelledClassMessage(client, startsAt),
-          );
+          const href = whatsAppHref(client.phone, messageFor(client));
           return (
             <li
               key={client.clientId}

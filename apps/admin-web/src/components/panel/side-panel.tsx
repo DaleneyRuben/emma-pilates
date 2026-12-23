@@ -13,6 +13,8 @@ import {
   SheetTitle,
 } from "../ui/sheet";
 
+const keep = (event: Event) => event.preventDefault();
+
 /**
  * A panel over the page (345, P1): a 480 px card at the laptop's right edge;
  * on the phone a screen of its own, with «‹» and the page's name on top.
@@ -23,12 +25,15 @@ export function SidePanel({
   onOpenChange,
   title,
   description,
+  stays = false,
   children,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   title: string;
   description?: ReactNode;
+  /** What it shows cannot be read again: the scrim and Esc leave it open. */
+  stays?: boolean;
   children: ReactNode;
 }) {
   const narrow = useIsNarrowViewport();
@@ -45,6 +50,7 @@ export function SidePanel({
             : {})}
           hideClose={narrow}
           className="overflow-y-auto"
+          {...(stays ? { onEscapeKeyDown: keep, onInteractOutside: keep } : {})}
           onOpenAutoFocus={(event) => {
             const panel = event.currentTarget;
             if (!(panel instanceof HTMLElement)) return;

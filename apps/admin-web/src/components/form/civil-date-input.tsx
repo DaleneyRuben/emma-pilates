@@ -72,6 +72,8 @@ export function CivilDateInput({
 }: CivilDateInputProps) {
   const [draft, setDraft] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
+  // The calendar is painted outside the form: a locked field closes it.
+  if (disabled === true && open) setOpen(false);
   // Opened from the field, focus stays there for typing; from the button,
   // it moves to the day.
   const [fromButton, setFromButton] = useState(false);
