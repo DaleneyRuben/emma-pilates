@@ -41,7 +41,14 @@ describe('what a closure tells', () => {
       { guestClass: true, days: 3, guestDays: true },
       'Tu clase de invitada sigue disponible.',
     ],
-    [{ days: 3, guestDays: true }, 'Tu clase de invitada gana 3 días.'],
+    [
+      { days: 3, guestDays: true },
+      'Tienes 3 días más para usar tu clase de invitada.',
+    ],
+    [
+      { days: 1, guestDays: true },
+      'Tienes 1 día más para usar tu clase de invitada.',
+    ],
   ])('says what it means to her: %o', (person, text) => {
     expect(closureMessage(blockades, { ...nothing, ...person })).toBe(
       `Por bloqueos. ${text}`,

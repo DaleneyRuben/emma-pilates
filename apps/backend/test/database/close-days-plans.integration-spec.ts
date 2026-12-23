@@ -229,7 +229,7 @@ describe('the days the plans gain when the studio closes', () => {
       '2026-09-21 → 2026-10-23',
     ]);
     await expect(world.textsOf(guest.accountId)).resolves.toContain(
-      'studio_closed: Cerramos del lun 5 oct al mié 7 oct. Por bloqueos. Tu clase de invitada gana 3 días.',
+      'studio_closed: Cerramos del lun 5 oct al mié 7 oct. Por bloqueos. Tienes 3 días más para usar tu clase de invitada.',
     );
   });
 });
