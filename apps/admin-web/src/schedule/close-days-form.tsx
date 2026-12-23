@@ -40,6 +40,7 @@ export type ClosurePreview =
   | { status: "none" }
   | { status: "loading" }
   | { status: "failed"; onRetry: () => void }
+  | { status: "refused"; reason: string }
   | { status: "ready"; effect: StudioClosurePreviewDto };
 
 const reasonLetters = 40;
@@ -103,6 +104,9 @@ function WhatWillHappen({
         Contando las clases…
       </p>
     );
+  }
+  if (preview.status === "refused") {
+    return <InlineError className="w-full">{preview.reason}</InlineError>;
   }
   if (preview.status === "failed") {
     return (

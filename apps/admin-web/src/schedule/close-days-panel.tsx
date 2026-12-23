@@ -18,6 +18,7 @@ import { CloseDaysForm, type ClosurePreview } from "./close-days-form";
 import {
   closurePreviewQueryOptions,
   closureProblem,
+  closureRefusal,
   mayHaveClosed,
   useCloseStudio,
 } from "./close-days-queries";
@@ -103,11 +104,14 @@ export function CloseDaysPanel({
     },
     [reset],
   );
+  const refusal = closureRefusal(counted.error);
   const preview: ClosurePreview =
     dates === null
       ? { status: "none" }
       : counted.isError
-        ? { status: "failed", onRetry: () => void counted.refetch() }
+        ? refusal === undefined
+          ? { status: "failed", onRetry: () => void counted.refetch() }
+          : { status: "refused", reason: refusal }
         : counted.data === undefined
           ? { status: "loading" }
           : { status: "ready", effect: counted.data };

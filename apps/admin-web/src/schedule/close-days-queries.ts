@@ -77,9 +77,12 @@ const problems: Record<string, string> = {
   studio_closure_already_closed: "Esos días ya están cerrados.",
 };
 
+/** Why those days cannot be closed, when the answer says so. */
+export const closureRefusal = (error: unknown): string | undefined =>
+  isApiError(error) ? problems[error.code] : undefined;
+
 export const closureProblem = (error: unknown): string =>
-  (isApiError(error) ? problems[error.code] : undefined) ??
-  "No pudimos cerrar los días. Inténtalo de nuevo.";
+  closureRefusal(error) ?? "No pudimos cerrar los días. Inténtalo de nuevo.";
 
 /**
  * No answer, or a broken one: the days may be closed already. Once in doubt,
