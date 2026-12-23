@@ -25,7 +25,11 @@ export type SaleTransaction = <Result>(
 // running them side by side only makes them start over. Every write on a
 // purchase goes one after another instead, behind the founder places' lock.
 export const createSaleTransaction =
-  (prisma: PrismaClient): SaleTransaction =>
+  (
+    prisma: PrismaClient,
+    /** For the one that writes a row per Client, longer than a sale takes. */
+    options: { timeout?: number } = {},
+  ): SaleTransaction =>
   (work) =>
     takeSaleTurn(() =>
       retrySerializable(
@@ -35,7 +39,7 @@ export const createSaleTransaction =
               await lockFounderPlaces(transaction);
               return work(transaction);
             },
-            { isolationLevel: 'Serializable' },
+            { isolationLevel: 'Serializable', ...options },
           ),
         { maxAttempts: saleAttempts },
       ),

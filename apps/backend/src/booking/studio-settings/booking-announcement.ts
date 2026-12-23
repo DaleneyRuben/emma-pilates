@@ -79,6 +79,9 @@ const wasTold: Prisma.AccountWhereInput = {
   notifications: { some: { type: 'booking_opened' } },
 };
 
+// Every buyer's notice is written in it, a few queries each.
+const announcementMilliseconds = 60_000;
+
 const firstWeekClasses = (client: Client, openingDate: Date) =>
   client.session.count({
     where: {
@@ -151,7 +154,9 @@ const readAnnouncement = async (
 export const createBookingAnnouncement = (
   prisma: PrismaClient,
   dependencies: { now: () => Date; recordNotification: NotificationRecorder },
-  inSaleTransaction = createSaleTransaction(prisma),
+  inSaleTransaction = createSaleTransaction(prisma, {
+    timeout: announcementMilliseconds,
+  }),
 ) => ({
   read: async (
     principal: AuthenticatedPrincipal,
