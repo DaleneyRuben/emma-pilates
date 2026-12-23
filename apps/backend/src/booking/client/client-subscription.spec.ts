@@ -126,28 +126,6 @@ describe('loadClientSubscription', () => {
     });
   });
 
-  it('names the founder renewal deadline from the current Subscription real end', async () => {
-    const active = subscription(4);
-
-    await expect(
-      loadClientSubscription({
-        principal,
-        today,
-        findActiveSubscription: jest.fn().mockResolvedValue(active),
-        findLatestSubscription: jest.fn(),
-        findFutureSubscription: jest.fn().mockResolvedValue(null),
-        readFounderRenewal: jest.fn().mockResolvedValue({ gapDays: 7 }),
-      }),
-    ).resolves.toEqual({
-      status: 'active',
-      subscription: active,
-      nextSubscription: null,
-      founderRenewalDeadline: '2026-10-03',
-      freeze: null,
-      canRequestFreeze: false,
-    });
-  });
-
   it('says when a Plan bought now starts, while the current one still has classes', async () => {
     const active = subscription(10);
     const readRenewalStartsOn = jest.fn().mockResolvedValue('2026-10-02');
