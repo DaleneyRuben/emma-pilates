@@ -117,7 +117,7 @@ A friend's single free class, given once in her life, when she registers with a 
 _Avoid_: Referral reward, free trial, invite (without the Guest Pass qualifier)
 
 **Purchase Intent**:
-A client's 24-hour commitment to the selected Plan, its Start Date, any Founder discount, and the resulting amount to pay before a transfer Payment exists. It grants no access and expires if the client does not submit a transfer receipt in time.
+A client's 24-hour commitment to the selected Plan, its Start Date, any Founder discount, and the resulting amount to pay before a transfer Payment exists. It grants no access and expires if the client does not submit a transfer receipt in time. Staff may close it earlier, so that she can pay at the desk (see [ADR-0020](./docs/adr/0020-close-a-purchase-she-left-unfinished.md)).
 _Avoid_: Payment, cart, checkout session
 
 **Branch**:
