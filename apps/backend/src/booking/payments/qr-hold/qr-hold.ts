@@ -68,6 +68,22 @@ export const createQrHolds = (
         const ownHold =
           priced.holdsFounderPlace &&
           heldFounder?.status === FounderMembershipStatus.RESERVED;
+        // The place may still name a purchase whose deadline passed, until the
+        // job that closes it runs and frees it. From here it is the desk's,
+        // for its own 15 minutes.
+        const taken = ownHold
+          ? await transaction.founderMembership.updateMany({
+              where: {
+                id: heldFounder.id,
+                purchaseIntentId: { not: null },
+                paymentId: null,
+              },
+              data: { purchaseIntentId: null, since: now },
+            })
+          : { count: 0 };
+        if (taken.count > 0) {
+          return { amountDueCentavos, heldUntil: heldUntil(now) };
+        }
         return {
           amountDueCentavos,
           heldUntil: ownHold ? heldUntil(heldFounder.since) : null,
