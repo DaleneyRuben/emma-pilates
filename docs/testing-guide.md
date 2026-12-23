@@ -1190,7 +1190,7 @@ with a key need an `idempotency-key` header with a fresh UUID.
 | Client | `GET /api/v1/evaluations?scope=upcoming` / `scope=past` | Booked Evaluations (past ones newest first, `cursor` pages); cancelled ones are not listed |
 | Client | `DELETE /api/v1/evaluations/{evaluationId}` | `204`; the slot and the month are free again and Gabriela is told |
 | Nutritionist | `GET /api/v1/nutritionist/evaluations` | Her upcoming booked Evaluations with the Client's name and `kind` `first` or `follow_up` |
-| Nutritionist | `DELETE /api/v1/nutritionist/evaluations/{evaluationId}` | `204` at any time before the start; the Client gets "El estudio canceló tu evaluación…" and an `evaluation.cancelled_by_staff` audit row is written |
+| Nutritionist | `DELETE /api/v1/nutritionist/evaluations/{evaluationId}` | `204` at any time before the start; the Client gets "El estudio canceló la del vie 27 nov, 10:00. Ya puedes reservar otra." and an `evaluation.cancelled_by_staff` audit row is written |
 | Nutritionist | `GET /api/v1/nutritionist/availability-blocks` | Current and scheduled blocks by weekday with `effectiveFrom`, `effectiveUntil`, `slotsPerWeek`, and `upcomingBookedCount` |
 | Nutritionist | 🔑 `POST /api/v1/nutritionist/availability-blocks` | `201` with the new block; its slots exist immediately |
 | Nutritionist | 🔑 `POST …/availability-blocks/{blockId}/replacement` | The ended block, its replacement from the chosen date, and how many unbooked slots were withdrawn and booked Evaluations kept |
@@ -2232,7 +2232,8 @@ running for a minute, then:
    `emma.vargas@example.com`) and open the inbox from Perfil: the
    cancellation notice is there.
 2. In the Client app as `lucia@example.com`, open the inbox from Perfil: the
-   notice names the other Sessions with places, the Session no longer appears
+   notice says «Mat Pilates. No llegó al mínimo. La clase volvió a tu
+   plan.» (Test 268), the Session no longer appears
    in the class list, her Plan shows the class back, and `GET
    /api/v1/sessions/{sessionId}` returns `404`.
 3. In `psql`, `SELECT cancellation_cause FROM booking.sessions WHERE id =
@@ -2524,7 +2525,7 @@ the fixtures do not ship:
   against the booking flow's Lucía default still logs in as Lucía).
 - **Two notifications for Lucía**, which the same flow opens from Perfil →
   Notificaciones: an Evaluation cancelled by the studio («El estudio
-  canceló tu evaluación nutricional…»: her Plan pays for the consult, so book
+  canceló la del …»: her Plan pays for the consult, so book
   one of Gabriela's slots as `lucia@example.com` through
   `POST /api/v1/evaluation-slots/{slotId}/evaluation-payments` with an
   `Idempotency-Key`, then cancel it as `paola.mendoza@example.com` or the
@@ -7909,7 +7910,7 @@ nombre». With nobody to write to it reads «Nadie para contactar» with
 ### C. The Client app
 
 The messages arrive in **Notificaciones** (Perfil) from 09:00 La Paz, never
-at midnight. The four titles are «Tu segunda clase», «Tu primera semana»,
+at midnight. The four titles are «Tus primeras clases», «Tu primera semana»,
 «Tu primer mes», and «Tres meses con nosotras». A catch-up records every
 missed milestone and pushes only the latest, so a Client does not get a
 burst of old messages. The 90 days run from her first real Plan: a
@@ -8712,7 +8713,7 @@ F. **«Devengado» up to today (FIX-022).** In Indicadores or Reporte, for the
    `revenue-report.integration-spec.ts`.
 G. **A hidden first Plan still counts (FIX-021).** Hide, in AW04, the Plan a
    Client bought first. Her renewal does not restart the first 90 days (no
-   «Tu segunda clase» or «Tu primera semana» again, no new Coordinator
+   «Tus primeras clases» or «Tu primera semana» again, no new Coordinator
    alerts), gives no second gift class, and is not priced as a founder
    first Plan. Specs:
    `first-90-days-job.integration-spec.ts`,
@@ -10726,10 +10727,9 @@ Administration reports a problem instead, Test 213 H). Design option A (follow-u
    `payout_qr_problem_reported`; the audit record
    `staff_member.payout_qr_problem_reported` holds the reason.
 8. **Emma hears it.** With the worker running: one push and inbox entry «Tu
-   QR de cobro tiene un problema» / «Administración avisó: «…» Sube uno nuevo
-   para que puedan pagarte.» (without a reason: «Administración avisó que tu
-   QR de cobro tiene un problema. Sube uno nuevo para que puedan
-   pagarte.»); tapping it opens «Mi QR de cobro» with «Tu QR tiene un
+   QR de cobro tiene un problema» / ««…» Sube uno nuevo para que puedan
+   pagarte.» (without a reason: «Sube uno nuevo para que puedan pagarte.»);
+   tapping it opens «Mi QR de cobro» with «Tu QR tiene un
    problema», the QR dimmed with «Administración no lo está usando» and
    **Subir un QR nuevo** (E-M08). Perfil's row says «Tiene un problema».
    Uploading a new QR ends the problem: the web shows the new one again.
@@ -15616,7 +15616,7 @@ B. **In review (C12c4).** Open the pause row in Mi plan: «Tu próximo plan empe
 C. **Deciding (E-D09d, E-D09dT).** Administrator and Coordinator, **Revisar pausa**: under «Vencería», «Su próximo plan empieza el …» and «Se cancelan 2 reservas» with one line each. With no next plan and bookings inside the pause, only the second row (E-D09e). With nothing cancelled, no row about it.
 D. **Approved (C12d3, 12Tx, E-D10c, E-D10cT).** Mi plan says «Tu próximo plan empieza el …» with «Antes, el …» in the pause row, before and during the pause. The decided review keeps the next plan and no longer lists bookings.
 E. **Bought after the approval.** A next plan bought once the pause is approved shows no «Antes, el …»: the pause did not move it.
-F. **Notice (C19s, 19Ts).** «Se cancelaron 2 reservas y las clases volvieron a tu plan.» after the new end date, whole and not cut.
+F. **Notice (C19s, 19Ts).** «Tu plan ahora vence el 8 ene. Se cancelaron 2 reservas y las clases volvieron a tu plan.», whole and not cut (Test 268 K).
 G. **One word.** «Próximo plan» in Mi plan, a refused purchase, Revisar pago, the payment notice and the sale at reception. Nothing says «plan siguiente».
 
 ## Test 262: without a connection, and the disabled main button (owner approved 2026-12-22)
@@ -15661,7 +15661,7 @@ B. **The notice's place (staff, tablet).** «Reserva confirmada» in a Client's 
 C. **Confirmar pago (staff, phone).** The panel under **Confirmar pago** and **Rechazar** reaches both sides and the foot of the screen, with one line on top, and the buttons are as wide as the rows above. After deciding one of several payments, «Confirmaste el pago de …» shows under the next one's title for four seconds and never over the buttons, on a phone and in the panel beside **Pagos** on a tablet in portrait and landscape.
 D. **A cancellation that fails (client).** Without a connection, **Cancelar reserva** in the class: the alert stands beside the first word of its sentence, also on two lines. Do it without scrolling first, with the button partly under the tab bar: the class scrolls by itself until the sentence is in sight.
 
-## Test 268: class notices that say which class it is (2026-12-23)
+## Test 268: shorter notices that say which class it is (2026-12-23)
 
 Server only: the installed 1.6.0 app shows the new texts too. Notices already in the inbox keep their old text. Class names, days and times vary; the time is always Bolivia's.
 
@@ -15672,4 +15672,14 @@ D. **A place from the waitlist, in time.** Fill a class for tomorrow, join its w
 E. **A place from the waitlist, after the deadline.** Free the place with less than 2 h 30 to go, by cancelling late or by moving that booking to another class: the same title with «Mat Pilates. Si cancelas ahora, se descuenta la clase.»
 F. **On the phone.** With the phone locked, the push shows the same title and text as the inbox. In the inbox a long title goes on to a second line and is never cut.
 
-Specs: `class-notices.spec.ts`, `class-notice-texts.integration-spec.ts`.
+
+Nine more notices got shorter. On the locked screen the private ones keep their fixed words. The QR notice shows its reason there, and «Asistencia por revisar» the trainer's first name, as before.
+
+G. **First 90 days (Test 84).** «Tus primeras clases» / «Reserva cuando quieras y elige el horario que te quede mejor.»; «Tu primer mes» / «¿Qué te gustaría trabajar ahora? Cuéntalo en tu próxima clase.»; «Tres meses con nosotras» / «Gracias por acompañarnos. ¡Nos alegra tenerte aquí!» They go out by days since the plan started, so none says she came. Locked screen: «Emma Pilates» / «Tienes una notificación nueva.»
+H. **Evaluation cancelled by the studio.** «Evaluación cancelada» / «El estudio canceló la del vie 27 nov, 10:00. Ya puedes reservar otra.» Locked screen: the private text, without the date.
+I. **Receipt rejected.** «Comprobante rechazado» / «Motivo: El monto no coincide. Sube uno nuevo para activar tu plan.» For an evaluation it ends «Sube uno nuevo para mantener tu cita.» or, when the place was lost, «Puedes reservar la evaluación de nuevo.»; for an observed payment, «Sube uno nuevo para regularizar tu pago.» Locked screen: no reason.
+J. **Staff.** Nutritionist: «Evaluación reprogramada» / «Valeria Quiroga: ahora es el mar 1 dic, 11:00. Antes era el vie 27 nov, 10:00.» Administrator: «Asistencia por revisar» / «Andrea marcó asistencia y recepción no: Reformer Pilates, mié 2 dic, 18:30.» Any role: «Tu QR de cobro tiene un problema» / «Sube uno nuevo para que puedan pagarte.», after the quoted reason when there is one.
+K. **Pause approved.** With bookings cancelled: «Tu plan ahora vence el 8 ene. Se canceló 1 reserva y la clase volvió a tu plan.» (or «Se cancelaron 2 reservas y las clases volvieron a tu plan.»); locked screen: only «Tu plan ahora vence el 8 ene.» With nothing cancelled: «Del 1 al 10 nov: tu plan ahora vence el 9 feb.», as before.
+L. **The narrowest phone.** Read every notice of A to K on the narrowest phone at hand, in the inbox and on the locked screen: whole in the inbox, no word broken, and the first words say what happened on the locked screen.
+
+Specs: `class-notices.spec.ts`, `class-notice-texts.integration-spec.ts`, `first-90-days-copy.spec.ts`, `evaluation-notifications.spec.ts`, `decide-freeze.spec.ts`, `receipt-rejection-message.spec.ts`, `dispatch-push.spec.ts`.
