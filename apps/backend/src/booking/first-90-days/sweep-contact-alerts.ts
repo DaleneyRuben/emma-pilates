@@ -9,7 +9,7 @@ import {
 export type ClientAlertState = {
   clientId: string;
   startsOn: Date;
-  lastBookedOn: Date | null;
+  lastClassOn: Date | null;
   lastBookedAt: Date | null;
   hasUpcomingBooking: boolean;
   bookedClassCount: number;
@@ -29,7 +29,7 @@ export const reasonsToOpen = (
       conditionsHold: shouldOpenNoBooking7Days({
         startsOn: state.startsOn,
         today,
-        lastBookedOn: state.lastBookedOn,
+        lastClassOn: state.lastClassOn,
         hasUpcomingBooking: state.hasUpcomingBooking,
       }),
       openUncontacted: state.openUncontacted.no_booking_7_days === true,

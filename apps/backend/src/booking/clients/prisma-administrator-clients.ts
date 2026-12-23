@@ -140,6 +140,7 @@ export const createPrismaAdministratorClients = (
               createdAt: true,
               profileImageAssetId: true,
               phone: true,
+              promotionsRefusedAt: true,
               account: accountSelect,
               subscriptions: {
                 where: activeOn(today),
@@ -242,6 +243,7 @@ export const createPrismaAdministratorClients = (
                   row.presaleInterest.deletedAt !== null
                     ? null
                     : row.presaleInterest.requestedAt,
+                promotionsRefused: row.promotionsRefusedAt !== null,
               },
             ],
           ];
@@ -269,6 +271,7 @@ export const createPrismaAdministratorClients = (
           name: true,
           profileImageAssetId: true,
           phone: true,
+          promotionsRefusedAt: true,
           referralCode: true,
           createdAt: true,
           account: accountSelect,
@@ -286,6 +289,7 @@ export const createPrismaAdministratorClients = (
         clientSince: boliviaDate(row.createdAt),
         referralCode: row.referralCode,
         referredClientCount: row._count.referralsMade,
+        promotionsRefused: row.promotionsRefusedAt !== null,
       };
     },
 
@@ -322,16 +326,31 @@ export const createPrismaAdministratorClients = (
       };
     },
 
-    // The audit names which fields changed, never their values (ADR-0055).
+    // The audit names which fields changed, never their values (ADR-0055),
+    // except whether she does not want promotions.
     saveProfile: async (input) => {
+      const { promotionsRefused } = input;
+      const promotionsChanged =
+        input.previous.promotionsRefused !== promotionsRefused;
       const changedFields = [
         ...(input.previous.name === input.name ? [] : ['name']),
         ...(input.previous.phone === input.phone ? [] : ['phone']),
+        ...(promotionsChanged ? ['promotions'] : []),
       ];
       await prisma.$transaction(async (transaction) => {
         await transaction.client.update({
           where: { id: input.clientId },
-          data: { name: input.name, phone: input.phone },
+          data: {
+            name: input.name,
+            phone: input.phone,
+            ...(promotionsChanged
+              ? {
+                  promotionsRefusedAt: promotionsRefused
+                    ? input.occurredAt
+                    : null,
+                }
+              : {}),
+          },
         });
         await transaction.auditRecord.create({
           data: {
@@ -345,7 +364,9 @@ export const createPrismaAdministratorClients = (
             targetId: input.clientId,
             correlationId: randomUUID(),
             occurredAt: input.occurredAt,
-            metadata: { changedFields },
+            metadata: promotionsChanged
+              ? { changedFields, promotionsRefused }
+              : { changedFields },
           },
         });
       });

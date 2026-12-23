@@ -61,6 +61,8 @@ export type AdministratorClientRow = {
   /** The pause her plan is in, or the next one it has. */
   planPause: PlanPause | null;
   presaleRequestedAt: Date | null;
+  /** The team noted that she does not want promotions. */
+  promotionsRefused: boolean;
 };
 
 export type AdministratorClientPage = {
@@ -93,6 +95,8 @@ export type AdministratorClientRecord = {
   clientSince: Date;
   referralCode: string;
   referredClientCount: number;
+  /** The team noted it; false says nothing of what she wants. */
+  promotionsRefused: boolean;
 };
 
 // What closing this Client's Account would cancel now (AW22, BE-007).
@@ -155,10 +159,11 @@ export type ClientProfileCorrection = {
   clientId: string;
   name: string;
   phone: string | null;
+  promotionsRefused: boolean;
   /** Who the audit record names (ADR-0100). */
   actor: AuditActor;
   occurredAt: Date;
-  previous: { name: string; phone: string | null };
+  previous: { name: string; phone: string | null; promotionsRefused: boolean };
 };
 
 type Dependencies = {
@@ -265,9 +270,15 @@ export const readAdministratorClient = async (
 };
 
 // IDN-009: correcting a Client's name and phone (AW22 «Editar perfil»). The
-// login email stays the Client's own, through IDN-008's verified change.
+// login email stays the Client's own, through IDN-008's verified change. Without
+// `promotionsRefused` (an earlier version asks) the mark stays as it is.
 export const updateAdministratorClientProfile = async (
-  command: { clientId: string; name: string; phone: string | null },
+  command: {
+    clientId: string;
+    name: string;
+    phone: string | null;
+    promotionsRefused?: boolean;
+  },
   principal: AuthenticatedPrincipal,
   { directory, now }: Dependencies,
 ): Promise<AdministratorClientRecord> => {
@@ -280,8 +291,13 @@ export const updateAdministratorClientProfile = async (
     clientId: client.id,
     name,
     phone: normalizeContactPhone(command.phone),
+    promotionsRefused: command.promotionsRefused ?? client.promotionsRefused,
     actor: actor.audit,
     occurredAt: now(),
-    previous: { name: client.name, phone: client.phone },
+    previous: {
+      name: client.name,
+      phone: client.phone,
+      promotionsRefused: client.promotionsRefused,
+    },
   });
 };

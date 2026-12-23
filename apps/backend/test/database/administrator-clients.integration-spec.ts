@@ -178,6 +178,7 @@ describe('Administrator Client directory (PostgreSQL)', () => {
           clientSince: expect.any(Date) as Date,
           lastClassOn: null,
           presaleRequestedAt: null,
+          promotionsRefused: false,
         },
         {
           id: ids.lucia,
@@ -200,6 +201,7 @@ describe('Administrator Client directory (PostgreSQL)', () => {
           clientSince: new Date('2025-07-02T00:00:00.000Z'),
           lastClassOn: null,
           presaleRequestedAt: null,
+          promotionsRefused: false,
         },
       ],
       page: 1,
@@ -261,6 +263,7 @@ describe('Administrator Client directory (PostgreSQL)', () => {
       clientSince: new Date('2025-07-02T00:00:00.000Z'),
       referralCode: 'LUCIA25',
       referredClientCount: 2,
+      promotionsRefused: false,
     });
     await expect(
       directory().findActiveSubscription(ids.lucia, today),

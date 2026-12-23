@@ -7442,6 +7442,60 @@
         ]
       }
     },
+    "/api/v1/administrator/first-class": {
+      "get": {
+        "operationId": "listFirstClass",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FirstClassListDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "FirstClass"
+        ]
+      }
+    },
+    "/api/v1/administrator/plans-ending": {
+      "get": {
+        "operationId": "listPlansEnding",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanEndingListDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "PlansEnding"
+        ]
+      }
+    },
     "/api/v1/administrator/clients/{clientId}/acquisition": {
       "get": {
         "operationId": "getClientAcquisition",
@@ -19621,6 +19675,10 @@
             "format": "date-time",
             "nullable": true,
             "description": "When she asked «Avísame cuando empiece la preventa»; null if she did not (follow-up 338b)"
+          },
+          "promotionsRefused": {
+            "type": "boolean",
+            "description": "The team noted that she does not want promotions; false says nothing of what she wants"
           }
         },
         "required": [
@@ -19745,6 +19803,10 @@
             "type": "number",
             "minimum": 0
           },
+          "promotionsRefused": {
+            "type": "boolean",
+            "description": "The team noted that she does not want promotions; false says nothing of what she wants"
+          },
           "closure": {
             "$ref": "#/components/schemas/AdminClientClosureOutlookDto"
           }
@@ -19776,6 +19838,10 @@
             "type": "string",
             "nullable": true,
             "maxLength": 30
+          },
+          "promotionsRefused": {
+            "type": "boolean",
+            "description": "Whether she does not want promotions; left as it is when absent"
           }
         },
         "required": [
@@ -21617,6 +21683,201 @@
           "purchase"
         ]
       },
+      "FirstClassItemDto": {
+        "type": "object",
+        "properties": {
+          "clientId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "photo": {
+            "nullable": true,
+            "description": "Her photo (FIX-041), null while her initials stand in",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ClientPhotoDto"
+              }
+            ]
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true
+          },
+          "attended": {
+            "type": "boolean",
+            "description": "False when she missed it"
+          },
+          "origin": {
+            "type": "string",
+            "enum": [
+              "guest",
+              "single_class"
+            ]
+          },
+          "hostName": {
+            "type": "string",
+            "nullable": true,
+            "description": "Who invited her, for a guest"
+          },
+          "startsAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "classTypeName": {
+            "type": "string"
+          },
+          "trainerName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "clientId",
+          "name",
+          "photo",
+          "phone",
+          "attended",
+          "origin",
+          "hostName",
+          "startsAt",
+          "classTypeName",
+          "trainerName"
+        ]
+      },
+      "FirstClassMonthDto": {
+        "type": "object",
+        "properties": {
+          "came": {
+            "type": "integer",
+            "description": "Came for the first time this month"
+          },
+          "bought": {
+            "type": "integer",
+            "description": "Of those, bought a Plan"
+          },
+          "withoutPlan": {
+            "type": "integer",
+            "description": "Of those, no Plan yet"
+          }
+        },
+        "required": [
+          "came",
+          "bought",
+          "withoutPlan"
+        ]
+      },
+      "FirstClassListDto": {
+        "type": "object",
+        "properties": {
+          "missed": {
+            "description": "Missed the first class",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FirstClassItemDto"
+            }
+          },
+          "came": {
+            "description": "Came and bought no Plan",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FirstClassItemDto"
+            }
+          },
+          "month": {
+            "$ref": "#/components/schemas/FirstClassMonthDto"
+          },
+          "totalItems": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "missed",
+          "came",
+          "month",
+          "totalItems"
+        ]
+      },
+      "PlanEndingDto": {
+        "type": "object",
+        "properties": {
+          "clientId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "photo": {
+            "nullable": true,
+            "description": "Her photo (FIX-041), null while her initials stand in",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ClientPhotoDto"
+              }
+            ]
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true
+          },
+          "planEndsOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "classesLeft": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Classes she can still book, extra ones too"
+          },
+          "group": {
+            "type": "string",
+            "enum": [
+              "within_7_days",
+              "within_15_days",
+              "within_30_days"
+            ],
+            "description": "The first one is also for two classes or fewer"
+          },
+          "discountUntil": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "Last day the next Plan may start and keep the founder discount"
+          }
+        },
+        "required": [
+          "clientId",
+          "name",
+          "photo",
+          "phone",
+          "planEndsOn",
+          "classesLeft",
+          "group",
+          "discountUntil"
+        ]
+      },
+      "PlanEndingListDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlanEndingDto"
+            }
+          },
+          "totalItems": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "totalItems"
+        ]
+      },
       "AcquisitionReferrerDto": {
         "type": "object",
         "properties": {
@@ -21990,6 +22251,15 @@
             "format": "date",
             "nullable": true,
             "description": "End Date of her latest real Plan, for «Su plan vence…» (staff usability 4.1). Older builds ignore it."
+          },
+          "classesLeft": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Classes she can still book, extra ones too: with none, the message is about renewing. Older builds ignore it."
+          },
+          "promotionsRefused": {
+            "type": "boolean",
+            "description": "The team noted that she does not want promotions: nothing is written to her about a plan that ended. Older builds ignore it."
           },
           "reasons": {
             "type": "array",

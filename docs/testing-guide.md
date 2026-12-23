@@ -15839,3 +15839,44 @@ D. **The link changes later.** Change it in the web and open the same notice aga
 E. **The app on 1.6.0.** The notice shows its text with a bell and no button, and touching it only marks it read.
 
 Specs: `google-review.spec.ts`, `google-review.integration-spec.ts`, `google-review.spec.tsx`, `branch-contact.spec.ts`, `branch-contact.spec.tsx`, `notification-catalog.spec.ts`, `notification-topic.spec.ts`.
+
+## Test 273: «Primera clase» in Para contactar (2026-12-23)
+
+The server goes first. Prepare, with attendance marked in the last 30 days: a guest who missed her first class, a guest who came, somebody with a single class who came, and one of them without a phone.
+
+A. **The list (admin web, laptop and phone width).** As the Administrator and as the Coordinator open **Clientas → Para contactar → Primera clase**. On top, «Primeras clases de …» with this month's **Vinieron**, **Compraron** and **Sin plan**. Under it, «Faltaron a su primera clase» and «Vinieron y no compraron un plan», each row with where she came from («Invitada de Mariana Quiroga» or «Clase suelta»), her class, its trainer and its day.
+B. **The message.** **WhatsApp** opens her chat with the message written. Who missed it is offered another time. Who paid for a single class is told about the plans. A guest who came is only asked how it felt, with no plan in the message. Without a phone the row says «Sin teléfono» and has no WhatsApp. **Anotar contacto** asks what happened, as in Test 274, and takes her off the list.
+C. **Who is not there.** Somebody without attendance marked, somebody who missed it and has another booking whose attendance is not marked yet, a single class whose sale was voided, and an «Acceso de cortesía» (the month's figures leave both out too).
+D. **Leaving the list.** Sell her a Plan: she leaves, and «Compraron» goes up by one. Void that sale: she is back. A transfer in review counts as bought until it is rejected. Thirty days after the class she leaves by herself.
+E. **One person, one list.** Start a purchase in the app as somebody on the list and stop halfway: she is in **Compras sin terminar** and no longer in **Primera clase**. Nobody is in two of the three lists.
+F. **The numbers.** The number beside **Para contactar** in the web menu, and the one on **Inicio** in the staff app, add the three lists.
+G. **Staff app (phone and tablet).** Para contactar has three chips in a row that slides: **Seguimiento**, **Compras sin terminar** and **Primera clase**. Tap somebody of **Primera clase**: her class, «El mensaje ya va escrito» with the message, **WhatsApp** and the phone button. On the way back from WhatsApp, **Anotar** asks what happened; **Guardar** takes her off the list, and **Deshacer** brings her back. Without a phone the sheet has **Anotar contacto**. With nobody left, the month's figures stay over «Nadie para contactar».
+
+Specs: `first-class-list.spec.ts`, `first-class-list.integration-spec.ts`, `first-class-copy.spec.ts`, `first-class.spec.tsx` (web and staff).
+
+## Test 274: «Para contactar» with the message written, «Anotar contacto» on the web and «Por vencer» (2026-12-23)
+
+The server goes first. Prepare, in **Seguimiento**: a new client with 7 days without booking, another with few classes, one whose plan ends in 5 days or fewer, one whose plan ended, and one of the first two with no classes left. For **Por vencer**: plans that end in 3, 12 and 25 days, one with 2 classes left that ends in 50 days, one with the 15 %, and one who already paid the next plan.
+
+A. **The message (staff app, phone and tablet).** Tap each of them. The sheet has «El mensaje ya va escrito» with the message: her first name, then your own. It offers a time to who has not booked, says the day the plan ends, and says «Ya no te quedan clases en tu plan» to who has none left. **WhatsApp** opens with that same text. Who only bought a single class gets no message. Who has a plan that ended reads «Tu plan venció el mié 18 nov. ¿Te ayudo a renovarlo?», unless she does not want promotions (Test 275).
+B. **The same on the web.** **WhatsApp** opens the same texts, signed with your first name.
+C. **Seguimiento on the web.** Each row has one reason, the same as in the staff app («Vence el mar 1 dic», «Nueva · 7 días sin reservar», «Venció el mié 18 nov») and in the same order: plans about to end, then the new clients, then the plans that ended. «7 días sin reservar» counts from her last class, or from the start of her plan if she never came to one, and never while she has a class booked: somebody who came yesterday is not there, however long ago she booked it.
+D. **Anotar contacto (web, laptop and phone width).** It opens a panel with her name and phone; on the phone it is its own screen with «Para contactar» to go back. **Guardar** without choosing what happened says «Elige qué pasó.». Choose, write a note and save: «Contacto anotado · Va a renovar», and she leaves the list. The contact and its note are in her file in the staff app.
+E. **Por vencer (web).** Three groups: «En 7 días, o con 2 clases o menos», «En 15 días» and «En 30 días», each row with the day it ends and the classes left. Who has the 15 % also reads until what day the next plan may start to keep it. Who paid the next plan, or has a transfer in review, is not there, nor is who is paused. Noting a contact here does not take her off: she leaves when she pays.
+F. **The tabs and the numbers.** The four tabs are one row. On the phone it slides, and the side with more tabs fades. The menu adds **Seguimiento**, **Compras sin terminar** and **Primera clase**, and leaves out **Por vencer**.
+G. **One person, one list for today.** Close somebody's unfinished purchase: if she belongs in **Primera clase** or **Seguimiento**, she appears there at once, without reloading. Somebody in **Seguimiento** may also be in **Por vencer**.
+
+Specs: `contact-words.spec.ts`, `contact-alerts-page.spec.tsx`, `plans-ending.spec.tsx`, `plans-ending.spec.ts`, `plans-ending.integration-spec.ts`, `contact-list-screen.spec.tsx` (staff).
+
+## Test 275: «No quiere promociones» (2026-12-23)
+
+The server goes first (migration `20261223200000_promotions_refused`). Prepare somebody in **Seguimiento** whose plan ended, and another one with a plan.
+
+A. **The mark (web, laptop and phone width; Administrator and Coordinator).** Her file › **Editar perfil** › **Promociones**: choose «No quiere recibirlas» and save. Under the field it says «Los avisos de su plan y sus clases siguen igual.». Open it again: the choice is kept. Nobody starts marked.
+B. **Para contactar.** Her row in **Seguimiento** (web) says «No quiere promociones» under the reason. If her plan ended, **WhatsApp** opens empty, on the web and in the staff app. If it has not ended, the message is the same as before.
+C. **Taking it off.** Choose «Sin indicar» and save: the line goes and the message is written again.
+D. **Exportar CSV.** The last column, «Promociones», says «No quiere recibirlas» for her and is empty for everybody else.
+E. **What does not change.** She still gets the notices about her classes and her plan. Correcting only her name or phone does not touch the mark.
+F. **Who did it.** The audit has `client.profile_corrected` with the person, the time, and whether the mark was put on or taken off.
+
+Specs: `client-profile.spec.tsx`, `clients-csv.spec.ts`, `contact-alerts-page.spec.tsx`, `contact-words.spec.ts`, `contact-list-screen.spec.tsx` (staff), `administrator-client-profile.integration-spec.ts`, `contact-alerts.integration-spec.ts`.

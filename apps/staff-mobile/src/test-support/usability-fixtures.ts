@@ -7,6 +7,8 @@ import type {
   CashTodayDto,
   ContactAlertItemDto,
   DayOffDto,
+  FirstClassItemDto,
+  FirstClassListDto,
   LoggedClientContactDto,
   NotificationDto,
   PayStatementLineDto,
@@ -270,4 +272,29 @@ export const unfinishedPurchase = (
   contactable: true,
   holdsFounderPlace: true,
   ...overrides,
+});
+
+/** «Primera clase»: a guest who missed it, until said otherwise. */
+export const firstClassItem = (overrides: Partial<FirstClassItemDto> = {}): FirstClassItemDto => ({
+  attended: false,
+  classTypeName: "Reformer",
+  clientId: "client-abril",
+  hostName: "Mariana Quiroga",
+  name: "Abril Salinas",
+  origin: "guest",
+  phone: "+591 70000031",
+  photo: null,
+  startsAt: "2026-11-26T14:00:00.000Z",
+  trainerName: "Daniela Ortiz",
+  ...overrides,
+});
+
+export const firstClassList = (
+  items: readonly FirstClassItemDto[],
+  month = { bought: 3, came: 6, withoutPlan: 3 },
+): FirstClassListDto => ({
+  came: items.filter((item) => item.attended),
+  missed: items.filter((item) => !item.attended),
+  month,
+  totalItems: items.length,
 });

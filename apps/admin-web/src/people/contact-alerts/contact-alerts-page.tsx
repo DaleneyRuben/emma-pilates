@@ -1,140 +1,73 @@
-import type { ContactAlertItemDto } from "@pilates/api-contracts";
+import {
+  contactLoggedTitle,
+  type LogClientContactDtoOutcome,
+} from "@pilates/api-contracts";
 import { useQuery } from "@tanstack/react-query";
-import type { ColumnDef } from "@tanstack/react-table";
 import { useState, type ReactNode } from "react";
 import { PageHeader } from "../../components/page/page-header";
 import { PageNotice } from "../../components/page/page-notice";
-import {
-  LoadingNotice,
-  QueryFailure,
-} from "../../components/page/query-failure";
-import { DataTable } from "../../components/table/data-table";
-import type { RowCard } from "../../components/table/list-row";
-import { ClientPhoto } from "../../components/client-photo";
 import { FilterChips } from "../../components/ui/filter-chips";
-import { EmptyState } from "../../components/ui/empty-state";
-import { NeutralNotice } from "../../components/ui/neutral-notice";
-import { useIsNarrowViewport } from "../../shell/use-media-query";
-import { InlineError } from "../../components/ui/inline-error";
-import { ContactAlertActions } from "./contact-alert-actions";
-import {
-  clientas,
-  contactAlertReasons,
-  startedOnLabel,
-} from "./contact-alert-copy";
-import { contactAlertListQueryOptions } from "./contact-alert-queries";
-import { ClientPhone } from "../clients/client-phone";
+import { boliviaToday } from "../../lib/bolivia-time";
+import { personasNuevas } from "../first-class/first-class-copy";
+import { FirstClassList } from "../first-class/first-class-list";
+import { firstClassQueryOptions } from "../first-class/first-class-queries";
+import { endWithin30Days } from "../plans-ending/plans-ending-copy";
+import { PlansEndingList } from "../plans-ending/plans-ending-list";
+import { plansEndingQueryOptions } from "../plans-ending/plans-ending-queries";
 import { compras } from "../unfinished-purchases/unfinished-purchase-copy";
 import { unfinishedPurchasesQueryOptions } from "../unfinished-purchases/unfinished-purchase-queries";
 import { UnfinishedPurchasesList } from "../unfinished-purchases/unfinished-purchases-list";
+import type { ContactTarget } from "./contact-actions";
+import { clientas } from "./contact-alert-copy";
+import { contactAlertListQueryOptions } from "./contact-alert-queries";
+import { FollowUpList } from "./follow-up-list";
+import { LogContactPanel } from "./log-contact-panel";
 
-function EmptyList() {
-  return (
-    <EmptyState title="Nadie para contactar por ahora.">
-      <span data-titled="">
-        Aquí aparecen las clientas nuevas que dejan de reservar o toman pocas
-        clases en sus primeros 90 días.
-      </span>
-    </EmptyState>
-  );
-}
+type View = "first-class" | "plans-ending" | "purchases";
 
-/** The rows are drawn by `alertCard` at every width (345). */
-const alertColumns: ColumnDef<ContactAlertItemDto>[] = [
-  { accessorKey: "name", header: "Clienta" },
-];
-
-const alertCard = (
-  item: ContactAlertItemDto,
-  narrow: boolean,
-  actions: ReactNode,
-): RowCard => ({
-  avatar: <ClientPhoto name={item.name} photo={item.photo} size={40} />,
-  title: item.name,
-  lines: [
-    ...item.reasons.map((reason, index) =>
-      index === item.reasons.length - 1
-        ? `${contactAlertReasons[reason]} · empezó el ${startedOnLabel(item.startedOn)}`
-        : contactAlertReasons[reason],
-    ),
-    <ClientPhone key="phone" phone={item.phone} />,
-  ],
-  ...(narrow ? { foot: actions } : { aside: actions }),
-});
-
-type Notice =
-  { kind: "success"; name: string } | { kind: "error"; name: string };
-
-function FollowUpList() {
-  const query = useQuery(contactAlertListQueryOptions());
-  const narrow = useIsNarrowViewport();
-  const [notice, setNotice] = useState<Notice | null>(null);
-  const items = query.data?.items ?? [];
-
-  return (
-    <>
-      <NeutralNotice icon="info" still>
-        Salen solas de la lista cuando reservan una clase.
-      </NeutralNotice>
-      {notice?.kind === "success" ? (
-        <PageNotice>{`Marcaste a ${notice.name} como contactada.`}</PageNotice>
-      ) : null}
-      {notice?.kind === "error" ? (
-        <InlineError>
-          {`No pudimos marcar a ${notice.name}. Inténtalo de nuevo.`}
-        </InlineError>
-      ) : null}
-      {query.isPending ? (
-        <LoadingNotice>Cargando clientas…</LoadingNotice>
-      ) : query.isError ? (
-        <QueryFailure
-          error={query.error}
-          what="la lista"
-          onRetry={() => void query.refetch()}
-        />
-      ) : items.length === 0 ? (
-        <EmptyList />
-      ) : (
-        <DataTable
-          columns={alertColumns}
-          rows={items}
-          rowId={(item) => item.clientId}
-          asRows
-          card={(item) =>
-            alertCard(
-              item,
-              narrow,
-              <ContactAlertActions
-                item={item}
-                onMarked={(name) => setNotice({ kind: "success", name })}
-                onFailed={(name) => setNotice({ kind: "error", name })}
-              />,
-            )
-          }
-        />
-      )}
-    </>
-  );
-}
-
-/** «Seguimiento» and «Compras sin terminar», each with its own rules. */
+/**
+ * «Seguimiento», «Compras sin terminar» and «Primera clase» are for today, one
+ * list per person; «Por vencer» looks ahead, so the menu does not count it.
+ */
 export function ContactAlertsPage() {
-  const [view, setView] = useState<"purchases" | undefined>(undefined);
+  const [view, setView] = useState<View | undefined>(undefined);
+  const [logging, setLogging] = useState<ContactTarget | null>(null);
+  const [logged, setLogged] = useState<LogClientContactDtoOutcome | null>(null);
   const followUp = useQuery(contactAlertListQueryOptions()).data?.totalItems;
   const purchases = useQuery(unfinishedPurchasesQueryOptions()).data
     ?.totalItems;
-  const showsPurchases = view === "purchases";
-  const subtitle = showsPurchases
-    ? purchases === undefined
-      ? undefined
-      : compras(purchases)
-    : followUp === undefined
-      ? undefined
-      : `${clientas(followUp)} · seguimiento de sus primeros 90 días`;
+  const firstClass = useQuery(firstClassQueryOptions()).data?.totalItems;
+  const plans = useQuery(plansEndingQueryOptions()).data;
+  const startLog = (person: ContactTarget) => {
+    setLogged(null);
+    setLogging(person);
+  };
+  const shown: { subtitle: string | undefined; list: ReactNode } = {
+    "first-class": {
+      subtitle:
+        firstClass === undefined ? undefined : personasNuevas(firstClass),
+      list: <FirstClassList onLog={startLog} />,
+    },
+    "plans-ending": {
+      subtitle:
+        plans === undefined
+          ? undefined
+          : endWithin30Days(plans.items, boliviaToday()),
+      list: <PlansEndingList onLog={startLog} />,
+    },
+    purchases: {
+      subtitle: purchases === undefined ? undefined : compras(purchases),
+      list: <UnfinishedPurchasesList />,
+    },
+    "follow-up": {
+      subtitle: followUp === undefined ? undefined : clientas(followUp),
+      list: <FollowUpList onLog={startLog} />,
+    },
+  }[view ?? "follow-up"];
 
   return (
     <article className="flex flex-col gap-3 md:gap-5">
-      <PageHeader title="Para contactar" subtitle={subtitle} />
+      <PageHeader title="Para contactar" subtitle={shown.subtitle} />
       <FilterChips
         label="Qué lista ver"
         value={view}
@@ -145,10 +78,30 @@ export function ContactAlertsPage() {
             label: "Compras sin terminar",
             count: purchases,
           },
+          { value: "first-class", label: "Primera clase", count: firstClass },
+          {
+            value: "plans-ending",
+            label: "Por vencer",
+            count: plans?.totalItems,
+          },
         ]}
         onChange={setView}
       />
-      {showsPurchases ? <UnfinishedPurchasesList /> : <FollowUpList />}
+      {logged === null ? null : (
+        <PageNotice>{contactLoggedTitle(logged)}</PageNotice>
+      )}
+      {shown.list}
+      <LogContactPanel
+        person={logging}
+        onClose={() => setLogging(null)}
+        onLogged={(outcome, person) => {
+          // Somebody else's note may be open by the time this one is saved.
+          setLogging((open) =>
+            open?.clientId === person.clientId ? null : open,
+          );
+          setLogged(outcome);
+        }}
+      />
     </article>
   );
 }

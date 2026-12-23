@@ -4,6 +4,8 @@ import { clientFileHandlers } from "./client-file-handlers";
 import { activeBranchesHandler } from "./booking-handlers";
 import { coordinatorHomeHandlers, homeHandlers } from "./home-handlers";
 import { apiUrl, jsonResponse, problemResponse } from "./msw";
+import { firstClassList } from "./first-class-fixtures";
+import { plansEndingList } from "./plans-ending-fixtures";
 import { unfinishedPurchaseList } from "./unfinished-purchase-fixtures";
 import { pendingBadgeHandler } from "./payment-fixtures";
 import { emptyRosterHandler } from "./roster-fixtures";
@@ -62,6 +64,8 @@ export const signedInHandlers = () => [
     jsonResponse({ items: [], totalItems: 0 }),
   ),
   unfinishedPurchaseList([]),
+  firstClassList([]),
+  plansEndingList([]),
   studioRulesHandler(),
   studioSettingsHandler(),
   ...homeHandlers(),
@@ -112,6 +116,8 @@ export const coordinatorHandlers = () => [
     jsonResponse({ items: [], totalItems: 0 }),
   ),
   unfinishedPurchaseList([]),
+  firstClassList([]),
+  plansEndingList([]),
   http.get(apiUrl("/api/v1/administrator/equipment-flags"), () =>
     jsonResponse([]),
   ),

@@ -16,9 +16,9 @@ import { useStaffFetcher } from "../../staff-fetcher";
 import { useStaffRole } from "../../staff-role";
 import { firstNameOf } from "../contact-list-copy";
 import { createCoordinatorApi } from "../coordinator-api";
+import { contactCountQueryKeys } from "../use-contact-count";
 import { useContactReturnBanner } from "../use-contact-return-banner";
 import { PurchaseSheet } from "./purchase-sheet";
-import { unfinishedPurchasesQueryKey } from "./use-unfinished-purchases";
 
 type PurchaseNavigation = {
   navigate: {
@@ -62,7 +62,11 @@ export function usePurchaseContact(
   // The sheet follows the live list: she leaves it when she leaves the list.
   const open = purchases?.find((item) => item.purchaseIntentId === openId) ?? null;
 
-  const refresh = () => queryClient.invalidateQueries({ queryKey: unfinishedPurchasesQueryKey() });
+  // Each person is in one list: leaving this one may bring her to another.
+  const refresh = () =>
+    Promise.all(
+      contactCountQueryKeys().map((queryKey) => queryClient.invalidateQueries({ queryKey })),
+    );
   const closing = useClosePurchase(api, {
     onClosed: (purchase) => {
       setNotice({ kind: "closed", purchase });

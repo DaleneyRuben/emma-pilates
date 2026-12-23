@@ -299,6 +299,12 @@ export class AdminClientDetailDto {
   @ApiProperty({ minimum: 0 })
   referredClientCount!: number;
 
+  @ApiPropertyOptional({
+    description:
+      'The team noted that she does not want promotions; false says nothing of what she wants',
+  })
+  promotionsRefused?: boolean;
+
   @ApiProperty({ type: AdminClientClosureOutlookDto })
   closure!: AdminClientClosureOutlookDto;
 }
@@ -359,6 +365,12 @@ export class AdminClientExportRowDto {
       'When she asked «Avísame cuando empiece la preventa»; null if she did not (follow-up 338b)',
   })
   presaleRequestedAt?: string | null;
+
+  @ApiPropertyOptional({
+    description:
+      'The team noted that she does not want promotions; false says nothing of what she wants',
+  })
+  promotionsRefused?: boolean;
 }
 
 export class AdminClientExportDto {
@@ -393,6 +405,12 @@ export class UpdateAdminClientProfileDto {
 
   @ApiProperty({ type: String, nullable: true, maxLength: 30 })
   phone!: string | null;
+
+  @ApiPropertyOptional({
+    description:
+      'Whether she does not want promotions; left as it is when absent',
+  })
+  promotionsRefused?: boolean;
 }
 
 export const parseUpdateAdminClientProfile = (value: unknown) =>
@@ -400,5 +418,6 @@ export const parseUpdateAdminClientProfile = (value: unknown) =>
     .strictObject({
       name: z.string().max(100),
       phone: z.string().max(30).nullable(),
+      promotionsRefused: z.boolean().optional(),
     })
     .safeParse(value);

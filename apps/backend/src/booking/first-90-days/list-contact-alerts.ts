@@ -6,6 +6,7 @@ import {
   isWithinFirstNinetyDays,
   type ContactAlertReason,
 } from './first-90-days-alerts';
+import { planReasonHolds, type PlanAlertReason } from './plan-contact-alerts';
 
 export type OpenContactAlert = {
   clientId: string;
@@ -15,6 +16,9 @@ export type OpenContactAlert = {
   startedOn: Date;
   // End Date of her latest real Plan, for the plan reasons' copy.
   planEndsOn: Date | null;
+  /** Classes she can still book on what has not ended, extra ones too. */
+  classesLeft: number;
+  promotionsRefused: boolean;
   reason: ContactAlertReason;
   openedAt: Date;
   bookedAt: Date[];
@@ -27,6 +31,8 @@ export type ContactAlertItem = {
   phone: string | null;
   startedOn: Date;
   planEndsOn: Date | null;
+  classesLeft: number;
+  promotionsRefused: boolean;
   reasons: ContactAlertReason[];
 };
 
@@ -35,14 +41,23 @@ const planReasons: ContactAlertReason[] = [
   'plan_expired_not_renewed',
 ];
 
+const isPlanReason = (reason: ContactAlertReason): reason is PlanAlertReason =>
+  planReasons.includes(reason);
+
+// A renewal or a voided sale answers a plan reason at once, before the next sweep withdraws it.
+const stillHolds = (row: OpenContactAlert, today: Date): boolean =>
+  isPlanReason(row.reason)
+    ? row.planEndsOn !== null &&
+      planReasonHolds(row.reason, row.planEndsOn, today)
+    : isWithinFirstNinetyDays(row.startedOn, today);
+
 export const visibleContactAlerts = (
   rows: OpenContactAlert[],
   today: Date,
 ): ContactAlertItem[] => {
   const byClient = new Map<string, OpenContactAlert[]>();
   for (const row of rows) {
-    const plan = planReasons.includes(row.reason);
-    if (!plan && !isWithinFirstNinetyDays(row.startedOn, today)) continue;
+    if (!stillHolds(row, today)) continue;
     const list = byClient.get(row.clientId) ?? [];
     list.push(row);
     byClient.set(row.clientId, list);
@@ -55,14 +70,12 @@ export const visibleContactAlerts = (
       );
       // A booking answers the first-90-days reasons, never a plan's end
       // (staff usability 4.1).
-      const early = byOpening.filter(
-        (row) => !planReasons.includes(row.reason),
-      );
+      const early = byOpening.filter((row) => !isPlanReason(row.reason));
       const booked =
         early[0] !== undefined &&
         hasBookedSince(early[0].openedAt, early[0].bookedAt);
       const sorted = byOpening.filter(
-        (row) => planReasons.includes(row.reason) || !booked,
+        (row) => isPlanReason(row.reason) || !booked,
       );
       const first = sorted[0];
       if (first === undefined) return [];
@@ -74,6 +87,8 @@ export const visibleContactAlerts = (
           phone: first.phone,
           startedOn: first.startedOn,
           planEndsOn: first.planEndsOn,
+          classesLeft: first.classesLeft,
+          promotionsRefused: first.promotionsRefused,
           reasons: sorted.map((alert) => alert.reason),
           oldestOpenedAt: first.openedAt,
         },
@@ -90,6 +105,8 @@ export const visibleContactAlerts = (
       phone: item.phone,
       startedOn: item.startedOn,
       planEndsOn: item.planEndsOn,
+      classesLeft: item.classesLeft,
+      promotionsRefused: item.promotionsRefused,
       reasons: item.reasons,
     }));
 };
@@ -98,6 +115,8 @@ type ListContactAlertsDependencies = {
   now: () => Date;
   today: (instant: Date) => Date;
   findOpen(): Promise<OpenContactAlert[]>;
+  /** Clients «Compras sin terminar» or «Primera clase» show: one list each. */
+  onAnotherList?: () => Promise<ReadonlySet<string>>;
 };
 
 export const listContactAlerts = async (
@@ -105,9 +124,13 @@ export const listContactAlerts = async (
   dependencies: ListContactAlertsDependencies,
 ): Promise<{ items: ContactAlertItem[]; totalItems: number }> => {
   requireOperations(principal);
+  const [open, elsewhere] = await Promise.all([
+    dependencies.findOpen(),
+    dependencies.onAnotherList?.() ?? new Set<string>(),
+  ]);
   const items = visibleContactAlerts(
-    await dependencies.findOpen(),
+    open,
     dependencies.today(dependencies.now()),
-  );
+  ).filter((item) => !elsewhere.has(item.clientId));
   return { items, totalItems: items.length };
 };

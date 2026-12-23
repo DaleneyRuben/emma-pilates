@@ -1,20 +1,3 @@
-import {
-  formatListDate,
-  type ContactAlertItemDtoReasonsItem,
-} from "@pilates/api-contracts";
-
-export const contactAlertReasons: Record<
-  ContactAlertItemDtoReasonsItem,
-  string
-> = {
-  no_booking_7_days: "7 días sin reservar",
-  fewer_than_2_classes_by_day_15: "Menos de 2 clases a los 15 días",
-  fewer_than_4_classes_in_first_30_days: "Menos de 4 clases en su primer mes",
-};
-
-export const startedOnLabel = (civilDate: string): string =>
-  formatListDate(civilDate);
-
 // The Staff app opens the same chat (FIX-037).
 export { whatsAppHref } from "@pilates/phone-number";
 

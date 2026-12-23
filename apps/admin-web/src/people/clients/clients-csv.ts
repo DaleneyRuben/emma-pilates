@@ -16,9 +16,10 @@ const header = ["Nombre", "Estado", "Correo", "Teléfono", "Desde"];
 
 /**
  * FIX-091 (W8 A): the list's «Última clase», for the live Clients only;
- * follow-up 338b: the Bolivia day she asked «Avísame».
+ * follow-up 338b: the Bolivia day she asked «Avísame»; and who does not want
+ * promotions.
  */
-const clientsHeader = [...header, "Última clase", "Pidió aviso"];
+const clientsHeader = [...header, "Última clase", "Pidió aviso", "Promociones"];
 
 /** The row's «Estado» pill, as the table says it. */
 const stateLabel: Record<
@@ -54,6 +55,7 @@ export const clientsCsv = (rows: readonly AdminClientExportRowDto[]): string =>
       row.presaleRequestedAt == null
         ? ""
         : formatCivilDate(boliviaParts(row.presaleRequestedAt).date),
+      row.promotionsRefused === true ? "No quiere recibirlas" : "",
     ]),
   ]);
 

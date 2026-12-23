@@ -1,4 +1,4 @@
-import { unfinishedPurchase } from "../../test-support/usability-fixtures";
+import { firstClassItem, unfinishedPurchase } from "../../test-support/usability-fixtures";
 import { homeOrder, purchaseHomeLine, purchaseRowLine, purchaseSheetLine } from "./purchase-copy";
 
 // 10:00 in La Paz.
@@ -35,10 +35,12 @@ describe("an unfinished purchase in words", () => {
     );
   });
 
-  it("puts who uploaded the photo before the follow-up, and the others after", () => {
-    expect(homeOrder([withPhoto, noPhoto], ["carla"])).toEqual([
+  it("puts who uploaded the photo first, then the follow-up, the first class and the others", () => {
+    const person = firstClassItem();
+    expect(homeOrder([withPhoto, noPhoto], ["carla"], [person])).toEqual([
       { kind: "purchase", purchase: withPhoto },
       { alert: "carla", kind: "alert" },
+      { kind: "first-class", person },
       { kind: "purchase", purchase: noPhoto },
     ]);
   });

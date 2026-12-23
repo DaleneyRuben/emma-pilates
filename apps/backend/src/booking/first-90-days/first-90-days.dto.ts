@@ -53,6 +53,19 @@ export class ContactAlertItemDto {
   })
   planEndsOn?: string | null;
 
+  @ApiPropertyOptional({
+    minimum: 0,
+    description:
+      'Classes she can still book, extra ones too: with none, the message is about renewing. Older builds ignore it.',
+  })
+  classesLeft?: number;
+
+  @ApiPropertyOptional({
+    description:
+      'The team noted that she does not want promotions: nothing is written to her about a plan that ended. Older builds ignore it.',
+  })
+  promotionsRefused?: boolean;
+
   @ApiProperty({
     enum: earlyReasonValues,
     isArray: true,
@@ -81,6 +94,8 @@ export const toContactAlertItemDto = (
   phone: item.phone,
   startedOn: civil(item.startedOn),
   planEndsOn: item.planEndsOn === null ? null : civil(item.planEndsOn),
+  classesLeft: item.classesLeft,
+  promotionsRefused: item.promotionsRefused,
   reasons: item.reasons.filter(
     (reason): reason is EarlyReason => !isPlanReason(reason),
   ),
