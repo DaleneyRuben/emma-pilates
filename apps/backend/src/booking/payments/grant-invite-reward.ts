@@ -5,7 +5,7 @@ import { boliviaDate } from '../../time/bolivia-time';
 import { recordAllowanceAdjustment } from './allowance-adjustments';
 import type { AdjustmentAuthor } from './allowance-adjustments';
 import { decideInviteReward } from './guest-pass';
-import { inviteRewardNotice } from './invite-reward-notice';
+import { tellInviteReward } from './invite-reward-notice';
 
 type Transaction = Prisma.TransactionClient;
 
@@ -31,7 +31,6 @@ export const grantInviteReward = async (
       hostClientId: true,
       rewardedAt: true,
       rewardOwed: true,
-      host: { select: { account: { select: { id: true } } } },
     },
   });
   if (pass === null) return;
@@ -64,18 +63,13 @@ export const grantInviteReward = async (
   });
   if (decision === null) return;
   // A class already owed is not news when her friend buys again.
-  const stillOwed = pass.rewardOwed && decision.owed;
-  if (pass.host.account !== null && !stillOwed) {
-    await input.recordNotification(
-      transaction,
-      inviteRewardNotice({
-        accountId: pass.host.account.id,
-        guestPassId: pass.id,
-        paymentId: input.correlationId,
-        subscriptionId: decision.subscriptionId,
-        occurredAt: input.now,
-      }),
-    );
+  if (!(pass.rewardOwed && decision.owed)) {
+    await tellInviteReward(transaction, input.recordNotification, {
+      hostClientId: pass.hostClientId,
+      paymentId: input.correlationId,
+      subscriptionId: decision.subscriptionId,
+      occurredAt: input.now,
+    });
   }
   if (decision.subscriptionId === null) {
     await transaction.guestPass.updateMany({
