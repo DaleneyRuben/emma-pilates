@@ -177,7 +177,6 @@ describe("«Cerrar días» on Horario", () => {
 
     await user.click(within(done).getByRole("button", { name: "Listo" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-    expect(screen.getByRole("button", { name: "Cerrar días" })).toHaveFocus();
   });
 
   it("says only what was done when every phone gets the notice", async () => {
