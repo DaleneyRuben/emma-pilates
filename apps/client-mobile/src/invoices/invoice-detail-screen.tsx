@@ -227,7 +227,13 @@ export function InvoiceDetailScreen({ route }: { route: { params: { paymentId: s
         </View>
       </FormScrollView>
       {saved === null ? null : (
-        <BrandToast onClose={() => setSaved(null)} style={styles.toast} title={saved} />
+        <BrandToast
+          onClose={() => setSaved(null)}
+          // From the panel it stands on the whole screen, over the tab bar.
+          style={inPanel ? undefined : styles.toast}
+          testID="invoice-toast"
+          title={saved}
+        />
       )}
     </Screen>
   );
