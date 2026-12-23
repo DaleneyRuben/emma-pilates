@@ -186,7 +186,7 @@ describe("Administrator Session cancellation", () => {
     expect(screen.getByText("Se cancelan las 6 reservas")).toBeOnTheScreen();
     // Redesign round 2 (E-D14): the short consequences and the notice.
     expect(screen.getByText("Cada clienta recupera su clase")).toBeOnTheScreen();
-    expect(screen.getByText("Avisamos a cada clienta")).toBeOnTheScreen();
+    expect(screen.getByText("A cada una le queda el aviso en su app")).toBeOnTheScreen();
     expect(screen.getByText("No se puede deshacer.")).toBeOnTheScreen();
 
     await fireEvent.press(screen.getByRole("button", { name: "Sí, cancelar clase" }));
@@ -213,7 +213,7 @@ describe("Administrator Session cancellation", () => {
       height: 56,
       width: 56,
     });
-    expect(screen.getByText("Avisamos a las 6 clientas.")).toBeOnTheScreen();
+    expect(screen.getByText("Cada clienta recuperó su clase.")).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("button", { name: "Listo" }));
     await waitFor(() => {
       expect(screen.getByText("Hoy no hay clases para cancelar")).toBeOnTheScreen();

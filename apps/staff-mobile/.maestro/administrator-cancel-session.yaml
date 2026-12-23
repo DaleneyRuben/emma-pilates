@@ -50,7 +50,9 @@ env:
 - tapOn:
     id: "cancel-session-confirm"
 - extendedWaitUntil:
-    visible: "Avisamos a la clienta."
+    visible: "Clase cancelada"
     timeout: 15000
+# Idea 7: Lucía either has a phone with notices or is listed with her button.
+- assertNotVisible: "Avisamos.*"
 - assertVisible: "Listo"
 - takeScreenshot: staff-cancel-3-cancelled
