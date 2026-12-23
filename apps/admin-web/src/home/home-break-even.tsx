@@ -73,7 +73,7 @@ function Goal({
         )}
         <p className="tipo-secundario">
           {reached
-            ? "Lo que cobres desde ahora es ganancia, menos el impuesto."
+            ? "Ya cubres todo lo que se paga este mes."
             : "Cuenta lo pagado, lo que falta pagar y el impuesto."}
         </p>
       </div>

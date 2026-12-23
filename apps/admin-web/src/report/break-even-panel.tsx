@@ -1,13 +1,9 @@
 import type { MonthResultDto } from "@pilates/api-contracts";
-import { countFormat } from "../components/table/pagination";
 import { SidePanel, SidePanelBody } from "../components/panel/side-panel";
 import { SummaryRow, SummaryRows } from "../components/panel/summary-rows";
-import { monthName } from "../lib/bolivia-time";
+import { addMonths, monthName } from "../lib/bolivia-time";
 import { formatBolivianos } from "../lib/money";
-import { costName, joinedCosts, type CostLine } from "./cost-names";
-
-const counted = (count: number, one: string, many: string): string =>
-  `${countFormat.format(count)} ${count === 1 ? one : many}`;
+import { joinedCosts, unpaidCostName } from "./cost-names";
 
 function Part({
   title,
@@ -42,16 +38,6 @@ function Part({
 function pendingRows(costs: NonNullable<MonthResultDto["costs"]>) {
   const lines = (costs.lines ?? []).filter((line) => line.pendingCentavos > 0);
   const expenses = lines.filter((line) => line.kind === "expense");
-  const classes = costs.unpaidClasses ?? 0;
-  const consultations = costs.unpaidConsultations ?? 0;
-  const label = (line: CostLine): string => {
-    if (line.kind === "trainers" && classes > 0) {
-      return `${costName(line)} · ${classes === 1 ? "" : "unas "}${counted(classes, "clase", "clases")}`;
-    }
-    return line.kind === "nutritionist" && consultations > 0
-      ? `${costName(line)} · ${counted(consultations, "consulta", "consultas")}`
-      : costName(line);
-  };
   return [
     ...(expenses.length === 0
       ? []
@@ -66,7 +52,10 @@ function pendingRows(costs: NonNullable<MonthResultDto["costs"]>) {
         ]),
     ...lines
       .filter((line) => line.kind !== "expense")
-      .map((line) => ({ label: label(line), centavos: line.pendingCentavos })),
+      .map((line) => ({
+        label: unpaidCostName(line, costs),
+        centavos: line.pendingCentavos,
+      })),
   ];
 }
 
@@ -136,6 +125,11 @@ export function BreakEvenPanel({
         <p className="tipo-secundario text-texto">
           Cuando registras un pago, el monto real reemplaza al esperado.
         </p>
+        {costs.payStartsNextMonth === true ? (
+          <p className="tipo-secundario text-texto">
+            {`Los sueldos de ${month} cuentan en ${monthName(addMonths(result.month.slice(0, 7), 1))}, cuando se pagan.`}
+          </p>
+        ) : null}
       </SidePanelBody>
     </SidePanel>
   );

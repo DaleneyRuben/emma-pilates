@@ -21,7 +21,7 @@ const paidLine = (paid: string, pending: string | null) =>
 function CostsTable({ title, costs }: { title: string; costs: MonthCostsDto }) {
   const rows = [
     ...(costs.lines ?? []).map((line) => ({
-      name: costName(line),
+      name: costName(line, costs.salaryMonths),
       total: false,
       paid: formatBolivianos(line.paidCentavos),
       pending:
