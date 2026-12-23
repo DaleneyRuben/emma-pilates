@@ -17,6 +17,9 @@ const openingSetSince = (soldAt: Prisma.Sql): Prisma.Sql => Prisma.sql`(
      AND set.opening_date IS DISTINCT FROM before.opening_date
      AND set.opening_date > (set.created_at AT TIME ZONE 'America/La_Paz')::date)`;
 
+/** The audit of each start a new Opening Date moved. */
+export const saleStartMoved = 'studio_settings.sale_start_moved';
+
 type Sale = { paymentId: string } | { purchaseIntentId: string };
 
 const readOpeningSetSince = async (
@@ -34,6 +37,46 @@ const readOpeningSetSince = async (
   return row.opening;
 };
 
+// A sale whose Client has a Plan moved onto that day starts after it.
+const followMovedPlan = async (
+  transaction: Prisma.TransactionClient,
+  sale: Sale,
+  opening: Date,
+  start: Date,
+): Promise<Date> => {
+  const moved = await transaction.subscription.findFirst({
+    where: {
+      client:
+        'paymentId' in sale
+          ? { payments: { some: { id: sale.paymentId } } }
+          : { purchaseIntents: { some: { id: sale.purchaseIntentId } } },
+      state: SubscriptionState.ACTIVE,
+      endedByVoid: false,
+      startsOn: { gte: opening, lte: start },
+      endsOn: { gte: start },
+      payment: {
+        method: { not: PaymentMethod.COURTESY },
+        // Its own Plan, once confirmed, is not one to follow. A cash sale has
+        // no Purchase Intent, and in SQL null differs from nothing.
+        ...('paymentId' in sale
+          ? { id: { not: sale.paymentId } }
+          : {
+              OR: [
+                { purchaseIntentId: null },
+                { purchaseIntentId: { not: sale.purchaseIntentId } },
+              ],
+            }),
+      },
+    },
+    orderBy: { endsOn: 'desc' },
+    select: { endsOn: true },
+  });
+  return moved === null ? start : addCivilDays(moved.endsOn, 1);
+};
+
+const latest = (day: Date, other: Date | null): Date =>
+  other !== null && other > day ? other : day;
+
 /**
  * The day a sale nobody confirmed yet starts, given the day it would start
  * without a new Opening Date: that date at the earliest, and after the Plan
@@ -45,29 +88,9 @@ export const startAfterOpening = async (
   day: Date,
 ): Promise<Date> => {
   const opening = await readOpeningSetSince(transaction, sale);
-  if (opening === null) return day;
-  // Its own Plan, once confirmed, is not one to follow.
-  const own =
-    'paymentId' in sale
-      ? { id: sale.paymentId }
-      : { purchaseIntentId: sale.purchaseIntentId };
-  const start = opening > day ? opening : day;
-  const moved = await transaction.subscription.findFirst({
-    where: {
-      client:
-        'paymentId' in sale
-          ? { payments: { some: { id: sale.paymentId } } }
-          : { purchaseIntents: { some: { id: sale.purchaseIntentId } } },
-      state: SubscriptionState.ACTIVE,
-      endedByVoid: false,
-      startsOn: { gte: opening, lte: start },
-      endsOn: { gte: start },
-      payment: { method: { not: PaymentMethod.COURTESY }, NOT: own },
-    },
-    orderBy: { endsOn: 'desc' },
-    select: { endsOn: true },
-  });
-  return moved === null ? start : addCivilDays(moved.endsOn, 1);
+  return opening === null
+    ? day
+    : followMovedPlan(transaction, sale, opening, latest(day, opening));
 };
 
 export type StartMove = {
@@ -78,31 +101,46 @@ export type StartMove = {
   startsOn: Date;
 };
 
+type UnconfirmedSale = Pick<StartMove, 'target' | 'id' | 'clientId'> & {
+  paymentId: string | null;
+  intentId: string | null;
+  startsOn: Date;
+  opening: Date | null;
+  hasPlanAhead: boolean;
+};
+
 /**
- * Transfers in review and purchases still open that the new Opening Date
- * moves. Read before its version is written: afterwards they already say it.
+ * Transfers in review and purchases still open that a new Opening Date may
+ * move: they start before it, or follow a Plan that has not started. Read
+ * before its version is written: afterwards they already say it.
  */
-export const readUnconfirmedMoves = async (
-  transaction: Pick<Prisma.TransactionClient, '$queryRaw'>,
+const readUnconfirmed = (
+  client: Pick<Prisma.TransactionClient, '$queryRaw'>,
   openingDate: Date,
-): Promise<StartMove[]> => {
-  const rows = await transaction.$queryRaw<
-    Pick<StartMove, 'target' | 'id' | 'clientId' | 'previousStartsOn'>[]
-  >`
-    SELECT target, id, client_id AS "clientId",
-           starts_on AS "previousStartsOn"
+  notStartedAfter: Date,
+): Promise<UnconfirmedSale[]> => client.$queryRaw<UnconfirmedSale[]>`
+    SELECT target, id, client_id AS "clientId", payment_id AS "paymentId",
+           intent_id AS "intentId", opening,
+           greatest(starts_on, opening) AS "startsOn",
+           has_plan_ahead AS "hasPlanAhead"
       FROM (
-        SELECT sale.target, sale.id, sale.client_id,
-               greatest(
-                 sale.starts_on
-                   + coalesce((SELECT sum(days) FROM booking.freeze_moves
-                                WHERE payment_id = sale.payment_id
-                                   OR purchase_intent_id = sale.intent_id), 0)::int
-                   + coalesce((SELECT sum(days) FROM booking.health_pause_sale_moves
-                                WHERE payment_id = sale.payment_id
-                                   OR purchase_intent_id = sale.intent_id), 0)::int,
-                 ${openingSetSince(Prisma.sql`sale.sold_at`)}
-               ) AS starts_on
+        SELECT sale.target, sale.id, sale.client_id, sale.payment_id,
+               sale.intent_id,
+               sale.starts_on
+                 + coalesce((SELECT sum(days) FROM booking.freeze_moves
+                              WHERE payment_id = sale.payment_id
+                                 OR purchase_intent_id = sale.intent_id), 0)::int
+                 + coalesce((SELECT sum(days) FROM booking.health_pause_sale_moves
+                              WHERE payment_id = sale.payment_id
+                                 OR purchase_intent_id = sale.intent_id), 0)::int
+                 AS starts_on,
+               ${openingSetSince(Prisma.sql`sale.sold_at`)} AS opening,
+               EXISTS (
+                 SELECT 1 FROM booking.subscriptions AS s
+                  WHERE s.client_id = sale.client_id AND s.state = 'active'
+                    AND NOT s.ended_by_void
+                    AND s.starts_on > ${notStartedAfter}::date
+               ) AS has_plan_ahead
           FROM (
             SELECT 'payment' AS target, p.id, p.client_id, p.starts_on,
                    CASE WHEN p.purchase_intent_id IS NULL THEN p.id END AS payment_id,
@@ -118,9 +156,86 @@ export const readUnconfirmedMoves = async (
              WHERE i.state = 'open'
           ) AS sale
       ) AS unconfirmed
-     WHERE starts_on < ${openingDate}::date
+     WHERE greatest(starts_on, opening) < ${openingDate}::date OR has_plan_ahead
      ORDER BY target, id`;
-  return rows.map((row) => ({ ...row, startsOn: openingDate }));
+
+/** How many transfers in review would start on the new Opening Date. */
+export const countUnconfirmedMoved = async (
+  client: Pick<Prisma.TransactionClient, '$queryRaw'>,
+  input: SoldBefore,
+): Promise<number> =>
+  (
+    await readUnconfirmed(client, input.openingDate, input.notStartedAfter)
+  ).filter(
+    ({ target, startsOn }) =>
+      target === 'payment' && startsOn < input.openingDate,
+  ).length;
+
+/**
+ * Moves the Plans already sold, and says every start that changed with them,
+ * the sales nobody confirmed yet included.
+ */
+export const moveSales = async (
+  transaction: Prisma.TransactionClient,
+  input: SoldBefore & { now: Date },
+): Promise<StartMove[]> => {
+  const { openingDate } = input;
+  const startOf = (
+    sale: UnconfirmedSale,
+    opening: Date | null,
+  ): Promise<Date> => {
+    const start = latest(sale.startsOn, opening);
+    if (opening === null || !sale.hasPlanAhead) return Promise.resolve(start);
+    const key =
+      sale.paymentId === null
+        ? { purchaseIntentId: sale.intentId! }
+        : { paymentId: sale.paymentId };
+    return followMovedPlan(transaction, key, opening, start);
+  };
+  const before: { sale: UnconfirmedSale; startsOn: Date }[] = [];
+  for (const sale of await readUnconfirmed(
+    transaction,
+    openingDate,
+    input.notStartedAfter,
+  )) {
+    before.push({ sale, startsOn: await startOf(sale, sale.opening) });
+  }
+  const sold = await moveSoldPlans(transaction, input);
+  const unconfirmed: StartMove[] = [];
+  for (const { sale, startsOn: previousStartsOn } of before) {
+    const startsOn = await startOf(sale, latest(openingDate, sale.opening));
+    if (startsOn.getTime() === previousStartsOn.getTime()) continue;
+    const { target, id, clientId } = sale;
+    unconfirmed.push({ target, id, clientId, previousStartsOn, startsOn });
+  }
+  return [...unconfirmed, ...sold];
+};
+
+const isoDay = (value: unknown): number =>
+  Date.parse(`${String(value)}T00:00:00.000Z`);
+
+/**
+ * The days new Opening Dates added to a sale and to its Plan, as their audit
+ * tells: the studio's delay, never a gap of hers.
+ */
+export const readOpeningDays = async (
+  reader: Pick<Prisma.TransactionClient, 'auditRecord'>,
+  targets: readonly (string | null)[],
+): Promise<number> => {
+  const moves = await reader.auditRecord.findMany({
+    where: {
+      actionCode: saleStartMoved,
+      targetId: { in: targets.filter((id) => id !== null) },
+    },
+    select: { metadata: true },
+  });
+  return moves.reduce((days, { metadata }) => {
+    const move = metadata as { previousStartsOn: string; startsOn: string };
+    return (
+      days +
+      (isoDay(move.startsOn) - isoDay(move.previousStartsOn)) / 86_400_000
+    );
+  }, 0);
 };
 
 type SoldBefore = { openingDate: Date; notStartedAfter: Date };
@@ -172,7 +287,7 @@ export const countSoldPlansMoved = async (
  * day and keep their length. One running already stays, and so does a free
  * access, which is no sale. What the Client has after it makes room.
  */
-export const moveSoldPlans = async (
+const moveSoldPlans = async (
   transaction: Prisma.TransactionClient,
   input: SoldBefore & { now: Date },
 ): Promise<StartMove[]> => {

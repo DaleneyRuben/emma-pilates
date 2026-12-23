@@ -1,4 +1,5 @@
 import type { PrismaClient } from '../../generated/prisma/client';
+import { readOpeningDays } from './opening-date-moves';
 import {
   AuditActorKind,
   AuditOutcome,
@@ -59,6 +60,8 @@ const realEnd = (
     endsOn: Date;
     startsOn: Date;
     state: string;
+    /** What a later Opening Date added to its start. */
+    openingDays: number;
     payment: {
       decidedAt: Date | null;
       createdAt: Date;
@@ -91,7 +94,7 @@ const realEnd = (
         (subscription) => subscription.startsOn.getTime() > today.getTime(),
       )
       .map((subscription) => ({
-        startsOn: subscription.startsOn,
+        startsOn: addDays(subscription.startsOn, -subscription.openingDays),
         soldAt: soldAt(subscription.payment),
         confirmedAt: subscription.payment?.decidedAt ?? null,
       })),
@@ -149,12 +152,15 @@ export const createFounderMembershipJob = (
                     },
                   },
                   select: {
+                    id: true,
                     startsOn: true,
                     endsOn: true,
                     state: true,
                     payment: {
                       select: {
                         ...founderGapPaymentSelect,
+                        id: true,
+                        purchaseIntentId: true,
                         decidedAt: true,
                         purchaseIntent: { select: { createdAt: true } },
                       },
@@ -178,8 +184,22 @@ export const createFounderMembershipJob = (
         return Promise.all(
           rows.map(async (row) => {
             const ends = realEnd(
-              row.client.subscriptions.filter(({ payment }) =>
-                countsInFounderGap(payment, row.since),
+              await Promise.all(
+                row.client.subscriptions
+                  .filter(({ payment }) =>
+                    countsInFounderGap(payment, row.since),
+                  )
+                  .map(async (subscription) => ({
+                    ...subscription,
+                    openingDays:
+                      subscription.startsOn > today
+                        ? await readOpeningDays(prisma, [
+                            subscription.id,
+                            subscription.payment?.id ?? null,
+                            subscription.payment?.purchaseIntentId ?? null,
+                          ])
+                        : 0,
+                  })),
               ),
               await Promise.all(
                 row.client.payments.map(async (payment) => ({

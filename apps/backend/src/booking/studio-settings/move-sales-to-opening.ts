@@ -4,9 +4,9 @@ import { addCivilDays, boliviaDate } from '../../time/bolivia-time';
 import type { AdministratorActor } from '../administration/administration-errors';
 import {
   countSoldPlansMoved,
-  moveSoldPlans,
-  readUnconfirmedMoves,
-  type StartMove,
+  countUnconfirmedMoved,
+  moveSales,
+  saleStartMoved,
 } from '../payments/opening-date-moves';
 
 const civil = (date: Date): string => date.toISOString().slice(0, 10);
@@ -47,10 +47,10 @@ export const countPlansMovedToOpening = async (
   const moved = movedBy(change);
   if (moved === null) return 0;
   const [unconfirmed, sold] = await Promise.all([
-    readUnconfirmedMoves(client, moved.openingDate),
+    countUnconfirmedMoved(client, moved),
     countSoldPlansMoved(client, moved),
   ]);
-  return sold + unconfirmed.filter(({ target }) => target === 'payment').length;
+  return sold + unconfirmed;
 };
 
 /**
@@ -67,18 +67,12 @@ export const moveSalesToOpening = async (
 ): Promise<void> => {
   const moved = movedBy(input);
   if (moved === null) return;
-  const moves: StartMove[] = [
-    ...(await readUnconfirmedMoves(transaction, moved.openingDate)),
-    ...(await moveSoldPlans(transaction, {
-      ...moved,
-      now: input.now,
-    })),
-  ];
+  const moves = await moveSales(transaction, { ...moved, now: input.now });
   if (moves.length === 0) return;
   const { audit } = input.actor;
   await transaction.auditRecord.createMany({
     data: moves.map((move) => ({
-      actionCode: 'studio_settings.sale_start_moved',
+      actionCode: saleStartMoved,
       outcome: AuditOutcome.SUCCEEDED,
       actorKind: AuditActorKind.ACCOUNT,
       actorAccountId: audit.accountId,

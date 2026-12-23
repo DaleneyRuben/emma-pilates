@@ -20,7 +20,7 @@ It does not change:
 
 A sale nobody confirmed cannot be edited, so its new day is read from the versions of the Studio Settings: it starts no earlier than an Opening Date set after it was sold. If her first Plan was moved onto that day, the sale follows it. Nothing else is stored.
 
-Two Plans of one Client that would both start before the new day follow each other from it. The wait an Opening Date adds is the studio's, so it never counts toward a founder's gap.
+Two Plans of one Client that would both start before the new day follow each other from it. The days a new Opening Date adds to a sale are the studio's delay, so they never count toward a founder's gap: they are read from the audit of the move.
 
 ## Consequences
 
