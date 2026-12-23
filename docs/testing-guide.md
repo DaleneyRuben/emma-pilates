@@ -15911,4 +15911,4 @@ F. **With a pause.** Pause a plan for ten days that include the closed ones: its
 G. **The app on 1.6.0.** The notice shows its text, with a calendar in the client app and a bell in the staff app, and no button.
 H. **Only the Administrator.** The Coordinator does not see the button, and the server refuses that role with «No tienes permiso para esto.», also to see what closing would do.
 
-Specs: `close-days-plans.integration-spec.ts`, `close-days-pauses.integration-spec.ts`, `close-days-agenda.integration-spec.ts`, `close-days-review.integration-spec.ts`, `closed-days.spec.ts`, `closure-notices.spec.ts`, `notification-actions.spec.ts`, `notification-topic.spec.ts`.
+Specs: `close-days-plans.integration-spec.ts`, `close-days-pauses.integration-spec.ts`, `close-days-agenda.integration-spec.ts`, `close-days-nutritionists.integration-spec.ts`, `close-days-review.integration-spec.ts`, `closed-days.spec.ts`, `closure-notices.spec.ts`, `notification-actions.spec.ts`, `notification-topic.spec.ts`.

@@ -170,16 +170,8 @@ describe('what closing some days does to the agenda', () => {
     const { prisma } = world;
     const client = await booked('Clase y evaluación', '2026-10-05');
     const nutritionist = await prisma.staffMember.findFirstOrThrow({
-      where: { role: 'NUTRITIONIST', account: { isNot: null } },
-      select: { id: true, account: { select: { id: true } } },
-    });
-    const idle = await prisma.staffMember.create({
-      data: {
-        name: 'Sin evaluaciones',
-        role: 'NUTRITIONIST',
-        account: { create: { email: `${randomUUID()}@example.com` } },
-      },
-      select: { account: { select: { id: true } } },
+      where: { role: 'NUTRITIONIST' },
+      select: { id: true },
     });
     const block = await prisma.availabilityBlock.create({
       data: {
@@ -197,43 +189,22 @@ describe('what closing some days does to the agenda', () => {
       recordNotification,
     });
     await commands.materializeAvailability();
-    const slots = await prisma.evaluationSlot.findMany({
+    const slot = await prisma.evaluationSlot.findFirstOrThrow({
       where: { availabilityBlockId: block.id, startsAt: inside() },
       orderBy: { startsAt: 'asc' },
       select: { id: true },
-      take: 2,
     });
-    const another = await booked('Otra evaluación');
-    for (const [index, { id }] of slots.entries()) {
-      const booker = index === 0 ? client : another;
-      await prisma.evaluation.create({
-        data: {
-          clientId: booker.clientId,
-          evaluationSlotId: id,
-          subscriptionId: booker.plan.id,
-          eligibilityMonth: day('2026-10-01'),
-          createdAt: day('2026-09-20'),
-          createdByAccountId: booker.accountId,
-        },
-      });
-    }
-    const hers = await prisma.evaluation.count({
-      where: {
-        state: 'BOOKED',
-        slot: {
-          branchId: world.branchId,
-          nutritionistStaffMemberId: nutritionist.id,
-          startsAt: inside(),
-        },
+    await prisma.evaluation.create({
+      data: {
+        clientId: client.clientId,
+        evaluationSlotId: slot.id,
+        subscriptionId: client.plan.id,
+        eligibilityMonth: day('2026-10-01'),
+        createdAt: day('2026-09-20'),
+        createdByAccountId: client.accountId,
       },
     });
-    expect(hers).toBeGreaterThanOrEqual(2);
     const result = await close();
-    // The Nutritionist is told once, with the count; one with none, nothing.
-    await expect(world.textsOf(nutritionist.account!.id)).resolves.toEqual([
-      `studio_closed: Tus ${hers} evaluaciones se cancelaron. ${title} por bloqueos.`,
-    ]);
-    await expect(world.textsOf(idle.account!.id)).resolves.toEqual([]);
     expect(result.cancelledEvaluations).toBeGreaterThanOrEqual(1);
     const texts = await world.textsOf(client.accountId);
     expect(texts).toHaveLength(2);
