@@ -19,6 +19,7 @@ const show = (props: Partial<ComponentProps<typeof SessionFacts>>) =>
     <QueryClientProvider client={new QueryClient()}>
       <SessionFacts
         booked={false}
+        canBook
         cancellationWindowMinutes={150}
         detail={startingIn(120)}
         full={false}
@@ -50,7 +51,7 @@ describe("The facts of a class past its free cancellation", () => {
     await unmount();
 
     // Her own booking may have filled the class.
-    await show({ booked: true, full: true });
+    await show({ booked: true, canBook: false, full: true });
     expect(screen.getByText(spent)).toBeOnTheScreen();
   });
 
@@ -102,7 +103,9 @@ describe("The facts of a class past its free cancellation", () => {
 
   it.each([
     ["a full class she did not book", { full: true }],
-    ["a client without a plan", { paidPlan: false }],
+    ["a client without a plan", { canBook: false, paidPlan: false }],
+    ["a guest whose pass is over", { canBook: false, guest: true, paidPlan: false }],
+    ["a plan with no class left", { canBook: false }],
     ["a plan not read yet", { paidPlan: undefined }],
     ["a limit not read yet, or a class she cannot book", { cancellationWindowMinutes: undefined }],
   ])("says nothing for %s", async (_name, props) => {

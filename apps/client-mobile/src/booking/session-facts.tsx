@@ -72,6 +72,7 @@ function Trainer({ name }: { name: string }) {
 export function SessionFacts({
   aboveCard = false,
   booked = false,
+  canBook = false,
   cancellationWindowMinutes,
   detail,
   full,
@@ -83,6 +84,8 @@ export function SessionFacts({
   aboveCard?: boolean;
   /** This class is one of her bookings. */
   booked?: boolean;
+  /** Her plan or Guest Pass has a class for it: without one there is none to lose. */
+  canBook?: boolean;
   cancellationWindowMinutes: number | undefined;
   detail: Detail;
   full: boolean;
@@ -105,9 +108,9 @@ export function SessionFacts({
   const cancelRow = (): Fact | null => {
     if (deadline === undefined || paidPlan === undefined || started) return null;
     if (late) {
-      const cost =
-        (full && !booked) || !(guest || paidPlan || booked) ? null : lateCancelCost(guest);
-      return cost === null ? null : { key: "cancel", label: cost, strong: true };
+      return booked || (canBook && !full)
+        ? { key: "cancel", label: lateCancelCost(guest), strong: true }
+        : null;
     }
     // OQ-1 (a): the M12 wording everywhere, never «gratis».
     return full
