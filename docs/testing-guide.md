@@ -15906,6 +15906,7 @@ C. **Another reason.** Write «aniversario de La Paz»: «Por aniversario de La 
 D. **A Trainer** with three classes inside gets one: «Tus 3 clases se cancelaron» / «Cerramos del lun 30 nov al mié 2 dic por bloqueos.» Touching it opens Mi agenda. The inbox row shows the message.
    - **A Nutritionist** with three evaluations inside gets one: «Tus 3 evaluaciones se cancelaron», with the same second line; with one, «Tu evaluación se canceló». Touching it opens their agenda. One with none inside gets nothing.
 E. **The plan.** A plan that ends inside gains the three days; one that starts inside, the days left; the next plan starts later by the same days. A plan sold afterwards, for a day before the closure, already ends later. Close days that overlap: only the new ones are added.
+   - Somebody who already got «Plan por vencer» gets it again, once, three days before the new end.
 F. **With a pause.** Pause a plan for ten days that include the closed ones: its end moves by the other seven only, whichever was done first. Take the pause off: the closed days stay. With a next plan, or a transfer in review, repeat it: that one starts the day after the first plan ends, and the first plan keeps its classes.
    - Pause a weekly schedule over the closed days and resume it: no class comes back on them.
 G. **The app on 1.6.0.** The notice shows its text, with a calendar in the client app and a bell in the staff app, and no button.

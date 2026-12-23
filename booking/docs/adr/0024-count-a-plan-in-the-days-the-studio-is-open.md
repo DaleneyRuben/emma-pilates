@@ -12,6 +12,7 @@ The studio closes some days: blockades, a holiday, repairs. Until now each class
 - A renewal that cuts short a Plan with no classes left keeps the day she chose, and gains the closed days when it is confirmed.
 - A day two closures share counts once. So does one that a health pause or a Freeze covers.
 - The closed days do not count in the days a founder has to renew and keep her discount.
+- The expiry reminder is sent again for the new end date when the closure came after it, as with a health pause or a Freeze (2026-12-23).
 
 Only the Administrator closes days, or sees what closing would do; the Coordinator still cancels one class at a time.
 
