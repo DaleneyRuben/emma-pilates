@@ -15670,7 +15670,7 @@ A. **The studio cancels.** Book a class as Lucía, join its waitlist as Valeria,
 B. **A guest.** The same with a Client on her Guest Pass: «Reformer Pilates. Tu clase de invitada sigue disponible.», and she can book another class with the pass.
 C. **The minimum is not reached.** Leave a class with one booking until three hours before it, with the worker running (Test 13): «Clase cancelada: vie 27 nov, 12:00» / «Mat Pilates. No llegó al mínimo. La clase volvió a tu plan.» No other class of that day is named. On a Guest Pass the last sentence is «Tu clase de invitada sigue disponible.»
 D. **A place from the waitlist, in time.** Fill a class for tomorrow, join its waitlist and free a place: «Ya tienes lugar: mar 1 dic, 11:00» / «Mat Pilates. Si no puedes, cancela hasta las 08:30 de ese día.» The time is the class's start less the Cancellation Window in Studio Settings (2 h 30 today). **Ver mis reservas** opens Mis reservas.
-E. **A place from the waitlist, after the deadline.** Free the place with less than 2 h 30 to go, by cancelling late or by moving that booking to another class: the same title with «Mat Pilates. Si cancelas ahora, se descuenta la clase.»
+E. **A place from the waitlist, after the deadline.** Free the place with less than 2 h 30 to go, by cancelling late or by moving that booking to another class: the same title with «Mat Pilates. Si cancelas ahora, se descuenta la clase.» On a Guest Pass (two places free, L): «Mat Pilates. Si cancelas ahora, pierdes tu clase de invitada.»; if she cancels, booking another class with the pass is refused.
 F. **On the phone.** With the phone locked, the push shows the same title and text as the inbox. In the inbox a long title goes on to a second line and is never cut.
 
 
