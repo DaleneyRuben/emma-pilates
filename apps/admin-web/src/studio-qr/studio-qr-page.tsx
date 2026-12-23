@@ -25,19 +25,24 @@ function QrImage() {
   const image = useQuery(studioQrImageQueryOptions());
 
   return (
-    <div className="flex size-[220px] shrink-0 items-center justify-center overflow-hidden rounded-marco bg-superficie text-texto">
+    <div className="flex size-[220px] shrink-0 items-center justify-center overflow-hidden rounded-tarjeta border border-borde bg-suave p-4 text-texto">
       {image.data !== undefined ? (
         <img
           src={image.data}
           alt="QR de transferencia del estudio"
-          className="size-full object-contain"
+          className="size-full rounded-[4px] object-contain"
         />
       ) : image.isError ? (
         <p className="px-4 text-center tipo-cuerpo text-texto">
           No pudimos mostrar el QR.
         </p>
       ) : (
-        <QrCode size={120} strokeWidth={1} aria-hidden="true" />
+        <QrCode
+          size={120}
+          strokeWidth={1}
+          aria-hidden="true"
+          className="text-primario"
+        />
       )}
     </div>
   );
@@ -60,10 +65,7 @@ export function StudioQrPage() {
 
   return (
     <div className="flex flex-col gap-5">
-      <PageHeader
-        title="QR del estudio"
-        subtitle="El QR de transferencia que ven las clientas."
-      />
+      <PageHeader title="QR del estudio" />
       {uploaded ? (
         <PageNotice>Subimos el QR nuevo. La app ya lo muestra.</PageNotice>
       ) : null}
@@ -76,16 +78,15 @@ export function StudioQrPage() {
       ) : (
         <section
           aria-labelledby={titleId}
-          className="flex max-w-[1000px] flex-wrap items-center gap-5 rounded-tarjeta bg-superficie shadow-tarjeta p-6 max-md:p-4"
+          className="flex max-w-[1000px] flex-col gap-5 rounded-tarjeta border border-borde bg-superficie p-4 md:flex-row md:items-center md:p-6"
         >
           <QrImage />
-          <div className="flex min-w-[200px] flex-1 flex-col items-start gap-2.5">
+          <div className="flex min-w-0 flex-1 flex-col items-stretch gap-2.5 md:items-start">
             <h2 id={titleId} className="tipo-titulo-seccion text-texto">
               QR de transferencia
             </h2>
             <p className="tipo-cuerpo text-texto">
-              Es el QR que ven las clientas al pagar desde la app. Al subir uno
-              nuevo, la app lo usa al instante.
+              Al subir uno nuevo, la app lo usa al instante.
             </p>
             {/* Follow-up 285 (rule 5): the Button shows the upload as busy
                 instead of dimming its label; it opens the hidden picker. */}

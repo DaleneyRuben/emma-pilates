@@ -9,6 +9,7 @@ import {
   FormMessage,
 } from "../../components/form/form";
 import { Input } from "../../components/ui/input";
+import { NeutralNotice } from "../../components/ui/neutral-notice";
 import { StatusPill } from "../../components/ui/status-pill";
 import { durationName, planBadgeMaxLength } from "./plan-format";
 import { planListQueryOptions } from "./plan-queries";
@@ -67,16 +68,17 @@ export function PlanBadgeField({ planId }: { planId: string | undefined }) {
             etiqueta:
             {tag === "" ? null : (
               <span data-testid="plan-badge-preview">
-                <StatusPill tone="neutral">{tag}</StatusPill>
+                <StatusPill tone="accion">{tag}</StatusPill>
               </span>
             )}
           </FormDescription>
           {/* Always mounted, so a screen reader hears the hint appear. */}
-          <div role="status">
+          <div role="status" className="order-last empty:hidden">
             {tag === "" || other === undefined ? null : (
-              <p className="rounded-control border border-borde bg-superficie px-3 py-2 tipo-compacto text-texto">
-                {`«${other.name}» también tiene etiqueta en ${durationName(other.durationDays)}. Te recomendamos una sola etiqueta por duración para que destaque. Puedes guardar igual.`}
-              </p>
+              <NeutralNotice
+                icon="info"
+                still
+              >{`«${other.name}» también tiene etiqueta en ${durationName(other.durationDays)}. Te recomendamos una sola etiqueta por duración para que destaque. Puedes guardar igual.`}</NeutralNotice>
             )}
           </div>
           <FormMessage />

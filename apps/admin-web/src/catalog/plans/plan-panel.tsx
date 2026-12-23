@@ -13,7 +13,6 @@ import {
   FormLabel,
   FormMessage,
 } from "../../components/form/form";
-import { ExampleHint } from "../../components/form/example-hint";
 import { FormErrorSummary } from "../../components/form/form-error-summary";
 import {
   bolivianosField,
@@ -24,9 +23,11 @@ import {
   SidePanelBody,
   SidePanelFooter,
 } from "../../components/panel/side-panel";
+import { SecondAction } from "../../components/panel/second-action";
 import { Button } from "../../components/ui/button";
 import { ConfirmDialog } from "../../components/ui/confirm-dialog";
 import { InlineError } from "../../components/ui/inline-error";
+import { NeutralNotice } from "../../components/ui/neutral-notice";
 import { Input } from "../../components/ui/input";
 import { Select } from "../../components/ui/select";
 import { PlanBadgeField } from "./plan-badge-field";
@@ -88,7 +89,6 @@ const textFields = [
 ] as const;
 
 const helpers: Partial<Record<keyof PlanInput, string>> = {
-  classAllowance: "Cantidad fija para todo el periodo.",
   priceCentavos: "En bolivianos.",
   displayOrder: "Los planes se muestran a las clientas de menor a mayor.",
 };
@@ -163,11 +163,13 @@ export function PlanPanelForm({
         <FormItem>
           <FormLabel>{label}</FormLabel>
           <FormControl>
-            <Input inputMode={inputMode} {...field} />
+            <Input
+              inputMode={inputMode}
+              placeholder={`Ej.: ${example}`}
+              {...field}
+            />
           </FormControl>
-          <FormDescription>
-            <ExampleHint example={example}>{helpers[name]}</ExampleHint>
-          </FormDescription>
+          <FormDescription>{helpers[name]}</FormDescription>
           <FormMessage />
         </FormItem>
       )}
@@ -181,26 +183,33 @@ export function PlanPanelForm({
           <FormErrorSummary />
           {renderText(nameField)}
           <PlanBadgeField planId={plan?.id} />
-          <FormField
-            control={form.control}
-            name="durationDays"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Vigencia</FormLabel>
-                <FormControl>
-                  <Select {...field}>
-                    {planDurations.map((days) => (
-                      <option key={days} value={String(days)}>
-                        {durationLabel(days)}
-                      </option>
-                    ))}
-                  </Select>
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          {renderText(allowanceField)}
+          <div className="flex flex-col gap-1.5">
+            <div className="grid grid-cols-2 items-start gap-2.5">
+              <FormField
+                control={form.control}
+                name="durationDays"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Vigencia</FormLabel>
+                    <FormControl>
+                      <Select {...field}>
+                        {planDurations.map((days) => (
+                          <option key={days} value={String(days)}>
+                            {durationLabel(days)}
+                          </option>
+                        ))}
+                      </Select>
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              {renderText(allowanceField)}
+            </div>
+            <p className="tipo-secundario text-texto">
+              Cantidad fija para todo el periodo.
+            </p>
+          </div>
           <FormField
             control={form.control}
             name="recommendedWeeklyClasses"
@@ -227,10 +236,10 @@ export function PlanPanelForm({
           />
           {moneyFields.map(renderText)}
           {plan === undefined ? null : (
-            <p className="rounded-control border border-borde bg-superficie px-3 py-2 tipo-compacto text-texto">
+            <NeutralNotice icon="info" still>
               Las suscripciones vigentes y las compras ya iniciadas conservan su
               precio.
-            </p>
+            </NeutralNotice>
           )}
           {failure === null ? null : <InlineError>{failure}</InlineError>}
         </SidePanelBody>
@@ -244,9 +253,7 @@ export function PlanPanelForm({
             Guardar
           </Button>
           {plan === undefined ? null : (
-            <Button
-              variant="link"
-              className="self-center"
+            <SecondAction
               busy={
                 change.isPending &&
                 change.variables?.kind === "visibility" &&
@@ -262,7 +269,7 @@ export function PlanPanelForm({
               {plan.hiddenAt === null
                 ? "Ocultar en la app"
                 : "Mostrar en la app"}
-            </Button>
+            </SecondAction>
           )}
         </SidePanelFooter>
       </form>

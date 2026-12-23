@@ -13,15 +13,16 @@ import {
   FormLabel,
   FormMessage,
 } from "../../components/form/form";
-import { ExampleHint } from "../../components/form/example-hint";
 import { FormErrorSummary } from "../../components/form/form-error-summary";
 import {
   SidePanelBody,
   SidePanelFooter,
 } from "../../components/panel/side-panel";
+import { SecondAction } from "../../components/panel/second-action";
 import { Button } from "../../components/ui/button";
 import { ConfirmDialog } from "../../components/ui/confirm-dialog";
 import { InlineError } from "../../components/ui/inline-error";
+import { NeutralNotice } from "../../components/ui/neutral-notice";
 import { Input } from "../../components/ui/input";
 import { contactDefaults, contactSchema } from "./branch-contact";
 import { BranchContactFields } from "./branch-contact-fields";
@@ -116,14 +117,12 @@ export function BranchPanelForm({
               <FormItem>
                 <FormLabel>Nombre</FormLabel>
                 <FormControl>
-                  <Input {...field} />
+                  <Input placeholder="Ej.: Equipetrol" {...field} />
                 </FormControl>
                 <FormDescription>
-                  <ExampleHint example="Equipetrol">
-                    {branch === undefined
-                      ? "Aparecerá en el selector de sucursal al guardarla."
-                      : undefined}
-                  </ExampleHint>
+                  {branch === undefined
+                    ? "Aparecerá en el selector de sucursal al guardarla."
+                    : undefined}
                 </FormDescription>
                 <FormMessage />
               </FormItem>
@@ -144,11 +143,11 @@ export function BranchPanelForm({
           />
           <BranchContactFields />
           {branch === undefined ? null : (
-            <p className="rounded-control border border-borde bg-superficie px-3 py-2 tipo-compacto text-texto">
+            <NeutralNotice icon="info" still>
               Esta sucursal ya aparece en el selector de la barra superior y en
               cada registro que depende de ella (clases, insumos, gastos);
               renombrarla no mueve esos datos.
-            </p>
+            </NeutralNotice>
           )}
           {failure === null ? null : <InlineError>{failure}</InlineError>}
         </SidePanelBody>
@@ -157,13 +156,9 @@ export function BranchPanelForm({
             Guardar
           </Button>
           {branch === undefined || archived ? null : (
-            <Button
-              variant="link"
-              className="self-center"
-              onClick={() => setConfirming(true)}
-            >
+            <SecondAction danger onClick={() => setConfirming(true)}>
               Archivar sucursal
-            </Button>
+            </SecondAction>
           )}
         </SidePanelFooter>
       </form>

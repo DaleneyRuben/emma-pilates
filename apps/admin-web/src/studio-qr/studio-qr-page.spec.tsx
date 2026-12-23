@@ -95,9 +95,7 @@ describe("Ajustes › QR del estudio", () => {
       await screen.findByText("Actualizado el jue 15 oct"),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(
-        "Es el QR que ven las clientas al pagar desde la app. Al subir uno nuevo, la app lo usa al instante.",
-      ),
+      screen.getByText("Al subir uno nuevo, la app lo usa al instante."),
     ).toBeInTheDocument();
   });
 

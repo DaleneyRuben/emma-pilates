@@ -9,7 +9,9 @@ import {
   FormMessage,
 } from "../../components/form/form";
 import { Button } from "../../components/ui/button";
+import { Plus } from "../../components/ui/icons";
 import { Input } from "../../components/ui/input";
+import { TextLink } from "../../components/ui/text-link";
 import { whatsappNumbersLimit, type ContactValues } from "./branch-contact";
 
 // RW-ajustes-sucursal-editar-contacto and RW-ajustes-sucursal-dos-numeros
@@ -23,7 +25,7 @@ export function BranchContactFields() {
     name: "whatsappNumbers",
   });
   // Focus stays in the list after «Quitar»: on the row that moves up, or
-  // on «+ Agregar número» when the last row goes (independent review).
+  // on «Agregar número» when the last row goes (independent review).
   const focusAfterRemove = useRef<number | "add" | null>(null);
   useEffect(() => {
     const target = focusAfterRemove.current;
@@ -51,21 +53,21 @@ export function BranchContactFields() {
         )}
       />
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1.5 tipo-etiqueta text-texto">WhatsApp</legend>
+        <legend className="mb-2 tipo-compacto-500 text-texto">WhatsApp</legend>
         {numbers.fields.length === 0 ? null : (
           <div
             aria-hidden="true"
-            className="grid grid-cols-[1fr_1fr_auto] gap-2 tipo-secundario text-texto"
+            className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] gap-2 tipo-secundario text-texto"
           >
             <span>Número</span>
             <span>Etiqueta (opcional)</span>
-            <span className="w-[52px]" />
+            <span className="w-12" />
           </div>
         )}
         {numbers.fields.map((row, index) => (
           <div
             key={row.id}
-            className="grid grid-cols-[1fr_1fr_auto] items-start gap-2"
+            className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-start gap-2"
           >
             <FormField
               control={form.control}
@@ -97,9 +99,9 @@ export function BranchContactFields() {
                 </FormItem>
               )}
             />
-            <Button
-              variant="link"
-              className="min-h-[44px]"
+            <TextLink
+              danger
+              className="h-[52px] w-12 justify-center"
               aria-label={`Quitar el número ${index + 1}`}
               onClick={() => {
                 focusAfterRemove.current =
@@ -108,17 +110,19 @@ export function BranchContactFields() {
               }}
             >
               Quitar
-            </Button>
+            </TextLink>
           </div>
         ))}
         {numbers.fields.length < whatsappNumbersLimit ? (
           <Button
             ref={addButton}
-            variant="link"
+            variant="neutral"
+            size="sm"
             className="self-start"
             onClick={() => numbers.append({ phone: "", label: "" })}
           >
-            + Agregar número
+            <Plus aria-hidden="true" />
+            Agregar número
           </Button>
         ) : (
           <p className="tipo-secundario text-texto">Hasta 5 números.</p>

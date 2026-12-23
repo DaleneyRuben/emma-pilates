@@ -38,9 +38,12 @@ export function PanelBlock({
  */
 export function SummaryRows({
   boxed = false,
+  bare = false,
   children,
 }: {
   boxed?: boolean;
+  /** Already inside a card on the laptop: only the lines between rows. */
+  bare?: boolean;
   children: ReactNode;
 }) {
   return (
@@ -49,7 +52,9 @@ export function SummaryRows({
         "flex flex-col divide-y divide-borde border-borde text-texto",
         boxed
           ? "rounded-tarjeta border bg-superficie px-4"
-          : "border-y md:rounded-tarjeta md:border md:bg-superficie md:px-4",
+          : bare
+            ? "border-y md:border-y-0"
+            : "border-y md:rounded-tarjeta md:border md:bg-superficie md:px-4",
       )}
     >
       {children}

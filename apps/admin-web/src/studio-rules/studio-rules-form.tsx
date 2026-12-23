@@ -141,9 +141,9 @@ export function StudioRulesForm({
 
   return (
     <Form {...form}>
-      <form onSubmit={submit} noValidate className="flex flex-col gap-4">
+      <form onSubmit={submit} noValidate className="flex flex-col gap-3.5">
         <FormErrorSummary />
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="contents">
           {renderField({
             name: "minimumBookings",
             label: "Mínimo de reservas por clase",
@@ -156,7 +156,7 @@ export function StudioRulesForm({
               "Contando hoy. Las apps solo dejan reservar dentro de esos días.",
           })}
         </div>
-        <div className="md:max-w-[calc(50%-8px)]">
+        <div>
           {renderField({
             name: "taxRatePercent",
             label: "Impuestos sobre las ventas (%)",
@@ -164,10 +164,10 @@ export function StudioRulesForm({
           })}
         </div>
         <fieldset className="flex flex-col gap-3">
-          <legend className="pb-2 tipo-titulo-fila text-texto">
+          <legend className="pb-2 tipo-titulo-bloque text-texto">
             Meta de renovación de la coordinadora
           </legend>
-          <div className="grid gap-4 md:grid-cols-3">
+          <div className="grid gap-3 md:grid-cols-3">
             {renderField({
               name: "renewalTargetMonths1To6Percent",
               label: "Meses 1 a 6 (%)",
@@ -185,7 +185,7 @@ export function StudioRulesForm({
             Los meses se cuentan desde la fecha de apertura.
           </p>
         </fieldset>
-        <div className="md:max-w-[calc(50%-8px)]">
+        <div>
           {renderField({
             name: "openingDate",
             label: "Fecha de apertura",

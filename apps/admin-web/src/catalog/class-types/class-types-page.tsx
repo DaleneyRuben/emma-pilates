@@ -2,6 +2,9 @@ import type { AdminClassTypeDto } from "@pilates/api-contracts";
 import { useQuery } from "@tanstack/react-query";
 import { createColumnHelper } from "@tanstack/react-table";
 import { ListFilter } from "../../components/table/list-filter";
+import type { RowCard } from "../../components/table/list-row";
+import { RowGlyph } from "../../components/ui/icon-disc";
+import { Star } from "../../components/ui/icons";
 import { StatusPill } from "../../components/ui/status-pill";
 import { CatalogPage, RowOpener } from "../catalog-page";
 import type {
@@ -34,9 +37,7 @@ const classTypeColumns = (open: (row: AdminClassTypeDto) => void) => [
             <StatusPill tone="neutral">Archivado</StatusPill>
           )}
         </span>
-        <span className="tipo-secundario text-texto">
-          {row.original.description}
-        </span>
+        <span className="tipo-secundario">{row.original.description}</span>
       </span>
     ),
   }),
@@ -46,11 +47,25 @@ const classTypeColumns = (open: (row: AdminClassTypeDto) => void) => [
   }),
   columns.accessor("equipmentNeeds", {
     header: "Equipo necesario",
-    cell: ({ getValue }) => (
-      <span className="text-texto">{getValue() ?? "—"}</span>
-    ),
+    cell: ({ getValue }) => getValue() ?? "—",
   }),
 ];
+
+// RW-ajustes-tipos-cel: a star, what the class is and its two facts.
+const classTypeCard = (
+  row: AdminClassTypeDto,
+  open: (row: AdminClassTypeDto) => void,
+): RowCard => ({
+  avatar: <RowGlyph icon={Star} />,
+  title: <RowOpener label={row.name} onOpen={() => open(row)} />,
+  lines: [
+    row.description,
+    `Capacidad ${row.defaultCapacity}${row.equipmentNeeds === null ? "" : ` · ${row.equipmentNeeds}`}`,
+  ],
+  ...(row.archivedAt === null
+    ? {}
+    : { status: () => <StatusPill tone="neutral">Archivado</StatusPill> }),
+});
 
 // AW06: the Class Types Sessions are scheduled from.
 export function ClassTypesPage({
@@ -71,7 +86,6 @@ export function ClassTypesPage({
   return (
     <CatalogPage
       title="Tipos de clase"
-      subtitle="Cada clase del horario se programa desde un tipo de clase."
       createLabel="Nuevo tipo de clase"
       loadingMessage="Cargando tipos de clase…"
       what="los tipos de clase"
@@ -92,6 +106,8 @@ export function ClassTypesPage({
       onPageChange={(page) => onSearchChange({ page })}
       query={query}
       columns={classTypeColumns}
+      template="minmax(0,1.6fr) 120px minmax(0,1fr)"
+      card={classTypeCard}
       renderForm={(classType, done) => (
         <ClassTypePanelForm classType={classType} onDone={done} />
       )}
