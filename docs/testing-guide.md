@@ -2523,10 +2523,12 @@ the fixtures do not ship:
   against the booking flow's Lucía default still logs in as Lucía).
 - **Two notifications for Lucía**, which the same flow opens from Perfil →
   Notificaciones: an Evaluation cancelled by the studio («El estudio
-  canceló tu evaluación nutricional…»: book one of Gabriela's slots as
-  `lucia@example.com` through `POST /api/v1/evaluation-slots/{slotId}/evaluations`,
-  then cancel it as `gabriela.flores@example.com` with
-  `DELETE /api/v1/nutritionist/evaluations/{id}`), and a class cancelled by
+  canceló tu evaluación nutricional…»: her Plan pays for the consult, so book
+  one of Gabriela's slots as `lucia@example.com` through
+  `POST /api/v1/evaluation-slots/{slotId}/evaluation-payments` with an
+  `Idempotency-Key`, then cancel it as `paola.mendoza@example.com` or the
+  Coordinator with `DELETE /api/v1/administrator/evaluations/{id}`; Gabriela
+  gets a 403), and a class cancelled by
   administration («Tu clase de … fue cancelada por administración.»: book a
   Session inside her Plan as Lucía, then cancel it as
   `paola.mendoza@example.com` with
@@ -15655,5 +15657,5 @@ JavaScript only. A and D on a phone and a tablet of each platform.
 
 A. **A class without the server (client).** In Mis reservas open a booked class, go back, stop the API and open it again: the saved class shows under «Sin conexión. Mostrando lo último guardado.», without «No pudimos cargar la clase.». Start the API: the strip goes within about 15 seconds. A class never opened before still shows the error and **Reintentar**.
 B. **The notice's place (staff, tablet).** «Reserva confirmada» in a Client's Reservas and «La clienta ya fue avisada.» in **Pausas** have their centre on the tab bar's centre, in portrait and landscape.
-C. **Confirmar pago (staff, phone).** The panel under **Confirmar pago** and **Rechazar** reaches both sides and the foot of the screen, with one line on top, and the buttons are as wide as the rows above. After deciding one of several payments, «Confirmaste el pago de …» shows under the next one's title for four seconds and never over the buttons.
-D. **A cancellation that fails (client).** Without a connection, **Cancelar reserva** in the class: the alert stands beside the first word of its sentence, also on two lines.
+C. **Confirmar pago (staff, phone).** The panel under **Confirmar pago** and **Rechazar** reaches both sides and the foot of the screen, with one line on top, and the buttons are as wide as the rows above. After deciding one of several payments, «Confirmaste el pago de …» shows under the next one's title for four seconds and never over the buttons, on a phone and in the panel beside **Pagos** on a tablet in portrait and landscape.
+D. **A cancellation that fails (client).** Without a connection, **Cancelar reserva** in the class: the alert stands beside the first word of its sentence, also on two lines. Do it without scrolling first, with the button partly under the tab bar: the class scrolls by itself until the sentence is in sight.
