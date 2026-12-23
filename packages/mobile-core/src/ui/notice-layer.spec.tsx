@@ -27,8 +27,11 @@ describe("A notice inside a nested Screen", () => {
 
     expect(within(screen.getByTestId("inner")).queryByTestId("toast")).toBeNull();
     const layer = within(screen.getByTestId("outer")).getByTestId("notice-layer");
+    // From side to side of the screen, whatever padding the screen has: a
+    // percentage would be read inside that padding (iPad, 2026-12-23).
+    expect(layer).toHaveStyle({ alignItems: "center", left: 0, position: "absolute", right: 0 });
     // 460 of notice and the 16 it keeps at each side.
-    expect(layer).toHaveStyle({ left: "50%", marginLeft: -246, position: "absolute", width: 492 });
+    expect(within(layer).getByTestId("notice-column")).toHaveStyle({ width: 492 });
     expect(bottomOf(within(layer).getByTestId("toast"))).toBe(22 + 68 + 16);
 
     await fireEvent.press(screen.getByRole("button", { name: "Cerrar aviso" }));
