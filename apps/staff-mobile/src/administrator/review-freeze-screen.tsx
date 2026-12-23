@@ -52,7 +52,14 @@ const decisionNotice = (body: unknown): DecisionNotice => {
  * un motivo» opens the refusal step on the same screen, and the back arrow
  * returns to the review.
  */
-export function ReviewFreezeScreen({ route }: { route: { params: { freezeId: string } } }) {
+export function ReviewFreezeScreen({
+  onDecided,
+  route,
+}: {
+  /** Beside Pausas: its own notice leaves for this one. */
+  onDecided?: () => void;
+  route: { params: { freezeId: string } };
+}) {
   const navigation = useNavigation<ReviewNavigation>();
   const fetcher = useStaffFetcher();
   // D09T keeps a 560 pt column; beside Pausas (D07T) it fills the panel.
@@ -70,6 +77,7 @@ export function ReviewFreezeScreen({ route }: { route: { params: { freezeId: str
     try {
       const body = refusalReason === undefined ? { decision } : { decision, refusalReason };
       const response = await decideFreeze(route.params.freezeId, body, undefined, fetcher);
+      if (response.status === 200) onDecided?.();
       setNotice(
         response.status === 200
           ? { text: "La clienta ya fue avisada.", tone: "success" }

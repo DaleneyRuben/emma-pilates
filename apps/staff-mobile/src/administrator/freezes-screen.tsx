@@ -162,6 +162,7 @@ export function FreezesScreen({ route }: { route?: { params?: { notice?: string 
               <DetailPanel onClose={panel.close}>
                 <ReviewFreezeScreen
                   key={panel.chosenId}
+                  onDecided={forgetNotice}
                   route={{ params: { freezeId: panel.chosenId } }}
                 />
               </DetailPanel>
