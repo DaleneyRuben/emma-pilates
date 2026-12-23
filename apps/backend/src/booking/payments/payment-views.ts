@@ -32,6 +32,8 @@ export type PurchaseIntentView = {
 
 export type PaymentView = {
   id: string;
+  /** The purchase she sent this receipt for; null for a sale at the desk. */
+  purchaseIntentId: string | null;
   method: 'transfer' | 'cash' | 'credit_only' | 'courtesy';
   state: 'pending' | 'confirmed' | 'rejected' | 'voided';
   planId: string;
@@ -218,6 +220,7 @@ export const planStartOf = (
 
 export const toPaymentView = (row: PaymentRow): PaymentView => ({
   id: row.id,
+  purchaseIntentId: row.purchaseIntentId,
   method: paymentMethods[row.method],
   state: paymentStates[row.state],
   planId: row.planId,

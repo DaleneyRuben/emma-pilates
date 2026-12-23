@@ -21,11 +21,16 @@ model StudioSettingsVersion {
   renewalTargetMonths7To12Percent Int       @map("renewal_target_months_7_to_12_percent") @db.SmallInt
   renewalTargetFromMonth13Percent Int       @map("renewal_target_from_month_13_percent") @db.SmallInt
   openingDate                     DateTime? @map("opening_date") @db.Date
+  // Booking ADR-0022: when booking opened before the Opening Date, and by whom.
+  bookingAnnouncedAt              DateTime? @map("booking_announced_at") @db.Timestamptz(3)
+  bookingAnnouncedByAccountId     String?   @map("booking_announced_by_account_id") @db.Uuid
   createdByAccountId              String?   @map("created_by_account_id") @db.Uuid
   createdAt                       DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   createdByAccount                Account?  @relation("StudioSettingsVersionCreatedBy", fields: [createdByAccountId], references: [id], onDelete: Restrict)
+  bookingAnnouncedByAccount       Account?  @relation("StudioSettingsVersionBookingAnnouncedBy", fields: [bookingAnnouncedByAccountId], references: [id], onDelete: Restrict)
 
   @@index([createdByAccountId])
+  @@index([bookingAnnouncedByAccountId])
   @@map("studio_settings_versions")
   @@schema("booking")
 }

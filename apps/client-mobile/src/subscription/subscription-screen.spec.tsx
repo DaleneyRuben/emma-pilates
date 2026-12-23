@@ -217,7 +217,8 @@ describe("Refreshed Mi plan (Client 12)", () => {
   it("shows the last Plan as expired with its end date and the only purchase action", async () => {
     const fetcher = routeFetcher({
       "/api/v1/clients/current": () => jsonResponse(profile),
-      "/api/v1/clients/current/subscription": () => jsonResponse(subscription("expired", 3)),
+      "/api/v1/clients/current/subscription": () =>
+        jsonResponse({ ...subscription("expired", 3), founderRenewalDeadline: "2026-12-03" }),
     });
     const screen = await render(<App runtime={createClientRuntime(fetcher)} />);
     await waitFor(() => {
@@ -246,5 +247,11 @@ describe("Refreshed Mi plan (Client 12)", () => {
     expect(screen.getByText("Elige tu próximo plan")).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: "Renovar mi plan" })).toBeNull();
     expect(screen.getByRole("button", { name: "Comprar un plan" })).toBeOnTheScreen();
+    // Owner, 2026-12-23 (idea 9): the line stays once the plan ended.
+    expect(
+      screen.getByText(
+        "Tu próximo plan debe empezar el jue 3 dic o antes para mantener tu 15 % de descuento.",
+      ),
+    ).toBeOnTheScreen();
   });
 });

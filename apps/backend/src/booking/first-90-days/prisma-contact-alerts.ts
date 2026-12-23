@@ -10,6 +10,7 @@ import {
   ContactAlertReason as PrismaContactAlertReason,
 } from '../../generated/prisma/enums';
 import { clientPhotoOf } from '../client/client-photo-of';
+import { classesLeftOf } from './classes-left';
 import type { LastContact } from './client-contact';
 import type { ContactAlertReason } from './first-90-days-alerts';
 import type { OpenContactAlert } from './list-contact-alerts';
@@ -77,6 +78,7 @@ export const createPrismaContactAlerts = (
             select: {
               name: true,
               phone: true,
+              promotionsRefusedAt: true,
               profileImageAssetId: true,
               subscriptions: {
                 where: {
@@ -97,14 +99,15 @@ export const createPrismaContactAlerts = (
         },
       })
       .then(async (rows) => {
-        const ends = await prisma.subscription.groupBy({
-          by: ['clientId'],
-          where: {
-            ...realPlanWhere,
-            clientId: { in: [...new Set(rows.map((row) => row.clientId))] },
-          },
-          _max: { endsOn: true },
-        });
+        const clientIds = [...new Set(rows.map((row) => row.clientId))];
+        const [ends, classesLeft] = await Promise.all([
+          prisma.subscription.groupBy({
+            by: ['clientId'],
+            where: { ...realPlanWhere, clientId: { in: clientIds } },
+            _max: { endsOn: true },
+          }),
+          classesLeftOf(prisma, clientIds, boliviaDate(now())),
+        ]);
         const planEndsOn = new Map(
           ends.map((row) => [row.clientId, row._max.endsOn]),
         );
@@ -119,6 +122,8 @@ export const createPrismaContactAlerts = (
               phone: row.client.phone,
               startedOn,
               planEndsOn: planEndsOn.get(row.clientId) ?? null,
+              classesLeft: classesLeft.get(row.clientId) ?? 0,
+              promotionsRefused: row.client.promotionsRefusedAt !== null,
               reason: reasonNames[row.reason],
               openedAt: row.openedAt,
               bookedAt: row.client.bookings.map((booking) => booking.createdAt),

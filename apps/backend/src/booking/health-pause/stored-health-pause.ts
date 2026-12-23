@@ -1,6 +1,7 @@
 import type { Prisma } from '../../generated/prisma/client';
 import { FreezeState } from '../../generated/prisma/client';
 import { addCivilDays } from '../../time/bolivia-time';
+import { openDaysIn, type ClosedDays } from '../studio-closures/closed-days';
 
 type Transaction = Prisma.TransactionClient;
 
@@ -72,11 +73,15 @@ export const stillShortened = (
   effect.effect === 'shortened' &&
   effect.freeze.endsOn.getTime() === addCivilDays(pause.startsOn, -1).getTime();
 
-/** Days a plan did not use of its Freezes, by what this pause did to them. */
+/**
+ * Days a plan did not use of its Freezes, by what this pause did to them. One
+ * the studio closed was never theirs.
+ */
 export const unusedDays = (
   pause: StoredHealthPause,
   effect: 'shortened' | 'withdrawn',
   subscriptionId: string,
+  closed: ClosedDays,
 ): number =>
   pause.freezeEffects
     .filter(
@@ -91,8 +96,17 @@ export const unusedDays = (
       (total, item) =>
         total +
         (effect === 'shortened'
-          ? civilDaysBetween(item.freeze.endsOn, item.endsOnBefore)
-          : civilDaysBetween(item.freeze.startsOn, item.endsOnBefore) + 1),
+          ? openDaysIn(
+              {
+                startsOn: addCivilDays(item.freeze.endsOn, 1),
+                endsOn: item.endsOnBefore,
+              },
+              closed,
+            )
+          : openDaysIn(
+              { startsOn: item.freeze.startsOn, endsOn: item.endsOnBefore },
+              closed,
+            )),
       0,
     );
 
@@ -100,10 +114,13 @@ export const unusedDays = (
  * What the paused plan gained, once its own Freezes are taken off: below zero
  * when they had more days than the pause.
  */
-export const gainedDays = (pause: StoredHealthPause): number =>
-  pausedDays(pause) -
-  unusedDays(pause, 'shortened', pause.subscriptionId) -
-  unusedDays(pause, 'withdrawn', pause.subscriptionId);
+export const gainedDays = (
+  pause: StoredHealthPause,
+  closed: ClosedDays,
+): number =>
+  openDaysIn(pause, closed) -
+  unusedDays(pause, 'shortened', pause.subscriptionId, closed) -
+  unusedDays(pause, 'withdrawn', pause.subscriptionId, closed);
 
 /** The approved Freezes this pause removed for good. */
 export const withdrawnFreezes = (pause: StoredHealthPause): string[] =>

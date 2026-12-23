@@ -15,6 +15,7 @@ import {
   ExceptionPill,
   FootScrollView,
   Glyph,
+  type GlyphName,
   joinedCard,
   LoadingState,
   QueryFailure,
@@ -31,6 +32,7 @@ import { useNavigation } from "@react-navigation/native";
 import type { ReactNode } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 
+import { contactCountQueryKeys, useContactCount } from "../../coordinator/use-contact-count";
 import { faultsParams } from "../../equipment-faults/equipment-faults-row";
 import type { EquipmentFaultsParams } from "../../equipment-faults/equipment-faults-screen";
 import { useOpenFaults } from "../../equipment-faults/use-open-fault-count";
@@ -54,7 +56,13 @@ type HomeNavigation = {
     (screen: "DaysOffRequest", params: { dayOffId: string }): void;
     (
       screen:
-        "AttendanceReviews" | "CashClose" | "Freezes" | "Invoices" | "PendingPayments" | "Salaries",
+        | "AttendanceReviews"
+        | "CashClose"
+        | "ContactList"
+        | "Freezes"
+        | "Invoices"
+        | "PendingPayments"
+        | "Salaries",
     ): void;
   };
   setParams: (params: { notice?: PaymentsNotice }) => void;
@@ -77,7 +85,7 @@ const homeNotice = (notice: string) =>
  * E-D01 (owner, 2026-11-28, «Mosaico»; redesign round 2): the
  * Administrator's home. The payments to confirm lead as the one 600 block;
  * Sueldos, Caja de hoy, Fallas de equipos, Pausas, Asistencia por
- * revisar and Días libres por aprobar are tiles, Facturas por subir a row.
+ * revisar and Días libres por aprobar are tiles, Para contactar and Facturas por subir rows.
  * «Cancelar una clase» lives in Horario only.
  */
 export function AdministratorHomeScreen({
@@ -94,6 +102,7 @@ export function AdministratorHomeScreen({
   const freezeCount = freezes.data?.status === 200 ? freezes.data.data.length : 0;
   const faults = useOpenFaults();
   const invoiceCount = usePendingInvoiceCount();
+  const contactCount = useContactCount();
   const staffPay = useStaffPay();
   const toPay = staffPay.data?.status === 200 ? staffPay.data.data.toPay : undefined;
   const cash = useCashToday();
@@ -101,6 +110,7 @@ export function AdministratorHomeScreen({
   const reviews = usePendingReviews();
   const queryKeys = [
     ...pendingReviewKeys,
+    ...contactCountQueryKeys(),
     getListPendingPaymentsQueryKey(),
     getListRequestedFreezesQueryKey(),
     getListStaffInvoicesQueryKey(),
@@ -188,30 +198,29 @@ export function AdministratorHomeScreen({
       </Pressable>
     );
   const invoices = (
-    <Pressable
-      accessibilityLabel={`Facturas por subir, ${invoiceCount > 0 ? invoiceCount : allClearPill}`}
-      accessibilityRole="button"
+    <WaitingRow
+      count={invoiceCount}
+      icon="document"
+      joined={tablet}
+      label="Facturas por subir"
       onPress={() => navigation.navigate("Invoices")}
-      style={({ pressed }) => [
-        styles.row,
-        // On a tablet it stands right under «Todo al día»: one line between the two (344u).
-        tablet && payments.length === 0 && joinedCard(),
-        pressed && styles.pressed,
-      ]}
+      pillTestID="pending-payments-invoices-pill"
       testID="pending-payments-invoices"
-    >
-      <View style={styles.disc}>
-        <Glyph color={colors.text} name="document" size={20} strokeWidth={1.7} />
-      </View>
-      <Text style={styles.rowLabel} variant="titulo-fila">
-        Facturas por subir
-      </Text>
-      {/* E-D01: the count centred on the row, beside its chevron. */}
-      <ExceptionPill style={styles.rowPill} testID="pending-payments-invoices-pill">
-        {invoiceCount > 0 ? String(invoiceCount) : allClearPill}
-      </ExceptionPill>
-      <Chevron flush size={16} strokeWidth={1.5} tone="quiet" />
-    </Pressable>
+    />
+  );
+  const lists = (
+    <View>
+      <WaitingRow
+        count={contactCount}
+        icon="message"
+        // On a tablet it stands right under «Todo al día»: one line between the two (344u).
+        joined={payments.length === 0}
+        label="Para contactar"
+        onPress={() => navigation.navigate("ContactList")}
+        testID="administrator-home-contacts"
+      />
+      {tablet ? invoices : null}
+    </View>
   );
   const tiles = (
     <View style={styles.tiles} testID="administrator-home-tiles">
@@ -294,13 +303,14 @@ export function AdministratorHomeScreen({
           <View style={styles.columns}>
             <View style={styles.column} testID="administrator-home-lead">
               {hero}
-              {invoices}
+              {lists}
             </View>
             <View style={styles.column}>{tiles}</View>
           </View>
         ) : (
           <>
             {hero}
+            {lists}
             {tiles}
             {invoices}
           </>
@@ -308,6 +318,48 @@ export function AdministratorHomeScreen({
       </FootScrollView>
       {toast}
     </Screen>
+  );
+}
+
+/** E-D01: a row that opens a list, its count beside the chevron or «Al día». */
+function WaitingRow({
+  count,
+  icon,
+  joined,
+  label,
+  onPress,
+  pillTestID,
+  testID,
+}: {
+  count: number;
+  icon: GlyphName;
+  /** Right under another block between lines: one line between the two (344u). */
+  joined: boolean;
+  label: string;
+  onPress: () => void;
+  pillTestID?: string;
+  testID: string;
+}) {
+  const value = count > 0 ? String(count) : allClearPill;
+  return (
+    <Pressable
+      accessibilityLabel={`${label}, ${value}`}
+      accessibilityRole="button"
+      onPress={onPress}
+      style={({ pressed }) => [styles.row, joined && joinedCard(), pressed && styles.pressed]}
+      testID={testID}
+    >
+      <View style={styles.disc}>
+        <Glyph color={colors.text} name={icon} size={20} strokeWidth={1.7} />
+      </View>
+      <Text style={styles.rowLabel} variant="titulo-fila">
+        {label}
+      </Text>
+      <ExceptionPill style={styles.rowPill} testID={pillTestID}>
+        {value}
+      </ExceptionPill>
+      <Chevron flush size={16} strokeWidth={1.5} tone="quiet" />
+    </Pressable>
   );
 }
 

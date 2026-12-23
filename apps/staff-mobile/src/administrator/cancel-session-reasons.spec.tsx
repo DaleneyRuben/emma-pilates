@@ -91,7 +91,7 @@ describe("Cancelar clase (S14) without bookings and its refusals", () => {
     await waitFor(() => expect(screen.getByText("Clase cancelada")).toBeOnTheScreen());
     // E-D15a: no line under the title, then a solid «Listo».
     expect(screen.queryByText("La clase no tenía reservas.")).toBeNull();
-    expect(screen.queryByText(/^Avisamos/)).toBeNull();
+    expect(screen.queryByText(/recuperó su clase/)).toBeNull();
     // Audit SC-18 (E-D15): the Clase / Fecha summary in compacto keys.
     expect(screen.getByText("Clase")).toHaveStyle({ fontSize: 14 });
     expect(screen.getByRole("button", { name: "Listo" })).toBeOnTheScreen();
@@ -150,7 +150,7 @@ describe("Cancelar clase (S14) without bookings and its refusals", () => {
     expect(await screen.findByText("Se cancelan las 6 reservas")).toBeOnTheScreen();
     expect(screen.getByText("Emma Vargas · Centro")).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("button", { name: "Sí, cancelar clase" }));
-    expect(await screen.findByText("Avisamos a las 6 clientas.")).toBeOnTheScreen();
+    expect(await screen.findByText("Cada clienta recuperó su clase.")).toBeOnTheScreen();
     expect(cancelled).toHaveBeenCalled();
   });
 });

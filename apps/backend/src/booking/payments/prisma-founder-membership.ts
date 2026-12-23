@@ -13,16 +13,21 @@ import {
   type HeldFounderPlace,
 } from './founder-membership';
 import { hasEarlierPlanPayment } from './founder-plan-history';
+import { readSaleRules, type SaleRules } from './sale-rules';
+import { lapsedHold } from './founder-reservation';
+import { readClosedDays } from '../studio-closures/read-closed-days';
 import { reclaimMissingFounderPlace } from './founder-grant-audit';
 
 type Transaction = Prisma.TransactionClient;
-
-const founderLockKey = 'founder-membership-places';
 
 export type FounderSale = {
   discountCentavos: number;
   discountReason: 'founder' | null;
   amountDueCentavos: number;
+  /** The sale is a founder's, so holdFounderPlace names it. */
+  holdsFounderPlace: boolean;
+  /** The number of a new place holdFounderPlace still has to reserve. */
+  numberToReserve: number | null;
 };
 
 export const readFounderRules = async (
@@ -37,7 +42,7 @@ export const readFounderRules = async (
     },
   });
   if (version === null) throw new Error('Studio Settings have no version');
-  return version;
+  return { ...version, closedDays: await readClosedDays(transaction) };
 };
 
 const founderStatusOf = (status: FounderMembershipStatus): 'active' | 'lost' =>
@@ -68,34 +73,53 @@ export const heldFounderPlace = (
   return 'lost';
 };
 
+export type HeldFounder = {
+  id: string;
+  status: FounderMembershipStatus;
+  number: number;
+  since: Date;
+};
+
+export const readHeldFounder = (
+  transaction: Transaction,
+  clientId: string,
+  now?: Date,
+): Promise<HeldFounder | null> =>
+  transaction.founderMembership.findFirst({
+    where: {
+      clientId,
+      deletedAt: null,
+      ...(now === undefined ? {} : { NOT: lapsedHold(now) }),
+    },
+    select: { id: true, status: true, number: true, since: true },
+  });
+
 // The quote and the sale both read the founder price here. A free place is
 // still needed for 'needs-place': the sale claims it under the lock.
 export const readFounderPrice = async (
   transaction: Transaction,
-  input: { clientId: string; paymentId?: string },
+  input: {
+    clientId: string;
+    paymentId?: string;
+    held?: HeldFounder | null;
+    earlierPlanPayment?: boolean;
+    now?: Date;
+  },
 ) => {
-  const held = await transaction.founderMembership.findFirst({
-    where: { clientId: input.clientId, deletedAt: null },
-    select: { id: true, status: true, number: true },
-  });
+  const held =
+    input.held === undefined
+      ? await readHeldFounder(transaction, input.clientId, input.now)
+      : input.held;
   const place = heldFounderPlace(held);
   const price = founderPriceFrom({
     held: place,
     earlierPlanPayment:
       place === 'none' || place === 'reserved'
-        ? await hasEarlierPlanPayment(transaction, input)
+        ? (input.earlierPlanPayment ??
+          (await hasEarlierPlanPayment(transaction, input)))
         : false,
   });
   return { held, price };
-};
-
-export const readFounderRenewal = async (
-  transaction: Transaction,
-  clientId: string,
-): Promise<{ gapDays: number } | null> => {
-  if (!(await readIsFounder(transaction, clientId))) return null;
-  const rules = await readFounderRules(transaction);
-  return { gapDays: rules.founderGapDays };
 };
 
 // The list price stays on the Payment; the discount is stored beside it.
@@ -111,10 +135,14 @@ export const priceFounderSale = async (
     hidden: boolean;
     skipClaim?: boolean;
     activate: boolean;
-    purchaseIntentId?: string;
     paymentId?: string;
+    /** What this transaction already read, to spare a round trip each. */
+    held?: HeldFounder | null;
+    earlierPlanPayment?: boolean;
+    rules?: SaleRules;
   },
 ): Promise<FounderSale> => {
+  const rules = input.rules ?? (await readSaleRules(transaction));
   const founder = await claimFounderPlace(transaction, {
     clientId: input.clientId,
     now: input.now,
@@ -123,18 +151,21 @@ export const priceFounderSale = async (
     skipClaim: input.skipClaim === true,
     priceCentavos: input.priceCentavos,
     classAllowance: input.classAllowance,
-    purchaseIntentId: input.purchaseIntentId,
     paymentId: input.paymentId,
     activate: input.activate,
+    held: input.held,
+    earlierPlanPayment: input.earlierPlanPayment,
+    rules,
   });
   if (!founder.founder) {
     return {
       discountCentavos: 0,
       discountReason: null,
       amountDueCentavos: input.priceCentavos - input.creditAppliedCentavos,
+      holdsFounderPlace: false,
+      numberToReserve: null,
     };
   }
-  const rules = await readFounderRules(transaction);
   const priced = founderDiscount({
     classAllowance: input.classAllowance,
     priceCentavos: input.priceCentavos,
@@ -148,6 +179,8 @@ export const priceFounderSale = async (
     discountCentavos: priced.discountCentavos,
     discountReason: priced.discountCentavos > 0 ? 'founder' : null,
     amountDueCentavos,
+    holdsFounderPlace: true,
+    numberToReserve: founder.reserve ? founder.number : null,
   };
 };
 
@@ -185,6 +218,7 @@ export const grantFounderPlace = async (
   input: { clientId: string; paymentId: string; now: Date; courtesy: boolean },
 ): Promise<{ granted: boolean; number: number | null }> => {
   if (input.courtesy) return { granted: false, number: null };
+  await lockFounderPlaces(transaction);
   const claimed = await claimFounderPlace(transaction, {
     clientId: input.clientId,
     now: input.now,
@@ -198,8 +232,13 @@ export const grantFounderPlace = async (
   return { granted: claimed.founder, number: claimed.number };
 };
 
+// One transaction at a time gives, confirms, or releases places. Taken as a
+// Serializable transaction's first statement it comes before the snapshot,
+// which PostgreSQL promises for LOCK TABLE and not for an advisory lock: who
+// waited then reads what the one before her committed instead of failing.
+// This mode stops nobody else from reading or writing the table.
 export const lockFounderPlaces = (transaction: Transaction) =>
-  transaction.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${founderLockKey}, 0))`;
+  transaction.$executeRaw`LOCK TABLE booking.founder_memberships IN SHARE UPDATE EXCLUSIVE MODE`;
 
 const qualifiesForAPlace = (input: {
   courtesy: boolean;
@@ -222,23 +261,25 @@ type PlaceClaim = {
   skipClaim?: boolean;
   priceCentavos: number;
   classAllowance: number;
-  purchaseIntentId?: string;
   paymentId?: string;
   activate: boolean;
   /** A late confirmation honours the founder price over the cap (FIX-013). */
   overCap?: boolean;
+  held?: HeldFounder | null;
+  earlierPlanPayment?: boolean;
+  rules?: SaleRules;
 };
 
-// The advisory lock is taken before any read of founder places. A cash sale
-// activates in the same transaction; a transfer reserves until confirmation.
+// Its transaction locked the places first (createSaleTransaction). A cash
+// sale activates in the same transaction; a transfer reserves until
+// confirmation, and holdFounderPlace writes that once the sale exists.
 export const claimFounderPlace = async (
   transaction: Transaction,
   input: PlaceClaim,
-): Promise<{ founder: boolean; number: number | null }> => {
+): Promise<{ founder: boolean; number: number | null; reserve?: true }> => {
   if (!qualifiesForAPlace(input) || input.skipClaim === true) {
     return { founder: false, number: null };
   }
-  await lockFounderPlaces(transaction);
 
   const { held, price } = await readFounderPrice(transaction, input);
   if (price === 'list') return { founder: false, number: null };
@@ -256,47 +297,31 @@ export const claimFounderPlace = async (
     return { founder: true, number: held.number };
   }
 
-  const rules = await readFounderRules(transaction);
-  const [assigned, highest] = await Promise.all([
-    transaction.founderMembership.count({
-      where: {
-        deletedAt: null,
-        status: {
-          in: [
-            FounderMembershipStatus.ACTIVE,
-            FounderMembershipStatus.RESERVED,
-          ],
-        },
-      },
-    }),
-    transaction.founderMembership.aggregate({ _max: { number: true } }),
-  ]);
+  const rules = input.rules ?? (await readSaleRules(transaction));
   const decision = decideFounderPlace({
     places:
       input.overCap === true ? Number.MAX_SAFE_INTEGER : rules.founderPlaces,
-    assigned,
-    nextNumber: (highest._max.number ?? 0) + 1,
+    assigned: rules.founderPlacesTaken,
+    nextNumber: rules.lastFounderNumber + 1,
     alreadyHeld: false,
     courtesy: false,
   });
   if (!decision.assign) return { founder: false, number: null };
+
+  if (!input.activate) {
+    return { founder: true, number: decision.number, reserve: true };
+  }
 
   const created = await transaction.founderMembership.create({
     data: {
       clientId: input.clientId,
       number: decision.number,
       since: input.now,
-      status: input.activate
-        ? FounderMembershipStatus.ACTIVE
-        : FounderMembershipStatus.RESERVED,
-      purchaseIntentId: input.activate
-        ? null
-        : (input.purchaseIntentId ?? null),
-      paymentId: input.activate ? null : (input.paymentId ?? null),
+      status: FounderMembershipStatus.ACTIVE,
     },
     select: { id: true, number: true },
   });
-  if (input.activate && input.paymentId !== undefined) {
+  if (input.paymentId !== undefined) {
     await auditGranted(transaction, {
       membershipId: created.id,
       clientId: input.clientId,
@@ -308,22 +333,47 @@ export const claimFounderPlace = async (
   return { founder: true, number: created.number };
 };
 
-// Confirmation of a transfer locks again, then flips the reservation. A cash
-// sale already activated it while pricing.
+// A place the desk's QR still holds belongs to no sale: a single class bought
+// meanwhile must not turn it into hers for good.
+const isReservedFor = async (
+  transaction: Transaction,
+  held: { paymentId: string | null; purchaseIntentId: string | null },
+  paymentId: string,
+): Promise<boolean> => {
+  if (held.paymentId === paymentId) return true;
+  const sale = await transaction.payment.findUniqueOrThrow({
+    where: { id: paymentId },
+    select: { purchaseIntentId: true, discountReason: true },
+  });
+  return (
+    sale.discountReason === 'founder' ||
+    (held.purchaseIntentId !== null &&
+      held.purchaseIntentId === sale.purchaseIntentId)
+  );
+};
+
+// Confirmation of a transfer flips the reservation; its transaction locked
+// the places first. A cash sale already activated it while pricing.
 export const confirmFounderPlace = async (
   transaction: Transaction,
   input: { clientId: string; paymentId: string; now: Date },
 ): Promise<void> => {
-  await lockFounderPlaces(transaction);
   const held = await transaction.founderMembership.findFirst({
     where: { clientId: input.clientId, deletedAt: null },
-    select: { id: true, status: true, number: true },
+    select: {
+      id: true,
+      status: true,
+      number: true,
+      paymentId: true,
+      purchaseIntentId: true,
+    },
   });
   if (held === null) {
     await reclaimMissingFounderPlace(transaction, input);
     return;
   }
   if (held.status !== FounderMembershipStatus.RESERVED) return;
+  if (!(await isReservedFor(transaction, held, input.paymentId))) return;
   await transaction.founderMembership.update({
     where: { id: held.id },
     data: {

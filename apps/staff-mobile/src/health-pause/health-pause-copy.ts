@@ -13,14 +13,28 @@ import { freezeDays, freezeRange } from "../administrator/freeze-format";
 /** One row of «Qué va a pasar» (E-C19): what happens and its quiet lines. */
 export type EffectRow = { details: string[]; icon: GlyphName; title: string };
 
-export const canBookFromLine = (endsOn: string) =>
-  `Puede reservar desde el ${formatListDate(addCivilDays(endsOn, 1))}`;
+/** Nothing when she is back before the studio opens booking, on `closedUntil`. */
+export function canBookFromLine(
+  endsOn: string,
+  closedUntil: string | null = null,
+): string | undefined {
+  const back = addCivilDays(endsOn, 1);
+  if (closedUntil !== null && back < closedUntil) return undefined;
+  return `Puede reservar desde el ${formatListDate(back)}`;
+}
 
 /** «Del mar 17 nov al dom 20 dic · 34 días» over the day she can book again. */
-export const pauseHeroLines = (startsOn: string, endsOn: string): [string, string] => [
-  `Del ${freezeRange(startsOn, endsOn)} · ${freezeDays(startsOn, endsOn)}`,
-  canBookFromLine(endsOn),
-];
+export const pauseHeroLines = (
+  startsOn: string,
+  endsOn: string,
+  closedUntil: string | null = null,
+): string[] => {
+  const back = canBookFromLine(endsOn, closedUntil);
+  return [
+    `Del ${freezeRange(startsOn, endsOn)} · ${freezeDays(startsOn, endsOn)}`,
+    ...(back === undefined ? [] : [back]),
+  ];
+};
 
 const reasons: Record<HealthPauseClassDto["reason"], string | null> = {
   cancelled: null,

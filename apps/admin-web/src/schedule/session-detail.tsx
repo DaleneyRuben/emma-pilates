@@ -1,4 +1,7 @@
-import type { AdministratorSessionAvailabilityDto } from "@pilates/api-contracts";
+import type {
+  AdministratorSessionAvailabilityDto,
+  SessionCancellationDto,
+} from "@pilates/api-contracts";
 import { useQuery } from "@tanstack/react-query";
 import { useId, useState } from "react";
 import { PageNotice } from "../components/page/page-notice";
@@ -29,12 +32,14 @@ export function SessionDetail({
   notice,
   onBook,
   onDone,
+  onUnreached,
 }: {
   session: Session;
   branchId: string;
   notice: string | null;
   onBook: () => void;
   onDone: (notice: string | null) => void;
+  onUnreached: (result: SessionCancellationDto) => void;
 }) {
   const idBase = useId();
   const [tab, setTab] = useState<SessionTab>("reservas");
@@ -99,6 +104,7 @@ export function SessionDetail({
                 session={session}
                 branchId={branchId}
                 onDone={onDone}
+                onUnreached={onUnreached}
               />
             ) : null}
             {tab === "serie" ? (

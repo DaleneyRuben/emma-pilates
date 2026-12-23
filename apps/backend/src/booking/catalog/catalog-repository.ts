@@ -13,6 +13,8 @@ export type PlanSummary = {
   listPriceCentavos?: number;
   // BKM-019: launch places left, only when 10 or fewer remain.
   launchPlacesLeft?: number;
+  // The last start this price holds for, only while there is one.
+  discountStartsBy?: string;
   displayOrder: number;
 };
 
@@ -71,6 +73,8 @@ export type PromotionSummary = {
   headline: string;
   description: string;
   imageAssetId: string | null;
+  // The last start this price holds for, only while there is one.
+  discountStartsBy?: string;
   displayOrder: number;
 };
 

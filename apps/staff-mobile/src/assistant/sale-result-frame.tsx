@@ -27,7 +27,7 @@ export function SaleResultFrame({
   after?: ReactNode;
   /** The card's last row (E-P06 «¿Te equivocaste?»), after one hairline. */
   cardEnd?: ReactElement | null;
-  note: string;
+  note?: string;
   /** To the tab's root (Clientas, or Hoy when the sale began there). */
   onBack: () => void;
   rows: ReactElement[];

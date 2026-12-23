@@ -3,7 +3,7 @@ import { delay, http } from "msw";
 import {
   categoriesHandler,
   expensePage,
-  expenseReportHandler,
+  expenseMonthHandler,
   expensesPath,
   repairSeptember,
   voidedRepair,
@@ -19,7 +19,7 @@ describe("Gastos: an eliminated Expense under «Ver gastos borrados»", () => {
   let voided = false;
   beforeEach(() => {
     voided = false;
-    server.use(...signedInHandlers(), expenseReportHandler());
+    server.use(...signedInHandlers(), expenseMonthHandler());
     server.use(
       categoriesHandler(),
       http.get(apiUrl(expensesPath), async ({ request }) => {

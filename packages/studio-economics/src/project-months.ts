@@ -24,6 +24,8 @@ export type ProjectionInput = {
   clientPricePerClassCentavos: number;
   trainerPay: TrainerPayRates;
   fixedCostsCentavos: number;
+  /** The month's, whatever the scenario: it follows consultations. */
+  nutritionistCostCentavos: number;
   taxRatePercent: number;
 };
 
@@ -62,7 +64,8 @@ const projectOne = (
   const revenueCentavos =
     input.clientPricePerClassCentavos * students * classes * months;
   const variableCostsCentavos =
-    trainerPayPerClassCentavos(input.trainerPay, students) * classes;
+    trainerPayPerClassCentavos(input.trainerPay, students) * classes +
+    input.nutritionistCostCentavos;
   const costCentavos =
     (input.fixedCostsCentavos + variableCostsCentavos) * months;
   const taxCentavos = Math.round(

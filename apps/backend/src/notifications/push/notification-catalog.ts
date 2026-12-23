@@ -12,6 +12,9 @@ export type PushPresentation = {
 const catalog: Record<string, PushPresentation> = {
   waitlist_promoted: { sound: true, lockScreen: 'entry' },
   session_cancelled: { sound: true, lockScreen: 'entry' },
+  // «Cerrar días» (owner, 2026-12-23): one for each Client, Trainer
+  // and Nutritionist. Theirs says a count, never a Client or a time.
+  studio_closed: { sound: true, lockScreen: 'entry' },
   session_rescheduled_by_studio: { sound: true, lockScreen: 'entry' },
   session_assigned: { sound: true, lockScreen: 'entry' },
   evaluation_reminder_day: {
@@ -40,6 +43,15 @@ const catalog: Record<string, PushPresentation> = {
     lockScreen: {
       title: 'Recordatorio',
       body: 'Tienes una clase próxima. Abre la app para ver el detalle.',
+    },
+  },
+  // Owner, 2026-12-23: her unfinished purchase, before it expires. Money stays
+  // off the lock screen (ADR-0025).
+  purchase_unfinished: {
+    sound: true,
+    lockScreen: {
+      title: 'Te falta un paso',
+      body: 'Abre la app para verlo.',
     },
   },
   evaluation_cancelled_by_studio: {
@@ -121,7 +133,17 @@ const catalog: Record<string, PushPresentation> = {
   payment_confirmed: { sound: false, lockScreen: 'entry' },
   // FIX-044: names the purchase, never an amount.
   invoice_ready: { sound: false, lockScreen: 'entry' },
+  // Idea 17 (owner, 2026-12-23): it never says who bought a Plan.
+  guest_pass_reward: { sound: false, lockScreen: 'entry' },
+  // Idea 5 (owner, 2026-12-23): it names neither the class nor its time.
+  lifecycle_day_2: { sound: false, lockScreen: 'entry' },
+  // Idea 16 (owner, 2026-12-23): the approved lock screen shows it whole.
+  google_review: { sound: false, lockScreen: 'entry' },
+  // Idea 9 (owner, 2026-12-23): a date and a discount, never an amount.
+  founder_discount_ending: { sound: false, lockScreen: 'entry' },
   subscription_expiring: { sound: false, lockScreen: 'entry' },
+  // Idea 13 (owner, 2026-12-23): the approved lock screen shows it whole.
+  classes_ran_out: { sound: false, lockScreen: 'entry' },
   // Owner, 2026-11-28: the Administrator's reason, never an account or an amount.
   payout_qr_problem: { sound: false, lockScreen: 'entry' },
   // Owner, 2026-11-28 (staff payments): the month and how many, never an
@@ -160,6 +182,8 @@ const catalog: Record<string, PushPresentation> = {
   },
   // Follow-up 338b: she asked for this one, and its text names nobody.
   presale_started: { sound: true, lockScreen: 'entry' },
+  // Booking ADR-0022: an Administrator said that booking is open.
+  booking_opened: { sound: true, lockScreen: 'entry' },
   // REL-012: names only the type and the app, never the text or the sender.
   feedback_received: { sound: false, lockScreen: 'entry' },
 };

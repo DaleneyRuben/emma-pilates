@@ -3,12 +3,16 @@ import { presentNotification } from './notification-catalog';
 const audible = [
   'waitlist_promoted',
   'session_cancelled',
+  // «Cerrar días» (owner, 2026-12-23).
+  'studio_closed',
   'session_rescheduled_by_studio',
   'session_assigned',
   'evaluation_reminder_day',
   'evaluation_reminder_hour',
   'class_reminder_day',
   'class_reminder_hour',
+  // Owner, 2026-12-23: «Te falta un paso», before her purchase expires.
+  'purchase_unfinished',
   'evaluation_cancelled_by_studio',
   'payment_submitted',
   'payment_rejected',
@@ -21,12 +25,17 @@ const audible = [
   'attendance_reminder',
   // Follow-up 338b: the preventa push says its own approved text.
   'presale_started',
+  // Booking ADR-0022: she was told she would hear of it.
+  'booking_opened',
 ];
 const silent = [
   'evaluation_booked',
   'evaluation_cancelled',
   'payment_confirmed',
   'subscription_expiring',
+  'classes_ran_out',
+  // Idea 9 (owner, 2026-12-23): «Guarda tu 15 % de descuento».
+  'founder_discount_ending',
   // Owner, 2026-11-28: the payout QR's only notice now.
   'payout_qr_problem',
   // Owner, 2026-11-28 (staff payments): quiet, as the other money notices.
@@ -43,6 +52,8 @@ const privateTypes = [
   'evaluation_reminder_hour',
   'class_reminder_day',
   'class_reminder_hour',
+  // Owner, 2026-12-23: «Te falta un paso», before her purchase expires.
+  'purchase_unfinished',
   'evaluation_cancelled_by_studio',
   'evaluation_booked',
   'evaluation_cancelled',
@@ -110,5 +121,26 @@ describe('notification catalog (ADR-0070)', () => {
         /\d|Bs|evaluaci/i,
       );
     }
+  });
+
+  it('reads the question about her first class on the lock screen, without a sound', () => {
+    expect(presentNotification('lifecycle_day_2')).toEqual({
+      sound: false,
+      lockScreen: 'entry',
+    });
+  });
+
+  it('reads the request for a review on the lock screen, without a sound', () => {
+    expect(presentNotification('google_review')).toEqual({
+      sound: false,
+      lockScreen: 'entry',
+    });
+  });
+
+  it('reads the class won by an invitation on the lock screen, without a sound', () => {
+    expect(presentNotification('guest_pass_reward')).toEqual({
+      sound: false,
+      lockScreen: 'entry',
+    });
   });
 });

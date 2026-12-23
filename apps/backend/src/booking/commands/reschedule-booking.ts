@@ -40,8 +40,10 @@ type RescheduleBookingDependencies = {
     onDate: Date;
   }): Promise<{ endsOn: Date } | null>;
   findHeldSubscription?: FindHeldSubscription;
+  // Only the Subscription that holds the Booking: a next Plan already bought
+  // starts later by definition, and must not refuse the move.
   findNotYetStartedSubscription?(input: {
-    clientId: string;
+    subscriptionId: string;
     onDate: Date;
   }): Promise<{ startsOn: Date } | null>;
   hasOverlappingBooking(input: {
@@ -152,7 +154,7 @@ export const rescheduleBooking = async (
 
   const pending = dependencies.findNotYetStartedSubscription
     ? await dependencies.findNotYetStartedSubscription({
-        clientId: booking.clientId,
+        subscriptionId: booking.subscriptionId,
         onDate: target.startsAt,
       })
     : null;

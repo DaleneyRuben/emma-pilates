@@ -9,9 +9,9 @@ import {
 import {
   BandScrollView,
   boliviaCivilDate,
+  bookingClosedUntil,
   NoticeRow,
-  OutlinedButton,
-  PrimaryButton,
+  planToStart,
   QueryFailure,
   Screen,
   ScreenHeader,
@@ -25,20 +25,24 @@ import { useNavigation } from "@react-navigation/native";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
 import { approvedFreeze, isFrozen } from "../booking/frozen-day";
 import { useClientFetcher } from "../client-fetcher";
+import { useOpenPurchase } from "../payments/open-purchase";
 import { usePaymentStanding } from "../payments/payment-standing";
 import { freezeToAnnounce, HomeFreezeNotice } from "./home-freeze-notice";
+import { HomeBookButton } from "./home-book-button";
 import { HomeHeader } from "./home-header";
+import { HomeOpenPurchase } from "./home-open-purchase";
 import { HomeLoading } from "./home-loading";
 import { evaluationShortcut, referralShortcut } from "./home-format";
 import { GuestPassCard, InactiveInviteNotice, PurchasePlanCard } from "./home-plan-card";
 import { PlanRow } from "./home-plan-row";
+import { bookingOpensForPlan, PlanToStartCard } from "./plan-to-start-card";
 import {
-  LockedShortcutRow,
   ShortcutRow,
   ShortcutRows,
   ShortcutSection,
   ShortcutTile,
   ShortcutTiles,
+  WithoutPlanShortcuts,
 } from "./home-shortcuts";
 import { HomeUpcomingList } from "./home-upcoming-list";
 import { NextClassCard, nextBookedClass } from "./next-class-card";
@@ -54,6 +58,8 @@ import { useHomeRefresh } from "./use-home-refresh";
 type HomeNavigation = {
   navigate: {
     (screen: "Booking", params: BookingListParams): void;
+    (screen: "Payment", params: { purchaseIntentId: string }): void;
+    (screen: "Plans", params: { purchaseClosed: true }): void;
     (
       screen:
         | "Bookings"
@@ -82,6 +88,7 @@ export function HomeScreen() {
   const bookings = useListUpcomingBookings(queryOptions);
   const studioRules = useStudioRules(fetcher);
   const { pending: paymentPending, standing } = usePaymentStanding(fetcher);
+  const openPurchase = useOpenPurchase(fetcher);
   const wide = useWideScreen();
   const { width: windowWidth } = useWindowDimensions();
   const { loadedProfile, loadedSubscription, offlineNotice, refetchHome, refreshControl } =
@@ -89,7 +96,8 @@ export function HomeScreen() {
 
   // Follow-up 246: the hero waits for the Payment too, so a Client whose
   // receipt is in review never sees «Comprar un plan» flash first.
-  if (profile.isPending || subscription.isPending || paymentPending) {
+  const purchasePending = paymentPending || openPurchase.query.isLoading;
+  if (profile.isPending || subscription.isPending || purchasePending) {
     return (
       // Owner decision 9 (C02i): the title and the shape of Inicio.
       <Screen>
@@ -118,20 +126,33 @@ export function HomeScreen() {
     view.subscription !== null &&
     view.subscription !== undefined;
 
+  // Booking ADR-0020: a purchase without its receipt leads Inicio. After a
+  // rejection its own card stays: it sends another receipt for the same Plan.
+  const pause = hasActivePlan ? view.pause : undefined;
+  const purchase = standing.kind === "none" && pause === undefined ? openPurchase.purchase : null;
+  const nothingBought = standing.kind === "none" && purchase === null;
   // Follow-up 338b: before any Plan is visible there is nothing to buy or book.
   const planOnTheWay =
-    studioRules?.plansFromPriceCentavos === null && !hasActivePlan && standing.kind === "none";
+    studioRules?.plansFromPriceCentavos === null && !hasActivePlan && nothingBought;
   // C02f: a Guest Pass is not a paid Plan; its card is the screen's offer.
   const guestPass = hasActivePlan && view.subscription?.guestPass !== undefined;
   // Follow-up 331 (C2, C5): an observed payment holds the Plan, so Inicio
   // offers no booking and no plan row, as without a Plan.
-  const pause = hasActivePlan ? view.pause : undefined;
   const bookable = hasActivePlan && pause === undefined;
   const nextClass =
     hasActivePlan && bookings.data?.status === 200
       ? nextBookedClass(bookings.data.data)
       : undefined;
   const today = boliviaCivilDate(new Date());
+  const ranOut = view.classesRanOut === true && nothingBought && nextClass === undefined;
+  // Owner, 2026-12-23 (idea 1): her Plan starts later; until a class is booked
+  // its day leads Inicio, where the next class would.
+  const ahead = pause === undefined ? planToStart(view) : null;
+  // Owner, 2026-12-23 (boards AP): before the studio opens booking, Inicio
+  // offers none, and says she will be told.
+  const closed = bookingClosedUntil(studioRules) !== null;
+  const aheadOpensOn = ahead === null ? null : bookingOpensForPlan(ahead.startsOn, studioRules);
+  const aheadLeads = ahead !== null && nextClass === undefined;
   const freezeNotice = hasActivePlan ? freezeToAnnounce(approvedFreeze(view, today), today) : null;
   const evaluationTile = {
     hint: evaluationShortcut(upcomingEvaluations),
@@ -149,8 +170,17 @@ export function HomeScreen() {
 
   const promotionCount = promotions.data?.status === 200 ? promotions.data.data.length : 0;
   const promotionsShown = promotions.isPending || promotionCount > 0;
-  const nextClassBlock =
-    nextClass === undefined ? null : (
+  const leadBlock =
+    ahead !== null && aheadLeads ? (
+      <PlanToStartCard
+        first={view.previousPlan === undefined}
+        onBook={() => navigation.navigate("Booking", bookingList())}
+        onDetail={() => navigation.navigate("Subscription")}
+        open={aheadOpensOn !== null && aheadOpensOn <= today}
+        opensOn={aheadOpensOn}
+        plan={ahead}
+      />
+    ) : nextClass === undefined ? null : (
       // C7 A (owner 2026-11-19): the next class leads Inicio.
       <View style={styles.underPromotion}>
         <NextClassCard
@@ -162,7 +192,7 @@ export function HomeScreen() {
           // screen's one hero.
           quiet={
             pause !== undefined ||
-            standing.kind !== "none" ||
+            !nothingBought ||
             freezeNotice !== null ||
             view.subscription?.guestPass !== undefined
           }
@@ -177,29 +207,20 @@ export function HomeScreen() {
     />
   );
   const bookBlock =
-    bookable && view.subscription?.guestPass === undefined ? (
-      // FIX-082 (Inicio option A): the one solid action, under the promotion;
-      // a Guest Pass card carries its own. A rejected receipt's block holds
-      // the solid action, so booking turns secondary there (C8 C).
-      <View style={styles.underPromotion} testID="home-book-frame">
-        {standing.kind === "rejected" ? (
-          <OutlinedButton
-            label="Reservar una clase"
-            onPress={() => navigation.navigate("Booking", bookingList())}
-            testID="home-book"
-          />
-        ) : (
-          <PrimaryButton
-            label={nextClass === undefined ? "Reservar una clase" : "Reservar otra clase"}
-            onPress={() => navigation.navigate("Booking", bookingList())}
-            testID="home-book"
-          />
-        )}
-      </View>
+    bookable && !closed && !aheadLeads && view.subscription?.guestPass === undefined ? (
+      <HomeBookButton
+        another={nextClass !== undefined}
+        onBook={() => navigation.navigate("Booking", bookingList())}
+        onRenew={() => navigation.navigate("Plans")}
+        ranOut={ranOut}
+        // A rejected receipt's block holds the solid action (C8 C).
+        secondary={standing.kind === "rejected"}
+      />
     ) : null;
   const planBlock =
     hasActivePlan && view.subscription?.guestPass !== undefined ? (
       <GuestPassCard
+        closed={closed}
         onBook={() => navigation.navigate("Booking", bookingList())}
         onDetail={() => navigation.navigate("Subscription")}
         onPurchase={() => navigation.navigate("Plans")}
@@ -208,14 +229,17 @@ export function HomeScreen() {
     ) : hasActivePlan ? (
       pause === undefined ? (
         <PlanRow
+          closed={closed}
           frozen={isFrozen(today, approvedFreeze(view, today))}
           onPress={() => navigation.navigate("Subscription")}
+          ranOut={ranOut}
+          startsLater={ahead !== null}
           subscription={view.subscription!}
         />
       ) : null
     ) : planOnTheWay ? (
       <PresaleHomeCard onSeeWhatsComing={() => navigation.navigate("Plans")} />
-    ) : standing.kind === "none" ? (
+    ) : nothingBought ? (
       <>
         {view?.inactiveInvite === undefined ? null : (
           <InactiveInviteNotice hostFirstName={view.inactiveInvite.hostFirstName} />
@@ -242,43 +266,39 @@ export function HomeScreen() {
     />
   ) : (
     <ShortcutSection>
-      {bookable ? (
-        <ShortcutTiles stacked={iPadPairs}>
-          <ShortcutTile {...evaluationTile} stacked={iPadPairs} />
-          <ShortcutTile {...referralTile} stacked={iPadPairs} />
-        </ShortcutTiles>
-      ) : (
+      {aheadLeads ? (
         <ShortcutRows>
-          {/* Follow-up 294 §2 (C02b): she may browse without a Plan; a
-                payment in review or rejected keeps its lock (C02c, C02d).
-                Round 2: only C02c's lock keeps its note. */}
-          {pause !== undefined ? (
-            <LockedShortcutRow label="Reservar una clase" />
-          ) : standing.kind === "none" ? (
-            <ShortcutRow
-              icon="calendar"
-              label="Reservar una clase"
-              onPress={() => navigation.navigate("Booking", bookingList())}
-            />
-          ) : (
-            <LockedShortcutRow
-              label="Reservar una clase"
-              note={standing.kind === "in_review" ? "Tu pago está en revisión" : undefined}
-            />
-          )}
-          {/* Walkthrough n.º 22: only a paid plan can give a free class.
-              Round 2 (C02b, 02Tb): no «Agenda tu cita» without a Plan. */}
           <ShortcutRow
             {...evaluationTile}
-            note={
+            note={nextEvaluation === undefined ? undefined : evaluationTile.hint}
+          />
+        </ShortcutRows>
+      ) : bookable ? (
+        <ShortcutTiles stacked={iPadPairs}>
+          <ShortcutTile {...evaluationTile} stacked={iPadPairs} />
+          {/* Boards I1-inicio: no invitation here until her Plan starts. */}
+          {ahead === null ? <ShortcutTile {...referralTile} stacked={iPadPairs} /> : null}
+        </ShortcutTiles>
+      ) : (
+        <WithoutPlanShortcuts
+          closed={closed}
+          evaluation={{
+            ...evaluationTile,
+            note:
               nextEvaluation !== undefined
                 ? evaluationTile.hint
                 : pause === undefined && standing.kind === "none"
                   ? undefined
-                  : "Agenda tu cita"
-            }
-          />
-        </ShortcutRows>
+                  : "Agenda tu cita",
+          }}
+          locked={pause !== undefined || !nothingBought}
+          lockedNote={
+            pause === undefined && standing.kind === "in_review"
+              ? "Tu pago está en revisión"
+              : undefined
+          }
+          onBook={() => navigation.navigate("Booking", bookingList())}
+        />
       )}
     </ShortcutSection>
   );
@@ -312,6 +332,7 @@ export function HomeScreen() {
           ) : null}
           <HomeFullWidth.Provider value={iPadPairs}>
             <HomeStandingNotice
+              closed={closed}
               hasActivePlan={hasActivePlan}
               onOpenPayment={() => navigation.navigate("PaymentStatus")}
               onOpenSubscription={() => navigation.navigate("Subscription")}
@@ -320,6 +341,17 @@ export function HomeScreen() {
               planName={view.subscription?.planName ?? ""}
               standing={standing}
             />
+            {purchase === null ? null : (
+              <HomeOpenPurchase
+                hasActivePlan={hasActivePlan}
+                onChoosePlan={() => navigation.navigate("Plans", { purchaseClosed: true })}
+                onOpenPayment={() =>
+                  navigation.navigate("Payment", { purchaseIntentId: purchase.id })
+                }
+                onOpenStatus={() => navigation.navigate("PaymentStatus")}
+                purchase={purchase}
+              />
+            )}
             {freezeNotice === null ? null : (
               <HomeFreezeNotice
                 freeze={freezeNotice}
@@ -329,7 +361,7 @@ export function HomeScreen() {
           </HomeFullWidth.Provider>
           {narrowPair ? (
             <>
-              <TabletColumns left={nextClassBlock} right={planBlock} testID="home-pair" />
+              <TabletColumns left={leadBlock} right={planBlock} testID="home-pair" />
               {bookBlock}
               {promotionsBlock}
               <HomeUpcomingList
@@ -342,7 +374,7 @@ export function HomeScreen() {
             <>
               <TabletColumns
                 gap={spacing.xl}
-                left={nextClassBlock}
+                left={leadBlock}
                 ratio={iPadRatio}
                 right={
                   <>
@@ -369,7 +401,7 @@ export function HomeScreen() {
           ) : guestPass ? (
             // C02f: the guest card comes before any promotion.
             <>
-              {nextClassBlock}
+              {leadBlock}
               {planBlock}
               {promotionsBlock}
             </>
@@ -377,10 +409,10 @@ export function HomeScreen() {
             // Redesign C02, C02p: the next class, the one solid button, the
             // promotions strip, then the plan.
             <>
-              {nextClassBlock}
+              {leadBlock}
               {bookBlock}
               {promotionsBlock}
-              {planBlock}
+              {aheadLeads ? null : planBlock}
             </>
           )}
           {pairedOnTablet || guestPass ? null : shortcutsBlock}

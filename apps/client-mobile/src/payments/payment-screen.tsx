@@ -1,14 +1,17 @@
 import {
+  formatDeadline,
   getGetCurrentPaymentQueryKey,
   getGetCurrentPurchaseIntentQueryKey,
+  type PurchaseIntentDto,
   submitPurchaseIntentTransfer,
-  useGetCurrentPurchaseIntent,
+  useGetCurrentPayment,
 } from "@pilates/api-contracts";
 import {
   boliviaCivilDate,
   colors,
   FormScrollView,
   NoticeRow,
+  OutlinedButton,
   PrimaryButton,
   QueryFailure,
   Screen,
@@ -18,18 +21,25 @@ import {
   surfaces,
   TabletColumn,
   TabletColumns,
+  useIsOnline,
   usePushNotifications,
   type InvoiceData,
 } from "@pilates/mobile-core";
-import { useNavigation } from "@react-navigation/native";
+import { useFocusEffect, useIsFocused, useNavigation } from "@react-navigation/native";
 import { useQueryClient } from "@tanstack/react-query";
 import { randomUUID } from "expo-crypto";
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
 
+import { problemCode } from "../booking/booking-rejection-copy";
 import { useBackLabel } from "../ui/back-label";
 import { useClientFetcher } from "../client-fetcher";
 import { formatCivilDate } from "../home/home-format";
+import { ChangePlanSheet, useChangePlan } from "./change-plan";
+import { useKeptReceipt } from "./kept-receipt";
+import { useOpenPurchase } from "./open-purchase";
+import { paymentStandingOf } from "./payment-standing";
+import { PurchaseEnded } from "./purchase-ended";
 import { uploadReceipt } from "./receipt-upload";
 import { InvoiceDataSheet } from "./invoice-data-sheet";
 import { InvoiceRow } from "./invoice-row";
@@ -46,7 +56,12 @@ export type PaymentParams = { purchaseIntentId?: string; invoice?: InvoiceData |
 
 type PaymentNavigation = {
   goBack: () => void;
-  navigate: (screen: "PaymentStatus") => void;
+  navigate: {
+    (screen: "PaymentStatus"): void;
+    (screen: "ProfileTab", params: { screen: "Studio"; initial: false }): void;
+  };
+  popTo: (screen: "Plans", params?: { purchaseClosed: true }) => void;
+  replace: (screen: "PaymentStatus") => void;
 };
 
 // C11n (walkthrough n.º 9): the result needs the permission; the booking
@@ -62,10 +77,10 @@ export function PaymentScreen({ route }: { route?: { params?: PaymentParams } } 
   const fetcher = useClientFetcher();
   const { offerPermission: offerPushPermission } = usePushNotifications();
   const queryClient = useQueryClient();
-  const intent = useGetCurrentPurchaseIntent({
-    fetcher,
-    query: { refetchOnMount: "always" },
-  });
+  const { over, purchase, query: intent } = useOpenPurchase(fetcher);
+  const payment = useGetCurrentPayment({ fetcher, query: { refetchOnMount: "always" } });
+  const online = useIsOnline();
+  const focused = useIsFocused();
   // Follow-up 294 §3: her saved data and setting, or the rejected payment's
   // choice when she sends another receipt.
   const invoice = usePaymentInvoice(route?.params?.invoice);
@@ -73,13 +88,47 @@ export function PaymentScreen({ route }: { route?: { params?: PaymentParams } } 
   const [viewing, setViewing] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const intentId = intent.data?.status === 200 ? intent.data.data.id : "";
+  // Sent or closed by her, the purchase is over and the API no longer finds
+  // it: the screen keeps drawing it until the next one covers it.
+  const [finished, setFinished] = useState<{
+    photo: string | null;
+    purchase: PurchaseIntentDto;
+  } | null>(null);
+  const current = finished?.purchase ?? purchase;
+  const intentId = current?.id ?? "";
+  const kept = useKeptReceipt(current?.id);
   // Walkthrough n.º 7 (C10u): the picked photo and how far its upload got.
   const { attach, receipt, remove, rowState, uploading } = useReceiptAttachment({
     onError: setError,
     onStart: () => setError(null),
-    upload: (picked, onProgress) => uploadReceipt(picked, intentId, fetcher, undefined, onProgress),
+    upload: async (picked, onProgress) => {
+      const keep = kept.start();
+      const attached = await uploadReceipt(picked, intentId, fetcher, undefined, onProgress);
+      await keep(picked.uri);
+      return attached;
+    },
   });
+  // The photo she chose before leaving this screen, or closing the app.
+  const photo = finished === null ? (receipt?.localUri ?? kept.uri) : finished.photo;
+  const receiptRow =
+    rowState.status === "empty" && photo !== null
+      ? ({ localUri: photo, status: "ready" } as const)
+      : rowState;
+  const change = useChangePlan();
+  // Back on it after the result: there is nothing left to send here.
+  useFocusEffect(useCallback(() => setFinished(null), []));
+  const lastPayment = payment.data?.status === 200 ? payment.data.data : undefined;
+  const standing = paymentStandingOf(lastPayment);
+  const purchaseId = route?.params?.purchaseIntentId;
+  // Its receipt was already sent, from here or from an old notice.
+  const alreadySent =
+    current === null &&
+    over &&
+    (standing.kind === "in_review" ||
+      (purchaseId !== undefined && lastPayment?.purchaseIntentId === purchaseId));
+  useEffect(() => {
+    if (alreadySent && focused) navigation.replace("PaymentStatus");
+  }, [alreadySent, focused, navigation]);
   const shownError =
     error ?? (invoice.saveFailed ? "No pudimos guardar tus datos. Inténtalo de nuevo." : null);
 
@@ -95,7 +144,7 @@ export function PaymentScreen({ route }: { route?: { params?: PaymentParams } } 
     </>
   );
 
-  if (intent.isPending) {
+  if (current === null && (intent.isPending || alreadySent || (over && payment.isLoading))) {
     return (
       <Screen style={styles.screen}>
         {header}
@@ -103,7 +152,18 @@ export function PaymentScreen({ route }: { route?: { params?: PaymentParams } } 
       </Screen>
     );
   }
-  if (intent.isError || intent.data.status !== 200) {
+  if (current === null && over) {
+    return (
+      <Screen style={styles.screen}>
+        {header}
+        <PurchaseEnded
+          onChoose={() => navigation.popTo("Plans")}
+          onStudio={() => navigation.navigate("ProfileTab", { screen: "Studio", initial: false })}
+        />
+      </Screen>
+    );
+  }
+  if (current === null) {
     return (
       <Screen style={styles.screen}>
         {header}
@@ -115,8 +175,6 @@ export function PaymentScreen({ route }: { route?: { params?: PaymentParams } } 
     );
   }
 
-  const current = intent.data.data;
-
   const submit = async () => {
     setError(null);
     setSubmitting(true);
@@ -127,13 +185,22 @@ export function PaymentScreen({ route }: { route?: { params?: PaymentParams } } 
         { headers: { "idempotency-key": randomUUID() } },
         fetcher,
       );
-      if (response.status !== 201) throw new Error("submit_failed");
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: getGetCurrentPaymentQueryKey() }),
-        queryClient.invalidateQueries({ queryKey: getGetCurrentPurchaseIntentQueryKey() }),
-      ]);
+      if (response.status !== 201) {
+        const code = problemCode(response.data);
+        if (code === "purchase_intent_expired" || code === "purchase_intent_not_open") {
+          // Over meanwhile: what the API finds now says what to do.
+          await queryClient.invalidateQueries({ queryKey: getGetCurrentPaymentQueryKey() });
+          await queryClient.invalidateQueries({ queryKey: getGetCurrentPurchaseIntentQueryKey() });
+          return;
+        }
+        throw new Error("submit_failed");
+      }
+      setFinished({ photo, purchase: current });
+      void kept.forget();
+      await queryClient.invalidateQueries({ queryKey: getGetCurrentPaymentQueryKey() });
       navigation.navigate("PaymentStatus");
       offerPushPermission(paymentPermissionCopy);
+      void queryClient.invalidateQueries({ queryKey: getGetCurrentPurchaseIntentQueryKey() });
     } catch {
       setError("No pudimos enviar el comprobante. Inténtalo de nuevo.");
     } finally {
@@ -154,6 +221,7 @@ export function PaymentScreen({ route }: { route?: { params?: PaymentParams } } 
       <FormScrollView contentContainerStyle={styles.content}>
         <TransferAmountHero
           amountCentavos={current.amountDueCentavos}
+          deadline={`Envíalo hasta ${formatDeadline(current.expiresAt)}`}
           line={`Plan ${current.planName}${startsLine}`}
         />
         {/* 10T: the QR beside the receipt and the invoice. */}
@@ -169,10 +237,14 @@ export function PaymentScreen({ route }: { route?: { params?: PaymentParams } } 
               <SectionTitle>2 · Sube tu comprobante</SectionTitle>
               <View style={styles.group}>
                 <ReceiptRow
+                  note="Falta enviarlo"
                   onAttach={() => void attach()}
                   onOpen={() => setViewing(true)}
-                  onRemove={remove}
-                  receipt={rowState}
+                  onRemove={() => {
+                    remove();
+                    void kept.forget();
+                  }}
+                  receipt={receiptRow}
                 />
                 <View style={styles.hairline} />
                 <InvoiceRow
@@ -199,11 +271,20 @@ export function PaymentScreen({ route }: { route?: { params?: PaymentParams } } 
           <TabletColumn gap={spacing.smd} width={480}>
             <PrimaryButton
               busy={submitting}
-              disabled={receipt === null || uploading || invoice.loading}
+              disabled={photo === null || uploading || invoice.loading}
               label="Enviar comprobante"
               onPress={() => void submit()}
               testID="payment-submit"
             />
+            {/* After a rejection she only sends another receipt for the same Plan. */}
+            {online && standing.kind !== "rejected" ? (
+              <OutlinedButton
+                disabled={submitting || uploading}
+                label="Elegir otro plan"
+                onPress={() => change.ask(current)}
+                testID="payment-change-plan"
+              />
+            ) : null}
           </TabletColumn>
         </View>
       </FormScrollView>
@@ -227,8 +308,25 @@ export function PaymentScreen({ route }: { route?: { params?: PaymentParams } } 
       <ReceiptFullScreen
         onChange={() => void attach()}
         onClose={() => setViewing(false)}
-        uri={receipt?.localUri ?? null}
+        uri={photo}
         visible={viewing}
+      />
+      <ChangePlanSheet
+        change={change}
+        busy={invoice.loading}
+        hasPhoto={photo !== null}
+        onClosed={() => {
+          setFinished({ photo, purchase: current });
+          navigation.popTo("Plans", { purchaseClosed: true });
+        }}
+        onSend={() => {
+          change.dismiss();
+          void submit();
+        }}
+        onStatus={() => {
+          change.dismiss();
+          navigation.replace("PaymentStatus");
+        }}
       />
     </Screen>
   );

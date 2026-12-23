@@ -18,6 +18,12 @@ export interface BranchInputDto {
    */
   mapsUrl?: string | null;
   /**
+   * https link on a Google address; omit to keep, empty or null clears.
+   * @maxLength 500
+   * @nullable
+   */
+  reviewUrl?: string | null;
+  /**
    * Replaces the list in this order; omit to keep it.
    * @maxItems 5
    */

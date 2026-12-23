@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { PRISMA_CLIENT } from '../database/database.module';
 import { PrismaClient } from '../generated/prisma/client';
 import { SystemIdentityModule } from '../system-identity/system-identity.module';
+import { boliviaDate } from '../time/bolivia-time';
 import {
   backOfficeControllers,
   backOfficeOperations,
@@ -13,8 +14,10 @@ import { createPrismaEquipmentStocks } from './equipment/prisma-equipment-stocks
 import { createPrismaEquipmentTypes } from './equipment/prisma-equipment-types';
 import { createPrismaSessionEquipment } from './equipment/prisma-session-equipment';
 import { createPrismaExpenses } from './expenses/prisma-expenses';
+import { createPrismaExpenseMonth } from './expenses/prisma-expense-month';
 import { createPrismaVoidExpense } from './expenses/prisma-void-expense';
 import { createPrismaFinance } from './finance/prisma-finance';
+import { readMonthCosts } from './finance/month-cost-facts';
 import { monthFacts } from './finance/month-facts';
 import { coordinatorMonthFacts } from './payroll/coordinator-pay-facts';
 import { salariedMonthFacts } from './payroll/salaried-pay-facts';
@@ -70,10 +73,13 @@ import type { NotificationRecorder } from '../notifications/prisma-notification-
           expenses: {
             ...createPrismaExpenses(prisma, { now }),
             ...createPrismaVoidExpense(prisma, { now }),
+            ...createPrismaExpenseMonth(prisma, { now }),
           },
           report: createPrismaExpenseReport(prisma, { now }),
           finance: createPrismaFinance(prisma, {
             ofMonth: (from, until) => monthFacts(prisma, from, until),
+            costsOfMonth: (from, until) =>
+              readMonthCosts(prisma, { from, until }, boliviaDate(new Date())),
           }),
           equipment: createPrismaEquipment(prisma, {
             now,

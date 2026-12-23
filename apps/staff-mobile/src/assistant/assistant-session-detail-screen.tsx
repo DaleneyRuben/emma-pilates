@@ -34,7 +34,7 @@ import { CenteredCard } from "./assistant-layout";
 import { bookingRefusal } from "./booking-refusals";
 import { CapacitySummary } from "./capacity-summary";
 import { AssistantApiError, createAssistantApi } from "./assistant-api";
-import { canBookFor, classesLeftLabel } from "./bookable-classes";
+import { canBookFor, classesLeftLabel, planStartsAfter } from "./bookable-classes";
 import { ClientBanner } from "./client-banner";
 import { useClientBookedSessionIds } from "./client-booked-sessions";
 import { useShowClientBookings } from "./show-client-bookings";
@@ -117,6 +117,7 @@ export function AssistantSessionDetailScreen({
   const detail = session.data.data;
   const view = overview.data?.status === 200 ? overview.data.data.subscription : null;
   const hasAllowance = canBookFor(view);
+  const planStartsOn = planStartsAfter(view, detail.startsAt);
   const full = forcedFull || detail.availableSeats === 0;
   const booked = bookedSessionIds.has(detail.id);
 
@@ -141,7 +142,7 @@ export function AssistantSessionDetailScreen({
     if (error instanceof AssistantApiError && error.code === "booking_before_start_date") {
       const date = error.detail === null ? null : /: (\d{4}-\d{2}-\d{2})$/.exec(error.detail)?.[1];
       if (date !== undefined && date !== null) {
-        return `Podrás reservar a partir del ${formatListDate(date)}.`;
+        return `Su plan empieza el ${formatListDate(date)}.`;
       }
     }
     const code = error instanceof AssistantApiError ? error.code : null;
@@ -240,6 +241,11 @@ export function AssistantSessionDetailScreen({
               <Text style={styles.note} variant="secundario">
                 {alreadyBooked}
               </Text>
+            ) : planStartsOn !== null && !waitlisted ? (
+              <NoticeRow
+                icon="info"
+                message={`Su plan empieza el ${formatListDate(planStartsOn)}.`}
+              />
             ) : full ? (
               waitlisted ? (
                 <Text style={styles.note} variant="secundario">

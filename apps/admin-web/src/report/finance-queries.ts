@@ -1,7 +1,6 @@
 import {
   getGetMonthResultQueryKey,
   getMonthResult,
-  seedOpeningBudget,
   type MonthResultDto,
 } from "@pilates/api-contracts";
 import { queryOptions } from "@tanstack/react-query";
@@ -14,6 +13,3 @@ export const monthResultQueryOptions = (month: string) =>
       (await getMonthResult({ month }, { signal }, adminFetch))
         .data as MonthResultDto,
   });
-
-export const seedOpeningBudgetRequest = () =>
-  seedOpeningBudget(undefined, adminFetch).then((response) => response.data);

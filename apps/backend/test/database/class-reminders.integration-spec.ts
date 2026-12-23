@@ -1,11 +1,12 @@
 import { jest } from '@jest/globals';
 import { randomUUID } from 'node:crypto';
 import { PrismaClient } from '../../src/generated/prisma/client';
+import { createPrismaSessionStartChecks } from '../../src/booking/sessions/prisma-session-start-checks';
 import { PrismaBookingCommands } from '../../src/booking/commands/prisma-booking-commands';
 import { createPrismaAdapter } from '../../src/database/prisma-adapter';
 import { applyDevelopmentFixtures } from '../../src/development-fixtures/apply-development-fixtures';
 import { buildDevelopmentFixtures } from '../../src/development-fixtures/development-fixtures';
-import { createClassReminderJob } from '../../src/notifications/class-reminder-job';
+import { createClassReminderJob } from '../../src/booking/class-reminders/class-reminder-job';
 import { recordNotification } from '../../src/notifications/prisma-notification-store';
 import type { AuthenticatedPrincipal } from '../../src/system-identity/authentication/resolve-authenticated-principal';
 import { boliviaDate } from '../../src/time/bolivia-time';
@@ -31,7 +32,7 @@ const minute = 60 * 1_000;
 // Bookings take the database clock, so every Session starts well after it.
 const base = new Date(Math.ceil(Date.now() / hour) * hour + 30 * hour);
 // Noon in La Paz (16:00 UTC) on or after `from`: a class at a fixed hour, so
-// a reminder two hours before it never crosses midnight whenever CI runs.
+// a reminder three hours before it never crosses midnight whenever CI runs.
 const laPazNoonFrom = (from: Date): Date => {
   const noon = new Date(from);
   noon.setUTCHours(16, 0, 0, 0);
@@ -67,7 +68,8 @@ describe('class reminder worker', () => {
     };
   };
 
-  const createSession = (startsAt: Date) =>
+  // The minimum check is done unless the case is about it.
+  const createSession = (startsAt: Date, minimumChecked = true) =>
     prisma.session.create({
       data: {
         branchId: trainer.branchIds[0],
@@ -76,6 +78,9 @@ describe('class reminder worker', () => {
         startsAt,
         endsAt: new Date(startsAt.getTime() + 50 * minute),
         capacity: 10,
+        minimumBookingsCheckCompletedAt: minimumChecked
+          ? new Date(startsAt.getTime() - 3 * hour)
+          : null,
       },
     });
 
@@ -84,6 +89,7 @@ describe('class reminder worker', () => {
   const bookDirectly = async (
     principal: AuthenticatedPrincipal,
     startsAt: Date,
+    minimumChecked = true,
   ) => {
     if (principal.identity.kind !== 'client') throw new Error('not a Client');
     const { clientId } = principal.identity;
@@ -93,7 +99,7 @@ describe('class reminder worker', () => {
     });
     return prisma.booking.create({
       data: {
-        sessionId: (await createSession(startsAt)).id,
+        sessionId: (await createSession(startsAt, minimumChecked)).id,
         clientId,
         subscriptionId: subscription.id,
         createdByAccountId: principal.accountId,
@@ -131,7 +137,7 @@ describe('class reminder worker', () => {
 
   it('records the day reminder once when the worker restarts inside its window', async () => {
     const lucia = await principalOf('lucia@example.com');
-    const startsAt = new Date(base.getTime() + 26 * hour);
+    const startsAt = laPazNoonFrom(new Date(base.getTime() + 26 * hour));
     const session = await createSession(startsAt);
     const booking = await bookings.create({ sessionId: session.id }, lucia);
 
@@ -147,8 +153,9 @@ describe('class reminder worker', () => {
         category: 'REMINDER',
         type: 'class_reminder_day',
         businessEventKey: `class-reminder-day:${booking.id}`,
-        title: 'Recordatorio',
-        message: `Mañana tienes ${classType.name} a las ${boliviaClock(startsAt)}.`,
+        // It is the first class this Client ever booked.
+        title: `Mañana es tu primera clase: ${boliviaClock(startsAt)}`,
+        message: 'Trae medias antideslizantes y llega 5 a 10 minutos antes.',
         destinationType: 'booking',
         destinationId: booking.id,
       }),
@@ -170,7 +177,7 @@ describe('class reminder worker', () => {
     );
     await bookings.cancel({ bookingId: cancelled.id }, lucia);
 
-    clock = new Date(startsAt.getTime() - 2 * hour);
+    clock = new Date(startsAt.getTime() - 3 * hour);
     await expect(job().execute()).resolves.toEqual({ sent: 1 });
     await expect(job().execute()).resolves.toEqual({ sent: 0 });
 
@@ -184,7 +191,8 @@ describe('class reminder worker', () => {
     ).resolves.toEqual([
       expect.objectContaining({
         type: 'class_reminder_hour',
-        message: `Hoy tienes ${classType.name} a las ${boliviaClock(startsAt)}.`,
+        title: `Hoy: ${classType.name} a las 12:00`,
+        message: 'Puedes cancelar sin perder la clase hasta las 09:30.',
         destinationId: booked.id,
       }),
     ]);
@@ -198,7 +206,7 @@ describe('class reminder worker', () => {
     ).resolves.toEqual([]);
   });
 
-  it('sends the hour reminder as Hoy when the class is later the same Bolivia day', async () => {
+  it('says what cancelling costs when the worker comes back after the limit', async () => {
     const lucia = await principalOf('lucia@example.com');
     const startsAt = laPazNoonFrom(new Date(base.getTime() + 120 * hour));
     // Up to seven La Paz days ahead, past the Booking Window (FIX-026), so
@@ -212,13 +220,14 @@ describe('class reminder worker', () => {
         where: { businessEventKey: `class-reminder-hour:${booking.id}` },
       }),
     ).resolves.toMatchObject({
-      message: `Hoy tienes ${classType.name} a las ${boliviaClock(startsAt)}.`,
+      title: `Hoy: ${classType.name} a las 12:00`,
+      message: 'Si cancelas ahora, se descuenta la clase.',
     });
   });
 
   it('does not send a day reminder for a Booking made inside the day window', async () => {
     const lucia = await principalOf('lucia@example.com');
-    const startsAt = new Date(base.getTime() + 80 * hour);
+    const startsAt = laPazNoonFrom(new Date(base.getTime() + 80 * hour));
     const session = await createSession(startsAt);
     const booking = await bookings.create({ sessionId: session.id }, lucia);
     await prisma.booking.update({
@@ -226,7 +235,7 @@ describe('class reminder worker', () => {
       data: { createdAt: new Date(startsAt.getTime() - 20 * hour) },
     });
 
-    clock = new Date(startsAt.getTime() - 3 * hour);
+    clock = new Date(startsAt.getTime() - 4 * hour);
     await expect(job().execute()).resolves.toEqual({ sent: 0 });
     await expect(
       prisma.notification.findMany({
@@ -238,9 +247,84 @@ describe('class reminder worker', () => {
     ).resolves.toEqual([]);
   });
 
+  const checkMinimum = () =>
+    createPrismaSessionStartChecks(prisma, {
+      now: () => clock,
+      recordNotification,
+    }).checkMinimumBookings();
+  // Settings are append-only: a change is a new version.
+  const setMinimum = async (minimumBookings: number) => {
+    const { id, createdAt, ...values } =
+      await prisma.studioSettingsVersion.findFirstOrThrow({
+        orderBy: { version: 'desc' },
+      });
+    void id;
+    void createdAt;
+    const author = await prisma.account.findFirstOrThrow({
+      where: { email: 'paola.mendoza@example.com', deletedAt: null },
+      select: { id: true },
+    });
+    await prisma.studioSettingsVersion.create({
+      data: {
+        ...values,
+        minimumBookings,
+        version: values.version + 1,
+        createdByAccountId: author.id,
+      },
+    });
+  };
+  const noticesOf = (bookingId: string, sessionId: string) =>
+    prisma.notification.findMany({
+      where: {
+        OR: [
+          { businessEventKey: { contains: bookingId } },
+          { businessEventKey: { contains: sessionId } },
+        ],
+      },
+      select: { type: true },
+    });
+
+  it('waits for the minimum check, then sends the second reminder once', async () => {
+    const lucia = await principalOf('lucia@example.com');
+    const startsAt = laPazNoonFrom(new Date(base.getTime() + 240 * hour));
+    const booking = await bookDirectly(lucia, startsAt, false);
+    await setMinimum(1);
+
+    clock = new Date(startsAt.getTime() - 3 * hour);
+    await expect(job().execute()).resolves.toEqual({ sent: 0 });
+    await checkMinimum();
+    await expect(job().execute()).resolves.toEqual({ sent: 1 });
+    await expect(job().execute()).resolves.toEqual({ sent: 0 });
+
+    await expect(noticesOf(booking.id, booking.sessionId)).resolves.toEqual([
+      { type: 'class_reminder_hour' },
+    ]);
+  });
+
+  it('never reminds her of a class the minimum check cancels', async () => {
+    const lucia = await principalOf('lucia@example.com');
+    const startsAt = laPazNoonFrom(new Date(base.getTime() + 290 * hour));
+    const booking = await bookDirectly(lucia, startsAt, false);
+    await setMinimum(2);
+
+    clock = new Date(startsAt.getTime() - 3 * hour);
+    await expect(job().execute()).resolves.toEqual({ sent: 0 });
+    await checkMinimum();
+    await expect(job().execute()).resolves.toEqual({ sent: 0 });
+
+    await expect(
+      prisma.session.findUniqueOrThrow({ where: { id: booking.sessionId } }),
+    ).resolves.toMatchObject({ state: 'CANCELLED' });
+    const types = (await noticesOf(booking.id, booking.sessionId)).map(
+      ({ type }) => type,
+    );
+    // Hers and the trainer's.
+    expect(types).toEqual(['session_cancelled', 'session_cancelled']);
+  });
+
   it('opens no transaction once the due reminder was sent', async () => {
     const lucia = await principalOf('lucia@example.com');
-    const startsAt = new Date(base.getTime() + 200 * hour);
+    const startsAt = laPazNoonFrom(new Date(base.getTime() + 200 * hour));
     await bookDirectly(lucia, startsAt);
     clock = new Date(startsAt.getTime() - 20 * hour);
     await expect(job().execute()).resolves.toEqual({ sent: 1 });
@@ -257,7 +341,7 @@ describe('class reminder worker', () => {
 
   it('sends the other reminders when one cannot be recorded, then reports it', async () => {
     const lucia = await principalOf('lucia@example.com');
-    const first = new Date(base.getTime() + 150 * hour);
+    const first = laPazNoonFrom(new Date(base.getTime() + 150 * hour));
     const broken = await bookDirectly(lucia, first);
     const fine = await bookDirectly(lucia, new Date(first.getTime() + hour));
     clock = new Date(first.getTime() - hour);

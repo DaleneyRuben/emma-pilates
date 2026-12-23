@@ -11,6 +11,7 @@ import { staffProfileQueryOptions } from "../session/staff-profile-query";
 import { useBranchSelection } from "../shell/branch/use-branch-selection";
 import { cn } from "../lib/cn";
 import { weekSessionsQueryOptions } from "../schedule/schedule-queries";
+import { BreakEvenCard } from "./home-break-even";
 import { ClientsCard, MoneyCard } from "./home-cards";
 import { TodayClasses } from "./home-classes";
 import { homeGreeting } from "./home-greeting";
@@ -23,7 +24,7 @@ import { usePendingCounts } from "./use-pending-counts";
 
 // P01 (Administrator), P01b (Coordinator), P01c (nothing pending), P01d (the
 // phone), as RW-inicio draws them: today on the rose card with the money or
-// the Clientas beside it, what waits as tiles, then the classes and the
+// the Clientas beside it, the Administrator's break-even, what waits as tiles, then the classes and the
 // month's recommendations.
 export function HomePage() {
   const { data: profile } = useQuery(staffProfileQueryOptions());
@@ -90,6 +91,7 @@ export function HomePage() {
               {summary}
             </div>
           )}
+          {seesMoney ? <BreakEvenCard month={month} /> : null}
           <PendingTiles rows={rows} />
           <div
             className={cn(

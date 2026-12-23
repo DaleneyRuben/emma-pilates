@@ -13,15 +13,18 @@ export const subscriptionEndsWithinReminderWindow = (
   return endsOn >= today && endsOn <= latest;
 };
 
-// A plan with a health pause has a new end, so it is reminded again, once
-// for each end (booking ADR-0017).
+export const expiryReminderPrefix = (subscriptionId: string): string =>
+  `subscription-expiring:${subscriptionId}`;
+
+// A plan that a health pause, a Freeze or a closure moved has a new end, so it
+// is reminded again, once for each end (booking ADR-0010, ADR-0017, ADR-0024).
 export const expiryReminderKey = (subscription: {
   id: string;
   movedEndsOn: Date | null;
 }): string =>
   subscription.movedEndsOn === null
-    ? `subscription-expiring:${subscription.id}`
-    : `subscription-expiring:${subscription.id}:${subscription.movedEndsOn.toISOString().slice(0, 10)}`;
+    ? expiryReminderPrefix(subscription.id)
+    : `${expiryReminderPrefix(subscription.id)}:${subscription.movedEndsOn.toISOString().slice(0, 10)}`;
 
 type RemindExpiringSubscriptionsDependencies = {
   today: Date;

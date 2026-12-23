@@ -176,7 +176,7 @@ describe('Prisma payment commands', () => {
     await expect(
       codeOf(
         commands().createPurchaseIntent(
-          { planId: plan.id, startsOn: '2026-10-06' },
+          { planId: plan.id, startsOn: '2026-11-05' },
           principal,
           randomUUID(),
         ),

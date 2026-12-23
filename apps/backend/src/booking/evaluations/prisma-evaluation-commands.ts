@@ -71,6 +71,8 @@ import {
   type BlockDefinition,
 } from './evaluation-rules';
 import { materializationHorizon } from '../materialization-horizon';
+import { isClosed } from '../studio-closures/closed-days';
+import { readBranchClosedDays } from '../studio-closures/read-closed-days';
 import { readCancellationWindowMinutes } from '../studio-settings/prisma-studio-settings';
 
 import {
@@ -508,9 +510,17 @@ export const createPrismaEvaluationCommands = (
       },
       select: { startsOn: true, endsOn: true },
     });
+    const closed = await readBranchClosedDays(
+      transaction,
+      block.branchId,
+      boliviaDate(now),
+    );
     const planned = allPlanned.filter((slot) => {
       const day = boliviaDate(slot.startsAt);
-      return !daysOff.some((off) => off.startsOn <= day && day <= off.endsOn);
+      return (
+        !isClosed(closed, day) &&
+        !daysOff.some((off) => off.startsOn <= day && day <= off.endsOn)
+      );
     });
     if (planned.length === 0) {
       return { created: 0, skipped: allPlanned.length };
@@ -1517,9 +1527,12 @@ export const createPrismaEvaluationCommands = (
     });
   };
 
-  const cancelEvaluationAsStaff = async (
+  /** Its work inside a transaction of the caller's («Cerrar días»). */
+  const cancelAsStaffWithin = async (
+    transaction: Transaction,
     evaluationId: string,
     principal: AuthenticatedPrincipal,
+    now: Date,
   ): Promise<void> => {
     // Staff usability 2.1 (owner, 2026-12-05): only the Administrator and
     // the Coordinator cancel an Evaluation; the Nutritionist never does. A
@@ -1531,88 +1544,94 @@ export const createPrismaEvaluationCommands = (
     ) {
       throw new BookingAccessDeniedError();
     }
-    const now = dependencies.now();
+    const found = await transaction.evaluation.findUnique({
+      where: { id: evaluationId },
+      select: {
+        id: true,
+        clientId: true,
+        evaluationSlotId: true,
+        slot: { select: { nutritionistStaffMemberId: true } },
+      },
+    });
+    if (found === null) {
+      throw rule('evaluation_not_found', 'Evaluation not found');
+    }
 
-    await transact(async (transaction) => {
-      const found = await transaction.evaluation.findUnique({
-        where: { id: evaluationId },
-        select: {
-          id: true,
-          clientId: true,
-          evaluationSlotId: true,
-          slot: { select: { nutritionistStaffMemberId: true } },
-        },
-      });
-      if (found === null) {
-        throw rule('evaluation_not_found', 'Evaluation not found');
-      }
-
-      const evaluation = await lockEvaluation(transaction, found);
-      if (evaluation.state === EvaluationState.CANCELLED) return;
-      if (
-        await releaseConfirmedPaidEvaluation(transaction, recordNotification, {
-          evaluationId: evaluation.id,
-          now,
-          principal,
-        })
-      ) {
-        return;
-      }
-      if (now >= evaluation.slot.startsAt) {
-        throw rule('evaluation_started', 'The Evaluation has already started');
-      }
-
-      await transaction.evaluation.update({
-        where: { id: evaluation.id },
-        data: {
-          state: EvaluationState.CANCELLED,
-          cancelledAt: now,
-          cancelledByAccountId: principal.accountId,
-          cancellationCause: EvaluationCancellationCause.STAFF_CANCELLED,
-        },
-      });
-      await releaseSlot(transaction, evaluation.evaluationSlotId, now);
-      await rejectPaymentOfCancelledEvaluation(transaction, {
+    const evaluation = await lockEvaluation(transaction, found);
+    if (evaluation.state === EvaluationState.CANCELLED) return;
+    if (
+      await releaseConfirmedPaidEvaluation(transaction, recordNotification, {
         evaluationId: evaluation.id,
         now,
-        actor: auditActorOf(principal),
-      });
-      if (evaluation.client.account !== null) {
-        await recordNotification(
-          transaction,
-          evaluationCancelledByStudioNotice({
-            accountId: evaluation.client.account.id,
-            evaluationId: evaluation.id,
-            startsAt: evaluation.slot.startsAt,
-            occurredAt: now,
-          }),
-        );
-      }
-      const actor = auditActorOf(principal);
-      await transaction.auditRecord.create({
-        data: {
-          actionCode: 'evaluation.cancelled_by_staff',
-          outcome: AuditOutcome.SUCCEEDED,
-          actorKind: AuditActorKind.ACCOUNT,
-          actorAccountId: actor.accountId,
-          actorRole: actor.role,
-          impersonationId: actor.impersonationId,
-          targetType: 'evaluation',
-          targetId: evaluation.id,
-          branchId: evaluation.slot.branchId,
-          correlationId: evaluation.id,
-          occurredAt: now,
-          metadata: {
-            cause: 'staff_cancelled',
-            insideClientWindow: !isEvaluationBookable(
-              evaluation.slot.startsAt,
-              now,
-              await readCancellationWindowMinutes(transaction),
-            ),
-          },
-        },
-      });
+        principal,
+      })
+    ) {
+      return;
+    }
+    if (now >= evaluation.slot.startsAt) {
+      throw rule('evaluation_started', 'The Evaluation has already started');
+    }
+
+    await transaction.evaluation.update({
+      where: { id: evaluation.id },
+      data: {
+        state: EvaluationState.CANCELLED,
+        cancelledAt: now,
+        cancelledByAccountId: principal.accountId,
+        cancellationCause: EvaluationCancellationCause.STAFF_CANCELLED,
+      },
     });
+    await releaseSlot(transaction, evaluation.evaluationSlotId, now);
+    await rejectPaymentOfCancelledEvaluation(transaction, {
+      evaluationId: evaluation.id,
+      now,
+      actor: auditActorOf(principal),
+    });
+    if (evaluation.client.account !== null) {
+      await recordNotification(
+        transaction,
+        evaluationCancelledByStudioNotice({
+          accountId: evaluation.client.account.id,
+          evaluationId: evaluation.id,
+          startsAt: evaluation.slot.startsAt,
+          occurredAt: now,
+        }),
+      );
+    }
+    const actor = auditActorOf(principal);
+    await transaction.auditRecord.create({
+      data: {
+        actionCode: 'evaluation.cancelled_by_staff',
+        outcome: AuditOutcome.SUCCEEDED,
+        actorKind: AuditActorKind.ACCOUNT,
+        actorAccountId: actor.accountId,
+        actorRole: actor.role,
+        impersonationId: actor.impersonationId,
+        targetType: 'evaluation',
+        targetId: evaluation.id,
+        branchId: evaluation.slot.branchId,
+        correlationId: evaluation.id,
+        occurredAt: now,
+        metadata: {
+          cause: 'staff_cancelled',
+          insideClientWindow: !isEvaluationBookable(
+            evaluation.slot.startsAt,
+            now,
+            await readCancellationWindowMinutes(transaction),
+          ),
+        },
+      },
+    });
+  };
+
+  const cancelEvaluationAsStaff = (
+    evaluationId: string,
+    principal: AuthenticatedPrincipal,
+  ): Promise<void> => {
+    const now = dependencies.now();
+    return transact((transaction) =>
+      cancelAsStaffWithin(transaction, evaluationId, principal, now),
+    );
   };
 
   const listNutritionistAgenda = (
@@ -1758,6 +1777,7 @@ export const createPrismaEvaluationCommands = (
     cancelClientEvaluation,
     rescheduleClientEvaluation,
     cancelEvaluationAsStaff,
+    cancelAsStaffWithin,
     listNutritionistAgenda,
     sendDueEvaluationReminders,
   };

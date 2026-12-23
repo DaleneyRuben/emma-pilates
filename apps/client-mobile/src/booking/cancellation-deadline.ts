@@ -17,6 +17,15 @@ export function cancelUntilLead(paidPlan: boolean): string {
 }
 
 /**
+ * Idea 18 (owner, 2026-12-23): what a cancel costs past that limit. True for
+ * every Subscription, Courtesy Access included: a late cancel never returns
+ * the class (ADR-0016), and there is no unlimited Plan.
+ */
+export function lateCancelCost(guest: boolean): string {
+  return guest ? "Si cancelas, pierdes tu clase de invitada" : "Si cancelas, se descuenta la clase";
+}
+
+/**
  * Kit C05's line on the next booking, worded as M12 (ADR-0016) says it:
  * «Cancela y vuelve a tu plan hasta lun 30 · 06:30», or «hasta mañana · 10:30»
  * as the card's eyebrow says it (audit CD-14, C05j).

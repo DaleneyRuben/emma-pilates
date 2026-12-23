@@ -7,11 +7,14 @@ import type {
   CashTodayDto,
   ContactAlertItemDto,
   DayOffDto,
+  FirstClassItemDto,
+  FirstClassListDto,
   LoggedClientContactDto,
   NotificationDto,
   PayStatementLineDto,
   SaleMistakeStateDto,
   TrainerRosterBookingDto,
+  UnfinishedPurchaseDto,
 } from "@pilates/api-contracts";
 
 /**
@@ -250,4 +253,48 @@ export const noticePage = (items: NotificationDto[]) => ({
   items,
   hasMore: false,
   nextCursor: null,
+});
+
+/** Booking ADR-0020: a Client who chose a Plan and did not send her receipt. */
+export const unfinishedPurchase = (
+  overrides: Partial<UnfinishedPurchaseDto> = {},
+): UnfinishedPurchaseDto => ({
+  purchaseIntentId: "intent-brenda",
+  clientId: "client-brenda",
+  name: "Brenda Aliaga",
+  photo: null,
+  phone: "+591 70000021",
+  classAllowance: 12,
+  amountDueCentavos: 69_700,
+  hasReceipt: true,
+  expiresAt: "2026-12-23T23:35:00.000Z",
+  open: true,
+  contactable: true,
+  holdsFounderPlace: true,
+  ...overrides,
+});
+
+/** «Primera clase»: a guest who missed it, until said otherwise. */
+export const firstClassItem = (overrides: Partial<FirstClassItemDto> = {}): FirstClassItemDto => ({
+  attended: false,
+  classTypeName: "Reformer",
+  clientId: "client-abril",
+  hostName: "Mariana Quiroga",
+  name: "Abril Salinas",
+  origin: "guest",
+  phone: "+591 70000031",
+  photo: null,
+  startsAt: "2026-11-26T14:00:00.000Z",
+  trainerName: "Daniela Ortiz",
+  ...overrides,
+});
+
+export const firstClassList = (
+  items: readonly FirstClassItemDto[],
+  month = { bought: 3, came: 6, withoutPlan: 3 },
+): FirstClassListDto => ({
+  came: items.filter((item) => item.attended),
+  missed: items.filter((item) => !item.attended),
+  month,
+  totalItems: items.length,
 });

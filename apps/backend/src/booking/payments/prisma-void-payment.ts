@@ -22,6 +22,7 @@ import {
   recoverFounderLostByCut,
   restorePlansCutBySale,
 } from './restore-cut-plan';
+import { returnMovedClasses } from './return-moved-classes';
 import { VoidSaleError, type VoidedSale } from './void-sale';
 import { reverseWhatTheSaleGranted } from './void-reversals';
 
@@ -109,6 +110,12 @@ export const createPrismaVoidPayment = (
     const cutPlans = await restorePlansCutBySale(transaction, {
       ...voided,
       paymentId: payment.id,
+    });
+    await returnMovedClasses(transaction, {
+      clientId: payment.clientId,
+      paymentId: payment.id,
+      actor: input.actor,
+      now: input.now,
     });
     await reverseWhatTheSaleGranted(transaction, {
       paymentId: payment.id,

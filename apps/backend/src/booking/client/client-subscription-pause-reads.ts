@@ -1,7 +1,7 @@
 import type { PrismaClient } from '../../generated/prisma/client';
 import { PaymentState } from '../../generated/prisma/client';
 import { boliviaDate } from '../../time/bolivia-time';
-import type { ClientPause } from './client-subscription';
+import type { ClientPause, PreviousPlan } from './client-subscription';
 
 const regularizationStates: Record<string, ClientPause['regularization']> = {
   pending: 'in_review',
@@ -48,6 +48,30 @@ export const clientSubscriptionPauseReads = (prisma: PrismaClient) => ({
         : {}),
     };
   },
+  // A guest's free class and a voided sale are not a Plan she had.
+  readPreviousPlan: (
+    clientId: string,
+    today: Date,
+  ): Promise<PreviousPlan | null> =>
+    prisma.subscription
+      .findFirst({
+        where: {
+          clientId,
+          endsOn: { lt: today },
+          endedByVoid: false,
+          guestPasses: { none: {} },
+        },
+        orderBy: [{ endsOn: 'desc' }, { id: 'desc' }],
+        select: { planNameSnapshot: true, endsOn: true },
+      })
+      .then((row) =>
+        row === null
+          ? null
+          : {
+              planName: row.planNameSnapshot,
+              endsOn: row.endsOn.toISOString().slice(0, 10),
+            },
+      ),
   readVoidedOn: (subscriptionId: string): Promise<string | null> =>
     prisma.subscription
       .findUnique({

@@ -11,6 +11,7 @@ import {
 } from "@pilates/api-contracts";
 import {
   boliviaCivilDate,
+  bookingClosedUntil,
   BrandToast,
   ConfirmationSheet,
   illustrations,
@@ -112,6 +113,7 @@ export function BookingsScreen({
     query: { refetchOnMount: "always" },
   });
   const studioRules = useStudioRules(fetcher);
+  const closed = bookingClosedUntil(studioRules) !== null;
   const queryKeys = [getListUpcomingBookingsQueryKey(), getGetCurrentClientSubscriptionQueryKey()];
   useRefetchOnFocus(queryKeys);
   const refreshControl = usePullToRefresh(queryKeys);
@@ -214,6 +216,7 @@ export function BookingsScreen({
   };
   const cardProps = (item: UpcomingBookingDto) => ({
     cancellationWindowMinutes: studioRules?.cancellationWindowMinutes,
+    closed,
     item,
     onCancel: () => (lateNow(item) ? openLateCancel(item) : setCancelling(item)),
     onLeave: () => setLeaving(item),
@@ -247,10 +250,14 @@ export function BookingsScreen({
       {/* Audit (C05e): the board's side drawing, not a small icon. */}
       <StateScreen
         illustration={illustrations.side}
-        primaryAction={{
-          label: "Reservar una clase",
-          onPress: () => navigation.navigate("Booking", bookingList()),
-        }}
+        primaryAction={
+          closed
+            ? undefined
+            : {
+                label: "Reservar una clase",
+                onPress: () => navigation.navigate("Booking", bookingList()),
+              }
+        }
         title="Aún no tienes reservas"
       />
     </ListScroll>
@@ -273,6 +280,7 @@ export function BookingsScreen({
           {later.map((item) => (
             <BookingRow
               cancellationWindowMinutes={studioRules?.cancellationWindowMinutes}
+              closed={closed}
               item={item}
               key={item.bookingId ?? item.waitlistEntryId}
               onLeave={() => setLeaving(item)}
@@ -284,11 +292,13 @@ export function BookingsScreen({
         </ClassList>
       )}
       {/* Redesign C05 (decision 6): one more class from the end of the list. */}
-      <OutlinedButton
-        label="Reservar otra clase"
-        onPress={() => navigation.navigate("Booking", bookingList())}
-        testID="bookings-book-another"
-      />
+      {closed ? null : (
+        <OutlinedButton
+          label="Reservar otra clase"
+          onPress={() => navigation.navigate("Booking", bookingList())}
+          testID="bookings-book-another"
+        />
+      )}
     </ListScroll>
   );
   return (

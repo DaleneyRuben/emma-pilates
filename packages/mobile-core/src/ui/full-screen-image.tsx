@@ -1,3 +1,4 @@
+import { StatusBar } from "expo-status-bar";
 import type { ReactNode } from "react";
 import { Image, Modal, Pressable, StyleSheet, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
@@ -87,7 +88,11 @@ export function FullScreenImage({
       {/* A Modal is its own window on Android: the zoom's gestures need a root in it. */}
       <GestureHandlerRootView style={styles.viewer}>
         <SafeAreaProvider>
-          {light && visible && uri !== null ? <CoveringClock /> : null}
+          {!visible || uri === null ? null : light ? (
+            <CoveringClock />
+          ) : (
+            <StatusBar style="light" />
+          )}
           <SafeAreaView
             style={[
               styles.viewer,

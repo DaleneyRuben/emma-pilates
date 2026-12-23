@@ -3,18 +3,20 @@
 
 import { nextPlanStartWindowDays } from './early-renewal';
 
-const dayMilliseconds = 24 * 60 * 60 * 1_000;
-const singleClassAllowance = 1;
+import {
+  addOpenDays,
+  noClosedDays,
+  type ClosedDays,
+} from '../studio-closures/closed-days';
 
-// Uncovered days are the days after the real end and before the next start.
-// A gap of exactly the allowed days keeps the membership (FIX-001).
-export const uncoveredDays = (realEnd: Date, next: Date): number =>
-  (next.getTime() - realEnd.getTime()) / dayMilliseconds - 1;
+const singleClassAllowance = 1;
 
 export type FounderRules = {
   founderPlaces: number;
   founderDiscountPercent: number;
   founderGapDays: number;
+  /** Days the studio closed and gave back: they never count in her gap. */
+  closedDays?: ClosedDays;
 };
 
 export type FounderStatus = 'active' | 'lost';
@@ -79,19 +81,34 @@ export const decideFounderPlace = (input: {
   return { assign: true, number: input.nextNumber };
 };
 
+// The last day her next Plan may start and keep the place. The days after the
+// real end and before that start are uncovered, and a gap of exactly the
+// allowed days keeps it (FIX-001). A day the studio closed is not one of them.
+// The loss, its notice, the prices and Mi plan all read this one date.
+export const founderRenewalDeadline = (
+  realEnd: Date,
+  rules: Pick<FounderRules, 'founderGapDays' | 'closedDays'>,
+): Date =>
+  addOpenDays(
+    realEnd,
+    rules.founderGapDays + 1,
+    rules.closedDays ?? noClosedDays,
+  );
+
 // booking ADR-0013: a next Plan sold on or before the real end that starts
-// inside the next Plan window keeps the place, however long the wait.
+// inside the next Plan window keeps the place, however long the wait. The
+// closed days are left out of it: they move that start by open days (ADR-0024).
 const boughtInAdvance = (
   realEnd: Date,
   nextStart: Date | null,
   soldOn: Date | null | undefined,
+  closedDays: ClosedDays,
 ): boolean =>
   nextStart !== null &&
   soldOn !== null &&
   soldOn !== undefined &&
   soldOn.getTime() <= realEnd.getTime() &&
-  nextStart.getTime() <=
-    realEnd.getTime() + nextPlanStartWindowDays * dayMilliseconds;
+  nextStart <= addOpenDays(realEnd, nextPlanStartWindowDays, closedDays);
 
 export const decideFounderGap = (input: {
   today: Date;
@@ -105,12 +122,18 @@ export const decideFounderGap = (input: {
   if (input.membership.status === 'lost' || input.latestRealEnd === null) {
     return { lose: false };
   }
-  if (boughtInAdvance(input.latestRealEnd, input.nextStart, input.nextSoldOn)) {
+  if (
+    boughtInAdvance(
+      input.latestRealEnd,
+      input.nextStart,
+      input.nextSoldOn,
+      input.rules.closedDays ?? noClosedDays,
+    )
+  ) {
     return { lose: false };
   }
   const coveredUntil = input.nextStart === null ? input.today : input.nextStart;
-  return uncoveredDays(input.latestRealEnd, coveredUntil) >
-    input.rules.founderGapDays
+  return coveredUntil > founderRenewalDeadline(input.latestRealEnd, input.rules)
     ? { lose: true, reason: 'gap' }
     : { lose: false };
 };
@@ -140,9 +163,3 @@ export const priceFounderPlans = <
       listPriceCentavos: plan.priceCentavos,
     };
   });
-
-export const founderRenewalDeadline = (
-  realEnd: Date,
-  rules: Pick<FounderRules, 'founderGapDays'>,
-): Date =>
-  new Date(realEnd.getTime() + (rules.founderGapDays + 1) * dayMilliseconds);

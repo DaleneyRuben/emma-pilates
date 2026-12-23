@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { BackOfficeError } from '../../src/back-office/back-office-errors';
 import { createPrismaExpenses } from '../../src/back-office/expenses/prisma-expenses';
+import { readMonthCosts } from '../../src/back-office/finance/month-cost-facts';
 import { monthFacts } from '../../src/back-office/finance/month-facts';
 import { openingBudgetLines } from '../../src/back-office/finance/opening-budget';
 import { createPrismaFinance } from '../../src/back-office/finance/prisma-finance';
@@ -26,6 +27,8 @@ describe('the month result', () => {
   const finance = () =>
     createPrismaFinance(world.prisma, {
       ofMonth: (from, until) => monthFacts(world.prisma, from, until),
+      costsOfMonth: (from, until) =>
+        readMonthCosts(world.prisma, { from, until }, from),
     });
   const administrator = () => world.principalOf('paola.mendoza@example.com');
   const assistant = () => world.principalOf('camila.rojas@example.com');
@@ -45,7 +48,16 @@ describe('the month result', () => {
       admin,
     );
     expect(empty.lines).toEqual([]);
-    expect(empty.breakEvenCentavos).toBe(0);
+    // No budget is needed: the Coordinator's configured base makes a goal.
+    expect(empty.costs.expectedCentavos).toBeGreaterThanOrEqual(350_000);
+    expect(empty.breakEvenCentavos).toBe(
+      Math.round(
+        (empty.costs.registeredCentavos + empty.costs.expectedCentavos) / 0.84,
+      ),
+    );
+    expect(empty.breakEvenProgress?.missingCentavos).toBe(
+      empty.breakEvenCentavos - empty.cashIncomeCentavos,
+    );
 
     await expect(finance().seedOpeningBudget(admin)).resolves.toEqual({
       seeded: true,

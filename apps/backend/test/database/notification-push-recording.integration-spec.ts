@@ -5,6 +5,7 @@ import { PrismaClient } from '../../src/generated/prisma/client';
 import { PUSH_DISPATCH_QUEUE } from '../../src/jobs/push-dispatch/push-dispatch-job';
 import {
   createNotificationRecorder,
+  createNotificationsRecorder,
   type NewNotification,
 } from '../../src/notifications/prisma-notification-store';
 import {
@@ -97,6 +98,35 @@ describe('Recording a notification queues its push (NOT-002)', () => {
     await prisma.$transaction((transaction) => record(transaction, recorded));
 
     await expect(dispatchJobsFor(accountId)).resolves.toHaveLength(1);
+  });
+
+  it('records many at once, each with its own push, and none twice', async () => {
+    const accounts = [await createAccount(), await createAccount()];
+    const entries = accounts.map(notification);
+    const record = createNotificationsRecorder(boss);
+
+    for (const some of [[entries[0]], entries, entries]) {
+      await prisma.$transaction((transaction) => record(transaction, some));
+    }
+
+    for (const [index, accountId] of accounts.entries()) {
+      const { businessEventKey } = entries[index];
+      await expect(dispatchJobsFor(accountId)).resolves.toEqual([
+        { version: 1, accountId, businessEventKey },
+      ]);
+      await expect(
+        prisma.notification.findMany({
+          where: { accountId },
+          select: { title: true, message: true, destinationType: true },
+        }),
+      ).resolves.toEqual([
+        {
+          title: 'Cupo liberado',
+          message: '¡Tienes un cupo!',
+          destinationType: 'booking',
+        },
+      ]);
+    }
   });
 
   it('queues nothing when the recording transaction rolls back', async () => {

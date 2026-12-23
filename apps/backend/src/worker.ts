@@ -36,6 +36,7 @@ import { startSweeps } from './worker-sweeps';
 const pendingAccountCleanupIntervalMs = 60 * 60 * 1_000;
 const imageUploadCleanupIntervalMs = 60 * 60 * 1_000;
 const subscriptionReminderIntervalMs = 60 * 60 * 1_000;
+const waitingGuestPassIntervalMs = 60 * 60 * 1_000;
 const purchaseIntentExpiryIntervalMs = 5 * 60 * 1_000;
 const sessionScheduleIntervalMs = 60 * 60 * 1_000;
 const evaluationSlotIntervalMs = 60 * 60 * 1_000;
@@ -80,6 +81,9 @@ type WorkerDependencies = {
   subscriptionReminders: {
     execute(): Promise<{ reminded: number }>;
   };
+  waitingGuestPasses: {
+    execute(): Promise<{ opened: number }>;
+  };
   founderMemberships: {
     execute(): Promise<{ ended: number }>;
   };
@@ -99,6 +103,9 @@ type WorkerDependencies = {
     execute(): Promise<{ sent: number }>;
   };
   classReminders: {
+    execute(): Promise<{ sent: number }>;
+  };
+  purchaseReminders: {
     execute(): Promise<{ sent: number }>;
   };
   minimumBookingsChecks: {
@@ -209,12 +216,28 @@ export const startWorker = async (
           },
         ],
       },
+      // Booking ADR-0021: a friend's free class opens on the first day of the
+      // host's Plan, at most an hour after midnight.
+      {
+        intervalMs: waitingGuestPassIntervalMs,
+        steps: [
+          {
+            job: 'waiting_guest_passes',
+            execute: () => dependencies.waitingGuestPasses.execute(),
+          },
+        ],
+      },
       {
         intervalMs: purchaseIntentExpiryIntervalMs,
         steps: [
           {
             job: 'purchase_intent_expiry',
             execute: () => dependencies.purchaseIntentExpiry.execute(),
+          },
+          // Booking ADR-0020: «Te falta un paso», before it expires.
+          {
+            job: 'purchase_reminders',
+            execute: () => dependencies.purchaseReminders.execute(),
           },
         ],
       },

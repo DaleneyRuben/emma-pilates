@@ -7,6 +7,7 @@ export type ClosureInputs = {
   latestPayment: { method: string; state: string } | null;
   subscription: {
     status: "active" | "expiring_soon" | "expired" | "none";
+    startsLater?: boolean;
     subscription?: {
       planName: string;
       remainingClassAllowance: number;
@@ -50,7 +51,8 @@ const planLine = (subscription: ClosureInputs["subscription"]): string[] => {
   // Walkthrough n.º 61 and 78: her live extras are lost too, and so is a
   // Plan already paid that has not started.
   const { left } = planClasses(current);
-  const next = subscription.nextSubscription;
+  // A Plan yet to start is also the next one: say it once.
+  const next = subscription.startsLater === true ? null : subscription.nextSubscription;
   const queued =
     next == null
       ? ""

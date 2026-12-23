@@ -2,6 +2,7 @@ import {
   readPlanRenewals,
   renewalRateOf,
 } from '../../src/booking/payments/plan-renewals';
+import { readMonthCosts } from '../../src/back-office/finance/month-cost-facts';
 import { monthFacts } from '../../src/back-office/finance/month-facts';
 import { createPrismaFinance } from '../../src/back-office/finance/prisma-finance';
 import { coordinatorMonthFacts } from '../../src/back-office/payroll/coordinator-pay-facts';
@@ -44,6 +45,8 @@ describe('payroll and finance review fixes', () => {
 
     const result = await createPrismaFinance(world.prisma, {
       ofMonth: (from, until) => monthFacts(world.prisma, from, until),
+      costsOfMonth: (from, until) =>
+        readMonthCosts(world.prisma, { from, until }, from),
     }).monthResult({ month: civil('2027-02-01') }, await administrator());
 
     expect(result.salariesCentavos).toBe(350_000);

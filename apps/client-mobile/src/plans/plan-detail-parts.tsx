@@ -9,6 +9,7 @@ import {
   spacing,
   surfaces,
   Text,
+  joinedCard,
 } from "@pilates/mobile-core";
 import { StyleSheet, View } from "react-native";
 
@@ -87,7 +88,14 @@ function BreakdownRow({ label, value }: { label: string; value: string }) {
  * C09's «Desglose»: between lines, the list price, the discount, and the
  * total in `cifra`. Round 2 (C09s): without a discount, only the total.
  */
-export function PlanBreakdown({ plan }: { plan: PlanDto }) {
+export function PlanBreakdown({
+  joined,
+  plan,
+}: {
+  /** The lone total stands this far under a block that ends in a line: they share it. */
+  joined?: number;
+  plan: PlanDto;
+}) {
   const percent = discountPercent(plan);
   const list = plan.listPriceCentavos ?? plan.priceCentavos;
   const total = (
@@ -100,7 +108,7 @@ export function PlanBreakdown({ plan }: { plan: PlanDto }) {
   );
   if (percent === null) {
     return (
-      <View style={styles.group} testID="plan-total">
+      <View style={[styles.group, joined !== undefined && joinedCard(joined)]} testID="plan-total">
         {total}
       </View>
     );

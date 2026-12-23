@@ -35,6 +35,14 @@ const activeOn = (today: Date) =>
     endsOn: { gte: today },
   }) satisfies Prisma.SubscriptionWhereInput;
 
+// A paid Plan whose start is still ahead; a voided sale's is not coming.
+const startingAfter = (today: Date) =>
+  ({
+    state: 'ACTIVE',
+    endedByVoid: false,
+    startsOn: { gt: today },
+  }) satisfies Prisma.SubscriptionWhereInput;
+
 // A reserved place is not hers yet and a lost one is no longer.
 const liveFounderPlace = {
   is: { status: 'ACTIVE', deletedAt: null },
@@ -106,7 +114,13 @@ export const createPrismaAdministratorClients = (
             WHERE c.deleted_at IS NULL AND NOT a.store_review ${search}`,
         prisma.client.count({ where: withAccount }),
         prisma.client.count({
-          where: { ...withAccount, subscriptions: { some: activeOn(today) } },
+          where: {
+            ...withAccount,
+            OR: [
+              { subscriptions: { some: activeOn(today) } },
+              { subscriptions: { some: startingAfter(today) } },
+            ],
+          },
         }),
         prisma.client.count({
           where: { ...withAccount, founderMembership: liveFounderPlace },
@@ -126,6 +140,7 @@ export const createPrismaAdministratorClients = (
               createdAt: true,
               profileImageAssetId: true,
               phone: true,
+              promotionsRefusedAt: true,
               account: accountSelect,
               subscriptions: {
                 where: activeOn(today),
@@ -160,9 +175,7 @@ export const createPrismaAdministratorClients = (
           prisma.subscription.findMany({
             where: {
               clientId: { in: pageIds },
-              state: 'ACTIVE',
-              endedByVoid: false,
-              startsOn: { gt: today },
+              ...startingAfter(today),
             },
             orderBy: [{ startsOn: 'desc' }, { id: 'desc' }],
             select: { clientId: true, ...directoryPlanSelect },
@@ -230,6 +243,7 @@ export const createPrismaAdministratorClients = (
                   row.presaleInterest.deletedAt !== null
                     ? null
                     : row.presaleInterest.requestedAt,
+                promotionsRefused: row.promotionsRefusedAt !== null,
               },
             ],
           ];
@@ -257,6 +271,7 @@ export const createPrismaAdministratorClients = (
           name: true,
           profileImageAssetId: true,
           phone: true,
+          promotionsRefusedAt: true,
           referralCode: true,
           createdAt: true,
           account: accountSelect,
@@ -274,6 +289,7 @@ export const createPrismaAdministratorClients = (
         clientSince: boliviaDate(row.createdAt),
         referralCode: row.referralCode,
         referredClientCount: row._count.referralsMade,
+        promotionsRefused: row.promotionsRefusedAt !== null,
       };
     },
 
@@ -310,16 +326,31 @@ export const createPrismaAdministratorClients = (
       };
     },
 
-    // The audit names which fields changed, never their values (ADR-0055).
+    // The audit names which fields changed, never their values (ADR-0055),
+    // except whether she does not want promotions.
     saveProfile: async (input) => {
+      const { promotionsRefused } = input;
+      const promotionsChanged =
+        input.previous.promotionsRefused !== promotionsRefused;
       const changedFields = [
         ...(input.previous.name === input.name ? [] : ['name']),
         ...(input.previous.phone === input.phone ? [] : ['phone']),
+        ...(promotionsChanged ? ['promotions'] : []),
       ];
       await prisma.$transaction(async (transaction) => {
         await transaction.client.update({
           where: { id: input.clientId },
-          data: { name: input.name, phone: input.phone },
+          data: {
+            name: input.name,
+            phone: input.phone,
+            ...(promotionsChanged
+              ? {
+                  promotionsRefusedAt: promotionsRefused
+                    ? input.occurredAt
+                    : null,
+                }
+              : {}),
+          },
         });
         await transaction.auditRecord.create({
           data: {
@@ -333,7 +364,9 @@ export const createPrismaAdministratorClients = (
             targetId: input.clientId,
             correlationId: randomUUID(),
             occurredAt: input.occurredAt,
-            metadata: { changedFields },
+            metadata: promotionsChanged
+              ? { changedFields, promotionsRefused }
+              : { changedFields },
           },
         });
       });

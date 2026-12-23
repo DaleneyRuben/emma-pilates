@@ -1,4 +1,5 @@
 import { addCivilDays, boliviaDate } from '../time/bolivia-time';
+import { classesRanOutKey } from './classes-ran-out-notice';
 import { dateTriggeredPushInstant } from './date-triggered-push';
 import type { PrismaClient } from '../generated/prisma/client';
 import {
@@ -13,6 +14,13 @@ import {
 const forNewEnd = <Candidate extends { endsOn: Date }>(
   candidate: Candidate,
 ) => ({ ...candidate, movedEndsOn: candidate.endsOn });
+
+const latest = (...dates: (Date | null | undefined)[]): Date | null =>
+  dates.reduce<Date | null>(
+    (last, date) =>
+      date != null && (last === null || date > last) ? date : last,
+    null,
+  );
 
 export const createSubscriptionReminderJob = (
   prisma: PrismaClient,
@@ -39,6 +47,11 @@ export const createSubscriptionReminderJob = (
           select: {
             id: true,
             endsOn: true,
+            studioClosureMoves: {
+              orderBy: { studioClosure: { createdAt: 'desc' } },
+              select: { studioClosure: { select: { createdAt: true } } },
+              take: 1,
+            },
             client: {
               select: {
                 account: { select: { id: true } },
@@ -78,7 +91,10 @@ export const createSubscriptionReminderJob = (
                   id: subscription.id,
                   accountId: subscription.client.account.id,
                   endsOn: subscription.endsOn,
-                  frozenAt: subscription.client.freezes[0]?.decidedAt ?? null,
+                  movedAt: latest(
+                    subscription.client.freezes[0]?.decidedAt,
+                    subscription.studioClosureMoves[0]?.studioClosure.createdAt,
+                  ),
                   movedEndsOn:
                     subscription.client.healthPauses.length === 0
                       ? null
@@ -90,14 +106,24 @@ export const createSubscriptionReminderJob = (
 
         const alreadySent = await prisma.notification.findMany({
           where: {
-            type: 'subscription_expiring',
-            deletedAt: null,
-            businessEventKey: {
-              in: candidates.flatMap((candidate) => [
-                expiryReminderKey(candidate),
-                expiryReminderKey(forNewEnd(candidate)),
-              ]),
-            },
+            OR: [
+              {
+                type: 'subscription_expiring',
+                deletedAt: null,
+                businessEventKey: {
+                  in: candidates.flatMap((candidate) => [
+                    expiryReminderKey(candidate),
+                    expiryReminderKey(forNewEnd(candidate)),
+                  ]),
+                },
+              },
+              // Whoever was told she has no classes left was asked to renew.
+              {
+                businessEventKey: {
+                  in: candidates.map(({ id }) => classesRanOutKey(id)),
+                },
+              },
+            ],
           },
           select: { businessEventKey: true, createdAt: true },
         });
@@ -109,13 +135,14 @@ export const createSubscriptionReminderJob = (
         );
 
         return candidates
+          .filter(({ id }) => !sentAt.has(classesRanOutKey(id)))
           .map((candidate) => {
-            // With a Freeze the key says which end it was, so an approval
-            // after a reminder sends one more. One already sent after an old
-            // approval, without that key, is not repeated.
+            // With a Freeze or a closure the key says which end it was, so one
+            // after a reminder sends one more (booking ADR-0010, ADR-0024). One
+            // already sent after it, without that key, is not repeated.
             const reminded = sentAt.get(expiryReminderKey(candidate));
-            return candidate.frozenAt === null ||
-              (reminded !== undefined && reminded >= candidate.frozenAt)
+            return candidate.movedAt === null ||
+              (reminded !== undefined && reminded >= candidate.movedAt)
               ? candidate
               : forNewEnd(candidate);
           })

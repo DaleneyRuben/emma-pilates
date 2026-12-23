@@ -23,7 +23,9 @@ import {
 import { createPrismaAccountDevices } from './devices/prisma-account-devices';
 import {
   notificationRecorderProvider,
+  notificationsRecorderProvider,
   NOTIFICATION_RECORDER,
+  NOTIFICATIONS_RECORDER,
 } from './notification-recorder.provider';
 import { createNotificationStore } from './prisma-notification-store';
 import { readNotificationSubjects } from './prisma-notification-subjects';
@@ -51,9 +53,10 @@ type Devices = ReturnType<typeof createPrismaAccountDevices>;
     NotificationRemovalController,
     DevicesController,
   ],
-  exports: [NOTIFICATION_RECORDER],
+  exports: [NOTIFICATION_RECORDER, NOTIFICATIONS_RECORDER],
   providers: [
     notificationRecorderProvider,
+    notificationsRecorderProvider,
     {
       provide: accountDevices,
       inject: [PRISMA_CLIENT],

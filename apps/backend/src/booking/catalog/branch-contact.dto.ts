@@ -25,6 +25,15 @@ export class BranchContactDto {
   })
   mapsUrl!: string | null;
 
+  // Always sent; optional in the contract so an app from before it compiles.
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    required: false,
+    description: 'Google link behind «Dejar una reseña en Google».',
+  })
+  reviewUrl?: string | null;
+
   @ApiProperty({ type: BranchWhatsappNumberDto, isArray: true, maxItems: 5 })
   whatsappNumbers!: BranchWhatsappNumberDto[];
 }

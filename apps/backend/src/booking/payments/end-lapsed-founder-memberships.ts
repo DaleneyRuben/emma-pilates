@@ -22,6 +22,8 @@ type EndLapsedFounderMembershipsDependencies = {
   findActive(): Promise<ActiveFounderFacts[]>;
   // The studio's pauses never cost her the place (booking ADR-0017).
   pausesMadeTheGap?(membership: ActiveFounderFacts): Promise<boolean>;
+  // Still in time: tells her, once, when the last day is near.
+  remindDeadline?(membership: ActiveFounderFacts): Promise<void>;
   // Ends the membership, audits it and tells the Client in one transaction;
   // false when it was no longer active.
   markLost(input: {
@@ -53,7 +55,10 @@ export const endLapsedFounderMemberships = async (
         nextStart: membership.nextStart,
         nextSoldOn: membership.nextSoldOn ?? null,
       });
-      if (!decision.lose) return;
+      if (!decision.lose) {
+        await dependencies.remindDeadline?.(membership);
+        return;
+      }
       if (await dependencies.pausesMadeTheGap?.(membership)) return;
       const lost = await dependencies.markLost({
         id: membership.id,

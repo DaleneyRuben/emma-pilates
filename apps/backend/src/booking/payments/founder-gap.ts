@@ -10,50 +10,34 @@ import {
   type NotificationRecorder,
 } from '../../notifications/prisma-notification-store';
 import { boliviaDate } from '../../time/bolivia-time';
-import { decideFounderGap, type FounderRules } from './founder-membership';
+import {
+  decideFounderGap,
+  founderRenewalDeadline,
+  type FounderRules,
+} from './founder-membership';
+import { discountLostNotice } from './founder-notices';
 import {
   countsInFounderGap,
   founderGapPaymentSelect,
 } from './founder-plan-history';
-import { priceFounderSale } from './prisma-founder-membership';
+import {
+  type HeldFounder,
+  priceFounderSale,
+  readFounderRules,
+  readHeldFounder,
+} from './prisma-founder-membership';
+import type { SaleRules } from './sale-rules';
 
 type Transaction = Prisma.TransactionClient;
 
 const civil = (date: Date): Date =>
   new Date(`${date.toISOString().slice(0, 10)}T00:00:00.000Z`);
 
-const readRules = async (transaction: Transaction): Promise<FounderRules> => {
-  const version = await transaction.studioSettingsVersion.findFirst({
-    orderBy: { version: 'desc' },
-    select: {
-      founderPlaces: true,
-      founderDiscountPercent: true,
-      founderGapDays: true,
-    },
-  });
-  if (version === null) throw new Error('Studio Settings have no version');
-  return version;
-};
-
-// A future start that opens more than the allowed gap loses the membership.
-// Pricing asks first, so an abandoned transfer pays list without losing the
-// place. The loss is written when the sale is confirmed. Voided and courtesy
-// Subscriptions are not a real end.
-// soldOn is the day the next Plan was sold (booking ADR-0013); today when
-// the sale is being made now.
-export const founderGapWouldLose = async (
+// Voided and courtesy Subscriptions are not a real end.
+const readLatestRealEnd = async (
   transaction: Transaction,
-  input: { clientId: string; nextStart: Date; today: Date; soldOn?: Date },
-): Promise<boolean> => {
-  const held = await transaction.founderMembership.findFirst({
-    where: {
-      clientId: input.clientId,
-      deletedAt: null,
-      status: FounderMembershipStatus.ACTIVE,
-    },
-    select: { since: true },
-  });
-  if (held === null) return false;
+  input: { clientId: string; since: Date },
+): Promise<Date | null> => {
   const paid = await transaction.subscription.findMany({
     where: {
       clientId: input.clientId,
@@ -64,22 +48,95 @@ export const founderGapWouldLose = async (
     },
     select: { endsOn: true, payment: { select: founderGapPaymentSelect } },
   });
-  const subscriptions = paid.filter(({ payment }) =>
-    countsInFounderGap(payment, held.since),
+  const latest = paid
+    .filter(({ payment }) => countsInFounderGap(payment, input.since))
+    .reduce<Date | null>(
+      (end, { endsOn }) => (end === null || endsOn > end ? endsOn : end),
+      null,
+    );
+  return latest === null ? null : civil(latest);
+};
+
+type FounderDeadline = { latestRealEnd: Date; deadline: Date };
+
+const readDeadline = async (
+  transaction: Transaction,
+  input: { clientId: string; today: Date; held?: HeldFounder | null },
+): Promise<FounderDeadline | null> => {
+  const held =
+    input.held === undefined
+      ? await readHeldFounder(transaction, input.clientId)
+      : input.held;
+  if (held?.status !== FounderMembershipStatus.ACTIVE) return null;
+  const latestRealEnd = await readLatestRealEnd(transaction, {
+    clientId: input.clientId,
+    since: held.since,
+  });
+  if (latestRealEnd === null) return null;
+  const deadline = founderRenewalDeadline(
+    latestRealEnd,
+    await readFounderRules(transaction),
   );
-  const latestRealEnd = subscriptions.reduce<Date | null>(
-    (latest, subscription) =>
-      latest === null || subscription.endsOn.getTime() > latest.getTime()
-        ? subscription.endsOn
-        : latest,
-    null,
-  );
-  const rules = await readRules(transaction);
+  return civil(input.today) > deadline ? null : { latestRealEnd, deadline };
+};
+
+const isoDay = (date: Date): string => date.toISOString().slice(0, 10);
+
+/** The last start that keeps her discount; null when there is none to keep. */
+export const readFounderRenewalDeadline = async (
+  transaction: Transaction,
+  clientId: string,
+  today: Date,
+): Promise<string | null> => {
+  const found = await readDeadline(transaction, { clientId, today });
+  return found === null ? null : isoDay(found.deadline);
+};
+
+/**
+ * That day for a Plan sold today. While her Plan runs there is none: one
+ * bought in advance keeps the discount on any day she may choose (ADR-0013).
+ */
+export const readDiscountStartsBy = async (
+  transaction: Transaction,
+  input: { clientId: string; today: Date; held: HeldFounder | null },
+): Promise<string | undefined> => {
+  const found = await readDeadline(transaction, input);
+  return found === null || civil(input.today) <= found.latestRealEnd
+    ? undefined
+    : isoDay(found.deadline);
+};
+
+// A future start that opens more than the allowed gap loses the membership.
+// Pricing asks first, so an abandoned transfer pays list without losing the
+// place. The loss is written when the sale is confirmed.
+// soldOn is the day the next Plan was sold (booking ADR-0013); today when
+// the sale is being made now.
+export const founderGapWouldLose = async (
+  transaction: Transaction,
+  input: {
+    clientId: string;
+    nextStart: Date;
+    today: Date;
+    soldOn?: Date;
+    held?: HeldFounder | null;
+    rules?: FounderRules;
+  },
+): Promise<boolean> => {
+  const held =
+    input.held === undefined
+      ? await readHeldFounder(transaction, input.clientId)
+      : input.held;
+  if (held?.status !== FounderMembershipStatus.ACTIVE) return false;
+  const latestRealEnd = await readLatestRealEnd(transaction, {
+    clientId: input.clientId,
+    since: held.since,
+  });
+  const rules = input.rules ?? (await readFounderRules(transaction));
   const decision = decideFounderGap({
     today: civil(input.today),
     rules,
     membership: { status: 'active', lostAt: null },
-    latestRealEnd: latestRealEnd === null ? null : civil(latestRealEnd),
+    latestRealEnd,
     nextStart: civil(input.nextStart),
     nextSoldOn: civil(input.soldOn ?? input.today),
   });
@@ -98,10 +155,16 @@ export const priceTransferForGap = async (
     priceCentavos: number;
     now: Date;
     hidden: boolean;
+    rules: SaleRules;
+    held: HeldFounder | null;
+    earlierPlanPayment: boolean;
   },
 ) =>
   priceFounderSale(transaction, {
     clientId: input.clientId,
+    held: input.held,
+    earlierPlanPayment: input.earlierPlanPayment,
+    rules: input.rules,
     skipClaim: await founderGapWouldLose(transaction, input),
     classAllowance: input.classAllowance,
     priceCentavos: input.priceCentavos,
@@ -121,6 +184,8 @@ export const loseFounderForGap = async (
     soldOn?: Date;
     now: Date;
     recordNotification?: NotificationRecorder;
+    held?: HeldFounder | null;
+    rules?: FounderRules;
   },
 ): Promise<boolean> => {
   const recordNotification =
@@ -158,15 +223,14 @@ export const loseFounderForGap = async (
     where: { clientId: input.clientId, deletedAt: null },
     select: { id: true },
   });
-  const rules = await readRules(transaction);
+  const rules = input.rules ?? (await readFounderRules(transaction));
   if (account !== null) {
     await recordNotification(transaction, {
       accountId: account.id,
       category: 'reminder',
       type: 'founder_membership_lost',
       businessEventKey: `founder-membership-lost:${held.id}`,
-      title: 'Membresía fundadora',
-      message: `Pasaron más de ${rules.founderGapDays} días sin plan, así que tu membresía fundadora se perdió.`,
+      ...discountLostNotice(rules),
       destination: { type: 'subscription', id: null },
       occurredAt: input.now,
     });
@@ -185,6 +249,7 @@ export const loseFounderForGapOfSale = async (
     nextStart: Date;
     today: Date;
     now: Date;
+    rules: FounderRules;
   },
 ): Promise<boolean> => {
   const sold = await transaction.payment.findUniqueOrThrow({
@@ -200,5 +265,6 @@ export const loseFounderForGapOfSale = async (
     today: input.today,
     soldOn: boliviaDate(sold.purchaseIntent?.createdAt ?? sold.createdAt),
     now: input.now,
+    rules: input.rules,
   });
 };

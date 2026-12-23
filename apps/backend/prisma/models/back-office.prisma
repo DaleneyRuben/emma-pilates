@@ -285,31 +285,56 @@ model ExpenseCategory {
 }
 
 model Expense {
-  id                  String          @id @default(uuid()) @db.Uuid
-  branchId            String          @map("branch_id") @db.Uuid
-  expenseCategoryId   String          @map("expense_category_id") @db.Uuid
-  amountCentavos      Int             @map("amount_centavos")
-  incurredOn          DateTime        @map("incurred_on") @db.Date
+  id                  String            @id @default(uuid()) @db.Uuid
+  branchId            String            @map("branch_id") @db.Uuid
+  expenseCategoryId   String            @map("expense_category_id") @db.Uuid
+  amountCentavos      Int               @map("amount_centavos")
+  incurredOn          DateTime          @map("incurred_on") @db.Date
   // W11 A (owner 2026-11-19): what it was, «Productos de limpieza».
   detail              String?
-  recordedByAccountId String          @map("recorded_by_account_id") @db.Uuid
-  createdAt           DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt           DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
+  recordedByAccountId String            @map("recorded_by_account_id") @db.Uuid
+  createdAt           DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt           DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
   // Finding 104: «eliminar» voids the Expense (ADR-0086): who, when, and why.
-  voidedAt            DateTime?       @map("voided_at") @db.Timestamptz(3)
-  voidedByAccountId   String?         @map("voided_by_account_id") @db.Uuid
-  voidReason          String?         @map("void_reason")
-  branch              Branch          @relation(fields: [branchId], references: [id], onDelete: Restrict)
-  expenseCategory     ExpenseCategory @relation(fields: [expenseCategoryId], references: [id], onDelete: Restrict)
-  recordedByAccount   Account         @relation("ExpenseRecordedBy", fields: [recordedByAccountId], references: [id], onDelete: Restrict)
-  voidedByAccount     Account?        @relation("ExpenseVoidedBy", fields: [voidedByAccountId], references: [id], onDelete: Restrict)
+  voidedAt            DateTime?         @map("voided_at") @db.Timestamptz(3)
+  voidedByAccountId   String?           @map("voided_by_account_id") @db.Uuid
+  voidReason          String?           @map("void_reason")
+  // The repeated Expense it pays and the month of it, whatever its own date.
+  recurringExpenseId  String?           @map("recurring_expense_id") @db.Uuid
+  recurringMonth      DateTime?         @map("recurring_month") @db.Date
+  recurringExpense    RecurringExpense? @relation(fields: [recurringExpenseId], references: [id], onDelete: Restrict)
+  branch              Branch            @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  expenseCategory     ExpenseCategory   @relation(fields: [expenseCategoryId], references: [id], onDelete: Restrict)
+  recordedByAccount   Account           @relation("ExpenseRecordedBy", fields: [recordedByAccountId], references: [id], onDelete: Restrict)
+  voidedByAccount     Account?          @relation("ExpenseVoidedBy", fields: [voidedByAccountId], references: [id], onDelete: Restrict)
 
   @@index([branchId, incurredOn])
   @@index([incurredOn])
   @@index([expenseCategoryId])
   @@index([recordedByAccountId])
   @@index([voidedByAccountId])
+  @@index([recurringExpenseId, recurringMonth])
   @@map("expenses")
+  @@schema("back_office")
+}
+
+// «Se repite cada mes» (owner 2026-12-23): what ties the Expenses of each
+// month together. Category, Branch and amount are those of its latest one.
+model RecurringExpense {
+  id                 String    @id @default(uuid()) @db.Uuid
+  createdByAccountId String    @map("created_by_account_id") @db.Uuid
+  createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  // The first month it is no longer expected; null while it repeats.
+  endedFrom          DateTime? @map("ended_from") @db.Date
+  endedByAccountId   String?   @map("ended_by_account_id") @db.Uuid
+  endedAt            DateTime? @map("ended_at") @db.Timestamptz(3)
+  createdByAccount   Account   @relation("RecurringExpenseCreatedBy", fields: [createdByAccountId], references: [id], onDelete: Restrict)
+  endedByAccount     Account?  @relation("RecurringExpenseEndedBy", fields: [endedByAccountId], references: [id], onDelete: Restrict)
+  expenses           Expense[]
+
+  @@index([createdByAccountId])
+  @@index([endedByAccountId])
+  @@map("recurring_expenses")
   @@schema("back_office")
 }
 

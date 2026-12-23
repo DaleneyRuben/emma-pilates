@@ -8,6 +8,7 @@ import { readClientContact } from '../first-90-days/client-contact';
 import { createPrismaContactAlerts } from '../first-90-days/prisma-contact-alerts';
 import type { PaymentCommands } from '../payments/prisma-payment-commands';
 import { priceFounderPlanList } from '../payments/founder-plan-quote';
+import { readPlanStarts } from './plan-starts';
 import { readRenewalStartsOn } from '../payments/prisma-start-date-allocation';
 import {
   listAssistantClientBookings,
@@ -54,11 +55,12 @@ export const createAssistantClientOperations = (input: {
         principal,
         search: async (query) => {
           const found = await clients.searchClients(query);
-          const paused = await readPlanPauses(
-            input.prisma,
-            found.map((client) => client.id),
-            boliviaDate(input.now()),
-          );
+          const ids = found.map((client) => client.id);
+          const today = boliviaDate(input.now());
+          const [paused, toStart] = await Promise.all([
+            readPlanPauses(input.prisma, ids, today),
+            readPlanStarts(input.prisma, ids, today),
+          ]);
           return found.map((client) => {
             const pause = paused.get(client.id);
             return {
@@ -67,6 +69,7 @@ export const createAssistantClientOperations = (input: {
                 pause?.running === true
                   ? pause.endsOn.toISOString().slice(0, 10)
                   : null,
+              planStartsOn: toStart.get(client.id) ?? null,
             };
           });
         },

@@ -3,7 +3,6 @@ import {
   Chevron,
   ClientFace,
   colors,
-  FormSheet,
   Glyph,
   OutlinedButton,
   PrimaryButton,
@@ -14,13 +13,7 @@ import { Pressable, StyleSheet, View } from "react-native";
 
 import { useStaffFetcher } from "../staff-fetcher";
 import { PersonRow } from "../ui/person-row";
-import type { ContactTarget } from "./contact-logging";
-import {
-  callHref,
-  contactRowLine,
-  contactUnreachable,
-  contactWhatsAppHref,
-} from "./contact-list-copy";
+import { callHref, contactRowLine } from "./contact-list-copy";
 
 /** E-K01 (design principles §4): her face, her name, one reason line, a chevron. */
 export function ContactRow({
@@ -86,63 +79,29 @@ export function ContactActions({
   );
 }
 
-/**
- * E-K02 / K03 / K03a, the Para contactar sheet: her name and reason (›
- * opens her ficha), then WhatsApp and the phone, or why there is none with
- * «Anotar contacto» (OQ-19 a). With a phone there is no «Anotar contacto»:
- * K08 offers it when she comes back.
- */
-export function ContactSheet({
-  item,
-  onClose,
-  onLog,
+/** Her name over one line; › opens her ficha. */
+export function ContactSheetHeader({
+  detail,
+  name,
   onOpenFile,
-  onReach,
 }: {
-  item: ContactAlertItemDto | null;
-  onClose: () => void;
-  onLog: (target: ContactTarget) => void;
-  onOpenFile: (item: ContactAlertItemDto) => void;
-  onReach: (target: ContactTarget, href: string) => void;
+  detail: string;
+  name: string;
+  onOpenFile: () => void;
 }) {
-  if (item === null) return null;
-  const target = { clientId: item.clientId, name: item.name, phone: item.phone };
-  const whatsApp = contactWhatsAppHref(item.phone);
-  const unreachable = contactUnreachable(item.phone);
   return (
-    <FormSheet onClose={onClose} testID="contact-sheet" visible>
-      <Pressable
-        accessibilityLabel={`Ver la ficha de ${item.name}`}
-        accessibilityRole="button"
-        onPress={() => onOpenFile(item)}
-        style={styles.header}
-      >
-        <View style={styles.headerText}>
-          <Text variant="titulo-bloque">{item.name}</Text>
-          <Text variant="cuerpo">{contactRowLine(item)}</Text>
-        </View>
-        <Chevron flush tone="quiet" />
-      </Pressable>
-      {whatsApp !== null ? (
-        <ContactActions
-          name={item.name}
-          onReach={(href) => onReach(target, href)}
-          whatsApp={whatsApp}
-        />
-      ) : (
-        <>
-          {unreachable?.kind === "incomplete" ? (
-            <Text variant="cuerpo">{unreachable.line}</Text>
-          ) : (
-            <View style={styles.noPhone}>
-              <Text variant="secundario">Sin teléfono</Text>
-              <Text variant="cuerpo">Háblale en el estudio.</Text>
-            </View>
-          )}
-          <OutlinedButton label="Anotar contacto" onPress={() => onLog(target)} />
-        </>
-      )}
-    </FormSheet>
+    <Pressable
+      accessibilityLabel={`Ver la ficha de ${name}`}
+      accessibilityRole="button"
+      onPress={onOpenFile}
+      style={styles.header}
+    >
+      <View style={styles.headerText}>
+        <Text variant="titulo-bloque">{name}</Text>
+        <Text variant="cuerpo">{detail}</Text>
+      </View>
+      <Chevron flush tone="quiet" />
+    </Pressable>
   );
 }
 
@@ -167,7 +126,6 @@ const styles = StyleSheet.create({
     paddingRight: 40,
   },
   headerText: { flex: 1, gap: spacing.xs },
-  noPhone: { gap: spacing.xs },
   pressed: { opacity: 0.7 },
   wide: { flex: 1 },
 });

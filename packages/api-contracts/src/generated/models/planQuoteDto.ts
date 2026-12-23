@@ -54,6 +54,8 @@ export interface PlanQuoteDto {
    * @maximum 10
    */
   launchPlacesLeft?: number;
+  /** priceCentavos holds for a start up to this day; a later one pays listPriceCentavos. Absent when every day she may choose keeps the discount. */
+  discountStartsBy?: string;
   /**
    * Deprecated (PAY-005): Credit was retired; always 0
    * @deprecated

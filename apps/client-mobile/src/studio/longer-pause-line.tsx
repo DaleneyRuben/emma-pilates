@@ -1,10 +1,11 @@
-import { useGetCurrentClientProfile, useListBranches } from "@pilates/api-contracts";
+import { useGetCurrentClientProfile } from "@pilates/api-contracts";
 import { spacing, Text } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { useClientFetcher } from "../client-fetcher";
 import { openLink, whatsappUrl } from "./studio-links";
+import { useStudioPhone } from "./use-studio-phone";
 
 /** Says nothing about her health; she can change it before sending. */
 const longerPauseMessage = (name: string | null) =>
@@ -18,14 +19,8 @@ export function LongerPauseLine() {
   const navigation = useNavigation<{ popTo: (route: "Studio") => void }>();
   const fetcher = useClientFetcher();
   const profile = useGetCurrentClientProfile({ fetcher });
-  const branches = useListBranches({ fetcher });
+  const phone = useStudioPhone();
   const name = profile.data?.status === 200 ? profile.data.data.name : null;
-  const phones = new Set(
-    (branches.data?.status === 200 ? branches.data.data : []).flatMap(({ whatsappNumbers }) =>
-      whatsappNumbers.map(({ phone }) => phone),
-    ),
-  );
-  const [only] = phones;
 
   return (
     <View style={styles.line}>
@@ -35,9 +30,9 @@ export function LongerPauseLine() {
         accessibilityRole="link"
         hitSlop={spacing.xs}
         onPress={() =>
-          phones.size === 1 && only !== undefined
-            ? openLink(whatsappUrl(only, longerPauseMessage(name)))
-            : navigation.popTo("Studio")
+          phone === undefined
+            ? navigation.popTo("Studio")
+            : openLink(whatsappUrl(phone, longerPauseMessage(name)))
         }
         style={styles.link}
       >

@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import { http } from "msw";
 import {
   addDays,
@@ -21,6 +21,10 @@ import {
   sessionFormHandlers,
   sessionsPath,
 } from "../test/schedule-fixtures";
+import {
+  studioRules,
+  studioRulesHandler,
+} from "../test/studio-settings-fixtures";
 import { signedInHandlers } from "../test/session-handlers";
 import { classPanelName } from "../test/class-panel";
 
@@ -84,6 +88,19 @@ describe("W1 the class panel's bookings", () => {
         removed.push(String(params.bookingId));
         return new Response(null, { status: 204 });
       }),
+    );
+  });
+
+  // Booking ADR-0022: nobody books before the studio opens booking.
+  it("offers no booking before the studio opens it", async () => {
+    server.use(studioRulesHandler({ ...studioRules, bookingOpen: false }));
+    const { panel } = await openSession(/Reformer Pilates, 07:00/);
+
+    expect(await within(panel).findByText("Ana Quiroga")).toBeVisible();
+    await waitFor(() =>
+      expect(
+        within(panel).queryByRole("button", { name: "Reservar a una clienta" }),
+      ).not.toBeInTheDocument(),
     );
   });
 

@@ -2,6 +2,7 @@ import { formatListDate, type SessionDetailDto } from "@pilates/api-contracts";
 import {
   BrandToast,
   boliviaCivilDate,
+  bookingClosedUntil,
   FootScrollView,
   LoadingState,
   NoticeRow,
@@ -11,6 +12,7 @@ import {
   Screen,
   spacing,
   UndoToast,
+  useStudioRules,
   useTransientNotice,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
@@ -81,6 +83,8 @@ export function ClassRosterPanel({ sessionId }: { sessionId: string }) {
 function ClassRoster({ panel = false, sessionId }: { panel?: boolean; sessionId: string }) {
   const navigation = useNavigation<RosterNavigation>();
   const fetcher = useStaffFetcher();
+  // Owner, 2026-12-23: nobody books before the studio opens booking.
+  const closed = bookingClosedUntil(useStudioRules(fetcher)) !== null;
   // Cross-role decision: only the front desk marks «Llegó».
   const assistant = useStaffRole() === "assistant";
   const roster = useClassRoster(sessionId);
@@ -170,10 +174,12 @@ function ClassRoster({ panel = false, sessionId }: { panel?: boolean; sessionId:
         {/* E-H12: the Assistant's one outline action; E-H13: a solid add, an outline cancel. */}
         <View style={bodyScroll.end}>
           {assistant ? (
-            <OutlinedButton label={addLabel} onPress={() => setAdding(true)} />
+            closed ? null : (
+              <OutlinedButton label={addLabel} onPress={() => setAdding(true)} />
+            )
           ) : (
             <>
-              <PrimaryButton label={addLabel} onPress={() => setAdding(true)} />
+              {closed ? null : <PrimaryButton label={addLabel} onPress={() => setAdding(true)} />}
               <OutlinedButton
                 label="Cancelar esta clase"
                 onPress={() => navigation.navigate("CancelSession", { sessionId })}
@@ -189,6 +195,7 @@ function ClassRoster({ panel = false, sessionId }: { panel?: boolean; sessionId:
           classTypeName: session.classType.name,
           full,
           nextPosition: list.waitlist.length + 1,
+          startsAt: session.startsAt,
           when: day.inSentence === "hoy" ? `hoy ${time}` : `${day.inSentence}, ${time}`,
         }}
         onAdd={add}

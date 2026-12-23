@@ -12,15 +12,17 @@ import { createHeartbeatPing } from './monitoring/heartbeat-ping';
 import { createPrismaEvaluationCommands } from './booking/evaluations/prisma-evaluation-commands';
 import { createPrismaSessionMaterializer } from './booking/sessions/prisma-session-materializer';
 import { createPrismaSessionStartChecks } from './booking/sessions/prisma-session-start-checks';
+import { createWaitingGuestPassJob } from './booking/payments/open-waiting-guest-passes';
 import { createPrismaRetentionSweeps } from './system-identity/retention/prisma-retention-sweeps';
 import { createPurchaseIntentExpiryJob } from './booking/payments/purchase-intent-expiry-job';
+import { createPurchaseReminderJob } from './booking/payments/unfinished-purchases/purchase-reminder-job';
 import { createNotificationRecorder } from './notifications/prisma-notification-store';
 import { createPushDeliveryRuntime } from './notifications/push/push-delivery-runtime';
-import { createClassReminderJob } from './notifications/class-reminder-job';
+import { createClassReminderJob } from './booking/class-reminders/class-reminder-job';
 import { createAttendanceReminderJob } from './booking/sessions/attendance-reminder-job';
 import { createPresaleStartedJob } from './booking/presale/presale-started-job';
 import { createFirst90DaysJob } from './booking/first-90-days/prisma-first-90-days';
-import { createSubscriptionReminderJob } from './notifications/subscription-reminder-job';
+import { createRenewalRemindersJob } from './booking/payments/renewal-reminders-job';
 import { createFounderMembershipJob } from './booking/payments/founder-membership-job';
 import { CleanupExpiredPendingAccounts } from './system-identity/registration/cleanup-expired-pending-accounts';
 import { PrismaClientRegistrationUnitOfWork } from './system-identity/registration/prisma-client-registration-unit-of-work';
@@ -110,7 +112,7 @@ async function bootstrap(): Promise<void> {
     imageUploadCleanup: {
       execute: () => cleanupAbandonedUploads({ ...uploadCleanupGateway, now }),
     },
-    subscriptionReminders: createSubscriptionReminderJob(
+    subscriptionReminders: createRenewalRemindersJob(
       prisma,
       now,
       recordNotification,
@@ -120,10 +122,14 @@ async function bootstrap(): Promise<void> {
       now,
       recordNotification,
     ),
+    waitingGuestPasses: createWaitingGuestPassJob(prisma, now),
     first90Days: createFirst90DaysJob(prisma, now, recordNotification),
     // Holds, Purchase Intents and reminders reach the review side too.
     purchaseIntentExpiry: acrossStoreReviewWall(
       createPurchaseIntentExpiryJob(prisma, now, recordNotification),
+    ),
+    purchaseReminders: acrossStoreReviewWall(
+      createPurchaseReminderJob(prisma, now, recordNotification),
     ),
     sessionSchedules: {
       execute: () => sessionMaterializer.materializeSessions(),

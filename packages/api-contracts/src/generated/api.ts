@@ -71,6 +71,7 @@ import type {
   AvailabilityBlockReplacementDto,
   BiometricKeyDto,
   BiometricKeyExchangeDto,
+  BookingAnnouncementDto,
   BookingArrivalDto,
   BranchDirectoryDto,
   BranchEquipmentDto,
@@ -108,6 +109,7 @@ import type {
   ClientSubscriptionDto,
   ClientVerificationEmailDto,
   CloseAccountRequestDto,
+  CloseStudioDto,
   CompleteAccountActivationDto,
   CompleteEmailChangeDto,
   CompletePasswordRecoveryDto,
@@ -156,12 +158,14 @@ import type {
   ExpenseCategoryInputDto,
   ExpenseChangeDto,
   ExpenseInputDto,
+  ExpenseMonthSummaryDto,
   ExpenseReportDto,
   ExpenseVoidDto,
   ExportAdminClientsParams,
   ExportAdminPromotionContactsParams,
   FeedbackReceiptDto,
   FinalizedUploadDto,
+  FirstClassListDto,
   FounderMembershipPageDto,
   FreezeDecisionDto,
   FreezeRequestDto,
@@ -172,11 +176,13 @@ import type {
   GetCurrentClientPhotoParams,
   GetCurrentStaffEarningsParams,
   GetCurrentStaffSalaryPaymentReceiptParams,
+  GetExpenseMonthParams,
   GetExpenseReportParams,
   GetIncomeReportParams,
   GetMonthKpisParams,
   GetMonthResultParams,
   GetNarrativeReportParams,
+  GetOpeningMovesParams,
   GetOwnPayoutQrImageParams,
   GetOwnSalaryPaymentReceiptParams,
   GetPaymentReceiptParams,
@@ -222,6 +228,7 @@ import type {
   ListNotificationsParams,
   ListNutritionistAgendaParams,
   ListPayStatementsParams,
+  ListPendingExpensesParams,
   ListRecommendationsParams,
   ListSessionAvailabilityParams,
   ListSessionSchedulesParams,
@@ -243,7 +250,9 @@ import type {
   NutritionistAgendaPageDto,
   ObservePaymentDto,
   ObservedPaymentDto,
+  OpenPurchaseDto,
   OpeningBudgetSeedDto,
+  OpeningMovesDto,
   OwnEarlierMonthDto,
   OwnMonthEarningsDto,
   OwnReferralCodeDto,
@@ -260,12 +269,14 @@ import type {
   PendingClientRegistrationDto,
   PendingEmailChangeStateDto,
   PendingEmailCorrectionDto,
+  PendingExpensesDto,
   PendingPaymentDto,
   PendingRegistrationContinuationDto,
   PendingRegistrationStatusDto,
   PendingUploadDto,
   PendingVerificationResendDto,
   PlanDto,
+  PlanEndingListDto,
   PlanInputDto,
   PlanQuotesDto,
   PlanVisibilityDto,
@@ -275,6 +286,7 @@ import type {
   PromotionOrderDto,
   PromotionsConsentDto,
   PurchaseIntentDto,
+  QrQuoteDto,
   ReadinessResponseDto,
   RecommendationDto,
   RecommendationListDto,
@@ -288,6 +300,7 @@ import type {
   RegularizePaymentDto,
   RejectDayOffDto,
   RejectPaymentDto,
+  RepeatedExpenseEndDto,
   ReportPayoutQrProblemDto,
   ReportSaleMistakeDto,
   RequestDayOffDto,
@@ -327,6 +340,7 @@ import type {
   SetStaffPhotoDto,
   SetStaffSalaryDto,
   SetTrainerReferralCodeDto,
+  ShowQrDto,
   StaffInvoiceDto,
   StaffInvoiceListDto,
   StaffMemberDto,
@@ -338,6 +352,9 @@ import type {
   StaffSalariesDto,
   StartClientRegistrationDto,
   StartImpersonationDto,
+  StudioClosureDatesDto,
+  StudioClosureDto,
+  StudioClosurePreviewDto,
   StudioRecomputeDto,
   StudioRecomputeInputDto,
   StudioRulesDto,
@@ -353,6 +370,7 @@ import type {
   TrainerSessionRosterDto,
   TransferInstructionsDto,
   TriageFeedbackDto,
+  UnfinishedPurchaseListDto,
   UnreadNotificationCountDto,
   UpcomingBookingDto,
   UpdateAdminClientProfileDto,
@@ -19635,6 +19653,235 @@ export const useRecordAssistantFrontDeskTransfer = <
   );
 };
 
+export type holdQrPriceResponse200 = {
+  data: QrQuoteDto;
+  status: 200;
+};
+
+export type holdQrPriceResponseSuccess = holdQrPriceResponse200 & {
+  headers: Headers;
+};
+export type holdQrPriceResponse = holdQrPriceResponseSuccess;
+
+export const getHoldQrPriceUrl = (clientId: string) => {
+  return `/api/v1/assistant/clients/${clientId}/qr-hold`;
+};
+
+export const holdQrPrice = async (
+  clientId: string,
+  showQrDto: ShowQrDto,
+  options?: RequestInit,
+  fetchFn?: typeof globalThis.fetch,
+): Promise<holdQrPriceResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit["headers"]>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+  const res = await (fetchFn ?? fetch)(getHoldQrPriceUrl(clientId), {
+    ...options,
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      ...getHeaders(options?.headers),
+    },
+    body: JSON.stringify(showQrDto),
+  });
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: holdQrPriceResponse["data"] = body ? JSON.parse(body) : {};
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as holdQrPriceResponse;
+};
+
+export const getHoldQrPriceMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof holdQrPrice>>,
+    TError,
+    HoldQrPriceMutationVariables,
+    TContext
+  >;
+  fetch?: RequestInit;
+  fetcher?: typeof globalThis.fetch;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof holdQrPrice>>,
+  TError,
+  HoldQrPriceMutationVariables,
+  TContext
+> => {
+  const mutationKey = ["holdQrPrice"];
+  const {
+    mutation: mutationOptions,
+    fetch: fetchOptions,
+    fetcher: fetcherFn,
+  } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, fetch: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof holdQrPrice>>,
+    HoldQrPriceMutationVariables
+  > = (props) => {
+    const { clientId, data } = props ?? {};
+
+    return holdQrPrice(clientId, data, fetchOptions, fetcherFn);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type HoldQrPriceMutationResult = NonNullable<
+  Awaited<ReturnType<typeof holdQrPrice>>
+>;
+export type HoldQrPriceMutationBody = ShowQrDto;
+export type HoldQrPriceMutationError = unknown;
+export type HoldQrPriceMutationVariables = {
+  clientId: string;
+  data: ShowQrDto;
+};
+
+export const useHoldQrPrice = <TError = unknown, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof holdQrPrice>>,
+      TError,
+      HoldQrPriceMutationVariables,
+      TContext
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof holdQrPrice>>,
+  TError,
+  HoldQrPriceMutationVariables,
+  TContext
+> => {
+  return useMutation(getHoldQrPriceMutationOptions(options), queryClient);
+};
+
+export type releaseQrPriceResponse204 = {
+  data: void;
+  status: 204;
+};
+
+export type releaseQrPriceResponseSuccess = releaseQrPriceResponse204 & {
+  headers: Headers;
+};
+export type releaseQrPriceResponse = releaseQrPriceResponseSuccess;
+
+export const getReleaseQrPriceUrl = (clientId: string) => {
+  return `/api/v1/assistant/clients/${clientId}/qr-hold`;
+};
+
+export const releaseQrPrice = async (
+  clientId: string,
+  options?: RequestInit,
+  fetchFn?: typeof globalThis.fetch,
+): Promise<releaseQrPriceResponse> => {
+  const res = await (fetchFn ?? fetch)(getReleaseQrPriceUrl(clientId), {
+    ...options,
+    method: "DELETE",
+  });
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: releaseQrPriceResponse["data"] = body
+    ? JSON.parse(body)
+    : undefined;
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as releaseQrPriceResponse;
+};
+
+export const getReleaseQrPriceMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof releaseQrPrice>>,
+    TError,
+    ReleaseQrPriceMutationVariables,
+    TContext
+  >;
+  fetch?: RequestInit;
+  fetcher?: typeof globalThis.fetch;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof releaseQrPrice>>,
+  TError,
+  ReleaseQrPriceMutationVariables,
+  TContext
+> => {
+  const mutationKey = ["releaseQrPrice"];
+  const {
+    mutation: mutationOptions,
+    fetch: fetchOptions,
+    fetcher: fetcherFn,
+  } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, fetch: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof releaseQrPrice>>,
+    ReleaseQrPriceMutationVariables
+  > = (props) => {
+    const { clientId } = props ?? {};
+
+    return releaseQrPrice(clientId, fetchOptions, fetcherFn);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ReleaseQrPriceMutationResult = NonNullable<
+  Awaited<ReturnType<typeof releaseQrPrice>>
+>;
+
+export type ReleaseQrPriceMutationError = unknown;
+export type ReleaseQrPriceMutationVariables = { clientId: string };
+
+export const useReleaseQrPrice = <TError = unknown, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof releaseQrPrice>>,
+      TError,
+      ReleaseQrPriceMutationVariables,
+      TContext
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof releaseQrPrice>>,
+  TError,
+  ReleaseQrPriceMutationVariables,
+  TContext
+> => {
+  return useMutation(getReleaseQrPriceMutationOptions(options), queryClient);
+};
+
 export type listAdminClientsResponse200 = {
   data: AdminClientPageDto;
   status: 200;
@@ -24053,6 +24300,207 @@ export const useUpdateStudioSettings = <TError = unknown, TContext = unknown>(
   );
 };
 
+export type getOpeningMovesResponse200 = {
+  data: OpeningMovesDto;
+  status: 200;
+};
+
+export type getOpeningMovesResponseSuccess = getOpeningMovesResponse200 & {
+  headers: Headers;
+};
+export type getOpeningMovesResponse = getOpeningMovesResponseSuccess;
+
+export const getGetOpeningMovesUrl = (params: GetOpeningMovesParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/v1/administrator/studio-settings/opening-moves?${stringifiedParams}`
+    : `/api/v1/administrator/studio-settings/opening-moves`;
+};
+
+export const getOpeningMoves = async (
+  params: GetOpeningMovesParams,
+  options?: RequestInit,
+  fetchFn?: typeof globalThis.fetch,
+): Promise<getOpeningMovesResponse> => {
+  const res = await (fetchFn ?? fetch)(getGetOpeningMovesUrl(params), {
+    ...options,
+    method: "GET",
+  });
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: getOpeningMovesResponse["data"] = body ? JSON.parse(body) : {};
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as getOpeningMovesResponse;
+};
+
+export const getGetOpeningMovesQueryKey = (params?: GetOpeningMovesParams) => {
+  return [
+    `/api/v1/administrator/studio-settings/opening-moves`,
+    ...(params ? [params] : []),
+  ] as const;
+};
+
+export const getGetOpeningMovesQueryOptions = <
+  TData = Awaited<ReturnType<typeof getOpeningMoves>>,
+  TError = unknown,
+>(
+  params: GetOpeningMovesParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getOpeningMoves>>,
+        TError,
+        TData
+      >
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+) => {
+  const {
+    query: queryOptions,
+    fetch: fetchOptions,
+    fetcher: fetcherFn,
+  } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetOpeningMovesQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getOpeningMoves>>> = ({
+    signal,
+  }) => getOpeningMoves(params, { signal, ...fetchOptions }, fetcherFn);
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getOpeningMoves>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GetOpeningMovesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getOpeningMoves>>
+>;
+export type GetOpeningMovesQueryError = unknown;
+
+export function useGetOpeningMoves<
+  TData = Awaited<ReturnType<typeof getOpeningMoves>>,
+  TError = unknown,
+>(
+  params: GetOpeningMovesParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getOpeningMoves>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getOpeningMoves>>,
+          TError,
+          Awaited<ReturnType<typeof getOpeningMoves>>
+        >,
+        "initialData"
+      >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useGetOpeningMoves<
+  TData = Awaited<ReturnType<typeof getOpeningMoves>>,
+  TError = unknown,
+>(
+  params: GetOpeningMovesParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getOpeningMoves>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getOpeningMoves>>,
+          TError,
+          Awaited<ReturnType<typeof getOpeningMoves>>
+        >,
+        "initialData"
+      >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useGetOpeningMoves<
+  TData = Awaited<ReturnType<typeof getOpeningMoves>>,
+  TError = unknown,
+>(
+  params: GetOpeningMovesParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getOpeningMoves>>,
+        TError,
+        TData
+      >
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+
+export function useGetOpeningMoves<
+  TData = Awaited<ReturnType<typeof getOpeningMoves>>,
+  TError = unknown,
+>(
+  params: GetOpeningMovesParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getOpeningMoves>>,
+        TError,
+        TData
+      >
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getGetOpeningMovesQueryOptions(params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
 export type getStudioRulesResponse200 = {
   data: StudioRulesDto;
   status: 200;
@@ -24210,6 +24658,291 @@ export function useGetStudioRules<
 
   return withQueryKey(query, queryOptions.queryKey);
 }
+
+export type getBookingAnnouncementResponse200 = {
+  data: BookingAnnouncementDto;
+  status: 200;
+};
+
+export type getBookingAnnouncementResponseSuccess =
+  getBookingAnnouncementResponse200 & {
+    headers: Headers;
+  };
+export type getBookingAnnouncementResponse =
+  getBookingAnnouncementResponseSuccess;
+
+export const getGetBookingAnnouncementUrl = () => {
+  return `/api/v1/administrator/booking-announcement`;
+};
+
+export const getBookingAnnouncement = async (
+  options?: RequestInit,
+  fetchFn?: typeof globalThis.fetch,
+): Promise<getBookingAnnouncementResponse> => {
+  const res = await (fetchFn ?? fetch)(getGetBookingAnnouncementUrl(), {
+    ...options,
+    method: "GET",
+  });
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: getBookingAnnouncementResponse["data"] = body
+    ? JSON.parse(body)
+    : {};
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as getBookingAnnouncementResponse;
+};
+
+export const getGetBookingAnnouncementQueryKey = () => {
+  return [`/api/v1/administrator/booking-announcement`] as const;
+};
+
+export const getGetBookingAnnouncementQueryOptions = <
+  TData = Awaited<ReturnType<typeof getBookingAnnouncement>>,
+  TError = unknown,
+>(options?: {
+  query?: Partial<
+    UseQueryOptions<
+      Awaited<ReturnType<typeof getBookingAnnouncement>>,
+      TError,
+      TData
+    >
+  >;
+  fetch?: RequestInit;
+  fetcher?: typeof globalThis.fetch;
+}) => {
+  const {
+    query: queryOptions,
+    fetch: fetchOptions,
+    fetcher: fetcherFn,
+  } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetBookingAnnouncementQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getBookingAnnouncement>>
+  > = ({ signal }) =>
+    getBookingAnnouncement({ signal, ...fetchOptions }, fetcherFn);
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getBookingAnnouncement>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GetBookingAnnouncementQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getBookingAnnouncement>>
+>;
+export type GetBookingAnnouncementQueryError = unknown;
+
+export function useGetBookingAnnouncement<
+  TData = Awaited<ReturnType<typeof getBookingAnnouncement>>,
+  TError = unknown,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getBookingAnnouncement>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getBookingAnnouncement>>,
+          TError,
+          Awaited<ReturnType<typeof getBookingAnnouncement>>
+        >,
+        "initialData"
+      >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useGetBookingAnnouncement<
+  TData = Awaited<ReturnType<typeof getBookingAnnouncement>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getBookingAnnouncement>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getBookingAnnouncement>>,
+          TError,
+          Awaited<ReturnType<typeof getBookingAnnouncement>>
+        >,
+        "initialData"
+      >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useGetBookingAnnouncement<
+  TData = Awaited<ReturnType<typeof getBookingAnnouncement>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getBookingAnnouncement>>,
+        TError,
+        TData
+      >
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+
+export function useGetBookingAnnouncement<
+  TData = Awaited<ReturnType<typeof getBookingAnnouncement>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getBookingAnnouncement>>,
+        TError,
+        TData
+      >
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getGetBookingAnnouncementQueryOptions(options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export type announceBookingResponse200 = {
+  data: BookingAnnouncementDto;
+  status: 200;
+};
+
+export type announceBookingResponseSuccess = announceBookingResponse200 & {
+  headers: Headers;
+};
+export type announceBookingResponse = announceBookingResponseSuccess;
+
+export const getAnnounceBookingUrl = () => {
+  return `/api/v1/administrator/booking-announcement`;
+};
+
+export const announceBooking = async (
+  options?: RequestInit,
+  fetchFn?: typeof globalThis.fetch,
+): Promise<announceBookingResponse> => {
+  const res = await (fetchFn ?? fetch)(getAnnounceBookingUrl(), {
+    ...options,
+    method: "POST",
+  });
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: announceBookingResponse["data"] = body ? JSON.parse(body) : {};
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as announceBookingResponse;
+};
+
+export const getAnnounceBookingMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof announceBooking>>,
+    TError,
+    void,
+    TContext
+  >;
+  fetch?: RequestInit;
+  fetcher?: typeof globalThis.fetch;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof announceBooking>>,
+  TError,
+  void,
+  TContext
+> => {
+  const mutationKey = ["announceBooking"];
+  const {
+    mutation: mutationOptions,
+    fetch: fetchOptions,
+    fetcher: fetcherFn,
+  } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, fetch: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof announceBooking>>,
+    void
+  > = () => {
+    return announceBooking(fetchOptions, fetcherFn);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type AnnounceBookingMutationResult = NonNullable<
+  Awaited<ReturnType<typeof announceBooking>>
+>;
+
+export type AnnounceBookingMutationError = unknown;
+
+export const useAnnounceBooking = <TError = unknown, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof announceBooking>>,
+      TError,
+      void,
+      TContext
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof announceBooking>>,
+  TError,
+  void,
+  TContext
+> => {
+  return useMutation(getAnnounceBookingMutationOptions(options), queryClient);
+};
 
 export type getStudioTransferQrResponse200 = {
   data: StudioTransferQrDto;
@@ -27263,6 +27996,1325 @@ export function useListClientSales<
   queryKey: DataTag<QueryKey, TData, TError>;
 } {
   const queryOptions = getListClientSalesQueryOptions(clientId, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export type listUnfinishedPurchasesResponse200 = {
+  data: UnfinishedPurchaseListDto;
+  status: 200;
+};
+
+export type listUnfinishedPurchasesResponseSuccess =
+  listUnfinishedPurchasesResponse200 & {
+    headers: Headers;
+  };
+export type listUnfinishedPurchasesResponse =
+  listUnfinishedPurchasesResponseSuccess;
+
+export const getListUnfinishedPurchasesUrl = () => {
+  return `/api/v1/administrator/unfinished-purchases`;
+};
+
+export const listUnfinishedPurchases = async (
+  options?: RequestInit,
+  fetchFn?: typeof globalThis.fetch,
+): Promise<listUnfinishedPurchasesResponse> => {
+  const res = await (fetchFn ?? fetch)(getListUnfinishedPurchasesUrl(), {
+    ...options,
+    method: "GET",
+  });
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: listUnfinishedPurchasesResponse["data"] = body
+    ? JSON.parse(body)
+    : {};
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as listUnfinishedPurchasesResponse;
+};
+
+export const getListUnfinishedPurchasesQueryKey = () => {
+  return [`/api/v1/administrator/unfinished-purchases`] as const;
+};
+
+export const getListUnfinishedPurchasesQueryOptions = <
+  TData = Awaited<ReturnType<typeof listUnfinishedPurchases>>,
+  TError = unknown,
+>(options?: {
+  query?: Partial<
+    UseQueryOptions<
+      Awaited<ReturnType<typeof listUnfinishedPurchases>>,
+      TError,
+      TData
+    >
+  >;
+  fetch?: RequestInit;
+  fetcher?: typeof globalThis.fetch;
+}) => {
+  const {
+    query: queryOptions,
+    fetch: fetchOptions,
+    fetcher: fetcherFn,
+  } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getListUnfinishedPurchasesQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listUnfinishedPurchases>>
+  > = ({ signal }) =>
+    listUnfinishedPurchases({ signal, ...fetchOptions }, fetcherFn);
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listUnfinishedPurchases>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type ListUnfinishedPurchasesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listUnfinishedPurchases>>
+>;
+export type ListUnfinishedPurchasesQueryError = unknown;
+
+export function useListUnfinishedPurchases<
+  TData = Awaited<ReturnType<typeof listUnfinishedPurchases>>,
+  TError = unknown,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listUnfinishedPurchases>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listUnfinishedPurchases>>,
+          TError,
+          Awaited<ReturnType<typeof listUnfinishedPurchases>>
+        >,
+        "initialData"
+      >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useListUnfinishedPurchases<
+  TData = Awaited<ReturnType<typeof listUnfinishedPurchases>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listUnfinishedPurchases>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listUnfinishedPurchases>>,
+          TError,
+          Awaited<ReturnType<typeof listUnfinishedPurchases>>
+        >,
+        "initialData"
+      >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useListUnfinishedPurchases<
+  TData = Awaited<ReturnType<typeof listUnfinishedPurchases>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listUnfinishedPurchases>>,
+        TError,
+        TData
+      >
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+
+export function useListUnfinishedPurchases<
+  TData = Awaited<ReturnType<typeof listUnfinishedPurchases>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listUnfinishedPurchases>>,
+        TError,
+        TData
+      >
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getListUnfinishedPurchasesQueryOptions(options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export type markUnfinishedPurchaseContactedResponse204 = {
+  data: void;
+  status: 204;
+};
+
+export type markUnfinishedPurchaseContactedResponseSuccess =
+  markUnfinishedPurchaseContactedResponse204 & {
+    headers: Headers;
+  };
+export type markUnfinishedPurchaseContactedResponse =
+  markUnfinishedPurchaseContactedResponseSuccess;
+
+export const getMarkUnfinishedPurchaseContactedUrl = (
+  purchaseIntentId: string,
+) => {
+  return `/api/v1/administrator/unfinished-purchases/${purchaseIntentId}/contacted`;
+};
+
+export const markUnfinishedPurchaseContacted = async (
+  purchaseIntentId: string,
+  options?: RequestInit,
+  fetchFn?: typeof globalThis.fetch,
+): Promise<markUnfinishedPurchaseContactedResponse> => {
+  const res = await (fetchFn ?? fetch)(
+    getMarkUnfinishedPurchaseContactedUrl(purchaseIntentId),
+    {
+      ...options,
+      method: "POST",
+    },
+  );
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: markUnfinishedPurchaseContactedResponse["data"] = body
+    ? JSON.parse(body)
+    : undefined;
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as markUnfinishedPurchaseContactedResponse;
+};
+
+export const getMarkUnfinishedPurchaseContactedMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof markUnfinishedPurchaseContacted>>,
+    TError,
+    MarkUnfinishedPurchaseContactedMutationVariables,
+    TContext
+  >;
+  fetch?: RequestInit;
+  fetcher?: typeof globalThis.fetch;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof markUnfinishedPurchaseContacted>>,
+  TError,
+  MarkUnfinishedPurchaseContactedMutationVariables,
+  TContext
+> => {
+  const mutationKey = ["markUnfinishedPurchaseContacted"];
+  const {
+    mutation: mutationOptions,
+    fetch: fetchOptions,
+    fetcher: fetcherFn,
+  } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, fetch: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof markUnfinishedPurchaseContacted>>,
+    MarkUnfinishedPurchaseContactedMutationVariables
+  > = (props) => {
+    const { purchaseIntentId } = props ?? {};
+
+    return markUnfinishedPurchaseContacted(
+      purchaseIntentId,
+      fetchOptions,
+      fetcherFn,
+    );
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type MarkUnfinishedPurchaseContactedMutationResult = NonNullable<
+  Awaited<ReturnType<typeof markUnfinishedPurchaseContacted>>
+>;
+
+export type MarkUnfinishedPurchaseContactedMutationError = unknown;
+export type MarkUnfinishedPurchaseContactedMutationVariables = {
+  purchaseIntentId: string;
+};
+
+export const useMarkUnfinishedPurchaseContacted = <
+  TError = unknown,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof markUnfinishedPurchaseContacted>>,
+      TError,
+      MarkUnfinishedPurchaseContactedMutationVariables,
+      TContext
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof markUnfinishedPurchaseContacted>>,
+  TError,
+  MarkUnfinishedPurchaseContactedMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getMarkUnfinishedPurchaseContactedMutationOptions(options),
+    queryClient,
+  );
+};
+
+export type undoUnfinishedPurchaseContactedResponse204 = {
+  data: void;
+  status: 204;
+};
+
+export type undoUnfinishedPurchaseContactedResponseSuccess =
+  undoUnfinishedPurchaseContactedResponse204 & {
+    headers: Headers;
+  };
+export type undoUnfinishedPurchaseContactedResponse =
+  undoUnfinishedPurchaseContactedResponseSuccess;
+
+export const getUndoUnfinishedPurchaseContactedUrl = (
+  purchaseIntentId: string,
+) => {
+  return `/api/v1/administrator/unfinished-purchases/${purchaseIntentId}/contacted`;
+};
+
+export const undoUnfinishedPurchaseContacted = async (
+  purchaseIntentId: string,
+  options?: RequestInit,
+  fetchFn?: typeof globalThis.fetch,
+): Promise<undoUnfinishedPurchaseContactedResponse> => {
+  const res = await (fetchFn ?? fetch)(
+    getUndoUnfinishedPurchaseContactedUrl(purchaseIntentId),
+    {
+      ...options,
+      method: "DELETE",
+    },
+  );
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: undoUnfinishedPurchaseContactedResponse["data"] = body
+    ? JSON.parse(body)
+    : undefined;
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as undoUnfinishedPurchaseContactedResponse;
+};
+
+export const getUndoUnfinishedPurchaseContactedMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof undoUnfinishedPurchaseContacted>>,
+    TError,
+    UndoUnfinishedPurchaseContactedMutationVariables,
+    TContext
+  >;
+  fetch?: RequestInit;
+  fetcher?: typeof globalThis.fetch;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof undoUnfinishedPurchaseContacted>>,
+  TError,
+  UndoUnfinishedPurchaseContactedMutationVariables,
+  TContext
+> => {
+  const mutationKey = ["undoUnfinishedPurchaseContacted"];
+  const {
+    mutation: mutationOptions,
+    fetch: fetchOptions,
+    fetcher: fetcherFn,
+  } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, fetch: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof undoUnfinishedPurchaseContacted>>,
+    UndoUnfinishedPurchaseContactedMutationVariables
+  > = (props) => {
+    const { purchaseIntentId } = props ?? {};
+
+    return undoUnfinishedPurchaseContacted(
+      purchaseIntentId,
+      fetchOptions,
+      fetcherFn,
+    );
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UndoUnfinishedPurchaseContactedMutationResult = NonNullable<
+  Awaited<ReturnType<typeof undoUnfinishedPurchaseContacted>>
+>;
+
+export type UndoUnfinishedPurchaseContactedMutationError = unknown;
+export type UndoUnfinishedPurchaseContactedMutationVariables = {
+  purchaseIntentId: string;
+};
+
+export const useUndoUnfinishedPurchaseContacted = <
+  TError = unknown,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof undoUnfinishedPurchaseContacted>>,
+      TError,
+      UndoUnfinishedPurchaseContactedMutationVariables,
+      TContext
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof undoUnfinishedPurchaseContacted>>,
+  TError,
+  UndoUnfinishedPurchaseContactedMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getUndoUnfinishedPurchaseContactedMutationOptions(options),
+    queryClient,
+  );
+};
+
+export type closeUnfinishedPurchaseResponse204 = {
+  data: void;
+  status: 204;
+};
+
+export type closeUnfinishedPurchaseResponseSuccess =
+  closeUnfinishedPurchaseResponse204 & {
+    headers: Headers;
+  };
+export type closeUnfinishedPurchaseResponse =
+  closeUnfinishedPurchaseResponseSuccess;
+
+export const getCloseUnfinishedPurchaseUrl = (purchaseIntentId: string) => {
+  return `/api/v1/administrator/unfinished-purchases/${purchaseIntentId}/close`;
+};
+
+export const closeUnfinishedPurchase = async (
+  purchaseIntentId: string,
+  options?: RequestInit,
+  fetchFn?: typeof globalThis.fetch,
+): Promise<closeUnfinishedPurchaseResponse> => {
+  const res = await (fetchFn ?? fetch)(
+    getCloseUnfinishedPurchaseUrl(purchaseIntentId),
+    {
+      ...options,
+      method: "POST",
+    },
+  );
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: closeUnfinishedPurchaseResponse["data"] = body
+    ? JSON.parse(body)
+    : undefined;
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as closeUnfinishedPurchaseResponse;
+};
+
+export const getCloseUnfinishedPurchaseMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof closeUnfinishedPurchase>>,
+    TError,
+    CloseUnfinishedPurchaseMutationVariables,
+    TContext
+  >;
+  fetch?: RequestInit;
+  fetcher?: typeof globalThis.fetch;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof closeUnfinishedPurchase>>,
+  TError,
+  CloseUnfinishedPurchaseMutationVariables,
+  TContext
+> => {
+  const mutationKey = ["closeUnfinishedPurchase"];
+  const {
+    mutation: mutationOptions,
+    fetch: fetchOptions,
+    fetcher: fetcherFn,
+  } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, fetch: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof closeUnfinishedPurchase>>,
+    CloseUnfinishedPurchaseMutationVariables
+  > = (props) => {
+    const { purchaseIntentId } = props ?? {};
+
+    return closeUnfinishedPurchase(purchaseIntentId, fetchOptions, fetcherFn);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CloseUnfinishedPurchaseMutationResult = NonNullable<
+  Awaited<ReturnType<typeof closeUnfinishedPurchase>>
+>;
+
+export type CloseUnfinishedPurchaseMutationError = unknown;
+export type CloseUnfinishedPurchaseMutationVariables = {
+  purchaseIntentId: string;
+};
+
+export const useCloseUnfinishedPurchase = <
+  TError = unknown,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof closeUnfinishedPurchase>>,
+      TError,
+      CloseUnfinishedPurchaseMutationVariables,
+      TContext
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof closeUnfinishedPurchase>>,
+  TError,
+  CloseUnfinishedPurchaseMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getCloseUnfinishedPurchaseMutationOptions(options),
+    queryClient,
+  );
+};
+
+export type getClientOpenPurchaseResponse200 = {
+  data: OpenPurchaseDto;
+  status: 200;
+};
+
+export type getClientOpenPurchaseResponseSuccess =
+  getClientOpenPurchaseResponse200 & {
+    headers: Headers;
+  };
+export type getClientOpenPurchaseResponse =
+  getClientOpenPurchaseResponseSuccess;
+
+export const getGetClientOpenPurchaseUrl = (clientId: string) => {
+  return `/api/v1/assistant/clients/${clientId}/open-purchase`;
+};
+
+export const getClientOpenPurchase = async (
+  clientId: string,
+  options?: RequestInit,
+  fetchFn?: typeof globalThis.fetch,
+): Promise<getClientOpenPurchaseResponse> => {
+  const res = await (fetchFn ?? fetch)(getGetClientOpenPurchaseUrl(clientId), {
+    ...options,
+    method: "GET",
+  });
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: getClientOpenPurchaseResponse["data"] = body
+    ? JSON.parse(body)
+    : {};
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as getClientOpenPurchaseResponse;
+};
+
+export const getGetClientOpenPurchaseQueryKey = (clientId: string) => {
+  return [`/api/v1/assistant/clients/${clientId}/open-purchase`] as const;
+};
+
+export const getGetClientOpenPurchaseQueryOptions = <
+  TData = Awaited<ReturnType<typeof getClientOpenPurchase>>,
+  TError = unknown,
+>(
+  clientId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getClientOpenPurchase>>,
+        TError,
+        TData
+      >
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+) => {
+  const {
+    query: queryOptions,
+    fetch: fetchOptions,
+    fetcher: fetcherFn,
+  } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetClientOpenPurchaseQueryKey(clientId);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getClientOpenPurchase>>
+  > = ({ signal }) =>
+    getClientOpenPurchase(clientId, { signal, ...fetchOptions }, fetcherFn);
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: clientId !== null && clientId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getClientOpenPurchase>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GetClientOpenPurchaseQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getClientOpenPurchase>>
+>;
+export type GetClientOpenPurchaseQueryError = unknown;
+
+export function useGetClientOpenPurchase<
+  TData = Awaited<ReturnType<typeof getClientOpenPurchase>>,
+  TError = unknown,
+>(
+  clientId: string,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getClientOpenPurchase>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getClientOpenPurchase>>,
+          TError,
+          Awaited<ReturnType<typeof getClientOpenPurchase>>
+        >,
+        "initialData"
+      >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useGetClientOpenPurchase<
+  TData = Awaited<ReturnType<typeof getClientOpenPurchase>>,
+  TError = unknown,
+>(
+  clientId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getClientOpenPurchase>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getClientOpenPurchase>>,
+          TError,
+          Awaited<ReturnType<typeof getClientOpenPurchase>>
+        >,
+        "initialData"
+      >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useGetClientOpenPurchase<
+  TData = Awaited<ReturnType<typeof getClientOpenPurchase>>,
+  TError = unknown,
+>(
+  clientId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getClientOpenPurchase>>,
+        TError,
+        TData
+      >
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+
+export function useGetClientOpenPurchase<
+  TData = Awaited<ReturnType<typeof getClientOpenPurchase>>,
+  TError = unknown,
+>(
+  clientId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getClientOpenPurchase>>,
+        TError,
+        TData
+      >
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getGetClientOpenPurchaseQueryOptions(clientId, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export type closeClientOpenPurchaseResponse204 = {
+  data: void;
+  status: 204;
+};
+
+export type closeClientOpenPurchaseResponseSuccess =
+  closeClientOpenPurchaseResponse204 & {
+    headers: Headers;
+  };
+export type closeClientOpenPurchaseResponse =
+  closeClientOpenPurchaseResponseSuccess;
+
+export const getCloseClientOpenPurchaseUrl = (purchaseIntentId: string) => {
+  return `/api/v1/assistant/purchase-intents/${purchaseIntentId}/close`;
+};
+
+export const closeClientOpenPurchase = async (
+  purchaseIntentId: string,
+  options?: RequestInit,
+  fetchFn?: typeof globalThis.fetch,
+): Promise<closeClientOpenPurchaseResponse> => {
+  const res = await (fetchFn ?? fetch)(
+    getCloseClientOpenPurchaseUrl(purchaseIntentId),
+    {
+      ...options,
+      method: "POST",
+    },
+  );
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: closeClientOpenPurchaseResponse["data"] = body
+    ? JSON.parse(body)
+    : undefined;
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as closeClientOpenPurchaseResponse;
+};
+
+export const getCloseClientOpenPurchaseMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof closeClientOpenPurchase>>,
+    TError,
+    CloseClientOpenPurchaseMutationVariables,
+    TContext
+  >;
+  fetch?: RequestInit;
+  fetcher?: typeof globalThis.fetch;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof closeClientOpenPurchase>>,
+  TError,
+  CloseClientOpenPurchaseMutationVariables,
+  TContext
+> => {
+  const mutationKey = ["closeClientOpenPurchase"];
+  const {
+    mutation: mutationOptions,
+    fetch: fetchOptions,
+    fetcher: fetcherFn,
+  } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, fetch: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof closeClientOpenPurchase>>,
+    CloseClientOpenPurchaseMutationVariables
+  > = (props) => {
+    const { purchaseIntentId } = props ?? {};
+
+    return closeClientOpenPurchase(purchaseIntentId, fetchOptions, fetcherFn);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CloseClientOpenPurchaseMutationResult = NonNullable<
+  Awaited<ReturnType<typeof closeClientOpenPurchase>>
+>;
+
+export type CloseClientOpenPurchaseMutationError = unknown;
+export type CloseClientOpenPurchaseMutationVariables = {
+  purchaseIntentId: string;
+};
+
+export const useCloseClientOpenPurchase = <
+  TError = unknown,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof closeClientOpenPurchase>>,
+      TError,
+      CloseClientOpenPurchaseMutationVariables,
+      TContext
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof closeClientOpenPurchase>>,
+  TError,
+  CloseClientOpenPurchaseMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getCloseClientOpenPurchaseMutationOptions(options),
+    queryClient,
+  );
+};
+
+export type closePurchaseIntentResponse204 = {
+  data: void;
+  status: 204;
+};
+
+export type closePurchaseIntentResponseSuccess =
+  closePurchaseIntentResponse204 & {
+    headers: Headers;
+  };
+export type closePurchaseIntentResponse = closePurchaseIntentResponseSuccess;
+
+export const getClosePurchaseIntentUrl = (purchaseIntentId: string) => {
+  return `/api/v1/purchase-intents/${purchaseIntentId}/close`;
+};
+
+export const closePurchaseIntent = async (
+  purchaseIntentId: string,
+  options?: RequestInit,
+  fetchFn?: typeof globalThis.fetch,
+): Promise<closePurchaseIntentResponse> => {
+  const res = await (fetchFn ?? fetch)(
+    getClosePurchaseIntentUrl(purchaseIntentId),
+    {
+      ...options,
+      method: "POST",
+    },
+  );
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: closePurchaseIntentResponse["data"] = body
+    ? JSON.parse(body)
+    : undefined;
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as closePurchaseIntentResponse;
+};
+
+export const getClosePurchaseIntentMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof closePurchaseIntent>>,
+    TError,
+    ClosePurchaseIntentMutationVariables,
+    TContext
+  >;
+  fetch?: RequestInit;
+  fetcher?: typeof globalThis.fetch;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof closePurchaseIntent>>,
+  TError,
+  ClosePurchaseIntentMutationVariables,
+  TContext
+> => {
+  const mutationKey = ["closePurchaseIntent"];
+  const {
+    mutation: mutationOptions,
+    fetch: fetchOptions,
+    fetcher: fetcherFn,
+  } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, fetch: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof closePurchaseIntent>>,
+    ClosePurchaseIntentMutationVariables
+  > = (props) => {
+    const { purchaseIntentId } = props ?? {};
+
+    return closePurchaseIntent(purchaseIntentId, fetchOptions, fetcherFn);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ClosePurchaseIntentMutationResult = NonNullable<
+  Awaited<ReturnType<typeof closePurchaseIntent>>
+>;
+
+export type ClosePurchaseIntentMutationError = unknown;
+export type ClosePurchaseIntentMutationVariables = { purchaseIntentId: string };
+
+export const useClosePurchaseIntent = <TError = unknown, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof closePurchaseIntent>>,
+      TError,
+      ClosePurchaseIntentMutationVariables,
+      TContext
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof closePurchaseIntent>>,
+  TError,
+  ClosePurchaseIntentMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getClosePurchaseIntentMutationOptions(options),
+    queryClient,
+  );
+};
+
+export type listFirstClassResponse200 = {
+  data: FirstClassListDto;
+  status: 200;
+};
+
+export type listFirstClassResponseSuccess = listFirstClassResponse200 & {
+  headers: Headers;
+};
+export type listFirstClassResponse = listFirstClassResponseSuccess;
+
+export const getListFirstClassUrl = () => {
+  return `/api/v1/administrator/first-class`;
+};
+
+export const listFirstClass = async (
+  options?: RequestInit,
+  fetchFn?: typeof globalThis.fetch,
+): Promise<listFirstClassResponse> => {
+  const res = await (fetchFn ?? fetch)(getListFirstClassUrl(), {
+    ...options,
+    method: "GET",
+  });
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: listFirstClassResponse["data"] = body ? JSON.parse(body) : {};
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as listFirstClassResponse;
+};
+
+export const getListFirstClassQueryKey = () => {
+  return [`/api/v1/administrator/first-class`] as const;
+};
+
+export const getListFirstClassQueryOptions = <
+  TData = Awaited<ReturnType<typeof listFirstClass>>,
+  TError = unknown,
+>(options?: {
+  query?: Partial<
+    UseQueryOptions<Awaited<ReturnType<typeof listFirstClass>>, TError, TData>
+  >;
+  fetch?: RequestInit;
+  fetcher?: typeof globalThis.fetch;
+}) => {
+  const {
+    query: queryOptions,
+    fetch: fetchOptions,
+    fetcher: fetcherFn,
+  } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListFirstClassQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listFirstClass>>> = ({
+    signal,
+  }) => listFirstClass({ signal, ...fetchOptions }, fetcherFn);
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listFirstClass>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type ListFirstClassQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listFirstClass>>
+>;
+export type ListFirstClassQueryError = unknown;
+
+export function useListFirstClass<
+  TData = Awaited<ReturnType<typeof listFirstClass>>,
+  TError = unknown,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listFirstClass>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listFirstClass>>,
+          TError,
+          Awaited<ReturnType<typeof listFirstClass>>
+        >,
+        "initialData"
+      >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useListFirstClass<
+  TData = Awaited<ReturnType<typeof listFirstClass>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listFirstClass>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listFirstClass>>,
+          TError,
+          Awaited<ReturnType<typeof listFirstClass>>
+        >,
+        "initialData"
+      >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useListFirstClass<
+  TData = Awaited<ReturnType<typeof listFirstClass>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listFirstClass>>, TError, TData>
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+
+export function useListFirstClass<
+  TData = Awaited<ReturnType<typeof listFirstClass>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listFirstClass>>, TError, TData>
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getListFirstClassQueryOptions(options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export type listPlansEndingResponse200 = {
+  data: PlanEndingListDto;
+  status: 200;
+};
+
+export type listPlansEndingResponseSuccess = listPlansEndingResponse200 & {
+  headers: Headers;
+};
+export type listPlansEndingResponse = listPlansEndingResponseSuccess;
+
+export const getListPlansEndingUrl = () => {
+  return `/api/v1/administrator/plans-ending`;
+};
+
+export const listPlansEnding = async (
+  options?: RequestInit,
+  fetchFn?: typeof globalThis.fetch,
+): Promise<listPlansEndingResponse> => {
+  const res = await (fetchFn ?? fetch)(getListPlansEndingUrl(), {
+    ...options,
+    method: "GET",
+  });
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: listPlansEndingResponse["data"] = body ? JSON.parse(body) : {};
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as listPlansEndingResponse;
+};
+
+export const getListPlansEndingQueryKey = () => {
+  return [`/api/v1/administrator/plans-ending`] as const;
+};
+
+export const getListPlansEndingQueryOptions = <
+  TData = Awaited<ReturnType<typeof listPlansEnding>>,
+  TError = unknown,
+>(options?: {
+  query?: Partial<
+    UseQueryOptions<Awaited<ReturnType<typeof listPlansEnding>>, TError, TData>
+  >;
+  fetch?: RequestInit;
+  fetcher?: typeof globalThis.fetch;
+}) => {
+  const {
+    query: queryOptions,
+    fetch: fetchOptions,
+    fetcher: fetcherFn,
+  } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListPlansEndingQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listPlansEnding>>> = ({
+    signal,
+  }) => listPlansEnding({ signal, ...fetchOptions }, fetcherFn);
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listPlansEnding>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type ListPlansEndingQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listPlansEnding>>
+>;
+export type ListPlansEndingQueryError = unknown;
+
+export function useListPlansEnding<
+  TData = Awaited<ReturnType<typeof listPlansEnding>>,
+  TError = unknown,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listPlansEnding>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listPlansEnding>>,
+          TError,
+          Awaited<ReturnType<typeof listPlansEnding>>
+        >,
+        "initialData"
+      >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useListPlansEnding<
+  TData = Awaited<ReturnType<typeof listPlansEnding>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listPlansEnding>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listPlansEnding>>,
+          TError,
+          Awaited<ReturnType<typeof listPlansEnding>>
+        >,
+        "initialData"
+      >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useListPlansEnding<
+  TData = Awaited<ReturnType<typeof listPlansEnding>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listPlansEnding>>,
+        TError,
+        TData
+      >
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+
+export function useListPlansEnding<
+  TData = Awaited<ReturnType<typeof listPlansEnding>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listPlansEnding>>,
+        TError,
+        TData
+      >
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getListPlansEndingQueryOptions(options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
@@ -34579,6 +36631,259 @@ export const useEndHealthPause = <TError = unknown, TContext = unknown>(
   TContext
 > => {
   return useMutation(getEndHealthPauseMutationOptions(options), queryClient);
+};
+
+export type previewStudioClosureResponse200 = {
+  data: StudioClosurePreviewDto;
+  status: 200;
+};
+
+export type previewStudioClosureResponseSuccess =
+  previewStudioClosureResponse200 & {
+    headers: Headers;
+  };
+export type previewStudioClosureResponse = previewStudioClosureResponseSuccess;
+
+export const getPreviewStudioClosureUrl = (branchId: string) => {
+  return `/api/v1/administrator/branches/${branchId}/closures/preview`;
+};
+
+export const previewStudioClosure = async (
+  branchId: string,
+  studioClosureDatesDto: StudioClosureDatesDto,
+  options?: RequestInit,
+  fetchFn?: typeof globalThis.fetch,
+): Promise<previewStudioClosureResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit["headers"]>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+  const res = await (fetchFn ?? fetch)(getPreviewStudioClosureUrl(branchId), {
+    ...options,
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      ...getHeaders(options?.headers),
+    },
+    body: JSON.stringify(studioClosureDatesDto),
+  });
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: previewStudioClosureResponse["data"] = body
+    ? JSON.parse(body)
+    : {};
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as previewStudioClosureResponse;
+};
+
+export const getPreviewStudioClosureMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof previewStudioClosure>>,
+    TError,
+    PreviewStudioClosureMutationVariables,
+    TContext
+  >;
+  fetch?: RequestInit;
+  fetcher?: typeof globalThis.fetch;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof previewStudioClosure>>,
+  TError,
+  PreviewStudioClosureMutationVariables,
+  TContext
+> => {
+  const mutationKey = ["previewStudioClosure"];
+  const {
+    mutation: mutationOptions,
+    fetch: fetchOptions,
+    fetcher: fetcherFn,
+  } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, fetch: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof previewStudioClosure>>,
+    PreviewStudioClosureMutationVariables
+  > = (props) => {
+    const { branchId, data } = props ?? {};
+
+    return previewStudioClosure(branchId, data, fetchOptions, fetcherFn);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type PreviewStudioClosureMutationResult = NonNullable<
+  Awaited<ReturnType<typeof previewStudioClosure>>
+>;
+export type PreviewStudioClosureMutationBody = StudioClosureDatesDto;
+export type PreviewStudioClosureMutationError = unknown;
+export type PreviewStudioClosureMutationVariables = {
+  branchId: string;
+  data: StudioClosureDatesDto;
+};
+
+export const usePreviewStudioClosure = <TError = unknown, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof previewStudioClosure>>,
+      TError,
+      PreviewStudioClosureMutationVariables,
+      TContext
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof previewStudioClosure>>,
+  TError,
+  PreviewStudioClosureMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getPreviewStudioClosureMutationOptions(options),
+    queryClient,
+  );
+};
+
+export type closeStudioResponse201 = {
+  data: StudioClosureDto;
+  status: 201;
+};
+
+export type closeStudioResponseSuccess = closeStudioResponse201 & {
+  headers: Headers;
+};
+export type closeStudioResponse = closeStudioResponseSuccess;
+
+export const getCloseStudioUrl = (branchId: string) => {
+  return `/api/v1/administrator/branches/${branchId}/closures`;
+};
+
+/**
+ * All or nothing, and it cannot be undone
+ */
+export const closeStudio = async (
+  branchId: string,
+  closeStudioDto: CloseStudioDto,
+  options?: RequestInit,
+  fetchFn?: typeof globalThis.fetch,
+): Promise<closeStudioResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit["headers"]>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+  const res = await (fetchFn ?? fetch)(getCloseStudioUrl(branchId), {
+    ...options,
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      ...getHeaders(options?.headers),
+    },
+    body: JSON.stringify(closeStudioDto),
+  });
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: closeStudioResponse["data"] = body ? JSON.parse(body) : {};
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as closeStudioResponse;
+};
+
+export const getCloseStudioMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof closeStudio>>,
+    TError,
+    CloseStudioMutationVariables,
+    TContext
+  >;
+  fetch?: RequestInit;
+  fetcher?: typeof globalThis.fetch;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof closeStudio>>,
+  TError,
+  CloseStudioMutationVariables,
+  TContext
+> => {
+  const mutationKey = ["closeStudio"];
+  const {
+    mutation: mutationOptions,
+    fetch: fetchOptions,
+    fetcher: fetcherFn,
+  } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, fetch: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof closeStudio>>,
+    CloseStudioMutationVariables
+  > = (props) => {
+    const { branchId, data } = props ?? {};
+
+    return closeStudio(branchId, data, fetchOptions, fetcherFn);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CloseStudioMutationResult = NonNullable<
+  Awaited<ReturnType<typeof closeStudio>>
+>;
+export type CloseStudioMutationBody = CloseStudioDto;
+export type CloseStudioMutationError = unknown;
+export type CloseStudioMutationVariables = {
+  branchId: string;
+  data: CloseStudioDto;
+};
+
+export const useCloseStudio = <TError = unknown, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof closeStudio>>,
+      TError,
+      CloseStudioMutationVariables,
+      TContext
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof closeStudio>>,
+  TError,
+  CloseStudioMutationVariables,
+  TContext
+> => {
+  return useMutation(getCloseStudioMutationOptions(options), queryClient);
 };
 
 export type listEvaluationSlotsResponse200 = {
@@ -43744,6 +46049,553 @@ export const useVoidExpense = <TError = unknown, TContext = unknown>(
   TContext
 > => {
   return useMutation(getVoidExpenseMutationOptions(options), queryClient);
+};
+
+export type getExpenseMonthResponse200 = {
+  data: ExpenseMonthSummaryDto;
+  status: 200;
+};
+
+export type getExpenseMonthResponseSuccess = getExpenseMonthResponse200 & {
+  headers: Headers;
+};
+export type getExpenseMonthResponse = getExpenseMonthResponseSuccess;
+
+export const getGetExpenseMonthUrl = (params: GetExpenseMonthParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/v1/administrator/recurring-expenses/month?${stringifiedParams}`
+    : `/api/v1/administrator/recurring-expenses/month`;
+};
+
+export const getExpenseMonth = async (
+  params: GetExpenseMonthParams,
+  options?: RequestInit,
+  fetchFn?: typeof globalThis.fetch,
+): Promise<getExpenseMonthResponse> => {
+  const res = await (fetchFn ?? fetch)(getGetExpenseMonthUrl(params), {
+    ...options,
+    method: "GET",
+  });
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: getExpenseMonthResponse["data"] = body ? JSON.parse(body) : {};
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as getExpenseMonthResponse;
+};
+
+export const getGetExpenseMonthQueryKey = (params?: GetExpenseMonthParams) => {
+  return [
+    `/api/v1/administrator/recurring-expenses/month`,
+    ...(params ? [params] : []),
+  ] as const;
+};
+
+export const getGetExpenseMonthQueryOptions = <
+  TData = Awaited<ReturnType<typeof getExpenseMonth>>,
+  TError = unknown,
+>(
+  params: GetExpenseMonthParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getExpenseMonth>>,
+        TError,
+        TData
+      >
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+) => {
+  const {
+    query: queryOptions,
+    fetch: fetchOptions,
+    fetcher: fetcherFn,
+  } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetExpenseMonthQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getExpenseMonth>>> = ({
+    signal,
+  }) => getExpenseMonth(params, { signal, ...fetchOptions }, fetcherFn);
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getExpenseMonth>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GetExpenseMonthQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getExpenseMonth>>
+>;
+export type GetExpenseMonthQueryError = unknown;
+
+export function useGetExpenseMonth<
+  TData = Awaited<ReturnType<typeof getExpenseMonth>>,
+  TError = unknown,
+>(
+  params: GetExpenseMonthParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getExpenseMonth>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getExpenseMonth>>,
+          TError,
+          Awaited<ReturnType<typeof getExpenseMonth>>
+        >,
+        "initialData"
+      >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useGetExpenseMonth<
+  TData = Awaited<ReturnType<typeof getExpenseMonth>>,
+  TError = unknown,
+>(
+  params: GetExpenseMonthParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getExpenseMonth>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getExpenseMonth>>,
+          TError,
+          Awaited<ReturnType<typeof getExpenseMonth>>
+        >,
+        "initialData"
+      >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useGetExpenseMonth<
+  TData = Awaited<ReturnType<typeof getExpenseMonth>>,
+  TError = unknown,
+>(
+  params: GetExpenseMonthParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getExpenseMonth>>,
+        TError,
+        TData
+      >
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+
+export function useGetExpenseMonth<
+  TData = Awaited<ReturnType<typeof getExpenseMonth>>,
+  TError = unknown,
+>(
+  params: GetExpenseMonthParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getExpenseMonth>>,
+        TError,
+        TData
+      >
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getGetExpenseMonthQueryOptions(params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export type listPendingExpensesResponse200 = {
+  data: PendingExpensesDto;
+  status: 200;
+};
+
+export type listPendingExpensesResponseSuccess =
+  listPendingExpensesResponse200 & {
+    headers: Headers;
+  };
+export type listPendingExpensesResponse = listPendingExpensesResponseSuccess;
+
+export const getListPendingExpensesUrl = (
+  params: ListPendingExpensesParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/v1/administrator/recurring-expenses/pending?${stringifiedParams}`
+    : `/api/v1/administrator/recurring-expenses/pending`;
+};
+
+export const listPendingExpenses = async (
+  params: ListPendingExpensesParams,
+  options?: RequestInit,
+  fetchFn?: typeof globalThis.fetch,
+): Promise<listPendingExpensesResponse> => {
+  const res = await (fetchFn ?? fetch)(getListPendingExpensesUrl(params), {
+    ...options,
+    method: "GET",
+  });
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: listPendingExpensesResponse["data"] = body
+    ? JSON.parse(body)
+    : {};
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as listPendingExpensesResponse;
+};
+
+export const getListPendingExpensesQueryKey = (
+  params?: ListPendingExpensesParams,
+) => {
+  return [
+    `/api/v1/administrator/recurring-expenses/pending`,
+    ...(params ? [params] : []),
+  ] as const;
+};
+
+export const getListPendingExpensesQueryOptions = <
+  TData = Awaited<ReturnType<typeof listPendingExpenses>>,
+  TError = unknown,
+>(
+  params: ListPendingExpensesParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listPendingExpenses>>,
+        TError,
+        TData
+      >
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+) => {
+  const {
+    query: queryOptions,
+    fetch: fetchOptions,
+    fetcher: fetcherFn,
+  } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getListPendingExpensesQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listPendingExpenses>>
+  > = ({ signal }) =>
+    listPendingExpenses(params, { signal, ...fetchOptions }, fetcherFn);
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listPendingExpenses>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type ListPendingExpensesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listPendingExpenses>>
+>;
+export type ListPendingExpensesQueryError = unknown;
+
+export function useListPendingExpenses<
+  TData = Awaited<ReturnType<typeof listPendingExpenses>>,
+  TError = unknown,
+>(
+  params: ListPendingExpensesParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listPendingExpenses>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listPendingExpenses>>,
+          TError,
+          Awaited<ReturnType<typeof listPendingExpenses>>
+        >,
+        "initialData"
+      >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useListPendingExpenses<
+  TData = Awaited<ReturnType<typeof listPendingExpenses>>,
+  TError = unknown,
+>(
+  params: ListPendingExpensesParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listPendingExpenses>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listPendingExpenses>>,
+          TError,
+          Awaited<ReturnType<typeof listPendingExpenses>>
+        >,
+        "initialData"
+      >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useListPendingExpenses<
+  TData = Awaited<ReturnType<typeof listPendingExpenses>>,
+  TError = unknown,
+>(
+  params: ListPendingExpensesParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listPendingExpenses>>,
+        TError,
+        TData
+      >
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+
+export function useListPendingExpenses<
+  TData = Awaited<ReturnType<typeof listPendingExpenses>>,
+  TError = unknown,
+>(
+  params: ListPendingExpensesParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listPendingExpenses>>,
+        TError,
+        TData
+      >
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getListPendingExpensesQueryOptions(params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export type endRepeatedExpenseResponse204 = {
+  data: void;
+  status: 204;
+};
+
+export type endRepeatedExpenseResponseSuccess =
+  endRepeatedExpenseResponse204 & {
+    headers: Headers;
+  };
+export type endRepeatedExpenseResponse = endRepeatedExpenseResponseSuccess;
+
+export const getEndRepeatedExpenseUrl = (recurringExpenseId: string) => {
+  return `/api/v1/administrator/recurring-expenses/${recurringExpenseId}/end`;
+};
+
+export const endRepeatedExpense = async (
+  recurringExpenseId: string,
+  repeatedExpenseEndDto: RepeatedExpenseEndDto,
+  options?: RequestInit,
+  fetchFn?: typeof globalThis.fetch,
+): Promise<endRepeatedExpenseResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit["headers"]>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+  const res = await (fetchFn ?? fetch)(
+    getEndRepeatedExpenseUrl(recurringExpenseId),
+    {
+      ...options,
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...getHeaders(options?.headers),
+      },
+      body: JSON.stringify(repeatedExpenseEndDto),
+    },
+  );
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: endRepeatedExpenseResponse["data"] = body
+    ? JSON.parse(body)
+    : undefined;
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as endRepeatedExpenseResponse;
+};
+
+export const getEndRepeatedExpenseMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof endRepeatedExpense>>,
+    TError,
+    EndRepeatedExpenseMutationVariables,
+    TContext
+  >;
+  fetch?: RequestInit;
+  fetcher?: typeof globalThis.fetch;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof endRepeatedExpense>>,
+  TError,
+  EndRepeatedExpenseMutationVariables,
+  TContext
+> => {
+  const mutationKey = ["endRepeatedExpense"];
+  const {
+    mutation: mutationOptions,
+    fetch: fetchOptions,
+    fetcher: fetcherFn,
+  } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, fetch: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof endRepeatedExpense>>,
+    EndRepeatedExpenseMutationVariables
+  > = (props) => {
+    const { recurringExpenseId, data } = props ?? {};
+
+    return endRepeatedExpense(
+      recurringExpenseId,
+      data,
+      fetchOptions,
+      fetcherFn,
+    );
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type EndRepeatedExpenseMutationResult = NonNullable<
+  Awaited<ReturnType<typeof endRepeatedExpense>>
+>;
+export type EndRepeatedExpenseMutationBody = RepeatedExpenseEndDto;
+export type EndRepeatedExpenseMutationError = unknown;
+export type EndRepeatedExpenseMutationVariables = {
+  recurringExpenseId: string;
+  data: RepeatedExpenseEndDto;
+};
+
+export const useEndRepeatedExpense = <TError = unknown, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof endRepeatedExpense>>,
+      TError,
+      EndRepeatedExpenseMutationVariables,
+      TContext
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof endRepeatedExpense>>,
+  TError,
+  EndRepeatedExpenseMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getEndRepeatedExpenseMutationOptions(options),
+    queryClient,
+  );
 };
 
 export type getExpenseReportResponse200 = {

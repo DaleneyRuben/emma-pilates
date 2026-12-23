@@ -1,7 +1,8 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import type { StudioSettingsDto } from "@pilates/api-contracts";
+import { formatListDate, type StudioSettingsDto } from "@pilates/api-contracts";
+import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch, type Control } from "react-hook-form";
 import { z } from "zod";
 import { isApiError } from "../api/problem";
 import {
@@ -15,13 +16,17 @@ import {
 } from "../components/form/form";
 import { FormErrorSummary } from "../components/form/form-error-summary";
 import { CivilDateInput } from "../components/form/civil-date-input";
-import { civilDateValue } from "../components/form/civil-date";
+import { civilDateValue, parseCivilDate } from "../components/form/civil-date";
 import { wholeNumberField } from "../components/form/number-field";
 import { Button } from "../components/ui/button";
 import { InlineError } from "../components/ui/inline-error";
 import { Input } from "../components/ui/input";
+import { NeutralNotice } from "../components/ui/neutral-notice";
 import { formatCancellationWindow } from "./studio-rules-format";
-import { useStudioSettingsChange } from "./studio-rules-queries";
+import {
+  openingMovesQueryOptions,
+  useStudioSettingsChange,
+} from "./studio-rules-queries";
 
 const percent = () => wholeNumberField(0, 100, "Un porcentaje entre 0 y 100.");
 
@@ -73,6 +78,37 @@ type Field = {
   label: string;
   helper?: string;
 };
+
+// Owner, 2026-12-23: the Plans already sold that go along with a later
+// opening, said before saving it. Nothing when none does.
+function OpeningMoves({
+  control,
+  stored,
+}: {
+  control: Control<SettingsInput, unknown, SettingsOutput>;
+  stored: string | null;
+}) {
+  const date = parseCivilDate(useWatch({ control, name: "openingDate" }));
+  const moves = useQuery({
+    ...openingMovesQueryOptions(date ?? ""),
+    enabled: date !== null && date !== stored,
+  });
+  const plans = moves.data?.plans ?? 0;
+  if (date === null || date === stored) return null;
+  if (moves.isError) {
+    return (
+      <NeutralNotice icon="info">
+        No pudimos revisar si algún plan vendido cambia de fecha.
+      </NeutralNotice>
+    );
+  }
+  if (plans === 0) return null;
+  return (
+    <NeutralNotice icon="info">
+      {`${plans === 1 ? "1 plan pasará" : `${plans} planes pasarán`} al ${formatListDate(date)}.`}
+    </NeutralNotice>
+  );
+}
 
 // AW36: the values the owner's decisions call configurable (BKM-004). The
 // page keys the form by version, so a saved or newer version resets it and
@@ -185,13 +221,14 @@ export function StudioRulesForm({
             Los meses se cuentan desde la fecha de apertura.
           </p>
         </fieldset>
-        <div>
+        <div className="flex flex-col gap-2.5">
           {renderField({
             name: "openingDate",
             label: "Fecha de apertura",
             helper:
               "Déjala vacía hasta conocerla. Antes de esa fecha, las clientas pueden comprar con inicio el día de la apertura.",
           })}
+          <OpeningMoves control={form.control} stored={settings.openingDate} />
         </div>
         {failure === null ? null : <InlineError>{failure}</InlineError>}
         <Button

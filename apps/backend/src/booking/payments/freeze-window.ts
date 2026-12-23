@@ -10,7 +10,7 @@ import {
   type FreezeRequestFacts,
 } from './freeze';
 import { isCivilDate } from './freeze.dto';
-import { saleStartsOn } from '../health-pause/load-health-pause';
+import { saleStartsOn } from '../health-pause/sale-starts';
 import { PaymentRuleError } from './payment-errors';
 import { boliviaDate } from '../../time/bolivia-time';
 

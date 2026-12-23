@@ -305,7 +305,8 @@ export function MobileApplication({
           </MobileQueryProvider>
         </RenderErrorBoundary>
       </RecoveryCopyProvider>
-      <StatusBar style="auto" />
+      {/* Every screen is light: «auto» drew a white clock in Android's dark theme. */}
+      <StatusBar style="dark" />
     </SafeAreaProvider>
   );
 }

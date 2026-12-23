@@ -45,9 +45,13 @@ describe("clientNotificationAction", () => {
       ["ProfileTab", { screen: "Subscription" }],
     ],
     [notice("subscription_expiring"), "Renovar mi plan", ["ProfileTab", { screen: "Plans" }]],
+    [notice("classes_ran_out"), "Renovar mi plan", ["ProfileTab", { screen: "Plans" }]],
+    [notice("founder_discount_ending"), "Renovar mi plan", ["ProfileTab", { screen: "Plans" }]],
     [notice("founder_membership_lost"), "Ver planes", ["ProfileTab", { screen: "Plans" }]],
     // Follow-up 338b (C19p): «¡Empezó la preventa de Emma Pilates Studio!».
+    [notice("booking_opened", "booking"), "Reservar una clase", ["Booking", { screen: "Browse" }]],
     [notice("presale_started", "plans"), "Ver los planes", ["ProfileTab", { screen: "Plans" }]],
+    [notice("studio_closed"), "Ver mi plan", ["ProfileTab", { screen: "Subscription" }]],
     [notice("session_cancelled"), "Reservar otra clase", ["Booking", { screen: "Browse" }]],
     [
       notice("session_rescheduled_by_studio"),
@@ -79,6 +83,13 @@ describe("clientNotificationAction", () => {
     ],
     [notice("lifecycle_day_2"), "Reservar una clase", ["Booking", { screen: "Browse" }]],
     [notice("lifecycle_day_90"), "Ver planes", ["ProfileTab", { screen: "Plans" }]],
+    // Idea 17: the class won by an invitation, in her plan or in the next one.
+    [
+      notice("guest_pass_reward", "subscription"),
+      "Ver mi plan",
+      ["ProfileTab", { screen: "Subscription" }],
+    ],
+    [notice("guest_pass_reward", "plans"), "Ver planes", ["ProfileTab", { screen: "Plans" }]],
     // Follow-up 331 (C1, C7): an observed payment, a voided sale and what follows.
     [
       notice("payment_observed", "payment", "payment-1"),
@@ -119,4 +130,15 @@ describe("clientNotificationAction", () => {
     expect(second?.route[1]).toEqual(first?.route[1]);
     expect(second?.route[1]).not.toBe(first?.route[1]);
   });
+
+  // Booking ADR-0022, I1-aviso-pago-lejos: no way to book from any notice.
+  it.each(["payment_confirmed", "plan_pause_ended", "session_cancelled", "lifecycle_day_2"])(
+    "opens her Plan from %s while she cannot book",
+    (type) => {
+      expect(clientNotificationAction(notice(type), true)).toEqual({
+        label: "Ver mi plan",
+        route: ["ProfileTab", { screen: "Subscription" }],
+      });
+    },
+  );
 });

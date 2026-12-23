@@ -1,4 +1,6 @@
 import {
+  colors,
+  Glyph,
   illustrationAspect,
   illustrations,
   spacing,
@@ -13,9 +15,12 @@ import { formatBolivianos } from "../plans/plan-format";
 /** Redesign C10: the amount is the screen's main card, the white plank on the right. */
 export function TransferAmountHero({
   amountCentavos,
+  deadline,
   line,
 }: {
   amountCentavos: number;
+  /** «Envíalo hasta mañana a las 18:20» (I2-pago). */
+  deadline?: string;
   line: string;
 }) {
   return (
@@ -36,11 +41,21 @@ export function TransferAmountHero({
       <Text style={styles.heroLine} tone="onRose" variant="compacto">
         {line}
       </Text>
+      {deadline === undefined ? null : (
+        <View style={styles.deadline}>
+          <Glyph color={colors.onEmphasis} name="clock" size={16} strokeWidth={1.7} />
+          <Text style={styles.deadlineText} tone="onRose" variant="compacto-600">
+            {deadline}
+          </Text>
+        </View>
+      )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  deadline: { alignItems: "center", flexDirection: "row", gap: spacing.xs },
+  deadlineText: { flexShrink: 1 },
   figure: {
     bottom: spacing.smLg,
     height: 128 / illustrationAspect.plank,

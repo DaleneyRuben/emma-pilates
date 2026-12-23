@@ -39,6 +39,7 @@ export function DetailColumn({
   children: ReactNode;
 }) {
   const titleId = useId();
+  const eyebrowId = useId();
   const heading = useRef<HTMLHeadingElement>(null);
   const section = useRef<HTMLElement>(null);
   useEffect(() => heading.current?.focus(), []);
@@ -64,6 +65,8 @@ export function DetailColumn({
     <h2
       id={titleId}
       ref={heading}
+      // Focus lands here: say the line over it too («Clase cancelada»).
+      aria-describedby={head.eyebrow === undefined ? undefined : eyebrowId}
       tabIndex={-1}
       className={cn(
         head.compact ? "tipo-titulo-bloque" : "tipo-titulo-seccion",
@@ -108,7 +111,9 @@ export function DetailColumn({
       ) : (
         <div className="flex flex-col gap-1">
           <div className="flex items-center gap-2.5">
-            <p className="flex-1 tipo-etiqueta">{head.eyebrow}</p>
+            <p id={eyebrowId} className="flex-1 tipo-etiqueta">
+              {head.eyebrow}
+            </p>
             {closing}
           </div>
           <div className="flex items-center justify-between gap-2.5">

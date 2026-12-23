@@ -53,6 +53,36 @@ describe("PaymentStatusView", () => {
     expect(screen.queryByRole("button", { name: "Volver al inicio" })).toBeNull();
   });
 
+  // Owner, 2026-12-23: a first Plan that starts later.
+  it.each([
+    [
+      { open: false, opensOn: "2026-12-01" },
+      "Tu plan empieza el lun 7 dic. Podrás reservar desde el mar 1 dic.",
+      ["Listo"],
+    ],
+    [
+      { open: true, opensOn: "2026-11-24" },
+      "Tu plan empieza el lun 7 dic. Ya puedes reservar tu primera clase.",
+      ["Reservar una clase", "Ir al inicio"],
+    ],
+    [null, "Tu plan empieza el lun 7 dic.", ["Reservar una clase", "Ir al inicio"]],
+  ])("says when she can book a Plan that starts later: %j", async (booking, note, buttons) => {
+    const screen = await render(
+      <PaymentStatusView
+        booking={booking}
+        onHome={jest.fn()}
+        onPrimary={jest.fn()}
+        payment={payment}
+        startsOn="2026-12-07"
+        state="confirmed"
+      />,
+    );
+
+    expect(screen.getByText(note)).toBeOnTheScreen();
+    expect(screen.getAllByRole("button")).toHaveLength(buttons.length);
+    for (const name of buttons) expect(screen.getByRole("button", { name })).toBeOnTheScreen();
+  });
+
   it("offers booking and home once confirmed, with the end date", async () => {
     const onPrimary = jest.fn();
     const onHome = jest.fn();

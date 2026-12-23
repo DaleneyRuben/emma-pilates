@@ -68,6 +68,10 @@ type CatalogPageProps<Row extends { id: string }> = {
   /** What the column says next to the record's name. */
   detailHead?: (row: Row) => DetailHead;
   filter: ReactNode;
+  /** More of the page between the filter and the list, with its own panels. */
+  above?: (act: (action: PanelAction) => void) => ReactNode;
+  /** What is above says it all: no list, nor its summary. */
+  aboveOnly?: boolean;
   search: ListSearch;
   onPageChange: (page: number) => void;
   /** Steps back from a page past the last one; `onPageChange` by default. */
@@ -137,6 +141,8 @@ export function CatalogPage<Row extends { id: string }>({
   rows = false,
   detailHead,
   filter,
+  above,
+  aboveOnly = false,
   search,
   onPageChange,
   onPageClamp = onPageChange,
@@ -295,7 +301,8 @@ export function CatalogPage<Row extends { id: string }>({
       />
       {filter}
       {notice === null ? null : <PageNotice>{notice}</PageNotice>}
-      {inColumn && renderForm !== undefined ? (
+      {above?.(act)}
+      {aboveOnly ? null : inColumn && renderForm !== undefined ? (
         <div
           className="grid items-start gap-5"
           style={{ gridTemplateColumns: `minmax(0,1fr) ${detailWidth}px` }}

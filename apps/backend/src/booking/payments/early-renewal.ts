@@ -18,6 +18,8 @@ export type RenewalDecision = {
   chosen: boolean;
   subscriptionIdToEndEarly: string | null;
   endsOn?: Date;
+  /** The Plan that ends early still holds classes, which pass to this one. */
+  classesMove?: true;
 };
 
 // booking ADR-0013: the next Plan of a Subscription that still holds classes
@@ -27,14 +29,18 @@ export const nextPlanStartWindowDays = 28;
 
 // No date, or one before the window (older builds send today), is the day
 // after the end; a date past the window is refused.
-const nextPlanStart = (currentEndsOn: Date, requested: Date | null): Date => {
+const nextPlanStart = (
+  currentEndsOn: Date,
+  requested: Date | null,
+  sold: boolean,
+): Date => {
   const earliest = new Date(currentEndsOn.getTime() + dayMilliseconds);
   if (requested === null || requested.getTime() < earliest.getTime()) {
     return earliest;
   }
   const latest =
     currentEndsOn.getTime() + nextPlanStartWindowDays * dayMilliseconds;
-  if (requested.getTime() > latest) {
+  if (!sold && requested.getTime() > latest) {
     throw new PaymentRuleError(
       'start_date_out_of_window',
       'Start Date is outside the next Plan window',
@@ -55,6 +61,8 @@ export const decideRenewal = (context: {
   current: RenewalSubscription;
   futureSubscriptionId: string | null;
   requested: Date | null;
+  /** Judged when it was sold: a later opening may have moved it further. */
+  sold?: boolean;
 }): RenewalDecision => {
   if (context.futureSubscriptionId !== null) {
     throw new PaymentRuleError(
@@ -67,8 +75,27 @@ export const decideRenewal = (context: {
     !context.current.courtesy &&
     isSubscriptionEffective(context.current, context.today)
   ) {
+    // booking ADR-0023: a sale judged inside the current Plan was made with
+    // no classes left. One given back since does not move the day she bought.
+    if (
+      context.sold === true &&
+      context.requested !== null &&
+      context.requested.getTime() <= context.current.endsOn.getTime()
+    ) {
+      return {
+        startsOn: context.requested,
+        chosen: false,
+        subscriptionIdToEndEarly: context.current.id,
+        endsOn: new Date(context.requested.getTime() - dayMilliseconds),
+        classesMove: true,
+      };
+    }
     return {
-      startsOn: nextPlanStart(context.current.endsOn, context.requested),
+      startsOn: nextPlanStart(
+        context.current.endsOn,
+        context.requested,
+        context.sold === true,
+      ),
       chosen: false,
       subscriptionIdToEndEarly: null,
     };

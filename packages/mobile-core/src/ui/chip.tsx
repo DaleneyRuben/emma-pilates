@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet } from "react-native";
+import { type LayoutChangeEvent, Pressable, StyleSheet } from "react-native";
 
 import { Text } from "./text";
 import { colors, radii, spacing } from "./tokens";
@@ -24,12 +24,13 @@ export const chipStyles = StyleSheet.create({
 
 /**
  * A 38 pt chip whose touch target reaches 44 pt; «radio» for one answer of a
- * group. Its label is `pastilla` (kit `chips`, audit row 21), selected or not.
+ * group, «tab» for one list of a screen. Its label is `pastilla` (kit `chips`, audit row 21), selected or not.
  */
 export function Chip({
   accessibilityLabel,
   disabled = false,
   label,
+  onLayout,
   onPress,
   role = "button",
   selected,
@@ -40,8 +41,10 @@ export function Chip({
   /** Locked on another answer, as «¿Cómo nos conociste?» under a valid code (#18). */
   disabled?: boolean;
   label: string;
+  /** Where it stands in its row (`useChosenInView`). */
+  onLayout?: (event: LayoutChangeEvent) => void;
   onPress: () => void;
-  role?: "button" | "radio";
+  role?: "button" | "radio" | "tab";
   selected: boolean;
   /** «compact»: 36 high, as Reservar's type filter; the same label. */
   size?: "compact" | "regular";
@@ -56,6 +59,7 @@ export function Chip({
       }
       disabled={disabled}
       hitSlop={{ bottom: 3, left: 0, right: 0, top: 3 }}
+      onLayout={onLayout}
       onPress={onPress}
       style={[
         styles.chip,

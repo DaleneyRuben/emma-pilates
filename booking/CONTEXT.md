@@ -13,11 +13,11 @@ A client's access to a Plan over a fixed date range — from its Start Date to i
 _Avoid_: Membership
 
 **Start Date**:
-The first day of a Subscription, chosen by the client (or the Assistant) at purchase: today by default, at most 14 days later (Studio Settings). Before the studio's Opening Date, the Opening Date itself may be chosen even when it is further away (presale, [ADR-0005](./docs/adr/0005-validity-in-days-with-a-chosen-start-date.md)).
+The first day of a Subscription, chosen by the client (or the Assistant) at purchase: today by default, at most 14 days later (Studio Settings). Before the studio's Opening Date (presale), the Opening Date by default, at most 14 days after it ([ADR-0018](./docs/adr/0018-start-presale-plans-on-the-opening-day.md)).
 _Avoid_: Activation date, purchase date
 
 **Early Renewal**:
-Buying the next Plan while the current Subscription is still effective. If the current Subscription still has classes (base or extra), the new one starts on a chosen day from the day after the current one ends through 28 days after that end, the day after by default ([ADR-0013](./docs/adr/0013-next-plan-chooses-its-start-within-four-weeks.md)). If it has none left, the new one starts on the Start Date the client chooses and the current one ends the day before. Only one future Subscription may exist.
+Buying the next Plan while the current Subscription is still effective. If the current Subscription still has classes (base or extra), the new one starts on a chosen day from the day after the current one ends through 28 days after that end, the day after by default ([ADR-0013](./docs/adr/0013-next-plan-chooses-its-start-within-four-weeks.md)). If it has none left, the new one starts on the Start Date the client chooses and the current one ends the day before; a class given back while that sale is in review passes to the new one ([ADR-0023](./docs/adr/0023-a-class-given-back-passes-to-the-renewal.md)). Only one future Subscription may exist.
 _Avoid_: Auto-renewal, extension
 
 **Recommended weekly classes**:
@@ -61,7 +61,7 @@ A specific scheduled, bookable occurrence of a Class Type, at a given time and f
 _Avoid_: Class (when referring to a specific occurrence)
 
 **Minimum Bookings**:
-The fewest confirmed Bookings a Session needs to be taught: 2, configurable in Studio Settings. A one-time check 3 hours before the start cancels a Session below it with the cause «minimum not met», returns the class to each booked client, tells them which other Sessions that day have places, closes the Waitlist, and notifies the Trainer, who is paid a compensation for it. When the Cancellation Window closes, the Session records how many Bookings it has, which is what the Trainer is paid on ([ADR-0007](./docs/adr/0007-minimum-bookings-replace-the-zero-booking-check.md)).
+The fewest confirmed Bookings a Session needs to be taught: 2, configurable in Studio Settings. A one-time check 3 hours before the start cancels a Session below it with the cause «minimum not met», returns the class to each booked client and tells them which Session it was, closes the Waitlist, and notifies the Trainer, who is paid a compensation for it. When the Cancellation Window closes, the Session records how many Bookings it has, which is what the Trainer is paid on ([ADR-0007](./docs/adr/0007-minimum-bookings-replace-the-zero-booking-check.md)).
 _Avoid_: Quorum, minimum attendance
 
 **Session Schedule**:
@@ -73,7 +73,7 @@ A client's reserved spot in a Session, with its own status (booked / cancelled /
 _Avoid_: Reservation, registration
 
 **Waitlist**:
-The ordered queue of clients waiting for a spot in a Session that is at capacity. A client may join only before the Session enters its Cancellation Window, only with an active Subscription whose date range includes the Session, with no weekly limit. Joining consumes no allowance and does not require allowance to remain, so a client can sit on several Waitlists at once. When a spot frees, the first eligible client in the queue is promoted automatically into a real Booking — consuming one allowance unit at that moment — and notified. A client is skipped, but stays queued, if they can't take the spot: no allowance left, an expired Subscription, or an existing Booking that overlaps the Session's time at any Branch. Promotion runs until the Session starts, so a spot freed by a late cancellation is offered to the queue ([ADR-0016](./docs/adr/0016-no-weekly-cap-and-late-cancellation-deducts.md)). Entries that remain when the Session starts close without a notification. A Waitlist belongs to a Session only — Evaluations have none, and a freed Evaluation slot just becomes bookable again.
+The ordered queue of clients waiting for a spot in a Session that is at capacity. A client may join only before the Session enters its Cancellation Window, only with an active Subscription whose date range includes the Session, with no weekly limit. Joining consumes no allowance and does not require allowance to remain, so a client can sit on several Waitlists at once. When a spot frees, the first eligible client in the queue is promoted automatically into a real Booking — consuming one allowance unit at that moment — and notified. A client is skipped, but stays queued, if they can't take the spot: no allowance left, an expired Subscription, an existing Booking that overlaps the Session's time at any Branch, or a Guest Pass when only the last place is left (owner, 2026-12-23). Promotion runs until the Session starts, so a spot freed by a late cancellation is offered to the queue ([ADR-0016](./docs/adr/0016-no-weekly-cap-and-late-cancellation-deducts.md)). Entries that remain when the Session starts close without a notification. A Waitlist belongs to a Session only — Evaluations have none, and a freed Evaluation slot just becomes bookable again.
 _Avoid_: Queue, standby, wait list
 
 **Attendance**:
@@ -113,11 +113,11 @@ How a Client found the studio, asked at registration and at the front desk: Inst
 _Avoid_: Source, lead source
 
 **Guest Pass**:
-A friend's single free class, given once in her life, when she registers with a Client's Referral Code (in the app or at the front desk) and verifies her email, or activates the account the Assistant invited. It is for a Session with a free place that is not the last one, and each host may invite one friend a month. An unverified registration does not spend that month. Cancelling that class in time lets her book another one under the same rules (owner, 2026-10-28). If the friend buys a Plan, the host gets one extra class on her current real Subscription, or on her next one if she has none, never on the host's own Guest Pass. A Guest Pass is not a current Plan.
+A friend's single free class, given once in her life, when she registers with a Client's Referral Code (in the app or at the front desk) and verifies her email, or activates the account the Assistant invited. It is for a Session with a free place that is not the last one, also when the place comes from the Waitlist: there a guest is skipped for the last place, keeps her position, and the next Client with a Plan gets it (owner, 2026-12-23). Each host may invite one friend a month. An unverified registration does not spend that month. Cancelling that class in time lets her book another one under the same rules (owner, 2026-10-28). If the friend buys a Plan, the host gets one extra class on her current real Subscription, or on her next one if she has none, never on the host's own Guest Pass. A Guest Pass is not a current Plan.
 _Avoid_: Referral reward, free trial, invite (without the Guest Pass qualifier)
 
 **Purchase Intent**:
-A client's 24-hour commitment to the selected Plan, its Start Date, any Founder discount, and the resulting amount to pay before a transfer Payment exists. It grants no access and expires if the client does not submit a transfer receipt in time.
+A client's 24-hour commitment to the selected Plan, its Start Date, any Founder discount, and the resulting amount to pay before a transfer Payment exists. It grants no access and expires if the client does not submit a transfer receipt in time. Staff may close it earlier, so that she can pay at the desk (see [ADR-0020](./docs/adr/0020-close-a-purchase-she-left-unfinished.md)).
 _Avoid_: Payment, cart, checkout session
 
 **Branch**:
@@ -168,8 +168,12 @@ _Avoid_: Config, constants, environment variables
 The day the studio opens, entered by the Administrator when known. It allows presale Start Dates and counts the months of operation for the Coordinator's renewal targets.
 _Avoid_: Launch date (the apps' store launch is a different event)
 
+**Studio Closure**:
+Some days an Administrator closes a Branch, with the reason its Clients read: blockades, a holiday, repairs, or one that is typed. It cancels the classes and the Evaluations of those days in one step and tells each person once. When the days are given back, no Plan spends them ([ADR-0024](./docs/adr/0024-count-a-plan-in-the-days-the-studio-is-open.md)). People read «Cerrar días».
+_Avoid_: Holiday (one of its reasons), Schedule pause (it stops one Session Schedule), Health Pause (it is one Client's)
+
 **Lifecycle Message**:
-One of the push and inbox messages a new Client receives on day 2, week 1, day 30, and day 90 after her first real Subscription starts, each sent once.
+One of the push and inbox messages a new Client receives, each sent once: the day after her first class, once she is marked attended (owner, 2026-12-23; before, day 2), and week 1, day 30, and day 90 after her first real Subscription starts. Her first class is the first one she booked and was not marked absent from.
 _Avoid_: Drip, campaign
 
 **Contact Alert**:

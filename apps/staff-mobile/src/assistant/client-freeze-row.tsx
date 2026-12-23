@@ -3,11 +3,12 @@ import {
   formatListDate,
   type HealthPauseDto,
 } from "@pilates/api-contracts";
-import { boliviaCivilDate } from "@pilates/mobile-core";
+import { boliviaCivilDate, bookingClosedUntil, useStudioRules } from "@pilates/mobile-core";
 
 import { freezeRange } from "../administrator/freeze-format";
 import { canBookFromLine, canEndPause } from "../health-pause/health-pause-copy";
 import { useClientHealthPauses } from "../health-pause/use-health-pause";
+import { useStaffFetcher } from "../staff-fetcher";
 import { useStaffRole } from "../staff-role";
 import { RowCard } from "../ui/card-pieces";
 import { PlainRow } from "../ui/plain-rows";
@@ -29,10 +30,11 @@ const pausedTitle = ({ endsOn, startsOn }: Days, today: string) =>
 export function freezeLines(
   freeze: Freeze | null | undefined,
   today: string,
-): { title: string; note: string } | null {
+  closedUntil: string | null = null,
+): { title: string; note?: string } | null {
   if (freeze == null || freeze.endsOn < today) return null;
   if (freeze.state === "approved") {
-    return { title: pausedTitle(freeze, today), note: canBookFromLine(freeze.endsOn) };
+    return { title: pausedTitle(freeze, today), note: canBookFromLine(freeze.endsOn, closedUntil) };
   }
   if (freeze.state === "requested") {
     const days = `del ${formatListDate(freeze.startsOn)} al ${formatListDate(freeze.endsOn)}`;
@@ -54,7 +56,8 @@ export function useClientPauses(
   const { list, query } = useClientHealthPauses(clientId, manages);
   const today = boliviaCivilDate(new Date());
   const freeze = subscription?.freeze;
-  const lines = freezeLines(freeze, today);
+  const closedUntil = bookingClosedUntil(useStudioRules(useStaffFetcher()));
+  const lines = freezeLines(freeze, today, closedUntil);
   // Oldest first: the one that runs, or the next to start.
   const health = manages ? (list?.pauses.filter(canEndPause) ?? []).reverse() : [];
   const waiting = manages && query.isPending && lines !== null;

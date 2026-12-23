@@ -1,6 +1,7 @@
-import type {
-  AdminClientDto,
-  AdministratorSessionAvailabilityDto,
+import {
+  formatListDate,
+  type AdminClientDto,
+  type AdministratorSessionAvailabilityDto,
 } from "@pilates/api-contracts";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
@@ -13,6 +14,7 @@ import { Button } from "../components/ui/button";
 import { InlineError } from "../components/ui/inline-error";
 import { StatusPill } from "../components/ui/status-pill";
 import { TextLink } from "../components/ui/text-link";
+import { boliviaParts } from "../lib/bolivia-time";
 import { bookingProblem, type BookingProblem } from "./booking-problems";
 import {
   clientSearchQueryOptions,
@@ -23,9 +25,12 @@ import {
 /** Her circle, name and plan, as in every list of Clients. */
 function ClientLine({
   client,
+  startsOn = null,
   remaining = false,
 }: {
   client: AdminClientDto;
+  /** The day her Plan starts, when this class comes before it. */
+  startsOn?: string | null;
   /** With what her plan has left, before booking it. */
   remaining?: boolean;
 }) {
@@ -36,7 +41,9 @@ function ClientLine({
       <span className="flex min-w-0 flex-1 flex-col gap-px break-words text-texto">
         <span className="tipo-titulo-fila">{client.name}</span>
         <span className="tipo-secundario">
-          {client.planName ?? client.email}
+          {startsOn !== null
+            ? `Empieza el ${formatListDate(startsOn)}`
+            : (client.planName ?? client.email)}
           {remaining && client.planName !== null && left !== null
             ? ` · le quedan ${left}${client.originalClassAllowance === null ? "" : ` de ${client.originalClassAllowance}`}`
             : null}
@@ -46,14 +53,23 @@ function ClientLine({
   );
 }
 
+/** W1-reservar: the day her Plan starts when the class comes before it. */
+const startsAfter = (client: AdminClientDto, classStartsAt: string) =>
+  client.planStartsOn != null &&
+  boliviaParts(classStartsAt).date < client.planStartsOn
+    ? client.planStartsOn
+    : null;
+
 const canBook = (client: AdminClientDto) =>
   client.subscriptionStatus === "active";
 
 function ClientResults({
   q,
+  classStartsAt,
   onPick,
 }: {
   q: string;
+  classStartsAt: string;
   onPick: (client: AdminClientDto) => void;
 }) {
   const results = useQuery(clientSearchQueryOptions(q));
@@ -75,8 +91,13 @@ function ClientResults({
     <ul className="flex flex-col divide-y divide-borde border-y border-borde md:rounded-tarjeta md:border md:bg-superficie md:px-4">
       {results.data.items.map((client) => (
         <li key={client.id} className="flex min-h-12 items-center gap-2.5 py-2">
-          <ClientLine client={client} />
-          {canBook(client) ? (
+          <ClientLine
+            client={client}
+            startsOn={startsAfter(client, classStartsAt)}
+          />
+          {startsAfter(client, classStartsAt) !== null ? (
+            <StatusPill tone="neutral">Por empezar</StatusPill>
+          ) : canBook(client) ? (
             <Button
               variant="secondary"
               size="sm"
@@ -153,7 +174,11 @@ export function BookClientForm({
             value={q}
             onChange={setQ}
           />
-          <ClientResults q={q.trim()} onPick={setPicked} />
+          <ClientResults
+            q={q.trim()}
+            classStartsAt={session.startsAt}
+            onPick={setPicked}
+          />
         </>
       ) : (
         <div className="flex flex-col gap-3 rounded-tarjeta border border-borde bg-superficie p-4 text-texto">

@@ -22,6 +22,10 @@ import { useIsTablet } from "../ui/use-is-tablet";
 import { sortContactAlerts } from "./contact-list-copy";
 import { useContactLogging } from "./contact-logging";
 import { CoordinatorHomeContacts } from "./coordinator-home-contacts";
+import { useFirstClassSheet } from "./first-class/first-class-sheet";
+import { useFirstClass } from "./first-class/use-first-class";
+import { usePurchaseContact } from "./unfinished-purchases/use-purchase-contact";
+import { useUnfinishedPurchases } from "./unfinished-purchases/use-unfinished-purchases";
 import { coordinatorHomeQueryKeys, useCoordinatorHomeCounts } from "./use-coordinator-home";
 
 type HomeNavigation = {
@@ -38,8 +42,9 @@ const tagWhen = (count: number, tag: string) => (count > 0 ? tag : undefined);
 /**
  * E-K06/K06a (K06T/K06aT on a tablet, in a centred 560 column): the
  * Coordinator's Inicio. «Para contactar» leads with its three most urgent
- * rows; tiles count the freezes and days off to approve, the open faults and
- * today's classes; «Facturas por subir» spans the last row. No money.
+ * rows, unfinished purchases included; tiles count the freezes and days off to approve, the open faults and
+ * today's classes; «Facturas por subir» spans the last row. The only
+ * money is the price of an unfinished purchase, in its sheet (owner, 2026-12-23).
  */
 export function CoordinatorHomeScreen() {
   const navigation = useNavigation<HomeNavigation>();
@@ -47,14 +52,18 @@ export function CoordinatorHomeScreen() {
   const roleLabel = useOwnRoleLabel();
   const tablet = useIsTablet();
   const alerts = useListContactAlerts({ fetcher, query: { refetchOnMount: "always" } });
+  const purchases = useUnfinishedPurchases();
+  const purchaseContact = usePurchaseContact(purchases.items);
   const counts = useCoordinatorHomeCounts();
   const logging = useContactLogging();
+  const firstClass = useFirstClass();
+  const firstClassSheet = useFirstClassSheet(firstClass.items, logging);
   const queryKeys = coordinatorHomeQueryKeys();
   useRefetchOnFocus(queryKeys);
   const refreshControl = usePullToRefresh(queryKeys);
   const header = <RootHeader bell eyebrow={roleLabel} title="Inicio" />;
 
-  if (alerts.isPending) {
+  if (alerts.isPending || purchases.query.isPending || firstClass.query.isPending) {
     return (
       <Screen style={styles.screen}>
         {header}
@@ -80,7 +89,14 @@ export function CoordinatorHomeScreen() {
               onRetry={() => void alerts.refetch()}
             />
           ) : (
-            <CoordinatorHomeContacts items={items} logging={logging} />
+            <CoordinatorHomeContacts
+              firstClass={firstClass.items ?? []}
+              items={items}
+              logging={logging}
+              onOpenFirstClass={firstClassSheet.open}
+              onOpenPurchase={purchaseContact.open}
+              purchases={purchases.items ?? []}
+            />
           )}
           <View style={styles.grid}>
             <HomeTile
@@ -136,7 +152,9 @@ export function CoordinatorHomeScreen() {
           </View>
         </View>
       </FootScrollView>
+      {firstClassSheet.sheet}
       {logging.overlay}
+      {purchaseContact.overlay}
     </Screen>
   );
 }

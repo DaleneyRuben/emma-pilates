@@ -8,7 +8,7 @@ import {
   expensesPath,
   maintenance,
   repair,
-  expenseReportHandler,
+  expenseMonthHandler,
 } from "../../test/expense-fixtures";
 import {
   apiUrl,
@@ -39,7 +39,7 @@ const list = () => screen.findByRole("list", { name: "Categorías de gasto" });
 
 describe("AW15 Categorías de gasto in the Gastos panel on a desktop browser", () => {
   useMockServer();
-  beforeEach(() => server.use(...signedInHandlers(), expenseReportHandler()));
+  beforeEach(() => server.use(...signedInHandlers(), expenseMonthHandler()));
 
   it("lists the studio's labels and lets only an unused one be deleted", async () => {
     server.use(categoriesHandler());
@@ -198,7 +198,7 @@ describe("AW15 Categorías de gasto in the Gastos panel on a desktop browser", (
 describe("AW15 Categorías de gasto in the Gastos panel on a narrow browser", () => {
   useMockServer();
   useNarrowViewport();
-  beforeEach(() => server.use(...signedInHandlers(), expenseReportHandler()));
+  beforeEach(() => server.use(...signedInHandlers(), expenseMonthHandler()));
 
   it("keeps the list and the inline row usable", async () => {
     server.use(categoriesHandler());

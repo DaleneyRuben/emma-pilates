@@ -1,5 +1,8 @@
-import type { Prisma } from '../../generated/prisma/client';
-import { PaymentMethod, PaymentState } from '../../generated/prisma/client';
+import {
+  PaymentMethod,
+  PaymentState,
+  Prisma,
+} from '../../generated/prisma/client';
 
 type Transaction = Prisma.TransactionClient;
 
@@ -24,6 +27,13 @@ export const hasEarlierPlanPayment = async (
   });
   return earlier !== null;
 };
+
+// Its SQL twin, for booking.payments under `alias`.
+export const earlierPlanPaymentSql = (alias: string): Prisma.Sql =>
+  Prisma.raw(`${alias}.state = 'confirmed'
+    AND ${alias}.method <> 'courtesy'
+    AND ${alias}.plan_price_centavos > 0
+    AND ${alias}.class_allowance_snapshot > 1`);
 
 /** What the founder gap reads of a Subscription's Payment. */
 export const founderGapPaymentSelect = {

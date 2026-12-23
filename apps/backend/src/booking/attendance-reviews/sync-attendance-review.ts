@@ -97,7 +97,7 @@ export const syncAttendanceReview = async (
       // follow-up): a reopened review is a duplicate the store skips.
       businessEventKey: `attendance-review-session:${sessionId}`,
       title: 'Asistencia por revisar',
-      message: `${session.trainer.name.split(' ')[0]} marcó asistencia en ${session.classType.name} del ${listMoment(session.startsAt)}, pero recepción no marcó ninguna llegada.`,
+      message: `${session.trainer.name.split(' ')[0]} marcó asistencia y recepción no: ${session.classType.name}, ${listMoment(session.startsAt)}.`,
       destination: { type: 'attendance_review', id: sessionId },
       occurredAt: now,
     });

@@ -5,8 +5,8 @@ import { useFootScroll } from "./screen";
 import { useScrollFade } from "./scroll-fade";
 
 /**
- * The scroll view that ends a tab screen, running to its foot under the
- * floating bar (`useFootScroll`). A screen renders it inside its `Screen`, so
+ * The scroll view that ends a screen, running to its foot, under the
+ * floating bar on a tab screen (`useFootScroll`). A screen renders it inside its `Screen`, so
  * it reads the screen's room from there; elsewhere it is a plain scroll view.
  * Its content fades out under the fixed title over it (`useScrollFade`);
  * `fade={false}` where the title scrolls with the content.

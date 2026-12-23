@@ -1,4 +1,11 @@
-import { colors, Glyph, type MobileImpersonation, spacing, Text } from "@pilates/mobile-core";
+import {
+  colors,
+  Glyph,
+  type MobileImpersonation,
+  spacing,
+  StripClock,
+  Text,
+} from "@pilates/mobile-core";
 import { useEffect, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -41,6 +48,7 @@ export function ImpersonationBanner({
   const insets = useSafeAreaInsets();
   return (
     <View accessibilityRole="header" style={[styles.strip, { paddingTop: insets.top }]}>
+      <StripClock />
       <View style={styles.row}>
         <Glyph color={colors.white} name="eye" size={18} strokeWidth={1.6} />
         <View style={styles.text}>

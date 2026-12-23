@@ -16,17 +16,26 @@ import { TextLink } from "../components/ui/text-link";
 import { cn } from "../lib/cn";
 import { monthKpisQueryOptions } from "../indicators/indicator-queries";
 import { incomeReportQueryOptions } from "../report/report-queries";
+import type { ReportSearch } from "../report/report-search";
 
-/** The card beside the rose one: a glyph, its name and where to follow. */
-function SummaryCard({
+/**
+ * A card of figures: a glyph, its name, what it covers at the right, and
+ * where to follow.
+ */
+export function SummaryCard({
   title,
   icon: Icon,
+  aside,
   link,
+  action,
   children,
 }: {
   title: string;
   icon: Icon;
-  link: { to: AdminPath; label: string };
+  aside?: ReactNode;
+  link?: { to: AdminPath; search?: ReportSearch; label: string };
+  /** What opens over the page, in the link's place. */
+  action?: { label: string; onClick: () => void };
   children: ReactNode;
 }) {
   const id = `inicio-${title.replaceAll(" ", "-").toLowerCase()}`;
@@ -42,16 +51,28 @@ function SummaryCard({
         <h2 id={id} className="tipo-etiqueta">
           {title}
         </h2>
+        {aside === undefined ? null : (
+          <p className="ml-auto text-right tipo-secundario">{aside}</p>
+        )}
       </div>
       {children}
-      <TextLink asChild className="mt-auto -mb-1 self-start">
-        <Link to={link.to}>{link.label}</Link>
-      </TextLink>
+      {link === undefined ? null : (
+        <TextLink asChild className="mt-auto -mb-1 self-start">
+          <Link to={link.to} search={link.search}>
+            {link.label}
+          </Link>
+        </TextLink>
+      )}
+      {action === undefined ? null : (
+        <TextLink className="mt-auto -mb-1 self-start" onClick={action.onClick}>
+          {action.label}
+        </TextLink>
+      )}
     </section>
   );
 }
 
-function CardFailure({ children }: { children: string }) {
+export function CardFailure({ children }: { children: string }) {
   return (
     <p
       role="alert"
@@ -63,7 +84,7 @@ function CardFailure({ children }: { children: string }) {
   );
 }
 
-const bone = "block rounded-[8px] bg-suave";
+export const bone = "block rounded-[8px] bg-suave";
 
 function Method({ label, centavos }: { label: string; centavos: number }) {
   return (

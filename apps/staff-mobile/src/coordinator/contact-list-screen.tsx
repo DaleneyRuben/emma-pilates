@@ -1,8 +1,4 @@
-import {
-  getListContactAlertsQueryKey,
-  useListContactAlerts,
-  type ContactAlertItemDto,
-} from "@pilates/api-contracts";
+import { useListContactAlerts, type ContactAlertItemDto } from "@pilates/api-contracts";
 import {
   FootScrollView,
   illustrations,
@@ -15,16 +11,27 @@ import {
   useRefetchOnFocus,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { useStaffFetcher } from "../staff-fetcher";
 import { BackBar } from "../ui/back-bar";
 import { bodyScroll, RowCard } from "../ui/card-pieces";
+import { FilterChips } from "../ui/filter-chips";
 import { useIsTablet } from "../ui/use-is-tablet";
 import { useContactLogging } from "./contact-logging";
 import { sortContactAlerts } from "./contact-list-copy";
-import { ContactRow, ContactSheet } from "./contact-list-parts";
+import { ContactRow } from "./contact-list-parts";
+import { ContactSheet } from "./contact-sheet";
+import { FirstClassList } from "./first-class/first-class-list";
+import { useFirstClassSheet } from "./first-class/first-class-sheet";
+import { useFirstClass } from "./first-class/use-first-class";
+import { contactCountQueryKeys } from "./use-contact-count";
+import { UnfinishedPurchasesList } from "./unfinished-purchases/unfinished-purchases-list";
+import { usePurchaseContact } from "./unfinished-purchases/use-purchase-contact";
+import { useUnfinishedPurchases } from "./unfinished-purchases/use-unfinished-purchases";
+
+type ContactView = "first-class" | "follow-up" | "purchases";
 
 type ContactNavigation = {
   goBack: () => void;
@@ -35,7 +42,8 @@ type ContactNavigation = {
 };
 
 /**
- * E-K01 Para contactar, pushed from the Coordinator's Inicio («Ver todas»):
+ * E-K01 Para contactar, pushed from the Coordinator's or the Administrator's
+ * Inicio, with «Seguimiento», «Compras sin terminar» (EQ-lista) and «Primera clase». Seguimiento:
  * one line per Client, the most urgent first (OQ-20). A row opens her sheet
  * (K02/K03); WhatsApp or a call brings back K08, which opens K07 «Anotar
  * contacto» and its K04 «Deshacer». K05 when nobody is left.
@@ -45,13 +53,23 @@ export function ContactListScreen() {
   const fetcher = useStaffFetcher();
   const tablet = useIsTablet();
   const list = useListContactAlerts({ fetcher, query: { refetchOnMount: "always" } });
-  const queryKeys = [getListContactAlertsQueryKey()];
+  const queryKeys = contactCountQueryKeys();
   useRefetchOnFocus(queryKeys);
   const refreshControl = usePullToRefresh(queryKeys);
   const logging = useContactLogging();
+  const purchases = useUnfinishedPurchases();
+  const purchaseContact = usePurchaseContact(purchases.items);
+  const firstClass = useFirstClass();
+  const firstClassSheet = useFirstClassSheet(firstClass.items, logging);
+  const items = list.data?.status === 200 ? sortContactAlerts(list.data.data.items) : [];
+  // Inicio has read the lists: it opens on the purchases while there are any,
+  // and on the first class when only that list has somebody.
+  const [view, setView] = useState<ContactView>(() => {
+    if ((purchases.items?.length ?? 0) > 0) return "purchases";
+    return items.length === 0 && (firstClass.items?.length ?? 0) > 0 ? "first-class" : "follow-up";
+  });
   // The open sheet follows the live list: she leaves it when she leaves the list.
   const [openId, setOpenId] = useState<string | null>(null);
-  const items = list.data?.status === 200 ? sortContactAlerts(list.data.data.items) : [];
   const open = items.find((item) => item.clientId === openId) ?? null;
 
   const onOpenFile = (item: ContactAlertItemDto) => {
@@ -62,13 +80,68 @@ export function ContactListScreen() {
       initial: false,
     });
   };
-  const header = <BackBar onBack={() => navigation.goBack()} title="Para contactar" />;
+  const counted = (label: string, count: number | undefined) =>
+    count === undefined ? label : `${label} · ${count}`;
+  const scroll = (children: ReactNode) => (
+    <FootScrollView
+      contentContainerStyle={[bodyScroll.content, tablet && styles.tablet]}
+      refreshControl={refreshControl}
+      style={bodyScroll.scroll}
+    >
+      {children}
+    </FootScrollView>
+  );
 
   return (
     // E-K01, E-K01T: an inner screen whose board keeps the branch.
     <Screen decoration="rama" style={styles.screen}>
-      {header}
-      {list.isPending ? (
+      <BackBar onBack={() => navigation.goBack()} title="Para contactar" />
+      <View style={tablet && styles.tablet} testID="contact-list-column">
+        <FilterChips
+          label="Qué lista ver"
+          onSelect={(id) => setView(id as ContactView)}
+          options={[
+            {
+              id: "follow-up",
+              label: counted("Seguimiento", list.data?.status === 200 ? items.length : undefined),
+            },
+            { id: "purchases", label: counted("Compras sin terminar", purchases.items?.length) },
+            { id: "first-class", label: counted("Primera clase", firstClass.items?.length) },
+          ]}
+          role="tab"
+          selected={view}
+        />
+      </View>
+      {view === "purchases" ? (
+        purchases.items !== null ? (
+          scroll(<UnfinishedPurchasesList items={purchases.items} onOpen={purchaseContact.open} />)
+        ) : purchases.query.isPending ? (
+          <LoadingState label="Cargando la lista" />
+        ) : (
+          <QueryFailure
+            label="No pudimos cargar las compras sin terminar."
+            onRetry={() => void purchases.query.refetch()}
+          />
+        )
+      ) : view === "first-class" ? (
+        firstClass.items !== null && firstClass.month !== null ? (
+          scroll(
+            <FirstClassList
+              items={firstClass.items}
+              month={firstClass.month}
+              onOpen={firstClassSheet.open}
+              onSearch={() => navigation.navigate("ClientsTab")}
+            />,
+          )
+        ) : firstClass.query.isPending ? (
+          <LoadingState label="Cargando la lista" />
+        ) : (
+          <QueryFailure
+            label="No pudimos cargar la lista."
+            onRetry={() => void firstClass.query.refetch()}
+          />
+        )
+      ) : list.isPending ? (
         <LoadingState label="Cargando la lista" />
       ) : list.isError || list.data?.status !== 200 ? (
         <QueryFailure label="No pudimos cargar la lista." onRetry={() => void list.refetch()} />
@@ -88,12 +161,8 @@ export function ContactListScreen() {
           <View style={styles.balance} />
         </>
       ) : (
-        <FootScrollView
-          contentContainerStyle={[bodyScroll.content, tablet && styles.tablet]}
-          refreshControl={refreshControl}
-          style={bodyScroll.scroll}
-        >
-          <RowCard label={items.length === 1 ? "1 clienta" : `${items.length} clientas`}>
+        scroll(
+          <RowCard>
             {items.map((item) => (
               <ContactRow
                 item={item}
@@ -101,8 +170,8 @@ export function ContactListScreen() {
                 onOpen={(row) => setOpenId(row.clientId)}
               />
             ))}
-          </RowCard>
-        </FootScrollView>
+          </RowCard>,
+        )
       )}
       <ContactSheet
         item={open}
@@ -117,7 +186,9 @@ export function ContactListScreen() {
           logging.reach(target, href);
         }}
       />
+      {firstClassSheet.sheet}
       {logging.overlay}
+      {purchaseContact.overlay}
     </Screen>
   );
 }

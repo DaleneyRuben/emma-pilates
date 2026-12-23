@@ -12,6 +12,11 @@ import type { PaymentDtoState } from "./paymentDtoState";
 
 export interface PaymentDto {
   id: string;
+  /**
+   * The Purchase Intent this receipt was sent for; null for a sale at the desk. Absent from an API older than 1.7.0.
+   * @nullable
+   */
+  purchaseIntentId?: string | null;
   /** `courtesy` is a Bs 0 Courtesy Access grant (REL-011). */
   method: PaymentDtoMethod;
   state: PaymentDtoState;

@@ -25,6 +25,22 @@ describe("clientNotificationDestination", () => {
     },
   );
 
+  // Booking ADR-0020: «Te falta un paso» opens the purchase it speaks of.
+  it("opens the unfinished purchase of its reminder", () => {
+    expect(clientNotificationDestination("payment", "purchase_unfinished", "intent-1")).toEqual([
+      "ProfileTab",
+      { screen: "Payment", params: { purchaseIntentId: "intent-1" } },
+    ]);
+  });
+
+  // Booking ADR-0022: who cannot book yet gets her own date, and Mi plan.
+  it.each([
+    ["booking", ["Booking", { screen: "Browse" }]],
+    ["subscription", ["ProfileTab", { screen: "Subscription" }]],
+  ])("opens the announcement of booking where its %s says", (destinationType, route) => {
+    expect(clientNotificationDestination(destinationType, "booking_opened", null)).toEqual(route);
+  });
+
   it("keeps a payment's other notices on its status", () => {
     expect(clientNotificationDestination("payment", "payment_rejected")).toEqual([
       "ProfileTab",

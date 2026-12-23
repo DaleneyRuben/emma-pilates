@@ -51,6 +51,7 @@ const icons: Record<string, GlyphName> = {
   sale_mistake_reported: "money",
   session_assigned: "calendar",
   session_cancelled: "calendar",
+  studio_closed: "calendar",
 };
 
 export const notificationIcon = (type: string): GlyphName => icons[type] ?? "bell";

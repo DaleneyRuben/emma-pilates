@@ -106,11 +106,11 @@ env:
     text: "Notificaciones.*"
 - extendedWaitUntil:
     visible:
-      text: ".*canceló tu evaluación nutricional.*"
+      text: ".*El estudio canceló la del.*"
     timeout: 15000
 - takeScreenshot: client-home-5-inbox
 - tapOn:
-    text: ".*canceló tu evaluación nutricional.*"
+    text: ".*El estudio canceló la del.*"
 # Finding 70: the evaluation notice opens the one «Evaluación nutricional».
 - extendedWaitUntil:
     visible: "Reserva tu evaluación|Tu cita · .*"

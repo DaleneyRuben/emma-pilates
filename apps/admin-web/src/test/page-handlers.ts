@@ -3,10 +3,14 @@ import { page } from "./booking-handlers";
 import {
   categoriesHandler,
   expensePage,
-  expenseReportHandler,
+  expenseMonthHandler,
+  pendingExpensesHandler,
   expensesPath,
 } from "./expense-fixtures";
 import { apiUrl, jsonResponse } from "./msw";
+import { firstClassList } from "./first-class-fixtures";
+import { plansEndingList } from "./plans-ending-fixtures";
+import { unfinishedPurchaseList } from "./unfinished-purchase-fixtures";
 import {
   evaluationPage,
   evaluationsPath,
@@ -25,11 +29,15 @@ export const emptyPageHandlers = () => [
   promotionList([]),
   http.get(apiUrl(expensesPath), () => jsonResponse(expensePage([]))),
   categoriesHandler(() => []),
-  expenseReportHandler(),
+  expenseMonthHandler(),
+  pendingExpensesHandler(),
   http.get(apiUrl(clientsPath), () => jsonResponse(clientPage([]))),
   http.get(apiUrl("/api/v1/administrator/contact-alerts"), () =>
     jsonResponse({ items: [], totalItems: 0 }),
   ),
+  unfinishedPurchaseList([]),
+  firstClassList([]),
+  plansEndingList([]),
   http.get(apiUrl(referralsPath), () => jsonResponse(referralPage([]))),
   http.get(apiUrl("/api/v1/administrator/founder-memberships"), () =>
     jsonResponse({ items: [], granted: 0, places: 40 }),

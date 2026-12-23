@@ -114,6 +114,8 @@ En cada venta: NIT o CI, nombre o razón social, y una marca de "factura emitida
 - **15 % de descuento en cualquier plan**, excepto la clase suelta.
 - Ligada a la persona, no al plan: si cambia de plan, el descuento sigue.
 - Se pierde de forma **automática y definitiva** si pasan más de **7 días** entre el fin de un plan y el inicio del siguiente.
+- **Aviso antes de perderlo** (dueña, 23-12-2026): dos días antes del último día en que puede empezar el próximo plan (fin del plan más 8 días, contando lo que mueven las pausas), a las 09:00: «Guarda tu 15 % de descuento». Una sola vez, y no a quien ya compró, tiene un pago en revisión o una compra abierta, o está en pausa por salud. Mi plan mantiene la fecha después de que el plan termina.
+- **El precio sigue la fecha de inicio elegida** (dueña, 23-12-2026): pasado ese día, la app y recepción muestran y cobran el precio completo. La clienta nunca lee «Membresía fundadora».
 - No se acumula con la clase de regalo. Sí participa en "invita a una amiga" y en las campañas (17-11-2026: «TODAS las clientas»).
 - Guardar el descuento en el pago (`discountCentavos`, `discountReason`).
 
@@ -170,6 +172,8 @@ Las consultas gratis **solo se regalan en planes trimestrales en adelante**.
 
 La coordinadora **no puede ver nada relacionado con dinero**. Sí puede gestionar la operación del estudio.
 
+Única excepción (2026-12-23): en «Compras sin terminar» sí ve el monto de cada compra, porque es el precio público del plan. No ve ningún total, y nada más se abre para ella. Recepción no ve esa lista.
+
 | Acción | Administradora | Coordinadora |
 | --- | --- | --- |
 | Crear, modificar y cancelar clases y horarios | ✓ | ✓ |
@@ -223,7 +227,7 @@ La coordinadora usa la web de administración (secciones operativas) y la app de
 
 ## 12. Seguimiento de los primeros 90 días
 
-- Mensajes por push e inbox de la app (día 2, semana 1, día 30, día 90).
+- Mensajes por push e inbox de la app: el día después de su primera clase, semana 1, día 30 y día 90. (Cambiado el 23 de diciembre de 2026: el primero era «día 2» del plan, aunque todavía no hubiera venido. Ahora sale solo si su asistencia quedó marcada.)
 - Alertas: 7 días sin reservar y menos de 4 clases en el primer mes.
 - Lista "para contactar" para que la coordinadora escriba por WhatsApp a mano. Sin integración de WhatsApp por ahora.
 - Claude Code redacta los textos; la dueña los aprueba.

@@ -7,6 +7,8 @@ const item = {
   phone: null,
   startedOn: new Date('2026-09-01T00:00:00.000Z'),
   planEndsOn: new Date('2026-12-12T00:00:00.000Z'),
+  classesLeft: 3,
+  promotionsRefused: false,
 };
 
 // Staff usability 4.1: the plan reasons travel apart, so the 1.5.0 Staff app
@@ -36,6 +38,8 @@ describe('a contact alert on the wire', () => {
       }),
     ).toMatchObject({
       planEndsOn: null,
+      classesLeft: 3,
+      promotionsRefused: false,
       reasons: [],
       planReasons: ['plan_expired_not_renewed'],
     });

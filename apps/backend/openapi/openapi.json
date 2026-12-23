@@ -5102,6 +5102,81 @@
         ]
       }
     },
+    "/api/v1/assistant/clients/{clientId}/qr-hold": {
+      "post": {
+        "operationId": "holdQrPrice",
+        "parameters": [
+          {
+            "name": "clientId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShowQrDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QrQuoteDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "QrHold"
+        ]
+      },
+      "delete": {
+        "operationId": "releaseQrPrice",
+        "parameters": [
+          {
+            "name": "clientId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "QrHold"
+        ]
+      }
+    },
     "/api/v1/administrator/clients": {
       "get": {
         "operationId": "listAdminClients",
@@ -6311,6 +6386,43 @@
         ]
       }
     },
+    "/api/v1/administrator/studio-settings/opening-moves": {
+      "get": {
+        "operationId": "getOpeningMoves",
+        "parameters": [
+          {
+            "name": "openingDate",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "format": "date",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpeningMovesDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "AdministratorStudioSettings"
+        ]
+      }
+    },
     "/api/v1/studio-rules": {
       "get": {
         "operationId": "getStudioRules",
@@ -6330,6 +6442,58 @@
         "summary": "",
         "tags": [
           "StudioRules"
+        ]
+      }
+    },
+    "/api/v1/administrator/booking-announcement": {
+      "get": {
+        "operationId": "getBookingAnnouncement",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookingAnnouncementDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "BookingAnnouncement"
+        ]
+      },
+      "post": {
+        "operationId": "announceBooking",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookingAnnouncementDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "BookingAnnouncement"
         ]
       }
     },
@@ -7063,6 +7227,272 @@
         "summary": "",
         "tags": [
           "ClientSales"
+        ]
+      }
+    },
+    "/api/v1/administrator/unfinished-purchases": {
+      "get": {
+        "operationId": "listUnfinishedPurchases",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnfinishedPurchaseListDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "UnfinishedPurchases"
+        ]
+      }
+    },
+    "/api/v1/administrator/unfinished-purchases/{purchaseIntentId}/contacted": {
+      "post": {
+        "operationId": "markUnfinishedPurchaseContacted",
+        "parameters": [
+          {
+            "name": "purchaseIntentId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "UnfinishedPurchases"
+        ]
+      },
+      "delete": {
+        "operationId": "undoUnfinishedPurchaseContacted",
+        "parameters": [
+          {
+            "name": "purchaseIntentId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "UnfinishedPurchases"
+        ]
+      }
+    },
+    "/api/v1/administrator/unfinished-purchases/{purchaseIntentId}/close": {
+      "post": {
+        "operationId": "closeUnfinishedPurchase",
+        "parameters": [
+          {
+            "name": "purchaseIntentId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "UnfinishedPurchases"
+        ]
+      }
+    },
+    "/api/v1/assistant/clients/{clientId}/open-purchase": {
+      "get": {
+        "operationId": "getClientOpenPurchase",
+        "parameters": [
+          {
+            "name": "clientId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpenPurchaseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "DeskOpenPurchase"
+        ]
+      }
+    },
+    "/api/v1/assistant/purchase-intents/{purchaseIntentId}/close": {
+      "post": {
+        "operationId": "closeClientOpenPurchase",
+        "parameters": [
+          {
+            "name": "purchaseIntentId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "DeskOpenPurchase"
+        ]
+      }
+    },
+    "/api/v1/purchase-intents/{purchaseIntentId}/close": {
+      "post": {
+        "operationId": "closePurchaseIntent",
+        "parameters": [
+          {
+            "name": "purchaseIntentId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "ClientOpenPurchase"
+        ]
+      }
+    },
+    "/api/v1/administrator/first-class": {
+      "get": {
+        "operationId": "listFirstClass",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FirstClassListDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "FirstClass"
+        ]
+      }
+    },
+    "/api/v1/administrator/plans-ending": {
+      "get": {
+        "operationId": "listPlansEnding",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanEndingListDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "PlansEnding"
         ]
       }
     },
@@ -8799,6 +9229,109 @@
         "summary": "",
         "tags": [
           "HealthPauses"
+        ]
+      }
+    },
+    "/api/v1/administrator/branches/{branchId}/closures/preview": {
+      "post": {
+        "operationId": "previewStudioClosure",
+        "parameters": [
+          {
+            "name": "branchId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StudioClosureDatesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudioClosurePreviewDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "StudioClosures"
+        ]
+      }
+    },
+    "/api/v1/administrator/branches/{branchId}/closures": {
+      "post": {
+        "description": "All or nothing, and it cannot be undone",
+        "operationId": "closeStudio",
+        "parameters": [
+          {
+            "name": "branchId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CloseStudioDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudioClosureDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "StudioClosures"
         ]
       }
     },
@@ -11284,6 +11817,15 @@
             }
           },
           {
+            "name": "month",
+            "required": false,
+            "in": "query",
+            "description": "Its Expenses, a repeated one by the month it pays",
+            "schema": {
+              "example": "2026-11"
+            }
+          },
+          {
             "name": "to",
             "required": false,
             "in": "query",
@@ -11475,6 +12017,134 @@
         "summary": "",
         "tags": [
           "AdministratorExpenses"
+        ]
+      }
+    },
+    "/api/v1/administrator/recurring-expenses/month": {
+      "get": {
+        "operationId": "getExpenseMonth",
+        "parameters": [
+          {
+            "name": "month",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "example": "2026-11"
+            }
+          },
+          {
+            "name": "branchId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpenseMonthSummaryDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "AdministratorRepeatedExpenses"
+        ]
+      }
+    },
+    "/api/v1/administrator/recurring-expenses/pending": {
+      "get": {
+        "operationId": "listPendingExpenses",
+        "parameters": [
+          {
+            "name": "expenseCategoryId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "branchId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PendingExpensesDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "AdministratorRepeatedExpenses"
+        ]
+      }
+    },
+    "/api/v1/administrator/recurring-expenses/{recurringExpenseId}/end": {
+      "post": {
+        "operationId": "endRepeatedExpense",
+        "parameters": [
+          {
+            "name": "recurringExpenseId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RepeatedExpenseEndDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "AdministratorRepeatedExpenses"
         ]
       }
     },
@@ -14759,6 +15429,23 @@
           "name"
         ]
       },
+      "ClientPreviousPlanDto": {
+        "type": "object",
+        "properties": {
+          "planName": {
+            "type": "string",
+            "example": "8 clases"
+          },
+          "endsOn": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "planName",
+          "endsOn"
+        ]
+      },
       "ClientGuestPassDto": {
         "type": "object",
         "properties": {
@@ -14953,6 +15640,18 @@
               "none"
             ]
           },
+          "startsLater": {
+            "type": "boolean",
+            "description": "True when nothing is in force and `subscription` is a paid Plan that starts after today, on its startsOn. `status` is then `active` and `nextSubscription` the same Plan, which builds up to 1.7.0 draw. Absent otherwise."
+          },
+          "previousPlan": {
+            "description": "With startsLater: the last Plan that ended before it. Absent when it is her first Plan.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ClientPreviousPlanDto"
+              }
+            ]
+          },
           "subscription": {
             "nullable": true,
             "type": "object",
@@ -14976,7 +15675,7 @@
             "type": "string",
             "format": "date",
             "nullable": true,
-            "description": "A founder renews before this date. Absent when she is not a founder or has no current Subscription."
+            "description": "The last day her next Plan may start and keep her discount, also after her Plan ended. Absent when she has no discount to keep."
           },
           "freeze": {
             "nullable": true,
@@ -14996,6 +15695,10 @@
             "type": "string",
             "format": "date",
             "description": "The current Plan still has classes, so a Plan bought now starts after it ends: this is the day after its end, the default, and any day through 27 days later may be chosen (booking ADR-0013). Absent when she chooses from today."
+          },
+          "classesRanOut": {
+            "type": "boolean",
+            "description": "True when the current paid Plan has no class left, base or extra, and no class booked, and she can renew it today: Inicio then offers the renewal instead of a booking (1.7.0). Absent otherwise, and for a single class."
           },
           "queuedPlanStartsOn": {
             "type": "string",
@@ -15102,6 +15805,11 @@
             "minimum": 1,
             "maximum": 10,
             "description": "Launch-price places left, present only on a discounted Plan when 10 or fewer remain (BKM-019). Absent otherwise."
+          },
+          "discountStartsBy": {
+            "type": "string",
+            "format": "date",
+            "description": "priceCentavos holds for a start up to this day; a later one pays listPriceCentavos. Absent when every day she may choose keeps the discount."
           }
         },
         "required": [
@@ -15141,6 +15849,11 @@
             "type": "string",
             "nullable": true,
             "description": "Google Maps link behind «Cómo llegar»; https only."
+          },
+          "reviewUrl": {
+            "type": "string",
+            "nullable": true,
+            "description": "Google link behind «Dejar una reseña en Google»."
           },
           "whatsappNumbers": {
             "maxItems": 5,
@@ -15817,6 +16530,13 @@
             "example": "https://maps.app.goo.gl/mnNDYQfm1F5TAUGy7",
             "description": "https Google Maps link; omit to keep, empty or null clears."
           },
+          "reviewUrl": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 500,
+            "example": "https://g.page/r/CdEfGh123/review",
+            "description": "https link on a Google address; omit to keep, empty or null clears."
+          },
           "whatsappNumbers": {
             "maxItems": 5,
             "description": "Replaces the list in this order; omit to keep it.",
@@ -15845,6 +16565,10 @@
             "type": "string"
           },
           "mapsUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "reviewUrl": {
             "type": "string",
             "nullable": true
           },
@@ -17137,7 +17861,12 @@
           "startsOn": {
             "type": "string",
             "format": "date",
-            "description": "Chosen Start Date (booking ADR-0005). Omitted means today, or the day after the current Plan ends while it still has classes; then any day through 28 days after that end may be chosen (booking ADR-0013). Older builds omit it."
+            "description": "Chosen Start Date (booking ADR-0005). Omitted means today, or the Opening Date while it is ahead, where an earlier day is moved too (booking ADR-0018), or the day after the current Plan ends while it still has classes; then any day through 28 days after that end may be chosen (booking ADR-0013). Older builds omit it."
+          },
+          "expectedAmountCentavos": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "The amount the screen showed. When it no longer holds nothing is created and the answer is 409 price_changed, with amountDueCentavos, listPriceCentavos and reason (founder_places_gone, founder_gap or price_updated). Omitted means no check, as older builds do."
           }
         },
         "required": [
@@ -17291,6 +18020,12 @@
           "id": {
             "type": "string",
             "format": "uuid"
+          },
+          "purchaseIntentId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "The Purchase Intent this receipt was sent for; null for a sale at the desk. Absent from an API older than 1.7.0."
           },
           "method": {
             "type": "string",
@@ -17496,7 +18231,7 @@
           },
           "freeClass": {
             "type": "boolean",
-            "description": "Walkthrough n.º 22: a Guest Pass was opened for her; false when the code was not active when she registered."
+            "description": "Walkthrough n.º 22: a Guest Pass was opened for her, or it waits for the first day of the host's Plan, or she bought before that day; false when the invitation gives none."
           },
           "createdAt": {
             "format": "date-time",
@@ -17531,7 +18266,7 @@
           },
           "codeActive": {
             "type": "boolean",
-            "description": "Whether her code gives a friend a Guest Pass now: only while she has a paid Plan in force (not a Courtesy Access nor her own Guest Pass). A friend who verifies her email while it is false gets no pass."
+            "description": "Whether her code gives a friend a Guest Pass now: only while she has a paid Plan, in force or yet to start (not a Courtesy Access nor her own Guest Pass); before its first day the pass waits. A friend who verifies her email while it is false gets no pass."
           },
           "referrals": {
             "type": "array",
@@ -17778,6 +18513,12 @@
           "id": {
             "type": "string",
             "format": "uuid"
+          },
+          "purchaseIntentId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "The Purchase Intent this receipt was sent for; null for a sale at the desk. Absent from an API older than 1.7.0."
           },
           "method": {
             "type": "string",
@@ -18343,16 +19084,61 @@
           "isException"
         ]
       },
+      "UnreachedClientDto": {
+        "type": "object",
+        "properties": {
+          "clientId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true,
+            "description": "As written in her profile; it may be incomplete."
+          },
+          "photo": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ClientPhotoDto"
+              }
+            ]
+          },
+          "guest": {
+            "type": "boolean",
+            "description": "Whether the class came from a Guest Pass, so it returns to the pass and not to a Plan."
+          }
+        },
+        "required": [
+          "clientId",
+          "name",
+          "phone",
+          "photo",
+          "guest"
+        ]
+      },
       "SessionCancellationDto": {
         "type": "object",
         "properties": {
           "affectedBookings": {
             "type": "number",
             "minimum": 0
+          },
+          "unreachedClients": {
+            "description": "The refunded Clients whose phone cannot receive the push notice: notices off, never signed in, or signed out. The notice still waits for them in the app.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UnreachedClientDto"
+            }
           }
         },
         "required": [
-          "affectedBookings"
+          "affectedBookings",
+          "unreachedClients"
         ]
       },
       "AssistantClientDto": {
@@ -18396,6 +19182,12 @@
             "format": "date",
             "nullable": true,
             "description": "In a search: the last paused day while her Plan is paused today, whatever the reason; null otherwise (1.7.0)"
+          },
+          "planStartsOn": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "In a search: the day her paid Plan starts while no other is in force; null otherwise (1.7.0)"
           }
         },
         "required": [
@@ -18664,6 +19456,11 @@
             "maximum": 10,
             "description": "Launch-price places left, present only on a discounted Plan when 10 or fewer remain (BKM-019). Absent otherwise."
           },
+          "discountStartsBy": {
+            "type": "string",
+            "format": "date",
+            "description": "priceCentavos holds for a start up to this day; a later one pays listPriceCentavos. Absent when every day she may choose keeps the discount."
+          },
           "creditAppliedCentavos": {
             "type": "number",
             "minimum": 0,
@@ -18724,7 +19521,7 @@
           "startsOn": {
             "type": "string",
             "format": "date",
-            "description": "Chosen Start Date (booking ADR-0005). Omitted means today, or the day after the current Plan ends while it still has classes; then any day through 28 days after that end may be chosen (booking ADR-0013). Older builds omit it."
+            "description": "Chosen Start Date (booking ADR-0005). Omitted means today, or the Opening Date while it is ahead, where an earlier day is moved too (booking ADR-0018), or the day after the current Plan ends while it still has classes; then any day through 28 days after that end may be chosen (booking ADR-0013). Older builds omit it."
           },
           "invoiceData": {
             "nullable": true,
@@ -18735,6 +19532,11 @@
                 "$ref": "#/components/schemas/InvoiceDataDto"
               }
             ]
+          },
+          "expectedAmountCentavos": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "The amount the screen showed. When it no longer holds nothing is created and the answer is 409 price_changed, with amountDueCentavos, listPriceCentavos and reason (founder_places_gone, founder_gap or price_updated). Omitted means no check, as older builds do."
           }
         },
         "required": [
@@ -18782,7 +19584,7 @@
           "startsOn": {
             "type": "string",
             "format": "date",
-            "description": "Chosen Start Date (booking ADR-0005). Omitted means today, or the day after the current Plan ends while it still has classes; then any day through 28 days after that end may be chosen (booking ADR-0013). Older builds omit it."
+            "description": "Chosen Start Date (booking ADR-0005). Omitted means today, or the Opening Date while it is ahead, where an earlier day is moved too (booking ADR-0018), or the day after the current Plan ends while it still has classes; then any day through 28 days after that end may be chosen (booking ADR-0013). Older builds omit it."
           },
           "invoiceData": {
             "nullable": true,
@@ -18793,12 +19595,58 @@
                 "$ref": "#/components/schemas/InvoiceDataDto"
               }
             ]
+          },
+          "expectedAmountCentavos": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "The amount the screen showed. When it no longer holds nothing is created and the answer is 409 price_changed, with amountDueCentavos, listPriceCentavos and reason (founder_places_gone, founder_gap or price_updated). Omitted means no check, as older builds do."
           }
         },
         "required": [
           "planId",
           "branchId",
           "imageAssetId"
+        ]
+      },
+      "ShowQrDto": {
+        "type": "object",
+        "properties": {
+          "planId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "startsOn": {
+            "type": "string",
+            "format": "date",
+            "description": "The Start Date on screen, as in the transfer itself"
+          },
+          "expectedAmountCentavos": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "The amount the screen showed. When it no longer holds nothing is created and the answer is 409 price_changed, with amountDueCentavos, listPriceCentavos and reason (founder_places_gone, founder_gap or price_updated). Omitted means no check, as older builds do."
+          }
+        },
+        "required": [
+          "planId"
+        ]
+      },
+      "QrQuoteDto": {
+        "type": "object",
+        "properties": {
+          "amountDueCentavos": {
+            "type": "integer",
+            "description": "What this QR charges"
+          },
+          "heldUntil": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "Until when her discounted place counts as taken, 15 minutes after the QR was first shown. Null when the amount depends on no free place."
+          }
+        },
+        "required": [
+          "amountDueCentavos",
+          "heldUntil"
         ]
       },
       "ClientPlanPauseDto": {
@@ -18873,7 +19721,7 @@
               "expired",
               "none"
             ],
-            "description": "`expired` when the Client had a Plan before, `none` if never"
+            "description": "`active` with a Plan in force or a paid one yet to start (then planStartsOn is set), `expired` when the Client had a Plan before, `none` if never"
           },
           "remainingClassAllowance": {
             "type": "number",
@@ -19067,6 +19915,10 @@
             "format": "date-time",
             "nullable": true,
             "description": "When she asked «Avísame cuando empiece la preventa»; null if she did not (follow-up 338b)"
+          },
+          "promotionsRefused": {
+            "type": "boolean",
+            "description": "The team noted that she does not want promotions; false says nothing of what she wants"
           }
         },
         "required": [
@@ -19191,6 +20043,10 @@
             "type": "number",
             "minimum": 0
           },
+          "promotionsRefused": {
+            "type": "boolean",
+            "description": "The team noted that she does not want promotions; false says nothing of what she wants"
+          },
           "closure": {
             "$ref": "#/components/schemas/AdminClientClosureOutlookDto"
           }
@@ -19222,6 +20078,10 @@
             "type": "string",
             "nullable": true,
             "maxLength": 30
+          },
+          "promotionsRefused": {
+            "type": "boolean",
+            "description": "Whether she does not want promotions; left as it is when absent"
           }
         },
         "required": [
@@ -20188,6 +21048,18 @@
           "updatedByName"
         ]
       },
+      "OpeningMovesDto": {
+        "type": "object",
+        "properties": {
+          "plans": {
+            "type": "number",
+            "description": "Paid Plans, confirmed or in review, that would start on that day if it were saved as the Opening Date"
+          }
+        },
+        "required": [
+          "plans"
+        ]
+      },
       "UpdateStudioSettingsDto": {
         "type": "object",
         "properties": {
@@ -20274,6 +21146,10 @@
             "format": "date",
             "nullable": true,
             "description": "The studio Opening Date (La Paz), or null while unknown"
+          },
+          "bookingOpen": {
+            "type": "boolean",
+            "description": "False before the studio opens booking: no classes are listed and none can be booked. Absent means open"
           }
         },
         "required": [
@@ -20283,6 +21159,76 @@
           "startDateLimitDays",
           "bookingWindowDays",
           "openingDate"
+        ]
+      },
+      "ClientWithoutNoticesDto": {
+        "type": "object",
+        "properties": {
+          "clientId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "photo": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ClientPhotoDto"
+              }
+            ]
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "clientId",
+          "name",
+          "photo",
+          "phone"
+        ]
+      },
+      "BookingAnnouncementDto": {
+        "type": "object",
+        "properties": {
+          "openingDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "The Opening Date ahead, or null when there is nothing to announce"
+          },
+          "announcedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "When booking was announced; it happens once"
+          },
+          "firstWeekClasses": {
+            "type": "number",
+            "description": "Classes from the Opening Date through the six days after it"
+          },
+          "buyers": {
+            "type": "number",
+            "description": "Clients with a confirmed Plan yet to start, or the ones told once announced"
+          },
+          "withoutNotices": {
+            "description": "Those of them no phone notice reaches",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClientWithoutNoticesDto"
+            }
+          }
+        },
+        "required": [
+          "openingDate",
+          "announcedAt",
+          "firstWeekClasses",
+          "buyers",
+          "withoutNotices"
         ]
       },
       "StudioTransferQrDto": {
@@ -20869,6 +21815,309 @@
           "items"
         ]
       },
+      "UnfinishedPurchaseDto": {
+        "type": "object",
+        "properties": {
+          "purchaseIntentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "clientId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "photo": {
+            "nullable": true,
+            "description": "Her photo (FIX-041), null while her initials stand in",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ClientPhotoDto"
+              }
+            ]
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true
+          },
+          "classAllowance": {
+            "type": "integer",
+            "description": "Classes of the Plan"
+          },
+          "amountDueCentavos": {
+            "type": "integer",
+            "description": "What she would pay"
+          },
+          "hasReceipt": {
+            "type": "boolean",
+            "description": "She uploaded the photo and did not send it"
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "open": {
+            "type": "boolean",
+            "description": "Before its deadline: it may be closed"
+          },
+          "contactable": {
+            "type": "boolean",
+            "description": "Whether to write to her now, or only after the deadline"
+          },
+          "holdsFounderPlace": {
+            "type": "boolean",
+            "description": "Closing it frees her founder place"
+          }
+        },
+        "required": [
+          "purchaseIntentId",
+          "clientId",
+          "name",
+          "photo",
+          "phone",
+          "classAllowance",
+          "amountDueCentavos",
+          "hasReceipt",
+          "expiresAt",
+          "open",
+          "contactable",
+          "holdsFounderPlace"
+        ]
+      },
+      "UnfinishedPurchaseListDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UnfinishedPurchaseDto"
+            }
+          },
+          "totalItems": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "totalItems"
+        ]
+      },
+      "OpenPurchaseDto": {
+        "type": "object",
+        "properties": {
+          "purchase": {
+            "nullable": true,
+            "description": "The purchase that stops a sale, or null",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UnfinishedPurchaseDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "purchase"
+        ]
+      },
+      "FirstClassItemDto": {
+        "type": "object",
+        "properties": {
+          "clientId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "photo": {
+            "nullable": true,
+            "description": "Her photo (FIX-041), null while her initials stand in",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ClientPhotoDto"
+              }
+            ]
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true
+          },
+          "attended": {
+            "type": "boolean",
+            "description": "False when she missed it"
+          },
+          "origin": {
+            "type": "string",
+            "enum": [
+              "guest",
+              "single_class"
+            ]
+          },
+          "hostName": {
+            "type": "string",
+            "nullable": true,
+            "description": "Who invited her, for a guest"
+          },
+          "startsAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "classTypeName": {
+            "type": "string"
+          },
+          "trainerName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "clientId",
+          "name",
+          "photo",
+          "phone",
+          "attended",
+          "origin",
+          "hostName",
+          "startsAt",
+          "classTypeName",
+          "trainerName"
+        ]
+      },
+      "FirstClassMonthDto": {
+        "type": "object",
+        "properties": {
+          "came": {
+            "type": "integer",
+            "description": "Came for the first time this month"
+          },
+          "bought": {
+            "type": "integer",
+            "description": "Of those, bought a Plan"
+          },
+          "withoutPlan": {
+            "type": "integer",
+            "description": "Of those, no Plan yet"
+          }
+        },
+        "required": [
+          "came",
+          "bought",
+          "withoutPlan"
+        ]
+      },
+      "FirstClassListDto": {
+        "type": "object",
+        "properties": {
+          "missed": {
+            "description": "Missed the first class",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FirstClassItemDto"
+            }
+          },
+          "came": {
+            "description": "Came and bought no Plan",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FirstClassItemDto"
+            }
+          },
+          "month": {
+            "$ref": "#/components/schemas/FirstClassMonthDto"
+          },
+          "totalItems": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "missed",
+          "came",
+          "month",
+          "totalItems"
+        ]
+      },
+      "PlanEndingDto": {
+        "type": "object",
+        "properties": {
+          "clientId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "photo": {
+            "nullable": true,
+            "description": "Her photo (FIX-041), null while her initials stand in",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ClientPhotoDto"
+              }
+            ]
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true
+          },
+          "planEndsOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "classesLeft": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Classes she can still book, extra ones too"
+          },
+          "group": {
+            "type": "string",
+            "enum": [
+              "within_7_days",
+              "within_15_days",
+              "within_30_days"
+            ],
+            "description": "The first one is also for two classes or fewer"
+          },
+          "discountUntil": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "Last day the next Plan may start and keep the founder discount"
+          }
+        },
+        "required": [
+          "clientId",
+          "name",
+          "photo",
+          "phone",
+          "planEndsOn",
+          "classesLeft",
+          "group",
+          "discountUntil"
+        ]
+      },
+      "PlanEndingListDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlanEndingDto"
+            }
+          },
+          "totalItems": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "totalItems"
+        ]
+      },
       "AcquisitionReferrerDto": {
         "type": "object",
         "properties": {
@@ -21242,6 +22491,15 @@
             "format": "date",
             "nullable": true,
             "description": "End Date of her latest real Plan, for «Su plan vence…» (staff usability 4.1). Older builds ignore it."
+          },
+          "classesLeft": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Classes she can still book, extra ones too: with none, the message is about renewing. Older builds ignore it."
+          },
+          "promotionsRefused": {
+            "type": "boolean",
+            "description": "The team noted that she does not want promotions: nothing is written to her about a plan that ended. Older builds ignore it."
           },
           "reasons": {
             "type": "array",
@@ -22210,6 +23468,206 @@
         },
         "required": [
           "version"
+        ]
+      },
+      "StudioClosureDatesDto": {
+        "type": "object",
+        "properties": {
+          "startsOn": {
+            "type": "string",
+            "format": "date",
+            "description": "The first closed day, today or later"
+          },
+          "endsOn": {
+            "type": "string",
+            "format": "date",
+            "description": "The last closed day, at most 30 days from today"
+          }
+        },
+        "required": [
+          "startsOn",
+          "endsOn"
+        ]
+      },
+      "StudioClosurePreviewDto": {
+        "type": "object",
+        "properties": {
+          "closedDays": {
+            "type": "number",
+            "minimum": 1,
+            "description": "Days from the first to the last"
+          },
+          "classes": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Classes still to start"
+          },
+          "bookings": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Bookings that return to a Plan or a Guest Pass"
+          },
+          "evaluations": {
+            "type": "number",
+            "minimum": 0
+          },
+          "daysToAdd": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Days the Plans would gain: fewer than closedDays, or none, when an earlier closure already gave some of them"
+          },
+          "plansGainingDays": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Plans running or still to start, Guest Passes and free access included, that would gain days. One that only makes room for them is not counted"
+          },
+          "anotherBranchOpen": {
+            "type": "boolean",
+            "description": "Another Branch stays open on some of those days: adding days then starts off. Otherwise it starts on for every reason except «holiday»"
+          }
+        },
+        "required": [
+          "closedDays",
+          "classes",
+          "bookings",
+          "evaluations",
+          "daysToAdd",
+          "plansGainingDays",
+          "anotherBranchOpen"
+        ]
+      },
+      "CloseStudioDto": {
+        "type": "object",
+        "properties": {
+          "startsOn": {
+            "type": "string",
+            "format": "date",
+            "description": "The first closed day, today or later"
+          },
+          "endsOn": {
+            "type": "string",
+            "format": "date",
+            "description": "The last closed day, at most 30 days from today"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "blockades",
+              "holiday",
+              "repairs",
+              "other"
+            ]
+          },
+          "customReason": {
+            "type": "string",
+            "nullable": true,
+            "minLength": 1,
+            "maxLength": 40,
+            "description": "Required with «other», and only then. Clients read it as typed after «Por», with one full stop at the end"
+          },
+          "addsDays": {
+            "type": "boolean",
+            "description": "Whether the Plans gain the days: chosen each time"
+          }
+        },
+        "required": [
+          "startsOn",
+          "endsOn",
+          "reason",
+          "addsDays"
+        ]
+      },
+      "StudioClosureUnreachedDto": {
+        "type": "object",
+        "properties": {
+          "clientId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true,
+            "description": "As written in her profile; it may be incomplete."
+          },
+          "photo": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ClientPhotoDto"
+              }
+            ]
+          },
+          "message": {
+            "type": "string",
+            "description": "What her notices say, to write it by WhatsApp: «Cerramos del lun 30 nov al mié 2 dic. Por bloqueos. Tus 2 clases y 3 días volvieron a tu plan.»"
+          }
+        },
+        "required": [
+          "clientId",
+          "name",
+          "phone",
+          "photo",
+          "message"
+        ]
+      },
+      "StudioClosureDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "startsOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "endsOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "cancelledClasses": {
+            "type": "number",
+            "minimum": 0
+          },
+          "returnedBookings": {
+            "type": "number",
+            "minimum": 0
+          },
+          "cancelledEvaluations": {
+            "type": "number",
+            "minimum": 0
+          },
+          "daysAdded": {
+            "type": "number",
+            "minimum": 0,
+            "description": "0 when the Plans gain nothing"
+          },
+          "plansGainingDays": {
+            "type": "number",
+            "minimum": 0
+          },
+          "unreachedClients": {
+            "description": "Everybody the closure has something to tell whose phone cannot receive it: those who had a class or an Evaluation first, then those whose Plan gains days",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StudioClosureUnreachedDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "startsOn",
+          "endsOn",
+          "cancelledClasses",
+          "returnedBookings",
+          "cancelledEvaluations",
+          "daysAdded",
+          "plansGainingDays",
+          "unreachedClients"
         ]
       },
       "EvaluationSlotDto": {
@@ -24147,6 +25605,16 @@
           "voidReason": {
             "type": "string",
             "nullable": true
+          },
+          "repeatsMonthly": {
+            "type": "boolean",
+            "description": "«Se repite cada mes»: expected again the months after"
+          },
+          "recurringMonth": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "First day of the month it pays, whatever its date; null when it never repeated"
           }
         },
         "required": [
@@ -24188,6 +25656,23 @@
           "totalItems"
         ]
       },
+      "ExpensePaysDto": {
+        "type": "object",
+        "properties": {
+          "recurringExpenseId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "month": {
+            "type": "string",
+            "example": "2026-11"
+          }
+        },
+        "required": [
+          "recurringExpenseId",
+          "month"
+        ]
+      },
       "ExpenseInputDto": {
         "type": "object",
         "properties": {
@@ -24214,6 +25699,18 @@
             "nullable": true,
             "maxLength": 120,
             "description": "Optional detail; blank or null clears it (W11 A)"
+          },
+          "repeatsMonthly": {
+            "type": "boolean",
+            "description": "«Se repite cada mes»"
+          },
+          "pays": {
+            "description": "The month of a repeated expense it pays; never with repeatsMonthly",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ExpensePaysDto"
+              }
+            ]
           }
         },
         "required": [
@@ -24245,6 +25742,10 @@
             "nullable": true,
             "maxLength": 120,
             "description": "Optional detail; blank or null clears it, absent keeps it (W11 A)"
+          },
+          "repeatsMonthly": {
+            "type": "boolean",
+            "description": "«Se repite cada mes», from the month after the one it pays; absent keeps it"
           }
         },
         "required": [
@@ -24261,6 +25762,50 @@
             "maxLength": 300
           }
         }
+      },
+      "PendingExpenseDto": {
+        "type": "object",
+        "properties": {
+          "recurringExpenseId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "month": {
+            "type": "string",
+            "format": "date",
+            "description": "First day of the month to pay"
+          },
+          "expenseCategoryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "expenseCategoryName": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string",
+            "nullable": true
+          },
+          "expectedCentavos": {
+            "type": "number",
+            "description": "What it last cost, BOB centavos"
+          },
+          "previousMonth": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "The month it last cost that; null once every payment was eliminated"
+          }
+        },
+        "required": [
+          "recurringExpenseId",
+          "month",
+          "expenseCategoryId",
+          "expenseCategoryName",
+          "detail",
+          "expectedCentavos",
+          "previousMonth"
+        ]
       },
       "ExpenseCategoryTotalDto": {
         "type": "object",
@@ -24281,6 +25826,69 @@
           "expenseCategoryId",
           "expenseCategoryName",
           "totalCentavos"
+        ]
+      },
+      "ExpenseMonthSummaryDto": {
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string",
+            "format": "date"
+          },
+          "pending": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PendingExpenseDto"
+            }
+          },
+          "pendingCentavos": {
+            "type": "number",
+            "description": "BOB centavos"
+          },
+          "totalCentavos": {
+            "type": "number",
+            "description": "The month’s Expenses, a repeated one by the month it pays, BOB centavos"
+          },
+          "byCategory": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExpenseCategoryTotalDto"
+            }
+          }
+        },
+        "required": [
+          "month",
+          "pending",
+          "pendingCentavos",
+          "totalCentavos",
+          "byCategory"
+        ]
+      },
+      "PendingExpensesDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PendingExpenseDto"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "RepeatedExpenseEndDto": {
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string",
+            "example": "2026-11",
+            "description": "The first month it is no longer expected"
+          }
+        },
+        "required": [
+          "month"
         ]
       },
       "ExpenseMonthDto": {
@@ -24377,6 +25985,132 @@
           "actualCentavos"
         ]
       },
+      "MonthCostLineDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "expense",
+              "salaries",
+              "trainers",
+              "nutritionist"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "nullable": true,
+            "description": "The Expense Category; null for what the staff is paid"
+          },
+          "paidCentavos": {
+            "type": "number",
+            "description": "BOB centavos"
+          },
+          "pendingCentavos": {
+            "type": "number",
+            "description": "BOB centavos"
+          }
+        },
+        "required": [
+          "kind",
+          "name",
+          "paidCentavos",
+          "pendingCentavos"
+        ]
+      },
+      "MonthCostsDto": {
+        "type": "object",
+        "properties": {
+          "registeredCentavos": {
+            "type": "number",
+            "description": "Expenses not voided and Salary Payments, BOB centavos"
+          },
+          "expectedCentavos": {
+            "type": "number",
+            "description": "Repeated expenses not paid yet, and the staff’s pay that can be paid in this month or is late, BOB centavos"
+          },
+          "registeredExpensesCentavos": {
+            "type": "number",
+            "description": "BOB centavos"
+          },
+          "registeredSalariesCentavos": {
+            "type": "number",
+            "description": "BOB centavos"
+          },
+          "taxCentavos": {
+            "type": "number",
+            "description": "The tax on the income up to the break-even, BOB centavos"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MonthCostLineDto"
+            }
+          },
+          "unpaidClasses": {
+            "type": "number",
+            "description": "How many classes the Trainers are still to be paid"
+          },
+          "unpaidClassesEstimated": {
+            "type": "boolean",
+            "description": "Some of those classes are still to be given, so the count may change"
+          },
+          "unpaidClassesMonth": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "First day of the month those classes were given in; null when they are of several or not over"
+          },
+          "unpaidSalaryMonths": {
+            "description": "First day of each month whose monthly salaries are still to pay in this one",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          "salaryMonths": {
+            "description": "The same, with the ones already paid in this month; empty when a payment made by hand does not say its month",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          "payStartsNextMonth": {
+            "type": "boolean",
+            "description": "The opening month: the pay it earns is all paid from the next month on"
+          },
+          "unpaidConsultations": {
+            "type": "number",
+            "description": "Consultations the Nutritionist is still to be paid"
+          }
+        },
+        "required": [
+          "registeredCentavos",
+          "expectedCentavos"
+        ]
+      },
+      "BreakEvenProgressDto": {
+        "type": "object",
+        "properties": {
+          "missingCentavos": {
+            "type": "number",
+            "description": "BOB centavos; 0 once the month reached it"
+          },
+          "listPlans": {
+            "type": "number",
+            "description": "What is missing in 8-class Plans at their price; absent when none is on sale"
+          },
+          "founderPlans": {
+            "type": "number",
+            "description": "The same at the founder price"
+          }
+        },
+        "required": [
+          "missingCentavos"
+        ]
+      },
       "MonthResultDto": {
         "type": "object",
         "properties": {
@@ -24429,11 +26163,24 @@
           },
           "resultCentavos": {
             "type": "number",
-            "description": "Cash income less tax, actual costs, salaries, and the Nutritionist"
+            "description": "Cash income less its tax and the month’s costs, registered and expected"
           },
           "breakEvenCentavos": {
             "type": "number",
-            "description": "Cash income that covers the budget and the Nutritionist"
+            "description": "Cash income that covers the month’s registered and expected costs and the tax on it"
+          },
+          "costs": {
+            "$ref": "#/components/schemas/MonthCostsDto"
+          },
+          "breakEvenProgress": {
+            "nullable": true,
+            "description": "Null while the month has no cost registered or expected",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BreakEvenProgressDto"
+              }
+            ]
           }
         },
         "required": [

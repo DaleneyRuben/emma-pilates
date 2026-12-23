@@ -1,14 +1,15 @@
 import type { ContactAlertReason } from './first-90-days-alerts';
 import type { LifecycleMilestone } from './first-90-days-milestones';
 
+// Only day_2 waits for her first class. The others go out by days since the
+// plan started: never assume she came.
 export const lifecycleCopy: Record<
   LifecycleMilestone,
   { title: string; message: string }
 > = {
   day_2: {
-    title: 'Tu segunda clase',
-    message:
-      '¿Cómo te fue en tu primera clase? Tu segunda clase es el mejor momento para afianzar lo que aprendiste. Reserva cuando quieras: tu lugar te espera.',
+    title: '¿Cómo te fue en tu primera clase?',
+    message: 'Elige tu próxima clase cuando quieras.',
   },
   week_1: {
     title: 'Tu primera semana',
@@ -17,15 +18,17 @@ export const lifecycleCopy: Record<
   },
   day_30: {
     title: 'Tu primer mes',
-    message:
-      'Cumpliste tu primer mes con nosotras. Cuéntanos cómo te has sentido y qué te gustaría trabajar ahora: tu instructora te ayuda a elegir.',
+    message: '¿Qué te gustaría trabajar ahora? Cuéntalo en tu próxima clase.',
   },
   day_90: {
     title: 'Tres meses con nosotras',
-    message:
-      'Tres meses practicando es un logro. Gracias por confiar en Emma. Si quieres seguir, tu próximo plan te espera cuando lo decidas.',
+    message: 'Gracias por acompañarnos. ¡Nos alegra tenerte aquí!',
   },
 };
+
+// Idea 16 (owner, 2026-12-23): day_30's message once her Branch has a link
+// for reviews.
+export const googleReviewCopy = 'Si quieres, cuenta en Google cómo te fue.';
 
 export const contactAlertCopy: Record<ContactAlertReason, string> = {
   no_booking_7_days: '7 días sin reservar',

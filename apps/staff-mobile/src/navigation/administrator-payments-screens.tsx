@@ -8,6 +8,7 @@ import { SalariesScreen } from "../administrator/salaries/salaries-screen";
 import { SalaryLinesScreen } from "../administrator/salaries/salary-lines-screen";
 import { SalaryPayoutQrScreen } from "../administrator/salaries/salary-payout-qr-screen";
 import { CashCloseScreen } from "../cash-close/cash-close-screen";
+import { ContactListScreen } from "../coordinator/contact-list-screen";
 import { EquipmentFaultScreen } from "../equipment-faults/equipment-fault-screen";
 import { EquipmentFaultsScreen } from "../equipment-faults/equipment-faults-screen";
 import { InvoiceScreen } from "../invoices/invoice-screen";
@@ -37,6 +38,8 @@ export const administratorPaymentsScreens = {
   SalaryLines: SalaryLinesScreen,
   SalaryPayoutQr: SalaryPayoutQrScreen,
   CashClose: CashCloseScreen,
+  // EQ-inicio-admin: «Para contactar», with the unfinished purchases.
+  ContactList: ContactListScreen,
   Notifications: StaffNotificationsScreen,
   Invoices: InvoicesScreen,
   Invoice: InvoiceScreen,

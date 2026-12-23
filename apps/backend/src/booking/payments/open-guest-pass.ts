@@ -1,3 +1,4 @@
+import { withClosedDays } from '../studio-closures/plan-with-closed-days';
 import type { Prisma } from '../../generated/prisma/client';
 import {
   PaymentMethod,
@@ -81,8 +82,13 @@ export const openGuestPass = async (
     friendClientId: string;
     authorAccountId: string;
     now: Date;
+    /** When the friend registered: the month it counts in, `now` by default. */
+    registeredAt?: Date;
+    /** Friends still waiting for their class, who hold their month too. */
+    heldInvitations?: readonly Date[];
   },
 ): Promise<{ id: string }> => {
+  const registeredAt = input.registeredAt ?? input.now;
   // Two verifications of the same host must not both spend the month.
   await lockHost(transaction, input.hostClientId);
   const earlier = await transaction.guestPass.findMany({
@@ -93,15 +99,16 @@ export const openGuestPass = async (
     orderBy: { version: 'desc' },
     select: { invitesPerHostPerMonth: true },
   });
-  const month = boliviaMonth(input.now);
+  const month = boliviaMonth(registeredAt);
   const decision = decideInvitation({
-    now: input.now,
-    earlierInvitations: earlier
-      .map((pass) => pass.createdAt)
-      .filter(
-        (createdAt) =>
-          boliviaMonth(createdAt).toISOString() === month.toISOString(),
-      ),
+    now: registeredAt,
+    earlierInvitations: [
+      ...earlier.map((pass) => pass.createdAt),
+      ...(input.heldInvitations ?? []),
+    ].filter(
+      (createdAt) =>
+        boliviaMonth(createdAt).toISOString() === month.toISOString(),
+    ),
     invitesPerMonth: settings.invitesPerHostPerMonth,
   });
   if (decision !== null) throw new GuestPassError(decision.code);
@@ -129,6 +136,10 @@ export const openGuestPass = async (
     },
     select: { id: true },
   });
+  const closed = await withClosedDays(transaction, {
+    startsOn: today,
+    endsOn: addCivilDays(today, plan.durationDays - 1),
+  });
   const subscription = await transaction.subscription.create({
     data: {
       clientId: input.friendClientId,
@@ -139,7 +150,8 @@ export const openGuestPass = async (
       originalClassAllowance: plan.classAllowance,
       remainingClassAllowance: 0,
       startsOn: today,
-      endsOn: addCivilDays(today, plan.durationDays - 1),
+      endsOn: closed.endsOn,
+      studioClosureMoves: { create: closed.moves },
       state: SubscriptionState.ACTIVE,
       activatedAt: input.now,
     },
@@ -159,7 +171,8 @@ export const openGuestPass = async (
       hostClientId: input.hostClientId,
       friendClientId: input.friendClientId,
       courtesySubscriptionId: subscription.id,
-      createdAt: input.now,
+      // The monthly limit reads it: the day of the invitation, not of the class.
+      createdAt: registeredAt,
     },
     select: { id: true },
   });

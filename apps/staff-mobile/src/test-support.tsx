@@ -24,6 +24,11 @@ export const studioRules = {
 
 const defaultRoutes: Record<string, Route> = {
   "/api/v1/studio-rules": () => jsonResponse(studioRules),
+  // ADR-0019: showing the QR asks for its price first; no place depends on it.
+  "/api/v1/assistant/clients/client-lucia/qr-hold": (init) =>
+    init?.method === "DELETE"
+      ? new Response(null, { status: 204 })
+      : jsonResponse({ amountDueCentavos: 56_000, heldUntil: null }),
 };
 
 export function routeFetcher(routes: Record<string, Route>): jest.Mock & typeof globalThis.fetch {

@@ -34,7 +34,7 @@ describe("Client Session detail after a refused Booking", () => {
       ),
     });
 
-    const reason = `Podrás reservar a partir del ${formatCivilDate("2026-12-07")}.`;
+    const reason = `Tu plan empieza el ${formatCivilDate("2026-12-07")}.`;
     await waitFor(() => expect(screen.getByText(reason)).toBeOnTheScreen());
     expectNeutralReason(screen, reason);
     expect(screen.queryByRole("button", { name: "Reservar esta clase" })).toBeNull();

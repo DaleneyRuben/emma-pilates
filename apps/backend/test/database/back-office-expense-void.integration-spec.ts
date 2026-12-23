@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { BackOfficeError } from '../../src/back-office/back-office-errors';
 import { createPrismaExpenses } from '../../src/back-office/expenses/prisma-expenses';
 import { createPrismaVoidExpense } from '../../src/back-office/expenses/prisma-void-expense';
+import { readMonthCosts } from '../../src/back-office/finance/month-cost-facts';
 import { monthFacts } from '../../src/back-office/finance/month-facts';
 import { createPrismaFinance } from '../../src/back-office/finance/prisma-finance';
 import { createPrismaExpenseReport } from '../../src/back-office/reports/prisma-expense-report';
@@ -197,9 +198,13 @@ describe('voiding a Back Office expense', () => {
 
     await createPrismaFinance(world.prisma, {
       ofMonth: (from, until) => monthFacts(world.prisma, from, until),
+      costsOfMonth: (from, until) =>
+        readMonthCosts(world.prisma, { from, until }, from),
     }).seedOpeningBudget(admin);
     const result = await createPrismaFinance(world.prisma, {
       ofMonth: (from, until) => monthFacts(world.prisma, from, until),
+      costsOfMonth: (from, until) =>
+        readMonthCosts(world.prisma, { from, until }, from),
     }).monthResult({ month: civil('2026-09-01') }, admin);
     expect(result.lines.find(({ name }) => name === 'Limpieza')).toEqual(
       expect.objectContaining({ actualCentavos: 12_000 }),

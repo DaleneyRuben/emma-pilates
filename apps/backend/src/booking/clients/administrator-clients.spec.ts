@@ -38,6 +38,7 @@ const lucia = {
   clientSince: new Date('2025-07-03T00:00:00.000Z'),
   referralCode: 'LUCIA25',
   referredClientCount: 3,
+  promotionsRefused: false,
 };
 const subscription = {
   id: 'subscription-1',

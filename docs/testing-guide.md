@@ -861,7 +861,7 @@ about an address:
 | Lane | Registration, resend, and correction (shared) | Recovery |
 | ---- | --------------------------------------------- | -------- |
 | Device (`x-client-identifier`, or the admin web's client cookie) | 10 in 15 minutes, 30 in 24 hours | 5 in 15 minutes, 10 in 24 hours |
-| Network (the connection address) | 50 in 15 minutes, 200 in 24 hours | 25 in 15 minutes, 100 in 24 hours |
+| Network (the connection address) | 150 in 15 minutes, 600 in 24 hours | 25 in 15 minutes, 100 in 24 hours |
 
 A full lane answers `429` with code `authentication_email_throttled`, the
 neutral detail "Too many requests from this device or network. Try again
@@ -886,8 +886,8 @@ drop it afterwards), because the budgets apply to everyone on your machine.
    answers `202`: recovery has its own budget.
 2. **Network lane in the apps.** The Simulator shares your Mac's address, so
    requests from the terminal fill the same network lane. Register in the
-   Client app until it shows **Revisa tu correo**, then send 49 more resends
-   without the header (the loop above with `seq 49` and no
+   Client app until it shows **Revisa tu correo**, then send 149 more resends
+   without the header (the loop above with `seq 149` and no
    `x-client-identifier`). **Reenviar correo** now shows "Demasiadas
    solicitudes. Intenta de nuevo en un momento; el enlace que ya tienes sigue
    sirviendo." with "Podrás reenviarlo en 14:59." counting down and the button
@@ -1190,7 +1190,7 @@ with a key need an `idempotency-key` header with a fresh UUID.
 | Client | `GET /api/v1/evaluations?scope=upcoming` / `scope=past` | Booked Evaluations (past ones newest first, `cursor` pages); cancelled ones are not listed |
 | Client | `DELETE /api/v1/evaluations/{evaluationId}` | `204`; the slot and the month are free again and Gabriela is told |
 | Nutritionist | `GET /api/v1/nutritionist/evaluations` | Her upcoming booked Evaluations with the Client's name and `kind` `first` or `follow_up` |
-| Nutritionist | `DELETE /api/v1/nutritionist/evaluations/{evaluationId}` | `204` at any time before the start; the Client gets "El estudio canceló tu evaluación…" and an `evaluation.cancelled_by_staff` audit row is written |
+| Administrator, Coordinator | `DELETE /api/v1/administrator/evaluations/{evaluationId}` | `204` at any time before the start (the Nutritionist gets a 403); the Client gets "El estudio canceló la del vie 27 nov, 10:00. Ya puedes reservar otra." and an `evaluation.cancelled_by_staff` audit row is written |
 | Nutritionist | `GET /api/v1/nutritionist/availability-blocks` | Current and scheduled blocks by weekday with `effectiveFrom`, `effectiveUntil`, `slotsPerWeek`, and `upcomingBookedCount` |
 | Nutritionist | 🔑 `POST /api/v1/nutritionist/availability-blocks` | `201` with the new block; its slots exist immediately |
 | Nutritionist | 🔑 `POST …/availability-blocks/{blockId}/replacement` | The ended block, its replacement from the chosen date, and how many unbooked slots were withdrawn and booked Evaluations kept |
@@ -1712,15 +1712,15 @@ database only):
 insert into system.notifications
   (id, account_id, category, type, business_event_key, title, message, created_at)
 select gen_random_uuid(), a.id, 'booking_schedule', 'session_cancelled',
-       'manual:' || gen_random_uuid(), 'Clase cancelada',
-       'Tu clase de Reformer Pilates fue cancelada. Tu clase fue reembolsada a tu plan.',
+       'manual:' || gen_random_uuid(), 'Clase cancelada: mié 2 dic, 18:30',
+       'Reformer Pilates. La clase volvió a tu plan.',
        now() - interval '40 minutes'
 from system.accounts a where a.email = 'sofia@example.com';
 ```
 
 Pull the Perfil tab again: the badge shows `1`, and **Notificaciones** lists the
-row under **Nuevas · 1** (C2, Test 186 F): its title «Clase cancelada», a
-topic icon in a Palo de rosa circle, the message, a relative time such as
+row under **Nuevas · 1** (C2, Test 186 F): its title «Clase cancelada: mié 2 dic,
+18:30», a topic icon in a Palo de rosa circle, the message, a relative time such as
 "Hace 40 minutos" with a dot next to it (under a minute it reads "Hace un
 momento", never "Hace 0 minutos"; yesterday's rows read "Ayer, 18:05", older
 ones "Hace 2 días"), and the link **Reservar otra clase** under it, which
@@ -2192,15 +2192,14 @@ Load the fixtures (Test 5A), start the backend, and start the worker with
   cancelled with cause `minimum_not_met` and no actor. Each of its Bookings is
   cancelled as `session_cancelled` with no actor and the class goes back to the
   Client's Plan. Each booked Client receives a push and an inbox entry
-  "Tu clase de Mat Pilates del martes 22 de septiembre, 18:00 se canceló
-  porque no llegó al mínimo de reservas. Te devolvimos la clase a tu plan. Ese
-  día hay lugar en Reformer 19:00 y Mat Pilates 20:00." (the notice always
-  names the day, never "de hoy", because it stays in the inbox afterwards) It names the later Sessions that day at the same
-  Branch that still have places and that she has not booked (four at most,
-  then "y N más"), or ends "Ese día ya no quedan otras clases con lugar."; tapping
-  it opens Mis Reservas. The open Waitlist Entries close as
-  `session_cancelled` and each waitlisted Client receives "La clase de … a la
-  que estabas en lista de espera fue cancelada." The Trainer receives "Tu
+  «Clase cancelada: mar 22 sep, 18:00» / «Mat Pilates. No llegó al mínimo. La
+  clase volvió a tu plan.» (a guest on her pass reads «… Tu clase de invitada
+  sigue disponible.»; Test 268). The title always names the day, never "de
+  hoy", because it stays in the inbox afterwards; tapping it opens Mis
+  Reservas, and **Reservar otra clase** opens Reservar. The open Waitlist
+  Entries close as `session_cancelled` and each waitlisted Client receives the
+  same title with «Mat Pilates. Estabas en la lista de espera.» The Trainer
+  receives "Tu
   clase de Mat Pilates del martes 22 de septiembre, 18:00 se canceló: no llegó
   al mínimo de 2 reservas.", which opens their agenda. A Session that reaches the minimum
   stays scheduled. Either way the check is recorded in
@@ -2233,7 +2232,8 @@ running for a minute, then:
    `emma.vargas@example.com`) and open the inbox from Perfil: the
    cancellation notice is there.
 2. In the Client app as `lucia@example.com`, open the inbox from Perfil: the
-   notice names the other Sessions with places, the Session no longer appears
+   notice says «Mat Pilates. No llegó al mínimo. La clase volvió a tu
+   plan.» (Test 268), the Session no longer appears
    in the class list, her Plan shows the class back, and `GET
    /api/v1/sessions/{sessionId}` returns `404`.
 3. In `psql`, `SELECT cancellation_cause FROM booking.sessions WHERE id =
@@ -2525,7 +2525,7 @@ the fixtures do not ship:
   against the booking flow's Lucía default still logs in as Lucía).
 - **Two notifications for Lucía**, which the same flow opens from Perfil →
   Notificaciones: an Evaluation cancelled by the studio («El estudio
-  canceló tu evaluación nutricional…»: her Plan pays for the consult, so book
+  canceló la del …»: her Plan pays for the consult, so book
   one of Gabriela's slots as `lucia@example.com` through
   `POST /api/v1/evaluation-slots/{slotId}/evaluation-payments` with an
   `Idempotency-Key`, then cancel it as `paola.mendoza@example.com` or the
@@ -3110,7 +3110,8 @@ Bolivia time, whatever time zone your computer uses.
    cancelada.". A booked one says every Booking is refunded even inside the
    2 h 30 window and that the waitlist is notified; afterwards the Session
    disappears from the grid and the page says "Sesión cancelada: N reservas
-   reembolsadas y avisos enviados.". To try that, book a Session first as a
+   reembolsadas." (or, when some phone gets no notice, the panel stays open
+   with whom to write to, Test 269 D). To try that, book a Session first as a
    Client (Test 10 or the Staff app, Test 11).
 5. **Sucursales, Tipos de clase, Planes.** Each is a dense table with
    pagination and one filter in the address (`?status=archived`,
@@ -3551,10 +3552,10 @@ dates whatever your computer's time zone.
    ("Bs 780,00") stay on one line at 1024 px, and so does each tile caption
    (Test 75).
 4. **Gastos por categoría.** In Todas las sucursales the first row is
-   **Nómina** ("Viene de Nómina, no de las categorías"), then each Expense
+   **Sueldos** ("Pagados en estas fechas"), then each Expense
    Category, then **Total de gastos**.
 5. **One Branch.** Choose Centro in **Sucursal**: income counts only the cash
-   collected at Centro, expenses only Centro's Expenses, the Nómina row is
+   collected at Centro, expenses only Centro's Expenses, the Sueldos row is
    gone, and a line says "La nómina y los ingresos por transferencia se ven
    solo en «Todas las sucursales»." Archived Branches are listed as
    "(archivada)" so their history stays readable. The Branch and the range
@@ -4993,7 +4994,7 @@ key (gate 9), so the Simulators are checked with `xcrun simctl push`.
 (Home), then, as Paola, cancel a Session Lucía has booked:
 `POST /api/v1/administrator/sessions/{id}/cancel` with an `idempotency-key`
 (sign in with `POST /api/v1/authentication-sessions`, header
-`x-client-identifier`). Within seconds the shade shows «Clase cancelada»
+`x-client-identifier`). Within seconds the shade shows «Clase cancelada: …»
 with the full inbox text and the bell icon on channel `actionable`
 (`adb shell dumpsys notification --noredact | grep emmapilates`).
 `pgboss.job` has a completed `notifications.push-dispatch.v1` job, and
@@ -5042,7 +5043,7 @@ signed-in Account so the read call succeeds:
 cat > push.apns <<'JSON'
 {
   "Simulator Target Bundle": "com.emmapilates.client",
-  "aps": { "alert": { "title": "Clase cancelada", "body": "Tu clase de Reformer Pilates fue cancelada." },
+  "aps": { "alert": { "title": "Clase cancelada: mié 2 dic, 18:30", "body": "Reformer Pilates. La clase volvió a tu plan." },
            "sound": "default", "badge": 2 },
   "body": { "notificationId": "<unread notification id>", "type": "session_cancelled",
             "destinationType": "session", "destinationId": "<session id>" }
@@ -6221,8 +6222,8 @@ the admin web on `pilates_dev_sim` with the fixtures (Tests 5 A and 24).
    5 B). Then cancel Valeria's Booking (her **Cancelar** in Mis reservas, or
    `DELETE /api/v1/bookings/{id}`). Lucía's Waitlist Entry closes as
    `promoted`, a Booking is created for her in the same transaction, and
-   her inbox reads «Cupo liberado» / «¡Tienes un cupo! Te promovimos de la
-   lista de espera para tu clase de Mat Pilates.» (the Class Type varies);
+   her inbox reads «Ya tienes lugar: mar 1 dic, 11:00» / «Mat Pilates. Si no
+   puedes, cancela hasta las 08:30 de ese día.» (the class varies; Test 268);
    Mis reservas shows the class as a Booking and the Perfil badge counts
    one. A Client with no eligible Plan at that moment is skipped and the
    next entry is promoted.
@@ -6899,7 +6900,8 @@ for an automated pass.
 The worker's `class_reminders` sweep runs once at start and then every
 minute, beside the Evaluation reminders (`apps/backend/src/worker.ts`). A
 booked Client gets one inbox entry and one push 24 hours before her
-Session, and another 2 hours before. Restarting the worker in between
+Session, and another 3 hours before, or at 20:00 of the evening before for a
+class before 10:00. Restarting the worker in between
 does not send either one twice: the key is the Booking plus the kind
 (`class-reminder-day:{bookingId}`, `class-reminder-hour:{bookingId}`).
 
@@ -6912,15 +6914,38 @@ build (Test 46).
 1. **24 hours before.** Book a class that starts in about 26 hours (Test 5
    B). In the database, move that Session to 23 hours from now:
    `update booking.sessions set starts_at = now() + interval '23 hours', ends_at = now() + interval '23 hours 50 minutes' where id = '<session>'`.
+   Date the Booking before that window too:
+   `update booking.bookings set created_at = now() - interval '2 days' where session_id = '<session>'`.
    Within a minute her inbox (Perfil → Notificaciones, screen 19) shows
    «Recordatorio» / «Mañana tienes {clase} a las {hora}.» when the Session
    is still the next Bolivia day, or «Hoy tienes {clase} a las {hora}.»
-   when it is already that day, with the Bolivia clock time. Restart the
+   when it is already that day, with the Bolivia clock time. If it is her
+   first class and it is tomorrow, she reads the text of Test 268 M instead. Restart the
    worker: the inbox still has one entry.
-2. **2 hours before.** Move the same Session to 90 minutes from now. The
-   inbox gains «Hoy tienes {clase} a las {hora}.» A second restart adds
-   nothing. A Booking made inside the last 24 hours gets only this one,
-   never «Mañana».
+2. **3 hours before.** Use a class of today at 10:00 or later with two
+   Clients booked, so the minimum check keeps it. Move it to 175 minutes from
+   now, date Lucía's Booking before the reminder's time and ask for the check
+   again:
+   `update booking.sessions set starts_at = now() + interval '175 minutes', ends_at = now() + interval '225 minutes', empty_booking_check_completed_at = null where id = '<session>'`
+   and `update booking.bookings set created_at = now() - interval '2 days' where session_id = '<session>'`.
+   The reminder goes out within a minute or two, after the minimum check, and
+   never for a class that check cancels. At 150 minutes or less she reads the
+   sentence of a late cancellation instead. The
+   inbox gains «Hoy: {clase} a las {hora}» / «Puedes cancelar sin perder la
+   clase hasta las {límite}.», the limit being the class minus **Ventana de
+   cancelación** in the studio rules (2 h 30). Past the limit the second line is
+   «Si cancelas ahora, se descuenta la clase.» A guest reads «Puedes cancelar
+   sin perder tu clase de invitada hasta las {límite}.» or «Si cancelas ahora,
+   pierdes tu clase de invitada.» A second restart adds nothing.
+   - **Before 10:00.** For a class tomorrow at 07:00, at 20:00 today:
+     «Mañana: {clase} a las 07:00» / «Puedes cancelar sin perder la clase hasta
+     las 04:30.» A class at exactly 10:00 gets it at 07:00 of its day. With the
+     worker off from 20:00 to midnight, it is not sent at dawn.
+   - **Booked late.** Whoever books once it was due (3 hours before, or 20:00)
+     gets none. Booked inside the last 24 hours but before that: only this one.
+   - **A class that moves.** The reminder goes out by its new time, unless that
+     moment had already passed when she booked or its evening is over. If it had
+     already gone out, it is not sent again: «Tu clase cambió de horario» tells her.
 3. **Nothing after a cancellation.** Cancel the Booking before the window
    (Mis reservas → Cancelar). Moving the Session into either window leaves
    her inbox without a new reminder.
@@ -7140,7 +7165,7 @@ describes (`POST /api/v1/authentication-sessions`, password
    (`PATCH /api/v1/administrator/sessions/{id}` `{"capacity": 2}`). Lucía's
    Waitlist Entry closes as `promoted` and she has a Booking; Isabel's Entry
    stays open, because one new seat promotes only the first eligible entry.
-   Lucía's inbox (`GET /api/v1/notifications`) reads «Cupo liberado». Lowering
+   Lucía's inbox (`GET /api/v1/notifications`) reads «Ya tienes lugar: …». Lowering
    the capacity back to 1 is refused (`409 capacity_below_bookings`) and
    neither Booking changes. `dropdb pilates_test_be027` when you finish.
 2. **A correction names both outcomes.** Book a Session that has already
@@ -7728,13 +7753,13 @@ B. **The price (08, 09, S09).** As a founder, **Elige tu plan** shows the
    founder is pending at the discounted amount.
 C. **The banner (12).** As a founder with a current Subscription, **Mi
    plan** shows «Renueva antes del {fecha}.» The date is the day after 7
-   uncovered days: the real end plus 8 days. No banner when she has no current
-   Subscription, or when the membership is lost.
+   uncovered days: the real end plus 8 days. After the Plan ended the date
+   stays under **Comprar un plan** (Test 271). None when the membership is lost.
 D. **The gap.** A nightly job ends a membership when more than 7 days are
    uncovered after the stored end. A gap of exactly 7 uncovered days keeps it.
    A lost membership does not return on a later Payment. Running the job
    twice ends nothing the second time. The Client receives a push and an
-   inbox notification titled «Membresía fundadora».
+   inbox notification titled «Tu 15 % de descuento terminó».
 E. **The income report.** A founder's later sale shows the list price, the
    discount (`discountReason` `founder`), and the amount paid.
 F. **Fundadoras (AW40, a chip since WEB-040).** As Paola, open **Clientas ›
@@ -7880,7 +7905,7 @@ a capacity.
 
 ## Test 84: the first 90 days (BKM-013)
 
-A new Client gets a message on day 2, at the end of week 1, on day 30, and
+A new Client gets a message the day after her first class (Test 268 M), at the end of week 1, on day 30, and
 on day 90, and she appears on **Para contactar** when she stops booking.
 
 ### A. The admin web
@@ -7910,7 +7935,7 @@ nombre». With nobody to write to it reads «Nadie para contactar» with
 ### C. The Client app
 
 The messages arrive in **Notificaciones** (Perfil) from 09:00 La Paz, never
-at midnight. The four titles are «Tu segunda clase», «Tu primera semana»,
+at midnight. The four titles are «¿Cómo te fue en tu primera clase?», «Tu primera semana»,
 «Tu primer mes», and «Tres meses con nosotras». A catch-up records every
 missed milestone and pushes only the latest, so a Client does not get a
 burst of old messages. The 90 days run from her first real Plan: a
@@ -8022,45 +8047,26 @@ they run on a shared database. Follow-ups 206 and 207 stay pending.
 
 ## Test 94: the month result and the break-even (BKO-005)
 
-**Reporte** (AW16) now has two tabs. **Reporte** is the income and expense
-report of Test 30. **Finanzas** is one Bolivia month: cash income, the tax
-from the studio rules, the fixed-cost budget against what was spent, the
-Nutritionist's cost, the result, and the break-even
-([decisions §11](./decisiones-emma-pilates.md)). Paola is the Administrator.
-Camila, the Assistant, gets `403` on both endpoints. Log in as Test 24
-describes.
+**Informes › Dinero** (AW16) has a second tab, **Finanzas**: one Bolivia
+month with its cash income, the tax from the studio rules, the result, the
+break-even and each cost, paid and to pay. Since 2026-12-23 every figure
+comes from the month's real costs (Test 276): the opening budget is kept in
+the database and is no longer shown or counted. Paola is the Administrator.
+Camila, the Assistant, gets `403` on both endpoints.
 
-1. **Tabs.** **Reporte** opens on the **Reporte** tab, with Desde, Hasta,
-   and Sucursal as before. **Finanzas** replaces those controls with a month
-   stepper that cannot go past the current month. The address keeps the tab
-   (`?vista=finanzas&month=2026-10`). The top bar still says "El reporte usa
-   su propio filtro de sucursal" on a wide window and leaves that line out
-   at a phone width.
-2. **Empty budget.** With no budget loaded, the four figures read Bs 0,00
-   and the page says "Aún no hay presupuesto." with one button, **Cargar
-   presupuesto de apertura**. Press it once. The ten opening lines appear
-   (Alquiler Bs 8.500,00 through Insumos Bs 400,00), **Imprevistos (10 %)**
-   reads Bs 1.925,00 with "—" under Gastado, and **Total** reads
-   Bs 21.175,00. Pressing it again does not add lines.
-3. **The month.** **Ingresos en caja** is the confirmed Payments of that
-   month. **Impuesto** is 16 % of them ("16 % de los ingresos en caja").
-   **Resultado** is cash income less the tax, the spent lines, and the
-   Nutritionist's cost, with a minus sign when it is a loss. **Punto de
-   equilibrio** is the cash income that covers the budget and that cost
-   after tax. With no Nutritionist cost it reads Bs 25.208,33. The line
-   under the figures names the cost ("Costo de la nutricionista Bs 0,00").
-   Money is written `Bs 1.925,00`, never in centavos.
-4. **One expense.** Record a Gasto whose category is named exactly like a
-   budget line (Alquiler) in the month on screen. Gastado on that row grows
-   by the amount, and Resultado falls by it. A category with another name
-   does not move a budget row.
-5. **Narrow browser.** At 420 px the figures stack and the budget table
-   becomes labelled cards (Línea, Presupuesto, Gastado). The sidebar opens
-   from **Abrir menú**.
+1. **Tabs.** The page opens on the report. **Finanzas** replaces its
+   controls with a month stepper that cannot go past the current month. The
+   address keeps the tab (`?vista=finanzas&month=2026-10`).
+2. **The month.** **Ingresos en caja** is the confirmed Payments of that
+   month. **Impuesto** is 16 % of them. **Resultado** is the income less the
+   tax and every cost of the month, paid and to pay, with a minus sign when
+   it is a loss; under it, «Por pagar Bs …» when something is still to pay.
+   **Punto de equilibrio** is the costs divided by 0,84, and says what is
+   left to collect or «Llegaste a la meta del mes».
+3. **Narrow browser.** At 420 px the figures stack and **Costos de <mes>**
+   becomes cards («Pagado Bs 0 · por pagar Bs 6.500»).
 
-The migration `20261023230000_cost_budget_lines` needs owner approval before
-it runs on a shared database. The accrued-revenue view (decisions §11) is
-not on this page. Follow-up 208 stays pending.
+The accrued-revenue view (decisions §11) is not on this tab.
 
 ## Test 97: simulate a month (STU-004)
 
@@ -8297,12 +8303,13 @@ friend is already refused by the one-Referral rule. The monthly limit never
 answers `409` on registration.
 
 The friend books a Session with exactly one place left: `409`
-`guest_pass_last_place`. A Client with a Plan takes that place as usual.
+`guest_pass_last_place`, however close the class is. A Client with a Plan
+takes that place as usual. The Waitlist follows the same rule (Test 268 L).
 Her second booking answers `409` `guest_pass_already_used`.
 
 If she cancels that free class in time, the pass is restored. She can book
 another Session, and the last-place rule applies again. A cancellation
-inside the window is still refused, and the class stays spent.
+inside the window is allowed, and the class stays spent.
 
 When her first real Payment is approved, the host's current real
 Subscription gains one `invite_converted` adjustment, and a second approval
@@ -8713,7 +8720,7 @@ F. **«Devengado» up to today (FIX-022).** In Indicadores or Reporte, for the
    `revenue-report.integration-spec.ts`.
 G. **A hidden first Plan still counts (FIX-021).** Hide, in AW04, the Plan a
    Client bought first. Her renewal does not restart the first 90 days (no
-   «Tu segunda clase» or «Tu primera semana» again, no new Coordinator
+   «Tu primera semana» again, no new Coordinator
    alerts), gives no second gift class, and is not priced as a founder
    first Plan. Specs:
    `first-90-days-job.integration-spec.ts`,
@@ -9614,11 +9621,9 @@ B. **A decided Freeze stops asking.** As Lucía request a Freeze (Test 92):
    leaves the notices as they were. Notices that were already stale before
    FIX-046 stay unread: nothing back-fills them.
 C. **A minimum cancellation names the day (n.º 11).** Let the worker cancel a
-   class for the Minimum Bookings (Test 13). Lucía's notice reads «Tu clase de
-   Mat Pilates del miércoles 4 de noviembre, 18:00 se canceló porque no llegó
-   al mínimo de reservas. Te devolvimos la clase a tu plan.», then «Ese día
-   hay lugar en Reformer 19:00 y Mat Pilates 20:00.» or «Ese día ya no quedan
-   otras clases con lugar.»; the Trainer's reads «Tu clase de Mat Pilates del
+   class for the Minimum Bookings (Test 13). Lucía's notice reads «Clase
+   cancelada: mié 4 nov, 18:00» / «Mat Pilates. No llegó al mínimo. La clase
+   volvió a tu plan.»; the Trainer's reads «Tu clase de Mat Pilates del
    miércoles 4 de noviembre, 18:00 se canceló: no llegó al mínimo de 2
    reservas.». Never «de hoy», so the line still reads right the next day
    beside «Ayer, HH:MM».
@@ -10729,10 +10734,9 @@ Administration reports a problem instead, Test 213 H). Design option A (follow-u
    `payout_qr_problem_reported`; the audit record
    `staff_member.payout_qr_problem_reported` holds the reason.
 8. **Emma hears it.** With the worker running: one push and inbox entry «Tu
-   QR de cobro tiene un problema» / «Administración avisó: «…» Sube uno nuevo
-   para que puedan pagarte.» (without a reason: «Administración avisó que tu
-   QR de cobro tiene un problema. Sube uno nuevo para que puedan
-   pagarte.»); tapping it opens «Mi QR de cobro» with «Tu QR tiene un
+   QR de cobro tiene un problema» / ««…» Sube uno nuevo para que puedan
+   pagarte.» (without a reason: «Sube uno nuevo para que puedan pagarte.»);
+   tapping it opens «Mi QR de cobro» with «Tu QR tiene un
    problema», the QR dimmed with «Administración no lo está usando» and
    **Subir un QR nuevo** (E-M08). Perfil's row says «Tiene un problema».
    Uploading a new QR ends the problem: the web shows the new one again.
@@ -10798,9 +10802,10 @@ the Bookings it held, written by the same recompute as the session facts.
 6. **Dinero with one Branch.** Choose «Centro» in Sucursal. Expected: under
    «Ingreso devengado», «Todo el estudio, no solo Centro: no se separa por
    sucursal.» With «Todas las sucursales» the line is absent.
-7. **Finanzas without a budget.** On a month with no budget, «Punto de
-   equilibrio» reads «—» and «Carga tu presupuesto para calcularlo». After
-   «Cargar presupuesto de apertura» it shows the amount again.
+7. **Finanzas without costs.** On a month with no expense, salary or
+   repeated expense, «Punto de equilibrio» reads «—» and «Registra tus gastos
+   del mes y te decimos cuánto falta cobrar.» After an expense it shows the
+   amount (Test 276).
 8. **Minimum cancellations in the facts.** Let the worker cancel a class for
    the minimum (or use a database where it did), then press **Recalcular**.
    Expected: one live row per such class in `studio.cancelled_session_facts`
@@ -11488,9 +11493,8 @@ as ana@, and check every step at 1440 px and at 420 px (open the menu with
    «Anular venta» dialog does not open the row's panel behind it.
 5. **W5 Informes › Dinero.** A **Período** chip row (**Este mes** by
    default, **Últimos 3 meses**, **Últimos 6 meses**, **Elegir fechas** for
-   the Desde/Hasta fields). Three figures **Entró / Salió / Quedó**; Quedó
-   adds «Punto de equilibrio de <mes>: Bs X» for Todas las sucursales (or
-   «carga el presupuesto en Finanzas» without a budget); Entró adds «+N % que
+   the Desde/Hasta fields). Three figures **Entró / Salió / Quedó**, all by the
+   date the money moved (the break-even is in Finanzas and Inicio); Entró adds «+N % que
    <mes>» on the month so far. **Mes contra mes** compares the month with the
    previous one (at 420 px each concept is a card titled by its name). The
    chart, Gastos por categoría, Totales por mes, voided sales and Ingreso
@@ -13975,7 +13979,8 @@ ADR-0016 records the decisions.
    sheet «¿Cancelar esta reserva?» says «Faltan menos de 2 h 30: se descuenta
    de tu plan.», with «Cancelar y descontar la clase». Confirm: the
    plan keeps the class spent and the first client on the waitlist gets the
-   spot with «Lugar liberado». Once the class has started, the API answers
+   spot with «Ya tienes lugar: …», whose text says «Si cancelas ahora, se
+   descuenta la clase.» (Test 268). Once the class has started, the API answers
    `409 session_already_started`. No screen says «gratis» about cancelling.
    Staff still cannot cancel for her inside the window: «Quitar» in Horario
    answers `409 booking_cancellation_window` as before. Leave Mis reservas
@@ -14382,8 +14387,9 @@ R. **Pausas, Cancelar clase, Ver la app como… (E-D09 to E-D13,
    clienta ya fue avisada.». Rechazar has no subtitle, example, «Volver» or «No
    se puede deshacer»; its button reads «Elige un motivo», then «Escribe el
    motivo» for «Otro motivo». Cancelar clase lists «Cada clienta recupera su
-   clase», «Avisamos a cada clienta» and «No se puede deshacer.», shows a red
-   box offline and ends with «Avisamos a las N clientas.» and **Listo**; empty
+   clase», «A cada una le queda el aviso en su app» and «No se puede
+   deshacer.», shows a red box offline and ends with «Clase cancelada», whom
+   to write to (Test 269) and **Listo**; empty
    days show only «Elegir otra fecha». Ver la app como… has no intro or
    footnote, one fact and «Sus datos privados no se ven…».
 S. **Sueldos and Pagar sueldo (E-D30 to E-D36f).** Sueldos: «‹ Inicio», with a
@@ -15536,7 +15542,7 @@ G. **Notices.** When the Coordinator gives, changes or ends a pause, the Adminis
 H. **Client.** She never reads «por salud» about her pause.
    - Mi plan: the card says **EN PAUSA** from the first day of either pause (before it, «Activo» or «Por vencer»), with «En pausa hasta el …» and no **Pausar plan** (C12e, C12z). Perfil says «En pausa» where it would say «Por vencer».
    - Inicio, Reservar and a class on a paused day, as in Test 254 (C02w, C03w, C04w).
-   - Notificaciones: «Plan en pausa» and «Pausa cambiada» with **Ver mi plan**, «Pausa terminada» and «Pausa quitada» with **Reservar una clase**, «Membresía fundadora» with **Ver mi plan** (C19q, C19r).
+   - Notificaciones: «Plan en pausa» and «Pausa cambiada» with **Ver mi plan**, «Pausa terminada» and «Pausa quitada» with **Reservar una clase**, «Recuperaste tu 15 % de descuento» with **Ver mi plan** (C19q, C19r).
    - Perfil, El estudio, **Cómo funciona el estudio** (C28): «En planes de 90 días, hasta 15 días. Tu plan se alarga.» and, under it, «¿Necesitas más tiempo por salud? **Escríbenos**». It opens WhatsApp with «Hola, soy {her name}. Quiero consultar por una pausa más larga para mi plan.»; with several numbers, it opens El estudio. A guest does not see it.
 
 ## Test 256: a normal pause moves the next plan, in the API (booking ADR-0010)
@@ -15618,7 +15624,7 @@ B. **In review (C12c4).** Open the pause row in Mi plan: «Tu próximo plan empe
 C. **Deciding (E-D09d, E-D09dT).** Administrator and Coordinator, **Revisar pausa**: under «Vencería», «Su próximo plan empieza el …» and «Se cancelan 2 reservas» with one line each. With no next plan and bookings inside the pause, only the second row (E-D09e). With nothing cancelled, no row about it.
 D. **Approved (C12d3, 12Tx, E-D10c, E-D10cT).** Mi plan says «Tu próximo plan empieza el …» with «Antes, el …» in the pause row, before and during the pause. The decided review keeps the next plan and no longer lists bookings.
 E. **Bought after the approval.** A next plan bought once the pause is approved shows no «Antes, el …»: the pause did not move it.
-F. **Notice (C19s, 19Ts).** «Se cancelaron 2 reservas y las clases volvieron a tu plan.» after the new end date, whole and not cut.
+F. **Notice (C19s, 19Ts).** «Tu plan ahora vence el 8 ene. Se cancelaron 2 reservas y las clases volvieron a tu plan.», whole and not cut (Test 268 K).
 G. **One word.** «Próximo plan» in Mi plan, a refused purchase, Revisar pago, the payment notice and the sale at reception. Nothing says «plan siguiente».
 
 ## Test 262: without a connection, and the disabled main button (owner approved 2026-12-22)
@@ -15662,3 +15668,249 @@ A. **A class without the server (client).** In Mis reservas open a booked class,
 B. **The notice's place (staff, tablet).** «Reserva confirmada» in a Client's Reservas and «La clienta ya fue avisada.» in **Pausas** have their centre on the tab bar's centre, in portrait and landscape.
 C. **Confirmar pago (staff, phone).** The panel under **Confirmar pago** and **Rechazar** reaches both sides and the foot of the screen, with one line on top, and the buttons are as wide as the rows above. After deciding one of several payments, «Confirmaste el pago de …» shows under the next one's title for four seconds and never over the buttons, on a phone and in the panel beside **Pagos** on a tablet in portrait and landscape.
 D. **A cancellation that fails (client).** Without a connection, **Cancelar reserva** in the class: the alert stands beside the first word of its sentence, also on two lines. Do it without scrolling first, with the button partly under the tab bar: the class scrolls by itself until the sentence is in sight.
+
+## Test 266: the presale fixes (2026-12-23)
+
+JavaScript and server only. A to C need the server of this change; B also needs the new Staff app.
+
+A. **Many purchases at once (server).** In `apps/backend`, with `TEST_DATABASE_URL` set to a test database, run `pnpm measure:presale -t purchases`: 40 purchases, 5 every 2 seconds, over 3 connections with 40 ms added to every round trip. None fails, exactly 40 founder places are sold, and it prints the median and the slowest. `-t receipts` sends 20 receipts at once and has two Administrators confirm them.
+B. **A desk sale whose reply is lost (staff).** Open a Client without a Plan → **Registrar pago** → a Plan. Stop the API right after tapping **Confirmar … en efectivo** (or put the phone in airplane mode at that moment): «No pudimos registrar el pago. Inténtalo de nuevo.» Start it again and tap **Confirmar** again: «¡Pago registrado!», and her **Ventas** show one sale. Repeat it by **QR**, and leaving the form and coming back before the second tap. If you change the invoice, the day or the way to pay before the second tap and the first sale had arrived, the form closes with «Este pago ya quedó registrado.» and there is still one sale. Then sell her next Plan: it is recorded as a new sale.
+C. **Sign-up from one network.** Test G above has the new numbers: 150 requests in 15 minutes and 600 in 24 hours for registration, resend and correction together.
+D. **A paid Plan that has not started, «Por empezar».** Sell a Client a first Plan that starts in three days, and another Client one that starts in ten. Phone and tablet.
+   - Client app, the first one: Inicio shows her Plan with «Por empezar» and «Empieza el …»; **Mi plan** the same with **Reservar una clase** and no **Renovar mi plan**; **Perfil** says «Próximo plan». A class before that day says «Tu plan empieza el …» with nothing to press, also when it is full; a class from that day on can be booked. The notice of the payment says «Tu plan empieza el …».
+   - Client app, the second one: «Podrás reservar desde el …» in place of **Reservar una clase**. If she had a Plan before, Mi plan also names it under «Último plan».
+   - Staff app: her file says «Por empezar», «Empieza el …» and «Vence el …», with no **Registrar pago**. The first has **Reservar clase**; the second «Puede reservar desde el ….» and no **Reservar clase**. Look also as the Coordinator. In **Clientas** the search tags both «Por empezar». Booking for her, a class before her day says «Su plan empieza el ….»; in **Agregar una clienta** her row says it and opens nothing.
+   - Admin web: the tag «Por empezar» in the list, on a phone width and on her file, where «Próximo plan» is said once; Ctrl K says «8 clases · por empezar»; **Reservar a una clienta** for a class before her day shows «Empieza el …» with no **Elegir**. She is under **Con plan**. **Devolver una clase** works. Closing her account names the Plan once.
+   - The installed 1.6.0 app shows the Plan and «Tu próximo plan empieza el …», with **Reservar una clase**.
+E. **The price changed (both apps).** In the admin web, set the founder places so that one is left. Phone A opens a Plan's detail at the discount and waits; phone B buys it. On A tap **Pagar …**: «El precio cambió», «Ya no quedan lugares con 15 % de descuento.», the old amount struck through and the new one. **Volver** leaves the new price on the screen; **Pagar …** goes on at the new amount. At the desk the same sheet comes on **Confirmar … en efectivo** and says «Avísale a … antes de cobrar.». Change a Plan's price in the admin web while its detail is open: the line is «El precio de este plan se actualizó.».
+F. **The start date before the opening (both apps).** Set an opening date a few days ahead. In the Client's Plan detail and in **Registrar pago** the strip starts on that day, already chosen, with no «Hoy», and ends 14 days after it; under it «Abrimos el …» (Client) and «El estudio abre el …» (staff), which stay when another day is chosen. Take the date away, or make it today: the strip is as before.
+G. **The QR holds the price for 15 minutes (staff).** With one founder place left, reception opens a new Client's sale at the discount and taps **QR**. Another phone now sees the list price. Reception sends the receipt: it is recorded at the discount. Repeat it and go back, or tap **Efectivo**: the other phone sees the discount again after a refresh. Repeat it, wait 15 minutes, let the other phone buy, and send the receipt: «El precio cambió».
+H. **«¡Pago confirmado!» for a Plan that starts later (Client).** Buy a first Plan that starts more than six days ahead and confirm it: «Tu plan empieza el …. Podrás reservar desde el ….» and only **Listo**, which goes to Inicio. With a start within six days: «… Ya puedes reservar tu primera clase.» and **Reservar una clase**. A renewal while the current Plan still has classes says only when it starts, with **Reservar una clase**.
+I. **An invitation before the opening (server).** Sell Renata a Plan that starts tomorrow. **Invita a una amiga** shows her code to share, not «Se activa cuando compres un plan.» Register Ana with that code and verify her email: her Inicio has no free class yet, and no «El código de Renata todavía no está activo». On the day Renata's Plan starts, at most an hour after midnight (or on restarting the worker), Ana has her free class. If Ana buys before that day she gets no free class, and Renata's Plan has one more class at once. Void Renata's sale before its day instead: Ana gets nothing. A second friend registered in the same month gets nothing either.
+J. **The opening moves with Plans already sold (server and admin web).** With the opening date on a day ahead, sell Paula a Plan that starts that day, sell another Client one that starts ten days later, and leave a third Client's purchase open. In **Reglas del estudio** set the opening a week later: Paula's Plan and the open purchase start on the new day, Paula's with all its days, and the later one stays. Nobody gets a notice. Set an earlier opening: nothing comes back. A Plan already running does not move.
+   A transfer in review of a Client whose current Plan moves starts after that Plan ends, and it can be confirmed. Her two Plans never end up on the same days.
+K. **Before booking opens (server and both apps).** With the opening date ahead:
+   - Client app: **Reservar** shows only «Abrimos el …» and «Te avisaremos cuando puedas reservar.», without branch, days, filters or classes; without a Plan it says «Elige tu plan y te avisaremos cuando puedas reservar.» with **Ver los planes**. Inicio, **Mi plan** and «¡Pago confirmado!» say «Te avisaremos cuando puedas reservar.» in place of a day, also for the guest's free class. There is no **Reservar una clase** in Inicio or in an empty **Mis reservas**. Look at a phone and at a tablet in portrait and landscape.
+   - Staff app: **Horario** shows the classes, with «Todavía no se puede reservar. Las clientas no ven el horario.» for the Assistant. A Client's file says «Todavía no puede reservar.». There is no way to book from her file, after a sale or inside a class.
+   - The installed 1.6.0 app shows days without classes.
+   - On the opening day, or without an opening date, everything is as before.
+   - A first Plan sold at the desk says «El plan de … queda programado.» with its «Empieza» row, in cash; by QR, «Administración confirma el pago y programa el plan.».
+L. **How many plans move (admin web).** With Plans sold and the opening ahead, open **Ajustes → Reglas del estudio** and type a later opening date: under the field it says «12 planes pasarán al lun 18 ene.» before saving. No line when none moves.
+M. **«Avisar que ya pueden reservar» (admin web and Client app).** Needs the migration `20261223180000_booking_announcement`. With the opening ahead, **Horario** shows a strip over the week, also on a phone width.
+   - Administrator, no classes in the first week: «Las clientas todavía no ven el horario. Carga la semana del … para avisarles.», without a button. With classes: how many there are and **Avisar que ya pueden reservar**. It asks first and says how many Clients it will tell. **Sí, avisar** opens the schedule at once. If a phone notice does not reach somebody, a list follows with **WhatsApp** for each; **Escribir a N sin avisos** opens it again.
+   - Coordinator: only «Las clientas todavía no pueden reservar.», and nothing once it was announced.
+   - Client app: the notice «Ya puedes reservar tu primera clase» opens **Reservar** with the classes. A Client whose payment is in review gets none. One whose Plan starts later than the days to book in advance gets her own day: with the opening on Mon 28 Dec, seven days and a Plan from Thu 7 Jan, «Podrás reservar desde el vie 1 ene» / «Abrimos el lun 28 dic. Tu plan empieza el jue 7 ene.», the same day as on Inicio. If that day is today, or she also has a free access in force, she gets the first one. Her notice in the list has **Ver mi plan**; the notice touched on the phone opens **Mi plan** too, with the app open or closed. **Reservar** left open shows the classes on coming back to it.
+   - Afterwards change another rule, and then the opening date: it stays open, with no button and no second notice.
+   - Before announcing, the class panel has no **Reservar a una clienta**, and a class booked before the opening date was set can be cancelled but not changed, in the three apps.
+
+## Test 267: purchases left unfinished (booking ADR-0020, 2026-12-23)
+
+Server and JavaScript, except part M, which needs a new Android build. Prepare three Clients who choose a Plan in the app and stop: one adds a photo without sending it, one adds nothing, and one sends her receipt.
+
+A. **Compras sin terminar (admin web).** As the Administrator open **Clientas → Para contactar** and choose **Compras sin terminar**. The one with the photo comes first; the one who sent her receipt is not there. The first has **WhatsApp**, which opens her chat with the message written. The second says when her purchase closes and to write to her after that hour. The Administrator and the Coordinator see the amount of each one and no total; reception has no such list. **Contactada** takes her off the list, and keeps her out of **Seguimiento** for seven days (Test 274, G).
+B. **Close it (admin web).** Close the second one's purchase and accept: she leaves the list, and in her app she may choose a Plan again.
+C. **Close it at the desk (staff, phone and tablet).** Open the Client with an open purchase → **Registrar pago** → a Plan → **Confirmar … en efectivo**: «La clienta tiene una compra en curso desde la app.» shows with **Cerrar su compra**, and the confirm button is off. Tap **Cerrar su compra**: the sheet names her, mentions her founder place only if the purchase holds one, and warns if she added a photo. **Cerrar compra**: «Compra cerrada. Ya puedes cobrarle.», and the confirm button works. The same by **QR**.
+D. **Her receipt came first (staff).** With the sheet of C open, send the receipt from her app, then tap **Cerrar compra**: «… ya envió su comprobante». **Entendido** leaves «La clienta tiene un pago en revisión.» and no way to charge. The Payment is still in **Pagos**.
+E. **Without the server (staff).** With the sheet open stop the API and tap **Cerrar compra**: «No pudimos cerrar la compra. Inténtalo de nuevo.», and the sheet stays.
+F. **The list in the staff app (phone and tablet).** As the Administrator and as the Coordinator open **Para contactar** from Inicio: with someone who did not finish it opens on **Compras sin terminar**, with the same people, order and amounts as the web. Tap one: **WhatsApp**, **Contactada** (with **Deshacer**) and **Cerrar compra**. The count on Inicio adds both lists.
+G. **Inicio (Client, phone and tablet).** Choose a Plan and go back to Inicio: «Te falta enviar tu comprobante», the Plan, its amount and «Tienes hasta mañana a las …», with **Enviar comprobante** and **Elegir otro plan**; no «Comprar un plan», and booking is locked. With an active Plan (a renewal) the card has only the **Enviar comprobante** link and booking works as always.
+H. **The photo stays (Client).** On the payment choose a photo and do not send it: «Comprobante listo», «Falta enviarlo». Close the app and open it: Inicio says «Tu foto ya está lista.» and the payment has it ready to send. Remove it with the ×, or sign out and in again: it is gone.
+I. **Another Plan (Client).** **Elegir otro plan**, on Inicio or on the payment, asks first; with a photo it offers **Enviar comprobante** before. **Cerrar y elegir otro plan** opens «Elige tu plan» with «Compra cerrada.». If she had the launch discount, every Plan still shows it, and the new purchase has its own 24 hours. Change again before the first purchase's hour: the discount stays. Change after it: the place is free, and she has the discount only if places are left. From another Plan's detail (a renewal, or from Perfil), **Pagar Bs …** shows «Tienes otra compra abierta».
+J. **Its time is over (Client).** Let the deadline pass with the payment open: «Se terminó el plazo para enviar tu comprobante.», with **Elegir un plan** and **Escríbenos por WhatsApp**. Inicio offers the Plans again.
+K. **The reminder (Client).** Four hours before the deadline, or at 20:00 the evening before when that is between 21:00 and 09:00, one notice «Te falta un paso» arrives and opens the payment. None arrives if the receipt was sent, she closed it, or the team marked her as contacted. Opened later, it shows the payment's result, or that the time is over.
+L. **Nothing flashes (Client).** Send the receipt: from the payment straight to its result, with no other screen in between.
+M. **Android's dark theme (both apps, new build).** With the phone in dark theme the clock and icons are dark over the light screens, and light over a receipt photo opened full screen.
+
+## Test 268: shorter notices that say which class it is (2026-12-23)
+
+Server only: the installed 1.6.0 app shows the new texts too. Notices already in the inbox keep their old text. Class names, days and times vary; the time is always Bolivia's.
+
+A. **The studio cancels.** Book a class as Lucía, join its waitlist as Valeria, and cancel it as Paola. Lucía reads «Clase cancelada: mié 2 dic, 18:30» / «Reformer Pilates. La clase volvió a tu plan.» and her plan has the class again. Valeria reads the same title with «Reformer Pilates. Estabas en la lista de espera.» **Reservar otra clase** opens Reservar. The trainer's notice has not changed.
+B. **A guest.** The same with a Client on her Guest Pass: «Reformer Pilates. Tu clase de invitada sigue disponible.», and she can book another class with the pass.
+C. **The minimum is not reached.** Leave a class with one booking until three hours before it, with the worker running (Test 13): «Clase cancelada: vie 27 nov, 12:00» / «Mat Pilates. No llegó al mínimo. La clase volvió a tu plan.» No other class of that day is named. On a Guest Pass the last sentence is «Tu clase de invitada sigue disponible.»
+D. **A place from the waitlist, in time.** Fill a class for tomorrow, join its waitlist and free a place: «Ya tienes lugar: mar 1 dic, 11:00» / «Mat Pilates. Si no puedes, cancela hasta las 08:30 de ese día.» The time is the class's start less the Cancellation Window in Studio Settings (2 h 30 today). **Ver mis reservas** opens Mis reservas.
+E. **A place from the waitlist, after the deadline.** Free the place with less than 2 h 30 to go, by cancelling late or by moving that booking to another class: the same title with «Mat Pilates. Si cancelas ahora, se descuenta la clase.» On a Guest Pass (two places free, L): «Mat Pilates. Si cancelas ahora, pierdes tu clase de invitada.»; if she cancels, booking another class with the pass is refused.
+F. **On the phone.** With the phone locked, the push shows the same title and text as the inbox. In the inbox a long title goes on to a second line and is never cut.
+
+
+Nine more notices got shorter. On the locked screen the private ones keep their fixed words. The QR notice shows its reason there, and «Asistencia por revisar» the trainer's first name, as before.
+
+G. **First 90 days (Test 84).** «Tu primer mes» / «¿Qué te gustaría trabajar ahora? Cuéntalo en tu próxima clase.»; «Tres meses con nosotras» / «Gracias por acompañarnos. ¡Nos alegra tenerte aquí!» They go out by days since the plan started, so none says she came. Locked screen: «Emma Pilates» / «Tienes una notificación nueva.» The first of the four is M. With a link for reviews saved, «Tu primer mes» is the one of Test 272.
+H. **Evaluation cancelled by the studio.** «Evaluación cancelada» / «El estudio canceló la del vie 27 nov, 10:00. Ya puedes reservar otra.» Locked screen: the private text, without the date.
+I. **Receipt rejected.** «Comprobante rechazado» / «Motivo: El monto no coincide. Sube uno nuevo para activar tu plan.» For an evaluation it ends «Sube uno nuevo para mantener tu cita.» or, when the place was lost, «Puedes reservar la evaluación de nuevo.»; for an observed payment, «Sube uno nuevo para regularizar tu pago.» Locked screen: no reason.
+J. **Staff.** The staff inbox row shows the message alone; the title is on the locked screen. Nutritionist: «Evaluación reprogramada» / «Valeria Quiroga: ahora es el mar 1 dic, 11:00. Antes era el vie 27 nov, 10:00.» Administrator: «Asistencia por revisar» / «Andrea marcó asistencia y recepción no: Reformer Pilates, mié 2 dic, 18:30.» Any role: «Tu QR de cobro tiene un problema» / «Sube uno nuevo para que puedan pagarte.», after the quoted reason when there is one.
+K. **Pause approved.** With bookings cancelled: «Tu plan ahora vence el 8 ene. Se canceló 1 reserva y la clase volvió a tu plan.» (or «Se cancelaron 2 reservas y las clases volvieron a tu plan.»); locked screen: only «Tu plan ahora vence el 8 ene.» With nothing cancelled: «Del 1 al 10 nov: tu plan ahora vence el 9 feb.», as before.
+L. **A guest on the waitlist.** Fill a class, then join its waitlist with a guest first and a Client with a Plan second. Free one place: the Client with a Plan gets it, and the guest stays first in the list with no notice. With only guests waiting, the place stays free for a direct booking. Raise the capacity by two, so two places open at once: the guest gets one and her pass shows as used. (Freed one by one, each place is the last one and goes to a Client with a Plan.) She cancels in time: the pass comes back, and she can book another class. A skipped guest who buys a Plan and taps **Reservar esta clase** gets the place that stayed free, not «Llena».
+M. **Her first class.** As a new Client, book a class for tomorrow more than 24 hours ahead. 24 hours before it: «Mañana es tu primera clase: 19:00» / «Trae medias antideslizantes y llega 5 a 10 minutos antes.»; locked screen: the usual «Recordatorio», without the class. Any other class keeps «Mañana tienes Mat Pilates a las 19:00.» A Guest Pass gets it too. As the trainer, mark her «Asistió». From 09:00 the next day (the job runs every hour): «¿Cómo te fue en tu primera clase?» / «Elige tu próxima clase cuando quieras.», whole on the locked screen too, with **Reservar una clase**. She gets it once in her life.
+   - Marked late: it goes out within the hour, from 09:00, up to the third day after the class. Later, or never marked, she is asked nothing.
+   - Changed from «Asistió» to «Faltó» before it goes out: nothing. From «Faltó» to «Asistió»: it goes out. After it went out, a correction changes nothing.
+   - Marked «Faltó»: her next class counts as the first, with both notices. If the reminder of that next class went out before she was marked, it kept the usual text.
+   - No class left on a paid plan (a guest, a single class without a gift class): only the notice of the day before. A gift or extra class counts as one left.
+   - «Tu primera semana» due the same day waits for the next one, unless it had already gone out.
+N. **A class won by an invitation.** Lucía's friend, registered with her code, buys her first Plan. With a Plan running, or paid and not started yet, Lucía reads «¡Ganaste una clase!» / «Ya está en tu plan, por invitar a una amiga.» with a gift and **Ver mi plan**. Without one: «La sumaremos a tu próximo plan, por invitar a una amiga.» and **Ver planes**; nothing more when that Plan collects it. If the friend's sale is voided, the notice already sent stays; if she buys again, Lucía is told again. The locked screen says the same. Neither names the friend nor her Plan. The installed 1.6.0 app shows the text with a bill as its icon and no button; tapping the push opens the same screen.
+O. **The narrowest phone.** Read every notice of this test on the narrowest phone at hand, in the inbox and on the locked screen: whole in the inbox, no word broken, and the first words say what happened on the locked screen.
+
+Specs: `class-notices.spec.ts`, `class-notice-texts.integration-spec.ts`, `first-90-days-copy.spec.ts`, `evaluation-notifications.spec.ts`, `decide-freeze.spec.ts`, `receipt-rejection-message.spec.ts`, `dispatch-push.spec.ts`, `promote-waitlist.spec.ts`, `guest-waitlist-promotion.integration-spec.ts`, `guest-with-plan-waitlist.integration-spec.ts`, `first-class-notices.integration-spec.ts`, `class-reminders.spec.ts`, `invite-reward-notice.integration-spec.ts`, `health-pause-grant.integration-spec.ts`.
+
+## Test 269: move a late class, and whom to write to after cancelling one (ideas 14, 7 and 18, 2026-12-23)
+
+The server goes first: an app on an older server cancels as before and lists nobody. No migration, no native change. A and E on a phone and a tablet of each platform (client); B and C the same (staff); D on the web. Both orientations on the tablets.
+
+A. **Cancelling late with another class today (client).** Book a class that starts in less than 2 h 30, with another class later today that has a place. **Cancelar reserva**: the sheet says «Faltan menos de 2 h 30: si cancelas, se descuenta de tu plan. Si la pasas a otra hora de hoy, no la pierdes.», with **Ver otras clases de hoy** solid on top and **Cancelar y descontar la clase** under it.
+   1. **Ver otras clases de hoy** opens **Reprogramar clase** with today's classes. Choose one and confirm: Mis reservas shows the new class, and the plan keeps its count. Do it from Mis reservas and from the class opened in Reservar.
+   2. With no other class today that has a place, the sheet is the old one: «Faltan menos de 2 h 30: se descuenta de tu plan.» with only **Cancelar y descontar la clase**. The same without a connection, and for a guest («pierdes tu clase de invitada.»).
+   3. A class that overlaps the booked one, or another booking of hers, does not count as another class.
+   4. A client who already bought her next plan can move a class of the current one (the server refused it before).
+B. **Clase cancelada (staff).** Book a class with four kinds of clients: one with the client app open and its notices allowed, one who never signed in, one who turned notices off in the phone's settings (and opened the app after), one who signed out. Horario › the class › **Cancelar esta clase**: the last line reads «A cada una le queda el aviso en su app». Cancel it.
+   1. The first client gets the notice on her phone and is not listed. The other three are, between «Clase cancelada» and «Clase», each with her initials or photo, her number and **WhatsApp**. The line above names up to three («Carla, Rosa y Julia no reciben avisos en el teléfono. Escríbeles.») and counts from four on.
+   2. **WhatsApp** opens the chat with the message written: «Hola, Carla. Te escribimos de Emma Pilates Studio. Cancelamos la clase de hoy, vie 27 nov, a las 18:00 y ya está de vuelta en tu plan.» Another day reads «la clase del mié 2 dic a las 18:30»; a guest reads «Tu clase de invitada sigue disponible.» Nothing is sent by itself. Coming back, the list is still there.
+   3. A client with an incomplete number reads «Celular incompleto», one with none «Sin teléfono», without a button.
+   4. When every phone gets the notice: «Cada clienta recuperó su clase.» and no list. Without bookings: only «Clase cancelada».
+C. **On a tablet (staff).** From **Cancelar una clase** the same list stands in the right panel, with no name or button cut, in portrait and landscape. With a long name on a phone and with large text, the button stays whole.
+D. **Clase cancelada (web).** The same four clients as in B. Horario › the class › **Editar** › **Cancelar esta clase**: with a waitlist of two the dialog ends «El aviso queda en la app de cada una y de las 2 personas en lista de espera. No se puede deshacer.»
+   1. After **Sí, cancelar la clase** the panel stays open as «Clase cancelada»: «La canceló el estudio hoy a las 16:40. Las clientas que reservaron recuperaron su clase.», the same line of names as in B, and one row per client with her number and **WhatsApp**, which opens a new tab with the message written. On a desktop it stands beside the week with the class marked; on a landscape tablet over the week; on a portrait tablet and a phone on its own screen.
+   2. Close it and open the cancelled class again: the list is still there. After reloading the page it is not: the server says it only once.
+   3. When every phone gets the notice, the panel closes and only «Clase cancelada: 8 reservas reembolsadas.» shows.
+E. **What a late cancel costs, before and after booking (client).** Open a class from Reservar and from Mis reservas.
+   1. More than 2 h 30 before it starts, the last row still reads «Cancela y vuelve a tu plan hasta …». Past that moment it reads «Si cancelas, se descuenta la clase», before booking and once booked; it changes by itself with the class open.
+   2. A guest reads «Si cancelas, pierdes tu clase de invitada».
+   3. Change the cancellation window in the studio's rules: the row follows it.
+   4. No row on a full class she has not booked, without a plan, or once the class has started.
+
+## Test 270: no classes left in the plan (idea 13, 2026-12-23)
+
+The server sends the notice and tells Inicio; the app adds the button, the line and the notice's icon. No migration, no native change. On a phone and a tablet of each platform.
+
+Prepare a Client on a plan of several classes, with days still ahead, whose last class was yesterday: no class left, extra ones included, and nothing booked.
+
+A. **The notice.** From 09:00 of the day after her last class, within the hour: «Ya no te quedan clases en tu plan» / «Renueva y elige cuándo empezar.», the same on the locked screen, without a sound. The inbox shows the hourglass and **Renovar mi plan**, which opens the plans. It comes once for each plan. The day of the last class is the day it started, or the day a late cancellation took it.
+B. **Inicio.** As soon as the last class starts: **Renovar mi plan** in place of **Reservar una clase**, and «No te quedan clases» on the plan's card, even in a week with classes attended. The button opens the plans, where the start day can be today.
+C. **Nobody else.** Neither the notice nor the button for: a class left (of the plan or extra), a class booked, a single class, a guest, a courtesy, an approved pause that has not ended, an observed payment, a receipt in review, an open purchase, or the next plan already bought. After a pause ends with nothing left, the notice goes out the next morning.
+D. **One of the two.** With the plan ending within 3 days on the same morning, only this notice arrives, not «Plan por vencer». If «Plan por vencer» went out first, this one does not.
+E. **The new plan is whole.** Renew from the app with a receipt, by QR at the desk and in cash, starting two days later. Once confirmed: the old plan ends the day before, the new one starts on the chosen day with all its classes and days, and a founder pays her price and stays a founder.
+F. **A class given back while the receipt waits (booking ADR-0023).** Renew from the app for two days later and leave the receipt in review. As the Administrator, add a class to her from her record, and book one for her on the new plan's first day. Confirm the receipt: it goes through; the old plan ends the day before, the new one starts on the chosen day with all its classes, and that booking is charged to the new plan without spending one of them. Cancel the booking in time: the new plan shows «Clases extra: 1». Do it again with the class unused: it shows as an extra one. Then void the renewal: the old plan has its days and its class back.
+G. **A class that comes back later.** With the renewal confirmed for two days later and a class of hers booked for tomorrow, cancel that class from the studio, or add one from her record. The old plan shows it and she can book with it until its last day. Within an hour of the new plan's first day the old one shows none and the new one «Clases extra: 1». Do it with a renewal in cash too. Void the renewal then: the class and the days are on the old plan again. A plan whose renewal waited behind it keeps its unused classes, as always.
+H. **The app on 1.6.0.** The notice shows with a bell and opens Mi plan; Inicio stays as before.
+
+Specs: `classes-ran-out.integration-spec.ts`, `renewal-after-last-class.integration-spec.ts`, `returned-class-passes-on.integration-spec.ts`, `class-left-behind-passes-on.integration-spec.ts`, `void-returns-moved-classes.integration-spec.ts`, `client-subscription-ran-out.spec.ts`, `classes-ran-out.spec.tsx`, `plan-card-copy.spec.ts`, `notification-actions.spec.ts`, `notification-topic.spec.ts`.
+
+## Test 271: the notice before losing the 15 %, and the price of the chosen day (idea 9, 2026-12-23)
+
+The server goes first: an app on an older server shows the prices as before. No migration, no native change. A, B and C on a phone and a tablet of each platform (client); D the same (staff). The admin web sells no plans, so nothing changes there. Use a client with the founder discount whose Plan ended on Wednesday 25 November: her last day is Thursday 3 December.
+
+A. **The notice (client).** On 1 December at 09:00, with the worker running: «Guarda tu 15 % de descuento» / «Tu próximo plan debe empezar el jue 3 dic o antes.», with the tag icon and **Renovar mi plan**, which opens Elige tu plan. The locked screen shows the same words.
+   1. It comes once. Nothing on 2 or 3 December.
+   2. Nothing for a client whose next Plan is bought or whose payment is in review, with an open purchase, or on a health pause. If the open purchase expires before the last day, she is told at the next 09:00.
+   3. A pause that made her Plan end later moves the date and the notice with it.
+   4. When it is lost: «Tu 15 % de descuento terminó» / «Pasaron más de 7 días sin un plan.» with **Ver planes**. When a health pause or a voided sale gives it back: «Recuperaste tu 15 % de descuento» / «Vale desde tu próxima compra.» with **Ver mi plan**.
+B. **Mi plan (client).** After the Plan ended, under **Comprar un plan**: «Tu próximo plan debe empezar el jue 3 dic o antes para mantener tu 15 % de descuento.» From 4 December it is gone.
+C. **The detail of a plan (client).** Under «Fecha de inicio»: «Para mantener tu 15 % de descuento, elige el jue 3 dic o antes.» With 3 December: Desglose with the discount, and **Pagar Bs 502**. With 4 December: only «Total Bs 590» and **Pagar Bs 590**, and the QR asks for Bs 590. Going back to 3 December brings the discount back. The single class shows neither the line nor a change. With a Plan still running there is no line, and every day keeps the discount.
+D. **Registrar pago (staff).** Under the days: «Con 15 % de descuento, hasta el jue 3 dic.» With 4 December the card on top reads only «Bs 590» and the button **Confirmar Bs 590 en efectivo**; by QR, **Confirmar Bs 590 por QR**. Change the day with the QR on screen: the amount follows, without «El precio cambió».
+
+Specs: `founder-discount-deadline.integration-spec.ts`, `client-subscription-deadline.spec.ts`, `start-price.spec.ts`, `plan-detail-discount-date.spec.tsx`, `register-payment-discount-date.spec.tsx`, `subscription-screen.spec.tsx`, `notification-actions.spec.ts`.
+
+## Test 272: the Google review at one month (idea 16, 2026-12-23)
+
+The server goes first: a web on an older server cannot save the new field. One new optional column on the branch, no native change. A in the web at desktop and phone width; B to D on a phone and a tablet of each platform.
+
+A. **The link (web).** Ajustes › Sucursales › a branch: **Link para dejar una reseña** stands under **Link de Google Maps**, with «Opcional. Lo abre el botón del mensaje «Tu primer mes».» Save the link of the studio's Google page (`https://g.page/r/…/review`) and open the branch again: it is there. An address that is not Google's, or without https, reads «Pega un link de Google que empiece con https://.» and saves nothing. Clear it and save: it is empty again.
+B. **The notice.** A Client marked as attended in classes of that branch, on day 30 of her first paid plan, from 09:00: «Tu primer mes» / «Si quieres, cuenta en Google cómo te fue.», the same on the locked screen, without a sound. The inbox shows a star and **Dejar una reseña en Google**, which opens the studio's page in Google. It comes once, and no other notice of the month comes with it.
+C. **Today's message stays** («¿Qué te gustaría trabajar ahora? Cuéntalo en tu próxima clase.», without a button) when her branch has no link or no class of hers is marked as attended. With several branches, hers is the one where she attended most classes, the latest if they tie; another branch's link is never used.
+D. **The link changes later.** Change it in the web and open the same notice again: the button opens the new one. Clear it: the notice stays, without the button.
+E. **The app on 1.6.0.** The notice shows its text with a bell and no button, and touching it only marks it read.
+
+Specs: `google-review.spec.ts`, `google-review.integration-spec.ts`, `google-review.spec.tsx`, `branch-contact.spec.ts`, `branch-contact.spec.tsx`, `notification-catalog.spec.ts`, `notification-topic.spec.ts`.
+
+## Test 273: «Primera clase» in Para contactar (2026-12-23)
+
+The server goes first. Prepare, with attendance marked in the last 30 days: a guest who missed her first class, a guest who came, somebody with a single class who came, and one of them without a phone.
+
+A. **The list (admin web, laptop and phone width).** As the Administrator and as the Coordinator open **Clientas → Para contactar → Primera clase**. On top, «Primeras clases de …» with this month's **Vinieron**, **Compraron** and **Sin plan**. Under it, «Faltaron a su primera clase» and «Vinieron y no compraron un plan», each row with where she came from («Invitada de Mariana Quiroga» or «Clase suelta»), her class, its trainer and its day.
+B. **The message.** **WhatsApp** opens her chat with the message written. Who missed it is offered another time. Who paid for a single class is told about the plans. A guest who came is only asked how it felt, with no plan in the message. Without a phone the row says «Sin teléfono» and has no WhatsApp. **Anotar contacto** asks what happened, as in Test 274, and takes her off the list.
+C. **Who is not there.** Somebody without attendance marked, somebody who missed it and has another booking whose attendance is not marked yet, a single class whose sale was voided, and an «Acceso de cortesía» (the month's figures leave both out too).
+D. **Leaving the list.** Sell her a Plan: she leaves, and «Compraron» goes up by one. Void that sale: she is back. A transfer in review counts as bought until it is rejected. Thirty days after the class she leaves by herself.
+E. **One person, one list.** Start a purchase in the app as somebody on the list and stop halfway: she is in **Compras sin terminar** and no longer in **Primera clase**. Nobody is in two of the three lists.
+F. **The numbers.** The number beside **Para contactar** in the web menu, and the one on **Inicio** in the staff app, add the three lists.
+G. **Staff app (phone and tablet).** Para contactar has three chips in a row that slides: **Seguimiento**, **Compras sin terminar** and **Primera clase**. Tap somebody of **Primera clase**: her class, «El mensaje ya va escrito» with the message, **WhatsApp** and the phone button. On the way back from WhatsApp, **Anotar** asks what happened; **Guardar** takes her off the list, and **Deshacer** brings her back. Without a phone the sheet has **Anotar contacto**. With nobody left, the month's figures stay over «Nadie para contactar».
+
+Specs: `first-class-list.spec.ts`, `first-class-list.integration-spec.ts`, `first-class-copy.spec.ts`, `first-class.spec.tsx` (web and staff).
+
+## Test 274: «Para contactar» with the message written, «Anotar contacto» on the web and «Por vencer» (2026-12-23)
+
+The server goes first. Prepare, in **Seguimiento**: a new client with 7 days without booking, another with few classes, one whose plan ends in 5 days or fewer, one whose plan ended, and one of the first two with no classes left. For **Por vencer**: plans that end in 3, 12 and 25 days, one with 2 classes left that ends in 50 days, one with the 15 %, and one who already paid the next plan.
+
+A. **The message (staff app, phone and tablet).** Tap each of them. The sheet has «El mensaje ya va escrito» with the message: her first name, then your own. It offers a time to who has not booked, says the day the plan ends, and says «Ya no te quedan clases en tu plan» to who has none left. **WhatsApp** opens with that same text. Who only bought a single class gets no message. Who has a plan that ended reads «Tu plan venció el mié 18 nov. ¿Te ayudo a renovarlo?», unless she does not want promotions (Test 275).
+B. **The same on the web.** **WhatsApp** opens the same texts, signed with your first name.
+C. **Seguimiento on the web.** Each row has one reason, the same as in the staff app («Vence el mar 1 dic», «Nueva · 7 días sin reservar», «Venció el mié 18 nov») and in the same order: plans about to end, then the new clients, then the plans that ended. «7 días sin reservar» counts from her last class, or from the start of her plan if she never came to one, and never while she has a class booked: somebody who came yesterday is not there, however long ago she booked it.
+D. **Anotar contacto (web, laptop and phone width).** It opens a panel with her name and phone; on the phone it is its own screen with «Para contactar» to go back. **Guardar** without choosing what happened says «Elige qué pasó.». Choose, write a note and save: «Contacto anotado · Va a renovar», and she leaves the list. The contact and its note are in her file in the staff app.
+E. **Por vencer (web).** Three groups: «En 7 días, o con 2 clases o menos», «En 15 días» and «En 30 días», each row with the day it ends and the classes left. Who has the 15 % also reads until what day the next plan may start to keep it. Who paid the next plan, or has a transfer in review, is not there, nor is who is paused. Noting a contact here does not take her off: she leaves when she pays.
+F. **The tabs and the numbers.** The four tabs are one row. On the phone it slides, and the side with more tabs fades. The menu adds **Seguimiento**, **Compras sin terminar** and **Primera clase**, and leaves out **Por vencer**.
+G. **One person, one list for today.** Close somebody's unfinished purchase: if she belongs in **Primera clase** or **Seguimiento**, she appears there at once, without reloading. Somebody in **Seguimiento** may also be in **Por vencer**.
+   - Mark another purchase **Contactada** instead, of somebody who also belongs in **Seguimiento**: for seven days she is not there, on the web or in the staff app, and the counts leave her out. After that she appears, if she still belongs. **Deshacer** ends the seven days, and she is back in **Compras sin terminar**. **Primera clase** and **Por vencer** show her as always.
+
+Specs: `contact-words.spec.ts`, `contact-alerts-page.spec.tsx`, `plans-ending.spec.tsx`, `plans-ending.spec.ts`, `plans-ending.integration-spec.ts`, `first-class-list.integration-spec.ts`, `contact-list-screen.spec.tsx` (staff).
+
+## Test 275: «No quiere promociones» (2026-12-23)
+
+The server goes first (migration `20261223200000_promotions_refused`). Prepare somebody in **Seguimiento** whose plan ended, and another one with a plan.
+
+A. **The mark (web, laptop and phone width; Administrator and Coordinator).** Her file › **Editar perfil** › **Promociones**: choose «No quiere recibirlas» and save. Under the field it says «Los avisos de su plan y sus clases siguen igual.». Open it again: the choice is kept. Nobody starts marked.
+B. **Para contactar.** Her row in **Seguimiento** (web) says «No quiere promociones» under the reason. If her plan ended, **WhatsApp** opens empty, on the web and in the staff app. If it has not ended, the message is the same as before.
+C. **Taking it off.** Choose «Sin indicar» and save: the line goes and the message is written again.
+D. **Exportar CSV.** The last column, «Promociones», says «No quiere recibirlas» for her and is empty for everybody else.
+E. **What does not change.** She still gets the notices about her classes and her plan. Correcting only her name or phone does not touch the mark.
+F. **Who did it.** The audit has `client.profile_corrected` with the person, the time, and whether the mark was put on or taken off.
+
+Specs: `client-profile.spec.tsx`, `clients-csv.spec.ts`, `contact-alerts-page.spec.tsx`, `contact-words.spec.ts`, `contact-list-screen.spec.tsx` (staff), `administrator-client-profile.integration-spec.ts`, `contact-alerts.integration-spec.ts`.
+
+## Test 276: the break-even from the month's real costs (2026-12-23)
+
+Server and web go out together: the new web asks for things an older server refuses. The migration `20261223210000_recurring_expenses` adds one table and two columns, and changes no row. On a computer, a tablet in both orientations and a phone. Paola is the Administrator.
+
+The goal is (what the month paid + what it still has to pay) / (1 − the tax). To pay: the expenses that repeat and this month does not have, and the pay of the staff that can be paid this month. What is registered takes the place of what was expected, never both. A one-off purchase counts in its month.
+
+The pay of the staff counts in the month it is paid. A month's salaries and classes are expected in the next one, from the day Sueldos lets them be approved (the coordinator's, on the 8th); a trainer's day, week or half month that ends and is paid within the month counts in it, and no week is split. What is still unpaid passes to the current month, so a month that is over shows only the pay really made. A salary paid by hand, without its statement, covers that person's oldest unpaid pay already begun; an advance on a salary later approved for the rest is part of that salary.
+
+A. **An expense that repeats.** Dinero › Gastos, last month. **Nuevo gasto**: Alquiler, 6500, a date of that month, and tick **Se repite cada mes**: the line under it names the month it starts to be expected. It is listed with «Cada mes». Under the branch the panel says «Los sueldos van en Sueldos. El impuesto ya se cuenta solo.»
+B. **To pay.** Go to this month: «Por pagar en <mes>» lists Alquiler, «Bs 6.500 en <mes pasado>» and **Registrar pago**, with the total at the right. The category filter filters it too. A month that owes nothing shows no such block.
+C. **Registrar pago.** The amount and today's date are there. Change the amount to 6800: «En <mes pasado> fueron Bs 6.500. Desde <mes siguiente> contamos Bs 6.800.» Save: it moves to the list of the month, and the goal counts 6.800 once.
+D. **Next month.** The arrow goes one month ahead and no further. January, seen in December, shows only what there is to pay. Pay it with today's date: the page stays in January, and the list shows the payment with its December date. Informes › Dinero counts it in December, by its date; the goal and Gastos count it in January.
+E. **It is the same payment?** With Alquiler to pay, record it through **Nuevo gasto**: «¿Es el alquiler de <mes>?» **Sí, es ese** counts it once; **No, es otro gasto** adds a second one and Alquiler stays to pay; × records nothing. In the last three days of a month next month's is offered too: «¿Es uno de estos pagos?»
+F. **It stops.** **Registrar pago** › **Ya no se repite** › **Sí, ya no se repite**: it is no longer to pay from that month, and what was paid stays. Or edit the last paid one and untick **Se repite cada mes**: it stops from the month after.
+G. **Voiding.** Eliminate a repeated payment: that month has it to pay again. A category that a repeated expense uses cannot be deleted.
+H. **Two people at once.** Open **Registrar pago** of the same month in two windows and save in both: the second reads «Este pago ya no está por pagar.» and nothing is counted twice.
+I. **Inicio.** Without costs: «Registra tus gastos del mes y te decimos cuánto falta cobrar.» and **Registrar un gasto**. With them: what is left, the plans it takes, «Cuenta lo pagado, lo que falta pagar y el impuesto.» and **Ver cómo se calcula**: «Ya pagado», «Falta pagar» and «Impuesto» add up to the goal, to the cent. «Falta pagar» names the month worked: «Sueldos de octubre · recepción y coordinación», «Instructoras · 73 clases de octubre»; with a week still to be given it reads «Instructoras · unas 12 clases», and with classes of two months it names none. In the month the studio opens, with no pay from before, a last line says «Los sueldos de enero cuentan en febrero, cuando se pagan.» Once reached: «Llegaste a la meta del mes» and «Ya cubres todo lo que se paga este mes.»
+J. **Finanzas.** Costos de <mes> lists each cost with what is paid and what is to pay; its two totals are those of **Ver cómo se calcula**, and the goal is the one on Inicio.
+K. **A salary.** Pay a configured salary in Dinero › Sueldos: in Finanzas it moves from «Por pagar» to «Pagado» in the month of the day it is paid, and the goal stays the same. The month it covers does not change. Leave one unpaid until the next month: it is «Por pagar» there, and no longer in the month before.
+
+Specs: `repeated-expenses.spec.ts`, `month-costs.spec.ts`, `staff-dues.spec.ts`, `cost-lines.spec.ts`, `monthly-result.spec.ts`, `back-office-repeated-expenses.e2e-spec.ts`, `repeated-expenses.integration-spec.ts`, `month-costs.integration-spec.ts`; web: `repeated-expenses.spec.tsx`, `repeated-expense-form.spec.tsx`, `home-break-even.spec.tsx`, `cost-names.spec.ts`, `finance-panel.spec.tsx`.
+
+## Test 277: close the studio some days, in the admin web (idea 8, owner approved 2026-12-23)
+
+Sign in to the admin web as the fixture Administrator, with classes in the next 30 days and one Client whose phone gets no notices.
+
+1. Horario → **Cerrar días**. The panel names the Branch. On a phone it is a screen of its own with «‹ Horario».
+2. Choose «Desde»: «Hasta» takes the same day. A day before today, or more than 30 days ahead, is refused under its field.
+3. Choose «Bloqueos»: «Días para los planes» starts on «Sumar N días». «Feriado» starts on «No sumar», and so does any reason while another Branch stays open those days. Your own choice stays when you change the reason.
+4. Choose «Otro motivo»: «Escribe el motivo» is required, 1 to 40 letters, and its help repeats «Las clientas leerán «Por …»».
+5. «Qué va a pasar» counts the classes, the plans, the evaluations and who is told: «Avisamos a cada clienta», or «Avisamos a quien tenía reserva» without added days. The button waits for the count, and stays off when those days have nothing to change.
+6. **Cerrar N días**: the panel becomes «Cerramos del … al …» with what was done, and the Clients to write to. **WhatsApp** opens the chat with the message written; «Celular incompleto» has no button. **Listo** goes back to Horario, with the classes cancelled.
+7. Close the same days again: «Esos días ya están cerrados.»
+
+## Test 278: what Clients, Trainers and Nutritionists get when the studio closes some days (idea 8, 2026-12-23)
+
+The steps in the web are Test 277. The server goes first. Two new tables, no native change. Prepare, from the web, a closure of three days in a Branch; the notices on a phone and a tablet of each platform.
+
+A. **One notice for each Client.** With two classes inside and the days added: «Cerramos del lun 30 nov al mié 2 dic» / «Por bloqueos. Tus 2 clases y 3 días volvieron a tu plan.», the same on the locked screen, with a calendar and **Ver mi plan**, which opens Mi plan with the new end. No «Clase cancelada» comes with it. With no class: «Por bloqueos. Tu plan gana 3 días.» Without adding days: «Por feriado. Tus 2 clases volvieron a tu plan.» Only on the waitlist: «Estabas en la lista de espera.» A guest: «Tu clase de invitada sigue disponible.» A guest who had not booked, when days are added: «Tienes 3 días más para usar tu clase de invitada.»; the WhatsApp message says the same.
+B. **A class and an evaluation.** Two notices: the one of A and «Evaluación cancelada». The slots of those days are no longer offered.
+C. **Another reason.** Write «aniversario de La Paz»: «Por aniversario de La Paz.», with one full stop also when it is typed with one.
+D. **A Trainer** with three classes inside gets one: «Tus 3 clases se cancelaron» / «Cerramos del lun 30 nov al mié 2 dic por bloqueos.» Touching it opens Mi agenda. The inbox row shows the message.
+   - **A Nutritionist** with three evaluations inside gets one: «Tus 3 evaluaciones se cancelaron», with the same second line; with one, «Tu evaluación se canceló». Touching it opens their agenda. One with none inside gets nothing.
+E. **The plan.** A plan that ends inside gains the three days; one that starts inside, the days left; the next plan starts later by the same days. A plan sold afterwards, for a day before the closure, already ends later. Close days that overlap: only the new ones are added.
+   - Somebody who already got «Plan por vencer» gets it again, once, three days before the new end.
+F. **With a pause.** Pause a plan for ten days that include the closed ones: its end moves by the other seven only, whichever was done first. Take the pause off: the closed days stay. With a next plan, or a transfer in review, repeat it: that one starts the day after the first plan ends, and the first plan keeps its classes.
+   - Pause a weekly schedule over the closed days and resume it: no class comes back on them.
+G. **The app on 1.6.0.** The notice shows its text, with a calendar in the client app and a bell in the staff app, and no button.
+H. **Only the Administrator.** The Coordinator does not see the button, and the server refuses that role with «No tienes permiso para esto.», also to see what closing would do.
+
+Specs: `close-days-plans.integration-spec.ts`, `close-days-pauses.integration-spec.ts`, `close-days-agenda.integration-spec.ts`, `close-days-nutritionists.integration-spec.ts`, `close-days-review.integration-spec.ts`, `closed-days.spec.ts`, `closure-notices.spec.ts`, `notification-actions.spec.ts`, `notification-topic.spec.ts`.

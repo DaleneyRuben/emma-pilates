@@ -14,6 +14,23 @@ describe("SidePanel", () => {
     );
   });
 
+  // A title of two lines over a long list lost its height to the scroll.
+  it("keeps the height of its title when the content scrolls", () => {
+    render(
+      <SidePanel
+        open
+        onOpenChange={() => undefined}
+        title="Cerramos del lun 28 dic al mié 30 dic"
+      >
+        <p>Formulario</p>
+      </SidePanel>,
+    );
+
+    expect(
+      screen.getByRole("heading", { name: /Cerramos/ }).parentElement,
+    ).toHaveClass("shrink-0");
+  });
+
   // WEB-036: a viewer opened over the panel (AW29's enlarged receipt) is a
   // dialog of its own, portaled outside the panel. Radix hands Escape to the
   // highest layer, but a layer becomes the highest only in an effect after

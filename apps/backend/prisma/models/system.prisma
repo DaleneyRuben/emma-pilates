@@ -220,6 +220,7 @@ model Account {
   devices                       AccountDevice[]
   ownedImageAssets              ImageAsset[]                  @relation("ImageAssetOwner")
   createdPurchaseIntents        PurchaseIntent[]              @relation("PurchaseIntentCreatedBy")
+  contactedPurchaseIntents      PurchaseIntent[]              @relation("PurchaseIntentContactedBy")
   submittedPayments             Payment[]                     @relation("PaymentSubmittedBy")
   decidedPayments               Payment[]                     @relation("PaymentDecidedBy")
   decidedFreezes                Freeze[]                      @relation("FreezeDecidedBy")
@@ -240,6 +241,7 @@ model Account {
   recordedWithdrawals           Withdrawal[]                  @relation("WithdrawalRecordedBy")
   recordedSupplyRestocks        SupplyRestock[]               @relation("SupplyRestockRecordedBy")
   studioSettingsVersions        StudioSettingsVersion[]       @relation("StudioSettingsVersionCreatedBy")
+  bookingAnnouncements          StudioSettingsVersion[]       @relation("StudioSettingsVersionBookingAnnouncedBy")
   recordedSalaryPayments        SalaryPayment[]               @relation("SalaryPaymentRecordedBy")
   uploadedPayoutQrs             StaffPayoutQr[]               @relation("StaffPayoutQrUploadedBy")
   payoutQrProblemsReported      StaffPayoutQr[]               @relation("StaffPayoutQrProblemReportedBy")
@@ -248,6 +250,8 @@ model Account {
   staffPayPeriodsCreated        StaffPayPeriod[]              @relation("StaffPayPeriodCreatedBy")
   recordedExpenses              Expense[]                     @relation("ExpenseRecordedBy")
   voidedExpenses                Expense[]                     @relation("ExpenseVoidedBy")
+  createdRecurringExpenses      RecurringExpense[]            @relation("RecurringExpenseCreatedBy")
+  endedRecurringExpenses        RecurringExpense[]            @relation("RecurringExpenseEndedBy")
   allowanceAdjustments          AllowanceAdjustment[]         @relation("AllowanceAdjustmentAuthor")
   owedCampaignClasses           OwedCampaignClass[]           @relation("OwedCampaignClassAuthor")
   contactedAlerts               ContactAlert[]                @relation("ContactAlertContactedBy")
@@ -268,6 +272,7 @@ model Account {
   healthPausesGranted           HealthPause[]                 @relation("HealthPauseGrantedBy")
   healthPausesChanged           HealthPauseChange[]           @relation("HealthPauseChangedBy")
   freezesDecidedBeforePause     HealthPauseFreezeEffect[]     @relation("HealthPauseFreezeDecidedBefore")
+  studioClosures StudioClosure[]
 
   @@map("accounts")
   @@schema("system")

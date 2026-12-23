@@ -1,15 +1,22 @@
 import {
   formatDateTime,
+  formatListDate,
   getGetAssistantClientOverviewQueryKey,
   getGetClientInvitationQueryKey,
   getListClientHealthPausesQueryKey,
   useGetAssistantClientOverview,
 } from "@pilates/api-contracts";
 import {
+  boliviaCivilDate,
+  bookingClosedUntil,
+  bookingOpensOn,
+  bookingWindowDays,
   ClientFace,
   FootScrollView,
   isCompletePhone,
   LoadingState,
+  NoticeRow,
+  planToStart,
   PrimaryButton,
   QueryFailure,
   Screen,
@@ -22,6 +29,7 @@ import {
   usePullToRefresh,
   useRefetchOnFocus,
   useStickyNotice,
+  useStudioRules,
   useTransientNotice,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
@@ -108,6 +116,7 @@ export function ClientOverviewScreen({
   useRefetchOnFocus(refreshKeys);
   const refreshControl = usePullToRefresh(refreshKeys);
 
+  const studioRules = useStudioRules(fetcher);
   const salesEnd = useClientSalesEnd(clientId);
   const pauses = useClientPauses(
     clientId,
@@ -157,7 +166,15 @@ export function ClientOverviewScreen({
   const active =
     data.subscription.status === "active" || data.subscription.status === "expiring_soon";
   const subscription = data.subscription.subscription ?? null;
-  const canBook = canBookFor(data.subscription);
+  // Boards E1-ficha: until the first class of a Plan that starts later enters
+  // the booking window, her file says from which day she can book.
+  const ahead = planToStart(data.subscription);
+  const opensOn =
+    ahead === null ? null : bookingOpensOn(ahead.startsOn, bookingWindowDays(studioRules));
+  const notOpenYet = opensOn !== null && opensOn > boliviaCivilDate(new Date());
+  // Owner, 2026-12-23: nobody books for her before the studio opens booking.
+  const closed = bookingClosedUntil(studioRules) !== null;
+  const canBook = canBookFor(data.subscription) && !notOpenYet && !closed;
   // The API's subscription_not_expired rule: a queued Plan blocks a new one
   // (BKM-006), so the cash action is only offered when she can buy (UX-003).
   const futurePlan = data.subscription.nextSubscription ?? null;
@@ -261,7 +278,9 @@ export function ClientOverviewScreen({
               pending
                 ? "Puede comprar su plan ahora, aunque todavía no haya activado su cuenta."
                 : coordinator
-                  ? "Registra un pago para activar un plan y poder reservarle clases."
+                  ? closed
+                    ? "Registra un pago para activar un plan."
+                    : "Registra un pago para activar un plan y poder reservarle clases."
                   : undefined
             }
             title="Sin plan activo"
@@ -270,8 +289,9 @@ export function ClientOverviewScreen({
           <>
             <ClientPlanCard
               active={active}
-              nextPlan={futurePlan}
+              nextPlan={ahead === null ? futurePlan : null}
               paused={pauses.running}
+              startsLater={ahead !== null}
               subscription={subscription}
             />
             <ClientFreezeRow
@@ -280,6 +300,21 @@ export function ClientOverviewScreen({
               }
               pauses={pauses}
             />
+            {closed ? (
+              canBookFor(data.subscription) ? (
+                <NoticeRow
+                  icon="info"
+                  message="Todavía no puede reservar."
+                  testID="client-plan-opens"
+                />
+              ) : null
+            ) : notOpenYet ? (
+              <NoticeRow
+                icon="info"
+                message={`Puede reservar desde el ${formatListDate(opensOn)}.`}
+                testID="client-plan-opens"
+              />
+            ) : null}
           </>
         )}
         {coordinator ? (

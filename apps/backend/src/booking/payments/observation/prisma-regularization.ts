@@ -1,3 +1,4 @@
+import { readBookingOpening } from '../../studio-settings/booking-opening';
 import type { Prisma, PrismaClient } from '../../../generated/prisma/client';
 import {
   ImageAssetPurpose,
@@ -14,6 +15,7 @@ import type { AuthenticatedPrincipal } from '../../../system-identity/authentica
 import { PaymentRuleError } from '../payment-errors';
 import { notifyPaymentSubmitted } from '../payment-submitted-notice';
 import { scheduleReceiptDeletion } from '../purchase-intent-settlement';
+import { receiptRejectionMessage } from '../receipt-rejection-message';
 import { ObservationError } from './observation-errors';
 import { clientAccountOf, recordObservationAudit } from './prisma-observation';
 
@@ -222,28 +224,31 @@ export const createPrismaRegularization = (
       );
       if (accountId === null) return;
       if (decision.approved) {
+        // Before booking opens (booking ADR-0022) there is nothing to book.
+        const bookingOpen = (await readBookingOpening(transaction, input.now))
+          .open;
         await recordNotification(transaction, {
           accountId,
           category: 'subscription_payment',
           type: 'payment_regularized',
           businessEventKey: `payment-regularized:${pending.id}`,
           title: 'Pago confirmado',
-          message: `Confirmamos tu pago del plan ${observation.payment.planNameSnapshot}. Ya puedes volver a reservar.`,
+          message: `Confirmamos tu pago del plan ${observation.payment.planNameSnapshot}.${bookingOpen ? ' Ya puedes volver a reservar.' : ''}`,
           destination: { type: 'subscription', id: null },
           occurredAt: input.now,
         });
         return;
       }
-      const sentence = decision.reason.endsWith('.')
-        ? decision.reason
-        : `${decision.reason}.`;
       await recordNotification(transaction, {
         accountId,
         category: 'subscription_payment',
         type: 'payment_regularization_rejected',
         businessEventKey: `payment-regularization-rejected:${pending.id}`,
         title: 'Comprobante rechazado',
-        message: `Tu comprobante fue rechazado: ${sentence} Sube uno nuevo para regularizar tu pago.`,
+        message: receiptRejectionMessage(
+          decision.reason,
+          'Sube uno nuevo para regularizar tu pago.',
+        ),
         destination: { type: 'payment', id: input.paymentId },
         occurredAt: input.now,
       });

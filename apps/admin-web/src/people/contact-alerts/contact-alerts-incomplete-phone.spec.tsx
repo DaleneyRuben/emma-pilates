@@ -53,7 +53,7 @@ describe("AW39 Para contactar with an unusable phone", () => {
     expect(within(row).getByText("Celular incompleto")).toBeVisible();
     expect(within(row).queryByText(/7000004/)).not.toBeInTheDocument();
     expect(
-      within(row).queryByRole("link", { name: "Abrir WhatsApp" }),
+      within(row).queryByRole("link", { name: "WhatsApp" }),
     ).not.toBeInTheDocument();
   });
 
@@ -66,7 +66,7 @@ describe("AW39 Para contactar with an unusable phone", () => {
       within(row).queryByText("Celular incompleto"),
     ).not.toBeInTheDocument();
     expect(
-      within(row).queryByRole("link", { name: "Abrir WhatsApp" }),
+      within(row).queryByRole("link", { name: "WhatsApp" }),
     ).not.toBeInTheDocument();
   });
 });

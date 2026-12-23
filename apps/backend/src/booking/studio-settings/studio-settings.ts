@@ -70,6 +70,13 @@ export const isInsideCancellationWindow = (
 ): boolean =>
   startsAt.getTime() - now.getTime() <= cancellationWindowMinutes * 60_000;
 
+/**
+ * The first day anybody can book a class of `day`: the window counts today.
+ * The apps show the same one (`bookingOpensOn` in packages/mobile-core).
+ */
+export const bookingOpensOn = (day: Date, bookingWindowDays: number): Date =>
+  addCivilDays(day, 1 - bookingWindowDays);
+
 // FIX-026 (owner 2026-11-02): a Session is bookable from today through the
 // last day of the Booking Window, counting today, in La Paz civil dates. With
 // 7 that is the seven days the apps' day strip shows.
@@ -78,8 +85,7 @@ export const isBeyondBookingWindow = (
   now: Date,
   bookingWindowDays: number,
 ): boolean =>
-  boliviaDate(startsAt).getTime() >=
-  addCivilDays(boliviaDate(now), bookingWindowDays).getTime();
+  bookingOpensOn(boliviaDate(startsAt), bookingWindowDays) > boliviaDate(now);
 
 const editableFields = [
   'minimumBookings',

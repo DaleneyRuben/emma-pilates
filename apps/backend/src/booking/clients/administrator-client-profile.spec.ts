@@ -27,6 +27,7 @@ const lucia = {
   clientSince: new Date('2025-07-03T00:00:00.000Z'),
   referralCode: 'LUCIA25',
   referredClientCount: 3,
+  promotionsRefused: true,
 };
 const outlook = {
   futureBookingCount: 0,
@@ -109,7 +110,12 @@ describe('updateAdministratorClientProfile', () => {
           impersonationId: null,
         },
         occurredAt: now,
-        previous: { name: 'Lucía Fernández', phone: '+591 70011001' },
+        promotionsRefused: true,
+        previous: {
+          name: 'Lucía Fernández',
+          phone: '+591 70011001',
+          promotionsRefused: true,
+        },
       });
     },
   );
@@ -125,6 +131,25 @@ describe('updateAdministratorClientProfile', () => {
 
     expect(clients.saveProfile).toHaveBeenCalledWith(
       expect.objectContaining({ phone: '+591 60012345' }),
+    );
+  });
+
+  it('takes off the mark that she does not want promotions', async () => {
+    const clients = directory();
+
+    await updateAdministratorClientProfile(
+      {
+        clientId: 'client-id',
+        name: 'Lucía',
+        phone: null,
+        promotionsRefused: false,
+      },
+      staff('coordinator'),
+      { directory: clients, now: () => now },
+    );
+
+    expect(clients.saveProfile).toHaveBeenCalledWith(
+      expect.objectContaining({ promotionsRefused: false }),
     );
   });
 

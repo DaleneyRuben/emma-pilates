@@ -2,8 +2,10 @@ import type {
   AdminBranchDto,
   ExpenseReportDto,
   IncomeReportDto,
+  MonthCostLineDto,
   MonthResultDto,
 } from "@pilates/api-contracts";
+import { addMonths } from "../lib/bolivia-time";
 import { centro } from "./booking-handlers";
 
 export const incomeReportPath = "/api/v1/administrator/reports/income";
@@ -59,6 +61,13 @@ const openingLines = [
   ["Insumos", 40_000],
 ] as const;
 
+export const costLine = (
+  kind: MonthCostLineDto["kind"],
+  name: string | null,
+  paidCentavos: number,
+  pendingCentavos: number,
+): MonthCostLineDto => ({ kind, name, paidCentavos, pendingCentavos });
+
 export const emptyMonthResult = (month: string): MonthResultDto => ({
   month: `${month}-01`,
   cashIncomeCentavos: 0,
@@ -71,7 +80,9 @@ export const emptyMonthResult = (month: string): MonthResultDto => ({
   lines: [],
   nutritionistCostCentavos: 0,
   resultCentavos: 0,
-  breakEvenCentavos: 0,
+  breakEvenCentavos: 1_106_548,
+  costs: { registeredCentavos: 0, expectedCentavos: 929_500 },
+  breakEvenProgress: null,
 });
 
 export const seededMonthResult = (month: string): MonthResultDto => ({
@@ -89,8 +100,36 @@ export const seededMonthResult = (month: string): MonthResultDto => ({
     actualCentavos: name === "Alquiler" ? 850_000 : 0,
   })),
   nutritionistCostCentavos: 15_000,
-  resultCentavos: 228_000 - 36_480 - 850_000 - 15_000,
-  breakEvenCentavos: 2_538_690,
+  resultCentavos: 228_000 - 36_480 - 850_000 - 2_212_000,
+  // (8,500 registered + 22,120 expected) / 0.84.
+  breakEvenCentavos: 3_645_238,
+  costs: {
+    registeredCentavos: 850_000,
+    expectedCentavos: 2_212_000,
+    registeredExpensesCentavos: 850_000,
+    registeredSalariesCentavos: 0,
+    taxCentavos: 583_238,
+    lines: [
+      costLine("expense", "Internet", 0, 25_000),
+      costLine("expense", "Alquiler", 850_000, 0),
+      costLine("salaries", null, 0, 1_212_500),
+      costLine("trainers", null, 0, 929_500),
+      costLine("nutritionist", null, 0, 45_000),
+    ],
+    unpaidClasses: 143,
+    unpaidClassesEstimated: false,
+    // What is paid in a month was worked in the one before.
+    unpaidClassesMonth: `${addMonths(month, -1)}-01`,
+    unpaidSalaryMonths: [`${addMonths(month, -1)}-01`],
+    salaryMonths: [`${addMonths(month, -1)}-01`],
+    payStartsNextMonth: false,
+    unpaidConsultations: 9,
+  },
+  breakEvenProgress: {
+    missingCentavos: 3_417_238,
+    listPlans: 58,
+    founderPlans: 69,
+  },
 });
 
 export const centroIncome: IncomeReportDto = {

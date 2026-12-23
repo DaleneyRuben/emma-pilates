@@ -43,16 +43,16 @@ describe("Foot scroll views on a tab screen", () => {
     expect(ref.current).not.toBeNull();
   });
 
-  it("leave a task screen's scroll view as it was", async () => {
+  it("run a task's scroll view through the foot its screen keeps", async () => {
     const screen = await render(
       <Screen>
         <FootScrollView contentContainerStyle={{ paddingBottom: 8 }} testID="scroll" />
       </Screen>,
     );
 
-    expect(flat(screen.getByTestId("scroll"), "style").marginBottom).toBeUndefined();
+    expect(flat(screen.getByTestId("scroll"), "style").marginBottom).toBe(-16);
     expect(flat(screen.getByTestId("scroll"), "contentContainerStyle")).toEqual({
-      paddingBottom: 8,
+      paddingBottom: 8 + 16,
     });
   });
 });

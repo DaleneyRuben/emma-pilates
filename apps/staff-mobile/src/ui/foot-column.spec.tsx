@@ -72,7 +72,7 @@ describe("A column that ends a tab screen around its scroll", () => {
     expect(flat(reaching!, "style")).toMatchObject({ flex: 1, marginBottom: -clearance });
   });
 
-  it("leaves a task screen's column and scroll as they were", async () => {
+  it("runs a task's column through the foot its screen keeps", async () => {
     const screen = await render(
       <Screen>
         <FootColumn style={{ flex: 1 }} testID="column">
@@ -81,9 +81,9 @@ describe("A column that ends a tab screen around its scroll", () => {
       </Screen>,
     );
 
-    expect(flat(screen.getByTestId("column"), "style")).toEqual({ flex: 1 });
+    expect(flat(screen.getByTestId("column"), "style")).toEqual({ flex: 1, marginBottom: -16 });
     expect(flat(screen.getByTestId("scroll"), "contentContainerStyle")).toEqual({
-      paddingBottom: 8,
+      paddingBottom: 8 + 16,
     });
   });
 });
@@ -118,15 +118,27 @@ describe("A clipped form", () => {
     });
   });
 
-  it("keeps a task's form as it was", async () => {
+  // Round 1.7.0: on a task the clip runs to the phone's bottom edge too, but
+  // not over actions pinned there nor twice inside a column that reaches it.
+  it.each([
+    { contentBottom: 8 + 16, foot: "clip", margin: -16 },
+    { contentBottom: 8 + 16, foot: "column", margin: undefined },
+    { contentBottom: 8, foot: "pinned", margin: undefined },
+  ] as const)("reaches a task's foot as its place asks: $foot", async (each) => {
     const screen = await render(
       <Screen>
-        <ClippedFormScrollView testID="form" />
+        <ClippedFormScrollView
+          contentContainerStyle={{ paddingBottom: 8 }}
+          foot={each.foot}
+          testID="form"
+        />
       </Screen>,
     );
+    const clip = screen.getByTestId("form").parent;
 
-    expect(flat(screen.getByTestId("form-scroll"), "contentContainerStyle")).toMatchObject({
-      paddingBottom: 24,
-    });
+    expect(StyleSheet.flatten(clip?.props.style as ViewStyle).marginBottom).toBe(each.margin);
+    expect(flat(screen.getByTestId("form-scroll"), "contentContainerStyle").paddingBottom).toBe(
+      each.contentBottom,
+    );
   });
 });

@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { BackOfficeError } from '../../src/back-office/back-office-errors';
+import { readMonthCosts } from '../../src/back-office/finance/month-cost-facts';
 import { monthFacts } from '../../src/back-office/finance/month-facts';
 import { createPrismaFinance } from '../../src/back-office/finance/prisma-finance';
 import { coordinatorMonthFacts } from '../../src/back-office/payroll/coordinator-pay-facts';
@@ -40,6 +41,8 @@ describe('payroll and finance fixes', () => {
   const finance = () =>
     createPrismaFinance(world.prisma, {
       ofMonth: (from, until) => monthFacts(world.prisma, from, until),
+      costsOfMonth: (from, until) =>
+        readMonthCosts(world.prisma, { from, until }, from),
     });
   const statements = (now: Date) =>
     createPrismaPayStatements(world.prisma, {
@@ -86,11 +89,28 @@ describe('payroll and finance fixes', () => {
     expect(line('Coordinadora')).toBe(350_000);
     expect(line('Recepción')).toBe(340_000);
     expect(result.salariesCentavos).toBe(810_000);
+    // Beside what is paid, the result takes off what is still to pay
+    // (owner, 2026-12-23): here, only the Trainers' classes.
+    expect(result.costs.registeredCentavos).toBe(810_000);
+    expect(result.costs.lines).toEqual([
+      {
+        kind: 'salaries',
+        name: null,
+        paidCentavos: 690_000,
+        pendingCentavos: 0,
+      },
+      {
+        kind: 'trainers',
+        name: null,
+        paidCentavos: 120_000,
+        pendingCentavos: result.costs.expectedCentavos,
+      },
+    ]);
     expect(result.resultCentavos).toBe(
       result.cashIncomeCentavos -
         result.taxCentavos -
         810_000 -
-        result.nutritionistCostCentavos,
+        result.costs.expectedCentavos,
     );
   });
 

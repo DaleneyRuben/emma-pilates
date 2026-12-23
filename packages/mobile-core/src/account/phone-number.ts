@@ -14,5 +14,6 @@ export {
   searchPhoneCountries,
   storedPhone,
   theirPhoneRequiredMessage,
+  whatsAppHref,
   type PhoneCountry,
 } from "@pilates/phone-number";

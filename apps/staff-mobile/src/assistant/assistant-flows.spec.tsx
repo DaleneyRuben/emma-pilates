@@ -311,6 +311,7 @@ describe("Assistant Client flows", () => {
         branchId: "branch-centro",
         invoiceData: null,
         startsOn: "2026-10-08",
+        expectedAmountCentavos: 56_000,
       },
       idempotencyKey: expect.stringMatching(/^[0-9a-f-]{36}$/),
     });

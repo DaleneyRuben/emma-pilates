@@ -27,30 +27,33 @@ type RequestedFreeze = {
 const dayMilliseconds = 86_400_000;
 // BG-2 (board C19, replacing walkthrough finding 53's sentence): «Del 7 al
 // 13 dic: tu plan ahora vence el 3 mar.», both months when the Freeze crosses
-// one; never an ISO date.
-const approvalMessage = (freeze: RequestedFreeze): string => {
+// one; never an ISO date. When it cancelled Bookings the plan's new end comes
+// first and alone, since the lock screen shows only the first sentence
+// (notification catalog).
+const approvalMessage = (freeze: RequestedFreeze, cancelled: number) => {
   const days =
     Math.round(
       (freeze.endsOn.getTime() - freeze.startsOn.getTime()) / dayMilliseconds,
     ) + 1;
-  const newEnd = new Date(freeze.planEndsOn.getTime() + days * dayMilliseconds);
+  const newEnd = civilDayMonth(
+    new Date(freeze.planEndsOn.getTime() + days * dayMilliseconds),
+  );
+  if (cancelled > 0) {
+    return `Tu plan ahora vence el ${newEnd}. ${cancelledSentence(cancelled)}`;
+  }
   const range =
     days === 1
       ? `El ${civilDayMonth(freeze.startsOn)}`
       : freeze.startsOn.getUTCMonth() === freeze.endsOn.getUTCMonth()
         ? `Del ${freeze.startsOn.getUTCDate()} al ${civilDayMonth(freeze.endsOn)}`
         : `Del ${civilDayMonth(freeze.startsOn)} al ${civilDayMonth(freeze.endsOn)}`;
-  return `${range}: tu plan ahora vence el ${civilDayMonth(newEnd)}.`;
+  return `${range}: tu plan ahora vence el ${newEnd}.`;
 };
 
-// Owner 2026-12-22: only when something was cancelled. The lock screen shows
-// the first sentence alone (notification catalog).
-const cancelledSentence = (cancelled: number): string => {
-  if (cancelled === 0) return '';
-  return cancelled === 1
-    ? ' Se canceló 1 reserva y la clase volvió a tu plan.'
-    : ` Se cancelaron ${cancelled} reservas y las clases volvieron a tu plan.`;
-};
+const cancelledSentence = (cancelled: number): string =>
+  cancelled === 1
+    ? 'Se canceló 1 reserva y la clase volvió a tu plan.'
+    : `Se cancelaron ${cancelled} reservas y las clases volvieron a tu plan.`;
 
 type DecideFreezeDependencies = {
   principal: AuthenticatedPrincipal;
@@ -114,7 +117,7 @@ export const decideFreeze = async (
     businessEventKey: `freeze-decided:${freeze.id}`,
     title: approved ? 'Pausa aprobada' : 'Pausa rechazada',
     message: approved
-      ? approvalMessage(freeze) + cancelledSentence(cancelled)
+      ? approvalMessage(freeze, cancelled)
       : refusalReason === null
         ? 'Tu solicitud de pausa fue rechazada.'
         : `Tu solicitud de pausa fue rechazada. Motivo: ${refusalReason}`,

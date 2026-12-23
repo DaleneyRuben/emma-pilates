@@ -1,4 +1,8 @@
-import { useGetAssistantClientOverview, type AssistantClientDto } from "@pilates/api-contracts";
+import {
+  formatListDate,
+  useGetAssistantClientOverview,
+  type AssistantClientDto,
+} from "@pilates/api-contracts";
 import {
   ClientFace,
   ConfirmationSheet,
@@ -14,7 +18,7 @@ import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { AssistantApiError } from "../assistant/assistant-api";
-import { canBookFor, classesLeftLabel } from "../assistant/bookable-classes";
+import { canBookFor, classesLeftLabel, planStartsAfter } from "../assistant/bookable-classes";
 import { bookingRefusal } from "../assistant/booking-refusals";
 import { ClientSearchField, SearchHint, useClientSearch } from "../assistant/client-search-parts";
 import { useStaffFetcher } from "../staff-fetcher";
@@ -25,6 +29,7 @@ const fallback = "No pudimos completar la reserva. Inténtalo de nuevo.";
 /** The class being added to, in the sheets' words: «Cadillac», «hoy 11:00». */
 export type AddClientClass = {
   classTypeName: string;
+  startsAt: string;
   /** «hoy 11:00» or «vie 27 nov, 11:00». */
   when: string;
   /** Full: she joins the waitlist (E-H12d). */
@@ -142,7 +147,12 @@ function SearchSheet({
       ) : (
         <IconRowGroup>
           {results.data.data.map((client) => (
-            <ResultRow client={client} key={client.id} onChoose={onChoose} />
+            <ResultRow
+              classStartsAt={klass.startsAt}
+              client={client}
+              key={client.id}
+              onChoose={onChoose}
+            />
           ))}
         </IconRowGroup>
       )}
@@ -150,24 +160,32 @@ function SearchSheet({
   );
 }
 
-/** E-H12b: her classes left, or «Sin plan activo» (that row opens nothing). */
+/**
+ * E-H12b: her classes left, or «Sin plan activo»; E1-agregar: the day her Plan
+ * starts when the class comes before it. Neither of these two rows opens.
+ */
 function ResultRow({
+  classStartsAt,
   client,
   onChoose,
 }: {
+  classStartsAt: string;
   client: AssistantClientDto;
   onChoose: (client: AssistantClientDto) => void;
 }) {
   const fetcher = useStaffFetcher();
   const overview = useGetAssistantClientOverview(client.id, { fetcher });
   const view = overview.data?.status === 200 ? overview.data.data.subscription : undefined;
-  const bookable = canBookFor(view);
+  const planStartsOn = planStartsAfter(view, classStartsAt);
+  const bookable = canBookFor(view) && planStartsOn === null;
   const detail =
     view === undefined
       ? undefined
-      : bookable
-        ? classesLeftLabel(view.subscription)
-        : "Sin plan activo";
+      : planStartsOn !== null
+        ? `Su plan empieza el ${formatListDate(planStartsOn)}`
+        : bookable
+          ? classesLeftLabel(view.subscription)
+          : "Sin plan activo";
   return (
     <PersonRow
       accessibilityLabel={client.name}

@@ -42,6 +42,10 @@ describe("the Inicio tab", () => {
       ).toBeTruthy(),
     );
     expect(within(tab).getByText("6", { includeHiddenElements: true })).toBeTruthy();
+    // Round 1.7.0: «9+» broke in two lines, held to the 22 pt of the icon.
+    expect(
+      within(tab).getByTestId("contact-list-count", { includeHiddenElements: true }).parent,
+    ).toHaveStyle({ alignItems: "flex-start", width: 48 });
   });
 
   it("pushes Para contactar over the Coordinator's Inicio", async () => {

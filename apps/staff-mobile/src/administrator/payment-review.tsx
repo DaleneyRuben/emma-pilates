@@ -219,7 +219,7 @@ export function PaymentReview({
   return (
     <>
       {header}
-      <ClippedFormScrollView>
+      <ClippedFormScrollView foot={pending && !inPanel ? "pinned" : "clip"}>
         <PaymentFacts inPanel={inPanel} payment={payment} pending={pending} />
         <PaymentReceiptCard
           hasReceipt={payment.receipt != null}

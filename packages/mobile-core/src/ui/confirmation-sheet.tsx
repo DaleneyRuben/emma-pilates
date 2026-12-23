@@ -27,6 +27,8 @@ type ConfirmationSheetProps = PropsWithChildren<{
    * «destructivo» in Destructivo, for «Cerrar sesión» (follow-up 292). */
   tone?: "destructive" | "destructivo" | "primary";
   testID?: string;
+  /** A solid way out above the action, such as «Ver otras clases de hoy» (idea 14). */
+  alternative?: { label: string; onPress: () => void; testID?: string };
   /** A 56 pt lead disc above a centred title and note (C01b8's gift). */
   icon?: GlyphName;
 }>;
@@ -39,6 +41,7 @@ type ConfirmationSheetProps = PropsWithChildren<{
  * link; a centred 540 form sheet on tablet.
  */
 export function ConfirmationSheet({
+  alternative,
   busy = false,
   children,
   confirmLabel,
@@ -79,7 +82,8 @@ export function ConfirmationSheet({
           )}
         </View>
       )}
-      <View style={styles.actions}>
+      <View style={[styles.actions, alternative !== undefined && styles.twoActions]}>
+        {alternative === undefined ? null : <PrimaryButton {...alternative} disabled={busy} />}
         <PrimaryButton
           busy={busy}
           disabled={confirmDisabledReason !== undefined}
@@ -99,5 +103,7 @@ const styles = StyleSheet.create({
   actions: { gap: spacing.md, marginTop: spacing.md },
   centred: { textAlign: "center" },
   content: { gap: spacing.md },
+  // I14: the two actions of a sheet stand 8 pt apart.
+  twoActions: { gap: spacing.sm },
   hero: { alignItems: "center", gap: spacing.md },
 });

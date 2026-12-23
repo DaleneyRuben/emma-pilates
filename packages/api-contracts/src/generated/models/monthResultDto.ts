@@ -4,7 +4,9 @@
  * Emma Pilates API
  * OpenAPI spec version: 1.0.0
  */
+import type { BreakEvenProgressDto } from "./breakEvenProgressDto";
 import type { BudgetLineResultDto } from "./budgetLineResultDto";
+import type { MonthCostsDto } from "./monthCostsDto";
 
 export interface MonthResultDto {
   /** First day of the month */
@@ -28,8 +30,14 @@ export interface MonthResultDto {
   nutritionistCostCentavos: number;
   /** The month’s Salary Payments, BOB centavos. The Coordinator’s and reception’s also show as the actual of their budget lines */
   salariesCentavos?: number;
-  /** Cash income less tax, actual costs, salaries, and the Nutritionist */
+  /** Cash income less its tax and the month’s costs, registered and expected */
   resultCentavos: number;
-  /** Cash income that covers the budget and the Nutritionist */
+  /** Cash income that covers the month’s registered and expected costs and the tax on it */
   breakEvenCentavos: number;
+  costs?: MonthCostsDto;
+  /**
+   * Null while the month has no cost registered or expected
+   * @nullable
+   */
+  breakEvenProgress?: BreakEvenProgressDto | null;
 }

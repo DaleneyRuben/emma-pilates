@@ -11,6 +11,8 @@ export type ClientNotificationRoute =
           | "RegularizePayment";
       },
     ]
+  | readonly ["ProfileTab", { screen: "Payment"; params: { purchaseIntentId?: string } }]
+  | readonly ["Booking", { screen: "Browse" }]
   | readonly ["Bookings", { screen: "MyBookings" }];
 
 const routes: Readonly<Record<string, ClientNotificationRoute>> = {
@@ -34,18 +36,32 @@ const byType: Readonly<Record<string, ClientNotificationRoute>> = {
   payment_regularization_rejected: ["ProfileTab", { screen: "RegularizePayment" }],
 };
 
+const classes: ClientNotificationRoute = ["Booking", { screen: "Browse" }];
+
 // The one map from a notification's destination to a Client screen, shared by
 // the inbox and push taps (NOT-002).
 export function clientNotificationDestination(
   destinationType: string | null,
   type?: string,
+  destinationId?: string | null,
 ): ClientNotificationRoute | null {
-  const route =
+  // Booking ADR-0020: «Te falta un paso» opens that purchase, not a payment's status.
+  if (type === "purchase_unfinished") {
+    return [
+      "ProfileTab",
+      { screen: "Payment", params: { purchaseIntentId: destinationId ?? undefined } },
+    ];
+  }
+  // Booking ADR-0022: «Ya puedes reservar tu primera clase» opens the classes.
+  // Who cannot book yet gets the same type with her Plan as its destination.
+  const announcesBooking = type === "booking_opened" && destinationType === "booking";
+  const listed =
     type !== undefined && Object.hasOwn(byType, type)
       ? byType[type]
       : destinationType !== null && Object.hasOwn(routes, destinationType)
         ? routes[destinationType]
         : null;
+  const route = announcesBooking ? classes : listed;
   if (route === null) return null;
   // Walkthrough n.º 55: React Navigation applies a params object only once,
   // so each notification gets its own copy.

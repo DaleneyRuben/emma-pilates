@@ -1,5 +1,7 @@
 import { render } from "@testing-library/react-native";
+import type { ReactNode } from "react";
 import { FlatList, ScrollView, StyleSheet, View, type ViewStyle } from "react-native";
+import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 
 import { FormScrollView } from "./form-scroll-view";
 import { BandScrollView, InsideTabBar, Screen, useFootScroll } from "./screen";
@@ -9,6 +11,13 @@ const clearance = 132;
 
 const flat = (element: { props: Record<string, unknown> }, prop: string): ViewStyle =>
   StyleSheet.flatten(element.props[prop] as ViewStyle) ?? {};
+
+// A phone whose bottom edge takes 34 pt, as an iPhone 16 Pro.
+const Phone = ({ children }: { children: ReactNode }) => (
+  <SafeAreaInsetsContext.Provider value={{ bottom: 34, left: 0, right: 0, top: 59 }}>
+    {children}
+  </SafeAreaInsetsContext.Provider>
+);
 
 function FootScroll({
   contentContainerStyle,
@@ -97,17 +106,53 @@ describe("useFootScroll", () => {
     expect(flat(list, "contentContainerStyle")).toMatchObject({ gap: 8, paddingBottom: clearance });
   });
 
-  it("leaves a scroll view alone outside the tabs, where the screen keeps no bar room", async () => {
+  // Round 1.7.0: «Elegir otro plan» was cut by a straight line over an empty
+  // strip on Pago por transferencia. No bar floats over a task, but its screen
+  // keeps the phone's bottom edge and its own padding.
+  it("runs a task's scroll view through the phone's bottom edge", async () => {
     const screen = await render(
-      <Screen>
-        <FootScroll contentContainerStyle={{ paddingBottom: 24 }} />
-      </Screen>,
+      <Phone>
+        <Screen>
+          <FootScroll contentContainerStyle={{ paddingBottom: 24 }} style={{ flex: 1 }} />
+        </Screen>
+      </Phone>,
+    );
+    const scroll = screen.getByTestId("scroll");
+
+    expect(flat(scroll, "style")).toMatchObject({ flex: 1, marginBottom: -50 });
+    expect(flat(scroll, "contentContainerStyle")).toMatchObject({ paddingBottom: 24 + 50 });
+    expect(scroll.props.scrollIndicatorInsets).toEqual({ bottom: 50 });
+  });
+
+  it("leaves a scroll view alone where a footer panel owns the foot", async () => {
+    const screen = await render(
+      <Phone>
+        <Screen edges={["top", "left", "right"]} style={{ paddingBottom: 0 }}>
+          <FootScroll contentContainerStyle={{ paddingBottom: 24 }} />
+        </Screen>
+      </Phone>,
     );
     const scroll = screen.getByTestId("scroll");
 
     expect(flat(scroll, "style").marginBottom).toBeUndefined();
     expect(flat(scroll, "contentContainerStyle")).toEqual({ paddingBottom: 24 });
     expect(scroll.props.scrollIndicatorInsets).toBeUndefined();
+  });
+
+  it("reaches the foot from a screen nested in a task", async () => {
+    const screen = await render(
+      <Phone>
+        <Screen>
+          <Screen>
+            <FootScroll />
+          </Screen>
+        </Screen>
+      </Phone>,
+    );
+
+    expect(flat(screen.getByTestId("scroll"), "style")).toMatchObject({
+      marginBottom: -(50 + 16),
+    });
   });
 
   // The iPad's client file beside the search: the nested screen sits inside

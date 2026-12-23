@@ -31,6 +31,7 @@ import { InvoiceDetailScreen } from "./invoices/invoice-detail-screen";
 import { MyInvoicesScreen } from "./invoices/my-invoices-screen";
 import { HomeScreen } from "./home/home-screen";
 import { ClientPushNotifications } from "./notifications/client-push-notifications";
+import { useForgetReceiptAtSignOut } from "./payments/kept-receipt";
 import { PaymentScreen } from "./payments/payment-screen";
 import { ReferralsScreen } from "./payments/referrals-screen";
 import { RegularizePaymentScreen } from "./payments/regularize-payment-screen";
@@ -137,6 +138,8 @@ const BookingStack = createNativeStackNavigator({
   screens: {
     Browse: BrowseSessionsScreen,
     SessionDetail: SessionDetailScreen,
+    // Idea 14: a class opened from Reservar moves from its late-cancel sheet.
+    Reschedule: RescheduleScreen,
     ...planScreens,
   },
 });
@@ -265,6 +268,7 @@ function ClientScreens({
 }: MobileNavigationProps) {
   const [handledLink, setHandledLink] = useState<string | null>(null);
   const invite = useInviteCodeSources();
+  useForgetReceiptAtSignOut({ locked: biometricLock !== undefined, signedIn: role === "client" });
   const emailChangeToken =
     authenticationIntent?.type === "confirm-email-change" &&
     authenticationIntent.token !== handledLink

@@ -26,18 +26,18 @@ describe('first-90-days contact alerts', () => {
       shouldOpenNoBooking7Days({
         startsOn,
         today: new Date('2026-10-08T00:00:00.000Z'),
-        lastBookedOn: null,
+        lastClassOn: null,
         hasUpcomingBooking: false,
       }),
     ).toBe(true);
   });
 
-  it('does not open the 7-day alert before 7 days, with a recent booking, or with a class ahead', () => {
+  it('does not open the 7-day alert before 7 days, with a recent class, or with a class ahead', () => {
     expect(
       shouldOpenNoBooking7Days({
         startsOn,
         today: new Date('2026-10-07T00:00:00.000Z'),
-        lastBookedOn: null,
+        lastClassOn: null,
         hasUpcomingBooking: false,
       }),
     ).toBe(false);
@@ -45,7 +45,7 @@ describe('first-90-days contact alerts', () => {
       shouldOpenNoBooking7Days({
         startsOn,
         today: new Date('2026-10-08T00:00:00.000Z'),
-        lastBookedOn: new Date('2026-10-02T00:00:00.000Z'),
+        lastClassOn: new Date('2026-10-02T00:00:00.000Z'),
         hasUpcomingBooking: false,
       }),
     ).toBe(false);
@@ -53,31 +53,31 @@ describe('first-90-days contact alerts', () => {
       shouldOpenNoBooking7Days({
         startsOn,
         today: new Date('2026-10-08T00:00:00.000Z'),
-        lastBookedOn: null,
+        lastClassOn: null,
         hasUpcomingBooking: true,
       }),
     ).toBe(false);
   });
 
-  it('opens the 7-day alert 7 days after the last booking', () => {
+  it('opens the 7-day alert 7 days after her last class', () => {
     expect(
       shouldOpenNoBooking7Days({
         startsOn,
         today: new Date('2026-10-10T00:00:00.000Z'),
-        lastBookedOn: new Date('2026-10-03T00:00:00.000Z'),
+        lastClassOn: new Date('2026-10-03T00:00:00.000Z'),
         hasUpcomingBooking: false,
       }),
     ).toBe(true);
   });
 
-  it('uses the Bolivia day of the last booking, not UTC midnight of the instant', () => {
-    const lastBookedOn = boliviaDate(new Date('2026-10-03T03:30:00.000Z'));
-    expect(lastBookedOn).toEqual(new Date('2026-10-02T00:00:00.000Z'));
+  it('uses the Bolivia day of her last class, not UTC midnight of the instant', () => {
+    const lastClassOn = boliviaDate(new Date('2026-10-03T03:30:00.000Z'));
+    expect(lastClassOn).toEqual(new Date('2026-10-02T00:00:00.000Z'));
     expect(
       shouldOpenNoBooking7Days({
         startsOn,
         today: new Date('2026-10-09T00:00:00.000Z'),
-        lastBookedOn,
+        lastClassOn,
         hasUpcomingBooking: false,
       }),
     ).toBe(true);
@@ -85,7 +85,7 @@ describe('first-90-days contact alerts', () => {
       shouldOpenNoBooking7Days({
         startsOn,
         today: new Date('2026-10-08T00:00:00.000Z'),
-        lastBookedOn,
+        lastClassOn,
         hasUpcomingBooking: false,
       }),
     ).toBe(false);
@@ -138,7 +138,7 @@ describe('first-90-days contact alerts', () => {
       shouldOpenNoBooking7Days({
         startsOn,
         today: after,
-        lastBookedOn: null,
+        lastClassOn: null,
         hasUpcomingBooking: false,
       }),
     ).toBe(false);

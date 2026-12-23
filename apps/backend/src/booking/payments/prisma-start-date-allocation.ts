@@ -7,7 +7,7 @@ import {
 } from '../../system-identity/authentication/audit-actor';
 import type { AuthenticatedPrincipal } from '../../system-identity/authentication/resolve-authenticated-principal';
 import { boliviaDate } from '../../time/bolivia-time';
-import { decideRenewal } from './early-renewal';
+import { decideRenewal, type RenewalDecision } from './early-renewal';
 import { PaymentRuleError } from './payment-errors';
 import type { ActiveSubscriptionFacts } from './purchase-eligibility';
 import { resolveStartDate } from './start-date';
@@ -15,6 +15,8 @@ import { loadActiveSubscription } from './subscription-allocation';
 import { computeSubscriptionTerm } from './subscription-term';
 
 type Transaction = Prisma.TransactionClient;
+
+const dayMilliseconds = 24 * 60 * 60 * 1_000;
 
 const civil = (date: Date): string => date.toISOString().slice(0, 10);
 
@@ -92,11 +94,23 @@ export const allocateStartDate = (input: {
   startsOn: Date;
   subscriptionIdToEndEarly: string | null;
   endsOn?: Date;
+  classesMove?: true;
 } => {
   const running =
     input.active !== null &&
     input.active.endsOn.getTime() >= input.today.getTime();
   if (input.sold === true && input.requested !== null && !running) {
+    // A later Opening Date may have moved the Plan before this one ahead of
+    // today, and the database takes one future Subscription per Client.
+    if (
+      input.futureSubscriptionId !== null &&
+      input.requested.getTime() > input.today.getTime()
+    ) {
+      throw rule(
+        'future_subscription_exists',
+        'A future Subscription already exists',
+      );
+    }
     return { startsOn: input.requested, subscriptionIdToEndEarly: null };
   }
   if (input.active === null) {
@@ -110,12 +124,17 @@ export const allocateStartDate = (input: {
     };
   }
 
-  const renewal = decideRenewal({
+  const decided = decideRenewal({
     today: input.today,
     current: input.active,
     futureSubscriptionId: input.futureSubscriptionId,
     requested: input.requested,
+    sold: input.sold,
   });
+  const renewal =
+    decided.chosen && input.sold !== true
+      ? startInsideWindow(decided, input.today, input.rules)
+      : decided;
   // A Guest Pass or Courtesy Access ends the day before the paid Plan, so a
   // class it still holds must fall before that start (FIX-019, owner
   // 2026-10-30): the class keeps its pass instead of hanging on an ended one.
@@ -130,14 +149,28 @@ export const allocateStartDate = (input: {
       'The Plan must start after the class the current pass holds',
     );
   }
-  if (renewal.chosen && input.sold !== true) {
-    resolveStartDate({
-      today: input.today,
-      requested: renewal.startsOn,
-      ...input.rules,
-    });
-  }
   return renewal;
+};
+
+// Before the opening the window moves the start, and with it the last day of
+// the pass or Plan that ends on its eve.
+const startInsideWindow = (
+  decided: RenewalDecision,
+  today: Date,
+  rules: StartDateRules,
+): RenewalDecision => {
+  const { startsOn } = resolveStartDate({
+    today,
+    requested: decided.startsOn,
+    ...rules,
+  });
+  return {
+    ...decided,
+    startsOn,
+    ...(decided.endsOn === undefined
+      ? {}
+      : { endsOn: new Date(startsOn.getTime() - dayMilliseconds) }),
+  };
 };
 
 const rule = (code: PaymentRuleError['code'], message: string) =>

@@ -5,10 +5,12 @@ import {
   type PropsWithChildren,
   type ReactNode,
   type RefObject,
+  useContext,
 } from "react";
 import {
   Keyboard,
   KeyboardAvoidingView,
+  type LayoutChangeEvent,
   type NativeScrollEvent,
   type NativeSyntheticEvent,
   ScrollView,
@@ -18,8 +20,21 @@ import {
 } from "react-native";
 
 import { useRevealAboveKeyboard } from "./keyboard-reveal";
-import { StatusVeil, useBandScroll, useFootScroll } from "./screen";
+import { ScreenFrameContext, StatusVeil, useBandScroll, useFootScroll } from "./screen";
 import { useScrollFade } from "./scroll-fade";
+
+/** Scrolls to the end of what the form draws, short of the room under it. */
+function scrollToFormEnd(
+  scroller: ScrollView | null,
+  { content, viewport }: { content: number; viewport: number },
+  room: number,
+) {
+  if (room === 0 || content === 0 || viewport === 0) {
+    scroller?.scrollToEnd({ animated: true });
+    return;
+  }
+  scroller?.scrollTo({ animated: true, y: Math.max(0, content - viewport - room) });
+}
 
 /**
  * A form's scrolling column that moves up above the keyboard. Android draws
@@ -33,8 +48,8 @@ import { useScrollFade } from "./scroll-fade";
  * whenever the column shrinks while it is, the form scrolls to its end. A
  * form may turn it on only while its last field has the focus.
  *
- * On a tab screen a form with no `footer` runs to the screen's foot under the
- * floating bar (`useFootScroll`); a pinned footer keeps it above.
+ * A form with no `footer` runs to the screen's foot (`useFootScroll`), under
+ * the floating bar on a tab screen; a pinned footer keeps it above.
  */
 export function FormScrollView({
   band = false,
@@ -94,8 +109,17 @@ export function FormScrollView({
     if (moved !== scrolled) setScrolled(moved);
   };
   const reveal = useRef(revealEndWithKeyboard);
+  // On a task the content ends with the room of the phone's bottom edge, which
+  // the keyboard covers: its end is what stands over that room.
+  const frame = useContext(ScreenFrameContext);
+  const taskRoom = useRef(0);
+  const sizes = useRef({ content: 0, viewport: 0 });
+  useEffect(() => {
+    taskRoom.current = footer === undefined ? (frame?.taskBottom ?? 0) : 0;
+  });
   const revealEnd = () => {
-    if (reveal.current && keyboardUp.current) scroller.current?.scrollToEnd({ animated: true });
+    if (reveal.current && keyboardUp.current)
+      scrollToFormEnd(scroller.current, sizes.current, taskRoom.current);
   };
 
   const above = useRevealAboveKeyboard(scroller, revealAboveKeyboard);
@@ -104,7 +128,12 @@ export function FormScrollView({
     {
       // A line that appears under the last field, such as «Código de
       // Lucía», grows the content after the keyboard is up.
-      onLayout: keepsAbove ? above.onLayout : revealEndWithKeyboard ? revealEnd : undefined,
+      onLayout: keepsAbove
+        ? above.onLayout
+        : (event: LayoutChangeEvent) => {
+            sizes.current.viewport = event.nativeEvent.layout.height;
+            revealEnd();
+          },
       onScroll: keepsAbove ? above.onScroll : band ? onScroll : undefined,
       scrollEventThrottle: band || keepsAbove ? 16 : undefined,
     },
@@ -118,15 +147,14 @@ export function FormScrollView({
   // cuenta» moves from a field to its last one, the referral code (C01b3).
   useEffect(() => {
     reveal.current = revealEndWithKeyboard;
-    if (revealEndWithKeyboard && keyboardUp.current) {
-      scroller.current?.scrollToEnd({ animated: true });
-    }
+    if (revealEndWithKeyboard && keyboardUp.current)
+      scrollToFormEnd(scroller.current, sizes.current, taskRoom.current);
   }, [revealEndWithKeyboard, scroller]);
 
   useEffect(() => {
     const shown = Keyboard.addListener("keyboardDidShow", () => {
       keyboardUp.current = true;
-      if (reveal.current) scroller.current?.scrollToEnd({ animated: true });
+      if (reveal.current) scrollToFormEnd(scroller.current, sizes.current, taskRoom.current);
     });
     const hidden = Keyboard.addListener("keyboardDidHide", () => {
       keyboardUp.current = false;
@@ -155,7 +183,12 @@ export function FormScrollView({
         keyboardDismissMode={keyboardDismissMode}
         keyboardShouldPersistTaps="handled"
         onContentSizeChange={
-          keepsAbove ? above.onContentSizeChange : revealEndWithKeyboard ? revealEnd : undefined
+          keepsAbove
+            ? above.onContentSizeChange
+            : (_width, height) => {
+                sizes.current.content = height;
+                revealEnd();
+              }
         }
         {...handlers}
         onFocus={keepsAbove ? above.onFocus : undefined}

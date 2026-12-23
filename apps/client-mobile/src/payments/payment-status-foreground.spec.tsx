@@ -1,9 +1,9 @@
 import { act, cleanup, fireEvent, render, waitFor } from "@testing-library/react-native";
-import { clearMobileQueryCache } from "@pilates/mobile-core";
+import { addCivilDays, boliviaCivilDate, clearMobileQueryCache } from "@pilates/mobile-core";
 import { AppState, type AppStateStatus } from "react-native";
 
 import App from "../../App";
-import { createClientRuntime, jsonResponse, routeFetcher } from "../test-support";
+import { createClientRuntime, jsonResponse, routeFetcher, studioRules } from "../test-support";
 import { baseRoutes, payment } from "./purchase-test-support";
 
 jest.setTimeout(30_000);
@@ -45,6 +45,32 @@ describe("Estado del pago coming back to the foreground", () => {
     });
 
     await waitFor(() => expect(screen.getByText("¡Pago confirmado!")).toBeOnTheScreen());
+  });
+
+  // Booking ADR-0022: a confirmed Plan offers no class before booking opens.
+  it("leaves only «Listo» on a confirmed payment before booking opens", async () => {
+    let state = "pending";
+    const fetcher = routeFetcher({
+      ...baseRoutes(0),
+      "/api/v1/studio-rules": () =>
+        jsonResponse({
+          ...studioRules,
+          openingDate: addCivilDays(boliviaCivilDate(new Date()), 4),
+          bookingOpen: false,
+        }),
+      "/api/v1/payments/current": () => jsonResponse({ ...payment, state }),
+    });
+    const screen = await render(<App runtime={createClientRuntime(fetcher)} />);
+    const status = await screen.findByRole(
+      "link",
+      { name: "Ver estado del pago" },
+      { timeout: 10_000 },
+    );
+    state = "confirmed";
+    await fireEvent.press(status);
+
+    expect(await screen.findByRole("button", { name: "Listo" })).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Reservar una clase" })).toBeNull();
   });
 
   it("asks again every few seconds while the payment is in review", async () => {

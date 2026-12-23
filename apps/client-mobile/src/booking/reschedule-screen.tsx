@@ -1,16 +1,15 @@
 import {
   formatListDate,
-  listSessionAvailability,
-  listUpcomingBookings,
+  getGetCurrentClientSubscriptionQueryKey,
+  getGetSessionQueryKey,
+  getListSessionAvailabilityQueryKey,
+  getListUpcomingBookingsQueryKey,
   rescheduleBooking,
-  useListBranches,
-  type SessionAvailabilityDto,
-  type UpcomingBookingDto,
 } from "@pilates/api-contracts";
 import {
   ClassList,
   ClassThumb,
-  FadeScrollView,
+  FootScrollView,
   formatStartTime,
   illustrations,
   NoticeRow,
@@ -30,7 +29,7 @@ import {
 import { actionFailure } from "./action-failure";
 import { currentBookingDetail, otherClassesCopy } from "./reschedule-copy";
 import { useNavigation } from "@react-navigation/native";
-import { useQuery } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { randomUUID } from "expo-crypto";
 import { useRef, useState } from "react";
 import { StyleSheet, View } from "react-native";
@@ -41,49 +40,20 @@ import { bookingRejectionMessage, problemCode } from "./booking-rejection-copy";
 import { RescheduleLoading } from "./booking-loading";
 import { RescheduleOption, RescheduleOptions } from "./reschedule-option";
 import type { ConfirmedBooking } from "./session-detail-screen";
-import { boliviaCivilDate, civilDateRange, hasStarted } from "@pilates/mobile-core";
+import { type MovingBooking, useSameDayAlternatives } from "./same-day-alternatives";
+import { boliviaCivilDate } from "@pilates/mobile-core";
 
 type RescheduleNavigation = {
+  getState: () => { routeNames: string[] };
   goBack: () => void;
-  navigate: (screen: "MyBookings", params: { confirmed: ConfirmedBooking }) => void;
+  navigate: (
+    screen: "Bookings",
+    params: { params: { confirmed: ConfirmedBooking }; pop: true; screen: "MyBookings" },
+  ) => void;
+  popToTop: () => void;
 };
 
-async function loadSameDayAlternatives(
-  fetcher: typeof globalThis.fetch,
-  branchIds: string[],
-  booking: UpcomingBookingDto,
-): Promise<SessionAvailabilityDto[]> {
-  const { from, until } = civilDateRange(boliviaCivilDate(new Date(booking.startsAt)));
-  const now = new Date();
-  const [lists, own] = await Promise.all([
-    Promise.all(
-      branchIds.map((branchId) =>
-        listSessionAvailability({ branchId, from, until, limit: 100 }, undefined, fetcher),
-      ),
-    ),
-    listUpcomingBookings(undefined, fetcher),
-  ]);
-  // Tester iPad 2c: every class she already holds a booking for is left out,
-  // not only the one she is moving.
-  const held = new Set([booking.sessionId]);
-  if (own.status === 200) {
-    for (const item of own.data) if (item.kind === "booking") held.add(item.sessionId);
-  }
-
-  return lists
-    .flatMap((response) => (response.status === 200 ? response.data : []))
-    .filter(
-      (session) =>
-        !held.has(session.id) && session.availableSeats > 0 && !hasStarted(session.startsAt, now),
-    )
-    .sort((left, right) => left.startsAt.localeCompare(right.startsAt));
-}
-
-export function RescheduleScreen({
-  route,
-}: {
-  route: { params: { booking: UpcomingBookingDto } };
-}) {
+export function RescheduleScreen({ route }: { route: { params: { booking: MovingBooking } } }) {
   const { booking } = route.params;
   // E7: the list names the booking's own day.
   const dayCopy = otherClassesCopy(
@@ -94,13 +64,8 @@ export function RescheduleScreen({
   // Audit CD-08 (C06): the back control names the screen she came from.
   const backLabel = useBackLabel();
   const fetcher = useClientFetcher();
-  const branches = useListBranches({ fetcher });
-  const branchIds = branches.data?.status === 200 ? branches.data.data.map((b) => b.id) : [];
-  const alternatives = useQuery({
-    enabled: branchIds.length > 0,
-    queryFn: () => loadSameDayAlternatives(fetcher, branchIds, booking),
-    queryKey: ["reschedule-alternatives", booking.bookingId, branchIds],
-  });
+  const queryClient = useQueryClient();
+  const { alternatives, branches } = useSameDayAlternatives(booking);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
@@ -109,7 +74,7 @@ export function RescheduleScreen({
 
   const confirm = async () => {
     if (selectedId === null || booking.bookingId === undefined) return;
-    const target = alternatives.data?.find((session) => session.id === selectedId);
+    const target = alternatives.data?.options.find((session) => session.id === selectedId);
     if (target === undefined) return;
     setSubmitting(true);
     setFailure(null);
@@ -127,16 +92,32 @@ export function RescheduleScreen({
       );
 
       if (response.status === 201) {
-        navigation.navigate("MyBookings", {
-          confirmed: {
-            bookingId: response.data.id,
-            classTypeName: target.classTypeName,
-            startsAt: target.startsAt,
-            endsAt: target.endsAt,
-            rescheduled: true,
-            subscriptionId: response.data.subscriptionId,
+        // Idea 14: from Reservar, the class she left must not offer its cancel again.
+        for (const queryKey of [
+          getGetSessionQueryKey(booking.sessionId),
+          getGetSessionQueryKey(target.id),
+          getListSessionAvailabilityQueryKey(),
+          getListUpcomingBookingsQueryKey(),
+          getGetCurrentClientSubscriptionQueryKey(),
+        ]) {
+          void queryClient.invalidateQueries({ queryKey });
+        }
+        navigation.navigate("Bookings", {
+          params: {
+            confirmed: {
+              bookingId: response.data.id,
+              classTypeName: target.classTypeName,
+              startsAt: target.startsAt,
+              endsAt: target.endsAt,
+              rescheduled: true,
+              subscriptionId: response.data.subscriptionId,
+            },
           },
+          pop: true,
+          screen: "MyBookings",
         });
+        // Opened from Reservar, that tab goes back to its list.
+        if (!navigation.getState().routeNames.includes("MyBookings")) navigation.popToTop();
         return;
       }
       setFailure(
@@ -158,7 +139,7 @@ export function RescheduleScreen({
     alternatives.isError ||
     (alternatives.isPending && alternatives.fetchStatus === "paused");
   const loading = !failed && (branches.isPending || alternatives.isPending);
-  const options = alternatives.data ?? [];
+  const options = alternatives.data?.options ?? [];
   const bookingDay = boliviaCivilDate(new Date(booking.startsAt));
   const currentWhen = `${bookingDay === boliviaCivilDate(new Date()) ? "Hoy" : formatListDate(bookingDay)} · ${formatStartTime(booking.startsAt)}`;
   const currentDetail = currentBookingDetail(booking);
@@ -171,7 +152,7 @@ export function RescheduleScreen({
         onBack={() => navigation.goBack()}
         title="Reprogramar clase"
       />
-      <FadeScrollView contentContainerStyle={styles.content}>
+      <FootScrollView contentContainerStyle={styles.content}>
         {/* 06T: the booking on a 300 pt column, today's other classes beside it. */}
         <TabletColumns
           left={
@@ -261,7 +242,7 @@ export function RescheduleScreen({
             </View>
           ) : null}
         </TabletColumn>
-      </FadeScrollView>
+      </FootScrollView>
     </Screen>
   );
 }

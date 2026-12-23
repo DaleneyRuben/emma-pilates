@@ -127,7 +127,7 @@ describe("FIX-042 cancelled classes stay in the Horario", () => {
     });
     expect(
       within(panel).getByText(
-        `La canceló el estudio el ${formatLongDay(dayOfNextWeek(1))} a las 10:12. Las clientas que reservaron recuperaron su clase y les llegó un aviso.`,
+        `La canceló el estudio el ${formatLongDay(dayOfNextWeek(1))} a las 10:12. Las clientas que reservaron recuperaron su clase.`,
       ),
     ).toBeInTheDocument();
     expect(

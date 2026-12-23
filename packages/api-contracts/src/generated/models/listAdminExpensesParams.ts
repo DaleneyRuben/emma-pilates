@@ -12,6 +12,10 @@ export type ListAdminExpensesParams = {
    * Only eliminated (true) or only standing (false); both when absent
    */
   voided?: boolean;
+  /**
+   * Its Expenses, a repeated one by the month it pays
+   */
+  month?: unknown;
   to?: unknown;
   from?: unknown;
   expenseCategoryId?: unknown;

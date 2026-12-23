@@ -1,3 +1,4 @@
+import { readBookingOpening } from '../studio-settings/booking-opening';
 import type { Prisma } from '../../generated/prisma/client';
 import {
   PaymentMethod,
@@ -5,10 +6,55 @@ import {
 } from '../../generated/prisma/client';
 import type { NotificationRecorder } from '../../notifications/prisma-notification-store';
 import { boliviaDate } from '../../time/bolivia-time';
+import { civilListDate } from '../../time/list-moment';
 import { netAllowanceClasses } from '../commands/net-allowance';
 import type { ActiveSubscriptionFacts } from './purchase-eligibility';
 
 type Transaction = Prisma.TransactionClient;
+
+const factsSelect = (now: Date) =>
+  ({
+    id: true,
+    startsOn: true,
+    endsOn: true,
+    remainingClassAllowance: true,
+    payment: { select: { method: true } },
+    allowanceAdjustments: {
+      where: { deletedAt: null },
+      select: { classes: true },
+    },
+    _count: {
+      select: {
+        bookings: {
+          where: { state: 'BOOKED', session: { startsAt: { gt: now } } },
+        },
+      },
+    },
+    bookings: {
+      where: { state: 'BOOKED', session: { startsAt: { gt: now } } },
+      orderBy: { session: { startsAt: 'desc' } },
+      take: 1,
+      select: { session: { select: { startsAt: true } } },
+    },
+  }) satisfies Prisma.SubscriptionSelect;
+
+const toFacts = (
+  active: Prisma.SubscriptionGetPayload<{
+    select: ReturnType<typeof factsSelect>;
+  }>,
+): ActiveSubscriptionFacts => ({
+  id: active.id,
+  startsOn: active.startsOn,
+  endsOn: active.endsOn,
+  remainingClassAllowance: active.remainingClassAllowance,
+  extraClasses: netAllowanceClasses(active.allowanceAdjustments),
+  futureBookedCount: active._count.bookings,
+  courtesy: active.payment?.method === PaymentMethod.COURTESY,
+  lastBookedOn:
+    active.bookings[0] === undefined
+      ? null
+      : boliviaDate(active.bookings[0].session.startsAt),
+});
 
 // Shared by every way a Subscription is allocated (a sale or Courtesy
 // Access): the Client's current Subscription, the one already in force, with
@@ -28,47 +74,23 @@ export const loadActiveSubscription = async (
       startsOn: { lte: today },
     },
     orderBy: [{ endsOn: 'desc' }, { id: 'desc' }],
-    select: {
-      id: true,
-      startsOn: true,
-      endsOn: true,
-      remainingClassAllowance: true,
-      payment: { select: { method: true } },
-      allowanceAdjustments: {
-        where: { deletedAt: null },
-        select: { classes: true },
-      },
-      _count: {
-        select: {
-          bookings: {
-            where: { state: 'BOOKED', session: { startsAt: { gt: now } } },
-          },
-        },
-      },
-      bookings: {
-        where: { state: 'BOOKED', session: { startsAt: { gt: now } } },
-        orderBy: { session: { startsAt: 'desc' } },
-        take: 1,
-        select: { session: { select: { startsAt: true } } },
-      },
-    },
+    select: factsSelect(now),
   });
-  return active === null
-    ? null
-    : {
-        id: active.id,
-        startsOn: active.startsOn,
-        endsOn: active.endsOn,
-        remainingClassAllowance: active.remainingClassAllowance,
-        extraClasses: netAllowanceClasses(active.allowanceAdjustments),
-        futureBookedCount: active._count.bookings,
-        courtesy: active.payment?.method === PaymentMethod.COURTESY,
-        lastBookedOn:
-          active.bookings[0] === undefined
-            ? null
-            : boliviaDate(active.bookings[0].session.startsAt),
-      };
+  return active === null ? null : toFacts(active);
 };
+
+/** The same facts of a Subscription this transaction already found. */
+export const loadSubscriptionFacts = async (
+  transaction: Transaction,
+  subscriptionId: string,
+  now: Date,
+): Promise<ActiveSubscriptionFacts> =>
+  toFacts(
+    await transaction.subscription.findUniqueOrThrow({
+      where: { id: subscriptionId },
+      select: factsSelect(now),
+    }),
+  );
 
 // A voided sale ends its Subscription but leaves the row active, with its
 // start ahead when it had not begun, and the database takes one future
@@ -93,6 +115,35 @@ export const expireSubscription = (
     data: { state: SubscriptionState.EXPIRED, expiredAt: now },
   });
 
+// Owner, 2026-12-23: with nothing in force and a Plan bought for a later day,
+// «ya puedes reservar» is false; the line gives the day it starts instead.
+const confirmedMessage = async (
+  transaction: Transaction,
+  input: { clientId: string; subscriptionId: string; now: Date },
+): Promise<string> => {
+  const today = boliviaDate(input.now);
+  const { startsOn } = await transaction.subscription.findUniqueOrThrow({
+    where: { id: input.subscriptionId },
+    select: { startsOn: true },
+  });
+  const inForce =
+    startsOn <= today ||
+    (await transaction.subscription.count({
+      where: {
+        clientId: input.clientId,
+        state: SubscriptionState.ACTIVE,
+        endedByVoid: false,
+        startsOn: { lte: today },
+        endsOn: { gte: today },
+      },
+    })) > 0;
+  // BG-2 (board C19): one short line.
+  if (!inForce) return `Tu plan empieza el ${civilListDate(startsOn)}.`;
+  return (await readBookingOpening(transaction, input.now)).open
+    ? '¡Ya puedes reservar clases!'
+    : 'Te avisaremos cuando puedas reservar.';
+};
+
 export const notifyPaymentConfirmed = async (
   recordNotification: NotificationRecorder,
   transaction: Transaction,
@@ -114,8 +165,7 @@ export const notifyPaymentConfirmed = async (
     type: 'payment_confirmed',
     businessEventKey: `payment-confirmed:${input.paymentId}`,
     title: 'Pago confirmado',
-    // BG-2 (board C19): one short line.
-    message: '¡Ya puedes reservar clases!',
+    message: await confirmedMessage(transaction, input),
     destination: { type: 'subscription', id: input.subscriptionId },
     occurredAt: input.now,
   });

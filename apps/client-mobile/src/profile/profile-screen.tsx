@@ -16,6 +16,7 @@ import {
   openPublicPage,
   OutlinedButton,
   PlanRingCard,
+  planToStart,
   ProfileFooter,
   QueryFailure,
   Screen,
@@ -36,7 +37,8 @@ import { StyleSheet, View } from "react-native";
 import { useClientFetcher } from "../client-fetcher";
 import { approvedFreeze, isFrozen } from "../booking/frozen-day";
 import { formatCivilDate } from "../home/home-format";
-import { planClasses } from "../home/plan-classes";
+import { planCount } from "../home/plan-classes";
+import { planToStartLabel, startsOnLine } from "../home/plan-to-start-card";
 import { heldPlanLabel, pausedPlanLabel } from "../subscription/pause-copy";
 import { ProfileIdentity } from "./profile-identity";
 import { ProfileLoading } from "./profile-loading";
@@ -124,15 +126,20 @@ export function ProfileScreen({ route }: { route: { params?: ProfileParams } }) 
   // Follow-up 347, rule 46: a running pause takes the place of «Por vencer», as on Mi plan.
   const paused = status === "expiring_soon" && isFrozen(today, approvedFreeze(view, today));
   const voidedOn = status === "expired" ? (view?.voidedOn ?? undefined) : undefined;
+  // Board I1-perfil: a paid Plan whose first day is still ahead.
+  const ahead = planToStart(view);
+  const planEyebrow = ahead === null ? "Plan actual" : "Próximo plan";
   const planState = held
     ? heldPlanLabel
-    : paused
-      ? pausedPlanLabel
-      : voidedOn !== undefined
-        ? "Anulada"
-        : status === "expiring_soon" || status === "expired"
-          ? planPill[status]
-          : undefined;
+    : ahead !== null
+      ? planToStartLabel
+      : paused
+        ? pausedPlanLabel
+        : voidedOn !== undefined
+          ? "Anulada"
+          : status === "expiring_soon" || status === "expired"
+            ? planPill[status]
+            : undefined;
 
   // Follow-up 293 (C18s): two quiet lines straight on the page, the version
   // and the links; «Cerrar mi cuenta» still opens C24.
@@ -184,16 +191,18 @@ export function ProfileScreen({ route }: { route: { params?: ProfileParams } }) 
                 </ProfileRowCard>
               ) : (
                 <PlanRingCard
-                  accessibilityLabel={`Plan actual, ${ringPlan.planName}${planState === undefined ? "" : `, ${planState}`}`}
-                  eyebrow="Plan actual"
-                  left={planClasses(ringPlan).left}
+                  accessibilityLabel={`${planEyebrow}, ${ringPlan.planName}${planState === undefined ? "" : `, ${planState}`}`}
+                  eyebrow={planEyebrow}
+                  left={planCount(ringPlan, status).left}
                   lines={[
-                    voidedOn === undefined
-                      ? `${status === "expired" ? "Venció el" : "Vence el"} ${formatCivilDate(ringPlan.endsOn)}`
-                      : `Compra anulada el ${formatCivilDate(voidedOn)}`,
+                    ahead !== null
+                      ? startsOnLine(ahead.startsOn)
+                      : voidedOn === undefined
+                        ? `${status === "expired" ? "Venció el" : "Vence el"} ${formatCivilDate(ringPlan.endsOn)}`
+                        : `Compra anulada el ${formatCivilDate(voidedOn)}`,
                   ]}
                   name={ringPlan.planName}
-                  of={ringPlan.originalClassAllowance + (ringPlan.extraClasses ?? 0)}
+                  of={planCount(ringPlan, status).of}
                   onPress={() => navigation.navigate("Subscription")}
                   state={planState}
                   stateTone={held || voidedOn !== undefined ? "soft" : "outline"}

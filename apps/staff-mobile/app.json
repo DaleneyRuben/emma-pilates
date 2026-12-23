@@ -94,6 +94,7 @@
       [
         "expo-notifications",
         {
+          "icon": "./assets/notification-icon.png",
           "defaultChannel": "updates"
         }
       ],

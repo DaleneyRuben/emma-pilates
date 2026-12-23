@@ -81,6 +81,7 @@ type BranchCatalogHandler = () => Promise<BranchDirectoryEntry[]>;
 type ClassTypeCatalogHandler = () => Promise<ClassTypeSummary[]>;
 type SessionDetailHandler = (
   sessionId: string,
+  clientId: string | null,
 ) => Promise<SessionDetail | null>;
 
 const invalidRequest = (detail: string): BadRequestException =>
@@ -104,6 +105,9 @@ const toPlanDto = (plan: PlanSummary): PlanDto => ({
   ...(plan.launchPlacesLeft === undefined
     ? {}
     : { launchPlacesLeft: plan.launchPlacesLeft }),
+  ...(plan.discountStartsBy === undefined
+    ? {}
+    : { discountStartsBy: plan.discountStartsBy }),
 });
 
 @Controller({ path: 'clients/current', version: '1' })
@@ -177,6 +181,9 @@ export class ClientProfileController {
 
     return {
       status: view.status,
+      ...(view.startsLater === undefined
+        ? {}
+        : { startsLater: view.startsLater }),
       nextSubscription:
         view.nextSubscription == null
           ? null
@@ -208,7 +215,13 @@ export class ClientProfileController {
         : { inactiveInvite: view.inactiveInvite }),
       // Follow-up 331: the hold, or the void that ended her Plan.
       ...(view.pause === undefined ? {} : { pause: view.pause }),
+      ...(view.classesRanOut === undefined
+        ? {}
+        : { classesRanOut: view.classesRanOut }),
       ...(view.voidedOn === undefined ? {} : { voidedOn: view.voidedOn }),
+      ...(view.previousPlan === undefined
+        ? {}
+        : { previousPlan: view.previousPlan }),
       subscription:
         view.subscription === null
           ? null
@@ -358,7 +371,10 @@ export class SessionDetailController {
       this.principalResolver,
       authorization,
     );
-    const detail = await this.findSessionDetail(parsedSessionId);
+    const detail = await this.findSessionDetail(
+      parsedSessionId,
+      principal.identity.kind === 'client' ? principal.identity.clientId : null,
+    );
 
     if (detail === null) {
       throw new NotFoundException({
