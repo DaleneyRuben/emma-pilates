@@ -316,7 +316,7 @@ export class PrismaBookingCommands {
     command: { bookingId: string; targetSessionId: string },
     principal: AuthenticatedPrincipal,
   ): Promise<{ id: string }> {
-    return retrySerializable(() =>
+    return raceForPlace(() =>
       this.prisma.$transaction(
         async (transaction) => {
           await lockSessionsOfMove(transaction, command);
