@@ -2,6 +2,8 @@ import { findHeldSubscription } from './held-subscription';
 import type { Prisma } from '../../generated/prisma/client';
 import { WaitlistClosureReason } from '../../generated/prisma/client';
 import type { NotificationRecorder } from '../../notifications/prisma-notification-store';
+import { waitlistPlaceNotice } from '../sessions/class-notices';
+import { readCancellationWindowMinutes } from '../studio-settings/prisma-studio-settings';
 import { promoteWaitlist } from './promote-waitlist';
 import {
   findApprovedFreeze,
@@ -109,20 +111,26 @@ export const promoteWaitlistInTransaction = (
           where: { id: bookingId },
           select: {
             client: { select: { account: { select: { id: true } } } },
-            session: { select: { classType: { select: { name: true } } } },
+            session: {
+              select: { startsAt: true, classType: { select: { name: true } } },
+            },
           },
         });
         if (promoted.client.account !== null) {
-          await recordNotification(transaction, {
-            accountId: promoted.client.account.id,
-            category: 'booking_schedule',
-            type: 'waitlist_promoted',
-            businessEventKey: `waitlist-promoted:${entryId}`,
-            title: 'Lugar liberado',
-            message: `¡Tienes un lugar! Te promovimos de la lista de espera para tu clase de ${promoted.session.classType.name}.`,
-            destination: { type: 'booking', id: bookingId },
-            occurredAt: closedAt,
-          });
+          await recordNotification(
+            transaction,
+            waitlistPlaceNotice({
+              accountId: promoted.client.account.id,
+              waitlistEntryId: entryId,
+              bookingId,
+              classTypeName: promoted.session.classType.name,
+              startsAt: promoted.session.startsAt,
+              now: now(),
+              occurredAt: closedAt,
+              cancellationWindowMinutes:
+                await readCancellationWindowMinutes(transaction),
+            }),
+          );
         }
       },
       now,

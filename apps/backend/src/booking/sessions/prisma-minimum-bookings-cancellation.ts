@@ -7,18 +7,9 @@ import {
   type Prisma,
 } from '../../generated/prisma/client';
 import type { NotificationRecorder } from '../../notifications/prisma-notification-store';
-import {
-  addCivilDays,
-  boliviaDate,
-  boliviaInstant,
-} from '../../time/bolivia-time';
 import { restoreBookedClass } from '../commands/restore-class';
-import {
-  minimumNotMetClientNotice,
-  minimumNotMetTrainerNotice,
-  waitlistSessionCancelledNotice,
-  type AlternativeSession,
-} from './session-start-checks';
+import { classCancelledNotice, holderOf, holderSelect } from './class-notices';
+import { minimumNotMetTrainerNotice } from './session-start-checks';
 
 type CheckedSession = {
   id: string;
@@ -30,6 +21,7 @@ type CheckedSession = {
     id: string;
     clientId: string;
     subscriptionId: string;
+    subscription: { guestPasses: unknown[] };
     client: { account: { id: string } | null };
   }[];
   waitlistEntries: { client: { account: { id: string } | null } }[];
@@ -49,6 +41,7 @@ export const checkedSessionSelect = {
       id: true,
       clientId: true,
       subscriptionId: true,
+      subscription: { select: holderSelect },
       client: { select: { account: { select: { id: true } } } },
     },
   },
@@ -57,41 +50,6 @@ export const checkedSessionSelect = {
     select: { client: { select: { account: { select: { id: true } } } } },
   },
 } as const satisfies Prisma.SessionSelect;
-
-// Later Sessions that day at the same Branch that still have places, each
-// with the Clients already booked on it, in start order.
-const sameDaySessionsWithPlaces = async (
-  transaction: Prisma.TransactionClient,
-  session: CheckedSession,
-  now: Date,
-) => {
-  const day = boliviaDate(session.startsAt);
-  const candidates = await transaction.session.findMany({
-    where: {
-      id: { not: session.id },
-      branchId: session.branchId,
-      state: SessionState.SCHEDULED,
-      startsAt: {
-        gt: now,
-        gte: boliviaInstant(day, 0),
-        lt: boliviaInstant(addCivilDays(day, 1), 0),
-      },
-    },
-    orderBy: [{ startsAt: 'asc' }, { id: 'asc' }],
-    select: {
-      startsAt: true,
-      capacity: true,
-      classType: { select: { name: true } },
-      bookings: {
-        where: { state: BookingState.BOOKED },
-        select: { clientId: true },
-      },
-    },
-  });
-  return candidates.filter(
-    (candidate) => candidate.bookings.length < candidate.capacity,
-  );
-};
 
 // ADR-0007: below the Minimum Bookings the Session is cancelled as the system
 // with the cause minimum_not_met. Every live Booking is cancelled and its
@@ -117,10 +75,6 @@ export const cancelBelowMinimum = async (
     },
   });
 
-  const others =
-    session.bookings.length === 0
-      ? []
-      : await sameDaySessionsWithPlaces(transaction, session, now);
   for (const booking of session.bookings) {
     await transaction.booking.update({
       where: { id: booking.id },
@@ -137,23 +91,16 @@ export const cancelBelowMinimum = async (
       now,
     });
     if (booking.client.account === null) continue;
-    const alternatives: AlternativeSession[] = others
-      .filter((other) =>
-        other.bookings.every(({ clientId }) => clientId !== booking.clientId),
-      )
-      .map((other) => ({
-        classTypeName: other.classType.name,
-        startsAt: other.startsAt,
-      }));
     await recordNotification(
       transaction,
-      minimumNotMetClientNotice({
+      classCancelledNotice({
         accountId: booking.client.account.id,
         sessionId: session.id,
         classTypeName: session.classType.name,
         startsAt: session.startsAt,
         occurredAt: now,
-        alternatives,
+        holder: holderOf(booking.subscription),
+        belowMinimum: true,
       }),
     );
   }
@@ -169,11 +116,14 @@ export const cancelBelowMinimum = async (
     if (entry.client.account === null) continue;
     await recordNotification(
       transaction,
-      waitlistSessionCancelledNotice({
+      classCancelledNotice({
         accountId: entry.client.account.id,
         sessionId: session.id,
         classTypeName: session.classType.name,
+        startsAt: session.startsAt,
         occurredAt: now,
+        holder: 'waitlist',
+        belowMinimum: true,
       }),
     );
   }
