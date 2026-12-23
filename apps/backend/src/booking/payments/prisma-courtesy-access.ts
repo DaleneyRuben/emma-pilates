@@ -160,7 +160,7 @@ export const createPrismaCourtesyAccess = (
       today,
       startsOn: command.startsOn ?? today,
       endsOn: command.endsOn,
-      running: active !== null,
+      running: current !== null,
     });
     const eligibility = evaluateCourtesyGrant({
       today,

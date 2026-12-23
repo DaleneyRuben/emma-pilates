@@ -3,6 +3,7 @@ import { createCatalogRepository } from '../../src/booking/catalog/prisma-catalo
 import { createPrismaAdministratorClients } from '../../src/booking/clients/prisma-administrator-clients';
 import { createFirst90DaysJob } from '../../src/booking/first-90-days/prisma-first-90-days';
 import { createFounderMembershipJob } from '../../src/booking/payments/founder-membership-job';
+import { openGuestPass } from '../../src/booking/payments/open-guest-pass';
 import { createPrismaCourtesyAccess } from '../../src/booking/payments/prisma-courtesy-access';
 import { readRenewalStartsOn } from '../../src/booking/payments/prisma-start-date-allocation';
 import { createPrismaVoidPayment } from '../../src/booking/payments/prisma-void-payment';
@@ -234,6 +235,32 @@ describe('buying again after a voided plan', () => {
       'future_subscription_exists',
     );
     await expect(give('2026-09-30')).resolves.toBe('resolved');
+  });
+
+  it('lets a courtesy replace a guest pass before a first plan', async () => {
+    const host = await world.newClient('Anfitriona');
+    const buyer = await newBuyer('Invitada');
+    await world.prisma.$transaction((transaction) =>
+      openGuestPass(transaction, {
+        hostClientId: host.clientId,
+        friendClientId: buyer.client.clientId,
+        authorAccountId: world.administrator.accountId,
+        now: at('2026-09-18'),
+      }),
+    );
+    await buyer.cash('2026-10-01', after(1));
+    await createPrismaCourtesyAccess(world.prisma, {
+      now: () => after(2),
+    }).grant(
+      { clientId: buyer.client.clientId, endsOn: day('2026-09-30') },
+      world.administrator,
+      randomUUID(),
+    );
+    await expect(buyer.live()).resolves.toEqual([
+      expect.stringMatching('2026-09-18 → 2026-09-20'),
+      '2026-10-01 → 2026-10-30, 8, ACTIVE',
+      '2026-09-21 → 2026-09-30, 16, ACTIVE',
+    ]);
   });
 
   it('still refuses another next plan while a real one is queued', async () => {
