@@ -103,11 +103,10 @@ export function ReceiptRow({
           {thumbnail}
         </Pressable>
       )}
-      {/* Shrinks a little rather than cut on a narrow phone or a large text size. */}
+      {/* On a narrow phone or a large text size the title takes a second line:
+          Android shrinks a text set to fit even when it has room (1.7.0). */}
       <View style={styles.body}>
-        <Text adjustsFontSizeToFit minimumFontScale={0.8} numberOfLines={1} variant="compacto-600">
-          Comprobante listo
-        </Text>
+        <Text variant="compacto-600">Comprobante listo</Text>
         {note === undefined ? null : <Text variant="compacto">{note}</Text>}
       </View>
       <View style={styles.readyActions} testID="receipt-ready-actions">
