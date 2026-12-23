@@ -4,10 +4,22 @@
  * Emma Pilates API
  * OpenAPI spec version: 1.0.0
  */
+import type { MonthCostLineDto } from "./monthCostLineDto";
 
 export interface MonthCostsDto {
   /** Expenses not voided and Salary Payments, BOB centavos */
   registeredCentavos: number;
   /** Repeated expenses, salaries, Trainers and consultations not paid yet, BOB centavos */
   expectedCentavos: number;
+  /** BOB centavos */
+  registeredExpensesCentavos?: number;
+  /** BOB centavos */
+  registeredSalariesCentavos?: number;
+  /** The tax on the income up to the break-even, BOB centavos */
+  taxCentavos?: number;
+  lines?: MonthCostLineDto[];
+  /** About how many classes the Trainers are still to be paid */
+  unpaidClasses?: number;
+  /** Consultations the Nutritionist is still to be paid */
+  unpaidConsultations?: number;
 }

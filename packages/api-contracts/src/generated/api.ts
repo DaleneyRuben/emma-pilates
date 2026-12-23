@@ -157,6 +157,7 @@ import type {
   ExpenseCategoryInputDto,
   ExpenseChangeDto,
   ExpenseInputDto,
+  ExpenseMonthSummaryDto,
   ExpenseReportDto,
   ExpenseVoidDto,
   ExportAdminClientsParams,
@@ -173,6 +174,7 @@ import type {
   GetCurrentClientPhotoParams,
   GetCurrentStaffEarningsParams,
   GetCurrentStaffSalaryPaymentReceiptParams,
+  GetExpenseMonthParams,
   GetExpenseReportParams,
   GetIncomeReportParams,
   GetMonthKpisParams,
@@ -224,6 +226,7 @@ import type {
   ListNotificationsParams,
   ListNutritionistAgendaParams,
   ListPayStatementsParams,
+  ListPendingExpensesParams,
   ListRecommendationsParams,
   ListSessionAvailabilityParams,
   ListSessionSchedulesParams,
@@ -263,6 +266,7 @@ import type {
   PendingClientRegistrationDto,
   PendingEmailChangeStateDto,
   PendingEmailCorrectionDto,
+  PendingExpensesDto,
   PendingPaymentDto,
   PendingRegistrationContinuationDto,
   PendingRegistrationStatusDto,
@@ -292,6 +296,7 @@ import type {
   RegularizePaymentDto,
   RejectDayOffDto,
   RejectPaymentDto,
+  RepeatedExpenseEndDto,
   ReportPayoutQrProblemDto,
   ReportSaleMistakeDto,
   RequestDayOffDto,
@@ -44464,6 +44469,553 @@ export const useVoidExpense = <TError = unknown, TContext = unknown>(
   TContext
 > => {
   return useMutation(getVoidExpenseMutationOptions(options), queryClient);
+};
+
+export type getExpenseMonthResponse200 = {
+  data: ExpenseMonthSummaryDto;
+  status: 200;
+};
+
+export type getExpenseMonthResponseSuccess = getExpenseMonthResponse200 & {
+  headers: Headers;
+};
+export type getExpenseMonthResponse = getExpenseMonthResponseSuccess;
+
+export const getGetExpenseMonthUrl = (params: GetExpenseMonthParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/v1/administrator/recurring-expenses/month?${stringifiedParams}`
+    : `/api/v1/administrator/recurring-expenses/month`;
+};
+
+export const getExpenseMonth = async (
+  params: GetExpenseMonthParams,
+  options?: RequestInit,
+  fetchFn?: typeof globalThis.fetch,
+): Promise<getExpenseMonthResponse> => {
+  const res = await (fetchFn ?? fetch)(getGetExpenseMonthUrl(params), {
+    ...options,
+    method: "GET",
+  });
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: getExpenseMonthResponse["data"] = body ? JSON.parse(body) : {};
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as getExpenseMonthResponse;
+};
+
+export const getGetExpenseMonthQueryKey = (params?: GetExpenseMonthParams) => {
+  return [
+    `/api/v1/administrator/recurring-expenses/month`,
+    ...(params ? [params] : []),
+  ] as const;
+};
+
+export const getGetExpenseMonthQueryOptions = <
+  TData = Awaited<ReturnType<typeof getExpenseMonth>>,
+  TError = unknown,
+>(
+  params: GetExpenseMonthParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getExpenseMonth>>,
+        TError,
+        TData
+      >
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+) => {
+  const {
+    query: queryOptions,
+    fetch: fetchOptions,
+    fetcher: fetcherFn,
+  } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetExpenseMonthQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getExpenseMonth>>> = ({
+    signal,
+  }) => getExpenseMonth(params, { signal, ...fetchOptions }, fetcherFn);
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getExpenseMonth>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GetExpenseMonthQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getExpenseMonth>>
+>;
+export type GetExpenseMonthQueryError = unknown;
+
+export function useGetExpenseMonth<
+  TData = Awaited<ReturnType<typeof getExpenseMonth>>,
+  TError = unknown,
+>(
+  params: GetExpenseMonthParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getExpenseMonth>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getExpenseMonth>>,
+          TError,
+          Awaited<ReturnType<typeof getExpenseMonth>>
+        >,
+        "initialData"
+      >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useGetExpenseMonth<
+  TData = Awaited<ReturnType<typeof getExpenseMonth>>,
+  TError = unknown,
+>(
+  params: GetExpenseMonthParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getExpenseMonth>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getExpenseMonth>>,
+          TError,
+          Awaited<ReturnType<typeof getExpenseMonth>>
+        >,
+        "initialData"
+      >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useGetExpenseMonth<
+  TData = Awaited<ReturnType<typeof getExpenseMonth>>,
+  TError = unknown,
+>(
+  params: GetExpenseMonthParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getExpenseMonth>>,
+        TError,
+        TData
+      >
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+
+export function useGetExpenseMonth<
+  TData = Awaited<ReturnType<typeof getExpenseMonth>>,
+  TError = unknown,
+>(
+  params: GetExpenseMonthParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getExpenseMonth>>,
+        TError,
+        TData
+      >
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getGetExpenseMonthQueryOptions(params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export type listPendingExpensesResponse200 = {
+  data: PendingExpensesDto;
+  status: 200;
+};
+
+export type listPendingExpensesResponseSuccess =
+  listPendingExpensesResponse200 & {
+    headers: Headers;
+  };
+export type listPendingExpensesResponse = listPendingExpensesResponseSuccess;
+
+export const getListPendingExpensesUrl = (
+  params: ListPendingExpensesParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/v1/administrator/recurring-expenses/pending?${stringifiedParams}`
+    : `/api/v1/administrator/recurring-expenses/pending`;
+};
+
+export const listPendingExpenses = async (
+  params: ListPendingExpensesParams,
+  options?: RequestInit,
+  fetchFn?: typeof globalThis.fetch,
+): Promise<listPendingExpensesResponse> => {
+  const res = await (fetchFn ?? fetch)(getListPendingExpensesUrl(params), {
+    ...options,
+    method: "GET",
+  });
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: listPendingExpensesResponse["data"] = body
+    ? JSON.parse(body)
+    : {};
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as listPendingExpensesResponse;
+};
+
+export const getListPendingExpensesQueryKey = (
+  params?: ListPendingExpensesParams,
+) => {
+  return [
+    `/api/v1/administrator/recurring-expenses/pending`,
+    ...(params ? [params] : []),
+  ] as const;
+};
+
+export const getListPendingExpensesQueryOptions = <
+  TData = Awaited<ReturnType<typeof listPendingExpenses>>,
+  TError = unknown,
+>(
+  params: ListPendingExpensesParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listPendingExpenses>>,
+        TError,
+        TData
+      >
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+) => {
+  const {
+    query: queryOptions,
+    fetch: fetchOptions,
+    fetcher: fetcherFn,
+  } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getListPendingExpensesQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listPendingExpenses>>
+  > = ({ signal }) =>
+    listPendingExpenses(params, { signal, ...fetchOptions }, fetcherFn);
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listPendingExpenses>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type ListPendingExpensesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listPendingExpenses>>
+>;
+export type ListPendingExpensesQueryError = unknown;
+
+export function useListPendingExpenses<
+  TData = Awaited<ReturnType<typeof listPendingExpenses>>,
+  TError = unknown,
+>(
+  params: ListPendingExpensesParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listPendingExpenses>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listPendingExpenses>>,
+          TError,
+          Awaited<ReturnType<typeof listPendingExpenses>>
+        >,
+        "initialData"
+      >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useListPendingExpenses<
+  TData = Awaited<ReturnType<typeof listPendingExpenses>>,
+  TError = unknown,
+>(
+  params: ListPendingExpensesParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listPendingExpenses>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listPendingExpenses>>,
+          TError,
+          Awaited<ReturnType<typeof listPendingExpenses>>
+        >,
+        "initialData"
+      >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useListPendingExpenses<
+  TData = Awaited<ReturnType<typeof listPendingExpenses>>,
+  TError = unknown,
+>(
+  params: ListPendingExpensesParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listPendingExpenses>>,
+        TError,
+        TData
+      >
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+
+export function useListPendingExpenses<
+  TData = Awaited<ReturnType<typeof listPendingExpenses>>,
+  TError = unknown,
+>(
+  params: ListPendingExpensesParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listPendingExpenses>>,
+        TError,
+        TData
+      >
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getListPendingExpensesQueryOptions(params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export type endRepeatedExpenseResponse204 = {
+  data: void;
+  status: 204;
+};
+
+export type endRepeatedExpenseResponseSuccess =
+  endRepeatedExpenseResponse204 & {
+    headers: Headers;
+  };
+export type endRepeatedExpenseResponse = endRepeatedExpenseResponseSuccess;
+
+export const getEndRepeatedExpenseUrl = (recurringExpenseId: string) => {
+  return `/api/v1/administrator/recurring-expenses/${recurringExpenseId}/end`;
+};
+
+export const endRepeatedExpense = async (
+  recurringExpenseId: string,
+  repeatedExpenseEndDto: RepeatedExpenseEndDto,
+  options?: RequestInit,
+  fetchFn?: typeof globalThis.fetch,
+): Promise<endRepeatedExpenseResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit["headers"]>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+  const res = await (fetchFn ?? fetch)(
+    getEndRepeatedExpenseUrl(recurringExpenseId),
+    {
+      ...options,
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...getHeaders(options?.headers),
+      },
+      body: JSON.stringify(repeatedExpenseEndDto),
+    },
+  );
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: endRepeatedExpenseResponse["data"] = body
+    ? JSON.parse(body)
+    : undefined;
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as endRepeatedExpenseResponse;
+};
+
+export const getEndRepeatedExpenseMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof endRepeatedExpense>>,
+    TError,
+    EndRepeatedExpenseMutationVariables,
+    TContext
+  >;
+  fetch?: RequestInit;
+  fetcher?: typeof globalThis.fetch;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof endRepeatedExpense>>,
+  TError,
+  EndRepeatedExpenseMutationVariables,
+  TContext
+> => {
+  const mutationKey = ["endRepeatedExpense"];
+  const {
+    mutation: mutationOptions,
+    fetch: fetchOptions,
+    fetcher: fetcherFn,
+  } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, fetch: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof endRepeatedExpense>>,
+    EndRepeatedExpenseMutationVariables
+  > = (props) => {
+    const { recurringExpenseId, data } = props ?? {};
+
+    return endRepeatedExpense(
+      recurringExpenseId,
+      data,
+      fetchOptions,
+      fetcherFn,
+    );
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type EndRepeatedExpenseMutationResult = NonNullable<
+  Awaited<ReturnType<typeof endRepeatedExpense>>
+>;
+export type EndRepeatedExpenseMutationBody = RepeatedExpenseEndDto;
+export type EndRepeatedExpenseMutationError = unknown;
+export type EndRepeatedExpenseMutationVariables = {
+  recurringExpenseId: string;
+  data: RepeatedExpenseEndDto;
+};
+
+export const useEndRepeatedExpense = <TError = unknown, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof endRepeatedExpense>>,
+      TError,
+      EndRepeatedExpenseMutationVariables,
+      TContext
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof endRepeatedExpense>>,
+  TError,
+  EndRepeatedExpenseMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getEndRepeatedExpenseMutationOptions(options),
+    queryClient,
+  );
 };
 
 export type getExpenseReportResponse200 = {

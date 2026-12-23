@@ -30,7 +30,7 @@ export interface MonthResultDto {
   nutritionistCostCentavos: number;
   /** The month’s Salary Payments, BOB centavos. The Coordinator’s and reception’s also show as the actual of their budget lines */
   salariesCentavos?: number;
-  /** Cash income less tax, actual costs, salaries, and the Nutritionist */
+  /** Cash income less its tax and the month’s costs, registered and expected */
   resultCentavos: number;
   /** Cash income that covers the month’s registered and expected costs and the tax on it */
   breakEvenCentavos: number;
