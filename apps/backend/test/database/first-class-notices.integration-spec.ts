@@ -37,7 +37,7 @@ describe('the notices around her first class (PostgreSQL)', () => {
     await context?.stop();
   });
 
-  const newClient = (extra: { priceCentavos?: number } = {}) =>
+  const newClient = (extra: { priceCentavos?: number; hiddenAt?: Date } = {}) =>
     createClientWithPlan(prisma, {
       name: 'Camila Rojas',
       startsOn: new Date('2026-10-05T00:00:00.000Z'),
@@ -76,7 +76,7 @@ describe('the notices around her first class (PostgreSQL)', () => {
     (
       await prisma.notification.findMany({
         where: { accountId: client.accountId },
-        orderBy: [{ occurredAt: 'asc' }, { title: 'asc' }],
+        orderBy: [{ createdAt: 'asc' }, { title: 'asc' }],
         select: { title: true },
       })
     ).map(({ title }) => title);
@@ -120,6 +120,7 @@ describe('the notices around her first class (PostgreSQL)', () => {
           state: 'CANCELLED',
           cancelledAt: at(5, 10),
           cancelledByAccountId: cancelled.accountId,
+          cancellationCause: 'CLIENT_REQUEST',
         },
       });
       for (const client of [missed, cancelled]) await book(client, at(8, 9));
@@ -156,7 +157,7 @@ describe('the notices around her first class (PostgreSQL)', () => {
           type: 'lifecycle_day_2',
           title: question,
           message: 'Elige tu próxima clase cuando quieras.',
-          occurredAt: at(9, 9),
+          createdAt: at(9, 9),
         }),
       ]);
     });
@@ -222,7 +223,10 @@ describe('the notices around her first class (PostgreSQL)', () => {
         where: { id: used.subscriptionId },
         data: { remainingClassAllowance: 0 },
       });
-      const courtesy = await newClient({ priceCentavos: 0 });
+      const courtesy = await newClient({
+        priceCentavos: 0,
+        hiddenAt: at(5, 9),
+      });
       for (const client of [used, courtesy]) {
         await mark(client, await book(client, at(8, 10)), 'ATTENDED');
       }

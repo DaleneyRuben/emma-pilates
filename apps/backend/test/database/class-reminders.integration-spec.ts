@@ -147,8 +147,9 @@ describe('class reminder worker', () => {
         category: 'REMINDER',
         type: 'class_reminder_day',
         businessEventKey: `class-reminder-day:${booking.id}`,
-        title: 'Recordatorio',
-        message: `Mañana tienes ${classType.name} a las ${boliviaClock(startsAt)}.`,
+        // It is the first class this Client ever booked.
+        title: `Mañana es tu primera clase: ${boliviaClock(startsAt)}`,
+        message: 'Trae medias antideslizantes y llega 5 a 10 minutos antes.',
         destinationType: 'booking',
         destinationId: booking.id,
       }),
