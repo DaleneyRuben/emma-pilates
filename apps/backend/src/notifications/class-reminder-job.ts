@@ -1,14 +1,20 @@
+import { readCurrentStudioSettings } from '../booking/studio-settings/prisma-studio-settings';
 import type { PrismaClient } from '../generated/prisma/client';
 import { retrySerializable } from '../database/retry-serializable';
 import { sweepEach } from '../jobs/sweep-each';
 import type { NotificationRecorder } from './prisma-notification-store';
 import {
   classReminderNotice,
+  dueClassReminder,
   type ClassReminderBooking,
-  type ClassReminderKind,
+  type ReminderTiming,
 } from './class-reminders';
 
-type DueReminder = ClassReminderBooking & { kind: ClassReminderKind };
+type Candidate = ReminderTiming & {
+  bookingId: string;
+  daySent: boolean;
+  hourSent: boolean;
+};
 
 export const createClassReminderJob = (
   prisma: PrismaClient,
@@ -17,87 +23,109 @@ export const createClassReminderJob = (
 ) => ({
   execute: async (): Promise<{ sent: number }> => {
     const instant = now();
-    // The windows of dueClassReminder, in SQL: the hour reminder covers
-    // [starts_at − 3 h, starts_at) once the minimum check is done, so a class
-    // that check cancels is never announced; the day one [starts_at − 24 h,
-    // starts_at − 3 h), for a Booking made before it. Only reminders not yet
-    // in the inbox come back, so a sweep with nothing due opens no
-    // transaction. A reminder counts as sent even once deleted, as the unique
-    // (account, business event key) index does.
-    const due = await prisma.$queryRaw<DueReminder[]>`
-      SELECT * FROM (
-        SELECT booking.id AS "bookingId",
-               account.id AS "accountId",
-               class_type.name AS "classTypeName",
-               session.starts_at AS "startsAt",
-               booking.created_at AS "createdAt",
-               NOT EXISTS (
-                 SELECT 1 FROM booking.bookings AS earlier
-                 JOIN booking.sessions AS earlier_session
-                   ON earlier_session.id = earlier.session_id
-                 LEFT JOIN booking.attendance_records AS attendance
-                   ON attendance.booking_id = earlier.id
-                 WHERE earlier.client_id = booking.client_id
-                   AND earlier.state = 'booked'
-                   AND earlier_session.starts_at < session.starts_at
-                   AND attendance.outcome IS DISTINCT FROM 'no_show'
-               ) AS "isFirstClass",
-               session.empty_booking_check_completed_at IS NOT NULL AS "minimumChecked",
-               CASE
-                 WHEN session.starts_at - interval '3 hours' <= ${instant} THEN
-                   CASE WHEN session.empty_booking_check_completed_at IS NOT NULL THEN 'hour' END
-                 WHEN booking.created_at < session.starts_at - interval '24 hours' THEN 'day'
-               END AS kind
-        FROM booking.bookings AS booking
-        JOIN booking.sessions AS session ON session.id = booking.session_id
-        JOIN booking.class_types AS class_type ON class_type.id = session.class_type_id
-        JOIN system.accounts AS account ON account.client_id = booking.client_id
-        WHERE booking.state = 'booked'
-          AND session.state = 'scheduled'
-          AND session.starts_at > ${instant}
-          AND session.starts_at - interval '24 hours' <= ${instant}
-          AND account.deleted_at IS NULL
-      ) AS reminder
-      WHERE reminder.kind IS NOT NULL
-        AND NOT EXISTS (
-          SELECT 1 FROM system.notifications AS notification
-          WHERE notification.account_id = reminder."accountId"
-            AND notification.business_event_key =
-              'class-reminder-' || reminder.kind || ':' || reminder."bookingId"
-        )
-      ORDER BY reminder."bookingId"`;
+    const settings = await readCurrentStudioSettings(prisma);
+    const dueKind = (booking: ReminderTiming) =>
+      dueClassReminder(
+        booking,
+        instant,
+        settings.minimumBookingsCheckLeadMinutes,
+      );
+    // Every reminder falls within the 24 hours before its class. One counts
+    // as sent even once deleted, as the unique (account, business event key)
+    // index does, so a sweep with nothing due opens no transaction.
+    const candidates = await prisma.$queryRaw<Candidate[]>`
+      SELECT booking.id AS "bookingId",
+             session.starts_at AS "startsAt",
+             booking.created_at AS "createdAt",
+             session.empty_booking_check_completed_at IS NOT NULL AS "minimumChecked",
+             EXISTS (
+               SELECT 1 FROM system.notifications AS notification
+               WHERE notification.account_id = account.id
+                 AND notification.business_event_key = 'class-reminder-day:' || booking.id
+             ) AS "daySent",
+             EXISTS (
+               SELECT 1 FROM system.notifications AS notification
+               WHERE notification.account_id = account.id
+                 AND notification.business_event_key = 'class-reminder-hour:' || booking.id
+             ) AS "hourSent"
+      FROM booking.bookings AS booking
+      JOIN booking.sessions AS session ON session.id = booking.session_id
+      JOIN system.accounts AS account ON account.client_id = booking.client_id
+      WHERE booking.state = 'booked'
+        AND session.state = 'scheduled'
+        AND session.starts_at > ${instant}
+        AND session.starts_at - interval '24 hours' <= ${instant}
+        AND account.deleted_at IS NULL
+      ORDER BY booking.id`;
+    const due = candidates.filter((booking) => {
+      const kind = dueKind(booking);
+      return kind === 'day'
+        ? !booking.daySent
+        : kind === 'hour' && !booking.hourSent;
+    });
     let sent = 0;
 
     await sweepEach(
       'class_reminders',
       due,
-      (row) => row.bookingId,
-      async (row) => {
+      ({ bookingId }) => bookingId,
+      async ({ bookingId }) => {
         sent += await retrySerializable(() =>
           prisma.$transaction(
             async (transaction) => {
-              // A Booking cancelled since the read hears nothing, nor one
-              // whose class moved and awaits its minimum check again.
-              const live = await transaction.$queryRaw<unknown[]>`
-                SELECT booking.id FROM booking.bookings AS booking
+              // Read again: a Booking cancelled since the sweep hears nothing,
+              // and a class moved since is announced at its new time, if due.
+              const [booking] = await transaction.$queryRaw<
+                ClassReminderBooking[]
+              >`
+                SELECT booking.id AS "bookingId",
+                       account.id AS "accountId",
+                       class_type.name AS "classTypeName",
+                       session.starts_at AS "startsAt",
+                       booking.created_at AS "createdAt",
+                       session.empty_booking_check_completed_at IS NOT NULL AS "minimumChecked",
+                       CASE WHEN EXISTS (
+                         SELECT 1 FROM booking.guest_passes AS pass
+                         WHERE pass.courtesy_subscription_id = booking.subscription_id
+                           AND pass.deleted_at IS NULL
+                       ) THEN 'guest_pass' ELSE 'plan' END AS holder,
+                       NOT EXISTS (
+                         SELECT 1 FROM booking.bookings AS earlier
+                         JOIN booking.sessions AS earlier_session
+                           ON earlier_session.id = earlier.session_id
+                         LEFT JOIN booking.attendance_records AS attendance
+                           ON attendance.booking_id = earlier.id
+                         WHERE earlier.client_id = booking.client_id
+                           AND earlier.state = 'booked'
+                           AND earlier_session.starts_at < session.starts_at
+                           AND attendance.outcome IS DISTINCT FROM 'no_show'
+                       ) AS "isFirstClass"
+                FROM booking.bookings AS booking
                 JOIN booking.sessions AS session ON session.id = booking.session_id
-                WHERE booking.id = ${row.bookingId}::uuid
+                JOIN booking.class_types AS class_type ON class_type.id = session.class_type_id
+                JOIN system.accounts AS account ON account.client_id = booking.client_id
+                WHERE booking.id = ${bookingId}::uuid
                   AND booking.state = 'booked'
                   AND session.state = 'scheduled'
-                  AND (${row.kind} = 'day'
-                    OR session.empty_booking_check_completed_at IS NOT NULL)
+                  AND account.deleted_at IS NULL
                 FOR UPDATE OF booking`;
-              if (live.length === 0) return 0;
+              const kind = booking === undefined ? null : dueKind(booking);
+              if (booking === undefined || kind === null) return 0;
               const count = await transaction.notification.count({
                 where: {
-                  accountId: row.accountId,
-                  businessEventKey: `class-reminder-${row.kind}:${row.bookingId}`,
+                  accountId: booking.accountId,
+                  businessEventKey: `class-reminder-${kind}:${bookingId}`,
                 },
               });
               if (count > 0) return 0;
               await recordNotification(
                 transaction,
-                classReminderNotice({ ...row, occurredAt: instant }),
+                classReminderNotice({
+                  ...booking,
+                  kind,
+                  cancellationWindowMinutes: settings.cancellationWindowMinutes,
+                  occurredAt: instant,
+                }),
               );
               return 1;
             },
