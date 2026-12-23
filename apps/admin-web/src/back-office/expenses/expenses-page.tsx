@@ -7,10 +7,12 @@ import type { SearchChange } from "../../catalog/catalog-search";
 import { NoBranchPage } from "../../components/page/no-branch-page";
 import { ListFilter } from "../../components/table/list-filter";
 import { MonthStepper } from "../../components/table/month-stepper";
-import { pageRangeLabel } from "../../components/table/pagination";
+import { countedRange } from "../../components/table/pagination";
 import { useKnownOption } from "../../components/table/use-known-option";
-import { Pencil } from "lucide-react";
-import { Button } from "../../components/ui/button";
+import { Banknote, Pencil } from "../../components/ui/icons";
+import { IconDisc } from "../../components/ui/icon-disc";
+import { TextLink } from "../../components/ui/text-link";
+import type { RowCard } from "../../components/table/list-row";
 import { StatusPill } from "../../components/ui/status-pill";
 import { boliviaMonth, formatMonth } from "../../lib/bolivia-time";
 import { cn } from "../../lib/cn";
@@ -41,91 +43,123 @@ const voidedLine = (expense: AdminExpenseDto) =>
     ...(expense.voidReason === null ? [] : [expense.voidReason]),
   ].join(" · ");
 
+const detailLines = (expense: AdminExpenseDto) => [
+  ...(expense.detail == null
+    ? isVoided(expense)
+      ? []
+      : ["—"]
+    : [expense.detail]),
+  ...(isVoided(expense) ? [voidedLine(expense)] : []),
+];
+
 // FIX-091 (W11 B): date, category and amount, in that order; W11 A puts
 // the detail between the category and the amount.
 const expenseColumns = (open: (row: AdminExpenseDto) => void) => [
   columns.accessor("incurredOn", {
     header: "Fecha",
-    // A phone card still leads with the category.
-    meta: { card: "detail" },
     cell: ({ getValue }) => (
-      <span className="text-texto tabular">{formatListDate(getValue())}</span>
+      <span className="tipo-compacto-500 tabular">
+        {formatListDate(getValue())}
+      </span>
     ),
   }),
   columns.accessor("expenseCategoryName", {
     header: "Categoría",
-    meta: { card: "title" },
-    cell: ({ row }) =>
+    cell: ({ row, getValue }) =>
       isVoided(row.original) ? (
-        <span className="flex flex-col gap-1">
-          <span className="flex flex-wrap items-center gap-2">
-            <span className="text-texto">
-              {row.original.expenseCategoryName}
-            </span>
-            <StatusPill tone="neutral">Eliminado</StatusPill>
-          </span>
-          <span className="tipo-secundario text-texto">
-            {voidedLine(row.original)}
-          </span>
+        <span className="flex flex-wrap items-center gap-1.5">
+          {getValue()}
+          <StatusPill tone="error">Eliminado</StatusPill>
         </span>
       ) : (
-        <RowOpener
-          label={row.original.expenseCategoryName}
-          onOpen={() => open(row.original)}
-        />
+        getValue()
       ),
   }),
-  columns.accessor("detail", {
+  columns.display({
+    id: "detail",
     header: "Detalle",
-    cell: ({ row, getValue }) => {
-      const detail = getValue();
-      return detail == null ? (
-        <span className="text-texto">—</span>
-      ) : (
-        <span
-          className={cn(isVoided(row.original) ? "text-texto" : "text-texto")}
-        >
-          {detail}
-        </span>
-      );
-    },
+    cell: ({ row }) => (
+      <span className="flex flex-col gap-px break-words">
+        {detailLines(row.original).map((line) => (
+          <span key={line}>{line}</span>
+        ))}
+      </span>
+    ),
   }),
   columns.accessor("amountCentavos", {
     header: "Monto",
     meta: { align: "right" },
     cell: ({ row, getValue }) => (
-      <span
-        className={cn(
-          "tabular",
-          isVoided(row.original) ? "text-texto line-through" : "text-texto",
-        )}
-      >
-        {formatBolivianos(getValue())}
-      </span>
+      <Amount voided={isVoided(row.original)}>{getValue()}</Amount>
     ),
   }),
   // Finding 104: the row says it opens «Editar gasto» (owner, 2026-11-18).
   columns.display({
     id: "edit",
-    header: "",
-    meta: { align: "right" },
+    header: () => <span className="sr-only">Acción</span>,
     cell: ({ row }) =>
       isVoided(row.original) ? null : (
-        <Button
-          variant="ghost"
-          size="sm"
+        <TextLink
           aria-label={`Editar el gasto de ${row.original.expenseCategoryName}`}
           onClick={(event) => {
             event.stopPropagation();
             open(row.original);
           }}
         >
-          <Pencil size={14} strokeWidth={1.8} aria-hidden="true" />
           Editar
-        </Button>
+        </TextLink>
       ),
   }),
 ];
+
+function Amount({ voided, children }: { voided: boolean; children: number }) {
+  return (
+    <span
+      className={cn(
+        "tipo-titulo-bloque whitespace-nowrap tabular",
+        voided && "line-through",
+      )}
+    >
+      {formatBolivianos(children)}
+    </span>
+  );
+}
+
+const expenseCard = (
+  expense: AdminExpenseDto,
+  open: (row: AdminExpenseDto) => void,
+): RowCard => {
+  const voided = isVoided(expense);
+  const shared = {
+    avatar: (
+      <IconDisc>
+        <Banknote size={20} aria-hidden="true" />
+      </IconDisc>
+    ),
+    lines: [
+      [formatListDate(expense.incurredOn), ...detailLines(expense)].join(" · "),
+    ],
+  };
+  return voided
+    ? {
+        ...shared,
+        title: expense.expenseCategoryName,
+        tagBelow: true,
+        status: () => <StatusPill tone="error">Eliminado</StatusPill>,
+        aside: <Amount voided>{expense.amountCentavos}</Amount>,
+      }
+    : {
+        ...shared,
+        title: (
+          <RowOpener
+            label={expense.expenseCategoryName}
+            action={`Editar el gasto de ${expense.expenseCategoryName}`}
+            onOpen={() => open(expense)}
+          />
+        ),
+        amount: formatBolivianos(expense.amountCentavos),
+      };
+};
 
 const emptyMessage = (search: ExpenseSearch, month: string) =>
   search.borrados === true
@@ -165,9 +199,10 @@ function BranchExpenses({
       canOpen={(expense) => !isVoided(expense)}
       panelActions={categoriesAction}
       filter={
-        <div className="flex flex-col gap-3">
-          <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-col gap-3 md:gap-5">
+          <div className="flex flex-wrap items-center justify-between gap-2.5">
             <MonthStepper
+              inline
               month={month}
               latest={latest}
               onChange={(next) => onSearchChange({ month: next, page: 1 })}
@@ -191,16 +226,9 @@ function BranchExpenses({
             />
           </div>
           {search.borrados === true ? (
-            // Follow-up 285: its link is small text, so the heading row is a
-            // white card, never loose on the page 100 (rule 3).
-            <div className="flex flex-wrap items-center gap-3 rounded-tarjeta bg-superficie px-5 py-3.5 shadow-tarjeta">
-              <h2 className="tipo-titulo-bloque text-texto">
-                Gastos borrados de {formatMonth(month)}
-              </h2>
-              <Button variant="link" onClick={() => showEliminated(false)}>
-                Volver a los gastos
-              </Button>
-            </div>
+            <h2 className="tipo-titulo-bloque text-texto">
+              Gastos borrados de {formatMonth(month)}
+            </h2>
           ) : null}
         </div>
       }
@@ -214,13 +242,11 @@ function BranchExpenses({
       }
       search={search}
       onPageChange={(page) => onSearchChange({ page })}
-      rangeLabel={(window) =>
-        window.totalItems === 0
-          ? pageRangeLabel(window)
-          : `${pageRangeLabel(window)} ${window.totalItems === 1 ? "gasto" : "gastos"}`
-      }
+      rangeLabel={(window) => countedRange(window, "gasto", "gastos")}
       query={query}
       columns={expenseColumns}
+      card={expenseCard}
+      template="120px 140px minmax(0,1fr) 120px 60px"
       renderForm={(expense, done) => (
         <ExpensePanelForm
           branch={branch}
@@ -240,7 +266,11 @@ function BranchExpenses({
 }
 
 const categoriesAction = [
-  { label: "Editar categorías", render: () => <ExpenseCategoriesEditor /> },
+  {
+    label: "Editar categorías",
+    icon: Pencil,
+    render: () => <ExpenseCategoriesEditor />,
+  },
 ];
 
 // AW13: the selected Branch's recorded costs, each in one Expense Category.
@@ -258,6 +288,7 @@ export function ExpensesPage({
         title="Gastos"
         pending={status === "pending"}
         loadingMessage="Cargando gastos…"
+        emptyTitle="Sin sucursal"
         emptyMessage="Todavía no hay sucursales activas. Crea una en Sucursales para registrar sus gastos."
       />
     );

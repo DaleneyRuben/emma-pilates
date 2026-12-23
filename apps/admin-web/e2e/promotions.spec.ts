@@ -6,9 +6,8 @@ import { signIn } from "./support/session";
 // above the other, reloads to see the saved order, and deletes one.
 const createDraft = async (page: Page, headline: string) => {
   await page.getByRole("button", { name: "Nueva promoción" }).click();
-  const panel = page.getByRole("dialog", { name: "Nueva promoción" });
+  const panel = page.getByRole("region", { name: "Nueva promoción" });
   await expect(panel.getByText("Entrará al final del carrusel")).toBeVisible();
-  await expect(panel.getByRole("button", { name: "Publicar" })).toBeDisabled();
   await panel.getByLabel("Título").fill(headline);
   await panel
     .getByLabel("Descripción")
@@ -92,7 +91,7 @@ test("lists, drafts, reorders by dragging, and deletes Promotions", async ({
   await page
     .getByRole("button", { name: "Horario de fin de año", exact: true })
     .click();
-  const panel = page.getByRole("dialog", { name: "Editar promoción" });
+  const panel = page.getByRole("region", { name: "Editar promoción" });
   await expect(panel.getByText("Posición 2 en el carrusel")).toBeVisible();
   await panel.getByRole("button", { name: "Eliminar promoción" }).click();
   await page

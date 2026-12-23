@@ -2,7 +2,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
-import { ChoiceChips } from "../components/form/choice-chips";
+import { SegmentedChoice } from "../components/form/segmented-choice";
 import { CivilDateInput } from "../components/form/civil-date-input";
 import { CivilTimeInput } from "../components/form/civil-time-input";
 import {
@@ -13,11 +13,11 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-  fieldMessageClass,
 } from "../components/form/form";
 import { FormErrorSummary } from "../components/form/form-error-summary";
 import { SidePanelBody, SidePanelFooter } from "../components/panel/side-panel";
 import { Button } from "../components/ui/button";
+import { InlineError } from "../components/ui/inline-error";
 import { Input } from "../components/ui/input";
 import { Select } from "../components/ui/select";
 import {
@@ -161,7 +161,7 @@ export function SessionCreateForm({
             control={form.control}
             name="frequency"
             render={({ field }) => (
-              <ChoiceChips
+              <SegmentedChoice
                 legend="Frecuencia"
                 name={field.name}
                 value={field.value}
@@ -227,7 +227,7 @@ export function SessionCreateForm({
             )}
           />
           {frequency === "once" ? (
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-2.5">
               <FormField
                 control={form.control}
                 name="date"
@@ -301,11 +301,7 @@ export function SessionCreateForm({
               render={({ field }) => <EffectiveUntilItem {...field} />}
             />
           ) : null}
-          {failure === null ? null : (
-            <p role="alert" className={fieldMessageClass}>
-              {failure}
-            </p>
-          )}
+          {failure === null ? null : <InlineError>{failure}</InlineError>}
         </SidePanelBody>
         <SidePanelFooter>
           <Button type="submit" size="lg" busy={change.isPending}>

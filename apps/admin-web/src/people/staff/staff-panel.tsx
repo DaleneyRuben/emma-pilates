@@ -21,8 +21,7 @@ import { PhoneFormField } from "../../components/form/phone-field";
 import { Button } from "../../components/ui/button";
 import { InlineError } from "../../components/ui/inline-error";
 import { Input } from "../../components/ui/input";
-import { WaitNotice } from "../../auth/request-limit-notice";
-import { useCountdown } from "../../auth/use-countdown";
+import { formatWait, useCountdown } from "../../auth/use-countdown";
 import { currentSessionQueryOptions } from "../../session/session-queries";
 import { holdsEveryBranch } from "../people-search";
 import { adminRoleOf } from "../../session/admin-role";
@@ -103,13 +102,6 @@ function StaffCreateForm({ onDone }: { onDone: (notice?: string) => void }) {
       <form onSubmit={submit} noValidate className="flex flex-1 flex-col">
         <SidePanelBody>
           <FormErrorSummary />
-          {accountWait > 0 ? (
-            <WaitNotice
-              message={accountEmailLimitMessage}
-              seconds={accountWait}
-              waitLabel="Podrás intentarlo en"
-            />
-          ) : null}
           {contactFields.map(([name, label, type, autoComplete]) => (
             <FormField
               key={name}
@@ -137,11 +129,18 @@ function StaffCreateForm({ onDone }: { onDone: (notice?: string) => void }) {
             <PayPeriodField control={form.control} />
           ) : null}
           {failure === null ? null : <InlineError>{failure}</InlineError>}
+          {accountWait > 0 ? (
+            <>
+              <InlineError>{accountEmailLimitMessage}</InlineError>
+              <p className="tipo-compacto-500 text-texto tabular">
+                {`Podrás intentarlo en ${formatWait(accountWait)}.`}
+              </p>
+            </>
+          ) : null}
         </SidePanelBody>
         <SidePanelFooter>
           <Button
             type="submit"
-            size="lg"
             disabled={accountWait > 0}
             busy={change.isPending}
           >
@@ -177,6 +176,7 @@ export function StaffPanelForm({
     return (
       <StaffReadOnly
         member={member}
+        icon="lock"
         note="Solo administración invita y cambia roles."
       />
     );
@@ -186,6 +186,7 @@ export function StaffPanelForm({
     return (
       <StaffReadOnly
         member={member}
+        icon="info"
         note="Es tu cuenta: no puedes cambiar tu rol ni desactivarla desde aquí."
       />
     );
@@ -194,6 +195,7 @@ export function StaffPanelForm({
     return (
       <StaffReadOnly
         member={member}
+        icon="lock"
         note="Esta cuenta está desactivada: ya no puede entrar."
       />
     );

@@ -6,87 +6,69 @@ import { everyBranchesQueryOptions } from "../../catalog/branches/branch-queries
 import { CatalogPage, RowOpener } from "../../catalog/catalog-page";
 import type { SearchChange } from "../../catalog/catalog-search";
 import { StaffPhoto } from "../../components/staff-photo";
-import { ListFilter } from "../../components/table/list-filter";
-import { pageRangeLabel } from "../../components/table/pagination";
+import type { RowCard } from "../../components/table/list-row";
+import { countedRange, countFormat } from "../../components/table/pagination";
+import {
+  FilterChips,
+  type FilterChipOption,
+} from "../../components/ui/filter-chips";
 import { StatusPill } from "../../components/ui/status-pill";
 import { namesById } from "../../lib/named";
-import { staffRoles, type StaffRole, type StaffSearch } from "../people-search";
+import { type StaffRole, type StaffSearch } from "../people-search";
 import { branchNames, statusPills } from "./staff-format";
 import { useAdminRole } from "../../session/admin-role";
 import { StaffPanelForm } from "./staff-panel";
-import { staffTableQueryOptions } from "./staff-queries";
+import {
+  activeStaffCountQueryOptions,
+  staffTableQueryOptions,
+} from "./staff-queries";
 import { phoneWithFlag } from "../../lib/phone-number";
 
-const roleOptions: { value: StaffSearch["role"]; label: string }[] = [
-  { value: "all", label: "Todos" },
-  // FIX-081: a filter covers everyone, so it reads in the default feminine.
-  ...staffRoles.map((role) => ({ value: role, label: staffRoleLabel(role) })),
+// FIX-081: a filter covers everyone, so it reads in the default feminine.
+const roleOptions: FilterChipOption<StaffRole>[] = [
+  { value: undefined, label: "Todos los roles" },
+  { value: "trainer", label: "Instructoras" },
+  { value: "assistant", label: "Asistentes" },
+  { value: "nutritionist", label: "Nutricionistas" },
+  { value: "coordinator", label: "Coordinadoras" },
+  { value: "administrator", label: "Administradoras" },
 ];
 
 const columns = createColumnHelper<StaffMemberDto>();
 
-const staffColumns =
-  (names: ReadonlyMap<string, string>) =>
-  (open: (row: StaffMemberDto) => void) => [
-    columns.accessor("name", {
-      header: "Nombre",
-      // Follow-up 242: her 40 px photo, or her initials, before the name.
-      cell: ({ row }) => (
-        <span className="flex items-center gap-3">
-          <StaffPhoto
-            name={row.original.name}
-            photo={row.original.photo}
-            size={40}
-          />
-          <RowOpener
-            label={row.original.name}
-            onOpen={() => open(row.original)}
-          />
-        </span>
-      ),
-    }),
-    columns.accessor("role", {
-      header: "Rol",
-      // A category, not a state: never a status pill (AW23, follow-up 52).
-      cell: ({ getValue, row }) => (
-        <span className="inline-flex rounded-full bg-superficie-hundida px-2.5 py-0.5 tipo-secundario text-texto inset-ring inset-ring-borde">
-          {staffRoleLabel(getValue() as StaffRole, row.original.gender)}
-        </span>
-      ),
-    }),
-    columns.accessor("email", {
-      header: "Contacto",
-      meta: { card: "hidden" },
-      cell: ({ row }) => (
-        <span className="flex flex-col tipo-secundario text-texto">
-          <span>{row.original.email}</span>
-          {row.original.pendingEmail === null ? null : (
-            <span className="text-texto">
-              {`Por confirmar: ${row.original.pendingEmail.email}`}
-            </span>
-          )}
-          {row.original.phone === null ? null : (
-            <span className="text-texto tabular">
-              {phoneWithFlag(row.original.phone)}
-            </span>
-          )}
-        </span>
-      ),
-    }),
-    columns.accessor("branchIds", {
-      header: "Sucursales",
-      cell: ({ row }) => (
-        <span className="text-texto">{branchNames(row.original, names)}</span>
-      ),
-    }),
-    columns.accessor("status", {
-      header: "Estado",
-      cell: ({ getValue }) => {
-        const pill = statusPills[getValue()];
-        return <StatusPill tone={pill.tone}>{pill.label}</StatusPill>;
-      },
-    }),
-  ];
+/** Follow-up 345: the team is always rows, drawn by `staffCard`. */
+const staffColumns = [columns.accessor("name", { header: "Nombre" })];
+
+const contactLine = (member: StaffMemberDto): string =>
+  member.pendingEmail === null
+    ? `${member.email} · ${member.phone === null ? "Sin teléfono" : phoneWithFlag(member.phone)}`
+    : `Por confirmar: ${member.pendingEmail.email}`;
+
+const staffCard = (
+  member: StaffMemberDto,
+  names: ReadonlyMap<string, string>,
+  open: (member: StaffMemberDto) => void,
+): RowCard => {
+  const pill = statusPills[member.status];
+  return {
+    avatar: <StaffPhoto name={member.name} photo={member.photo} size={40} />,
+    title: <RowOpener label={member.name} onOpen={() => open(member)} />,
+    lines: [
+      `${staffRoleLabel(member.role as StaffRole, member.gender)} · ${branchNames(member, names)}`,
+      contactLine(member),
+    ],
+    status: (selected) => (
+      <StatusPill tone={pill.tone} plain={selected}>
+        {pill.label}
+      </StatusPill>
+    ),
+  };
+};
+
+const activeLine = (count: number | undefined): string =>
+  count === undefined
+    ? "Todo el estudio"
+    : `Todo el estudio · ${countFormat.format(count)} ${count === 1 ? "miembro activo" : "miembros activos"}`;
 
 // AW23: the studio's Staff Members; the Role decides which app a person
 // opens and the Branches where they work.
@@ -100,12 +82,13 @@ export function StaffPage({
   const query = useQuery(staffTableQueryOptions(search));
   const branches = useQuery(everyBranchesQueryOptions());
   const names = useMemo(() => namesById(branches.data ?? []), [branches.data]);
+  const active = useQuery(activeStaffCountQueryOptions());
   const administrator = useAdminRole() === "administrator";
 
   return (
     <CatalogPage
       title="Personal"
-      subtitle="El rol define qué app abre cada persona; las sucursales, dónde puede trabajar."
+      subtitle={activeLine(active.data)}
       createLabel={administrator ? "Nuevo miembro" : undefined}
       loadingMessage="Cargando al personal…"
       what="al personal"
@@ -116,25 +99,21 @@ export function StaffPage({
         edit: administrator ? "Editar miembro" : (member) => member.name,
       }}
       filter={
-        <ListFilter
+        <FilterChips
           label="Rol"
-          value={search.role}
+          value={search.role === "all" ? undefined : search.role}
           options={roleOptions}
-          onChange={(role) => onSearchChange({ role, page: 1 })}
+          onChange={(role) => onSearchChange({ role: role ?? "all", page: 1 })}
         />
       }
       search={search}
       onPageChange={(page) => onSearchChange({ page })}
-      rangeLabel={(window) =>
-        window.totalItems === 0
-          ? pageRangeLabel(window)
-          : `${pageRangeLabel(window)} ${window.totalItems === 1 ? "miembro" : "miembros"}`
-      }
+      rangeLabel={(window) => countedRange(window, "miembro", "miembros")}
       query={query}
-      columns={staffColumns(names)}
-      avatar={(member) => (
-        <StaffPhoto name={member.name} photo={member.photo} size={40} />
-      )}
+      columns={() => staffColumns}
+      rows
+      beside
+      card={(member, open) => staffCard(member, names, open)}
       renderForm={(member, done) => (
         <StaffPanelForm member={member} onDone={done} />
       )}

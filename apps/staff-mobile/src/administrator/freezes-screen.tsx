@@ -28,7 +28,7 @@ type FreezesNavigation = {
 };
 
 /**
- * CON Congelamientos, opened from Pagos (owner, 2026-11-02): the requests
+ * CON Pausas, opened from Pagos (owner, 2026-11-02): the requests
  * still to decide, then the decided ones (walkthrough finding 52). The title
  * sits in the bar as on its Accesos siblings, Facturas and Cancelar una clase.
  */
@@ -37,7 +37,7 @@ export function FreezesScreen() {
   const fetcher = useStaffFetcher();
   const requested = useListRequestedFreezes({ fetcher, query: { refetchOnMount: "always" } });
   const decided = useListDecidedFreezes({ fetcher, query: { refetchOnMount: "always" } });
-  const header = <BackBar onBack={() => navigation.goBack()} title="Congelamientos" />;
+  const header = <BackBar onBack={() => navigation.goBack()} title="Pausas" />;
   // Audit E1 (decision 7, D07T): on a tablet the chosen request stands beside the list.
   const tablet = useIsTablet();
   const toDecide = requested.data?.status === 200 ? requested.data.data : [];
@@ -51,7 +51,7 @@ export function FreezesScreen() {
     return (
       <Screen style={styles.screen}>
         {header}
-        <LoadingState label="Cargando congelamientos" />
+        <LoadingState label="Cargando pausas" />
       </Screen>
     );
   }
@@ -60,7 +60,7 @@ export function FreezesScreen() {
       <Screen style={styles.screen}>
         {header}
         <QueryFailure
-          label="No pudimos cargar los congelamientos."
+          label="No pudimos cargar las pausas."
           onRetry={() => void requested.refetch()}
         />
       </Screen>
@@ -85,7 +85,7 @@ export function FreezesScreen() {
         <RowCard label={`Por revisar · ${freezes.length}`}>
           {freezes.map((freeze) => (
             <FreezeRow
-              accessibilityLabel={`Revisar congelamiento de ${freeze.clientName}`}
+              accessibilityLabel={`Revisar la pausa de ${freeze.clientName}`}
               freeze={freeze}
               key={freeze.id}
               note={freeze.reason}
@@ -99,7 +99,7 @@ export function FreezesScreen() {
         <RowCard label="Decididas">
           {decidedFreezes.map((freeze) => (
             <FreezeRow
-              accessibilityLabel={`Ver congelamiento de ${freeze.clientName}`}
+              accessibilityLabel={`Ver la pausa de ${freeze.clientName}`}
               freeze={freeze}
               key={freeze.id}
               note={freezeDecidedDetail(freeze)}

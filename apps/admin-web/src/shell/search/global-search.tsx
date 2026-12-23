@@ -1,6 +1,6 @@
 import type { AdminClientDto } from "@pilates/api-contracts";
 import { useNavigate } from "@tanstack/react-router";
-import { CircleAlert, Search, X } from "lucide-react";
+import { CircleAlert, Search, X } from "../../components/ui/icons";
 import { useEffect, useId, useRef, useState } from "react";
 import { LoadingRows } from "../../components/page/loading-area";
 import { cn } from "../../lib/cn";
@@ -83,15 +83,10 @@ export function GlobalSearch({
         "flex items-center gap-2.5 bg-superficie",
         boxed
           ? "h-12 rounded-control px-3 inset-ring-2 inset-ring-primario"
-          : "h-11 rounded-full pr-2 pl-4 inset-ring inset-ring-borde-fuerte focus-within:shadow-foco",
+          : "h-11 rounded-full border border-borde-fuerte pr-2 pl-4 focus-within:shadow-foco",
       )}
     >
-      <Search
-        size={18}
-        strokeWidth={1.7}
-        aria-hidden="true"
-        className="shrink-0"
-      />
+      <Search size={18} aria-hidden="true" className="shrink-0" />
       <input
         ref={input}
         data-slot="search"
@@ -145,10 +140,10 @@ export function GlobalSearch({
           }}
           className="-mr-3 inline-flex size-11 items-center justify-center rounded-full focus-visible:shadow-foco"
         >
-          <X size={18} strokeWidth={1.7} aria-hidden="true" />
+          <X size={18} aria-hidden="true" />
         </button>
       ) : screen ? null : (
-        <kbd className="rounded-[8px] px-2 py-[3px] tipo-pastilla inset-ring inset-ring-borde">
+        <kbd className="inline-flex rounded-[8px] border border-borde px-2 py-[3px] tipo-pastilla">
           Ctrl K
         </kbd>
       )}
@@ -164,7 +159,6 @@ export function GlobalSearch({
         >
           <CircleAlert
             size={18}
-            strokeWidth={1.7}
             aria-hidden="true"
             className="mt-px shrink-0"
           />

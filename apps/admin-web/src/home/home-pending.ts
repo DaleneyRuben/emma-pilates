@@ -1,5 +1,4 @@
 import type { AdminPath } from "../app/navigation";
-import { countFormat } from "../components/table/pagination";
 import { boliviaParts } from "../lib/bolivia-time";
 
 export type PendingCounts = {
@@ -21,105 +20,66 @@ export type PendingRow = {
   to: AdminPath;
 };
 
-const counted = (count: number, one: string, many: string) =>
-  `${countFormat.format(count)} ${count === 1 ? one : many}`;
-
 /**
- * P01's «Por resolver»: each waiting thing, what it is, and the tab that
- * settles it. Nothing waiting, no row. FIX-084 (Inicio A): the pay to approve
- * leads, as the most urgent.
+ * P01's «Por resolver»: each waiting thing, how many, and the tab that
+ * settles it, in the boards' order. Nothing waiting, no tile.
  */
 export function pendingRows(
   counts: PendingCounts,
   context: { branchName: string | undefined; monthLabel: string },
 ): PendingRow[] {
-  const rows: (PendingRow | null)[] = [
-    counts.statements === 0
-      ? null
-      : {
-          kind: "statements",
-          count: counts.statements,
-          title: counted(
-            counts.statements,
-            "sueldo por aprobar",
-            "sueldos por aprobar",
-          ),
-          note: context.monthLabel,
-          to: "/dinero/sueldos",
-        },
-    counts.payments === 0
-      ? null
-      : {
-          kind: "payments",
-          count: counts.payments,
-          title: counted(
-            counts.payments,
-            "pago por revisar",
-            "pagos por revisar",
-          ),
-          note: "Por QR, desde la app",
-          to: "/dinero/pagos",
-        },
-    counts.freezes === 0
-      ? null
-      : {
-          kind: "freezes",
-          count: counts.freezes,
-          title: counted(
-            counts.freezes,
-            "congelamiento por decidir",
-            "congelamientos por decidir",
-          ),
-          note:
-            counts.freezes === 1
-              ? "Pedido desde la app"
-              : "Pedidos desde la app",
-          to: "/clientas/congelamientos",
-        },
-    counts.contactAlerts === 0
-      ? null
-      : {
-          kind: "contactAlerts",
-          count: counts.contactAlerts,
-          title: counted(
-            counts.contactAlerts,
-            "clienta para contactar",
-            "clientas para contactar",
-          ),
-          note: "Primeros 90 días sin reservar",
-          to: "/clientas/para-contactar",
-        },
-    counts.feedback === 0
-      ? null
-      : {
-          kind: "feedback",
-          count: counts.feedback,
-          title: counted(
-            counts.feedback,
-            "comentario nuevo",
-            "comentarios nuevos",
-          ),
-          note: "Desde las apps",
-          to: "/comentarios",
-        },
-    counts.lowStock === 0
-      ? null
-      : {
-          kind: "lowStock",
-          count: counts.lowStock,
-          title: counted(
-            counts.lowStock,
-            "insumo con stock bajo",
-            "insumos con stock bajo",
-          ),
-          note:
-            context.branchName === undefined
-              ? "La sucursal elegida"
-              : `Sucursal ${context.branchName}`,
-          to: "/estudio/insumos",
-        },
-  ];
-  return rows.filter((row): row is PendingRow => row !== null);
+  const row = (
+    kind: PendingKind,
+    [one, many]: readonly [string, string],
+    note: string,
+    to: AdminPath,
+  ): PendingRow => ({
+    kind,
+    count: counts[kind],
+    title: counts[kind] === 1 ? one : many,
+    note,
+    to,
+  });
+  return [
+    row(
+      "payments",
+      ["Pago por revisar", "Pagos por revisar"],
+      "Por QR, desde la app",
+      "/dinero/pagos",
+    ),
+    row(
+      "freezes",
+      ["Pausa por decidir", "Pausas por decidir"],
+      counts.freezes === 1 ? "Pedida desde la app" : "Pedidas desde la app",
+      "/clientas/congelamientos",
+    ),
+    row(
+      "contactAlerts",
+      ["Clienta para contactar", "Clientas para contactar"],
+      "Primeros 90 días sin reservar",
+      "/clientas/para-contactar",
+    ),
+    row(
+      "statements",
+      ["Sueldo por aprobar", "Sueldos por aprobar"],
+      context.monthLabel,
+      "/dinero/sueldos",
+    ),
+    row(
+      "feedback",
+      ["Comentario nuevo", "Comentarios nuevos"],
+      "Desde las apps",
+      "/comentarios",
+    ),
+    row(
+      "lowStock",
+      ["Insumo con stock bajo", "Insumos con stock bajo"],
+      context.branchName === undefined
+        ? "La sucursal elegida"
+        : `Sucursal ${context.branchName}`,
+      "/estudio/insumos",
+    ),
+  ].filter(({ count }) => count > 0);
 }
 
 type DaySession = { startsAt: string; bookedCount: number; capacity: number };

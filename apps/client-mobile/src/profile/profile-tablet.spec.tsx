@@ -55,6 +55,8 @@ describe("Perfil on a tablet", () => {
     const identity = within(left).getByTestId("profile-identity");
     expect(identity).toHaveStyle({ alignItems: "center", backgroundColor: "transparent" });
     expect(within(identity).getByRole("button", { name: "Editar" })).toBeOnTheScreen();
+    // 18T: the disc stands alone, with no ring, and her initials in Oranienbaum 38.
+    expect(within(identity).getByText("SG")).toHaveStyle({ fontSize: 38 });
     expect(within(left).getByRole("button", { name: "Cerrar sesión" })).toBeOnTheScreen();
     // Audit CH-15 (18T, decision 10): «Cerrar sesión» is the Destructivo outline.
     expect(within(left).getByTestId("profile-logout")).toHaveStyle({ borderColor: "#A04640" });

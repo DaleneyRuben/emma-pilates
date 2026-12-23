@@ -151,7 +151,7 @@ describe("payout QR in Sueldos' «Aprobar pago»", () => {
     const dialog = await screen.findByRole("alertdialog");
     expect(
       await within(dialog).findByText(
-        "Le avisaste que su QR tiene un problema",
+        "Le avisaste que su QR tiene un problema.",
       ),
     ).toBeVisible();
     expect(within(dialog).queryByRole("img")).not.toBeInTheDocument();

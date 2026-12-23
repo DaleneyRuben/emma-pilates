@@ -52,7 +52,7 @@ const bookedRoster = () => {
 const openSession = async (name: RegExp, week = nextMonday) => {
   const view = renderAdmin(`/horario?week=${week}`);
   await view.user.click(await screen.findByRole("button", { name }));
-  const panel = await screen.findByRole("dialog", { name: classPanelName });
+  const panel = await screen.findByRole("region", { name: classPanelName });
   return { ...view, panel };
 };
 
@@ -146,17 +146,20 @@ describe("W1 the class panel's bookings", () => {
     ).toBeVisible();
   });
 
-  it("closes the panel from «Cerrar» below the bookings", async () => {
+  it("closes beside the week with the × and gives the focus back to its class", async () => {
     const { panel, user } = await openSession(/Reformer Pilates, 07:00/);
     await within(panel).findByRole("region", { name: "Reservaron (3)" });
+    const block = screen.getByRole("button", {
+      name: /^Reformer Pilates, 07:00/,
+    });
+    expect(block).toHaveAttribute("aria-current", "true");
 
-    const close = within(panel).getAllByRole("button", { name: "Cerrar" });
-    expect(close).toHaveLength(2);
-    await user.click(close.at(-1)!);
+    await user.click(within(panel).getByRole("button", { name: "Cerrar" }));
 
     expect(
-      screen.queryByRole("dialog", { name: classPanelName }),
+      screen.queryByRole("region", { name: classPanelName }),
     ).not.toBeInTheDocument();
+    expect(block).toHaveFocus();
   });
 
   it("offers no «Quitar» on a past class", async () => {

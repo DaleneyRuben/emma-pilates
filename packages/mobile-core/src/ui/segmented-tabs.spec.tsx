@@ -25,7 +25,7 @@ describe("SegmentedTabs", () => {
 
     expect(screen.getByTestId("tabs")).toHaveStyle({
       backgroundColor: "#FFFDFA",
-      borderRadius: 16,
+      borderRadius: 999,
       flexDirection: "row",
       gap: 4,
       padding: 4,
@@ -42,7 +42,7 @@ describe("SegmentedTabs", () => {
     expect(selected).toHaveProp("accessibilityState", { selected: true });
     expect(selected).toHaveStyle({
       backgroundColor: "#93615D",
-      borderRadius: 12,
+      borderRadius: 999,
       flex: 1,
       height: 44,
     });

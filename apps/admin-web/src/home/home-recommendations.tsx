@@ -1,7 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { LoadingNotice, QueryFailure } from "../components/page/query-failure";
+import { buttonVariants } from "../components/ui/button";
+import { IconDisc } from "../components/ui/icon-disc";
+import { Star } from "../components/ui/icons";
 import { InlineError } from "../components/ui/inline-error";
+import { NeutralNotice } from "../components/ui/neutral-notice";
 import { TextLink } from "../components/ui/text-link";
 import {
   recommendationGroups,
@@ -11,6 +15,7 @@ import {
   dismissRecommendationRequest,
   recommendationsQueryOptions,
 } from "../recommendations/recommendation-queries";
+import { HomeSection } from "./home-section";
 
 const shownGroups = 3;
 
@@ -30,7 +35,7 @@ const dismissFailureText = (error: unknown) =>
     ? `No pudimos descartar ${error.failed} de las ${error.total} recomendaciones.`
     : "No pudimos descartar la recomendación.";
 
-function GroupRow({
+function GroupCard({
   group,
   readOnly,
   pending,
@@ -42,20 +47,24 @@ function GroupRow({
   onDismiss: (group: RecommendationGroup) => void;
 }) {
   return (
-    <li className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-superficie-hundida px-4 py-4 first:border-t-0 md:px-5">
-      <div className="flex min-w-0 flex-1 basis-[260px] flex-col gap-0.5">
-        <p className="tipo-titulo-fila text-texto">{group.title}</p>
-        <p className="tipo-secundario text-texto">{group.note}</p>
+    <li className="flex flex-col gap-2.5 rounded-tarjeta border border-borde bg-superficie p-4">
+      <div className="flex items-start gap-3">
+        <IconDisc>
+          <Star size={20} aria-hidden="true" />
+        </IconDisc>
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <p className="tipo-titulo-fila">{group.title}</p>
+          <p className="tipo-secundario">{group.note}</p>
+        </div>
       </div>
-      <div className="flex items-center gap-5">
-        <TextLink asChild>
-          <Link
-            to={group.link.to}
-            search={"search" in group.link ? group.link.search : undefined}
-          >
-            {group.link.label}
-          </Link>
-        </TextLink>
+      <div className="flex flex-wrap items-center gap-2 pl-[52px]">
+        <Link
+          to={group.link.to}
+          search={"search" in group.link ? group.link.search : undefined}
+          className={buttonVariants({ variant: "outline", size: "sm" })}
+        >
+          {group.link.label}
+        </Link>
         {readOnly ? null : (
           <TextLink
             aria-label={`Descartar: ${group.title}`}
@@ -72,9 +81,8 @@ function GroupRow({
 
 /**
  * FIX-084 (Inicio A): the month's recommendations grouped by person or
- * type, without the settled ones, at most three rows; «Ver las N», the
- * list's last row, opens them all in Informes, where Recalcular lives.
- * Follow-up 285: every link sits inside the white list, never on the 100.
+ * type, without the settled ones, at most three cards; «Ver las N», beside
+ * the title, opens them all in Informes, where Recalcular lives.
  */
 export function HomeRecommendations({
   month,
@@ -105,16 +113,16 @@ export function HomeRecommendations({
   const shown = groups.slice(0, shownGroups);
 
   return (
-    <section
-      aria-labelledby="inicio-recomendaciones"
-      className="flex flex-col gap-2.5"
+    <HomeSection
+      title="Recomendaciones"
+      aside={
+        open > shown.length ? (
+          <TextLink asChild inline className="tipo-enlace">
+            <Link to="/informes">{`Ver las ${open}`}</Link>
+          </TextLink>
+        ) : undefined
+      }
     >
-      <h2
-        id="inicio-recomendaciones"
-        className="tipo-titulo-seccion text-texto"
-      >
-        Recomendaciones
-      </h2>
       {dismiss.isError ? (
         <InlineError>{dismissFailureText(dismiss.error)}</InlineError>
       ) : null}
@@ -125,18 +133,20 @@ export function HomeRecommendations({
           onRetry={() => void query.refetch()}
         />
       ) : query.data === undefined ? (
-        <LoadingNotice>Cargando las recomendaciones…</LoadingNotice>
+        <LoadingNotice rows={2}>Cargando las recomendaciones…</LoadingNotice>
       ) : shown.length === 0 ? (
-        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 rounded-tarjeta bg-superficie px-5 py-4 text-texto shadow-tarjeta">
-          <p className="tipo-cuerpo">Nada que revisar este mes.</p>
-          <TextLink asChild>
+        <div className="flex flex-col rounded-tarjeta border border-borde bg-superficie px-3 pt-2 text-texto">
+          <NeutralNotice still icon="check">
+            Nada que revisar este mes.
+          </NeutralNotice>
+          <TextLink asChild className="self-start">
             <Link to="/informes">Ir a Informes</Link>
           </TextLink>
         </div>
       ) : (
-        <ul className="flex flex-col rounded-tarjeta bg-superficie shadow-tarjeta">
+        <ul className="flex flex-col gap-3">
           {shown.map((group) => (
-            <GroupRow
+            <GroupCard
               key={group.key}
               group={group}
               readOnly={readOnly}
@@ -144,15 +154,8 @@ export function HomeRecommendations({
               onDismiss={(chosen) => dismiss.mutate(chosen)}
             />
           ))}
-          {open > shown.length ? (
-            <li className="border-t border-superficie-hundida px-4 py-4 md:px-5">
-              <TextLink asChild>
-                <Link to="/informes">{`Ver las ${open}`}</Link>
-              </TextLink>
-            </li>
-          ) : null}
         </ul>
       )}
-    </section>
+    </HomeSection>
   );
 }

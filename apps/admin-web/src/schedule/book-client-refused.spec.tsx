@@ -62,10 +62,13 @@ describe("FIX-058 a booking refused with 401 from Horario", () => {
     await view.user.click(
       await screen.findByRole("button", { name: "Reservar a una clienta" }),
     );
-    const panel = await screen.findByRole("dialog", {
+    const panel = await screen.findByRole("region", {
       name: "Reservar a una clienta",
     });
-    await view.user.type(within(panel).getByLabelText("Buscar clienta"), "Ma");
+    await view.user.type(
+      within(panel).getByRole("searchbox", { name: "Buscar clienta" }),
+      "Ma",
+    );
     await view.user.click(
       await within(panel).findByRole("button", {
         name: `Elegir a ${mariana.name}`,

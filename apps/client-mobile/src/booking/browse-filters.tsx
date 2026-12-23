@@ -77,7 +77,7 @@ export function DayStrip({
         const isBooked = !isFrozen && booked(date);
         return (
           <Pressable
-            accessibilityLabel={`${label.weekday} ${label.day}${isFrozen ? ", congelado" : ""}${isBooked ? ", tienes una reserva" : ""}`}
+            accessibilityLabel={`${label.weekday} ${label.day}${isFrozen ? ", en pausa" : ""}${isBooked ? ", tienes una reserva" : ""}`}
             accessibilityRole="button"
             accessibilityState={{ selected: isSelected }}
             key={date}
@@ -219,10 +219,10 @@ export function ClassTypeStrip({
   }
   return (
     <ScrollView
-      contentContainerStyle={styles.tabRow}
+      contentContainerStyle={[styles.tabRow, styles.tabRowToEdge]}
       horizontal
       showsHorizontalScrollIndicator={false}
-      style={styles.strip}
+      style={[styles.strip, styles.toEdge]}
       testID="browse-class-type-strip"
     >
       {chips}
@@ -286,5 +286,8 @@ const styles = StyleSheet.create({
   strip: { flexGrow: 0, flexShrink: 0 },
   // The chips' 38 pt plus their hit slop reach 44 pt; the row keeps the room.
   tabRow: { alignItems: "center", flexGrow: 1, gap: spacing.sm, paddingVertical: spacing.xxs },
+  // C03: the chips run to the screen's edges, past the column's side margin.
+  tabRowToEdge: { paddingHorizontal: spacing.lg },
+  toEdge: { marginHorizontal: -spacing.lg },
   wrapRow: { flexDirection: "row", flexGrow: 0, flexWrap: "wrap" },
 });

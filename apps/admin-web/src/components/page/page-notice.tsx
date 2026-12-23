@@ -1,4 +1,4 @@
-import { Check } from "lucide-react";
+import { Check } from "../ui/icons";
 import { avisoBreveClass } from "../ui/aviso";
 
 // What a change just did (345): a solid line over the page's lower right
@@ -7,12 +7,7 @@ import { avisoBreveClass } from "../ui/aviso";
 export function PageNotice({ children }: { children: string }) {
   return (
     <p role="status" className={avisoBreveClass}>
-      <Check
-        size={18}
-        strokeWidth={1.7}
-        aria-hidden="true"
-        className="shrink-0"
-      />
+      <Check size={18} aria-hidden="true" className="shrink-0" />
       <span className="min-w-0 flex-1">{children}</span>
     </p>
   );

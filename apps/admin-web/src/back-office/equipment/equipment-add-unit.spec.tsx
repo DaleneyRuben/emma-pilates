@@ -31,7 +31,7 @@ const openAddReformer = async () => {
   const { user } = renderAdmin("/estudio/equipos");
   const reformers = await typeDetail(user, "Reformer");
   await user.click(within(reformers).getByRole("button", { name: "Agregar" }));
-  const panel = await screen.findByRole("dialog", { name: "Agregar Reformer" });
+  const panel = await screen.findByRole("region", { name: "Agregar Reformer" });
   return { user, panel, field: within(panel).getByLabelText("Número") };
 };
 

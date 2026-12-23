@@ -2,37 +2,21 @@ import type {
   AdministratorRosterBookingDto,
   AdministratorSessionRosterDto,
 } from "@pilates/api-contracts";
-import { useId, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { ClientPhoto } from "../components/client-photo";
+import { PanelBlock } from "../components/panel/summary-rows";
+import { NeutralNotice } from "../components/ui/neutral-notice";
+import { StatusPill } from "../components/ui/status-pill";
 
 const attendance: Record<string, string> = {
   attended: "Asistió",
-  no_show: "No vino",
+  no_show: "Faltó",
 };
 
-function RosterSection({
-  title,
-  children,
-}: {
-  title: string;
-  children: React.ReactNode;
-}) {
-  const id = useId();
-  return (
-    <section aria-labelledby={id} className="flex flex-col gap-2">
-      <h3 id={id} className="tipo-titulo-fila text-texto">
-        {title}
-      </h3>
-      {children}
-    </section>
-  );
-}
-
-// FIX-091 (W1, Editar clase A): one Crema card with Rubor dividers, each
-// Client in her Palo de rosa circle.
+// FIX-091 (W1, Editar clase A): one card with rows, flat on the phone.
 const listClass =
-  "divide-y divide-borde rounded-tarjeta bg-superficie shadow-tarjeta";
-const rowClass = "flex min-h-[56px] items-center gap-3 px-4 py-2.5 text-texto";
+  "flex flex-col divide-y divide-borde border-y border-borde md:rounded-tarjeta md:border md:bg-superficie md:px-4";
+const rowClass = "flex min-h-12 items-center gap-2.5 py-2.5 text-texto";
 
 /** W1: «Primera clase», «12.ª clase», with « · Fundadora» for a founder. */
 function bookingNote(booking: AdministratorRosterBookingDto): string | null {
@@ -64,12 +48,16 @@ function BookedRow({
         photo={booking.clientPhoto}
         size={40}
       />
-      <span className="flex flex-1 flex-col">
+      <span className="flex min-w-0 flex-1 flex-col gap-px break-words">
         <span className="tipo-titulo-fila">{booking.clientName}</span>
         {note === null ? null : <span className="tipo-secundario">{note}</span>}
       </span>
       {outcome === undefined ? null : (
-        <span className="tipo-secundario">{outcome}</span>
+        <StatusPill
+          tone={booking.attendanceOutcome === "no_show" ? "error" : "neutral"}
+        >
+          {outcome}
+        </StatusPill>
       )}
       {action}
     </li>
@@ -89,9 +77,11 @@ export function SessionRoster({
 }) {
   return (
     <>
-      <RosterSection title={`Reservaron (${roster.bookings.length})`}>
+      <PanelBlock title={`Reservaron (${roster.bookings.length})`}>
         {roster.bookings.length === 0 ? (
-          <p className="tipo-cuerpo text-texto">Nadie reservó todavía.</p>
+          <NeutralNotice icon="info" still>
+            Nadie reservó todavía.
+          </NeutralNotice>
         ) : (
           <ul className={listClass}>
             {roster.bookings.map((booking) => (
@@ -103,21 +93,16 @@ export function SessionRoster({
             ))}
           </ul>
         )}
-      </RosterSection>
+      </PanelBlock>
       {roster.waitlist.length === 0 ? null : (
-        <RosterSection title={`Lista de espera (${roster.waitlist.length})`}>
+        <PanelBlock title={`Lista de espera (${roster.waitlist.length})`}>
           <ol className={listClass}>
             {roster.waitlist.map((entry) => (
               <li key={entry.waitlistEntryId} className={rowClass}>
-                <span className="w-6 tipo-cuerpo text-texto tabular">
+                <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-suave tipo-boton-chico tabular">
                   {entry.position}
                 </span>
-                <ClientPhoto
-                  name={entry.clientName}
-                  photo={entry.clientPhoto}
-                  size={40}
-                />
-                <span className="flex flex-1 flex-col">
+                <span className="flex min-w-0 flex-1 flex-col gap-px break-words">
                   <span className="tipo-titulo-fila">{entry.clientName}</span>
                   <span className="tipo-secundario text-texto">
                     Entra sola si se libera un lugar
@@ -126,7 +111,7 @@ export function SessionRoster({
               </li>
             ))}
           </ol>
-        </RosterSection>
+        </PanelBlock>
       )}
     </>
   );

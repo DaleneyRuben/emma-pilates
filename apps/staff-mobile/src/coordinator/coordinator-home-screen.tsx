@@ -85,8 +85,8 @@ export function CoordinatorHomeScreen() {
           <View style={styles.grid}>
             <HomeTile
               figure={String(freezes)}
-              icon="snowflake"
-              label="Congelamientos"
+              icon="circlePause"
+              label="Pausas"
               onPress={() => navigation.navigate("Freezes")}
               pill={tagWhen(freezes, "Por aprobar")}
               testID="coordinator-home-freezes"

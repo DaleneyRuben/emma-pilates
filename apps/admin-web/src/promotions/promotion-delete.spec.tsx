@@ -21,7 +21,7 @@ const openEdit = async (headline: string) => {
   await rendered.user.click(
     await screen.findByRole("button", { name: headline }),
   );
-  const panel = await screen.findByRole("dialog", { name: "Editar promoción" });
+  const panel = await screen.findByRole("region", { name: "Editar promoción" });
   return { ...rendered, panel };
 };
 

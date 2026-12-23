@@ -2,6 +2,9 @@ import type { AdminPlanDto } from "@pilates/api-contracts";
 import { useQuery } from "@tanstack/react-query";
 import { createColumnHelper } from "@tanstack/react-table";
 import { ListFilter } from "../../components/table/list-filter";
+import type { RowCard } from "../../components/table/list-row";
+import { RowGlyph } from "../../components/ui/icon-disc";
+import { FileText } from "../../components/ui/icons";
 import { StatusPill } from "../../components/ui/status-pill";
 import { formatBolivianos } from "../../lib/money";
 import { CatalogPage, RowOpener } from "../catalog-page";
@@ -19,6 +22,13 @@ const visibilityOptions: { value: PlanVisibility; label: string }[] = [
   { value: "visible", label: "Visibles" },
   { value: "hidden", label: "Ocultos" },
 ];
+
+const Visibility = ({ plan }: { plan: AdminPlanDto }) =>
+  plan.hiddenAt === null ? (
+    <StatusPill tone="accion">Visible</StatusPill>
+  ) : (
+    <StatusPill tone="neutral">Oculto</StatusPill>
+  );
 
 const columns = createColumnHelper<AdminPlanDto>();
 
@@ -44,7 +54,6 @@ const planColumns = (open: (row: AdminPlanDto) => void) => [
   }),
   columns.accessor("recommendedWeeklyClasses", {
     header: "Recomendado",
-    meta: { card: "hidden" },
     cell: ({ getValue }) => recommendedLabel(getValue()),
   }),
   columns.accessor("classAllowance", {
@@ -57,19 +66,45 @@ const planColumns = (open: (row: AdminPlanDto) => void) => [
     header: "Precio",
     meta: { align: "right" },
     cell: ({ getValue }) => (
-      <span className="tipo-cifra">{formatBolivianos(getValue())}</span>
+      <span className="tipo-compacto-500 tabular">
+        {formatBolivianos(getValue())}
+      </span>
     ),
   }),
   columns.accessor("hiddenAt", {
     header: "Visibilidad",
-    cell: ({ getValue }) =>
-      getValue() === null ? (
-        <StatusPill tone="exito">Visible</StatusPill>
-      ) : (
-        <StatusPill tone="neutral">Oculto</StatusPill>
-      ),
+    cell: ({ row }) => <Visibility plan={row.original} />,
   }),
 ];
+
+// 100, 130, 130, 110 and 110 px at 1440; narrower columns leave the name its
+// place at 1024.
+const planColumnWidths =
+  "minmax(0,1.6fr) clamp(64px,6.95vw,100px) clamp(98px,9.03vw,130px) clamp(116px,9.03vw,130px) clamp(72px,7.64vw,110px) clamp(80px,7.64vw,110px)";
+
+// RW-ajustes-planes-cel: only what a Plan has under its name.
+const planCard = (
+  row: AdminPlanDto,
+  open: (row: AdminPlanDto) => void,
+): RowCard => {
+  const extras = [
+    row.recommendedWeeklyClasses === null
+      ? undefined
+      : `Recomendado: ${recommendedLabel(row.recommendedWeeklyClasses)}`,
+    row.badge === null ? undefined : `Etiqueta: ${row.badge}`,
+  ].filter((extra) => extra !== undefined);
+  return {
+    avatar: <RowGlyph icon={FileText} />,
+    title: <RowOpener label={row.name} onOpen={() => open(row)} />,
+    lines: [
+      `${durationLabel(row.durationDays)} · ${allowanceLabel(row.classAllowance)}`,
+      ...(extras.length === 0 ? [] : [extras.join(" · ")]),
+    ],
+    amount: formatBolivianos(row.priceCentavos),
+    tagBeside: false,
+    status: () => <Visibility plan={row} />,
+  };
+};
 
 // AW04: the Plan catalog Clients buy from in the app.
 export function PlansPage({
@@ -90,7 +125,6 @@ export function PlansPage({
   return (
     <CatalogPage
       title="Planes"
-      subtitle="El catálogo que las clientas ven al comprar un plan en la app."
       createLabel="Nuevo plan"
       loadingMessage="Cargando planes…"
       what="los planes"
@@ -108,6 +142,9 @@ export function PlansPage({
       onPageChange={(page) => onSearchChange({ page })}
       query={query}
       columns={planColumns}
+      template={planColumnWidths}
+      columnGap={20}
+      card={planCard}
       renderForm={(plan, done) => <PlanPanelForm plan={plan} onDone={done} />}
     />
   );

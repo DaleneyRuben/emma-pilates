@@ -6,7 +6,7 @@ import App from "../../App";
 import { createClientRuntime, jsonResponse, routeFetcher } from "../test-support";
 import { dayMonth } from "./freeze-window";
 
-// Walkthrough finding 51 (DES-015, follow-up 259 A): Congelar plan picks the
+// Walkthrough finding 51 (DES-015, follow-up 259 A): Pausar plan picks the
 // dates on a month calendar, says «hasta 15 días» and the moved end, refuses
 // what the backend refuses before sending, and names a server refusal.
 // Every date is relative to today, so the spec holds on any day.
@@ -48,11 +48,11 @@ async function openFreeze(routes: Parameters<typeof routeFetcher>[0]) {
   });
   await fireEvent.press(screen.getByRole("button", { name: /^Mi plan/ }));
   await waitFor(() => {
-    expect(screen.getByRole("button", { name: /^Congelar plan/ })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: /^Pausar plan/ })).toBeOnTheScreen();
   });
-  await fireEvent.press(screen.getByRole("button", { name: /^Congelar plan/ }));
+  await fireEvent.press(screen.getByRole("button", { name: /^Pausar plan/ }));
   await waitFor(() => {
-    expect(screen.getByRole("header", { name: "Congelar plan" })).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "Pausar plan" })).toBeOnTheScreen();
   });
   return { fetcher, screen };
 }
@@ -76,7 +76,7 @@ async function pressDay(
   );
 }
 
-describe("Congelar plan", () => {
+describe("Pausar plan", () => {
   afterEach(async () => {
     await cleanup();
     clearMobileQueryCache();
@@ -100,7 +100,7 @@ describe("Congelar plan", () => {
     });
 
     expect(
-      await screen.findByText("Puedes congelar hasta 15 días, una vez por plan."),
+      await screen.findByText("Puedes pausar hasta 15 días, una vez por plan."),
     ).toBeOnTheScreen();
     expect(screen.getByText("Toca el primer día.")).toBeOnTheScreen();
     expect(screen.getByLabelText("Motivo")).not.toHaveProp("placeholder", expect.any(String));
@@ -175,7 +175,7 @@ describe("Congelar plan", () => {
 
     expect(
       screen.getByText(
-        `Puedes congelar hasta 15 días: el último día posible es el ${dayMonth(addCivilDays(start, 14))}.`,
+        `Puedes pausar hasta 15 días: el último día posible es el ${dayMonth(addCivilDays(start, 14))}.`,
       ),
     ).toBeOnTheScreen();
     // Round 2 C12i9: the reason already names the date, so the hint does not,
@@ -204,7 +204,7 @@ describe("Congelar plan", () => {
     // Follow-up 337k (owner, Option A; C12j3, 12Tj3): she can no longer
     // freeze, so the screen is one neutral line and nothing else: no rules
     // line, no Motivo, no bookings note and no «Enviar solicitud».
-    const reason = `Tu plan siguiente empieza el ${dayMonth(addCivilDays(termEndsOn, 1))}: ya no se puede congelar.`;
+    const reason = `Tu plan siguiente empieza el ${dayMonth(addCivilDays(termEndsOn, 1))}: ya no se puede pausar.`;
     const notice = await screen.findByTestId("freeze-blocked");
     const words = within(notice).getByText(reason);
     expect(StyleSheet.flatten(words.props.style)?.color).not.toBe("#A04640");
@@ -230,7 +230,7 @@ describe("Congelar plan", () => {
 
     await waitFor(() => {
       expect(screen.getByRole("alert")).toHaveTextContent(
-        "No pudimos congelar tu plan con esas fechas.",
+        "No pudimos pausar tu plan con esas fechas.",
       );
     });
     expect(screen.queryByText(/Revisa las fechas/)).toBeNull();

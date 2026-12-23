@@ -1,9 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
-import {
-  LoadingNotice,
-  QueryFailure,
-} from "../../components/page/query-failure";
+import { SummaryRow, SummaryRows } from "../../components/panel/summary-rows";
 import { Button } from "../../components/ui/button";
+import { RefreshCw } from "../../components/ui/icons";
+import { InlineError } from "../../components/ui/inline-error";
+import { TextLink } from "../../components/ui/text-link";
 import { formatMonth } from "../../lib/bolivia-time";
 import { formatBolivianos } from "../../lib/money";
 import { expenseReportQueryOptions } from "../../report/report-queries";
@@ -35,53 +35,64 @@ export function ExpenseMonthTotals({
     expenseReportQueryOptions(monthRange(month), branchId),
   );
 
-  // Rosa Emma (RW-gastos), follow-up 285: the month's total is the 600
-  // block beside the table, white on Rosa profundo.
   return (
     <section
       aria-label={`Total de ${formatMonth(month)}`}
-      className="flex flex-col gap-3 rounded-tarjeta bg-superficie px-4 py-3.5 text-texto shadow-tarjeta"
+      className="flex flex-col gap-2 rounded-tarjeta border border-borde bg-superficie p-4 text-texto"
     >
       <h2 className="tipo-etiqueta">{monthName(month)}</h2>
       {report.isPending ? (
-        <LoadingNotice>Sumando el mes…</LoadingNotice>
+        <div role="status" className="flex flex-col gap-2">
+          <span className="tipo-compacto">Sumando el mes…</span>
+          <span
+            aria-hidden="true"
+            className="h-[30px] w-3/5 animate-pulse rounded-[8px] bg-suave"
+          />
+        </div>
       ) : report.isError ? (
-        <QueryFailure
-          error={report.error}
-          what="el total del mes"
-          onRetry={() => void report.refetch()}
-        />
+        <>
+          <InlineError>No pudimos cargar el total del mes.</InlineError>
+          <Button
+            variant="neutral"
+            size="sm"
+            className="self-start"
+            onClick={() => void report.refetch()}
+          >
+            <RefreshCw size={16} aria-hidden="true" />
+            Reintentar
+          </Button>
+        </>
       ) : (
         <>
           <p className="tipo-cifra-grande whitespace-nowrap">
             {formatBolivianos(report.data.expensesCentavos)}
           </p>
           {report.data.byCategory.length === 0 ? (
-            <p className="tipo-compacto">Sin gastos este mes.</p>
+            <p className="tipo-secundario">Sin gastos este mes.</p>
           ) : (
-            <ul className="flex flex-col divide-y divide-borde rounded-control border border-borde">
+            <SummaryRows>
               {report.data.byCategory.map((line) => (
-                <li
+                <SummaryRow
                   key={line.expenseCategoryId}
-                  className="flex items-center justify-between gap-3 px-3 py-2 tipo-compacto"
+                  label={line.expenseCategoryName}
+                  figure
+                  wideLabel
                 >
-                  <span>{line.expenseCategoryName}</span>
-                  <span className="whitespace-nowrap tabular">
+                  <span className="whitespace-nowrap">
                     {formatBolivianos(line.totalCentavos)}
                   </span>
-                </li>
+                </SummaryRow>
               ))}
-            </ul>
+            </SummaryRows>
           )}
         </>
       )}
-      <Button
-        variant="link"
-        className="self-start text-texto"
+      <TextLink
+        className="-mb-2.5 self-start"
         onClick={() => onShowEliminated(!showingEliminated)}
       >
         {showingEliminated ? "Volver a los gastos" : "Ver gastos borrados"}
-      </Button>
+      </TextLink>
     </section>
   );
 }

@@ -1,7 +1,8 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { isForbidden } from "../components/page/is-forbidden";
-import { LoadingNotice, QueryFailure } from "../components/page/query-failure";
+import { LoadingCards } from "../components/page/loading-tiles";
+import { QueryFailure } from "../components/page/query-failure";
 import { Button } from "../components/ui/button";
 import { InlineError } from "../components/ui/inline-error";
 import { Input } from "../components/ui/input";
@@ -28,7 +29,7 @@ export function MonthNarrative({ month }: { month: string }) {
     );
   }
   if (query.data === undefined) {
-    return <LoadingNotice>Cargando el informe…</LoadingNotice>;
+    return <LoadingCards count={1}>Cargando el informe…</LoadingCards>;
   }
 
   const report = query.data;
@@ -37,9 +38,9 @@ export function MonthNarrative({ month }: { month: string }) {
   return (
     <section
       aria-label="Informe del mes"
-      className="flex flex-col gap-4 rounded-tarjeta bg-superficie shadow-tarjeta px-5 py-4"
+      className="flex flex-col gap-3 rounded-tarjeta border border-borde bg-superficie px-5 py-4"
     >
-      <h2 className="tipo-titulo-bloque text-texto">Informe del mes</h2>
+      <h2 className="tipo-titulo-seccion text-texto">Informe del mes</h2>
       {report.paragraphs.map((paragraph) => (
         <p key={paragraph} className="tipo-cuerpo text-texto">
           {paragraph}
@@ -48,7 +49,7 @@ export function MonthNarrative({ month }: { month: string }) {
       {report.actions.length === 0 ? null : (
         <ul aria-label="Acciones" className="flex flex-col gap-3">
           {report.actions.map((action) => (
-            <li key={action.because} className="flex flex-col gap-1">
+            <li key={action.because} className="flex flex-col gap-0.5">
               <p className="tipo-titulo-fila text-texto">{action.text}</p>
               <p className="tipo-secundario text-texto">
                 Porque: {action.because}
@@ -58,14 +59,14 @@ export function MonthNarrative({ month }: { month: string }) {
         </ul>
       )}
       <form
-        className="flex flex-col gap-3 sm:flex-row sm:items-end"
+        className="flex flex-col gap-2.5 md:flex-row md:items-end"
         onSubmit={(event) => {
           event.preventDefault();
           if (trimmed.length === 0) return;
           asked.mutate({ month, question: trimmed });
         }}
       >
-        <label className="flex min-w-0 flex-1 flex-col gap-1 tipo-compacto-500 text-texto">
+        <label className="flex min-w-0 flex-1 flex-col gap-1.5 tipo-compacto-500 text-texto">
           Pregunta sobre el mes
           <Input
             value={question}

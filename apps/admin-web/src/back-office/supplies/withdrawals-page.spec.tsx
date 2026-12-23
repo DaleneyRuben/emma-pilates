@@ -85,9 +85,10 @@ describe("AW31 Movimientos de insumos on a desktop browser", () => {
     expect(reads[0]?.get("month")).toBe(boliviaMonth());
     expect(reads[0]?.get("branchId")).toBe(centro.id);
     expect(reads[0]?.has("supplyId")).toBe(false);
-    expect(
-      screen.getByRole("link", { name: "Volver a Insumos" }),
-    ).toHaveAttribute("href", "/estudio/insumos");
+    expect(screen.getByRole("link", { name: "Stock" })).toHaveAttribute(
+      "href",
+      "/estudio/insumos",
+    );
     expect(screen.getByRole("link", { name: "Insumos" })).toHaveAttribute(
       "aria-current",
       "page",
@@ -111,9 +112,12 @@ describe("AW31 Movimientos de insumos on a desktop browser", () => {
     expect(
       screen.getByText("2 movimientos en septiembre de 2026."),
     ).toBeVisible();
-    expect(
-      screen.getByText("Detergente: 5 unid. · Papel higiénico: 2 unid."),
-    ).toBeVisible();
+    const totals = within(
+      screen.getByRole("region", { name: "Consumo del mes" }),
+    );
+    expect(totals.getByText("Detergente")).toBeVisible();
+    expect(totals.getByText("5 unid.")).toBeVisible();
+    expect(totals.getByText("2 unid.")).toBeVisible();
     expect(screen.getByText("Mostrando 1–2 de 2 movimientos")).toBeVisible();
     expect(reads[0]?.get("month")).toBe("2026-09");
   });

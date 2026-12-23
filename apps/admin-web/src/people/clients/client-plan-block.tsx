@@ -12,6 +12,7 @@ import { ClassRing } from "../../components/ui/class-ring";
 import { NeutralNotice } from "../../components/ui/neutral-notice";
 import { formatDayRange } from "../../lib/day-range";
 import { classesLeft } from "./client-columns";
+import { isPaused } from "./client-pause";
 
 // AW22's Plan block (345): a live Plan is a card with the ring of what is
 // left; an approved Freeze names its days under it and the Plan she already
@@ -47,7 +48,7 @@ export function ClientPlanBlock({
         />
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <p className="tipo-etiqueta">
-            {freeze === undefined ? "Plan actual" : "Plan actual · congelado"}
+            {isPaused(view) ? "Plan actual · en pausa" : "Plan actual"}
           </p>
           <p className="tipo-titulo-fila">{current.planName}</p>
           <p className="tipo-secundario tabular">
@@ -60,8 +61,8 @@ export function ClientPlanBlock({
         </div>
       </div>
       {freeze === undefined ? null : (
-        <NeutralNotice icon="asterisk">
-          <span className="tipo-compacto-500">Congelado</span> del{" "}
+        <NeutralNotice icon="pause">
+          <span className="tipo-compacto-500">En pausa</span> del{" "}
           {formatDayRange(freeze.startsOn, freeze.endsOn)}. Vence ahora el{" "}
           {formatListDate(current.endsOn)}.
         </NeutralNotice>

@@ -26,7 +26,7 @@ export function ReviewObserveSheet({
 }) {
   const [reason, setReason] = useState("");
   const trimmed = reason.replace(/\s+/g, " ").trim();
-  const name = firstName(clientName) || "la clienta";
+  const name = firstName(clientName) || "La clienta";
   return (
     <ConfirmationSheet
       busy={busy}
@@ -40,7 +40,7 @@ export function ReviewObserveSheet({
       tone="primary"
       visible={visible}
     >
-      <Text variant="cuerpo">{`El plan de ${name} queda en pausa.`}</Text>
+      <Text variant="cuerpo">{`${name} no podrá reservar hasta regularizar su pago.`}</Text>
       <FormField
         hint="Máximo 300 caracteres."
         label="Motivo"

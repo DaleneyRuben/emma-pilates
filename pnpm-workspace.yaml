@@ -31,6 +31,9 @@ overrides:
   # CLI, which pins 3.24.4. 3.24.7 is not on npm, so 3.25 is the first
   # patched release. The backend uses PostgreSQL and never loads it.
   mysql2: ^3.25.0
+  # GHSA-mc5p-3gj7-h877 (high, 2026-12-22): es-toolkit >=1.26.0 <1.53.1 via
+  # recharts, whose ^1.39.3 range takes the patched release.
+  es-toolkit: ^1.53.1
 
 allowBuilds:
   "@nestjs/core": true
@@ -61,3 +64,5 @@ auditConfig:
     - GHSA-qr28-fpjm-wq7f # decode-uri-component 0.2.2 via @react-navigation/core > query-string 7: the fix (0.5.1) is ESM-only and query-string 7 requires it
     - GHSA-rwwr-mcmf-whxp # plist 3.1.1 via expo > xcode > simple-plist: the fix (5.0.1) is ESM-only; build-time only, reads our own project files (2026-12-22)
     - GHSA-wp8c-jm64-5g84 # parse5 7.3.0 via jest's jsdom: the fix (8.1.1) is ESM-only and jsdom 20/26 require 7; tests only (2026-12-22)
+    - GHSA-42h4-gpjh-8xhf # domutils 3.2.2 via react-native-svg > css-select 5: the fix is 4.x only, ESM-only; only react-native-svg/css loads it and no app imports that (2026-12-22)
+    - GHSA-67qx-9g9r-35qr # domutils 3.2.2, same path and reason; it is in getFeed(), which css-select never calls (2026-12-22)

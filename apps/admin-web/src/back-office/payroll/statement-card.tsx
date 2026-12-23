@@ -4,15 +4,13 @@ import {
   type StaffMemberDto,
 } from "@pilates/api-contracts";
 import { useId, useState } from "react";
+import { ClientPhoto } from "../../components/client-photo";
 import { NeutralNotice } from "../../components/ui/neutral-notice";
 import { Button } from "../../components/ui/button";
 import { TextLink } from "../../components/ui/text-link";
 import { addDays, boliviaToday, formatDayMonth } from "../../lib/bolivia-time";
 import { formatBolivianos } from "../../lib/money";
-import {
-  ApproveStatementDialog,
-  type ApprovedNotice,
-} from "./approve-statement-dialog";
+import { ApproveStatementDialog } from "./approve-statement-dialog";
 import type { PayPeriodQuery } from "./pay-period-search";
 import { ConceptRows, StatementLines } from "./statement-concepts";
 import {
@@ -36,7 +34,7 @@ export function StatementCard({
   period: PayPeriodQuery;
   /** Her staff record, for her Role; left out while unknown. */
   member?: Pick<StaffMemberDto, "role" | "gender">;
-  onApproved: (notice: ApprovedNotice) => void;
+  onApproved: (notice: string) => void;
   today?: string;
 }) {
   const headingId = useId();
@@ -63,22 +61,21 @@ export function StatementCard({
   return (
     <article
       aria-labelledby={headingId}
-      // Rosa Emma (RW-sueldos): a Rosa profundo head with her name and the
-      // total in Lora over the white card with its lines.
-      className="flex flex-col overflow-hidden rounded-tarjeta bg-superficie shadow-tarjeta"
+      className="flex min-w-0 flex-col gap-2.5 rounded-tarjeta border border-borde bg-superficie p-4 text-texto"
     >
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 bg-destacado px-5 py-[18px] text-sobre-destacado md:px-[22px]">
-        <div className="flex min-w-0 flex-col gap-1">
-          <h2 id={headingId} className="tipo-titulo-seccion">
+      <div className="flex items-start gap-3">
+        <ClientPhoto name={statement.staffMemberName} photo={null} size={40} />
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <h2 id={headingId} className="tipo-titulo-fila">
             {statement.staffMemberName}
           </h2>
-          <p className="tipo-compacto">
+          <p className="tipo-secundario">
             {role === undefined ? periodText : `${role} · ${periodText}`}
           </p>
         </div>
-        <p className="tipo-cifra-grande whitespace-nowrap">{total}</p>
+        <p className="tipo-cifra whitespace-nowrap tabular">{total}</p>
       </div>
-      <div className="flex flex-col gap-3.5 px-5 pt-2 pb-5 md:px-[22px]">
+      <div className="flex flex-col md:gap-2.5">
         <ConceptRows
           lines={lines}
           extra={
@@ -88,47 +85,40 @@ export function StatementCard({
           }
         />
         {showLines ? <StatementLines id={linesId} lines={lines} /> : null}
-        {count === 0 && waits ? null : (
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            {count === 0 ? (
-              <span />
-            ) : (
-              <TextLink
-                aria-expanded={showLines}
-                aria-controls={showLines ? linesId : undefined}
-                onClick={() => setShowLines((open) => !open)}
-                className="rounded-control"
-              >
-                {showLines
-                  ? "Ocultar las líneas"
-                  : count === 1
-                    ? "Ver la línea"
-                    : `Ver las ${count} líneas`}
-              </TextLink>
-            )}
-            {waits || hold !== null ? null : (
-              // FIX-089: one card per member, so no solid button.
-              <Button variant="secondary" onClick={() => setConfirming(true)}>
-                {`Aprobar ${total}`}
-              </Button>
-            )}
-          </div>
-        )}
-        {waits ? (
-          // Follow-up 337i (Option A): why it waits and from when, once, in
-          // one neutral line; no grey button (BKO-007 for her bonus).
-          <NeutralNotice icon="clock">
-            {`${
-              member?.role === "coordinator"
-                ? "Su bono espera las renovaciones"
-                : `El rango llega hasta el ${formatDayMonth(addDays(statement.periodEnd, -1))}`
-            }: se aprueba desde el ${formatDayMonth(statement.approvableOn)}.`}
-          </NeutralNotice>
-        ) : null}
-        {hold === null ? null : (
-          <NeutralNotice icon="info">{hold}</NeutralNotice>
-        )}
       </div>
+      {count === 0 ? null : (
+        <TextLink
+          aria-expanded={showLines}
+          aria-controls={showLines ? linesId : undefined}
+          onClick={() => setShowLines((open) => !open)}
+          className="self-start"
+        >
+          {showLines
+            ? "Ocultar las líneas"
+            : count === 1
+              ? "Ver la línea"
+              : `Ver las ${count} líneas`}
+        </TextLink>
+      )}
+      {waits || hold !== null ? null : (
+        <Button className="w-full" onClick={() => setConfirming(true)}>
+          {`Aprobar ${total}`}
+        </Button>
+      )}
+      {waits ? (
+        // Follow-up 337i (Option A): why it waits and from when, once, in
+        // one neutral line; no grey button (BKO-007 for her bonus).
+        <NeutralNotice icon="clock">
+          {`${
+            member?.role === "coordinator"
+              ? "Su bono espera las renovaciones"
+              : `El rango llega hasta el ${formatDayMonth(addDays(statement.periodEnd, -1))}`
+          }: se aprueba desde el ${formatDayMonth(statement.approvableOn)}.`}
+        </NeutralNotice>
+      ) : null}
+      {hold === null ? null : (
+        <NeutralNotice icon="clock">{hold}</NeutralNotice>
+      )}
       <ApproveStatementDialog
         statement={statement}
         period={period}

@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { PageNotice } from "../../components/page/page-notice";
 import { ConfirmDialog } from "../../components/ui/confirm-dialog";
 import { InlineError } from "../../components/ui/inline-error";
@@ -47,11 +48,16 @@ export function useAccountDialogs(): {
             </InlineError>
           ) : null}
         </ConfirmDialog>
-        {opened === "saved" ? (
-          <PageNotice>
-            Tu contraseña se actualizó. Cerramos tus otras sesiones abiertas.
-          </PageNotice>
-        ) : null}
+        {opened === "saved"
+          ? // Out of the side menu, whose own layer the page covers.
+            createPortal(
+              <PageNotice>
+                Tu contraseña se actualizó. Cerramos tus otras sesiones
+                abiertas.
+              </PageNotice>,
+              document.body,
+            )
+          : null}
       </>
     ),
   };

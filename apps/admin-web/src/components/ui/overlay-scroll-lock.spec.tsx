@@ -62,6 +62,7 @@ describe("the overlays and the body scroll lock", () => {
         <ReceiptViewer
           receiptUrl="/api/v1/payments/p1/receipt"
           mediaType="image/png"
+          details={["Transferencia QR"]}
           clientName="Mariana Peña"
           onRetry={() => Promise.resolve()}
         />

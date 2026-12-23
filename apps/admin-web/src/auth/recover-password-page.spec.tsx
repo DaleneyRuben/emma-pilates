@@ -101,7 +101,7 @@ describe("AW30 Recuperar contraseña", () => {
 
     await request(user);
 
-    // AW30: a neutral notice above the field, never an error.
+    // AW30: a neutral notice under the field (RW-acceso-recuperar-espera), never an error.
     const notice = await screen.findByRole("status");
     expect(notice).toHaveTextContent(
       "Demasiadas solicitudes. Intenta de nuevo en un momento; si ya recibiste un enlace, sigue sirviendo.",
@@ -110,7 +110,7 @@ describe("AW30 Recuperar contraseña", () => {
     expect(
       notice.compareDocumentPosition(
         screen.getByRole("textbox", { name: "Correo electrónico" }),
-      ) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ) & Node.DOCUMENT_POSITION_PRECEDING,
     ).toBeTruthy();
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     expect(

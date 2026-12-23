@@ -1,4 +1,5 @@
-import { WaitNotice } from "../../auth/request-limit-notice";
+import { formatWait } from "../../auth/use-countdown";
+import { NeutralNotice } from "../../components/ui/neutral-notice";
 import { accountEmailLimitMessage } from "./staff-problems";
 import type { EmailLimit } from "./use-email-limit";
 
@@ -15,8 +16,13 @@ const notices = {
   },
 } as const;
 
-/** AW24 (follow-ups 54, 78): drawn at the top of the panel body. */
+/** Beside the button that asked (follow-up 345). */
 export function EmailLimitNotice({ limit }: { limit: EmailLimit }) {
   if (limit.seconds <= 0) return null;
-  return <WaitNotice {...notices[limit.lane]} seconds={limit.seconds} />;
+  const { message, waitLabel } = notices[limit.lane];
+  return (
+    <NeutralNotice icon="clock">
+      {`${message} ${waitLabel} ${formatWait(limit.seconds)}.`}
+    </NeutralNotice>
+  );
 }

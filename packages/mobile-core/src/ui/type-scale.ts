@@ -63,10 +63,11 @@ export const textVariants = {
   cifra: face(typeFaces.serif, 26, 1.2),
   destacado: face(typeFaces.semibold, 19, 1.3),
   "titulo-fila": face(typeFaces.medium, 16, 1.35),
-  boton: face(typeFaces.bold, 19, 1),
-  "boton-chico": face(typeFaces.semibold, 14, 1),
+  // 1.2, as the boards: at 1 iOS cut the accents and the dots of «sesión».
+  boton: face(typeFaces.bold, 19, 1.2),
+  "boton-chico": face(typeFaces.semibold, 14, 1.2),
   /** The large outlined button's label (open question 7). */
-  "boton-contorno": face(typeFaces.semibold, 16, 1),
+  "boton-contorno": face(typeFaces.semibold, 16, 1.2),
   cuerpo: face(typeFaces.regular, 15, 1.5),
   compacto: face(typeFaces.regular, 14, 1.45),
   /** A field's label: the one weight variant outside the table. */

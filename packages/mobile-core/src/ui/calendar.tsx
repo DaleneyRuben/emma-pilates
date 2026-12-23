@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from "react-native";
 
 import { Chevron } from "./chevron";
 import { Text } from "./text";
-import { colors, radii, spacing } from "./tokens";
+import { colors, spacing } from "./tokens";
 
 const weekdays = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"];
 const months = [
@@ -198,10 +198,9 @@ const cellHeight = 44;
 const dotSize = 40;
 
 const styles = StyleSheet.create({
+  // Bare on the card, as every calendar board draws it.
   arrow: {
     alignItems: "center",
-    backgroundColor: colors.surfaceSubtle,
-    borderRadius: radii.inset,
     height: 44,
     justifyContent: "center",
     width: 44,

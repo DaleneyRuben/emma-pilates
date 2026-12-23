@@ -99,12 +99,13 @@ const styles = StyleSheet.create({
   // E-F01: the row's label takes the room; its value keeps to 60 percent.
   label: { flex: 1 },
   pressed: { opacity: 0.7 },
-  // Audit SE-01 (E-F01 fila): gap 10, at least 48 pt; flush with the lines (344u).
+  // Audit SE-01 (E-F01 fila): gap 10; flush with the lines (344u).
   row: {
     alignItems: "center",
     flexDirection: "row",
     gap: spacing.smLg,
-    minHeight: 48,
+    // The boards add the padding to their 48 pt: 58 in all (E-F01, E-F02T).
+    minHeight: 58,
     paddingVertical: 5,
   },
   value: { flexShrink: 1, maxWidth: "60%" },

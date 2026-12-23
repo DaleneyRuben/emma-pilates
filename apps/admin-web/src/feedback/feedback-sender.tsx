@@ -7,20 +7,33 @@ import { TextLink } from "../components/ui/text-link";
  * in Clientes (searched by her email, so the list holds her); a Staff
  * Member's name is plain text.
  */
-export function FeedbackSender({ feedback }: { feedback: AdminFeedbackDto }) {
+export function FeedbackSender({
+  feedback,
+  quiet = false,
+}: {
+  feedback: AdminFeedbackDto;
+  /** In a row's line, where the link reads as the text around it. */
+  quiet?: boolean;
+}) {
   // `== null`: an API older than this field sends none.
   if (feedback.senderClientId == null) {
     return <span>{feedback.senderName}</span>;
   }
-  return (
-    <TextLink asChild inline className="rounded-control">
-      <Link
-        to="/clientas"
-        search={{ q: feedback.senderEmail, cliente: feedback.senderClientId }}
-        onClick={(event) => event.stopPropagation()}
-      >
-        {feedback.senderName}
-      </Link>
+  const link = (
+    <Link
+      to="/clientas"
+      search={{ q: feedback.senderEmail, cliente: feedback.senderClientId }}
+      onClick={(event) => event.stopPropagation()}
+      className={quiet ? "rounded-[6px] focus-visible:shadow-foco" : undefined}
+    >
+      {feedback.senderName}
+    </Link>
+  );
+  return quiet ? (
+    link
+  ) : (
+    <TextLink asChild inline>
+      {link}
     </TextLink>
   );
 }

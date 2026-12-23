@@ -6,11 +6,11 @@ import { countFormat } from "../components/table/pagination";
 // never reaches the list (delete archives it), so it has no pill here.
 export const statePills: Record<
   Exclude<AdminPromotionDtoState, "archived">,
-  { tone: "neutral" | "advertencia" | "exito" | "error"; label: string }
+  { tone: "accion" | "neutral" | "error"; label: string }
 > = {
   draft: { tone: "neutral", label: "Borrador" },
-  scheduled: { tone: "advertencia", label: "Programada" },
-  active: { tone: "exito", label: "Activa" },
+  scheduled: { tone: "neutral", label: "Programada" },
+  active: { tone: "accion", label: "Activa" },
   ended: { tone: "error", label: "Finalizada" },
 };
 

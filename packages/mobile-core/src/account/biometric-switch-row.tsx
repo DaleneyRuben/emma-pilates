@@ -106,7 +106,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     flexDirection: "row",
     gap: spacing.smLg,
-    minHeight: 48,
+    // As tall as the Perfil rows around it (C18h1).
+    minHeight: 60,
     paddingVertical: spacing.sm,
   },
   text: { flex: 1 },

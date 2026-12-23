@@ -12,7 +12,7 @@ const quarterly = fixtures.plans.find(
   (item) => item.name === 'Trimestral 36 clases',
 )!;
 
-// FIX-041: Congelamientos shows each requesting Client with her photo.
+// FIX-041: Pausas shows each requesting Client with her photo.
 describe('requested freezes for review (PostgreSQL)', () => {
   let world: PaymentWorld;
   let prisma: PrismaClient;
@@ -98,7 +98,7 @@ describe('requested freezes for review (PostgreSQL)', () => {
     return date.toISOString().slice(0, 10);
   };
 
-  // Walkthrough finding 52: Revisar congelamiento names the plan's end
+  // Walkthrough finding 52: Revisar pausa names the plan's end
   // today and the end approving produces, and once decided, who decided
   // it, when, and the end it left.
   it('names the current and the resulting plan end, then the decision', async () => {

@@ -42,7 +42,7 @@ describe("Client Session detail after a refused Booking", () => {
   });
 
   it.each([
-    ["booking_during_freeze", "Tu plan está congelado en esa fecha.", "Elegir otro día"],
+    ["booking_during_freeze", "Tu plan está en pausa ese día.", "Elegir otro día"],
     [
       "guest_pass_last_place",
       "Un pase de invitada no puede tomar el último lugar.",

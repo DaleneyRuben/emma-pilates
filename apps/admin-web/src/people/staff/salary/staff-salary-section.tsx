@@ -1,15 +1,18 @@
 import type { StaffSalariesDto } from "@pilates/api-contracts";
 import { useId, useState } from "react";
-import { ExampleHint } from "../../../components/form/example-hint";
 import { fieldMessageClass } from "../../../components/form/form";
 import { Input } from "../../../components/ui/input";
 import { Label } from "../../../components/ui/label";
 import { Select } from "../../../components/ui/select";
-import { TextLink } from "../../../components/ui/text-link";
+import { Button } from "../../../components/ui/button";
+import { IconDisc } from "../../../components/ui/icon-disc";
+import { Banknote, Pencil } from "../../../components/ui/icons";
+import { InlineError } from "../../../components/ui/inline-error";
+import { NeutralNotice } from "../../../components/ui/neutral-notice";
 import { addMonths, monthName } from "../../../lib/bolivia-time";
 import { formatBolivianos } from "../../../lib/money";
 import type { StaffRole } from "../../people-search";
-import { StaffFormSection } from "../staff-form-section";
+import { PanelBlock } from "../../../components/panel/summary-rows";
 import {
   fromMonths,
   longMonth,
@@ -49,7 +52,7 @@ const words: Record<string, Words> = {
     example: "50,00",
     missing: "Todavía no tiene pago por evaluación.",
     footnote:
-      "Su pago del mes es este monto por cada evaluación. Cuenta también cuando la clienta no vino y no avisó. Al pagar, puedes ajustar el monto.",
+      "Su pago del mes es este monto por cada evaluación. Cuenta también cuando la clienta faltó y no avisó. Al pagar, puedes ajustar el monto.",
   },
 };
 
@@ -80,7 +83,7 @@ function SalaryFields({
   const kept = keptLine(data, draft.from);
   return (
     <div className="flex flex-col gap-3">
-      <div className="grid grid-cols-1 gap-4 min-[480px]:grid-cols-2">
+      <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2">
         <div className="flex flex-col gap-1.5">
           <Label htmlFor={`${id}-amount`}>{text.field}</Label>
           <Input
@@ -88,13 +91,16 @@ function SalaryFields({
             inputMode="decimal"
             autoComplete="off"
             aria-invalid={draft.error !== null}
-            aria-describedby={`${id}-example`}
+            aria-describedby={draft.error === null ? undefined : `${id}-error`}
+            placeholder={`Ej.: ${text.example}`}
             value={draft.amount}
             onChange={(event) => draft.changeAmount(event.target.value)}
           />
-          <p id={`${id}-example`} className="tipo-secundario text-texto">
-            <ExampleHint example={text.example} />
-          </p>
+          {draft.error === null ? null : (
+            <p id={`${id}-error`} role="alert" className={fieldMessageClass}>
+              {draft.error}
+            </p>
+          )}
         </div>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor={`${id}-from`}>Desde</Label>
@@ -113,11 +119,6 @@ function SalaryFields({
       </div>
       {kept === null ? null : (
         <p className="tipo-secundario text-texto">{kept}</p>
-      )}
-      {draft.error === null ? null : (
-        <p role="alert" className={fieldMessageClass}>
-          {draft.error}
-        </p>
       )}
     </div>
   );
@@ -141,10 +142,10 @@ export function StaffSalarySection({
   if (!draft.applies || text === undefined) return null;
   const data = draft.query.data;
   return (
-    <StaffFormSection title="Sueldo">
+    <PanelBlock title="Sueldo">
       {data === undefined ? (
         draft.query.isError ? (
-          <p className={fieldMessageClass}>No pudimos leer su sueldo.</p>
+          <InlineError still>No pudimos leer su sueldo.</InlineError>
         ) : null
       ) : (
         <SalaryBody
@@ -157,7 +158,7 @@ export function StaffSalarySection({
           historyId={historyId}
         />
       )}
-    </StaffFormSection>
+    </PanelBlock>
   );
 }
 
@@ -184,18 +185,16 @@ function SalaryBody({
   return (
     <>
       {now === undefined ? (
-        <p className="tipo-cuerpo text-texto">
+        <NeutralNotice icon="info" still>
           {`${text.missing} Escríbelo para que Sueldos › Personal calcule lo que se le debe.`}
-        </p>
+        </NeutralNotice>
       ) : (
-        <div className="flex flex-col gap-0.5 rounded-tarjeta bg-superficie-hundida px-4 py-3 text-texto">
-          <span className="tipo-compacto-500">{text.title}</span>
-          <span className="flex flex-wrap items-baseline gap-x-3">
-            <span className="tipo-cifra-grande">
-              {formatBolivianos(now.amountCentavos)}
-            </span>
-            <span className="tipo-secundario">{`Desde ${shortMonth(now.effectiveFrom)}`}</span>
+        <div className="flex flex-col gap-1 rounded-tarjeta border border-borde bg-superficie p-3.5 text-texto">
+          <span className="tipo-etiqueta">{text.title}</span>
+          <span className="tipo-cifra-grande tabular">
+            {formatBolivianos(now.amountCentavos)}
           </span>
+          <span className="tipo-secundario">{`Desde ${shortMonth(now.effectiveFrom)}`}</span>
         </div>
       )}
       {coordinator ? (
@@ -207,27 +206,38 @@ function SalaryBody({
       {showFields ? (
         <SalaryFields draft={draft} data={data} text={text} />
       ) : (
-        <TextLink className="self-start rounded-control" onClick={onChange}>
-          Cambiar sueldo base
-        </TextLink>
+        <div>
+          <Button variant="neutral" size="sm" onClick={onChange}>
+            <Pencil size={16} aria-hidden="true" />
+            Cambiar sueldo base
+          </Button>
+        </div>
       )}
       {data.history.length === 0 ? null : (
-        <div className="flex flex-col gap-1.5">
-          <h4 id={historyId} className="tipo-compacto-500 text-texto">
+        <div className="flex flex-col gap-3 pt-1.5 text-texto">
+          <h4 id={historyId} className="tipo-titulo-bloque">
             Historial
           </h4>
-          <ul aria-labelledby={historyId} className="flex flex-col text-texto">
+          <ul
+            aria-labelledby={historyId}
+            className="flex flex-col divide-y divide-borde border-y border-borde md:rounded-tarjeta md:border md:bg-superficie md:px-3.5"
+          >
             {data.history.map((salary) => (
               <li
                 key={salary.effectiveFrom}
-                className="flex items-baseline justify-between gap-3 border-b border-borde py-2 last:border-b-0"
+                className="flex items-center gap-2.5 py-2"
               >
-                <span className="tipo-titulo-fila">
-                  {perEvaluation
-                    ? `${formatBolivianos(salary.amountCentavos)} por evaluación`
-                    : formatBolivianos(salary.amountCentavos)}
+                <IconDisc>
+                  <Banknote size={18} aria-hidden="true" />
+                </IconDisc>
+                <span className="flex flex-col">
+                  <span className="tipo-titulo-fila">
+                    {perEvaluation
+                      ? `${formatBolivianos(salary.amountCentavos)} por evaluación`
+                      : formatBolivianos(salary.amountCentavos)}
+                  </span>
+                  <span className="tipo-secundario">{salarySpan(salary)}</span>
                 </span>
-                <span className="tipo-secundario">{salarySpan(salary)}</span>
               </li>
             ))}
           </ul>

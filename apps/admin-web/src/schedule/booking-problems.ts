@@ -15,8 +15,7 @@ const problems: Record<string, (name: string) => string> = {
   active_waitlist_entry_exists: (name) =>
     `${name} ya está en la lista de espera de esta clase.`,
   booking_window_exceeded: () => "Esta clase todavía no abre para reservas.",
-  booking_during_freeze: (name) =>
-    `${name} tiene su plan congelado en esa fecha.`,
+  booking_during_freeze: (name) => `${name} tiene su plan en pausa ese día.`,
   booking_before_start_date: (name) =>
     `El plan de ${name} empieza después de esta clase.`,
   session_not_found: () =>

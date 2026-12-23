@@ -1,9 +1,11 @@
 import type { ReactNode } from "react";
 import { cn } from "../../lib/cn";
+import { IconDisc } from "./icon-disc";
+import type { Icon } from "./icons";
 
 const tones = {
-  destacado: "bg-destacado text-sobre-destacado",
-  tarjeta: "bg-superficie text-texto shadow-tarjeta",
+  destacado: "border border-destacado bg-destacado text-sobre-destacado",
+  tarjeta: "border border-borde bg-superficie text-texto",
 } as const;
 
 /**
@@ -17,11 +19,20 @@ export function StatTile({
   figure,
   line,
   tone = "tarjeta",
+  bigLabel = false,
+  size = "auto",
+  icon: Glyph,
   children,
 }: {
   label: string;
   figure: string;
   tone?: keyof typeof tones;
+  /** The larger capitals, over a figure of the month (Sueldos). */
+  bigLabel?: boolean;
+  /** The large figure on the phone too, or Crimson on the laptop too. */
+  size?: "auto" | "large" | "small";
+  /** A glyph in a soft disc before the label, on the laptop. */
+  icon?: Icon;
   line?: ReactNode;
   children?: ReactNode;
 }) {
@@ -33,12 +44,33 @@ export function StatTile({
         tones[tone],
       )}
     >
-      <h2 className="tipo-etiqueta-cifra">{label}</h2>
-      <p className="tipo-cifra whitespace-nowrap max-md:mt-auto md:tipo-cifra-grande">
+      <h2
+        className={cn(
+          bigLabel ? "tipo-etiqueta" : "tipo-etiqueta-cifra",
+          Glyph !== undefined && "flex items-center gap-2",
+        )}
+      >
+        {Glyph === undefined ? null : (
+          <IconDisc className="size-9 max-md:hidden">
+            <Glyph size={18} aria-hidden="true" />
+          </IconDisc>
+        )}
+        {label}
+      </h2>
+      <p
+        className={cn(
+          "whitespace-nowrap",
+          size === "large"
+            ? "tipo-cifra-grande"
+            : size === "small"
+              ? "tipo-cifra"
+              : "tipo-cifra max-md:mt-auto md:tipo-cifra-grande",
+        )}
+      >
         {figure}
       </p>
       {line === undefined ? null : (
-        <div className="flex flex-col gap-1 tipo-compacto">{line}</div>
+        <div className="flex flex-col gap-1 tipo-secundario">{line}</div>
       )}
       {children}
     </section>

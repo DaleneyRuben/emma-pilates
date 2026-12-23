@@ -7,6 +7,7 @@ import { ClientAvatar } from "./client-avatar";
 describe("ClientAvatar initials", () => {
   it.each([
     [96, 38, "Oranienbaum_400Regular"],
+    [84, 38, "Oranienbaum_400Regular"],
     [68, 26, "CrimsonPro_600SemiBold"],
   ])("draws a %i pt disc's initials in the serif", async (size, fontSize, fontFamily) => {
     const screen = await render(<ClientAvatar name="Gilian Tejada" photoUri={null} size={size} />);

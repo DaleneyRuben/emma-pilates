@@ -1,4 +1,4 @@
-import { Plus, X } from "lucide-react";
+import { Plus, Trash2 } from "../components/ui/icons";
 import { useFieldArray, useFormContext, useWatch } from "react-hook-form";
 import {
   FormControl,
@@ -9,7 +9,6 @@ import {
 } from "../components/form/form";
 import { CivilTimeInput } from "../components/form/civil-time-input";
 import { Button } from "../components/ui/button";
-import { Label } from "../components/ui/label";
 import { Select } from "../components/ui/select";
 import { MinutesInput } from "./duration-field";
 import { WeekdayOptions } from "./session-options";
@@ -26,95 +25,100 @@ export function WeeklyRowsField() {
   const rows = useWatch({ control, name: "rows" });
 
   return (
-    <div className="flex flex-col gap-2">
-      <Label asChild>
-        <span>Días y horas</span>
-      </Label>
-      {fields.map((item, index) => (
-        <FormField
-          key={item.id}
-          control={control}
-          name={`rows.${index}.time`}
-          render={({ field: time, fieldState }) => (
-            <FormItem>
-              <div className="grid grid-cols-[minmax(0,1fr)_104px_88px_30px] items-center gap-2">
-                <FormField
-                  control={control}
-                  name={`rows.${index}.weekday`}
-                  render={({ field: day, fieldState: dayState }) => (
-                    <FormItem>
-                      <FormControl>
-                        <Select
-                          {...day}
-                          aria-label={`Día, fila ${index + 1}`}
-                          aria-invalid={
-                            dayState.error !== undefined ||
-                            fieldState.error !== undefined
-                          }
-                        >
-                          <WeekdayOptions />
-                        </Select>
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormControl>
-                  <CivilTimeInput
-                    aria-label={`Hora, fila ${index + 1}`}
-                    {...time}
+    <div className="mt-1.5 flex flex-col gap-3 text-texto md:gap-3.5">
+      <h3 className="tipo-titulo-bloque">Días y horas</h3>
+      <div className="flex flex-col divide-y divide-borde rounded-tarjeta border border-borde bg-superficie">
+        {fields.map((item, index) => (
+          <FormField
+            key={item.id}
+            control={control}
+            name={`rows.${index}.time`}
+            render={({ field: time, fieldState }) => (
+              <FormItem className="px-2.5 py-2">
+                <div className="grid grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)_44px] items-start gap-2 max-md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)_44px]">
+                  <FormField
+                    control={control}
+                    name={`rows.${index}.weekday`}
+                    render={({ field: day, fieldState: dayState }) => (
+                      <FormItem>
+                        <FormControl>
+                          <Select
+                            className="max-md:pr-8 max-md:pl-2.5"
+                            {...day}
+                            aria-label={`Día, fila ${index + 1}`}
+                            aria-invalid={
+                              dayState.error !== undefined ||
+                              fieldState.error !== undefined
+                            }
+                          >
+                            <WeekdayOptions />
+                          </Select>
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
                   />
-                </FormControl>
-                <FormField
-                  control={control}
-                  name={`rows.${index}.durationMinutes`}
-                  render={({ field: minutes }) => (
-                    <FormItem>
-                      <FormControl>
-                        <MinutesInput
-                          compact
-                          aria-label={`Duración, fila ${index + 1}, en minutos`}
-                          {...minutes}
-                        />
-                      </FormControl>
-                    </FormItem>
+                  <FormControl>
+                    <CivilTimeInput
+                      bare
+                      className="max-md:px-2.5"
+                      aria-label={`Hora, fila ${index + 1}`}
+                      {...time}
+                    />
+                  </FormControl>
+                  <FormField
+                    control={control}
+                    name={`rows.${index}.durationMinutes`}
+                    render={({ field: minutes }) => (
+                      <FormItem>
+                        <FormControl>
+                          <MinutesInput
+                            className="max-md:px-2.5"
+                            aria-label={`Duración, fila ${index + 1}, en minutos`}
+                            {...minutes}
+                          />
+                        </FormControl>
+                      </FormItem>
+                    )}
+                  />
+                  {fields.length > 1 ? (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      className="h-[52px] w-11 p-0 text-peligro"
+                      aria-label={`Quitar ${rowLabel(rows[index] ?? { weekday: "", time: "", durationMinutes: "" }, index + 1)}`}
+                      onClick={() => remove(index)}
+                    >
+                      <Trash2 aria-hidden="true" />
+                    </Button>
+                  ) : (
+                    <span />
                   )}
-                />
-                {fields.length > 1 ? (
-                  <Button
-                    type="button"
-                    variant="neutral"
-                    className="size-[30px] p-0"
-                    aria-label={`Quitar ${rowLabel(rows[index] ?? { weekday: "", time: "", durationMinutes: "" }, index + 1)}`}
-                    onClick={() => remove(index)}
-                  >
-                    <X size={13} strokeWidth={1.9} aria-hidden="true" />
-                  </Button>
-                ) : (
-                  <span />
-                )}
-              </div>
-              <FormMessage />
-              {formState.errors.rows?.[index]?.durationMinutes ? (
-                <p className={fieldMessageClass}>
-                  {formState.errors.rows[index].durationMinutes.message}
-                </p>
-              ) : null}
-            </FormItem>
-          )}
-        />
-      ))}
-      {fields.length < maxRows ? (
-        <Button
-          type="button"
-          variant="link"
-          className="self-start"
-          onClick={() => append(nextRow(rows.at(-1)))}
-        >
-          <Plus size={14} strokeWidth={2} aria-hidden="true" />
-          Agregar día
-        </Button>
-      ) : null}
+                </div>
+                <FormMessage />
+                {formState.errors.rows?.[index]?.durationMinutes ? (
+                  <p className={fieldMessageClass}>
+                    {formState.errors.rows[index].durationMinutes.message}
+                  </p>
+                ) : null}
+              </FormItem>
+            )}
+          />
+        ))}
+        {fields.length < maxRows ? (
+          <div className="px-2.5 pt-1 pb-2.5">
+            <Button
+              type="button"
+              variant="neutral"
+              size="sm"
+              onClick={() => append(nextRow(rows.at(-1)))}
+            >
+              <Plus className="size-4" aria-hidden="true" />
+              Agregar día
+            </Button>
+          </div>
+        ) : null}
+      </div>
       <p className="tipo-secundario text-texto">
         Cada día puede durar distinto; empieza en 60 minutos.
       </p>

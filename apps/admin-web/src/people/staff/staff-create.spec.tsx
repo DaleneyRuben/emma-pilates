@@ -34,7 +34,7 @@ const staffHandlers = (respond: () => Response) => [
   }),
 ];
 
-const openCreate = async () => {
+const openCreate = async (role: "dialog" | "region" = "region") => {
   const rendered = renderAdmin("/estudio/personal");
   await screen.findByRole("cell", { name: /Emma Vargas/ });
   await rendered.user.click(
@@ -42,7 +42,7 @@ const openCreate = async () => {
   );
   return {
     ...rendered,
-    panel: await screen.findByRole("dialog", { name: "Nuevo miembro" }),
+    panel: await screen.findByRole(role, { name: "Nuevo miembro" }),
   };
 };
 
@@ -63,7 +63,7 @@ describe("AW24 Nuevo miembro on a desktop browser", () => {
     server.use(...staffHandlers(() => jsonResponse(valentina, 201)));
     const { panel, user } = await openCreate();
 
-    expect(panel).toHaveAttribute("data-presentation", "side-panel");
+    expect(panel).toHaveAttribute("data-presentation", "detail-column");
     expect(
       within(panel).getByText(
         "Le enviaremos un enlace de activación a este correo. Vence en 7 días.",
@@ -314,7 +314,7 @@ describe("AW24 Nuevo miembro on a narrow browser", () => {
 
   it("opens the form as a full-screen sheet", async () => {
     server.use(...staffHandlers(() => jsonResponse(valentina, 201)));
-    const { panel } = await openCreate();
+    const { panel } = await openCreate("dialog");
 
     expect(panel).toHaveAttribute("data-presentation", "full-screen");
     expect(within(panel).getByRole("group", { name: "Rol" })).toBeVisible();

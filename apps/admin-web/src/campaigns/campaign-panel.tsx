@@ -1,6 +1,5 @@
 import type { CampaignPreviewDto } from "@pilates/api-contracts";
 import { useWatch } from "react-hook-form";
-import { ExampleHint } from "../components/form/example-hint";
 import {
   Form,
   FormControl,
@@ -10,6 +9,9 @@ import {
   FormLabel,
   FormMessage,
 } from "../components/form/form";
+import { StepButtons } from "../components/form/step-buttons";
+import { NeutralNotice } from "../components/ui/neutral-notice";
+import { cn } from "../lib/cn";
 import { FormErrorSummary } from "../components/form/form-error-summary";
 import {
   SidePanel,
@@ -44,14 +46,22 @@ function Summary({
   return (
     <section
       aria-label="Resumen"
-      className="flex flex-col gap-1.5 rounded-tarjeta bg-aviso px-4 py-3.5 text-texto inset-ring-[1.5px] inset-ring-borde-fuerte"
+      className={cn(
+        "flex flex-col gap-1.5 text-texto tipo-compacto",
+        total !== null &&
+          "rounded-tarjeta border border-borde bg-superficie p-3.5",
+      )}
     >
       {total === null ? null : (
-        <p className="tipo-titulo-fila">{totalLine(total)}</p>
+        <>
+          <p aria-hidden="true" className="tipo-etiqueta">
+            Resumen
+          </p>
+          <p className="tipo-titulo-seccion">{totalLine(total)}</p>
+        </>
       )}
-      <p className="tipo-compacto">{recipientLine(preview.recipientCount)}</p>
-      {owed === null ? null : <p className="tipo-compacto">{owed}</p>}
-      <p className="tipo-compacto">No se puede deshacer.</p>
+      <p>{`${recipientLine(preview.recipientCount)} No se puede deshacer.`}</p>
+      {owed === null ? null : <p>{owed}</p>}
     </section>
   );
 }
@@ -98,19 +108,11 @@ export function CampaignPanel({
                 <FormItem>
                   <FormLabel>Nombre de la campaña</FormLabel>
                   <FormControl>
-                    <Input {...field} />
+                    <Input placeholder="Ej.: Navidad 2026" {...field} />
                   </FormControl>
-                  <FormDescription>
-                    <ExampleHint example="Navidad 2026" />
-                  </FormDescription>
                   <FormMessage />
                   {repeated === null ? null : (
-                    <p
-                      role="status"
-                      className="rounded-tarjeta bg-aviso px-4 py-3 tipo-compacto text-texto"
-                    >
-                      {repeated}
-                    </p>
+                    <NeutralNotice icon="info">{repeated}</NeutralNotice>
                   )}
                 </FormItem>
               )}
@@ -121,15 +123,36 @@ export function CampaignPanel({
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Clases para cada clienta</FormLabel>
-                  <FormControl>
-                    <Input inputMode="numeric" {...field} />
-                  </FormControl>
-                  <FormDescription>De 1 a 4 clases.</FormDescription>
+                  <StepButtons
+                    value={
+                      /^\d+$/.test(field.value) ? Number(field.value) : null
+                    }
+                    min={1}
+                    max={4}
+                    less="Una menos"
+                    more="Una más"
+                    onChange={(count) =>
+                      form.setValue("classes", String(count), {
+                        shouldValidate: form.formState.isSubmitted,
+                      })
+                    }
+                  >
+                    <FormControl>
+                      <Input
+                        inputMode="numeric"
+                        className="w-16 px-1 text-center tipo-titulo-bloque"
+                        {...field}
+                      />
+                    </FormControl>
+                  </StepButtons>
+                  {form.formState.errors.classes === undefined ? (
+                    <FormDescription>De 1 a 4 clases.</FormDescription>
+                  ) : null}
                   <FormMessage />
                 </FormItem>
               )}
             />
-            <div className="flex flex-col gap-2">
+            <div className="flex flex-col items-start gap-1.5">
               <p className="tipo-compacto-500 text-texto">Quiénes la reciben</p>
               <FilterChips
                 label="Quiénes la reciben"
@@ -148,19 +171,16 @@ export function CampaignPanel({
           </SidePanelBody>
           <SidePanelFooter>
             {failure === null ? null : <InlineError>{failure}</InlineError>}
-            <div className="flex flex-wrap justify-end gap-2">
-              <Button
-                type="button"
-                variant="secondary"
-                onClick={() => onOpenChange(false)}
-              >
-                Cancelar
-              </Button>
-              {/* FIX-064 (finding 90): only when there is no active Client. */}
-              <Button type="submit" disabled={preview.recipientCount === 0}>
-                {giveLabel(total)}
-              </Button>
-            </div>
+            {/* FIX-064 (finding 90): only when there is no active Client. */}
+            <Button
+              type="submit"
+              disabled={
+                preview.recipientCount === 0 ||
+                form.formState.errors.classes !== undefined
+              }
+            >
+              {giveLabel(total)}
+            </Button>
           </SidePanelFooter>
         </form>
       </Form>

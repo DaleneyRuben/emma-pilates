@@ -40,7 +40,7 @@ const openOnBalls = async (action: string, title: string) => {
       name: action,
     }),
   );
-  return { user, panel: await screen.findByRole("dialog", { name: title }) };
+  return { user, panel: await screen.findByRole("region", { name: title }) };
 };
 
 // FIX-067 (finding 101, option A): a type kept by quantity.

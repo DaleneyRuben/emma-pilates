@@ -261,7 +261,7 @@ describe("admin shell", () => {
       expect(linksOf(section("Horario"))).toEqual(["Nutrición"]);
       expect(linksOf(section("Clientas"))).toEqual([
         "Para contactar",
-        "Congelamientos",
+        "Pausas",
       ]);
       expect(linksOf(section("Dinero"))).toEqual(["Caja", "Sueldos", "Gastos"]);
       expect(linksOf(section("Ajustes"))).toHaveLength(5);

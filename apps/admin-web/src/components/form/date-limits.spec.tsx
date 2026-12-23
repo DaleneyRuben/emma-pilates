@@ -31,7 +31,7 @@ describe("date limits on the admin web screens (finding 83)", () => {
     await user.click(
       await screen.findByRole("button", { name: "Nueva promoción" }),
     );
-    const panel = await screen.findByRole("dialog", {
+    const panel = await screen.findByRole("region", {
       name: "Nueva promoción",
     });
     await user.type(

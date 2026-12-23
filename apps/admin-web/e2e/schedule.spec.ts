@@ -50,13 +50,12 @@ test("creates a one-off Session and moves it from the Editar tab", async ({
     name: "Reformer Pilates, 11:00, Daniela Ortiz, 0 de 12 lugares",
   });
   await expect(created).toBeVisible();
-  // W2: the block is two lines, the type and «Daniela · 0 de 12».
-  await expect(created).toContainText("Daniela · 0 de 12");
+  await expect(created).toContainText("12 lugares");
 
   await created.click();
-  // FIX-091 (W1): the panel is titled by the class and opens on Reservas.
+  // The class is titled by its type and opens on Reservas.
   const edit = page.getByRole("dialog", {
-    name: / · 11:00 · Reformer Pilates$/,
+    name: "Reformer Pilates",
   });
   await expect(edit.getByRole("tab", { name: "Reservas · 0" })).toHaveAttribute(
     "aria-selected",
@@ -88,7 +87,7 @@ test("creates a one-off Session and moves it from the Editar tab", async ({
     name: "Reformer Pilates, 12:00, Daniela Ortiz, 0 de 12 lugares",
   });
   await expect(moved).toBeVisible();
-  await expect(moved).toContainText("Daniela · 0 de 12");
+  await expect(moved).toContainText("12 lugares");
 
   // The week in the address is the one drawn after a reload.
   await page.reload();

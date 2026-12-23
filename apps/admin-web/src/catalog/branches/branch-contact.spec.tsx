@@ -62,7 +62,7 @@ describe("Sucursales: a Branch's Maps link and WhatsApp numbers", () => {
       " https://maps.app.goo.gl/mnNDYQfm1F5TAUGy7 ",
     );
     await user.click(
-      within(panel).getByRole("button", { name: "+ Agregar número" }),
+      within(panel).getByRole("button", { name: "Agregar número" }),
     );
     await user.type(within(panel).getByLabelText("Número 1"), "+591 6904 1516");
     expect(
@@ -73,7 +73,7 @@ describe("Sucursales: a Branch's Maps link and WhatsApp numbers", () => {
       "Recepción",
     );
     await user.click(
-      within(panel).getByRole("button", { name: "+ Agregar número" }),
+      within(panel).getByRole("button", { name: "Agregar número" }),
     );
     await user.type(within(panel).getByLabelText("Número 2"), "+591 71234567");
     await user.click(within(panel).getByRole("button", { name: "Guardar" }));
@@ -136,11 +136,11 @@ describe("Sucursales: a Branch's Maps link and WhatsApp numbers", () => {
       "maps.app.goo.gl/x",
     );
     await user.click(
-      within(panel).getByRole("button", { name: "+ Agregar número" }),
+      within(panel).getByRole("button", { name: "Agregar número" }),
     );
     await user.type(within(panel).getByLabelText("Número 2"), "+591 6904 1516");
     await user.click(
-      within(panel).getByRole("button", { name: "+ Agregar número" }),
+      within(panel).getByRole("button", { name: "Agregar número" }),
     );
     await user.type(within(panel).getByLabelText("Número 3"), "69041517");
     await user.click(within(panel).getByRole("button", { name: "Guardar" }));
@@ -182,11 +182,11 @@ describe("Sucursales: a Branch's Maps link and WhatsApp numbers", () => {
       within(panel).getByRole("button", { name: "Quitar el número 1" }),
     );
     expect(
-      within(panel).getByRole("button", { name: "+ Agregar número" }),
+      within(panel).getByRole("button", { name: "Agregar número" }),
     ).toHaveFocus();
 
     await user.click(
-      within(panel).getByRole("button", { name: "+ Agregar número" }),
+      within(panel).getByRole("button", { name: "Agregar número" }),
     );
     await user.type(within(panel).getByLabelText("Número 1"), "591");
     await user.type(
@@ -220,7 +220,7 @@ describe("Sucursales: a Branch's Maps link and WhatsApp numbers", () => {
       "+59169041515",
     );
     expect(
-      within(panel).queryByRole("button", { name: "+ Agregar número" }),
+      within(panel).queryByRole("button", { name: "Agregar número" }),
     ).not.toBeInTheDocument();
     expect(within(panel).getByText("Hasta 5 números.")).toBeInTheDocument();
   });

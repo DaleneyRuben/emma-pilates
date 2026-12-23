@@ -1,17 +1,27 @@
 import { formatDateTime } from "@pilates/api-contracts";
 import type { AdministratorSessionAvailabilityDto } from "@pilates/api-contracts";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft } from "lucide-react";
-import { useState } from "react";
+
+import { useContext, useState, type ReactNode } from "react";
+import { PageNameContext } from "../components/page/page-name-context";
+import {
+  DetailColumn,
+  type DetailHead,
+} from "../components/panel/detail-column";
 import { SidePanel } from "../components/panel/side-panel";
-import { Button } from "../components/ui/button";
+import { User } from "../components/ui/icons";
+import { StatusPill } from "../components/ui/status-pill";
 import type { Branch } from "../shell/branch/branch-context";
 import { BookClientForm } from "./book-client-form";
 import { CancelledSessionView } from "./cancelled-session-view";
 import { cancellationOf } from "./session-cancellation";
 import { SessionCreateForm, type SessionStart } from "./session-create-form";
 import { SessionDetail } from "./session-detail";
-import { classOccupancyLine, classPanelTitle } from "./session-panel-title";
+import {
+  classOccupancyLine,
+  classStatus,
+  classTimeLine,
+} from "./session-panel-title";
 import { seatsTaken } from "./session-seats";
 import { sessionRosterQueryOptions } from "./session-roster-queries";
 
@@ -22,48 +32,8 @@ export type SessionPanelState =
   | { mode: "create"; start?: SessionStart }
   | { mode: "edit"; session: Session };
 
-// WEB-039: «Reservar a una clienta» replaces the class detail inside the
-// panel, with a way back; the success notice then shows on the detail.
-function BookingView({
-  session,
-  branchId,
-  onBack,
-  onBooked,
-  onClose,
-}: {
-  session: Session;
-  branchId: string;
-  onBack: () => void;
-  onBooked: (notice: string) => void;
-  onClose: () => void;
-}) {
-  const roster = useQuery(sessionRosterQueryOptions(session.id));
-  const waiting = roster.data?.waitlist.length ?? session.waitlistCount;
-
-  return (
-    <div className="flex flex-1 flex-col">
-      <div className="px-5">
-        <Button variant="ghost" size="sm" onClick={onBack}>
-          <ArrowLeft size={16} aria-hidden="true" />
-          Volver a la clase
-        </Button>
-      </div>
-      <BookClientForm
-        session={session}
-        branchId={branchId}
-        full={
-          seatsTaken(session, roster.data?.bookings.length) >= session.capacity
-        }
-        nextPosition={waiting + 1}
-        onBooked={onBooked}
-        onChooseAnotherClass={onClose}
-      />
-    </div>
-  );
-}
-
-// AW03: the side panel over the week, so the Administrator keeps their place.
-export function SessionPanel({
+// AW03 «Nueva clase» always opens over the week.
+export function CreateSessionPanel({
   state,
   branch,
   onClose,
@@ -74,90 +44,171 @@ export function SessionPanel({
   onClose: () => void;
   onDone: (notice: string | null) => void;
 }) {
-  // Both are tied to the Session they were made on, so opening another
-  // Session starts from its detail with no notice.
-  const [bookingFor, setBookingFor] = useState<string | null>(null);
-  const [notice, setNotice] = useState<{ id: string; text: string } | null>(
-    null,
-  );
-  const session = state.mode === "edit" ? state.session : null;
-  const cancellation = session === null ? null : cancellationOf(session);
-  const booking = session !== null && bookingFor === session.id;
-  const roster = useQuery({
-    ...sessionRosterQueryOptions(session?.id ?? ""),
-    enabled: session !== null && cancellation === null,
-  });
-
-  const close = () => {
-    setBookingFor(null);
-    setNotice(null);
-    onClose();
-  };
-
+  const start = state.mode === "create" ? state.start : undefined;
   return (
     <SidePanel
-      open={state.mode !== "closed"}
+      open={state.mode === "create"}
       onOpenChange={(open) => {
-        if (!open) close();
+        if (!open) onClose();
       }}
-      title={
-        session === null
-          ? "Nueva clase"
-          : cancellation !== null
-            ? "Clase cancelada"
-            : booking
-              ? "Reservar a una clienta"
-              : classPanelTitle(session)
-      }
-      description={
-        session === null
-          ? `Sucursal ${branch.name} · sala única`
-          : booking || cancellation !== null
-            ? `${session.classTypeName} · ${formatDateTime(session.startsAt)}`
-            : classOccupancyLine(session, roster.data)
-      }
+      title="Nueva clase"
+      description={`Sucursal ${branch.name} · sala única`}
     >
-      {state.mode === "create" ? (
-        <SessionCreateForm
-          key={state.start ? `${state.start.date} ${state.start.time}` : "new"}
-          branchId={branch.id}
-          start={state.start}
-          onDone={onDone}
-        />
-      ) : null}
-      {session !== null && cancellation !== null ? (
-        <CancelledSessionView session={session} cancellation={cancellation} />
-      ) : null}
-      {session !== null && cancellation === null && booking ? (
-        <BookingView
-          key={session.id}
-          session={session}
-          branchId={branch.id}
-          onBack={() => setBookingFor(null)}
-          onClose={close}
-          onBooked={(text) => {
-            setBookingFor(null);
-            setNotice({ id: session.id, text });
-          }}
-        />
-      ) : null}
-      {session !== null && cancellation === null && !booking ? (
-        <SessionDetail
-          key={session.id}
-          session={session}
-          branchId={branch.id}
-          notice={notice?.id === session.id ? notice.text : null}
-          onBook={() => {
-            setNotice(null);
-            setBookingFor(session.id);
-          }}
-          onDone={(message) => {
-            setNotice(null);
-            onDone(message);
-          }}
-          onClose={close}
-        />
-      ) : null}
+      <SessionCreateForm
+        key={start ? `${start.date} ${start.time}` : "new"}
+        branchId={branch.id}
+        start={start}
+        onDone={onDone}
+      />
     </SidePanel>
+  );
+}
+
+type PanelView = {
+  title: string;
+  /** Beside the week; `line` and `eyebrow` say when and who. */
+  head: DetailHead;
+  /** Over the week and on the phone, under the title. */
+  description: ReactNode;
+  /** What the head already shows beside the week. */
+  tag: ReactNode;
+  content: ReactNode;
+};
+
+// AW03 (345, P1): a class opens beside the week, which stays usable; on a
+// tight laptop it opens over it and on the phone it is its own screen.
+export function SessionPanel({
+  session,
+  beside,
+  branch,
+  onClose,
+  onDone,
+}: {
+  session: Session;
+  beside: boolean;
+  branch: Branch;
+  onClose: () => void;
+  onDone: (notice: string | null) => void;
+}) {
+  const pageName = useContext(PageNameContext);
+  const [booking, setBooking] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  const cancellation = cancellationOf(session);
+  const roster = useQuery({
+    ...sessionRosterQueryOptions(session.id),
+    enabled: cancellation === null,
+  });
+  const name = session.classTypeName;
+  const when = `${name} · ${formatDateTime(session.startsAt)}`;
+  const status = classStatus(session, roster.data);
+  const statusTag = (
+    <StatusPill tone={status === "1 lugar" ? "accion" : "neutral"}>
+      {status}
+    </StatusPill>
+  );
+  const occupancy = classOccupancyLine(session, roster.data);
+
+  const view: PanelView =
+    cancellation !== null
+      ? {
+          title: beside ? when : "Clase cancelada",
+          head: { eyebrow: "Clase cancelada" },
+          description: <span className="tipo-titulo-bloque">{when}</span>,
+          tag: null,
+          content: (
+            <CancelledSessionView
+              session={session}
+              cancellation={cancellation}
+            />
+          ),
+        }
+      : booking
+        ? {
+            title: "Reservar a una clienta",
+            head: { line: when },
+            description: when,
+            tag: null,
+            content: (
+              <BookClientForm
+                session={session}
+                branchId={branch.id}
+                full={
+                  seatsTaken(session, roster.data?.bookings.length) >=
+                  session.capacity
+                }
+                nextPosition={
+                  (roster.data?.waitlist.length ?? session.waitlistCount) + 1
+                }
+                onBooked={(text) => {
+                  setBooking(false);
+                  setNotice(text);
+                }}
+                onChooseAnotherClass={onClose}
+              />
+            ),
+          }
+        : {
+            title: name,
+            head: {
+              eyebrow: classTimeLine(session),
+              line: (
+                <>
+                  <User
+                    size={16}
+                    aria-hidden="true"
+                    className="mt-0.5 shrink-0"
+                  />
+                  {occupancy}
+                </>
+              ),
+              status: statusTag,
+            },
+            description: `${classTimeLine(session)} · ${occupancy}`,
+            tag: beside ? null : (
+              <div className="flex pt-3 md:px-6">{statusTag}</div>
+            ),
+            content: (
+              <SessionDetail
+                session={session}
+                branchId={branch.id}
+                notice={notice}
+                onBook={() => {
+                  setNotice(null);
+                  setBooking(true);
+                }}
+                onDone={onDone}
+              />
+            ),
+          };
+
+  // 345, P5: closing the booking goes back to its class, not to the week.
+  const close = booking ? () => setBooking(false) : onClose;
+
+  if (beside) {
+    return (
+      <DetailColumn
+        key={booking ? "booking" : "class"}
+        title={view.title}
+        head={view.head}
+        onClose={close}
+      >
+        {view.content}
+      </DetailColumn>
+    );
+  }
+  return (
+    <PageNameContext value={booking ? name : pageName}>
+      <SidePanel
+        open
+        onOpenChange={(open) => {
+          if (!open) close();
+        }}
+        title={view.title}
+        description={view.description}
+      >
+        {view.tag}
+        {view.content}
+      </SidePanel>
+    </PageNameContext>
   );
 }

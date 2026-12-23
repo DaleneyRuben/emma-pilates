@@ -29,6 +29,11 @@ const referralTable = (respond: (params: URLSearchParams) => Response) =>
   });
 
 const path = "/promociones/referidos";
+/** The row that names `referred` under the Client who brought her. */
+const findReferral = async (referred: string) =>
+  (await screen.findByText(new RegExp(`^${referred}`))).closest(
+    "tr",
+  ) as HTMLElement;
 const heading = () =>
   screen.findByRole("heading", { level: 1, name: "Referidos" });
 
@@ -53,28 +58,19 @@ describe("AW26 Referidos on a desktop browser", () => {
     await heading();
 
     expectLoadingArea("Cargando referidos…");
-    const pending = (
-      await screen.findByRole("cell", { name: /Valeria Terceros/ })
-    ).parentElement as HTMLElement;
-    expect(
-      within(pending).getByRole("cell", { name: /Andrea Céspedes/ }),
-    ).toHaveAttribute("data-label", "Clienta que refiere");
-    expect(within(pending).getByText("3 referidas en total")).toBeVisible();
-    expect(
-      within(pending).getByRole("cell", { name: "mar 11 ago" }),
-    ).toHaveAttribute("data-label", "Fecha de registro");
-    expect(within(pending).queryByText("Pendiente")).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole("columnheader", { name: "Estado" }),
-    ).not.toBeInTheDocument();
-    const awarded = screen.getByRole("cell", { name: /Camila Vargas Ortiz/ })
-      .parentElement as HTMLElement;
+    const pending = compactCard(await findReferral("Valeria Terceros"));
+    expect(pending.title).toBe("Andrea Céspedes");
+    expect(pending.detail).toContain("3 referidas en total");
+    expect(pending.detail).toContain("Valeria Terceros");
+    expect(pending.detail).toContain("se registró mar 11 ago");
+    expect(screen.queryByText("Pendiente")).not.toBeInTheDocument();
+    const awarded = await findReferral("Camila Vargas Ortiz");
     expect(screen.queryByText(/crédito/i)).not.toBeInTheDocument();
     expect(screen.getByText("34 referidos")).toBeVisible();
     expect(screen.getByText("Mostrando 1–20 de 34 referidos")).toBeVisible();
     expect(screen.queryByRole("button", { name: /Nuevo/ })).toBeNull();
 
-    await user.click(within(awarded).getByText("Camila Vargas Ortiz"));
+    await user.click(within(awarded).getByText(/Camila Vargas Ortiz/));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(Object.fromEntries(reads[0] ?? [])).toEqual({
       page: "1",
@@ -102,34 +98,16 @@ describe("AW26 Referidos on a desktop browser", () => {
     );
     renderAdmin(path);
 
-    const bought = (await screen.findByRole("cell", { name: /Camila Vargas/ }))
-      .parentElement as HTMLElement;
-    expect(
-      within(bought).getByRole("cell", { name: "mar 4 ago" }),
-    ).toHaveAttribute("data-label", "Compró");
-    expect(
-      within(bought).getByRole("cell", { name: "Sumada el mar 4 ago" }),
-    ).toHaveAttribute("data-label", "Clase de premio");
-    const waiting = screen.getByRole("cell", { name: /Valeria Terceros/ })
-      .parentElement as HTMLElement;
-    expect(
-      within(waiting).getByRole("cell", { name: "Aún no" }),
-    ).toHaveAttribute("data-label", "Compró");
-    expect(within(waiting).getByRole("cell", { name: "—" })).toHaveAttribute(
-      "data-label",
-      "Clase de premio",
-    );
-    const owed = screen.getByRole("cell", { name: /Elena Prueba/ })
-      .parentElement as HTMLElement;
+    const bought = compactCard(await findReferral("Camila Vargas"));
+    expect(bought.detail).toContain("compró mar 4 ago");
+    expect(bought.status).toBe("Sumada el mar 4 ago");
+    const waiting = compactCard(await findReferral("Valeria Terceros"));
+    expect(waiting.detail).toContain("todavía no compró");
+    expect(waiting.status).toBeNull();
+    const owed = compactCard(await findReferral("Elena Prueba"));
     // 19:30 on 15 November in Bolivia.
-    expect(
-      within(owed).getByRole("cell", { name: "dom 15 nov" }),
-    ).toBeVisible();
-    expect(
-      within(owed).getByRole("cell", {
-        name: "Se suma con su próximo plan",
-      }),
-    ).toBeVisible();
+    expect(owed.detail).toContain("compró dom 15 nov");
+    expect(owed.status).toBe("Se suma con su próximo plan");
   });
 
   it("names a referrer's single Referral in the singular", async () => {
@@ -163,7 +141,7 @@ describe("AW26 Referidos on a desktop browser", () => {
       ),
     );
     const { router, user } = renderAdmin(`${path}?page=2`);
-    await screen.findByRole("cell", { name: /Camila Vargas Ortiz/ });
+    await findReferral("Camila Vargas Ortiz");
 
     await user.type(
       screen.getByRole("searchbox", { name: "Buscar por nombre de clienta" }),
@@ -171,9 +149,7 @@ describe("AW26 Referidos on a desktop browser", () => {
     );
 
     await waitFor(() =>
-      expect(
-        screen.queryByRole("cell", { name: /Camila Vargas Ortiz/ }),
-      ).not.toBeInTheDocument(),
+      expect(screen.queryByText(/Camila Vargas Ortiz/)).not.toBeInTheDocument(),
     );
     expect(reads.at(-1)?.get("query")).toBe("valeria");
     expect(reads.at(-1)?.get("page")).toBe("1");
@@ -254,7 +230,7 @@ describe("AW26 Referidos on a desktop browser", () => {
       referralTable(() => jsonResponse(referralPage([andreaReferredCamila]))),
     );
     renderAdmin(path);
-    await screen.findByRole("cell", { name: /Camila Vargas Ortiz/ });
+    await findReferral("Camila Vargas Ortiz");
 
     expect(
       within(screen.getByRole("banner")).getByText("Todo el estudio"),
@@ -278,9 +254,7 @@ describe("AW26 Referidos on a narrow browser", () => {
     );
     renderAdmin(path);
 
-    const card = compactCard(
-      (await screen.findByText("Valeria Terceros")).closest("tr")!,
-    );
+    const card = compactCard(await findReferral("Valeria Terceros"));
     expect(card).toMatchObject({ compact: true, labels: 0 });
     expect(card.detail).toContain("Valeria Terceros");
     expect(

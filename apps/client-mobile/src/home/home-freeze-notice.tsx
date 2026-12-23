@@ -17,7 +17,7 @@ export function freezeToAnnounce(
 }
 
 /**
- * C1 C (owner 2026-11-19): «Plan congelado» on Inicio with its days. Round 2
+ * C1 C (owner 2026-11-19): «Plan en pausa» on Inicio with its days. Round 2
  * (C02g): the range is the whole message, without «No puedes reservar…».
  */
 export function HomeFreezeNotice({
@@ -29,9 +29,9 @@ export function HomeFreezeNotice({
 }) {
   return (
     <HomeNotice
-      eyebrow="Plan congelado"
+      eyebrow="Plan en pausa"
       lines={[]}
-      link={{ label: "Ver mi congelamiento", onPress: onOpen, testID: "home-freeze-open" }}
+      link={{ label: "Ver mi pausa", onPress: onOpen, testID: "home-freeze-open" }}
       onPress={onOpen}
       testID="home-freeze-notice"
       title={freezeRange(freeze.startsOn, freeze.endsOn)}

@@ -404,11 +404,11 @@ No board draws hover or keyboard focus. When built, the background and the ring 
 
 **Export.** 1212 boards are in `design/web/`, with `emma-logo-marca.png` and a new `canvas.json` laid out by section. They come straight from the generator, as the orchestrator asked, and not from a canvas: `MARCA_WEB=1 node docs/design/redesign/kit/build.cjs web <dir>`, the illustrations and both logos copied into `<dir>/project`, and `MARCA_WEB=1 node docs/design/redesign/kit/exportar-web.cjs <dir> todo`. The generator of `feature/apps-brand-book` at `d9728eb96` draws the same 1212 files.
 
-**Differences found while preparing the code, not decided:**
+**Differences found while preparing the code, answered by the owner on 2026-12-22:**
 
-1. **Sorting.** The boards draw sort icons in Pagos, Caja, Sueldos, Gastos, Movimientos and Informes · Dinero. The web sorts no table today. 310 approved sortable tables on 2026-12-02, but this follow-up only changes the look. Recommended: build without the icons and leave sorting for its own item.
-2. **Congelamientos por decidir.** The web's list shows the plan of each request; the board's rows do not. Recommended: keep it in the row («8 clases · lun 30 nov al dom 6 dic · 7 días»), so nothing is lost.
-3. **The client's file.** The boards show «Próxima clase» in Resumen and the Fundadora number in the header; today's file has neither. The data exists in other requests. Recommended: build both.
+1. **Sorting: no.** The tables stay unsorted, as the web has them. The boards of Pagos, Caja, Sueldos, Gastos, Movimientos and Informes · Dinero lost their sort icons in the generator; 52 boards changed in `design/web/`.
+2. **Congelamientos por decidir: keep the plan** in the list, as the web shows it. Its page waits for the change from «Congelamiento» to «Pausa», with its own boards.
+3. **The client's file: build both.** «Próxima clase» is in Resumen, after the plan, and the Fundadora number is in the header line. The number comes with the list, so a link to the file has it too. The class is the first one she has booked, from the request of «Reservas»; its row opens that tab. Three states have no board and follow the blocks of the file: bones while it loads, «No pudimos cargar su próxima clase» with «Reintentar», and «No tiene clases reservadas.» in the box of an empty block. Without an active plan the block is not there, as the boards of a client without a plan draw it.
 
 ## Unchanged
 

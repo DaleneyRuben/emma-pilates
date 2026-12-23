@@ -51,7 +51,7 @@ describe("AW18 a Promotion draft without dates (finding 82)", () => {
     await user.click(
       await screen.findByRole("button", { name: "Nueva promoción" }),
     );
-    const panel = await screen.findByRole("dialog", {
+    const panel = await screen.findByRole("region", {
       name: "Nueva promoción",
     });
     await user.type(within(panel).getByLabelText("Título"), "Nueva");
@@ -92,14 +92,14 @@ describe("AW18 a Promotion draft without dates (finding 82)", () => {
     await user.click(
       within(card).getByRole("button", { name: undated.headline }),
     );
-    const panel = await screen.findByRole("dialog", {
+    const panel = await screen.findByRole("region", {
       name: "Editar promoción",
     });
     expect(within(panel).getByLabelText("Fecha de inicio")).toHaveValue("");
     expect(within(panel).getByLabelText("Fecha de fin")).toHaveValue("");
-    expect(
-      within(panel).getByRole("button", { name: "Publicar" }),
-    ).toBeDisabled();
+    await user.click(within(panel).getByRole("button", { name: "Publicar" }));
+    expect(within(panel).getByText("Elige la fecha de inicio.")).toBeVisible();
+    expect(within(panel).getByText("Elige la fecha de fin.")).toBeVisible();
   });
 
   it("keeps both dates required on a published Promotion", async () => {
@@ -107,7 +107,7 @@ describe("AW18 a Promotion draft without dates (finding 82)", () => {
     await user.click(
       await screen.findByRole("button", { name: reformer.headline }),
     );
-    const panel = await screen.findByRole("dialog", {
+    const panel = await screen.findByRole("region", {
       name: "Editar promoción",
     });
 
@@ -134,7 +134,7 @@ describe("AW18 a Promotion draft without dates (finding 82)", () => {
     await user.click(
       await screen.findByRole("button", { name: reformer.headline }),
     );
-    const panel = await screen.findByRole("dialog", {
+    const panel = await screen.findByRole("region", {
       name: "Editar promoción",
     });
 

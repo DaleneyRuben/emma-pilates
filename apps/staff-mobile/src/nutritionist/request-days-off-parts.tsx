@@ -93,6 +93,6 @@ const styles = StyleSheet.create({
     gap: spacing.lg,
     paddingVertical: spacing.md,
   },
-  time: { flexShrink: 0, gap: spacing.xxs, width: 56 },
+  time: { flexShrink: 0, gap: spacing.xxs, minWidth: 60 },
   who: { flex: 1, gap: 1, minWidth: 0 },
 });

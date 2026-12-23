@@ -113,7 +113,7 @@ const styles = StyleSheet.create({
   },
   // Filled, the row keeps its words 16 pt inside.
   selected: { backgroundColor: colors.primary, paddingHorizontal: spacing.lg },
-  timeColumn: { flexShrink: 0, gap: spacing.xxs, width: 56 },
+  timeColumn: { flexShrink: 0, gap: spacing.xxs, minWidth: 60 },
   title: {
     alignItems: "center",
     flexDirection: "row",

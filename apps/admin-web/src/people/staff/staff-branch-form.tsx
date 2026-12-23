@@ -3,14 +3,14 @@ import type { StaffMemberDto } from "@pilates/api-contracts";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import {
-  fieldMessageClass,
   Form,
+  FormDescription,
   FormField,
   FormItem,
   FormMessage,
 } from "../../components/form/form";
 import { FormErrorSummary } from "../../components/form/form-error-summary";
-import { MultiChoiceChips } from "../../components/form/choice-chips";
+import { CheckOptions } from "../../components/form/choice-chips";
 import { activeBranchesQueryOptions } from "../../shell/branch/branch-queries";
 import { useQuery } from "@tanstack/react-query";
 import type { ControllerRenderProps } from "react-hook-form";
@@ -20,6 +20,8 @@ import {
 } from "../../components/panel/side-panel";
 import { Button } from "../../components/ui/button";
 import { InlineError } from "../../components/ui/inline-error";
+import { NeutralNotice } from "../../components/ui/neutral-notice";
+import { BranchNote } from "./branch-note";
 import { staffProblem } from "./staff-problems";
 import { useStaffChange } from "./staff-queries";
 import { StaffContact } from "./staff-read-only";
@@ -39,15 +41,14 @@ function BranchChips({
     return <p className="tipo-secundario text-texto">Cargando sucursales…</p>;
   }
   if (branches.isError) {
-    return (
-      <p role="alert" className={fieldMessageClass}>
-        No pudimos cargar las sucursales.
-      </p>
-    );
+    return <InlineError>No pudimos cargar las sucursales.</InlineError>;
   }
   return (
     <FormItem>
-      <MultiChoiceChips
+      <span aria-hidden="true" className="tipo-compacto-500 text-texto">
+        Sucursales asignadas
+      </span>
+      <CheckOptions
         legend="Sucursales asignadas"
         name={field.name}
         values={field.value}
@@ -56,6 +57,9 @@ function BranchChips({
         )}
         onChange={field.onChange}
       />
+      <FormDescription>
+        <BranchNote trainer />
+      </FormDescription>
       <FormMessage />
     </FormItem>
   );
@@ -101,10 +105,10 @@ export function StaffBranchForm({
         <SidePanelBody>
           <FormErrorSummary />
           <StaffPhotoBlock member={member} />
-          <p className="rounded-control border border-borde bg-superficie px-3 py-2 tipo-secundario text-texto">
+          <NeutralNotice icon="info" still>
             Puedes cambiar sus sedes y su foto. Invitar y cambiar roles lo hace
             Administración.
-          </p>
+          </NeutralNotice>
           <StaffContact member={member} />
           <FormField
             control={form.control}
@@ -114,7 +118,7 @@ export function StaffBranchForm({
           {failure !== null ? <InlineError>{failure}</InlineError> : null}
         </SidePanelBody>
         <SidePanelFooter>
-          <Button type="submit" disabled={change.isPending}>
+          <Button type="submit" busy={change.isPending}>
             Guardar
           </Button>
         </SidePanelFooter>

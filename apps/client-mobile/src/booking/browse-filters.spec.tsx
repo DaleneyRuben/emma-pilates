@@ -2,7 +2,7 @@ import { render } from "@testing-library/react-native";
 import { StyleSheet } from "react-native";
 import { colors, shadows, textVariants } from "@pilates/mobile-core";
 
-import { DayStrip, DayStripOther } from "./browse-filters";
+import { ClassTypeStrip, DayStrip, DayStripOther } from "./browse-filters";
 
 const dates = [
   "2026-11-02",
@@ -69,5 +69,35 @@ describe("Client day strip", () => {
     );
 
     expect(screen.getByText("14")).toHaveStyle(textVariants["titulo-lista"]);
+  });
+});
+
+describe("Class Type chips", () => {
+  const options = [
+    { id: "all", label: "Todas" },
+    { id: "mat", label: "Mat Pilates" },
+  ];
+
+  // C03: the strip leaves the column and is cut by the screen, not by its margin.
+  it("run to the screen's edges and start in line with the column", async () => {
+    const screen = await render(
+      <ClassTypeStrip onSelect={jest.fn()} options={options} selected="all" />,
+    );
+    const strip = screen.getByTestId("browse-class-type-strip");
+
+    expect(strip).toHaveStyle({ marginHorizontal: -16 });
+    expect(StyleSheet.flatten(strip.props.contentContainerStyle)).toMatchObject({
+      paddingHorizontal: 16,
+    });
+  });
+
+  it("stay in the column when a tablet wraps them", async () => {
+    const screen = await render(
+      <ClassTypeStrip onSelect={jest.fn()} options={options} selected="all" wrap />,
+    );
+
+    expect(screen.getByTestId("browse-class-type-strip")).not.toHaveStyle({
+      marginHorizontal: -16,
+    });
   });
 });

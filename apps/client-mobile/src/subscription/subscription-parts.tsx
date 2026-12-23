@@ -99,7 +99,8 @@ export function SubscriptionHero({
         <Text style={styles.name} tone="onRose" variant="titulo-seccion">
           {name}
         </Text>
-        <StatePill tone="onRose">{paused ? "En pausa" : statusLabels[status]}</StatePill>
+        {/* C12s: beside a long name no label fits, and the card below says it. */}
+        {paused ? null : <StatePill tone="onRose">{statusLabels[status]}</StatePill>}
       </View>
       <View style={[styles.count, styles.countOnHero]} testID="subscription-hero-count">
         <View style={styles.ringSpace}>
