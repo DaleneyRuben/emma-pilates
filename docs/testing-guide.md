@@ -15824,3 +15824,17 @@ D. **The link changes later.** Change it in the web and open the same notice aga
 E. **The app on 1.6.0.** The notice shows its text with a bell and no button, and touching it only marks it read.
 
 Specs: `google-review.spec.ts`, `google-review.integration-spec.ts`, `google-review.spec.tsx`, `branch-contact.spec.ts`, `branch-contact.spec.tsx`, `notification-catalog.spec.ts`, `notification-topic.spec.ts`.
+
+## Test 277: what Clients and Trainers get when the studio closes some days (idea 8, 2026-12-23)
+
+The steps in the web are Test 273. The server goes first. Two new tables, no native change. Prepare, from the web, a closure of three days in a Branch; the notices on a phone and a tablet of each platform.
+
+A. **One notice for each Client.** With two classes inside and the days added: «Cerramos del lun 30 nov al mié 2 dic» / «Por bloqueos. Tus 2 clases y 3 días volvieron a tu plan.», the same on the locked screen, with a calendar and **Ver mi plan**, which opens Mi plan with the new end. No «Clase cancelada» comes with it. With no class: «Por bloqueos. Tu plan gana 3 días.» Without adding days: «Por feriado. Tus 2 clases volvieron a tu plan.» Only on the waitlist: «Estabas en la lista de espera.» A guest: «Tu clase de invitada sigue disponible.»
+B. **A class and an evaluation.** Two notices: the one of A and «Evaluación cancelada». The slots of those days are no longer offered.
+C. **Another reason.** Write «aniversario de La Paz»: «Por aniversario de La Paz.», with one full stop also when it is typed with one.
+D. **A Trainer** with three classes inside gets one: «Tus 3 clases se cancelaron» / «Cerramos del lun 30 nov al mié 2 dic por bloqueos.» Touching it opens Mi agenda. The inbox row shows the message.
+E. **The plan.** A plan that ends inside gains the three days; one that starts inside, the days left; the next plan starts later by the same days. A plan sold afterwards, for a day before the closure, already ends later. Close days that overlap: only the new ones are added.
+F. **With a pause.** Pause a plan for ten days that include the closed ones: its end moves by the other seven only, whichever was done first. Take the pause off: the closed days stay.
+G. **The app on 1.6.0.** The notice shows its text, with a calendar in the client app and a bell in the staff app, and no button.
+
+Specs: `close-days-plans.integration-spec.ts`, `close-days-pauses.integration-spec.ts`, `close-days-agenda.integration-spec.ts`, `closed-days.spec.ts`, `closure-notices.spec.ts`, `notification-actions.spec.ts`, `notification-topic.spec.ts`.

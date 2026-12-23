@@ -168,6 +168,10 @@ _Avoid_: Config, constants, environment variables
 The day the studio opens, entered by the Administrator when known. It allows presale Start Dates and counts the months of operation for the Coordinator's renewal targets.
 _Avoid_: Launch date (the apps' store launch is a different event)
 
+**Studio Closure**:
+Some days a Branch closes, with the reason its Clients read: blockades, a holiday, repairs, or one that is typed. It cancels the classes and the Evaluations of those days in one step and tells each person once. When the days are given back, no Plan spends them ([ADR-0024](./docs/adr/0024-count-a-plan-in-the-days-the-studio-is-open.md)). People read «Cerrar días».
+_Avoid_: Holiday (one of its reasons), Schedule pause (it stops one Session Schedule), Health Pause (it is one Client's)
+
 **Lifecycle Message**:
 One of the push and inbox messages a new Client receives, each sent once: the day after her first class, once she is marked attended (owner, 2026-12-23; before, day 2), and week 1, day 30, and day 90 after her first real Subscription starts. Her first class is the first one she booked and was not marked absent from.
 _Avoid_: Drip, campaign
