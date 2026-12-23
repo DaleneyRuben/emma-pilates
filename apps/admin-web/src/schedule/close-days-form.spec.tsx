@@ -77,7 +77,7 @@ describe("«Cerrar días»", () => {
       "Se cancelan 11 clases19 reservas vuelven a su plan",
       "41 planes ganan 3 díasEl plan que sigue también se mueve",
       "Se cancela 1 evaluación de nutriciónPuede elegir otro día",
-      "Un solo aviso a cada clientaDespués te decimos a quién escribirle",
+      "Avisamos a cada clientaDespués te decimos a quién escribirle",
     ]);
     expect(screen.getByText("No se puede deshacer.")).toBeVisible();
     await user.click(screen.getByRole("button", { name: "Cerrar 3 días" }));
