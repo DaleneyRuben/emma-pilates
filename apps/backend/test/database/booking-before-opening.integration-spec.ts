@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { boliviaWeek } from '../../src/booking/commands/bolivia-week';
 import { PrismaClient } from '../../src/generated/prisma/client';
 import { createCatalogRepository } from '../../src/booking/catalog/prisma-catalog-repository';
 import { PrismaBookingCommands } from '../../src/booking/commands/prisma-booking-commands';
@@ -191,7 +192,7 @@ describe('classes before the opening', () => {
     const visible = () => list(true).then(({ length }) => length);
 
     await expect(visible()).resolves.toBe(all);
-    await setOpening(day(-1), boliviaInstant(day(-1), 0));
+    await setOpening(day(-1));
     await expect(visible()).resolves.toBe(all);
     // A day in the past by mistake never opened the studio.
     await setOpening(day(3));
@@ -240,7 +241,11 @@ describe('classes before the opening', () => {
     await expect(detail(clientId)).resolves.not.toBeNull();
     await prisma.waitlistEntry.updateMany({
       where: { clientId },
-      data: { closedAt: new Date(), closureReason: 'LEFT' },
+      data: {
+        closedAt: new Date(),
+        closureReason: 'LEFT',
+        closedByAccountId: client.accountId,
+      },
     });
     await expect(detail(clientId)).resolves.toBeNull();
   });
@@ -250,10 +255,27 @@ describe('classes before the opening', () => {
       where: { clientId },
       data: { remainingClassAllowance: 8 },
     });
-    const commands = new PrismaBookingCommands(prisma, () => new Date());
-    const booking = await commands.create({ sessionId: session.id }, client);
-    await setOpening(addCivilDays(today, 3));
-    const target = fixtures.sessions.find(({ id }) => id !== session.id)!;
+    // Two classes of one week, whatever day the suite runs.
+    const weekOf = ({ startsAt }: { startsAt: Date }) =>
+      +boliviaWeek(startsAt).startsOn;
+    const laterThan = (one: (typeof fixtures.sessions)[number]) =>
+      fixtures.sessions.find(
+        (other) => other.startsAt > one.endsAt && weekOf(other) === weekOf(one),
+      );
+    const booked = fixtures.sessions.find(
+      (one) =>
+        boliviaDate(one.startsAt) > today &&
+        boliviaDate(one.startsAt) < addCivilDays(today, 7) &&
+        laterThan(one) !== undefined,
+    )!;
+    const target = laterThan(booked)!;
+    const commands = new PrismaBookingCommands(
+      prisma,
+      // An hour before, when a class may be changed for another.
+      () => new Date(booked.startsAt.getTime() - 60 * 60_000),
+    );
+    const booking = await commands.create({ sessionId: booked.id }, client);
+    await setOpening(addCivilDays(boliviaDate(booked.startsAt), 3));
 
     await expect(
       outcome(

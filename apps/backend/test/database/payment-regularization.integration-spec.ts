@@ -215,7 +215,11 @@ describe('regularize an observed payment (PostgreSQL)', () => {
       saveNextVersion(transaction, {
         accountId: actor.accountId,
         at: now,
-        values: { ...settings, openingDate: '2026-12-01' },
+        values: {
+          ...settings,
+          version: settings.version + 1,
+          openingDate: '2026-12-01',
+        },
       }),
     );
 
