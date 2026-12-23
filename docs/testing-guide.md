@@ -15814,7 +15814,7 @@ Specs: `first-class-list.spec.ts`, `first-class-list.integration-spec.ts`, `firs
 
 The server goes first. Prepare, in **Seguimiento**: a new client with 7 days without booking, another with few classes, one whose plan ends in 5 days or fewer, one whose plan ended, and one of the first two with no classes left. For **Por vencer**: plans that end in 3, 12 and 25 days, one with 2 classes left that ends in 50 days, one with the 15 %, and one who already paid the next plan.
 
-A. **The message (staff app, phone and tablet).** Tap each of them. The sheet has «El mensaje ya va escrito» with the message: her first name, then your own. It offers a time to who has not booked, says the day the plan ends, and says «Ya no te quedan clases en tu plan» to who has none left. **WhatsApp** opens with that same text. Who only bought a single class gets no message. Who has a plan that ended reads «Tu plan venció el mié 18 nov. ¿Te ayudo a renovarlo?».
+A. **The message (staff app, phone and tablet).** Tap each of them. The sheet has «El mensaje ya va escrito» with the message: her first name, then your own. It offers a time to who has not booked, says the day the plan ends, and says «Ya no te quedan clases en tu plan» to who has none left. **WhatsApp** opens with that same text. Who only bought a single class gets no message. Who has a plan that ended reads «Tu plan venció el mié 18 nov. ¿Te ayudo a renovarlo?», unless she does not want promotions (Test 272).
 B. **The same on the web.** **WhatsApp** opens the same texts, signed with your first name.
 C. **Seguimiento on the web.** Each row has one reason, the same as in the staff app («Vence el mar 1 dic», «Nueva · 7 días sin reservar», «Venció el mié 18 nov») and in the same order: plans about to end, then the new clients, then the plans that ended. «7 días sin reservar» counts from her last class, or from the start of her plan if she never came to one, and never while she has a class booked: somebody who came yesterday is not there, however long ago she booked it.
 D. **Anotar contacto (web, laptop and phone width).** It opens a panel with her name and phone; on the phone it is its own screen with «Para contactar» to go back. **Guardar** without choosing what happened says «Elige qué pasó.». Choose, write a note and save: «Contacto anotado · Va a renovar», and she leaves the list. The contact and its note are in her file in the staff app.
@@ -15823,3 +15823,16 @@ F. **The tabs and the numbers.** The four tabs are one row. On the phone it slid
 G. **One person, one list for today.** Close somebody's unfinished purchase: if she belongs in **Primera clase** or **Seguimiento**, she appears there at once, without reloading. Somebody in **Seguimiento** may also be in **Por vencer**.
 
 Specs: `contact-words.spec.ts`, `contact-alerts-page.spec.tsx`, `plans-ending.spec.tsx`, `plans-ending.spec.ts`, `plans-ending.integration-spec.ts`, `contact-list-screen.spec.tsx` (staff).
+
+## Test 272: «No quiere promociones» (2026-12-23)
+
+The server goes first (migration `20261223200000_promotions_refused`). Prepare somebody in **Seguimiento** whose plan ended, and another one with a plan.
+
+A. **The mark (web, laptop and phone width; Administrator and Coordinator).** Her file › **Editar perfil** › **Promociones**: choose «No quiere recibirlas» and save. Under the field it says «Los avisos de su plan y sus clases siguen igual.». Open it again: the choice is kept. Nobody starts marked.
+B. **Para contactar.** Her row in **Seguimiento** (web) says «No quiere promociones» under the reason. If her plan ended, **WhatsApp** opens empty, on the web and in the staff app. If it has not ended, the message is the same as before.
+C. **Taking it off.** Choose «Sin indicar» and save: the line goes and the message is written again.
+D. **Exportar CSV.** The last column, «Promociones», says «No quiere recibirlas» for her and is empty for everybody else.
+E. **What does not change.** She still gets the notices about her classes and her plan. Correcting only her name or phone does not touch the mark.
+F. **Who did it.** The audit has `client.profile_corrected` with the person, the time, and whether the mark was put on or taken off.
+
+Specs: `client-profile.spec.tsx`, `clients-csv.spec.ts`, `contact-alerts-page.spec.tsx`, `contact-words.spec.ts`, `contact-list-screen.spec.tsx` (staff), `administrator-client-profile.integration-spec.ts`, `contact-alerts.integration-spec.ts`.
