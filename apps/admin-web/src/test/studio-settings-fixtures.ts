@@ -1,3 +1,4 @@
+import type { StudioRulesDto } from "@pilates/api-contracts";
 import { http } from "msw";
 import { apiUrl, jsonResponse } from "./msw";
 
@@ -53,9 +54,10 @@ export const studioRules = {
   plansFromPriceCentavos: 8_000,
   startDateLimitDays: 14,
   openingDate: null,
+  bookingWindowDays: 7,
 };
 
-export const studioRulesHandler = (rules = studioRules) =>
+export const studioRulesHandler = (rules: StudioRulesDto = studioRules) =>
   http.get(apiUrl(studioRulesPath), () => jsonResponse(rules));
 
 // The Studio Settings as each Role reads them: the Coordinator without the

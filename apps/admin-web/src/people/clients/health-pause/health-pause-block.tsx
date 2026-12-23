@@ -1,3 +1,5 @@
+import { useQuery } from "@tanstack/react-query";
+import { studioRulesQueryOptions } from "../../../studio-rules/studio-rules-queries";
 import { formatListDate, type HealthPauseDto } from "@pilates/api-contracts";
 import { useState } from "react";
 import {
@@ -8,7 +10,12 @@ import {
 import { Button } from "../../../components/ui/button";
 import { boliviaToday } from "../../../lib/bolivia-time";
 import { EndPauseDialog } from "./end-pause-dialog";
-import { endCopy, firstNameOf, lastChangeBy } from "./health-pause-copy";
+import {
+  canBookOn,
+  endCopy,
+  firstNameOf,
+  lastChangeBy,
+} from "./health-pause-copy";
 import { HealthPauseDialog } from "./health-pause-dialog";
 
 /**
@@ -27,6 +34,7 @@ export function HealthPauseBlock({
   onSaved: (notified: boolean) => void;
 }) {
   const [asking, setAsking] = useState<"change" | "end" | null>(null);
+  const studioRules = useQuery(studioRulesQueryOptions()).data;
   const copy = endCopy(pause, firstNameOf(clientName), boliviaToday());
   const moved = pause.planEndsOn !== pause.planEndsOnBefore;
   const granted = lastChangeBy(pause, "granted");
@@ -43,9 +51,11 @@ export function HealthPauseBlock({
           {formatListDate(pause.startsOn)}
         </SummaryRow>
         <SummaryRow label="Hasta">{formatListDate(pause.endsOn)}</SummaryRow>
-        <SummaryRow label="Puede reservar desde">
-          {formatListDate(pause.canBookFrom)}
-        </SummaryRow>
+        {canBookOn(pause.canBookFrom, studioRules) ? (
+          <SummaryRow label="Puede reservar desde">
+            {formatListDate(pause.canBookFrom)}
+          </SummaryRow>
+        ) : null}
         <SummaryRow label="Vence">
           {`${formatListDate(pause.planEndsOn)}${moved ? ` (antes ${formatListDate(pause.planEndsOnBefore)})` : ""}`}
         </SummaryRow>

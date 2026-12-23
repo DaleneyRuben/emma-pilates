@@ -1,3 +1,4 @@
+import { readBookingOpening } from '../../studio-settings/booking-opening';
 import type { Prisma, PrismaClient } from '../../../generated/prisma/client';
 import {
   ImageAssetPurpose,
@@ -222,13 +223,16 @@ export const createPrismaRegularization = (
       );
       if (accountId === null) return;
       if (decision.approved) {
+        // Before booking opens (booking ADR-0022) there is nothing to book.
+        const bookingOpen = (await readBookingOpening(transaction, input.now))
+          .open;
         await recordNotification(transaction, {
           accountId,
           category: 'subscription_payment',
           type: 'payment_regularized',
           businessEventKey: `payment-regularized:${pending.id}`,
           title: 'Pago confirmado',
-          message: `Confirmamos tu pago del plan ${observation.payment.planNameSnapshot}. Ya puedes volver a reservar.`,
+          message: `Confirmamos tu pago del plan ${observation.payment.planNameSnapshot}.${bookingOpen ? ' Ya puedes volver a reservar.' : ''}`,
           destination: { type: 'subscription', id: null },
           occurredAt: input.now,
         });

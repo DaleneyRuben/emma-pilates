@@ -349,6 +349,7 @@ export function HomeScreen() {
           ) : null}
           <HomeFullWidth.Provider value={iPadPairs}>
             <HomeStandingNotice
+              closed={closed}
               hasActivePlan={hasActivePlan}
               onOpenPayment={() => navigation.navigate("PaymentStatus")}
               onOpenSubscription={() => navigation.navigate("Subscription")}

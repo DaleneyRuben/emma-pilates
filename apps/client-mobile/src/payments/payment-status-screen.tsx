@@ -115,7 +115,7 @@ export function PaymentStatusScreen() {
   const plans = subscription.data?.status === 200 ? subscription.data.data : undefined;
   const today = boliviaCivilDate(new Date());
   const term = confirmedTerm(current, plans?.subscription, plans?.nextSubscription, today);
-  const closed = bookingClosedUntil(studioRules) !== null && term.startsOn !== undefined;
+  const closed = bookingClosedUntil(studioRules) !== null;
   const opensOn =
     term.startsOn === undefined || plans === undefined
       ? null

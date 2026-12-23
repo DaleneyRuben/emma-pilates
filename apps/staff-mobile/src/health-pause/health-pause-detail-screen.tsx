@@ -144,6 +144,7 @@ export function HealthPauseDetailScreen({ route }: { route: { params: HealthPaus
   const { pauseId } = route.params;
   const navigation = useNavigation<PauseNavigation>();
   const besideList = useBesideList();
+  const closedUntil = bookingClosedUntil(useStudioRules(useStaffFetcher()));
   const { list, query } = useClientHealthPauses(client.clientId);
   const pause = list?.pauses.find(({ id }) => id === pauseId);
   return (
@@ -164,7 +165,7 @@ export function HealthPauseDetailScreen({ route }: { route: { params: HealthPaus
       ) : (
         <FootColumnScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
           <PauseHero
-            lines={pauseHeroLines(pause.startsOn, pause.endsOn)}
+            lines={pauseHeroLines(pause.startsOn, pause.endsOn, closedUntil)}
             name={client.clientName}
             photo={client.clientPhoto}
             testID="health-pause-hero"

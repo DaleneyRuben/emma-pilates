@@ -278,7 +278,9 @@ export function ClientOverviewScreen({
               pending
                 ? "Puede comprar su plan ahora, aunque todavía no haya activado su cuenta."
                 : coordinator
-                  ? "Registra un pago para activar un plan y poder reservarle clases."
+                  ? closed
+                    ? "Registra un pago para activar un plan."
+                    : "Registra un pago para activar un plan y poder reservarle clases."
                   : undefined
             }
             title="Sin plan activo"

@@ -1,3 +1,5 @@
+import { useQuery } from "@tanstack/react-query";
+import { studioRulesQueryOptions } from "../../../studio-rules/studio-rules-queries";
 import {
   formatListDate,
   type ClientHealthPausesDto,
@@ -86,6 +88,7 @@ export function PauseDatesFields({
 }) {
   const noteId = useId();
   const { startsOn, endsOn } = check;
+  const studioRules = useQuery(studioRulesQueryOptions()).data;
   return (
     <div className="flex flex-col gap-3">
       {pause !== undefined && !pause.canChangeFirstDay ? (
@@ -123,7 +126,7 @@ export function PauseDatesFields({
       <DateField
         label="Último día en pausa"
         error={check.endsOnProblem}
-        hint={endsOn === null ? null : canBookFromLine(endsOn)}
+        hint={endsOn === null ? null : canBookFromLine(endsOn, studioRules)}
       >
         {(field) => (
           <CivilDateInput
