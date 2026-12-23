@@ -1080,6 +1080,8 @@ of Test 9 E), which a Client credential gets `403` from in turn.
 The notification inbox is available to every signed-in Account:
 `GET /api/v1/notifications` (cursor pages), `GET /api/v1/notifications/unread-count`,
 `POST /api/v1/notifications/{id}/read`, and `POST /api/v1/notifications/read-all`.
+A Reschedule offers the place she leaves to that Session's Waitlist too, as a
+cancellation does.
 A Client promoted from a Waitlist receives "¡Tienes un cupo!…" inside the same
 transaction, and the worker records "Tu plan vence en 3 días." once for every
 Subscription that ends in three days (Valeria's fixture qualifies today).
@@ -15111,7 +15113,8 @@ E. **Clientas › «Avísame» (RW-clientas-avisame, laptop and phone width).**
 F. **The preventa push (C19p).** Make one Plan visible (Planes › «Mostrar»).
    Within a minute each Client who asked (and still has an open Account) gets
    «¡Empezó la preventa de Emma Pilates Studio!» / «Ya puedes elegir tu plan
-   en la app.»; tapping it opens Elige tu plan. Notificaciones keeps it with
+   en la app.», with sound and with that text on the lock screen; tapping it
+   opens Elige tu plan. Notificaciones keeps it with
    «Ver los planes». Hide and show the Plan again: nobody gets it twice. A
    Client who asks after the Plan is visible gets it within a minute. A closed
    account gets nothing. `booking.presale_interests.notified_at` is set for
