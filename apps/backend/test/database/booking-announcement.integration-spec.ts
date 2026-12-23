@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { createPrismaCourtesyAccess } from '../../src/booking/payments/prisma-courtesy-access';
 import { createBookingAnnouncement } from '../../src/booking/studio-settings/booking-announcement';
 import {
   createPrismaStudioSettings,
@@ -41,7 +42,11 @@ describe('announcing that booking is open', () => {
       now: () => at(day),
       recordNotification,
     });
-  const setOpening = async (openingDate: string | null, day: string) => {
+  const setOpening = async (
+    openingDate: string | null,
+    day: string,
+    bookingWindowDays?: number,
+  ) => {
     const current = await readCurrentStudioSettings(world.prisma);
     return createPrismaStudioSettings(world.prisma, {
       now: () => at(day),
@@ -58,6 +63,7 @@ describe('announcing that booking is open', () => {
           renewalTargetFromMonth13Percent:
             current.renewalTargetFromMonth13Percent,
           openingDate,
+          ...(bookingWindowDays === undefined ? {} : { bookingWindowDays }),
         },
       },
       await administrator(),
@@ -83,14 +89,14 @@ describe('announcing that booking is open', () => {
       },
     });
   };
-  const cash = async (name: string, day = '2026-09-22') => {
+  const cash = async (name: string, startsOn = opening) => {
     const buyer = await world.newClient(name);
-    await world.commands(at(day)).recordCashPayment(
+    await world.commands(at('2026-09-22')).recordCashPayment(
       {
         clientId: buyer.clientId,
         planId: plan.id,
         branchId: centro.id,
-        startsOn: opening,
+        startsOn,
       },
       await world.staffPrincipal('camila.rojas@example.com'),
       randomUUID(),
@@ -127,6 +133,11 @@ describe('announcing that booking is open', () => {
     world.prisma.notification.findMany({
       where: { type: 'booking_opened' },
       select: { accountId: true, title: true, message: true },
+    });
+  const noticeOf = ({ accountId }: { accountId: string }) =>
+    world.prisma.notification.findFirstOrThrow({
+      where: { type: 'booking_opened', accountId },
+      select: { title: true, message: true, destinationType: true },
     });
   const codeOf = (work: Promise<unknown>) =>
     work.then(
@@ -179,6 +190,45 @@ describe('announcing that booking is open', () => {
         metadata: { version: 3, openingDate: opening, clientsNotified: 2 },
       },
     ]);
+  });
+
+  // Owner, 2026-12-23: seven days count today, so on the 8th the 14th is the
+  // last day anybody books.
+  it('gives her own date to who cannot book yet', async () => {
+    const today = await cash('Reserva hoy', '2026-10-14');
+    const tomorrow = await cash('Reserva mañana', '2026-10-15');
+    const both = await cash('Con acceso y plan', '2026-10-15');
+    await createPrismaCourtesyAccess(world.prisma, {
+      now: () => at('2026-10-01'),
+      recordNotification,
+    }).grant(
+      { clientId: both.clientId, endsOn: civil('2026-10-13') },
+      await administrator(),
+      randomUUID(),
+    );
+    await classOn(opening);
+
+    await expect(
+      announcement().announce(await administrator()),
+    ).resolves.toMatchObject({ buyers: 3 });
+
+    const canBook = { ...told, destinationType: 'booking' };
+    await expect(noticeOf(today)).resolves.toEqual(canBook);
+    await expect(noticeOf(both)).resolves.toEqual(canBook);
+    await expect(noticeOf(tomorrow)).resolves.toEqual({
+      title: 'Podrás reservar desde el vie 9 oct',
+      message: 'Abrimos el lun 12 oct. Tu plan empieza el jue 15 oct.',
+      destinationType: 'subscription',
+    });
+  });
+
+  it('counts that date with the days to book in advance the studio set', async () => {
+    await setOpening(opening, '2026-09-22', 8);
+    const buyer = await cash('Con ocho días', '2026-10-15');
+    await classOn(opening);
+    await announcement().announce(await administrator());
+
+    await expect(noticeOf(buyer)).resolves.toMatchObject(told);
   });
 
   it('is sent once when two administrators press at the same time, or one again', async () => {
