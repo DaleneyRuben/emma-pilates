@@ -2518,10 +2518,9 @@ the fixtures do not ship:
   Reformer en Urubó» and «Clases de Barre los sábados», created in the
   admin web (Test 33) or through Swagger (Test 32C) with the worker running
   for their image variants. `home-plan-and-notifications.yaml` asserts those
-  two headlines; its `PROMOTION_1` and `PROMOTION_2` defaults cannot be
-  changed from the command line, because a flow's `env:` value wins over
-  `-e` (a `-e EMAIL=sofia@example.com` against the booking flow's Lucía
-  default still logs in as Lucía).
+  two headlines; pass `-e PROMOTION_1=… -e PROMOTION_2=…` for others. The
+  other flows' `env:` values win over `-e` (a `-e EMAIL=sofia@example.com`
+  against the booking flow's Lucía default still logs in as Lucía).
 - **Two notifications for Lucía**, which the same flow opens from Perfil →
   Notificaciones: an Evaluation cancelled by the studio («El estudio
   canceló tu evaluación nutricional…»: book one of Gabriela's slots as
@@ -2576,8 +2575,9 @@ library needs one image too (on this machine the emulator still holds
 `seed.mjs` (Node, no dependencies) does what Maestro's scripts cannot: Mariana
 and Sofía each buy the 8-class Plan by transfer with a generated receipt
 image (so the worker must be running), and Emma gets a five-minute class at
-Centro starting about two minutes later with Lucía booked, which has ended by
-the time the suite reaches the Trainer's attendance. It prints one line per
+Centro starting about two minutes later with Lucía and Valeria booked (one
+booking is under the minimum and the worker would cancel it), which has ended
+by the time the suite reaches the Trainer's attendance. It prints one line per
 item; run it once per fresh database.
 
 The flows find controls by `testID` (MOB-066), not by their Spanish labels:
@@ -2632,7 +2632,8 @@ with «Salir», Test 67), `assistant-client-search` (Camila finds Lucía), `nutr
 (Gabriela publishes and removes a Friday block), `trainer-agenda-and-inbox`
 (Emma; an empty day is accepted), then the journeys that change things:
 `administrator-review-payments` (Paola confirms Mariana's transfer and
-rejects Sofía's with a reason, S12; both come from `seed.mjs`),
+rejects Sofía's, which opens next, with a reason, S12; both come from
+`seed.mjs`),
 `administrator-cancel-session` (the flow seeds a class tomorrow at Centro
 booked by Lucía; Paola cancels it from S13 and S14 reports one Client told
 and refunded), `assistant-create-client` (Camila creates «Paula Maestro»
@@ -2641,7 +2642,7 @@ on the pending invitation, S06), `assistant-cash-payment-and-booking` (Camila
 takes Isabel's cash Payment for the first Plan, S08–S10, then books her into
 a class the flow seeds tomorrow at Centro, S07 and S11), and last
 `trainer-attendance` (Emma opens `seed.mjs`'s finished class, waits for it to
-end if needed, marks Lucía «Asistió», and saves, S03). Every run changes the
+end if needed, marks both Clients «Asistió», and saves, S03). Every run changes the
 database: rebuild it before each suite and between the iPhone and the iPad.
 
 **The floating dev-tools button.** In development mode Expo Go and the
@@ -15647,3 +15648,12 @@ B. **«Le avisamos a …» (staff).** After giving a health pause the notice is 
 C. **Another tab.** With a notice up, open another tab and come back: it does not follow her to the other tab.
 D. **Buscar clienta (staff).** «En pausa» and «Pendiente» stand at the middle of the row.
 E. **Calling and writing (staff).** The Client's file and **Para contactar** show a handset on the call button and the WhatsApp mark on **WhatsApp**; «¿Anotar el contacto…?» shows the mark, and each contact of the history a handset.
+
+## Test 265: the corrections of the last device round (2026-12-23)
+
+JavaScript only. A and D on a phone and a tablet of each platform.
+
+A. **A class without the server (client).** In Mis reservas open a booked class, go back, stop the API and open it again: the saved class shows under «Sin conexión. Mostrando lo último guardado.», without «No pudimos cargar la clase.». Start the API: the strip goes within about 15 seconds. A class never opened before still shows the error and **Reintentar**.
+B. **The notice's place (staff, tablet).** «Reserva confirmada» in a Client's Reservas and «La clienta ya fue avisada.» in **Pausas** have their centre on the tab bar's centre, in portrait and landscape.
+C. **Confirmar pago (staff, phone).** The panel under **Confirmar pago** and **Rechazar** reaches both sides and the foot of the screen, with one line on top, and the buttons are as wide as the rows above.
+D. **A cancellation that fails (client).** Without a connection, **Cancelar reserva** in the class: the alert stands beside the first word of its sentence, also on two lines.
