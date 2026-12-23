@@ -5,6 +5,7 @@ import { StyleSheet, View } from "react-native";
 import { useClientFetcher } from "../client-fetcher";
 import { planCardSubtitle, planCardTitle } from "./plan-card-copy";
 import { planClasses } from "./plan-classes";
+import { startsOnLine } from "./plan-to-start-card";
 import { promotionCardMaxWidth } from "./promotion-image";
 
 type ActiveSubscription = NonNullable<ClientSubscriptionDto["subscription"]>;
@@ -18,11 +19,14 @@ type ActiveSubscription = NonNullable<ClientSubscriptionDto["subscription"]>;
 export function PlanRow({
   frozen = false,
   onPress,
+  startsLater = false,
   subscription,
 }: {
   /** Follow-up 334 (C02g): today falls in an approved freeze. */
   frozen?: boolean;
   onPress: () => void;
+  /** Board I1-inicio-reservada: her Plan has not started, so the line gives its day. */
+  startsLater?: boolean;
   subscription: ActiveSubscription;
 }) {
   const fetcher = useClientFetcher();
@@ -31,8 +35,12 @@ export function PlanRow({
   const today = boliviaCivilDate(new Date());
   const { left } = planClasses(subscription);
   const of = subscription.originalClassAllowance + (subscription.extraClasses ?? 0);
-  const title = planCardTitle(subscription.planName, subscription.endsOn, today);
-  const subtitle = planCardSubtitle({ frozen, home, left, today });
+  const title = startsLater
+    ? subscription.planName
+    : planCardTitle(subscription.planName, subscription.endsOn, today);
+  const subtitle = startsLater
+    ? startsOnLine(subscription.startsOn)
+    : planCardSubtitle({ frozen, home, left, today });
   const spoken = [
     "Mi plan",
     subscription.planName,

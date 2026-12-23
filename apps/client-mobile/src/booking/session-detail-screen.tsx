@@ -9,6 +9,7 @@ import {
   boliviaCivilDate,
   isInsideCancellationWindow,
   NoticeRow,
+  planToStart,
   PrimaryButton,
   QueryFailure,
   Screen,
@@ -42,7 +43,7 @@ import { FooterNotice } from "./footer-notice";
 import { FrozenBookingFooter } from "./frozen-booking-footer";
 import { OwnBookingFooter } from "./own-booking-footer";
 import { PausedBookingFooter } from "./paused-booking-footer";
-import { usesLine } from "./session-detail-copy";
+import { planStartsLine, usesLine } from "./session-detail-copy";
 import { SessionFacts } from "./session-facts";
 import { SessionHero } from "./session-hero";
 import { useInSessionPanel } from "./session-panel-context";
@@ -200,9 +201,13 @@ export function SessionDetailScreen({
     (next == null || classDay < next.startsOn);
   // Follow-up 337h (owner): a class she cannot book drops the cancel row.
   const ownBooking = detail.yourBooking ?? null;
+  // Board I1-clase-antes: a class before her Plan starts is not covered by it.
+  const ahead = planToStart(view);
+  const beforePlan = ahead !== null && !waitlisted && classDay < ahead.startsOn;
   const blocked =
     ownBooking === null
       ? refusal !== null ||
+        beforePlan ||
         (pause !== undefined
           ? !awaitsReceipt(pause)
           : frozenOnClassDay ||
@@ -301,6 +306,8 @@ export function SessionDetailScreen({
               onRegularize={() => navigation.navigate("RegularizePayment")}
               pause={pause}
             />
+          ) : beforePlan ? (
+            <BlockedFooter reason={planStartsLine(ahead.startsOn)} />
           ) : frozenOnClassDay && view?.freeze != null ? (
             <FrozenBookingFooter
               endsOn={view.freeze.endsOn}

@@ -16,6 +16,7 @@ import { Image, StyleSheet, View } from "react-native";
 
 import { formatCivilDate } from "../home/home-format";
 import { planClasses } from "../home/plan-classes";
+import { planToStartLabel } from "../home/plan-to-start-card";
 import { pausedPlanLabel } from "./pause-copy";
 
 // FIX-089: the state in words, «Por vencer» included (Rosa Emma C12n:
@@ -44,6 +45,7 @@ function extraOrigin(line: string | null | undefined): string | null {
 export function SubscriptionHero({
   held = false,
   paused = false,
+  startsLater = false,
   status,
   subscription,
   voidedOn,
@@ -52,6 +54,8 @@ export function SubscriptionHero({
   held?: boolean;
   /** Follow-up 347, rule 46: a pause of either kind runs today (C12e, C12z). */
   paused?: boolean;
+  /** Boards I1-plan: paid, and its first day is still ahead. */
+  startsLater?: boolean;
   status: keyof typeof statusLabels | "expired";
   subscription: ClientSubscriptionSummaryDto;
   /** Follow-up 331 (C8): the day its sale was voided. */
@@ -61,8 +65,9 @@ export function SubscriptionHero({
   // Walkthrough n.º 61: live extra classes count with the Plan's own.
   const { left, breakdown } = expired ? { left: 0, breakdown: null } : planClasses(subscription);
   const origin = extraOrigin(subscription.extraClassesLine);
-  const end =
-    voidedOn === undefined
+  const end = startsLater
+    ? `empieza el ${formatCivilDate(subscription.startsOn)}`
+    : voidedOn === undefined
       ? `${expired ? "venció" : "vence"} el ${formatCivilDate(subscription.endsOn)}`
       : `compra anulada el ${formatCivilDate(voidedOn)}`;
   const detail =
@@ -105,7 +110,9 @@ export function SubscriptionHero({
         </Text>
         {/* C12s: beside a long name no label fits, and the card below says it. */}
         {held ? null : (
-          <StatePill tone="onRose">{paused ? pausedPlanLabel : statusLabels[status]}</StatePill>
+          <StatePill tone="onRose">
+            {startsLater ? planToStartLabel : paused ? pausedPlanLabel : statusLabels[status]}
+          </StatePill>
         )}
       </View>
       <View style={[styles.count, styles.countOnHero]} testID="subscription-hero-count">

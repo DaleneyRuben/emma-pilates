@@ -1,4 +1,4 @@
-import { bookingOpensOn, confirmedTerm } from "./confirmed-term";
+import { confirmedTerm, newPlanOpensOn } from "./confirmed-term";
 
 const active = { id: "sub-1", startsOn: "2026-12-10", endsOn: "2027-01-08" };
 const renewal = { id: "sub-2", startsOn: "2027-01-09", endsOn: "2027-02-07" };
@@ -43,22 +43,22 @@ describe("confirmedTerm", () => {
   });
 });
 
-describe("bookingOpensOn", () => {
+describe("newPlanOpensOn", () => {
   const today = "2026-11-27";
 
   it("opens her first Plan's classes with the Booking Window", () => {
-    expect(bookingOpensOn("2026-12-07", 7, null, today)).toBe("2026-12-01");
+    expect(newPlanOpensOn("2026-12-07", 7, null, today)).toBe("2026-12-01");
   });
 
   it("does not take the Plan that starts later for one that books today", () => {
     const later = { startsOn: "2026-12-07", remainingClassAllowance: 8 };
-    expect(bookingOpensOn("2026-12-07", 7, later, today)).toBe("2026-12-01");
+    expect(newPlanOpensOn("2026-12-07", 7, later, today)).toBe("2026-12-01");
   });
 
   it("is null while the Plan she has still has classes", () => {
     const active = { startsOn: "2026-11-01", remainingClassAllowance: 2 };
-    expect(bookingOpensOn("2026-12-07", 7, active, today)).toBeNull();
-    expect(bookingOpensOn("2026-12-07", 7, { ...active, remainingClassAllowance: 0 }, today)).toBe(
+    expect(newPlanOpensOn("2026-12-07", 7, active, today)).toBeNull();
+    expect(newPlanOpensOn("2026-12-07", 7, { ...active, remainingClassAllowance: 0 }, today)).toBe(
       "2026-12-01",
     );
   });

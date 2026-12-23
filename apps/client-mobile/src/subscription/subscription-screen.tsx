@@ -5,12 +5,16 @@ import {
 } from "@pilates/api-contracts";
 import {
   boliviaCivilDate,
+  bookingOpensOn,
+  bookingWindowDays,
   BrandToast,
   formatBolivianos,
   type GlyphName,
   illustrations,
   MainCard,
+  NoticeRow,
   OutlinedButton,
+  planToStart,
   PrimaryButton,
   QueryFailure,
   Screen,
@@ -32,7 +36,9 @@ import { StyleSheet, View } from "react-native";
 import { seeWhatsComing } from "../presale/coming-soon";
 import { useBackLabel } from "../ui/back-label";
 import { useClientFetcher } from "../client-fetcher";
+import { type BookingListParams, bookingList } from "../booking/booking-list";
 import { guestPassCopy } from "../home/guest-pass-copy";
+import { bookingOpensLine } from "../home/plan-to-start-card";
 import { currentPlan, planRecommendation } from "../plans/plan-catalog";
 import { formatCivilDate } from "../home/home-format";
 import { FreezeCard, freezeCardState } from "./freeze-card";
@@ -44,7 +50,10 @@ import { DetailRows, SubscriptionHero } from "./subscription-parts";
 
 type SubscriptionNavigation = {
   goBack: () => void;
-  navigate: (screen: "FreezePlan" | "Plans" | "RegularizePayment") => void;
+  navigate: {
+    (screen: "Booking", params: BookingListParams): void;
+    (screen: "FreezePlan" | "Plans" | "RegularizePayment"): void;
+  };
 };
 
 /**
@@ -144,22 +153,32 @@ export function SubscriptionScreen() {
   // Walkthrough n.º 56 and 60: a Guest Pass is one free class, never renewed.
   const guestPass = guestPassCopy(data);
   const today = boliviaCivilDate(new Date());
+  // Owner, 2026-12-23 (boards I1-plan): paid, with its first day still ahead.
+  const ahead = planToStart(data);
+  const opensOn =
+    ahead === null ? today : bookingOpensOn(ahead.startsOn, bookingWindowDays(studioRules));
   const recommendation = planRecommendation(
     currentPlan(data, plans.data?.status === 200 ? plans.data.data : []) ?? undefined,
   );
   // Round 2 (one fact once): the end and the next plan are said on the card
   // and in the notice, so Detalles keeps the end only when no card says it
   // (a used guest class, C12k2).
-  const details: [string, string][] = [
-    ...(recommendation === null ? [] : [["Recomendado", recommendation] as [string, string]]),
-    ["Empezó", formatCivilDate(subscription.startsOn)],
-  ];
+  const details: [string, string][] =
+    ahead !== null
+      ? [
+          ["Empieza", formatCivilDate(ahead.startsOn)],
+          ["Vence", formatCivilDate(ahead.endsOn)],
+        ]
+      : [
+          ...(recommendation === null ? [] : [["Recomendado", recommendation] as [string, string]]),
+          ["Empezó", formatCivilDate(subscription.startsOn)],
+        ];
   if (guestPass !== null && guestPass.next !== "book")
     details.push(["Vence", formatCivilDate(subscription.endsOn)]);
 
   // FIX-082 (Mi plan option A): the discount sits under «Renovar mi plan».
   const notices: PlanNotice[] = [];
-  if (nextSubscription) {
+  if (nextSubscription && ahead === null) {
     notices.push({
       icon: "calendar",
       text: `Tu próximo plan empieza el ${formatCivilDate(nextSubscription.startsOn)}.`,
@@ -197,6 +216,7 @@ export function SubscriptionScreen() {
                 <SubscriptionHero
                   held={pause !== undefined}
                   paused={cardState === "running"}
+                  startsLater={ahead !== null}
                   status={status}
                   subscription={subscription}
                   voidedOn={voidedOn}
@@ -219,6 +239,18 @@ export function SubscriptionScreen() {
                   onRegularize={() => navigation.navigate("RegularizePayment")}
                   pause={pause}
                 />
+              )}
+              {ahead === null || pause !== undefined ? null : (
+                <View testID="subscription-to-start">
+                  {opensOn <= today ? (
+                    <PrimaryButton
+                      label="Reservar una clase"
+                      onPress={() => navigation.navigate("Booking", bookingList())}
+                    />
+                  ) : (
+                    <NoticeRow icon="info" message={bookingOpensLine(opensOn)} />
+                  )}
+                </View>
               )}
               {canRenew ? (
                 // C12 (344s): the button as wide as the plan card, its hint under it.
@@ -252,6 +284,17 @@ export function SubscriptionScreen() {
                 />
               )}
               <DetailRows rows={details} title="Detalles" />
+              {data.previousPlan === undefined ? null : (
+                <DetailRows
+                  rows={[
+                    [
+                      data.previousPlan.planName,
+                      `Venció el ${formatCivilDate(data.previousPlan.endsOn)}`,
+                    ],
+                  ]}
+                  title="Último plan"
+                />
+              )}
               {expired || (guestPass !== null && nextSubscription == null) ? (
                 <View>
                   <SectionTitle>Elige tu próximo plan</SectionTitle>

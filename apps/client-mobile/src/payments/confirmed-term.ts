@@ -1,4 +1,4 @@
-import { addCivilDays } from "@pilates/mobile-core";
+import { bookingOpensOn } from "@pilates/mobile-core";
 
 type Term = { id: string; startsOn: string; endsOn: string };
 type Standing = { startsOn: string; remainingClassAllowance: number };
@@ -34,12 +34,12 @@ export function confirmedTerm(
  * The first day she can book in a Plan that starts later, whose classes open
  * with the Booking Window. Null while the Plan she has still books for her.
  */
-export function bookingOpensOn(
+export function newPlanOpensOn(
   startsOn: string,
   windowDays: number,
   active: Standing | null | undefined,
   today: string,
 ): string | null {
   const books = active != null && active.startsOn <= today && active.remainingClassAllowance > 0;
-  return books ? null : addCivilDays(startsOn, 1 - windowDays);
+  return books ? null : bookingOpensOn(startsOn, windowDays);
 }

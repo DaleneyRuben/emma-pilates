@@ -22,7 +22,7 @@ import { BackHandler, StyleSheet } from "react-native";
 import { useClientFetcher } from "../client-fetcher";
 import { useRetryCachedHome } from "../home/retry-cached-home";
 import { useBackLabel } from "../ui/back-label";
-import { bookingOpensOn, confirmedTerm } from "./confirmed-term";
+import { confirmedTerm, newPlanOpensOn } from "./confirmed-term";
 import { PaymentStatusLoading } from "./payment-loading";
 import { PaymentStatusView } from "./payment-status-view";
 import { useResendReceipt } from "./use-resend-receipt";
@@ -117,7 +117,7 @@ export function PaymentStatusScreen() {
   const opensOn =
     term.startsOn === undefined || plans === undefined
       ? null
-      : bookingOpensOn(term.startsOn, bookingWindowDays(studioRules), plans.subscription, today);
+      : newPlanOpensOn(term.startsOn, bookingWindowDays(studioRules), plans.subscription, today);
 
   return (
     <Screen style={styles.screen}>
