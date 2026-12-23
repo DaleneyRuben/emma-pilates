@@ -48,6 +48,33 @@ export const loadFutureSubscriptionId = async (
   return future?.id ?? null;
 };
 
+// Courtesy Access may fill the days from today to the eve of a first plan
+// already queued. Starting later is refused: the database takes one future
+// Subscription per Client.
+export const loadPlanBlockingCourtesy = async (
+  transaction: Transaction,
+  input: {
+    clientId: string;
+    today: Date;
+    startsOn: Date;
+    endsOn: Date;
+    running: boolean;
+  },
+): Promise<string | null> => {
+  const id = await loadFutureSubscriptionId(
+    transaction,
+    input.clientId,
+    input.today,
+  );
+  if (id === null || input.running) return id;
+  if (input.startsOn.getTime() > input.today.getTime()) return id;
+  const queued = await transaction.subscription.findUniqueOrThrow({
+    where: { id },
+    select: { startsOn: true },
+  });
+  return input.endsOn.getTime() < queued.startsOn.getTime() ? null : id;
+};
+
 // The Start Date the sale commits to. A renewal that still holds classes
 // ignores the requested date; every other sale must sit inside the window.
 export const allocateStartDate = (input: {
@@ -63,10 +90,13 @@ export const allocateStartDate = (input: {
   subscriptionIdToEndEarly: string | null;
   endsOn?: Date;
 } => {
+  const running =
+    input.active !== null &&
+    input.active.endsOn.getTime() >= input.today.getTime();
+  if (input.sold === true && input.requested !== null && !running) {
+    return { startsOn: input.requested, subscriptionIdToEndEarly: null };
+  }
   if (input.active === null) {
-    if (input.sold === true && input.requested !== null) {
-      return { startsOn: input.requested, subscriptionIdToEndEarly: null };
-    }
     return {
       startsOn: resolveStartDate({
         today: input.today,

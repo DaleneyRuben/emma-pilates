@@ -199,6 +199,43 @@ describe('buying again after a voided plan', () => {
     });
   });
 
+  it('confirms the plan in review for its day when an older plan is on file', async () => {
+    const buyer = await newBuyer('Con plan anterior');
+    const { clientId } = buyer.client;
+    await world.sell(clientId, '2026-08-01', '2026-08-30');
+    const running = await world.sell(clientId, '2026-08-31', '2026-09-29');
+    const { id } = await buyer.reception('2026-10-10', after(1));
+    await buyer.voidSale(running.paymentId!, after(2));
+    await buyer.confirm(id, after(3));
+    await expect(buyer.live()).resolves.toContain(
+      '2026-10-10 → 2026-11-08, 8, ACTIVE',
+    );
+  });
+
+  it('lets a courtesy run until the day before a first plan, not into it', async () => {
+    const buyer = await newBuyer('Cortesía antes');
+    await buyer.cash('2026-10-01', after(1));
+    const give = (endsOn: string, startsOn?: string) =>
+      codeOf(
+        createPrismaCourtesyAccess(world.prisma, { now: () => after(2) }).grant(
+          {
+            clientId: buyer.client.clientId,
+            endsOn: day(endsOn),
+            ...(startsOn === undefined ? {} : { startsOn: day(startsOn) }),
+          },
+          world.administrator,
+          randomUUID(),
+        ),
+      );
+    await expect(give('2026-10-01')).resolves.toBe(
+      'future_subscription_exists',
+    );
+    await expect(give('2026-09-30', '2026-09-25')).resolves.toBe(
+      'future_subscription_exists',
+    );
+    await expect(give('2026-09-30')).resolves.toBe('resolved');
+  });
+
   it('still refuses another next plan while a real one is queued', async () => {
     const buyer = await voidedNext('Próximo real');
     await buyer.cash('2026-10-18', after(3));
