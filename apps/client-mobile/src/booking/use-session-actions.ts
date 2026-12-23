@@ -19,6 +19,7 @@ import { useClientFetcher } from "../client-fetcher";
 import { actionFailure } from "./action-failure";
 import { blocksBooking } from "./blocked-footer";
 import { problemMessage } from "./session-detail-copy";
+import type { MovingBooking } from "./same-day-alternatives";
 import type { ConfirmedBooking } from "./session-detail-screen";
 
 const leaveFailure = "No pudimos sacarte de la lista de espera. Inténtalo de nuevo.";
@@ -33,6 +34,8 @@ export type DetailNavigation = {
       screen: "Bookings",
       params: { screen: "MyBookings"; params?: { confirmed: ConfirmedBooking } },
     ): void;
+    // Idea 14: from the late-cancel sheet, over the class in this same tab.
+    (screen: "Reschedule", params: { booking: MovingBooking }): void;
     // M14: the first class card opens «Cómo funciona el estudio» in Perfil.
     (screen: "ProfileTab", params: { screen: "StudioRules"; initial: false }): void;
   };

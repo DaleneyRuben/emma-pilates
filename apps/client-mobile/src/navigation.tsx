@@ -137,6 +137,8 @@ const BookingStack = createNativeStackNavigator({
   screens: {
     Browse: BrowseSessionsScreen,
     SessionDetail: SessionDetailScreen,
+    // Idea 14: a class opened from Reservar moves from its late-cancel sheet.
+    Reschedule: RescheduleScreen,
     ...planScreens,
   },
 });
