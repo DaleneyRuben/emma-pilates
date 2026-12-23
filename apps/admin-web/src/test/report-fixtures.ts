@@ -5,6 +5,7 @@ import type {
   MonthCostLineDto,
   MonthResultDto,
 } from "@pilates/api-contracts";
+import { addMonths } from "../lib/bolivia-time";
 import { centro } from "./booking-handlers";
 
 export const incomeReportPath = "/api/v1/administrator/reports/income";
@@ -116,6 +117,12 @@ export const seededMonthResult = (month: string): MonthResultDto => ({
       costLine("nutritionist", null, 0, 45_000),
     ],
     unpaidClasses: 143,
+    unpaidClassesEstimated: false,
+    // What is paid in a month was worked in the one before.
+    unpaidClassesMonth: `${addMonths(month, -1)}-01`,
+    unpaidSalaryMonths: [`${addMonths(month, -1)}-01`],
+    salaryMonths: [`${addMonths(month, -1)}-01`],
+    payStartsNextMonth: false,
     unpaidConsultations: 9,
   },
   breakEvenProgress: {

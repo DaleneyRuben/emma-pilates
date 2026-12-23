@@ -125,7 +125,7 @@ describe("AW16 Finanzas on a desktop browser", () => {
       "Costo | Pagado | Por pagar",
       "Internet | Bs 0 | Bs 250",
       "Alquiler | Bs 8.500 | —",
-      "Sueldos de recepción y coordinación | Bs 0 | Bs 12.125",
+      "Sueldos de septiembre · recepción y coordinación | Bs 0 | Bs 12.125",
       "Instructoras | Bs 0 | Bs 9.295",
       "Nutricionista | Bs 0 | Bs 450",
       "Total | Bs 8.500 | Bs 22.120",

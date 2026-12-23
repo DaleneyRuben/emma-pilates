@@ -145,9 +145,7 @@ describe("the break-even on Inicio", () => {
       "100",
     );
     expect(
-      within(region).getByText(
-        "Lo que cobres desde ahora es ganancia, menos el impuesto.",
-      ),
+      within(region).getByText("Ya cubres todo lo que se paga este mes."),
     ).toBeVisible();
     expect(within(region).queryByText(/faltan|planes/)).toBeNull();
   });
@@ -192,8 +190,8 @@ describe("the break-even on Inicio", () => {
       "Gastos registradosBs 8.500",
       "SueldosBs 0",
       "InternetBs 250",
-      "Sueldos de recepción y coordinaciónBs 12.125",
-      "Instructoras · unas 143 clasesBs 9.295",
+      "Sueldos de octubre · recepción y coordinaciónBs 12.125",
+      "Instructoras · 143 clases de octubreBs 9.295",
       "Nutricionista · 9 consultasBs 450",
       "16 % de lo que cobres hasta la metaBs 5.832,38",
     ]);
@@ -207,6 +205,29 @@ describe("the break-even on Inicio", () => {
       ),
     ).toBeVisible();
   });
+
+  it.each([true, false])(
+    "says that this month's salaries count in the next, only in the opening one (%s)",
+    async (payStartsNextMonth) => {
+      const { costs } = seededMonthResult("2026-11");
+      if (costs === undefined) throw new Error("the fixture has costs");
+      server.use(month({ costs: { ...costs, payStartsNextMonth } }));
+      const { user } = renderAdmin("/");
+      await user.click(
+        await within(await card()).findByRole("button", {
+          name: "Ver cómo se calcula",
+        }),
+      );
+      const panel = await screen.findByRole("dialog", {
+        name: "Cómo se calcula",
+      });
+      expect(
+        within(panel).queryAllByText(
+          "Los sueldos de noviembre cuentan en diciembre, cuando se pagan.",
+        ),
+      ).toHaveLength(payStartsNextMonth ? 1 : 0);
+    },
+  );
 
   it("says it is loading, and that it could not load", async () => {
     let answer: (response: Response) => void = () => undefined;
