@@ -169,6 +169,16 @@ describe('Unfinished purchases (PostgreSQL)', () => {
     );
   });
 
+  it('leaves out who closed her account', async () => {
+    const { client } = await studio.begin('Cerró su cuenta');
+    await studio.prisma.client.update({
+      where: { id: client.clientId },
+      data: { deletedAt: studio.later(hour) },
+    });
+
+    await expect(studio.namesAt(studio.later(2 * hour))).resolves.toEqual([]);
+  });
+
   // Owner, 2026-12-23: the price of a Plan is public, so she sees it too.
   it('sends the Coordinator what the Administrator reads', async () => {
     await studio.begin('Con monto');

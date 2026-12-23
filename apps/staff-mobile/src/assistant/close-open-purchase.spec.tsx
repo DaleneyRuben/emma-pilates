@@ -36,8 +36,10 @@ const inTheWay = "La clienta tiene una compra en curso desde la app.";
 function openSale({
   found = () => jsonResponse({ purchase }),
   close = () => new Response(null, { status: 204 }),
+  hold = () => jsonResponse({ code: "purchase_intent_open_exists" }, 409),
 }: {
   found?: () => Response;
+  hold?: () => Response;
   close?: () => Response;
 } = {}) {
   const closed = jest.fn(close);
@@ -51,6 +53,7 @@ function openSale({
       jsonResponse({ invoiceData: null }),
     "POST /api/v1/assistant/clients/client-valentina/cash-payments": () =>
       jsonResponse({ code: "purchase_intent_open_exists" }, 409),
+    "POST /api/v1/assistant/clients/client-valentina/qr-hold": () => hold(),
     "/api/v1/assistant/clients/client-valentina/open-purchase": found,
     "POST /api/v1/assistant/purchase-intents/intent-valentina/close": () => closed(),
   });
@@ -112,6 +115,31 @@ describe("closing the purchase that stops a sale", () => {
     expect(screen.queryByText(inTheWay)).toBeNull();
     expect(screen.queryByRole("button", { name: "Cerrar su compra" })).toBeNull();
     expect(screen.getByRole("button", charge)).toBeEnabled();
+  });
+
+  it("stops the QR too, and shows it once the purchase is closed", async () => {
+    let open = true;
+    const { closed, screen: rendering } = openSale({
+      close: () => {
+        open = false;
+        return new Response(null, { status: 204 });
+      },
+      hold: () =>
+        open
+          ? jsonResponse({ code: "purchase_intent_open_exists" }, 409)
+          : jsonResponse({ amountDueCentavos: 47_600, heldUntil: null }),
+    });
+    const screen = await rendering;
+    await waitFor(() => expect(screen.getByRole("button", charge)).toBeEnabled());
+    await fireEvent.press(screen.getByRole("radio", { name: /^QR/ }));
+    await screen.findByText(inTheWay);
+    await fireEvent.press(screen.getByRole("button", { name: "Cerrar su compra" }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Cerrar compra" }));
+
+    expect(await screen.findByText("Compra cerrada. Ya puedes cobrarle.")).toBeOnTheScreen();
+    expect(closed).toHaveBeenCalledTimes(1);
+    await fireEvent.press(screen.getByRole("radio", { name: /^QR/ }));
+    expect(await screen.findByTestId("front-desk-send")).toBeOnTheScreen();
   });
 
   it("warns about a photo, and names no founder place she does not hold", async () => {
