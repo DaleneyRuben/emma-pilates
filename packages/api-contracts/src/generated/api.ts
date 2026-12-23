@@ -271,6 +271,7 @@ import type {
   PendingUploadDto,
   PendingVerificationResendDto,
   PlanDto,
+  PlanEndingListDto,
   PlanInputDto,
   PlanQuotesDto,
   PlanVisibilityDto,
@@ -29131,6 +29132,180 @@ export function useListFirstClass<
   queryKey: DataTag<QueryKey, TData, TError>;
 } {
   const queryOptions = getListFirstClassQueryOptions(options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export type listPlansEndingResponse200 = {
+  data: PlanEndingListDto;
+  status: 200;
+};
+
+export type listPlansEndingResponseSuccess = listPlansEndingResponse200 & {
+  headers: Headers;
+};
+export type listPlansEndingResponse = listPlansEndingResponseSuccess;
+
+export const getListPlansEndingUrl = () => {
+  return `/api/v1/administrator/plans-ending`;
+};
+
+export const listPlansEnding = async (
+  options?: RequestInit,
+  fetchFn?: typeof globalThis.fetch,
+): Promise<listPlansEndingResponse> => {
+  const res = await (fetchFn ?? fetch)(getListPlansEndingUrl(), {
+    ...options,
+    method: "GET",
+  });
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: listPlansEndingResponse["data"] = body ? JSON.parse(body) : {};
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as listPlansEndingResponse;
+};
+
+export const getListPlansEndingQueryKey = () => {
+  return [`/api/v1/administrator/plans-ending`] as const;
+};
+
+export const getListPlansEndingQueryOptions = <
+  TData = Awaited<ReturnType<typeof listPlansEnding>>,
+  TError = unknown,
+>(options?: {
+  query?: Partial<
+    UseQueryOptions<Awaited<ReturnType<typeof listPlansEnding>>, TError, TData>
+  >;
+  fetch?: RequestInit;
+  fetcher?: typeof globalThis.fetch;
+}) => {
+  const {
+    query: queryOptions,
+    fetch: fetchOptions,
+    fetcher: fetcherFn,
+  } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListPlansEndingQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listPlansEnding>>> = ({
+    signal,
+  }) => listPlansEnding({ signal, ...fetchOptions }, fetcherFn);
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listPlansEnding>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type ListPlansEndingQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listPlansEnding>>
+>;
+export type ListPlansEndingQueryError = unknown;
+
+export function useListPlansEnding<
+  TData = Awaited<ReturnType<typeof listPlansEnding>>,
+  TError = unknown,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listPlansEnding>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listPlansEnding>>,
+          TError,
+          Awaited<ReturnType<typeof listPlansEnding>>
+        >,
+        "initialData"
+      >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useListPlansEnding<
+  TData = Awaited<ReturnType<typeof listPlansEnding>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listPlansEnding>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listPlansEnding>>,
+          TError,
+          Awaited<ReturnType<typeof listPlansEnding>>
+        >,
+        "initialData"
+      >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useListPlansEnding<
+  TData = Awaited<ReturnType<typeof listPlansEnding>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listPlansEnding>>,
+        TError,
+        TData
+      >
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+
+export function useListPlansEnding<
+  TData = Awaited<ReturnType<typeof listPlansEnding>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listPlansEnding>>,
+        TError,
+        TData
+      >
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getListPlansEndingQueryOptions(options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,

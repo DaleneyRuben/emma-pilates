@@ -7469,6 +7469,33 @@
         ]
       }
     },
+    "/api/v1/administrator/plans-ending": {
+      "get": {
+        "operationId": "listPlansEnding",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanEndingListDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "PlansEnding"
+        ]
+      }
+    },
     "/api/v1/administrator/clients/{clientId}/acquisition": {
       "get": {
         "operationId": "getClientAcquisition",
@@ -21728,6 +21755,84 @@
           "missed",
           "came",
           "month",
+          "totalItems"
+        ]
+      },
+      "PlanEndingDto": {
+        "type": "object",
+        "properties": {
+          "clientId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "photo": {
+            "nullable": true,
+            "description": "Her photo (FIX-041), null while her initials stand in",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ClientPhotoDto"
+              }
+            ]
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true
+          },
+          "planEndsOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "classesLeft": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Classes she can still book, extra ones too"
+          },
+          "group": {
+            "type": "string",
+            "enum": [
+              "within_7_days",
+              "within_15_days",
+              "within_30_days"
+            ],
+            "description": "The first one is also for two classes or fewer"
+          },
+          "discountUntil": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "Last day the next Plan may start and keep the founder discount"
+          }
+        },
+        "required": [
+          "clientId",
+          "name",
+          "photo",
+          "phone",
+          "planEndsOn",
+          "classesLeft",
+          "group",
+          "discountUntil"
+        ]
+      },
+      "PlanEndingListDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlanEndingDto"
+            }
+          },
+          "totalItems": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
           "totalItems"
         ]
       },
