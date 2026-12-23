@@ -5,7 +5,12 @@ import {
   type LoggedClientContactDto,
   type LoggedClientContactDtoOutcome,
 } from "@pilates/api-contracts";
-import { boliviaCivilDate, isCompletePhone, phoneWithFlag } from "@pilates/mobile-core";
+import {
+  boliviaCivilDate,
+  isCompletePhone,
+  phoneWithFlag,
+  whatsAppHref,
+} from "@pilates/mobile-core";
 
 /**
  * Design principles §3.7 and OQ-20 (a): a new Client's reason after «Nueva»,
@@ -15,15 +20,6 @@ export const contactAlertReasons: Record<ContactAlertItemDtoReasonsItem, string>
   no_booking_7_days: "7 días sin reservar",
   fewer_than_2_classes_by_day_15: "pocas clases en 15 días",
   fewer_than_4_classes_in_first_30_days: "pocas clases este mes",
-};
-
-export const whatsAppHref = (phone: string): string | null => {
-  const digits = phone.replace(/\D/g, "");
-  if (digits.length === 0) return null;
-  // FIX-037: a stored «+<code> <digits>» keeps its own country.
-  const withCountry =
-    phone.trim().startsWith("+") || digits.startsWith("591") ? digits : `591${digits}`;
-  return `https://wa.me/${withCountry}`;
 };
 
 /** «tel:+59170011001», the WhatsApp link's digits (FIX-037 keeps her own code). */
@@ -36,8 +32,8 @@ export const contactPhoneLabel = (phone: string | null): string => {
   return isCompletePhone(phone) ? phoneWithFlag(phone) : "Celular incompleto";
 };
 
-export const contactWhatsAppHref = (phone: string | null): string | null =>
-  phone !== null && isCompletePhone(phone) ? whatsAppHref(phone) : null;
+/** WhatsApp to a usable phone, with its message when given; the web shares it. */
+export const contactWhatsAppHref = whatsAppHref;
 
 /**
  * E-K03 / K03a / C14a: why there is no WhatsApp for her, or null when her
