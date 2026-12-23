@@ -7754,7 +7754,7 @@ B. **The price (08, 09, S09).** As a founder, **Elige tu plan** shows the
 C. **The banner (12).** As a founder with a current Subscription, **Mi
    plan** shows «Renueva antes del {fecha}.» The date is the day after 7
    uncovered days: the real end plus 8 days. After the Plan ended the date
-   stays under **Comprar un plan** (Test 270). None when the membership is lost.
+   stays under **Comprar un plan** (Test 271). None when the membership is lost.
 D. **The gap.** A nightly job ends a membership when more than 7 days are
    uncovered after the stored end. A gap of exactly 7 uncovered days keeps it.
    A lost membership does not return on a later Payment. Running the job
@@ -15796,7 +15796,7 @@ E. **What a late cancel costs, before and after booking (client).** Open a class
    3. Change the cancellation window in the studio's rules: the row follows it.
    4. No row on a full class she has not booked, without a plan, or once the class has started.
 
-## Test 270: the notice before losing the 15 %, and the price of the chosen day (idea 9, 2026-12-23)
+## Test 271: the notice before losing the 15 %, and the price of the chosen day (idea 9, 2026-12-23)
 
 The server goes first: an app on an older server shows the prices as before. No migration, no native change. A, B and C on a phone and a tablet of each platform (client); D the same (staff). The admin web sells no plans, so nothing changes there. Use a client with the founder discount whose Plan ended on Wednesday 25 November: her last day is Thursday 3 December.
 
