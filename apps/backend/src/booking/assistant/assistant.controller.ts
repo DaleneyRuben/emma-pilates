@@ -214,6 +214,9 @@ export class AssistantClientsController {
           }),
       subscription: {
         status: overview.subscription.status,
+        ...(overview.subscription.startsLater === undefined
+          ? {}
+          : { startsLater: overview.subscription.startsLater }),
         subscription: toSubscriptionDto(overview.subscription.subscription),
         nextSubscription: toSubscriptionDto(
           overview.subscription.nextSubscription ?? null,

@@ -160,6 +160,12 @@ export class ClientSubscriptionDto {
   @ApiProperty({ enum: clientSubscriptionStatuses })
   status!: ClientSubscriptionStatus;
 
+  @ApiPropertyOptional({
+    description:
+      'True when nothing is in force and `subscription` is a paid Plan that starts after today, on its startsOn. `status` is then `active` and `nextSubscription` the same Plan, which builds up to 1.7.0 draw. Absent otherwise.',
+  })
+  startsLater?: boolean;
+
   @ApiPropertyOptional({ type: ClientSubscriptionSummaryDto, nullable: true })
   subscription!: ClientSubscriptionSummaryDto | null;
 

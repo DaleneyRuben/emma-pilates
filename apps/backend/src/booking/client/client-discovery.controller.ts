@@ -177,6 +177,9 @@ export class ClientProfileController {
 
     return {
       status: view.status,
+      ...(view.startsLater === undefined
+        ? {}
+        : { startsLater: view.startsLater }),
       nextSubscription:
         view.nextSubscription == null
           ? null

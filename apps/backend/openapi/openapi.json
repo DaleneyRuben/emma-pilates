@@ -14953,6 +14953,10 @@
               "none"
             ]
           },
+          "startsLater": {
+            "type": "boolean",
+            "description": "True when nothing is in force and `subscription` is a paid Plan that starts after today, on its startsOn. `status` is then `active` and `nextSubscription` the same Plan, which builds up to 1.7.0 draw. Absent otherwise."
+          },
           "subscription": {
             "nullable": true,
             "type": "object",
@@ -18873,7 +18877,7 @@
               "expired",
               "none"
             ],
-            "description": "`expired` when the Client had a Plan before, `none` if never"
+            "description": "`active` with a Plan in force or a paid one yet to start (then planStartsOn is set), `expired` when the Client had a Plan before, `none` if never"
           },
           "remainingClassAllowance": {
             "type": "number",
