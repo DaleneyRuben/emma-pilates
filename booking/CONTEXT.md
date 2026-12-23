@@ -13,7 +13,7 @@ A client's access to a Plan over a fixed date range — from its Start Date to i
 _Avoid_: Membership
 
 **Start Date**:
-The first day of a Subscription, chosen by the client (or the Assistant) at purchase: today by default, at most 14 days later (Studio Settings). Before the studio's Opening Date, the Opening Date itself may be chosen even when it is further away (presale, [ADR-0005](./docs/adr/0005-validity-in-days-with-a-chosen-start-date.md)).
+The first day of a Subscription, chosen by the client (or the Assistant) at purchase: today by default, at most 14 days later (Studio Settings). Before the studio's Opening Date (presale), the Opening Date by default, at most 14 days after it ([ADR-0018](./docs/adr/0018-start-presale-plans-on-the-opening-day.md)).
 _Avoid_: Activation date, purchase date
 
 **Early Renewal**:

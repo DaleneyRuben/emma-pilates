@@ -12,7 +12,7 @@ export interface RecordFrontDeskTransferDto {
   branchId: string;
   /** The photographed transfer receipt, already READY */
   imageAssetId: string;
-  /** Chosen Start Date (booking ADR-0005). Omitted means today, or the day after the current Plan ends while it still has classes; then any day through 28 days after that end may be chosen (booking ADR-0013). Older builds omit it. */
+  /** Chosen Start Date (booking ADR-0005). Omitted means today, or the Opening Date while it is ahead, where an earlier day is moved too (booking ADR-0018), or the day after the current Plan ends while it still has classes; then any day through 28 days after that end may be chosen (booking ADR-0013). Older builds omit it. */
   startsOn?: string;
   /**
    * PAY-007 (owner, 2026-11-28): the NIT or CI and name for the invoice; absent or null is «Sin factura», as older builds send it
