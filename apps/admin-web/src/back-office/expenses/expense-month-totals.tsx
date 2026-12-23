@@ -6,8 +6,7 @@ import { InlineError } from "../../components/ui/inline-error";
 import { TextLink } from "../../components/ui/text-link";
 import { formatMonth } from "../../lib/bolivia-time";
 import { formatBolivianos } from "../../lib/money";
-import { expenseReportQueryOptions } from "../../report/report-queries";
-import { monthRange } from "./expense-queries";
+import { expenseMonthQueryOptions } from "./repeated-expense-queries";
 
 const monthName = (month: string) => {
   const name = formatMonth(month).split(" ")[0] ?? "";
@@ -16,8 +15,8 @@ const monthName = (month: string) => {
 
 /**
  * FIX-091 (W11 B): the month's standing Expenses totalled per category,
- * beside the table, read from AW16's expense report for the Branch (an
- * eliminated Expense counts for nothing). Its link swaps the table for the
+ * beside the table, a repeated one in the month it pays (an eliminated
+ * Expense counts for nothing). Its link swaps the table for the
  * month's eliminated Expenses and back.
  */
 export function ExpenseMonthTotals({
@@ -31,9 +30,7 @@ export function ExpenseMonthTotals({
   showingEliminated: boolean;
   onShowEliminated: (show: boolean) => void;
 }) {
-  const report = useQuery(
-    expenseReportQueryOptions(monthRange(month), branchId),
-  );
+  const report = useQuery(expenseMonthQueryOptions(branchId, month));
 
   return (
     <section
@@ -65,7 +62,7 @@ export function ExpenseMonthTotals({
       ) : (
         <>
           <p className="tipo-cifra-grande whitespace-nowrap">
-            {formatBolivianos(report.data.expensesCentavos)}
+            {formatBolivianos(report.data.totalCentavos)}
           </p>
           {report.data.byCategory.length === 0 ? (
             <p className="tipo-secundario">Sin gastos este mes.</p>

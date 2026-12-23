@@ -28,7 +28,7 @@ const concepts = (allBranches: boolean): Concept[] => [
   ...(allBranches
     ? [
         {
-          name: "Sueldos",
+          name: "Sueldos pagados",
           amount: (report: MonthReport) =>
             report.expenses.salaryPaymentsCentavos,
         },

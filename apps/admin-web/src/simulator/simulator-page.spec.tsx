@@ -7,7 +7,19 @@ import {
   signedInHandlers,
   staffProfilePath,
 } from "../test/session-handlers";
+import { monthResultPath, seededMonthResult } from "../test/report-fixtures";
 import { useNarrowViewport } from "../test/viewport";
+
+/** The month's Nutritionist cost, the one figure the page reads. */
+const nutritionistCost = (nutritionistCostCentavos: number) =>
+  http.get(apiUrl(monthResultPath), () =>
+    jsonResponse({
+      ...seededMonthResult("2026-11"),
+      nutritionistCostCentavos,
+    }),
+  );
+
+const quedaria = () => screen.findByRole("region", { name: "Quedaría al mes" });
 
 const heading = () =>
   screen.findByRole("heading", { level: 1, name: "Simulador" });
@@ -24,7 +36,7 @@ const fill = async (
 
 describe("Simulador on a desktop browser", () => {
   useMockServer();
-  beforeEach(() => server.use(...signedInHandlers()));
+  beforeEach(() => server.use(nutritionistCost(0), ...signedInHandlers()));
 
   it("shows the owner's check and its derivation, and nothing is saved", async () => {
     const { user } = renderAdmin("/informes/simulador");
@@ -44,7 +56,7 @@ describe("Simulador on a desktop browser", () => {
 
     // 143 classes × 4 × Bs 70 = Bs 40.040; tax Bs 6.406,40; Trainer pay
     // 143 × Bs 65 = Bs 9.295.
-    const result = screen.getByRole("region", { name: "Quedaría al mes" });
+    const result = await quedaria();
     expect(within(result).getByText("Bs 3.163,60")).toBeVisible();
     expect(within(result).getByText(/143 clases/)).toBeVisible();
     // FIX-091 (W12 A): what would come in and go out, beside the inputs.
@@ -66,7 +78,7 @@ describe("Simulador on a desktop browser", () => {
     // FIX-088: the derivation in words and bolivianos, not a raw formula.
     expect(
       screen.getByText(
-        "(costos fijos Bs 21.175 + pago a instructoras Bs 9.295) ÷ (1 − 16 % de impuesto) = Bs 36.273,81",
+        "(costos fijos Bs 21.175 + pago a instructoras Bs 9.295 + nutricionista Bs 0) ÷ (1 − 16 % de impuesto) = Bs 36.273,81",
       ),
     ).toBeVisible();
 
@@ -81,6 +93,57 @@ describe("Simulador on a desktop browser", () => {
     expect(
       within(projection).getByRole("row", { name: /6 meses Bajo/ }),
     ).toBeVisible();
+  });
+
+  it("adds the month's Nutritionist to the costs", async () => {
+    server.use(nutritionistCost(15_000));
+    renderAdmin("/informes/simulador");
+
+    const result = await quedaria();
+    expect(
+      within(
+        screen.getByRole("region", { name: "Punto de equilibrio" }),
+      ).getByText("Bs 36.452,38"),
+    ).toBeVisible();
+    expect(
+      screen.getByText(
+        "(costos fijos Bs 21.175 + pago a instructoras Bs 9.295 + nutricionista Bs 150) ÷ (1 − 16 % de impuesto) = Bs 36.452,38",
+      ),
+    ).toBeVisible();
+    // Bs 3.163,60 less the Bs 150; three months of the projection too.
+    expect(within(result).getByText("Bs 3.013,60")).toBeVisible();
+    expect(
+      within(
+        within(screen.getByRole("region", { name: "Proyección" })).getByRole(
+          "row",
+          { name: /3 meses Base/ },
+        ),
+      ).getByText("Bs 9.040,80"),
+    ).toBeVisible();
+  });
+
+  it("shows no result it cannot work out, and reads the Nutritionist again", async () => {
+    server.use(
+      http.get(
+        apiUrl(monthResultPath),
+        () => new Response(null, { status: 500 }),
+      ),
+    );
+    const { user } = renderAdmin("/informes/simulador");
+
+    expect(
+      await screen.findByText(
+        "No pudimos cargar el costo de la nutricionista.",
+      ),
+    ).toBeVisible();
+    expect(
+      screen.queryByRole("region", { name: "Punto de equilibrio" }),
+    ).toBeNull();
+    expect(screen.queryByRole("region", { name: "Proyección" })).toBeNull();
+
+    server.use(nutritionistCost(0));
+    await user.click(screen.getByRole("button", { name: "Reintentar" }));
+    expect(await quedaria()).toBeVisible();
   });
 
   it("moves the break-even up when the tax rate rises", async () => {
@@ -114,7 +177,7 @@ describe("Simulador on a desktop browser", () => {
     // Trainer pay is 143 × (Bs 65 + 2 × Bs 8) = Bs 11.583.
     expect(
       screen.getByText(
-        "(costos fijos Bs 21.175 + pago a instructoras Bs 11.583) ÷ (1 − 16 % de impuesto) = Bs 38.997,62",
+        "(costos fijos Bs 21.175 + pago a instructoras Bs 11.583 + nutricionista Bs 0) ÷ (1 − 16 % de impuesto) = Bs 38.997,62",
       ),
     ).toBeVisible();
     expect(
@@ -150,13 +213,13 @@ describe("Simulador on a desktop browser", () => {
 describe("Simulador on a narrow browser", () => {
   useMockServer();
   useNarrowViewport();
-  beforeEach(() => server.use(...signedInHandlers()));
+  beforeEach(() => server.use(nutritionistCost(0), ...signedInHandlers()));
 
   it("keeps the figures readable and the tab bar in place of the sidebar", async () => {
     renderAdmin("/informes/simulador");
     expect(await heading()).toBeVisible();
     expect(
-      screen.getByRole("region", { name: "Punto de equilibrio" }),
+      await screen.findByRole("region", { name: "Punto de equilibrio" }),
     ).toBeVisible();
     expect(screen.getByRole("region", { name: "Proyección" })).toBeVisible();
     expect(screen.getByRole("row", { name: /12 meses Alto/ })).toBeVisible();

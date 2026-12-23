@@ -2,6 +2,7 @@ import type {
   AdminExpenseCategoryDto,
   AdminExpenseDto,
   AdminExpensePageDto,
+  PendingExpenseDto,
 } from "@pilates/api-contracts";
 import { http } from "msw";
 import { centro } from "./booking-handlers";
@@ -70,40 +71,67 @@ export const expensePage = (
   ...extra,
 });
 
-export const expenseReportPath = "/api/v1/administrator/reports/expenses";
+const repeatedPath = "/api/v1/administrator/recurring-expenses";
+export const expenseMonthPath = `${repeatedPath}/month`;
+export const pendingExpensesPath = `${repeatedPath}/pending`;
+export const endRepeatedPath = `${repeatedPath}/:recurringExpenseId/end`;
 
-// FIX-091 (W11 B): the month's totals per category beside the table, read
-// from AW16's expense report for the selected Branch.
-export const expenseReportHandler = (
+export const rent = category("04", "Alquiler", true);
+export const internet = category("05", "Internet", true);
+
+/** One month of a repeated expense, still to pay. */
+export const pendingRow = (
+  suffix: string,
+  expenseCategory: AdminExpenseCategoryDto,
+  month: string,
+  rest: Partial<PendingExpenseDto> = {},
+): PendingExpenseDto => ({
+  recurringExpenseId: `8f000000-0000-5000-8000-0000000000${suffix}`,
+  month: `${month}-01`,
+  expenseCategoryId: expenseCategory.id,
+  expenseCategoryName: expenseCategory.name,
+  detail: null,
+  expectedCentavos: 650_000,
+  previousMonth: null,
+  ...rest,
+});
+
+// The selected Branch's month: its totals per category beside the table, a
+// repeated Expense in the month it pays, and what is still to pay.
+export const expenseMonthHandler = (
   byCategory: {
     category: AdminExpenseCategoryDto;
     totalCentavos: number;
   }[] = [],
   onRead: (params: URLSearchParams) => void = () => undefined,
+  pending: () => PendingExpenseDto[] = () => [],
 ) =>
-  http.get(apiUrl(expenseReportPath), ({ request }) => {
+  http.get(apiUrl(expenseMonthPath), ({ request }) => {
     const params = new URL(request.url).searchParams;
     onRead(params);
-    const expensesCentavos = byCategory.reduce(
-      (sum, row) => sum + row.totalCentavos,
-      0,
-    );
+    const toPay = pending();
     return jsonResponse({
-      from: params.get("from"),
-      until: params.get("until"),
-      branchId: params.get("branchId"),
-      totalCentavos: expensesCentavos,
-      expensesCentavos,
-      salaryPaymentsCentavos: 0,
+      month: `${params.get("month")}-01`,
+      pending: toPay,
+      pendingCentavos: toPay.reduce(
+        (sum, row) => sum + row.expectedCentavos,
+        0,
+      ),
+      totalCentavos: byCategory.reduce(
+        (sum, row) => sum + row.totalCentavos,
+        0,
+      ),
       byCategory: byCategory.map(({ category: row, totalCentavos }) => ({
         expenseCategoryId: row.id,
         expenseCategoryName: row.name,
         totalCentavos,
       })),
-      months: [],
-      generatedAt: "2026-11-19T12:00:00.000Z",
     });
   });
+
+/** What a new Expense of a category could be paying. */
+export const pendingExpensesHandler = (items: PendingExpenseDto[] = []) =>
+  http.get(apiUrl(pendingExpensesPath), () => jsonResponse({ items }));
 
 // AW15's list and AW14's Categoría choice read every Expense Category.
 export const categoriesHandler = (

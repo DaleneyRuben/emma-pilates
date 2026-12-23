@@ -19,7 +19,6 @@ import {
   revenueReportPath,
   emptyRevenueReport,
   monthResultPath,
-  openingBudgetPath,
   seededMonthResult,
 } from "../test/report-fixtures";
 import { signedInHandlers } from "../test/session-handlers";
@@ -84,23 +83,23 @@ describe("AW16 Finanzas on a desktop browser", () => {
     ).toBeVisible();
     expect(
       within(screen.getByRole("region", { name: "Resultado" })).getByText(
-        "−Bs 6.734,80",
+        "−Bs 28.704,80",
       ),
     ).toBeVisible();
+    const result = screen.getByRole("region", { name: "Resultado" });
     expect(
-      within(
-        screen.getByRole("region", { name: "Punto de equilibrio" }),
-      ).getByText("Bs 25.386,90"),
+      within(result).getByText(
+        "Ingresos menos impuesto y costos del mes, pagados y por pagar",
+      ),
     ).toBeVisible();
-    expect(screen.getByText("Costo de la nutricionista Bs 150")).toBeVisible();
-    const table = screen.getByRole("table", {
-      name: "Presupuesto frente a lo gastado",
-    });
-    const rent = within(table).getByRole("cell", { name: "Alquiler" })
-      .parentElement as HTMLElement;
-    expect(within(rent).getAllByText("Bs 8.500")).toHaveLength(2);
+    expect(within(result).getByText("Por pagar Bs 22.120")).toBeVisible();
+    const goal = screen.getByRole("region", { name: "Punto de equilibrio" });
+    expect(within(goal).getByText("Bs 36.452,38")).toBeVisible();
     expect(
-      within(table).getByRole("cell", { name: "Imprevistos (10 %)" }),
+      within(goal).getByText("Costos del mes más el impuesto"),
+    ).toBeVisible();
+    expect(
+      within(goal).getByText("Te faltan Bs 34.172,38 por cobrar"),
     ).toBeVisible();
     expect(router.state.location.search).toEqual(
       expect.objectContaining({ vista: "finanzas" }),
@@ -109,59 +108,65 @@ describe("AW16 Finanzas on a desktop browser", () => {
     expect(screen.queryByLabelText("Desde")).toBeNull();
   });
 
-  it("names the month's salaries as their own cost in «Resultado» (FIX-007, H10)", async () => {
+  it("lists each cost of the month, paid and to pay", async () => {
+    server.use(...finance());
+    const { user } = renderAdmin(
+      "/informes/dinero?vista=finanzas&month=2026-10",
+    );
+    const table = await screen.findByRole("table", {
+      name: "Costos de octubre",
+    });
+    const rows = within(table)
+      .getAllByRole("row")
+      .map((row) =>
+        [...row.children].map((cell) => cell.textContent).join(" | "),
+      );
+    expect(rows).toEqual([
+      "Costo | Pagado | Por pagar",
+      "Internet | Bs 0 | Bs 250",
+      "Alquiler | Bs 8.500 | —",
+      "Sueldos de septiembre · recepción y coordinación | Bs 0 | Bs 12.125",
+      "Instructoras | Bs 0 | Bs 9.295",
+      "Nutricionista | Bs 0 | Bs 450",
+      "Total | Bs 8.500 | Bs 22.120",
+    ]);
+    // The opening budget is kept, and no longer shown.
+    expect(screen.queryByText(/[Pp]resupuesto/)).toBeNull();
+
+    await user.click(
+      screen.getByRole("button", { name: "Ver cómo se calcula" }),
+    );
+    expect(
+      await screen.findByRole("dialog", { name: "Cómo se calcula" }),
+    ).toHaveTextContent("Meta de octubre");
+  });
+
+  it("says when the month reached its goal", async () => {
     server.use(
       ...finance((month) =>
         jsonResponse({
           ...seededMonthResult(month),
-          salariesCentavos: 1_200_000,
+          breakEvenProgress: { missingCentavos: 0 },
         }),
       ),
     );
     renderAdmin("/informes/dinero?vista=finanzas&month=2026-10");
-
-    expect(await screen.findByText("Sueldos pagados Bs 12.000")).toBeVisible();
-    expect(
-      within(screen.getByRole("region", { name: "Resultado" })).getByText(
-        "Ingresos en caja menos impuesto, gastos, sueldos y nutricionista",
-      ),
-    ).toBeVisible();
+    expect(await screen.findByText("Llegaste a la meta del mes")).toBeVisible();
   });
 
-  it("offers the opening budget when none is loaded, then shows the lines", async () => {
-    let seeded = false;
-    server.use(
-      ...finance((month) =>
-        jsonResponse(
-          seeded ? seededMonthResult(month) : emptyMonthResult(month),
-        ),
-      ),
-      http.post(apiUrl(openingBudgetPath), () => {
-        seeded = true;
-        return jsonResponse({ seeded: true });
-      }),
-    );
-    const { user } = renderAdmin(
-      "/informes/dinero?vista=finanzas&month=2026-10",
-    );
-    expect(await screen.findByText("Aún no hay presupuesto.")).toBeVisible();
-    // Walkthrough finding 107 (h): no budget, no break-even that looks real.
-    const breakEven = screen.getByRole("region", {
+  it("has no goal while the month has no cost of the studio's own", async () => {
+    server.use(...finance((month) => jsonResponse(emptyMonthResult(month))));
+    renderAdmin("/informes/dinero?vista=finanzas&month=2026-10");
+    const goal = await screen.findByRole("region", {
       name: "Punto de equilibrio",
     });
     expect(
-      within(breakEven).getByText("Carga tu presupuesto para calcularlo"),
+      within(goal).getByText(
+        "Registra tus gastos del mes y te decimos cuánto falta cobrar.",
+      ),
     ).toBeVisible();
-    expect(breakEven).not.toHaveTextContent("Bs");
-
-    await user.click(
-      screen.getByRole("button", { name: "Cargar presupuesto de apertura" }),
-    );
-
-    expect(await screen.findByRole("cell", { name: "Alquiler" })).toBeVisible();
-    expect(
-      screen.queryByRole("button", { name: "Cargar presupuesto de apertura" }),
-    ).toBeNull();
+    expect(goal).not.toHaveTextContent("Bs");
+    expect(screen.queryByRole("button", { name: /presupuesto/ })).toBeNull();
   });
 
   it("steps back a month and keeps it in the address", async () => {
@@ -195,15 +200,16 @@ describe("AW16 Finanzas on a narrow browser", () => {
   useNarrowViewport();
   beforeEach(() => server.use(...signedInHandlers()));
 
-  it("turns the budget table into rows", async () => {
+  it("turns the costs into rows", async () => {
     server.use(...finance());
     renderAdmin("/informes/dinero?vista=finanzas&month=2026-10");
 
     const table = await screen.findByRole("table", {
-      name: "Presupuesto frente a lo gastado",
+      name: "Costos de octubre",
     });
+    expect(within(table).getByText("Pagado Bs 8.500")).toBeVisible();
     expect(
-      within(table).getByText(/^Presupuesto Bs 8\.500 · gastado Bs /),
+      within(table).getByText("Pagado Bs 0 · por pagar Bs 250"),
     ).toBeVisible();
   });
 });

@@ -1,6 +1,7 @@
 import { bookingOnBehalfAuthorizationRows } from './booking-on-behalf-authorization';
 import { campaignAuthorizationRows } from './campaign-authorization';
 import { catalogAuthorizationRows } from './catalog-authorization';
+import { expenseAuthorizationRows } from './expense-authorization';
 import { equipmentAuthorizationRows } from './equipment-authorization';
 import { evaluationAuthorizationRows } from './evaluation-authorization';
 import { invoiceDataAuthorizationRows } from './invoice-data-authorization';
@@ -483,15 +484,7 @@ export const authorizationMatrix: Record<string, MatrixRow> = {
   'POST /api/v1/administrator/salary-payments': administratorOnly(),
   'PUT /api/v1/administrator/salary-payments/{salaryPaymentId}':
     administratorOnly(),
-  'GET /api/v1/administrator/expense-categories': administratorOnly(),
-  'POST /api/v1/administrator/expense-categories': administratorOnly(),
-  'DELETE /api/v1/administrator/expense-categories/{expenseCategoryId}':
-    administratorOnly(),
-  'GET /api/v1/administrator/expenses': administratorOnly(),
-  'POST /api/v1/administrator/expenses': administratorOnly(),
-  'PUT /api/v1/administrator/expenses/{expenseId}': administratorOnly(),
-  // Finding 104: «Eliminar gasto» voids it.
-  'POST /api/v1/administrator/expenses/{expenseId}/void': administratorOnly(),
+  ...expenseAuthorizationRows(),
   'GET /api/v1/administrator/reports/expenses': administratorOnly(),
 
   ...equipmentAuthorizationRows(),

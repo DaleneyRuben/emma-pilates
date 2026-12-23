@@ -17,6 +17,7 @@ const owner = {
     extraStudentCentavos: 800,
   },
   fixedCostsCentavos: 2_117_500,
+  nutritionistCostCentavos: 0,
   taxRatePercent: 16,
 };
 
@@ -110,6 +111,17 @@ describe('studio projections', () => {
     expect(twenty?.taxCentavos).toBeGreaterThan(sixteen?.taxCentavos ?? 0);
     expect(twenty?.resultCentavos).toBeLessThan(sixteen?.resultCentavos ?? 0);
     expect(twenty?.revenueCentavos).toBe(sixteen?.revenueCentavos);
+  });
+
+  it('adds the Nutritionist to every month and to the break-even', () => {
+    const withNutritionist = { ...owner, nutritionistCostCentavos: 15_000 };
+    const before = horizon(projectMonths(owner), 3, 'base');
+    const after = horizon(projectMonths(withNutritionist), 3, 'base');
+
+    expect(after?.costCentavos).toBe((before?.costCentavos ?? 0) + 45_000);
+    expect(after?.resultCentavos).toBe((before?.resultCentavos ?? 0) - 45_000);
+    // (21,175 + 9,295 + 150) / 0.84.
+    expect(after?.breakEvenCentavos).toBe(3_645_238);
   });
 
   // FIX-008 (review 2026-10-28): one price stood for both what a Client pays

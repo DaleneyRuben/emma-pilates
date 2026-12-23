@@ -11714,6 +11714,15 @@
             }
           },
           {
+            "name": "month",
+            "required": false,
+            "in": "query",
+            "description": "Its Expenses, a repeated one by the month it pays",
+            "schema": {
+              "example": "2026-11"
+            }
+          },
+          {
             "name": "to",
             "required": false,
             "in": "query",
@@ -11905,6 +11914,134 @@
         "summary": "",
         "tags": [
           "AdministratorExpenses"
+        ]
+      }
+    },
+    "/api/v1/administrator/recurring-expenses/month": {
+      "get": {
+        "operationId": "getExpenseMonth",
+        "parameters": [
+          {
+            "name": "month",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "example": "2026-11"
+            }
+          },
+          {
+            "name": "branchId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpenseMonthSummaryDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "AdministratorRepeatedExpenses"
+        ]
+      }
+    },
+    "/api/v1/administrator/recurring-expenses/pending": {
+      "get": {
+        "operationId": "listPendingExpenses",
+        "parameters": [
+          {
+            "name": "expenseCategoryId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "branchId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PendingExpensesDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "AdministratorRepeatedExpenses"
+        ]
+      }
+    },
+    "/api/v1/administrator/recurring-expenses/{recurringExpenseId}/end": {
+      "post": {
+        "operationId": "endRepeatedExpense",
+        "parameters": [
+          {
+            "name": "recurringExpenseId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RepeatedExpenseEndDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "AdministratorRepeatedExpenses"
         ]
       }
     },
@@ -25165,6 +25302,16 @@
           "voidReason": {
             "type": "string",
             "nullable": true
+          },
+          "repeatsMonthly": {
+            "type": "boolean",
+            "description": "«Se repite cada mes»: expected again the months after"
+          },
+          "recurringMonth": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "First day of the month it pays, whatever its date; null when it never repeated"
           }
         },
         "required": [
@@ -25206,6 +25353,23 @@
           "totalItems"
         ]
       },
+      "ExpensePaysDto": {
+        "type": "object",
+        "properties": {
+          "recurringExpenseId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "month": {
+            "type": "string",
+            "example": "2026-11"
+          }
+        },
+        "required": [
+          "recurringExpenseId",
+          "month"
+        ]
+      },
       "ExpenseInputDto": {
         "type": "object",
         "properties": {
@@ -25232,6 +25396,18 @@
             "nullable": true,
             "maxLength": 120,
             "description": "Optional detail; blank or null clears it (W11 A)"
+          },
+          "repeatsMonthly": {
+            "type": "boolean",
+            "description": "«Se repite cada mes»"
+          },
+          "pays": {
+            "description": "The month of a repeated expense it pays; never with repeatsMonthly",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ExpensePaysDto"
+              }
+            ]
           }
         },
         "required": [
@@ -25263,6 +25439,10 @@
             "nullable": true,
             "maxLength": 120,
             "description": "Optional detail; blank or null clears it, absent keeps it (W11 A)"
+          },
+          "repeatsMonthly": {
+            "type": "boolean",
+            "description": "«Se repite cada mes», from the month after the one it pays; absent keeps it"
           }
         },
         "required": [
@@ -25279,6 +25459,50 @@
             "maxLength": 300
           }
         }
+      },
+      "PendingExpenseDto": {
+        "type": "object",
+        "properties": {
+          "recurringExpenseId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "month": {
+            "type": "string",
+            "format": "date",
+            "description": "First day of the month to pay"
+          },
+          "expenseCategoryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "expenseCategoryName": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string",
+            "nullable": true
+          },
+          "expectedCentavos": {
+            "type": "number",
+            "description": "What it last cost, BOB centavos"
+          },
+          "previousMonth": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "The month it last cost that; null once every payment was eliminated"
+          }
+        },
+        "required": [
+          "recurringExpenseId",
+          "month",
+          "expenseCategoryId",
+          "expenseCategoryName",
+          "detail",
+          "expectedCentavos",
+          "previousMonth"
+        ]
       },
       "ExpenseCategoryTotalDto": {
         "type": "object",
@@ -25299,6 +25523,69 @@
           "expenseCategoryId",
           "expenseCategoryName",
           "totalCentavos"
+        ]
+      },
+      "ExpenseMonthSummaryDto": {
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string",
+            "format": "date"
+          },
+          "pending": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PendingExpenseDto"
+            }
+          },
+          "pendingCentavos": {
+            "type": "number",
+            "description": "BOB centavos"
+          },
+          "totalCentavos": {
+            "type": "number",
+            "description": "The month’s Expenses, a repeated one by the month it pays, BOB centavos"
+          },
+          "byCategory": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExpenseCategoryTotalDto"
+            }
+          }
+        },
+        "required": [
+          "month",
+          "pending",
+          "pendingCentavos",
+          "totalCentavos",
+          "byCategory"
+        ]
+      },
+      "PendingExpensesDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PendingExpenseDto"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "RepeatedExpenseEndDto": {
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string",
+            "example": "2026-11",
+            "description": "The first month it is no longer expected"
+          }
+        },
+        "required": [
+          "month"
         ]
       },
       "ExpenseMonthDto": {
@@ -25395,6 +25682,132 @@
           "actualCentavos"
         ]
       },
+      "MonthCostLineDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "expense",
+              "salaries",
+              "trainers",
+              "nutritionist"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "nullable": true,
+            "description": "The Expense Category; null for what the staff is paid"
+          },
+          "paidCentavos": {
+            "type": "number",
+            "description": "BOB centavos"
+          },
+          "pendingCentavos": {
+            "type": "number",
+            "description": "BOB centavos"
+          }
+        },
+        "required": [
+          "kind",
+          "name",
+          "paidCentavos",
+          "pendingCentavos"
+        ]
+      },
+      "MonthCostsDto": {
+        "type": "object",
+        "properties": {
+          "registeredCentavos": {
+            "type": "number",
+            "description": "Expenses not voided and Salary Payments, BOB centavos"
+          },
+          "expectedCentavos": {
+            "type": "number",
+            "description": "Repeated expenses not paid yet, and the staff’s pay that can be paid in this month or is late, BOB centavos"
+          },
+          "registeredExpensesCentavos": {
+            "type": "number",
+            "description": "BOB centavos"
+          },
+          "registeredSalariesCentavos": {
+            "type": "number",
+            "description": "BOB centavos"
+          },
+          "taxCentavos": {
+            "type": "number",
+            "description": "The tax on the income up to the break-even, BOB centavos"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MonthCostLineDto"
+            }
+          },
+          "unpaidClasses": {
+            "type": "number",
+            "description": "How many classes the Trainers are still to be paid"
+          },
+          "unpaidClassesEstimated": {
+            "type": "boolean",
+            "description": "Some of those classes are still to be given, so the count may change"
+          },
+          "unpaidClassesMonth": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "First day of the month those classes were given in; null when they are of several or not over"
+          },
+          "unpaidSalaryMonths": {
+            "description": "First day of each month whose monthly salaries are still to pay in this one",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          "salaryMonths": {
+            "description": "The same, with the ones already paid in this month; empty when a payment made by hand does not say its month",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          "payStartsNextMonth": {
+            "type": "boolean",
+            "description": "The opening month: the pay it earns is all paid from the next month on"
+          },
+          "unpaidConsultations": {
+            "type": "number",
+            "description": "Consultations the Nutritionist is still to be paid"
+          }
+        },
+        "required": [
+          "registeredCentavos",
+          "expectedCentavos"
+        ]
+      },
+      "BreakEvenProgressDto": {
+        "type": "object",
+        "properties": {
+          "missingCentavos": {
+            "type": "number",
+            "description": "BOB centavos; 0 once the month reached it"
+          },
+          "listPlans": {
+            "type": "number",
+            "description": "What is missing in 8-class Plans at their price; absent when none is on sale"
+          },
+          "founderPlans": {
+            "type": "number",
+            "description": "The same at the founder price"
+          }
+        },
+        "required": [
+          "missingCentavos"
+        ]
+      },
       "MonthResultDto": {
         "type": "object",
         "properties": {
@@ -25447,11 +25860,24 @@
           },
           "resultCentavos": {
             "type": "number",
-            "description": "Cash income less tax, actual costs, salaries, and the Nutritionist"
+            "description": "Cash income less its tax and the month’s costs, registered and expected"
           },
           "breakEvenCentavos": {
             "type": "number",
-            "description": "Cash income that covers the budget and the Nutritionist"
+            "description": "Cash income that covers the month’s registered and expected costs and the tax on it"
+          },
+          "costs": {
+            "$ref": "#/components/schemas/MonthCostsDto"
+          },
+          "breakEvenProgress": {
+            "nullable": true,
+            "description": "Null while the month has no cost registered or expected",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BreakEvenProgressDto"
+              }
+            ]
           }
         },
         "required": [

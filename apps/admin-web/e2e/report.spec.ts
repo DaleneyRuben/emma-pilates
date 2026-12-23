@@ -56,9 +56,7 @@ test("reports the studio's money and narrows it to one Branch", async ({
   const months = page.getByRole("table", { name: "Totales por mes" });
   await expect(months).toBeVisible();
   const categories = page.getByRole("table", { name: "Gastos por categoría" });
-  await expect(
-    categories.getByText("Viene de Nómina, no de las categorías"),
-  ).toBeVisible();
+  await expect(categories.getByText("Pagados en estas fechas")).toBeVisible();
 
   await page.getByRole("combobox", { name: "Sucursal" }).selectOption({
     label: "Centro",
@@ -75,7 +73,7 @@ test("reports the studio's money and narrows it to one Branch", async ({
       "La nómina y los ingresos por QR se ven solo en «Todas las sucursales».",
     ),
   ).toBeVisible();
-  await expect(categories.getByText(/Nómina/)).toHaveCount(0);
+  await expect(categories.getByText(/Sueldos/)).toHaveCount(0);
   await expect(page.getByText(/· Sucursal Centro$/)).toBeVisible();
   await expect(page).toHaveURL(/branch=[0-9a-f-]{36}/);
   expect(await centavosOf(tile(page, "Quedó"))).toBe(

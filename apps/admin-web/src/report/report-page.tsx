@@ -16,7 +16,6 @@ import {
 } from "../components/ui/segmented";
 import { cn } from "../lib/cn";
 import { FinancePanel } from "./finance-panel";
-import { monthResultQueryOptions } from "./finance-queries";
 import { MonthChart } from "./month-chart";
 import {
   expenseReportQueryOptions,
@@ -101,11 +100,6 @@ export function ReportPage({
     enabled: !finance,
   });
   const comparison = useMonthComparison(range, branchId, !finance);
-  // Quedó's break-even is the whole studio's, for the month the range ends in.
-  const breakEven = useQuery({
-    ...monthResultQueryOptions(range.to.slice(0, 7)),
-    enabled: !finance && branchId === undefined,
-  });
   const failed = income.isError ? income : expenses.isError ? expenses : null;
   const scope =
     branchId === undefined
@@ -185,7 +179,6 @@ export function ReportPage({
               branchId === undefined ? undefined : (branch?.name ?? "")
             }
             change={comparison.change}
-            finance={breakEven.data}
           />
           <ComparisonTable
             comparison={comparison}

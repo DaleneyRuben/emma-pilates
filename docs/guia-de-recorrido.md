@@ -1181,6 +1181,10 @@ lista en **Por resolver**.
    `Limpieza`. Son del estudio, no de una sede.
 2. **Nuevo gasto**: categoría, monto, fecha y sede.
    Un gasto de `300,50` se guarda como `Bs 300,50`.
+3. Si es un gasto fijo, como el alquiler, marca **Se repite cada mes**. Desde
+   el mes siguiente aparece en «Por pagar» hasta que lo registres con
+   **Registrar pago**, y ya cuenta en la meta del mes. Con la flecha puedes
+   ver y pagar también el mes que viene.
 
 ### Sueldos
 
@@ -1239,8 +1243,8 @@ lista en **Por resolver**.
    efectivo de la sede, y el ingreso por transferencia en la vista de todas
    las sedes. Los gastos de la sede están al lado. Un pago a personal es del
    estudio: aparece en todas las sedes, no dentro de una sola. Más abajo
-   están las finanzas del mes: resultado, impuesto, punto de equilibrio y el
-   presupuesto frente a lo gastado.
+   están las finanzas del mes: resultado, impuesto, punto de equilibrio y cada
+   costo, lo pagado y lo que falta pagar.
 2. **Informes › El mes**. Las cifras se recalculan cada noche; para verlas al
    momento, pulsa **Recalcular** en «Recomendaciones del mes».
    Son cantidades y montos del estudio: ocupación, clientas nuevas,

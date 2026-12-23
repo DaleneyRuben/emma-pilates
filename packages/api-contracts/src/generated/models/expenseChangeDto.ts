@@ -20,4 +20,6 @@ export interface ExpenseChangeDto {
    * @nullable
    */
   detail?: string | null;
+  /** «Se repite cada mes», from the month after the one it pays; absent keeps it */
+  repeatsMonthly?: boolean;
 }

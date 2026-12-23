@@ -250,6 +250,8 @@ model Account {
   staffPayPeriodsCreated        StaffPayPeriod[]              @relation("StaffPayPeriodCreatedBy")
   recordedExpenses              Expense[]                     @relation("ExpenseRecordedBy")
   voidedExpenses                Expense[]                     @relation("ExpenseVoidedBy")
+  createdRecurringExpenses      RecurringExpense[]            @relation("RecurringExpenseCreatedBy")
+  endedRecurringExpenses        RecurringExpense[]            @relation("RecurringExpenseEndedBy")
   allowanceAdjustments          AllowanceAdjustment[]         @relation("AllowanceAdjustmentAuthor")
   owedCampaignClasses           OwedCampaignClass[]           @relation("OwedCampaignClassAuthor")
   contactedAlerts               ContactAlert[]                @relation("ContactAlertContactedBy")

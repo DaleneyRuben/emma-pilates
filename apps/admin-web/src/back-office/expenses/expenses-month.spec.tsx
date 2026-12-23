@@ -5,7 +5,8 @@ import {
   categoriesHandler,
   expensePage,
   expenseRow,
-  expenseReportHandler,
+  expenseMonthHandler,
+  pendingExpensesHandler,
   expensesPath,
   maintenance,
   maintenanceSeptember,
@@ -16,7 +17,7 @@ import {
 import { apiUrl, jsonResponse, server, useMockServer } from "../../test/msw";
 import { renderAdmin } from "../../test/render-admin";
 import { signedInHandlers } from "../../test/session-handlers";
-import { boliviaInstant, boliviaMonth } from "../../lib/bolivia-time";
+import { boliviaMonth } from "../../lib/bolivia-time";
 
 const reads: URLSearchParams[] = [];
 const reportReads: URLSearchParams[] = [];
@@ -46,9 +47,13 @@ describe("AW13 Gastos by month", () => {
   beforeEach(() => {
     reads.length = 0;
     reportReads.length = 0;
-    server.use(...signedInHandlers(), categoriesHandler());
     server.use(
-      expenseReportHandler(
+      ...signedInHandlers(),
+      categoriesHandler(),
+      pendingExpensesHandler(),
+    );
+    server.use(
+      expenseMonthHandler(
         [
           { category: maintenance, totalCentavos: 120_000 },
           { category: repair, totalCentavos: 45_050 },
@@ -63,11 +68,9 @@ describe("AW13 Gastos by month", () => {
     renderAdmin("/dinero/gastos");
     await screen.findByRole("cell", { name: /Reparación/ });
     const month = boliviaMonth();
-    expect(reads[0]?.get("from")).toBe(`${month}-01`);
+    expect(reads[0]?.get("month")).toBe(month);
     expect(reads[0]?.get("voided")).toBe("false");
-    expect(reportReads[0]?.get("from")).toBe(
-      boliviaInstant(`${month}-01`, "00:00"),
-    );
+    expect(reportReads[0]?.get("month")).toBe(month);
     expect(reportReads[0]?.get("branchId")).toBe(centro.id);
   });
 
@@ -80,8 +83,7 @@ describe("AW13 Gastos by month", () => {
         .getAllByRole("columnheader")
         .map((cell) => cell.textContent),
     ).toEqual(["Fecha", "Categoría", "Detalle", "Monto", "Acción"]);
-    expect(reads[0]?.get("from")).toBe("2026-09-01");
-    expect(reads[0]?.get("to")).toBe("2026-09-30");
+    expect(reads[0]?.get("month")).toBe("2026-09");
   });
 
   it("totals the month per category beside the table", async () => {
@@ -94,17 +96,12 @@ describe("AW13 Gastos by month", () => {
       .getAllByRole("term")
       .map((term) => term.parentElement?.textContent);
     expect(lines).toEqual(["MantenimientoBs 1.200", "ReparaciónBs 450,50"]);
-    expect(reportReads[0]?.get("from")).toBe(
-      boliviaInstant("2026-09-01", "00:00"),
-    );
-    expect(reportReads[0]?.get("until")).toBe(
-      boliviaInstant("2026-10-01", "00:00"),
-    );
+    expect(reportReads[0]?.get("month")).toBe("2026-09");
   });
 
   it("says when the month has no Expenses to total", async () => {
     server.use(expenseTable(() => jsonResponse(expensePage([]))));
-    server.use(expenseReportHandler([]));
+    server.use(expenseMonthHandler([]));
     renderAdmin("/dinero/gastos?month=2026-09");
     expect(
       await screen.findByText("No hay gastos en septiembre de 2026."),
@@ -124,8 +121,7 @@ describe("AW13 Gastos by month", () => {
       month: "2026-08",
       page: 1,
     });
-    expect(reads.at(-1)?.get("from")).toBe("2026-08-01");
-    expect(reads.at(-1)?.get("to")).toBe("2026-08-31");
+    expect(reads.at(-1)?.get("month")).toBe("2026-08");
   });
 
   it("moves the eliminated Expenses behind «Ver gastos borrados»", async () => {

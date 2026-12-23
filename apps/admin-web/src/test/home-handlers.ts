@@ -1,7 +1,11 @@
 import { http } from "msw";
 import { feedbackPage, feedbackPath } from "./feedback-fixtures";
 import { apiUrl, jsonResponse } from "./msw";
-import { incomeReportPath } from "./report-fixtures";
+import {
+  incomeReportPath,
+  monthResultPath,
+  seededMonthResult,
+} from "./report-fixtures";
 
 export const freezesPath = "/api/v1/administrator/freezes";
 export const payStatementsPath = "/api/v1/administrator/pay-statements";
@@ -30,6 +34,11 @@ export const homeHandlers = () => [
   http.get(apiUrl(feedbackPath), () => jsonResponse(feedbackPage([]))),
   http.get(apiUrl(payStatementsPath), () => jsonResponse([])),
   http.get(apiUrl(incomeReportPath), () => jsonResponse(emptyIncome())),
+  http.get(apiUrl(monthResultPath), ({ request }) =>
+    jsonResponse(
+      seededMonthResult(new URL(request.url).searchParams.get("month") ?? ""),
+    ),
+  ),
   http.get(apiUrl(recommendationsPath), () =>
     jsonResponse({ month: "2026-11", recommendations: [] }),
   ),

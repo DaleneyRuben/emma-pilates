@@ -23,6 +23,7 @@ import type { EquipmentStockOperations } from './equipment/prisma-equipment-stoc
 import type { EquipmentTypeOperations } from './equipment/prisma-equipment-types';
 import type { SessionEquipment } from './equipment/prisma-session-equipment';
 import type { Expenses } from './expenses/prisma-expenses';
+import type { ExpenseMonth } from './expenses/prisma-expense-month';
 import type { VoidExpense } from './expenses/prisma-void-expense';
 import type { PayoutQrs } from './payout-qr/payout-qrs';
 import type { PayStatements } from './payroll/prisma-pay-statements';
@@ -41,7 +42,7 @@ export type BackOfficeOperations = {
   salaryPayments: SalaryPayments;
   salaryReceipts: SalaryReceipts;
   payStatements: PayStatements;
-  expenses: Expenses & VoidExpense;
+  expenses: Expenses & VoidExpense & ExpenseMonth;
   report: ExpenseReport;
   finance: Finance;
   equipment: EquipmentOperations;
