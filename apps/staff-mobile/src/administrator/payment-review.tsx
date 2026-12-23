@@ -62,10 +62,13 @@ export const reviewLoadingTitle = "Confirmar pago";
  */
 export function PaymentReview({
   eyebrow,
+  notice = null,
   onDecided,
   paymentId,
 }: {
   eyebrow?: string;
+  /** The last decision's brief notice, under the header (E-D39). */
+  notice?: ReactNode;
   onDecided: (decided: PaymentDecided) => void | Promise<void>;
   paymentId: string;
 }) {
@@ -96,14 +99,17 @@ export function PaymentReview({
           ? `Rechazar pago de ${name}`
           : `Confirmar pago de ${name}`;
   const header = (
-    <ScreenHeader
-      backLabel={back}
-      eyebrow={pending && !rejecting ? eyebrow : undefined}
-      eyebrowTag
-      onBack={rejecting ? () => setRejecting(false) : () => navigation.goBack()}
-      testID="back-bar-block"
-      title={title}
-    />
+    <>
+      <ScreenHeader
+        backLabel={back}
+        eyebrow={pending && !rejecting ? eyebrow : undefined}
+        eyebrowTag
+        onBack={rejecting ? () => setRejecting(false) : () => navigation.goBack()}
+        testID="back-bar-block"
+        title={title}
+      />
+      {notice}
+    </>
   );
 
   if (review.isPending) {
