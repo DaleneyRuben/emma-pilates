@@ -1,3 +1,4 @@
+import { withClosedDays } from '../studio-closures/plan-with-closed-days';
 import type { Prisma } from '../../generated/prisma/client';
 import {
   PaymentMethod,
@@ -135,6 +136,10 @@ export const openGuestPass = async (
     },
     select: { id: true },
   });
+  const closed = await withClosedDays(transaction, {
+    startsOn: today,
+    endsOn: addCivilDays(today, plan.durationDays - 1),
+  });
   const subscription = await transaction.subscription.create({
     data: {
       clientId: input.friendClientId,
@@ -145,7 +150,8 @@ export const openGuestPass = async (
       originalClassAllowance: plan.classAllowance,
       remainingClassAllowance: 0,
       startsOn: today,
-      endsOn: addCivilDays(today, plan.durationDays - 1),
+      endsOn: closed.endsOn,
+      studioClosureMoves: { create: closed.moves },
       state: SubscriptionState.ACTIVE,
       activatedAt: input.now,
     },

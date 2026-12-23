@@ -18,6 +18,7 @@ import {
   settleReviewNotices,
   type NotificationRecorder,
 } from '../../notifications/prisma-notification-store';
+import { withClosedDays } from '../studio-closures/plan-with-closed-days';
 import { auditActorOf } from '../../system-identity/authentication/audit-actor';
 import type { AuthenticatedPrincipal } from '../../system-identity/authentication/resolve-authenticated-principal';
 import { BookingAccessDeniedError } from '../commands/create-booking';
@@ -334,6 +335,7 @@ export function createPrismaPaymentCommands(
       payment.startsOn,
       payment.durationDaysSnapshot,
     );
+    const closed = await withClosedDays(transaction, term);
     await retireVoidedSubscriptions(transaction, payment.clientId, now);
     const subscription = await transaction.subscription.create({
       data: {
@@ -346,7 +348,8 @@ export function createPrismaPaymentCommands(
         originalClassAllowance: payment.classAllowanceSnapshot,
         remainingClassAllowance: payment.classAllowanceSnapshot,
         startsOn: term.startsOn,
-        endsOn: term.endsOn,
+        endsOn: closed.endsOn,
+        studioClosureMoves: { create: closed.moves },
         state: SubscriptionState.ACTIVE,
         activatedAt: now,
       },
