@@ -2194,7 +2194,7 @@ Load the fixtures (Test 5A), start the backend, and start the worker with
   Client's Plan. Each booked Client receives a push and an inbox entry
   «Clase cancelada: mar 22 sep, 18:00» / «Mat Pilates. No llegó al mínimo. La
   clase volvió a tu plan.» (a guest on her pass reads «… Tu clase de invitada
-  sigue disponible.»; Test 266). The title always names the day, never "de
+  sigue disponible.»; Test 268). The title always names the day, never "de
   hoy", because it stays in the inbox afterwards; tapping it opens Mis
   Reservas, and **Reservar otra clase** opens Reservar. The open Waitlist
   Entries close as `session_cancelled` and each waitlisted Client receives the
@@ -6221,7 +6221,7 @@ the admin web on `pilates_dev_sim` with the fixtures (Tests 5 A and 24).
    `DELETE /api/v1/bookings/{id}`). Lucía's Waitlist Entry closes as
    `promoted`, a Booking is created for her in the same transaction, and
    her inbox reads «Ya tienes lugar: mar 1 dic, 11:00» / «Mat Pilates. Si no
-   puedes, cancela hasta las 08:30 de ese día.» (the class varies; Test 266);
+   puedes, cancela hasta las 08:30 de ese día.» (the class varies; Test 268);
    Mis reservas shows the class as a Booking and the Perfil badge counts
    one. A Client with no eligible Plan at that moment is skipped and the
    next entry is promoted.
@@ -13973,7 +13973,7 @@ ADR-0016 records the decisions.
    de tu plan.», with «Cancelar y descontar la clase». Confirm: the
    plan keeps the class spent and the first client on the waitlist gets the
    spot with «Ya tienes lugar: …», whose text says «Si cancelas ahora, se
-   descuenta la clase.» (Test 266). Once the class has started, the API answers
+   descuenta la clase.» (Test 268). Once the class has started, the API answers
    `409 session_already_started`. No screen says «gratis» about cancelling.
    Staff still cannot cancel for her inside the window: «Quitar» in Horario
    answers `409 booking_cancellation_window` as before. Leave Mis reservas
@@ -15661,7 +15661,7 @@ B. **The notice's place (staff, tablet).** «Reserva confirmada» in a Client's 
 C. **Confirmar pago (staff, phone).** The panel under **Confirmar pago** and **Rechazar** reaches both sides and the foot of the screen, with one line on top, and the buttons are as wide as the rows above. After deciding one of several payments, «Confirmaste el pago de …» shows under the next one's title for four seconds and never over the buttons, on a phone and in the panel beside **Pagos** on a tablet in portrait and landscape.
 D. **A cancellation that fails (client).** Without a connection, **Cancelar reserva** in the class: the alert stands beside the first word of its sentence, also on two lines. Do it without scrolling first, with the button partly under the tab bar: the class scrolls by itself until the sentence is in sight.
 
-## Test 266: class notices that say which class it is (2026-12-23)
+## Test 268: class notices that say which class it is (2026-12-23)
 
 Server only: the installed 1.6.0 app shows the new texts too. Notices already in the inbox keep their old text. Class names, days and times vary; the time is always Bolivia's.
 
