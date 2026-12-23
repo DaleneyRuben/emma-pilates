@@ -50,11 +50,14 @@ const staffCard = (
   open: (member: StaffMemberDto) => void,
 ): RowCard => {
   const pill = statusPills[member.status];
+  const branches = branchNames(member, names);
   return {
     avatar: <StaffPhoto name={member.name} photo={member.photo} size={40} />,
     title: <RowOpener label={member.name} onOpen={() => open(member)} />,
     lines: [
-      `${staffRoleLabel(member.role as StaffRole, member.gender)} · ${branchNames(member, names)}`,
+      [staffRoleLabel(member.role as StaffRole, member.gender), branches]
+        .filter((part) => part !== "")
+        .join(" · "),
       contactLine(member),
     ],
     status: (selected) => (

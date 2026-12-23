@@ -18,6 +18,7 @@ import {
   staffPage,
   valentina,
 } from "../../test/people-fixtures";
+import { branchesPath } from "../../test/booking-handlers";
 import { compactCard } from "../../test/compact-card";
 import { renderAdmin } from "../../test/render-admin";
 import { signedInHandlers } from "../../test/session-handlers";
@@ -45,6 +46,19 @@ describe("AW23 Personal on a desktop browser", () => {
   beforeEach(() => {
     reads.length = 0;
     server.use(...signedInHandlers(), allBranchesHandler());
+  });
+
+  it("says her Role alone when the Branches could not be read", async () => {
+    server.use(
+      staffTable(() => jsonResponse(staffPage([emma]))),
+      http.get(apiUrl(branchesPath), () =>
+        problemResponse(400, "unexpected_error"),
+      ),
+    );
+    renderAdmin("/estudio/personal");
+
+    const emmaRow = await rowOf("Emma Vargas");
+    expect(within(emmaRow).getByText("Instructora")).toBeInTheDocument();
   });
 
   it("lists Staff Members with a neutral Role label, their Branches, and activation status", async () => {
