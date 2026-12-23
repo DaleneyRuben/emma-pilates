@@ -39,14 +39,14 @@ describe('an invitation by a host whose paid Plan starts later', () => {
         await world.staffPrincipal('camila.rojas@example.com'),
         randomUUID(),
       );
-  const voidSale = async (paymentId: string) =>
+  const voidSale = async (paymentId: string, when = now) =>
     createPrismaVoidPayment(world.prisma).voidPayment({
       paymentId,
       reason: 'Venta registrada por error',
       actor: auditActorOf(
         await world.staffPrincipal('paola.mendoza@example.com'),
       ),
-      now,
+      now: when,
     });
   const host = async (paid = true) => {
     const client = await world.newClient('Renata Anfitriona');
@@ -61,6 +61,7 @@ describe('an invitation by a host whose paid Plan starts later', () => {
         clientId: client.clientId,
         declaredChannel: 'FRIEND',
         channel: 'FRIEND',
+        referralCode: 'RENATA',
         referrerClientId: hostId,
       },
     });
@@ -183,7 +184,7 @@ describe('an invitation by a host whose paid Plan starts later', () => {
     await expect(work(opening)).resolves.toEqual({ opened: 0 });
 
     // The sale was a mistake: her class goes, and the friend's waits again.
-    await voidSale(first.id);
+    await voidSale(first.id, at('2026-09-25'));
     await expect(prizes(renata.clientId)).resolves.toBe(0);
     await expect(work(opening)).resolves.toEqual({ opened: 1 });
     await buy(ana.clientId, at('2026-10-08'), '2026-10-08');
@@ -202,8 +203,9 @@ describe('an invitation by a host whose paid Plan starts later', () => {
   it('says her code works, to the host, on the invite page and to the friend', async () => {
     const renata = await host();
     const ana = await friend(renata.clientId);
-    const { referralCode } = await world.prisma.client.findUniqueOrThrow({
+    const { referralCode } = await world.prisma.client.update({
       where: { id: renata.clientId },
+      data: { referralCode: 'RENATA' },
     });
     const invited = async () =>
       (await world.commands().readReferrals(renata)).referrals[0];
