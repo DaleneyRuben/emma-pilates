@@ -15420,15 +15420,15 @@ Where an older test describes the admin web's look, its **Abrir menú** drawer o
 
 A. **Shell.** From 1024 px the side menu opens each destination's pages under it, with the account at its foot. Below that a floating tab bar has **Inicio · Horario · Clientas · Pagos · Más** (the Coordinator has **Comentarios** instead of **Pagos**); **Más** lists every other page and the account. The magnifier opens the search as its own screen. There is no **Abrir menú**.
 B. **Lists.** The table is a white card with its count and **Anterior · Siguiente** under it. «página 1 de 3» shows only with more than one page. On a phone each record is a row, and only the page button that works is drawn. An empty list shows a drawing, a title and a line, with no table header.
-   In the menu the third page of Clientas is **Pausas**, with two bars in a circle. The page itself keeps the word «Congelamientos» until it is built.
+   In the menu the third page of Clientas is **Pausas**, with two bars in a circle. Test 260 covers the page.
 C. **Clientas › Todas.** The subtitle leaves out what is zero («ninguna con plan todavía»). Three figures: Clientas, Por vencer, Sin reservar. **Todas** carries its count. A Plan that ends within 3 days has its date as a solid tag in the table and **Por vencer** in the rows. In the tables of **Todas** and **Cuenta cerrada** a long email ends in «…» on its one line and shows whole on hover. Under 1280 px the list is always rows.
 D. **The file.**
    - From 1280 px it opens in a column beside the list: the list turns into rows, hers is filled, and the list still scrolls, searches and opens another Client. **×** or Esc closes it and the focus returns to her row. Esc in a dialog opened from the file closes only the dialog.
    - From 1024 to 1279 px it is a panel over the page. On a phone it is its own screen with «Volver a Clientas».
    - The line under her name has her Fundadora number, when she has one: «Fundadora n.º 3 · clienta desde …».
-   - Resumen: Contacto, Plan (a ring with the classes left), **Próxima clase**, Referidos, ¿Cómo nos conociste? (**Corregir** beside its title), and **Acciones** with **Devolver una clase**, **Editar perfil** and **Cerrar cuenta**. The Coordinator sees only **Editar perfil**.
+   - Resumen: Contacto, Plan (a ring with the classes left), **Próxima clase**, Referidos, ¿Cómo nos conociste? (**Corregir** beside its title), and **Acciones** with **Devolver una clase**, **Editar perfil** and **Cerrar cuenta**. The Coordinator sees only **Editar perfil**. Both also have **Pausa por salud** first (Test 260).
    - **Próxima clase** is the first class she has booked, not a waitlist place, and opens **Reservas**. With none it says «No tiene clases reservadas.»; without an active Plan the block is not there.
-   - An approved pause adds its days under the Plan («En pausa del … Vence ahora el …»). The tag and «Plan actual · en pausa» appear only while it runs; before its first day and after its last she is **Activa**. The API does not send the pause to this file yet, so only the unit tests show it.
+   - An approved pause adds its days under the Plan («En pausa del … Vence ahora el …»). The tag and «Plan actual · en pausa» appear only while it runs; before its first day and after its last she is **Activa** (Test 260).
    - **Editar perfil** puts the form where Contacto was, with the focus on Nombre; its **×** leaves without saving.
    - Pending, bounced and deactivated accounts say so in a box over the tabs.
 E. **Cuenta cerrada.** Each former Client keeps **Dejar de enviar**; the confirmation is one paragraph.
@@ -15508,10 +15508,29 @@ The API only: the screens come with their own item. Sign in as the fixture Admin
 
 A. **Look before granting.** `POST clients/{clientId}/health-pauses/preview` with `startsOn` the day of the no-show and `endsOn` after the Booking answers the plan's end before and after, the no-show under `returnedClasses` and the Booking under `cancelledBookings`. Nothing changed: `GET clients/{clientId}/health-pauses` is still empty.
 B. **Grant.** `POST clients/{clientId}/health-pauses` with an `Idempotency-Key` and a `note` answers `201` with its `id`. The same request again answers the same `id` and the plan does not move twice. The two classes are back in her plan.
-C. **What each person sees.** In the Client app of 1.6.0, Mi plan and Reservar say the plan is stopped until that day, with no reason, and booking inside it answers `booking_during_freeze`. In the Assistant's client file the dates show and the note does not. **Congelamientos · Decididos** has it with «Por salud» and no note. As the Assistant or a Trainer every endpoint of the health pause answers `403` `health_pause_access_denied`.
+C. **What each person sees.** In the Client app of 1.6.0, Mi plan and Reservar say the plan is stopped until that day, with no reason, and booking inside it answers `booking_during_freeze`. In the Assistant's client file the dates show and the note does not. The admin web's **Pausas · Decididas** has it with «Por salud» and no note. As the Assistant or a Trainer every endpoint of the health pause answers `403` `health_pause_access_denied`.
 D. **Change and end.** `PUT health-pauses/{id}` with an earlier `endsOn` and the `version` just read brings the plan's end back by as many days; an old `version` answers `409` `health_pause_changed`. `POST health-pauses/{id}/end` makes yesterday the last day, and she can book today. A cancelled class stays cancelled.
 E. **When it is refused.** A first day on or before a class she attended answers `409` `health_pause_attended` and says which class; a Payment under observation, `health_pause_payment_observed`; no class left after the returns, `health_pause_no_classes_left`; dates that cross another one, `health_pause_overlaps`; as the Coordinator, a first day more than 60 days ago, `health_pause_starts_too_early`.
 F. **Notices.** The Client is told on every grant, new date and end, and not when only the note changes. The Administrator is told when the Coordinator did it, and her lock screen does not name the Client.
+
+## Test 260: Pausas, «En pausa» and the health pause in the admin web (follow-ups 345, 347 and 348)
+
+Needs the API of Tests 254 and 259. Look at 1440 and 390 px, as the Administrator and as the Coordinator (Test 24). Use a Client with a paid Plan, one no-show, one attended class and one Booking ahead.
+
+A. **Clientas › Pausas.** Two views: **Por decidir · N** and **Decididas**.
+   - A pending row says the days asked and the new end of the Plan. It opens **{Nombre} · pausa** with what she asks, her Plan, «Vencería … (antes …)», her reason and a field for the refusal. **Aprobar** is first, then **Rechazar**, which asks before it refuses.
+   - When she already bought her next Plan, the panel says «Su próximo plan empieza el …» with the old day, and «Se cancelan N reservas» with each class. A Client without a next Plan or bookings has neither line.
+   - A pause that already started says «La pausa ya empezó. Recházala y dile que pida otra desde mañana.».
+   - A decided row has the Plan, the days, who decided and when, the end of the Plan, the reason sent and its tag: Aprobada, Rechazada, Retirada. A health pause says **Por salud** and «La dio …», and opens the Client's file. The note is never on this page.
+B. **«En pausa».** In **Todas** and in the file the tag shows only while the pause runs, whatever its kind. A pause still to start keeps «Activa».
+C. **Give a health pause.** In the file, **Acciones** starts with **Pausa por salud**. It is not there for a Client who never had a Plan, or who has a health pause running or ahead.
+   - The first step asks for both days and a note. **Continuar** stays grey until the days are right. A first day on or before her last attended class says which class; as the Coordinator, a first day more than 60 days ago says that only the Administrator can start it.
+   - **Revisa la pausa** lists only what changes: the end of the Plan, the next Plan, a 15-day pause, the Fundadora place, the classes that return, the bookings it cancels, the waitlists, and «Le avisamos a {nombre}». Nothing is saved before **Dar la pausa**.
+   - After saving, the file says «Le avisamos a {nombre}.». A refusal goes back to the days with the reason and keeps what was written.
+   - Without classes left or without a paid Plan the dialog says so and has no button. With a payment to regularize, the Administrator has **Ver el pago**, which opens Pagos with her name; the Coordinator reads «Lo resuelve la administradora.».
+D. **The block in the file.** Under the Plan: its days, when she can book, the end before and after, who gave it, who changed it last, and the note. **Cambiar pausa** opens the same two steps with its days. **Terminar pausa** ends one that started before today; **Quitar pausa**, in red, removes one that starts today or later. Both say what will happen before the question is answered.
+E. **Who sees it.** Only the Administrator and the Coordinator use this web. The staff app of Reception and Trainers shows the days and never the reason or the note (Test 259 C).
+F. **The next Plan's name.** The file, the payment review and its confirmation say «próximo plan», never «plan siguiente».
 
 ## Test 254: a normal pause moves the next plan, in the API (booking ADR-0010)
 
