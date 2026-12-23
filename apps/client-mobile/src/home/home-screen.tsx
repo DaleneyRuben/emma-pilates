@@ -9,6 +9,7 @@ import {
 import {
   BandScrollView,
   boliviaCivilDate,
+  bookingClosedUntil,
   bookingOpensOn,
   bookingWindowDays,
   NoticeRow,
@@ -139,8 +140,14 @@ export function HomeScreen() {
   // Owner, 2026-12-23 (idea 1): her Plan starts later; until a class is booked
   // its day leads Inicio, where the next class would.
   const ahead = pause === undefined ? planToStart(view) : null;
-  const aheadOpensOn =
-    ahead === null ? today : bookingOpensOn(ahead.startsOn, bookingWindowDays(studioRules));
+  // Owner, 2026-12-23 (boards AP): before the studio opens booking, Inicio
+  // offers none, and says she will be told.
+  const closed = bookingClosedUntil(studioRules) !== null;
+  const aheadOpensOn = closed
+    ? null
+    : ahead === null
+      ? today
+      : bookingOpensOn(ahead.startsOn, bookingWindowDays(studioRules));
   const aheadLeads = ahead !== null && nextClass === undefined;
   const freezeNotice = hasActivePlan ? freezeToAnnounce(approvedFreeze(view, today), today) : null;
   const evaluationTile = {
@@ -165,7 +172,7 @@ export function HomeScreen() {
         first={view.previousPlan === undefined}
         onBook={() => navigation.navigate("Booking", bookingList())}
         onDetail={() => navigation.navigate("Subscription")}
-        open={aheadOpensOn <= today}
+        open={aheadOpensOn !== null && aheadOpensOn <= today}
         opensOn={aheadOpensOn}
         plan={ahead}
       />
@@ -196,7 +203,7 @@ export function HomeScreen() {
     />
   );
   const bookBlock =
-    bookable && !aheadLeads && view.subscription?.guestPass === undefined ? (
+    bookable && !closed && !aheadLeads && view.subscription?.guestPass === undefined ? (
       // FIX-082 (Inicio option A): the one solid action, under the promotion;
       // a Guest Pass card carries its own. A rejected receipt's block holds
       // the solid action, so booking turns secondary there (C8 C).
@@ -219,6 +226,7 @@ export function HomeScreen() {
   const planBlock =
     hasActivePlan && view.subscription?.guestPass !== undefined ? (
       <GuestPassCard
+        closed={closed}
         onBook={() => navigation.navigate("Booking", bookingList())}
         onDetail={() => navigation.navigate("Subscription")}
         onPurchase={() => navigation.navigate("Plans")}
@@ -280,7 +288,7 @@ export function HomeScreen() {
           {/* Follow-up 294 §2 (C02b): she may browse without a Plan; a
                 payment in review or rejected keeps its lock (C02c, C02d).
                 Round 2: only C02c's lock keeps its note. */}
-          {pause !== undefined ? (
+          {closed ? null : pause !== undefined ? (
             <LockedShortcutRow label="Reservar una clase" />
           ) : standing.kind === "none" ? (
             <ShortcutRow

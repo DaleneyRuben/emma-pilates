@@ -38,3 +38,15 @@ export function bookingStrip(dates: readonly string[]): {
   if (dates.length <= stripChips) return { strip: [...dates], later: [] };
   return { strip: dates.slice(0, stripChips - 1), later: dates.slice(stripChips - 1) };
 }
+
+/** Said wherever booking would be, until the studio opens it (owner, 2026-12-23). */
+export const bookingNoticeLine = "Te avisaremos cuando puedas reservar.";
+
+/**
+ * Before booking opens (booking ADR-0022) no class is listed and nobody can
+ * book: the opening day then, or null once it is open. A server that does not
+ * say it has it open.
+ */
+export function bookingClosedUntil(rules: StudioRulesDto | undefined): string | null {
+  return rules?.bookingOpen === false ? (rules.openingDate ?? null) : null;
+}

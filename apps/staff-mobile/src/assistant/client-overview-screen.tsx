@@ -8,6 +8,7 @@ import {
 } from "@pilates/api-contracts";
 import {
   boliviaCivilDate,
+  bookingClosedUntil,
   bookingOpensOn,
   bookingWindowDays,
   ClientFace,
@@ -171,7 +172,9 @@ export function ClientOverviewScreen({
   const opensOn =
     ahead === null ? null : bookingOpensOn(ahead.startsOn, bookingWindowDays(studioRules));
   const notOpenYet = opensOn !== null && opensOn > boliviaCivilDate(new Date());
-  const canBook = canBookFor(data.subscription) && !notOpenYet;
+  // Owner, 2026-12-23: nobody books for her before the studio opens booking.
+  const closed = bookingClosedUntil(studioRules) !== null;
+  const canBook = canBookFor(data.subscription) && !notOpenYet && !closed;
   // The API's subscription_not_expired rule: a queued Plan blocks a new one
   // (BKM-006), so the cash action is only offered when she can buy (UX-003).
   const futurePlan = data.subscription.nextSubscription ?? null;
@@ -295,7 +298,15 @@ export function ClientOverviewScreen({
               }
               pauses={pauses}
             />
-            {notOpenYet ? (
+            {closed ? (
+              canBookFor(data.subscription) ? (
+                <NoticeRow
+                  icon="info"
+                  message="Todavía no puede reservar."
+                  testID="client-plan-opens"
+                />
+              ) : null
+            ) : notOpenYet ? (
               <NoticeRow
                 icon="info"
                 message={`Puede reservar desde el ${formatListDate(opensOn)}.`}

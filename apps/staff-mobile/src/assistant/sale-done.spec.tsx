@@ -91,12 +91,16 @@ describe("the sale result (E-P06, E-P07)", () => {
 
   it("says a first Plan sold before the opening is scheduled, with its day, in cash and by QR", async () => {
     const beforeOpening = {
-      "/api/v1/studio-rules": () => jsonResponse({ ...studioRules, openingDate: "2099-12-07" }),
+      "/api/v1/studio-rules": () =>
+        jsonResponse({ ...studioRules, openingDate: "2099-12-07", bookingOpen: false }),
     };
     const inCash = await openLucia(saleRoutes(beforeOpening));
     await sellEightClasses(inCash, "cash");
     expect(inCash.getByText("El plan de Lucía queda programado.")).toBeOnTheScreen();
     expect(inCash.queryByText(/ya está activo/)).toBeNull();
+    // Nobody books before the studio opens booking.
+    expect(inCash.queryByRole("button", { name: "Reservar clase para Lucía" })).toBeNull();
+    expect(inCash.getByRole("button", { name: "Listo" })).toBeOnTheScreen();
     expect(inCash.getByText("lun 7 dic")).toBeOnTheScreen();
     await cleanup();
     clearMobileQueryCache();

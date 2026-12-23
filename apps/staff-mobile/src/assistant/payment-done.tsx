@@ -1,5 +1,11 @@
 import { useReadSaleMistakeReport } from "@pilates/api-contracts";
-import { BrandToast, PrimaryButton, useTransientNotice } from "@pilates/mobile-core";
+import {
+  bookingClosedUntil,
+  BrandToast,
+  PrimaryButton,
+  useStudioRules,
+  useTransientNotice,
+} from "@pilates/mobile-core";
 import { CommonActions, useNavigation, type ParamListBase } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useState } from "react";
@@ -59,6 +65,8 @@ export function PaymentDone({
   const report = read.data?.status === 200 ? read.data.data.report : null;
   const name = firstName(client.clientName);
   const cash = kind === "cash";
+  // Before the studio opens booking there is no class to book for her.
+  const closed = bookingClosedUntil(useStudioRules(fetcher)) !== null;
   const starts = scheduled && startsOn !== undefined ? startsOn : undefined;
 
   if (!cash && role === "administrator") {
@@ -115,7 +123,7 @@ export function PaymentDone({
     <SaleResultFrame
       actions={
         <>
-          {cash ? (
+          {cash && !closed ? (
             <PrimaryButton
               label={`Reservar clase para ${name}`}
               onPress={book}

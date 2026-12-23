@@ -6,6 +6,7 @@ import {
 } from "@pilates/api-contracts";
 import {
   boliviaCivilDate,
+  bookingClosedUntil,
   bookingWindowDays,
   QueryFailure,
   Screen,
@@ -114,6 +115,7 @@ export function PaymentStatusScreen() {
   const plans = subscription.data?.status === 200 ? subscription.data.data : undefined;
   const today = boliviaCivilDate(new Date());
   const term = confirmedTerm(current, plans?.subscription, plans?.nextSubscription, today);
+  const closed = bookingClosedUntil(studioRules) !== null && term.startsOn !== undefined;
   const opensOn =
     term.startsOn === undefined || plans === undefined
       ? null
@@ -123,7 +125,13 @@ export function PaymentStatusScreen() {
     <Screen style={styles.screen}>
       <PaymentStatusView
         busy={retrying}
-        booking={opensOn === null ? null : { opensOn, open: opensOn <= today }}
+        booking={
+          closed
+            ? { opensOn: null, open: false }
+            : opensOn === null
+              ? null
+              : { opensOn, open: opensOn <= today }
+        }
         endsOn={term.endsOn}
         error={error}
         onHome={goHome}

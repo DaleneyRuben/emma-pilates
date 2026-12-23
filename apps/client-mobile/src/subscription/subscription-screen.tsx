@@ -5,6 +5,7 @@ import {
 } from "@pilates/api-contracts";
 import {
   boliviaCivilDate,
+  bookingClosedUntil,
   bookingOpensOn,
   bookingWindowDays,
   BrandToast,
@@ -156,7 +157,11 @@ export function SubscriptionScreen() {
   // Owner, 2026-12-23 (boards I1-plan): paid, with its first day still ahead.
   const ahead = planToStart(data);
   const opensOn =
-    ahead === null ? today : bookingOpensOn(ahead.startsOn, bookingWindowDays(studioRules));
+    bookingClosedUntil(studioRules) !== null
+      ? null
+      : ahead === null
+        ? today
+        : bookingOpensOn(ahead.startsOn, bookingWindowDays(studioRules));
   const recommendation = planRecommendation(
     currentPlan(data, plans.data?.status === 200 ? plans.data.data : []) ?? undefined,
   );
@@ -242,7 +247,7 @@ export function SubscriptionScreen() {
               )}
               {ahead === null || pause !== undefined ? null : (
                 <View testID="subscription-to-start">
-                  {opensOn <= today ? (
+                  {opensOn !== null && opensOn <= today ? (
                     <PrimaryButton
                       label="Reservar una clase"
                       onPress={() => navigation.navigate("Booking", bookingList())}

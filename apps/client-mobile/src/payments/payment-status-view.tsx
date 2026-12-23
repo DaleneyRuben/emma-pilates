@@ -13,6 +13,7 @@ import { Fragment, type ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { formatCivilDate } from "../home/home-format";
+import { bookingOpensLine } from "../home/plan-to-start-card";
 import { formatBolivianos } from "../plans/plan-format";
 
 export type PaymentStatusState = "pending" | "confirmed" | "rejected";
@@ -98,10 +99,11 @@ function laterStartNote(startsOn: string, booking: LaterBooking | null): string 
   if (booking === null) return starts;
   return booking.open
     ? `${starts} Ya puedes reservar tu primera clase.`
-    : `${starts} Podrás reservar desde el ${formatCivilDate(booking.opensOn)}.`;
+    : `${starts} ${bookingOpensLine(booking.opensOn)}`;
 }
 
-type LaterBooking = { open: boolean; opensOn: string };
+/** `opensOn` is null while the studio has not opened booking. */
+type LaterBooking = { open: boolean; opensOn: string | null };
 
 export function PaymentStatusView({
   booking = null,

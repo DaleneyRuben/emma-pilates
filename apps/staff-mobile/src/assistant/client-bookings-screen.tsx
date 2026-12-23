@@ -7,6 +7,7 @@ import {
 } from "@pilates/api-contracts";
 import {
   boliviaCivilDate,
+  bookingClosedUntil,
   BrandToast,
   dayChipLabel,
   EmptyState,
@@ -244,10 +245,12 @@ export function ClientBookingsScreen({
       ) : items.length === 0 ? (
         <EmptyState
           action={
-            <PrimaryButton
-              label="Reservar una clase"
-              onPress={() => navigation.navigate("BrowseSessions", context)}
-            />
+            bookingClosedUntil(studioRules) !== null ? undefined : (
+              <PrimaryButton
+                label="Reservar una clase"
+                onPress={() => navigation.navigate("BrowseSessions", context)}
+              />
+            )
           }
           icon="calendar"
           illustration={illustrations.side}
