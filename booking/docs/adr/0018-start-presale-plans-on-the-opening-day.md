@@ -14,10 +14,14 @@ It does not change:
 
 - a renewal of a Plan that still has classes, which follows that Plan's end ([ADR-0013](./0013-next-plan-chooses-its-start-within-four-weeks.md));
 - a Guest Pass, and the Courtesy Access an Administrator gives, which is not a sale;
-- a studio with no Opening Date, or one that has opened, the Opening Date itself included;
-- a sale already made. Moving the Opening Date later does not move it.
+- a studio with no Opening Date, or one that has opened, the Opening Date itself included.
+
+**Moving the Opening Date moves what was sold** (owner, 2026-12-23). When an Administrator sets a new Opening Date that is still ahead, every paid Plan that has not started, every transfer in review and every open purchase that would start before it starts that day instead, with all its days. A later start stays, and an earlier opening, or none, brings nobody back. A Plan already running and free access are not moved. On the day the studio was to open, a Plan that starts that day counts as not started. It happens in the transaction that saves the rules, so a second Administrator with the same form gets the version conflict and nothing moves twice. Each move is audited with the day before and after; nobody is notified.
+
+A sale nobody confirmed cannot be edited, so its new day is read from the versions of the Studio Settings: it starts no earlier than an Opening Date set after it was sold. Nothing else is stored.
 
 ## Consequences
 
 - The Staff app before 1.7.0 says «ya está activo» after a presale sale, although the Plan starts later.
+- Classes booked on a Plan before its new start are left as they are: the studio cancels those classes, which returns them.
 - «Día de apertura» as a tile of its own is no longer used.
