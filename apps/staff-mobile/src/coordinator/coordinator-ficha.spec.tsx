@@ -65,7 +65,7 @@ describe("the Coordinator's ficha", () => {
     expect(actions.getByRole("button", { name: "WhatsApp" })).toBeOnTheScreen();
     // E-C10b, E-C14: the app's own mark and a handset.
     const hidden = { includeHiddenElements: true };
-    expect(actions.getByTestId("glyph-whatsapp", hidden)).toBeOnTheScreen();
+    expect(actions.getByTestId("button-icon-whatsapp", hidden)).toBeOnTheScreen();
     expect(actions.getByTestId("glyph-handset", hidden)).toBeOnTheScreen();
     expect(screen.getByTestId("client-overview-cash-payment")).toBeEnabled();
     expect(screen.getByTestId("client-contacts-card")).toBeOnTheScreen();

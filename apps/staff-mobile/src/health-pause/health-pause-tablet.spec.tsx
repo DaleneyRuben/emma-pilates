@@ -60,12 +60,14 @@ describe("Pausa por salud on a tablet", () => {
       [`${pausesPath}/preview`]: () => jsonResponse(grantPreview),
       [`POST ${pausesPath}`]: () => jsonResponse({ id: "pause-1" }, 201),
     });
-    expect(screen.queryByTestId("ground-decoration-rama", hidden)).toBeNull();
+    // The other tabs stay mounted with theirs.
+    const branches = () => screen.queryAllByTestId("ground-decoration-rama", hidden).length;
+    const elsewhere = branches();
     await pickDay(screen, /Primer día en pausa/, "mar 17 de noviembre");
     await pickDay(screen, /Último día en pausa/, "dom 20 de diciembre", 1);
     await fireEvent.press(screen.getByRole("button", { name: "Continuar" }));
     await screen.findByRole("header", { name: "Revisa la pausa" });
-    expect(screen.queryByTestId("ground-decoration-rama", hidden)).toBeNull();
+    expect(branches()).toBe(elsewhere);
 
     await fireEvent.press(await screen.findByRole("button", { name: "Dar la pausa" }));
     await waitFor(() => expect(screen.getByText("Le avisamos a Andrea.")).toBeOnTheScreen());
@@ -73,7 +75,7 @@ describe("Pausa por salud on a tablet", () => {
       within(screen.getByTestId("notice-layer")).getByText("Le avisamos a Andrea."),
     ).toBeOnTheScreen();
     // The file keeps the search screen's branch (E-C14T).
-    expect(screen.getByTestId("ground-decoration-rama", hidden)).toBeOnTheScreen();
+    expect(branches()).toBe(elsewhere + 1);
   });
 
   it("stays on another Client's file when a pause is saved after leaving", async () => {
