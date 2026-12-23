@@ -139,6 +139,33 @@ describe('the founder place after voiding the sale that cut her plan', () => {
     expect(await status()).toBe('ACTIVE');
   });
 
+  it('gives it back when the studio confirmed her next transfer late', async () => {
+    const { client, sale, status } = await lostAfterTheCut(
+      'Revisión tardía',
+      '2026-11-05',
+      '2026-11-02',
+    );
+    const receipt = await world.readyReceipt(world.assistant.accountId);
+    const { id } = await world
+      .commands(at('2026-11-08'))
+      .recordFrontDeskTransfer(
+        {
+          clientId: client.clientId,
+          planId: eightClasses.id,
+          branchId,
+          startsOn: '2026-11-08',
+          imageAssetId: receipt.id,
+        },
+        world.assistant,
+        randomUUID(),
+      );
+    await world
+      .commands(at('2026-11-15'))
+      .confirmTransfer({ paymentId: id }, world.administrator);
+    await voidSale(sale.id, at('2026-11-20'));
+    expect(await status()).toBe('ACTIVE');
+  });
+
   it('leaves a place lost before for another reason', async () => {
     const client = await world.newClient('Perdida antes');
     await world.sell(client.clientId, '2026-09-01', '2026-12-15', 0);

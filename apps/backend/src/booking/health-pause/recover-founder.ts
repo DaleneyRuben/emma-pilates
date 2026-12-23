@@ -12,12 +12,14 @@ import {
   PaymentState,
 } from '../../generated/prisma/client';
 import type { NotificationRecorder } from '../../notifications/prisma-notification-store';
-import { boliviaDate } from '../../time/bolivia-time';
+import { addCivilDays, boliviaDate } from '../../time/bolivia-time';
 import { decideFounderGap } from '../payments/founder-membership';
 import { readFounderRules } from '../payments/prisma-founder-membership';
 import type { PlanDates } from './apply-health-pause-plans';
+import { saleStartsOn } from './load-health-pause';
 import type { HealthPauseDates } from './plan-health-pause';
 import type { Actor } from './settle-health-pause';
+import { civilDaysBetween } from './stored-health-pause';
 
 type Transaction = Prisma.TransactionClient;
 
@@ -70,6 +72,9 @@ export const findFounderToRecover = async (
       payment: {
         select: {
           ...founderGapPaymentSelect,
+          id: true,
+          purchaseIntentId: true,
+          startsOn: true,
           decidedAt: true,
           purchaseIntent: { select: { createdAt: true } },
         },
@@ -106,8 +111,20 @@ export const findFounderToRecover = async (
   const lateSale = real.find(
     (row) => row.payment?.decidedAt?.getTime() === lostAt.getTime(),
   );
+  // A late review moves the plan to the day it was confirmed: that is the
+  // studio's delay, never her gap.
+  const reviewDelay = new Map<string, number>();
+  for (const { id, payment } of real) {
+    if (payment === null || payment.decidedAt === null) continue;
+    const soldFor = await saleStartsOn(transaction, payment);
+    const late = civilDaysBetween(soldFor, boliviaDate(payment.decidedAt));
+    reviewDelay.set(id, Math.max(0, late));
+  }
   const asNext = (row: (typeof real)[number]) => ({
-    startsOn: plansOf([row])[0]?.startsOn ?? boliviaDate(lostAt),
+    startsOn: addCivilDays(
+      plansOf([row])[0]?.startsOn ?? boliviaDate(lostAt),
+      -(reviewDelay.get(row.id) ?? 0),
+    ),
     soldOn: boliviaDate(
       row.payment!.purchaseIntent?.createdAt ?? row.payment!.createdAt,
     ),
