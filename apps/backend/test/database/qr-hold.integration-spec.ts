@@ -49,7 +49,6 @@ describe('the place held while the studio QR is on screen', () => {
       {
         clientId,
         planId: plan.id,
-        branchId: centro.id,
         expectedAmountCentavos,
       },
       await assistant(),

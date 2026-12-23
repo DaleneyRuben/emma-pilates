@@ -72,7 +72,6 @@ describe('the place held for a QR at the desk (e2e)', () => {
 
     await show({
       planId,
-      branchId,
       startsOn: '2026-10-12',
       expectedAmountCentavos: 47_600,
     })
@@ -86,7 +85,6 @@ describe('the place held for a QR at the desk (e2e)', () => {
       {
         clientId,
         planId,
-        branchId,
         startsOn: '2026-10-12',
         expectedAmountCentavos: 47_600,
       },
@@ -104,8 +102,8 @@ describe('the place held for a QR at the desk (e2e)', () => {
   });
 
   it('refuses a request without a Plan, and who does not sell', async () => {
-    await show({ branchId }).expect(400);
+    await show({}).expect(400);
     holds.show.mockRejectedValue(new BookingAccessDeniedError());
-    await show({ planId, branchId }).expect(403);
+    await show({ planId }).expect(403);
   });
 });

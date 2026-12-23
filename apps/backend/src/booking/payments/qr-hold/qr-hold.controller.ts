@@ -68,7 +68,7 @@ export class QrHoldController {
     if (parsed === null) {
       throw new BadRequestException({
         code: 'invalid_request',
-        detail: 'The QR needs a Plan and a Branch',
+        detail: 'The QR needs a Plan',
       });
     }
     const principal = await authenticateBearer(

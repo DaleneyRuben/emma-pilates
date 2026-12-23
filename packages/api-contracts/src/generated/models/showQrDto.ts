@@ -7,8 +7,6 @@
 
 export interface ShowQrDto {
   planId: string;
-  /** Branch of the front desk */
-  branchId: string;
   /** The Start Date on screen, as in the transfer itself */
   startsOn?: string;
   /**
