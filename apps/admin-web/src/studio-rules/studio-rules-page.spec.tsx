@@ -18,6 +18,7 @@ import {
 
 const saved: unknown[] = [];
 let current = { ...studioSettings };
+let movedBy: Record<string, number> = {};
 
 const settingsHandlers = (
   save: (body: Record<string, unknown>) => Response = (body) => {
@@ -31,6 +32,10 @@ const settingsHandlers = (
   },
 ) => [
   http.get(apiUrl(studioSettingsPath), () => jsonResponse(current)),
+  http.get(apiUrl(`${studioSettingsPath}/opening-moves`), ({ request }) => {
+    const day = new URL(request.url).searchParams.get("openingDate");
+    return jsonResponse({ plans: movedBy[day ?? ""] ?? 0 });
+  }),
   http.put(apiUrl(studioSettingsPath), async ({ request }) => {
     const body = (await request.json()) as Record<string, unknown>;
     saved.push(body);
@@ -46,6 +51,7 @@ describe("AW36 Reglas del estudio", () => {
   beforeEach(() => {
     saved.length = 0;
     current = { ...studioSettings };
+    movedBy = {};
     server.use(...signedInHandlers());
   });
 
@@ -194,6 +200,34 @@ describe("AW36 Reglas del estudio", () => {
 
     await waitFor(() =>
       expect(saved).toEqual([expect.objectContaining({ openingDate: null })]),
+    );
+  });
+
+  // Owner, 2026-12-23 (boards AP): said before saving, never when none moves.
+  it("says how many Plans sold go along with a later opening", async () => {
+    current = { ...studioSettings, openingDate: "2027-01-11" };
+    movedBy = { "2027-01-18": 12, "2027-01-19": 1 };
+    server.use(...settingsHandlers());
+    const { user } = renderAdmin("/ajustes/reglas-del-estudio");
+    await heading();
+    const opening = await screen.findByLabelText("Fecha de apertura");
+    const type = async (day: string) => {
+      await user.clear(opening);
+      await user.type(opening, day);
+    };
+
+    await type("18012027");
+    expect(
+      await screen.findByText("12 planes pasarán al lun 18 ene."),
+    ).toBeVisible();
+    expect(saved).toEqual([]);
+    await type("19012027");
+    expect(
+      await screen.findByText("1 plan pasará al mar 19 ene."),
+    ).toBeVisible();
+    await type("11012027");
+    await waitFor(() =>
+      expect(screen.queryByText(/pasará/)).not.toBeInTheDocument(),
     );
   });
 

@@ -331,6 +331,9 @@ export const authorizationMatrix: Record<string, MatrixRow> = {
   // BKM-004: the Administrator edits the studio rules; the Coordinator reads
   // them without amounts (ADR-0108). The public rules need no credential.
   'GET /api/v1/administrator/studio-settings': both('allow'),
+  'GET /api/v1/administrator/studio-settings/opening-moves': administratorOnly({
+    query: '?openingDate=2026-12-01',
+  }),
   'PUT /api/v1/administrator/studio-settings': administratorOnly({
     body: {
       expectedVersion: 1,

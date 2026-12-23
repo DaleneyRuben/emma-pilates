@@ -58,6 +58,10 @@ describe('moving the Opening Date with Plans already sold', () => {
       await administrator(),
     );
   };
+  const preview = async (openingDate: string, day: string) =>
+    createPrismaStudioSettings(world.prisma, {
+      now: () => at(day),
+    }).openingMoves(openingDate, await administrator());
   const cash = async (name: string, startsOn = opening, day = '2026-09-22') => {
     const buyer = await world.newClient(name);
     const sale = await world.commands(at(day)).recordCashPayment(
@@ -97,6 +101,9 @@ describe('moving the Opening Date with Plans already sold', () => {
   it('moves a sold Plan to the new day with all its days, and says who, from and to', async () => {
     const paula = await cash('Paula');
 
+    // Said before it is saved; the day it already has moves nothing.
+    await expect(preview(later, '2026-09-25')).resolves.toEqual({ plans: 1 });
+    await expect(preview(opening, '2026-09-25')).resolves.toEqual({ plans: 0 });
     await setOpening(later, '2026-09-25');
 
     await expect(termOf(paula.clientId)).resolves.toEqual(whole(later));
@@ -159,6 +166,8 @@ describe('moving the Opening Date with Plans already sold', () => {
       .commands(at('2026-09-24'))
       .submitTransfer({ purchaseIntentId: intent.id }, sent, randomUUID());
 
+    // The purchase nobody paid yet is not a Plan sold.
+    await expect(preview(later, '2026-09-24')).resolves.toEqual({ plans: 1 });
     await setOpening(later, '2026-09-24');
     // Changing another rule, or an earlier opening, moves neither again.
     await setOpening('2026-10-14', '2026-09-24');
