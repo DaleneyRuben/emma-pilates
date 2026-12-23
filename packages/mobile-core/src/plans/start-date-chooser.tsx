@@ -70,8 +70,9 @@ export function StartDateStrip({
       ) : (
         <View style={styles.titleRow}>
           {heading}
-          {/* Small text on a white capsule, never straight on 100 (audit d7). */}
-          <View style={styles.aside}>
+          {/* Small text on a white capsule, never straight on 100 (audit d7);
+              on the white card it is plain (E-P04). */}
+          <View style={[styles.aside, inCard && styles.asideInCard]} testID="start-date-aside">
             <Text style={styles.asideText} variant="secundario">
               {aside}
             </Text>
@@ -170,6 +171,12 @@ const styles = StyleSheet.create({
     marginBottom: spacing.md,
     paddingHorizontal: spacing.smLg,
     paddingVertical: spacing.xs,
+  },
+  asideInCard: {
+    backgroundColor: "transparent",
+    marginBottom: 0,
+    paddingHorizontal: 0,
+    paddingVertical: 0,
   },
   asideText: { textAlign: "right" },
   cardTitle: { marginBottom: spacing.smLg },
