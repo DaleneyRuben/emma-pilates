@@ -45,7 +45,8 @@ describe('the month result', () => {
       admin,
     );
     expect(empty.lines).toEqual([]);
-    expect(empty.breakEvenCentavos).toBe(0);
+    // Without a budget there is no goal to measure against.
+    expect(empty.breakEvenProgress).toBeNull();
 
     await expect(finance().seedOpeningBudget(admin)).resolves.toEqual({
       seeded: true,
@@ -101,5 +102,51 @@ describe('the month result', () => {
     await expect(
       codeOf(finance().seedOpeningBudget(await assistant())),
     ).resolves.toBe('back_office_access_denied');
+  });
+
+  it('counts the Trainers of the published week, and 33 a week with none', async () => {
+    const admin = await administrator();
+    const month = new Date('2026-09-01T00:00:00.000Z');
+    const lastDay = new Date('2026-09-30T00:00:00.000Z');
+    const plan = await world.prisma.plan.findFirst({
+      where: { classAllowance: 8, hiddenAt: null },
+      orderBy: { displayOrder: 'asc' },
+    });
+    const rule = await world.prisma.payRateRule.findFirstOrThrow({
+      where: { effectiveFrom: { lte: lastDay } },
+      orderBy: { effectiveFrom: 'desc' },
+    });
+    const weekly = await world.prisma.sessionSchedule.count({
+      where: {
+        effectiveFrom: { lte: lastDay },
+        OR: [{ effectiveUntil: null }, { effectiveUntil: { gt: lastDay } }],
+        pausedFrom: null,
+      },
+    });
+    expect(weekly).toBeGreaterThan(0);
+
+    const published = await finance().monthResult({ month }, admin);
+    expect(published.monthClasses).toBe(Math.round(weekly * 4.33));
+    expect(published.trainersCostCentavos).toBe(
+      published.monthClasses * rule.classCentavos,
+    );
+    expect(published.breakEvenProgress?.missingCentavos).toBe(
+      published.breakEvenCentavos - published.cashIncomeCentavos,
+    );
+    expect(published.breakEvenProgress?.listPlans).toBe(
+      plan === null
+        ? undefined
+        : Math.ceil(
+            published.breakEvenProgress!.missingCentavos / plan.priceCentavos,
+          ),
+    );
+
+    await world.prisma.$executeRaw`UPDATE booking.session_schedules
+      SET paused_from = effective_from, paused_until = NULL`;
+    const unpublished = await finance().monthResult({ month }, admin);
+    expect(unpublished.monthClasses).toBe(143);
+    expect(unpublished.trainersCostCentavos).toBe(929_500);
+    // The owner's check: (21,175 + 9,295) / 0.84.
+    expect(unpublished.breakEvenCentavos).toBe(3_627_381);
   });
 });

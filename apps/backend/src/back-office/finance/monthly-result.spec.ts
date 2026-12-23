@@ -1,4 +1,8 @@
-import { breakEvenCentavos, monthlyResult } from './monthly-result';
+import {
+  breakEvenCentavos,
+  breakEvenProgress,
+  monthlyResult,
+} from './monthly-result';
 
 const budgetLines = [
   { name: 'Alquiler', monthlyCentavos: 850_000 },
@@ -20,10 +24,23 @@ describe('the monthly result', () => {
     expect(
       breakEvenCentavos({
         fixedCostsCentavos: 2_117_500,
-        variableCostsCentavos: 929_500,
+        trainersCostCentavos: 929_500,
+        nutritionistCostCentavos: 0,
         taxRatePercent: 16,
       }),
     ).toBe(3_627_381);
+  });
+
+  it('adds the Nutritionist to the fixed costs and the Trainers', () => {
+    // (21,175 + 9,295 + 150) / 0.84
+    expect(
+      breakEvenCentavos({
+        fixedCostsCentavos: 2_117_500,
+        trainersCostCentavos: 929_500,
+        nutritionistCostCentavos: 15_000,
+        taxRatePercent: 16,
+      }),
+    ).toBe(3_645_238);
   });
 
   it('charges tax on cash income and keeps the budget next to the actual', () => {
@@ -33,6 +50,7 @@ describe('the monthly result', () => {
       budgetLines,
       contingencyPercent: 10,
       actualByLineCentavos: { Alquiler: 850_000 },
+      trainersCostCentavos: 929_500,
       nutritionistCostCentavos: 15_000,
     });
 
@@ -44,10 +62,48 @@ describe('the monthly result', () => {
     expect(result.breakEvenCentavos).toBe(
       breakEvenCentavos({
         fixedCostsCentavos: 2_117_500,
-        variableCostsCentavos: 15_000,
+        trainersCostCentavos: 929_500,
+        nutritionistCostCentavos: 15_000,
         taxRatePercent: 16,
       }),
     );
+    // The result keeps the salaries really paid, never the planned classes.
     expect(result.resultCentavos).toBe(4_000_000 - 640_000 - 850_000 - 15_000);
+  });
+});
+
+describe('the progress to the break-even', () => {
+  const plan = { listPriceCentavos: 59_000, founderPriceCentavos: 50_200 };
+
+  it('says what is missing, also in 8-class Plans at both prices', () => {
+    expect(
+      breakEvenProgress({
+        breakEvenCentavos: 3_627_381,
+        cashIncomeCentavos: 1_842_600,
+        plan,
+      }),
+    ).toEqual({ missingCentavos: 1_784_781, listPlans: 31, founderPlans: 36 });
+  });
+
+  it('is missing nothing once the income reaches it, or passes it', () => {
+    for (const cashIncomeCentavos of [3_627_381, 4_000_000]) {
+      expect(
+        breakEvenProgress({
+          breakEvenCentavos: 3_627_381,
+          cashIncomeCentavos,
+          plan,
+        }),
+      ).toEqual({ missingCentavos: 0, listPlans: 0, founderPlans: 0 });
+    }
+  });
+
+  it('leaves the Plans out when the studio sells none of 8 classes', () => {
+    expect(
+      breakEvenProgress({
+        breakEvenCentavos: 100_000,
+        cashIncomeCentavos: 0,
+        plan: null,
+      }),
+    ).toEqual({ missingCentavos: 100_000 });
   });
 });
