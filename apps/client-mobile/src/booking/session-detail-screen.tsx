@@ -1,5 +1,6 @@
 import {
   getGetCurrentClientSubscriptionQueryKey,
+  getGetSessionQueryKey,
   getListUpcomingBookingsQueryKey,
   useGetCurrentClientSubscription,
   useGetSession,
@@ -16,6 +17,7 @@ import {
   spacing,
   surfaces,
   Text,
+  useLoadFailed,
   useStudioRules,
   useWideScreen,
   FootScrollView,
@@ -27,6 +29,7 @@ import { StyleSheet, View } from "react-native";
 
 import { useBackLabel } from "../ui/back-label";
 import { useClientFetcher } from "../client-fetcher";
+import { useRetryCachedHome } from "../home/retry-cached-home";
 import { usePaymentStanding } from "../payments/payment-standing";
 import { useResendReceipt } from "../payments/use-resend-receipt";
 import { awaitsReceipt } from "../subscription/pause-copy";
@@ -70,6 +73,12 @@ export function SessionDetailScreen({
     fetcher,
     query: { refetchOnMount: "always" },
   });
+  // Offline the class already saved stays, as in Mis reservas; without the
+  // error's «Reintentar» it asks again until the server answers.
+  const loadFailed = useLoadFailed(session);
+  useRetryCachedHome(session.isError && !loadFailed, [
+    getGetSessionQueryKey(route.params.sessionId),
+  ]);
   const studioRules = useStudioRules(fetcher);
   // AFT-017a: asked for once, until she closes or answers the late sheet.
   const [lateAsked, setLateAsked] = useState(route.params.lateCancel === true);
@@ -125,7 +134,7 @@ export function SessionDetailScreen({
     />
   );
 
-  if (session.isPending) {
+  if (session.isPending && !loadFailed) {
     return (
       <Screen {...screenProps}>
         {header}
@@ -134,7 +143,7 @@ export function SessionDetailScreen({
     );
   }
 
-  if (session.isError || session.data.status !== 200) {
+  if (loadFailed || session.data?.status !== 200) {
     return (
       <Screen {...screenProps}>
         {header}
