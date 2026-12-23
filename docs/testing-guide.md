@@ -861,7 +861,7 @@ about an address:
 | Lane | Registration, resend, and correction (shared) | Recovery |
 | ---- | --------------------------------------------- | -------- |
 | Device (`x-client-identifier`, or the admin web's client cookie) | 10 in 15 minutes, 30 in 24 hours | 5 in 15 minutes, 10 in 24 hours |
-| Network (the connection address) | 50 in 15 minutes, 200 in 24 hours | 25 in 15 minutes, 100 in 24 hours |
+| Network (the connection address) | 150 in 15 minutes, 600 in 24 hours | 25 in 15 minutes, 100 in 24 hours |
 
 A full lane answers `429` with code `authentication_email_throttled`, the
 neutral detail "Too many requests from this device or network. Try again
@@ -886,8 +886,8 @@ drop it afterwards), because the budgets apply to everyone on your machine.
    answers `202`: recovery has its own budget.
 2. **Network lane in the apps.** The Simulator shares your Mac's address, so
    requests from the terminal fill the same network lane. Register in the
-   Client app until it shows **Revisa tu correo**, then send 49 more resends
-   without the header (the loop above with `seq 49` and no
+   Client app until it shows **Revisa tu correo**, then send 149 more resends
+   without the header (the loop above with `seq 149` and no
    `x-client-identifier`). **Reenviar correo** now shows "Demasiadas
    solicitudes. Intenta de nuevo en un momento; el enlace que ya tienes sigue
    sirviendo." with "Podrás reenviarlo en 14:59." counting down and the button
