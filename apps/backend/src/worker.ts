@@ -213,7 +213,7 @@ export const startWorker = async (
           },
         ],
       },
-      // Booking ADR-0020: a friend's free class opens on the first day of the
+      // Booking ADR-0021: a friend's free class opens on the first day of the
       // host's Plan, at most an hour after midnight.
       {
         intervalMs: waitingGuestPassIntervalMs,

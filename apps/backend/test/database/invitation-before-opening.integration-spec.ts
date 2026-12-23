@@ -17,7 +17,7 @@ const centro = fixtures.branches.find((branch) => branch.name === 'Centro')!;
 const opening = '2026-10-05';
 const at = (day: string) => new Date(`${day}T15:00:00.000Z`);
 
-// Owner, 2026-12-23 (booking ADR-0020): an invitation made before the opening
+// Owner, 2026-12-23 (booking ADR-0021): an invitation made before the opening
 // counts. The friend's free class waits for the first day of the host's paid
 // Plan, and the host earns hers when the friend buys, before or after it.
 describe('an invitation by a host whose paid Plan starts later', () => {

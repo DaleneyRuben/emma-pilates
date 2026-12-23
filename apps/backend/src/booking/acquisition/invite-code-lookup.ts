@@ -11,7 +11,7 @@ export type InviteCodeLookup = ReferralCodeLookup & { freeClass: boolean };
 /**
  * Walkthrough n.º 13 + 22 (review): the invite page promises a free class
  * only for a code that opens a Guest Pass, a Client's with a paid Plan, in
- * force or yet to start (BKM-014, booking ADR-0020). A Trainer's code, or a Client's without one, still
+ * force or yet to start (BKM-014, booking ADR-0021). A Trainer's code, or a Client's without one, still
  * carries the code. Internal to the page: the public lookup never says
  * whether someone has a Plan.
  */

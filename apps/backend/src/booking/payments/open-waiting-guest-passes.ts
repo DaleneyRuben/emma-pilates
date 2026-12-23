@@ -8,7 +8,7 @@ import { openGuestPass } from './open-guest-pass';
 import { readWaitingInvitations } from './waiting-invitations';
 
 /**
- * Booking ADR-0020: opens the free class of each friend who registered before
+ * Booking ADR-0021: opens the free class of each friend who registered before
  * her host's Plan started, on that Plan's first day. A friend who bought, or
  * who has any Plan that day, gets none. A pass once opened is found again, so
  * running it twice changes nothing.

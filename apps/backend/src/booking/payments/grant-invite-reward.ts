@@ -11,7 +11,7 @@ import { readWaitingInvitations } from './waiting-invitations';
 type Transaction = Prisma.TransactionClient;
 
 // Her current Subscription or, before its first day, her paid Plan yet to
-// start (booking ADR-0020). Never her own Guest Pass.
+// start (booking ADR-0021). Never her own Guest Pass.
 const findRewardSubscription = async (
   transaction: Transaction,
   hostClientId: string,

@@ -17,7 +17,7 @@ export type RewardWithoutPass = {
 };
 
 /**
- * Booking ADR-0020: the class a host earned from a friend who bought before
+ * Booking ADR-0021: the class a host earned from a friend who bought before
  * her free class opened. She has no Guest Pass to hold it, so it is found by
  * the sale that earned it, which its audit record names. Answers the live one
  * of each friend.

@@ -11,7 +11,7 @@ type ReceivedGuestPass = {
  * Guest Pass she received. With none, the host's code was not active when
  * she registered (walkthrough n.º 22), so she has no free class to book;
  * unless it `counts` and waits for the first day of the host's Plan, or she
- * bought before it (booking ADR-0020).
+ * bought before it (booking ADR-0021).
  */
 export const invitationOf = (
   pass: ReceivedGuestPass | null,

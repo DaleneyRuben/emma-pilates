@@ -16,7 +16,7 @@ export type WaitingInvitation = {
 const monthOf = (at: Date) => boliviaMonth(at).toISOString();
 
 /**
- * Booking ADR-0020: the friends whose invitation counts and who have no Guest
+ * Booking ADR-0021: the friends whose invitation counts and who have no Guest
  * Pass, because the host's Plan was paid and had not started when each one
  * registered. The host invites a few friends a month: a pass holds its place,
  * and then the first to register. Nothing is stored for them, so a Plan

@@ -142,7 +142,7 @@ const reverseFriendReward = async (
     },
   });
   if (pass === null) {
-    // She bought before her free class opened (booking ADR-0020).
+    // She bought before her free class opened (booking ADR-0021).
     const reward = (
       await readRewardsWithoutPass(transaction, [context.clientId])
     ).get(context.clientId);
