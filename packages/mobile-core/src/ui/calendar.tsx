@@ -160,14 +160,18 @@ export function Calendar({
                   accessibilityState={{ selected: place !== null }}
                   key={day}
                   onPress={() => onPressDay(day)}
-                  style={[
-                    styles.cell,
-                    place === "inside" && styles.band,
-                    place === "start" && styles.bandStart,
-                    place === "end" && styles.bandEnd,
-                  ]}
+                  style={[styles.cell, place === "inside" && styles.band]}
                   testID={`calendar-day-${day}`}
                 >
+                  {place === "start" || place === "end" ? (
+                    <View
+                      style={[
+                        styles.bandHalf,
+                        place === "start" ? styles.bandStart : styles.bandEnd,
+                      ]}
+                      testID="calendar-band-half"
+                    />
+                  ) : null}
                   {/* Item 12 (owner, Android tablet): today picked kept its ring and lost its
                       white digit. Selected wins: the ring is reset to 0 and the circle is a
                       fresh view whenever its state changes. */}
@@ -206,17 +210,22 @@ const styles = StyleSheet.create({
     width: 44,
   },
   arrowOff: { opacity: 0.35 },
-  band: { backgroundColor: colors.primaryTint },
-  bandEnd: {
-    backgroundColor: colors.primaryTint,
-    borderBottomRightRadius: 22,
-    borderTopRightRadius: 22,
+  // C12i, C12i1, 12Ti: Marfil between two thin lines, from the middle of the
+  // first circle to the middle of the last.
+  band: {
+    backgroundColor: colors.surfaceSubtle,
+    borderBottomWidth: 1,
+    borderColor: colors.hairline,
+    borderTopWidth: 1,
   },
-  bandStart: {
-    backgroundColor: colors.primaryTint,
-    borderBottomLeftRadius: 22,
-    borderTopLeftRadius: 22,
+  bandEnd: { left: 0, right: "50%" },
+  bandHalf: {
+    backgroundColor: colors.surfaceSubtle,
+    bottom: 0,
+    position: "absolute",
+    top: 0,
   },
+  bandStart: { left: "50%", right: 0 },
   calendar: { alignSelf: "stretch", gap: spacing.sm },
   cell: {
     alignItems: "center",
