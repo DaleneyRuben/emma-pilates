@@ -136,6 +136,11 @@ export const readMonthCosts = async (
       },
       month,
     );
+  // Its payment corrected to another person, a statement pays nobody.
+  const isPaid = (row: (typeof statements)[number]) =>
+    row.state === 'APPROVED' &&
+    (row.salaryPayment === null ||
+      row.salaryPayment.staffMemberId === row.staffMemberId);
   return monthCosts({
     month,
     expenses: expenses.map(({ amountCentavos }) => ({
@@ -160,8 +165,7 @@ export const readMonthCosts = async (
           ? null
           : statements
               .filter(
-                (row) =>
-                  row.state === 'DRAFT' && row.staffMember.role === 'TRAINER',
+                (row) => !isPaid(row) && row.staffMember.role === 'TRAINER',
               )
               .map((row) => ({
                 staffMemberId: row.staffMemberId,
@@ -197,18 +201,11 @@ export const readMonthCosts = async (
         };
       })
       .filter((payment) => payment.amountCentavos > 0),
-    paidPeriods: statements
-      .filter(
-        (row) =>
-          row.state === 'APPROVED' &&
-          (row.salaryPayment === null ||
-            row.salaryPayment.staffMemberId === row.staffMemberId),
-      )
-      .map((row) => ({
-        staffMemberId: row.staffMemberId,
-        from: row.periodStart,
-        until: row.periodEnd,
-        evaluationId: row.evaluationId,
-      })),
+    paidPeriods: statements.filter(isPaid).map((row) => ({
+      staffMemberId: row.staffMemberId,
+      from: row.periodStart,
+      until: row.periodEnd,
+      evaluationId: row.evaluationId,
+    })),
   });
 };

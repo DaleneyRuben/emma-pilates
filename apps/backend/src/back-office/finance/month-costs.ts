@@ -26,7 +26,10 @@ export type PaidPeriod = {
 
 export type MonthCostFacts = {
   month: PayPeriod;
-  /** Not voided, dated in the month. */
+  /**
+   * Not voided. A repeated one belongs to the month it pays, any other to the
+   * month of its date.
+   */
   expenses: { amountCentavos: number; recurringExpenseId: string | null }[];
   repeated: RepeatedExpense[];
   /** The Assistants' and Coordinators' amounts in force. */
@@ -61,6 +64,9 @@ export type MonthCostFacts = {
   /** The approved statements that touch the month. */
   paidPeriods: PaidPeriod[];
 };
+
+const sum = (amounts: number[]): number =>
+  amounts.reduce((total, amount) => total + amount, 0);
 
 const daysBetween = (from: Date, until: Date): number =>
   Math.max(0, (until.getTime() - from.getTime()) / dayMilliseconds);
@@ -102,12 +108,18 @@ export const expectedRepeated = (
   const upTo = payments
     .filter((payment) => payment.month <= month)
     .sort((left, right) => right.month.getTime() - left.month.getTime());
-  const latest = upTo.find((payment) => !payment.voided) ?? upTo.at(0);
-  return latest?.amountCentavos ?? null;
+  const latest = upTo.find((payment) => !payment.voided);
+  if (latest === undefined) return upTo.at(0)?.amountCentavos ?? null;
+  // A month paid in parts cost all of them.
+  return sum(
+    upTo
+      .filter(
+        (payment) =>
+          !payment.voided && payment.month.getTime() === latest.month.getTime(),
+      )
+      .map((payment) => payment.amountCentavos),
+  );
 };
-
-const sum = (amounts: number[]): number =>
-  amounts.reduce((total, amount) => total + amount, 0);
 
 const addTo = (totals: Map<string, number>, id: string, amount: number) =>
   totals.set(id, (totals.get(id) ?? 0) + amount);
@@ -144,11 +156,16 @@ const expectedTrainers = (
       );
     }
   }
-  // A substitute gives classes that were planned for someone else.
+  // A substitute's statement pays classes that were planned for someone else;
+  // a payment without one may be an old debt, so it counts on top. While
+  // nothing is published every payment is for the plan's classes. One who also
+  // has classes of her own adds the substituted ones until the other's
+  // statement is approved or the month is over.
   const paidToOthersCentavos = sum(
     payments
       .filter(
-        ({ staffMemberId }) =>
+        ({ staffMemberId, fromStatement }) =>
+          (fromStatement || trainers.days.length === 0) &&
           trainers.payees.includes(staffMemberId) &&
           !scheduled.has(staffMemberId),
       )
@@ -165,17 +182,19 @@ export const monthCosts = (facts: MonthCostFacts) => {
   );
   // A payment without a statement does not say what it pays: it is taken off
   // what is still expected of that person.
-  const looselyPaid = (staffMemberId: string): number =>
-    sum(
-      facts.payments
-        .filter(
-          (payment) =>
-            !payment.fromStatement && payment.staffMemberId === staffMemberId,
-        )
-        .map((payment) => payment.amountCentavos),
-    );
-  const stillExpected = (staffMemberId: string, centavos: number): number =>
-    Math.max(0, centavos - looselyPaid(staffMemberId));
+  // Each payment is used up once, also for someone owed two kinds of pay after
+  // a change of role.
+  const looselyPaid = new Map<string, number>();
+  for (const payment of facts.payments) {
+    if (payment.fromStatement) continue;
+    addTo(looselyPaid, payment.staffMemberId, payment.amountCentavos);
+  }
+  const stillExpected = (staffMemberId: string, centavos: number): number => {
+    const loose = looselyPaid.get(staffMemberId) ?? 0;
+    const used = Math.min(loose, centavos);
+    looselyPaid.set(staffMemberId, loose - used);
+    return centavos - used;
+  };
   const periodsOf = (staffMemberId: string): PaidPeriod[] =>
     facts.paidPeriods.filter(
       (period) => period.staffMemberId === staffMemberId,
