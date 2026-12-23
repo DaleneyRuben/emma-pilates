@@ -60,8 +60,10 @@ function classDay(startsAt: string, now: Date): Day {
  * back to Horario or Hoy. Opened from a class row or the «Próxima» card.
  */
 export function ClassRosterScreen({ route }: { route: { params: ClassRosterParams } }) {
+  // The front desk's boards (E-H12 to E-H12dT) draw the branch; the others' do not.
+  const decoration = useStaffRole() === "assistant" ? "rama" : "none";
   return (
-    <Screen style={styles.screen} testID="class-roster">
+    <Screen decoration={decoration} style={styles.screen} testID="class-roster">
       <ClassRoster sessionId={route.params.sessionId} />
     </Screen>
   );
