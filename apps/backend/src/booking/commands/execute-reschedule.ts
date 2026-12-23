@@ -1,6 +1,9 @@
 import { findHeldSubscription } from './held-subscription';
 import type { Prisma } from '../../generated/prisma/client';
-import { BookingState } from '../../generated/prisma/client';
+import {
+  BookingState,
+  WaitlistClosureReason,
+} from '../../generated/prisma/client';
 import type { AuthenticatedPrincipal } from '../../system-identity/authentication/resolve-authenticated-principal';
 import {
   readBookingWindowDays,
@@ -132,6 +135,19 @@ export function executeReschedule(
       const left = await transaction.booking.findUniqueOrThrow({
         where: { id: input.bookingId },
         select: { sessionId: true },
+      });
+      // An entry of hers from before she had this place would take it back.
+      await transaction.waitlistEntry.updateMany({
+        where: {
+          sessionId: left.sessionId,
+          clientId: input.clientId,
+          closedAt: null,
+        },
+        data: {
+          closedAt: new Date(),
+          closedByAccountId: input.rescheduledByAccountId,
+          closureReason: WaitlistClosureReason.LEFT,
+        },
       });
       await promoteWaitlistInTransaction(
         transaction,
