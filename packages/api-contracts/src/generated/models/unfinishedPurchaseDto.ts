@@ -19,11 +19,8 @@ export interface UnfinishedPurchaseDto {
   phone: string | null;
   /** Classes of the Plan */
   classAllowance: number;
-  /**
-   * What she would pay; null for the Coordinator (ADR-0102)
-   * @nullable
-   */
-  amountDueCentavos: number | null;
+  /** What she would pay */
+  amountDueCentavos: number;
   /** She uploaded the photo and did not send it */
   hasReceipt: boolean;
   expiresAt: string;
