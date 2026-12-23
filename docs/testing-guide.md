@@ -15896,7 +15896,7 @@ Sign in to the admin web as the fixture Administrator, with classes in the next 
 6. **Cerrar N días**: the panel becomes «Cerramos del … al …» with what was done, and the Clients to write to. **WhatsApp** opens the chat with the message written; «Celular incompleto» has no button. **Listo** goes back to Horario, with the classes cancelled.
 7. Close the same days again: «Esos días ya están cerrados.»
 
-## Test 278: what Clients and Trainers get when the studio closes some days (idea 8, 2026-12-23)
+## Test 278: what Clients, Trainers and Nutritionists get when the studio closes some days (idea 8, 2026-12-23)
 
 The steps in the web are Test 277. The server goes first. Two new tables, no native change. Prepare, from the web, a closure of three days in a Branch; the notices on a phone and a tablet of each platform.
 
@@ -15904,6 +15904,7 @@ A. **One notice for each Client.** With two classes inside and the days added: �
 B. **A class and an evaluation.** Two notices: the one of A and «Evaluación cancelada». The slots of those days are no longer offered.
 C. **Another reason.** Write «aniversario de La Paz»: «Por aniversario de La Paz.», with one full stop also when it is typed with one.
 D. **A Trainer** with three classes inside gets one: «Tus 3 clases se cancelaron» / «Cerramos del lun 30 nov al mié 2 dic por bloqueos.» Touching it opens Mi agenda. The inbox row shows the message.
+   - **A Nutritionist** with three evaluations inside gets one: «Tus 3 evaluaciones se cancelaron», with the same second line; with one, «Tu evaluación se canceló». Touching it opens their agenda. One with none inside gets nothing.
 E. **The plan.** A plan that ends inside gains the three days; one that starts inside, the days left; the next plan starts later by the same days. A plan sold afterwards, for a day before the closure, already ends later. Close days that overlap: only the new ones are added.
 F. **With a pause.** Pause a plan for ten days that include the closed ones: its end moves by the other seven only, whichever was done first. Take the pause off: the closed days stay. With a next plan, or a transfer in review, repeat it: that one starts the day after the first plan ends, and the first plan keeps its classes.
    - Pause a weekly schedule over the closed days and resume it: no class comes back on them.

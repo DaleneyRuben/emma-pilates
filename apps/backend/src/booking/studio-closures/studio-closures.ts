@@ -19,14 +19,15 @@ import {
 import {
   closureMessage,
   closureNotice,
+  closureNutritionistNotice,
   closureTitle,
   closureTrainerNotice,
 } from './closure-notices';
 import {
   addGainedDays,
   createPeopleToTell,
-  evaluationText,
   isToldOfClosure,
+  readCancelledEvaluation,
   readUnreached,
   type PeopleToTell,
 } from './closure-people';
@@ -167,6 +168,7 @@ const cancelAgenda = async (
       trainers.set(trainer, (trainers.get(trainer) ?? 0) + 1);
     }
   }
+  const nutritionists = new Map<string, number>();
   const evaluationIds = await evaluationsToCancel(transaction, closure, now);
   for (const evaluationId of evaluationIds) {
     await dependencies.cancelEvaluation(
@@ -175,12 +177,20 @@ const cancelAgenda = async (
       principal,
       now,
     );
-    const { clientId, text } = await evaluationText(transaction, evaluationId);
+    const { clientId, text, nutritionistAccountId } =
+      await readCancelledEvaluation(transaction, evaluationId);
     people.of(clientId).evaluations.push(text);
+    if (nutritionistAccountId !== undefined) {
+      nutritionists.set(
+        nutritionistAccountId,
+        (nutritionists.get(nutritionistAccountId) ?? 0) + 1,
+      );
+    }
   }
   await withdrawSlotsOfBranch(transaction, closure, now);
   return {
     trainers,
+    nutritionists,
     cancelledClasses: sessionIds.length,
     returnedBookings,
     cancelledEvaluations: evaluationIds.length,
@@ -217,7 +227,7 @@ const closeDays = async (
     select: { id: true },
   });
   const people = createPeopleToTell();
-  const { trainers, ...counts } = await cancelAgenda(
+  const { trainers, nutritionists, ...counts } = await cancelAgenda(
     transaction,
     command,
     people,
@@ -244,6 +254,9 @@ const closeDays = async (
     }),
     ...[...trainers].map(([accountId, classes]) =>
       closureTrainerNotice(announced, { accountId, classes }, now),
+    ),
+    ...[...nutritionists].map(([accountId, evaluations]) =>
+      closureNutritionistNotice(announced, { accountId, evaluations }, now),
     ),
   ]);
 

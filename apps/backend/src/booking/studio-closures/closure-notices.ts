@@ -96,10 +96,11 @@ export const closureNotice = (
   destination: { type: 'subscription', id: null },
 });
 
-/**
- * One for each Trainer, however many of her classes it cancels. The Staff
- * app's inbox shows only the message, so the days are there.
- */
+// The Staff app's inbox shows only the message, so the days are there.
+const closureStaffMessage = (closure: Closure): string =>
+  sentence(`${closureTitle(closure)} por ${reasonOf(closure)}`);
+
+/** One for each Trainer, however many of her classes it cancels. */
 export const closureTrainerNotice = (
   closure: Closure,
   trainer: { accountId: string; classes: number },
@@ -110,6 +111,25 @@ export const closureTrainerNotice = (
     trainer.classes === 1
       ? 'Tu clase se canceló'
       : `Tus ${trainer.classes} clases se cancelaron`,
-  message: sentence(`${closureTitle(closure)} por ${reasonOf(closure)}`),
+  message: closureStaffMessage(closure),
   destination: { type: 'trainer_schedule', id: null },
+});
+
+/**
+ * One for each Nutritionist (owner, 2026-12-23). Its own key: whoever changed
+ * Role with classes still assigned gets both.
+ */
+export const closureNutritionistNotice = (
+  closure: Closure,
+  nutritionist: { accountId: string; evaluations: number },
+  occurredAt: Date,
+): NewNotification => ({
+  ...notice(closure, nutritionist.accountId, occurredAt),
+  businessEventKey: `studio-closed-evaluations:${closure.id}`,
+  title:
+    nutritionist.evaluations === 1
+      ? 'Tu evaluación se canceló'
+      : `Tus ${nutritionist.evaluations} evaluaciones se cancelaron`,
+  message: closureStaffMessage(closure),
+  destination: { type: 'nutritionist_agenda', id: null },
 });
