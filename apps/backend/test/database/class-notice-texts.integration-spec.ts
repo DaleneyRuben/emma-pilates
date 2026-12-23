@@ -272,6 +272,52 @@ describe('What the class notices say to a Client', () => {
     ]);
   });
 
+  it('tells a guest who got a place after the deadline that cancelling loses her guest class, and it does', async () => {
+    const leaving = await createClass('Mat Pilates', {
+      startsAt: hours(4),
+      capacity: 2,
+    });
+    const other = await createClientWithSubscription(prisma);
+    const guest = await createGuest(leaving);
+    const bookings = [];
+    for (const client of [leaving, other]) {
+      const { id } = await at(now).create(
+        { sessionId: leaving.sessionId },
+        as(client),
+      );
+      bookings.push({ id, client });
+    }
+    await at(now).joinWaitlist({ sessionId: leaving.sessionId }, as(guest));
+
+    // The second cancellation leaves two places: a guest never gets the last.
+    for (const { id, client } of bookings) {
+      await at(hours(2)).cancel(
+        { bookingId: id, acceptsSpentClass: true },
+        as(client),
+      );
+    }
+
+    await expect(noticesOf(guest.accountId)).resolves.toMatchObject([
+      {
+        title: 'Ya tienes lugar: mar 15 sep, 14:00',
+        message:
+          'Mat Pilates. Si cancelas ahora, pierdes tu clase de invitada.',
+      },
+    ]);
+    const booking = await prisma.booking.findFirstOrThrow({
+      where: { clientId: guest.clientId, state: 'BOOKED' },
+      select: { id: true },
+    });
+    await at(hours(2)).cancel(
+      { bookingId: booking.id, acceptsSpentClass: true },
+      as(guest),
+    );
+    const next = await createClass('Cadillac', { startsAt: hours(50) });
+    await expect(
+      at(hours(2)).create({ sessionId: next.sessionId }, as(guest)),
+    ).rejects.toThrow('guest_pass_already_used');
+  });
+
   // Last: the new version of the settings stays in force for this database.
   it('takes the deadline from Studio Settings', async () => {
     const leaving = await createClass('Mat Pilates', {

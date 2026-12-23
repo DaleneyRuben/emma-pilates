@@ -68,7 +68,11 @@ describe('Class notices to a Client', () => {
   describe('for a place from the Waitlist', () => {
     // Tuesday 1 December, 11:00 in Bolivia.
     const startsAt = at('2026-12-01T15:00:00.000Z');
-    const place = (now: Date, cancellationWindowMinutes = 150) =>
+    const place = (
+      now: Date,
+      cancellationWindowMinutes = 150,
+      holder: 'plan' | 'guest_pass' = 'plan',
+    ) =>
       waitlistPlaceNotice({
         accountId: 'client-account',
         waitlistEntryId: 'entry-1',
@@ -78,6 +82,7 @@ describe('Class notices to a Client', () => {
         now,
         occurredAt: now,
         cancellationWindowMinutes,
+        holder,
       });
 
     it('names the class and until when the place can be cancelled', () => {
@@ -101,6 +106,16 @@ describe('Class notices to a Client', () => {
       );
       expect(place(at('2026-12-01T12:30:00.000Z')).message).toBe(
         'Mat Pilates. Si cancelas ahora, se descuenta la clase.',
+      );
+    });
+
+    it('tells a guest that cancelling late loses her guest class', () => {
+      const guest = (now: string) => place(at(now), 150, 'guest_pass').message;
+      expect(guest('2026-12-01T12:29:59.999Z')).toBe(
+        'Mat Pilates. Si no puedes, cancela hasta las 08:30 de ese día.',
+      );
+      expect(guest('2026-12-01T12:30:00.000Z')).toBe(
+        'Mat Pilates. Si cancelas ahora, pierdes tu clase de invitada.',
       );
     });
 
