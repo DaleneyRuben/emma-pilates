@@ -11,7 +11,6 @@ import {
   signedInHandlers,
   signedOutHandlers,
 } from "../test/session-handlers";
-import { pageIsDrawn } from "./page-is-drawn";
 import { startupStateId } from "./startup-state";
 
 // WEB-035, design follow-up 107: index.html draws the logo before
@@ -104,16 +103,21 @@ describe("the first-load state while the app starts", () => {
     await waitFor(() => expect(startupState()).not.toBeInTheDocument());
   });
 
-  // The page under a refused guard never loads: its match stays pending
-  // behind the error, which is what is on screen.
-  it.each([
-    [["success", "success", "success"], true],
-    [["success", "error", "pending"], true],
-    [["success", "pending", "pending"], false],
-    [["success", "success", "pending"], false],
-    [["pending", "error"], false],
-    [[], false],
-  ])("knows from the matches %j whether a page is drawn: %s", (all, drawn) => {
-    expect(pageIsDrawn(all)).toBe(drawn);
-  });
+  // An address under a real one is matched up to it, and those matches never
+  // load: the page not found is what is on screen.
+  it.each(["/no-existe", "/estudio/no", "/estudio/insumos/no"])(
+    "leaves once the page not found is drawn for %s",
+    async (path) => {
+      server.use(...signedInHandlers(), ...emptyPageHandlers());
+      renderAdmin(path);
+
+      expect(
+        await screen.findByRole("heading", {
+          level: 1,
+          name: "Página no encontrada",
+        }),
+      ).toBeInTheDocument();
+      await waitFor(() => expect(startupState()).not.toBeInTheDocument());
+    },
+  );
 });

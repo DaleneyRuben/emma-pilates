@@ -139,4 +139,14 @@ test.describe("Administrator sessions (AW01, AW33, ADR-0084)", () => {
       page.getByRole("button", { name: "Iniciar sesión" }),
     ).toBeVisible();
   });
+
+  test("draws the page not found over the logo for an address under a real one", async ({
+    page,
+  }) => {
+    await page.goto("/estudio/no");
+    await expect(
+      page.getByRole("heading", { name: "Página no encontrada" }),
+    ).toBeVisible();
+    await expect(page.locator("#arranque")).toHaveCount(0);
+  });
 });
