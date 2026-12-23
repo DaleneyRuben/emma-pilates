@@ -52,6 +52,9 @@ model Client {
   invoiceDataUpdatedAt  DateTime?                 @map("invoice_data_updated_at") @db.Timestamptz(3)
   // Board M0: when she closed the welcome screen; it shows once.
   welcomeSeenAt         DateTime?                 @map("welcome_seen_at") @db.Timestamptz(3)
+  // When the team noted that she does not want promotions; null while nobody
+  // did, which is not a yes: her consents are ClientPromotionsConsent.
+  promotionsRefusedAt   DateTime?                 @map("promotions_refused_at") @db.Timestamptz(3)
   createdAt             DateTime                  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt             DateTime                  @updatedAt @map("updated_at") @db.Timestamptz(3)
   deletedAt             DateTime?                 @map("deleted_at") @db.Timestamptz(3)
