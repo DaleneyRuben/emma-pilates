@@ -12,6 +12,8 @@ export type PushPresentation = {
 const catalog: Record<string, PushPresentation> = {
   waitlist_promoted: { sound: true, lockScreen: 'entry' },
   session_cancelled: { sound: true, lockScreen: 'entry' },
+  // «Cerrar días» (owner, 2026-12-23): one for each Client and Trainer.
+  studio_closed: { sound: true, lockScreen: 'entry' },
   session_rescheduled_by_studio: { sound: true, lockScreen: 'entry' },
   session_assigned: { sound: true, lockScreen: 'entry' },
   evaluation_reminder_day: {
