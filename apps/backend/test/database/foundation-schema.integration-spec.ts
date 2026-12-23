@@ -38,6 +38,7 @@ describe('foundation migration', () => {
       'back_office.pay_rate_rules',
       'back_office.pay_statement_lines',
       'back_office.pay_statements',
+      'back_office.recurring_expenses',
       'back_office.salary_payments',
       'back_office.staff_pay_periods',
       'back_office.staff_payout_qrs',
