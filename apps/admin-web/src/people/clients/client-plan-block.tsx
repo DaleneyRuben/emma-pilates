@@ -12,15 +12,21 @@ import { ClassRing } from "../../components/ui/class-ring";
 import { NeutralNotice } from "../../components/ui/neutral-notice";
 import { formatDayRange } from "../../lib/day-range";
 import { classesLeft } from "./client-columns";
-import { isPaused } from "./client-pause";
+import type { PauseSpan } from "./client-pause";
 
 // AW22's Plan block (345): a live Plan is a card with the ring of what is
-// left; an approved Freeze names its days under it and the Plan she already
+// left; her 15-day pause names its days under it and the Plan she already
 // bought follows (walkthrough n.º 60).
 export function ClientPlanBlock({
   view,
+  paused,
+  pause,
 }: {
   view: AdminClientDetailDto["subscription"];
+  /** A pause of any kind runs today. */
+  paused: boolean;
+  /** Her 15-day pause, running or still to start. */
+  pause: PauseSpan | null;
 }) {
   const current = view.subscription;
   if (current == null || view.status === "none" || view.status === "expired") {
@@ -35,7 +41,6 @@ export function ClientPlanBlock({
       </SummaryBlock>
     );
   }
-  const freeze = view.freeze?.state === "approved" ? view.freeze : undefined;
   const left = current.remainingClassAllowance;
   const total = current.originalClassAllowance ?? left;
   return (
@@ -48,7 +53,7 @@ export function ClientPlanBlock({
         />
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <p className="tipo-etiqueta">
-            {isPaused(view) ? "Plan actual · en pausa" : "Plan actual"}
+            {paused ? "Plan actual · en pausa" : "Plan actual"}
           </p>
           <p className="tipo-titulo-fila">{current.planName}</p>
           <p className="tipo-secundario tabular">
@@ -60,16 +65,16 @@ export function ClientPlanBlock({
           ) : null}
         </div>
       </div>
-      {freeze === undefined ? null : (
+      {pause === null ? null : (
         <NeutralNotice icon="pause">
           <span className="tipo-compacto-500">En pausa</span> del{" "}
-          {formatDayRange(freeze.startsOn, freeze.endsOn)}. Vence ahora el{" "}
+          {formatDayRange(pause.startsOn, pause.endsOn)}. Vence ahora el{" "}
           {formatListDate(current.endsOn)}.
         </NeutralNotice>
       )}
       {view.nextSubscription == null ? null : (
         <SummaryRows>
-          <SummaryRow label="Plan siguiente">
+          <SummaryRow label="Próximo plan">
             {`${view.nextSubscription.planName} · empieza el ${formatListDate(view.nextSubscription.startsOn)}`}
           </SummaryRow>
         </SummaryRows>

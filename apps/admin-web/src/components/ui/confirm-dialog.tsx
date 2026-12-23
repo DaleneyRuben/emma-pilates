@@ -45,7 +45,7 @@ export function ConfirmDialog({
   /**
    * Follow-up 337i (Option A): the action cannot happen for a reason the
    * dialog says once; this one next step takes the confirming button's
-   * place, so no grey button is shown.
+   * place, so no grey button is shown. Null when there is no next step.
    */
   blockedAction?: ReactNode;
   onConfirm: () => void;
@@ -74,22 +74,24 @@ export function ConfirmDialog({
           <AlertDialog.Description asChild>
             <div className="flex flex-col gap-3 tipo-cuerpo">{children}</div>
           </AlertDialog.Description>
-          <div className="mt-2 flex flex-col gap-2 md:flex-row md:flex-wrap md:items-center md:gap-2.5">
-            {blockedAction ?? (
-              <Button
-                variant={tone}
-                busy={busy}
-                disabled={pending}
-                aria-describedby={confirmDescribedBy}
-                onClick={onConfirm}
-              >
-                {ConfirmIcon === undefined ? null : (
-                  <ConfirmIcon aria-hidden="true" />
-                )}
-                {confirmLabel}
-              </Button>
-            )}
-          </div>
+          {blockedAction === null ? null : (
+            <div className="mt-2 flex flex-col gap-2 md:flex-row md:flex-wrap md:items-center md:gap-2.5">
+              {blockedAction ?? (
+                <Button
+                  variant={tone}
+                  busy={busy}
+                  disabled={pending}
+                  aria-describedby={confirmDescribedBy}
+                  onClick={onConfirm}
+                >
+                  {ConfirmIcon === undefined ? null : (
+                    <ConfirmIcon aria-hidden="true" />
+                  )}
+                  {confirmLabel}
+                </Button>
+              )}
+            </div>
+          )}
           <AlertDialog.Cancel
             aria-label="Cerrar"
             className={cn(

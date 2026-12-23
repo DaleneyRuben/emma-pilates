@@ -1,6 +1,7 @@
 import type { AdminClientDto } from "@pilates/api-contracts";
 import { StatusPill } from "../../components/ui/status-pill";
 import { endsSoon } from "./client-ends-soon";
+import { isPaused } from "./client-pause";
 
 /**
  * The state of her Plan as one tag. The table marks a Plan about to end on
@@ -17,6 +18,13 @@ export function ClientStatus({
   /** On the solid row of the open file. */
   plain?: boolean;
 }) {
+  if (isPaused(client)) {
+    return (
+      <StatusPill tone="neutral" plain={plain}>
+        En pausa
+      </StatusPill>
+    );
+  }
   switch (client.subscriptionStatus) {
     case "active":
       return soon && endsSoon(client) ? (

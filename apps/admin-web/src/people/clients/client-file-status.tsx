@@ -7,12 +7,12 @@ import { ClientStatus } from "./client-status";
 
 /**
  * The tag beside her name in the file. An account that is pending or
- * deactivated says so in its own notice, and a running Freeze only the file knows.
+ * deactivated says so in its own notice.
  */
 export function ClientFileStatus({ client }: { client: AdminClientDto }) {
   const { data } = useQuery(clientDetailQueryOptions(client.id));
   if ((data ?? client).accountStatus !== "active") return null;
-  if (data !== undefined && isPaused(data.subscription)) {
+  if (isPaused(data ?? client)) {
     return <StatusPill tone="neutral">En pausa</StatusPill>;
   }
   return <ClientStatus client={client} soon />;

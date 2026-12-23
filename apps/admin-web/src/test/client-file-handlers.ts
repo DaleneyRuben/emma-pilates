@@ -1,4 +1,5 @@
 import { http } from "msw";
+import { noHealthPauses } from "./health-pause-fixtures";
 import { apiUrl, jsonResponse } from "./msw";
 
 const emptyPage = { items: [], page: 1, pageSize: 20, totalItems: 0 };
@@ -13,6 +14,10 @@ export const clientFileHandlers = ({ payments }: { payments: boolean }) => [
   ),
   http.get(apiUrl("/api/v1/assistant/clients/:clientId/class-history"), () =>
     jsonResponse([]),
+  ),
+  http.get(
+    apiUrl("/api/v1/administrator/clients/:clientId/health-pauses"),
+    () => jsonResponse(noHealthPauses),
   ),
   http.get(apiUrl("/api/v1/administrator/evaluations"), ({ request }) =>
     new URL(request.url).searchParams.has("clientId")

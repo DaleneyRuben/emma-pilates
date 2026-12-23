@@ -46,6 +46,7 @@ describe("W7 the Client file's actions at the end", () => {
     const { panel } = await openLucia();
 
     expect(actionNames(panel)).toEqual([
+      "Pausa por salud",
       "Devolver una clase",
       "Editar perfil",
       "Cerrar cuenta",
@@ -86,10 +87,10 @@ describe("W7 the Client file's actions at the end", () => {
     expect(actionNames(panel)).toEqual(["Editar perfil", "Cerrar cuenta"]);
   });
 
-  it("leaves the Coordinator only «Editar perfil»", async () => {
+  it("leaves the Coordinator the health pause and «Editar perfil»", async () => {
     server.use(...coordinatorHandlers(), ...showing(luciaDetail));
     const { panel } = await openLucia();
 
-    expect(actionNames(panel)).toEqual(["Editar perfil"]);
+    expect(actionNames(panel)).toEqual(["Pausa por salud", "Editar perfil"]);
   });
 });

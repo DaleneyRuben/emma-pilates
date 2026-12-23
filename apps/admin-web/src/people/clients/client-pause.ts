@@ -1,15 +1,39 @@
-import type { AdminClientDetailDto } from "@pilates/api-contracts";
-import { boliviaToday } from "../../lib/bolivia-time";
+import type {
+  AdminClientDetailDto,
+  AdminClientDto,
+  HealthPauseDto,
+} from "@pilates/api-contracts";
+
+export type PauseSpan = { startsOn: string; endsOn: string };
 
 /**
- * Whether her approved Freeze is running today: before its first day and
- * after its last she is still «Activa» (owner, 2026-12-22).
+ * Whether a pause of any kind runs today: before its first day and after its
+ * last she is still «Activa» (owner, 2026-12-22). The API says it.
  */
 export const isPaused = (
-  view: AdminClientDetailDto["subscription"],
-): boolean => {
-  if (view.status !== "active" || view.freeze?.state !== "approved")
-    return false;
-  const today = boliviaToday();
-  return view.freeze.startsOn <= today && today <= view.freeze.endsOn;
-};
+  client: Pick<AdminClientDto | AdminClientDetailDto, "planPause">,
+): boolean => client.planPause?.running === true;
+
+/**
+ * Her 15-day pause, for the line under the Plan. Neither the Plan's pause nor
+ * its Freeze says which kind it is; a health pause has a block of its own.
+ */
+export function ordinaryPause(
+  client: AdminClientDetailDto,
+  healthPauses: readonly HealthPauseDto[],
+): PauseSpan | null {
+  const { freeze } = client.subscription;
+  const spans = [
+    ...(freeze?.state === "approved" ? [freeze] : []),
+    ...(client.planPause == null ? [] : [client.planPause]),
+  ];
+  return (
+    spans.find(
+      (span) =>
+        !healthPauses.some(
+          (pause) =>
+            pause.startsOn === span.startsOn && pause.endsOn === span.endsOn,
+        ),
+    ) ?? null
+  );
+}

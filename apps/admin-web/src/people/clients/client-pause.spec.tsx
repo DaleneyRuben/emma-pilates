@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import { http } from "msw";
 import { addDays, boliviaToday } from "../../lib/bolivia-time";
 import { apiUrl, jsonResponse, server, useMockServer } from "../../test/msw";
@@ -18,21 +18,32 @@ const openWithFreeze = async (
   state: "approved" | "requested" = "approved",
 ) => {
   const today = boliviaToday();
+  const dates = {
+    startsOn: addDays(today, startsIn),
+    endsOn: addDays(today, endsIn),
+  };
+  // The API says whether it runs, and forgets the one that ended.
+  const planPause =
+    state === "approved" && endsIn >= 0
+      ? { ...dates, running: startsIn <= 0 }
+      : null;
   server.use(
     ...signedInHandlers(),
     http.get(apiUrl(clientsPath), () =>
-      jsonResponse(clientPage([{ ...lucia, planEndsOn: addDays(today, 40) }])),
+      jsonResponse(
+        clientPage([{ ...lucia, planEndsOn: addDays(today, 40), planPause }]),
+      ),
     ),
     http.get(apiUrl(`${clientsPath}/:clientId`), () =>
       jsonResponse({
         ...luciaDetail,
+        planPause,
         subscription: {
           ...luciaDetail.subscription,
           freeze: {
             id: "f0000000-0000-5000-8000-000000000001",
             state,
-            startsOn: addDays(today, startsIn),
-            endsOn: addDays(today, endsIn),
+            ...dates,
           },
         },
       }),
@@ -67,8 +78,11 @@ describe("a paused Plan in the Client's file", () => {
       within(panel).getByText("En pausa", { selector: ":not(p *)" }),
     ).toBeInTheDocument();
     expect(within(panel).getByText("Plan actual · en pausa")).toBeVisible();
-    expect(datesLine(panel)).toHaveTextContent(
-      /^En pausa del .+\. Vence ahora el .+\.$/,
+    // The dates wait for her health pauses: they tell the kinds apart.
+    await waitFor(() =>
+      expect(datesLine(panel)).toHaveTextContent(
+        /^En pausa del .+\. Vence ahora el .+\.$/,
+      ),
     );
   });
 
@@ -77,7 +91,9 @@ describe("a paused Plan in the Client's file", () => {
 
     expect(within(panel).getByText("Activa")).toBeVisible();
     expect(within(panel).getByText("Plan actual")).toBeVisible();
-    expect(datesLine(panel)).toHaveTextContent(/^En pausa del /);
+    await waitFor(() =>
+      expect(datesLine(panel)).toHaveTextContent(/^En pausa del /),
+    );
   });
 
   it("is «Activa» again the day after the pause ends", async () => {
