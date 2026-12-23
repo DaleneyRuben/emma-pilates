@@ -4,6 +4,7 @@ import { createFounderMembershipJob } from '../../src/booking/payments/founder-m
 import { createFreezeReads } from '../../src/booking/payments/prisma-freeze-reads';
 import { createPrismaSessionMaterializer } from '../../src/booking/sessions/prisma-session-materializer';
 import { moveSalesToOpening } from '../../src/booking/studio-settings/move-sales-to-opening';
+import { createSubscriptionReminderJob } from '../../src/notifications/subscription-reminder-job';
 import { isolateStoreReview } from '../../src/database/store-review-isolation';
 import {
   startCloseDaysWorld,
@@ -228,5 +229,37 @@ describe('closed days with a pause, a next plan and a new opening', () => {
         select: { status: true },
       }),
     ).resolves.toEqual({ status: 'ACTIVE' });
+  });
+
+  // Booking ADR-0024: as after a health pause or a Freeze.
+  it('reminds a client again, once, when a closure moves the end of the plan', async () => {
+    const remind = (now: Date) =>
+      createSubscriptionReminderJob(world.prisma, () => now).execute();
+    const remindersOf = (accountId: string) =>
+      world.prisma.notification.count({
+        where: { accountId, type: 'subscription_expiring' },
+      });
+    const reminded = await world.newClient('Ya avisada');
+    await world.sell(reminded.clientId, '2026-08-25', '2026-09-24');
+    const waiting = await world.newClient('Sin avisar');
+    await world.sell(waiting.clientId, '2026-08-25', '2026-09-26');
+    await remind(today);
+    await expect(remindersOf(reminded.accountId)).resolves.toBe(1);
+    await expect(remindersOf(waiting.accountId)).resolves.toBe(0);
+
+    await world.close('2026-09-22', '2026-09-25', { now: hour(1) });
+    expect(await world.termsOf(reminded.clientId)).toEqual([
+      '2026-08-25 → 2026-09-28',
+    ]);
+    await remind(at('2026-09-24'));
+    await expect(remindersOf(reminded.accountId)).resolves.toBe(1);
+    await remind(at('2026-09-25'));
+    await remind(at('2026-09-26'));
+    await expect(remindersOf(reminded.accountId)).resolves.toBe(2);
+
+    await remind(at('2026-09-27'));
+    await remind(at('2026-09-28'));
+    await expect(remindersOf(reminded.accountId)).resolves.toBe(2);
+    await expect(remindersOf(waiting.accountId)).resolves.toBe(1);
   });
 });
