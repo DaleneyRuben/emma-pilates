@@ -33,11 +33,13 @@ export const createClassReminderJob = (
     // Every reminder falls within the 24 hours before its class. One counts
     // as sent even once deleted, as the unique (account, business event key)
     // index does, so a sweep with nothing due opens no transaction.
+    // The minimum check never runs on the store review side, so its classes
+    // do not wait for one.
     const candidates = await prisma.$queryRaw<Candidate[]>`
       SELECT booking.id AS "bookingId",
              session.starts_at AS "startsAt",
              booking.created_at AS "createdAt",
-             session.empty_booking_check_completed_at IS NOT NULL AS "minimumChecked",
+             (session.empty_booking_check_completed_at IS NOT NULL OR branch.store_review) AS "minimumChecked",
              EXISTS (
                SELECT 1 FROM system.notifications AS notification
                WHERE notification.account_id = account.id
@@ -50,6 +52,7 @@ export const createClassReminderJob = (
              ) AS "hourSent"
       FROM booking.bookings AS booking
       JOIN booking.sessions AS session ON session.id = booking.session_id
+      JOIN booking.branches AS branch ON branch.id = session.branch_id
       JOIN system.accounts AS account ON account.client_id = booking.client_id
       WHERE booking.state = 'booked'
         AND session.state = 'scheduled'
@@ -83,7 +86,7 @@ export const createClassReminderJob = (
                        class_type.name AS "classTypeName",
                        session.starts_at AS "startsAt",
                        booking.created_at AS "createdAt",
-                       session.empty_booking_check_completed_at IS NOT NULL AS "minimumChecked",
+                       (session.empty_booking_check_completed_at IS NOT NULL OR branch.store_review) AS "minimumChecked",
                        CASE WHEN EXISTS (
                          SELECT 1 FROM booking.guest_passes AS pass
                          WHERE pass.courtesy_subscription_id = booking.subscription_id
@@ -102,6 +105,7 @@ export const createClassReminderJob = (
                        ) AS "isFirstClass"
                 FROM booking.bookings AS booking
                 JOIN booking.sessions AS session ON session.id = booking.session_id
+                JOIN booking.branches AS branch ON branch.id = session.branch_id
                 JOIN booking.class_types AS class_type ON class_type.id = session.class_type_id
                 JOIN system.accounts AS account ON account.client_id = booking.client_id
                 WHERE booking.id = ${bookingId}::uuid
