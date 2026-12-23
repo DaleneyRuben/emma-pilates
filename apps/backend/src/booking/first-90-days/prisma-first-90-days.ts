@@ -360,14 +360,21 @@ export const createFirst90DaysJob = (
       const [asked] = await Promise.allSettled([
         askAboutFirstClass(prisma, morning, record),
       ]);
-      const counted = await sendLifecycleMessages({
-        today,
-        occurredAt: morning,
-        findFirstRealPlans: () => findFirstRealPlans(prisma, today),
-        record,
-      });
+      const [counted] = await Promise.allSettled([
+        sendLifecycleMessages({
+          today,
+          occurredAt: morning,
+          findFirstRealPlans: () => findFirstRealPlans(prisma, today),
+          record,
+        }),
+      ]);
+      if (asked.status === 'rejected' && counted.status === 'rejected') {
+        const errors = [asked.reason, counted.reason];
+        throw new AggregateError(errors, errors.map(String).join('; '));
+      }
       if (asked.status === 'rejected') throw asked.reason;
-      return { sent: asked.value.sent + counted.sent };
+      if (counted.status === 'rejected') throw counted.reason;
+      return { sent: asked.value.sent + counted.value.sent };
     };
     // A lifecycle message that fails must not keep the alerts from opening:
     // its failure is raised once the alerts are swept.
