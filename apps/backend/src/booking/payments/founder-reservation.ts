@@ -18,9 +18,9 @@ export const deskHold = {
   paymentId: null,
 } satisfies Prisma.FounderMembershipWhereInput;
 
-// The place of a purchase never sent ends with that purchase's deadline: also
-// when she closed it to choose another Plan (booking ADR-0020), and before the
-// job that expires it runs.
+// The place of a purchase never sent ends with the deadline of the purchase it
+// names, before the job that expires it runs. One she kept to choose another
+// Plan names her first purchase (`keepFounderPlace`).
 const lapsedPurchasePlace = (
   now: Date,
 ): Prisma.FounderMembershipWhereInput => ({
@@ -93,6 +93,39 @@ export const holdFounderPlace = (
         },
         select: { id: true },
       });
+
+/**
+ * She closes her purchase to choose another Plan (booking ADR-0020). The place
+ * goes back to the first purchase it was reserved for, so it ends at that
+ * deadline however many times she changes. False when that deadline passed.
+ */
+export const keepFounderPlace = async (
+  transaction: Transaction,
+  input: { clientId: string; purchaseIntentId: string; now: Date },
+): Promise<boolean> => {
+  const place = await transaction.founderMembership.findFirst({
+    where: {
+      status: FounderMembershipStatus.RESERVED,
+      deletedAt: null,
+      purchaseIntentId: input.purchaseIntentId,
+    },
+    select: { id: true, since: true },
+  });
+  if (place === null) return false;
+  // `since` never moves, so what she bought from then on is this place's.
+  const first = await transaction.purchaseIntent.findFirst({
+    where: { clientId: input.clientId, createdAt: { gte: place.since } },
+    orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+    select: { id: true, expiresAt: true },
+  });
+  if (first === null || first.expiresAt <= input.now) return false;
+  await transaction.founderMembership.update({
+    where: { id: place.id },
+    data: { purchaseIntentId: first.id },
+    select: { id: true },
+  });
+  return true;
+};
 
 const reservationSale = (input: {
   purchaseIntentId?: string;

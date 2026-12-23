@@ -21,7 +21,7 @@ export type Buyer = {
   heldFounder: HeldFounder | null;
   /**
    * Until when she keeps the place of a purchase she closed to choose another
-   * Plan. Changing Plan does not extend it, so the next purchase ends then.
+   * Plan: the deadline of the first one.
    */
   keptPlaceUntil: Date | null;
   /** A real Plan already paid: too late for a first founder place. */

@@ -3,7 +3,10 @@ import {
   PurchaseIntentState,
   type CreditLedgerActorKind,
 } from '../../../generated/prisma/client';
-import { releaseFounderReservationOf } from '../founder-reservation';
+import {
+  keepFounderPlace,
+  releaseFounderReservationOf,
+} from '../founder-reservation';
 import { lockBuyer } from '../lock-buyer';
 import {
   scheduleReceiptDeletion,
@@ -26,7 +29,7 @@ export const releasePurchaseIntent = async (
     purchaseIntentId: string;
     now: Date;
     actor: { kind: CreditLedgerActorKind; accountId: string | null };
-    /** She closes it to choose another Plan (booking ADR-0020). */
+    /** She closes it to choose another Plan: kept until its first deadline. */
     keepFounderPlace?: boolean;
   },
 ): Promise<ReleasedPurchaseIntent | null> => {
@@ -50,13 +53,16 @@ export const releasePurchaseIntent = async (
     actor,
     correlationId: purchaseIntentId,
   });
-  const places =
-    input.keepFounderPlace === true
-      ? { count: 0 }
-      : await releaseFounderReservationOf(transaction, {
-          purchaseIntentId,
-          now,
-        });
+  const kept =
+    input.keepFounderPlace === true &&
+    (await keepFounderPlace(transaction, {
+      clientId: intent.clientId,
+      purchaseIntentId,
+      now,
+    }));
+  const places = kept
+    ? { count: 0 }
+    : await releaseFounderReservationOf(transaction, { purchaseIntentId, now });
   await scheduleReceiptDeletion(
     transaction,
     intent.receiptImageAssetId,
