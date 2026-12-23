@@ -78,6 +78,8 @@ const byType: Readonly<Record<string, (notice: Notice) => ClientNotificationActi
   // Idea 17: the class won by an invitation, in her plan or in the next one.
   guest_pass_reward: ({ destinationType }) => (destinationType === "plans" ? plans : myPlan),
   subscription_expiring: () => ({ ...plans, label: "Renovar mi plan" }),
+  // Idea 13 (owner, 2026-12-23).
+  classes_ran_out: () => ({ ...plans, label: "Renovar mi plan" }),
   founder_membership_lost: () => plans,
   // Follow-up 338b (C19p): «¡Empezó la preventa de Emma Pilates Studio!».
   presale_started: () => ({ ...plans, label: "Ver los planes" }),
