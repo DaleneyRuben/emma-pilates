@@ -7,9 +7,9 @@ import {
   boliviaCivilDate,
   Calendar,
   colors,
-  FadeScrollView,
   FormErrorSummary,
   FormField,
+  FormScrollView,
   Glyph,
   NoticeRow,
   PrimaryButton,
@@ -218,7 +218,7 @@ export function FreezePlanScreen() {
   return (
     <Screen style={styles.screen}>
       {header}
-      <FadeScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <FormScrollView contentContainerStyle={styles.content} testID="freeze-form">
         {/* A tablet keeps the form in a centred 560 pt column. */}
         <TabletColumn gap={spacing.md} phoneGap={spacing.sm} width={560}>
           {attempted ? <FormErrorSummary fields={missing} /> : null}
@@ -296,7 +296,7 @@ export function FreezePlanScreen() {
             />
           </TabletColumn>
         </View>
-      </FadeScrollView>
+      </FormScrollView>
     </Screen>
   );
 }
