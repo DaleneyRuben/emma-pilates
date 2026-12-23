@@ -11,6 +11,7 @@ import {
   boliviaDate,
   boliviaInstant,
 } from '../../time/bolivia-time';
+import { hasSpendableExtra } from '../commands/net-allowance';
 import { clientsInHealthPause } from '../health-pause/live-pauses';
 import {
   lifecycleNotification,
@@ -23,8 +24,8 @@ const daysToAsk = 3;
 /**
  * The Clients to ask about their first class (idea 5, owner 2026-12-23): the
  * first one they booked and were not marked absent from, once it is marked
- * attended, from the next day until three days after. Only with a paid class
- * left, as the message invites to book the next one.
+ * attended, from the next day until three days after. Only with a class left
+ * on a paid Plan, its own or an extra one, as the message invites to book the next one.
  */
 const findClientsToAsk = async (
   prisma: PrismaClient,
@@ -47,16 +48,42 @@ const findClientsToAsk = async (
           some: {
             state: SubscriptionState.ACTIVE,
             endsOn: { gte: today },
-            remainingClassAllowance: { gt: 0 },
             plan: { priceCentavos: { gt: 0 } },
           },
         },
       },
     },
-    select: { clientId: true },
+    select: {
+      clientId: true,
+      client: {
+        select: {
+          subscriptions: {
+            where: {
+              state: SubscriptionState.ACTIVE,
+              endsOn: { gte: today },
+              plan: { priceCentavos: { gt: 0 } },
+            },
+            select: {
+              remainingClassAllowance: true,
+              allowanceAdjustments: {
+                where: { deletedAt: null },
+                select: { classes: true },
+              },
+            },
+          },
+        },
+      },
+    },
   });
-  if (attended.length === 0) return [];
-  const clientIds = [...new Set(attended.map(({ clientId }) => clientId))];
+  const withClassLeft = attended.filter(({ client }) =>
+    client.subscriptions.some(
+      (plan) =>
+        plan.remainingClassAllowance > 0 ||
+        hasSpendableExtra(plan.allowanceAdjustments),
+    ),
+  );
+  if (withClassLeft.length === 0) return [];
+  const clientIds = [...new Set(withClassLeft.map(({ clientId }) => clientId))];
   const [taken, paused] = await Promise.all([
     prisma.booking.findMany({
       where: {
