@@ -12,6 +12,7 @@ import { createHeartbeatPing } from './monitoring/heartbeat-ping';
 import { createPrismaEvaluationCommands } from './booking/evaluations/prisma-evaluation-commands';
 import { createPrismaSessionMaterializer } from './booking/sessions/prisma-session-materializer';
 import { createPrismaSessionStartChecks } from './booking/sessions/prisma-session-start-checks';
+import { createWaitingGuestPassJob } from './booking/payments/open-waiting-guest-passes';
 import { createPrismaRetentionSweeps } from './system-identity/retention/prisma-retention-sweeps';
 import { createPurchaseIntentExpiryJob } from './booking/payments/purchase-intent-expiry-job';
 import { createNotificationRecorder } from './notifications/prisma-notification-store';
@@ -120,6 +121,7 @@ async function bootstrap(): Promise<void> {
       now,
       recordNotification,
     ),
+    waitingGuestPasses: createWaitingGuestPassJob(prisma, now),
     first90Days: createFirst90DaysJob(prisma, now, recordNotification),
     // Holds, Purchase Intents and reminders reach the review side too.
     purchaseIntentExpiry: acrossStoreReviewWall(

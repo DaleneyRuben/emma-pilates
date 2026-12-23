@@ -4,8 +4,90 @@ import { boliviaDate } from '../../time/bolivia-time';
 import { recordAllowanceAdjustment } from './allowance-adjustments';
 import type { AdjustmentAuthor } from './allowance-adjustments';
 import { decideInviteReward } from './guest-pass';
+import { paidPlanWhere } from './host-paid-plan';
+import { readRewardsWithoutPass } from './reward-without-pass';
+import { readWaitingInvitations } from './waiting-invitations';
 
 type Transaction = Prisma.TransactionClient;
+
+// Her current Subscription or, before its first day, her paid Plan yet to
+// start (booking ADR-0020). Never her own Guest Pass.
+const findRewardSubscription = async (
+  transaction: Transaction,
+  hostClientId: string,
+  now: Date,
+): Promise<{ id: string } | null> => {
+  const today = boliviaDate(now);
+  const notGuestPass = { guestPasses: { none: { deletedAt: null } } };
+  const current = await transaction.subscription.findFirst({
+    where: {
+      clientId: hostClientId,
+      state: SubscriptionState.ACTIVE,
+      startsOn: { lte: today },
+      endsOn: { gte: today },
+      ...notGuestPass,
+    },
+    orderBy: [{ endsOn: 'desc' }, { id: 'desc' }],
+    select: { id: true },
+  });
+  if (current !== null) return current;
+  return transaction.subscription.findFirst({
+    where: {
+      ...paidPlanWhere,
+      clientId: hostClientId,
+      startsOn: { gt: today },
+      ...notGuestPass,
+    },
+    orderBy: [{ startsOn: 'asc' }, { id: 'asc' }],
+    select: { id: true },
+  });
+};
+
+// She bought before her free class opened: with no pass to hold the reward,
+// it goes straight to the host's Plan, once for each friend.
+const grantRewardWithoutPass = async (
+  transaction: Transaction,
+  input: {
+    friendClientId: string;
+    author: AdjustmentAuthor;
+    now: Date;
+    correlationId: string;
+  },
+): Promise<void> => {
+  const acquisition = await transaction.clientAcquisition.findFirst({
+    where: { clientId: input.friendClientId, deletedAt: null },
+    select: { referrerClientId: true },
+  });
+  const hostClientId = acquisition?.referrerClientId ?? null;
+  if (hostClientId === null) return;
+  const waiting = await readWaitingInvitations(transaction, hostClientId);
+  if (
+    !waiting.some(
+      ({ friendClientId }) => friendClientId === input.friendClientId,
+    )
+  ) {
+    return;
+  }
+  const earlier = await readRewardsWithoutPass(transaction, [
+    input.friendClientId,
+  ]);
+  if (earlier.size > 0) return;
+  const plan = await findRewardSubscription(
+    transaction,
+    hostClientId,
+    input.now,
+  );
+  if (plan === null) return;
+  await recordAllowanceAdjustment(transaction, {
+    subscriptionId: plan.id,
+    clientId: hostClientId,
+    classes: 1,
+    reason: 'invite_converted',
+    author: input.author,
+    now: input.now,
+    correlationId: input.correlationId,
+  });
+};
 
 // BKM-014: when the friend buys her first real Plan, the host gets +1 class
 // on her current Subscription, or the class is owed to her next one. A retry
@@ -24,33 +106,16 @@ export const grantInviteReward = async (
     where: { friendClientId: input.friendClientId, deletedAt: null },
     select: { id: true, hostClientId: true, rewardedAt: true },
   });
-  if (pass === null) return;
+  if (pass === null) return grantRewardWithoutPass(transaction, input);
 
-  const today = boliviaDate(input.now);
-  const current = await transaction.subscription.findFirst({
-    where: {
-      clientId: pass.hostClientId,
-      state: SubscriptionState.ACTIVE,
-      startsOn: { lte: today },
-      endsOn: { gte: today },
-    },
-    orderBy: [{ endsOn: 'desc' }, { id: 'desc' }],
-    select: { id: true },
-  });
-  const guestPass =
-    current === null
-      ? null
-      : await transaction.guestPass.findFirst({
-          where: {
-            courtesySubscriptionId: current.id,
-            deletedAt: null,
-          },
-          select: { id: true },
-        });
+  const target = await findRewardSubscription(
+    transaction,
+    pass.hostClientId,
+    input.now,
+  );
   const decision = decideInviteReward({
     alreadyRewarded: pass.rewardedAt !== null,
-    currentSubscriptionId: current?.id ?? null,
-    currentSubscriptionIsGuestPass: guestPass !== null,
+    currentSubscriptionId: target?.id ?? null,
   });
   if (decision === null) return;
   if (decision.subscriptionId === null) {

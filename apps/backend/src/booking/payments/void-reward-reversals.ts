@@ -8,6 +8,7 @@ import {
 } from '../../generated/prisma/client';
 import { netAllowanceClasses } from '../commands/net-allowance';
 import { recordAllowanceAdjustment } from './allowance-adjustments';
+import { readRewardsWithoutPass } from './reward-without-pass';
 import type { VoidAudit, VoidContext } from './void-reversals';
 
 type Transaction = Prisma.TransactionClient;
@@ -140,7 +141,19 @@ const reverseFriendReward = async (
       rewardSubscriptionId: true,
     },
   });
-  if (pass === null) return;
+  if (pass === null) {
+    // She bought before her free class opened (booking ADR-0020).
+    const reward = (
+      await readRewardsWithoutPass(transaction, [context.clientId])
+    ).get(context.clientId);
+    if (
+      reward !== undefined &&
+      (await unspentOn(transaction, reward.subscriptionId, reward.classes))
+    ) {
+      await removeAdjustment(transaction, context, audit, reward);
+    }
+    return;
+  }
   if (pass.rewardedAt !== null && pass.rewardSubscriptionId !== null) {
     const reward = await transaction.allowanceAdjustment.findFirst({
       where: {

@@ -1,6 +1,6 @@
 # Replace the Bs 60 referral Credit with invite-a-friend and Referral Codes
 
-Status: accepted (2026-10-23); retires Credit and the Bs 60 Referral reward
+Status: accepted (2026-10-23); retires Credit and the Bs 60 Referral reward. [ADR-0020](./0020-an-invitation-waits-for-the-hosts-plan.md) says what happens while the host's paid Plan has not started
 
 A referring Client used to earn Bs 60 of Credit when her referral's first Payment was confirmed, spendable on her next Plan. The owner removes money credit altogether. Production holds no real Client, so no balance needs honoring; historical ledger rows stay (soft delete only) and Credit fields stay in the contract as deprecated zeros until the mobile baseline moves (ADR-0016).
 
