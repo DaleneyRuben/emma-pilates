@@ -24,6 +24,9 @@ import {
 } from "./contact-alert-copy";
 import { contactAlertListQueryOptions } from "./contact-alert-queries";
 import { ClientPhone } from "../clients/client-phone";
+import { personasNuevas } from "../first-class/first-class-copy";
+import { FirstClassList } from "../first-class/first-class-list";
+import { firstClassQueryOptions } from "../first-class/first-class-queries";
 import { compras } from "../unfinished-purchases/unfinished-purchase-copy";
 import { unfinishedPurchasesQueryOptions } from "../unfinished-purchases/unfinished-purchase-queries";
 import { UnfinishedPurchasesList } from "../unfinished-purchases/unfinished-purchases-list";
@@ -117,24 +120,42 @@ function FollowUpList() {
   );
 }
 
-/** «Seguimiento» and «Compras sin terminar», each with its own rules. */
+/** «Seguimiento», «Compras sin terminar» and «Primera clase», each with its own rules. */
 export function ContactAlertsPage() {
-  const [view, setView] = useState<"purchases" | undefined>(undefined);
+  const [view, setView] = useState<"first-class" | "purchases" | undefined>(
+    undefined,
+  );
   const followUp = useQuery(contactAlertListQueryOptions()).data?.totalItems;
   const purchases = useQuery(unfinishedPurchasesQueryOptions()).data
     ?.totalItems;
-  const showsPurchases = view === "purchases";
-  const subtitle = showsPurchases
-    ? purchases === undefined
-      ? undefined
-      : compras(purchases)
-    : followUp === undefined
-      ? undefined
-      : `${clientas(followUp)} · seguimiento de sus primeros 90 días`;
+  const firstClass = useQuery(firstClassQueryOptions()).data?.totalItems;
+  const shown = {
+    "first-class": {
+      count: firstClass,
+      words: personasNuevas,
+      list: <FirstClassList />,
+    },
+    purchases: {
+      count: purchases,
+      words: compras,
+      list: <UnfinishedPurchasesList />,
+    },
+    "follow-up": {
+      count: followUp,
+      words: (count: number) =>
+        `${clientas(count)} · seguimiento de sus primeros 90 días`,
+      list: <FollowUpList />,
+    },
+  }[view ?? "follow-up"];
 
   return (
     <article className="flex flex-col gap-3 md:gap-5">
-      <PageHeader title="Para contactar" subtitle={subtitle} />
+      <PageHeader
+        title="Para contactar"
+        subtitle={
+          shown.count === undefined ? undefined : shown.words(shown.count)
+        }
+      />
       <FilterChips
         label="Qué lista ver"
         value={view}
@@ -145,10 +166,11 @@ export function ContactAlertsPage() {
             label: "Compras sin terminar",
             count: purchases,
           },
+          { value: "first-class", label: "Primera clase", count: firstClass },
         ]}
         onChange={setView}
       />
-      {showsPurchases ? <UnfinishedPurchasesList /> : <FollowUpList />}
+      {shown.list}
     </article>
   );
 }
