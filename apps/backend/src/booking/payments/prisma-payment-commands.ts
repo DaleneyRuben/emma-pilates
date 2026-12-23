@@ -45,6 +45,8 @@ import {
   withSaleIdempotency,
   type SaleCommandRecord,
 } from './sale-idempotency';
+import { requireDeskSeller } from './desk-seller';
+import { assertExpectedAmount } from './expected-amount';
 import { createSaleTransaction } from './sale-transactions';
 import {
   saleStartsOn,
@@ -396,31 +398,6 @@ export function createPrismaPaymentCommands(
     return subscription.id;
   };
 
-  const requireCashCollector = (
-    principal: AuthenticatedPrincipal,
-    branchId: string,
-  ): void => {
-    if (
-      principal.identity.kind !== 'staff' ||
-      // Staff usability 3.3 (owner, 2026-12-05): the Coordinator sells at
-      // any Branch, into that day's caja; she still sees no totals.
-      (principal.identity.role !== 'assistant' &&
-        principal.identity.role !== 'coordinator' &&
-        principal.identity.role !== 'administrator')
-    ) {
-      throw new BookingAccessDeniedError();
-    }
-    if (
-      principal.identity.role === 'assistant' &&
-      !principal.identity.branchIds.includes(branchId)
-    ) {
-      throw rule(
-        'branch_not_assigned',
-        'Branch is not assigned to this Staff Member',
-      );
-    }
-  };
-
   // A cash Payment is created confirmed by its collector for the full Plan
   // price, and the Subscription activates at once.
   const settleCashPayment = async (
@@ -432,6 +409,7 @@ export function createPrismaPaymentCommands(
       principal: AuthenticatedPrincipal;
       branchId: string;
       invoiceData?: InvoiceData | null;
+      expectedAmountCentavos?: number;
     },
   ): Promise<{ id: string }> => {
     const now = dependencies.now();
@@ -472,6 +450,14 @@ export function createPrismaPaymentCommands(
       rules,
       held: lostToGap ? undefined : buyer.heldFounder,
       earlierPlanPayment: buyer.earlierPlanPayment,
+    });
+    assertExpectedAmount({
+      expected: input.expectedAmountCentavos,
+      plan,
+      priced,
+      buyer,
+      discountPercent: rules.founderDiscountPercent,
+      lowerIsFine: false,
     });
 
     const payment = await transaction.payment.create({
@@ -551,17 +537,23 @@ export function createPrismaPaymentCommands(
   };
 
   const recordCashPayment = async (
-    command: {
+    {
+      // Left out of the stored request: a retry of a sale already recorded is
+      // that sale, whatever amount the screen shows by then.
+      expectedAmountCentavos,
+      ...command
+    }: {
       clientId: string;
       planId: string;
       branchId: string;
       startsOn?: string;
       invoiceData?: InvoiceData | null;
+      expectedAmountCentavos?: number;
     },
     principal: AuthenticatedPrincipal,
     idempotencyKey: string,
   ): Promise<PaymentView> => {
-    requireCashCollector(principal, command.branchId);
+    requireDeskSeller(principal, command.branchId);
 
     const stored = await inSaleTransaction((transaction) =>
       withIdempotency(
@@ -580,6 +572,7 @@ export function createPrismaPaymentCommands(
             principal,
             branchId: command.branchId,
             invoiceData: command.invoiceData,
+            expectedAmountCentavos,
           }),
       ),
     );
@@ -623,7 +616,11 @@ export function createPrismaPaymentCommands(
     );
 
   const createPurchaseIntent = async (
-    command: { planId: string; startsOn?: string },
+    command: {
+      planId: string;
+      startsOn?: string;
+      expectedAmountCentavos?: number;
+    },
     principal: AuthenticatedPrincipal,
     idempotencyKey: string,
   ): Promise<PurchaseIntentView> => {
@@ -666,6 +663,14 @@ export function createPrismaPaymentCommands(
               rules,
               held: buyer.heldFounder,
               earlierPlanPayment: buyer.earlierPlanPayment,
+            });
+            assertExpectedAmount({
+              expected: command.expectedAmountCentavos,
+              plan,
+              priced,
+              buyer,
+              discountPercent: rules.founderDiscountPercent,
+              lowerIsFine: true,
             });
 
             const intent = await transaction.purchaseIntent.create({

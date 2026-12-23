@@ -14,7 +14,8 @@ import { auditActorOf } from '../../system-identity/authentication/audit-actor';
 import type { NotificationRecorder } from '../../notifications/prisma-notification-store';
 import { recordNotification as defaultNotificationRecorder } from '../../notifications/prisma-notification-store';
 import type { AuthenticatedPrincipal } from '../../system-identity/authentication/resolve-authenticated-principal';
-import { BookingAccessDeniedError } from '../commands/create-booking';
+import { requireDeskSeller } from './desk-seller';
+import { assertExpectedAmount } from './expected-amount';
 import { PaymentRuleError } from './payment-errors';
 import { createPendingPayment } from './pending-payment';
 import { notifyPaymentSubmitted } from './payment-submitted-notice';
@@ -51,6 +52,7 @@ export type FrontDeskTransferCommand = {
   imageAssetId: string;
   startsOn?: string;
   invoiceData?: InvoiceData | null;
+  expectedAmountCentavos?: number;
 };
 
 export const createFrontDeskTransfer = (
@@ -61,25 +63,11 @@ export const createFrontDeskTransfer = (
     dependencies.recordNotification ?? defaultNotificationRecorder;
 
   const record = async (
-    command: FrontDeskTransferCommand,
+    { expectedAmountCentavos, ...command }: FrontDeskTransferCommand,
     principal: AuthenticatedPrincipal,
     idempotencyKey: string,
   ): Promise<{ id: string }> => {
-    if (
-      principal.identity.kind !== 'staff' ||
-      // Staff usability 3.3: the Coordinator sells too (owner, 2026-12-05).
-      (principal.identity.role !== 'assistant' &&
-        principal.identity.role !== 'coordinator' &&
-        principal.identity.role !== 'administrator')
-    ) {
-      throw new BookingAccessDeniedError();
-    }
-    if (
-      principal.identity.role === 'assistant' &&
-      !principal.identity.branchIds.includes(command.branchId)
-    ) {
-      throw rule('branch_not_assigned', 'Branch is not assigned');
-    }
+    requireDeskSeller(principal, command.branchId);
     const audit = auditActorOf(principal);
 
     const submit = async (
@@ -172,6 +160,14 @@ export const createFrontDeskTransfer = (
       );
       const amountDueCentavos =
         plan!.priceCentavos - priced.discountCentavos - reserved;
+      assertExpectedAmount({
+        expected: expectedAmountCentavos,
+        plan: plan!,
+        priced: { ...priced, amountDueCentavos },
+        buyer,
+        discountPercent: rules.founderDiscountPercent,
+        lowerIsFine: false,
+      });
       const intent = await transaction.purchaseIntent.create({
         data: {
           clientId: command.clientId,

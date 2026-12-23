@@ -17,4 +17,9 @@ export interface RecordCashPaymentDto {
    * @nullable
    */
   invoiceData?: InvoiceDataDto | null;
+  /**
+   * The amount the screen showed. When it no longer holds nothing is created and the answer is 409 price_changed, with amountDueCentavos, listPriceCentavos and reason (founder_places_gone, founder_gap or price_updated). Omitted means no check, as older builds do.
+   * @minimum 0
+   */
+  expectedAmountCentavos?: number;
 }

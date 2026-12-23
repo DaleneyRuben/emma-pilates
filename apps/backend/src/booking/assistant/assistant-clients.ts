@@ -276,6 +276,7 @@ export const recordAssistantCashPayment = async (
     startsOn?: string;
     idempotencyKey: string;
     invoiceData?: InvoiceData | null;
+    expectedAmountCentavos?: number;
   },
   dependencies: {
     principal: AuthenticatedPrincipal;
@@ -286,6 +287,7 @@ export const recordAssistantCashPayment = async (
         branchId: string;
         startsOn?: string;
         invoiceData: InvoiceData | null;
+        expectedAmountCentavos?: number;
       },
       principal: AuthenticatedPrincipal,
       idempotencyKey: string,
@@ -302,6 +304,9 @@ export const recordAssistantCashPayment = async (
       branchId: command.branchId,
       ...(command.startsOn === undefined ? {} : { startsOn: command.startsOn }),
       invoiceData: command.invoiceData ?? null,
+      ...(command.expectedAmountCentavos === undefined
+        ? {}
+        : { expectedAmountCentavos: command.expectedAmountCentavos }),
     },
     dependencies.principal,
     command.idempotencyKey,

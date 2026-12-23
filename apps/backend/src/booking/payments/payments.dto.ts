@@ -10,6 +10,23 @@ const uuid = z.uuid();
 
 const civilDate = z.iso.date();
 
+/** What a screen showed; optional, since builds before 1.7.0 send none. */
+export const expectedAmountField = z.int().nonnegative().optional();
+
+export const expectedAmountDoc = {
+  type: 'integer',
+  minimum: 0,
+  description:
+    'The amount the screen showed. When it no longer holds nothing is created and the answer is 409 price_changed, with amountDueCentavos, listPriceCentavos and reason (founder_places_gone, founder_gap or price_updated). Omitted means no check, as older builds do.',
+} as const;
+
+export const expectedAmountOf = (parsed: {
+  expectedAmountCentavos?: number;
+}): { expectedAmountCentavos?: number } =>
+  parsed.expectedAmountCentavos === undefined
+    ? {}
+    : { expectedAmountCentavos: parsed.expectedAmountCentavos };
+
 export class CreatePurchaseIntentDto {
   @ApiProperty({ format: 'uuid' })
   planId!: string;
@@ -20,13 +37,20 @@ export class CreatePurchaseIntentDto {
       'Chosen Start Date (booking ADR-0005). Omitted means today, or the day after the current Plan ends while it still has classes; then any day through 28 days after that end may be chosen (booking ADR-0013). Older builds omit it.',
   })
   startsOn?: string;
+
+  @ApiPropertyOptional(expectedAmountDoc)
+  expectedAmountCentavos?: number;
 }
 
 export const parseCreatePurchaseIntent = (
   value: unknown,
 ): CreatePurchaseIntentDto | null => {
   const result = z
-    .strictObject({ planId: uuid, startsOn: civilDate.optional() })
+    .strictObject({
+      planId: uuid,
+      startsOn: civilDate.optional(),
+      expectedAmountCentavos: expectedAmountField,
+    })
     .safeParse(value);
   return result.success ? result.data : null;
 };

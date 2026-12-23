@@ -9,4 +9,9 @@ export interface CreatePurchaseIntentDto {
   planId: string;
   /** Chosen Start Date (booking ADR-0005). Omitted means today, or the day after the current Plan ends while it still has classes; then any day through 28 days after that end may be chosen (booking ADR-0013). Older builds omit it. */
   startsOn?: string;
+  /**
+   * The amount the screen showed. When it no longer holds nothing is created and the answer is 409 price_changed, with amountDueCentavos, listPriceCentavos and reason (founder_places_gone, founder_gap or price_updated). Omitted means no check, as older builds do.
+   * @minimum 0
+   */
+  expectedAmountCentavos?: number;
 }

@@ -37,7 +37,7 @@ import {
 } from '../client/client-subscription';
 import { BookingAccessDeniedError } from '../commands/create-booking';
 import type { InvoiceData } from '../payments/invoice-data/invoice-data';
-import { PaymentDto } from '../payments/payments.dto';
+import { expectedAmountOf, PaymentDto } from '../payments/payments.dto';
 import { runPaymentCommand } from '../payments/payments.controller';
 import type { PaymentView } from '../payments/prisma-payment-commands';
 import {
@@ -92,6 +92,7 @@ export type AssistantClientOperations = {
       branchId: string;
       startsOn?: string;
       invoiceData: InvoiceData | null;
+      expectedAmountCentavos?: number;
     },
     principal: AuthenticatedPrincipal,
     idempotencyKey: string,
@@ -104,6 +105,7 @@ export type AssistantClientOperations = {
       imageAssetId: string;
       startsOn?: string;
       invoiceData?: InvoiceData | null;
+      expectedAmountCentavos?: number;
     },
     principal: AuthenticatedPrincipal,
     idempotencyKey: string,
@@ -330,6 +332,7 @@ export class AssistantClientsController {
             ? {}
             : { startsOn: parsed.startsOn }),
           invoiceData: parsed.invoiceData,
+          ...expectedAmountOf(parsed),
         },
         principal,
         key,
@@ -380,6 +383,7 @@ export class AssistantClientsController {
           ...(parsed.invoiceData === null
             ? {}
             : { invoiceData: parsed.invoiceData }),
+          ...expectedAmountOf(parsed),
         },
         principal,
         key,
