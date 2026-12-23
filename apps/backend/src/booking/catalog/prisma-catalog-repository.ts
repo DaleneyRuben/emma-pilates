@@ -282,7 +282,12 @@ export function createCatalogRepository(
     findFutureSubscription: (clientId, after) =>
       prisma.subscription
         .findFirst({
-          where: { clientId, state: 'ACTIVE', startsOn: { gt: after } },
+          where: {
+            clientId,
+            state: 'ACTIVE',
+            endedByVoid: false,
+            startsOn: { gt: after },
+          },
           orderBy: [{ startsOn: 'asc' }, { id: 'asc' }],
           select: subscriptionSelect,
         })

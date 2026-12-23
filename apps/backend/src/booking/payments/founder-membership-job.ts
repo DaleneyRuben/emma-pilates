@@ -16,6 +16,11 @@ import {
   type NotificationRecorder,
 } from '../../notifications/prisma-notification-store';
 import { saleStartsOn } from '../health-pause/load-health-pause';
+import {
+  countsInFounderGap,
+  founderGapPaymentSelect,
+} from './founder-plan-history';
+import { pausesMadeTheGap } from './founder-gap-by-pauses';
 import { endLapsedFounderMemberships } from './end-lapsed-founder-memberships';
 
 const dayMilliseconds = 24 * 60 * 60 * 1_000;
@@ -25,7 +30,11 @@ const addDays = (date: Date, days: number): Date =>
 
 // The real end is the stored end. A Freeze does not count as a gap; BKM-012
 // will pass the frozen days when it exists.
-type NextStart = { startsOn: Date; soldAt: Date | null };
+type NextStart = {
+  startsOn: Date;
+  soldAt: Date | null;
+  confirmedAt?: Date | null;
+};
 
 // The day a next Plan was sold: its Purchase Intent's, else its Payment's.
 const soldAt = (
@@ -51,6 +60,7 @@ const realEnd = (
     startsOn: Date;
     state: string;
     payment: {
+      decidedAt: Date | null;
       createdAt: Date;
       purchaseIntent: { createdAt: Date } | null;
     } | null;
@@ -61,6 +71,7 @@ const realEnd = (
   latestRealEnd: Date | null;
   nextStart: Date | null;
   nextSoldOn: Date | null;
+  nextConfirmedAt: Date | null;
 } => {
   const started = subscriptions.filter(
     (subscription) =>
@@ -82,6 +93,7 @@ const realEnd = (
       .map((subscription) => ({
         startsOn: subscription.startsOn,
         soldAt: soldAt(subscription.payment),
+        confirmedAt: subscription.payment?.decidedAt ?? null,
       })),
     ...pendingStarts,
   ]);
@@ -90,6 +102,7 @@ const realEnd = (
     nextStart: next?.startsOn ?? null,
     nextSoldOn:
       next === null || next.soldAt === null ? null : boliviaDate(next.soldAt),
+    nextConfirmedAt: next?.confirmedAt ?? null,
   };
 };
 
@@ -124,6 +137,7 @@ export const createFounderMembershipJob = (
             id: true,
             clientId: true,
             number: true,
+            since: true,
             client: {
               select: {
                 account: { select: { id: true } },
@@ -140,7 +154,8 @@ export const createFounderMembershipJob = (
                     state: true,
                     payment: {
                       select: {
-                        createdAt: true,
+                        ...founderGapPaymentSelect,
+                        decidedAt: true,
                         purchaseIntent: { select: { createdAt: true } },
                       },
                     },
@@ -163,7 +178,9 @@ export const createFounderMembershipJob = (
         return Promise.all(
           rows.map(async (row) => {
             const ends = realEnd(
-              row.client.subscriptions,
+              row.client.subscriptions.filter(({ payment }) =>
+                countsInFounderGap(payment, row.since),
+              ),
               await Promise.all(
                 row.client.payments.map(async (payment) => ({
                   startsOn: await saleStartsOn(prisma, payment),
@@ -181,10 +198,18 @@ export const createFounderMembershipJob = (
                 ends.latestRealEnd === null ? null : civil(ends.latestRealEnd),
               nextStart: ends.nextStart === null ? null : civil(ends.nextStart),
               nextSoldOn: ends.nextSoldOn,
+              nextConfirmedAt: ends.nextConfirmedAt,
             };
           }),
         );
       },
+      pausesMadeTheGap: async ({ id, clientId, nextConfirmedAt }) =>
+        nextConfirmedAt != null &&
+        pausesMadeTheGap(prisma, {
+          membershipId: id,
+          clientId,
+          nextConfirmedAt,
+        }),
       markLost: (input) =>
         prisma.$transaction(async (transaction) => {
           const changed = await transaction.founderMembership.updateMany({

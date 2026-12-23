@@ -161,6 +161,7 @@ export const createPrismaAdministratorClients = (
             where: {
               clientId: { in: pageIds },
               state: 'ACTIVE',
+              endedByVoid: false,
               startsOn: { gt: today },
             },
             orderBy: [{ startsOn: 'desc' }, { id: 'desc' }],

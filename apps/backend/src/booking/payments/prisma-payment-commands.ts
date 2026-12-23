@@ -48,7 +48,7 @@ import {
   saleStartsOn,
   withMovedStart,
 } from '../health-pause/load-health-pause';
-import { PaymentRuleError } from './payment-errors';
+import { conflictIfQueued, PaymentRuleError } from './payment-errors';
 import { createPendingPayment } from './pending-payment';
 import {
   intentSelect,
@@ -90,6 +90,7 @@ import {
   expireSubscription,
   loadActiveSubscription,
   notifyPaymentConfirmed,
+  retireVoidedSubscriptions,
 } from './subscription-allocation';
 
 import { grantGiftClass } from './allowance-adjustments';
@@ -358,9 +359,11 @@ export function createPrismaPaymentCommands(
       requested: Date | null;
       today: Date;
       active: Awaited<ReturnType<typeof loadActiveSubscription>>;
+      sold?: boolean;
     },
   ) =>
     allocateStartDate({
+      sold: input.sold,
       today: input.today,
       requested: input.requested,
       rules: await readStartDateRules(transaction),
@@ -444,6 +447,7 @@ export function createPrismaPaymentCommands(
       payment.startsOn,
       payment.durationDaysSnapshot,
     );
+    await retireVoidedSubscriptions(transaction, payment.clientId, now);
     const subscription = await transaction.subscription.create({
       data: {
         clientId: payment.clientId,
@@ -1081,27 +1085,15 @@ export function createPrismaPaymentCommands(
       const today = todayOf(now);
       const soldFor = await saleStartsOn(transaction, payment);
       const startsOn = startsOnAtConfirmation(soldFor, today);
-      const allocated = await (async () => {
-        try {
-          return await committedStartDate(transaction, {
-            clientId: payment.clientId,
-            requested: startsOn,
-            today,
-            active,
-          });
-        } catch (error) {
-          if (
-            error instanceof PaymentRuleError &&
-            error.code === 'future_subscription_exists'
-          ) {
-            throw rule(
-              'payment_confirmation_conflict',
-              'The Client already has a future Subscription',
-            );
-          }
-          throw error;
-        }
-      })();
+      const allocated = await conflictIfQueued(
+        committedStartDate(transaction, {
+          clientId: payment.clientId,
+          requested: startsOn,
+          today,
+          active,
+          sold: true,
+        }),
+      );
       if (allocated.startsOn.getTime() !== startsOn.getTime()) {
         throw rule(
           'payment_confirmation_conflict',

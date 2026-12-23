@@ -1,3 +1,4 @@
+import { clientSubscriptionFreezeReads } from '../../src/booking/client/client-subscription-freeze-reads';
 import { createPrismaVoidPayment } from '../../src/booking/payments/prisma-void-payment';
 import { createFreezeReads } from '../../src/booking/payments/prisma-freeze-reads';
 import {
@@ -189,5 +190,50 @@ describe('voiding the sale of a frozen plan', () => {
     await voidSale(plan, at('2026-09-24'));
 
     await expect(nextOf(client)).resolves.toBe('2026-10-03 → 2026-11-03');
+  });
+
+  it('keeps a class the next plan covers once everything came back', async () => {
+    const { client, plan, next } = await twoPlans('Clase que se queda');
+    await approve(client, plan, '2026-09-22', '2026-09-28');
+    const now = at('2026-09-23');
+    // Cuts the Freeze to the 25th: the next plan starts on 6 October.
+    await world.grant(client.clientId, '2026-09-26', '2026-09-26', { now });
+    const { id: bookingId } = await world.book(next, '2026-10-06');
+
+    await voidSale(plan, at('2026-09-24'));
+
+    await expect(nextOf(client)).resolves.toBe('2026-10-03 → 2026-11-01');
+    await expect(
+      world.prisma.booking.findUniqueOrThrow({
+        where: { id: bookingId },
+        select: { state: true },
+      }),
+    ).resolves.toEqual({ state: 'BOOKED' });
+  });
+
+  it('stops announcing a next plan whose own sale was voided', async () => {
+    const client = await world.newClient('Próximo anulado');
+    await world.sell(client.clientId, '2026-09-01', '2026-09-30');
+    const confirm = await world.sendTransfer(client);
+    await confirm(today);
+    const next = await world.prisma.subscription.findFirstOrThrow({
+      where: {
+        clientId: client.clientId,
+        startsOn: new Date('2026-10-01T00:00:00.000Z'),
+      },
+    });
+    const queued = () =>
+      clientSubscriptionFreezeReads(
+        world.prisma,
+        () => today,
+      ).readQueuedPlanStart(
+        client.clientId,
+        new Date('2026-09-30T00:00:00.000Z'),
+      );
+    await expect(queued()).resolves.toMatchObject({ startsOn: '2026-10-01' });
+
+    await voidSale(next, today);
+
+    await expect(queued()).resolves.toBeNull();
   });
 });

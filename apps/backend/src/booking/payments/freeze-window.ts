@@ -1,5 +1,9 @@
 import type { Prisma } from '../../generated/prisma/client';
-import { PaymentState, SubscriptionState } from '../../generated/prisma/client';
+import {
+  PaymentMethod,
+  PaymentState,
+  SubscriptionState,
+} from '../../generated/prisma/client';
 import {
   countedFreezeRequest,
   decideFreezeRequest,
@@ -28,19 +32,29 @@ export const parseFreezeCivilDate = (value: string): Date => {
 export const loadQueuedRenewalStart = async (
   transaction: Transaction,
   input: { clientId: string; after: Date },
-): Promise<Date | null> => {
+): Promise<{ startsOn: Date; followsFreeze: boolean } | null> => {
   const [renewal, pending] = await Promise.all([
     transaction.subscription.findFirst({
       where: {
         clientId: input.clientId,
         state: SubscriptionState.ACTIVE,
+        // A voided sale leaves its plan active, with its start ahead.
+        endedByVoid: false,
         startsOn: { gt: input.after },
       },
       orderBy: { startsOn: 'asc' },
-      select: { startsOn: true },
+      select: {
+        startsOn: true,
+        payment: { select: { method: true } },
+        guestPasses: { where: { deletedAt: null }, select: { id: true } },
+      },
     }),
     transaction.payment.findMany({
-      where: { clientId: input.clientId, state: PaymentState.PENDING },
+      where: {
+        clientId: input.clientId,
+        state: PaymentState.PENDING,
+        kind: 'PLAN',
+      },
       select: { id: true, purchaseIntentId: true, startsOn: true },
     }),
   ]);
@@ -49,12 +63,27 @@ export const loadQueuedRenewalStart = async (
     pending.map((payment) => saleStartsOn(transaction, payment)),
   );
   const starts = [
-    ...(renewal === null ? [] : [renewal.startsOn]),
-    ...pendingStarts.filter((start) => start > input.after),
+    ...(renewal === null
+      ? []
+      : [
+          {
+            startsOn: renewal.startsOn,
+            // As `laterPaidPlans`: a courtesy or a guest pass stays in place.
+            followsFreeze:
+              renewal.payment !== null &&
+              renewal.payment.method !== PaymentMethod.COURTESY &&
+              renewal.guestPasses.length === 0,
+          },
+        ]),
+    ...pendingStarts
+      .filter((start) => start > input.after)
+      .map((startsOn) => ({ startsOn, followsFreeze: true })),
   ];
-  return starts.length === 0
-    ? null
-    : new Date(Math.min(...starts.map((start) => start.getTime())));
+  return (
+    starts.sort(
+      (one, other) => one.startsOn.getTime() - other.startsOn.getTime(),
+    )[0] ?? null
+  );
 };
 
 /** Whether an Observation of its Payment holds the plan (ADR-0015). */

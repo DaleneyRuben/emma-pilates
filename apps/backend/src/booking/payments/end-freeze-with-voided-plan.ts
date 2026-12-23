@@ -1,9 +1,7 @@
 import type { Prisma } from '../../generated/prisma/client';
 import { FreezeState } from '../../generated/prisma/client';
-import type { NotificationRecorder } from '../../notifications/prisma-notification-store';
 import type { AuditActor } from '../../system-identity/authentication/audit-actor';
 import { addCivilDays, boliviaDate } from '../../time/bolivia-time';
-import { promoteWaitlistInTransaction } from '../commands/waitlist-promotion';
 import { recordFreezeAudit } from '../health-pause/apply-health-pause-freezes';
 import { writePlanDates } from '../health-pause/apply-health-pause-plans';
 import { daysFrom } from '../health-pause/later-plans';
@@ -11,12 +9,8 @@ import {
   loadHealthPauseFacts,
   type LoadedHealthPause,
 } from '../health-pause/load-health-pause';
-import {
-  planHealthPauseRemoval,
-  type HealthPauseSale,
-} from '../health-pause/plan-health-pause';
+import { type HealthPauseSale } from '../health-pause/plan-health-pause';
 import { withoutHealthPause } from '../health-pause/without-health-pause';
-import { cancelForFreeze } from './freeze-cancellations';
 
 type Transaction = Prisma.TransactionClient;
 
@@ -57,7 +51,6 @@ const bringSalesBack = async (
  */
 export const endFreezeOfVoidedPlan = async (
   transaction: Transaction,
-  recordNotification: NotificationRecorder,
   input: {
     clientId: string;
     subscriptionId: string;
@@ -132,29 +125,5 @@ export const endFreezeOfVoidedPlan = async (
         },
   });
 
-  // The void cancels the voided plan's own; a later plan that came back may
-  // no longer reach a class booked in its last days.
-  const uncovered = planHealthPauseRemoval({
-    now,
-    classes: loaded.facts.classes,
-    plans: loaded.facts.plans.map((plan) => ({
-      ...plan,
-      ...planDates.get(plan.id),
-    })),
-  }).filter((item) => item.subscriptionId !== subscriptionId);
-  await cancelForFreeze(transaction, {
-    clientId,
-    bookings: uncovered,
-    decidedAt: now,
-    decidedByAccountId: actor.accountId,
-  });
-  for (const sessionId of new Set(
-    uncovered.map((item) => loaded.sessionOf.get(item.bookingId)!),
-  )) {
-    await promoteWaitlistInTransaction(transaction, sessionId, {
-      now: () => now,
-      recordNotification,
-    });
-  }
   return true;
 };

@@ -68,14 +68,14 @@ export const evaluateAllocationEligibility = (
       'A Payment is pending review',
     );
   }
-  if (context.activeSubscription === null) {
-    return { subscriptionIdToExpire: null };
-  }
   if (context.futureSubscriptionId !== null) {
     throw new PaymentRuleError(
       'future_subscription_exists',
       'A future Subscription already exists',
     );
+  }
+  if (context.activeSubscription === null) {
+    return { subscriptionIdToExpire: null };
   }
   // A Subscription that still holds is shortened by the renewal when it has
   // no classes left, not expired. One whose paid-through date has passed is

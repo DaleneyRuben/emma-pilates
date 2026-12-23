@@ -13,6 +13,7 @@ import {
   isWithinFirstNinetyDays,
 } from './first-90-days-alerts';
 import type { Prisma, PrismaClient } from '../../generated/prisma/client';
+import { coveredPlan } from './covered-plan';
 import {
   BookingState,
   ContactAlertReason as PrismaContactAlertReason,
@@ -103,6 +104,7 @@ const findFirstRealPlans = async (
   const plans = await prisma.subscription
     .findMany({
       where: {
+        ...coveredPlan(prisma),
         plan: { priceCentavos: { gt: 0 } },
         // A Client sent the day-90 message has nothing left to receive.
         client: {
@@ -228,6 +230,7 @@ const findClientAlertStates = async (
     prisma.subscription.groupBy({
       by: ['clientId'],
       where: {
+        ...coveredPlan(prisma),
         plan: { priceCentavos: { gt: 0 } },
         client: { deletedAt: null, ...client },
       },

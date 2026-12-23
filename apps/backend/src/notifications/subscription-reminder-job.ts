@@ -57,6 +57,7 @@ export const createSubscriptionReminderJob = (
                 subscriptions: {
                   where: {
                     state: 'ACTIVE',
+                    endedByVoid: false,
                     startsOn: { gt: today },
                     NOT: { payment: { is: { method: 'COURTESY' } } },
                   },

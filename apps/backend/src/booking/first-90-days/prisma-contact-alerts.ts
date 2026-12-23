@@ -2,6 +2,7 @@ import { boliviaDate } from '../../time/bolivia-time';
 import { realPlanWhere } from './prisma-plan-contact-alerts';
 import { randomUUID } from 'node:crypto';
 import type { PrismaClient } from '../../generated/prisma/client';
+import { coveredPlan } from './covered-plan';
 import {
   AuditActorKind,
   AuditOutcome,
@@ -79,6 +80,7 @@ export const createPrismaContactAlerts = (
               profileImageAssetId: true,
               subscriptions: {
                 where: {
+                  ...coveredPlan(prisma),
                   plan: { priceCentavos: { gt: 0 } },
                 },
                 orderBy: [{ startsOn: 'asc' }, { id: 'asc' }],

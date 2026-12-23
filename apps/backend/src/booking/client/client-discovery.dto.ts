@@ -212,7 +212,7 @@ export class ClientSubscriptionDto {
 
   @ApiPropertyOptional({
     description:
-      'True when an approved Freeze moves the queued plan by its days, so queuedPlanStartsOn does not cap them: the new start is queuedPlanStartsOn plus the days (1.7.0). Travels with queuedPlanStartsOn',
+      'True when an approved Freeze moves the queued plan by its days, so queuedPlanStartsOn does not cap them: the new start is queuedPlanStartsOn plus the days (1.7.0). Absent when that plan is a courtesy, which nothing moves',
   })
   freezeMovesNextPlan?: boolean;
 

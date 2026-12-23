@@ -59,8 +59,8 @@ export const clientSubscriptionFreezeReads = (
   readInactiveInvite: (clientId: string) =>
     readInactiveInvite(prisma, clientId, new Date()),
   readQueuedPlanStart: (clientId: string, after: Date) =>
-    loadQueuedRenewalStart(prisma, { clientId, after }).then((start) =>
-      start === null ? null : civil(start),
+    loadQueuedRenewalStart(prisma, { clientId, after }).then((queued) =>
+      queued === null ? null : { ...queued, startsOn: civil(queued.startsOn) },
     ),
   readFreeze: async (
     subscriptionId: string,

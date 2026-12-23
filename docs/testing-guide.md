@@ -15490,9 +15490,30 @@ D. **The next plan has a pause of its own.** The approval answers `409` `freeze_
 E. **A health pause over it.** Grant one that removes the normal pause and has fewer days (Test 253): the next plan comes back by the difference, never before its original date. Remove the health pause and the next plan returns to where the normal pause had left it.
 F. **Voiding the paused plan's sale.** Before the pause starts, the pause is taken off and the next plan returns to its original date. While it runs, the pause ends yesterday and the next plan starts later only by the days already paused.
 
-Specs: `freeze-moves.integration-spec.ts`, `freeze-moves-health-pause.integration-spec.ts`, `freeze-void.integration-spec.ts`, `freeze-approval.integration-spec.ts`.
+Specs: `freeze-moves.integration-spec.ts`, `freeze-moves-health-pause.integration-spec.ts`, `founder-pauses.integration-spec.ts`, `freeze-void.integration-spec.ts`, `freeze-approval.integration-spec.ts`.
 
-## Test 257: the 15-day pause moves the next plan, in both apps (follow-up 348, owner approved 2026-12-22)
+## Test 257: buying again after a voided plan (booking ADR-0012)
+
+Use a Client whose plan is running, and sell her a next plan. As the Administrator, void that next sale before it starts.
+
+A. **Nothing is queued.** Inicio, Mi plan, the Client's file and Clientas show no next plan. Within 3 days of her plan's end she gets the renewal reminder.
+B. **At reception.** Sell her another next plan in cash, and with another Client by transfer: both go through, from the day after her plan ends up to 28 days after.
+C. **In the app.** Buy a plan by transfer: it starts the day after her plan ends, and the Administrator can confirm it.
+D. **A real next plan still blocks.** With one of those sold, another purchase answers «future_subscription_exists».
+E. **A running plan voided.** She can buy one that starts today, or up to the start limit of Ajustes. If a next plan was in review, confirming it keeps the day she bought it for. If a next plan was already confirmed, another purchase is still refused.
+F. **A first plan voided before it starts.** She can buy again, and no first-90-days message or contact alert comes from the voided one.
+
+Specs: `buy-after-void.integration-spec.ts`.
+
+## Test 258: a single class before a founder's first plan (booking ADR-0008)
+
+A. **The class came first.** Sell a new Client a single class, let it end, and more than 7 days after that sell her a first plan. She gets the founder place and price. After the nightly check she still has the place, and no notice says she lost it.
+B. **The class fills a gap.** A founder whose plan ended buys a single class within 7 days, and her next plan within 7 days of the class's end: she keeps the place.
+C. **Renewing late still loses it.** More than 7 days after her plan's end with nothing bought, the nightly check ends the place.
+
+Specs: `founder-single-class.integration-spec.ts`.
+
+## Test 259: the 15-day pause moves the next plan, in both apps (follow-up 348, owner approved 2026-12-22)
 
 Needs the API of Test 256. Check on a phone and a tablet of each platform; the boards are named in brackets.
 
