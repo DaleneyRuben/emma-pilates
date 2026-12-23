@@ -34,6 +34,18 @@ describe('decideRenewal', () => {
     });
   });
 
+  it('keeps the day a sale was moved to, past the window it was sold in', () => {
+    const far = civil('2027-03-01');
+    const context = {
+      today,
+      current,
+      futureSubscriptionId: null,
+      requested: far,
+    };
+    expect(() => decideRenewal(context)).toThrow();
+    expect(decideRenewal({ ...context, sold: true }).startsOn).toEqual(far);
+  });
+
   it('counts a future booked Session as a class still held', () => {
     expect(
       decideRenewal({

@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { PrismaClient } from '../../src/generated/prisma/client';
 import { createCatalogRepository } from '../../src/booking/catalog/prisma-catalog-repository';
 import { PrismaBookingCommands } from '../../src/booking/commands/prisma-booking-commands';
+import { promoteWaitlistInTransaction } from '../../src/booking/commands/waitlist-promotion';
 import { listSessionAvailability } from '../../src/booking/session-availability';
 import { createSessionDetail } from '../../src/booking/client/session-detail';
 import {
@@ -11,6 +12,7 @@ import {
 import { createPrismaAdapter } from '../../src/database/prisma-adapter';
 import { applyDevelopmentFixtures } from '../../src/development-fixtures/apply-development-fixtures';
 import { buildDevelopmentFixtures } from '../../src/development-fixtures/development-fixtures';
+import { recordNotification } from '../../src/notifications/prisma-notification-store';
 import type { AuthenticatedPrincipal } from '../../src/system-identity/authentication/resolve-authenticated-principal';
 import {
   addCivilDays,
@@ -198,6 +200,69 @@ describe('classes before the opening', () => {
     await setOpening(day(-2), boliviaInstant(day(-9), 0));
     await setOpening(day(5));
     await expect(visible()).resolves.toBe(all);
+  });
+
+  it('stays open once the opening was brought forward to the same day', async () => {
+    const day = (days: number) => addCivilDays(today, days);
+    const midday = (days: number) => boliviaInstant(day(days), 12 * 60);
+    await setOpening(day(3), midday(-2));
+    await setOpening(day(-1), midday(-1));
+    await setOpening(day(5));
+
+    expect((await list(true)).length).toBeGreaterThan(0);
+  });
+
+  it('hides again a class whose booking she cancelled, and promotes nobody', async () => {
+    await prisma.subscription.updateMany({
+      where: { clientId },
+      data: { remainingClassAllowance: 8 },
+    });
+    const commands = new PrismaBookingCommands(prisma, () => new Date());
+    const { id } = await commands.create({ sessionId: session.id }, client);
+    await commands.cancel({ bookingId: id }, client);
+    await prisma.waitlistEntry.create({
+      data: {
+        sessionId: session.id,
+        clientId,
+        joinedByAccountId: client.accountId,
+      },
+    });
+    const promote = () =>
+      prisma.$transaction((transaction) =>
+        promoteWaitlistInTransaction(transaction, session.id, {
+          now: () => new Date(),
+          recordNotification,
+        }),
+      );
+    await setOpening(addCivilDays(today, 3));
+
+    await expect(promote()).resolves.toEqual([]);
+    await expect(detail(clientId)).resolves.not.toBeNull();
+    await prisma.waitlistEntry.updateMany({
+      where: { clientId },
+      data: { closedAt: new Date(), closureReason: 'LEFT' },
+    });
+    await expect(detail(clientId)).resolves.toBeNull();
+  });
+
+  it('refuses to move a booking to another class', async () => {
+    await prisma.subscription.updateMany({
+      where: { clientId },
+      data: { remainingClassAllowance: 8 },
+    });
+    const commands = new PrismaBookingCommands(prisma, () => new Date());
+    const booking = await commands.create({ sessionId: session.id }, client);
+    await setOpening(addCivilDays(today, 3));
+    const target = fixtures.sessions.find(({ id }) => id !== session.id)!;
+
+    await expect(
+      outcome(
+        commands.reschedule(
+          { bookingId: booking.id, targetSessionId: target.id },
+          client,
+        ),
+      ),
+    ).resolves.toBe(closed);
   });
 
   it('still opens a class she has already booked', async () => {

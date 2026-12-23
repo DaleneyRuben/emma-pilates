@@ -74,6 +74,7 @@ export function PaymentDone({
       <AdminQrSaleDone
         amount={amount}
         classes={classes}
+        closed={closed}
         firstName={name}
         onBack={onBack}
         onConfirm={() => {

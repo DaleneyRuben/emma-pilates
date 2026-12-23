@@ -55,7 +55,8 @@ async function openHome(view: unknown, routes: Parameters<typeof routeFetcher>[0
     ...routes,
   });
   const screen = await render(<App runtime={createClientRuntime(fetcher)} />);
-  await waitFor(() => expect(screen.getByText("Hola, Gilian")).toBeOnTheScreen(), {
+  // The first time, the welcome greets her over Inicio.
+  await waitFor(() => expect(screen.getAllByText("Hola, Gilian")[0]).toBeOnTheScreen(), {
     timeout: 10_000,
   });
   return { fetcher, screen };
@@ -118,6 +119,46 @@ describe("before the studio opens booking", () => {
     const card = within(await screen.findByTestId("home-guest-pass-card"));
     expect(card.getByText(told)).toBeOnTheScreen();
     noBooking(screen);
+  });
+
+  it("does not ask her to book her first class while a free access runs", async () => {
+    const running = { ...plan, planName: "Acceso de cortesía", startsOn: today };
+    const { screen } = await openHome(
+      { status: "active", subscription: running },
+      {
+        "/api/v1/clients/current/home": () =>
+          jsonResponse({ hasBooked: false, firstClass: null, attendedThisWeek: 0 }),
+      },
+    );
+
+    const card = await screen.findByTestId("home-plan-count");
+    expect(await within(card).findByText(told)).toBeOnTheScreen();
+    expect(screen.queryByText(/Reserva tu primera clase/)).toBeNull();
+    noBooking(screen);
+  });
+
+  it("keeps a class booked before it, to cancel and not to change", async () => {
+    const soon = new Date(Date.now() + 60 * 60_000);
+    const { screen } = await openHome(toStart, {
+      "/api/v1/bookings": () =>
+        jsonResponse([
+          {
+            kind: "booking",
+            bookingId: "booking-1",
+            sessionId: "session-1",
+            subscriptionId: plan.id,
+            classTypeName: "Reformer",
+            trainerName: "Camila Rojas",
+            branchName: "Centro",
+            startsAt: soon.toISOString(),
+            endsAt: new Date(soon.getTime() + 50 * 60_000).toISOString(),
+          },
+        ]),
+    });
+    await fireEvent.press(screen.getByTestId("tab-bookings"));
+
+    expect(await screen.findByRole("button", { name: "Cancelar reserva" })).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Reprogramar" })).toBeNull();
   });
 
   it("leaves an empty Mis reservas without a button", async () => {

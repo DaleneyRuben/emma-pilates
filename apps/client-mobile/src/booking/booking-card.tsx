@@ -33,6 +33,7 @@ type BookingAction = {
  */
 export function useBookingAction({
   cancellationWindowMinutes,
+  closed = false,
   item,
   onCancel,
   onLeave,
@@ -40,6 +41,8 @@ export function useBookingAction({
   onReschedule,
 }: {
   cancellationWindowMinutes: number | undefined;
+  /** Before the studio opens booking there is no class to change to. */
+  closed?: boolean;
   item: UpcomingBookingDto;
   onCancel: () => void;
   onLeave: () => void;
@@ -62,11 +65,13 @@ export function useBookingAction({
       : !windowKnown
         ? null
         : insideWindow
-          ? {
-              label: "Reprogramar",
-              onPress: onReschedule,
-              testID: `booking-reschedule-${item.bookingId}`,
-            }
+          ? closed
+            ? null
+            : {
+                label: "Reprogramar",
+                onPress: onReschedule,
+                testID: `booking-reschedule-${item.bookingId}`,
+              }
           : {
               label: "Cancelar reserva",
               onPress: onCancel,
@@ -93,6 +98,7 @@ export function useBookingAction({
  */
 export function BookingRow({
   cancellationWindowMinutes,
+  closed,
   item,
   onLeave,
   onOpen,
@@ -100,6 +106,8 @@ export function BookingRow({
   today,
 }: {
   cancellationWindowMinutes: number | undefined;
+  /** Before the studio opens booking there is no class to change to. */
+  closed?: boolean;
   item: UpcomingBookingDto;
   onLeave: () => void;
   onOpen: () => void;
@@ -109,6 +117,7 @@ export function BookingRow({
 }) {
   const { action, insideWindow } = useBookingAction({
     cancellationWindowMinutes,
+    closed,
     item,
     // A booking outside the window is cancelled from its detail.
     onCancel: onOpen,

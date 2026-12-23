@@ -69,6 +69,7 @@ function DateDisc({ startsAt }: { startsAt: string }) {
 
 function BookingCard({
   cancellationWindowMinutes,
+  closed,
   first,
   item,
   onCancel,
@@ -76,6 +77,8 @@ function BookingCard({
   onReschedule,
 }: {
   cancellationWindowMinutes: number | undefined;
+  /** Before the studio opens booking there is no class to change to. */
+  closed: boolean;
   /** The next ones share the line of the booking over them (344u). */
   first: boolean;
   item: AssistantClientBookingDto;
@@ -119,20 +122,22 @@ function BookingCard({
           <TextButton disabled label="Cancelar reserva" onPress={onCancel} style={styles.action} />
         ) : (
           <>
-            <TextButton
-              disabled={!insideWindow}
-              // Tester OBS18: off outside the window, it says from when it opens.
-              disabledReason={
-                windowKnown
-                  ? `Cambiar de clase · desde ${formatCancellationWindow(cancellationWindowMinutes)} antes`
-                  : undefined
-              }
-              label="Cambiar de clase"
-              onPress={onReschedule}
-              style={styles.secondAction}
-              testID={`booking-reschedule-${id}`}
-              textAlign="right"
-            />
+            {closed ? null : (
+              <TextButton
+                disabled={!insideWindow}
+                // Tester OBS18: off outside the window, it says from when it opens.
+                disabledReason={
+                  windowKnown
+                    ? `Cambiar de clase · desde ${formatCancellationWindow(cancellationWindowMinutes)} antes`
+                    : undefined
+                }
+                label="Cambiar de clase"
+                onPress={onReschedule}
+                style={styles.secondAction}
+                testID={`booking-reschedule-${id}`}
+                textAlign="right"
+              />
+            )}
             <TextButton
               disabled={!windowKnown}
               label="Cancelar"
@@ -158,6 +163,7 @@ export function ClientBookingsScreen({
   const queryClient = useQueryClient();
   const api = useMemo(() => createAssistantApi(fetcher), [fetcher]);
   const studioRules = useStudioRules(fetcher);
+  const closed = bookingClosedUntil(studioRules) !== null;
   const dismissNotice = () => navigation.setParams({ confirmed: undefined });
   const notice = useStickyNotice(route.params.confirmed, dismissNotice);
   const [cancelling, setCancelling] = useState<CancelChoice | null>(null);
@@ -245,7 +251,7 @@ export function ClientBookingsScreen({
       ) : items.length === 0 ? (
         <EmptyState
           action={
-            bookingClosedUntil(studioRules) !== null ? undefined : (
+            closed ? undefined : (
               <PrimaryButton
                 label="Reservar una clase"
                 onPress={() => navigation.navigate("BrowseSessions", context)}
@@ -262,6 +268,7 @@ export function ClientBookingsScreen({
           {items.map((item, index) => (
             <BookingCard
               cancellationWindowMinutes={windowMinutes}
+              closed={closed}
               first={index === 0}
               item={item}
               key={item.bookingId ?? item.waitlistEntryId}

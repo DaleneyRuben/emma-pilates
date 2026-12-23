@@ -216,6 +216,7 @@ export function BookingsScreen({
   };
   const cardProps = (item: UpcomingBookingDto) => ({
     cancellationWindowMinutes: studioRules?.cancellationWindowMinutes,
+    closed,
     item,
     onCancel: () => (lateNow(item) ? openLateCancel(item) : setCancelling(item)),
     onLeave: () => setLeaving(item),
@@ -279,6 +280,7 @@ export function BookingsScreen({
           {later.map((item) => (
             <BookingRow
               cancellationWindowMinutes={studioRules?.cancellationWindowMinutes}
+              closed={closed}
               item={item}
               key={item.bookingId ?? item.waitlistEntryId}
               onLeave={() => setLeaving(item)}

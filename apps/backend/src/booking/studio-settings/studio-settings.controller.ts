@@ -9,6 +9,7 @@ import {
   Inject,
   Put,
   Query,
+  Res,
 } from '@nestjs/common';
 import {
   ApiBearerAuth,
@@ -17,6 +18,7 @@ import {
   ApiOperation,
   ApiQuery,
 } from '@nestjs/swagger';
+import type { Response } from 'express';
 import { authenticatedPrincipalResolver } from '../../system-identity/authentication/authentication.controller';
 import {
   authenticateBearer,
@@ -154,9 +156,16 @@ export class StudioRulesController {
   @Get()
   @ApiOperation({ operationId: 'getStudioRules' })
   @ApiOkResponse({ type: StudioRulesDto })
-  @Header('Cache-Control', 'public, max-age=60')
-  rules(): Promise<StudioRulesDto> {
-    return this.operations.rules();
+  async rules(
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<StudioRulesDto> {
+    const rules = await this.operations.rules();
+    // Whoever taps «Ya puedes reservar» must not be told it is closed.
+    response.setHeader(
+      'Cache-Control',
+      rules.bookingOpen ? 'public, max-age=60' : 'no-store',
+    );
+    return rules;
   }
 }
 

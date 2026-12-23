@@ -16,7 +16,7 @@ import { addCivilDays, boliviaDate } from '../../time/bolivia-time';
 import { decideFounderGap } from '../payments/founder-membership';
 import { readFounderRules } from '../payments/prisma-founder-membership';
 import type { PlanDates } from './apply-health-pause-plans';
-import { saleStartsOn } from './load-health-pause';
+import { saleStartForGap, saleStartsOn } from './load-health-pause';
 import type { HealthPauseDates } from './plan-health-pause';
 import type { Actor } from './settle-health-pause';
 import { civilDaysBetween } from './stored-health-pause';
@@ -118,7 +118,12 @@ export const findFounderToRecover = async (
     if (payment === null || payment.decidedAt === null) continue;
     const soldFor = await saleStartsOn(transaction, payment);
     const late = civilDaysBetween(soldFor, boliviaDate(payment.decidedAt));
-    reviewDelay.set(id, Math.max(0, late));
+    // Nor is a later opening, which moved the day it was sold for.
+    const byOpening = civilDaysBetween(
+      await saleStartForGap(transaction, payment),
+      soldFor,
+    );
+    reviewDelay.set(id, Math.max(0, late) + byOpening);
   }
   const asNext = (row: (typeof real)[number]) => ({
     startsOn: addCivilDays(

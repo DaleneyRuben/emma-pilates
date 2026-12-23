@@ -6,6 +6,7 @@ import {
 } from "@pilates/api-contracts";
 import {
   boliviaCivilDate,
+  bookingClosedUntil,
   ConfirmationSheet,
   LoadingState,
   OutlinedButton,
@@ -13,6 +14,7 @@ import {
   QueryFailure,
   spacing,
   Text,
+  useStudioRules,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useQueryClient } from "@tanstack/react-query";
@@ -60,6 +62,8 @@ function EndPause({ client, pause }: { client: PausedClient; pause: HealthPauseD
   const today = boliviaCivilDate(new Date());
   const firstName = firstNameOf(client.clientName);
   const copy = endSheetCopy(pause, firstName, today);
+  // Ended before the studio opens booking, she still cannot book.
+  const closed = bookingClosedUntil(useStudioRules(fetcher)) !== null;
   const removing = copy.action === "Quitar pausa";
   const [preview, setPreview] = useState<HealthPausePreviewDto | null>(null);
   const [busy, setBusy] = useState(false);
@@ -122,7 +126,7 @@ function EndPause({ client, pause }: { client: PausedClient; pause: HealthPauseD
           tone={removing ? "destructive" : "primary"}
           visible
         >
-          <Text variant="cuerpo">{copy.line}</Text>
+          {closed && !removing ? null : <Text variant="cuerpo">{copy.line}</Text>}
           <EffectList rows={effectRows(preview, firstName, today)} />
           <PauseError>{error}</PauseError>
         </ConfirmationSheet>

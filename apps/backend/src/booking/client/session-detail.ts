@@ -1,4 +1,5 @@
 import type { PrismaClient } from '../../generated/prisma/client';
+import { BookingState } from '../../generated/prisma/enums';
 import type { CatalogRepository } from '../catalog/catalog-repository';
 import { readBookingOpening } from '../studio-settings/booking-opening';
 
@@ -15,8 +16,12 @@ export const createSessionDetail =
   async (sessionId: string, clientId: string | null) => {
     if (clientId !== null && !(await readBookingOpening(prisma, now())).open) {
       const [booked, waiting] = await Promise.all([
-        prisma.booking.count({ where: { sessionId, clientId } }),
-        prisma.waitlistEntry.count({ where: { sessionId, clientId } }),
+        prisma.booking.count({
+          where: { sessionId, clientId, state: BookingState.BOOKED },
+        }),
+        prisma.waitlistEntry.count({
+          where: { sessionId, clientId, closedAt: null },
+        }),
       ]);
       if (booked + waiting === 0) return null;
     }

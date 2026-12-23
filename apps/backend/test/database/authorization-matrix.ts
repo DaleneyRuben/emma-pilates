@@ -345,6 +345,9 @@ export const authorizationMatrix: Record<string, MatrixRow> = {
       openingDate: null,
     },
   }),
+  // Booking ADR-0022: the Administrator alone sees and sends it.
+  'GET /api/v1/administrator/booking-announcement': administratorOnly(),
+  'POST /api/v1/administrator/booking-announcement': administratorOnly(),
   'GET /api/v1/studio-rules': publicRoute,
   // BKM-005: a Plan is 30, 60, or 90 days. A body is required before the
   // Role is checked.

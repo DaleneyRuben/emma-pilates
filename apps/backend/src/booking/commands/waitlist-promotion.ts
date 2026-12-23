@@ -8,6 +8,7 @@ import {
   findCoveringSubscription,
 } from './eligible-subscription';
 import { fundBooking } from './fund-booking';
+import { readBookingOpening } from '../studio-settings/booking-opening';
 import { overlappingBookingWhere } from './overlapping-booking';
 
 export type WaitlistPromotionDependencies = {
@@ -41,11 +42,13 @@ export const loadSession = async (
 
 // Promotes the oldest eligible Waitlist entries into a Session's free seats,
 // inside the caller's Serializable transaction.
-export const promoteWaitlistInTransaction = (
+export const promoteWaitlistInTransaction = async (
   transaction: Prisma.TransactionClient,
   sessionId: string,
   { now, recordNotification }: WaitlistPromotionDependencies,
 ): Promise<{ entryId: string; bookingId: string }[]> => {
+  // Nobody gets a class before booking opens (booking ADR-0022).
+  if (!(await readBookingOpening(transaction, now())).open) return [];
   return promoteWaitlist(
     { sessionId },
     {

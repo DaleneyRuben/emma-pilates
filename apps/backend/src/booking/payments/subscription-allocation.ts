@@ -1,3 +1,4 @@
+import { readBookingOpening } from '../studio-settings/booking-opening';
 import type { Prisma } from '../../generated/prisma/client';
 import {
   PaymentMethod,
@@ -137,9 +138,10 @@ const confirmedMessage = async (
       },
     })) > 0;
   // BG-2 (board C19): one short line.
-  return inForce
+  if (!inForce) return `Tu plan empieza el ${civilListDate(startsOn)}.`;
+  return (await readBookingOpening(transaction, input.now)).open
     ? '¡Ya puedes reservar clases!'
-    : `Tu plan empieza el ${civilListDate(startsOn)}.`;
+    : 'Te avisaremos cuando puedas reservar.';
 };
 
 export const notifyPaymentConfirmed = async (

@@ -1,5 +1,7 @@
 import { useGetStudioRules, type StudioRulesDto } from "@pilates/api-contracts";
 
+import { boliviaCivilDate } from "../time/session-format";
+
 // The Cancellation Window as the apps write it: «2 h 30», «3 h», «45 min».
 export function formatCancellationWindow(minutes: number): string {
   const hours = Math.floor(minutes / 60);
@@ -13,7 +15,16 @@ export function formatCancellationWindow(minutes: number): string {
 // (undefined) while loading or when the request fails; screens then leave the
 // rule out rather than guess it.
 export function useStudioRules(fetcher: typeof globalThis.fetch): StudioRulesDto | undefined {
-  const rules = useGetStudioRules({ fetcher, query: { staleTime: 60_000 } });
+  const rules = useGetStudioRules({
+    fetcher,
+    query: {
+      // Booking may open at any moment, so a closed one is asked again each time.
+      staleTime: (query) =>
+        query.state.data?.status === 200 && query.state.data.data.bookingOpen === false
+          ? 0
+          : 60_000,
+    },
+  });
   return rules.data?.status === 200 ? rules.data.data : undefined;
 }
 
@@ -44,9 +55,11 @@ export const bookingNoticeLine = "Te avisaremos cuando puedas reservar.";
 
 /**
  * Before booking opens (booking ADR-0022) no class is listed and nobody can
- * book: the opening day then, or null once it is open. A server that does not
- * say it has it open.
+ * book: the opening day then, or null once it is open, by itself on that day
+ * even if the rules were read before it. A server that does not say it has it
+ * open.
  */
 export function bookingClosedUntil(rules: StudioRulesDto | undefined): string | null {
-  return rules?.bookingOpen === false ? (rules.openingDate ?? null) : null;
+  const opening = rules?.bookingOpen === false ? (rules.openingDate ?? null) : null;
+  return opening !== null && opening > boliviaCivilDate(new Date()) ? opening : null;
 }

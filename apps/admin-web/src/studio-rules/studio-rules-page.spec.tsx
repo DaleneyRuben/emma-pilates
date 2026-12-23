@@ -231,6 +231,27 @@ describe("AW36 Reglas del estudio", () => {
     );
   });
 
+  it("says so when it cannot tell which Plans would move", async () => {
+    current = { ...studioSettings, openingDate: "2027-01-11" };
+    server.use(...settingsHandlers());
+    server.use(
+      http.get(apiUrl(`${studioSettingsPath}/opening-moves`), () =>
+        problemResponse(403, "forbidden"),
+      ),
+    );
+    const { user } = renderAdmin("/ajustes/reglas-del-estudio");
+    await heading();
+    const opening = await screen.findByLabelText("Fecha de apertura");
+    await user.clear(opening);
+    await user.type(opening, "18012027");
+
+    expect(
+      await screen.findByText(
+        "No pudimos revisar si algún plan vendido cambia de fecha.",
+      ),
+    ).toBeVisible();
+  });
+
   it("refuses an opening date that is not a real day before sending", async () => {
     server.use(...settingsHandlers());
     const { user } = renderAdmin("/ajustes/reglas-del-estudio");

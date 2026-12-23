@@ -49,6 +49,7 @@ import { requireDeskSeller } from './desk-seller';
 import { assertExpectedAmount } from './expected-amount';
 import { createSaleTransaction } from './sale-transactions';
 import {
+  saleStartForGap,
   saleStartsOn,
   withMovedStart,
 } from '../health-pause/load-health-pause';
@@ -995,8 +996,10 @@ export function createPrismaPaymentCommands(
       const active = await activeSubscriptionOf(transaction, buyer, now);
       const rules = await readSaleRules(transaction);
       const today = todayOf(now);
-      const soldFor = await saleStartsOn(transaction, payment);
-      const startsOn = startsOnAtConfirmation(soldFor, today);
+      const startsOn = startsOnAtConfirmation(
+        await saleStartsOn(transaction, payment),
+        today,
+      );
       const allocated = conflictIfQueued(() =>
         allocateStartDate({
           requested: startsOn,
@@ -1049,7 +1052,7 @@ export function createPrismaPaymentCommands(
       await loseFounderForGapOfSale(transaction, {
         paymentId: payment.id,
         clientId: payment.clientId,
-        nextStart: soldFor,
+        nextStart: await saleStartForGap(transaction, payment),
         today,
         now,
         rules,

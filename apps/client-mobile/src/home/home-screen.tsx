@@ -235,6 +235,7 @@ export function HomeScreen() {
     ) : hasActivePlan ? (
       pause === undefined ? (
         <PlanRow
+          closed={closed}
           frozen={isFrozen(today, approvedFreeze(view, today))}
           onPress={() => navigation.navigate("Subscription")}
           startsLater={ahead !== null}

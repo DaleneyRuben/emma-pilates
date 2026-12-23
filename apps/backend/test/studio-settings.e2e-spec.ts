@@ -128,6 +128,22 @@ describe('studio settings (e2e)', () => {
     expect(resolvePrincipal).not.toHaveBeenCalled();
   });
 
+  it('never lets the closed booking be cached, since it opens at any moment', async () => {
+    operations.rules.mockResolvedValue({
+      cancellationWindowMinutes: 150,
+      evaluationPriceCentavos: 7_000,
+      plansFromPriceCentavos: 8_000,
+      startDateLimitDays: 14,
+      bookingWindowDays: 7,
+      openingDate: '2027-01-18',
+      bookingOpen: false,
+    });
+    await request(app.getHttpServer())
+      .get(rulesPath)
+      .expect(200)
+      .expect('cache-control', 'no-store');
+  });
+
   it('reads every setting for the Administrator without caching', async () => {
     await request(app.getHttpServer())
       .get(adminPath)

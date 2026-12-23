@@ -21,6 +21,7 @@ import { wholeNumberField } from "../components/form/number-field";
 import { Button } from "../components/ui/button";
 import { InlineError } from "../components/ui/inline-error";
 import { Input } from "../components/ui/input";
+import { NeutralNotice } from "../components/ui/neutral-notice";
 import { formatCancellationWindow } from "./studio-rules-format";
 import {
   openingMovesQueryOptions,
@@ -93,12 +94,19 @@ function OpeningMoves({
     enabled: date !== null && date !== stored,
   });
   const plans = moves.data?.plans ?? 0;
+  if (date === null || date === stored) return null;
+  if (moves.isError) {
+    return (
+      <NeutralNotice icon="info">
+        No pudimos revisar si algún plan vendido cambia de fecha.
+      </NeutralNotice>
+    );
+  }
+  if (plans === 0) return null;
   return (
-    <p role="status" className="tipo-cuerpo text-texto">
-      {date === null || date === stored || plans === 0
-        ? null
-        : `${plans === 1 ? "1 plan pasará" : `${plans} planes pasarán`} al ${formatListDate(date)}.`}
-    </p>
+    <NeutralNotice icon="info">
+      {`${plans === 1 ? "1 plan pasará" : `${plans} planes pasarán`} al ${formatListDate(date)}.`}
+    </NeutralNotice>
   );
 }
 
@@ -213,7 +221,7 @@ export function StudioRulesForm({
             Los meses se cuentan desde la fecha de apertura.
           </p>
         </fieldset>
-        <div>
+        <div className="flex flex-col gap-2.5">
           {renderField({
             name: "openingDate",
             label: "Fecha de apertura",

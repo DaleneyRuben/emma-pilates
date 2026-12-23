@@ -1,6 +1,7 @@
 import type { Prisma } from '../../generated/prisma/client';
 import { StaffRole } from '../../generated/prisma/client';
 import type { NotificationRecorder } from '../../notifications/prisma-notification-store';
+import { readBookingOpening } from '../studio-settings/booking-opening';
 import { boliviaDate } from '../../time/bolivia-time';
 import { civilDayMonth } from '../../time/list-moment';
 import type { HealthPauseDates } from './plan-health-pause';
@@ -17,7 +18,12 @@ export const clientNotice = (
   event: HealthPauseEvent,
   dates: HealthPauseDates,
   today: Date,
+  bookingOpen = true,
 ): Notice => {
+  // Before booking opens (booking ADR-0022) her pause ends and no more.
+  const over = bookingOpen
+    ? 'Tu pausa terminó: ya puedes reservar.'
+    : 'Tu pausa terminó.';
   const until =
     dates.startsOn > today
       ? `Tu plan estará en pausa del ${civilDayMonth(dates.startsOn)} al ${civilDayMonth(dates.endsOn)}.`
@@ -29,23 +35,20 @@ export const clientNotice = (
         ? {
             type: 'plan_pause_ended',
             title: 'Pausa terminada',
-            message: 'Tu pausa terminó: ya puedes reservar.',
+            message: over,
           }
         : { type: 'plan_paused', title: 'Plan en pausa', message: until };
     case 'changed':
       return {
         type: 'plan_pause_changed',
         title: 'Pausa cambiada',
-        message:
-          dates.endsOn < today
-            ? 'Tu pausa terminó: ya puedes reservar.'
-            : until,
+        message: dates.endsOn < today ? over : until,
       };
     case 'ended':
       return {
         type: 'plan_pause_ended',
         title: 'Pausa terminada',
-        message: 'Tu pausa terminó: ya puedes reservar.',
+        message: over,
       };
     case 'removed':
       return {
@@ -116,7 +119,12 @@ export const recordHealthPauseNotices = async (
   });
   if (client.account !== null) {
     await recordNotification(transaction, {
-      ...clientNotice(event, pause, boliviaDate(now)),
+      ...clientNotice(
+        event,
+        pause,
+        boliviaDate(now),
+        (await readBookingOpening(transaction, now)).open,
+      ),
       accountId: client.account.id,
       category: 'subscription_payment',
       businessEventKey,

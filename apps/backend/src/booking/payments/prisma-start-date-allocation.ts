@@ -99,6 +99,17 @@ export const allocateStartDate = (input: {
     input.active !== null &&
     input.active.endsOn.getTime() >= input.today.getTime();
   if (input.sold === true && input.requested !== null && !running) {
+    // A later Opening Date may have moved the Plan before this one ahead of
+    // today, and the database takes one future Subscription per Client.
+    if (
+      input.futureSubscriptionId !== null &&
+      input.requested.getTime() > input.today.getTime()
+    ) {
+      throw rule(
+        'future_subscription_exists',
+        'A future Subscription already exists',
+      );
+    }
     return { startsOn: input.requested, subscriptionIdToEndEarly: null };
   }
   if (input.active === null) {
@@ -117,6 +128,7 @@ export const allocateStartDate = (input: {
     current: input.active,
     futureSubscriptionId: input.futureSubscriptionId,
     requested: input.requested,
+    sold: input.sold,
   });
   const renewal =
     decided.chosen && input.sold !== true

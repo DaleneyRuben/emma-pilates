@@ -12,6 +12,7 @@ import {
   countPlansMovedToOpening,
   moveSalesToOpening,
 } from './move-sales-to-opening';
+import { saveNextVersion } from './save-next-version';
 import {
   updateStudioSettings,
   type EditableStudioSettings,
@@ -164,19 +165,13 @@ export const createPrismaStudioSettings = (
             now: occurredAt,
             correlationId: id,
           });
-          saved = await transaction.studioSettingsVersion.create({
-            data: {
-              ...next,
-              id,
-              openingDate:
-                next.openingDate === null
-                  ? null
-                  : new Date(`${next.openingDate}T00:00:00.000Z`),
-              createdByAccountId: actor.accountId,
-              createdAt: occurredAt,
-            },
-            select: versionSelect,
+          await saveNextVersion(transaction, {
+            id,
+            accountId: actor.accountId,
+            at: occurredAt,
+            values: next,
           });
+          saved = await currentRow(transaction);
           await recordAdministratorAudit(transaction, actor, {
             actionCode: 'studio_settings.updated',
             targetType: 'studio_settings',

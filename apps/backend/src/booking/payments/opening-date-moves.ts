@@ -1,4 +1,6 @@
 import { Prisma } from '../../generated/prisma/client';
+import { PaymentMethod, SubscriptionState } from '../../generated/prisma/enums';
+import { addCivilDays } from '../../time/bolivia-time';
 
 /**
  * Booking ADR-0018: a sale nobody confirmed yet starts no earlier than an
@@ -15,9 +17,11 @@ const openingSetSince = (soldAt: Prisma.Sql): Prisma.Sql => Prisma.sql`(
      AND set.opening_date IS DISTINCT FROM before.opening_date
      AND set.opening_date > (set.created_at AT TIME ZONE 'America/La_Paz')::date)`;
 
-export const readOpeningSetSince = async (
+type Sale = { paymentId: string } | { purchaseIntentId: string };
+
+const readOpeningSetSince = async (
   transaction: Prisma.TransactionClient,
-  sale: { paymentId: string } | { purchaseIntentId: string },
+  sale: Sale,
 ): Promise<Date | null> => {
   const soldAt =
     'paymentId' in sale
@@ -30,8 +34,41 @@ export const readOpeningSetSince = async (
   return row.opening;
 };
 
-export const latestDay = (day: Date, other: Date | null): Date =>
-  other !== null && other > day ? other : day;
+/**
+ * The day a sale nobody confirmed yet starts, given the day it would start
+ * without a new Opening Date: that date at the earliest, and after the Plan
+ * the same change moved onto it.
+ */
+export const startAfterOpening = async (
+  transaction: Prisma.TransactionClient,
+  sale: Sale,
+  day: Date,
+): Promise<Date> => {
+  const opening = await readOpeningSetSince(transaction, sale);
+  if (opening === null) return day;
+  // Its own Plan, once confirmed, is not one to follow.
+  const own =
+    'paymentId' in sale
+      ? { id: sale.paymentId }
+      : { purchaseIntentId: sale.purchaseIntentId };
+  const start = opening > day ? opening : day;
+  const moved = await transaction.subscription.findFirst({
+    where: {
+      client:
+        'paymentId' in sale
+          ? { payments: { some: { id: sale.paymentId } } }
+          : { purchaseIntents: { some: { id: sale.purchaseIntentId } } },
+      state: SubscriptionState.ACTIVE,
+      endedByVoid: false,
+      startsOn: { gte: opening, lte: start },
+      endsOn: { gte: start },
+      payment: { method: { not: PaymentMethod.COURTESY }, NOT: own },
+    },
+    orderBy: { endsOn: 'desc' },
+    select: { endsOn: true },
+  });
+  return moved === null ? start : addCivilDays(moved.endsOn, 1);
+};
 
 export type StartMove = {
   target: 'subscription' | 'payment' | 'purchase_intent';
@@ -88,11 +125,16 @@ export const readUnconfirmedMoves = async (
 
 type SoldBefore = { openingDate: Date; notStartedAfter: Date };
 
-// The next Plan follows by as many days as the two would overlap.
+// Two Plans of one Client follow each other from that day, and the next Plan
+// follows them by as many days as they would overlap.
 const soldPlansMoved = (input: SoldBefore): Prisma.Sql => Prisma.sql`
     WITH sold AS (
       SELECT s.id, s.client_id, s.starts_on, s.ends_on,
-             ${input.openingDate}::date - s.starts_on AS days
+             ${input.openingDate}::date - s.starts_on
+               + coalesce(sum(s.ends_on - s.starts_on + 1) OVER (
+                   PARTITION BY s.client_id ORDER BY s.starts_on, s.id
+                   ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING), 0)::int
+               AS days
         FROM booking.subscriptions AS s
         JOIN booking.payments AS p ON p.id = s.payment_id
        WHERE s.state = 'active' AND NOT s.ended_by_void
@@ -121,7 +163,7 @@ export const countSoldPlansMoved = async (
 ): Promise<number> => {
   const [row] = await client.$queryRaw<{ plans: number }[]>`
     ${soldPlansMoved(input)}
-    SELECT count(*)::int AS plans FROM sold`;
+    SELECT count(DISTINCT client_id)::int AS plans FROM sold`;
   return row.plans;
 };
 

@@ -18,7 +18,9 @@ It does not change:
 
 **Moving the Opening Date moves what was sold** (owner, 2026-12-23). When an Administrator sets a new Opening Date that is still ahead, every paid Plan that has not started, every transfer in review and every open purchase that would start before it starts that day instead, with all its days. A later start stays, and an earlier opening, or none, brings nobody back. A Plan already running and free access are not moved. On the day the studio was to open, a Plan that starts that day counts as not started. It happens in the transaction that saves the rules, so a second Administrator with the same form gets the version conflict and nothing moves twice. Each move is audited with the day before and after; nobody is notified.
 
-A sale nobody confirmed cannot be edited, so its new day is read from the versions of the Studio Settings: it starts no earlier than an Opening Date set after it was sold. Nothing else is stored.
+A sale nobody confirmed cannot be edited, so its new day is read from the versions of the Studio Settings: it starts no earlier than an Opening Date set after it was sold. If her first Plan was moved onto that day, the sale follows it. Nothing else is stored.
+
+Two Plans of one Client that would both start before the new day follow each other from it. The wait an Opening Date adds is the studio's, so it never counts toward a founder's gap.
 
 ## Consequences
 

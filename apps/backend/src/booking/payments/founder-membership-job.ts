@@ -15,7 +15,7 @@ import {
   recordNotification as defaultNotificationRecorder,
   type NotificationRecorder,
 } from '../../notifications/prisma-notification-store';
-import { saleStartsOn } from '../health-pause/load-health-pause';
+import { saleStartForGap } from '../health-pause/load-health-pause';
 import {
   countsInFounderGap,
   founderGapPaymentSelect,
@@ -183,7 +183,7 @@ export const createFounderMembershipJob = (
               ),
               await Promise.all(
                 row.client.payments.map(async (payment) => ({
-                  startsOn: await saleStartsOn(prisma, payment),
+                  startsOn: await saleStartForGap(prisma, payment),
                   soldAt: soldAt(payment),
                 })),
               ),

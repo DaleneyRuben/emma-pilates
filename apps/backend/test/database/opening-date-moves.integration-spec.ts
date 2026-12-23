@@ -83,6 +83,12 @@ describe('moving the Opening Date with Plans already sold', () => {
     });
     return [civil(row.startsOn), civil(row.endsOn)];
   };
+  const founderStatus = async (clientId: string) =>
+    (
+      await world.prisma.founderMembership.findFirstOrThrow({
+        where: { clientId },
+      })
+    ).status;
   const moves = () =>
     world.prisma.auditRecord.findMany({
       where: { actionCode: 'studio_settings.sale_start_moved' },
@@ -196,6 +202,106 @@ describe('moving the Opening Date with Plans already sold', () => {
     await setOpening(later, opening);
 
     await expect(termOf(paula.clientId)).resolves.toEqual(whole(later));
+  });
+
+  // The studio postpones on the very day: her first Plan moves onto the days
+  // she bought the next one for.
+  it('keeps her next Plan, sold or in review, after the one that moves', async () => {
+    const both = await cash('Dos planes');
+    const next = await world.commands(at(opening)).recordCashPayment(
+      {
+        clientId: both.clientId,
+        planId: plan.id,
+        branchId: centro.id,
+        startsOn: '2026-11-11',
+      },
+      await world.staffPrincipal('camila.rojas@example.com'),
+      randomUUID(),
+    );
+    const inReview = await cash('En revisión');
+    const intent = await world
+      .commands(at(opening))
+      .createPurchaseIntent(
+        { planId: plan.id, startsOn: '2026-11-11' },
+        inReview,
+        randomUUID(),
+      );
+    const receipt = await world.readyReceipt(inReview.accountId);
+    await world
+      .commands(at(opening))
+      .attachReceipt(
+        { purchaseIntentId: intent.id, imageAssetId: receipt.id },
+        inReview,
+        randomUUID(),
+      );
+    const payment = await world
+      .commands(at(opening))
+      .submitTransfer({ purchaseIntentId: intent.id }, inReview, randomUUID());
+
+    // Far enough for the two Plans to start before it.
+    const far = '2026-11-20';
+    await setOpening(far, opening);
+
+    const terms = await world.prisma.subscription.findMany({
+      where: { clientId: both.clientId },
+      orderBy: { startsOn: 'asc' },
+      select: { startsOn: true, endsOn: true, paymentId: true },
+    });
+    expect(terms.map((term) => civil(term.startsOn))).toEqual([
+      far,
+      plusDays(far, plan.durationDays),
+    ]);
+    expect(terms[1].paymentId).toBe(next.id);
+
+    // One Plan ahead at a time: it waits for her first one to run.
+    await expect(
+      world
+        .commands(at(opening))
+        .confirmTransfer({ paymentId: payment.id }, await administrator()),
+    ).rejects.toMatchObject({ code: 'payment_confirmation_conflict' });
+    await world
+      .commands(at(far))
+      .confirmTransfer({ paymentId: payment.id }, await administrator());
+    await expect(termOf(inReview.clientId)).resolves.toEqual(
+      whole(plusDays(far, plan.durationDays)),
+    );
+  });
+
+  // The studio had no Opening Date: her Plan runs, her renewal is in review,
+  // and the opening set then is more than four weeks after that Plan ends.
+  it('confirms a renewal the opening moved far, and she stays a founder', async () => {
+    await setOpening(null, '2026-09-21');
+    const day = '2026-09-22';
+    const buyer = await cash('Con renovación', day);
+    await expect(founderStatus(buyer.clientId)).resolves.toBe('ACTIVE');
+    const renewal = plusDays(day, plan.durationDays);
+    const intent = await world
+      .commands(at(day))
+      .createPurchaseIntent(
+        { planId: plan.id, startsOn: renewal },
+        buyer,
+        randomUUID(),
+      );
+    const receipt = await world.readyReceipt(buyer.accountId);
+    await world
+      .commands(at(day))
+      .attachReceipt(
+        { purchaseIntentId: intent.id, imageAssetId: receipt.id },
+        buyer,
+        randomUUID(),
+      );
+    const payment = await world
+      .commands(at(day))
+      .submitTransfer({ purchaseIntentId: intent.id }, buyer, randomUUID());
+    const far = '2027-03-01';
+    await setOpening(far, '2026-09-23');
+
+    await world
+      .commands(at('2026-09-24'))
+      .confirmTransfer({ paymentId: payment.id }, await administrator());
+
+    await expect(termOf(buyer.clientId)).resolves.toEqual(whole(far));
+    await expect(founderStatus(buyer.clientId)).resolves.toBe('ACTIVE');
   });
 
   it('leaves a Plan already running, free access and a voided sale alone', async () => {

@@ -9,7 +9,7 @@ type PushDeliveries = Omit<DispatchPushDependencies, 'send' | 'now'>;
 
 // A device is reachable while it is active and an Authentication Session that
 // uses it is still live, so an expired sign-in stops receiving pushes.
-const reachableDevice = (at: Date): Prisma.AccountDeviceWhereInput => ({
+export const reachableDevice = (at: Date): Prisma.AccountDeviceWhereInput => ({
   deactivatedAt: null,
   sessions: {
     some: {

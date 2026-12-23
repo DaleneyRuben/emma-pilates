@@ -1,7 +1,9 @@
+import { NavigationContainer } from "@react-navigation/native";
 import { cleanup, fireEvent, render, waitFor } from "@testing-library/react-native";
 import { addCivilDays, boliviaCivilDate, clearMobileQueryCache } from "@pilates/mobile-core";
 
 import App from "../../App";
+import { AdminQrSaleDone } from "../administrator/admin-qr-sale-done";
 import { classRosterRoutes, coordinator } from "../schedule/class-roster-fixtures";
 import { createStaffRuntime, jsonResponse, routeFetcher, studioRules } from "../test-support";
 import {
@@ -59,6 +61,44 @@ describe("the team before booking opens", () => {
     await fireEvent.press(screen.getByRole("button", { name: /^Reservas/ }));
     await waitFor(() => expect(screen.getByText("No tiene reservas próximas")).toBeOnTheScreen());
     expect(screen.queryByRole("button", { name: "Reservar una clase" })).toBeNull();
+  });
+
+  it("lets a class booked before it be cancelled, not changed", async () => {
+    const soon = new Date(Date.now() + 60 * 60_000);
+    const screen = await openLucia({
+      ...assistantRoutes(),
+      ...closed,
+      [`${luciaPath}/bookings`]: () =>
+        jsonResponse([
+          {
+            kind: "booking",
+            bookingId: "booking-1",
+            sessionId: "session-1",
+            classTypeName: "Reformer",
+            trainerName: "Camila Rojas",
+            branchName: "Centro",
+            startsAt: soon.toISOString(),
+            endsAt: new Date(soon.getTime() + 50 * 60_000).toISOString(),
+            actionable: true,
+          },
+        ]),
+    });
+    await fireEvent.press(await screen.findByRole("button", { name: /^Reservas/ }));
+
+    expect(await screen.findByTestId("booking-cancel-booking-1")).toBeOnTheScreen();
+    expect(screen.queryByTestId("booking-reschedule-booking-1")).toBeNull();
+  });
+
+  it("does not promise the class once the Administrator confirms a QR sale", async () => {
+    const sale = { amount: "Bs 560", classes: "8 clases", firstName: "Lucía" };
+    const screen = await render(
+      <NavigationContainer>
+        <AdminQrSaleDone {...sale} closed onBack={jest.fn()} onConfirm={jest.fn()} />
+      </NavigationContainer>,
+    );
+
+    expect(screen.getByRole("button", { name: "Confirmar ahora" })).toBeOnTheScreen();
+    expect(screen.queryByText(/pueda reservar/)).toBeNull();
   });
 
   it.each([

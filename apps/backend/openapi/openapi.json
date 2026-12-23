@@ -6445,6 +6445,58 @@
         ]
       }
     },
+    "/api/v1/administrator/booking-announcement": {
+      "get": {
+        "operationId": "getBookingAnnouncement",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookingAnnouncementDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "BookingAnnouncement"
+        ]
+      },
+      "post": {
+        "operationId": "announceBooking",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookingAnnouncementDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "BookingAnnouncement"
+        ]
+      }
+    },
     "/api/v1/administrator/transfer-qr": {
       "get": {
         "operationId": "getStudioTransferQr",
@@ -20502,6 +20554,76 @@
           "startDateLimitDays",
           "bookingWindowDays",
           "openingDate"
+        ]
+      },
+      "ClientWithoutNoticesDto": {
+        "type": "object",
+        "properties": {
+          "clientId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "photo": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ClientPhotoDto"
+              }
+            ]
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "clientId",
+          "name",
+          "photo",
+          "phone"
+        ]
+      },
+      "BookingAnnouncementDto": {
+        "type": "object",
+        "properties": {
+          "openingDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "The Opening Date ahead, or null when there is nothing to announce"
+          },
+          "announcedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "When booking was announced; it happens once"
+          },
+          "firstWeekClasses": {
+            "type": "number",
+            "description": "Classes from the Opening Date through the six days after it"
+          },
+          "buyers": {
+            "type": "number",
+            "description": "Clients with a confirmed Plan yet to start, or the ones told once announced"
+          },
+          "withoutNotices": {
+            "description": "Those of them no phone notice reaches",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClientWithoutNoticesDto"
+            }
+          }
+        },
+        "required": [
+          "openingDate",
+          "announcedAt",
+          "firstWeekClasses",
+          "buyers",
+          "withoutNotices"
         ]
       },
       "StudioTransferQrDto": {

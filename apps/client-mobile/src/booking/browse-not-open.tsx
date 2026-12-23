@@ -1,4 +1,4 @@
-import { useGetCurrentClientSubscription } from "@pilates/api-contracts";
+import { getGetStudioRulesQueryKey, useGetCurrentClientSubscription } from "@pilates/api-contracts";
 import {
   bookingNoticeLine,
   illustrations,
@@ -6,6 +6,7 @@ import {
   Screen,
   ScreenHeader,
   StateScreen,
+  useRefetchOnFocus,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 
@@ -22,6 +23,8 @@ export function BrowseNotOpen({ openingDate }: { openingDate: string }) {
   const fetcher = useClientFetcher();
   const navigation = useNavigation<{ navigate: (screen: "Plans") => void }>();
   const subscription = useGetCurrentClientSubscription({ fetcher });
+  // The tab stays mounted: she comes back to it from the notice.
+  useRefetchOnFocus([getGetStudioRulesQueryKey()]);
   const { pending, standing } = usePaymentStanding(fetcher);
   const status = subscription.data?.status === 200 ? subscription.data.data.status : undefined;
   const without =
