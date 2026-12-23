@@ -1,12 +1,16 @@
 import { useQuery } from "@tanstack/react-query";
 import { useId, useState } from "react";
+import { LoadingCards } from "../components/page/loading-tiles";
 import { PageHeader } from "../components/page/page-header";
+import { QueryFailure } from "../components/page/query-failure";
 import { InlineError } from "../components/ui/inline-error";
 import { Input } from "../components/ui/input";
 import { Label } from "../components/ui/label";
 import { EmptyCard } from "../components/ui/empty-card";
 import { SummaryRow, SummaryRows } from "../components/panel/summary-rows";
+import { boliviaMonth } from "../lib/bolivia-time";
 import { formatBolivianos, formatSignedBolivianos } from "../lib/money";
+import { monthResultQueryOptions } from "../report/finance-queries";
 import { staffProfileQueryOptions } from "../session/staff-profile-query";
 import { ProjectionSection } from "./projection-section";
 import { simulateMonth, type SimulatorInput } from "./simulate-month";
@@ -29,6 +33,9 @@ const opening = {
 };
 
 type Draft = typeof opening;
+
+/** What the form says; the Nutritionist's cost comes from the month. */
+type Assumptions = Omit<SimulatorInput, "nutritionistCostCentavos">;
 
 const whole = (text: string): number | null =>
   /^\d+$/.test(text.trim()) ? Number(text) : null;
@@ -63,7 +70,7 @@ function Field({
 
 // The draft as the calculation's input, or null while a field is not a
 // whole number or the tax is 100 % or more.
-function parseDraft(draft: Draft): SimulatorInput | null {
+function parseDraft(draft: Draft): Assumptions | null {
   const classesPerWeek = whole(draft.classesPerWeek);
   const studentsPerClass = whole(draft.studentsPerClass);
   const clientPricePerClassCentavos = amount(draft.clientPricePerClass);
@@ -96,7 +103,8 @@ function parseDraft(draft: Draft): SimulatorInput | null {
 }
 
 function Result({ input }: { input: SimulatorInput }) {
-  const { fixedCostsCentavos, taxRatePercent } = input;
+  const { fixedCostsCentavos, nutritionistCostCentavos, taxRatePercent } =
+    input;
   const month = simulateMonth(input);
   const titleId = useId();
   const breakEvenId = useId();
@@ -117,11 +125,7 @@ function Result({ input }: { input: SimulatorInput }) {
           {formatBolivianos(month.incomeCentavos)}
         </SummaryRow>
         <SummaryRow label="Saldría" figure>
-          {formatBolivianos(
-            month.taxCentavos +
-              fixedCostsCentavos +
-              month.variableCostsCentavos,
-          )}
+          {formatBolivianos(month.costCentavos)}
         </SummaryRow>
       </SummaryRows>
       <section
@@ -135,12 +139,12 @@ function Result({ input }: { input: SimulatorInput }) {
           {formatBolivianos(month.breakEvenCentavos)}
         </p>
         <p className="tipo-secundario">
-          Ingreso en caja que cubre los costos fijos, el pago a instructoras y
-          el impuesto
+          Ingreso en caja que cubre los costos fijos, las instructoras, la
+          nutricionista y el impuesto
         </p>
         {/* FIX-088: the owner's check in words and bolivianos. */}
         <p className="tipo-secundario tabular">
-          {`(costos fijos ${formatBolivianos(fixedCostsCentavos)} + pago a instructoras ${formatBolivianos(month.variableCostsCentavos)}) ÷ (1 − ${taxRatePercent} % de impuesto) = ${formatBolivianos(month.breakEvenCentavos)}`}
+          {`(costos fijos ${formatBolivianos(fixedCostsCentavos)} + pago a instructoras ${formatBolivianos(month.trainersCostCentavos)} + nutricionista ${formatBolivianos(nutritionistCostCentavos)}) ÷ (1 − ${taxRatePercent} % de impuesto) = ${formatBolivianos(month.breakEvenCentavos)}`}
         </p>
       </section>
     </section>
@@ -148,14 +152,27 @@ function Result({ input }: { input: SimulatorInput }) {
 }
 
 // AW42 «Simulador» (STU-004, ADR-0103). AW37 is Equipos. The calculation lives in
-// @pilates/studio-economics and nothing leaves the browser.
+// @pilates/studio-economics and nothing leaves the browser; the one figure it
+// reads is the month's Nutritionist cost. The costs typed here are a what-if,
+// so only the formula is Finanzas' own, not the number.
 export function SimulatorPage() {
   const profile = useQuery(staffProfileQueryOptions());
   const [draft, setDraft] = useState(opening);
   const change = (key: keyof Draft) => (value: string) =>
     setDraft((current) => ({ ...current, [key]: value }));
   const assumptionsId = useId();
-  const input = parseDraft(draft);
+  const assumptions = parseDraft(draft);
+  const finance = useQuery({
+    ...monthResultQueryOptions(boliviaMonth()),
+    enabled: profile.data?.role === "administrator",
+  });
+  const input: SimulatorInput | null =
+    assumptions === null || finance.data === undefined
+      ? null
+      : {
+          ...assumptions,
+          nutritionistCostCentavos: finance.data.nutritionistCostCentavos,
+        };
 
   if (profile.data !== undefined && profile.data.role !== "administrator") {
     return (
@@ -222,12 +239,22 @@ export function SimulatorPage() {
             />
           </div>
         </section>
-        {input === null ? (
+        {assumptions === null ? (
           <InlineError>
             Escribe números enteros. El impuesto tiene que ser menor que 100.
           </InlineError>
-        ) : (
+        ) : input !== null ? (
           <Result input={input} />
+        ) : finance.isError ? (
+          <QueryFailure
+            error={finance.error}
+            what="el costo de la nutricionista"
+            onRetry={() => void finance.refetch()}
+          />
+        ) : (
+          <LoadingCards count={1}>
+            Cargando el costo de la nutricionista…
+          </LoadingCards>
         )}
       </div>
       {input === null ? null : <ProjectionSection input={input} />}
