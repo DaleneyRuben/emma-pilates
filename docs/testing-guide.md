@@ -15536,6 +15536,8 @@ B. **The void.** As the Administrator, void that sale. Mi plan and her file show
 C. **A courtesy.** Give a Client a courtesy, sell her a plan that starts tomorrow and void it: the courtesy has its end date and its classes back, and she can book.
 D. **A pause in between.** Grant a health pause on the cut plan before the void: after it, the plan ends on the old date plus the paused days.
 E. **Another plan sold after.** With a second real plan queued behind the voided one, the first plan ends the day before that second plan. Void the second too and the first gets its whole term back.
-F. **Founder.** She keeps the place while the restored plan runs, and loses it as usual when more than 7 days pass after its end.
+F. **Founder.** She keeps the place while the restored plan runs, and loses it as usual when more than 7 days pass after its end. If she had already lost it only because of the cut, the void gives it back and tells her, unless she left a gap of her own afterwards.
 
-Specs: `void-gives-days-back.integration-spec.ts`.
+G. **Waitlist.** If she was waiting for a class on a day the restored plan covers, she keeps her place on the list.
+
+Specs: `void-gives-days-back.integration-spec.ts`, `void-gives-courtesy-back.integration-spec.ts`, `void-gives-founder-back.integration-spec.ts`.

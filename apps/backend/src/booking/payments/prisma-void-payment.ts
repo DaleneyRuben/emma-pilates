@@ -18,7 +18,10 @@ import {
 } from '../../notifications/prisma-notification-store';
 import { addCivilDays, boliviaDate } from '../../time/bolivia-time';
 import { endPausesOfVoidedPlan } from './end-pauses-with-voided-plan';
-import { restorePlansCutBySale } from './restore-cut-plan';
+import {
+  recoverFounderLostByCut,
+  restorePlansCutBySale,
+} from './restore-cut-plan';
 import { VoidSaleError, type VoidedSale } from './void-sale';
 import { reverseWhatTheSaleGranted } from './void-reversals';
 
@@ -102,6 +105,11 @@ export const createPrismaVoidPayment = (
       where: { id: payment.subscription.id },
       data: { endsOn, endedByVoid: true },
     });
+    // First: what follows asks which plans she still has.
+    const cutPlans = await restorePlansCutBySale(transaction, {
+      ...voided,
+      paymentId: payment.id,
+    });
     await reverseWhatTheSaleGranted(transaction, {
       paymentId: payment.id,
       clientId: payment.clientId,
@@ -142,10 +150,12 @@ export const createPrismaVoidPayment = (
       });
     }
 
-    await restorePlansCutBySale(transaction, {
-      ...voided,
-      paymentId: payment.id,
-    });
+    await recoverFounderLostByCut(
+      transaction,
+      recordNotification,
+      { ...voided, paymentId: payment.id },
+      cutPlans,
+    );
 
     await transaction.auditRecord.create({
       data: {
