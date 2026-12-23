@@ -1,6 +1,7 @@
 import {
   getGetAdminClientQueryKey,
   getGetIncomeReportQueryKey,
+  getGetMonthResultQueryKey,
   getGetPaymentReviewQueryKey,
   getListAdminClientsQueryKey,
   getListAdminPaymentsQueryKey,
@@ -48,6 +49,10 @@ export async function refreshAfterDecision(
         exact: false,
       }),
       queryClient.invalidateQueries({ predicate: isStudioIncomeKey }),
+      // Inicio's goal counts what was collected.
+      queryClient.invalidateQueries({
+        queryKey: [getGetMonthResultQueryKey()[0]],
+      }),
     );
   }
   await Promise.all(refreshes);
