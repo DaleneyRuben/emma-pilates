@@ -16,6 +16,10 @@ import {
   type NotificationRecorder,
 } from '../../notifications/prisma-notification-store';
 import { saleStartsOn } from '../health-pause/load-health-pause';
+import {
+  countsInFounderGap,
+  founderGapPaymentSelect,
+} from './founder-plan-history';
 import { pausesMadeTheGap } from './founder-gap-by-pauses';
 import { endLapsedFounderMemberships } from './end-lapsed-founder-memberships';
 
@@ -133,6 +137,7 @@ export const createFounderMembershipJob = (
             id: true,
             clientId: true,
             number: true,
+            since: true,
             client: {
               select: {
                 account: { select: { id: true } },
@@ -149,8 +154,8 @@ export const createFounderMembershipJob = (
                     state: true,
                     payment: {
                       select: {
+                        ...founderGapPaymentSelect,
                         decidedAt: true,
-                        createdAt: true,
                         purchaseIntent: { select: { createdAt: true } },
                       },
                     },
@@ -173,7 +178,9 @@ export const createFounderMembershipJob = (
         return Promise.all(
           rows.map(async (row) => {
             const ends = realEnd(
-              row.client.subscriptions,
+              row.client.subscriptions.filter(({ payment }) =>
+                countsInFounderGap(payment, row.since),
+              ),
               await Promise.all(
                 row.client.payments.map(async (payment) => ({
                   startsOn: await saleStartsOn(prisma, payment),

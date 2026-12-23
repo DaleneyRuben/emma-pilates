@@ -15466,3 +15466,11 @@ E. **A running plan voided.** She can buy one that starts today, or up to the st
 F. **A first plan voided before it starts.** She can buy again, and no first-90-days message or contact alert comes from the voided one.
 
 Specs: `buy-after-void.integration-spec.ts`.
+
+## Test 258: a single class before a founder's first plan (booking ADR-0008)
+
+A. **The class came first.** Sell a new Client a single class, let it end, and more than 7 days after that sell her a first plan. She gets the founder place and price. After the nightly check she still has the place, and no notice says she lost it.
+B. **The class fills a gap.** A founder whose plan ended buys a single class within 7 days, and her next plan within 7 days of the class's end: she keeps the place.
+C. **Renewing late still loses it.** More than 7 days after her plan's end with nothing bought, the nightly check ends the place.
+
+Specs: `founder-single-class.integration-spec.ts`.

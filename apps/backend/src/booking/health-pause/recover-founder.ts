@@ -1,5 +1,9 @@
 import type { Prisma } from '../../generated/prisma/client';
 import {
+  countsInFounderGap,
+  founderGapPaymentSelect,
+} from '../payments/founder-plan-history';
+import {
   AuditActorKind,
   AuditOutcome,
   FounderMembershipStatus,
@@ -47,11 +51,11 @@ export const findFounderToRecover = async (
       reason: 'gap',
       lostAt: { not: null },
     },
-    select: { id: true, lostAt: true },
+    select: { id: true, lostAt: true, since: true },
   });
   if (lost === null) return null;
   const lostAt = lost.lostAt!;
-  const real = await transaction.subscription.findMany({
+  const paid = await transaction.subscription.findMany({
     where: {
       clientId,
       endedByVoid: false,
@@ -65,13 +69,16 @@ export const findFounderToRecover = async (
       id: true,
       payment: {
         select: {
+          ...founderGapPaymentSelect,
           decidedAt: true,
-          createdAt: true,
           purchaseIntent: { select: { createdAt: true } },
         },
       },
     },
   });
+  const real = paid.filter(({ payment }) =>
+    countsInFounderGap(payment, lost.since),
+  );
   const rules = await readFounderRules(transaction);
   const after = (plan: HealthPauseDates & { id: string }): HealthPauseDates =>
     planDates.get(plan.id) ?? plan;
