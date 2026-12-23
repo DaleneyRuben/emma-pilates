@@ -11,6 +11,7 @@ import {
 } from './eligible-subscription';
 import { fundBooking } from './fund-booking';
 import { overlappingBookingWhere } from './overlapping-booking';
+import { spendGuestPass, wouldSpendGuestPass } from './spend-guest-pass';
 
 export type WaitlistPromotionDependencies = {
   now: () => Date;
@@ -76,7 +77,14 @@ export const promoteWaitlistInTransaction = (
           onDate,
           needsAllowance: true,
         });
-        return subscription === null ? null : { id: subscription.id };
+        if (subscription === null) return null;
+        return {
+          id: subscription.id,
+          spendsGuestPass: await wouldSpendGuestPass(transaction, {
+            clientId,
+            subscriptionId: subscription.id,
+          }),
+        };
       },
       hasOverlappingBooking: (window) =>
         transaction.booking
@@ -95,6 +103,7 @@ export const promoteWaitlistInTransaction = (
             transaction.booking.create({ data: input, select: { id: true } }),
         });
         if (booking === null) throw new Error('No eligible Subscription');
+        await spendGuestPass(transaction, { ...input, bookingId: booking.id });
         return booking;
       },
       closeAsPromoted: async ({ entryId, bookingId }) => {

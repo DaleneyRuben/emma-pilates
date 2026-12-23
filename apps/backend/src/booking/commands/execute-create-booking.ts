@@ -9,6 +9,7 @@ import {
   findNotYetStartedSubscription,
 } from './eligible-subscription';
 import { fundBooking } from './fund-booking';
+import { spendGuestPass, wouldSpendGuestPass } from './spend-guest-pass';
 import { findSubscriptionForBooking } from './subscription-for-booking';
 import { loadSession } from './waitlist-promotion';
 import { overlappingBookingWhere } from './overlapping-booking';
@@ -46,23 +47,11 @@ export function executeCreate(
         })
         .then((booking) => booking !== null),
     create: async (input) => {
-      const pass = await transaction.guestPass.findFirst({
-        where: {
-          friendClientId: input.clientId,
-          bookingId: null,
-          deletedAt: null,
-        },
-        select: { id: true, courtesySubscriptionId: true },
-      });
       const session = await transaction.session.findUniqueOrThrow({
         where: { id: input.sessionId },
         select: { startsAt: true, capacity: true },
       });
-      // Only a Booking the pass itself funds spends it: a paid Plan covering
-      // the same day books first (owner, 2026-11-28) and leaves it unused.
-      const spendsPass =
-        pass !== null && pass.courtesySubscriptionId === input.subscriptionId;
-      if (spendsPass) {
+      if (await wouldSpendGuestPass(transaction, input)) {
         const taken = await transaction.booking.count({
           where: { sessionId: input.sessionId, state: 'BOOKED' },
         });
@@ -96,12 +85,7 @@ export function executeCreate(
             : 'guest_pass_already_used',
         );
       }
-      if (spendsPass) {
-        await transaction.guestPass.update({
-          where: { id: pass.id },
-          data: { bookingId: booking.id },
-        });
-      }
+      await spendGuestPass(transaction, { ...input, bookingId: booking.id });
       return booking;
     },
     bookingWindowDays: () => readBookingWindowDays(transaction),
