@@ -6899,7 +6899,8 @@ for an automated pass.
 The worker's `class_reminders` sweep runs once at start and then every
 minute, beside the Evaluation reminders (`apps/backend/src/worker.ts`). A
 booked Client gets one inbox entry and one push 24 hours before her
-Session, and another 3 hours before. Restarting the worker in between
+Session, and another 3 hours before, or at 20:00 of the evening before for a
+class before 10:00. Restarting the worker in between
 does not send either one twice: the key is the Booking plus the kind
 (`class-reminder-day:{bookingId}`, `class-reminder-hour:{bookingId}`).
 
@@ -6921,9 +6922,20 @@ build (Test 46).
 2. **3 hours before.** Move the same Session to 150 minutes from now. The
    worker first runs the minimum check; the reminder goes out within a minute
    of it, and never for a class that check cancels. The
-   inbox gains «Hoy tienes {clase} a las {hora}.» A second restart adds
-   nothing. A Booking made inside the last 24 hours gets only this one,
-   never «Mañana».
+   inbox gains «Hoy: {clase} a las {hora}» / «Puedes cancelar sin perder la
+   clase hasta las {límite}.», the limit being the class minus **Ventana de
+   cancelación** in the studio rules (2 h 30). Past the limit the second line is
+   «Si cancelas ahora, se descuenta la clase.» A guest reads «Puedes cancelar
+   sin perder tu clase de invitada hasta las {límite}.» or «Si cancelas ahora,
+   pierdes tu clase de invitada.» A second restart adds nothing.
+   - **Before 10:00.** For a class tomorrow at 07:00, at 20:00 today:
+     «Mañana: {clase} a las 07:00» / «Puedes cancelar sin perder la clase hasta
+     las 04:30.» A class at exactly 10:00 gets it at 07:00 of its day. With the
+     worker off from 20:00 to midnight, it is not sent at dawn.
+   - **Booked late.** Whoever books once it was due (3 hours before, or 20:00)
+     gets none. Booked inside the last 24 hours but before that: only this one.
+   - **A class that moves.** The reminder goes out at its new time. If it had
+     already gone out, it is not sent again: «Tu clase cambió de horario» tells her.
 3. **Nothing after a cancellation.** Cancel the Booking before the window
    (Mis reservas → Cancelar). Moving the Session into either window leaves
    her inbox without a new reminder.
