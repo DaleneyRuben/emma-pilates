@@ -1,4 +1,7 @@
+import { addCivilDays } from "@pilates/mobile-core";
+
 type Term = { id: string; startsOn: string; endsOn: string };
+type Standing = { startsOn: string; remainingClassAllowance: number };
 type ConfirmedPayment = { startsOn?: string; subscriptionId?: string | null };
 
 /**
@@ -25,4 +28,18 @@ export function confirmedTerm(
         : term.id === payment.subscriptionId),
   );
   return own == null ? { startsOn } : { startsOn, endsOn: own.endsOn };
+}
+
+/**
+ * The first day she can book in a Plan that starts later, whose classes open
+ * with the Booking Window. Null while the Plan she has still books for her.
+ */
+export function bookingOpensOn(
+  startsOn: string,
+  windowDays: number,
+  active: Standing | null | undefined,
+  today: string,
+): string | null {
+  const books = active != null && active.startsOn <= today && active.remainingClassAllowance > 0;
+  return books ? null : addCivilDays(startsOn, 1 - windowDays);
 }

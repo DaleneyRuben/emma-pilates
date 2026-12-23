@@ -64,6 +64,8 @@ export type { PushPlatform } from "./notifications/push-platform";
 export * from "./query/persistence";
 export * from "./query/provider";
 export * from "./time/mounted-at";
+export * from "./plans/price-change";
+export * from "./plans/price-changed-sheet";
 export * from "./plans/start-date-chooser";
 export * from "./plans/start-date-options";
 export * from "./time/session-format";

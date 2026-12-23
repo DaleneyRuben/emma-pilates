@@ -3,6 +3,7 @@ import {
   createPurchaseIntent,
   getCurrentPurchaseIntent,
   getGetCurrentPurchaseIntentQueryKey,
+  getListPlansQueryKey,
   useGetCurrentClientSubscription,
   useGetPlan,
   useListBranches,
@@ -12,6 +13,9 @@ import {
   boliviaCivilDate,
   FadeScrollView,
   NoticeRow,
+  openingAhead,
+  priceChangeOf,
+  PriceChangedSheet,
   PrimaryButton,
   QueryFailure,
   Screen,
@@ -22,6 +26,7 @@ import {
   TabletColumn,
   TabletColumns,
   Text,
+  usePriceChange,
   useStudioRules,
   useWideScreen,
 } from "@pilates/mobile-core";
@@ -34,6 +39,7 @@ import { StyleSheet, View } from "react-native";
 import { holdsPaidPlan } from "../booking/booked-subscription";
 import { useBackLabel } from "../ui/back-label";
 import { useClientFetcher } from "../client-fetcher";
+import { formatCivilDate } from "../home/home-format";
 import { PlanBreakdown, PlanIncludes } from "./plan-detail-parts";
 import { formatBolivianos } from "./plan-format";
 import { PlanDetailLoading } from "./plans-loading";
@@ -98,6 +104,7 @@ export function PlanDetailScreen({ route }: { route: { params: { planId: string 
   const today = boliviaCivilDate(new Date());
   const [chosenStart, setChosenStart] = useState<string | undefined>(undefined);
   const [nextStart, setNextStart] = useState<string | undefined>(undefined);
+  const price = usePriceChange();
 
   if (plan.isPending) {
     return (
@@ -127,17 +134,21 @@ export function PlanDetailScreen({ route }: { route: { params: { planId: string 
     );
   }
 
-  const detail = plan.data.data;
-  const price = formatBolivianos(detail.priceCentavos);
+  const detail = price.priced(plan.data.data);
   const view = subscription.data?.status === 200 ? subscription.data.data : undefined;
   const renewalStartsOn = view?.renewalStartsOn;
   const firstStart = firstStartAfterGuestClass(view, today, new Date());
-  const startsOn = chosenStart ?? firstStart ?? today;
+  // ADR-0018: before the opening, a first Plan starts on the opening day.
+  const opening = openingAhead(today, studioRules?.openingDate ?? null);
+  const earliest = opening ?? today;
+  const startsOn =
+    chosenStart ?? (firstStart !== null && firstStart > earliest ? firstStart : earliest);
   const beforeGuestClass = firstStart !== null && startsOn < firstStart;
 
   // A Purchase Intent freezes the amount to transfer: the Plan's full price,
-  // since Credit is retired (PAY-005).
-  const continueToPayment = async () => {
+  // since Credit is retired (PAY-005). The amount she saw goes with it, and
+  // the API creates nothing when it would charge more.
+  const continueToPayment = async (shownCentavos: number) => {
     setError(null);
     setBusy(true);
     const headers = { "idempotency-key": randomUUID() };
@@ -146,10 +157,18 @@ export function PlanDetailScreen({ route }: { route: { params: { planId: string 
         {
           planId: detail.id,
           startsOn: renewalStartsOn === undefined ? startsOn : (nextStart ?? renewalStartsOn),
+          expectedAmountCentavos: shownCentavos,
         },
         { headers },
         fetcher,
       );
+      const change = priceChangeOf(created.data, shownCentavos);
+      if (change !== null) {
+        price.ask(change);
+        void queryClient.invalidateQueries({ queryKey: getListPlansQueryKey() });
+        return;
+      }
+      price.settle();
       if (created.status === 201) {
         await queryClient.invalidateQueries({ queryKey: getGetCurrentPurchaseIntentQueryKey() });
         navigation.navigate("Payment", { purchaseIntentId: created.data.id });
@@ -169,6 +188,7 @@ export function PlanDetailScreen({ route }: { route: { params: { planId: string 
       }
       setError(purchaseErrorCopy[code ?? ""] ?? "No pudimos iniciar el pago. Inténtalo de nuevo.");
     } catch {
+      price.settle();
       setError("No pudimos iniciar el pago. Inténtalo de nuevo.");
     } finally {
       setBusy(false);
@@ -219,6 +239,9 @@ export function PlanDetailScreen({ route }: { route: { params: { planId: string 
                   onSelect={setChosenStart}
                 />
               )}
+              {opening === null || renewalStartsOn !== undefined ? null : (
+                <Rule text={`Abrimos el ${formatCivilDate(opening)}.`} />
+              )}
               {firstStart === null || renewalStartsOn !== undefined ? null : beforeGuestClass ? (
                 <NoticeRow danger message={bookedClassRule} />
               ) : (
@@ -234,13 +257,22 @@ export function PlanDetailScreen({ route }: { route: { params: { planId: string 
           <TabletColumn gap={spacing.smd} width={480}>
             <PrimaryButton
               busy={busy}
-              label={`Pagar ${price}`}
-              onPress={() => void continueToPayment()}
+              label={`Pagar ${formatBolivianos(detail.priceCentavos)}`}
+              onPress={() => void continueToPayment(detail.priceCentavos)}
               testID="plan-continue-to-payment"
             />
           </TabletColumn>
         </View>
       </FadeScrollView>
+      <PriceChangedSheet
+        busy={busy}
+        change={price.change}
+        confirmLabel={(amount) => `Pagar ${amount}`}
+        onClose={price.settle}
+        onConfirm={() => {
+          if (price.change !== null) void continueToPayment(price.change.amountDueCentavos);
+        }}
+      />
     </Screen>
   );
 }
