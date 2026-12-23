@@ -170,6 +170,8 @@ Las consultas gratis **solo se regalan en planes trimestrales en adelante**.
 
 La coordinadora **no puede ver nada relacionado con dinero**. Sí puede gestionar la operación del estudio.
 
+Única excepción (2026-12-23): en «Compras sin terminar» sí ve el monto de cada compra, porque es el precio público del plan. No ve ningún total, y nada más se abre para ella. Recepción no ve esa lista.
+
 | Acción | Administradora | Coordinadora |
 | --- | --- | --- |
 | Crear, modificar y cancelar clases y horarios | ✓ | ✓ |
