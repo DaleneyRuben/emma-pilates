@@ -94,6 +94,7 @@ export const allocateStartDate = (input: {
   startsOn: Date;
   subscriptionIdToEndEarly: string | null;
   endsOn?: Date;
+  classesMove?: true;
 } => {
   const running =
     input.active !== null &&
