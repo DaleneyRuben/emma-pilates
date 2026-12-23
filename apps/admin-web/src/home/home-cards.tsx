@@ -27,12 +27,15 @@ export function SummaryCard({
   icon: Icon,
   aside,
   link,
+  action,
   children,
 }: {
   title: string;
   icon: Icon;
   aside?: ReactNode;
-  link: { to: AdminPath; search?: ReportSearch; label: string };
+  link?: { to: AdminPath; search?: ReportSearch; label: string };
+  /** What opens over the page, in the link's place. */
+  action?: { label: string; onClick: () => void };
   children: ReactNode;
 }) {
   const id = `inicio-${title.replaceAll(" ", "-").toLowerCase()}`;
@@ -53,11 +56,18 @@ export function SummaryCard({
         )}
       </div>
       {children}
-      <TextLink asChild className="mt-auto -mb-1 self-start">
-        <Link to={link.to} search={link.search}>
-          {link.label}
-        </Link>
-      </TextLink>
+      {link === undefined ? null : (
+        <TextLink asChild className="mt-auto -mb-1 self-start">
+          <Link to={link.to} search={link.search}>
+            {link.label}
+          </Link>
+        </TextLink>
+      )}
+      {action === undefined ? null : (
+        <TextLink className="mt-auto -mb-1 self-start" onClick={action.onClick}>
+          {action.label}
+        </TextLink>
+      )}
     </section>
   );
 }

@@ -17,17 +17,17 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-const payrollNote = "Viene de Nómina, no de las categorías";
+const payrollNote = "Pagados en estas fechas";
 
 const Payroll = () => (
   <span className="flex flex-col">
-    <span className="tipo-compacto-500">Nómina</span>
+    <span className="tipo-compacto-500">Sueldos</span>
     <span className="tipo-secundario">{payrollNote}</span>
   </span>
 );
 
 /**
- * AW16's breakdown by Expense Category. «Nómina» is its own row, and only
+ * AW16's breakdown by Expense Category. «Sueldos» is its own row, and only
  * in «Todas las sucursales» (follow-up 51, BKO-001 Q3): a Salary Payment is
  * studio-wide, so no single Branch carries it.
  */
@@ -43,7 +43,7 @@ export function CategoryTable({
       ? [
           {
             key: "nomina",
-            name: "Nómina",
+            name: "Sueldos",
             cell: <Payroll />,
             note: payrollNote,
             centavos: expenses.salaryPaymentsCentavos,

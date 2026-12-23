@@ -1,10 +1,5 @@
-import type {
-  ExpenseReportDto,
-  IncomeReportDto,
-  MonthResultDto,
-} from "@pilates/api-contracts";
+import type { ExpenseReportDto, IncomeReportDto } from "@pilates/api-contracts";
 import { StatTile, StatTiles } from "../components/ui/stat-tile";
-import { monthName } from "../lib/bolivia-time";
 import { formatBolivianos, formatSignedBolivianos } from "../lib/money";
 
 const Line = ({ children }: { children: string }) => <p>{children}</p>;
@@ -13,34 +8,24 @@ const Detail = ({ children }: { children: string }) => (
   <p className="tabular">{children}</p>
 );
 
-/** The break-even of the month the range ends in (Finanzas' own figure). */
-function breakEvenLine(finance: MonthResultDto): string {
-  if (finance.lines.length === 0) {
-    return "Punto de equilibrio: carga el presupuesto en Finanzas";
-  }
-  return `Punto de equilibrio de ${monthName(finance.month.slice(0, 7))}: ${formatBolivianos(finance.breakEvenCentavos)}`;
-}
-
 /**
  * FIX-091 (W5 B): AW16's three figures, Entró, Salió and Quedó. The lines
  * under them say what each figure counts for the chosen scope (CONTEXT-MAP:
  * only cash income and a Branch's Expenses count for a Branch); Entró adds
- * how it compares with the month before, Quedó the month's break-even, which
- * is the whole studio's, so a Branch has none.
+ * how it compares with the month before. All three go by the date the money
+ * moved; the break-even is another account, in Finanzas.
  */
 export function ReportTiles({
   income,
   expenses,
   branchName,
   change,
-  finance,
 }: {
   income: IncomeReportDto;
   expenses: ExpenseReportDto;
   branchName: string | undefined;
   /** «+12 % que octubre», only when the range is one month. */
   change: string | null;
-  finance: MonthResultDto | undefined;
 }) {
   return (
     <StatTiles className="grid-cols-1 gap-2.5">
@@ -77,7 +62,7 @@ export function ReportTiles({
         figure={formatBolivianos(expenses.totalCentavos)}
         line={
           branchName === undefined
-            ? "Nómina más los gastos de cada sucursal"
+            ? "Sueldos y gastos pagados en estas fechas"
             : `Gastos registrados en ${branchName}`
         }
       />
@@ -88,14 +73,8 @@ export function ReportTiles({
         figure={formatSignedBolivianos(
           income.totalCentavos - expenses.totalCentavos,
         )}
-      >
-        <div className="flex flex-col gap-1 tipo-secundario">
-          <Line>Ingresos menos gastos</Line>
-          {branchName === undefined && finance !== undefined ? (
-            <Line>{breakEvenLine(finance)}</Line>
-          ) : null}
-        </div>
-      </StatTile>
+        line="Lo que entró menos lo que salió en estas fechas"
+      />
     </StatTiles>
   );
 }
