@@ -118,7 +118,7 @@ export const settleHealthPause = async (
       clientId: pause.clientId,
       plans: loaded.facts.plans,
       planDates: input.planDates,
-      pauseId: pause.id,
+      correlationId: pause.id,
       actor,
       now,
     });

@@ -303,8 +303,11 @@ describe('granting a health pause', () => {
       'Tu plan está en pausa hasta el 6 oct.',
     ]);
     const told = await world.noticesOf(world.administrator.accountId);
-    expect(told.at(-1)).toMatch(
-      /^\S+ puso en pausa el plan de Lucía hasta el 6 oct\.$/,
+    // Another case tells her at the same moment, so the order is not fixed.
+    expect(told).toContainEqual(
+      expect.stringMatching(
+        /^\S+ puso en pausa el plan de Lucía hasta el 6 oct\.$/,
+      ),
     );
     const everything = JSON.stringify(
       await world.prisma.notification.findMany(),

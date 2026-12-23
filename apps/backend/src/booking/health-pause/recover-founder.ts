@@ -12,12 +12,14 @@ import {
   PaymentState,
 } from '../../generated/prisma/client';
 import type { NotificationRecorder } from '../../notifications/prisma-notification-store';
-import { boliviaDate } from '../../time/bolivia-time';
+import { addCivilDays, boliviaDate } from '../../time/bolivia-time';
 import { decideFounderGap } from '../payments/founder-membership';
 import { readFounderRules } from '../payments/prisma-founder-membership';
 import type { PlanDates } from './apply-health-pause-plans';
+import { saleStartsOn } from './load-health-pause';
 import type { HealthPauseDates } from './plan-health-pause';
 import type { Actor } from './settle-health-pause';
+import { civilDaysBetween } from './stored-health-pause';
 
 type Transaction = Prisma.TransactionClient;
 
@@ -70,6 +72,9 @@ export const findFounderToRecover = async (
       payment: {
         select: {
           ...founderGapPaymentSelect,
+          id: true,
+          purchaseIntentId: true,
+          startsOn: true,
           decidedAt: true,
           purchaseIntent: { select: { createdAt: true } },
         },
@@ -106,19 +111,42 @@ export const findFounderToRecover = async (
   const lateSale = real.find(
     (row) => row.payment?.decidedAt?.getTime() === lostAt.getTime(),
   );
-  const next =
-    lateSale === undefined
-      ? null
-      : {
-          startsOn: plansOf([lateSale])[0]?.startsOn ?? boliviaDate(lostAt),
-          soldOn: boliviaDate(
-            lateSale.payment!.purchaseIntent?.createdAt ??
-              lateSale.payment!.createdAt,
-          ),
-        };
+  // A late review moves the plan to the day it was confirmed: that is the
+  // studio's delay, never her gap.
+  const reviewDelay = new Map<string, number>();
+  for (const { id, payment } of real) {
+    if (payment === null || payment.decidedAt === null) continue;
+    const soldFor = await saleStartsOn(transaction, payment);
+    const late = civilDaysBetween(soldFor, boliviaDate(payment.decidedAt));
+    reviewDelay.set(id, Math.max(0, late));
+  }
+  const asNext = (row: (typeof real)[number]) => ({
+    startsOn: addCivilDays(
+      plansOf([row])[0]?.startsOn ?? boliviaDate(lostAt),
+      -(reviewDelay.get(row.id) ?? 0),
+    ),
+    soldOn: boliviaDate(
+      row.payment!.purchaseIntent?.createdAt ?? row.payment!.createdAt,
+    ),
+  });
+  const next = lateSale === undefined ? null : asNext(lateSale);
   const closesTheGap = keeps(boliviaDate(lostAt), plansOf(had), next);
+  // What she bought afterwards must not have left a gap of its own.
+  const soldAt = (row: (typeof real)[number]) =>
+    row.payment?.decidedAt ?? lostAt;
+  const noLaterGap = real
+    .filter((row) => soldAt(row) > lostAt)
+    .every((row) =>
+      keeps(
+        boliviaDate(now),
+        plansOf(real.filter((other) => soldAt(other) < soldAt(row))),
+        asNext(row),
+      ),
+    );
   const coveredSince = keeps(boliviaDate(now), plansOf(real), null);
-  return closesTheGap && coveredSince ? { id: lost.id, lostAt } : null;
+  return closesTheGap && noLaterGap && coveredSince
+    ? { id: lost.id, lostAt }
+    : null;
 };
 
 export const recoverFounderPlace = async (
@@ -126,7 +154,8 @@ export const recoverFounderPlace = async (
   recordNotification: NotificationRecorder,
   input: FounderPlans & {
     clientId: string;
-    pauseId: string;
+    /** The pause, or the voided sale, that gives it back. */
+    correlationId: string;
     actor: Actor;
     now: Date;
   },
@@ -152,7 +181,7 @@ export const recoverFounderPlace = async (
       impersonationId: actor.audit.impersonationId,
       targetType: 'founder_membership',
       targetId: lost.id,
-      correlationId: input.pauseId,
+      correlationId: input.correlationId,
       occurredAt: now,
       metadata: { lostAt: lost.lostAt.toISOString() },
     },
@@ -166,7 +195,7 @@ export const recoverFounderPlace = async (
       accountId: account.id,
       category: 'subscription_payment',
       type: 'founder_membership_recovered',
-      businessEventKey: `founder-membership-recovered:${lost.id}:${input.pauseId}`,
+      businessEventKey: `founder-membership-recovered:${lost.id}:${input.correlationId}`,
       title: 'Membresía fundadora',
       message: 'Tu membresía fundadora sigue activa.',
       destination: { type: 'subscription', id: null },
