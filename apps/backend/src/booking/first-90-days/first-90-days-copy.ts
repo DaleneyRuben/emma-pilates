@@ -26,6 +26,10 @@ export const lifecycleCopy: Record<
   },
 };
 
+// Idea 16 (owner, 2026-12-23): day_30's message once her Branch has a link
+// for reviews.
+export const googleReviewCopy = 'Si quieres, cuenta en Google cómo te fue.';
+
 export const contactAlertCopy: Record<ContactAlertReason, string> = {
   no_booking_7_days: '7 días sin reservar',
   fewer_than_2_classes_by_day_15: 'Menos de 2 clases a los 15 días',

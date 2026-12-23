@@ -1,6 +1,7 @@
 import { sweepEach } from '../../jobs/sweep-each';
 import type { NewNotification } from '../../notifications/prisma-notification-store';
 import { lifecycleCopy } from './first-90-days-copy';
+import { googleReviewNotification } from './google-review';
 import {
   dueMilestones,
   type LifecycleMilestone,
@@ -25,6 +26,8 @@ type SendLifecycleMessagesDependencies = {
   // The 09:00 morning the pushes go out, which stamps them.
   occurredAt: Date;
   findFirstRealPlans(): Promise<FirstRealPlan[]>;
+  /** The Branch she may review on Google, if it has a link. */
+  findReviewBranch(clientId: string): Promise<string | null>;
   record(send: LifecycleSend): Promise<boolean>;
 };
 
@@ -42,6 +45,24 @@ export const lifecycleNotification = (
   destination: null,
   occurredAt,
 });
+
+const noticeFor = async (
+  plan: FirstRealPlan,
+  milestone: LifecycleMilestone,
+  dependencies: Pick<
+    SendLifecycleMessagesDependencies,
+    'findReviewBranch' | 'occurredAt'
+  >,
+): Promise<NewNotification> => {
+  const { occurredAt } = dependencies;
+  const branchId =
+    milestone === 'day_30'
+      ? await dependencies.findReviewBranch(plan.clientId)
+      : null;
+  return branchId === null
+    ? lifecycleNotification(plan, milestone, occurredAt)
+    : googleReviewNotification(plan, branchId, occurredAt);
+};
 
 export const sendLifecycleMessages = async (
   dependencies: SendLifecycleMessagesDependencies,
@@ -63,7 +84,7 @@ export const sendLifecycleMessages = async (
           accountId: plan.accountId,
           milestone,
           notification: latest
-            ? lifecycleNotification(plan, milestone, dependencies.occurredAt)
+            ? await noticeFor(plan, milestone, dependencies)
             : null,
         });
         if (recorded && latest) sent += 1;

@@ -33,6 +33,44 @@ describe('branchContactInput', () => {
   });
 
   it.each([
+    'https://g.page/r/CdEfGh123/review',
+    'https://search.google.com/local/writereview?placeid=ChIJ123',
+    'https://www.google.com/maps/place/Emma',
+    'https://maps.app.goo.gl/mnNDYQfm1F5TAUGy7',
+    'https://share.google/abc123',
+  ])('accepts the review link %s', (reviewUrl) => {
+    expect(parse({ reviewUrl: ` ${reviewUrl} ` })).toEqual({
+      success: true,
+      data: { reviewUrl },
+    });
+  });
+
+  it('treats a blank review link as none', () => {
+    expect(parse({ reviewUrl: ' ' })).toEqual({
+      success: true,
+      data: { reviewUrl: null },
+    });
+  });
+
+  it.each([
+    'http://g.page/r/CdEfGh123/review',
+    'https://www.facebook.com/emma/reviews',
+    'https://google.com.example.com/review',
+    'https://g.page.example.com/r/1/review',
+    'https://g.page@example.com/r/1/review',
+    'https://user:pass@g.page/r/1/review',
+    'https://notgoogle.com/review',
+    'https://sites.google.com/view/anyone',
+    'https://',
+    'HTTPS://g.page/r/CdEfGh123/review',
+    'https:g.page/r/CdEfGh123/review',
+    'g.page/r/CdEfGh123/review',
+    `https://g.page/r/${'x'.repeat(500)}/review`,
+  ])('rejects the review link %s', (reviewUrl) => {
+    expect(parse({ reviewUrl }).success).toBe(false);
+  });
+
+  it.each([
     ['an http Maps link', { mapsUrl: 'http://maps.example.com' }],
     [
       'a number without a country code',
