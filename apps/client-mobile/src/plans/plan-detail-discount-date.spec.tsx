@@ -58,4 +58,43 @@ describe("the price of the chosen start date", () => {
       ),
     );
   });
+
+  // A price refused for a late day says nothing about a day in time.
+  it("does not carry a late day's new price to a day that keeps the discount", async () => {
+    const lastDay = addCivilDays(boliviaCivilDate(new Date()), 2);
+    let list = 59_000;
+    const dated = () => ({
+      ...plan,
+      priceCentavos: list === 59_000 ? 50_200 : 51_000,
+      listPriceCentavos: list,
+      discountStartsBy: lastDay,
+    });
+    const screen = await openPlanDetail(
+      routeFetcher({
+        ...baseRoutes(0),
+        "/api/v1/plans": () => jsonResponse([dated()]),
+        "/api/v1/plans/plan-8": () => jsonResponse(dated()),
+        "POST /api/v1/purchase-intents": () => {
+          list = 60_000;
+          return jsonResponse(
+            {
+              code: "price_changed",
+              amountDueCentavos: 60_000,
+              listPriceCentavos: 60_000,
+              reason: "price_updated",
+            },
+            409,
+          );
+        },
+      }),
+    );
+
+    await fireEvent.press(await screen.findByTestId(`start-date-${addCivilDays(lastDay, 1)}`));
+    await fireEvent.press(screen.getByRole("button", { name: "Pagar Bs 590" }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Volver" }));
+    expect(await screen.findByRole("button", { name: "Pagar Bs 600" })).toBeOnTheScreen();
+
+    await fireEvent.press(screen.getByTestId(`start-date-${lastDay}`));
+    expect(await screen.findByRole("button", { name: "Pagar Bs 510" })).toBeOnTheScreen();
+  });
 });
