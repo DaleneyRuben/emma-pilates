@@ -215,6 +215,50 @@ describe("«Cerrar días» on Horario", () => {
     expect(counted).toHaveLength(before);
   });
 
+  it("keeps the dates once sent, even with the calendar open", async () => {
+    let answer = () => {};
+    const waiting = new Promise<void>((resolve) => {
+      answer = resolve;
+    });
+    closures([]);
+    const { user, panel } = await fill();
+    server.use(
+      http.post(apiUrl(path), async () => {
+        await waiting;
+        return jsonResponse(closure, 201);
+      }),
+    );
+    await user.click(within(panel).getByLabelText("Hasta"));
+    expect(await screen.findByRole("button", { name: "Borrar" })).toBeVisible();
+    await user.keyboard("{Enter}");
+    await waitFor(() =>
+      expect(screen.queryByRole("button", { name: "Borrar" })).toBeNull(),
+    );
+    expect(within(panel).getByLabelText("Hasta")).toHaveValue(
+      displayCivilDate(to),
+    );
+    answer();
+    await screen.findByRole("dialog", { name: closedTitle(from, to) });
+  });
+
+  it("stays as sent until the server says yes or why not", async () => {
+    const { sent } = closures([
+      () => problemResponse(500, "unexpected_error"),
+      () => problemResponse(429, "rate_limited"),
+      () => jsonResponse(closure, 201),
+    ]);
+    const { user, panel, close } = await fill();
+    for (const times of [1, 2]) {
+      await user.click(close);
+      await waitFor(() => expect(sent).toHaveLength(times));
+      await within(panel).findByRole("alert");
+      expect(within(panel).getByLabelText("Hasta")).toBeDisabled();
+    }
+    await user.click(close);
+    await screen.findByRole("dialog", { name: closedTitle(from, to) });
+    expect(sent[2]).toEqual(sent[0]);
+  });
+
   it("fails at once without a connection, never closing later", async () => {
     const { sent } = closures([]);
     const { user, panel, close } = await fill();

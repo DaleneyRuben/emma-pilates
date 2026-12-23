@@ -230,6 +230,9 @@ describe("«Cerrar días»", () => {
     await user.click(screen.getByLabelText("Desde"));
     await date(user, "Desde", to);
     await reason(user, "Bloqueos");
+    await reason(user, "Otro motivo");
+    // Not before there was a chance to write it.
+    expect(screen.queryByText("Escribe el motivo.")).toBeNull();
     await waitFor(() =>
       expect(screen.queryByText("Elige la fecha.")).toBeNull(),
     );
