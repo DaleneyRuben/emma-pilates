@@ -116,4 +116,37 @@ test.describe("Administrator sessions (AW01, AW33, ADR-0084)", () => {
       new RegExp(`^${webOrigin}/dinero/sueldos\\?month=\\d{4}-\\d{2}$`),
     );
   });
+
+  test("says the server could not be reached instead of keeping the logo", async ({
+    page,
+  }) => {
+    await page.route(`**${sessionPath}`, (route) =>
+      route.fulfill({
+        status: 503,
+        contentType: "application/problem+json",
+        body: JSON.stringify({ status: 503, code: "service_unavailable" }),
+      }),
+    );
+    await page.goto("/horario");
+    await expect(page.getByRole("alert")).toContainText(
+      "No pudimos conectar con el servidor",
+    );
+    await expect(page.locator("#arranque")).toHaveCount(0);
+
+    await page.unroute(`**${sessionPath}`);
+    await page.getByRole("button", { name: "Reintentar" }).click();
+    await expect(
+      page.getByRole("button", { name: "Iniciar sesión" }),
+    ).toBeVisible();
+  });
+
+  test("draws the page not found over the logo for an address under a real one", async ({
+    page,
+  }) => {
+    await page.goto("/estudio/no");
+    await expect(
+      page.getByRole("heading", { name: "Página no encontrada" }),
+    ).toBeVisible();
+    await expect(page.locator("#arranque")).toHaveCount(0);
+  });
 });

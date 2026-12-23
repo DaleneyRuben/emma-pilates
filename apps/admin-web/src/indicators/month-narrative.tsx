@@ -48,8 +48,9 @@ export function MonthNarrative({ month }: { month: string }) {
       ))}
       {report.actions.length === 0 ? null : (
         <ul aria-label="Acciones" className="flex flex-col gap-3">
-          {report.actions.map((action) => (
-            <li key={action.because} className="flex flex-col gap-0.5">
+          {/* Two weekdays can bring the very same action. */}
+          {report.actions.map((action, index) => (
+            <li key={index} className="flex flex-col gap-0.5">
               <p className="tipo-titulo-fila text-texto">{action.text}</p>
               <p className="tipo-secundario text-texto">
                 Porque: {action.because}

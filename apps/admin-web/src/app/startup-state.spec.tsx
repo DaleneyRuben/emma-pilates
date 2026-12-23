@@ -102,4 +102,22 @@ describe("the first-load state while the app starts", () => {
     );
     await waitFor(() => expect(startupState()).not.toBeInTheDocument());
   });
+
+  // An address under a real one is matched up to it, and those matches never
+  // load: the page not found is what is on screen.
+  it.each(["/no-existe", "/estudio/no", "/estudio/insumos/no"])(
+    "leaves once the page not found is drawn for %s",
+    async (path) => {
+      server.use(...signedInHandlers(), ...emptyPageHandlers());
+      renderAdmin(path);
+
+      expect(
+        await screen.findByRole("heading", {
+          level: 1,
+          name: "Página no encontrada",
+        }),
+      ).toBeInTheDocument();
+      await waitFor(() => expect(startupState()).not.toBeInTheDocument());
+    },
+  );
 });

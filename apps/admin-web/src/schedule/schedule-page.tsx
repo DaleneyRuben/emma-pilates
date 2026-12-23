@@ -258,7 +258,7 @@ export function SchedulePage({
         // who alone creates Branches, goes straight to Sucursales.
         emptyAction={
           role === "administrator" ? (
-            <TextLink asChild>
+            <TextLink asChild className="justify-center">
               <Link to="/ajustes/sucursales">Ir a Sucursales</Link>
             </TextLink>
           ) : undefined

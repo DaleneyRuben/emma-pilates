@@ -8,7 +8,13 @@ import {
   piece,
   reformer5,
 } from "../../test/equipment-fixtures";
-import { apiUrl, jsonResponse, server, useMockServer } from "../../test/msw";
+import {
+  apiUrl,
+  jsonResponse,
+  problemResponse,
+  server,
+  useMockServer,
+} from "../../test/msw";
 import { renderAdmin } from "../../test/render-admin";
 import {
   coordinatorHandlers,
@@ -225,6 +231,50 @@ describe("AW37 Equipos on a desktop browser", () => {
     );
     expect(await screen.findByText("Dimos de baja Reformer 5.")).toBeVisible();
     expect(bodies).toEqual([null, null]);
+  });
+
+  // The page can be far above the row she acted on.
+  it("keeps the question open with the reason when a unit or a fault is refused", async () => {
+    server.use(
+      ...equipmentHandlers(),
+      http.post(apiUrl(`${equipmentPath}/:equipmentId/archive`), () =>
+        problemResponse(409, "equipment_archived"),
+      ),
+      http.post(apiUrl(`${equipmentIssuesPath}/:issueId/resolve`), () =>
+        problemResponse(500, "unexpected_error"),
+      ),
+    );
+    const { user } = renderAdmin("/estudio/equipos");
+    const reformers = await typeDetail(user, "Reformer");
+    await user.click(
+      within(unitOf(reformers, "Reformer 5")).getByRole("button", {
+        name: "Dar de baja",
+      }),
+    );
+    const retiring = await screen.findByRole("alertdialog");
+    await user.click(
+      within(retiring).getByRole("button", { name: "Dar de baja" }),
+    );
+    expect(
+      await within(retiring).findByText(/Este equipo ya se dio de baja/),
+    ).toBeVisible();
+    await user.click(within(retiring).getByRole("button", { name: "Cerrar" }));
+
+    const faults = await sectionOf(/^Fallas/);
+    await user.click(
+      within(faults).getAllByRole("button", {
+        name: "Marcar resuelta",
+      })[0] as HTMLElement,
+    );
+    const resolving = await screen.findByRole("alertdialog");
+    await user.click(
+      within(resolving).getByRole("button", { name: "Marcar resuelta" }),
+    );
+    expect(
+      await within(resolving).findByText(/No pudimos guardar/),
+    ).toBeVisible();
+    await user.click(within(resolving).getByRole("button", { name: "Cerrar" }));
+    expect(screen.queryByText(/No pudimos guardar/)).not.toBeInTheDocument();
   });
 
   it("shows the resolved faults with who resolved or wrote them off", async () => {
