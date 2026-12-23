@@ -243,13 +243,17 @@ describe("E-K01 Para contactar", () => {
     expect(undone).toHaveBeenCalledTimes(1);
   });
 
-  it("opens an empty WhatsApp for a plan that ended", async () => {
+  it("offers to renew a plan that ended", async () => {
     const { screen } = await openContactList();
     await fireEvent.press(screen.getByTestId("contact-row-client-paola"));
     const sheet = within(await screen.findByTestId("contact-sheet"));
-    expect(sheet.queryByText("El mensaje ya va escrito")).toBeNull();
+    const message =
+      "Hola, Paola. Soy Carolina, de Emma Pilates Studio. Tu plan venció el mié 18 nov. ¿Te ayudo a renovarlo?";
+    expect(await sheet.findByText(message)).toBeOnTheScreen();
     await fireEvent.press(sheet.getByRole("button", { name: "WhatsApp" }));
-    expect(Linking.openURL).toHaveBeenLastCalledWith("https://wa.me/59170033003");
+    expect(Linking.openURL).toHaveBeenLastCalledWith(
+      `https://wa.me/59170033003?text=${encodeURIComponent(message)}`,
+    );
   });
 
   it("shows no banner when she never left the app", async () => {

@@ -116,9 +116,7 @@ const signed = (
 
 /**
  * TX12: what WhatsApp opens with for somebody on the follow-up, by her most
- * urgent reason. Null once her plan ended: her text waits for the owner's
- * decision on promotions. Never her health, an amount, or that she stopped
- * coming.
+ * urgent reason. Null when she never had a plan to speak of. Never her health, an amount, or that she stopped coming.
  */
 export const contactAlertMessage = (
   item: ContactAlertItemDto,
@@ -130,7 +128,19 @@ export const contactAlertMessage = (
     .toISOString()
     .slice(0, 10);
   const ended = typeof item.planEndsOn === "string" && item.planEndsOn < today;
-  if (ended || has(item, "plan_expired_not_renewed")) return null;
+  if (ended || has(item, "plan_expired_not_renewed")) {
+    const date = planDate(item);
+    return signed(
+      item.name,
+      sender,
+      `Tu plan venció${date === "" ? "" : ` el ${date}`}. ¿Te ayudo a renovarlo?`,
+    );
+  }
+  if (item.classesLeft === 0) {
+    return typeof item.planEndsOn === "string"
+      ? signed(item.name, sender, noClassesLine)
+      : null;
+  }
   if (has(item, "plan_ends_within_5_days")) {
     return item.planEndsOn === null || item.planEndsOn === undefined
       ? null
@@ -138,11 +148,7 @@ export const contactAlertMessage = (
   }
   const reason = mainReason(item);
   if (reason === undefined) return null;
-  return signed(
-    item.name,
-    sender,
-    item.classesLeft === 0 ? noClassesLine : offers[reason],
-  );
+  return signed(item.name, sender, offers[reason]);
 };
 
 /** The same for «Por vencer», where every plan is still running. */

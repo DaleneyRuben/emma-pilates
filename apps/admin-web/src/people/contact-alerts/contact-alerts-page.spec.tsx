@@ -156,7 +156,7 @@ describe("AW39 Para contactar", () => {
     expectClientInitials(without, "Daniela Rojas", "DR");
   });
 
-  it("says the real reason, the most urgent first, and leaves WhatsApp empty once a plan ended", async () => {
+  it("says the real reason, the most urgent first", async () => {
     server.use(
       http.get(apiUrl(path), () =>
         jsonResponse(list([paola, valeria, gabriela])),
@@ -170,7 +170,11 @@ describe("AW39 Para contactar", () => {
     expect(within(row).getByText("Venció el mié 18 nov")).toBeVisible();
     expect(within(row).getByRole("link", { name: "WhatsApp" })).toHaveAttribute(
       "href",
-      "https://wa.me/59170088990",
+      expect.stringContaining(
+        encodeURIComponent(
+          "Tu plan venció el mié 18 nov. ¿Te ayudo a renovarlo?",
+        ),
+      ),
     );
     expect(screen.getByText("Vence el mar 1 dic")).toBeVisible();
     expect(

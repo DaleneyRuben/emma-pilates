@@ -54,12 +54,27 @@ describe("the message to somebody in «Seguimiento»", () => {
     expect(message({ classesLeft: 0 })).toBe(
       `${hello} Ya no te quedan clases en tu plan. ¿Te ayudo a renovarlo?`,
     );
+    expect(
+      message({
+        classesLeft: 0,
+        planEndsOn: "2026-12-01",
+        planReasons: ["plan_ends_within_5_days"],
+      }),
+    ).toContain("Ya no te quedan clases");
     expect(message({ classesLeft: undefined })).toContain("un horario");
   });
 
-  it("stays empty once her plan ended", () => {
-    expect(message({ planReasons: ["plan_expired_not_renewed"] })).toBeNull();
-    expect(message({ planEndsOn: "2026-11-26", classesLeft: 0 })).toBeNull();
+  it("does not speak of a plan to who never had one", () => {
+    expect(message({ classesLeft: 0, planEndsOn: null })).toBeNull();
+  });
+
+  it("offers to renew once her plan ended, whatever the reason", () => {
+    const text = `${hello} Tu plan venció el mié 18 nov. ¿Te ayudo a renovarlo?`;
+    const planEndsOn = "2026-11-18";
+    expect(
+      message({ planEndsOn, planReasons: ["plan_expired_not_renewed"] }),
+    ).toBe(text);
+    expect(message({ planEndsOn, classesLeft: 0 })).toBe(text);
   });
 
   it("reads well without a name or a sender", () => {
