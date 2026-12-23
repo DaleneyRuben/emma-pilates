@@ -190,11 +190,12 @@ export function CloseDaysForm({
     );
   }, [startsOn, endsOn, onDatesChange]);
   // An error can depend on another field: check again when that one changes.
-  const { trigger, formState } = form;
+  const { trigger, clearErrors, formState } = form;
   const { isSubmitted } = formState;
   useEffect(() => {
-    if (isSubmitted) void trigger();
-  }, [from, to, reason, isSubmitted, trigger]);
+    if (isSubmitted) void trigger(["from", "to"]);
+  }, [from, to, isSubmitted, trigger]);
+  useEffect(() => clearErrors("customReason"), [reason, clearErrors]);
 
   const effect =
     days !== null && preview.status === "ready" ? preview.effect : null;
@@ -241,6 +242,7 @@ export function CloseDaysForm({
                       <CivilDateInput
                         {...field}
                         {...limits}
+                        disabled={locked}
                         onChange={(next) => {
                           field.onChange(next);
                           // One day is the shortest closure.
@@ -264,6 +266,7 @@ export function CloseDaysForm({
                       <CivilDateInput
                         {...field}
                         {...limits}
+                        disabled={locked}
                         rangeStart={from}
                         align="end"
                       />

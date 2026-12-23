@@ -1,4 +1,5 @@
 import type {
+  CloseStudioDto,
   StudioClosureDatesDto,
   StudioClosureDto,
 } from "@pilates/api-contracts";
@@ -76,8 +77,17 @@ export function CloseDaysPanel({
   const [dates, setDates] = useState<StudioClosureDatesDto | null>(null);
   const close = useCloseStudio(branch.id);
   const closure = close.data;
-  const unsure = close.isError && mayHaveClosed(close.error);
-  const locked = close.isPending || unsure;
+  // Sent, and in doubt: only this very closure can be sent again.
+  const [inDoubt, setInDoubt] = useState<CloseStudioDto | null>(null);
+  const locked = close.isPending || inDoubt !== null;
+  const send = (chosen: CloseStudioDto) => {
+    if (close.isPending) return;
+    const closing = inDoubt ?? chosen;
+    close.mutate(closing, {
+      onError: (error) =>
+        setInDoubt(mayHaveClosed(error, inDoubt !== null) ? closing : null),
+    });
+  };
   const counted = useQuery(
     closurePreviewQueryOptions(
       branch.id,
@@ -125,9 +135,7 @@ export function CloseDaysPanel({
           onEdit={reset}
           failure={close.isError ? closureProblem(close.error) : null}
           onDatesChange={changeDates}
-          onSubmit={(input) => {
-            if (!close.isPending) close.mutate(input);
-          }}
+          onSubmit={send}
         />
       ) : (
         <Closed closure={closure} onDone={onClose} />

@@ -38,6 +38,7 @@ export const closurePreviewQueryOptions = (
             ).data as StudioClosurePreviewDto,
     // While closing, and after, the count that was shown stays.
     enabled: counting,
+    refetchOnReconnect: false,
     staleTime: 0,
     gcTime: 0,
   });
@@ -66,10 +67,6 @@ export function useCloseStudio(branchId: string) {
   });
 }
 
-/** No answer, or a broken one: the days may be closed already. */
-export const mayHaveClosed = (error: unknown): boolean =>
-  !isApiError(error) || error.status === 0 || error.status >= 500;
-
 const problems: Record<string, string> = {
   studio_closure_invalid: "Revisa las fechas.",
   studio_closure_reason_required: "Escribe el motivo, hasta 40 letras.",
@@ -83,3 +80,13 @@ const problems: Record<string, string> = {
 export const closureProblem = (error: unknown): string =>
   (isApiError(error) ? problems[error.code] : undefined) ??
   "No pudimos cerrar los días. Inténtalo de nuevo.";
+
+/**
+ * No answer, or a broken one: the days may be closed already. Once in doubt,
+ * only the closure's own refusals settle it.
+ */
+export const mayHaveClosed = (error: unknown, inDoubt: boolean): boolean => {
+  if (!isApiError(error)) return true;
+  if (error.code in problems) return false;
+  return inDoubt || error.status === 0 || error.status >= 500;
+};
