@@ -189,6 +189,7 @@ function ClassRoster({ panel = false, sessionId }: { panel?: boolean; sessionId:
           classTypeName: session.classType.name,
           full,
           nextPosition: list.waitlist.length + 1,
+          startsAt: session.startsAt,
           when: day.inSentence === "hoy" ? `hoy ${time}` : `${day.inSentence}, ${time}`,
         }}
         onAdd={add}

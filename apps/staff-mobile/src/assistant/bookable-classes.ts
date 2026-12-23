@@ -1,4 +1,5 @@
 import type { ClientOverviewDto } from "@pilates/api-contracts";
+import { boliviaCivilDate, planToStart } from "@pilates/mobile-core";
 
 type SubscriptionView = ClientOverviewDto["subscription"];
 
@@ -18,6 +19,20 @@ export function canBookFor(view: SubscriptionView | null | undefined): boolean {
   if (view === null || view === undefined) return false;
   const active = view.status === "active" || view.status === "expiring_soon";
   return active && bookableClasses(view.subscription) > 0;
+}
+
+/** «Por empezar»: paid, and its first day is still ahead (owner, 2026-12-23). */
+export const planToStartLabel = "Por empezar";
+
+/** The day her Plan starts when the class falls before it, so it books nothing there. */
+export function planStartsAfter(
+  view: SubscriptionView | null | undefined,
+  classStartsAt: string,
+): string | null {
+  const plan = planToStart(view);
+  return plan !== null && boliviaCivilDate(new Date(classStartsAt)) < plan.startsOn
+    ? plan.startsOn
+    : null;
 }
 
 /**

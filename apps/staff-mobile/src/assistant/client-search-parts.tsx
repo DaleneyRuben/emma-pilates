@@ -31,6 +31,7 @@ import { Pressable, StyleSheet, TextInput, View } from "react-native";
 import { useStaffFetcher } from "../staff-fetcher";
 import { PersonRow } from "../ui/person-row";
 import { contactLines } from "./assistant-format";
+import { planToStartLabel } from "./bookable-classes";
 import { FootColumnScrollView } from "../ui/foot-column";
 
 const minimumQueryLength = 2;
@@ -284,6 +285,8 @@ export function ClientSearchResults({
                 ) : client.pausedUntil ? (
                   // E-C20c: whichever pause it is.
                   <ExceptionPill style={styles.tag}>En pausa</ExceptionPill>
+                ) : client.planStartsOn ? (
+                  <ExceptionPill style={styles.tag}>{planToStartLabel}</ExceptionPill>
                 ) : undefined
               }
             />
