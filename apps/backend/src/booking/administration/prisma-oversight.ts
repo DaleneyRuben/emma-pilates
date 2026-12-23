@@ -12,7 +12,7 @@ import {
   clientNameAndPhoto,
   clientNameSelect,
 } from '../client/client-photo-of';
-import { lapsedDeskHold } from '../payments/founder-reservation';
+import { lapsedHold } from '../payments/founder-reservation';
 import { containsPattern } from '../search-pattern';
 import {
   listAdminEvaluations,
@@ -196,7 +196,7 @@ export const createPrismaOversight = (
               FounderMembershipStatus.RESERVED,
             ],
           },
-          NOT: lapsedDeskHold(dependencies.now()),
+          NOT: lapsedHold(dependencies.now()),
         },
       }),
       prisma.studioSettingsVersion.findFirst({

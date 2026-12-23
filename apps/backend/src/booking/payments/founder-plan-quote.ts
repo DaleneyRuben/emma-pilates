@@ -1,7 +1,7 @@
 import type { Prisma } from '../../generated/prisma/client';
 import { FounderMembershipStatus } from '../../generated/prisma/client';
 import { founderGapWouldLose } from './founder-gap';
-import { lapsedDeskHold } from './founder-reservation';
+import { lapsedHold } from './founder-reservation';
 import { priceFounderPlans } from './founder-membership';
 import {
   readFounderPrice,
@@ -79,7 +79,7 @@ const quotesFounderPrice = async (
       status: {
         in: [FounderMembershipStatus.ACTIVE, FounderMembershipStatus.RESERVED],
       },
-      NOT: lapsedDeskHold(now),
+      NOT: lapsedHold(now),
     },
   });
   return placesTaken < rules.founderPlaces

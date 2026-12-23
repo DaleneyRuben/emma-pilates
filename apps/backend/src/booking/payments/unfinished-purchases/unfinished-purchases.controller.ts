@@ -151,3 +151,33 @@ export class DeskOpenPurchaseController {
     );
   }
 }
+
+// «Elegir otro plan»: the Client closes the purchase she left open.
+@Controller({ path: 'purchase-intents', version: '1' })
+@ApiBearerAuth()
+export class ClientOpenPurchaseController {
+  constructor(
+    @Inject(unfinishedPurchases)
+    private readonly purchases: UnfinishedPurchases,
+    @Inject(authenticatedPrincipalResolver)
+    private readonly principalResolver: PrincipalResolver,
+  ) {}
+
+  @Post(':purchaseIntentId/close')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ operationId: 'closePurchaseIntent' })
+  @ApiParam({ name: 'purchaseIntentId', format: 'uuid' })
+  @ApiNoContentResponse()
+  @Header('Cache-Control', 'no-store')
+  async close(
+    @Param('purchaseIntentId') purchaseIntentId: string,
+    @Headers('authorization') authorization: string | undefined,
+  ): Promise<void> {
+    const id = requirePurchaseId(purchaseIntentId);
+    const principal = await authenticateBearer(
+      this.principalResolver,
+      authorization,
+    );
+    await runPaymentCommand(() => this.purchases.closeOwn(id, principal));
+  }
+}

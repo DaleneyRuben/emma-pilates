@@ -14,7 +14,7 @@ import {
 } from './founder-membership';
 import { hasEarlierPlanPayment } from './founder-plan-history';
 import { readSaleRules, type SaleRules } from './sale-rules';
-import { lapsedDeskHold } from './founder-reservation';
+import { lapsedHold } from './founder-reservation';
 import { reclaimMissingFounderPlace } from './founder-grant-audit';
 
 type Transaction = Prisma.TransactionClient;
@@ -88,7 +88,7 @@ export const readHeldFounder = (
     where: {
       clientId,
       deletedAt: null,
-      ...(now === undefined ? {} : { NOT: lapsedDeskHold(now) }),
+      ...(now === undefined ? {} : { NOT: lapsedHold(now) }),
     },
     select: { id: true, status: true, number: true, since: true },
   });

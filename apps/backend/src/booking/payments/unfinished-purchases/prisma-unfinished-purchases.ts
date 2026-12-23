@@ -17,6 +17,7 @@ import {
   requireOperations,
 } from '../../administration/administration-errors';
 import { clientPhotoOf } from '../../client/client-photo-of';
+import { BookingAccessDeniedError } from '../../commands/create-booking';
 import { PaymentRuleError } from '../payment-errors';
 import { createSaleTransaction } from '../sale-transactions';
 import { releasePurchaseIntent } from './release-purchase-intent';
@@ -129,7 +130,7 @@ export const createPrismaUnfinishedPurchases = (
         where: {
           clientId: { in: clientIds },
           kind: PaymentKind.PLAN,
-          state: { not: PaymentState.REJECTED },
+          state: { notIn: [PaymentState.REJECTED, PaymentState.VOIDED] },
         },
         _max: { submittedAt: true },
       }),
@@ -146,6 +147,47 @@ export const createPrismaUnfinishedPurchases = (
         newest.get(row.clientId)?.getTime() === row.createdAt.getTime() &&
         (lastPaid === null || lastPaid < row.createdAt)
       );
+    });
+  };
+
+  // Closing one that already ended changes nothing; one whose receipt was
+  // sent is a Payment to review, and is refused. With `clientId`, only hers.
+  const closePurchase = (input: {
+    purchaseIntentId: string;
+    principal: AuthenticatedPrincipal;
+    clientId?: string;
+  }): Promise<void> => {
+    const { purchaseIntentId, principal, clientId } = input;
+    return inSaleTransaction(async (transaction) => {
+      const now = dependencies.now();
+      const intent = await transaction.purchaseIntent.findFirst({
+        where: {
+          id: purchaseIntentId,
+          ...(clientId === undefined ? {} : { clientId }),
+        },
+        select: { state: true, expiresAt: true },
+      });
+      if (intent === null) throw purchaseNotFound();
+      if (intent.state === PurchaseIntentState.SUBMITTED) throw receiptSent();
+      // After the deadline nobody closes it: it ends as the job ends it.
+      const over = intent.expiresAt <= now;
+      const released = await releasePurchaseIntent(transaction, {
+        purchaseIntentId,
+        now,
+        actor: {
+          kind: CreditLedgerActorKind.ACCOUNT,
+          accountId: principal.accountId,
+        },
+        keepFounderPlace: clientId !== undefined && !over,
+      });
+      if (released === null || over) return;
+      await transaction.auditRecord.create({
+        data: {
+          actionCode: 'purchase_intent.closed',
+          ...purchaseAudit(auditActorOf(principal), purchaseIntentId, now),
+          metadata: released,
+        },
+      });
     });
   };
 
@@ -249,39 +291,24 @@ export const createPrismaUnfinishedPurchases = (
       });
     },
 
-    // Closing one that already ended changes nothing; one whose receipt was
-    // sent is a Payment to review, and is refused.
     close: async (
       purchaseIntentId: string,
       principal: AuthenticatedPrincipal,
     ): Promise<void> => {
       requireSalesDesk(principal);
-      const actor = auditActorOf(principal);
-      await inSaleTransaction(async (transaction) => {
-        const now = dependencies.now();
-        const intent = await transaction.purchaseIntent.findUnique({
-          where: { id: purchaseIntentId },
-          select: { state: true },
-        });
-        if (intent === null) throw purchaseNotFound();
-        if (intent.state === PurchaseIntentState.SUBMITTED) throw receiptSent();
-        const released = await releasePurchaseIntent(transaction, {
-          purchaseIntentId,
-          now,
-          actor: {
-            kind: CreditLedgerActorKind.ACCOUNT,
-            accountId: principal.accountId,
-          },
-        });
-        if (released === null) return;
-        await transaction.auditRecord.create({
-          data: {
-            actionCode: 'purchase_intent.closed',
-            ...purchaseAudit(actor, purchaseIntentId, now),
-            metadata: released,
-          },
-        });
-      });
+      await closePurchase({ purchaseIntentId, principal });
+    },
+
+    /** «Elegir otro plan»: her own, and her discounted place waits for her. */
+    closeOwn: async (
+      purchaseIntentId: string,
+      principal: AuthenticatedPrincipal,
+    ): Promise<void> => {
+      if (principal.identity.kind !== 'client') {
+        throw new BookingAccessDeniedError();
+      }
+      const { clientId } = principal.identity;
+      await closePurchase({ purchaseIntentId, principal, clientId });
     },
   };
 };

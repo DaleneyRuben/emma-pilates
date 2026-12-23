@@ -19,6 +19,11 @@ export type Buyer = {
   openPurchaseIntentId: string | null;
   pendingPaymentId: string | null;
   heldFounder: HeldFounder | null;
+  /**
+   * Until when she keeps the place of a purchase she closed to choose another
+   * Plan. Changing Plan does not extend it, so the next purchase ends then.
+   */
+  keptPlaceUntil: Date | null;
   /** A real Plan already paid: too late for a first founder place. */
   earlierPlanPayment: boolean;
 };
@@ -36,13 +41,15 @@ const newcomer: Buyer = {
   openPurchaseIntentId: null,
   pendingPaymentId: null,
   heldFounder: null,
+  keptPlaceUntil: null,
   earlierPlanPayment: false,
 };
 
 // Locks the Client's row before any money moves and reads, in the same round
 // trip, everything that decides whether she may buy. A first purchase learns
-// here that she has no Plan, and asks nothing else about it. The places a QR
-// at the desk held for too long are freed on the way: `released` runs whole
+// here that she has no Plan, and asks nothing else about it. The places held
+// for too long, by a QR at the desk or by a purchase she closed to choose
+// another Plan, are freed on the way: `released` runs whole
 // although nothing reads it but the join, which still sees them as they were.
 export const lockBuyer = async (
   transaction: Transaction,
@@ -55,8 +62,11 @@ export const lockBuyer = async (
       UPDATE booking.founder_memberships
          SET deleted_at = ${input.now}, updated_at = ${input.now}
        WHERE status = 'reserved' AND deleted_at IS NULL
-         AND purchase_intent_id IS NULL AND payment_id IS NULL
-         AND since <= ${lapsed}
+         AND payment_id IS NULL
+         AND ((purchase_intent_id IS NULL AND since <= ${lapsed})
+           OR purchase_intent_id IN (
+             SELECT id FROM booking.purchase_intents
+              WHERE state = 'expired' AND expires_at <= ${input.now}))
       RETURNING id)
     SELECT (SELECT id FROM booking.subscriptions
              WHERE client_id = client.id AND state = 'active'
@@ -84,7 +94,10 @@ export const lockBuyer = async (
                       AND ${earlierPlanPaymentSql('paid')})
              AS "earlierPlanPayment",
            held.id AS "heldId", upper(held.status::text) AS "heldStatus",
-           held.number AS "heldNumber", held.since AS "heldSince"
+           held.number AS "heldNumber", held.since AS "heldSince",
+           (SELECT expires_at FROM booking.purchase_intents
+             WHERE id = held.purchase_intent_id AND state = 'expired')
+             AS "keptPlaceUntil"
       FROM booking.clients client
       LEFT JOIN booking.founder_memberships held
         ON held.client_id = client.id AND held.deleted_at IS NULL

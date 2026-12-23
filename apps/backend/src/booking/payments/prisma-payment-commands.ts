@@ -160,6 +160,14 @@ export type PaymentCommandsDependencies = {
 
 const hourMilliseconds = 60 * 60 * 1_000;
 const purchaseIntentLifetimeMilliseconds = 24 * hourMilliseconds;
+const purchaseDeadline = (
+  now: Date,
+  priced: { holdsFounderPlace: boolean },
+  { keptPlaceUntil }: Buyer,
+): Date =>
+  priced.holdsFounderPlace && keptPlaceUntil !== null
+    ? keptPlaceUntil
+    : new Date(now.getTime() + purchaseIntentLifetimeMilliseconds);
 // Retained at least 48 hours after the Intent's 24-hour lifetime ends.
 const rejectionReasonMaxLength = 300;
 
@@ -690,9 +698,7 @@ export function createPrismaPaymentCommands(
                 startsOn: allocated.startsOn,
                 createdByAccountId: principal.accountId,
                 createdAt: now,
-                expiresAt: new Date(
-                  now.getTime() + purchaseIntentLifetimeMilliseconds,
-                ),
+                expiresAt: purchaseDeadline(now, priced, buyer),
               },
               select: { id: true },
             });

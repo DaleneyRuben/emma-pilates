@@ -1,5 +1,8 @@
 import type { Prisma } from '../../generated/prisma/client';
-import { FounderMembershipStatus } from '../../generated/prisma/client';
+import {
+  FounderMembershipStatus,
+  PurchaseIntentState,
+} from '../../generated/prisma/client';
 
 type Transaction = Prisma.TransactionClient;
 
@@ -15,12 +18,27 @@ export const deskHold = {
   paymentId: null,
 } satisfies Prisma.FounderMembershipWhereInput;
 
+// She closed her own purchase to choose another Plan, so its place waits for
+// her until that purchase's deadline (booking ADR-0020). No other reserved
+// place names an expired purchase: every other ending releases it.
+const lapsedKeptPlace = (now: Date): Prisma.FounderMembershipWhereInput => ({
+  status: FounderMembershipStatus.RESERVED,
+  deletedAt: null,
+  paymentId: null,
+  purchaseIntent: {
+    is: { state: PurchaseIntentState.EXPIRED, expiresAt: { lte: now } },
+  },
+});
+
 /** Its time is over: it is nobody's place, though no sale has cleared it. */
-export const lapsedDeskHold = (
-  now: Date,
-): Prisma.FounderMembershipWhereInput => ({
-  ...deskHold,
-  since: { lte: new Date(now.getTime() - deskHoldMilliseconds) },
+export const lapsedHold = (now: Date): Prisma.FounderMembershipWhereInput => ({
+  OR: [
+    {
+      ...deskHold,
+      since: { lte: new Date(now.getTime() - deskHoldMilliseconds) },
+    },
+    lapsedKeptPlace(now),
+  ],
 });
 
 // A reservation belongs to the sale that priced it. Releasing by client

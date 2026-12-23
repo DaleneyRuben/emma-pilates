@@ -26,6 +26,8 @@ export const releasePurchaseIntent = async (
     purchaseIntentId: string;
     now: Date;
     actor: { kind: CreditLedgerActorKind; accountId: string | null };
+    /** She closes it to choose another Plan (booking ADR-0020). */
+    keepFounderPlace?: boolean;
   },
 ): Promise<ReleasedPurchaseIntent | null> => {
   const { purchaseIntentId, now, actor } = input;
@@ -48,10 +50,13 @@ export const releasePurchaseIntent = async (
     actor,
     correlationId: purchaseIntentId,
   });
-  const places = await releaseFounderReservationOf(transaction, {
-    purchaseIntentId,
-    now,
-  });
+  const places =
+    input.keepFounderPlace === true
+      ? { count: 0 }
+      : await releaseFounderReservationOf(transaction, {
+          purchaseIntentId,
+          now,
+        });
   await scheduleReceiptDeletion(
     transaction,
     intent.receiptImageAssetId,
