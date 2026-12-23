@@ -144,10 +144,10 @@ export function EquipmentIssuesCard({
     try {
       await change.mutateAsync({ kind: asking.kind, issueId: asking.issue.id });
       onNotice(copy.notice);
+      setAsking(null);
     } catch (error) {
       setFailure(backOfficeProblem(error).message);
     }
-    setAsking(null);
   };
 
   return (
@@ -176,7 +176,6 @@ export function EquipmentIssuesCard({
           />
         </div>
       </div>
-      {failure === null ? null : <InlineError>{failure}</InlineError>}
       {issues.isPending ? (
         <LoadingNotice rows={2}>Cargando fallas…</LoadingNotice>
       ) : issues.isError ? (
@@ -217,7 +216,9 @@ export function EquipmentIssuesCard({
       <ConfirmDialog
         open={asking !== null}
         onOpenChange={(open) => {
-          if (!open) setAsking(null);
+          if (open) return;
+          setAsking(null);
+          setFailure(null);
         }}
         title={copy?.title ?? ""}
         confirmLabel={copy?.label ?? ""}
@@ -226,6 +227,7 @@ export function EquipmentIssuesCard({
         onConfirm={() => void confirm()}
       >
         <p>{copy?.body ?? ""}</p>
+        {failure === null ? null : <InlineError>{failure}</InlineError>}
       </ConfirmDialog>
     </section>
   );

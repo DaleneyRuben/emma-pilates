@@ -77,11 +77,11 @@ function BranchEquipment({ branch }: { branch: Branch }) {
   };
 
   const archive = async (piece: EquipmentDto) => {
+    setFailure(null);
     try {
       await change.mutateAsync({ kind: "archive", equipmentId: piece.id });
       done(`Dimos de baja ${pieceName(piece)}.`);
     } catch (error) {
-      close();
       setFailure(backOfficeProblem(error).message);
     }
   };
@@ -144,7 +144,6 @@ function BranchEquipment({ branch }: { branch: Branch }) {
         }
       />
       {notice === null ? null : <PageNotice>{notice}</PageNotice>}
-      {failure === null ? null : <InlineError>{failure}</InlineError>}
       <PageWithPanel
         panel={sidePanel ? { key: title, title, content } : null}
         width={420}
@@ -190,6 +189,7 @@ function BranchEquipment({ branch }: { branch: Branch }) {
           Deja de aparecer en la lista y de contar para las clases. Sus fallas
           quedan en el historial.
         </p>
+        {failure === null ? null : <InlineError>{failure}</InlineError>}
       </ConfirmDialog>
     </article>
   );
