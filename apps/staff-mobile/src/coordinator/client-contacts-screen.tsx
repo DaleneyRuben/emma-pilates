@@ -41,7 +41,7 @@ function ContactEntry({ contact }: { contact: LoggedClientContactDto }) {
   return (
     <View style={styles.entry} testID={`client-contact-${contact.contactId}`}>
       <View style={styles.disc}>
-        <Glyph color={colors.primary} name="chat" size={18} strokeWidth={1.7} />
+        <Glyph color={colors.primary} name="handset" size={18} strokeWidth={1.7} />
       </View>
       <View style={styles.entryBody}>
         <Text variant="titulo-fila">{contactHistoryTitle(contact)}</Text>
