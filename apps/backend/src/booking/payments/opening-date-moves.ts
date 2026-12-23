@@ -17,8 +17,11 @@ const openingSetSince = (soldAt: Prisma.Sql): Prisma.Sql => Prisma.sql`(
      AND set.opening_date IS DISTINCT FROM before.opening_date
      AND set.opening_date > (set.created_at AT TIME ZONE 'America/La_Paz')::date)`;
 
+// The code in full, as the audit event catalog lists it.
+const moveAudit = { actionCode: 'studio_settings.sale_start_moved' };
+
 /** The audit of each start a new Opening Date moved. */
-export const saleStartMoved = 'studio_settings.sale_start_moved';
+export const saleStartMoved = moveAudit.actionCode;
 
 type Sale = { paymentId: string } | { purchaseIntentId: string };
 
