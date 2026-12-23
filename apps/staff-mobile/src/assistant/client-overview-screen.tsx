@@ -25,8 +25,8 @@ import {
   useTransientNotice,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
-import { useMemo, useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { type ScrollView, StyleSheet, View } from "react-native";
 
 import { ClientContactActions, ClientContactsCard } from "../coordinator/client-contact-blocks";
 import { contactWhatsAppHref } from "../coordinator/contact-list-copy";
@@ -70,9 +70,17 @@ type OverviewNavigation = {
 export function ClientOverviewScreen({
   route,
 }: {
-  route: { params: { clientId: string; pauseNotice?: string; reopened?: boolean } };
+  route: {
+    params: {
+      clientId: string;
+      pauseNotice?: string;
+      /** Set each time a pause of hers is saved: the file is shown from its top. */
+      pauseSavedAt?: number;
+      reopened?: boolean;
+    };
+  };
 }) {
-  const { clientId, pauseNotice, reopened = false } = route.params;
+  const { clientId, pauseNotice, pauseSavedAt, reopened = false } = route.params;
   const navigation = useNavigation<OverviewNavigation>();
   const fetcher = useStaffFetcher();
   // Redesign round 2 (decision 1.5): the Coordinator sells too, from rows under
@@ -108,6 +116,12 @@ export function ClientOverviewScreen({
   // E-C20: «Le avisamos a Andrea.», carried back by the step that saved it.
   const forgetPause = () => navigation.setParams({ pauseNotice: undefined });
   const pauseToast = useStickyNotice(pauseNotice, forgetPause);
+
+  // E-C20: «En pausa» stands at the top of the file, which kept its place below.
+  const scroller = useRef<ScrollView>(null);
+  useEffect(() => {
+    if (pauseSavedAt !== undefined) scroller.current?.scrollTo({ animated: false, y: 0 });
+  }, [pauseSavedAt]);
 
   // Beside the search on a tablet there is nowhere to go back to.
   const inPanel = useInClientPanel();
@@ -211,6 +225,7 @@ export function ClientOverviewScreen({
       </ScreenHeader>
       <FootScrollView
         contentContainerStyle={bodyScroll.content}
+        ref={scroller}
         refreshControl={refreshControl}
         style={bodyScroll.scroll}
         testID="client-overview-scroll"

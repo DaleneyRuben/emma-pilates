@@ -12,7 +12,13 @@ import type { ConfirmedBooking } from "./assistant-session-detail-screen";
 // On tablets the Client Overview, her Bookings, and her history live in a
 // detail panel beside Client Search instead of being pushed as screens.
 export type ClientPanel =
-  | { view: "overview"; clientId: string; pauseNotice?: string; reopened?: boolean }
+  | {
+      view: "overview";
+      clientId: string;
+      pauseNotice?: string;
+      pauseSavedAt?: number;
+      reopened?: boolean;
+    }
   | {
       view: "bookings";
       clientId: string;

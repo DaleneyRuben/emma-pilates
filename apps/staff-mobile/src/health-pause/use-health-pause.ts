@@ -28,7 +28,10 @@ export type PauseNavigation = {
     ): void;
   };
   popTo: {
-    (screen: "ClientOverview", params: { clientId: string; pauseNotice?: string }): void;
+    (
+      screen: "ClientOverview",
+      params: { clientId: string; pauseNotice?: string; pauseSavedAt: number },
+    ): void;
     (screen: "Freezes", params: { notice?: string }): void;
   };
 };
@@ -82,7 +85,11 @@ export function useLeavePause({ clientId, clientName }: PausedClient) {
     if (!mounted.current) return;
     const notice = notified ? `Le avisamos a ${firstNameOf(clientName)}.` : undefined;
     if (inPanel || navigation.getState().routes.some(({ name }) => name === "ClientOverview")) {
-      navigation.popTo("ClientOverview", { clientId, pauseNotice: notice });
+      navigation.popTo("ClientOverview", {
+        clientId,
+        pauseNotice: notice,
+        pauseSavedAt: Date.now(),
+      });
     } else {
       navigation.popTo("Freezes", { notice });
     }
