@@ -32,11 +32,11 @@ const routes: Readonly<Record<string, ClientNotificationRoute>> = {
 // Follow-up 331 (C1): these payment notices open where she sends a new
 // receipt, not the status of her latest purchase.
 const byType: Readonly<Record<string, ClientNotificationRoute>> = {
-  // Booking ADR-0022: «Ya puedes reservar tu primera clase» opens the classes.
-  booking_opened: ["Booking", { screen: "Browse" }],
   payment_observed: ["ProfileTab", { screen: "RegularizePayment" }],
   payment_regularization_rejected: ["ProfileTab", { screen: "RegularizePayment" }],
 };
+
+const classes: ClientNotificationRoute = ["Booking", { screen: "Browse" }];
 
 // The one map from a notification's destination to a Client screen, shared by
 // the inbox and push taps (NOT-002).
@@ -52,12 +52,16 @@ export function clientNotificationDestination(
       { screen: "Payment", params: { purchaseIntentId: destinationId ?? undefined } },
     ];
   }
-  const route =
+  // Booking ADR-0022: «Ya puedes reservar tu primera clase» opens the classes.
+  // Who cannot book yet gets the same type with her Plan as its destination.
+  const announcesBooking = type === "booking_opened" && destinationType === "booking";
+  const listed =
     type !== undefined && Object.hasOwn(byType, type)
       ? byType[type]
       : destinationType !== null && Object.hasOwn(routes, destinationType)
         ? routes[destinationType]
         : null;
+  const route = announcesBooking ? classes : listed;
   if (route === null) return null;
   // Walkthrough n.º 55: React Navigation applies a params object only once,
   // so each notification gets its own copy.
