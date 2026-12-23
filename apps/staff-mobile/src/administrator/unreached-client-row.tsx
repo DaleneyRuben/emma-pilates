@@ -21,7 +21,7 @@ export function UnreachedClientRow({
 }) {
   const fetcher = useStaffFetcher();
   const { name, phone, photo } = client;
-  const chat = contactWhatsAppHref(phone);
+  const chat = contactWhatsAppHref(phone, cancelledClassMessage(client, startsAt));
   return (
     <PersonRow
       // The board writes the number alone, without the lists' flag.
@@ -34,10 +34,7 @@ export function UnreachedClientRow({
           <Pressable
             accessibilityLabel={`WhatsApp a ${name}`}
             accessibilityRole="button"
-            onPress={() => {
-              const text = encodeURIComponent(cancelledClassMessage(client, startsAt));
-              void Linking.openURL(`${chat}?text=${text}`);
-            }}
+            onPress={() => void Linking.openURL(chat)}
             style={({ pressed }) => [styles.write, pressed && styles.pressed]}
           >
             <Glyph color={colors.text} name="whatsapp" size={18} strokeWidth={1.7} />
