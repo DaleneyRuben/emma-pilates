@@ -1,6 +1,8 @@
 import { Prisma } from '../../generated/prisma/client';
 import { PaymentMethod, SubscriptionState } from '../../generated/prisma/enums';
 import { addCivilDays } from '../../time/bolivia-time';
+import { readClosedDays } from '../studio-closures/read-closed-days';
+import { moveSoldPlansWithClosures } from './opening-date-moves-with-closures';
 
 /**
  * Booking ADR-0018: a sale nobody confirmed yet starts no earlier than an
@@ -133,6 +135,9 @@ const readUnconfirmed = (
                  + coalesce((SELECT sum(days) FROM booking.freeze_moves
                               WHERE payment_id = sale.payment_id
                                  OR purchase_intent_id = sale.intent_id), 0)::int
+                 + coalesce((SELECT sum(days) FROM booking.studio_closure_moves
+                              WHERE payment_id = sale.payment_id
+                                 OR purchase_intent_id = sale.intent_id), 0)::int
                  + coalesce((SELECT sum(days) FROM booking.health_pause_sale_moves
                               WHERE payment_id = sale.payment_id
                                  OR purchase_intent_id = sale.intent_id), 0)::int
@@ -241,7 +246,7 @@ export const readOpeningDays = async (
   }, 0);
 };
 
-type SoldBefore = { openingDate: Date; notStartedAfter: Date };
+export type SoldBefore = { openingDate: Date; notStartedAfter: Date };
 
 // Two Plans of one Client follow each other from that day, and the next Plan
 // follows them by as many days as they would overlap.
@@ -294,6 +299,9 @@ const moveSoldPlans = async (
   transaction: Prisma.TransactionClient,
   input: SoldBefore & { now: Date },
 ): Promise<StartMove[]> => {
+  const closed = await readClosedDays(transaction);
+  if (closed.size > 0)
+    return moveSoldPlansWithClosures(transaction, input, closed);
   const rows = await transaction.$queryRaw<
     Pick<StartMove, 'id' | 'clientId' | 'previousStartsOn' | 'startsOn'>[]
   >`

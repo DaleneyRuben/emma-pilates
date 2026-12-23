@@ -51,20 +51,19 @@ export const createPrismaPlansEnding = (
       },
     });
     const clientIds = rows.map(({ client }) => client.id);
-    const [classesLeft, paused, founders, { founderGapDays }] =
-      await Promise.all([
-        classesLeftOf(prisma, clientIds, today),
-        readPlanPauses(prisma, clientIds, today),
-        prisma.founderMembership.findMany({
-          where: {
-            clientId: { in: clientIds },
-            deletedAt: null,
-            status: FounderMembershipStatus.ACTIVE,
-          },
-          select: { clientId: true },
-        }),
-        readFounderRules(prisma),
-      ]);
+    const [classesLeft, paused, founders, founderRules] = await Promise.all([
+      classesLeftOf(prisma, clientIds, today),
+      readPlanPauses(prisma, clientIds, today),
+      prisma.founderMembership.findMany({
+        where: {
+          clientId: { in: clientIds },
+          deletedAt: null,
+          status: FounderMembershipStatus.ACTIVE,
+        },
+        select: { clientId: true },
+      }),
+      readFounderRules(prisma),
+    ]);
     const withDiscount = new Set(founders.map((founder) => founder.clientId));
     return plansEnding(
       rows.map(({ client, startsOn, endsOn }) => ({
@@ -77,7 +76,7 @@ export const createPrismaPlansEnding = (
         classesLeft: classesLeft.get(client.id) ?? 0,
         hasNextPlan: client.payments.length > 0,
         paused: paused.get(client.id)?.running === true,
-        founderGapDays: withDiscount.has(client.id) ? founderGapDays : null,
+        founderRules: withDiscount.has(client.id) ? founderRules : null,
       })),
       today,
     );

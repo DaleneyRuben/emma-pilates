@@ -3,6 +3,12 @@
 
 import { nextPlanStartWindowDays } from './early-renewal';
 
+import {
+  addOpenDays,
+  noClosedDays,
+  type ClosedDays,
+} from '../studio-closures/closed-days';
+
 const dayMilliseconds = 24 * 60 * 60 * 1_000;
 const singleClassAllowance = 1;
 
@@ -10,6 +16,8 @@ export type FounderRules = {
   founderPlaces: number;
   founderDiscountPercent: number;
   founderGapDays: number;
+  /** Days the studio closed and gave back: they never count in her gap. */
+  closedDays?: ClosedDays;
 };
 
 export type FounderStatus = 'active' | 'lost';
@@ -76,13 +84,17 @@ export const decideFounderPlace = (input: {
 
 // The last day her next Plan may start and keep the place. The days after the
 // real end and before that start are uncovered, and a gap of exactly the
-// allowed days keeps it (FIX-001). The loss, its notice, the prices and Mi
-// plan all read this one date.
+// allowed days keeps it (FIX-001). A day the studio closed is not one of them.
+// The loss, its notice, the prices and Mi plan all read this one date.
 export const founderRenewalDeadline = (
   realEnd: Date,
-  rules: Pick<FounderRules, 'founderGapDays'>,
+  rules: Pick<FounderRules, 'founderGapDays' | 'closedDays'>,
 ): Date =>
-  new Date(realEnd.getTime() + (rules.founderGapDays + 1) * dayMilliseconds);
+  addOpenDays(
+    realEnd,
+    rules.founderGapDays + 1,
+    rules.closedDays ?? noClosedDays,
+  );
 
 // booking ADR-0013: a next Plan sold on or before the real end that starts
 // inside the next Plan window keeps the place, however long the wait.

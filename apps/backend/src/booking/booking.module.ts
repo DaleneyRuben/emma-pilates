@@ -193,6 +193,7 @@ import { first90DaysWiring } from './first-90-days/first-90-days-wiring';
 import { invoiceDataWiring } from './payments/invoice-data/invoice-data-wiring';
 import { invoiceFileWiring } from './payments/invoice-file/invoice-file-wiring';
 import { healthPauseWiring } from './health-pause/health-pause-wiring';
+import { studioClosureWiring } from './studio-closures/studio-closure-wiring';
 import { observationWiring } from './payments/observation/observation-wiring';
 
 @Module({
@@ -256,6 +257,7 @@ import { observationWiring } from './payments/observation/observation-wiring';
     ...invoiceFileWiring.controllers,
     ...observationWiring.controllers,
     ...healthPauseWiring.controllers,
+    ...studioClosureWiring.controllers,
     EvaluationSlotsController,
     ClientEvaluationsController,
     NutritionistEvaluationsController,
@@ -650,6 +652,7 @@ import { observationWiring } from './payments/observation/observation-wiring';
     ...invoiceFileWiring.providers(PRISMA_CLIENT),
     ...observationWiring.providers(PRISMA_CLIENT),
     ...healthPauseWiring.providers(PRISMA_CLIENT),
+    ...studioClosureWiring.providers(PRISMA_CLIENT),
   ],
 })
 export class BookingModule {}

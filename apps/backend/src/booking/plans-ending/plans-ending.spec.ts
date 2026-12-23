@@ -18,7 +18,7 @@ const plan = (
   classesLeft,
   hasNextPlan: false,
   paused: false,
-  founderGapDays: null,
+  founderRules: null,
   ...extra,
 });
 
@@ -69,9 +69,28 @@ describe('plans about to end', () => {
     expect(groups([plan('Lucía', '2026-11-30', 2, extra)])).toEqual([]);
   });
 
+  it('leaves the days the studio closes out of the days to keep the discount', () => {
+    const closedDays = new Set(
+      [day('2026-12-03'), day('2026-12-04')].map(Number),
+    );
+    const [item] = plansEnding(
+      [
+        plan('Gabriela', '2026-12-01', 3, {
+          founderRules: { founderGapDays: 7, closedDays },
+        }),
+      ],
+      today,
+    );
+    expect(item?.discountUntil).toEqual(day('2026-12-11'));
+  });
+
   it('says until when a founder keeps the discount', () => {
     const [item] = plansEnding(
-      [plan('Gabriela', '2026-12-01', 3, { founderGapDays: 7 })],
+      [
+        plan('Gabriela', '2026-12-01', 3, {
+          founderRules: { founderGapDays: 7 },
+        }),
+      ],
       today,
     );
     expect(item?.discountUntil).toEqual(day('2026-12-09'));

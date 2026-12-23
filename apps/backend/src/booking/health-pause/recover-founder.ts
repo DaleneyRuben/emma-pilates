@@ -17,7 +17,7 @@ import { addCivilDays, boliviaDate } from '../../time/bolivia-time';
 import { decideFounderGap } from '../payments/founder-membership';
 import { readFounderRules } from '../payments/prisma-founder-membership';
 import type { PlanDates } from './apply-health-pause-plans';
-import { saleStartForGap } from './load-health-pause';
+import { saleStartForGap } from './sale-starts';
 import { discountRecoveredNotice } from '../payments/founder-notices';
 import type { HealthPauseDates } from './plan-health-pause';
 import type { Actor } from './settle-health-pause';

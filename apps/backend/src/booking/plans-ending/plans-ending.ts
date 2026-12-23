@@ -1,6 +1,9 @@
 import { addCivilDays } from '../../time/bolivia-time';
 import type { ClientPhotoRef } from '../client/client-photo-of';
-import { founderRenewalDeadline } from '../payments/founder-membership';
+import {
+  founderRenewalDeadline,
+  type FounderRules,
+} from '../payments/founder-membership';
 
 export const planEndingGroups = [
   'within_7_days',
@@ -27,8 +30,8 @@ export type RunningPlan = EndingPlan & {
   /** Paid, or its transfer is in review. */
   hasNextPlan: boolean;
   paused: boolean;
-  /** Days without a Plan a founder may have; null for who is not one. */
-  founderGapDays: number | null;
+  /** How long a founder may be without a Plan; null for who is not one. */
+  founderRules: Pick<FounderRules, 'founderGapDays' | 'closedDays'> | null;
 };
 
 export type PlanEnding = EndingPlan & {
@@ -73,11 +76,9 @@ export const plansEnding = (
           classesLeft,
           group,
           discountUntil:
-            plan.founderGapDays === null
+            plan.founderRules === null
               ? null
-              : founderRenewalDeadline(planEndsOn, {
-                  founderGapDays: plan.founderGapDays,
-                }),
+              : founderRenewalDeadline(planEndsOn, plan.founderRules),
         },
       ];
     })

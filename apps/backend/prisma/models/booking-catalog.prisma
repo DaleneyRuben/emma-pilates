@@ -183,6 +183,7 @@ model Subscription {
   guestPasses             GuestPass[]
   guestPassRewards        GuestPass[]           @relation("GuestPassReward")
   healthPauses            HealthPause[]
+  studioClosureMoves StudioClosureMove[]
 
   @@unique([id, clientId])
   @@index([clientId, startsOn])

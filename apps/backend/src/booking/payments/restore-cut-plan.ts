@@ -8,6 +8,12 @@ import type { NotificationRecorder } from '../../notifications/prisma-notificati
 import type { AuditActor } from '../../system-identity/authentication/audit-actor';
 import { addCivilDays } from '../../time/bolivia-time';
 import {
+  addOpenDays,
+  openDaysIn,
+  type ClosedDays,
+} from '../studio-closures/closed-days';
+import { readClosedDays } from '../studio-closures/read-closed-days';
+import {
   findFounderToRecover,
   recoverFounderPlace,
 } from '../health-pause/recover-founder';
@@ -36,8 +42,14 @@ const isCut = (value: unknown): value is Cut =>
   typeof (value as Cut).endsOn === 'string' &&
   typeof (value as Cut).expired === 'boolean';
 
-const daysCut = ({ previousEndsOn, endsOn }: Cut): number =>
-  Math.round((Date.parse(previousEndsOn) - Date.parse(endsOn)) / 86_400_000);
+const daysCut = (cut: Cut, closedThen: ClosedDays): number =>
+  openDaysIn(
+    {
+      startsOn: addCivilDays(new Date(cut.endsOn), 1),
+      endsOn: new Date(cut.previousEndsOn),
+    },
+    closedThen,
+  );
 
 /**
  * A sale over a plan with no classes left, or over a courtesy, ends that one
@@ -68,9 +80,10 @@ export const restorePlansCutBySale = async (
       targetType: 'subscription',
       correlationId: paymentId,
     },
-    select: { targetId: true, metadata: true },
+    select: { targetId: true, metadata: true, occurredAt: true },
   });
-  for (const { targetId, metadata } of cuts) {
+  const closedDays = await readClosedDays(transaction);
+  for (const { targetId, metadata, occurredAt } of cuts) {
     if (targetId === null || !isCut(metadata)) continue;
     const plan = await transaction.subscription.findFirst({
       where: {
@@ -86,7 +99,12 @@ export const restorePlansCutBySale = async (
     const replaced =
       !metadata.expired && plan.state === SubscriptionState.EXPIRED;
     asCut.set(plan.id, { startsOn: plan.startsOn, endsOn: plan.endsOn });
-    const endsOn = addCivilDays(plan.endsOn, daysCut(metadata));
+    // Days the studio closed since are not days the sale cut.
+    const cutDays = daysCut(
+      metadata,
+      await readClosedDays(transaction, occurredAt),
+    );
+    const endsOn = addOpenDays(plan.endsOn, cutDays, closedDays);
     await transaction.subscription.update({
       where: { id: plan.id },
       data: replaced

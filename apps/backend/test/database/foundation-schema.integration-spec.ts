@@ -91,6 +91,8 @@ describe('foundation migration', () => {
       'booking.sessions',
       'booking.staff_branch_assignments',
       'booking.staff_members',
+      'booking.studio_closure_moves',
+      'booking.studio_closures',
       'booking.studio_settings_versions',
       'booking.subscriptions',
       'booking.waitlist_entries',

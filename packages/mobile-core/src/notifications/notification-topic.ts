@@ -26,6 +26,7 @@ const byType: Readonly<Record<string, GlyphName>> = {
   // Booking ADR-0022: «Ya puedes reservar tu primera clase».
   booking_opened: "calendar",
   session_cancelled: "calendarX",
+  studio_closed: "calendar",
   session_rescheduled_by_studio: "calendar",
   session_assigned: "calendar",
   waitlist_promoted: "calendar",

@@ -1,7 +1,10 @@
 import type { PgBoss } from 'pg-boss';
 import type { Prisma, PrismaClient } from '../generated/prisma/client';
 import { currentStoreReviewScope } from '../database/store-review-scope';
-import { schedulePushDispatch } from '../jobs/push-dispatch/schedule-push-dispatch';
+import {
+  schedulePushDispatch,
+  schedulePushDispatches,
+} from '../jobs/push-dispatch/schedule-push-dispatch';
 import { NotificationCategory as PrismaNotificationCategory } from '../generated/prisma/enums';
 import type {
   NotificationCategory,
@@ -64,6 +67,20 @@ const crossesStoreReviewWall = async (
   return account !== null && account.storeReview !== (scope === 'review');
 };
 
+const rowOf = (
+  notification: NewNotification,
+): Prisma.NotificationCreateManyInput => ({
+  accountId: notification.accountId,
+  category: categories[notification.category],
+  type: notification.type,
+  businessEventKey: notification.businessEventKey,
+  title: notification.title,
+  message: notification.message,
+  destinationType: notification.destination?.type ?? null,
+  destinationId: notification.destination?.id ?? null,
+  createdAt: notification.occurredAt,
+});
+
 const insertNotification = async (
   transaction: Prisma.TransactionClient,
   notification: NewNotification,
@@ -72,17 +89,7 @@ const insertNotification = async (
     ? 0
     : transaction.notification
         .createMany({
-          data: {
-            accountId: notification.accountId,
-            category: categories[notification.category],
-            type: notification.type,
-            businessEventKey: notification.businessEventKey,
-            title: notification.title,
-            message: notification.message,
-            destinationType: notification.destination?.type ?? null,
-            destinationId: notification.destination?.id ?? null,
-            createdAt: notification.occurredAt,
-          },
+          data: rowOf(notification),
           skipDuplicates: true,
         })
         .then((result) => result.count);
@@ -109,6 +116,50 @@ export const createNotificationRecorder =
       accountId: notification.accountId,
       businessEventKey: notification.businessEventKey,
     });
+  };
+
+export type NotificationsRecorder = (
+  transaction: Prisma.TransactionClient,
+  notifications: readonly NewNotification[],
+) => Promise<void>;
+
+/**
+ * Many entries at once, each for its own Account, with the same rules as the
+ * recorder above: closing the studio tells every Client, and one query for
+ * each would hold the sales meanwhile.
+ */
+export const createNotificationsRecorder =
+  (boss: Pick<PgBoss, 'insert'> | null): NotificationsRecorder =>
+  async (transaction, notifications) => {
+    if (notifications.length === 0) return;
+    const scope = currentStoreReviewScope();
+    const across = new Set(
+      scope === 'all'
+        ? []
+        : (
+            await transaction.account.findMany({
+              where: {
+                id: { in: notifications.map(({ accountId }) => accountId) },
+                storeReview: scope !== 'review',
+              },
+              select: { id: true },
+            })
+          ).map(({ id }) => id),
+    );
+    const recorded = await transaction.notification.createManyAndReturn({
+      data: notifications
+        .filter(({ accountId }) => !across.has(accountId))
+        .map(rowOf),
+      skipDuplicates: true,
+      select: { accountId: true, businessEventKey: true },
+    });
+    if (boss !== null) {
+      await schedulePushDispatches(
+        boss,
+        transaction,
+        recorded.map((entry) => ({ version: 1, ...entry })),
+      );
+    }
   };
 
 // A «to review» notice stops asking once its subject is decided (walkthrough

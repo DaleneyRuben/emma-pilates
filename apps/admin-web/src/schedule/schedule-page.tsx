@@ -4,7 +4,7 @@ import type {
   UnreachedClientDto,
 } from "@pilates/api-contracts";
 import { useQuery } from "@tanstack/react-query";
-import { Plus } from "../components/ui/icons";
+import { CalendarX, Plus } from "../components/ui/icons";
 import { useMemo, useState } from "react";
 import { sectionNameOf } from "../app/navigation";
 import { isForbidden } from "../components/page/is-forbidden";
@@ -22,6 +22,7 @@ import type { Branch } from "../shell/branch/branch-context";
 import { useBranchSelection } from "../shell/branch/use-branch-selection";
 import { useIsNarrowViewport, useMediaQuery } from "../shell/use-media-query";
 import { BookingAnnouncementBand } from "./booking-announcement-band";
+import { CloseDaysPanel } from "./close-days-panel";
 import { DayList } from "./day-list";
 import {
   EquipmentFlagsContext,
@@ -85,6 +86,8 @@ function BranchSchedule({
     search.aviso === "sin-acceso" ? noAccessNotice(search.seccion) : null,
   );
   const [day, setDay] = useState<string | null>(null);
+  const mayCloseDays = useAdminRole() === "administrator";
+  const [closingDays, setClosingDays] = useState(false);
   const sessions = useQuery(
     weekSessionsQueryOptions(branch.id, monday, { includeCancelled: true }),
   );
@@ -181,10 +184,26 @@ function BranchSchedule({
           }
           actions={
             isForbidden(sessions.error) ? undefined : (
-              <Button className={yieldingClass} onClick={() => create()}>
-                <Plus size={16} aria-hidden="true" />
-                Nueva clase
-              </Button>
+              <>
+                {mayCloseDays ? (
+                  <Button
+                    variant="secondary"
+                    className="border border-primario text-primario"
+                    onClick={() => {
+                      close();
+                      setNotice(null);
+                      setClosingDays(true);
+                    }}
+                  >
+                    <CalendarX size={16} aria-hidden="true" />
+                    Cerrar días
+                  </Button>
+                ) : null}
+                <Button className={yieldingClass} onClick={() => create()}>
+                  <Plus size={16} aria-hidden="true" />
+                  Nueva clase
+                </Button>
+              </>
             )
           }
         />
@@ -252,6 +271,12 @@ function BranchSchedule({
           </>
         )}
         {beside ? null : detail}
+        {closingDays ? (
+          <CloseDaysPanel
+            branch={branch}
+            onClose={() => setClosingDays(false)}
+          />
+        ) : null}
         <CreateSessionPanel
           state={panel}
           branch={branch}

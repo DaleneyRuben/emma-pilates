@@ -86,6 +86,8 @@ const byType: Readonly<Record<string, (notice: Notice) => ClientNotificationActi
   // Follow-up 338b (C19p): «¡Empezó la preventa de Emma Pilates Studio!».
   presale_started: () => ({ ...plans, label: "Ver los planes" }),
   session_cancelled: () => ({ ...book, label: "Reservar otra clase" }),
+  // «Cerrar días» (owner, 2026-12-23).
+  studio_closed: () => myPlan,
   session_rescheduled_by_studio: () => myBookings,
   waitlist_promoted: () => myBookings,
   class_reminder_day: () => myBookings,

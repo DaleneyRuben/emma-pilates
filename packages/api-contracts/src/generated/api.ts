@@ -109,6 +109,7 @@ import type {
   ClientSubscriptionDto,
   ClientVerificationEmailDto,
   CloseAccountRequestDto,
+  CloseStudioDto,
   CompleteAccountActivationDto,
   CompleteEmailChangeDto,
   CompletePasswordRecoveryDto,
@@ -351,6 +352,9 @@ import type {
   StaffSalariesDto,
   StartClientRegistrationDto,
   StartImpersonationDto,
+  StudioClosureDatesDto,
+  StudioClosureDto,
+  StudioClosurePreviewDto,
   StudioRecomputeDto,
   StudioRecomputeInputDto,
   StudioRulesDto,
@@ -36627,6 +36631,259 @@ export const useEndHealthPause = <TError = unknown, TContext = unknown>(
   TContext
 > => {
   return useMutation(getEndHealthPauseMutationOptions(options), queryClient);
+};
+
+export type previewStudioClosureResponse200 = {
+  data: StudioClosurePreviewDto;
+  status: 200;
+};
+
+export type previewStudioClosureResponseSuccess =
+  previewStudioClosureResponse200 & {
+    headers: Headers;
+  };
+export type previewStudioClosureResponse = previewStudioClosureResponseSuccess;
+
+export const getPreviewStudioClosureUrl = (branchId: string) => {
+  return `/api/v1/administrator/branches/${branchId}/closures/preview`;
+};
+
+export const previewStudioClosure = async (
+  branchId: string,
+  studioClosureDatesDto: StudioClosureDatesDto,
+  options?: RequestInit,
+  fetchFn?: typeof globalThis.fetch,
+): Promise<previewStudioClosureResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit["headers"]>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+  const res = await (fetchFn ?? fetch)(getPreviewStudioClosureUrl(branchId), {
+    ...options,
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      ...getHeaders(options?.headers),
+    },
+    body: JSON.stringify(studioClosureDatesDto),
+  });
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: previewStudioClosureResponse["data"] = body
+    ? JSON.parse(body)
+    : {};
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as previewStudioClosureResponse;
+};
+
+export const getPreviewStudioClosureMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof previewStudioClosure>>,
+    TError,
+    PreviewStudioClosureMutationVariables,
+    TContext
+  >;
+  fetch?: RequestInit;
+  fetcher?: typeof globalThis.fetch;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof previewStudioClosure>>,
+  TError,
+  PreviewStudioClosureMutationVariables,
+  TContext
+> => {
+  const mutationKey = ["previewStudioClosure"];
+  const {
+    mutation: mutationOptions,
+    fetch: fetchOptions,
+    fetcher: fetcherFn,
+  } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, fetch: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof previewStudioClosure>>,
+    PreviewStudioClosureMutationVariables
+  > = (props) => {
+    const { branchId, data } = props ?? {};
+
+    return previewStudioClosure(branchId, data, fetchOptions, fetcherFn);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type PreviewStudioClosureMutationResult = NonNullable<
+  Awaited<ReturnType<typeof previewStudioClosure>>
+>;
+export type PreviewStudioClosureMutationBody = StudioClosureDatesDto;
+export type PreviewStudioClosureMutationError = unknown;
+export type PreviewStudioClosureMutationVariables = {
+  branchId: string;
+  data: StudioClosureDatesDto;
+};
+
+export const usePreviewStudioClosure = <TError = unknown, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof previewStudioClosure>>,
+      TError,
+      PreviewStudioClosureMutationVariables,
+      TContext
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof previewStudioClosure>>,
+  TError,
+  PreviewStudioClosureMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getPreviewStudioClosureMutationOptions(options),
+    queryClient,
+  );
+};
+
+export type closeStudioResponse201 = {
+  data: StudioClosureDto;
+  status: 201;
+};
+
+export type closeStudioResponseSuccess = closeStudioResponse201 & {
+  headers: Headers;
+};
+export type closeStudioResponse = closeStudioResponseSuccess;
+
+export const getCloseStudioUrl = (branchId: string) => {
+  return `/api/v1/administrator/branches/${branchId}/closures`;
+};
+
+/**
+ * All or nothing, and it cannot be undone
+ */
+export const closeStudio = async (
+  branchId: string,
+  closeStudioDto: CloseStudioDto,
+  options?: RequestInit,
+  fetchFn?: typeof globalThis.fetch,
+): Promise<closeStudioResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit["headers"]>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+  const res = await (fetchFn ?? fetch)(getCloseStudioUrl(branchId), {
+    ...options,
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      ...getHeaders(options?.headers),
+    },
+    body: JSON.stringify(closeStudioDto),
+  });
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: closeStudioResponse["data"] = body ? JSON.parse(body) : {};
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as closeStudioResponse;
+};
+
+export const getCloseStudioMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof closeStudio>>,
+    TError,
+    CloseStudioMutationVariables,
+    TContext
+  >;
+  fetch?: RequestInit;
+  fetcher?: typeof globalThis.fetch;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof closeStudio>>,
+  TError,
+  CloseStudioMutationVariables,
+  TContext
+> => {
+  const mutationKey = ["closeStudio"];
+  const {
+    mutation: mutationOptions,
+    fetch: fetchOptions,
+    fetcher: fetcherFn,
+  } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, fetch: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof closeStudio>>,
+    CloseStudioMutationVariables
+  > = (props) => {
+    const { branchId, data } = props ?? {};
+
+    return closeStudio(branchId, data, fetchOptions, fetcherFn);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CloseStudioMutationResult = NonNullable<
+  Awaited<ReturnType<typeof closeStudio>>
+>;
+export type CloseStudioMutationBody = CloseStudioDto;
+export type CloseStudioMutationError = unknown;
+export type CloseStudioMutationVariables = {
+  branchId: string;
+  data: CloseStudioDto;
+};
+
+export const useCloseStudio = <TError = unknown, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof closeStudio>>,
+      TError,
+      CloseStudioMutationVariables,
+      TContext
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof closeStudio>>,
+  TError,
+  CloseStudioMutationVariables,
+  TContext
+> => {
+  return useMutation(getCloseStudioMutationOptions(options), queryClient);
 };
 
 export type listEvaluationSlotsResponse200 = {

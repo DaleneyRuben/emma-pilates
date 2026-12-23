@@ -272,6 +272,7 @@ model Account {
   healthPausesGranted           HealthPause[]                 @relation("HealthPauseGrantedBy")
   healthPausesChanged           HealthPauseChange[]           @relation("HealthPauseChangedBy")
   freezesDecidedBeforePause     HealthPauseFreezeEffect[]     @relation("HealthPauseFreezeDecidedBefore")
+  studioClosures StudioClosure[]
 
   @@map("accounts")
   @@schema("system")

@@ -9232,6 +9232,109 @@
         ]
       }
     },
+    "/api/v1/administrator/branches/{branchId}/closures/preview": {
+      "post": {
+        "operationId": "previewStudioClosure",
+        "parameters": [
+          {
+            "name": "branchId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StudioClosureDatesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudioClosurePreviewDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "StudioClosures"
+        ]
+      }
+    },
+    "/api/v1/administrator/branches/{branchId}/closures": {
+      "post": {
+        "description": "All or nothing, and it cannot be undone",
+        "operationId": "closeStudio",
+        "parameters": [
+          {
+            "name": "branchId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CloseStudioDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudioClosureDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "StudioClosures"
+        ]
+      }
+    },
     "/api/v1/evaluation-slots": {
       "get": {
         "operationId": "listEvaluationSlots",
@@ -23365,6 +23468,206 @@
         },
         "required": [
           "version"
+        ]
+      },
+      "StudioClosureDatesDto": {
+        "type": "object",
+        "properties": {
+          "startsOn": {
+            "type": "string",
+            "format": "date",
+            "description": "The first closed day, today or later"
+          },
+          "endsOn": {
+            "type": "string",
+            "format": "date",
+            "description": "The last closed day, at most 30 days from today"
+          }
+        },
+        "required": [
+          "startsOn",
+          "endsOn"
+        ]
+      },
+      "StudioClosurePreviewDto": {
+        "type": "object",
+        "properties": {
+          "closedDays": {
+            "type": "number",
+            "minimum": 1,
+            "description": "Days from the first to the last"
+          },
+          "classes": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Classes still to start"
+          },
+          "bookings": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Bookings that return to a Plan or a Guest Pass"
+          },
+          "evaluations": {
+            "type": "number",
+            "minimum": 0
+          },
+          "daysToAdd": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Days the Plans would gain: fewer than closedDays, or none, when an earlier closure already gave some of them"
+          },
+          "plansGainingDays": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Plans running or still to start, Guest Passes and free access included, that would gain days. One that only makes room for them is not counted"
+          },
+          "anotherBranchOpen": {
+            "type": "boolean",
+            "description": "Another Branch stays open on some of those days: adding days then starts off. Otherwise it starts on for every reason except «holiday»"
+          }
+        },
+        "required": [
+          "closedDays",
+          "classes",
+          "bookings",
+          "evaluations",
+          "daysToAdd",
+          "plansGainingDays",
+          "anotherBranchOpen"
+        ]
+      },
+      "CloseStudioDto": {
+        "type": "object",
+        "properties": {
+          "startsOn": {
+            "type": "string",
+            "format": "date",
+            "description": "The first closed day, today or later"
+          },
+          "endsOn": {
+            "type": "string",
+            "format": "date",
+            "description": "The last closed day, at most 30 days from today"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "blockades",
+              "holiday",
+              "repairs",
+              "other"
+            ]
+          },
+          "customReason": {
+            "type": "string",
+            "nullable": true,
+            "minLength": 1,
+            "maxLength": 40,
+            "description": "Required with «other», and only then. Clients read it as typed after «Por», with one full stop at the end"
+          },
+          "addsDays": {
+            "type": "boolean",
+            "description": "Whether the Plans gain the days: chosen each time"
+          }
+        },
+        "required": [
+          "startsOn",
+          "endsOn",
+          "reason",
+          "addsDays"
+        ]
+      },
+      "StudioClosureUnreachedDto": {
+        "type": "object",
+        "properties": {
+          "clientId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true,
+            "description": "As written in her profile; it may be incomplete."
+          },
+          "photo": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ClientPhotoDto"
+              }
+            ]
+          },
+          "message": {
+            "type": "string",
+            "description": "What her notices say, to write it by WhatsApp: «Cerramos del lun 30 nov al mié 2 dic. Por bloqueos. Tus 2 clases y 3 días volvieron a tu plan.»"
+          }
+        },
+        "required": [
+          "clientId",
+          "name",
+          "phone",
+          "photo",
+          "message"
+        ]
+      },
+      "StudioClosureDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "startsOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "endsOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "cancelledClasses": {
+            "type": "number",
+            "minimum": 0
+          },
+          "returnedBookings": {
+            "type": "number",
+            "minimum": 0
+          },
+          "cancelledEvaluations": {
+            "type": "number",
+            "minimum": 0
+          },
+          "daysAdded": {
+            "type": "number",
+            "minimum": 0,
+            "description": "0 when the Plans gain nothing"
+          },
+          "plansGainingDays": {
+            "type": "number",
+            "minimum": 0
+          },
+          "unreachedClients": {
+            "description": "Everybody the closure has something to tell whose phone cannot receive it: those who had a class or an Evaluation first, then those whose Plan gains days",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StudioClosureUnreachedDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "startsOn",
+          "endsOn",
+          "cancelledClasses",
+          "returnedBookings",
+          "cancelledEvaluations",
+          "daysAdded",
+          "plansGainingDays",
+          "unreachedClients"
         ]
       },
       "EvaluationSlotDto": {

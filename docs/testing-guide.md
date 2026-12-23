@@ -15883,3 +15883,31 @@ J. **Finanzas.** Costos de <mes> lists each cost with what is paid and what is t
 K. **A salary.** Pay a configured salary in Dinero › Sueldos: in Finanzas it moves from «Por pagar» to «Pagado» in the month of the day it is paid, and the goal stays the same. The month it covers does not change. Leave one unpaid until the next month: it is «Por pagar» there, and no longer in the month before.
 
 Specs: `repeated-expenses.spec.ts`, `month-costs.spec.ts`, `staff-dues.spec.ts`, `cost-lines.spec.ts`, `monthly-result.spec.ts`, `back-office-repeated-expenses.e2e-spec.ts`, `repeated-expenses.integration-spec.ts`, `month-costs.integration-spec.ts`; web: `repeated-expenses.spec.tsx`, `repeated-expense-form.spec.tsx`, `home-break-even.spec.tsx`, `cost-names.spec.ts`, `finance-panel.spec.tsx`.
+
+## Test 277: close the studio some days, in the admin web (idea 8, owner approved 2026-12-23)
+
+Sign in to the admin web as the fixture Administrator, with classes in the next 30 days and one Client whose phone gets no notices.
+
+1. Horario → **Cerrar días**. The panel names the Branch. On a phone it is a screen of its own with «‹ Horario».
+2. Choose «Desde»: «Hasta» takes the same day. A day before today, or more than 30 days ahead, is refused under its field.
+3. Choose «Bloqueos»: «Días para los planes» starts on «Sumar N días». «Feriado» starts on «No sumar», and so does any reason while another Branch stays open those days. Your own choice stays when you change the reason.
+4. Choose «Otro motivo»: «Escribe el motivo» is required, 1 to 40 letters, and its help repeats «Las clientas leerán «Por …»».
+5. «Qué va a pasar» counts the classes, the plans, the evaluations and who is told: «Avisamos a cada clienta», or «Avisamos a quien tenía reserva» without added days. The button waits for the count, and stays off when those days have nothing to change.
+6. **Cerrar N días**: the panel becomes «Cerramos del … al …» with what was done, and the Clients to write to. **WhatsApp** opens the chat with the message written; «Celular incompleto» has no button. **Listo** goes back to Horario, with the classes cancelled.
+7. Close the same days again: «Esos días ya están cerrados.»
+
+## Test 278: what Clients and Trainers get when the studio closes some days (idea 8, 2026-12-23)
+
+The steps in the web are Test 277. The server goes first. Two new tables, no native change. Prepare, from the web, a closure of three days in a Branch; the notices on a phone and a tablet of each platform.
+
+A. **One notice for each Client.** With two classes inside and the days added: «Cerramos del lun 30 nov al mié 2 dic» / «Por bloqueos. Tus 2 clases y 3 días volvieron a tu plan.», the same on the locked screen, with a calendar and **Ver mi plan**, which opens Mi plan with the new end. No «Clase cancelada» comes with it. With no class: «Por bloqueos. Tu plan gana 3 días.» Without adding days: «Por feriado. Tus 2 clases volvieron a tu plan.» Only on the waitlist: «Estabas en la lista de espera.» A guest: «Tu clase de invitada sigue disponible.»
+B. **A class and an evaluation.** Two notices: the one of A and «Evaluación cancelada». The slots of those days are no longer offered.
+C. **Another reason.** Write «aniversario de La Paz»: «Por aniversario de La Paz.», with one full stop also when it is typed with one.
+D. **A Trainer** with three classes inside gets one: «Tus 3 clases se cancelaron» / «Cerramos del lun 30 nov al mié 2 dic por bloqueos.» Touching it opens Mi agenda. The inbox row shows the message.
+E. **The plan.** A plan that ends inside gains the three days; one that starts inside, the days left; the next plan starts later by the same days. A plan sold afterwards, for a day before the closure, already ends later. Close days that overlap: only the new ones are added.
+F. **With a pause.** Pause a plan for ten days that include the closed ones: its end moves by the other seven only, whichever was done first. Take the pause off: the closed days stay. With a next plan, or a transfer in review, repeat it: that one starts the day after the first plan ends, and the first plan keeps its classes.
+   - Pause a weekly schedule over the closed days and resume it: no class comes back on them.
+G. **The app on 1.6.0.** The notice shows its text, with a calendar in the client app and a bell in the staff app, and no button.
+H. **Only the Administrator.** The Coordinator does not see the button, and the server refuses that role with «No tienes permiso para esto.», also to see what closing would do.
+
+Specs: `close-days-plans.integration-spec.ts`, `close-days-pauses.integration-spec.ts`, `close-days-agenda.integration-spec.ts`, `close-days-review.integration-spec.ts`, `closed-days.spec.ts`, `closure-notices.spec.ts`, `notification-actions.spec.ts`, `notification-topic.spec.ts`.

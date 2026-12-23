@@ -189,4 +189,33 @@ describe('the last day that keeps the 15 %', () => {
     await expect(readOn(deadline)).resolves.toBe(deadline);
     await expect(readOn('2026-12-04')).resolves.toBeNull();
   });
+
+  // Booking ADR-0024: the days the studio closed do not count. Kept last, for
+  // the closure reaches every founder of this file.
+  it('waits for the later day when the studio closed some of them', async () => {
+    const { accountId } = await founder('Con días cerrados');
+    const { accountId: closedByAccountId } = world.administrator;
+    const { id: branchId } = await world.prisma.branch.findFirstOrThrow({
+      select: { id: true },
+    });
+    await world.prisma.studioClosure.create({
+      data: {
+        branchId,
+        startsOn: day('2026-11-30'),
+        endsOn: day('2026-12-01'),
+        reason: 'blockades',
+        addsDays: true,
+        requestKey: 'discount-deadline',
+        closedByAccountId,
+      },
+    });
+
+    await nightly(at('2026-12-02'));
+    await expect(notices(accountId)).resolves.toEqual([]);
+
+    await nightly(at('2026-12-03'));
+    await expect(notices(accountId)).resolves.toMatchObject([
+      { message: 'Tu próximo plan debe empezar el sáb 5 dic o antes.' },
+    ]);
+  });
 });

@@ -3,6 +3,8 @@ import { presentNotification } from './notification-catalog';
 const audible = [
   'waitlist_promoted',
   'session_cancelled',
+  // «Cerrar días» (owner, 2026-12-23).
+  'studio_closed',
   'session_rescheduled_by_studio',
   'session_assigned',
   'evaluation_reminder_day',

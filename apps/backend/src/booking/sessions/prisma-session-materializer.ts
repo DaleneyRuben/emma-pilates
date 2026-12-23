@@ -5,6 +5,8 @@ import {
 } from '../../generated/prisma/client';
 import { boliviaDate } from '../../time/bolivia-time';
 import { materializationHorizon } from '../materialization-horizon';
+import { isClosed } from '../studio-closures/closed-days';
+import { readBranchClosedDays } from '../studio-closures/read-closed-days';
 import { plannedSessions } from './session-materialization';
 
 export type SessionMaterialization = {
@@ -40,6 +42,11 @@ export const materializeSchedule = async (
   schedule: MaterializableSchedule,
   clock: { today: Date; now: Date },
 ): Promise<{ created: number; skipped: number }> => {
+  const closed = await readBranchClosedDays(
+    client,
+    schedule.branchId,
+    clock.today,
+  );
   const planned = plannedSessions(
     {
       weekday: schedule.weekday,
@@ -51,7 +58,7 @@ export const materializeSchedule = async (
       pausedUntil: schedule.pausedUntil,
     },
     clock,
-  );
+  ).filter(({ startsAt }) => !isClosed(closed, boliviaDate(startsAt)));
   if (planned.length === 0) return { created: 0, skipped: 0 };
 
   const { count } = await client.session.createMany({

@@ -1,4 +1,5 @@
 import type { PrismaClient } from '../../generated/prisma/client';
+import { readClosedDays } from '../studio-closures/read-closed-days';
 import { readOpeningDays } from './opening-date-moves';
 import {
   AuditActorKind,
@@ -16,7 +17,7 @@ import {
   recordNotification as defaultNotificationRecorder,
   type NotificationRecorder,
 } from '../../notifications/prisma-notification-store';
-import { saleStartForGap } from '../health-pause/load-health-pause';
+import { saleStartForGap } from '../health-pause/sale-starts';
 import {
   countsInFounderGap,
   founderGapPaymentSelect,
@@ -130,11 +131,12 @@ export const createFounderMembershipJob = (
       },
     });
     if (version === null) throw new Error('Studio Settings have no version');
+    const rules = { ...version, closedDays: await readClosedDays(prisma) };
 
     return endLapsedFounderMemberships({
       today,
       occurredAt,
-      rules: version,
+      rules,
       findActive: async () => {
         const rows = await prisma.founderMembership.findMany({
           where: { status: FounderMembershipStatus.ACTIVE, deletedAt: null },
@@ -235,7 +237,7 @@ export const createFounderMembershipJob = (
       remindDeadline: remindDiscountDeadline(
         prisma,
         recordNotification,
-        version,
+        rules,
         { now: instant, today, occurredAt },
       ),
       markLost: (input) =>
@@ -267,7 +269,7 @@ export const createFounderMembershipJob = (
             category: 'reminder',
             type: 'founder_membership_lost',
             businessEventKey: `founder-membership-lost:${input.id}`,
-            ...discountLostNotice(version),
+            ...discountLostNotice(rules),
             destination: { type: 'subscription', id: null },
             occurredAt,
           });
