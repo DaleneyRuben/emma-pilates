@@ -4,20 +4,7 @@ import { SidePanel, SidePanelBody } from "../components/panel/side-panel";
 import { SummaryRow, SummaryRows } from "../components/panel/summary-rows";
 import { monthName } from "../lib/bolivia-time";
 import { formatBolivianos } from "../lib/money";
-import { costName, type CostLine } from "./cost-names";
-
-const names = new Intl.ListFormat("es", { type: "conjunction" });
-
-/** «Alquiler e internet». */
-const joined = (lines: readonly CostLine[]): string =>
-  names.format(
-    lines.map((line, index) => {
-      const name = costName(line);
-      return index === 0
-        ? name
-        : `${name.charAt(0).toLowerCase()}${name.slice(1)}`;
-    }),
-  );
+import { costName, joinedCosts, type CostLine } from "./cost-names";
 
 const counted = (count: number, one: string, many: string): string =>
   `${countFormat.format(count)} ${count === 1 ? one : many}`;
@@ -70,7 +57,7 @@ function pendingRows(costs: NonNullable<MonthResultDto["costs"]>) {
       ? []
       : [
           {
-            label: joined(expenses),
+            label: joinedCosts(expenses),
             centavos: expenses.reduce(
               (total, line) => total + line.pendingCentavos,
               0,

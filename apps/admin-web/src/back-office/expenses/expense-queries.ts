@@ -91,6 +91,10 @@ export function useExpenseChange(branchId: string) {
           )
       ).data as AdminExpenseDto,
     onSuccess: () => refreshAfterExpense(queryClient, { branchId }),
+    // Refused, the list on screen may be old: someone else changed it.
+    onError: () => {
+      void refreshAfterExpense(queryClient, { branchId });
+    },
   });
 }
 

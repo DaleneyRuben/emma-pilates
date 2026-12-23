@@ -2,12 +2,10 @@ import type { PendingExpenseDto } from "@pilates/api-contracts";
 import { monthName } from "../../lib/bolivia-time";
 
 // A category is free text, so only the usual ones are known by their article.
-const articles: Record<string, "el" | "la" | "los"> = {
+const articles: Record<string, "el" | "la"> = {
   agua: "el",
   alquiler: "el",
-  anuncios: "los",
   contador: "el",
-  insumos: "los",
   internet: "el",
   limpieza: "la",
   luz: "la",
@@ -15,7 +13,7 @@ const articles: Record<string, "el" | "la" | "los"> = {
   software: "el",
 };
 
-/** «el alquiler»; «el pago de Servicios» where the article is not known. */
+/** «el alquiler»; «el pago de Servicios» where the article is not known or plural. */
 export function theExpense(category: string): string {
   const name = category.trim().toLowerCase();
   const article = articles[name];

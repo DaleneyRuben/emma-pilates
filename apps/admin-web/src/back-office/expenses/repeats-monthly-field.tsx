@@ -30,7 +30,7 @@ export function RepeatsMonthlyField({
         !field.value
           ? undefined
           : expense?.repeatsMonthly
-            ? `Si la quitas, deja de contar desde ${next}.`
+            ? `Si la quitas, deja de contar desde ${date === expense.incurredOn ? next : "el mes siguiente"}.`
             : `Desde ${next} lo contamos aunque no lo hayas pagado.`
       }
     >
