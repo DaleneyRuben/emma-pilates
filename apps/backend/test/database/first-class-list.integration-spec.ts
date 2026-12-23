@@ -23,6 +23,25 @@ describe('First class list (PostgreSQL)', () => {
     };
   };
 
+  const follow = async (at: Date) => {
+    const { items } = await listContactAlerts(studio.administrator, {
+      now: () => at,
+      today: boliviaDate,
+      findOpen: createPrismaContactAlerts(studio.prisma, () => at).findOpen,
+      onAnotherList: () =>
+        studio.lists(at).beforeFollowUp(studio.administrator),
+    });
+    return items.map((item) => item.name);
+  };
+  const alert = (clientId: string) =>
+    studio.prisma.contactAlert.create({
+      data: {
+        clientId,
+        reason: 'FEWER_THAN_2_CLASSES_BY_DAY_15',
+        openedAt: studio.later(2 * day),
+      },
+    });
+
   beforeAll(async () => {
     studio = await startFirstClassWorld();
   });
@@ -130,24 +149,6 @@ describe('First class list (PostgreSQL)', () => {
   });
 
   it('keeps who another list shows out of the follow-up', async () => {
-    const follow = async (at: Date) => {
-      const { items } = await listContactAlerts(studio.administrator, {
-        now: () => at,
-        today: boliviaDate,
-        findOpen: createPrismaContactAlerts(studio.prisma, () => at).findOpen,
-        onAnotherList: () =>
-          studio.lists(at).beforeFollowUp(studio.administrator),
-      });
-      return items.map((item) => item.name);
-    };
-    const alert = (clientId: string) =>
-      studio.prisma.contactAlert.create({
-        data: {
-          clientId,
-          reason: 'FEWER_THAN_2_CLASSES_BY_DAY_15',
-          openedAt: studio.later(2 * day),
-        },
-      });
     const came = await studio.withSingleClass('Solo primera clase');
     await studio.book(came, studio.later(day), 'ATTENDED');
     const buying = await studio.withSingleClass('Solo compras');
@@ -159,6 +160,38 @@ describe('First class list (PostgreSQL)', () => {
 
     await expect(follow(studio.later(2 * day + hour))).resolves.toEqual([
       'Solo seguimiento',
+    ]);
+  });
+
+  // Owner, 2026-12-23: seven days (booking ADR-0020).
+  it('keeps who was contacted about a purchase out of the follow-up for 7 days', async () => {
+    const contacted = await studio.withSingleClass('Compra contactada');
+    const closed = await studio.withSingleClass('Compra cerrada');
+    // The alerts of the other specs are still open.
+    const bothOf = async (at: Date) =>
+      (await follow(at)).filter((name) => name.startsWith('Compra ')).sort();
+    const contactedPurchase = await studio.beginFor(
+      contacted,
+      studio.later(2 * day),
+    );
+    const closedPurchase = await studio.beginFor(closed, studio.later(2 * day));
+    await alert(contacted.clientId);
+    await alert(closed.clientId);
+    const at = studio.later(2 * day + hour);
+    await expect(bothOf(at)).resolves.toEqual([]);
+
+    const purchases = studio.purchases(at);
+    await purchases.markContacted(contactedPurchase, studio.coordinator);
+    await purchases.close(closedPurchase, studio.coordinator);
+    await expect(bothOf(at)).resolves.toEqual(['Compra cerrada']);
+
+    const back = new Date(at.getTime() + 7 * day);
+    await expect(bothOf(new Date(back.getTime() - 1))).resolves.toEqual([
+      'Compra cerrada',
+    ]);
+    await expect(bothOf(back)).resolves.toEqual([
+      'Compra cerrada',
+      'Compra contactada',
     ]);
   });
 
