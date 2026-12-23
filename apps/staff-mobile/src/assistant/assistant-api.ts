@@ -52,6 +52,8 @@ export type AssistantApi = {
   /** E-P08a: «Avisar a administración» about a sale she made. */
   reportSaleMistake: (paymentId: string, reason: string) => Promise<SaleMistakeDto>;
   recordCashPayment: (
+    /** The sale's own key, the same on every send (desk-sale-keys). */
+    idempotencyKey: string,
     clientId: string,
     planId: string,
     branchId: string,
@@ -59,6 +61,7 @@ export type AssistantApi = {
     invoiceData: InvoiceDataDto | null,
   ) => Promise<AssistantCashPaymentDto>;
   recordFrontDeskTransfer: (
+    idempotencyKey: string,
     clientId: string,
     planId: string,
     branchId: string,
@@ -74,7 +77,7 @@ export type AssistantApi = {
 };
 
 const jsonHeaders = { "Content-Type": "application/json" };
-const idempotent = () => ({ ...jsonHeaders, "idempotency-key": randomUUID() });
+const idempotent = (key: string = randomUUID()) => ({ ...jsonHeaders, "idempotency-key": key });
 
 function problemField(body: unknown, field: "code" | "detail"): string | null {
   if (typeof body !== "object" || body === null) return null;
@@ -136,10 +139,18 @@ export function createAssistantApi(fetcher: typeof globalThis.fetch): AssistantA
     async leaveWaitlist(waitlistEntryId) {
       requireSuccess(await leaveWaitlist(waitlistEntryId, undefined, fetcher));
     },
-    async recordFrontDeskTransfer(clientId, planId, branchId, imageAssetId, startsOn, invoiceData) {
+    async recordFrontDeskTransfer(
+      idempotencyKey,
+      clientId,
+      planId,
+      branchId,
+      imageAssetId,
+      startsOn,
+      invoiceData,
+    ) {
       const response = await fetcher(`/api/v1/assistant/clients/${clientId}/transfer-payments`, {
         method: "POST",
-        headers: idempotent(),
+        headers: idempotent(idempotencyKey),
         body: JSON.stringify({
           planId,
           branchId,
@@ -154,7 +165,7 @@ export function createAssistantApi(fetcher: typeof globalThis.fetch): AssistantA
         headers: response.headers,
       }) as { id: string; state: string };
     },
-    async recordCashPayment(clientId, planId, branchId, startsOn, invoiceData) {
+    async recordCashPayment(idempotencyKey, clientId, planId, branchId, startsOn, invoiceData) {
       const response = await recordAssistantCashPayment(
         clientId,
         {
@@ -163,7 +174,7 @@ export function createAssistantApi(fetcher: typeof globalThis.fetch): AssistantA
           ...(startsOn === undefined ? {} : { startsOn }),
           invoiceData,
         },
-        { headers: idempotent() },
+        { headers: idempotent(idempotencyKey) },
         fetcher,
       );
       return requireSuccess(response) as AssistantCashPaymentDto;

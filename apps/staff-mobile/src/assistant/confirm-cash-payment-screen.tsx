@@ -31,6 +31,7 @@ import { useAssistantWorkspace } from "./assistant-workspace";
 import { AssistantApiError, createAssistantApi } from "./assistant-api";
 import { describeClasses } from "./assistant-format";
 import type { ClientContext } from "./client-overview-screen";
+import { deskSaleKey, deskSaleRecorded } from "./desk-sale-keys";
 import {
   FrontDeskReceiptCard,
   StudioQrCard,
@@ -58,6 +59,7 @@ type Sent =
   { kind: "cash"; result: AssistantCashPaymentDto } | { kind: "transfer"; paymentId: string };
 
 const inReviewLine = "La clienta tiene un pago en revisión.";
+const recordedLine = "Este pago ya quedó registrado.";
 
 const paymentProblems: Record<string, string> = {
   subscription_not_expired: "La clienta ya tiene un plan activo.",
@@ -95,8 +97,9 @@ export function ConfirmCashPaymentScreen({
   const [failure, setFailure] = useState<string | null>(null);
   // The path the API holds as pending, from this screen or before it.
   const [lockedTo, setLockedTo] = useState<PaymentMethod | null>(null);
-  // 337k (E-P02a): the API holds a payment in review, so nothing here can be sent.
-  const [inReview, setInReview] = useState(false);
+  // 337k (E-P02a): the API holds a payment in review, or this very sale with
+  // other data (its first reply was lost), so nothing here can be sent.
+  const [closedLine, setClosedLine] = useState<string | null>(null);
   const [sent, setSent] = useState<Sent | null>(null);
   const today = boliviaCivilDate(new Date());
   const [startsOn, setStartsOn] = useState(today);
@@ -121,9 +124,16 @@ export function ConfirmCashPaymentScreen({
 
   const refuse = (error: unknown, fallback: string) => {
     const code = error instanceof AssistantApiError ? error.code : null;
+    // The sale may be recorded even so: her ficha must not show an old plan.
+    void refreshClientAfterSale(queryClient, clientId);
     // The API already holds a pending payment: the form gives way to its line.
     if (code === "payment_pending_exists") {
-      setInReview(true);
+      setClosedLine(inReviewLine);
+      return;
+    }
+    if (code === "idempotency_key_reused") {
+      deskSaleRecorded(clientId);
+      setClosedLine(recordedLine);
       return;
     }
     setFailure((code !== null ? paymentProblems[code] : undefined) ?? fallback);
@@ -151,6 +161,7 @@ export function ConfirmCashPaymentScreen({
     setFailure(null);
     try {
       const recorded = await api.recordFrontDeskTransfer(
+        deskSaleKey(clientId),
         clientId,
         quote.id,
         branchId,
@@ -158,6 +169,7 @@ export function ConfirmCashPaymentScreen({
         start,
         invoiceData,
       );
+      deskSaleRecorded(clientId);
       void refreshClientAfterSale(queryClient, clientId);
       setLockedTo("qr");
       setSent({ kind: "transfer", paymentId: recorded.id });
@@ -174,12 +186,14 @@ export function ConfirmCashPaymentScreen({
     setFailure(null);
     try {
       const recorded = await api.recordCashPayment(
+        deskSaleKey(clientId),
         clientId,
         quote.id,
         branchId,
         start,
         invoiceData,
       );
+      deskSaleRecorded(clientId);
       await refreshClientAfterSale(queryClient, clientId);
       setLockedTo("cash");
       setSent({ kind: "cash", result: recorded });
@@ -267,13 +281,13 @@ export function ConfirmCashPaymentScreen({
             <PaymentChargeBlock
               clientName={clientName}
               clientPhoto={clientPhoto}
-              pending={!cash && !inReview}
+              pending={!cash && closedLine === null}
               quote={quote}
             />
-            {inReview ? (
+            {closedLine !== null ? (
               // 337k (E-P02a, E-P02aT): the summary and one neutral line, no form.
               <View style={styles.end}>
-                <NoticeRow icon="info" message={inReviewLine} testID="payment-in-review" />
+                <NoticeRow icon="info" message={closedLine} testID="payment-in-review" />
               </View>
             ) : (
               <>
