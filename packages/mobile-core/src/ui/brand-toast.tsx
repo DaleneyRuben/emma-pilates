@@ -3,6 +3,7 @@ import { useContext, useEffect, useEffectEvent } from "react";
 import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 
 import { Glyph } from "./glyph";
+import { NoticeLayer } from "./notice-layer";
 import { useNoticeBottom } from "./screen";
 import { Text } from "./text";
 import { colors, shadows, spacing } from "./tokens";
@@ -42,39 +43,41 @@ export function BrandToast({
 }: BrandToastProps) {
   const bottom = useNoticeBottom();
   return (
-    <View
-      accessibilityLiveRegion="polite"
-      accessibilityRole="alert"
-      style={[styles.toast, brief && styles.brief, { bottom }, style]}
-      testID={testID}
-    >
-      <Glyph
-        color={colors.white}
-        name="check"
-        size={brief ? 18 : 20}
-        strokeWidth={brief ? 1.7 : 1.8}
-      />
-      <View style={styles.text}>
-        <Text tone="onDark" variant={brief ? "compacto-600" : "titulo-fila"}>
-          {title}
-        </Text>
-        {note === undefined ? null : (
-          <Text tone="onDark" variant="compacto">
-            {note}
+    <NoticeLayer>
+      <View
+        accessibilityLiveRegion="polite"
+        accessibilityRole="alert"
+        style={[styles.toast, brief && styles.brief, { bottom }, style]}
+        testID={testID}
+      >
+        <Glyph
+          color={colors.white}
+          name="check"
+          size={brief ? 18 : 20}
+          strokeWidth={brief ? 1.7 : 1.8}
+        />
+        <View style={styles.text}>
+          <Text tone="onDark" variant={brief ? "compacto-600" : "titulo-fila"}>
+            {title}
           </Text>
+          {note === undefined ? null : (
+            <Text tone="onDark" variant="compacto">
+              {note}
+            </Text>
+          )}
+        </View>
+        {onClose === undefined ? null : (
+          <Pressable
+            accessibilityLabel="Cerrar aviso"
+            accessibilityRole="button"
+            onPress={onClose}
+            style={styles.close}
+          >
+            <Glyph color={colors.white} name="cross" size={16} strokeWidth={1.8} />
+          </Pressable>
         )}
       </View>
-      {onClose === undefined ? null : (
-        <Pressable
-          accessibilityLabel="Cerrar aviso"
-          accessibilityRole="button"
-          onPress={onClose}
-          style={styles.close}
-        >
-          <Glyph color={colors.white} name="cross" size={16} strokeWidth={1.8} />
-        </Pressable>
-      )}
-    </View>
+    </NoticeLayer>
   );
 }
 

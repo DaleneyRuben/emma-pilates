@@ -32,6 +32,12 @@ import {
   useNoticeOverTabBar,
 } from "./floating-tab-bar";
 import { Ground, type GroundDecoration } from "./ground";
+import {
+  createNoticeStore,
+  LiftedNotices,
+  type NoticeStore,
+  OuterNoticesContext,
+} from "./notice-layer";
 import { tabletPageMargin, useWideScreen } from "./tablet-layout";
 import { colors, spacing } from "./tokens";
 
@@ -46,6 +52,9 @@ const InsideTabBarContext = createContext(false);
 export function InsideTabBar({ children }: { children: ReactNode }) {
   return <InsideTabBarContext.Provider value>{children}</InsideTabBarContext.Provider>;
 }
+
+// The notices of the screen around, for the screens nested in it.
+const NoticesContext = createContext<NoticeStore | null>(null);
 
 const TabRootContext = createContext(false);
 
@@ -120,6 +129,11 @@ export function Screen({ children, decoration, edges, style, ...props }: ScreenP
   // starts at its parent's content: its band reaches up through the parent's
   // top padding instead of a safe area it does not overlap.
   const parent = useContext(ScreenFrameContext);
+  // A notice raised in that inner screen stands on this one (E-C20T).
+  const outerNotices = useContext(NoticesContext);
+  const [ownNotices] = useState(createNoticeStore);
+  const nested = parent !== null;
+  const notices = nested ? outerNotices : ownNotices;
   // The recovery screen can stand above the app's safe area provider.
   const insetTop = useContext(SafeAreaInsetsContext)?.top ?? 0;
   const insetBottom = useContext(SafeAreaInsetsContext)?.bottom ?? 0;
@@ -164,7 +178,12 @@ export function Screen({ children, decoration, edges, style, ...props }: ScreenP
       >
         {/* A screen nested in another (the iPad's client file) stands on its parent's ground. */}
         {parent === null ? <Ground decoration={decoration ?? (tabRoot ? "rama" : "none")} /> : null}
-        {children}
+        <NoticesContext.Provider value={notices}>
+          <OuterNoticesContext.Provider value={nested ? notices : null}>
+            {children}
+          </OuterNoticesContext.Provider>
+        </NoticesContext.Provider>
+        {nested ? null : <LiftedNotices store={ownNotices} />}
       </SafeAreaView>
     </ScreenFrameContext.Provider>
   );
