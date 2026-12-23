@@ -76,28 +76,67 @@ describe("PrimaryButton palette B", () => {
     },
   );
 
-  // Design principles §3.5 (no loose lines): a blocked action says why as its
-  // own label, white with a dashed 400 outline; the reason stays its hint.
-  it("draws disabled white with a dashed 400 border and the reason as its label", async () => {
+  // Owner, 2026-12-22 (1.7.0): a blocked action is the same solid button at
+  // 40 %, as the boards and the admin web draw it; it says why as its own label.
+  it("draws disabled as the solid button at 40 % with the reason as its label", async () => {
     const screen = await render(
       <PrimaryButton disabled disabledReason="Sin clases en tu plan" label="Reservar clase" />,
     );
 
     const button = screen.getByRole("button", { name: "Reservar clase" });
     expect(button).toHaveStyle({
-      backgroundColor: "#FFFDFA",
-      borderColor: "#C8A09D",
-      borderStyle: "dashed",
+      backgroundColor: "#93615D",
+      borderColor: "#93615D",
+      borderStyle: "solid",
       borderWidth: 1.5,
+      opacity: 0.4,
     });
-    expect(button).toHaveProp("accessibilityHint", "Sin clases en tu plan");
     expect(within(button).getByText("Sin clases en tu plan")).toHaveStyle({
       ...textVariants.boton,
-      color: "#4A4A4A",
+      color: "#FFFFFF",
     });
     expect(screen.queryByText("Reservar clase")).toBeNull();
     expect(screen.getAllByText("Sin clases en tu plan")).toHaveLength(1);
   });
+
+  it("still tells screen readers it is disabled and why", async () => {
+    const onPress = jest.fn();
+    const screen = await render(
+      <PrimaryButton
+        disabled
+        disabledReason="Sin clases en tu plan"
+        label="Reservar clase"
+        onPress={onPress}
+      />,
+    );
+
+    const button = screen.getByRole("button", { name: "Reservar clase" });
+    expect(button).toBeDisabled();
+    expect(button).toHaveProp("accessibilityHint", "Sin clases en tu plan");
+    await fireEvent.press(button);
+    expect(onPress).not.toHaveBeenCalled();
+  });
+
+  // E-D05a, E-D11a, E-D44a: a blocked rejection is the same rose, not a red outline.
+  it.each(["error", "destructivo"] as const)("draws a disabled %s alike", async (tone) => {
+    const screen = await render(<PrimaryButton disabled label="Confirmar rechazo" tone={tone} />);
+
+    expect(screen.getByRole("button", { name: "Confirmar rechazo" })).toHaveStyle({
+      backgroundColor: "#93615D",
+      borderColor: "#93615D",
+      opacity: 0.4,
+    });
+    expect(screen.getByText("Confirmar rechazo")).toHaveStyle({ color: "#FFFFFF" });
+  });
+
+  it.each([{ busy: true, disabled: true }, { busy: true }, {}])(
+    "stays at full strength while %j",
+    async (props) => {
+      const screen = await render(<PrimaryButton label="Reservar clase" {...props} />);
+
+      expect(screen.getByRole("button", { name: "Reservar clase" })).toHaveStyle({ opacity: 1 });
+    },
+  );
 
   it("keeps its own label when disabled without a reason", async () => {
     const screen = await render(<PrimaryButton disabled label="Reservar clase" />);
@@ -146,18 +185,5 @@ describe("PrimaryButton on a dark ground", () => {
       borderColor: "#93615D",
     });
     expect(screen.getByText("Descargar")).toHaveStyle({ color: "#FFFFFF" });
-  });
-});
-
-// AFT-043: Android keeps a border style a style stops setting, so «Confirmar
-// cambio» stayed dashed after a class was chosen. Enabled, it says solid.
-describe("PrimaryButton once enabled", () => {
-  it("draws a solid outline after being disabled", async () => {
-    const screen = await render(<PrimaryButton disabled label="Confirmar cambio" />);
-    await screen.rerender(<PrimaryButton label="Confirmar cambio" />);
-
-    expect(screen.getByRole("button", { name: "Confirmar cambio" })).toHaveStyle({
-      borderStyle: "solid",
-    });
   });
 });
