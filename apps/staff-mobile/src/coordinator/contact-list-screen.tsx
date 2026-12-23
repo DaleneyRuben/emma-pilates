@@ -98,6 +98,7 @@ export function ContactListScreen() {
       <BackBar onBack={() => navigation.goBack()} title="Para contactar" />
       <View style={tablet && styles.tablet} testID="contact-list-column">
         <FilterChips
+          label="Qué lista ver"
           onSelect={(id) => setView(id as ContactView)}
           options={[
             {

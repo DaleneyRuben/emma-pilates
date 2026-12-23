@@ -10,6 +10,7 @@ export type FilterOption = { id: string; label: string };
  */
 export function FilterChips({
   cardInset,
+  label,
   onSelect,
   options,
   role,
@@ -18,6 +19,8 @@ export function FilterChips({
 }: {
   /** The side padding of the closed card the strip sits in, where it fades (344u). */
   cardInset?: number;
+  /** What the row chooses, for a screen reader. */
+  label?: string;
   onSelect: (id: string) => void;
   options: readonly FilterOption[];
   /** «tab» when the chips change the list on screen. */
@@ -43,6 +46,7 @@ export function FilterChips({
   }
   return (
     <ScrollView
+      accessibilityLabel={label}
       accessibilityRole={role === "tab" ? "tablist" : undefined}
       horizontal
       contentContainerStyle={styles.chips}
