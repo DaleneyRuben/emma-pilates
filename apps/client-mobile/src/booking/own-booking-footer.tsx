@@ -8,6 +8,7 @@ import {
   useMountedAt,
 } from "@pilates/mobile-core";
 import { useRef, useState } from "react";
+import { View } from "react-native";
 
 import { useClientFetcher } from "../client-fetcher";
 import { BlockedFooter } from "./blocked-footer";
@@ -27,6 +28,7 @@ export function OwnBookingFooter({
   cancellationWindowMinutes,
   guest = false,
   onCancelled,
+  onFailureShown,
   onLateHandled,
   onOpenBooking,
   openLateCancel = false,
@@ -36,6 +38,8 @@ export function OwnBookingFooter({
   /** C04z4: her class came from her Guest Pass, which a late cancel loses. */
   guest?: boolean;
   onCancelled: () => Promise<unknown>;
+  /** The failure's sentence has its place on the screen, which may be out of sight. */
+  onFailureShown?: () => void;
   /** Kept by the screen, so a remounted footer does not open the sheet again. */
   onLateHandled?: () => void;
   onOpenBooking: () => void;
@@ -56,6 +60,7 @@ export function OwnBookingFooter({
       cancellationWindowMinutes={cancellationWindowMinutes}
       guest={guest}
       onCancelled={onCancelled}
+      onFailureShown={onFailureShown}
       onLateHandled={onLateHandled}
       openLateCancel={openLateCancel}
     />
@@ -67,6 +72,7 @@ function BookedFooter({
   cancellationWindowMinutes,
   guest,
   onCancelled,
+  onFailureShown,
   onLateHandled = () => undefined,
   openLateCancel,
 }: {
@@ -74,6 +80,7 @@ function BookedFooter({
   cancellationWindowMinutes: number | undefined;
   guest: boolean;
   onCancelled: () => Promise<unknown>;
+  onFailureShown?: () => void;
   onLateHandled?: () => void;
   openLateCancel: boolean;
 }) {
@@ -139,9 +146,11 @@ function BookedFooter({
       />
       {failure === null ? null : (
         // C04p6, C04p7: a 13 pt sentence under the footer's action.
-        <InlineError centered field>
-          {failure}
-        </InlineError>
+        <View onLayout={onFailureShown} testID="session-cancel-failure">
+          <InlineError centered field>
+            {failure}
+          </InlineError>
+        </View>
       )}
       <ConfirmationSheet
         confirmLabel="Sí, cancelar reserva"
