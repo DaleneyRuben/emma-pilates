@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { openGuestPass } from '../../src/booking/payments/open-guest-pass';
 import { createPrismaPaymentCommands } from '../../src/booking/payments/prisma-payment-commands';
+import { createPrismaVoidPayment } from '../../src/booking/payments/prisma-void-payment';
 import { createPrismaAdapter } from '../../src/database/prisma-adapter';
 import { applyDevelopmentFixtures } from '../../src/development-fixtures/apply-development-fixtures';
 import { buildDevelopmentFixtures } from '../../src/development-fixtures/development-fixtures';
@@ -164,6 +165,50 @@ describe('the notice of an invitation that won a class (PostgreSQL)', () => {
         where: { clientId: host.clientId, reason: 'INVITE_CONVERTED' },
       }),
     ).resolves.toBe(1);
+  });
+
+  it('says it again when the class was undone with the sale and won once more', async () => {
+    const host = await newClient('Renata');
+    const plan = await givePlan(host.clientId, '2026-09-10', '2026-10-09');
+    const friend = await friendBuys(host.clientId);
+    const admin = await prisma.account.findFirstOrThrow({
+      where: { email: 'emma.vargas@example.com', deletedAt: null },
+      select: { id: true },
+    });
+    const sale = await prisma.payment.findFirstOrThrow({
+      where: { clientId: friend.clientId },
+      select: { id: true },
+    });
+    await createPrismaVoidPayment(prisma).voidPayment({
+      paymentId: sale.id,
+      reason: 'Venta registrada por error',
+      actor: {
+        accountId: admin.id,
+        role: 'ADMINISTRATOR',
+        impersonationId: null,
+      },
+      now,
+    });
+    await prisma.subscription.update({
+      where: { id: plan.id },
+      data: { state: 'EXPIRED', expiredAt: now },
+    });
+
+    await pay(friend.clientId);
+
+    const notices = await wonBy(host.accountId);
+    expect(notices).toHaveLength(2);
+    expect(notices).toEqual(expect.arrayContaining([inHerPlan, inTheNextOne]));
+  });
+
+  it('says once that a class is owed, however often her friend buys', async () => {
+    const host = await newClient('Renata');
+    const friend = await friendBuys(host.clientId);
+    await endPlans(friend.clientId);
+
+    await pay(friend.clientId);
+
+    await expect(wonBy(host.accountId)).resolves.toEqual([inTheNextOne]);
   });
 
   it('follows where the class goes when her Plan has not started', async () => {

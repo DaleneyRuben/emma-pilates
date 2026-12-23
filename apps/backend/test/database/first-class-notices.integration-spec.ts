@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { createFirst90DaysJob } from '../../src/booking/first-90-days/prisma-first-90-days';
 import { createPrismaAdapter } from '../../src/database/prisma-adapter';
 import { PrismaClient } from '../../src/generated/prisma/client';
@@ -236,6 +237,83 @@ describe('the notices around her first class (PostgreSQL)', () => {
       for (const client of [used, courtesy]) {
         await expect(titlesOf(client)).resolves.toEqual([]);
       }
+    });
+
+    it('asks whoever has only an extra class left', async () => {
+      const client = await newClient();
+      await prisma.subscription.update({
+        where: { id: client.subscriptionId },
+        data: { remainingClassAllowance: 0 },
+      });
+      await prisma.allowanceAdjustment.create({
+        data: {
+          subscriptionId: client.subscriptionId,
+          clientId: client.clientId,
+          classes: 1,
+          reason: 'GIFT_NEW_CLIENT',
+          authorAccountId: client.accountId,
+        },
+      });
+      await mark(client, await book(client, at(8, 10)), 'ATTENDED');
+
+      await ask(at(9, 9));
+
+      await expect(titlesOf(client)).resolves.toEqual([question]);
+    });
+
+    it('asks nothing on a day of a health pause', async () => {
+      const client = await newClient();
+      await mark(client, await book(client, at(8, 10)), 'ATTENDED');
+      await prisma.healthPause.create({
+        data: {
+          clientId: client.clientId,
+          subscriptionId: client.subscriptionId,
+          startsOn: new Date('2026-10-09'),
+          endsOn: new Date('2026-10-20'),
+          requestKey: randomUUID(),
+          grantedByAccountId: client.accountId,
+        },
+      });
+
+      await ask(at(9, 9));
+
+      await expect(titlesOf(client)).resolves.toEqual([]);
+    });
+
+    it('never takes a second class for the first, long after it', async () => {
+      const client = await newClient();
+      await mark(client, await book(client, at(1, 10)), 'ATTENDED');
+      await mark(client, await book(client, at(8, 10)), 'ATTENDED');
+
+      await ask(at(9, 9));
+
+      await expect(titlesOf(client)).resolves.toEqual([]);
+    });
+
+    it('sends the other messages when a question fails, and reports both failures', async () => {
+      const asked = await newClient();
+      await mark(asked, await book(asked, at(13, 10)), 'ATTENDED');
+      const week = await newClient();
+      const other = await newClient();
+      const failing = [asked.accountId, other.accountId];
+
+      await expect(
+        createFirst90DaysJob(
+          prisma,
+          () => at(14, 9),
+          (transaction, notice) =>
+            failing.includes(notice.accountId)
+              ? Promise.reject(new Error('notice broke'))
+              : recordNotification(transaction, notice),
+        ).execute(),
+      ).rejects.toMatchObject({
+        errors: [
+          { message: expect.stringContaining(asked.clientId) as string },
+          { message: expect.stringContaining(other.clientId) as string },
+        ],
+      });
+
+      await expect(titlesOf(week)).resolves.toEqual(['Tu primera semana']);
     });
 
     it('leaves the message of her first week for the next day', async () => {
