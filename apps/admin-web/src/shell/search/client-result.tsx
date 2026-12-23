@@ -8,6 +8,7 @@ const planLine = (client: AdminClientDto): string => {
       ? "Plan vencido"
       : "Sin plan";
   }
+  if (client.planStartsOn != null) return `${client.planName} · por empezar`;
   const left = client.remainingClassAllowance;
   if (left === null) return client.planName;
   return `${client.planName} · ${left} ${left === 1 ? "restante" : "restantes"}`;

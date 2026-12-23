@@ -48,8 +48,9 @@ const newcomer: Buyer = {
 // Locks the Client's row before any money moves and reads, in the same round
 // trip, everything that decides whether she may buy. A first purchase learns
 // here that she has no Plan, and asks nothing else about it. The places held
-// for too long, by a QR at the desk or by a purchase past its deadline, are freed on the way: `released` runs whole
-// although nothing reads it but the join, which still sees them as they were.
+// for too long, by a QR at the desk or by a purchase past its deadline, are
+// freed on the way: `released` runs whole although nothing reads it but the
+// join, which still sees them as they were.
 export const lockBuyer = async (
   transaction: Transaction,
   input: { clientId: string; now: Date; ignorePurchaseIntentId?: string },

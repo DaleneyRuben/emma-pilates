@@ -1,5 +1,8 @@
 // Occurrence job doubles shared by the worker entrypoint specs.
 export const occurrenceJobs = () => ({
+  waitingGuestPasses: {
+    execute: jest.fn().mockResolvedValue({ opened: 0 }),
+  },
   first90Days: {
     execute: jest.fn().mockResolvedValue({ messages: 0, alerts: 0 }),
   },

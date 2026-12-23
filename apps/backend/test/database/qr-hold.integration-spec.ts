@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { priceFounderPlanList } from '../../src/booking/payments/founder-plan-quote';
 import { PaymentRuleError } from '../../src/booking/payments/payment-errors';
+import { createPurchaseIntentExpiryJob } from '../../src/booking/payments/purchase-intent-expiry-job';
 import { createQrHolds } from '../../src/booking/payments/qr-hold/qr-hold';
 import {
   codeOf,
@@ -176,6 +177,48 @@ describe('the place held while the studio QR is on screen', () => {
     await transfer(paula.clientId, after(1));
     await release(paula.clientId);
     await expect(placesTaken()).resolves.toBe(1);
+  });
+
+  it('starts its own 15 minutes on the place of a purchase that ran out', async () => {
+    const paula = await world.newClient('Dejó vencer su compra');
+    const intent = await world
+      .commands(now)
+      .createPurchaseIntent({ planId: plan.id }, paula, randomUUID());
+    const late = after(24 * 60 + 2);
+
+    // Its deadline passed and the job that closes it has not run yet.
+    await expect(show(paula.clientId, late)).resolves.toEqual({
+      amountDueCentavos: founderPrice,
+      heldUntil: new Date(late.getTime() + 15 * minute),
+    });
+    await createPurchaseIntentExpiryJob(
+      world.prisma,
+      () => new Date(late.getTime() + minute),
+      () => Promise.resolve(),
+    ).execute();
+    await expect(
+      world.prisma.purchaseIntent.findUniqueOrThrow({
+        where: { id: intent.id },
+        select: { state: true },
+      }),
+    ).resolves.toEqual({ state: 'EXPIRED' });
+    await expect(placesTaken()).resolves.toBe(1);
+  });
+
+  it('never lowers the 40 places with holds that ran out, only skips their numbers', async () => {
+    await world.setFounderPlaces(3);
+    for (const name of ['Se fue una', 'Se fue dos', 'Se fue tres']) {
+      const gone = await world.newClient(name);
+      await show(gone.clientId);
+    }
+
+    const sold: number[] = [];
+    for (const name of ['Compra una', 'Compra dos', 'Compra tres', 'Tarde']) {
+      const { amountDueCentavos } = await buyInApp(name, after(15));
+      sold.push(amountDueCentavos);
+    }
+    expect(sold).toEqual([founderPrice, founderPrice, founderPrice, listPrice]);
+    await expect(placesTaken()).resolves.toBe(3);
   });
 
   it('becomes the place of a cash sale', async () => {

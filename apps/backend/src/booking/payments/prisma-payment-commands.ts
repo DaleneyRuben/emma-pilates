@@ -124,7 +124,9 @@ import {
 } from './grant-invite-reward';
 import { collectOwedCampaignClasses } from './owed-campaign-classes';
 import { hasEarlierRealPayment } from './gift-class-history';
-import { hasActivePaidPlan } from './host-paid-plan';
+import { hasPaidPlan } from './host-paid-plan';
+import { readRewardsWithoutPass } from './reward-without-pass';
+import { readWaitingInvitations } from './waiting-invitations';
 import { isNextPlanPayment } from './next-plan-payment';
 import { listPendingTransfers } from './prisma-pending-payments';
 import {
@@ -1252,7 +1254,7 @@ export function createPrismaPaymentCommands(
         where: { id: clientId },
         select: { referralCode: true },
       }),
-      hasActivePaidPlan(prisma, clientId, dependencies.now()),
+      hasPaidPlan(prisma, clientId, dependencies.now()),
       prisma.referral.findMany({
         where: { referrerClientId: clientId },
         orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
@@ -1276,6 +1278,18 @@ export function createPrismaPaymentCommands(
       }),
     ]);
 
+    const passless = referrals
+      .filter(({ referred }) => referred.guestPassesReceived.length === 0)
+      .map(({ referred }) => referred.id);
+    const [waiting, rewarded] =
+      passless.length === 0
+        ? [[], new Map<string, unknown>()]
+        : await Promise.all([
+            readWaitingInvitations(prisma, clientId),
+            readRewardsWithoutPass(prisma, passless),
+          ]);
+    const counts = new Set(waiting.map(({ friendClientId }) => friendClientId));
+
     return {
       referralCode: client.referralCode,
       codeActive,
@@ -1285,7 +1299,10 @@ export function createPrismaPaymentCommands(
           referredName: abbreviateName(referral.referred.name),
           state:
             referral.state === ReferralState.AWARDED ? 'awarded' : 'pending',
-          ...invitationOf(referral.referred.guestPassesReceived[0] ?? null),
+          ...invitationOf(referral.referred.guestPassesReceived[0] ?? null, {
+            counts: counts.has(referral.referred.id),
+            rewarded: rewarded.has(referral.referred.id),
+          }),
           createdAt: referral.createdAt,
           awardedAt: referral.awardedAt,
           awardCentavos: referral.awardCentavos,

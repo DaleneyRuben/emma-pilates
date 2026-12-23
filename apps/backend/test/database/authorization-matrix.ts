@@ -230,6 +230,11 @@ export const authorizationMatrix: Record<string, MatrixRow> = {
   'GET /api/v1/assistant/clients/{clientId}/class-history': both('allow'),
   // Staff usability 3.3: the Coordinator sells too (owner, 2026-12-05).
   'GET /api/v1/assistant/clients/{clientId}/plan-quotes': both('allow'),
+  // The desk's QR holds her price: whoever sells (owner, 2026-12-23).
+  'POST /api/v1/assistant/clients/{clientId}/qr-hold': both('allow', {
+    body: { planId: uuid },
+  }),
+  'DELETE /api/v1/assistant/clients/{clientId}/qr-hold': both('allow'),
   'POST /api/v1/assistant/clients/{clientId}/cash-payments': both('allow', {
     body: {
       planId: uuid,

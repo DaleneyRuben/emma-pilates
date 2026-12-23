@@ -1,5 +1,5 @@
 import type { PrismaClient } from '../../generated/prisma/client';
-import { hasActivePaidPlan } from '../payments/host-paid-plan';
+import { hasPaidPlan } from '../payments/host-paid-plan';
 import { findReferralCodeHolder } from './record-client-acquisition';
 import {
   lookUpReferralCode,
@@ -10,8 +10,8 @@ export type InviteCodeLookup = ReferralCodeLookup & { freeClass: boolean };
 
 /**
  * Walkthrough n.º 13 + 22 (review): the invite page promises a free class
- * only for a code that opens a Guest Pass, a Client's whose paid Plan is in
- * force (BKM-014). A Trainer's code, or a Client's without one, still
+ * only for a code that opens a Guest Pass, a Client's with a paid Plan, in
+ * force or yet to start (BKM-014, booking ADR-0021). A Trainer's code, or a Client's without one, still
  * carries the code. Internal to the page: the public lookup never says
  * whether someone has a Plan.
  */
@@ -29,6 +29,6 @@ export const lookUpInviteCode = async (
     ...found,
     freeClass:
       holder?.kind === 'client' &&
-      (await hasActivePaidPlan(prisma, holder.clientId, now)),
+      (await hasPaidPlan(prisma, holder.clientId, now)),
   };
 };

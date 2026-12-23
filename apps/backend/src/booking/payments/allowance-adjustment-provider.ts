@@ -26,9 +26,10 @@ export const createAllowanceAdjustmentCommand =
             where: {
               clientId,
               state: 'ACTIVE',
-              startsOn: { lte: boliviaDate(now()) },
               endsOn: { gte: boliviaDate(now()) },
             },
+            // The one in force, or the paid one that has not started.
+            orderBy: [{ startsOn: 'asc' }, { id: 'asc' }],
             select: { id: true },
           });
           return active;
