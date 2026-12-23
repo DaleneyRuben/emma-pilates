@@ -87,11 +87,15 @@ model PurchaseIntent {
   expiresAt              DateTime              @map("expires_at") @db.Timestamptz(3)
   submittedAt            DateTime?             @map("submitted_at") @db.Timestamptz(3)
   expiredAt              DateTime?             @map("expired_at") @db.Timestamptz(3)
+  // When someone on the team wrote to her about it (booking ADR-0020).
+  contactedAt            DateTime?             @map("contacted_at") @db.Timestamptz(3)
+  contactedByAccountId   String?               @map("contacted_by_account_id") @db.Uuid
   updatedAt              DateTime              @updatedAt @map("updated_at") @db.Timestamptz(3)
   client                 Client                @relation(fields: [clientId], references: [id], onDelete: Restrict)
   plan                   Plan                  @relation(fields: [planId], references: [id], onDelete: Restrict)
   receiptImageAsset      ImageAsset?           @relation("PurchaseIntentReceipt", fields: [receiptImageAssetId], references: [id], onDelete: Restrict)
   createdByAccount       Account               @relation("PurchaseIntentCreatedBy", fields: [createdByAccountId], references: [id], onDelete: Restrict)
+  contactedByAccount     Account?              @relation("PurchaseIntentContactedBy", fields: [contactedByAccountId], references: [id], onDelete: Restrict)
   payment                Payment?
   creditReservation      CreditReservation?
   founderMembership      FounderMembership?
@@ -103,6 +107,7 @@ model PurchaseIntent {
   @@index([state, expiresAt, id])
   @@index([planId])
   @@index([createdByAccountId])
+  @@index([contactedByAccountId])
   @@map("purchase_intents")
   @@schema("booking")
 }

@@ -220,6 +220,7 @@ model Account {
   devices                       AccountDevice[]
   ownedImageAssets              ImageAsset[]                  @relation("ImageAssetOwner")
   createdPurchaseIntents        PurchaseIntent[]              @relation("PurchaseIntentCreatedBy")
+  contactedPurchaseIntents      PurchaseIntent[]              @relation("PurchaseIntentContactedBy")
   submittedPayments             Payment[]                     @relation("PaymentSubmittedBy")
   decidedPayments               Payment[]                     @relation("PaymentDecidedBy")
   decidedFreezes                Freeze[]                      @relation("FreezeDecidedBy")
