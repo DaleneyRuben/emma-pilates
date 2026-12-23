@@ -1318,8 +1318,8 @@ contactar** lista a las clientas en sus primeros 90 días (contados desde el
 inicio de su primer plan) que cumplen una de tres reglas, y cada fila dice
 cuál: «7 días sin reservar» (y sin una clase reservada por delante), «Menos
 de 2 clases a los 15 días» o «Menos de 4 clases en su primer mes» (a los 30
-días). Los mensajes del día 2, la semana 1, el día 30 y el día 90 le llegan a
-la clienta y no ponen a nadie en esta lista. Con una sola clienta recién
+días). Los mensajes del día después de su primera clase, la semana 1, el día 30 y el
+día 90 le llegan a la clienta y no ponen a nadie en esta lista. Con una sola clienta recién
 llegada, la lista puede tener una fila o ninguna, según el día.
 
 ### Los primeros 90 días

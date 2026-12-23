@@ -169,7 +169,7 @@ The day the studio opens, entered by the Administrator when known. It allows pre
 _Avoid_: Launch date (the apps' store launch is a different event)
 
 **Lifecycle Message**:
-One of the push and inbox messages a new Client receives on day 2, week 1, day 30, and day 90 after her first real Subscription starts, each sent once.
+One of the push and inbox messages a new Client receives, each sent once: the day after her first class, once she is marked attended (owner, 2026-12-23; before, day 2), and week 1, day 30, and day 90 after her first real Subscription starts. Her first class is the first one she booked and was not marked absent from.
 _Avoid_: Drip, campaign
 
 **Contact Alert**:
