@@ -160,6 +160,21 @@ describe('a class given back while the renewal is in review', () => {
     ).resolves.toBe(1);
   });
 
+  // A pause moves the sale behind the old Plan (booking ADR-0017), which then
+  // runs to its end with the class.
+  it('confirms, and loses nothing, when a pause was granted meanwhile', async () => {
+    const { client, old, paymentId } = await world.spentAndRenewed('Pausa');
+    await world.giveBase(old.id);
+    await world.grant(client.clientId, '2026-09-23', '2026-09-30', {
+      now: after(3),
+    });
+    await world.confirm(paymentId);
+    expect(await world.plansOf(client)).toEqual([
+      '2026-09-01 → 2026-10-23, 1 + 0',
+      '2026-10-24 → 2026-11-22, 8 + 0',
+    ]);
+  });
+
   // Cash has no review: the class was there when she paid, so the old Plan
   // is not spent and keeps it to its end (booking ADR-0005).
   it('keeps the class on the old plan when she renews in cash after it', async () => {

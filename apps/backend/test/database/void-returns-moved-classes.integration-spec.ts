@@ -112,6 +112,52 @@ describe('voiding a renewal that took a class given back', () => {
     expect((await world.plansOf(client))[0]).toBe(`${wholeOld}, 0 + 0`);
   });
 
+  it('undoes a renewal that started the day the old plan did', async () => {
+    const { client, old, paymentId } = await world.spentAndRenewed(
+      'Mismo día',
+      {
+        oldStartsOn: '2026-09-21',
+        startsOn: '2026-09-21',
+      },
+    );
+    await world.giveBase(old.id);
+    const later = await world.bookOn(client, '2026-09-26');
+    await world.giveExtra(client, old.id, 'campaign');
+    await world.confirm(paymentId);
+    expect(await world.plansOf(client)).toEqual([
+      '2026-09-21 → 2026-10-15, 0 + 0',
+      '2026-09-21 → 2026-10-20, 8 + 1',
+    ]);
+    expect(await world.paidBy(later.id, old.id)).toBe('BOOKED new');
+    await world.voidSale(paymentId);
+    expect((await world.plansOf(client))[0]).toBe(
+      '2026-09-21 → 2026-10-15, 0 + 1',
+    );
+    expect(await world.paidBy(later.id, old.id)).toBe('BOOKED old');
+  });
+
+  // The database keeps one live gift for each Client.
+  it('carries the welcome gift there and back, half used or whole', async () => {
+    for (const classes of [1, 2]) {
+      const { client, old, paymentId } = await world.spentAndRenewed('Regalo');
+      await world.giveExtra(client, old.id, 'gift_new_client', classes);
+      if (classes === 2) await world.bookOn(client, '2026-09-23');
+      await world.confirm(paymentId);
+      expect((await world.plansOf(client))[1]).toMatch(/8 \+ 1$/);
+      await world.voidSale(paymentId);
+      expect((await world.plansOf(client))[0]).toBe(`${wholeOld}, 0 + 1`);
+    }
+  });
+
+  it('gives it back to a plan that is over when its end has passed', async () => {
+    const { client, old, paymentId } = await world.spentAndRenewed('Pasada');
+    await world.giveBase(old.id);
+    await world.confirm(paymentId);
+    // The 21st of October.
+    await world.voidSale(paymentId, after(30 * 24));
+    expect((await world.plansOf(client))[0]).toBe(`${wholeOld}, 1 + 0`);
+  });
+
   // Its Guest Pass names the Plan that holds it, which later voids read.
   it('takes the pass of an invitation along, there and back', async () => {
     const { client, old, paymentId } =

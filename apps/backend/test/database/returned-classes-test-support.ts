@@ -23,12 +23,16 @@ export const startReturnedClassesWorld = async () => {
   /** Renews a Plan with no classes left, for the 25th, and waits for review. */
   const spentAndRenewed = async (
     name: string,
-    options: { planId?: string; startsOn?: string } = {},
+    options: {
+      planId?: string;
+      startsOn?: string;
+      oldStartsOn?: string;
+    } = {},
   ) => {
     const client = await world.newClient(name);
     const old = await world.sell(
       client.clientId,
-      '2026-09-01',
+      options.oldStartsOn ?? '2026-09-01',
       '2026-10-15',
       0,
     );
