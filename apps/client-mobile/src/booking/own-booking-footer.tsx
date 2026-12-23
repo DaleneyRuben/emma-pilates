@@ -8,7 +8,6 @@ import {
   useMountedAt,
 } from "@pilates/mobile-core";
 import { useRef, useState } from "react";
-import { StyleSheet } from "react-native";
 
 import { useClientFetcher } from "../client-fetcher";
 import { BlockedFooter } from "./blocked-footer";
@@ -140,7 +139,7 @@ function BookedFooter({
       />
       {failure === null ? null : (
         // C04p6, C04p7: a 13 pt sentence under the footer's action.
-        <InlineError centered field style={styles.centered}>
+        <InlineError centered field>
           {failure}
         </InlineError>
       )}
@@ -178,7 +177,3 @@ function BookedFooter({
     </>
   );
 }
-
-const styles = StyleSheet.create({
-  centered: { textAlign: "center" },
-});
