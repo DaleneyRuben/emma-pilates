@@ -11,6 +11,7 @@ import { scheduleAuthorizationRows } from './schedule-authorization';
 import { studioFactsAuthorizationRows } from './studio-facts-authorization';
 import { supplyMovementAuthorizationRows } from './supply-movement-authorization';
 import { staffPhotoAuthorizationRows } from './staff-photo-authorization';
+import { firstClassAuthorizationRows } from './first-class-authorization';
 import { unfinishedPurchaseAuthorizationRows } from './unfinished-purchase-authorization';
 import { transferQrAuthorizationRows } from './transfer-qr-authorization';
 import { walkthroughAuthorizationRows } from './walkthrough-authorization';
@@ -279,6 +280,7 @@ export const authorizationMatrix: Record<string, MatrixRow> = {
     { realIds: { clientId: 'clientId' } },
   ),
   ...unfinishedPurchaseAuthorizationRows(),
+  ...firstClassAuthorizationRows(),
   // BKM-008: extra classes. Administrator only; Coordinator sees no money
   // and does not grant classes. Body must pass the DTO before the Role check.
   'POST /api/v1/administrator/clients/{clientId}/allowance-adjustments':

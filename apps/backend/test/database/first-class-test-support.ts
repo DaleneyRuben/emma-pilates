@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { createPrismaFirstClass } from '../../src/booking/first-class/prisma-first-class';
+import { createPrismaContactLists } from '../../src/booking/first-class/prisma-contact-lists';
 import { openGuestPass } from '../../src/booking/payments/open-guest-pass';
 import {
   day,
@@ -115,16 +115,9 @@ export const startFirstClassWorld = async () => {
           .commands(at)
           .createPurchaseIntent({ planId: plan.id }, client, randomUUID())
       ).id,
+    lists: (at: Date) => createPrismaContactLists(prisma, { now: () => at }),
     firstClass: (at: Date) =>
-      createPrismaFirstClass(prisma, {
-        now: () => at,
-        withUnfinishedPurchase: async (principal) =>
-          new Set(
-            (await studio.purchases(at).list(principal)).items.map(
-              (item) => item.clientId,
-            ),
-          ),
-      }),
+      createPrismaContactLists(prisma, { now: () => at }).firstClass,
   };
 };
 

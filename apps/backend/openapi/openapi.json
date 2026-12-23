@@ -7442,6 +7442,33 @@
         ]
       }
     },
+    "/api/v1/administrator/first-class": {
+      "get": {
+        "operationId": "listFirstClass",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FirstClassListDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "FirstClass"
+        ]
+      }
+    },
     "/api/v1/administrator/clients/{clientId}/acquisition": {
       "get": {
         "operationId": "getClientAcquisition",
@@ -21585,6 +21612,123 @@
         },
         "required": [
           "purchase"
+        ]
+      },
+      "FirstClassItemDto": {
+        "type": "object",
+        "properties": {
+          "clientId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "photo": {
+            "nullable": true,
+            "description": "Her photo (FIX-041), null while her initials stand in",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ClientPhotoDto"
+              }
+            ]
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true
+          },
+          "attended": {
+            "type": "boolean",
+            "description": "False when she missed it"
+          },
+          "origin": {
+            "type": "string",
+            "enum": [
+              "guest",
+              "single_class"
+            ]
+          },
+          "hostName": {
+            "type": "string",
+            "nullable": true,
+            "description": "Who invited her, for a guest"
+          },
+          "startsAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "classTypeName": {
+            "type": "string"
+          },
+          "trainerName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "clientId",
+          "name",
+          "photo",
+          "phone",
+          "attended",
+          "origin",
+          "hostName",
+          "startsAt",
+          "classTypeName",
+          "trainerName"
+        ]
+      },
+      "FirstClassMonthDto": {
+        "type": "object",
+        "properties": {
+          "came": {
+            "type": "integer",
+            "description": "Came for the first time this month"
+          },
+          "bought": {
+            "type": "integer",
+            "description": "Of those, bought a Plan"
+          },
+          "withoutPlan": {
+            "type": "integer",
+            "description": "Of those, no Plan yet"
+          }
+        },
+        "required": [
+          "came",
+          "bought",
+          "withoutPlan"
+        ]
+      },
+      "FirstClassListDto": {
+        "type": "object",
+        "properties": {
+          "missed": {
+            "description": "Missed the first class",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FirstClassItemDto"
+            }
+          },
+          "came": {
+            "description": "Came and bought no Plan",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FirstClassItemDto"
+            }
+          },
+          "month": {
+            "$ref": "#/components/schemas/FirstClassMonthDto"
+          },
+          "totalItems": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "missed",
+          "came",
+          "month",
+          "totalItems"
         ]
       },
       "AcquisitionReferrerDto": {

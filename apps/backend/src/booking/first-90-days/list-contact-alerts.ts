@@ -98,6 +98,8 @@ type ListContactAlertsDependencies = {
   now: () => Date;
   today: (instant: Date) => Date;
   findOpen(): Promise<OpenContactAlert[]>;
+  /** Clients «Compras sin terminar» or «Primera clase» show: one list each. */
+  onAnotherList?: () => Promise<ReadonlySet<string>>;
 };
 
 export const listContactAlerts = async (
@@ -105,9 +107,13 @@ export const listContactAlerts = async (
   dependencies: ListContactAlertsDependencies,
 ): Promise<{ items: ContactAlertItem[]; totalItems: number }> => {
   requireOperations(principal);
+  const [open, elsewhere] = await Promise.all([
+    dependencies.findOpen(),
+    dependencies.onAnotherList?.() ?? new Set<string>(),
+  ]);
   const items = visibleContactAlerts(
-    await dependencies.findOpen(),
+    open,
     dependencies.today(dependencies.now()),
-  );
+  ).filter((item) => !elsewhere.has(item.clientId));
   return { items, totalItems: items.length };
 };

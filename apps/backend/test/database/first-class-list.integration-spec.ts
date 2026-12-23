@@ -1,4 +1,7 @@
+import { listContactAlerts } from '../../src/booking/first-90-days/list-contact-alerts';
+import { createPrismaContactAlerts } from '../../src/booking/first-90-days/prisma-contact-alerts';
 import { createPrismaVoidPayment } from '../../src/booking/payments/prisma-void-payment';
+import { boliviaDate } from '../../src/time/bolivia-time';
 import {
   day,
   hour,
@@ -122,6 +125,39 @@ describe('First class list (PostgreSQL)', () => {
       .markContacted(purchaseIntentId, studio.administrator);
 
     await expect(names(at)).resolves.toEqual({ missed: [], came: [] });
+  });
+
+  it('keeps who another list shows out of the follow-up', async () => {
+    const follow = async (at: Date) => {
+      const { items } = await listContactAlerts(studio.administrator, {
+        now: () => at,
+        today: boliviaDate,
+        findOpen: createPrismaContactAlerts(studio.prisma, () => at).findOpen,
+        onAnotherList: () =>
+          studio.lists(at).beforeFollowUp(studio.administrator),
+      });
+      return items.map((item) => item.name);
+    };
+    const alert = (clientId: string) =>
+      studio.prisma.contactAlert.create({
+        data: {
+          clientId,
+          reason: 'FEWER_THAN_2_CLASSES_BY_DAY_15',
+          openedAt: studio.later(2 * day),
+        },
+      });
+    const came = await studio.withSingleClass('Solo primera clase');
+    await studio.book(came, studio.later(day), 'ATTENDED');
+    const buying = await studio.withSingleClass('Solo compras');
+    await studio.beginFor(buying, studio.later(2 * day));
+    const quiet = await studio.withSingleClass('Solo seguimiento');
+    await Promise.all(
+      [came, buying, quiet].map(({ clientId }) => alert(clientId)),
+    );
+
+    await expect(follow(studio.later(2 * day + hour))).resolves.toEqual([
+      'Solo seguimiento',
+    ]);
   });
 
   it('is only for the Administrator and the Coordinator', async () => {

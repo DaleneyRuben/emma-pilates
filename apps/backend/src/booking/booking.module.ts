@@ -186,6 +186,7 @@ import { clientSalesWiring } from './payments/client-sales/client-sales.controll
 import { clientPhotoWiring } from './client/client-photo-wiring';
 import { clientHomeWiring } from './client/home/client-home-wiring';
 import { staffPhotoWiring } from './staff/photo/staff-photo-wiring';
+import { firstClassWiring } from './first-class/first-class-wiring';
 import { first90DaysWiring } from './first-90-days/first-90-days-wiring';
 import { invoiceDataWiring } from './payments/invoice-data/invoice-data-wiring';
 import { invoiceFileWiring } from './payments/invoice-file/invoice-file-wiring';
@@ -242,6 +243,7 @@ import { observationWiring } from './payments/observation/observation-wiring';
     ...trainerPendingAttendanceWiring.controllers,
     ...clientSalesWiring.controllers,
     ...unfinishedPurchasesWiring.controllers,
+    ...firstClassWiring.controllers,
     ...acquisitionWiring.controllers,
     ...clientPhotoWiring.controllers,
     ...clientHomeWiring.controllers,
@@ -628,6 +630,7 @@ import { observationWiring } from './payments/observation/observation-wiring';
     ...trainerPendingAttendanceWiring.providers(PRISMA_CLIENT),
     ...clientSalesWiring.providers(PRISMA_CLIENT),
     ...unfinishedPurchasesWiring.providers(PRISMA_CLIENT),
+    ...firstClassWiring.providers(PRISMA_CLIENT),
     ...acquisitionWiring.providers(PRISMA_CLIENT),
     ...clientPhotoWiring.providers(PRISMA_CLIENT),
     ...clientHomeWiring.providers(PRISMA_CLIENT),
