@@ -66,6 +66,7 @@ Members send:
 | Financial info → Purchase history | Payments recorded by the Assistant (cash or a transfer receipt she photographs), transfer approvals and rejection reasons by the Administrator | Required for those Roles | App functionality |
 | Photos and videos → Photos | **New 2026-11-22.** Her profile photo (FIX-041, gallery); a transfer receipt at the front desk, the photo of an issued invoice (FIX-044), and her payout QR, each from the camera or the gallery | Optional | App functionality |
 | Files and docs → Files and docs | **New 2026-11-22.** An issued invoice as a PDF picked from the phone's files (FIX-049, `expo-document-picker`) | Optional | App functionality |
+| Health and fitness → Health info | **New 2026-12-23, with 1.7.0.** The optional note (up to 500 characters) of a health pause, which Administrators and the Coordinator write about a Client's plan ([ADR-0017](../booking/docs/adr/0017-pause-a-plan-for-health.md)) | Optional | App functionality |
 | App activity → Other actions | Attendance, Bookings made for Clients, the Nutritionist's availability, cash closes, equipment fault reports, freeze approvals and refusals | Required | App functionality |
 | App activity → Other user-generated content | as in the Client app («Enviar comentarios»); the description of an equipment fault (up to 500 characters), the note on a cash close, and the message on a freeze refusal | Optional | App functionality |
 | App info and performance → Crash logs | as in the Client app | Required | App functionality |
@@ -85,9 +86,10 @@ Update the Play form for both apps with REL-004 before the next store build.
 
 ## Not collected (both apps)
 
-Location, contacts, health and fitness data (Evaluations are appointments
-only: no measurements, results, or notes exist in the schema), messages, audio,
-video, calendar, web browsing, installed apps, search history kept on the
+Location, contacts, fitness data, health info in the Client app (Evaluations
+are appointments only: no measurements, results, or notes exist in the schema;
+the Staff app does collect health info, the optional note of a health pause),
+messages, audio, video, calendar, web browsing, installed apps, search history kept on the
 server, payment card numbers, advertising ID, and no analytics or ads SDK.
 The Client app collects no files or documents and no bank account data; the
 Staff app does (invoice PDFs, the payout QR). A Client downloading her

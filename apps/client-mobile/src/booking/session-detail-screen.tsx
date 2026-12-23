@@ -24,8 +24,8 @@ import {
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { useRef, useState } from "react";
+import { type ScrollView, StyleSheet, View } from "react-native";
 
 import { useBackLabel } from "../ui/back-label";
 import { useClientFetcher } from "../client-fetcher";
@@ -80,6 +80,7 @@ export function SessionDetailScreen({
     getGetSessionQueryKey(route.params.sessionId),
   ]);
   const studioRules = useStudioRules(fetcher);
+  const scroller = useRef<ScrollView>(null);
   // AFT-017a: asked for once, until she closes or answers the late sheet.
   const [lateAsked, setLateAsked] = useState(route.params.lateCancel === true);
   const ownBookingId =
@@ -224,6 +225,7 @@ export function SessionDetailScreen({
       {header}
       <FootScrollView
         contentContainerStyle={[styles.content, (inPanel || wide) && styles.contentWide]}
+        ref={scroller}
         testID="session-detail-scroll"
       >
         <SessionHero detail={detail} showDay={!inPanel} waitlisted={waitlisted} />
@@ -281,6 +283,8 @@ export function SessionDetailScreen({
                   queryClient.invalidateQueries({ queryKey: getListUpcomingBookingsQueryKey() }),
                 ])
               }
+              // C04p7: her failed cancellation ends the class, under the bar until it scrolls.
+              onFailureShown={() => scroller.current?.scrollToEnd({ animated: true })}
               onOpenBooking={() => navigation.navigate("Bookings", { screen: "MyBookings" })}
             />
           ) : refusal !== null ? (

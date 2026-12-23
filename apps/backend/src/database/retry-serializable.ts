@@ -20,8 +20,12 @@ type PrismaFailure = {
   meta?: { driverAdapterError?: { cause?: { originalCode?: unknown } } };
 };
 
-// A raw query (such as a FOR UPDATE lock) reports a serialization failure as
-// P2010 carrying the PostgreSQL 40001 code instead of P2034, and a conflict
+// PostgreSQL's serialization failure and its deadlock: a fresh try clears both.
+const isConflictCode = (code: unknown): boolean =>
+  code === '40001' || code === '40P01';
+
+// A raw query (such as a FOR UPDATE lock) reports either as P2010
+// carrying the PostgreSQL code instead of P2034, and a conflict
 // found at COMMIT arrives as the bare driver adapter error (OBS20).
 export const isWriteConflict = (error: unknown): boolean => {
   if (typeof error !== 'object' || error === null) return false;
@@ -30,9 +34,9 @@ export const isWriteConflict = (error: unknown): boolean => {
   return (
     failure.code === 'P2034' ||
     (failure.code === 'P2010' &&
-      failure.meta?.driverAdapterError?.cause?.originalCode === '40001') ||
+      isConflictCode(failure.meta?.driverAdapterError?.cause?.originalCode)) ||
     (failure.name === 'DriverAdapterError' &&
-      failure.cause?.originalCode === '40001')
+      isConflictCode(failure.cause?.originalCode))
   );
 };
 

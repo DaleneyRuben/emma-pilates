@@ -50,7 +50,7 @@ env:
     notVisible: "Revisa tu correo nuevo"
     timeout: 10000
 - takeScreenshot: client-email-4-cancelado
-- tapOn: "Volver"
+- tapOn: "Volver.*"
 - extendedWaitUntil:
     visible: "Editar"
     timeout: 10000

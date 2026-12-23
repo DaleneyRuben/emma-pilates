@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, screen as current, within } from "@testing-library/react-native";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
 import { onlineManager } from "@tanstack/react-query";
-import { StyleSheet } from "react-native";
+import { ScrollView, StyleSheet } from "react-native";
 
 import { jsonResponse } from "../test-support";
 import { at, baseRoutes, cancellable, facts, hour, openMyBookings } from "./my-bookings-fixtures";
@@ -131,5 +131,29 @@ describe("Client Session detail without a connection", () => {
       "No pudimos cancelar la reserva. Revisa tu conexión e inténtalo otra vez.",
     );
     expect(StyleSheet.flatten(sentence.props.style).textAlign).toBeUndefined();
+  });
+
+  // With the class not scrolled the sentence landed under the tab bar, as if
+  // the class had been cancelled (iPhone and Android tablet, 2026-12-23).
+  it("scrolls to a cancellation's failure once it is laid out", async () => {
+    const scrollToEnd = jest
+      .spyOn(ScrollView.prototype as { scrollToEnd: (to: object) => void }, "scrollToEnd")
+      .mockImplementation(() => undefined);
+    const { routes, state } = server();
+    const screen = await openMyBookings(routes);
+    await openClass();
+    await screen.findByText("Sobre la clase");
+
+    state.reachable = false;
+    await fireEvent.press(screen.getByTestId("session-cancel"));
+    await fireEvent.press(await screen.findByTestId("session-cancel-confirm"));
+    const failure = await screen.findByTestId("session-cancel-failure");
+    expect(scrollToEnd).not.toHaveBeenCalled();
+
+    await fireEvent(failure, "layout", {
+      nativeEvent: { layout: { height: 42, width: 343, x: 0, y: 60 } },
+    });
+    expect(scrollToEnd).toHaveBeenCalledWith({ animated: true });
+    scrollToEnd.mockRestore();
   });
 });

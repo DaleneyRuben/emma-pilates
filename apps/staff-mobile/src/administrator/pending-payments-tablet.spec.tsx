@@ -146,7 +146,9 @@ describe("Pagos pendientes on a tablet", () => {
     await waitFor(() =>
       expect(detail().getByText("Andrea Roca · Paquete de 8 clases")).toBeOnTheScreen(),
     );
-    expect(screen.getByText("Rechazaste el pago de Carla")).toBeOnTheScreen();
+    // Under the panel's title, never over its actions (iPad, 2026-12-23).
+    expect(detail().getByText("Rechazaste el pago de Carla")).toBeOnTheScreen();
+    expect(detail().getByTestId("review-decided-notice")).toHaveStyle({ position: "relative" });
     expect(detail().getByText("2 de 2 por confirmar")).toBeOnTheScreen();
     expect(screen.getByTestId("pending-payment-payment-2")).toHaveStyle({
       backgroundColor: "#93615D",

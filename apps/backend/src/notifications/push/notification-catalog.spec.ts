@@ -19,6 +19,8 @@ const audible = [
   'equipment_issue_reported',
   // Staff usability 1.1 (owner, 2026-12-05): «Falta tomar asistencia».
   'attendance_reminder',
+  // Follow-up 338b: the preventa push says its own approved text.
+  'presale_started',
 ];
 const silent = [
   'evaluation_booked',

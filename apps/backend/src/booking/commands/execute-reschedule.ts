@@ -1,6 +1,9 @@
 import { findHeldSubscription } from './held-subscription';
 import type { Prisma } from '../../generated/prisma/client';
-import { BookingState } from '../../generated/prisma/client';
+import {
+  BookingState,
+  WaitlistClosureReason,
+} from '../../generated/prisma/client';
 import type { AuthenticatedPrincipal } from '../../system-identity/authentication/resolve-authenticated-principal';
 import {
   readBookingWindowDays,
@@ -13,15 +16,37 @@ import {
 import { refuseGuestPassLastPlace } from './guest-pass-reschedule';
 import { rescheduleBooking } from './reschedule-booking';
 import { moveConsumptionToBooking } from './restore-class';
-import { loadSession } from './waitlist-promotion';
+import {
+  loadSession,
+  promoteWaitlistInTransaction,
+  type WaitlistPromotionDependencies,
+} from './waitlist-promotion';
 import { overlappingBookingWhere } from './overlapping-booking';
+
+// A move promotes the Waitlists of both Sessions, the target's first. Two
+// Clients swapping Sessions would take them in opposite orders and deadlock,
+// so every move first locks its two Sessions in one order. NO KEY UPDATE lets
+// new Bookings still reference them.
+export const lockSessionsOfMove = async (
+  transaction: Prisma.TransactionClient,
+  command: { bookingId: string; targetSessionId: string },
+): Promise<void> => {
+  await transaction.$queryRaw`
+    SELECT id FROM booking.sessions
+    WHERE id = ${command.targetSessionId}::uuid
+       OR id = (SELECT session_id FROM booking.bookings
+                WHERE id = ${command.bookingId}::uuid)
+    ORDER BY id
+    FOR NO KEY UPDATE`;
+};
 
 export function executeReschedule(
   transaction: Prisma.TransactionClient,
   command: { bookingId: string; targetSessionId: string },
   principal: AuthenticatedPrincipal,
-  now: () => Date,
+  dependencies: WaitlistPromotionDependencies,
 ): Promise<{ id: string }> {
+  const { now } = dependencies;
   return rescheduleBooking(command, {
     principal,
     loadBooking: async (bookingId) => {
@@ -104,6 +129,31 @@ export function executeReschedule(
         fromBookingId: input.bookingId,
         toBookingId: replacement.id,
       });
+
+      // Booking ADR-0016: the place she leaves goes to that Waitlist, as a
+      // cancellation's does.
+      const left = await transaction.booking.findUniqueOrThrow({
+        where: { id: input.bookingId },
+        select: { sessionId: true },
+      });
+      // An entry of hers from before she had this place would take it back.
+      await transaction.waitlistEntry.updateMany({
+        where: {
+          sessionId: left.sessionId,
+          clientId: input.clientId,
+          closedAt: null,
+        },
+        data: {
+          closedAt: new Date(),
+          closedByAccountId: input.rescheduledByAccountId,
+          closureReason: WaitlistClosureReason.LEFT,
+        },
+      });
+      await promoteWaitlistInTransaction(
+        transaction,
+        left.sessionId,
+        dependencies,
+      );
 
       return replacement;
     },

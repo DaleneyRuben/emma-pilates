@@ -60,6 +60,17 @@ describe("A notice inside a nested Screen", () => {
     expect(onAction).toHaveBeenCalledTimes(1);
   });
 
+  // E-D39T: a notice under a panel's title stays in the panel, in its column.
+  it("leaves an inline notice in its panel", async () => {
+    const screen = await render(
+      panel(<BrandToast brief inline testID="toast" title="Confirmaste el pago de Sofía" />),
+    );
+
+    const toast = within(screen.getByTestId("inner")).getByTestId("toast");
+    expect(toast).toHaveStyle({ bottom: 0, left: 0, position: "relative", right: 0 });
+    expect(screen.queryByTestId("notice-layer")).toBeNull();
+  });
+
   it("stays where it is on a screen of its own", async () => {
     const screen = await render(
       <Screen>

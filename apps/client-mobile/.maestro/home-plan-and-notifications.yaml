@@ -77,7 +77,7 @@ env:
     visible: "Cómo funciona"
     timeout: 15000
 - takeScreenshot: client-home-2-referidos
-- tapOn: "Volver"
+- tapOn: "Volver.*"
 - extendedWaitUntil:
     visible:
       id: "home-plan-card"
@@ -89,7 +89,7 @@ env:
     timeout: 10000
 - assertVisible: "Renovar mi plan"
 - takeScreenshot: client-home-3-miplan
-- tapOn: "Volver"
+- tapOn: "Volver.*"
 - tapOn:
     text: "Evaluación nutricional"
 - extendedWaitUntil:
@@ -116,7 +116,7 @@ env:
     visible: "Reserva tu evaluación|Tu cita · .*"
     timeout: 10000
 - takeScreenshot: client-home-6-evaluacion
-- tapOn: "Volver"
+- tapOn: "Volver.*"
 - extendedWaitUntil:
     visible:
       text: ".*Tu clase de .* fue cancelada.*"
