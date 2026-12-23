@@ -15627,3 +15627,13 @@ A. **Mis reservas (client).** Open Mis reservas once, stop the API, go to anothe
    - While the strip shows, the clock and the battery are white on it. They are dark again when it goes. On Inicio, which says it under the greeting, they stay dark.
 B. **Opening without a server (client and staff).** With a session saved, close the app, stop the API and open it. In the middle of the screen: the red alert on a white disc, «No pudimos conectarnos», «Revisa tu conexión e inténtalo de nuevo.» and **Reintentar**, whose button is at most 400 wide on a tablet. Start the API and tap it: the app opens.
 C. **The disabled main button (both apps).** The solid rose at 40 % with its white label, or its reason. Look at **Confirmar cambio** before choosing a class (client) and at **Confirmar rechazo** before writing the reason (staff). Enabled, it is at full strength, with nothing left of the dashed outline on Android. A disabled secondary button keeps its dashed outline. VoiceOver and TalkBack say it is disabled, and the reason.
+
+## Test 263: the corrections of the pauses round (iPhone, 2026-12-22)
+
+JavaScript only. Check on a phone and a tablet of each platform.
+
+A. **Pausar plan (client).** Choose both days and tap **Motivo**: the form moves up and the field stays in sight over the keyboard.
+B. **Reservar on a paused day (client).** **Ver mi pausa** is at the right of the card with its arrow, as on Inicio.
+C. **A payment waiting for a new receipt (staff).** «Monto pagado» reads whole on one line, with «Esperando nuevo comprobante» under it on a phone.
+D. **Refusing (staff).** **Rechazar con un motivo** in Revisar pausa and **Rechazar** in a request for days off are outlined in red.
+E. **After Dar la pausa (staff).** Scroll down the Client's file, give a health pause: the file comes back at its top, with «En pausa» in sight. The same after changing or ending one.
