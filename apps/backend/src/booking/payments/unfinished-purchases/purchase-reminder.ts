@@ -10,6 +10,8 @@ const leadMilliseconds = 4 * 60 * minuteMilliseconds;
 const morningMinute = 9 * 60;
 const eveningMinute = 20 * 60;
 const nightMinute = 21 * 60;
+// The job runs every five minutes: closer to the night it could miss it.
+const lastEveningMinute = nightMinute - 15;
 
 const minuteOfDay = (instant: Date): number =>
   Math.floor(
@@ -27,7 +29,7 @@ export const isNight = (instant: Date): boolean => {
 // at 20:00 the evening before.
 export const purchaseReminderDueAt = (expiresAt: Date): Date => {
   const due = new Date(expiresAt.getTime() - leadMilliseconds);
-  if (!isNight(due)) return due;
+  if (!isNight(due) && minuteOfDay(due) < lastEveningMinute) return due;
   const evening =
     minuteOfDay(due) < morningMinute
       ? addCivilDays(boliviaDate(due), -1)
@@ -63,7 +65,9 @@ export const purchaseReminderNotice = (facts: {
     message: `Si ya pagaste, envía tu comprobante ${
       today ? 'antes de las' : 'hasta mañana a las'
     } ${clock(facts.expiresAt)}.`,
-    destination: { type: 'payment', id: facts.purchaseIntentId },
+    // Installed 1.6.0 apps do not know this type and follow the destination:
+    // choosing the Plan again takes her back to the same purchase.
+    destination: { type: 'plans', id: facts.purchaseIntentId },
     occurredAt: facts.occurredAt,
   };
 };

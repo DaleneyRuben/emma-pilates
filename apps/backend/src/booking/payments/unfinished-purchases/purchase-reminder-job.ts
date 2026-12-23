@@ -41,7 +41,6 @@ export const createPurchaseReminderJob = (
       orderBy: { id: 'asc' },
       select: {
         id: true,
-        createdAt: true,
         expiresAt: true,
         client: {
           select: { account: { select: { id: true, deletedAt: true } } },
@@ -51,10 +50,7 @@ export const createPurchaseReminderJob = (
     const due = candidates.flatMap(({ client, ...purchase }) => {
       const dueAt = purchaseReminderDueAt(purchase.expiresAt);
       const { account } = client;
-      return account !== null &&
-        account.deletedAt === null &&
-        dueAt <= instant &&
-        dueAt > purchase.createdAt
+      return account !== null && account.deletedAt === null && dueAt <= instant
         ? [{ ...purchase, accountId: account.id }]
         : [];
     });
