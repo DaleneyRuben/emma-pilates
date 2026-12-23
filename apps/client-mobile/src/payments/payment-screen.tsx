@@ -90,8 +90,11 @@ export function PaymentScreen({ route }: { route?: { params?: PaymentParams } } 
   const [error, setError] = useState<string | null>(null);
   // Sent or closed by her, the purchase is over and the API no longer finds
   // it: the screen keeps drawing it until the next one covers it.
-  const [finished, setFinished] = useState<PurchaseIntentDto | null>(null);
-  const current = finished ?? purchase;
+  const [finished, setFinished] = useState<{
+    photo: string | null;
+    purchase: PurchaseIntentDto;
+  } | null>(null);
+  const current = finished?.purchase ?? purchase;
   const intentId = current?.id ?? "";
   const kept = useKeptReceipt(current?.id);
   // Walkthrough n.º 7 (C10u): the picked photo and how far its upload got.
@@ -99,16 +102,17 @@ export function PaymentScreen({ route }: { route?: { params?: PaymentParams } } 
     onError: setError,
     onStart: () => setError(null),
     upload: async (picked, onProgress) => {
+      const keep = kept.start();
       const attached = await uploadReceipt(picked, intentId, fetcher, undefined, onProgress);
-      await kept.keep(picked.uri);
+      await keep(picked.uri);
       return attached;
     },
   });
   // The photo she chose before leaving this screen, or closing the app.
-  const photo = receipt?.localUri ?? kept.uri;
+  const photo = finished === null ? (receipt?.localUri ?? kept.uri) : finished.photo;
   const receiptRow =
-    rowState.status === "empty" && kept.uri !== null
-      ? ({ localUri: kept.uri, status: "ready" } as const)
+    rowState.status === "empty" && photo !== null
+      ? ({ localUri: photo, status: "ready" } as const)
       : rowState;
   const change = useChangePlan();
   // Back on it after the result: there is nothing left to send here.
@@ -191,7 +195,7 @@ export function PaymentScreen({ route }: { route?: { params?: PaymentParams } } 
         }
         throw new Error("submit_failed");
       }
-      setFinished(current);
+      setFinished({ photo, purchase: current });
       void kept.forget();
       await queryClient.invalidateQueries({ queryKey: getGetCurrentPaymentQueryKey() });
       navigation.navigate("PaymentStatus");
@@ -309,9 +313,10 @@ export function PaymentScreen({ route }: { route?: { params?: PaymentParams } } 
       />
       <ChangePlanSheet
         change={change}
+        busy={invoice.loading}
         hasPhoto={photo !== null}
         onClosed={() => {
-          setFinished(current);
+          setFinished({ photo, purchase: current });
           navigation.popTo("Plans", { purchaseClosed: true });
         }}
         onSend={() => {

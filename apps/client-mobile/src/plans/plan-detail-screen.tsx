@@ -2,7 +2,6 @@ import {
   type ClientSubscriptionDto,
   createPurchaseIntent,
   getCurrentPurchaseIntent,
-  getGetCurrentPurchaseIntentQueryKey,
   getListPlansQueryKey,
   useGetCurrentClientSubscription,
   useGetPlan,
@@ -41,6 +40,7 @@ import { useBackLabel } from "../ui/back-label";
 import { useClientFetcher } from "../client-fetcher";
 import { formatCivilDate } from "../home/home-format";
 import { ChangePlanSheet, useChangePlan } from "../payments/change-plan";
+import { rememberOpenPurchase } from "../payments/open-purchase";
 import { PlanBreakdown, PlanIncludes } from "./plan-detail-parts";
 import { formatBolivianos } from "./plan-format";
 import { PlanDetailLoading } from "./plans-loading";
@@ -174,7 +174,7 @@ export function PlanDetailScreen({ route }: { route: { params: { planId: string 
       }
       price.settle();
       if (created.status === 201) {
-        await queryClient.invalidateQueries({ queryKey: getGetCurrentPurchaseIntentQueryKey() });
+        await rememberOpenPurchase(queryClient, created);
         navigation.navigate("Payment", { purchaseIntentId: created.data.id });
         return;
       }
@@ -182,6 +182,7 @@ export function PlanDetailScreen({ route }: { route: { params: { planId: string 
       if (code === "purchase_intent_open_exists") {
         const open = await getCurrentPurchaseIntent(undefined, fetcher);
         if (open.status === 200) {
+          await rememberOpenPurchase(queryClient, open);
           if (open.data.planId === detail.id) {
             navigation.navigate("Payment", { purchaseIntentId: open.data.id });
             return;

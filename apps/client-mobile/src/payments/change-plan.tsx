@@ -6,6 +6,7 @@ import {
   type PurchaseIntentDto,
 } from "@pilates/api-contracts";
 import {
+  classCountLabel,
   colors,
   FormSheet,
   Glyph,
@@ -16,14 +17,17 @@ import {
   Text,
 } from "@pilates/mobile-core";
 import { useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { problemCode } from "../booking/booking-rejection-copy";
 import { useClientFetcher } from "../client-fetcher";
 import { forgetReceipt } from "./kept-receipt";
 
-type Step = { failed: boolean; kind: "asking"; purchase: PurchaseIntentDto } | { kind: "sent" };
+type Next = () => Promise<void> | void;
+type Step =
+  | { failed: boolean; kind: "asking"; leaving?: true; purchase: PurchaseIntentDto }
+  | { kind: "sent" };
 
 /**
  * «Elegir otro plan» (owner, 2026-12-23): she closes her own open purchase,
@@ -36,8 +40,9 @@ export function useChangePlan() {
   const queryClient = useQueryClient();
   const [step, setStep] = useState<Step | null>(null);
   const [busy, setBusy] = useState(false);
+  const next = useRef<Next | null>(null);
 
-  const close = async (purchase: PurchaseIntentDto, onClosed: () => Promise<void> | void) => {
+  const close = async (purchase: PurchaseIntentDto, onClosed: Next, afterSheet: boolean) => {
     setBusy(true);
     setStep({ failed: false, kind: "asking", purchase });
     try {
@@ -50,8 +55,13 @@ export function useChangePlan() {
       // Already over by itself: she chooses again just the same.
       if (status !== 204 && status !== 404) throw new Error("close_failed");
       await forgetReceipt();
-      await onClosed();
-      setStep(null);
+      if (afterSheet) {
+        next.current = onClosed;
+        setStep({ failed: false, kind: "asking", leaving: true, purchase });
+      } else {
+        await onClosed();
+        setStep(null);
+      }
       void queryClient.invalidateQueries({ queryKey: getGetCurrentPurchaseIntentQueryKey() });
       void queryClient.invalidateQueries({ queryKey: getListPlansQueryKey() });
     } catch {
@@ -66,12 +76,21 @@ export function useChangePlan() {
     busy,
     close,
     dismiss: () => setStep(null),
+    /** The sheet has left the screen. */
+    dismissed: () => {
+      const follow = next.current;
+      next.current = null;
+      if (follow === null) return;
+      setStep(null);
+      void follow();
+    },
     step,
   };
 }
 
 /** I2-cerrar, I2-cerrar-foto, I2-detalle-otra and I2-cerrar-enviado. */
 export function ChangePlanSheet({
+  busy: waiting = false,
   change,
   hasPhoto = false,
   onClosed,
@@ -79,10 +98,13 @@ export function ChangePlanSheet({
   onStatus,
   other = false,
 }: {
+  /** What the receipt is sent with is not here yet. */
+  busy?: boolean;
   change: ReturnType<typeof useChangePlan>;
   /** She chose the photo and has not sent it. */
   hasPhoto?: boolean;
-  onClosed: () => Promise<void> | void;
+  /** From another Plan's detail it runs once this sheet is gone: another may follow. */
+  onClosed: Next;
   onSend: () => void;
   onStatus: () => void;
   /** From another Plan's detail, which she was about to buy. */
@@ -101,13 +123,19 @@ export function ChangePlanSheet({
       </FormSheet>
     );
   }
-  const { failed, purchase } = step;
-  const plan = `Tu compra de ${purchase.classAllowance} ${purchase.classAllowance === 1 ? "clase" : "clases"}`;
+  const { failed, leaving, purchase } = step;
+  const plan = `Tu compra de ${classCountLabel(purchase.classAllowance)}`;
   const warning = hasPhoto
     ? "Tienes una foto sin enviar: si ya pagaste, envíala."
     : "Si ya pagaste, no la cierres: envía tu comprobante.";
   return (
-    <FormSheet locked={busy} onClose={dismiss} testID="change-plan-sheet" visible>
+    <FormSheet
+      locked={busy}
+      onClose={dismiss}
+      onDismissed={change.dismissed}
+      testID="change-plan-sheet"
+      visible={leaving !== true}
+    >
       <SheetHeading>{other ? "Tienes otra compra abierta" : "¿Elegir otro plan?"}</SheetHeading>
       <Text variant="cuerpo">
         {other
@@ -116,7 +144,7 @@ export function ChangePlanSheet({
       </Text>
       {other || hasPhoto ? (
         <PrimaryButton
-          disabled={busy}
+          disabled={busy || waiting}
           label={other ? "Enviar ese comprobante" : "Enviar comprobante"}
           onPress={onSend}
         />
@@ -124,7 +152,7 @@ export function ChangePlanSheet({
       <OutlinedButton
         busy={busy}
         label={other ? "Cerrarla y elegir este plan" : "Cerrar y elegir otro plan"}
-        onPress={() => void change.close(purchase, onClosed)}
+        onPress={() => void change.close(purchase, onClosed, other)}
         tone="error"
       />
       {failed ? (

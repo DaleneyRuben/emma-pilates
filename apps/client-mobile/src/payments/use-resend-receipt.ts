@@ -1,8 +1,4 @@
-import {
-  createPurchaseIntent,
-  getCurrentPurchaseIntent,
-  getGetCurrentPurchaseIntentQueryKey,
-} from "@pilates/api-contracts";
+import { createPurchaseIntent, getCurrentPurchaseIntent } from "@pilates/api-contracts";
 import { boliviaCivilDate, type InvoiceData } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useQueryClient } from "@tanstack/react-query";
@@ -11,6 +7,7 @@ import { useRef, useState } from "react";
 
 import { problemCode } from "../booking/booking-rejection-copy";
 import { useClientFetcher } from "../client-fetcher";
+import { rememberOpenPurchase } from "./open-purchase";
 import type { PaymentParams } from "./payment-screen";
 
 type ResendNavigation = {
@@ -69,7 +66,7 @@ export function useResendReceipt() {
         fetcher,
       );
       if (created.status === 201) {
-        await queryClient.invalidateQueries({ queryKey: getGetCurrentPurchaseIntentQueryKey() });
+        await rememberOpenPurchase(queryClient, created);
         navigation.navigate("Payment", { purchaseIntentId: created.data.id, ...invoice });
         return;
       }
@@ -86,6 +83,7 @@ export function useResendReceipt() {
       if (code === "purchase_intent_open_exists") {
         const open = await getCurrentPurchaseIntent(undefined, fetcher);
         if (open.status === 200) {
+          await rememberOpenPurchase(queryClient, open);
           navigation.navigate("Payment", { purchaseIntentId: open.data.id, ...invoice });
           return;
         }
