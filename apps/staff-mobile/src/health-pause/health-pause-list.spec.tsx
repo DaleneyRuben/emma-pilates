@@ -3,7 +3,7 @@ import type { FreezeReviewDto } from "@pilates/api-contracts";
 import { Dimensions } from "react-native";
 
 import App from "../../App";
-import { approvedFreeze } from "../administrator/freeze-fixtures";
+import { approvedFreeze, requestedFreeze } from "../administrator/freeze-fixtures";
 import { createStaffRuntime, jsonResponse } from "../test-support";
 import { activePause, grantPreview } from "./health-pause-fixtures";
 import { pauseFetcher, pausesOf, pausesPath, useBoardDay } from "./health-pause-test-support";
@@ -23,10 +23,14 @@ const healthRow: FreezeReviewDto = {
   decidedByName: "Ana Méndez",
 };
 
-async function openPausas(decided = () => [healthRow, approvedFreeze], onEnd = () => {}) {
+async function openPausas(
+  decided = () => [healthRow, approvedFreeze],
+  onEnd = () => {},
+  requested: FreezeReviewDto[] = [],
+) {
   const fetcher = pauseFetcher("administrator", {
     "/api/v1/administrator/payments/pending": () => jsonResponse([]),
-    "/api/v1/administrator/freezes": () => jsonResponse([]),
+    "/api/v1/administrator/freezes": () => jsonResponse(requested),
     "/api/v1/administrator/freezes/decided": () => jsonResponse(decided()),
     [pausesPath]: () => jsonResponse(pausesOf([activePause])),
     [`${own}/preview`]: () =>
@@ -37,6 +41,9 @@ async function openPausas(decided = () => [healthRow, approvedFreeze], onEnd = (
       return jsonResponse({ id: "pause-1" });
     },
     [`/api/v1/administrator/freezes/${approvedFreeze.id}`]: () => jsonResponse(approvedFreeze),
+    [`/api/v1/administrator/freezes/${requestedFreeze.id}`]: () => jsonResponse(requestedFreeze),
+    [`POST /api/v1/administrator/freezes/${requestedFreeze.id}/decision`]: () =>
+      jsonResponse({ ...requestedFreeze, state: "approved" }),
   });
   const screen = await render(<App runtime={createStaffRuntime(fetcher, "administrator")} />);
   await fireEvent.press(await screen.findByRole("button", { name: /^Pausas/ }));
@@ -111,6 +118,30 @@ describe("Pausas with one for health", () => {
     expect(await screen.findByText("Le avisamos a Andrea.")).toBeOnTheScreen();
     expect(await panel().findByTestId("health-pause-facts")).toBeOnTheScreen();
     expect(pausas()).toBeOnTheScreen();
+    jest.restoreAllMocks();
+  });
+
+  it("lets a new decision's notice take the place of the last one on a tablet", async () => {
+    jest
+      .spyOn(Dimensions, "get")
+      .mockReturnValue({ width: 1024, height: 1366, scale: 2, fontScale: 1 });
+    const screen = await openPausas(
+      () => [healthRow],
+      () => {},
+      [requestedFreeze],
+    );
+    await fireEvent.press(screen.getByRole("button", { name: "Ver la pausa de Andrea Rocha" }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Terminar pausa" }));
+    const sheet = within(await screen.findByTestId("health-pause-end"));
+    await fireEvent.press(sheet.getByRole("button", { name: "Terminar pausa" }));
+    expect(await screen.findByText("Le avisamos a Andrea.")).toBeOnTheScreen();
+
+    await fireEvent.press(
+      screen.getByRole("button", { name: `Revisar la pausa de ${requestedFreeze.clientName}` }),
+    );
+    await fireEvent.press(await screen.findByRole("button", { name: "Aprobar" }));
+    expect(await screen.findByText("La clienta ya fue avisada.")).toBeOnTheScreen();
+    expect(screen.queryByText("Le avisamos a Andrea.")).toBeNull();
     jest.restoreAllMocks();
   });
 

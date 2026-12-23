@@ -286,6 +286,23 @@ describe("Mis facturas", () => {
 
   // Follow-up 289 (17T, S04): the list in the 392 pt panel, the chosen invoice
   // beside it with «Descargar» under its data.
+  // The notice of a panel stands on the whole screen, right over the tab bar.
+  it("says over the tab bar where a tablet saved the invoice", async () => {
+    mockDownloadInvoice.mockResolvedValue("downloads");
+    const screen = await openInvoices([ready], true);
+    await fireEvent.press(
+      await screen.findByRole("button", { name: /Paquete de 8 clases, jue 5 nov/ }),
+    );
+    await fireEvent.press(await screen.findByRole("button", { name: "Descargar" }));
+
+    const layer = within(await screen.findByTestId("notice-layer"));
+    expect(layer.getByTestId("invoice-toast")).toHaveStyle({
+      bottom: 22 + 68 + 16,
+      left: 16,
+      right: 16,
+    });
+  });
+
   it("opens an invoice beside the list on a tablet", async () => {
     mockDownloadInvoice.mockResolvedValue("shared");
     const screen = await openInvoices([ready, preparing], true);
