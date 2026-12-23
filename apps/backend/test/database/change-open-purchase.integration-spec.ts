@@ -255,5 +255,9 @@ describe('A Client who changes her open purchase (PostgreSQL)', () => {
     await expect(
       closeOwn(sent.id, client, later(4 * hour)),
     ).rejects.toMatchObject({ code: 'purchase_intent_not_open' });
+    // The app opens this payment, not «Se terminó el plazo», for that purchase.
+    await expect(
+      world.commands(later(4 * hour)).readCurrentPayment(client),
+    ).resolves.toMatchObject({ purchaseIntentId: sent.id, state: 'pending' });
   });
 });
