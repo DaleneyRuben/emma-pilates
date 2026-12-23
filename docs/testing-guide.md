@@ -15502,7 +15502,7 @@ D. **Staff.**
    - Notificaciones, as the Administrator: «Pausa · 14 al 20 dic», «Pausa de … aprobada por …»; a payment stays «Pago de … confirmado por …».
 E. **Notices the server writes, read by the 1.6.0 apps too.** «Pausa aprobada», «Pausa rechazada» with «Tu solicitud de pausa fue rechazada. Motivo: …», «Pausa por revisar» with «Tienes una solicitud de pausa pendiente.», and «Pausa de tu plan» on the locked screen. Notices already stored keep their old words.
 
-## Test 259: the health pause in the API (booking ADR-0017, follow-up 347)
+## Test 261: the health pause in the API (booking ADR-0017, follow-up 347)
 
 The API only: the screens come with their own item. Sign in as the fixture Administrator or Coordinator and call `/api/v1/administrator` with her token ([ADR-0017](../booking/docs/adr/0017-pause-a-plan-for-health.md)). Use a Client with a paid plan, one no-show and one Booking ahead.
 
@@ -15515,7 +15515,7 @@ F. **Notices.** The Client is told on every grant, new date and end, and not whe
 
 ## Test 260: Pausas, «En pausa» and the health pause in the admin web (follow-ups 345, 347 and 348)
 
-Needs the API of Tests 254 and 259. Look at 1440 and 390 px, as the Administrator and as the Coordinator (Test 24). Use a Client with a paid Plan, one no-show, one attended class and one Booking ahead.
+Needs the API of Tests 254 and 261. Look at 1440 and 390 px, as the Administrator and as the Coordinator (Test 24). Use a Client with a paid Plan, one no-show, one attended class and one Booking ahead.
 
 A. **Clientas › Pausas.** Two views: **Por decidir · N** and **Decididas**.
    - A pending row says the days asked and the new end of the Plan. It opens **{Nombre} · pausa** with what she asks, her Plan, «Vencería … (antes …)», her reason and a field for the refusal. **Aprobar** is first, then **Rechazar**, which asks before it refuses.
@@ -15529,7 +15529,7 @@ C. **Give a health pause.** In the file, **Acciones** starts with **Pausa por sa
    - After saving, the file says «Le avisamos a {nombre}.». A refusal goes back to the days with the reason and keeps what was written.
    - Without classes left or without a paid Plan the dialog says so and has no button. With a payment to regularize, the Administrator has **Ver el pago**, which opens Pagos with her name; the Coordinator reads «Lo resuelve la administradora.».
 D. **The block in the file.** Under the Plan: its days, when she can book, the end before and after, who gave it, who changed it last, and the note. **Cambiar pausa** opens the same two steps with its days. **Terminar pausa** ends one that started before today; **Quitar pausa**, in red, removes one that starts today or later. Both say what will happen before the question is answered.
-E. **Who sees it.** Only the Administrator and the Coordinator use this web. The staff app of Reception and Trainers shows the days and never the reason or the note (Test 259 C).
+E. **Who sees it.** Only the Administrator and the Coordinator use this web. The staff app of Reception and Trainers shows the days and never the reason or the note (Test 261 C).
 F. **The next Plan's name.** The file, the payment review and its confirmation say «próximo plan», never «plan siguiente».
 
 ## Test 254: a normal pause moves the next plan, in the API (booking ADR-0010)
@@ -15540,7 +15540,7 @@ A. **Asking moves nothing.** `POST /api/v1/freezes` for 5 days answers `201`. Bo
 B. **Approving moves both.** The plan ends 5 days later and the next one starts and ends 5 days later. The same happens to a renewal bought after the request, and to a transfer in review: confirm it after the approval and its plan starts on the moved day.
 C. **A class already booked in the next plan** on a day it no longer covers is cancelled and returned; one after the new start stays. The review lists it under `cancelledBookings`, with any Booking on the paused days, until somebody decides. The Client's notice ends with «Se canceló 1 reserva y la clase volvió a tu plan.» (or «Se cancelaron 2 reservas y las clases volvieron a tu plan.»); with none cancelled it stays as before, and the lock screen never shows that sentence.
 D. **The next plan has a pause of its own.** The approval answers `409` `freeze_next_plan_paused` and nothing changes.
-E. **A health pause over it.** Grant one that removes the normal pause and has fewer days (Test 259): the next plan comes back by the difference, never before its original date. Remove the health pause and the next plan returns to where the normal pause had left it.
+E. **A health pause over it.** Grant one that removes the normal pause and has fewer days (Test 261): the next plan comes back by the difference, never before its original date. Remove the health pause and the next plan returns to where the normal pause had left it.
 F. **Voiding the paused plan's sale.** Before the pause starts, the pause is taken off and the next plan returns to its original date. While it runs, the pause ends yesterday and the next plan starts later only by the days already paused.
 
 Specs: `freeze-moves.integration-spec.ts`, `freeze-moves-health-pause.integration-spec.ts`, `founder-pauses.integration-spec.ts`, `freeze-void.integration-spec.ts`, `freeze-approval.integration-spec.ts`.
