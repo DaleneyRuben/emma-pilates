@@ -6,6 +6,7 @@ import { applyDevelopmentFixtures } from '../../src/development-fixtures/apply-d
 import { buildDevelopmentFixtures } from '../../src/development-fixtures/development-fixtures';
 import { createNotificationStore } from '../../src/notifications/prisma-notification-store';
 import { createSubscriptionReminderJob } from '../../src/notifications/subscription-reminder-job';
+import { clockOf, listMoment } from '../../src/time/list-moment';
 import {
   DatabaseTestContext,
   startDatabaseTestContext,
@@ -142,11 +143,12 @@ describe('Notification store', () => {
     const className = fixtures.classTypes.find(
       (classType) => classType.id === session.classTypeId,
     )!.name;
+    const deadline = new Date(session.startsAt.getTime() - 150 * 60_000);
     expect(notification).toMatchObject({
       category: 'booking_schedule',
       type: 'waitlist_promoted',
-      title: 'Lugar liberado',
-      message: `¡Tienes un lugar! Te promovimos de la lista de espera para tu clase de ${className}.`,
+      title: `Ya tienes lugar: ${listMoment(session.startsAt)}`,
+      message: `${className}. Si no puedes, cancela hasta las ${clockOf(deadline)} de ese día.`,
       destinationType: 'booking',
     });
   });

@@ -1,5 +1,5 @@
 import { recordNotification } from '../../src/notifications/prisma-notification-store';
-import { boliviaDate } from '../../src/time/bolivia-time';
+import { listMoment } from '../../src/time/list-moment';
 import {
   hour,
   minute,
@@ -84,33 +84,11 @@ describe('Prisma Session start checks: Minimum Bookings', () => {
     expect(otherClientNotices).toEqual([]);
     expect(clientNotice).toMatchObject({
       category: 'BOOKING_SCHEDULE',
-      title: 'Clase cancelada',
+      title: `Clase cancelada: ${listMoment(startsAt)}`,
+      message: `${world.classType.name}. No llegó al mínimo. La clase volvió a tu plan.`,
       destinationType: 'session',
       destinationId: session.id,
     });
-    expect(clientNotice.message).toMatch(
-      new RegExp(
-        `^Tu clase de ${world.classType.name} .+ se canceló porque no llegó al mínimo de reservas\\. Te devolvimos la clase a tu plan\\. `,
-      ),
-    );
-    // The later Session has places; the full one does not.
-    const laterTime = new Intl.DateTimeFormat('es-BO', {
-      timeZone: 'America/La_Paz',
-      hour: '2-digit',
-      minute: '2-digit',
-      hourCycle: 'h23',
-    }).format(later.startsAt);
-    if (
-      boliviaDate(later.startsAt).getTime() === boliviaDate(startsAt).getTime()
-    ) {
-      expect(clientNotice.message).toMatch(
-        new RegExp(`hay lugar en ${world.classType.name} ${laterTime}\\.$`),
-      );
-    } else {
-      expect(clientNotice.message).toMatch(
-        /ya no quedan otras clases con lugar\.$/,
-      );
-    }
 
     const [trainerNotice, ...otherTrainerNotices] =
       await world.sessionCancelledNotices(world.trainer.email);
@@ -126,7 +104,7 @@ describe('Prisma Session start checks: Minimum Bookings', () => {
       world.sessionCancelledNotices('isabel@example.com'),
     ).resolves.toEqual([
       expect.objectContaining({
-        message: `La clase de ${world.classType.name} a la que estabas en lista de espera fue cancelada.`,
+        message: `${world.classType.name}. Estabas en la lista de espera.`,
       }),
     ]);
 

@@ -6,6 +6,7 @@ import { applyDevelopmentFixtures } from '../../src/development-fixtures/apply-d
 import { buildDevelopmentFixtures } from '../../src/development-fixtures/development-fixtures';
 import type { AuthenticatedPrincipal } from '../../src/system-identity/authentication/resolve-authenticated-principal';
 import { boliviaDate } from '../../src/time/bolivia-time';
+import { listMoment } from '../../src/time/list-moment';
 import {
   DatabaseTestContext,
   startDatabaseTestContext,
@@ -161,7 +162,8 @@ describe('Administrator Session cancellation', () => {
         where: { accountId: lucia.accountId, type: 'session_cancelled' },
       }),
     ).resolves.toMatchObject({
-      message: `Tu clase de ${classTypeName} fue cancelada. Tu clase fue reembolsada a tu plan.`,
+      title: `Clase cancelada: ${listMoment(session.startsAt)}`,
+      message: `${classTypeName}. La clase volvió a tu plan.`,
     });
     await expect(
       prisma.notification.count({
