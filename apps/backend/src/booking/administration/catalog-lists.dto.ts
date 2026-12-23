@@ -1,10 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { z } from 'zod';
-import {
-  AdminBranchDto,
-  AdminClassTypeDto,
-  AdminPlanDto,
-} from './administration.dto';
+import { AdminClassTypeDto, AdminPlanDto } from './administration.dto';
+import { AdminBranchDto } from './branch-administration.dto';
 
 export const catalogStatuses = ['active', 'archived', 'all'] as const;
 export const planVisibilities = ['visible', 'hidden', 'all'] as const;

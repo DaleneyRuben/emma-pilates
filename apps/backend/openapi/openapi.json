@@ -15551,6 +15551,11 @@
             "nullable": true,
             "description": "Google Maps link behind «Cómo llegar»; https only."
           },
+          "reviewUrl": {
+            "type": "string",
+            "nullable": true,
+            "description": "Google link behind «Dejar una reseña en Google»."
+          },
           "whatsappNumbers": {
             "maxItems": 5,
             "type": "array",
@@ -16226,6 +16231,13 @@
             "example": "https://maps.app.goo.gl/mnNDYQfm1F5TAUGy7",
             "description": "https Google Maps link; omit to keep, empty or null clears."
           },
+          "reviewUrl": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 500,
+            "example": "https://g.page/r/CdEfGh123/review",
+            "description": "https link on a Google address; omit to keep, empty or null clears."
+          },
           "whatsappNumbers": {
             "maxItems": 5,
             "description": "Replaces the list in this order; omit to keep it.",
@@ -16254,6 +16266,10 @@
             "type": "string"
           },
           "mapsUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "reviewUrl": {
             "type": "string",
             "nullable": true
           },

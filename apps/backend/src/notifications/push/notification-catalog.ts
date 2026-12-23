@@ -134,6 +134,8 @@ const catalog: Record<string, PushPresentation> = {
   guest_pass_reward: { sound: false, lockScreen: 'entry' },
   // Idea 5 (owner, 2026-12-23): it names neither the class nor its time.
   lifecycle_day_2: { sound: false, lockScreen: 'entry' },
+  // Idea 16 (owner, 2026-12-23): the approved lock screen shows it whole.
+  google_review: { sound: false, lockScreen: 'entry' },
   subscription_expiring: { sound: false, lockScreen: 'entry' },
   // Idea 13 (owner, 2026-12-23): the approved lock screen shows it whole.
   classes_ran_out: { sound: false, lockScreen: 'entry' },
