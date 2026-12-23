@@ -11,6 +11,7 @@ import { scheduleAuthorizationRows } from './schedule-authorization';
 import { studioFactsAuthorizationRows } from './studio-facts-authorization';
 import { supplyMovementAuthorizationRows } from './supply-movement-authorization';
 import { staffPhotoAuthorizationRows } from './staff-photo-authorization';
+import { unfinishedPurchaseAuthorizationRows } from './unfinished-purchase-authorization';
 import { transferQrAuthorizationRows } from './transfer-qr-authorization';
 import { walkthroughAuthorizationRows } from './walkthrough-authorization';
 import { usabilityAuthorizationRows } from './usability-authorization';
@@ -277,21 +278,7 @@ export const authorizationMatrix: Record<string, MatrixRow> = {
     'allow',
     { realIds: { clientId: 'clientId' } },
   ),
-  // «Compras sin terminar»: operations (booking ADR-0020).
-  'GET /api/v1/administrator/unfinished-purchases': both('allow'),
-  'POST /api/v1/administrator/unfinished-purchases/{purchaseIntentId}/close':
-    both('allow'),
-  'DELETE /api/v1/administrator/unfinished-purchases/{purchaseIntentId}/contacted':
-    both('allow'),
-  'POST /api/v1/administrator/unfinished-purchases/{purchaseIntentId}/contacted':
-    both('allow'),
-  'GET /api/v1/assistant/clients/{clientId}/open-purchase': both('allow', {
-    bearer: true,
-  }),
-  'POST /api/v1/assistant/purchase-intents/{purchaseIntentId}/close': both(
-    'allow',
-    { bearer: true },
-  ),
+  ...unfinishedPurchaseAuthorizationRows(),
   // BKM-008: extra classes. Administrator only; Coordinator sees no money
   // and does not grant classes. Body must pass the DTO before the Role check.
   'POST /api/v1/administrator/clients/{clientId}/allowance-adjustments':
