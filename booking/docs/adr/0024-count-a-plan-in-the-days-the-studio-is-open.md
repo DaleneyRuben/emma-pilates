@@ -25,12 +25,18 @@ The Plans are moved with the function health pauses and Freezes use (`movePlans`
 
 The transaction takes its turn with the sales (ADR-0117), so a Plan sold at that moment either is moved by the closure or counts it.
 
-The hourly jobs publish no class and no Evaluation slot on a day its Branch is closed.
+A next Plan or a sale moves by open days too, in both directions, so taking a pause off brings it back to the day it would have had. It never lands inside a Plan that still has classes. A new Opening Date (ADR-0018) moves each Plan with its open days.
+
+The Plans, the notices and their pushes are written in a few statements, not one for each Client: a sale made meanwhile waits for the closure, and it gives up after ten seconds.
+
+The hourly jobs, and a schedule that is resumed, publish and the jobs no Evaluation slot, on a day its Branch is closed.
 
 Adding the days to each end once, and subtracting them wherever a pause overlapped, was the other option. Every later change to a pause would have needed to know which of its days had been given by whom.
 
 ## Consequences
 
+- When the next Plan was bought to start some days after the first one ends, closing before or after a pause can change that start by the closed days between the two. No open day is lost.
+- A founder place already lost does not come back with a closure.
 - A class under way when the studio closes is let finish.
 - A class booked with the next Plan, in another Branch or after the closure, stays booked when that Plan moves past it.
 - A pause of the next Plan keeps its dates when the closure moves that Plan.
