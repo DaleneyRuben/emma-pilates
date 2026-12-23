@@ -1,6 +1,7 @@
 import {
   getGetCurrentPaymentQueryKey,
   getGetCurrentPurchaseIntentQueryKey,
+  type PurchaseIntentDto,
   submitPurchaseIntentTransfer,
   useGetCurrentPurchaseIntent,
 } from "@pilates/api-contracts";
@@ -73,6 +74,9 @@ export function PaymentScreen({ route }: { route?: { params?: PaymentParams } } 
   const [viewing, setViewing] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Sent, her purchase is over and the API no longer finds it: the screen
+  // keeps drawing it until the result covers it.
+  const [sent, setSent] = useState<PurchaseIntentDto | null>(null);
   const intentId = intent.data?.status === 200 ? intent.data.data.id : "";
   // Walkthrough n.º 7 (C10u): the picked photo and how far its upload got.
   const { attach, receipt, remove, rowState, uploading } = useReceiptAttachment({
@@ -95,7 +99,9 @@ export function PaymentScreen({ route }: { route?: { params?: PaymentParams } } 
     </>
   );
 
-  if (intent.isPending) {
+  const current = sent ?? (intent.data?.status === 200 ? intent.data.data : null);
+
+  if (current === null && intent.isPending) {
     return (
       <Screen style={styles.screen}>
         {header}
@@ -103,7 +109,7 @@ export function PaymentScreen({ route }: { route?: { params?: PaymentParams } } 
       </Screen>
     );
   }
-  if (intent.isError || intent.data.status !== 200) {
+  if (current === null) {
     return (
       <Screen style={styles.screen}>
         {header}
@@ -114,8 +120,6 @@ export function PaymentScreen({ route }: { route?: { params?: PaymentParams } } 
       </Screen>
     );
   }
-
-  const current = intent.data.data;
 
   const submit = async () => {
     setError(null);
@@ -128,12 +132,11 @@ export function PaymentScreen({ route }: { route?: { params?: PaymentParams } } 
         fetcher,
       );
       if (response.status !== 201) throw new Error("submit_failed");
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: getGetCurrentPaymentQueryKey() }),
-        queryClient.invalidateQueries({ queryKey: getGetCurrentPurchaseIntentQueryKey() }),
-      ]);
+      setSent(current);
+      await queryClient.invalidateQueries({ queryKey: getGetCurrentPaymentQueryKey() });
       navigation.navigate("PaymentStatus");
       offerPushPermission(paymentPermissionCopy);
+      void queryClient.invalidateQueries({ queryKey: getGetCurrentPurchaseIntentQueryKey() });
     } catch {
       setError("No pudimos enviar el comprobante. Inténtalo de nuevo.");
     } finally {
