@@ -1,5 +1,6 @@
 import { formatTitleDate, useGetCurrentClientSubscription } from "@pilates/api-contracts";
 import {
+  Chevron,
   addCivilDays,
   NoticeRow,
   PrimaryButton,
@@ -109,9 +110,10 @@ export function FrozenDayCard({
           onPress={onOpenFreeze}
           style={styles.link}
         >
-          <Text tone="onRose" variant="enlace">
+          <Text tone="onRose" variant="boton-chico">
             Ver mi pausa
           </Text>
+          <Chevron size={16} strokeWidth={1.7} tone="onRose" />
         </Pressable>
       </View>
       {backOn === null ? null : (
@@ -135,9 +137,17 @@ const styles = StyleSheet.create({
   card: {
     ...surfaces.emphasis,
     gap: spacing.sm,
-    paddingBottom: spacing.smLg,
+    paddingBottom: spacing.sm,
     paddingHorizontal: spacing.xlSm,
     paddingTop: spacing.xlSm,
   },
-  link: { alignSelf: "flex-start", justifyContent: "center", minHeight: 44 },
+  // C03g, C03p, C03w: at the right with its arrow, as on Inicio's card.
+  link: {
+    alignItems: "center",
+    alignSelf: "flex-end",
+    flexDirection: "row",
+    gap: spacing.xxs,
+    marginTop: spacing.xs,
+    minHeight: 44,
+  },
 });
