@@ -228,6 +228,42 @@ describe("AW39 Para contactar", () => {
     expect(screen.getByText("1 clienta")).toBeVisible();
   });
 
+  it("leaves another person's note open when a slow save finishes", async () => {
+    let finish = () => {};
+    const slow = new Promise<void>((resolve) => {
+      finish = resolve;
+    });
+    server.use(
+      http.get(apiUrl(path), () => jsonResponse(list([valeria, daniela]))),
+      http.post(apiUrl(contactsPath), async () => {
+        await slow;
+        return jsonResponse({}, 201);
+      }),
+    );
+    const { user } = renderAdmin("/clientas/para-contactar");
+    const open = async (index: number) => {
+      const buttons = await screen.findAllByRole("button", {
+        name: "Anotar contacto",
+      });
+      await user.click(buttons[index] as HTMLElement);
+      return within(
+        await screen.findByRole("dialog", { name: "Anotar contacto" }),
+      );
+    };
+    const first = await open(0);
+    await user.click(first.getByRole("radio", { name: "Respondió" }));
+    await user.click(first.getByRole("button", { name: "Guardar" }));
+    await user.keyboard("{Escape}");
+    const second = await open(1);
+    await user.type(second.getByLabelText("Nota (opcional)"), "Llamar");
+    finish();
+
+    expect(
+      await screen.findByText("Contacto anotado · Respondió"),
+    ).toBeInTheDocument();
+    expect(second.getByLabelText("Nota (opcional)")).toHaveValue("Llamar");
+  });
+
   it("keeps what was written when the contact cannot be noted", async () => {
     server.use(
       http.get(apiUrl(path), () => jsonResponse(list([valeria]))),

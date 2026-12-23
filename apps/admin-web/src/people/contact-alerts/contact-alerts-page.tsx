@@ -94,8 +94,11 @@ export function ContactAlertsPage() {
       <LogContactPanel
         person={logging}
         onClose={() => setLogging(null)}
-        onLogged={(outcome) => {
-          setLogging(null);
+        onLogged={(outcome, person) => {
+          // Somebody else's note may be open by the time this one is saved.
+          setLogging((open) =>
+            open?.clientId === person.clientId ? null : open,
+          );
           setLogged(outcome);
         }}
       />

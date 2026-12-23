@@ -25,7 +25,10 @@ const outcomes = Object.entries(contactOutcomeLabels) as [
 /** The note's limit (backend `LogClientContactDto`). */
 const noteMaxLength = 500;
 
-type OnLogged = (outcome: LogClientContactDtoOutcome) => void;
+type OnLogged = (
+  outcome: LogClientContactDtoOutcome,
+  person: ContactTarget,
+) => void;
 
 function LogContactForm({
   person,
@@ -53,7 +56,7 @@ function LogContactForm({
         outcome,
         ...(trimmed === "" ? {} : { note: trimmed }),
       });
-      onLogged(outcome);
+      onLogged(outcome, person);
     } catch {
       setFailure("No pudimos anotar el contacto. Inténtalo de nuevo.");
     }
