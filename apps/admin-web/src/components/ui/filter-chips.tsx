@@ -78,7 +78,7 @@ export function FilterChips<Value extends string>({
       className={cn(
         // On the phone the filters are one row that slides past the edge, and
         // fades on the side that has more.
-        "flex gap-1.5 max-md:-mx-4 max-md:-my-1 max-md:overflow-x-auto max-md:px-4 max-md:py-1 max-md:[scrollbar-width:none] md:flex-wrap",
+        "flex gap-1.5 max-md:-mx-4 max-md:-my-1 max-md:scroll-px-12 max-md:overflow-x-auto max-md:px-4 max-md:py-1 max-md:[scrollbar-width:none] md:flex-wrap",
         side !== null && fades[side],
         className,
       )}
