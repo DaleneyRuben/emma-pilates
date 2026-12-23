@@ -1,7 +1,7 @@
 import { costLines } from './cost-lines';
 
 describe('the costs of a month, line by line', () => {
-  it('puts what is paid beside what is left to pay', () => {
+  it('puts what is paid beside what is left to pay, what is left first', () => {
     expect(
       costLines({
         expenses: [
@@ -39,14 +39,14 @@ describe('the costs of a month, line by line', () => {
       },
       {
         kind: 'expense',
-        name: 'Limpieza',
-        paidCentavos: 12_050,
+        name: 'Luz',
+        paidCentavos: 43_000,
         pendingCentavos: 0,
       },
       {
         kind: 'expense',
-        name: 'Luz',
-        paidCentavos: 43_000,
+        name: 'Limpieza',
+        paidCentavos: 12_050,
         pendingCentavos: 0,
       },
       {

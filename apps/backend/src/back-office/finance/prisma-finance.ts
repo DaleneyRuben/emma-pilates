@@ -3,7 +3,7 @@ import type { PrismaClient } from '../../generated/prisma/client';
 import type { AuthenticatedPrincipal } from '../../system-identity/authentication/resolve-authenticated-principal';
 import { requireAdministrator } from '../back-office-errors';
 import { contingencyPercent, openingBudgetLines } from './opening-budget';
-import type { MonthCosts } from './month-costs';
+import type { MonthCosts } from './month-cost-facts';
 import {
   breakEvenCentavos,
   breakEvenProgress,
@@ -128,7 +128,7 @@ export const createPrismaFinance = (
       budgetLines: lines,
       contingencyPercent,
       actualByLineCentavos,
-      nutritionistCostCentavos: monthFacts.nutritionistCostCentavos,
+      costsCentavos: costs.totalCentavos,
       salaries: salariesByLine(salaryPayments),
     });
     const goalCentavos = breakEvenCentavos({
@@ -148,6 +148,12 @@ export const createPrismaFinance = (
           (total, amount) => total + amount,
           0,
         ),
+        registeredExpensesCentavos: costs.registered.expensesCentavos,
+        registeredSalariesCentavos: costs.registered.salariesCentavos,
+        taxCentavos: goalCentavos - costs.totalCentavos,
+        lines: costs.lines,
+        unpaidClasses: costs.unpaidClasses,
+        unpaidConsultations: costs.unpaidConsultations,
       },
       // Without any cost of the studio's own there is no goal yet.
       breakEvenProgress: costs.known

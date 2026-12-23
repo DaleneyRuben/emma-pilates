@@ -21,11 +21,7 @@ const facts = (rest: Partial<MonthCostFacts> = {}): MonthCostFacts => ({
   ...rest,
 });
 
-const rent = { id: 'rent', endedFrom: null, latestCentavos: 850_000 };
-const paidRent = (amountCentavos: number) => ({
-  amountCentavos,
-  recurringExpenseId: 'rent',
-});
+const rent = { amountCentavos: 850_000 };
 const whole = (staffMemberId: string) => ({
   staffMemberId,
   from: december.from,
@@ -43,45 +39,16 @@ const byStatement = (staffMemberId: string, amountCentavos: number) => ({
   fromStatement: true,
 });
 
-describe('the repeated expenses of a month', () => {
-  const costs = (rest: Partial<MonthCostFacts>) => monthCosts(facts(rest));
-
-  it('expects one the month does not have yet, at its latest amount', () => {
-    const result = costs({ repeated: [rent] });
+describe('the expenses of a month', () => {
+  it('counts the ones registered and the repeated ones still to pay', () => {
+    const result = monthCosts(
+      facts({
+        expenses: [{ amountCentavos: 900_000 }, { amountCentavos: 100_000 }],
+        repeated: [rent],
+      }),
+    );
+    expect(result.registered.expensesCentavos).toBe(1_000_000);
     expect(result.expected.repeatedExpensesCentavos).toBe(850_000);
-    expect(result.registered.expensesCentavos).toBe(0);
-  });
-
-  it('counts only the real one once paid, whatever its amount', () => {
-    const result = costs({ repeated: [rent], expenses: [paidRent(900_000)] });
-    expect(result.registered.expensesCentavos).toBe(900_000);
-    expect(result.expected.repeatedExpensesCentavos).toBe(0);
-  });
-
-  it('counts both when it was paid twice, and expects nothing more', () => {
-    const result = costs({
-      repeated: [rent],
-      expenses: [paidRent(850_000), paidRent(100_000)],
-    });
-    expect(result.registered.expensesCentavos).toBe(950_000);
-    expect(result.expected.repeatedExpensesCentavos).toBe(0);
-  });
-
-  it('does not take another expense for it', () => {
-    const result = costs({
-      repeated: [rent],
-      expenses: [{ amountCentavos: 850_000, recurringExpenseId: null }],
-    });
-    expect(result.registered.expensesCentavos).toBe(850_000);
-    expect(result.expected.repeatedExpensesCentavos).toBe(850_000);
-  });
-
-  it('stops expecting it from the month it was unmarked, not before', () => {
-    const unmarkedIn = (month: string) =>
-      costs({ repeated: [{ ...rent, endedFrom: day(month) }] }).expected
-        .repeatedExpensesCentavos;
-    expect(unmarkedIn('2026-12-01')).toBe(0);
-    expect(unmarkedIn('2027-01-01')).toBe(850_000);
   });
 });
 
@@ -352,7 +319,7 @@ describe('the costs of a month together', () => {
     const result = monthCosts(
       facts({
         repeated: [rent],
-        expenses: [{ amountCentavos: 50_000, recurringExpenseId: null }],
+        expenses: [{ amountCentavos: 50_000 }],
         monthlySalaries: [{ staffMemberId: 'camila', amountCentavos: 340_000 }],
         payments: [loose('camila', 40_000)],
       }),

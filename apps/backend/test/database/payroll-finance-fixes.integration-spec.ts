@@ -89,11 +89,28 @@ describe('payroll and finance fixes', () => {
     expect(line('Coordinadora')).toBe(350_000);
     expect(line('Recepción')).toBe(340_000);
     expect(result.salariesCentavos).toBe(810_000);
+    // Beside what is paid, the result takes off what is still to pay
+    // (owner, 2026-12-23): here, only the plan's classes.
+    expect(result.costs.registeredCentavos).toBe(810_000);
+    expect(result.costs.lines).toEqual([
+      {
+        kind: 'salaries',
+        name: null,
+        paidCentavos: 690_000,
+        pendingCentavos: 0,
+      },
+      {
+        kind: 'trainers',
+        name: null,
+        paidCentavos: 120_000,
+        pendingCentavos: result.costs.expectedCentavos,
+      },
+    ]);
     expect(result.resultCentavos).toBe(
       result.cashIncomeCentavos -
         result.taxCentavos -
         810_000 -
-        result.nutritionistCostCentavos,
+        result.costs.expectedCentavos,
     );
   });
 

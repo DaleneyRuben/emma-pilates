@@ -8,14 +8,6 @@ import type { TrainerDay } from './month-classes';
 
 const dayMilliseconds = 86_400_000;
 
-export type RepeatedExpense = {
-  id: string;
-  /** The first month it is no longer expected; null while it repeats. */
-  endedFrom: Date | null;
-  /** `expectedRepeated` of its payments. */
-  latestCentavos: number | null;
-};
-
 export type PaidPeriod = {
   staffMemberId: string;
   from: Date;
@@ -26,12 +18,10 @@ export type PaidPeriod = {
 
 export type MonthCostFacts = {
   month: PayPeriod;
-  /**
-   * Not voided. A repeated one belongs to the month it pays, any other to the
-   * month of its date.
-   */
-  expenses: { amountCentavos: number; recurringExpenseId: string | null }[];
-  repeated: RepeatedExpense[];
+  /** Not voided (`expensesOfMonth`). */
+  expenses: { amountCentavos: number }[];
+  /** The repeated ones the month does not have yet (`pendingRepeated`). */
+  repeated: { amountCentavos: number }[];
   /** The Assistants' and Coordinators' amounts in force. */
   monthlySalaries: { staffMemberId: string; amountCentavos: number }[];
   trainers: {
@@ -96,31 +86,6 @@ export const costInMonth = (
   return paidUpTo(month.until) - paidUpTo(month.from);
 };
 
-/**
- * What a repeated expense is expected to cost a month it is not paid for: its
- * latest amount up to then. Voiding is not unmarking, so with every payment
- * voided the latest of those still says it. Null before the first one.
- */
-export const expectedRepeated = (
-  payments: { month: Date; amountCentavos: number; voided: boolean }[],
-  month: Date,
-): number | null => {
-  const upTo = payments
-    .filter((payment) => payment.month <= month)
-    .sort((left, right) => right.month.getTime() - left.month.getTime());
-  const latest = upTo.find((payment) => !payment.voided);
-  if (latest === undefined) return upTo.at(0)?.amountCentavos ?? null;
-  // A month paid in parts cost all of them.
-  return sum(
-    upTo
-      .filter(
-        (payment) =>
-          !payment.voided && payment.month.getTime() === latest.month.getTime(),
-      )
-      .map((payment) => payment.amountCentavos),
-  );
-};
-
 const addTo = (totals: Map<string, number>, id: string, amount: number) =>
   totals.set(id, (totals.get(id) ?? 0) + amount);
 
@@ -177,9 +142,6 @@ const expectedTrainers = (
 
 export const monthCosts = (facts: MonthCostFacts) => {
   const { month } = facts;
-  const paidIn = new Set(
-    facts.expenses.map((expense) => expense.recurringExpenseId),
-  );
   // A payment without a statement does not say what it pays: it is taken off
   // what is still expected of that person.
   // Each payment is used up once, also for someone owed two kinds of pay after
@@ -216,13 +178,7 @@ export const monthCosts = (facts: MonthCostFacts) => {
   };
 
   const repeatedExpensesCentavos = sum(
-    facts.repeated
-      .filter(
-        (repeated) =>
-          !paidIn.has(repeated.id) &&
-          (repeated.endedFrom === null || repeated.endedFrom > month.from),
-      )
-      .map((repeated) => repeated.latestCentavos ?? 0),
+    facts.repeated.map((repeated) => repeated.amountCentavos),
   );
 
   const salariesCentavos = sum(
@@ -248,8 +204,8 @@ export const monthCosts = (facts: MonthCostFacts) => {
         : period.evaluationId === consultation.evaluationId,
     );
   const owedByNutritionist = new Map<string, number>();
-  for (const consultation of facts.consultations) {
-    if (isPaid(consultation)) continue;
+  const unpaid = facts.consultations.filter((held) => !isPaid(held));
+  for (const consultation of unpaid) {
     addTo(
       owedByNutritionist,
       consultation.staffMemberId,
@@ -275,6 +231,7 @@ export const monthCosts = (facts: MonthCostFacts) => {
   return {
     registered,
     expected,
+    unpaidConsultations: unpaid.length,
     totalCentavos: sum([
       ...Object.values(registered),
       ...Object.values(expected),
@@ -288,5 +245,3 @@ export const monthCosts = (facts: MonthCostFacts) => {
       facts.monthlySalaries.length > 0,
   };
 };
-
-export type MonthCosts = ReturnType<typeof monthCosts>;

@@ -50,7 +50,8 @@ export const monthlyResult = (input: {
   budgetLines: BudgetLine[];
   contingencyPercent: number;
   actualByLineCentavos: Record<string, number>;
-  nutritionistCostCentavos: number;
+  /** The month's costs, registered and expected: the goal's own. */
+  costsCentavos: number;
   /** The month's Salary Payments, by the budget line each one pays. */
   salaries?: { byLineCentavos: Record<string, number>; totalCentavos: number };
 }) => {
@@ -64,10 +65,6 @@ export const monthlyResult = (input: {
   );
   const taxCentavos = Math.round(
     (input.cashIncomeCentavos * input.taxRatePercent) / 100,
-  );
-  const actualCentavos = Object.values(input.actualByLineCentavos).reduce(
-    (total, amount) => total + amount,
-    0,
   );
   const budgetTotalCentavos = budgetSubtotalCentavos + contingencyCentavos;
   return {
@@ -85,10 +82,6 @@ export const monthlyResult = (input: {
     })),
     salariesCentavos: salaries.totalCentavos,
     resultCentavos:
-      input.cashIncomeCentavos -
-      taxCentavos -
-      actualCentavos -
-      salaries.totalCentavos -
-      input.nutritionistCostCentavos,
+      input.cashIncomeCentavos - taxCentavos - input.costsCentavos,
   };
 };

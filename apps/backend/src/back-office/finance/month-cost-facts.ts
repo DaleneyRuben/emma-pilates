@@ -3,8 +3,14 @@ import type { PrismaClient } from '../../generated/prisma/client';
 import { boliviaInstant } from '../../time/bolivia-time';
 import type { PayPeriod } from '../payroll/pay-period';
 import { salariesInForce } from '../payroll/salaried-pay-facts';
+import {
+  expensesOfMonth,
+  readRepeatedExpenses,
+} from '../expenses/prisma-repeated-expenses';
+import { pendingRepeated } from '../expenses/repeated-expenses';
+import { costLines } from './cost-lines';
 import { monthClasses, trainerDays } from './month-classes';
-import { costInMonth, monthCosts, type MonthCosts } from './month-costs';
+import { costInMonth, monthCosts } from './month-costs';
 
 // What the month's costs are worked out from (month-costs.ts). Back Office
 // owns Expenses, salaries and statements; Booking owns the schedule and the
@@ -14,10 +20,11 @@ export const readMonthCosts = async (
   month: PayPeriod,
   /** The Bolivia civil day it is read on. */
   today: Date,
-): Promise<MonthCosts> => {
+) => {
   const { from, until } = month;
   const [
     expenses,
+    repeatedExpenses,
     salaried,
     schedule,
     payRate,
@@ -26,8 +33,15 @@ export const readMonthCosts = async (
     statements,
   ] = await Promise.all([
     prisma.expense.findMany({
-      where: { incurredOn: { gte: from, lt: until }, voidedAt: null },
-      select: { amountCentavos: true },
+      where: { voidedAt: null, ...expensesOfMonth(from) },
+      select: {
+        amountCentavos: true,
+        expenseCategory: { select: { name: true } },
+      },
+    }),
+    // An archived Branch no longer pays anything.
+    readRepeatedExpenses(prisma, {
+      expenses: { some: { branch: { archivedAt: null } } },
     }),
     // Whoever the worker drafts a statement for: an Assistant deactivated
     // after the month began is still owed it, a Coordinator is not
@@ -141,21 +155,46 @@ export const readMonthCosts = async (
     row.state === 'APPROVED' &&
     (row.salaryPayment === null ||
       row.salaryPayment.staffMemberId === row.staffMemberId);
-  return monthCosts({
+  const pending = repeatedExpenses.flatMap(
+    (expense) => pendingRepeated(expense, from) ?? [],
+  );
+  const classCentavos = payRate?.classCentavos ?? 0;
+  const paid = payments
+    .map((payment) => {
+      const statement =
+        payment.payStatement?.deletedAt === null ? payment.payStatement : null;
+      return {
+        staffMemberId: payment.staffMemberId,
+        role: payment.staffMember.role,
+        amountCentavos: costInMonth(
+          {
+            amountCentavos: payment.amountCentavos,
+            paidOn: payment.paidOn,
+            covers:
+              statement === null
+                ? null
+                : { from: statement.periodStart, until: statement.periodEnd },
+          },
+          month,
+        ),
+        // Corrected to another person, it no longer pays that statement.
+        fromStatement: statement?.staffMemberId === payment.staffMemberId,
+      };
+    })
+    .filter((payment) => payment.amountCentavos > 0);
+  const costs = monthCosts({
     month,
-    expenses: expenses.map(({ amountCentavos }) => ({
-      amountCentavos,
-      recurringExpenseId: null,
+    expenses,
+    repeated: pending.map(({ expectedCentavos }) => ({
+      amountCentavos: expectedCentavos,
     })),
-    // «Se repite cada mes» waits for its table (the SQL is with the owner).
-    repeated: [],
     monthlySalaries: [...salaries].map(([staffMemberId, amountCentavos]) => ({
       staffMemberId,
       amountCentavos,
     })),
     trainers: {
       classes: monthClasses(schedule, month),
-      classCentavos: payRate?.classCentavos ?? 0,
+      classCentavos,
       days: trainerDays(schedule, month),
       payees: payments
         .filter((payment) => payment.staffMember.role === 'TRAINER')
@@ -177,30 +216,7 @@ export const readMonthCosts = async (
       ...held,
       costCentavos: perEvaluation.get(held.staffMemberId) ?? held.costCentavos,
     })),
-    payments: payments
-      .map((payment) => {
-        const statement =
-          payment.payStatement?.deletedAt === null
-            ? payment.payStatement
-            : null;
-        return {
-          staffMemberId: payment.staffMemberId,
-          amountCentavos: costInMonth(
-            {
-              amountCentavos: payment.amountCentavos,
-              paidOn: payment.paidOn,
-              covers:
-                statement === null
-                  ? null
-                  : { from: statement.periodStart, until: statement.periodEnd },
-            },
-            month,
-          ),
-          // Corrected to another person, it no longer pays that statement.
-          fromStatement: statement?.staffMemberId === payment.staffMemberId,
-        };
-      })
-      .filter((payment) => payment.amountCentavos > 0),
+    payments: paid,
     paidPeriods: statements.filter(isPaid).map((row) => ({
       staffMemberId: row.staffMemberId,
       from: row.periodStart,
@@ -208,4 +224,26 @@ export const readMonthCosts = async (
       evaluationId: row.evaluationId,
     })),
   });
+  return {
+    ...costs,
+    lines: costLines({
+      expenses: expenses.map((expense) => ({
+        categoryName: expense.expenseCategory.name,
+        amountCentavos: expense.amountCentavos,
+      })),
+      pending: pending.map((expense) => ({
+        categoryName: expense.expenseCategoryName,
+        amountCentavos: expense.expectedCentavos,
+      })),
+      payments: paid,
+      expected: costs.expected,
+    }),
+    // «Instructoras · unas 73 clases»: about as many as what is left pays.
+    unpaidClasses:
+      classCentavos === 0
+        ? 0
+        : Math.round(costs.expected.trainersCentavos / classCentavos),
+  };
 };
+
+export type MonthCosts = Awaited<ReturnType<typeof readMonthCosts>>;

@@ -36,7 +36,7 @@ describe('the monthly result', () => {
       budgetLines,
       contingencyPercent: 10,
       actualByLineCentavos: { Alquiler: 850_000 },
-      nutritionistCostCentavos: 15_000,
+      costsCentavos: 865_000,
     });
 
     expect(result.taxCentavos).toBe(640_000);
@@ -44,7 +44,30 @@ describe('the monthly result', () => {
     expect(result.contingencyCentavos).toBe(192_500);
     expect(result.budgetTotalCentavos).toBe(2_117_500);
     expect(result.taxRatePercent).toBe(16);
-    expect(result.resultCentavos).toBe(4_000_000 - 640_000 - 850_000 - 15_000);
+    expect(result.resultCentavos).toBe(4_000_000 - 640_000 - 865_000);
+  });
+});
+
+describe('the result and the goal of one month', () => {
+  const costsCentavos = 152_550 + 2_094_500;
+  const resultOf = (cashIncomeCentavos: number) =>
+    monthlyResult({
+      cashIncomeCentavos,
+      taxRatePercent: 16,
+      budgetLines: [],
+      contingencyPercent: 10,
+      actualByLineCentavos: {},
+      costsCentavos,
+    }).resultCentavos;
+
+  it('count the same costs, also the ones still to pay', () => {
+    // The approved drawing's figures.
+    expect(breakEvenCentavos({ costsCentavos, taxRatePercent: 16 })).toBe(
+      2_675_060,
+    );
+    expect(resultOf(1_842_600)).toBe(-699_266);
+    expect(resultOf(2_812_000)).toBe(115_030);
+    expect(resultOf(2_675_060)).toBeGreaterThanOrEqual(0);
   });
 });
 

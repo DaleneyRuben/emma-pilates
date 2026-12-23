@@ -1,4 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import type { CostLineKind } from './cost-lines';
 
 export class BudgetLineResultDto {
   @ApiProperty() name!: string;
@@ -18,6 +19,19 @@ export class BreakEvenProgressDto {
   founderPlans?: number;
 }
 
+export class MonthCostLineDto {
+  @ApiProperty({ enum: ['expense', 'salaries', 'trainers', 'nutritionist'] })
+  kind!: CostLineKind;
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description: 'The Expense Category; null for what the staff is paid',
+  })
+  name!: string | null;
+  @ApiProperty({ description: 'BOB centavos' }) paidCentavos!: number;
+  @ApiProperty({ description: 'BOB centavos' }) pendingCentavos!: number;
+}
+
 export class MonthCostsDto {
   @ApiProperty({
     description: 'Expenses not voided and Salary Payments, BOB centavos',
@@ -28,6 +42,24 @@ export class MonthCostsDto {
       'Repeated expenses, salaries, Trainers and consultations not paid yet, BOB centavos',
   })
   expectedCentavos!: number;
+  @ApiPropertyOptional({ description: 'BOB centavos' })
+  registeredExpensesCentavos?: number;
+  @ApiPropertyOptional({ description: 'BOB centavos' })
+  registeredSalariesCentavos?: number;
+  @ApiPropertyOptional({
+    description: 'The tax on the income up to the break-even, BOB centavos',
+  })
+  taxCentavos?: number;
+  @ApiPropertyOptional({ type: MonthCostLineDto, isArray: true })
+  lines?: MonthCostLineDto[];
+  @ApiPropertyOptional({
+    description: 'About how many classes the Trainers are still to be paid',
+  })
+  unpaidClasses?: number;
+  @ApiPropertyOptional({
+    description: 'Consultations the Nutritionist is still to be paid',
+  })
+  unpaidConsultations?: number;
 }
 
 export class MonthResultDto {
@@ -55,7 +87,7 @@ export class MonthResultDto {
   salariesCentavos?: number;
   @ApiProperty({
     description:
-      'Cash income less tax, actual costs, salaries, and the Nutritionist',
+      'Cash income less its tax and the month’s costs, registered and expected',
   })
   resultCentavos!: number;
   @ApiProperty({
