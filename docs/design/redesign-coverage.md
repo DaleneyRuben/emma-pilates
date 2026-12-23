@@ -113,7 +113,7 @@ Gana la opción 3 (decisión 6): los tableros la siguen en todas las pantallas y
 | Etiqueta sobre la tarjeta principal | Blanca con texto rosa profundo. La translúcida de la opción 3 daba 3,7:1. |
 | Clase llena | Fila blanca con la etiqueta «Llena», sin atenuar el texto. Atenuarlo bajaba el contraste. |
 | Aviso de cupo semanal | Línea con icono sobre blanco, no directamente sobre el fondo, para que el texto pequeño siempre esté sobre casi blanco. |
-| Botón desactivado | Contorno punteado, con el motivo escrito al lado. |
+| Botón principal desactivado | El mismo rosa al 40 %, con el motivo como texto (seguimiento 349). El secundario sigue con contorno punteado. |
 | Inicio de sesión | Sin encabezado del sistema: el logo ocupa su lugar. |
 | Barra de pestañas en tablet | Flotante y centrada, de 460 px, igual que en celular. El código de clientas usa hoy una barra blanca a todo el ancho con el icono al lado del texto. |
 | Encabezado del Inicio del equipo | Cápsula con el rol (y la fecha en la instructora), la campana junto al título y sin avatar, como en el código. El Inicio de clientas lleva la fecha, la campana y el avatar. La regla 1 pide campana y avatar en el Inicio de cada app. |
