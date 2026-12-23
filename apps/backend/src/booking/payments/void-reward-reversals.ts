@@ -14,7 +14,12 @@ type Transaction = Prisma.TransactionClient;
 
 // Another confirmed real Plan sale of the same Client: a sale recorded twice
 // and voided once still leaves her a real buyer.
-export const otherRealSale = (transaction: Transaction, context: VoidContext) =>
+// A founder place hangs on a Plan, never on a single class.
+export const otherRealSale = (
+  transaction: Transaction,
+  context: VoidContext,
+  sale: 'any' | 'founder' = 'any',
+) =>
   transaction.payment.findFirst({
     where: {
       clientId: context.clientId,
@@ -23,6 +28,7 @@ export const otherRealSale = (transaction: Transaction, context: VoidContext) =>
       state: PaymentState.CONFIRMED,
       method: { not: PaymentMethod.COURTESY },
       planPriceCentavos: { gt: 0 },
+      ...(sale === 'founder' ? { classAllowanceSnapshot: { gt: 1 } } : {}),
     },
     orderBy: [{ decidedAt: 'asc' }, { id: 'asc' }],
     select: {
