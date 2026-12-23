@@ -211,7 +211,7 @@ describe('decideFreeze', () => {
     );
     expect(record).toHaveBeenCalledWith(
       expect.objectContaining({
-        message: `Del 1 al 10 nov: tu plan ahora vence el 9 feb. ${sentence}`,
+        message: `Tu plan ahora vence el 9 feb. ${sentence}`,
       }),
     );
   });

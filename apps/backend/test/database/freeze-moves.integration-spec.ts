@@ -122,7 +122,7 @@ describe('an approved Freeze moves what comes after the plan', () => {
       }),
     ).resolves.toMatchObject({
       message:
-        'Del 23 al 27 sep: tu plan ahora vence el 5 oct. Se cancelaron 2 reservas y las clases volvieron a tu plan.',
+        'Tu plan ahora vence el 5 oct. Se cancelaron 2 reservas y las clases volvieron a tu plan.',
     });
     await expect(
       world.prisma.booking.findUniqueOrThrow({ where: { id: inside.id } }),

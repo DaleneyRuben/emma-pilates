@@ -81,7 +81,8 @@ describe('push delivery runtime (NOT-002)', () => {
         type: 'payment_rejected',
         businessEventKey: `payment-rejected:${randomUUID()}`,
         title: 'Comprobante rechazado',
-        message: 'Tu comprobante fue rechazado: monto Bs 350 incorrecto.',
+        message:
+          'Motivo: monto Bs 350 incorrecto. Sube uno nuevo para activar tu plan.',
         destination: { type: 'subscription', id: randomUUID() },
         occurredAt: clock,
       }),
