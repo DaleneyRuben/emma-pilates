@@ -89,4 +89,25 @@ describe("the clock over the offline strip", () => {
     await screen.rerender(tree(false));
     expect(new Set(mockStyles)).toEqual(new Set(["light"]));
   });
+
+  // Android's dark theme (2026-12-23): the app is always light, so the photo
+  // viewer asks for its own light clock.
+  it("is light over a dark photo and gone with it", async () => {
+    const tree = (visible: boolean) => (
+      <SafeAreaProvider initialMetrics={metrics}>
+        <MobileQueryProvider>
+          <FullScreenImage
+            label="Comprobante"
+            onClose={() => undefined}
+            uri="data:image/png;base64,AA=="
+            visible={visible}
+          />
+        </MobileQueryProvider>
+      </SafeAreaProvider>
+    );
+    const screen = await render(tree(true));
+    expect(mockStyles).toEqual(["light"]);
+    await screen.rerender(tree(false));
+    expect(mockStyles).toEqual([]);
+  });
 });
