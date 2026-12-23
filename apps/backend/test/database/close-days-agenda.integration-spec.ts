@@ -268,11 +268,10 @@ describe('what closing some days does to the agenda', () => {
 
   it('does nothing at all when something fails halfway', async () => {
     const client = await booked('Todo o nada', '2026-10-05');
-    let sent = 0;
-    const failing = world.closures(today, (transaction, notice) => {
-      sent += 1;
-      if (sent > 1) return Promise.reject(new Error('halfway'));
-      return recordNotification(transaction, notice);
+    // The notices come last, once everything else is written.
+    const failing = world.closures(today, async (transaction, notices) => {
+      await recordNotification(transaction, notices[0]);
+      throw new Error('halfway');
     });
     await expect(
       failing.close(

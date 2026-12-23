@@ -1,5 +1,6 @@
 import {
   addOpenDays,
+  addOpenDaysToStart,
   daysOf,
   endAfterOpenDays,
   noClosedDays,
@@ -42,5 +43,23 @@ describe('counting in the days the studio is open', () => {
     );
     expect(endAfterOpenDays(day('12-01'), 2, closed)).toEqual(day('12-04'));
     expect(endAfterOpenDays(day('12-05'), 2, closed)).toEqual(day('12-06'));
+  });
+
+  it('moves a start by open days, and coming back undoes going', () => {
+    const start = (text: string) => new Date(`${text}T00:00:00.000Z`);
+    const three = new Set(
+      ['2026-10-06', '2026-10-07', '2026-10-08'].map((text) =>
+        start(text).getTime(),
+      ),
+    );
+    const later = addOpenDaysToStart(start('2026-10-05'), 5, three);
+    expect(later).toEqual(start('2026-10-13'));
+    expect(addOpenDaysToStart(later, -5, three)).toEqual(start('2026-10-05'));
+    expect(addOpenDaysToStart(start('2026-10-07'), 0, three)).toEqual(
+      start('2026-10-07'),
+    );
+    expect(addOpenDaysToStart(start('2026-10-07'), 1, three)).toEqual(
+      start('2026-10-10'),
+    );
   });
 });

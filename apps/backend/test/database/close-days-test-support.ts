@@ -6,8 +6,9 @@ import {
   type CloseStudioCommand,
 } from '../../src/booking/studio-closures/studio-closures';
 import {
+  createNotificationsRecorder,
   recordNotification,
-  type NotificationRecorder,
+  type NotificationsRecorder,
 } from '../../src/notifications/prisma-notification-store';
 import {
   dates,
@@ -39,14 +40,14 @@ export const startCloseDaysWorld = async () => {
 
   const closures = (
     now: Date = today,
-    recorder: NotificationRecorder = recordNotification,
+    recorder: NotificationsRecorder = createNotificationsRecorder(null),
   ) =>
     createStudioClosures(prisma, {
       now: () => now,
-      recordNotification: recorder,
+      recordNotifications: recorder,
       cancelEvaluation: createPrismaEvaluationCommands(prisma, {
         now: () => now,
-        recordNotification: recorder,
+        recordNotification,
       }).cancelAsStaffWithin,
     });
 
