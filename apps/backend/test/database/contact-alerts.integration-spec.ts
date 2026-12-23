@@ -66,6 +66,32 @@ describe('Contact alerts (PostgreSQL)', () => {
     await context?.stop();
   });
 
+  it('says who does not want promotions', async () => {
+    const { clientId } = await createClientWithPlan(prisma, {
+      name: 'Paola Quiroga',
+      startsOn,
+    });
+    await prisma.client.update({
+      where: { id: clientId },
+      data: { promotionsRefusedAt: startsOn },
+    });
+    await prisma.contactAlert.create({
+      data: {
+        clientId,
+        reason: 'NO_BOOKING_7_DAYS',
+        openedAt: first90DaysNow,
+      },
+    });
+    const { items } = await list(staff('coordinator'));
+    expect(items.find((item) => item.clientId === clientId)).toMatchObject({
+      promotionsRefused: true,
+    });
+    await prisma.contactAlert.updateMany({
+      where: { clientId },
+      data: { deletedAt: first90DaysNow },
+    });
+  });
+
   it('lists an open alert with her photo and drops the Client the moment she books', async () => {
     const client = await createClientWithPlan(prisma, {
       name: 'Valeria Quiroga',

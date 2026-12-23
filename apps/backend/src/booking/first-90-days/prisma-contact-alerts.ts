@@ -78,6 +78,7 @@ export const createPrismaContactAlerts = (
             select: {
               name: true,
               phone: true,
+              promotionsRefusedAt: true,
               profileImageAssetId: true,
               subscriptions: {
                 where: {
@@ -122,6 +123,7 @@ export const createPrismaContactAlerts = (
               startedOn,
               planEndsOn: planEndsOn.get(row.clientId) ?? null,
               classesLeft: classesLeft.get(row.clientId) ?? 0,
+              promotionsRefused: row.client.promotionsRefusedAt !== null,
               reason: reasonNames[row.reason],
               openedAt: row.openedAt,
               bookedAt: row.client.bookings.map((booking) => booking.createdAt),

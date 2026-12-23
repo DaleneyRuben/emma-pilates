@@ -19645,6 +19645,10 @@
             "format": "date-time",
             "nullable": true,
             "description": "When she asked «Avísame cuando empiece la preventa»; null if she did not (follow-up 338b)"
+          },
+          "promotionsRefused": {
+            "type": "boolean",
+            "description": "The team noted that she does not want promotions; false says nothing of what she wants"
           }
         },
         "required": [
@@ -19769,6 +19773,10 @@
             "type": "number",
             "minimum": 0
           },
+          "promotionsRefused": {
+            "type": "boolean",
+            "description": "The team noted that she does not want promotions; false says nothing of what she wants"
+          },
           "closure": {
             "$ref": "#/components/schemas/AdminClientClosureOutlookDto"
           }
@@ -19800,6 +19808,10 @@
             "type": "string",
             "nullable": true,
             "maxLength": 30
+          },
+          "promotionsRefused": {
+            "type": "boolean",
+            "description": "Whether she does not want promotions; left as it is when absent"
           }
         },
         "required": [
@@ -22214,6 +22226,10 @@
             "type": "number",
             "minimum": 0,
             "description": "Classes she can still book, extra ones too: with none, the message is about renewing. Older builds ignore it."
+          },
+          "promotionsRefused": {
+            "type": "boolean",
+            "description": "The team noted that she does not want promotions: nothing is written to her about a plan that ended. Older builds ignore it."
           },
           "reasons": {
             "type": "array",

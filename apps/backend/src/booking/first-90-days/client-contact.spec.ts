@@ -13,6 +13,7 @@ const alert: OpenContactAlert = {
   startedOn: new Date('2026-10-01T00:00:00.000Z'),
   planEndsOn: null,
   classesLeft: 3,
+  promotionsRefused: false,
   reason: 'no_booking_7_days',
   openedAt,
   bookedAt: [],

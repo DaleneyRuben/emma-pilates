@@ -66,7 +66,12 @@ export type AdministratorClientOperations = {
   ) => Promise<AdministratorClientRow[]>;
   /** Saves the correction and answers the refreshed detail. */
   updateProfile: (
-    command: { clientId: string; name: string; phone: string | null },
+    command: {
+      clientId: string;
+      name: string;
+      phone: string | null;
+      promotionsRefused?: boolean;
+    },
     principal: AuthenticatedPrincipal,
   ) => Promise<AdministratorClientDetail>;
 };
@@ -92,6 +97,8 @@ const toPageDto = (page: AdministratorClientPage): AdminClientPageDto => ({
     lastClassOn: item.lastClassOn === null ? null : civil(item.lastClassOn),
     planPause: toPlanPauseDto(item.planPause),
     presaleRequestedAt: item.presaleRequestedAt?.toISOString() ?? null,
+    // Only the CSV and her file say it.
+    promotionsRefused: undefined,
   })),
 });
 
@@ -219,6 +226,7 @@ export class AdministratorClientsController {
         clientSince: civil(row.clientSince),
         lastClassOn: row.lastClassOn === null ? null : civil(row.lastClassOn),
         presaleRequestedAt: row.presaleRequestedAt?.toISOString() ?? null,
+        promotionsRefused: row.promotionsRefused,
       })),
     };
   }

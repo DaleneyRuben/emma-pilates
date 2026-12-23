@@ -38,6 +38,7 @@ const row = {
   lastClassOn: new Date('2026-09-18T00:00:00.000Z'),
   // Follow-up 338b: when she asked «Avísame cuando empiece la preventa».
   presaleRequestedAt: new Date('2026-09-17T14:00:00.000Z'),
+  promotionsRefused: true,
 };
 const directoryPage = {
   items: [row],
@@ -155,6 +156,8 @@ describe('administrator Client endpoints (e2e)', () => {
               clientSince: '2025-07-02',
               lastClassOn: '2026-09-18',
               presaleRequestedAt: '2026-09-17T14:00:00.000Z',
+              // Only the CSV and her file say it.
+              promotionsRefused: undefined,
             },
           ],
         }),
@@ -234,6 +237,7 @@ describe('administrator Client endpoints (e2e)', () => {
               clientSince: '2025-07-02',
               lastClassOn: '2026-09-18',
               presaleRequestedAt: '2026-09-17T14:00:00.000Z',
+              promotionsRefused: true,
             },
           ],
         }),

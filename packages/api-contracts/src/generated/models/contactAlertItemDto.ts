@@ -30,6 +30,8 @@ export interface ContactAlertItemDto {
    * @minimum 0
    */
   classesLeft?: number;
+  /** The team noted that she does not want promotions: nothing is written to her about a plan that ended. Older builds ignore it. */
+  promotionsRefused?: boolean;
   /** Her first-90-days reasons; empty when only a plan reason lists her */
   reasons: ContactAlertItemDtoReasonsItem[];
   /** Her plan reasons (staff usability 4.1). Older builds ignore them */

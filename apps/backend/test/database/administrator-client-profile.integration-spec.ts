@@ -58,4 +58,63 @@ describe('Client profile corrections on PostgreSQL', () => {
     expect(detail.name).toBe('Lucía Fernández Paz');
     expect(detail.creditAvailableCentavos).toBe(0);
   });
+
+  it('marks that she does not want promotions, keeps the day, and audits each change', async () => {
+    const coordinator = await world.principalOf('carolina.rivas@example.com');
+    const at = (day: number) =>
+      new Date(fixtureNow.getTime() + day * 86_400_000);
+    const { name, phone } = await world.prisma.client.findUniqueOrThrow({
+      where: { id: lucia },
+      select: { name: true, phone: true },
+    });
+    const save = (day: number, promotionsRefused?: boolean) =>
+      updateAdministratorClientProfile(
+        {
+          clientId: lucia,
+          name,
+          phone,
+          ...(promotionsRefused === undefined ? {} : { promotionsRefused }),
+        },
+        coordinator,
+        { ...dependencies(), now: () => at(day) },
+      );
+    const refusedAt = async () =>
+      (
+        await world.prisma.client.findUniqueOrThrow({
+          where: { id: lucia },
+          select: { promotionsRefusedAt: true },
+        })
+      ).promotionsRefusedAt;
+
+    await expect(save(1, true)).resolves.toMatchObject({
+      promotionsRefused: true,
+    });
+    // Saving again, or from a version that does not know the mark, keeps it.
+    await save(2, true);
+    await save(3);
+    await expect(refusedAt()).resolves.toEqual(at(1));
+    await expect(save(4, false)).resolves.toMatchObject({
+      promotionsRefused: false,
+    });
+    await expect(refusedAt()).resolves.toBeNull();
+
+    const audits = await world.prisma.auditRecord.findMany({
+      where: {
+        actionCode: 'client.profile_corrected',
+        targetId: lucia,
+        occurredAt: { gte: at(1) },
+      },
+      orderBy: { occurredAt: 'asc' },
+      select: { actorAccountId: true, metadata: true },
+    });
+    expect(audits.map(({ actorAccountId }) => actorAccountId)).toEqual(
+      Array(4).fill(coordinator.accountId),
+    );
+    expect(audits.map(({ metadata }) => metadata)).toEqual([
+      { changedFields: ['promotions'], promotionsRefused: true },
+      { changedFields: [] },
+      { changedFields: [] },
+      { changedFields: ['promotions'], promotionsRefused: false },
+    ]);
+  });
 });

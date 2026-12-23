@@ -18,6 +18,7 @@ export type OpenContactAlert = {
   planEndsOn: Date | null;
   /** Classes she can still book on what has not ended, extra ones too. */
   classesLeft: number;
+  promotionsRefused: boolean;
   reason: ContactAlertReason;
   openedAt: Date;
   bookedAt: Date[];
@@ -31,6 +32,7 @@ export type ContactAlertItem = {
   startedOn: Date;
   planEndsOn: Date | null;
   classesLeft: number;
+  promotionsRefused: boolean;
   reasons: ContactAlertReason[];
 };
 
@@ -42,10 +44,10 @@ const planReasons: ContactAlertReason[] = [
 const isPlanReason = (reason: ContactAlertReason): reason is PlanAlertReason =>
   planReasons.includes(reason);
 
-// A renewal answers a plan reason at once, before the next sweep withdraws it.
+// A renewal or a voided sale answers a plan reason at once, before the next sweep withdraws it.
 const stillHolds = (row: OpenContactAlert, today: Date): boolean =>
   isPlanReason(row.reason)
-    ? row.planEndsOn === null ||
+    ? row.planEndsOn !== null &&
       planReasonHolds(row.reason, row.planEndsOn, today)
     : isWithinFirstNinetyDays(row.startedOn, today);
 
@@ -86,6 +88,7 @@ export const visibleContactAlerts = (
           startedOn: first.startedOn,
           planEndsOn: first.planEndsOn,
           classesLeft: first.classesLeft,
+          promotionsRefused: first.promotionsRefused,
           reasons: sorted.map((alert) => alert.reason),
           oldestOpenedAt: first.openedAt,
         },
@@ -103,6 +106,7 @@ export const visibleContactAlerts = (
       startedOn: item.startedOn,
       planEndsOn: item.planEndsOn,
       classesLeft: item.classesLeft,
+      promotionsRefused: item.promotionsRefused,
       reasons: item.reasons,
     }));
 };

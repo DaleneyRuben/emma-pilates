@@ -33,6 +33,7 @@ const valeria: OpenContactAlert = {
   startedOn,
   planEndsOn: null,
   classesLeft: 3,
+  promotionsRefused: true,
   reason: 'no_booking_7_days',
   openedAt,
   bookedAt: [],
@@ -52,6 +53,7 @@ describe('visibleContactAlerts', () => {
           startedOn: new Date('2026-10-05T00:00:00.000Z'),
           planEndsOn: null,
           classesLeft: 3,
+          promotionsRefused: false,
           reason: 'fewer_than_2_classes_by_day_15',
           openedAt: danielaOpened,
           bookedAt: [],
@@ -64,6 +66,7 @@ describe('visibleContactAlerts', () => {
           startedOn: new Date('2026-10-05T00:00:00.000Z'),
           planEndsOn: null,
           classesLeft: 3,
+          promotionsRefused: false,
           reason: 'no_booking_7_days',
           openedAt: new Date('2026-10-08T15:00:00.000Z'),
           bookedAt: [],
@@ -76,6 +79,7 @@ describe('visibleContactAlerts', () => {
           startedOn,
           planEndsOn: null,
           classesLeft: 3,
+          promotionsRefused: false,
           reason: 'no_booking_7_days',
           openedAt,
           bookedAt: [new Date('2026-10-08T12:00:01.000Z')],
@@ -96,7 +100,7 @@ describe('visibleContactAlerts', () => {
 });
 
 describe('plan reasons in «Para contactar»', () => {
-  it('drops a plan reason that a renewal answered before the next sweep', () => {
+  it('drops a plan reason that a renewal or a voided sale answered before the next sweep', () => {
     const renewed = { ...valeria, planEndsOn: new Date('2026-11-30') };
     expect(
       visibleContactAlerts(
@@ -105,6 +109,12 @@ describe('plan reasons in «Para contactar»', () => {
           {
             ...renewed,
             clientId: 'client-carla',
+            reason: 'plan_expired_not_renewed',
+          },
+          // Her only plan was voided.
+          {
+            ...valeria,
+            clientId: 'client-paola',
             reason: 'plan_expired_not_renewed',
           },
         ],
@@ -124,6 +134,7 @@ describe('plan reasons in «Para contactar»', () => {
             reason: 'plan_ends_within_5_days',
             planEndsOn: new Date('2026-12-12T00:00:00.000Z'),
             classesLeft: 3,
+            promotionsRefused: false,
             bookedAt,
           },
           { ...valeria, reason: 'no_booking_7_days', bookedAt },
@@ -135,6 +146,7 @@ describe('plan reasons in «Para contactar»', () => {
         reasons: ['plan_ends_within_5_days'],
         planEndsOn: new Date('2026-12-12T00:00:00.000Z'),
         classesLeft: 3,
+        promotionsRefused: false,
       }),
     ]);
   });
@@ -161,6 +173,7 @@ describe('listContactAlerts', () => {
           startedOn,
           planEndsOn: null,
           classesLeft: 3,
+          promotionsRefused: true,
           reasons: ['no_booking_7_days'],
         },
       ],
@@ -178,6 +191,7 @@ describe('listContactAlerts', () => {
           startedOn,
           planEndsOn: null,
           classesLeft: 3,
+          promotionsRefused: true,
           reasons: ['no_booking_7_days'],
         },
       ],

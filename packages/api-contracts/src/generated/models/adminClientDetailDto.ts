@@ -40,5 +40,7 @@ export interface AdminClientDetailDto {
   referralCode: string;
   /** @minimum 0 */
   referredClientCount: number;
+  /** The team noted that she does not want promotions; false says nothing of what she wants */
+  promotionsRefused?: boolean;
   closure: AdminClientClosureOutlookDto;
 }
