@@ -1,11 +1,22 @@
-import { formatListDate } from "@pilates/api-contracts";
+import {
+  formatListDate,
+  type CloseStudioDto,
+  type StudioClosureDto,
+  type StudioClosurePreviewDto,
+} from "@pilates/api-contracts";
 import { parseCivilDate } from "../components/form/civil-date";
-import { Bell, CalendarDays, User, type Icon } from "../components/ui/icons";
+import {
+  Bell,
+  CalendarDays,
+  CalendarX,
+  User,
+  type Icon,
+} from "../components/ui/icons";
 
 // «Cerrar días» (owner, 2026-12-23): why the studio closes, what is going to
 // happen and what was done, in the words of the approved drawing.
 
-export type ClosureReason = "blockades" | "holiday" | "repairs" | "other";
+export type ClosureReason = CloseStudioDto["reason"];
 
 export const closureReasons: readonly [ClosureReason, string][] = [
   ["blockades", "Bloqueos"],
@@ -13,15 +24,6 @@ export const closureReasons: readonly [ClosureReason, string][] = [
   ["repairs", "Arreglos en el estudio"],
   ["other", "Otro motivo"],
 ];
-
-/** What closing those days touches. */
-export type ClosureEffect = {
-  sessions: number;
-  bookings: number;
-  /** Plans that would gain the days. */
-  plans: number;
-  evaluations: number;
-};
 
 const count = (n: number, one: string, many: string): string =>
   `${n} ${n === 1 ? one : many}`;
@@ -42,36 +44,43 @@ export const closedTitle = (from: string, to: string): string =>
     ? `Cerramos el ${formatListDate(from)}`
     : `Cerramos del ${formatListDate(from)} al ${formatListDate(to)}`;
 
-/** A holiday was announced; with another branch open they can still go. */
+/**
+ * A holiday was announced; with another branch open they can still go; and
+ * an earlier closure may already have given them all.
+ */
 export const startsAddingDays = (
-  reason: ClosureReason,
-  anotherBranchOpen: boolean,
-): boolean => reason !== "holiday" && !anotherBranchOpen;
+  reason: ClosureReason | "",
+  preview: Pick<
+    StudioClosurePreviewDto,
+    "anotherBranchOpen" | "daysToAdd"
+  > | null,
+): boolean =>
+  reason !== "holiday" &&
+  (preview === null || (!preview.anotherBranchOpen && preview.daysToAdd > 0));
 
 export type EffectLine = { icon: Icon; title: string; note: string };
 
 /** «Qué va a pasar», one line for each thing that does. */
 export const effectLines = (
-  effect: ClosureEffect,
-  days: number,
+  preview: Omit<StudioClosurePreviewDto, "anotherBranchOpen">,
   addsDays: boolean,
 ): EffectLine[] => {
-  const { sessions, bookings, evaluations } = effect;
-  const plans = addsDays ? effect.plans : 0;
+  const { classes, bookings, evaluations } = preview;
+  const plans = addsDays ? preview.plansGainingDays : 0;
   const lines: (EffectLine | false)[] = [
-    sessions > 0 && {
-      icon: CalendarDays,
-      title: `${sessions === 1 ? "Se cancela" : "Se cancelan"} ${count(sessions, "clase", "clases")}`,
+    classes > 0 && {
+      icon: CalendarX,
+      title: `${classes === 1 ? "Se cancela" : "Se cancelan"} ${count(classes, "clase", "clases")}`,
       note:
         bookings === 0
-          ? sessions === 1
+          ? classes === 1
             ? "No tiene reservas"
             : "No tienen reservas"
           : `${count(bookings, "reserva vuelve", "reservas vuelven")} a su plan`,
     },
     plans > 0 && {
       icon: CalendarDays,
-      title: `${count(plans, "plan gana", "planes ganan")} ${closingDays(days)}`,
+      title: `${count(plans, "plan gana", "planes ganan")} ${closingDays(preview.daysToAdd)}`,
       note: "El plan que sigue también se mueve",
     },
     evaluations > 0 && {
@@ -90,17 +99,29 @@ export const effectLines = (
 
 /** «Se cancelaron 11 clases y 41 planes ganaron 3 días.» */
 export const closedSummary = (
-  effect: ClosureEffect,
-  days: number,
-  addedDays: boolean,
+  closure: Pick<
+    StudioClosureDto,
+    | "cancelledClasses"
+    | "cancelledEvaluations"
+    | "daysAdded"
+    | "plansGainingDays"
+  >,
 ): string => {
-  const { sessions } = effect;
-  const plans = addedDays ? effect.plans : 0;
+  const { cancelledClasses, cancelledEvaluations, daysAdded } = closure;
+  const plans = daysAdded > 0 ? closure.plansGainingDays : 0;
+  const cancelled = [
+    cancelledClasses > 0 && count(cancelledClasses, "clase", "clases"),
+    // The classes speak for the rest, as drawn.
+    cancelledClasses === 0 &&
+      cancelledEvaluations > 0 &&
+      `${count(cancelledEvaluations, "evaluación", "evaluaciones")} de nutrición`,
+  ].find((part) => part !== false);
+  const one = (cancelledClasses || cancelledEvaluations) === 1;
   const parts = [
-    sessions > 0 &&
-      `${sessions === 1 ? "Se canceló" : "Se cancelaron"} ${count(sessions, "clase", "clases")}`,
+    cancelled !== undefined &&
+      `${one ? "Se canceló" : "Se cancelaron"} ${cancelled}`,
     plans > 0 &&
-      `${count(plans, "plan ganó", "planes ganaron")} ${closingDays(days)}`,
+      `${count(plans, "plan ganó", "planes ganaron")} ${closingDays(daysAdded)}`,
   ].filter((part) => part !== false);
   return parts.length === 0
     ? "No había clases que cancelar."
