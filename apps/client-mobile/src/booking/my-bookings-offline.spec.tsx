@@ -11,13 +11,14 @@ const strip = "Sin conexión. Mostrando lo último guardado.";
 const failed = "No pudimos cargar tus reservas.";
 const historyFailed = "No pudimos cargar tu historial.";
 const past = {
-  attendanceStatus: "attended",
+  bookingId: "history-1",
   branchName: "Centro",
   classTypeName: "Barre",
   endsAt: "2026-12-01T13:50:00.000Z",
-  id: "history-1",
+  sessionId: "session-past",
   startsAt: "2026-12-01T13:00:00.000Z",
   trainerName: "Emma Vargas",
+  trainerPhoto: null,
 };
 
 /** The studio's server, which can go away while the phone keeps its network. */
@@ -31,7 +32,7 @@ function server({ reachable = true } = {}) {
     Object.entries({
       ...baseRoutes(() => [cancellable, waitlisted]),
       "/api/v1/bookings/booking-far": () => jsonResponse({}, 500),
-      "/api/v1/bookings/history": () => jsonResponse([past]),
+      "/api/v1/bookings/history?includeAbsences=true": () => jsonResponse([past]),
       "/api/v1/waitlist-entries/entry-1": () => jsonResponse({}, 500),
     }).map(([path, body]) => [path, answer(body as () => Response)]),
   );
