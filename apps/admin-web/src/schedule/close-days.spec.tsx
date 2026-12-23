@@ -286,6 +286,26 @@ describe("«Cerrar días» on Horario", () => {
     await user.selectOptions(within(panel).getByLabelText("Motivo"), "Feriado");
     expect(within(panel).queryByRole("alert")).toBeNull();
   });
+
+  it("says that the chosen days are closed, with nothing to retry", async () => {
+    closures([]);
+    const { user, panel, close } = await fill();
+    server.use(
+      http.post(apiUrl(`${path}/preview`), () =>
+        problemResponse(409, "studio_closure_already_closed"),
+      ),
+    );
+    const last = within(panel).getByLabelText("Hasta");
+    await user.clear(last);
+    await user.paste(displayCivilDate(addDays(to, 1)));
+    expect(
+      await within(panel).findByText("Esos días ya están cerrados."),
+    ).toBeVisible();
+    expect(
+      within(panel).queryByRole("button", { name: "Reintentar" }),
+    ).toBeNull();
+    expect(close).toBeDisabled();
+  });
 });
 
 describe("«Cerrar días» for each Role", () => {
