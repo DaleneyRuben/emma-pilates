@@ -603,6 +603,8 @@ if (CONVERT) {
   }
   // 347: the boards of the health pause, drawn from the converted ones.
   n += require('./salud/index.cjs').dibujar(path.join(out, 'design')).length;
+  // 349: the boards without a connection.
+  n += require('./conexion.cjs')(path.join(out, 'design')).length;
   console.log(`${n} boards converted`);
   return;
 }
