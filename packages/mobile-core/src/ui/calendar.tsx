@@ -160,15 +160,15 @@ export function Calendar({
                   accessibilityState={{ selected: place !== null }}
                   key={day}
                   onPress={() => onPressDay(day)}
-                  style={[styles.cell, place === "inside" && styles.band]}
+                  style={styles.cell}
                   testID={`calendar-day-${day}`}
                 >
+                  {place === "inside" ? (
+                    <View style={[styles.band, styles.bandInside]} testID="calendar-band" />
+                  ) : null}
                   {place === "start" || place === "end" ? (
                     <View
-                      style={[
-                        styles.bandHalf,
-                        place === "start" ? styles.bandStart : styles.bandEnd,
-                      ]}
+                      style={[styles.band, place === "start" ? styles.bandStart : styles.bandEnd]}
                       testID="calendar-band-half"
                     />
                   ) : null}
@@ -200,6 +200,7 @@ export function Calendar({
 
 const cellHeight = 44;
 const dotSize = 40;
+const bandInset = (cellHeight - dotSize) / 2 + 1;
 
 const styles = StyleSheet.create({
   // Bare on the card, as every calendar board draws it.
@@ -210,20 +211,21 @@ const styles = StyleSheet.create({
     width: 44,
   },
   arrowOff: { opacity: 0.35 },
-  // C12i, C12i1, 12Ti: Marfil between two thin lines, from the middle of the
-  // first circle to the middle of the last.
+  // C12i, 12Ti: Marfil between two thin lines, from the middle of the first
+  // circle to the middle of the last; the circles stand 1 pt past it.
   band: {
     backgroundColor: colors.surfaceSubtle,
+    bottom: bandInset,
+    position: "absolute",
+    top: bandInset,
+  },
+  bandEnd: { left: 0, right: "50%" },
+  bandInside: {
     borderBottomWidth: 1,
     borderColor: colors.hairline,
     borderTopWidth: 1,
-  },
-  bandEnd: { left: 0, right: "50%" },
-  bandHalf: {
-    backgroundColor: colors.surfaceSubtle,
-    bottom: 0,
-    position: "absolute",
-    top: 0,
+    left: 0,
+    right: 0,
   },
   bandStart: { left: "50%", right: 0 },
   calendar: { alignSelf: "stretch", gap: spacing.sm },
