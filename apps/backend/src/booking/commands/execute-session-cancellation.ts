@@ -11,7 +11,14 @@ import {
 import type { NotificationRecorder } from '../../notifications/prisma-notification-store';
 import type { AuditActor } from '../../system-identity/authentication/audit-actor';
 import type { SessionCancellationResult } from './cancel-session';
+import {
+  classCancelledNotice,
+  holderOf,
+  holderSelect,
+  type CancelledClassHolder,
+} from '../sessions/class-notices';
 import { restoreBookedClass } from './restore-class';
+import { findUnreachedClients } from './unreached-clients';
 
 // Cancels every live Booking as session_cancelled, refunds one unit to each
 // Subscription, closes the active waitlist, audits, and notifies the booked
@@ -34,6 +41,7 @@ export async function executeSessionCancellation(
     select: {
       id: true,
       branchId: true,
+      startsAt: true,
       classType: { select: { name: true } },
       trainer: { select: { account: { select: { id: true } } } },
       bookings: {
@@ -42,6 +50,7 @@ export async function executeSessionCancellation(
           id: true,
           clientId: true,
           subscriptionId: true,
+          subscription: { select: holderSelect },
           client: { select: { account: { select: { id: true } } } },
         },
       },
@@ -68,17 +77,19 @@ export async function executeSessionCancellation(
     throw new Error('Session is not cancellable');
   }
 
-  const notify = (accountId: string, message: string) =>
-    dependencies.recordNotification(transaction, {
-      accountId,
-      category: 'booking_schedule',
-      type: 'session_cancelled',
-      businessEventKey: `session-cancelled:${session.id}`,
-      title: 'Clase cancelada',
-      message,
-      destination: { type: 'session', id: session.id },
-      occurredAt: now,
-    });
+  const notifyClient = (accountId: string, holder: CancelledClassHolder) =>
+    dependencies.recordNotification(
+      transaction,
+      classCancelledNotice({
+        accountId,
+        sessionId: session.id,
+        classTypeName: session.classType.name,
+        startsAt: session.startsAt,
+        occurredAt: now,
+        holder,
+        belowMinimum: false,
+      }),
+    );
 
   for (const booking of session.bookings) {
     await transaction.booking.update({
@@ -97,9 +108,9 @@ export async function executeSessionCancellation(
       now,
     });
     if (booking.client.account !== null) {
-      await notify(
+      await notifyClient(
         booking.client.account.id,
-        `Tu clase de ${session.classType.name} fue cancelada. Tu clase fue reembolsada a tu plan.`,
+        holderOf(booking.subscription),
       );
     }
   }
@@ -113,17 +124,20 @@ export async function executeSessionCancellation(
   });
   for (const entry of session.waitlistEntries) {
     if (entry.client.account !== null) {
-      await notify(
-        entry.client.account.id,
-        `La clase de ${session.classType.name} a la que estabas en lista de espera fue cancelada.`,
-      );
+      await notifyClient(entry.client.account.id, 'waitlist');
     }
   }
   if (session.trainer.account !== null) {
-    await notify(
-      session.trainer.account.id,
-      `Tu clase de ${session.classType.name} fue cancelada por administración.`,
-    );
+    await dependencies.recordNotification(transaction, {
+      accountId: session.trainer.account.id,
+      category: 'booking_schedule',
+      type: 'session_cancelled',
+      businessEventKey: `session-cancelled:${session.id}`,
+      title: 'Clase cancelada',
+      message: `Tu clase de ${session.classType.name} fue cancelada por administración.`,
+      destination: { type: 'session', id: session.id },
+      occurredAt: now,
+    });
   }
 
   await transaction.auditRecord.create({
@@ -147,5 +161,11 @@ export async function executeSessionCancellation(
     },
   });
 
-  return { affectedBookings: session.bookings.length };
+  return {
+    affectedBookings: session.bookings.length,
+    unreachedClients: await findUnreachedClients(transaction, {
+      sessionId: session.id,
+      at: now,
+    }),
+  };
 }

@@ -1,5 +1,5 @@
 import { type ClientHomeDto, formatListDate, formatTitleDate } from "@pilates/api-contracts";
-import { boliviaCivilDate } from "@pilates/mobile-core";
+import { boliviaCivilDate, bookingNoticeLine } from "@pilates/mobile-core";
 
 import { civilDays } from "./home-format";
 
@@ -34,18 +34,21 @@ function classesLeft(left: number): string {
  * frozen plan (follow-up 334, C02g).
  */
 export function planCardSubtitle({
+  closed = false,
   frozen = false,
   home,
   left,
   today,
 }: {
+  /** Before the studio opens booking nobody is asked to book. */
+  closed?: boolean;
   frozen?: boolean;
   home: ClientHomeDto | undefined;
   left: number;
   today: string;
 }): string {
   if (frozen || home === undefined) return classesLeft(left);
-  if (!home.hasBooked) return "¡Bienvenida! Reserva tu primera clase";
+  if (!home.hasBooked) return closed ? bookingNoticeLine : "¡Bienvenida! Reserva tu primera clase";
   if (home.firstClass !== null) {
     return `¡Tu primera clase es ${firstClassDay(home.firstClass.startsAt, today)}! ✨`;
   }

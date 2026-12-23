@@ -241,6 +241,7 @@ model Account {
   recordedWithdrawals           Withdrawal[]                  @relation("WithdrawalRecordedBy")
   recordedSupplyRestocks        SupplyRestock[]               @relation("SupplyRestockRecordedBy")
   studioSettingsVersions        StudioSettingsVersion[]       @relation("StudioSettingsVersionCreatedBy")
+  bookingAnnouncements          StudioSettingsVersion[]       @relation("StudioSettingsVersionBookingAnnouncedBy")
   recordedSalaryPayments        SalaryPayment[]               @relation("SalaryPaymentRecordedBy")
   uploadedPayoutQrs             StaffPayoutQr[]               @relation("StaffPayoutQrUploadedBy")
   payoutQrProblemsReported      StaffPayoutQr[]               @relation("StaffPayoutQrProblemReportedBy")

@@ -1,5 +1,6 @@
 import type { ClientSubscriptionDto } from "@pilates/api-contracts";
 import {
+  bookingNoticeLine,
   formatBolivianos,
   illustrations,
   MainCard,
@@ -18,11 +19,14 @@ import { promotionCardMaxWidth } from "./promotion-image";
  * class and its date, then the next step as the one solid button under it.
  */
 export function GuestPassCard({
+  closed = false,
   onBook,
   onDetail,
   onPurchase,
   view,
 }: {
+  /** The studio has not opened booking yet. */
+  closed?: boolean;
   onBook: () => void;
   onDetail: () => void;
   onPurchase: () => void;
@@ -55,7 +59,11 @@ export function GuestPassCard({
         textWidth={copy.next === "detail" ? 300 : 224}
         title={copy.title}
       />
-      <PrimaryButton {...action} />
+      {closed && copy.next === "book" ? (
+        <NoticeRow icon="info" message={bookingNoticeLine} testID="home-guest-waits" />
+      ) : (
+        <PrimaryButton {...action} />
+      )}
     </View>
   );
 }

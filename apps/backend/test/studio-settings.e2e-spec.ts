@@ -75,6 +75,7 @@ describe('studio settings (e2e)', () => {
     read: jest.fn<StudioSettingsOperations['read']>(),
     update: jest.fn<StudioSettingsOperations['update']>(),
     rules: jest.fn<StudioSettingsOperations['rules']>(),
+    openingMoves: jest.fn<StudioSettingsOperations['openingMoves']>(),
   };
 
   beforeEach(async () => {
@@ -89,6 +90,7 @@ describe('studio settings (e2e)', () => {
       startDateLimitDays: 14,
       bookingWindowDays: 7,
       openingDate: null,
+      bookingOpen: true,
     });
 
     const moduleFixture: TestingModule = await Test.createTestingModule({
@@ -121,8 +123,25 @@ describe('studio settings (e2e)', () => {
         startDateLimitDays: 14,
         bookingWindowDays: 7,
         openingDate: null,
+        bookingOpen: true,
       });
     expect(resolvePrincipal).not.toHaveBeenCalled();
+  });
+
+  it('never lets the closed booking be cached, since it opens at any moment', async () => {
+    operations.rules.mockResolvedValue({
+      cancellationWindowMinutes: 150,
+      evaluationPriceCentavos: 7_000,
+      plansFromPriceCentavos: 8_000,
+      startDateLimitDays: 14,
+      bookingWindowDays: 7,
+      openingDate: '2027-01-18',
+      bookingOpen: false,
+    });
+    await request(app.getHttpServer())
+      .get(rulesPath)
+      .expect(200)
+      .expect('cache-control', 'no-store');
   });
 
   it('reads every setting for the Administrator without caching', async () => {
@@ -133,6 +152,23 @@ describe('studio settings (e2e)', () => {
       .expect('cache-control', 'no-store')
       .expect({ ...view, updatedAt: '2026-10-23T15:00:00.000Z' });
     expect(operations.read).toHaveBeenCalledWith(administrator);
+  });
+
+  it('says how many Plans a new Opening Date would move', async () => {
+    operations.openingMoves.mockResolvedValue({ plans: 12 });
+    await request(app.getHttpServer())
+      .get(`${adminPath}/opening-moves?openingDate=2027-01-18`)
+      .set('authorization', bearer)
+      .expect(200)
+      .expect({ plans: 12 });
+    expect(operations.openingMoves).toHaveBeenCalledWith(
+      '2027-01-18',
+      administrator,
+    );
+    await request(app.getHttpServer())
+      .get(`${adminPath}/opening-moves?openingDate=2027-02-31`)
+      .set('authorization', bearer)
+      .expect(400);
   });
 
   it('saves the configurable values against the version the form read', async () => {

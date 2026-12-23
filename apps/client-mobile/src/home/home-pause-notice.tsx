@@ -1,4 +1,5 @@
 import { formatMoney, type ClientPauseDto } from "@pilates/api-contracts";
+import { bookingNoticeLine } from "@pilates/mobile-core";
 
 import { awaitsReceipt, pauseReasonLine } from "../subscription/pause-copy";
 import { HomeNotice } from "./home-notice";
@@ -8,11 +9,14 @@ import { HomeNotice } from "./home-notice";
  * asks for a new receipt with the solid button; C5 says it is in review.
  */
 export function HomePauseNotice({
+  closed,
   onOpenStatus,
   onRegularize,
   pause,
   planName,
 }: {
+  /** The studio has not opened booking. */
+  closed: boolean;
   onOpenStatus: () => void;
   onRegularize: () => void;
   pause: ClientPauseDto;
@@ -25,7 +29,7 @@ export function HomePauseNotice({
         corner={amount}
         eyebrow="Tu pago está en revisión"
         // Round 2 (C02n2): Inicio's own shorter line.
-        lines={["Podrás reservar cuando el estudio lo confirme."]}
+        lines={[closed ? bookingNoticeLine : "Podrás reservar cuando el estudio lo confirme."]}
         link={{ label: "Ver estado del pago", onPress: onOpenStatus, testID: "home-pause-status" }}
         onPress={onOpenStatus}
         testID="home-pause-card"

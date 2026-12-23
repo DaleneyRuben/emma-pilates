@@ -17,6 +17,7 @@ const byType: Readonly<Record<string, GlyphName>> = {
   plan_pause_changed: "circlePause",
   plan_pause_ended: "circlePause",
   client_plan_pause: "circlePause",
+  guest_pass_reward: "gift",
   subscription_expiring: "hourglass",
   founder_membership_lost: "tag",
   founder_membership_recovered: "tag",

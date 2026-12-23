@@ -50,6 +50,7 @@ import { assertExpectedAmount } from './expected-amount';
 import { createSaleTransaction } from './sale-transactions';
 import { releasePurchaseIntent } from './unfinished-purchases/release-purchase-intent';
 import {
+  saleStartForGap,
   saleStartsOn,
   withMovedStart,
 } from '../health-pause/load-health-pause';
@@ -145,6 +146,7 @@ import {
   notifyPaymentSubmitted,
   paymentSubmittedKey,
 } from './payment-submitted-notice';
+import { receiptRejectionMessage } from './receipt-rejection-message';
 
 type Transaction = Prisma.TransactionClient;
 
@@ -376,6 +378,7 @@ export function createPrismaPaymentCommands(
       author,
       now,
       correlationId: payment.id,
+      recordNotification,
     });
 
     await grantGiftClass(transaction, {
@@ -971,8 +974,10 @@ export function createPrismaPaymentCommands(
       const active = await activeSubscriptionOf(transaction, buyer, now);
       const rules = await readSaleRules(transaction);
       const today = todayOf(now);
-      const soldFor = await saleStartsOn(transaction, payment);
-      const startsOn = startsOnAtConfirmation(soldFor, today);
+      const startsOn = startsOnAtConfirmation(
+        await saleStartsOn(transaction, payment),
+        today,
+      );
       const allocated = conflictIfQueued(() =>
         allocateStartDate({
           requested: startsOn,
@@ -1025,7 +1030,7 @@ export function createPrismaPaymentCommands(
       await loseFounderForGapOfSale(transaction, {
         paymentId: payment.id,
         clientId: payment.clientId,
-        nextStart: soldFor,
+        nextStart: await saleStartForGap(transaction, payment),
         today,
         now,
         rules,
@@ -1177,14 +1182,16 @@ export function createPrismaPaymentCommands(
         select: { account: { select: { id: true } } },
       });
       if (client.account !== null) {
-        const sentence = reason.endsWith('.') ? reason : `${reason}.`;
         await recordNotification(transaction, {
           accountId: client.account.id,
           category: 'subscription_payment',
           type: 'payment_rejected',
           businessEventKey: `payment-rejected:${payment.id}`,
           title: 'Comprobante rechazado',
-          message: `Tu comprobante fue rechazado: ${sentence} Sube uno nuevo para activar tu plan.`,
+          message: receiptRejectionMessage(
+            reason,
+            'Sube uno nuevo para activar tu plan.',
+          ),
           destination: { type: 'payment', id: payment.id },
           occurredAt: now,
         });

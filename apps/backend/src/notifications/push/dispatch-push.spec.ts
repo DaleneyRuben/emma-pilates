@@ -48,12 +48,14 @@ const dependencies = (
 
 describe('dispatchPush', () => {
   it('keeps what an approved Freeze cancelled off the lock screen', async () => {
-    const short = 'Del 30 nov al 5 dic: tu plan ahora vence el 20 dic.';
+    const nothingCancelled =
+      'Del 30 nov al 5 dic: tu plan ahora vence el 20 dic.';
+    const planEnd = 'Tu plan ahora vence el 20 dic.';
     const messages = [
-      short,
-      `${short} Se canceló 1 reserva y la clase volvió a tu plan.`,
+      [nothingCancelled, nothingCancelled],
+      [`${planEnd} Se canceló 1 reserva y la clase volvió a tu plan.`, planEnd],
     ];
-    for (const message of messages) {
+    for (const [message, lockScreen] of messages) {
       const send = jest.fn().mockResolvedValue([{ status: 'ok', id: 'one' }]);
       await dispatchPush(
         job,
@@ -67,7 +69,7 @@ describe('dispatchPush', () => {
         }),
       );
       expect(send).toHaveBeenCalledWith([
-        expect.objectContaining({ body: short }),
+        expect.objectContaining({ body: lockScreen }),
       ]);
     }
   });

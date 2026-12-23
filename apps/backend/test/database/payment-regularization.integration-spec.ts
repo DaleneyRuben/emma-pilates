@@ -1,6 +1,8 @@
 import { PrismaBookingCommands } from '../../src/booking/commands/prisma-booking-commands';
 import { createPrismaObservation } from '../../src/booking/payments/observation/prisma-observation';
 import { createPrismaRegularization } from '../../src/booking/payments/observation/prisma-regularization';
+import { readCurrentStudioSettings } from '../../src/booking/studio-settings/prisma-studio-settings';
+import { saveNextVersion } from '../../src/booking/studio-settings/save-next-version';
 import type { NewNotification } from '../../src/notifications/prisma-notification-store';
 import type { AuditActor } from '../../src/system-identity/authentication/audit-actor';
 import {
@@ -111,6 +113,7 @@ describe('regularize an observed payment (PostgreSQL)', () => {
       type: 'payment_regularized',
       title: 'Pago confirmado',
     });
+    expect(notices.at(-1)?.message).toContain('Ya puedes volver a reservar.');
     const bookings = new PrismaBookingCommands(world.prisma, () => now);
     await expect(
       bookings.create({ sessionId: upcoming[0].id }, client),
@@ -151,7 +154,7 @@ describe('regularize an observed payment (PostgreSQL)', () => {
       accountId: client.accountId,
       type: 'payment_regularization_rejected',
       message:
-        'Tu comprobante fue rechazado: El monto no coincide. Sube uno nuevo para regularizar tu pago.',
+        'Motivo: El monto no coincide. Sube uno nuevo para regularizar tu pago.',
     });
     const bookings = new PrismaBookingCommands(world.prisma, () => now);
     await expect(
@@ -195,5 +198,35 @@ describe('regularize an observed payment (PostgreSQL)', () => {
     await expect(
       regularization().approve({ paymentId: sale.paymentId, actor, now }),
     ).rejects.toMatchObject({ code: 'regularization_not_pending' });
+  });
+
+  // Booking ADR-0022. Last: the opening it sets closes booking for this world.
+  it('does not promise booking before the studio opens it', async () => {
+    const { paymentId, client } = await observed('Antes de abrir');
+    const receipt = await world.readyReceipt(client.accountId);
+    await regularization().submit({
+      paymentId,
+      imageAssetId: receipt.id,
+      principal: client,
+      now,
+    });
+    const settings = await readCurrentStudioSettings(world.prisma);
+    await world.prisma.$transaction((transaction) =>
+      saveNextVersion(transaction, {
+        accountId: actor.accountId,
+        at: now,
+        values: {
+          ...settings,
+          version: settings.version + 1,
+          openingDate: '2026-12-01',
+        },
+      }),
+    );
+
+    await regularization().approve({ paymentId, actor, now });
+
+    expect(notices.at(-1)).toMatchObject({ type: 'payment_regularized' });
+    expect(notices.at(-1)?.message).toMatch(/^Confirmamos tu pago del plan/);
+    expect(notices.at(-1)?.message).not.toContain('reservar');
   });
 });

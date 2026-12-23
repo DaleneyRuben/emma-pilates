@@ -45,6 +45,13 @@ export class StudioRulesDto {
 
   @ApiProperty(civilDate)
   openingDate!: string | null;
+
+  @ApiProperty({
+    required: false,
+    description:
+      'False before the studio opens booking: no classes are listed and none can be booked. Absent means open',
+  })
+  bookingOpen?: boolean;
 }
 
 // The values the Administrator may change on the admin web.
@@ -66,6 +73,14 @@ export class StudioSettingsValuesDto {
 
   @ApiProperty(civilDate)
   openingDate!: string | null;
+}
+
+export class OpeningMovesDto {
+  @ApiProperty({
+    description:
+      'Paid Plans, confirmed or in review, that would start on that day if it were saved as the Opening Date',
+  })
+  plans!: number;
 }
 
 export class UpdateStudioSettingsDto extends StudioSettingsValuesDto {

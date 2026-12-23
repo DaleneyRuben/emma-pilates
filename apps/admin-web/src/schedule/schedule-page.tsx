@@ -1,4 +1,8 @@
-import type { AdministratorSessionAvailabilityDto } from "@pilates/api-contracts";
+import type {
+  AdministratorSessionAvailabilityDto,
+  SessionCancellationDto,
+  UnreachedClientDto,
+} from "@pilates/api-contracts";
 import { useQuery } from "@tanstack/react-query";
 import { Plus } from "../components/ui/icons";
 import { useMemo, useState } from "react";
@@ -17,6 +21,7 @@ import { addDays, boliviaToday, weekStartOf } from "../lib/bolivia-time";
 import type { Branch } from "../shell/branch/branch-context";
 import { useBranchSelection } from "../shell/branch/use-branch-selection";
 import { useIsNarrowViewport, useMediaQuery } from "../shell/use-media-query";
+import { BookingAnnouncementBand } from "./booking-announcement-band";
 import { DayList } from "./day-list";
 import {
   EquipmentFlagsContext,
@@ -102,11 +107,39 @@ function BranchSchedule({
   };
   const count = sessions.data?.length ?? 0;
   const beside = !useMediaQuery(tightWeekQuery);
-  const opened = panel.mode === "edit" ? panel.session : undefined;
+  // Idea 7: whom to write to about each class cancelled on this visit. The
+  // server says it once, so opening the class again still shows them.
+  const [unreached, setUnreached] = useState<
+    ReadonlyMap<string, readonly UnreachedClientDto[]>
+  >(new Map());
+  const chosen = panel.mode === "edit" ? panel.session : undefined;
+  // A class cancelled here is the week's own once the week is read again.
+  const opened =
+    chosen !== undefined && unreached.has(chosen.id)
+      ? (sessions.data?.find(
+          ({ id, cancellation }) => id === chosen.id && cancellation != null,
+        ) ?? chosen)
+      : chosen;
   const close = () => setPanel({ mode: "closed" });
   const done = (message: string | null) => {
     close();
     setNotice(message);
+  };
+  const writeTo = (session: Session, result: SessionCancellationDto) => {
+    setUnreached((known) =>
+      new Map(known).set(session.id, result.unreachedClients),
+    );
+    setPanel({
+      mode: "edit",
+      session: {
+        ...session,
+        cancellation: {
+          cause: "studio",
+          cancelledAt: new Date().toISOString(),
+          bookedCount: result.affectedBookings,
+        },
+      },
+    });
   };
   useReturnFocus(beside ? opened?.id : undefined);
   const create = (start?: SessionStart) => {
@@ -122,6 +155,8 @@ function BranchSchedule({
         branch={branch}
         onClose={close}
         onDone={done}
+        unreached={unreached.get(opened.id)}
+        onUnreached={(result) => writeTo(opened, result)}
       />
     );
   const equipment = sessions.isSuccess ? (
@@ -155,6 +190,7 @@ function BranchSchedule({
         />
         <WeekStepper monday={monday} today={today} onChange={onWeekChange} />
         {notice === null ? null : <PageNotice>{notice}</PageNotice>}
+        {narrow ? null : <BookingAnnouncementBand />}
         {sessions.isPending ? (
           <LoadingNotice>Cargando el horario…</LoadingNotice>
         ) : sessions.isError ? (
@@ -173,6 +209,7 @@ function BranchSchedule({
             onOpen={openSession}
             notice={
               <>
+                <BookingAnnouncementBand />
                 {equipment}
                 {cut}
               </>

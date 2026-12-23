@@ -13,6 +13,7 @@ describe("notificationTopicIcon", () => {
     ["plan_pause_ended", "subscription_payment", "circlePause"],
     ["client_plan_pause", "subscription_payment", "circlePause"],
     ["founder_membership_recovered", "subscription_payment", "tag"],
+    ["guest_pass_reward", "subscription_payment", "gift"],
     ["subscription_expiring", "reminder", "hourglass"],
     ["founder_membership_lost", "reminder", "tag"],
     ["session_cancelled", "booking_schedule", "calendarX"],

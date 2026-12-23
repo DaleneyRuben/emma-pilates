@@ -6386,6 +6386,43 @@
         ]
       }
     },
+    "/api/v1/administrator/studio-settings/opening-moves": {
+      "get": {
+        "operationId": "getOpeningMoves",
+        "parameters": [
+          {
+            "name": "openingDate",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "format": "date",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpeningMovesDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "AdministratorStudioSettings"
+        ]
+      }
+    },
     "/api/v1/studio-rules": {
       "get": {
         "operationId": "getStudioRules",
@@ -6405,6 +6442,58 @@
         "summary": "",
         "tags": [
           "StudioRules"
+        ]
+      }
+    },
+    "/api/v1/administrator/booking-announcement": {
+      "get": {
+        "operationId": "getBookingAnnouncement",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookingAnnouncementDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "BookingAnnouncement"
+        ]
+      },
+      "post": {
+        "operationId": "announceBooking",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookingAnnouncementDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "BookingAnnouncement"
         ]
       }
     },
@@ -18676,16 +18765,61 @@
           "isException"
         ]
       },
+      "UnreachedClientDto": {
+        "type": "object",
+        "properties": {
+          "clientId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true,
+            "description": "As written in her profile; it may be incomplete."
+          },
+          "photo": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ClientPhotoDto"
+              }
+            ]
+          },
+          "guest": {
+            "type": "boolean",
+            "description": "Whether the class came from a Guest Pass, so it returns to the pass and not to a Plan."
+          }
+        },
+        "required": [
+          "clientId",
+          "name",
+          "phone",
+          "photo",
+          "guest"
+        ]
+      },
       "SessionCancellationDto": {
         "type": "object",
         "properties": {
           "affectedBookings": {
             "type": "number",
             "minimum": 0
+          },
+          "unreachedClients": {
+            "description": "The refunded Clients whose phone cannot receive the push notice: notices off, never signed in, or signed out. The notice still waits for them in the app.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UnreachedClientDto"
+            }
           }
         },
         "required": [
-          "affectedBookings"
+          "affectedBookings",
+          "unreachedClients"
         ]
       },
       "AssistantClientDto": {
@@ -20578,6 +20712,18 @@
           "updatedByName"
         ]
       },
+      "OpeningMovesDto": {
+        "type": "object",
+        "properties": {
+          "plans": {
+            "type": "number",
+            "description": "Paid Plans, confirmed or in review, that would start on that day if it were saved as the Opening Date"
+          }
+        },
+        "required": [
+          "plans"
+        ]
+      },
       "UpdateStudioSettingsDto": {
         "type": "object",
         "properties": {
@@ -20664,6 +20810,10 @@
             "format": "date",
             "nullable": true,
             "description": "The studio Opening Date (La Paz), or null while unknown"
+          },
+          "bookingOpen": {
+            "type": "boolean",
+            "description": "False before the studio opens booking: no classes are listed and none can be booked. Absent means open"
           }
         },
         "required": [
@@ -20673,6 +20823,76 @@
           "startDateLimitDays",
           "bookingWindowDays",
           "openingDate"
+        ]
+      },
+      "ClientWithoutNoticesDto": {
+        "type": "object",
+        "properties": {
+          "clientId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "photo": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ClientPhotoDto"
+              }
+            ]
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "clientId",
+          "name",
+          "photo",
+          "phone"
+        ]
+      },
+      "BookingAnnouncementDto": {
+        "type": "object",
+        "properties": {
+          "openingDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "The Opening Date ahead, or null when there is nothing to announce"
+          },
+          "announcedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "When booking was announced; it happens once"
+          },
+          "firstWeekClasses": {
+            "type": "number",
+            "description": "Classes from the Opening Date through the six days after it"
+          },
+          "buyers": {
+            "type": "number",
+            "description": "Clients with a confirmed Plan yet to start, or the ones told once announced"
+          },
+          "withoutNotices": {
+            "description": "Those of them no phone notice reaches",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClientWithoutNoticesDto"
+            }
+          }
+        },
+        "required": [
+          "openingDate",
+          "announcedAt",
+          "firstWeekClasses",
+          "buyers",
+          "withoutNotices"
         ]
       },
       "StudioTransferQrDto": {

@@ -81,16 +81,6 @@ export const formatEvaluationMoment = (instant: Date): string => {
   return `${parts.weekday} ${parts.day} de ${parts.month}, ${parts.hour}:${parts.minute}`;
 };
 
-// «este mes» when the Evaluation is in the month the notice is sent, else
-// «para octubre»: an Evaluation can be booked for the next month (MOB-022).
-const freedMonth = (startsAt: Date, occurredAt: Date): string => {
-  const evaluationMonth = momentParts(startsAt).month;
-  const noticeMonth = momentParts(occurredAt).month;
-  return evaluationMonth === noticeMonth
-    ? 'este mes'
-    : `para ${evaluationMonth}`;
-};
-
 type EvaluationFacts = {
   evaluationId: string;
   startsAt: Date;
@@ -131,7 +121,7 @@ export const evaluationCancelledByStudioNotice = (
   type: 'evaluation_cancelled_by_studio',
   businessEventKey: `evaluation-cancelled:${facts.evaluationId}`,
   title: 'Evaluación cancelada',
-  message: `El estudio canceló tu evaluación nutricional del ${formatEvaluationMoment(facts.startsAt)}. Ya puedes reservar otra ${freedMonth(facts.startsAt, facts.occurredAt)}.`,
+  message: `El estudio canceló la del ${listMoment(facts.startsAt)}. Ya puedes reservar otra.`,
   destination: { type: 'evaluation', id: facts.evaluationId },
   occurredAt: facts.occurredAt,
 });
@@ -148,7 +138,7 @@ export const evaluationRescheduledNotice = (
   type: 'evaluation_rescheduled',
   businessEventKey: `evaluation-rescheduled:${facts.evaluationId}:${facts.startsAt.toISOString()}`,
   title: 'Evaluación reprogramada',
-  message: `${facts.clientName} reprogramó su evaluación del ${formatEvaluationMoment(facts.previousStartsAt)} al ${formatEvaluationMoment(facts.startsAt)}.`,
+  message: `${facts.clientName}: ahora es el ${listMoment(facts.startsAt)}. Antes era el ${listMoment(facts.previousStartsAt)}.`,
   destination: { type: 'nutritionist_agenda', id: null },
   occurredAt: facts.occurredAt,
 });

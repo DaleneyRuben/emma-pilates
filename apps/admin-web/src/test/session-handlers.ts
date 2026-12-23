@@ -8,6 +8,7 @@ import { unfinishedPurchaseList } from "./unfinished-purchase-fixtures";
 import { pendingBadgeHandler } from "./payment-fixtures";
 import { emptyRosterHandler } from "./roster-fixtures";
 import {
+  bookingAnnouncementHandler,
   studioRulesHandler,
   studioSettings,
   studioSettingsHandler,
@@ -48,6 +49,7 @@ export const paolaProfile = {
 export const signedInHandlers = () => [
   http.get(apiUrl(currentSessionPath), () => jsonResponse(paolaPrincipal)),
   http.get(apiUrl(staffProfilePath), () => jsonResponse(paolaProfile)),
+  bookingAnnouncementHandler(),
   activeBranchesHandler(),
   http.get(apiUrl("/api/v1/administrator/sessions"), () => jsonResponse([])),
   emptyRosterHandler(),
@@ -114,6 +116,8 @@ export const coordinatorHandlers = () => [
     jsonResponse([]),
   ),
   branchSuppliesHandler(),
+  // The Coordinator never reads the announcement, only the public rules.
+  studioRulesHandler(),
   studioSettingsHandler({
     ...studioSettings,
     evaluationPriceCentavos: null,

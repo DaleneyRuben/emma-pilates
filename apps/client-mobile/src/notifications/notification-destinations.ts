@@ -12,6 +12,7 @@ export type ClientNotificationRoute =
       },
     ]
   | readonly ["ProfileTab", { screen: "Payment"; params: { purchaseIntentId?: string } }]
+  | readonly ["Booking", { screen: "Browse" }]
   | readonly ["Bookings", { screen: "MyBookings" }];
 
 const routes: Readonly<Record<string, ClientNotificationRoute>> = {
@@ -31,6 +32,8 @@ const routes: Readonly<Record<string, ClientNotificationRoute>> = {
 // Follow-up 331 (C1): these payment notices open where she sends a new
 // receipt, not the status of her latest purchase.
 const byType: Readonly<Record<string, ClientNotificationRoute>> = {
+  // Booking ADR-0022: «Ya puedes reservar tu primera clase» opens the classes.
+  booking_opened: ["Booking", { screen: "Browse" }],
   payment_observed: ["ProfileTab", { screen: "RegularizePayment" }],
   payment_regularization_rejected: ["ProfileTab", { screen: "RegularizePayment" }],
 };

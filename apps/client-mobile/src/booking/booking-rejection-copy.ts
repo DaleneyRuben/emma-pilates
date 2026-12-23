@@ -1,3 +1,5 @@
+import { bookingNoticeLine } from "@pilates/mobile-core";
+
 import { pausedBookingLine } from "../subscription/pause-copy";
 
 // MOB-070: a business rejection is named by its stable problem code, never by
@@ -16,6 +18,8 @@ const bookingRejections: Record<string, string> = {
   booking_during_freeze: "Tu plan está en pausa ese día.",
   // Follow-up 331 (C6): an observed payment holds the Plan.
   subscription_paused: pausedBookingLine,
+  // Booking ADR-0022: the studio has not opened booking.
+  booking_not_open: bookingNoticeLine,
   booking_window_exceeded: "Esa clase todavía no abre para reservar.",
   guest_pass_last_place: "Un pase de invitada no puede tomar el último lugar.",
   guest_pass_already_used: "Ya usaste tu pase de invitada.",

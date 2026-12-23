@@ -130,6 +130,10 @@ const catalog: Record<string, PushPresentation> = {
   payment_confirmed: { sound: false, lockScreen: 'entry' },
   // FIX-044: names the purchase, never an amount.
   invoice_ready: { sound: false, lockScreen: 'entry' },
+  // Idea 17 (owner, 2026-12-23): it never says who bought a Plan.
+  guest_pass_reward: { sound: false, lockScreen: 'entry' },
+  // Idea 5 (owner, 2026-12-23): it names neither the class nor its time.
+  lifecycle_day_2: { sound: false, lockScreen: 'entry' },
   subscription_expiring: { sound: false, lockScreen: 'entry' },
   // Owner, 2026-11-28: the Administrator's reason, never an account or an amount.
   payout_qr_problem: { sound: false, lockScreen: 'entry' },
@@ -169,6 +173,8 @@ const catalog: Record<string, PushPresentation> = {
   },
   // Follow-up 338b: she asked for this one, and its text names nobody.
   presale_started: { sound: true, lockScreen: 'entry' },
+  // Booking ADR-0022: an Administrator said that booking is open.
+  booking_opened: { sound: true, lockScreen: 'entry' },
   // REL-012: names only the type and the app, never the text or the sender.
   feedback_received: { sound: false, lockScreen: 'entry' },
 };

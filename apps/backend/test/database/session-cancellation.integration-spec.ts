@@ -6,6 +6,7 @@ import { applyDevelopmentFixtures } from '../../src/development-fixtures/apply-d
 import { buildDevelopmentFixtures } from '../../src/development-fixtures/development-fixtures';
 import type { AuthenticatedPrincipal } from '../../src/system-identity/authentication/resolve-authenticated-principal';
 import { boliviaDate } from '../../src/time/bolivia-time';
+import { listMoment } from '../../src/time/list-moment';
 import {
   DatabaseTestContext,
   startDatabaseTestContext,
@@ -113,7 +114,7 @@ describe('Administrator Session cancellation', () => {
 
     await expect(
       commands.cancelSession({ sessionId: session.id }, admin),
-    ).resolves.toEqual({ affectedBookings: 1 });
+    ).resolves.toMatchObject({ affectedBookings: 1 });
 
     await expect(
       prisma.session.findUniqueOrThrow({ where: { id: session.id } }),
@@ -161,7 +162,8 @@ describe('Administrator Session cancellation', () => {
         where: { accountId: lucia.accountId, type: 'session_cancelled' },
       }),
     ).resolves.toMatchObject({
-      message: `Tu clase de ${classTypeName} fue cancelada. Tu clase fue reembolsada a tu plan.`,
+      title: `Clase cancelada: ${listMoment(session.startsAt)}`,
+      message: `${classTypeName}. La clase volvió a tu plan.`,
     });
     await expect(
       prisma.notification.count({
@@ -252,7 +254,7 @@ describe('Administrator Session cancellation', () => {
 
     await expect(
       commands.cancelSession({ sessionId: empty.id }, admin),
-    ).resolves.toEqual({ affectedBookings: 0 });
+    ).resolves.toEqual({ affectedBookings: 0, unreachedClients: [] });
     await expect(
       prisma.session.findUniqueOrThrow({ where: { id: empty.id } }),
     ).resolves.toMatchObject({

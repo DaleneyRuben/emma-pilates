@@ -1,7 +1,15 @@
-import { Screen, ScreenHeader, spacing, useWideScreen } from "@pilates/mobile-core";
+import {
+  bookingClosedUntil,
+  Screen,
+  ScreenHeader,
+  spacing,
+  useStudioRules,
+  useWideScreen,
+} from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { StyleSheet } from "react-native";
 
+import { useClientFetcher } from "../client-fetcher";
 import { BranchLine } from "./browse-filters";
 import {
   BrowseBody,
@@ -10,6 +18,7 @@ import {
   BrowseOtherDate,
   BrowseTypes,
 } from "./browse-parts";
+import { BrowseNotOpen } from "./browse-not-open";
 import { BrowseSplit } from "./browse-split";
 import { useBrowseSessions } from "./use-browse-sessions";
 
@@ -20,7 +29,15 @@ type BrowseNavigation = {
   };
 };
 
-export function BrowseSessionsScreen({ route }: { route?: { params?: { openedAt?: number } } }) {
+type BrowseRoute = { params?: { openedAt?: number } };
+
+export function BrowseSessionsScreen({ route }: { route?: BrowseRoute }) {
+  const closedUntil = bookingClosedUntil(useStudioRules(useClientFetcher()));
+  if (closedUntil !== null) return <BrowseNotOpen openingDate={closedUntil} />;
+  return <BrowseSessions route={route} />;
+}
+
+function BrowseSessions({ route }: { route?: BrowseRoute }) {
   const navigation = useNavigation<BrowseNavigation>();
   const state = useBrowseSessions();
   const wide = useWideScreen();

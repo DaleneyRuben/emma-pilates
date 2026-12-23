@@ -71,6 +71,7 @@ import type {
   AvailabilityBlockReplacementDto,
   BiometricKeyDto,
   BiometricKeyExchangeDto,
+  BookingAnnouncementDto,
   BookingArrivalDto,
   BranchDirectoryDto,
   BranchEquipmentDto,
@@ -177,6 +178,7 @@ import type {
   GetMonthKpisParams,
   GetMonthResultParams,
   GetNarrativeReportParams,
+  GetOpeningMovesParams,
   GetOwnPayoutQrImageParams,
   GetOwnSalaryPaymentReceiptParams,
   GetPaymentReceiptParams,
@@ -245,6 +247,7 @@ import type {
   ObservedPaymentDto,
   OpenPurchaseDto,
   OpeningBudgetSeedDto,
+  OpeningMovesDto,
   OwnEarlierMonthDto,
   OwnMonthEarningsDto,
   OwnReferralCodeDto,
@@ -24286,6 +24289,207 @@ export const useUpdateStudioSettings = <TError = unknown, TContext = unknown>(
   );
 };
 
+export type getOpeningMovesResponse200 = {
+  data: OpeningMovesDto;
+  status: 200;
+};
+
+export type getOpeningMovesResponseSuccess = getOpeningMovesResponse200 & {
+  headers: Headers;
+};
+export type getOpeningMovesResponse = getOpeningMovesResponseSuccess;
+
+export const getGetOpeningMovesUrl = (params: GetOpeningMovesParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/v1/administrator/studio-settings/opening-moves?${stringifiedParams}`
+    : `/api/v1/administrator/studio-settings/opening-moves`;
+};
+
+export const getOpeningMoves = async (
+  params: GetOpeningMovesParams,
+  options?: RequestInit,
+  fetchFn?: typeof globalThis.fetch,
+): Promise<getOpeningMovesResponse> => {
+  const res = await (fetchFn ?? fetch)(getGetOpeningMovesUrl(params), {
+    ...options,
+    method: "GET",
+  });
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: getOpeningMovesResponse["data"] = body ? JSON.parse(body) : {};
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as getOpeningMovesResponse;
+};
+
+export const getGetOpeningMovesQueryKey = (params?: GetOpeningMovesParams) => {
+  return [
+    `/api/v1/administrator/studio-settings/opening-moves`,
+    ...(params ? [params] : []),
+  ] as const;
+};
+
+export const getGetOpeningMovesQueryOptions = <
+  TData = Awaited<ReturnType<typeof getOpeningMoves>>,
+  TError = unknown,
+>(
+  params: GetOpeningMovesParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getOpeningMoves>>,
+        TError,
+        TData
+      >
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+) => {
+  const {
+    query: queryOptions,
+    fetch: fetchOptions,
+    fetcher: fetcherFn,
+  } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetOpeningMovesQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getOpeningMoves>>> = ({
+    signal,
+  }) => getOpeningMoves(params, { signal, ...fetchOptions }, fetcherFn);
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getOpeningMoves>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GetOpeningMovesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getOpeningMoves>>
+>;
+export type GetOpeningMovesQueryError = unknown;
+
+export function useGetOpeningMoves<
+  TData = Awaited<ReturnType<typeof getOpeningMoves>>,
+  TError = unknown,
+>(
+  params: GetOpeningMovesParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getOpeningMoves>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getOpeningMoves>>,
+          TError,
+          Awaited<ReturnType<typeof getOpeningMoves>>
+        >,
+        "initialData"
+      >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useGetOpeningMoves<
+  TData = Awaited<ReturnType<typeof getOpeningMoves>>,
+  TError = unknown,
+>(
+  params: GetOpeningMovesParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getOpeningMoves>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getOpeningMoves>>,
+          TError,
+          Awaited<ReturnType<typeof getOpeningMoves>>
+        >,
+        "initialData"
+      >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useGetOpeningMoves<
+  TData = Awaited<ReturnType<typeof getOpeningMoves>>,
+  TError = unknown,
+>(
+  params: GetOpeningMovesParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getOpeningMoves>>,
+        TError,
+        TData
+      >
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+
+export function useGetOpeningMoves<
+  TData = Awaited<ReturnType<typeof getOpeningMoves>>,
+  TError = unknown,
+>(
+  params: GetOpeningMovesParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getOpeningMoves>>,
+        TError,
+        TData
+      >
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getGetOpeningMovesQueryOptions(params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
 export type getStudioRulesResponse200 = {
   data: StudioRulesDto;
   status: 200;
@@ -24443,6 +24647,291 @@ export function useGetStudioRules<
 
   return withQueryKey(query, queryOptions.queryKey);
 }
+
+export type getBookingAnnouncementResponse200 = {
+  data: BookingAnnouncementDto;
+  status: 200;
+};
+
+export type getBookingAnnouncementResponseSuccess =
+  getBookingAnnouncementResponse200 & {
+    headers: Headers;
+  };
+export type getBookingAnnouncementResponse =
+  getBookingAnnouncementResponseSuccess;
+
+export const getGetBookingAnnouncementUrl = () => {
+  return `/api/v1/administrator/booking-announcement`;
+};
+
+export const getBookingAnnouncement = async (
+  options?: RequestInit,
+  fetchFn?: typeof globalThis.fetch,
+): Promise<getBookingAnnouncementResponse> => {
+  const res = await (fetchFn ?? fetch)(getGetBookingAnnouncementUrl(), {
+    ...options,
+    method: "GET",
+  });
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: getBookingAnnouncementResponse["data"] = body
+    ? JSON.parse(body)
+    : {};
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as getBookingAnnouncementResponse;
+};
+
+export const getGetBookingAnnouncementQueryKey = () => {
+  return [`/api/v1/administrator/booking-announcement`] as const;
+};
+
+export const getGetBookingAnnouncementQueryOptions = <
+  TData = Awaited<ReturnType<typeof getBookingAnnouncement>>,
+  TError = unknown,
+>(options?: {
+  query?: Partial<
+    UseQueryOptions<
+      Awaited<ReturnType<typeof getBookingAnnouncement>>,
+      TError,
+      TData
+    >
+  >;
+  fetch?: RequestInit;
+  fetcher?: typeof globalThis.fetch;
+}) => {
+  const {
+    query: queryOptions,
+    fetch: fetchOptions,
+    fetcher: fetcherFn,
+  } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetBookingAnnouncementQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getBookingAnnouncement>>
+  > = ({ signal }) =>
+    getBookingAnnouncement({ signal, ...fetchOptions }, fetcherFn);
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getBookingAnnouncement>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GetBookingAnnouncementQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getBookingAnnouncement>>
+>;
+export type GetBookingAnnouncementQueryError = unknown;
+
+export function useGetBookingAnnouncement<
+  TData = Awaited<ReturnType<typeof getBookingAnnouncement>>,
+  TError = unknown,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getBookingAnnouncement>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getBookingAnnouncement>>,
+          TError,
+          Awaited<ReturnType<typeof getBookingAnnouncement>>
+        >,
+        "initialData"
+      >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useGetBookingAnnouncement<
+  TData = Awaited<ReturnType<typeof getBookingAnnouncement>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getBookingAnnouncement>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getBookingAnnouncement>>,
+          TError,
+          Awaited<ReturnType<typeof getBookingAnnouncement>>
+        >,
+        "initialData"
+      >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useGetBookingAnnouncement<
+  TData = Awaited<ReturnType<typeof getBookingAnnouncement>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getBookingAnnouncement>>,
+        TError,
+        TData
+      >
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+
+export function useGetBookingAnnouncement<
+  TData = Awaited<ReturnType<typeof getBookingAnnouncement>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getBookingAnnouncement>>,
+        TError,
+        TData
+      >
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getGetBookingAnnouncementQueryOptions(options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export type announceBookingResponse200 = {
+  data: BookingAnnouncementDto;
+  status: 200;
+};
+
+export type announceBookingResponseSuccess = announceBookingResponse200 & {
+  headers: Headers;
+};
+export type announceBookingResponse = announceBookingResponseSuccess;
+
+export const getAnnounceBookingUrl = () => {
+  return `/api/v1/administrator/booking-announcement`;
+};
+
+export const announceBooking = async (
+  options?: RequestInit,
+  fetchFn?: typeof globalThis.fetch,
+): Promise<announceBookingResponse> => {
+  const res = await (fetchFn ?? fetch)(getAnnounceBookingUrl(), {
+    ...options,
+    method: "POST",
+  });
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: announceBookingResponse["data"] = body ? JSON.parse(body) : {};
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as announceBookingResponse;
+};
+
+export const getAnnounceBookingMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof announceBooking>>,
+    TError,
+    void,
+    TContext
+  >;
+  fetch?: RequestInit;
+  fetcher?: typeof globalThis.fetch;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof announceBooking>>,
+  TError,
+  void,
+  TContext
+> => {
+  const mutationKey = ["announceBooking"];
+  const {
+    mutation: mutationOptions,
+    fetch: fetchOptions,
+    fetcher: fetcherFn,
+  } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, fetch: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof announceBooking>>,
+    void
+  > = () => {
+    return announceBooking(fetchOptions, fetcherFn);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type AnnounceBookingMutationResult = NonNullable<
+  Awaited<ReturnType<typeof announceBooking>>
+>;
+
+export type AnnounceBookingMutationError = unknown;
+
+export const useAnnounceBooking = <TError = unknown, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof announceBooking>>,
+      TError,
+      void,
+      TContext
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof announceBooking>>,
+  TError,
+  void,
+  TContext
+> => {
+  return useMutation(getAnnounceBookingMutationOptions(options), queryClient);
+};
 
 export type getStudioTransferQrResponse200 = {
   data: StudioTransferQrDto;

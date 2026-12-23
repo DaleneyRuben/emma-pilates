@@ -4,11 +4,13 @@ import {
 } from "@pilates/api-contracts";
 import {
   boliviaCivilDate,
+  bookingClosedUntil,
   civilDateRange,
   FootScrollView,
   illustrations,
   ListDetail,
   LoadingState,
+  NoticeRow,
   PrimaryButton,
   QueryFailure,
   Screen,
@@ -20,6 +22,7 @@ import {
   useListDetail,
   usePullToRefresh,
   useRefetchOnFocus,
+  useStudioRules,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useMemo, useState } from "react";
@@ -73,6 +76,7 @@ export function ScheduleScreen() {
   const role = useStaffRole();
   const fetcher = useStaffFetcher();
   const selling = role === "assistant";
+  const closed = bookingClosedUntil(useStudioRules(fetcher)) !== null;
   const today = boliviaCivilDate(new Date());
   const dates = useMemo(() => upcomingCivilDates(today, 7), [today]);
   const [selectedDate, setSelectedDate] = useState(today);
@@ -248,11 +252,19 @@ export function ScheduleScreen() {
       {/* Redesign E-H01 (rule 27): the button ends the content, no footer panel. */}
       {selling ? (
         <View style={styles.end}>
-          <PrimaryButton
-            label="Reservar para una clienta"
-            onPress={() => navigation.navigate("ClientsTab", { screen: "ClientSearch" })}
-            testID="schedule-book-for-client"
-          />
+          {closed ? (
+            <NoticeRow
+              icon="info"
+              message="Todavía no se puede reservar. Las clientas no ven el horario."
+              testID="schedule-not-open"
+            />
+          ) : (
+            <PrimaryButton
+              label="Reservar para una clienta"
+              onPress={() => navigation.navigate("ClientsTab", { screen: "ClientSearch" })}
+              testID="schedule-book-for-client"
+            />
+          )}
         </View>
       ) : null}
     </FootScrollView>

@@ -6,7 +6,6 @@ import {
   useGetSession,
 } from "@pilates/api-contracts";
 import {
-  boliviaCivilDate,
   isInsideCancellationWindow,
   NoticeRow,
   planToStart,
@@ -34,16 +33,17 @@ import { useRetryCachedHome } from "../home/retry-cached-home";
 import { usePaymentStanding } from "../payments/payment-standing";
 import { useResendReceipt } from "../payments/use-resend-receipt";
 import { awaitsReceipt } from "../subscription/pause-copy";
-import { holdsPaidPlan, isGuestPass } from "./booked-subscription";
 import { SessionDetailLoading } from "./booking-loading";
 import { BlockedFooter, refusalAction } from "./blocked-footer";
 import { BookingOffFooter, bookingOffReason } from "./booking-off-footer";
+import { classCover } from "./class-cover";
 import { FirstClassCard, useIsFirstBooking } from "./first-class-card";
 import { FooterNotice } from "./footer-notice";
 import { FrozenBookingFooter } from "./frozen-booking-footer";
+import { moveOffer } from "./move-offer";
 import { OwnBookingFooter } from "./own-booking-footer";
 import { PausedBookingFooter } from "./paused-booking-footer";
-import { planStartsLine, usesLine } from "./session-detail-copy";
+import { planStartsLine } from "./session-detail-copy";
 import { SessionFacts } from "./session-facts";
 import { SessionHero } from "./session-hero";
 import { useInSessionPanel } from "./session-panel-context";
@@ -156,51 +156,27 @@ export function SessionDetailScreen({
 
   const detail = session.data.data;
   const view = subscription.data?.status === 200 ? subscription.data.data : null;
-  const hasPlan =
-    view !== null &&
-    (view.status === "active" || view.status === "expiring_soon") &&
-    view.subscription !== null &&
-    view.subscription !== undefined;
-  // A spent Guest Pass covers no other class (walkthrough n.º 57).
-  const spentGuestPass = (view?.subscription?.guestPass?.usedClassStartsAt ?? null) !== null;
-  // The Plan bought after it covers a class from its start, as the server
-  // books against the Subscription that covers the class's day.
-  const next = view?.nextSubscription;
-  const nextCovers =
-    next != null &&
-    next.remainingClassAllowance > 0 &&
-    boliviaCivilDate(new Date(detail.startsAt)) >= next.startsOn;
-  const hasAllowance =
-    hasPlan &&
-    (nextCovers ||
-      (!spentGuestPass &&
-        ((view.subscription?.remainingClassAllowance ?? 0) > 0 ||
-          (view.subscription?.extraClassesLine ?? null) !== null)));
+  const cover = classCover(view, detail.startsAt);
+  const { classDay, guestClass, hasAllowance, hasPlan, usesNote } = cover;
+  const frozenOnClassDay = cover.frozen;
   const full = forcedFull || detail.availableSeats === 0;
   // Joining inside the window is refused (the server answers 403), so the
   // offer stays hidden until the window length is known and still open.
   const waitlistOpen =
     studioRules !== undefined &&
     !isInsideCancellationWindow(detail.startsAt, new Date(), studioRules.cancellationWindowMinutes);
-  // Walkthrough finding 53 (owner 2026-11-08): the server refuses a Booking
-  // or a waitlist entry inside an approved Freeze, so say it before the tap.
-  const classDay = boliviaCivilDate(new Date(detail.startsAt));
-  const frozenOnClassDay =
-    view?.freeze?.state === "approved" &&
-    classDay >= view.freeze.startsOn &&
-    classDay <= view.freeze.endsOn;
   // Follow-up 331 (C6): the server refuses a Booking or a waitlist entry
   // while an observed payment holds the Plan.
-  const pause = hasPlan ? view.pause : undefined;
-  const paidPlan = view === null ? undefined : holdsPaidPlan(view) || nextCovers;
-  // C04z4, C04k6: the class falls on her Guest Pass, before any Plan bought over it.
-  const guestClass =
-    view !== null &&
-    !holdsPaidPlan(view) &&
-    isGuestPass(view.subscription ?? null) &&
-    (next == null || classDay < next.startsOn);
+  const pause = hasPlan ? view?.pause : undefined;
   // Follow-up 337h (owner): a class she cannot book drops the cancel row.
   const ownBooking = detail.yourBooking ?? null;
+  const move = moveOffer({
+    detail,
+    frozen: frozenOnClassDay,
+    guest: guestClass,
+    onOpen: (booking) => navigation.navigate("Reschedule", { booking }),
+    view,
+  });
   // Board I1-clase-antes: a class before her Plan starts is not covered by it.
   const ahead = planToStart(view);
   const beforePlan = ahead !== null && !waitlisted && classDay < ahead.startsOn;
@@ -217,14 +193,6 @@ export function SessionDetailScreen({
                 !paymentPending &&
                 bookingOffReason(standing, hasPlan) !== "no_plan"))
       : ownBooking.relation === "overlapping";
-  // A paid Plan covering the day books first (owner, 2026-11-28). C04u keeps
-  // the guest line; C04t (OQ-5) only the last class; C04 nothing else.
-  const usesNote = nextCovers
-    ? usesLine(next)
-    : view?.subscription?.guestPass?.usedClassStartsAt === null
-      ? "Es tu clase gratis de invitada"
-      : usesLine(view?.subscription ?? null);
-
   return (
     <Screen {...screenProps}>
       {header}
@@ -236,13 +204,16 @@ export function SessionDetailScreen({
         <SessionHero detail={detail} showDay={!inPanel} waitlisted={waitlisted} />
         <SessionFacts
           aboveCard={firstBooking && pause === undefined}
+          booked={ownBooking?.relation === "this_class"}
+          canBook={hasAllowance}
           // A class she cannot book has nothing to cancel (FIX-082, follow-up 337h).
           cancellationWindowMinutes={blocked ? undefined : studioRules?.cancellationWindowMinutes}
           detail={detail}
           full={full}
+          guest={guestClass}
           hideBranch={inPanel}
           // AFT-016: the class returns to a paid Plan, the one in force or the next one.
-          paidPlan={paidPlan}
+          paidPlan={cover.paidPlan}
         />
         {pause === undefined ? null : (
           // C6: the aviso strip with the calendar, in bold.
@@ -277,6 +248,7 @@ export function SessionDetailScreen({
               cancellationWindowMinutes={studioRules?.cancellationWindowMinutes}
               // C04z4: a class her Guest Pass holds, with no paid Plan behind it.
               guest={guestClass}
+              move={move}
               onLateHandled={() => setLateAsked(false)}
               openLateCancel={lateAsked}
               onCancelled={() =>

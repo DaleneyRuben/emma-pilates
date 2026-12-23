@@ -243,6 +243,9 @@ describe("the pause's own words", () => {
       "Del mar 17 nov al dom 20 dic · 34 días",
       "Puede reservar desde el lun 21 dic",
     ]);
+    // Booking ADR-0022: back before the studio opens, she still cannot book.
+    expect(pauseHeroLines("2026-11-17", "2026-12-20", "2026-12-22")).toHaveLength(1);
+    expect(pauseHeroLines("2026-11-17", "2026-12-20", "2026-12-21")).toHaveLength(2);
     expect(pauseHeroLines("2026-12-07", "2026-12-20")[0]).toBe("Del lun 7 al dom 20 dic · 14 días");
   });
 

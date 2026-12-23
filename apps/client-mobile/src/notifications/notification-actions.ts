@@ -75,6 +75,8 @@ const byType: Readonly<Record<string, (notice: Notice) => ClientNotificationActi
   plan_pause_changed: () => myPlan,
   plan_pause_ended: () => book,
   founder_membership_recovered: () => myPlan,
+  // Idea 17: the class won by an invitation, in her plan or in the next one.
+  guest_pass_reward: ({ destinationType }) => (destinationType === "plans" ? plans : myPlan),
   subscription_expiring: () => ({ ...plans, label: "Renovar mi plan" }),
   founder_membership_lost: () => plans,
   // Follow-up 338b (C19p): «¡Empezó la preventa de Emma Pilates Studio!».
@@ -89,6 +91,8 @@ const byType: Readonly<Record<string, (notice: Notice) => ClientNotificationActi
   evaluation_reminder_day: () => myEvaluation,
   evaluation_reminder_hour: () => myEvaluation,
   lifecycle_day_2: () => book,
+  // Booking ADR-0022: the studio opened booking.
+  booking_opened: () => book,
   lifecycle_day_90: () => plans,
 };
 
@@ -103,7 +107,7 @@ export function clientNotificationAction(
 ): ClientNotificationAction | null {
   if (!Object.hasOwn(byType, notice.type)) return null;
   const action = byType[notice.type](notice);
-  const { label, route } = cannotBookYet && action === book ? myPlan : action;
+  const { label, route } = cannotBookYet && action.route === book.route ? myPlan : action;
   // Walkthrough n.º 55: React Navigation applies a params object only once,
   // so each notice gets its own copy.
   return { label, route: [route[0], { ...route[1] }] as ClientNotificationActionRoute };

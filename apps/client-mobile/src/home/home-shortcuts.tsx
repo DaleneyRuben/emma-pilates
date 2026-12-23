@@ -181,11 +181,14 @@ export function ShortcutTile({
  * Walkthrough n.º 22: only a paid plan can give a free class.
  */
 export function WithoutPlanShortcuts({
+  closed,
   evaluation,
   locked,
   lockedNote,
   onBook,
 }: {
+  /** The studio has not opened booking yet: no booking row (boards AP). */
+  closed: boolean;
   evaluation: ComponentProps<typeof ShortcutRow>;
   locked: boolean;
   lockedNote?: string;
@@ -193,7 +196,7 @@ export function WithoutPlanShortcuts({
 }) {
   return (
     <ShortcutRows>
-      {locked ? (
+      {closed ? null : locked ? (
         <LockedShortcutRow label="Reservar una clase" note={lockedNote} />
       ) : (
         <ShortcutRow icon="calendar" label="Reservar una clase" onPress={onBook} />

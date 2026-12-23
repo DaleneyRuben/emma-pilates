@@ -334,6 +334,9 @@ export const authorizationMatrix: Record<string, MatrixRow> = {
   // BKM-004: the Administrator edits the studio rules; the Coordinator reads
   // them without amounts (ADR-0108). The public rules need no credential.
   'GET /api/v1/administrator/studio-settings': both('allow'),
+  'GET /api/v1/administrator/studio-settings/opening-moves': administratorOnly({
+    query: '?openingDate=2026-12-01',
+  }),
   'PUT /api/v1/administrator/studio-settings': administratorOnly({
     body: {
       expectedVersion: 1,
@@ -345,6 +348,9 @@ export const authorizationMatrix: Record<string, MatrixRow> = {
       openingDate: null,
     },
   }),
+  // Booking ADR-0022: the Administrator alone sees and sends it.
+  'GET /api/v1/administrator/booking-announcement': administratorOnly(),
+  'POST /api/v1/administrator/booking-announcement': administratorOnly(),
   'GET /api/v1/studio-rules': publicRoute,
   // BKM-005: a Plan is 30, 60, or 90 days. A body is required before the
   // Role is checked.

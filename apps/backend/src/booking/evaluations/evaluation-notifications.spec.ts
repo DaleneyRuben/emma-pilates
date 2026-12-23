@@ -1,34 +1,45 @@
 import {
   evaluationCancelledByStudioNotice,
   evaluationRescheduleRequiredNotice,
+  evaluationRescheduledNotice,
 } from './evaluation-notifications';
 
-const notice = (startsAt: string, occurredAt: string) =>
-  evaluationCancelledByStudioNotice({
-    accountId: 'account-1',
-    evaluationId: 'evaluation-1',
-    startsAt: new Date(startsAt),
-    occurredAt: new Date(occurredAt),
-  }).message;
-
 describe('evaluationCancelledByStudioNotice (19)', () => {
-  it('frees «este mes» when the Evaluation was this month', () => {
-    expect(notice('2026-09-28T14:30:00.000Z', '2026-09-20T15:00:00.000Z')).toBe(
-      'El estudio canceló tu evaluación nutricional del lunes 28 de septiembre, 10:30. Ya puedes reservar otra este mes.',
-    );
-  });
-
-  it('names the month when the Evaluation was a later one (MOB-022)', () => {
-    expect(notice('2026-10-05T14:30:00.000Z', '2026-09-30T15:00:00.000Z')).toBe(
-      'El estudio canceló tu evaluación nutricional del lunes 5 de octubre, 10:30. Ya puedes reservar otra para octubre.',
-    );
-  });
-
-  it('reads both instants in Bolivia time', () => {
+  it.each([
+    ['2026-11-27T14:00:00.000Z', 'vie 27 nov, 10:00'],
     // 1 October 01:00 UTC is still 30 September in La Paz.
+    ['2026-10-01T01:00:00.000Z', 'mié 30 sep, 21:00'],
+  ])('names the short day and time of %s', (startsAt, moment) => {
     expect(
-      notice('2026-10-01T01:00:00.000Z', '2026-09-30T15:00:00.000Z'),
-    ).toMatch(/Ya puedes reservar otra este mes\.$/);
+      evaluationCancelledByStudioNotice({
+        accountId: 'account-1',
+        evaluationId: 'evaluation-1',
+        startsAt: new Date(startsAt),
+        occurredAt: new Date('2026-09-20T15:00:00.000Z'),
+      }),
+    ).toMatchObject({
+      title: 'Evaluación cancelada',
+      message: `El estudio canceló la del ${moment}. Ya puedes reservar otra.`,
+    });
+  });
+});
+
+describe('evaluationRescheduledNotice', () => {
+  it('says the new time first, then the old one', () => {
+    expect(
+      evaluationRescheduledNotice({
+        accountId: 'account-1',
+        evaluationId: 'evaluation-1',
+        clientName: 'Valeria Quiroga',
+        previousStartsAt: new Date('2026-11-27T14:00:00.000Z'),
+        startsAt: new Date('2026-12-01T15:00:00.000Z'),
+        occurredAt: new Date('2026-11-25T15:00:00.000Z'),
+      }),
+    ).toMatchObject({
+      title: 'Evaluación reprogramada',
+      message:
+        'Valeria Quiroga: ahora es el mar 1 dic, 11:00. Antes era el vie 27 nov, 10:00.',
+    });
   });
 });
 

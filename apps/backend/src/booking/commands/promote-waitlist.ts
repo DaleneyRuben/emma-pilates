@@ -1,5 +1,6 @@
 import { type FindHeldSubscription } from './held-subscription';
 import type { BookableSubscription } from './create-booking';
+import { decideGuestPassBooking } from '../payments/guest-pass';
 
 type WaitlistSession = {
   id: string;
@@ -22,7 +23,7 @@ type PromoteWaitlistDependencies = {
   findEligibleSubscription(input: {
     clientId: string;
     onDate: Date;
-  }): Promise<BookableSubscription | null>;
+  }): Promise<(BookableSubscription & { spendsGuestPass?: boolean }) | null>;
   findApprovedFreeze?(input: {
     clientId: string;
     onDate: Date;
@@ -79,6 +80,18 @@ export const promoteWaitlist = async (
     });
 
     if (subscription === null) {
+      continue;
+    }
+
+    // The last place stays for a Client with a Plan, here as when she books
+    // it herself (owner, 2026-12-23). The guest keeps her position.
+    if (
+      subscription.spendsGuestPass === true &&
+      decideGuestPassBooking({
+        placesLeft: remainingCapacity,
+        guestPassesAlreadyUsed: 0,
+      }) !== null
+    ) {
       continue;
     }
 

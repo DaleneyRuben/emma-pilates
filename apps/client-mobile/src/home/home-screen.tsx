@@ -9,12 +9,11 @@ import {
 import {
   BandScrollView,
   boliviaCivilDate,
+  bookingClosedUntil,
   bookingOpensOn,
   bookingWindowDays,
   NoticeRow,
-  OutlinedButton,
   planToStart,
-  PrimaryButton,
   QueryFailure,
   Screen,
   ScreenHeader,
@@ -31,6 +30,7 @@ import { useClientFetcher } from "../client-fetcher";
 import { useOpenPurchase } from "../payments/open-purchase";
 import { usePaymentStanding } from "../payments/payment-standing";
 import { freezeToAnnounce, HomeFreezeNotice } from "./home-freeze-notice";
+import { HomeBookButton } from "./home-book-button";
 import { HomeHeader } from "./home-header";
 import { HomeOpenPurchase } from "./home-open-purchase";
 import { HomeLoading } from "./home-loading";
@@ -149,8 +149,14 @@ export function HomeScreen() {
   // Owner, 2026-12-23 (idea 1): her Plan starts later; until a class is booked
   // its day leads Inicio, where the next class would.
   const ahead = pause === undefined ? planToStart(view) : null;
-  const aheadOpensOn =
-    ahead === null ? today : bookingOpensOn(ahead.startsOn, bookingWindowDays(studioRules));
+  // Owner, 2026-12-23 (boards AP): before the studio opens booking, Inicio
+  // offers none, and says she will be told.
+  const closed = bookingClosedUntil(studioRules) !== null;
+  const aheadOpensOn = closed
+    ? null
+    : ahead === null
+      ? today
+      : bookingOpensOn(ahead.startsOn, bookingWindowDays(studioRules));
   const aheadLeads = ahead !== null && nextClass === undefined;
   const freezeNotice = hasActivePlan ? freezeToAnnounce(approvedFreeze(view, today), today) : null;
   const evaluationTile = {
@@ -175,7 +181,7 @@ export function HomeScreen() {
         first={view.previousPlan === undefined}
         onBook={() => navigation.navigate("Booking", bookingList())}
         onDetail={() => navigation.navigate("Subscription")}
-        open={aheadOpensOn <= today}
+        open={aheadOpensOn !== null && aheadOpensOn <= today}
         opensOn={aheadOpensOn}
         plan={ahead}
       />
@@ -206,29 +212,18 @@ export function HomeScreen() {
     />
   );
   const bookBlock =
-    bookable && !aheadLeads && view.subscription?.guestPass === undefined ? (
-      // FIX-082 (Inicio option A): the one solid action, under the promotion;
-      // a Guest Pass card carries its own. A rejected receipt's block holds
-      // the solid action, so booking turns secondary there (C8 C).
-      <View style={styles.underPromotion} testID="home-book-frame">
-        {standing.kind === "rejected" ? (
-          <OutlinedButton
-            label="Reservar una clase"
-            onPress={() => navigation.navigate("Booking", bookingList())}
-            testID="home-book"
-          />
-        ) : (
-          <PrimaryButton
-            label={nextClass === undefined ? "Reservar una clase" : "Reservar otra clase"}
-            onPress={() => navigation.navigate("Booking", bookingList())}
-            testID="home-book"
-          />
-        )}
-      </View>
+    bookable && !closed && !aheadLeads && view.subscription?.guestPass === undefined ? (
+      <HomeBookButton
+        another={nextClass !== undefined}
+        onPress={() => navigation.navigate("Booking", bookingList())}
+        // A rejected receipt's block holds the solid action (C8 C).
+        secondary={standing.kind === "rejected"}
+      />
     ) : null;
   const planBlock =
     hasActivePlan && view.subscription?.guestPass !== undefined ? (
       <GuestPassCard
+        closed={closed}
         onBook={() => navigation.navigate("Booking", bookingList())}
         onDetail={() => navigation.navigate("Subscription")}
         onPurchase={() => navigation.navigate("Plans")}
@@ -237,6 +232,7 @@ export function HomeScreen() {
     ) : hasActivePlan ? (
       pause === undefined ? (
         <PlanRow
+          closed={closed}
           frozen={isFrozen(today, approvedFreeze(view, today))}
           onPress={() => navigation.navigate("Subscription")}
           startsLater={ahead !== null}
@@ -287,6 +283,7 @@ export function HomeScreen() {
         </ShortcutTiles>
       ) : (
         <WithoutPlanShortcuts
+          closed={closed}
           evaluation={{
             ...evaluationTile,
             note:
@@ -337,6 +334,7 @@ export function HomeScreen() {
           ) : null}
           <HomeFullWidth.Provider value={iPadPairs}>
             <HomeStandingNotice
+              closed={closed}
               hasActivePlan={hasActivePlan}
               onOpenPayment={() => navigation.navigate("PaymentStatus")}
               onOpenSubscription={() => navigation.navigate("Subscription")}

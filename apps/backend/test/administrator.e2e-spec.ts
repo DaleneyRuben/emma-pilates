@@ -104,7 +104,10 @@ describe('administrator payments and sessions (e2e)', () => {
       rejectionReason: 'Monto',
     });
     storage.get.mockResolvedValue(Buffer.from('jpeg-bytes'));
-    cancelSession.mockResolvedValue({ affectedBookings: 6 });
+    cancelSession.mockResolvedValue({
+      affectedBookings: 6,
+      unreachedClients: [],
+    });
     searchSessions.mockResolvedValue([
       {
         id: sessionId,
@@ -286,7 +289,7 @@ describe('administrator payments and sessions (e2e)', () => {
       .post(`/api/v1/administrator/sessions/${sessionId}/cancel`)
       .set('authorization', bearer)
       .expect(200)
-      .expect({ affectedBookings: 6 });
+      .expect({ affectedBookings: 6, unreachedClients: [] });
 
     cancelSession.mockRejectedValue(new Error('Session is not cancellable'));
     await request(app.getHttpServer())

@@ -1,5 +1,6 @@
 import type { ClientSubscriptionSummaryDto } from "@pilates/api-contracts";
 import {
+  bookingNoticeLine,
   illustrations,
   MainCard,
   OutlinedButton,
@@ -17,9 +18,12 @@ export const planToStartLabel = "Por empezar";
 /** «Empieza el lun 30 nov». */
 export const startsOnLine = (startsOn: string): string => `Empieza el ${formatCivilDate(startsOn)}`;
 
-/** Before her first class enters the booking window: from which day she can book. */
-export const bookingOpensLine = (opensOn: string): string =>
-  `Podrás reservar desde el ${formatCivilDate(opensOn)}.`;
+/**
+ * Before her first class enters the booking window: from which day she can
+ * book. Null while the studio has not opened booking: no day can be promised.
+ */
+export const bookingOpensLine = (opensOn: string | null): string =>
+  opensOn === null ? bookingNoticeLine : `Podrás reservar desde el ${formatCivilDate(opensOn)}.`;
 
 /**
  * Inicio's main card for a paid Plan that starts later (owner 2026-12-23,
@@ -39,7 +43,7 @@ export function PlanToStartCard({
   onBook: () => void;
   onDetail: () => void;
   open: boolean;
-  opensOn: string;
+  opensOn: string | null;
   plan: ClientSubscriptionSummaryDto;
 }) {
   const wide = useWideScreen();

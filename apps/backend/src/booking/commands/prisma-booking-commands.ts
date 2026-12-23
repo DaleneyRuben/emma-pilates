@@ -9,12 +9,12 @@ import {
   type NotificationRecorder,
 } from '../../notifications/prisma-notification-store';
 import type { AuthenticatedPrincipal } from '../../system-identity/authentication/resolve-authenticated-principal';
+import { bookAfterPromotion } from './book-after-promotion';
 import {
   cancelSession,
   type SessionCancellationResult,
 } from './cancel-session';
 import { executeCancelBooking } from './execute-cancel-booking';
-import { executeCreate as executeCreateBooking } from './execute-create-booking';
 import { executeJoinWaitlist } from './execute-join-waitlist';
 import { executeRecordAttendance } from './execute-record-attendance';
 import { redraftTrainerPayOfSession } from '../../back-office/payroll/trainer-statement-redraft';
@@ -38,24 +38,7 @@ export class PrismaBookingCommands {
   ): Promise<{ id: string }> {
     const result = await raceForPlace(() =>
       this.prisma.$transaction(
-        async (transaction) => {
-          await this.executeWaitlistPromotion(transaction, command.sessionId);
-
-          try {
-            return await executeCreateBooking(
-              transaction,
-              command,
-              principal,
-              this.now,
-            );
-          } catch (error) {
-            if (error instanceof Error && error.message === 'Session is full') {
-              return null;
-            }
-
-            throw error;
-          }
-        },
+        (transaction) => this.book(transaction, command, principal),
         { isolationLevel: 'Serializable' },
       ),
     );
@@ -113,23 +96,8 @@ export class PrismaBookingCommands {
             throw new Error('Stored idempotency response is invalid');
           }
 
-          await this.executeWaitlistPromotion(transaction, command.sessionId);
-          let created: { id: string };
-
-          try {
-            created = await executeCreateBooking(
-              transaction,
-              command,
-              principal,
-              this.now,
-            );
-          } catch (error) {
-            if (error instanceof Error && error.message === 'Session is full') {
-              return null;
-            }
-
-            throw error;
-          }
+          const created = await this.book(transaction, command, principal);
+          if (created === null) return null;
           const createdAt = this.now();
           await transaction.idempotencyRecord.create({
             data: {
@@ -366,6 +334,17 @@ export class PrismaBookingCommands {
       command.sessionId,
       this.now(),
     );
+  }
+
+  private book(
+    transaction: Prisma.TransactionClient,
+    command: { sessionId: string; clientId?: string },
+    principal: AuthenticatedPrincipal,
+  ): Promise<{ id: string } | null> {
+    return bookAfterPromotion(transaction, command, principal, {
+      now: this.now,
+      recordNotification: this.recordNotification,
+    });
   }
 
   private executeWaitlistPromotion(

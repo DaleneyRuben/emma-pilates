@@ -23,6 +23,8 @@ const audible = [
   'attendance_reminder',
   // Follow-up 338b: the preventa push says its own approved text.
   'presale_started',
+  // Booking ADR-0022: she was told she would hear of it.
+  'booking_opened',
 ];
 const silent = [
   'evaluation_booked',
@@ -114,5 +116,19 @@ describe('notification catalog (ADR-0070)', () => {
         /\d|Bs|evaluaci/i,
       );
     }
+  });
+
+  it('reads the question about her first class on the lock screen, without a sound', () => {
+    expect(presentNotification('lifecycle_day_2')).toEqual({
+      sound: false,
+      lockScreen: 'entry',
+    });
+  });
+
+  it('reads the class won by an invitation on the lock screen, without a sound', () => {
+    expect(presentNotification('guest_pass_reward')).toEqual({
+      sound: false,
+      lockScreen: 'entry',
+    });
   });
 });
