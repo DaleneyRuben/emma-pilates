@@ -7066,6 +7066,130 @@
         ]
       }
     },
+    "/api/v1/administrator/unfinished-purchases": {
+      "get": {
+        "operationId": "listUnfinishedPurchases",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnfinishedPurchaseListDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "UnfinishedPurchases"
+        ]
+      }
+    },
+    "/api/v1/administrator/unfinished-purchases/{purchaseIntentId}/close": {
+      "post": {
+        "operationId": "closeUnfinishedPurchase",
+        "parameters": [
+          {
+            "name": "purchaseIntentId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "UnfinishedPurchases"
+        ]
+      }
+    },
+    "/api/v1/assistant/clients/{clientId}/open-purchase": {
+      "get": {
+        "operationId": "getClientOpenPurchase",
+        "parameters": [
+          {
+            "name": "clientId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpenPurchaseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "DeskOpenPurchase"
+        ]
+      }
+    },
+    "/api/v1/assistant/purchase-intents/{purchaseIntentId}/close": {
+      "post": {
+        "operationId": "closeClientOpenPurchase",
+        "parameters": [
+          {
+            "name": "purchaseIntentId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "DeskOpenPurchase"
+        ]
+      }
+    },
     "/api/v1/administrator/clients/{clientId}/acquisition": {
       "get": {
         "operationId": "getClientAcquisition",
@@ -20867,6 +20991,115 @@
         },
         "required": [
           "items"
+        ]
+      },
+      "UnfinishedPurchaseDto": {
+        "type": "object",
+        "properties": {
+          "purchaseIntentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "clientId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "photo": {
+            "nullable": true,
+            "description": "Her photo (FIX-041), null while her initials stand in",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ClientPhotoDto"
+              }
+            ]
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true
+          },
+          "classAllowance": {
+            "type": "integer",
+            "description": "Classes of the Plan"
+          },
+          "amountDueCentavos": {
+            "type": "integer",
+            "nullable": true,
+            "description": "What she would pay; null for the Coordinator (ADR-0102)"
+          },
+          "hasReceipt": {
+            "type": "boolean",
+            "description": "She uploaded the photo and did not send it"
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "open": {
+            "type": "boolean",
+            "description": "Before its deadline: it may be closed"
+          },
+          "contactable": {
+            "type": "boolean",
+            "description": "Whether to write to her now, or only after the deadline"
+          },
+          "holdsFounderPlace": {
+            "type": "boolean",
+            "description": "Closing it frees her founder place"
+          }
+        },
+        "required": [
+          "purchaseIntentId",
+          "clientId",
+          "name",
+          "photo",
+          "phone",
+          "classAllowance",
+          "amountDueCentavos",
+          "hasReceipt",
+          "expiresAt",
+          "open",
+          "contactable",
+          "holdsFounderPlace"
+        ]
+      },
+      "UnfinishedPurchaseListDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UnfinishedPurchaseDto"
+            }
+          },
+          "totalItems": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "totalItems"
+        ]
+      },
+      "OpenPurchaseDto": {
+        "type": "object",
+        "properties": {
+          "purchase": {
+            "nullable": true,
+            "description": "The purchase that stops a sale, or null",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UnfinishedPurchaseDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "purchase"
         ]
       },
       "AcquisitionReferrerDto": {
