@@ -99,6 +99,17 @@ describe("PrimaryButton palette B", () => {
     expect(screen.getAllByText("Sin clases en tu plan")).toHaveLength(1);
   });
 
+  // Android fades each layer on its own unless told so: the white label would
+  // let the rose through and read fainter than on iOS.
+  it("fades the fill and its label as one piece", async () => {
+    const screen = await render(<PrimaryButton disabled label="Reservar clase" />);
+
+    expect(screen.getByRole("button", { name: "Reservar clase" })).toHaveProp(
+      "needsOffscreenAlphaCompositing",
+      true,
+    );
+  });
+
   it("still tells screen readers it is disabled and why", async () => {
     const onPress = jest.fn();
     const screen = await render(

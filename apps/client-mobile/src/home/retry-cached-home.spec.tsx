@@ -70,4 +70,19 @@ describe("useRetryCachedHome", () => {
 
     expect(refetch).not.toHaveBeenCalled();
   });
+
+  // Another read of the same screen (the studio rules) kept «Sin conexión» up
+  // after hers came back: whatever failed is asked again too.
+  it("asks again for any mounted read that failed, and only for those", async () => {
+    const { refetch, wrapper, retryMilliseconds } = setup(true);
+
+    await renderHook(() => useRetryCachedHome(true, keys, retryMilliseconds), { wrapper });
+
+    await waitFor(() => expect(refetch.mock.calls.length).toBeGreaterThan(keys.length));
+    const [filters] = refetch.mock.calls.find(([given]) => given?.predicate !== undefined) ?? [];
+    expect(filters?.type).toBe("active");
+    const read = (status: string) => ({ state: { status } }) as never;
+    expect(filters?.predicate?.(read("error"))).toBe(true);
+    expect(filters?.predicate?.(read("success"))).toBe(false);
+  });
 });

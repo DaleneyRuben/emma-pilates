@@ -2,6 +2,7 @@ import { act, render } from "@testing-library/react-native";
 import { onlineManager } from "@tanstack/react-query";
 
 import { clearMobileQueryCache, MobileQueryProvider } from "../query/provider";
+import { FullScreenImage } from "./full-screen-image";
 import { OfflineBanner, useOwnOfflineNotice } from "./offline-banner";
 import { Text } from "./text";
 
@@ -12,7 +13,8 @@ jest.mock("expo-status-bar", () => ({
     useEffect(() => {
       mockStyles.push(style);
       return () => {
-        mockStyles.pop();
+        // As React Native does: each one takes away its own entry.
+        mockStyles.splice(mockStyles.lastIndexOf(style), 1);
       };
     }, [style]);
     return null;
@@ -55,5 +57,28 @@ describe("the clock over the offline strip", () => {
 
     await act(async () => onlineManager.setOnline(false));
     expect(mockStyles).toEqual([]);
+  });
+
+  // The viewers' white and rosa 50 pages cover the strip, before or after it shows.
+  it.each(["before", "after"])("is dark over a light image opened %s the strip", async (order) => {
+    const tree = (visible: boolean) => (
+      <MobileQueryProvider>
+        <OfflineBanner />
+        <FullScreenImage
+          label="QR del estudio"
+          onClose={() => undefined}
+          tone="light"
+          uri="data:image/png;base64,AA=="
+          visible={visible}
+        />
+      </MobileQueryProvider>
+    );
+    const screen = await render(tree(order === "before"));
+    await act(async () => onlineManager.setOnline(false));
+    await screen.rerender(tree(true));
+    expect(new Set(mockStyles)).toEqual(new Set(["dark"]));
+
+    await screen.rerender(tree(false));
+    expect(new Set(mockStyles)).toEqual(new Set(["light"]));
   });
 });

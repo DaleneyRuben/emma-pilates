@@ -1,9 +1,16 @@
-import { cleanup, fireEvent, waitFor, within } from "@testing-library/react-native";
+import { act, cleanup, fireEvent, waitFor, within } from "@testing-library/react-native";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
+import { onlineManager } from "@tanstack/react-query";
 import { Dimensions } from "react-native";
 
 import { jsonResponse } from "../test-support";
-import { baseRoutes, cancellable, openMyBookings, waitlisted } from "./my-bookings-fixtures";
+import {
+  baseRoutes,
+  cancellable,
+  insideWindow,
+  openMyBookings,
+  waitlisted,
+} from "./my-bookings-fixtures";
 
 jest.setTimeout(20_000);
 
@@ -54,6 +61,7 @@ async function comeBack(screen: Screen) {
 describe("Mis reservas without a connection", () => {
   afterEach(async () => {
     await cleanup();
+    onlineManager.setOnline(true);
     clearMobileQueryCache();
     Dimensions.set({
       screen: { fontScale: 1, height: 1334, scale: 2, width: 750 },
@@ -171,5 +179,47 @@ describe("Mis reservas without a connection", () => {
     expect(screen.getByText(/Barre/)).toBeOnTheScreen();
     expect(screen.queryByText(failed)).toBeNull();
     expect(screen.queryByText(historyFailed)).toBeNull();
+  });
+
+  // The phone itself offline: TanStack pauses the request instead of failing it.
+  it("says the history could not load when the phone lost its network before it", async () => {
+    const { routes } = server();
+    const screen = await openMyBookings(routes);
+    await screen.findByTestId("bookings-next-class");
+
+    await act(async () => onlineManager.setOnline(false));
+    await openTab(screen, "Historial");
+
+    expect(await screen.findByText(historyFailed)).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("button", { name: "Reintentar" }));
+    expect(screen.getByText(historyFailed)).toBeOnTheScreen();
+
+    await act(async () => onlineManager.setOnline(true));
+    expect(await screen.findByText(/Barre/)).toBeOnTheScreen();
+  });
+
+  it("says the day's classes could not load, and reads them once it can", async () => {
+    const { routes, state } = server();
+    routes["/api/v1/bookings"] = () => jsonResponse([insideWindow]);
+    let branchReads = 0;
+    routes["/api/v1/branches"] = () => {
+      branchReads += 1;
+      if (!state.reachable) throw new TypeError("Network request failed");
+      return jsonResponse([]);
+    };
+    const screen = await openMyBookings(routes);
+    const hero = within(await screen.findByTestId("bookings-next-class"));
+
+    state.reachable = false;
+    await fireEvent.press(hero.getByRole("button", { name: "Reprogramar" }));
+    expect(await screen.findByText("No pudimos cargar las clases del día.")).toBeOnTheScreen();
+
+    const before = branchReads;
+    state.reachable = true;
+    await fireEvent.press(screen.getByRole("button", { name: "Reintentar" }));
+    await waitFor(() => expect(branchReads).toBe(before + 1));
+    await waitFor(() =>
+      expect(screen.queryByText("No pudimos cargar las clases del día.")).toBeNull(),
+    );
   });
 });

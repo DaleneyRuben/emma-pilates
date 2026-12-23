@@ -116,6 +116,29 @@ describe("Client Session detail on the waitlist", () => {
     expect(screen.getByRole("button", { name: "Salir de la lista de espera" })).toBeOnTheScreen();
   });
 
+  it("says to check the connection when leaving never reaches the server", async () => {
+    const { screen } = await openDetail(
+      {
+        "/api/v1/bookings": () => jsonResponse([entry("entry-1")]),
+        "DELETE /api/v1/waitlist-entries/entry-1": () => {
+          throw new TypeError("Network request failed");
+        },
+      },
+      5,
+      0,
+    );
+
+    await fireEvent.press(
+      await screen.findByRole("button", { name: "Salir de la lista de espera" }),
+    );
+
+    expect(
+      await screen.findByText(
+        "No pudimos sacarte de la lista de espera. Revisa tu conexión e inténtalo otra vez.",
+      ),
+    ).toBeOnTheScreen();
+  });
+
   it("says a freed place in the footer notice", async () => {
     const { screen } = await openDetail(
       {

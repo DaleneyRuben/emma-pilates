@@ -15,7 +15,7 @@ const size = (width: number, height: number) =>
 describe("UnreachableScreen", () => {
   afterEach(() => size(750, 1334));
 
-  it("stands in the middle with the alert, a title and the sentence in Destructivo", async () => {
+  it("stands in the middle with the alert and the sentence in Destructivo", async () => {
     const screen = await render(<UnreachableScreen onRetry={() => undefined} />);
 
     expect(screen.getByTestId("unreachable-screen")).toHaveStyle({
@@ -24,7 +24,7 @@ describe("UnreachableScreen", () => {
     });
     expect(screen.getByRole("header", { name: "No pudimos conectarnos" })).toHaveStyle({
       ...textVariants["titulo-bloque"],
-      color: "#A04640",
+      color: "#4A4A4A",
     });
     expect(screen.getByText("Revisa tu conexión e inténtalo de nuevo.")).toHaveStyle({
       color: "#A04640",
