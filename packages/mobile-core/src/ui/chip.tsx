@@ -24,7 +24,7 @@ export const chipStyles = StyleSheet.create({
 
 /**
  * A 38 pt chip whose touch target reaches 44 pt; «radio» for one answer of a
- * group. Its label is `pastilla` (kit `chips`, audit row 21), selected or not.
+ * group, «tab» for one list of a screen. Its label is `pastilla` (kit `chips`, audit row 21), selected or not.
  */
 export function Chip({
   accessibilityLabel,
@@ -41,7 +41,7 @@ export function Chip({
   disabled?: boolean;
   label: string;
   onPress: () => void;
-  role?: "button" | "radio";
+  role?: "button" | "radio" | "tab";
   selected: boolean;
   /** «compact»: 36 high, as Reservar's type filter; the same label. */
   size?: "compact" | "regular";

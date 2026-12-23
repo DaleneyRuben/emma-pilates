@@ -2,6 +2,7 @@ import {
   formatDeadline,
   formatNearDay,
   formatTime,
+  type FirstClassItemDto,
   type UnfinishedPurchaseDto,
 } from "@pilates/api-contracts";
 
@@ -33,11 +34,17 @@ export const purchaseHomeLine = (
 ): string =>
   `${purchase.open ? "Falta enviar" : "No envió"} su comprobante · ${formatNearDay(purchase.expiresAt, now)} ${formatTime(purchase.expiresAt)}`;
 
-/** Inicio: who uploaded the photo, then the follow-up, then who did not. */
+type HomeRow<Alert> =
+  | { kind: "purchase"; purchase: UnfinishedPurchaseDto }
+  | { kind: "alert"; alert: Alert }
+  | { kind: "first-class"; person: FirstClassItemDto };
+
+/** Inicio: who uploaded the photo, the follow-up, the first class, then who did not upload it. */
 export const homeOrder = <Alert>(
   purchases: readonly UnfinishedPurchaseDto[],
   alerts: readonly Alert[],
-): ({ kind: "purchase"; purchase: UnfinishedPurchaseDto } | { kind: "alert"; alert: Alert })[] => {
+  firstClass: readonly FirstClassItemDto[] = [],
+): HomeRow<Alert>[] => {
   const those = (hasReceipt: boolean) =>
     purchases
       .filter((purchase) => purchase.hasReceipt === hasReceipt)
@@ -45,6 +52,7 @@ export const homeOrder = <Alert>(
   return [
     ...those(true),
     ...alerts.map((alert) => ({ alert, kind: "alert" as const })),
+    ...firstClass.map((person) => ({ kind: "first-class" as const, person })),
     ...those(false),
   ];
 };

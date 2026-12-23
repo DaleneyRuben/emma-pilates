@@ -15,6 +15,7 @@ import { useOpenFaults } from "../equipment-faults/use-open-fault-count";
 import { usePendingInvoiceCount } from "../invoices/invoices-screen";
 import { useStaffFetcher } from "../staff-fetcher";
 import { useCashBranches } from "../ui/branch-chips";
+import { firstClassQueryKey } from "./first-class/use-first-class";
 import { unfinishedPurchasesQueryKey } from "./unfinished-purchases/use-unfinished-purchases";
 
 /** What the Coordinator's Inicio tiles count (E-K06). No money. */
@@ -40,6 +41,7 @@ export const coordinatorHomeQueryKeys = () => [
   getListSessionAvailabilityQueryKey(),
   getListStaffInvoicesQueryKey(),
   unfinishedPurchasesQueryKey(),
+  firstClassQueryKey(),
 ];
 
 /**

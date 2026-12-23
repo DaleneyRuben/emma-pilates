@@ -22,6 +22,8 @@ import { useIsTablet } from "../ui/use-is-tablet";
 import { sortContactAlerts } from "./contact-list-copy";
 import { useContactLogging } from "./contact-logging";
 import { CoordinatorHomeContacts } from "./coordinator-home-contacts";
+import { useFirstClassSheet } from "./first-class/first-class-sheet";
+import { useFirstClass } from "./first-class/use-first-class";
 import { usePurchaseContact } from "./unfinished-purchases/use-purchase-contact";
 import { useUnfinishedPurchases } from "./unfinished-purchases/use-unfinished-purchases";
 import { coordinatorHomeQueryKeys, useCoordinatorHomeCounts } from "./use-coordinator-home";
@@ -54,12 +56,14 @@ export function CoordinatorHomeScreen() {
   const purchaseContact = usePurchaseContact(purchases.items);
   const counts = useCoordinatorHomeCounts();
   const logging = useContactLogging();
+  const firstClass = useFirstClass();
+  const firstClassSheet = useFirstClassSheet(firstClass.items, logging);
   const queryKeys = coordinatorHomeQueryKeys();
   useRefetchOnFocus(queryKeys);
   const refreshControl = usePullToRefresh(queryKeys);
   const header = <RootHeader bell eyebrow={roleLabel} title="Inicio" />;
 
-  if (alerts.isPending || purchases.query.isPending) {
+  if (alerts.isPending || purchases.query.isPending || firstClass.query.isPending) {
     return (
       <Screen style={styles.screen}>
         {header}
@@ -86,8 +90,10 @@ export function CoordinatorHomeScreen() {
             />
           ) : (
             <CoordinatorHomeContacts
+              firstClass={firstClass.items ?? []}
               items={items}
               logging={logging}
+              onOpenFirstClass={firstClassSheet.open}
               onOpenPurchase={purchaseContact.open}
               purchases={purchases.items ?? []}
             />
@@ -146,6 +152,7 @@ export function CoordinatorHomeScreen() {
           </View>
         </View>
       </FootScrollView>
+      {firstClassSheet.sheet}
       {logging.overlay}
       {purchaseContact.overlay}
     </Screen>

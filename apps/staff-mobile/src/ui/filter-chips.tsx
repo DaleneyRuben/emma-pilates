@@ -12,6 +12,7 @@ export function FilterChips({
   cardInset,
   onSelect,
   options,
+  role,
   selected,
   testID,
 }: {
@@ -19,6 +20,8 @@ export function FilterChips({
   cardInset?: number;
   onSelect: (id: string) => void;
   options: readonly FilterOption[];
+  /** «tab» when the chips change the list on screen. */
+  role?: "tab";
   selected: string;
   testID?: string;
 }) {
@@ -27,6 +30,7 @@ export function FilterChips({
       key={option.id}
       label={option.label}
       onPress={() => onSelect(option.id)}
+      role={role}
       selected={option.id === selected}
     />
   ));
@@ -39,6 +43,7 @@ export function FilterChips({
   }
   return (
     <ScrollView
+      accessibilityRole={role === "tab" ? "tablist" : undefined}
       horizontal
       contentContainerStyle={styles.chips}
       showsHorizontalScrollIndicator={false}
