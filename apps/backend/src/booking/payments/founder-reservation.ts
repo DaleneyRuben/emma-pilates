@@ -69,7 +69,7 @@ export const releaseFounderReservationOf = (
     paymentId?: string;
     now: Date;
   },
-): Promise<unknown> =>
+): Promise<{ count: number }> =>
   transaction.founderMembership.updateMany({
     where: {
       status: FounderMembershipStatus.RESERVED,

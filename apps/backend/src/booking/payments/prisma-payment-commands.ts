@@ -46,6 +46,7 @@ import {
   type SaleCommandRecord,
 } from './sale-idempotency';
 import { createSaleTransaction } from './sale-transactions';
+import { releasePurchaseIntent } from './unfinished-purchases/release-purchase-intent';
 import {
   saleStartsOn,
   withMovedStart,
@@ -885,39 +886,14 @@ export function createPrismaPaymentCommands(
     let expired = 0;
 
     for (const { id } of due) {
-      const changed = await inSaleTransaction(async (transaction) => {
-        const intent = await transaction.purchaseIntent.findUnique({
-          where: { id },
-          select: intentSelect,
-        });
-        if (intent === null || intent.state !== PurchaseIntentState.OPEN) {
-          return false;
-        }
-        await lockBuyer(transaction, { clientId: intent.clientId, now });
-        await transaction.purchaseIntent.update({
-          where: { id },
-          data: { state: PurchaseIntentState.EXPIRED, expiredAt: now },
-        });
-        await settleReservation(transaction, {
+      const released = await inSaleTransaction((transaction) =>
+        releasePurchaseIntent(transaction, {
           purchaseIntentId: id,
-          outcome: 'released',
           now,
           actor: { kind: CreditLedgerActorKind.WORKER, accountId: null },
-          correlationId: id,
-        });
-        await releaseFounderReservationOf(transaction, {
-          purchaseIntentId: id,
-          now,
-        });
-        await scheduleReceiptDeletion(
-          transaction,
-          intent.receiptImageAssetId,
-          now,
-          false,
-        );
-        return true;
-      });
-      if (changed) expired += 1;
+        }),
+      );
+      if (released !== null) expired += 1;
     }
 
     return expired;
