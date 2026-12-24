@@ -262,6 +262,10 @@ Every account belongs to the project owner and is shared with no one else.
 - A push to the production branch publishes in about a minute. The production
   branch is `main`; it was `chore/web-021-public-policy-pages` until that
   pull request merged, so the pages went live before the merge.
+- `apps/public-site/imagenes/logo-correo.png` is the logo of the API's
+  e-mails, at `https://app.emmapilatesstudio.com/imagenes/logo-correo.png`.
+  Never move or delete it: e-mails already sent load it from there. It must
+  be published before an API that sends it.
 - `apps/public-site/_headers` sets a CSP that allows only the page's own
   stylesheet, `no-referrer`, and `nosniff`. The pages load no scripts,
   fonts, or third-party resources and set no cookies.

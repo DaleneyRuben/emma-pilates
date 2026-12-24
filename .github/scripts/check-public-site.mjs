@@ -46,6 +46,11 @@ if (!existsSync(headers)) {
   }
 }
 
+// 3B: the e-mails (apps/backend) load the logo from this address, and one
+// already sent keeps asking for it, so the file never moves.
+if (!existsSync(join(site, "imagenes/logo-correo.png")))
+  problems.push("imagenes/logo-correo.png, the e-mails' logo, is missing");
+
 const found = pages(site);
 if (found.length === 0) problems.push("no .html page found");
 
@@ -64,7 +69,7 @@ for (const page of found) {
   for (const [pattern, message] of checks) {
     if (!pattern.test(html)) problems.push(`${name} ${message}`);
   }
-  // FIX-091 (W15 B): every page carries the same header, the brand and
+  // FIX-091 (W15 B): every page carries the same header, the logo and
   // Soporte · Privacidad · Cerrar mi cuenta, in that order.
   const nav =
     /<nav class="navegacion" aria-label="Páginas">([\s\S]*?)<\/nav>/.exec(html);
@@ -79,11 +84,11 @@ for (const page of found) {
   )
     problems.push(`${name} does not carry the shared header links`);
   if (
-    !/<a class="marca" href="\/"[^>]*>Emma <span>Pilates Studio<\/span><\/a>/.test(
+    !/<a class="marca" href="\/"[^>]*>\s*<img\s[^>]*alt="Emma Pilates Studio"/.test(
       html,
     )
   )
-    problems.push(`${name} does not carry the brand in the header`);
+    problems.push(`${name} does not carry the logo in the header`);
   for (const [, target] of html.matchAll(/\b(?:href|src)="(\/[^"#?]*)/g)) {
     if (!resolves(target))
       problems.push(`${name} links to ${target}, which does not exist`);
