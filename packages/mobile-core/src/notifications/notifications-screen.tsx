@@ -106,6 +106,8 @@ export function NotificationsScreen({
     fetcher,
     mutation: { onSuccess: () => void invalidate() },
   });
+  const markAllFailed =
+    markAllRead.isError || (markAllRead.data !== undefined && markAllRead.data.status >= 400);
   const removal = useNotificationRemoval({ fetcher, onChanged: () => void invalidate() });
 
   const header = (action?: ReactNode) => (
@@ -207,6 +209,13 @@ export function NotificationsScreen({
         {/* 19T: a centred 640 pt column on a Client tablet page. */}
         <TabletColumn gap={spacing.md} width={640}>
           <DeniedNotice />
+          {markAllFailed ? (
+            <NoticeRow
+              danger
+              message="No pudimos marcarlas como leídas."
+              testID="mark-all-failed"
+            />
+          ) : null}
           {unread.length > 0 ? section(`Nuevas · ${unread.length}`, unread) : null}
           {earlier.length > 0 ? section("Anteriores", earlier) : null}
         </TabletColumn>

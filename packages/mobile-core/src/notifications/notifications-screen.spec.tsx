@@ -246,6 +246,22 @@ describe("NotificationsScreen", () => {
     expect(screen.queryByText(/^Nuevas/)).not.toBeOnTheScreen();
   });
 
+  // Audit 2-181 (answer R11).
+  it("says so when they could not be marked", async () => {
+    const answers = createFetcher([{ items, hasMore: false, nextCursor: null }]);
+    const fetcher = jest.fn((input: RequestInfo | URL, init?: RequestInit) =>
+      String(input).endsWith("/read-all")
+        ? Promise.resolve(new Response("{}", { status: 500 }))
+        : answers(input, init),
+    );
+    const screen = await renderScreen(fetcher);
+
+    await fireEvent.press(await screen.findByRole("button", { name: "Marcar leídas" }));
+
+    expect(await screen.findByText("No pudimos marcarlas como leídas.")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Marcar leídas" })).toBeOnTheScreen();
+  });
+
   // Round 2 (C19b, C19g, 19Tb): the empty inbox has no button; the header goes back.
   it("offers no button in the empty state", async () => {
     const screen = await renderScreen(
