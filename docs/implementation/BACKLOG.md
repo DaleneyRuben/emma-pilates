@@ -1993,7 +1993,7 @@ after that. The UI strings are the owner's Spanish words.
 | ------- | -------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
 | AFT-005 | P1       | Runbook   | The owner sets the four new details by hand with SQL until the web redesign exists: recommended weekly classes, plan badge, branch Maps link, WhatsApp numbers ([plan-and-branch-details.md](../runbooks/plan-and-branch-details.md), in #442) | done   |
 | AFT-006 | P2       | Admin web | Build the admin-web redesign screen by screen from `design/web/` («opción 3», boards W1–W6), with fields for the four details so the SQL is no longer needed                                                                                   | later  |
-| AFT-007 | P2       | Admin web | Until then the current web stays untouched. Its «Tope semanal» now sets the recommendation (3 or 4 sets it, «Sin tope» keeps it), as the runbook says                                                                                          | later  |
+| AFT-007 | P2       | Admin web | Until then the current web stays untouched. Its «Tope semanal» now sets the recommendation (3 or 4 sets it, «Sin tope» keeps it), as the runbook says. Overtaken: the field is gone, «Clases recomendadas por semana» replaced it                                                                                          | closed  |
 
 ### C. Staff app usability (decisions: staff-usability session, 2026-12-05)
 
@@ -2040,7 +2040,7 @@ after that. The UI strings are the owner's Spanish words.
 
 | ID      | Priority | Surface    | Work item                                                             | Status   |
 | ------- | -------- | ---------- | --------------------------------------------------------------------- | -------- |
-| AFT-023 | P3       | Client app | A guest pass only for clients with an active paid plan (item #22)     | later    |
+| AFT-023 | P3       | Client app | A guest pass only for clients with an active paid plan (item #22). In force: [booking ADR-0021](../../booking/docs/adr/0021-an-invitation-waits-for-the-hosts-plan.md), Test 198 D     | done    |
 | AFT-024 | P3       | Client app | «Novedades»                                                           | deferred |
 | AFT-025 | P3       | Client app | Catering benefit card in Mi plan (BKM-016), waiting on its definition | blocked  |
 

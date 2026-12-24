@@ -76,7 +76,7 @@ numbered tests.
 | Walkthrough designs: payments, photo, invoice, referrals | The receipt uploads on pick with its progress, then «Comprobante listo» with «Cambiar», the × and the receipt big; the notification offer after sending it; the profile photo at once under a ring, with «Reintentar» only on failure, and «Guardar cambios» at the end of Editar perfil; the Staff invoice chosen first, a PDF uploaded at once and shown page by page, and sent with «Subir factura»; «Invita a una amiga» shares the link through the system sheet, shows each friend's next step, and asks a host without a paid Plan to buy one (Test 201) | The invite link opens no page yet |
 | Notifications and comments (walkthrough designs) | Swipe a notification away in either app and bring it back with «Deshacer»; notices older than 30 days leave the list; the Administrator's «Por revisar» and «Ya revisados» with whose receipt or Freeze and how it was decided; comment notices with the author and the start of the text; «Comentarios» from Perfil with Nuevos / Revisados / Resueltos, «Filtrar» and the triage (Test 200) | No «Borrar todas» by design; a notice removed more than two minutes ago cannot be brought back |
 | Invite link and the guest's Inicio | `links…/client/invite/CODE`: Google Play with the code on Android, one «Copiar código y abrir App Store» on iPhone, both stores elsewhere, a WhatsApp preview; the app opens «Crea tu cuenta» with the code; «Te invitó Lucía» and «Reservar mi clase gratis», «Usaste tu clase gratis…», and «El código de Lucía todavía no está activo» (Test 202) | The app half (invite links opening the app, the install referrer, the clipboard offer) needs the 1.3.0 native build |
-| Class detail knows your bookings | A class she booked opens with «Ya reservaste esta clase», **Cancelar reserva** and «Cancelas gratis hasta …»; a class at the time of another of hers keeps «Reservar esta clase» off with «Ya tienes Mat Pilates a las 10:00 ese día…» and **Ver esa reserva** (Test 203) | «Ver esa reserva» opens Mis reservas, not that one booking |
+| Class detail knows your bookings | A class she booked opens with «Ya reservaste esta clase», **Cancelar reserva** and «Cancela y vuelve a tu plan hasta …»; a class at the time of another of hers keeps «Reservar esta clase» off with «Ya tienes Mat Pilates a las 10:00 ese día…» and **Ver esa reserva** (Test 203) | «Ver esa reserva» opens Mis reservas, not that one booking |
 | One left margin, error screens and profiles | The band, section titles, cards and footers share one 16 pt left edge; «No pudimos verificar tu enlace», «Enlace ya utilizado» and «Correo verificado» use the payment status layout; both Perfil screens end with «Ayuda y legal»; Staff Perfil has the deep-rose identity card and serif section titles (Test 204) | No «Términos y condiciones» row yet: the public site has no terms page |
 | Sharing the code from one card | Client «Invita a una amiga» and Staff «Tu código de referido» show the code on one line with «Copiar código», «Compartir tu código» (the system sheet with the invite link) and «Editar código» in the same card; a friend who signs up with a Trainer's code becomes that Trainer's Client (Test 205) | The link's app half needs the 1.3.0 native build |
 | A bounced email | «Revisa tu correo» says «El correo rebotó» with «Cambiar correo» once Resend reports a hard bounce; the Clientas file says «El correo rebotó» instead of «Pendiente de activación» and offers no resend (Test 206) | The admin web cannot change a Client's email (IDN-008); she corrects it in the app, or the Staff app corrects a staff invitation |
@@ -86,7 +86,7 @@ numbered tests.
 | No badge after sign-out | Signing out releases this phone's push registration (`account_devices` row `logout`, even if an older session of the phone was never revoked), so nothing reaches the icon after a sign-out or a reinstall; the app icon's badge is cleared whenever nobody is signed in (Test 210) | The icon badge needs push permission and a real push to be seen |
 | Face ID switch after «Ahora no» or «No permitir» | Perfil keeps **Entrar con Face ID** (**Entrar con huella**) on a phone that supports it after «Ahora no», and turning it on asks for Face ID; where iOS refuses Face ID to the app («No permitir»), the switch stays and opens the app's Ajustes; a Face ID locked out or no longer set up says «Face ID no está disponible» (Test 211) | **Needs a native build** (`expo-local-authentication`, release 1.3.1); the Simulator never asks for the app's Face ID permission, so «No permitir» is seen only on an iPhone |
 | Booking toasts on a Plan bought over a Guest Pass | A class from the Plan bought over a spent Guest Pass confirms «Te quedan N clases en tu plan», not «Usaste tu clase gratis…», and cancelling it says «La clase volvió a tu plan · Te quedan N clases» (Test 212) | Needs the 1.3.1 app with the API from the same release; an older API leaves the app reading the Subscription in force today, as 1.3.0 did |
-| App improvements 1.3.1 | The week's classes used turns Reservar off with the reopening Monday (C04r); without a plan Inicio's rows have no lock, a class offers **Ver planes** and the evaluation shows real times with a sheet (C02b, C04c, C13b, C13b2); «Quedan N lugares» from 3 in both apps; invoice data saved once and one «Factura» switch per payment; the Staff QR receipt shows its upload and takes «Pide factura»; the Staff client overview refreshes on a pull and on return; «Mi QR de cobro» from the gallery with a problem Administration reports instead of an expiry; the Agenda heading counts only running classes and saving attendance returns to the Agenda; the Administrator and the Coordinator see and resolve equipment faults, with a push for each new one; staff payments: salaries set in Estudio › Personal, monthly statements for the Assistant and the Nutritionist, Sueldos › Personal on the web, and the Administrator's Mosaico home with Sueldos and a pay screen that needs the receipt (Test 213) | Saved invoice data, the payout QR problem and staff payments need the API, the worker and their migrations from the same release (Test 213 C, H, L) |
+| App improvements 1.3.1 | Without a plan Inicio's rows have no lock, a class offers **Ver planes** and the evaluation shows real times with a sheet (C02b, C04c, C13b, C13b2); «Quedan N lugares» from 3 in both apps; invoice data saved once and one «Factura» switch per payment; the Staff QR receipt shows its upload and takes «Pide factura»; the Staff client overview refreshes on a pull and on return; «Mi QR de cobro» from the gallery with a problem Administration reports instead of an expiry; the Agenda heading counts only running classes and saving attendance returns to the Agenda; the Administrator and the Coordinator see and resolve equipment faults, with a push for each new one; staff payments: salaries set in Estudio › Personal, monthly statements for the Assistant and the Nutritionist, Sueldos › Personal on the web, and the Administrator's Mosaico home with Sueldos and a pay screen that needs the receipt (Test 213) | Saved invoice data, the payout QR problem and staff payments need the API, the worker and their migrations from the same release (Test 213 C, H, L) |
 | Staff app redesign round 2 | Every sheet closes from its X; a disabled button reads its reason; errors in red; «N/8 reservas»; the Assistant's «Clase» with «Llegó» and «Agregar una clienta»; a blind cash count; Ventas and «¿Te equivocaste?»; the Administrator's Inicio, the Confirmar pago queue, Asistencia por revisar, Días libres and Venta con error; Evaluaciones in Horario with «Liberar horario» or «Cancelar evaluación»; the Coordinator's Inicio, Para contactar and Anotar contacto; Pedir días libres and a «Hasta» on availability (Test 236) | Needs the API and migrations from `feature/staff-usability-batch`; voiding a sale stays on the admin web |
 | Classes without attendance and unmarked evaluations | The Trainer's agenda card «Falta tomar asistencia» with «+N clases más sin asistencia» and its sheet; Mis pagos lists only what is paid with «N clases sin asistencia · no se pagan todavía»; the Nutritionist's «Sin marcar» section and «Asistió» / «Faltó» from the start time with no limit; approval refused while something is unmarked (Test 237) | The cutoff `attendanceMarkingSince` = 1 Dec 2026 waits for the owner's confirmation |
 | Client app redesign round 2 | No loose helper lines; «Cancela y vuelve a tu plan hasta» everywhere; the waitlist tag and «Lista de espera cerrada»; blocked bookings as disabled buttons with their reason; plans as «8 clases» with «Clase suelta · Bs 80 · 30 días»; shorter Mi plan, evaluation, Perfil and access copy (Test 238) | Lines that follow the cancellation window need the studio rules from the same API |
@@ -616,7 +616,7 @@ cancellations, so run it again if class times ever look shifted by four hours.
 It creates three Branches (Centro, Equipetrol, Urubó), three Class Types, the
 four designed Plans (Paquete de 8 clases, Bs 560; Paquete de 12 clases,
 Bs 780; Mensual 16 clases, Bs 1 050, each valid 30 days; Trimestral 36 clases,
-Bs 2 100, valid 90 days with a Weekly Cap of 4), weekly Session Schedules with the next 30 days of
+Bs 2 100, valid 90 days, 4 classes a week recommended), weekly Session Schedules with the next 30 days of
 Sessions, Gabriela's weekly Availability Blocks with their next 30 days of
 Evaluation slots, and these active Accounts. Every fixture Account uses the password `emma-local-2026`.
 
@@ -671,8 +671,7 @@ Under the promotion (Test 18), the solid **Reservar otra clase** button
 (**Reservar una clase** with nothing booked) is the screen's one strong
 action, and under it the plan is a light row, tappable as a whole with a «›»
 (Test 176, FIX-082): «Paquete de 8 clases · **5 restantes**» over «Vence el
-…» (with a weekly cap, «Esta semana te quedan N · vence el …»; **Por
-vencer** near the end). There is no **Mi plan** pill and no **Activo** pill.
+…» (**Por vencer** near the end). There is no **Mi plan** pill and no **Activo** pill.
 A payment in review or rejected (C8) and an approved Freeze running or
 starting within 7 days (C1) add their own Palo de rosa block at the top
 (Test 186 B–C). «Accesos rápidos» are two Lino tiles with a plain
@@ -707,8 +706,7 @@ and Class Type (past Sessions of today are hidden). With one Branch it shows
 **Sucursal:** pill opens «Elige una sucursal» (walkthrough n.º 7). The day
 chips are 48 × 60 Lino tiles (today reads «Hoy»; the chosen day is Palo de
 rosa, the screen's one accent) and the Class Types are tabs over a hairline
-(the chosen one underlined in Palo de rosa). With a weekly cap, one notice
-above the days says «Te quedan N clases esta semana» (Test 176). The list
+(the chosen one underlined in Palo de rosa). The list
 starts with the day in small capitals and «N clases», then one Lino card
 with a row per Session split by hairlines: the start in Lora 20, the Class
 Type over «Trainer · 50 min», and the seats as grey text («N cupos»,
@@ -722,7 +720,7 @@ Tapping a Session opens its detail (`C04`): a Palo de rosa block with the day
 («JUEVES 19 DE NOVIEMBRE»), «08:00 · Reformer Pilates» in Lora and «50
 minutos · termina 08:50»; the header is only the arrow. Then a Crema table:
 Instructora (photo or initials and name), Sucursal, Lugares («3 de 12
-libres», «Último lugar» or «Clase llena»), and «Cancelas gratis hasta · jue
+libres», «Último lugar» or «Clase llena»), and «Cancela y vuelve a tu plan hasta · jue
 19 nov · 07:30» (or «Te avisamos si se libera un lugar» when full); «Sobre la
 clase»; and at the bottom **Reservar esta clase** over «Usarás 1 de tus N
 clases.» («Usarás tu última clase.» with one left), or «La lista de espera no
@@ -740,7 +738,8 @@ classes sees the disabled button with **Comprar un plan**.
 n.º 8). Each upcoming Booking is a Lino card: a day tile, the Class Type in
 Lora 20, «HH:MM – HH:MM · Trainer · Branch», then, under a hairline, the text
 button **Cancelar reserva** in Error. Inside the 2 h 30 window the line ends
-«· faltan menos de 2 h 30» and the button is **Reprogramar** in Rosa enlace;
+«· faltan menos de 2 h 30», cancelling deducts the class (Test 234), and
+**Reprogramar** is there too in Rosa enlace;
 a Waitlist entry shows «En lista de espera» and **Salir de la lista de
 espera**. **Cancelar reserva** opens the sheet «¿Cancelar esta reserva?» with
 the class and «La clase vuelve a tu plan» as rows and the solid Error
@@ -1186,9 +1185,9 @@ with a key need an `idempotency-key` header with a fresh UUID.
 | --- | --- | --- |
 | Client | `GET /api/v1/evaluation-slots?from=&to=&branchId=` | Bookable slots grouped by Bolivia `date`, each with Branch, Nutritionist, and `durationMinutes: 45`, plus `months` marking each month `available` or `used` |
 | Client | `GET /api/v1/evaluation-slots/{slotId}` | One slot with `bookable` |
-| Client | 🔑 `POST /api/v1/evaluation-slots/{slotId}/evaluations` | `201 booked` with `cancellableUntil` (start − 3 h); Gabriela's inbox gets "Nueva evaluación agendada: …" and Lucía keeps all her classes |
+| Client | 🔑 `POST /api/v1/evaluation-slots/{slotId}/evaluations` | `201 booked` with `cancellableUntil` (start − 2 h 30); Gabriela's inbox gets "Nueva evaluación agendada: …" and Lucía keeps all her classes |
 | Client | `GET /api/v1/evaluations?scope=upcoming` / `scope=past` | Booked Evaluations (past ones newest first, `cursor` pages); cancelled ones are not listed |
-| Client | `DELETE /api/v1/evaluations/{evaluationId}` | `204`; the slot and the month are free again and Gabriela is told |
+| Client | `DELETE /api/v1/evaluations/{evaluationId}` | `204`; the slot is free again and Gabriela is told |
 | Nutritionist | `GET /api/v1/nutritionist/evaluations` | Her upcoming booked Evaluations with the Client's name and `kind` `first` or `follow_up` |
 | Administrator, Coordinator | `DELETE /api/v1/administrator/evaluations/{evaluationId}` | `204` at any time before the start (the Nutritionist gets a 403); the Client gets "El estudio canceló la del vie 27 nov, 10:00. Ya puedes reservar otra." and an `evaluation.cancelled_by_staff` audit row is written |
 | Nutritionist | `GET /api/v1/nutritionist/availability-blocks` | Current and scheduled blocks by weekday with `effectiveFrom`, `effectiveUntil`, `slotsPerWeek`, and `upcomingBookedCount` |
@@ -1196,13 +1195,12 @@ with a key need an `idempotency-key` header with a fresh UUID.
 | Nutritionist | 🔑 `POST …/availability-blocks/{blockId}/replacement` | The ended block, its replacement from the chosen date, and how many unbooked slots were withdrawn and booked Evaluations kept |
 | Nutritionist | `POST …/availability-blocks/{blockId}/end` `{ "effectiveFrom" }` | The block ends from that date; booked Evaluations keep their slots |
 
-Rules you can check: a second Evaluation in the same Bolivia month answers
-`409 evaluation_month_used` (a slot at 20:15 on the last day of a month still
-counts for that month); a slot starting within 3 hours is not listed and
+Rules you can check: a 90-day Plan includes one Evaluation and any other is
+paid (Bs 70), with no monthly limit; a slot starting within 2 h 30 is not listed and
 answers `409 evaluation_booking_closed`; a taken or withdrawn slot answers `409
 evaluation_slot_unavailable`; `valeria@example.com` (Plan ends before the slot)
 and `mariana@example.com` (no Plan) get `409 no_eligible_subscription`;
-cancelling within 3 hours of the start answers `409
+cancelling within 2 h 30 of the start answers `409
 evaluation_cancellation_window_closed`. Block times must sit on the 15-minute
 grid and hold at least one 45-minute slot (`400
 availability_block_invalid_range`), start today or later (`400
@@ -1982,8 +1980,7 @@ efectivo**, and no **Reservar clase**.
 
 **Reservas** opens **Reservas de la clienta** under the banner "Viendo
 reservas de: Lucía Fernández". Cards mirror the Client app: **Cancelar** for a
-reservation outside the 2 h 30 window, **No cancelable** plus **Reprogramar**
-inside it, **En lista de espera** plus **Salir de la lista de espera**.
+reservation outside the 2 h 30 window; inside it cancelling deducts the class (Test 236); **En lista de espera** plus **Salir de la lista de espera**.
 **Reprogramar** opens **Reprogramar clase** under the banner with the same
 option cards as the Client's (Test 5 B: the shared Session card with the
 «N cupos» pill at the footer's right and a 2 px Palo de rosa border once
@@ -2288,13 +2285,13 @@ Load the fixtures (Test 5A) and start the backend and both apps (Test 1).
    trimestral: «Tu primera evaluación del trimestre es gratis.», then «Ya
    usaste la gratis de este trimestre · Bs 70.»), the Nutritionist with «Nutricionista · 45 min ·
    Branch», then the day chips (48 × 60 Lino tiles, as in Reservar). Only
-   days with an open turno appear; each turno is 45 minutes and disappears 3
-   hours before it starts. With more than one Branch, each turno names its
+   days with an open turno appear; each turno is 45 minutes and disappears
+   2 h 30 before it starts. With more than one Branch, each turno names its
    Branch.
 2. Tap a time and check **Confirma tu cita** (`C14`): the Rosa profundo hero
    with the date, the time in large Lora, and «45 minutos · Nutricionista ·
    Branch», then three rows («Es gratis: no usa clases de tu plan», «Te
-   avisamos un día y una hora antes», «Cancela hasta 3 horas antes»). Tap
+   avisamos un día y una hora antes», «Cancela hasta 2 h 30 antes»). Tap
    **Confirmar evaluación**. You land back on **Evaluación nutricional** with
    the «Evaluación confirmada» toast (a paid one says «Comprobante enviado»);
    since FIX-057 there is no separate Mis evaluaciones (Test 151).
@@ -2304,19 +2301,18 @@ Load the fixtures (Test 5A) and start the backend and both apps (Test 1).
    del trimestre · llega 10 min antes» (a paid one: «Bs 70 · Pagada / Pago
    en revisión / Pago rechazado · llega 10 min antes»), and inside it
    **Cambiar fecha** (paid only) and **Cancelar** as Crema-outlined buttons.
-   Under the block: «Puedes cancelarla hasta 3 horas antes.». Below come
+   Under the block: «Puedes cancelarla hasta 2 h 30 antes.». Below come
    «¿OTRA EVALUACIÓN?» with **Ver más días**, «Próximos horarios con Gabriela
    · Bs 100» (or «· Gratis»), the next three turnos as Crema boxes with an
    Arcilla border (weekday, day, time; each opens Confirma tu cita), the plan
-   line and «Puedes reservar hasta 3 horas antes.». **Ver más días** opens
+   line and «Puedes reservar hasta 2 h 30 antes.». **Ver más días** opens
    the full day chips and grid in place. The turnos hide while a released
    slot waits for its new time (Test 160), and «Anteriores» sits at the foot
    (rows with «Realizada» or «Incluida»). Tap **Cancelar** and confirm: the sheet says the
    turno is freed and "Podrás reservar otra.", and the screen goes
-   back to «Reserva tu evaluación». Inside 3 hours of the start the line reads
+   back to «Reserva tu evaluación». Inside 2 h 30 of the start the line reads
    «Ya no se puede cancelar.» and the button is gone.
-4. Book one again and open **Evaluación nutricional**: days in that month
-   disappear. When no turnos are open, the screen shows "No hay horarios
+4. When no turnos are open, the screen shows "No hay horarios
    por ahora." and never mentions a monthly limit. A Client with no Plan that covers an Evaluation (the server's
    `planCoversEvaluation`, Test 208) and nothing booked sees the real days
    and times under a card «Necesitas un plan activo» with «Con el plan
@@ -3121,7 +3117,7 @@ Bolivia time, whatever time zone your computer uses.
    dialog says it leaves the selector, receives no new Sessions, and keeps
    its history. Plans
    show prices as `Bs 1.050,00`, last 30, 60, or 90 days (**Vigencia**), may
-   carry a **Tope semanal** of 3 or 4 only when they last 60 or 90 days, and
+   carry a recommended number of classes a week (Test 234), and
    always carry a class count (Test 81); **Ocultar en la app** hides one from
    the Client catalog.
    A Class Type needs a description, and a taken name is marked on its field.
@@ -6268,11 +6264,10 @@ command.
 | Book a full Session (`isabel@example.com` has no classes; fill a capacity-1 Session first) | `409 session_full` |
 | Join the Waitlist of a Session that still has seats | `409 session_has_capacity` |
 | Join a Waitlist twice | `409 active_waitlist_entry_exists` |
-| Cancel a Booking less than 2 h 30 before its start (one the flow of Test 19 seeds «10 minutes away») | `409 booking_cancellation_window` |
+| Cancel a Client's Booking as staff with `DELETE` less than 2 h 30 before its start (her own late cancel deducts the class, Test 234; one the flow of Test 19 seeds «10 minutes away») | `409 booking_cancellation_window` |
 | Cancel the same Booking twice, or a Booking of a cancelled Session | `409 booking_not_cancellable` |
 | Leave a Waitlist Entry that was already closed (promoted, left, or its Session started) | `409 waitlist_entry_not_active` |
 | Book as `mariana@example.com` (no Plan) or `sofia@example.com` (expired) | `409 no_eligible_subscription` |
-| Book a fourth class in the same Monday–Sunday week on a cap-3 Plan, or join that week's Waitlist, with no extra class left (Test 91) | `409 weekly_cap_reached` |
 | Reschedule outside the window, to another day, or a cancelled Booking | `409 reschedule_outside_window`, `reschedule_target_ineligible`, `booking_not_reschedulable` (Test 61) |
 
 **Payments** (`mariana@example.com`; Test 7, «Buying a Plan through
@@ -7647,6 +7642,8 @@ The Maestro journeys `send-feedback.yaml` in both apps' `.maestro` run steps
 
 ## Test 81: Plans by days and the Weekly Cap (BKM-005)
 
+> The Weekly Cap below was retired on 2026-12-05 by [booking ADR-0016](../booking/docs/adr/0016-no-weekly-cap-and-late-cancellation-deducts.md): no class is refused, and the field is a recommendation (Test 234). The days stand.
+
 A Plan now lasts **30, 60, or 90 days** and the 60- and 90-day Plans may
 carry a **Weekly Cap** of 3 or 4 classes
 ([booking ADR-0005](../booking/docs/adr/0005-validity-in-days-with-a-chosen-start-date.md),
@@ -7697,8 +7694,6 @@ E. **The end date.** As Camila register cash for a Client on the 60-day Plan
    Client's Home (02) reads «Vence el …» and **Mi plan** (12) shows the
    **Inicio** and **Vence el** dates; the Assistant's overview (S06) reads
    «Vence el …» too.
-
-Booking more than the cap in one week is refused (Test 91).
 
 ## Test 87: the Start Date and early renewal (BKM-006)
 
@@ -7780,7 +7775,7 @@ F. **Fundadoras (AW40, a chip since WEB-040).** As Paola, open **Clientas ›
 A Plan of 90 days or more may be frozen once, for up to 15 days, never
 starting in the past
 ([booking ADR-0010](../booking/docs/adr/0010-freeze-quarterly-subscriptions.md)).
-The Client asks; Paola approves or refuses. Run the API and the fixtures as
+The Client asks; Paola or the Coordinator approves or refuses. Run the API and the fixtures as
 in Tests 2 and 5. The Client app and the Staff app were not walked on a
 device for this item. The admin approval is the browser check.
 
@@ -7976,8 +7971,7 @@ C. **The gift.** The first approved Payment in a Client's life adds one
    that grant; no screen records the first cash Payment's gift yet (Test 89
    adds the form).
 
-Spending an extra class waits for the base allowance to run out, and for the
-Weekly Cap (Test 91). Cancelling a Booking funded by an extra class restores
+Spending an extra class waits for the base allowance to run out. Cancelling a Booking funded by an extra class restores
 the class to the base pool.
 
 ## Test 89: payment controls (PAY-006)
@@ -8032,7 +8026,7 @@ Paquete de 8 clases.
 A. **Included once.** Give a Client a 90-day Plan and book an Evaluation.
    The confirmation says it is free and it does not consume a class. A
    second Evaluation in the same Plan is offered at Bs 70. An early
-   cancellation frees the included one. A cancellation inside 3 hours, or
+   cancellation frees the included one. A cancellation inside 2 h 30, or
    a no-show recorded by Gabriela or Paola after the start, counts it as
    used and refunds nothing.
 B. **QR.** As Lucía, the slot shows Bs 70 and confirming starts a
@@ -8155,7 +8149,7 @@ and lists only her own statements (ADR-0111). Log in as Test 24 describes.
    Calculating the month again does not add a second payment.
 3. **The figures.** A class of 3 students is Bs 65,00. A class of 6 is
    Bs 81,00. A no-show counts in the snapshot. A Session cancelled for the
-   minimum is Bs 25,00. A first Plan of Bs 780,00 pays Bs 78,00, once, even
+   minimum is Bs 0,00. A first Plan of Bs 780,00 pays Bs 78,00, once, even
    if she buys again.
 4. **Narrow browser.** At 420 px the cards stack and each concept keeps its
    rate under its name. The sidebar opens from **Abrir menú**.
@@ -8277,8 +8271,8 @@ runs on a shared database.
 ## Test 86: invite a friend (BKM-014)
 
 A friend who registers with a Client's code gets one free class in her life,
-in a Session that has a free place that is not the last one. The host invites
-one friend a calendar month, in America/La_Paz. When the friend buys her
+in a Session that has a free place that is not the last one. The host needs a
+paid Plan and invites one friend a calendar month, in America/La_Paz. When the friend buys her
 first real Plan, the host gets one extra class («Clases extra: 1 ·
 Invitación») on her current Subscription, or on her next one if she has none.
 Credit is retired (PAY-005); this screen never shows it. Use the fixtures (Test 5 A) and the API (Test 2).
@@ -8408,8 +8402,7 @@ C. **A refusal names the rule.** Cancel a Booking the API refuses with
    `reschedule_outside_window` «Solo puedes reprogramar dentro de la ventana
    de cancelación.», `reschedule_target_ineligible` «Esa clase no está
    disponible para reprogramar.», `session_full` «La clase ya no tiene
-   cupos.», `weekly_cap_reached` «Ya usaste tus clases de esta semana.»
-   (BKM-007), and `booking_before_start_date` «Tu plan todavía no empieza:
+   cupos.», and `booking_before_start_date` «Tu plan todavía no empieza:
    podrás reservar desde su fecha de inicio.» (BKM-006). Any other failure
    keeps «Inténtalo de nuevo».
 D. **The phone is a Bolivian mobile.** Perfil → **Editar**. Type
@@ -8460,10 +8453,10 @@ B. **Review.** As Paola, Pagos shows **Tipo** **Evaluación**, the receipt,
    de transferencia**, and the notice says «Sube uno nuevo para mantener tu
    cita». A new receipt goes on a new pending evaluation Payment (the
    rejected one stays in Pagos) while the slot is still bookable (more than
-   3 hours ahead); a rejection inside 3 hours, or on a slot the studio
+   2 h 30 ahead); a rejection inside 2 h 30, or on a slot the studio
    released, still cancels the Evaluation with «Puedes reservar la
    evaluación de nuevo». With no new receipt within 24 hours, or once the slot is
-   inside 3 hours, the worker cancels the Evaluation with cause
+   inside 2 h 30, the worker cancels the Evaluation with cause
    `payment_expired` and frees the slot. The CSV gains **Tipo** and dates a
    decided sale by the decision date.
 C. **Cancel and confirm.** Cancelling the pending Evaluation rejects its
@@ -8538,7 +8531,8 @@ G. **The renewal reminder.** The «Tu plan vence en 3 días.» reminder (or the
    days really left, Test 282) reaches
    a real Plan ending within 3 days. It does not reach a Client whose next
    Plan is already queued, nor a Guest Pass or Courtesy Access.
-H. **Detalle del plan (Client 09, design follow-up 219).** From Mi plan,
+H. **Detalle del plan (Client 09, design follow-up 219).** (Since booking
+   ADR-0013 a renewal with classes left also chooses its start, Test 143 B.) From Mi plan,
    **Renovar plan** with classes left: the plan detail shows «Tu nuevo plan
    empieza el {date}, al terminar el actual.» and no «Fecha de inicio» chips;
    **Continuar al pago** sends no `startsOn`. With no classes left, the chips
@@ -9420,7 +9414,7 @@ F. **After the decision.** Paola confirms Mariana's payment: the block goes,
    Inicio shows her plan row and she books. Once Sofía sends another
    receipt, her block changes to «TU PAGO ESTÁ EN REVISIÓN».
 G. **The deadline's day (walkthrough n.º 27).** As Lucía, open a class: the
-   row reads «Cancelas gratis hasta» with the day and time, «jue 19 nov ·
+   row reads «Cancela y vuelve a tu plan hasta» with the day and time, «jue 19 nov ·
    05:30», in La Paz time (C4, Test 186 E).
 H. **Tabs reopen on their root (walkthrough n.º 28).** As Lucía, book a
    class: the app lands on **Mis reservas**. Tap **Reservar**: the day strip
@@ -9436,8 +9430,8 @@ I. **A cancellation is confirmed (walkthrough n.º 29).** As Lucía, cancel a
    booking outside the window: the row goes and the toast reads «Reserva
    cancelada · La clase volvió a tu plan · Te quedan N clases». As Camila,
    cancel one of Lucía's bookings from her file: «Reserva cancelada · La
-   clase volvió a su plan». A cancellation inside the window is refused, so
-   no toast says the class was lost.
+   clase volvió a su plan». A cancellation inside the window deducts the
+   class (Tests 234 and 236).
 
 Specs: `home-payment-standing.spec.tsx`, `session-detail-reasons.spec.tsx`,
 `plans-payment-gate.spec.tsx`, `payment-invoice-data.spec.tsx`,
@@ -10201,9 +10195,9 @@ C. **Book and come back.** Tap a turno, pay with the QR, attach the receipt
    the block «El estudio revisa tu comprobante de Bs 70 y te avisa por la
    app.». Below: «¿OTRA EVALUACIÓN?» with the next three turnos and the plan
    line. Once Ana confirms the transfer the block reads «Bs 70 · Pagada», the
-   line «Puedes reprogramarla hasta 3 horas antes. El pago sigue con ella.»
+   line «Puedes reprogramarla hasta 2 h 30 antes. El pago sigue con ella.»
    and only **Cambiar fecha** remains. An included one reads «Gratis ·
-   primera del trimestre», «Puedes cancelarla hasta 3 horas antes.» and
+   primera del trimestre», «Puedes cancelarla hasta 2 h 30 antes.» and
    **Cancelar**.
 D. **Reschedule in place.** **Cambiar fecha** hides the block's buttons and
    turns the section into «Elige el nuevo horario» with the band «Cambias tu
@@ -11059,7 +11053,7 @@ Invita a una amiga option A and Mi plan option A, plus small fixes to Elige
 tu plan, Notificaciones and the icon discs. One accent per
 screen, no tinted disc behind an icon, a pill only for an exception. JavaScript
 only: a Metro reload is enough, no new build. Use a copy of the walkthrough
-database as Carla (Trimestral 24 clases, a weekly cap of 3, and a freeze
+database as Carla (Trimestral 24 clases, and a freeze
 from Friday 20 to Sunday 22 November), on the iPhone 16 Pro, the iPad and
 Android.
 
@@ -11082,11 +11076,8 @@ A. **Inicio.** The promotion leads, with no «Novedades del estudio» label
    leads before the promotion (the button then reads **Reservar otra
    clase**), and a payment in review or rejected or a coming Freeze sits in a
    Palo de rosa block at the top.
-B. **Reservar.** One quiet notice above the days, «Te quedan 3 clases esta
-   semana» («Ya usaste tus clases de esta semana» at 0; a day in a later
-   week says «Esa semana te quedan N clases»), and no repeat under each
-   class. A day without classes keeps the week's last count, so the strip
-   does not jump. The chosen day is the only filled Palo de rosa; the
+B. **Reservar.** No notice of classes left in the week (retired with the
+   Weekly Cap, Test 234). The chosen day is the only filled Palo de rosa; the
    Class Types are tabs with a Palo de rosa underline; «Otra» (a booking
    window over seven days) is a plain Lino day. The classes share one Lino
    card split by hairlines, the seats in grey («8 cupos», **Lleno**) and in
@@ -11098,7 +11089,7 @@ C. **A class on a frozen day.** Since C1 (Test 186 C) Reservar shows the
    day (open the class first, then have the Freeze approved on the admin
    web): the block is a Crema card (day, «HH:MM · class», minutes)
    instead of the Palo de rosa one; the table's Lugares reads «N de M
-   libres» and has no «Cancelas gratis hasta» row, and there is no «Te
+   libres» and has no «Cancela y vuelve a tu plan hasta» row, and there is no «Te
    quedan N clases esta semana». At the bottom, «Tu plan está en pausa del
    vie 20 al dom 22 de noviembre.» in bold, «Podrás reservar desde el lunes
    23 de noviembre.», the grey button **No disponible durante la
@@ -11657,7 +11648,7 @@ E. **C4 · The class detail as a block over a table.** As Lucía open a class
    reads the day («JUEVES 19 DE NOVIEMBRE»), «08:00 · Reformer Pilates» in
    Lora and «50 minutos · termina 08:50». Under it a Crema table:
    Instructora (photo or initials and name), Sucursal, Lugares («3 de 12
-   libres», «Último lugar» or «Clase llena») and «Cancelas gratis hasta ·
+   libres», «Último lugar» or «Clase llena») and «Cancela y vuelve a tu plan hasta ·
    jue 19 nov · 07:30»; «Sobre la clase» follows. At the bottom **Reservar
    esta clase** over «Usarás 1 de tus 5 clases.» («Usarás tu última clase.»
    with one left). A full class reads «Te avisamos si se libera un lugar» as
@@ -11688,7 +11679,7 @@ G. **C5 · The evaluation appointment block.** As Lucía, **Perfil ›
    «¿OTRA EVALUACIÓN?» with **Ver más días**, «Próximos horarios con
    Gabriela · Bs 70», the next three turnos as Crema boxes with an Arcilla
    border (weekday, day, time; each opens **Confirma tu cita**), the plan
-   line and «Puedes reservar hasta 3 horas antes.». **Ver más días** opens
+   line and «Puedes reservar hasta 2 h 30 antes.». **Ver más días** opens
    the day chips and the grid in place. Once Paola confirms it the block
    reads «Bs 70 · Pagada» and only **Cambiar fecha** remains. An included
    evaluation (a quarterly Plan, such as Carla's) reads «Gratis · primera
@@ -11768,7 +11759,8 @@ C. **E2 · A statement as one block whose concepts open by day.** As Emma,
    25 · Bs 1.350», «Comisiones de primer plan · 2 clientas nuevas · Bs
    119,90») and «Toca un grupo para ver cada clase con su fecha.». Tap a
    row: «‹ Liquidación», the concept's name, «54 clases × Bs 25 = Bs 1.350.
-   Se te pagan aunque no se llegue al mínimo.», then day headers «LUNES 2
+   Se te pagan aunque no se llegue al mínimo.» (only classes before
+   9 December 2026; later ones pay Bs 0), then day headers «LUNES 2
    NOV · 3 · Bs 75» over rows with the hour, the type, the Branch and the
    amount; commissions list the Client and her plan. A statement recalculated
    meanwhile reads «Esta liquidación ya no está» with **Volver a Mis
@@ -12389,7 +12381,7 @@ D. **A Guest Pass needs a paid Plan (n.º 22, owner's decision of 26 Nov).**
    Register a friend with the code of a Client who has never bought a Plan
    (or holds only a Courtesy Access or her own Guest Pass) and verify her
    email: the Account is created and logs in, with no Guest Pass on Inicio.
-   Repeat with the code of a Client whose paid Plan is in force (Lucía): the
+   Repeat with the code of a Client whose paid Plan is in force or yet to start (Lucía): the
    friend gets «Tu clase gratis de invitada». `GET
    /api/v1/clients/current/referrals` answers `codeActive: true` for the
    paying host and `false` for the other; the app screens that use it come
@@ -12675,7 +12667,7 @@ active Plan and classes left.
 A. **A class she booked (C04p).** Book a class from Reservar, then open the
    same class again from Reservar. The footer says «Ya reservaste esta clase»
    after a check, with **Cancelar reserva** instead of «Reservar esta clase»,
-   and «Cancelas gratis hasta el vie 20 nov a las 07:30.» (or «hoy» /
+   and «Cancela y vuelve a tu plan hasta el vie 20 nov a las 07:30.» (or «hoy» /
    «mañana a las …», with the month otherwise and a final period) while the
    free-cancellation window is still open.
 B. **Cancelling it there.** Tap **Cancelar reserva**: «¿Cancelar esta
@@ -13043,7 +13035,8 @@ boards in `design/client/phone/` («Mejoras 1.3.1»). Use the iPhone 16 Pro and
 iPad Simulators and the Android emulator with the API on a fixtures copy
 (Test 5A). Item C needs the API from the same release.
 
-A. **The week's classes used (C04r).** Log in as a Client whose Plan has a
+A. **The week's classes used (C04r).** Retired with the Weekly Cap by
+   [booking ADR-0016](../booking/docs/adr/0016-no-weekly-cap-and-late-cancellation-deducts.md) (Test 234). It read: log in as a Client whose Plan has a
    weekly cap (Test 91) and book every class of one week. Open another class
    that week: the footer shows «Ya usaste tus clases de esta semana.», the
    off **Reservar esta clase** and «Podrás reservar de nuevo desde el lun …»
@@ -13972,12 +13965,8 @@ ADR-0016 records the decisions.
    clases esta semana», «Esa semana te quedan» or that the week is full.
 2. **The recommendation (`C08c`, `C12u`, M8, M16).** Give a Plan the
    recommendation 3 and the badge «Mejor precio» with blocks 1 and 2 of the
-   runbook. The admin web's old «Tope semanal» field in Planes still saves:
-   3 or 4 sets the recommendation, «Sin tope» leaves it, and a recommendation
-   of 2 (set by SQL) shows as «Sin tope» and survives a save of the price.
-   Saving a Plan there keeps its badge.
-   In the
-   app, Elige tu plan shows the Mensual, Bimestral and Trimestral tabs
+   runbook. The admin web sets it in «Clases recomendadas por semana»
+   (Test 249 E). In the app, Elige tu plan shows the Mensual, Bimestral and Trimestral tabs
    (Mensual for a new Client, her current vigencia on renewal), the price per
    class, the badge band, «Recomendado: 3 por semana» and, on top,
    «Clase suelta · Bs 80 · 30 días» (round 2, Test 238 E). Mi plan › Detalles
@@ -13992,8 +13981,8 @@ ADR-0016 records the decisions.
    spot with «Ya tienes lugar: …», whose text says «Si cancelas ahora, se
    descuenta la clase.» (Test 268). Once the class has started, the API answers
    `409 session_already_started`. No screen says «gratis» about cancelling.
-   Staff still cannot cancel for her inside the window: «Quitar» in Horario
-   answers `409 booking_cancellation_window` as before. Leave Mis reservas
+   The admin web still cannot cancel for her inside the window (the Staff
+   app can, Test 236): «Quitar» in Horario answers `409 booking_cancellation_window` as before. Leave Mis reservas
    open on a class 2 h 31 away for two minutes, then tap «Cancelar reserva»:
    it opens the class detail and its late sheet, not the plain one.
 4. **The first booking (`C04z3`, M14).** A Client who never had a class books
@@ -14564,7 +14553,8 @@ F. **Nutritionist «Sin marcar» (E-N13 to E-N13b).** As Gabriela leave a past
    back leaves without marking; offline, «No pudimos guardar la asistencia.»
    and the screen stays. On a tablet the evaluation opens on the right with
    the row filled rosa profundo.
-G. **Nutritionist pay (E-M01f, E-M12b, M01fT).** Mis pagos shows «N
+G. **Nutritionist pay (E-M01f, E-M12b, M01fT).** Replaced by Test 246: every
+   Evaluation is paid, whatever its mark. It read: Mis pagos shows «N
    evaluaciones sin marcar · no se pagan todavía ›», which opens Mi agenda;
    «Evaluaciones N × Bs 50» counts only «Asistió». As Paola, approving her
    statement with an unmarked evaluation from 1 December on answers `409

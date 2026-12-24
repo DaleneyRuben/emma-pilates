@@ -208,7 +208,7 @@ que el resto del recorrido va a obedecer. Déjalas como vienen, y léelas:
 - El impuesto es 16 %.
 
 Lo que sí puedes cambiar ahí, y solo la dueña, es el mínimo de reservas, los
-días adelante que una clienta puede reservar (7, de 1 a 30, contando hoy), el
+días adelante que una clienta puede reservar (7, y 8 con la 1.7.0; de 1 a 30, contando hoy), el
 impuesto, las metas de renovación y la fecha de apertura. La fecha se escribe
 como `dd/mm/aaaa`, sea cual sea el idioma del navegador. Guarda un cambio y
 vuelve a entrar: el número nuevo es el que usan las apps, sin reinstalarlas.
@@ -263,19 +263,19 @@ en esas pantallas el selector se reemplaza por **Todo el estudio**.
 
 **Ajustes › Planes**, **Nuevo plan**. Crea los ocho de la tabla del estudio, en
 este orden, para que la app los muestre así. **Vigencia** es 30, 60 o 90
-días. **Tope semanal** solo existe en 60 y 90 días; en un plan de 30 días el
-campo está apagado. **Orden en la app** es el número de la fila.
+días. **Clases recomendadas por semana** es solo un consejo:
+no limita nada. **Orden en la app** es el número de la fila.
 
-| Nombre | Vigencia | Tope semanal | Clases incluidas | Precio | Orden |
+| Nombre | Vigencia | Recomendadas | Clases incluidas | Precio | Orden |
 | --- | --- | --- | --- | --- | --- |
-| Clase suelta | 30 días | Sin tope | 1 | 80,00 | 1 |
-| 4 clases | 30 días | Sin tope | 4 | 290,00 | 2 |
-| 8 clases | 30 días | Sin tope | 8 | 590,00 | 3 |
-| 12 clases | 30 días | Sin tope | 12 | 820,00 | 4 |
-| Bimestral 16 clases | 60 días | 3 clases por semana | 16 | 1120,00 | 5 |
-| Bimestral 24 clases | 60 días | 4 clases por semana | 24 | 1560,00 | 6 |
-| Trimestral 24 clases | 90 días | 3 clases por semana | 24 | 1590,00 | 7 |
-| Trimestral 36 clases | 90 días | 4 clases por semana | 36 | 2190,00 | 8 |
+| Clase suelta | 30 días | Sin recomendación | 1 | 80,00 | 1 |
+| 4 clases | 30 días | Sin recomendación | 4 | 290,00 | 2 |
+| 8 clases | 30 días | Sin recomendación | 8 | 590,00 | 3 |
+| 12 clases | 30 días | Sin recomendación | 12 | 820,00 | 4 |
+| Bimestral 16 clases | 60 días | 3 | 16 | 1120,00 | 5 |
+| Bimestral 24 clases | 60 días | 4 | 24 | 1560,00 | 6 |
+| Trimestral 24 clases | 90 días | 3 | 24 | 1590,00 | 7 |
+| Trimestral 36 clases | 90 días | 4 | 36 | 2190,00 | 8 |
 
 Ocultar un plan lo quita del catálogo de la clienta. No toca un plan que
 alguien ya compró. El precio que guardas tampoco reescribe una venta ya
@@ -522,7 +522,7 @@ Abre la app de clientas. La primera pantalla es el acceso, con **Regístrate**.
 5. **Reservar** muestra la semana, pero al abrir una clase **Reservar esta
    clase** está apagado y el aviso dice «Necesitas un plan para reservar.»,
    con **Comprar un plan** debajo. La última fila del detalle es el plazo,
-   en hora de La Paz: **Cancelas gratis hasta** «sáb 7 nov · 05:30». (A quien le quedan 0 clases de su plan le dice, en
+   en hora de La Paz: **Cancela y vuelve a tu plan hasta** «sáb 7 nov · 05:30». (A quien le quedan 0 clases de su plan le dice, en
    cambio, «No te quedan clases en tu plan.».)
 6. **Mis Reservas** tiene dos pestañas, **Próximas** e **Historial**.
    **Próximas** dice «Aún no tienes reservas», con **Reservar una clase**;
@@ -645,8 +645,8 @@ En la app de clientas, como Lucía, con el plan ya vigente.
    de tipos se desplazan de lado. Elige el día del mat de las 09:00.
 2. Abre la clase. Arriba, un bloque rosa con el tipo y la hora; debajo, una
    tabla con **Entrenadora** · **Daniela Ortiz** (con su foto si ya puso
-   una; si no, sus iniciales), **Sucursal**, **Lugares** y **Cancelas gratis
-   hasta**, y la descripción que escribiste. En la lista de
+   una; si no, sus iniciales), **Sucursal**, **Lugares** y **Cancela y
+   vuelve a tu plan hasta**, y la descripción que escribiste. En la lista de
    **Reservar**, en **Mis Reservas** y en el historial su foto chica va antes
    de su nombre.
    Si Lucía pone su foto en **Editar perfil**, el equipo la ve en lugar de
@@ -663,9 +663,9 @@ En la app de clientas, como Lucía, con el plan ya vigente.
 5. En la misma clase, **Cancelar** abre la hoja de confirmación. Léela y
    pulsa **Volver**. La reserva sigue. Si cancelas de verdad fuera de las
    2 h 30, la clase vuelve al plan y aparece el aviso «Reserva cancelada ·
-   La clase volvió a tu plan · Te quedan N clases». Dentro de las 2 h 30 el botón de cancelar
-   no está, y en su lugar está **Reprogramar**, que solo ofrece otro horario
-   del mismo día.
+   La clase volvió a tu plan · Te quedan N clases». Dentro de las 2 h 30 también
+   puede cancelar, pero la clase se descuenta. O usa **Reprogramar**, que
+   solo ofrece otro horario del mismo día.
 6. Si la clase está llena, el botón es **Unirme a la lista de espera**.
    Dentro de las 2 h 30 esa lista ya cerró y el botón no aparece.
 
@@ -943,7 +943,7 @@ tiene un plan de 30 días, así que este paso necesita un trimestral.
    dice «Pide pausar del lun 9 al dom 15 nov (7 días)» y, en la tabla,
    **Vencería** «vie 12 feb (antes vie 5 feb)». Pulsa **Aprobar** (o
    **Rechazar con un motivo**, que pide el motivo y avisa a la clienta).
-   La coordinadora también puede, desde la web. El fin del plan se corre
+   La coordinadora también puede, desde la web o la app. El fin del plan se corre
    exactamente esos días. Lo decidido queda en **Decididas** (equipo) y en
    **Vista › Decididas** (web), con quién y cuándo. El aviso de la
    solicitud, en la campana de Ana y de la coordinadora, queda leído al
@@ -964,7 +964,8 @@ tiene un plan de 30 días, así que este paso necesita un trimestral.
 1. Lucía abre **Perfil**, **Invita a una amiga**. Ahí está su código. Lo
    comparte.
 2. Valeria se registra en la app de clientas con ese código y confirma el
-   correo. Queda en la base. Lucía solo puede invitar a una amiga por mes.
+   correo. Queda en la base. Lucía necesita un plan pagado y solo
+   puede invitar a una amiga por mes.
    Valeria solo puede recibir la clase de invitada una vez en su vida.
 3. Valeria, sin plan, reserva una clase con cupo libre que no sea el último
    cupo. Esa es su clase de invitada. Si la clase está en el último cupo, no
@@ -1003,7 +1004,7 @@ En la app de Lucía:
    (ya no hay **Mis evaluaciones**). Arriba va la próxima evaluación si hay
    una, debajo **Reserva tu evaluación** con los días y turnos, y al pie
    **Anteriores**. Solo aparecen días con un turno todavía abierto. Un turno
-   desaparece 3 horas antes de empezar. Elige uno y pulsa **Confirmar
+   desaparece 2 h 30 antes de empezar. Elige uno y pulsa **Confirmar
    evaluación**: la app vuelve a la misma pantalla con la cita arriba y el
    aviso «Evaluación confirmada» (o «Comprobante enviado» si es pagada).
 2. Con el plan de 30 días, la consulta se paga: Bs 70, por QR en la app.
@@ -1029,7 +1030,7 @@ En la app de Lucía:
    se hace en la misma pantalla: los turnos pasan a
    **Elige el nuevo horario**, con «Cambias tu cita del …» y **Volver**; al
    elegir uno, «¿Mover tu evaluación?» lo confirma. Cancelar abre la hoja de
-   confirmación. Desde 3 horas antes ya no se puede cancelar ni
+   confirmación. Desde 2 h 30 antes ya no se puede cancelar ni
    reprogramar, y no asistir consume la consulta igual.
 4. Gabriela ve la reserva en su **Agenda**, con el nombre de Lucía.
    **Cancelar evaluación** abre «¿Cancelar esta evaluación?», con «Le
@@ -1196,12 +1197,13 @@ lista en **Por resolver**.
    Daniela aparece si ya dictó una clase cuyo cierre de ventana ya pasó, o
    si ya se confirmó el primer plan de Lucía.
 2. Lee las líneas: cada tarjeta las agrupa por concepto con su subtotal
-   (54 × Bs 25 = Bs 1.350), y **Ver las 54** abre cada clase con su día,
+   (12 × Bs 65 = Bs 780), y **Ver las 12** abre cada clase con su día,
    hora, sucursal y tipo, y cada comisión o clienta nueva con su nombre y su
    plan. Una clase con hasta 4 reservas al cierre de la ventana
    paga Bs 65. Desde la quinta reserva, suma Bs 8 por cada una. Quien no
-   asistió cuenta igual, porque se cuenta la reserva, no la asistencia. Una
-   clase cancelada por no llegar al mínimo de 2 paga Bs 25 a la instructora.
+   asistió cuenta igual, porque se cuenta la reserva. Pero si no asistió
+   nadie, la clase paga la mitad. Una clase cancelada por no llegar al
+   mínimo de 2 no paga nada.
    El primer plan de Lucía paga el 10 % de lo que ella realmente pagó, una
    sola vez, en el mes en que se confirmó el pago.
 3. **Aprobar pago** y confirma el monto en la ventana. La tarjeta pasa a
@@ -1347,11 +1349,10 @@ verlos, deja la semana creada y espera, o acepta leerlos al día siguiente.
   clase volvió a tu plan.», con **Reservar otra clase**. En **Horario › Clases** de la web
   queda como **Cancelada · mínimo**, y en la **Agenda** de la entrenadora
   al final del día, en «1 cancelada por mínimo» con **Ver**, como
-  «Cancelada · mínimo no alcanzado». La instructora suma Bs 25 en la liquidación de ese
-  mes. Si tiene 2 o más, la clase se dicta y el sistema guarda cuántas
+  «Cancelada · mínimo no alcanzado». La instructora no cobra nada por ella. Si tiene 2 o más, la clase se dicta y el sistema guarda cuántas
   reservas había al cierre. Ese número es el que cobra la instructora.
-- La lista de espera corre cuando se libera un cupo, hasta que cierra la
-  ventana de 2 h 30. La primera de la fila que todavía puede reservar recibe
+- La lista de espera corre cuando se libera un cupo, hasta que empieza
+  la clase. La primera de la fila que todavía puede reservar recibe
   el lugar y el aviso.
 - Un pago en revisión no vence solo: queda «Pendiente» hasta que alguien lo
   confirme o lo rechace en **Dinero › Pagos**. Si es un plan de fundadora,
@@ -1419,7 +1420,7 @@ paso de arriba todavía no creó lo que esa pantalla necesita.
 | Informes › Dinero | Ingreso, gasto y finanzas del período | 15 |
 | Informes › Simulador | Un mes hipotético, sin tocar ventas | 15 |
 | Ajustes › Tipos de clase | Nombre, descripción, capacidad, equipo | 2 |
-| Ajustes › Planes | Los ocho planes, vigencia, tope, precio | 2 |
+| Ajustes › Planes | Los ocho planes, vigencia, recomendación, precio | 2 |
 | Ajustes › Sucursales | Sedes y su archivo | 2, 18 |
 | Ajustes › Reglas del estudio | Las reglas que puedes cambiar y las fijas | 1 |
 | Ajustes › QR del estudio | El QR de transferencia que ven las clientas | 2 |

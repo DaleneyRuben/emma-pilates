@@ -1,5 +1,7 @@
 # Approved foundation table examples
 
+> Historical: it records what was approved then. For today's rules read [the owner's decisions](../decisiones-emma-pilates.md).
+
 Status: approved implementation reference
 
 This guide preserves the concrete examples used while reviewing the first
