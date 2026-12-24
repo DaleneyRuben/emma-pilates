@@ -21,16 +21,22 @@ type SectionAction = {
 export function SectionTitle({
   action,
   children,
+  gap = spacing.md,
   right,
   testID,
 }: {
   action?: SectionAction;
   children: string;
+  /** The room under it: less, or 0 inside a column whose own gap gives it. */
+  gap?: number;
   right?: string;
   testID?: string;
 }) {
   return (
-    <View style={[styles.row, action !== undefined && styles.withAction]} testID={testID}>
+    <View
+      style={[styles.row, { marginBottom: gap }, action !== undefined && styles.withAction]}
+      testID={testID}
+    >
       <Text accessibilityRole="header" style={styles.title} variant="titulo-lista">
         {children}
       </Text>
@@ -57,7 +63,6 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     justifyContent: "space-between",
     // Walkthrough n.º 8: on the cards' edge, with no inset of its own.
-    marginBottom: spacing.md,
     paddingTop: spacing.smd,
   },
   title: { flexShrink: 1 },

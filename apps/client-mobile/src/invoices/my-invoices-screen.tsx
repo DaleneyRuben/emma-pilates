@@ -128,7 +128,7 @@ export function MyInvoicesScreen() {
   const profile = (
     <>
       <InvoiceProfileCard />
-      <SectionTitle>Tus facturas</SectionTitle>
+      <SectionTitle gap={0}>Tus facturas</SectionTitle>
     </>
   );
   const rows = (
@@ -198,7 +198,12 @@ export function MyInvoicesScreen() {
 
 const styles = StyleSheet.create({
   content: { gap: spacing.smLg, paddingBottom: spacing.xl, paddingTop: spacing.xs },
-  emptyContent: { flexGrow: 1, gap: spacing.md, paddingBottom: spacing.xl, paddingTop: spacing.xs },
+  emptyContent: {
+    flexGrow: 1,
+    gap: spacing.smLg,
+    paddingBottom: spacing.xl,
+    paddingTop: spacing.xs,
+  },
   disc: {
     alignItems: "center",
     backgroundColor: colors.secondaryTint,

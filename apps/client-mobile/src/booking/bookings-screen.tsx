@@ -275,7 +275,9 @@ export function BookingsScreen({
           bookings and waitlist places, one list in date order. */}
       {/* C05l: with only waitlist places there is no next booking, and the
           list stands without «Después». */}
-      {later.length === 0 || next === undefined ? null : <SectionTitle>Después</SectionTitle>}
+      {later.length === 0 || next === undefined ? null : (
+        <SectionTitle gap={0}>Después</SectionTitle>
+      )}
       {later.length === 0 ? null : (
         <ClassList testID="bookings-later">
           {later.map((item) => (
@@ -321,13 +323,13 @@ export function BookingsScreen({
           <TabletColumns
             left={
               <>
-                <SectionTitle>Próximas</SectionTitle>
+                <SectionTitle gap={0}>Próximas</SectionTitle>
                 {upcomingView}
               </>
             }
             right={
               <>
-                <SectionTitle>Historial</SectionTitle>
+                <SectionTitle gap={0}>Historial</SectionTitle>
                 <ClassHistoryTab onSeeAll={() => navigation.navigate("ClassHistory")} />
               </>
             }
@@ -413,5 +415,5 @@ const styles = StyleSheet.create({
   empty: { flexGrow: 1, paddingBottom: spacing.xxl },
   list: { gap: spacing.md, paddingBottom: spacing.xxl },
   screen: { gap: spacing.md },
-  wideList: { gap: spacing.lg },
+  wideList: { gap: spacing.md },
 });

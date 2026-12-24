@@ -138,7 +138,7 @@ const styles = StyleSheet.create({
   // 07T: a class card is padded 12 all round.
   // 344q: a card in the tablet grid is closed, like the plan card.
   card: { ...surfaces.outlined, flex: 1, padding: spacing.md },
-  content: { gap: spacing.md, paddingBottom: spacing.xxl },
+  content: { gap: spacing.lg, paddingBottom: spacing.xxl },
   group: { ...surfaces.card, overflow: "hidden" },
   row: {
     alignItems: "center",
@@ -170,7 +170,7 @@ const styles = StyleSheet.create({
     paddingTop: spacing.lgXl,
   },
   wideFigure: { height: 170 / illustrationAspect.cobra, right: -10, top: -4, width: 170 },
-  wideGroup: { gap: spacing.smLg },
+  wideGroup: { gap: spacing.md },
   // 07T: the month's strip stands as a crema card above the class cards (audit CD-21).
   wideHeader: {
     ...surfaces.card,

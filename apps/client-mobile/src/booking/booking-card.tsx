@@ -216,7 +216,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: spacing.smLg,
     minHeight: 48,
-    paddingVertical: spacing.smLg,
+    paddingVertical: spacing.md,
   },
   // Kit `linked`: the link under the texts, 58 pt in (the 48 pt drawing + 10).
   rowLink: {

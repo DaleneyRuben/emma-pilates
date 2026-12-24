@@ -220,6 +220,7 @@ export function SubscriptionScreen() {
       <FootScrollView contentContainerStyle={styles.content} refreshControl={refreshControl}>
         {/* 12T: the plan and renewing beside its details and what she can do with it. */}
         <TabletColumns
+          stackGap={spacing.md}
           left={
             <>
               {guestPass === null ? (
@@ -375,5 +376,5 @@ const styles = StyleSheet.create({
   purchase: { gap: spacing.md },
   renew: { gap: spacing.smLg },
   renewNote: { textAlign: "center" },
-  screen: { gap: spacing.lg },
+  screen: { gap: spacing.xs },
 });

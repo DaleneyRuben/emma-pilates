@@ -217,6 +217,6 @@ export function NotificationsScreen({
 }
 
 const styles = StyleSheet.create({
-  content: { gap: spacing.md, paddingBottom: spacing.xxl },
+  content: { gap: spacing.smLg, paddingBottom: spacing.xxl },
   screen: { gap: spacing.md },
 });

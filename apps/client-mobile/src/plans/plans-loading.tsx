@@ -61,7 +61,7 @@ export function PlanDetailLoading() {
 
 const styles = StyleSheet.create({
   days: { flexDirection: "row", gap: spacing.smd },
-  include: { alignItems: "center", flexDirection: "row", gap: spacing.smLg, paddingVertical: 9 },
+  include: { alignItems: "center", flexDirection: "row", gap: spacing.smLg, paddingVertical: 6 },
   includes: { paddingVertical: spacing.smd },
   lines: { flex: 1, gap: 7 },
   planRow: {

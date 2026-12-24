@@ -213,11 +213,11 @@ export function BookEvaluationScreen({
             // C14b: C10's two steps, the studio QR then the receipt (follow-up 262).
             <>
               <View>
-                <SectionTitle>1 · Paga con el QR del estudio</SectionTitle>
+                <SectionTitle gap={spacing.sm}>1 · Paga con el QR del estudio</SectionTitle>
                 <TransferQrCard fetcher={fetcher} />
               </View>
               <View>
-                <SectionTitle>2 · Sube tu comprobante</SectionTitle>
+                <SectionTitle gap={spacing.sm}>2 · Sube tu comprobante</SectionTitle>
                 <View style={styles.group}>
                   <ReceiptRow
                     onAttach={() => void attach()}

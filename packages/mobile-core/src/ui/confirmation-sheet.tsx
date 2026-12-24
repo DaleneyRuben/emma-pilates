@@ -104,8 +104,8 @@ export function ConfirmationSheet({
 }
 
 const styles = StyleSheet.create({
-  // 24 pt from the content to the action block (design principles §6).
-  actions: { gap: spacing.md, marginTop: spacing.md },
+  // 18 pt from the content to the action (C05c, C13x).
+  actions: { gap: spacing.md, marginTop: spacing.smd },
   centred: { textAlign: "center" },
   content: { gap: spacing.md },
   // I14: the two actions of a sheet stand 8 pt apart.
