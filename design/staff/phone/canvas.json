@@ -4006,6 +4006,34 @@
    "w": 390,
    "h": 1190,
    "title": "K06b · Inicio coordinadora · una lectura falló"
+  },
+  "E-C20e.dc.html": {
+   "x": 0,
+   "y": 56790,
+   "w": 390,
+   "h": 844,
+   "title": "C20e · Ficha · una pausa por salud en dos planes"
+  },
+  "E-C21c.dc.html": {
+   "x": 470,
+   "y": 56790,
+   "w": 390,
+   "h": 844,
+   "title": "C21c · Pausa por salud · en dos planes"
+  },
+  "E-C23f.dc.html": {
+   "x": 940,
+   "y": 56790,
+   "w": 390,
+   "h": 844,
+   "title": "C23f · ¿Terminar la pausa hoy? · en dos planes"
+  },
+  "E-D45a.dc.html": {
+   "x": 1410,
+   "y": 56790,
+   "w": 390,
+   "h": 900,
+   "title": "D45a · Pausas · una por salud en dos planes"
   }
  },
  "order": [
@@ -4579,7 +4607,11 @@
   "E-F06e.dc.html",
   "E-M10c1.dc.html",
   "E-D01g.dc.html",
-  "E-K06b.dc.html"
+  "E-K06b.dc.html",
+  "E-C20e.dc.html",
+  "E-C21c.dc.html",
+  "E-C23f.dc.html",
+  "E-D45a.dc.html"
  ],
  "notes": {
   "t0": {

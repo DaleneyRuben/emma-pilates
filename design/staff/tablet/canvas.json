@@ -1682,6 +1682,34 @@
    "w": 834,
    "h": 1194,
    "title": "D32dT · Pagar sueldo · sin QR (dato de este tablero: Gabriela no subió su QR)"
+  },
+  "E-C20eT-ficha-pausa-en-dos-planes.dc.html": {
+   "x": 0,
+   "y": 50688,
+   "w": 834,
+   "h": 1194,
+   "title": "C20eT · Ficha · una pausa por salud en dos planes"
+  },
+  "E-C21cT-pausa-por-salud-en-dos-planes.dc.html": {
+   "x": 914,
+   "y": 50688,
+   "w": 834,
+   "h": 1194,
+   "title": "C21cT · Pausa por salud · en dos planes"
+  },
+  "E-C23fT-terminar-la-pausa-en-dos-planes.dc.html": {
+   "x": 1828,
+   "y": 50688,
+   "w": 834,
+   "h": 1194,
+   "title": "C23fT · ¿Terminar la pausa hoy? · en dos planes"
+  },
+  "E-D45aT-pausas-una-en-dos-planes.dc.html": {
+   "x": 2742,
+   "y": 50688,
+   "w": 834,
+   "h": 1194,
+   "title": "D45aT · Pausas · una por salud en dos planes"
   }
  },
  "order": [
@@ -1921,7 +1949,11 @@
   "E-M10c1T-lo-que-ganaste-bono-por-calcular.dc.html",
   "E-D01gT-inicio-lectura-fallida.dc.html",
   "E-K06bT-inicio-coordinadora-lectura-fallida.dc.html",
-  "E-D32dT-pagar-sueldo-sin-qr.dc.html"
+  "E-D32dT-pagar-sueldo-sin-qr.dc.html",
+  "E-C20eT-ficha-pausa-en-dos-planes.dc.html",
+  "E-C21cT-pausa-por-salud-en-dos-planes.dc.html",
+  "E-C23fT-terminar-la-pausa-en-dos-planes.dc.html",
+  "E-D45aT-pausas-una-en-dos-planes.dc.html"
  ],
  "notes": {
   "n-rediseno-nuevos": {
