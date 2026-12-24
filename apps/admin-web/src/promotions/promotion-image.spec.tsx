@@ -105,7 +105,7 @@ describe("AW18 image upload (follow-up 60, UPL-002)", () => {
     expect(seen.polls).toBe(2);
     await user.click(within(panel).getByRole("button", { name: "Publicar" }));
     expect(
-      within(panel).getByText("Faltan 4 datos para guardar"),
+      await within(panel).findByText("Faltan 4 datos para guardar"),
     ).toBeVisible();
 
     await fillCopy(user, panel);
