@@ -79,7 +79,8 @@ describe('a pause two plans share', () => {
 
   it('never says it is over while the other half stands', async () => {
     const later = await split('Termina la primera');
-    const onFriday = world.pauses(at('2026-09-25'));
+    const friday = at('2026-09-25');
+    const onFriday = world.pauses(friday);
     await onFriday.end(
       { id: later.first.id, version: later.first.version },
       world.administrator,
@@ -87,10 +88,12 @@ describe('a pause two plans share', () => {
     await expect(later.lastNotice()).resolves.toBe(
       'Tu plan estará en pausa del 28 sep al 12 oct.',
     );
-    await onFriday.end(
-      { id: later.rest.id, version: later.rest.version },
-      world.administrator,
-    );
+    await world
+      .pauses(new Date(friday.getTime() + 1_000))
+      .end(
+        { id: later.rest.id, version: later.rest.version },
+        world.administrator,
+      );
     await expect(later.lastNotice()).resolves.toBe(
       'Tu plan ya no tendrá pausa.',
     );

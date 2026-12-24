@@ -26,6 +26,7 @@ type Dates = {
   renewal: string;
   freeze: [string, string];
   changed: [string, string];
+  closure: [string, string];
 };
 
 const before: Dates = {
@@ -33,6 +34,7 @@ const before: Dates = {
   renewal: '2026-09-25',
   freeze: ['2026-10-20', '2026-10-29'],
   changed: ['2026-10-08', '2026-10-30'],
+  closure: ['2026-10-10', '2026-10-12'],
 };
 // The renewal starts in the middle of the pause, which is split.
 const inside: Dates = {
@@ -40,6 +42,12 @@ const inside: Dates = {
   renewal: '2026-10-03',
   freeze: ['2026-10-28', '2026-11-06'],
   changed: ['2026-10-06', '2026-10-20'],
+  closure: ['2026-10-10', '2026-10-12'],
+};
+// The studio closes on days of the half that stays with the first plan.
+const firstHalf: Dates = {
+  ...inside,
+  closure: ['2026-09-29', '2026-09-30'],
 };
 
 const civil = (date: Date): string => date.toISOString().slice(0, 10);
@@ -120,7 +128,7 @@ describe('paid days after a pause, a closure, a renewal and a void', () => {
         }).close(
           {
             branchId,
-            ...dates('2026-10-10', '2026-10-12'),
+            ...dates(...when.closure),
             reason: 'blockades',
             customReason: null,
             addsDays: true,
@@ -198,7 +206,10 @@ describe('paid days after a pause, a closure, a renewal and a void', () => {
     // Granted after the renewal it would be of a plan with no classes left.
     ...orders
       .filter((order) => order.indexOf('pause') < order.indexOf('renewal'))
-      .map((order) => ({ name: 'inside', when: inside, order })),
+      .flatMap((order) => [
+        { name: 'inside', when: inside, order },
+        { name: 'closed inside', when: firstHalf, order },
+      ]),
   ])('renewing $name the pause: $order', async ({ when, order }) => {
     const wrong: unknown[] = [];
     for (const after of afterwards) {
