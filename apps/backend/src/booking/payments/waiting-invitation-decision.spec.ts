@@ -175,4 +175,19 @@ describe('the invitations that wait for the host’s Plan', () => {
       }),
     ).toEqual(['ana']);
   });
+
+  it('counts by the day also when she bought and registered before the host paid', () => {
+    const plans = [
+      {
+        activatedAt: at('2027-01-15T16:00:00Z'),
+        startsOn: at('2027-01-15'),
+        endsOn: at('2027-02-14'),
+      },
+    ];
+    const buyer = {
+      ...friend('ana', '2027-01-15T15:30:00Z'),
+      boughtAt: [at('2027-01-15T15:00:00Z')],
+    };
+    expect(waiting({ plans, friends: [buyer] })).toEqual(['ana']);
+  });
 });

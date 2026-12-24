@@ -28,8 +28,11 @@ const holdsPlanAt = (plan: HostPlan, at: Date): boolean =>
   plan.activatedAt <= at && plan.endsOn >= boliviaDate(at);
 
 // By the day: it is the same if the host pays an hour after her friend.
-const inForceOn = ({ activatedAt, startsOn, endsOn }: HostPlan, day: Date) =>
-  boliviaDate(activatedAt) <= day && startsOn <= day && endsOn >= day;
+const holdsPlanOn = ({ activatedAt, endsOn }: HostPlan, day: Date): boolean =>
+  boliviaDate(activatedAt) <= day && endsOn >= day;
+
+const inForceOn = (plan: HostPlan, day: Date): boolean =>
+  holdsPlanOn(plan, day) && plan.startsOn <= day;
 
 /** The host's Plan paid and not started when her friend registered. */
 const waitsFor = (
@@ -52,12 +55,18 @@ const boughtWithPlan = (
   plans: readonly HostPlan[],
 ): Date | null => {
   const { registeredAt, boughtAt = [] } = friend;
-  const had = (at: Date) => plans.some((plan) => holdsPlanAt(plan, at));
-  const hadThen = had(registeredAt);
-  if (boughtAt.some((at) => at <= registeredAt && (hadThen || had(at)))) {
+  const hadThatDay = (at: Date) =>
+    plans.some((plan) => holdsPlanOn(plan, boliviaDate(at)));
+  if (
+    boughtAt.some(
+      (at) =>
+        at <= registeredAt && (hadThatDay(registeredAt) || hadThatDay(at)),
+    )
+  ) {
     return registeredAt;
   }
-  if (hadThen) return null;
+  // With a Plan by then, a Guest Pass was hers to get.
+  if (plans.some((plan) => holdsPlanAt(plan, registeredAt))) return null;
   const since = boughtAt.find(
     (at) =>
       at > registeredAt &&
