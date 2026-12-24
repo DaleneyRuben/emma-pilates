@@ -73,18 +73,17 @@ describe('a pause that went with a renewal, and what came after', () => {
     ]);
     const sale = await world.renew(client.clientId, '2026-10-03');
     const [first, rest] = await world.livePauses(client.clientId);
-    await world
-      .pauses(world.tick())
-      .end({ id: rest.id, version: rest.version }, world.administrator);
-    expect((await world.datesOf(client))[1]).toBe('2026-10-03 → 2026-11-01');
+    // The other half goes elsewhere, two days long.
+    await world.changePause(rest, '2026-10-25', '2026-10-26');
+    expect((await world.datesOf(client))[1]).toBe('2026-10-03 → 2026-11-03');
 
     await world.changePause(first, '2026-09-28', '2026-10-17');
     expect(await world.datesOf(client)).toEqual([
       '2026-09-01 → 2026-10-17',
-      '2026-10-18 → 2026-11-16',
+      '2026-10-18 → 2026-11-18',
     ]);
     await world.voidSale(sale);
-    expect((await world.datesOf(client))[0]).toBe('2026-09-01 → 2026-12-19');
+    expect((await world.datesOf(client))[0]).toBe('2026-09-01 → 2026-12-21');
   });
 
   it('gives back a Freeze the pause withdrew on the renewal', async () => {
