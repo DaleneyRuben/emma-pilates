@@ -119,7 +119,9 @@ describe("own referral code (BKM-017)", () => {
     await act(async () => {
       jest.advanceTimersByTime(400);
     });
-    expect(await screen.findByText("Ya está en uso")).toBeOnTheScreen();
+    // 1-91 (C16d, follow-up 335): the error and the field in red.
+    expect(await screen.findByText("Ya está en uso")).toHaveStyle({ color: "#A04640" });
+    expect(field).toHaveStyle({ borderColor: "#A04640" });
     expect(screen.getByRole("button", { name: "Guardar código" })).toBeDisabled();
 
     await fireEvent.changeText(field, "lu pilates");
