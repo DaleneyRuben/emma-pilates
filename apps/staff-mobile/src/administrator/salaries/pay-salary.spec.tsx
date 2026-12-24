@@ -133,7 +133,7 @@ describe("Pagar un sueldo", () => {
     expect(screen.getByText("QR de cobro")).toBeOnTheScreen();
   });
 
-  it("marks a QR with a problem on the hero and hides a missing one (E-D32c, E-D32d)", async () => {
+  it("marks a QR with a problem or a missing one on the hero (E-D32c, E-D32d)", async () => {
     const flagged = { ...sofia, payoutQr: "flagged" };
     const screen = await openSofia(
       homeRoutes({ [staffPayPath]: () => jsonResponse(staffPay([flagged])) }),
@@ -147,7 +147,8 @@ describe("Pagar un sueldo", () => {
     const again = await openSofia(
       homeRoutes({ [staffPayPath]: () => jsonResponse(staffPay([none])) }),
     );
-    expect(again.queryByRole("button", { name: /^QR de cobro: / })).toBeNull();
+    expect(again.getByRole("button", { name: "QR de cobro: Sin QR" })).toBeOnTheScreen();
+    expect(again.getByTestId("pay-salary-qr-tile")).toHaveStyle({ borderStyle: "dashed" });
     expect(again.getByLabelText("QR de cobro, Sin subir")).toBeOnTheScreen();
   });
 

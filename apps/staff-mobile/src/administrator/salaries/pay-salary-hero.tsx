@@ -16,13 +16,13 @@ import { salaryReason } from "./salary-format";
 
 /**
  * E-D32's QR thumbnail (decision 5.2): «Ver QR», an icon with no box on the rose
- * card (344n) and a soft tile in the tablet panel, opens her QR (E-D36); a dashed tile says «Con problema» (E-D32c); none without a QR (E-D32d).
+ * card (344n) and a soft tile in the tablet panel, opens her QR (E-D36); a dashed tile says «Con problema» (E-D32c) or «Sin QR» (E-D32d).
  */
 function QrThumbnail({ onOpen, qr }: { onOpen: () => void; qr: StaffPayRowDto["payoutQr"] }) {
   const tone = useHeroTone();
-  if (qr === "none") return null;
   const flagged = qr === "flagged";
-  const label = flagged ? "Con problema" : "Ver QR";
+  const dashed = flagged || qr === "none";
+  const label = flagged ? "Con problema" : dashed ? "Sin QR" : "Ver QR";
   const onRose = tone === "onRose";
   return (
     <Pressable
@@ -36,21 +36,24 @@ function QrThumbnail({ onOpen, qr }: { onOpen: () => void; qr: StaffPayRowDto["p
       <View
         style={[
           styles.tile,
-          flagged ? styles.flagged : onRose ? undefined : styles.soft,
-          flagged && !onRose && styles.flaggedInk,
+          dashed ? styles.dashed : onRose ? undefined : styles.soft,
+          dashed && !onRose && styles.dashedInk,
         ]}
         testID="pay-salary-qr-tile"
       >
         <Glyph
           color={onRose ? colors.onEmphasis : colors.primary}
           name={flagged ? "alert" : "qr"}
-          size={flagged ? 26 : 40}
+          size={dashed ? 26 : 40}
           strokeWidth={1.7}
         />
       </View>
-      <Text tone={tone} variant="pastilla">
-        {label}
-      </Text>
+      {/* E-D32d: the empty tile stands alone. */}
+      {qr === "none" ? null : (
+        <Text tone={tone} variant="pastilla">
+          {label}
+        </Text>
+      )}
     </Pressable>
   );
 }
@@ -103,12 +106,12 @@ export function PaySalaryChanges({ children }: { children: ReactNode }) {
 }
 
 const styles = StyleSheet.create({
-  flagged: {
+  dashed: {
     borderColor: colors.onEmphasis,
     borderStyle: "dashed",
     borderWidth: 1.5,
   },
-  flaggedInk: { borderColor: colors.borderStrong },
+  dashedInk: { borderColor: colors.borderStrong },
   hero: { alignItems: "center", flexDirection: "row", gap: spacing.md },
   pressed: { opacity: 0.7 },
   soft: { backgroundColor: colors.background, borderColor: colors.borderSoft, borderWidth: 1 },
