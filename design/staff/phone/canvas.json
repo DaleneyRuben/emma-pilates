@@ -665,7 +665,7 @@
    "x": 2350,
    "y": 10412,
    "w": 390,
-   "h": 844,
+   "h": 1062,
    "title": "D06 · Revisar pago · confirmado (solo lectura)"
   },
   "E-D07.dc.html": {
@@ -2167,17 +2167,17 @@
    "title": "D05a · Revisar pago · rechazar, sin motivo todavía"
   },
   "E-D06a.dc.html": {
-   "x": 6580,
-   "y": 29144,
+   "x": 1410,
+   "y": 55400,
    "w": 390,
-   "h": 844,
+   "h": 1062,
    "title": "D06a · Revisar pago · rechazado (solo lectura)"
   },
   "E-D06b.dc.html": {
-   "x": 7050,
-   "y": 29144,
+   "x": 1880,
+   "y": 55400,
    "w": 390,
-   "h": 844,
+   "h": 1135,
    "title": "D06b · Revisar pago · anulado (solo lectura)"
   },
   "E-D10a.dc.html": {
@@ -3929,6 +3929,83 @@
    "w": 390,
    "h": 984,
    "title": "EP · evaluaciones pagadas del mes · teléfono"
+  },
+  "E-C08b.dc.html": {
+   "x": 0,
+   "y": 54100,
+   "w": 390,
+   "h": 844,
+   "title": "C08b · Ficha · con plan y un pago por QR en revisión (asistente)"
+  },
+  "E-C14d.dc.html": {
+   "x": 470,
+   "y": 54100,
+   "w": 390,
+   "h": 980,
+   "title": "C14d · Ficha · coordinadora: con plan y un pago por QR en revisión"
+  },
+  "E-R05a.dc.html": {
+   "x": 940,
+   "y": 54100,
+   "w": 390,
+   "h": 844,
+   "title": "R05a · Detalle de clase · sin clases disponibles, con un pago en revisión"
+  },
+  "E-R06b.dc.html": {
+   "x": 1410,
+   "y": 54100,
+   "w": 390,
+   "h": 844,
+   "title": "R06b · Detalle de clase · otro rechazo (pago sin regularizar)"
+  },
+  "E-H09a.dc.html": {
+   "x": 1880,
+   "y": 54100,
+   "w": 390,
+   "h": 844,
+   "title": "H09a · Fallas de equipos · la falla ya estaba resuelta"
+  },
+  "E-H11a.dc.html": {
+   "x": 2350,
+   "y": 54100,
+   "w": 390,
+   "h": 844,
+   "title": "H11a · Fallas de equipos · sin fallas resueltas (Norte)"
+  },
+  "E-H12e.dc.html": {
+   "x": 2820,
+   "y": 54100,
+   "w": 390,
+   "h": 844,
+   "title": "H12e · Clase · no pudimos quitar la llegada"
+  },
+  "E-F06e.dc.html": {
+   "x": 3290,
+   "y": 54100,
+   "w": 390,
+   "h": 844,
+   "title": "F06e · Notificaciones · no pudimos marcarlas como leídas"
+  },
+  "E-M10c1.dc.html": {
+   "x": 0,
+   "y": 55400,
+   "w": 390,
+   "h": 844,
+   "title": "M10c1 · Lo que ganaste por mes · coordinadora: un mes anterior con el bono por calcular (Paula Rivas)"
+  },
+  "E-D01g.dc.html": {
+   "x": 470,
+   "y": 55400,
+   "w": 390,
+   "h": 1160,
+   "title": "D01g · Inicio de la administradora · una lectura falló"
+  },
+  "E-K06b.dc.html": {
+   "x": 940,
+   "y": 55400,
+   "w": 390,
+   "h": 1190,
+   "title": "K06b · Inicio coordinadora · una lectura falló"
   }
  },
  "order": [
@@ -4491,7 +4568,18 @@
   "EP-semana-fila.dc.html",
   "EP-mes-fila.dc.html",
   "EP-semana.dc.html",
-  "EP-mes.dc.html"
+  "EP-mes.dc.html",
+  "E-C08b.dc.html",
+  "E-C14d.dc.html",
+  "E-R05a.dc.html",
+  "E-R06b.dc.html",
+  "E-H09a.dc.html",
+  "E-H11a.dc.html",
+  "E-H12e.dc.html",
+  "E-F06e.dc.html",
+  "E-M10c1.dc.html",
+  "E-D01g.dc.html",
+  "E-K06b.dc.html"
  ],
  "notes": {
   "t0": {
