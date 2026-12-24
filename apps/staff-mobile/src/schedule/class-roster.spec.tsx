@@ -203,6 +203,11 @@ describe("Clase (E-H12/H13)", () => {
           jsonResponse(sessionRoster([mariana, paola, sofia], { waitlist: [fabiola] })),
       });
 
+      // Audit 2-130 (E-H13): the count beside the day, no big figure or bar; how many wait.
+      const hero = within(screen.getByTestId("class-roster-hero"));
+      expect(hero.getByText(/^\d+\/\d+ reservas$/)).toBeOnTheScreen();
+      expect(hero.queryByTestId("capacity-track")).toBeNull();
+      expect(screen.getByText("Lista de espera · 1")).toBeOnTheScreen();
       expect(screen.queryByRole("button", { name: /: Llegó$/ })).toBeNull();
       const sofiaRow = within(screen.getByTestId("class-roster-booking-booking-sofia"));
       expect(sofiaRow.getByText("Llegó")).toBeOnTheScreen();

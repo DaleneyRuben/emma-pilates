@@ -31,6 +31,7 @@ import { StyleSheet, View } from "react-native";
 import { bodyScroll, RowCard } from "../ui/card-pieces";
 import { useIsTablet } from "../ui/use-is-tablet";
 import { ClassRosterPanel } from "./class-roster-screen";
+import { ReviewColumn } from "../administrator/review-pieces";
 import { EvaluationsDayList } from "./evaluations-day-list";
 import { useOwnRoleLabel } from "../profile/staff-labels";
 import { useStaffFetcher } from "../staff-fetcher";
@@ -176,15 +177,18 @@ export function ScheduleScreen() {
     return (
       <Screen style={styles.screen}>
         {header}
-        <FootScrollView
-          contentContainerStyle={bodyScroll.content}
-          refreshControl={refreshControl}
-          style={bodyScroll.scroll}
-        >
-          {selector}
-          {week}
-          <EvaluationsDayList branchId={branch.id} date={selectedDate} />
-        </FootScrollView>
+        {/* E-H14T: the day's evaluations in the 560 column. */}
+        <ReviewColumn>
+          <FootScrollView
+            contentContainerStyle={bodyScroll.content}
+            refreshControl={refreshControl}
+            style={bodyScroll.scroll}
+          >
+            {selector}
+            {week}
+            <EvaluationsDayList branchId={branch.id} date={selectedDate} />
+          </FootScrollView>
+        </ReviewColumn>
       </Screen>
     );
   }

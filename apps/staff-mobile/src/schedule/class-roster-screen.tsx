@@ -12,6 +12,7 @@ import {
   Screen,
   spacing,
   UndoToast,
+  useIsTablet,
   useStudioRules,
   useTransientNotice,
 } from "@pilates/mobile-core";
@@ -19,6 +20,7 @@ import { useNavigation } from "@react-navigation/native";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 
+import { ReviewColumn } from "../administrator/review-pieces";
 import type { ClassRosterParams } from "../navigation/staff-route-params";
 import { AssistantApiError } from "../assistant/assistant-api";
 import { useStaffFetcher } from "../staff-fetcher";
@@ -27,7 +29,7 @@ import { BackBar } from "../ui/back-bar";
 import { bodyScroll } from "../ui/card-pieces";
 import { minutesLabel, startTime } from "../ui/session-time";
 import { AddClientSheets } from "./add-client-sheet";
-import { BookedRows, ClassRosterHero, WaitlistRows } from "./class-roster-rows";
+import { BookedRows, ClassRosterHero, ClassSummaryHero, WaitlistRows } from "./class-roster-rows";
 import { useClassRoster } from "./use-class-roster";
 
 type ClientFile = { clientId: string };
@@ -88,6 +90,7 @@ function ClassRoster({ panel = false, sessionId }: { panel?: boolean; sessionId:
   const closed = bookingClosedUntil(useStudioRules(fetcher)) !== null;
   // Cross-role decision: only the front desk marks «Llegó».
   const assistant = useStaffRole() === "assistant";
+  const tablet = useIsTablet();
   const roster = useClassRoster(sessionId);
   const [adding, setAdding] = useState(false);
   const [booked, setBooked] = useState<string | undefined>(undefined);
@@ -98,7 +101,8 @@ function ClassRoster({ panel = false, sessionId }: { panel?: boolean; sessionId:
     <BackBar
       onBack={() => navigation.goBack()}
       title={
-        session === undefined
+        // A tablet names the class on its card (E-H12aT, E-H13T).
+        session === undefined || tablet
           ? "Clase"
           : `${session.classType.name} · ${startTime(session.startsAt, session.endsAt)}`
       }
@@ -160,45 +164,55 @@ function ClassRoster({ panel = false, sessionId }: { panel?: boolean; sessionId:
   return (
     <>
       {header}
-      <FootScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
-        <Hero day={day} drawn={assistant} panel={panel} session={session} time={time} />
-        {roster.failure === null ? null : (
-          <View accessibilityLabel={roster.failure} accessibilityRole="alert">
-            <NoticeRow bordered danger message={roster.failure} />
-          </View>
-        )}
-        <BookedRows
-          bookings={list.bookings}
-          fetcher={fetcher}
-          // The server takes an arrival on the day of the class only (E-H12, «Hoy»).
-          marking={assistant && day.inSentence === "hoy"}
-          onArrival={(booking) => {
-            const arrivedAt = booking.arrivedAt ?? null;
-            if (arrivedAt === null) void roster.markArrived(booking.bookingId, booking.clientName);
-            else void roster.undoArrival(booking.bookingId, arrivedAt);
-          }}
-          onOpen={assistant ? (booking) => openFile(booking.clientId) : undefined}
-        />
-        <WaitlistRows entries={list.waitlist} fetcher={fetcher} />
-        {/* E-H12: the Assistant's one outline action; E-H13: a solid add, an outline cancel. */}
-        <View style={bodyScroll.end}>
-          {assistant ? (
-            closed ? null : (
-              <OutlinedButton label={addLabel} onPress={() => setAdding(true)} />
-            )
-          ) : (
-            <>
-              {closed ? null : <PrimaryButton label={addLabel} onPress={() => setAdding(true)} />}
-              <OutlinedButton
-                label="Cancelar esta clase"
-                onPress={() => navigation.navigate("CancelSession", { sessionId })}
-                testID="class-roster-cancel"
-                tone="error"
-              />
-            </>
+      <ReviewColumn>
+        <FootScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
+          <Hero
+            day={day}
+            drawn={assistant}
+            panel={panel}
+            session={session}
+            tablet={tablet}
+            time={time}
+          />
+          {roster.failure === null ? null : (
+            <View accessibilityLabel={roster.failure} accessibilityRole="alert">
+              <NoticeRow bordered danger message={roster.failure} />
+            </View>
           )}
-        </View>
-      </FootScrollView>
+          <BookedRows
+            bookings={list.bookings}
+            fetcher={fetcher}
+            // The server takes an arrival on the day of the class only (E-H12, «Hoy»).
+            marking={assistant && day.inSentence === "hoy"}
+            onArrival={(booking) => {
+              const arrivedAt = booking.arrivedAt ?? null;
+              if (arrivedAt === null)
+                void roster.markArrived(booking.bookingId, booking.clientName);
+              else void roster.undoArrival(booking.bookingId, arrivedAt);
+            }}
+            onOpen={assistant ? (booking) => openFile(booking.clientId) : undefined}
+          />
+          <WaitlistRows counted={!assistant} entries={list.waitlist} fetcher={fetcher} />
+          {/* E-H12: the Assistant's one outline action; E-H13: a solid add, an outline cancel. */}
+          <View style={bodyScroll.end}>
+            {assistant ? (
+              closed ? null : (
+                <OutlinedButton label={addLabel} onPress={() => setAdding(true)} />
+              )
+            ) : (
+              <>
+                {closed ? null : <PrimaryButton label={addLabel} onPress={() => setAdding(true)} />}
+                <OutlinedButton
+                  label="Cancelar esta clase"
+                  onPress={() => navigation.navigate("CancelSession", { sessionId })}
+                  testID="class-roster-cancel"
+                  tone="error"
+                />
+              </>
+            )}
+          </View>
+        </FootScrollView>
+      </ReviewColumn>
       <AddClientSheets
         klass={{
           classTypeName: session.classType.name,
@@ -234,6 +248,7 @@ function Hero({
   drawn,
   panel,
   session,
+  tablet,
   time,
 }: {
   day: Day;
@@ -241,19 +256,40 @@ function Hero({
   drawn: boolean;
   panel: boolean;
   session: SessionDetailDto;
+  tablet: boolean;
   time: string;
 }) {
+  const booked = Math.max(0, session.capacity - Math.max(0, session.availableSeats));
+  const minutes = minutesLabel(session.startsAt, session.endsAt);
+  if (!drawn && !panel) {
+    // E-H13, E-H13T: the Administrator's compact card, the count beside the day.
+    const ends = startTime(session.endsAt, session.endsAt);
+    return (
+      <ClassSummaryHero
+        count={`${booked}/${session.capacity} reservas`}
+        detail={`${session.trainerName} · ${tablet ? session.branch.name : minutes}`}
+        eyebrow={`${day.eyebrow} · ${tablet ? `${time} – ${ends}` : session.branch.name}`}
+        title={tablet ? session.classType.name : undefined}
+      />
+    );
+  }
   return (
     <ClassRosterHero
-      booked={Math.max(0, session.capacity - Math.max(0, session.availableSeats))}
+      booked={booked}
       capacity={session.capacity}
-      detail={`${session.trainerName} · ${minutesLabel(session.startsAt, session.endsAt)}`}
-      // Phone (E-H12): «Hoy · Achumani», the class in the header. Tablet
-      // (H12T): «Hoy · 18:00» and the class on the card.
-      eyebrow={panel ? `${day.eyebrow} · ${time}` : `${day.eyebrow} · ${session.branch.name}`}
+      detail={`${session.trainerName} · ${minutes}`}
+      // Phone (E-H12): «Hoy · Achumani», the class in the header. Beside Horario
+      // (H12T): «Hoy · 18:00» and the class on the card; alone on a tablet, all three (H12aT).
+      eyebrow={
+        panel
+          ? `${day.eyebrow} · ${time}`
+          : tablet
+            ? `${day.eyebrow} · ${time} · ${session.branch.name}`
+            : `${day.eyebrow} · ${session.branch.name}`
+      }
       figureOf={drawn ? session.classType.name : undefined}
       full={session.availableSeats <= 0}
-      title={panel ? session.classType.name : undefined}
+      title={panel || tablet ? session.classType.name : undefined}
       waitlistCount={session.waitlistCount}
     />
   );

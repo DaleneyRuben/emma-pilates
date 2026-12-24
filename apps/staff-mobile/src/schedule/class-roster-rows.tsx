@@ -85,6 +85,37 @@ export function ClassRosterHero({
   );
 }
 
+/** E-H13, E-H13T: the day and the count on one line, then the class (a tablet) and who gives it. */
+export function ClassSummaryHero({
+  count,
+  detail,
+  eyebrow,
+  title,
+}: {
+  count: string;
+  detail: string;
+  eyebrow: string;
+  title?: string;
+}) {
+  return (
+    <EmphasisCard
+      lead={
+        <View style={styles.summary}>
+          <Text style={styles.summaryDay} tone="onRose" variant="etiqueta">
+            {eyebrow}
+          </Text>
+          <Text tone="onRose" variant="etiqueta">
+            {count}
+          </Text>
+        </View>
+      }
+      note={detail}
+      testID="class-roster-hero"
+      title={title}
+    />
+  );
+}
+
 /**
  * «Reservadas» (E-H12/H13): each Client with her class number. The Assistant
  * marks «Llegó» (the one button allowed in a row, §4) and opens her file from
@@ -156,15 +187,18 @@ export function BookedRows({
 
 /** «Lista de espera» (E-H12d/H13): her place; nothing while empty (tester OBS6). */
 export function WaitlistRows({
+  counted = false,
   entries,
   fetcher,
 }: {
+  /** The Administrator's label says how many wait (E-H13). */
+  counted?: boolean;
   entries: readonly AdministratorRosterWaitlistEntryDto[];
   fetcher: typeof globalThis.fetch;
 }) {
   if (entries.length === 0) return null;
   return (
-    <RowCard label="Lista de espera">
+    <RowCard label={counted ? `Lista de espera · ${entries.length}` : "Lista de espera"}>
       {[...entries]
         .sort((a, b) => a.position - b.position)
         .map((entry) => (
@@ -255,6 +289,13 @@ function ArrivalToggle({
 }
 
 const styles = StyleSheet.create({
+  summary: {
+    alignItems: "center",
+    flexDirection: "row",
+    gap: spacing.sm,
+    justifyContent: "space-between",
+  },
+  summaryDay: { flex: 1, minWidth: 0 },
   bar: { backgroundColor: colors.onEmphasis, height: "100%" },
   body: { flex: 1, gap: spacing.xxs },
   count: { alignItems: "baseline", flexDirection: "row", flexWrap: "wrap", gap: spacing.smLg },
