@@ -133,7 +133,7 @@ describe('the paid days of two plans in a row with a pause around them', () => {
     const booking = await world.book(await one.next(), '2026-12-08');
     const outside = await world.book(await one.next(), '2026-12-12');
     await world.prisma.subscription.update({
-      where: { id: booking.subscriptionId! },
+      where: { id: booking.subscriptionId },
       data: { remainingClassAllowance: 6 },
     });
     await world.voidSale(one.sale);
