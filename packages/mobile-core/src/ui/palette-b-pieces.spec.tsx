@@ -25,7 +25,7 @@ describe("Chip", () => {
 
     expect(screen.getByRole("button", { name: "Hoy" })).toHaveStyle({
       backgroundColor: "#93615D",
-      minHeight: 38,
+      minHeight: 44,
     });
     expect(screen.getByRole("button", { name: "Hoy" })).toBeSelected();
     expect(screen.getByText("Hoy")).toHaveStyle({ ...textVariants.pastilla, color: "#FFFDFA" });
@@ -39,9 +39,9 @@ describe("Chip", () => {
     expect(chip).toHaveStyle({
       backgroundColor: "#FFFDFA",
       borderColor: "#C8A09D",
-      borderWidth: 1.5,
+      borderWidth: 1,
     });
-    expect(chip).toHaveProp("hitSlop", { bottom: 3, left: 0, right: 0, top: 3 });
+    expect(chip).toHaveStyle({ minHeight: 44 });
     // Follow-up 285, rule 4: the same weight selected or not.
     expect(screen.getByText("Mañana")).toHaveStyle({ ...textVariants.pastilla, color: "#4A4A4A" });
     await fireEvent.press(chip);
@@ -157,7 +157,7 @@ describe("FormField (FormB)", () => {
       backgroundColor: "#FFFDFA",
       borderColor: "#4A4A4A",
       borderRadius: 14,
-      borderWidth: 1.5,
+      borderWidth: 1,
       minHeight: 52,
     });
   });

@@ -153,7 +153,7 @@ describe("Client Plans", () => {
     // Redesign C08: the price is the row's Lora figure, on the name's line.
     expect(screen.getByText("Bs 476")).toHaveStyle({
       fontFamily: "CrimsonPro_600SemiBold",
-      fontSize: 20,
+      fontSize: 22,
     });
     // Walkthrough n.º 13: the launch banner, never «fundadora».
     expect(screen.getByText("Oferta por tiempo limitado · 15 % en tu plan")).toBeOnTheScreen();

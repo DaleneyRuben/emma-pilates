@@ -174,6 +174,7 @@ const styles = StyleSheet.create({
   // 07T: the month's strip stands as a crema card above the class cards (audit CD-21).
   wideHeader: {
     ...surfaces.card,
+    borderBottomWidth: 0,
     alignItems: "center",
     backgroundColor: brand.crema,
     flexDirection: "row",

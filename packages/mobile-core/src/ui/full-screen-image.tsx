@@ -19,7 +19,7 @@ import { ZoomableView } from "./zoomable-view";
  * (S12). «light» is a white page (E-D30): the `titulo-pagina` title and the
  * kit's «Cerrar» outline pill (`boton-chico`, 16 pt ×) on one row, the image
  * filling the page and the `cuerpo` note under it. `framed` (C10a, C10v,
- * E-M09b) lays the light view on the rosa 50 ground with the image in a white
+ * E-M09b) lays the light view on Marfil with the image in a white
  * card. `banner` sits under the top row for an action's outcome (MOB-063).
  */
 export function FullScreenImage({
@@ -190,12 +190,13 @@ const styles = StyleSheet.create({
   footer: { paddingBottom: spacing.xl, paddingHorizontal: spacing.lg },
   // The image in its white card, the card at the 480 pt phone column.
   framedImage: { borderRadius: spacing.mdLg, width: "100%" },
-  framedViewer: { backgroundColor: colors.secondaryTint },
+  framedViewer: { backgroundColor: colors.background },
   imageCard: {
     ...surfaces.card,
     alignItems: "center",
     maxWidth: 480,
-    padding: spacing.lg,
+    paddingHorizontal: 0,
+    paddingVertical: spacing.lg,
     width: "100%",
   },
   lightClose: { alignSelf: "center", flexShrink: 0 },

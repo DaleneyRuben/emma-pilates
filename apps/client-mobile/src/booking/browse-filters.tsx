@@ -181,7 +181,11 @@ export function BranchSheet({
             <Text variant="titulo-fila">{branch.name}</Text>
             <Text variant="secundario">{branch.address}</Text>
           </View>
-          <PickerCheck selected={branch.id === selectedId} testID={`picker-check-${branch.id}`} />
+          <PickerCheck
+            disc
+            selected={branch.id === selectedId}
+            testID={`picker-check-${branch.id}`}
+          />
         </Pressable>
       ))}
     </View>
@@ -259,7 +263,8 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: spacing.md,
     justifyContent: "space-between",
-    paddingVertical: spacing.mdLg,
+    minHeight: 48,
+    paddingVertical: spacing.sm,
   },
   branchRule: { borderTopColor: colors.hairline, borderTopWidth: 1 },
   branchSheet: {
@@ -288,8 +293,7 @@ const styles = StyleSheet.create({
   // Horizontal strips keep their natural height: spare tablet height would
   // stretch them and an open Branch list would squash them.
   strip: { flexGrow: 0, flexShrink: 0 },
-  // The chips' 38 pt plus their hit slop reach 44 pt; the row keeps the room.
-  tabRow: { alignItems: "center", flexGrow: 1, gap: spacing.sm, paddingVertical: spacing.xxs },
+  tabRow: { alignItems: "center", flexGrow: 1, gap: spacing.smd, paddingVertical: spacing.xxs },
   // C03: the chips run to the screen's edges, past the column's side margin.
   tabRowToEdge: { paddingHorizontal: spacing.lg },
   toEdge: { marginHorizontal: -spacing.lg },

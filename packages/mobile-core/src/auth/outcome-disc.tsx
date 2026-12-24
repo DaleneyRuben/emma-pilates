@@ -98,5 +98,5 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     width: 56,
   },
-  soft: { backgroundColor: colors.secondaryTint, borderColor: colors.borderSoft, borderWidth: 1 },
+  soft: { backgroundColor: colors.background, borderColor: colors.borderSoft, borderWidth: 1 },
 });

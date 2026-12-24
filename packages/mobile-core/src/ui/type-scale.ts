@@ -53,7 +53,8 @@ export const textVariants = {
   "titulo-lista": face(typeFaces.serif, 20, 1.2),
   /** The main card's hour (344e, 344j): Crimson Pro SemiBold 28. */
   "hora-tarjeta": face(typeFaces.serif, 28, 1.15),
-  /** A list's hour (344e, 344j): Crimson Pro SemiBold 22, read before the row's title. */
+  /** A list's hour (344e, 344j): Crimson Pro SemiBold 22, read before the row's title;
+   * a Plan's price too (C08). */
   "hora-lista": face(typeFaces.serif, 22, 1.2),
   "cifra-grande": face(typeFaces.display, 38, 1.1),
   /** The referral code (344p): Crimson Pro SemiBold, 34 / 30 / 28 by length. */

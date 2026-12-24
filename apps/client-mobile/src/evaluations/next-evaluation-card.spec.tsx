@@ -206,7 +206,7 @@ describe("NextEvaluationCard later appointment", () => {
     let disc = screen.getByText("GR").parent;
     while (disc && typeof disc.type !== "string") disc = disc.parent;
     expect(disc).toHaveStyle({
-      backgroundColor: "#EFE1DD",
+      backgroundColor: "#FAF7F2",
       borderColor: "#DABDB8",
       borderWidth: 1,
     });

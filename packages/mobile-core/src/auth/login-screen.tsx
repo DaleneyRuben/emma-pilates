@@ -189,6 +189,7 @@ export function LoginScreen({
                     message={limitLogin}
                     remainingSeconds={retryAfterSeconds}
                     surface="sheet"
+                    tone="ink"
                     waitLabel="Podrás intentarlo en"
                   />
                 ) : null}
@@ -288,7 +289,8 @@ const styles = StyleSheet.create({
   },
   // C01n, C01c2: the soft aviso on the white sheet, an ink check and ink words.
   notice: {
-    alignItems: "center",
+    // C01n: the check stands by the first line.
+    alignItems: "flex-start",
     backgroundColor: colors.surface,
     borderColor: colors.borderSoft,
     borderRadius: radii.cell,

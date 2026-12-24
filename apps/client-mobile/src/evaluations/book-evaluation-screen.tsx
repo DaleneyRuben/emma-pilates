@@ -222,7 +222,7 @@ export function BookEvaluationScreen({
         </TabletColumn>
       </FadeScrollView>
       {/* C14: the button alone on the white footer; off until the receipt is in (C14b). */}
-      <FooterPanel testID="evaluation-footer">
+      <FooterPanel look="ruled" testID="evaluation-footer">
         <TabletColumn gap={spacing.smd} width={520}>
           <PrimaryButton
             busy={submitting}

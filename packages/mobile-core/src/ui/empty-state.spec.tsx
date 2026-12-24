@@ -60,7 +60,7 @@ describe("EmptyState", () => {
     const flat = StyleSheet.flatten(title.parent?.props.style);
     expect(flat).toMatchObject({ backgroundColor: "transparent", gap: 12, paddingVertical: 28 });
     expect(flat).not.toHaveProperty("flex");
-    expect(screen.getByTestId("empty-state-disc")).toHaveStyle({ backgroundColor: "#EFE1DD" });
+    expect(screen.getByTestId("empty-state-disc")).toHaveStyle({ backgroundColor: "#FAF7F2" });
     expect(screen.getByTestId("empty-state-icon-person", hidden)).toHaveProp("stroke", "#4A4A4A");
   });
 });

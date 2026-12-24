@@ -71,5 +71,5 @@ export function AcquisitionChannelField({
 
 const styles = StyleSheet.create({
   field: { gap: spacing.sm },
-  options: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
+  options: { flexDirection: "row", flexWrap: "wrap", gap: spacing.smd },
 });

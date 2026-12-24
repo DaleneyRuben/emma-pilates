@@ -100,7 +100,7 @@ describe("Reservar on a tablet", () => {
     });
     // Board 03Tc: a rosa 50 disc ringed in rosa 200 and a Work Sans 16/600 title.
     expect(empty.getByTestId("empty-state-disc", hidden)).toHaveStyle({
-      backgroundColor: "#EFE1DD",
+      backgroundColor: "#FAF7F2",
       borderColor: "#DABDB8",
       borderWidth: 1,
       height: 64,

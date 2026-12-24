@@ -317,7 +317,7 @@ describe("Mis facturas", () => {
     ).toBeOnTheScreen();
     expect(
       within(detail).getByTestId("empty-state-disc", { includeHiddenElements: true }),
-    ).toHaveStyle({ backgroundColor: "#EFE1DD", borderColor: "#DABDB8" });
+    ).toHaveStyle({ backgroundColor: "#FAF7F2", borderColor: "#DABDB8" });
     expect(within(detail).getByText("Elige una factura")).toHaveStyle({
       fontFamily: "FiraSans_500Medium",
       fontSize: 16,

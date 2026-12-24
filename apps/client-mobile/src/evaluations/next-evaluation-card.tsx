@@ -245,7 +245,7 @@ const styles = StyleSheet.create({
     width: 30,
   },
   initialsOnCard: {
-    backgroundColor: colors.primaryTint,
+    backgroundColor: colors.background,
     borderColor: colors.borderSoft,
     borderWidth: 1,
   },

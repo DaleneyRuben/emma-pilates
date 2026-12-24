@@ -262,7 +262,7 @@ const styles = StyleSheet.create({
   // C17c4: the photo small and whole, 150 × 200 on rosa 100 with a 200 rule.
   photo: {
     alignSelf: "center",
-    backgroundColor: colors.hairline,
+    backgroundColor: colors.secondaryTint,
     borderColor: colors.borderSoft,
     borderRadius: 10,
     borderWidth: 1,

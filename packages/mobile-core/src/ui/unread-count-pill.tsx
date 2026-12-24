@@ -52,8 +52,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary,
     borderRadius: radii.pill,
     justifyContent: "center",
-    minHeight: 18,
-    minWidth: 18,
+    minHeight: 20,
+    minWidth: 20,
     paddingHorizontal: 5,
   },
   ring: {

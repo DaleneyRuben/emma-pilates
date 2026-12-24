@@ -55,6 +55,8 @@ export type StateScreenProps = {
   tightResult?: boolean;
   /** A short serif title in `titulo-bloque`; a sentence goes in `note`. */
   title: string;
+  /** «Algo salió mal» is red whole (C02z, C02z2). */
+  titleTone?: "destructivo" | "ink";
   /** Kept for callers: every glyph is plain since FIX-089. */
   plainIcon?: boolean;
   /** Kept for callers: an error is said in words, never in colour (FIX-089). */
@@ -85,6 +87,7 @@ export function StateScreen({
   textAction,
   tightResult = false,
   title,
+  titleTone = "ink",
 }: StateScreenProps) {
   const fills = layout === "centred" || layout === "middle";
   const hasButton = primaryAction !== undefined || outlinedAction !== undefined;
@@ -130,6 +133,7 @@ export function StateScreen({
       <Text
         accessibilityRole="header"
         style={styles.centredText}
+        tone={titleTone}
         variant={layout === "prompt" ? "titulo-fila" : "titulo-bloque"}
       >
         {title}
@@ -222,7 +226,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.xlLg + 2,
   },
   promptDisc: {
-    backgroundColor: colors.secondaryTint,
+    backgroundColor: colors.background,
     borderColor: colors.borderSoft,
     borderWidth: 1,
   },

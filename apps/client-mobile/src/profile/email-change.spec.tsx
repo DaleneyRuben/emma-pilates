@@ -115,7 +115,7 @@ describe("Client email change", () => {
     // C22b (Rosa Emma): the pending notice is the soft 50 inset with its
     // 1 pt 200 rule, inside the fields' white card.
     expect(screen.getByLabelText("Cambio de correo pendiente")).toHaveStyle({
-      backgroundColor: "#EFE1DD",
+      backgroundColor: "#FAF7F2",
       borderColor: "#DABDB8",
       borderWidth: 1,
     });

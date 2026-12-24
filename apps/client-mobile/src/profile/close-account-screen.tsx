@@ -190,7 +190,7 @@ export function CloseAccountScreen() {
       <FormScrollView
         contentContainerStyle={styles.content}
         // 24T: on a tablet the confirmation closes the right column instead.
-        footer={wide ? undefined : <FooterPanel>{actions}</FooterPanel>}
+        footer={wide ? undefined : <FooterPanel look="rounded">{actions}</FooterPanel>}
         keyboardVerticalOffset={spacing.xxl}
       >
         {/* C24: the lead, the consequences, then the data note, the consent

@@ -18,7 +18,7 @@ describe("WaitNotice (01, 20, S01, S18 limit frames)", () => {
     });
     expect(clock).toHaveProp("width", 18);
     expect(clock).toHaveProp("height", 18);
-    expect(clock).toHaveProp("stroke", colors.destructivo);
+    expect(clock).toHaveProp("stroke", colors.text);
     expect(clock).toHaveProp("strokeWidth", 1.4);
     expect(screen.queryByTestId("wait-notice-clock")).toBeNull();
     expect(
