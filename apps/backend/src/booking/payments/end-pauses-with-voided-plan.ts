@@ -16,28 +16,29 @@ import {
 } from './end-freeze-with-voided-plan';
 import { cancelForFreeze } from './freeze-cancellations';
 
+type VoidedPlan = {
+  clientId: string;
+  subscriptionId: string;
+  actor: AuditActor;
+  now: Date;
+};
+
 /**
  * Ends the health pauses and the Freeze of a plan whose sale is voided. Both
- * move the plans after it, so those plans' own pauses and classes are looked
- * at once, on the dates they end up with. The void sees to the voided plan's.
+ * move the plans after it, so those plans' own pauses are looked at once, on
+ * the dates they get. Answers whether there was any.
  */
 export const endPausesOfVoidedPlan = async (
   transaction: Prisma.TransactionClient,
-  recordNotification: NotificationRecorder,
-  input: {
-    clientId: string;
-    subscriptionId: string;
-    actor: AuditActor;
-    now: Date;
-  },
-): Promise<void> => {
-  const { clientId, subscriptionId, actor, now } = input;
+  input: VoidedPlan,
+): Promise<boolean> => {
+  const { clientId, subscriptionId, now } = input;
   await withdrawFreezeRequestOfVoidedPlan(transaction, input);
   const endedPause = await endHealthPausesOfVoidedPlan(transaction, input);
   const endedFreeze = await endFreezeOfVoidedPlan(transaction, input);
-  if (!endedPause && !endedFreeze) return;
+  if (!endedPause && !endedFreeze) return false;
 
-  const { facts, stored, sessionOf } = await loadHealthPauseFacts(transaction, {
+  const { facts, stored } = await loadHealthPauseFacts(transaction, {
     clientId,
     since: boliviaDate(now),
     now,
@@ -55,7 +56,25 @@ export const endPausesOfVoidedPlan = async (
     throw new HealthPauseError('health_pause_other_outside_plan');
   }
 
-  // A plan that came back may no longer reach a class booked in its last days.
+  return true;
+};
+
+/**
+ * A plan that came back may no longer reach a class booked in its last days.
+ * Asked once every plan has its final dates. The void sees to the classes of
+ * the voided one.
+ */
+export const cancelClassesLeftOutside = async (
+  transaction: Prisma.TransactionClient,
+  recordNotification: NotificationRecorder,
+  { clientId, subscriptionId, actor, now }: VoidedPlan,
+): Promise<void> => {
+  const { facts, sessionOf } = await loadHealthPauseFacts(transaction, {
+    clientId,
+    since: boliviaDate(now),
+    now,
+    current: null,
+  });
   const uncovered = planHealthPauseRemoval(facts).filter(
     (item) => item.subscriptionId !== subscriptionId,
   );

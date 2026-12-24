@@ -2,6 +2,7 @@ import type { Prisma } from '../../generated/prisma/client';
 import {
   FreezeState,
   PaymentMethod,
+  PaymentState,
   SubscriptionState,
 } from '../../generated/prisma/client';
 import type { AuditActor } from '../../system-identity/authentication/audit-actor';
@@ -61,28 +62,52 @@ export const readPaidDays = async (
   ),
 });
 
+// A voided sale gave the plan its days back, so its cut says nothing now.
+const readStandingCuts = async (
+  transaction: Transaction,
+  ids: string[],
+  voiding: string | undefined,
+): Promise<ReadonlySet<string>> => {
+  const cuts = await transaction.auditRecord.findMany({
+    where: { actionCode: 'subscription.ended_early', targetId: { in: ids } },
+    select: { targetId: true, correlationId: true },
+  });
+  const undone = await transaction.payment.findMany({
+    where: {
+      id: { in: cuts.map(({ correlationId }) => correlationId) },
+      state: PaymentState.VOIDED,
+    },
+    select: { id: true },
+  });
+  const gone = new Set(undone.map(({ id }) => id));
+  return new Set(
+    cuts.flatMap(({ targetId, correlationId }) =>
+      targetId === null ||
+      (gone.has(correlationId) && correlationId !== voiding)
+        ? []
+        : [targetId],
+    ),
+  );
+};
+
 /** The dates that leave each plan the days it had (`keepPaidDays`). */
 export const datesKeepingPaidDays = async (
   transaction: Transaction,
   before: PaidDays,
   after: PaidDays,
+  /** The sale being voided: the plans it cut have their days from it. */
+  voiding?: string,
 ): Promise<PaidPlan[]> => {
   const ids = after.plans.map(({ id }) => id);
-  const [cuts, sold] = await Promise.all([
-    transaction.auditRecord.findMany({
-      where: {
-        actionCode: 'subscription.ended_early',
-        targetId: { in: ids },
-      },
-      select: { targetId: true },
-    }),
+  const [cut, sold] = await Promise.all([
+    readStandingCuts(transaction, ids, voiding),
     transaction.subscription.findMany({
       where: { id: { in: ids } },
       select: { id: true, payment: { select: { startsOn: true } } },
     }),
   ]);
   return keepPaidDays(before, after, {
-    cut: new Set(cuts.flatMap(({ targetId }) => targetId ?? [])),
+    cut,
     soldFor: new Map(
       sold.flatMap(({ id, payment }) =>
         payment === null ? [] : [[id, payment.startsOn]],
@@ -141,17 +166,22 @@ export const passPausesOn = async (
   }
 };
 
-/** After a void or a closure moved her plans: each keeps the days it had. */
+/**
+ * After a void or a closure moved her plans: each keeps the days it had.
+ * Answers whether any changed.
+ */
 export const givePaidDaysBack = async (
   transaction: Transaction,
-  input: { clientId: string; actor: AuditActor; now: Date },
+  input: { clientId: string; actor: AuditActor; now: Date; voiding?: string },
   before: PaidDays,
-): Promise<void> => {
+): Promise<boolean> => {
   const kept = await datesKeepingPaidDays(
     transaction,
     before,
     await readPaidDays(transaction, input.clientId),
+    input.voiding,
   );
   await movePlans(transaction, kept, input.now);
   await passPausesOn(transaction, input, kept);
+  return kept.length > 0;
 };

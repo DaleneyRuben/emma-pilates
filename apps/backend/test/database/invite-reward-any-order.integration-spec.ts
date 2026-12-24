@@ -225,6 +225,18 @@ describe('the class of a host whose friend paid before activating', () => {
     ).resolves.toBe(0);
   });
 
+  it('gives it when the first purchase of her friend was voided', async () => {
+    const host = await world.newClient('Renata');
+    const friend = await invited(host.clientId);
+    await activate(friend, '2026-09-18');
+    const first = await buys(friend.clientId, '2026-09-19');
+    await voidSale(first.paymentId!, '2026-09-19');
+    const plan = await world.sell(host.clientId, '2026-09-20', '2026-10-20');
+    await buys(friend.clientId, '2026-09-21');
+    await work('2026-09-21');
+    await expect(prizes(host.clientId)).resolves.toEqual([plan.id]);
+  });
+
   it('gives nothing to a host who had paid for no plan by then', async () => {
     const host = await world.newClient('Renata');
     const friend = await invited(host.clientId);

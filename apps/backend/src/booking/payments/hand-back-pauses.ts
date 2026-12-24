@@ -234,11 +234,13 @@ const originOf = async (
 /**
  * Undoes `carryPausesToPlan` when the sale is voided: each pause still on the
  * voided plan returns to the plan it came from, as it is by now. A Freeze a
- * health pause withdrew goes too, so taking that pause off finds it there.
+ * health pause withdrew goes `after` the pauses of the voided plan end: until
+ * then its days are of that plan. Taking off one that went back finds it there.
  */
 export const handBackCarriedPauses = async (
   transaction: Transaction,
   plan: VoidedPlan,
+  when: 'before' | 'after',
 ): Promise<void> => {
   for (const carried of await readCarried(transaction, plan.paymentId)) {
     const origin = await originOf(transaction, carried);
@@ -250,6 +252,7 @@ export const handBackCarriedPauses = async (
       deletedAt: null,
     };
     if (origin.kind === 'pause') {
+      if (when === 'after') continue;
       const row = await transaction.healthPause.findFirst({
         where,
         select: rowSelect,
@@ -261,7 +264,7 @@ export const handBackCarriedPauses = async (
     const row = await transaction.freeze.findFirst({
       where: {
         ...where,
-        state: { in: [FreezeState.APPROVED, FreezeState.WITHDRAWN] },
+        state: when === 'before' ? FreezeState.APPROVED : FreezeState.WITHDRAWN,
       },
       select: { ...rowSelect, state: true },
     });

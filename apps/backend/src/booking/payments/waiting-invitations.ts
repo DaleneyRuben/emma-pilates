@@ -46,7 +46,6 @@ export const readWaitingInvitations = async (
               state: { in: [PaymentState.CONFIRMED, PaymentState.VOIDED] },
             },
             orderBy: [{ decidedAt: 'asc' }, { id: 'asc' }],
-            take: 1,
             select: { decidedAt: true },
           },
         },
@@ -76,7 +75,9 @@ export const readWaitingInvitations = async (
               friendClientId: clientId,
               registeredAt: client.account.activatedAt,
               accountId: client.account.id,
-              boughtAt: client.payments[0]?.decidedAt ?? null,
+              boughtAt: client.payments.flatMap(
+                ({ decidedAt }) => decidedAt ?? [],
+              ),
             },
           ],
     ),
