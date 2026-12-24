@@ -61,8 +61,8 @@ export function SaleResultFrame({
         ];
   return (
     <>
-      {/* E-P06T: the back link spans the screen at the gutter; the result is centred. */}
-      <BackBar back={root} onBack={onBack} />
+      {/* E-P06T, 15A: the back link keeps the edges of the centred result. */}
+      <BackBar back={root} onBack={onBack} tabletWidth={520} />
       <CenteredCard maxWidth={520} reachesFoot style={styles.column}>
         <FootColumnScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
           <StateScreen

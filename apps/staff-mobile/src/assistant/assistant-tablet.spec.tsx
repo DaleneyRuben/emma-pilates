@@ -2,7 +2,7 @@ import { cleanup, fireEvent, waitFor, within } from "@testing-library/react-nati
 import { clearMobileQueryCache } from "@pilates/mobile-core";
 import { Dimensions, Keyboard } from "react-native";
 
-import { insideCenteredColumn, jsonResponse } from "../test-support";
+import { jsonResponse } from "../test-support";
 import {
   assistantRoutes,
   expiredOverview,
@@ -204,7 +204,8 @@ describe("Assistant flows on a tablet", () => {
     await waitFor(() => {
       expect(screen.getByText("¡Pago registrado!")).toBeOnTheScreen();
     });
-    expect(insideCenteredColumn(screen.getByTestId("back-bar-block"))).toBe(false);
+    // 15A: the result's back link keeps the same edges.
+    expect(screen.getByTestId("back-bar-block-content")).toHaveStyle({ maxWidth: 520 });
     expect(screen.getByTestId("assistant-centered-card")).toHaveStyle({ maxWidth: 520 });
 
     await fireEvent.press(screen.getByRole("button", { name: "Volver a Clientas" }));
