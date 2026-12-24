@@ -5,6 +5,7 @@ import { Dimensions } from "react-native";
 
 import App from "../../App";
 import { createStaffRuntime, jsonResponse, routeFetcher } from "../test-support";
+import { actionsShown, typeOverActions } from "../ui/keyboard-test-support";
 
 jest.setTimeout(30_000);
 
@@ -103,6 +104,15 @@ describe("Comentarios in the Staff app", () => {
     meanwhile = {};
     await cleanup();
     clearMobileQueryCache();
+  });
+
+  it("shows «Guardar» over the keyboard while the note is written (5-09)", async () => {
+    const { screen } = await openComments();
+    await fireEvent.press(screen.getByText(comment.text));
+
+    const form = await screen.findByTestId("comment-form-scroll");
+    expect(await typeOverActions(form, "comment-footer")).toBe(actionsShown);
+    jest.restoreAllMocks();
   });
 
   it("lists the new comments with who sent them, from where, and the text", async () => {

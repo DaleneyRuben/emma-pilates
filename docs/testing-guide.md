@@ -15966,6 +15966,7 @@ A. **The server fails, every Role.** With the API answering 500, open Inicio, Ho
 B. **Payments and receipts.**
    - Two phones on the same payment, also with a newer receipt or after **El dinero no llegó**: the second one shows how the payment ended, without an error.
    - Rejecting a payment or a purchase: without a reason the button is solid and dimmed; with one it turns into a red outline.
+   - On an iPhone, with the keyboard open: rejecting a payment, days off or a pause, writing the note of a health pause and answering a comment all keep their button in view over the keyboard.
    - A client's file with a plan and a QR payment in review: «Pago por confirmar» under the plan and no **Registrar pago**, nor in a class she has no place for. **Reservar clase** stays. After the Administrator decides, **Registrar pago** returns. Check it as the Assistant and as the Coordinator.
    - Registrar pago by QR: the two receipt buttons stack on a phone and stand side by side on a tablet.
    - Venta con error names the Branch of the sale.

@@ -1,7 +1,13 @@
 import { InsideTabBar, Screen } from "@pilates/mobile-core";
-import { render } from "@testing-library/react-native";
+import { fireEvent, render } from "@testing-library/react-native";
 import { createRef } from "react";
-import { type ScrollView, StyleSheet, View, type ViewStyle } from "react-native";
+import {
+  KeyboardAvoidingView,
+  type ScrollView,
+  StyleSheet,
+  View,
+  type ViewStyle,
+} from "react-native";
 
 import { CenteredCard } from "../assistant/assistant-layout";
 import { ClippedFormScrollView, FootColumn, FootColumnScrollView } from "./foot-column";
@@ -140,5 +146,29 @@ describe("A clipped form", () => {
     expect(flat(screen.getByTestId("form-scroll"), "contentContainerStyle").paddingBottom).toBe(
       each.contentBottom,
     );
+  });
+
+  // Audit 5-09: measured from its parent's top, the keyboard seemed lower than
+  // it is by the band's height, and the end of the form stayed behind it.
+  it("measures the keyboard from where it stands in the window", async () => {
+    const offsets: unknown[] = [];
+    const draw = KeyboardAvoidingView.prototype.render;
+    jest.spyOn(KeyboardAvoidingView.prototype, "render").mockImplementation(function (
+      this: KeyboardAvoidingView,
+    ) {
+      offsets.push(this.props.keyboardVerticalOffset);
+      return draw.call(this);
+    });
+    jest
+      .spyOn(View.prototype, "measureInWindow")
+      .mockImplementation((onMeasured) => onMeasured(0, 172, 390, 672));
+    const screen = await render(<ClippedFormScrollView testID="form" />);
+
+    await fireEvent(screen.getByTestId("form-clip"), "layout", {
+      nativeEvent: { layout: { height: 672, width: 390, x: 0, y: 125 } },
+    });
+
+    expect(offsets.at(-1)).toBe(172);
+    jest.restoreAllMocks();
   });
 });

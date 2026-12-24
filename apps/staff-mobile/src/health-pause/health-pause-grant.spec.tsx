@@ -2,6 +2,7 @@ import { fireEvent, waitFor, within } from "@testing-library/react-native";
 import { ScrollView } from "react-native";
 
 import { jsonResponse } from "../test-support";
+import { actionsShown, typeOverActions } from "../ui/keyboard-test-support";
 import { grantPreview, noPauses } from "./health-pause-fixtures";
 import {
   bodiesTo,
@@ -45,6 +46,14 @@ describe("Pausa por salud, giving one", () => {
     expect(screen.getByRole("button", { name: "Último día en pausa, Elegir" })).toBeOnTheScreen();
     expect(screen.getByText("Solo la ven administración y coordinación.")).toBeOnTheScreen();
     expect(screen.getByText("0/500")).toBeOnTheScreen();
+  });
+
+  it("shows «Continuar» over the keyboard while the note is written (5-09)", async () => {
+    const { screen } = await openPauseForm("coordinator");
+
+    const form = await screen.findByTestId("health-pause-form-scroll");
+    expect(await typeOverActions(form, "health-pause-actions")).toBe(actionsShown);
+    jest.restoreAllMocks();
   });
 
   it("strikes the days up to her last class and says which one it was (E-C18a)", async () => {

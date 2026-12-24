@@ -1,5 +1,5 @@
 import { Chip, FormField, PrimaryButton, spacing, surfaces, Text } from "@pilates/mobile-core";
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { bodyScroll, CardLabel } from "../ui/card-pieces";
@@ -12,7 +12,7 @@ import {
   spentReason,
   type RefusalReason,
 } from "./freeze-refusal";
-import { FootColumnScrollView } from "../ui/foot-column";
+import { ClippedFormScrollView } from "../ui/foot-column";
 
 /**
  * E9 B (owner 2026-11-19, E-D11): the refusal's reason as chips under
@@ -36,15 +36,12 @@ export function RefuseFreezeStep({
 }) {
   const [reason, setReason] = useState<RefusalReason | null>(null);
   const [message, setMessage] = useState("");
+  const actions = useRef<View>(null);
   const text = refusalReasonText(reason, message);
   return (
     <>
       {header}
-      <FootColumnScrollView
-        contentContainerStyle={bodyScroll.content}
-        keyboardShouldPersistTaps="handled"
-        style={bodyScroll.scroll}
-      >
+      <ClippedFormScrollView foot="column" revealAboveKeyboard={actions} testID="refuse-freeze">
         <View style={styles.card} testID="refuse-freeze-reasons">
           <CardLabel>Motivo</CardLabel>
           <View accessibilityRole="radiogroup" style={styles.chips}>
@@ -78,7 +75,7 @@ export function RefuseFreezeStep({
         )}
         {error}
         {/* Redesign (rule 27): the actions end the content, no footer panel. */}
-        <View style={bodyScroll.end}>
+        <View ref={actions} style={bodyScroll.end} testID="refuse-freeze-actions">
           <PrimaryButton
             busy={busy}
             disabled={text === undefined}
@@ -90,7 +87,7 @@ export function RefuseFreezeStep({
             tone="error"
           />
         </View>
-      </FootColumnScrollView>
+      </ClippedFormScrollView>
     </>
   );
 }

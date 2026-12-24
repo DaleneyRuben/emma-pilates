@@ -1,10 +1,10 @@
 import type { DayOffDto } from "@pilates/api-contracts";
 import { FormField, surfaces } from "@pilates/mobile-core";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { RejectButton } from "./reject-button";
 
-import { ActionBlock, bodyScroll, RowCard } from "../ui/card-pieces";
+import { ActionBlock, RowCard } from "../ui/card-pieces";
 import { ClippedFormScrollView } from "../ui/foot-column";
 import { PersonRow } from "../ui/person-row";
 import { daysOffCount, daysOffRange } from "./days-off-format";
@@ -27,9 +27,10 @@ export function DaysOffRejectStep({
   onReject: (reason: string) => void;
 }) {
   const [reason, setReason] = useState("");
+  const actions = useRef<View>(null);
   const trimmed = reason.trim();
   return (
-    <ClippedFormScrollView contentContainerStyle={bodyScroll.content}>
+    <ClippedFormScrollView revealAboveKeyboard={actions} testID="days-off-reject">
       <RowCard>
         <PersonRow
           amount={daysOffCount(dayOff)}
@@ -47,7 +48,7 @@ export function DaysOffRejectStep({
           value={reason}
         />
       </View>
-      <ActionBlock>
+      <ActionBlock ref={actions} testID="days-off-reject-actions">
         <FailureNotice message={failure} />
         <RejectButton
           busy={busy}

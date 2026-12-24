@@ -10,7 +10,7 @@ import {
   surfaces,
   Text,
 } from "@pilates/mobile-core";
-import { Children, Fragment, isValidElement, type ReactNode, useContext } from "react";
+import { Children, Fragment, isValidElement, type ReactNode, type Ref, useContext } from "react";
 import { StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 
@@ -157,22 +157,26 @@ export function FooterPanel({
 export function ActionBlock({
   children,
   pinned = false,
+  ref,
   testID,
 }: {
   children: ReactNode;
   pinned?: boolean;
+  /** For a form that keeps them above the keyboard (`revealAboveKeyboard`). */
+  ref?: Ref<View>;
   testID?: string;
 }) {
   // Like `Screen`, it also stands outside a safe area provider (in tests).
   const bottom = useContext(SafeAreaInsetsContext)?.bottom ?? 0;
   if (!pinned)
     return (
-      <View style={bodyScroll.end} testID={testID}>
+      <View ref={ref} style={bodyScroll.end} testID={testID}>
         {children}
       </View>
     );
   return (
     <View
+      ref={ref}
       style={[
         styles.pinned,
         { marginBottom: -(spacing.lg + bottom), paddingBottom: Math.max(spacing.lg, bottom) },

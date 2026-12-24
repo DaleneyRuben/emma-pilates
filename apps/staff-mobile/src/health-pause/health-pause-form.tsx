@@ -15,7 +15,7 @@ import {
   useStudioRules,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { ChangeRow } from "../administrator/salaries/pay-salary-rows";
@@ -63,6 +63,8 @@ export function HealthPauseForm({
   const [error, setError] = useState<string | null>(null);
   const fixedFirstDay = pause !== undefined && !pause.canChangeFirstDay;
 
+  const actions = useRef<View>(null);
+
   const next = async () => {
     if (startsOn === null || endsOn === null) return;
     setChecking(true);
@@ -94,7 +96,7 @@ export function HealthPauseForm({
   };
 
   return (
-    <ClippedFormScrollView foot="column">
+    <ClippedFormScrollView foot="column" revealAboveKeyboard={actions} testID="health-pause-form">
       <RowCard>
         <ChangeRow
           detail={fixedFirstDay ? "Lo cambia la administradora" : undefined}
@@ -128,7 +130,7 @@ export function HealthPauseForm({
         </View>
       </View>
       <PauseError>{error}</PauseError>
-      <View style={pauseActions.block}>
+      <View ref={actions} style={pauseActions.block} testID="health-pause-actions">
         <PrimaryButton
           busy={checking}
           disabled={startsOn === null || endsOn === null}

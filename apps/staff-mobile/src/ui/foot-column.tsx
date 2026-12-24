@@ -1,5 +1,5 @@
 import { FormScrollView, useFootScroll, useScrollFade } from "@pilates/mobile-core";
-import type { ComponentProps, Ref } from "react";
+import { type ComponentProps, type Ref, useRef, useState } from "react";
 import { ScrollView, type ScrollViewProps, View, type ViewProps } from "react-native";
 
 import { bodyScroll } from "./card-pieces";
@@ -48,23 +48,36 @@ export function FootColumnScrollView({
  *
  * `foot` says who reaches the foot: the clip itself; the `FootColumn` around
  * it, when it stands in one; or nobody, over actions pinned at a task's foot.
+ *
+ * The keyboard's room is measured from where the clip stands in the window:
+ * from its parent it would fall short by the band over it, and on the iPhone
+ * the form's end would stay behind the keyboard (audit 5-09).
  */
 export function ClippedFormScrollView({
   contentContainerStyle = bodyScroll.content,
   foot: reaches = "clip",
+  keyboardVerticalOffset,
   ...props
 }: Omit<ComponentProps<typeof FormScrollView>, "footer" | "footScroll"> & {
   foot?: "clip" | "column" | "pinned";
 }) {
   const foot = useFootScroll({ contentContainerStyle, style: bodyScroll.clip });
+  const clip = useRef<View>(null);
+  const [top, setTop] = useState(0);
   return (
-    <View style={reaches === "clip" ? foot.style : bodyScroll.clip}>
+    <View
+      onLayout={() => clip.current?.measureInWindow((_x, y) => setTop(y))}
+      ref={clip}
+      style={reaches === "clip" ? foot.style : bodyScroll.clip}
+      testID={props.testID === undefined ? undefined : `${props.testID}-clip`}
+    >
       <FormScrollView
         {...props}
         contentContainerStyle={
           reaches === "pinned" ? contentContainerStyle : foot.contentContainerStyle
         }
         footScroll={false}
+        keyboardVerticalOffset={keyboardVerticalOffset ?? top}
       />
     </View>
   );

@@ -25,7 +25,7 @@ import {
 } from "@pilates/mobile-core";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { useQueryClient } from "@tanstack/react-query";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { useStaffFetcher } from "../staff-fetcher";
@@ -73,8 +73,9 @@ function Triage({ children, comment }: { children: ReactNode; comment: AdminFeed
   });
   const failed = triage.isError || (triage.data !== undefined && triage.data.status !== 200);
 
+  const actions = useRef<View>(null);
   const footer = (
-    <View style={bodyScroll.end} testID="comment-footer">
+    <View ref={actions} style={bodyScroll.end} testID="comment-footer">
       <PrimaryButton
         busy={triage.isPending}
         label="Guardar"
@@ -89,7 +90,7 @@ function Triage({ children, comment }: { children: ReactNode; comment: AdminFeed
   );
 
   return (
-    <ClippedFormScrollView>
+    <ClippedFormScrollView revealAboveKeyboard={actions} testID="comment-form">
       {children}
       <View style={styles.status} testID="comment-status">
         <Text variant="etiqueta">Estado</Text>

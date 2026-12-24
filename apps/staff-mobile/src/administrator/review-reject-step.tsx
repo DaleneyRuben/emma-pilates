@@ -9,7 +9,7 @@ import {
   surfaces,
   Text,
 } from "@pilates/mobile-core";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
 import { StyleSheet, TextInput, View } from "react-native";
 import { RejectButton } from "./reject-button";
 
@@ -41,6 +41,7 @@ export function ReviewRejectStep({
 }) {
   const [reason, setReason] = useState<RejectReason | null>(null);
   const [message, setMessage] = useState("");
+  const actions = useRef<View>(null);
   const trimmed = message.trim();
   const amount = formatMoney(payment.amountDueCentavos);
   const choose = (option: RejectReason) => {
@@ -51,7 +52,7 @@ export function ReviewRejectStep({
   };
   const field = fieldTextProps(message);
   return (
-    <ClippedFormScrollView>
+    <ClippedFormScrollView revealAboveKeyboard={actions} testID="review-reject">
       <RowCard>
         <PersonRow
           amount={amount}
@@ -96,7 +97,7 @@ export function ReviewRejectStep({
         />
         <Text variant="secundario">La clienta verá este mensaje.</Text>
       </View>
-      <ActionBlock>
+      <ActionBlock ref={actions} testID="review-reject-actions">
         {failureRow}
         <RejectButton
           busy={submitting}
