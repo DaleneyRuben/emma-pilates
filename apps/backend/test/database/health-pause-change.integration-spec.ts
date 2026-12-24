@@ -375,7 +375,7 @@ describe('changing and ending a health pause', () => {
     await end(id, 1);
 
     await expect(world.noticesOf(client.accountId)).resolves.toEqual([
-      'Tu plan estará en pausa del 25 sep al 5 oct.',
+      'Tu plan está en pausa hasta el 5 oct.',
       'Vuelve tu pausa del 18 sep al 2 oct.',
     ]);
   });

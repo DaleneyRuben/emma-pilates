@@ -12,10 +12,11 @@ import { HealthPauseError } from './health-pause-errors';
 import {
   leavesPauseOutside,
   planHealthPauseRemoval,
+  type HealthPauseDates,
 } from './plan-health-pause';
 import { settleHealthPause, type Actor } from './settle-health-pause';
 import { withoutHealthPause } from './without-health-pause';
-import type { StoredHealthPause } from './stored-health-pause';
+import { stillShortened, type StoredHealthPause } from './stored-health-pause';
 
 type Transaction = Prisma.TransactionClient;
 
@@ -72,6 +73,25 @@ export const decideHealthPauseRemoval = async (
   };
 };
 
+// The first normal pause that is whole again, for her notice.
+const firstBack = (
+  current: StoredHealthPause,
+  restored: StoredHealthPause['freezeEffects'],
+): HealthPauseDates | null => {
+  const [first] = [
+    ...restored,
+    ...current.freezeEffects.filter((effect) =>
+      stillShortened(current, effect),
+    ),
+  ].sort(
+    (left, right) =>
+      left.freeze.startsOn.getTime() - right.freeze.startsOn.getTime(),
+  );
+  return first === undefined
+    ? null
+    : { startsOn: first.freeze.startsOn, endsOn: first.endsOnBefore };
+};
+
 export const removeHealthPause = async (
   transaction: Transaction,
   recordNotification: NotificationRecorder,
@@ -106,6 +126,7 @@ export const removeHealthPause = async (
     planDates,
     returns,
     tell: true,
+    back: firstBack(current, freezes),
     actor,
     now,
   });

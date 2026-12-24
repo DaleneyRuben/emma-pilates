@@ -29,6 +29,15 @@ export const clockOf = (instant: Date): string =>
 export const civilDayMonth = (day: Date): string =>
   `${day.getUTCDate()} ${months[day.getUTCMonth()]}`;
 
+/** «del 25 al 29 sep», «del 28 sep al 5 oct»: the month once when it is one. */
+export const civilSpan = (startsOn: Date, endsOn: Date): string => {
+  const sameMonth =
+    startsOn.getUTCMonth() === endsOn.getUTCMonth() &&
+    startsOn.getUTCFullYear() === endsOn.getUTCFullYear();
+  const from = sameMonth ? startsOn.getUTCDate() : civilDayMonth(startsOn);
+  return `del ${from} al ${civilDayMonth(endsOn)}`;
+};
+
 /** «lun 2 nov»: a civil date (UTC midnight) in the list format (FIX-090). */
 export const civilListDate = (day: Date): string =>
   `${weekdays[day.getUTCDay()]} ${day.getUTCDate()} ${months[day.getUTCMonth()]}`;
