@@ -162,13 +162,12 @@ export function PaymentsPage({
         }
         rows={search.status === "pending"}
         beside
-        wideTable
         detailWidth={440}
         detailHead={(row) => ({
           line: `${row.clientName} · ${row.planName}`,
         })}
         template={paymentTemplate}
-        columnGap={24}
+        columnGap={tight ? 12 : 24}
         links={
           <Button
             variant="neutral"
