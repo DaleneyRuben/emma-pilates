@@ -352,6 +352,9 @@ export function EvaluationAvailabilityScreen({
           if (cancelling === null) return;
           const evaluation = cancelling;
           setCancelling(null);
+          // Audit 5-04: «Evaluación reprogramada» would read as if it still stood.
+          setMovedNotice(null);
+          dismissConfirmed();
           void commands.cancel(evaluation);
         }}
         onDismiss={() => setCancelling(null)}
