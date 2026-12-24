@@ -41,7 +41,11 @@ export const readWonRewards = async (
     readRewardsWithoutPass(reader, friendClientIds),
     readReturnedTo(reader, friendClientIds),
     reader.client.findMany({
-      where: { ...friendWonWhere, id: { in: [...friendClientIds] } },
+      where: {
+        ...friendWonWhere,
+        id: { in: [...friendClientIds] },
+        guestPassesReceived: { none: { deletedAt: null } },
+      },
       select: {
         id: true,
         acquisitions: {

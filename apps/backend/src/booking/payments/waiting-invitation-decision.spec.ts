@@ -65,6 +65,55 @@ describe('the invitations that wait for the host’s Plan', () => {
     expect(waiting({ friends, limits: always(0) })).toEqual([]);
   });
 
+  describe('a code that reception adds later', () => {
+    const zoe = {
+      ...friend('zoe', '2027-01-05T15:00:00Z'),
+      codeAddedAt: at('2027-01-20T15:00:00Z'),
+    };
+    const ana = friend('ana', '2027-01-10T15:00:00Z');
+
+    it('comes after the classes already promised', () => {
+      const friends = [zoe, ana];
+      expect(waiting({ friends })).toEqual(['ana']);
+      expect(waiting({ friends, limits: always(2) })).toEqual(['ana', 'zoe']);
+      const later = friend('elena', '2027-01-25T15:00:00Z');
+      expect(waiting({ friends: [zoe, later] })).toEqual(['zoe']);
+    });
+
+    it('takes no class of theirs once hers is open', () => {
+      const openedAt = at('2027-02-01T15:00:00Z');
+      expect(
+        waiting({
+          passes: [{ ...zoe, openedAt }],
+          friends: [ana],
+          limits: always(2),
+        }),
+      ).toEqual(['ana']);
+    });
+
+    // The number was 2 when she registered and 1 when the code was added.
+    it('fits in the number of both days', () => {
+      const lowered = inviteLimitsFrom([
+        { createdAt: at('2026-10-23'), invitesPerHostPerMonth: 2 },
+        { createdAt: at('2027-01-08'), invitesPerHostPerMonth: 1 },
+      ]);
+      expect(waiting({ friends: [zoe, ana], limits: lowered })).toEqual([
+        'ana',
+      ]);
+      const raised = inviteLimitsFrom([
+        { createdAt: at('2026-10-23'), invitesPerHostPerMonth: 1 },
+        { createdAt: at('2027-01-15'), invitesPerHostPerMonth: 2 },
+      ]);
+      expect(waiting({ friends: [zoe, ana], limits: raised })).toEqual(['ana']);
+    });
+
+    it('is the day she registered when the code came before', () => {
+      const before = { ...ana, codeAddedAt: at('2027-01-02T15:00:00Z') };
+      const elena = friend('elena', '2027-01-11T15:00:00Z');
+      expect(waiting({ friends: [elena, before] })).toEqual(['ana']);
+    });
+  });
+
   describe('when the limit changes in the middle of the month', () => {
     const changed = (from: number, to: number) =>
       inviteLimitsFrom([

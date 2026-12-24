@@ -1,12 +1,8 @@
-import type { Prisma } from '../../generated/prisma/client';
 import { monthlyInvites, type MonthlyInvites } from './guest-pass';
 import { readInviteLimits } from './invite-limits';
 import { readWaitingInvitations } from './waiting-invitations';
 
-type Reader = Pick<
-  Prisma.TransactionClient,
-  'subscription' | 'guestPass' | 'clientAcquisition' | 'studioSettingsVersion'
->;
+type Reader = Parameters<typeof readWaitingInvitations>[0];
 
 /**
  * The one count of the free classes a host gives in a month: the Guest Passes

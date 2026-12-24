@@ -15,6 +15,8 @@ type Sale = { boughtAt: Date; voidedAt: Date | null };
 type Invited = {
   /** The day she verified her email: the month her free class counts in. */
   registeredAt: Date;
+  /** When the desk added the host's code, if she registered without it. */
+  codeAddedAt?: Date;
   sales?: readonly Sale[];
 };
 
@@ -31,6 +33,15 @@ export type WaitingInvitation = Friend & {
 };
 
 const monthOf = (at: Date) => boliviaMonth(at).toISOString();
+
+/**
+ * The moment she takes her place: the day she registered or, when the desk
+ * added the code later, that day. So it takes no class promised in between.
+ */
+const claimedAt = ({ registeredAt, codeAddedAt }: Invited): Date =>
+  codeAddedAt !== undefined && codeAddedAt > registeredAt
+    ? codeAddedAt
+    : registeredAt;
 
 /** The host's Plan paid and not started when her friend registered. */
 const waitsFor = (
@@ -67,7 +78,8 @@ export const stillWaits = (
  * Each one is measured the day she registered, by the number then in force and
  * by who waited then. So a later change of the number, or a purchase of another
  * friend, takes nothing back and gives nothing to who registered without a
- * class (owner, 2026-12-24).
+ * class (owner, 2026-12-24). One whose code came later is measured when it
+ * came too, after the classes already promised.
  */
 export const decideWaitingInvitations = (input: {
   plans: readonly HostPlan[];
@@ -78,19 +90,20 @@ export const decideWaitingInvitations = (input: {
   const promised: WaitingInvitation[] = [];
   const inOrder = input.friends.toSorted(
     (one, other) =>
-      one.registeredAt.getTime() - other.registeredAt.getTime() ||
+      claimedAt(one).getTime() - claimedAt(other).getTime() ||
       one.friendClientId.localeCompare(other.friendClientId),
   );
   for (const friend of inOrder) {
     const plan = waitsFor(friend, input.plans);
     if (plan === undefined) continue;
     const { registeredAt } = friend;
+    const claimed = claimedAt(friend);
     const sameMonth = (at: Date) => monthOf(at) === monthOf(registeredAt);
     const passes = input.passes.filter((pass) => sameMonth(pass.registeredAt));
     const taken = (moment: Date) =>
       passes.filter(
         (pass) =>
-          pass.registeredAt <= moment &&
+          claimedAt(pass) <= moment &&
           (pass.openedAt <= moment || stillWaits(pass, moment)),
       ).length +
       promised.filter(
@@ -100,13 +113,15 @@ export const decideWaitingInvitations = (input: {
     // number never allowed both on the day that one registered.
     const outrun = passes.some(
       (pass) =>
-        pass.registeredAt > registeredAt &&
-        stillWaits(friend, pass.registeredAt) &&
-        taken(pass.registeredAt) >= input.limits.highestSince(registeredAt),
+        claimedAt(pass) > claimed &&
+        stillWaits(friend, claimedAt(pass)) &&
+        taken(claimedAt(pass)) >= input.limits.highestSince(claimed),
     );
-    if (taken(registeredAt) >= input.limits.at(registeredAt) || outrun) {
-      continue;
-    }
+    const limit = Math.min(
+      input.limits.at(registeredAt),
+      input.limits.at(claimed),
+    );
+    if (taken(claimed) >= limit || outrun) continue;
     promised.push({
       ...friend,
       opensOn: plan.startsOn,
