@@ -10,6 +10,7 @@ import { toSubscriptionSummary } from '../client/client-subscription';
 import { readPlanPauses } from '../health-pause/live-pauses';
 import { containsPattern } from '../search-pattern';
 import { readLastClassDates } from './directory-last-class';
+import { readEvaluationBuyers, readLastPlans } from './directory-history';
 import { directoryPlan, directoryPlanSelect } from './directory-plan';
 import type {
   AdministratorClientDirectory,
@@ -130,7 +131,7 @@ export const createPrismaAdministratorClients = (
         chipCount('presale'),
       ]);
       const pageIds = matches.map(({ id }) => id);
-      const [rows, lastEnds, nextPlans, lastClasses, paused] =
+      const [rows, lastPlans, nextPlans, lastClasses, paused, evaluated] =
         await Promise.all([
           prisma.client.findMany({
             where: { id: { in: pageIds } },
@@ -167,11 +168,7 @@ export const createPrismaAdministratorClients = (
               },
             },
           }),
-          prisma.subscription.groupBy({
-            by: ['clientId'],
-            where: { clientId: { in: pageIds } },
-            _max: { endsOn: true },
-          }),
+          readLastPlans(prisma, pageIds),
           prisma.subscription.findMany({
             where: {
               clientId: { in: pageIds },
@@ -182,13 +179,11 @@ export const createPrismaAdministratorClients = (
           }),
           readLastClassDates(prisma, pageIds, now),
           readPlanPauses(prisma, pageIds, today),
+          readEvaluationBuyers(prisma, pageIds),
         ]);
       // The earliest later Plan wins: rows come latest first.
       const nextPlanOf = new Map(
         nextPlans.map((plan) => [plan.clientId, plan]),
-      );
-      const lastEndOf = new Map(
-        lastEnds.map((group) => [group.clientId, group._max.endsOn]),
       );
       const byId = new Map(
         rows.flatMap((row): [string, AdministratorClientRow][] => {
@@ -197,7 +192,7 @@ export const createPrismaAdministratorClients = (
             row.subscriptions[0],
             nextPlanOf.get(row.id),
           );
-          const lastEnd = lastEndOf.get(row.id) ?? null;
+          const lastPlan = lastPlans.get(row.id) ?? null;
           const founder = row.founderMembership;
           const acquisition = row.acquisitions[0];
           return [
@@ -214,14 +209,16 @@ export const createPrismaAdministratorClients = (
                 subscriptionStatus:
                   plan !== null
                     ? 'active'
-                    : lastEnd !== null
+                    : lastPlan !== null
                       ? 'expired'
                       : 'none',
                 remainingClassAllowance: plan?.remainingClassAllowance ?? null,
                 originalClassAllowance: plan?.originalClassAllowance ?? null,
                 extraClasses: plan?.extraClasses ?? null,
                 planStartsOn: plan?.planStartsOn ?? null,
-                planEndsOn: plan?.planEndsOn ?? lastEnd,
+                planEndsOn: plan?.planEndsOn ?? lastPlan?.endsOn ?? null,
+                lastPlanName: plan === null ? (lastPlan?.name ?? null) : null,
+                hasPaidEvaluation: evaluated.has(row.id),
                 founderNumber:
                   founder !== null &&
                   founder.status === 'ACTIVE' &&

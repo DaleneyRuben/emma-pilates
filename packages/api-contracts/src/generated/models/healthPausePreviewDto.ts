@@ -22,6 +22,8 @@ export interface HealthPausePreviewDto {
   days: number;
   canBookFrom: string;
   plan: HealthPausePlanDto;
+  /** The other plan a pause split by a renewal is on: ending it closes both halves. Older builds ignore it (1.7.0) */
+  otherPlans?: HealthPausePlanDto[];
   /** Only the plans that move */
   nextPlans: HealthPauseNextPlanDto[];
   /** The normal pauses it changes */

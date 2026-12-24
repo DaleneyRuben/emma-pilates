@@ -8,11 +8,11 @@ An Administrator or the Coordinator pauses a Client's plan from her file when he
 
 **What moves with it.** Bookings inside it are cancelled and returned. A no-show, an unmarked class and a late cancellation since the first day are returned too, without changing attendance or the Trainer's pay. The next plan moves by the days the current one really gets longer, also while its Payment is in review, and never before its original date. A Freeze in review is withdrawn; an approved one that crosses is removed and its right given back, or, once running, ends the day before. What that Freeze had moved after its plan comes back with it.
 
-**Changing it.** Either role changes or ends a pause the other granted. Changing recalculates everything from the original facts, so doing it twice gives the same result. Ending makes yesterday the last day; before the first day has passed it is removed and all goes back, except the cancelled classes. A pause already over is not changed.
+**Changing it.** Either role changes or ends a pause the other granted. Changing recalculates everything from the original facts, so doing it twice gives the same result. Ending makes yesterday the last day; before the first day has passed it is removed and all goes back, except the cancelled classes. A pause already over is not changed. When a removal gives back an approved Freeze, she reads its dates: «Vuelve tu pausa del 25 al 29 sep.» (owner, 2026-12-24).
 
 **It cannot be granted** with a Payment under observation ([ADR-0015](./0015-observe-a-confirmed-transfer-and-hold-its-subscription.md)), or when no class would be left after the returns.
 
-**Who knows.** The reason is health data. The Client reads «Tu plan está en pausa hasta el …» and never why. The Assistant sees the dates only, the Trainer nothing. The note is read only through the health pause's own endpoints: it is in no notice, audit record, report or export, and closing the account erases it.
+**Who knows.** The reason is health data. The Client reads «Tu plan está en pausa hasta el …» and never why. The Assistant sees the dates only, the Trainer nothing. The note is read only through the health pause's own endpoints: it is in no notice, audit record, report or export, and closing the account erases it. The Administrator can erase it before that, also once the pause ended or was removed (owner, 2026-12-24): the text goes from every half of a pause a renewal split, and the rows and their dates stay.
 
 ## Why its own tables
 

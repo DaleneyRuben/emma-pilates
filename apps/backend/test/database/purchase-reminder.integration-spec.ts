@@ -1,7 +1,11 @@
 import { randomUUID } from 'node:crypto';
 import { createPurchaseReminderJob } from '../../src/booking/payments/unfinished-purchases/purchase-reminder-job';
 import { recordNotification } from '../../src/notifications/prisma-notification-store';
-import { boliviaDate, boliviaInstant } from '../../src/time/bolivia-time';
+import {
+  addCivilDays,
+  boliviaDate,
+  boliviaInstant,
+} from '../../src/time/bolivia-time';
 import { hour, plan } from './payment-lifecycle-test-support';
 import {
   day,
@@ -107,5 +111,41 @@ describe('The reminder of an unfinished purchase (PostgreSQL)', () => {
     });
     // It ends at 15:20 of the second day.
     await expect(sweep(after(41 * hour))).resolves.toEqual({ sent: 1 });
+  });
+
+  // Audit finding 4-31 (owner, 2026-12-24): nobody writes to her meanwhile.
+  it('does not reach her during a health pause, only before or after it', async () => {
+    const today = boliviaDate(after(20 * hour));
+    const pausedClient = async (name: string, startsIn: number) => {
+      const { client } = await studio.begin(name, chosenAt());
+      const subscription = await studio.prisma.subscription.findFirstOrThrow({
+        select: { id: true },
+      });
+      await studio.prisma.healthPause.create({
+        data: {
+          clientId: client.clientId,
+          subscriptionId: subscription.id,
+          startsOn: addCivilDays(today, startsIn),
+          endsOn: addCivilDays(today, startsIn + 4),
+          requestKey: randomUUID(),
+          grantedByAccountId: studio.administrator.accountId,
+        },
+      });
+      return client;
+    };
+    const during = await Promise.all([
+      pausedClient('Empieza hoy', 0),
+      pausedClient('Termina hoy', -4),
+    ]);
+    const outside = await Promise.all([
+      pausedClient('Empieza mañana', 1),
+      pausedClient('Terminó ayer', -5),
+    ]);
+
+    await expect(sweep(after(20 * hour))).resolves.toEqual({ sent: 2 });
+    for (const { accountId } of during)
+      await expect(noticesOf(accountId)).resolves.toEqual([]);
+    for (const { accountId } of outside)
+      await expect(noticesOf(accountId)).resolves.toHaveLength(1);
   });
 });

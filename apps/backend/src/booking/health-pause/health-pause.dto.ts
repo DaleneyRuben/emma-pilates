@@ -285,6 +285,14 @@ export class HealthPausePreviewDto {
   @ApiProperty({ type: HealthPausePlanDto })
   plan!: HealthPausePlanDto;
 
+  @ApiPropertyOptional({
+    type: HealthPausePlanDto,
+    isArray: true,
+    description:
+      'The other plan a pause split by a renewal is on: ending it closes both halves. Older builds ignore it (1.7.0)',
+  })
+  otherPlans?: HealthPausePlanDto[];
+
   @ApiProperty({
     type: HealthPauseNextPlanDto,
     isArray: true,

@@ -1,5 +1,7 @@
+import { randomUUID } from 'node:crypto';
 import { openGuestPassForVerifiedClient } from '../../src/booking/payments/open-verified-guest-pass';
 import { createHostRewardJob } from '../../src/booking/payments/reward-hosts-without-pass';
+import { createPrismaPaymentCommands } from '../../src/booking/payments/prisma-payment-commands';
 import { createPrismaVoidPayment } from '../../src/booking/payments/prisma-void-payment';
 import { recordNotification } from '../../src/notifications/prisma-notification-store';
 import {
@@ -111,6 +113,41 @@ describe('the class of a host whose friend paid before activating', () => {
         where: { friendClientId: friend.clientId },
       }),
     ).resolves.toBe(0);
+  });
+
+  // She bought, then activated: her next payment may give it, and so may the
+  // hourly work.
+  it('gives it once when the work runs together with a payment', async () => {
+    const branch = await world.prisma.branch.findFirstOrThrow();
+    const sold = await world.prisma.plan.findFirstOrThrow({
+      where: { name: 'Paquete de 8 clases' },
+    });
+    for (let round = 0; round < 6; round += 1) {
+      const host = await world.newClient(`Renata ${round}`);
+      const plan = await world.sell(host.clientId, '2026-09-10', '2026-10-20');
+      const friend = await invited(host.clientId, `Ana ${round}`);
+      await world.sell(friend.clientId, '2026-09-01', '2026-09-19');
+      await activate(friend, '2026-09-20');
+      const pay = () =>
+        createPrismaPaymentCommands(world.prisma, {
+          now: () => at('2026-09-21'),
+        }).recordCashPayment(
+          { clientId: friend.clientId, planId: sold.id, branchId: branch.id },
+          world.administrator,
+          randomUUID(),
+        );
+
+      const [paid] = await Promise.allSettled([
+        pay(),
+        work('2026-09-21'),
+        work('2026-09-21'),
+        work('2026-09-21'),
+      ]);
+      expect(paid.status).toBe('fulfilled');
+
+      await expect(prizes(host.clientId)).resolves.toEqual([plan.id]);
+      await expect(notices(host.accountId)).resolves.toHaveLength(1);
+    }
   });
 
   it('gives it on a plan that has not started', async () => {

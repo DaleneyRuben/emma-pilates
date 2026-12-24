@@ -9232,6 +9232,44 @@
         ]
       }
     },
+    "/api/v1/administrator/health-pauses/{healthPauseId}/note": {
+      "delete": {
+        "description": "The Administrator only, also once the pause ended or was removed; its dates stay. Repeating it does nothing (1.7.0)",
+        "operationId": "eraseHealthPauseNote",
+        "parameters": [
+          {
+            "name": "healthPauseId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthPauseIdDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "HealthPauses"
+        ]
+      }
+    },
     "/api/v1/administrator/branches/{branchId}/closures/preview": {
       "post": {
         "operationId": "previewStudioClosure",
@@ -19753,6 +19791,15 @@
             "nullable": true,
             "description": "The active Plan’s last day, or the last Plan’s when it expired; null if never"
           },
+          "lastPlanName": {
+            "type": "string",
+            "nullable": true,
+            "description": "When subscriptionStatus is `expired`, the name of the Plan that ended last; null otherwise (1.7.0)"
+          },
+          "hasPaidEvaluation": {
+            "type": "boolean",
+            "description": "She bought an Evaluation: its sale is confirmed and not voided (1.7.0)"
+          },
           "founderNumber": {
             "type": "number",
             "nullable": true,
@@ -20945,7 +20992,7 @@
           "taxRatePercent": {
             "type": "number",
             "minimum": 0,
-            "maximum": 100
+            "maximum": 99
           },
           "renewalTargetMonths1To6Percent": {
             "type": "number",
@@ -21071,7 +21118,7 @@
           "taxRatePercent": {
             "type": "number",
             "minimum": 0,
-            "maximum": 100
+            "maximum": 99
           },
           "renewalTargetMonths1To6Percent": {
             "type": "number",
@@ -22491,6 +22538,10 @@
             "format": "date",
             "description": "Start Date of the first real Plan, Bolivia civil date"
           },
+          "isNew": {
+            "type": "boolean",
+            "description": "Still in her first 90 days: her reason goes after «Nueva». Older builds ignore it (1.7.0)"
+          },
           "planEndsOn": {
             "type": "string",
             "format": "date",
@@ -23303,6 +23354,13 @@
           },
           "plan": {
             "$ref": "#/components/schemas/HealthPausePlanDto"
+          },
+          "otherPlans": {
+            "description": "The other plan a pause split by a renewal is on: ending it closes both halves. Older builds ignore it (1.7.0)",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HealthPausePlanDto"
+            }
           },
           "nextPlans": {
             "description": "Only the plans that move",
@@ -27436,6 +27494,10 @@
           },
           "renewalPercent": {
             "type": "number"
+          },
+          "renewalBase": {
+            "type": "number",
+            "description": "How many Plans ended in the month, which renewalPercent divides by; 0 when none did (1.7.0)"
           },
           "minimumCancellations": {
             "type": "number",

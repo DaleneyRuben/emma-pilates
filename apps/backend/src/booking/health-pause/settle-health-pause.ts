@@ -53,6 +53,8 @@ export const settleHealthPause = async (
     returns: readonly HealthPauseReturn[];
     /** Nobody hears that only the note changed. */
     tell: boolean;
+    /** The normal pause a removal gives back. */
+    back?: HealthPauseDates | null;
     actor: Actor;
     now: Date;
   },
@@ -128,6 +130,7 @@ export const settleHealthPause = async (
     event,
     pause,
     tell: input.tell,
+    back: input.back,
     actor: actor.audit,
     now,
   });

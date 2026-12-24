@@ -10,6 +10,7 @@ import {
 } from '../../generated/prisma/client';
 import type { NotificationRecorder } from '../../notifications/prisma-notification-store';
 import type { AuditActor } from '../../system-identity/authentication/audit-actor';
+import { listMoment } from '../../time/list-moment';
 import type { SessionCancellationResult } from './cancel-session';
 import {
   classCancelledNotice,
@@ -166,7 +167,7 @@ export async function executeSessionCancellation(
       type: 'session_cancelled',
       businessEventKey: `session-cancelled:${session.id}`,
       title: 'Clase cancelada',
-      message: `Tu clase de ${session.classType.name} fue cancelada por administración.`,
+      message: `Se canceló ${session.classType.name} del ${listMoment(session.startsAt)}.`,
       destination: { type: 'trainer_schedule', id: null },
       occurredAt: now,
     });

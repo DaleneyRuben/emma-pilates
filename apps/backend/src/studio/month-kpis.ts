@@ -29,6 +29,8 @@ export type MonthKpiCounts = {
   activeClients: number;
   newClients: number;
   renewedClients: number;
+  /** How many plans ended in the month, which renewalPercent divides by. */
+  renewalBase: number;
   renewalPercent: number;
   // Finding 107: classes cancelled for low demand (minimum not met or no
   // booking); never part of the held classes or the occupancy.
@@ -73,6 +75,7 @@ export const monthKpis = (input: {
     activeClients: active.length,
     newClients: active.filter((row) => !earlier.has(row.clientId)).length,
     renewedClients,
+    renewalBase,
     renewalPercent: percent(renewedClients, renewalBase),
     minimumCancellations: input.minimumCancellations ?? 0,
   };

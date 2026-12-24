@@ -36633,6 +36633,123 @@ export const useEndHealthPause = <TError = unknown, TContext = unknown>(
   return useMutation(getEndHealthPauseMutationOptions(options), queryClient);
 };
 
+export type eraseHealthPauseNoteResponse200 = {
+  data: HealthPauseIdDto;
+  status: 200;
+};
+
+export type eraseHealthPauseNoteResponseSuccess =
+  eraseHealthPauseNoteResponse200 & {
+    headers: Headers;
+  };
+export type eraseHealthPauseNoteResponse = eraseHealthPauseNoteResponseSuccess;
+
+export const getEraseHealthPauseNoteUrl = (healthPauseId: string) => {
+  return `/api/v1/administrator/health-pauses/${healthPauseId}/note`;
+};
+
+/**
+ * The Administrator only, also once the pause ended or was removed; its dates stay. Repeating it does nothing (1.7.0)
+ */
+export const eraseHealthPauseNote = async (
+  healthPauseId: string,
+  options?: RequestInit,
+  fetchFn?: typeof globalThis.fetch,
+): Promise<eraseHealthPauseNoteResponse> => {
+  const res = await (fetchFn ?? fetch)(
+    getEraseHealthPauseNoteUrl(healthPauseId),
+    {
+      ...options,
+      method: "DELETE",
+    },
+  );
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: eraseHealthPauseNoteResponse["data"] = body
+    ? JSON.parse(body)
+    : {};
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as eraseHealthPauseNoteResponse;
+};
+
+export const getEraseHealthPauseNoteMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof eraseHealthPauseNote>>,
+    TError,
+    EraseHealthPauseNoteMutationVariables,
+    TContext
+  >;
+  fetch?: RequestInit;
+  fetcher?: typeof globalThis.fetch;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof eraseHealthPauseNote>>,
+  TError,
+  EraseHealthPauseNoteMutationVariables,
+  TContext
+> => {
+  const mutationKey = ["eraseHealthPauseNote"];
+  const {
+    mutation: mutationOptions,
+    fetch: fetchOptions,
+    fetcher: fetcherFn,
+  } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, fetch: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof eraseHealthPauseNote>>,
+    EraseHealthPauseNoteMutationVariables
+  > = (props) => {
+    const { healthPauseId } = props ?? {};
+
+    return eraseHealthPauseNote(healthPauseId, fetchOptions, fetcherFn);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type EraseHealthPauseNoteMutationResult = NonNullable<
+  Awaited<ReturnType<typeof eraseHealthPauseNote>>
+>;
+
+export type EraseHealthPauseNoteMutationError = unknown;
+export type EraseHealthPauseNoteMutationVariables = { healthPauseId: string };
+
+export const useEraseHealthPauseNote = <TError = unknown, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof eraseHealthPauseNote>>,
+      TError,
+      EraseHealthPauseNoteMutationVariables,
+      TContext
+    >;
+    fetch?: RequestInit;
+    fetcher?: typeof globalThis.fetch;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof eraseHealthPauseNote>>,
+  TError,
+  EraseHealthPauseNoteMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getEraseHealthPauseNoteMutationOptions(options),
+    queryClient,
+  );
+};
+
 export type previewStudioClosureResponse200 = {
   data: StudioClosurePreviewDto;
   status: 200;

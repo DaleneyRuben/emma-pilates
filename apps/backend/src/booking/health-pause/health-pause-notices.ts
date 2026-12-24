@@ -3,7 +3,7 @@ import { StaffRole } from '../../generated/prisma/client';
 import type { NotificationRecorder } from '../../notifications/prisma-notification-store';
 import { readBookingOpening } from '../studio-settings/booking-opening';
 import { boliviaDate } from '../../time/bolivia-time';
-import { civilDayMonth } from '../../time/list-moment';
+import { civilDayMonth, civilSpan } from '../../time/list-moment';
 import { pauseCarriedAction } from './absorbed-days';
 import { readWholePause } from './live-pauses';
 import type { HealthPauseDates } from './plan-health-pause';
@@ -21,6 +21,8 @@ export const clientNotice = (
   dates: HealthPauseDates,
   today: Date,
   bookingOpen = true,
+  /** The normal pause that is hers again once this one is removed. */
+  back: HealthPauseDates | null = null,
 ): Notice => {
   // Before booking opens (booking ADR-0022) her pause ends and no more.
   const over = bookingOpen
@@ -56,7 +58,10 @@ export const clientNotice = (
       return {
         type: 'plan_pause_ended',
         title: 'Pausa quitada',
-        message: 'Tu plan ya no tendrá pausa.',
+        message:
+          back === null
+            ? 'Tu plan ya no tendrá pausa.'
+            : `Vuelve tu pausa ${civilSpan(back.startsOn, back.endsOn)}.`,
       };
   }
 };
@@ -147,6 +152,8 @@ export const recordHealthPauseNotices = async (
       version: number;
     };
     tell: boolean;
+    /** The normal pause a removal gives back. */
+    back?: HealthPauseDates | null;
     actor: { accountId: string; role: StaffRole | null };
     now: Date;
   },
@@ -167,6 +174,7 @@ export const recordHealthPauseNotices = async (
         hers.dates,
         today,
         (await readBookingOpening(transaction, now)).open,
+        input.back,
       ),
       accountId: client.account.id,
       category: 'subscription_payment',

@@ -6,6 +6,8 @@ import {
 } from '../../../generated/prisma/client';
 import { sweepEach } from '../../../jobs/sweep-each';
 import type { NotificationRecorder } from '../../../notifications/prisma-notification-store';
+import { boliviaDate } from '../../../time/bolivia-time';
+import { pausedOn } from '../../health-pause/paused-on';
 import {
   isNight,
   purchaseReminderDueAt,
@@ -27,10 +29,12 @@ export const createPurchaseReminderJob = (
     // One missed in the evening waits for the morning.
     if (isNight(instant)) return { sent: 0 };
 
-    // The team already wrote to her, or she sent her receipt: no reminder.
+    // The team already wrote to her, she sent her receipt, or she is paused
+    // (booking ADR-0017): no reminder.
     const unfinished = {
       state: PurchaseIntentState.OPEN,
       contactedAt: null,
+      client: { healthPauses: { none: pausedOn(boliviaDate(instant)) } },
       expiresAt: {
         gt: instant,
         lte: new Date(instant.getTime() + longestLeadMilliseconds),

@@ -180,9 +180,8 @@ describe('What the class notices say to a Client', () => {
       {
         ...cancelled,
         title: 'Clase cancelada',
-        message:
-          'Tu clase de Reformer Pilates fue cancelada por administración.',
-        // Audit finding 2-170: her app opens her schedule, not a class.
+        // Audit finding 2-170: which one, and her app opens her schedule.
+        message: 'Se canceló Reformer Pilates del mié 16 sep, 18:30.',
         destinationType: 'trainer_schedule',
       },
     ]);

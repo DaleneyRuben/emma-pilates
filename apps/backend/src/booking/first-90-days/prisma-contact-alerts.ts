@@ -1,4 +1,5 @@
 import { boliviaDate } from '../../time/bolivia-time';
+import { readCoveredSince } from './prisma-covered-since';
 import { realPlanWhere } from './prisma-plan-contact-alerts';
 import { randomUUID } from 'node:crypto';
 import type { PrismaClient } from '../../generated/prisma/client';
@@ -10,6 +11,7 @@ import {
   ContactAlertReason as PrismaContactAlertReason,
 } from '../../generated/prisma/enums';
 import { clientPhotoOf } from '../client/client-photo-of';
+import { pausedOn } from '../health-pause/paused-on';
 import { classesLeftOf } from './classes-left';
 import type { LastContact } from './client-contact';
 import type { ContactAlertReason } from './first-90-days-alerts';
@@ -25,12 +27,6 @@ const reasonNames: Record<PrismaContactAlertReason, ContactAlertReason> = {
   PLAN_ENDS_WITHIN_5_DAYS: 'plan_ends_within_5_days',
   PLAN_EXPIRED_NOT_RENEWED: 'plan_expired_not_renewed',
 };
-
-const pausedOn = (day: Date) => ({
-  deletedAt: null,
-  startsOn: { lte: day },
-  endsOn: { gte: day },
-});
 
 export const createPrismaContactAlerts = (
   prisma: PrismaClient,
@@ -104,13 +100,14 @@ export const createPrismaContactAlerts = (
       })
       .then(async (rows) => {
         const clientIds = [...new Set(rows.map((row) => row.clientId))];
-        const [ends, classesLeft] = await Promise.all([
+        const [ends, classesLeft, covered] = await Promise.all([
           prisma.subscription.groupBy({
             by: ['clientId'],
             where: { ...realPlanWhere, clientId: { in: clientIds } },
             _max: { endsOn: true },
           }),
           classesLeftOf(prisma, clientIds, boliviaDate(now())),
+          readCoveredSince(prisma, clientIds, boliviaDate(now())),
         ]);
         const planEndsOn = new Map(
           ends.map((row) => [row.clientId, row._max.endsOn]),
@@ -130,6 +127,7 @@ export const createPrismaContactAlerts = (
                 boliviaDate(now()),
                 row.client.healthPauses,
               ),
+              coveredSince: covered.get(row.clientId) ?? null,
               planEndsOn: planEndsOn.get(row.clientId) ?? null,
               classesLeft: classesLeft.get(row.clientId) ?? 0,
               promotionsRefused: row.client.promotionsRefusedAt !== null,

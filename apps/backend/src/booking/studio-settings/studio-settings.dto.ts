@@ -59,7 +59,7 @@ export class StudioSettingsValuesDto {
   @ApiProperty({ minimum: 1, maximum: 20 })
   minimumBookings!: number;
 
-  @ApiProperty({ minimum: 0, maximum: 100 })
+  @ApiProperty({ minimum: 0, maximum: 99 })
   taxRatePercent!: number;
 
   @ApiProperty({ minimum: 0, maximum: 100 })

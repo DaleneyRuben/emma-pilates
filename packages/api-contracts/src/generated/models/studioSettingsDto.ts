@@ -13,7 +13,7 @@ export interface StudioSettingsDto {
   minimumBookings: number;
   /**
    * @minimum 0
-   * @maximum 100
+   * @maximum 99
    */
   taxRatePercent: number;
   /**

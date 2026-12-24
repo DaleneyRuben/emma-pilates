@@ -8,6 +8,7 @@ const state = (
   clientId: 'client-1',
   startsOn,
   lastClassOn: null,
+  coveredSince: startsOn,
   lastBookedAt: null,
   hasUpcomingBooking: false,
   bookedClassCount: 0,

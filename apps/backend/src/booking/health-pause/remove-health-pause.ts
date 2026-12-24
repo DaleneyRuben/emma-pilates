@@ -12,10 +12,11 @@ import { HealthPauseError } from './health-pause-errors';
 import {
   leavesPauseOutside,
   planHealthPauseRemoval,
+  type HealthPauseDates,
 } from './plan-health-pause';
 import { settleHealthPause, type Actor } from './settle-health-pause';
 import { withoutHealthPause } from './without-health-pause';
-import type { StoredHealthPause } from './stored-health-pause';
+import { stillShortened, type StoredHealthPause } from './stored-health-pause';
 
 type Transaction = Prisma.TransactionClient;
 
@@ -72,13 +73,37 @@ export const decideHealthPauseRemoval = async (
   };
 };
 
+// The first normal pause that is whole again, for her notice.
+const firstBack = (
+  current: StoredHealthPause,
+  restored: StoredHealthPause['freezeEffects'],
+): HealthPauseDates | null => {
+  const [first] = [
+    ...restored,
+    ...current.freezeEffects.filter((effect) =>
+      stillShortened(current, effect),
+    ),
+  ].sort(
+    (left, right) =>
+      left.freeze.startsOn.getTime() - right.freeze.startsOn.getTime(),
+  );
+  return first === undefined
+    ? null
+    : { startsOn: first.freeze.startsOn, endsOn: first.endsOnBefore };
+};
+
 export const removeHealthPause = async (
   transaction: Transaction,
   recordNotification: NotificationRecorder,
   current: StoredHealthPause,
   actor: Actor,
   now: Date,
-): Promise<void> => {
+  /** Of a pause in two halves: only the last step speaks, for all of it. */
+  half: { tell: boolean; back: HealthPauseDates | null } = {
+    tell: true,
+    back: null,
+  },
+): Promise<HealthPauseDates | null> => {
   const { loaded, planDates, sales, freezes, returns } =
     await decideHealthPauseRemoval(transaction, current, now);
   const pause = await transaction.healthPause.update({
@@ -98,6 +123,7 @@ export const removeHealthPause = async (
   };
   await applyFreezeEffects(transaction, [], current, effectInput);
   await restoreFreezes(transaction, freezes, effectInput);
+  const back = firstBack(current, freezes) ?? half.back;
   await settleHealthPause(transaction, recordNotification, {
     event: 'removed',
     pause,
@@ -105,8 +131,10 @@ export const removeHealthPause = async (
     loaded,
     planDates,
     returns,
-    tell: true,
+    tell: half.tell,
+    back,
     actor,
     now,
   });
+  return back;
 };

@@ -169,6 +169,8 @@ describe('updateStudioSettings', () => {
     ['minimumBookings', 2.5],
     ['taxRatePercent', -1],
     ['taxRatePercent', 101],
+    // Audit finding 6-08: at 100 the break-even point has no answer.
+    ['taxRatePercent', 100],
     ['renewalTargetMonths1To6Percent', 101],
     ['renewalTargetMonths7To12Percent', -5],
     ['renewalTargetFromMonth13Percent', 50.5],

@@ -95,6 +95,25 @@ describe('month kpis', () => {
     expect(result.newClients).toBe(0);
   });
 
+  // Audit finding 3-A10-05: «0 %» of nobody is not «0 %» of four plans.
+  it.each([
+    [{ ending: 0, renewed: 0 }, 0, 0],
+    [{ ending: 4, renewed: 0 }, 4, 0],
+    [{ ending: 4, renewed: 1 }, 4, 25],
+  ])(
+    'says how many plans ended behind the renewal (%j)',
+    (planRenewals, renewalBase, renewalPercent) => {
+      expect(
+        monthKpis({
+          sessions: [],
+          clientMonths: [clientMonth('ana', { planDays: 30 })],
+          earlierActiveClientIds: [],
+          planRenewals,
+        }),
+      ).toMatchObject({ renewalBase, renewalPercent });
+    },
+  );
+
   // Walkthrough finding 107: classes cancelled for low demand are an
   // indicator of their own; they never enter occupancy or held classes.
   it('counts the classes cancelled for the minimum apart from the held ones', () => {

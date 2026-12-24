@@ -11,6 +11,7 @@ const alert: OpenContactAlert = {
   photo: null,
   phone: '+591 70011005',
   startedOn: new Date('2026-10-01T00:00:00.000Z'),
+  coveredSince: null,
   planEndsOn: null,
   classesLeft: 3,
   promotionsRefused: false,
