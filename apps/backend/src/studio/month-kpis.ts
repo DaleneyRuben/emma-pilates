@@ -1,6 +1,7 @@
 // STU-003 counts for one America/La_Paz month. Percents round half away
-// from zero. Averages stay in tenths (times 10) so the page formats the
-// decimal and this function never leaves integers. New means this month's
+// from zero, but occupancy keeps 0 and 100 for none and all. Averages stay in
+// tenths (times 10) so the page formats the decimal and this function never
+// leaves integers. New means this month's
 // fact has plan days and the client has no earlier fact with plan days.
 // Renewal is booking's one «renovó» (owner decision 5): the share of the
 // real Plans that ended in the month and were renewed, as the Coordinator's
@@ -43,6 +44,14 @@ const sum = (values: readonly number[]) =>
 const percent = (numerator: number, denominator: number) =>
   denominator === 0 ? 0 : Math.round((100 * numerator) / denominator);
 
+// All or none of the places only when it is so: 199 of 200 is 99 % and 1 of
+// 300 is 1 %, since 100 and 0 are read as «todos» and «ninguno».
+const occupancy = (bookings: number, capacity: number) => {
+  const rounded = percent(bookings, capacity);
+  if (rounded === 0 && bookings > 0 && capacity > 0) return 1;
+  return rounded === 100 && bookings < capacity ? 99 : rounded;
+};
+
 const times10 = (numerator: number, denominator: number) =>
   denominator === 0 ? 0 : Math.round((10 * numerator) / denominator);
 
@@ -68,7 +77,7 @@ export const monthKpis = (input: {
 
   return {
     sessionsHeld,
-    occupancyPercent: percent(bookings, capacity),
+    occupancyPercent: occupancy(bookings, capacity),
     averageStudentsTimes10: times10(bookings, sessionsHeld),
     averageAttendanceTimes10: times10(attended, sessionsHeld),
     noShowPercent: percent(noShows, bookings),
