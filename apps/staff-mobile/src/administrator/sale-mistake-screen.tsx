@@ -36,8 +36,7 @@ const chargedLabel = (method: PaymentReviewDto["method"]) =>
 /**
  * E-D43/D43T «Venta con error»: who sold it and when she reported it, the
  * sale, and what she wrote. No action here: voiding stays on the web (Q14).
- * The sale's Branch is not in `PaymentReviewDto`, so «Vendido» shows the day
- * and time only.
+ * «Vendido» names the Branch that collected a cash sale; a transfer has none.
  */
 export function SaleMistakeScreen({ route }: { route: { params: SaleMistakeParams } }) {
   const { paymentId } = route.params;
@@ -82,7 +81,12 @@ export function SaleMistakeScreen({ route }: { route: { params: SaleMistakeParam
           { label: "Clienta", value: sale.clientName },
           { label: "Plan", value: sale.planName },
           { label: chargedLabel(sale.method), value: formatMoney(sale.amountDueCentavos) },
-          { label: "Vendido", value: formatDateTime(sale.submittedAt) },
+          {
+            label: "Vendido",
+            value: [formatDateTime(sale.submittedAt), mistake.branchName]
+              .filter(Boolean)
+              .join(" · "),
+          },
         ]}
         testID="sale-mistake-data"
       />

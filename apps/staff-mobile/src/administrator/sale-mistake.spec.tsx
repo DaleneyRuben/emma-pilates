@@ -66,6 +66,18 @@ describe("Venta con error (E-D43)", () => {
     expect(screen.queryByRole("button", { name: /Anular/ })).toBeNull();
   });
 
+  it("names the branch that collected it (E-D43)", async () => {
+    const screen = await openMistake({
+      [mistakeReportPath]: () =>
+        jsonResponse({
+          ...mistakeReport,
+          report: { ...mistakeReport.report, branchName: "Achumani" },
+        }),
+    });
+
+    expect(screen.getByLabelText("Vendido: vie 27 nov · 10:20 · Achumani")).toBeOnTheScreen();
+  });
+
   it("still says when it was reported when no name comes", async () => {
     const screen = await openMistake({
       [mistakeReportPath]: () =>
