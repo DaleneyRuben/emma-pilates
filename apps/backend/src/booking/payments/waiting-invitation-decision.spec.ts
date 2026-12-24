@@ -107,6 +107,18 @@ describe('the invitations that wait for the host’s Plan', () => {
       expect(waiting({ friends: [zoe, ana], limits: raised })).toEqual(['ana']);
     });
 
+    // The desk took the code of Zoe off and put it back after her class opened.
+    it('leaves the place of a class that opened before', () => {
+      const opened = { ...zoe, openedAt: at('2027-01-06T15:00:00Z') };
+      const raised = inviteLimitsFrom([
+        { createdAt: at('2026-10-23'), invitesPerHostPerMonth: 1 },
+        { createdAt: at('2027-01-15'), invitesPerHostPerMonth: 2 },
+      ]);
+      expect(
+        waiting({ passes: [opened], friends: [ana], limits: raised }),
+      ).toEqual([]);
+    });
+
     it('is the day she registered when the code came before', () => {
       const before = { ...ana, codeAddedAt: at('2027-01-02T15:00:00Z') };
       const elena = friend('elena', '2027-01-11T15:00:00Z');

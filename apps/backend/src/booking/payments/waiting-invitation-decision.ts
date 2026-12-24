@@ -43,6 +43,10 @@ const claimedAt = ({ registeredAt, codeAddedAt }: Invited): Date =>
     ? codeAddedAt
     : registeredAt;
 
+/** An open class holds its place, whatever the desk did since with her code. */
+const passClaimedAt = (pass: OpenedPass): Date =>
+  pass.openedAt < claimedAt(pass) ? pass.openedAt : claimedAt(pass);
+
 /** The host's Plan paid and not started when her friend registered. */
 const waitsFor = (
   friend: Invited,
@@ -103,7 +107,7 @@ export const decideWaitingInvitations = (input: {
     const taken = (moment: Date) =>
       passes.filter(
         (pass) =>
-          claimedAt(pass) <= moment &&
+          passClaimedAt(pass) <= moment &&
           (pass.openedAt <= moment || stillWaits(pass, moment)),
       ).length +
       promised.filter(
@@ -113,9 +117,9 @@ export const decideWaitingInvitations = (input: {
     // number never allowed both on the day that one registered.
     const outrun = passes.some(
       (pass) =>
-        claimedAt(pass) > claimed &&
-        stillWaits(friend, claimedAt(pass)) &&
-        taken(claimedAt(pass)) >= input.limits.highestSince(claimed),
+        passClaimedAt(pass) > claimed &&
+        stillWaits(friend, passClaimedAt(pass)) &&
+        taken(passClaimedAt(pass)) >= input.limits.highestSince(claimed),
     );
     const limit = Math.min(
       input.limits.at(registeredAt),

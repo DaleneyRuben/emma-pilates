@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { createPrismaOversight } from '../../src/booking/administration/prisma-oversight';
+import { createPrismaAdministratorClients } from '../../src/booking/clients/prisma-administrator-clients';
 import { createWaitingGuestPassJob } from '../../src/booking/payments/open-waiting-guest-passes';
 import {
   fixtures,
@@ -135,6 +136,15 @@ describe('a friend whom reception takes care of', () => {
       await expect(world.hasPass(ana)).resolves.toBe(true);
     });
 
+    it('loses it when she buys a single class instead', async () => {
+      const host = await hostOfPresale();
+      const ana = await world.friendOf(host, '2026-09-22');
+      await world.buys(ana, '2026-09-24', world.singleId);
+
+      await open();
+      await expect(world.hasPass(ana)).resolves.toBe(false);
+    });
+
     it('gets hers when she paid it before activating her account', async () => {
       const host = await world.newClient('Renata');
       await world.buys(host, '2026-09-21');
@@ -237,6 +247,58 @@ describe('a friend whom reception takes care of', () => {
 
       await expect(listedFor(host)).resolves.toHaveLength(1);
       await expect(listedFor(other)).resolves.toEqual([]);
+    });
+
+    it('stays with the host who won the class with her purchase', async () => {
+      const name = `Zoe ${randomUUID().slice(0, 8)}`;
+      const host = await world.newClient('Renata');
+      const other = await world.newClient('Otra anfitriona');
+      await world.buys(host, '2026-09-21');
+      const zoe = await withoutCode(name, '2026-09-22');
+      await world.moveCode(zoe, host, '2026-09-23');
+      await world.buys(zoe, '2026-09-24');
+      const won = [{ invitationStatus: 'bought', inviteReward: 'granted' }];
+      await expect(listedFor(host)).resolves.toMatchObject(won);
+
+      await world.moveCode(zoe, other, '2026-09-25');
+      await expect(listedFor(host)).resolves.toMatchObject(won);
+      await expect(listedFor(other)).resolves.toMatchObject([
+        { inviteReward: 'none' },
+      ]);
+      const rows = await oversightOf(name);
+      expect(new Set(rows.map(({ referralId }) => referralId)).size).toBe(2);
+
+      await world.moveCode(zoe, null, '2026-09-26');
+      await expect(listedFor(host)).resolves.toMatchObject(won);
+      await expect(listedFor(other)).resolves.toEqual([]);
+      await expect(oversightOf(name)).resolves.toMatchObject([
+        { referrerName: 'Renata', inviteReward: 'granted' },
+      ]);
+    });
+
+    it('counts her with the others, page by page and on the record', async () => {
+      const name = `Renata ${randomUUID().slice(0, 8)}`;
+      const host = await world.newClient(name);
+      await world.friendOf(host, '2026-09-22');
+      const zoe = await withoutCode('Zoe', '2026-09-22');
+      await world.moveCode(zoe, host, '2026-09-23');
+      await expect(
+        createPrismaAdministratorClients(world.prisma).read(host.clientId),
+      ).resolves.toMatchObject({ referredClientCount: 2 });
+      const pages = await Promise.all(
+        [1, 2].map((page) =>
+          createPrismaOversight(world.prisma, {
+            now: () => at('2026-09-28'),
+          }).listReferrals(
+            { query: name, page, pageSize: 1 },
+            world.administrator,
+          ),
+        ),
+      );
+      expect(pages.map(({ totalItems }) => totalItems)).toEqual([2, 2]);
+      const rows = pages.flatMap(({ items }) => items);
+      expect(rows.map((row) => row.referrerReferralCount)).toEqual([2, 2]);
+      expect(new Set(rows.map(({ referralId }) => referralId)).size).toBe(2);
     });
 
     it('leaves out an invitation removed before she activated it', async () => {

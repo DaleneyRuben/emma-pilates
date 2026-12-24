@@ -19,13 +19,38 @@ const bothInScope = (host: string, friend: string) =>
   Prisma.sql`${scopedClientWhere(host)} AND ${scopedClientWhere(friend)}`;
 
 /**
+ * Whoever the desk brought to a host: with the code she has now or, once she
+ * has her free class, with the host who gave it; and with a host who won a
+ * class with her purchase, whatever the desk did since with her code.
+ */
+const broughtByTheDesk = Prisma.sql`(
+  SELECT a.id, 1 AS rank, a.client_id AS friend_id,
+         COALESCE(pass.host_client_id, a.referrer_client_id) AS host_id
+  FROM booking.client_acquisitions a
+  LEFT JOIN booking.guest_passes pass
+    ON pass.friend_client_id = a.client_id AND pass.deleted_at IS NULL
+  WHERE a.deleted_at IS NULL
+  UNION ALL
+  SELECT reward.id, 2, sale.client_id, reward.client_id
+  FROM booking.allowance_adjustments reward
+  JOIN booking.subscriptions host_plan ON host_plan.id = reward.subscription_id
+  JOIN system.audit_records record
+    ON record.target_type = 'allowance_adjustment'
+   AND record.target_id = reward.id
+   AND record.action_code = 'allowance_adjustment.recorded'
+  JOIN booking.payments sale ON sale.id = record.correlation_id
+  WHERE reward.reason = 'invite_converted'
+    AND (reward.deleted_at IS NULL OR host_plan.ended_by_void)
+    AND sale.client_id <> reward.client_id
+)`;
+
+/**
  * Who invited whom, as the host and the desk read it. A registration in the
  * app writes a Referral, which never changes (PAY-001). A friend the desk
- * invited, or whose code it added or corrected, has none with that host, so
- * she is read from the code she has now and dated the day she was registered
- * (R22, 2026-12-24). One who has a free class is with the host who gave it,
- * and an invitation removed before she activated it is in none.
- * It is raw SQL, so it keeps the store-review wall itself (AFT-039).
+ * brought has none with that host, so she is read from what stands and dated
+ * the day she was registered (R22, 2026-12-24). An invitation removed before
+ * she activated it is in no list. It is raw SQL, so it keeps the store-review
+ * wall itself (AFT-039).
  */
 export const listedReferrals = () => Prisma.sql`(
   SELECT r.id, r.referrer_client_id, r.referred_client_id, r.state::text,
@@ -33,24 +58,21 @@ export const listedReferrals = () => Prisma.sql`(
   FROM booking.referrals r
   WHERE ${bothInScope('r.referrer_client_id', 'r.referred_client_id')}
   UNION ALL
-  SELECT a.id, held.host_id, a.client_id, 'pending', friend.created_at, NULL, NULL
-  FROM booking.client_acquisitions a
-  JOIN booking.clients friend ON friend.id = a.client_id
-  LEFT JOIN system.accounts account ON account.client_id = a.client_id
-  LEFT JOIN booking.guest_passes pass
-    ON pass.friend_client_id = a.client_id AND pass.deleted_at IS NULL
-  CROSS JOIN LATERAL (
-    SELECT COALESCE(pass.host_client_id, a.referrer_client_id) AS host_id
-  ) held
-  WHERE a.deleted_at IS NULL
-    AND held.host_id IS NOT NULL
-    AND ${bothInScope('held.host_id', 'a.client_id')}
-    AND (friend.deleted_at IS NULL OR account.activated_at IS NOT NULL)
-    AND NOT EXISTS (
-      SELECT 1 FROM booking.referrals r
-      WHERE r.referred_client_id = a.client_id
-        AND r.referrer_client_id = held.host_id
-    )
+  (SELECT DISTINCT ON (desk.friend_id, desk.host_id)
+          desk.id, desk.host_id, desk.friend_id, 'pending',
+          friend.created_at, NULL, NULL
+   FROM ${broughtByTheDesk} desk
+   JOIN booking.clients friend ON friend.id = desk.friend_id
+   LEFT JOIN system.accounts account ON account.client_id = desk.friend_id
+   WHERE desk.host_id IS NOT NULL
+     AND ${bothInScope('desk.host_id', 'desk.friend_id')}
+     AND (friend.deleted_at IS NULL OR account.activated_at IS NOT NULL)
+     AND NOT EXISTS (
+       SELECT 1 FROM booking.referrals r
+       WHERE r.referred_client_id = desk.friend_id
+         AND r.referrer_client_id = desk.host_id
+     )
+   ORDER BY desk.friend_id, desk.host_id, desk.rank, desk.id)
 )`;
 
 /** What to select from `listedReferrals`, under the alias `r`. */
@@ -69,3 +91,14 @@ export const readReferralsOfHost = (
     FROM ${listedReferrals()} r
     WHERE r.referrer_client_id = ${hostClientId}::uuid
     ORDER BY r.created_at DESC, r.id DESC`;
+
+export const countReferralsOfHost = async (
+  prisma: Pick<PrismaClient, '$queryRaw'>,
+  hostClientId: string,
+): Promise<number> => {
+  const [{ total }] = await prisma.$queryRaw<[{ total: number }]>`
+    SELECT count(*)::int AS total
+    FROM ${listedReferrals()} r
+    WHERE r.referrer_client_id = ${hostClientId}::uuid`;
+  return total;
+};
