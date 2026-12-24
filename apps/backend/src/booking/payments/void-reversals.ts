@@ -189,16 +189,14 @@ export const reverseWhatTheSaleGranted = async (
   context: VoidContext,
 ): Promise<void> => {
   const other = await otherRealSale(transaction, context);
-  await releaseFounderPlace(
-    transaction,
-    context,
-    await otherRealSale(transaction, context, 'founder'),
-  );
+  const otherPlan = await otherRealSale(transaction, context, 'plan');
+  await releaseFounderPlace(transaction, context, otherPlan);
   await reverseRewards(
     transaction,
     context,
     (record) => audit(transaction, context, record),
     other,
+    otherPlan,
   );
   await cancelIncludedEvaluations(transaction, context);
   await closeWaitlistEntries(transaction, context);

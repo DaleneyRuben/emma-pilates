@@ -129,7 +129,9 @@ En cada venta: NIT o CI, nombre o razón social, y una marca de "factura emitida
 
 ### 5.2 Clase de regalo para clientas nuevas
 
-+1 clase sumada automáticamente al **primer plan de la vida** de la clienta, al aprobarse el pago. No aplica a fundadoras.
++1 clase sumada automáticamente al **primer plan de la vida** de la clienta, de 4 clases o más, al aprobarse el pago. No aplica a fundadoras.
+
+Una **clase suelta** no la da ni la gasta (24-12-2026): quien compra una suelta y después su primer plan recibe el regalo en ese plan. Si ese plan se anula y no usó el regalo, lo recibe con su siguiente plan.
 
 ### 5.3 Invita a una amiga (reemplaza el crédito por referidos)
 

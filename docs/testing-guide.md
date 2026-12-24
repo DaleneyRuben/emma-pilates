@@ -7965,10 +7965,10 @@ B. **The three surfaces.** Open that Client's **Mi plan** (12), her summary
    as Camila (S06), and her detail in the admin web (AW22, at 1440 px and at
    420 px). Each reads «Clases extra: 1 · Cortesía». A Client with no extra
    class shows no line.
-C. **The gift.** The first approved Payment in a Client's life adds one
-   class with reason `gift_new_client`, and the line then reads «Clases extra:
-   1 · Regalo de bienvenida». A founder and a courtesy Plan do not get it,
-   and a second Payment does not add it again. The automated suites cover
+C. **The gift.** The first Plan a Client buys in her life adds, when its
+   Payment is approved, one class with reason `gift_new_client`, and the line then reads «Clases extra:
+   1 · Regalo de bienvenida». A founder, a courtesy Plan, and a single
+   class do not get it (Test 283), and a second Plan does not add it again. The automated suites cover
    that grant; no screen records the first cash Payment's gift yet (Test 89
    adds the form).
 
@@ -16083,3 +16083,17 @@ H. **Money.**
    - Sales tax (6-08). 99 % is accepted, 100 % refused.
 
 Specs: `split-pause-end`, `paid-days-*`, `health-pause-erase-note`, `invite-reward-any-order` and `notifications` (all `.integration-spec.ts`), `waiting-invitation-decision.spec.ts`, `keep-paid-days.spec.ts`.
+
+## Test 283: the gift class comes with the first Plan (2026-12-24)
+
+Deploy the server first: no migration, no screen changes, and the apps on 1.6.0 keep working. Use a Client who is not a founder: with the founder places taken, or with **Fundadoras** at 0 in Ajustes. «Clases extra: 1 · Regalo de bienvenida» is what her file in the web, her summary in the Staff app and **Mi plan** say.
+
+A. **A single class first.** Sell her «Clase suelta» in cash: no line, and one class. Sell her a Plan of 8: the line appears there, with 9 classes to use. The same buying both in the app, by transfer, and approving them.
+B. **A plan first.** The Plan brings the gift. A single class or another Plan bought after brings nothing.
+C. **A voided single class.** Void the single class, before or after she buys the Plan: the Plan has its gift.
+D. **A voided Plan.** Void the Plan with the gift unused: it is gone, also when she still has the single class, and her next Plan brings it. Void it after she used the gift: her next Plan is sold as usual, with no second gift.
+E. **In review.** With one of the two in review, the other cannot be sold («payment_pending_exists»). Once approved, the Plan is the one with the gift, in either order.
+F. **A founder.** No gift, also when she bought a single class before the Plan that made her a founder.
+G. **Who invited her.** Nothing changes: a single class of the friend still counts as her first purchase.
+
+Specs: `gift-class-first-plan.integration-spec.ts`, `gift-class.spec.ts`, `hidden-first-plan.integration-spec.ts`.

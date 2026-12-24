@@ -31,18 +31,14 @@ export const standingPlanWhere = {
   kind: PaymentKind.PLAN,
 } satisfies Prisma.PaymentWhereInput;
 
-// The first real Payment of the Client's life, excluding the one being
-// confirmed. A retry finds it already confirmed and applies nothing.
+/** A single class counts: this is not what decides the Gift Class. */
 export const hasEarlierRealPayment = async (
   transaction: Transaction,
-  input: { clientId: string; paymentId?: string },
+  input: { clientId: string },
 ): Promise<boolean> => {
   const earlier = await transaction.payment.findFirst({
     where: {
       clientId: input.clientId,
-      ...(input.paymentId === undefined
-        ? {}
-        : { id: { not: input.paymentId } }),
       ...standingSaleWhere,
     },
     select: { id: true },

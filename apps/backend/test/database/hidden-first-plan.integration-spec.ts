@@ -90,20 +90,17 @@ describe('a hidden first plan still counts (PostgreSQL)', () => {
     return { clientId: client.id, paymentId };
   };
 
-  it('keeps the gift class from being granted again on the next Plan', async () => {
+  it('counts her as somebody who already bought, for an invitation', async () => {
     const { clientId } = await buyerOfHiddenPlan();
 
     await expect(
       prisma.$transaction((transaction) =>
-        hasEarlierRealPayment(transaction, {
-          clientId,
-          paymentId: randomUUID(),
-        }),
+        hasEarlierRealPayment(transaction, { clientId }),
       ),
     ).resolves.toBe(true);
   });
 
-  it('keeps the next Plan from being priced as a founder first Plan', async () => {
+  it('keeps the next Plan from the gift class and from a founder first price', async () => {
     const { clientId } = await buyerOfHiddenPlan();
 
     await expect(

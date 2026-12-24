@@ -8,4 +8,6 @@ Extra classes are recorded as **Allowance Adjustments** (`gift_new_client`, `inv
 
 The cap applies to every way a Booking is made. On the Waitlist the owner chose (2026-10-23) that a client at her cap cannot join that week's Waitlist unless she has an extra class left, and promotion skips — but keeps queued — a client who reached her cap after joining.
 
-Only an Administrator makes courtesy, class-return, and Campaign adjustments. The Gift Class (+1 on the first real Subscription of a Client's life, not for founders) and the invitation reward are applied by the system.
+Only an Administrator makes courtesy, class-return, and Campaign adjustments. The Gift Class (+1 on the first Plan a Client buys in her life, not for founders) and the invitation reward are applied by the system.
+
+**A single class is not her first Plan (owner, 2026-12-24, for 1.7.0).** It neither brings the Gift Class nor uses it up: who buys a single class and then her first Plan gets the gift on that Plan. What is a single class is what the founder's 15 % leaves out ([ADR-0008](./0008-founder-membership.md)). When the Plan that held an unused gift is voided, the gift passes to another Plan of hers, never to a single class; without one, her next Plan brings it. A gift already used stays used, and no other comes. The reward of who invited is another rule: there a single class still counts as a purchase.

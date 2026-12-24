@@ -19,7 +19,7 @@ type Transaction = Prisma.TransactionClient;
 export const otherRealSale = (
   transaction: Transaction,
   context: VoidContext,
-  sale: 'any' | 'founder' = 'any',
+  sale: 'any' | 'plan' = 'any',
 ) =>
   transaction.payment.findFirst({
     where: {
@@ -29,7 +29,7 @@ export const otherRealSale = (
       state: PaymentState.CONFIRMED,
       method: { not: PaymentMethod.COURTESY },
       planPriceCentavos: { gt: 0 },
-      ...(sale === 'founder' ? { classAllowanceSnapshot: { gt: 1 } } : {}),
+      ...(sale === 'plan' ? { classAllowanceSnapshot: { gt: 1 } } : {}),
     },
     orderBy: [{ decidedAt: 'asc' }, { id: 'asc' }],
     select: {
@@ -83,7 +83,7 @@ const removeAdjustment = async (
 };
 
 // The gift class lives on the voided Subscription. Unspent, it is removed;
-// when another real sale of hers remains, it moves to that sale's Plan.
+// when another Plan of hers remains, it moves there, never to a single class.
 const reverseGift = async (
   transaction: Transaction,
   context: VoidContext,
@@ -337,8 +337,9 @@ export const reverseRewards = async (
   context: VoidContext,
   audit: VoidAudit,
   other: OtherSale,
+  otherPlan: OtherSale,
 ): Promise<void> => {
-  await reverseGift(transaction, context, audit, other);
+  await reverseGift(transaction, context, audit, otherPlan);
   await reverseFriendReward(transaction, context, audit, other);
   await reowe(transaction, context, audit);
   await reoweCampaignClasses(transaction, context, audit);

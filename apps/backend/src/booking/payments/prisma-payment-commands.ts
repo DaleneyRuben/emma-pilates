@@ -126,7 +126,8 @@ import {
   grantInviteReward,
 } from './grant-invite-reward';
 import { collectOwedCampaignClasses } from './owed-campaign-classes';
-import { hasEarlierRealPayment, standingPlanWhere } from './gift-class-history';
+import { hasEarlierPlanPayment } from './founder-plan-history';
+import { standingPlanWhere } from './gift-class-history';
 import { hasPaidPlan } from './host-paid-plan';
 import { readRewardsWithoutPass } from './reward-without-pass';
 import { readWaitingInvitations } from './waiting-invitations';
@@ -410,7 +411,8 @@ export function createPrismaPaymentCommands(
       hidden: false,
       priceCentavos: payment.planPriceCentavos,
       founder,
-      earlierRealPayment: await hasEarlierRealPayment(transaction, {
+      classAllowance: payment.classAllowanceSnapshot,
+      earlierPlan: await hasEarlierPlanPayment(transaction, {
         clientId: payment.clientId,
         paymentId: payment.id,
       }),
