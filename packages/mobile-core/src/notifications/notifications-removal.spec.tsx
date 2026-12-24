@@ -30,7 +30,7 @@ const page = {
   nextCursor: null,
 };
 
-function createFetcher() {
+function createFetcher(deleteStatus = 204) {
   const calls: string[] = [];
   const fetcher = jest.fn((input: RequestInfo | URL, init?: RequestInit) => {
     const path = typeof input === "string" ? input : input.toString();
@@ -39,7 +39,7 @@ function createFetcher() {
     if (method === "GET" && path.startsWith("/api/v1/notifications")) {
       return Promise.resolve(jsonResponse(page));
     }
-    return Promise.resolve(jsonResponse(null, 204));
+    return Promise.resolve(jsonResponse(null, method === "DELETE" ? deleteStatus : 204));
   }) as unknown as typeof globalThis.fetch;
   return { calls, fetcher };
 }
@@ -88,6 +88,21 @@ describe("NotificationsScreen removal", () => {
       "DELETE /api/v1/notifications/n1",
       "POST /api/v1/notifications/n1/restore",
     ]);
+    expect(screen.queryByText("Notificación borrada")).not.toBeOnTheScreen();
+  });
+
+  // Audit 1.7.0, 2-181: a 500 left the notice «borrada» until the next open.
+  it("brings the notification back when the server does not remove it", async () => {
+    const { calls, fetcher } = createFetcher(500);
+    const screen = await renderScreen(fetcher);
+    await waitFor(() => expect(screen.getByText("Pago confirmado")).toBeOnTheScreen());
+
+    await fireEvent.press(
+      screen.getAllByRole("button", { name: "Borrar", includeHiddenElements: true })[0]!,
+    );
+
+    await waitFor(() => expect(calls).toEqual(["DELETE /api/v1/notifications/n1"]));
+    await waitFor(() => expect(screen.getByText("Pago confirmado")).toBeOnTheScreen());
     expect(screen.queryByText("Notificación borrada")).not.toBeOnTheScreen();
   });
 
