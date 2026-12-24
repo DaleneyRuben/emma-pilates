@@ -80,7 +80,7 @@ numbered tests.
 | One left margin, error screens and profiles | The band, section titles, cards and footers share one 16 pt left edge; «No pudimos verificar tu enlace», «Enlace ya utilizado» and «Correo verificado» use the payment status layout; both Perfil screens end with «Ayuda y legal»; Staff Perfil has the deep-rose identity card and serif section titles (Test 204) | No «Términos y condiciones» row yet: the public site has no terms page |
 | Sharing the code from one card | Client «Invita a una amiga» and Staff «Tu código de referido» show the code on one line with «Copiar código», «Compartir tu código» (the system sheet with the invite link) and «Editar código» in the same card; a friend who signs up with a Trainer's code becomes that Trainer's Client (Test 205) | The link's app half needs the 1.3.0 native build |
 | A bounced email | «Revisa tu correo» says «El correo rebotó» with «Cambiar correo» once Resend reports a hard bounce; the Clientas file says «El correo rebotó» instead of «Pendiente de activación» and offers no resend (Test 206) | The admin web cannot change a Client's email (IDN-008); she corrects it in the app, or the Staff app corrects a staff invitation |
-| Fixes from the testing session | The Staff app keeps answering after «Ahora no» on the first sign-in with Face ID; no «Save Password?» over «¿Entrar con Face ID?»; a triaged comment's notice turns read; a friend without a Guest Pass reads «No recibió la clase gratis.»; Inicio says whose code was not active (Test 207) | «Save Password?» needs a real iPhone |
+| Fixes from the testing session | The Staff app keeps answering after «Ahora no» on the first sign-in with Face ID; no «Save Password?» over «¿Entrar con Face ID?»; a triaged comment's notice turns read; Inicio says whose code was not active (Test 207) | «Save Password?» needs a real iPhone |
 | «Cerrar sesión» last | Both Perfil screens end with **Cerrar sesión** alone on a white card in brick red (`#A04640`); «Cuenta» (Client) and «Ajustes» (Staff) no longer hold it; the «¿Cerrar sesión?» sheet's button is filled in the same red; the Client keeps the version and «Cerrar mi cuenta» under it, the Staff app has nothing under it (Test 208) | The iPad's Perfil (18T) keeps its outlined «Cerrar sesión» in the left column: its board was not redrawn |
 | Perfil with no single-row group | Every role's Perfil: the Role and Branches under the Staff name, «Tu cuenta» gone; Client «Tu plan» · «Ajustes» · «Ayuda», Staff «Tus pagos» (the Administradora «Administración») · «Ajustes» · «Ayuda» (none for the Administradora or while seeing the app as someone); «Envíanos tu opinión» and «Preguntas frecuentes» (the support page); no group with one row, with or without Face ID; a two-line footer straight on the page in `#8A5B57` with «Política de privacidad» (and the Client's «Cerrar mi cuenta») (Test 209) | The iPad's Perfil (18T) keeps its outlined «Cerrar sesión» and puts the footer in the left column: its board was not redrawn. The Face ID switch keeps its note under the label («Sin escribir tu contraseña»), which the boards do not draw |
 | No badge after sign-out | Signing out releases this phone's push registration (`account_devices` row `logout`, even if an older session of the phone was never revoked), so nothing reaches the icon after a sign-out or a reinstall; the app icon's badge is cleared whenever nobody is signed in (Test 210) | The icon badge needs push permission and a real push to be seen |
@@ -108,7 +108,7 @@ screen's look is also walked by Test 189 against its board under `design/`.
 | 08 Elige tu plan, 09 Detalle del plan, 10 Pago, 11 Estado del pago | 10, 19, 41, 51, 53, 70, 81, 87, 88, 89, 112, 126, 176, 186, 238 |
 | 12 Mi plan | 5, 18, 71, 81, 85, 87, 88, 89, 158, 160, 238 |
 | 13 Evaluación nutricional (with the booked ones since FIX-057, the appointment block since C5), 14 Confirmar evaluación | 15, 18, 19, 54, 93, 112, 149, 151, 160, 186, 208, 238 |
-| 16 Invita a una amiga (17 Mi crédito retired by PAY-005) | 10, 18, 86, 238 |
+| 16 Invita a una amiga (17 Mi crédito retired by PAY-005) | 10, 18, 86, 238, 284 |
 | 18 Perfil, 19 Notificaciones | 9, 18, 46, 54, 60, 104, 105, 151, 160, 176, 186, 208, 238 |
 | 20 Recuperar contraseña, 21 Crea tu contraseña | 1, 5, 6, 57, 71, 238 |
 | 22 Editar perfil, 23 Cambiar contraseña, 24 Cerrar mi cuenta | 9, 34, 35, 49, 50, 52, 53, 104, 238 |
@@ -1805,16 +1805,10 @@ Log in as `sofia@example.com` and open **Perfil** (`C18`). Under «Tu plan»
 the rows read **Plan actual**, **Evaluación nutricional**, **Invita a una
 amiga** and **Facturas** (Test 209); there is no **Mi crédito**.
 
-Tap **Invita a una amiga** (`C16`, Test 176 D). One Lino card holds «Tu
-código» with `REF-SOFIA` large in Lora and an outlined copy icon («Copiar
-código»), the solid **Compartir tu código** under it (the system share sheet,
-with a message that contains the code) and **Editar código** centred below.
-«Cómo funciona» is three plain lines («1. Compartes tu código.», «2. Tu amiga
-toma una clase gratis.», «3. Si compra su primer plan, tú ganas una clase.»)
-over «Una amiga por mes. La clase gratis es una sola vez para ella.». «Tus
-invitadas» lists each friend with her initials and status; with none it reads
-«Aún no invitaste a nadie. Cuando una amiga use tu código, la verás aquí.» as
-plain text. Nothing mentions Credit (PAY-005). Mariana sees the same screen with `REF-MARIANA`.
+Tap **Invita a una amiga** (`C16`). The screen is the one of Test 284 I: her
+code `REF-SOFIA` with **Copiar** and **Editar**, **Compartir tu código** and
+**Tus invitadas**. Nothing mentions Credit (PAY-005). Mariana sees the same
+screen with `REF-MARIANA`.
 
 ### B. Buy a Plan with a bank transfer
 
@@ -8283,13 +8277,11 @@ Credit is retired (PAY-005); this screen never shows it. Use the fixtures (Test 
 ### A. The screen (Client app `16`)
 
 1. Log in as `lucia@example.com` and open **Invita a una amiga** from Home
-   or from Perfil. The top bar reads «Invita a una amiga», the card shows
-   her code `REF-LUCIA` with **Compartir**, and the note reads «Comparte tu
-   código. Tu amiga recibe una clase gratis, una sola vez. Cuando compre su
-   primer plan, tú ganas una clase.». There is no **Tu crédito** row.
-2. The list names each friend with her status: «Registrada», «Clase
-   reservada», or «Compró su plan». With nobody invited it reads «Aún no
-   has invitado a nadie. ¡Comparte tu código!».
+   or from Perfil: her code `REF-LUCIA` on the screen of Test 284 I. There is
+   no **Tu crédito** row.
+2. **Tus invitadas** opens the list, which names each friend with her status:
+   «Registrada», «Clase reservada», or «Compró su plan». With nobody invited
+   it reads «Aún no invitaste a nadie.».
 
 `GET /api/v1/clients/current/referrals` returns the code and each friend's
 `invitationStatus` (`registered`, `class_booked`, `bought`). The credit fields stay as deprecated zeros; screen `17` is retired.
@@ -11098,13 +11090,7 @@ C. **A class on a frozen day.** Since C1 (Test 186 C) Reservar shows the
    23 de noviembre.», the grey button **No disponible durante la
    pausa**, and **Elegir otro día**, which goes back to the list. A
    class on Thursday 19 books as usual.
-D. **Invita a una amiga.** **Perfil › Invita a una amiga**: one Lino card
-   with «TU CÓDIGO», `CARLA` in large Lora and a 44 pt outlined copy icon
-   (VoiceOver «Copiar código»; the toast «Código copiado»), the solid
-   **Compartir tu código** right under it, and **Editar código** centred
-   below. No Rosa profundo block, no second share button. «Cómo funciona»
-   is three plain lines and «Una amiga por mes…»; «Tus invitadas» with none
-   is one line of plain text.
+D. **Invita a una amiga.** Replaced by the screen of Test 284 I.
 E. **Mi plan.** Tap Inicio's plan row: a Lino card with «Trimestral 24
    clases» and a green «Activo» dot («Por vencer» amber, «Vencido» grey),
    «25 clases restantes» in large Lora, and one line «24 del plan + 1 de
@@ -12284,8 +12270,8 @@ J. **Evaluación nutricional (13T–15T).** With nothing booked: the offer and
    beside it. With a booked Evaluation: the coming ones on the left, «¿Otra
    evaluación?» and «Anteriores» on the right. Confirma tu cita: a centred
    520 pt column with its button at the same width.
-K. **Invita a una amiga (16T).** The code card and «Cómo funciona» on the
-   left, «Tus invitadas» on the right.
+K. **Invita a una amiga (16T).** The code in a centred 460 pt column under the
+   two friends (Test 284 I); «Tus invitadas» is its own screen, 640 pt wide.
 L. **Mis facturas (17T).** The invoices in the 392 pt panel with the NIT
    note under them; the right panel says «Elige una factura» («Toca una
    factura de la lista para ver sus datos y descargarla aquí.») until one is
@@ -12586,20 +12572,9 @@ D. **The Staff invoice (E-D19, E-D20, E-D27, E-D28, E-D29, E-D30).** As Paola,
    and **Cancelar**. Nothing is attached until **Subir factura**; then
    «Factura subida» as before. Cancelling the picker after **Cambiar** keeps
    the file already chosen; the × clears it.
-E. **Invita a una amiga (C16, C16s, C16g, C16h).** As Lucía (paid Plan in
-   force), the code card is the deep-rose hero: white code, outlined white
-   copy button, a white **Compartir tu código** with the share icon (also in
-   the Staff app's «Tu código de referido», E-F13) and a white **Editar
-   código** link. **Compartir tu código** opens the phone's own share sheet with the
-   text and `https://links.emmapilatesstudio.com/client/invite/LUCIA`. «Tus
-   invitadas» shows under each status its next step: «Todavía no reservó su
-   clase gratis.», «Si compra su primer plan, ganas una clase.» or «Ganaste 1
-   clase. Ya está en tu plan.». «Cómo funciona» ends with «Puedes invitar a una
-   amiga por mes.». As Mariana (no Plan) the card shows the code with «Se
-   activa cuando compres un plan.» and a white **Comprar un plan** on the
-   deep-rose card, which opens the Plans; there is no share or edit button,
-   and no «Tus invitadas» while she has invited nobody. The link itself opens no page yet
-   (CW01 waits for approval).
+E. **Invita a una amiga (C16, C16s, C16g, C16h).** Replaced by the screen of
+   Test 284 I. The Staff app's «Tu código de referido» (E-F13) keeps the rose
+   card with **Copiar**, **Compartir tu código** and **Editar código**.
 
 ## Test 202: the invite link and the guest's Inicio (mejoras del recorrido 13, 19, 22)
 
@@ -12634,8 +12609,8 @@ E. **After installing (CW01b, C01b8).** Android: on the first launch the app
    asks Google Play for the install referrer once and «Crea tu cuenta» opens
    with the code. iPhone: the first time «Crea tu cuenta» opens with no code
    it reads the clipboard once (iOS asks to allow pasting) and, for a live
-   Client code, offers «¿Te invitó Lucía? · Usa su código y tu primera clase
-   es gratis.» with **Usar código LUCIA** / **No, gracias**. A build older than
+   Client code, offers «¿Te invitó Lucía? · Usa su código al crear tu
+   cuenta.» with **Usar código LUCIA** / **No, gracias**. A build older than
    1.3.0 reached by an update offers neither and keeps working.
 F. **The guest's Inicio (C02f).** Register a friend with the code of a host
    with a paid Plan and verify her: Inicio's card reads «Te invitó Lucía»
@@ -12768,9 +12743,9 @@ and the Staff app on the Android emulator.
 
 A. **The Client's card.** In the Client app open Perfil → «Invita a una
    amiga». One card holds the code on a single line (a long code shrinks,
-   never wraps), **Copiar código** («Código copiado»), **Compartir tu código**
-   (the system sheet with `https://links.emmapilatesstudio.com/client/invite/CODE`)
-   and **Editar código**, which edits it in place.
+   never wraps) with **Copiar** («Código copiado») and **Editar**, which edits
+   it in place; under it **Compartir tu código** (the system sheet with
+   `https://links.emmapilatesstudio.com/client/invite/CODE`).
 B. **The Trainer's card.** Log in to the Staff app as a fixture Trainer and
    open Perfil → «Tu código de referido». The same card on Rosa Emma 600, with
    «Cómo funciona» in three steps («Compartes tu código o tu enlace con tus
@@ -12831,8 +12806,8 @@ C. **A triaged comment (E-F20).** Send a comment from the Client app, then
    it back to «Nuevo» does not.
 D. **A friend without a free class (#20, #22).** Register a friend with
    MARIANA's code (no paid Plan) and verify her: Mariana's «Tus invitadas»
-   reads «Rosa A. · Registrada · No recibió la clase gratis.», the same as a
-   second friend of Lucía's in one month. The friend's Inicio reads «El código
+   reads «Rosa A. · Registrada», like any other friend, with no line about the
+   free class; the same for a second friend of Lucía's in one month. The friend's Inicio reads «El código
    de Mariana todavía no está activo» (`GET /clients/current/subscription`
    answers `inactiveInvite`).
 
@@ -13405,8 +13380,8 @@ H. **Mis facturas (C17).** «Lista» and «En preparación» as outline labels,
 I. **Confirma tu cita (C14).** The slot is the main card with the hour in
    large type and the plank drawing; a refusal is a red line.
 J. **Tus invitadas (C16s).** With friends invited, each row shows the
-   friend's initial on a dark disc, her name, the invitation's status and
-   the next step (owner decision 2).
+   friend's initial on a disc, her name and the invitation's status; a line
+   under it only for «Ganaste 1 clase».
 
 ## Test 218: the staff shell, the trainer's day, the front desk's day and the nutritionist in the redesign (PR 5 of 7)
 
@@ -14697,8 +14672,8 @@ G. **Evaluación nutricional (C13, C14).** Nothing booked: the offer line, the
    evaluación» disabled until the receipt is chosen. Change the cancellation
    window on the admin web (to 3 h) and reopen: every line follows.
 H. **Perfil and the rest (C16 to C25).** El estudio › Cómo funciona el
-   estudio has the short rows («Reserva y cancela hasta 2 h 30 antes.», «Una
-   amiga al mes: clase de regalo.»…). The welcome reads «Tres cosas para tu
+   estudio has the short rows («Reserva y cancela hasta 2 h 30 antes.», «Con un
+   plan, regalas 1 clase gratis por mes.»…). The welcome reads «Tres cosas para tu
    primera clase:» (not on the iPad). Invita a una amiga: «Aún no invitaste a
    nadie.»; a friend who bought «Ganaste 1 clase». Editar perfil: two cleared
    fields show only their messages; three show «Faltan 3 datos para guardar».
@@ -15951,6 +15926,8 @@ M. **The look of the shared parts, both apps, phone and tablet.**
    - On a tablet, «Reserva confirmada» is 460 wide and centred. A one-line notice is about 48 tall.
    - «Algo salió mal» is all red; a wait is not an error, so its clock and its words are Plomo («Demasiadas solicitudes…» in sign-up, change of email and forgotten password).
    - «Cómo llegar» stays on one line at 360 and 390.
+   - On an Android tablet held sideways, open a phone screenshot as the receipt
+     («Tu comprobante»): the note under it reads whole over «Cambiar comprobante».
    - With the phone's largest text, «ACTIVO» shows whole in Mi plan.
    - In the Staff app, «quedan 3 lugares» sits on the right, under «5/8 reservas».
    - Historial's summary takes two lines and does not touch its drawing. A guest's initial is Plomo on #EFE1DD.
@@ -16102,7 +16079,7 @@ Specs: `gift-class-first-plan.integration-spec.ts`, `gift-class.spec.ts`, `hidde
 
 ## Test 284: the free classes of the month (2026-12-24)
 
-The server's part ([booking ADR-0025](../booking/docs/adr/0025-an-invitation-keeps-the-number-it-was-made-under.md)). No migration; every field is new and optional, so the apps on 1.6.0 keep working. The screens come after their drawings are approved; until then, read the answers.
+The server's part ([booking ADR-0025](../booking/docs/adr/0025-an-invitation-keeps-the-number-it-was-made-under.md)). No migration; every field is new and optional, so the apps on 1.6.0 keep working. The app's screens are in I to L.
 
 A. **The number.** As the Administrator, `PUT /api/v1/administrator/studio-settings` takes `invitesPerHostPerMonth`, a whole number from 1 to 10; 0, 11 and 1.5 are refused. Left out, the value stays. It saves a new version and the audit record says the number before and after. The Assistant cannot save it.
 B. **The host.** `GET /api/v1/clients/current/referrals` says `monthlyInviteLimit`, `monthlyFreeClassesGiven`, `monthlyInvitesLeft` and, only with none left, `nextInviteOn`, the first day of the next month in Bolivia. A friend whose class still waits for the host's Plan holds one; a friend who bought before getting hers holds none.
@@ -16114,7 +16091,16 @@ G. **At once.** With 2, three friends verify together: two classes, and one reas
 
 H. **The admin web.** In **Ajustes › Reglas del estudio** the Administrator reads «Clases gratis que cada clienta puede regalar por mes» with 1 and «Una por amiga.», under the days a Client can book ahead. With 0, 11 or nothing it says «Entre 1 y 10 clases.» and saves nothing; with 3 it saves. The Coordinator reads «3 clases» and has no field. «Reglas fijas» says «1 clase de invitada por persona · +1 clase cuando la amiga compra».
 
-Specs: `studio-rules-page.spec.tsx`, `monthly-invites.integration-spec.ts`, `invite-limits.spec.ts`, `waiting-invitation-decision.spec.ts`, `guest-pass.spec.ts`, `studio-settings.spec.ts`.
+I. **Invita a una amiga (Client app, C16, 16T).** On a phone, a 320 pt phone, a tablet upright and on its side, and with the largest type. A pink circle and two friends in the cobra from the top edge of the screen, «Gana una clase por cada amiga», «Cuando compre su primer plan.», the code with **Copiar** and **Editar**, **Compartir tu código**, the month's line and **Tus invitadas** with how many. On a phone the friends run off both sides. All of it scrolls, the back control too, and nothing passes under the status bar.
+   - The line, with the number at 1: «Tu próxima amiga recibe 1 clase gratis.»; after a friend got hers, «Ya regalaste tu clase gratis. El próximo mes tienes otra.» With 3: «Tus próximas 3 amigas reciben 1 clase gratis cada una.», then 2, then 1; with all given, «Ya regalaste tus 3 clases gratis. El próximo mes tienes más.»
+   - A code of nine letters or more, or large type, takes its own row, with **Copiar** and **Editar** under it. One just changed has no **Editar**: under the card, «Podrás cambiarlo de nuevo el …».
+   - Without a Plan: «Se activa cuando compres un plan.» beside the code, **Comprar un plan**, and «Con un plan, tu próxima amiga recibe 1 clase gratis.»; **Tus invitadas** only if she has some.
+   - Against an older API the line is missing and the rest works.
+J. **Tus invitadas (C16s, C16b).** Its own screen. A friend who bought reads «Ganaste 1 clase» only once the API says the class is won (`inviteReward` `owed` or `granted`); a friend with no free class reads like the others. With nobody, the two friends and «Aún no invitaste a nadie.», and the row before it has no number.
+K. **The words around it.** The shared message is «Únete a Emma Pilates Studio con mi código CODE.» and the link. «¿Te invitó Lucía?» says «Usa su código al crear tu cuenta.» El estudio › Cómo funciona el estudio: «Con un plan, regalas 1 clase gratis por mes.», or «3 clases», up to a minute after it is saved.
+L. **VoiceOver on Inicio.** With nothing booked and nobody invited: «Evaluación nutricional», «Agenda tu cita»; «Invita a una amiga», «Comparte tu código».
+
+Specs: `referrals.spec.tsx`, `invite-layout.spec.ts`, `invite-copy.spec.ts`, `studio-screens.spec.tsx`, `registration-clipboard.spec.tsx`, `studio-rules-page.spec.tsx`, `monthly-invites.integration-spec.ts`, `invite-limits.spec.ts`, `waiting-invitation-decision.spec.ts`, `guest-pass.spec.ts`, `studio-settings.spec.ts`.
 
 ## Test 285: an evaluation is no plan for the founder's 15 % (2026-12-24)
 
