@@ -66,8 +66,6 @@ export function Pill({
       accessibilityLabel={accessibilityLabel}
       accessibilityRole="button"
       accessibilityState={{ selected }}
-      // The 38–40 pt tiles reach 44 with the slop.
-      hitSlop={{ bottom: 3, left: 0, right: 0, top: 3 }}
       onPress={onPress}
       style={[styles.pill, chipStyles.box, fill && styles.fill, selected && chipStyles.boxSelected]}
     >
@@ -133,14 +131,14 @@ export function LastDayField({ onPress, value }: { onPress: () => void; value: s
 
 export const pillRow = { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm } as const;
 
-// Boards N07–N08: the day tiles are 40 tall with radius 12; the date tiles 48
+// Boards N07–N08: the day tiles are 44 tall with radius 12; the date tiles 48
 // wide; both keep palette B's chosen and outlined looks.
 const styles = StyleSheet.create({
   pill: {
     alignItems: "center",
     borderRadius: radii.pill,
     justifyContent: "center",
-    minHeight: 38,
+    minHeight: 44,
     minWidth: 48,
     paddingHorizontal: spacing.mdLg,
   },
@@ -158,10 +156,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.mdLg,
   },
   lastDayValue: { alignItems: "center", flexDirection: "row", gap: 6 },
-  fill: { borderRadius: 12, flex: 1, minHeight: 40, minWidth: 0, paddingHorizontal: 0 },
+  fill: { borderRadius: 12, flex: 1, minHeight: 44, minWidth: 0, paddingHorizontal: 0 },
   tile: {
     alignItems: "center",
-    borderColor: colors.borderSoft,
+    borderColor: colors.borderStrong,
     borderRadius: 12,
     borderWidth: 1,
     gap: spacing.xxs,

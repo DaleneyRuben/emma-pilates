@@ -280,13 +280,13 @@ const styles = StyleSheet.create({
   half: { flex: 1, minWidth: 0 },
   // A tablet day with nothing to list beside it keeps a phone's centred column.
   tablet: { alignSelf: "center", maxWidth: 560, width: "100%" },
-  split: { flex: 1, flexDirection: "row", gap: spacing.lg },
+  split: { flex: 1, flexDirection: "row", gap: spacing.xl },
   loading: { gap: spacing.smLg, paddingTop: spacing.md },
   screen: { paddingHorizontal: spacing.lg },
   // The week is a closed card, its label inside (board I01, 344u).
   week: {
     ...surfaces.outlined,
-    gap: spacing.md,
+    gap: spacing.sm,
     paddingBottom: spacing.md,
     paddingHorizontal: spacing.md,
     paddingTop: spacing.mdLg,

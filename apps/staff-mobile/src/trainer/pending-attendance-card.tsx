@@ -35,7 +35,12 @@ export function PendingAttendanceCard({
   return (
     <MainCard
       compact
-      figure={{ bottom: 50, right: 0, source: classFigureWhite(session.classTypeName), width: 118 }}
+      figure={{
+        bottom: 50,
+        right: more === 0 ? 0 : -14,
+        source: classFigureWhite(session.classTypeName),
+        width: 118,
+      }}
       lines={[{ text: detail }, { icon: "person", text: places }]}
       link={{
         accessibilityLabel: `${pendingAttendanceTag}: ${title}, ${detail}. Tomar asistencia`,
@@ -45,7 +50,10 @@ export function PendingAttendanceCard({
       }}
       tag={pendingAttendanceTag}
       testID="pending-attendance-card"
+      // E-I14b: with more classes waiting the text takes the card's width.
+      textWidth={more === 0 ? undefined : 560}
       title={title}
+      titleIsHour
     >
       {more === 0 ? null : (
         <Pressable
@@ -56,7 +64,7 @@ export function PendingAttendanceCard({
           testID="pending-attendance-more"
         >
           <View style={styles.chip}>
-            <Text tone="onRose" variant="compacto-600">
+            <Text tone="onRose" variant="enlace">
               {moreWithoutAttendance(more)}
             </Text>
             <Chevron size={16} strokeWidth={1.7} tone="onRose" />
@@ -68,19 +76,8 @@ export function PendingAttendanceCard({
 }
 
 const styles = StyleSheet.create({
-  // Board E-I14b `chip`: a 32 pt translucent pill in a 44 pt target.
-  chip: {
-    alignItems: "center",
-    backgroundColor: "transparent",
-    borderColor: "transparent",
-    borderRadius: 999,
-    borderWidth: 1,
-    flexDirection: "row",
-    gap: spacing.xs,
-    height: 32,
-    paddingLeft: spacing.md,
-    paddingRight: spacing.sm,
-  },
+  // Board E-I14b: a link in line with the card's text, in a 44 pt target.
+  chip: { alignItems: "center", flexDirection: "row", gap: spacing.xs },
   pressed: { opacity: 0.7 },
   target: { alignSelf: "flex-start", justifyContent: "center", minHeight: 44 },
 });

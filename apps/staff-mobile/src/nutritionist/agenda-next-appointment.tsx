@@ -23,6 +23,7 @@ import {
 } from "./agenda-copy";
 import { EvaluationAttendance } from "./evaluation-attendance";
 import { clockTime } from "./nutritionist-format";
+import { useIsTablet } from "../ui/use-is-tablet";
 
 /**
  * E5 B «Próxima cita grande» (owner 2026-11-19): the next appointment in the
@@ -47,18 +48,22 @@ export function NextAppointment({
   today: string;
   unmarked?: boolean;
 }) {
+  const tablet = useIsTablet();
   const href = appointmentWhatsAppHref(entry);
   const started = new Date(entry.startsAt).getTime() <= now;
   return (
     <View style={styles.wrapper}>
-      <View style={styles.block} testID={unmarked ? "unmarked-evaluation" : "next-appointment"}>
+      <View
+        style={[styles.block, tablet && styles.blockTablet]}
+        testID={unmarked ? "unmarked-evaluation" : "next-appointment"}
+      >
         {/* Redesign E-N01: the white side drawing top right of the main card. */}
         <Image
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
           resizeMode="contain"
           source={illustrations.sideWhite}
-          style={styles.figure}
+          style={[styles.figure, tablet && styles.figureTablet]}
           testID="next-appointment-figure"
         />
         <View
@@ -124,6 +129,8 @@ const styles = StyleSheet.create({
     overflow: "hidden",
     padding: spacing.xlSm,
   },
+  // E-N01T.
+  blockTablet: { paddingHorizontal: spacing.xl, paddingVertical: 22 },
   body: { gap: spacing.sm },
   // 1.7.0 E-N01: cacao initials on a #EFE1DD disc.
   circle: {
@@ -143,6 +150,7 @@ const styles = StyleSheet.create({
     top: spacing.xs,
     width: 132,
   },
+  figureTablet: { height: 150 / illustrationAspect.side, width: 150 },
   who: { flex: 1, gap: spacing.xxs },
   wrapper: { gap: spacing.md },
 });
