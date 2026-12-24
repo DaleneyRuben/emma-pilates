@@ -84,7 +84,7 @@ export function ClassHistoryList({ entries, lead, refreshControl }: ClassHistory
         <Text tone="onRose" variant="compacto">
           {lead}
         </Text>
-        <Text tone="onRose" variant="titulo-seccion">
+        <Text style={wide ? styles.wideCount : styles.count} tone="onRose" variant="titulo-seccion">
           {summarizeClassHistory(entries)}
         </Text>
       </View>
@@ -156,6 +156,9 @@ const styles = StyleSheet.create({
     top: 2,
     width: 150,
   },
+  // C05d, 07T: the count wraps before the drawing.
+  count: { maxWidth: 210 },
+  wideCount: { maxWidth: 420 },
   summary: {
     ...surfaces.emphasis,
     gap: spacing.xs,

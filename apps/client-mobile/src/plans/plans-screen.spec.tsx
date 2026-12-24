@@ -234,6 +234,11 @@ describe("Client Plans", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Comprar un plan" }));
 
     expect(await screen.findByText(line)).toBeOnTheScreen();
+    // C08b (1-39): the offer's own white strip, not a rose card.
+    expect(screen.getByTestId("plans-launch-banner")).toHaveStyle({
+      backgroundColor: "#FFFDFA",
+      borderRadius: 14,
+    });
     expect(screen.queryByText("Oferta por tiempo limitado · 15 % en tu plan")).toBeNull();
     expect(screen.queryByText(/fundadora|40/i)).toBeNull();
   });

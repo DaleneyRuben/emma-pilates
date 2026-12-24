@@ -46,6 +46,8 @@ describe("ClassHistoryList", () => {
       color: "#6A4643",
       fontFamily: "CrimsonPro_600SemiBold",
       fontSize: 26,
+      // 1-77: it wraps before the drawing.
+      maxWidth: 210,
     });
     expect(screen.getByTestId("class-history-summary")).toHaveStyle({
       backgroundColor: "#DABDB8",
