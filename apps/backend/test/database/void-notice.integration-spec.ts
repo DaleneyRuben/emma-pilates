@@ -55,9 +55,43 @@ describe('the void notice (PostgreSQL)', () => {
       type: 'purchase_voided',
       businessEventKey: `payment-voided:${paymentId}`,
       title: 'Compra anulada',
-      message: 'Anulamos tu Paquete de 8 clases y tus reservas desde hoy.',
+      message: 'Anulamos tu Paquete de 8 clases.',
       destination: { type: 'subscription', id: null },
       occurredAt: now,
+    });
+  });
+
+  // Audit finding 4-26: her classes are named only when one was cancelled.
+  it('says her classes go too when it cancelled one', async () => {
+    const { paymentId, client } = await world.confirmedTransfer('Reservada');
+    const { subscription } = await world.prisma.payment.findUniqueOrThrow({
+      where: { id: paymentId },
+      select: { subscription: { select: { id: true } } },
+    });
+    const session = await world.prisma.session.findFirstOrThrow({
+      where: { state: 'SCHEDULED', startsAt: { gt: now } },
+      orderBy: { startsAt: 'desc' },
+    });
+    await world.prisma.booking.create({
+      data: {
+        sessionId: session.id,
+        clientId: client.clientId,
+        subscriptionId: subscription!.id,
+        createdByAccountId: client.accountId,
+        createdAt: now,
+      },
+    });
+
+    await voids().voidPayment({
+      paymentId,
+      reason: 'Se vendió el plan equivocado.',
+      actor,
+      now,
+    });
+
+    expect(notices.at(-1)).toMatchObject({
+      accountId: client.accountId,
+      message: 'Anulamos tu Paquete de 8 clases y tus reservas desde hoy.',
     });
   });
 
