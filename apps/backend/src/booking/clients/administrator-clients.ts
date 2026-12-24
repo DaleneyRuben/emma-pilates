@@ -49,6 +49,10 @@ export type AdministratorClientRow = {
   planStartsOn: Date | null;
   /** «Vence»: the active Plan's last day, or when the last one ended. */
   planEndsOn: Date | null;
+  /** The Plan that ended last, when none is in force or to start. */
+  lastPlanName: string | null;
+  /** She bought an Evaluation: the sale is confirmed. */
+  hasPaidEvaluation: boolean;
   /** The live Fundadora place's number (WEB-040). */
   founderNumber: number | null;
   /** «Invitada por»: the Client or Trainer whose code she used. */
