@@ -129,12 +129,20 @@ export function SalaryPayoutQrScreen({ route }: { route: { params: SalaryPayoutQ
                 : `Avisaste que tiene un problema: «${problem.reason}»`
             }
           />
+        ) : image.data === undefined && image.isError ? (
+          <View style={styles.card} testID="salary-qr-block">
+            <QueryFailure
+              label="No pudimos cargar el QR."
+              onRetry={() => void image.refetch()}
+              variant="inCard"
+            />
+          </View>
         ) : (
           <View style={styles.card} testID="salary-qr-block">
             <View style={styles.qrBox}>
               {image.data === undefined ? (
                 <View style={[styles.placeholder, { width: box, height: box }]}>
-                  {image.isError ? null : <ActivityIndicator color={colors.primary} />}
+                  <ActivityIndicator color={colors.primary} />
                 </View>
               ) : (
                 <Image

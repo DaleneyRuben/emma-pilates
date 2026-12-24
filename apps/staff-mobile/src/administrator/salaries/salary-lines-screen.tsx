@@ -2,6 +2,7 @@ import { formatMoney } from "@pilates/api-contracts";
 import {
   FootScrollView,
   LoadingState,
+  QueryFailure,
   Screen,
   ScreenHeader,
   spacing,
@@ -42,7 +43,11 @@ export function SalaryLinesScreen({ route }: { route: { params: { statementId: s
         title={(row === undefined ? null : salaryLinesRow(row))?.label ?? "Detalle"}
       />
       {row === undefined ? (
-        <LoadingState label="Cargando el detalle" />
+        pay.isPending ? (
+          <LoadingState label="Cargando el detalle" />
+        ) : (
+          <QueryFailure label="No pudimos cargar el sueldo." onRetry={() => void pay.refetch()} />
+        )
       ) : (
         <FootScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
           <RowCard testID="salary-lines">

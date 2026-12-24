@@ -170,6 +170,37 @@ describe("Pagar un sueldo", () => {
     expect(screen.getByLabelText("Por pagar · 3 · Bs 5.270")).toBeOnTheScreen();
   });
 
+  // Audit 2-148: attendance corrected while the screen is open changes the total.
+  it("follows the salary when its total changes, and sends no amount of its own", async () => {
+    let total = 45_000;
+    const { bodies, routes } = payRoutes(paid);
+    const screen = await openSofia({
+      ...routes,
+      [staffPayPath]: () =>
+        jsonResponse(
+          staffPay(
+            allRows.map((row) =>
+              row === sofia
+                ? { ...sofia, statement: { ...sofia.statement, totalCentavos: total } }
+                : row,
+            ),
+          ),
+        ),
+    });
+    total = 50_000;
+    // Opening the lines reads the salary again under Pagar sueldo.
+    await fireEvent.press(screen.getByRole("button", { name: "Evaluaciones, 8 hechas · 1 faltó" }));
+    await screen.findByTestId("salary-lines");
+    await fireEvent.press(screen.getByRole("button", { name: /^Volver/ }));
+    expect(
+      await within(screen.getByTestId("pay-salary-block")).findByText("Bs 500"),
+    ).toBeOnTheScreen();
+
+    await attachReceipt(screen);
+    await fireEvent.press(screen.getByRole("button", { name: "Marcar como pagado" }));
+    await waitFor(() => expect(bodies).toEqual([{ receiptImageAssetId: "asset-receipt" }]));
+  });
+
   it("pays another amount on an earlier day", async () => {
     const { bodies, routes } = payRoutes(paid);
     const screen = await openSofia(routes);

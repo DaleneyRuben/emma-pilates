@@ -80,11 +80,12 @@ function PayRow({ initialSide, row }: { initialSide?: PaySalarySide; row: StaffP
   const statement = row.statement;
   const name = statement.staffMemberName;
   const [draft, changeDraft] = useSalaryDraft(statement.id, {
-    amount: statement.totalCentavos,
+    amount: null,
     paidOn: today,
     receiptAssetId: null,
   });
-  const { amount, paidOn, receiptAssetId } = draft;
+  const { paidOn, receiptAssetId } = draft;
+  const amount = draft.amount ?? statement.totalCentavos;
   const [sheet, setSheet] = useState<"amount" | "date" | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
