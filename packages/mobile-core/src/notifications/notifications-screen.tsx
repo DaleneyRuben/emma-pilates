@@ -98,17 +98,19 @@ export function NotificationsScreen({
   const queryKeys = [getListNotificationsQueryKey(params), getGetUnreadNotificationCountQueryKey()];
   useRefetchOnFocus(queryKeys);
   const refreshControl = usePullToRefresh(queryKeys);
-  const markRead = useMarkNotificationRead({
-    fetcher,
-    mutation: { onSuccess: () => void invalidate() },
-  });
   const markAllRead = useMarkAllNotificationsRead({
     fetcher,
     mutation: { onSuccess: () => void invalidate() },
   });
   const markAllFailed =
     markAllRead.isError || (markAllRead.data !== undefined && markAllRead.data.status >= 400);
-  const removal = useNotificationRemoval({ fetcher, onChanged: () => void invalidate() });
+  // Dealing with one notice ends the last failure: it must not come back with the next notice.
+  const oneChanged = () => {
+    markAllRead.reset();
+    void invalidate();
+  };
+  const markRead = useMarkNotificationRead({ fetcher, mutation: { onSuccess: oneChanged } });
+  const removal = useNotificationRemoval({ fetcher, onChanged: oneChanged });
 
   const header = (action?: ReactNode) => (
     <ScreenTopBar

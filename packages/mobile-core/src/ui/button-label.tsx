@@ -38,7 +38,32 @@ export function ButtonLabel({
   // Measured from the start, so the words are known before the first tap.
   const [width, setWidth] = useState(0);
   const [textWidth, setTextWidth] = useState(0);
-  const beside = busy ? busyLabelLayout({ iconSize, textWidth, width }) : null;
+  const beside = busy && icon === undefined ? busyLabelLayout({ textWidth, width }) : null;
+  // BUG7: always mounted, stopped and hidden when idle, inside a view that is
+  // never flattened, so ending busy never changes the button's children.
+  const spinner = (
+    <View
+      collapsable={false}
+      style={[
+        styles.spinner,
+        icon !== undefined
+          ? { left: (iconSize - spinnerBox) / 2 }
+          : beside === null
+            ? styles.hidden
+            : { left: beside.spinnerLeft, transform: [{ scale: beside.scale }] },
+      ]}
+      testID="button-spinner-place"
+    >
+      <ActivityIndicator
+        animating={busy}
+        color={spinnerColor}
+        hidesWhenStopped
+        size="small"
+        style={styles.ring}
+        testID={busy ? testID : `${testID}-idle`}
+      />
+    </View>
+  );
   return (
     // BUG7: never flattened, so the button's children keep their order
     // when the spinner leaves (Fabric aborted on «Confirmar rechazo»).
@@ -52,20 +77,23 @@ export function ButtonLabel({
             drew as «Subir»), so it spans the button and centres itself rather
             than trusting its own measured width; a new label gets a fresh view. */}
       {icon === undefined ? null : (
-        <Glyph
-          color={
-            tone === "onDark" || tone === "button"
-              ? colors.onPrimary
-              : tone === "destructivo"
-                ? colors.destructivo
-                : colors.text
-          }
-          name={icon}
-          size={iconSize}
-          strokeWidth={large ? 1.8 : 1.7}
-          style={busy ? styles.hidden : undefined}
-          testID={`button-icon-${icon}`}
-        />
+        <View collapsable={false}>
+          <Glyph
+            color={
+              tone === "onDark" || tone === "button"
+                ? colors.onPrimary
+                : tone === "destructivo"
+                  ? colors.destructivo
+                  : colors.text
+            }
+            name={icon}
+            size={iconSize}
+            strokeWidth={large ? 1.8 : 1.7}
+            style={busy ? styles.hidden : undefined}
+            testID={`button-icon-${icon}`}
+          />
+          {spinner}
+        </View>
       )}
       <Text
         key={label}
@@ -84,22 +112,7 @@ export function ButtonLabel({
       >
         {label}
       </Text>
-      {/* BUG7: always mounted, stopped and hidden when idle, so ending busy
-            never removes a child while the label changes. */}
-      <ActivityIndicator
-        animating={busy}
-        color={spinnerColor}
-        hidesWhenStopped
-        size="small"
-        style={[
-          styles.spinner,
-          beside !== null && {
-            left: beside.spinnerLeft,
-            transform: [{ scale: ringScale * beside.scale }],
-          },
-        ]}
-        testID={busy ? testID : `${testID}-idle`}
-      />
+      {icon === undefined ? spinner : null}
     </View>
   );
 }
@@ -119,5 +132,6 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     justifyContent: "center",
   },
-  spinner: { bottom: 0, position: "absolute", top: 0, width: spinnerBox },
+  ring: { transform: [{ scale: ringScale }] },
+  spinner: { bottom: 0, position: "absolute", justifyContent: "center", top: 0, width: spinnerBox },
 });

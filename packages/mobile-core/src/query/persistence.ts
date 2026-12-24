@@ -37,6 +37,9 @@ type PersistableQuery = {
   state: { data?: unknown; dataUpdatedAt: number; status: string };
 };
 
+const isFresh = ({ dataUpdatedAt }: { dataUpdatedAt: number }) =>
+  Date.now() - dataUpdatedAt < persistedCacheMaxAgeMilliseconds;
+
 /**
  * A read that failed after a good answer keeps that answer, so it is still
  * saved, until the answer itself is a day old (ADR-0035): every save renews
@@ -46,7 +49,7 @@ export function keepsPersistableAnswer({ queryKey, state }: PersistableQuery): b
   return (
     state.status !== "pending" &&
     state.data !== undefined &&
-    Date.now() - state.dataUpdatedAt < persistedCacheMaxAgeMilliseconds &&
+    isFresh(state) &&
     shouldPersistQuery(queryKey)
   );
 }
@@ -73,8 +76,17 @@ function serializeGoodAnswers(client: PersistedClient): string {
   });
 }
 
+// The library only knows the age of the last save: an answer can pass its day
+// while the app is closed.
+export function restoreFreshAnswers(saved: string): PersistedClient {
+  const client = JSON.parse(saved) as PersistedClient;
+  const queries = client.clientState.queries.filter(({ state }) => isFresh(state));
+  return { ...client, clientState: { ...client.clientState, queries } };
+}
+
 export function createMobilePersister(accountId: string) {
   return createAsyncStoragePersister({
+    deserialize: restoreFreshAnswers,
     key: getPersistedCacheKey(accountId),
     serialize: serializeGoodAnswers,
     storage: AsyncStorage,

@@ -4,6 +4,7 @@ import {
   clearPersistedAccountCache,
   getPersistedCacheKey,
   keepsPersistableAnswer,
+  restoreFreshAnswers,
   shouldPersistQuery,
 } from "./persistence";
 
@@ -51,4 +52,22 @@ describe("keepsPersistableAnswer", () => {
       }),
     ).toBe(kept);
   });
+});
+
+// Saved at 23 h old, opened at 46: the save itself is still under a day old.
+it("drops on opening an answer that passed its day while the app was closed", () => {
+  const hour = 60 * 60 * 1_000;
+  const query = (hours: number) => ({
+    queryKey: [`${hours}`],
+    state: { data: {}, dataUpdatedAt: Date.now() - hours * hour },
+  });
+  const saved = JSON.stringify({
+    buster: "2",
+    clientState: { mutations: [], queries: [query(46), query(23)] },
+    timestamp: Date.now() - 23 * hour,
+  });
+
+  expect(restoreFreshAnswers(saved).clientState.queries.map(({ queryKey }) => queryKey)).toEqual([
+    ["23"],
+  ]);
 });

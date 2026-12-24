@@ -39,7 +39,11 @@ describe("ButtonLabel", () => {
     expect(screen.getByText("Reservar esta clase")).toHaveStyle({
       transform: [{ translateX: 12 }, { scale: 1 }],
     });
-    expect(screen.getByTestId("button-spinner")).toHaveStyle({ left: 56, position: "absolute" });
+    expect(screen.getByTestId("button-spinner-place")).toHaveStyle({
+      left: 56,
+      opacity: undefined,
+    });
+    expect(screen.getByTestId("button-spinner-place")).toHaveProp("collapsable", false);
   });
 
   it("gives the icon's place to the spinner", async () => {
@@ -50,5 +54,7 @@ describe("ButtonLabel", () => {
       opacity: 0,
     });
     expect(screen.getByText("Enviar")).toBeOnTheScreen();
+    // 20 over an 18 pt icon.
+    expect(screen.getByTestId("button-spinner-place")).toHaveStyle({ left: -1 });
   });
 });

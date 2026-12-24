@@ -1,7 +1,9 @@
 import { busyLabelLayout, spinnerBox } from "./busy-label-layout";
 
 const drawn = (width: number, textWidth: number) => {
-  const { scale, shift, spinnerLeft } = busyLabelLayout({ iconSize: 0, textWidth, width });
+  const layout = busyLabelLayout({ textWidth, width });
+  if (layout === null) throw new Error("not measured");
+  const { scale, shift, spinnerLeft } = layout;
   const ringLeft = spinnerLeft + spinnerBox / 2 - 8 * scale;
   const wordsLeft = width / 2 + shift - (textWidth * scale) / 2;
   return { ringLeft, scale, wordsLeft, wordsRight: wordsLeft + textWidth * scale };
@@ -25,11 +27,8 @@ describe("busyLabelLayout", () => {
     expect(wordsLeft).toBeGreaterThan(ringLeft + 16 * scale);
   });
 
-  it("puts the spinner where the icon was, the words still", () => {
-    expect(busyLabelLayout({ iconSize: 18, textWidth: 100, width: 200 })).toEqual({
-      scale: 1,
-      shift: 0,
-      spinnerLeft: 36,
-    });
+  it("waits for both measures", () => {
+    expect(busyLabelLayout({ textWidth: 100, width: 0 })).toBeNull();
+    expect(busyLabelLayout({ textWidth: 0, width: 200 })).toBeNull();
   });
 });
