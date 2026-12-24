@@ -1,9 +1,15 @@
-import { BandScrollView, illustrations, Screen, Text } from "@pilates/mobile-core";
+import {
+  BandScrollView,
+  illustrations,
+  Screen,
+  Text,
+  PinkCircle,
+  PlacedHeader,
+} from "@pilates/mobile-core";
 import type { ReactNode } from "react";
 import { Image, StyleSheet, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { PinkCircle, PlacedHeader } from "../ui/drawn-top";
 import { comingSoonCircle, planLayout, type PlanLayout } from "./plan-layout";
 
 export function usePlanLayout(): PlanLayout {

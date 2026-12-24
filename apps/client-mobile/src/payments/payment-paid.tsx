@@ -7,12 +7,12 @@ import {
   Text,
   TextButton,
   useWideScreen,
+  PinkCircle,
 } from "@pilates/mobile-core";
 import { Image, StyleSheet, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { formatCivilDate } from "../home/home-format";
-import { PinkCircle } from "../ui/drawn-top";
 import { LayerFade } from "../ui/layer-fade";
 import { paidDots, paidLayout, type PaidLayout } from "./paid-layout";
 

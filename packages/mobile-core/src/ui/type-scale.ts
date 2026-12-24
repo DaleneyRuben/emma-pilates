@@ -158,6 +158,10 @@ export const textVariants = {
   "capa-titulo-20": face(typeFaces.serif, 20, 1.25),
   "capa-titulo-22": face(typeFaces.serif, 22, 1.25),
   "capa-titulo-24": face(typeFaces.serif, 24, 1.25),
+  /** «Revisa tu correo» (follow-up 362): its lines on a tablet, and its button. */
+  "cuerpo-20": face(typeFaces.regular, 20, 1.4),
+  "correo-21": face(typeFaces.semibold, 21, 1.4),
+  "boton-17": face(typeFaces.semibold, 17, 1.2),
   cifra: face(typeFaces.serif, 26, 1.2),
   destacado: face(typeFaces.semibold, 19, 1.3),
   "titulo-fila": face(typeFaces.medium, 16, 1.35),

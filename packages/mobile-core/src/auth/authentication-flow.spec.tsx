@@ -56,8 +56,8 @@ describe("AuthenticationFlow", () => {
     });
     expect(screen.getByText("Revisa tu correo")).toBeOnTheScreen();
     expect(screen.getByText("ana@example.com")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("button", { name: "No me llegó" }));
     expect(screen.getByRole("button", { name: "Reenviar correo" })).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole("button", { name: "¿Correo equivocado? Ver opciones" }));
     expect(screen.getByRole("button", { name: "Cambiar correo" })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Cancelar registro" })).toBeOnTheScreen();
   });
@@ -95,7 +95,7 @@ describe("AuthenticationFlow", () => {
     await fireEvent.changeText(screen.getByLabelText("Confirmar contraseña"), "password");
     await fireEvent.press(screen.getByRole("radio", { name: "Instagram" }));
     await fireEvent.press(screen.getByRole("button", { name: "Crear cuenta" }));
-    await fireEvent.press(screen.getByRole("button", { name: "¿Correo equivocado? Ver opciones" }));
+    await fireEvent.press(screen.getByRole("button", { name: "No me llegó" }));
     await fireEvent.press(screen.getByRole("button", { name: "Cambiar correo" }));
     await fireEvent.changeText(
       screen.getByLabelText("Correo electrónico"),
@@ -109,13 +109,14 @@ describe("AuthenticationFlow", () => {
     });
     expect(screen.getByText("ana.corrected@example.com")).toBeOnTheScreen();
 
+    await fireEvent.press(screen.getByRole("button", { name: "No me llegó" }));
     await fireEvent.press(screen.getByRole("button", { name: "Reenviar correo" }));
     expect(resendRegistrationVerification).toHaveBeenCalledWith("continuation");
     expect(
       screen.getByText("Te enviamos otro correo. Usa el enlace más reciente."),
     ).toBeOnTheScreen();
 
-    await fireEvent.press(screen.getByRole("button", { name: "¿Correo equivocado? Ver opciones" }));
+    await fireEvent.press(screen.getByRole("button", { name: "No me llegó" }));
     await fireEvent.press(screen.getByRole("button", { name: "Cancelar registro" }));
     await fireEvent.press(screen.getByRole("button", { name: "Sí, cancelar registro" }));
     expect(cancelRegistration).toHaveBeenCalledWith("continuation");

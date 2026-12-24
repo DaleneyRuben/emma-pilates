@@ -1,7 +1,6 @@
-import { illustrations, Text } from "@pilates/mobile-core";
+import { illustrations, Text, PinkCircle } from "@pilates/mobile-core";
 import { Image, StyleSheet, useWindowDimensions, View } from "react-native";
 
-import { PinkCircle } from "../ui/drawn-top";
 import type { InviteLayout } from "./invite-layout";
 
 /** The pink circle and the two friends, behind the back control. */

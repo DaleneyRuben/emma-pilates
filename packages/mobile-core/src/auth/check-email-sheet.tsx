@@ -5,16 +5,19 @@ import { FormSheet } from "../ui/form-sheet";
 import { Glyph, type GlyphName } from "../ui/glyph";
 import { SheetHeading } from "../ui/sheet-header";
 import { Text } from "../ui/text";
-import { colors, spacing, surfaces } from "../ui/tokens";
+import { colors, spacing } from "../ui/tokens";
 import { SecondaryButton } from "./auth-parts";
+import { formatCountdown } from "./countdown";
 
 export type CheckEmailSheetKind = "cancel" | "options" | null;
 
 function OptionRow({
+  disabled = false,
   icon,
   label,
   onPress,
 }: {
+  disabled?: boolean;
   icon: GlyphName;
   label: string;
   onPress: () => void;
@@ -23,24 +26,30 @@ function OptionRow({
     <Pressable
       accessibilityLabel={label}
       accessibilityRole="button"
+      accessibilityState={{ disabled }}
+      disabled={disabled}
       onPress={onPress}
-      style={({ pressed }) => [styles.option, pressed && styles.pressed]}
+      style={({ pressed }) => [
+        styles.option,
+        disabled && styles.waiting,
+        pressed && styles.pressed,
+      ]}
     >
       <View style={styles.optionDisc} testID="check-email-option-disc">
-        <Glyph color={colors.text} name={icon} size={20} strokeWidth={1.7} />
+        <Glyph color={colors.text} name={icon} size={18} strokeWidth={1.7} />
       </View>
       <Text style={styles.optionText} variant="titulo-fila">
         {label}
       </Text>
-      <Chevron flush size={16} strokeWidth={1.5} />
+      {disabled ? null : <Chevron flush size={16} strokeWidth={1.5} />}
     </Pressable>
   );
 }
 
 /**
- * «Opciones» and «¿Cancelar tu registro?» over «Revisa tu correo» (C01o,
- * C01x): the shared sheet with its X, a Lora title, and the choices; the
- * options carry no hints and the deadline is one short line (C01o).
+ * «¿No te llegó?» and «¿Cancelar tu registro?» over «Revisa tu correo» (C01o,
+ * C01x; follow-up 362): the shared sheet with its X, where to look, and the
+ * choices. A resend that must wait counts down on its own row.
  */
 export function CheckEmailSheet({
   kind,
@@ -48,15 +57,21 @@ export function CheckEmailSheet({
   onCancel,
   onClose,
   onCorrect,
+  onResend,
   submitting,
+  waitSeconds,
 }: {
   kind: CheckEmailSheetKind;
   onAskCancel: () => void;
   onCancel: () => void;
   onClose: () => void;
   onCorrect: () => void;
+  onResend: () => void;
   submitting: boolean;
+  /** What is left before she may ask for another email. */
+  waitSeconds: number;
 }) {
+  const waiting = waitSeconds > 0;
   return (
     <FormSheet locked={submitting} onClose={onClose} visible={kind !== null}>
       {kind === "cancel" ? (
@@ -76,13 +91,32 @@ export function CheckEmailSheet({
         </>
       ) : (
         <>
-          <SheetHeading>Opciones</SheetHeading>
+          <View style={styles.heading}>
+            <SheetHeading>¿No te llegó?</SheetHeading>
+            <Text variant="cuerpo-grande">
+              Mira en correo no deseado. El enlace vence en 24 horas.
+            </Text>
+          </View>
+          {waiting ? (
+            <View style={styles.wait} testID="wait-notice">
+              <Glyph color={colors.text} name="clock" size={18} strokeWidth={1.7} />
+              <Text style={styles.optionText} variant="paso-15">
+                El enlace que te enviamos sigue sirviendo.
+              </Text>
+            </View>
+          ) : null}
           <View style={styles.options} testID="check-email-options">
-            <OptionRow icon="mail" label="Cambiar correo" onPress={onCorrect} />
+            <OptionRow
+              disabled={waiting}
+              icon="mail"
+              label={waiting ? `Reenviar en ${formatCountdown(waitSeconds)}` : "Reenviar correo"}
+              onPress={onResend}
+            />
             <View style={styles.hairline} testID="check-email-options-divider" />
+            <OptionRow icon="pencil" label="Cambiar correo" onPress={onCorrect} />
+            <View style={styles.hairline} />
             <OptionRow icon="cross" label="Cancelar registro" onPress={onAskCancel} />
           </View>
-          <Text variant="secundario">Vence en 24 horas.</Text>
         </>
       )}
     </FormSheet>
@@ -91,24 +125,26 @@ export function CheckEmailSheet({
 
 const styles = StyleSheet.create({
   actions: { marginTop: spacing.md },
+  heading: { gap: 6 },
   hairline: { backgroundColor: colors.hairline, height: 1 },
   option: {
     alignItems: "center",
     flexDirection: "row",
-    gap: spacing.smLg,
-    minHeight: 48,
+    gap: spacing.md,
+    minHeight: 64,
     paddingVertical: spacing.md,
   },
   optionDisc: {
     alignItems: "center",
     backgroundColor: colors.secondaryTint,
-    borderRadius: 20,
-    height: 40,
+    borderRadius: 18,
+    height: 36,
     justifyContent: "center",
-    width: 40,
+    width: 36,
   },
   optionText: { flex: 1 },
-  // C01o (344u): the choices between lines, flush with them.
-  options: { ...surfaces.card, overflow: "hidden" },
+  options: { overflow: "hidden" },
   pressed: { backgroundColor: colors.rowHover },
+  wait: { flexDirection: "row", gap: 8 },
+  waiting: { opacity: 0.45 },
 });

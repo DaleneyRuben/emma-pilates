@@ -1,11 +1,18 @@
-import { BandScrollView, brand, colors, Glyph, Screen, Text } from "@pilates/mobile-core";
+import {
+  BandScrollView,
+  brand,
+  colors,
+  Glyph,
+  Screen,
+  Text,
+  PlacedHeader,
+} from "@pilates/mobile-core";
 import { type ReactNode, useContext } from "react";
 import { StyleSheet, useWindowDimensions, View, type ViewStyle } from "react-native";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 
 import { balancedText } from "../home/balanced-text";
 import { formatBolivianos } from "../plans/plan-format";
-import { PlacedHeader } from "../ui/drawn-top";
 import { useBackLabel } from "../ui/back-label";
 import { LayerFade } from "../ui/layer-fade";
 import { paymentLayerRadius, paymentLayout, type PaymentLayout, planLines } from "./payment-layout";

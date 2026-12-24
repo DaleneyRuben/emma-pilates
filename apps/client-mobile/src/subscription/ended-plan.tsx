@@ -5,6 +5,7 @@ import {
   illustrations,
   PrimaryButton,
   Text,
+  PinkArch,
 } from "@pilates/mobile-core";
 import type { ReactElement } from "react";
 import {
@@ -18,7 +19,6 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { formatCivilDate } from "../home/home-format";
 import { planCount } from "../home/plan-classes";
-import { PinkArch } from "../ui/drawn-top";
 import { endedPlanLayout } from "./ended-plan-layout";
 import { MiPlanPage } from "./mi-plan-page";
 import { DetailRows } from "./subscription-parts";
