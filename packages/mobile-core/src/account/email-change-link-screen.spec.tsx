@@ -37,12 +37,12 @@ describe("EmailChangeLinkScreen", () => {
 
   // 1-57: a good link was announced as «Enlace no válido» without a connection.
   it.each(["client", "staff"] as const)(
-    "offers «Reintentar» when a %s's link gets no answer, and never calls it bad",
+    "offers «Reintentar» when a %s's link gets no answer, and says it changed on the second try",
     async (audience) => {
       const completeEmailChange = jest
         .fn()
         .mockRejectedValueOnce(new TypeError("Network request failed"))
-        .mockResolvedValueOnce({ status: "expired" });
+        .mockResolvedValueOnce({ status: "changed" });
       const onDone = jest.fn();
       const screen = await render(
         <EmailChangeLinkScreen
@@ -59,27 +59,28 @@ describe("EmailChangeLinkScreen", () => {
 
       await fireEvent.press(screen.getByRole("button", { name: "Reintentar" }));
 
-      // The first try may have changed it: the server only says the link is spent.
-      expect(await screen.findByText("Enlace ya utilizado")).toBeOnTheScreen();
+      expect(
+        await screen.findByText(audience === "staff" ? "Correo confirmado" : "Tu correo cambió"),
+      ).toBeOnTheScreen();
       expect(completeEmailChange).toHaveBeenCalledTimes(2);
       await fireEvent.press(screen.getByRole("button", { name: "Continuar" }));
       expect(onDone).toHaveBeenCalledWith(true);
     },
   );
 
-  it("remembers a lost answer when the same link is opened again", async () => {
-    const lost = { completeEmailChange: jest.fn().mockRejectedValue(new Error("offline")) };
-    const first = await render(
-      <EmailChangeLinkScreen api={lost} onDone={jest.fn()} token="opened-twice" />,
+  // The server answers «changed» again to the link that did it, so «expired» is true.
+  it("says an expired link expired, also after a try without a connection", async () => {
+    const completeEmailChange = jest
+      .fn()
+      .mockRejectedValueOnce(new TypeError("Network request failed"))
+      .mockResolvedValueOnce({ status: "expired" });
+    const screen = await render(
+      <EmailChangeLinkScreen api={{ completeEmailChange }} onDone={jest.fn()} token="late" />,
     );
-    expect(await first.findByText("No pudimos verificar tu enlace")).toBeOnTheScreen();
-    await first.unmount();
 
-    const spent = { completeEmailChange: jest.fn().mockResolvedValue({ status: "expired" }) };
-    const again = await render(
-      <EmailChangeLinkScreen api={spent} onDone={jest.fn()} token="opened-twice" />,
-    );
-    expect(await again.findByText("Enlace ya utilizado")).toBeOnTheScreen();
+    await fireEvent.press(await screen.findByRole("button", { name: "Reintentar" }));
+
+    expect(await screen.findByText("Enlace vencido")).toBeOnTheScreen();
   });
 
   it("still calls a malformed link not valid", async () => {

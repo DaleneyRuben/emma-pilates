@@ -121,7 +121,10 @@ export function ReferralCodeSheet({
     checked === code &&
     wellFormed &&
     !availability.isFetching &&
-    (availability.isError || (availability.data !== undefined && availability.data.status !== 200));
+    // With the phone offline the check waits, paused, without failing.
+    (availability.fetchStatus === "paused" ||
+      availability.isError ||
+      (availability.data !== undefined && availability.data.status !== 200));
   const rule = codeRule(status, invitees);
 
   // C16e / S23c inside the same sheet: iOS drops a second Modal presented
