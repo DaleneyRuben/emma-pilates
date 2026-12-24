@@ -64,7 +64,7 @@ describe("ClassThumb", () => {
       height: 48,
       width: 48,
     });
-    expect(screen.getByTestId("class-thumb-figure")).toHaveStyle({ width: 58 });
+    expect(screen.getByTestId("class-thumb-figure")).toHaveStyle({ height: 48, width: 48 });
   });
 });
 
@@ -96,17 +96,6 @@ describe("ListRow", () => {
     expect(screen.queryByRole("button")).toBeNull();
     expect(screen.getByTestId("list-row")).toHaveStyle({ minHeight: 48 });
     expect(screen.queryByTestId("list-row-chevron", { includeHiddenElements: true })).toBeNull();
-  });
-});
-
-describe("ClassThumb proportions", () => {
-  it("draws the plank at its own height, not half its width", async () => {
-    const screen = await render(<ClassThumb classType="Cadillac" />);
-
-    expect(screen.getByTestId("class-thumb-figure")).toHaveStyle({ width: 38 });
-    expect(screen.getByTestId("class-thumb-figure").props.style).toEqual(
-      expect.arrayContaining([expect.objectContaining({ height: 38 * (298 / 320) })]),
-    );
   });
 });
 

@@ -1,28 +1,43 @@
+import classSenior from "../../assets/ill/class-60.png";
+import classBarre from "../../assets/ill/class-barre.png";
+import classGeneral1 from "../../assets/ill/class-general-1.png";
+import classGeneral2 from "../../assets/ill/class-general-2.png";
+import classGeneral3 from "../../assets/ill/class-general-3.png";
+import classGeneral4 from "../../assets/ill/class-general-4.png";
+import classGeneral5 from "../../assets/ill/class-general-5.png";
+import classMat from "../../assets/ill/class-mat.png";
+import classPrenatal from "../../assets/ill/class-prenatal.png";
+import classReformer from "../../assets/ill/class-reformer.png";
 import cobra from "../../assets/ill/cobra.png";
-import cobraThumb from "../../assets/ill/cobra_t.png";
 import cobraWhite from "../../assets/ill/cobra_w.png";
 import friend from "../../assets/ill/friend.png";
 import friends from "../../assets/ill/friends.png";
 import hojas from "../../assets/ill/hojas.png";
 import plank from "../../assets/ill/plank.png";
-import plankThumb from "../../assets/ill/plank_t.png";
 import plankWhite from "../../assets/ill/plank_w.png";
 import rama from "../../assets/ill/rama.png";
 import reformer from "../../assets/ill/reformer.png";
-import reformerThumb from "../../assets/ill/reformer_t.png";
 import reformerWhite from "../../assets/ill/reformer_w.png";
 import side from "../../assets/ill/side.png";
-import sideThumb from "../../assets/ill/side_t.png";
 import sideWhite from "../../assets/ill/side_w.png";
 
 /**
  * The designer's pilates drawings (redesign, option 3), copied from
- * `design/system/ill/`. The `Thumb` files carry a heavier stroke so the figure
- * still reads inside a 48 pt disc.
+ * `design/system/ill/`.
  */
 export const illustrations = {
+  /** A class's drawing in colour, 192 × 192, filling its 48 pt disc (follow-up 359). */
+  classBarre,
+  classGeneral1,
+  classGeneral2,
+  classGeneral3,
+  classGeneral4,
+  classGeneral5,
+  classMat,
+  classPrenatal,
+  classReformer,
+  classSenior,
   cobra,
-  cobraThumb,
   /** The `_w` drawings are white lines, for the rosa profundo main card. */
   cobraWhite,
   /** The friend on the left of `friends`, alone, for «Elige tu plan». */
@@ -31,14 +46,11 @@ export const illustrations = {
   friends,
   hojas,
   plank,
-  plankThumb,
   plankWhite,
   rama,
   reformer,
-  reformerThumb,
   reformerWhite,
   side,
-  sideThumb,
   sideWhite,
 } as const;
 
@@ -59,31 +71,61 @@ export const illustrationAspect = {
   sideInDisc: 708 / 608,
 } as const;
 
-type Thumbnail = { height: number; source: number; width: number };
+type KnownClass = "barre" | "mat" | "prenatal" | "reformer" | "senior";
 
-// [first word, file, width inside the 48 pt disc, the file's width over its
-// height] (kit `parts.cjs` ILL).
-const thumbnails: readonly [string, number, number, number][] = [
-  ["Mat", cobraThumb, 58, 320 / 162],
-  ["Reformer", reformerThumb, 62, 320 / 110],
-  ["Cadillac", plankThumb, 38, 320 / 298],
+/**
+ * The studio's five classes, by a whole word of the name, so that neither
+ * «Matinal» nor «Matías» is Mat. In this order: a «Mat Prenatal» is Prenatal.
+ */
+const knownWords: readonly [string, KnownClass][] = [
+  ["prenatal", "prenatal"],
+  ["60+", "senior"],
+  ["barre", "barre"],
+  ["reformer", "reformer"],
+  ["mat", "mat"],
 ];
-// `side_t.png` is padded as `side.png` is, so at 46 pt the whole figure fits the disc.
-const fallback: Thumbnail = { height: 46 / (363 / 330), source: sideThumb, width: 46 };
 
-/** The figure of a class type; a type outside the three uses the side stretch. */
-export function classThumbnail(classType: string): Thumbnail {
-  const found = thumbnails.find(([prefix]) => classType.startsWith(prefix));
-  return found ? { height: found[2] / found[3], source: found[1], width: found[2] } : fallback;
+function knownClass(name: string): KnownClass | undefined {
+  const words = name
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .split(/[^a-z0-9+]+/);
+  return knownWords.find(([word]) => words.includes(word))?.[1];
 }
 
-const whiteFigures: readonly [string, number][] = [
-  ["Mat", cobraWhite],
-  ["Reformer", reformerWhite],
-  ["Cadillac", plankWhite],
-];
+const classDrawings: Record<KnownClass, number> = {
+  barre: classBarre,
+  mat: classMat,
+  prenatal: classPrenatal,
+  reformer: classReformer,
+  senior: classSenior,
+};
 
-/** A class type's white drawing for the main card; the side stretch for any other type. */
+const generalDrawings = [
+  classGeneral1,
+  classGeneral2,
+  classGeneral3,
+  classGeneral4,
+  classGeneral5,
+] as const;
+
+/**
+ * The drawing of a class in its disc. A class outside the five takes a general
+ * one, by the sum of its name's character codes: the same on every screen and
+ * every phone. By the name because the history and the bookings carry no id.
+ */
+export function classThumbnail(classType: string): number {
+  const known = knownClass(classType);
+  if (known !== undefined) return classDrawings[known];
+  let sum = 0;
+  for (const letter of classType.trim().toLowerCase()) sum += letter.charCodeAt(0);
+  return generalDrawings[sum % generalDrawings.length]!;
+}
+
+/** A class type's white drawing for the main card; the side stretch for any but Mat and Reformer. */
 export function classFigureWhite(classType: string): number {
-  return whiteFigures.find(([prefix]) => classType.startsWith(prefix))?.[1] ?? sideWhite;
+  const known = knownClass(classType);
+  if (known === "mat") return cobraWhite;
+  return known === "reformer" ? reformerWhite : sideWhite;
 }
