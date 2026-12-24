@@ -128,6 +128,16 @@ export const readLiveHealthPause = (
     select: { id: true, startsOn: true, endsOn: true },
   });
 
+const byClient = (
+  rows: readonly { clientId: string; startsOn: Date; endsOn: Date }[],
+): Map<string, { startsOn: Date; endsOn: Date }[]> => {
+  const pauses = new Map<string, { startsOn: Date; endsOn: Date }[]>();
+  for (const { clientId, ...dates } of rows) {
+    pauses.set(clientId, [...(pauses.get(clientId) ?? []), dates]);
+  }
+  return pauses;
+};
+
 /** Every health pause of each Client, oldest first. */
 export const readHealthPauses = async (
   reader: Pick<Prisma.TransactionClient, 'healthPause'>,
@@ -138,9 +148,22 @@ export const readHealthPauses = async (
     orderBy: { startsOn: 'asc' },
     select: { clientId: true, startsOn: true, endsOn: true },
   });
-  const pauses = new Map<string, { startsOn: Date; endsOn: Date }[]>();
-  for (const { clientId, ...dates } of rows) {
-    pauses.set(clientId, [...(pauses.get(clientId) ?? []), dates]);
-  }
-  return pauses;
+  return byClient(rows);
 };
+
+/** Every approved Freeze of each Client, oldest first. */
+export const readApprovedFreezes = async (
+  reader: Pick<Prisma.TransactionClient, 'freeze'>,
+  clientIds: readonly string[],
+): Promise<Map<string, { startsOn: Date; endsOn: Date }[]>> =>
+  byClient(
+    await reader.freeze.findMany({
+      where: {
+        clientId: { in: [...clientIds] },
+        state: FreezeState.APPROVED,
+        deletedAt: null,
+      },
+      orderBy: { startsOn: 'asc' },
+      select: { clientId: true, startsOn: true, endsOn: true },
+    }),
+  );

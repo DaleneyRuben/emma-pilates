@@ -1,4 +1,5 @@
 import { boliviaDate } from '../../time/bolivia-time';
+import { readCoveredSince } from './prisma-covered-since';
 import { realPlanWhere } from './prisma-plan-contact-alerts';
 import { randomUUID } from 'node:crypto';
 import type { PrismaClient } from '../../generated/prisma/client';
@@ -99,13 +100,14 @@ export const createPrismaContactAlerts = (
       })
       .then(async (rows) => {
         const clientIds = [...new Set(rows.map((row) => row.clientId))];
-        const [ends, classesLeft] = await Promise.all([
+        const [ends, classesLeft, covered] = await Promise.all([
           prisma.subscription.groupBy({
             by: ['clientId'],
             where: { ...realPlanWhere, clientId: { in: clientIds } },
             _max: { endsOn: true },
           }),
           classesLeftOf(prisma, clientIds, boliviaDate(now())),
+          readCoveredSince(prisma, clientIds, boliviaDate(now())),
         ]);
         const planEndsOn = new Map(
           ends.map((row) => [row.clientId, row._max.endsOn]),
@@ -125,6 +127,7 @@ export const createPrismaContactAlerts = (
                 boliviaDate(now()),
                 row.client.healthPauses,
               ),
+              coveredSince: covered.get(row.clientId) ?? null,
               planEndsOn: planEndsOn.get(row.clientId) ?? null,
               classesLeft: classesLeft.get(row.clientId) ?? 0,
               promotionsRefused: row.client.promotionsRefusedAt !== null,

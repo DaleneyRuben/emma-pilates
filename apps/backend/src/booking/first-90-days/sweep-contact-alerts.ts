@@ -10,6 +10,7 @@ export type ClientAlertState = {
   clientId: string;
   startsOn: Date;
   lastClassOn: Date | null;
+  coveredSince: Date | null;
   lastBookedAt: Date | null;
   hasUpcomingBooking: boolean;
   bookedClassCount: number;
@@ -30,6 +31,7 @@ export const reasonsToOpen = (
         startsOn: state.startsOn,
         today,
         lastClassOn: state.lastClassOn,
+        coveredSince: state.coveredSince,
         hasUpcomingBooking: state.hasUpcomingBooking,
       }),
       openUncontacted: state.openUncontacted.no_booking_7_days === true,
