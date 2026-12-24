@@ -15948,7 +15948,7 @@ M. **The look of the shared parts, both apps, phone and tablet.**
    - Sheets' ×, the Branch pin and the chosen check are Plomo. Fields and options have a border of 1, options are 44 tall, and the field being typed in has a Plomo border of 2.
    - The calendar has today's ring in Plomo, rose arrows and circles of 44. The Branch list uses circles.
    - On a tablet, «Reserva confirmada» is 460 wide and centred. A one-line notice is about 48 tall.
-   - «Algo salió mal» is all red; the clock of a wait is Plomo.
+   - «Algo salió mal» is all red; a wait is not an error, so its clock and its words are Plomo («Demasiadas solicitudes…» in sign-up, change of email and forgotten password).
    - «Cómo llegar» stays on one line at 360 and 390.
    - With the phone's largest text, «ACTIVO» shows whole in Mi plan.
    - In the Staff app, «quedan 3 lugares» sits on the right, under «5/8 reservas».
