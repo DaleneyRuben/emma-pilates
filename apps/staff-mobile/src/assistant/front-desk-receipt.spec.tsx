@@ -1,4 +1,5 @@
 import { fireEvent, render } from "@testing-library/react-native";
+import { Dimensions } from "react-native";
 
 import { FrontDeskReceiptCard } from "./front-desk-receipt-card";
 
@@ -28,6 +29,16 @@ describe("front-desk receipt", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Fotografiar comprobante" }));
     await fireEvent.press(screen.getByRole("button", { name: "Elegir de la galería" }));
     expect(onChoose.mock.calls).toEqual([["camera"], ["library"]]);
+  });
+
+  it("sets them side by side on a tablet (E-P09aT)", async () => {
+    jest
+      .spyOn(Dimensions, "get")
+      .mockReturnValue({ width: 1024, height: 1366, scale: 2, fontScale: 1 });
+    const screen = await render(<FrontDeskReceiptCard onChoose={jest.fn()} receipt={null} />);
+
+    expect(screen.getByTestId("front-desk-sources")).toHaveStyle({ flexDirection: "row" });
+    jest.restoreAllMocks();
   });
 
   it("says the receipt is ready and lets her change it", async () => {

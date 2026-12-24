@@ -244,6 +244,8 @@ export function StaffProfileScreen({ route }: { route: { params?: StaffProfilePa
         {viewingAs === null ? (
           <LogoutCard
             onPress={() => setConfirmingLogout(true)}
+            // E-F01a.
+            room={spacing.xlSm}
             screenGap={bodyScroll.content.gap}
           />
         ) : null}

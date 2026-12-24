@@ -363,6 +363,8 @@ describe("the Administrator's home", () => {
   it("opens Asistencia por revisar and the pending days off from their tiles", async () => {
     const screen = await openHome(busyRoutes, busyFaults);
 
+    // Audit 2-64: a phone draws no reformer.
+    expect(screen.queryByTestId("to-confirm-figure", hidden)).toBeNull();
     await fireEvent.press(await screen.findByRole("button", { name: "Asistencia por revisar, 2" }));
     expect(await screen.findByRole("header", { name: "Asistencia por revisar" })).toBeOnTheScreen();
 

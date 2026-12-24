@@ -263,6 +263,7 @@ export function BrowseSessionsScreen({ route }: { route: { params: ClientContext
                 now={now}
                 onPress={() => openSession(next)}
                 places={exceptionOf(next) ?? fewPlacesOrBooked(next)}
+                placesAtFoot
                 startsAt={next.startsAt}
                 testID={`session-card-${next.id}`}
                 title={`${startTime(next.startsAt, next.endsAt)} · ${next.classTypeName}`}
@@ -279,6 +280,7 @@ export function BrowseSessionsScreen({ route }: { route: { params: ClientContext
         )}
       </FootScrollView>
       <OtherDateSheet
+        columns={4}
         dates={later}
         onClose={() => setChoosingDate(false)}
         onSelect={(date) => {

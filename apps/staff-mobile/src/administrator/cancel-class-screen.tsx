@@ -297,6 +297,7 @@ export function CancelClassScreen() {
   );
   const dateSheet = (
     <OtherDateSheet
+      columns={4}
       dates={later}
       onClose={() => setChoosingDate(false)}
       onSelect={(date) => {

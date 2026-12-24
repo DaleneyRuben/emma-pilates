@@ -16,6 +16,7 @@ export function TodayHero({
   now,
   onPress,
   places,
+  placesAtFoot = false,
   placesChevron = false,
   selected = false,
   smallFigure = false,
@@ -36,6 +37,8 @@ export function TodayHero({
   places?: string;
   /** The drawing at 64 (E-D12a). */
   smallFigure?: boolean;
+  /** The places at the card's foot, with the chevron when it opens (E-R01). */
+  placesAtFoot?: boolean;
   /** E-D12a: a white chevron after the places label of a hero that opens. */
   placesChevron?: boolean;
   /** Beside a panel: this class is the one open there. */
@@ -58,6 +61,7 @@ export function TodayHero({
         figure={classType === undefined ? undefined : classFigureWhite(classType)}
         onPress={onPress}
         places={places}
+        placesAtFoot={placesAtFoot}
         placesChevron={placesChevron}
         placesPill={classType !== undefined}
         selected={selected}

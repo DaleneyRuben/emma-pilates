@@ -169,7 +169,7 @@ function PickedPdf({
       <View style={styles.file}>
         <PdfInvoice
           cacheKey={["staff-invoice-upload-pages", upload.assetId]}
-          compact
+          compact="small"
           // E-D29a: pages the API cannot draw still open, saying so.
           failedNote="No pudimos mostrar las páginas. Puedes subirla igual."
           fetcher={fetcher}
