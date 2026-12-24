@@ -1,6 +1,6 @@
 # Widen the Coordinator Role and let the Administrator book for Clients
 
-Status: accepted (2026-11-03); supersedes part of [ADR-0102](./0102-coordinator-role-without-money.md)
+Status: accepted (2026-11-03); supersedes part of [ADR-0102](./0102-coordinator-role-without-money.md); amended by [ADR-0111](./0111-every-paid-staff-member-reads-her-own-pay.md) (she reads her own pay) and [booking ADR-0020](../../booking/docs/adr/0020-close-a-purchase-she-left-unfinished.md) (she sees the amount of an unfinished purchase)
 
 On approving the admin web's new structure ([follow-up 232](../design/prompts/followups/232-admin-web-structure-approved.md)), the owner made the Coordinator her contact point with Clients and Staff. The line of ADR-0102 stays, operations yes, money no: she never sees an amount, a price, a Payment, or pay. What changes is which operations count as hers.
 

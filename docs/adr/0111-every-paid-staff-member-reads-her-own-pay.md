@@ -1,6 +1,6 @@
 # Every paid Staff Member reads her own pay
 
-Status: accepted (2026-11-19); changes the «including her own» clause of [ADR-0102](./0102-coordinator-role-without-money.md) and «the Coordinator sees none» in [ADR-0105](./0105-calculate-staff-pay-in-the-system.md)
+Status: accepted (2026-11-19); changes the «including her own» clause of [ADR-0102](./0102-coordinator-role-without-money.md) and «the Coordinator sees none» in [ADR-0105](./0105-calculate-staff-pay-in-the-system.md); the Nutritionist has Pay Statements since [ADR-0116](./0116-pay-each-trainer-by-her-own-pay-period.md)
 
 The Staff app's redesign (row E8, owner, 2026-11-19) gives «Mis pagos» to everyone who is paid, not only Trainers: the Coordinator and the Nutritionist get a «Mis pagos» tab, and the Assistant, whose bar is full, gets «Mis pagos» and «Mi QR de cobro» rows in Perfil. Until now the API let only a Trainer read her Pay Statements, her Salary Payments, and their receipts, and refused the Coordinator even her own (BKO-007).
 

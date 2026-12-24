@@ -17,7 +17,7 @@ A logged record of putting units of a Supply into a Branch's storage, incrementi
 _Avoid_: Replenishment, Stock movement, Recount
 
 **Salary Payment**:
-A record that a Staff Member was paid — amount and date. For a Trainer or the Coordinator it is created when the Administrator approves their Pay Statement; for anyone else (the Assistant, cleaning) the Administrator logs it by hand. Unlike Supply and Expense, a Salary Payment is **not** scoped to a Branch: a Staff Member may be assigned several Branches and a single payment covers all their work. Narrowing payroll to a Branch therefore selects the Staff Members assigned to it, not the payments themselves — the same payment shows under every Branch its Staff Member works at — so a true per-Branch salary cost is not a figure the system can produce.
+A record that a Staff Member was paid — amount and date. For a Trainer, the Coordinator or the Nutritionist it is created when the Administrator approves their Pay Statement; for anyone else (the Assistant, cleaning) the Administrator logs it by hand. Unlike Supply and Expense, a Salary Payment is **not** scoped to a Branch: a Staff Member may be assigned several Branches and a single payment covers all their work. Narrowing payroll to a Branch therefore selects the Staff Members assigned to it, not the payments themselves — the same payment shows under every Branch its Staff Member works at — so a true per-Branch salary cost is not a figure the system can produce.
 _Avoid_: Salario, Payroll, Wage, Salary (as a rate)
 
 **Pay Rate Rule**:
@@ -25,7 +25,7 @@ The dated rates a Pay Statement is calculated with ([ADR-0105](../docs/adr/0105-
 _Avoid_: Tarifa (in code), salary scale
 
 **Pay Statement**:
-A Trainer's or the Coordinator's pay for a period, drafted by the system from the Pay Rate Rules with one line per item, approved by the Administrator, and then paid as a Salary Payment. A Trainer's period is a day, a week, a date range, or a month; the Coordinator's is always a month ([ADR-0109](../docs/adr/0109-pay-statements-for-any-period.md)). Two live statements of one Staff Member never overlap, so a class or a commission is never paid twice. A commission belongs to the period its Payment was confirmed in. Each Staff Member sees only her own statement in the Staff app ([ADR-0111](../docs/adr/0111-every-paid-staff-member-reads-her-own-pay.md)).
+A Trainer's, the Coordinator's or the Nutritionist's pay for a period, drafted by the system from the Pay Rate Rules with one line per item, approved by the Administrator, and then paid as a Salary Payment. Each Trainer has her own pay period: a day, a week, half a month, or a month; the Coordinator's is always a month; the Nutritionist has one statement per Evaluation ([ADR-0116](../docs/adr/0116-pay-each-trainer-by-her-own-pay-period.md)). Two live statements of one Staff Member never overlap, so a class or a commission is never paid twice. A commission belongs to the period its Payment was confirmed in. Each Staff Member sees only her own statement in the Staff app ([ADR-0111](../docs/adr/0111-every-paid-staff-member-reads-her-own-pay.md)).
 _Avoid_: Payslip, nómina (in code)
 
 **Renewal Rate**:
@@ -49,7 +49,7 @@ A fault reported on one piece of Equipment: when and by whom it was reported, a 
 _Avoid_: Ticket, Incident, Falla (in code)
 
 **Cost Budget Line**:
-The monthly amount budgeted for an expense line (rent, the Coordinator, the front desk, utilities, software, cleaning, the accountant, maintenance, advertising, supplies), plus a contingency of 10 % of their sum, compared with what was actually spent. The fee owed to the Nutritionist for each Evaluation held (Bs 50) is a cost too. Kept as data only: since 2026-12-23 the Break-even Point reads the month's real costs and no screen shows the budget.
+The monthly amount budgeted for an expense line (rent, the Coordinator, the front desk, utilities, software, cleaning, the accountant, maintenance, advertising, supplies), plus a contingency of 10 % of their sum, compared with what was actually spent. The fee owed to the Nutritionist for each Evaluation not cancelled (Bs 50, also when the client misses it) is a cost too. Kept as data only: since 2026-12-23 the Break-even Point reads the month's real costs and no screen shows the budget.
 _Avoid_: Forecast, target
 
 **Recurring Expense**:
