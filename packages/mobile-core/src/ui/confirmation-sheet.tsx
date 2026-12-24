@@ -25,6 +25,8 @@ type ConfirmationSheetProps = PropsWithChildren<{
   onConfirm: () => void;
   /** The X, the scrim, a swipe down and Android back (design principles §2). */
   onDismiss: () => void;
+  /** It has left the screen (FormSheet's onDismissed): another sheet may open. */
+  onDismissed?: () => void;
   /** The confirming request is in flight: the button spins, nothing else reacts. */
   busy?: boolean;
   /** «destructive» fills the action in Error (follow-up 226); «primary» in Palo de rosa (S24);
@@ -56,6 +58,7 @@ export function ConfirmationSheet({
   note,
   onConfirm,
   onDismiss,
+  onDismissed,
   smallNote = false,
   testID,
   title,
@@ -67,6 +70,7 @@ export function ConfirmationSheet({
       contentStyle={styles.content}
       locked={busy}
       onClose={onDismiss}
+      onDismissed={onDismissed}
       testID={testID}
       visible={visible}
     >

@@ -259,6 +259,10 @@ export const glyphShapes = {
       <Path d="M3.5 19c.6-3 2.7-4.5 5.5-4.5s4.9 1.5 5.5 4.5M15.5 5.8a3 3 0 0 1 0 5.4M17 14.8c1.9.5 3.1 1.9 3.5 4.2" />
     </>
   ),
+  // 17B (owner, 2026-12-24): «Pagué algo con la caja».
+  bag: <Path d="M6 8.5h12l1 11.5H5zM9 8.5V7a3 3 0 0 1 6 0v1.5" />,
+  // Back to the answers, inside a sheet (17B).
+  chevronLeft: <Polyline points="15,5 8,12 15,19" />,
   // Kit `qr` (audit E18): «Tu QR de cobro».
   qr: (
     <>
