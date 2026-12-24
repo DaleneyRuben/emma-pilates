@@ -2,25 +2,47 @@
 
 Targets:
 
-- New in `design/client/phone/`: `C16m`, `C16u`, `C16u2`. New in `design/client/tablet/`: `16Tm`, `16Tu`, `16Tu2`.
-- The reward under the title and the lines of «Cómo funciona» change in the 17 boards of `C16` that draw it, and in `16T`, `16Ts`, `16Th` and `16Th2`.
-- One sentence changes in `C28`, `C28b`, `28T`, `28Tb`, `C01b8`, `CW01b` and also in the message of `C16g`.
+- «Invita a una amiga» is drawn again in every board of `C16` and `16T`, phone and tablet, and `C16s` and `16Ts` become «Tus invitadas», with `C16i2` and `16Ti2` for nobody yet (both new).
+- New in `design/client/phone/`: `C16m`, `C16u`, `C16u2`, `C16n` (a 20-letter code), `C16z` (320 pt) and `C16z2` (large type). New in `design/client/tablet/`: `16Tv` (held sideways), `16Tm`, `16Tu`, `16Tu2`.
+- `design/system/ill/`: new `friends.png`, the two friends (2960 × 910, transparent).
+- One sentence changes in `C28`, `C28b`, `28T`, `28Tb`, `C01b8`, `CW01b` and in the message of `C16g`.
 - `design/web/`: `RW-ajustes-reglas` and its boards `-guardado`, `-guardar-error`, `-conflicto`, `-sin-tope`, `-errores` and `-coordinadora`, each with its phone board (`-cel`). A tablet held upright uses the phone's design and a tablet held sideways the computer's.
 
-Written 2026-12-24 for the owner's decision of that day (R22), and corrected the same day: what the month limits is the free classes, not the friends. **The boards wait for the owner's approval.** Drawn by `docs/design/redesign/kit/invitaciones-del-mes.cjs`; no canvas. It starts from the approved boards and draws no new piece.
+Written 2026-12-24 for the owner's decision of that day (R22), and corrected the same day: what the month limits is the free classes, not the friends. **The owner approved the new screen, its texts and the other changes on 2026-12-24.** Two scripts draw it, with no canvas: `docs/design/redesign/kit/invitaciones-del-mes.cjs` the single sentences and the web, starting from the approved boards; `invita-dos-amigas.cjs`, beside it, the boards of the new screen, from the approved sheets.
 
 The share message, the link's page and the copied code's sheet promised the free class to every friend.
 
 ## «Invita a una amiga»
 
-- With a paid plan, «Compartir tu código», «Copiar» and «Editar código» are always there. The month never stops her.
-- What she wins reads first, under the title and over the code: «Gana una clase por cada amiga que compre su primer plan.», in the type of a list's title (`titulo-lista`), with a paid plan or without one. On a tablet it runs over both columns. She earns it for every new friend who buys her first plan, with a free class or without one.
-- «Cómo funciona» keeps two steps, «1. Compartes tu código.» and «2. Tu amiga lo usa al crear su cuenta.». Step 3 goes, since the line over the code says it.
-- The last line of «Cómo funciona» comes from the number:
-  - With one left: «Este mes regalas 1 clase gratis.» or «Este mes regalas 3 clases gratis.». It is the month's number, not how many are left.
-  - With none left: «Ya regalaste tu clase gratis de este mes. Sigue invitando: ganas igual.» or «Ya regalaste tus 3 clases gratis de este mes. Sigue invitando: ganas igual.». The number is how many she gave, which can be more than a number lowered since.
-  - With no paid plan (`C16h`, `16Th`): «Con un plan, regalas 1 clase gratis por mes.», whether or not she gave this month's.
-- A friend without the class keeps today's row, «No recibió la clase gratis.».
+The whole screen changes: a pink circle and two friends in the cobra pose, facing each other, take the top from the screen's edge. There is no «Invita a una amiga» title, no «Cómo funciona» and no list. Everything scrolls together, the back control too.
+
+- Title «Gana una clase por cada amiga» and under it «Cuando compre su primer plan.». She earns it for every new friend who buys her first plan, with a free class or without one.
+- One white card: the code, «Copiar» and «Editar». From nine letters, or in large type, the code takes a row of its own with both actions centred under it. Inside the 30 days there is no «Editar», and under the card reads «Podrás cambiarlo de nuevo el sáb 23 ene».
+- «Compartir tu código» is always there with a paid plan. The month never stops her.
+- Under the button, the line of the month:
+  - «Tu próxima amiga recibe 1 clase gratis.» or «Tus próximas 3 amigas reciben 1 clase gratis cada una.». It is how many are left, not the month's number.
+  - With none left, «Ya regalaste tu clase gratis. El próximo mes tienes otra.» or «Ya regalaste tus 3 clases gratis. El próximo mes tienes más.». The number is how many she gave, which can be more than a number lowered since.
+- With no paid plan (`C16h`, `16Th`): «Se activa cuando compres un plan.» beside the code, «Comprar un plan», and «Con un plan, tu próxima amiga recibe 1 clase gratis.», the same sentence whatever the month's number.
+- Last, the row «Tus invitadas» with how many. With nobody invited it has no number, and with no paid plan either it is not there.
+- Loading and failed (`C16l`, `C16l2`) keep the friends and the title.
+
+Measures, from the top of the screen, with the back control at 62 pt on a phone and 34 on a tablet:
+
+| | 390 × 844 | 320 × 568 | Tablet on its side | Tablet upright |
+| --- | --- | --- | --- | --- |
+| Each friend | 370 × 227.5 | 243 × 150 | 510 × 313 | 592 × 364 |
+| Friends, top | 124 | 58 | 40 | 110 |
+| Circle, size and top | 480, -164 | 394, -196 | 1100, -790 | 1010, -590 |
+| Title (Oranienbaum) | 44, two lines | 36, two lines | 56, one line | 68, two lines |
+| Code and button | screen - 48 | screen - 32 | 460, centred | 460, centred |
+
+The circle's gradient runs at 200° through #C8A09D, #DABDB8 (60 %) and #EFE1DD. The code is Crimson Pro 28, or 24 at 320 pt, 26 from nine letters and 21 from fifteen, spaced 0.04 em. The title grows up to 1.2 times with the phone's text size.
+
+## «Tus invitadas»
+
+- A screen of its own, back to «Invita a una amiga». The rows and states are the ones of `C16s`, in a centred 640 pt column on a tablet.
+- «Ganaste 1 clase» when the class is won, not whenever she bought. A friend without the free class reads like the others: «No recibió la clase gratis.» goes, on the screen and for a screen reader (owner, 2026-12-24).
+- With nobody: the two friends whole and «Aún no invitaste a nadie.».
 
 ## The message, the page and the copied code
 
