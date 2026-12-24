@@ -3,7 +3,7 @@ import { LoadingTiles } from "../components/page/loading-tiles";
 import { QueryFailure } from "../components/page/query-failure";
 import { AccountantDetail } from "../components/ui/accountant-detail";
 import { MoneyCard } from "../components/ui/money-card";
-import { monthName } from "../lib/bolivia-time";
+import { boliviaMonth, monthName } from "../lib/bolivia-time";
 import { formatBolivianos } from "../lib/money";
 import { ReportBlock } from "./report-block";
 import { revenueReportQueryOptions } from "./report-queries";
@@ -24,6 +24,8 @@ export function RevenueSection({
 }) {
   const revenue = useQuery(revenueReportQueryOptions(month));
   const { data } = revenue;
+  // A month that ended speaks in the past, as in El mes.
+  const missing = month < boliviaMonth() ? "faltaban" : "faltan";
 
   return (
     <>
@@ -48,7 +50,7 @@ export function RevenueSection({
         ) : (
           <div className="grid gap-2.5 min-[700px]:grid-cols-2 md:gap-3.5">
             <MoneyCard
-              label="Te pagaron por días que faltan"
+              label={`Te pagaron por días que ${missing}`}
               figure={formatBolivianos(data.deferredCentavos)}
             >
               <p>Incluye planes de meses anteriores.</p>
@@ -78,7 +80,7 @@ export function RevenueSection({
             {
               name: "Diferido",
               figure: formatBolivianos(data.deferredCentavos),
-              note: "Días de plan cobrados que todavía faltan.",
+              note: `Días de plan cobrados que todavía ${missing}.`,
             },
           ]}
         />

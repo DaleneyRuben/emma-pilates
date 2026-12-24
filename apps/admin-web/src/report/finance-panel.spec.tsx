@@ -130,13 +130,19 @@ describe("AW16 Meta del mes on a desktop browser", () => {
       ...finance((month) =>
         jsonResponse({
           ...seededMonthResult(month),
+          // Bs 40.000 in; Bs 6.400 of tax and Bs 30.620 of costs.
+          cashIncomeCentavos: 4_000_000,
+          taxCentavos: 640_000,
+          resultCentavos: 298_000,
           breakEvenProgress: { missingCentavos: 0 },
         }),
       ),
     );
     renderAdmin("/informes/dinero?vista=finanzas&month=2026-10");
     const left = await screen.findByRole("region", { name: "Te queda" });
-    expect(left).toHaveTextContent("después de los costos y el impuesto.");
+    expect(left).toHaveTextContent(
+      "Bs 2.980después de los costos y el impuesto.",
+    );
     expect(
       screen.queryByRole("region", { name: "Te falta cobrar" }),
     ).toBeNull();

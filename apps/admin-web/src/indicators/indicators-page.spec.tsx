@@ -117,6 +117,16 @@ describe("Informes › El mes (9F)", () => {
     );
   });
 
+  it("leaves the renewal unexplained when the server does not say its base", async () => {
+    server.use(months({ ...counts, ...amounts, renewalBase: undefined }));
+    renderAdmin("/informes");
+
+    expect((await cardsOf()).at(-1)).toBe("—planes terminan este mes");
+    expect(screen.getByText("Renovación").parentElement?.textContent).toBe(
+      "Renovación68 %",
+    );
+  });
+
   it("speaks of a past month in the past", async () => {
     const { user } = renderAdmin("/informes");
     await cardsOf();

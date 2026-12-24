@@ -69,7 +69,10 @@ const accountantRows = (
   {
     name: "Renovación",
     figure: renewalFigure(kpis),
-    note: `${kpis.renewedClients} de ${kpis.renewalBase ?? 0} planes que ${current ? "terminan" : "terminaron"} en el mes.`,
+    note:
+      kpis.renewalBase === undefined
+        ? undefined
+        : `${kpis.renewedClients} de ${kpis.renewalBase} planes que ${current ? "terminan" : "terminaron"} en el mes.`,
   },
 ];
 

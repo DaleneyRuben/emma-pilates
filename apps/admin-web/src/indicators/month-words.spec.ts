@@ -87,6 +87,11 @@ describe("9F: the month in words", () => {
     );
   });
 
+  it("does not guess the plans that ended when the server does not say", () => {
+    const words = renewalWords(kpis({ renewalBase: undefined }), now);
+    expect(`${words.figure} ${said(words)}`).toBe("— planes terminan este mes");
+  });
+
   it("says the classes held and the ones too few booked", () => {
     expect(classesWords(kpis({}), now)).toEqual({
       held: "En noviembre se dieron 84 clases.",
@@ -97,6 +102,12 @@ describe("9F: the month in words", () => {
     ).toEqual({
       held: "En noviembre se dio 1 clase.",
       cancelled: "Otra se canceló porque hubo pocas reservas.",
+    });
+    expect(
+      classesWords(kpis({ sessionsHeld: 0, minimumCancellations: 3 }), now),
+    ).toEqual({
+      held: "No se dieron clases en noviembre.",
+      cancelled: "3 se cancelaron porque hubo pocas reservas.",
     });
   });
 });

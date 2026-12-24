@@ -16284,7 +16284,7 @@ A. **El mes.** Three figures as sentences: ten dots for the places booked, the c
 B. **Qué puedes hacer.** One row per teacher, with her days («de lunes a sábado»), and one for the clients to write to. **Descartar** closes every day of that teacher. If some fail, those stay and «No pudimos descartar la recomendación.» shows. **Resueltas** lists what was discarded or solved itself; **Actualizar** reads the month again.
 C. **Tu dinero, Tus clases and the question.** The answer shows under the question and leaves with its month.
 D. **Ver detalle para mi contador** comes closed, here and in both tabs of Dinero. It has the technical words.
-E. **A past month** speaks in the past («planes que terminaron»). A month without classes has no chart.
+E. **A past month** speaks in the past («planes que terminaron»). So does **Planes ya pagados** in Dinero, for dates that end in one. A month without classes has no chart.
 F. **Coordinator.** No money, detail, **Descartar**, **Actualizar** nor question, and no Dinero.
 G. **Dinero › Entró y salió.** One month: the three cards, **Este mes y el anterior**, **En qué se gastó** and **Planes ya pagados**, with no chart. From two months: **Mes por mes**, a chart and its table, and no comparison. One Branch: the cards say what they count. Dates without money: «No entró ni salió dinero en estas fechas.».
 H. **Dinero › Meta del mes.** Entró, Necesitas and Te falta cobrar; with the goal met, **Te queda**; with no expenses, «—» and what to do. **Ver cómo se calcula** opens the panel as before.

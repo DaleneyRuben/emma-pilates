@@ -17,10 +17,14 @@ const reasons: Record<
 /** 17B: what was said of the difference, or the note written at the close. */
 export const dayNote = ({ close }: CashDayDto): string | null => {
   const explanation = close?.explanation ?? null;
-  if (explanation === null) return close?.note || null;
-  return explanation.reason === "other"
-    ? explanation.detail
-    : reasons[explanation.reason];
+  const said =
+    explanation === null
+      ? null
+      : explanation.reason === "other"
+        ? explanation.detail
+        : // A newer server may send a reason this build does not know.
+          ((reasons as Partial<typeof reasons>)[explanation.reason] ?? null);
+  return said ?? (close?.note || null);
 };
 
 /** 17B: the server says when a difference still waits for its answer. */

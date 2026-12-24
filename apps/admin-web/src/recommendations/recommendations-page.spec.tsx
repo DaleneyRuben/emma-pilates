@@ -132,6 +132,27 @@ describe("Qué puedes hacer (9F)", () => {
     expect(screen.getByText(/^Nada que revisar/)).toBeVisible();
   });
 
+  it("says what solved itself, one row per person", async () => {
+    studio([
+      { ...inactive(1, "Elena Paredes"), state: "resolved" },
+      { ...weak(2, 1, "Lorena Cruz"), state: "resolved" },
+      { ...weak(3, 2, "Lorena Cruz"), state: "resolved" },
+      { ...inactive(4, "Camila Rojas"), state: "dismissed" },
+    ]);
+    const { user } = renderAdmin("/informes");
+    await user.click(await screen.findByRole("button", { name: "Resueltas" }));
+
+    const rows = within(await section()).getAllByRole("listitem");
+    expect(rows.map((row) => row.textContent)).toEqual([
+      "Escribe a Elena ParedesYa reservó.",
+      "Revisa el horario de Lorena CruzResuelta.",
+      "Escribe a Camila RojasDescartada.",
+    ]);
+    // Neither can be discarded nor opened any more.
+    expect(within(await section()).queryByRole("link")).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Descartar/ })).toBeNull();
+  });
+
   it("keeps the days that could not be discarded, and says so", async () => {
     studio([weak(1, 2), weak(2, 3), weak(3, 4)], [idOf(2)]);
     const { user } = renderAdmin("/informes");
