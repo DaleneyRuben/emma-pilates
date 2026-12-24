@@ -62,6 +62,11 @@
   --color-tipo-mat: var(--color-empolvado);
   --color-tipo-cadillac: var(--color-rosa-linea);
 
+  /* A class in the week by its type (4A); any other type is white. */
+  --color-clase-reformer: #ebd9d5;
+  --color-clase-mat: var(--color-calido);
+  --color-clase-barre: #eae0d4;
+
   --color-scrim: rgba(74, 74, 74, 0.5);
   /* The enlarged receipt, the one overlay above another. */
   --color-scrim-fuerte: rgba(74, 74, 74, 0.8);
@@ -287,6 +292,13 @@
   font-variant-numeric: tabular-nums;
   @media (width >= 700px) {
     font-size: var(--text-monto);
+  }
+}
+
+/* The four lines of a class in a narrow day of the week (4A). */
+@utility lineas-juntas {
+  & > :is(span, i) {
+    line-height: 1.15;
   }
 }
 

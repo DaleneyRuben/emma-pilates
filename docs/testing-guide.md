@@ -16202,3 +16202,15 @@ F. **No photo.** A receipt that fails says «No pudimos mostrar el comprobante.�
 G. **Decided meanwhile.** Confirm it in another window first: this one shows **Estado**, the **Motivo** only when it was rejected, and «Otra persona ya decidió este pago.», with no buttons.
 
 Specs: `payment-review.spec.tsx`, `payment-decision.spec.tsx`, `payment-decision-start-date.spec.tsx`, `payments-page.spec.tsx`.
+
+## Test 288: who teaches each class of the week (2026-12-24)
+
+Admin web, Horario. 4A of the owner's review. No contract change. The phone and an upright tablet keep their list.
+
+A. **Laptop (1280 px or more).** Each class says its hour and type, who teaches it and its places. Reformer is rose, Mat white and Barre sand; the key at the right of the dates says so. A type with another name is white. A long name takes two lines; in a class of 45 minutes, one; a class of 30 minutes leaves the places out.
+B. **With a class open (1440 px or more).** The columns narrow: the hour and the type take a line each, and only her first name stays. Two people with the same first name keep their initial («Daniela O.»). Cancelled classes say «mínimo», «estudio» or «en pausa».
+C. **Tablet on its side.** The first name and an initial.
+D. **A week with no class** has no key.
+E. **The browser's own letter size at 20 px:** the hours grow and nothing is cut.
+
+Specs: `schedule-names.spec.tsx`, `block-names.spec.ts`, `schedule-week-look.spec.tsx`, `cancelled-sessions.spec.tsx`.

@@ -38,6 +38,7 @@ import {
 } from "./session-panel";
 import { useReturnFocus } from "./use-return-focus";
 import type { SessionStart } from "./session-create-form";
+import { TypeKey } from "./type-key";
 import { WeekGrid } from "./week-grid";
 import { Link } from "@tanstack/react-router";
 import { useAdminRole } from "../session/admin-role";
@@ -47,6 +48,9 @@ type Session = AdministratorSessionAvailabilityDto;
 // The seven days, with their class types whole, and the 420 px column fit
 // side by side from here on (3-A12-02).
 const tightWeekQuery = "(max-width: 1439px)";
+
+/** Seven days with no room for a whole name (4A). */
+const tabletWeekQuery = "(max-width: 1279px)";
 
 const sessionCount = (count: number) =>
   count === 1 ? "1 clase esta semana" : `${count} clases esta semana`;
@@ -110,6 +114,7 @@ function BranchSchedule({
   };
   const count = sessions.data?.length ?? 0;
   const beside = !useMediaQuery(tightWeekQuery);
+  const tablet = useMediaQuery(tabletWeekQuery);
   // Where the open class goes beside the week; it is drawn once, below, so
   // a narrower window moves it over the week with what was typed (3-A12-03).
   const [column, setColumn] = useState<HTMLElement | null>(null);
@@ -215,7 +220,12 @@ function BranchSchedule({
             )
           }
         />
-        <WeekStepper monday={monday} today={today} onChange={onWeekChange} />
+        <WeekStepper
+          monday={monday}
+          today={today}
+          onChange={onWeekChange}
+          aside={count > 0 ? <TypeKey /> : undefined}
+        />
         {notice === null ? null : (
           <PageNotice refused={notice === refusal}>{notice}</PageNotice>
         )}
@@ -273,6 +283,13 @@ function BranchSchedule({
                 today={today}
                 sessions={sessions.data}
                 selectedId={opened?.id}
+                room={
+                  beside && opened !== undefined
+                    ? "first"
+                    : tablet
+                      ? "initial"
+                      : "whole"
+                }
                 onOpen={openSession}
                 onCreate={create}
               />
