@@ -1,4 +1,5 @@
 import { render } from "@testing-library/react-native";
+import { useEffect } from "react";
 import { Dimensions, View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
@@ -104,6 +105,37 @@ describe("tablet layout", () => {
     expect(screen.getByTestId("tablet-columns")).toHaveStyle({ flexDirection: "row", gap: 16 });
     expect(screen.getByTestId("tablet-columns-left")).toHaveStyle({ width: 300 });
     expect(screen.getByTestId("tablet-columns-right")).toHaveStyle({ flex: 1 });
+  });
+
+  // Audit 5-12: a screen loads with a 300 pt column and settles on two halves.
+  // React Native keeps the 300 as the start of a reused view's share (527 and
+  // 227 of 770 pt), so the column that changes its measure must be a new view.
+  it.each([
+    ["300 pt to a half", 300, undefined],
+    ["a half to 300 pt", undefined, 300],
+  ] as const)("starts the left column afresh from %s, and only it", async (_name, from, to) => {
+    windowWidth(834);
+    const mounted = jest.fn();
+    const Column = ({ name }: { name: string }) => {
+      useEffect(() => {
+        mounted(name);
+      }, [name]);
+      return <View />;
+    };
+    const columns = (leftWidth: 300 | undefined) => (
+      <TabletColumns
+        left={<Column name="left" />}
+        leftWidth={leftWidth}
+        right={<Column name="right" />}
+      />
+    );
+    const screen = await render(columns(from), { wrapper: WideScreens });
+    await screen.rerender(columns(from));
+    expect(mounted.mock.calls).toEqual([["left"], ["right"]]);
+
+    await screen.rerender(columns(to));
+
+    expect(mounted.mock.calls).toEqual([["left"], ["right"], ["left"]]);
   });
 
   // Audit CH-16 (18T): the columns' gap and each column's own stack gap can differ.

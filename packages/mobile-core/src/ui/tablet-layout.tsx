@@ -111,7 +111,13 @@ export function TabletColumns({
     leftWidth === undefined ? { flex: ratio[0], minWidth: 0 } : { width: leftWidth };
   return (
     <View style={[styles.columns, { gap }]} testID={testID}>
-      <View style={[leftStyle, { gap: stackGap }]} testID={`${testID}-left`}>
+      {/* A view that goes from 300 pt to a share keeps the 300 as its start in
+          React Native and squeezes the other column, so it starts afresh. */}
+      <View
+        key={leftWidth === undefined ? "share" : "fixed"}
+        style={[leftStyle, { gap: stackGap }]}
+        testID={`${testID}-left`}
+      >
         {left}
       </View>
       <View style={[{ flex: ratio[1], minWidth: 0 }, { gap: stackGap }]} testID={`${testID}-right`}>
