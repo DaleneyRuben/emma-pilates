@@ -13,7 +13,11 @@ export function useRequest(): <T>(send: () => Promise<T>) => Promise<T> {
     <T>(send: () => Promise<T>) =>
       queryClient
         .getMutationCache()
-        .build<T, Error, void, unknown>(queryClient, { mutationFn: send })
+        .build<T, Error, void, unknown>(queryClient, {
+          mutationFn: send,
+          // Fails at once without a connection: never kept to be sent later.
+          networkMode: "always",
+        })
         .execute(undefined),
     [queryClient],
   );

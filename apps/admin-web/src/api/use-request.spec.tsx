@@ -1,4 +1,4 @@
-import { QueryClientProvider } from "@tanstack/react-query";
+import { onlineManager, QueryClientProvider } from "@tanstack/react-query";
 import { renderHook } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { ApiError } from "./problem";
@@ -26,6 +26,19 @@ describe("useRequest", () => {
       "listo",
     );
     expect(report).not.toHaveBeenCalled();
+  });
+
+  it("fails at once without a connection, and sends nothing later", async () => {
+    const { request } = setup();
+    onlineManager.setOnline(false);
+    try {
+      const send = jest.fn(() => Promise.reject(new Error("offline")));
+      await expect(request(send)).rejects.toThrow("offline");
+      onlineManager.setOnline(true);
+      expect(send).toHaveBeenCalledTimes(1);
+    } finally {
+      onlineManager.setOnline(true);
+    }
   });
 
   it("tells the session guard about a failure and still throws it", async () => {
