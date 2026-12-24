@@ -15,6 +15,8 @@
 //   for review (output.paymentId); fails when there is none.
 // - "payment-settled": waits until PAYMENT_ID leaves the review queue, and
 //   fails when it is still there after 20 seconds.
+// - "unpaid-client": a new invited Client who never paid (output.clientId,
+//   output.clientName).
 // Dates are YYYY-MM-DD in Bolivia, as the screens' day chips name them.
 
 var api = API_URL.replace(/\/$/, "") + "/api/v1";
@@ -160,6 +162,16 @@ if (SEED === "open-session" || SEED === "booked-session") {
     // Maestro's scripts have no timer: wait half a second between reads.
     for (var next = Date.now() + 500; !settled && Date.now() < next;);
   }
+} else if (SEED === "unpaid-client") {
+  var label = "Clienta Efectivo " + Date.now();
+  output.clientId = must(
+    request("POST", "/assistant/client-invitations", login("camila.rojas@example.com"), {
+      name: label,
+      email: "clienta.efectivo." + Date.now() + "@example.com",
+    }),
+    "invitation",
+  ).clientId;
+  output.clientName = label;
 } else {
   throw new Error("unknown SEED " + SEED);
 }
