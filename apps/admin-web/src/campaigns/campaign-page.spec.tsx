@@ -302,7 +302,9 @@ describe("AW21 Campaña", () => {
       within(panel).getByRole("button", { name: "Regalar las clases" }),
     );
 
-    expect(within(panel).getByText("Falta 1 dato para guardar")).toBeVisible();
+    // Written, so nothing is missing (W8): the field says what is wrong.
+    await waitFor(() => expect(classes).toBeInvalid());
+    expect(within(panel).queryByText("Falta 1 dato para guardar")).toBeNull();
     expect(
       within(panel).getByRole("button", { name: "Regalar las clases" }),
     ).toBeDisabled();

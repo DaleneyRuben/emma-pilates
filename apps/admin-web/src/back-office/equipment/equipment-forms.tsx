@@ -6,6 +6,7 @@ import {
 } from "../../components/panel/side-panel";
 import { fieldMessageClass } from "../../components/form/form";
 import { FormErrorSummaryBox } from "../../components/form/form-error-summary";
+import { isMissing } from "../../components/form/form-errors";
 import { OptionBox } from "../../components/form/option-box";
 import { Button } from "../../components/ui/button";
 import { InlineError } from "../../components/ui/inline-error";
@@ -172,7 +173,7 @@ export function ReportIssueForm({
       <SidePanelBody>
         <FormErrorSummaryBox
           announce={false}
-          labels={descriptionError === null ? [] : ["¿Qué pasó?"]}
+          count={descriptionError !== null && isMissing(description) ? 1 : 0}
         />
         <DescriptionField
           id={descriptionId}

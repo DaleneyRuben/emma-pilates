@@ -6,6 +6,7 @@ import {
 } from "../../components/panel/side-panel";
 import { fieldMessageClass } from "../../components/form/form";
 import { FormErrorSummaryBox } from "../../components/form/form-error-summary";
+import { isMissing } from "../../components/form/form-errors";
 import { StepButtons } from "../../components/form/step-buttons";
 import { Button } from "../../components/ui/button";
 import { Input } from "../../components/ui/input";
@@ -123,7 +124,7 @@ export function DamageForm({
       <SidePanelBody>
         <FormErrorSummaryBox
           announce={false}
-          labels={descriptionError === null ? [] : ["¿Qué pasó?"]}
+          count={descriptionError !== null && isMissing(description) ? 1 : 0}
         />
         <Stepper
           value={count}
@@ -216,7 +217,7 @@ export function QuantityForm({
       <SidePanelBody>
         <FormErrorSummaryBox
           announce={false}
-          labels={error === null ? [] : [`Cantidad en Sucursal ${branch.name}`]}
+          count={error !== null && isMissing(quantity) ? 1 : 0}
         />
         <div className="flex flex-col gap-1.5">
           <Label

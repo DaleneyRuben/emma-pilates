@@ -68,6 +68,14 @@ export function summaryLabels(
   return [...ordered, ...unnamed.filter((name) => !named.has(name))];
 }
 
+/** Nothing written or chosen yet. */
+export const isMissing = (value: unknown): boolean =>
+  value === undefined ||
+  value === null ||
+  (typeof value === "string" && value.trim() === "") ||
+  (typeof value === "number" && Number.isNaN(value)) ||
+  (Array.isArray(value) && value.length === 0);
+
 /** «Faltan N datos para guardar», singular for one. */
 export const missingDataTitle = (count: number): string =>
   count === 1
