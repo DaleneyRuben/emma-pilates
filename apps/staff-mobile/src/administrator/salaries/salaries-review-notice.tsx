@@ -2,15 +2,18 @@ import { useListAttendanceReviews } from "@pilates/api-contracts";
 import { colors, Glyph, radii, spacing, Text, TextButton } from "@pilates/mobile-core";
 import { StyleSheet, View } from "react-native";
 
+import { readFailed } from "../../query-reads";
 import { useStaffFetcher } from "../../staff-fetcher";
 
-/** How many classes still wait for her answer (E-D41's «En revisión»). */
-export function useOpenAttendanceReviews(): number {
+/** How many classes still wait for her answer (E-D41's «En revisión»), or that it did not load. */
+export function useOpenAttendanceReviews() {
   const fetcher = useStaffFetcher();
   const reviews = useListAttendanceReviews({ fetcher });
-  return reviews.data?.status === 200
-    ? reviews.data.data.items.filter((review) => review.answer === null).length
-    : 0;
+  const count =
+    reviews.data?.status === 200
+      ? reviews.data.data.items.filter((review) => review.answer === null).length
+      : 0;
+  return { count, failed: readFailed(reviews), retry: () => void reviews.refetch() };
 }
 
 /**

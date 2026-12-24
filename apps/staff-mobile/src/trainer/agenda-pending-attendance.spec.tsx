@@ -30,7 +30,7 @@ const second = session("old-2", "Reformer Pilates", -day, true);
 const endedToday = session("today-1", "Mat Pilates", -120 * minute, true);
 const later = session("today-2", "Reformer Pilates", 120 * minute);
 
-function renderAgenda(earlier = [oldest, second]) {
+function renderAgenda(earlier = [oldest, second], failing = () => false) {
   let pending = earlier;
   const roster = (item: typeof oldest) => () =>
     jsonResponse({
@@ -41,7 +41,10 @@ function renderAgenda(earlier = [oldest, second]) {
     });
   const fetcher = routeFetcher({
     "/api/v1/trainer/sessions": () => jsonResponse([endedToday, later]),
-    "/api/v1/trainer/sessions/attendance-pending": () => jsonResponse(pending),
+    "/api/v1/trainer/sessions/attendance-pending": () =>
+      failing()
+        ? jsonResponse({ code: "internal_error", status: 500 }, 500)
+        : jsonResponse(pending),
     "/api/v1/trainer/sessions/old-1/roster": roster(oldest),
     "/api/v1/trainer/sessions/old-2/roster": roster(second),
     "/api/v1/trainer/sessions/today-1/roster": roster(endedToday),
@@ -128,6 +131,22 @@ describe("Mi agenda with classes without attendance", () => {
     const card = within(await screen.findByTestId("pending-attendance-card"));
     await waitFor(() => expect(card.getByText(title(second))).toBeOnTheScreen());
     expect(card.getByText("+1 clase más sin asistencia")).toBeOnTheScreen();
+  });
+
+  // Common cause A: earlier classes that did not load are not «none».
+  it("says the earlier classes did not load and keeps today's", async () => {
+    let failing = true;
+    const screen = await renderAgenda(undefined, () => failing);
+
+    expect(await screen.findByText("No pudimos cargar las asistencias.")).toBeOnTheScreen();
+    expect(
+      within(screen.getByTestId("pending-attendance-card")).getByText(title(endedToday)),
+    ).toBeOnTheScreen();
+
+    failing = false;
+    await fireEvent.press(screen.getByRole("button", { name: "Reintentar" }));
+    expect(await screen.findByText(title(oldest))).toBeOnTheScreen();
+    expect(screen.queryByText("No pudimos cargar las asistencias.")).toBeNull();
   });
 
   it("says only when today's class ended when it is the one left, with no count", async () => {

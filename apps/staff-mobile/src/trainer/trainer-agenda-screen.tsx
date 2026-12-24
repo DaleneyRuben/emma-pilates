@@ -84,7 +84,8 @@ export function TrainerAgendaScreen({
   });
   const counts = useWeekClassCounts(dates, fetcher);
   // Owner round 4 (follow-up 336): the classes still owing attendance, oldest first.
-  const pending = usePendingAttendance(today, fetcher);
+  const owing = usePendingAttendance(today, fetcher);
+  const pending = owing.classes;
   const [pendingSheet, setPendingSheet] = useState(false);
   const tablet = useIsTablet();
   const queryKeys = [getListTrainerScheduleQueryKey(), getListTrainerPendingAttendanceQueryKey()];
@@ -178,6 +179,13 @@ export function TrainerAgendaScreen({
     >
       <View style={[styles.column, tablet && !split && styles.tablet]} testID="agenda-column">
         {/* Redesign E-I01 (decision 8): today's next class on top, the week under it. */}
+        {owing.failed ? (
+          <QueryFailure
+            label="No pudimos cargar las asistencias."
+            onRetry={owing.retry}
+            variant="card"
+          />
+        ) : null}
         {owed === undefined ? null : (
           <PendingAttendanceCard
             more={pending.length - 1}

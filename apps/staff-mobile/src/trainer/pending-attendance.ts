@@ -7,6 +7,7 @@ import {
 import { boliviaCivilDate, formatStartTime } from "@pilates/mobile-core";
 import { useQuery } from "@tanstack/react-query";
 
+import { readFailed } from "../query-reads";
 import { agendaDayQuery } from "./agenda-schedule-query";
 
 type Pending = Pick<
@@ -60,13 +61,13 @@ export function moreWithoutAttendance(count: number): string {
 
 /**
  * The classes without attendance for Mi agenda: the BG-4 read plus today's
- * schedule (shared with the day list). An old server or a failed read lists
- * none, so the agenda falls back to today's next class.
+ * schedule (shared with the day list). A failed read says so, with what the
+ * other one knows; an old server (404) lists none.
  */
 export function usePendingAttendance(
   today: string,
   fetcher: typeof globalThis.fetch,
-): TrainerScheduleSessionDto[] {
+): { classes: TrainerScheduleSessionDto[]; failed: boolean; retry: () => void } {
   const earlier = useQuery({
     queryKey: getListTrainerPendingAttendanceQueryKey(),
     queryFn: ({ signal }) => listTrainerPendingAttendance({ signal }, fetcher),
@@ -75,5 +76,9 @@ export function usePendingAttendance(
   const day = useQuery(agendaDayQuery(today, fetcher));
   const earlierItems = earlier.data?.status === 200 ? earlier.data.data : [];
   const todayItems = day.data?.status === 200 ? day.data.data : [];
-  return pendingClasses(earlierItems, todayItems);
+  return {
+    classes: pendingClasses(earlierItems, todayItems),
+    failed: readFailed(earlier) && (earlier.data as { status: number } | undefined)?.status !== 404,
+    retry: () => void earlier.refetch(),
+  };
 }
