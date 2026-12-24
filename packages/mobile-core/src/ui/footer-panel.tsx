@@ -11,14 +11,28 @@ import { colors, shadows, spacing } from "./tokens";
  * the button and its line inside. The `Screen` leaves its bottom to the
  * panel: give it `edges={footerEdges}` and `footerScreen`.
  */
-export function FooterPanel({ children, testID }: { children: ReactNode; testID?: string }) {
+export function FooterPanel({
+  children,
+  look = "plain",
+  testID,
+}: {
+  children: ReactNode;
+  /** `rounded` as Cerrar mi cuenta draws it (C24), `ruled` as Confirma tu cita (C14, 14T). */
+  look?: "plain" | "rounded" | "ruled";
+  testID?: string;
+}) {
   // The recovery screen can stand above the app's safe area provider.
   const bottom = useContext(SafeAreaInsetsContext)?.bottom ?? 0;
   // A tablet page's 40 pt margins: the panel still reaches the sides.
   const wide = useWideScreen();
   return (
     <View
-      style={[styles.panel, wide && styles.wide, { paddingBottom: spacing.mdLg + bottom }]}
+      style={[
+        styles.panel,
+        look !== "plain" && styles[look],
+        wide && styles.wide,
+        { paddingBottom: spacing.mdLg + bottom },
+      ]}
       testID={testID}
     >
       {children}
@@ -39,6 +53,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.mdLg,
   },
+  rounded: { borderTopLeftRadius: 28, borderTopRightRadius: 28 },
+  ruled: { borderTopColor: colors.hairline, borderTopWidth: 1, paddingTop: spacing.md },
   wide: { marginHorizontal: -tabletPageMargin, paddingHorizontal: tabletPageMargin },
 });
 

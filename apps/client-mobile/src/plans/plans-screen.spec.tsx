@@ -153,7 +153,7 @@ describe("Client Plans", () => {
     // Redesign C08: the price is the row's Lora figure, on the name's line.
     expect(screen.getByText("Bs 476")).toHaveStyle({
       fontFamily: "CrimsonPro_600SemiBold",
-      fontSize: 20,
+      fontSize: 22,
     });
     // Walkthrough n.º 13: the launch banner, never «fundadora».
     expect(screen.getByText("Oferta por tiempo limitado · 15 % en tu plan")).toBeOnTheScreen();
@@ -234,6 +234,11 @@ describe("Client Plans", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Comprar un plan" }));
 
     expect(await screen.findByText(line)).toBeOnTheScreen();
+    // C08b (1-39): the offer's own white strip, not a rose card.
+    expect(screen.getByTestId("plans-launch-banner")).toHaveStyle({
+      backgroundColor: "#FFFDFA",
+      borderRadius: 14,
+    });
     expect(screen.queryByText("Oferta por tiempo limitado · 15 % en tu plan")).toBeNull();
     expect(screen.queryByText(/fundadora|40/i)).toBeNull();
   });

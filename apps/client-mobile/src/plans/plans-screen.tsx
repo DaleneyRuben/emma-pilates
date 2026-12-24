@@ -13,7 +13,6 @@ import {
   Screen,
   ScreenTopBar,
   spacing,
-  surfaces,
   TabletGrid,
   Text,
   useStickyNotice,
@@ -61,31 +60,18 @@ const scarcityLine = (placesLeft: number) =>
 
 /**
  * Walkthrough n.º 13: the launch banner while the 15 % applies to this
- * Client, in the strong tone with the count when few places are left (C08b).
- * It never says «Fundadora» nor how many places there were. Rosa Emma: a
- * white card with a plain icon (C08c).
+ * Client, with the count when few places are left (C08b), on the same white
+ * strip (follow-up 334). It never says «Fundadora» nor how many places there were.
  */
 function LaunchBanner({ placesLeft }: { placesLeft: number | null }) {
-  const scarce = placesLeft !== null;
-  if (scarce) {
-    // Redesign C08b: the count is the screen's main card, the flame on a white disc.
-    return (
-      <View accessibilityRole="text" style={styles.bannerStrong} testID="plans-launch-banner">
-        <View style={styles.flameDisc}>
-          <Glyph color={colors.text} name="flame" size={22} strokeWidth={1.7} />
-        </View>
-        <Text style={styles.bannerText} tone="onRose" variant="titulo-lista">
-          {scarcityLine(placesLeft)}
-        </Text>
-      </View>
-    );
-  }
   // Redesign C08: informative, so a line with its icon on a white strip.
   return (
     <View accessibilityRole="text" style={styles.banner} testID="plans-launch-banner">
-      <Glyph color={colors.text} name={scarce ? "flame" : "tag"} size={18} strokeWidth={1.7} />
+      <Glyph color={colors.text} name="tag" size={18} strokeWidth={1.7} />
       <Text style={styles.bannerText} variant="compacto-600">
-        {scarce ? scarcityLine(placesLeft) : "Oferta por tiempo limitado · 15 % en tu plan"}
+        {placesLeft === null
+          ? "Oferta por tiempo limitado · 15 % en tu plan"
+          : scarcityLine(placesLeft)}
       </Text>
     </View>
   );
@@ -127,6 +113,7 @@ export function PlansScreen({ route }: { route?: { params?: PlansParams } }) {
         backLabel={backLabel}
         fullBleed
         onBack={() => navigation.goBack()}
+        tabletWidth={comingSoon ? 720 : undefined}
         title={comingSoon ? comingSoonTitle : "Elige tu plan"}
       />
       {plans.isPending || paymentPending || blocked ? (
@@ -210,24 +197,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.smLg,
     paddingVertical: spacing.smLg,
   },
-  bannerStrong: {
-    ...surfaces.emphasis,
-    alignItems: "center",
-    flexDirection: "row",
-    gap: spacing.md,
-    paddingHorizontal: spacing.lgXl,
-    paddingVertical: spacing.mdLg,
-  },
   bannerText: { flex: 1 },
   cards: { gap: spacing.smLg },
-  flameDisc: {
-    alignItems: "center",
-    backgroundColor: colors.card,
-    borderRadius: 22,
-    height: 44,
-    justifyContent: "center",
-    width: 44,
-  },
   list: { gap: spacing.smLg, paddingBottom: spacing.xxl },
   screen: { gap: spacing.lg },
 });

@@ -103,7 +103,10 @@ export function SubscriptionHero({
         source={illustrations.plankWhite}
         style={styles.figure}
       />
-      <View style={styles.between}>
+      <View
+        style={status === "expiring_soon" ? styles.over : styles.between}
+        testID="subscription-hero-title"
+      >
         <Text style={styles.name} tone="onRose" variant="titulo-seccion">
           {name}
         </Text>
@@ -166,6 +169,8 @@ const FIGURE_WIDTH = 118;
 const FIGURE_OVERHANG = 22;
 
 const styles = StyleSheet.create({
+  // C12n (344q): «Por vencer» does not fit beside the name, so it goes over it.
+  over: { alignItems: "flex-start", flexDirection: "column-reverse", gap: spacing.xs },
   between: {
     alignItems: "flex-start",
     flexDirection: "row",

@@ -56,6 +56,7 @@ import type { ConfirmedBooking } from "./session-detail-screen";
 import { formatTimeRange } from "@pilates/mobile-core";
 import { bookedSubscription, holdsPaidPlan, isGuestPass } from "./booked-subscription";
 import { bookingList, type BookingListParams } from "./booking-list";
+import { planClasses } from "../home/plan-classes";
 import { classesLeftNote, usedFreeClass } from "./free-class-notice";
 
 type BookingsTab = "history" | "upcoming";
@@ -378,7 +379,7 @@ export function BookingsScreen({
             isGuestPass(booked)
               ? usedFreeClass()
               : booked !== null
-                ? classesLeftNote(booked.remainingClassAllowance)
+                ? classesLeftNote(planClasses(booked).left)
                 : `${confirmed.classTypeName} · ${formatListDate(confirmed.startsAt)} · ${formatTimeRange(confirmed.startsAt, confirmed.endsAt)}`
           }
           onClose={dismissConfirmed}
@@ -394,7 +395,7 @@ export function BookingsScreen({
               ? "Tu pase de invitada vuelve a estar disponible."
               : freed === null
                 ? "La clase volvió a tu plan"
-                : `La clase volvió a tu plan · Te ${freed.remainingClassAllowance === 1 ? "queda 1 clase" : `quedan ${freed.remainingClassAllowance} clases`}`
+                : `La clase volvió a tu plan · ${classesLeftNote(planClasses(freed).left)}`
           }
           onClose={() => setCancelled(undefined)}
           title="Reserva cancelada"

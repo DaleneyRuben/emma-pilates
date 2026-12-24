@@ -60,7 +60,7 @@ export function HomeHeader({
           >
             <Glyph color={colors.text} name="bell" size={22} strokeWidth={1.7} />
             <View pointerEvents="none" style={styles.badge}>
-              <UnreadCountPill count={count} ring testID="home-bell-badge" />
+              <UnreadCountPill count={count} testID="home-bell-badge" />
             </View>
           </Pressable>
           <Pressable

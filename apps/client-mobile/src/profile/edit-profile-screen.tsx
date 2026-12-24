@@ -94,9 +94,7 @@ function EditProfileForm({
     .filter((field) => errors[field] !== undefined)
     .map((field) => fieldLabels[field]);
 
-  const save = handleSubmit(async (values) => {
-    Keyboard.dismiss();
-    setFailed(false);
+  const send = async (values: ProfileValues) => {
     const response = await updateCurrentClientProfile(
       {
         name: values.name.trim(),
@@ -133,6 +131,12 @@ function EditProfileForm({
       queryKey: getGetCurrentAccountEmailChangeQueryKey(),
     });
     reset({ ...values, email: client.email });
+  };
+  // 1-58: a request that never arrives fails like a refused one (C22g).
+  const save = handleSubmit((values) => {
+    Keyboard.dismiss();
+    setFailed(false);
+    return send(values).catch(() => setFailed(true));
   });
 
   return (

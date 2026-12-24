@@ -1,31 +1,28 @@
 import type { ReactNode } from "react";
 import { type DimensionValue, StyleSheet, View } from "react-native";
 
-import { colors, radii, rosa, spacing, surfaces } from "./tokens";
+import { colors, radii, spacing, surfaces } from "./tokens";
 
 /**
- * Loading pieces of the redesign (kit `states.cjs`): placeholder blocks in
- * Rubor that keep the shape of what is coming, never a lone spinner (rule 26).
+ * Loading pieces of the redesign (kit `states.cjs`): #EFE1DD placeholder
+ * blocks (344j, row 16) that keep the shape of what is coming, never a lone spinner (rule 26).
  * They are hidden from screen readers; the screen announces its progress.
  */
 export function Bone({
   height,
   radius = 8,
   testID,
-  tone = "200",
   width,
 }: {
   height: number;
   radius?: number;
   testID?: string;
-  /** 100 on the Rubor main card, 200 elsewhere. */
-  tone?: "100" | "200";
   width: DimensionValue;
 }) {
   return (
     <View
       importantForAccessibility="no-hide-descendants"
-      style={{ backgroundColor: rosa[tone], borderRadius: radius, height, width }}
+      style={{ backgroundColor: colors.skeleton, borderRadius: radius, height, width }}
       testID={testID}
     />
   );
@@ -62,13 +59,13 @@ export function BoneList({ row, rows = 4 }: { row?: () => ReactNode; rows?: numb
   );
 }
 
-/** The main card's place: Rubor with its eyebrow, title and one line. */
+/** The main card's place: Rosa empolvado with its eyebrow, title and one line. */
 export function BoneMainCard({ height = 170 }: { height?: number }) {
   return (
     <View style={[styles.mainCard, { height }]} testID="skeleton-main-card">
-      <Bone height={12} radius={6} tone="100" width={120} />
-      <Bone height={22} tone="100" width={190} />
-      <Bone height={14} radius={7} tone="100" width={150} />
+      <Bone height={12} radius={6} width={120} />
+      <Bone height={22} width={190} />
+      <Bone height={14} radius={7} width={150} />
     </View>
   );
 }
@@ -118,7 +115,7 @@ const styles = StyleSheet.create({
   hairline: { backgroundColor: colors.hairline, height: 1 },
   lines: { flex: 1, gap: 7 },
   mainCard: {
-    backgroundColor: colors.skeleton,
+    backgroundColor: colors.emphasis,
     borderRadius: radii.hero,
     gap: spacing.smLg,
     padding: spacing.xlSm,

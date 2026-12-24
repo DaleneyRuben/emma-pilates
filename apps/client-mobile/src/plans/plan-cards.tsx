@@ -107,7 +107,7 @@ export function PlanOfferCard({ onPress, plan }: { onPress: () => void; plan: Pl
               {formatBolivianos(plan.listPriceCentavos)}
             </Text>
           )}
-          <Text tone={tone} variant="titulo-lista">
+          <Text tone={tone} variant="hora-lista">
             {formatBolivianos(plan.priceCentavos)}
           </Text>
         </View>

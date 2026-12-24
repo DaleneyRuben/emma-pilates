@@ -38,6 +38,7 @@ export function PhoneField({
 }: PhoneFieldProps) {
   const [picking, setPicking] = useState(false);
   const { country, digits } = value;
+  const [focused, setFocused] = useState(false);
   const fieldText = fieldTextProps(digits);
   // Inside a sheet, the field scrolls into view above the keyboard (item 4).
   const reveal = useRevealFocusedField();
@@ -46,7 +47,11 @@ export function PhoneField({
     <View style={styles.field}>
       <Text variant="compacto-600">{label}</Text>
       <View
-        style={[styles.box, error === undefined ? null : styles.boxError]}
+        style={[
+          styles.box,
+          focused && styles.boxFocused,
+          error === undefined ? null : styles.boxError,
+        ]}
         testID="phone-field-box"
       >
         <Pressable
@@ -66,7 +71,11 @@ export function PhoneField({
           keyboardType="phone-pad"
           maxFontSizeMultiplier={fieldText.maxFontSizeMultiplier}
           onChangeText={(typed) => onChange({ country, digits: typed })}
-          onFocus={reveal}
+          onBlur={() => setFocused(false)}
+          onFocus={() => {
+            setFocused(true);
+            reveal();
+          }}
           placeholder={phonePlaceholder(country)}
           placeholderTextColor={fieldText.placeholderTextColor}
           style={[fieldText.style, styles.input]}
@@ -100,12 +109,13 @@ const styles = StyleSheet.create({
     backgroundColor: colors.card,
     borderColor: colors.fieldBorder,
     borderRadius: radii.inset,
-    borderWidth: 1.5,
+    borderWidth: 1,
     flexDirection: "row",
     minHeight: 52,
     overflow: "hidden",
   },
   // Design principles §7b: the field's 2 pt error border in Destructivo.
+  boxFocused: { borderColor: colors.text, borderWidth: 2 },
   boxError: { borderColor: colors.destructivo, borderWidth: 2 },
   field: { gap: spacing.smd },
   input: {

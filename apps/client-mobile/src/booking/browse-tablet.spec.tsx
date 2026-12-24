@@ -3,7 +3,7 @@ import { boliviaCivilDate, civilDateRange, clearMobileQueryCache } from "@pilate
 import { Dimensions } from "react-native";
 
 import App from "../../App";
-import { createClientRuntime, jsonResponse, routeFetcher } from "../test-support";
+import { createClientRuntime, jsonResponse, routeFetcher, studioRules } from "../test-support";
 import {
   branch,
   classType,
@@ -38,7 +38,10 @@ function rowAround(element: Element): Element {
   throw new Error("no row");
 }
 
-async function openReservar(routes: Parameters<typeof routeFetcher>[0] = {}) {
+async function openReservar(
+  routes: Parameters<typeof routeFetcher>[0] = {},
+  shows: RegExp | string = /^Reformer Pilates \d/,
+) {
   const fetcher = routeFetcher({
     "/api/v1/clients/current": () => jsonResponse(profile),
     "/api/v1/clients/current/subscription": () => jsonResponse(subscription(5)),
@@ -53,9 +56,7 @@ async function openReservar(routes: Parameters<typeof routeFetcher>[0] = {}) {
     timeout: 10_000,
   });
   await fireEvent.press(screen.getByTestId("tab-booking", hidden));
-  await waitFor(() =>
-    expect(screen.getByRole("button", { name: /^Reformer Pilates \d/ })).toBeOnTheScreen(),
-  );
+  await waitFor(() => expect(screen.getByRole("button", { name: shows })).toBeOnTheScreen());
   return { fetcher, screen };
 }
 
@@ -99,7 +100,7 @@ describe("Reservar on a tablet", () => {
     });
     // Board 03Tc: a rosa 50 disc ringed in rosa 200 and a Work Sans 16/600 title.
     expect(empty.getByTestId("empty-state-disc", hidden)).toHaveStyle({
-      backgroundColor: "#EFE1DD",
+      backgroundColor: "#FAF7F2",
       borderColor: "#DABDB8",
       borderWidth: 1,
       height: 64,
@@ -197,5 +198,28 @@ describe("Reservar on a tablet", () => {
     await fireEvent.press(screen.getByRole("button", { name: /^Reformer Pilates \d/ }));
     await waitFor(() => expect(screen.getByText("Sobre la clase")).toBeOnTheScreen());
     expect(screen.getByTestId("back-bar")).toBeOnTheScreen();
+  });
+
+  // 1-45 (03Ts): «Elige una clase» asked for one while there was none.
+  it("says beside the days that the schedule is coming, with no filters", async () => {
+    windowSize(834, 1194);
+    const { screen } = await openReservar(
+      {
+        "/api/v1/clients/current/subscription": () =>
+          jsonResponse({ status: "none", subscription: null }),
+        "/api/v1/studio-rules": () =>
+          jsonResponse({ ...studioRules, plansFromPriceCentavos: null }),
+        "/api/v1/plans": () => jsonResponse([]),
+        [listUrl]: () => jsonResponse([]),
+      },
+      "Ver lo que viene",
+    );
+
+    expect(
+      within(screen.getByTestId("session-panel-empty")).getByText("El horario llega muy pronto."),
+    ).toBeOnTheScreen();
+    expect(screen.getAllByText("El horario llega muy pronto.")).toHaveLength(1);
+    expect(screen.queryByText("Elige una clase")).toBeNull();
+    expect(screen.queryByText("Todas")).toBeNull();
   });
 });

@@ -106,8 +106,9 @@ export function ProfilePhotoSection({ client }: { client: ClientProfileDto }) {
       return;
     }
     setState({ status: "removing" });
-    const response = await removeCurrentClientPhoto(undefined, fetcher);
-    if (response.status !== 204) {
+    // 1-58: a request that never arrives fails like a refused one (C22f).
+    const response = await removeCurrentClientPhoto(undefined, fetcher).catch(() => null);
+    if (response?.status !== 204) {
       setState({ status: "removal-failed" });
       return;
     }

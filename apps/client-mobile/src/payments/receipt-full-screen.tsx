@@ -1,4 +1,5 @@
 import { FullScreenImage, OutlinedButton } from "@pilates/mobile-core";
+import { useState } from "react";
 import { Platform } from "react-native";
 
 /** C10v (walkthrough n.º 23): the receipt big, to check before sending. */
@@ -13,8 +14,10 @@ export function ReceiptFullScreen({
   uri: string | null;
   visible: boolean;
 }) {
+  const [ratio, setRatio] = useState(1);
   return (
     <FullScreenImage
+      aspectRatio={ratio}
       footer={
         <OutlinedButton
           label="Cambiar comprobante"
@@ -30,6 +33,8 @@ export function ReceiptFullScreen({
       label="Comprobante adjunto"
       note="Revisa que se lean el monto, la fecha y el destinatario."
       onClose={onClose}
+      // C10v: a phone screenshot stands tall, not small inside a square.
+      onRatio={setRatio}
       title="Tu comprobante"
       tone="light"
       uri={uri}

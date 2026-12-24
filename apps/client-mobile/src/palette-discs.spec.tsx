@@ -37,7 +37,7 @@ describe("Client icons and initials in palette B", () => {
     expect(ancestorBackgrounds(screen.getByTestId("glyph-upload", hidden))).not.toContain(rubor);
   });
 
-  it("draws an invited friend's initial on a rosa profundo disc", async () => {
+  it("draws an invited friend's initial in Plomo on a #EFE1DD disc", async () => {
     const referred = {
       createdAt: "2026-11-01T12:00:00.000Z",
       invitationStatus: "registered",
@@ -47,10 +47,10 @@ describe("Client icons and initials in palette B", () => {
     } as ReferredClientDto;
     const screen = await render(<ReferredList referred={[referred]} />);
 
-    // Redesign C16s (decision 2): her friend's initial, white compacto-600 on 600.
+    // Redesign C16s (decision 2): her friend's initial; 344j: Plomo on #EFE1DD (1-71).
     const initial = screen.getByText("C", hidden);
-    expect(initial).toHaveStyle({ color: "#FFFDFA", ...textVariants["compacto-600"] });
-    expect(ancestorBackgrounds(initial)[0]).toBe("#4A4A4A");
+    expect(initial).toHaveStyle({ color: "#4A4A4A", ...textVariants["compacto-600"] });
+    expect(ancestorBackgrounds(initial)[0]).toBe("#EFE1DD");
   });
 
   it("draws the Client's own initials on a Palo de rosa circle", async () => {

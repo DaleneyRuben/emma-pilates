@@ -1,5 +1,5 @@
 import type { PromotionDto } from "@pilates/api-contracts";
-import { colors, LineIcon, spacing, Text } from "@pilates/mobile-core";
+import { colors, LineIcon, spacing, Text, useIsTablet } from "@pilates/mobile-core";
 import { useEffect, useState } from "react";
 import {
   type AccessibilityActionEvent,
@@ -182,6 +182,7 @@ export function PromotionViewer({
   // Follow-up 320 (02Tv): the pages follow the body's measured size, which
   // tracks a rotation even where the window's size inside the Modal lags, and
   // in landscape the image fits the body's height.
+  const wide = useIsTablet();
   const [body, setBody] = useState({ height: 0, width: 0 });
   const width = body.width > 0 ? body.width : window.width;
   const image = viewerImageSize(width, body.height);
@@ -233,7 +234,7 @@ export function PromotionViewer({
           <SafeAreaView style={styles.viewer}>
             <View style={styles.topRow}>
               <View style={styles.soft}>
-                <Text tone="onDark" variant="compacto-600">
+                <Text tone="onDark" variant={wide ? "enlace-cuerpo" : "boton-chico"}>
                   {count > 1 ? `${shown + 1} de ${count}` : ""}
                 </Text>
               </View>

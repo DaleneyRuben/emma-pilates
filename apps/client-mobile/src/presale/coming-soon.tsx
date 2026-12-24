@@ -28,6 +28,8 @@ export function useNoVisiblePlan(): boolean | undefined {
 export const comingSoonTitle = "Muy pronto abrimos Emma Pilates Studio";
 export const askLabel = "Avísame cuando empiece la preventa";
 export const askedLine = "Te avisaremos cuando empiece la preventa.";
+/** C03s, 03Ts: Reservar while there is no schedule. */
+export const scheduleComingSoon = "El horario llega muy pronto.";
 export const seeWhatsComing = "Ver lo que viene";
 
 // C08m: «Esto es lo que vas a encontrar:», the owner's class types first.

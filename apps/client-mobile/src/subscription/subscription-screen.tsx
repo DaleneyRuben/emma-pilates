@@ -14,7 +14,6 @@ import {
   illustrations,
   MainCard,
   NoticeRow,
-  OutlinedButton,
   planToStart,
   PrimaryButton,
   QueryFailure,
@@ -23,6 +22,7 @@ import {
   StateScreen,
   SectionTitle,
   spacing,
+  TabletColumn,
   TabletColumns,
   Text,
   usePullToRefresh,
@@ -81,11 +81,14 @@ export function SubscriptionScreen() {
   const [freezeNotice, setFreezeNotice] = useState<string | null>(null);
 
   const backLabel = useBackLabel();
+  const withoutPlan = view.data?.status === 200 && view.data.data.status === "none";
   const header = (
     <ScreenTopBar
       backLabel={backLabel}
       fullBleed
       onBack={() => navigation.goBack()}
+      // 12Tv: with its one column, the header too.
+      tabletWidth={studioRules?.plansFromPriceCentavos === null && withoutPlan ? 720 : undefined}
       title="Mi plan"
     />
   );
@@ -118,17 +121,19 @@ export function SubscriptionScreen() {
         {/* C12a/12Ta (344s): on the ground, its button as wide as the cards. */}
         {/* Follow-up 338b (C12v, 12Tv): no Plan is visible yet. */}
         {studioRules?.plansFromPriceCentavos === null ? (
-          <StateScreen
-            flush
-            illustration={illustrations.side}
-            layout="ground"
-            testID="subscription-none"
-            title="Los planes llegan muy pronto."
-          >
-            <View style={styles.noneAction}>
-              <OutlinedButton label={seeWhatsComing} onPress={() => navigation.navigate("Plans")} />
-            </View>
-          </StateScreen>
+          <TabletColumn width={720}>
+            <StateScreen
+              flush
+              illustration={illustrations.side}
+              layout="ground"
+              outlinedAction={{
+                label: seeWhatsComing,
+                onPress: () => navigation.navigate("Plans"),
+              }}
+              testID="subscription-none"
+              title="Los planes llegan muy pronto."
+            />
+          </TabletColumn>
         ) : (
           <StateScreen
             flush
@@ -231,6 +236,7 @@ export function SubscriptionScreen() {
                   {/* Redesign C12g: the guest pass as the main card, the white cobra on the right. */}
                   <MainCard
                     compact
+                    emptyFooter
                     eyebrow={guestPass.eyebrow}
                     figure={{ bottom: 4, right: -50, source: illustrations.cobraWhite, width: 170 }}
                     lines={[{ icon: guestPassIcon(guestPass), text: guestPass.note }]}
@@ -350,7 +356,7 @@ export function SubscriptionScreen() {
       {withdrawnToast ? (
         <BrandToast onClose={() => setWithdrawnToast(false)} title="Retiramos tu solicitud" />
       ) : null}
-      {freezeNotice === null || freeze != null ? null : (
+      {freezeNotice === null || cardState !== null ? null : (
         <BrandToast onClose={() => setFreezeNotice(null)} title={freezeNotice} />
       )}
     </Screen>

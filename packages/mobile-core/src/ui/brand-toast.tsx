@@ -114,7 +114,14 @@ export function useStickyNotice<T>(notice: T | undefined, dismiss: () => void): 
 
 const styles = StyleSheet.create({
   brief: { paddingRight: spacing.mdLg },
-  close: { alignItems: "center", height: 44, justifyContent: "center", width: 44 },
+  // C05g4: the 44 pt target does not stretch a one-line notice.
+  close: {
+    alignItems: "center",
+    height: 44,
+    justifyContent: "center",
+    marginVertical: -spacing.smLg,
+    width: 44,
+  },
   inline: { bottom: 0, left: 0, position: "relative", right: 0 },
   text: { flex: 1, gap: spacing.xxs },
   toast: {

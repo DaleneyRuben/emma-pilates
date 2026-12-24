@@ -31,6 +31,34 @@ describe("Client email change", () => {
     clearMobileQueryCache();
   });
 
+  // 1-58: requests that never arrive said nothing and left the links off.
+  it("says each request that never reached the server, with its link back on", async () => {
+    const offline = () => {
+      throw new TypeError("Network request failed");
+    };
+    const screen = await openEditProfile(
+      createClientRuntime(
+        routeFetcher({
+          ...readRoutes,
+          "/api/v1/accounts/current/email-change": () => jsonResponse({ pending }),
+          "PATCH /api/v1/clients/current": offline,
+          "POST /api/v1/accounts/current/email-change/resends": offline,
+          "DELETE /api/v1/accounts/current/email-change": offline,
+        }),
+      ),
+    );
+
+    for (const [name, failure] of [
+      ["Reenviar correo", "No pudimos reenviar el correo. Inténtalo de nuevo."],
+      ["Cancelar cambio", "No pudimos cancelar el cambio. Inténtalo de nuevo."],
+      ["Guardar cambios", "No pudimos guardar los cambios. Inténtalo de nuevo."],
+    ] as const) {
+      await fireEvent.press(await screen.findByRole("button", { name }));
+      expect(await screen.findByText(failure)).toBeOnTheScreen();
+      expect(screen.getByRole("button", { name })).toBeEnabled();
+    }
+  });
+
   it("asks to change the email on save and shows the pending state with resend and cancel", async () => {
     const calls: string[] = [];
     let current: typeof pending | null = null;
@@ -87,7 +115,7 @@ describe("Client email change", () => {
     // C22b (Rosa Emma): the pending notice is the soft 50 inset with its
     // 1 pt 200 rule, inside the fields' white card.
     expect(screen.getByLabelText("Cambio de correo pendiente")).toHaveStyle({
-      backgroundColor: "#EFE1DD",
+      backgroundColor: "#FAF7F2",
       borderColor: "#DABDB8",
       borderWidth: 1,
     });

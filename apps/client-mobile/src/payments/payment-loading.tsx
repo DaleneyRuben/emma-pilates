@@ -78,11 +78,11 @@ export function InviteLoading() {
   return (
     <LoadingState label="Cargando invitaciones">
       <View style={styles.hero} testID="invite-loading-hero">
-        <Bone height={12} radius={6} tone="100" width={80} />
-        <Bone height={34} tone="100" width={170} />
-        <Bone height={52} radius={radii.button} tone="100" width="100%" />
+        <Bone height={12} radius={6} width={80} />
+        <Bone height={34} width={170} />
+        <Bone height={52} radius={radii.button} width="100%" />
         <View style={styles.centered}>
-          <Bone height={14} radius={7} tone="100" width={110} />
+          <Bone height={14} radius={7} width={110} />
         </View>
       </View>
       <BoneTitle width={150} />
@@ -101,7 +101,7 @@ export function InviteLoading() {
 const styles = StyleSheet.create({
   centered: { alignItems: "center" },
   hero: {
-    backgroundColor: colors.skeleton,
+    backgroundColor: colors.emphasis,
     borderRadius: radii.hero,
     gap: spacing.mdLg,
     height: 218,

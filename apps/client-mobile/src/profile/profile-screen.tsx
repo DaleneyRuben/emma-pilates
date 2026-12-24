@@ -182,7 +182,7 @@ export function ProfileScreen({ route }: { route: { params?: ProfileParams } }) 
                 wide={wide}
               />
               {ringPlan === undefined ? (
-                <ProfileRowCard>
+                <ProfileRowCard closed>
                   <ProfileRow
                     icon="card"
                     label="Plan actual"

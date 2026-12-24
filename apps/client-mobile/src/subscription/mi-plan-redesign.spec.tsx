@@ -140,6 +140,11 @@ describe("Mi plan, option A", () => {
       color: "#6A4643",
       fontFamily: "FiraSans_600SemiBold",
     });
+    // 1-22: over the name, never beside it.
+    expect(hero.getByTestId("subscription-hero-title")).toHaveStyle({
+      flexDirection: "column-reverse",
+      gap: 4,
+    });
   });
 
   it("shows the Freeze as one row that opens its detail", async () => {

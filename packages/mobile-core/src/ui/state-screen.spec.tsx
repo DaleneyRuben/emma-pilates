@@ -192,7 +192,7 @@ describe("StateScreen", () => {
       paddingVertical: 28,
     });
     const disc = StyleSheet.flatten(screen.getByTestId("state-screen-disc", hidden).props.style);
-    expect(disc).toMatchObject({ backgroundColor: "#EFE1DD", borderColor: "#DABDB8", height: 64 });
+    expect(disc).toMatchObject({ backgroundColor: "#FAF7F2", borderColor: "#DABDB8", height: 64 });
     expect(disc).not.toHaveProperty("boxShadow");
     expect(screen.getByText("Elige una clase")).toHaveStyle(textVariants["titulo-fila"]);
   });

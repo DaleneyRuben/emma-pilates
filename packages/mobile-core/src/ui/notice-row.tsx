@@ -98,7 +98,8 @@ export function NoticeRow({
 const styles = StyleSheet.create({
   action: { alignSelf: "flex-start", paddingHorizontal: 0 },
   bordered: {
-    alignItems: "center",
+    // C01c4: the icon stands by the first line.
+    alignItems: "flex-start",
     borderColor: colors.borderSoft,
     borderWidth: 1,
     gap: spacing.smLg,

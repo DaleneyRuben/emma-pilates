@@ -29,7 +29,7 @@ describe("FormAlert", () => {
     );
 
     expect(StyleSheet.flatten(screen.getByTestId("form-alert").props.style)).toMatchObject({
-      backgroundColor: colors.errorSurface,
+      backgroundColor: colors.background,
       borderColor: colors.destructivo,
     });
   });

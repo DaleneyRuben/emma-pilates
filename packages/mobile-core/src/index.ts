@@ -22,6 +22,7 @@ export * from "./staff-photo/staff-face";
 export * from "./staff-photo/use-staff-photo";
 export * from "./api/fetcher";
 export * from "./api/private-image";
+export * from "./api/read-failures";
 export * from "./application";
 export * from "./auth/authentication-api";
 export * from "./auth/authentication-flow";

@@ -27,7 +27,7 @@ export function BranchPickerPill({
       onPress={onPress}
       style={styles.pill}
     >
-      <Glyph name="pin" size={17} />
+      <Glyph color={colors.text} name="pin" size={16} />
       <Text variant="compacto-600">{`Sucursal: ${name}`}</Text>
       <Chevron
         direction={open ? "up" : "down"}
@@ -46,8 +46,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.card,
     borderRadius: radii.pill,
     flexDirection: "row",
-    gap: spacing.smLg,
+    gap: spacing.sm,
     minHeight: 44,
-    paddingHorizontal: spacing.lg,
+    paddingHorizontal: spacing.mdLg,
   },
 });

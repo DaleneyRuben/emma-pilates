@@ -63,14 +63,14 @@ export function ReferredList({ referred }: { referred: readonly ReferredClientDt
         <Fragment key={entry.referredClientId}>
           {index === 0 ? null : <View style={styles.hairline} />}
           <View style={styles.row}>
-            {/* Redesign C16s (decision 2): her friend's initial on a 36 pt rosa profundo disc. */}
+            {/* Redesign C16s (decision 2): her friend's initial on a 36 pt #EFE1DD disc, in Plomo (344j). */}
             <View
               accessibilityElementsHidden
               importantForAccessibility="no-hide-descendants"
               style={styles.initial}
               testID="referred-initial"
             >
-              <Text tone="onDark" variant="compacto-600">
+              <Text variant="compacto-600">
                 {entry.referredName.trim().charAt(0).toUpperCase()}
               </Text>
             </View>
@@ -98,7 +98,7 @@ const styles = StyleSheet.create({
   hairline: { backgroundColor: colors.hairline, height: 1 },
   initial: {
     alignItems: "center",
-    backgroundColor: colors.text,
+    backgroundColor: colors.secondaryAccent,
     borderRadius: 18,
     height: 36,
     justifyContent: "center",

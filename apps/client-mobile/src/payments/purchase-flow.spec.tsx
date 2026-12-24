@@ -13,6 +13,7 @@ import {
   intent,
   openPlanDetail,
   payment,
+  plan,
   receiptBytes,
 } from "./purchase-test-support";
 
@@ -222,6 +223,43 @@ describe("Client purchase flow", () => {
     expect(
       await screen.findByText("Elige un inicio después de tu clase reservada."),
     ).toBeOnTheScreen();
+  });
+
+  // Audit 4-35 (ADR-0019): she never owes an amount she did not see.
+  it("asks about a price that changed before sending another receipt", async () => {
+    const sent: unknown[] = [];
+    const fetcher = routeFetcher({
+      ...baseRoutes(0),
+      "/api/v1/plans/plan-8": () => jsonResponse(plan),
+      "/api/v1/payments/current": () =>
+        jsonResponse({ ...payment, state: "rejected", amountDueCentavos: 47_600 }),
+      "POST /api/v1/purchase-intents": (init) => {
+        sent.push(JSON.parse(String(init?.body)));
+        return sent.length === 1
+          ? jsonResponse(
+              {
+                code: "price_changed",
+                amountDueCentavos: 56_000,
+                listPriceCentavos: 56_000,
+                reason: "founder_places_gone",
+              },
+              409,
+            )
+          : jsonResponse(intent, 201);
+      },
+    });
+    const screen = await render(<App runtime={createClientRuntime(fetcher)} />);
+    await fireEvent.press(
+      await screen.findByRole("button", { name: "Subir otro comprobante" }, { timeout: 10_000 }),
+    );
+
+    expect(await screen.findByText("El precio cambió")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId("price-changed-confirm"));
+    expect(await screen.findByText("Pago por transferencia")).toBeOnTheScreen();
+    expect(sent).toEqual([
+      expect.objectContaining({ expectedAmountCentavos: 47_600 }),
+      expect.objectContaining({ expectedAmountCentavos: 56_000 }),
+    ]);
   });
 
   it("explains a rejected transfer and offers a new receipt", async () => {

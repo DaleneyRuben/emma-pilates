@@ -1,11 +1,12 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { createAsyncStoragePersister } from "@tanstack/query-async-storage-persister";
 
-// ADR-0035: only Session schedules, upcoming Bookings, the Subscription
+// ADR-0035: only Session schedules, the Branches they are read by, upcoming Bookings, the Subscription
 // summary, and the signed-in Client's own profile may survive offline.
 // Keys are the generated request paths, matched exactly, so a sibling such
 // as the photo bytes or another Client's record stays out.
 const persistableQueryPaths = new Set([
+  "/api/v1/branches",
   "/api/v1/sessions",
   "/api/v1/trainer/sessions",
   "/api/v1/bookings",
@@ -13,7 +14,8 @@ const persistableQueryPaths = new Set([
   "/api/v1/clients/current",
 ]);
 
-export const persistedCacheVersion = "1";
+// "2" (audit 1.7.0, cause A): an older cache can hold a server failure kept as an answer.
+export const persistedCacheVersion = "2";
 
 export const persistedCacheMaxAgeMilliseconds = 24 * 60 * 60 * 1_000;
 

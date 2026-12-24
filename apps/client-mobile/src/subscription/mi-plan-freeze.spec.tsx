@@ -345,7 +345,11 @@ describe("Mi plan with a Freeze", () => {
 
   // E14 (redesign-coverage, CP-C-45): withdrawn on another phone, the card
   // disappears on reload, so the screen keeps saying what happened.
-  it("keeps saying the request is no longer in review after the card goes away", async () => {
+  // Audit 1-21: the server sends the withdrawn Freeze, not `null`.
+  it.each([
+    ["no Freeze", null],
+    ["the withdrawn Freeze", "withdrawn"],
+  ])("keeps saying the request is no longer in review with %s", async (_name, state) => {
     const start = addCivilDays(today, 8);
     const end = addCivilDays(start, 6);
     let current: Record<string, unknown> = view({
@@ -355,7 +359,10 @@ describe("Mi plan with a Freeze", () => {
     const screen = await openMiPlan({
       "/api/v1/clients/current/subscription": () => jsonResponse(current),
       "POST /api/v1/freezes/freeze-1/withdrawal": () => {
-        current = view({ freeze: null, canRequestFreeze: true });
+        current = view({
+          freeze: state === null ? null : { id: "freeze-1", state, startsOn: start, endsOn: end },
+          canRequestFreeze: true,
+        });
         return jsonResponse({ code: "freeze_not_requested", status: 409 }, 409);
       },
     });

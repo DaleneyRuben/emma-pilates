@@ -178,7 +178,11 @@ export function NextEvaluationCard({
             style={[styles.initials, secondary && styles.initialsOnCard]}
             testID="evaluation-initials"
           >
-            <Text allowFontScaling={false} tone={tone} variant="pastilla">
+            <Text
+              allowFontScaling={false}
+              tone={tone}
+              variant={secondary ? "pastilla" : "boton-chico"}
+            >
               {initials(evaluation.nutritionistName)}
             </Text>
           </View>
@@ -245,7 +249,7 @@ const styles = StyleSheet.create({
     width: 30,
   },
   initialsOnCard: {
-    backgroundColor: colors.primaryTint,
+    backgroundColor: colors.background,
     borderColor: colors.borderSoft,
     borderWidth: 1,
   },

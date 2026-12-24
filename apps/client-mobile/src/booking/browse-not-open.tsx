@@ -2,7 +2,6 @@ import { getGetStudioRulesQueryKey, useGetCurrentClientSubscription } from "@pil
 import {
   bookingNoticeLine,
   illustrations,
-  OutlinedButton,
   Screen,
   ScreenHeader,
   StateScreen,
@@ -25,13 +24,14 @@ export function BrowseNotOpen({ openingDate }: { openingDate: string }) {
   const subscription = useGetCurrentClientSubscription({ fetcher });
   // The tab stays mounted: she comes back to it from the notice.
   useRefetchOnFocus([getGetStudioRulesQueryKey()]);
-  const { pending, standing } = usePaymentStanding(fetcher);
+  const { failed, pending, standing } = usePaymentStanding(fetcher);
   const status = subscription.data?.status === 200 ? subscription.data.data.status : undefined;
   const without =
     status !== undefined &&
     status !== "active" &&
     status !== "expiring_soon" &&
     !pending &&
+    !failed &&
     standing.kind !== "in_review";
   return (
     <Screen>
@@ -40,12 +40,13 @@ export function BrowseNotOpen({ openingDate }: { openingDate: string }) {
         illustration={illustrations.side}
         note={without ? "Elige tu plan y te avisaremos cuando puedas reservar." : bookingNoticeLine}
         testID="browse-not-open"
+        outlinedAction={
+          without
+            ? { label: "Ver los planes", onPress: () => navigation.navigate("Plans") }
+            : undefined
+        }
         title={`Abrimos el ${formatCivilDate(openingDate)}`}
-      >
-        {without ? (
-          <OutlinedButton label="Ver los planes" onPress={() => navigation.navigate("Plans")} />
-        ) : null}
-      </StateScreen>
+      />
     </Screen>
   );
 }

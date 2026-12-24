@@ -134,6 +134,8 @@ export function ReferralCodeSheet({
               autoCapitalize="characters"
               autoComplete="off"
               autoCorrect={false}
+              // 1-91 (C16c2–C16c6, C16d, follow-up 335): the field and its error in red.
+              error={status === null || status === "available" ? undefined : codeStatusText[status]}
               label="Tu nuevo código"
               maxLength={20}
               returnKeyType="done"
@@ -141,7 +143,7 @@ export function ReferralCodeSheet({
               testID="referral-code-input"
               value={code}
             />
-            {status === null ? null : <StatusLine status={status} />}
+            {status === "available" ? <AvailableLine /> : null}
           </View>
           {rule === null ? null : (
             <Text style={styles.note} variant="secundario">
@@ -175,13 +177,11 @@ export function ReferralCodeSheet({
   );
 }
 
-function StatusLine({ status }: { status: CodeStatus }) {
+function AvailableLine() {
   return (
     <View accessibilityLiveRegion="polite" style={styles.status}>
-      {status === "available" ? (
-        <Glyph color={colors.successText} name="check" size={16} strokeWidth={1.8} />
-      ) : null}
-      <Text variant="secundario">{codeStatusText[status]}</Text>
+      <Glyph color={colors.successText} name="check" size={16} strokeWidth={1.8} />
+      <Text variant="secundario">{codeStatusText.available}</Text>
     </View>
   );
 }

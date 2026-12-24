@@ -120,6 +120,46 @@ describe("One Evaluación nutricional screen", () => {
     expect(screen.getByText("Reserva tu evaluación")).toBeOnTheScreen();
   });
 
+  // Audit 5-04: «Evaluación confirmada» or «reprogramada» over a cancelled one read as standing.
+  it("puts the earlier toast away when she cancels", async () => {
+    let cancelled = false;
+    const moved = paid({
+      cancellable: true,
+      startsAt: boliviaInstant(secondDay, "15:00").toISOString(),
+    });
+    const before = paid({ cancellable: true });
+    let posted = false;
+    const screen = await openProfileRow(
+      fetcherWith([], {
+        "/api/v1/evaluations?scope=upcoming": () =>
+          jsonResponse(page(cancelled ? [] : [posted ? moved : before])),
+        "POST /api/v1/evaluations/evaluation-paid/reschedule": () => {
+          posted = true;
+          return jsonResponse(moved);
+        },
+        "DELETE /api/v1/evaluations/evaluation-paid": () => {
+          cancelled = true;
+          return new Response(null, { status: 204 });
+        },
+      }),
+      "Evaluación nutricional",
+    );
+    await fireEvent.press(await screen.findByRole("button", { name: "Cambiar fecha" }));
+
+    expect(await screen.findByText("Elige el nuevo horario")).toBeOnTheScreen();
+    expect(screen.getByText(/^Cambias tu cita del /)).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("button", { name: dayName(secondDay) }));
+    await fireEvent.press(screen.getByRole("button", { name: "Turno 15:00" }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Sí, mover evaluación" }));
+
+    expect(await screen.findByText("Evaluación reprogramada")).toBeOnTheScreen();
+
+    await fireEvent.press(screen.getByRole("button", { name: "Cancelar evaluación" }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Sí, cancelar evaluación" }));
+
+    await waitFor(() => expect(screen.queryByText("Evaluación reprogramada")).toBeNull());
+  });
+
   it("reads Pago en revisión and still offers Cambiar fecha", async () => {
     const screen = await openProfileRow(
       fetcherWith([paid({ paymentState: "pending" })]),

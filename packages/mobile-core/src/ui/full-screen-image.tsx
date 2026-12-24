@@ -19,7 +19,7 @@ import { ZoomableView } from "./zoomable-view";
  * (S12). «light» is a white page (E-D30): the `titulo-pagina` title and the
  * kit's «Cerrar» outline pill (`boton-chico`, 16 pt ×) on one row, the image
  * filling the page and the `cuerpo` note under it. `framed` (C10a, C10v,
- * E-M09b) lays the light view on the rosa 50 ground with the image in a white
+ * E-M09b) lays the light view on Marfil with the image in a white
  * card. `banner` sits under the top row for an action's outcome (MOB-063).
  */
 export function FullScreenImage({
@@ -30,6 +30,7 @@ export function FullScreenImage({
   label,
   note,
   onClose,
+  onRatio,
   title,
   tone = "dark",
   uri,
@@ -42,21 +43,35 @@ export function FullScreenImage({
   label: string;
   note?: string;
   onClose: () => void;
+  /** The picture's own width over height, for a caller that has only its file. */
+  onRatio?: (ratio: number) => void;
   title?: string;
   tone?: "dark" | "light";
   uri: string | null;
   visible: boolean;
 }) {
   const light = tone === "light";
+  const tall = onRatio !== undefined && aspectRatio < 0.7;
   const image =
     uri === null ? null : (
       <Image
         accessibilityLabel={label}
+        onLoad={
+          onRatio === undefined
+            ? undefined
+            : ({ nativeEvent: { source } }) => {
+                if (source.width > 0 && source.height > 0) onRatio(source.width / source.height);
+              }
+        }
         resizeMode="contain"
         source={{ uri }}
         style={
           light
-            ? [framed ? styles.framedImage : styles.lightImage, { aspectRatio }]
+            ? [
+                framed ? styles.framedImage : styles.lightImage,
+                { aspectRatio },
+                tall && styles.tallImage,
+              ]
             : styles.darkImage
         }
       />
@@ -160,6 +175,8 @@ export function FullScreenImage({
 }
 
 const styles = StyleSheet.create({
+  // C10v: 236 wide, so a phone screenshot shows whole over its note.
+  tallImage: { width: 236 },
   banner: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm },
   close: {
     alignItems: "center",
@@ -173,12 +190,13 @@ const styles = StyleSheet.create({
   footer: { paddingBottom: spacing.xl, paddingHorizontal: spacing.lg },
   // The image in its white card, the card at the 480 pt phone column.
   framedImage: { borderRadius: spacing.mdLg, width: "100%" },
-  framedViewer: { backgroundColor: colors.secondaryTint },
+  framedViewer: { backgroundColor: colors.background },
   imageCard: {
     ...surfaces.card,
     alignItems: "center",
     maxWidth: 480,
-    padding: spacing.lg,
+    paddingHorizontal: 0,
+    paddingVertical: spacing.lg,
     width: "100%",
   },
   lightClose: { alignSelf: "center", flexShrink: 0 },

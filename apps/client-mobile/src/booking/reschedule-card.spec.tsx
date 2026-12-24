@@ -185,7 +185,7 @@ describe("Client reschedule option card", () => {
       fontSize: 14,
     });
     // C06 (audit CD-19): an unselected mark is rosa 500.
-    expect(card.getByTestId("reschedule-radio")).toHaveStyle({ borderColor: "#C8A09D" });
+    expect(card.getByTestId("reschedule-radio")).toHaveStyle({ borderColor: "#93615D" });
   });
 
   // Redesign (lote 3): the chosen option is a filled rosa profundo row with a white mark.

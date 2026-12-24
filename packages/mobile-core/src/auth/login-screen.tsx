@@ -17,7 +17,7 @@ import { FormField } from "../ui/form-field";
 import { Glyph } from "../ui/glyph";
 import { PrimaryButton } from "../ui/primary-button";
 import { Screen } from "../ui/screen";
-import { tabletPageMargin, useIsTablet, useWideScreen } from "../ui/tablet-layout";
+import { useIsTablet, useWideScreen } from "../ui/tablet-layout";
 import { TextButton } from "../ui/text-button";
 import { Text } from "../ui/text";
 import { colors, radii, shadows, spacing } from "../ui/tokens";
@@ -28,8 +28,11 @@ const loginSchema = z.object({
   password: z.string().min(1, "Escribe tu contraseña."),
 });
 
-/** C01, E-A01: 250 pt on a phone; E-A14T 340 pt for the team's tablet, 01T 380 pt for the client's. */
-const logoWidths = { phone: 250, teamTablet: 340, clientTablet: 380 } as const;
+/**
+ * C01, E-A01: 250 pt on a phone, 200 over the unconfirmed address's taller
+ * sheet (C01e2); 340 pt on both tablets (E-A14T, 01T), 380 with no form (01Tf, 01Tw).
+ */
+const logoWidths = { phone: 250, phoneTall: 200, tablet: 340, tabletAlone: 380 } as const;
 
 export type LoginValues = z.infer<typeof loginSchema>;
 
@@ -80,6 +83,7 @@ export function LoginScreen({
 }: LoginScreenProps) {
   // The address the last refusal was for.
   const [rejected, setRejected] = useState<string | null>(null);
+  const [unanswered, setUnanswered] = useState(false);
   // Until the launch's own prompt answers, only the logo shows (canvas Main, iOS-1).
   const [autoPrompting, setAutoPrompting] = useState(biometricLock?.autoPrompt === true);
   // A development build mounts effects twice; the phone takes one prompt at a time.
@@ -97,11 +101,18 @@ export function LoginScreen({
   // The sheet reaches the bottom edge and keeps the home indicator clear itself.
   const bottomInset = useContext(SafeAreaInsetsContext)?.bottom ?? 0;
   const tablet = useIsTablet();
+  const unconfirmed =
+    rejected !== null &&
+    unconfirmedEmail !== null &&
+    onResendConfirmation !== undefined &&
+    rejected === unconfirmedEmail.trim().toLowerCase();
   const logoWidth = !tablet
-    ? logoWidths.phone
-    : teamAccess
-      ? logoWidths.teamTablet
-      : logoWidths.clientTablet;
+    ? unconfirmed
+      ? logoWidths.phoneTall
+      : logoWidths.phone
+    : teamAccess || biometricLock === undefined
+      ? logoWidths.tablet
+      : logoWidths.tabletAlone;
   const submitRow = useRef<View>(null);
   const [retryAfterSeconds, startRetryWait] = useCountdown();
   const {
@@ -114,9 +125,17 @@ export function LoginScreen({
   });
   const submitLogin = handleSubmit(async (values) => {
     setRejected(null);
+    setUnanswered(false);
     // Follow-up 340: the password stays as typed, so the phone can offer to
     // save it once she is in.
-    const result = await onSubmit(values);
+    let result: Awaited<ReturnType<typeof onSubmit>>;
+    try {
+      result = await onSubmit(values);
+    } catch {
+      // 1-28: no answer, or a server failure, ended with nothing said.
+      setUnanswered(true);
+      return;
+    }
 
     if (result?.status === "rejected") {
       setRejected(values.email.trim().toLowerCase());
@@ -132,7 +151,8 @@ export function LoginScreen({
       {/* White under the foot of the sheet, so dragging the form up past its
           end never shows the ground beneath it (lower than the sheet's top). */}
       <View pointerEvents="none" style={styles.underlay}>
-        <View style={styles.underlaySheet} />
+        {/* C01f: while the phone asks for a face, only the logo on the ground. */}
+        {autoPrompting ? null : <View style={styles.underlaySheet} />}
       </View>
       <FormScrollView
         contentContainerStyle={styles.content}
@@ -165,18 +185,20 @@ export function LoginScreen({
             )}
             {biometricLock === undefined ? (
               <>
-                {rejected === null ? null : unconfirmedEmail !== null &&
-                  onResendConfirmation !== undefined &&
-                  rejected === unconfirmedEmail.trim().toLowerCase() ? (
+                {rejected === null ? null : unconfirmed ? (
                   <UnconfirmedEmailCard email={unconfirmedEmail} onResend={onResendConfirmation} />
                 ) : (
                   <FormAlert surface="sheet">El correo o la contraseña no son correctos.</FormAlert>
                 )}
+                {unanswered ? (
+                  <FormAlert surface="sheet">No pudimos entrar. Revisa tu conexión.</FormAlert>
+                ) : null}
                 {retryAfterSeconds > 0 ? (
                   <WaitNotice
                     message={limitLogin}
                     remainingSeconds={retryAfterSeconds}
                     surface="sheet"
+                    tone="ink"
                     waitLabel="Podrás intentarlo en"
                   />
                 ) : null}
@@ -276,7 +298,8 @@ const styles = StyleSheet.create({
   },
   // C01n, C01c2: the soft aviso on the white sheet, an ink check and ink words.
   notice: {
-    alignItems: "center",
+    // C01n: the check stands by the first line.
+    alignItems: "flex-start",
     backgroundColor: colors.surface,
     borderColor: colors.borderSoft,
     borderRadius: radii.cell,
@@ -308,5 +331,5 @@ const styles = StyleSheet.create({
     paddingTop: spacing.xl,
     width: "100%",
   },
-  wideSheet: { paddingHorizontal: tabletPageMargin, paddingTop: spacing.xxl },
+  wideSheet: { paddingHorizontal: 36, paddingTop: 34 },
 });

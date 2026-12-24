@@ -50,7 +50,7 @@ describe("NoticeRow", () => {
     );
 
     expect(screen.getByTestId("notice")).toHaveStyle({
-      alignItems: "center",
+      alignItems: "flex-start",
       borderColor: "#DABDB8",
       borderWidth: 1,
       gap: 10,

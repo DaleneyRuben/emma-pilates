@@ -108,7 +108,7 @@ describe("Crear contraseña (21, S19)", () => {
   // form on the ground keeps the white box.
   it.each([
     [false, "#FFFDFA"],
-    [true, "#FFFDFA"],
+    [true, "#FAF7F2"],
   ])("says a failed save on the form alert (staff %s)", async (staff, fill) => {
     const api = createApiMock(
       { purpose: "password_recovery", status: "current" },

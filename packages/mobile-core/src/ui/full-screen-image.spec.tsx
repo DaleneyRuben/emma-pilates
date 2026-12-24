@@ -60,9 +60,9 @@ describe("FullScreenImage", () => {
     expect(screen.getByText("Revisa que se lea el monto.")).toBeOnTheScreen();
   });
 
-  // C10a, C10v, E-M09b: the framed view lays the image in a white card on the
-  // rosa 50 ground, the note under the card.
-  it("frames the light view's image in a white card on the rosa 50 ground", async () => {
+  // C10a, C10v, E-M09b: the framed view lays the image in a white card on
+  // Marfil, the note under the card.
+  it("frames the light view's image in a white card on Marfil", async () => {
     const screen = await render(
       <FullScreenImage
         framed
@@ -77,7 +77,7 @@ describe("FullScreenImage", () => {
     );
 
     expect(screen.getByTestId("full-screen-image-page")).toHaveStyle({
-      backgroundColor: "#EFE1DD",
+      backgroundColor: "#FAF7F2",
     });
     const card = screen.getByTestId("full-screen-image-card");
     expect(card).toHaveStyle({
@@ -85,10 +85,34 @@ describe("FullScreenImage", () => {
       borderColor: "#DABDB8",
       borderRadius: 0,
       maxWidth: 480,
-      padding: 16,
+      paddingHorizontal: 0,
+      paddingVertical: 16,
     });
     expect(within(card).getByLabelText("Código QR ampliado")).toHaveStyle({ borderRadius: 14 });
     expect(within(card).queryByText(/Guárdalo/)).toBeNull();
+  });
+
+  // 1-38 (C10v): a phone screenshot came out small inside a square.
+  it("tells the picture's own proportions and draws a tall one whole", async () => {
+    const onRatio = jest.fn();
+    const screen = await render(
+      <FullScreenImage
+        aspectRatio={0.46}
+        framed
+        label="Comprobante adjunto"
+        onClose={jest.fn()}
+        onRatio={onRatio}
+        title="Tu comprobante"
+        tone="light"
+        uri="file:///receipt.jpg"
+        visible
+      />,
+    );
+
+    const image = screen.getByLabelText("Comprobante adjunto");
+    await fireEvent(image, "load", { nativeEvent: { source: { height: 2000, width: 920 } } });
+    expect(onRatio).toHaveBeenCalledWith(0.46);
+    expect(image).toHaveStyle({ aspectRatio: 0.46, width: 236 });
   });
 
   it("draws the light view's image whole no wider than a phone column", async () => {

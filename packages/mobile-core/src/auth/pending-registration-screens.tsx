@@ -7,11 +7,13 @@ import { PrimaryButton } from "../ui/primary-button";
 import { TextButton } from "../ui/text-button";
 import { NoticeRow } from "../ui/notice-row";
 import { spacing } from "../ui/tokens";
+import { useWideScreen } from "../ui/tablet-layout";
 import { AuthenticationScreen, authStyles } from "./auth-layout";
 import { FormAlert, SecondaryButton, WaitNotice } from "./auth-parts";
 import { CheckEmailSheet, type CheckEmailSheetKind } from "./check-email-sheet";
 import { serverWaitSeconds, type AuthenticationApi } from "./authentication-api";
 import { useMountedAt } from "../time/mounted-at";
+import { isEmailAddress } from "./email-address";
 import { formatCountdown, useCountdown } from "./countdown";
 import { limitKeepsCurrentLink } from "./request-limit-copy";
 import { BouncedEmailCard } from "./unconfirmed-email-card";
@@ -96,6 +98,8 @@ export function CheckEmailScreen({
   const [submitting, setSubmitting] = useState(false);
   const [sheet, setSheet] = useState<Sheet>(null);
   const [waitSeconds, startWait] = useCountdown();
+  // 01Tc centres the three lines under the disc; C01c keeps them on the left.
+  const wide = useWideScreen();
   const shownAt = useMountedAt();
   const { bounced } = useRegistrationConfirmed(api, pending.registrationContinuation, onConfirmed);
   const resendNow = useEffectEvent(() => void resend());
@@ -215,10 +219,16 @@ export function CheckEmailScreen({
       title="Revisa tu correo"
     >
       <View style={styles.lines}>
-        <Text variant="cuerpo">Te enviamos un enlace a</Text>
-        <Text variant="titulo-fila">{pending.email}</Text>
+        <Text style={wide && styles.centred} variant="cuerpo">
+          Te enviamos un enlace a
+        </Text>
+        <Text style={wide && styles.centred} variant="titulo-fila">
+          {pending.email}
+        </Text>
       </View>
-      <Text variant="cuerpo">Ábrelo para activar tu cuenta.</Text>
+      <Text style={wide && styles.centred} variant="cuerpo">
+        Ábrelo para activar tu cuenta.
+      </Text>
       <CheckEmailSheet
         kind={sheet}
         onAskCancel={() => setSheet("cancel")}
@@ -251,7 +261,7 @@ export function CorrectEmailScreen({
   async function submit() {
     setFailure(null);
 
-    if (!email.includes("@")) {
+    if (!isEmailAddress(email)) {
       setError("Escribe un correo electrónico válido.");
       return;
     }
@@ -310,5 +320,6 @@ export function CorrectEmailScreen({
 }
 
 const styles = StyleSheet.create({
+  centred: { textAlign: "center" },
   lines: { gap: spacing.xxs },
 });

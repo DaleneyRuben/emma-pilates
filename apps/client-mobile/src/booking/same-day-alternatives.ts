@@ -46,13 +46,17 @@ async function loadSameDayAlternatives(
   ]);
   // Without her bookings a class at the same time would be offered and then refused.
   if (own.status !== 200) throw new Error("Her bookings could not be read");
+  // Nor would «No hay otras clases» be true of a Branch that did not answer.
+  const classes = lists.flatMap((response) => {
+    if (response.status !== 200) throw new Error("The classes could not be read");
+    return response.data;
+  });
   const held = own.data.filter((item) => item.kind === "booking");
 
   return {
     // Tester iPad 2c, idea 14: the server refuses a class that shares any
     // minute with a booking of hers, the one she is moving included.
-    options: lists
-      .flatMap((response) => (response.status === 200 ? response.data : []))
+    options: classes
       .filter(
         (session) =>
           session.availableSeats > 0 &&

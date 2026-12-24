@@ -27,6 +27,8 @@ const tones = new Set<string>(Object.values(textTones));
 const initialsVariants = new Set<TextVariant>([
   "pastilla",
   "destacado",
+  // 344j: Fira SemiBold 14 on the 30 to 40 pt discs.
+  "boton-chico",
   "titulo-lista",
   "cifra",
   "cifra-grande",

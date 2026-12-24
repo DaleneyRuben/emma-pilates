@@ -266,12 +266,12 @@ function ClientScreens({
   role,
   signOutNotice,
 }: MobileNavigationProps) {
-  const [handledLink, setHandledLink] = useState<string | null>(null);
+  // The intent, not its token: the same link opened again is tried again (1-57).
+  const [handledLink, setHandledLink] = useState<typeof authenticationIntent>(null);
   const invite = useInviteCodeSources();
   useForgetReceiptAtSignOut({ locked: biometricLock !== undefined, signedIn: role === "client" });
   const emailChangeToken =
-    authenticationIntent?.type === "confirm-email-change" &&
-    authenticationIntent.token !== handledLink
+    authenticationIntent?.type === "confirm-email-change" && authenticationIntent !== handledLink
       ? authenticationIntent.token
       : null;
 
@@ -297,7 +297,7 @@ function ClientScreens({
                 ) : (
                   <SignedInEmailChangeLink
                     api={authenticationApi}
-                    onDone={() => setHandledLink(emailChangeToken)}
+                    onDone={() => setHandledLink(authenticationIntent)}
                     token={emailChangeToken}
                   />
                 )
@@ -313,7 +313,7 @@ function ClientScreens({
     return (
       <EmailChangeLinkScreen
         api={authenticationApi}
-        onDone={() => setHandledLink(emailChangeToken)}
+        onDone={() => setHandledLink(authenticationIntent)}
         token={emailChangeToken}
       />
     );

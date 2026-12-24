@@ -41,9 +41,12 @@ export function FormAlert({
 export function WaitNotice({
   message,
   remainingSeconds,
+  tone = "destructivo",
   surface = "screen",
   waitLabel,
 }: {
+  /** `ink` while signing in (C01t); the other boards say the wait in red. */
+  tone?: "destructivo" | "ink";
   message: string;
   remainingSeconds: number;
   /**
@@ -67,7 +70,7 @@ export function WaitNotice({
       testID="wait-notice"
     >
       <Glyph
-        color={colors.destructivo}
+        color={colors.text}
         name="clock"
         size={18}
         strokeWidth={1.4}
@@ -75,7 +78,7 @@ export function WaitNotice({
         testID="wait-notice-clock"
       />
       <View style={styles.noticeBody}>
-        <Text accessibilityRole="alert" tone="destructivo" variant="cuerpo">
+        <Text accessibilityRole="alert" tone={tone} variant="cuerpo">
           {message}
         </Text>
         {/* The time is the sentence's key datum: in weight, the rest regular. */}
@@ -201,7 +204,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.mdLg,
     paddingVertical: spacing.md,
   },
-  alertOnSheet: { backgroundColor: colors.errorSurface },
+  alertOnSheet: { backgroundColor: colors.background },
   alertText: { flex: 1 },
   // C20l, C01b2g: the wait on a white aviso over the 50 ground, its time in weight.
   notice: {
