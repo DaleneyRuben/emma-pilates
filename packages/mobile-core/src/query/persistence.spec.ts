@@ -3,6 +3,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
   clearPersistedAccountCache,
   getPersistedCacheKey,
+  keepsPersistableAnswer,
   shouldPersistQuery,
 } from "./persistence";
 
@@ -33,5 +34,21 @@ describe("mobile query persistence", () => {
 
     await expect(AsyncStorage.getItem(getPersistedCacheKey("account-1"))).resolves.toBeNull();
     await expect(AsyncStorage.getItem(getPersistedCacheKey("account-2"))).resolves.toBe("other");
+  });
+});
+
+// Audit 1.7.0, cause A: a read that keeps failing must not renew an old answer.
+describe("keepsPersistableAnswer", () => {
+  const hour = 60 * 60 * 1_000;
+  it.each([
+    [23, true],
+    [25, false],
+  ])("keeps an answer %i hours old: %p", (hours, kept) => {
+    expect(
+      keepsPersistableAnswer({
+        queryKey: ["/api/v1/bookings"],
+        state: { data: {}, dataUpdatedAt: Date.now() - hours * hour, status: "error" },
+      }),
+    ).toBe(kept);
   });
 });

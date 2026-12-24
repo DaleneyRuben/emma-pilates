@@ -363,6 +363,17 @@ describe("a session the server ended while the app was open", () => {
     expect(onEnded).not.toHaveBeenCalled();
   });
 
+  it("still tells its listeners when the phone cannot clear the credential", async () => {
+    const resolveCurrent = jest.fn().mockResolvedValueOnce(principal).mockResolvedValue(null);
+    const { clearAccountCache, credentialStore, manager, onEnded } = await signedIn(resolveCurrent);
+    credentialStore.clear.mockRejectedValue(new Error("keychain"));
+
+    await manager.reportUnauthorized?.();
+
+    expect(clearAccountCache).toHaveBeenCalledWith("account-1");
+    expect(onEnded).toHaveBeenCalledTimes(1);
+  });
+
   it("ignores a late answer once somebody signed in again", async () => {
     let answer: (value: null) => void = () => undefined;
     const resolveCurrent = jest

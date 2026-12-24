@@ -209,7 +209,7 @@ export function NotificationsScreen({
         {/* 19T: a centred 640 pt column on a Client tablet page. */}
         <TabletColumn gap={spacing.md} width={640}>
           <DeniedNotice />
-          {markAllFailed ? (
+          {markAllFailed && unread.length > 0 ? (
             <NoticeRow
               danger
               message="No pudimos marcarlas como leídas."

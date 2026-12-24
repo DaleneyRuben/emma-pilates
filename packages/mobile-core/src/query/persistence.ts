@@ -34,12 +34,21 @@ export function shouldPersistQuery(queryKey: readonly unknown[]): boolean {
 
 type PersistableQuery = {
   queryKey: readonly unknown[];
-  state: { data?: unknown; status: string };
+  state: { data?: unknown; dataUpdatedAt: number; status: string };
 };
 
-/** A read that failed after a good answer keeps that answer, so it is still saved. */
+/**
+ * A read that failed after a good answer keeps that answer, so it is still
+ * saved, until the answer itself is a day old (ADR-0035): every save renews
+ * the whole cache's own date.
+ */
 export function keepsPersistableAnswer({ queryKey, state }: PersistableQuery): boolean {
-  return state.status !== "pending" && state.data !== undefined && shouldPersistQuery(queryKey);
+  return (
+    state.status !== "pending" &&
+    state.data !== undefined &&
+    Date.now() - state.dataUpdatedAt < persistedCacheMaxAgeMilliseconds &&
+    shouldPersistQuery(queryKey)
+  );
 }
 
 // The failure itself is not saved: the next launch starts from the good answer.

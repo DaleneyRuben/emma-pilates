@@ -71,7 +71,8 @@ export function PdfInvoice({
   });
   const count = first.data?.pageCount ?? 1;
 
-  if (first.isError) {
+  // Offline the first page waits, paused, without failing.
+  if (first.isError || (first.data === undefined && first.fetchStatus === "paused")) {
     const tile = (
       <>
         <Glyph

@@ -169,10 +169,17 @@ export function createSessionManager(options: SessionManagerOptions): SessionMan
     if (principal !== null || activeCredential !== credential) return;
 
     activeCredential = null;
-    await credentialStore.clear();
     // The biometric key stays, as on sign-out: the server refuses it if it is gone too.
-    if (activeAccountId !== null) await clearAccountCache(activeAccountId);
+    const cleared = await Promise.allSettled([
+      credentialStore.clear(),
+      activeAccountId === null ? undefined : clearAccountCache(activeAccountId),
+    ]);
+    // Somebody signed in while the phone cleared: that session stands.
+    if (activeCredential !== null) return;
     endedListeners.forEach((listener) => listener());
+    cleared.forEach((step) => {
+      if (step.status === "rejected") reportRecoveredError(step.reason);
+    });
   }
 
   // Best effort: the server ends an idle session on its own anyway.

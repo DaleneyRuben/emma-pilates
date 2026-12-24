@@ -17,6 +17,7 @@ import {
   useRefetchOnFocus,
   useStudioRules,
 } from "@pilates/mobile-core";
+import { useRetryCachedHome } from "../home/retry-cached-home";
 import { useMemo, useState } from "react";
 
 import { useClientFetcher } from "../client-fetcher";
@@ -84,6 +85,8 @@ export function useBrowseSessions() {
   const branchesFailed = useLoadFailed(branches);
   const sessionsFailed = useLoadFailed(sessions);
   const failed = branchesFailed || (branchId !== undefined && sessionsFailed);
+  // The phone may keep its network while the API is down: ask again until it answers.
+  useRetryCachedHome((branches.isError || sessions.isError) && !failed, queryKeys);
   const loading = !failed && (branches.isPending || (branchId !== undefined && sessions.isPending));
   return {
     booked,

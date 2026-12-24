@@ -144,7 +144,16 @@ describe("Client Browse Sessions", () => {
     ).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: /^Reformer Pilates \d/ })).toBeOnTheScreen();
     expect(screen.queryByText("No pudimos cargar las clases.")).toBeNull();
-  });
+
+    // The screen asks again on its own once the server is back.
+    reachable = true;
+    await waitFor(
+      () => {
+        expect(screen.queryByText("Sin conexión. Mostrando lo último guardado.")).toBeNull();
+      },
+      { timeout: 18_000 },
+    );
+  }, 40_000);
 
   it("lists today's Sessions for the first Branch with seats or a full tag", async () => {
     const screen = await openBrowse({
