@@ -3873,6 +3873,34 @@
    "w": 390,
    "h": 844,
    "title": "A06bg · Restablecer contraseña · el teléfono ofrece guardar la nueva · teléfono"
+  },
+  "NP-hoy.dc.html": {
+   "x": 0,
+   "y": 51854,
+   "w": 390,
+   "h": 844,
+   "title": "NP · Pausa por salud · como hoy, coordinación solo lee · teléfono"
+  },
+  "NP-boton.dc.html": {
+   "x": 470,
+   "y": 51854,
+   "w": 390,
+   "h": 844,
+   "title": "NP · Pausa por salud · terminada, con «Borrar nota» · teléfono"
+  },
+  "NP-pregunta.dc.html": {
+   "x": 940,
+   "y": 51854,
+   "w": 390,
+   "h": 844,
+   "title": "NP · Pausa por salud · ¿Borrar esta nota? · teléfono"
+  },
+  "NP-borrada.dc.html": {
+   "x": 1410,
+   "y": 51854,
+   "w": 390,
+   "h": 844,
+   "title": "NP · Pausa por salud · «Nota borrada» · teléfono"
   }
  },
  "order": [
@@ -4427,7 +4455,11 @@
   "E-F07p.dc.html",
   "E-A01g-iniciar-sesion-contrasena-del-telefono.dc.html",
   "E-A06g-crear-contrasena-guardar.dc.html",
-  "E-A06bg-contrasena-nueva-guardar.dc.html"
+  "E-A06bg-contrasena-nueva-guardar.dc.html",
+  "NP-hoy.dc.html",
+  "NP-boton.dc.html",
+  "NP-pregunta.dc.html",
+  "NP-borrada.dc.html"
  ],
  "notes": {
   "t0": {

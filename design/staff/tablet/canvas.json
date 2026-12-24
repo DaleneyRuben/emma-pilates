@@ -1500,6 +1500,62 @@
    "w": 834,
    "h": 1194,
    "title": "D36fT · QR de cobro del personal · guardado en Fotos · tablet Android"
+  },
+  "NP-hoy-T.dc.html": {
+   "x": 0,
+   "y": 41606,
+   "w": 834,
+   "h": 1194,
+   "title": "NP · Pausa por salud · como hoy, coordinación solo lee · tablet"
+  },
+  "NP-boton-T.dc.html": {
+   "x": 914,
+   "y": 41606,
+   "w": 834,
+   "h": 1194,
+   "title": "NP · Pausa por salud · terminada, con «Borrar nota» · tablet"
+  },
+  "NP-pregunta-T.dc.html": {
+   "x": 1828,
+   "y": 41606,
+   "w": 834,
+   "h": 1194,
+   "title": "NP · Pausa por salud · ¿Borrar esta nota? · tablet"
+  },
+  "NP-borrada-T.dc.html": {
+   "x": 2742,
+   "y": 41606,
+   "w": 834,
+   "h": 1194,
+   "title": "NP · Pausa por salud · «Nota borrada» · tablet"
+  },
+  "NP-hoy-TH.dc.html": {
+   "x": 0,
+   "y": 43000,
+   "w": 1194,
+   "h": 834,
+   "title": "NP · Pausa por salud · como hoy, coordinación solo lee · tablet horizontal"
+  },
+  "NP-boton-TH.dc.html": {
+   "x": 1274,
+   "y": 43000,
+   "w": 1194,
+   "h": 834,
+   "title": "NP · Pausa por salud · terminada, con «Borrar nota» · tablet horizontal"
+  },
+  "NP-pregunta-TH.dc.html": {
+   "x": 2548,
+   "y": 43000,
+   "w": 1194,
+   "h": 834,
+   "title": "NP · Pausa por salud · ¿Borrar esta nota? · tablet horizontal"
+  },
+  "NP-borrada-TH.dc.html": {
+   "x": 3822,
+   "y": 43000,
+   "w": 1194,
+   "h": 834,
+   "title": "NP · Pausa por salud · «Nota borrada» · tablet horizontal"
   }
  },
  "order": [
@@ -1713,7 +1769,15 @@
   "E-D36TH-qr-de-cobro-del-personal-horizontal.dc.html",
   "E-D36T2-qr-de-cobro-del-personal-android.dc.html",
   "E-D36fTH-qr-guardado-en-fotos-horizontal.dc.html",
-  "E-D36fT2-qr-guardado-en-fotos-android.dc.html"
+  "E-D36fT2-qr-guardado-en-fotos-android.dc.html",
+  "NP-hoy-T.dc.html",
+  "NP-boton-T.dc.html",
+  "NP-pregunta-T.dc.html",
+  "NP-borrada-T.dc.html",
+  "NP-hoy-TH.dc.html",
+  "NP-boton-TH.dc.html",
+  "NP-pregunta-TH.dc.html",
+  "NP-borrada-TH.dc.html"
  ],
  "notes": {
   "n-rediseno-nuevos": {
