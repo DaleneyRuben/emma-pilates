@@ -15,13 +15,25 @@ describe("a friend's invitation", () => {
   it.each(['granted', 'owed'] as const)(
     'says that the class of the host is %s when a friend with no pass bought',
     (inviteReward) => {
-      expect(invitationOf(null, { waits: false, inviteReward })).toEqual({
+      expect(
+        invitationOf(null, { waits: false, bought: true, inviteReward }),
+      ).toEqual({
         invitationStatus: 'bought',
         freeClass: true,
         inviteReward,
       });
     },
   );
+
+  it('names no class when the desk moved the code to another host', () => {
+    expect(
+      invitationOf(null, { waits: false, bought: true, inviteReward: 'none' }),
+    ).toEqual({
+      invitationStatus: 'bought',
+      freeClass: false,
+      inviteReward: 'none',
+    });
+  });
 
   it.each([
     [

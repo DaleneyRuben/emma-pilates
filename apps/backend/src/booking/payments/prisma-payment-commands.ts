@@ -74,7 +74,10 @@ import {
   type PurchaseIntentView,
   type ReferralsView,
 } from './payment-views';
-import { invitationOf, type InviteReward } from './referral-invitation';
+import {
+  invitationOf,
+  type InvitationWithoutPass,
+} from './referral-invitation';
 import {
   scheduleReceiptDeletion,
   settleReservation,
@@ -129,11 +132,14 @@ import { collectOwedCampaignClasses } from './owed-campaign-classes';
 import { hasEarlierPlanPayment } from './founder-plan-history';
 import { standingPlanWhere } from './gift-class-history';
 import { hasPaidPlan } from './host-paid-plan';
-import { readRewardsWithoutPass } from './reward-without-pass';
+import {
+  readRewardsWithoutPass,
+  type RewardWithoutPass,
+} from './reward-without-pass';
 import { nextInviteMonth } from './guest-pass';
 import { readMonthlyInvites } from './monthly-invites';
 import { readWaitingInvitations } from './waiting-invitations';
-import { wonRewardWhere } from './won-reward';
+import { friendWonWhere } from './won-reward';
 import { isNextPlanPayment } from './next-plan-payment';
 import { listPendingTransfers } from './prisma-pending-payments';
 import {
@@ -1326,8 +1332,13 @@ export function createPrismaPaymentCommands(
                 take: 1,
               },
               account: {
-                where: wonRewardWhere.client.account,
+                where: friendWonWhere.account,
                 select: { id: true },
+              },
+              acquisitions: {
+                where: { deletedAt: null, referrerClientId: clientId },
+                select: { id: true },
+                take: 1,
               },
               payments: {
                 where: standingPlanWhere,
@@ -1345,19 +1356,34 @@ export function createPrismaPaymentCommands(
       .map(({ referred }) => referred.id);
     const [waiting, rewarded] =
       passless.length === 0
-        ? [[], new Map<string, unknown>()]
+        ? [[], new Map<string, RewardWithoutPass>()]
         : await Promise.all([
             readWaitingInvitations(prisma, clientId, now),
             readRewardsWithoutPass(prisma, passless),
           ]);
     const waits = new Set(waiting.map(({ friendClientId }) => friendClientId));
-    const rewardOf = ({
+    const withoutPassOf = ({
       id,
       account,
       payments,
-    }: (typeof referrals)[number]['referred']): InviteReward => {
-      if (rewarded.has(id)) return 'granted';
-      return account !== null && payments.length > 0 ? 'owed' : 'none';
+      acquisitions,
+    }: (typeof referrals)[number]['referred']): InvitationWithoutPass => {
+      const bought = account !== null && payments.length > 0;
+      const reward = rewarded.get(id);
+      // The desk may have given the code of another host: the class is theirs.
+      const hers =
+        reward === undefined
+          ? bought && acquisitions.length > 0
+          : reward.clientId === clientId;
+      return {
+        waits: waits.has(id),
+        bought,
+        inviteReward: !hers
+          ? 'none'
+          : reward === undefined
+            ? 'owed'
+            : 'granted',
+      };
     };
 
     return {
@@ -1375,10 +1401,10 @@ export function createPrismaPaymentCommands(
           referredName: abbreviateName(referral.referred.name),
           state:
             referral.state === ReferralState.AWARDED ? 'awarded' : 'pending',
-          ...invitationOf(referral.referred.guestPassesReceived[0] ?? null, {
-            waits: waits.has(referral.referred.id),
-            inviteReward: rewardOf(referral.referred),
-          }),
+          ...invitationOf(
+            referral.referred.guestPassesReceived[0] ?? null,
+            withoutPassOf(referral.referred),
+          ),
           createdAt: referral.createdAt,
           awardedAt: referral.awardedAt,
           awardCentavos: referral.awardCentavos,

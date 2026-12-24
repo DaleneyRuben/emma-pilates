@@ -9,6 +9,13 @@ type ReceivedGuestPass = {
 /** The class the host wins: on her Plan, owed to her next one, or not won. */
 export type InviteReward = 'none' | 'owed' | 'granted';
 
+export type InvitationWithoutPass = {
+  waits: boolean;
+  /** She activated her account and has her first Plan. */
+  bought: boolean;
+  inviteReward: InviteReward;
+};
+
 /**
  * BKM-014: a friend's invitation as «Tus invitadas» shows it, read from the
  * Guest Pass she received. With none, she has no free class to book, unless
@@ -18,8 +25,9 @@ export type InviteReward = 'none' | 'owed' | 'granted';
  */
 export const invitationOf = (
   pass: ReceivedGuestPass | null,
-  withoutPass: { waits: boolean; inviteReward: InviteReward } = {
+  withoutPass: InvitationWithoutPass = {
     waits: false,
+    bought: false,
     inviteReward: 'none',
   },
 ): {
@@ -28,10 +36,13 @@ export const invitationOf = (
   inviteReward: InviteReward;
 } => {
   if (pass === null) {
-    const { waits, inviteReward } = withoutPass;
-    return inviteReward === 'none'
-      ? { invitationStatus: 'registered', freeClass: waits, inviteReward }
-      : { invitationStatus: 'bought', freeClass: true, inviteReward };
+    const { waits, bought, inviteReward } = withoutPass;
+    const won = inviteReward !== 'none';
+    return {
+      invitationStatus: bought || won ? 'bought' : 'registered',
+      freeClass: waits || won,
+      inviteReward,
+    };
   }
   const inviteReward =
     pass.rewardedAt !== null ? 'granted' : pass.rewardOwed ? 'owed' : 'none';

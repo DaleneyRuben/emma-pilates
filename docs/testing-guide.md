@@ -16096,7 +16096,7 @@ C. **A voided single class.** Void the single class, before or after she buys th
 D. **A voided Plan.** Void the Plan with the gift unused: it is gone, also when she still has the single class, and her next Plan brings it. A gift that only held a class still ahead counts as unused, because the void cancels that class. Void it after she took a class with the gift: her next Plan is sold as usual, with no second gift. A paid evaluation does not count as a Plan: it neither brings the gift nor uses it up.
 E. **In review.** With one of the two in review, the other cannot be sold («payment_pending_exists»). Once approved, the Plan is the one with the gift, in either order.
 F. **A founder.** No gift, also when she bought a single class before the Plan that made her a founder.
-G. **Who invited her.** Nothing changes: a single class of the friend still counts as her first purchase.
+G. **Who invited her.** A single class of the friend wins the host nothing; her first Plan does (Test 286).
 
 Specs: `gift-class-first-plan.integration-spec.ts`, `gift-class.spec.ts`, `hidden-first-plan.integration-spec.ts`.
 
@@ -16132,9 +16132,9 @@ The server's part ([booking ADR-0021](../booking/docs/adr/0021-an-invitation-wai
 A. **Three friends in one month.** With the number at 1, three friends verify with the host's code: only the first has a free class. All three buy a Plan of 4 classes or more: the host has three more classes and three notices, «¡Ganaste una clase!». In her referrals each one reads `bought` and `inviteReward: granted`.
 B. **A single class.** A friend buys one: nothing for the host. Then she buys her first Plan: one class.
 C. **A host with no Plan.** Two friends buy: she reads «La sumaremos a tu próximo plan, por invitar a una amiga.» twice. She buys a Plan: both classes are there within the hour.
-D. **The desk adds the code after the sale.** The host has her class within the hour. Moving the code to another host gives no second one.
+D. **The desk adds the code after the sale.** The host has her class within the hour. Moving the code to another host gives no second one, and a class that comes back from a void is still of the first.
 E. **The friend has not activated her account.** Nothing until she does.
-F. **Voids.** Void the friend's Plan: the class goes, if it was not used, also when she keeps a single class. Void the host's Plan: the classes she had not taken come back with her next one; one she took does not.
+F. **Voids.** Void the friend's Plan: the class goes, if it was not used, also when she keeps a single class. Void the host's Plan: the classes she had not taken come back with her next one; one she took does not. If the friend closed her account meanwhile, the host keeps what she won.
 G. **Referidos on the web.** A friend with no free class who bought reads «Se suma con su próximo plan» or «Sumada el …», like the others.
 
-Specs: `invite-reward-every-friend.integration-spec.ts`, `invite-reward-any-order.integration-spec.ts`, `invitation-before-opening.integration-spec.ts`.
+Specs: `invite-reward-every-friend.integration-spec.ts`, `invite-reward-kept.integration-spec.ts`, `invite-reward-any-order.integration-spec.ts`, `invitation-before-opening.integration-spec.ts`.

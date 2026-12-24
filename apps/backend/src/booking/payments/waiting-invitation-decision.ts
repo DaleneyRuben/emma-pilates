@@ -12,13 +12,16 @@ type HostPlan = {
 /** A sale of hers at a price, of any kind. */
 type Sale = { boughtAt: Date; voidedAt: Date | null };
 
-type Friend = {
-  friendClientId: string;
+type Invited = {
   /** The day she verified her email: the month her free class counts in. */
   registeredAt: Date;
-  accountId: string;
   sales?: readonly Sale[];
 };
+
+type Friend = Invited & { friendClientId: string; accountId: string };
+
+/** The Guest Pass of a friend, open since she registered or later. */
+type OpenedPass = Invited & { openedAt: Date };
 
 export type WaitingInvitation = Friend & {
   /** The first day of the host's Plan, when her free class opens. */
@@ -31,7 +34,7 @@ const monthOf = (at: Date) => boliviaMonth(at).toISOString();
 
 /** The host's Plan paid and not started when her friend registered. */
 const waitsFor = (
-  friend: Friend,
+  friend: Invited,
   plans: readonly HostPlan[],
 ): HostPlan | undefined =>
   plans.find(
@@ -45,7 +48,10 @@ const waitsFor = (
  * Whether her free class waits at that moment: who has bought gets none, and
  * takes none of the month's. A sale that was voided left her waiting again.
  */
-export const stillWaits = ({ sales = [] }: Friend, moment: Date): boolean =>
+export const stillWaits = (
+  { sales = [] }: Pick<Invited, 'sales'>,
+  moment: Date,
+): boolean =>
   !sales.some(
     ({ boughtAt, voidedAt }) =>
       boughtAt <= moment && (voidedAt === null || voidedAt > moment),
@@ -65,8 +71,7 @@ export const stillWaits = ({ sales = [] }: Friend, moment: Date): boolean =>
  */
 export const decideWaitingInvitations = (input: {
   plans: readonly HostPlan[];
-  /** When each friend with a Guest Pass registered. */
-  passes: readonly Date[];
+  passes: readonly OpenedPass[];
   friends: readonly Friend[];
   limits: InviteLimits;
 }): WaitingInvitation[] => {
@@ -85,13 +90,22 @@ export const decideWaitingInvitations = (input: {
       (other) =>
         sameMonth(other.registeredAt) && stillWaits(other, registeredAt),
     ).length;
-    const passes = input.passes.filter(sameMonth);
-    const before = passes.filter((at) => at <= registeredAt).length;
+    const passes = input.passes.filter((pass) => sameMonth(pass.registeredAt));
+    const before = passes.filter(
+      (pass) =>
+        pass.registeredAt <= registeredAt &&
+        (pass.openedAt <= registeredAt || stillWaits(pass, registeredAt)),
+    ).length;
     // Passes of friends who came later leave her place while the number at
-    // some point allowed them all.
+    // some point allowed them all, or if she had bought by then.
+    const later = passes.filter(
+      (pass) =>
+        pass.registeredAt > registeredAt &&
+        stillWaits(friend, pass.registeredAt),
+    ).length;
     if (
       before + waiting >= input.limits.at(registeredAt) ||
-      passes.length + waiting >= input.limits.highestSince(registeredAt)
+      before + later + waiting >= input.limits.highestSince(registeredAt)
     ) {
       continue;
     }
