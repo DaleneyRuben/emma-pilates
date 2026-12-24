@@ -1,7 +1,7 @@
 import type { ClientSubscriptionDto, UpcomingBookingDto } from "@pilates/api-contracts";
 import { renderHook } from "@testing-library/react-native";
 
-import { guestClassState as stateOf, useGuestClassState } from "./guest-class";
+import { guestClassState as stateOf, useGuestClassState, withHeldGuestClass } from "./guest-class";
 
 const now = new Date("2026-11-27T12:00:00.000Z");
 const ahead = "2026-11-28T14:00:00.000Z";
@@ -153,5 +153,31 @@ describe("useGuestClassState", () => {
     await rerender({ bookings: read(), startsAt: null });
     await rerender({ bookings: asking, startsAt: later });
     expect(result.current).toBe("loading");
+  });
+});
+
+describe("withHeldGuestClass", () => {
+  const other = "2026-11-30T14:00:00.000Z";
+  const time = (...items: Partial<UpcomingBookingDto>[]) =>
+    withHeldGuestClass(view(ahead), read(...items)).subscription?.guestPass?.usedClassStartsAt;
+
+  it("names the class her Pass's booking is for, not the one the Pass kept", () => {
+    expect(time({ kind: "booking", startsAt: other, subscriptionId: "pass" })).toBe(other);
+  });
+
+  it("keeps the Pass's own class while she holds it, or with no booking of the Pass", () => {
+    expect(
+      time(
+        { kind: "booking", startsAt: ahead, subscriptionId: "pass" },
+        { kind: "booking", startsAt: other, subscriptionId: "pass" },
+      ),
+    ).toBe(ahead);
+    expect(time({ kind: "booking", startsAt: other, subscriptionId: "plan" })).toBe(ahead);
+    expect(time()).toBe(ahead);
+  });
+
+  it("leaves a Pass unused as it is", () => {
+    const unused = view(null);
+    expect(withHeldGuestClass(unused, read())).toBe(unused);
   });
 });

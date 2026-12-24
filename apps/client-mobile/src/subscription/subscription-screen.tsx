@@ -27,7 +27,7 @@ import { seeWhatsComing } from "../presale/coming-soon";
 import { useBackLabel } from "../ui/back-label";
 import { useClientFetcher } from "../client-fetcher";
 import { type BookingListParams, bookingList } from "../booking/booking-list";
-import { guestClassAhead, useGuestClassState } from "../home/guest-class";
+import { guestClassAhead, useGuestClassState, withHeldGuestClass } from "../home/guest-class";
 import { currentPlan, planRecommendation } from "../plans/plan-catalog";
 import { EndedPlan } from "./ended-plan";
 import { freezeCardState } from "./freeze-card-state";
@@ -173,7 +173,7 @@ export function SubscriptionScreen() {
         recommendation,
         rules: studioRules,
         today,
-        view: data,
+        view: withHeldGuestClass(data, bookings),
       }),
       today,
       unread: guestClass === "unread",

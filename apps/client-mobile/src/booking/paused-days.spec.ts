@@ -66,6 +66,14 @@ describe("pausedDays", () => {
     expect(pauseOn("2026-10-15", apart)).toBeNull();
   });
 
+  it("says when her Plan ends only on a pause inside it", () => {
+    const ends = (startsOn: string, endsOn: string) =>
+      pausedDays(view({ freeze: freeze(startsOn, endsOn) }), today)[0]?.planEndsOn;
+    expect(ends("2026-10-12", "2026-10-14")).toBe("2026-10-30");
+    // Her only pause, in the next Plan.
+    expect(ends("2026-11-05", "2026-11-06")).toBeNull();
+  });
+
   it("drops a pause that is over", () => {
     const otherPauses = [{ startsOn: "2026-10-01", endsOn: "2026-10-02" }];
     expect(spans(view({ otherPauses }))).toEqual([]);
