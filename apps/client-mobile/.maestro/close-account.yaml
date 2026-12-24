@@ -46,7 +46,15 @@ env:
 - waitForAnimationToEnd
 - inputText: ${PASSWORD}
 - takeScreenshot: client-close-4-contrasena
-# On a tablet the button ends the right-hand column instead of a footer.
+# On a tablet the button ends the right-hand column instead of a footer, and
+# the Android keyboard covers it.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
+      - waitForAnimationToEnd:
+          timeout: 3000
 - scrollUntilVisible:
     element:
       id: "close-account-confirm"
