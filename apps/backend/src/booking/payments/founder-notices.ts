@@ -19,3 +19,7 @@ export const discountRecoveredNotice = (
   title: `Recuperaste tu ${rules.founderDiscountPercent} % de descuento`,
   message: 'Vale desde tu próxima compra.',
 });
+
+/** A place given back can be lost again: each loss is told once. */
+export const discountLostKey = (membershipId: string, lostAt: Date): string =>
+  `founder-membership-lost:${membershipId}:${lostAt.toISOString()}`;

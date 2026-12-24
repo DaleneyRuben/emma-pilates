@@ -25,7 +25,7 @@ import {
   founderGapPaymentSelect,
 } from './founder-plan-history';
 import { pausesMadeTheGap } from './founder-gap-by-pauses';
-import { discountLostNotice } from './founder-notices';
+import { discountLostKey, discountLostNotice } from './founder-notices';
 import { remindDiscountDeadline } from './remind-discount-deadline';
 import { endLapsedFounderMemberships } from './end-lapsed-founder-memberships';
 
@@ -288,7 +288,7 @@ export const createFounderMembershipJob = (
             accountId: input.accountId,
             category: 'reminder',
             type: 'founder_membership_lost',
-            businessEventKey: `founder-membership-lost:${input.id}`,
+            businessEventKey: discountLostKey(input.id, input.occurredAt),
             ...discountLostNotice(rules),
             destination: { type: 'subscription', id: null },
             occurredAt,
