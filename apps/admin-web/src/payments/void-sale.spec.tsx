@@ -209,14 +209,14 @@ describe("AW28 Anular venta", () => {
         jsonResponse(paymentPage([evaluation], { pendingCount: 0 })),
       ),
     );
-    renderAdmin("/dinero/pagos?status=confirmed");
-    const row = (await screen.findByRole("cell", { name: /Lucía Fernández/ }))
-      .parentElement as HTMLElement;
-
-    expect(
-      within(row).queryByRole("button", {
+    const { user } = renderAdmin("/dinero/pagos?status=confirmed");
+    await user.click(
+      await screen.findByRole("button", {
         name: "Acciones de Lucía Fernández",
       }),
-    ).not.toBeInTheDocument();
+    );
+    expect(
+      (await screen.findAllByRole("menuitem")).map((item) => item.textContent),
+    ).toEqual(["Ver factura"]);
   });
 });

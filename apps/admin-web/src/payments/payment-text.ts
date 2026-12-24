@@ -3,12 +3,12 @@ import type { AdminPaymentDto } from "@pilates/api-contracts";
 import { methodLabels } from "./payments-csv";
 
 /**
- * A sale with an invoice to upload or see (FIX-044). A rejected transfer is
- * no sale: its invoice never comes, whatever she asked for (3-A5-01).
+ * Every sale opens its invoice, also to read that the Client did not ask for
+ * one (3-A5-05). A rejected transfer is no sale: its invoice never comes,
+ * whatever she asked for (3-A5-01).
  */
 export const hasInvoice = (row: AdminPaymentDto) =>
-  row.state !== "rejected" &&
-  (row.invoiceData !== null || row.invoiceFile !== null);
+  row.state === "confirmed" || row.state === "voided";
 
 /** A transfer to review, or a sale whose invoice is here. */
 export const canOpenPayment = (row: AdminPaymentDto) =>

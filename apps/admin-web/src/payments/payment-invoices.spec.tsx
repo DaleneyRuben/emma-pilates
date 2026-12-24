@@ -255,4 +255,33 @@ describe("AW28 Pagos invoices", () => {
       expect(text).toContain("Estudio Valeria SRL");
     });
   });
+
+  // 3-A5-05 (RW-pagos-factura-no-pidio)
+  it("opens a sale whose Client asked for no invoice", async () => {
+    server.use(
+      paymentTable(() => jsonResponse(paymentPage([plainCash]))),
+      http.get(apiUrl(`/api/v1/staff/payments/${plainCash.id}/invoice`), () =>
+        jsonResponse({
+          paymentId: plainCash.id,
+          clientId: plainCash.clientId,
+          clientName: "Isabel Arce",
+          purchaseLabel: "Paquete de 8 clases",
+          amountDueCentavos: 56_000,
+          method: "cash",
+          confirmedAt: "2026-10-20T14:00:00.000Z",
+          voided: false,
+          invoiceData: null,
+          invoiceIssued: null,
+          file: null,
+        }),
+      ),
+    );
+    const { user } = renderAdmin("/dinero/pagos?status=all");
+    await user.click(
+      await screen.findByRole("button", { name: "Isabel Arce" }),
+    );
+    expect(
+      await screen.findByText("La clienta no la pidió al pagar."),
+    ).toBeVisible();
+  });
 });
