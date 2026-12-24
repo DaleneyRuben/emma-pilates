@@ -140,7 +140,7 @@ export function BrowseBody({
         backOn={dayBackFromFreeze(pause, state.dates)}
         day={selectedDate}
         freeze={pause}
-        onOpenFreeze={onOpenFreeze}
+        onOpenFreeze={state.pauseOnPlan ? onOpenFreeze : null}
         onShowDay={state.setSelectedDate}
       />,
     );

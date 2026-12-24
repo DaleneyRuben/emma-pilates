@@ -23,6 +23,7 @@ import { useMemo, useState } from "react";
 
 import { useClientFetcher } from "../client-fetcher";
 import { bookedDays } from "./booked-days";
+import { approvedFreeze, isFrozen } from "./frozen-day";
 import { pausedDays, pauseOn } from "./paused-days";
 
 export const allClassTypes = "all";
@@ -57,12 +58,12 @@ export function useBrowseSessions(opening?: BrowseOpening) {
   const selectedDate = dates.includes(chosenDate) ? chosenDate : today;
   const pickedLater = later.includes(selectedDate);
   const subscription = useGetCurrentClientSubscription({ fetcher });
-  const pauses = pausedDays(
-    subscription.data?.status === 200 ? subscription.data.data : undefined,
-    today,
-  );
+  const plan = subscription.data?.status === 200 ? subscription.data.data : undefined;
+  const pauses = pausedDays(plan, today);
   /** The pause that holds the chosen day, or null. */
   const pause = pauseOn(selectedDate, pauses);
+  /** Mi plan shows her own `freeze` alone, never the days of `otherPauses`. */
+  const pauseOnPlan = isFrozen(selectedDate, approvedFreeze(plan, today));
   const [selectedBranchId, setSelectedBranchId] = useState<string | null>(null);
   const [classTypeId, setClassTypeId] = useState(allClassTypes);
   const [choosingBranch, setChoosingBranch] = useState(false);
@@ -116,6 +117,7 @@ export function useBrowseSessions(opening?: BrowseOpening) {
     later,
     loading,
     pause,
+    pauseOnPlan,
     pauses,
     pickedLater,
     refetch: () => {
