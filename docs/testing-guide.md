@@ -15999,6 +15999,9 @@ H. **Pauses for health.**
    - As the Administrator, Pausas › Decididas › one that ended: **Borrar nota** asks «¿Borrar esta nota?»; accepting says «Nota borrada», the note goes and the dates stay. Without a connection: «No pudimos borrar la nota.» and the note stays. A pause still running has no such button, nor one that was removed: its note went with it.
    - The Coordinator has no **Borrar nota**, nor does the Administrator viewing the app as her.
    - Ending a pause split between two plans says until when each one lasts, with its name. With one plan it reads as always.
+   - A pause split between two plans is one pause (4-15). Give a health pause to a Client with no classes left and sell her a plan that begins inside it. Her file has one row, «En pausa hasta el …», with the last day of all, and Pausas › Decididas has one too, by who gave it.
+   - That pause, open: its whole days, «Puede reservar desde el …» after the last one, and a row for each plan with its end, its name and the end it had before. «La dio» is who gave the pause, not who sold the plan. There is no **Cambiar pausa**, only **Terminar pausa** from its second day on; before that, **Quitar pausa**. Ending it ends it on both plans. The same on a tablet, beside the search and beside the list.
+   - With the renewal voided the pause reads as any other again, with **Cambiar pausa**.
    - A pause someone else already rejected gives the reason once.
 I. **Notificaciones and Comentarios.** A paid salary or a resolved request moves to «Ya revisados». Two cancelled evaluations together say «2 evaluaciones canceladas». If **Marcar todo leído** fails: «No pudimos marcarlas como leídas.». A comment whose state someone else changed opens with the new one, and **Guardar** does not overwrite it.
 J. **Email links.** Open an email change without a connection, then tap the same link with one: it asks again and says «Correo confirmado».
