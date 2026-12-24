@@ -85,9 +85,12 @@ export function EquipmentFaultScreen({
       setAsking(false);
       navigation.popTo(
         "EquipmentFaults",
-        already
-          ? { branchId }
-          : { branchId, resolved: `Marcamos resuelta la falla ${faultOf(issue)}.` },
+        {
+          branchId,
+          resolved: already
+            ? "Esta falla ya estaba resuelta."
+            : `Marcamos resuelta la falla ${faultOf(issue)}.`,
+        },
         { merge: true },
       );
     } catch {

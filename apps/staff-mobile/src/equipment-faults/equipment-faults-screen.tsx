@@ -154,14 +154,12 @@ export function EquipmentFaultsScreen({
         selected={status}
       />
       {items.length === 0 ? (
-        status === "open" ? (
-          <EmptyState
-            icon="check"
-            illustration={illustrations.side}
-            title="No hay fallas abiertas"
-            variant="card"
-          />
-        ) : null
+        <EmptyState
+          icon="check"
+          illustration={illustrations.side}
+          title={status === "open" ? "No hay fallas abiertas" : "Sin fallas resueltas"}
+          variant="card"
+        />
       ) : (
         <View style={styles.list} testID="equipment-faults-list">
           {items.map((issue, index) => (

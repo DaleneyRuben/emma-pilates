@@ -159,6 +159,19 @@ describe("Clase (E-H12/H13)", () => {
     expect(screen.getByRole("button", { name: "Paola Méndez: Llegó" })).not.toBeSelected();
   });
 
+  // Audit 2-125: it was taking the arrival away, not marking it.
+  it("says the arrival could not be taken back", async () => {
+    const { screen } = await openClass("assistant", assistant, {
+      "DELETE /api/v1/assistant/bookings/booking-sofia/arrival": () =>
+        jsonResponse({ code: "server_error", status: 500 }, 500),
+    });
+
+    await fireEvent.press(screen.getByRole("button", { name: "Sofía Guzmán: Llegó" }));
+
+    expect(await screen.findByText("No pudimos quitar la llegada.")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Sofía Guzmán: Llegó" })).toBeSelected();
+  });
+
   // E-H12 to E-H12d and their tablet twins draw the branch; E-H13T does not.
   it("keeps the ground's branch on the front desk's class only", async () => {
     const { screen } = await openClass("assistant", assistant);

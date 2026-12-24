@@ -19,7 +19,7 @@ const plurals: Record<string, string> = {
   day_off_requested: "pedidos de días libres",
   evaluation_booked: "evaluaciones agendadas",
   // E-F06d: the nutritionist learns who cancelled.
-  evaluation_cancelled: "evaluaciones canceladas por administración",
+  evaluation_cancelled: "evaluaciones canceladas",
   evaluation_rescheduled: "evaluaciones reprogramadas",
   equipment_issue_reported: "fallas de equipos",
   feedback_received: "comentarios",
@@ -75,6 +75,13 @@ function daysOff(message: string): string | undefined {
   return `${start} al ${last} ${month}`;
 }
 
+const titled = new Set([
+  "payout_qr_problem",
+  "salary_attendance_missing",
+  "salary_paid",
+  "salary_ready",
+]);
+
 /**
  * A lone notice's row: its message, except where a board titles it.
  * E-F06d «Días libres aprobados · 14 al 16 dic»; E-I15a leads with
@@ -89,6 +96,10 @@ export function singleNoticeLabel(notification: NotificationDto): string {
     const days = daysOff(message);
     return days === undefined ? message : `${title} · ${days}`;
   }
+  // The class, the amount or the person stands in the title (audit 2-169, E-F06p).
+  // A payment sent before follow-up 339b says it whole in its message.
+  if (titled.has(type) && !message.startsWith("Te pagamos"))
+    return `${title.replace(/\.$/, "")}. ${message}`;
   if (type === "attendance_reminder" && !message.startsWith(title)) {
     return `${title} · ${message.replace(/\.$/, "")}`;
   }

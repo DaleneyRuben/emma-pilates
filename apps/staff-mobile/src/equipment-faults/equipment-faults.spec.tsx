@@ -158,6 +158,7 @@ describe("Fallas de equipos for the Coordinator", () => {
 
     await waitFor(() => expect(screen.queryByTestId("fault-issue-reformer")).toBeNull());
     expect(screen.getByTestId("fault-issue-balones")).toBeOnTheScreen();
+    expect(await screen.findByText("Esta falla ya estaba resuelta.")).toBeOnTheScreen();
     expect(screen.queryByText(/^Marcamos resuelta/)).toBeNull();
     expect(screen.queryByTestId("fault-resolve-failure")).toBeNull();
   });
@@ -218,6 +219,16 @@ describe("Fallas de equipos for the Coordinator", () => {
     expect(await screen.findByText(/^Resuelta por Ana Méndez · /)).toBeOnTheScreen();
     expect(screen.getByText(/^Dada de baja por Ana Méndez · /)).toBeOnTheScreen();
     expect(screen.getByText("Balones · 2 dañados")).toBeOnTheScreen();
+  });
+
+  // Audit 2-123: the empty tab said nothing.
+  it("says when nothing was resolved in the Branch", async () => {
+    const { screen } = await openFaults({ "branch-centro": { open: [], resolved: [] } });
+
+    await fireEvent.press(screen.getByRole("tab", { name: "Resueltas" }));
+
+    expect(await screen.findByText("Sin fallas resueltas")).toBeOnTheScreen();
+    expect(screen.queryByText("No hay fallas abiertas")).toBeNull();
   });
 
   it("says when nothing is open in the Branch (E-H11)", async () => {

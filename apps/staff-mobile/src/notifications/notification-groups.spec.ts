@@ -93,7 +93,7 @@ describe("groupNotifications", () => {
       ])[0];
 
     expect(pair("evaluation_cancelled")).toMatchObject({
-      label: "2 evaluaciones canceladas por administración",
+      label: "2 evaluaciones canceladas",
     });
     expect(pair("attendance_review")).toMatchObject({ label: "2 asistencias por revisar" });
     expect(pair("day_off_requested")).toMatchObject({ label: "2 pedidos de días libres" });
@@ -163,6 +163,20 @@ describe("singleNoticeLabel", () => {
   it("reads a notice with no message by its title", () => {
     const title = "Te pagamos Bs 845 por la quincena 16–30 nov.";
     expect(singleNoticeLabel(one("salary_paid", title, ""))).toBe(title);
+  });
+
+  // E-F06p: the title names the class, the message what to do.
+  it("joins a pay notice's title and message, as the board does", () => {
+    const title = "Falta la asistencia de Reformer (mar 15 dic)";
+    const message = "Guárdala para revisar tu quincena.";
+    expect(singleNoticeLabel(one("salary_attendance_missing", title, message))).toBe(
+      "Falta la asistencia de Reformer (mar 15 dic). Guárdala para revisar tu quincena.",
+    );
+    expect(
+      singleNoticeLabel(
+        one("salary_paid", "Te pagamos Bs 50 por una evaluación.", "Mariana Peña, mié 16 dic."),
+      ),
+    ).toBe("Te pagamos Bs 50 por una evaluación. Mariana Peña, mié 16 dic.");
   });
 
   // E-I15a (owner: the first row is «Falta tomar asistencia»).
