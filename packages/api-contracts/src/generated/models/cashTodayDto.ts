@@ -19,4 +19,9 @@ export interface CashTodayDto {
   blindCount?: boolean;
   /** @nullable */
   close: CashCloseDto | null;
+  /**
+   * The Branch’s latest close of the previous seven days with a difference, no note and no explanation. Older builds ignore it
+   * @nullable
+   */
+  toExplain?: CashCloseDto | null;
 }

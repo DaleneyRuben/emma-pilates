@@ -7353,6 +7353,37 @@ Branch, up to the moment of the close.
 10. Check AW151 at 1440 px and 420 px (the rows become compact cards: the date,
     «Contado · Diferencia», the status), and `GET /api/v1/administrator/cash-closes?branchId=…&month=…` as
     the Assistant answers `403`. Then `dropdb pilates_test_cash`.
+11. **«¿Qué pasó?», the server's part (17B, 2026-12-24; migration
+    `20261224090000_cash_close_explanations`).** Close a Branch with money
+    missing and no note, then
+    `POST /api/v1/cash-closes/<id>/explanations` with an `Idempotency-Key` and
+    `{"reason":"wrong_change","detail":null,"replacesId":null}`. Expected:
+    `201`, one row in `back_office.cash_close_explanations` with revision 1,
+    and a `cash_close.explained` audit record without any free text.
+    - The same key again: the same answer and still one row. Another key with
+      `replacesId` null: `409` `cash_close_explanation_changed`. With the id
+      of the answer it replaces: `201`, revision 2, and the first row stays.
+      An `UPDATE` or `DELETE` in `psql` is refused.
+    - Money missing takes `wrong_change` and `paid_from_drawer`; money left
+      over, `overcharged` and `unrecorded_payment`; both, `unknown` and
+      `other`. One of the other sign, `other` with no `detail` or over 500
+      letters, or a `detail` with another reason: `400`
+      `invalid_back_office_value`. A close that matches: `409`
+      `cash_close_without_difference`.
+    - Camila on a close of Urubó: `403` `branch_not_assigned`. The
+      Coordinator, a Trainer, a Nutritionist or a Client: `403`
+      `back_office_access_denied`.
+    - `GET /api/v1/cash-closes/today` the next day brings in `toExplain` the
+      latest earlier close with a difference, no note and no answer, for
+      seven days. Once answered, it is the next earlier one, or null.
+    - In the Administrator's month each close brings `explanation` (the latest
+      answer) and `unexplained`, true only for closes made with this server:
+      their `cash_close.recorded` record has `asksExplanation`.
+
+    Specs: `back-office-cash-close-explanations.integration-spec.ts`,
+    `back-office-cash-close-unexplained.integration-spec.ts`,
+    `cash-close-explanation-rules.spec.ts`, `back-office-cash-close.e2e-spec.ts`,
+    `store-review-wall-gaps.integration-spec.ts`.
 
 ## Test 77: work as the Coordinator (IDN-009)
 

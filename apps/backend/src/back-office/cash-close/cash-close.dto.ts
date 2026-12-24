@@ -1,5 +1,10 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { z } from 'zod';
+import {
+  cashCloseExplanationReasons,
+  type CashCloseExplanationReason,
+} from './cash-close-explanation-rules';
+import type { CashCloseExplanationView } from './prisma-cash-close-explanations';
 import type {
   CashCloseHistory,
   CashCloseView,
@@ -7,6 +12,24 @@ import type {
 } from './prisma-cash-closes';
 
 export const cashDayStatuses = ['closed', 'missing', 'open'] as const;
+
+export class CashCloseExplanationDto {
+  @ApiProperty({ format: 'uuid' }) id!: string;
+  @ApiProperty({
+    enum: cashCloseExplanationReasons,
+    description:
+      'Money missing: wrong_change, paid_from_drawer. Money left over: overcharged, unrecorded_payment. Either: unknown, other',
+  })
+  reason!: CashCloseExplanationReason;
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description: 'What was written, only with the reason other',
+  })
+  detail!: string | null;
+  @ApiProperty({ format: 'date-time' }) explainedAt!: string;
+  @ApiProperty() explainedByName!: string;
+}
 
 export class CashCloseDto {
   @ApiProperty({ format: 'uuid' }) id!: string;
@@ -24,6 +47,13 @@ export class CashCloseDto {
   @ApiProperty({ type: String, nullable: true }) note!: string | null;
   @ApiProperty({ format: 'date-time' }) closedAt!: string;
   @ApiProperty() closedByName!: string;
+  @ApiPropertyOptional({
+    type: CashCloseExplanationDto,
+    nullable: true,
+    description:
+      'What happened with the difference: the latest answer, or null. Older builds ignore it',
+  })
+  explanation?: CashCloseExplanationDto | null;
 }
 
 export class CashTodayDto {
@@ -48,6 +78,38 @@ export class CashTodayDto {
   blindCount?: boolean;
   @ApiProperty({ type: CashCloseDto, nullable: true })
   close!: CashCloseDto | null;
+  @ApiPropertyOptional({
+    type: CashCloseDto,
+    nullable: true,
+    description:
+      'The Branch’s latest close of the previous seven days with a difference, no note and no explanation. Older builds ignore it',
+  })
+  toExplain?: CashCloseDto | null;
+}
+
+export class CashCloseExplanationInputDto {
+  @ApiProperty({
+    enum: cashCloseExplanationReasons,
+    description: 'Must answer the sign of the difference',
+  })
+  reason!: CashCloseExplanationReason;
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    required: false,
+    maxLength: 500,
+    description: 'Required with the reason other, and only with it',
+  })
+  detail?: string | null;
+  @ApiProperty({
+    type: String,
+    format: 'uuid',
+    nullable: true,
+    required: false,
+    description:
+      'The explanation on the screen when this one was given; null when there was none',
+  })
+  replacesId?: string | null;
 }
 
 export class CashCloseInputDto {
@@ -69,6 +131,11 @@ export class CashCloseHistoryEntryDto extends CashCloseDto {
       'How the day’s cash sales moved after the close: a sale recorded later (+). A void returns no money, so it does not move them',
   })
   adjustmentCentavos!: number;
+  @ApiPropertyOptional({
+    description:
+      'A close made since 1.7.0 with a difference, no note and no explanation («Sin explicar»)',
+  })
+  unexplained?: boolean;
 }
 
 export class CashDayDto {
@@ -123,6 +190,20 @@ export const parseCashCloseInput = (value: unknown) =>
     })
     .safeParse(value);
 
+// The length and the sign of the difference are the rules' to check, so both
+// answer `invalid_back_office_value`.
+export const parseCashCloseExplanationInput = (value: unknown) =>
+  z
+    .object({
+      reason: z.enum(cashCloseExplanationReasons),
+      detail: z
+        .string()
+        .nullish()
+        .transform((detail) => detail ?? null),
+      replacesId: uuid.nullish().transform((id) => id ?? null),
+    })
+    .safeParse(value);
+
 export const parseCashCloseHistoryQuery = (value: unknown) =>
   z
     .object({
@@ -133,16 +214,28 @@ export const parseCashCloseHistoryQuery = (value: unknown) =>
 
 const civil = (date: Date): string => date.toISOString().slice(0, 10);
 
+export const toCashCloseExplanationDto = (
+  explanation: CashCloseExplanationView,
+): CashCloseExplanationDto => ({
+  ...explanation,
+  explainedAt: explanation.explainedAt.toISOString(),
+});
+
 export const toCashCloseDto = (close: CashCloseView): CashCloseDto => ({
   ...close,
   businessDate: civil(close.businessDate),
   closedAt: close.closedAt.toISOString(),
+  explanation:
+    close.explanation === null
+      ? null
+      : toCashCloseExplanationDto(close.explanation),
 });
 
 export const toCashTodayDto = (today: CashToday): CashTodayDto => ({
   ...today,
   businessDate: civil(today.businessDate),
   close: today.close === null ? null : toCashCloseDto(today.close),
+  toExplain: today.toExplain === null ? null : toCashCloseDto(today.toExplain),
 });
 
 export const toCashCloseHistoryDto = (
@@ -158,6 +251,7 @@ export const toCashCloseHistoryDto = (
         : {
             ...toCashCloseDto(day.close),
             adjustmentCentavos: day.close.adjustmentCentavos,
+            unexplained: day.close.unexplained,
           },
   })),
 });

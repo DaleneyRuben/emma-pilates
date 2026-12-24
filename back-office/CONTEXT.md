@@ -36,6 +36,10 @@ _Avoid_: Retention (retention is measured at 90 days)
 The end-of-day count of a Branch's cash: the expected cash (the day's confirmed cash Payments there, up to the close, including a cash sale voided later, because no money is returned), the cash counted, the difference, and a note. A voided cash sale stays in the expected cash and appears on its own line, «Ventas anuladas (efectivo en caja)»; if money is ever given back, the Administrator records it as an outflow (owner, 2026-10-28). One a day per Branch, made by an Assistant at her Branch or an Administrator, and never edited; a cash sale recorded after the close the same day shows as an adjustment. A past day with cash sales and no close is flagged. Only an Administrator sees the history.
 _Avoid_: Arqueo (in code), shift close
 
+**Cash Close Explanation**:
+What the person at the front desk says happened when a Cash Close does not match: an answer chosen from a short list (one list when money is missing, another when there is money left over), or their own words. Correcting it adds a revision; the latest one counts and the earlier ones stay. A close with a note is not asked about.
+_Avoid_: Justification, Note (the note is written before closing)
+
 **Equipment**:
 A numbered machine of a Branch — a reformer, a cadillac, or a mat — whose faults are logged as Equipment Issues. Its kind and number («Reformer 3») identify it within the Branch; an Administrator registers it and retires it (archived, never deleted, so its Issues stay). The mat area is registered as one Equipment per mat place, so mat Sessions are checked the same way as the machines. A piece of Equipment is **working** unless it is retired or has an open Equipment Issue marked out of service. Sessions whose capacity exceeds the working Equipment of their kind at their Branch are flagged on the schedule so someone lowers the capacity; the system never changes a capacity itself ([ADR-0106](../docs/adr/0106-log-equipment-faults.md)). A kind with no Equipment registered at the Branch is not checked.
 _Avoid_: Asset, Machine (in code), Supply (a Supply is consumable)
