@@ -42,8 +42,8 @@ describe("the receipt the Client just picked", () => {
       await screen.findByRole("button", { name: "Sube tu comprobante de transferencia" }),
     );
 
-    await waitFor(() => expect(screen.getByText("Subiendo comprobante")).toBeOnTheScreen());
-    expect(screen.getByTestId("receipt-uploading-photo")).toHaveProp("source", {
+    await waitFor(() => expect(screen.getByText("Subiendo · 0 %")).toBeOnTheScreen());
+    expect(screen.getByTestId("payment-receipt-photo")).toHaveProp("source", {
       uri: "content://media/receipt.jpg",
     });
     expect(

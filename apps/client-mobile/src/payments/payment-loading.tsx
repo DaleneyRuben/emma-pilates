@@ -12,9 +12,9 @@ import {
 } from "@pilates/mobile-core";
 import { StyleSheet, View } from "react-native";
 
-/** The QR's place on the transfer card (C10l, C10q): a 108 square in rosa 200. */
-export function QrBone({ testID }: { testID?: string }) {
-  return <Bone height={108} radius={radii.cell} testID={testID} width={108} />;
+/** The QR's place while it loads (C10l, C10q): a square of its size, 108 on a card. */
+export function QrBone({ size = 108, testID }: { size?: number; testID?: string }) {
+  return <Bone height={size} radius={radii.cell} testID={testID} width={size} />;
 }
 
 /** C10l: the payment's card, the studio's QR, the receipt and invoice rows, the button. */

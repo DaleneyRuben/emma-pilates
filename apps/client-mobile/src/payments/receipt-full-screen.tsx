@@ -1,6 +1,10 @@
 import { FullScreenImage, OutlinedButton } from "@pilates/mobile-core";
 import { useState } from "react";
-import { Platform } from "react-native";
+import { Platform, useWindowDimensions } from "react-native";
+
+import { balancedText } from "../home/balanced-text";
+
+const receiptNote = "Revisa que se lean el monto, la fecha y el destinatario.";
 
 /** C10v (walkthrough n.º 23): the receipt big, to check before sending. */
 export function ReceiptFullScreen({
@@ -14,10 +18,12 @@ export function ReceiptFullScreen({
   uri: string | null;
   visible: boolean;
 }) {
+  const { fontScale } = useWindowDimensions();
   const [ratio, setRatio] = useState(1);
   return (
     <FullScreenImage
       aspectRatio={ratio}
+      centred
       footer={
         <OutlinedButton
           label="Cambiar comprobante"
@@ -31,7 +37,7 @@ export function ReceiptFullScreen({
       }
       framed
       label="Comprobante adjunto"
-      note="Revisa que se lean el monto, la fecha y el destinatario."
+      note={fontScale > 1.2 ? receiptNote : balancedText(receiptNote, 30)}
       onClose={onClose}
       // C10v: a phone screenshot stands tall, not small inside a square.
       onRatio={setRatio}

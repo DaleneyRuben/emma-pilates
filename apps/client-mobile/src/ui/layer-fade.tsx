@@ -7,16 +7,24 @@ import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 export function LayerFade({
   fade = 40,
   radius,
+  solid = 34,
   testID,
 }: {
-  /** How long it takes to fade, from 34 pt down. */
+  /** How long it takes to fade, from `solid` down. */
   fade?: number;
   radius: number;
+  /** How much of it stays whole: what it covers of the layer before. */
+  solid?: number;
   testID: string;
 }) {
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill} testID={testID}>
-      <View style={[styles.solid, { borderTopLeftRadius: radius, borderTopRightRadius: radius }]} />
+      <View
+        style={[
+          styles.solid,
+          { borderTopLeftRadius: radius, borderTopRightRadius: radius, height: solid },
+        ]}
+      />
       <Svg height={fade} preserveAspectRatio="none" viewBox="0 0 1 1" width="100%">
         <Defs>
           <LinearGradient id="fade" x1="0" x2="0" y1="0" y2="1">
@@ -31,5 +39,5 @@ export function LayerFade({
 }
 
 const styles = StyleSheet.create({
-  solid: { backgroundColor: brand.marfil, height: 34 },
+  solid: { backgroundColor: brand.marfil },
 });

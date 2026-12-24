@@ -73,14 +73,21 @@ describe("Regulariza tu pago", () => {
     const screen = await openRegularize(regularizeRoutes([]));
 
     const hero = within(screen.getByTestId("payment-hero"));
-    expect(hero.getByText("Monto exacto a transferir")).toBeOnTheScreen();
+    expect(hero.getByText("Monto exacto")).toBeOnTheScreen();
     expect(hero.getByText("Bs 1.862")).toBeOnTheScreen();
+    // The page's own title, over the amount (follow-up 362).
+    expect(hero.getByText("Regulariza tu pago")).toBeOnTheScreen();
     expect(
       hero.getByText("Plan Trimestral 36 clases · el mismo monto de tu compra"),
     ).toBeOnTheScreen();
     expect(screen.getByText("1 · Paga con el QR del estudio")).toBeOnTheScreen();
     expect(screen.getByText("2 · Sube tu comprobante")).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Enviar comprobante" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Guardar QR" })).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Enviar comprobante" })).toBeNull();
+    // No deadline, no invoice and no other Plan.
+    expect(screen.queryByText(/Envíalo hasta/)).toBeNull();
+    expect(screen.queryByTestId("payment-invoice-row")).toBeNull();
+    expect(screen.queryByText("Elegir otro plan")).toBeNull();
   });
 
   it("sends the new receipt on the observed payment and returns to Inicio in review", async () => {

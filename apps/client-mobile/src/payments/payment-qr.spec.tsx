@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, waitFor } from "@testing-library/react-native";
+import { cleanup, fireEvent, waitFor, within } from "@testing-library/react-native";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
 
 import { jsonResponse, routeFetcher } from "../test-support";
@@ -35,23 +35,11 @@ describe("Client payment QR", () => {
 
     await waitFor(() => {
       expect(screen.getByLabelText("Código QR del estudio")).toHaveStyle({
-        height: 54,
-        width: 108,
+        height: 73,
+        width: 146,
       });
     });
     expect(screen.getByLabelText("Código QR del estudio")).toHaveProp("resizeMode", "contain");
-  });
-
-  // C10, 10T: «Ampliar» and «Guardar QR» draw their 16 pt icons at stroke 1.7.
-  it("draws the QR actions' icons at stroke 1.7", async () => {
-    const screen = await openPayment();
-
-    const icons = screen.getAllByTestId("qr-action-icon", { includeHiddenElements: true });
-    expect(icons).toHaveLength(2);
-    for (const icon of icons) {
-      expect(icon).toHaveProp("width", 16);
-      expect(icon).toHaveProp("strokeWidth", 1.7);
-    }
   });
 
   it("opens the QR full screen from the QR and from Ampliar", async () => {
@@ -61,7 +49,11 @@ describe("Client payment QR", () => {
       screen.getByRole("button", { name: "Código QR del estudio. Toca para ampliarlo." }),
     );
     expect(screen.getByLabelText("Código QR ampliado")).toBeOnTheScreen();
-    expect(screen.getByText("QR del estudio")).toBeOnTheScreen();
+    const view = within(screen.getByTestId("full-screen-image"));
+    expect(view.getByText("QR del estudio")).toBeOnTheScreen();
+    // Follow-up 362: to pay from another phone, it says how much too.
+    expect(view.getByText("Monto exacto")).toBeOnTheScreen();
+    expect(view.getByText("Bs 560")).toBeOnTheScreen();
     // C10a: the QR in a white card on the rosa 50 ground.
     expect(screen.getByTestId("full-screen-image-page")).toHaveStyle({
       backgroundColor: "#FAF7F2",

@@ -39,7 +39,7 @@ export type QrSavePlace = "card" | "view";
  * «Guardar QR» on `10` and in «QR ampliado» (follow-up 95): the outcome shows
  * where the action was, and the saved notice fades like the others.
  */
-export function useSaveQr(uri: string | null) {
+export function useSaveQr(uri: string | null, onSaved?: () => void) {
   const [saving, setSaving] = useState(false);
   const [outcome, setOutcome] = useState<{ place: QrSavePlace; saved: boolean }>();
   const savedNotice = useTransientNotice(
@@ -55,6 +55,7 @@ export function useSaveQr(uri: string | null) {
     const saved = await saveQrToLibrary(uri);
     setSaving(false);
     setOutcome({ place, saved });
+    if (saved) onSaved?.();
   };
 
   return {

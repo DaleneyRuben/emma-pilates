@@ -152,6 +152,12 @@ export const textVariants = {
   "anillo-80": face(typeFaces.serif, 80, 0.95),
   "anillo-104": face(typeFaces.serif, 104, 0.95),
   "anillo-18": face(typeFaces.medium, 18, 1.3),
+  /** The payment in layers (follow-up 362): the amount on a tablet, and each step's title. */
+  "titulo-76": tightTitle(76),
+  "capa-titulo-19": face(typeFaces.serif, 19, 1.25),
+  "capa-titulo-20": face(typeFaces.serif, 20, 1.25),
+  "capa-titulo-22": face(typeFaces.serif, 22, 1.25),
+  "capa-titulo-24": face(typeFaces.serif, 24, 1.25),
   cifra: face(typeFaces.serif, 26, 1.2),
   destacado: face(typeFaces.semibold, 19, 1.3),
   "titulo-fila": face(typeFaces.medium, 16, 1.35),
@@ -221,7 +227,7 @@ export const largeTextVariants: readonly TextVariant[] = [
   "destacado",
 ];
 
-/** The words of a layer in «Elige tu plan»: Plomo on each light one, Rosa empolvado too. */
+/** The words of a layer in «Elige tu plan» and the payment: Plomo on each light one, Rosa empolvado too. */
 export const layerTextVariants: readonly TextVariant[] = [
   "clases-28",
   "clases-31",
@@ -237,6 +243,11 @@ export const layerTextVariants: readonly TextVariant[] = [
   "capa-15-600",
   "capa-16-600",
   "capa-18-600",
+  "capa-titulo-19",
+  "capa-titulo-20",
+  "capa-titulo-22",
+  "capa-titulo-24",
+  "paso-15",
 ];
 
 /** One ink, and white on 600 (rule 5: never transparent). */

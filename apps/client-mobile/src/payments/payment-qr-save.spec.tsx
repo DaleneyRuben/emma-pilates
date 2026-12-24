@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, waitFor, within } from "@testing-library/react-native";
-import { clearMobileQueryCache, encodeBase64 } from "@pilates/mobile-core";
+import { clearMobileQueryCache, deviceStorage, encodeBase64 } from "@pilates/mobile-core";
 import * as FileSystem from "expo-file-system/legacy";
 import * as MediaLibrary from "expo-media-library/legacy";
 
@@ -14,13 +14,14 @@ const saved = "QR guardado en tus fotos.";
 const refused =
   "No pudimos guardar el QR. Permite que Emma Pilates Studio agregue fotos en Ajustes.";
 
-async function openPayment() {
+async function openPayment(id = intent.id) {
   const screen = await openPlanDetail(
     routeFetcher({
       ...baseRoutes(0),
       "/api/v1/transfer-instructions/qr": () =>
         new Response(qrBytes, { headers: { "Content-Type": "image/png" } }),
-      "POST /api/v1/purchase-intents": () => jsonResponse(intent, 201),
+      "/api/v1/purchase-intents/current": () => jsonResponse({ ...intent, id }),
+      "POST /api/v1/purchase-intents": () => jsonResponse({ ...intent, id }, 201),
     }),
   );
   await fireEvent.press(screen.getByTestId("plan-continue-to-payment"));
@@ -34,6 +35,7 @@ async function openPayment() {
 describe("Client payment QR saving", () => {
   afterEach(async () => {
     await cleanup();
+    await deviceStorage.setItem("payment-qr-saved", "");
     clearMobileQueryCache();
     jest.mocked(MediaLibrary.requestPermissionsAsync).mockClear();
     jest.mocked(MediaLibrary.saveToLibraryAsync).mockClear();
@@ -45,25 +47,10 @@ describe("Client payment QR saving", () => {
 
     await fireEvent.press(screen.getByRole("button", { name: "Guardar QR" }));
 
-    await waitFor(() => {
-      expect(screen.getByText(saved)).toBeOnTheScreen();
-    });
-    // C10q3: the soft aviso strip on the card, an 18 pt plain check, 14/600 words.
-    expect(screen.getByTestId("qr-saved-notice")).toHaveStyle({
-      backgroundColor: "#FAF7F2",
-      borderRadius: 14,
-      gap: 8,
-      paddingHorizontal: 0,
-      paddingVertical: 10,
-    });
-    expect(screen.getByTestId("glyph-check", { includeHiddenElements: true })).toHaveProp(
-      "width",
-      18,
-    );
-    expect(screen.getByText(saved)).toHaveStyle({
-      fontFamily: "FiraSans_500Medium",
-      fontSize: 14,
-    });
+    // Follow-up 362 (13C): it stays said under the step, and the button goes on.
+    expect(await screen.findByText("QR guardado en tus fotos")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Elegir comprobante" })).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Guardar QR" })).toBeNull();
     expect(MediaLibrary.requestPermissionsAsync).toHaveBeenCalledWith(true, ["photo"]);
     expect(FileSystem.writeAsStringAsync).toHaveBeenCalledWith(
       "file:///cache/emma-pilates-qr.png",
@@ -90,7 +77,8 @@ describe("Client payment QR saving", () => {
     // Round 2 (C10a3, C10e): an error, so red.
     expect(screen.getByText(refused)).toHaveStyle({ color: "#A04640" });
     expect(MediaLibrary.saveToLibraryAsync).not.toHaveBeenCalled();
-    expect(screen.queryByText(saved)).toBeNull();
+    expect(screen.queryByText(/QR guardado/)).toBeNull();
+    expect(screen.getByRole("button", { name: "Guardar QR" })).toBeEnabled();
   });
 
   it("explains a failed save", async () => {
@@ -125,7 +113,26 @@ describe("Client payment QR saving", () => {
       expect(view.getByText(saved)).toBeOnTheScreen();
     });
     expect(view.getByRole("button", { name: "Guardar QR" })).not.toBeBusy();
-    // C10a2: on the enlarged view the strip is white.
-    expect(view.getByTestId("qr-saved-notice")).toHaveStyle({ backgroundColor: "#FFFDFA" });
+    // Closed, the payment goes on from the receipt.
+    await fireEvent.press(view.getByRole("button", { name: "Cerrar" }));
+    expect(screen.getByRole("button", { name: "Elegir comprobante" })).toBeOnTheScreen();
+  });
+
+  it("remembers it for this purchase only, after closing the app", async () => {
+    const first = await openPayment();
+    await fireEvent.press(first.getByRole("button", { name: "Guardar QR" }));
+    await first.findByRole("button", { name: "Elegir comprobante" });
+    await cleanup();
+    clearMobileQueryCache();
+
+    const again = await openPayment();
+    expect(await again.findByRole("button", { name: "Elegir comprobante" })).toBeOnTheScreen();
+    expect(again.getByText("QR guardado en tus fotos")).toBeOnTheScreen();
+    await cleanup();
+    clearMobileQueryCache();
+
+    const other = await openPayment("intent-2");
+    expect(await other.findByRole("button", { name: "Guardar QR" })).toBeEnabled();
+    expect(other.queryByText("QR guardado en tus fotos")).toBeNull();
   });
 });

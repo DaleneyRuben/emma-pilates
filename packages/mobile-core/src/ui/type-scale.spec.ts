@@ -172,6 +172,16 @@ describe("the Rosa Emma type scale", () => {
       "capa-16": { fontFamily: "FiraSans_400Regular", fontSize: 16, lineHeight: 21 },
       "capa-14-600": { fontFamily: "FiraSans_600SemiBold", fontSize: 14, lineHeight: 18 },
       "capa-16-600": { fontFamily: "FiraSans_600SemiBold", fontSize: 16, lineHeight: 21 },
+      "titulo-76": {
+        fontFamily: "Oranienbaum_400Regular",
+        fontSize: 76,
+        letterSpacing: -0.76,
+        lineHeight: 79,
+      },
+      "capa-titulo-19": { fontFamily: "CrimsonPro_600SemiBold", fontSize: 19, lineHeight: 24 },
+      "capa-titulo-20": { fontFamily: "CrimsonPro_600SemiBold", fontSize: 20, lineHeight: 25 },
+      "capa-titulo-22": { fontFamily: "CrimsonPro_600SemiBold", fontSize: 22, lineHeight: 28 },
+      "capa-titulo-24": { fontFamily: "CrimsonPro_600SemiBold", fontSize: 24, lineHeight: 30 },
       "capa-15-600": { fontFamily: "FiraSans_600SemiBold", fontSize: 15, lineHeight: 20 },
       "capa-18-600": { fontFamily: "FiraSans_600SemiBold", fontSize: 18, lineHeight: 23 },
       "proximo-34": {

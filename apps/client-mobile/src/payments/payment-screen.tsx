@@ -8,19 +8,11 @@ import {
 } from "@pilates/api-contracts";
 import {
   boliviaCivilDate,
-  colors,
-  FormScrollView,
-  NoticeRow,
-  OutlinedButton,
-  PrimaryButton,
   QueryFailure,
   Screen,
   ScreenTopBar,
-  SectionTitle,
   spacing,
-  surfaces,
-  TabletColumn,
-  TabletColumns,
+  TextButton,
   useIsOnline,
   usePushNotifications,
   type InvoiceData,
@@ -29,7 +21,7 @@ import { useFocusEffect, useIsFocused, useNavigation } from "@react-navigation/n
 import { useQueryClient } from "@tanstack/react-query";
 import { randomUUID } from "expo-crypto";
 import { useCallback, useEffect, useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet } from "react-native";
 
 import { problemCode } from "../booking/booking-rejection-copy";
 import { useBackLabel } from "../ui/back-label";
@@ -43,13 +35,14 @@ import { PurchaseEnded } from "./purchase-ended";
 import { uploadReceipt } from "./receipt-upload";
 import { InvoiceDataSheet } from "./invoice-data-sheet";
 import { InvoiceRow } from "./invoice-row";
+import { PaymentAction } from "./payment-action";
 import { PaymentLoading } from "./payment-loading";
+import { PaymentAmount, PaymentPage, usePaymentLayout } from "./payment-page";
+import { PaymentQrLayer, usePaymentQr } from "./payment-qr";
+import { PaymentReceiptLayer } from "./payment-receipt";
 import { ReceiptFullScreen } from "./receipt-full-screen";
 import { usePaymentInvoice } from "./use-payment-invoice";
-import { ReceiptRow } from "./receipt-row";
-import { TransferAmountHero } from "./transfer-amount-hero";
-import { TransferQrCard } from "./transfer-qr-card";
-import { useReceiptAttachment } from "./use-receipt-attachment";
+import { stoppable, useReceiptAttachment } from "./use-receipt-attachment";
 
 /** Another receipt after a rejection keeps that payment's invoice (follow-up 294 §3). */
 export type PaymentParams = { purchaseIntentId?: string; invoice?: InvoiceData | null };
@@ -101,10 +94,11 @@ export function PaymentScreen({ route }: { route?: { params?: PaymentParams } } 
   const { attach, receipt, remove, rowState, uploading } = useReceiptAttachment({
     onError: setError,
     onStart: () => setError(null),
-    upload: async (picked, onProgress) => {
+    upload: async (picked, onProgress, stopped) => {
       const keep = kept.start();
-      const attached = await uploadReceipt(picked, intentId, fetcher, undefined, onProgress);
-      await keep(picked.uri);
+      const sender = stoppable(fetcher, stopped);
+      const attached = await uploadReceipt(picked, intentId, sender, undefined, onProgress);
+      if (!stopped()) await keep(picked.uri);
       return attached;
     },
   });
@@ -115,6 +109,8 @@ export function PaymentScreen({ route }: { route?: { params?: PaymentParams } } 
       ? ({ localUri: photo, status: "ready" } as const)
       : rowState;
   const change = useChangePlan();
+  const layout = usePaymentLayout();
+  const qr = usePaymentQr(fetcher, intentId);
   // Back on it after the result: there is nothing left to send here.
   useFocusEffect(useCallback(() => setFinished(null), []));
   const lastPayment = payment.data?.status === 200 ? payment.data.data : undefined;
@@ -208,87 +204,15 @@ export function PaymentScreen({ route }: { route?: { params?: PaymentParams } } 
     }
   };
 
-  const startsLine =
+  const extra =
     current.startsOn === undefined
-      ? ""
+      ? null
       : current.startsOn === boliviaCivilDate(new Date())
-        ? " · empieza hoy"
-        : ` · empieza el ${formatCivilDate(current.startsOn)}`;
+        ? "empieza hoy"
+        : `empieza el ${formatCivilDate(current.startsOn)}`;
 
-  return (
-    <Screen style={styles.screen}>
-      {header}
-      <FormScrollView contentContainerStyle={styles.content}>
-        <TransferAmountHero
-          amountCentavos={current.amountDueCentavos}
-          deadline={`Envíalo hasta ${formatDeadline(current.expiresAt)}`}
-          line={`Plan ${current.planName}${startsLine}`}
-        />
-        {/* 10T: the QR beside the receipt and the invoice. */}
-        <TabletColumns
-          stackGap={spacing.md}
-          left={
-            <View>
-              <SectionTitle gap={spacing.sm}>1 · Paga con el QR del estudio</SectionTitle>
-              <TransferQrCard fetcher={fetcher} />
-            </View>
-          }
-          right={
-            <View>
-              <SectionTitle gap={spacing.sm}>2 · Sube tu comprobante</SectionTitle>
-              <View style={styles.group}>
-                <ReceiptRow
-                  note="Falta enviarlo"
-                  onAttach={() => void attach()}
-                  onOpen={() => setViewing(true)}
-                  onRemove={() => {
-                    remove();
-                    void kept.forget();
-                  }}
-                  receipt={receiptRow}
-                />
-                <View style={styles.hairline} />
-                <InvoiceRow
-                  invoiceData={invoice.choice.data}
-                  onEdit={() => setInvoiceSheet(true)}
-                  onToggle={() =>
-                    invoice.choice.on
-                      ? invoice.turnOff()
-                      : invoice.choice.data === null
-                        ? setInvoiceSheet(true)
-                        : invoice.turnOn()
-                  }
-                  skipped={invoice.skipped}
-                  wantsInvoice={invoice.choice.on}
-                />
-              </View>
-            </View>
-          }
-        />
-        {shownError === null ? null : <NoticeRow danger message={shownError} />}
-        {/* Redesign C10 and 10T (rule 27): the button ends the form, in a 480 column.
-            Round 2 (C10, C10u): no line around it; off, it is just disabled. */}
-        <View style={styles.footer} testID="payment-footer">
-          <TabletColumn gap={spacing.smd} width={480}>
-            <PrimaryButton
-              busy={submitting}
-              disabled={photo === null || uploading || invoice.loading}
-              label="Enviar comprobante"
-              onPress={() => void submit()}
-              testID="payment-submit"
-            />
-            {/* After a rejection she only sends another receipt for the same Plan. */}
-            {online && standing.kind !== "rejected" ? (
-              <OutlinedButton
-                disabled={submitting || uploading}
-                label="Elegir otro plan"
-                onPress={() => change.ask(current)}
-                testID="payment-change-plan"
-              />
-            ) : null}
-          </TabletColumn>
-        </View>
-      </FormScrollView>
+  const notice = (
+    <>
       {/* C10y, C10z: her data for this payment, and for the next ones. */}
       {invoiceSheet ? (
         <InvoiceDataSheet
@@ -329,15 +253,80 @@ export function PaymentScreen({ route }: { route?: { params?: PaymentParams } } 
           navigation.replace("PaymentStatus");
         }}
       />
-    </Screen>
+    </>
+  );
+
+  return (
+    <PaymentPage
+      action={
+        <>
+          <InvoiceRow
+            invoiceData={invoice.choice.data}
+            onEdit={() => setInvoiceSheet(true)}
+            onToggle={() =>
+              invoice.choice.on
+                ? invoice.turnOff()
+                : invoice.choice.data === null
+                  ? setInvoiceSheet(true)
+                  : invoice.turnOn()
+            }
+            skipped={invoice.skipped}
+            wantsInvoice={invoice.choice.on}
+          />
+          <PaymentAction
+            error={shownError}
+            hasPhoto={photo !== null}
+            holdSend={invoice.loading}
+            onChoose={() => void attach()}
+            onSend={() => void submit()}
+            qr={qr}
+            sending={submitting}
+            uploading={uploading}
+          />
+          {/* After a rejection she only sends another receipt for the same Plan. */}
+          {online && standing.kind !== "rejected" ? (
+            <TextButton
+              disabled={submitting || uploading}
+              keepsInk
+              label="Elegir otro plan"
+              onPress={() => change.ask(current)}
+              size="large"
+              style={styles.otherPlan}
+              testID="payment-change-plan"
+            />
+          ) : null}
+        </>
+      }
+      amount={
+        <PaymentAmount
+          amountCentavos={current.amountDueCentavos}
+          deadline={`Envíalo hasta ${formatDeadline(current.expiresAt)}`}
+          extra={extra}
+          layout={layout}
+          planName={current.planName}
+        />
+      }
+      layout={layout}
+      notice={notice}
+      onBack={() => navigation.goBack()}
+      qr={<PaymentQrLayer amountCentavos={current.amountDueCentavos} layout={layout} qr={qr} />}
+      receipt={
+        <PaymentReceiptLayer
+          layout={layout}
+          onAttach={() => void attach()}
+          onOpen={() => setViewing(true)}
+          onRemove={() => {
+            remove();
+            void kept.forget();
+          }}
+          receipt={receiptRow}
+        />
+      }
+    />
   );
 }
 
 const styles = StyleSheet.create({
-  content: { gap: spacing.sm, paddingBottom: spacing.lg },
-  group: { ...surfaces.card, overflow: "hidden" },
-  hairline: { backgroundColor: colors.hairline, height: 1 },
-  // «pie-de-accion»: 2 pt more above the line than the page's gap.
-  footer: { marginTop: spacing.xxs },
+  otherPlan: { alignSelf: "center", marginTop: 2, minHeight: 44 },
   screen: { gap: spacing.xs },
 });

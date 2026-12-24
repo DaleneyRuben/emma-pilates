@@ -10,6 +10,8 @@ type PrimaryButtonProps = {
   /** A line icon before the words, such as «upload» (kit `btn`). */
   icon?: GlyphName;
   label: string;
+  /** The payment's larger line icon (follow-up 362). */
+  largeIcon?: boolean;
   onPress?: (event: GestureResponderEvent) => void;
   disabled?: boolean;
   /** Why it cannot be pressed: while disabled the button says it as its label
@@ -39,6 +41,7 @@ export function PrimaryButton({
   accessibilityLabel,
   icon,
   label,
+  largeIcon,
   onPress,
   disabled = false,
   disabledReason,
@@ -79,6 +82,7 @@ export function PrimaryButton({
       <ButtonLabel
         busy={busy}
         icon={icon}
+        largeIcon={largeIcon}
         label={reason ?? label}
         spinnerColor={ending ? colors.destructivo : colors.onPrimary}
         testID="primary-button-spinner"
