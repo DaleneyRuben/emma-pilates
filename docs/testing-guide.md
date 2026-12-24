@@ -3336,7 +3336,7 @@ admin web, as Tests 10 and 24 describe. Raise a transfer with a receipt as
    nothing; the row is the whole record.
 4. **Revisar pago.** Click a pending Client: the panel (the whole screen on a
    phone) has her name and Plan, the receipt whole at its left, **Monto a
-   verificar**, **Enviado** and the invoice data (Test 287). The receipt is
+   verificar**, **Enviado** and the invoice data (Test 288). The receipt is
    read straight from the API (never cached). A paid
    Evaluation uses the same panel: its receipt lives on the Payment, and
    confirming or rejecting it does not activate a Plan. The magnifier
@@ -16290,3 +16290,14 @@ H. **Dinero › Meta del mes.** Entró, Necesitas and Te falta cobrar; with the 
 I. **Phone.** A row with several figures says them in a line under its name.
 
 Specs: `month-words.spec.ts`, `indicators-page.spec.tsx`, `recommendations-page.spec.tsx`, `report-page.spec.tsx`, `report-comparison.spec.tsx`, `revenue-section.spec.tsx`, `finance-panel.spec.tsx`.
+
+## Test 292: what happened with the cash, on the admin web (2026-12-24)
+
+Admin web, Dinero › Caja. 17B of the owner's review; the answer is given in the Staff app. The web only reads it.
+
+A. **Laptop.** **Nota** says the latest answer («Di mal el cambio», or what was written under «Otra cosa»), and the note of the close when there is no answer. A difference nobody explained says **Sin explicar**; a drawer that matched, «—».
+B. **Correct it in the Staff app** and reload: Nota says the new answer.
+C. **Phone and tablet.** The answer follows who closed. **Sin explicar** takes the place of **Cerrada**.
+D. **An old close.** One made before 1.7.0 with a difference and no note says «—», never **Sin explicar**.
+
+Specs: `cash-closes-page.spec.tsx`.
