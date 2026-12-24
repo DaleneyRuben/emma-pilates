@@ -41,9 +41,15 @@ describe("ButtonLabel", () => {
     });
     expect(screen.getByTestId("button-spinner-place")).toHaveStyle({
       left: 56,
-      opacity: undefined,
+      opacity: 1,
     });
     expect(screen.getByTestId("button-spinner-place")).toHaveProp("collapsable", false);
+  });
+
+  it("hides the spinner until the words are measured", async () => {
+    const screen = await render(<OutlinedButton busy label="Enviar" onPress={jest.fn()} />);
+    expect(screen.getByTestId("button-spinner-place")).toHaveStyle({ opacity: 0 });
+    expect(screen.getByText("Enviar")).not.toHaveStyle({ transform: expect.anything() });
   });
 
   it("gives the icon's place to the spinner", async () => {
@@ -54,6 +60,8 @@ describe("ButtonLabel", () => {
       opacity: 0,
     });
     expect(screen.getByText("Enviar")).toBeOnTheScreen();
+    // BUG7: the icon and the spinner share a view that is never flattened.
+    expect(screen.getByTestId("button-icon-place")).toHaveProp("collapsable", false);
     // 20 over an 18 pt icon.
     expect(screen.getByTestId("button-spinner-place")).toHaveStyle({ left: -1 });
   });

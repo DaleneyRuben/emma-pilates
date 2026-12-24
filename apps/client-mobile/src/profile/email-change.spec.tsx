@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, waitFor } from "@testing-library/react-native";
+import { act, cleanup, fireEvent, render, waitFor } from "@testing-library/react-native";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
 import { Keyboard } from "react-native";
 
@@ -293,5 +293,30 @@ describe("Client email change", () => {
     await waitFor(() => {
       expect(screen.getByText("Iniciar sesión")).toBeOnTheScreen();
     });
+  });
+
+  // 1-57 (Android): only closing the app made it ask again.
+  it("asks again when the same link is tapped in the open app after no answer", async () => {
+    const runtime = createClientRuntime(routeFetcher(readRoutes));
+    runtime.sessionManager.restore.mockResolvedValue(null);
+    runtime.linkSource.getInitialURL = async () => changeLink;
+    let tap: (event: { url: string }) => void = () => undefined;
+    runtime.linkSource.addEventListener = ((_type: string, listener: typeof tap) => {
+      tap = listener;
+      return { remove: () => undefined };
+    }) as never;
+    runtime.authenticationApi.completeEmailChange = jest
+      .fn()
+      .mockRejectedValueOnce(new TypeError("Network request failed"))
+      .mockResolvedValue({ status: "changed" });
+    const screen = await render(<App runtime={runtime} />);
+    await waitFor(
+      () => expect(screen.getByText("No pudimos verificar tu enlace")).toBeOnTheScreen(),
+      { timeout: 10_000 },
+    );
+
+    await act(async () => tap({ url: changeLink }));
+
+    expect(await screen.findByText("Tu correo cambió")).toBeOnTheScreen();
   });
 });
