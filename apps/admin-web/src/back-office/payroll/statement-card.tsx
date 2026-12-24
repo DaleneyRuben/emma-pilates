@@ -20,6 +20,13 @@ import {
   payPeriodName,
 } from "./statement-period";
 
+// The chosen range ends before a period it only touches does (3-A6-05).
+const rangeEnd = (period: PayPeriodQuery, { periodEnd }: PayStatementDto) =>
+  addDays(
+    "until" in period && period.until < periodEnd ? period.until : periodEnd,
+    -1,
+  );
+
 // FIX-084 (Sueldos B): one card per person still to approve, with her total,
 // what it pays, every line on demand, and one «Aprobar Bs X». Until it can
 // be approved a neutral line says why and the date it opens.
@@ -46,6 +53,11 @@ export function StatementCard({
     member === undefined
       ? undefined
       : staffRoleLabel(member.role, member.gender);
+  // Without the staff list, only a base tells hers apart (3-A6-05).
+  const coordinates =
+    member === undefined
+      ? statement.lines.some((line) => line.kind === "base")
+      : member.role === "coordinator";
   const total = formatBolivianos(statement.totalCentavos);
   // AFT-027 (Option A): a class without its Attendance holds the period;
   // one neutral line says which instead of its Bs 0 line and «Aprobar».
@@ -110,9 +122,9 @@ export function StatementCard({
         // one neutral line; no grey button (BKO-007 for her bonus).
         <NeutralNotice icon="clock">
           {`${
-            member?.role === "coordinator"
+            coordinates
               ? "Su bono espera las renovaciones"
-              : `El rango llega hasta el ${formatDayMonth(addDays(statement.periodEnd, -1))}`
+              : `El rango llega hasta el ${formatDayMonth(rangeEnd(period, statement))}`
           }: se aprueba desde el ${formatDayMonth(statement.approvableOn)}.`}
         </NeutralNotice>
       ) : null}

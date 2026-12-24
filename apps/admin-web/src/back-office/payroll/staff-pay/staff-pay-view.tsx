@@ -10,6 +10,7 @@ import { DetailColumn } from "../../../components/panel/detail-column";
 import { SidePanel } from "../../../components/panel/side-panel";
 import { useColumnFocus } from "../../../components/panel/use-column-focus";
 import { useMovableContent } from "../../../components/panel/use-movable-content";
+import { cn } from "../../../lib/cn";
 import { useMediaQuery } from "../../../shell/use-media-query";
 import { EmptyState } from "../../../components/ui/empty-state";
 import { StatTile, StatTiles } from "../../../components/ui/stat-tile";
@@ -146,7 +147,13 @@ function StaffPayMonth({
     />
   ) : (
     <>
-      <StatTiles className="grid-cols-1 gap-2 md:grid-flow-row md:grid-cols-3">
+      <StatTiles
+        className={cn(
+          "grid-cols-1 gap-2 md:grid-flow-row md:grid-cols-3",
+          // Beside «Pagar» three figures need the full desk (3-A12-01).
+          payingId !== undefined && "max-[1439px]:md:grid-cols-1",
+        )}
+      >
         <StatTile
           bigLabel
           label="Por pagar"

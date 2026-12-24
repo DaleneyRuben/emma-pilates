@@ -153,4 +153,31 @@ describe("Sueldos › otro período by each Trainer's period", () => {
     ).not.toBeInTheDocument();
     expect(within(card).queryByText(/^Otros/)).not.toBeInTheDocument();
   });
+
+  // 3-A6-05: the week goes on to the 20th; the chosen range does not.
+  it("names the range's own last day when a period goes past it", async () => {
+    server.use(
+      http.get(apiUrl(statementsPath), () =>
+        jsonResponse([
+          {
+            ...statement(
+              { id: emma.id, name: "Daniela Ortiz" },
+              "2026-12-14",
+              "2026-12-21",
+              classes(2),
+            ),
+            approvableOn: "2999-12-21",
+          },
+        ]),
+      ),
+    );
+    renderAdmin(
+      "/dinero/sueldos?month=2026-12&period=range&from=2026-12-01&to=2026-12-16",
+    );
+    expect(
+      await screen.findByText(
+        "El rango llega hasta el 16 de diciembre: se aprueba desde el 21 de diciembre.",
+      ),
+    ).toBeInTheDocument();
+  });
 });

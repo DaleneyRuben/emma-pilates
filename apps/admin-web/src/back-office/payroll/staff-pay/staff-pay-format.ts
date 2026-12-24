@@ -62,8 +62,13 @@ const countOf = (
 };
 
 function trainerSummary(row: StaffPayRowDto): string {
+  const taught = countOf(row, "class", "clase", "clases");
   const parts = [
-    ...countOf(row, "class", "clase", "clases"),
+    ...taught,
+    // 3-A6-01: nobody came, so it pays half; the staff app's words.
+    ...(taught.length === 0
+      ? countOf(row, "nobody_attended", "clase a mitad", "clases a mitad")
+      : countOf(row, "nobody_attended", "a mitad", "a mitad")),
     ...countOf(
       row,
       "minimum_not_met",
