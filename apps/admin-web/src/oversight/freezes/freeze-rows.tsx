@@ -27,7 +27,9 @@ export const pendingFreezeCard = (
 ): RowCard => ({
   avatar: avatar(freeze),
   title: <RowOpener label={freeze.clientName} onOpen={() => open(freeze)} />,
+  // Her Plan first, as in Clientas (345, owner 2026-12-22).
   lines: [
+    freeze.planName,
     days(freeze),
     ...(freeze.planEndsOnAfter == null
       ? []
