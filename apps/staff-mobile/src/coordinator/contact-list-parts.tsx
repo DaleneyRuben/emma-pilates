@@ -61,6 +61,8 @@ export function ContactActions({
   whatsApp: string;
 }) {
   const button = {
+    // E-C14: a list has one of these per person.
+    accessibilityLabel: `WhatsApp a ${name}`,
     icon: "whatsapp" as const,
     label: "WhatsApp",
     onPress: () => onReach(whatsApp),

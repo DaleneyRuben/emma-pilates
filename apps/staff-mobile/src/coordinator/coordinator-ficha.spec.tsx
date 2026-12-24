@@ -62,7 +62,7 @@ describe("the Coordinator's ficha", () => {
     expect(screen.queryByText("La clienta necesita un plan activo para reservar.")).toBeNull();
 
     const actions = within(screen.getByTestId("client-overview-actions"));
-    expect(actions.getByRole("button", { name: "WhatsApp" })).toBeOnTheScreen();
+    expect(actions.getByRole("button", { name: /^WhatsApp a / })).toBeOnTheScreen();
     // E-C10b, E-C14: the app's own mark and a handset.
     const hidden = { includeHiddenElements: true };
     expect(actions.getByTestId("button-icon-whatsapp", hidden)).toBeOnTheScreen();
