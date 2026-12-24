@@ -1,4 +1,4 @@
-import type { PropsWithChildren, ReactNode } from "react";
+import type { PropsWithChildren, ReactNode, RefObject } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { FooterPanel, footerEdges, footerScreen } from "../ui/footer-panel";
@@ -45,6 +45,7 @@ export function AuthenticationScreen({
   footer,
   form = false,
   revealEndWithKeyboard = false,
+  revealOpened,
   revealTopOn = null,
   staff = false,
   teamAccess = false,
@@ -69,6 +70,8 @@ export function AuthenticationScreen({
   form?: boolean;
   /** Scroll to the end above the keyboard, while the last field has it (C01b3). */
   revealEndWithKeyboard?: boolean;
+  /** A block that just opened and must show (12A). */
+  revealOpened?: RefObject<View | null>;
   /** A notice above the fields: the form scrolls to its top when it appears (E2). */
   revealTopOn?: string | null;
   /** The team boards (E-A05–A10) draw the outcome and its actions in the card. */
@@ -101,6 +104,7 @@ export function AuthenticationScreen({
         eyebrow={eyebrow}
         footer={footer}
         revealEndWithKeyboard={revealEndWithKeyboard}
+        revealOpened={revealOpened}
         revealTopOn={revealTopOn}
         title={title}
         topBar={topBar}
@@ -131,6 +135,7 @@ export function AuthenticationScreen({
         contentContainerStyle={[styles.content, teamAccess && styles.contentFull]}
         footer={footer === undefined ? undefined : <FooterPanel>{footer}</FooterPanel>}
         revealEndWithKeyboard={revealEndWithKeyboard}
+        revealOpened={revealOpened}
         revealTopOn={revealTopOn}
       >
         {topBar === undefined ? (

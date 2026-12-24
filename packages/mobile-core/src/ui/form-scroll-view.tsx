@@ -20,6 +20,7 @@ import {
 } from "react-native";
 
 import { useRevealAboveKeyboard } from "./keyboard-reveal";
+import { useRevealOpened } from "./reveal-opened";
 import { ScreenFrameContext, StatusVeil, useBandScroll, useFootScroll } from "./screen";
 import { useScrollFade } from "./scroll-fade";
 
@@ -62,6 +63,7 @@ export function FormScrollView({
   keyboardVerticalOffset,
   revealAboveKeyboard,
   revealEndWithKeyboard = false,
+  revealOpened,
   revealTopOn = null,
   scrollRef,
   style,
@@ -81,6 +83,8 @@ export function FormScrollView({
   /** What must show whole above the open keyboard: the sign-in's button (owner, 2026-12-22). */
   revealAboveKeyboard?: RefObject<View | null>;
   revealEndWithKeyboard?: boolean;
+  /** A block that just opened: the form scrolls down just enough to show it (12A). */
+  revealOpened?: RefObject<View | null>;
   /**
    * A notice the form shows above its fields (a server error, a wait): when it
    * appears or changes, the form scrolls back to its top to show it (E2).
@@ -102,9 +106,12 @@ export function FormScrollView({
     style: [{ flex: 1 }, style],
   });
   const keyboardUp = useRef(false);
+  const opened = useRevealOpened(scroller, revealOpened);
   // Rule 4 (audit row 16): once the band has scrolled, veil the status bar.
   const [scrolled, setScrolled] = useState(false);
   const onScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    opened.onScroll(event);
+    if (!band) return;
     const moved = event.nativeEvent.contentOffset.y > 0;
     if (moved !== scrolled) setScrolled(moved);
   };
@@ -134,8 +141,8 @@ export function FormScrollView({
             sizes.current.viewport = event.nativeEvent.layout.height;
             revealEnd();
           },
-      onScroll: keepsAbove ? above.onScroll : band ? onScroll : undefined,
-      scrollEventThrottle: band || keepsAbove ? 16 : undefined,
+      onScroll: keepsAbove ? above.onScroll : onScroll,
+      scrollEventThrottle: 16,
     },
     fades && !band,
   );
@@ -188,6 +195,7 @@ export function FormScrollView({
             : (_width, height) => {
                 sizes.current.content = height;
                 revealEnd();
+                opened.onContentSizeChange(sizes.current.viewport);
               }
         }
         {...handlers}
