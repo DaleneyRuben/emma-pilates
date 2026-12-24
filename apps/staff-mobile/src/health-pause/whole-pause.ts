@@ -12,17 +12,32 @@ export type WholePause = HealthPauseDto & {
 
 export const isSplit = ({ plans }: Pick<WholePause, "plans">) => plans.length > 1;
 
-/**
- * Who gave it and who changed it. The renewal that splits a pause writes on
- * both halves at the same instant, and that is neither.
- */
-function ownChanges(rows: readonly HealthPauseDto[]) {
-  const [, ...renewed] = [...rows].sort((one, other) => one.startsOn.localeCompare(other.startsOn));
-  const splits = new Set(renewed.map(({ changes }) => changes[0]?.changedAt));
-  return rows
-    .flatMap(({ changes }) => changes)
-    .filter(({ changedAt }) => !splits.has(changedAt))
+/** The older pause a renewal took this half from: the sale wrote on both at the same instant. */
+function splitFrom({ changes: [first] }: HealthPauseDto, pauses: readonly HealthPauseDto[]) {
+  if (first === undefined) return undefined;
+  return pauses.find(
+    ({ changes: [given, ...later] }) =>
+      given !== undefined &&
+      given.changedAt < first.changedAt &&
+      later.some(({ changedAt }) => changedAt === first.changedAt),
+  );
+}
+
+function firstOf(pause: HealthPauseDto, pauses: readonly HealthPauseDto[]): HealthPauseDto {
+  const from = splitFrom(pause, pauses);
+  return from === undefined ? pause : firstOf(from, pauses);
+}
+
+/** Who gave it and who changed it: the renewal that splits a pause did neither. */
+function ownChanges(rows: readonly HealthPauseDto[], pauses: readonly HealthPauseDto[]) {
+  const halves = pauses.filter((pause) => splitFrom(pause, pauses) !== undefined);
+  const renewals = new Set(halves.map(({ changes }) => changes[0]?.changedAt));
+  const given = rows.flatMap((row) => firstOf(row, pauses).changes.slice(0, 1));
+  const later = rows
+    .flatMap(({ changes }) => changes.slice(1))
+    .filter(({ changedAt }) => !renewals.has(changedAt))
     .sort((one, other) => one.changedAt.localeCompare(other.changedAt));
+  return [...given.slice(0, 1), ...later];
 }
 
 function wholeOf(pause: HealthPauseDto, pauses: readonly HealthPauseDto[]): WholePause {
@@ -37,7 +52,7 @@ function wholeOf(pause: HealthPauseDto, pauses: readonly HealthPauseDto[]): Whol
   return {
     ...row,
     canBookFrom: whole.canBookFrom,
-    changes: ownChanges(rows),
+    changes: ownChanges(rows, pauses),
     endsOn: whole.endsOn,
     ids: rows.map(({ id }) => id),
     planEndsOn,
