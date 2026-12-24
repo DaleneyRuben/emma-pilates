@@ -11,6 +11,7 @@ The studio closes some days: blockades, a holiday, repairs. Until now each class
 - The next Plan and a sale nobody confirmed follow the first Plan, as after a health pause.
 - Two Plans that share days, such as a Guest Pass beside a paid Plan, each gain their own closed days and neither moves the other.
 - A renewal that cuts short a Plan with no classes left keeps the day she chose, and gains the closed days when it is confirmed.
+- **A Plan with no classes left delays nothing** (owner, 2026-12-23): the next one, paid already, keeps its day. So does a paid Plan behind a Guest Pass whose class is used. A class the closure itself gives back counts as left, and then the next Plan follows as above. So does a guest class still to come.
 - A day two closures share counts once. So does one that a health pause or a Freeze covers.
 - The closed days do not count in the days a founder has to renew and keep her discount.
 - The expiry reminder is sent again for the new end date when the closure came after it, as with a health pause or a Freeze (2026-12-23).
@@ -28,6 +29,8 @@ The Plans are moved with the function health pauses and Freezes use (`movePlans`
 The transaction takes its turn with the sales (ADR-0117), so a Plan sold at that moment either is moved by the closure or counts it.
 
 A next Plan or a sale moves by open days too, in both directions, so taking a pause off brings it back to the day it would have had. It never lands inside a Plan that still has classes. A new Opening Date (ADR-0018) moves each Plan with its open days.
+
+The Plan with no classes left gains its days up to the eve of the next one. What does not fit is written as that next sale's own cut (`subscription.ended_early`), so voiding the sale gives those days back, and a class that returns to the old Plan passes to the next one ([ADR-0023](./0023-a-class-given-back-passes-to-the-renewal.md)).
 
 The Plans, the notices and their pushes are written in a few statements, not one for each Client: a sale made meanwhile waits for the closure, and a sale gives up after ten seconds.
 
