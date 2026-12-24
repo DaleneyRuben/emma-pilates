@@ -146,7 +146,9 @@ describe('guest pass opens at email verification', () => {
     const { expiresAt } = await prisma.authenticationToken.findFirstOrThrow({
       where: { account: { email }, usedAt: { not: null } },
     });
-    await expect(verify(email, expiresAt)).rejects.toThrow();
+    await expect(verify(email, expiresAt)).resolves.toEqual({
+      status: 'expired',
+    });
     await expect(
       prisma.guestPass.count({ where: { hostClientId: host.id } }),
     ).resolves.toBe(1);

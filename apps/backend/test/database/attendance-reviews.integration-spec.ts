@@ -9,6 +9,7 @@ import { createPrismaAdapter } from '../../src/database/prisma-adapter';
 import { applyDevelopmentFixtures } from '../../src/development-fixtures/apply-development-fixtures';
 import { buildDevelopmentFixtures } from '../../src/development-fixtures/development-fixtures';
 import { recordNotification } from '../../src/notifications/prisma-notification-store';
+import { settleResolvedNotices } from '../../src/notifications/resolved-notices';
 import type { AuthenticatedPrincipal } from '../../src/system-identity/authentication/resolve-authenticated-principal';
 import { boliviaDate } from '../../src/time/bolivia-time';
 import { listMoment } from '../../src/time/list-moment';
@@ -212,6 +213,20 @@ describe('attendance reviews on PostgreSQL', () => {
       }),
     ).toBe(1);
     expect(await reviewNotices(session.id)).toBe(firstNotices + 1);
+
+    // While it is withdrawn the notice asks for nothing and stops counting;
+    // open again, it counts again.
+    const unread = () =>
+      prisma.notification.count({
+        where: { destinationId: session.id, readAt: null },
+      });
+    await arrivals.change(bookings[0].id, 'record', assistant);
+    await prisma.$transaction((transaction) =>
+      settleResolvedNotices(transaction, ['attendance_review'], afterClass),
+    );
+    expect(await unread()).toBe(0);
+    await arrivals.change(bookings[0].id, 'undo', assistant);
+    expect(await unread()).toBe(firstNotices + 1);
   });
 
   it('opens nothing for a class under the rules before 2026-12-09', async () => {
