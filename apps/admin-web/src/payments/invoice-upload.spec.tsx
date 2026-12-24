@@ -128,6 +128,20 @@ describe("Dinero › Pagos invoice upload", () => {
     ).toHaveAttribute("href", expect.stringContaining(`${invoicePath}/file`));
   });
 
+  // The browser tests see which one shows; a touch screen cannot drag a file.
+  it("asks a mouse to drag the invoice and a touch screen to choose it", async () => {
+    server.use(http.get(apiUrl(invoicePath), () => jsonResponse(view())));
+    const { panel } = await open();
+
+    expect(
+      within(panel).getByText("Arrastra aquí la factura o elige un archivo"),
+    ).toHaveClass("pointer-coarse:hidden");
+    expect(within(panel).getByText("Elige un archivo")).toHaveClass(
+      "hidden",
+      "pointer-coarse:inline",
+    );
+  });
+
   it("refuses a file that is not a PDF, JPG or PNG before uploading", async () => {
     const seen: UploadSeen = { polls: 0 };
     server.use(

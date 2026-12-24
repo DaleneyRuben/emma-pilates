@@ -8,6 +8,7 @@ import {
   uploadFailureMessage,
   uploadImage,
 } from "../api/upload-image";
+import { DropHint } from "../components/form/drop-hint";
 import { Button } from "../components/ui/button";
 import { Upload } from "../components/ui/icons";
 import { InlineError } from "../components/ui/inline-error";
@@ -144,13 +145,8 @@ export function PromotionImageField({
           <Upload size={26} aria-hidden="true" />
           <span className="tipo-compacto-500">Sube una imagen</span>
           <span id={hintId} className="tipo-secundario">
-            <span className="pointer-coarse:hidden">
-              Arrastra el archivo o haz clic
-            </span>
-            <span className="hidden pointer-coarse:inline">
-              Elige un archivo
-            </span>{" "}
-            · JPG, PNG o WebP horizontal, mínimo 1200 × 675 px
+            <DropHint mouse="Arrastra el archivo o haz clic" /> · JPG, PNG o
+            WebP horizontal, mínimo 1200 × 675 px
           </span>
         </button>
       ) : (

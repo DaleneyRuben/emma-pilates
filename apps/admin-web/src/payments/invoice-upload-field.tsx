@@ -6,6 +6,7 @@ import {
   UploadFailure,
   uploadFailureMessage,
 } from "../api/upload-image";
+import { DropHint } from "../components/form/drop-hint";
 import { Button } from "../components/ui/button";
 import { InlineError } from "../components/ui/inline-error";
 import { cn } from "../lib/cn";
@@ -122,7 +123,7 @@ export function InvoiceUploadField({
         >
           <Upload size={26} aria-hidden="true" />
           <span className="tipo-compacto-500">
-            Arrastra aquí la factura o elige un archivo
+            <DropHint mouse="Arrastra aquí la factura o elige un archivo" />
           </span>
           <span className="tipo-secundario">PDF, JPG o PNG, hasta 10 MB</span>
           <Button
