@@ -130,6 +130,10 @@ const newClientsText = (amounts: number[]): string => {
     .join(' · ');
 };
 
+const isBonusUndecided = (statement: EarningStatement, today: Date) =>
+  statement.state === 'DRAFT' &&
+  statement.approvableOn.getTime() > today.getTime();
+
 const coordinatorConcepts = (
   statements: EarningStatement[],
   month: Date,
@@ -145,8 +149,7 @@ const coordinatorConcepts = (
   if (base === undefined && newClients.length === 0) return null;
   const owner = (base ?? newClients[0]).statement;
   const bonus = lines.find(({ line }) => line.kind === 'BONUS');
-  const undecided =
-    owner.state === 'DRAFT' && owner.approvableOn.getTime() > today.getTime();
+  const undecided = isBonusUndecided(owner, today);
   return [
     {
       kind: 'base',
@@ -275,7 +278,11 @@ export type MonthEarnings = ReturnType<typeof monthEarnings>;
 // «Meses anteriores»: each month before `month` she earned in, newest
 // first, its total and what of it is paid. The Coordinator's say her base
 // and her bonuses apart.
-export const earlierMonths = (statements: EarningStatement[], month: Date) => {
+export const earlierMonths = (
+  statements: EarningStatement[],
+  month: Date,
+  today: Date,
+) => {
   const months = new Map<number, Date>();
   for (const statement of statements) {
     for (const line of statement.lines) {
@@ -325,6 +332,11 @@ export const earlierMonths = (statements: EarningStatement[], month: Date) => {
         lastPaidOn: lastPaidOn ?? null,
         baseCentavos: coordinator ? sumOf(['BASE']) : null,
         bonusesCentavos: coordinator ? sumOf(['NEW_CLIENT', 'BONUS']) : null,
+        // «Por calcular» until then, never «sin bonos».
+        bonusDecidedOn:
+          base !== undefined && isBonusUndecided(base, today)
+            ? base.approvableOn
+            : null,
         // E-M10c: her earlier month opens her statement (E-M06e).
         statementId: base?.id ?? null,
         // E-M10n: a Nutritionist's month from before AFT-027.

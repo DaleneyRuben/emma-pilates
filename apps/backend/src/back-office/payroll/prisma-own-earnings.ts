@@ -59,9 +59,11 @@ export const createPrismaOwnEarnings = (
     },
     listMonths: async (principal: AuthenticatedPrincipal) => {
       const staffMemberId = requirePayee(principal);
+      const today = boliviaDate(dependencies.now());
       return earlierMonths(
         await statementsOf(staffMemberId),
-        monthOf(boliviaDate(dependencies.now())),
+        monthOf(today),
+        today,
       );
     },
   };

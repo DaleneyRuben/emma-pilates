@@ -124,6 +124,14 @@ export class OwnEarlierMonthDto {
   })
   bonusesCentavos!: number | null;
   @ApiProperty({
+    format: 'date',
+    nullable: true,
+    type: String,
+    description:
+      'Coordinator only: the day her renewal bonus is decided, while it is not',
+  })
+  bonusDecidedOn!: string | null;
+  @ApiProperty({
     format: 'uuid',
     nullable: true,
     type: String,
@@ -166,4 +174,5 @@ export const toOwnEarlierMonthDtos = (
     ...month,
     month: monthText(month.month),
     lastPaidOn: optionalDay(month.lastPaidOn),
+    bonusDecidedOn: optionalDay(month.bonusDecidedOn),
   }));
