@@ -3412,7 +3412,7 @@ time zone your computer uses; money is written `Bs 1.050,00`.
    marks each one. A name another active Supply of the Branch already has is
    refused on its field. Saving says "Insumo «…» creado con N unid.".
 3. **Editar insumo.** Click a Supply: the stock is read-only ("Cambia solo con
-   «Registrar retiro» y «Registrar reposición»."); the name and threshold can
+   «Retiro» y «Reposición»."); the name and threshold can
    change. **Archivar insumo** asks first ("¿Archivar este insumo?", with
    **Volver** and **Archivar**) and the
    Supply leaves Insumos and Registrar retiro; its Withdrawals and Restocks
@@ -3556,8 +3556,8 @@ dates whatever your computer's time zone.
    Category, then **Total de gastos**.
 5. **One Branch.** Choose Centro in **Sucursal**: income counts only the cash
    collected at Centro, expenses only Centro's Expenses, the Sueldos row is
-   gone, and a line says "La nómina y los ingresos por transferencia se ven
-   solo en «Todas las sucursales»." Archived Branches are listed as
+   gone, and a line says "Sueldos y QR: solo en «Todas las sucursales»."
+   Archived Branches are listed as
    "(archivada)" so their history stays readable. The Branch and the range
    stay in the address (`?branch=…&from=2026-09-01&to=2026-09-24`); an
    address naming a Branch the studio does not have falls back to **Todas
@@ -9134,7 +9134,7 @@ storage), and log in as Paola (Test 24).
 2. **Too large.** Choose a PNG wider than 4096 px (or heavier than 5 MB):
    «La imagen es muy grande. Elige una de hasta 5 MB y 4096 píxeles por
    lado.» and the QR stays as it was. A file that is not an image reads «Ese
-   archivo no es una imagen que podamos usar. Elige un JPG, PNG o WEBP.»
+   archivo no es una imagen que podamos usar. Elige un JPG, PNG o WebP.»
 3. **Upload.** Choose a real QR (JPEG, PNG or WebP). The notice «Subimos el
    QR nuevo. La app ya lo muestra.» appears, the square shows the new QR,
    and the line reads «Actualizado el dd/mm/aaaa» with today's date.
@@ -10672,9 +10672,8 @@ migration: each new line stores its own detail, and the statement gains
    subir el comprobante.» The card reads «Aprobado». If the API still
    refuses with 409 the dialog explains it instead of «No pudimos aprobar
    el pago.».
-6. **Volver a calcular.** It shows it is busy, then «Recalculamos noviembre
-   de 2026 a las hh:mm. Ningún sueldo cambió.» or «Cambió 1 sueldo: Paula
-   Vargas pasó de Bs 3.780,00 a Bs 3.830,00.».
+6. **Volver a calcular.** It shows it is busy, then «Del … al …:
+   ningún sueldo cambió.» or «Del … al …: cambió 1 sueldo: …».
 7. Check at 1440 px and 420 px (at 420 the rate sits under the concept and
    the header wraps; nothing scrolls sideways), then drop the copy.
 
@@ -11400,8 +11399,8 @@ G. **Forms (Form B).** On recovery the email example reads «Ej.:
    has a 2 pt Rosa profundo border and «Escribe tu nombre.» in bold. On
    Registro, **Crear cuenta** with nothing filled lists all six fields
    (under «Revisa 6 datos antes de seguir» since C6, Test 186 H). On the
-   web, save **Nueva sesión** empty: «Faltan 5 datos para guardar» and the
-   labels.
+   web, save **Nueva sesión** empty: «Faltan 5 datos para guardar», without
+   the labels (Test 281 H).
 H. **Phone-width web lists (Lista C).** At 420 px, Clientas and Personal show
    a Palo de rosa circle with Crema initials, the name, a short line and a
    chevron, under a row of filter chips.
@@ -11496,7 +11495,7 @@ as ana@, and check every step at 1440 px and at 420 px (open the menu with
    the Desde/Hasta fields). Three figures **Entró / Salió / Quedó**, all by the
    date the money moved (the break-even is in Finanzas and Inicio); Entró adds «+N % que
    <mes>» on the month so far. **Mes contra mes** compares the month with the
-   previous one (at 420 px each concept is a card titled by its name). The
+   previous one, only for one month (Test 281 F) (at 420 px each concept is a card titled by its name). The
    chart, Gastos por categoría, Totales por mes, voided sales and Ingreso
    devengado (now last) are all still there.
 6. **W6 Informes › El mes.** Four figures (Ocupación, Clientas por clase,
@@ -15451,7 +15450,7 @@ G. **Horario.** The week is one card: today's number is in a solid circle, the o
    - On a phone the week is a strip of days with their class counts and one list per day; **Hoy** shows only while another week is open.
    - **Nutrición** lists the week's evaluations as rows: who, «Primera evaluación · Gabriela Rojas» and when. **Nutricionista** is a pill, as every list filter now is.
 H. **Pagos.** One row of chips, one choice at a time: **Por revisar**, **Todos**, **Confirmados**, **Rechazados**, **Anulados**, **Factura por subir**, the first and last with their count. What waits is a list of rows; the rest is a table on a laptop, whose **⋯** has **Subir factura** or **Ver factura** and **Anular venta** in red.
-   - From 1280 px a payment opens beside the list; under that, over it. **Revisar pago** leads with a rose card with the amount to verify, then the receipt, then the invoice data. **Rechazar** puts the reason in the invoice's place; **Confirmar rechazo** without a reason says «Falta 1 dato para guardar».
+   - From 1280 px a payment opens beside the list; under that, over it. **Revisar pago** leads with a rose card with the amount to verify, then the receipt, then the invoice data. **Rechazar** puts the reason in the invoice's place; **Confirmar rechazo** without a reason says «Falta 1 dato para guardar». There is no **Cancelar**: the × goes back to the payment.
    - **Ver en grande** shows the receipt over a dark veil on a laptop and on a light full screen on a phone.
    - **Factura** shows the sale, the invoice data and the file with **Descargar**, **Reemplazar** and **Quitar factura**. While replacing, **×** beside «Factura» goes back to the current file.
    - On a phone, touching a confirmed sale opens a sheet with its invoice and **Anular venta**.
@@ -15914,3 +15913,28 @@ G. **The app on 1.6.0.** The notice shows its text, with a calendar in the clien
 H. **Only the Administrator.** The Coordinator does not see the button, and the server refuses that role with «No tienes permiso para esto.», also to see what closing would do.
 
 Specs: `close-days-plans.integration-spec.ts`, `close-days-pauses.integration-spec.ts`, `close-days-agenda.integration-spec.ts`, `close-days-nutritionists.integration-spec.ts`, `close-days-review.integration-spec.ts`, `closed-days.spec.ts`, `closure-notices.spec.ts`, `notification-actions.spec.ts`, `notification-topic.spec.ts`.
+
+## Test 281: the corrections of the 1.7.0 audit, admin web (2026-12-24)
+
+Deploy the server first. Sign in as the fixture Administrator, at 1440 and 390 px unless a step says otherwise. To fail the server, stop the API.
+
+A. **The server fails.** Inicio never says «Todo al día» while something could not load: it says so, with **Reintentar**. A page that fails keeps its name and tabs over «Algo salió mal». Without a connection, a page not opened yet says «No pudimos mostrar esta página…» inside the web, and **Reintentar** works when the connection is back. A receipt or a salary sent without a connection fails at once and is not sent later.
+   - Sign out in another tab, then save an Expense, a photo, a password or a salary: it goes to sign-in with «Tu sesión terminó. Vuelve a iniciar sesión.»
+B. **What was typed stays.** Type in **Nuevo miembro**, narrow the window from 1440 to 1200 px and widen it: the text is there. The same while booking in a class of Horario. In Sueldos, with **Pagar** open, change the month: the amount and the receipt stay; if the total changes, the amount follows it unless another one was typed.
+C. **Sueldos.** With an Attendance «En revisión», neither Personal nor **Otro período** offers to pay or approve: «Resuelve las asistencias en revisión antes de pagar este sueldo.» A class nobody came to reads «9 clases y 1 a mitad», and in **Otro período** «Nadie asistió». «Ya pagado» says «1 persona», without periods. With the dates reversed, «Hasta» is marked.
+   - Personal › Sueldo › cambiar: with another amount before, «Noviembre: Bs 2.800.»
+D. **Pagos.** **Rechazar** has no **Cancelar**: ×, Escape and «Volver» go back to the payment, and a second × closes it. A rejected payment has no «Factura» and no «⋯»; a confirmed one without invoice data says «La clienta no la pidió al pagar.» **Por revisar** has no search field. After **⋯ › Anular venta**, Escape returns the focus to «⋯».
+E. **Clientas.** On the phone, an ended plan reads «4 clases · no le quedan clases» and «Venció vie 20 nov»; an evaluation bought without a plan, «Sin plan · evaluación nutricional». Pausas › Por decidir names the plan under the Client. Closing an account with 5 classes and 1 gift: «pierde las 6 clases que le quedan». Ending a health pause split between two plans previews both, each with its name and date.
+   - Para contactar: Inicio counts the three lists. An empty Seguimiento shows only «Nadie para contactar por ahora.» **Contactada** in Compras sin terminar takes her off that list and keeps her out of Seguimiento for seven days; then she is there if she still belongs.
+F. **Informes.** **Mes contra mes**, and «+12 % que octubre» under Entró, show for **Este mes** and for one whole month; not for three or six months, 1–15 or 10–31. With a Branch chosen in Dinero, the top bar names it; in Finanzas it says «Todo el estudio». A month in which no plan ended shows «—» and «Ningún plan terminó» in Renovación. Simulador with 4 Clients: Bajo uses 3,2 and Alto 4,8. El mes: changing the month clears the answer; a failed **Descartar** says «No pudimos descartar la recomendación.»
+G. **Ajustes.** A Plan or Branch with another active one's name: «Ese nombre ya existe.» under «Nombre»; for a Plan, also on **Mostrar en la app**. «Pase de invitada» has no buttons, its fields are read only and it says «Este plan no se edita.» Reglas refuses a tax of 100 %: «El impuesto tiene que ser menor que 100.», and saving twice confirms both times. The studio QR reads «Subiendo el QR…» while it uploads.
+H. **Forms.** «Faltan N datos para guardar» counts only empty fields, the phone included, and lists no names. A badly written email is marked in its field and is not counted. More than 160 letters in «Equipo necesario»: «Escribe hasta 160 caracteres.»
+I. **Horario.** The detail sits beside the list from 1440 px. A 25-minute class shows its two lines. In Editar and Nueva clase the clash is marked in «Hora» and an inactive class type in «Tipo de clase». A failed removal of a booking closes the question and says so in the panel.
+J. **Promociones.** Choose a heavy image and tap **Guardar borrador** at once: it waits and saves with the new image. If the image is refused nothing is saved. In a published one, changing the image offers **Guardar borrador** and **Publicar**.
+K. **Equipos and Insumos.** One damaged piece: «Sale del total de Balones…» and «Vuelve a contar como que se puede usar.»; two or more, the plural. Agregar equipo with a repeated number and Retiro with more than the stock keep their button on and save nothing. Movimientos picks the month in a filter, up to 36 months back.
+L. **Tablets and sizes.** On a touch tablet held upright, also at 1024 and 1032 px, the web is the phone's; turned, the computer's. A computer window goes by its width. Clientas and Pagos are tables from 1360 px. A table row with one line is 52 px high. No list says «página 1 de 1». With the browser's letter in «Grande», the texts grow and the design still changes at 1024 px.
+   - On a touch screen the search has no «Ctrl K» and a promotion's image says «Elige un archivo».
+M. **Coordinator.** A page without permission shows the notice with a lock. In Informes › El mes the network shows no 403.
+N. **One word for each thing.** «Sueldos», never «nómina»; «sucursales», never «sedes»; «gastos eliminados»; «8 reservas vuelven a su plan»; «Administración», without gender, in the health pause and an expired invitation.
+
+Specs: the ones beside each page in `apps/admin-web/src`, `apps/admin-web/e2e`, and `packages/studio-economics/src/project-months.spec.ts`.
