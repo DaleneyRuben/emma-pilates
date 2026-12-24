@@ -11,6 +11,7 @@ const counts = (overrides: Partial<MonthKpiCounts> = {}): MonthKpiCounts => ({
   activeClients: 8,
   newClients: 1,
   renewedClients: 4,
+  renewalBase: 8,
   renewalPercent: 50,
   minimumCancellations: 0,
   ...overrides,
@@ -55,6 +56,20 @@ describe('narrate month', () => {
     expect(result.paragraphs.join(' ')).toContain('50 %');
     expect(result.paragraphs.length).toBeGreaterThanOrEqual(2);
     expect(result.paragraphs.length).toBeLessThanOrEqual(4);
+  });
+
+  // Audit finding 3-A10-05: a month where no plan ended has no renewal to tell.
+  it('leaves the renewal out when no plan ended', () => {
+    const month = '2026-10';
+    const told = (kpis: MonthKpiCounts) =>
+      narrateMonth({ month, kpis, recommendations: [] }).paragraphs.join(' ');
+
+    expect(told(counts({ renewalBase: 0, renewalPercent: 0 }))).not.toContain(
+      'renovación',
+    );
+    expect(told(counts({ renewalBase: 4, renewalPercent: 0 }))).toContain(
+      'La renovación del mes fue del 0 %.',
+    );
   });
 
   it('splits each schedule detail into the action and the fact behind it', () => {
