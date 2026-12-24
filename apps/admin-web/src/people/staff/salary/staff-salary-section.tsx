@@ -225,10 +225,10 @@ function SalaryBody({
             {data.history.map((salary) => (
               <li
                 key={salary.effectiveFrom}
-                className="flex items-center gap-2.5 py-2"
+                className="flex items-center gap-2.5 py-1.5"
               >
                 <IconDisc>
-                  <Banknote size={18} aria-hidden="true" />
+                  <Banknote size={20} aria-hidden="true" />
                 </IconDisc>
                 <span className="flex flex-col">
                   <span className="tipo-titulo-fila">

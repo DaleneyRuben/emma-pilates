@@ -85,7 +85,7 @@ export function StaffPayView({
           <DetailColumn
             key={column.statement.id}
             title={title(column)}
-            head={{ compact: true, line: panelLine(column, staff.data) }}
+            head={{ line: panelLine(column, staff.data) }}
             onClose={close}
           >
             {slot}

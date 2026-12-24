@@ -65,14 +65,11 @@ export function PromotionCard({
       style={
         card.offsetY === 0
           ? undefined
-          : { transform: `translateY(${card.offsetY}px) rotate(-1.2deg)` }
+          : { transform: `translateY(${card.offsetY}px)` }
       }
       className={cn(
         "relative grid cursor-pointer grid-cols-[96px_minmax(0,1fr)_44px] items-center gap-x-2.5 gap-y-2 rounded-tarjeta border border-borde bg-superficie p-3 text-texto hover:bg-superficie-hundida md:flex md:gap-3 md:py-2.5",
-        card.dragging && "z-10 shadow-barra",
-        // Follow-up 285: no opacity on text (rule 5); while another card is
-        // carried, the rest step back to the soft ground with full ink.
-        card.dimmed && "bg-suave hover:bg-suave",
+        card.dragging && "z-10 md:-rotate-[1.2deg]",
       )}
     >
       {promotion.image === null || promotion.image === undefined ? (
@@ -121,7 +118,8 @@ export function PromotionCard({
         onClick={(event) => event.stopPropagation()}
         className={cn(
           "flex size-11 shrink-0 cursor-grab touch-none items-center justify-center rounded-[12px] focus-visible:shadow-foco active:cursor-grabbing md:order-1",
-          handle.grabbed && "bg-suave",
+          handle.grabbed &&
+            "bg-destacado shadow-[inset_0_0_0_1px_var(--color-primario)]",
         )}
       >
         <Grip size={18} aria-hidden="true" />

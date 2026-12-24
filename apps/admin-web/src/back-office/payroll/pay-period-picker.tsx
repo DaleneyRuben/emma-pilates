@@ -152,7 +152,7 @@ export function PayPeriodPicker({
     );
   }
   return (
-    <div className="flex flex-col items-start gap-3 md:flex-row md:flex-wrap md:justify-between">
+    <div className="flex flex-col items-start gap-3 md:flex-row md:flex-wrap md:items-end md:justify-between">
       <Button
         variant="neutral"
         size="sm"

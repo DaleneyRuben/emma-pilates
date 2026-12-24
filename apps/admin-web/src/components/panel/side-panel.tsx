@@ -101,7 +101,7 @@ export function SidePanelFooter({ children }: { children: ReactNode }) {
   return (
     <div
       className={cn(
-        "flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center md:[&>:not(button,a)]:basis-full md:[&>a]:w-auto md:[&>button]:w-auto",
+        "flex flex-col gap-2 md:flex-row md:flex-wrap md:gap-2.5 md:items-center md:[&>:not(button,a)]:basis-full md:[&>a]:w-auto md:[&>button]:w-auto",
         // A form in the column has no gap of its own.
         inColumn ? "[form>&]:mt-3.5" : "md:px-6 md:pb-6",
       )}
