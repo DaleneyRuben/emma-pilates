@@ -35,6 +35,26 @@ describe("createDefaultMobileRuntime", () => {
     expect(new Headers(init.headers).get("Authorization")).toBe("Bearer protected-credential");
   });
 
+  // Audit 1.7.0, common cause A: the wiring every screen's reads go through.
+  it("fails a read the server answered with an error, and hands over a refused write", async () => {
+    jest
+      .spyOn(globalThis, "fetch")
+      .mockImplementation(async () => new Response("{}", { status: 500 }));
+    const runtime = createDefaultMobileRuntime({
+      acceptedIdentityKind: "client",
+      credentialStore: {
+        clear: jest.fn(),
+        load: jest.fn().mockResolvedValue("stored-credential"),
+        save: jest.fn(),
+      },
+    });
+
+    await expect(runtime.apiFetcher?.("/api/v1/bookings")).rejects.toMatchObject({ status: 500 });
+    await expect(
+      runtime.apiFetcher?.("/api/v1/bookings", { method: "POST" }),
+    ).resolves.toMatchObject({ status: 500 });
+  });
+
   it("deactivates this installation's push device, with the session's credential, before signing out", async () => {
     const fetchMock = jest.fn<Promise<Response>, [string, RequestInit?]>(
       async () => new Response(null, { status: 204 }),

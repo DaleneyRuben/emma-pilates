@@ -13,7 +13,8 @@ const persistableQueryPaths = new Set([
   "/api/v1/clients/current",
 ]);
 
-export const persistedCacheVersion = "1";
+// "2" (audit 1.7.0, cause A): an older cache can hold a server failure kept as an answer.
+export const persistedCacheVersion = "2";
 
 export const persistedCacheMaxAgeMilliseconds = 24 * 60 * 60 * 1_000;
 
