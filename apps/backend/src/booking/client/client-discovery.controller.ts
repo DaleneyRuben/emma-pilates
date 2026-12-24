@@ -213,9 +213,6 @@ export class ClientProfileController {
       ...(view.inactiveInvite === undefined
         ? {}
         : { inactiveInvite: view.inactiveInvite }),
-      ...(view.inviteWithoutClass === undefined
-        ? {}
-        : { inviteWithoutClass: view.inviteWithoutClass }),
       // Follow-up 331: the hold, or the void that ended her Plan.
       ...(view.pause === undefined ? {} : { pause: view.pause }),
       ...(view.classesRanOut === undefined

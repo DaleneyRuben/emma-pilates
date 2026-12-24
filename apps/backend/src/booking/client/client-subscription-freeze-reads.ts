@@ -8,10 +8,7 @@ import { loadQueuedRenewalStart } from '../payments/freeze-window';
 import { loadDecisionEnds } from '../payments/prisma-freeze-reads';
 import { readClosedDays } from '../studio-closures/read-closed-days';
 import { clientSubscriptionPauseReads } from './client-subscription-pause-reads';
-import {
-  readInactiveInvite,
-  readInviteWithoutClass,
-} from './prisma-inactive-invite';
+import { readInactiveInvite } from './prisma-inactive-invite';
 import type { ClientFreezeSummary } from './client-subscription';
 
 const civil = (date: Date) => date.toISOString().slice(0, 10);
@@ -65,8 +62,6 @@ export const clientSubscriptionFreezeReads = (
   // friend whose code gave no pass (walkthrough n.º 22, C02j).
   readInactiveInvite: (clientId: string) =>
     readInactiveInvite(prisma, clientId, new Date()),
-  readInviteWithoutClass: (clientId: string) =>
-    readInviteWithoutClass(prisma, clientId),
   readQueuedPlanStart: (clientId: string, after: Date) =>
     loadQueuedRenewalStart(prisma, { clientId, after }).then((queued) =>
       queued === null ? null : { ...queued, startsOn: civil(queued.startsOn) },

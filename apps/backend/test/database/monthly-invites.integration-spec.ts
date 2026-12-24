@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { lookUpInviteCode } from '../../src/booking/acquisition/invite-code-lookup';
-import { clientSubscriptionFreezeReads } from '../../src/booking/client/client-subscription-freeze-reads';
 import { readInactiveInvite } from '../../src/booking/client/prisma-inactive-invite';
+import { readWaitingInvitations } from '../../src/booking/payments/waiting-invitations';
 import { openGuestPassForVerifiedClient } from '../../src/booking/payments/open-verified-guest-pass';
 import { createWaitingGuestPassJob } from '../../src/booking/payments/open-waiting-guest-passes';
 import { createPrismaStudioSettings } from '../../src/booking/studio-settings/prisma-studio-settings';
@@ -107,11 +107,6 @@ describe('the friends a host may invite in a month', () => {
     })) > 0;
   const told = (one: Awaited<ReturnType<typeof host>>, when = now) =>
     world.commands(when).readReferrals(one);
-  // As her Inicio reads it (booking.module.ts).
-  const reasonOf = (clientId: string) =>
-    clientSubscriptionFreezeReads(world.prisma).readInviteWithoutClass(
-      clientId,
-    );
   const promised = async (hostId: string, when = now) => {
     const { referralCode } = await world.prisma.client.update({
       where: { id: hostId },
@@ -145,16 +140,12 @@ describe('the friends a host may invite in a month', () => {
     await expect(promised(renata.clientId, at('2026-09-24'))).resolves.toBe(
       false,
     );
-    await expect(reasonOf(sofia.clientId)).resolves.toEqual({
-      hostFirstName: 'Renata',
-      reason: 'monthly_limit',
-      registeredOn: '2026-09-23',
-    });
+    await expect(hasPass(ana.clientId)).resolves.toBe(true);
+    await expect(hasPass(sofia.clientId)).resolves.toBe(false);
     // What the apps on 1.6.0 read keeps its meaning: the host has a Plan.
     await expect(
       readInactiveInvite(world.prisma, sofia.clientId, at('2026-09-24')),
     ).resolves.toBeNull();
-    await expect(reasonOf(ana.clientId)).resolves.toBeNull();
 
     // The next month starts again, by the day in La Paz.
     const lastEvening = new Date('2026-10-01T03:30:00.000Z');
@@ -169,7 +160,7 @@ describe('the friends a host may invite in a month', () => {
   it('counts a friend whose class still waits for the host’s Plan', async () => {
     const renata = await host('2026-10-05');
     const ana = await friend(renata.clientId, at('2026-09-22'));
-    const sofia = await friend(renata.clientId, at('2026-09-23'));
+    await friend(renata.clientId, at('2026-09-23'));
 
     await expect(told(renata, at('2026-09-24'))).resolves.toMatchObject({
       monthlyFreeClassesGiven: 1,
@@ -179,40 +170,17 @@ describe('the friends a host may invite in a month', () => {
     await expect(promised(renata.clientId, at('2026-09-24'))).resolves.toBe(
       false,
     );
-    await expect(reasonOf(ana.clientId)).resolves.toBeNull();
-    await expect(reasonOf(sofia.clientId)).resolves.toMatchObject({
-      reason: 'monthly_limit',
-    });
+    await expect(
+      readWaitingInvitations(world.prisma, renata.clientId, at('2026-09-24')),
+    ).resolves.toMatchObject([{ friendClientId: ana.clientId }]);
   });
 
-  it('says nothing about the month to a friend of a host with no Plan', async () => {
+  it('tells a friend of a host with no Plan that the code was not active', async () => {
     const renata = await world.newClient('Sin plan');
     const ana = await friend(renata.clientId, at('2026-09-22'));
-    await expect(reasonOf(ana.clientId)).resolves.toBeNull();
     await expect(
       readInactiveInvite(world.prisma, ana.clientId, at('2026-09-22')),
     ).resolves.toEqual({ hostFirstName: 'Sin' });
-  });
-
-  it('gives no such reason when the code was added after the month was used', async () => {
-    const renata = await host();
-    const zoe = await world.newClient('Zoe Sin Código');
-    await world.prisma.account.update({
-      where: { id: zoe.accountId },
-      data: { activatedAt: at('2026-09-22') },
-    });
-    await friend(renata.clientId, at('2026-09-24'));
-    // The desk corrects how she met the studio; the month was free that day.
-    await world.prisma.clientAcquisition.create({
-      data: {
-        clientId: zoe.clientId,
-        declaredChannel: 'FRIEND',
-        channel: 'FRIEND',
-        referralCode: 'RENATA',
-        referrerClientId: renata.clientId,
-      },
-    });
-    await expect(reasonOf(zoe.clientId)).resolves.toBeNull();
   });
 
   it('opens as many passes as the number says when friends verify at once', async () => {
@@ -228,10 +196,6 @@ describe('the friends a host may invite in a month', () => {
     );
 
     await expect(passes(renata.clientId)).resolves.toBe(2);
-    const reasons = await Promise.all(
-      friends.map((one) => reasonOf(one.clientId)),
-    );
-    expect(reasons.filter((reason) => reason !== null)).toHaveLength(1);
   });
 
   it('takes nothing back when the number goes down', async () => {
@@ -281,9 +245,6 @@ describe('the friends a host may invite in a month', () => {
     await expect(hasPass(waits.clientId)).resolves.toBe(true);
     for (const { clientId } of [refused, passed]) {
       await expect(hasPass(clientId)).resolves.toBe(false);
-      await expect(reasonOf(clientId)).resolves.toMatchObject({
-        reason: 'monthly_limit',
-      });
     }
   });
 });
