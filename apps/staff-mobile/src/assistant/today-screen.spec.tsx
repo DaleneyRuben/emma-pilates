@@ -219,6 +219,30 @@ describe("Hoy on the Assistant's tablet", () => {
     await waitFor(() => expect(screen.getByLabelText("Lucía Fernández")).toBeOnTheScreen());
     expect(screen.getByLabelText("Buscar clienta")).toBeOnTheScreen();
   });
+
+  // Audit 5-05: the form went back to Hoy with no sign that it worked.
+  it("opens in Clientas the file of the Client created from Hoy", async () => {
+    const screen = await openToday(
+      todayRoutes({
+        "POST /api/v1/assistant/client-invitations": () =>
+          jsonResponse(
+            { status: "invited", clientId: "client-lucia", email: "ana@example.com" },
+            201,
+          ),
+      }),
+    );
+
+    await fireEvent.press(screen.getByText("Crear clienta nueva"));
+    await waitFor(() => expect(screen.getByLabelText("Nueva clienta")).toBeOnTheScreen());
+    await fireEvent.changeText(screen.getByLabelText("Nombre"), "Lucía Fernández");
+    await fireEvent.changeText(screen.getByLabelText("Correo electrónico"), "ana@example.com");
+    await fireEvent.changeText(screen.getByLabelText("Celular"), "70000001");
+    await fireEvent.press(screen.getByRole("radio", { name: "Instagram" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Crear cuenta" }));
+
+    await waitFor(() => expect(screen.getByLabelText("Lucía Fernández")).toBeOnTheScreen());
+    expect(screen.getByLabelText("Buscar clienta")).toBeOnTheScreen();
+  });
 });
 
 // E-S01c: while today's classes load, the next class's main card holds its
