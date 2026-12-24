@@ -69,7 +69,6 @@ describe("own referral code (BKM-017)", () => {
     const screen = await render(
       <ShareableReferralCodeCard
         code="LUCIA"
-        emphasis
         fetcher={jest.fn().mockResolvedValue(new Response("{}", { status: 404 }))}
         onChanged={jest.fn()}
         onCopied={jest.fn()}

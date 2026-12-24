@@ -1,7 +1,7 @@
 import type { PlanDto } from "@pilates/api-contracts";
 import { clearMobileQueryCache, MobileQueryProvider, WideScreens } from "@pilates/mobile-core";
-import { cleanup, fireEvent, render, within } from "@testing-library/react-native";
-import { Dimensions } from "react-native";
+import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
+import { Dimensions, StyleSheet } from "react-native";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 
 import { ClientFetcherContext } from "../client-fetcher";
@@ -22,6 +22,8 @@ const hidden = { includeHiddenElements: true };
 const phone = { height: 844, width: 390 };
 const sideways = { height: 834, width: 1194 };
 
+type TestInstance = ReturnType<Awaited<ReturnType<typeof render>>["getByTestId"]>;
+
 const plan = (classes: number, more: Partial<PlanDto> = {}) =>
   ({
     id: `plan-${classes}`,
@@ -36,6 +38,17 @@ const plan = (classes: number, more: Partial<PlanDto> = {}) =>
   }) as PlanDto;
 const single = plan(1, { name: "Clase suelta", priceCentavos: 8_000 });
 const three = [plan(4), plan(8, { badge: "Ideal para empezar" }), plan(12)];
+
+/** What its own and its parents' fades leave of it. */
+function opacityOf(element: TestInstance): number {
+  let left = 1;
+  for (let node: TestInstance | null = element; node !== null; node = node.parent) {
+    if (typeof node.type !== "string") continue;
+    left *=
+      (StyleSheet.flatten(node.props.style) as { opacity?: number } | undefined)?.opacity ?? 1;
+  }
+  return left;
+}
 
 async function open(
   plans: () => unknown,
@@ -102,6 +115,38 @@ describe("«Elige tu plan» in layers", () => {
 
     await fireEvent.press(layers[3]!);
     expect(mockNavigate).toHaveBeenCalledWith("PlanDetail", { planId: "plan-1" });
+  });
+
+  // Sideways the control stands beside the panel: a strip as wide as the screen took its taps.
+  it("keeps the back control as wide as its words", async () => {
+    const screen = await open(() => jsonResponse([single, ...three]), sideways);
+    await screen.findByTestId("plan-card-plan-4");
+
+    const header = screen.getByTestId("plans-header");
+    expect(header).toHaveStyle({ left: 0, position: "absolute" });
+    expect(header).not.toHaveStyle({ right: 0 });
+    expect(header).not.toHaveStyle({ width: "100%" });
+  });
+
+  it.each([
+    [phone, 390],
+    [{ height: 800, width: 360 }, 360],
+    [{ height: 568, width: 320 }, 320],
+  ])("fades every word of a pressed Plan at %j", async (window) => {
+    const screen = await open(() => jsonResponse([single, ...three]), window);
+    const layer = await screen.findByTestId("plan-card-plan-8");
+    await fireEvent(layer, "responderGrant", {
+      currentTarget: { measure: jest.fn() },
+      nativeEvent: { pageX: 0, pageY: 0, timestamp: 0 },
+      persist: jest.fn(),
+    });
+    await waitFor(() => {
+      for (const words of ["8 clases", "Bs 480", "Ideal para empezar", "Bs 60 por clase"]) {
+        expect(opacityOf(within(layer).getByText(words))).toBeCloseTo(0.7);
+      }
+    });
+    await fireEvent(layer, "responderTerminate", { nativeEvent: {}, persist: jest.fn() });
+    await waitFor(() => expect(opacityOf(within(layer).getByText("8 clases"))).toBe(1));
   });
 
   it("closes the pile with an empty layer when no Clase suelta is sold", async () => {

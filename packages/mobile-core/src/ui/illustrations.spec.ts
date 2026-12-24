@@ -1,31 +1,76 @@
-import { classThumbnail, illustrationAspect, illustrations } from "./illustrations";
+import {
+  classFigureWhite,
+  classThumbnail,
+  illustrationAspect,
+  illustrations,
+} from "./illustrations";
 
-// Redesign (option 3, lote 1 decision): Mat uses the cobra, Reformer the
-// reformer and Cadillac the plank; class types are data, so any other type
-// falls back to the side stretch. Thumbnails use the heavier `_t` stroke.
+const generalClasses = [
+  illustrations.classGeneral1,
+  illustrations.classGeneral2,
+  illustrations.classGeneral3,
+  illustrations.classGeneral4,
+  illustrations.classGeneral5,
+];
+
+// Owner, 2026-12-24 (follow-up 359): five classes have a drawing of their own,
+// found by name; any other takes one of five general ones, always the same.
 describe("classThumbnail", () => {
-  it("picks the figure by the type's first word", () => {
-    expect(classThumbnail("Mat Pilates").source).toBe(illustrations.cobraThumb);
-    expect(classThumbnail("Reformer").source).toBe(illustrations.reformerThumb);
-    expect(classThumbnail("Cadillac intermedio").source).toBe(illustrations.plankThumb);
+  it.each([
+    ["Mat Pilates", illustrations.classMat],
+    ["Clase de mat", illustrations.classMat],
+    ["Reformer Pilates", illustrations.classReformer],
+    ["REFORMER avanzado", illustrations.classReformer],
+    ["Barre", illustrations.classBarre],
+    ["Prenatal", illustrations.classPrenatal],
+    ["Mat Prenatal", illustrations.classPrenatal],
+    ["60+", illustrations.classSenior],
+    ["Pilates 60+", illustrations.classSenior],
+    ["Reformer (60+)", illustrations.classSenior],
+  ])("knows «%s» by its name", (name, drawing) => {
+    expect(classThumbnail(name)).toBe(drawing);
   });
 
-  it("falls back to the side stretch for any other type", () => {
-    expect(classThumbnail("Barre").source).toBe(illustrations.sideThumb);
-    expect(classThumbnail("").source).toBe(illustrations.sideThumb);
+  it.each([
+    "Matinal",
+    "Matías",
+    "Formato libre",
+    "Matrona",
+    "Barrel",
+    "Clase de 60 min",
+    "160+",
+    "Cadillac",
+  ])("does not take «%s» for one of the five", (name) => {
+    expect(generalClasses).toContain(classThumbnail(name));
   });
 
-  it("sizes each figure inside the 48 pt disc as the kit does", () => {
-    expect(classThumbnail("Mat").width).toBe(58);
-    expect(classThumbnail("Reformer").width).toBe(62);
-    expect(classThumbnail("Cadillac").width).toBe(38);
-    expect(classThumbnail("Barre").width).toBe(46);
+  // The sum of the name's character codes, over five: the same on every phone.
+  it.each([
+    ["Yoga", illustrations.classGeneral3],
+    ["Stretching", illustrations.classGeneral4],
+    ["Torre", illustrations.classGeneral2],
+  ])("always gives «%s» the same general drawing", (name, drawing) => {
+    expect(classThumbnail(name)).toBe(drawing);
+    expect(classThumbnail(` ${name.toUpperCase()} `)).toBe(drawing);
   });
 
-  it("keeps each figure's own proportions", () => {
-    expect(classThumbnail("Cadillac").height).toBeCloseTo(38 * (298 / 320));
-    expect(classThumbnail("Mat").height).toBeCloseTo(58 * (162 / 320));
-    expect(classThumbnail("Barre").height).toBeCloseTo(46 * (330 / 363));
+  it("uses the five general drawings", () => {
+    const names = ["a", "b", "c", "d", "e"];
+    expect(new Set(names.map(classThumbnail)).size).toBe(5);
+    expect(classThumbnail("")).toBe(illustrations.classGeneral1);
+    // «a» is 97: 97 % 5 = 2, the third.
+    expect(classThumbnail("a")).toBe(illustrations.classGeneral3);
+  });
+});
+
+// The white drawings of the main cards: Mat and Reformer have one.
+describe("classFigureWhite", () => {
+  it("knows Mat and Reformer, and draws the side stretch for any other", () => {
+    expect(classFigureWhite("Mat Pilates")).toBe(illustrations.cobraWhite);
+    expect(classFigureWhite("Reformer Pilates")).toBe(illustrations.reformerWhite);
+    for (const name of ["Barre", "Prenatal", "60+", "Matinal", "Cadillac"]) {
+      expect(classFigureWhite(name)).toBe(illustrations.sideWhite);
+    }
   });
 });
 
@@ -49,11 +94,13 @@ describe("the drawings' files", () => {
     expect(fileAspect("cobra.png")).toBeCloseTo(illustrationAspect.cobra, 3);
     expect(fileAspect("friend.png")).toBeCloseTo(illustrationAspect.friend, 3);
     expect(fileAspect("friends.png")).toBeCloseTo(illustrationAspect.friends, 3);
+    expect(fileAspect("leg.png")).toBeCloseTo(illustrationAspect.leg, 3);
+    expect(fileAspect("welcome.png")).toBeCloseTo(illustrationAspect.welcome, 3);
+    expect(fileAspect("stretch.png")).toBeCloseTo(illustrationAspect.stretch, 3);
     expect(fileAspect("plank.png")).toBeCloseTo(illustrationAspect.plank, 3);
     expect(fileAspect("rama.png")).toBeCloseTo(illustrationAspect.rama, 3);
     expect(fileAspect("reformer.png")).toBeCloseTo(illustrationAspect.reformer, 3);
     expect(fileAspect("side_w.png")).toBeCloseTo(illustrationAspect.side, 3);
     expect(fileAspect("side.png")).toBeCloseTo(illustrationAspect.sideInDisc, 3);
-    expect(fileAspect("side_t.png")).toBeCloseTo(363 / 330, 3);
   });
 });

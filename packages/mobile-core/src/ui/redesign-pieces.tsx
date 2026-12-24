@@ -74,7 +74,7 @@ export function PlanRing({
   );
 }
 
-/** A class type's drawing in a 48 pt disc (rule 16); a type outside the three uses the side stretch. */
+/** A class type's drawing in a 48 pt disc (rule 16); see `classThumbnail`. */
 export function ClassThumb({
   classType,
   muted = false,
@@ -83,15 +83,11 @@ export function ClassThumb({
   /** Item 11: a class she missed, at 45 % and greyed. */
   muted?: boolean;
 }) {
-  const { height, source, width } = classThumbnail(classType);
   return (
     <View style={[styles.thumb, muted && styles.thumbMuted]} testID="class-thumb">
       <Image
-        source={source}
-        style={[
-          styles.thumbFigure,
-          { height, marginLeft: -width / 2, marginTop: -height / 2, width },
-        ]}
+        source={classThumbnail(classType)}
+        style={styles.thumbFigure}
         testID="class-thumb-figure"
       />
     </View>
@@ -242,5 +238,14 @@ const styles = StyleSheet.create({
     overflow: "hidden",
     width: 48,
   },
-  thumbFigure: { left: "50%", position: "absolute", resizeMode: "contain", top: "50%" },
+  // From the middle, so it fills the disc under its border too.
+  thumbFigure: {
+    height: 48,
+    left: "50%",
+    marginLeft: -24,
+    marginTop: -24,
+    position: "absolute",
+    top: "50%",
+    width: 48,
+  },
 });

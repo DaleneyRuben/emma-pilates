@@ -9,6 +9,7 @@ import { ScreenFrameContext } from "./screen";
 import { type TabletColumnWidth, tabletPageMargin, useWideScreen } from "./tablet-layout";
 import { Text } from "./text";
 import { colors, radii, shadows, spacing } from "./tokens";
+import type { TextVariant } from "./type-scale";
 
 type Bleed = { left: number; top: number };
 
@@ -74,6 +75,7 @@ export function ScreenHeader({
   title,
   titleAccessory,
   titleLabel,
+  titleVariant,
 }: {
   /** A control at the end of the back button's row, such as «Marcar leídas». */
   action?: ReactNode;
@@ -107,6 +109,8 @@ export function ScreenHeader({
   titleAccessory?: ReactNode;
   /** What a screen reader says for the title, when it differs from it. */
   titleLabel?: string;
+  /** A larger greeting than `titulo-pagina`, which grows less with the phone's text size. */
+  titleVariant?: TextVariant;
 }) {
   const { band, bleed, onLayout } = useBandBleed();
   // Beside its list (decision 7) a detail has no way back: the list is right there.
@@ -188,8 +192,9 @@ export function ScreenHeader({
             <Text
               accessibilityLabel={titleLabel ?? title}
               accessibilityRole="header"
+              maxFontSizeMultiplier={titleVariant === undefined ? undefined : 1.1}
               style={styles.title}
-              variant="titulo-pagina"
+              variant={titleVariant ?? "titulo-pagina"}
             >
               {title}
             </Text>

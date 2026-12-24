@@ -1,6 +1,15 @@
-import { fireEvent, render } from "@testing-library/react-native";
+import { fireEvent, render as renderNative } from "@testing-library/react-native";
+import type { ReactElement } from "react";
+import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 
 import { PaymentStatusView } from "./payment-status-view";
+
+const render = (screen: ReactElement) =>
+  renderNative(
+    <SafeAreaInsetsContext.Provider value={{ bottom: 34, left: 0, right: 0, top: 47 }}>
+      {screen}
+    </SafeAreaInsetsContext.Provider>,
+  );
 
 const hidden = { includeHiddenElements: true };
 
@@ -17,7 +26,6 @@ const payment = {
 describe("PaymentStatusView", () => {
   it.each([
     ["pending", "Tu pago está en revisión", "hourglass"],
-    ["confirmed", "¡Pago confirmado!", "check"],
     ["rejected", "No pudimos confirmar tu pago", "alert"],
   ] as const)("draws the %s state with its title in the band", async (state, title, icon) => {
     const screen = await render(
@@ -57,16 +65,16 @@ describe("PaymentStatusView", () => {
   it.each([
     [
       { open: false, opensOn: "2026-12-01" },
-      "Tu plan empieza el lun 7 dic. Podrás reservar desde el mar 1 dic.",
+      ["Tu plan empieza el lun 7 dic.", "Podrás reservar desde el mar 1 dic."],
       ["Listo"],
     ],
     [
       { open: true, opensOn: "2026-11-24" },
-      "Tu plan empieza el lun 7 dic. Ya puedes reservar tu primera clase.",
+      ["Tu plan empieza el lun 7 dic.", "Ya puedes reservar tu primera clase."],
       ["Reservar una clase", "Ir al inicio"],
     ],
-    [null, "Tu plan empieza el lun 7 dic.", ["Reservar una clase", "Ir al inicio"]],
-  ])("says when she can book a Plan that starts later: %j", async (booking, note, buttons) => {
+    [null, ["Tu plan empieza el lun 7 dic."], ["Reservar una clase", "Ir al inicio"]],
+  ])("says when she can book a Plan that starts later: %j", async (booking, lines, buttons) => {
     const screen = await render(
       <PaymentStatusView
         booking={booking}
@@ -78,7 +86,7 @@ describe("PaymentStatusView", () => {
       />,
     );
 
-    expect(screen.getByText(note)).toBeOnTheScreen();
+    for (const line of lines) expect(screen.getByText(line)).toBeOnTheScreen();
     expect(screen.getAllByRole("button")).toHaveLength(buttons.length);
     for (const name of buttons) expect(screen.getByRole("button", { name })).toBeOnTheScreen();
   });
@@ -97,8 +105,7 @@ describe("PaymentStatusView", () => {
     );
 
     expect(screen.getByText("Tu plan ya está activo.")).toBeOnTheScreen();
-    expect(screen.getByText("Vence")).toBeOnTheScreen();
-    expect(screen.getByText("mar 1 dic")).toBeOnTheScreen();
+    expect(screen.getByText("Vence: mar 1 dic")).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("button", { name: "Reservar una clase" }));
     await fireEvent.press(screen.getByRole("button", { name: "Ir al inicio" }));
     expect(onPrimary).toHaveBeenCalled();
@@ -121,7 +128,7 @@ describe("PaymentStatusView", () => {
 
     expect(screen.getByText("Tu plan empieza el sáb 9 ene.")).toBeOnTheScreen();
     expect(screen.queryByText("Tu plan ya está activo.")).toBeNull();
-    expect(screen.getByText("dom 7 feb")).toBeOnTheScreen();
+    expect(screen.getByText("Vence: dom 7 feb")).toBeOnTheScreen();
   });
 
   // FIX-090 (states review Y8): a reason without its full stop still ends

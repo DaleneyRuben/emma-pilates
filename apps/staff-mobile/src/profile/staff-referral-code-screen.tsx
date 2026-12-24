@@ -72,7 +72,6 @@ export function StaffReferralCodeScreen() {
       <FootScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
         <ShareableReferralCodeCard
           code={code}
-          emphasis
           fetcher={fetcher}
           invitees="clientas"
           onChanged={() => setNotice("Código actualizado")}

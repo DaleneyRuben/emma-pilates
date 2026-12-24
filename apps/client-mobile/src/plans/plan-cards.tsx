@@ -152,8 +152,8 @@ export function PlanLayer({
       {planCardTitle(plan)}
     </Text>
   );
-  const price = (
-    <View style={[styles.price, !largeType && styles.priceAtEnd]}>
+  const price = (faded: boolean) => (
+    <View style={[styles.price, !largeType && styles.priceAtEnd, faded && pressedWords]}>
       {plan.listPriceCentavos === undefined ? null : (
         <Text strike tone={words} variant={small}>
           {formatBolivianos(plan.listPriceCentavos)}
@@ -189,59 +189,65 @@ export function PlanLayer({
       testID={`plan-card-${plan.id}`}
       tone={tone}
     >
-      {(pressed) => (
-        <>
-          <View
-            style={[
-              { gap: tablet ? 5 : largeType ? 4 : 3 },
-              !arrowInLine && pressed && pressedWords,
-            ]}
-          >
-            {badge === null ? null : (
-              <Text
-                testID={`plan-badge-${plan.id}`}
-                tone={deep ? "button" : "onRose"}
-                variant={tablet ? "capa-16-600" : "capa-14-600"}
-              >
-                {badge}
-              </Text>
-            )}
-            {largeType ? (
-              <View style={[styles.stack, room]}>
-                {classes}
-                <View style={styles.priceRow}>{price}</View>
-                {perClass}
-                {recommended}
-              </View>
-            ) : (
-              <>
-                <View style={[styles.line, room]}>
+      {(pressed) => {
+        // The arrow does not fade: where it shares a line, the words fade one by one.
+        const inLine = arrowInLine && pressed;
+        return (
+          <>
+            <View
+              style={[
+                { gap: tablet ? 5 : largeType ? 4 : 3 },
+                !arrowInLine && pressed && pressedWords,
+              ]}
+            >
+              {badge === null ? null : (
+                <View style={inLine && pressedWords}>
+                  <Text
+                    testID={`plan-badge-${plan.id}`}
+                    tone={deep ? "button" : "onRose"}
+                    variant={tablet ? "capa-16-600" : "capa-14-600"}
+                  >
+                    {badge}
+                  </Text>
+                </View>
+              )}
+              {largeType ? (
+                <View style={[styles.stack, room]}>
                   {classes}
-                  {price}
-                  {arrowInLine ? (
-                    <View
-                      style={[
-                        styles.lineArrow,
-                        { marginLeft: narrow ? -4 : -2 },
-                        pressed && pressedArrow,
-                      ]}
-                    >
-                      {arrow}
-                    </View>
-                  ) : null}
-                </View>
-                <View style={[styles.line, room]}>
-                  {recommended ?? <View />}
+                  <View style={styles.priceRow}>{price(false)}</View>
                   {perClass}
+                  {recommended}
                 </View>
-              </>
+              ) : (
+                <>
+                  <View style={[styles.line, room]}>
+                    {inLine ? <View style={[styles.whole, pressedWords]}>{classes}</View> : classes}
+                    {price(inLine)}
+                    {arrowInLine ? (
+                      <View
+                        style={[
+                          styles.lineArrow,
+                          { marginLeft: narrow ? -4 : -2 },
+                          pressed && pressedArrow,
+                        ]}
+                      >
+                        {arrow}
+                      </View>
+                    ) : null}
+                  </View>
+                  <View style={[styles.line, room, inLine && pressedWords]}>
+                    {recommended ?? <View />}
+                    {perClass}
+                  </View>
+                </>
+              )}
+            </View>
+            {arrowInLine ? null : (
+              <View style={[arrowPlace(layout), pressed && pressedArrow]}>{arrow}</View>
             )}
-          </View>
-          {arrowInLine ? null : (
-            <View style={[arrowPlace(layout), pressed && pressedArrow]}>{arrow}</View>
-          )}
-        </>
-      )}
+          </>
+        );
+      }}
     </TappableLayer>
   );
 }

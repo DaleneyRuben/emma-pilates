@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
 import { addCivilDays, boliviaCivilDate, clearMobileQueryCache } from "@pilates/mobile-core";
+import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 
 import App from "../../App";
 import { formatCivilDate } from "../home/home-format";
@@ -171,19 +172,20 @@ describe("before the studio opens booking", () => {
 
   it("says it once her payment is confirmed, with «Listo»", async () => {
     const screen = await render(
-      <PaymentStatusView
-        booking={{ open: false, opensOn: null }}
-        onHome={jest.fn()}
-        onPrimary={jest.fn()}
-        payment={{ planName: "8 clases", amountDueCentavos: 56_000 } as never}
-        startsOn={opening}
-        state="confirmed"
-      />,
+      <SafeAreaInsetsContext.Provider value={{ bottom: 34, left: 0, right: 0, top: 47 }}>
+        <PaymentStatusView
+          booking={{ open: false, opensOn: null }}
+          onHome={jest.fn()}
+          onPrimary={jest.fn()}
+          payment={{ planName: "8 clases", amountDueCentavos: 56_000 } as never}
+          startsOn={opening}
+          state="confirmed"
+        />
+      </SafeAreaInsetsContext.Provider>,
     );
 
-    expect(
-      screen.getByText(`Tu plan empieza el ${formatCivilDate(opening)}. ${told}`),
-    ).toBeOnTheScreen();
+    expect(screen.getByText(`Tu plan empieza el ${formatCivilDate(opening)}.`)).toBeOnTheScreen();
+    expect(screen.getByText(told)).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Listo" })).toBeOnTheScreen();
     noBooking(screen);
   });

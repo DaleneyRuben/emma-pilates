@@ -78,7 +78,7 @@ numbered tests.
 | Invite link and the guest's Inicio | `links…/client/invite/CODE`: Google Play with the code on Android, one «Copiar código y abrir App Store» on iPhone, both stores elsewhere, a WhatsApp preview; the app opens «Crea tu cuenta» with the code; «Te invitó Lucía» and «Reservar mi clase gratis», «Usaste tu clase gratis…», and «El código de Lucía todavía no está activo» (Test 202) | The app half (invite links opening the app, the install referrer, the clipboard offer) needs the 1.3.0 native build |
 | Class detail knows your bookings | A class she booked opens with «Ya reservaste esta clase», **Cancelar reserva** and «Cancela y vuelve a tu plan hasta …»; a class at the time of another of hers keeps «Reservar esta clase» off with «Ya tienes Mat Pilates a las 10:00 ese día…» and **Ver esa reserva** (Test 203) | «Ver esa reserva» opens Mis reservas, not that one booking |
 | One left margin, error screens and profiles | The band, section titles, cards and footers share one 16 pt left edge; «No pudimos verificar tu enlace», «Enlace ya utilizado» and «Correo verificado» use the payment status layout; both Perfil screens end with «Ayuda y legal»; Staff Perfil has the deep-rose identity card and serif section titles (Test 204) | No «Términos y condiciones» row yet: the public site has no terms page |
-| Sharing the code from one card | Client «Invita a una amiga» and Staff «Tu código de referido» show the code on one line with «Copiar código», «Compartir tu código» (the system sheet with the invite link) and «Editar código» in the same card; a friend who signs up with a Trainer's code becomes that Trainer's Client (Test 205) | The link's app half needs the 1.3.0 native build |
+| Sharing the code from one card | Client «Invita a una amiga» and Staff «Tu código de referido» show the code on one line with «Copiar código» and «Editar código», and «Compartir tu código» (the system sheet with the invite link) as the solid button; a friend who signs up with a Trainer's code becomes that Trainer's Client (Test 205) | The link's app half needs the 1.3.0 native build |
 | A bounced email | «Revisa tu correo» says «El correo rebotó» with «Cambiar correo» once Resend reports a hard bounce; the Clientas file says «El correo rebotó» instead of «Pendiente de activación» and offers no resend (Test 206) | The admin web cannot change a Client's email (IDN-008); she corrects it in the app, or the Staff app corrects a staff invitation |
 | Fixes from the testing session | The Staff app keeps answering after «Ahora no» on the first sign-in with Face ID; no «Save Password?» over «¿Entrar con Face ID?»; a triaged comment's notice turns read; Inicio says whose code was not active (Test 207) | «Save Password?» needs a real iPhone |
 | «Cerrar sesión» last | Both Perfil screens end with **Cerrar sesión** alone on a white card in brick red (`#A04640`); «Cuenta» (Client) and «Ajustes» (Staff) no longer hold it; the «¿Cerrar sesión?» sheet's button is filled in the same red; the Client keeps the version and «Cerrar mi cuenta» under it, the Staff app has nothing under it (Test 208) | The iPad's Perfil (18T) keeps its outlined «Cerrar sesión» in the left column: its board was not redrawn |
@@ -9992,9 +9992,13 @@ B. **The unused Guest Pass (n.º 56).** As the new friend, Inicio's card
    mi plan**, and «Elige tu próximo plan» with **Comprar un plan**.
 C. **The guest class (n.º 57).** Open a class: the footer reads «Es tu clase
    gratis de invitada» under **Reservar esta clase** (not «Usarás 1 de tus N
-   clases.»). Book it: Inicio's card reads «Clase de invitada usada» with the
-   class's day and time («Lun 16, 16:00») and **Comprar un plan**; Mi plan
-   says the same. Another class now shows «No te quedan clases en tu plan.»,
+   clases.»). Book it: Inicio shows only her next class, as the main card,
+   with no «Clase de invitada usada» and no **Comprar un plan**, also when she
+   has bought a Plan that starts later. Once the class is over, Inicio reads
+   «Clase de invitada usada» with its day and time («Lun 16, 16:00») and
+   **Comprar un plan**. Mi plan reads «Tu clase gratis está reservada» with
+   that day and time until then, also with a Plan bought, whose first day stays
+   on the screen; after it, «Clase de invitada usada» with a clock. Another class now shows «No te quedan clases en tu plan.»,
    **Reservar esta clase** off and **Comprar un plan**. Cancel the guest class: the
    pass is free again and the cards go back to B. By API,
    `GET /api/v1/clients/current/subscription` carries
@@ -13305,7 +13309,7 @@ Boards C03, 03T, C04, C05, 05T, C06 and 06T. Run the client app against the
 local API with the Test 5A fixtures on the iPhone 16 Pro, the iPad Pro 11 and
 the Android emulator. JavaScript only.
 
-A. **Reservar (C03).** Each class is a row with its drawing in a disc, the
+A. **Reservar (C03).** Each class is a row with its drawing in a disc (Test 284 N), the
    hour, the class and «trainer · branch», and on the right «N lugares»,
    «1 lugar» or «Llena» (owner decision 3). A day with one of her bookings
    has a dot under it in the day strip (decision 4). On a phone the day's
@@ -13706,7 +13710,7 @@ Check on the iPhone 16 Pro, the iPad Pro 11 and the Android emulator.
    legs included. No line touches or crosses the disc's edge; the drawing sits
    a little above the middle. Lines are crisp, with no stray specks at the
    face or the hand.
-2. **Thumbnails.** A class whose type is not Mat, Reformer or Cadillac shows
+2. **Thumbnails** (replaced by Test 284 N). A class whose type is not Mat, Reformer or Cadillac shows
    the whole side stretch inside its 48 pt disc, as heavy as the cobra
    thumbnail, with nothing cut off.
 3. **The main class card.** For such a class the white side stretch is crisp.
@@ -15070,7 +15074,8 @@ valid mobile, one without a mobile, and one who already asked. Check each
 screen on the phone and the tablet (landscape on Android).
 
 A. **Coming-soon screens (C02m, C08m, C12v, C03s).** Inicio
-   shows the «Muy pronto» card «Abrimos Emma Pilates Studio», «Ver lo que
+   shows «Muy pronto» and «Abrimos Emma Pilates Studio» under its drawing
+   (Test 284 O), «Ver lo que
    viene», «Avísame cuando empiece la preventa», and the shortcuts «El estudio»
    and «Cómo funciona el estudio». Elige tu plan has the title «Muy pronto
    abrimos Emma Pilates Studio» beside the friend in cobra and the three
@@ -15081,9 +15086,8 @@ B. **«Avísame» with a valid mobile, notifications never asked (C08m4,
    C02m2).** Tap «Avísame…» on Inicio: the request is saved at once
    (`booking.presale_interests` has her row), no mobile sheet opens, and the
    «Te avisamos cuando empiece la preventa» sheet with «Activar
-   notificaciones» does. Whatever she answers, the button is gone, the card's
-   label reads «Te avisaremos», and Elige tu plan says «Te avisaremos cuando
-   empiece la preventa.».
+   notificaciones» does. Whatever she answers, the button is gone, and both
+   Inicio and Elige tu plan say «Te avisaremos cuando empiece la preventa.».
 C. **«Avísame» without a mobile (C08m3).** Dismiss Inicio's own «Agrega tu
    celular», open Elige tu plan and tap «Avísame…»: her row is saved first,
    then «Agrega tu celular» opens. Close it with ✕: the request stays, and the
@@ -16112,10 +16116,25 @@ M. **Elige tu plan (Client app, C08, 08T).** On a phone, a phone of 360 points, 
    - The layers repeat three light tones; a Plan with a badge is cacao with white words, but two of them never touch: with badges on two Plans in a row the second is light. Try one Plan, two and five.
    - «¿Solo quieres probar?» is always last. Everything but the ground scrolls together. The last layer fades into the sand blob at the foot. Tap the visible part of each layer: it opens its own Plan; while it is pressed its words fade and its arrow moves on.
    - Under 375 points the arrow is on the price's line. At 320, and with the largest type, the offer takes two lines; with the largest type each line of a Plan has its own row and nothing is cut.
-   - On a tablet on its side the friend and the title stay still on the left and only the panel on the right scrolls, never under the clock.
+   - On a tablet on its side the friend and the title stay still on the left and only the panel on the right scrolls, never under the clock. **Mensual**, **Bimestral** and **Trimestral** answer over their whole height, and so does a Plan scrolled up to the back control's height.
    - With the server stopped, «No pudimos cargar los planes.» comes under the same friend and title; while it loads, three light layers stand where the Plans will be. From **Renovar mi plan** the back control reads «Mi plan» and her duration is open.
    - With no Plan visible, «Muy pronto abrimos Emma Pilates Studio» in four lines, the three offers in layers and **Avísame cuando empiece la preventa** in the last one; once asked, «Te avisaremos cuando empiece la preventa.».
    - VoiceOver reads each Plan with one stop («Paquete de 8 clases, Bs 476, antes Bs 560») and the offer whole.
+N. **The class drawings (both apps, C03 and every row of a class).** Colour drawings that fill the 48 pt disc. Mat, Reformer, Barre, Prenatal and 60+ have one each, found by the class's name in any case; «Mat Prenatal» is Prenatal, and «Matinal» is not Mat.
+   - Create a class type with another name, such as «Yoga», and schedule it. It takes one of five general drawings, the same one in Reservar, Mis reservas, the history and Inicio of the Client app, in the schedule of the Staff app, and on another phone. Two new classes may share one. Renaming the class can change it.
+   - A class she missed keeps its drawing, faded. The big cards keep their white line drawings, and the web its own.
+O. **Inicio with no Plan (Client app, C02b, C02c, C02d, C02f, C02j, C02m, C02x, 02Tb, 02Tg).** On a phone, a phone of 360 points, an iPhone SE, one of 320, with the largest type, and on the tablet both ways:
+   - She never bought: «Hola, …», the friend stretching on the Reformer over a circle, «Elige tu plan y empieza a moverte», «Desde Bs …», one solid button **Comprar un plan** and «Accesos rápidos» as two rows. A title on two lines breaks near its middle, never with one word alone.
+   - A payment sent: «Tu pago está en revisión», «Paquete de 8 clases · Bs 502» and **Ver estado del pago**. A rejected one: its reason and **Subir otro comprobante**, which opens the photos; an upload that fails says so under the button. A purchase with no receipt yet: «Te falta enviar tu comprobante» and **Enviar comprobante**.
+   - Every Plan hidden: «Abrimos Emma Pilates Studio», **Avísame cuando empiece la preventa** and «Ver lo que viene». Once asked, «Te avisaremos cuando empiece la preventa.» takes the button's place.
+   - A Plan that starts later: its name, «Empieza el …» and **Mi plan**; once she can book it, **Reservar una clase** with «Mi plan» as a link under it.
+   - A guest: the friend inside an arch, «Te invitó …», «Tu clase gratis de invitada», its last day and **Reservar mi clase gratis**, with no «Accesos rápidos». Before the studio opens its bookings, «Te avisaremos cuando puedas reservar.» takes the button's place. With the class booked, only that class, as the main card; if her bookings do not load, their notice. After the class, «Clase de invitada usada» and **Comprar un plan**.
+   - A Promotion comes under the button. On a tablet on its side the words, the button, the Promotion and the rows stay in the column beside the drawing.
+   - These keep their cards: an active Plan, an expired one, a booked class, and a payment beside a free class or a Plan that starts later.
+   - VoiceOver goes from the greeting to the words; it never stops at the drawing.
+P. **¡Pago confirmado! (Client app, C11b, 11Tb).** Confirm a payment while she waits on its screen, and open it again from the inbox. The friend on the Reformer with one leg up, over a circle with nine dots; the title, «Tu plan ya está activo.», the Plan with «Vence: …» in a layer at the foot and, over it, **Reservar una clase** and «Ir al inicio».
+   - A Plan that starts more than six days ahead: «Tu plan empieza el ….», «Podrás reservar desde el ….» and only **Listo**.
+   - On a tablet on its side the drawing is on the left and the layers reach the right edge. With the largest type everything scrolls and nothing is cut.
 
 Specs: `referrals.spec.tsx`, `invite-layout.spec.ts`, `invite-copy.spec.ts`, `studio-screens.spec.tsx`, `registration-clipboard.spec.tsx`, `studio-rules-page.spec.tsx`, `monthly-invites.integration-spec.ts`, `invite-limits.spec.ts`, `waiting-invitation-decision.spec.ts`, `guest-pass.spec.ts`, `studio-settings.spec.ts`.
 

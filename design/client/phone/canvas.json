@@ -3670,6 +3670,195 @@
    "w": 320,
    "h": 568,
    "title": "C08z4 · Muy pronto abrimos · celular de 320 puntos"
+  },
+  "C02f4-inicio-clase-de-invitada-sin-reservas-aun.dc.html": {
+   "x": 0,
+   "y": 36630,
+   "w": 390,
+   "h": 844,
+   "title": "C02f4 · Inicio · clase de invitada, aún sin reservas"
+  },
+  "C02f5-inicio-clase-de-invitada-sin-nombre.dc.html": {
+   "x": 470,
+   "y": 36630,
+   "w": 390,
+   "h": 844,
+   "title": "C02f5 · Inicio · clase de invitada, sin el nombre de su amiga"
+  },
+  "C02f6-inicio-clase-de-invitada-nombre-largo.dc.html": {
+   "x": 940,
+   "y": 36630,
+   "w": 390,
+   "h": 844,
+   "title": "C02f6 · Inicio · clase de invitada, nombre largo"
+  },
+  "C02f7-inicio-clase-de-invitada-con-promociones.dc.html": {
+   "x": 1410,
+   "y": 36630,
+   "w": 390,
+   "h": 844,
+   "title": "C02f7 · Inicio · clase de invitada, con promociones"
+  },
+  "C02f8-inicio-clase-de-invitada-360.dc.html": {
+   "x": 1880,
+   "y": 36630,
+   "w": 360,
+   "h": 800,
+   "title": "C02f8 · Inicio · clase de invitada, celular de 360 puntos"
+  },
+  "C02f9-inicio-clase-de-invitada-375.dc.html": {
+   "x": 2320,
+   "y": 36630,
+   "w": 375,
+   "h": 667,
+   "title": "C02f9 · Inicio · clase de invitada, celular bajo de 375 × 667"
+  },
+  "C02f10-inicio-clase-de-invitada-320.dc.html": {
+   "x": 2775,
+   "y": 36630,
+   "w": 320,
+   "h": 568,
+   "title": "C02f10 · Inicio · clase de invitada, celular de 320 puntos"
+  },
+  "C02f11-inicio-clase-de-invitada-letra-grande.dc.html": {
+   "x": 3175,
+   "y": 36630,
+   "w": 390,
+   "h": 844,
+   "title": "C02f11 · Inicio · clase de invitada, letra grande (1,5)"
+  },
+  "C02x-inicio-sin-plan-con-promociones.dc.html": {
+   "x": 3645,
+   "y": 36630,
+   "w": 390,
+   "h": 844,
+   "title": "C02x · Inicio · sin plan, con promociones"
+  },
+  "C02x2-inicio-falta-el-comprobante.dc.html": {
+   "x": 4115,
+   "y": 36630,
+   "w": 390,
+   "h": 844,
+   "title": "C02x2 · Inicio · falta enviar el comprobante"
+  },
+  "C02x3-inicio-plan-por-empezar.dc.html": {
+   "x": 4585,
+   "y": 36630,
+   "w": 390,
+   "h": 844,
+   "title": "C02x3 · Inicio · plan por empezar"
+  },
+  "C02x4-inicio-plan-por-empezar-ya-reserva.dc.html": {
+   "x": 5055,
+   "y": 36630,
+   "w": 390,
+   "h": 844,
+   "title": "C02x4 · Inicio · plan por empezar, ya puede reservar"
+  },
+  "C02x5-inicio-plan-por-empezar-sin-fecha.dc.html": {
+   "x": 5525,
+   "y": 36630,
+   "w": 390,
+   "h": 844,
+   "title": "C02x5 · Inicio · plan por empezar, aún sin reservas"
+  },
+  "C02y-inicio-sin-plan-360.dc.html": {
+   "x": 5995,
+   "y": 36630,
+   "w": 360,
+   "h": 800,
+   "title": "C02y · Inicio · sin plan, celular de 360 puntos"
+  },
+  "C02y2-inicio-sin-plan-375.dc.html": {
+   "x": 6435,
+   "y": 36630,
+   "w": 375,
+   "h": 667,
+   "title": "C02y2 · Inicio · sin plan, celular bajo de 375 × 667"
+  },
+  "C02y3-inicio-sin-plan-320.dc.html": {
+   "x": 6890,
+   "y": 36630,
+   "w": 320,
+   "h": 568,
+   "title": "C02y3 · Inicio · sin plan, celular de 320 puntos"
+  },
+  "C02y4-inicio-pago-rechazado-375.dc.html": {
+   "x": 7290,
+   "y": 36630,
+   "w": 375,
+   "h": 667,
+   "title": "C02y4 · Inicio · pago rechazado, celular bajo de 375 × 667"
+  },
+  "C02y5-inicio-sin-plan-letra-grande.dc.html": {
+   "x": 7745,
+   "y": 36630,
+   "w": 390,
+   "h": 844,
+   "title": "C02y5 · Inicio · sin plan, letra grande (1,5)"
+  },
+  "C02y6-inicio-pago-rechazado-letra-grande.dc.html": {
+   "x": 8215,
+   "y": 36630,
+   "w": 390,
+   "h": 844,
+   "title": "C02y6 · Inicio · pago rechazado, letra grande (1,5)"
+  },
+  "C02y7-inicio-pago-rechazado-letra-grande-abajo.dc.html": {
+   "x": 8685,
+   "y": 36630,
+   "w": 390,
+   "h": 844,
+   "title": "C02y7 · Inicio · pago rechazado, letra grande (1,5), al deslizar"
+  },
+  "C11b3-pago-confirmado-plan-por-empezar.dc.html": {
+   "x": 9155,
+   "y": 36630,
+   "w": 390,
+   "h": 844,
+   "title": "C11b3 · Pago confirmado · plan por empezar"
+  },
+  "C11b4-pago-confirmado-aun-sin-reservas.dc.html": {
+   "x": 9625,
+   "y": 36630,
+   "w": 390,
+   "h": 844,
+   "title": "C11b4 · Pago confirmado · aún sin reservas"
+  },
+  "C11b5-pago-confirmado-ya-puede-reservar.dc.html": {
+   "x": 10095,
+   "y": 36630,
+   "w": 390,
+   "h": 844,
+   "title": "C11b5 · Pago confirmado · plan por empezar, ya puede reservar"
+  },
+  "C11y-pago-confirmado-360.dc.html": {
+   "x": 10565,
+   "y": 36630,
+   "w": 360,
+   "h": 800,
+   "title": "C11y · Pago confirmado · celular de 360 puntos"
+  },
+  "C11y2-pago-confirmado-375.dc.html": {
+   "x": 11005,
+   "y": 36630,
+   "w": 375,
+   "h": 667,
+   "title": "C11y2 · Pago confirmado · celular bajo de 375 × 667"
+  },
+  "C11y3-pago-confirmado-320.dc.html": {
+   "x": 11460,
+   "y": 36630,
+   "w": 320,
+   "h": 568,
+   "title": "C11y3 · Pago confirmado · celular de 320 puntos"
+  },
+  "C11y4-pago-confirmado-letra-grande.dc.html": {
+   "x": 11860,
+   "y": 36630,
+   "w": 390,
+   "h": 844,
+   "title": "C11y4 · Pago confirmado · letra grande (1,5)"
   }
  },
  "order": [
@@ -4193,7 +4382,34 @@
   "C08z-elige-tu-plan-320.dc.html",
   "C08z2-elige-tu-plan-letra-grande.dc.html",
   "C08z3-elige-tu-plan-letra-grande-abajo.dc.html",
-  "C08z4-muy-pronto-320.dc.html"
+  "C08z4-muy-pronto-320.dc.html",
+  "C02f4-inicio-clase-de-invitada-sin-reservas-aun.dc.html",
+  "C02f5-inicio-clase-de-invitada-sin-nombre.dc.html",
+  "C02f6-inicio-clase-de-invitada-nombre-largo.dc.html",
+  "C02f7-inicio-clase-de-invitada-con-promociones.dc.html",
+  "C02f8-inicio-clase-de-invitada-360.dc.html",
+  "C02f9-inicio-clase-de-invitada-375.dc.html",
+  "C02f10-inicio-clase-de-invitada-320.dc.html",
+  "C02f11-inicio-clase-de-invitada-letra-grande.dc.html",
+  "C02x-inicio-sin-plan-con-promociones.dc.html",
+  "C02x2-inicio-falta-el-comprobante.dc.html",
+  "C02x3-inicio-plan-por-empezar.dc.html",
+  "C02x4-inicio-plan-por-empezar-ya-reserva.dc.html",
+  "C02x5-inicio-plan-por-empezar-sin-fecha.dc.html",
+  "C02y-inicio-sin-plan-360.dc.html",
+  "C02y2-inicio-sin-plan-375.dc.html",
+  "C02y3-inicio-sin-plan-320.dc.html",
+  "C02y4-inicio-pago-rechazado-375.dc.html",
+  "C02y5-inicio-sin-plan-letra-grande.dc.html",
+  "C02y6-inicio-pago-rechazado-letra-grande.dc.html",
+  "C02y7-inicio-pago-rechazado-letra-grande-abajo.dc.html",
+  "C11b3-pago-confirmado-plan-por-empezar.dc.html",
+  "C11b4-pago-confirmado-aun-sin-reservas.dc.html",
+  "C11b5-pago-confirmado-ya-puede-reservar.dc.html",
+  "C11y-pago-confirmado-360.dc.html",
+  "C11y2-pago-confirmado-375.dc.html",
+  "C11y3-pago-confirmado-320.dc.html",
+  "C11y4-pago-confirmado-letra-grande.dc.html"
  ],
  "notes": {
   "n-inicio": {
@@ -4326,6 +4542,13 @@
    "x": 0,
    "y": 35026,
    "text": "Elige tu plan · tableros nuevos",
+   "kind": "title1",
+   "maxW": 3000
+  },
+  "n-inicio-y-pago": {
+   "x": 0,
+   "y": 36350,
+   "text": "Inicio sin plan y Pago confirmado · tableros nuevos",
    "kind": "title1",
    "maxW": 3000
   }

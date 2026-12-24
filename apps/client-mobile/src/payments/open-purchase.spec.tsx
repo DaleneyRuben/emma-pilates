@@ -36,9 +36,8 @@ describe("a purchase the Client did not finish", () => {
 
     const card = within(screen.getByTestId("home-open-purchase"));
     expect(card.getByText("Te falta enviar tu comprobante")).toBeOnTheScreen();
-    expect(card.getByText("Paquete de 8 clases")).toBeOnTheScreen();
     expect(card.getByText("Tienes hasta mañana a las 10:00.")).toBeOnTheScreen();
-    expect(card.getByText("Bs 560")).toBeOnTheScreen();
+    expect(card.getByText("Paquete de 8 clases · Bs 560")).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: "Comprar un plan" })).toBeNull();
     expect(screen.getByRole("button", { name: "Reservar una clase" })).toBeDisabled();
 
@@ -103,7 +102,7 @@ describe("a purchase the Client did not finish", () => {
     });
     const screen = await render(<App runtime={createClientRuntime(fetcher)} />);
     // Inicio shows the payment in review first; the purchase it still knows is on Pago.
-    await screen.findByRole("link", { name: "Ver estado del pago" });
+    await screen.findByRole("button", { name: "Ver estado del pago" });
     expect(screen.queryByTestId("home-open-purchase")).toBeNull();
   });
 

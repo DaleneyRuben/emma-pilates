@@ -32,8 +32,8 @@ export function useWideScreen(): boolean {
   return useContext(WideScreensContext) && tablet;
 }
 
-/** The centred column widths of the tablet boards (README «Client app on tablet»). */
-export type TabletColumnWidth = 480 | 520 | 560 | 640 | 720;
+/** The centred column widths of the tablet boards (README «Client app on tablet»); 1080 is a lying Inicio's greeting. */
+export type TabletColumnWidth = 480 | 520 | 560 | 640 | 720 | 1080;
 
 /**
  * A single-purpose screen's centred column on a tablet page (`WideScreens`).

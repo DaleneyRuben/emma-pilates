@@ -11,20 +11,34 @@ import {
 import {
   Children,
   type ComponentProps,
+  createContext,
   Fragment,
   isValidElement,
   type PropsWithChildren,
+  useContext,
 } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
+
+/** Under Inicio's big drawing (follow-up 360) the rows are 58 pt high, larger on a tablet. */
+export const StageShortcuts = createContext<"none" | "phone" | "tablet">("none");
 
 // 02's «Accesos rápidos» (Rosa Emma C02s, C02b): a `titulo-seccion` title,
 // closed Rosa empolvado tiles (1.7.0 C02) with the icon on a 40 pt 100 disc and
 // a `titulo-fila` label; without a Plan, rows between two lines split by a
 // hairline (audit row 18), the booking row locked while a payment is pending.
 export function ShortcutSection({ children }: PropsWithChildren) {
+  const stage = useContext(StageShortcuts);
   return (
     <View>
-      <SectionTitle>Accesos rápidos</SectionTitle>
+      {stage === "tablet" ? (
+        <Text accessibilityRole="header" style={styles.stageTitle} variant="hora-lista">
+          Accesos rápidos
+        </Text>
+      ) : (
+        <SectionTitle gap={stage === "phone" ? spacing.sm : undefined}>
+          Accesos rápidos
+        </SectionTitle>
+      )}
       <View style={styles.stack}>{children}</View>
     </View>
   );
@@ -71,6 +85,7 @@ function TileIcon({ color = colors.text, icon }: { color?: string; icon: GlyphNa
  * it; C02d, C02n and C02n2 drop it).
  */
 export function LockedShortcutRow({ label, note }: { label: string; note?: string }) {
+  const stage = useContext(StageShortcuts);
   return (
     // The label hides the note from screen readers, so the hint carries it.
     <Pressable
@@ -79,12 +94,14 @@ export function LockedShortcutRow({ label, note }: { label: string; note?: strin
       accessibilityRole="button"
       accessibilityState={{ disabled: true }}
       disabled
-      style={styles.row}
+      style={[styles.row, stage !== "none" && styles.stageRow]}
     >
       <TileIcon icon="calendar" />
       <View style={styles.rowBody}>
-        <Text variant="titulo-fila">{label}</Text>
-        {note === undefined ? null : <Text variant="secundario">{note}</Text>}
+        <Text variant={stage === "tablet" ? "fila-17" : "titulo-fila"}>{label}</Text>
+        {note === undefined ? null : (
+          <Text variant={stage === "tablet" ? "cuerpo" : "secundario"}>{note}</Text>
+        )}
       </View>
       <Glyph color={colors.text} name="lock" size={18} strokeWidth={1.7} testID="shortcut-lock" />
     </Pressable>
@@ -108,18 +125,25 @@ export function ShortcutRow({
   note?: string;
   onPress: () => void;
 }) {
+  const stage = useContext(StageShortcuts);
   return (
     <Pressable
       accessibilityHint={hint}
       accessibilityLabel={label}
       accessibilityRole="button"
       onPress={onPress}
-      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+      style={({ pressed }) => [
+        styles.row,
+        stage !== "none" && styles.stageRow,
+        pressed && styles.pressed,
+      ]}
     >
       <TileIcon icon={icon} />
       <View style={styles.rowBody}>
-        <Text variant="titulo-fila">{label}</Text>
-        {note === undefined ? null : <Text variant="secundario">{note}</Text>}
+        <Text variant={stage === "tablet" ? "fila-17" : "titulo-fila"}>{label}</Text>
+        {note === undefined ? null : (
+          <Text variant={stage === "tablet" ? "cuerpo" : "secundario"}>{note}</Text>
+        )}
       </View>
       <Chevron flush size={16} strokeWidth={1.7} testID="shortcut-row-chevron" />
     </Pressable>
@@ -226,6 +250,8 @@ const styles = StyleSheet.create({
     minHeight: 48,
     paddingVertical: spacing.md,
   },
+  stageRow: { gap: spacing.md, minHeight: 58, paddingVertical: spacing.sm },
+  stageTitle: { marginBottom: spacing.sm },
   rowBody: { flex: 1, gap: spacing.xxs },
   rowsCard: { ...surfaces.card, overflow: "hidden" },
   stack: { gap: spacing.smLg },

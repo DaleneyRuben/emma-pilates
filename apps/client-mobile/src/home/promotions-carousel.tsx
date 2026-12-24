@@ -9,7 +9,7 @@ import {
   Text,
   useWideScreen,
 } from "@pilates/mobile-core";
-import { useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import {
   Image,
   type LayoutChangeEvent,
@@ -24,6 +24,7 @@ import {
 } from "react-native";
 
 import { useResolvePublicUrl } from "../client-fetcher";
+import { HomeStageContext } from "./home-stage";
 import { choosePromotionImageSource } from "./promotion-image";
 import { PromotionExpandBadge } from "./promotion-expand-badge";
 import { PromotionViewer } from "./promotion-viewer";
@@ -50,6 +51,8 @@ export function PromotionsCarousel({
   const [missingUrls, setMissingUrls] = useState<ReadonlySet<string>>(new Set());
   const [current, setCurrent] = useState(0);
   const [opened, setOpened] = useState<number | null>(null);
+  // Beside Inicio's drawing the strip stays in its column, clear of the figure.
+  const contained = useContext(HomeStageContext)?.layout.side !== undefined;
   const wide = useWideScreen();
   const side = wide ? tabletPageMargin : spacing.lg;
   const window = useWindowDimensions();
@@ -59,7 +62,7 @@ export function PromotionsCarousel({
   // The strip bleeds to the screen's edges: past the 16 or 32 pt margin, and on
   // a tablet past the centred column too. The gap between cards equals that
   // bleed, so the next card starts past the screen's edge and never peeks.
-  const bleed = Math.max(side, (window.width - column) / 2);
+  const bleed = contained ? spacing.lg : Math.max(side, (window.width - column) / 2);
   const page = cardWidth + bleed;
   // A rotation changes the page but not the strip's offset, and iOS does not
   // snap again: put the current card back in place.

@@ -86,6 +86,7 @@ export const textVariants = {
   /** «Elige tu plan» (follow-up 357): the title beside the friend, by the screen. */
   "titulo-40": tightTitle(40),
   "titulo-46": tightTitle(46),
+  "titulo-48": tightTitle(48),
   "titulo-50": tightTitle(50),
   "titulo-52": tightTitle(52),
   "titulo-80": tightTitle(80),
@@ -97,6 +98,21 @@ export const textVariants = {
   "titulo-33": tightTitle(33, 1.1),
   "titulo-42": tightTitle(42, 1.1),
   "titulo-62": tightTitle(62, 1.1),
+  /** Inicio's big drawing (follow-up 360): the guest's title, and a tablet's greeting, title and rows. */
+  "titulo-26": tightTitle(26, 1.1),
+  "titulo-30": tightTitle(30, 1.1),
+  "titulo-60": tightTitle(60, 1.1),
+  "bloque-36": face(typeFaces.serif, 36, 1.15),
+  "fila-17": face(typeFaces.medium, 17, 1.25),
+  /** «¡Pago confirmado!» on a tablet. */
+  "titulo-64": tightTitle(64),
+  "titulo-84": tightTitle(84),
+  "cuerpo-19": face(typeFaces.regular, 19, 1.4),
+  "capa-18": face(typeFaces.regular, 18, 1.4),
+  /** «¡Pago confirmado!» (follow-up 360): the plan's name, and the lines under the title. */
+  "clases-28": face(typeFaces.display, 28, 1.1),
+  "clases-32": face(typeFaces.display, 32, 1.1),
+  "cuerpo-17": face(typeFaces.regular, 17, 1.4),
   /** A Plan's layer: its classes, its price, its lines and its strong words. */
   "clases-31": face(typeFaces.display, 31, 1.05),
   "clases-34": face(typeFaces.display, 34, 1.05),
@@ -191,13 +207,16 @@ export const largeTextVariants: readonly TextVariant[] = [
 
 /** The words of a layer in «Elige tu plan»: Plomo on each light one, Rosa empolvado too. */
 export const layerTextVariants: readonly TextVariant[] = [
+  "clases-28",
   "clases-31",
+  "clases-32",
   "clases-34",
   "clases-42",
   "precio-24",
   "precio-29",
   "capa-14",
   "capa-16",
+  "capa-18",
   "capa-14-600",
   "capa-15-600",
   "capa-16-600",

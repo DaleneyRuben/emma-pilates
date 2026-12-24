@@ -245,3 +245,14 @@ describe("ScreenTopBar", () => {
     );
   });
 });
+
+// Follow-up 360: Inicio's greeting over its big drawing.
+describe("ScreenHeader titleVariant", () => {
+  it("draws the title in it, and lets it grow only to 1.1", async () => {
+    const screen = await render(<ScreenHeader title="Hola, Gilian" titleVariant="titulo-60" />);
+
+    const title = screen.getByRole("header", { name: "Hola, Gilian" });
+    expect(title).toHaveStyle(textVariants["titulo-60"]);
+    expect(title).toHaveProp("maxFontSizeMultiplier", 1.1);
+  });
+});
