@@ -46,9 +46,9 @@ export function CashCloseSummary({
         </Text>
       </View>
       <RowCard>
-        <ValueRow label="Esperado" value={formatMoney(close.expectedCentavos)} />
-        <ValueRow label="Contaste" value={formatMoney(close.countedCentavos)} />
-        {close.note === null ? null : <ValueRow label="Nota" value={close.note} />}
+        <ValueRow compact label="Esperado" value={formatMoney(close.expectedCentavos)} />
+        <ValueRow compact label="Contaste" value={formatMoney(close.countedCentavos)} />
+        {close.note === null ? null : <ValueRow compact label="Nota" value={close.note} />}
       </RowCard>
     </CashCloseFrame>
   );

@@ -116,14 +116,19 @@ export function PaymentDone({
   };
 
   const rows = [
-    <ValueRow key="plan" label="Plan" value={classes} />,
-    ...(starts === undefined ? [] : [<ValueRow key="starts" label="Empieza" value={starts} />]),
+    <ValueRow compact key="plan" label="Plan" value={classes} />,
+    ...(starts === undefined
+      ? []
+      : [<ValueRow compact key="starts" label="Empieza" value={starts} />]),
     <ValueRow
+      compact
       key="amount"
       label={cash ? "Cobrado en efectivo" : "Transferencia por QR"}
       value={amount}
     />,
-    ...(cash && endsOn !== undefined ? [<ValueRow key="ends" label="Vence" value={endsOn} />] : []),
+    ...(cash && endsOn !== undefined
+      ? [<ValueRow compact key="ends" label="Vence" value={endsOn} />]
+      : []),
   ];
   const note = cash
     ? scheduled

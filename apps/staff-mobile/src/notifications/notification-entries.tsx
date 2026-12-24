@@ -56,6 +56,8 @@ function NoticeRow({
   const row = (
     <PlainRow
       accessibilityLabel={unread ? `${line.title}, sin leer` : line.title}
+      // E-F06: only a group carries an arrow, down or up.
+      chevron="none"
       detail={line.detail}
       dot={unread}
       icon={indent ? undefined : notificationIcon(notification.type)}

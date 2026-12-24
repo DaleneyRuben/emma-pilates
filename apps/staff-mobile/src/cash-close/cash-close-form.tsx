@@ -27,6 +27,7 @@ import {
   formatSignedBolivianos,
   parseCountedCentavos,
 } from "./cash-close-format";
+import { useIsTablet } from "../ui/use-is-tablet";
 
 const question = "¿Cuánto efectivo hay en la caja?";
 
@@ -103,6 +104,7 @@ export function CashCloseForm({
   root: boolean;
   voidedCashCentavos: number;
 }) {
+  const tablet = useIsTablet();
   const [counted, setCounted] = useState("");
   const [note, setNote] = useState("");
   const [confirming, setConfirming] = useState(false);
@@ -158,7 +160,11 @@ export function CashCloseForm({
       >
         <Text variant="titulo-fila">{question}</Text>
         <View
-          style={[styles.amount, (focused || counted !== "") && styles.amountFocused]}
+          style={[
+            styles.amount,
+            tablet && styles.amountTablet,
+            (focused || counted !== "") && styles.amountFocused,
+          ]}
           testID="cash-close-amount"
         >
           <Text variant="titulo-fila">Bs</Text>
@@ -186,7 +192,11 @@ export function CashCloseForm({
             accessibilityLabel={`Esperado según los pagos, ${formatMoney(expectedCentavos)}`}
             accessible
           >
-            <ValueRow label="Esperado según los pagos" value={formatMoney(expectedCentavos)} />
+            <ValueRow
+              compact
+              label="Esperado según los pagos"
+              value={formatMoney(expectedCentavos)}
+            />
           </View>
           {voidedCashCentavos > 0 ? (
             <View
@@ -194,6 +204,7 @@ export function CashCloseForm({
               accessible
             >
               <ValueRow
+                compact
                 label="Ventas anuladas (efectivo en caja)"
                 value={formatMoney(voidedCashCentavos)}
               />
@@ -204,9 +215,10 @@ export function CashCloseForm({
             accessible
           >
             <ValueRow
+              compact
               label="Diferencia"
               value={
-                <Text tone={difference.tone} variant="titulo-fila">
+                <Text tone={difference.tone} variant="compacto-600">
                   {differenceValue(differenceCentavos)}
                 </Text>
               }
@@ -259,10 +271,12 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     flexDirection: "row",
     gap: spacing.md,
-    // E-S05, S05a, S05b, E-S05T, E-S08a: the boards' 64 pt field, 20 pt inset.
+    // E-S05, S05a, S05b, E-S08a: the boards' 64 pt field, 20 pt inset.
     height: 64,
     paddingHorizontal: spacing.xlSm,
   },
+  // E-S05T.
+  amountTablet: { height: 76 },
   amountFocused: { borderColor: colors.fieldBorder, borderWidth: 2 },
   // A question and its field: no lines, as wide as the button (344u).
   card: { ...surfaces.controls, gap: spacing.md },

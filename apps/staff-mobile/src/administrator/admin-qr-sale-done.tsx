@@ -28,10 +28,12 @@ export function AdminQrSaleDone({
   startsOn?: string;
 }) {
   const rows = [
-    <ValueRow key="plan" label="Plan" value={classes} />,
-    ...(startsOn === undefined ? [] : [<ValueRow key="starts" label="Empieza" value={startsOn} />]),
-    <ValueRow key="amount" label="Transferencia por QR" value={amount} />,
-    <ValueRow key="state" label="Estado" value="Por confirmar" />,
+    <ValueRow compact key="plan" label="Plan" value={classes} />,
+    ...(startsOn === undefined
+      ? []
+      : [<ValueRow compact key="starts" label="Empieza" value={startsOn} />]),
+    <ValueRow compact key="amount" label="Transferencia por QR" value={amount} />,
+    <ValueRow compact key="state" label="Estado" value="Por confirmar" />,
   ];
   return (
     <SaleResultFrame

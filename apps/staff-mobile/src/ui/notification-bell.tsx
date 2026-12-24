@@ -28,7 +28,7 @@ export function NotificationBell() {
       style={({ pressed }) => [styles.bell, pressed && styles.pressed]}
       testID="notification-bell"
     >
-      <Glyph color={colors.text} name="bell" size={20} strokeWidth={1.6} />
+      <Glyph color={colors.text} name="bell" size={22} strokeWidth={1.7} />
       {count > 0 ? (
         <View style={styles.count}>
           <Text testID="notification-bell-count" tone="onDark" variant="pastilla">
@@ -55,12 +55,12 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary,
     borderRadius: radii.pill,
     justifyContent: "center",
-    minHeight: 18,
-    minWidth: 18,
+    minHeight: 20,
+    minWidth: 20,
     paddingHorizontal: 4,
     position: "absolute",
-    right: 2,
-    top: 2,
+    right: -4,
+    top: -4,
   },
   pressed: { opacity: 0.7 },
 });

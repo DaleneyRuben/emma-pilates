@@ -207,9 +207,9 @@ const styles = StyleSheet.create({
   row: {
     alignItems: "center",
     flexDirection: "row",
-    gap: spacing.md,
+    gap: spacing.smLg,
     minHeight: 64,
-    paddingVertical: spacing.sm,
+    paddingVertical: spacing.md,
   },
   selected: { borderRadius: radii.chosenRow, paddingHorizontal: spacing.lg },
   square: { borderRadius: 0, paddingHorizontal: spacing.md },
