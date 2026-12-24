@@ -46,6 +46,8 @@ const readLastPaidPlan = async (
 export const readPausesAhead = async (
   transaction: Transaction,
   clientId: string,
+  /** One that lay ahead and was just brought onto the plan it is on. */
+  brought?: string,
 ): Promise<{ plan: LastPlan; pauses: LivePause[] } | null> => {
   const plan = await readLastPaidPlan(transaction, clientId);
   if (plan === null) return null;
@@ -59,7 +61,7 @@ export const readPausesAhead = async (
       where: { id: pause.subscriptionId },
       select: { endsOn: true },
     });
-    if (pause.startsOn <= own.endsOn) continue;
+    if (pause.startsOn <= own.endsOn && pause.id !== brought) continue;
     const cut = await transaction.auditRecord.count({
       where: {
         actionCode: 'subscription.ended_early',
@@ -73,7 +75,11 @@ export const readPausesAhead = async (
         correlationId: plan.paymentId,
       },
     });
-    if (cut > 0 && counted === 0) pauses.push(pause);
+    // Or a sale took it and was voided, or its plan had got its days back.
+    const passed = await transaction.auditRecord.count({
+      where: { actionCode: pauseCarriedAction, targetId: pause.id },
+    });
+    if (cut + passed > 0 && counted === 0) pauses.push(pause);
   }
   return pauses.length === 0 ? null : { plan, pauses };
 };
@@ -92,9 +98,14 @@ export const carryPausesAhead = async (
     counted?: true;
     /** The end the counting began from, when any pause was counted. */
     countedFrom?: Date;
+    brought?: string;
   },
 ): Promise<CivilRange | null> => {
-  const ahead = await readPausesAhead(transaction, input.clientId);
+  const ahead = await readPausesAhead(
+    transaction,
+    input.clientId,
+    input.brought,
+  );
   if (ahead === null) return null;
   const { plan, pauses } = ahead;
   const reached = pausesReached(
@@ -112,7 +123,10 @@ export const carryPausesAhead = async (
       actor: input.actor,
       now: input.now,
     },
-    reached,
+    reached.map((move) => ({
+      ...move,
+      ...(move.pause.id === input.brought ? { gaveNothing: true } : {}),
+    })),
   );
   if (input.counted === true) return null;
   const { planEndsOn: endsOn } = reached.at(-1)!;

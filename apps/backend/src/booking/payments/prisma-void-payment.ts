@@ -20,6 +20,7 @@ import { settleResolvedNotices } from '../../notifications/resolved-notices';
 import { addCivilDays, boliviaDate } from '../../time/bolivia-time';
 import { handBackCarriedPauses } from './hand-back-pauses';
 import { endPausesOfVoidedPlan } from './end-pauses-with-voided-plan';
+import { givePaidDaysBack, readPaidDays } from './paid-days-of-client';
 import {
   recoverFounderLostByCut,
   restorePlansCutBySale,
@@ -93,6 +94,7 @@ export const createPrismaVoidPayment = (
       actor: input.actor,
       now: input.now,
     };
+    const paidDays = await readPaidDays(transaction, payment.clientId);
     // Before her pauses end with the plan: those it took from another go back.
     await handBackCarriedPauses(transaction, {
       ...voided,
@@ -123,6 +125,7 @@ export const createPrismaVoidPayment = (
       ...voided,
       paymentId: payment.id,
     });
+    await givePaidDaysBack(transaction, voided, paidDays);
     await returnMovedClasses(transaction, {
       clientId: payment.clientId,
       paymentId: payment.id,

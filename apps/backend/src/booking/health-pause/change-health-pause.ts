@@ -1,6 +1,7 @@
 import type { Prisma } from '../../generated/prisma/client';
 import type { NotificationRecorder } from '../../notifications/prisma-notification-store';
 import { decideHealthPause } from './decide-health-pause';
+import { withItsHalves } from './pause-halves';
 import type { HealthPauseDates } from './plan-health-pause';
 import { applyHealthPause, type Actor } from './settle-health-pause';
 import type { StoredHealthPause } from './stored-health-pause';
@@ -40,6 +41,14 @@ export const applyChange = async (
       subscriptionId: outcome.subscriptionId,
       version: { increment: 1 },
     },
+  });
+  // A screen that showed the pause before this names any of its halves.
+  await transaction.healthPause.updateMany({
+    where: {
+      id: { in: await withItsHalves(transaction, pause), not: pause.id },
+      deletedAt: null,
+    },
+    data: { version: { increment: 1 } },
   });
   await applyHealthPause(transaction, recordNotification, {
     event,

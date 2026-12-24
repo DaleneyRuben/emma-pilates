@@ -1,4 +1,4 @@
-import type { Prisma } from '../../generated/prisma/client';
+import { FreezeState, type Prisma } from '../../generated/prisma/client';
 import type { NotificationRecorder } from '../../notifications/prisma-notification-store';
 import { noClosedDays, openDaysIn } from '../studio-closures/closed-days';
 import {
@@ -7,6 +7,8 @@ import {
   restoreFreezes,
 } from './apply-health-pause-freezes';
 import { writePlanDates, writeSaleMoves } from './apply-health-pause-plans';
+import { passPausesOn } from '../payments/paid-days-of-client';
+import { decidePaidDays, pausesAfter } from './decided-paid-days';
 import { loadHealthPauseFacts } from './load-health-pause';
 import { HealthPauseError } from './health-pause-errors';
 import {
@@ -33,7 +35,7 @@ export const decideHealthPauseRemoval = async (
   });
   const closed = loaded.facts.closedDays ?? noClosedDays;
   const freezes = await restorableFreezes(transaction, current, now);
-  const { planDates, sales } = withoutHealthPause(
+  const { planDates: without, sales } = withoutHealthPause(
     loaded.facts,
     current.subscriptionId,
     freezes.map((effect) => ({
@@ -51,14 +53,33 @@ export const decideHealthPauseRemoval = async (
   if (
     leavesPauseOutside(
       loaded.facts.otherPauses,
-      planDates,
+      without,
       loaded.stored.get(current.subscriptionId)!.startsOn,
       closed,
     )
   ) {
     throw new HealthPauseError('health_pause_other_outside_plan');
   }
+  const kept = await decidePaidDays(transaction, {
+    clientId: current.clientId,
+    subscriptionId: current.subscriptionId,
+    loaded,
+    planDates: without,
+    pauses: pausesAfter(loaded, {
+      restored: freezes
+        .filter((effect) => effect.stateBefore === FreezeState.APPROVED)
+        .map((effect) => ({
+          startsOn: effect.freeze.startsOn,
+          endsOn: effect.endsOnBefore,
+        })),
+    }),
+  });
+  const planDates = new Map<string, HealthPauseDates>([
+    ...without,
+    ...kept.map((plan) => [plan.id, plan] as const),
+  ]);
   return {
+    kept,
     loaded,
     freezes,
     planDates,
@@ -104,7 +125,7 @@ export const removeHealthPause = async (
     back: null,
   },
 ): Promise<HealthPauseDates | null> => {
-  const { loaded, planDates, sales, freezes, returns } =
+  const { loaded, planDates, sales, freezes, returns, kept } =
     await decideHealthPauseRemoval(transaction, current, now);
   const pause = await transaction.healthPause.update({
     where: { id: current.id },
@@ -123,6 +144,11 @@ export const removeHealthPause = async (
   };
   await applyFreezeEffects(transaction, [], current, effectInput);
   await restoreFreezes(transaction, freezes, effectInput);
+  await passPausesOn(
+    transaction,
+    { clientId: current.clientId, actor: actor.audit, now },
+    kept,
+  );
   const back = firstBack(current, freezes) ?? half.back;
   await settleHealthPause(transaction, recordNotification, {
     event: 'removed',

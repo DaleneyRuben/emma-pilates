@@ -8,9 +8,14 @@ import {
 import { addCivilDays } from '../../time/bolivia-time';
 import { daysFrom } from '../health-pause/later-plans';
 import type { AuditActor } from '../../system-identity/authentication/audit-actor';
+import type { PaidDays } from '../health-pause/keep-paid-days';
 import { readOpenSales } from '../health-pause/open-sales';
 import { carryPausesAhead } from '../payments/carry-pauses-ahead';
 import { moveSalesPastPauses } from '../payments/move-sales-past-pauses';
+import {
+  givePaidDaysBack,
+  readPaidDays,
+} from '../payments/paid-days-of-client';
 import { cutSubscription } from '../payments/prisma-start-date-allocation';
 import type { BranchClosure } from './closure-agenda';
 import { readSpentPlans } from './read-spent-plans';
@@ -31,6 +36,8 @@ export type ClosureOfPlans = {
   /** Days no earlier closure had given; none when the Plans gain nothing. */
   daysToAdd: number;
   clients: ClosureOfClient[];
+  /** The days already closed before it. */
+  closedBefore: ClosedDays;
 };
 
 // Few have one, so the rest are not asked one by one.
@@ -94,7 +101,9 @@ export const decideClosureOfPlans = async (
 ): Promise<ClosureOfPlans> => {
   const before = await readClosedDays(transaction);
   const added = daysToGive(closure, before);
-  if (added.length === 0) return { daysToAdd: 0, clients: [] };
+  if (added.length === 0) {
+    return { daysToAdd: 0, clients: [], closedBefore: before };
+  }
   const after: ClosedDays = new Set([...before, ...added]);
   const plans = await transaction.subscription.findMany({
     where: {
@@ -129,7 +138,7 @@ export const decideClosureOfPlans = async (
       saleStarts: new Map(sales.map((sale) => [sale.id, sale.startsOn])),
     });
   }
-  return { daysToAdd: added.length, clients };
+  return { daysToAdd: added.length, clients, closedBefore: before };
 };
 
 export const plansGainingDays = ({ clients }: ClosureOfPlans): number =>
@@ -139,10 +148,18 @@ export const plansGainingDays = ({ clients }: ClosureOfPlans): number =>
 export const writeClosureOfPlans = async (
   transaction: Transaction,
   studioClosureId: string,
-  { clients }: ClosureOfPlans,
+  { clients, closedBefore }: ClosureOfPlans,
   actor: AuditActor,
   now: Date,
 ): Promise<void> => {
+  const paused = await clientsPausedAhead(transaction, clients, now);
+  const paidDays = new Map<string, PaidDays>();
+  for (const clientId of paused) {
+    paidDays.set(
+      clientId,
+      await readPaidDays(transaction, clientId, closedBefore),
+    );
+  }
   const moves: Prisma.StudioClosureMoveCreateManyInput[] = [];
   for (const { plans, sales, saleStarts } of clients) {
     for (const { id, moved } of plans) {
@@ -165,7 +182,7 @@ export const writeClosureOfPlans = async (
   for (const cut of clients.flatMap((client) => client.cuts)) {
     await cutSpentPlan(transaction, studioClosureId, cut, actor, now);
   }
-  for (const clientId of await clientsPausedAhead(transaction, clients, now)) {
+  for (const [clientId, before] of paidDays) {
     const gained = await carryPausesAhead(transaction, {
       clientId,
       actor,
@@ -177,6 +194,7 @@ export const writeClosureOfPlans = async (
       cause: { studioClosureId },
       now,
     });
+    await givePaidDaysBack(transaction, { clientId, actor, now }, before);
   }
 };
 
