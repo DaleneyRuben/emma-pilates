@@ -130,13 +130,16 @@ export function HomeScreen() {
     studioRules?.plansFromPriceCentavos === null && !hasActivePlan && nothingBought;
   // C02f: a Guest Pass is not a paid Plan; its card is the screen's offer.
   const guestPass = hasActivePlan && view.subscription?.guestPass !== undefined;
-  const guestClass = guestPass ? guestClassState(view, bookings, new Date()) : "settled";
+  const guestClass = guestPass
+    ? guestClassState(view, bookings, new Date(), subscription.dataUpdatedAt)
+    : "settled";
   if (guestClass === "loading") return <LoadingHome />;
   // Follow-up 331 (C2, C5): an observed payment holds the Plan, so Inicio
   // offers no booking and no plan row, as without a Plan.
   const bookable = hasActivePlan && pause === undefined;
   const nextClass =
-    hasActivePlan && bookings.data?.status === 200
+    // A list that may miss her free class does not name the next one either.
+    hasActivePlan && guestClass !== "unread" && bookings.data?.status === 200
       ? nextBookedClass(bookings.data.data)
       : undefined;
   // Audit 1.7.0, cause A: without them her next class only disappeared.

@@ -10002,7 +10002,8 @@ C. **The guest class (n.º 57).** Open a class: the footer reads «Es tu clase
    Book again and cancel too late, with the class still ahead: Inicio and Mi
    plan say it was used, as after the class. Stop the server before her
    bookings are read once: both say «No pudimos cargar tus reservas.», never an
-   empty Inicio. Another class now shows «No te quedan clases en tu plan.»,
+   empty Inicio, and **Reintentar** keeps the page in place. Do the same right
+   after booking the guest class: neither says it was used. Another class now shows «No te quedan clases en tu plan.»,
    **Reservar esta clase** off and **Comprar un plan**. Cancel the guest class: the
    pass is free again and the cards go back to B. By API,
    `GET /api/v1/clients/current/subscription` carries
