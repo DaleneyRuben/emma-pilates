@@ -4159,8 +4159,13 @@ tells a captured activation or recovery link apart: `current`, `expired`, or
 safe to delete.
 
 Since EML-001 each file is the real message: `subject`, `text` (plain text),
-and `html` (a simple card in the design palette with the link as a Palo de
-rosa button and as a bare URL). The subjects are «Confirma tu correo para
+and `html` (the look approved for 1.7.0, 3B: the studio's logo, centred text,
+a filled button, and at the foot the link as a bare URL). The logo loads from
+`https://app.emmapilatesstudio.com/imagenes/logo-correo.png`, which the public site
+serves; with the images blocked «Emma Pilates Studio» shows in its place. In
+dark mode the colours change and the logo keeps its light plate, in the
+programs that read an email's own dark colours (Apple Mail does); Gmail and
+Outlook change them their own way. The subjects are «Confirma tu correo para
 activar tu cuenta» (24 horas), «Activa tu cuenta en Emma Pilates Studio»
 (7 días), «Crea una contraseña nueva» (30 minutos), «Confirma tu correo
 nuevo» (24 horas), and, for the current address of an email change, «Alguien
@@ -4168,7 +4173,7 @@ pidió cambiar el correo de tu cuenta» (no link). Links start with
 `AUTHENTICATION_LINK_BASE_URL` (`https://links.emmapilates.test` locally;
 `https://links.emmapilatesstudio.com` on production and `links-staging.` on
 staging, LNK-001, Test 57). Open the `html` value in a browser to see
-the card; the copy comes from design follow-ups 33–38 and the IDN-008 rule.
+it; the copy comes from design follow-ups 33–38 and the IDN-008 rule.
 No file ever holds a raw address in its name or in the worker's log: the
 worker logs a digest of the recipient (`AUTHENTICATION_EMAIL_DIGEST_KEY`),
 and so does `system.email_suppressions` (Test 56).
@@ -5653,7 +5658,8 @@ open the Client app and a Staff Member's the Staff app (ADR-0095).
 Open `http://localhost:3100/client/authentication/verify-email?token=x`.
 Expected: «Abre este enlace en la app» with «Descargar en Google Play»
 (the Client package), `Cache-Control: no-store` and
-`Referrer-Policy: no-referrer`; the token is not on the page. For
+`Referrer-Policy: no-referrer`; the token is not on the page. The logo is the only file it loads, and its
+`Content-Security-Policy` allows no other. No button is filled. For
 `/staff/authentication/recover-password?token=x` the page also offers
 «Continuar en el navegador» to the admin web's `/crear-contrasena?token=x`.
 `/staff/authentication/verify-email` answers `404`.
@@ -6924,8 +6930,8 @@ build (Test 46).
    Date the Booking before that window too:
    `update booking.bookings set created_at = now() - interval '2 days' where session_id = '<session>'`.
    Within a minute her inbox (Perfil → Notificaciones, screen 19) shows
-   «Recordatorio» / «Mañana tienes {clase} a las {hora}.» when the Session
-   is still the next Bolivia day, or «Hoy tienes {clase} a las {hora}.»
+   «Nos vemos mañana a las {hora}» / «{clase}.» when the Session
+   is still the next Bolivia day, or «Nos vemos a las {hora}» / «{clase}.»
    when it is already that day, with the Bolivia clock time. If it is her
    first class and it is tomorrow, she reads the text of Test 268 M instead. Restart the
    worker: the inbox still has one entry.
@@ -6938,15 +6944,13 @@ build (Test 46).
    The reminder goes out within a minute or two, after the minimum check, and
    never for a class that check cancels. At 150 minutes or less she reads the
    sentence of a late cancellation instead. The
-   inbox gains «Hoy: {clase} a las {hora}» / «Puedes cancelar sin perder la
-   clase hasta las {límite}.», the limit being the class minus **Ventana de
-   cancelación** in the studio rules (2 h 30). Past the limit the second line is
-   «Si cancelas ahora, se descuenta la clase.» A guest reads «Puedes cancelar
-   sin perder tu clase de invitada hasta las {límite}.» or «Si cancelas ahora,
-   pierdes tu clase de invitada.» A second restart adds nothing.
+   inbox gains «Nos vemos a las {hora}» / «{clase}. Cancelación hasta las
+   {límite}.», the limit being the class minus **Ventana de cancelación** in the
+   studio rules (2 h 30). Past the limit the second line is «{clase}. Si cancelas
+   ahora, se descuenta.» A guest reads the same limit, or «{clase}. Si cancelas
+   ahora, pierdes tu clase de invitada.» A second restart adds nothing.
    - **Before 10:00.** For a class tomorrow at 07:00, at 20:00 today:
-     «Mañana: {clase} a las 07:00» / «Puedes cancelar sin perder la clase hasta
-     las 04:30.» A class at exactly 10:00 gets it at 07:00 of its day. With the
+     «Nos vemos mañana a las 07:00» / «{clase}. Cancelación hasta las 04:30.» A class at exactly 10:00 gets it at 07:00 of its day. With the
      worker off from 20:00 to midnight, it is not sent at dawn.
    - **Booked late.** Whoever books once it was due (3 hours before, or 20:00)
      gets none. Booked inside the last 24 hours but before that: only this one.
@@ -6957,8 +6961,10 @@ build (Test 46).
    (Mis reservas → Cancelar). Moving the Session into either window leaves
    her inbox without a new reminder.
 4. **The push**, when a development build is registered (Test 46), plays
-   the standard sound and shows «Recordatorio» / «Tienes una clase próxima.
-   Abre la app para ver el detalle.» The class name stays in the inbox.
+   the standard sound and shows the same title and text as the inbox, with the
+   phone locked too (11C). Tapping it opens Mis reservas. An Evaluation's
+   reminder still says only «Recordatorio» / «Tienes una cita próxima. Abre la
+   app para ver el detalle.»
 
 Drop the copy afterwards: `dropdb pilates_test_class_reminders`.
 
@@ -15748,7 +15754,7 @@ I. **Receipt rejected.** «Comprobante rechazado» / «Motivo: El monto no coinc
 J. **Staff.** The staff inbox row shows the message alone; the title is on the locked screen. Nutritionist: «Evaluación reprogramada» / «Valeria Quiroga: ahora es el mar 1 dic, 11:00. Antes era el vie 27 nov, 10:00.» Administrator: «Asistencia por revisar» / «Andrea marcó asistencia y recepción no: Reformer Pilates, mié 2 dic, 18:30.» Any role: «Tu QR de cobro tiene un problema» / «Sube uno nuevo para que puedan pagarte.», after the quoted reason when there is one.
 K. **Pause approved.** With bookings cancelled: «Tu plan ahora vence el 8 ene. Se canceló 1 reserva y la clase volvió a tu plan.» (or «Se cancelaron 2 reservas y las clases volvieron a tu plan.»); locked screen: only «Tu plan ahora vence el 8 ene.» With nothing cancelled: «Del 1 al 10 nov: tu plan ahora vence el 9 feb.», as before.
 L. **A guest on the waitlist.** Fill a class, then join its waitlist with a guest first and a Client with a Plan second. Free one place: the Client with a Plan gets it, and the guest stays first in the list with no notice. With only guests waiting, the place stays free for a direct booking. Raise the capacity by two, so two places open at once: the guest gets one and her pass shows as used. (Freed one by one, each place is the last one and goes to a Client with a Plan.) She cancels in time: the pass comes back, and she can book another class. A skipped guest who buys a Plan and taps **Reservar esta clase** gets the place that stayed free, not «Llena».
-M. **Her first class.** As a new Client, book a class for tomorrow more than 24 hours ahead. 24 hours before it: «Mañana es tu primera clase: 19:00» / «Trae medias antideslizantes y llega 5 a 10 minutos antes.»; locked screen: the usual «Recordatorio», without the class. Any other class keeps «Mañana tienes Mat Pilates a las 19:00.» A Guest Pass gets it too. As the trainer, mark her «Asistió». From 09:00 the next day (the job runs every hour): «¿Cómo te fue en tu primera clase?» / «Elige tu próxima clase cuando quieras.», whole on the locked screen too, with **Reservar una clase**. She gets it once in her life.
+M. **Her first class.** As a new Client, book a class for tomorrow more than 24 hours ahead. 24 hours before it: «¡Mañana es tu primera clase!» / «A las 19:00. Trae medias antideslizantes.», the same on the locked screen. Any other class says «Nos vemos mañana a las 19:00» / «Mat Pilates.» A Guest Pass gets it too. As the trainer, mark her «Asistió». From 09:00 the next day (the job runs every hour): «¿Cómo te fue en tu primera clase?» / «Elige tu próxima clase cuando quieras.», whole on the locked screen too, with **Reservar una clase**. She gets it once in her life.
    - Marked late: it goes out within the hour, from 09:00, up to the third day after the class. Later, or never marked, she is asked nothing.
    - Changed from «Asistió» to «Faltó» before it goes out: nothing. From «Faltó» to «Asistió»: it goes out. After it went out, a correction changes nothing.
    - Marked «Faltó»: her next class counts as the first, with both notices. If the reminder of that next class went out before she was marked, it kept the usual text.

@@ -154,8 +154,8 @@ describe('class reminder worker', () => {
         type: 'class_reminder_day',
         businessEventKey: `class-reminder-day:${booking.id}`,
         // It is the first class this Client ever booked.
-        title: `Mañana es tu primera clase: ${boliviaClock(startsAt)}`,
-        message: 'Trae medias antideslizantes y llega 5 a 10 minutos antes.',
+        title: '¡Mañana es tu primera clase!',
+        message: `A las ${boliviaClock(startsAt)}. Trae medias antideslizantes.`,
         destinationType: 'booking',
         destinationId: booking.id,
       }),
@@ -191,8 +191,8 @@ describe('class reminder worker', () => {
     ).resolves.toEqual([
       expect.objectContaining({
         type: 'class_reminder_hour',
-        title: `Hoy: ${classType.name} a las 12:00`,
-        message: 'Puedes cancelar sin perder la clase hasta las 09:30.',
+        title: 'Nos vemos a las 12:00',
+        message: `${classType.name}. Cancelación hasta las 09:30.`,
         destinationId: booked.id,
       }),
     ]);
@@ -220,8 +220,8 @@ describe('class reminder worker', () => {
         where: { businessEventKey: `class-reminder-hour:${booking.id}` },
       }),
     ).resolves.toMatchObject({
-      title: `Hoy: ${classType.name} a las 12:00`,
-      message: 'Si cancelas ahora, se descuenta la clase.',
+      title: 'Nos vemos a las 12:00',
+      message: `${classType.name}. Si cancelas ahora, se descuenta.`,
     });
   });
 

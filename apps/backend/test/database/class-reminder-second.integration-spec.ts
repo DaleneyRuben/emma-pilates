@@ -140,8 +140,8 @@ describe('the second class reminder (PostgreSQL)', () => {
 
     await expect(reminders(booking.id)).resolves.toEqual([
       [
-        `Mañana: ${classType.name} a las 07:00`,
-        'Puedes cancelar sin perder la clase hasta las 04:30.',
+        'Nos vemos mañana a las 07:00',
+        `${classType.name}. Cancelación hasta las 04:30.`,
       ],
     ]);
   });
@@ -156,8 +156,8 @@ describe('the second class reminder (PostgreSQL)', () => {
 
     await expect(reminders(booking.id)).resolves.toEqual([
       [
-        `Hoy: ${classType.name} a las 10:00`,
-        'Puedes cancelar sin perder la clase hasta las 07:30.',
+        'Nos vemos a las 10:00',
+        `${classType.name}. Cancelación hasta las 07:30.`,
       ],
     ]);
   });
@@ -169,8 +169,8 @@ describe('the second class reminder (PostgreSQL)', () => {
 
     await expect(reminders(booking.id)).resolves.toEqual([
       [
-        `Hoy: ${classType.name} a las 18:00`,
-        'Puedes cancelar sin perder tu clase de invitada hasta las 15:30.',
+        'Nos vemos a las 18:00',
+        `${classType.name}. Cancelación hasta las 15:30.`,
       ],
     ]);
   });
@@ -218,8 +218,8 @@ describe('the second class reminder (PostgreSQL)', () => {
     await run(at(12, 17));
     const sent = [
       [
-        `Hoy: ${classType.name} a las 20:00`,
-        'Puedes cancelar sin perder la clase hasta las 17:30.',
+        'Nos vemos a las 20:00',
+        `${classType.name}. Cancelación hasta las 17:30.`,
       ],
     ];
     await expect(reminders(booking.id)).resolves.toEqual(sent);
@@ -250,7 +250,7 @@ describe('the second class reminder (PostgreSQL)', () => {
 
     await expect(reminders(early.booking.id)).resolves.toHaveLength(1);
     await expect(reminders(late.booking.id)).resolves.toEqual([
-      [`Hoy: ${classType.name} a las 19:00`, expect.any(String)],
+      ['Nos vemos a las 19:00', expect.any(String)],
     ]);
   });
 });

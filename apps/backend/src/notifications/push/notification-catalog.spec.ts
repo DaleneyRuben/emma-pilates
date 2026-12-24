@@ -50,8 +50,6 @@ const silent = [
 const privateTypes = [
   'evaluation_reminder_day',
   'evaluation_reminder_hour',
-  'class_reminder_day',
-  'class_reminder_hour',
   // Owner, 2026-12-23: «Te falta un paso», before her purchase expires.
   'purchase_unfinished',
   'evaluation_cancelled_by_studio',
@@ -103,6 +101,23 @@ describe('notification catalog (ADR-0070)', () => {
         body: 'Tienes una notificación nueva.',
       },
     });
+  });
+
+  // 11C (owner, 2026-12-24): a class is said whole; an Evaluation never is.
+  it('reads the class reminders whole, and keeps those of an Evaluation private', () => {
+    for (const kind of ['day', 'hour']) {
+      expect(presentNotification(`class_reminder_${kind}`)).toEqual({
+        sound: true,
+        lockScreen: 'entry',
+      });
+      expect(presentNotification(`evaluation_reminder_${kind}`)).toEqual({
+        sound: true,
+        lockScreen: {
+          title: 'Recordatorio',
+          body: 'Tienes una cita próxima. Abre la app para ver el detalle.',
+        },
+      });
+    }
   });
 
   it('names a refused freeze as the pause of her plan', () => {

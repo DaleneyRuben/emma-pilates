@@ -40,20 +40,10 @@ const catalog: Record<string, PushPresentation> = {
       body: 'Tienes una cita próxima. Abre la app para ver el detalle.',
     },
   },
-  class_reminder_day: {
-    sound: true,
-    lockScreen: {
-      title: 'Recordatorio',
-      body: 'Tienes una clase próxima. Abre la app para ver el detalle.',
-    },
-  },
-  class_reminder_hour: {
-    sound: true,
-    lockScreen: {
-      title: 'Recordatorio',
-      body: 'Tienes una clase próxima. Abre la app para ver el detalle.',
-    },
-  },
+  // 11C (owner, 2026-12-24): the class, its time and until when she can
+  // cancel, never her name. An Evaluation's reminder stays private.
+  class_reminder_day: { sound: true, lockScreen: 'entry' },
+  class_reminder_hour: { sound: true, lockScreen: 'entry' },
   // Owner, 2026-12-23: her unfinished purchase, before it expires. Money stays
   // off the lock screen (ADR-0025).
   purchase_unfinished: {

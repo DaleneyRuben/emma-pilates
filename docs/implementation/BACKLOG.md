@@ -1424,6 +1424,8 @@ Decisions (blanket approval, 2026-10-23), taken before the code:
   lock screen does not name the class): sound on, lock-screen title
   «Recordatorio», body «Tienes una clase próxima. Abre la app para ver el
   detalle.». The existing push dispatch transport is unchanged.
+  Replaced by 11C (owner, 2026-12-24): new words, and the lock screen shows
+  them whole.
 - The expiry reminder stays one per Subscription
   (`subscription-expiring:{subscriptionId}`). It matches an active
   Subscription whose `ends_on` is today through three Bolivia days ahead,
