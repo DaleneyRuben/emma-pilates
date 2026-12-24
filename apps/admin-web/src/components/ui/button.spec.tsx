@@ -33,6 +33,27 @@ describe("Button busy state (follow-up 93)", () => {
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
+  it("sends once on a double click, before the request is drawn (6-05)", async () => {
+    const user = userEvent.setup();
+    const onClick = jest.fn();
+    const onSubmit = jest.fn((event: SubmitEvent) => event.preventDefault());
+    render(
+      <form onSubmit={(event) => onSubmit(event.nativeEvent as SubmitEvent)}>
+        <Button busy={false} onClick={onClick}>
+          Cancelar clase
+        </Button>
+        <Button type="submit" busy={false}>
+          Guardar
+        </Button>
+      </form>,
+    );
+
+    await user.dblClick(screen.getByRole("button", { name: "Cancelar clase" }));
+    await user.dblClick(screen.getByRole("button", { name: "Guardar" }));
+    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+  });
+
   it("shows no spinner and works normally when not busy", async () => {
     const user = userEvent.setup();
     const onClick = jest.fn();

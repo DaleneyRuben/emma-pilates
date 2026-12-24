@@ -88,14 +88,14 @@ export function Button({
   size,
   asChild = false,
   type = "button",
-  busy = false,
+  busy,
   disabled,
   children,
   onClick,
   ...props
 }: ButtonProps) {
   const Component = asChild ? Slot.Root : "button";
-  const working = busy && !asChild;
+  const working = busy === true && !asChild;
 
   return (
     <Component
@@ -111,7 +111,10 @@ export function Button({
       disabled={working ? false : disabled}
       aria-busy={working ? true : undefined}
       onClick={(event: React.MouseEvent<HTMLButtonElement>) => {
-        if (working) {
+        // The second click of a double one comes before the page draws the
+        // first one's request (6-05).
+        const repeated = busy !== undefined && event.detail > 1;
+        if (working || repeated) {
           event.preventDefault();
           return;
         }
