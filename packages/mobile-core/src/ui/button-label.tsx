@@ -1,14 +1,16 @@
+import { useState } from "react";
 import { ActivityIndicator, StyleSheet, View } from "react-native";
 
+import { busyLabelLayout, spinnerBox } from "./busy-label-layout";
 import { Glyph, type GlyphName } from "./glyph";
 import { Text } from "./text";
 import { colors, spacing } from "./tokens";
 import type { TextTone, TextVariant } from "./type-scale";
 
 /**
- * A button's label, or while its request is in flight a spinner in its place
- * (follow-up 93). The label stays, invisible, so the button keeps its size;
- * the wrapper hides it, never the text's own style (follow-up 285, rule 5).
+ * A button's label and, while its request is in flight, a spinner beside the
+ * words (C04y, audit 1-20) or in its icon's place. The words stay readable
+ * and in their own box, so the button keeps its size and its lines.
  */
 export function ButtonLabel({
   busy = false,
@@ -32,50 +34,78 @@ export function ButtonLabel({
 }) {
   // E-K02: the phone's own mark is a little larger beside the Bold 19.
   const large = icon === "whatsapp" && variant === "boton";
+  const iconSize = icon === undefined ? 0 : large ? 20 : 18;
+  // Measured from the start, so the words are known before the first tap.
+  const [width, setWidth] = useState(0);
+  const [textWidth, setTextWidth] = useState(0);
+  const beside = busy ? busyLabelLayout({ iconSize, textWidth, width }) : null;
   return (
-    <>
-      {/* BUG7: never flattened, so the button's children keep their order
-          when the opacity comes back (Fabric aborted on «Confirmar rechazo»). */}
-      <View
-        collapsable={false}
-        style={[styles.label, icon !== undefined && styles.withIcon, busy && styles.hidden]}
-        testID={busy ? "button-label-hidden" : "button-label"}
-      >
-        {/* #24 (Android): the label was measured short («Subir factura»
+    // BUG7: never flattened, so the button's children keep their order
+    // when the spinner leaves (Fabric aborted on «Confirmar rechazo»).
+    <View
+      collapsable={false}
+      onLayout={({ nativeEvent }) => setWidth(nativeEvent.layout.width)}
+      style={[styles.label, icon !== undefined && styles.withIcon]}
+      testID="button-label"
+    >
+      {/* #24 (Android): the label was measured short («Subir factura»
             drew as «Subir»), so it spans the button and centres itself rather
             than trusting its own measured width; a new label gets a fresh view. */}
-        {icon === undefined ? null : (
-          <Glyph
-            color={
-              tone === "onDark" || tone === "button"
-                ? colors.onPrimary
-                : tone === "destructivo"
-                  ? colors.destructivo
-                  : colors.text
-            }
-            name={icon}
-            size={large ? 20 : 18}
-            strokeWidth={large ? 1.8 : 1.7}
-            testID={`button-icon-${icon}`}
-          />
-        )}
-        <Text key={label} style={styles.text} tone={tone} variant={variant}>
-          {label}
-        </Text>
-      </View>
+      {icon === undefined ? null : (
+        <Glyph
+          color={
+            tone === "onDark" || tone === "button"
+              ? colors.onPrimary
+              : tone === "destructivo"
+                ? colors.destructivo
+                : colors.text
+          }
+          name={icon}
+          size={iconSize}
+          strokeWidth={large ? 1.8 : 1.7}
+          style={busy ? styles.hidden : undefined}
+          testID={`button-icon-${icon}`}
+        />
+      )}
+      <Text
+        key={label}
+        onTextLayout={({ nativeEvent }) =>
+          setTextWidth(Math.max(0, ...nativeEvent.lines.map((line) => line.width)))
+        }
+        style={[
+          styles.text,
+          // The board's order: the ring, then the words; only the drawing moves.
+          beside !== null && {
+            transform: [{ translateX: beside.shift }, { scale: beside.scale }],
+          },
+        ]}
+        tone={tone}
+        variant={variant}
+      >
+        {label}
+      </Text>
       {/* BUG7: always mounted, stopped and hidden when idle, so ending busy
-          never removes a child while the label changes. */}
+            never removes a child while the label changes. */}
       <ActivityIndicator
         animating={busy}
         color={spinnerColor}
         hidesWhenStopped
         size="small"
-        style={styles.spinner}
+        style={[
+          styles.spinner,
+          beside !== null && {
+            left: beside.spinnerLeft,
+            transform: [{ scale: ringScale * beside.scale }],
+          },
+        ]}
         testID={busy ? testID : `${testID}-idle`}
       />
-    </>
+    </View>
   );
 }
+
+/** The 20 pt system spinner at the board's 16. */
+const ringScale = 0.8;
 
 const styles = StyleSheet.create({
   hidden: {
@@ -89,11 +119,5 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     justifyContent: "center",
   },
-  spinner: {
-    bottom: 0,
-    left: 0,
-    position: "absolute",
-    right: 0,
-    top: 0,
-  },
+  spinner: { bottom: 0, position: "absolute", top: 0, width: spinnerBox },
 });
