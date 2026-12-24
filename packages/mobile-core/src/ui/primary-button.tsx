@@ -18,6 +18,8 @@ type PrimaryButtonProps = {
   /** «compact» for the 48 pt action inside a card. */
   size?: "compact" | "regular";
   testID?: string;
+  /** 344q: beside another button, 8 pt at each side so its words stay on one line. */
+  tight?: boolean;
   /** «error» and «destructivo» are an action that ends something (cancel,
    * close, reject): an outline in Destructivo, never filled (owner decision 10).
    * «onDark» is the solid action on a 600 ground (C17v): white with an ink label. */
@@ -38,6 +40,7 @@ export function PrimaryButton({
   busy = false,
   size = "regular",
   testID,
+  tight = false,
   tone = "primary",
 }: PrimaryButtonProps) {
   // Busy keeps the fill: a disabled look would read as unavailable, not as working.
@@ -58,6 +61,7 @@ export function PrimaryButton({
       style={[
         styles.button,
         size === "compact" && styles.compact,
+        tight && styles.tight,
         ending && styles.destructivo,
         greyed && styles.disabled,
       ]}
@@ -99,4 +103,5 @@ const styles = StyleSheet.create({
     borderColor: colors.destructivo,
   },
   disabled: { opacity: 0.4 },
+  tight: { paddingHorizontal: spacing.sm },
 });

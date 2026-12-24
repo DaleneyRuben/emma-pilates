@@ -1,5 +1,6 @@
 import {
   OnEmphasisButton,
+  referralCodeVariant,
   ShareableReferralCodeCard,
   spacing,
   surfaces,
@@ -33,7 +34,14 @@ export function InactiveReferralCodeCard({
         <Text tone="onRose" variant="etiqueta">
           Tu código
         </Text>
-        <Text selectable tone="onRose" variant="cifra-grande">
+        <Text
+          adjustsFontSizeToFit
+          numberOfLines={1}
+          // C16h: 38, and the sizes of the card with a plan once it no longer fits.
+          selectable
+          tone="onRose"
+          variant={code.length <= 14 ? "cifra-grande" : referralCodeVariant(code)}
+        >
           {code}
         </Text>
         <Text tone="onRose" variant="cuerpo">

@@ -227,10 +227,13 @@ describe("no tinted discs behind icons", () => {
 });
 
 describe("PersonAvatar", () => {
-  it("draws white pastilla initials on a 600 circle", async () => {
+  it("draws the initials in Fira SemiBold 14, Plomo on #EFE1DD (344j)", async () => {
     const screen = await render(<PersonAvatar name="Carla Prueba" photoUri={null} size={40} />);
 
-    expect(screen.getByText("CP")).toHaveStyle({ ...textVariants.pastilla, color: "#4A4A4A" });
+    expect(screen.getByText("CP")).toHaveStyle({
+      ...textVariants["boton-chico"],
+      color: "#4A4A4A",
+    });
     expect(screen.toJSON()).toHaveStyle({ backgroundColor: "#EFE1DD" });
   });
 });

@@ -74,10 +74,17 @@ export function ProfileRow({
 }
 
 /** A Perfil section's rows between lines, split by hairlines. */
-export function ProfileRowCard({ children }: { children: ReactNode }) {
+export function ProfileRowCard({
+  children,
+  closed = false,
+}: {
+  children: ReactNode;
+  /** C18p3: «Plan actual» alone, as the closed card her plan would fill. */
+  closed?: boolean;
+}) {
   const rows = Children.toArray(children).filter(isValidElement);
   return (
-    <View style={styles.card}>
+    <View style={closed ? styles.closed : styles.card}>
       {rows.map((row, index) => (
         <Fragment key={row.key ?? index}>
           {index === 0 ? null : <View style={styles.hairline} testID="profile-row-divider" />}
@@ -90,6 +97,7 @@ export function ProfileRowCard({ children }: { children: ReactNode }) {
 
 const styles = StyleSheet.create({
   card: { ...surfaces.card, overflow: "hidden" },
+  closed: { ...surfaces.outlined, justifyContent: "center", minHeight: 64, paddingHorizontal: 14 },
   // Redesign (kit `menu`): the icon on a 40 pt 100 disc.
   disc: {
     alignItems: "center",

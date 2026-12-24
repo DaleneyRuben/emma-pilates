@@ -15,7 +15,7 @@ type Answer = EmailChangeCompletionResultDto["status"];
 /** `unanswered`: no answer came. `used`: a second try, after one whose answer was lost. */
 type Outcome = Answer | "unanswered" | "used";
 
-type Shown = { badge: OutcomeBadgeProps; title: string; body?: string };
+type Shown = { badge?: OutcomeBadgeProps; title: string; body?: string };
 
 /**
  * OQ-9 (a): the button names the person's own home (E-A10 «Ir a mi agenda»);
@@ -63,7 +63,6 @@ const copy: Record<Outcome, Shown> = {
   },
   // C26d: the title says it all.
   invalid: {
-    badge: { icon: "alert", tone: "primary" },
     title: "Enlace no válido",
   },
   email_unavailable: {

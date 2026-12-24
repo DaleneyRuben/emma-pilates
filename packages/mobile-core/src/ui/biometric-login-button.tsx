@@ -34,10 +34,11 @@ export function BiometricWelcome({ error, onUnlock, onUseAnotherAccount }: Biome
 
   return (
     <View style={styles.welcome} testID="biometric-welcome">
-      <Text accessibilityRole="header" style={styles.centered} variant="titulo-bloque">
+      <Text accessibilityRole="header" style={styles.centered} variant="titulo-seccion">
         Hola de nuevo
       </Text>
       {error === null ? null : <FormAlert surface="sheet">{error}</FormAlert>}
+      <View style={styles.beforeButton} />
       <BiometricLoginButton
         busy={busy === "unlock"}
         disabled={busy !== null}
@@ -80,8 +81,8 @@ export function BiometricLoginButton({
       testID="login-biometric-unlock"
     >
       <View style={[styles.content, busy && styles.hidden]}>
-        <Glyph color={colors.onPrimary} name={copy.glyph} size={22} strokeWidth={1.6} />
-        <Text tone="onDark" variant="boton">
+        <Glyph color={colors.onPrimary} name={copy.glyph} size={18} strokeWidth={1.6} />
+        <Text tone="button" variant="boton">
           {copy.unlockLabel}
         </Text>
       </View>
@@ -93,6 +94,8 @@ export function BiometricLoginButton({
 }
 
 const styles = StyleSheet.create({
+  // C01w: 30 over the button, less the gaps around this.
+  beforeButton: { height: 2 },
   button: {
     alignItems: "center",
     backgroundColor: colors.primary,
@@ -104,7 +107,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
   },
   centered: { textAlign: "center" },
-  content: { alignItems: "center", flexDirection: "row", gap: spacing.smd },
+  content: { alignItems: "center", flexDirection: "row", gap: spacing.sm },
   hidden: { opacity: 0 },
   spinner: { ...StyleSheet.absoluteFill },
   welcome: { gap: spacing.mdLg },

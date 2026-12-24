@@ -113,6 +113,7 @@ export function PlansScreen({ route }: { route?: { params?: PlansParams } }) {
         backLabel={backLabel}
         fullBleed
         onBack={() => navigation.goBack()}
+        tabletWidth={comingSoon ? 720 : undefined}
         title={comingSoon ? comingSoonTitle : "Elige tu plan"}
       />
       {plans.isPending || paymentPending || blocked ? (

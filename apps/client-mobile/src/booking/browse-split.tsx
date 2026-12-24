@@ -63,6 +63,7 @@ export function BrowseSplit({
         {oneRow ? null : pills}
       </ScreenHeader>
       <SplitPanels
+        ruled
         detail={<SessionPanel onClose={close} sessionId={shownId} soon={soon} />}
         list={
           <FootScrollView

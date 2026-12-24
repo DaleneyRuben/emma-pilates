@@ -208,7 +208,7 @@ export function FreezeCard({
       {error === null ? null : (
         // On white, never straight on the 100 screen (follow-up 285, rule 3).
         <View style={styles.errorCard}>
-          <InlineError>{error}</InlineError>
+          <InlineError row>{error}</InlineError>
         </View>
       )}
       <ConfirmationSheet

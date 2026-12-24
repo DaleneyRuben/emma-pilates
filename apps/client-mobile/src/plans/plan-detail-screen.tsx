@@ -277,24 +277,21 @@ export function PlanDetailScreen({ route }: { route: { params: { planId: string 
                 />
               )}
               {keepsDiscount === null ? null : (
-                <Rule
-                  joined={renewalStartsOn === undefined ? undefined : gap}
-                  text={`Para mantener tu ${keepsDiscount.percent} % de descuento, elige el ${formatCivilDate(keepsDiscount.day)} o antes.`}
-                />
+                <Text
+                  // Owner, 2026-12-23 (idea 9): loose under the days, no lines.
+                  testID="keeps-discount"
+                  variant="cuerpo"
+                >
+                  {`Para mantener tu ${keepsDiscount.percent} % de descuento, elige el ${formatCivilDate(keepsDiscount.day)} o antes.`}
+                </Text>
               )}
               {opening === null || renewalStartsOn !== undefined ? null : (
-                <Rule
-                  joined={keepsDiscount === null ? undefined : gap}
-                  text={`Abrimos el ${formatCivilDate(opening)}.`}
-                />
+                <Rule text={`Abrimos el ${formatCivilDate(opening)}.`} />
               )}
               {firstStart === null || renewalStartsOn !== undefined ? null : beforeGuestClass ? (
                 <NoticeRow danger message={bookedClassRule} />
               ) : (
-                <Rule
-                  joined={keepsDiscount === null && opening === null ? undefined : gap}
-                  text={bookedClassRule}
-                />
+                <Rule joined={opening === null ? undefined : gap} text={bookedClassRule} />
               )}
               <PlanBreakdown joined={underLine ? gap : undefined} plan={detail} />
               {error === null ? null : <NoticeRow danger message={error} />}

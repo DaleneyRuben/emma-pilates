@@ -178,7 +178,11 @@ export function NextEvaluationCard({
             style={[styles.initials, secondary && styles.initialsOnCard]}
             testID="evaluation-initials"
           >
-            <Text allowFontScaling={false} tone={tone} variant="pastilla">
+            <Text
+              allowFontScaling={false}
+              tone={tone}
+              variant={secondary ? "pastilla" : "boton-chico"}
+            >
               {initials(evaluation.nutritionistName)}
             </Text>
           </View>
