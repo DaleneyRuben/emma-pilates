@@ -420,7 +420,7 @@
    "x": 5170,
    "y": 4932,
    "w": 390,
-   "h": 844,
+   "h": 846,
    "title": "C10e · Pago · no se guardó el QR"
   },
   "C11-pago-en-revision.dc.html": {
@@ -2261,35 +2261,35 @@
    "x": 11750,
    "y": 20372,
    "w": 390,
-   "h": 844,
+   "h": 871,
    "title": "C10e2 · Pago · falló la subida del comprobante"
   },
   "C10e3-pago-tipo-de-archivo.dc.html": {
    "x": 12220,
    "y": 20372,
    "w": 390,
-   "h": 844,
+   "h": 850,
    "title": "C10e3 · Pago · subida rechazada: tipo de archivo"
   },
   "C10e4-pago-imagen-ilegible.dc.html": {
    "x": 12690,
    "y": 20372,
    "w": 390,
-   "h": 844,
+   "h": 871,
    "title": "C10e4 · Pago · subida rechazada: imagen ilegible"
   },
   "C10e5-pago-fallo-el-envio.dc.html": {
    "x": 13160,
    "y": 20372,
    "w": 390,
-   "h": 844,
+   "h": 871,
    "title": "C10e5 · Pago · falló el envío del comprobante"
   },
   "C10e6-pago-no-se-guardaron-los-datos.dc.html": {
    "x": 13630,
    "y": 20372,
    "w": 390,
-   "h": 844,
+   "h": 871,
    "title": "C10e6 · Pago · «Guardar para próximos pagos» no se pudo guardar"
   },
   "C10u2-pago-preparando-foto.dc.html": {
@@ -3985,6 +3985,153 @@
    "w": 390,
    "h": 1084,
    "title": "C27f · Bienvenida · letra grande"
+  },
+  "C01c8-revisa-tu-correo-320.dc.html": {
+   "x": 0,
+   "y": 39534,
+   "w": 320,
+   "h": 640,
+   "title": "C01c8 · Revisa tu correo · teléfono de 320"
+  },
+  "C01c9-revisa-tu-correo-letra-grande.dc.html": {
+   "x": 400,
+   "y": 39534,
+   "w": 390,
+   "h": 844,
+   "title": "C01c9 · Revisa tu correo · letra grande"
+  },
+  "C01b5c-registrate-codigo-de-una-amiga-320.dc.html": {
+   "x": 870,
+   "y": 39534,
+   "w": 320,
+   "h": 640,
+   "title": "C01b5c · Regístrate · código de una amiga, teléfono de 320"
+  },
+  "C02w-inicio-en-pausa.dc.html": {
+   "x": 1270,
+   "y": 39534,
+   "w": 390,
+   "h": 844,
+   "title": ""
+  },
+  "C02w2-inicio-en-pausa-ya-hay-dias.dc.html": {
+   "x": 1740,
+   "y": 39534,
+   "w": 390,
+   "h": 844,
+   "title": "C02w2 · Inicio en pausa · ya hay días libres"
+  },
+  "C02w3-inicio-en-pausa-con-clase.dc.html": {
+   "x": 2210,
+   "y": 39534,
+   "w": 390,
+   "h": 848,
+   "title": "C02w3 · Inicio · con una clase antes de la pausa"
+  },
+  "C02w4-inicio-en-pausa-320.dc.html": {
+   "x": 2680,
+   "y": 39534,
+   "w": 320,
+   "h": 910,
+   "title": "C02w4 · Inicio · la pausa, teléfono de 320"
+  },
+  "C02w5-inicio-en-pausa-letra-grande.dc.html": {
+   "x": 3080,
+   "y": 39534,
+   "w": 390,
+   "h": 965,
+   "title": "C02w5 · Inicio · la pausa, letra grande"
+  },
+  "C10h-pago-enviando.dc.html": {
+   "x": 0,
+   "y": 40979,
+   "w": 390,
+   "h": 844,
+   "title": "C10h · Pago · enviando"
+  },
+  "C10h2-pago-otro-comprobante.dc.html": {
+   "x": 470,
+   "y": 40979,
+   "w": 390,
+   "h": 844,
+   "title": "C10h2 · Pago · otro comprobante tras un rechazo"
+  },
+  "C10r2-regulariza-tu-pago-al-entrar.dc.html": {
+   "x": 940,
+   "y": 40979,
+   "w": 390,
+   "h": 844,
+   "title": "C10r2 · Regulariza tu pago · al entrar"
+  },
+  "C10r3-regulariza-tu-pago-rechazado.dc.html": {
+   "x": 1410,
+   "y": 40979,
+   "w": 390,
+   "h": 844,
+   "title": "C10r3 · Regulariza tu pago · comprobante rechazado"
+  },
+  "C10r4-regulariza-tu-pago-en-revision.dc.html": {
+   "x": 1880,
+   "y": 40979,
+   "w": 390,
+   "h": 844,
+   "title": "C10r4 · Regulariza tu pago · en revisión"
+  },
+  "C10r5-regulariza-tu-pago-320.dc.html": {
+   "x": 2350,
+   "y": 40979,
+   "w": 320,
+   "h": 803,
+   "title": "C10r5 · Regulariza tu pago · teléfono de 320"
+  },
+  "C10r6-regulariza-tu-pago-letra-grande.dc.html": {
+   "x": 2750,
+   "y": 40979,
+   "w": 390,
+   "h": 916,
+   "title": "C10r6 · Regulariza tu pago · letra grande"
+  },
+  "C10s-pago-320.dc.html": {
+   "x": 3220,
+   "y": 40979,
+   "w": 320,
+   "h": 760,
+   "title": "C10s · Pago · teléfono de 320"
+  },
+  "C10s2-pago-320-con-comprobante.dc.html": {
+   "x": 3620,
+   "y": 40979,
+   "w": 320,
+   "h": 808,
+   "title": "C10s2 · Pago · teléfono de 320, con el comprobante"
+  },
+  "C10s3-pago-letra-grande.dc.html": {
+   "x": 4020,
+   "y": 40979,
+   "w": 390,
+   "h": 861,
+   "title": "C10s3 · Pago · letra grande"
+  },
+  "C10s4-pago-letra-grande-con-comprobante.dc.html": {
+   "x": 4490,
+   "y": 40979,
+   "w": 390,
+   "h": 928,
+   "title": "C10s4 · Pago · letra grande, con el comprobante"
+  },
+  "C11p-pago-en-revision-320.dc.html": {
+   "x": 4960,
+   "y": 40979,
+   "w": 320,
+   "h": 568,
+   "title": "C11p · Tu pago está en revisión · teléfono de 320"
+  },
+  "C11p2-pago-en-revision-letra-grande.dc.html": {
+   "x": 5360,
+   "y": 40979,
+   "w": 390,
+   "h": 844,
+   "title": "C11p2 · Tu pago está en revisión · letra grande"
   }
  },
  "order": [
@@ -4553,7 +4700,28 @@
   "C27c-bienvenida-nombre-largo.dc.html",
   "C27d-bienvenida-dos-pasos.dc.html",
   "C27e-bienvenida-320.dc.html",
-  "C27f-bienvenida-letra-grande.dc.html"
+  "C27f-bienvenida-letra-grande.dc.html",
+  "C01c8-revisa-tu-correo-320.dc.html",
+  "C01c9-revisa-tu-correo-letra-grande.dc.html",
+  "C01b5c-registrate-codigo-de-una-amiga-320.dc.html",
+  "C02w-inicio-en-pausa.dc.html",
+  "C02w2-inicio-en-pausa-ya-hay-dias.dc.html",
+  "C02w3-inicio-en-pausa-con-clase.dc.html",
+  "C02w4-inicio-en-pausa-320.dc.html",
+  "C02w5-inicio-en-pausa-letra-grande.dc.html",
+  "C10h-pago-enviando.dc.html",
+  "C10h2-pago-otro-comprobante.dc.html",
+  "C10r2-regulariza-tu-pago-al-entrar.dc.html",
+  "C10r3-regulariza-tu-pago-rechazado.dc.html",
+  "C10r4-regulariza-tu-pago-en-revision.dc.html",
+  "C10r5-regulariza-tu-pago-320.dc.html",
+  "C10r6-regulariza-tu-pago-letra-grande.dc.html",
+  "C10s-pago-320.dc.html",
+  "C10s2-pago-320-con-comprobante.dc.html",
+  "C10s3-pago-letra-grande.dc.html",
+  "C10s4-pago-letra-grande-con-comprobante.dc.html",
+  "C11p-pago-en-revision-320.dc.html",
+  "C11p2-pago-en-revision-letra-grande.dc.html"
  ],
  "notes": {
   "n-inicio": {
@@ -4700,6 +4868,20 @@
    "x": 0,
    "y": 37674,
    "text": "Mi plan y Bienvenida · tableros nuevos",
+   "kind": "title1",
+   "maxW": 3000
+  },
+  "n-correo-codigo-y-pausa": {
+   "x": 0,
+   "y": 39254,
+   "text": "Revisa tu correo, código de una amiga e Inicio en pausa · tableros nuevos",
+   "kind": "title1",
+   "maxW": 3000
+  },
+  "n-pago-en-capas": {
+   "x": 0,
+   "y": 40699,
+   "text": "Pago y Tu pago está en revisión · tableros nuevos",
    "kind": "title1",
    "maxW": 3000
   }

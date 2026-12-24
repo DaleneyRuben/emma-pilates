@@ -1458,6 +1458,153 @@
    "w": 800,
    "h": 1280,
    "title": "27Tb · Bienvenida · invitada, tableta Android"
+  },
+  "01Tc-revisa-tu-correo-horizontal.dc.html": {
+   "x": 0,
+   "y": 32980,
+   "w": 1194,
+   "h": 834,
+   "title": "01Tc · Revisa tu correo, horizontal"
+  },
+  "01Tc-revisa-tu-correo-android.dc.html": {
+   "x": 1274,
+   "y": 32980,
+   "w": 800,
+   "h": 1280,
+   "title": "01Tc · Revisa tu correo, tableta Android"
+  },
+  "01Tb3-crea-tu-cuenta-codigo-de-una-amiga.dc.html": {
+   "x": 2154,
+   "y": 32980,
+   "w": 834,
+   "h": 1260,
+   "title": "01Tb3 · Crea tu cuenta · código de una amiga"
+  },
+  "01Tb3-crea-tu-cuenta-codigo-de-una-amiga-horizontal.dc.html": {
+   "x": 3068,
+   "y": 32980,
+   "w": 1194,
+   "h": 1260,
+   "title": "01Tb3 · Crea tu cuenta · código de una amiga, horizontal"
+  },
+  "01Tb3-crea-tu-cuenta-codigo-de-una-amiga-android.dc.html": {
+   "x": 4342,
+   "y": 32980,
+   "w": 800,
+   "h": 1280,
+   "title": "01Tb3 · Crea tu cuenta · código de una amiga, tableta Android"
+  },
+  "02Tr-inicio-en-pausa.dc.html": {
+   "x": 5222,
+   "y": 32980,
+   "w": 834,
+   "h": 1194,
+   "title": ""
+  },
+  "02Tr-inicio-en-pausa-horizontal.dc.html": {
+   "x": 6136,
+   "y": 32980,
+   "w": 1194,
+   "h": 834,
+   "title": "02Tr · Inicio en pausa, horizontal"
+  },
+  "02Tr-inicio-en-pausa-android.dc.html": {
+   "x": 7410,
+   "y": 32980,
+   "w": 800,
+   "h": 1280,
+   "title": "02Tr · Inicio en pausa, tableta Android"
+  },
+  "02Tr2-inicio-en-pausa-con-clase.dc.html": {
+   "x": 8290,
+   "y": 32980,
+   "w": 834,
+   "h": 1194,
+   "title": "02Tr2 · Inicio · con una clase antes de la pausa"
+  },
+  "02Tr2-inicio-en-pausa-con-clase-horizontal.dc.html": {
+   "x": 9204,
+   "y": 32980,
+   "w": 1194,
+   "h": 834,
+   "title": "02Tr2 · Inicio · con una clase antes de la pausa, horizontal"
+  },
+  "02Tr2-inicio-en-pausa-con-clase-android.dc.html": {
+   "x": 10478,
+   "y": 32980,
+   "w": 800,
+   "h": 1280,
+   "title": "02Tr2 · Inicio · con una clase antes de la pausa, tableta Android"
+  },
+  "10T-pago-horizontal.dc.html": {
+   "x": 0,
+   "y": 34740,
+   "w": 1194,
+   "h": 834,
+   "title": "10T · Pago, horizontal"
+  },
+  "10T-pago-android.dc.html": {
+   "x": 1274,
+   "y": 34740,
+   "w": 800,
+   "h": 1280,
+   "title": "10T · Pago, tableta Android"
+  },
+  "10Tb-pago-con-comprobante.dc.html": {
+   "x": 2154,
+   "y": 34740,
+   "w": 834,
+   "h": 1194,
+   "title": "10Tb · Pago · con el comprobante"
+  },
+  "10Tb-pago-con-comprobante-horizontal.dc.html": {
+   "x": 3068,
+   "y": 34740,
+   "w": 1194,
+   "h": 834,
+   "title": "10Tb · Pago · con el comprobante, horizontal"
+  },
+  "10Tb-pago-con-comprobante-android.dc.html": {
+   "x": 4342,
+   "y": 34740,
+   "w": 800,
+   "h": 1280,
+   "title": "10Tb · Pago · con el comprobante, tableta Android"
+  },
+  "10Tr-regulariza-tu-pago.dc.html": {
+   "x": 5222,
+   "y": 34740,
+   "w": 834,
+   "h": 1194,
+   "title": "10Tr · Regulariza tu pago"
+  },
+  "10Tr-regulariza-tu-pago-horizontal.dc.html": {
+   "x": 6136,
+   "y": 34740,
+   "w": 1194,
+   "h": 834,
+   "title": "10Tr · Regulariza tu pago, horizontal"
+  },
+  "10Tr-regulariza-tu-pago-android.dc.html": {
+   "x": 7410,
+   "y": 34740,
+   "w": 800,
+   "h": 1280,
+   "title": "10Tr · Regulariza tu pago, tableta Android"
+  },
+  "11T-pago-en-revision-horizontal.dc.html": {
+   "x": 8290,
+   "y": 34740,
+   "w": 1194,
+   "h": 834,
+   "title": "11T · Tu pago está en revisión, horizontal"
+  },
+  "11T-pago-en-revision-android.dc.html": {
+   "x": 9564,
+   "y": 34740,
+   "w": 800,
+   "h": 1280,
+   "title": "11T · Tu pago está en revisión, tableta Android"
   }
  },
  "order": [
@@ -1665,7 +1812,28 @@
   "27T-bienvenida-horizontal.dc.html",
   "27T-bienvenida-android.dc.html",
   "27Tb-bienvenida-invitada-horizontal.dc.html",
-  "27Tb-bienvenida-invitada-android.dc.html"
+  "27Tb-bienvenida-invitada-android.dc.html",
+  "01Tc-revisa-tu-correo-horizontal.dc.html",
+  "01Tc-revisa-tu-correo-android.dc.html",
+  "01Tb3-crea-tu-cuenta-codigo-de-una-amiga.dc.html",
+  "01Tb3-crea-tu-cuenta-codigo-de-una-amiga-horizontal.dc.html",
+  "01Tb3-crea-tu-cuenta-codigo-de-una-amiga-android.dc.html",
+  "02Tr-inicio-en-pausa.dc.html",
+  "02Tr-inicio-en-pausa-horizontal.dc.html",
+  "02Tr-inicio-en-pausa-android.dc.html",
+  "02Tr2-inicio-en-pausa-con-clase.dc.html",
+  "02Tr2-inicio-en-pausa-con-clase-horizontal.dc.html",
+  "02Tr2-inicio-en-pausa-con-clase-android.dc.html",
+  "10T-pago-horizontal.dc.html",
+  "10T-pago-android.dc.html",
+  "10Tb-pago-con-comprobante.dc.html",
+  "10Tb-pago-con-comprobante-horizontal.dc.html",
+  "10Tb-pago-con-comprobante-android.dc.html",
+  "10Tr-regulariza-tu-pago.dc.html",
+  "10Tr-regulariza-tu-pago-horizontal.dc.html",
+  "10Tr-regulariza-tu-pago-android.dc.html",
+  "11T-pago-en-revision-horizontal.dc.html",
+  "11T-pago-en-revision-android.dc.html"
  ],
  "notes": {
   "n-rediseno-nuevos": {
@@ -1728,6 +1896,20 @@
    "x": 0,
    "y": 30940,
    "text": "Mi plan y Bienvenida · tableros nuevos",
+   "kind": "title1",
+   "maxW": 3000
+  },
+  "n-correo-codigo-y-pausa": {
+   "x": 0,
+   "y": 32700,
+   "text": "Revisa tu correo, código de una amiga e Inicio en pausa · tableros nuevos",
+   "kind": "title1",
+   "maxW": 3000
+  },
+  "n-pago-en-capas": {
+   "x": 0,
+   "y": 34460,
+   "text": "Pago y Tu pago está en revisión · tableros nuevos",
    "kind": "title1",
    "maxW": 3000
   }
