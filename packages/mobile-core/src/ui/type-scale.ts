@@ -142,6 +142,12 @@ export const textVariants = {
   "proximo-44": tightTitle(44, 1.02),
   "proximo-58": tightTitle(58, 1.02),
   "proximo-62": tightTitle(62, 1.02),
+  /** The welcome (follow-up 361): its title by the screen, and its steps where they grow. */
+  "bienvenida-38": tightTitle(38, 1.1),
+  "bienvenida-58": tightTitle(58, 1.1),
+  "saludo-20": face(typeFaces.medium, 20, 1.35),
+  "paso-28": face(typeFaces.serif, 28, 1.2),
+  "paso-15": face(typeFaces.regular, 15, 1.35),
   /** Mi plan's ring (follow-up 361): the count, on a phone and on a tablet, and its words there. */
   "anillo-80": face(typeFaces.serif, 80, 0.95),
   "anillo-104": face(typeFaces.serif, 104, 0.95),

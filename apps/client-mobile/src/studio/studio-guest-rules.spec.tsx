@@ -110,7 +110,7 @@ describe("the studio's rules for a guest", () => {
       expect(screen.getByText("Bienvenida a Emma Pilates Studio")).toBeOnTheScreen(),
     );
     await waitFor(() =>
-      expect(screen.getByText("Así podrás reservar otra clase con tu pase.")).toBeOnTheScreen(),
+      expect(screen.getByText("Así podrás reservar otra clase.")).toBeOnTheScreen(),
     );
     expect(screen.queryByText("Así la clase vuelve a tu plan.")).toBeNull();
   });
