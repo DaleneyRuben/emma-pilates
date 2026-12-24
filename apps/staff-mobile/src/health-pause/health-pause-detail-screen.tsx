@@ -6,6 +6,7 @@ import {
 } from "@pilates/api-contracts";
 import {
   boliviaCivilDate,
+  BrandToast,
   bookingClosedUntil,
   ConfirmationSheet,
   LoadingState,
@@ -14,6 +15,7 @@ import {
   QueryFailure,
   spacing,
   Text,
+  useMobileIdentity,
   useStudioRules,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
@@ -28,6 +30,7 @@ import { BackBar } from "../ui/back-bar";
 import { bodyScroll, RowCard } from "../ui/card-pieces";
 import { FootColumnScrollView } from "../ui/foot-column";
 import { ValueRow } from "../ui/value-row";
+import { ErasePauseNote } from "./erase-pause-note";
 import { noteReaders } from "./health-pause-form";
 import {
   canEndPause,
@@ -137,7 +140,8 @@ function EndPause({ client, pause }: { client: PausedClient; pause: HealthPauseD
 
 /**
  * E-C21 «Pausa por salud»: one pause, from her file or from Pausas. Once it
- * ended it is only read; until then it is changed, ended or removed here.
+ * ended it is only read, and administration can erase its note (NP-boton);
+ * until then it is changed, ended or removed here.
  */
 export function HealthPauseDetailScreen({ route }: { route: { params: HealthPauseDetailParams } }) {
   const client = pausedClientOf(route.params);
@@ -147,8 +151,15 @@ export function HealthPauseDetailScreen({ route }: { route: { params: HealthPaus
   const closedUntil = bookingClosedUntil(useStudioRules(useStaffFetcher()));
   const { list, query } = useClientHealthPauses(client.clientId);
   const pause = list?.pauses.find(({ id }) => id === pauseId);
+  // The role seen: administration viewing the app as coordination only reads it.
+  const administrator = useMobileIdentity().session?.role === "administrator";
+  // Gone at once, also if reading her pauses again fails.
+  const [erasedId, setErasedId] = useState<string | null>(null);
+  const [notice, setNotice] = useState(false);
   return (
-    <PauseStep>
+    <PauseStep
+      overlay={notice ? <BrandToast onClose={() => setNotice(false)} title="Nota borrada" /> : null}
+    >
       <BackBar
         back={
           !besideList && navigation.getState().routes.some(({ name }) => name === "Freezes")
@@ -175,13 +186,24 @@ export function HealthPauseDetailScreen({ route }: { route: { params: HealthPaus
               <ValueRow compact key={label} label={label} value={value} />
             ))}
           </RowCard>
-          {pause.note === null ? null : (
-            <RowCard label="Nota">
-              <View style={styles.note}>
-                <Text variant="cuerpo">{pause.note}</Text>
-                <Text variant="secundario">{noteReaders}</Text>
-              </View>
-            </RowCard>
+          {pause.note === null || erasedId === pause.id ? null : (
+            <>
+              <RowCard label="Nota">
+                <View style={styles.note}>
+                  <Text variant="cuerpo">{pause.note}</Text>
+                  <Text variant="secundario">{noteReaders}</Text>
+                </View>
+              </RowCard>
+              {administrator && !canEndPause(pause) ? (
+                <ErasePauseNote
+                  onErased={() => {
+                    setErasedId(pause.id);
+                    setNotice(true);
+                  }}
+                  pauseId={pause.id}
+                />
+              ) : null}
+            </>
           )}
           {canEndPause(pause) ? (
             <View style={pauseActions.block}>
