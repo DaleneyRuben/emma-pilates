@@ -30,6 +30,7 @@ export function FullScreenImage({
   label,
   note,
   onClose,
+  onRatio,
   title,
   tone = "dark",
   uri,
@@ -42,21 +43,35 @@ export function FullScreenImage({
   label: string;
   note?: string;
   onClose: () => void;
+  /** The picture's own width over height, for a caller that has only its file. */
+  onRatio?: (ratio: number) => void;
   title?: string;
   tone?: "dark" | "light";
   uri: string | null;
   visible: boolean;
 }) {
   const light = tone === "light";
+  const tall = onRatio !== undefined && aspectRatio < 0.7;
   const image =
     uri === null ? null : (
       <Image
         accessibilityLabel={label}
+        onLoad={
+          onRatio === undefined
+            ? undefined
+            : ({ nativeEvent: { source } }) => {
+                if (source.width > 0 && source.height > 0) onRatio(source.width / source.height);
+              }
+        }
         resizeMode="contain"
         source={{ uri }}
         style={
           light
-            ? [framed ? styles.framedImage : styles.lightImage, { aspectRatio }]
+            ? [
+                framed ? styles.framedImage : styles.lightImage,
+                { aspectRatio },
+                tall && styles.tallImage,
+              ]
             : styles.darkImage
         }
       />
@@ -160,6 +175,8 @@ export function FullScreenImage({
 }
 
 const styles = StyleSheet.create({
+  // C10v: 236 wide, so a phone screenshot shows whole over its note.
+  tallImage: { width: 236 },
   banner: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm },
   close: {
     alignItems: "center",

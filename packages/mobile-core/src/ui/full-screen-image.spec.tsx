@@ -91,6 +91,29 @@ describe("FullScreenImage", () => {
     expect(within(card).queryByText(/Guárdalo/)).toBeNull();
   });
 
+  // 1-38 (C10v): a phone screenshot came out small inside a square.
+  it("tells the picture's own proportions and draws a tall one whole", async () => {
+    const onRatio = jest.fn();
+    const screen = await render(
+      <FullScreenImage
+        aspectRatio={0.46}
+        framed
+        label="Comprobante adjunto"
+        onClose={jest.fn()}
+        onRatio={onRatio}
+        title="Tu comprobante"
+        tone="light"
+        uri="file:///receipt.jpg"
+        visible
+      />,
+    );
+
+    const image = screen.getByLabelText("Comprobante adjunto");
+    await fireEvent(image, "load", { nativeEvent: { source: { height: 2000, width: 920 } } });
+    expect(onRatio).toHaveBeenCalledWith(0.46);
+    expect(image).toHaveStyle({ aspectRatio: 0.46, width: 236 });
+  });
+
   it("draws the light view's image whole no wider than a phone column", async () => {
     const screen = await render(
       <FullScreenImage
