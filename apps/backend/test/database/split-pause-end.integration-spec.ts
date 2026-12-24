@@ -34,7 +34,17 @@ describe('ending a pause two plans share', () => {
     const notices = async () =>
       (await world.noticesOf(client.accountId)).slice(told);
     const told = (await world.noticesOf(client.accountId)).length;
-    return { clientId, plan, sale, renewal, first, rest, endsOn, notices };
+    return {
+      clientId,
+      accountId: client.accountId,
+      plan,
+      sale,
+      renewal,
+      first,
+      rest,
+      endsOn,
+      notices,
+    };
   };
 
   it.each(['first', 'rest'] as const)(
@@ -173,6 +183,27 @@ describe('ending a pause two plans share', () => {
         days: 5,
         canBookFrom: new Date('2026-09-28'),
         plan: { endsOnAfter: new Date('2026-10-27') },
+      });
+    });
+
+    it('tells her that it ended also when her normal pause is back', async () => {
+      const one = await split('Vuelve la suya');
+      await world.freeze(one.renewal, 'APPROVED', '2026-10-16', '2026-10-20');
+      await world.changePause(one.rest, '2026-09-28', '2026-10-17');
+      const { id, version } = (await world.livePauses(one.clientId))[1];
+      await world
+        .pauses(at('2026-09-28'))
+        .end({ id, version }, world.administrator);
+      await expect(
+        world.prisma.notification.findFirst({
+          where: { accountId: one.accountId },
+          orderBy: { createdAt: 'desc' },
+          select: { type: true, title: true, message: true },
+        }),
+      ).resolves.toEqual({
+        type: 'plan_pause_ended',
+        title: 'Pausa terminada',
+        message: 'Vuelve tu pausa del 16 al 20 oct.',
       });
     });
 

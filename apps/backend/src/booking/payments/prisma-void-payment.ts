@@ -18,7 +18,10 @@ import {
 } from '../../notifications/prisma-notification-store';
 import { settleResolvedNotices } from '../../notifications/resolved-notices';
 import { addCivilDays, boliviaDate } from '../../time/bolivia-time';
-import { handBackCarriedPauses } from './hand-back-pauses';
+import {
+  handBackCarriedPauses,
+  settleHandedBackEnds,
+} from './hand-back-pauses';
 import {
   cancelClassesLeftOutside,
   endPausesOfVoidedPlan,
@@ -129,6 +132,7 @@ export const createPrismaVoidPayment = (
       { ...voided, voiding: payment.id },
       paidDays,
     );
+    await settleHandedBackEnds(transaction, voided);
     if (ended || moved) {
       await cancelClassesLeftOutside(transaction, recordNotification, voided);
     }

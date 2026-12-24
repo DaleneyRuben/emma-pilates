@@ -1,6 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { z } from 'zod';
 import { isCivilDate } from '../payments/freeze.dto';
+import { WholeHealthPauseDto } from './whole-health-pause.dto';
 
 const civilDate = z
   .string()
@@ -146,6 +147,13 @@ export class HealthPauseDto {
     description: 'Who granted, changed or ended it, oldest first',
   })
   changes!: HealthPauseChangeDto[];
+
+  @ApiPropertyOptional({
+    type: () => WholeHealthPauseDto,
+    description:
+      'Only when a renewal split the pause between two plans: all of it, the same on each of its rows, to show it once (1.7.0)',
+  })
+  wholePause?: WholeHealthPauseDto;
 }
 
 export const healthPauseBlockers = [

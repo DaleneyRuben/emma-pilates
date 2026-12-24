@@ -32,6 +32,10 @@ export const clientNotice = (
     dates.startsOn > today
       ? `Tu plan estará en pausa del ${civilDayMonth(dates.startsOn)} al ${civilDayMonth(dates.endsOn)}.`
       : `Tu plan está en pausa hasta el ${civilDayMonth(dates.endsOn)}.`;
+  const returns =
+    back === null
+      ? null
+      : `Vuelve tu pausa ${civilSpan(back.startsOn, back.endsOn)}.`;
   switch (event) {
     case 'granted':
       // Told of a pause already over, there is only the good news.
@@ -52,16 +56,13 @@ export const clientNotice = (
       return {
         type: 'plan_pause_ended',
         title: 'Pausa terminada',
-        message: over,
+        message: returns ?? over,
       };
     case 'removed':
       return {
         type: 'plan_pause_ended',
         title: 'Pausa quitada',
-        message:
-          back === null
-            ? 'Tu plan ya no tendrá pausa.'
-            : `Vuelve tu pausa ${civilSpan(back.startsOn, back.endsOn)}.`,
+        message: returns ?? 'Tu plan ya no tendrá pausa.',
       };
   }
 };
@@ -107,7 +108,6 @@ const asSheHasIt = async (
   event: HealthPauseEvent,
   pause: HealthPauseDates & { id: string; clientId: string },
   today: Date,
-  back: HealthPauseDates | null,
 ): Promise<{ event: HealthPauseEvent; dates: HealthPauseDates }> => {
   const { clientId } = pause;
   if (event === 'granted' || event === 'changed') {
@@ -127,7 +127,7 @@ const asSheHasIt = async (
   // The half that begins today goes, and the days before it were a pause.
   const eve = addCivilDays(pause.startsOn, -1).getTime();
   const began = halves.some(({ endsOn }) => endsOn.getTime() === eve);
-  return { event: began && back === null ? 'ended' : event, dates: pause };
+  return { event: began ? 'ended' : event, dates: pause };
 };
 
 /** The Administrators hear only when a Coordinator did it. */
@@ -158,13 +158,7 @@ export const recordHealthPauseNotices = async (
   });
   if (client.account !== null) {
     const today = boliviaDate(now);
-    const hers = await asSheHasIt(
-      transaction,
-      event,
-      pause,
-      today,
-      input.back ?? null,
-    );
+    const hers = await asSheHasIt(transaction, event, pause, today);
     await recordNotification(transaction, {
       ...clientNotice(
         hers.event,
