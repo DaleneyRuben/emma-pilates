@@ -262,4 +262,25 @@ describe('own earnings by month', () => {
       },
     });
   });
+
+  // Audit finding 2-200: «Falta 1 asistencia», as Mis pagos says.
+  it('counts the classes whose Attendance holds a period', () => {
+    const held = statement({
+      from: '2026-12-07',
+      until: '2026-12-14',
+      lines: [
+        {
+          kind: 'ATTENDANCE_PENDING',
+          detail: 'mar 8 dic · 10:00 · Centro · Reformer',
+          amountCentavos: 0,
+        },
+      ],
+    });
+    expect(monthEarnings([held], day('2026-12-01'), today).periods).toEqual([
+      expect.objectContaining({
+        standing: 'in_review',
+        classesWithoutAttendance: 1,
+      }),
+    ]);
+  });
 });

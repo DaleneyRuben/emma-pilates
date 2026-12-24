@@ -1,5 +1,6 @@
 import { BackOfficeError } from '../../src/back-office/back-office-errors';
 import { createPrismaOwnEarnings } from '../../src/back-office/payroll/prisma-own-earnings';
+import { createPrismaPayStatements } from '../../src/back-office/payroll/prisma-pay-statements';
 import { deterministicId } from '../../src/development-fixtures/deterministic-id';
 import {
   startEvaluationTestWorld,
@@ -60,6 +61,70 @@ describe('own earnings', () => {
     await expect(earnings().listMonths(emma)).resolves.toMatchObject([
       { month: day('2027-05-01'), totalCentavos: 6_500 },
     ]);
+  });
+
+  // Audit finding 2-191: until the 8th a renewal may still change it.
+  it('leaves the renewal bonus out until the day it is decided', async () => {
+    const coordinator = await world.principalOf('carolina.rivas@example.com');
+    await world.prisma.payStatement.create({
+      data: {
+        staffMemberId: deterministicId('staff-member:carolina'),
+        month: day('2027-05-01'),
+        periodStart: day('2027-05-01'),
+        periodEnd: day('2027-06-01'),
+        totalCentavos: 390_000,
+        lines: {
+          create: [
+            {
+              kind: 'BASE',
+              detail: 'Base',
+              amountCentavos: 350_000,
+              position: 0,
+            },
+            {
+              kind: 'BONUS',
+              detail: 'Bono de renovación',
+              amountCentavos: 40_000,
+              position: 1,
+            },
+          ],
+        },
+      },
+    });
+    const readOn = async (date: string) => {
+      const at = () => new Date(`${date}T13:00:00.000Z`);
+      const own = createPrismaOwnEarnings(world.prisma, { now: at });
+      const [month, [earlier], [statement]] = await Promise.all([
+        own.readMonth(day('2027-05-01'), coordinator),
+        own.listMonths(coordinator),
+        createPrismaPayStatements(world.prisma, {
+          now: at,
+          factsOfMonth: () => Promise.reject(new Error('not read')),
+        }).listOwnStatements(coordinator),
+      ]);
+      return {
+        month: month.totalCentavos,
+        bonus: month.concepts?.at(-1)?.amountCentavos,
+        earlier: [earlier.totalCentavos, earlier.bonusesCentavos],
+        statement: statement.totalCentavos,
+        lines: statement.lines.map((line) => line.kind),
+      };
+    };
+
+    await expect(readOn('2027-06-07')).resolves.toEqual({
+      month: 350_000,
+      bonus: null,
+      earlier: [350_000, 0],
+      statement: 350_000,
+      lines: ['base'],
+    });
+    await expect(readOn('2027-06-08')).resolves.toEqual({
+      month: 390_000,
+      bonus: 40_000,
+      earlier: [390_000, 40_000],
+      statement: 390_000,
+      lines: ['base', 'bonus'],
+    });
   });
 
   it('is only for a paid Staff Member', async () => {
