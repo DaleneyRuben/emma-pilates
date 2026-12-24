@@ -35,7 +35,11 @@ const units = wholeNumberField(
 );
 
 const supplySchema = z.object({
-  name: z.string().trim().min(1, "Escribe el nombre.").max(80),
+  name: z
+    .string()
+    .trim()
+    .min(1, "Escribe el nombre.")
+    .max(80, "Escribe hasta 80 caracteres."),
   initialQuantity: units,
   lowStockThreshold: units,
 });

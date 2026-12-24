@@ -43,7 +43,11 @@ import { usePlanChange } from "./plan-queries";
 const priceMessage = "Escribe un monto como 1.050,00.";
 
 const planSchema = z.object({
-  name: z.string().trim().min(1, "Escribe el nombre.").max(80),
+  name: z
+    .string()
+    .trim()
+    .min(1, "Escribe el nombre.")
+    .max(80, "Escribe hasta 80 caracteres."),
   durationDays: z
     .enum(["30", "60", "90"])
     .transform((days) => Number(days) as PlanInputDto["durationDays"]),

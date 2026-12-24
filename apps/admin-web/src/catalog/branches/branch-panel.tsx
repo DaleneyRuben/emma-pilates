@@ -29,8 +29,16 @@ import { BranchContactFields } from "./branch-contact-fields";
 import { useBranchChange } from "./branch-queries";
 
 const branchSchema = z.object({
-  name: z.string().trim().min(1, "Escribe el nombre.").max(80),
-  address: z.string().trim().min(1, "Escribe la dirección.").max(160),
+  name: z
+    .string()
+    .trim()
+    .min(1, "Escribe el nombre.")
+    .max(80, "Escribe hasta 80 caracteres."),
+  address: z
+    .string()
+    .trim()
+    .min(1, "Escribe la dirección.")
+    .max(160, "Escribe hasta 160 caracteres."),
   ...contactSchema,
 });
 

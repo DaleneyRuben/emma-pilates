@@ -285,4 +285,20 @@ describe("AW06 Tipos de clase on a narrow browser", () => {
       await screen.findByRole("dialog", { name: "Editar tipo de clase" }),
     ).toHaveAttribute("data-presentation", "full-screen");
   });
+
+  // 3-S13: the limits answered in English.
+  it("says in Spanish how long a text may be", async () => {
+    server.use(classTypeTable(() => jsonResponse(page([reformer]))));
+    const { user } = renderAdmin("/ajustes/tipos-de-clase");
+    await user.click(
+      await screen.findByRole("button", { name: "Reformer Pilates" }),
+    );
+    const needs = await screen.findByLabelText("Equipo necesario");
+    await user.click(needs);
+    await user.paste("a".repeat(161));
+    await user.click(screen.getByRole("button", { name: /^Guardar/ }));
+    expect(
+      (await screen.findAllByText("Escribe hasta 160 caracteres."))[0],
+    ).toBeVisible();
+  });
 });
