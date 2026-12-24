@@ -56,7 +56,13 @@ describe("FullScreenImage", () => {
       backgroundColor: colors.card,
     });
     expect(screen.queryByTestId("full-screen-image-card")).toBeNull();
-    expect(screen.getByLabelText("Factura ampliada")).toHaveStyle({ borderRadius: 16 });
+    // E-D30 (audit 2-143): a ruled box, 420 high.
+    expect(screen.getByTestId("full-screen-image-frame")).toHaveStyle({
+      borderColor: "#DABDB8",
+      borderRadius: 16,
+      borderWidth: 1,
+      height: 420,
+    });
     expect(screen.getByText("Revisa que se lea el monto.")).toBeOnTheScreen();
   });
 
@@ -129,7 +135,6 @@ describe("FullScreenImage", () => {
     );
 
     expect(screen.getByLabelText("Código QR ampliado")).toHaveProp("resizeMode", "contain");
-    expect(screen.getByLabelText("Código QR ampliado")).toHaveStyle({ aspectRatio: 0.7 });
     // On a tablet the image stops at the 480 pt column instead of filling the
     // screen; the column is the image's frame (Testeo 2, tablet landscape).
     expect(screen.getByTestId("full-screen-image-frame")).toHaveStyle({ maxWidth: 480 });

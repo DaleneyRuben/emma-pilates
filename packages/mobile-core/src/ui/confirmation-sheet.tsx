@@ -20,6 +20,8 @@ type ConfirmationSheetProps = PropsWithChildren<{
   confirmTestID?: string;
   /** The action waits for something, said under it (C17e: complete the NIT or CI). */
   confirmDisabledReason?: string;
+  /** It waits, keeps its own words, and this says why under it in Destructivo (E-D32f). */
+  confirmBlockedNote?: string;
   onConfirm: () => void;
   /** The X, the scrim, a swipe down and Android back (design principles §2). */
   onDismiss: () => void;
@@ -46,6 +48,7 @@ export function ConfirmationSheet({
   alternative,
   busy = false,
   children,
+  confirmBlockedNote,
   confirmLabel,
   confirmDisabledReason,
   confirmTestID,
@@ -87,17 +90,32 @@ export function ConfirmationSheet({
           )}
         </View>
       )}
-      <View style={[styles.actions, alternative !== undefined && styles.twoActions]}>
+      <View
+        style={[
+          styles.actions,
+          (alternative !== undefined || confirmBlockedNote !== undefined) && styles.twoActions,
+        ]}
+      >
         {alternative === undefined ? null : <PrimaryButton {...alternative} disabled={busy} />}
         <PrimaryButton
           busy={busy}
-          disabled={confirmDisabledReason !== undefined}
+          disabled={confirmDisabledReason !== undefined || confirmBlockedNote !== undefined}
           disabledReason={confirmDisabledReason}
           label={confirmLabel}
           onPress={onConfirm}
           testID={confirmTestID}
           tone={tone === "destructive" ? "error" : tone}
         />
+        {confirmBlockedNote === undefined ? null : (
+          <Text
+            accessibilityRole="alert"
+            style={styles.centred}
+            tone="destructivo"
+            variant="secundario"
+          >
+            {confirmBlockedNote}
+          </Text>
+        )}
       </View>
     </FormSheet>
   );

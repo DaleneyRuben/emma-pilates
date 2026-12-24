@@ -54,6 +54,7 @@ export function NextClassHero({
   figure,
   onPress,
   places,
+  placesAtFoot = false,
   placesChevron = false,
   placesPill = false,
   selected = false,
@@ -66,6 +67,8 @@ export function NextClassHero({
   detailIcon?: GlyphName;
   /** Redesign E-S01: the class's white drawing on the right of the card. */
   figure?: number;
+  /** The places on their own line at the foot, the chevron at its end (E-R01, E-R01a). */
+  placesAtFoot?: boolean;
   /** Redesign E-D12a: an 18 pt white chevron after the places label. */
   placesChevron?: boolean;
   /** Redesign E-S01: the places as a plain label, top right. */
@@ -98,7 +101,7 @@ export function NextClassHero({
           testID={`${testID}-figure`}
         />
       )}
-      {eyebrow === undefined && places === undefined ? null : (
+      {eyebrow === undefined && (places === undefined || placesAtFoot) ? null : (
         <View style={styles.heroTop} testID="next-class-hero-top">
           {eyebrow === undefined ? (
             <View style={styles.heroEyebrow} />
@@ -107,7 +110,7 @@ export function NextClassHero({
               {eyebrow}
             </Text>
           )}
-          {places === undefined ? null : placesPill ? (
+          {places === undefined || placesAtFoot ? null : placesPill ? (
             <View style={styles.heroPlaces}>
               <Text tone="onRose" variant="etiqueta">
                 {places}
@@ -145,6 +148,16 @@ export function NextClassHero({
         </View>
       )}
       <HeroAttendees initials={attendees} />
+      {places === undefined || !placesAtFoot ? null : (
+        <View style={styles.heroFoot} testID="next-class-hero-foot">
+          <Text style={styles.heroEyebrow} tone="onRose" variant="etiqueta">
+            {places}
+          </Text>
+          {onPress === undefined ? null : (
+            <Chevron size={18} strokeWidth={1.7} testID="hero-places-chevron" tone="onRose" />
+          )}
+        </View>
+      )}
     </>
   );
   const label = [
@@ -155,7 +168,12 @@ export function NextClassHero({
     .join(", ");
   const group =
     onPress === undefined ? (
-      <View accessibilityLabel={label} accessible style={styles.hero} testID={testID}>
+      <View
+        accessibilityLabel={label}
+        accessible
+        style={[styles.hero, smallFigure && styles.heroSmall]}
+        testID={testID}
+      >
         {content}
       </View>
     ) : (
@@ -166,6 +184,7 @@ export function NextClassHero({
         onPress={onPress}
         style={({ pressed }) => [
           styles.hero,
+          smallFigure && styles.heroSmall,
           pressed && styles.pressed,
           selected && styles.heroChosen,
         ]}
@@ -396,6 +415,7 @@ const styles = StyleSheet.create({
   },
   // E-D12a.
   heroFigureSmall: { height: 64 / 1.07, right: 10, top: 44, width: 64 },
+  heroSmall: { paddingBottom: spacing.lgXl, paddingTop: spacing.mdLg },
   heroAction: {
     alignItems: "flex-end",
     paddingBottom: spacing.lg,
@@ -403,6 +423,13 @@ const styles = StyleSheet.create({
   },
   heroWithAction: { ...surfaces.emphasis },
   heroEyebrow: { flexShrink: 1 },
+  heroFoot: {
+    alignItems: "center",
+    flexDirection: "row",
+    gap: spacing.sm,
+    justifyContent: "space-between",
+    marginTop: spacing.smLg,
+  },
   heroPlaces: { alignItems: "center", flexDirection: "row", gap: spacing.smd },
   heroTop: { flexDirection: "row", gap: spacing.sm, justifyContent: "space-between" },
   list: { ...surfaces.card, overflow: "hidden" },

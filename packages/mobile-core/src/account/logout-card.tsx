@@ -11,10 +11,13 @@ import { colors, spacing, surfaces } from "../ui/tokens";
  */
 export function LogoutCard({
   onPress,
+  room = spacing.xl,
   screenGap = spacing.md,
 }: {
   onPress: () => void;
-  /** The gap the screen already leaves between its cards; the card adds the rest of the 24 pt. */
+  /** The whole room over the card: 24, or the staff's 20 (E-F01a). */
+  room?: number;
+  /** The gap the screen already leaves between its cards; the card adds the rest of the room. */
   screenGap?: number;
 }) {
   return (
@@ -24,13 +27,13 @@ export function LogoutCard({
       onPress={onPress}
       style={({ pressed }) => [
         styles.card,
-        { marginTop: spacing.xl - screenGap },
+        { marginTop: room - screenGap },
         pressed && styles.pressed,
       ]}
       testID="profile-logout"
     >
       <Glyph color={colors.destructivo} name="logout" size={20} strokeWidth={1.7} />
-      <Text tone="destructivo" variant="boton">
+      <Text tone="destructivo" variant="boton-contorno">
         Cerrar sesión
       </Text>
     </Pressable>

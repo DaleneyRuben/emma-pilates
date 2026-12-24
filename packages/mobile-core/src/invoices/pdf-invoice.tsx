@@ -24,7 +24,8 @@ const pagesLabel = (count: number) => (count === 1 ? "1 página" : `${count} pá
  * like a photo, with «Ver · N páginas»; a tap opens every page in a
  * full-screen viewer on the screens' light ground (follow-up 341a), pinch to
  * zoom, with the app's `footer` (a primary button) under it.
- * `compact` is the Staff app's small thumbnail beside the file's name.
+ * `compact` is the Staff app's small thumbnail beside the file's name,
+ * 64 wide (E-D27) or 44 with «small» (E-D21a).
  */
 export function PdfInvoice({
   cacheKey,
@@ -40,7 +41,7 @@ export function PdfInvoice({
   title = "Factura",
 }: {
   cacheKey: readonly unknown[];
-  compact?: boolean;
+  compact?: boolean | "small";
   /** E-D29a: when the pages cannot be drawn, the tile opens a viewer saying this. */
   failedNote?: string;
   fetcher: typeof globalThis.fetch;
@@ -73,7 +74,11 @@ export function PdfInvoice({
   if (first.isError) {
     const tile = (
       <>
-        <Glyph name="document" size={compact ? 22 : 40} strokeWidth={compact ? 1.2 : 1.7} />
+        <Glyph
+          name="document"
+          size={compact === "small" ? 20 : compact ? 22 : 40}
+          strokeWidth={compact ? 1.2 : 1.7}
+        />
         {compact ? null : (
           <Text numberOfLines={2} style={styles.fileName} variant="secundario">
             {fileName}
@@ -85,7 +90,11 @@ export function PdfInvoice({
       return (
         <View
           accessibilityLabel="Factura en PDF"
-          style={[styles.placeholder, compact && styles.compactPage]}
+          style={[
+            styles.placeholder,
+            compact !== false && styles.compactPage,
+            compact === "small" && styles.smallPage,
+          ]}
         >
           {tile}
         </View>
@@ -97,7 +106,11 @@ export function PdfInvoice({
           accessibilityLabel="Ver la factura"
           accessibilityRole="button"
           onPress={() => setOpen(true)}
-          style={[styles.placeholder, compact && styles.compactPage]}
+          style={[
+            styles.placeholder,
+            compact !== false && styles.compactPage,
+            compact === "small" && styles.smallPage,
+          ]}
         >
           {tile}
         </Pressable>
@@ -110,7 +123,13 @@ export function PdfInvoice({
 
   if (first.data === undefined) {
     return (
-      <View style={[styles.placeholder, compact && styles.compactPage]}>
+      <View
+        style={[
+          styles.placeholder,
+          compact !== false && styles.compactPage,
+          compact === "small" && styles.smallPage,
+        ]}
+      >
         <ActivityIndicator accessibilityLabel="Cargando la factura" color={colors.primary} />
       </View>
     );
@@ -123,7 +142,8 @@ export function PdfInvoice({
         onPress={() => setOpen(true)}
         style={({ pressed }) => [
           styles.thumbnail,
-          compact && styles.compactPage,
+          compact !== false && styles.compactPage,
+          compact === "small" && styles.smallPage,
           pressed && styles.pressed,
         ]}
       >
@@ -216,7 +236,8 @@ function PdfInvoiceViewer({
             style={styles.pageFrame}
             testID={`pdf-invoice-page-${index + 1}`}
           >
-            {page === undefined && rest[index - 1]?.isError === true ? (
+            {page === undefined &&
+            (rest[index - 1]?.isError === true || rest[index - 1]?.fetchStatus === "paused") ? (
               <QueryFailure
                 label="No pudimos mostrar la factura."
                 onRetry={() => void rest[index - 1]?.refetch()}
@@ -271,7 +292,8 @@ function Pageless({ children }: { children: string }) {
   const gutter = useViewerGutter();
   return (
     <View style={[styles.pageless, { marginHorizontal: gutter }]} testID="pdf-invoice-pageless">
-      <Text style={styles.fileName} variant="cuerpo">
+      <Glyph color={colors.destructivo} name="document" size={56} strokeWidth={1.7} />
+      <Text style={styles.pagelessNote} tone="destructivo" variant="titulo-fila">
         {children}
       </Text>
     </View>
@@ -297,9 +319,17 @@ function Pages({ children, onView }: { children: ReactNode; onView: (view: Pages
 const styles = StyleSheet.create({
   // E-D27: the Staff thumbnail is 64 × 90.
   compactPage: { alignSelf: "auto", borderColor: colors.hairline, width: 64 },
+  smallPage: { width: 44 },
   fileName: { textAlign: "center" },
   page: { backgroundColor: colors.white, width: "100%" },
-  pageless: { alignItems: "center", flex: 1, justifyContent: "center", padding: spacing.xl },
+  pageless: {
+    alignItems: "center",
+    flex: 1,
+    gap: spacing.md,
+    justifyContent: "center",
+    padding: spacing.xl,
+  },
+  pagelessNote: { maxWidth: 300, textAlign: "center" },
   // Follow-up 341a: a white card with the Rosa arcilla rule and the card shadow.
   pageFrame: {
     ...shadows.card,

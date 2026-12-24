@@ -67,7 +67,7 @@ describe("ScreenHeader", () => {
     expect(holder.shadowOpacity).toBeUndefined();
     expect(holder.paddingHorizontal).toBeUndefined();
     expect(screen.getByText("3 sin leer")).toHaveStyle({
-      ...textVariants.compacto,
+      ...textVariants.cuerpo,
       color: "#4A4A4A",
     });
   });

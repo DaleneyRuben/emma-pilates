@@ -67,11 +67,9 @@ export function FullScreenImage({
         source={{ uri }}
         style={
           light
-            ? [
-                framed ? styles.framedImage : styles.lightImage,
-                { aspectRatio },
-                tall && styles.tallImage,
-              ]
+            ? framed
+              ? [styles.framedImage, { aspectRatio }, tall && styles.tallImage]
+              : styles.lightImage
             : styles.darkImage
         }
       />
@@ -123,7 +121,7 @@ export function FullScreenImage({
                   accessibilityRole="header"
                   style={styles.title}
                   tone={light ? "ink" : "onDark"}
-                  variant={light ? "titulo-pagina" : "titulo-seccion"}
+                  variant={light ? "titulo-pagina" : "titulo-regla"}
                 >
                   {title}
                 </Text>
@@ -207,9 +205,18 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.lg,
   },
-  // A phone column on a tablet: the QR stays scannable without leaving the screen.
-  lightFrame: { maxWidth: 480, width: "100%" },
-  lightImage: { borderRadius: spacing.lg, width: "100%" },
+  // E-D30: a ruled box, the picture whole inside it; a phone column on a tablet.
+  lightFrame: {
+    backgroundColor: colors.secondaryTint,
+    borderColor: colors.hairline,
+    borderRadius: spacing.lg,
+    borderWidth: 1,
+    height: 420,
+    maxWidth: 480,
+    overflow: "hidden",
+    width: "100%",
+  },
+  lightImage: { height: "100%", width: "100%" },
   lightTopRow: {
     alignItems: "center",
     flexDirection: "row",

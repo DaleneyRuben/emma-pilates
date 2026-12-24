@@ -81,7 +81,7 @@ export function BiometricLoginButton({
       testID="login-biometric-unlock"
     >
       <View style={[styles.content, busy && styles.hidden]}>
-        <Glyph color={colors.onPrimary} name={copy.glyph} size={18} strokeWidth={1.6} />
+        <Glyph color={colors.onPrimary} name={copy.glyph} size={18} strokeWidth={1.7} />
         <Text tone="button" variant="boton">
           {copy.unlockLabel}
         </Text>

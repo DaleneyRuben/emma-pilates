@@ -5,6 +5,8 @@ import type { GlyphName } from "./glyph";
 import { colors, radii, spacing } from "./tokens";
 
 type PrimaryButtonProps = {
+  /** What a screen reader says when the words need a name («WhatsApp a Carla Mendoza»). */
+  accessibilityLabel?: string;
   /** A line icon before the words, such as «upload» (kit `btn`). */
   icon?: GlyphName;
   label: string;
@@ -32,6 +34,7 @@ type PrimaryButtonProps = {
  * 2026-12-22); with a reason the reason is its label, never a loose line beside it.
  */
 export function PrimaryButton({
+  accessibilityLabel,
   icon,
   label,
   onPress,
@@ -51,7 +54,7 @@ export function PrimaryButton({
   return (
     <Pressable
       accessibilityHint={reason}
-      accessibilityLabel={label}
+      accessibilityLabel={accessibilityLabel ?? label}
       accessibilityRole="button"
       accessibilityState={{ busy, disabled: disabled || busy }}
       disabled={disabled || busy}

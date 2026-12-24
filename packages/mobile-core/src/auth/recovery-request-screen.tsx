@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { StyleSheet, View } from "react-native";
 
 import { Text } from "../ui/text";
 import { FormField } from "../ui/form-field";
@@ -106,6 +107,7 @@ export function RecoveryRequestScreen({
       ) : (
         <FormAlert>{failure}</FormAlert>
       )}
+      {teamAccess ? <View style={styles.beforeSubmit} /> : null}
       <PrimaryButton
         busy={submitting}
         disabled={limited}
@@ -116,3 +118,6 @@ export function RecoveryRequestScreen({
     </AuthenticationScreen>
   );
 }
+
+// E-A04: 26 between the field and the button, the column's gap in it.
+const styles = StyleSheet.create({ beforeSubmit: { height: 2 } });

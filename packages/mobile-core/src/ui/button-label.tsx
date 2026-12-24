@@ -30,6 +30,8 @@ export function ButtonLabel({
   /** `boton` for every button, `boton-chico` for a small one. */
   variant?: Extract<TextVariant, "boton" | "boton-chico" | "boton-contorno" | "boton-solido-chico">;
 }) {
+  // E-K02: the phone's own mark is a little larger beside the Bold 19.
+  const large = icon === "whatsapp" && variant === "boton";
   return (
     <>
       {/* BUG7: never flattened, so the button's children keep their order
@@ -52,8 +54,8 @@ export function ButtonLabel({
                   : colors.text
             }
             name={icon}
-            size={18}
-            strokeWidth={1.7}
+            size={large ? 20 : 18}
+            strokeWidth={large ? 1.8 : 1.7}
             testID={`button-icon-${icon}`}
           />
         )}
