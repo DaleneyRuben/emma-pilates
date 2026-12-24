@@ -1,5 +1,6 @@
 import type { Prisma } from '../../generated/prisma/client';
 import { FreezeState } from '../../generated/prisma/client';
+import { settleReviewNotices } from '../../notifications/prisma-notification-store';
 import type { AuditActor } from '../../system-identity/authentication/audit-actor';
 import { addCivilDays, boliviaDate } from '../../time/bolivia-time';
 import { recordFreezeAudit } from '../health-pause/apply-health-pause-freezes';
@@ -133,4 +134,35 @@ export const endFreezeOfVoidedPlan = async (
   });
 
   return true;
+};
+
+/** One she had only asked for goes with the plan: nobody can approve it. */
+export const withdrawFreezeRequestOfVoidedPlan = async (
+  transaction: Transaction,
+  input: { subscriptionId: string; actor: AuditActor; now: Date },
+): Promise<void> => {
+  const { subscriptionId, actor, now } = input;
+  const freeze = await transaction.freeze.findFirst({
+    where: { subscriptionId, state: FreezeState.REQUESTED, deletedAt: null },
+    select: { id: true },
+  });
+  if (freeze === null) return;
+  await transaction.freeze.update({
+    where: { id: freeze.id },
+    data: {
+      state: FreezeState.WITHDRAWN,
+      decidedByAccountId: actor.accountId,
+      decidedAt: now,
+      auditRecordId: await recordFreezeAudit(
+        transaction,
+        { id: freeze.id, subscriptionId },
+        'freeze.withdrawn',
+        { pauseId: freeze.id, audit: actor, now },
+      ),
+    },
+  });
+  await settleReviewNotices(transaction, {
+    businessEventKey: `freeze-requested:${freeze.id}`,
+    settledAt: now,
+  });
 };
