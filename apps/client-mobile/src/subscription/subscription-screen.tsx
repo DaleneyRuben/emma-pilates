@@ -1,7 +1,9 @@
 import {
   getGetCurrentClientSubscriptionQueryKey,
+  getListUpcomingBookingsQueryKey,
   useGetCurrentClientSubscription,
   useListPlans,
+  useListUpcomingBookings,
 } from "@pilates/api-contracts";
 import {
   boliviaCivilDate,
@@ -37,6 +39,7 @@ import { seeWhatsComing } from "../presale/coming-soon";
 import { useBackLabel } from "../ui/back-label";
 import { useClientFetcher } from "../client-fetcher";
 import { type BookingListParams, bookingList } from "../booking/booking-list";
+import { guestClassAhead, guestClassState } from "../home/guest-class";
 import { guestPassCopy } from "../home/guest-pass-copy";
 import { bookingOpensLine } from "../home/plan-to-start-card";
 import { currentPlan, planRecommendation } from "../plans/plan-catalog";
@@ -68,7 +71,18 @@ export function SubscriptionScreen() {
     fetcher,
     query: { refetchOnMount: "always" },
   });
-  const queryKeys = [getGetCurrentClientSubscriptionQueryKey()];
+  const loaded = view.data?.status === 200 ? view.data.data : undefined;
+  // Only her bookings say whether a guest still holds her free class.
+  const bookings = useListUpcomingBookings({
+    fetcher,
+    query: {
+      enabled: loaded !== undefined && guestClassAhead(loaded, new Date()),
+      refetchOnMount: "always",
+    },
+  });
+  const guestClass =
+    loaded === undefined ? "settled" : guestClassState(loaded, bookings, new Date());
+  const queryKeys = [getGetCurrentClientSubscriptionQueryKey(), getListUpcomingBookingsQueryKey()];
   useRefetchOnFocus(queryKeys);
   const refreshControl = usePullToRefresh(queryKeys);
   const studioRules = useStudioRules(fetcher);
@@ -91,7 +105,7 @@ export function SubscriptionScreen() {
     />
   );
 
-  if (view.isPending) {
+  if (view.isPending || guestClass === "loading") {
     return (
       <Screen style={styles.screen}>
         {header}
@@ -155,7 +169,7 @@ export function SubscriptionScreen() {
   const pause = expired ? undefined : data.pause;
   const voidedOn = expired ? data.voidedOn : undefined;
   // Walkthrough n.º 56 and 60: a Guest Pass is one free class, never renewed.
-  const guestPass = guestPassCopy(data);
+  const guestPass = guestPassCopy(data, guestClass === "booked");
   const today = boliviaCivilDate(new Date());
   // Owner, 2026-12-23 (boards I1-plan): paid, with its first day still ahead.
   const ahead = planToStart(data);
@@ -224,6 +238,12 @@ export function SubscriptionScreen() {
                   status={status}
                   subscription={subscription}
                   voidedOn={voidedOn}
+                />
+              ) : guestClass === "unread" ? (
+                <QueryFailure
+                  label="No pudimos cargar tus reservas."
+                  onRetry={() => void bookings.refetch()}
+                  variant="card"
                 />
               ) : (
                 <View testID="subscription-guest-pass">

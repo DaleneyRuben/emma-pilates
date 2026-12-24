@@ -6,7 +6,7 @@ import type {
 } from "@pilates/api-contracts";
 
 import type { PaymentStanding } from "../payments/payment-standing";
-import { guestClassAhead, guestPassCopy, type GuestPassCopy } from "./guest-pass-copy";
+import { guestPassCopy, type GuestPassCopy } from "./guest-pass-copy";
 import type { StageContent } from "./home-stage-layout";
 
 /** What Inicio's big drawing says (follow-up 360). */
@@ -27,7 +27,6 @@ export type HomeStageCase =
 export function homeStageCase({
   ahead,
   hasActivePlan,
-  now,
   planOnTheWay,
   purchase,
   quiet,
@@ -37,7 +36,6 @@ export function homeStageCase({
   /** The Plan that starts later, while its day leads Inicio. */
   ahead: { open: boolean; opensOn: string | null; plan: ClientSubscriptionSummaryDto } | null;
   hasActivePlan: boolean;
-  now: Date;
   planOnTheWay: boolean;
   purchase: PurchaseIntentDto | null;
   /** No pause, no booked class and nothing failed to load. */
@@ -49,7 +47,7 @@ export function homeStageCase({
   if (ahead !== null) return quiet && nothingBought ? { kind: "ahead", ...ahead } : null;
   if (hasActivePlan) {
     const copy = quiet && nothingBought ? guestPassCopy(view) : null;
-    return copy === null || guestClassAhead(view, now) ? null : { copy, kind: "guest" };
+    return copy === null ? null : { copy, kind: "guest" };
   }
   if (planOnTheWay) return { kind: "soon" };
   if (view.status === "expired") return null;

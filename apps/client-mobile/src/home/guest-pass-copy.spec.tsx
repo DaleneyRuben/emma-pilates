@@ -26,7 +26,11 @@ const guestPass = (usedClassStartsAt: string | null) => ({
 // The class is over: vie 25 sept, 16:00 in La Paz.
 const usedOn = "2026-09-25T20:00:00.000Z";
 
-async function openHome(view: ReturnType<typeof guestPass>, block = "home-guest-pass-card") {
+async function openHome(
+  view: ReturnType<typeof guestPass>,
+  block: string | null = "home-guest-pass-card",
+  routes: Parameters<typeof routeFetcher>[0] = {},
+) {
   const fetcher = routeFetcher({
     "/api/v1/clients/current": () =>
       jsonResponse({
@@ -38,8 +42,10 @@ async function openHome(view: ReturnType<typeof guestPass>, block = "home-guest-
       }),
     "/api/v1/clients/current/subscription": () => jsonResponse(view),
     "/api/v1/notifications/unread-count": () => jsonResponse({ unread: 0 }),
+    ...routes,
   });
   const screen = await render(<App runtime={createClientRuntime(fetcher)} />);
+  if (block === null) return screen;
   await waitFor(() => expect(screen.getByTestId(block)).toBeOnTheScreen(), {
     timeout: 10_000,
   });
@@ -99,39 +105,83 @@ describe("Guest Pass copy", () => {
   });
 
   // Decided 2026-12-24: booked is not used, in Mi plan as on Inicio.
-  it.each([
-    ["alone", {}, null],
-    [
-      "with a Plan bought",
-      {
-        nextSubscription: {
-          id: "subscription-12",
-          planName: "12 clases",
-          originalClassAllowance: 12,
-          remainingClassAllowance: 12,
-          startsOn: "2026-11-17",
-          endsOn: "2026-12-16",
-        },
-      },
-      "Tu próximo plan empieza el mar 17 nov.",
-    ],
-  ])("says in Mi plan that her free class is booked, %s", async (_name, more, starts) => {
-    // Lun 16 nov, 16:00 in La Paz, still ahead.
-    const screen = await openHome(
-      { ...guestPass("2026-11-16T20:00:00.000Z"), ...more },
-      "home-scroll",
-    );
-    expect(screen.queryByTestId("home-guest-pass-card")).toBeNull();
+  describe("in Mi plan, with the class still ahead", () => {
+    // Lun 16 nov, 16:00 in La Paz.
+    const startsAt = "2026-11-16T20:00:00.000Z";
+    const booked = {
+      id: "booking-1",
+      kind: "booking",
+      sessionId: "session-1",
+      status: "booked",
+      startsAt,
+      endsAt: "2026-11-16T21:00:00.000Z",
+      classTypeName: "Mat Pilates",
+      trainerName: "Camila Rojas",
+      branchName: "Centro",
+    };
+    const nextSubscription = {
+      id: "subscription-12",
+      planName: "12 clases",
+      originalClassAllowance: 12,
+      remainingClassAllowance: 12,
+      startsOn: "2026-11-17",
+      endsOn: "2026-12-16",
+    };
+    const starts = "Tu próximo plan empieza el mar 17 nov.";
 
-    await fireEvent.press(screen.getByRole("tab", { name: /^Perfil$/ }));
-    await fireEvent.press(await screen.findByRole("button", { name: /^Plan actual/ }));
-    const hero = within(await screen.findByTestId("subscription-guest-pass"));
-    expect(hero.getByText("Tu clase gratis está reservada")).toBeOnTheScreen();
-    expect(hero.getByText("Lun 16, 16:00")).toBeOnTheScreen();
-    expect(hero.getByTestId("glyph-calendar", { includeHiddenElements: true })).toBeTruthy();
-    expect(screen.queryByText("Clase de invitada usada")).toBeNull();
-    expect(screen.queryByText("Tu clase de invitada ya se usó.")).toBeNull();
-    if (starts !== null) expect(screen.getByText(starts)).toBeOnTheScreen();
+    async function openPlan(more: object, bookings: () => Response) {
+      const screen = await openHome({ ...guestPass(startsAt), ...more }, null, {
+        "/api/v1/bookings": bookings,
+      });
+      await fireEvent.press(await screen.findByRole("tab", { name: /^Perfil$/ }));
+      await fireEvent.press(await screen.findByRole("button", { name: /^Plan actual/ }));
+      await screen.findByRole("header", { name: "Mi plan" });
+      return screen;
+    }
+
+    it.each([
+      ["alone", {}],
+      ["with a Plan bought", { nextSubscription }],
+    ])("says it is booked, %s", async (_name, more) => {
+      const screen = await openPlan(more, () => jsonResponse([booked]));
+
+      const hero = within(await screen.findByTestId("subscription-guest-pass"));
+      expect(hero.getByText("Tu clase gratis está reservada")).toBeOnTheScreen();
+      expect(hero.getByText("Lun 16, 16:00")).toBeOnTheScreen();
+      expect(hero.getByTestId("glyph-calendar", { includeHiddenElements: true })).toBeTruthy();
+      expect(screen.queryByText("Clase de invitada usada")).toBeNull();
+      expect(screen.queryByText("Tu clase de invitada ya se usó.")).toBeNull();
+      if ("nextSubscription" in more) expect(screen.getByText(starts)).toBeOnTheScreen();
+    });
+
+    it.each([
+      ["alone", {}, "Clase de invitada usada"],
+      ["with a Plan bought", { nextSubscription }, "Tu clase de invitada ya se usó."],
+    ])("says it was used once she cancelled it too late, %s", async (_name, more, words) => {
+      const screen = await openPlan(more, () => jsonResponse([]));
+
+      const hero = within(await screen.findByTestId("subscription-guest-pass"));
+      expect(hero.getByText(words)).toBeOnTheScreen();
+      expect(screen.queryByText("Tu clase gratis está reservada")).toBeNull();
+    });
+
+    it.each([
+      ["the server fails", () => jsonResponse({}, 500)],
+      [
+        "there is no connection",
+        () => {
+          throw new TypeError("Network request failed");
+        },
+      ],
+    ])("says her bookings did not load when %s", async (_name, bookings) => {
+      const screen = await openPlan({ nextSubscription }, bookings);
+
+      expect(
+        await screen.findByText("No pudimos cargar tus reservas.", {}, { timeout: 10_000 }),
+      ).toBeOnTheScreen();
+      expect(screen.queryByTestId("subscription-guest-pass")).toBeNull();
+      expect(screen.getByText(starts)).toBeOnTheScreen();
+    });
   });
 
   it("calls the class the free guest class on its detail", async () => {
