@@ -238,11 +238,11 @@ export const approveFreeze = async (
   }
   await writeFreezeMoves(transaction, input.freezeId, following.moves);
   // Last, so the seats she leaves are offered with everything in place.
-  const sessions = new Set(
-    following.uncovered.map((item) =>
-      following.loaded.sessionOf.get(item.bookingId)!,
-    ),
-  );
+  const left = await transaction.booking.findMany({
+    where: { id: { in: bookings.map(({ bookingId }) => bookingId) } },
+    select: { sessionId: true },
+  });
+  const sessions = new Set(left.map(({ sessionId }) => sessionId));
   for (const sessionId of sessions) {
     await promoteWaitlistInTransaction(transaction, sessionId, {
       now: () => input.decidedAt,
