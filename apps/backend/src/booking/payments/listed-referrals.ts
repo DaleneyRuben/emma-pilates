@@ -18,6 +18,36 @@ export type ListedReferral = {
 const bothInScope = (host: string, friend: string) =>
   Prisma.sql`${scopedClientWhere(host)} AND ${scopedClientWhere(friend)}`;
 
+/** `standingPlanWhere`, for a sale that may have been voided since. */
+const planSale = (sale: 'voided' | 'held') =>
+  Prisma.raw(`${sale}.kind = 'plan' AND ${sale}.state IN ('confirmed', 'voided')
+      AND ${sale}.method <> 'courtesy' AND ${sale}.plan_price_centavos > 0
+      AND ${sale}.class_allowance_snapshot > 1`);
+
+/**
+ * The friend has had a Plan all along since a void gave the class back, so it
+ * is owed to the same host: `readReturnedTo`, in SQL. She was without one if
+ * no sale covers that moment, or the moment one of her sales was voided.
+ */
+const hadPlanSince = Prisma.sql`NOT EXISTS (
+  SELECT 1
+  FROM (
+    SELECT reward.deleted_at AS moment
+    UNION ALL
+    SELECT voided.voided_at FROM booking.payments voided
+    WHERE voided.client_id = sale.client_id
+      AND voided.voided_at > reward.deleted_at
+      AND ${planSale('voided')}
+  ) ending
+  WHERE NOT EXISTS (
+    SELECT 1 FROM booking.payments held
+    WHERE held.client_id = sale.client_id
+      AND held.decided_at <= ending.moment
+      AND (held.voided_at IS NULL OR held.voided_at > ending.moment)
+      AND ${planSale('held')}
+  )
+)`;
+
 /**
  * Whoever the desk brought to a host: with the code she has now or, once she
  * has her free class, with the host who gave it; and with a host who won a
@@ -34,7 +64,6 @@ const broughtByTheDesk = Prisma.sql`(
   SELECT reward.id, 2, sale.client_id, reward.client_id
   FROM booking.allowance_adjustments reward
   JOIN booking.subscriptions host_plan ON host_plan.id = reward.subscription_id
-  LEFT JOIN booking.payments host_sale ON host_sale.id = host_plan.payment_id
   JOIN system.audit_records record
     ON record.target_type = 'allowance_adjustment'
    AND record.target_id = reward.id
@@ -42,16 +71,7 @@ const broughtByTheDesk = Prisma.sql`(
   JOIN booking.payments sale ON sale.id = record.correlation_id
   WHERE reward.reason = 'invite_converted'
     AND (reward.deleted_at IS NULL OR (
-      -- Owed to her again: the void of her own Plan took it, not the friend's.
-      host_plan.ended_by_void
-      AND reward.deleted_at >= host_sale.voided_at
-      AND EXISTS (
-        SELECT 1 FROM booking.payments standing
-        WHERE standing.client_id = sale.client_id
-          AND standing.kind = 'plan' AND standing.state = 'confirmed'
-          AND standing.method <> 'courtesy'
-          AND standing.class_allowance_snapshot > 1
-      )
+      host_plan.ended_by_void AND ${hadPlanSince}
     ))
     AND sale.client_id <> reward.client_id
 )`;

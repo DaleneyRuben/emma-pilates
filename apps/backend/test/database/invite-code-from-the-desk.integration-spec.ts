@@ -306,6 +306,45 @@ describe('a friend whom reception takes care of', () => {
       await expect(listedFor(host)).resolves.toEqual([]);
     });
 
+    // The same rule that says whose class it is (`readReturnedTo`).
+    describe('once the class of the first host is owed to her again', () => {
+      const owedAgain = async () => {
+        const host = await world.newClient('Renata');
+        const other = await world.newClient('Otra anfitriona');
+        const plan = await world.buys(host, '2026-09-21');
+        const zoe = await withoutCode('Zoe', '2026-09-22');
+        await world.moveCode(zoe, host, '2026-09-23');
+        const sale = await world.buys(zoe, '2026-09-24');
+        await world.voidSale(plan, '2026-09-25');
+        await world.moveCode(zoe, other, '2026-09-26');
+        return { host, other, zoe, sale };
+      };
+
+      it('is not hers when the friend buys again after a void', async () => {
+        const { host, other, zoe, sale } = await owedAgain();
+        await world.voidSale(sale, '2026-09-27');
+        await world.buys(zoe, '2026-09-28');
+
+        await expect(listedFor(host)).resolves.toEqual([]);
+        await expect(listedFor(other)).resolves.toMatchObject([
+          { invitationStatus: 'bought' },
+        ]);
+      });
+
+      it('is hers while one purchase follows another', async () => {
+        const { host, zoe, sale } = await owedAgain();
+        const second = await world.buys(zoe, '2026-09-27');
+        await world.voidSale(sale, '2026-09-28');
+        // The second Plan has started by then.
+        await world.buys(zoe, '2026-11-02');
+        await world.voidSale(second, '2026-11-03');
+
+        await expect(listedFor(host, '2026-11-04')).resolves.toMatchObject([
+          { invitationStatus: 'bought', inviteReward: 'owed' },
+        ]);
+      });
+    });
+
     it('counts her with the others, page by page and on the record', async () => {
       const name = `Renata ${randomUUID().slice(0, 8)}`;
       const host = await world.newClient(name);
