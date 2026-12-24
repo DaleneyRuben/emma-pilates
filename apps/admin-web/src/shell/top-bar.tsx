@@ -64,10 +64,13 @@ function Coverage({ ownFilter }: { ownFilter: boolean }) {
     enabled: chosen !== "all",
   });
   const name = branches.data?.find((branch) => branch.id === chosen)?.name;
+  const covered = chosen === "all" ? "Todo el estudio" : name;
+  // Its name is still loading, or could not be read.
+  if (covered === undefined) return null;
   return (
     <span className="inline-flex h-11 items-center gap-2 px-3.5 tipo-compacto-500 whitespace-nowrap">
       <MapPin size={16} aria-hidden="true" />
-      {chosen === "all" ? "Todo el estudio" : name}
+      {covered}
     </span>
   );
 }
