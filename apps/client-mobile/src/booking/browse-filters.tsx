@@ -281,7 +281,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     backgroundColor: colors.card,
     borderRadius: radii.inset,
-    gap: 3,
+    gap: 1,
     flex: 1,
     justifyContent: "center",
     minHeight: 58,

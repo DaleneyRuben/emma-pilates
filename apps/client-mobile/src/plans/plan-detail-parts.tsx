@@ -131,7 +131,7 @@ export function PlanBreakdown({
 }
 
 const styles = StyleSheet.create({
-  fact: { alignItems: "center", flexDirection: "row", gap: spacing.smLg, minHeight: 28 },
+  fact: { alignItems: "center", flexDirection: "row", gap: spacing.smLg, minHeight: 32 },
   factText: { flex: 1 },
   group: { ...surfaces.card, overflow: "hidden" },
   includes: { ...surfaces.card, paddingVertical: spacing.smd },

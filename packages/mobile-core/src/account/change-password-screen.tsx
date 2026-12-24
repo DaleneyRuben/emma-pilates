@@ -162,7 +162,8 @@ export function ChangePasswordScreen({
 const styles = StyleSheet.create({
   // The fields together, as wide as the button (C23, 344u).
   card: { ...surfaces.controls, gap: spacing.mdLg },
-  end: { marginTop: spacing.md },
+  // C23: 26 over the button.
+  end: { marginTop: 26 },
   form: { paddingBottom: spacing.lg },
   screen: { gap: spacing.md },
 });

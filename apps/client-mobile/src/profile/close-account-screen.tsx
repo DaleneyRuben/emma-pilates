@@ -253,7 +253,7 @@ export function CloseAccountScreen() {
 }
 
 const styles = StyleSheet.create({
-  confirm: { ...surfaces.controls, gap: spacing.mdLg },
+  confirm: { ...surfaces.controls, gap: spacing.sm },
   content: { gap: spacing.smLg, paddingBottom: spacing.lg },
   // Kit `icoDisc` (audit row 28): rosa 100, so the disc shows on the ground.
   disc: {

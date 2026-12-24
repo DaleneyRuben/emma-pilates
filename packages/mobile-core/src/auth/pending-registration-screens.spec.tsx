@@ -77,7 +77,7 @@ describe("Revisa tu correo (01)", () => {
     });
     expect(screen.getByRole("button", { name: "Cambiar correo" })).toHaveStyle({
       minHeight: 48,
-      paddingVertical: 10,
+      paddingVertical: 12,
     });
     const discs = screen.getAllByTestId("check-email-option-disc");
     expect(discs[0]).toHaveStyle({ backgroundColor: "#EFE1DD", height: 40, width: 40 });
