@@ -198,20 +198,24 @@ function PayRow({ initialSide, row }: { initialSide?: PaySalarySide; row: StaffP
           </View>
         ),
       )}
-      {/* E-D32 «pie de acción»: the button says what it waits for (E-D32i/j: not while uploading). */}
+      {/* E-D32 «pie de acción»: the receipt first, then the payment (off while it uploads, E-D32i/j). */}
       <View style={bodyScroll.end}>
-        <PrimaryButton
-          busy={submitting}
-          disabled={!ready}
-          disabledReason={
-            receiptAssetId === null && receipt.uploading === null
-              ? "Adjunta el comprobante"
-              : undefined
-          }
-          label="Marcar como pagado"
-          onPress={() => void pay()}
-          testID="pay-salary-submit"
-        />
+        {receiptAssetId === null && receipt.uploading === null ? (
+          // Follow-up 339a (E-D32p to E-D32r): it takes her to the receipt, never off.
+          <PrimaryButton
+            label="Adjuntar comprobante"
+            onPress={receipt.start}
+            testID="pay-salary-attach"
+          />
+        ) : (
+          <PrimaryButton
+            busy={submitting}
+            disabled={!ready}
+            label="Marcar como pagado"
+            onPress={() => void pay()}
+            testID="pay-salary-submit"
+          />
+        )}
       </View>
     </FootScrollView>
   );

@@ -113,10 +113,11 @@ describe("Pagar un sueldo", () => {
       borderTopWidth: 0,
       marginTop: -10,
     });
-    // E-D32: the button itself says what it waits for; no helper under it.
-    const button = screen.getByRole("button", { name: "Marcar como pagado" });
-    expect(button).toBeDisabled();
-    expect(within(button).getByText("Adjunta el comprobante")).toBeOnTheScreen();
+    // Audit 2-150 (E-D32p, follow-up 339a): the button takes her to the receipt.
+    expect(screen.queryByRole("button", { name: "Marcar como pagado" })).toBeNull();
+    await fireEvent.press(screen.getByRole("button", { name: "Adjuntar comprobante" }));
+    expect(await screen.findByTestId("salary-receipt-uploading")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Marcar como pagado" })).toBeDisabled();
     expect(screen.queryByText("Adjunta el comprobante para marcarlo como pagado.")).toBeNull();
   });
 
