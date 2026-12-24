@@ -3,7 +3,7 @@ import { grantPreview } from "../test/health-pause-fixtures";
 import { healthPauseEffects } from "./pause-effects";
 
 const today = "2026-11-27";
-const lines = (extra: Partial<typeof grantPreview>) =>
+const lines = (extra: Partial<Parameters<typeof healthPauseEffects>[0]>) =>
   healthPauseEffects({ ...grantPreview, ...extra }, "Sofía", today).map(
     ({ title, details }) => [title, ...details],
   );
@@ -64,6 +64,36 @@ describe("what a health pause does (347)", () => {
     expect(lines({ plan, nextPlans: [next], notifiesClient: false })).toEqual([
       ["El plan vence el mié 30 dic", "Había vencido el vie 20 nov"],
       ["Su plan nuevo empieza el jue 31 dic", "Antes, el sáb 21 nov"],
+    ]);
+  });
+
+  it("names both plans when it ends a pause split between them (R14)", () => {
+    const plan = {
+      ...grantPreview.plan,
+      planName: "8 clases",
+      endsOn: "2026-12-10",
+      endsOnAfter: "2026-12-04",
+    };
+    expect(
+      lines({
+        action: "end",
+        plan,
+        otherPlans: [
+          { ...plan, planName: "12 clases", endsOnAfter: "2026-12-09" },
+        ],
+        notifiesClient: false,
+      }),
+    ).toEqual([
+      [
+        "El plan vence el vie 4 dic",
+        "8 clases",
+        "Con la pausa completa, el jue 10 dic",
+      ],
+      [
+        "El plan vence el mié 9 dic",
+        "12 clases",
+        "Con la pausa completa, el jue 10 dic",
+      ],
     ]);
   });
 
