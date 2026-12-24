@@ -4,6 +4,7 @@ import {
   startCarriedPauseWorld,
   type CarriedPauseWorld,
 } from './carried-pause-test-support';
+import { dates, day } from './health-pause-test-support';
 
 // Review of the audit fixes: what happens to a pause, and to its days, when
 // something else changes between a renewal and its void.
@@ -210,5 +211,87 @@ describe('a pause that went with a renewal, and what came after', () => {
         dates: '2026-09-24 → 2026-10-13',
       }),
     ]);
+  });
+
+  // Her second plan ended before the Freeze, so it stayed on the first one.
+  describe('the renewal grows until a Freeze it had not reached', () => {
+    const frozenAhead = async (name: string) => {
+      const client = await world.newClient(name);
+      const plan = await world.sell(
+        client.clientId,
+        '2026-09-01',
+        '2026-11-29',
+        1,
+      );
+      const { id } = await world.ask(client, plan, '2026-11-10', '2026-11-19');
+      await world.approve(id);
+      const sale = await world.renew(client.clientId, '2026-09-25');
+      expect((await world.datesOf(client))[1]).toBe('2026-09-25 → 2026-10-24');
+      return { client, plan, sale, freezeId: id };
+    };
+    const planOfFreeze = async (id: string) =>
+      (await world.prisma.freeze.findUniqueOrThrow({ where: { id } }))
+        .subscriptionId;
+
+    it('gives the days of the Freeze after a health pause', async () => {
+      const { client, plan, sale, freezeId } = await frozenAhead('Alcanza');
+      const asked = {
+        clientId: client.clientId,
+        ...dates('2026-10-01', '2026-10-30'),
+      };
+      await expect(
+        world.pauses(world.tick()).previewGrant(asked, world.administrator),
+      ).resolves.toMatchObject({ plan: { endsOnAfter: day('2026-12-03') } });
+      await world.grant(client.clientId, '2026-10-01', '2026-10-30');
+      expect((await world.datesOf(client))[1]).toBe('2026-09-25 → 2026-12-03');
+      expect(await planOfFreeze(freezeId)).not.toBe(plan.id);
+
+      await world.voidSale(sale);
+      expect((await world.datesOf(client))[0]).toBe('2026-09-01 → 2026-12-09');
+      expect(await planOfFreeze(freezeId)).toBe(plan.id);
+    });
+
+    it('gives them once, however many times the pause changes', async () => {
+      const { client } = await frozenAhead('Cambia y alcanza');
+      await world.grant(client.clientId, '2026-10-01', '2026-10-30');
+      const [pause] = await world.livePauses(client.clientId);
+      await world.changePause(pause, '2026-10-02', '2026-10-30');
+      expect((await world.datesOf(client))[1]).toBe('2026-09-25 → 2026-12-02');
+    });
+
+    it('gives them after a closure', async () => {
+      const { client, sale } = await frozenAhead('Cierre que alcanza');
+      await world.close('2026-10-01', '2026-10-20');
+      expect((await world.datesOf(client))[1]).toBe('2026-09-25 → 2026-11-23');
+      await world.voidSale(sale);
+      expect((await world.datesOf(client))[0]).toBe('2026-09-01 → 2026-12-29');
+    });
+
+    it('gives them after a Freeze of the renewal itself', async () => {
+      const { client, freezeId, plan } = await frozenAhead('Dos quincenas');
+      const { id: renewalId } =
+        await world.prisma.subscription.findFirstOrThrow({
+          where: { clientId: client.clientId, id: { not: plan.id } },
+        });
+      // Only a Plan of three months may be frozen.
+      const renewal = await world.prisma.subscription.update({
+        where: { id: renewalId },
+        data: { durationDaysSnapshot: 90 },
+      });
+      await world.close('2026-10-01', '2026-10-07');
+      const { id } = await world.ask(
+        client,
+        renewal,
+        '2026-10-10',
+        '2026-10-19',
+      );
+      await world.approve(id);
+      expect((await world.datesOf(client))[1]).toBe('2026-09-25 → 2026-11-20');
+      expect(await planOfFreeze(id)).toBe(renewal.id);
+      expect(await planOfFreeze(freezeId)).toBe(plan.id);
+      // Something else changes: those days are not given again.
+      await world.close('2026-10-21', '2026-10-21');
+      expect((await world.datesOf(client))[1]).toBe('2026-09-25 → 2026-11-21');
+    });
   });
 });
