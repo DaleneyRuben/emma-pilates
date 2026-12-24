@@ -162,6 +162,9 @@ export const textVariants = {
   "cuerpo-20": face(typeFaces.regular, 20, 1.4),
   "correo-21": face(typeFaces.semibold, 21, 1.4),
   "boton-17": face(typeFaces.semibold, 17, 1.2),
+  /** «Tu pago está en revisión» (follow-up 362): its title at 320 pt and on a tablet. */
+  "titulo-34": tightTitle(34),
+  "titulo-78": tightTitle(78),
   cifra: face(typeFaces.serif, 26, 1.2),
   destacado: face(typeFaces.semibold, 19, 1.3),
   "titulo-fila": face(typeFaces.medium, 16, 1.35),

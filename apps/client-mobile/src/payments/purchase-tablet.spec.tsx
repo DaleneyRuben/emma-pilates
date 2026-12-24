@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
 import { clearMobileQueryCache, WideScreens } from "@pilates/mobile-core";
 import { Dimensions } from "react-native";
+import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 
 import { jsonResponse, routeFetcher } from "../test-support";
 import { PaymentStatusView } from "./payment-status-view";
@@ -107,22 +108,23 @@ describe("Buying a Plan on a tablet", () => {
     expect(paymentFooter.getAllByRole("button")).toHaveLength(1);
   });
 
-  it("centres the payment's result in 480 pt (11T)", async () => {
+  it("keeps a payment in review in 460 pt over the whole layer (11T)", async () => {
     windowWidth(834);
     const screen = await render(
-      <WideScreens>
-        <PaymentStatusView
-          onHome={jest.fn()}
-          payment={{ amountDueCentavos: 56_000, classAllowance: 8, planName: plan.name }}
-          state="pending"
-        />
-      </WideScreens>,
+      <SafeAreaInsetsContext.Provider value={{ bottom: 20, left: 0, right: 0, top: 24 }}>
+        <WideScreens>
+          <PaymentStatusView
+            onHome={jest.fn()}
+            payment={{ amountDueCentavos: 56_000, classAllowance: 8, planName: plan.name }}
+            state="pending"
+          />
+        </WideScreens>
+      </SafeAreaInsetsContext.Provider>,
     );
 
-    // Redesign 11T (rule 27): the facts and the next step in one 480 column.
-    const column = screen.getByTestId("tablet-column");
-    expect(column).toHaveStyle({ maxWidth: 480 });
-    expect(within(column).getByTestId("payment-status-facts")).toBeOnTheScreen();
-    expect(within(column).getByText("Listo")).toBeOnTheScreen();
+    // Follow-up 362 (11T): the layer spans the screen, its rows and button 460.
+    const layer = within(screen.getByTestId("payment-status-facts"));
+    expect(layer.getByTestId("review-column")).toHaveStyle({ maxWidth: 460 });
+    expect(layer.getByText("Listo")).toBeOnTheScreen();
   });
 });

@@ -20,8 +20,8 @@ type PrimaryButtonProps = {
   /** A request it sent is in flight (follow-up 93). */
   busy?: boolean;
   /** «compact» for the 48 pt action inside a card, «large» for the 56 pt one of «Invita a una amiga»,
-   * «stage» for the 54 pt one under Inicio's big drawing. */
-  size?: "compact" | "large" | "regular" | "small" | "stage";
+   * «stage» for the 54 pt one under Inicio's big drawing, «tall» for a tablet's 60. */
+  size?: "compact" | "large" | "regular" | "small" | "stage" | "tall";
   testID?: string;
   /** 344q: beside another button, 8 pt at each side so its words stay on one line;
    * «narrow» 4, where a phone of 360 points still breaks them (1-60). */
@@ -72,6 +72,7 @@ export function PrimaryButton({
         size === "small" && styles.small,
         size === "large" && styles.large,
         size === "stage" && styles.stage,
+        size === "tall" && styles.tall,
         tight !== false && styles.tight,
         tight === "narrow" && styles.narrow,
         ending && styles.destructivo,
@@ -112,6 +113,7 @@ const styles = StyleSheet.create({
     minHeight: 48,
   },
   stage: { minHeight: 54 },
+  tall: { minHeight: 60 },
   destructivo: {
     backgroundColor: colors.card,
     borderColor: colors.destructivo,

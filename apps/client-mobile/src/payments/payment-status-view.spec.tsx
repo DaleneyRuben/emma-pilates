@@ -24,29 +24,44 @@ const payment = {
 // state block, a plain Rosa profundo line icon (no disc, FIX-089) over a Lora
 // 24 title, the note, the Plan's facts, and real buttons.
 describe("PaymentStatusView", () => {
-  it.each([
-    ["pending", "Tu pago está en revisión", "hourglass"],
-    ["rejected", "No pudimos confirmar tu pago", "alert"],
-  ] as const)("draws the %s state with its title in the band", async (state, title, icon) => {
+  it("draws the rejected state with its title in the band", async () => {
     const screen = await render(
       <PaymentStatusView
         endsOn="2026-12-01"
         onHome={jest.fn()}
         onPrimary={jest.fn()}
         payment={payment}
-        state={state}
+        state="rejected"
       />,
     );
 
-    // Rosa Emma C11: the band holds the Lora 30 title and the glyph on a white disc.
-    expect(screen.getByRole("header", { name: title })).toHaveStyle({ fontSize: 34 });
+    // Rosa Emma C11c: the band holds the title and the glyph on a white disc.
+    expect(screen.getByRole("header", { name: "No pudimos confirmar tu pago" })).toHaveStyle({
+      fontSize: 34,
+    });
     expect(screen.getByTestId("payment-status-disc")).toHaveStyle({ backgroundColor: "#FFFDFA" });
-    expect(screen.getByTestId(`payment-status-icon-${icon}`, hidden)).toHaveProp(
-      "stroke",
-      "#4A4A4A",
-    );
+    expect(screen.getByTestId("payment-status-icon-alert", hidden)).toHaveProp("stroke", "#4A4A4A");
     expect(screen.getByTestId("payment-status-facts")).toBeOnTheScreen();
     expect(screen.getByText("12 clases")).toBeOnTheScreen();
+  });
+
+  // Follow-up 362 (C11, 11T): she stretches on her whole mat, no hourglass.
+  it("draws a payment in review with the friend over its layer", async () => {
+    const onHome = jest.fn();
+    const screen = await render(
+      <PaymentStatusView onHome={onHome} payment={payment} state="pending" />,
+    );
+
+    expect(screen.getByRole("header", { name: "Tu pago está en revisión" })).toBeOnTheScreen();
+    expect(screen.getByTestId("review-figure", hidden)).toHaveStyle({
+      transform: [{ scaleX: -1 }],
+    });
+    expect(screen.queryByTestId("review-figure")).toBeNull();
+    expect(screen.queryByTestId("payment-status-disc")).toBeNull();
+    expect(screen.getByTestId("payment-status-facts")).toHaveStyle({ backgroundColor: "#EFE1DD" });
+    expect(screen.getByText("12 clases")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("button", { name: "Listo" }));
+    expect(onHome).toHaveBeenCalledTimes(1);
   });
 
   it("shows the owner's pending copy and the amount", async () => {

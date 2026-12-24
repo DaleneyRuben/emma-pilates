@@ -17,6 +17,7 @@ import { formatCivilDate } from "../home/home-format";
 import { bookingOpensLine } from "../home/plan-to-start-card";
 import { formatBolivianos } from "../plans/plan-format";
 import { PaymentPaidScreen } from "./payment-paid";
+import { PaymentReviewScreen } from "./payment-review";
 
 export type PaymentStatusState = "pending" | "confirmed" | "rejected";
 
@@ -64,8 +65,8 @@ function sentence(text: string | null | undefined): string {
 type Action = { busy?: boolean; label: string; onPress: () => void; testID?: string };
 
 /**
- * 11's two waiting states (walkthrough n.º 15, Rosa Emma C11, C11c); a confirmed
- * one celebrates on its own page (follow-up 360): the band
+ * 11's rejected state (walkthrough n.º 15, Rosa Emma C11c); one in review and a
+ * confirmed one have pages of their own (follow-ups 362 and 360): the band
  * holds the line icon on a white disc and the `titulo-pagina` title; the owner's copy and
  * the Plan's facts share one line between them (344u); the buttons end the page.
  */
@@ -186,22 +187,7 @@ export function PaymentStatusView({
     );
   }
 
-  return (
-    <PaymentLayout
-      error={error}
-      icon="hourglass"
-      note="Suele tomar unos minutos en horario de atención."
-      primaryAction={{ ...home, label: "Listo" }}
-      title="Tu pago está en revisión"
-    >
-      <Facts
-        rows={[
-          ["Plan", payment.planName],
-          ["Monto", amount],
-        ]}
-      />
-    </PaymentLayout>
-  );
+  return <PaymentReviewScreen amount={amount} onHome={onHome} planName={payment.planName} />;
 }
 
 const styles = StyleSheet.create({

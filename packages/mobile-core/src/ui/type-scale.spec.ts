@@ -178,6 +178,18 @@ describe("the Rosa Emma type scale", () => {
         letterSpacing: -0.76,
         lineHeight: 79,
       },
+      "titulo-34": {
+        fontFamily: "Oranienbaum_400Regular",
+        fontSize: 34,
+        letterSpacing: -0.34,
+        lineHeight: 35,
+      },
+      "titulo-78": {
+        fontFamily: "Oranienbaum_400Regular",
+        fontSize: 78,
+        letterSpacing: -0.78,
+        lineHeight: 81,
+      },
       "cuerpo-20": { fontFamily: "FiraSans_400Regular", fontSize: 20, lineHeight: 28 },
       "correo-21": { fontFamily: "FiraSans_600SemiBold", fontSize: 21, lineHeight: 29 },
       "boton-17": { fontFamily: "FiraSans_600SemiBold", fontSize: 17, lineHeight: 20 },

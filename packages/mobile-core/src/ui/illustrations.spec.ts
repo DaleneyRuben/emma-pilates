@@ -93,6 +93,7 @@ describe("the drawings' files", () => {
   it("match the aspect each is sized by", () => {
     expect(fileAspect("cobra.png")).toBeCloseTo(illustrationAspect.cobra, 3);
     expect(fileAspect("friend.png")).toBeCloseTo(illustrationAspect.friend, 3);
+    expect(fileAspect("friend-whole.png")).toBeCloseTo(illustrationAspect.friendWhole, 3);
     expect(fileAspect("friends.png")).toBeCloseTo(illustrationAspect.friends, 3);
     expect(fileAspect("leg.png")).toBeCloseTo(illustrationAspect.leg, 3);
     expect(fileAspect("welcome.png")).toBeCloseTo(illustrationAspect.welcome, 3);
