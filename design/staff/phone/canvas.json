@@ -3901,6 +3901,34 @@
    "w": 390,
    "h": 844,
    "title": "NP · Pausa por salud · «Nota borrada» · teléfono"
+  },
+  "EP-semana-fila.dc.html": {
+   "x": 0,
+   "y": 52898,
+   "w": 390,
+   "h": 844,
+   "title": "EP · Mis pagos · la semana anterior se abre · teléfono"
+  },
+  "EP-mes-fila.dc.html": {
+   "x": 470,
+   "y": 52898,
+   "w": 390,
+   "h": 844,
+   "title": "EP · Lo que ganaste · «Pagadas» se abre · teléfono"
+  },
+  "EP-semana.dc.html": {
+   "x": 940,
+   "y": 52898,
+   "w": 390,
+   "h": 844,
+   "title": "EP · evaluaciones pagadas de una semana · teléfono"
+  },
+  "EP-mes.dc.html": {
+   "x": 1410,
+   "y": 52898,
+   "w": 390,
+   "h": 984,
+   "title": "EP · evaluaciones pagadas del mes · teléfono"
   }
  },
  "order": [
@@ -4459,7 +4487,11 @@
   "NP-hoy.dc.html",
   "NP-boton.dc.html",
   "NP-pregunta.dc.html",
-  "NP-borrada.dc.html"
+  "NP-borrada.dc.html",
+  "EP-semana-fila.dc.html",
+  "EP-mes-fila.dc.html",
+  "EP-semana.dc.html",
+  "EP-mes.dc.html"
  ],
  "notes": {
   "t0": {

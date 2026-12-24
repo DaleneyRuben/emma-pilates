@@ -1556,6 +1556,48 @@
    "w": 1194,
    "h": 834,
    "title": "NP · Pausa por salud · «Nota borrada» · tablet horizontal"
+  },
+  "EP-semana-T.dc.html": {
+   "x": 0,
+   "y": 44034,
+   "w": 834,
+   "h": 1194,
+   "title": "EP · evaluaciones pagadas de una semana · tablet"
+  },
+  "EP-mes-T.dc.html": {
+   "x": 914,
+   "y": 44034,
+   "w": 834,
+   "h": 1194,
+   "title": "EP · evaluaciones pagadas del mes · tablet"
+  },
+  "EP-semana-T2.dc.html": {
+   "x": 0,
+   "y": 45428,
+   "w": 834,
+   "h": 1194,
+   "title": "EP · evaluaciones pagadas de una semana · tablet Android"
+  },
+  "EP-mes-T2.dc.html": {
+   "x": 914,
+   "y": 45428,
+   "w": 834,
+   "h": 1194,
+   "title": "EP · evaluaciones pagadas del mes · tablet Android"
+  },
+  "EP-semana-TH.dc.html": {
+   "x": 0,
+   "y": 46822,
+   "w": 1194,
+   "h": 834,
+   "title": "EP · evaluaciones pagadas de una semana · tablet horizontal"
+  },
+  "EP-mes-TH.dc.html": {
+   "x": 1274,
+   "y": 46822,
+   "w": 1194,
+   "h": 834,
+   "title": "EP · evaluaciones pagadas del mes · tablet horizontal"
   }
  },
  "order": [
@@ -1777,7 +1819,13 @@
   "NP-hoy-TH.dc.html",
   "NP-boton-TH.dc.html",
   "NP-pregunta-TH.dc.html",
-  "NP-borrada-TH.dc.html"
+  "NP-borrada-TH.dc.html",
+  "EP-semana-T.dc.html",
+  "EP-mes-T.dc.html",
+  "EP-semana-T2.dc.html",
+  "EP-mes-T2.dc.html",
+  "EP-semana-TH.dc.html",
+  "EP-mes-TH.dc.html"
  ],
  "notes": {
   "n-rediseno-nuevos": {
