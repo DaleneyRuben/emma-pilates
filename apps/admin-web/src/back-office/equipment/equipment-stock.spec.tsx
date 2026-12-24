@@ -247,7 +247,7 @@ describe("AW37 equipment kept by quantity", () => {
       name: "¿Marcar resuelta la falla de Balones?",
     });
     expect(
-      within(confirm).getByText("Vuelve a contar como que se puede usar."),
+      within(confirm).getByText("Vuelven a contar como que se pueden usar."),
     ).toBeInTheDocument();
     await user.click(
       within(confirm).getByRole("button", { name: "Marcar resuelta" }),

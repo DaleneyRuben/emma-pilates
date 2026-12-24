@@ -61,7 +61,10 @@ describe("AW37 Equipos: adding a unit", () => {
   });
 
   it("warns about a taken number while typing and adds nothing (finding 103)", async () => {
-    server.use(...equipmentHandlers());
+    server.use(
+      ...equipmentHandlers(),
+      recordPost(equipmentPath, () => jsonResponse({}, 201)),
+    );
     const { user, panel, field } = await openAddReformer();
     await user.clear(field);
     await user.type(field, "1");
@@ -78,6 +81,7 @@ describe("AW37 Equipos: adding a unit", () => {
     // RW-equipos-agregar-ocupado: lit beside the error, but it adds nothing.
     await user.click(within(panel).getByRole("button", { name: "Agregar" }));
     expect(within(panel).getByRole("alert")).toBeVisible();
+    expect(bodies).toEqual([]);
 
     await user.clear(field);
     expect(

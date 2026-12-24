@@ -111,7 +111,6 @@ const movementCard = (movement: WithdrawalDto): RowCard => ({
   ],
 });
 
-// Active Supplies by name, then the archived ones, whose Withdrawals stay.
 /** RW-insumos-movimientos: three years back, and the one an old link names. */
 const monthOptions = (chosen: string, latest: string) => {
   const months = Array.from({ length: 36 }, (_, back) =>
@@ -122,6 +121,7 @@ const monthOptions = (chosen: string, latest: string) => {
   );
 };
 
+// Active Supplies by name, then the archived ones, whose Withdrawals stay.
 const supplyOptions = (supplies: AdminSupplyDto[]) => [
   { value: "all", label: "Todos" },
   ...[...supplies].sort(archivedLast).map((supply) => ({
