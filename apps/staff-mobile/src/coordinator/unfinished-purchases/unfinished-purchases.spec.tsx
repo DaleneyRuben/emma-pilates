@@ -189,7 +189,7 @@ describe("«Compras sin terminar» in the staff app", () => {
 
     expect(Linking.openURL).toHaveBeenCalledWith(
       `https://wa.me/59170000021?text=${encodeURIComponent(
-        "Hola, Brenda. Falta enviar tu comprobante. Abre tu compra, elige la foto otra vez y toca “Enviar comprobante”. ¿Te ayudo?",
+        "Hola, Brenda. Falta enviar tu comprobante. Abre tu compra y toca “Enviar comprobante”. ¿Te ayudo?",
       )}`,
     );
     await comeBack();
