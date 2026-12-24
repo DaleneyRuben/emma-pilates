@@ -137,13 +137,9 @@ describe("Evaluación's blocks between lines", () => {
     expect(band).toHaveStyle({ paddingVertical: 12 });
   });
 
-  it.each([false, true])("keeps the empty month flush (used: %s)", async (showUsed) => {
-    const used = {
-      ...availability,
-      months: availability.months.map((month) => ({ ...month, status: "used" as const })),
-    };
-    const screen = await render(<NoSlots availability={used} showUsed={showUsed} />);
+  it("keeps the empty month flush", async () => {
+    const screen = await render(<NoSlots />);
 
-    expectBetweenLines(screen.getByText(/^(Ya usaste|No hay horarios)/).parent);
+    expectBetweenLines(screen.getByText("No hay horarios por ahora.").parent);
   });
 });

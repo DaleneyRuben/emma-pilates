@@ -30,16 +30,11 @@ import { useCallback, useState } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { useBackLabel } from "../ui/back-label";
+import { useTitleGap } from "../ui/title-gap";
 import { useAndroidBack } from "../ui/use-android-back";
 import { useClientFetcher } from "../client-fetcher";
 import { PastEvaluations } from "./evaluation-card";
-import {
-  boliviaMonth,
-  clockTime,
-  evaluationDate,
-  evaluationHistoryLabel,
-  monthPhrase,
-} from "./evaluation-format";
+import { clockTime, evaluationDate, evaluationHistoryLabel } from "./evaluation-format";
 import { planOfferLine } from "./evaluation-offer-copy";
 import { EvaluationReceiptSheet } from "./evaluation-receipt-sheet";
 import { EvaluationBookingSection } from "./evaluation-booking-section";
@@ -83,6 +78,7 @@ export function EvaluationAvailabilityScreen({
 }: {
   route?: { params?: { confirmed?: ClientEvaluationDto } };
 }) {
+  const titleGap = useTitleGap();
   const navigation = useNavigation<EvaluationNavigation>();
   const wide = useWideScreen();
   const fetcher = useClientFetcher();
@@ -130,7 +126,7 @@ export function EvaluationAvailabilityScreen({
 
   if (subscription.isPending || slots.isPending || upcoming.isPending) {
     return (
-      <Screen style={styles.screen}>
+      <Screen style={titleGap}>
         {header}
         <EvaluationLoading />
       </Screen>
@@ -141,7 +137,7 @@ export function EvaluationAvailabilityScreen({
   const availability = slots.data?.status === 200 ? slots.data.data : null;
   if (upcoming.isError || upcoming.data.status !== 200) {
     return (
-      <Screen style={styles.screen}>
+      <Screen style={titleGap}>
         {header}
         <QueryFailure
           label="No pudimos cargar tus evaluaciones."
@@ -243,7 +239,7 @@ export function EvaluationAvailabilityScreen({
   };
 
   return (
-    <Screen style={styles.screen}>
+    <Screen style={titleGap}>
       {header}
       <FootScrollView
         contentContainerStyle={styles.content}
@@ -369,9 +365,7 @@ export function EvaluationAvailabilityScreen({
             <Text variant="titulo-fila">
               {`${evaluationDate(cancelling.startsAt)}, ${clockTime(cancelling.startsAt)} · ${cancelling.durationMinutes} min · ${cancelling.nutritionistName}`}
             </Text>
-            <Text variant="cuerpo">
-              {`Podrás reservar otra evaluación para ${monthPhrase(boliviaMonth(cancelling.startsAt))}.`}
-            </Text>
+            <Text variant="cuerpo">Podrás reservar otra.</Text>
           </>
         ) : null}
       </ConfirmationSheet>
@@ -391,6 +385,5 @@ export function EvaluationAvailabilityScreen({
 
 const styles = StyleSheet.create({
   cards: { gap: spacing.smLg },
-  content: { gap: spacing.smLg, paddingBottom: spacing.xxl, paddingTop: spacing.xxs },
-  screen: { gap: spacing.md },
+  content: { gap: spacing.smLg, paddingBottom: spacing.xxl },
 });

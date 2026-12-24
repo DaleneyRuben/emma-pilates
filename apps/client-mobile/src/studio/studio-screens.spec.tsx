@@ -129,7 +129,7 @@ describe("Cómo funciona el estudio, round 2", () => {
     for (const line of [
       "La clase vuelve a tu plan.",
       "Tu lugar pasa a la lista de espera.",
-      "No usa clases. Te avisamos si hay lugar.",
+      "Si hay lugar, te reservamos y te avisamos.",
       "Cada plan recomienda cuántas tomar.",
       "En planes de 90 días, hasta 15 días. Tu plan se alarga.",
       "Tolerancia: 10 min. Después se pierde.",

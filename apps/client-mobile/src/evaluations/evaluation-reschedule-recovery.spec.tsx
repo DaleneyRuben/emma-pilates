@@ -148,7 +148,7 @@ describe("Around a paid Evaluation move", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Turno 15:00" }));
     await fireEvent.press(await screen.findByRole("button", { name: "Sí, mover evaluación" }));
 
-    expect(await screen.findByText("No hay horarios disponibles por ahora.")).toBeOnTheScreen();
+    expect(await screen.findByText("No hay horarios por ahora.")).toBeOnTheScreen();
     // C13n (round 2): one sentence, no «Vuelve a revisar en unos días.».
     expect(screen.queryByText("Vuelve a revisar en unos días.")).toBeNull();
     expect(screen.getByText("Ese horario ya no está disponible.")).toBeOnTheScreen();
@@ -185,7 +185,7 @@ describe("Around a paid Evaluation move", () => {
     });
     const screen = await openPicker(fetcher);
 
-    expect(await screen.findByText("No hay horarios disponibles por ahora.")).toBeOnTheScreen();
+    expect(await screen.findByText("No hay horarios por ahora.")).toBeOnTheScreen();
     expect(screen.queryByText(/Ya usaste tu evaluación/)).toBeNull();
     expect(screen.queryByText(/evaluación gratuita/)).toBeNull();
   });

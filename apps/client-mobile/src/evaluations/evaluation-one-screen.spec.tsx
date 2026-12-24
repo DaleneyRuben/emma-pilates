@@ -15,7 +15,6 @@ import {
   page,
   secondDay,
   slot,
-  spanishMonth,
   upcomingEvaluation,
 } from "./evaluation-test-support";
 
@@ -227,13 +226,11 @@ describe("One Evaluación nutricional screen", () => {
     );
 
     const other = within(await screen.findByTestId("evaluation-other"));
-    const used = other.getByText(/^Ya usaste tu evaluación de /).parent;
+    const used = other.getByText("No hay horarios por ahora.").parent;
     const flat = StyleSheet.flatten(used?.props.style);
-    expect(flat).toMatchObject({ gap: 8 });
+    expect(flat).toMatchObject({ gap: 4 });
     expect(flat).not.toHaveProperty("backgroundColor");
-    expect(
-      other.getByText("Podrás agendar otra desde el 1 de " + spanishMonth(monthOfToday(1)) + "."),
-    ).toBeOnTheScreen();
+    expect(other.queryByText(/Podrás agendar/)).toBeNull();
     expect(other.queryByText("Tu última evaluación")).toBeNull();
   });
 

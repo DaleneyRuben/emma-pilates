@@ -99,7 +99,7 @@ export function studioRuleSections(window: string | null, guest = false): readon
         {
           icon: "list",
           title: "Clase llena: únete a la lista de espera",
-          detail: "No usa clases. Te avisamos si hay lugar.",
+          detail: "Si hay lugar, te reservamos y te avisamos.",
         },
       ],
     },

@@ -85,11 +85,7 @@ export function EvaluationBookingSection({
         <TextButton label="Ver planes" onPress={onPlans} style={styles.link} />
       </View>
     ) : days.length === 0 ? (
-      <NoSlots
-        availability={availability}
-        plain={otherOne}
-        showUsed={moving === null && availability.months.some((m) => m.status === "used")}
-      />
+      <NoSlots plain={otherOne} />
     ) : quick ? (
       <>
         <NextSlots days={days} onPick={onPick} />
