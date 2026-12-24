@@ -1,5 +1,12 @@
 import type { ReactNode } from "react";
-import { ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
+import {
+  type LayoutChangeEvent,
+  ScrollView,
+  StyleSheet,
+  View,
+  type StyleProp,
+  type ViewStyle,
+} from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated from "react-native-reanimated";
 
@@ -25,7 +32,11 @@ export function ZoomableView({
   gestureID?: string;
   onZoomChange?: (zoomed: boolean) => void;
   /** Scrolls the content at 1× (its container style and testID). */
-  scroll?: { contentContainerStyle: StyleProp<ViewStyle>; testID: string };
+  scroll?: {
+    contentContainerStyle: StyleProp<ViewStyle>;
+    onLayout?: (event: LayoutChangeEvent) => void;
+    testID: string;
+  };
   style?: StyleProp<ViewStyle>;
   testID: string;
 }) {
@@ -51,6 +62,7 @@ export function ZoomableView({
             <GestureDetector gesture={scrolling}>
               <ScrollView
                 contentContainerStyle={scroll.contentContainerStyle}
+                onLayout={scroll.onLayout}
                 scrollEnabled={!zoom.zoomed && !zoom.pinching}
                 testID={scroll.testID}
               >
