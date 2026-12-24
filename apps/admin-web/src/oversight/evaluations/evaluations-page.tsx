@@ -204,6 +204,7 @@ export function EvaluationsPage({
         title="Nutrición"
         pending={status === "pending"}
         loadingMessage="Cargando evaluaciones…"
+        emptyTitle="Sin sucursal"
         emptyMessage="Todavía no hay sucursales activas. Las evaluaciones se ven por sucursal."
       />
     );

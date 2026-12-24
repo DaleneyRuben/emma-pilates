@@ -299,7 +299,7 @@ export function CatalogPage<Row extends { id: string }>({
         {...(forbidden
           ? { panelActions: [] }
           : { createLabel, panelActions, links, actions })}
-        creating={inColumn}
+        creating={panel.kind !== "closed"}
         onCreate={() => open()}
         onAction={act}
       />

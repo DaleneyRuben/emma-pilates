@@ -118,8 +118,10 @@ function EmptyDirectory({
   if (searching) {
     return (
       <span className="flex flex-col items-center gap-1">
-        <span>No se encontró ninguna clienta.</span>
-        <span>Revisa cómo escribiste el nombre o el teléfono.</span>
+        <span>
+          No se encontró ninguna clienta. Revisa cómo escribiste el nombre o el
+          teléfono.
+        </span>
         <span>{origin}</span>
       </span>
     );

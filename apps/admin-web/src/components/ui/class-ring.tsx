@@ -1,6 +1,6 @@
 const size = 72;
 const stroke = 7;
-const radius = (size - stroke) / 2;
+const radius = 31;
 const length = 2 * Math.PI * radius;
 
 /** The classes a plan has left, as a ring around the figure (345). */

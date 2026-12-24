@@ -61,7 +61,7 @@ export function ConfirmDialog({
             "md:top-1/2 md:left-1/2 md:max-h-[calc(100vh-32px)] md:-translate-x-1/2 md:-translate-y-1/2 md:overflow-y-auto md:rounded-hero md:p-6",
             wide
               ? "md:w-[min(560px,calc(100vw-32px))]"
-              : "md:w-[min(520px,calc(100vw-32px))]",
+              : "md:w-[min(480px,calc(100vw-32px))]",
           )}
         >
           <BodyScrollLock />

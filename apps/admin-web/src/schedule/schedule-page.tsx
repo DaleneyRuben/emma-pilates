@@ -204,7 +204,11 @@ function BranchSchedule({
                     Cerrar días
                   </Button>
                 ) : null}
-                <Button className={yieldingClass} onClick={() => create()}>
+                <Button
+                  variant={panel.mode === "create" ? "secondary" : "primary"}
+                  className={yieldingClass}
+                  onClick={() => create()}
+                >
                   <Plus size={16} aria-hidden="true" />
                   Nueva clase
                 </Button>
