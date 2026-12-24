@@ -1,8 +1,8 @@
-import { breakEven } from './break-even';
+import { breakEven } from "./break-even";
 import {
   trainerPayPerClassCentavos,
   type TrainerPayRates,
-} from './trainer-pay';
+} from "./trainer-pay";
 
 // STU-005. The Simulador page (simulate-month.ts) still multiplies by its own
 // 4.33. This is the same constant; the page was left alone so its tests stay
@@ -11,7 +11,7 @@ import {
 export const weeksInAMonth = 4.33;
 
 const horizons = [3, 6, 12] as const;
-const scenarios = ['low', 'base', 'high'] as const;
+const scenarios = ["low", "base", "high"] as const;
 
 export type ProjectionScenario = (typeof scenarios)[number];
 
@@ -44,8 +44,8 @@ const studentsFor = (
   scenario: ProjectionScenario,
   classCapacity: number,
 ) => {
-  if (scenario === 'low') return studentsPerClass * 0.8;
-  if (scenario === 'high') {
+  if (scenario === "low") return studentsPerClass * 0.8;
+  if (scenario === "high") {
     return Math.min(studentsPerClass * 1.2, classCapacity);
   }
   return studentsPerClass;
@@ -58,14 +58,15 @@ const projectOne = (
   classCapacity: number,
 ): MonthProjection => {
   const classes = Math.round(input.classesPerWeek * weeksInAMonth);
-  const students = Math.round(
-    studentsFor(input.studentsPerClass, scenario, classCapacity),
-  );
+  // Not rounded to whole Clients: Bajo and Alto are exactly 80 % and 120 %
+  // (owner's audit 1.7.0, W7). Only the money is, to the centavo.
+  const students = studentsFor(input.studentsPerClass, scenario, classCapacity);
   const revenueCentavos =
-    input.clientPricePerClassCentavos * students * classes * months;
+    Math.round(input.clientPricePerClassCentavos * students * classes) * months;
   const variableCostsCentavos =
-    trainerPayPerClassCentavos(input.trainerPay, students) * classes +
-    input.nutritionistCostCentavos;
+    Math.round(
+      trainerPayPerClassCentavos(input.trainerPay, students) * classes,
+    ) + input.nutritionistCostCentavos;
   const costCentavos =
     (input.fixedCostsCentavos + variableCostsCentavos) * months;
   const taxCentavos = Math.round(
