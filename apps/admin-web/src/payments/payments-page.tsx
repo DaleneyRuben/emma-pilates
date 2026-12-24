@@ -2,7 +2,7 @@ import type { AdminPaymentDto } from "@pilates/api-contracts";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Download } from "../components/ui/icons";
-import { CatalogPage, tightViewportQuery } from "../catalog/catalog-page";
+import { CatalogPage, tightWithAsideQuery } from "../catalog/catalog-page";
 import type { SearchChange } from "../catalog/catalog-search";
 import { countFormat } from "../components/table/pagination";
 import { SearchFilter } from "../components/table/search-filter";
@@ -113,7 +113,7 @@ export function PaymentsPage({
   const query = useQuery(paymentTableQueryOptions(search));
   const unissued = useQuery(unissuedInvoiceCountQueryOptions());
   const phone = useIsNarrowViewport();
-  const tight = useMediaQuery(tightViewportQuery);
+  const tight = useMediaQuery(tightWithAsideQuery);
   const [asking, setAsking] = useState<{
     payment: AdminPaymentDto;
     open: () => void;
@@ -140,6 +140,7 @@ export function PaymentsPage({
             : `Todo el estudio · ${pendingCount === 0 ? "nada" : countFormat.format(pendingCount)} por revisar`
         }
         loadingMessage="Cargando pagos…"
+        loadingRows={5}
         what="los pagos"
         emptyMessage={<EmptyPayments search={search} />}
         panelTitles={{
@@ -163,11 +164,10 @@ export function PaymentsPage({
         beside
         detailWidth={440}
         detailHead={(row) => ({
-          compact: true,
           line: `${row.clientName} · ${row.planName}`,
         })}
         template={paymentTemplate}
-        columnGap={24}
+        columnGap={tight ? 12 : 24}
         links={
           <Button
             variant="neutral"
@@ -191,13 +191,16 @@ export function PaymentsPage({
               options={chipOptions(pendingCount, unissued.data)}
               onChange={(chip) => onSearchChange(chipSearch(chip))}
             />
-            <SearchFilter
-              label="Buscar por clienta"
-              value={search.q ?? ""}
-              onChange={(text) =>
-                onSearchChange({ q: text === "" ? undefined : text, page: 1 })
-              }
-            />
+            {/* RW-pagos: the few to review need no search (3-A5-04). */}
+            {search.status === "pending" && search.q === undefined ? null : (
+              <SearchFilter
+                label="Buscar por clienta"
+                value={search.q ?? ""}
+                onChange={(text) =>
+                  onSearchChange({ q: text === "" ? undefined : text, page: 1 })
+                }
+              />
+            )}
             {exportPayments.isError ? (
               <InlineError>
                 No pudimos exportar los pagos. Inténtalo de nuevo.

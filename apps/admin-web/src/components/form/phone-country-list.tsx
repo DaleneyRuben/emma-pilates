@@ -52,7 +52,9 @@ function CountryOption({
           "bg-primario text-sobre-primario hover:bg-primario focus-visible:bg-primario",
       )}
     >
-      <span aria-hidden="true">{country.flag}</span>
+      <span aria-hidden="true" className="tipo-titulo-bloque">
+        {country.flag}
+      </span>
       <span className="flex-1 truncate">{country.name}</span>
       <span className="tabular">+{country.dial}</span>
       {selected ? <Check size={18} aria-hidden="true" /> : null}

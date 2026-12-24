@@ -5,6 +5,7 @@ import { PageNotice } from "../components/page/page-notice";
 import { LoadingNotice, QueryFailure } from "../components/page/query-failure";
 import { Button } from "../components/ui/button";
 import { Plus } from "../components/ui/icons";
+import { InlineError } from "../components/ui/inline-error";
 import { studioRulesQueryOptions } from "../studio-rules/studio-rules-queries";
 import { RemoveBookingAction } from "./remove-booking-action";
 import { SessionRoster } from "./session-roster";
@@ -29,6 +30,7 @@ export function SessionBookingsTab({
   onBook: () => void;
 }) {
   const [notice, setNotice] = useState<string | null>(null);
+  const [failure, setFailure] = useState<string | null>(null);
   // Booking ADR-0022: nobody books before the studio opens booking.
   const rules = useQuery(studioRulesQueryOptions());
   const closed = rules.data?.bookingOpen === false;
@@ -57,11 +59,13 @@ export function SessionBookingsTab({
                     bookingId={booking.bookingId}
                     clientName={booking.clientName}
                     onRemoved={setNotice}
+                    onFailure={setFailure}
                   />
                 )
           }
         />
       )}
+      {failure === null ? null : <InlineError>{failure}</InlineError>}
       {past || closed ? null : (
         <Button variant="secondary" className="md:self-start" onClick={onBook}>
           <Plus aria-hidden="true" />

@@ -33,14 +33,24 @@ export function periodOf(
   );
 }
 
+/** One month: this one so far, or a whole one (R13). */
+export const isOneMonth = (range: ReportRange, today: string): boolean => {
+  const month = range.from.slice(0, 7);
+  const last = addDays(`${addMonths(month, 1)}-01`, -1);
+  return (
+    range.from === `${month}-01` &&
+    (range.to === last || (range.to === today && today.startsWith(month)))
+  );
+};
+
 export type ComparedMonth = ReportRange & {
   /** `YYYY-MM`, a Bolivia month. */
   month: string;
 };
 
 /**
- * «Mes contra mes»: the month the range ends in, up to its last day, against
- * the whole month before it.
+ * «Mes contra mes»: the month of the range, up to its last day, against the
+ * whole month before it.
  */
 export function comparedMonths(to: string): {
   current: ComparedMonth;
@@ -69,6 +79,9 @@ export function changeLine(
   const percent = Math.round(
     ((currentCentavos - previousCentavos) / previousCentavos) * 100,
   );
-  if (percent === 0) return `Igual que ${name}`;
+  // A change under half a point is neither «igual» nor «+0 %» (3-A10-11).
+  if (percent === 0) {
+    return currentCentavos === previousCentavos ? `Igual que ${name}` : null;
+  }
   return `${percent > 0 ? "+" : "−"}${Math.abs(percent)} % que ${name}`;
 }

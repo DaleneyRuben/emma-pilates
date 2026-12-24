@@ -127,6 +127,7 @@ export function PlansPage({
       title="Planes"
       createLabel="Nuevo plan"
       loadingMessage="Cargando planes…"
+      loadingRows={5}
       what="los planes"
       emptyMessage="No hay planes con este filtro."
       panelTitles={{ create: "Nuevo plan", edit: "Editar plan" }}

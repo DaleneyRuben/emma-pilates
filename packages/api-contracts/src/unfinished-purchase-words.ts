@@ -21,6 +21,6 @@ export const unfinishedPurchaseMessage = (
     return `Hola, ${name}. ¿Te ayudo con tu plan de ${classCountLabel(purchase.classAllowance)}? Puedes comprarlo en la app o pagarlo en el estudio.`;
   }
   return purchase.open
-    ? `Hola, ${name}. Falta enviar tu comprobante. Abre tu compra, elige la foto otra vez y toca “Enviar comprobante”. ¿Te ayudo?`
+    ? `Hola, ${name}. Falta enviar tu comprobante. Abre tu compra y toca “Enviar comprobante”. ¿Te ayudo?`
     : `Hola, ${name}. Tu compra se cerró antes de que enviaras tu comprobante. Si ya pagaste, respóndeme y lo resolvemos.`;
 };

@@ -61,10 +61,12 @@ describe("Pausas: plan end and decided requests (findings 52/53)", () => {
     // before it is in the review panel.
     const row = await rowOf("Valeria Quiroga");
     expect(compactCard(row).detail).toBe(
-      "mar 10 al lun 16 nov · 7 díasVencería vie 12 feb",
+      "Paquete de 12 clasesmar 10 al lun 16 nov · 7 díasVencería vie 12 feb",
     );
     const older = await rowOf("Daniela Rojas");
-    expect(compactCard(older).detail).toBe("mar 10 al lun 16 nov · 7 días");
+    expect(compactCard(older).detail).toBe(
+      "Paquete de 12 clasesmar 10 al lun 16 nov · 7 días",
+    );
   });
 
   it("switches to the decided requests, with result, plan end and decider", async () => {

@@ -311,6 +311,8 @@ describe("AW39 Para contactar", () => {
     expect(
       await screen.findByText("Nadie para contactar por ahora."),
     ).toBeVisible();
+    // W23: the list holds more than her first 90 days, so nothing explains it.
+    expect(screen.queryByText(/90 días/)).toBeNull();
   });
 
   it("is a Clientas tab for the Coordinator", async () => {

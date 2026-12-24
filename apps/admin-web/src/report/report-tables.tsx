@@ -62,7 +62,7 @@ export function CategoryTable({
   return (
     <Section title="Gastos por categoría">
       {expenses.totalCentavos === 0 ? (
-        <EmptyCard>Sin gastos en este rango.</EmptyCard>
+        <EmptyCard size="small">Sin gastos en este rango.</EmptyCard>
       ) : (
         <FigureTable
           label="Gastos por categoría"

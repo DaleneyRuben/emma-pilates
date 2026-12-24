@@ -90,7 +90,9 @@ export function ExpenseCategoriesEditor() {
       <p className="tipo-secundario text-texto">Todo el estudio</p>
       {notice === null ? null : <PageNotice>{notice}</PageNotice>}
       {query.isPending ? (
-        <LoadingNotice rows={2}>Cargando categorías…</LoadingNotice>
+        <LoadingNotice rows={2} written>
+          Cargando categorías…
+        </LoadingNotice>
       ) : query.isError ? (
         <QueryFailure
           error={query.error}

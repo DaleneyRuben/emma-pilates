@@ -35,7 +35,7 @@ const columns = createColumnHelper<AdminExpenseDto>();
 const isVoided = (expense: AdminExpenseDto) => expense.voidedAt !== null;
 
 // Finding 104: an eliminated Expense is listed muted, with who and when;
-// FIX-091 lists it only under the month's «Ver gastos borrados».
+// FIX-091 lists it only under the month's «Ver gastos eliminados».
 const voidedLine = (expense: AdminExpenseDto) =>
   [
     expense.voidedByName === null || expense.voidedByName === ""
@@ -177,7 +177,7 @@ const expenseCard = (
 
 const emptyMessage = (search: ExpenseSearch, month: string) =>
   search.borrados === true
-    ? `No hay gastos borrados en ${formatMonth(month)}.`
+    ? `No hay gastos eliminados en ${formatMonth(month)}.`
     : search.expenseCategoryId === undefined
       ? `No hay gastos en ${formatMonth(month)}.`
       : `No hay gastos de esta categoría en ${formatMonth(month)}.`;
@@ -223,6 +223,7 @@ function BranchExpenses({
       subtitle={`Sucursal ${branch.name}`}
       createLabel="Nuevo gasto"
       loadingMessage="Cargando gastos…"
+      loadingRows={3}
       what="los gastos"
       emptyMessage={emptyMessage(search, month)}
       panelTitles={{ create: "Nuevo gasto", edit: "Editar gasto" }}
@@ -258,7 +259,7 @@ function BranchExpenses({
           </div>
           {search.borrados === true ? (
             <h2 className="tipo-titulo-bloque text-texto">
-              Gastos borrados de {formatMonth(month)}
+              Gastos eliminados de {formatMonth(month)}
             </h2>
           ) : null}
         </div>

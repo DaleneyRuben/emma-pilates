@@ -1,4 +1,3 @@
-import type { PayStatementDto } from "@pilates/api-contracts";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { RefreshCw } from "../../components/ui/icons";
@@ -62,8 +61,8 @@ export function PayStatementsPage({
   const draft = useMutation({
     mutationFn: async (asked: PayPeriodQuery) => {
       const options = payStatementsQueryOptions(asked);
-      const before =
-        queryClient.getQueryData<PayStatementDto[]>(options.queryKey) ?? [];
+      // Read when it is not here yet, or everything would look new.
+      const before = await queryClient.ensureQueryData(options);
       await draftPayStatementsRequest(asked);
       await queryClient.invalidateQueries({ queryKey: options.queryKey });
       const after = await queryClient.fetchQuery(options);
@@ -94,6 +93,7 @@ export function PayStatementsPage({
           month ? undefined : (
             <Button
               variant="secondary"
+              className="max-md:w-full"
               busy={draft.isPending}
               disabled={period === null}
               onClick={() =>
@@ -132,17 +132,20 @@ export function PayStatementsPage({
       ) : statements === undefined ? (
         <LoadingNotice rows={3}>Cargando los pagos…</LoadingNotice>
       ) : statements.length === 0 ? (
-        approvedCount === 0 ? (
-          <EmptyState title={`${shown.label}: sin pagos calculados.`} />
-        ) : (
-          <NeutralNotice icon="check" still>
-            {`${shown.label}: todos los sueldos están aprobados. Están en `}
-            <TextLink asChild inline>
-              <Link to="/dinero/sueldos/pagados">Pagados</Link>
-            </TextLink>
-            .
-          </NeutralNotice>
-        )
+        // RW-sueldos-periodo-vacio: where the cards would be, in their column.
+        <div className="grid grid-cols-1 items-start md:grid-cols-2 md:gap-5">
+          {approvedCount === 0 ? (
+            <EmptyState title={`${shown.label}: sin pagos calculados.`} />
+          ) : (
+            <NeutralNotice icon="check" still>
+              {`${shown.label}: todos los sueldos están aprobados. Están en `}
+              <TextLink asChild inline>
+                <Link to="/dinero/sueldos/pagados">Pagados</Link>
+              </TextLink>
+              .
+            </NeutralNotice>
+          )}
+        </div>
       ) : (
         <div className="grid grid-cols-1 items-start gap-3 md:grid-cols-2 md:gap-5">
           {statements.map((statement) => (

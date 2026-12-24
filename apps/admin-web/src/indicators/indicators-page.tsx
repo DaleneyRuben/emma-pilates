@@ -1,4 +1,5 @@
 import { useQueries } from "@tanstack/react-query";
+import { noPlanEnded, renewalFigure } from "./renewal";
 import { useState } from "react";
 import { LoadingTiles } from "../components/page/loading-tiles";
 import { QueryFailure } from "../components/page/query-failure";
@@ -71,12 +72,14 @@ export function IndicatorsPage({ readOnly = false }: { readOnly?: boolean }) {
             bigLabel
             size="large"
             label="Renovación"
-            figure={`${data.renewalPercent} %`}
+            figure={renewalFigure(data)}
+            line={noPlanEnded(data) ? "Ningún plan terminó" : undefined}
           />
         </StatTiles>
       )}
+      {/* 3-A10-01: an answer or an error belongs to its own month. */}
       {/* FIX-091 (W6 B): what to do comes right after the four figures. */}
-      <RecommendationsSection month={month} readOnly={readOnly} />
+      <RecommendationsSection key={month} month={month} readOnly={readOnly} />
       {failed !== undefined || data === undefined ? null : (
         <>
           {hasAmounts(data) ? (
@@ -107,11 +110,13 @@ export function IndicatorsPage({ readOnly = false }: { readOnly?: boolean }) {
             <IndicatorChart
               points={series.map((item, index) => ({
                 month: item,
-                sessionsHeld: queries[index]?.data?.sessionsHeld ?? 0,
+                // 3-A10-12: a month still loading has no bar, not a zero.
+                sessionsHeld: queries[index]?.data?.sessionsHeld ?? null,
               }))}
             />
           )}
-          <MonthNarrative month={month} />
+          {/* 6-04: this read is only for the Administrator. */}
+          {readOnly ? null : <MonthNarrative key={month} month={month} />}
         </>
       )}
     </article>

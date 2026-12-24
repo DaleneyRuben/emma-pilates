@@ -16,7 +16,7 @@ import { ProjectionSection } from "./projection-section";
 import { simulateMonth, type SimulatorInput } from "./simulate-month";
 
 const cardClass =
-  "flex flex-col gap-3.5 rounded-tarjeta border border-borde bg-superficie p-4 text-texto md:p-6";
+  "flex flex-col gap-3.5 rounded-tarjeta border border-borde bg-superficie p-6 text-texto";
 
 // The owner's opening month: 33 classes a week, 4 students paying about Bs 70
 // a class (diagnosis 3.4), Trainer pay of Bs 65 with up to 4 students and
@@ -179,7 +179,9 @@ export function SimulatorPage() {
       <div className="flex flex-col gap-3 md:gap-5">
         <PageHeader title="Simulador" />
         <div role="alert">
-          <EmptyCard>No tienes permiso para ver esta sección.</EmptyCard>
+          <EmptyCard size="large">
+            No tienes permiso para ver esta sección.
+          </EmptyCard>
         </div>
       </div>
     );
@@ -191,7 +193,7 @@ export function SimulatorPage() {
         title="Simulador"
         subtitle="Nada se guarda: es un cálculo de este momento."
       />
-      <div className="grid items-start gap-3 md:gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <div className="grid items-start gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <section aria-labelledby={assumptionsId} className={cardClass}>
           <h2 id={assumptionsId} className="tipo-etiqueta text-texto">
             Tus supuestos

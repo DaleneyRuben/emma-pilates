@@ -35,14 +35,7 @@ export function FollowUpList({
     );
   }
   if (query.data.items.length === 0) {
-    return (
-      <EmptyState title="Nadie para contactar por ahora.">
-        <span data-titled="">
-          Aquí aparecen las clientas nuevas que dejan de reservar o toman pocas
-          clases en sus primeros 90 días.
-        </span>
-      </EmptyState>
-    );
+    return <EmptyState title="Nadie para contactar por ahora." />;
   }
   return (
     <>

@@ -77,6 +77,8 @@ export function GridBlock({
         cancelled
           ? "border-[1.5px] border-dashed border-borde-fuerte bg-superficie-hundida px-2 py-1 text-texto"
           : "gap-0.5 border border-borde-fuerte bg-superficie px-2 py-1 text-texto hover:border-primario",
+        // 6-03: a short class shows its two lines whole.
+        height < threeLines && "gap-0 py-0",
         selected &&
           "border-solid border-primario bg-primario text-sobre-primario",
       )}
@@ -84,7 +86,13 @@ export function GridBlock({
       {flag === undefined || cancelled ? null : (
         <EquipmentDot light={selected} className="absolute top-1.5 right-1.5" />
       )}
-      <span className={cn("tipo-boton-chico tabular", struck)}>
+      <span
+        className={cn(
+          cancelled ? "tipo-secundario" : "tipo-boton-chico",
+          "tabular",
+          struck,
+        )}
+      >
         {boliviaParts(session.startsAt).time}
       </span>
       <span className={cn("max-w-full truncate tipo-secundario", struck)}>

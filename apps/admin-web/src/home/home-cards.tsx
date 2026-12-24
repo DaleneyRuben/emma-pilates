@@ -1,4 +1,5 @@
 import { formatMoney } from "@pilates/api-contracts";
+import { renewalFigure } from "../indicators/renewal";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
@@ -123,8 +124,8 @@ export function MoneyCard({
           </dl>
           {pendingPayments === 0 ? null : (
             <NeutralNotice still icon="clock">
-              {countFormat.format(pendingPayments)} QR por revisar, aún no
-              cuentan
+              {countFormat.format(pendingPayments)} QR por revisar, aún no{" "}
+              {pendingPayments === 1 ? "cuenta" : "cuentan"}
             </NeutralNotice>
           )}
         </>
@@ -169,7 +170,7 @@ export function ClientsCard({ month }: { month: string }) {
             value={countFormat.format(kpis.data.newClients)}
             label="nuevas este mes"
           />
-          <Figure value={`${kpis.data.renewalPercent} %`} label="renovación" />
+          <Figure value={renewalFigure(kpis.data)} label="renovación" />
         </div>
       ) : kpis.isError ? (
         <CardFailure>No pudimos cargar las clientas.</CardFailure>

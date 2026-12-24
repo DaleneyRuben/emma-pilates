@@ -57,7 +57,7 @@ export function StaffRoleFields({
         control={control}
         name="gender"
         render={({ field }) => (
-          <FormItem>
+          <FormItem className="gap-2">
             <FieldTitle>Género</FieldTitle>
             <SegmentedChoice
               legend="Género"
@@ -77,7 +77,7 @@ export function StaffRoleFields({
         control={control}
         name="role"
         render={({ field }) => (
-          <FormItem>
+          <FormItem className="gap-2">
             <FieldTitle>Rol</FieldTitle>
             <ChoiceChips
               legend="Rol"
@@ -95,7 +95,7 @@ export function StaffRoleFields({
         )}
       />
       {holdsEveryBranch(role) ? (
-        <div className="flex flex-col gap-1.5">
+        <div className="flex flex-col gap-2">
           <FieldTitle>Sucursales asignadas</FieldTitle>
           <NeutralNotice icon="info" still>
             Todas las sucursales (implícito por el rol)
@@ -106,7 +106,7 @@ export function StaffRoleFields({
           control={control}
           name="branchIds"
           render={({ field }) => (
-            <FormItem>
+            <FormItem className="gap-2">
               <FieldTitle>Sucursales asignadas</FieldTitle>
               {branches.isPending ? (
                 <p className="tipo-secundario text-texto">
@@ -125,7 +125,9 @@ export function StaffRoleFields({
                   onChange={field.onChange}
                 />
               )}
-              <FormDescription>{branchNote}</FormDescription>
+              {branches.isSuccess ? (
+                <FormDescription>{branchNote}</FormDescription>
+              ) : null}
               <FormMessage />
             </FormItem>
           )}

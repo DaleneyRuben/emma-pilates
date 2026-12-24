@@ -32,6 +32,12 @@ const endsLabel = (client: AdminClientDto): string | null => {
 export const clientTemplate =
   "minmax(0,1.5fr) minmax(0,1.6fr) 126px 88px 84px 90px minmax(0,.9fr) 92px";
 
+/** «Avísame» (RW-clientas-avisame): «Pidió aviso el jue 17 dic» in one line. */
+export const presaleTemplate = clientTemplate.replace(
+  "minmax(0,1.5fr)",
+  "224px",
+);
+
 // AW21 on P03 (follow-up 232): Clienta (with her Fundadora number), Contacto,
 // Plan, Le quedan, Vence, Invitada por, Estado. FIX-091 (W8 A): «Última
 // clase» right after «Vence», so what she needs and when she last came read

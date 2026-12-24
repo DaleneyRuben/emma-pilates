@@ -6,6 +6,7 @@ import {
   monthResultPath,
   seededMonthResult,
 } from "./report-fixtures";
+import { staffPay, staffPayPath } from "./staff-pay-fixtures";
 
 export const freezesPath = "/api/v1/administrator/freezes";
 export const payStatementsPath = "/api/v1/administrator/pay-statements";
@@ -33,6 +34,7 @@ export const homeHandlers = () => [
   http.get(apiUrl(freezesPath), () => jsonResponse([])),
   http.get(apiUrl(feedbackPath), () => jsonResponse(feedbackPage([]))),
   http.get(apiUrl(payStatementsPath), () => jsonResponse([])),
+  http.get(apiUrl(staffPayPath), () => jsonResponse(staffPay([]))),
   http.get(apiUrl(incomeReportPath), () => jsonResponse(emptyIncome())),
   http.get(apiUrl(monthResultPath), ({ request }) =>
     jsonResponse(

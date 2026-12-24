@@ -153,7 +153,7 @@ export const valentina = member("04", "Valentina Soria", {
   role: "nutritionist",
   status: "pending",
   branchIds: [norte.id],
-  activationExpiresAt: "2026-09-30T15:00:00.000Z",
+  activationExpiresAt: "2099-09-30T15:00:00.000Z",
 });
 export const rita = member("05", "Rita Salas", { status: "deactivated" });
 

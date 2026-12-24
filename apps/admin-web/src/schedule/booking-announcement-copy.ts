@@ -1,3 +1,5 @@
+import { joinNames } from "@pilates/api-contracts";
+
 export const firstWeekLine = (classes: number): string =>
   classes === 1
     ? "Hay 1 clase en la primera semana."
@@ -10,12 +12,13 @@ export const buyersLine = (buyers: number): string =>
 
 /** «Carla, Rosa y Lucía»; past three, «Carla, Rosa y 4 más». */
 const namesOf = (names: readonly string[]): string => {
-  const first = names.map((name) => name.trim().split(/\s+/)[0]);
+  const first = names.map((name) => name.trim().split(/\s+/)[0] ?? name);
   if (first.length <= 1) return first.join("");
-  const shown = first.length > 3 ? first.slice(0, 2) : first.slice(0, -1);
-  const last =
-    first.length > 3 ? `${first.length - 2} más` : first[first.length - 1];
-  return `${shown.join(", ")} y ${last}`;
+  return joinNames(
+    first.length > 3
+      ? [...first.slice(0, 2), `${first.length - 2} más`]
+      : first,
+  );
 };
 
 export const withoutNoticesLine = (names: readonly string[]): string =>

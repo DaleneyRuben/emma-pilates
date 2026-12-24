@@ -1,3 +1,4 @@
+import { formatListDate } from "@pilates/api-contracts";
 import { screen, waitFor, within } from "@testing-library/react";
 import { http } from "msw";
 import { addDays, formatLongDay } from "../lib/bolivia-time";
@@ -90,7 +91,7 @@ describe("AW03 pausing a weekly series", () => {
       }),
     );
     expect(await screen.findByRole("status")).toHaveTextContent(
-      `Serie en pausa · vuelve el ${formatLongDay(dayOfNextWeek(28))}`,
+      `Serie en pausa · vuelve el ${formatListDate(dayOfNextWeek(28)).replace(/^\S+ /, "")}`,
     );
   });
 

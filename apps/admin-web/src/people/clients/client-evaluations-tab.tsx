@@ -40,17 +40,12 @@ export function ClientEvaluationsTab({ clientId }: { clientId: string }) {
             aside={
               Date.parse(evaluation.startsAt) > now ? (
                 <StatusPill tone="accion">Próxima</StatusPill>
-              ) : (
-                <StatusPill tone="neutral">Hecha</StatusPill>
-              )
+              ) : undefined
             }
           >
             <span className="tipo-secundario tabular">
               {evaluation.nutritionistName} ·{" "}
               {formatDateTime(evaluation.startsAt)}
-            </span>
-            <span className="tipo-secundario">
-              Sucursal {evaluation.branchName}
             </span>
           </ClientFileItem>
         ))

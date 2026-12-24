@@ -53,7 +53,10 @@ const branchCard = (
   lines: [row.address],
   ...(row.archivedAt === null
     ? {}
-    : { status: () => <StatusPill tone="neutral">Archivada</StatusPill> }),
+    : {
+        tagBeside: true,
+        status: () => <StatusPill tone="neutral">Archivada</StatusPill>,
+      }),
 });
 
 // AW19: the Branches that feed the top-bar selector. A Branch with history
@@ -72,6 +75,7 @@ export function BranchesPage({
       title="Sucursales"
       createLabel="Nueva sucursal"
       loadingMessage="Cargando sucursales…"
+      loadingRows={2}
       what="las sucursales"
       emptyMessage="No hay sucursales con este filtro."
       panelTitles={{ create: "Nueva sucursal", edit: "Editar sucursal" }}

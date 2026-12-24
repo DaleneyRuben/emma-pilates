@@ -6,6 +6,7 @@ import type {
 } from "@pilates/api-contracts";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
+import { useRequest } from "../../api/use-request";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { useIdempotencyKey } from "../../api/idempotency-key";
@@ -75,6 +76,7 @@ export function ExpensePanelForm({
   const categories = useQuery(expenseCategoriesQueryOptions());
   const change = useExpenseChange(branch.id);
   const keyFor = useIdempotencyKey();
+  const request = useRequest();
   const [adding, setAdding] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
   const form = useForm<ExpenseInput, unknown, ExpenseOutput>({
@@ -156,9 +158,8 @@ export function ExpensePanelForm({
           ...(detail === null ? {} : { detail }),
           ...(values.repeatsMonthly ? { repeatsMonthly: true } : {}),
         };
-        const offers = await pendingExpensesOf(
-          branch.id,
-          input.expenseCategoryId,
+        const offers = await request(() =>
+          pendingExpensesOf(branch.id, input.expenseCategoryId),
         );
         if (offers.length > 0) setAsked({ record: typed, offers });
         else await record(typed);
@@ -272,11 +273,7 @@ export function ExpensePanelForm({
               <FormItem>
                 <FormLabel>Detalle (opcional)</FormLabel>
                 <FormControl>
-                  <Input
-                    maxLength={120}
-                    placeholder="Ej.: Productos de limpieza"
-                    {...field}
-                  />
+                  <Input placeholder="Ej.: Productos de limpieza" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>

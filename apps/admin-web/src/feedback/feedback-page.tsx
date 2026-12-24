@@ -103,7 +103,7 @@ export function FeedbackPage({
           {query.data === undefined ? null : (
             <FeedbackCounters page={query.data} />
           )}
-          <div className="flex flex-col gap-3 md:gap-4">
+          <div className="flex flex-col gap-3 md:gap-5">
             <FilterChips<Exclude<FeedbackStatusFilter, "all">>
               label="Estado"
               value={chosen(search.status)}

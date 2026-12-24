@@ -1,5 +1,6 @@
 import { useId, useRef, useState, type DragEvent } from "react";
 import { adminFetch } from "../api/fetcher";
+import { useRequest } from "../api/use-request";
 import {
   checkImage,
   readImageDimensions,
@@ -42,15 +43,19 @@ const acceptedTypes = "image/jpeg,image/png,image/webp";
 export function PromotionImageField({
   value,
   onChange,
+  onUpload,
 }: {
   value: AttachedImage | null;
   onChange: (image: AttachedImage | null) => void;
+  /** The upload under way: its image, or null when it was refused. */
+  onUpload: (upload: Promise<AttachedImage | null>) => void;
 }) {
   const hintId = useId();
+  const request = useRequest();
   const input = useRef<HTMLInputElement>(null);
   const [status, setStatus] = useState<Status>({ kind: "idle" });
 
-  const choose = async (file: File) => {
+  const upload = async (file: File): Promise<AttachedImage | null> => {
     setStatus({ kind: "uploading" });
     const previewUrl = URL.createObjectURL(file);
     try {
@@ -70,19 +75,31 @@ export function PromotionImageField({
         height,
       });
       if (refusal !== null) throw new UploadFailure(refusal);
-      const imageAssetId = await uploadImage(file, "promotion", adminFetch);
-      onChange({ imageAssetId, width, height, previewUrl, label: file.name });
+      const imageAssetId = await request(() =>
+        uploadImage(file, "promotion", adminFetch),
+      );
+      const image = {
+        imageAssetId,
+        width,
+        height,
+        previewUrl,
+        label: file.name,
+      };
+      onChange(image);
       setStatus({ kind: "idle" });
+      return image;
     } catch (error) {
       URL.revokeObjectURL(previewUrl);
       setStatus({ kind: "failed", message: uploadFailureMessage(error) });
+      return null;
     }
   };
+  const choose = (file: File) => onUpload(upload(file));
 
   const onDrop = (event: DragEvent<HTMLButtonElement>) => {
     event.preventDefault();
     const file = event.dataTransfer.files[0];
-    if (file !== undefined) void choose(file);
+    if (file !== undefined) choose(file);
   };
 
   const box = cn(
@@ -91,7 +108,7 @@ export function PromotionImageField({
   );
 
   return (
-    <div className="flex flex-col gap-2.5">
+    <div className="flex flex-col gap-3.5 pt-1.5">
       <p className="tipo-titulo-bloque text-texto">Imagen</p>
       <input
         ref={input}
@@ -102,7 +119,7 @@ export function PromotionImageField({
         onChange={(event) => {
           const file = event.target.files?.[0];
           event.target.value = "";
-          if (file !== undefined) void choose(file);
+          if (file !== undefined) choose(file);
         }}
       />
       {status.kind === "uploading" ? (
@@ -127,8 +144,13 @@ export function PromotionImageField({
           <Upload size={26} aria-hidden="true" />
           <span className="tipo-compacto-500">Sube una imagen</span>
           <span id={hintId} className="tipo-secundario">
-            Arrastra el archivo o haz clic · JPG, PNG o WEBP horizontal, mínimo
-            1200 × 675 px
+            <span className="pointer-coarse:hidden">
+              Arrastra el archivo o haz clic
+            </span>
+            <span className="hidden pointer-coarse:inline">
+              Elige un archivo
+            </span>{" "}
+            · JPG, PNG o WebP horizontal, mínimo 1200 × 675 px
           </span>
         </button>
       ) : (

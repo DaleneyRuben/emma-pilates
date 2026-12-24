@@ -100,7 +100,7 @@ export function AccountCell() {
           <PopoverContent
             side="top"
             aria-label="Tu cuenta"
-            className="w-[360px] p-2"
+            className="w-[320px] p-2"
           >
             {menu}
           </PopoverContent>

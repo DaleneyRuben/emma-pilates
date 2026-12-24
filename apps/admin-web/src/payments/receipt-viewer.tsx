@@ -7,7 +7,7 @@ import { ReceiptDialog } from "./receipt-dialog";
 const formats: Record<string, string> = {
   "image/jpeg": "JPG",
   "image/png": "PNG",
-  "image/webp": "WEBP",
+  "image/webp": "WebP",
 };
 
 const boxClass =

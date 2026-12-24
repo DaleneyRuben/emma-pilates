@@ -30,5 +30,8 @@ export function useLogout() {
     await router.navigate({ to: "/iniciar-sesion", replace: true });
   }, [queryClient, router, sessionExpiry]);
 
-  return { logout, failed, pending };
+  /** The question opens again without the last try's failure (3-A1-01). */
+  const forget = useCallback(() => setFailed(false), []);
+
+  return { logout, failed, pending, forget };
 }

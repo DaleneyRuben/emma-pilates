@@ -106,8 +106,8 @@ export function StaffBranchForm({
           <FormErrorSummary />
           <StaffPhotoBlock member={member} />
           <NeutralNotice icon="info" still>
-            Puedes cambiar sus sedes y su foto. Invitar y cambiar roles lo hace
-            Administración.
+            Puedes cambiar sus sucursales y su foto. Invitar y cambiar roles lo
+            hace Administración.
           </NeutralNotice>
           <StaffContact member={member} />
           <FormField

@@ -6,10 +6,22 @@ import { classesLeft } from "./client-columns";
 import { ClientPhone } from "./client-phone";
 import { ClientStatus } from "./client-status";
 
-const planLine = (client: AdminClientDto): string => {
+// What an API before 1.7.0 does not say (3-A3-04).
+type ListedClient = AdminClientDto & {
+  lastPlanName?: string | null;
+  hasPaidEvaluation?: boolean;
+};
+
+const planLine = (client: ListedClient): string => {
   const left = client.remainingClassAllowance;
   const plan = client.planName ?? "Sin plan";
-  if (left === null) return plan;
+  if (left === null) {
+    return client.accountStatus === "pending"
+      ? `${plan} · pendiente de activación`
+      : client.planName === null && client.hasPaidEvaluation === true
+        ? `${plan} · evaluación nutricional`
+        : plan;
+  }
   const extra = client.extraClasses ?? 0;
   return left === 0 && extra === 0
     ? `${plan} · no le quedan clases`
@@ -18,7 +30,7 @@ const planLine = (client: AdminClientDto): string => {
 
 // What her row says under her name: the Plan and how long it lasts, or when
 // the last one ended, or since when she is a Client.
-const linesOf = (client: AdminClientDto): string[] => {
+const linesOf = (client: ListedClient): string[] => {
   const ends =
     client.planEndsOn === null ? null : formatListDate(client.planEndsOn);
   switch (client.subscriptionStatus) {
@@ -31,7 +43,12 @@ const linesOf = (client: AdminClientDto): string[] => {
         ...(ends === null ? [] : [`Vence ${ends}`]),
       ];
     case "expired":
-      return ends === null ? [] : [`Venció ${ends}`];
+      return [
+        ...(client.lastPlanName == null
+          ? []
+          : [`${client.lastPlanName} · no le quedan clases`]),
+        ...(ends === null ? [] : [`Venció ${ends}`]),
+      ];
     default:
       return [
         planLine(client),

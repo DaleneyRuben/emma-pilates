@@ -177,6 +177,7 @@ function BranchSupplies({
       subtitle={lowStockLine(branch, query.data?.lowStockCount)}
       createLabel={managesCatalog ? "Nuevo insumo" : undefined}
       loadingMessage="Cargando insumos…"
+      loadingRows={4}
       what="los insumos"
       emptyMessage={<EmptySupplies managesCatalog={managesCatalog} />}
       panelTitles={{ create: "Nuevo insumo", edit: "Editar insumo" }}

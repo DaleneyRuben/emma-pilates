@@ -99,7 +99,7 @@ export function ReportPage({
     ...expenseReportQueryOptions(range, branchId),
     enabled: !finance,
   });
-  const comparison = useMonthComparison(range, branchId, !finance);
+  const comparison = useMonthComparison(range, today, branchId, !finance);
   const failed = income.isError ? income : expenses.isError ? expenses : null;
   const scope =
     branchId === undefined
@@ -155,7 +155,7 @@ export function ReportPage({
       ) : null}
       {finance || branchId === undefined ? null : (
         <p className="rounded-tarjeta border border-borde bg-superficie px-[18px] py-3 tipo-cuerpo text-texto">
-          La nómina y los ingresos por QR se ven solo en «Todas las sucursales».
+          Sueldos y QR: solo en «Todas las sucursales».
         </p>
       )}
       {finance ? null : failed !== null ? (
@@ -168,7 +168,9 @@ export function ReportPage({
           }}
         />
       ) : income.data === undefined || expenses.data === undefined ? (
-        <LoadingTiles count={3}>Cargando el reporte…</LoadingTiles>
+        <LoadingTiles count={3} rows={4}>
+          Cargando el reporte…
+        </LoadingTiles>
       ) : (
         <>
           <VoidedSales sales={income.data.voided} />

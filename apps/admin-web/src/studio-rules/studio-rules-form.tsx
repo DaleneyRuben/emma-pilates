@@ -33,7 +33,11 @@ const percent = () => wholeNumberField(0, 100, "Un porcentaje entre 0 y 100.");
 const settingsSchema = z.object({
   minimumBookings: wholeNumberField(1, 20, "Entre 1 y 20 reservas."),
   bookingWindowDays: wholeNumberField(1, 30, "Entre 1 y 30 días."),
-  taxRatePercent: percent(),
+  // At 100 % nothing would be left to cover the costs with (6-08).
+  taxRatePercent: percent().refine(
+    (rate) => rate < 100,
+    "El impuesto tiene que ser menor que 100.",
+  ),
   renewalTargetMonths1To6Percent: percent(),
   renewalTargetMonths7To12Percent: percent(),
   renewalTargetFromMonth13Percent: percent(),

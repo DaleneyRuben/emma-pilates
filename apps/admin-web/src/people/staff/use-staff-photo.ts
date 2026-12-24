@@ -7,6 +7,7 @@ import {
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { adminFetch } from "../../api/fetcher";
+import { useRequest } from "../../api/use-request";
 import { uploadImage } from "../../api/upload-image";
 
 export type StaffPhotoStatus =
@@ -35,6 +36,7 @@ const maxBytes = 5 * 1024 * 1024;
  */
 export function useStaffPhoto(member: StaffMemberDto) {
   const queryClient = useQueryClient();
+  const request = useRequest();
   const [photo, setPhoto] = useState<StaffPhotoDto | null>(member.photo);
   const [status, setStatus] = useState<StaffPhotoStatus>({ kind: "idle" });
 
@@ -57,12 +59,11 @@ export function useStaffPhoto(member: StaffMemberDto) {
     }
     setStatus({ kind: "uploading", previewUrl: URL.createObjectURL(file) });
     try {
-      const imageAssetId = await uploadImage(file, "profile_photo", adminFetch);
-      const saved = await setStaffMemberPhoto(
-        member.id,
-        { imageAssetId },
-        undefined,
-        adminFetch,
+      const imageAssetId = await request(() =>
+        uploadImage(file, "profile_photo", adminFetch),
+      );
+      const saved = await request(() =>
+        setStaffMemberPhoto(member.id, { imageAssetId }, undefined, adminFetch),
       );
       setPhoto(saved.data.photo);
       setStatus({ kind: "idle" });
@@ -75,7 +76,9 @@ export function useStaffPhoto(member: StaffMemberDto) {
   const remove = async () => {
     setStatus({ kind: "removing" });
     try {
-      await removeStaffMemberPhoto(member.id, undefined, adminFetch);
+      await request(() =>
+        removeStaffMemberPhoto(member.id, undefined, adminFetch),
+      );
       setPhoto(null);
       setStatus({ kind: "idle" });
       await refresh();

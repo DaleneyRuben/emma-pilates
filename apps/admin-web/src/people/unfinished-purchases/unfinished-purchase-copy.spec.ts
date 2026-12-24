@@ -51,7 +51,7 @@ describe("«Compras sin terminar» in words", () => {
 
     expect(href.startsWith("https://wa.me/59170000021?text=")).toBe(true);
     expect(new URL(href).searchParams.get("text")).toBe(
-      "Hola, Brenda. Falta enviar tu comprobante. Abre tu compra, elige la foto otra vez y toca “Enviar comprobante”. ¿Te ayudo?",
+      "Hola, Brenda. Falta enviar tu comprobante. Abre tu compra y toca “Enviar comprobante”. ¿Te ayudo?",
     );
   });
 

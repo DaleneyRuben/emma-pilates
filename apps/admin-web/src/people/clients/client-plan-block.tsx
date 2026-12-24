@@ -73,7 +73,7 @@ export function ClientPlanBlock({
       </div>
       {pause === null ? null : (
         <NeutralNotice icon="pause">
-          <span className="tipo-compacto-500">En pausa</span> del{" "}
+          <strong className="tipo-boton-chico">En pausa</strong> del{" "}
           {formatDayRange(pause.startsOn, pause.endsOn)}. Vence ahora el{" "}
           {formatListDate(current.endsOn)}.
         </NeutralNotice>

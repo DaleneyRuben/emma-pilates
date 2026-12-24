@@ -38,12 +38,16 @@ type Kind = SupplyMovement["kind"];
 
 const copy: Record<
   Kind,
-  { quantity: string; notice: (name: string, stock: number) => string }
+  {
+    quantity: string;
+    notice: (name: string, stock: number, units: number) => string;
+  }
 > = {
   withdrawal: {
     quantity: "Cantidad retirada",
-    notice: (name, stock) =>
-      `Retiro registrado: quedan ${unitsLabel(stock)} de ${name}.`,
+    // RW-insumos-aviso: how many left the shelf, then how many stay.
+    notice: (name, stock, units) =>
+      `Retiro registrado: ${units} ${name}. ${stock === 1 ? "Queda" : "Quedan"} ${unitsLabel(stock)}`,
   },
   restock: {
     quantity: "Cantidad repuesta",
@@ -116,19 +120,11 @@ export function SupplyMovementForm({
     mode: "onChange",
     defaultValues: { supplyId: chosen, quantity: "" },
   });
-  const [supplyId, quantity] = useWatch({
-    control: form.control,
-    name: ["supplyId", "quantity"],
-  });
+  const supplyId = useWatch({ control: form.control, name: "supplyId" });
   const items = supplies.data?.items ?? [];
   const selected: AdminSupplyDto | undefined = items.find(
     (supply) => supply.id === supplyId,
   );
-  const over =
-    kind === "withdrawal" &&
-    selected !== undefined &&
-    /^\d+$/.test(quantity.trim()) &&
-    Number(quantity) > selected.quantityOnHand;
 
   const submit = form.handleSubmit(async (values) => {
     setFailure(null);
@@ -139,13 +135,20 @@ export function SupplyMovementForm({
         ...body,
         idempotencyKey: keyFor({ kind, ...body }),
       });
-      onDone(copy[kind].notice(selected?.name ?? "", result.quantityOnHand));
+      onDone(
+        copy[kind].notice(
+          selected?.name ?? "",
+          result.quantityOnHand,
+          values.quantity,
+        ),
+      );
     } catch (error) {
       const problem = backOfficeProblem(error);
       if (problem.code === "insufficient_stock") {
         // Someone took units meanwhile: show the stock as it is now.
         await refreshBranchSupplies(queryClient, branchId);
-        await form.trigger("quantity");
+        // 3-A8-08: with no newer figure to check against, the refusal itself.
+        if (await form.trigger("quantity")) setFailure(problem.message);
       } else {
         setFailure(problem.message);
       }
@@ -231,7 +234,7 @@ export function SupplyMovementForm({
           <Button
             type="submit"
             size="lg"
-            disabled={empty || over}
+            disabled={empty}
             busy={movement.isPending}
           >
             Registrar

@@ -6,6 +6,22 @@
  * Tailwind's 4px scale, which already covers the 2–40px design steps
  * (2 = 0.5, 6 = 1.5, 10 = 2.5, 14 = 3.5, 18 = 4.5, 26 = 6.5).
  */
+/*
+ * Upright, a tablet has the phone's design at any width (W16): the largest
+ * iPads are 1024 px and more. Only touch screens; a computer goes by width.
+ * `narrowViewportQuery` (src/shell/use-media-query.ts) says the same.
+ */
+@custom-variant md {
+  @media (width >= 1024px) and (not ((pointer: coarse) and (orientation: portrait))) {
+    @slot;
+  }
+}
+@custom-variant max-md {
+  @media (width < 1024px) or ((pointer: coarse) and (orientation: portrait)) {
+    @slot;
+  }
+}
+
 @theme {
   --color-*: initial;
 
@@ -53,16 +69,18 @@
   --color-current: currentColor;
 
   /*
-   * The phone's design reaches a tablet held upright (345, P8): `md` and
-   * `lg` are the same step, 1024 px, so nothing mixes both designs.
+   * The phone's design reaches a tablet held upright (345, P8; W16): the
+   * `md` variant above says when. Use `md`, never `lg`, which goes by width
+   * only and would mix both designs on a large tablet.
    */
-  --breakpoint-md: 64rem;
+  --breakpoint-md: 1024px;
 
   /*
    * The closed type scale: three families and no weight, leading or tracking
    * tokens. Every text takes all of them from one `tipo-*` class below
    * (src/components/ui/typography.ts describes the scale; src/theme.spec.ts
-   * keeps this list exact).
+   * keeps this list exact). In rem, so they follow the browser's own text
+   * size (6-15); the steps of the page stay in px, like the ones in code.
    */
   --font-*: initial;
   --font-titular: "Oranienbaum", ui-serif, Georgia, serif;
@@ -73,43 +91,43 @@
   --tracking-*: initial;
 
   --text-*: initial;
-  --text-titulo-pagina: 34px;
+  --text-titulo-pagina: 2.125rem;
   --text-titulo-pagina--line-height: 1.1;
-  --text-cifra-grande: 38px;
+  --text-cifra-grande: 2.375rem;
   --text-cifra-grande--line-height: 1;
-  --text-cifra: 26px;
+  --text-cifra: 1.625rem;
   --text-cifra--line-height: 1;
-  --text-titulo-seccion: 24px;
+  --text-titulo-seccion: 1.5rem;
   --text-titulo-seccion--line-height: 1.2;
-  --text-hora: 22px;
+  --text-hora: 1.375rem;
   --text-hora--line-height: 1.15;
-  --text-titulo-bloque: 20px;
+  --text-titulo-bloque: 1.25rem;
   --text-titulo-bloque--line-height: 1.2;
-  --text-titulo-fila: 16px;
+  --text-titulo-fila: 1rem;
   --text-titulo-fila--line-height: 1.25;
-  --text-boton: 16px;
+  --text-boton: 1rem;
   --text-boton--line-height: 1.2;
-  --text-boton-borde: 15px;
+  --text-boton-borde: 0.9375rem;
   --text-boton-borde--line-height: 1.2;
-  --text-boton-chico: 14px;
+  --text-boton-chico: 0.875rem;
   --text-boton-chico--line-height: 1.2;
-  --text-cuerpo: 15px;
+  --text-cuerpo: 0.9375rem;
   --text-cuerpo--line-height: 1.45;
-  --text-compacto: 14px;
+  --text-compacto: 0.875rem;
   --text-compacto--line-height: 1.4;
-  --text-compacto-500: 14px;
+  --text-compacto-500: 0.875rem;
   --text-compacto-500--line-height: 1.4;
-  --text-secundario: 14px;
+  --text-secundario: 0.875rem;
   --text-secundario--line-height: 1.35;
-  --text-etiqueta: 14px;
+  --text-etiqueta: 0.875rem;
   --text-etiqueta--line-height: 1.2;
-  --text-etiqueta-cifra: 11px;
+  --text-etiqueta-cifra: 0.6875rem;
   --text-etiqueta-cifra--line-height: 1.2;
-  --text-columna: 12px;
+  --text-columna: 0.75rem;
   --text-columna--line-height: 1.2;
-  --text-pastilla: 12px;
+  --text-pastilla: 0.75rem;
   --text-pastilla--line-height: 1.2;
-  --text-enlace: 14px;
+  --text-enlace: 0.875rem;
   --text-enlace--line-height: 1.3;
 
   /* Fields 14, buttons 18, cards and menus 20, dialogs and the rose card 24. */
@@ -314,8 +332,8 @@
   line-height: var(--text-boton--line-height);
   letter-spacing: normal;
   text-transform: none;
-  @media (width < 64rem) {
-    font-size: 19px;
+  @variant max-md {
+    font-size: 1.1875rem;
   }
 }
 
@@ -327,8 +345,8 @@
   line-height: var(--text-boton-borde--line-height);
   letter-spacing: normal;
   text-transform: none;
-  @media (width < 64rem) {
-    font-size: 16px;
+  @variant max-md {
+    font-size: 1rem;
   }
 }
 
@@ -467,7 +485,7 @@
       rgba(216, 201, 187, 0.75),
       rgba(216, 201, 187, 0) 70%
     );
-  @media (width < 64rem) {
+  @variant max-md {
     background-image:
       radial-gradient(
         110% 360px at 100% 0,

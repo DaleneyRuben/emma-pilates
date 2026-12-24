@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import {
   changeLine,
   comparedMonths,
+  isOneMonth,
   type ComparedMonth,
 } from "./report-period";
 import {
@@ -34,26 +35,31 @@ function useMonthReport(
 }
 
 /**
- * FIX-091 (W5 B): the month the range ends in against the month before,
- * read from the same two reports as the page (the current month's request is
- * the page's own when the range is that month).
+ * FIX-091 (W5 B): the month against the month before, read from the same two
+ * reports as the page (this month's request is the page's own). Part of a
+ * month or several months compare with nothing (R13).
  */
 export function useMonthComparison(
   range: ReportRange,
+  today: string,
   branchId: string | undefined,
   enabled: boolean,
 ) {
   const months = comparedMonths(range.to);
-  const current = useMonthReport(months.current, branchId, enabled);
-  const previous = useMonthReport(months.previous, branchId, enabled);
+  const compares = isOneMonth(range, today);
+  const reads = enabled && compares;
+  const current = useMonthReport(months.current, branchId, reads);
+  const previous = useMonthReport(months.previous, branchId, reads);
   const queries = [
     current.income,
     current.expenses,
     previous.income,
     previous.expenses,
   ];
-  const failed = queries.find((query) => query.isError);
+  const failed = compares ? queries.find((query) => query.isError) : undefined;
+  // The page's own reads can fill these also when nothing is compared.
   const pair =
+    !compares ||
     current.income.data === undefined ||
     current.expenses.data === undefined ||
     previous.income.data === undefined ||
@@ -71,9 +77,8 @@ export function useMonthComparison(
             expenses: previous.expenses.data,
           },
         ] as const);
-  // The line under Entró only fits a range that is the month so far.
   const change =
-    pair === undefined || range.from !== months.current.from
+    pair === undefined
       ? null
       : changeLine(
           pair[0].income.totalCentavos,

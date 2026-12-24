@@ -16,8 +16,8 @@ const rowsOf = (name: string) =>
 describe("Sueldos by each person's period", () => {
   useMockServer();
   beforeEach(() => {
+    server.use(...signedInHandlers());
     server.use(
-      ...signedInHandlers(),
       payrollStaffHandler(),
       ...salaryReceiptHandlers(),
       http.get(apiUrl(staffPayPath), () => jsonResponse(december())),
@@ -31,9 +31,7 @@ describe("Sueldos by each person's period", () => {
     expect(within(toPay).getByText("Bs 880")).toBeInTheDocument();
     expect(within(toPay).getByText("3 personas")).toBeInTheDocument();
     const paid = screen.getByRole("region", { name: "Ya pagado" });
-    expect(
-      within(paid).getByText("3 personas · períodos de diciembre"),
-    ).toBeInTheDocument();
+    expect(within(paid).getByText("3 personas")).toBeInTheDocument();
     const later = screen.getByRole("region", {
       name: "Se paga más adelante",
     });

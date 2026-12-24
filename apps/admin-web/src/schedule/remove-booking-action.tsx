@@ -1,37 +1,39 @@
 import { useState } from "react";
 import { ConfirmDialog } from "../components/ui/confirm-dialog";
-import { InlineError } from "../components/ui/inline-error";
 import { TextLink } from "../components/ui/text-link";
 import { removalProblem } from "./booking-problems";
 import { useRemoveBooking } from "./session-roster-queries";
 
 // W1 (Editar clase A): «Quitar» on a booked Client, asked first; the backend
-// keeps the cancellation window, so a refusal is explained in the dialog.
+// keeps the cancellation window, so a refusal is explained in the panel.
 export function RemoveBookingAction({
   sessionId,
   branchId,
   bookingId,
   clientName,
   onRemoved,
+  onFailure,
 }: {
   sessionId: string;
   branchId: string;
   bookingId: string;
   clientName: string;
   onRemoved: (notice: string) => void;
+  /** Why it stays, told in the panel (RW-horario-quitar-fallo). */
+  onFailure: (failure: string | null) => void;
 }) {
   const remove = useRemoveBooking(sessionId, branchId);
   const [open, setOpen] = useState(false);
-  const [failure, setFailure] = useState<string | null>(null);
 
   const confirm = async () => {
-    setFailure(null);
+    onFailure(null);
     try {
       await remove.mutateAsync(bookingId);
       setOpen(false);
       onRemoved(`Quitamos a ${clientName} de la clase.`);
     } catch (error) {
-      setFailure(removalProblem(error));
+      setOpen(false);
+      onFailure(removalProblem(error));
     }
   };
 
@@ -41,7 +43,7 @@ export function RemoveBookingAction({
         danger
         aria-label={`Quitar a ${clientName}`}
         onClick={() => {
-          setFailure(null);
+          onFailure(null);
           setOpen(true);
         }}
       >
@@ -58,7 +60,6 @@ export function RemoveBookingAction({
         <p>
           La clase vuelve a su plan y, si hay lista de espera, entra la primera.
         </p>
-        {failure === null ? null : <InlineError>{failure}</InlineError>}
       </ConfirmDialog>
     </>
   );

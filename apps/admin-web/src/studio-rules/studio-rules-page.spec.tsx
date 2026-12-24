@@ -78,7 +78,9 @@ describe("AW36 Reglas del estudio", () => {
     );
 
     await heading();
-    expect(document.title).toBe("Ajustes · Reglas del estudio · Emma");
+    expect(document.title).toBe(
+      "Ajustes · Reglas del estudio · Emma Pilates Studio",
+    );
   });
 
   it("shows the branded loading state while the rules load (WEB-045)", async () => {
@@ -289,6 +291,12 @@ describe("AW36 Reglas del estudio", () => {
 
     expect(await screen.findByText("Entre 1 y 20 reservas.")).toBeVisible();
     expect(screen.getByText("Un porcentaje entre 0 y 100.")).toBeVisible();
+    // 6-08: a tax of 100 % would leave the break-even at Bs 0.
+    await user.clear(tax);
+    await user.type(tax, "100");
+    expect(
+      await screen.findByText("El impuesto tiene que ser menor que 100."),
+    ).toBeVisible();
     expect(screen.getByText("Entre 1 y 30 días.")).toBeVisible();
     expect(saved).toEqual([]);
   });
@@ -337,5 +345,27 @@ describe("AW36 Reglas del estudio", () => {
     expect(
       screen.queryByRole("button", { name: "Guardar cambios" }),
     ).not.toBeInTheDocument();
+  });
+
+  // 3-A9-03: the notice hides by itself, so a second save draws a new one.
+  it("confirms every save, not only the first", async () => {
+    server.use(...settingsHandlers());
+    const { user } = renderAdmin("/ajustes/reglas-del-estudio");
+    await heading();
+    const save = async (value: string) => {
+      const minimum = await screen.findByLabelText(
+        "Mínimo de reservas por clase",
+      );
+      await user.clear(minimum);
+      await user.type(minimum, value);
+      await user.click(screen.getByRole("button", { name: "Guardar cambios" }));
+    };
+    const notice = () => screen.getByText("Guardamos las reglas del estudio.");
+
+    await save("3");
+    await screen.findByText("Guardamos las reglas del estudio.");
+    const first = notice();
+    await save("4");
+    await waitFor(() => expect(notice()).not.toBe(first));
   });
 });

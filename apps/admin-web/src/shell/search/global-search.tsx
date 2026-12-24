@@ -143,7 +143,7 @@ export function GlobalSearch({
           <X size={18} aria-hidden="true" />
         </button>
       ) : screen ? null : (
-        <kbd className="inline-flex rounded-[8px] border border-borde px-2 py-[3px] tipo-pastilla">
+        <kbd className="pointer-coarse:hidden inline-flex rounded-[8px] border border-borde px-2 py-[3px] tipo-pastilla">
           Ctrl K
         </kbd>
       )}
@@ -193,7 +193,7 @@ export function GlobalSearch({
                       : "min-h-12 rounded-control px-2 py-1"
                     : cn(
                         "min-h-11 border-t border-borde tipo-enlace text-primario",
-                        screen ? "" : "mx-2 mt-1.5",
+                        screen ? "mt-3" : "mx-2 mt-1.5",
                       ),
                   index === current && !screen && "bg-superficie-hundida",
                 )}
@@ -208,7 +208,7 @@ export function GlobalSearch({
           </ul>
         </>
       ) : (
-        <div className={cn("flex flex-col gap-2 py-4", !screen && "px-2")}>
+        <div className={"flex flex-col gap-1 px-2 py-4"}>
           <p className="tipo-compacto">
             Busca clientas por nombre, celular o correo
           </p>
@@ -226,7 +226,11 @@ export function GlobalSearch({
               {waiting ? "Buscando…" : `Ninguna clienta con «${words}»`}
             </p>
           )}
-          {waiting ? <LoadingRows rows={2} /> : null}
+          {waiting ? (
+            <div className="px-4">
+              <LoadingRows rows={2} />
+            </div>
+          ) : null}
         </div>
       )}
     </>

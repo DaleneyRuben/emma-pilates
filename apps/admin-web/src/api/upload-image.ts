@@ -93,7 +93,7 @@ export const readImageDimensions = (
   });
 
 const messages: Record<UploadFailureCode, string> = {
-  image_media_type_invalid: "Elige un archivo JPG, PNG o WEBP.",
+  image_media_type_invalid: "Elige un archivo JPG, PNG o WebP.",
   image_too_large: "La imagen pesa más de 20 MB.",
   image_dimensions_too_small:
     "La imagen debe medir al menos 1200 × 675 píxeles.",
@@ -102,7 +102,7 @@ const messages: Record<UploadFailureCode, string> = {
   // The status route names no reason yet, so a failed upload can only
   // restate what the worker checks (UPL-002).
   upload_rejected:
-    "No pudimos procesar la imagen. Revisa que sea un JPG, PNG o WEBP de al menos 1200 × 675 píxeles y que no esté animada.",
+    "No pudimos procesar la imagen. Revisa que sea un JPG, PNG o WebP de al menos 1200 × 675 píxeles y que no esté animada.",
   upload_verification_timeout:
     "La imagen está tardando en procesarse. Espera un momento e inténtalo de nuevo.",
 };
@@ -111,7 +111,7 @@ const messages: Record<UploadFailureCode, string> = {
 const receiptMessages: Partial<Record<UploadFailureCode, string>> = {
   image_too_large: "La imagen pesa más de 10 MB.",
   upload_rejected:
-    "No pudimos procesar la imagen. Revisa que sea un JPG, PNG o WEBP que no esté animado.",
+    "No pudimos procesar la imagen. Revisa que sea un JPG, PNG o WebP que no esté animado.",
 };
 
 // FIX-044: one sentence for every file the invoice cannot be (design E5).

@@ -50,7 +50,7 @@ test("records an Expense at Centro with an inline category", async ({
   await expect(page.getByRole("row", { name: /Mantenimiento/ })).toHaveCount(0);
 });
 
-// Finding 104: «Eliminar gasto» moves the row to «Ver gastos borrados»
+// Finding 104: «Eliminar gasto» moves the row to «Ver gastos eliminados»
 // (FIX-091), marked, and the report stops counting it. The «Editar» action
 // names the row it opens.
 test("eliminates an Expense and leaves it out of Informes › Dinero", async ({
@@ -86,9 +86,9 @@ test("eliminates an Expense and leaves it out of Informes › Dinero", async ({
     page.getByText("Eliminamos el gasto de Bs 350 en Luz."),
   ).toBeVisible();
   await expect(page.getByRole("row", { name: /Luz/ })).toHaveCount(0);
-  await page.getByRole("button", { name: "Ver gastos borrados" }).click();
+  await page.getByRole("button", { name: "Ver gastos eliminados" }).click();
   await expect(
-    page.getByText("Gastos borrados de septiembre de 2026"),
+    page.getByText("Gastos eliminados de septiembre de 2026"),
   ).toBeVisible();
   const row = page.getByRole("row", { name: /Luz/ });
   await expect(row.getByText("Eliminado", { exact: true })).toBeVisible();

@@ -206,12 +206,14 @@ describe("Dinero › Pagos invoice upload", () => {
   });
 
   it("names the conflict when the payment can no longer take an invoice", async () => {
+    let voided = false;
     server.use(
-      http.get(apiUrl(invoicePath), () => jsonResponse(view())),
+      http.get(apiUrl(invoicePath), () => jsonResponse(view({ voided }))),
       ...uploadHandlers({ polls: 0 }),
-      http.put(apiUrl(invoicePath), () =>
-        problemResponse(409, "payment_voided"),
-      ),
+      http.put(apiUrl(invoicePath), () => {
+        voided = true;
+        return problemResponse(409, "payment_voided");
+      }),
     );
     const { user, panel } = await open();
 
@@ -220,14 +222,41 @@ describe("Dinero › Pagos invoice upload", () => {
       pdf(),
     );
 
+    // The sale is read again and says so; the refusal stays (3-A5-06).
+    expect(await within(panel).findByText("Anulado")).toBeVisible();
     expect(
-      await within(panel).findByText(
-        "Este pago fue anulado y ya no recibe factura.",
-      ),
+      within(panel).getByText("Este pago fue anulado y ya no recibe factura."),
     ).toBeVisible();
+    expect(within(panel).queryByText("No se subió")).not.toBeInTheDocument();
     expect(
       within(panel).queryByRole("button", { name: "Reintentar" }),
     ).not.toBeInTheDocument();
+  });
+
+  it("keeps the refusal when the sale lost its invoice data", async () => {
+    let lost = false;
+    server.use(
+      http.get(apiUrl(invoicePath), () =>
+        jsonResponse(view(lost ? { invoiceData: null } : {})),
+      ),
+      ...uploadHandlers({ polls: 0 }),
+      http.put(apiUrl(invoicePath), () => {
+        lost = true;
+        return problemResponse(409, "payment_without_invoice_data");
+      }),
+    );
+    const { user, panel } = await open();
+    await user.upload(
+      within(panel).getByLabelText("Archivo de la factura"),
+      pdf(),
+    );
+
+    expect(
+      await within(panel).findByText("La clienta no la pidió al pagar."),
+    ).toBeVisible();
+    expect(
+      within(panel).getByText("La clienta no pidió factura en este pago."),
+    ).toBeVisible();
   });
 
   it("keeps a voided sale's invoice: no Reemplazar, no Quitar", async () => {

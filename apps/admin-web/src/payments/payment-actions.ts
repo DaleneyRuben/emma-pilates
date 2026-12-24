@@ -1,5 +1,6 @@
 import type { AdminPaymentDto } from "@pilates/api-contracts";
 import { Eye, FileText, Upload, X, type Icon } from "../components/ui/icons";
+import { hasInvoice } from "./payment-text";
 
 export type PaymentAction = {
   kind: "review" | "invoice" | "void";
@@ -26,7 +27,7 @@ export function paymentActions(payment: AdminPaymentDto): PaymentAction[] {
     actions.push({ kind: "review", label: "Revisar comprobante", icon: Eye });
   } else if (canUploadInvoice(payment)) {
     actions.push({ kind: "invoice", label: "Subir factura", icon: Upload });
-  } else if (payment.invoiceData !== null || payment.invoiceFile !== null) {
+  } else if (hasInvoice(payment)) {
     actions.push({ kind: "invoice", label: "Ver factura", icon: FileText });
   }
   if (payment.state === "confirmed" && payment.kind !== "evaluation") {

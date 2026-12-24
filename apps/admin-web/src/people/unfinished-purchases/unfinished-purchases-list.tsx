@@ -20,7 +20,7 @@ import { Check, MessageSquare } from "../../components/ui/icons";
 import { NeutralNotice } from "../../components/ui/neutral-notice";
 import { TextLink } from "../../components/ui/text-link";
 import { formatBolivianos } from "../../lib/money";
-import { useIsNarrowViewport } from "../../shell/use-media-query";
+import { useMediaQuery } from "../../shell/use-media-query";
 import { ClientPhone } from "../clients/client-phone";
 import { ClosePurchaseDialog } from "./close-purchase-dialog";
 import { deadlineLine, purchaseWhatsAppHref } from "./unfinished-purchase-copy";
@@ -111,7 +111,8 @@ function PurchaseGroup({
   title: string;
   purchases: UnfinishedPurchaseDto[];
 }) {
-  const narrow = useIsNarrowViewport();
+  // 3-A12-06: three buttons beside her name need a wider page than 1024.
+  const narrow = useMediaQuery("(max-width: 1179px)");
   if (purchases.length === 0) return null;
   return (
     <section className="flex flex-col gap-3.5">

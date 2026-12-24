@@ -43,7 +43,11 @@ import { usePlanChange } from "./plan-queries";
 const priceMessage = "Escribe un monto como 1.050,00.";
 
 const planSchema = z.object({
-  name: z.string().trim().min(1, "Escribe el nombre.").max(80),
+  name: z
+    .string()
+    .trim()
+    .min(1, "Escribe el nombre.")
+    .max(80, "Escribe hasta 80 caracteres."),
   durationDays: z
     .enum(["30", "60", "90"])
     .transform((days) => Number(days) as PlanInputDto["durationDays"]),
@@ -134,7 +138,15 @@ export function PlanPanelForm({
       await work();
       onDone();
     } catch (error) {
-      setFailure(failureMessage(error));
+      if (isApiError(error) && error.code === "plan_name_taken") {
+        form.setError(
+          "name",
+          { message: "Ese nombre ya existe." },
+          { shouldFocus: true },
+        );
+      } else {
+        setFailure(failureMessage(error));
+      }
     }
   };
 
@@ -176,102 +188,120 @@ export function PlanPanelForm({
     />
   );
 
+  // «Pase de invitada»: the system's own Plan, at Bs 0 (R12, W5).
+  const fixed = plan?.priceCentavos === 0;
+
   return (
     <Form {...form}>
       <form onSubmit={submit} noValidate className="flex flex-1 flex-col">
         <SidePanelBody>
-          <FormErrorSummary />
-          {renderText(nameField)}
-          <PlanBadgeField planId={plan?.id} />
-          <div className="flex flex-col gap-1.5">
-            <div className="grid grid-cols-2 items-start gap-2.5">
-              <FormField
-                control={form.control}
-                name="durationDays"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Vigencia</FormLabel>
-                    <FormControl>
-                      <Select {...field}>
-                        {planDurations.map((days) => (
-                          <option key={days} value={String(days)}>
-                            {durationLabel(days)}
-                          </option>
-                        ))}
-                      </Select>
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              {renderText(allowanceField)}
-            </div>
-            <p className="tipo-secundario text-texto">
-              Cantidad fija para todo el periodo.
-            </p>
-          </div>
-          <FormField
-            control={form.control}
-            name="recommendedWeeklyClasses"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Clases recomendadas por semana (opcional)</FormLabel>
-                <FormControl>
-                  <Select {...field}>
-                    <option value="">Sin recomendación</option>
-                    {weeklyRecommendations.map((classes) => (
-                      <option key={classes} value={String(classes)}>
-                        {recommendationOption(classes)}
-                      </option>
-                    ))}
-                  </Select>
-                </FormControl>
-                <FormDescription>
-                  Solo es una sugerencia para la clienta; no limita sus
-                  reservas.
-                </FormDescription>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          {moneyFields.map(renderText)}
-          {plan === undefined ? null : (
+          {fixed ? (
             <NeutralNotice icon="info" still>
-              Las suscripciones vigentes y las compras ya iniciadas conservan su
+              Este plan no se edita.
+            </NeutralNotice>
+          ) : null}
+          {/* Read only, yet as easy to read as any other Plan. */}
+          <fieldset
+            disabled={fixed}
+            className="contents [&_:disabled]:opacity-100!"
+          >
+            <FormErrorSummary />
+            {renderText(nameField)}
+            <PlanBadgeField planId={plan?.id} />
+            <div className="flex flex-col gap-1.5">
+              <div className="grid grid-cols-2 items-start gap-2.5">
+                <FormField
+                  control={form.control}
+                  name="durationDays"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Vigencia</FormLabel>
+                      <FormControl>
+                        <Select {...field}>
+                          {planDurations.map((days) => (
+                            <option key={days} value={String(days)}>
+                              {durationLabel(days)}
+                            </option>
+                          ))}
+                        </Select>
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                {renderText(allowanceField)}
+              </div>
+              <p className="tipo-secundario text-texto">
+                Cantidad fija para todo el periodo.
+              </p>
+            </div>
+            <FormField
+              control={form.control}
+              name="recommendedWeeklyClasses"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>
+                    Clases recomendadas por semana (opcional)
+                  </FormLabel>
+                  <FormControl>
+                    <Select {...field}>
+                      <option value="">Sin recomendación</option>
+                      {weeklyRecommendations.map((classes) => (
+                        <option key={classes} value={String(classes)}>
+                          {recommendationOption(classes)}
+                        </option>
+                      ))}
+                    </Select>
+                  </FormControl>
+                  <FormDescription>
+                    Solo es una sugerencia para la clienta; no limita sus
+                    reservas.
+                  </FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            {moneyFields.map(renderText)}
+          </fieldset>
+          {plan === undefined || fixed ? null : (
+            <NeutralNotice icon="info" still>
+              Los planes vigentes y las compras ya iniciadas conservan su
               precio.
             </NeutralNotice>
           )}
           {failure === null ? null : <InlineError>{failure}</InlineError>}
         </SidePanelBody>
-        <SidePanelFooter>
-          <Button
-            type="submit"
-            size="lg"
-            busy={change.isPending && change.variables?.kind !== "visibility"}
-            disabled={change.isPending}
-          >
-            Guardar
-          </Button>
-          {plan === undefined ? null : (
-            <SecondAction
-              busy={
-                change.isPending &&
-                change.variables?.kind === "visibility" &&
-                !hiding
-              }
+        {fixed ? null : (
+          <SidePanelFooter>
+            <Button
+              type="submit"
+              size="lg"
+              busy={change.isPending && change.variables?.kind !== "visibility"}
               disabled={change.isPending}
-              onClick={() =>
-                plan.hiddenAt === null
-                  ? setHiding(true)
-                  : void run(() => setVisibility(plan.id, true))
-              }
             >
-              {plan.hiddenAt === null
-                ? "Ocultar en la app"
-                : "Mostrar en la app"}
-            </SecondAction>
-          )}
-        </SidePanelFooter>
+              Guardar
+            </Button>
+            {plan === undefined ? null : (
+              <SecondAction
+                busy={
+                  change.isPending &&
+                  change.variables?.kind === "visibility" &&
+                  !hiding
+                }
+                disabled={change.isPending}
+                onClick={() =>
+                  plan.hiddenAt === null
+                    ? setHiding(true)
+                    : void run(() => setVisibility(plan.id, true))
+                }
+              >
+                {plan.hiddenAt === null
+                  ? "Ocultar en la app"
+                  : "Mostrar en la app"}
+              </SecondAction>
+            )}
+          </SidePanelFooter>
+        )}
       </form>
       {plan === undefined ? null : (
         // FIX-090: hiding takes the Plan out of the clients' catalogue, so

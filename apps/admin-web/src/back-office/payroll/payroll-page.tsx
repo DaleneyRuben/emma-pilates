@@ -104,7 +104,8 @@ export function PayrollPage({
       subtitle="Todo el estudio"
       createLabel="Registrar pago"
       loadingMessage="Cargando pagos…"
-      what="la nómina"
+      loadingRows={4}
+      what="los sueldos pagados"
       emptyMessage={
         search.staffMemberId === undefined
           ? "Todavía no hay pagos registrados."

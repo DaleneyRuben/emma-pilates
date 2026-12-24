@@ -207,6 +207,23 @@ export function ClientDetailPanel({
   const panelBase = useId();
   const account = query.data?.accountStatus;
 
+  // RW-clientas-ficha-error, -no-existe: the message alone, without tabs.
+  if (query.isError && query.data === undefined) {
+    return (
+      <SidePanelBody>
+        {isApiError(query.error) && query.error.code === "client_not_found" ? (
+          <InlineError>Esta clienta ya no existe.</InlineError>
+        ) : (
+          <QueryFailure
+            error={query.error}
+            what="la ficha de la clienta"
+            onRetry={() => void query.refetch()}
+          />
+        )}
+      </SidePanelBody>
+    );
+  }
+
   return (
     <SidePanelBody>
       {saved ? (
@@ -221,7 +238,9 @@ export function ClientDetailPanel({
         <ClientPendingActivation clientId={clientId} />
       ) : null}
       {account === "disabled" ? (
-        <NeutralNotice icon="lock">Cuenta desactivada.</NeutralNotice>
+        <NeutralNotice icon="lock">
+          <strong className="tipo-boton-chico">Cuenta desactivada.</strong>
+        </NeutralNotice>
       ) : null}
       <ClientFileTabs
         role={role}
@@ -247,18 +266,8 @@ export function ClientDetailPanel({
           />
         ) : tab === "evaluaciones" ? (
           <ClientEvaluationsTab clientId={clientId} />
-        ) : query.isPending ? (
+        ) : query.data === undefined ? (
           <LoadingNotice rows={3}>Cargando la ficha…</LoadingNotice>
-        ) : query.isError ? (
-          isApiError(query.error) && query.error.code === "client_not_found" ? (
-            <InlineError>Esta clienta ya no existe.</InlineError>
-          ) : (
-            <QueryFailure
-              error={query.error}
-              what="la ficha de la clienta"
-              onRetry={() => void query.refetch()}
-            />
-          )
         ) : (
           <ClientSummary
             client={query.data}

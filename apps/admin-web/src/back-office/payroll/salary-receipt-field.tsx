@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { adminFetch } from "../../api/fetcher";
+import { useRequest } from "../../api/use-request";
 import {
   checkImage,
   UploadFailure,
@@ -44,6 +45,7 @@ export function SalaryReceiptField({
   value,
   onChange,
   action,
+  toldAtFoot = false,
   hintId,
   onUploadingChange,
 }: {
@@ -51,12 +53,15 @@ export function SalaryReceiptField({
   onChange: (receipt: SalaryReceipt) => void;
   /** What waits for the photo: «guardar» a payment or «aprobar» it. */
   action: "guardar" | "aprobar";
+  /** The panel's own foot says where the receipt is seen. */
+  toldAtFoot?: boolean;
   /** The hint's id, so the grey button it explains can point at it. */
   hintId: string;
   /** A photo in flight is not the one to send yet (finding 112). */
   onUploadingChange: (uploading: boolean) => void;
 }) {
   const input = useRef<HTMLInputElement>(null);
+  const request = useRequest();
   const [status, setStatus] = useState<Status>({ kind: "idle" });
   const [enlarged, setEnlarged] = useState(false);
 
@@ -72,10 +77,8 @@ export function SalaryReceiptField({
         height: Number.POSITIVE_INFINITY,
       });
       if (refusal !== null) throw new UploadFailure(refusal);
-      const imageAssetId = await uploadImage(
-        file,
-        "transfer_receipt",
-        adminFetch,
+      const imageAssetId = await request(() =>
+        uploadImage(file, "transfer_receipt", adminFetch),
       );
       onChange({ kind: "uploaded", imageAssetId, previewUrl, name: file.name });
       setStatus({ kind: "idle" });
@@ -96,6 +99,19 @@ export function SalaryReceiptField({
       : value.kind === "attached"
         ? value.url
         : value.previewUrl;
+
+  // RW-sueldos-pagar-subiendo: nothing under it once a file is on its way;
+  // the paying panel says at its foot where the receipt is seen.
+  const hint =
+    status.kind === "uploading"
+      ? null
+      : value === null
+        ? `Sin comprobante no se puede ${action} el pago. JPG, PNG o WebP, hasta 10 MB.`
+        : value.kind === "attached"
+          ? "Cambiarlo guarda el anterior en el registro."
+          : toldAtFoot
+            ? null
+            : "Lo ve en su app, en Mis pagos.";
 
   return (
     <div className="flex flex-col gap-1.5 text-texto">
@@ -169,13 +185,9 @@ export function SalaryReceiptField({
         <p role="alert" className={fieldMessageClass}>
           {status.message}
         </p>
-      ) : (
+      ) : hint === null ? null : (
         <p id={hintId} className="tipo-secundario text-texto">
-          {value === null
-            ? `Sin comprobante no se puede ${action} el pago. JPG, PNG o WebP, hasta 10 MB.`
-            : value.kind === "attached"
-              ? "Cambiarlo guarda el anterior en el registro."
-              : "Lo ve en su app, en Mis pagos."}
+          {hint}
         </p>
       )}
     </div>

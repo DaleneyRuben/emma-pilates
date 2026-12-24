@@ -9,7 +9,7 @@ import {
   resendClientInvitation,
 } from "@pilates/api-contracts";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Mail } from "../../components/ui/icons";
+import { Mail, RefreshCw } from "../../components/ui/icons";
 import { useState } from "react";
 import { adminFetch } from "../../api/fetcher";
 import { isApiError } from "../../api/problem";
@@ -104,53 +104,54 @@ export function ClientPendingActivation({ clientId }: { clientId: string }) {
     );
 
   return (
-    <>
-      {/* RW-clientas-ficha-pendiente / -correo-rebotado: the state as a tag
-          above its line, a bounce in red. */}
-      <section className="flex flex-col items-start gap-2 rounded-tarjeta border border-borde bg-superficie p-3.5 tipo-secundario text-texto">
-        {bounced ? (
-          <StatusPill tone="error">El correo rebotó</StatusPill>
-        ) : (
-          <StatusPill tone="accion">Pendiente de activación</StatusPill>
-        )}
-        <p>
-          {bounced
-            ? `No pudimos entregar el correo de activación a ${delivery.data?.email}: esa dirección no existe. Confirma el correo con la clienta.`
-            : "Todavía no abrió el enlace del correo para crear su contraseña."}
-        </p>
-        {expiry === null || bounced ? null : <p>{expiry}</p>}
-        {result === null ? null : result.ok ? (
-          <NeutralNotice icon="check">{result.message}</NeutralNotice>
-        ) : (
-          <InlineError>{result.message}</InlineError>
-        )}
-        {invitation.data === undefined || bounced ? null : (
+    // RW-clientas-ficha-pendiente / -correo-rebotado: the state as a tag
+    // above its line, a bounce in red.
+    <section className="flex flex-col items-start gap-2 rounded-tarjeta border border-borde bg-superficie p-3.5 tipo-secundario text-texto">
+      {bounced ? (
+        <StatusPill tone="error">El correo rebotó</StatusPill>
+      ) : (
+        <StatusPill tone="accion">Pendiente de activación</StatusPill>
+      )}
+      <p>
+        {bounced
+          ? `No pudimos entregar el correo de activación a ${delivery.data?.email}: esa dirección no existe. Confirma el correo con la clienta.`
+          : "Todavía no abrió el enlace del correo para crear su contraseña."}
+      </p>
+      {expiry === null || bounced ? null : <p>{expiry}</p>}
+      {result === null ? null : result.ok ? (
+        <NeutralNotice icon="check">{result.message}</NeutralNotice>
+      ) : (
+        <InlineError>{result.message}</InlineError>
+      )}
+      <EmailLimitNotice limit={limit} apart />
+      {invitation.data === undefined || bounced ? null : (
+        <Button
+          variant="neutral"
+          size="sm"
+          disabled={resend.isPending || limit.seconds > 0}
+          busy={resend.isPending}
+          onClick={() => void send()}
+        >
+          <Mail aria-hidden="true" />
+          Reenviar enlace
+        </Button>
+      )}
+      {unreadable ? (
+        <>
+          <InlineError>
+            No pudimos comprobar su enlace de activación.
+          </InlineError>
           <Button
             variant="neutral"
             size="sm"
-            disabled={resend.isPending || limit.seconds > 0}
-            busy={resend.isPending}
-            onClick={() => void send()}
+            busy={invitation.isFetching}
+            onClick={() => void invitation.refetch()}
           >
-            <Mail aria-hidden="true" />
-            Reenviar enlace
+            <RefreshCw aria-hidden="true" />
+            Reintentar
           </Button>
-        )}
-        {unreadable ? (
-          <>
-            <p>No pudimos comprobar su enlace de activación.</p>
-            <Button
-              variant="neutral"
-              size="sm"
-              busy={invitation.isFetching}
-              onClick={() => void invitation.refetch()}
-            >
-              Reintentar
-            </Button>
-          </>
-        ) : null}
-      </section>
-      <EmailLimitNotice limit={limit} />
-    </>
+        </>
+      ) : null}
+    </section>
   );
 }

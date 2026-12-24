@@ -3,7 +3,8 @@ import type { AdminPaymentDto, PaymentReviewDto } from "@pilates/api-contracts";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { isApiError } from "../api/problem";
-import { LoadingNotice, QueryFailure } from "../components/page/query-failure";
+import { LoadingPayment } from "../components/page/loading-tiles";
+import { QueryFailure } from "../components/page/query-failure";
 import { SidePanelBody } from "../components/panel/side-panel";
 import {
   SummaryBlock,
@@ -61,9 +62,7 @@ function Decided({ review }: { review: PaymentReviewDto }) {
       </NeutralNotice>
       <SummaryRows>
         <SummaryRow label="Estado">{stateLabels[review.state]}</SummaryRow>
-        {review.rejectionReason ? (
-          <SummaryRow label="Motivo">{review.rejectionReason}</SummaryRow>
-        ) : null}
+        <SummaryRow label="Motivo">{review.rejectionReason || "—"}</SummaryRow>
       </SummaryRows>
     </>
   );
@@ -101,16 +100,19 @@ function InvoiceRequest({ review }: { review: PaymentReviewDto }) {
     <>
       <SummaryBlock title="Factura">
         {data === null ? (
-          <SummaryRow label="Sin factura">No la pidió</SummaryRow>
+          <SummaryRow label="Factura">
+            <span className="flex flex-col">
+              <span>Sin factura</span>
+              <span>No la pidió</span>
+            </span>
+          </SummaryRow>
         ) : (
           <>
             <SummaryRow label="NIT o CI" figure>
               {data.taxId}
             </SummaryRow>
             <SummaryRow label="A nombre de">{data.name}</SummaryRow>
-            {review.state === "pending" ? (
-              <SummaryRow label="Estado">Por emitir</SummaryRow>
-            ) : null}
+            <SummaryRow label="Estado">Por emitir</SummaryRow>
           </>
         )}
       </SummaryBlock>
@@ -184,7 +186,7 @@ export function PaymentReviewPanel({
   if (review.isPending) {
     return (
       <SidePanelBody>
-        <LoadingNotice rows={3}>Cargando el pago…</LoadingNotice>
+        <LoadingPayment amount>Cargando el pago…</LoadingPayment>
       </SidePanelBody>
     );
   }

@@ -260,8 +260,8 @@ export function WeekGrid({
         {sessions.length === 0 ? (
           <p
             role="cell"
-            className="pointer-events-none absolute right-0 left-[52px] z-20 mx-auto w-fit rounded-full border border-borde bg-superficie px-5 py-3 tipo-compacto-500 text-texto"
-            style={{ top: hourHeight + 22 }}
+            className="pointer-events-none absolute right-0 left-[52px] z-20 mx-auto w-fit rounded-tarjeta border border-borde bg-superficie px-[18px] py-3.5 tipo-compacto-500 text-texto"
+            style={{ top: hourHeight + 6 }}
           >
             No hay clases programadas esta semana.
           </p>

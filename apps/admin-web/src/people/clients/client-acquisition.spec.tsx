@@ -58,7 +58,7 @@ describe("AW22 «¿Cómo nos conociste?»", () => {
     expect(within(block).getByText("Una instructora")).toBeInTheDocument();
     expect(within(block).getByText("EMMA")).toBeInTheDocument();
     expect(
-      within(block).getByText("La trajo la instructora Emma Vargas"),
+      within(block).getByText("La trajo Emma Vargas, del equipo"),
     ).toBeInTheDocument();
     expect(
       within(block).getByText("Ella respondió").nextElementSibling,

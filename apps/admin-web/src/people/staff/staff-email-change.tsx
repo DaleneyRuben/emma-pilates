@@ -100,9 +100,8 @@ export function EmailChangeDialog({
       onConfirm={onConfirm}
     >
       <p>
-        {`Le enviaremos un enlace a ${newEmail}. El correo cambia cuando ${first} lo abra; hasta entonces sigue entrando con ${member.email}.`}
+        {`Le enviaremos un enlace a ${newEmail}. El correo cambia cuando ${first} lo abra; hasta entonces sigue entrando con ${member.email}. También le avisamos a ${member.email}.`}
       </p>
-      <p>{`También le avisamos a ${member.email}.`}</p>
     </ConfirmDialog>
   );
 }

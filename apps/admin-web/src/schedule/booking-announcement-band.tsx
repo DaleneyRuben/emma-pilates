@@ -141,7 +141,7 @@ function Strip({
         text="Las clientas ya ven el horario."
         action={
           withoutNotices.length === 0 ? null : (
-            <TextLink className="max-lg:ml-[26px]" onClick={onWrite}>
+            <TextLink className="max-md:ml-[26px]" onClick={onWrite}>
               Escribir a {withoutNotices.length} sin avisos
             </TextLink>
           )
@@ -162,7 +162,7 @@ function Strip({
       strong={waiting}
       text={firstWeekLine(firstWeekClasses)}
       action={
-        <Button className="max-lg:w-full" onClick={onAnnounce}>
+        <Button className="max-md:w-full" onClick={onAnnounce}>
           Avisar que ya pueden reservar
         </Button>
       }
@@ -186,7 +186,7 @@ function StripBox({
   return (
     <section
       aria-label="Aviso de apertura"
-      className="flex flex-col gap-2.5 rounded-control border border-borde bg-superficie px-3 py-2.5 tipo-compacto text-texto lg:flex-row lg:items-center"
+      className="flex flex-col gap-2.5 rounded-control border border-borde bg-superficie px-3 py-2.5 tipo-compacto text-texto md:flex-row md:items-center"
     >
       <p className="flex min-w-0 flex-1 items-start gap-2">
         <Glyph

@@ -70,13 +70,18 @@ test("confirms one transfer and rejects another with a reason", async ({
   ).toBeVisible();
   await expect(queue).toHaveText("Por revisar");
 
-  // Decided Payments stay as history under Todos and never open again.
+  // Decided Payments stay as history under Todos. A rejected one never opens
+  // again; a confirmed sale opens to read about its invoice (3-A5-05).
   await page.goto("/dinero/pagos?status=all");
   const mariana = page.getByRole("row", { name: /Mariana Peña/ });
   await expect(mariana.getByText("Confirmado")).toBeVisible();
   const sofia = page.getByRole("row", { name: /Sofía Guzmán/ });
   await expect(sofia.getByText("Rechazado")).toBeVisible();
   await expect(
-    page.getByRole("button", { name: "Mariana Peña", exact: true }),
+    page.getByRole("button", { name: "Sofía Guzmán", exact: true }),
   ).toHaveCount(0);
+  await page.getByRole("button", { name: "Mariana Peña", exact: true }).click();
+  await expect(
+    page.getByText("La clienta no la pidió al pagar."),
+  ).toBeVisible();
 });

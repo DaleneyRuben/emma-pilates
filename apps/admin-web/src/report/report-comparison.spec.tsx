@@ -1,5 +1,5 @@
 import type { ExpenseReportDto, IncomeReportDto } from "@pilates/api-contracts";
-import { fireEvent, screen, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { centro } from "../test/booking-handlers";
 import { jsonResponse, server, useMockServer } from "../test/msw";
 import { renderAdmin } from "../test/render-admin";
@@ -93,13 +93,18 @@ describe("AW16 Reporte month against month", () => {
     expect(await within(entered).findByText("+92 % que agosto")).toBeVisible();
   });
 
-  it("leaves the comparison line out of a range longer than a month", async () => {
+  // R13 (3-A10-02, 3-A10-03): only one month compares with the one before.
+  it.each([
+    ["two months", "from=2026-08-01&to=2026-09-30"],
+    ["the start of a month", "from=2026-09-01&to=2026-09-15"],
+    ["the end of a month", "from=2026-09-10&to=2026-09-30"],
+  ])("compares nothing for %s", async (_range, dates) => {
     server.use(...byMonth());
-    renderAdmin("/informes/dinero?from=2026-08-01&to=2026-09-30");
+    const { queryClient } = renderAdmin(`/informes/dinero?${dates}`);
 
-    expect(
-      await screen.findByRole("table", { name: "Mes contra mes" }),
-    ).toBeVisible();
+    await screen.findByRole("table", { name: "Gastos por categoría" });
+    await waitFor(() => expect(queryClient.isFetching()).toBe(0));
+    expect(screen.queryByRole("table", { name: "Mes contra mes" })).toBeNull();
     expect(
       within(screen.getByRole("region", { name: "Entró" })).queryByText(
         / que agosto$/,

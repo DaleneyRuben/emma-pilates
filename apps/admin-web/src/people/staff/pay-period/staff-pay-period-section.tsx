@@ -15,7 +15,7 @@ export function StaffPayPeriodSection({ draft }: { draft: PayPeriodDraft }) {
       {draft.query.isError ? (
         <InlineError still>No pudimos leer su período de pago.</InlineError>
       ) : (
-        <div className="flex flex-col gap-1.5">
+        <div className="flex flex-col gap-3 md:gap-3.5">
           <ChoiceChips
             legend="Cada cuánto cobra"
             showLegend
@@ -30,7 +30,8 @@ export function StaffPayPeriodSection({ draft }: { draft: PayPeriodDraft }) {
           )}
           <p className="tipo-secundario text-texto">
             Diario, semanal (lunes a domingo), quincenal (1–15 y 16–fin de mes)
-            o mensual. Se elige al crearla y empieza en mensual si no se cambia.
+            o mensual. Se elige al crear la cuenta y empieza en mensual si no se
+            cambia.
           </p>
           {draft.error === null ? null : (
             <InlineError>{draft.error}</InlineError>

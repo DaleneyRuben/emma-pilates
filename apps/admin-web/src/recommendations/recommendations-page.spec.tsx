@@ -194,4 +194,20 @@ describe("AW44 Recomendaciones del mes", () => {
 
     await findLoadingArea("Cargando las recomendaciones…");
   });
+
+  // 3-A10-10: it stayed on the list without a word.
+  it("says when a finding could not be discarded", async () => {
+    server.use(
+      list([finding]),
+      http.post(apiUrl(`${listPath}/${finding.id}/dismiss`), () =>
+        problemResponse(500, "unexpected_error"),
+      ),
+    );
+    const { user } = renderSection();
+    await user.click(await screen.findByRole("button", { name: "Descartar" }));
+    expect(
+      await screen.findByText("No pudimos descartar la recomendación."),
+    ).toBeVisible();
+    expect(screen.getByText(finding.detail)).toBeVisible();
+  });
 });

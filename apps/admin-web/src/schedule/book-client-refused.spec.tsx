@@ -80,6 +80,20 @@ describe("FIX-058 a booking refused with 401 from Horario", () => {
     return { ...view, panel };
   };
 
+  // 5-01: her gift classes count as in the list of Clients.
+  it("names the classes her plan has left with the gift ones", async () => {
+    server.use(
+      http.get(apiUrl(clientsPath), () =>
+        jsonResponse(clientPage([{ ...mariana, extraClasses: 1 }])),
+      ),
+    );
+    const { panel } = await confirmBooking();
+
+    expect(
+      within(panel).getByText(/ · le quedan 5 de 8 \+ 1$/),
+    ).toBeInTheDocument();
+  });
+
   it("shows the failure in the drawer while her session is still open", async () => {
     const { panel, router } = await confirmBooking();
 

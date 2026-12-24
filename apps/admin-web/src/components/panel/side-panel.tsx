@@ -54,7 +54,12 @@ export function SidePanel({
           onOpenAutoFocus={(event) => {
             const panel = event.currentTarget;
             if (!(panel instanceof HTMLElement)) return;
-            if (panel.querySelector("input, select, textarea")) return;
+            // A form opens on its first field; one that only reads, on its title.
+            const fields = panel.querySelectorAll("input, select, textarea");
+            if (
+              [...fields].some((f) => f.closest("fieldset[disabled]") === null)
+            )
+              return;
             event.preventDefault();
             panel
               .querySelector<HTMLElement>("[data-slot=sheet-title]")
@@ -101,7 +106,7 @@ export function SidePanelFooter({ children }: { children: ReactNode }) {
   return (
     <div
       className={cn(
-        "flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center md:[&>:not(button,a)]:basis-full md:[&>a]:w-auto md:[&>button]:w-auto",
+        "flex flex-col gap-2 md:flex-row md:flex-wrap md:gap-2.5 md:items-center md:[&>:not(button,a)]:basis-full md:[&>a]:w-auto md:[&>button]:w-auto",
         // A form in the column has no gap of its own.
         inColumn ? "[form>&]:mt-3.5" : "md:px-6 md:pb-6",
       )}

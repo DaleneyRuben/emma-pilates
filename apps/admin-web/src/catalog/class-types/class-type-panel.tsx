@@ -29,13 +29,21 @@ import { Textarea } from "../../components/ui/textarea";
 import { useClassTypeChange } from "./class-type-queries";
 
 const classTypeSchema = z.object({
-  name: z.string().trim().min(1, "Escribe el nombre.").max(80),
-  description: z.string().trim().min(1, "Escribe una descripción.").max(280),
+  name: z
+    .string()
+    .trim()
+    .min(1, "Escribe el nombre.")
+    .max(80, "Escribe hasta 80 caracteres."),
+  description: z
+    .string()
+    .trim()
+    .min(1, "Escribe una descripción.")
+    .max(280, "Escribe hasta 280 caracteres."),
   defaultCapacity: wholeNumberField(1, 100, "Entre 1 y 100 lugares."),
   equipmentNeeds: z
     .string()
     .trim()
-    .max(160)
+    .max(160, "Escribe hasta 160 caracteres.")
     .transform((value) => (value === "" ? null : value)),
 });
 

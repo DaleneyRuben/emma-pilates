@@ -89,7 +89,7 @@ describe("AW16 Reporte on a desktop browser", () => {
     expect(screen.getByRole("combobox", { name: "Sucursal" })).toHaveValue(
       "all",
     );
-    expect(screen.queryByText(/La nómina y los ingresos por QR/)).toBeNull();
+    expect(screen.queryByText(/Sueldos y QR: solo en/)).toBeNull();
 
     const categories = screen.getByRole("table", {
       name: "Gastos por categoría",
@@ -160,15 +160,17 @@ describe("AW16 Reporte on a desktop browser", () => {
     ).toBeVisible();
     expect(within(tile("Quedó")).getByText("Bs 299,50")).toBeVisible();
     expect(
-      screen.getByText(
-        "La nómina y los ingresos por QR se ven solo en «Todas las sucursales».",
-      ),
+      screen.getByText("Sueldos y QR: solo en «Todas las sucursales»."),
     ).toBeVisible();
     const categories = screen.getByRole("table", {
       name: "Gastos por categoría",
     });
     expect(within(categories).queryByText(/Sueldos/)).toBeNull();
     expect(incomeReads.at(-1)?.get("branchId")).toBe(centro.id);
+    // RW-informes-dinero-sucursal (W11): the top bar names it too.
+    const topBar = within(screen.getByRole("banner"));
+    expect(topBar.getByText("Centro")).toBeVisible();
+    expect(topBar.queryByText("Todo el estudio")).toBeNull();
     expect(expenseReads.at(-1)?.get("branchId")).toBe(centro.id);
     expect(router.state.matches.at(-1)?.search).toEqual({
       branch: centro.id,

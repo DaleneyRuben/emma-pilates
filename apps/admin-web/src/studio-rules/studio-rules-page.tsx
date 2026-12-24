@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useId, useState } from "react";
 import { PageHeader } from "../components/page/page-header";
 import { PageNotice } from "../components/page/page-notice";
-import { LoadingCards } from "../components/page/loading-tiles";
+import { LoadingRules } from "../components/page/loading-tiles";
 import { QueryFailure } from "../components/page/query-failure";
 import { SummaryRow, SummaryRows } from "../components/panel/summary-rows";
 import { NeutralNotice } from "../components/ui/neutral-notice";
@@ -16,7 +16,7 @@ import { StudioRulesForm } from "./studio-rules-form";
 import { studioSettingsQueryOptions } from "./studio-rules-queries";
 
 const cardClass =
-  "flex min-w-0 flex-col gap-4 text-texto md:rounded-tarjeta md:border md:border-borde md:bg-superficie md:p-6";
+  "flex min-w-0 flex-col gap-3.5 text-texto md:rounded-tarjeta md:border md:border-borde md:bg-superficie md:p-6";
 
 const conflictMessage =
   "Alguien guardó otras reglas mientras editabas. Te mostramos las actuales: revisa y vuelve a guardar.";
@@ -34,7 +34,7 @@ function RuleCard({
   return (
     <section aria-labelledby={titleId} className={cardClass}>
       <div className="flex flex-col gap-1">
-        <h2 id={titleId} className="tipo-titulo-seccion text-texto">
+        <h2 id={titleId} className="tipo-cifra text-texto">
           {title}
         </h2>
         <p className="tipo-secundario text-texto">{note}</p>
@@ -57,6 +57,8 @@ export function StudioRulesPage() {
   const settings = useQuery(studioSettingsQueryOptions());
   const edits = useAdminRole() === "administrator";
   const [notice, setNotice] = useState<"saved" | "conflict" | null>(null);
+  // Each save shows the notice again: the last one hid by itself (3-A9-03).
+  const [saves, setSaves] = useState(0);
   const formTitleId = useId();
 
   return (
@@ -66,12 +68,12 @@ export function StudioRulesPage() {
         subtitle="Un cambio llega a las apps en un minuto, sin actualizarlas."
       />
       {notice === "saved" ? (
-        <PageNotice>Guardamos las reglas del estudio.</PageNotice>
+        <PageNotice key={saves}>Guardamos las reglas del estudio.</PageNotice>
       ) : notice === "conflict" ? (
         <NeutralNotice icon="alert">{conflictMessage}</NeutralNotice>
       ) : null}
       {settings.isPending ? (
-        <LoadingCards count={2}>Cargando las reglas…</LoadingCards>
+        <LoadingRules>Cargando las reglas…</LoadingRules>
       ) : settings.isError ? (
         <QueryFailure
           error={settings.error}
@@ -83,7 +85,7 @@ export function StudioRulesPage() {
           {edits ? (
             <section aria-labelledby={formTitleId} className={cardClass}>
               <div className="flex flex-col gap-1">
-                <h2 id={formTitleId} className="tipo-titulo-seccion text-texto">
+                <h2 id={formTitleId} className="tipo-cifra text-texto">
                   Puedes cambiar
                 </h2>
                 <p className="tipo-secundario text-texto">
@@ -93,7 +95,10 @@ export function StudioRulesPage() {
               <StudioRulesForm
                 key={settings.data.version}
                 settings={settings.data}
-                onSaved={() => setNotice("saved")}
+                onSaved={() => {
+                  setNotice("saved");
+                  setSaves((count) => count + 1);
+                }}
                 onConflict={() => {
                   setNotice("conflict");
                   void settings.refetch();

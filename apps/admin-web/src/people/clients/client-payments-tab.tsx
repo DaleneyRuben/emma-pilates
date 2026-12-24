@@ -58,14 +58,16 @@ export function ClientPaymentsTab({
           ))
         }
       </ClientFileSection>
-      <TextLink asChild className="self-start">
-        <Link
-          to="/dinero/pagos"
-          search={{ page: 1, pageSize: 20, status: "all", q: clientName }}
-        >
-          Ver en Dinero
-        </Link>
-      </TextLink>
+      {payments.data?.items.length === 0 ? null : (
+        <TextLink asChild className="self-start">
+          <Link
+            to="/dinero/pagos"
+            search={{ page: 1, pageSize: 20, status: "all", q: clientName }}
+          >
+            Ver en Dinero
+          </Link>
+        </TextLink>
+      )}
     </>
   );
 }

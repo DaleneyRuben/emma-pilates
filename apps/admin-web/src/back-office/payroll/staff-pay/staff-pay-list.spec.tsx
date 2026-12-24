@@ -20,8 +20,8 @@ describe("Sueldos › Personal", () => {
   const asked: string[] = [];
   beforeEach(() => {
     asked.length = 0;
+    server.use(...signedInHandlers());
     server.use(
-      ...signedInHandlers(),
       payrollStaffHandler(),
       http.get(apiUrl(staffPayPath), ({ request }) => {
         asked.push(new URL(request.url).searchParams.get("month") ?? "");
@@ -38,9 +38,7 @@ describe("Sueldos › Personal", () => {
     expect(within(toPay).getByText("4 personas")).toBeInTheDocument();
     const paid = screen.getByRole("region", { name: "Ya pagado" });
     expect(within(paid).getByText("Bs 975")).toBeInTheDocument();
-    expect(
-      within(paid).getByText("1 persona · períodos de noviembre"),
-    ).toBeInTheDocument();
+    expect(within(paid).getByText("1 persona")).toBeInTheDocument();
     const later = screen.getByRole("region", {
       name: "Se paga más adelante",
     });

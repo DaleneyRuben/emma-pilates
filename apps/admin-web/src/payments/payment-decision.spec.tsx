@@ -205,7 +205,11 @@ describe("AW29 decisions on a desktop browser", () => {
       within(panel).getByRole("textbox", { name: "Motivo del rechazo" }),
     ).toHaveValue("No encuentro la transferencia");
 
-    await user.click(within(panel).getByRole("button", { name: "Cancelar" }));
+    // RW-pagos-rechazar: no «Cancelar»; the «×» goes back to the payment.
+    expect(
+      within(panel).queryByRole("button", { name: "Cancelar" }),
+    ).toBeNull();
+    await user.click(within(panel).getByRole("button", { name: "Cerrar" }));
     expect(
       within(panel).getByRole("button", { name: "Confirmar pago" }),
     ).toBeInTheDocument();
@@ -215,6 +219,8 @@ describe("AW29 decisions on a desktop browser", () => {
     expect(
       within(panel).getByRole("button", { name: "Rechazar" }),
     ).toHaveFocus();
+    await user.click(within(panel).getByRole("button", { name: "Cerrar" }));
+    await waitFor(() => expect(panel).not.toBeInTheDocument());
   });
 
   it("shows the settled Payment when someone else decided it first", async () => {
@@ -360,5 +366,21 @@ describe("AW29 decisions on a narrow browser", () => {
         "Pago de Sofía Guzmán confirmado: su plan Paquete de 8 clases empieza hoy.",
       ),
     ).toBeInTheDocument();
+  });
+
+  it("goes back from the rejection with «Volver» and with Escape (W12)", async () => {
+    const { panel, user } = await openSofia("dialog");
+    const reason = () =>
+      within(panel).queryByRole("textbox", { name: "Motivo del rechazo" });
+
+    await user.click(within(panel).getByRole("button", { name: "Rechazar" }));
+    await user.click(within(panel).getByRole("button", { name: /^Volver/ }));
+    expect(reason()).toBeNull();
+    expect(panel).toBeInTheDocument();
+
+    await user.click(within(panel).getByRole("button", { name: "Rechazar" }));
+    await user.keyboard("{Escape}");
+    expect(reason()).toBeNull();
+    expect(panel).toBeInTheDocument();
   });
 });

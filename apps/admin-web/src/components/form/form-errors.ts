@@ -68,6 +68,22 @@ export function summaryLabels(
   return [...ordered, ...unnamed.filter((name) => !named.has(name))];
 }
 
+// A phone's value (PhoneValue) keeps its country before any digit.
+const isPhone = (value: unknown): value is { digits: string } =>
+  typeof value === "object" &&
+  value !== null &&
+  "digits" in value &&
+  typeof value.digits === "string";
+
+/** Nothing written or chosen yet. */
+export const isMissing = (value: unknown): boolean =>
+  value === undefined ||
+  value === null ||
+  (typeof value === "string" && value.trim() === "") ||
+  (typeof value === "number" && Number.isNaN(value)) ||
+  (isPhone(value) && value.digits.trim() === "") ||
+  (Array.isArray(value) && value.length === 0);
+
 /** «Faltan N datos para guardar», singular for one. */
 export const missingDataTitle = (count: number): string =>
   count === 1

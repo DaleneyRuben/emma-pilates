@@ -4,7 +4,7 @@ import {
   type StaffMemberDto,
   type StaffPayRowDto,
 } from "@pilates/api-contracts";
-import { boliviaToday, monthName } from "../../../lib/bolivia-time";
+import { boliviaToday } from "../../../lib/bolivia-time";
 import { formatBolivianos } from "../../../lib/money";
 import { formatPayPeriod } from "../pay-period-search";
 
@@ -62,8 +62,13 @@ const countOf = (
 };
 
 function trainerSummary(row: StaffPayRowDto): string {
+  const taught = countOf(row, "class", "clase", "clases");
   const parts = [
-    ...countOf(row, "class", "clase", "clases"),
+    ...taught,
+    // 3-A6-01: nobody came, so it pays half; the staff app's words.
+    ...(taught.length === 0
+      ? countOf(row, "nobody_attended", "clase a mitad", "clases a mitad")
+      : countOf(row, "nobody_attended", "a mitad", "a mitad")),
     ...countOf(
       row,
       "minimum_not_met",
@@ -164,11 +169,9 @@ export const peopleCount = (count: number): string =>
 export const peopleIn = (rows: StaffPayRowDto[]): number =>
   new Set(rows.map((row) => row.statement.staffMemberId)).size;
 
-/** «Ya pagado»: «3 personas · períodos de diciembre». */
-export const paidNote = (rows: StaffPayRowDto[], month: string): string =>
-  rows.length === 0
-    ? "Nadie"
-    : `${peopleCount(peopleIn(rows))} · períodos de ${monthName(month)}`;
+/** «Ya pagado»: «3 personas» (owner, 2026-12-24). */
+export const paidNote = (rows: StaffPayRowDto[]): string =>
+  peopleCount(peopleIn(rows));
 
 /**
  * Follow-up 339b: «Se paga más adelante» names who waits for an Attendance
