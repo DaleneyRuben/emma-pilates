@@ -7207,7 +7207,7 @@ B. **Reglas del estudio (AW36).** Log in as `paola.mendoza@example.com`, open
    «Reglas fijas» lists «2 h 30 antes de cada clase», «3 h antes de cada
    clase», «Hasta 14 días después de la compra», «40 lugares · 15 % de
    descuento · se pierde con más de 7 días sin plan», «1 clase de invitada
-   por persona · 1 invitación al mes · +1 clase cuando la amiga compra», and
+   por persona · +1 clase cuando la amiga compra», and
    «Bs 70,00 · Bs 50,00 para la nutricionista».
    - Type 0 in the minimum and 120 in the tax and press **Guardar
      cambios**: «Entre 1 y 20 reservas.» and «Un porcentaje entre 0 y
@@ -16112,7 +16112,9 @@ E. **A lower number in the middle of the month.** With 2, two friends verify; th
 F. **A higher one.** With 1, two friends verify; then save 2. The second still has no class. A third, registered after, has hers.
 G. **At once.** With 2, three friends verify together: two classes, and one reason.
 
-Specs: `monthly-invites.integration-spec.ts`, `invite-limits.spec.ts`, `waiting-invitation-decision.spec.ts`, `guest-pass.spec.ts`, `studio-settings.spec.ts`.
+H. **The admin web.** In **Ajustes › Reglas del estudio** the Administrator reads «Clases gratis que cada clienta puede regalar por mes» with 1 and «Una por amiga.», under the days a Client can book ahead. With 0, 11 or nothing it says «Entre 1 y 10 clases.» and saves nothing; with 3 it saves. The Coordinator reads «3 clases» and has no field. «Reglas fijas» says «1 clase de invitada por persona · +1 clase cuando la amiga compra».
+
+Specs: `studio-rules-page.spec.tsx`, `monthly-invites.integration-spec.ts`, `invite-limits.spec.ts`, `waiting-invitation-decision.spec.ts`, `guest-pass.spec.ts`, `studio-settings.spec.ts`.
 
 ## Test 285: an evaluation is no plan for the founder's 15 % (2026-12-24)
 
