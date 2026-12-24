@@ -119,6 +119,8 @@ export type ClientSubscriptionView = {
   nextSubscription: ClientSubscriptionSummary | null;
   founderRenewalDeadline: string | null;
   freeze: ClientFreezeSummary | null;
+  /** Her other pauses still ahead, in any plan. */
+  otherPauses?: ClientOtherPause[];
   canRequestFreeze: boolean;
   /** Set while a Plan bought now starts after the current one, unchosen. */
   renewalStartsOn?: string;
@@ -141,6 +143,9 @@ export type ClientSubscriptionView = {
   previousPlan?: PreviousPlan;
 };
 
+/** Never says which kind of pause it is. */
+export type ClientOtherPause = { startsOn: string; endsOn: string };
+
 export type PreviousPlan = { planName: string; endsOn: string };
 
 /** `followsFreeze`: paid, so an approved Freeze moves it. */
@@ -162,6 +167,10 @@ type LoadClientSubscriptionDependencies = {
   ): Promise<ClientSubscriptionSummary | null>;
   readFounderRenewalDeadline?(clientId: string): Promise<string | null>;
   readFreeze?(subscriptionId: string): Promise<ClientFreezeSummary | null>;
+  readOtherPauses?(
+    clientId: string,
+    shown: ClientFreezeSummary | null,
+  ): Promise<ClientOtherPause[]>;
   readClosedDays?(): Promise<ClosedDays>;
   readPlanDurationDays?(subscriptionId: string): Promise<number | null>;
   readRenewalStartsOn?(clientId: string): Promise<string | null>;
@@ -200,6 +209,10 @@ type SubscriptionLookup = {
   ): Promise<ClientSubscriptionSummary | null>;
   readFounderRenewalDeadline?(clientId: string): Promise<string | null>;
   readFreeze?(subscriptionId: string): Promise<ClientFreezeSummary | null>;
+  readOtherPauses?(
+    clientId: string,
+    shown: ClientFreezeSummary | null,
+  ): Promise<ClientOtherPause[]>;
   readClosedDays?(): Promise<ClosedDays>;
   readPlanDurationDays?(subscriptionId: string): Promise<number | null>;
   readRenewalStartsOn?(clientId: string): Promise<string | null>;
@@ -252,6 +265,16 @@ const withNextPlanStart = (
     : own;
 };
 
+const otherPausesOf = async (
+  clientId: string,
+  shown: ClientFreezeSummary | null,
+  dependencies: SubscriptionLookup,
+): Promise<Pick<ClientSubscriptionView, 'otherPauses'>> => {
+  const otherPauses =
+    (await dependencies.readOtherPauses?.(clientId, shown)) ?? [];
+  return otherPauses.length === 0 ? {} : { otherPauses };
+};
+
 // Bought for opening day, or between a Plan that ended and the next one. The
 // same Plan is also the next one: a build up to 1.7.0 then says which day it
 // starts and offers no second purchase, which the API would refuse.
@@ -264,6 +287,7 @@ const describePlanToStart = async (
     dependencies.today,
   );
   if (toStart == null) return null;
+  const freeze = (await dependencies.readFreeze?.(toStart.id)) ?? null;
   const pause = (await dependencies.readPause?.(toStart.id)) ?? null;
   const previousPlan =
     (await dependencies.readPreviousPlan?.(clientId, dependencies.today)) ??
@@ -278,7 +302,8 @@ const describePlanToStart = async (
         ? toStart
         : await dependencies.findFutureSubscription(clientId, toStart.startsOn),
     founderRenewalDeadline: null,
-    freeze: (await dependencies.readFreeze?.(toStart.id)) ?? null,
+    freeze,
+    ...(await otherPausesOf(clientId, freeze, dependencies)),
     canRequestFreeze: false,
     ...(pause === null ? {} : { pause }),
     ...(previousPlan === null ? {} : { previousPlan }),
@@ -326,6 +351,7 @@ export const describeSubscription = async (
         queued?.followsFreeze === true ? queued.startsOn : null,
         (await dependencies.readClosedDays?.()) ?? noClosedDays,
       ),
+      ...(await otherPausesOf(clientId, freeze, dependencies)),
       // booking ADR-0010: a refused or withdrawn Freeze does not count; she
       // may ask again.
       // Booking ADR-0015: no Freeze while an Observation holds the Plan.

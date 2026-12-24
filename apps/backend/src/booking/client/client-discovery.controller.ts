@@ -199,6 +199,9 @@ export class ClientProfileController {
             },
       founderRenewalDeadline: view.founderRenewalDeadline ?? null,
       freeze: view.freeze ?? null,
+      ...(view.otherPauses === undefined
+        ? {}
+        : { otherPauses: view.otherPauses }),
       canRequestFreeze: view.canRequestFreeze ?? false,
       ...(view.renewalStartsOn === undefined
         ? {}

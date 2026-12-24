@@ -2,6 +2,7 @@ import type { PrismaClient } from '../../generated/prisma/client';
 import { boliviaDate } from '../../time/bolivia-time';
 import {
   readLiveHealthPause,
+  readOtherPauses,
   readWholePause,
 } from '../health-pause/live-pauses';
 import { loadQueuedRenewalStart } from '../payments/freeze-window';
@@ -9,7 +10,10 @@ import { loadDecisionEnds } from '../payments/prisma-freeze-reads';
 import { readClosedDays } from '../studio-closures/read-closed-days';
 import { clientSubscriptionPauseReads } from './client-subscription-pause-reads';
 import { readInactiveInvite } from './prisma-inactive-invite';
-import type { ClientFreezeSummary } from './client-subscription';
+import type {
+  ClientFreezeSummary,
+  ClientOtherPause,
+} from './client-subscription';
 
 const civil = (date: Date) => date.toISOString().slice(0, 10);
 
@@ -107,6 +111,22 @@ export const clientSubscriptionFreezeReads = (
       startsOn: civil(paused.startsOn),
       endsOn: civil(paused.endsOn),
     });
+  },
+  // `freeze` holds one pause, and she can have more (booking ADR-0017): the
+  // days of the others, in any plan of hers, are refused as well.
+  readOtherPauses: async (
+    clientId: string,
+    shown: ClientFreezeSummary | null,
+  ): Promise<ClientOtherPause[]> => {
+    const others = await readOtherPauses(prisma, {
+      clientId,
+      today: boliviaDate(now()),
+      shownDay: shown?.state === 'approved' ? new Date(shown.startsOn) : null,
+    });
+    return others.map(({ startsOn, endsOn }) => ({
+      startsOn: civil(startsOn),
+      endsOn: civil(endsOn),
+    }));
   },
   readPlanDurationDays: (subscriptionId: string) =>
     prisma.subscription

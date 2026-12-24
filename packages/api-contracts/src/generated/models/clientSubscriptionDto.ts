@@ -6,6 +6,7 @@
  */
 import type { ClientFreezeDto } from "./clientFreezeDto";
 import type { ClientInactiveInviteDto } from "./clientInactiveInviteDto";
+import type { ClientOtherPauseDto } from "./clientOtherPauseDto";
 import type { ClientPauseDto } from "./clientPauseDto";
 import type { ClientPreviousPlanDto } from "./clientPreviousPlanDto";
 import type { ClientSubscriptionDtoStatus } from "./clientSubscriptionDtoStatus";
@@ -34,6 +35,8 @@ export interface ClientSubscriptionDto {
    * @nullable
    */
   freeze?: ClientFreezeDto | null;
+  /** Her other approved pauses that are not over, in the current Plan or the next one, the nearest first. They may come before or after the one in freeze, or be there without it. She cannot book on their days either. Absent when there is none (1.7.0) */
+  otherPauses?: ClientOtherPauseDto[];
   /** True when the current Plan lasts 90 days or more and has no Freeze yet. */
   canRequestFreeze?: boolean;
   /** The current Plan still has classes, so a Plan bought now starts after it ends: this is the day after its end, the default, and any day through 27 days later may be chosen (booking ADR-0013). Absent when she chooses from today. */
