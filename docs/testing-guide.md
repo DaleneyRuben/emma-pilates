@@ -105,7 +105,7 @@ screen's look is also walked by Test 189 against its board under `design/`.
 | 01 Iniciar sesión / Registrarse, «Revisa tu correo», «El registro venció» | 1, 4, 5, 19, 49, 50, 52, 79, 115, 142, 186, 238 |
 | 02 Inicio, 03 Reservar, 04 Detalle de sesión | 5, 18, 46, 54, 69, 71, 75, 91, 104, 107, 112, 113, 115, 126, 133, 160, 176, 186, 234, 238 |
 | 05 Mis reservas, 06 Reprogramar, 07 Historial de clases | 5, 12, 19, 61, 69, 91, 104, 113, 126, 186, 238 |
-| 08 Elige tu plan, 09 Detalle del plan, 10 Pago, 11 Estado del pago | 10, 19, 41, 51, 53, 70, 81, 87, 88, 89, 112, 126, 176, 186, 238 |
+| 08 Elige tu plan, 09 Detalle del plan, 10 Pago, 11 Estado del pago | 10, 19, 41, 51, 53, 70, 81, 87, 88, 89, 112, 126, 176, 186, 238, 284 |
 | 12 Mi plan | 5, 18, 71, 81, 85, 87, 88, 89, 158, 160, 238 |
 | 13 Evaluación nutricional (with the booked ones since FIX-057, the appointment block since C5), 14 Confirmar evaluación | 15, 18, 19, 54, 93, 112, 149, 151, 160, 186, 208, 238 |
 | 16 Invita a una amiga (17 Mi crédito retired by PAY-005) | 10, 18, 86, 238, 284 |
@@ -13946,8 +13946,8 @@ ADR-0016 records the decisions.
    runbook. The admin web sets it in «Clases recomendadas por semana»
    (Test 249 E). In the app, Elige tu plan shows the Mensual, Bimestral and Trimestral tabs
    (Mensual for a new Client, her current vigencia on renewal), the price per
-   class, the badge band, «Recomendado: 3 por semana» and, on top,
-   «Clase suelta · Bs 80 · 30 días» (round 2, Test 238 E). Mi plan › Detalles
+   class, the badge, «Recomendado: 3 por semana» and, in the last layer,
+   «Clase suelta · Bs 80 · 30 días» (Test 238 E, Test 284 M). Mi plan › Detalles
    shows «Recomendado | 3 clases por semana». No «hasta N por semana»
    anywhere.
 3. **Cancelling (`C04z`, `C04z2`, M12, M13).** A booking more than 2 h 30
@@ -14635,7 +14635,7 @@ D. **Mis reservas and Reprogramar (C05, C06).** Empty: the title and the
    there is no other class.
 E. **Plans and payment (C08 to C11).** Cards read «8 clases» / «24 clases»
    with no «Válido por…»; Trimestral adds «Recomendado: 3 por semana»; the
-   anchor reads «Clase suelta · Bs 80 · 30 días». Detalle del plan has no dark
+   last layer reads «Clase suelta · Bs 80 · 30 días» (Test 284 M). Detalle del plan has no dark
    price card; «Qué incluye» lists «En cualquier sucursal» (two Branches or
    more), the cancellation rule, the days and the recommendation; a discount
    shows «Desglose», otherwise only the Total; renewing «Puedes empezar entre
@@ -15068,7 +15068,8 @@ A. **Coming-soon screens (C02m, C08m, C12v, C03s).** Inicio
    shows the «Muy pronto» card «Abrimos Emma Pilates Studio», «Ver lo que
    viene», «Avísame cuando empiece la preventa», and the shortcuts «El estudio»
    and «Cómo funciona el estudio». Elige tu plan has the title «Muy pronto
-   abrimos Emma Pilates Studio» and the three offer rows. Mi plan reads «Los
+   abrimos Emma Pilates Studio» beside the friend in cobra and the three
+   offers in layers, with the button in the last one (Test 284 M). Mi plan reads «Los
    planes llegan muy pronto.» with «Ver lo que viene». Horario on an empty day
    with no filter reads «El horario llega muy pronto.».
 B. **«Avísame» with a valid mobile, notifications never asked (C08m4,
@@ -16099,6 +16100,14 @@ I. **Invita a una amiga (Client app, C16, 16T).** On a phone, a 320 pt phone, a 
 J. **Tus invitadas (C16s, C16b).** Its own screen. A friend who bought reads «Ganaste 1 clase» only once the API says the class is won (`inviteReward` `owed` or `granted`); a friend with no free class reads like the others. With nobody, the two friends and «Aún no invitaste a nadie.», and the row before it has no number.
 K. **The words around it.** The shared message is «Únete a Emma Pilates Studio con mi código CODE.» and the link. «¿Te invitó Lucía?» says «Usa su código al crear tu cuenta.» El estudio › Cómo funciona el estudio: «Con un plan, regalas 1 clase gratis por mes.», or «3 clases», up to a minute after it is saved.
 L. **VoiceOver on Inicio.** With nothing booked and nobody invited: «Evaluación nutricional», «Agenda tu cita»; «Invita a una amiga», «Comparte tu código».
+M. **Elige tu plan (Client app, C08, 08T).** On a phone, a phone of 360 points, one of 320, a tablet upright and on its side, and with the largest type. A friend in the cobra over a pink circle from the top edge, the back control and the big title, then the offer, **Mensual**, **Bimestral** and **Trimestral**, and one layer for each Plan over the end of the one before.
+   - The layers repeat three light tones; a Plan with a badge is cacao with white words, but two of them never touch: with badges on two Plans in a row the second is light. Try one Plan, two and five.
+   - «¿Solo quieres probar?» is always last. Everything scrolls together, and the drawing's lower line never shows over the offer. Tap the visible part of each layer: it opens its own Plan; while it is pressed its words fade and its arrow moves on.
+   - Under 375 points the arrow is on the price's line. At 320, and with the largest type, the offer takes two lines; with the largest type each line of a Plan has its own row and nothing is cut.
+   - On a tablet on its side the friend and the title stay still on the left and only the panel on the right scrolls, never under the clock.
+   - With the server stopped, «No pudimos cargar los planes.» comes under the same friend and title; while it loads, three light layers stand where the Plans will be. From **Renovar mi plan** the back control reads «Mi plan» and her duration is open.
+   - With no Plan visible, «Muy pronto abrimos Emma Pilates Studio» in four lines, the three offers in layers and **Avísame cuando empiece la preventa** in the last one; once asked, «Te avisaremos cuando empiece la preventa.».
+   - VoiceOver reads each Plan with one stop («Paquete de 8 clases, Bs 476, antes Bs 560») and the offer whole.
 
 Specs: `referrals.spec.tsx`, `invite-layout.spec.ts`, `invite-copy.spec.ts`, `studio-screens.spec.tsx`, `registration-clipboard.spec.tsx`, `studio-rules-page.spec.tsx`, `monthly-invites.integration-spec.ts`, `invite-limits.spec.ts`, `waiting-invitation-decision.spec.ts`, `guest-pass.spec.ts`, `studio-settings.spec.ts`.
 
