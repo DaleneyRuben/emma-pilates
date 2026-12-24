@@ -7,13 +7,13 @@ import { contactAlertsCount } from "../test/home-fixtures";
 import {
   emptyIncome,
   freezesPath,
-  payStatementsPath,
   recommendationsPath,
 } from "../test/home-handlers";
 import { boliviaToday } from "../lib/bolivia-time";
 import { apiUrl, jsonResponse, server, useMockServer } from "../test/msw";
 import { pendingBadgeHandler } from "../test/payment-fixtures";
 import { incomeReportPath } from "../test/report-fixtures";
+import { daniela, staffPay, staffPayPath } from "../test/staff-pay-fixtures";
 import { sessionsPath } from "../test/schedule-fixtures";
 import { findLoadingArea } from "../test/loading-area";
 import { renderAdmin } from "../test/render-admin";
@@ -30,20 +30,6 @@ const freeze = {
   endsOn: "2026-11-24",
   reason: "Viaje",
   state: "requested",
-};
-
-const draftStatement = {
-  id: "statement-1",
-  staffMemberId: "emma",
-  staffMemberName: "Emma Vargas",
-  month: "2026-11-01",
-  periodStart: "2026-11-01",
-  periodEnd: "2026-12-01",
-  approvableOn: "2026-12-01",
-  state: "draft",
-  totalCentavos: 6_500,
-  salaryPaymentId: null,
-  lines: [],
 };
 
 const weakSchedule = (
@@ -88,7 +74,7 @@ describe("Inicio for the Administrator", () => {
       pendingBadgeHandler(2),
       contactAlertsCount(1),
       http.get(apiUrl(freezesPath), () => jsonResponse([freeze])),
-      http.get(apiUrl(payStatementsPath), () => jsonResponse([draftStatement])),
+      http.get(apiUrl(staffPayPath), () => jsonResponse(staffPay([daniela]))),
     );
     renderAdmin("/");
 

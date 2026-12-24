@@ -36,7 +36,7 @@ export function HomePage() {
   const { title, day } = homeGreeting(profile?.name ?? "");
   const today = boliviaToday();
   const month = boliviaMonth();
-  const counts = usePendingCounts({
+  const { counts, loading, failure } = usePendingCounts({
     seesMoney,
     branchId: selectedBranch?.id,
     month,
@@ -75,7 +75,7 @@ export function HomePage() {
           )
         }
       />
-      {counts.loading || branchStatus === "pending" ? (
+      {loading || branchStatus === "pending" ? (
         <HomeLoading />
       ) : (
         <>
@@ -92,7 +92,7 @@ export function HomePage() {
             </div>
           )}
           {seesMoney ? <BreakEvenCard month={month} /> : null}
-          <PendingTiles rows={rows} />
+          <PendingTiles rows={rows} failure={failure} />
           <div
             className={cn(
               "grid items-start gap-3 md:gap-5",
