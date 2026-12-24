@@ -55,7 +55,8 @@ export function PaymentActions({
       {failure !== null ? <NoticeRow bordered danger message={failure} /> : null}
       {closePurchase}
       <PrimaryButton
-        busy={submitting}
+        // The first QR on its way: the button waits for her answer, not for itself.
+        busy={submitting && method !== null}
         disabled={
           method === null ||
           closePurchase !== null ||

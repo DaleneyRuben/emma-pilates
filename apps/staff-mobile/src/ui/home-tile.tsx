@@ -27,7 +27,7 @@ export function HomeTile({
   icon: GlyphName;
   label: string;
   onPress: () => void;
-  /** The tag on top, such as «Por aprobar» or «Al día». */
+  /** The tag on top, such as «Por aprobar». */
   pill?: string;
   testID?: string;
 }) {
@@ -67,7 +67,7 @@ export const unknownFigure = "—";
 export const countFigure = (count: number | undefined): string =>
   count === undefined ? unknownFigure : String(count);
 
-/** Nothing pending, on both homes. */
+/** Nothing pending, on the Administrator's Inicio. */
 export const allClearPill = "Al día";
 
 const styles = StyleSheet.create({

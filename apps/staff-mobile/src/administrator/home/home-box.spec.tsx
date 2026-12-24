@@ -63,7 +63,7 @@ describe("HomeBox", () => {
     window(320);
     const screen = await render(amount("Bs 850"));
 
-    expect(screen.getByTestId("box-figure")).toHaveStyle({ fontSize: 24 });
+    expect(screen.getByTestId("box-figure")).toHaveStyle({ fontSize: 23 });
     expect(screen.getByTestId("home-box-disc", hidden)).toHaveStyle({ height: 28 });
   });
 

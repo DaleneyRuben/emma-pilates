@@ -117,6 +117,8 @@ export const textVariants = {
   "clases-31": face(typeFaces.display, 31, 1.05),
   "clases-34": face(typeFaces.display, 34, 1.05),
   "clases-42": face(typeFaces.display, 42, 1.05),
+  /** What waits in a box of the Administrator's Inicio, on a phone of 320 (8D). */
+  "cifra-23": face(typeFaces.serif, 23, 1.1),
   "precio-24": face(typeFaces.serif, 24, 1.1),
   "precio-29": face(typeFaces.serif, 29, 1.1),
   "capa-14": face(typeFaces.regular, 14, 1.3),
@@ -129,6 +131,8 @@ export const textVariants = {
   "oferta-17": face(typeFaces.medium, 17, 1.35),
   "duracion-15": face(typeFaces.semibold, 15, 1.2),
   "duracion-17": face(typeFaces.semibold, 17, 1.2),
+  /** «¿Qué pasó?» under the difference of a cash close (17B). */
+  "pregunta-18": face(typeFaces.medium, 18, 1.3),
   /** The line under that title on a tablet. */
   "cuerpo-18": face(typeFaces.regular, 18, 1.4),
   /** Its code, in the card's row (28, or 24 at 320 pt) or on its own (26, 21 from 15 letters). */

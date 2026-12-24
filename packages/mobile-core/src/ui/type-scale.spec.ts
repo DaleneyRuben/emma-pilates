@@ -210,6 +210,7 @@ describe("the Rosa Emma type scale", () => {
       "clases-31": { fontFamily: "Oranienbaum_400Regular", fontSize: 31, lineHeight: 33 },
       "clases-34": { fontFamily: "Oranienbaum_400Regular", fontSize: 34, lineHeight: 36 },
       "clases-42": { fontFamily: "Oranienbaum_400Regular", fontSize: 42, lineHeight: 44 },
+      "cifra-23": { fontFamily: "CrimsonPro_600SemiBold", fontSize: 23, lineHeight: 25 },
       "precio-24": { fontFamily: "CrimsonPro_600SemiBold", fontSize: 24, lineHeight: 26 },
       "precio-29": { fontFamily: "CrimsonPro_600SemiBold", fontSize: 29, lineHeight: 32 },
       "capa-14": { fontFamily: "FiraSans_400Regular", fontSize: 14, lineHeight: 18 },
@@ -245,6 +246,7 @@ describe("the Rosa Emma type scale", () => {
         lineHeight: 23,
         letterSpacing: 0.84,
       },
+      "pregunta-18": { fontFamily: "FiraSans_500Medium", fontSize: 18, lineHeight: 23 },
       "cuerpo-18": { fontFamily: "FiraSans_400Regular", fontSize: 18, lineHeight: 25 },
       cifra: {
         fontFamily: "CrimsonPro_600SemiBold",

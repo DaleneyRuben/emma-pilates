@@ -1,6 +1,7 @@
 import {
   colors,
   Glyph,
+  maxTextScale,
   type GlyphName,
   radii,
   spacing,
@@ -34,7 +35,7 @@ function useFitsTwoWays() {
     2 * (spacing.lg + 1.5) +
     iconSize +
     spacing.md +
-    longestLabel * fontScale +
+    longestLabel * Math.min(fontScale, maxTextScale) +
     spacing.xs +
     checkSize;
   return half >= needed;
@@ -96,7 +97,7 @@ export function PaymentMethodOptions({
                   size={iconSize}
                   strokeWidth={1.7}
                 />
-                <Text style={styles.words} tone={filled ? "onDark" : "ink"} variant="titulo-fila">
+                <Text style={styles.words} tone={filled ? "onDark" : "ink"} variant="fila-17">
                   {option.label}
                 </Text>
                 {filled ? (

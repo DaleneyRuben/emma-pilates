@@ -32,10 +32,12 @@ describe("PaymentMethodOptions", () => {
     }
   });
 
-  // At 320, or with letters larger than the plate's, «Efectivo» and its check need the whole line.
+  // At 320, or on a narrow phone with large letters, «Efectivo» and its check need the whole line.
   it.each<[number, number, "column" | "row"]>([
     [390, 1, "row"],
     [390, 1.2, "row"],
+    // The app's letters stop growing at 1.3.
+    [390, 2, "row"],
     [360, 1, "row"],
     [320, 1, "column"],
     [360, 1.3, "column"],

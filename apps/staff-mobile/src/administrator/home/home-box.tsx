@@ -130,7 +130,7 @@ export function HomeBox({
         onLayout={(event) => setFigureWidth(event.nativeEvent.layout.width)}
         style={styles.figure}
         testID={`${testID}-figure`}
-        variant={tablet ? "hora-tarjeta" : small ? "precio-24" : "cifra"}
+        variant={tablet ? "hora-tarjeta" : small ? "cifra-23" : "cifra"}
       >
         {state.figure}
       </Text>
