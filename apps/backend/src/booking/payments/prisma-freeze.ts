@@ -257,6 +257,13 @@ export const createFreezeCommands = (
           'Este plan no se puede pausar.',
         );
       }
+      // Withdrawn on another phone, or with its plan: nobody decided it.
+      if (freeze.state === FreezeState.WITHDRAWN) {
+        throw new PaymentRuleError(
+          'freeze_not_requested',
+          'Esta solicitud ya no está en revisión.',
+        );
+      }
       if (freeze.state !== FreezeState.REQUESTED) {
         throw new PaymentRuleError(
           'freeze_already_decided',
