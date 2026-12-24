@@ -8,16 +8,16 @@ import {
 import {
   colors,
   LoadingState,
-  OutlinedButton,
   PersonAvatar,
   QueryFailure,
+  radii,
   spacing,
   StatePill,
   surfaces,
   Text,
 } from "@pilates/mobile-core";
 import { useInfiniteQuery } from "@tanstack/react-query";
-import { StyleSheet, View } from "react-native";
+import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
 
 import { describeSale } from "./administrator-format";
 import { decisionLine, groupByDecisionDay, paymentCount } from "./reviewed-payments-format";
@@ -99,12 +99,21 @@ export function ReviewedPaymentsList({
         </RowCard>
       ))}
       {reviewed.hasNextPage ? (
-        <OutlinedButton
-          busy={reviewed.isFetchingNextPage}
-          label="Ver más"
+        // E-D02b: a 48 pt capsule, not the kit's outlined button.
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ busy: reviewed.isFetchingNextPage }}
+          disabled={reviewed.isFetchingNextPage}
           onPress={() => void reviewed.fetchNextPage()}
+          style={({ pressed }) => [styles.more, pressed && styles.pressed]}
           testID="reviewed-payments-more"
-        />
+        >
+          {reviewed.isFetchingNextPage ? (
+            <ActivityIndicator color={colors.text} size="small" />
+          ) : (
+            <Text variant="titulo-fila">Ver más</Text>
+          )}
+        </Pressable>
       ) : null}
     </>
   );
@@ -186,6 +195,15 @@ function ReviewedRow({
 }
 
 const styles = StyleSheet.create({
+  more: {
+    alignItems: "center",
+    borderColor: colors.text,
+    borderRadius: radii.pill,
+    borderWidth: 1.5,
+    justifyContent: "center",
+    minHeight: 48,
+  },
+  pressed: { opacity: 0.7 },
   empty: { ...surfaces.card, paddingVertical: spacing.mdLg },
   // Board A: a rejected payment's disc is white with a 1.5 rosa 400 rule.
   trailing: { alignItems: "flex-end", gap: spacing.xs },

@@ -281,7 +281,10 @@ function ArrivalToggle({
       style={[chipStyles.box, arrived && chipStyles.boxSelected, styles.toggle]}
     >
       {arrived ? <Glyph color={colors.white} name="check" size={16} strokeWidth={1.8} /> : null}
-      <Text tone={arrived ? "onDark" : "ink"} variant="boton-chico">
+      <Text
+        tone={arrived ? "onDark" : "ink"}
+        variant={arrived ? "boton-solido-chico" : "boton-chico"}
+      >
         Llegó
       </Text>
     </Pressable>

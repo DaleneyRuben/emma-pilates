@@ -122,7 +122,7 @@ export function LastDayField({ onPress, value }: { onPress: () => void; value: s
     >
       <Text variant="secundario">Hasta (opcional)</Text>
       <View style={styles.lastDayValue}>
-        <Text variant="compacto-600">{shown}</Text>
+        <Text variant="titulo-regla">{shown}</Text>
         <Chevron size={16} strokeWidth={1.5} tone="muted" />
       </View>
     </Pressable>

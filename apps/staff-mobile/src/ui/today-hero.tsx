@@ -18,6 +18,7 @@ export function TodayHero({
   places,
   placesChevron = false,
   selected = false,
+  smallFigure = false,
   startsAt,
   testID,
   title,
@@ -33,6 +34,8 @@ export function TodayHero({
   now: Date;
   onPress?: () => void;
   places?: string;
+  /** The drawing at 64 (E-D12a). */
+  smallFigure?: boolean;
   /** E-D12a: a white chevron after the places label of a hero that opens. */
   placesChevron?: boolean;
   /** Beside a panel: this class is the one open there. */
@@ -58,6 +61,7 @@ export function TodayHero({
         placesChevron={placesChevron}
         placesPill={classType !== undefined}
         selected={selected}
+        smallFigure={smallFigure}
         testID={testID}
         title={title}
       />

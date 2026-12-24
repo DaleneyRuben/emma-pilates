@@ -172,7 +172,7 @@ export function PaymentDone({
               paymentId={paymentId}
             />
           ) : null}
-          {notice === null ? null : <BrandToast brief title={notice} />}
+          {notice === null ? null : <BrandToast brief large title={notice} />}
         </>
       }
       cardEnd={

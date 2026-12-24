@@ -130,7 +130,7 @@ export function StaffProfileScreen({ route }: { route: { params?: StaffProfilePa
             the Administrator's «Administración», everyone else's «Tus pagos». */}
         {administrator ? (
           <View testID="profile-group-admin">
-            <SectionTitle>Administración</SectionTitle>
+            <SectionTitle gap={spacing.sm}>Administración</SectionTitle>
             <RowCard>
               <ProfileRow
                 icon="eye"
@@ -149,7 +149,7 @@ export function StaffProfileScreen({ route }: { route: { params?: StaffProfilePa
           </View>
         ) : (
           <View testID="profile-group-pay">
-            <SectionTitle>Tus pagos</SectionTitle>
+            <SectionTitle gap={spacing.sm}>Tus pagos</SectionTitle>
             <RowCard>
               {/* E8 (ADR-0111): everyone who is paid reaches her pay from
                   here: her tab, or for the Assistant the screen itself. */}
@@ -177,7 +177,7 @@ export function StaffProfileScreen({ route }: { route: { params?: StaffProfilePa
           </View>
         )}
         <View testID="profile-group-settings">
-          <SectionTitle>Ajustes</SectionTitle>
+          <SectionTitle gap={spacing.sm}>Ajustes</SectionTitle>
           <RowCard>
             <ProfileRow
               badge={readFailed(unread) ? 0 : unreadCount}
@@ -209,7 +209,7 @@ export function StaffProfileScreen({ route }: { route: { params?: StaffProfilePa
             «Preguntas frecuentes» alone would be a single row (E-D26). */}
         {administrator || viewingAs !== null ? null : (
           <View testID="profile-group-help">
-            <SectionTitle>Ayuda</SectionTitle>
+            <SectionTitle gap={spacing.sm}>Ayuda</SectionTitle>
             <RowCard>
               {reportsFaults ? (
                 // E-F01a, E-F02 (E-I17): first in Ayuda for the Trainer and the

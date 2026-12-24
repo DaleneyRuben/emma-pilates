@@ -258,6 +258,7 @@ export function CancelClassScreen() {
               }
               detailIcon={allBranches ? "pin" : "person"}
               now={now}
+              smallFigure
               onPress={() => openSession(next)}
               places={isFull(next) ? fullLabel : fewPlacesOrBooked(next)}
               placesChevron

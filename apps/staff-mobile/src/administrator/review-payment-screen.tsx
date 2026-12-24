@@ -137,6 +137,7 @@ export function ReviewPaymentScreen({
     toast === null ? null : (
       <BrandToast
         brief
+        large
         // E-D39, E-D39T: under the header, so it never covers the actions.
         inline
         testID="review-decided-notice"

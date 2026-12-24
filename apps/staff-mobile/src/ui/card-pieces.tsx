@@ -184,6 +184,9 @@ export function ActionBlock({
   );
 }
 
+/** The 600 card of a total alone, 20/20/8 (E-D01, E-D31). */
+export const totalCard = { paddingBottom: spacing.sm, paddingTop: spacing.xlSm };
+
 /** A task screen whose bottom belongs to its `FooterPanel`. */
 export const taskEdges = ["top", "left", "right"] as const;
 
@@ -193,7 +196,8 @@ export const bodyScroll = StyleSheet.create({
     gap: spacing.smLg,
     paddingBottom: spacing.xl,
     paddingHorizontal: spacing.lg,
-    paddingTop: spacing.md,
+    // 12 under the header, 8 of them its own (audit 2-21).
+    paddingTop: spacing.xs,
   },
   scroll: { marginHorizontal: -spacing.lg },
   // For `FormScrollView`, whose scroll lets content overflow: this clips it

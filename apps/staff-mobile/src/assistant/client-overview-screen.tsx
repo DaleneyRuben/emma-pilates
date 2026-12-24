@@ -393,7 +393,7 @@ export function ClientOverviewScreen({
           ) : null}
         </RowCard>
       </FootScrollView>
-      {reportedToast === null ? null : <BrandToast brief title={reportedToast} />}
+      {reportedToast === null ? null : <BrandToast brief large title={reportedToast} />}
       {pauseToast === null ? null : <BrandToast onClose={forgetPause} title={pauseToast} />}
       {logging.overlay}
     </Screen>

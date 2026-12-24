@@ -89,8 +89,8 @@ export function NewClientLink({
       ]}
       testID="client-search-new-client"
     >
-      <PlusIcon size={small ? 18 : 20} />
-      <Text variant={small ? "boton-chico" : "boton"}>{newClientLabel}</Text>
+      <PlusIcon size={18} />
+      <Text variant={small ? "boton-chico" : "boton-contorno"}>{newClientLabel}</Text>
     </Pressable>
   );
 }

@@ -235,6 +235,7 @@ function ClassRoster({ panel = false, sessionId }: { panel?: boolean; sessionId:
       {notice === null ? null : (
         <UndoToast
           key={notice.bookingId}
+          large
           onAction={() => void roster.undoArrival(notice.bookingId, new Date().toISOString())}
           onExpire={roster.dismissNotice}
           title={`${notice.name} llegó`}

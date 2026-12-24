@@ -45,7 +45,7 @@ import { AllClearCard } from "../../ui/all-clear-card";
 import { cashBranchesQueryKeys, useCashBranches } from "../../ui/branch-chips";
 import { HomeFailure } from "../../ui/home-failure";
 import { allClearPill, countFigure, HomeTile, unknownFigure } from "../../ui/home-tile";
-import { bodyScroll } from "../../ui/card-pieces";
+import { totalCard, bodyScroll } from "../../ui/card-pieces";
 import { RootHeader } from "../../ui/root-header";
 import { useIsTablet } from "../../ui/use-is-tablet";
 import type { PaymentsNotice } from "../pending-payments-screen";
@@ -197,7 +197,7 @@ export function AdministratorHomeScreen({
         style={({ pressed }) => pressed && styles.pressed}
         testID="administrator-home-to-confirm"
       >
-        <EmphasisCard eyebrow={`Por confirmar · ${payments.length}`}>
+        <EmphasisCard eyebrow={`Por confirmar · ${payments.length}`} style={totalCard}>
           <Text tone="onRose" variant="cifra-grande">
             {formatMoney(total)}
           </Text>

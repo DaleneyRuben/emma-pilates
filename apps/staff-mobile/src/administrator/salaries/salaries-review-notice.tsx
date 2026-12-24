@@ -26,7 +26,7 @@ export function SalariesReviewNotice({ count, onOpen }: { count: number; onOpen:
   return (
     <View accessibilityRole="alert" style={styles.notice} testID="salaries-review-notice">
       <Glyph color={colors.destructivo} name="alert" size={20} strokeWidth={1.7} />
-      <Text style={styles.words} variant="compacto-600">
+      <Text style={styles.words} variant="titulo-regla">
         {`Resuelve ${count} ${count === 1 ? "asistencia" : "asistencias"} antes de aprobar`}
       </Text>
       <TextButton label="Ver" onPress={onOpen} style={styles.link} />
