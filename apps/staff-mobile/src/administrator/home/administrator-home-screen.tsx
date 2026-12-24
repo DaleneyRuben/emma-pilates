@@ -42,7 +42,7 @@ import { useOwnRoleLabel } from "../../profile/staff-labels";
 import { readFailed } from "../../query-reads";
 import { useStaffFetcher } from "../../staff-fetcher";
 import { AllClearCard } from "../../ui/all-clear-card";
-import { useCashBranches } from "../../ui/branch-chips";
+import { cashBranchesQueryKeys, useCashBranches } from "../../ui/branch-chips";
 import { HomeFailure } from "../../ui/home-failure";
 import { allClearPill, countFigure, HomeTile, unknownFigure } from "../../ui/home-tile";
 import { bodyScroll } from "../../ui/card-pieces";
@@ -133,7 +133,7 @@ export function AdministratorHomeScreen({
     staffPayQueryKey(),
   ];
   useRefetchOnFocus(queryKeys);
-  const refreshControl = usePullToRefresh(queryKeys);
+  const refreshControl = usePullToRefresh([...queryKeys, ...cashBranchesQueryKeys()]);
   // E-D03: confirming or rejecting a payment comes back here with its toast.
   const clearPaymentsNotice = () => navigation.setParams({ notice: undefined });
   const paymentsNotice = useStickyNotice(route.params?.notice, clearPaymentsNotice);

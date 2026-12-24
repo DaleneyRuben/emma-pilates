@@ -16,7 +16,7 @@ import { useOwnRoleLabel } from "../profile/staff-labels";
 import { readFailed } from "../query-reads";
 import { useStaffFetcher } from "../staff-fetcher";
 import { bodyScroll } from "../ui/card-pieces";
-import { useCashBranches } from "../ui/branch-chips";
+import { cashBranchesQueryKeys, useCashBranches } from "../ui/branch-chips";
 import { HomeFailure } from "../ui/home-failure";
 import { countFigure, HomeTile } from "../ui/home-tile";
 import { RootHeader } from "../ui/root-header";
@@ -64,7 +64,7 @@ export function CoordinatorHomeScreen() {
   const firstClassSheet = useFirstClassSheet(firstClass.items, logging);
   const queryKeys = coordinatorHomeQueryKeys();
   useRefetchOnFocus(queryKeys);
-  const refreshControl = usePullToRefresh(queryKeys);
+  const refreshControl = usePullToRefresh([...queryKeys, ...cashBranchesQueryKeys()]);
   const header = <RootHeader bell eyebrow={roleLabel} title="Inicio" />;
 
   if (alerts.isPending || purchases.query.isPending || firstClass.query.isPending) {

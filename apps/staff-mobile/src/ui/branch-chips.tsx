@@ -1,4 +1,9 @@
-import { useGetCurrentStaffMemberProfile, useListBranches } from "@pilates/api-contracts";
+import {
+  getGetCurrentStaffMemberProfileQueryKey,
+  getListBranchesQueryKey,
+  useGetCurrentStaffMemberProfile,
+  useListBranches,
+} from "@pilates/api-contracts";
 import { Chip, spacing, surfaces } from "@pilates/mobile-core";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
@@ -8,6 +13,12 @@ import { useStaffFetcher } from "../staff-fetcher";
 import { CardLabel } from "./card-pieces";
 
 type Branch = { id: string; name: string };
+
+/** For the pull of a screen that counts by Branch: without these it stays with nothing to ask for. */
+export const cashBranchesQueryKeys = () => [
+  getGetCurrentStaffMemberProfileQueryKey(),
+  getListBranchesQueryKey(),
+];
 
 // The Branches a person handles cash at: an Assistant's assignments, or every
 // Branch for an Administrator, who has none. The first is chosen until she

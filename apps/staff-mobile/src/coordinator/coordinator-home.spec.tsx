@@ -136,6 +136,29 @@ describe("the Coordinator's Inicio (E-K06)", () => {
     expect(await tile(screen, "coordinator-home-freezes").findByText("1")).toBeOnTheScreen();
   });
 
+  // Audit 2-01, seen on a phone: her classes hang from her profile, so pulling asks for it too.
+  it("counts her classes again once a pull reads the profile that failed", async () => {
+    let failing = true;
+    const screen = await openHome({
+      ...busy,
+      "/api/v1/staff-members/current": () =>
+        failing
+          ? jsonResponse({ code: "internal_error", status: 500 }, 500)
+          : jsonResponse(staffMember("coordinator", "Carolina Rivas", [achumani])),
+    });
+    await screen.findByText("No pudimos cargar lo de hoy.");
+    expect(tile(screen, "coordinator-home-classes").getByText("—")).toBeOnTheScreen();
+
+    failing = false;
+    // React Native's Jest mock leaves the refresh control as the scroll view's first child.
+    const content = screen.getByTestId("coordinator-home-column").parent;
+    const [refreshControl] = content?.parent?.children ?? [];
+    await fireEvent(refreshControl as Parameters<typeof fireEvent>[0], "refresh");
+
+    expect(await tile(screen, "coordinator-home-classes").findByText("3")).toBeOnTheScreen();
+    expect(screen.queryByText("No pudimos cargar lo de hoy.")).toBeNull();
+  });
+
   it("leads with the first three to contact, the most urgent first", async () => {
     const screen = await openHome(busy, [reformerFault, balonesFault]);
 

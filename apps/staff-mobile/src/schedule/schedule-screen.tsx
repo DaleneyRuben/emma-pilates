@@ -37,7 +37,7 @@ import { useOwnRoleLabel } from "../profile/staff-labels";
 import { useStaffFetcher } from "../staff-fetcher";
 import { useStaffRole } from "../staff-role";
 import { BranchField } from "../ui/branch-field";
-import { useCashBranches } from "../ui/branch-chips";
+import { cashBranchesQueryKeys, useCashBranches } from "../ui/branch-chips";
 import { DayStrip } from "../ui/day-strip";
 import { PlainRow } from "../ui/plain-rows";
 import { RootHeader } from "../ui/root-header";
@@ -92,7 +92,7 @@ export function ScheduleScreen() {
   );
   const queryKeys = [getListSessionAvailabilityQueryKey()];
   useRefetchOnFocus(queryKeys);
-  const refreshControl = usePullToRefresh(queryKeys);
+  const refreshControl = usePullToRefresh([...queryKeys, ...cashBranchesQueryKeys()]);
   const several = branches.options.length > 1;
   const roleLabel = useOwnRoleLabel();
   const eyebrow = branch === null || several ? roleLabel : `${roleLabel} · ${branch.name}`;

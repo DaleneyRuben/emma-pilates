@@ -30,7 +30,7 @@ import { StyleSheet, View } from "react-native";
 
 import { useStaffFetcher } from "../staff-fetcher";
 import { BackBar } from "../ui/back-bar";
-import { useCashBranches } from "../ui/branch-chips";
+import { cashBranchesQueryKeys, useCashBranches } from "../ui/branch-chips";
 import { BranchField } from "../ui/branch-field";
 import { bodyScroll } from "../ui/card-pieces";
 import { EquipmentFaultScreen } from "./equipment-fault-screen";
@@ -85,7 +85,7 @@ export function EquipmentFaultsScreen({
   const resolved = useFaultPage(branch?.id ?? null, "resolved");
   const keys = [getListEquipmentIssuesQueryKey()];
   useRefetchOnFocus(keys);
-  const refreshControl = usePullToRefresh(keys);
+  const refreshControl = usePullToRefresh([...keys, ...cashBranchesQueryKeys()]);
   const dismiss = () => navigation.setParams({ resolved: undefined });
   const notice = useStickyNotice(route?.params?.resolved, dismiss);
   const header = <BackBar onBack={() => navigation.goBack()} title="Fallas de equipos" />;
