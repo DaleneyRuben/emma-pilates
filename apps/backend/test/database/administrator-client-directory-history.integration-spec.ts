@@ -62,6 +62,36 @@ describe('What a Client without a plan had, on the directory (PostgreSQL)', () =
     });
   };
 
+  it('names no plan whose sale was voided', async () => {
+    const client = await world.newClient('Anulada Inés');
+    await world.sell(client.clientId, '2026-08-01', '2026-08-30');
+    const voided = await world.sell(
+      client.clientId,
+      '2026-09-10',
+      '2026-10-09',
+    );
+    await world.prisma.subscription.update({
+      where: { id: voided.id },
+      data: {
+        endsOn: day('2026-09-15'),
+        endedByVoid: true,
+        planNameSnapshot: 'El anulado',
+      },
+    });
+    const row = await rowOf('Anulada Inés');
+    expect(row.lastPlanName).toEqual(expect.any(String));
+    expect(row.lastPlanName).not.toBe('El anulado');
+    expect(row.planEndsOn).toEqual(day('2026-08-30'));
+
+    await world.prisma.subscription.updateMany({
+      where: { clientId: client.clientId },
+      data: { endedByVoid: true },
+    });
+    await expect(rowOf('Anulada Inés')).resolves.toMatchObject({
+      lastPlanName: null,
+    });
+  });
+
   it('names the last plan that ended, and only when it ended', async () => {
     const ended = await world.newClient('Vencida Rocío');
     const first = await world.sell(ended.clientId, '2026-07-01', '2026-07-30');

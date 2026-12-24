@@ -2,7 +2,7 @@ import {
   startCarriedPauseWorld,
   type CarriedPauseWorld,
 } from './carried-pause-test-support';
-import { at } from './health-pause-test-support';
+import { at, pauseCodeOf } from './health-pause-test-support';
 
 const civil = (date: Date) => date.toISOString().slice(0, 10);
 
@@ -144,5 +144,18 @@ describe('ending a pause two plans share', () => {
     });
     // Ninety days from 1 September, and the two she was paused.
     expect(civil(plan.endsOn)).toBe('2026-12-01');
+  });
+
+  // Third review: an old screen names one half, and somebody changed the other.
+  it('refuses to end it from a screen older than a change of the other half', async () => {
+    const one = await split('Cambiada');
+    await world.changePause(one.rest, '2026-09-28', '2026-10-20');
+    const { id, version } = one.first;
+    await expect(
+      pauseCodeOf(
+        world.pauses(world.tick()).end({ id, version }, world.administrator),
+      ),
+    ).resolves.toBe('health_pause_changed');
+    await expect(world.livePauses(one.clientId)).resolves.toHaveLength(2);
   });
 });
