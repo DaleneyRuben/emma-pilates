@@ -792,7 +792,7 @@
    "y": 8020,
    "w": 390,
    "h": 844,
-   "title": "C16 · Invita a una amiga · código activo (sin la lista de invitadas)"
+   "title": "C16 · Invita a una amiga · queda 1 clase gratis este mes"
   },
   "C16b-invita-sin-invitadas.dc.html": {
    "x": 6580,
@@ -1142,7 +1142,7 @@
    "y": 11108,
    "w": 390,
    "h": 844,
-   "title": "C16s · Invita a una amiga · Tus invitadas, desplazada hasta abajo"
+   "title": "C16s · Tus invitadas · con amigas en cada estado"
   },
   "C19c-notificaciones-deslizar.dc.html": {
    "x": 10340,
@@ -3565,6 +3565,55 @@
    "w": 390,
    "h": 844,
    "title": "C21s · Crea una contraseña nueva · el teléfono ofrece guardarla · teléfono"
+  },
+  "C16i2-tus-invitadas-vacia.dc.html": {
+   "x": 0,
+   "y": 33982,
+   "w": 390,
+   "h": 844,
+   "title": "C16i2 · Tus invitadas · vacía"
+  },
+  "C16m-regala-tres-clases.dc.html": {
+   "x": 470,
+   "y": 33982,
+   "w": 390,
+   "h": 844,
+   "title": "C16m · Invita a una amiga · quedan 3 clases gratis este mes"
+  },
+  "C16u-clase-del-mes-regalada.dc.html": {
+   "x": 940,
+   "y": 33982,
+   "w": 390,
+   "h": 844,
+   "title": "C16u · Invita a una amiga · ya regaló la clase gratis del mes"
+  },
+  "C16u2-clases-del-mes-regaladas.dc.html": {
+   "x": 1410,
+   "y": 33982,
+   "w": 390,
+   "h": 844,
+   "title": "C16u2 · Invita a una amiga · ya regaló las 3 clases gratis del mes"
+  },
+  "C16n-codigo-largo.dc.html": {
+   "x": 1880,
+   "y": 33982,
+   "w": 390,
+   "h": 844,
+   "title": "C16n · Invita a una amiga · código de 20 letras"
+  },
+  "C16z-invita-320.dc.html": {
+   "x": 2350,
+   "y": 33982,
+   "w": 320,
+   "h": 568,
+   "title": "C16z · Invita a una amiga · celular de 320 puntos"
+  },
+  "C16z2-invita-letra-grande.dc.html": {
+   "x": 2750,
+   "y": 33982,
+   "w": 390,
+   "h": 844,
+   "title": "C16z2 · Invita a una amiga · letra grande (1,5)"
   }
  },
  "order": [
@@ -4073,7 +4122,14 @@
   "C19p-notificaciones-empezo-la-preventa.dc.html",
   "C01r-iniciar-sesion-contrasena-del-telefono.dc.html",
   "C01b11-registrate-guardar-contrasena.dc.html",
-  "C21s-crear-contrasena-nueva-guardar.dc.html"
+  "C21s-crear-contrasena-nueva-guardar.dc.html",
+  "C16i2-tus-invitadas-vacia.dc.html",
+  "C16m-regala-tres-clases.dc.html",
+  "C16u-clase-del-mes-regalada.dc.html",
+  "C16u2-clases-del-mes-regaladas.dc.html",
+  "C16n-codigo-largo.dc.html",
+  "C16z-invita-320.dc.html",
+  "C16z2-invita-letra-grande.dc.html"
  ],
  "notes": {
   "n-inicio": {
@@ -4192,6 +4248,13 @@
    "x": 0,
    "y": 32062,
    "text": "Contraseñas guardadas por el teléfono · fase 1 (340)",
+   "kind": "title1",
+   "maxW": 3000
+  },
+  "n-invita-dos-amigas": {
+   "x": 0,
+   "y": 33702,
+   "text": "Invita a una amiga · tableros nuevos (seguimiento 356)",
    "kind": "title1",
    "maxW": 3000
   }

@@ -8176,28 +8176,28 @@
    "x": 0,
    "y": 236629,
    "w": 1440,
-   "h": 1010,
+   "h": 1127,
    "title": "Ajustes · Reglas del estudio · administradora · laptop"
   },
   "RW-ajustes-reglas-cel.dc.html": {
    "x": 1520,
    "y": 236629,
    "w": 390,
-   "h": 1913,
+   "h": 1989,
    "title": "Ajustes · Reglas del estudio · administradora · celular"
   },
   "RW-ajustes-reglas-errores.dc.html": {
    "x": 2070,
    "y": 236629,
    "w": 1440,
-   "h": 1034,
+   "h": 1175,
    "title": "Ajustes · Reglas del estudio · un dato fuera de rango · laptop"
   },
   "RW-ajustes-reglas-errores-cel.dc.html": {
    "x": 3590,
    "y": 236629,
    "w": 390,
-   "h": 1938,
+   "h": 2039,
    "title": "Ajustes · Reglas del estudio · un dato fuera de rango · celular"
   },
   "RW-ajustes-reglas-guardado.dc.html": {
@@ -8218,28 +8218,28 @@
    "x": 6210,
    "y": 236629,
    "w": 1440,
-   "h": 1071,
+   "h": 1188,
    "title": "Ajustes · Reglas del estudio · otra persona guardó · laptop"
   },
   "RW-ajustes-reglas-conflicto-cel.dc.html": {
    "x": 7730,
    "y": 236629,
    "w": 390,
-   "h": 2006,
+   "h": 2082,
    "title": "Ajustes · Reglas del estudio · otra persona guardó · celular"
   },
   "RW-ajustes-reglas-guardar-error.dc.html": {
    "x": 0,
    "y": 238835,
    "w": 1440,
-   "h": 1065,
+   "h": 1182,
    "title": "Ajustes · Reglas del estudio · error al guardar · laptop"
   },
   "RW-ajustes-reglas-guardar-error-cel.dc.html": {
    "x": 1520,
    "y": 238835,
    "w": 390,
-   "h": 1967,
+   "h": 2043,
    "title": "Ajustes · Reglas del estudio · error al guardar · celular"
   },
   "RW-ajustes-reglas-cargando.dc.html": {
@@ -8281,21 +8281,21 @@
    "x": 7730,
    "y": 238835,
    "w": 390,
-   "h": 1238,
+   "h": 1282,
    "title": "Ajustes · Reglas del estudio · coordinadora · solo lectura · celular"
   },
   "RW-ajustes-reglas-sin-tope.dc.html": {
    "x": 0,
    "y": 241002,
    "w": 1440,
-   "h": 1010,
+   "h": 1127,
    "title": "Ajustes · Reglas del estudio · sin límite de clases por semana · laptop"
   },
   "RW-ajustes-reglas-sin-tope-cel.dc.html": {
    "x": 1520,
    "y": 241002,
    "w": 390,
-   "h": 1913,
+   "h": 1989,
    "title": "Ajustes · Reglas del estudio · sin límite de clases por semana · celular"
   },
   "RW-ajustes-qr.dc.html": {

@@ -414,7 +414,7 @@
    "y": 6068,
    "w": 834,
    "h": 1194,
-   "title": "16Ts · Invita a una amiga · con amigas invitadas"
+   "title": "16Ts · Tus invitadas · con amigas en cada estado"
   },
   "02Tp-inicio-con-promociones-android.dc.html": {
    "x": 0,
@@ -982,6 +982,41 @@
    "w": 800,
    "h": 1280,
    "title": "17Tv · Factura · visor del PDF a pantalla completa · tablet Android"
+  },
+  "16Tv-invita-horizontal.dc.html": {
+   "x": 0,
+   "y": 26026,
+   "w": 1194,
+   "h": 834,
+   "title": "16Tv · Invita a una amiga · horizontal"
+  },
+  "16Ti2-tus-invitadas-vacia.dc.html": {
+   "x": 1274,
+   "y": 26026,
+   "w": 834,
+   "h": 1194,
+   "title": "16Ti2 · Tus invitadas · vacía"
+  },
+  "16Tm-regala-tres-clases.dc.html": {
+   "x": 2188,
+   "y": 26026,
+   "w": 834,
+   "h": 1194,
+   "title": "16Tm · Invita a una amiga · quedan 3 clases gratis este mes"
+  },
+  "16Tu-clase-del-mes-regalada.dc.html": {
+   "x": 3102,
+   "y": 26026,
+   "w": 834,
+   "h": 1194,
+   "title": "16Tu · Invita a una amiga · ya regaló la clase gratis del mes"
+  },
+  "16Tu2-clases-del-mes-regaladas.dc.html": {
+   "x": 4016,
+   "y": 26026,
+   "w": 834,
+   "h": 1194,
+   "title": "16Tu2 · Invita a una amiga · ya regaló las 3 clases gratis del mes"
   }
  },
  "order": [
@@ -1121,7 +1156,12 @@
   "02Tf-inicio-oferta-de-face-id-android.dc.html",
   "17Tv-factura-visor-del-pdf.dc.html",
   "17Tv-factura-visor-del-pdf-horizontal.dc.html",
-  "17Tv-factura-visor-del-pdf-android.dc.html"
+  "17Tv-factura-visor-del-pdf-android.dc.html",
+  "16Tv-invita-horizontal.dc.html",
+  "16Ti2-tus-invitadas-vacia.dc.html",
+  "16Tm-regala-tres-clases.dc.html",
+  "16Tu-clase-del-mes-regalada.dc.html",
+  "16Tu2-clases-del-mes-regaladas.dc.html"
  ],
  "notes": {
   "n-rediseno-nuevos": {
@@ -1156,6 +1196,13 @@
    "x": 0,
    "y": 24006,
    "text": "Visor de factura y QR de cobro en tablet, con fondo claro (341 y 341a)",
+   "kind": "title1",
+   "maxW": 3000
+  },
+  "n-invita-dos-amigas": {
+   "x": 0,
+   "y": 25746,
+   "text": "Invita a una amiga · tableros nuevos (seguimiento 356)",
    "kind": "title1",
    "maxW": 3000
   }
