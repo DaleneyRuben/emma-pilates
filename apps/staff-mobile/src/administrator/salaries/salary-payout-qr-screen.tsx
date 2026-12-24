@@ -170,10 +170,10 @@ export function SalaryPayoutQrScreen({ route }: { route: { params: SalaryPayoutQ
               <View style={styles.action}>
                 <OutlinedButton
                   disabled={image.data === undefined}
-                  icon="image"
+                  icon="download"
                   label="Guardar en fotos"
                   onPress={keep.save}
-                  size="compact"
+                  size="medium"
                   testID="salary-qr-save"
                   tight
                 />
@@ -184,7 +184,7 @@ export function SalaryPayoutQrScreen({ route }: { route: { params: SalaryPayoutQ
                   icon="share"
                   label="Compartir"
                   onPress={keep.share}
-                  size="compact"
+                  size="medium"
                   testID="salary-qr-share"
                   tight
                 />

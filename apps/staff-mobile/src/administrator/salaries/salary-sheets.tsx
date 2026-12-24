@@ -40,7 +40,7 @@ export function AmountSheet({
   const valid = parsed !== null && parsed > 0;
   return (
     <ConfirmationSheet
-      confirmDisabledReason={valid ? undefined : "Escribe un monto mayor a cero."}
+      confirmBlockedNote={valid ? undefined : "Escribe un monto mayor a cero."}
       confirmLabel="Usar este monto"
       confirmTestID="salary-amount-confirm"
       onConfirm={() => {
