@@ -16,6 +16,7 @@ import {
   recordNotification as defaultNotificationRecorder,
   type NotificationRecorder,
 } from '../../notifications/prisma-notification-store';
+import { settleResolvedNotices } from '../../notifications/resolved-notices';
 import { addCivilDays, boliviaDate } from '../../time/bolivia-time';
 import { handBackCarriedPauses } from './hand-back-pauses';
 import { endPausesOfVoidedPlan } from './end-pauses-with-voided-plan';
@@ -108,6 +109,11 @@ export const createPrismaVoidPayment = (
         voidReason: input.reason,
       },
     });
+    await settleResolvedNotices(
+      transaction,
+      ['sale_mistake_reported'],
+      input.now,
+    );
     await transaction.subscription.update({
       where: { id: payment.subscription.id },
       data: { endsOn, endedByVoid: true },

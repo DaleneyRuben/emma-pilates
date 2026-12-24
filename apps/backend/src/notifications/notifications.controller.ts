@@ -146,6 +146,12 @@ export class NotificationDto {
 
   @ApiPropertyOptional({ type: NotificationFeedbackDto, nullable: true })
   feedback?: NotificationFeedbackDto | null;
+
+  @ApiPropertyOptional({
+    description:
+      'What it asks the Administrator for is already done: a review answered, days off decided, a reported sale put right, salaries paid or no longer held',
+  })
+  resolved?: boolean;
 }
 
 export class NotificationPageDto {

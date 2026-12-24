@@ -35,6 +35,7 @@ import type { SalariedMonthFacts } from './salaried-pay-facts';
 import { salaryPaidNotice } from './salary-notices';
 import { parsePayment } from './statement-payment';
 import type { NotificationRecorder } from '../../notifications/prisma-notification-store';
+import { settleResolvedNotices } from '../../notifications/resolved-notices';
 import { draftTrainerPeriods } from './trainer-period-drafts';
 import {
   redraftOpenTrainerStatement,
@@ -331,6 +332,11 @@ export const createPrismaPayStatements = (
           },
           select: statementSelect,
         });
+        await settleResolvedNotices(
+          transaction,
+          ['salaries_due', 'salary_held'],
+          now,
+        );
         await recordBackOfficeAudit(transaction, actor, {
           actionCode: 'pay_statement.approved',
           targetType: 'pay_statement',
