@@ -20,8 +20,8 @@ describe("Sueldos › Personal", () => {
   const asked: string[] = [];
   beforeEach(() => {
     asked.length = 0;
+    server.use(...signedInHandlers());
     server.use(
-      ...signedInHandlers(),
       payrollStaffHandler(),
       http.get(apiUrl(staffPayPath), ({ request }) => {
         asked.push(new URL(request.url).searchParams.get("month") ?? "");

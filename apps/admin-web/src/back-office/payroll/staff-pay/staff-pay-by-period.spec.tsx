@@ -16,8 +16,8 @@ const rowsOf = (name: string) =>
 describe("Sueldos by each person's period", () => {
   useMockServer();
   beforeEach(() => {
+    server.use(...signedInHandlers());
     server.use(
-      ...signedInHandlers(),
       payrollStaffHandler(),
       ...salaryReceiptHandlers(),
       http.get(apiUrl(staffPayPath), () => jsonResponse(december())),
