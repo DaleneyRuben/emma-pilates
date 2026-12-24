@@ -214,8 +214,9 @@ if (SEED === "full-session") {
   var nextDay = boliviaDate(new Date(Date.now() + 24 * 60 * minute));
   var cancelled = createSession(new Date(nextDay + "T05:00:00-04:00"), 50, undefined);
   book(client, cancelled.id);
+  // Maestro refuses a POST without a body.
   must(
-    request("POST", "/administrator/sessions/" + cancelled.id + "/cancel", admin),
+    request("POST", "/administrator/sessions/" + cancelled.id + "/cancel", admin, {}),
     "class cancellation",
   );
 } else if (SEED === "studio-contact") {
