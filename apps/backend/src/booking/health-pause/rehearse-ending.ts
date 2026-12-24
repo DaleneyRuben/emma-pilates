@@ -102,6 +102,10 @@ export const rehearseEnding = (
             throw new HealthPauseError('health_pause_not_found');
           }
           const halves = await halvesToEnd(transaction, pause, now);
+          // Ended on another screen since it was asked for.
+          if (halves.length === 0) {
+            throw new HealthPauseError('health_pause_already_ended');
+          }
           const steps: HealthPausePreview[] = [];
           const planEnds = new Map(
             (
