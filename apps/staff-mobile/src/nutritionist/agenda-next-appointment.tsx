@@ -80,7 +80,7 @@ export function NextAppointment({
           </Text>
           <View style={styles.client}>
             <View style={styles.circle} testID="next-appointment-initials">
-              <Text allowFontScaling={false} tone="onRose" variant="pastilla">
+              <Text allowFontScaling={false} tone="onRose" variant="boton-chico">
                 {initials(entry.clientName)}
               </Text>
             </View>

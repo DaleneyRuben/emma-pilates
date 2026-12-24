@@ -48,7 +48,7 @@ export function PaymentChargeBlock({
       <View style={styles.who}>
         {clientPhoto === null ? (
           <View style={styles.circle}>
-            <Text allowFontScaling={false} tone="onRose" variant="pastilla">
+            <Text allowFontScaling={false} tone="onRose" variant="boton-chico">
               {initials(clientName)}
             </Text>
           </View>

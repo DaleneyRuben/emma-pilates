@@ -195,7 +195,7 @@ describe("Mi QR de cobro", () => {
 
     expect(await screen.findByTestId("full-screen-image-card")).toBeOnTheScreen();
     expect(screen.getByTestId("full-screen-image-page")).toHaveStyle({
-      backgroundColor: "#EFE1DD",
+      backgroundColor: "#FAF7F2",
     });
   });
 

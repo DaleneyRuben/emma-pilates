@@ -94,7 +94,7 @@ describe("Assistant flows on a tablet", () => {
       paddingVertical: 28,
     });
     expect(screen.getByTestId("empty-state-disc", { includeHiddenElements: true })).toHaveStyle({
-      backgroundColor: "#EFE1DD",
+      backgroundColor: "#FAF7F2",
       borderColor: "#DABDB8",
     });
     expect(screen.getByText(emptyPanel)).toHaveStyle({
