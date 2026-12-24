@@ -1,5 +1,4 @@
 import type { Prisma } from '../../generated/prisma/client';
-import { PaymentState } from '../../generated/prisma/client';
 import { openDaysIn } from '../studio-closures/closed-days';
 import { readClosedDays } from '../studio-closures/read-closed-days';
 
@@ -72,7 +71,7 @@ export const readCutsOfPause = async (
     if (days === undefined || targetId === null) continue;
     // A voided sale gave the plan its days back, the pause's with them.
     const standing = await transaction.payment.count({
-      where: { id: correlationId, state: { not: PaymentState.VOIDED } },
+      where: { id: correlationId, state: { not: 'VOIDED' } },
     });
     if (standing === 0) continue;
     cutPlans.add(targetId);
