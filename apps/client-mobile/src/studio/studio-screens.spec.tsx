@@ -135,7 +135,6 @@ describe("Cómo funciona el estudio, round 2", () => {
       "Tolerancia: 10 min. Después se pierde.",
       "Avísale a la instructora.",
       "Reserva y cancela hasta 2 h 30 antes.",
-      "Una amiga al mes: clase de regalo.",
     ]) {
       expect(screen.getByText(line)).toBeOnTheScreen();
     }
@@ -151,6 +150,25 @@ describe("Cómo funciona el estudio, round 2", () => {
     // A rule with nothing to add is its title alone.
     expect(screen.getByLabelText("Si faltas, la clase se descuenta")).toBeOnTheScreen();
     expect(screen.getByLabelText("Medias antideslizantes obligatorias")).toBeOnTheScreen();
+  });
+
+  // R22: the studio sets how many free classes she gives a month.
+  it.each([
+    [1, "Con un plan, regalas 1 clase gratis por mes."],
+    [3, "Con un plan, regalas 3 clases gratis por mes."],
+  ])("says how many free classes a month she gives (%i)", async (invitesPerHostPerMonth, line) => {
+    const screen = await openRules({
+      "/api/v1/studio-rules": () => jsonResponse({ ...studioRules, invitesPerHostPerMonth }),
+    });
+
+    expect(await screen.findByText(line)).toBeOnTheScreen();
+  });
+
+  it("names no number when the server sends none", async () => {
+    const screen = await openRules();
+
+    expect(screen.getByLabelText("Invita a una amiga")).toBeOnTheScreen();
+    expect(screen.queryByText(/por mes/)).toBeNull();
   });
 
   // Follow-up 347 (rule 28): the one place that offers a longer pause for her health.

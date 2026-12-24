@@ -77,7 +77,11 @@ export function welcomeTips(window: string | null, guest = false): readonly Rule
 type RuleSection = { title: string; rules: readonly Rule[]; note?: string };
 
 /** M1: every rule, by section; C28b speaks of a guest's pass. */
-export function studioRuleSections(window: string | null, guest = false): readonly RuleSection[] {
+export function studioRuleSections(
+  window: string | null,
+  guest = false,
+  freeClassesPerMonth?: number,
+): readonly RuleSection[] {
   return [
     {
       title: "Tus reservas",
@@ -152,7 +156,12 @@ export function studioRuleSections(window: string | null, guest = false): readon
         {
           icon: "gift",
           title: "Invita a una amiga",
-          detail: "Una amiga al mes: clase de regalo.",
+          // R22: the studio sets the number; an older API sends none.
+          ...(freeClassesPerMonth === undefined
+            ? {}
+            : {
+                detail: `Con un plan, regalas ${freeClassesPerMonth === 1 ? "1 clase" : `${freeClassesPerMonth} clases`} gratis por mes.`,
+              }),
         },
       ],
     },
