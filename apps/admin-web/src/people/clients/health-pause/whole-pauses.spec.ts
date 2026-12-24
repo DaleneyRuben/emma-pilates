@@ -94,20 +94,29 @@ describe("the whole health pause", () => {
     ).toMatchObject([{ id: first.id, endsOn: first.endsOn, shared: false }]);
   });
 
-  it("says who gave it after the renewal was voided and the pause moved", () => {
+  it("says who gave it and who voided the renewal that split it", () => {
     const [first, rest] = splitPause(2);
-    const startsOn = addDays(rest.startsOn, 3);
+    const { endsOn } = rest;
     const wholePause = {
       ...first.wholePause!,
-      startsOn,
-      halves: [{ ...first.wholePause!.halves[0]!, startsOn }],
+      halves: [{ ...first.wholePause!.halves[0]!, endsOn }],
     };
+    // The void gives the days back to the first half and writes it there.
+    const changes: HealthPauseDto["changes"] = [
+      ...first.changes,
+      {
+        ...first.changes[0]!,
+        kind: "changed",
+        changedAt: "2026-11-28T15:00:00.000Z",
+        changedByName: "Paula Rivas",
+      },
+    ];
     const [whole] = wholePauses([
-      { ...first, startsOn, wholePause },
+      { ...first, endsOn, changes, wholePause },
       { ...rest, state: "removed", wholePause },
     ]);
     expect(lastChangeBy(whole!, "granted")).toBe("Ana Méndez · vie 27 nov");
-    expect(lastChangeBy(whole!, "changed")).toBeNull();
+    expect(lastChangeBy(whole!, "changed")).toBe("Paula Rivas · sáb 28 nov");
   });
 
   it("says who gave each half once they are two pauses", () => {
