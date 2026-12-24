@@ -110,7 +110,7 @@ describe('account email change (PostgreSQL)', () => {
     ).resolves.toMatchObject({ email: secondEmail, requestedAt: later(5) });
   });
 
-  it('resends a fresh world.link, suppresses it once the recipient lane is full, and reports nothing pending', async () => {
+  it('resends a fresh link, suppresses it once the recipient lane is full, and reports nothing pending', async () => {
     const { accountId } = await world.activeAccount();
     const newEmail = `${randomUUID()}@example.com`;
     const first = world.request(accountId, newEmail);
@@ -168,7 +168,7 @@ describe('account email change (PostgreSQL)', () => {
     ).resolves.toBe('none');
   });
 
-  it('cancels the pending change by marking it removed, invalidating its world.link, and is idempotent', async () => {
+  it('cancels the pending change by marking it removed, invalidating its link, and is idempotent', async () => {
     const { accountId } = await world.activeAccount();
     const { issued, outcome } = world.request(
       accountId,
