@@ -1,6 +1,9 @@
 import type { PrismaClient } from '../../generated/prisma/client';
 import { boliviaDate } from '../../time/bolivia-time';
-import { readLiveHealthPause } from '../health-pause/live-pauses';
+import {
+  readLiveHealthPause,
+  readWholePause,
+} from '../health-pause/live-pauses';
 import { loadQueuedRenewalStart } from '../payments/freeze-window';
 import { loadDecisionEnds } from '../payments/prisma-freeze-reads';
 import { readClosedDays } from '../studio-closures/read-closed-days';
@@ -67,6 +70,21 @@ export const clientSubscriptionFreezeReads = (
   readFreeze: async (
     subscriptionId: string,
   ): Promise<ClientFreezeSummary | null> => {
+    const whole = async (
+      pause: ClientFreezeSummary,
+    ): Promise<ClientFreezeSummary> => {
+      if (pause.state !== 'approved') return pause;
+      const { clientId } = await prisma.subscription.findUniqueOrThrow({
+        where: { id: subscriptionId },
+        select: { clientId: true },
+      });
+      const dates = await readWholePause(
+        prisma,
+        clientId,
+        new Date(pause.startsOn),
+      );
+      return dates === null ? pause : { ...pause, endsOn: civil(dates.endsOn) };
+    };
     const today = boliviaDate(now());
     const [paused, freeze] = await Promise.all([
       readLiveHealthPause(prisma, { subscriptionId, today }),
@@ -81,14 +99,14 @@ export const clientSubscriptionFreezeReads = (
         freeze.endsOn >= civil(today) &&
         freeze.startsOn < civil(paused.startsOn))
     ) {
-      return freeze;
+      return freeze && whole(freeze);
     }
-    return {
+    return whole({
       id: paused.id,
       state: 'approved',
       startsOn: civil(paused.startsOn),
       endsOn: civil(paused.endsOn),
-    };
+    });
   },
   readPlanDurationDays: (subscriptionId: string) =>
     prisma.subscription
