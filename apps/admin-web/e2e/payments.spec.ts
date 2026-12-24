@@ -29,9 +29,10 @@ test("confirms one transfer and rejects another with a reason", async ({
   });
   await expect(receipt).toBeVisible();
   // The receipt is read straight from the API, never cached.
-  expect(
-    await receipt.evaluate((img: HTMLImageElement) => img.naturalWidth),
-  ).toBeGreaterThan(0);
+  // It is visible before its bytes arrive.
+  await expect
+    .poll(() => receipt.evaluate((img: HTMLImageElement) => img.naturalWidth))
+    .toBeGreaterThan(0);
   await panel.getByRole("button", { name: "Ver en grande" }).click();
   const enlarged = page.getByRole("dialog", { name: "Comprobante ampliado" });
   await expect(enlarged).toBeVisible();
