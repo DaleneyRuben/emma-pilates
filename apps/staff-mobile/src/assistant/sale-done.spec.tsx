@@ -346,7 +346,9 @@ describe("the Administrator's QR sale result (E-D42)", () => {
       await screen.findByPlaceholderText("Nombre, teléfono o correo"),
       "luc",
     );
-    await fireEvent.press(await screen.findByRole("button", { name: `Ver clienta ${lucia.name}` }));
+    await fireEvent.press(
+      await screen.findByRole("button", { name: new RegExp(`^Ver clienta ${lucia.name}`) }),
+    );
     await waitFor(() => expect(screen.getByLabelText(lucia.name)).toBeOnTheScreen());
     await sellEightClasses(screen, "qr");
 

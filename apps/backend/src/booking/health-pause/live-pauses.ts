@@ -2,13 +2,13 @@ import type { Prisma } from '../../generated/prisma/client';
 import { FreezeState } from '../../generated/prisma/client';
 import type { CivilRange } from '../studio-closures/closed-days';
 import { joinPauses } from './join-pauses';
+import { addCivilDays } from '../../time/bolivia-time';
 
-/** The whole pause a day of hers is in, Freezes and health pauses alike. */
-export const readWholePause = async (
+/** Every pause of hers, Freezes and health pauses alike, the first one first. */
+const readJoinedPauses = async (
   reader: Pick<Prisma.TransactionClient, 'freeze' | 'healthPause'>,
   clientId: string,
-  day: Date,
-): Promise<CivilRange | null> => {
+): Promise<CivilRange[]> => {
   const where = { clientId, deletedAt: null };
   const select = { startsOn: true, endsOn: true } as const;
   const [freezes, pauses] = await Promise.all([
@@ -18,11 +18,42 @@ export const readWholePause = async (
     }),
     reader.healthPause.findMany({ where, select }),
   ]);
-  return (
-    joinPauses([...freezes, ...pauses]).find(
-      (pause) => pause.startsOn <= day && day <= pause.endsOn,
-    ) ?? null
-  );
+  return joinPauses([...freezes, ...pauses]);
+};
+
+const holds = ({ startsOn, endsOn }: CivilRange, day: Date): boolean =>
+  startsOn <= day && day <= endsOn;
+
+/** The whole pause a day of hers is in. */
+export const readWholePause = async (
+  reader: Pick<Prisma.TransactionClient, 'freeze' | 'healthPause'>,
+  clientId: string,
+  day: Date,
+): Promise<CivilRange | null> =>
+  (await readJoinedPauses(reader, clientId)).find((pause) =>
+    holds(pause, day),
+  ) ?? null;
+
+/**
+ * The paused days ahead of her that Mi plan's one pause does not say: no class
+ * can be booked on them either. That one goes from `shownDay` to the end of
+ * the whole pause it is in, so what is left of it is what comes before.
+ */
+export const readOtherPauses = async (
+  reader: Pick<Prisma.TransactionClient, 'freeze' | 'healthPause'>,
+  input: { clientId: string; today: Date; shownDay: Date | null },
+): Promise<CivilRange[]> => {
+  const { shownDay } = input;
+  const pauses = await readJoinedPauses(reader, input.clientId);
+  return pauses
+    .map((pause) =>
+      shownDay !== null && holds(pause, shownDay)
+        ? { startsOn: pause.startsOn, endsOn: addCivilDays(shownDay, -1) }
+        : pause,
+    )
+    .filter(
+      ({ startsOn, endsOn }) => startsOn <= endsOn && endsOn >= input.today,
+    );
 };
 
 const covering = (clientIds: readonly string[], day: Date) => ({

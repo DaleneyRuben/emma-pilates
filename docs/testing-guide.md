@@ -6652,12 +6652,17 @@ device is free:
    is 18 pt tall, and headings set a `lineHeight` only a little above the
    font size, so those are the places a glyph can clip. The Reservar day
    chips and the Trainer day strip do not fix a height and should grow.
+   Mis pagos' «3 clases sin asistencia · no se pagan todavía» wraps to two
+   lines.
 2. **Reading order.** The sampled buttons carry a Spanish label, and the
    decorative icons are hidden. On Reservar the card's label includes the
    class type, the time, the Trainer, and the seats (UX-017), so a reader
    does not have to find the seat pill. The Trainer card's label includes
    the time, the branch, and the booked count. The unread pill hides its
    digits where the tab or the row already speaks the count (UX-020, Test 9).
+   In the Staff app a reader hears all that the row shows on Pagos por
+   confirmar, Buscar clienta, «Agregar una clienta», «Reservar una clase» for
+   a Client, «Cancelar una clase», and the nutritionist's agenda.
 3. **Reduce Motion.** The loading logo already stays still: mobile reads
    `AccessibilityInfo.isReduceMotionEnabled` and skips the breath
    (`packages/mobile-core`, asserted in `loading-state.spec.tsx`), and the
@@ -15487,6 +15492,7 @@ C. **What each person sees.** In the Client app of 1.6.0, Mi plan and Reservar s
 D. **Change and end.** `PUT health-pauses/{id}` with an earlier `endsOn` and the `version` just read brings the plan's end back by as many days; an old `version` answers `409` `health_pause_changed`. `POST health-pauses/{id}/end` makes yesterday the last day, and she can book today. A cancelled class stays cancelled.
 E. **When it is refused.** A first day on or before a class she attended answers `409` `health_pause_attended` and says which class; a Payment under observation, `health_pause_payment_observed`; no class left after the returns, `health_pause_no_classes_left`; dates that cross another one, `health_pause_overlaps`; as the Coordinator, a first day more than 60 days ago, `health_pause_starts_too_early`.
 F. **Notices.** The Client is told on every grant, new date and end, and not when only the note changes. The Administrator is told when the Coordinator did it, and her lock screen does not name the Client.
+G. **Two pauses apart.** With an approved Freeze from the 19th to the 24th, grant a health pause from the 27th to the 2nd, in the same plan or in the next one. `GET clients/current/subscription` keeps the first in `freeze` and has the other in `otherPauses`, with its two dates and nothing else, and a booking on either answers `booking_during_freeze`. Once the first is over, the health pause is in `freeze` and `otherPauses` is absent; it is absent too with one pause, or with two of the same plan and no day between them. Automated: `other-pauses.integration-spec.ts`.
 
 ## Test 254: «Pausa» instead of «Congelamiento» in both apps (follow-up 346, owner approved 2026-12-22)
 
@@ -16019,7 +16025,7 @@ Deploy the server first: no migration, and the apps on 1.6.0 keep working. The c
 A. **Health pauses and approved pauses.**
    - Removing a health pause on the day it began (4-24). The 15-day pause it had covered comes back.
    - A pause split between two Plans (4-15). To her and on the lists it is one pause, to its last day. «Terminar» on either half ends both, and the preview shows both Plans (`otherPlans`).
-   - Which rows are one pause (4-15). `GET /v1/administrator/clients/{clientId}/health-pauses` and the decided list send `wholePause` on both rows of a split pause: the same `id`, its first and last day, its state, and `halves` with the Plan and the end of each. A pause that was never split has no `wholePause`, also when another one begins the next day.
+   - Which rows are one pause (4-15). `GET /v1/administrator/clients/{clientId}/health-pauses` and the decided list send `wholePause` on both rows of a split pause: the same `id`, its first and last day, its state, and `halves` with the Plan and the end of each. A pause that was never split has no `wholePause`, also when another one begins the next day. Void the renewal: `changes` says nothing of the void, so her file reads «La dio» and no «La cambió», unless someone had changed the pause's days or its note.
    - Ending a split pause on the day its second half begins (4-15). The preview says `end`, from the first day of the whole pause, and she reads «Tu pausa terminó: ya puedes reservar.», never «Tu plan ya no tendrá pausa.». If it gives back her normal pause, the notice is «Pausa terminada» with «Vuelve tu pausa del 16 al 20 oct.».
    - The end of the plan after a void (4-15). Void the renewal that split a pause: her file says, on the pause, the end that the first Plan has now.
    - One pause in the admin web (R20). The client's file shows a split pause as one «Pausa por salud», with all its days, no «Cambiar pausa», and «Terminar pausa» once it has begun; «Quitar pausa» only before that and on its first day. Pausas › Decididas shows one row.
@@ -16096,7 +16102,10 @@ C. **The link.** With none left, `/client/invite/CODE` reads «… te invita a E
 D. **The second friend.** With the number at 1, two friends verify with the same code. The first has her class. The second, on `GET /api/v1/clients/current/subscription`, reads no `inactiveInvite`: her home says nothing about it. With a host who has no Plan it does.
 E. **A lower number in the middle of the month.** With 2, two friends verify; then save 1. Both keep their class, also when it waits for the host's first day. A third gets none.
 F. **A higher one.** With 1, two friends verify; then save 2. The second still has no class. A third, registered after, has hers.
-G. **At once.** With 2, three friends verify together: two classes, and one reason.
+G. **At once.** With 2, three friends verify together: two have their class, and one has none.
+
+N. **A code from the desk.** The host's Plan starts later and the number is 1. A friend registers without a code, another registers with the host's, and then the desk adds the host's code to the first: on the first day only the second has her class. With nobody else, the first has it.
+O. **An evaluation.** A friend whose class waits pays an evaluation: she still has her class on the first day.
 
 H. **The admin web.** In **Ajustes › Reglas del estudio** the Administrator reads «Clases gratis que cada clienta puede regalar por mes» with 1 and «Una por amiga.», under the days a Client can book ahead. With 0, 11 or nothing it says «Entre 1 y 10 clases.» and saves nothing; with 3 it saves. The Coordinator reads «3 clases» and has no field. «Reglas fijas» says «1 clase de invitada por persona · +1 clase cuando la amiga compra».
 
@@ -16156,5 +16165,6 @@ D. **The desk adds the code after the sale.** The host has her class within the 
 E. **The friend has not activated her account.** Nothing until she does.
 F. **Voids.** Void the friend's Plan: the class goes, if it was not used, also when she keeps a single class. Void the host's Plan: the classes she had not taken come back with her next one; one she took does not. If the friend closed her account meanwhile, the host keeps what she won.
 G. **Referidos on the web.** A friend with no free class who bought reads «Se suma con su próximo plan» or «Sumada el …», like the others.
+H. **A friend from the desk.** The Assistant invites a Client with the host's code, or the Administrator adds it on the client's record: she is in **Tus invitadas** and in **Referidos**, dated the day she was registered, and counts in «N referidas en total». Correct the code to another host before she has a free class or buys: she moves to that list. Afterwards she stays with the host who gave her the free class, or whose Plan already received one for her purchase. An invitation removed before it is activated is in none.
 
-Specs: `invite-reward-every-friend.integration-spec.ts`, `invite-reward-kept.integration-spec.ts`, `invite-reward-any-order.integration-spec.ts`, `invitation-before-opening.integration-spec.ts`.
+Specs: `invite-reward-every-friend.integration-spec.ts`, `invite-reward-kept.integration-spec.ts`, `invite-code-from-the-desk.integration-spec.ts`, `invite-reward-any-order.integration-spec.ts`, `invitation-before-opening.integration-spec.ts`.

@@ -22,7 +22,6 @@ import {
   unmarkedEvaluationTitle,
 } from "./agenda-copy";
 import { EvaluationAttendance } from "./evaluation-attendance";
-import { clockTime } from "./nutritionist-format";
 import { useIsTablet } from "../ui/use-is-tablet";
 
 /**
@@ -51,6 +50,9 @@ export function NextAppointment({
   const tablet = useIsTablet();
   const href = appointmentWhatsAppHref(entry);
   const started = new Date(entry.startsAt).getTime() <= now;
+  // E-N13a: «Sin marcar» is the card's cacao label too, with no tag.
+  const eyebrow = unmarked ? "Sin marcar" : started ? "En curso" : "Próxima cita";
+  const title = unmarked ? unmarkedEvaluationTitle(entry) : nextAppointmentTitle(entry, today);
   return (
     <View style={styles.wrapper}>
       <View
@@ -67,16 +69,15 @@ export function NextAppointment({
           testID="next-appointment-figure"
         />
         <View
-          accessibilityLabel={`${clockTime(entry.startsAt)} ${entry.clientName}`}
+          accessibilityLabel={`${eyebrow}, ${title}, ${entry.clientName}, ${nextAppointmentDetail(entry)}`}
           accessible
           style={styles.body}
         >
-          {/* E-N13a: «Sin marcar» is the card's cacao label too, with no tag. */}
           <Text tone="onRose" variant="etiqueta">
-            {unmarked ? "Sin marcar" : started ? "En curso" : "Próxima cita"}
+            {eyebrow}
           </Text>
           <Text tone="onRose" variant="titulo-seccion">
-            {unmarked ? unmarkedEvaluationTitle(entry) : nextAppointmentTitle(entry, today)}
+            {title}
           </Text>
           <View style={styles.client}>
             <View style={styles.circle} testID="next-appointment-initials">

@@ -8,6 +8,7 @@ import { StaffPhotoDto } from '../staff/photo/staff-photo.dto';
 import type { ClientSubscriptionStatus } from './client-subscription';
 import {
   ClientFreezeDto,
+  ClientOtherPauseDto,
   ClientPauseDto,
 } from './client-subscription-state.dto';
 
@@ -208,6 +209,14 @@ export class ClientSubscriptionDto {
       'The one Freeze of the current Subscription. Absent when there is none.',
   })
   freeze?: ClientFreezeDto | null;
+
+  @ApiPropertyOptional({
+    type: ClientOtherPauseDto,
+    isArray: true,
+    description:
+      'Her other approved pauses that are not over, in the current Plan or the next one, the nearest first. They may come before or after the one in freeze, or be there without it. She cannot book on their days either. Absent when there is none (1.7.0)',
+  })
+  otherPauses?: ClientOtherPauseDto[];
 
   @ApiPropertyOptional({
     description:

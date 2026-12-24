@@ -253,14 +253,14 @@ describe("Administrator Session cancellation", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Todas las sucursales" }));
 
     await waitFor(() => {
-      expect(screen.getByRole("button", { name: /^Mat Pilates \d.* · Urubó$/ })).toBeOnTheScreen();
+      expect(screen.getByRole("button", { name: /^Mat Pilates \d.* · Urubó, / })).toBeOnTheScreen();
     });
     expect(
       screen.getByRole("button", { name: "Sucursal: Todas las sucursales" }),
     ).toBeOnTheScreen();
     expect(screen.getByText(/ · 2 clases$/)).toBeOnTheScreen();
 
-    await fireEvent.press(screen.getByRole("button", { name: /^Mat Pilates \d.* · Urubó$/ }));
+    await fireEvent.press(screen.getByRole("button", { name: /^Mat Pilates \d.* · Urubó, / }));
     await waitFor(() => {
       expect(screen.getByLabelText("Cancelar clase")).toBeOnTheScreen();
     });

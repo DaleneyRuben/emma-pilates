@@ -94,6 +94,7 @@ describe("the whole health pause", () => {
     ).toMatchObject([{ id: first.id, endsOn: first.endsOn, shared: false }]);
   });
 
+  // The API leaves out the void, which kept the pause's days (ADR-0017).
   it("says who gave it after the renewal was voided and the pause moved", () => {
     const [first, rest] = splitPause(2);
     const startsOn = addDays(rest.startsOn, 3);

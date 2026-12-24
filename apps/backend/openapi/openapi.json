@@ -15611,6 +15611,25 @@
           "endsOn"
         ]
       },
+      "ClientOtherPauseDto": {
+        "type": "object",
+        "properties": {
+          "startsOn": {
+            "type": "string",
+            "format": "date",
+            "description": "The first paused day"
+          },
+          "endsOn": {
+            "type": "string",
+            "format": "date",
+            "description": "The last paused day"
+          }
+        },
+        "required": [
+          "startsOn",
+          "endsOn"
+        ]
+      },
       "ClientInactiveInviteDto": {
         "type": "object",
         "properties": {
@@ -15724,6 +15743,13 @@
                 "$ref": "#/components/schemas/ClientFreezeDto"
               }
             ]
+          },
+          "otherPauses": {
+            "description": "Her other approved pauses that are not over, in the current Plan or the next one, the nearest first. They may come before or after the one in freeze, or be there without it. She cannot book on their days either. Absent when there is none (1.7.0)",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClientOtherPauseDto"
+            }
           },
           "canRequestFreeze": {
             "type": "boolean",

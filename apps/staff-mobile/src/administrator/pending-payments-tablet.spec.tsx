@@ -99,7 +99,7 @@ describe("Pagos pendientes on a tablet", () => {
     await fireEvent.press(detail().getByRole("button", { name: "Volver" }));
     expect(detail().getByRole("header", { name: "Confirmar pago de Carla" })).toBeOnTheScreen();
 
-    await fireEvent.press(screen.getByRole("button", { name: "Confirmar pago de Andrea Roca" }));
+    await fireEvent.press(screen.getByRole("button", { name: /^Confirmar pago de Andrea Roca/ }));
     await waitFor(() =>
       expect(detail().getByText("Andrea Roca · Paquete de 8 clases")).toBeOnTheScreen(),
     );

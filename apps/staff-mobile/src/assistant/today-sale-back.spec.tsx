@@ -66,7 +66,7 @@ describe("A sale started from Hoy", () => {
 
     await fireEvent.changeText(screen.getByPlaceholderText("Nombre, teléfono o correo"), "luc");
     await fireEvent.press(
-      await screen.findByRole("button", { name: "Ver clienta Lucía Fernández" }),
+      await screen.findByRole("button", { name: /^Ver clienta Lucía Fernández/ }),
     );
     await fireEvent.press(await screen.findByRole("button", { name: "Registrar pago" }));
     await fireEvent.press(await screen.findByRole("button", { name: /^Paquete de 8 clases,/ }));

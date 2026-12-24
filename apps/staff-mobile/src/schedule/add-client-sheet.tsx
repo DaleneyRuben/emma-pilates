@@ -199,7 +199,9 @@ function ResultRow({
   return (
     <PersonRow
       accessibilityLabel={
-        failed ? `${client.name}. No pudimos cargar a la clienta. Reintentar` : client.name
+        failed
+          ? `${client.name}. No pudimos cargar a la clienta. Reintentar`
+          : [client.name, detail].filter(Boolean).join(", ")
       }
       detail={failed ? "No pudimos cargar a la clienta." : detail}
       face={<ClientFace fetcher={fetcher} name={client.name} photo={client.photo} size={40} />}

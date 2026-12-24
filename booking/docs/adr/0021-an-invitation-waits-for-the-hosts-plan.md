@@ -6,7 +6,7 @@ With [ADR-0018](./0018-start-presale-plans-on-the-opening-day.md) every Plan sol
 
 - **The host has a paid Plan that starts later when her friend verifies her email:** the invitation counts. The friend's free class opens on the first day of that Plan, not before, and lasts its 30 days from there.
 - **That Plan is voided before it starts:** the friend gets no class.
-- **The friend buys first**, also at reception before she activates her account: she gets no free class.
+- **The friend buys first**, also at reception before she activates her account: she gets no free class. An Evaluation she pays is no Plan and takes nothing from her; a single class does, as before.
 - **The host has no paid Plan when her friend registers:** the friend gets no free class, and paying later does not bring it back.
 
 The limits of the free class stay. A host gives one a month, counted by the month the friend registered (Studio Settings hold the number), the first to register holds the month, and a Guest Pass never takes the last place of a class. A friend who has bought holds none.
@@ -35,4 +35,5 @@ When the sale cannot give the class yet, an hourly job does (`reward-hosts-witho
 
 - A code the desk moves from one host to another after the class was given leaves it with the first, also when a void of her Plan gives it back: it is once for each friend. The class given back is read from the one the void removed. A void of the friend's own Plan ends that claim: her next Plan wins a class for whoever's code she has then.
 - A friend who closes her account later takes nothing from the host.
+- The lists of who invited whom (the host's referrals and the desk's) add the friends whose code came from the desk: a Client it invited, or one whose code it added or corrected. They are read from what stands (`listed-referrals.ts`), because a Referral is written once, at registration in the app, and never changes: from the code she has now, from the host who gave her the free class she has, and from the host whose Plan received a class for her purchase (one only owed goes with the code). So a friend whom the desk moved to another host is in both lists when the first one is in her Referral or won the class, and only the host who won it shows it.
 - A host whose transfer is still to be confirmed has not paid yet, so a friend who registers in between gets no free class.

@@ -54,6 +54,15 @@ describe("Clase: «Agregar una clienta» (E-H12b–d)", () => {
     clearMobileQueryCache();
   });
 
+  it("reads her classes left with her name", async () => {
+    const { screen } = await openClass("assistant", assistant);
+    const sheet = await search(screen, "Agregar una clienta");
+
+    expect(
+      sheet.getByRole("button", { name: "Lucía Fernández, 5 clases disponibles" }),
+    ).toBeOnTheScreen();
+  });
+
   // Audit 2-129, 4-11: the reason, never «Inténtalo de nuevo» when it cannot work.
   it("says her plan is paused, and until when", async () => {
     const { screen } = await openClass("assistant", assistant, {
