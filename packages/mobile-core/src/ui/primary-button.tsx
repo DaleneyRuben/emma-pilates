@@ -70,6 +70,8 @@ export function PrimaryButton({
         spinnerColor={ending ? colors.destructivo : colors.onPrimary}
         testID="primary-button-spinner"
         tone={ending ? "destructivo" : "button"}
+        // 344j: Bold 19 is the solid button's only; an outlined one is SemiBold 16.
+        variant={ending ? "boton-contorno" : "boton"}
       />
     </Pressable>
   );

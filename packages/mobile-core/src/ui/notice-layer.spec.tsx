@@ -1,5 +1,5 @@
 import { fireEvent, render, within } from "@testing-library/react-native";
-import { StyleSheet } from "react-native";
+import { Dimensions, StyleSheet } from "react-native";
 
 import { BrandToast } from "./brand-toast";
 import { InsideTabBar, Screen } from "./screen";
@@ -80,5 +80,22 @@ describe("A notice inside a nested Screen", () => {
 
     expect(screen.getByTestId("toast")).toHaveStyle({ left: 16, right: 16 });
     expect(screen.queryByTestId("notice-layer")).toBeNull();
+  });
+
+  // 1-46 (05Tj): from side to side it was 1162 wide on an iPad.
+  it("stands 460 wide and centred on a tablet's own screen", async () => {
+    jest
+      .spyOn(Dimensions, "get")
+      .mockReturnValue({ fontScale: 1, height: 1194, scale: 2, width: 834 });
+    const screen = await render(
+      <Screen>
+        <BrandToast onClose={jest.fn()} testID="toast" title="Reserva confirmada" />
+      </Screen>,
+    );
+
+    const layer = within(screen.getByTestId("notice-layer"));
+    expect(layer.getByTestId("notice-column")).toHaveStyle({ width: 492 });
+    expect(layer.getByTestId("toast")).toHaveStyle({ left: 16, right: 16 });
+    jest.restoreAllMocks();
   });
 });
