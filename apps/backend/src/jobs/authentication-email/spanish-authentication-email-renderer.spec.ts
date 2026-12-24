@@ -1,8 +1,8 @@
 import { SpanishAuthenticationEmailRenderer } from './spanish-authentication-email-renderer';
 
 // EML-001: the copy accepted in follow-ups 33–38 and the IDN-008 rule, in
-// neutral Bolivian Spanish («tú»), plain text plus simple HTML in the design
-// palette, the link as a button and as a bare URL, no other secret.
+// neutral Bolivian Spanish («tú»), plain text plus HTML in the look of
+// 1.7.0 (3B), the link as a button and as a bare URL, no other secret.
 describe('SpanishAuthenticationEmailRenderer', () => {
   const renderer = new SpanishAuthenticationEmailRenderer({
     linkBaseUrl: 'https://links.emmapilates.test',
@@ -143,14 +143,52 @@ describe('SpanishAuthenticationEmailRenderer', () => {
         /@media \(prefers-color-scheme:dark\)\{(.*?\})\}/.exec(html)?.[1] ?? '';
 
       expect(html).toContain('<meta name="color-scheme" content="light dark">');
-      for (const color of ['#1F1C1B', '#E6E1DE', '#D9ABA6', '#352A28']) {
-        expect(dark).toContain(`${color}!important`);
-      }
-      const styled = [...dark.matchAll(/\.([a-z]+)\{/g)].map(
-        ([, name]) => name,
+      expect(dark).toBe(
+        '.page{background:#1F1C1B!important}' +
+          '.text{color:#E6E1DE!important}' +
+          '.accent{color:#D9ABA6!important}' +
+          '.footer{background:#352A28!important}',
       );
-      expect(styled).toHaveLength(4);
-      for (const name of styled) expect(html).toContain(`class="${name}"`);
+      for (const name of ['page', 'text', 'accent', 'footer']) {
+        expect(html).toContain(`class="${name}"`);
+      }
+    });
+
+    // Classic Outlook for Windows ignores a maximum width and the padding of
+    // a link, so it gets both in its own words.
+    it('keeps its width and the height of its button in Outlook for Windows', () => {
+      const html = verification();
+
+      expect(html).toContain(
+        '<!--[if mso]><table role="presentation" width="560"',
+      );
+      expect(html.match(/<!--\[if mso\]>/g)).toHaveLength(2);
+      expect(html.match(/<!\[endif\]-->/g)).toHaveLength(2);
+      expect(html).toContain('mso-padding-alt:17px 20px;');
+    });
+
+    it('breaks a long new address instead of widening the email', () => {
+      expect(notice()).toMatch(/overflow-wrap:anywhere;[^>]*>Desde tu cuenta/);
+    });
+
+    it('gives the staff the same look with their own words', () => {
+      const staff = (purpose: 'email_change' | 'email_change_notice') =>
+        renderer.render({
+          recipient: 'andrea@example.com',
+          purpose,
+          identityKind: 'staff',
+          linkSecret: purpose === 'email_change' ? 'secret-1' : null,
+          newEmail: 'andrea.nueva@example.com',
+        });
+
+      for (const { html, text } of [
+        staff('email_change'),
+        staff('email_change_notice'),
+      ]) {
+        expect(html.match(/<img /g)).toHaveLength(1);
+        for (const line of text.split('\n').filter((words) => words !== ''))
+          expect(html).toContain(line);
+      }
     });
   });
 

@@ -41,8 +41,21 @@ const escapeHtml = (value: string): string =>
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
 
-const paragraph = (html: string, size: 14 | 16, below: number): string =>
-  `<p class="text" style="margin:0 0 ${below}px;${sans}font-size:${size}px;line-height:1.55;color:${light.text};text-align:center;">${html}</p>`;
+// A long address breaks instead of widening the email.
+const breakAnywhere = 'overflow-wrap:anywhere;word-break:break-word;';
+
+// Classic Outlook for Windows ignores a maximum width.
+const outlookOpen =
+  '<!--[if mso]><table role="presentation" width="560" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->';
+const outlookClose = '<!--[if mso]></td></tr></table><![endif]-->';
+
+const paragraph = (
+  html: string,
+  size: 14 | 16,
+  below: number,
+  extra = '',
+): string =>
+  `<p class="text" style="${extra}margin:0 0 ${below}px;${sans}font-size:${size}px;line-height:1.55;color:${light.text};text-align:center;">${html}</p>`;
 
 const row = (html: string, padding: string): string =>
   `<tr><td align="center" style="padding:${padding};">${html}</td></tr>`;
@@ -54,7 +67,7 @@ const footerRow = (html: string, padding: string): string =>
 const logo = `<img src="${publicLogo.url}" width="${publicLogo.width}" height="${publicLogo.height}" alt="${publicLogo.alt}" class="accent" style="display:block;border:0;${serif}font-size:26px;line-height:1.2;color:${light.accent};text-align:center;">`;
 
 const button = ({ label, link }: { label: string; link: string }): string =>
-  `${table} style="margin:8px 0 24px;"><tr><td align="center" bgcolor="${light.accent}" style="border-radius:26px;">` +
+  `${table} style="margin:8px 0 24px;"><tr><td align="center" bgcolor="${light.accent}" style="border-radius:26px;mso-padding-alt:17px 20px;">` +
   `<a href="${link}" style="display:block;padding:17px 20px;${sans}font-size:18px;font-weight:700;line-height:1.2;color:#FFFFFF;text-decoration:none;">${escapeHtml(label)}</a></td></tr></table>`;
 
 const bareLink = (link: string): string =>
@@ -70,7 +83,7 @@ export const authenticationEmailHtml = ({
   const body =
     `<h1 class="text" style="margin:0 0 20px;${serif}font-weight:400;font-size:28px;line-height:1.2;color:${light.text};text-align:center;text-wrap:balance;">${escapeHtml(title)}</h1>` +
     paragraph('Hola,', 16, 8) +
-    paragraph(escapeHtml(intro), 16, 22) +
+    paragraph(escapeHtml(intro), 16, 22, breakAnywhere) +
     (action === null ? '' : button(action)) +
     after
       .map((line, index) =>
@@ -86,11 +99,12 @@ export const authenticationEmailHtml = ({
     `${darkStyle}</head>` +
     `<body class="page" style="margin:0;padding:0;background:${light.page};">` +
     `${table} class="page" bgcolor="${light.page}" style="background:${light.page};border-collapse:separate"><tr><td align="center">` +
+    outlookOpen +
     `${table} style="max-width:560px;border-collapse:separate">` +
     row(logo, '20px 24px 8px') +
     row(body, '10px 28px 28px') +
     (action === null ? '' : footerRow(bareLink(action.link), '20px 28px 0')) +
     footerRow(escapeHtml(signature), '18px 28px 28px') +
-    '</table></td></tr></table></body></html>'
+    `</table>${outlookClose}</td></tr></table></body></html>`
   );
 };
