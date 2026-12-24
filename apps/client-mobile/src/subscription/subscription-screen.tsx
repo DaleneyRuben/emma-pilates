@@ -39,7 +39,7 @@ import { seeWhatsComing } from "../presale/coming-soon";
 import { useBackLabel } from "../ui/back-label";
 import { useClientFetcher } from "../client-fetcher";
 import { type BookingListParams, bookingList } from "../booking/booking-list";
-import { guestClassAhead, guestClassState } from "../home/guest-class";
+import { guestClassAhead, useGuestClassState } from "../home/guest-class";
 import { guestPassCopy } from "../home/guest-pass-copy";
 import { bookingOpensLine } from "../home/plan-to-start-card";
 import { currentPlan, planRecommendation } from "../plans/plan-catalog";
@@ -80,10 +80,7 @@ export function SubscriptionScreen() {
       refetchOnMount: "always",
     },
   });
-  const guestClass =
-    loaded === undefined
-      ? "settled"
-      : guestClassState(loaded, bookings, new Date(), view.dataUpdatedAt);
+  const guestClass = useGuestClassState(loaded, bookings, view.dataUpdatedAt);
   const queryKeys = [getGetCurrentClientSubscriptionQueryKey(), getListUpcomingBookingsQueryKey()];
   useRefetchOnFocus(queryKeys);
   const refreshControl = usePullToRefresh(queryKeys);

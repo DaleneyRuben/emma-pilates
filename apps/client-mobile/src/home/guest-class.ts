@@ -1,4 +1,5 @@
 import type { ClientSubscriptionDto, UpcomingBookingDto } from "@pilates/api-contracts";
+import { useState } from "react";
 
 type BookingsRead = {
   data: { data: readonly UpcomingBookingDto[]; status: number } | undefined;
@@ -34,12 +35,37 @@ export function guestClassState(
   if (bookings.data === undefined) return bookings.isFetched || paused ? "unread" : "loading";
   // A refusal (4xx) arrives as an answer.
   if (bookings.data.status !== 200) return "unread";
-  const startsAt = new Date(view.subscription!.guestPass!.usedClassStartsAt!).getTime();
+  const pass = view.subscription!;
+  const startsAt = new Date(pass.guestPass!.usedClassStartsAt!).getTime();
+  // Just moved, her Pass's booking may already name another hour.
   const listed = bookings.data.data.some(
-    (item) => item.kind === "booking" && new Date(item.startsAt).getTime() === startsAt,
+    (item) =>
+      item.kind === "booking" &&
+      (item.subscriptionId === pass.id || new Date(item.startsAt).getTime() === startsAt),
   );
   if (listed) return "booked";
   if (bookings.isError || paused) return "unread";
   const beingRead = bookings.fetchStatus === "fetching" && bookings.dataUpdatedAt <= viewReadAt;
   return beingRead ? "loading" : "settled";
+}
+
+/**
+ * `guestClassState` on a screen: once it settled a class, reading the bookings
+ * again does not turn the page into its loading shape.
+ */
+export function useGuestClassState(
+  view: Pick<ClientSubscriptionDto, "subscription"> | undefined,
+  bookings: BookingsRead,
+  viewReadAt: number,
+): ReturnType<typeof guestClassState> {
+  const [settledClass, setSettledClass] = useState<string | null>(null);
+  const now = new Date();
+  const state = view === undefined ? "settled" : guestClassState(view, bookings, now, viewReadAt);
+  const named =
+    view !== undefined && guestClassAhead(view, now)
+      ? (view.subscription?.guestPass?.usedClassStartsAt ?? null)
+      : null;
+  const kept = state === "settled" || (named === settledClass && state !== "booked") ? named : null;
+  if (kept !== settledClass) setSettledClass(kept);
+  return state === "loading" && kept !== null ? "settled" : state;
 }
