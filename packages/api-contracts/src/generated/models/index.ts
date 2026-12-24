@@ -554,6 +554,7 @@ export * from "./referralCodeLookupDtoStatus";
 export * from "./referralsDto";
 export * from "./referredClientDto";
 export * from "./referredClientDtoInvitationStatus";
+export * from "./referredClientDtoInviteReward";
 export * from "./referredClientDtoState";
 export * from "./regularizePaymentDto";
 export * from "./rejectDayOffDto";

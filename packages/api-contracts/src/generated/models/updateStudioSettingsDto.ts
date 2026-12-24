@@ -45,7 +45,7 @@ export interface UpdateStudioSettingsDto {
    */
   bookingWindowDays?: number;
   /**
-   * How many friends a Client may invite to a free class in a calendar month (La Paz). A change counts from the moment it is saved: it takes back no class already given and gives none to a friend who registered before it; left out, the value in force stays
+   * How many free classes a Client may give her friends in a calendar month (La Paz); she may invite as many as she wants. A change counts from the moment it is saved: it takes back no class already given and gives none to a friend who registered before it; left out, the value in force stays
    * @minimum 1
    * @maximum 10
    */

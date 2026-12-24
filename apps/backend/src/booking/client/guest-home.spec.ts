@@ -52,6 +52,7 @@ describe('the guest home', () => {
     const inviteWithoutClass = {
       hostFirstName: 'Lucía',
       reason: 'monthly_limit' as const,
+      registeredOn: '2026-12-24',
     };
 
     const view = await loadClientSubscription({

@@ -57,6 +57,8 @@ const atOnceMilliseconds = 60_000;
 export type InviteWithoutClass = {
   hostFirstName: string;
   reason: 'monthly_limit';
+  /** The civil day in La Paz, whose month had no free class left. */
+  registeredOn: string;
 };
 
 /**
@@ -100,5 +102,9 @@ export const readInviteWithoutClass = async (
   });
   return left > 0
     ? null
-    : { hostFirstName: firstName(host.name), reason: 'monthly_limit' };
+    : {
+        hostFirstName: firstName(host.name),
+        reason: 'monthly_limit',
+        registeredOn: boliviaDate(registeredAt).toISOString().slice(0, 10),
+      };
 };

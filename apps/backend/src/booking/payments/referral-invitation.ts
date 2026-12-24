@@ -6,30 +6,40 @@ type ReceivedGuestPass = {
   rewardOwed: boolean;
 };
 
+/** The class the host wins: on her Plan, owed to her next one, or not won. */
+export type InviteReward = 'none' | 'owed' | 'granted';
+
 /**
  * BKM-014: a friend's invitation as «Tus invitadas» shows it, read from the
- * Guest Pass she received. With none, the host's code was not active when
- * she registered (walkthrough n.º 22), so she has no free class to book;
- * unless it `counts` and waits for the first day of the host's Plan, or she
- * bought before it (booking ADR-0021).
+ * Guest Pass she received. With none, she has no free class to book, unless
+ * it `waits` for the first day of the host's Plan. When she buys, the host
+ * wins a class either way (booking ADR-0021); `freeClass` stays true then, so
+ * the apps before 1.7.0 say what the host won.
  */
 export const invitationOf = (
   pass: ReceivedGuestPass | null,
-  withoutPass: { counts: boolean; rewarded: boolean } = {
-    counts: false,
-    rewarded: false,
+  withoutPass: { waits: boolean; inviteReward: InviteReward } = {
+    waits: false,
+    inviteReward: 'none',
   },
-): { invitationStatus: InvitationStatus; freeClass: boolean } => {
+): {
+  invitationStatus: InvitationStatus;
+  freeClass: boolean;
+  inviteReward: InviteReward;
+} => {
   if (pass === null) {
-    return withoutPass.rewarded
-      ? { invitationStatus: 'bought', freeClass: true }
-      : { invitationStatus: 'registered', freeClass: withoutPass.counts };
+    const { waits, inviteReward } = withoutPass;
+    return inviteReward === 'none'
+      ? { invitationStatus: 'registered', freeClass: waits, inviteReward }
+      : { invitationStatus: 'bought', freeClass: true, inviteReward };
   }
+  const inviteReward =
+    pass.rewardedAt !== null ? 'granted' : pass.rewardOwed ? 'owed' : 'none';
   const invitationStatus: InvitationStatus =
-    pass.rewardedAt !== null || pass.rewardOwed
+    inviteReward !== 'none'
       ? 'bought'
       : pass.bookingId !== null
         ? 'class_booked'
         : 'registered';
-  return { invitationStatus, freeClass: true };
+  return { invitationStatus, freeClass: true, inviteReward };
 };

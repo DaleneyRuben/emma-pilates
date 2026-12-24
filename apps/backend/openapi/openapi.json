@@ -15635,12 +15635,18 @@
             "enum": [
               "monthly_limit"
             ],
-            "description": "monthly_limit: other friends already held every invitation the host had that month"
+            "description": "monthly_limit: other friends already had every free class of the host that month"
+          },
+          "registeredOn": {
+            "type": "string",
+            "format": "date",
+            "description": "The day she registered (verified her email), in La Paz: its month is the one with no free class left"
           }
         },
         "required": [
           "hostFirstName",
-          "reason"
+          "reason",
+          "registeredOn"
         ]
       },
       "ClientPauseDto": {
@@ -18297,7 +18303,16 @@
           },
           "freeClass": {
             "type": "boolean",
-            "description": "Walkthrough n.º 22: a Guest Pass was opened for her, or it waits for the first day of the host's Plan, or she bought before that day; false when the invitation gives none."
+            "description": "Walkthrough n.º 22: a Guest Pass was opened for her, or it waits for the first day of the host's Plan, or she bought her first Plan, with a free class or without; false when the invitation gives none."
+          },
+          "inviteReward": {
+            "type": "string",
+            "enum": [
+              "none",
+              "owed",
+              "granted"
+            ],
+            "description": "The class the host wins with the first Plan of this friend: granted is on her Plan, owed waits for her next one (or up to an hour), none is not won yet (1.7.0)."
           },
           "createdAt": {
             "format": "date-time",
@@ -21191,7 +21206,7 @@
             "type": "number",
             "minimum": 1,
             "maximum": 10,
-            "description": "How many friends a Client may invite to a free class in a calendar month (La Paz). A change counts from the moment it is saved: it takes back no class already given and gives none to a friend who registered before it"
+            "description": "How many free classes a Client may give her friends in a calendar month (La Paz); she may invite as many as she wants. A change counts from the moment it is saved: it takes back no class already given and gives none to a friend who registered before it"
           },
           "inviteRewardClasses": {
             "type": "number"
@@ -21300,7 +21315,7 @@
             "type": "number",
             "minimum": 1,
             "maximum": 10,
-            "description": "How many friends a Client may invite to a free class in a calendar month (La Paz). A change counts from the moment it is saved: it takes back no class already given and gives none to a friend who registered before it; left out, the value in force stays"
+            "description": "How many free classes a Client may give her friends in a calendar month (La Paz); she may invite as many as she wants. A change counts from the moment it is saved: it takes back no class already given and gives none to a friend who registered before it; left out, the value in force stays"
           }
         },
         "required": [
@@ -21338,6 +21353,12 @@
             "minimum": 1,
             "maximum": 30,
             "description": "Días para reservar por adelantado: a Session is bookable from today through this many La Paz days, counting today (FIX-026)"
+          },
+          "invitesPerHostPerMonth": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 10,
+            "description": "How many free classes a Client may give her friends in a calendar month (La Paz); she may invite as many as she wants. A change counts from the moment it is saved: it takes back no class already given and gives none to a friend who registered before it"
           },
           "openingDate": {
             "type": "string",

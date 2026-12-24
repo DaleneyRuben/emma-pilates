@@ -6,7 +6,7 @@
  */
 
 /**
- * monthly_limit: other friends already held every invitation the host had that month
+ * monthly_limit: other friends already had every free class of the host that month
  */
 export type ClientInviteWithoutClassDtoReason =
   (typeof ClientInviteWithoutClassDtoReason)[keyof typeof ClientInviteWithoutClassDtoReason];

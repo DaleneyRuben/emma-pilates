@@ -16106,8 +16106,8 @@ The server's part ([booking ADR-0025](../booking/docs/adr/0025-an-invitation-kee
 
 A. **The number.** As the Administrator, `PUT /api/v1/administrator/studio-settings` takes `invitesPerHostPerMonth`, a whole number from 1 to 10; 0, 11 and 1.5 are refused. Left out, the value stays. It saves a new version and the audit record says the number before and after. The Assistant cannot save it.
 B. **The host.** `GET /api/v1/clients/current/referrals` says `monthlyInviteLimit`, `monthlyFreeClassesGiven`, `monthlyInvitesLeft` and, only with none left, `nextInviteOn`, the first day of the next month in Bolivia. A friend whose class still waits for the host's Plan holds one; a friend who bought before getting hers holds none.
-C. **The link.** With none left, `/client/invite/CODE` reads «… te invita a Emma Pilates Studio», with no free class. On the first day of the next month it offers it again. The preview in a chat is the same in both cases, «… te invita a Emma Pilates Studio» and «Usa su código CODE al crear tu cuenta.». The public code lookup says nothing of this.
-D. **The second friend.** With the number at 1, two friends verify with the same code. The first has her class. The second, on `GET /api/v1/clients/current/subscription`, reads `inviteWithoutClass` with the host's first name and `monthly_limit`, and no `inactiveInvite`. With a host who has no Plan it is the other way round.
+C. **The link.** With none left, `/client/invite/CODE` reads «… te invita a Emma Pilates Studio», with no free class. On the first day of the next month it offers it again. The preview in a chat is the same in both cases, «… te invita a Emma Pilates Studio» and «Usa su código CODE al crear tu cuenta.». The public code lookup says nothing of this. `GET /api/v1/studio-rules` says the number in `invitesPerHostPerMonth`, up to a minute after it is saved.
+D. **The second friend.** With the number at 1, two friends verify with the same code. The first has her class. The second, on `GET /api/v1/clients/current/subscription`, reads `inviteWithoutClass` with the host's first name, `monthly_limit` and `registeredOn`, the day she verified, and no `inactiveInvite`. With a host who has no Plan it is the other way round.
 E. **A lower number in the middle of the month.** With 2, two friends verify; then save 1. Both keep their class, also when it waits for the host's first day. A third gets none.
 F. **A higher one.** With 1, two friends verify; then save 2. The second still has no class. A third, registered after, has hers.
 G. **At once.** With 2, three friends verify together: two classes, and one reason.
@@ -16129,7 +16129,7 @@ Specs: `founder-single-class.integration-spec.ts`.
 
 The server's part ([booking ADR-0021](../booking/docs/adr/0021-an-invitation-waits-for-the-hosts-plan.md)). No migration. The classes show in the host's Plan as «Invitación». What the sale cannot give comes from the hourly work of the worker.
 
-A. **Three friends in one month.** With the number at 1, three friends verify with the host's code: only the first has a free class. All three buy a Plan of 4 classes or more: the host has three more classes and three notices, «¡Ganaste una clase!».
+A. **Three friends in one month.** With the number at 1, three friends verify with the host's code: only the first has a free class. All three buy a Plan of 4 classes or more: the host has three more classes and three notices, «¡Ganaste una clase!». In her referrals each one reads `bought` and `inviteReward: granted`.
 B. **A single class.** A friend buys one: nothing for the host. Then she buys her first Plan: one class.
 C. **A host with no Plan.** Two friends buy: she reads «La sumaremos a tu próximo plan, por invitar a una amiga.» twice. She buys a Plan: both classes are there within the hour.
 D. **The desk adds the code after the sale.** The host has her class within the hour. Moving the code to another host gives no second one.

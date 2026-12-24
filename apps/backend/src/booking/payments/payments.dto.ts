@@ -292,9 +292,16 @@ export class ReferredClientDto {
 
   @ApiProperty({
     description:
-      "Walkthrough n.º 22: a Guest Pass was opened for her, or it waits for the first day of the host's Plan, or she bought before that day; false when the invitation gives none.",
+      "Walkthrough n.º 22: a Guest Pass was opened for her, or it waits for the first day of the host's Plan, or she bought her first Plan, with a free class or without; false when the invitation gives none.",
   })
   freeClass!: boolean;
+
+  @ApiPropertyOptional({
+    enum: ['none', 'owed', 'granted'],
+    description:
+      'The class the host wins with the first Plan of this friend: granted is on her Plan, owed waits for her next one (or up to an hour), none is not won yet (1.7.0).',
+  })
+  inviteReward?: 'none' | 'owed' | 'granted';
 
   @ApiProperty({ format: 'date-time' })
   createdAt!: Date;

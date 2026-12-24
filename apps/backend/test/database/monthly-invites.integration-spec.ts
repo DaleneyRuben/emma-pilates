@@ -138,6 +138,7 @@ describe('the friends a host may invite in a month', () => {
     await expect(told(renata, at('2026-09-24'))).resolves.toMatchObject({
       codeActive: true,
       monthlyInviteLimit: 1,
+      monthlyFreeClassesGiven: 1,
       monthlyInvitesLeft: 0,
       nextInviteOn: '2026-10-01',
     });
@@ -147,6 +148,7 @@ describe('the friends a host may invite in a month', () => {
     await expect(reasonOf(sofia.clientId)).resolves.toEqual({
       hostFirstName: 'Renata',
       reason: 'monthly_limit',
+      registeredOn: '2026-09-23',
     });
     // What the apps on 1.6.0 read keeps its meaning: the host has a Plan.
     await expect(
@@ -170,6 +172,7 @@ describe('the friends a host may invite in a month', () => {
     const sofia = await friend(renata.clientId, at('2026-09-23'));
 
     await expect(told(renata, at('2026-09-24'))).resolves.toMatchObject({
+      monthlyFreeClassesGiven: 1,
       monthlyInvitesLeft: 0,
       nextInviteOn: '2026-10-01',
     });
@@ -246,6 +249,7 @@ describe('the friends a host may invite in a month', () => {
     await expect(passes(running.clientId)).resolves.toBe(2);
     await expect(told(running, at('2026-09-25'))).resolves.toMatchObject({
       monthlyInviteLimit: 1,
+      monthlyFreeClassesGiven: 2,
       monthlyInvitesLeft: 0,
     });
     const late = await friend(running.clientId, at('2026-09-25'));

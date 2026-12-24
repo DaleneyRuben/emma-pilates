@@ -176,9 +176,9 @@ describe('the class a host wins for every friend who buys', () => {
       monthlyFreeClassesGiven: 1,
       monthlyInvitesLeft: 0,
       referrals: [
-        { invitationStatus: 'bought' },
-        { invitationStatus: 'bought' },
-        { invitationStatus: 'bought' },
+        { invitationStatus: 'bought', inviteReward: 'granted' },
+        { invitationStatus: 'bought', inviteReward: 'granted' },
+        { invitationStatus: 'bought', inviteReward: 'granted' },
       ],
     });
   });
@@ -242,6 +242,15 @@ describe('the class a host wins for every friend who buys', () => {
       'La sumaremos a tu próximo plan, por invitar a una amiga.',
       'La sumaremos a tu próximo plan, por invitar a una amiga.',
     ]);
+
+    await expect(
+      world.commands(at('2026-09-23')).readReferrals(host),
+    ).resolves.toMatchObject({
+      referrals: [
+        { invitationStatus: 'bought', inviteReward: 'owed' },
+        { invitationStatus: 'bought', inviteReward: 'owed' },
+      ],
+    });
 
     const sale = await buys(host, '2026-09-24');
     await work('2026-09-24');

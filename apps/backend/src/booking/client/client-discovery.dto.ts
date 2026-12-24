@@ -111,9 +111,16 @@ export class ClientInviteWithoutClassDto {
   @ApiProperty({
     enum: ['monthly_limit'],
     description:
-      'monthly_limit: other friends already held every invitation the host had that month',
+      'monthly_limit: other friends already had every free class of the host that month',
   })
   reason!: 'monthly_limit';
+
+  @ApiProperty({
+    format: 'date',
+    description:
+      'The day she registered (verified her email), in La Paz: its month is the one with no free class left',
+  })
+  registeredOn!: string;
 }
 
 export class ClientSubscriptionSummaryDto {

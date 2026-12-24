@@ -120,6 +120,7 @@ describe('Studio Settings on PostgreSQL', () => {
     });
 
     await expect(settings().rules()).resolves.toEqual({
+      invitesPerHostPerMonth: 1,
       cancellationWindowMinutes: 150,
       evaluationPriceCentavos: 7_000,
       plansFromPriceCentavos: 8_000,

@@ -20,7 +20,7 @@ const invitesPerMonth = {
   minimum: 1,
   maximum: 10,
   description:
-    'How many friends a Client may invite to a free class in a calendar month (La Paz). A change counts from the moment it is saved: it takes back no class already given and gives none to a friend who registered before it',
+    'How many free classes a Client may give her friends in a calendar month (La Paz); she may invite as many as she wants. A change counts from the moment it is saved: it takes back no class already given and gives none to a friend who registered before it',
 } as const;
 
 // GET /studio-rules: what the apps show Clients, read instead of hard-coded
@@ -49,6 +49,9 @@ export class StudioRulesDto {
 
   @ApiProperty(bookingWindow)
   bookingWindowDays!: number;
+
+  @ApiProperty({ ...invitesPerMonth, required: false })
+  invitesPerHostPerMonth?: number;
 
   @ApiProperty(civilDate)
   openingDate!: string | null;

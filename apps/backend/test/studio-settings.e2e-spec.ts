@@ -89,6 +89,7 @@ describe('studio settings (e2e)', () => {
       plansFromPriceCentavos: 8_000,
       startDateLimitDays: 14,
       bookingWindowDays: 7,
+      invitesPerHostPerMonth: 2,
       openingDate: null,
       bookingOpen: true,
     });
@@ -122,6 +123,7 @@ describe('studio settings (e2e)', () => {
         plansFromPriceCentavos: 8000,
         startDateLimitDays: 14,
         bookingWindowDays: 7,
+        invitesPerHostPerMonth: 2,
         openingDate: null,
         bookingOpen: true,
       });
@@ -135,6 +137,7 @@ describe('studio settings (e2e)', () => {
       plansFromPriceCentavos: 8_000,
       startDateLimitDays: 14,
       bookingWindowDays: 7,
+      invitesPerHostPerMonth: 2,
       openingDate: '2027-01-18',
       bookingOpen: false,
     });
