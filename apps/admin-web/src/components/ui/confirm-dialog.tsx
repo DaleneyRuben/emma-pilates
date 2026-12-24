@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { BodyScrollLock } from "./body-scroll-lock";
 import { cn } from "../../lib/cn";
 import { Button } from "./button";
+import { useFocusReturn } from "./use-focus-return";
 import { closeButtonClass, SheetHandle } from "./sheet";
 
 /**
@@ -50,11 +51,13 @@ export function ConfirmDialog({
   blockedAction?: ReactNode;
   onConfirm: () => void;
 }) {
+  const focus = useFocusReturn({});
   return (
     <AlertDialog.Root open={open} onOpenChange={onOpenChange}>
       <AlertDialog.Portal>
         <AlertDialog.Overlay className="fixed inset-0 z-50 bg-scrim" />
         <AlertDialog.Content
+          {...focus}
           className={cn(
             "fixed z-50 flex flex-col gap-3 bg-superficie text-texto",
             "max-md:inset-x-0 max-md:bottom-0 max-md:max-h-[90svh] max-md:overflow-y-auto max-md:rounded-t-[28px] max-md:px-5 max-md:pt-2.5 max-md:pb-[34px]",
