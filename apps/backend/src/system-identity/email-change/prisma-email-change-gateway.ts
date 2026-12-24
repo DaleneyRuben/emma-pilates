@@ -214,9 +214,11 @@ export const createPrismaEmailChangeGateway = (
           return 'invalid';
         }
         // This link already made the change and the answer was lost: the
-        // address is still the one it set, so there is nothing to write.
+        // address is still the one it set, so there is nothing to write. Past
+        // its lifetime it says nothing about the Account to whoever holds it.
         if (
           token.usedAt !== null &&
+          token.expiresAt > input.now &&
           token.invalidatedAt === null &&
           token.emailChange?.newEmail === token.account.email &&
           token.account.disabledAt === null &&
