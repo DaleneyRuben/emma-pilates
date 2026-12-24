@@ -81,7 +81,9 @@ export function SubscriptionScreen() {
     },
   });
   const guestClass =
-    loaded === undefined ? "settled" : guestClassState(loaded, bookings, new Date());
+    loaded === undefined
+      ? "settled"
+      : guestClassState(loaded, bookings, new Date(), view.dataUpdatedAt);
   const queryKeys = [getGetCurrentClientSubscriptionQueryKey(), getListUpcomingBookingsQueryKey()];
   useRefetchOnFocus(queryKeys);
   const refreshControl = usePullToRefresh(queryKeys);

@@ -106,6 +106,8 @@ export function useSessionActions(
         // so the class detail never offers it a second time.
         void queryClient.invalidateQueries({ queryKey: getGetSessionQueryKey(detail.id) });
         void queryClient.invalidateQueries({ queryKey: getListSessionAvailabilityQueryKey() });
+        // Before her Plan: a Guest Pass names the class her bookings must list.
+        void refreshUpcoming();
         await queryClient.invalidateQueries({
           queryKey: getGetCurrentClientSubscriptionQueryKey(),
         });

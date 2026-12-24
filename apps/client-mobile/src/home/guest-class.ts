@@ -2,8 +2,10 @@ import type { ClientSubscriptionDto, UpcomingBookingDto } from "@pilates/api-con
 
 type BookingsRead = {
   data: { data: readonly UpcomingBookingDto[]; status: number } | undefined;
+  dataUpdatedAt: number;
   fetchStatus: string;
   isError: boolean;
+  isFetched: boolean;
 };
 
 /** Her pass names a class that has not started, booked or cancelled too late: only her bookings say which. */
@@ -16,22 +18,28 @@ export function guestClassAhead(view: Pick<ClientSubscriptionDto, "subscription"
  * What Inicio and Mi plan know of a guest's free class. «booked» is never said
  * as used (2026-12-24). A class cancelled too late keeps its time in the pass
  * until then, so the bookings decide: without them it is «loading», or
- * «unread» when they failed or, with no connection, were never saved.
+ * «unread» when they failed or, with no connection, were never saved. A list
+ * without the class may be older than its booking, so it says «settled» only
+ * when it could be read since her Plan was (`viewReadAt`).
  */
 export function guestClassState(
   view: Pick<ClientSubscriptionDto, "subscription">,
   bookings: BookingsRead,
   now: Date,
+  viewReadAt: number,
 ): "booked" | "loading" | "settled" | "unread" {
   if (!guestClassAhead(view, now)) return "settled";
-  if (bookings.data === undefined)
-    return bookings.isError || bookings.fetchStatus === "paused" ? "unread" : "loading";
+  const paused = bookings.fetchStatus === "paused";
+  // Asking again clears the error, not that it failed before.
+  if (bookings.data === undefined) return bookings.isFetched || paused ? "unread" : "loading";
   // A refusal (4xx) arrives as an answer.
   if (bookings.data.status !== 200) return "unread";
   const startsAt = new Date(view.subscription!.guestPass!.usedClassStartsAt!).getTime();
-  return bookings.data.data.some(
+  const listed = bookings.data.data.some(
     (item) => item.kind === "booking" && new Date(item.startsAt).getTime() === startsAt,
-  )
-    ? "booked"
-    : "settled";
+  );
+  if (listed) return "booked";
+  if (bookings.isError || paused) return "unread";
+  const beingRead = bookings.fetchStatus === "fetching" && bookings.dataUpdatedAt <= viewReadAt;
+  return beingRead ? "loading" : "settled";
 }
