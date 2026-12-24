@@ -22538,6 +22538,10 @@
             "format": "date",
             "description": "Start Date of the first real Plan, Bolivia civil date"
           },
+          "isNew": {
+            "type": "boolean",
+            "description": "Still in her first 90 days: her reason goes after «Nueva». Older builds ignore it (1.7.0)"
+          },
           "planEndsOn": {
             "type": "string",
             "format": "date",
