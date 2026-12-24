@@ -4,6 +4,7 @@ import type { NotificationRecorder } from '../../notifications/prisma-notificati
 import type { AuditActor } from '../../system-identity/authentication/audit-actor';
 import { promoteWaitlistInTransaction } from '../commands/waitlist-promotion';
 import { closeWaitlistInsideFreeze } from '../payments/freeze-approval';
+import { carryPausesAhead } from '../payments/carry-pauses-ahead';
 import { planDatesAfter } from './decide-health-pause';
 import { countClassesAgain, returnClasses } from './apply-health-pause-classes';
 import { applyFreezeEffects } from './apply-health-pause-freezes';
@@ -176,6 +177,12 @@ export const applyHealthPause = async (
     accountId: actor.accountId,
     audit: actor.audit,
     now,
+  });
+  await carryPausesAhead(transaction, {
+    clientId: pause.clientId,
+    actor: actor.audit,
+    now,
+    counted: true,
   });
   await settleHealthPause(transaction, recordNotification, {
     ...input,

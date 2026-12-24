@@ -15,6 +15,7 @@ import {
 } from '../health-pause/load-unconfirmed-sales';
 import type { HealthPauseSale } from '../health-pause/plan-health-pause';
 import type { AuditActor } from '../../system-identity/authentication/audit-actor';
+import { carryPausesAhead } from '../payments/carry-pauses-ahead';
 import { cutSubscription } from '../payments/prisma-start-date-allocation';
 import type { BranchClosure } from './closure-agenda';
 import { readSpentPlans } from './read-spent-plans';
@@ -194,6 +195,31 @@ export const writeClosureOfPlans = async (
   for (const cut of clients.flatMap((client) => client.cuts)) {
     await cutSpentPlan(transaction, studioClosureId, cut, actor, now);
   }
+  for (const clientId of await clientsPausedAhead(transaction, clients, now)) {
+    await carryPausesAhead(transaction, { clientId, actor, now });
+  }
+};
+
+// Few have a pause still to start, so the rest are not asked one by one.
+const clientsPausedAhead = async (
+  transaction: Transaction,
+  clients: readonly ClosureOfClient[],
+  now: Date,
+): Promise<ReadonlySet<string>> => {
+  const where = {
+    clientId: { in: clients.map(({ clientId }) => clientId) },
+    deletedAt: null,
+    startsOn: { gt: now },
+  };
+  const select = { clientId: true } as const;
+  const [pauses, freezes] = await Promise.all([
+    transaction.healthPause.findMany({ where, select }),
+    transaction.freeze.findMany({
+      where: { ...where, state: FreezeState.APPROVED },
+      select,
+    }),
+  ]);
+  return new Set([...pauses, ...freezes].map(({ clientId }) => clientId));
 };
 
 // Written as the next sale's own cut: voiding it gives these days back, and a

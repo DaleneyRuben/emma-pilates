@@ -13,6 +13,7 @@ import {
   addOpenDays,
   openDaysIn,
   type CivilRange,
+  type ClosedDays,
 } from '../studio-closures/closed-days';
 import { readClosedDays } from '../studio-closures/read-closed-days';
 
@@ -27,7 +28,7 @@ export type CarriedPause = {
   days: number;
 };
 
-type LivePause = CivilRange & {
+export type LivePause = CivilRange & {
   id: string;
   kind: CarriedPause['kind'];
   subscriptionId: string;
@@ -41,7 +42,7 @@ type NewPlan = {
   now: Date;
 };
 
-const loadLivePauses = async (
+export const loadLivePauses = async (
   transaction: Transaction,
   input: { clientId: string; since: Date; except: string },
 ): Promise<LivePause[]> => {
@@ -208,6 +209,67 @@ const carryFreeze = async (
   return rest.id;
 };
 
+/** The pauses a plan reaches, one after another, as each lengthens it. */
+export const pausesReached = <Pause extends CivilRange>(
+  plan: CivilRange,
+  pauses: readonly Pause[],
+  closed: ClosedDays,
+): (Move & { pause: Pause; days: number })[] => {
+  const reached: (Move & { pause: Pause; days: number })[] = [];
+  let planEndsOn = plan.endsOn;
+  for (const pause of pauses) {
+    const from =
+      pause.startsOn > plan.startsOn ? pause.startsOn : plan.startsOn;
+    if (from > planEndsOn) continue;
+    const days = openDaysIn({ startsOn: from, endsOn: pause.endsOn }, closed);
+    const planEndsOnBefore = planEndsOn;
+    planEndsOn = addOpenDays(planEndsOn, days, closed);
+    reached.push({ pause, from, days, planEndsOnBefore, planEndsOn });
+  }
+  return reached;
+};
+
+// A plan holds one Freeze. The days of another count all the same, and it
+// stays where it was.
+const holdsFreeze = async (
+  transaction: Transaction,
+  subscriptionId: string,
+): Promise<boolean> =>
+  (await transaction.freeze.count({
+    where: {
+      subscriptionId,
+      deletedAt: null,
+      state: { in: [FreezeState.REQUESTED, FreezeState.APPROVED] },
+    },
+  })) > 0;
+
+/** Writes each pause on the plan that reached it; its end is not this one's. */
+export const takePauses = async (
+  transaction: Transaction,
+  plan: NewPlan,
+  reached: readonly (Move & { pause: LivePause; days: number })[],
+): Promise<void> => {
+  for (const { pause, days, ...move } of reached) {
+    const stays =
+      pause.kind === 'freeze' &&
+      (await holdsFreeze(transaction, plan.subscriptionId));
+    const carry = pause.kind === 'pause' ? carryHealthPause : carryFreeze;
+    const id = stays ? pause.id : await carry(transaction, plan, pause, move);
+    const metadata: CarriedPause = {
+      kind: pause.kind,
+      from: pause.subscriptionId,
+      splitFrom: id === pause.id ? null : pause.id,
+      days,
+    };
+    await recordAudit(transaction, plan, {
+      actionCode: pauseCarriedAction,
+      targetType: pause.kind === 'pause' ? 'plan_pause' : 'freeze',
+      targetId: id,
+      metadata,
+    });
+  }
+};
+
 /**
  * She is away on the days of a pause whichever plan is running (booking
  * ADR-0010 and ADR-0017), so a paid plan that begins before one of them ends
@@ -228,41 +290,20 @@ export const carryPausesToPlan = async (
       },
     });
   if (payment === null || payment.method === PaymentMethod.COURTESY) return;
-  const closed = await readClosedDays(transaction);
-  const live = await loadLivePauses(transaction, {
-    clientId: plan.clientId,
-    since: startsOn,
-    except: plan.subscriptionId,
-  });
-  let planEndsOn = endsOn;
-  for (const pause of live) {
-    const from = pause.startsOn > startsOn ? pause.startsOn : startsOn;
-    if (from > planEndsOn) continue;
-    const days = openDaysIn({ startsOn: from, endsOn: pause.endsOn }, closed);
-    const planEndsOnBefore = planEndsOn;
-    planEndsOn = addOpenDays(planEndsOn, days, closed);
-    const carry = pause.kind === 'pause' ? carryHealthPause : carryFreeze;
-    const id = await carry(transaction, plan, pause, {
-      from,
-      planEndsOnBefore,
-      planEndsOn,
-    });
-    const metadata: CarriedPause = {
-      kind: pause.kind,
-      from: pause.subscriptionId,
-      splitFrom: id === pause.id ? null : pause.id,
-      days,
-    };
-    await recordAudit(transaction, plan, {
-      actionCode: pauseCarriedAction,
-      targetType: pause.kind === 'pause' ? 'plan_pause' : 'freeze',
-      targetId: id,
-      metadata,
-    });
-  }
-  if (planEndsOn <= endsOn) return;
+  const reached = pausesReached(
+    { startsOn, endsOn },
+    await loadLivePauses(transaction, {
+      clientId: plan.clientId,
+      since: startsOn,
+      except: plan.subscriptionId,
+    }),
+    await readClosedDays(transaction),
+  );
+  await takePauses(transaction, plan, reached);
+  const last = reached.at(-1);
+  if (last === undefined || last.planEndsOn <= endsOn) return;
   await transaction.subscription.update({
     where: { id: plan.subscriptionId },
-    data: { endsOn: planEndsOn },
+    data: { endsOn: last.planEndsOn },
   });
 };
