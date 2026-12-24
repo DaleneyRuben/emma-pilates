@@ -19753,6 +19753,15 @@
             "nullable": true,
             "description": "The active Plan’s last day, or the last Plan’s when it expired; null if never"
           },
+          "lastPlanName": {
+            "type": "string",
+            "nullable": true,
+            "description": "When subscriptionStatus is `expired`, the name of the Plan that ended last; null otherwise (1.7.0)"
+          },
+          "hasPaidEvaluation": {
+            "type": "boolean",
+            "description": "She bought an Evaluation: its sale is confirmed and not voided (1.7.0)"
+          },
           "founderNumber": {
             "type": "number",
             "nullable": true,
@@ -27436,6 +27445,10 @@
           },
           "renewalPercent": {
             "type": "number"
+          },
+          "renewalBase": {
+            "type": "number",
+            "description": "How many Plans ended in the month, which renewalPercent divides by; 0 when none did (1.7.0)"
           },
           "minimumCancellations": {
             "type": "number",
