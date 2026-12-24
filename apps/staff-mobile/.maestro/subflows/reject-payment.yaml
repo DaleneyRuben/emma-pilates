@@ -23,6 +23,13 @@ appId: ${APP_ID}
     text: "Hide keyboard"
     optional: true
 - waitForAnimationToEnd
+# A landscape Android tablet leaves less than half the screen to the form.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
+- waitForAnimationToEnd
 # On the phone the form scrolls above the keyboard: swipe inside the visible
 # part until «Confirmar rechazo» rises into view.
 - repeat:
