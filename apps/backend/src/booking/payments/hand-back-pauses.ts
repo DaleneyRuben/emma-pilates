@@ -163,20 +163,21 @@ const readCarried = async (
 
 // The cut days hold her pauses as they were at the cut. One that stayed on
 // the cut plan has given it since whatever it grew; one the sale took has
-// given it nothing.
+// given it nothing. A day of theirs the studio closed since is not theirs any
+// more: the plan gets it back as a closed day.
 const daysChanged = async (
   transaction: Transaction,
   plan: VoidedPlan,
   cut: { planId: string; pausedDays: Readonly<Record<string, number>> },
   carried: readonly Carried[],
-  closedThen: ClosedDays,
+  closed: ClosedDays,
 ): Promise<number> => {
   const daysNow = async (id: string, subscriptionId: string) => {
     const row = await transaction.healthPause.findFirst({
       where: { id, subscriptionId, deletedAt: null },
       select: rowSelect,
     });
-    return row === null ? 0 : openDaysIn(row, closedThen);
+    return row === null ? 0 : openDaysIn(row, closed);
   };
   let changed = 0;
   for (const [id, then] of Object.entries(cut.pausedDays)) {
@@ -202,7 +203,7 @@ const daysChanged = async (
       },
       select: rowSelect,
     });
-    changed += (row === null ? 0 : openDaysIn(row, closedThen)) - pause.days;
+    changed += (row === null ? 0 : openDaysIn(row, closed)) - pause.days;
   }
   return changed;
 };
@@ -224,10 +225,11 @@ export const handBackCarriedPauses = async (
       targetType: 'subscription',
       correlationId: plan.paymentId,
     },
-    select: { targetId: true, metadata: true, occurredAt: true },
+    select: { targetId: true, metadata: true },
   });
+  const closed = await readClosedDays(transaction);
   const changed = new Map<string, number>();
-  for (const { targetId, metadata, occurredAt } of cuts) {
+  for (const { targetId, metadata } of cuts) {
     if (targetId === null) continue;
     changed.set(
       targetId,
@@ -236,7 +238,7 @@ export const handBackCarriedPauses = async (
         plan,
         { planId: targetId, pausedDays: pausedDaysIn(metadata) },
         carried,
-        await readClosedDays(transaction, occurredAt),
+        closed,
       ),
     );
   }
