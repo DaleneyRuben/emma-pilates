@@ -1,16 +1,16 @@
-# Follow-up 352: web boards that had fallen behind, listed after the 1.7.0 audit
+# Follow-up 352: web boards that had fallen behind, corrected after the 1.7.0 audit
 
 Targets: boards in `design/web/`, each with its phone board (`-cel`). No client or staff board changes. A tablet held upright uses the phone's design, also at 1024 and 1032 px, and a tablet held sideways the computer's, so neither has boards of its own.
 
-Written 2026-12-24. The web is already built this way (Test 281); **these boards are not corrected yet**. The texts and details of parts 1 and 2 were approved on 2026-12-23 and 2026-12-24. Part 3 copies what the web already does. What this list does not name stays as it is.
+Written 2026-12-24. The web is already built this way (Test 281), and the boards are corrected: `docs/design/redesign/kit/correcciones-web.cjs`, 527 boards changed and two retired; no canvas. The texts and details of parts 1 and 2 were approved on 2026-12-23 and 2026-12-24. Part 3 copies what the web already does. What this list does not name stays as it is.
 
 ## 1. In every board that shows it
 
-- **«Faltan N datos para guardar»** (40 boards): the number only, without the names of the fields. It counts empty fields; a value that is wrong is marked in its field and is not counted, so `RW-ajustes-plan-editar-error` loses the box.
+- **«Faltan N datos para guardar»** (40 boards): the number only, without the names of the fields. It counts empty fields; a value that is wrong is marked in its field and is not counted, so `RW-ajustes-plan-editar-error`, `RW-ajustes-sucursal-contacto-errores`, `RW-campana-clases-fuera` and `RW-equipos-cantidad-errores` lose the box, and `RW-ajustes-plan-errores` says 3.
 - **«página 1 de 1»** (158 boards): gone. The page is named only when there is more than one.
-- **An empty list's title**: 24. **The name in each row of a table**: 14.
+- **An empty list's title**: 24. **The name in each row** of Planes, Tipos de clase and Sucursales: 14, as in Clientas.
 - **«Clientas para contactar» on Inicio** (`RW-inicio*`, `RW-marco-*`): without «Primeros 90 días sin reservar».
-- **WhatsApp of a purchase whose receipt is missing**: «Hola, {nombre}. Falta enviar tu comprobante. Abre tu compra y toca “Enviar comprobante”. ¿Te ayudo?»
+- **WhatsApp of a purchase whose receipt is missing** (no board draws it): «Hola, {nombre}. Falta enviar tu comprobante. Abre tu compra y toca “Enviar comprobante”. ¿Te ayudo?»
 - **One word for each thing**:
 
 | Before | Now |
@@ -38,18 +38,18 @@ Written 2026-12-24. The web is already built this way (Test 281); **these boards
 
 - `RW-sueldos-personal`, `-personal-pagado`, `-personal-nutricionista`, `-personal-sin-comprobante`, `-por-periodo`, `-comprobante`, `-asistencia-en-revision` and the `RW-sueldos-pagar-*` with the cards: «Ya pagado» says only «1 persona».
 - `RW-sueldos-comprobante`: the enlarged receipt is titled «Comprobante de Lorena Choque».
-- `RW-personal-sueldo`, `-error`, `-nutricionista`: with another amount before, «Noviembre: Bs 2.800.» or «Noviembre: Bs 50 por evaluación.»
-- `RW-personal-nuevo-rechazo`, `RW-personal-codigo-error`, `RW-ajustes-tipo-rechazo`, `RW-equipos-agregar-rechazo`: a refusal about one field goes under that field.
+- `RW-personal-sueldo`, `-error`: with another amount before, «Noviembre: Bs 2.800.» `-nutricionista` has only ever had one amount, so its sentence stays; with another before it would say «Noviembre: Bs 50 por evaluación.»
+- `RW-personal-nuevo-rechazo`, `RW-equipos-agregar-rechazo`: a refusal about one field goes under that field, as `RW-personal-codigo-error` and `RW-ajustes-tipo-rechazo` already drew it.
 - `RW-personal-foto-error`: add **Cambiar foto**.
 - `RW-ajustes-plan-oculto`: no buttons, fields that are only read, «Este plan no se edita.»
-- `RW-ajustes-plan-rechazo`, `RW-ajustes-sucursal-rechazo`: add «Ese nombre ya existe.» under «Nombre».
+- `RW-ajustes-plan-rechazo`, `RW-ajustes-sucursal-rechazo`: «Ese nombre ya existe.» under «Nombre», instead of the general box.
 - `RW-ajustes-reglas-guardado`, `RW-ajustes-qr-subido`: the confirmation floats at the foot.
 - `RW-promos-imagen-quitada`: **Guardar borrador** and **Publicar**.
-- `RW-pagos-todos`: no «⋯» on a rejected payment.
+- `RW-pagos-todos` and the five that show it behind a menu or a question: no «⋯» on a rejected payment.
 - `RW-informes-vacio`: Renovación shows «—» and «Ningún plan terminó».
 - `RW-informes-simulador`: Bajo and Alto with the exact 80 % and 120 %.
 - `RW-clientas-congelamientos-pendiente`: the plan on its own line, under the name.
-- `RW-clientas-cerrar-cuenta`: «pierde las 6 clases que le quedan».
+- `RW-clientas-cerrar-cuenta*`: «pierde las 6 clases que le quedan».
 - `RW-clientas-contactar-vacio`: only «Nadie para contactar por ahora.»
 - `RW-equipos-baja-dano`: «Sale del total de Balones…».
 
@@ -62,9 +62,9 @@ Written 2026-12-24. The web is already built this way (Test 281); **these boards
 - `RW-pagos-factura-sin-archivo`: add the area to upload the file.
 - `RW-gastos-eliminar`: «Sale de la lista y queda en «Ver gastos eliminados» del mes, con quién y cuándo…»
 - `RW-personal-invitacion-rechazo`, `RW-personal-correo-rechazo`: the box goes in «Datos», beside the button that was tapped.
-- `RW-insumos-cel`: **Retiro** and **Reposición** on each Supply.
+- `RW-insumos-cel`, `-aviso`, `-coordinadora`, `-stock-bajo`: **Retiro** and **Reposición** on each Supply.
 - `RW-equipos-agregar-rechazo`: «Ya hay un Reformer 9 en esta sucursal.»
-- `RW-informes-dinero`: «Quedó» without the «+».
+- `RW-informes-dinero*`, `RW-informes-finanzas*`: no «+» before a gain; only a loss has a sign.
 
 ## Not changed
 
