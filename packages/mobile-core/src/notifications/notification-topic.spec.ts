@@ -16,7 +16,12 @@ const drawnByCategory = [
   "day_off_rejected",
   "day_off_requested",
   "equipment_issue_reported",
+  // C19j, C19k: the bill, as every notice of a payment.
+  "payment_observed",
+  "payment_regularization_rejected",
+  "payment_regularized",
   "presale_started",
+  "purchase_voided",
   "salaries_due",
   "salary_attendance_missing",
   "salary_held",
