@@ -114,6 +114,27 @@ describe('month kpis', () => {
     },
   );
 
+  // 1.7.0, review of 9F: «todos los lugares» and «ningún lugar» are said of
+  // 100 and 0, so rounding never reaches them alone.
+  it.each([
+    [200, 200, 100],
+    [199, 200, 99],
+    [299, 300, 99],
+    [1, 300, 1],
+    [0, 300, 0],
+  ])(
+    'says all or none of the places only when it is so (%i of %i)',
+    (bookingsAtWindowClose, capacity, occupancyPercent) => {
+      expect(
+        monthKpis({
+          sessions: [session({ capacity, bookingsAtWindowClose })],
+          clientMonths: [],
+          earlierActiveClientIds: [],
+        }).occupancyPercent,
+      ).toBe(occupancyPercent);
+    },
+  );
+
   // Walkthrough finding 107: classes cancelled for low demand are an
   // indicator of their own; they never enter occupancy or held classes.
   it('counts the classes cancelled for the minimum apart from the held ones', () => {
