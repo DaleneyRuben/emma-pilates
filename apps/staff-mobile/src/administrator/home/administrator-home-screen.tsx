@@ -11,7 +11,6 @@ import {
 import {
   BrandToast,
   colors,
-  EmphasisCard,
   ExceptionPill,
   FootScrollView,
   Glyph,
@@ -45,13 +44,14 @@ import { AllClearCard } from "../../ui/all-clear-card";
 import { cashBranchesQueryKeys, useCashBranches } from "../../ui/branch-chips";
 import { HomeFailure } from "../../ui/home-failure";
 import { allClearPill, countFigure, HomeTile, unknownFigure } from "../../ui/home-tile";
-import { totalCard, bodyScroll } from "../../ui/card-pieces";
+import { bodyScroll } from "../../ui/card-pieces";
 import { RootHeader } from "../../ui/root-header";
 import { useIsTablet } from "../../ui/use-is-tablet";
 import type { PaymentsNotice } from "../pending-payments-screen";
 import { staffPayQueryKey, useStaffPay } from "../salaries/use-staff-pay";
 import { cashTile, useCashToday } from "./use-cash-today";
 import { pendingReviewKeys, usePendingReviews } from "./use-pending-reviews";
+import { ToConfirmCard } from "./to-confirm-card";
 
 type HomeNavigation = {
   navigate: {
@@ -190,26 +190,11 @@ export function AdministratorHomeScreen({
         testID="administrator-home-all-clear"
       />
     ) : (
-      <Pressable
-        accessibilityLabel={`Por confirmar · ${payments.length} · ${formatMoney(total)}`}
-        accessibilityRole="button"
+      <ToConfirmCard
+        count={payments.length}
         onPress={() => navigation.navigate("PendingPayments")}
-        style={({ pressed }) => pressed && styles.pressed}
-        testID="administrator-home-to-confirm"
-      >
-        <EmphasisCard eyebrow={`Por confirmar · ${payments.length}`} style={totalCard}>
-          <Text tone="onRose" variant="cifra-grande">
-            {formatMoney(total)}
-          </Text>
-          {/* Redesign round 2 (E-D01): «Confirmar ›» bottom right. */}
-          <View style={styles.review}>
-            <Text tone="onRose" variant="boton-chico">
-              Confirmar
-            </Text>
-            <Chevron size={16} strokeWidth={1.7} tone="onRose" />
-          </View>
-        </EmphasisCard>
-      </Pressable>
+        total={total}
+      />
     );
   const invoices = (
     <WaitingRow
@@ -407,13 +392,6 @@ const styles = StyleSheet.create({
     minHeight: 64,
   },
   rowLabel: { flex: 1 },
-  review: {
-    alignItems: "center",
-    alignSelf: "flex-end",
-    flexDirection: "row",
-    gap: spacing.xxs,
-    minHeight: 44,
-  },
   rowPill: { alignSelf: "center" },
   screen: { paddingHorizontal: spacing.lg },
   tiles: { gap: spacing.smLg },

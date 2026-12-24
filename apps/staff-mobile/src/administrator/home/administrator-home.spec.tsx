@@ -353,6 +353,8 @@ describe("the Administrator's home", () => {
     const lead = within(await screen.findByTestId("administrator-home-lead"));
     expect(lead.getByTestId("administrator-home-to-confirm")).toBeOnTheScreen();
     expect(lead.getByTestId("pending-payments-invoices")).toBeOnTheScreen();
+    // Audit 2-64: the drawing is the tablet's only.
+    expect(lead.getByTestId("to-confirm-figure", hidden)).toBeOnTheScreen();
     const tiles = within(screen.getByTestId("administrator-home-tiles"));
     expect(tiles.getAllByTestId("home-tile-disc", hidden)).toHaveLength(6);
     jest.restoreAllMocks();
