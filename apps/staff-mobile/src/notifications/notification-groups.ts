@@ -48,6 +48,10 @@ const icons: Record<string, GlyphName> = {
   freeze_requested: "circlePause",
   payment_confirmed: "check",
   payment_submitted: "money",
+  salaries_due: "money",
+  // E-F06p, E-F07p.
+  salary_attendance_missing: "calendar",
+  salary_held: "money",
   salary_paid: "money",
   sale_mistake_reported: "money",
   session_assigned: "calendar",

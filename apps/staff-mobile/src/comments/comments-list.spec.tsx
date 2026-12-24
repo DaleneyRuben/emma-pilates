@@ -44,13 +44,13 @@ describe("E-F18 comments list", () => {
     const row = within(screen.getByRole("button", { name: /^Lucía Fernández/ }));
     // Board E-F18 (audit E25): the initials white on a filled rosa 600 disc.
     expect(row.getByText("LF")).toHaveStyle({ color: "#4A4A4A" });
-    // Audit SE-23 (E-F18): a 40 pt disc, the initials still in pastilla.
+    // Audit SE-23 (E-F18): a 40 pt disc, the initials in 14 (audit 2-22).
     let disc: ReturnType<typeof row.getByText> | null = row.getByText("LF");
     while (disc !== null && StyleSheet.flatten(disc.props.style)?.width === undefined) {
       disc = disc.parent;
     }
     expect(disc).toHaveStyle({ height: 40, width: 40 });
-    expect(row.getByText("LF")).toHaveStyle({ fontSize: 12 });
+    expect(row.getByText("LF")).toHaveStyle({ fontSize: 14 });
     expect(row.getByText(/lista de espera/)).toHaveProp("numberOfLines", 2);
     expect(row.getByTestId("chevron", { includeHiddenElements: true })).toBeOnTheScreen();
   });

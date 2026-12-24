@@ -131,12 +131,14 @@ export function NotificationEntries({
             accessibilityState={{ expanded: open }}
             chevron={open ? "up" : "down"}
             // E-F06b: an opened group drops the time; its notices carry theirs.
-            detail={[
-              entry.unreadCount > 0 ? `${entry.unreadCount} sin leer` : null,
-              open || newest === undefined ? null : formatNotificationTime(newest.createdAt, now),
-            ]
-              .filter(Boolean)
-              .join(" · ")}
+            detail={
+              [
+                entry.unreadCount > 0 ? `${entry.unreadCount} sin leer` : null,
+                open || newest === undefined ? null : formatNotificationTime(newest.createdAt, now),
+              ]
+                .filter(Boolean)
+                .join(" · ") || undefined
+            }
             dot={entry.unreadCount > 0}
             icon={notificationIcon(entry.key)}
             key={entry.key}

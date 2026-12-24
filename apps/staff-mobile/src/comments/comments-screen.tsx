@@ -240,6 +240,7 @@ export function CommentsScreen() {
 const styles = StyleSheet.create({
   chip: {
     ...surfaces.soft,
+    backgroundColor: colors.background,
     alignItems: "center",
     alignSelf: "flex-start",
     borderRadius: radii.pill,

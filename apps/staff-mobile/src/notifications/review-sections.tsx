@@ -48,7 +48,7 @@ function PendingRow({
         <Glyph
           color={read ? colors.text : colors.onPrimary}
           name={icon}
-          size={18}
+          size={20}
           strokeWidth={1.7}
         />
       </View>
@@ -58,8 +58,10 @@ function PendingRow({
         <Text variant="secundario">{time}</Text>
       </View>
       {/* The unread dot sits by the chevron (E-F06, E-F07). */}
-      {read ? null : <View style={styles.dot} testID="review-unread-dot" />}
-      <Chevron direction="right" flush size={16} strokeWidth={1.5} tone="quiet" />
+      <View style={styles.end}>
+        {read ? null : <View style={styles.dot} testID="review-unread-dot" />}
+        <Chevron direction="right" flush size={16} strokeWidth={1.5} tone="quiet" />
+      </View>
     </Pressable>
   );
 }
@@ -164,16 +166,18 @@ const styles = StyleSheet.create({
   body: { flex: 1, gap: 2 },
   card: { ...surfaces.card, overflow: "hidden" },
   check: {
-    ...surfaces.soft,
     alignItems: "center",
+    backgroundColor: colors.card,
+    borderColor: colors.borderSoft,
     borderRadius: 14,
+    borderWidth: 1,
     height: 28,
     justifyContent: "center",
+    marginTop: spacing.xxs,
     width: 28,
   },
   disc: {
     alignItems: "center",
-    alignSelf: "flex-start",
     backgroundColor: colors.secondaryTint,
     borderRadius: 20,
     height: 40,
@@ -182,11 +186,13 @@ const styles = StyleSheet.create({
   },
   discUnread: { backgroundColor: colors.primary },
   dot: { backgroundColor: colors.primary, borderRadius: radii.pill, height: 8, width: 8 },
+  // Level with the 40 pt disc, whatever the lines beside it take (E-F07).
+  end: { alignItems: "center", flexDirection: "row", gap: spacing.md, height: 40 },
   hairline: { backgroundColor: colors.hairline, height: 1 },
   heading: { paddingBottom: spacing.xs, paddingTop: 14 },
   pressed: { opacity: 0.7 },
   row: {
-    alignItems: "center",
+    alignItems: "flex-start",
     flexDirection: "row",
     gap: spacing.md,
     paddingVertical: spacing.md,

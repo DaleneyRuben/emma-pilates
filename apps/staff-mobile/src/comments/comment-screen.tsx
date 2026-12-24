@@ -207,7 +207,7 @@ const styles = StyleSheet.create({
   screen: { paddingHorizontal: spacing.lg },
   sender: { alignItems: "center", flexDirection: "row", gap: spacing.md },
   senderText: { flex: 1, gap: 2 },
-  status: { ...surfaces.controls, gap: spacing.smd },
+  status: { ...surfaces.controls, gap: spacing.md },
   type: {
     backgroundColor: colors.primary,
     borderRadius: radii.control,

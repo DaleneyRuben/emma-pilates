@@ -139,6 +139,6 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.md,
   },
   rowBody: { flex: 1, gap: 3, minWidth: 0 },
-  selected: { backgroundColor: colors.primary, paddingHorizontal: spacing.lg },
+  selected: { backgroundColor: colors.primary, paddingHorizontal: spacing.mdLg },
   rowHead: { flexDirection: "row", gap: spacing.sm, justifyContent: "space-between" },
 });

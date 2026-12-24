@@ -193,7 +193,7 @@ describe("Comentarios in the Staff app", () => {
 
     const sender = within(await screen.findByTestId("comment-sender"));
     expect(sender.queryByTestId("avatar-circle")).toBeNull();
-    expect(sender.getByText("AP")).toHaveStyle({ color: "#4A4A4A", fontSize: 12 });
+    expect(sender.getByText("AP")).toHaveStyle({ color: "#4A4A4A", fontSize: 14 });
     expect(sender.getByTestId("comment-type")).toHaveStyle({
       backgroundColor: "#93615D",
       borderRadius: 8,
