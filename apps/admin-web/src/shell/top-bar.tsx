@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query";
 import { useRouterState } from "@tanstack/react-router";
 import { MapPin, Search } from "../components/ui/icons";
 import { useState } from "react";
@@ -11,6 +12,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "../components/ui/sheet";
+import { reportBranchesQueryOptions } from "../report/report-queries";
 import { AccountCell } from "./account/account-cell";
 import { BranchSelector } from "./branch/branch-selector";
 import { roundPillClass } from "./pill";
@@ -41,6 +43,32 @@ function PhoneSearch() {
         <GlobalSearch screen onDone={() => setOpen(false)} />
       </SheetContent>
     </Sheet>
+  );
+}
+
+/**
+ * What a page that is not one Branch's covers: the whole studio, or the
+ * Branch its own filter chose (RW-informes-dinero-sucursal, W11).
+ */
+function Coverage({ ownFilter }: { ownFilter: boolean }) {
+  const chosen = useRouterState({
+    select: ({ location }) => {
+      const { branch, vista } = location.search as Record<string, unknown>;
+      return ownFilter && vista !== "finanzas" && typeof branch === "string"
+        ? branch
+        : "all";
+    },
+  });
+  const branches = useQuery({
+    ...reportBranchesQueryOptions(),
+    enabled: chosen !== "all",
+  });
+  const name = branches.data?.find((branch) => branch.id === chosen)?.name;
+  return (
+    <span className="inline-flex h-11 items-center gap-2 px-3.5 tipo-compacto-500 whitespace-nowrap">
+      <MapPin size={16} aria-hidden="true" />
+      {chosen === "all" ? "Todo el estudio" : name}
+    </span>
   );
 }
 
@@ -82,10 +110,7 @@ export function TopBar() {
     <header className="flex min-h-11 items-center justify-between gap-3">
       <GlobalSearch />
       {wholeStudio ? (
-        <span className="inline-flex h-11 items-center gap-2 px-3.5 tipo-compacto-500 whitespace-nowrap">
-          <MapPin size={16} aria-hidden="true" />
-          Todo el estudio
-        </span>
+        <Coverage ownFilter={item?.ownBranchFilter === true} />
       ) : (
         <BranchSelector />
       )}

@@ -155,7 +155,7 @@ export function ReportPage({
       ) : null}
       {finance || branchId === undefined ? null : (
         <p className="rounded-tarjeta border border-borde bg-superficie px-[18px] py-3 tipo-cuerpo text-texto">
-          La nómina y los ingresos por QR se ven solo en «Todas las sucursales».
+          Sueldos y QR: solo en «Todas las sucursales».
         </p>
       )}
       {finance ? null : failed !== null ? (
