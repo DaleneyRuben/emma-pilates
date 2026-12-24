@@ -60,11 +60,15 @@ export function StaffPayScreen() {
   const [tapped, setTapped] = useState(false);
   const [latest] = pay.loaded?.statements ?? [];
   const role = useMobileIdentity().session?.role;
+  const summary =
+    pay.loaded === null ? null : paySummary(pay.loaded.statements, pay.loaded.payments);
   const running =
     role === "trainer" &&
     latest !== undefined &&
     periodKind(latest) === "month" &&
-    statementStatus(latest, pay.loaded?.payments ?? []).kind === "open";
+    statementStatus(latest, pay.loaded?.payments ?? []).kind === "open" &&
+    // What is owed, or an earlier month a missing attendance holds, keeps its card.
+    summary?.statementId === latest.id;
   const split = tablet && panel.chosenId !== null && (running || tapped);
   // Tester iPad R-2b: a statement recreated under a new id keeps its row filled.
   const shownId =
@@ -142,7 +146,6 @@ export function StaffPayScreen() {
       </Screen>
     );
   }
-  const summary = paySummary(statements, payments);
   const others = otherPayments(statements, payments);
   const unpaid = latestUnpaidWork(statements, role);
   const list = (

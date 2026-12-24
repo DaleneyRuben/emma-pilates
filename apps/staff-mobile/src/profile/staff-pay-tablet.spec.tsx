@@ -45,6 +45,29 @@ describe("Staff Mis pagos on a tablet", () => {
     expect(screen.queryByTestId("list-detail")).toBeNull();
   });
 
+  // The month that waits for her attendance keeps its card and its button in sight.
+  it("keeps one column while an earlier month is held and this one runs", async () => {
+    const running = {
+      ...draftNovember,
+      id: "statement-december",
+      month: "2026-12-01",
+      periodStart: "2026-12-01",
+      periodEnd: "2027-01-01",
+      approvableOn: "2027-01-01",
+    };
+    const heldNovember = {
+      ...draftNovember,
+      approvableOn: "2026-12-01",
+      classesWithoutAttendance: 1,
+      missingAttendance: [{ day: "sáb 28 nov", time: "19:00", classType: "Reformer" }],
+    };
+    jest.setSystemTime(new Date("2026-12-02T15:00:00.000Z"));
+    const screen = await openMyPay({ statements: () => jsonResponse([running, heldNovember]) });
+
+    expect(await screen.findByRole("button", { name: "Guardar asistencia" })).toBeOnTheScreen();
+    expect(screen.queryByTestId("list-detail")).toBeNull();
+  });
+
   // E-M01dT: with nothing open the last payment stands in one 560 column, and
   // a statement opens beside the list only once tapped.
   it("keeps one column with the last payment until a statement is tapped", async () => {

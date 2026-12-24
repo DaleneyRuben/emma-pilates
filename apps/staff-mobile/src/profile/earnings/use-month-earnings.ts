@@ -1,6 +1,7 @@
 import {
   getGetCurrentStaffEarningsQueryKey,
   getListCurrentStaffEarningMonthsQueryKey,
+  getListCurrentStaffPayStatementsQueryKey,
   useGetCurrentStaffEarnings,
   useListCurrentStaffEarningMonths,
   useListCurrentStaffPayStatements,
@@ -35,6 +36,8 @@ export function useMonthEarnings(month: string, withEarlier: boolean) {
   });
   const queryKeys = [
     getGetCurrentStaffEarningsQueryKey({ month }),
+    // Read again with the month, or a new Evaluation would leave the prices short.
+    getListCurrentStaffPayStatementsQueryKey(),
     ...(withEarlier ? [getListCurrentStaffEarningMonthsQueryKey()] : []),
   ];
   useRefetchOnFocus(queryKeys);

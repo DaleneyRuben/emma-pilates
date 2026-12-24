@@ -227,7 +227,8 @@ function PayRow({ initialSide, row }: { initialSide?: PaySalarySide; row: StaffP
           centavos={amount}
           onClose={() => setSheet(null)}
           onSave={(centavos) => {
-            changeDraft({ amount: centavos });
+            // The same total is no change of hers: it keeps following the salary.
+            changeDraft({ amount: centavos === statement.totalCentavos ? null : centavos });
             setSheet(null);
           }}
           visible
