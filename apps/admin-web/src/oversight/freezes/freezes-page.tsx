@@ -86,7 +86,7 @@ function PendingFreezes({ filter }: { filter: ReactNode }) {
         create: "Pausa",
         edit: (freeze) => `${freeze.clientName} · pausa`,
       }}
-      detailHead={() => ({ compact: true, line: "Solicitud de la clienta" })}
+      detailHead={() => ({ line: "Solicitud de la clienta" })}
       panelDescription={() => "Solicitud de la clienta"}
       renderForm={(freeze, done) =>
         freeze === undefined ? null : (

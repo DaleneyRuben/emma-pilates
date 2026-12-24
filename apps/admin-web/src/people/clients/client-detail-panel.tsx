@@ -238,7 +238,9 @@ export function ClientDetailPanel({
         <ClientPendingActivation clientId={clientId} />
       ) : null}
       {account === "disabled" ? (
-        <NeutralNotice icon="lock">Cuenta desactivada.</NeutralNotice>
+        <NeutralNotice icon="lock">
+          <strong className="tipo-boton-chico">Cuenta desactivada.</strong>
+        </NeutralNotice>
       ) : null}
       <ClientFileTabs
         role={role}

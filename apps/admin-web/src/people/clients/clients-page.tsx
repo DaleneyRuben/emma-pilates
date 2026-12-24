@@ -20,7 +20,11 @@ import { NeutralNotice } from "../../components/ui/neutral-notice";
 import { useAdminRole } from "../../session/admin-role";
 import type { ClientFilter, ClientSearch } from "../people-search";
 import { clientCard } from "./client-card";
-import { clientColumns, clientTemplate } from "./client-columns";
+import {
+  clientColumns,
+  clientTemplate,
+  presaleTemplate,
+} from "./client-columns";
 import { ClientFilterChips } from "./client-filter-chips";
 import { clientTableQueryOptions } from "./client-queries";
 import { ClientDetailPanel } from "./client-detail-panel";
@@ -310,7 +314,7 @@ export function ClientsPage({
         status: <ClientFileStatus client={client} />,
       })}
       panelDescription={since}
-      template={clientTemplate}
+      template={presale ? presaleTemplate : clientTemplate}
       columns={(open) => clientColumns(open, { presale })}
       card={(client, open) => clientCard(client, open, { presale })}
       renderForm={(client, done) =>

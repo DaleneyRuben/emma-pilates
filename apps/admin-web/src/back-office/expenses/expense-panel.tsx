@@ -273,11 +273,7 @@ export function ExpensePanelForm({
               <FormItem>
                 <FormLabel>Detalle (opcional)</FormLabel>
                 <FormControl>
-                  <Input
-                    maxLength={120}
-                    placeholder="Ej.: Productos de limpieza"
-                    {...field}
-                  />
+                  <Input placeholder="Ej.: Productos de limpieza" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
