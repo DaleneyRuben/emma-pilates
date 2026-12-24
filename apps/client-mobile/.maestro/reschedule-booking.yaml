@@ -1,9 +1,9 @@
 # Critical journey: move a booking that is inside the 2 h 30 cancellation
 # window to another class the same day (05 «Reprogramar» → 06). The flow
 # seeds both Sessions itself (scripts/seed.js «reschedule»: Lucía booked on a
-# class about 10 minutes away, a later one booked by Valeria), so it needs
-# API_URL and fails late in the evening, when the two would fall on
-# different days.
+# class about 15 minutes away and a later one, both with the two bookings that
+# keep the worker from cancelling them), so it needs API_URL and fails after
+# about 23:15, when the two would fall on different days.
 appId: ${APP_ID}
 env:
   EMAIL: lucia@example.com

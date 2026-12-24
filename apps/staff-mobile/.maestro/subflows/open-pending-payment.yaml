@@ -1,0 +1,24 @@
+# From the Administrator's home, opens the payment ${PAYMENT_ID} of the
+# «Por confirmar» queue (E-D01) and waits for its review,
+# whose title is the first name alone.
+appId: ${APP_ID}
+---
+- extendedWaitUntil:
+    visible:
+      id: "administrator-home-to-confirm"
+    timeout: 30000
+- tapOn:
+    id: "administrator-home-to-confirm"
+- extendedWaitUntil:
+    visible:
+      id: "pending-payments-list"
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: "pending-payment-${PAYMENT_ID}"
+    direction: DOWN
+- tapOn:
+    id: "pending-payment-${PAYMENT_ID}"
+- extendedWaitUntil:
+    visible: "Confirmar pago de [^ ]+"
+    timeout: 20000

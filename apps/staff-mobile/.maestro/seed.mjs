@@ -14,95 +14,15 @@
 //   minutes, booked by Lucía and Valeria (with one booking the worker cancels
 //   it under the minimum), for trainer-attendance.yaml; it has ended by the
 //   time the suite reaches that flow.
-import { createHash, randomUUID } from "node:crypto";
-import { deflateSync } from "node:zlib";
+//
+// `node .maestro/seed.mjs evaluations` is a separate part, for fix003-confirm
+// and fix003-reject: Lucía and Valeria each book a paid Evaluation and send its
+// receipt. Run it after administrator-review-payments, which expects its own
+// two transfers alone in the queue.
+import { call, idempotent, login, uploadImage } from "./scripts/seed-api.mjs";
 
-const api = `${(process.env.API_URL ?? "http://127.0.0.1:3100").replace(/\/$/, "")}/api/v1`;
-const password = process.env.PASSWORD ?? "emma-local-2026";
 const minute = 60_000;
-
-async function call(method, path, { token, body, headers = {}, raw } = {}) {
-  const response = await fetch(`${api}${path}`, {
-    method,
-    headers: {
-      ...(raw === undefined ? { "Content-Type": "application/json" } : {}),
-      ...(token === undefined ? {} : { Authorization: `Bearer ${token}` }),
-      ...headers,
-    },
-    body: raw ?? (body === undefined ? undefined : JSON.stringify(body)),
-  });
-  const text = await response.text();
-  if (!response.ok) throw new Error(`${method} ${path}: ${response.status} ${text}`);
-  return text === "" ? null : JSON.parse(text);
-}
-
-const login = async (email) =>
-  (await call("POST", "/authentication-sessions", { body: { email, password } })).credential;
-
-const idempotent = () => ({ "Idempotency-Key": randomUUID() });
-
-const crcTable = Array.from({ length: 256 }, (_, n) => {
-  let c = n;
-  for (let k = 0; k < 8; k += 1) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
-  return c >>> 0;
-});
-
-function crc32(bytes) {
-  let c = 0xffffffff;
-  for (const byte of bytes) c = crcTable[(c ^ byte) & 0xff] ^ (c >>> 8);
-  return (c ^ 0xffffffff) >>> 0;
-}
-
-function chunk(type, data) {
-  const length = Buffer.alloc(4);
-  length.writeUInt32BE(data.length);
-  const typed = Buffer.concat([Buffer.from(type, "ascii"), data]);
-  const crc = Buffer.alloc(4);
-  crc.writeUInt32BE(crc32(typed));
-  return Buffer.concat([length, typed, crc]);
-}
-
-// A plain 240 × 320 receipt-coloured PNG: the worker only needs a real image.
-function receiptPng(width = 240, height = 320) {
-  const header = Buffer.alloc(13);
-  header.writeUInt32BE(width, 0);
-  header.writeUInt32BE(height, 4);
-  header.set([8, 2, 0, 0, 0], 8);
-  const row = Buffer.concat([Buffer.from([0]), Buffer.alloc(width * 3, 0xf2)]);
-  const pixels = Buffer.concat(Array.from({ length: height }, () => row));
-  return Buffer.concat([
-    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
-    chunk("IHDR", header),
-    chunk("IDAT", deflateSync(pixels)),
-    chunk("IEND", Buffer.alloc(0)),
-  ]);
-}
-
-async function uploadReceipt(token) {
-  const bytes = receiptPng();
-  const declared = await call("POST", "/uploads", {
-    token,
-    body: {
-      purpose: "transfer_receipt",
-      mediaType: "image/png",
-      byteSize: bytes.length,
-      checksum: createHash("sha256").update(bytes).digest("base64"),
-    },
-  });
-  await call("PUT", `/uploads/${declared.id}/object`, {
-    token,
-    raw: bytes,
-    headers: { "Content-Type": "image/png" },
-  });
-  await call("POST", `/uploads/${declared.id}/finalize`, { token, headers: idempotent() });
-  for (let attempt = 0; attempt < 60; attempt += 1) {
-    const status = await call("GET", `/uploads/${declared.id}`, { token });
-    if (status.state === "ready") return declared.id;
-    if (status.state === "failed") throw new Error("receipt rejected by the worker");
-    await new Promise((resolve) => setTimeout(resolve, 1_000));
-  }
-  throw new Error("receipt still processing after 60 s: is the worker running?");
-}
+const receiptSize = { width: 240, height: 320 };
 
 async function sendTransfer(email) {
   const token = await login(email);
@@ -113,7 +33,7 @@ async function sendTransfer(email) {
     body: { planId: plan.id },
     headers: idempotent(),
   });
-  const imageAssetId = await uploadReceipt(token);
+  const imageAssetId = await uploadImage(token, "transfer_receipt", receiptSize);
   await call("POST", `/purchase-intents/${intent.id}/receipt`, {
     token,
     body: { imageAssetId },
@@ -161,6 +81,47 @@ async function seedFinishedSession() {
   }
 }
 
-await sendTransfer("mariana@example.com");
-await sendTransfer("sofia@example.com");
-await seedFinishedSession();
+// The first day with a paid Evaluation her Plan covers. The list shows every
+// free slot, covered or not; reading one says whether she can book it.
+async function coveredSlot(token, email) {
+  const { days } = await call("GET", "/evaluation-slots", { token });
+  for (const { slots } of days) {
+    const slot = await call("GET", `/evaluation-slots/${slots[0].id}`, { token });
+    if (slot.bookable && !slot.included) return slot;
+  }
+  throw new Error(`no paid Evaluation slot inside the Plan of ${email}: are the fixtures fresh?`);
+}
+
+// Books an Evaluation whose Plan does not include it and sends its receipt.
+// Her Plan needs classes left: a used-up one (Isabel's) covers no Evaluation.
+async function sendEvaluationTransfer(email) {
+  const token = await login(email);
+  const slot = await coveredSlot(token, email);
+  const evaluation = await call("POST", `/evaluation-slots/${slot.id}/evaluation-payments`, {
+    token,
+    headers: idempotent(),
+  });
+  const imageAssetId = await uploadImage(token, "transfer_receipt", receiptSize);
+  await call("POST", `/evaluations/${evaluation.id}/receipt`, {
+    token,
+    body: { imageAssetId },
+    headers: idempotent(),
+  });
+  console.log(`Evaluation transfer in review for ${email}`);
+}
+
+const parts = {
+  async suite() {
+    await sendTransfer("mariana@example.com");
+    await sendTransfer("sofia@example.com");
+    await seedFinishedSession();
+  },
+  async evaluations() {
+    await sendEvaluationTransfer("lucia@example.com");
+    await sendEvaluationTransfer("valeria@example.com");
+  },
+};
+
+const part = process.argv[2] ?? "suite";
+if (parts[part] === undefined) throw new Error(`unknown part ${part}: suite or evaluations`);
+await parts[part]();
