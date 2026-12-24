@@ -1,4 +1,4 @@
-# Isabel booked a paid Evaluation and attached a receipt. Paola rejects the
+# Valeria booked a paid Evaluation and attached a receipt. Paola rejects the
 # transfer. Needs the transfers of `seed.mjs evaluations`; scripts/seed.js
 # finds them.
 appId: ${APP_ID}
@@ -9,7 +9,7 @@ env:
     file: scripts/seed.js
     env:
       SEED: pending-payment
-      CLIENT: Isabel
+      CLIENT: Valeria
 - runFlow: subflows/login.yaml
 - runFlow: subflows/park-dev-gear.yaml
 - runFlow:

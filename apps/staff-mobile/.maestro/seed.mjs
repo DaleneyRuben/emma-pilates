@@ -16,7 +16,7 @@
 //   time the suite reaches that flow.
 //
 // `node .maestro/seed.mjs evaluations` is a separate part, for fix003-confirm
-// and fix003-reject: Lucía and Isabel each book a paid Evaluation and send its
+// and fix003-reject: Lucía and Valeria each book a paid Evaluation and send its
 // receipt. Run it after administrator-review-payments, which expects its own
 // two transfers alone in the queue.
 import { call, idempotent, login, uploadImage } from "./scripts/seed-api.mjs";
@@ -81,14 +81,22 @@ async function seedFinishedSession() {
   }
 }
 
+// The first day with a paid Evaluation her Plan covers. The list shows every
+// free slot, covered or not; reading one says whether she can book it.
+async function coveredSlot(token, email) {
+  const { days } = await call("GET", "/evaluation-slots", { token });
+  for (const { slots } of days) {
+    const slot = await call("GET", `/evaluation-slots/${slots[0].id}`, { token });
+    if (slot.bookable && !slot.included) return slot;
+  }
+  throw new Error(`no paid Evaluation slot inside the Plan of ${email}: are the fixtures fresh?`);
+}
+
 // Books an Evaluation whose Plan does not include it and sends its receipt.
+// Her Plan needs classes left: a used-up one (Isabel's) covers no Evaluation.
 async function sendEvaluationTransfer(email) {
   const token = await login(email);
-  const { days } = await call("GET", "/evaluation-slots", { token });
-  const slot = days
-    .flatMap((day) => day.slots)
-    .find((candidate) => candidate.bookable && !candidate.included);
-  if (slot === undefined) throw new Error(`no paid Evaluation slot for ${email}`);
+  const slot = await coveredSlot(token, email);
   const evaluation = await call("POST", `/evaluation-slots/${slot.id}/evaluation-payments`, {
     token,
     headers: idempotent(),
@@ -110,7 +118,7 @@ const parts = {
   },
   async evaluations() {
     await sendEvaluationTransfer("lucia@example.com");
-    await sendEvaluationTransfer("isabel@example.com");
+    await sendEvaluationTransfer("valeria@example.com");
   },
 };
 
