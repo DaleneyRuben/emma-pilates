@@ -55,7 +55,7 @@ export function TrainerOptions({
 export function WeekdayOptions() {
   return (
     <>
-      <option value="">Elige un día</option>
+      <option value="">Elige</option>
       {weekdays.map((name, index) => (
         <option key={name} value={String(index + 1)}>
           {name}

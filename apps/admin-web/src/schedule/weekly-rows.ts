@@ -41,10 +41,14 @@ export function rowClash(
         weekMinutes - gap < Number(rows[later]?.durationMinutes);
       if (gap === 0 || overlaps) {
         const other = rows[earlier];
-        const when = `el ${weekdayName(Number(other?.weekday))} a las ${other?.time ?? ""}`;
+        const day = weekdayName(Number(other?.weekday));
+        const when = `${day.charAt(0).toLocaleUpperCase("es")}${day.slice(1)} ${other?.time ?? ""}`;
         return {
           index: later,
-          message: gap === 0 ? `Ya está ${when}.` : `Se cruza con ${when}.`,
+          message:
+            gap === 0
+              ? `Ya está el ${day} a las ${other?.time ?? ""}.`
+              : `Se cruza con ${when}.`,
         };
       }
     }

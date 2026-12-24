@@ -94,10 +94,6 @@ function EmptyWeek({ filtered }: { filtered: boolean }) {
           ? "Prueba con otra semana o quita el filtro de nutricionista."
           : "Prueba con otra semana."}
       </span>
-      <span>
-        Las clientas las agendan desde la app; la nutricionista publica su
-        disponibilidad en la app del personal.
-      </span>
     </span>
   );
 }

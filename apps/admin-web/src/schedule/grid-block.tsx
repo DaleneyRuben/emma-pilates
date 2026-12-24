@@ -86,7 +86,13 @@ export function GridBlock({
       {flag === undefined || cancelled ? null : (
         <EquipmentDot light={selected} className="absolute top-1.5 right-1.5" />
       )}
-      <span className={cn("tipo-boton-chico tabular", struck)}>
+      <span
+        className={cn(
+          cancelled ? "tipo-secundario" : "tipo-boton-chico",
+          "tabular",
+          struck,
+        )}
+      >
         {boliviaParts(session.startsAt).time}
       </span>
       <span className={cn("max-w-full truncate tipo-secundario", struck)}>

@@ -9,10 +9,11 @@ import {
 } from "../components/form/form";
 import { CivilTimeInput } from "../components/form/civil-time-input";
 import { Button } from "../components/ui/button";
+import { InlineError } from "../components/ui/inline-error";
 import { Select } from "../components/ui/select";
 import { MinutesInput } from "./duration-field";
 import { WeekdayOptions } from "./session-options";
-import { nextRow, rowLabel, type WeeklyRow } from "./weekly-rows";
+import { nextRow, rowClash, rowLabel, type WeeklyRow } from "./weekly-rows";
 
 const maxRows = 7;
 
@@ -23,6 +24,8 @@ export function WeeklyRowsField() {
   const { control, formState } = useFormContext<{ rows: WeeklyRow[] }>();
   const { fields, append, remove } = useFieldArray({ control, name: "rows" });
   const rows = useWatch({ control, name: "rows" });
+  // RW-horario-nueva-repetidos: once refused, the foot says so for its row.
+  const clash = formState.errors.rows !== undefined && rowClash(rows) !== null;
 
   return (
     <div className="mt-1.5 flex flex-col gap-3 text-texto md:gap-3.5">
@@ -33,7 +36,7 @@ export function WeeklyRowsField() {
             key={item.id}
             control={control}
             name={`rows.${index}.time`}
-            render={({ field: time, fieldState }) => (
+            render={({ field: time }) => (
               <FormItem className="px-2.5 py-2">
                 <div className="grid grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)_44px] items-start gap-2 max-md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)_44px]">
                   <FormField
@@ -46,10 +49,7 @@ export function WeeklyRowsField() {
                             className="max-md:pr-8 max-md:pl-2.5"
                             {...day}
                             aria-label={`Día, fila ${index + 1}`}
-                            aria-invalid={
-                              dayState.error !== undefined ||
-                              fieldState.error !== undefined
-                            }
+                            aria-invalid={dayState.error !== undefined}
                           >
                             <WeekdayOptions />
                           </Select>
@@ -58,14 +58,17 @@ export function WeeklyRowsField() {
                       </FormItem>
                     )}
                   />
-                  <FormControl>
-                    <CivilTimeInput
-                      bare
-                      className="max-md:px-2.5"
-                      aria-label={`Hora, fila ${index + 1}`}
-                      {...time}
-                    />
-                  </FormControl>
+                  <div className="flex min-w-0 flex-col gap-1.5">
+                    <FormControl>
+                      <CivilTimeInput
+                        bare
+                        className="max-md:px-2.5"
+                        aria-label={`Hora, fila ${index + 1}`}
+                        {...time}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </div>
                   <FormField
                     control={control}
                     name={`rows.${index}.durationMinutes`}
@@ -95,7 +98,6 @@ export function WeeklyRowsField() {
                     <span />
                   )}
                 </div>
-                <FormMessage />
                 {formState.errors.rows?.[index]?.durationMinutes ? (
                   <p className={fieldMessageClass}>
                     {formState.errors.rows[index].durationMinutes.message}
@@ -119,9 +121,15 @@ export function WeeklyRowsField() {
           </div>
         ) : null}
       </div>
-      <p className="tipo-secundario text-texto">
-        Cada día puede durar distinto; empieza en 60 minutos.
-      </p>
+      {clash ? (
+        <InlineError>
+          Dos días se repiten o se cruzan. Revisa las filas.
+        </InlineError>
+      ) : (
+        <p className="tipo-secundario text-texto">
+          Cada día puede durar distinto; empieza en 60 minutos.
+        </p>
+      )}
     </div>
   );
 }

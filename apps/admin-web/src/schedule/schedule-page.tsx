@@ -40,7 +40,6 @@ import { useReturnFocus } from "./use-return-focus";
 import type { SessionStart } from "./session-create-form";
 import { WeekGrid } from "./week-grid";
 import { Link } from "@tanstack/react-router";
-import { TextLink } from "../components/ui/text-link";
 import { useAdminRole } from "../session/admin-role";
 
 type Session = AdministratorSessionAvailabilityDto;
@@ -331,9 +330,14 @@ export function SchedulePage({
         // who alone creates Branches, goes straight to Sucursales.
         emptyAction={
           role === "administrator" ? (
-            <TextLink asChild className="justify-center">
+            <Button
+              asChild
+              variant="secondary"
+              size="sm"
+              className="max-md:hidden"
+            >
               <Link to="/ajustes/sucursales">Ir a Sucursales</Link>
-            </TextLink>
+            </Button>
           ) : undefined
         }
       />

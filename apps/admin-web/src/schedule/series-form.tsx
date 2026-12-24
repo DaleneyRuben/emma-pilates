@@ -207,7 +207,7 @@ export function SeriesForm({
               <FormItem>
                 <FormLabel>Hora</FormLabel>
                 <FormControl>
-                  <CivilTimeInput {...field} />
+                  <CivilTimeInput bare {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
