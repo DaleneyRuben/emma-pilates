@@ -5,8 +5,8 @@ import { illustrationAspect, illustrations } from "./illustrations";
 import { useIsTablet } from "./tablet-layout";
 import { brand } from "./tokens";
 
-/** `foot` keeps only the blob at the foot, under a screen that draws its own top. */
-export type GroundDecoration = "foot" | "none" | "plank" | "rama";
+/** `bare` is the plain Marfil, with no blob («Elige tu plan»). `foot` keeps only the blob at the foot, under a screen that draws its own top. */
+export type GroundDecoration = "bare" | "foot" | "none" | "plank" | "rama";
 
 /**
  * The 1.7.0 ground (344j): Marfil with a Rosa empolvado blob top right and an
@@ -17,6 +17,7 @@ export type GroundDecoration = "foot" | "none" | "plank" | "rama";
 export function Ground({ decoration = "rama" }: { decoration?: GroundDecoration }) {
   const tablet = useIsTablet();
   const scale = tablet ? 1.3 : 1;
+  if (decoration === "bare") return null;
 
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>

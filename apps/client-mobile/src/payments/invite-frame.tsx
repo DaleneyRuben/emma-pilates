@@ -1,8 +1,9 @@
-import { BandScrollView, Screen, ScreenFrameContext, ScreenHeader } from "@pilates/mobile-core";
+import { BandScrollView, Screen } from "@pilates/mobile-core";
 import { cloneElement, type ReactElement, type ReactNode } from "react";
 import { type RefreshControlProps, StyleSheet, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { PlacedHeader } from "../ui/drawn-top";
 import { InviteDrawing, InviteTitle } from "./invite-hero";
 import { inviteLayout, type InviteLayout } from "./invite-layout";
 
@@ -43,12 +44,12 @@ export function InviteFrame({
         }
       >
         <InviteDrawing layout={layout} />
-        <View style={[styles.header, { top: layout.backTop }]} testID="invite-header">
-          {/* Placed here, so the band must not reach for the screen's edges by itself. */}
-          <ScreenFrameContext.Provider value={null}>
-            <ScreenHeader backLabel={backLabel} onBack={onBack} />
-          </ScreenFrameContext.Provider>
-        </View>
+        <PlacedHeader
+          backLabel={backLabel}
+          onBack={onBack}
+          testID="invite-header"
+          top={layout.backTop}
+        />
         <InviteTitle layout={layout} />
         <View
           style={
@@ -68,6 +69,5 @@ export function InviteFrame({
 
 const styles = StyleSheet.create({
   column: { alignSelf: "center" },
-  header: { left: 0, position: "absolute", right: 0, zIndex: 1 },
   screen: { padding: 0 },
 });

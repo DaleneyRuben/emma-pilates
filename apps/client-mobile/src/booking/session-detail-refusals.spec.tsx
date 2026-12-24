@@ -82,9 +82,7 @@ describe("Client Session detail after a refused Booking", () => {
 
     await fireEvent.press(await screen.findByRole("button", { name: "Comprar un plan" }));
     await waitFor(() => expect(screen.getByText("Elige tu plan")).toBeOnTheScreen());
-    await fireEvent.press(
-      within(screen.getAllByTestId("screen-top-bar").at(-1)!).getAllByRole("button")[0],
-    );
+    await fireEvent.press(within(screen.getByTestId("plans-header")).getByRole("button"));
 
     await waitFor(() =>
       expect(screen.getByRole("button", { name: "Reservar esta clase" })).toBeEnabled(),

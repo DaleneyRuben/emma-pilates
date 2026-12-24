@@ -1,7 +1,7 @@
-import { brand, illustrations, Text } from "@pilates/mobile-core";
+import { illustrations, Text } from "@pilates/mobile-core";
 import { Image, StyleSheet, useWindowDimensions, View } from "react-native";
-import Svg, { Circle, Defs, LinearGradient, Stop } from "react-native-svg";
 
+import { PinkCircle } from "../ui/drawn-top";
 import type { InviteLayout } from "./invite-layout";
 
 /** The pink circle and the two friends, behind the back control. */
@@ -15,23 +15,12 @@ export function InviteDrawing({ layout }: { layout: InviteLayout }) {
       pointerEvents="none"
       style={StyleSheet.absoluteFill}
     >
-      <Svg
-        height={circle.size}
-        style={[styles.piece, { left: (width - circle.size) / 2, top: circle.top }]}
+      <PinkCircle
+        left={(width - circle.size) / 2}
+        size={circle.size}
         testID="invite-circle"
-        viewBox="0 0 100 100"
-        width={circle.size}
-      >
-        <Defs>
-          {/* The sheet's 200° gradient: from the top right to the foot. */}
-          <LinearGradient id="invite" x1="0.72" x2="0.28" y1="-0.1" y2="1.1">
-            <Stop offset="0" stopColor={brand.outline} />
-            <Stop offset="0.6" stopColor={brand.rosaEmpolvado} />
-            <Stop offset="1" stopColor={brand.tint} />
-          </LinearGradient>
-        </Defs>
-        <Circle cx={50} cy={50} fill="url(#invite)" r={50} />
-      </Svg>
+        top={circle.top}
+      />
       <Image
         source={illustrations.friends}
         style={[
