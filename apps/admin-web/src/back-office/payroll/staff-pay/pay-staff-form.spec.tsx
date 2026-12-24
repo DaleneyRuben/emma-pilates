@@ -355,4 +355,34 @@ describe("Sueldos › Personal › Pagar", () => {
       within(same).getByRole("button", { name: "Pagar Bs 55" }),
     ).toBeEnabled();
   });
+
+  it("follows the total of its own month while another is shown (2-148)", async () => {
+    const { user, queryClient } = await openPanel("Sofía Mercado");
+    await user.click(screen.getByRole("button", { name: "Mes anterior" }));
+    await waitFor(() =>
+      expect(
+        screen.queryByRole("status", { name: /Cargando/ }),
+      ).not.toBeInTheDocument(),
+    );
+    const { statement } = sofiaMercado;
+    server.use(
+      http.get(apiUrl(staffPayPath), ({ request }) =>
+        jsonResponse(
+          staffPay(
+            new URL(request.url).searchParams.get("month") === "2026-11"
+              ? [
+                  {
+                    ...sofiaMercado,
+                    statement: { ...statement, totalCentavos: 42_000 },
+                  },
+                ]
+              : [],
+          ),
+        ),
+      ),
+    );
+    await act(() => queryClient.invalidateQueries());
+    const panel = screen.getByRole("region", { name: "Pagar a Sofía Mercado" });
+    expect(await within(panel).findByText("Bs 420")).toBeVisible();
+  });
 });
