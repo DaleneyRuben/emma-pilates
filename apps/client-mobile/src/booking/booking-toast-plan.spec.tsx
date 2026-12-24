@@ -42,7 +42,7 @@ const session = {
  * «Trimestral 36 clases» from tomorrow (FIX-019). The Guest Pass is still the
  * Subscription in force today, but a class from tomorrow consumes the Plan.
  */
-async function bookOnThePlanBoughtOverAGuestPass() {
+async function bookOnThePlanBoughtOverAGuestPass(extraClasses = 0) {
   let planLeft = 34;
   let upcoming: unknown[] = [];
   const fetcher = routeFetcher({
@@ -64,6 +64,7 @@ async function bookOnThePlanBoughtOverAGuestPass() {
           planName: "Trimestral 36 clases",
           originalClassAllowance: 36,
           remainingClassAllowance: planLeft,
+          extraClasses,
           startsOn: tomorrow,
           endsOn: "2027-02-27",
         },
@@ -127,6 +128,21 @@ describe("the booking toasts on a Plan bought over a Guest Pass", () => {
 
     expect(screen.getByText("Te quedan 33 clases")).toBeOnTheScreen(); // Round 2 (C05g)
     expect(screen.queryByText(/Usaste tu pase de invitada/)).toBeNull();
+  });
+
+  // Audit 5-01: Inicio and Mi plan count the extra classes, so the toasts do too.
+  it("counts the extra classes in both toasts", async () => {
+    const screen = await bookOnThePlanBoughtOverAGuestPass(1);
+    expect(screen.getByText("Te quedan 34 clases")).toBeOnTheScreen();
+
+    const notNow = screen.queryByRole("button", { name: "Ahora no" });
+    if (notNow !== null) await fireEvent.press(notNow);
+    await fireEvent.press(await screen.findByRole("button", { name: "Cancelar reserva" }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Sí, cancelar reserva" }));
+
+    expect(
+      await screen.findByText("La clase volvió a tu plan · Te quedan 35 clases"),
+    ).toBeOnTheScreen();
   });
 
   it("gives the cancelled class back to that Plan, not the Guest Pass", async () => {
