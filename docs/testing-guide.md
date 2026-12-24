@@ -7134,11 +7134,13 @@ model. Use a disposable database.
    «Cargando el informe…». A failed read says «No pudimos cargar el
    informe.» with «Reintentar».
 2. **A question.** The field is «Pregunta sobre el mes» and the button is
-   «Preguntar». An empty field does not ask. «ocupación» answers with the
-   occupancy percent. «clientas activas» answers with the active-client
-   count. Anything else, including a person's name, answers «Solo puedo
-   responder sobre los indicadores del mes. Pregunta por la ocupación o por
-   las clientas activas.» A question longer than 200 characters, or a month
+   «Preguntar». An empty field does not ask. «lugares» or «ocupación»
+   answers «En noviembre, de cada 10 lugares, 7 se reservaron.»; from 95 %,
+   «casi todos los lugares», and «todos» only at 100 %; a month without
+   classes, «No se dieron clases en agosto.» «clientas con plan» or «clientas
+   activas» answers «En noviembre, 41 clientas tuvieron plan.» Anything else,
+   including a person's name, answers «Solo puedo responder sobre el mes.
+   Pregunta por los lugares, las clientas con plan o las clases canceladas.» A question longer than 200 characters, or a month
    that is not `YYYY-MM`, gets `400 invalid_request`.
 3. **Who may read it.**
    `GET /api/v1/administrator/reports/narrative?month=YYYY-MM` and
@@ -10845,10 +10847,9 @@ the Bookings it held, written by the same recompute as the session facts.
    promedia 0,1 alumnas.» (one cancellation: «1 se canceló»). Without
    cancellations the sentence stays «… promedia N alumnas en N clases.».
 10. **Pregunta sobre el mes.** «¿Por qué hubo tantas clases canceladas?»
-    answers «Se cancelaron 54 clases por no llegar al mínimo de reservas, y
-    se dictaron 35.»; a month without them «Ninguna clase se canceló por no
-    llegar al mínimo de reservas.». The refusal now reads «… Pregunta por la
-    ocupación, las clientas activas o las clases canceladas.». «Informe del
+    answers «En noviembre se cancelaron 54 clases porque hubo pocas
+    reservas.»; a month without them «En noviembre no se canceló ninguna clase
+    por pocas reservas.» (9F; the refusal is in Test 103). «Informe del
     mes» adds «Se cancelaron N clases por no llegar al mínimo de reservas.»
     when there were any. `GET administrator/reports/kpis` returns
     `minimumCancellations` (a count, also for the Coordinator).
