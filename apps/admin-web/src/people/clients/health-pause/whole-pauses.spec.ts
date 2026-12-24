@@ -93,4 +93,61 @@ describe("the whole health pause", () => {
       ]),
     ).toMatchObject([{ id: first.id, endsOn: first.endsOn, shared: false }]);
   });
+
+  it("says who gave it after the renewal was voided and the pause moved", () => {
+    const [first, rest] = splitPause(2);
+    const startsOn = addDays(rest.startsOn, 3);
+    const wholePause = {
+      ...first.wholePause!,
+      startsOn,
+      halves: [{ ...first.wholePause!.halves[0]!, startsOn }],
+    };
+    const [whole] = wholePauses([
+      { ...first, startsOn, wholePause },
+      { ...rest, state: "removed", wholePause },
+    ]);
+    expect(lastChangeBy(whole!, "granted")).toBe("Ana Méndez · vie 27 nov");
+    expect(lastChangeBy(whole!, "changed")).toBeNull();
+  });
+
+  it("says who gave each half once they are two pauses", () => {
+    const [first, rest] = splitPause(2);
+    const apart = (half: HealthPauseDto, index: number): HealthPauseDto => ({
+      ...half,
+      wholePause: {
+        ...half.wholePause!,
+        id: half.id,
+        halves: [half.wholePause!.halves[index]!],
+      },
+    });
+    const both = wholePauses([apart(rest, 1), apart(first, 0)]);
+    expect(both.map((whole) => lastChangeBy(whole, "granted"))).toEqual([
+      "Ana Méndez · vie 27 nov",
+      "Ana Méndez · vie 27 nov",
+    ]);
+    expect(both.map((whole) => lastChangeBy(whole, "changed"))).toEqual([
+      null,
+      null,
+    ]);
+  });
+
+  it("does not take the giver of another pause the same sale moved", () => {
+    const [first, rest] = splitPause(2);
+    const { changedAt } = rest.changes[0]!;
+    const own = first.changes[0]!;
+    const other: HealthPauseDto = {
+      ...first,
+      id: "other",
+      state: "scheduled",
+      startsOn: addDays(rest.endsOn, 5),
+      endsOn: addDays(rest.endsOn, 9),
+      wholePause: undefined,
+      changes: [
+        { ...own, changedByName: "Paula Rivas" },
+        { ...own, kind: "changed", endsOn: addDays(rest.endsOn, 9), changedAt },
+      ],
+    };
+    const [whole] = wholePauses([other, rest, first]);
+    expect(lastChangeBy(whole!, "granted")).toBe("Ana Méndez · vie 27 nov");
+  });
 });
