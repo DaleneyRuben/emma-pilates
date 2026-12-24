@@ -13,8 +13,8 @@ One folder per surface, then one per device.
 | [`system/`](./system/) | The Rosa Emma system (`Sistema Rosa Emma.html`, `tokens.json`, `SYS-un-solo-margen.dc.html`), the redesign system for the apps (`SYS-rediseno-1` to `4`: foundations, components, states, the 36 rules), the illustrations (`ill/`, `ilustraciones-originales/`) and the checkers in `revisor/` | 6 pages | n/a |
 | [`client/phone/`](./client/phone/) | Client app on a phone, every screen and state | 669 | 390 × 844, taller when the screen scrolls; small phones at 320 × 568 and 360 × 640 (two web invitation pages at 1280 × 760) |
 | [`client/tablet/`](./client/tablet/) | Client app on a tablet, every screen and state | 268 | 834 × 1194; `-horizontal` lying at 1194 × 834, `-android` at 800 × 1280 |
-| [`staff/phone/`](./staff/phone/) | Staff app on a phone, every role | 533 | 390 × 844 |
-| [`staff/tablet/`](./staff/tablet/) | Staff app on a tablet, every screen and state, see its [README](./staff/tablet/README.md) | 153 | 834 × 1194; one landscape at 1194 × 834; two Android boards in the same frame |
+| [`staff/phone/`](./staff/phone/) | Staff app on a phone, every role | 653 | 390 × 844, taller when the screen scrolls; small phone at 320 × 640 |
+| [`staff/tablet/`](./staff/tablet/) | Staff app on a tablet, every screen and state, see its [README](./staff/tablet/README.md) | 330 | 834 × 1194; `-horizontal` lying at 1194 × 834, `-android` at 800 × 1280 |
 | [`web/`](./web/) | Admin web in the Brand Book (follow-up [345](../docs/design/prompts/followups/345-web-brand-book-preparation.md), approved on 2026-12-22), every screen and state, laptop and phone (`…-cel`), and its loose pieces (`SYS-web-piezas-marca`) | 1212 | 1440 wide; phone twins 390 wide |
 
 ## The redesign of the apps
