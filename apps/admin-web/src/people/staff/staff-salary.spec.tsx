@@ -160,9 +160,7 @@ describe("AW24 Editar miembro › Sueldo", () => {
     const from = within(section).getByLabelText("Desde");
     expect(from).toHaveDisplayValue(long(nextMonth));
     expect(
-      within(section).getByText(
-        `${long(thisMonth).split(" ")[0]} y los meses anteriores se siguen pagando con Bs 2.800.`,
-      ),
+      within(section).getByText(`${long(thisMonth).split(" ")[0]}: Bs 2.800.`),
     ).toBeVisible();
     await user.type(
       within(section).getByLabelText("Nuevo sueldo mensual"),
