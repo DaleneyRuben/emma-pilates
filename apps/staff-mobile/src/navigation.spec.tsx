@@ -136,4 +136,24 @@ describe("StaffNavigation", () => {
 
     await waitFor(() => expect(authenticationApi.completeEmailChange).toHaveBeenCalledTimes(2));
   });
+
+  it("asks again when an unanswered link is opened again (audit 1-57)", async () => {
+    const authenticationApi = createAuthenticationApiMock();
+    authenticationApi.completeEmailChange
+      .mockRejectedValueOnce(new TypeError("Network request failed"))
+      .mockResolvedValueOnce({ status: "changed" });
+    const link = () => (
+      <StaffNavigation
+        {...defaultProps}
+        authenticationApi={authenticationApi}
+        authenticationIntent={{ token: "change-secret", type: "confirm-email-change" }}
+        role="assistant"
+      />
+    );
+    const screen = await render(link());
+    expect(await screen.findByText("No pudimos verificar tu enlace")).toBeOnTheScreen();
+    await screen.rerender(link());
+
+    expect(await screen.findByText("Correo confirmado")).toBeOnTheScreen();
+  });
 });

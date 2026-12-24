@@ -93,6 +93,7 @@ export function StaffNavigation({
         audience="staff"
         doneLabel={homeButtonLabel(role)}
         onDone={() => setHandledLink(authenticationIntent)}
+        opened={authenticationIntent ?? undefined}
         token={emailChangeToken}
       />
     );
