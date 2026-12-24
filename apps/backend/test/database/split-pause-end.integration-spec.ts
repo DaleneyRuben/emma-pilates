@@ -158,4 +158,47 @@ describe('ending a pause two plans share', () => {
     ).resolves.toBe('health_pause_changed');
     await expect(world.livePauses(one.clientId)).resolves.toHaveLength(2);
   });
+
+  describe('on the day its second half begins', () => {
+    it('says that ending it ends a pause that began before', async () => {
+      const one = await split('Vista el 28');
+      await expect(
+        world
+          .pauses(at('2026-09-28'))
+          .previewEnd({ id: one.rest.id }, world.administrator),
+      ).resolves.toMatchObject({
+        action: 'end',
+        startsOn: new Date('2026-09-23'),
+        endsOn: new Date('2026-09-27'),
+        days: 5,
+        canBookFrom: new Date('2026-09-28'),
+        plan: { endsOnAfter: new Date('2026-10-27') },
+      });
+    });
+
+    it('tells her that it ended, not that there will be none', async () => {
+      const one = await split('Aviso el 28');
+      const { id, version } = one.rest;
+      await world
+        .pauses(at('2026-09-28'))
+        .end({ id, version }, world.administrator);
+      await expect(one.notices()).resolves.toEqual([
+        'Tu pausa terminó: ya puedes reservar.',
+      ]);
+    });
+  });
+
+  it('is counted from its first day when it ends in its second half', async () => {
+    const one = await split('Vista en octubre');
+    await expect(
+      world
+        .pauses(at('2026-10-05'))
+        .previewEnd({ id: one.rest.id }, world.administrator),
+    ).resolves.toMatchObject({
+      action: 'end',
+      startsOn: new Date('2026-09-23'),
+      endsOn: new Date('2026-10-04'),
+      days: 12,
+    });
+  });
 });
