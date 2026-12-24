@@ -18,8 +18,11 @@ env:
     timeout: 15000
 # Follow-up 293: «Ayuda» sits below the fold; «Preguntas frecuentes» is its last row.
 - scrollUntilVisible:
-    element: "Preguntas frecuentes"
+    element: "Envíanos tu opinión"
     direction: DOWN
+    # On a short tablet the floating tab bar can cover the row.
+    centerElement: true
+- waitForAnimationToEnd
 - tapOn: "Envíanos tu opinión"
 - extendedWaitUntil:
     visible: "Enviar comentario"
