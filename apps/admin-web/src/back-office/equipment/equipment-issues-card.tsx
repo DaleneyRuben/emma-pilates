@@ -25,12 +25,6 @@ type Asking = { kind: "resolve" | "write-off"; issue: EquipmentIssueDto };
 const reportLine = (issue: EquipmentIssueDto) =>
   `Reportó ${issue.reportedByName} · ${formatDateTime(issue.reportedAt)}`;
 
-function OutOfService({ issue }: { issue: EquipmentIssueDto }) {
-  return issue.outOfService ? (
-    <StatusPill tone="error">Fuera de servicio</StatusPill>
-  ) : null;
-}
-
 /** 345 (RW-equipos): an open fault is a card with what can be done. */
 function OpenIssue({
   issue,
@@ -51,7 +45,9 @@ function OpenIssue({
             <p className="tipo-compacto">{issue.description}</p>
             <p className="tipo-secundario tabular">{reportLine(issue)}</p>
           </div>
-          <OutOfService issue={issue} />
+          {issue.outOfService ? (
+            <StatusPill tone="error">Fuera de servicio</StatusPill>
+          ) : null}
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
           {issue.quantity === null ? null : (
@@ -94,7 +90,6 @@ function ClosedIssue({ issue }: { issue: EquipmentIssueDto }) {
           </p>
         )}
       </div>
-      <OutOfService issue={issue} />
     </li>
   );
 }

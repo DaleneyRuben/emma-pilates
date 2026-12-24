@@ -21,6 +21,10 @@ import { useStaffChange } from "./staff-queries";
 
 type Result = { ok: true; message: string } | { ok: false; message: string };
 
+/** Its last link no longer opens: past its date, or replaced (3-A7-01). */
+const isLapsed = (expiresAt: string | null | undefined): boolean =>
+  !expiresAt || new Date(expiresAt).getTime() <= Date.now();
+
 /**
  * AW24's pending invitation (follow-ups 35, 36 and 345): the address with
  * «Cambiar correo», the two lifetimes apart, «Reenviar enlace» and the
@@ -40,6 +44,7 @@ export function PendingInvitation({
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(member.email);
   const [result, setResult] = useState<Result | null>(null);
+  const lapsed = isLapsed(expiresAt);
   const waiting = limit.seconds > 0;
   const accountWaiting = waiting && limit.lane === "account";
 
@@ -144,16 +149,16 @@ export function PendingInvitation({
           </TextLink>
         )}
       </div>
-      {expiresAt === null || expiresAt === undefined ? (
+      {lapsed ? (
         <InlineError still>
           El último enlace ya no es válido; envía uno nuevo.
         </InlineError>
       ) : null}
       <NeutralNotice icon="info" still>
         {`${
-          expiresAt === null || expiresAt === undefined
+          lapsed
             ? ""
-            : `El enlace vence el ${formatListDate(boliviaParts(expiresAt).date)}. `
+            : `El enlace vence el ${formatListDate(boliviaParts(expiresAt ?? "").date)}. `
         }Si no activa su cuenta en 30 días desde el último envío o cambio, la invitación se elimina. Es distinto de los 7 días de cada enlace.`}
       </NeutralNotice>
       <EmailLimitNotice limit={limit} />
