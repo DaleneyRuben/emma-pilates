@@ -141,7 +141,11 @@ export function SeriesForm({
       }
     } catch (error) {
       const problem = scheduleProblem(error);
-      if (problem.field === undefined || problem.field === "capacity") {
+      if (
+        problem.field === undefined ||
+        problem.field === "capacity" ||
+        problem.field === "classTypeId"
+      ) {
         onFailure(problem.message);
       } else {
         form.setError(

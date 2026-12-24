@@ -51,7 +51,7 @@ const occurrenceSchema = (today: string, booked: number) =>
     durationMinutes: sessionMinutesField,
     capacity: wholeNumberField(1, 100, "Entre 1 y 100 lugares.").refine(
       (capacity) => capacity >= booked,
-      `Debe ser al menos ${booked}.`,
+      `No puedes bajar de ${booked}: ya hay ${booked} ${booked === 1 ? "reserva confirmada" : "reservas confirmadas"}.`,
     ),
   });
 
@@ -124,7 +124,8 @@ export function OccurrenceForm({
       onDone("Clase actualizada.");
     } catch (error) {
       const problem = scheduleProblem(error);
-      if (problem.field === undefined) {
+      // The class type is not a field here.
+      if (problem.field === undefined || problem.field === "classTypeId") {
         onFailure(problem.message);
       } else {
         form.setError(problem.field, { message: problem.message });
@@ -147,7 +148,13 @@ export function OccurrenceForm({
               <FormLabel>Instructora</FormLabel>
               <FormControl>
                 <Select {...field}>
-                  <TrainerOptions trainers={trainers.data ?? []} />
+                  <TrainerOptions
+                    trainers={trainers.data ?? []}
+                    current={{
+                      id: session.trainerStaffMemberId,
+                      name: session.trainerName,
+                    }}
+                  />
                 </Select>
               </FormControl>
               <FormDescription>
@@ -193,17 +200,17 @@ export function OccurrenceForm({
           <FormField
             control={form.control}
             name="capacity"
-            render={({ field }) => (
+            render={({ field, fieldState }) => (
               <FormItem>
                 <FormLabel>Capacidad</FormLabel>
                 <FormControl>
                   <Input inputMode="numeric" {...field} />
                 </FormControl>
-                <FormDescription>
-                  {session.bookedCount === 0
-                    ? "Ajústala si hay equipo fuera de servicio."
-                    : `No puedes bajar de ${session.bookedCount}: ya hay ${session.bookedCount} ${session.bookedCount === 1 ? "reserva confirmada" : "reservas confirmadas"}.`}
-                </FormDescription>
+                {fieldState.invalid ? null : (
+                  <FormDescription>
+                    Ajústala si hay equipo fuera de servicio.
+                  </FormDescription>
+                )}
                 <FormMessage />
               </FormItem>
             )}

@@ -29,12 +29,19 @@ export function ClassTypeOptions({
 
 export function TrainerOptions({
   trainers,
+  current,
 }: {
   trainers: readonly StaffMemberDto[];
+  /** Who has the class: named also when the list lacks her (3-A2-08). */
+  current?: { id: string; name: string };
 }) {
   return (
     <>
       <option value="">Elige una instructora</option>
+      {current === undefined ||
+      trainers.some(({ id }) => id === current.id) ? null : (
+        <option value={current.id}>{current.name}</option>
+      )}
       {trainers.map((trainer) => (
         <option key={trainer.id} value={trainer.id}>
           {trainer.name}

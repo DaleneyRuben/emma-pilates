@@ -79,9 +79,7 @@ describe("AW03 Editar clase on a desktop browser", () => {
     ).toBeInTheDocument();
     expect(
       within(panel).getByLabelText("Capacidad"),
-    ).toHaveAccessibleDescription(
-      "No puedes bajar de 4: ya hay 4 reservas confirmadas.",
-    );
+    ).toHaveAccessibleDescription("Ajústala si hay equipo fuera de servicio.");
 
     await user.selectOptions(
       await within(panel).findByLabelText("Instructora"),
@@ -118,7 +116,7 @@ describe("AW03 Editar clase on a desktop browser", () => {
     await user.type(capacity, "3");
     await user.click(within(panel).getByRole("button", { name: "Guardar" }));
     expect(capacity).toHaveAccessibleDescription(
-      expect.stringContaining("Debe ser al menos 4."),
+      "No puedes bajar de 4: ya hay 4 reservas confirmadas.",
     );
 
     await user.clear(capacity);
@@ -306,6 +304,12 @@ describe("AW03 Editar clase on a desktop browser", () => {
         "Esta clase ya no se puede cancelar: empezó o ya fue cancelada.",
       ),
     ).toBeInTheDocument();
+    // Over its own button, outside the form that saves the class (3-A2-02).
+    expect(
+      within(panel)
+        .getByText(/^Esta clase ya no se puede cancelar/)
+        .closest("form"),
+    ).toBeNull();
 
     await cancel();
     expect(await screen.findByRole("status")).toHaveTextContent(
