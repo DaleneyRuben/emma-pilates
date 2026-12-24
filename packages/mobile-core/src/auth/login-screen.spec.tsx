@@ -39,6 +39,38 @@ describe("LoginScreen", () => {
     expect(screen.queryByText("Movimiento · Equilibrio · Bienestar")).toBeNull();
   });
 
+  // Audit 5-13: with the form raised on an iPad, a strip of the ground cut the
+  // white sheet in two. The white hangs from the form's end, wherever it is.
+  it("hangs the sheet's white from the end of the form", async () => {
+    const screen = await render(<LoginScreen onSubmit={jest.fn()} />);
+
+    const tail = screen.getByTestId("login-sheet-tail", { includeHiddenElements: true });
+    expect(tail).toHaveStyle({ height: 0 });
+    expect(tail.parent).toBe(screen.getByTestId("login-form"));
+    expect(tail.children[0]).toHaveStyle({
+      backgroundColor: "#FFFDFA",
+      maxWidth: 560,
+      position: "absolute",
+      top: 0,
+    });
+  });
+
+  it("keeps the ground whole while the phone asks for a face", async () => {
+    const screen = await render(
+      <LoginScreen
+        biometricLock={{
+          autoPrompt: true,
+          error: null,
+          onUnlock: () => new Promise(() => undefined),
+          onUseAnotherAccount: jest.fn(),
+        }}
+        onSubmit={jest.fn()}
+      />,
+    );
+
+    expect(screen.queryByTestId("login-sheet-tail", { includeHiddenElements: true })).toBeNull();
+  });
+
   // Audit row 34 (board C01): the button stands 30 pt under the fields, and a
   // rosa 100 hairline sits 4 pt above «¿No tienes una cuenta?».
   it("spaces the button and the sign-up prompt as the board does", async () => {
