@@ -152,17 +152,17 @@ export const textVariants = {
   "anillo-80": face(typeFaces.serif, 80, 1),
   "anillo-104": face(typeFaces.serif, 104, 1),
   "anillo-18": face(typeFaces.medium, 18, 1.3),
-  /** The payment in layers (follow-up 362): the amount on a tablet, and each step's title. */
+  /** The payment in layers (follow-up 361): the amount on a tablet, and each step's title. */
   "titulo-76": tightTitle(76),
   "capa-titulo-19": face(typeFaces.serif, 19, 1.25),
   "capa-titulo-20": face(typeFaces.serif, 20, 1.25),
   "capa-titulo-22": face(typeFaces.serif, 22, 1.25),
   "capa-titulo-24": face(typeFaces.serif, 24, 1.25),
-  /** «Revisa tu correo» (follow-up 362): its lines on a tablet, and its button. */
+  /** «Revisa tu correo» (follow-up 361): its lines on a tablet, and its button. */
   "cuerpo-20": face(typeFaces.regular, 20, 1.4),
   "correo-21": face(typeFaces.semibold, 21, 1.4),
   "boton-17": face(typeFaces.semibold, 17, 1.2),
-  /** «Tu pago está en revisión» (follow-up 362): its title at 320 pt and on a tablet. */
+  /** «Tu pago está en revisión» (follow-up 361): its title at 320 pt and on a tablet. */
   "titulo-34": tightTitle(34),
   "titulo-78": tightTitle(78),
   cifra: face(typeFaces.serif, 26, 1.2),

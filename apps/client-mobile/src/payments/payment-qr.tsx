@@ -36,7 +36,7 @@ type PaymentQr = ReturnType<typeof usePaymentQr>;
 const reach = { bottom: 16, side: 28 };
 
 /**
- * «1 · Paga con el QR del estudio» (follow-up 362): the QR whole on its white
+ * «1 · Paga con el QR del estudio» (follow-up 361): the QR whole on its white
  * card, tapped to see it big; the solid button under the layers saves it.
  */
 export function PaymentQrLayer({

@@ -6,7 +6,7 @@ import type { PaymentLayout } from "./payment-layout";
 import type { ReceiptState } from "./receipt-row";
 
 /**
- * «2 · Sube tu comprobante» (follow-up 362): always a row to tap, saved QR or
+ * «2 · Sube tu comprobante» (follow-up 361): always a row to tap, saved QR or
  * not; then her photo, being prepared, on its way up, or ready to send.
  */
 export function PaymentReceiptLayer({

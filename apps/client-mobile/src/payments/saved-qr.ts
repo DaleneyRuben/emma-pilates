@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 /**
  * That this phone already saved the QR for this purchase, or for this payment
- * to regularize (follow-up 362): back on the screen, she goes on from the
+ * to regularize (follow-up 361): back on the screen, she goes on from the
  * receipt. It only ever says so of the last one.
  */
 const storageKey = "payment-qr-saved";

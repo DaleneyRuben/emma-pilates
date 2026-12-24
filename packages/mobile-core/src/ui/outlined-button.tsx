@@ -39,7 +39,7 @@ export function OutlinedButton({
   testID?: string;
   /** Two side by side (E-D36 «acciones-qr»): 8 pt inside the outline, so the words keep one line. */
   tight?: boolean;
-  /** «rose» is the 56 pt one in Rosa profundo that ends a page (follow-up 362). */
+  /** «rose» is the 56 pt one in Rosa profundo that ends a page (follow-up 361). */
   tone?: "primary" | "error" | "rose";
 }) {
   return (

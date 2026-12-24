@@ -26,7 +26,7 @@ export function ButtonLabel({
   /** A 18 pt line icon before the words, as the kit's `btn` draws it. */
   icon?: GlyphName;
   label: string;
-  /** The payment draws it at 21, stroke 2 (follow-up 362). */
+  /** The payment draws it at 21, stroke 2 (follow-up 361). */
   largeIcon?: boolean;
   spinnerColor: string;
   testID?: string;

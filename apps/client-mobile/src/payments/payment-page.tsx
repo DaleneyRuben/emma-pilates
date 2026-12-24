@@ -133,7 +133,7 @@ function Layer({
 }
 
 /**
- * The page of «Pago» and «Regulariza tu pago» (follow-up 362): the amount on
+ * The page of «Pago» and «Regulariza tu pago» (follow-up 361): the amount on
  * the ground and its layers under it, all of it scrolling; on a tablet held
  * sideways the amount stays on the left and the layers scroll on a panel.
  */

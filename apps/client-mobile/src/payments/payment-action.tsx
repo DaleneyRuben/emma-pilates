@@ -6,7 +6,7 @@ import { PaymentNote } from "./payment-note";
 import type { usePaymentQr } from "./payment-qr";
 
 /**
- * The payment's one solid button (follow-up 362): it saves the QR, then
+ * The payment's one solid button (follow-up 361): it saves the QR, then
  * chooses the receipt, then sends it. A photo already chosen goes first,
  * whether she saved the QR or not. What went wrong stands right over it.
  */

@@ -48,7 +48,7 @@ function OptionRow({
 
 /**
  * «¿No te llegó?» and «¿Cancelar tu registro?» over «Revisa tu correo» (C01o,
- * C01x; follow-up 362): the shared sheet with its X, where to look, and the
+ * C01x; follow-up 361): the shared sheet with its X, where to look, and the
  * choices. A resend that must wait counts down on its own row.
  */
 export function CheckEmailSheet({

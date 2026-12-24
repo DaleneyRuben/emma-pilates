@@ -3,7 +3,7 @@ import { reviewLayout } from "./review-layout";
 const close = (value: number, expected: number, by = 1.5) =>
   expect(Math.abs(value - expected)).toBeLessThanOrEqual(by);
 
-// «Tu pago está en revisión» (follow-up 362): the approved sheets' measures:
+// «Tu pago está en revisión» (follow-up 361): the approved sheets' measures:
 // the title's top, the circle's diameter, the mat's margin and the title's style.
 describe("reviewLayout", () => {
   it.each([

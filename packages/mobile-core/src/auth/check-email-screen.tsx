@@ -19,7 +19,7 @@ import { SentEmail } from "./sent-email";
 import { useRegistrationConfirmed } from "./use-registration-confirmed";
 
 /**
- * «Revisa tu correo» (C01c; follow-up 362, 14B): what the email looks like and
+ * «Revisa tu correo» (C01c; follow-up 361, 14B): what the email looks like and
  * where it went. Sending it again, correcting the address and cancelling live
  * behind «No me llegó». The screen reads the same whether or not the address
  * could register (ADR-0029), unless the email bounced (C01c3).

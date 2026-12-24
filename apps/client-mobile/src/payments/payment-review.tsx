@@ -15,7 +15,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { reviewLayout, titleCap } from "./review-layout";
 
 /**
- * «Tu pago está en revisión» (follow-up 362, C11, 11T): the friend stretches
+ * «Tu pago está en revisión» (follow-up 361, C11, 11T): the friend stretches
  * on her mat before the circle, whole and centred, over the layer with what
  * she paid and «Listo».
  */

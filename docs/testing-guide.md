@@ -16159,7 +16159,7 @@ C. **The welcome (C27, C27b).** With a new account: «Hola, …», «Bienvenida 
 
 ## Test 288: the payment in layers (2026-12-24)
 
-Boards C10 to C10z2, 10T, 10Tb and 10Tr (follow-up 362). It replaces the look of Pago in earlier tests. Look at Tests 288 to 292 on a phone of 320 points, with large type, on an Android tablet and on an iPad on its side.
+Boards C10 to C10z2, 10T, 10Tb and 10Tr to 10Tr3 (follow-up 361). It replaces the look of Pago in earlier tests. Look at Tests 288 to 292 on a phone of 320 points, with large type, on an Android tablet and on an iPad on its side.
 
 A. **One button for each step.** Buy a Plan: «Monto exacto», the amount, the Plan and when it starts, and «Envíalo hasta …». The button is **Guardar QR**; once saved, «QR guardado en tus fotos» and **Elegir comprobante**; with the photo, **Enviar comprobante**. The row «2 · Sube tu comprobante» also opens the photos at any time.
 B. **It remembers.** Save the QR, close the app and come back to the same purchase: it starts on **Elegir comprobante**. Another purchase starts on **Guardar QR**.
@@ -16170,7 +16170,7 @@ F. **Tablet.** Upright, a centred column. On its side, the amount on the left an
 
 ## Test 289: «Revisa tu correo» (2026-12-24)
 
-Boards C01c, C01c3 to C01c9, C01o, C01x and 01Tc (follow-up 362).
+Boards C01c, C01c3 to C01c11, C01o to C01o3, C01x, 01Tc to 01Tc3 and 01To (follow-up 361).
 
 A. **After registering.** The email comes out of its envelope with the words of the real one: «Confirma tu correo para activar tu cuenta» and «Confirmar mi correo». Compare it with the email. Under it «Te enviamos este mensaje a», her address and one button, **No me llegó**.
 B. **No me llegó.** «Mira en correo no deseado. El enlace vence en 24 horas.» with **Reenviar correo**, **Cambiar correo** and **Cancelar registro**. A resend closes the sheet and says «Te enviamos otro correo. Usa el enlace más reciente.». A second one too soon: «El enlace que te enviamos sigue sirviendo.» and «Reenviar en 0:30», counting down.
@@ -16179,7 +16179,7 @@ D. **Failures.** Without a connection, a resend and a cancellation each say so i
 
 ## Test 290: a friend's code under the answer (2026-12-24)
 
-Boards C01b to C01b9, 01Tb, 01Tb2 and 01Tb3 (follow-up 362).
+Boards C01b to C01b19, 01Tb, 01Tb2 and 01Tb3 (follow-up 361).
 
 A. «¿Tienes un código de referido?» is gone. **Recomendación de una amiga** opens «Código de tu amiga (opcional)» under the answers; **Una instructora**, «Código de tu instructora (opcional)». The other answers open nothing, and she can create the account with the field empty.
 B. A valid code says «Código de Lucía». One nobody holds: «No encontramos el código LUCIAA. Revisa cómo lo escribiste.», and no account is created.
@@ -16187,7 +16187,7 @@ C. A code of the other kind selects its own answer. A valid code stays, and is s
 
 ## Test 291: Inicio in a pause (2026-12-24)
 
-Boards C02g, C02w to C02w5, 02Tr and 02Tr2 (follow-up 362).
+Boards C02g, C02w to C02w11 and 02Tr to 02Tr3 (follow-up 361).
 
 A. **No day to book.** While the pause covers every day she could book, there is no **Reservar una clase**. The block says «Hasta el …», her Plan «Te quedan N clases».
 B. **Some day is free.** Once a day after the pause can be booked, **Reservar una clase** is there and opens Reservar on that day.
@@ -16195,4 +16195,4 @@ C. **Before it starts, with a class booked.** «Del … al …», her next class
 
 ## Test 292: «Tu pago está en revisión» (2026-12-24)
 
-Boards C11, C11n, C11p, C11p2 and 11T (follow-up 362). Send a receipt: the title and «Suele tomar unos minutos en horario de atención.» centred over the friend on her whole mat, then the Plan, the amount and **Listo**, which goes to Inicio. On a phone that was never asked, the sheet «Te avisamos cuando aprobemos tu pago» adds «Te avisamos antes de cada clase y de novedades de tu plan.».
+Boards C11, C11n, C11d, C11d2 and 11T (follow-up 361). Send a receipt: the title and «Suele tomar unos minutos en horario de atención.» centred over the friend on her whole mat, then the Plan, the amount and **Listo**, which goes to Inicio. On a phone that was never asked, the sheet «Te avisamos cuando aprobemos tu pago» adds «Te avisamos antes de cada clase y de novedades de tu plan.».

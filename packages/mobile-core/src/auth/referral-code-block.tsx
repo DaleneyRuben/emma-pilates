@@ -9,7 +9,7 @@ import type { useReferralCode } from "./use-referral-code";
 
 /**
  * The code of who told her about the studio, right under her answer
- * (follow-up 362, 12A; C01b3–C01b6): it names whose it is, or says it does
+ * (follow-up 361, 12A; C01b3–C01b6): it names whose it is, or says it does
  * not exist.
  */
 export function ReferralCodeBlock({

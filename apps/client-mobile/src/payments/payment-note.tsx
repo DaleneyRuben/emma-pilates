@@ -1,7 +1,7 @@
 import { colors, Glyph, type GlyphName, Text } from "@pilates/mobile-core";
 import { type StyleProp, StyleSheet, View, type ViewStyle } from "react-native";
 
-/** A glyph and a line straight on a layer of the payment, with no strip (follow-up 362). */
+/** A glyph and a line straight on a layer of the payment, with no strip (follow-up 361). */
 export function PaymentNote({
   danger = false,
   icon = "alert",

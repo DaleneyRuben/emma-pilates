@@ -11,7 +11,7 @@ const sheet = { height: 300, width: 342 };
 const middle = sheet.width / 2;
 
 /**
- * The email itself (follow-up 362, 14B): an open envelope with who sends it,
+ * The email itself (follow-up 361, 14B): an open envelope with who sends it,
  * its subject and its button, in the words of the backend's
  * `spanish-authentication-email-renderer.ts`; if those change, change them
  * here. It bounced, so the envelope is closed. It is one image to a screen

@@ -19,7 +19,7 @@ const tabletLook: Look = {
 };
 
 /**
- * «Revisa tu correo» (follow-up 362, 14B): the email over its words, with the
+ * «Revisa tu correo» (follow-up 361, 14B): the email over its words, with the
  * button at a phone's foot and right under them on a tablet; held sideways,
  * the email stands beside them.
  */

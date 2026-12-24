@@ -57,7 +57,7 @@ describe("Buying a Plan on a tablet", () => {
     expect(screen.getByTestId("plan-card-plan-12")).toBeOnTheScreen();
     expect(screen.queryByTestId("tablet-grid")).toBeNull();
 
-    // 10T (follow-up 362): the layers one under the other, their content in 520 pt.
+    // 10T (follow-up 361): the layers one under the other, their content in 520 pt.
     await fireEvent.press(screen.getByRole("button", { name: /^Paquete de 8 clases,/ }));
     await fireEvent.press(await screen.findByTestId("plan-continue-to-payment"));
     await waitFor(() => expect(screen.getByTestId("payment-hero")).toBeOnTheScreen());

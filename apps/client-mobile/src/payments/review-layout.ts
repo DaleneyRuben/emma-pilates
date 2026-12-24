@@ -69,7 +69,7 @@ function sheetFor({ fontScale, height, width }: Window, wide: boolean): Sheet {
 }
 
 /**
- * «Tu pago está en revisión» (follow-up 362): title, line, circle, friend, mat
+ * «Tu pago está en revisión» (follow-up 361): title, line, circle, friend, mat
  * and button share the screen's middle. The layer stays at the foot; the
  * drawing takes the air between, and shrinks before the page scrolls.
  */

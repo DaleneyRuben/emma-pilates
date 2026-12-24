@@ -23,7 +23,7 @@ import { ZoomableView } from "./zoomable-view";
  * filling the page and the `cuerpo` note under it. `framed` (C10a, C10v,
  * E-M09b) lays the light view on Marfil with the image in a white
  * card. `banner` sits under the top row for an action's outcome (MOB-063).
- * `centred` (follow-up 362) is the client's payment: «Cerrar» as the back
+ * `centred` (follow-up 361) is the client's payment: «Cerrar» as the back
  * control, and the title, `lead` and the note in the middle over the image, on
  * the app's own ground; `under` says an action's outcome under it.
  */

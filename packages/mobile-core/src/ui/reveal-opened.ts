@@ -5,7 +5,7 @@ import { spacing } from "./tokens";
 
 /**
  * Scrolls down just enough to show a block that opened inside a form, such as
- * the code's under «Recomendación de una amiga» (follow-up 362, 12A). It moves
+ * the code's under «Recomendación de una amiga» (follow-up 361, 12A). It moves
  * once per opening, never up, and leaves the keyboard as it was.
  */
 export function useRevealOpened(

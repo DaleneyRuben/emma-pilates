@@ -9,7 +9,7 @@ const asksForCode = (channel: AcquisitionChannelChoice | null) =>
   channel === "friend" || channel === "trainer";
 
 /**
- * «¿Cómo nos conociste?» and the code it opens (follow-up 362, 12A). A friend
+ * «¿Cómo nos conociste?» and the code it opens (follow-up 361, 12A). A friend
  * or a Trainer opens the block; another answer closes it, unless its code may
  * still count: a valid one does, whatever she answers.
  */

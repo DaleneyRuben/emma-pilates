@@ -75,7 +75,7 @@ describe("Regulariza tu pago", () => {
     const hero = within(screen.getByTestId("payment-hero"));
     expect(hero.getByText("Monto exacto")).toBeOnTheScreen();
     expect(hero.getByText("Bs 1.862")).toBeOnTheScreen();
-    // The page's own title, over the amount (follow-up 362).
+    // The page's own title, over the amount (follow-up 361).
     expect(hero.getByText("Regulariza tu pago")).toBeOnTheScreen();
     expect(
       hero.getByText("Plan Trimestral 36 clases · el mismo monto de tu compra"),

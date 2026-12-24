@@ -10,7 +10,7 @@ type PrimaryButtonProps = {
   /** A line icon before the words, such as «upload» (kit `btn`). */
   icon?: GlyphName;
   label: string;
-  /** The payment's larger line icon (follow-up 362). */
+  /** The payment's larger line icon (follow-up 361). */
   largeIcon?: boolean;
   onPress?: (event: GestureResponderEvent) => void;
   disabled?: boolean;

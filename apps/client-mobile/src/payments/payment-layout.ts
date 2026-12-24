@@ -25,7 +25,7 @@ const phoneLook: Look = {
 };
 
 /**
- * The payment in layers (follow-up 362, «Pago» and «Regulariza tu pago»): the
+ * The payment in layers (follow-up 361, «Pago» and «Regulariza tu pago»): the
  * amount on the ground, then the QR, the receipt and the button, each one a
  * layer over the end of the one before.
  */
