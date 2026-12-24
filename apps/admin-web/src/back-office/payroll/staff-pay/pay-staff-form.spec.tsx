@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import { http } from "msw";
 import { boliviaToday, formatCivilDate } from "../../../lib/bolivia-time";
 import {
@@ -302,6 +302,40 @@ describe("Sueldos › Personal › Pagar", () => {
   });
 
   // 6-17: the month under it changes; the payment being written does not.
+  it.each([
+    { typed: null, sends: "420,00" },
+    { typed: "400", sends: "400" },
+  ])(
+    "follows a new total unless an amount was typed ($typed) (2-148)",
+    async ({ typed, sends }) => {
+      const { panel, user, queryClient } = await openPanel("Sofía Mercado");
+      const amount = within(panel).getByLabelText("Monto");
+      if (typed !== null) {
+        await user.clear(amount);
+        await user.type(amount, typed);
+      }
+      server.use(
+        http.get(apiUrl(staffPayPath), () =>
+          jsonResponse(
+            staffPay([
+              {
+                ...sofiaMercado,
+                statement: {
+                  ...sofiaMercado.statement,
+                  totalCentavos: 42_000,
+                },
+              },
+            ]),
+          ),
+        ),
+      );
+      await act(() => queryClient.invalidateQueries());
+
+      expect(await within(panel).findByText("Bs 420")).toBeVisible();
+      expect(amount).toHaveValue(sends);
+    },
+  );
+
   it("keeps the amount and the receipt when another month is read", async () => {
     const { panel, user } = await openPanel("Sofía Mercado");
     await attachSalaryReceipt(user, panel);

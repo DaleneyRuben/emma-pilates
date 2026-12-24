@@ -2,7 +2,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import type { StaffPayRowDto } from "@pilates/api-contracts";
 import { formatListDate } from "@pilates/api-contracts";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { isApiError } from "../../../api/problem";
@@ -103,6 +103,15 @@ export function PayStaffForm({
       date: boliviaToday(),
     },
   });
+  // 2-148: an amount nobody touched is the one she is owed now.
+  const owed = row.statement.totalCentavos;
+  const shown = useRef(owed);
+  useEffect(() => {
+    if (shown.current === owed) return;
+    shown.current = owed;
+    if (form.getFieldState("amountCentavos").isDirty) return;
+    form.resetField("amountCentavos", { defaultValue: bolivianosText(owed) });
+  }, [form, owed]);
   const typed = parseBolivianos(
     useWatch({ control: form.control, name: "amountCentavos" }),
   );

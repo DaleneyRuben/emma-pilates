@@ -43,6 +43,14 @@ export function StaffPayView({
   const staff = useQuery(payrollStaffQueryOptions());
   // 6-17: it stays open, with what was typed, while another month is read.
   const [paying, setPaying] = useState<StaffPayRowDto | null>(null);
+  // 2-148: what she is owed can change meanwhile; the open row follows it.
+  const { data: pay } = useQuery(staffPayQueryOptions(month));
+  const fresh = pay?.rows.find(
+    (row) =>
+      row.statement.id === paying?.statement.id &&
+      row.standing === paying.standing,
+  );
+  if (fresh !== undefined && fresh !== paying) setPaying(fresh);
   // Beside the list where both fit; over it, or a screen, elsewhere.
   const roomy = !useMediaQuery(tightViewportQuery);
   const column = roomy ? paying : null;
