@@ -176,7 +176,7 @@ describe('narrative report endpoint (e2e)', () => {
       .expect(({ body }: { body: { refused: boolean; answer: string } }) =>
         expect(body).toEqual({
           refused: false,
-          answer: expect.stringContaining('59') as string,
+          answer: 'En octubre, de cada 10 lugares, 6 se reservaron.',
         }),
       );
 
