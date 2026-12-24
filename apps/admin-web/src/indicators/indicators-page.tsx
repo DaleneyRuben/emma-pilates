@@ -1,4 +1,5 @@
 import { useQueries } from "@tanstack/react-query";
+import { noPlanEnded, renewalFigure } from "./renewal";
 import { useState } from "react";
 import { LoadingTiles } from "../components/page/loading-tiles";
 import { QueryFailure } from "../components/page/query-failure";
@@ -71,7 +72,8 @@ export function IndicatorsPage({ readOnly = false }: { readOnly?: boolean }) {
             bigLabel
             size="large"
             label="Renovación"
-            figure={`${data.renewalPercent} %`}
+            figure={renewalFigure(data)}
+            line={noPlanEnded(data) ? "Ningún plan terminó" : undefined}
           />
         </StatTiles>
       )}
