@@ -288,7 +288,8 @@ export function SubscriptionScreen() {
                   freeze={freeze}
                   onWithdrawn={(withdrawn, notice) => {
                     if (withdrawn) setWithdrawnToast(true);
-                    if (notice !== undefined) setFreezeNotice(notice);
+                    // An older reason never comes back beside the new answer.
+                    setFreezeNotice(notice ?? null);
                     void view.refetch();
                   }}
                   planEndsOn={subscription.endsOn}
