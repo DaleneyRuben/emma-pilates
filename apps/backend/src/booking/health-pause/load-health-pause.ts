@@ -364,7 +364,11 @@ export const loadHealthPauseFacts = async (
       otherPauses,
       freezeMoves,
       closedDays,
-      ...(current === null || current.absorbedDays === 0
+      // One that lay whole beyond the cut gave its days to no plan: brought
+      // nearer, they count as those of a new one.
+      ...(current === null ||
+      current.absorbedDays === 0 ||
+      current.startsOn > stored.get(current.subscriptionId)!.endsOn
         ? {}
         : {
             absorbed: {

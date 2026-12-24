@@ -5,17 +5,12 @@ import {
   PurchaseIntentState,
   SubscriptionState,
 } from '../../generated/prisma/client';
-import { startAfterOpening } from '../payments/opening-date-moves';
 import { addCivilDays } from '../../time/bolivia-time';
 import { daysFrom } from '../health-pause/later-plans';
-import { readSaleMoveDays } from '../health-pause/sale-starts';
-import {
-  loadUnconfirmedSales,
-  saleId,
-} from '../health-pause/load-unconfirmed-sales';
-import type { HealthPauseSale } from '../health-pause/plan-health-pause';
 import type { AuditActor } from '../../system-identity/authentication/audit-actor';
+import { readOpenSales } from '../health-pause/open-sales';
 import { carryPausesAhead } from '../payments/carry-pauses-ahead';
+import { moveSalesPastPauses } from '../payments/move-sales-past-pauses';
 import { cutSubscription } from '../payments/prisma-start-date-allocation';
 import type { BranchClosure } from './closure-agenda';
 import { readSpentPlans } from './read-spent-plans';
@@ -36,31 +31,6 @@ export type ClosureOfPlans = {
   /** Days no earlier closure had given; none when the Plans gain nothing. */
   daysToAdd: number;
   clients: ClosureOfClient[];
-};
-
-const loadSales = async (
-  transaction: Transaction,
-  clientId: string,
-  now: Date,
-): Promise<HealthPauseSale[]> => {
-  const sales: HealthPauseSale[] = [];
-  for (const { sale, startsOn } of await loadUnconfirmedSales(
-    transaction,
-    clientId,
-    now,
-  )) {
-    const days = await readSaleMoveDays(transaction, sale);
-    sales.push({
-      id: saleId(sale),
-      kind: 'paymentId' in sale ? 'payment' : 'purchase_intent',
-      startsOn: await startAfterOpening(
-        transaction,
-        sale,
-        addCivilDays(startsOn, days),
-      ),
-    });
-  }
-  return sales;
 };
 
 // Few have one, so the rest are not asked one by one.
@@ -151,7 +121,7 @@ export const decideClosureOfPlans = async (
     const { plans: moved, cuts } = closePlans({ ...facts, sales: [] });
     if (moved.length === 0 && cuts.length === 0) continue;
     const sales = selling.has(clientId)
-      ? await loadSales(transaction, clientId, now)
+      ? await readOpenSales(transaction, clientId, now)
       : [];
     clients.push({
       clientId,
@@ -196,7 +166,17 @@ export const writeClosureOfPlans = async (
     await cutSpentPlan(transaction, studioClosureId, cut, actor, now);
   }
   for (const clientId of await clientsPausedAhead(transaction, clients, now)) {
-    await carryPausesAhead(transaction, { clientId, actor, now });
+    const gained = await carryPausesAhead(transaction, {
+      clientId,
+      actor,
+      now,
+    });
+    await moveSalesPastPauses(transaction, {
+      clientId,
+      gained,
+      cause: { studioClosureId },
+      now,
+    });
   }
 };
 

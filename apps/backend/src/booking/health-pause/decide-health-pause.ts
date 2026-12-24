@@ -1,10 +1,12 @@
 import type { Prisma } from '../../generated/prisma/client';
+import { addCivilDays } from '../../time/bolivia-time';
 import { civilListDate } from '../../time/list-moment';
 import { pausesReached } from '../payments/carry-pauses';
 import { readPausesAhead } from '../payments/carry-pauses-ahead';
-import { noClosedDays } from '../studio-closures/closed-days';
+import { noClosedDays, openDaysIn } from '../studio-closures/closed-days';
 import { lastAttendedOn } from './health-pause-blocker';
 import { HealthPauseError } from './health-pause-errors';
+import { moveSales } from './later-plans';
 import {
   loadHealthPauseFacts,
   type LoadedHealthPause,
@@ -15,6 +17,21 @@ import {
   type HealthPauseOutcome,
 } from './plan-health-pause';
 import type { StoredHealthPause } from './stored-health-pause';
+
+// A sale not confirmed yet follows the days her last plan gained with them.
+const salesPastPauses = (
+  { sales, closedDays = noClosedDays }: LoadedHealthPause['facts'],
+  { movedSales }: HealthPauseOutcome,
+  gained: HealthPauseDates,
+): HealthPauseOutcome['movedSales'] => {
+  const byId = (moved: HealthPauseOutcome['movedSales']) =>
+    new Map(moved.map((sale) => [sale.id, sale] as const));
+  const before = byId(movedSales);
+  const now = sales.map((sale) => before.get(sale.id) ?? sale);
+  const days = openDaysIn(gained, closedDays);
+  const after = moveSales(now, () => days, gained.endsOn, closedDays);
+  return [...new Map([...before, ...byId(after)]).values()];
+};
 
 // Her last plan may now reach a pause that a renewal had left further ahead,
 // whose days count for no plan yet (booking ADR-0005).
@@ -41,10 +58,18 @@ const withPausesAhead = async (
   ).at(-1);
   if (last === undefined) return outcome;
   const { planEndsOn } = last;
+  const longer = {
+    ...outcome,
+    endsOnBeforeAhead: plan.endsOn,
+    movedSales: salesPastPauses(loaded.facts, outcome, {
+      startsOn: addCivilDays(plan.endsOn, 1),
+      endsOn: planEndsOn,
+    }),
+  };
   return ahead.plan.id === outcome.subscriptionId
-    ? { ...outcome, planEndsOn }
+    ? { ...longer, planEndsOn }
     : {
-        ...outcome,
+        ...longer,
         movedPlans: [
           ...outcome.movedPlans.filter(({ id }) => id !== ahead.plan.id),
           { id: ahead.plan.id, startsOn: plan.startsOn, endsOn: planEndsOn },

@@ -107,6 +107,8 @@ export type HealthPauseOutcome = {
   days: number;
   planEndsOnBefore: Date;
   planEndsOn: Date;
+  /** Her last plan's end without the pauses further ahead it now reaches. */
+  endsOnBeforeAhead?: Date;
   canBookFrom: Date;
   returned: HealthPauseReturn[];
   movedPlans: (HealthPauseDates & { id: string })[];
