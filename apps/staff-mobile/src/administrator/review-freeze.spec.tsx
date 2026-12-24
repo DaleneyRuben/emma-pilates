@@ -274,7 +274,7 @@ describe("freeze review", () => {
         nextPlanStartsOnAfter: "2027-01-16",
         cancelledBookings: [],
       },
-      "Pausas, 0, Al día",
+      "Pausas, Al día",
       "Ver la pausa de",
     );
 
@@ -284,7 +284,7 @@ describe("freeze review", () => {
   });
 
   it("names who approved it and the new plan end", async () => {
-    const screen = await openReview(approvedFreeze, "Pausas, 0, Al día", "Ver la pausa de");
+    const screen = await openReview(approvedFreeze, "Pausas, Al día", "Ver la pausa de");
 
     expect(
       screen.getByText("Aprobada por Paola Mendoza el dom 8 nov a las 10:15"),
@@ -301,7 +301,7 @@ describe("freeze review", () => {
   });
 
   it("names who refused it and keeps the plan end", async () => {
-    const screen = await openReview(refusedFreeze, "Pausas, 0, Al día", "Ver la pausa de");
+    const screen = await openReview(refusedFreeze, "Pausas, Al día", "Ver la pausa de");
 
     expect(
       screen.getByText("Rechazada por Paola Mendoza el sáb 7 nov a las 18:40"),
@@ -313,7 +313,7 @@ describe("freeze review", () => {
   it("shows the stored refusal reason of a refused freeze", async () => {
     const screen = await openReview(
       { ...refusedFreeze, refusalReason: "Faltan días de aviso" },
-      "Pausas, 0, Al día",
+      "Pausas, Al día",
       "Ver la pausa de",
     );
 
@@ -321,7 +321,7 @@ describe("freeze review", () => {
   });
 
   it("leaves the refusal reason row out when none was given", async () => {
-    const screen = await openReview(refusedFreeze, "Pausas, 0, Al día", "Ver la pausa de");
+    const screen = await openReview(refusedFreeze, "Pausas, Al día", "Ver la pausa de");
 
     expect(screen.queryByText("Motivo del rechazo")).toBeNull();
   });

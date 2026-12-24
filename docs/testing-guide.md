@@ -13209,14 +13209,9 @@ L. **Staff payments (owner, 2026-11-28; boards E-D01, E-D31–E-D34,
       moves to Pagado with **Ver comprobante**, and the Salary Payment
       carries the amount and day chosen.
    5. **Staff app, Administrator home (E-D01).** Paola's **Pagos** opens
-      the Mosaico: the block «Por confirmar · N · Bs … en total» (it opens
-      the payments to confirm), the tiles Sueldos («N por pagar»), Caja de
-      hoy («Sin cerrar» while a Branch is open), Fallas de equipos
-      («Abiertas», opening the busiest Branch) and Pausas («Por
-      revisar»), and the row «Facturas por subir · N». A tile with nothing
-      pending says «Al día»; with no payment to confirm the block is the
-      small «Todo al día» card; after confirming a payment she lands back
-      on the home with the toast. «Cancelar una clase» is in Horario only.
+      the payments to confirm and eight boxes (since 1.7.0, Test 287 A);
+      after confirming a payment she lands back on the home with the
+      toast. «Cancelar una clase» is in Horario only.
    6. **Sueldos del personal (E-D31).** The Sueldos tile opens «Por pagar ·
       N · Bs … en total» and the cards Por pagar / Más adelante / Pagado,
       with «QR con problema», «Desde el 8 dic» or «Pagado el 25 nov» under
@@ -16188,3 +16183,17 @@ G. **Referidos on the web.** A friend with no free class who bought reads «Se s
 H. **A friend from the desk.** The Assistant invites a Client with the host's code, or the Administrator adds it on the client's record: she is in **Tus invitadas** and in **Referidos**, dated the day she was registered, and counts in «N referidas en total». Correct the code to another host before she has a free class or buys: she moves to that list. Afterwards she stays with the host who gave her the free class, or whose Plan already received one for her purchase. An invitation removed before it is activated is in none.
 
 Specs: `invite-reward-every-friend.integration-spec.ts`, `invite-reward-kept.integration-spec.ts`, `invite-code-from-the-desk.integration-spec.ts`, `invite-reward-any-order.integration-spec.ts`, `invitation-before-opening.integration-spec.ts`.
+
+## Test 287: the design improvements of 1.7.0, Staff app (owner, 2026-12-24)
+
+No server, contract or native change. Walk each part on a phone, one of 320, with large letters, on an Android tablet and on an iPad on its side.
+
+A. **The Administrator's Inicio (8D).** The payments to confirm lead; under them eight boxes that never change place: Sueldos, Caja de hoy, Fallas, Pausas, Asistencia, Días libres, Clientas, Facturas. Two in a row on a phone; on a tablet the payments go across and the boxes stand four in a row.
+   - What waits carries its figure and a soft shadow: «Bs 4.200 · Sueldos · 2 por pagar», «Bs 850 · Caja de hoy · Esperado · sin cerrar», «6 · Clientas · Para contactar», «4 · Facturas · Por subir». What does not is low, with a fine line and «Al día» («Cuadra» for the cash once every Branch closed).
+   - With no payment waiting and all eight up to date: «Todo al día · No hay pagos por confirmar». With no payment but something else waiting, only «No hay pagos por confirmar». Both open Pagos, for «Revisados».
+   - Close a cash box short of Bs 20: «Faltan Bs 20» in red; a tablet adds «· 1 sucursal».
+   - A count that cannot be read shows «—», never «Al día», under «No pudimos cargar lo de hoy.» and **Reintentar**.
+   - An amount too long for its box, or large letters: the icon goes, the amount stays whole. While it loads, the grey shapes are those of the boxes.
+   - The Coordinator's Inicio is as before.
+
+Specs: `administrator-home.spec.tsx`, `home-box.spec.tsx`.
