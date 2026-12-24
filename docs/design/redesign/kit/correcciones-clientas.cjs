@@ -1,4 +1,4 @@
-// Follow-up 350: client boards that had fallen behind the texts approved in the 1.7.0 audit or behind the app.
+// Follow-ups 350 and 352: client boards that had fallen behind the texts approved in the 1.7.0 audit or behind the app.
 // Runs last: conexion.cjs and salud/ still draw from the boards as they were before these corrections.
 const fs = require('fs');
 const path = require('path');
@@ -111,6 +111,9 @@ const corregir = (design) => {
   // --- Tablet: 19Tp has the heading and the column of 19T. ---
   for (const n of variantes('19Tp-notificaciones-empezo-la-preventa')) corrige(n,
     [/132px;display:flex;flex-direction:column;gap:10px"><div style="align-self:center;width:720px;max-width:100%;display:flex;flex-direction:column;gap:10px" data-c="columna"><div style="display:flex;flex-direction:column;gap:8px" data-c="encabezado"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><a style="([^"]*)"([^>]*>.*?<\/a>)(<a [^>]*data-c="boton">.*?<\/a>)<\/div>(<h1 .*?<\/h1>)<\/div>/, (m, estilo, volver, boton, h1) => `132px;display:flex;flex-direction:column;gap:14px"><div style="display:flex;flex-direction:column;gap:8px" data-c="encabezado"><a style="${estilo.replace('min-height:44px;', 'min-height:44px;align-self:flex-start;')}"${volver}<div style="display:flex;align-items:flex-end;justify-content:space-between;gap:16px">${h1}${boton}</div></div><div style="align-self:center;width:640px;max-width:100%;display:flex;flex-direction:column;gap:12px" data-c="columna">`]);
+
+  // --- 352: waiting is not an error, so the notice's clock and words are Plomo. ---
+  for (const n of ['C01b2g-registrate-demasiadas-solicitudes', 'C01b2h-registrate-demasiadas-solicitudes-final', 'C01m4-cambiar-correo-demasiadas-solicitudes', 'C20l-recuperar-limite']) corrige(`phone/${n}.dc.html`, ['stroke="#A04640"', 'stroke="currentColor"'], [/<span style="color:#A04640;(?=[^>]*>Demasiadas solicitudes)/, '<span style="']);
 
   // --- New: «Marcar leídas» was refused, over the unchanged list. ---
   const noSeMarcaron = cambia(avisoRojo, 'Ya no se puede cancelar: falta menos que la ventana de cancelación.', 'No pudimos marcarlas como leídas.', 'C05i');

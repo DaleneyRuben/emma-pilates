@@ -605,7 +605,7 @@ if (CONVERT) {
   n += require('./salud/index.cjs').dibujar(path.join(out, 'design')).length;
   // 349: the boards without a connection.
   n += require('./conexion.cjs')(path.join(out, 'design')).length;
-  // 350: the client boards that had fallen behind the approved texts or the app.
+  // 350 and 352: the client boards that had fallen behind the approved texts or the app.
   n += require('./correcciones-clientas.cjs').corregir(path.join(out, 'design')).length;
   console.log(`${n} boards converted`);
   return;
