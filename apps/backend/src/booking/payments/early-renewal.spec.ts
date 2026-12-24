@@ -60,7 +60,7 @@ describe('decideRenewal', () => {
       chosen: false,
       subscriptionIdToEndEarly: 'current',
       endsOn: today,
-      classesMove: true,
+      classesMove: 'all',
     });
   });
 

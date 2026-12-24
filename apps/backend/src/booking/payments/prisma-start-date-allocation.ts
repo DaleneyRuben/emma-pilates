@@ -8,7 +8,11 @@ import {
 } from '../../system-identity/authentication/audit-actor';
 import type { AuthenticatedPrincipal } from '../../system-identity/authentication/resolve-authenticated-principal';
 import { boliviaDate } from '../../time/bolivia-time';
-import { decideRenewal, type RenewalDecision } from './early-renewal';
+import {
+  decideRenewal,
+  type ClassesThatMove,
+  type RenewalDecision,
+} from './early-renewal';
 import { PaymentRuleError } from './payment-errors';
 import type { ActiveSubscriptionFacts } from './purchase-eligibility';
 import { resolveStartDate } from './start-date';
@@ -95,7 +99,7 @@ export const allocateStartDate = (input: {
   startsOn: Date;
   subscriptionIdToEndEarly: string | null;
   endsOn?: Date;
-  classesMove?: true;
+  classesMove?: ClassesThatMove;
 } => {
   const running =
     input.active !== null &&
@@ -145,6 +149,11 @@ export const allocateStartDate = (input: {
     lastBookedOn !== null &&
     renewal.startsOn.getTime() <= lastBookedOn.getTime()
   ) {
+    // Paid already, for a day her pass could not know when she booked: the
+    // class passes to the Plan with what pays for it (owner, 2026-12-24).
+    if (input.sold === true && input.active.guestPass === true) {
+      return { ...renewal, classesMove: 'booked' };
+    }
     throw rule(
       'start_date_before_booked_class',
       'The Plan must start after the class the current pass holds',

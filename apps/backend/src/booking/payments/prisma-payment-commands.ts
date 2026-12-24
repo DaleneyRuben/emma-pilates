@@ -1086,7 +1086,7 @@ export function createPrismaPaymentCommands(
         await readIsFounder(transaction, payment.clientId),
       );
       if (
-        allocated.classesMove === true &&
+        allocated.classesMove !== undefined &&
         allocated.subscriptionIdToEndEarly !== null
       ) {
         await moveReturnedClasses(
@@ -1101,6 +1101,7 @@ export function createPrismaPaymentCommands(
             from: allocated.subscriptionIdToEndEarly,
             to: subscriptionId,
             startsOn,
+            classes: allocated.classesMove,
           },
         );
       }
