@@ -100,7 +100,14 @@ export const restorePlansCutBySale = async (
     // the day that courtesy is voided too.
     const replaced =
       !metadata.expired && plan.state === SubscriptionState.EXPIRED;
-    asCut.set(plan.id, { startsOn: plan.startsOn, endsOn: plan.endsOn });
+    // A closure may have cut it again under the same sale: its pauses are
+    // counted once, and what she had is the end before the first is undone.
+    const pausesChanged = asCut.has(plan.id)
+      ? 0
+      : (changedSince.get(plan.id) ?? 0);
+    if (!asCut.has(plan.id)) {
+      asCut.set(plan.id, { startsOn: plan.startsOn, endsOn: plan.endsOn });
+    }
     // Days the studio closed since are not days the sale cut.
     const cutDays = daysCut(
       metadata,
@@ -108,7 +115,7 @@ export const restorePlansCutBySale = async (
     );
     const endsOn = addOpenDays(
       plan.endsOn,
-      cutDays + (changedSince.get(plan.id) ?? 0),
+      cutDays + pausesChanged,
       closedDays,
     );
     await transaction.subscription.update({

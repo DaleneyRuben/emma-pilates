@@ -197,6 +197,8 @@ type PlanCut = {
   actor: AuditActor;
   now: Date;
   paymentId: string;
+  /** It takes only closed days, so her pauses keep what they gave the Plan. */
+  keepsPausedDays?: true;
 };
 
 // The audit is what a void reads to give the days back.
@@ -223,7 +225,10 @@ export const cutSubscription = async (
     });
   }
   const { actor } = input;
-  const pausedDays = await pausedDaysOf(transaction, input.subscriptionId);
+  const pausedDays =
+    input.keepsPausedDays === true
+      ? {}
+      : await pausedDaysOf(transaction, input.subscriptionId);
   await transaction.auditRecord.create({
     data: {
       actionCode: 'subscription.ended_early',

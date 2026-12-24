@@ -5,6 +5,7 @@ import { addCivilDays } from '../../time/bolivia-time';
 import {
   pauseCarriedAction,
   pausedDaysIn,
+  type PausedDays,
 } from '../health-pause/absorbed-days';
 import {
   openDaysIn,
@@ -229,14 +230,22 @@ export const handBackCarriedPauses = async (
   });
   const closed = await readClosedDays(transaction);
   const changed = new Map<string, number>();
+  // A closure may have cut the same plan again under this sale.
+  const pausedDaysByPlan = new Map<string, PausedDays>();
   for (const { targetId, metadata } of cuts) {
     if (targetId === null) continue;
+    pausedDaysByPlan.set(targetId, {
+      ...pausedDaysByPlan.get(targetId),
+      ...pausedDaysIn(metadata),
+    });
+  }
+  for (const [planId, pausedDays] of pausedDaysByPlan) {
     changed.set(
-      targetId,
+      planId,
       await daysChanged(
         transaction,
         plan,
-        { planId: targetId, pausedDays: pausedDaysIn(metadata) },
+        { planId, pausedDays },
         carried,
         closed,
       ),

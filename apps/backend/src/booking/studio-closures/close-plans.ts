@@ -1,3 +1,4 @@
+import { addCivilDays } from '../../time/bolivia-time';
 import { daysFrom, movePlans, moveSales } from '../health-pause/later-plans';
 import type { HealthPauseSale } from '../health-pause/plan-health-pause';
 import {
@@ -8,17 +9,26 @@ import {
   type ClosedDays,
 } from './closed-days';
 
-export type ClosingPlan = CivilRange & { id: string };
+export type ClosingPlan = CivilRange & {
+  id: string;
+  /** Running with no classes left: it delays nothing behind it. */
+  spent?: boolean;
+};
 
 export type ClosedPlans = {
   /** Every Plan whose dates change, in order. */
-  plans: (ClosingPlan & {
-    /** Closed days it gains; none when it only makes room for them. */
-    gained: number;
-    /** How far its end moved. */
-    moved: number;
-  })[];
+  plans: ClosedPlan[];
   sales: HealthPauseSale[];
+  /** Spent Plans that stop on the eve of the next, and the end they had. */
+  cuts: { id: string; fullEndsOn: Date; nextId: string; nextStartsOn: Date }[];
+};
+
+type ClosedPlan = CivilRange & {
+  id: string;
+  /** Closed days it gains; none when it only makes room for them. */
+  gained: number;
+  /** How far its end moved. */
+  moved: number;
 };
 
 const nothingLost = { now: () => 0, before: () => 0, moved: () => 0 };
@@ -54,35 +64,71 @@ const inRows = (plans: readonly ClosingPlan[]): ClosingPlan[][] => {
  * gains them; the next ones follow it as after a health pause, and gain what
  * is left of the closure when they start inside it.
  *
+ * A Plan with no classes left moves nobody (owner, 2026-12-23): it gains its
+ * days up to the eve of the next one, and the rest wait in the cut for the
+ * day that sale is voided.
+ *
  * `paused` are the days of her health pauses and Freezes: they gave her those
  * days already, so from now on the closure does and nothing is added.
  */
 export const closePlans = (input: ClosingInput): ClosedPlans => {
-  const rows = inRows(
-    [...input.plans].sort(
-      (one, other) => one.startsOn.getTime() - other.startsOn.getTime(),
-    ),
-  ).sort(
+  const plans = [...input.plans].sort(
+    (one, other) => one.startsOn.getTime() - other.startsOn.getTime(),
+  );
+  const nextOf = (plan: ClosingPlan): ClosingPlan | undefined =>
+    plan.spent === true
+      ? plans.find(({ startsOn }) => startsOn > plan.endsOn)
+      : undefined;
+  const rows = inRows(plans.filter((plan) => nextOf(plan) === undefined)).sort(
     (one, other) =>
       one.at(-1)!.endsOn.getTime() - other.at(-1)!.endsOn.getTime(),
   );
-  // An unconfirmed sale comes after everything she has.
-  const closed = rows.map((plans, index) =>
+  // An unconfirmed sale comes after everything she can still use.
+  const before = rows.filter((row) => row.at(-1)!.spent !== true).at(-1);
+  const closed = rows.map((row) =>
     closeRow({
       ...input,
-      plans,
-      sales: index === rows.length - 1 ? input.sales : [],
+      plans: row,
+      sales: row === before ? input.sales : [],
     }),
   );
+  const moved = closed.flatMap((row) => row.plans);
+  const cuts: ClosedPlans['cuts'] = [];
+  for (const plan of plans) {
+    const next = nextOf(plan);
+    if (next === undefined) continue;
+    const [full] = closeRow({ ...input, plans: [plan], sales: [] }).plans;
+    if (full === undefined) continue;
+    const { startsOn } = moved.find(({ id }) => id === next.id) ?? next;
+    const eve = addCivilDays(startsOn, -1);
+    if (full.endsOn <= eve) {
+      moved.push(full);
+      continue;
+    }
+    cuts.push({
+      id: plan.id,
+      fullEndsOn: full.endsOn,
+      nextId: next.id,
+      nextStartsOn: startsOn,
+    });
+    const days = daysFrom(plan.endsOn, eve);
+    if (days > 0) {
+      const gained = Math.min(full.gained, days);
+      moved.push({ ...full, endsOn: eve, gained, moved: days });
+    }
+  }
   return {
-    plans: closed
-      .flatMap((row) => row.plans)
-      .sort((one, other) => one.startsOn.getTime() - other.startsOn.getTime()),
-    sales: closed.at(-1)?.sales ?? [],
+    plans: moved.sort(
+      (one, other) => one.startsOn.getTime() - other.startsOn.getTime(),
+    ),
+    sales: closed.flatMap((row) => row.sales),
+    cuts,
   };
 };
 
-const closeRow = (input: ClosingInput): ClosedPlans => {
+const closeRow = (
+  input: ClosingInput,
+): Pick<ClosedPlans, 'plans' | 'sales'> => {
   const { before, after, paused } = input;
   const added = [...after].filter((day) => !before.has(day));
   const firstAdded = Math.min(...added);

@@ -233,7 +233,13 @@ const closeDays = async (
     people,
     { dependencies, principal, now },
   );
-  await writeClosureOfPlans(transaction, closure.id, plans, now);
+  await writeClosureOfPlans(
+    transaction,
+    closure.id,
+    plans,
+    auditActorOf(principal),
+    now,
+  );
   await addGainedDays(transaction, people, plans);
 
   const told = people.all();
