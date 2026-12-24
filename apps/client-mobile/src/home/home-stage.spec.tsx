@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
+import { act, cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
 import {
   addCivilDays,
   boliviaCivilDate,
@@ -46,6 +46,7 @@ const promotion = {
 async function openHome(
   [width, height]: readonly [number, number],
   routes: Parameters<typeof routeFetcher>[0] = {},
+  title = "Hola, Gilian",
 ) {
   jest.spyOn(Dimensions, "get").mockReturnValue({ fontScale: 1, height, scale: 2, width });
   const fetcher = routeFetcher({
@@ -62,7 +63,7 @@ async function openHome(
     ...routes,
   });
   const screen = await render(<App runtime={createClientRuntime(fetcher)} />);
-  await waitFor(() => expect(screen.getByText("Hola, Gilian")).toBeOnTheScreen(), {
+  await waitFor(() => expect(screen.getAllByText(title)[0]).toBeOnTheScreen(), {
     timeout: 10_000,
   });
   return screen;
@@ -197,10 +198,63 @@ describe("Inicio's big drawing", () => {
       expect(screen.queryByRole("button", { name: "Comprar un plan" })).toBeNull();
     });
 
-    it("says her bookings did not load, never that the class was used", async () => {
+    // Cancelled too late: the pass still names that class, but she holds no booking of it.
+    it("says the class was used once she cancelled it too late", async () => {
       const screen = await openHome(phone, {
         "/api/v1/clients/current/subscription": () => jsonResponse(guest(startsAt)),
-        "/api/v1/bookings": () => jsonResponse({}, 500),
+        "/api/v1/bookings": () => jsonResponse([]),
+      });
+
+      const card = within(await screen.findByTestId("home-guest-pass-card"));
+      expect(card.getByText("Clase de invitada usada")).toBeOnTheScreen();
+      expect(card.getByRole("button", { name: "Comprar un plan" })).toBeOnTheScreen();
+    });
+
+    it("shows the Plan she bought once she cancelled it too late", async () => {
+      const screen = await openHome(phone, {
+        "/api/v1/clients/current/subscription": () => jsonResponse(later),
+        "/api/v1/bookings": () => jsonResponse([]),
+      });
+
+      const card = within(await screen.findByTestId("home-guest-pass-card"));
+      expect(card.getByText("Tu plan · 8 clases")).toBeOnTheScreen();
+      expect(card.getByText("Tu clase de invitada ya se usó.")).toBeOnTheScreen();
+    });
+
+    it("keeps Inicio loading until her bookings arrive", async () => {
+      let answer: (response: Response) => void = () => undefined;
+      const waiting = new Promise<Response>((resolve) => (answer = resolve));
+      const screen = await openHome(
+        phone,
+        {
+          "/api/v1/clients/current/subscription": () => jsonResponse(guest(startsAt)),
+          "/api/v1/bookings": (() => waiting) as never,
+        },
+        "Inicio",
+      );
+      // Everything else has answered by then.
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 300));
+      });
+      expect(screen.getByLabelText("Cargando inicio")).toBeOnTheScreen();
+      expect(screen.queryByText("Hola, Gilian")).toBeNull();
+
+      await act(async () => answer(jsonResponse([booked])));
+      expect(await screen.findByTestId("home-next-class-link")).toBeOnTheScreen();
+    });
+
+    it.each([
+      ["the server fails", () => jsonResponse({}, 500)],
+      [
+        "there is no connection",
+        () => {
+          throw new TypeError("Network request failed");
+        },
+      ],
+    ])("says her bookings did not load when %s", async (_name, bookings) => {
+      const screen = await openHome(phone, {
+        "/api/v1/clients/current/subscription": () => jsonResponse(guest(startsAt)),
+        "/api/v1/bookings": bookings,
       });
 
       expect(

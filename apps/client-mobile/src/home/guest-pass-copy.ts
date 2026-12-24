@@ -16,15 +16,6 @@ export type GuestPassCopy = {
 };
 
 /**
- * Her free class is booked and still ahead. Until it is over Inicio shows only
- * that class, never «Clase de invitada usada» (2026-12-24).
- */
-export function guestClassAhead(view: Pick<ClientSubscriptionDto, "subscription">, now: Date) {
-  const startsAt = view.subscription?.guestPass?.usedClassStartsAt ?? null;
-  return startsAt !== null && new Date(startsAt) > now;
-}
-
-/**
  * Walkthrough n.º 56, 57 and 60: a Guest Pass reads as one free class, never
  * as a Plan with 0 classes left; booked or used, it names the class; and once she
  * has bought a Plan, that Plan takes its place. Inicio and Mi plan share these
@@ -32,7 +23,8 @@ export function guestClassAhead(view: Pick<ClientSubscriptionDto, "subscription"
  */
 export function guestPassCopy(
   view: Pick<ClientSubscriptionDto, "status" | "subscription" | "nextSubscription">,
-  now = new Date(),
+  /** She holds that class (`guestClassState`): only Mi plan says it. */
+  booked = false,
 ): GuestPassCopy | null {
   const subscription = view.subscription;
   const pass = subscription?.guestPass;
@@ -54,8 +46,7 @@ export function guestPassCopy(
   const { weekday, day } = agendaDayChipLabel(boliviaCivilDate(new Date(pass.usedClassStartsAt)));
   const classTime = `${weekday} ${day}, ${formatStartTime(pass.usedClassStartsAt)}`;
   const next = view.nextSubscription;
-  // Only Mi plan says it: Inicio shows the class itself.
-  if (guestClassAhead(view, now)) {
+  if (booked) {
     return {
       title: "Tu clase gratis está reservada",
       note: classTime,

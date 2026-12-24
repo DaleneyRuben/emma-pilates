@@ -9998,7 +9998,11 @@ C. **The guest class (n.º 57).** Open a class: the footer reads «Es tu clase
    «Clase de invitada usada» with its day and time («Lun 16, 16:00») and
    **Comprar un plan**. Mi plan reads «Tu clase gratis está reservada» with
    that day and time until then, also with a Plan bought, whose first day stays
-   on the screen; after it, «Clase de invitada usada» with a clock. Another class now shows «No te quedan clases en tu plan.»,
+   on the screen; after it, «Clase de invitada usada» with a clock.
+   Book again and cancel too late, with the class still ahead: Inicio and Mi
+   plan say it was used, as after the class. Stop the server before her
+   bookings are read once: both say «No pudimos cargar tus reservas.», never an
+   empty Inicio. Another class now shows «No te quedan clases en tu plan.»,
    **Reservar esta clase** off and **Comprar un plan**. Cancel the guest class: the
    pass is free again and the cards go back to B. By API,
    `GET /api/v1/clients/current/subscription` carries

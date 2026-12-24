@@ -24,7 +24,6 @@ const kind = (input: Partial<Input>) =>
   homeStageCase({
     ahead: null,
     hasActivePlan: false,
-    now: new Date("2026-11-27T12:00:00.000Z"),
     planOnTheWay: false,
     purchase: null,
     quiet: true,
@@ -54,13 +53,13 @@ describe("homeStageCase", () => {
     expect(kind({ ahead, hasActivePlan: true, quiet: false })).toBeUndefined();
   });
 
-  it("draws the guest's arch until her free class is booked, and once it is over", () => {
+  it("draws the guest's arch until her free class is booked, and once it is used", () => {
     const guest = (used: string | null, extra: Partial<Input> = {}) =>
       kind({ hasActivePlan: true, view: guestView(used), ...extra });
     expect(guest(null)).toBe("guest");
     expect(guest("2026-11-25T14:00:00.000Z")).toBe("guest");
-    // Its booking leads Inicio; the drawing must not flash before it.
-    expect(guest("2026-11-28T14:00:00.000Z")).toBeUndefined();
+    // Its booking leads Inicio.
+    expect(guest("2026-11-28T14:00:00.000Z", { quiet: false })).toBeUndefined();
     expect(guest(null, { purchase })).toBeUndefined();
   });
 });

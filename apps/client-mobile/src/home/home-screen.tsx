@@ -34,7 +34,7 @@ import type { HomeNavigation } from "./home-navigation";
 import { HomeOpenPurchase } from "./home-open-purchase";
 import { HomeLoading } from "./home-loading";
 import { evaluationShortcut, referralShortcut } from "./home-format";
-import { guestClassAhead } from "./guest-pass-copy";
+import { guestClassState } from "./guest-class";
 import { GuestPassCard, InactiveInviteNotice, PurchasePlanCard } from "./home-plan-card";
 import { PlanRow } from "./home-plan-row";
 import { bookingOpensForPlan, PlanToStartCard } from "./plan-to-start-card";
@@ -87,13 +87,7 @@ export function HomeScreen() {
   // receipt is in review never sees «Comprar un plan» flash first.
   const purchasePending = paymentPending || openPurchase.query.isLoading;
   if (profile.isPending || subscription.isPending || purchasePending) {
-    return (
-      // Owner decision 9 (C02i): the title and the shape of Inicio.
-      <Screen>
-        <ScreenHeader title="Inicio" />
-        <HomeLoading />
-      </Screen>
-    );
+    return <LoadingHome />;
   }
 
   // Audit 1.7.0, cause A: a Payment the server failed to read may be in
@@ -136,7 +130,8 @@ export function HomeScreen() {
     studioRules?.plansFromPriceCentavos === null && !hasActivePlan && nothingBought;
   // C02f: a Guest Pass is not a paid Plan; its card is the screen's offer.
   const guestPass = hasActivePlan && view.subscription?.guestPass !== undefined;
-  const guestBooked = guestPass && guestClassAhead(view, new Date());
+  const guestClass = guestPass ? guestClassState(view, bookings, new Date()) : "settled";
+  if (guestClass === "loading") return <LoadingHome />;
   // Follow-up 331 (C2, C5): an observed payment holds the Plan, so Inicio
   // offers no booking and no plan row, as without a Plan.
   const bookable = hasActivePlan && pause === undefined;
@@ -145,7 +140,7 @@ export function HomeScreen() {
       ? nextBookedClass(bookings.data.data)
       : undefined;
   // Audit 1.7.0, cause A: without them her next class only disappeared.
-  const bookingsUnread = hasActivePlan && serverFailed(bookings);
+  const bookingsUnread = (hasActivePlan && serverFailed(bookings)) || guestClass === "unread";
   const today = boliviaCivilDate(new Date());
   const ranOut =
     view.classesRanOut === true && nothingBought && nextClass === undefined && !bookingsUnread;
@@ -218,7 +213,7 @@ export function HomeScreen() {
             pause !== undefined ||
             !nothingBought ||
             freezeNotice !== null ||
-            (guestPass && !guestBooked)
+            (guestPass && guestClass !== "booked")
           }
         />
       </View>
@@ -278,7 +273,6 @@ export function HomeScreen() {
     ahead:
       ahead !== null && aheadLeads ? { open: aheadOpen, opensOn: aheadOpensOn, plan: ahead } : null,
     hasActivePlan,
-    now: new Date(),
     planOnTheWay,
     purchase,
     quiet:
@@ -410,7 +404,7 @@ export function HomeScreen() {
             book={bookBlock}
             lead={leadBlock}
             pair={narrowPair ? "narrow" : pairedOnTablet ? "wide" : undefined}
-            plan={aheadLeads || guestBooked ? null : planBlock}
+            plan={aheadLeads || guestClass !== "settled" ? null : planBlock}
             planFirst={guestPass}
             promotions={promotionsBlock}
             shortcuts={shortcutsBlock}
@@ -424,6 +418,16 @@ export function HomeScreen() {
         </TabletColumn>
       </BandScrollView>
       <PhonePrompt client={loadedProfile.data} />
+    </Screen>
+  );
+}
+
+/** Owner decision 9 (C02i): the title and the shape of Inicio. */
+function LoadingHome() {
+  return (
+    <Screen>
+      <ScreenHeader title="Inicio" />
+      <HomeLoading />
     </Screen>
   );
 }
