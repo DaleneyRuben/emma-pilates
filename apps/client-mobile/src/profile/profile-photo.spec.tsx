@@ -276,7 +276,7 @@ describe("Client profile photo", () => {
     expect(notice).toHaveStyle({ alignSelf: "stretch", backgroundColor: "#FAF7F2" });
     expect(notice).toHaveStyle({ borderColor: "#DABDB8", paddingHorizontal: 14 });
     const glyph = within(notice).getByTestId("glyph-alert", { includeHiddenElements: true });
-    expect(glyph).toHaveProp("stroke", "#4A4A4A");
+    expect(glyph).toHaveProp("stroke", "#A04640");
     expect(screen.getByRole("alert", { name: /No pudimos subir tu foto/ })).toBeOnTheScreen();
     expect(screen.getByText(/No pudimos subir tu foto/)).toHaveStyle({
       color: "#4A4A4A",
