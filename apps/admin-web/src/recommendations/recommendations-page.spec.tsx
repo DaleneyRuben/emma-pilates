@@ -144,7 +144,7 @@ describe("Qué puedes hacer (9F)", () => {
 
     const rows = within(await section()).getAllByRole("listitem");
     expect(rows.map((row) => row.textContent)).toEqual([
-      "Escribe a Elena ParedesYa reservó.",
+      "Escribe a Elena ParedesResuelta.",
       "Revisa el horario de Lorena CruzResuelta.",
       "Escribe a Camila RojasDescartada.",
     ]);

@@ -16,6 +16,7 @@ import {
 } from "../components/ui/segmented";
 import { cn } from "../lib/cn";
 import { FinancePanel } from "./finance-panel";
+import { incomeRows } from "./income-rows";
 import { MonthChart } from "./month-chart";
 import {
   expenseReportQueryOptions,
@@ -101,6 +102,7 @@ export function ReportPage({
     enabled: !finance,
   });
   const comparison = useMonthComparison(range, today, branchId, !finance);
+  const branchName = branchId === undefined ? undefined : (branch?.name ?? "");
   const failed = income.isError ? income : expenses.isError ? expenses : null;
   const scope =
     branchId === undefined
@@ -183,9 +185,7 @@ export function ReportPage({
           <ReportTiles
             income={income.data}
             expenses={expenses.data}
-            branchName={
-              branchId === undefined ? undefined : (branch?.name ?? "")
-            }
+            branchName={branchName}
             change={comparison.change}
           />
           {still ? (
@@ -210,7 +210,12 @@ export function ReportPage({
       {finance ? null : (
         <RevenueSection
           month={range.to.slice(0, 7)}
-          branchName={branchId === undefined ? undefined : (branch?.name ?? "")}
+          branchName={branchName}
+          incomeRows={
+            failed !== null || income.data === undefined
+              ? []
+              : incomeRows(income.data, branchName, comparison.change)
+          }
         />
       )}
     </article>

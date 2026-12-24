@@ -127,7 +127,9 @@ describe("AW16 Reporte month against month", () => {
       target: { value: centro.id },
     });
 
-    await screen.findByText("Pagos en efectivo cobrados en Centro.");
+    await screen.findByText("Pagos en efectivo cobrados en Centro.", {
+      selector: "[aria-label='Entró'] *",
+    });
     const table = await screen.findByRole("table", {
       name: "Este mes y el anterior",
     });
@@ -135,6 +137,34 @@ describe("AW16 Reporte month against month", () => {
       within(row(table, "Entró")).getAllByRole("cell", { name: "Bs 780" }),
     ).toHaveLength(2);
     expect(within(table).queryByRole("cell", { name: /Sueldos/ })).toBeNull();
+  });
+
+  // The card says only what it counts; the change is not lost.
+  it("keeps one Branch's change in the accountant's detail", async () => {
+    server.use(
+      ...reportHandlers(
+        (params) =>
+          jsonResponse({
+            ...centroIncome,
+            totalCentavos: isAugust(params) ? 40_000 : 60_000,
+          }),
+        () => jsonResponse(centroExpenses),
+      ),
+    );
+    const { user } = renderAdmin(
+      `/informes/dinero?branch=${centro.id}&from=2026-09-01&to=2026-09-30`,
+    );
+    await user.click(
+      await screen.findByRole("button", {
+        name: "Ver detalle para mi contador",
+      }),
+    );
+
+    const change = await screen.findByText("50 % más que en agosto.");
+    expect(change.parentElement).toHaveTextContent("EntróBs 600");
+    expect(screen.getByRole("region", { name: "Entró" })).not.toHaveTextContent(
+      /que en agosto/,
+    );
   });
 
   it("leaves the tables of the range below the comparison", async () => {
