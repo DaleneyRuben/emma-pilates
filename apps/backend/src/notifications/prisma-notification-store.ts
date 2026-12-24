@@ -263,21 +263,22 @@ export const createNotificationStore = (prisma: PrismaClient) => ({
         data: { deletedAt: null },
       })
       .then((result) => result.count),
-  markRead: (input: {
+  /**
+   * Counts one she had read already, and leaves the hour she did: the phone
+   * keeps the notice, and the app opens nothing for one it cannot find.
+   */
+  markRead: async (input: {
     notificationId: string;
     accountId: string;
     readAt: Date;
-  }): Promise<number> =>
-    prisma.notification
-      .updateMany({
-        where: {
-          id: input.notificationId,
-          accountId: input.accountId,
-          readAt: null,
-        },
-        data: { readAt: input.readAt },
-      })
-      .then((result) => result.count),
+  }): Promise<number> => {
+    const own = { id: input.notificationId, accountId: input.accountId };
+    await prisma.notification.updateMany({
+      where: { ...own, readAt: null },
+      data: { readAt: input.readAt },
+    });
+    return prisma.notification.count({ where: own });
+  },
   markAllRead: (input: { accountId: string; readAt: Date }): Promise<number> =>
     prisma.notification
       .updateMany({
