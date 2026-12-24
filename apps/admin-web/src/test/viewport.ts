@@ -34,7 +34,7 @@ export function useWindowWidth(initial: number): (width: number) => void {
     current = initial;
     original = window.matchMedia;
     window.matchMedia = (query: string): MediaQueryList => ({
-      matches: current <= Number(/max-width: (\d+)px/.exec(query)?.[1] ?? 0),
+      matches: current <= Number(/max-width: ([\d.]+)px/.exec(query)?.[1] ?? 0),
       media: query,
       onchange: null,
       addEventListener: (_: string, listener: unknown) =>

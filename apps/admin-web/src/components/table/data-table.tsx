@@ -16,7 +16,10 @@ import {
 } from "../ui/table";
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "../../lib/cn";
-import { useMediaQuery } from "../../shell/use-media-query";
+import {
+  narrowViewportQuery,
+  useMediaQuery,
+} from "../../shell/use-media-query";
 import { CompactRow } from "./compact-row";
 import type { PageWindow } from "./pagination";
 import { ListRow, type RowCard } from "./list-row";
@@ -41,9 +44,6 @@ declare module "@tanstack/react-table" {
 }
 
 export type CardPart = "title" | "detail" | "status" | "actions" | "hidden";
-
-/** Below md (a phone) the list is rows, not a table. */
-export const phoneViewportQuery = "(max-width: 1023px)";
 
 type DataTableProps<Row> = {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- TanStack's accessor columns carry their own value type per column.
@@ -100,7 +100,7 @@ export function DataTable<Row>({
   template,
   columnGap = 12,
   asRows = false,
-  rowsQuery = phoneViewportQuery,
+  rowsQuery = narrowViewportQuery,
   selectedId,
   rowProps,
   pagination,
@@ -249,8 +249,12 @@ export function DataTable<Row>({
                   onClick === undefined ? undefined : "cursor-pointer",
                   grid !== undefined && [gridRow, "min-h-[72px] py-2.5"],
                   "data-selected:bg-primario data-selected:text-sobre-primario data-selected:hover:bg-primario",
+                  // RW-pagos-menu: 4 px of air around it, corners of 16. The
+                  // ring keeps the columns where they were.
+                  grid !== undefined &&
+                    "data-selected:rounded-[20px] data-selected:border-transparent data-selected:shadow-[inset_0_0_0_4px_var(--color-superficie)] has-[[aria-haspopup=menu][data-state=open]]:rounded-[20px] has-[[aria-haspopup=menu][data-state=open]]:border-transparent has-[[aria-haspopup=menu][data-state=open]]:shadow-[inset_0_0_0_4px_var(--color-superficie)]",
                   // The row whose «⋯» is open.
-                  "has-[[aria-haspopup=menu][data-state=open]]:bg-primario has-[[aria-haspopup=menu][data-state=open]]:text-sobre-primario",
+                  "group/fila has-[[aria-haspopup=menu][data-state=open]]:bg-primario has-[[aria-haspopup=menu][data-state=open]]:text-sobre-primario",
                   extra.className,
                 )}
               >
