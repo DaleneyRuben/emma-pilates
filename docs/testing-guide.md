@@ -3334,13 +3334,13 @@ admin web, as Tests 10 and 24 describe. Raise a transfer with a receipt as
    or capitals ("mariana").
 3. **Only pending rows open.** A **Confirmado** or **Rechazado** row does
    nothing; the row is the whole record.
-4. **Revisar pago.** Click a pending Client: the side panel (the whole screen
-   on a phone) shows the Client and Plan, **Monto a verificar**, the date,
-   **Transferencia**,
-   and the receipt image read straight from the API (never cached). A paid
+4. **Revisar pago.** Click a pending Client: the panel (the whole screen on a
+   phone) has her name and Plan, the receipt whole at its left, **Monto a
+   verificar**, **Enviado** and the invoice data (Test 287). The receipt is
+   read straight from the API (never cached). A paid
    Evaluation uses the same panel: its receipt lives on the Payment, and
-   confirming or rejecting it does not activate a Plan. **Ver en
-   grande** (or a click on the image) opens it above everything; Esc, the ✕,
+   confirming or rejecting it does not activate a Plan. The magnifier
+   (or a click on the image) opens it above everything; Esc, the ✕,
    or a click outside returns to the panel as it was.
 5. **Confirmar pago** asks first ("¿Confirmar el pago de Mariana Peña?"); after
    confirming, the panel closes, the page says "Pago de Mariana Peña
@@ -5857,7 +5857,7 @@ the deployed policy.
 
 1. Locally: `pnpm test:admin-e2e`. Expected: «serves the security headers and
    stays within its policy» passes, so no page logged «Refused to …», and
-   the overlays it opens (Isabel's «Revisar pago» panel, the enlarged
+   the overlays it opens (Isabel Arce's payment panel, the enlarged
    receipt, the confirmation) locked the page behind them (WEB-037).
 2. After a release: `curl -sI https://emma-pilates-admin.vercel.app/` and the
    staging host. Expected: `content-security-policy` ending in
@@ -16188,3 +16188,17 @@ G. **Referidos on the web.** A friend with no free class who bought reads «Se s
 H. **A friend from the desk.** The Assistant invites a Client with the host's code, or the Administrator adds it on the client's record: she is in **Tus invitadas** and in **Referidos**, dated the day she was registered, and counts in «N referidas en total». Correct the code to another host before she has a free class or buys: she moves to that list. Afterwards she stays with the host who gave her the free class, or whose Plan already received one for her purchase. An invitation removed before it is activated is in none.
 
 Specs: `invite-reward-every-friend.integration-spec.ts`, `invite-reward-kept.integration-spec.ts`, `invite-code-from-the-desk.integration-spec.ts`, `invite-reward-any-order.integration-spec.ts`, `invitation-before-opening.integration-spec.ts`.
+
+## Test 287: the receipt beside what to check (2026-12-24)
+
+Admin web, Dinero › Pagos, with a pending transfer. 1A of the owner's review. No contract change.
+
+A. **Laptop (1280 px or more).** Open a pending payment: the list narrows to name, Plan, date and amount, and the panel has the whole receipt at its left. At its right: her name and Plan, **Monto a verificar**, **Enviado**, «Próximo plan» or «Empieza» when it starts later, and **NIT o CI** with **Factura a nombre de**, or **Factura · No la pidió**. **Confirmar pago** and **Rechazar** are at the bottom.
+B. **Tablet.** On its side the panel is 720 px over the page. Upright, a card under «Revisar pago» with the receipt at its left.
+C. **Phone.** The amount, the whole receipt, the rows and the two buttons, full width.
+D. **Rechazar.** The reason takes the rows' place and the receipt stays in sight.
+E. **Any photo.** Upload a very long one, one on its side and a blurry one: each is whole in its place, with nothing cut. The magnifier opens it large; on a laptop a very long one scrolls.
+F. **No photo.** A receipt that fails says «No pudimos mostrar el comprobante.» with **Reintentar**; a deleted one, «El comprobante ya no está disponible.».
+G. **Decided meanwhile.** Confirm it in another window first: this one shows **Estado**, the **Motivo** only when it was rejected, and «Otra persona ya decidió este pago.», with no buttons.
+
+Specs: `payment-review.spec.tsx`, `payment-decision.spec.tsx`, `payment-decision-start-date.spec.tsx`, `payments-page.spec.tsx`.

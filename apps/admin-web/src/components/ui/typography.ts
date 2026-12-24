@@ -23,6 +23,8 @@ export const typeScale = {
   "titulo-pagina": { family: "Oranienbaum", size: 34, weight: 400 },
   /** A figure that leads a card. */
   "cifra-grande": { family: "Oranienbaum", size: 38, weight: 400 },
+  /** The amount to compare with a receipt (1A). */
+  monto: { family: "Oranienbaum", size: 50, narrow: 42, weight: 400 },
   /** A figure in a small card, and a section title. */
   cifra: { family: "Crimson Pro", size: 26, weight: 600 },
   /** The title of a panel, a dialog, a block. */

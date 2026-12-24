@@ -18,12 +18,12 @@ test("confirms one transfer and rejects another with a reason", async ({
   await expect(queue).toHaveText("Por revisar · 2");
 
   await page.getByRole("button", { name: "Mariana Peña", exact: true }).click();
-  const panel = page.getByRole("region", { name: "Revisar pago" });
+  const panel = page.getByRole("region", { name: "Mariana Peña" });
   await expect(panel.getByText("Monto a verificar")).toBeVisible();
   // Mariana has no earlier Plan, so this sale reserves her founder place
   // and the panel shows the 15 % price.
   await expect(panel.getByText("Bs 476", { exact: true })).toBeVisible();
-  await expect(panel.getByText(/^QR · /)).toBeVisible();
+  await expect(panel.getByText("Enviado")).toBeVisible();
   const receipt = panel.getByRole("img", {
     name: "Comprobante de Mariana Peña",
   });
@@ -57,13 +57,14 @@ test("confirms one transfer and rejects another with a reason", async ({
   await expect(queue).toHaveText("Por revisar · 1");
 
   await page.getByRole("button", { name: "Sofía Guzmán", exact: true }).click();
-  await expect(panel.getByText("Monto a verificar")).toBeVisible();
-  await panel.getByRole("button", { name: "Rechazar" }).click();
-  const reason = panel.getByRole("textbox", { name: "Motivo del rechazo" });
+  const next = page.getByRole("region", { name: "Sofía Guzmán" });
+  await expect(next.getByText("Monto a verificar")).toBeVisible();
+  await next.getByRole("button", { name: "Rechazar" }).click();
+  const reason = next.getByRole("textbox", { name: "Motivo del rechazo" });
   await expect(reason).toBeFocused();
-  const reject = panel.getByRole("button", { name: "Confirmar rechazo" });
+  const reject = next.getByRole("button", { name: "Confirmar rechazo" });
   await reject.click();
-  await expect(panel.getByText("Falta 1 dato para guardar")).toBeVisible();
+  await expect(next.getByText("Falta 1 dato para guardar")).toBeVisible();
   await reason.fill("El monto no coincide con el pago recibido.");
   await reject.click();
   await expect(

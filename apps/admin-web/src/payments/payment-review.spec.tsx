@@ -44,9 +44,14 @@ const open = async (name: string, role = "region") => {
   await rendered.user.click(await screen.findByRole("button", { name }));
   return {
     ...rendered,
-    panel: await screen.findByRole(role, { name: "Revisar pago" }),
+    panel: await screen.findByRole(role, {
+      name: role === "region" ? name : "Revisar pago",
+    }),
   };
 };
+
+const rowOf = (panel: HTMLElement, label: string) =>
+  within(panel).getByText(label, { selector: "dt" }).parentElement;
 
 describe("AW29 Revisar pago on a desktop browser", () => {
   useMockServer();
@@ -55,23 +60,18 @@ describe("AW29 Revisar pago on a desktop browser", () => {
     server.use(...signedInHandlers());
   });
 
-  it("puts the amount asked, the date, and the method above the receipt", async () => {
+  it("shows the receipt, the amount and the rows to check together", async () => {
     server.use(...answerReviews());
     const { panel } = await open("Sofía Guzmán");
 
     expect(panel).toHaveAttribute("data-presentation", "detail-column");
     expect(await within(panel).findByText("Monto a verificar")).toBeVisible();
-    expect(
-      within(panel).getAllByText("Sofía Guzmán · Paquete de 8 clases"),
-    ).toHaveLength(2);
+    // The Client is the panel's title and the Plan its line.
+    expect(within(panel).getByText("Paquete de 8 clases")).toBeVisible();
     expect(within(panel).getByText("Bs 500")).toBeInTheDocument();
-    expect(
-      within(panel).getByText("QR · lun 21 sept · 14:05"),
-    ).toBeInTheDocument();
-    expect(within(panel).getByText("Transferencia QR")).toBeInTheDocument();
-    expect(
-      within(panel).getByText("Bs 500 · lun 21 sept · 14:05"),
-    ).toBeInTheDocument();
+    expect(rowOf(panel, "Enviado")).toHaveTextContent("lun 21 sept · 14:05");
+    expect(within(panel).queryByText(/Comprobante|Transferencia/)).toBeNull();
+    expect(panel.querySelector('img[src^="/ilustraciones"]')).toBeNull();
     const receipt = within(panel).getByRole("img", {
       name: "Comprobante de Sofía Guzmán",
     });
@@ -79,7 +79,6 @@ describe("AW29 Revisar pago on a desktop browser", () => {
       "src",
       `${paymentsPath}/${sofiaPayment.id}/receipt`,
     );
-    expect(within(panel).getByText("Comprobante · JPG")).toBeInTheDocument();
     expect(
       within(panel).getByRole("button", { name: "Confirmar pago" }),
     ).toBeEnabled();
@@ -87,6 +86,76 @@ describe("AW29 Revisar pago on a desktop browser", () => {
       within(panel).getByRole("button", { name: "Rechazar" }),
     ).toBeEnabled();
     expect(reviewReads).toEqual([sofiaPayment.id]);
+  });
+
+  it("names whom the invoice is for, or says she did not ask for one", async () => {
+    server.use(
+      ...handlers((paymentId) =>
+        jsonResponse(
+          paymentId === sofiaPayment.id
+            ? reviewOf(sofiaPayment, {
+                invoiceData: { taxId: "4567812", name: "Sofía Guzmán Rojas" },
+              })
+            : reviewOf(luciaPayment, { invoiceData: null }),
+        ),
+      ),
+    );
+    const { panel, user } = await open("Sofía Guzmán");
+
+    await within(panel).findByText("Monto a verificar");
+    expect(rowOf(panel, "NIT o CI")).toHaveTextContent("4567812");
+    expect(rowOf(panel, "Factura a nombre de")).toHaveTextContent(
+      "Sofía Guzmán Rojas",
+    );
+    expect(within(panel).queryByText("Por emitir")).toBeNull();
+    expect(within(panel).queryByText(/Podrás subir la factura/)).toBeNull();
+
+    await user.click(
+      screen.getByRole("button", { name: luciaPayment.clientName }),
+    );
+    const next = await screen.findByRole("region", {
+      name: luciaPayment.clientName,
+    });
+    await within(next).findByText("Monto a verificar");
+    expect(rowOf(next, "Factura")).toHaveTextContent("No la pidió");
+  });
+
+  it("scrolls a very long receipt at a width that reads", async () => {
+    server.use(...answerReviews());
+    const { panel, user } = await open("Sofía Guzmán");
+    await user.click(
+      await within(panel).findByRole("button", { name: "Ver en grande" }),
+    );
+    const image = await screen.findByRole("img", {
+      name: "Comprobante de Sofía Guzmán, ampliado",
+    });
+    const size = (width: number, height: number) => {
+      Object.defineProperty(image, "naturalWidth", {
+        configurable: true,
+        value: width,
+      });
+      Object.defineProperty(image, "naturalHeight", {
+        configurable: true,
+        value: height,
+      });
+      fireEvent.load(image);
+    };
+
+    size(1170, 2532);
+    expect(image).not.toHaveAttribute("data-long");
+    size(1170, 8400);
+    expect(image).toHaveAttribute("data-long");
+  });
+
+  it("narrows the list beside the panel: no circles, no «Por revisar»", async () => {
+    server.use(...answerReviews());
+    await open("Sofía Guzmán");
+
+    const list = screen.getByRole("table");
+    expect(within(list).queryByText("Por revisar")).toBeNull();
+    expect(list.querySelector("[data-part=avatar]")).toBeNull();
+    expect(within(list).getAllByText("Paquete de 8 clases")[0]).toBeVisible();
+    expect(within(list).queryByText(/· QR/)).toBeNull();
   });
 
   it("never shows Credit lines, even on a Payment from before Credit was retired (PAY-005)", async () => {
@@ -139,20 +208,18 @@ describe("AW29 Revisar pago on a desktop browser", () => {
       screen.queryByRole("dialog", { name: "Comprobante ampliado" }),
     ).not.toBeInTheDocument();
     expect(
-      screen.getByRole("region", { name: "Revisar pago" }),
+      screen.getByRole("region", { name: "Sofía Guzmán" }),
     ).toBeInTheDocument();
 
     await user.click(
-      within(panel).getByRole("button", {
-        name: /Comprobante de Sofía Guzmán/,
-      }),
+      within(panel).getByRole("img", { name: "Comprobante de Sofía Guzmán" }),
     );
     const again = await screen.findByRole("dialog", {
       name: "Comprobante ampliado",
     });
     await user.click(within(again).getByRole("button", { name: "Cerrar" }));
     expect(
-      screen.getByRole("region", { name: "Revisar pago" }),
+      screen.getByRole("region", { name: "Sofía Guzmán" }),
     ).toBeInTheDocument();
   });
 
@@ -238,7 +305,8 @@ describe("AW29 Revisar pago on a desktop browser", () => {
     expect(
       await within(panel).findByText("Otra persona ya decidió este pago."),
     ).toBeInTheDocument();
-    expect(within(panel).getByText("Confirmado")).toBeInTheDocument();
+    expect(rowOf(panel, "Estado")).toHaveTextContent("Confirmado");
+    expect(within(panel).queryByText("Motivo")).toBeNull();
     expect(
       within(panel).queryByRole("button", { name: "Confirmar pago" }),
     ).not.toBeInTheDocument();

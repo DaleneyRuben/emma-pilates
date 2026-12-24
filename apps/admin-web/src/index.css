@@ -95,6 +95,8 @@
   --text-titulo-pagina--line-height: 1.1;
   --text-cifra-grande: 2.375rem;
   --text-cifra-grande--line-height: 1;
+  --text-monto: 3.125rem;
+  --text-monto--line-height: 1;
   --text-cifra: 1.625rem;
   --text-cifra--line-height: 1;
   --text-titulo-seccion: 1.5rem;
@@ -272,6 +274,20 @@
   letter-spacing: normal;
   text-transform: none;
   font-variant-numeric: tabular-nums;
+}
+
+/* The amount to compare with a receipt (1A); a little less on the phone. */
+@utility tipo-monto {
+  font-family: var(--font-titular);
+  font-size: 2.625rem;
+  font-weight: 400;
+  line-height: var(--text-monto--line-height);
+  letter-spacing: normal;
+  text-transform: none;
+  font-variant-numeric: tabular-nums;
+  @media (width >= 700px) {
+    font-size: var(--text-monto);
+  }
 }
 
 /* A figure in a small card, and a section title. */
