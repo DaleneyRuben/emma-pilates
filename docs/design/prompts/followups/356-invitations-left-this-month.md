@@ -28,13 +28,13 @@ The whole screen changes: a pink circle and two friends in the cobra pose, facin
 
 Measures, from the top of the screen, with the back control at 62 pt on a phone and 34 on a tablet:
 
-| | 390 × 844 | 320 × 568 | Tablet on its side | Tablet upright |
-| --- | --- | --- | --- | --- |
-| Each friend | 370 × 227.5 | 243 × 150 | 510 × 313 | 592 × 364 |
-| Friends, top | 124 | 58 | 40 | 110 |
-| Circle, size and top | 480, -164 | 394, -196 | 1100, -790 | 1010, -590 |
-| Title (Oranienbaum) | 44, two lines | 36, two lines | 56, one line | 68, two lines |
-| Code and button | screen - 48 | screen - 32 | 460, centred | 460, centred |
+|                      | 390 × 844     | 320 × 568     | Tablet on its side | Tablet upright |
+| -------------------- | ------------- | ------------- | ------------------ | -------------- |
+| Each friend          | 370 × 227.5   | 243 × 150     | 510 × 313          | 592 × 364      |
+| Friends, top         | 124           | 58            | 40                 | 110            |
+| Circle, size and top | 480, -164     | 394, -196     | 1100, -790         | 1010, -590     |
+| Title (Oranienbaum)  | 44, two lines | 36, two lines | 56, one line       | 68, two lines  |
+| Code and button      | screen - 48   | screen - 32   | 460, centred       | 460, centred   |
 
 The circle's gradient runs at 200° through #C8A09D, #DABDB8 (60 %) and #EFE1DD. The code is Crimson Pro 28, or 24 at 320 pt, 26 from nine letters and 21 from fifteen, spaced 0.04 em. The title grows up to 1.2 times with the phone's text size.
 
