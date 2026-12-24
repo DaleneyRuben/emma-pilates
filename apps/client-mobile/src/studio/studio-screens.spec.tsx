@@ -2,8 +2,7 @@ import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/re
 import { Linking } from "react-native";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
 
-import App from "../../App";
-import { openProfile, readRoutes, mockTabletWindow } from "../profile/profile-test-support";
+import { openProfile, readRoutes } from "../profile/profile-test-support";
 import { createClientRuntime, jsonResponse, routeFetcher, studioRules } from "../test-support";
 
 jest.setTimeout(20_000);
@@ -242,9 +241,9 @@ describe("the welcome (follow-up 332, M0)", () => {
     );
     expect(screen.getByText("Hola, Sofía")).toBeOnTheScreen();
     expect(screen.getByText("Cancela hasta 2 h 30 antes")).toBeOnTheScreen();
-    // Round 2 (C27): «Son obligatorias.» alone; the phone keeps the lead line.
     expect(screen.getByText("Son obligatorias.")).toBeOnTheScreen();
-    expect(screen.getByText("Tres cosas para tu primera clase:")).toBeOnTheScreen();
+    // Follow-up 361: the path of steps needs no lead line, on a phone either.
+    expect(screen.queryByText("Tres cosas para tu primera clase:")).toBeNull();
 
     await fireEvent.press(screen.getByRole("button", { name: "Empezar" }));
 
@@ -265,21 +264,6 @@ describe("the welcome (follow-up 332, M0)", () => {
       expect(screen.getByText("Si cancelas después, se descuenta")).toBeOnTheScreen(),
     );
     await waitFor(() => expect(marked).toHaveBeenCalledTimes(1));
-  });
-
-  // Round 2 (27T): the tablet drops the lead line.
-  it("leaves out the lead line on a tablet", async () => {
-    mockTabletWindow();
-    const screen = await render(
-      <App runtime={createClientRuntime(routeFetcher(homeRoutes(false, jest.fn())))} />,
-    );
-
-    await waitFor(
-      () => expect(screen.getByText("Bienvenida a Emma Pilates Studio")).toBeOnTheScreen(),
-      { timeout: 10_000 },
-    );
-    expect(screen.queryByText("Tres cosas para tu primera clase:")).toBeNull();
-    expect(screen.getByText("Son obligatorias.")).toBeOnTheScreen();
   });
 
   it("writes the studio's Cancellation Window in its tip", async () => {

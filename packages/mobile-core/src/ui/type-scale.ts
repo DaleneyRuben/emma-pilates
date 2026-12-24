@@ -140,6 +140,35 @@ export const textVariants = {
   "codigo-26": spacedCode(26),
   "codigo-24": spacedCode(24),
   "codigo-21": spacedCode(21),
+  /** «Elige tu próximo plan», in three lines beside the arch (follow-up 361). */
+  "proximo-34": tightTitle(34, 1.02),
+  "proximo-42": tightTitle(42, 1.02),
+  "proximo-44": tightTitle(44, 1.02),
+  "proximo-58": tightTitle(58, 1.02),
+  "proximo-62": tightTitle(62, 1.02),
+  /** The welcome (follow-up 361): its title by the screen, and its steps where they grow. */
+  "bienvenida-38": tightTitle(38, 1.1),
+  "bienvenida-58": tightTitle(58, 1.1),
+  "saludo-20": face(typeFaces.medium, 20, 1.35),
+  "paso-28": face(typeFaces.serif, 28, 1.2),
+  "paso-15": face(typeFaces.regular, 15, 1.35),
+  /** Mi plan's ring (follow-up 361): the count, on a phone and on a tablet, and its words there. */
+  "anillo-80": face(typeFaces.serif, 80, 1),
+  "anillo-104": face(typeFaces.serif, 104, 1),
+  "anillo-18": face(typeFaces.medium, 18, 1.3),
+  /** The payment in layers (follow-up 361): the amount on a tablet, and each step's title. */
+  "titulo-76": tightTitle(76),
+  "capa-titulo-19": face(typeFaces.serif, 19, 1.25),
+  "capa-titulo-20": face(typeFaces.serif, 20, 1.25),
+  "capa-titulo-22": face(typeFaces.serif, 22, 1.25),
+  "capa-titulo-24": face(typeFaces.serif, 24, 1.25),
+  /** «Revisa tu correo» (follow-up 361): its lines on a tablet, and its button. */
+  "cuerpo-20": face(typeFaces.regular, 20, 1.4),
+  "correo-21": face(typeFaces.semibold, 21, 1.4),
+  "boton-17": face(typeFaces.semibold, 17, 1.2),
+  /** «Tu pago está en revisión» (follow-up 361): its title at 320 pt and on a tablet. */
+  "titulo-34": tightTitle(34),
+  "titulo-78": tightTitle(78),
   cifra: face(typeFaces.serif, 26, 1.2),
   destacado: face(typeFaces.semibold, 19, 1.3),
   "titulo-fila": face(typeFaces.medium, 16, 1.35),
@@ -209,7 +238,7 @@ export const largeTextVariants: readonly TextVariant[] = [
   "destacado",
 ];
 
-/** The words of a layer in «Elige tu plan»: Plomo on each light one, Rosa empolvado too. */
+/** The words of a layer in «Elige tu plan» and the payment: Plomo on each light one, Rosa empolvado too. */
 export const layerTextVariants: readonly TextVariant[] = [
   "clases-28",
   "clases-31",
@@ -225,6 +254,11 @@ export const layerTextVariants: readonly TextVariant[] = [
   "capa-15-600",
   "capa-16-600",
   "capa-18-600",
+  "capa-titulo-19",
+  "capa-titulo-20",
+  "capa-titulo-22",
+  "capa-titulo-24",
+  "paso-15",
 ];
 
 /** One ink, and white on 600 (rule 5: never transparent). */

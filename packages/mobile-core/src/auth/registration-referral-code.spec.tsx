@@ -33,8 +33,8 @@ async function openWithCode(api: AuthenticationApi, code: string) {
   await fireEvent.changeText(screen.getByLabelText("Contraseña"), "pilates2026");
   await fireEvent.changeText(screen.getByLabelText("Confirmar contraseña"), "pilates2026");
   await fireEvent.press(screen.getByRole("radio", { name: "Facebook" }));
-  await fireEvent.press(screen.getByRole("button", { name: "¿Tienes un código de referido?" }));
-  await fireEvent.changeText(screen.getByLabelText("Código de referido"), code);
+  await fireEvent.press(screen.getByRole("radio", { name: "Recomendación de una amiga" }));
+  await fireEvent.changeText(screen.getByLabelText("Código de tu amiga (opcional)"), code);
   return screen;
 }
 
@@ -70,9 +70,24 @@ describe("«Crea tu cuenta» with a referral code", () => {
     );
   });
 
-  // Testing session, #18: another chip got selected while the note still
-  // credited Lucía's code, and the server stored «friend» anyway.
-  it("keeps the channel on the code's while a valid code is typed", async () => {
+  // Follow-up 362 (12A): her answer opens the place for the code.
+  it("opens only for a friend or a Trainer, each with its own label", async () => {
+    const screen = await render(<AuthenticationFlow api={createApiMock()} />);
+    await fireEvent.press(screen.getByRole("button", { name: "Regístrate" }));
+    expect(screen.queryByText("¿Tienes un código de referido?")).toBeNull();
+    expect(screen.queryByTestId("referral-code-block")).toBeNull();
+
+    await fireEvent.press(screen.getByRole("radio", { name: "Una instructora" }));
+    expect(screen.getByLabelText("Código de tu instructora (opcional)")).toBeOnTheScreen();
+
+    await fireEvent.press(screen.getByRole("radio", { name: "Recomendación de una amiga" }));
+    expect(screen.getByLabelText("Código de tu amiga (opcional)")).toBeOnTheScreen();
+
+    await fireEvent.press(screen.getByRole("radio", { name: "Google" }));
+    expect(screen.queryByTestId("referral-code-block")).toBeNull();
+  });
+
+  it("keeps a valid code, and sends it, when she changes her answer", async () => {
     const api = createApiMock({
       lookUpReferralCode: jest.fn().mockResolvedValue({
         code: "LUCIA",
@@ -84,12 +99,54 @@ describe("«Crea tu cuenta» with a referral code", () => {
     const screen = await openWithCode(api, "lucia");
     await screen.findByText("Código de Lucía");
 
-    const walkIn = screen.getByRole("radio", { name: "Pasé por el estudio" });
-    expect(walkIn).toBeDisabled();
-    await fireEvent.press(walkIn);
+    await fireEvent.press(screen.getByRole("radio", { name: "Instagram" }));
 
-    expect(walkIn).not.toBeChecked();
-    expect(screen.getByRole("radio", { name: "Recomendación de una amiga" })).toBeChecked();
+    expect(screen.getByRole("radio", { name: "Instagram" })).toBeChecked();
+    expect(screen.getByLabelText("Código de tu amiga (opcional)")).toHaveProp("value", "lucia");
+    expect(screen.getByText("Código de Lucía")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("button", { name: "Crear cuenta" }));
+    await waitFor(() =>
+      expect(api.register).toHaveBeenCalledWith(
+        expect.objectContaining({ acquisitionChannel: "instagram", referralCode: "lucia" }),
+      ),
+    );
+  });
+
+  it("closes and sends no code when she changes her answer over one that does not exist", async () => {
+    const api = createApiMock({
+      lookUpReferralCode: jest.fn().mockResolvedValue({
+        code: "LUCIAA",
+        holderFirstName: null,
+        holderKind: null,
+        status: "unknown",
+      }),
+    });
+    const screen = await openWithCode(api, "luciaa");
+    await screen.findByText(/No encontramos el código/);
+
+    await fireEvent.press(screen.getByRole("radio", { name: "Instagram" }));
+
+    expect(screen.queryByTestId("referral-code-block")).toBeNull();
+    await fireEvent.press(screen.getByRole("button", { name: "Crear cuenta" }));
+    await waitFor(() => expect(api.register).toHaveBeenCalled());
+    expect(jest.mocked(api.register).mock.calls[0]?.[0]).not.toHaveProperty("referralCode");
+  });
+
+  it("closes too when the answer about the code comes after hers", async () => {
+    const api = createApiMock({
+      lookUpReferralCode: jest.fn().mockResolvedValue({
+        code: "LUCIAA",
+        holderFirstName: null,
+        holderKind: null,
+        status: "unknown",
+      }),
+    });
+    const screen = await openWithCode(api, "luciaa");
+
+    await fireEvent.press(screen.getByRole("radio", { name: "Instagram" }));
+    expect(screen.getByTestId("referral-code-block")).toBeOnTheScreen();
+
+    await waitFor(() => expect(screen.queryByTestId("referral-code-block")).toBeNull());
   });
 
   it("marks «Una instructora» for a Trainer's code", async () => {
@@ -124,16 +181,6 @@ describe("«Crea tu cuenta» with a referral code", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Crear cuenta" }));
 
     expect(api.register).not.toHaveBeenCalled();
-  });
-
-  it("keeps «¿Tienes un código de referido?» above the open field, its chevron up", async () => {
-    const screen = await openWithCode(createApiMock(), "");
-    const toggle = screen.getByRole("button", { name: "¿Tienes un código de referido?" });
-
-    expect(toggle).toBeExpanded();
-    expect(
-      within(toggle).getByTestId("referral-toggle-chevron-up", { includeHiddenElements: true }),
-    ).toBeOnTheScreen();
   });
 
   it("draws no note under the channel chips for a valid code (C01b5, CW01b)", async () => {

@@ -54,7 +54,7 @@ describe("a purchase the Client did not finish", () => {
     expect(screen.queryByRole("button", { name: "Elegir otro plan" })).toBeNull();
     expect(screen.getByRole("button", { name: "Reservar una clase" })).toBeEnabled();
     await fireEvent.press(screen.getByRole("link", { name: "Enviar comprobante" }));
-    expect(await screen.findByText("Pago por transferencia")).toBeOnTheScreen();
+    expect(await screen.findByText("Monto exacto")).toBeOnTheScreen();
   });
 
   it.each(["Inicio", "Pago"])("closes it from %s to choose another Plan", async (from) => {
@@ -223,7 +223,7 @@ describe("a purchase the Client did not finish", () => {
     expect(created).toHaveLength(1);
     await act(async () => dismissed());
 
-    expect(await screen.findByText("Pago por transferencia")).toBeOnTheScreen();
+    expect(await screen.findByText("Monto exacto")).toBeOnTheScreen();
     expect(screen.getByText(/^Plan Paquete de 12 clases/)).toBeOnTheScreen();
     expect(created).toHaveLength(2);
     expect(created[1]).toEqual(created[0]);

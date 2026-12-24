@@ -317,6 +317,12 @@ export const glyphShapes = {
   pause: <Path d="M9 6v12M15 6v12" />,
   // Kit `upload`: an arrow over a flat line (C10, C10u2).
   upload: <Path d="M12 16V5M8 9l4-4 4 4M5 19h14" />,
+  /** «Guardar QR» on the payment (follow-up 361): an arrow into a tray. */
+  save: (
+    <Path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M4.5 15v3.5A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5V15" />
+  ),
+  /** «Ampliar» on the QR (follow-up 361). */
+  expand: <Path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" />,
   // E-D36 «Guardar en fotos».
   download: <Path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14" />,
   // Follow-up 332 («El estudio», «Cómo funciona el estudio», bienvenida).

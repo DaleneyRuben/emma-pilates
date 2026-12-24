@@ -4,6 +4,7 @@ import { formatCancellationWindow, useStudioRules } from "@pilates/mobile-core";
 import { holdsPaidPlan, isGuestPass } from "../booking/booked-subscription";
 
 import type { Rule } from "./rule-row";
+import type { WelcomeDrawingName } from "./welcome-drawings";
 
 // Follow-up 332 (M1, M0, M2): the studio's rules in the owner's words.
 // ADR-0016: a late cancellation is allowed and deducts the class.
@@ -62,14 +63,24 @@ const cancelRule = (window: string, detail: string): Rule => ({
   detail,
 });
 
-/** M0: three things for the first class (C27b: a guest keeps another class). */
-export function welcomeTips(window: string | null, guest = false): readonly Rule[] {
+/** A step of the welcome's path, with its drawing. */
+export type WelcomeStep = { detail: string; drawing: WelcomeDrawingName; title: string };
+
+/** M0 (follow-up 361): the steps to the first class; C27b: a guest keeps another class. */
+export function welcomeSteps(window: string | null, guest = false): readonly WelcomeStep[] {
+  const { arrive, socks } = firstClassTips;
   return [
-    firstClassTips.socks,
-    firstClassTips.arrive,
+    { detail: socks.detail, drawing: "socks", title: socks.title },
+    { detail: arrive.detail, drawing: "clock", title: arrive.title },
     ...(window === null
       ? []
-      : [cancelRule(window, guest ? keptByGuest : "Así la clase vuelve a tu plan.")]),
+      : [
+          {
+            detail: guest ? "Así podrás reservar otra clase." : "Así la clase vuelve a tu plan.",
+            drawing: "calendar" as const,
+            title: `Cancela hasta ${window} antes`,
+          },
+        ]),
   ];
 }
 

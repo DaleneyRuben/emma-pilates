@@ -14,18 +14,17 @@ export function pausedDays(
 ): ApprovedFreeze[] {
   const freeze = approvedFreeze(view ?? undefined, today);
   const planEnd = view?.subscription?.endsOn ?? null;
-  const others = (view?.otherPauses ?? [])
-    .filter(({ endsOn }) => endsOn >= today)
+  const others = (view?.otherPauses ?? []).filter(({ endsOn }) => endsOn >= today);
+  const pauses = [...(freeze === null ? [] : [freeze]), ...others]
     // One in the next Plan says nothing of when this one ends.
     .map(({ endsOn, startsOn }) => ({
       endsOn,
       planEndsOn: planEnd !== null && startsOn <= planEnd ? planEnd : null,
       startsOn,
-    }));
+    }))
+    .sort((a, b) => a.startsOn.localeCompare(b.startsOn));
   const spans: ApprovedFreeze[] = [];
-  for (const pause of [...(freeze === null ? [] : [freeze]), ...others].sort((a, b) =>
-    a.startsOn.localeCompare(b.startsOn),
-  )) {
+  for (const pause of pauses) {
     const last = spans.at(-1);
     if (last !== undefined && pause.startsOn <= addCivilDays(last.endsOn, 1)) {
       if (pause.endsOn > last.endsOn) spans[spans.length - 1] = { ...last, endsOn: pause.endsOn };

@@ -32,6 +32,6 @@ env:
 - tapOn:
     id: "plan-continue-to-payment"
 - extendedWaitUntil:
-    visible: "Pago por transferencia"
+    visible: "Monto exacto"
     timeout: 20000
 - takeScreenshot: fix227-expired-payment

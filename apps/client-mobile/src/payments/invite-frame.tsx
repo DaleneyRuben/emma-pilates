@@ -1,9 +1,8 @@
-import { BandScrollView, Screen } from "@pilates/mobile-core";
+import { BandScrollView, Screen, PlacedHeader } from "@pilates/mobile-core";
 import { cloneElement, type ReactElement, type ReactNode } from "react";
 import { type RefreshControlProps, StyleSheet, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { PlacedHeader } from "../ui/drawn-top";
 import { InviteDrawing, InviteTitle } from "./invite-hero";
 import { inviteLayout, type InviteLayout } from "./invite-layout";
 

@@ -94,9 +94,12 @@ describe("Client registration (01)", () => {
     const api = createApiMock();
     const screen = await openRegistration(api);
 
-    expect(screen.queryByLabelText("Código de referido")).not.toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole("button", { name: "¿Tienes un código de referido?" }));
-    await fireEvent.changeText(screen.getByLabelText("Código de referido"), " EMMA-2026 ");
+    expect(screen.queryByLabelText("Código de tu amiga (opcional)")).not.toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("radio", { name: "Recomendación de una amiga" }));
+    await fireEvent.changeText(
+      screen.getByLabelText("Código de tu amiga (opcional)"),
+      " EMMA-2026 ",
+    );
     await fillForm(screen);
     await fireEvent.press(screen.getByRole("button", { name: "Crear cuenta" }));
 
@@ -121,8 +124,8 @@ describe("Client registration (01)", () => {
     });
     const screen = await openRegistration(api);
 
-    await fireEvent.press(screen.getByRole("button", { name: "¿Tienes un código de referido?" }));
-    await fireEvent.changeText(screen.getByLabelText("Código de referido"), "NADIE");
+    await fireEvent.press(screen.getByRole("radio", { name: "Recomendación de una amiga" }));
+    await fireEvent.changeText(screen.getByLabelText("Código de tu amiga (opcional)"), "NADIE");
     await fillForm(screen);
     await fireEvent.press(screen.getByRole("button", { name: "Crear cuenta" }));
 
@@ -187,9 +190,9 @@ describe("Client registration (01) acquisition channel", () => {
   it("draws no hint under the open code field (C01b3)", async () => {
     const screen = await openRegistration(createApiMock());
 
-    await fireEvent.press(screen.getByRole("button", { name: "¿Tienes un código de referido?" }));
+    await fireEvent.press(screen.getByRole("radio", { name: "Recomendación de una amiga" }));
 
-    expect(screen.getByLabelText("Código de referido")).toBeOnTheScreen();
+    expect(screen.getByLabelText("Código de tu amiga (opcional)")).toBeOnTheScreen();
     expect(screen.queryByText("De una amiga o de tu instructora.")).toBeNull();
   });
 });

@@ -119,6 +119,7 @@ export * from "./ui/line-icon";
 export * from "./ui/loading-state";
 export * from "./ui/skeleton";
 export * from "./ui/skeleton-pieces";
+export * from "./ui/drawn-top";
 export * from "./ui/ground";
 export * from "./ui/illustrations";
 export * from "./ui/redesign-pieces";

@@ -43,7 +43,7 @@ describe("the receipt photo she has not sent", () => {
     ).toBeOnTheScreen();
     await fireEvent.press(sheet.getByRole("button", { name: "Enviar comprobante" }));
 
-    expect(await screen.findByText("Comprobante listo")).toBeOnTheScreen();
+    expect(await screen.findByText("Falta enviarlo")).toBeOnTheScreen();
     await waitFor(() =>
       expect(screen.getByRole("button", { name: "Enviar comprobante" })).toBeEnabled(),
     );
@@ -57,7 +57,9 @@ describe("the receipt photo she has not sent", () => {
     await openPayment(first);
     await choosePhoto(first);
     await fireEvent.press(first.getByRole("button", { name: "Quitar comprobante" }));
-    expect(first.getByRole("button", { name: "Enviar comprobante" })).toBeDisabled();
+    // Follow-up 362: with no photo the button goes back to its step.
+    expect(first.queryByRole("button", { name: "Enviar comprobante" })).toBeNull();
+    expect(first.getByRole("button", { name: "Guardar QR" })).toBeOnTheScreen();
     await cleanup();
     clearMobileQueryCache();
 
@@ -130,13 +132,13 @@ describe("the receipt photo she has not sent", () => {
 
     const screen = await openInicio(fetcher);
     await openPayment(screen);
-    await screen.findByText("Comprobante listo");
+    await screen.findByText("Falta enviarlo");
     await waitFor(() =>
       expect(screen.getByRole("button", { name: "Enviar comprobante" })).toBeEnabled(),
     );
     await fireEvent.press(screen.getByRole("button", { name: "Enviar comprobante" }));
     await act(async () => new Promise((resolve) => setTimeout(resolve, 50)));
-    expect(screen.getByText("Comprobante listo")).toBeOnTheScreen();
+    expect(screen.getByText("Falta enviarlo")).toBeOnTheScreen();
     await act(async () => answerPayment());
     expect(await screen.findByText("Tu pago está en revisión")).toBeOnTheScreen();
   });

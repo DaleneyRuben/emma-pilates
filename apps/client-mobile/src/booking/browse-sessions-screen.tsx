@@ -21,7 +21,7 @@ import {
 } from "./browse-parts";
 import { BrowseNotOpen } from "./browse-not-open";
 import { BrowseSplit } from "./browse-split";
-import { useBrowseSessions } from "./use-browse-sessions";
+import { type BrowseOpening, useBrowseSessions } from "./use-browse-sessions";
 
 type BrowseNavigation = {
   navigate: {
@@ -30,7 +30,7 @@ type BrowseNavigation = {
   };
 };
 
-type BrowseRoute = { params?: { openedAt?: number } };
+type BrowseRoute = { params?: BrowseOpening };
 
 export function BrowseSessionsScreen({ route }: { route?: BrowseRoute }) {
   const closedUntil = bookingClosedUntil(useStudioRules(useClientFetcher()));
@@ -40,7 +40,7 @@ export function BrowseSessionsScreen({ route }: { route?: BrowseRoute }) {
 
 function BrowseSessions({ route }: { route?: BrowseRoute }) {
   const navigation = useNavigation<BrowseNavigation>();
-  const state = useBrowseSessions();
+  const state = useBrowseSessions(route?.params);
   const wide = useWideScreen();
   const openFreeze = () => navigation.navigate("Subscription");
 

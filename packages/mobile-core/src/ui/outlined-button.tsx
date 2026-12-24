@@ -2,7 +2,7 @@ import { Pressable, StyleSheet } from "react-native";
 
 import { ButtonLabel } from "./button-label";
 import type { GlyphName } from "./glyph";
-import { colors, radii, spacing } from "./tokens";
+import { brand, colors, radii, spacing } from "./tokens";
 
 /**
  * The secondary action of the cards and confirmation sheets: white with a
@@ -39,7 +39,8 @@ export function OutlinedButton({
   testID?: string;
   /** Two side by side (E-D36 «acciones-qr»): 8 pt inside the outline, so the words keep one line. */
   tight?: boolean;
-  tone?: "primary" | "error";
+  /** «rose» is the 56 pt one in Rosa profundo that ends a page (follow-up 361). */
+  tone?: "primary" | "error" | "rose";
 }) {
   return (
     <Pressable
@@ -55,6 +56,7 @@ export function OutlinedButton({
         size === "medium" && styles.medium,
         tight && styles.tight,
         tone === "error" && styles.destructivo,
+        tone === "rose" && styles.rose,
         disabled && !busy && styles.outlinedDisabled,
       ]}
       testID={testID}
@@ -64,8 +66,10 @@ export function OutlinedButton({
         icon={icon}
         label={label}
         spinnerColor={tone === "error" ? colors.destructivo : colors.text}
-        tone={tone === "error" && !disabled ? "destructivo" : "ink"}
-        variant={size === "regular" ? "boton-contorno" : "boton-chico"}
+        tone={disabled || tone === "primary" ? "ink" : tone === "error" ? "destructivo" : "link"}
+        variant={
+          tone === "rose" ? "boton-17" : size === "regular" ? "boton-contorno" : "boton-chico"
+        }
       />
     </Pressable>
   );
@@ -89,6 +93,7 @@ const styles = StyleSheet.create({
   compact: { minHeight: 44, paddingHorizontal: 16 },
   medium: { borderRadius: 16, minHeight: 48, paddingHorizontal: 16 },
   destructivo: { borderColor: colors.destructivo },
+  rose: { borderColor: brand.rosaProfundo, minHeight: 56 },
   tight: { paddingHorizontal: spacing.sm },
   outlinedDisabled: {
     borderColor: colors.borderStrong,

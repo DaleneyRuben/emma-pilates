@@ -77,14 +77,14 @@ export type Screen = Awaited<ReturnType<typeof openInicio>>;
 
 export const openPayment = async (screen: Screen) => {
   await fireEvent.press(await screen.findByTestId("home-send-receipt"));
-  await screen.findByText("Pago por transferencia");
+  await screen.findByText("Monto exacto");
 };
 export const choosePhoto = async (screen: Screen) => {
   pickReceiptPhoto();
   await fireEvent.press(
     await screen.findByRole("button", { name: "Sube tu comprobante de transferencia" }),
   );
-  await screen.findByText("Comprobante listo");
+  await screen.findByText("Falta enviarlo");
 };
 export const sheetOf = async (screen: Screen) =>
   within(await screen.findByTestId("change-plan-sheet"));

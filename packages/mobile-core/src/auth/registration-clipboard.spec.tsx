@@ -48,7 +48,7 @@ describe("«Crea tu cuenta» and a code on the clipboard", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Usar código LUCIA" }));
 
     await waitFor(() =>
-      expect(screen.getByLabelText("Código de referido")).toHaveProp("value", "LUCIA"),
+      expect(screen.getByLabelText("Código de tu amiga (opcional)")).toHaveProp("value", "LUCIA"),
     );
     expect(screen.queryByText("¿Te invitó Lucía?")).toBeNull();
   });
@@ -78,7 +78,7 @@ describe("«Crea tu cuenta» and a code on the clipboard", () => {
 
     await fireEvent.press(await screen.findByRole("button", { name: "Cerrar" }));
 
-    expect(screen.queryByLabelText("Código de referido")).toBeNull();
+    expect(screen.queryByLabelText("Código de tu amiga (opcional)")).toBeNull();
   });
 
   it("offers nothing for text that is not a code", async () => {

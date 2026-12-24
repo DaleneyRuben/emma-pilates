@@ -102,11 +102,11 @@ screen's look is also walked by Test 189 against its board under `design/`.
 
 | Client app | Tests |
 | --- | --- |
-| 01 Iniciar sesión / Registrarse, «Revisa tu correo», «El registro venció» | 1, 4, 5, 19, 49, 50, 52, 79, 115, 142, 186, 238 |
-| 02 Inicio, 03 Reservar, 04 Detalle de sesión | 5, 18, 46, 54, 69, 71, 75, 91, 104, 107, 112, 113, 115, 126, 133, 160, 176, 186, 234, 238 |
+| 01 Iniciar sesión / Registrarse, «Revisa tu correo», «El registro venció» | 1, 4, 5, 19, 49, 50, 52, 79, 115, 142, 186, 238, 289, 290 |
+| 02 Inicio, 03 Reservar, 04 Detalle de sesión | 5, 18, 46, 54, 69, 71, 75, 91, 104, 107, 112, 113, 115, 126, 133, 160, 176, 186, 234, 238, 291 |
 | 05 Mis reservas, 06 Reprogramar, 07 Historial de clases | 5, 12, 19, 61, 69, 91, 104, 113, 126, 186, 238 |
-| 08 Elige tu plan, 09 Detalle del plan, 10 Pago, 11 Estado del pago | 10, 19, 41, 51, 53, 70, 81, 87, 88, 89, 112, 126, 176, 186, 238, 284 |
-| 12 Mi plan | 5, 18, 71, 81, 85, 87, 88, 89, 158, 160, 238 |
+| 08 Elige tu plan, 09 Detalle del plan, 10 Pago, 11 Estado del pago | 10, 19, 41, 51, 53, 70, 81, 87, 88, 89, 112, 126, 176, 186, 238, 284, 288, 292 |
+| 12 Mi plan | 5, 18, 71, 81, 85, 87, 88, 89, 158, 160, 238, 287 |
 | 13 Evaluación nutricional (with the booked ones since FIX-057, the appointment block since C5), 14 Confirmar evaluación | 15, 18, 19, 54, 93, 112, 149, 151, 160, 186, 208, 238 |
 | 16 Invita a una amiga (17 Mi crédito retired by PAY-005) | 10, 18, 86, 238, 284 |
 | 18 Perfil, 19 Notificaciones | 9, 18, 46, 54, 60, 104, 105, 151, 160, 176, 186, 208, 238 |
@@ -222,8 +222,9 @@ Tap **Regístrate**. The screen has a back arrow and the title «Crea tu
 cuenta» (C6, Test 186). Confirm that the form asks for name (hint «Ej.: Lucía
 Mendoza» under the field), email («Ej.: tu@correo.com»), mobile, password
 («Mínimo 8 caracteres»), and password confirmation, then **¿Cómo nos
-conociste?** as chips, plus a collapsed **¿Tienes un código de referido?**
-that opens a **Código de referido** field. **Celular** has **🇧🇴 +591**
+conociste?** as chips. **Recomendación de una
+amiga** opens «Código de tu amiga (opcional)», and **Una instructora** «Código
+de tu instructora (opcional)» (Test 296). **Celular** has **🇧🇴 +591**
 preselected (FIX-037, Test 132) and keeps «8 dígitos» inside the field. Two different
 passwords show «! Las contraseñas no coinciden» under the second field and
 send nothing; fewer than 8 characters show «! Usa al menos 8 caracteres». The
@@ -777,12 +778,10 @@ de nuevo en un momento." with
 "Podrás intentarlo en 0:30." counting down from the server's `Retry-After`,
 and **Iniciar sesión** stays disabled until it ends.
 
-After **Crear cuenta** the app shows **Revisa tu correo**: the address with a
-**Cambiar correo** link, "El enlace vence en 24 horas; el correo indica la
-fecha y hora exactas.", **Reenviar correo** (always answered "Si el envío está
-disponible, recibirás un correo nuevo. Solo funciona el enlace más
-reciente."), **Volver a iniciar sesión**, the 7-day cleanup note, and a quiet
-**Cancelar registro** that asks "¿Cancelar tu registro?" first. **Cambiar
+After **Crear cuenta** the app shows **Revisa tu correo** (Test 295): the
+email drawn as it reaches her, her address and **No me llegó**, which opens
+**Reenviar correo**, **Cambiar correo** and **Cancelar registro** (asks
+"¿Cancelar tu registro?" first). **Cambiar
 correo** opens under a top bar titled **Cambiar correo** whose chevron returns
 to **Revisa tu correo**, and explains that the links sent to the old address
 stop working. The device/network limit frames ("Demasiadas solicitudes…" after
@@ -1829,19 +1828,18 @@ tu plan shows «Oferta por tiempo limitado · 15 % en tu plan» above the list
 while the discount applies. Tap **Pagar Bs 560**, fixed at the bottom under
 «Pagas por QR y subes tu comprobante».
 
-**Pago por transferencia** (`C10`) shows the amount on the Rosa profundo hero
-(«Monto exacto a transferir», «Plan … · empieza hoy»), then «1 · Paga con el
-QR del estudio» with the studio QR (locally the placeholder image from
-`apps/backend/.data/transfer-qr.png`) and the line "Escanéalo con tu app
-bancaria y transfiere el monto exacto."
-and nothing else: since PAY-003 the QR is the only transfer instruction, with no
-beneficiary, bank, or account line (Test 41 checks the endpoint). Under «2 ·
-Sube tu comprobante», tap **Elegir comprobante**: the system photo picker opens with no permission prompt on
+**Pago** (`C10`, Test 294) shows «Monto exacto», the amount and «Plan … ·
+empieza hoy», then «1 · Paga con el QR del estudio» with the studio QR
+(locally the placeholder image from `apps/backend/.data/transfer-qr.png`) and
+nothing else: since PAY-003 the QR is the only transfer instruction, with no
+beneficiary, bank, or account line (Test 41 checks the endpoint). Tap
+**Guardar QR**; the button becomes **Elegir comprobante**, and the row «2 ·
+Sube tu comprobante» opens the same system photo picker, with no permission prompt on
 either platform (MOB-065; the Simulator ships with sample photos). Picking one re-encodes it as
 a JPEG of at most 2048 px on its longest side (UPL-003, Test 53), uploads it
 through `/api/v1/uploads` (hash, PUT, finalize, wait until `READY`) and attaches
-it to the Purchase Intent; the row shows the thumbnail, «Comprobante listo» and
-a × to remove it, and **Enviar comprobante** becomes available.
+it to the Purchase Intent; the row shows the thumbnail, «Tu comprobante», «Falta
+enviarlo», **Cambiar** and a × to remove it, and the button becomes **Enviar comprobante**.
 
 Under the receipt, the **Factura** row (follow-up 294, Test 213 C) has a
 switch for this payment. With nothing saved it starts off; turning it on
@@ -1853,11 +1851,9 @@ Guzmán`, keep «Guardar para próximos pagos» on and tap **Usar en este pago**
 then **Enviar comprobante**. On her next purchase the row starts on with «NIT
 4567891 · Sofía Guzmán» (Test 27 shows them to the Administrator).
 
-**Estado del pago** (`C11`) is centred: an hourglass in a Rosa tinte disc,
-"Tu pago está en revisión", the owner's copy "Nuestro equipo está revisando
-tu comprobante. Suele tomar unos minutos en horario de atención. Te
-avisaremos apenas esté listo.", the Plan and the amount as rows, and the
-**Volver al inicio** button (no link). A confirmed payment shows a check,
+**Estado del pago** (`C11`, Test 298) says "Tu pago está en revisión" and
+"Suele tomar unos minutos en horario de atención." over the friend on her mat,
+with the Plan, the amount and **Listo**. A confirmed payment shows a check,
 "¡Pago confirmado!", «Tu plan ya está activo. Nos vemos pronto en el
 estudio.», the Plan and its end, **Reservar una clase** and **Ir al inicio**;
 never an emoji and never the system green. While the transfer is under review, **Comprar
@@ -2449,7 +2445,8 @@ In the Client app as `lucia@example.com`:
    (Test 213 B); a payment in review or rejected keeps the booking row's
    lock; there is no «Invita a una amiga» without a paid Plan
    (walkthrough n.º 22, C02b, C02c, C02d, C02j).
-2. Tapping the plan row anywhere opens **Mi plan** (`C12`, Test 176 E): a
+2. Tapping the plan row anywhere opens **Mi plan** (`C12`; its look since
+   2026-12-24 is Test 293): a
    Lino card with the plan name and an «Activo» dot, the classes left in
    large Lora «de N clases restantes» and «Vence el …»; the solid **Renovar
    mi plan** right under it (it opens Elige tu plan) over «Eliges cuándo
@@ -5345,12 +5342,12 @@ On iOS, reset the app's photo access first so the prompt appears
 (`xcrun simctl privacy <UDID> reset photos com.emmapilates.client` and the
 same with `photos-add`); an earlier `simctl privacy grant all` hides it.
 
-4. On «Pago», tap «Guardar QR» under the QR. Expected on iOS: «“Emma
+4. On «Pago», tap the button «Guardar QR». Expected on iOS: «“Emma
    Pilates” Would Like to Add to Your Photos» with «Permite que Emma Pilates
    guarde el QR del estudio en tus fotos.» (add access only, never «access
    your photos»); on Android 13 or later no prompt at all. Allow it. Expected:
-   the green «QR guardado en tus fotos.» strip under the two actions, gone
-   after about eight seconds, and the QR whole in the device's photos (on the
+   «QR guardado en tus fotos» under «1 · Paga con el QR del estudio», which
+   stays, the button **Elegir comprobante**, and the QR whole in the device's photos (on the
    emulator, `adb shell content query --uri
    content://media/external/images/media` lists `DCIM/emma-pilates-qr.png`
    at the image's own size).
@@ -5358,8 +5355,8 @@ same with `photos-add`); an earlier `simctl privacy grant all` hides it.
    button while it saves, then the same strip under «QR del estudio».
 6. Refusal (iOS): reset the photo access, tap «Guardar QR», and choose
    «Don't Allow». Expected: the Error line «No pudimos guardar el QR.
-   Permite que Emma Pilates agregue fotos en Ajustes.» under the actions
-   (under the button in the full-screen view) and no new photo. Android 13
+   Permite que Emma Pilates Studio agregue fotos en Ajustes.» under the first
+   step's title (under the QR in the full-screen view) and no new photo. Android 13
    and later never refuse: adding a photo needs no permission there.
 
 Verified on 2026-10-15 with the 420 × 600 test QR, local debug builds of
@@ -7585,9 +7582,8 @@ record `staff_member.referral_code_changed`.
 2. Fill the form and tap **Crear cuenta** without choosing: the summary
    reads «Revisa 1 dato antes de seguir» over «¿Cómo nos conociste?», the chips
    say «! Elige una opción», and nothing is sent.
-3. Choose **Instagram**, open **¿Tienes un código de referido?** (the field
-   says «De una amiga o de tu instructora.»), type `emma`, and create the
-   account. «Revisa tu correo» follows.
+3. Choose **Una instructora**, type `emma` in «Código de tu instructora
+   (opcional)», and create the account. «Revisa tu correo» follows.
 4. A code nobody holds answers «! Revisa el código de referido» under the
    field and creates nothing.
 
@@ -9758,17 +9754,12 @@ database copy with an active Staff Member works; the emails land under
 `apps/backend/.data/email-capture/` (Test 34).
 
 A. **«Revisa tu correo» (client app, iPhone, iPad, Android).** Register a
-   new Client. The screen shows only the envelope, «Revisa tu correo», «Te
-   enviamos un enlace a» with the address, «Ábrelo para activar tu cuenta y
-   después inicia sesión.», **Iniciar sesión**, **Reenviar correo** and
-   **¿Correo equivocado? Ver opciones**. The options sheet holds **Cambiar
-   correo** («Si lo escribiste mal»), **Cancelar registro** (asks «¿Cancelar
-   tu registro?» first) and «El enlace vence en 24 horas. Si no lo abres en 7
-   días, borramos el registro.». **Cambiar correo** reads «Escribe el correo
+   new Client. The screen and its options are in Test 295.
+   **Cambiar correo** reads «Escribe el correo
    correcto y te enviamos un enlace nuevo.» with **Enviar enlace**. A resend
    says «Te enviamos otro correo. Usa el enlace más reciente.»; a fast second
-   one shows «Ya te enviamos uno hace poco. El enlace que tienes sigue
-   sirviendo.», «Podrás reenviarlo en 0:…» and the button «Reenviar en 0:…».
+   one opens the options again with «El enlace que te enviamos sigue sirviendo.» and
+   «Reenviar en 0:…», disabled.
 B. **«Emma Staff» (staff app build).** Install a development build of the
    Staff app (Expo Go keeps its own name): the home screen label reads
    «Emma Staff» on the iPhone and Android, uncut. The permission prompts
@@ -9958,7 +9949,7 @@ B. **One branch (n.º 50).** With only Achumani active, **Comprar un plan ›
    Trimestral 24 clases**: «Qué incluye» says «24 clases presenciales»
    (Test 194). Activate a second branch in the admin web and reopen: «24
    clases presenciales en cualquier sucursal».
-C. **Mi plan, one focus (n.º 54).** As Carla, **Mi plan**: the light plan
+C. **Mi plan, one focus (n.º 54; since 2026-12-24, Test 293).** As Carla, **Mi plan**: the light plan
    card, then **Renovar mi plan** with the founder discount line under it
    (Test 176 E); the next plan, when there is one, is a row with an icon and
    no fill; **Tu plan** holds **Pausar plan** as a row; there is no **Reservar una clase** button at
@@ -12327,9 +12318,8 @@ H. **Reprogramar (06T).** Your current booking in a 300 pt column, the other
 I. **Planes y pagos (08T–12T).** Elige tu plan: the plans as cards two per
    row, each row's cards the same height. Detalle del plan: price and «Qué
    incluye» on the left, the start date and «Desglose» on the right, «Pagar»
-   centred at 480 pt in the footer. Pago: the amount on top, «1 · Paga con
-   el QR» and «2 · Sube tu comprobante» side by side, «Enviar comprobante»
-   at 480 pt. Estado del pago: a centred 480 pt column. Mi plan: the plan,
+   centred at 480 pt in the footer. Pago: the amount on top, the steps in layers
+   on the right (Test 294). Estado del pago: Test 298. Mi plan: the plan,
    «Renovar mi plan» and notes on the left, Freeze, «Detalles» and «Tu plan»
    on the right. Pausar plan: a centred 560 pt column.
 J. **Evaluación nutricional (13T–15T).** With nothing booked: the offer and
@@ -12501,21 +12491,10 @@ E. **Always-on buttons (n.º 15, C25c, C25d).** In «Envíanos tu opinión» tap
    appears under the chips, «Escribe al menos 10 caracteres.» under a short
    text, and the screen scrolls back up; nothing is sent. «Guardar
    contraseña» and «Activar cuenta» likewise mark the missing fields on tap.
-F. **A referral code on «Crea tu cuenta» (n.º 18, C01b5, C01b6).** The
-   example reads «Ej.: LUCIA». Type Lucía's code (`lucia@example.com`'s, see
-   Perfil › Invita a una amiga): after a moment «Código de Lucía» with a ✓
-   shows under the field and «Recomendación de una amiga» is marked with «La
-   marcamos por el código de Lucía.» A Trainer's code marks «Una
-   instructora». A code nobody holds shows «No encontramos el código … Revisa
-   cómo lo escribiste.» after an alert circle and **Crear cuenta** creates
-   nothing. The open field keeps «¿Tienes un código de referido?» above it
-   with an up chevron (tapping it closes the field and drops the code), the
-   «La marcamos…» line starts with a check, and while a valid code is typed
-   the other «¿Cómo nos conociste?» chips do not respond. With the code
-   field focused on a phone (iPhone 16 Pro, the emulator) the form scrolls
-   so the field and «Código de Lucía» sit above the keyboard. The «¿Te
-   invitó Lucía?» sheet (C01b8) shows the gift on a round disc above a
-   centred title and note.
+F. **A referral code on «Crea tu cuenta» (n.º 18, C01b5, C01b6).** Test 296.
+   Type Lucía's code (`lucia@example.com`'s, see Perfil › Invita a una amiga).
+   With the code field focused on a phone the form scrolls so the field and
+   «Código de Lucía» sit above the keyboard.
    `GET /api/v1/referral-codes/lookup?code=lucia` answers without a
    credential: `{ code, status, holderFirstName, holderKind }`.
 
@@ -12586,9 +12565,8 @@ emulator.
 
 A. **The receipt (C10u, C10b, C10v, C10c).** As Mariana, buy «Paquete de 8
    clases» by transfer and tap «Elegir comprobante». The upload starts as soon
-   as the photo is chosen: the row reads «Subiendo comprobante» with a bar and
-   the percentage, and «Enviar comprobante» is off with «Espera a que termine
-   de subir». Then «Comprobante listo» with an outlined **Cambiar** and the ×,
+   as the photo is chosen: the row reads «Subiendo · N %» with a bar, and «Enviar
+   comprobante» is off. Then «Tu comprobante», «Falta enviarlo», **Cambiar** and the ×,
    the title whole on a 390–402 pt phone;
    the row itself no longer opens the picker. Tap the thumbnail: «Tu
    comprobante» over the whole screen, «Revisa que se lean el monto, la fecha
@@ -12836,9 +12814,8 @@ set (the admin web's Playwright journey does that).
 
 A. **The app (C01c3).** Register in the Client app with an address, then
    record its hard bounce. Reopen the app on «Revisa tu correo» (or bring it
-   back to the front): a card says «El correo rebotó · No pudimos entregar el
-   correo a {email}. Revisa la dirección.», with **Cambiar correo** and
-   **Volver a iniciar sesión**; «Reenviar correo» is gone. **Cambiar correo**
+   back to the front): under a closed envelope, «El correo no llegó», «No pudimos
+   entregar el correo a» with her address, and **Cambiar correo**; «No me llegó» is gone. **Cambiar correo**
    opens «Cambiar correo»; once the new address is sent, «Revisa tu correo»
    waits for it as usual. `POST /api/v1/client-registrations/status-checks`
    answers `bounced`; a complaint or a resolved bounce keeps `pending`.
@@ -13417,16 +13394,11 @@ C. **Detalle del plan (C09, 09T).** No dark price card at the top: a
    A booked-class rule is a white card; a refusal is a red line with its
    icon. **Pagar Bs …** ends the page with no line above it (in a 480 pt
    column on the iPad), with no white panel at the foot.
-D. **Pago (C10, 10T).** The amount is the main card with the plank drawing.
-   The studio QR sits at the left of its card with the underlined
-   **Ampliar** and **Guardar QR** at its right, and no sentence. The receipt
-   row's
-   ready state has a pill **Cambiar** and a bare ×. The «Factura» switch is
-   an outline when off and dark when on. **Enviar comprobante** ends the
-   form; a refusal shows as one red line with one icon (no doubled icon).
-E. **Estado del pago (C11).** The icon on a 56 pt white disc, the sentence
-   card, the facts (key in regular, value in semibold), and the buttons at
-   the end of the page instead of a white panel.
+D. **Pago (C10, 10T).** Test 294. The «Factura» switch is an outline when off
+   and dark when on; a refusal shows as one red line with one icon.
+E. **Estado del pago (C11).** In review, Test 298. The other states: the icon on
+   a 56 pt white disc, the sentence card, the facts (key in regular, value in
+   semibold), and the buttons at the end of the page instead of a white panel.
 F. **Mi plan (C12, 12T).** The plan is the main card with the ring on a white
    disc («4 de 8»), «clases restantes» and «Vence el …», «Activo» or
    «Por vencer» as a white label. An ended plan is a white card with the ring
@@ -13655,7 +13627,7 @@ B. **Notices and toasts.** Notices are white strips with radius 14 and 10/12
 C. **Empty and result states.** Empty lists (Mi plan without a plan, Reprogramar
    with no options, Notificaciones, Comentarios, Para contactar, Pausas,
    Horario, Fallas, Mis pagos, Buscar clienta without results) show the side
-   drawing; «Revisa tu correo», «Correo verificado», «Tu cuenta está activa» and
+   drawing; «Correo verificado», «Tu cuenta está activa» and
    the email-change link pages put the title at the top left and a white card
    that starts with a 56 pt rosa 100 disc; staff results («Clase cancelada»,
    «Pago registrado», «Caja cerrada», «Gracias por avisar») use the same card.
@@ -13956,9 +13928,8 @@ and a class booked for later in the week, and a second Client for the void.
    para reservar.»); no Reservar, no waitlist. The class booked before stays in Mis
    reservas and can still be cancelled. Rescheduling it is refused. Buying a
    new plan from Planes is still possible.
-8. **Regulariza tu pago (`C10r`).** «Monto exacto a transferir» with the same
-   amount, «Plan … · el mismo monto de tu compra», the studio QR, the receipt
-   upload and «Enviar comprobante». Send a receipt: back to Inicio, now «Tu
+8. **Regulariza tu pago (`C10r`, Test 294 E).** «Monto exacto» with the same
+   amount, the studio QR and the receipt. Send a receipt: back to Inicio, now «Tu
    pago está en revisión» (`C02n2`) with «Te avisamos apenas el estudio lo
    confirme. Hasta entonces no puedes reservar.»; booking is still
    refused.
@@ -14636,9 +14607,7 @@ A. **Access (C01, C20, C21, C26).**
      caracteres» goes while «Usa al menos 8 caracteres» shows. A copied code
      offers a friend sheet with the free-class line, or an instructor sheet
      with only the title and «Usar código DANIELA».
-   - Revisa tu correo: «Ábrelo para activar tu cuenta.»; two fast resends show
-     the ink notice «El enlace que te enviamos sigue sirviendo.» and «Reenviar
-     en 0:30»; bounced: «Cambiar correo» and «Ir a iniciar sesión»; after 7
+   - Revisa tu correo: Test 295; after 7
      days «Registrarme de nuevo». «Cambiar correo» goes back only through the
      header.
    - Iniciar sesión: too many tries show «Demasiados intentos.» with a red
@@ -14702,9 +14671,7 @@ E. **Plans and payment (C08 to C11).** Cards read «8 clases» / «24 clases»
    more), the cancellation rule, the days and the recommendation; a discount
    shows «Desglose», otherwise only the Total; renewing «Puedes empezar entre
    el … y el ….»; a booked guest class «Elige un inicio después de tu clase
-   reservada.». Pago: the QR card with the QR, «Ampliar» and «Guardar QR»
-   only, «Elegir comprobante», and **Enviar comprobante** greyed with its own
-   label until the upload ends. A failed QR load: red «No pudimos cargar el QR
+   reservada.». Pago: Test 294. A failed QR load: red «No pudimos cargar el QR
    del estudio.» with an outline «Reintentar». The invoice data button reads
    «Completa el NIT o CI» while the NIT is missing. Estado del pago: in review
    one line and **Listo**; confirmed «Tu plan ya está activo.» with «Reservar
@@ -14735,7 +14702,7 @@ G. **Evaluación nutricional (C13, C14).** Nothing booked: the offer line, the
    window on the admin web (to 3 h) and reopen: every line follows.
 H. **Perfil and the rest (C16 to C25).** El estudio › Cómo funciona el
    estudio has the short rows («Reserva y cancela hasta 2 h 30 antes.», «Con un
-   plan, regalas 1 clase gratis por mes.»…). The welcome reads «Tres cosas para tu
+   plan, regalas 1 clase gratis por mes.»…). The welcome (since 2026-12-24, Test 293 C) reads «Tres cosas para tu
    primera clase:» (not on the iPad). Invita a una amiga: «Aún no invitaste a
    nadie.»; a friend who bought «Ganaste 1 clase». Editar perfil: two cleared
    fields show only their messages; three show «Faltan 3 datos para guardar».
@@ -15687,7 +15654,7 @@ C. **The disabled main button (both apps).** The solid rose at 40 % with its whi
 JavaScript only. Check on a phone and a tablet of each platform.
 
 A. **Pausar plan (client).** Choose both days and tap **Motivo**: the form moves up and the field stays in sight over the keyboard.
-B. **Reservar on a paused day (client).** **Ver mi pausa** is at the right of the card with its arrow, as on Inicio.
+B. **Reservar on a paused day (client).** **Ver mi pausa** is at the right of the card with its arrow, as on Inicio. On a day of a pause Mi plan does not show (one in the next Plan), the card has no link.
 C. **A payment waiting for a new receipt (staff).** «Monto pagado» reads whole on one line, with «Esperando nuevo comprobante» under it on a phone.
 D. **Refusing (staff).** **Rechazar con un motivo** in Revisar pausa and **Rechazar** in a request for days off are outlined in red.
 E. **After Dar la pausa (staff).** Scroll down the Client's file, give a health pause: the file comes back at its top, with «En pausa» in sight. The same after changing or ending one.
@@ -15995,7 +15962,6 @@ M. **The look of the shared parts, both apps, phone and tablet.**
    - With the phone's largest text, «ACTIVO» shows whole in Mi plan.
    - In the Staff app, «quedan 3 lugares» sits on the right, under «5/8 reservas».
    - Historial's summary takes two lines and does not touch its drawing. A guest's initial is Plomo on #EFE1DD.
-   - Registration: with a valid referral code, the other answers to «¿Cómo nos conociste?» are dashed.
    - Cerrar mi cuenta has a rounded bottom panel; Confirma tu cita, a line above it. The PDF viewer glows at the top right.
    - Move a class from the cancel sheet: the back arrow says «Volver».
 
@@ -16302,3 +16268,59 @@ C. **Phone and tablet.** The answer follows who closed. **Sin explicar** takes t
 D. **An old close.** One made before 1.7.0 with a difference and no note says «—», never **Sin explicar**.
 
 Specs: `cash-closes-page.spec.tsx`.
+
+## Test 293: Mi plan by its case, and the welcome (2026-12-24)
+
+Boards C12 to C12z, 12T, C27 and 27T (follow-up 361). It replaces the look of Mi plan and of the welcome in earlier tests. Look at each on a phone of 320 points, with large type, on an Android tablet and on an iPad on its side.
+
+A. **The plan in force.** Client app, Inicio, **Mi plan**: «MI PLAN · ACTIVO», the plan's name, «Vence el …», one ring with the classes left and one solid button.
+   - With more than 5 days and classes left the button is **Reservar una clase**, and **Renovar mi plan** is a row under it with the 15 % line when she has it.
+   - With 5 days or fewer, or with no classes, the button is **Renovar mi plan** with the 15 % line under it. With 5 days or fewer it says «Por vencer» and «Termina en … días» (or «Termina mañana»), and **Reservar una clase** is a row when classes are left. Perfil says «Por vencer» from the same day: at 6 days it does not.
+   - With the next plan paid there is no **Renovar mi plan**: a row says «Tu próximo plan empieza el …».
+   - A plan that starts later says «Por empezar»; before she can book, «Podrás reservar desde el …» stands in the button's place.
+   - A pause is a row that opens with its days; in review it holds **Retirar solicitud**. While the pause runs there is no solid button.
+   - A payment that did not arrive says so under the ring, with **Regularizar mi pago**.
+   - A guest sees «1 clase gratis» in the ring, **Reservar mi clase gratis** and the row **Comprar un plan**. Once used, the ring holds the class's day and time.
+   - On a tablet on its side the ring is on the left and the rows on the right.
+B. **The ended plan (C12b, C12b2, C12t).** «Elige tu próximo plan» beside the friend in her arch, «Paquetes desde Bs …» (nothing if the prices did not load), **Comprar un plan**, and the 15 % notice while it can be kept. Under it «Último plan · …» with when it ended (or «Compra anulada»), the classes left, the recommendation and when it started. A guest's reads «Clase de invitada». At 320 and with large type the price goes under the arch.
+C. **The welcome (C27, C27b).** With a new account: «Hola, …», «Bienvenida a Emma Pilates Studio» and a road through three drawings: the socks, arriving 5 to 10 minutes before, and until when she can cancel. A guest reads «Así podrás reservar otra clase.». If the cancel time did not load there are two steps. **Empezar** and **Ver cómo funciona el estudio** stay at the foot; with large type the steps scroll. On a tablet on its side the three go across.
+
+## Test 294: the payment in layers (2026-12-24)
+
+Boards C10 to C10z2, 10T, 10Tb and 10Tr to 10Tr3 (follow-up 361). It replaces the look of Pago in earlier tests. Look at Tests 294 to 298 on a phone of 320 points, with large type, on an Android tablet and on an iPad on its side.
+
+A. **One button for each step.** Buy a Plan: «Monto exacto», the amount, the Plan and when it starts, and «Envíalo hasta …». The button is **Guardar QR**; once saved, «QR guardado en tus fotos» and **Elegir comprobante**; with the photo, **Enviar comprobante**. The row «2 · Sube tu comprobante» also opens the photos at any time.
+B. **It remembers.** Save the QR, close the app and come back to the same purchase: it starts on **Elegir comprobante**. Another purchase starts on **Guardar QR**.
+C. **The QR.** The round button on its corner opens it whole. Refuse the photos: «No pudimos guardar el QR. …» in red under the step's title, and the button stays **Guardar QR**. Without the QR: «No pudimos cargar el QR del estudio.» and **Reintentar**.
+D. **Failures.** A photo that does not upload, of another type or unreadable, and a sending that fails, say so in red over the button. The button spins while it sends.
+E. **Regulariza tu pago.** From Mi plan, for a Plan whose payment did not arrive: the title, «El mismo monto de tu compra», the same two steps, no «Factura» and no «Elegir otro plan». A rejected receipt says why under the amount; one in review shows «Te avisamos apenas el estudio lo confirme. Hasta entonces no puedes reservar.» in place of the steps.
+F. **Tablet.** Upright, a centred column. On its side, the amount on the left and the layers on the right.
+
+## Test 295: «Revisa tu correo» (2026-12-24)
+
+Boards C01c, C01c3 to C01c11, C01o to C01o3, C01x, 01Tc to 01Tc3 and 01To (follow-up 361).
+
+A. **After registering.** The email comes out of its envelope with the words of the real one: «Confirma tu correo para activar tu cuenta» and «Confirmar mi correo». Compare it with the email. Under it «Te enviamos este mensaje a», her address and one button, **No me llegó**.
+B. **No me llegó.** «Mira en correo no deseado. El enlace vence en 24 horas.» with **Reenviar correo**, **Cambiar correo** and **Cancelar registro**. A resend closes the sheet and says «Te enviamos otro correo. Usa el enlace más reciente.». A second one too soon: «El enlace que te enviamos sigue sirviendo.» and «Reenviar en 0:30», counting down.
+C. **It bounced.** The envelope is closed with a warning: «El correo no llegó» and **Cambiar correo**.
+D. **Failures.** Without a connection, a resend and a cancellation each say so in red over the button.
+
+## Test 296: a friend's code under the answer (2026-12-24)
+
+Boards C01b to C01b19, 01Tb, 01Tb2 and 01Tb3 (follow-up 361).
+
+A. «¿Tienes un código de referido?» is gone. **Recomendación de una amiga** opens «Código de tu amiga (opcional)» under the answers; **Una instructora**, «Código de tu instructora (opcional)». The other answers open nothing, and she can create the account with the field empty.
+B. A valid code says «Código de Lucía». One nobody holds: «No encontramos el código LUCIAA. Revisa cómo lo escribiste.», and no account is created.
+C. A code of the other kind selects its own answer. A valid code stays, and is sent, if she then changes her answer. With a code copied from an invitation, **Usar código LUCIA** selects the answer and fills the field.
+
+## Test 297: Inicio in a pause (2026-12-24)
+
+Boards C02g, C02w to C02w11 and 02Tr to 02Tr3 (follow-up 361).
+
+A. **No day to book.** While the pause covers every day she could book, there is no **Reservar una clase**. The block says «Hasta el …», her Plan «Te quedan N clases».
+B. **Some day is free.** Once a day after the pause can be booked, **Reservar una clase** is there and opens Reservar on that day.
+C. **Before it starts, with a class booked.** «Del … al …», her next class as a quiet row and **Reservar otra clase**. On a tablet the class and the Plan are side by side.
+
+## Test 298: «Tu pago está en revisión» (2026-12-24)
+
+Boards C11, C11n, C11d, C11d2 and 11T (follow-up 361). Send a receipt: the title and «Suele tomar unos minutos en horario de atención.» centred over the friend on her whole mat, then the Plan, the amount and **Listo**, which goes to Inicio. On a phone that was never asked, the sheet «Te avisamos cuando aprobemos tu pago» adds «Te avisamos antes de cada clase y de novedades de tu plan.».

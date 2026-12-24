@@ -5,6 +5,8 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { Line } from "react-native-svg";
 
+import { Glyph } from "./glyph";
+import { Ground } from "./ground";
 import { LineIcon } from "./line-icon";
 import { CoveringClock } from "./offline-banner";
 import { SmallButton } from "./small-button";
@@ -21,32 +23,43 @@ import { ZoomableView } from "./zoomable-view";
  * filling the page and the `cuerpo` note under it. `framed` (C10a, C10v,
  * E-M09b) lays the light view on Marfil with the image in a white
  * card. `banner` sits under the top row for an action's outcome (MOB-063).
+ * `centred` (follow-up 361) is the client's payment: «Cerrar» as the back
+ * control, and the title, `lead` and the note in the middle over the image, on
+ * the app's own ground; `under` says an action's outcome under it.
  */
 export function FullScreenImage({
   aspectRatio = 1,
   banner,
+  centred = false,
   footer,
   framed = false,
   label,
+  lead,
   note,
   onClose,
   onRatio,
   title,
   tone = "dark",
+  under,
   uri,
   visible,
 }: {
   aspectRatio?: number;
   banner?: ReactNode;
+  centred?: boolean;
   footer?: ReactNode;
   framed?: boolean;
   label: string;
+  /** With `centred`, between the title and the image. */
+  lead?: ReactNode;
   note?: string;
   onClose: () => void;
   /** The picture's own width over height, for a caller that has only its file. */
   onRatio?: (ratio: number) => void;
   title?: string;
   tone?: "dark" | "light";
+  /** With `centred`, under the image. */
+  under?: ReactNode;
   uri: string | null;
   visible: boolean;
 }) {
@@ -89,13 +102,31 @@ export function FullScreenImage({
     image === null || !light ? (
       image
     ) : framed ? (
-      <View style={styles.imageCard} testID="full-screen-image-card">
+      <View
+        style={
+          centred
+            ? [styles.centredCard, note === undefined ? styles.qrCard : styles.photoCard]
+            : styles.imageCard
+        }
+        testID="full-screen-image-card"
+      >
         {image}
       </View>
     ) : (
       <View style={styles.lightFrame} testID="full-screen-image-frame">
         {image}
       </View>
+    );
+  const noteLine =
+    note === undefined ? null : (
+      <Text
+        onLayout={({ nativeEvent }) => setNoteHeight(nativeEvent.layout.height)}
+        style={[styles.note, centred && styles.noteOver]}
+        tone={light ? "ink" : "onDark"}
+        variant={centred ? "cuerpo-grande" : "cuerpo"}
+      >
+        {note}
+      </Text>
     );
 
   return (
@@ -122,64 +153,93 @@ export function FullScreenImage({
             ]}
             testID="full-screen-image-page"
           >
-            <View style={light ? styles.lightTopRow : styles.topRow} testID="full-screen-image-top">
-              {title === undefined ? (
-                <View />
-              ) : (
-                <Text
-                  accessibilityRole="header"
-                  style={styles.title}
-                  tone={light ? "ink" : "onDark"}
-                  variant={light ? "titulo-pagina" : "titulo-regla"}
-                >
-                  {title}
-                </Text>
-              )}
-              {light ? (
-                <SmallButton
-                  icon="cross"
-                  label="Cerrar"
-                  onPress={onClose}
-                  style={styles.lightClose}
-                />
-              ) : (
+            {centred ? (
+              <>
+                <Ground />
                 <Pressable
                   accessibilityLabel="Cerrar"
                   accessibilityRole="button"
-                  hitSlop={spacing.md}
                   onPress={onClose}
-                  style={styles.close}
+                  style={styles.closeRow}
                 >
-                  <LineIcon color={colors.white} size={22} strokeWidth={1.3}>
-                    <Line x1="6" x2="18" y1="6" y2="18" />
-                    <Line x1="18" x2="6" y1="6" y2="18" />
-                  </LineIcon>
+                  <View style={styles.closeDisc}>
+                    <Glyph color={colors.text} name="cross" size={18} strokeWidth={1.7} />
+                  </View>
+                  <Text variant="compacto-600">Cerrar</Text>
                 </Pressable>
-              )}
-            </View>
+              </>
+            ) : (
+              <View
+                style={light ? styles.lightTopRow : styles.topRow}
+                testID="full-screen-image-top"
+              >
+                {title === undefined ? (
+                  <View />
+                ) : (
+                  <Text
+                    accessibilityRole="header"
+                    style={styles.title}
+                    tone={light ? "ink" : "onDark"}
+                    variant={light ? "titulo-pagina" : "titulo-regla"}
+                  >
+                    {title}
+                  </Text>
+                )}
+                {light ? (
+                  <SmallButton
+                    icon="cross"
+                    label="Cerrar"
+                    onPress={onClose}
+                    style={styles.lightClose}
+                  />
+                ) : (
+                  <Pressable
+                    accessibilityLabel="Cerrar"
+                    accessibilityRole="button"
+                    hitSlop={spacing.md}
+                    onPress={onClose}
+                    style={styles.close}
+                  >
+                    <LineIcon color={colors.white} size={22} strokeWidth={1.3}>
+                      <Line x1="6" x2="18" y1="6" y2="18" />
+                      <Line x1="18" x2="6" y1="6" y2="18" />
+                    </LineIcon>
+                  </Pressable>
+                )}
+              </View>
+            )}
             {banner === undefined ? null : <View style={styles.banner}>{banner}</View>}
             <ZoomableView
               scroll={{
-                contentContainerStyle: light ? styles.lightContent : styles.darkContent,
+                contentContainerStyle: centred
+                  ? styles.centredContent
+                  : light
+                    ? styles.lightContent
+                    : styles.darkContent,
                 onLayout: ({ nativeEvent }) => setPage(nativeEvent.layout),
                 testID: "full-screen-image-scroll",
               }}
               style={styles.viewer}
               testID="full-screen-image-zoom"
             >
-              {framedImage}
-              {note === undefined ? null : (
+              {centred && title !== undefined ? (
                 <Text
-                  onLayout={({ nativeEvent }) => setNoteHeight(nativeEvent.layout.height)}
-                  style={styles.note}
-                  tone={light ? "ink" : "onDark"}
-                  variant="cuerpo"
+                  accessibilityRole="header"
+                  style={[styles.centredText, note === undefined && styles.titleOverLead]}
+                  variant={note === undefined ? "titulo-seccion" : "titulo-pagina"}
                 >
-                  {note}
+                  {title}
                 </Text>
-              )}
+              ) : null}
+              {lead === undefined ? null : <View style={styles.lead}>{lead}</View>}
+              {centred ? noteLine : null}
+              {framedImage}
+              {centred ? null : noteLine}
+              {under === undefined ? null : <View style={styles.under}>{under}</View>}
             </ZoomableView>
-            {footer === undefined ? null : <View style={styles.footer}>{footer}</View>}
+            {footer === undefined ? null : (
+              <View style={[styles.footer, centred && styles.centredFooter]}>{footer}</View>
+            )}
           </SafeAreaView>
         </SafeAreaProvider>
       </GestureHandlerRootView>
@@ -219,6 +279,38 @@ function widthOverNote({
 const styles = StyleSheet.create({
   tallImage: { width: tallWidth },
   banner: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm },
+  centredContent: {
+    alignItems: "center",
+    flexGrow: 1,
+    paddingBottom: spacing.lg,
+    paddingHorizontal: spacing.xl,
+  },
+  centredCard: { alignItems: "center", backgroundColor: colors.card, marginTop: 22 },
+  centredFooter: {
+    alignSelf: "center",
+    maxWidth: 568,
+    paddingHorizontal: spacing.xl,
+    width: "100%",
+  },
+  centredText: { textAlign: "center" },
+  closeDisc: {
+    alignItems: "center",
+    backgroundColor: colors.card,
+    borderRadius: 18,
+    height: 36,
+    justifyContent: "center",
+    width: 36,
+  },
+  closeRow: {
+    alignItems: "center",
+    alignSelf: "flex-start",
+    flexDirection: "row",
+    gap: spacing.xs,
+    marginLeft: spacing.md,
+    marginTop: spacing.md,
+    minHeight: 44,
+    paddingRight: spacing.md,
+  },
   close: {
     alignItems: "center",
     height: 44,
@@ -268,6 +360,13 @@ const styles = StyleSheet.create({
     paddingTop: spacing.sm,
   },
   lightViewer: { backgroundColor: colors.card },
+  lead: { marginTop: 12 },
+  // The QR at 280 in its white card; her photo has no frame of its own.
+  qrCard: { borderRadius: 24, maxWidth: 320, padding: 20, width: "100%" },
+  photoCard: { borderRadius: spacing.mdLg, maxWidth: 320, width: "100%" },
+  noteOver: { marginTop: 8 },
+  titleOverLead: { marginTop: 14 },
+  under: { marginTop: 20 },
   note: { alignSelf: "center", maxWidth: 300, textAlign: "center" },
   title: { flex: 1 },
   topRow: {

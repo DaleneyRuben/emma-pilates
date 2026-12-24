@@ -11,7 +11,7 @@ import {
   Text,
   useMountedAt,
 } from "@pilates/mobile-core";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 
 import { classDayWord } from "../booking/next-class-hero";
 import { daysUntilLabel } from "./home-format";
@@ -41,7 +41,12 @@ export function NextClassCard({
   wide?: boolean;
 }) {
   const today = boliviaCivilDate(new Date(useMountedAt()));
-  const eyebrow = `Tu próxima clase · ${classDayWord(booking.startsAt, today)}`;
+  const day = classDayWord(booking.startsAt, today);
+  const lead = "Tu próxima clase";
+  const eyebrow = `${lead} · ${day}`;
+  // 19A: at 320 pt and with large type the day takes its own line, without the dot.
+  const { fontScale, width } = useWindowDimensions();
+  const narrow = width < 360 || fontScale > 1.15;
   const title = `${formatStartTime(booking.startsAt)} · ${booking.classTypeName}`;
   const place = `${booking.branchName} · ${booking.trainerName}`;
   if (!quiet) {
@@ -80,7 +85,7 @@ export function NextClassCard({
     >
       <ClassThumb classType={booking.classTypeName} />
       <View style={styles.body}>
-        <Text variant="etiqueta">{eyebrow}</Text>
+        <Text variant="etiqueta">{narrow ? `${lead}\n${day}` : eyebrow}</Text>
         <Text variant="titulo-lista">{title}</Text>
         <Text variant="secundario">{place}</Text>
       </View>

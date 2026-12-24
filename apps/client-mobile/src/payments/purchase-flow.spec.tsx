@@ -48,7 +48,7 @@ describe("Client purchase flow", () => {
     await fireEvent.press(screen.getByTestId("plan-continue-to-payment"));
 
     await waitFor(() => {
-      expect(screen.getByText("Pago por transferencia")).toBeOnTheScreen();
+      expect(screen.getByText("Monto exacto")).toBeOnTheScreen();
     });
     expect(created).toHaveBeenCalledWith(
       expect.objectContaining({ "idempotency-key": expect.any(String) }),
@@ -66,7 +66,9 @@ describe("Client purchase flow", () => {
     expect(instructionsRequested).not.toHaveBeenCalled();
     expect(screen.queryByText("Emma Pilates Studio")).toBeNull();
     expect(screen.queryByText(/Cuenta/)).toBeNull();
-    expect(screen.getByRole("button", { name: "Enviar comprobante" })).toBeDisabled();
+    // Follow-up 362: one solid button, which starts by saving the QR.
+    expect(screen.getByRole("button", { name: "Guardar QR" })).toBeEnabled();
+    expect(screen.queryByRole("button", { name: "Enviar comprobante" })).toBeNull();
   });
 
   it("uploads the chosen receipt, waits for verification, attaches it, and submits the transfer", async () => {
@@ -205,7 +207,7 @@ describe("Client purchase flow", () => {
     await fireEvent.press(screen.getByTestId("plan-continue-to-payment"));
 
     await waitFor(() => {
-      expect(screen.getByText("Pago por transferencia")).toBeOnTheScreen();
+      expect(screen.getByText("Monto exacto")).toBeOnTheScreen();
     });
     expect(purchased).not.toHaveBeenCalled();
   });
@@ -255,7 +257,7 @@ describe("Client purchase flow", () => {
 
     expect(await screen.findByText("El precio cambió")).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("price-changed-confirm"));
-    expect(await screen.findByText("Pago por transferencia")).toBeOnTheScreen();
+    expect(await screen.findByText("Monto exacto")).toBeOnTheScreen();
     expect(sent).toEqual([
       expect.objectContaining({ expectedAmountCentavos: 47_600 }),
       expect.objectContaining({ expectedAmountCentavos: 56_000 }),

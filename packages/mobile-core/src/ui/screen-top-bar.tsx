@@ -22,7 +22,8 @@ export function ScreenTopBar({
   onBack: () => void;
   /** On a tablet, the header in the same centred column as the screen (08Tm, 12Tv). */
   tabletWidth?: TabletColumnWidth;
-  title: string;
+  /** Omitted when the screen draws its own title under it (Mi plan). */
+  title?: string;
 }) {
   return (
     <ScreenHeader

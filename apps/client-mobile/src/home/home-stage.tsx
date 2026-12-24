@@ -5,11 +5,12 @@ import {
   PrimaryButton,
   Text,
   TextButton,
+  PinkArch,
+  PinkCircle,
 } from "@pilates/mobile-core";
 import { createContext, type ReactNode, useContext } from "react";
 import { Image, StyleSheet, useWindowDimensions, View } from "react-native";
 
-import { PinkArch, PinkCircle } from "../ui/drawn-top";
 import { balancedText } from "./balanced-text";
 import { type HomeStageLayout, welcomeRatio } from "./home-stage-layout";
 

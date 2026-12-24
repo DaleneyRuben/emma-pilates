@@ -1,4 +1,4 @@
-import { fireEvent, render, waitFor, within } from "@testing-library/react-native";
+import { fireEvent, render, waitFor } from "@testing-library/react-native";
 
 import type { AuthenticationApi } from "./authentication-api";
 import { AuthenticationFlow } from "./authentication-flow";
@@ -58,8 +58,8 @@ describe("AuthenticationFlow with an unconfirmed registration", () => {
     const screen = await render(
       <AuthenticationFlow api={api} onLogin={onLogin} pendingRegistrationStore={store} />,
     );
-    // «Revisa tu correo» leads to Login with its «Iniciar sesión» button.
-    await fireEvent.press(await screen.findByRole("button", { name: "Iniciar sesión" }));
+    // «Revisa tu correo» leads to Login with its back control.
+    await fireEvent.press(await screen.findByRole("button", { name: "Volver a Iniciar sesión" }));
     return { screen, store };
   }
 
@@ -134,27 +134,14 @@ describe("AuthenticationFlow with an unconfirmed registration", () => {
       <AuthenticationFlow api={api} pendingRegistrationStore={createStore(carla)} />,
     );
 
-    expect(await screen.findByText("El correo rebotó")).toBeOnTheScreen();
-    // Audit (C01c3, kit `resultado`): the white result card opens with the
-    // envelope on the 56 pt rosa 100 disc, then «El correo rebotó» in Lora 22.
-    const panel = within(screen.getByTestId("authentication-panel"));
-    expect(
-      panel.getByTestId("outcome-icon-mail", { includeHiddenElements: true }),
-    ).toBeOnTheScreen();
-    expect(panel.getByTestId("outcome-badge", { includeHiddenElements: true })).toHaveStyle({
-      backgroundColor: "#EFE1DD",
-      height: 56,
-    });
-    expect(panel.getByText("El correo rebotó")).toHaveStyle({
-      fontFamily: "CrimsonPro_600SemiBold",
-      fontSize: 24,
-    });
-    expect(screen.queryByTestId("glyph-alert", { includeHiddenElements: true })).toBeNull();
-    expect(
-      screen.getByText("No pudimos entregar el correo a carla@example.com."),
-    ).toBeOnTheScreen();
-    expect(screen.queryByRole("button", { name: "Reenviar correo" })).toBeNull();
-    expect(screen.getByRole("button", { name: "Ir a iniciar sesión" })).toBeOnTheScreen();
+    // Follow-up 362 (14B): the closed envelope, the address and one way on.
+    expect(await screen.findByRole("header", { name: "El correo no llegó" })).toBeOnTheScreen();
+    expect(screen.getByTestId("sent-email-closed")).toBeOnTheScreen();
+    expect(screen.queryByTestId("sent-email")).toBeNull();
+    expect(screen.getByTestId("check-email-bounced")).toHaveTextContent(
+      "El correo no llegóNo pudimos entregar el correo acarla@example.com",
+    );
+    expect(screen.queryByRole("button", { name: "No me llegó" })).toBeNull();
 
     await fireEvent.press(screen.getByRole("button", { name: "Cambiar correo" }));
     expect(screen.getByRole("header", { name: "Cambiar correo" })).toBeOnTheScreen();

@@ -69,3 +69,25 @@ export function useGuestClassState(
   if (kept !== settledClass) setSettledClass(kept);
   return state === "loading" && kept !== null ? "settled" : state;
 }
+
+/**
+ * Her view with the time of the class she holds. The Pass keeps the first class
+ * it was used for, but its booking may be another: just moved, or a second one
+ * after a late cancellation.
+ */
+export function withHeldGuestClass<View extends Pick<ClientSubscriptionDto, "subscription">>(
+  view: View,
+  bookings: Pick<BookingsRead, "data">,
+): View {
+  const subscription = view.subscription;
+  const named = subscription?.guestPass?.usedClassStartsAt ?? null;
+  if (subscription == null || named === null || bookings.data?.status !== 200) return view;
+  const held = bookings.data.data.filter(
+    (item) => item.kind === "booking" && item.subscriptionId === subscription.id,
+  );
+  const same = (item: UpcomingBookingDto) =>
+    new Date(item.startsAt).getTime() === new Date(named).getTime();
+  if (held[0] === undefined || held.some(same)) return view;
+  const guestPass = { ...subscription.guestPass!, usedClassStartsAt: held[0].startsAt };
+  return { ...view, subscription: { ...subscription, guestPass } };
+}

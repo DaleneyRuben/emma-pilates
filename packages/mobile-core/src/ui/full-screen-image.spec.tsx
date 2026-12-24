@@ -208,4 +208,37 @@ describe("FullScreenImage", () => {
     expect(order).toEqual(["QR del estudio", "QR guardado en tus fotos."]);
     expect(screen.getByLabelText("Código QR ampliado")).toBeOnTheScreen();
   });
+
+  // Follow-up 362 (13C): the payment's QR, big, with how much to pay.
+  it("centres the title and its lead over the image, and an outcome under it", async () => {
+    const onClose = jest.fn();
+    const screen = await render(
+      <FullScreenImage
+        centred
+        framed
+        label="Código QR ampliado"
+        lead={<Text variant="titulo-46">Bs 1.862</Text>}
+        onClose={onClose}
+        title="QR del estudio"
+        tone="light"
+        under={<Text variant="paso-15">QR guardado en tus fotos.</Text>}
+        uri="data:image/png;base64,AA=="
+        visible
+      />,
+    );
+
+    const page = within(screen.getByTestId("full-screen-image-scroll"));
+    expect(page.getByRole("header", { name: "QR del estudio" })).toHaveStyle({
+      ...textVariants["titulo-seccion"],
+      textAlign: "center",
+    });
+    expect(page.getByText("Bs 1.862")).toBeOnTheScreen();
+    expect(page.getByText("QR guardado en tus fotos.")).toBeOnTheScreen();
+    expect(screen.getByTestId("full-screen-image-card")).toHaveStyle({
+      maxWidth: 320,
+      padding: 20,
+    });
+    await fireEvent.press(screen.getByRole("button", { name: "Cerrar" }));
+    expect(onClose).toHaveBeenCalled();
+  });
 });

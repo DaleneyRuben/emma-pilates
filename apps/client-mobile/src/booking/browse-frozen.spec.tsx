@@ -179,7 +179,7 @@ describe("Client Reservar on a frozen day", () => {
     expect(within(link).getByTestId("chevron", hidden)).toBeTruthy();
     await fireEvent.press(link);
 
-    expect(await screen.findByText("Mi plan")).toBeOnTheScreen();
+    expect(await screen.findByText(/^Mi plan · /)).toBeOnTheScreen();
   });
 
   // The server refuses the days of every approved pause (ADR-0017), not only the first's.
@@ -236,6 +236,23 @@ describe("Client Reservar on a frozen day", () => {
       const screen = await openBrowse(null, [{ startsOn: day(2), endsOn: day(3) }]);
 
       await waitFor(() => expect(locked(screen)).toEqual([2, 3]));
+    });
+
+    // Mi plan shows only her own `freeze`, so the link would open a page without this pause.
+    it("offers «Ver mi pausa» only on a day of the pause Mi plan shows", async () => {
+      const screen = await openBrowse(
+        { ...subscription.freeze, startsOn: day(1), endsOn: day(2) },
+        [{ startsOn: day(3), endsOn: day(4) }],
+      );
+      await waitFor(() => expect(locked(screen)).toEqual([1, 2, 3, 4]));
+
+      await fireEvent.press(screen.getByTestId(`browse-day-${day(3)}`));
+      const card = await screen.findByTestId("browse-frozen-day");
+      expect(within(card).getByText(`${dayName(day(3))}: plan en pausa`)).toBeOnTheScreen();
+      expect(screen.queryByRole("button", { name: "Ver mi pausa" })).toBeNull();
+
+      await fireEvent.press(screen.getByTestId(`browse-day-${day(2)}`));
+      expect(await screen.findByRole("button", { name: "Ver mi pausa" })).toBeOnTheScreen();
     });
   });
 

@@ -2,7 +2,6 @@ import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/re
 import { addCivilDays, boliviaCivilDate, clearMobileQueryCache } from "@pilates/mobile-core";
 
 import App from "../../App";
-import { expectButtonBlock } from "../block-test-support";
 import { formatCivilDate } from "../home/home-format";
 import { createClientRuntime, jsonResponse, routeFetcher, studioRules } from "../test-support";
 
@@ -58,7 +57,7 @@ async function openMiPlan(view: unknown, plansFromPriceCentavos: number | null =
   await waitFor(() => expect(screen.getByRole("tab", { name: /^Perfil/ })).toBeOnTheScreen());
   await fireEvent.press(screen.getByRole("tab", { name: /^Perfil/ }));
   await fireEvent.press(await screen.findByRole("button", { name: /^Plan actual/ }));
-  await waitFor(() => expect(screen.getByRole("header", { name: "Mi plan" })).toBeOnTheScreen());
+  await screen.findAllByText(/^(Mi plan|Último plan)/);
   return screen;
 }
 
@@ -111,10 +110,8 @@ describe("Mi plan, round 2", () => {
   it("prices the next plan in one sentence (C12b)", async () => {
     const screen = await openMiPlan(expired);
 
-    const purchase = within(await screen.findByTestId("subscription-purchase"));
-    await waitFor(() => expect(purchase.getByText("Paquetes desde Bs 560.")).toBeOnTheScreen());
+    expect(await screen.findByText("Paquetes desde Bs 560.")).toBeOnTheScreen();
     expect(screen.queryByText(/Puedes pagar en el estudio/)).toBeNull();
-    expectButtonBlock(screen.getByTestId("subscription-purchase"));
   });
 
   it("drops the line when the lowest price is unknown (C12b2)", async () => {

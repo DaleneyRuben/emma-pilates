@@ -81,7 +81,8 @@ export function FrozenDayCard({
   backOn: string | null;
   day: string;
   freeze: ApprovedFreeze;
-  onOpenFreeze: () => void;
+  /** Null on a day of a pause Mi plan does not show. */
+  onOpenFreeze: (() => void) | null;
   onShowDay: (day: string) => void;
 }) {
   // 344p (owner 2026-12-19): no icon; the card starts with its title.
@@ -90,22 +91,27 @@ export function FrozenDayCard({
     freeze.planEndsOn === null ? "" : ` Tu plan vence el ${dayMonth(freeze.planEndsOn)}.`;
   return (
     <>
-      <View style={styles.card} testID="browse-frozen-day">
+      <View
+        style={[styles.card, onOpenFreeze === null && styles.noLink]}
+        testID="browse-frozen-day"
+      >
         <Text accessibilityRole="header" tone="onRose" variant="titulo-seccion">
           {`${weekdayAndDay(day)}: plan en pausa`}
         </Text>
         <Text tone="onRose" variant="cuerpo">{`${pauseDays(freeze)}.${moved}`}</Text>
-        <Pressable
-          accessibilityLabel="Ver mi pausa"
-          accessibilityRole="button"
-          onPress={onOpenFreeze}
-          style={styles.link}
-        >
-          <Text tone="onRose" variant="boton-chico">
-            Ver mi pausa
-          </Text>
-          <Chevron size={16} strokeWidth={1.7} tone="onRose" />
-        </Pressable>
+        {onOpenFreeze === null ? null : (
+          <Pressable
+            accessibilityLabel="Ver mi pausa"
+            accessibilityRole="button"
+            onPress={onOpenFreeze}
+            style={styles.link}
+          >
+            <Text tone="onRose" variant="boton-chico">
+              Ver mi pausa
+            </Text>
+            <Chevron size={16} strokeWidth={1.7} tone="onRose" />
+          </Pressable>
+        )}
       </View>
       {backOn === null ? null : (
         <PrimaryButton
@@ -141,4 +147,5 @@ const styles = StyleSheet.create({
     marginTop: spacing.xs,
     minHeight: 44,
   },
+  noLink: { paddingBottom: spacing.xlSm },
 });

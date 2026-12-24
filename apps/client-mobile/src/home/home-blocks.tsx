@@ -56,13 +56,18 @@ export function HomeBlocks({
           stackGap={spacing.md}
         />
         {promotions}
-        <TabletColumns
-          gap={spacing.xl}
-          left={upcoming}
-          ratio={iPadRatio}
-          right={shortcuts}
-          stackGap={spacing.md}
-        />
+        {/* 19A: with no list beside them the shortcuts take the whole width. */}
+        {upcoming === null ? (
+          shortcuts
+        ) : (
+          <TabletColumns
+            gap={spacing.xl}
+            left={upcoming}
+            ratio={iPadRatio}
+            right={shortcuts}
+            stackGap={spacing.md}
+          />
+        )}
       </>
     );
   }

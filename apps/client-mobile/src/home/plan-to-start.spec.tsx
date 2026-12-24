@@ -90,10 +90,10 @@ describe("a paid Plan that starts later", () => {
     expect(screen.queryByRole("button", { name: "Comprar un plan" })).toBeNull();
 
     await fireEvent.press(screen.getByRole("button", { name: "Mi plan" }));
-    await waitFor(() => expect(screen.getByRole("header", { name: "Mi plan" })).toBeOnTheScreen());
+    await waitFor(() => expect(screen.getByTestId("subscription-hero")).toBeOnTheScreen());
     const hero = within(screen.getByTestId("subscription-hero"));
-    expect(hero.getByText("Por empezar")).toBeOnTheScreen();
-    expect(hero.getByText("clases restantes")).toBeOnTheScreen();
+    expect(hero.getByText("Mi plan · Por empezar")).toBeOnTheScreen();
+    expect(screen.getByRole("image", { name: "8 clases restantes de 8" })).toBeOnTheScreen();
     expect(hero.getByText(`Empieza el ${formatCivilDate(soon)}`)).toBeOnTheScreen();
     const details = within(screen.getByTestId("detail-rows-Detalles"));
     expect(details.getByText("Empieza")).toBeOnTheScreen();
@@ -115,7 +115,7 @@ describe("a paid Plan that starts later", () => {
     expect(screen.queryByRole("button", { name: "Reservar una clase" })).toBeNull();
 
     await fireEvent.press(screen.getByRole("button", { name: "Mi plan" }));
-    await waitFor(() => expect(screen.getByRole("header", { name: "Mi plan" })).toBeOnTheScreen());
+    await waitFor(() => expect(screen.getByTestId("subscription-hero")).toBeOnTheScreen());
     expect(within(screen.getByTestId("subscription-to-start")).getByText(opens)).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: "Reservar una clase" })).toBeNull();
   });

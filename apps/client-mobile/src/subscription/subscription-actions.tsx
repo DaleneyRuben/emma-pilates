@@ -12,37 +12,14 @@ import { Pressable, StyleSheet, View } from "react-native";
 
 import { dayMonth, type MovedNextPlan } from "./freeze-window";
 
-export type PlanNotice = { icon: GlyphName; text: string; note?: string };
-
-/**
- * Finding 54 (follow-up 259 A, Rosa Emma C12n): Mi plan's notices as one
- * block between lines, an icon on a 50 disc each, so the plan card stays the one focus.
- */
-export function NoticeList({ notices }: { notices: readonly PlanNotice[] }) {
+/** A row that only says something, such as her next Plan: no arrow. */
+export function InfoRow({ icon, note, text }: { icon: GlyphName; note?: string; text: string }) {
   return (
-    <View style={styles.notices} testID="subscription-notices">
-      {notices.map((notice, index) => (
-        <NoticeLine key={notice.text} notice={notice} ruled={index > 0} />
-      ))}
-    </View>
-  );
-}
-
-function NoticeLine({
-  iconSize,
-  notice,
-  ruled,
-}: {
-  iconSize?: number;
-  notice: PlanNotice;
-  ruled: boolean;
-}) {
-  return (
-    <View style={[styles.notice, ruled && styles.noticeRule]}>
-      <IconDisc icon={notice.icon} size={iconSize} />
-      <View style={styles.noticeBody}>
-        <Text variant="titulo-fila">{notice.text}</Text>
-        {notice.note === undefined ? null : <Text variant="secundario">{notice.note}</Text>}
+    <View style={styles.row}>
+      <IconDisc icon={icon} />
+      <View style={styles.rowBody}>
+        <Text variant="titulo-fila">{text}</Text>
+        {note === undefined ? null : <Text variant="secundario">{note}</Text>}
       </View>
     </View>
   );
@@ -58,31 +35,30 @@ export function NextPlanLine({
   nextPlan: MovedNextPlan;
 }) {
   return (
-    <NoticeLine
-      iconSize={20}
-      notice={{
-        icon: "calendar",
-        text: `Tu próximo plan ${asked ? "empezaría" : "empieza"} el ${dayMonth(nextPlan.startsOnAfter)}`,
-        note: `Antes, el ${dayMonth(nextPlan.startsOn)}`,
-      }}
-      ruled
-    />
-  );
-}
-
-function IconDisc({ icon, size = 18 }: { icon: GlyphName; size?: number }) {
-  return (
-    <View style={styles.disc}>
-      <Glyph color={colors.text} name={icon} size={size} strokeWidth={1.7} />
+    <View style={styles.ruled}>
+      <InfoRow
+        icon="calendar"
+        note={`Antes, el ${dayMonth(nextPlan.startsOn)}`}
+        text={`Tu próximo plan ${asked ? "empezaría" : "empieza"} el ${dayMonth(nextPlan.startsOnAfter)}`}
+      />
     </View>
   );
 }
 
-/** «Tu plan»: renewing and freezing as rows between lines. */
+/** A row's icon on its 40 pt disc (follow-up 361). */
+export function IconDisc({ icon }: { icon: GlyphName }) {
+  return (
+    <View style={styles.disc}>
+      <Glyph color={colors.text} name={icon} size={20} strokeWidth={1.7} />
+    </View>
+  );
+}
+
+/** Mi plan's list: what she can do or should know, as rows between lines. */
 export function ActionRows({ children }: { children: ReactNode }) {
   const rows = Children.toArray(children);
   return (
-    <View style={styles.group}>
+    <View style={styles.group} testID="subscription-rows">
       {rows.map((row, index) => (
         <Fragment key={index}>
           {index === 0 ? null : <View style={styles.hairline} />}
@@ -102,7 +78,7 @@ export function ActionRow({
 }: {
   icon: GlyphName;
   label: string;
-  note: string;
+  note?: string;
   onPress: () => void;
 }) {
   return (
@@ -116,7 +92,7 @@ export function ActionRow({
       <IconDisc icon={icon} />
       <View style={styles.rowBody}>
         <Text variant="titulo-fila">{label}</Text>
-        <Text variant="secundario">{note}</Text>
+        {note === undefined ? null : <Text variant="secundario">{note}</Text>}
       </View>
       <Chevron flush size={18} strokeWidth={1.7} tone="muted" />
     </Pressable>
@@ -124,34 +100,24 @@ export function ActionRow({
 }
 
 const styles = StyleSheet.create({
-  // Redesign kit `fila`: the icon on a 36 pt 100 disc, the row flush with its lines (344s).
   disc: {
     alignItems: "center",
     backgroundColor: colors.secondaryTint,
-    borderRadius: 18,
-    height: 36,
+    borderRadius: 20,
+    height: 40,
     justifyContent: "center",
-    width: 36,
+    width: 40,
   },
-  group: { ...surfaces.card, overflow: "hidden" },
+  group: { ...surfaces.card, marginTop: spacing.sm, overflow: "hidden" },
   hairline: { backgroundColor: colors.hairline, height: 1 },
-  notice: {
-    alignItems: "center",
-    flexDirection: "row",
-    gap: spacing.md,
-    minHeight: 64,
-    paddingVertical: spacing.smLg,
-  },
-  noticeBody: { flex: 1, gap: spacing.xxs },
-  noticeRule: { borderTopColor: colors.hairline, borderTopWidth: 1 },
-  notices: { ...surfaces.card },
   pressed: { opacity: 0.7 },
   row: {
     alignItems: "center",
     flexDirection: "row",
     gap: spacing.md,
     minHeight: 64,
-    paddingVertical: spacing.smLg,
+    paddingVertical: spacing.md,
   },
   rowBody: { flex: 1, gap: spacing.xxs },
+  ruled: { borderTopColor: colors.hairline, borderTopWidth: 1 },
 });

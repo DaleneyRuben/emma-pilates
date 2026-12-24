@@ -10,6 +10,8 @@ type PrimaryButtonProps = {
   /** A line icon before the words, such as «upload» (kit `btn`). */
   icon?: GlyphName;
   label: string;
+  /** The payment's larger line icon (follow-up 361). */
+  largeIcon?: boolean;
   onPress?: (event: GestureResponderEvent) => void;
   disabled?: boolean;
   /** Why it cannot be pressed: while disabled the button says it as its label
@@ -18,8 +20,8 @@ type PrimaryButtonProps = {
   /** A request it sent is in flight (follow-up 93). */
   busy?: boolean;
   /** «compact» for the 48 pt action inside a card, «large» for the 56 pt one of «Invita a una amiga»,
-   * «stage» for the 54 pt one under Inicio's big drawing. */
-  size?: "compact" | "large" | "regular" | "small" | "stage";
+   * «stage» for the 54 pt one under Inicio's big drawing, «tall» for a tablet's 60. */
+  size?: "compact" | "large" | "regular" | "small" | "stage" | "tall";
   testID?: string;
   /** 344q: beside another button, 8 pt at each side so its words stay on one line;
    * «narrow» 4, where a phone of 360 points still breaks them (1-60). */
@@ -39,6 +41,7 @@ export function PrimaryButton({
   accessibilityLabel,
   icon,
   label,
+  largeIcon,
   onPress,
   disabled = false,
   disabledReason,
@@ -69,6 +72,7 @@ export function PrimaryButton({
         size === "small" && styles.small,
         size === "large" && styles.large,
         size === "stage" && styles.stage,
+        size === "tall" && styles.tall,
         tight !== false && styles.tight,
         tight === "narrow" && styles.narrow,
         ending && styles.destructivo,
@@ -79,6 +83,7 @@ export function PrimaryButton({
       <ButtonLabel
         busy={busy}
         icon={icon}
+        largeIcon={largeIcon}
         label={reason ?? label}
         spinnerColor={ending ? colors.destructivo : colors.onPrimary}
         testID="primary-button-spinner"
@@ -108,6 +113,7 @@ const styles = StyleSheet.create({
     minHeight: 48,
   },
   stage: { minHeight: 54 },
+  tall: { minHeight: 60 },
   destructivo: {
     backgroundColor: colors.card,
     borderColor: colors.destructivo,

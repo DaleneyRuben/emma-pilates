@@ -20,4 +20,9 @@ describe("balancedText", () => {
     expect(balancedText(long)).toBe(long);
     expect(balancedText("Listo")).toBe("Listo");
   });
+
+  it("holds a longer second half where the box has the room", () => {
+    const cut = balancedText("Renueva antes del jue 4 mar y mantienes tu 15 % de descuento.", 34);
+    expect(cut.slice(0, cut.lastIndexOf(" "))).toBe("Renueva antes del jue 4 mar y");
+  });
 });

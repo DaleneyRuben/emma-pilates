@@ -11,6 +11,7 @@ import classReformer from "../../assets/ill/class-reformer.png";
 import cobra from "../../assets/ill/cobra.png";
 import cobraWhite from "../../assets/ill/cobra_w.png";
 import friend from "../../assets/ill/friend.png";
+import friendWhole from "../../assets/ill/friend-whole.png";
 import friends from "../../assets/ill/friends.png";
 import hojas from "../../assets/ill/hojas.png";
 import leg from "../../assets/ill/leg.png";
@@ -45,6 +46,8 @@ export const illustrations = {
   cobraWhite,
   /** The friend on the left of `friends`, alone, for «Elige tu plan». */
   friend,
+  /** The same friend with her whole mat, for «Tu pago está en revisión». */
+  friendWhole,
   /** Two friends facing each other in the cobra, for «Invita a una amiga». */
   friends,
   hojas,
@@ -67,6 +70,7 @@ export const illustrations = {
 export const illustrationAspect = {
   cobra: 900 / 455,
   friend: 1480 / 910,
+  friendWhole: 1800 / 910,
   friends: 2960 / 910,
   leg: 1221 / 1154,
   plank: 640 / 597,

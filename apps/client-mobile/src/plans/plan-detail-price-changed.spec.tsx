@@ -47,7 +47,7 @@ describe("a price that changes before she pays", () => {
     expect(screen.getByText("Ya no quedan lugares con 15 % de descuento.")).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("price-changed-confirm"));
 
-    expect(await screen.findByText("Pago por transferencia")).toBeOnTheScreen();
+    expect(await screen.findByText("Monto exacto")).toBeOnTheScreen();
     expect(amounts()).toEqual([47_600, 56_000]);
   });
 

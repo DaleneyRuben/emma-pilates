@@ -1,7 +1,10 @@
-import { brand, ScreenFrameContext, ScreenHeader } from "@pilates/mobile-core";
 import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import Svg, { Circle, Defs, LinearGradient, Rect, Stop } from "react-native-svg";
+
+import { ScreenFrameContext } from "./screen";
+import { ScreenHeader } from "./screen-header";
+import { brand } from "./tokens";
 
 /** The pink circle behind the friends («Invita a una amiga», «Elige tu plan»). */
 export function PinkCircle({

@@ -1,16 +1,11 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { emailAutofill, newPasswordAutofill } from "./autofill-fields";
 import { Pressable, StyleSheet, View } from "react-native";
 
-import {
-  AcquisitionChannelField,
-  type AcquisitionChannelChoice,
-} from "../acquisition/acquisition-channel-field";
+import { AcquisitionChannelField } from "../acquisition/acquisition-channel-field";
 import { bolivia, phoneProblem, storedPhone } from "../account/phone-number";
-import { Chevron } from "../ui/chevron";
 import { FormErrorSummary } from "../ui/form-error-summary";
 import { FormField } from "../ui/form-field";
-import { Glyph } from "../ui/glyph";
 import { PhoneField, type PhoneValue } from "../ui/phone-field";
 import { PrimaryButton } from "../ui/primary-button";
 import { Text } from "../ui/text";
@@ -22,7 +17,8 @@ import { serverWaitSeconds, type AuthenticationApi } from "./authentication-api"
 import { useCountdown } from "./countdown";
 import { restartPendingWindow, type PendingRegistration } from "./pending-registration-screens";
 import { limitKeepsAnyLink } from "./request-limit-copy";
-import { useReferralCodeCheck } from "./use-referral-code-check";
+import { ReferralCodeBlock } from "./referral-code-block";
+import { useReferralCode } from "./use-referral-code";
 import { ClipboardInviteSheet, useClipboardInvite } from "./clipboard-invite";
 
 export const minimumPasswordLength = 8;
@@ -61,22 +57,9 @@ export function RegistrationScreen({
   const [phone, setPhone] = useState<PhoneValue>({ country: bolivia, digits: "" });
   const [password, setPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
-  const [channel, setChannel] = useState<AcquisitionChannelChoice | null>(null);
-  const [referralOpen, setReferralOpen] = useState(initialReferralCode !== null);
-  const [referralCode, setReferralCode] = useState(initialReferralCode ?? "");
-  const [codeFocused, setCodeFocused] = useState(false);
-  // A code that arrives while the form is open (the install referrer answers
-  // late) fills an empty field.
-  const [givenCode, setGivenCode] = useState(initialReferralCode);
-  if (initialReferralCode !== givenCode) {
-    setGivenCode(initialReferralCode);
-    if (initialReferralCode !== null && referralCode.trim() === "") {
-      setReferralOpen(true);
-      setReferralCode(initialReferralCode);
-    }
-  }
+  const code = useReferralCode(api, initialReferralCode);
+  const codeBlock = useRef<View>(null);
   const [submitted, setSubmitted] = useState(false);
-  const [referralError, setReferralError] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [attempts, setAttempts] = useState(0);
   const [submitting, setSubmitting] = useState(false);
@@ -85,23 +68,6 @@ export function RegistrationScreen({
     api,
     initialReferralCode === null ? readClipboardCode : undefined,
   );
-  // n.º 18: whose code it is, and the channel it marked by itself.
-  const codeCheck = useReferralCodeCheck(api, referralOpen ? referralCode : "");
-  const [markedBy, setMarkedBy] = useState<string | null>(null);
-  // Adjusted while rendering when a new code is confirmed (React's pattern
-  // for state that follows a value), so the chip is marked in the same frame.
-  const [seenCheck, setSeenCheck] = useState(codeCheck);
-  if (codeCheck !== seenCheck) {
-    setSeenCheck(codeCheck);
-    if (codeCheck.status === "valid") {
-      setChannel(codeCheck.holderKind === "client" ? "friend" : "trainer");
-      setMarkedBy(codeCheck.holderFirstName);
-    }
-  }
-  const unknownCode =
-    codeCheck.status === "unknown"
-      ? `No encontramos el código ${codeCheck.code}. Revisa cómo lo escribiste.`
-      : undefined;
 
   // C6 B: a short error under each marked field; the alert icon leads it (lote 2: no «!»).
   const nameError = submitted && name.trim() === "" ? "Escribe tu nombre" : undefined;
@@ -118,7 +84,7 @@ export function RegistrationScreen({
   const confirmationEmpty = submitted && confirmation === "";
   const confirmationMismatch =
     submitted && !confirmationEmpty && passwordError === undefined && password !== confirmation;
-  const channelError = submitted && channel === null ? "Elige una opción" : undefined;
+  const channelError = submitted && code.channel === null ? "Elige una opción" : undefined;
   const missing = [
     [nameError, "Nombre"],
     [emailError, "Correo electrónico"],
@@ -140,7 +106,7 @@ export function RegistrationScreen({
 
   async function submit() {
     setSubmitted(true);
-    setReferralError(false);
+    code.setRefused(false);
     setAttempts((count) => count + 1);
     setError(null);
 
@@ -150,23 +116,22 @@ export function RegistrationScreen({
       phoneMistake !== null ||
       password.length < minimumPasswordLength ||
       password !== confirmation ||
-      channel === null ||
-      codeCheck.status === "unknown"
+      code.channel === null ||
+      code.check.status === "unknown"
     ) {
       return;
     }
 
     setSubmitting(true);
-    const code = referralCode.trim();
 
     try {
       const result = await api.register({
-        acquisitionChannel: channel,
+        acquisitionChannel: code.channel,
         email: email.trim(),
         name: name.trim(),
         password,
         phone: storedPhone(phone.country, phone.digits),
-        ...(referralOpen && code !== "" ? { referralCode: code } : {}),
+        ...(code.sent === "" ? {} : { referralCode: code.sent }),
       });
       onRegistered(restartPendingWindow(result));
     } catch (failure) {
@@ -175,7 +140,7 @@ export function RegistrationScreen({
       if (wait !== null) {
         startWait(wait);
       } else if (referralProblems.has(problemCode(failure) ?? "")) {
-        setReferralError(true);
+        code.setRefused(true);
       } else {
         setError("No pudimos crear la cuenta. Inténtalo de nuevo.");
       }
@@ -210,7 +175,8 @@ export function RegistrationScreen({
       }
       brand={false}
       // C01b3: the code field ends the form, so the form scrolls to its end.
-      revealEndWithKeyboard={referralOpen && codeFocused}
+      revealEndWithKeyboard={code.open && code.focused}
+      revealOpened={code.openedByAnswer ? codeBlock : undefined}
       // E2: the server's error and the wait notice sit above the fields.
       // A repeated refusal scrolls up again: the key counts the attempts.
       revealTopOn={error !== null || waitSeconds > 0 ? String(attempts) : null}
@@ -260,58 +226,14 @@ export function RegistrationScreen({
         style={confirmationEmpty && summaryShown ? styles.markedField : undefined}
         value={confirmation}
       />
-      <AcquisitionChannelField
-        error={channelError}
-        locked={markedBy !== null && codeCheck.status === "valid"}
-        onChange={setChannel}
-        value={channel}
-      />
-      {/* C01b5/C01b6: the row stays above the open field, its chevron up. */}
-      <Pressable
-        accessibilityLabel="¿Tienes un código de referido?"
-        accessibilityRole="button"
-        accessibilityState={{ expanded: referralOpen }}
-        onPress={() => setReferralOpen((open) => !open)}
-        style={styles.referralToggle}
-      >
-        <Text style={styles.referralQuestion} variant="titulo-fila">
-          ¿Tienes un código de referido?
-        </Text>
-        <Chevron
-          direction={referralOpen ? "up" : "down"}
-          size={18}
-          strokeWidth={1.7}
-          testID="referral-toggle-chevron"
-        />
-      </Pressable>
-      {referralOpen ? (
-        <View style={styles.referral}>
-          <FormField
-            autoCapitalize="characters"
-            autoCorrect={false}
-            error={unknownCode ?? (referralError ? "Revisa el código de referido" : undefined)}
-            errorIcon={unknownCode === undefined ? undefined : "alert"}
-            label="Código de referido"
-            onBlur={() => setCodeFocused(false)}
-            onChangeText={setReferralCode}
-            onFocus={() => setCodeFocused(true)}
-            value={referralCode}
-          />
-          {codeCheck.status === "valid" ? (
-            <View style={styles.holder}>
-              <Glyph color={colors.text} name="check" size={18} strokeWidth={1.7} />
-              <Text variant="compacto-600">{`Código de ${codeCheck.holderFirstName}`}</Text>
-            </View>
-          ) : null}
-        </View>
-      ) : null}
+      <AcquisitionChannelField error={channelError} onChange={code.choose} value={code.channel} />
+      {code.open ? <ReferralCodeBlock code={code} ref={codeBlock} /> : null}
       <ClipboardInviteSheet
         offer={clipboard.offer}
         onDismiss={clipboard.dismiss}
-        onUse={(code) => {
+        onUse={(copied) => {
           clipboard.dismiss();
-          setReferralOpen(true);
-          setReferralCode(code);
+          code.use(copied, clipboard.offer?.trainer === true ? "trainer" : "friend");
         }}
       />
     </AuthenticationScreen>
@@ -319,16 +241,7 @@ export function RegistrationScreen({
 }
 
 const styles = StyleSheet.create({
-  holder: { alignItems: "center", flexDirection: "row", gap: spacing.xs },
   loginLink: { alignItems: "center", justifyContent: "center", minHeight: 44 },
   // The field's 2 pt Destructivo error border, with no sentence under it.
   markedField: { borderColor: colors.destructivo, borderWidth: 2 },
-  referral: { gap: spacing.xs },
-  referralQuestion: { flex: 1 },
-  referralToggle: {
-    alignItems: "center",
-    flexDirection: "row",
-    gap: spacing.md,
-    minHeight: 44,
-  },
 });

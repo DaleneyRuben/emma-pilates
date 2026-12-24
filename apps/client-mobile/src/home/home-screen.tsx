@@ -10,7 +10,6 @@ import {
   BandScrollView,
   boliviaCivilDate,
   bookingClosedUntil,
-  NoticeRow,
   planToStart,
   QueryFailure,
   Screen,
@@ -31,8 +30,10 @@ import { HomeBlocks } from "./home-blocks";
 import { HomeBookButton } from "./home-book-button";
 import { HomeHeader } from "./home-header";
 import type { HomeNavigation } from "./home-navigation";
+import { HomeOfflineNotice } from "./home-offline-notice";
 import { HomeOpenPurchase } from "./home-open-purchase";
-import { HomeLoading } from "./home-loading";
+import { firstBookingDay } from "./home-booking-day";
+import { LoadingHome } from "./home-loading";
 import { evaluationShortcut, referralShortcut } from "./home-format";
 import { useGuestClassState } from "./guest-class";
 import { GuestPassCard, InactiveInviteNotice, PurchasePlanCard } from "./home-plan-card";
@@ -159,6 +160,8 @@ export function HomeScreen() {
   const aheadOpensOn = ahead === null ? null : bookingOpensForPlan(ahead.startsOn, studioRules);
   const aheadOpen = aheadOpensOn !== null && aheadOpensOn <= today;
   const aheadLeads = ahead !== null && nextClass === undefined && !bookingsUnread;
+  const bookingDay = firstBookingDay(view, studioRules, today);
+  const backOn = bookingDay === null || bookingDay === today ? undefined : bookingDay;
   const freezeNotice = hasActivePlan ? freezeToAnnounce(approvedFreeze(view, today), today) : null;
   const evaluationTile = {
     hint: evaluationShortcut(upcomingEvaluations),
@@ -185,6 +188,10 @@ export function HomeScreen() {
   // next class and the plan pair up; the iPad (834 pt and up) keeps two columns.
   const narrowPair = pairedOnTablet && windowWidth < narrowTabletWidth;
   const iPadPairs = pairedOnTablet && !narrowPair;
+  // 19A: her only class already leads the page, so a tablet does not list it again.
+  const booked = bookings.data?.status === 200 ? bookings.data.data : [];
+  const listed = booked.filter(({ kind }) => kind === "booking").length > 1;
+  const tilesStacked = iPadPairs && listed;
   const leadBlock =
     ahead !== null && aheadLeads ? (
       <PlanToStartCard
@@ -232,10 +239,14 @@ export function HomeScreen() {
     />
   );
   const bookBlock =
-    bookable && !closed && !aheadLeads && view.subscription?.guestPass === undefined ? (
+    bookable &&
+    !closed &&
+    !aheadLeads &&
+    view.subscription?.guestPass === undefined &&
+    (ranOut || bookingDay !== null) ? (
       <HomeBookButton
         another={nextClass !== undefined}
-        onBook={() => navigation.navigate("Booking", bookingList())}
+        onBook={() => navigation.navigate("Booking", bookingList(backOn))}
         onRenew={() => navigation.navigate("Plans")}
         ranOut={ranOut}
         // A rejected receipt's block holds the solid action (C8 C).
@@ -302,10 +313,10 @@ export function HomeScreen() {
           />
         </ShortcutRows>
       ) : bookable ? (
-        <ShortcutTiles stacked={iPadPairs}>
-          <ShortcutTile {...evaluationTile} stacked={iPadPairs} />
+        <ShortcutTiles stacked={tilesStacked}>
+          <ShortcutTile {...evaluationTile} stacked={tilesStacked} />
           {/* Boards I1-inicio: no invitation here until her Plan starts. */}
-          {ahead === null ? <ShortcutTile {...referralTile} stacked={iPadPairs} /> : null}
+          {ahead === null ? <ShortcutTile {...referralTile} stacked={tilesStacked} /> : null}
         </ShortcutTiles>
       ) : (
         <WithoutPlanShortcuts
@@ -331,13 +342,7 @@ export function HomeScreen() {
     </ShortcutSection>
   );
 
-  const offline = offlineNotice ? (
-    <NoticeRow
-      icon="wifi"
-      message="Sin conexión. Mostrando lo último guardado."
-      testID="home-offline-notice"
-    />
-  ) : null;
+  const offline = offlineNotice ? <HomeOfflineNotice /> : null;
 
   if (stage !== null) {
     return (
@@ -415,25 +420,17 @@ export function HomeScreen() {
             promotions={promotionsBlock}
             shortcuts={shortcutsBlock}
             upcoming={
-              <HomeUpcomingList
-                bookings={bookings.data?.status === 200 ? bookings.data.data : []}
-                onOpen={() => navigation.navigate("Bookings")}
-              />
+              listed ? (
+                <HomeUpcomingList
+                  bookings={booked}
+                  onOpen={() => navigation.navigate("Bookings")}
+                />
+              ) : null
             }
           />
         </TabletColumn>
       </BandScrollView>
       <PhonePrompt client={loadedProfile.data} />
-    </Screen>
-  );
-}
-
-/** Owner decision 9 (C02i): the title and the shape of Inicio. */
-function LoadingHome() {
-  return (
-    <Screen>
-      <ScreenHeader title="Inicio" />
-      <HomeLoading />
     </Screen>
   );
 }
