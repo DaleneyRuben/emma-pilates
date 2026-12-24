@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaBookingCommands } from '../../src/booking/commands/prisma-booking-commands';
 import { PrismaClient } from '../../src/generated/prisma/client';
+import { boliviaDate } from '../../src/time/bolivia-time';
 import {
   bookingClock as now,
   createFixture,
@@ -102,5 +103,34 @@ describe('Reschedule once the next Plan is bought', () => {
         principal,
       ),
     ).rejects.toThrow('2026-09-16');
+  });
+
+  // Audit finding 4-07: a Plan pays no class after its last day.
+  it('refuses a day after the Plan that holds the class ends', async () => {
+    const mover = await createFixture(prisma, { now, startsAt: hours(4) });
+    const sameDay = await createFixture(prisma, { now, startsAt: hours(6) });
+    const nextDay = await createFixture(prisma, { now, startsAt: hours(28) });
+    const principal = {
+      accountId: mover.accountId,
+      authenticationSessionId: randomUUID(),
+      identity: { kind: 'client' as const, clientId: mover.clientId },
+    };
+    const booking = await commands.create(
+      { sessionId: mover.sessionId },
+      principal,
+    );
+    await prisma.subscription.update({
+      where: { id: mover.subscriptionId },
+      data: { endsOn: boliviaDate(hours(4)) },
+    });
+    const moveTo = (targetSessionId: string) =>
+      moves.reschedule({ bookingId: booking.id, targetSessionId }, principal);
+
+    await expect(moveTo(nextDay.sessionId)).rejects.toThrow(
+      'Target Session is not eligible for Reschedule',
+    );
+    await expect(moveTo(sameDay.sessionId)).resolves.toMatchObject({
+      id: expect.any(String) as string,
+    });
   });
 });

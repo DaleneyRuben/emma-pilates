@@ -2,12 +2,15 @@ import { randomUUID } from 'node:crypto';
 import { describeSubscription } from '../../src/booking/client/client-subscription';
 import { clientSubscriptionFreezeReads } from '../../src/booking/client/client-subscription-freeze-reads';
 import { createPrismaVoidPayment } from '../../src/booking/payments/prisma-void-payment';
+import { boliviaDate } from '../../src/time/bolivia-time';
 import {
   codeOf,
   startFreezeMovesWorld,
   type FreezeMovesWorld,
 } from './freeze-moves-test-support';
 import { at, today } from './health-pause-test-support';
+
+const day = (instant: Date) => boliviaDate(instant).toISOString().slice(0, 10);
 
 // booking ADR-0010 and ADR-0017: what the Freeze moved after its plan comes
 // back when a health pause takes the Freeze away.
@@ -62,6 +65,28 @@ describe('a health pause over a Freeze that moved the next plan', () => {
     // Taken off, the seven days come back.
     await world.pauses().end({ id, version: 1 }, world.administrator);
     await expect(world.datesOf(client)).resolves.toEqual(frozen);
+  });
+
+  // Audit finding 4-24: taken off the day both begin, nothing was used yet.
+  it('gives back a Freeze that begins the day the pause is taken off', async () => {
+    const client = await world.newClient('Quitada el mismo día');
+    const plan = await world.sell(client.clientId, '2026-09-01', '2026-11-29');
+    const { id: freezeId } = await world.ask(
+      client,
+      plan,
+      day(today),
+      '2026-09-27',
+    );
+    await world.approve(freezeId);
+    const frozen = await world.datesOf(client);
+
+    const { id } = await world.grant(client.clientId, day(today), '2026-09-24');
+    await world.pauses().end({ id, version: 1 }, world.administrator);
+
+    await expect(world.datesOf(client)).resolves.toEqual(frozen);
+    await expect(
+      world.prisma.freeze.findUniqueOrThrow({ where: { id: freezeId } }),
+    ).resolves.toMatchObject({ state: 'APPROVED' });
   });
 
   it('leaves it where it was sold when the pause does not come back', async () => {
