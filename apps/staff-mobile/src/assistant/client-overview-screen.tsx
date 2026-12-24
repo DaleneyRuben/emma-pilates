@@ -174,6 +174,13 @@ export function ClientOverviewScreen({
   // Owner, 2026-12-23: nobody books for her before the studio opens booking.
   const closed = bookingClosedUntil(studioRules) !== null;
   const canBook = canBookFor(data.subscription) && opensOn === null && !closed;
+  const opensLine = closed
+    ? canBookFor(data.subscription)
+      ? "Todavía no puede reservar."
+      : null
+    : opensNote === null
+      ? null
+      : `Puede reservar desde el ${formatListDate(opensNote)}.`;
   // The API's subscription_not_expired rule: a queued Plan blocks a new one
   // (BKM-006), so the cash action is only offered when she can buy (UX-003).
   const futurePlan = data.subscription.nextSubscription ?? null;
@@ -292,21 +299,9 @@ export function ClientOverviewScreen({
               }
               pauses={pauses}
             />
-            {closed ? (
-              canBookFor(data.subscription) ? (
-                <NoticeRow
-                  icon="info"
-                  message="Todavía no puede reservar."
-                  testID="client-plan-opens"
-                />
-              ) : null
-            ) : opensNote !== null ? (
-              <NoticeRow
-                icon="info"
-                message={`Puede reservar desde el ${formatListDate(opensNote)}.`}
-                testID="client-plan-opens"
-              />
-            ) : null}
+            {opensLine === null ? null : (
+              <NoticeRow icon="info" message={opensLine} testID="client-plan-opens" />
+            )}
           </>
         )}
         {inReview === null ? null : (
@@ -315,7 +310,7 @@ export function ClientOverviewScreen({
           <StateCard
             display
             icon="document"
-            joined={subscription !== null && pauses.shown && !closed && opensNote === null}
+            joined={subscription !== null && pauses.shown && opensLine === null}
             note={`${inReview.planName} · lo confirma administración`}
             testID="client-payment-in-review"
             title="Pago por confirmar"
