@@ -68,6 +68,21 @@ describe("AW22 Cerrar cuenta", () => {
     server.use(...signedInHandlers(), acquisitionHandler());
   });
 
+  it("counts the gifts she loses with her Plan's classes (W22)", async () => {
+    const { subscription } = luciaDetail;
+    server.use(
+      ...handlers({
+        ...luciaDetail,
+        subscription: {
+          ...subscription,
+          subscription: { ...subscription.subscription!, extraClasses: 1 },
+        },
+      }),
+    );
+    const { dialog } = await openDialog();
+    expect(dialog).toHaveTextContent("pierde las 6 clases que le quedan.");
+  });
+
   it("lists what closing does for this Client before asking to confirm", async () => {
     server.use(...handlers(luciaDetail));
     const { dialog } = await openDialog();

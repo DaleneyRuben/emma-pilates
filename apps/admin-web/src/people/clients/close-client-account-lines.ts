@@ -28,7 +28,8 @@ export const describeClosureForAdministrator = (
       : []),
   ];
   const plan = subscription.subscription;
-  const left = plan?.remainingClassAllowance ?? 0;
+  // The gifts and courtesies on top of the Plan are lost too (W22).
+  const left = (plan?.remainingClassAllowance ?? 0) + (plan?.extraClasses ?? 0);
   return {
     ends: [
       ...(plan == null ||
