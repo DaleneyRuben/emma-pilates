@@ -12,7 +12,10 @@ import { readClosedDays } from '../studio-closures/read-closed-days';
  */
 export type PausedDays = Readonly<Record<string, number>>;
 
-export const pauseCarriedAction = 'subscription.pause_carried';
+// Whole, as the audit event catalog lists it.
+export const { actionCode: pauseCarriedAction } = {
+  actionCode: 'subscription.pause_carried',
+};
 
 /** What a cut writes in its audit record; nothing for a plan never paused. */
 export const pausedDaysOf = async (
