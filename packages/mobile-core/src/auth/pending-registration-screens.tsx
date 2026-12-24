@@ -308,7 +308,6 @@ export function CorrectEmailScreen({
         <WaitNotice
           message={limitKeepsCurrentLink}
           remainingSeconds={waitSeconds}
-          tone="ink"
           waitLabel="Podrás intentarlo en"
         />
       ) : null}

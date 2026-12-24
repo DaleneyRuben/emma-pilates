@@ -208,7 +208,6 @@ export function LoginScreen({
                     message={limitLogin}
                     remainingSeconds={retryAfterSeconds}
                     surface="sheet"
-                    tone="ink"
                     waitLabel="Podrás intentarlo en"
                   />
                 ) : null}

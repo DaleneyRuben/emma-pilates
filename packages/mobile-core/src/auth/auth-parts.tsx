@@ -37,16 +37,13 @@ export function FormAlert({
   );
 }
 
-/** A neutral server wait with its remaining time, as the throttled frames draw it. */
+/** A server wait with its remaining time, in Plomo: waiting is not an error (P20). */
 export function WaitNotice({
   message,
   remainingSeconds,
-  tone = "destructivo",
   surface = "screen",
   waitLabel,
 }: {
-  /** `ink` while signing in (C01t) and asking for a new password (E-A04b); the registration boards say the wait in red. */
-  tone?: "destructivo" | "ink";
   message: string;
   remainingSeconds: number;
   /**
@@ -78,7 +75,7 @@ export function WaitNotice({
         testID="wait-notice-clock"
       />
       <View style={styles.noticeBody}>
-        <Text accessibilityRole="alert" tone={tone} variant="cuerpo">
+        <Text accessibilityRole="alert" variant="cuerpo">
           {message}
         </Text>
         {/* The time is the sentence's key datum: in weight, the rest regular. */}

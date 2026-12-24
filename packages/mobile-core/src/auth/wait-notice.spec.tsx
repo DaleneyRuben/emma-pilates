@@ -4,7 +4,7 @@ import { colors } from "../ui/tokens";
 import { WaitNotice } from "./auth-parts";
 
 describe("WaitNotice (01, 20, S01, S18 limit frames)", () => {
-  it("draws the Destructivo clock and message, the clock hidden from screen readers", async () => {
+  it("draws the clock and the message in Plomo (P20), the clock hidden from screen readers", async () => {
     const screen = await render(
       <WaitNotice
         message="Demasiadas solicitudes. Intenta de nuevo en un momento."
@@ -25,7 +25,7 @@ describe("WaitNotice (01, 20, S01, S18 limit frames)", () => {
       screen.getByRole("alert", {
         name: "Demasiadas solicitudes. Intenta de nuevo en un momento.",
       }),
-    ).toHaveStyle({ color: "#A04640" });
+    ).toHaveStyle({ color: colors.text });
     expect(screen.getByText("Podrás pedirlo en 0:52.")).toBeOnTheScreen();
   });
 });
