@@ -21,6 +21,7 @@ async function openPayments(pending: unknown[]) {
       runtime={createStaffRuntime(
         routeFetcher({
           "/api/v1/staff-members/current": () => jsonResponse(administrator),
+          "/api/v1/staff/invoices": () => jsonResponse({ items: [] }),
           "/api/v1/notifications/unread-count": () => jsonResponse({ unread: 0 }),
           "/api/v1/administrator/payments/pending": () => jsonResponse(pending),
         }),
