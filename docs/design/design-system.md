@@ -31,7 +31,7 @@ Words (owner, 2026-11-19): **Clientas** (never Clientes or Alumnas), **Clase** (
 - Text is always Rosa profundo; hierarchy comes from size and weight. Rosa profundo on Crema (about 4.8:1) is the only pair readable at small sizes.
 - State is said with words, weight, a Rubor pill or Rosa profundo — never green, amber or red.
 - The scrim behind sheets is Rosa profundo at 35 % alpha.
-- Token names in `packages/mobile-core/src/ui/tokens.ts`, `apps/admin-web/src/index.css` (`@theme`) and `apps/public-site/estilos.css` predate palette B; each keeps its role and takes one of the five colours.
+- Token names in `packages/mobile-core/src/ui/tokens.ts` and `apps/admin-web/src/index.css` (`@theme`) predate palette B; each keeps its role and takes one of the five colours.
 
 ## Typography
 

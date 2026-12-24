@@ -5688,9 +5688,14 @@ folder (ADR-0096):
 
 1. `python3 -m http.server 4380 --directory apps/public-site`, then open
    `http://localhost:4380/privacidad/`, `/soporte/`, and `/eliminar-cuenta/`.
-2. Check at 1440 px and at 420 px. Expected: no horizontal scroll, the menu
-   at the top marks the current page, and the `soporte@` button opens a new
-   email (with the subject «Eliminar mi cuenta» on the deletion page).
+2. Check at 1440 px, 390 px and 320 px, `/` and `/404.html` included.
+   Expected: the logo in the middle, a pink glow at the top right and a sand
+   one at the bottom left, no horizontal scroll, the menu marks the current
+   page in Rosa profundo, and the `soporte@` button opens a new email (with
+   the subject «Cerrar mi cuenta» on the deletion page). The home card for
+   Soporte says «Escríbenos y te respondemos lo antes posible», and step 4 of
+   Cerrar mi cuenta names the box as the app does: «Quiero seguir recibiendo
+   promociones de Emma Pilates Studio».
 3. The local server does not apply `_headers`; check those on production.
 4. Promotions (WEB-033): on `/privacidad/`, «Con quién compartimos tus datos»
    lists WhatsApp (Meta) and says the administration may export the
@@ -5709,7 +5714,9 @@ folder (ADR-0096):
    unknown path `404` with «No encontramos esta página».
 2. Open each page in a browser. Expected: no console errors, and the support
    address shows as `soporte@emmapilatesstudio.com`, not «[email protected]».
-   Any `cloudflareinsights` or `email-decode` script means a Cloudflare zone
+   `https://app.emmapilatesstudio.com/imagenes/logo-correo.png` opens the
+   logo the e-mails load; an e-mail already sent keeps asking for that
+   address, so the file never moves. Any `cloudflareinsights` or `email-decode` script means a Cloudflare zone
    feature was switched back on (Speed → Real user monitoring, or the
    `email_off` markers were removed); see infrastructure.md.
 3. When the policy changes, update the «Última actualización» date on
@@ -6504,7 +6511,8 @@ secret, and three of them can be run on the Mac:
    statement fails the check.
 4. **`public-site`** runs `node .github/scripts/check-public-site.mjs`
    when `apps/public-site/**` changes: the `_headers` file is present and
-   complete, every page is whole, and every link resolves. Run the same
+   complete, every page is whole and carries the logo, the e-mails' logo is
+   there, and every link resolves. Run the same
    command from the root; it exits 0 and prints nothing to fix.
 
 On a pull request the `changes` job starts only the jobs whose paths
