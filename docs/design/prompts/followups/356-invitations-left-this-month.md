@@ -41,9 +41,9 @@ The notice of `C02j` with its true reason and no name: «Las invitaciones de nov
 
 The promotions drawn in `C02p`, `C02v`, `02Tp`, `02Tp2` and `02Tv` are sample content that the studio writes, not text of the app.
 
-## Waiting for the owner
+## Rules settled on 2026-12-24
 
-- Whether the card with the month used offers any button. Drawn without one.
-- The WhatsApp preview of the link, which is made when the message is sent and may stay after the month is used. Recommended: always «Lucía te invita a Emma Pilates Studio».
-- A change of the number for a friend who has already registered. Recommended: it counts only for those who register after it is saved. Today a friend who waits for the host's plan to start is counted again with the new number.
-- A host with the month used and no paid plan. Recommended: `C16h`, because the plan comes first.
+- With the month used, the card offers no button: she cannot share, copy or edit the code until the next month.
+- The link's preview in WhatsApp never promises the class. It always says «Lucía te invita a Emma Pilates Studio» and «Usa su código LUCIA al crear tu cuenta.», because it is made when the message is sent and stays in the chat.
+- A new number counts only for friends who register after it is saved. It gives nobody a class and takes none away.
+- With the month used and no paid plan, she sees `C16h`, «Se activa cuando compres un plan.»: the plan comes first.
