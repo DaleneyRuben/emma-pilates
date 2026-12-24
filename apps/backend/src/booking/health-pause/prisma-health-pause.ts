@@ -7,6 +7,7 @@ import { addCivilDays, boliviaDate } from '../../time/bolivia-time';
 import { runsOperations } from '../staff-access';
 import { decideHealthPause } from './decide-health-pause';
 import { healthPauseRoleOf, requireStartWithinReach } from './earliest-start';
+import { eraseNoteOf } from './erase-health-pause-note';
 import { HealthPauseError } from './health-pause-errors';
 import type { HealthPauseDates } from './plan-health-pause';
 import { removeHealthPause } from './remove-health-pause';
@@ -282,5 +283,26 @@ export const createHealthPauseCommands = (
     });
   };
 
-  return { grant, change, end };
+  /** Also once the pause is over or was removed: the Administrator only. */
+  const eraseNote = async (
+    command: { id: string },
+    principal: AuthenticatedPrincipal,
+  ): Promise<{ id: string }> => {
+    const actor = requireActor(principal);
+    if (healthPauseRoleOf(principal) !== 'administrator') {
+      throw new HealthPauseError('health_pause_access_denied');
+    }
+    return inTransaction(async (transaction) => {
+      const pause = await transaction.healthPause.findUnique({
+        where: { id: command.id },
+        select: { id: true, clientId: true },
+      });
+      if (pause === null) throw new HealthPauseError('health_pause_not_found');
+      await lockClient(transaction, pause.clientId);
+      await eraseNoteOf(transaction, pause, actor, dependencies.now());
+      return { id: pause.id };
+    });
+  };
+
+  return { grant, change, end, eraseNote };
 };

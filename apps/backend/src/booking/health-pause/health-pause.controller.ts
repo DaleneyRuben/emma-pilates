@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Header,
   Headers,
@@ -212,5 +213,23 @@ export class HealthPausesController {
     const { version } = parsed(endHealthPauseSchema.safeParse(body), wrongBody);
     const principal = await this.authenticate(authorization);
     return run(() => this.pauses.end({ id, version }, principal));
+  }
+
+  @Delete('health-pauses/:healthPauseId/note')
+  @ApiOperation({
+    operationId: 'eraseHealthPauseNote',
+    description:
+      'The Administrator only, also once the pause ended or was removed; its dates stay. Repeating it does nothing (1.7.0)',
+  })
+  @ApiParam({ name: 'healthPauseId', format: 'uuid' })
+  @ApiOkResponse({ type: HealthPauseIdDto })
+  @Header('Cache-Control', 'no-store')
+  async eraseNote(
+    @Param('healthPauseId') healthPauseId: string,
+    @Headers('authorization') authorization: string | undefined,
+  ): Promise<HealthPauseIdDto> {
+    const id = requireId(healthPauseId, 'Invalid health pause identifier');
+    const principal = await this.authenticate(authorization);
+    return run(() => this.pauses.eraseNote({ id }, principal));
   }
 }
