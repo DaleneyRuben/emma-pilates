@@ -54,7 +54,7 @@ describe("AttendanceChoice", () => {
     );
 
     const missed = screen.getByRole("button", { name: "Mariana Peña: Faltó" });
-    expect(missed).toHaveStyle({ backgroundColor: "#93615D", minHeight: 44, minWidth: 76 });
+    expect(missed).toHaveStyle({ backgroundColor: "#6A4643", minHeight: 44, minWidth: 76 });
     expect(screen.getByText("Faltó")).toHaveStyle({ color: "#FFFDFA" });
     expect(screen.getByRole("button", { name: "Mariana Peña: Asistió" })).toHaveStyle({
       borderColor: "#6A4643",

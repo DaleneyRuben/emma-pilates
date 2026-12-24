@@ -1,6 +1,14 @@
 import type { EquipmentDto } from "@pilates/api-contracts";
-import { chipStyles, colors, radii, spacing, surfaces, Text } from "@pilates/mobile-core";
-import { Pressable, StyleSheet, Switch, View } from "react-native";
+import {
+  chipStyles,
+  colors,
+  radii,
+  spacing,
+  surfaces,
+  SwitchTrack,
+  Text,
+} from "@pilates/mobile-core";
+import { Pressable, StyleSheet, View } from "react-native";
 
 import { CardLabel } from "../ui/card-pieces";
 
@@ -152,14 +160,7 @@ export function OutOfServiceSwitch({
       <View style={styles.switchText}>
         <Text variant="titulo-fila">No se puede usar</Text>
       </View>
-      <Switch
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
-        onValueChange={onChange}
-        thumbColor={colors.white}
-        trackColor={{ false: colors.band, true: colors.primary }}
-        value={value}
-      />
+      <SwitchTrack on={value} />
     </Pressable>
   );
 }

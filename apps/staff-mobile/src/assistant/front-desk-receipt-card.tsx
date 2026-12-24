@@ -135,7 +135,7 @@ export function FrontDeskReceiptCard({
   );
 }
 
-// E-P05: the two sources side by side, white with a 600 outline.
+// E-P05: the two sources side by side, white with an ink outline.
 function SourceButton({
   label,
   onPress,
@@ -194,11 +194,11 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.smLg,
   },
   pressed: { opacity: 0.85 },
-  // FIX-089: the secondary button, white with a 600 outline.
+  // FIX-089: the secondary button, white with an ink outline.
   source: {
     alignItems: "center",
     backgroundColor: colors.card,
-    borderColor: colors.primary,
+    borderColor: colors.text,
     borderRadius: radii.button,
     borderWidth: 1.5,
     flex: 1,
