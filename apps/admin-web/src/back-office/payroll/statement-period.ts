@@ -2,7 +2,12 @@ import {
   formatListDate,
   type PayStatementLineDto,
 } from "@pilates/api-contracts";
-import { addDays, addMonths, weekdayOf } from "../../lib/bolivia-time";
+import {
+  addDays,
+  addMonths,
+  formatLongDay,
+  weekdayOf,
+} from "../../lib/bolivia-time";
 import { attendanceInReviewMessage } from "./attendance-pending-message";
 import { formatPayPeriod } from "./pay-period-search";
 
@@ -29,6 +34,11 @@ const firstDay = (start: string, last: string) =>
  */
 export function cardPeriodText(start: string, end: string): string {
   const last = addDays(end, -1);
+  if (last === start) {
+    // RW-sueldos-dia: «Lunes 23 de noviembre».
+    const day = formatLongDay(start);
+    return day.charAt(0).toLocaleUpperCase("es") + day.slice(1);
+  }
   if (isWeek(start, last)) {
     return `Semana del ${firstDay(start, last)} al ${formatListDate(last)}`;
   }

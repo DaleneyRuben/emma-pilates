@@ -119,7 +119,7 @@ export function AddUnitForm({
           type="submit"
           size="lg"
           busy={change.isPending}
-          disabled={parsed === null || invalid}
+          disabled={parsed === null}
         >
           Agregar
         </Button>

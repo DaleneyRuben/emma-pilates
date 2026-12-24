@@ -112,7 +112,10 @@ describe("AW10 Registrar retiro on a desktop browser", () => {
     );
     expect(
       within(panel).getByRole("button", { name: "Registrar" }),
-    ).toBeDisabled();
+    ).toBeEnabled();
+    // RW-insumos-retiro-exceso: lit beside the error, but it sends nothing.
+    await user.click(within(panel).getByRole("button", { name: "Registrar" }));
+    expect(quantityField(panel, "Cantidad retirada")).toBeInvalid();
   });
 
   it("records a Withdrawal with an Idempotency-Key and refreshes the stock", async () => {
@@ -143,7 +146,7 @@ describe("AW10 Registrar retiro on a desktop browser", () => {
 
     expect(
       await screen.findByText(
-        "Retiro registrado: quedan 9 unid. de Detergente.",
+        "Retiro registrado: 3 Detergente. Quedan 9 unid.",
       ),
     ).toBeInTheDocument();
     expect(sent).toEqual([

@@ -35,7 +35,7 @@ const forPeriod = (periodText: string) => {
 
 const failures: Record<string, string> = {
   pay_statement_month_open:
-    "Todavía no se puede aprobar: el período no terminó. Para pagarle antes a una instructora, elige Rango hasta ayer y vuelve a calcular.",
+    "Todavía no se puede aprobar: el período no terminó. Para pagarle antes a una instructora, elige Otro período hasta ayer y vuelve a calcular.",
   pay_statement_attendance_in_review: attendanceInReviewMessage,
   salary_receipt_not_ready: "No pudimos usar ese comprobante. Súbelo de nuevo.",
   salary_receipt_required: "Sube el comprobante para aprobar el pago.",

@@ -342,7 +342,7 @@ describe("Sueldos por aprobar", () => {
     );
     expect(
       await screen.findByText(
-        "Todavía no se puede aprobar: el período no terminó. Para pagarle antes a una instructora, elige Rango hasta ayer y vuelve a calcular.",
+        "Todavía no se puede aprobar: el período no terminó. Para pagarle antes a una instructora, elige Otro período hasta ayer y vuelve a calcular.",
       ),
     ).toBeInTheDocument();
   });
@@ -374,7 +374,7 @@ describe("Sueldos por aprobar", () => {
     await user.click(screen.getByRole("button", { name: "Volver a calcular" }));
     expect(
       await screen.findByText(
-        /^Recalculamos del mar 1 sept? al mié 30 sept? a las \d\d:\d\d\. Cambió 1 sueldo: Emma Vargas pasó de Bs 297 a Bs 322\.$/,
+        /^Del mar 1 sept? al mié 30 sept?: cambió 1 sueldo: Emma Vargas pasó de Bs 297 a Bs 322\.$/,
       ),
     ).toBeInTheDocument();
   });
@@ -394,7 +394,7 @@ describe("Sueldos por aprobar", () => {
     await user.click(screen.getByRole("button", { name: "Volver a calcular" }));
     expect(
       await screen.findByText(
-        /^Recalculamos del mar 1 sept? al mié 30 sept? a las \d\d:\d\d\. Ningún sueldo cambió\.$/,
+        /^Del mar 1 sept? al mié 30 sept?: ningún sueldo cambió\.$/,
       ),
     ).toBeInTheDocument();
   });

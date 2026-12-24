@@ -74,7 +74,7 @@ function failureOf(error: unknown, row: StaffPayRowDto): string {
   }
   // Review: another Administrator paid her first.
   if (isApiError(error) && error.code === "pay_statement_already_paid") {
-    return "Este sueldo ya estaba pagado. Cierra y mira Pagado.";
+    return "Este sueldo ya estaba pagado. Cierra y mira Pagados.";
   }
   return backOfficeProblem(error).message;
 }

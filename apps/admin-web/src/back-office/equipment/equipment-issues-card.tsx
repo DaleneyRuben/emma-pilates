@@ -1,4 +1,4 @@
-import { formatDateTime } from "@pilates/api-contracts";
+import { formatListDate } from "@pilates/api-contracts";
 import type { EquipmentIssueDto } from "@pilates/api-contracts";
 import { useQuery } from "@tanstack/react-query";
 import { useId, useState } from "react";
@@ -12,6 +12,7 @@ import { Check, RefreshCw, Wrench, X } from "../../components/ui/icons";
 import { NeutralNotice } from "../../components/ui/neutral-notice";
 import { TextLink } from "../../components/ui/text-link";
 import { StatusPill } from "../../components/ui/status-pill";
+import { boliviaParts } from "../../lib/bolivia-time";
 import { backOfficeProblem } from "../back-office-problems";
 import { damagedLabel, issueSubject, issueTitle } from "./equipment-format";
 import {
@@ -22,8 +23,11 @@ import {
 
 type Asking = { kind: "resolve" | "write-off"; issue: EquipmentIssueDto };
 
+/** RW-equipos-resueltas-lista: the day alone, in Bolivia. */
+const dayOf = (instant: string) => formatListDate(boliviaParts(instant).date);
+
 const reportLine = (issue: EquipmentIssueDto) =>
-  `Reportó ${issue.reportedByName} · ${formatDateTime(issue.reportedAt)}`;
+  `Reportó ${issue.reportedByName} · ${dayOf(issue.reportedAt)}`;
 
 /** 345 (RW-equipos): an open fault is a card with what can be done. */
 function OpenIssue({
@@ -86,7 +90,7 @@ function ClosedIssue({ issue }: { issue: EquipmentIssueDto }) {
         <p>{reportLine(issue)}</p>
         {issue.resolvedAt === null ? null : (
           <p>
-            {`${issue.writtenOff ? "Dada de baja" : "Resuelta"} por ${issue.resolvedByName ?? ""} · ${formatDateTime(issue.resolvedAt)}`}
+            {`${issue.writtenOff ? "Dada de baja" : "Resuelta"} por ${issue.resolvedByName ?? ""} · ${dayOf(issue.resolvedAt)}`}
           </p>
         )}
       </div>

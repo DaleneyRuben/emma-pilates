@@ -273,7 +273,7 @@ describe("Sueldos › Personal › Pagar", () => {
     );
     expect(
       await within(panel).findByText(
-        "Este sueldo ya estaba pagado. Cierra y mira Pagado.",
+        "Este sueldo ya estaba pagado. Cierra y mira Pagados.",
       ),
     ).toBeInTheDocument();
   });

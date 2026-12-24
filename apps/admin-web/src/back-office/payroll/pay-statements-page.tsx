@@ -1,4 +1,3 @@
-import type { PayStatementDto } from "@pilates/api-contracts";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { RefreshCw } from "../../components/ui/icons";
@@ -62,8 +61,8 @@ export function PayStatementsPage({
   const draft = useMutation({
     mutationFn: async (asked: PayPeriodQuery) => {
       const options = payStatementsQueryOptions(asked);
-      const before =
-        queryClient.getQueryData<PayStatementDto[]>(options.queryKey) ?? [];
+      // Read when it is not here yet, or everything would look new.
+      const before = await queryClient.ensureQueryData(options);
       await draftPayStatementsRequest(asked);
       await queryClient.invalidateQueries({ queryKey: options.queryKey });
       const after = await queryClient.fetchQuery(options);
