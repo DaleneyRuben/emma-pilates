@@ -125,4 +125,28 @@ describe('the invitations that wait for the host’s Plan', () => {
       ).toMatchObject([{ freeClass: null }]);
     });
   });
+
+  it('counts a friend who buys once the host has a plan in force', () => {
+    const buyer = (boughtAt: string) => ({
+      ...friend('ana', '2026-12-10T15:00:00Z'),
+      boughtAt: at(boughtAt),
+    });
+    expect(waiting({ friends: [buyer('2027-02-03T15:00:00Z')] })).toEqual([
+      'ana',
+    ]);
+    expect(waiting({ friends: [buyer('2026-12-15T15:00:00Z')] })).toEqual([]);
+    // Paid, but not in force yet.
+    expect(waiting({ friends: [buyer('2027-01-15T15:00:00Z')] })).toEqual([]);
+    expect(waiting({ friends: [buyer('2027-03-05T15:00:00Z')] })).toEqual([]);
+  });
+
+  it('counts her from the day she buys, after who counted already', () => {
+    const ana = {
+      ...friend('ana', '2026-12-10T15:00:00Z'),
+      boughtAt: at('2027-02-03T15:00:00Z'),
+    };
+    expect(
+      waiting({ friends: [ana, friend('sofia', '2026-12-28T15:00:00Z')] }),
+    ).toEqual(['sofia']);
+  });
 });
