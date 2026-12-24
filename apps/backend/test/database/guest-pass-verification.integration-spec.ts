@@ -139,6 +139,12 @@ describe('guest pass opens at email verification', () => {
         where: { hostClientId: host.id, deletedAt: null },
       }),
     ).resolves.toBe(1);
+
+    // Audit finding 1-57: her phone lost the answer and asks again.
+    await expect(verify(email)).resolves.toEqual({ status: 'verified' });
+    await expect(
+      prisma.guestPass.count({ where: { hostClientId: host.id } }),
+    ).resolves.toBe(1);
   });
 
   it('registers a second friend the same month even when the invite is already used', async () => {
