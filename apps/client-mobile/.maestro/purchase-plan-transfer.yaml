@@ -2,8 +2,9 @@
 # «Comprar un plan», the first Plan, the studio QR, a receipt from the photo
 # library, and the payment in review. Mariana has never bought a Plan, so
 # Home offers the purchase; once the receipt is sent, Inicio and the class
-# detail say the payment is in review instead (follow-up 246, C02c and C04e). Needs the worker (the receipt stays «processing»
-# until it rebuilds the image) and one image in the device's photo library
+# detail say the payment is in review instead (follow-up 246, C02c and C04e).
+# Needs the worker (the receipt stays «processing» until it rebuilds the
+# image) and one image in the device's photo library
 # (Test 19), as profile-photo.yaml does. Leaves Mariana's transfer pending.
 appId: ${APP_ID}
 env:
@@ -61,6 +62,8 @@ env:
     end: "50%,30%"
 - tapOn:
     id: "payment-submit"
+# The first payment sent offers the notifications over the receipt screen.
+- runFlow: subflows/dismiss-push-permission.yaml
 - extendedWaitUntil:
     visible: "Suele tomar unos minutos en horario de atención."
     timeout: 20000
