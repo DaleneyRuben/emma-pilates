@@ -234,10 +234,16 @@ export function ClientSearchResults({
   }
   if (results.isError || results.data.status !== 200) {
     return (
-      <>
+      // Scrolled, so the button stands right under the failure (E-C01b), never behind the bar.
+      <Scroll
+        contentContainerStyle={styles.list}
+        keyboardShouldPersistTaps="handled"
+        style={styles.scroll}
+        testID="client-search-failure"
+      >
         <QueryFailure label="No pudimos buscar clientas." onRetry={() => void results.refetch()} />
         {newClientLink}
-      </>
+      </Scroll>
     );
   }
   const clients = results.data.data;
