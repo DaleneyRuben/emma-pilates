@@ -1,5 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { createAsyncStoragePersister } from "@tanstack/query-async-storage-persister";
+import type { PersistedClient } from "@tanstack/react-query-persist-client";
 
 // ADR-0035: only Session schedules, the Branches they are read by, upcoming Bookings, the Subscription
 // summary, and the signed-in Client's own profile may survive offline.
@@ -31,9 +32,42 @@ export function shouldPersistQuery(queryKey: readonly unknown[]): boolean {
   return typeof queryKey[0] === "string" && persistableQueryPaths.has(queryKey[0]);
 }
 
+type PersistableQuery = {
+  queryKey: readonly unknown[];
+  state: { data?: unknown; status: string };
+};
+
+/** A read that failed after a good answer keeps that answer, so it is still saved. */
+export function keepsPersistableAnswer({ queryKey, state }: PersistableQuery): boolean {
+  return state.status !== "pending" && state.data !== undefined && shouldPersistQuery(queryKey);
+}
+
+// The failure itself is not saved: the next launch starts from the good answer.
+function serializeGoodAnswers(client: PersistedClient): string {
+  return JSON.stringify({
+    ...client,
+    clientState: {
+      ...client.clientState,
+      queries: client.clientState.queries.map((query) => ({
+        ...query,
+        state: {
+          ...query.state,
+          error: null,
+          errorUpdateCount: 0,
+          errorUpdatedAt: 0,
+          fetchFailureCount: 0,
+          fetchFailureReason: null,
+          status: "success",
+        },
+      })),
+    },
+  });
+}
+
 export function createMobilePersister(accountId: string) {
   return createAsyncStoragePersister({
     key: getPersistedCacheKey(accountId),
+    serialize: serializeGoodAnswers,
     storage: AsyncStorage,
   });
 }
