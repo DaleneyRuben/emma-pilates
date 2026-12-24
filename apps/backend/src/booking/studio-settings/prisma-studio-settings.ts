@@ -36,6 +36,7 @@ export type StudioRules = {
   plansFromPriceCentavos: number | null;
   startDateLimitDays: number;
   bookingWindowDays: number;
+  invitesPerHostPerMonth: number;
   openingDate: string | null;
   // Booking ADR-0022: false while the schedule is the team's only.
   bookingOpen: boolean;
@@ -215,6 +216,7 @@ export const createPrismaStudioSettings = (
       plansFromPriceCentavos: cheapest._min.priceCentavos,
       startDateLimitDays: settings.startDateLimitDays,
       bookingWindowDays: settings.bookingWindowDays,
+      invitesPerHostPerMonth: settings.invitesPerHostPerMonth,
       openingDate: settings.openingDate,
       bookingOpen: booking.open,
     };

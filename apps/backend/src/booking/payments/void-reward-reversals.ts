@@ -2,35 +2,28 @@ import type { Prisma } from '../../generated/prisma/client';
 import {
   AllowanceAdjustmentReason,
   BookingState,
-  PaymentKind,
-  PaymentMethod,
-  PaymentState,
   SubscriptionState,
 } from '../../generated/prisma/client';
 import { netAllowanceClasses } from '../commands/net-allowance';
 import { recordAllowanceAdjustment } from './allowance-adjustments';
-import { readRewardsWithoutPass } from './reward-without-pass';
+import { hasEarlierPlanPayment } from './founder-plan-history';
+import { standingPlanWhere } from './gift-class-history';
+import {
+  readFriendsOfRewards,
+  readRewardsWithoutPass,
+} from './reward-without-pass';
 import type { VoidAudit, VoidContext } from './void-reversals';
 
 type Transaction = Prisma.TransactionClient;
 
-// Another confirmed real Plan sale of the same Client: a sale recorded twice
-// and voided once still leaves her a real buyer.
-// A founder place hangs on a Plan, never on a single class.
-export const otherRealSale = (
-  transaction: Transaction,
-  context: VoidContext,
-  sale: 'any' | 'plan' = 'any',
-) =>
+// Another Plan sale of the same Client: a sale recorded twice and voided once
+// still leaves her a real buyer. A single class is no Plan.
+export const otherPlanSale = (transaction: Transaction, context: VoidContext) =>
   transaction.payment.findFirst({
     where: {
+      ...standingPlanWhere,
       clientId: context.clientId,
       id: { not: context.paymentId },
-      kind: PaymentKind.PLAN,
-      state: PaymentState.CONFIRMED,
-      method: { not: PaymentMethod.COURTESY },
-      planPriceCentavos: { gt: 0 },
-      ...(sale === 'plan' ? { classAllowanceSnapshot: { gt: 1 } } : {}),
     },
     orderBy: [{ decidedAt: 'asc' }, { id: 'asc' }],
     select: {
@@ -39,7 +32,7 @@ export const otherRealSale = (
     },
   });
 
-type OtherSale = Awaited<ReturnType<typeof otherRealSale>>;
+type OtherSale = Awaited<ReturnType<typeof otherPlanSale>>;
 
 const extraClassesOn = async (
   transaction: Transaction,
@@ -105,6 +98,27 @@ const heldAhead = (transaction: Transaction, context: VoidContext) =>
     select: { id: true },
   });
 
+// Whether the voided Subscription can give back `classes` extra classes. It
+// frees those that only held a class still ahead.
+const freeOnVoided = async (
+  transaction: Transaction,
+  context: VoidContext,
+  classes: number,
+): Promise<boolean> => {
+  const ahead = await heldAhead(transaction, context);
+  const left = await extraClassesOn(transaction, context.subscriptionId);
+  if (left + ahead.length < classes) return false;
+  await transaction.allowanceAdjustment.updateMany({
+    where: {
+      id: {
+        in: ahead.slice(0, Math.max(0, classes - left)).map(({ id }) => id),
+      },
+    },
+    data: { deletedAt: context.now },
+  });
+  return true;
+};
+
 // The gift class lives on the voided Subscription. Not taken, it is removed;
 // when another Plan of hers remains, it moves there, never to a single class.
 const reverseGift = async (
@@ -128,19 +142,7 @@ const reverseGift = async (
     },
   });
   for (const gift of gifts) {
-    const ahead = await heldAhead(transaction, context);
-    const left = await extraClassesOn(transaction, gift.subscriptionId);
-    if (left + ahead.length < gift.classes) continue;
-    await transaction.allowanceAdjustment.updateMany({
-      where: {
-        id: {
-          in: ahead
-            .slice(0, Math.max(0, gift.classes - left))
-            .map(({ id }) => id),
-        },
-      },
-      data: { deletedAt: context.now },
-    });
+    if (!(await freeOnVoided(transaction, context, gift.classes))) continue;
     await removeAdjustment(transaction, context, audit, gift);
     if (other?.subscription?.state !== SubscriptionState.ACTIVE) continue;
     await recordAllowanceAdjustment(transaction, {
@@ -192,14 +194,14 @@ const findRewardOf = async (
 };
 
 // The voided sale was the friend's: the host's reward goes, unless she
-// already spent it or the friend still has another real sale.
+// already spent it or the friend still has another Plan.
 const reverseFriendReward = async (
   transaction: Transaction,
   context: VoidContext,
   audit: VoidAudit,
-  other: OtherSale,
+  otherPlan: OtherSale,
 ) => {
-  if (other !== null) return;
+  if (otherPlan !== null) return;
   const pass = await transaction.guestPass.findFirst({
     where: { friendClientId: context.clientId, deletedAt: null },
     select: {
@@ -211,7 +213,7 @@ const reverseFriendReward = async (
     },
   });
   if (pass === null) {
-    // She bought before her free class opened (booking ADR-0021).
+    // She had no free class (booking ADR-0021).
     const reward = (
       await readRewardsWithoutPass(transaction, [context.clientId])
     ).get(context.clientId);
@@ -255,8 +257,10 @@ const reverseFriendReward = async (
   });
 };
 
-// The voided sale was the host's own, and her friend's reward sat on it:
-// the friend earned it, so it is owed to the host's next Plan again.
+// The voided sale was the host's own, and the classes her friends won sat on
+// it: they earned them, so each goes to the host's next Plan. A Guest Pass
+// says it is owed; without one, the hourly job finds that friend with no class
+// given and gives it again (booking ADR-0021).
 const reowe = async (
   transaction: Transaction,
   context: VoidContext,
@@ -268,14 +272,17 @@ const reowe = async (
       rewardSubscriptionId: context.subscriptionId,
       deletedAt: null,
     },
-    select: { id: true },
+    orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+    select: { id: true, friendClientId: true },
   });
   const rewards = await transaction.allowanceAdjustment.findMany({
     where: {
       subscriptionId: context.subscriptionId,
       reason: AllowanceAdjustmentReason.INVITE_CONVERTED,
+      classes: { gt: 0 },
       deletedAt: null,
     },
+    orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
     select: {
       id: true,
       subscriptionId: true,
@@ -284,19 +291,30 @@ const reowe = async (
       reason: true,
     },
   });
-  for (const [index, pass] of passes.entries()) {
-    const reward = rewards[index];
-    if (
-      reward === undefined ||
-      !(await unspentOn(transaction, reward.subscriptionId, reward.classes))
-    ) {
-      continue;
-    }
+  const friends = await readFriendsOfRewards(transaction, rewards);
+  const named = new Set(friends.values());
+  // Collected once owed: any of them stands for any of these passes.
+  const collected = passes.filter(
+    ({ friendClientId }) => !named.has(friendClientId),
+  );
+  for (const reward of rewards) {
+    const friend = friends.get(reward.id);
+    const pass =
+      friend === undefined
+        ? collected.shift()
+        : passes.find(({ friendClientId }) => friendClientId === friend);
+    if (friend === undefined && pass === undefined) continue;
+    if (!(await freeOnVoided(transaction, context, reward.classes))) continue;
     await removeAdjustment(transaction, context, audit, reward);
+    if (pass === undefined) continue;
+    const rewardOwed = await hasEarlierPlanPayment(transaction, {
+      clientId: pass.friendClientId,
+    });
     await transaction.guestPass.update({
       where: { id: pass.id },
-      data: { rewardedAt: null, rewardSubscriptionId: null, rewardOwed: true },
+      data: { rewardedAt: null, rewardSubscriptionId: null, rewardOwed },
     });
+    if (!rewardOwed) continue;
     await audit({
       actionCode: 'guest_pass.reward_owed_again',
       targetType: 'guest_pass',
@@ -369,11 +387,10 @@ export const reverseRewards = async (
   transaction: Transaction,
   context: VoidContext,
   audit: VoidAudit,
-  other: OtherSale,
   otherPlan: OtherSale,
 ): Promise<void> => {
   await reverseGift(transaction, context, audit, otherPlan);
-  await reverseFriendReward(transaction, context, audit, other);
+  await reverseFriendReward(transaction, context, audit, otherPlan);
   await reowe(transaction, context, audit);
   await reoweCampaignClasses(transaction, context, audit);
 };

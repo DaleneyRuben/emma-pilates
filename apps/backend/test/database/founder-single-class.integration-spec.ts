@@ -62,7 +62,8 @@ describe('a single class and the founder place', () => {
         where: { accountId: client.accountId, type: 'founder_membership_lost' },
       });
     const plans = () => world.plansOf(client.clientId);
-    return { pay, place, night, discounts, lostNotices, plans };
+    const { clientId } = client;
+    return { clientId, pay, place, night, discounts, lostNotices, plans };
   };
 
   it('keeps it when the first plan starts more than a week after the class', async () => {
@@ -188,5 +189,74 @@ describe('a single class and the founder place', () => {
     await b.night(later(41));
     expect(await b.place()).toBe('ACTIVE');
     expect(await b.discounts()).toEqual(['founder', null, 'founder']);
+  });
+
+  // The owner, 2026-12-24: an Evaluation is no Plan, and its Payment carries
+  // the class count of the Plan it was paid under.
+  describe('and a paid Evaluation', () => {
+    const payEvaluation = (clientId: string, day: string) =>
+      world.prisma.payment.create({
+        data: {
+          clientId,
+          planId: eightClasses.id,
+          planNameSnapshot: eightClasses.name,
+          durationDaysSnapshot: eightClasses.durationDays,
+          classAllowanceSnapshot: eightClasses.classAllowance,
+          planPriceCentavos: 7_000,
+          creditAppliedCentavos: 0,
+          amountDueCentavos: 7_000,
+          startsOn: new Date(day),
+          method: 'TRANSFER',
+          kind: 'EVALUATION',
+          state: 'CONFIRMED',
+          submittedByAccountId: world.administrator.accountId,
+          submittedAt: at(day),
+          decidedByAccountId: world.administrator.accountId,
+          decidedAt: at(day),
+          createdAt: at(day),
+        },
+      });
+
+    it('leaves her the place when her first plan was voided', async () => {
+      const b = await buyer('Evaluación y plan anulado');
+      const first = await b.pay(
+        eightClasses.id,
+        '2026-08-10',
+        at('2026-08-10'),
+      );
+      await payEvaluation(b.clientId, '2026-08-12');
+      await createPrismaVoidPayment(world.prisma).voidPayment({
+        paymentId: first.id,
+        reason: 'Error',
+        actor: {
+          accountId: world.administrator.accountId,
+          role: 'ADMINISTRATOR',
+          impersonationId: null,
+        },
+        now: at('2026-08-13'),
+      });
+      expect(await b.place()).toBe('none');
+      await b.pay(eightClasses.id, '2026-08-14', at('2026-08-14'));
+      expect(await b.place()).toBe('ACTIVE');
+      expect(await b.discounts()).toEqual(['founder', null, 'founder']);
+    });
+
+    it('neither gives her the place nor takes it from her first plan', async () => {
+      const b = await buyer('Solo evaluación');
+      await payEvaluation(b.clientId, '2026-08-10');
+      await b.night(at('2026-08-11'));
+      expect(await b.place()).toBe('none');
+      await b.pay(eightClasses.id, '2026-08-20', at('2026-08-20'));
+      expect(await b.place()).toBe('ACTIVE');
+    });
+
+    it('does not fill the days between two plans', async () => {
+      const b = await buyer('Evaluación en medio');
+      await b.pay(eightClasses.id, '2026-06-01', at('2026-06-01'));
+      // The plan ends on 30 June.
+      await payEvaluation(b.clientId, '2026-07-02');
+      await b.night(at('2026-07-20'));
+      expect(await b.place()).toBe('LOST');
+    });
   });
 });

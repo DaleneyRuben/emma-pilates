@@ -205,7 +205,6 @@ describe('the class of a host whose friend paid before activating', () => {
     await expect(notices(host.accountId)).resolves.toHaveLength(1);
   });
 
-  // R2 (2026-12-24): what counts is the plan she has when her friend buys.
   it('gives it when the host paid her plan after her friend activated', async () => {
     const host = await world.newClient('Renata');
     const friend = await invited(host.clientId);
@@ -237,14 +236,14 @@ describe('the class of a host whose friend paid before activating', () => {
     await expect(prizes(host.clientId)).resolves.toEqual([plan.id]);
   });
 
-  it('gives nothing to a host who had paid for no plan by then', async () => {
+  it('keeps it for the first plan of a host who had paid for none by then', async () => {
     const host = await world.newClient('Renata');
     const friend = await invited(host.clientId);
     await buys(friend.clientId, '2026-09-21');
     await activate(friend, '2026-09-22');
-    await world.sell(host.clientId, '2026-09-23', '2026-10-20');
+    const plan = await world.sell(host.clientId, '2026-09-23', '2026-10-20');
     await work('2026-09-24');
-    await expect(prizes(host.clientId)).resolves.toEqual([]);
+    await expect(prizes(host.clientId)).resolves.toEqual([plan.id]);
   });
 
   it('takes it back with a voided sale, and gives it again with the next one', async () => {
@@ -278,7 +277,7 @@ describe('the class of a host whose friend paid before activating', () => {
     await expect(prizes(host.clientId)).resolves.toEqual([]);
   });
 
-  it('counts in the friends she may invite that month', async () => {
+  it('wins it for each friend and leaves the free class of the month', async () => {
     const host = await world.newClient('Renata');
     await world.sell(host.clientId, '2026-09-10', '2026-10-20');
     const [first, second, third] = [
@@ -293,9 +292,12 @@ describe('the class of a host whose friend paid before activating', () => {
     await activate(third, '2026-09-24');
     await work('2026-09-24');
 
-    await expect(prizes(host.clientId)).resolves.toHaveLength(1);
+    await expect(prizes(host.clientId)).resolves.toHaveLength(2);
     await expect(
-      world.prisma.guestPass.count({ where: { hostClientId: host.clientId } }),
-    ).resolves.toBe(0);
+      world.prisma.guestPass.findMany({
+        where: { hostClientId: host.clientId },
+        select: { friendClientId: true },
+      }),
+    ).resolves.toEqual([{ friendClientId: third.clientId }]);
   });
 });

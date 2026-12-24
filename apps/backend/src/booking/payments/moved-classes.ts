@@ -5,7 +5,7 @@ import {
   AuditOutcome,
 } from '../../generated/prisma/client';
 import type { AuditActor } from '../../system-identity/authentication/audit-actor';
-import { readRewardsWithoutPass } from './reward-without-pass';
+import { readFriendsOfRewards } from './reward-without-pass';
 
 type Transaction = Prisma.TransactionClient;
 
@@ -84,16 +84,31 @@ export const moveRewardedPasses = async (
     orderBy: [{ rewardedAt: 'desc' }, { id: 'desc' }],
     select: { id: true, friendClientId: true },
   });
-  const bySale = await readRewardsWithoutPass(
+  const { clientId } = await transaction.subscription.findUniqueOrThrow({
+    where: { id: input.from },
+    select: { clientId: true },
+  });
+  // Every class of an invitation that was on that Plan, moved or not.
+  const friendOf = await readFriendsOfRewards(
     transaction,
-    passes.map(({ friendClientId }) => friendClientId),
+    await transaction.allowanceAdjustment.findMany({
+      where: {
+        OR: [
+          { id: { in: rewards.map(({ id }) => id) } },
+          { subscriptionId: input.from },
+        ],
+        clientId,
+        reason: AllowanceAdjustmentReason.INVITE_CONVERTED,
+        deletedAt: null,
+      },
+      select: { id: true, clientId: true },
+    }),
   );
-  const moved = new Set(rewards.map(({ id }) => id));
-  const named = new Set([...bySale.values()].map(({ id }) => id));
-  let unnamed = [...moved].filter((id) => !named.has(id)).length;
+  const named = new Set(friendOf.values());
+  const moved = new Set(rewards.map(({ id }) => friendOf.get(id)));
+  let unnamed = rewards.filter(({ id }) => !friendOf.has(id)).length;
   const follow = passes.filter(({ friendClientId }) => {
-    const own = bySale.get(friendClientId);
-    if (own !== undefined) return moved.has(own.id);
+    if (named.has(friendClientId)) return moved.has(friendClientId);
     unnamed -= 1;
     return unnamed >= 0;
   });
