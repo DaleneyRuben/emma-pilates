@@ -13365,7 +13365,7 @@ B. **Elige tu plan (C08, C08r).** Each plan row has the name with the price
    in Lora on its line (the list price struck beside it), «8 clases» and no
    «Válido por…» line (Test 238 E). The offer is a white line with a tag icon;
    with few places left
-   it becomes the main card with a flame on a white disc. With a plan to
+   it becomes the main card with its label on a white strip, without a flame. With a plan to
    renew, its main card shows the price, the struck list price under it and
    a small white **Renovar este plan** beside them. With no plans, the side
    drawing and «Por ahora no hay planes disponibles.».
@@ -15509,7 +15509,7 @@ Only words and one icon: the rules, dates, buttons and layout are the same, and 
 
 A. **The icon.** Two bars inside a circle, in the size and line weight the snowflake (or Mi plan's sun) had: Mi plan's **Pausar plan** row and pause row, Reglas del estudio, the pause notices of both apps, the **Pausas** tile of the Administrator and the Coordinator, and the pause row of a client's file. A plan's «90 días desde la fecha de inicio» and the days-off notices keep the sun; a blocked day in Reservar keeps the lock.
 B. **Client.** As a Client with a 90-day plan (Test 146):
-   - Mi plan: **Pausar plan** · «Hasta 15 días, una vez por plan»; in review; «En pausa del … al …» with «Aprobada»; «En pausa hasta el …» while it runs; «No aprobada» with **Volver a pedir una pausa**; «Ya no se puede pausar».
+   - Mi plan: **Pausar plan** · «Hasta 15 días, una vez por plan»; in review; «En pausa del … al …» with «Aprobada»; «En pausa hasta el …» while it runs; «No aprobada» with **Volver a pedir una pausa**. The row is offered until the plan's last day.
    - Pausar plan: the title, «Puedes pausar hasta 15 días, una vez por plan.», «Días en pausa» in the summary, and each reason for a date that cannot be picked.
    - Inicio: «Plan en pausa» with **Ver mi pausa**. Before its first day both say «Del … al …»; from that day, «Hasta el …». Reservar: «Plan en pausa …» and «Viernes 27: plan en pausa». A class on a paused day: «Tu plan está en pausa hasta el …»; if the server refuses without a date, «Tu plan está en pausa ese día.».
    - Reglas del estudio: «Pausa tu plan una vez».
