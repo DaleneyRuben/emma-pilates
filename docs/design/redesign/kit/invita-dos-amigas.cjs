@@ -28,17 +28,18 @@ const I = {
 const bone = (w, h, r) => `<span style="display:block;width:${w};height:${h}px;border-radius:${r}px;background:#EFE1DD;flex-shrink:0" aria-hidden="true"></span>`;
 const DIVIDER = '<div style="height:1px;background:#DABDB8;margin:0"></div>';
 
+// ── The app's own ground (packages/mobile-core/src/ui/ground.tsx): both blobs and the branch, the same on every board.
+const GROUND = 'radial-gradient(74% 24% at 100% 0,rgba(218,189,184,.95),rgba(218,189,184,0) 72%),radial-gradient(84% 26% at 0 100%,rgba(216,201,187,.7),rgba(216,201,187,0) 70%)';
+/** The branch top right, [scale, top, right]; smaller where the drawing needs the room. It stays put while the screen scrolls. */
+const branch = ([scale, top, right]) => `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="rama-app" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 0.7843 0 0 0 0 0.6275 0 0 0 0 0.6157 0 0 0 1 0"/></filter></svg><img src="ill/rama.png" alt="" style="position:absolute;right:${right}px;top:${top}px;width:${+(112 * scale).toFixed(1)}px;opacity:.9;pointer-events:none;filter:url(#rama-app)" data-c="rama">`;
+
 // ── Measures in points from the top of the screen. `friends` is the width of the two together; the drawing is 2960 × 910.
 const SIZES = {
-  phone: { w: 390, h: 844, back: 62, px: 24, friends: 740, top: 124, circle: [480, -164], h1: 44, gap: [22, 8, 20] },
-  large: { w: 390, h: 844, back: 62, px: 24, friends: 542.6, top: 104, circle: [480, -228], h1: 44, gap: [12, 8, 10], scale: 1.5 },
-  narrow: { w: 320, h: 568, back: 22, px: 16, friends: 486.8, top: 58, circle: [394, -196], h1: 36, gap: [10, 4, 12], narrow: true },
-  tablet: { w: 834, h: 1194, back: 34, px: 32, friends: 1184, top: 110, circle: [1010, -590], h1: 68, gap: [36, 8, 30], column: 460 },
-  wide: { w: 1194, h: 834, back: 34, px: 32, friends: 1019.6, top: 40, circle: [1100, -790], h1: 56, gap: [24, 8, 22], column: 460, oneLine: true },
-};
-const GROUND = {
-  main: 'radial-gradient(437px 316px at 0 100%,rgba(216,201,187,.6),rgba(216,201,187,0) 70%)',
-  list: (m) => `radial-gradient(${m.column ? '931px 454px' : '436px 321px'} at 100% 0,rgba(218,189,184,.95),rgba(218,189,184,0) 72%)`,
+  phone: { w: 390, h: 844, back: 62, px: 24, friends: 740, top: 124, branch: [1, 30, -20], h1: 44, gap: [22, 8, 20] },
+  large: { w: 390, h: 844, back: 62, px: 24, friends: 542.6, top: 104, branch: [1, 30, -20], h1: 44, gap: [12, 8, 10], scale: 1.5 },
+  narrow: { w: 320, h: 568, back: 22, px: 16, friends: 486.8, top: 58, branch: [0.7, 14, -14], h1: 36, gap: [10, 4, 12], narrow: true },
+  tablet: { w: 834, h: 1194, back: 34, px: 32, friends: 1184, top: 110, branch: [1.3, 39, -26], h1: 68, gap: [36, 8, 30], column: 460 },
+  wide: { w: 1194, h: 834, back: 34, px: 32, friends: 1019.6, top: 52, branch: [1.3, 39, -26], h1: 56, gap: [24, 8, 22], column: 460, oneLine: true },
 };
 
 const MONTH = {
@@ -67,7 +68,8 @@ function codeCard(m, o) {
 function main(m, o, href) {
   const k = m.scale || 1;
   const gap = m.narrow ? 8 : 10;
-  const [size, top] = m.circle;
+  // The circle stands behind both friends, clear of the back link and the branch.
+  const [size, top] = [Math.round(m.friends * 0.2998), Math.round(m.top - m.friends * 0.0377)];
   const height = (m.friends * 910) / 2960;
   const line = MONTH[o.noPlan ? 'noPlan' : o.month || 1];
   const twoLines = !m.column && k === 1 && line.join(' ').length > 40;
@@ -82,6 +84,7 @@ function main(m, o, href) {
   const loading = () => `<div style="display:flex;flex-direction:column;align-items:center;gap:10px" role="status" aria-label="Cargando invitaciones" data-c="cargando">${bone('100%', 58, 18)}${bone('100%', 56, 18)}${bone('70%', 14, 7)}</div>`;
   const body = o.loading ? loading() : o.error ? o.error : loaded();
   return [
+    branch(m.branch),
     `<div style="position:absolute;left:${(m.w - size) / 2}px;top:${top}px;width:${size}px;height:${size}px;border-radius:50%;background:linear-gradient(200deg,#C8A09D,#DABDB8 60%,#EFE1DD)" data-c="circulo" aria-hidden="true"></div>`,
     `<img src="ill/friends.png" alt="" style="position:absolute;left:${+((m.w - m.friends) / 2).toFixed(1)}px;top:${m.top}px;width:${m.friends}px;height:${+height.toFixed(1)}px" data-c="dos-amigas">`,
     back(m, 'Inicio', href.home),
@@ -174,7 +177,7 @@ function draw(d, [id, base, title, size, o]) {
   const href = o.friends || !HREF[d] ? HREF[d] : { ...HREF[d], list: d === PHONE ? 'C16i2-tus-invitadas-vacia.dc.html' : '16Ti2-tus-invitadas-vacia.dc.html' };
   const tag = open[0]
     .replace(/width:\d+px;height:\d+px/, `width:${m.w}px;height:${m.h}px`)
-    .replace(/background-image:.*?;font-family/, `background-image:${o.list ? GROUND.list(m) : GROUND.main};font-family`);
+    .replace(/background-image:.*?;font-family/, `background-image:${GROUND};font-family`);
   let rest = s.slice(foot);
   if (m.narrow) rest = rest.replace(/<nav[\s\S]*?<\/nav>/, (nav) => nav.replace(/font-size:14px/g, 'white-space:nowrap;font-size:12px'));
   if (id.startsWith('C16g-')) rest = rest.replace(INVITE, 'con mi código GILIAN. ');
