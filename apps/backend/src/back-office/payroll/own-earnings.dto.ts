@@ -37,6 +37,11 @@ export class EarningPeriodDto {
     description: 'in_review: over, waiting to be paid; running: still going',
   })
   standing!: (typeof earningStandings)[number];
+  @ApiProperty({
+    description:
+      'Her classes still without Attendance, which hold it in review',
+  })
+  classesWithoutAttendance!: number;
   @ApiProperty({ format: 'date', nullable: true, type: String })
   paidOn!: string | null;
 }

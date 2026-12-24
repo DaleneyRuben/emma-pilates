@@ -34,6 +34,8 @@ export type EarningPeriod = {
   classCount: number;
   // paid; in_review: over, waiting to be paid; running: still going.
   standing: 'paid' | 'in_review' | 'running';
+  // As on Mis pagos: until they are saved nobody can review the period.
+  classesWithoutAttendance: number;
   paidOn: Date | null;
 };
 
@@ -241,6 +243,9 @@ export const monthEarnings = (
             sameMonth(lineDay(line.detail, statement), month),
         ).length,
         standing: standingOf(statement, today),
+        classesWithoutAttendance: statement.lines.filter(
+          (line) => line.kind === 'ATTENDANCE_PENDING',
+        ).length,
         paidOn: statement.paidOn,
       })),
     concepts,

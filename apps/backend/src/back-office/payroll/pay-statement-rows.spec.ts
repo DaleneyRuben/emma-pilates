@@ -1,5 +1,7 @@
 import { toOwnView, toView, type StatementRow } from './pay-statement-rows';
 
+const today = new Date('2026-12-02T00:00:00.000Z');
+
 const row = (
   role: 'TRAINER' | 'COORDINATOR' | 'NUTRITIONIST',
   lines: StatementRow['lines'] = [],
@@ -57,7 +59,7 @@ describe('pay statement view', () => {
     });
 
     it('leaves them out of her own statement, with the count', () => {
-      const view = toOwnView(row('NUTRITIONIST', lines));
+      const view = toOwnView(row('NUTRITIONIST', lines), today);
       expect(view.unmarkedEvaluations).toBe(2);
       expect(view.lines).toEqual([
         {
@@ -108,7 +110,7 @@ describe('pay statement view', () => {
     });
 
     it('leaves them out of her own statement, counting only the waiting ones', () => {
-      const view = toOwnView(row('TRAINER', lines));
+      const view = toOwnView(row('TRAINER', lines), today);
       expect(view.classesWithoutAttendance).toBe(2);
       expect(view.classesInReview).toBe(1);
       expect(view.lines.map((line) => line.kind)).toEqual(['class']);
@@ -125,6 +127,7 @@ describe('pay statement view', () => {
             amountCentavos: 0,
           },
         ]),
+        today,
       );
       expect(view).toHaveProperty('missingAttendance', [
         { day: 'mar 15 dic', time: '19:00', classType: 'Reformer' },

@@ -227,7 +227,8 @@ export const createPrismaPayStatements = (
         orderBy: { periodStart: 'desc' },
         select: statementSelect,
       });
-      return rows.map(toOwnView);
+      const today = boliviaDate(dependencies.now());
+      return rows.map((row) => toOwnView(row, today));
     },
 
     // Owner, 2026-11-28: the amount and the day can differ from the
