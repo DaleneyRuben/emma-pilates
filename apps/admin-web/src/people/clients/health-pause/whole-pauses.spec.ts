@@ -65,20 +65,32 @@ describe("the whole health pause", () => {
     expect(lastChangeBy(whole!, "changed")).toBe("Paula Rivas · sáb 28 nov");
   });
 
-  it("keeps apart two pauses given one after the other", () => {
+  it("keeps apart two pauses the API does not join", () => {
     const [first, rest] = splitPause(2);
-    const own = { ...rest.changes[0]!, changedAt: "2026-11-28T15:00:00.000Z" };
     expect(
-      wholePauses([{ ...rest, changes: [own] }, first]).map(
-        ({ shared }) => shared,
-      ),
-    ).toEqual([false, false]);
+      wholePauses([
+        { ...rest, wholePause: undefined },
+        { ...first, wholePause: undefined },
+      ]).map(({ id, shared }) => [id, shared]),
+    ).toEqual([
+      [first.id, false],
+      [rest.id, false],
+    ]);
   });
 
-  it("leaves out a half that was taken off", () => {
+  it("is on one Plan again once the other half was taken off", () => {
     const [first, rest] = splitPause(2);
-    expect(wholePauses([{ ...rest, state: "removed" }, first])).toMatchObject([
-      { id: first.id, shared: false },
-    ]);
+    const wholePause = {
+      ...first.wholePause!,
+      endsOn: first.endsOn,
+      canBookFrom: first.canBookFrom,
+      halves: first.wholePause!.halves.slice(0, 1),
+    };
+    expect(
+      wholePauses([
+        { ...rest, state: "removed", wholePause },
+        { ...first, wholePause },
+      ]),
+    ).toMatchObject([{ id: first.id, endsOn: first.endsOn, shared: false }]);
   });
 });

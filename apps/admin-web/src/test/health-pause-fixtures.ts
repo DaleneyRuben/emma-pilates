@@ -88,42 +88,67 @@ export const splitPause = (
   };
   const stateOf = (startsOn: string, endsOn: string) =>
     endsOn < today ? "ended" : startsOn > today ? "scheduled" : "active";
+  const first: HealthPauseDto = {
+    ...whole,
+    state: stateOf(whole.startsOn, eve),
+    endsOn: eve,
+    canBookFrom: from,
+    planEndsOn: eve,
+    changes: [
+      ...whole.changes,
+      {
+        ...sale,
+        kind: "changed",
+        startsOn: whole.startsOn,
+        endsOn: eve,
+        planEndsOn: eve,
+      },
+    ],
+  };
+  const rest: HealthPauseDto = {
+    ...whole,
+    id: "6d000000-0000-5000-8000-000000000002",
+    version: 1,
+    state: stateOf(from, whole.endsOn),
+    startsOn: from,
+    planName: "Paquete de 12 clases",
+    planEndsOnBefore: "2026-12-29",
+    planEndsOn: "2027-01-19",
+    changes: [
+      {
+        ...sale,
+        kind: "granted",
+        startsOn: from,
+        endsOn: whole.endsOn,
+        planEndsOn: "2027-01-19",
+      },
+    ],
+  };
+  const half = ({
+    id,
+    startsOn,
+    endsOn,
+    planName,
+    planEndsOnBefore,
+    planEndsOn,
+  }: HealthPauseDto) => ({
+    id,
+    startsOn,
+    endsOn,
+    planName,
+    planEndsOnBefore,
+    planEndsOn,
+  });
+  const wholePause = {
+    id: first.id,
+    state: whole.endsOn < today ? ("ended" as const) : whole.state,
+    startsOn: whole.startsOn,
+    endsOn: whole.endsOn,
+    canBookFrom: whole.canBookFrom,
+    halves: [half(first), half(rest)],
+  };
   return [
-    {
-      ...whole,
-      state: stateOf(whole.startsOn, eve),
-      endsOn: eve,
-      canBookFrom: from,
-      planEndsOn: eve,
-      changes: [
-        ...whole.changes,
-        {
-          ...sale,
-          kind: "changed",
-          startsOn: whole.startsOn,
-          endsOn: eve,
-          planEndsOn: eve,
-        },
-      ],
-    },
-    {
-      ...whole,
-      id: "6d000000-0000-5000-8000-000000000002",
-      version: 1,
-      state: stateOf(from, whole.endsOn),
-      startsOn: from,
-      planName: "Paquete de 12 clases",
-      planEndsOnBefore: "2026-12-29",
-      planEndsOn: "2027-01-19",
-      changes: [
-        {
-          ...sale,
-          kind: "granted",
-          startsOn: from,
-          endsOn: whole.endsOn,
-          planEndsOn: "2027-01-19",
-        },
-      ],
-    },
+    { ...first, wholePause },
+    { ...rest, wholePause },
   ];
 };

@@ -1,5 +1,4 @@
 import type { HealthPauseDto } from "@pilates/api-contracts";
-import { addDays } from "../../../lib/bolivia-time";
 import { isLivePause } from "./health-pause-copy";
 
 /** A pause as she lives it, whichever Plans its days are on. */
@@ -8,58 +7,60 @@ export type WholePause = HealthPauseDto & {
   shared: boolean;
 };
 
-type Change = HealthPauseDto["changes"][number];
-
-// A renewal that begins inside a pause cuts it the evening before and gives
-// the rest to the new Plan, both at the same instant (booking ADR-0005).
-const cutOf = (
-  first: HealthPauseDto,
-  rest: HealthPauseDto,
-): Change | undefined => {
-  const given = rest.changes[0];
-  if (given?.kind !== "granted" || given.startsOn === null) return undefined;
-  const eve = addDays(given.startsOn, -1);
-  return first.changes.find(
-    ({ kind, endsOn, changedAt }) =>
-      kind === "changed" && endsOn === eve && changedAt === given.changedAt,
+// Who gave it and who moved it. A renewal that splits a pause writes on both
+// halves at the same instant, and that is neither.
+const ownChanges = (rows: readonly HealthPauseDto[]) => {
+  const splits = new Set(
+    rows
+      .slice(1)
+      .flatMap(({ changes }) => changes.slice(0, 1))
+      .map(({ changedAt }) => changedAt),
   );
+  return rows
+    .flatMap(({ changes }) => changes)
+    .filter(({ changedAt }) => !splits.has(changedAt))
+    .sort((one, other) => one.changedAt.localeCompare(other.changedAt));
 };
 
-const joined = (first: WholePause, rest: HealthPauseDto): WholePause | null => {
-  if (rest.startsOn !== addDays(first.endsOn, 1)) return null;
-  const cut = cutOf(first, rest);
-  if (cut === undefined) return null;
-  return {
-    // The last half names it: ending either one ends both (R14).
-    ...rest,
-    state:
-      rest.state === "ended" || first.state === "scheduled"
-        ? rest.state
-        : "active",
-    startsOn: first.startsOn,
-    note: rest.note ?? first.note,
-    canChangeFirstDay: false,
-    shared: true,
-    // Who gave it and who moved it, without what the sale wrote.
-    changes: [
-      ...first.changes.filter((change) => change !== cut),
-      ...rest.changes.slice(1),
-    ].sort((one, other) => one.changedAt.localeCompare(other.changedAt)),
-  };
+// The API says which rows are one pause, and its dates; the row of its last
+// days stands for it, because ending any of them ends it all (R14).
+const wholeOf = (
+  whole: NonNullable<HealthPauseDto["wholePause"]>,
+  pauses: readonly HealthPauseDto[],
+): WholePause[] => {
+  const rows = pauses.filter(({ wholePause }) => wholePause?.id === whole.id);
+  const last = whole.halves.at(-1);
+  const row = rows.find(({ id }) => id === last?.id);
+  if (last === undefined || row === undefined) return [];
+  return [
+    {
+      ...row,
+      state: whole.state,
+      startsOn: whole.startsOn,
+      endsOn: whole.endsOn,
+      canBookFrom: whole.canBookFrom,
+      planName: last.planName,
+      planEndsOnBefore: last.planEndsOnBefore,
+      planEndsOn: last.planEndsOn,
+      changes: ownChanges(rows),
+      shared: whole.halves.length > 1,
+    },
+  ];
 };
 
 /** What the file shows: her live pauses, first to last, each one once. */
 export function wholePauses(pauses: readonly HealthPauseDto[]): WholePause[] {
-  const whole: WholePause[] = [];
-  const kept = pauses
-    .filter(({ state }) => state !== "removed")
-    .sort((one, other) => one.startsOn.localeCompare(other.startsOn));
-  for (const pause of kept) {
-    const last = whole.at(-1);
-    const both = last === undefined ? null : joined(last, pause);
-    if (both === null) whole.push({ ...pause, shared: false });
-    else whole[whole.length - 1] = both;
-  }
-  // Only now: a half that is over still says when the pause began.
-  return whole.filter(isLivePause);
+  const ordered = [...pauses].sort((one, other) =>
+    one.startsOn.localeCompare(other.startsOn),
+  );
+  const seen = new Set<string>();
+  return ordered
+    .flatMap((pause): WholePause[] => {
+      const whole = pause.wholePause;
+      if (whole === undefined) return [{ ...pause, shared: false }];
+      if (seen.has(whole.id)) return [];
+      seen.add(whole.id);
+      return wholeOf(whole, ordered);
+    })
+    .filter(isLivePause);
 }
