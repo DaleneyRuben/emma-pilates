@@ -35,8 +35,7 @@ function InvoiceBody({ invoice }: { invoice: StaffInvoiceDto }) {
   // stays to say that the file did not arrive.
   const [conflict, setConflict] = useState(false);
   const canUpload =
-    data !== null &&
-    (!invoice.voided || conflict) &&
+    (conflict || (data !== null && !invoice.voided)) &&
     (invoice.file === null || replacing);
 
   return (

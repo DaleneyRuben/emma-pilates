@@ -233,6 +233,32 @@ describe("Dinero › Pagos invoice upload", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("keeps the refusal when the sale lost its invoice data", async () => {
+    let lost = false;
+    server.use(
+      http.get(apiUrl(invoicePath), () =>
+        jsonResponse(view(lost ? { invoiceData: null } : {})),
+      ),
+      ...uploadHandlers({ polls: 0 }),
+      http.put(apiUrl(invoicePath), () => {
+        lost = true;
+        return problemResponse(409, "payment_without_invoice_data");
+      }),
+    );
+    const { user, panel } = await open();
+    await user.upload(
+      within(panel).getByLabelText("Archivo de la factura"),
+      pdf(),
+    );
+
+    expect(
+      await within(panel).findByText("La clienta no la pidió al pagar."),
+    ).toBeVisible();
+    expect(
+      within(panel).getByText("La clienta no pidió factura en este pago."),
+    ).toBeVisible();
+  });
+
   it("keeps a voided sale's invoice: no Reemplazar, no Quitar", async () => {
     server.use(
       http.get(apiUrl(invoicePath), () =>
