@@ -85,6 +85,42 @@ describe("Saving a Promotion while its image goes up", () => {
     );
   });
 
+  it("asks again before a new image takes a published one off the app", async () => {
+    server.use(
+      http.put(apiUrl(`${promotionsPath}/${reformer.id}`), async (info) => {
+        saves.push(await info.request.json());
+        return jsonResponse(reformer);
+      }),
+    );
+    const { user } = renderAdmin("/promociones");
+    await user.click(
+      await screen.findByRole("button", { name: reformer.headline }),
+    );
+    const panel = await screen.findByRole("region", {
+      name: "Editar promoción",
+    });
+    await user.click(
+      within(panel).getByRole("button", { name: "Cambiar imagen" }),
+    );
+    await user.upload(
+      within(panel).getByLabelText("Archivo de imagen"),
+      imageFile("portada.png"),
+    );
+    await within(panel).findByText("Subiendo la imagen…");
+    await user.click(
+      within(panel).getByRole("button", { name: "Guardar cambios" }),
+    );
+
+    finish("ready");
+    expect(
+      await within(panel).findByText(/la promoción deja de publicarse/),
+    ).toBeVisible();
+    expect(
+      within(panel).getByRole("button", { name: "Publicar" }),
+    ).toBeEnabled();
+    expect(saves).toEqual([]);
+  });
+
   it("saves nothing when the image is refused, and says why in its field", async () => {
     const { panel, save } = await saveWhileUploading();
 

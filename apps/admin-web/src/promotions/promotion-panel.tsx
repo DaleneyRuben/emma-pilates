@@ -178,6 +178,14 @@ export function PromotionPanelForm({
           setSending(null);
           return;
         }
+        // A new image unpublishes it: the panel says so before she saves.
+        if (
+          outcome === "changes" &&
+          attached.imageAssetId !== saved?.image?.imageAssetId
+        ) {
+          setSending(null);
+          return;
+        }
       }
       return run(async () => {
         const row = await persist(values, attached);
