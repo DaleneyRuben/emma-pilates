@@ -15,14 +15,16 @@ env:
     timeout: 15000
 # The link sits after the version line (follow-up 256), below the fold on a
 # phone.
-- swipe:
-    start: "50%,70%"
-    end: "50%,30%"
+- scrollUntilVisible:
+    element:
+      id: "profile-close-account"
+    direction: DOWN
+    centerElement: true
 - takeScreenshot: client-close-1-perfil
 - tapOn:
     id: "profile-close-account"
 - extendedWaitUntil:
-    visible: ".*Esto es lo que va a pasar.*"
+    visible: "Al cerrar tu cuenta:"
     timeout: 15000
 # PAY-005: Credit is retired, so no consequence mentions it.
 - assertNotVisible: ".*crédito.*"
@@ -37,9 +39,18 @@ env:
 - assertVisible: "Borramos tu nombre, correo, teléfono y foto.*"
 - tapOn: "Quiero seguir recibiendo promociones de Emma Pilates Studio"
 - takeScreenshot: client-close-3-promociones
-- tapOn: "Tu contraseña"
+# Index 0 is the label over the field.
+- tapOn:
+    text: "Tu contraseña, para confirmar"
+    index: 1
+- waitForAnimationToEnd
 - inputText: ${PASSWORD}
 - takeScreenshot: client-close-4-contrasena
+# On a tablet the button ends the right-hand column instead of a footer.
+- scrollUntilVisible:
+    element:
+      id: "close-account-confirm"
+    direction: DOWN
 - tapOn:
     id: "close-account-confirm"
 - extendedWaitUntil:
