@@ -269,6 +269,7 @@ model Account {
   resolvedEquipmentIssues       EquipmentIssue[]              @relation("EquipmentIssueResolvedBy")
   feedback                      Feedback[]
   closedCashCloses              CashClose[]                   @relation("CashCloseClosedBy")
+  explainedCashCloses           CashCloseExplanation[]        @relation("CashCloseExplainedBy")
   healthPausesGranted           HealthPause[]                 @relation("HealthPauseGrantedBy")
   healthPausesChanged           HealthPauseChange[]           @relation("HealthPauseChangedBy")
   freezesDecidedBeforePause     HealthPauseFreezeEffect[]     @relation("HealthPauseFreezeDecidedBefore")

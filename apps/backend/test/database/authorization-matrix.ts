@@ -464,6 +464,9 @@ export const authorizationMatrix: Record<string, MatrixRow> = {
   'POST /api/v1/cash-closes': administratorOnly({
     body: { branchId: uuid, countedCentavos: 0, note: null },
   }),
+  'POST /api/v1/cash-closes/{cashCloseId}/explanations': administratorOnly({
+    body: { reason: 'unknown', detail: null, replacesId: null },
+  }),
   'GET /api/v1/administrator/cash-closes': administratorOnly({
     query: `?branchId=${uuid}&month=2026-10`,
   }),

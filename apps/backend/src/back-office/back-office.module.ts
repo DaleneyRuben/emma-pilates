@@ -8,6 +8,7 @@ import {
   backOfficeOperations,
   type BackOfficeOperations,
 } from './back-office.controller';
+import { createPrismaCashCloseExplanations } from './cash-close/prisma-cash-close-explanations';
 import { createPrismaCashCloses } from './cash-close/prisma-cash-closes';
 import { createPrismaEquipment } from './equipment/prisma-equipment';
 import { createPrismaEquipmentStocks } from './equipment/prisma-equipment-stocks';
@@ -94,7 +95,10 @@ import type { NotificationRecorder } from '../notifications/prisma-notification-
             now,
             record: recordNotification,
           }),
-          cashCloses: createPrismaCashCloses(prisma, { now }),
+          cashCloses: {
+            ...createPrismaCashCloses(prisma, { now }),
+            ...createPrismaCashCloseExplanations(prisma, { now }),
+          },
           payoutQrs: createPayoutQrs({
             gateway: createPrismaPayoutQrs(prisma, recordNotification),
             now,

@@ -8,7 +8,11 @@ import {
 } from '../../generated/prisma/enums';
 import { auditActorOf } from '../../system-identity/authentication/audit-actor';
 import type { AuthenticatedPrincipal } from '../../system-identity/authentication/resolve-authenticated-principal';
-import { boliviaDate, boliviaInstant } from '../../time/bolivia-time';
+import {
+  addCivilDays,
+  boliviaDate,
+  boliviaInstant,
+} from '../../time/bolivia-time';
 import {
   BackOfficeError,
   databaseCause,
@@ -17,6 +21,7 @@ import {
 import { requireActiveBranch } from '../booking-references';
 import { civilText } from '../prisma-audit';
 import { runIdempotent } from '../prisma-idempotency';
+import { requireCashCloser } from './cash-close-access';
 import {
   cashDayStatus,
   cashDayWindow,
@@ -24,6 +29,11 @@ import {
   requireCashCount,
   type CashDayStatus,
 } from './cash-close-rules';
+import {
+  latestExplanation,
+  toExplanationView,
+  type CashCloseExplanationView,
+} from './prisma-cash-close-explanations';
 
 type Database = Prisma.TransactionClient | PrismaClient;
 
@@ -38,6 +48,8 @@ export type CashCloseView = {
   note: string | null;
   closedAt: Date;
   closedByName: string;
+  /** What happened with the difference: the latest answer (17B). */
+  explanation: CashCloseExplanationView | null;
 };
 
 export type CashToday = {
@@ -50,6 +62,8 @@ export type CashToday = {
   /** An Assistant counts blind until the day is closed (3.5). */
   blindCount: boolean;
   close: CashCloseView | null;
+  /** The latest earlier close still to explain, for seven days (17B). */
+  toExplain: CashCloseView | null;
 };
 
 export type CashDay = {
@@ -59,7 +73,9 @@ export type CashDay = {
   cashPaymentCount: number;
   /** Voided cash sales still in the drawer: part of cashSalesCentavos. */
   voidedCashCentavos: number;
-  close: (CashCloseView & { adjustmentCentavos: number }) | null;
+  close:
+    | (CashCloseView & { adjustmentCentavos: number; unexplained: boolean })
+    | null;
 };
 
 export type CashCloseHistory = {
@@ -90,36 +106,29 @@ const closeSelect = {
   note: true,
   closedAt: true,
   closedByAccount: { select: { staffMember: { select: { name: true } } } },
+  explanations: latestExplanation,
 } satisfies Prisma.CashCloseSelect;
 
 type CloseRow = Prisma.CashCloseGetPayload<{ select: typeof closeSelect }>;
 
 const toCloseView = ({
   closedByAccount,
+  explanations,
   ...close
 }: CloseRow): CashCloseView => ({
   ...close,
   differenceCentavos: close.countedCentavos - close.expectedCentavos,
   closedByName: closedByAccount.staffMember?.name ?? '',
+  explanation: explanations.map(toExplanationView).at(0) ?? null,
 });
 
-// An Assistant closes her own Branches' cash; an Administrator any Branch's.
-// Every other Role, the Coordinator included (ADR-0102), is denied.
-const requireCashCloser = (
-  principal: AuthenticatedPrincipal,
-  branchId: string,
-) => {
-  const { identity } = principal;
-  if (
-    identity.kind !== 'staff' ||
-    (identity.role !== 'assistant' && identity.role !== 'administrator')
-  ) {
-    throw new BackOfficeError('back_office_access_denied');
-  }
-  if (identity.role === 'assistant' && !identity.branchIds.includes(branchId)) {
-    throw new BackOfficeError('branch_not_assigned');
-  }
-};
+// A note written before closing already says what happened (17B).
+const awaitsExplanation = (close: CashCloseView): boolean =>
+  close.differenceCentavos !== 0 &&
+  close.note === null &&
+  close.explanation === null;
+
+const daysToExplain = 7;
 
 const translate = (error: unknown): never => {
   if (error instanceof BackOfficeError) throw error;
@@ -181,6 +190,34 @@ export const createPrismaCashCloses = (
     };
   };
 
+  const closeToExplain = async (branchId: string, today: Date) => {
+    const recent = await prisma.cashClose.findMany({
+      where: {
+        branchId,
+        businessDate: { gte: addCivilDays(today, -daysToExplain), lt: today },
+      },
+      orderBy: { businessDate: 'desc' },
+      select: closeSelect,
+    });
+    return recent.map(toCloseView).find(awaitsExplanation) ?? null;
+  };
+
+  // Closes made before 1.7.0 never asked «¿Qué pasó?»: their audit record
+  // carries no mark, so «Sin explicar» is not said of them.
+  const closesThatAsked = async (closeIds: string[]): Promise<Set<string>> => {
+    if (closeIds.length === 0) return new Set();
+    const records = await prisma.auditRecord.findMany({
+      where: {
+        targetType: 'cash_close',
+        targetId: { in: closeIds },
+        actionCode: 'cash_close.recorded',
+        metadata: { path: ['asksExplanation'], equals: true },
+      },
+      select: { targetId: true },
+    });
+    return new Set(records.map((record) => record.targetId!));
+  };
+
   return {
     readToday: async (
       query: { branchId: string },
@@ -209,6 +246,7 @@ export const createPrismaCashCloses = (
           principal.identity.kind === 'staff' &&
           principal.identity.role === 'assistant',
         close: close === null ? null : toCloseView(close),
+        toExplain: await closeToExplain(query.branchId, day.businessDate),
       };
     },
 
@@ -264,12 +302,14 @@ export const createPrismaCashCloses = (
                 expectedCentavos: close.expectedCentavos,
                 countedCentavos: close.countedCentavos,
                 differenceCentavos: close.differenceCentavos,
+                asksExplanation: true,
               },
               occurredAt: day.now,
             },
           });
           return {
             ...close,
+            explanation: null,
             businessDate: civilText(close.businessDate),
             closedAt: close.closedAt.toISOString(),
           };
@@ -279,6 +319,8 @@ export const createPrismaCashCloses = (
         ...response,
         businessDate: new Date(`${response.businessDate}T00:00:00Z`),
         closedAt: new Date(response.closedAt),
+        // Nobody has answered yet; a response stored before 17B has no field.
+        explanation: null,
       };
     },
 
@@ -326,7 +368,14 @@ export const createPrismaCashCloses = (
         });
       }
       const closesByDay = new Map(
-        closes.map((close) => [close.businessDate.getTime(), close]),
+        closes
+          .map(toCloseView)
+          .map((close) => [close.businessDate.getTime(), close]),
+      );
+      const asked = await closesThatAsked(
+        [...closesByDay.values()]
+          .filter(awaitsExplanation)
+          .map((close) => close.id),
       );
       const days = [...new Set([...sales.keys(), ...closesByDay.keys()])]
         .filter((key) => key <= todayDate.getTime())
@@ -334,8 +383,7 @@ export const createPrismaCashCloses = (
         .map((key): CashDay => {
           const businessDate = new Date(key);
           const sold = sales.get(key) ?? { total: 0, count: 0, voided: 0 };
-          const row = closesByDay.get(key);
-          const close = row === undefined ? null : toCloseView(row);
+          const close = closesByDay.get(key) ?? null;
           return {
             businessDate,
             status: cashDayStatus({
@@ -355,6 +403,7 @@ export const createPrismaCashCloses = (
                       ...close,
                       currentExpectedCentavos: sold.total,
                     }).adjustmentCentavos,
+                    unexplained: asked.has(close.id),
                   },
           };
         });

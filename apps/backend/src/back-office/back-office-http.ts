@@ -16,6 +16,7 @@ import {
   type PrincipalResolver,
 } from '../system-identity/authentication/bearer-principal';
 import { BackOfficeError } from './back-office-errors';
+import type { CashCloseExplanations } from './cash-close/prisma-cash-close-explanations';
 import type { CashCloses } from './cash-close/prisma-cash-closes';
 import { parseUuidValue } from './back-office.dto';
 import type { EquipmentOperations } from './equipment/prisma-equipment';
@@ -49,7 +50,7 @@ export type BackOfficeOperations = {
   equipmentTypes: EquipmentTypeOperations;
   equipmentStocks: EquipmentStockOperations;
   sessionEquipment: SessionEquipment;
-  cashCloses: CashCloses;
+  cashCloses: CashCloses & CashCloseExplanations;
   payoutQrs: PayoutQrs;
   staffSalaries: StaffSalaries;
   staffPayPeriods: StaffPayPeriods;
