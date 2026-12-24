@@ -3,6 +3,8 @@ import {
   clientNameAndPhoto,
   clientNameSelect,
 } from '../client/client-photo-of';
+import { readWholePauses, type WholePause } from './whole-health-pause';
+import { wholePauseField } from './whole-health-pause.dto';
 
 const select = {
   id: true,
@@ -27,7 +29,7 @@ type Row = Prisma.HealthPauseGetPayload<{ select: typeof select }>;
 
 // The shape «Pausas» already reads, so 1.6.0 shows it as one more approved
 // row. The note is not here: only the health pause's own reads carry it.
-const toReview = (row: Row) => ({
+const toReview = (row: Row, whole: WholePause | undefined) => ({
   id: row.id,
   kind: 'health' as const,
   clientId: row.clientId,
@@ -43,11 +45,12 @@ const toReview = (row: Row) => ({
   decidedAt: row.createdAt.toISOString(),
   decidedByName: row.grantedByAccount.staffMember?.name ?? null,
   refusalReason: null,
+  ...wholePauseField(whole),
 });
 
 export const listHealthPauseReviews = async (
   prisma: PrismaClient,
-  limit: number,
+  { limit, today }: { limit: number; today: Date },
 ) => {
   const rows = await prisma.healthPause.findMany({
     where: { deletedAt: null },
@@ -55,16 +58,23 @@ export const listHealthPauseReviews = async (
     take: limit,
     select,
   });
-  return rows.map(toReview);
+  const wholes = await readWholePauses(
+    prisma,
+    rows.map(({ clientId }) => clientId),
+    today,
+  );
+  return rows.map((row) => toReview(row, wholes.get(row.id)));
 };
 
 export const readHealthPauseReview = async (
   prisma: PrismaClient,
-  id: string,
+  { id, today }: { id: string; today: Date },
 ) => {
   const row = await prisma.healthPause.findFirst({
     where: { id, deletedAt: null },
     select,
   });
-  return row === null ? null : toReview(row);
+  if (row === null) return null;
+  const wholes = await readWholePauses(prisma, [row.clientId], today);
+  return toReview(row, wholes.get(row.id));
 };

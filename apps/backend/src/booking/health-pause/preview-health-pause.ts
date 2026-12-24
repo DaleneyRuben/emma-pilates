@@ -1,18 +1,42 @@
 import { Prisma, type PrismaClient } from '../../generated/prisma/client';
-import { describeHealthPause } from './describe-health-pause';
+import { addCivilDays, boliviaDate } from '../../time/bolivia-time';
+import {
+  describeHealthPause,
+  type HealthPausePreview,
+} from './describe-health-pause';
 import {
   requireStartWithinReach,
   type HealthPauseRole,
 } from './earliest-start';
 import { halvesToEnd } from './end-health-pause';
 import { HealthPauseError } from './health-pause-errors';
+import { liveHalves } from './pause-halves';
 import type { HealthPauseDates } from './plan-health-pause';
 import { decideDates, decideEnd } from './preview-decisions';
 import { rehearseEnding } from './rehearse-ending';
 import type { Actor } from './settle-health-pause';
-import { loadHealthPause } from './stored-health-pause';
+import { loadHealthPause, pausedDays } from './stored-health-pause';
 
 type Transaction = Prisma.TransactionClient;
+
+// A half that begins today has no day to keep, but the pause began with the
+// half before it: ending it ends a pause, and does not take one off.
+const fromItsFirstDay = (
+  preview: HealthPausePreview,
+  startsOn: Date,
+  now: Date,
+): HealthPausePreview => {
+  if (startsOn >= preview.startsOn) return preview;
+  const today = boliviaDate(now);
+  const dates = { startsOn, endsOn: addCivilDays(today, -1) };
+  return {
+    ...preview,
+    action: 'end',
+    ...dates,
+    days: pausedDays(dates),
+    canBookFrom: today,
+  };
+};
 
 /** What each decision would do, worked out by the code that does it. */
 export const createHealthPausePreviews = (
@@ -90,20 +114,28 @@ export const createHealthPausePreviews = (
       }),
     end: async (command: { id: string }, actor: Actor) => {
       const instant = now();
-      const alone = await reading(async (transaction) => {
+      const { startsOn, alone } = await reading(async (transaction) => {
         const pause = await requirePause(transaction, command.id);
+        const [first] = await liveHalves(transaction, pause);
         const halves = await halvesToEnd(transaction, pause, instant);
         if (halves.length === 0) {
           throw new HealthPauseError('health_pause_already_ended');
         }
-        if (halves.length > 1) return null;
+        if (halves.length > 1) return { startsOn: first.startsOn };
         const current = await requirePause(transaction, halves[0]);
-        return describeHealthPause(
-          transaction,
-          await decideEnd(transaction, current, instant),
-        );
+        return {
+          startsOn: first.startsOn,
+          alone: await describeHealthPause(
+            transaction,
+            await decideEnd(transaction, current, instant),
+          ),
+        };
       });
-      return alone ?? rehearseEnding(prisma, command, actor, instant);
+      return fromItsFirstDay(
+        alone ?? (await rehearseEnding(prisma, command, actor, instant)),
+        startsOn,
+        instant,
+      );
     },
   };
 };

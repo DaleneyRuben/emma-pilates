@@ -116,6 +116,29 @@ const handBackHealthPause = async (
   });
 };
 
+/**
+ * The history of a pause handed back says the end its plan has once the void
+ * gave the plan its days: when the pause went back, the plan was still cut.
+ */
+export const settleHandedBackEnds = async (
+  transaction: Transaction,
+  { clientId, now }: Pick<VoidedPlan, 'clientId' | 'now'>,
+): Promise<void> => {
+  const changes = await transaction.healthPauseChange.findMany({
+    where: { changedAt: now, healthPause: { clientId, deletedAt: null } },
+    select: {
+      id: true,
+      healthPause: { select: { subscription: { select: { endsOn: true } } } },
+    },
+  });
+  for (const { id, healthPause } of changes) {
+    await transaction.healthPauseChange.update({
+      where: { id },
+      data: { planEndsOnAfter: healthPause.subscription.endsOn },
+    });
+  }
+};
+
 // She may have asked for another once this one had left her plan. A plan holds
 // one Freeze (booking ADR-0010): the approved one is back, so the request goes.
 const withdrawRequest = async (

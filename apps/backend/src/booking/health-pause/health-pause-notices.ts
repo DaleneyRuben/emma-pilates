@@ -2,10 +2,10 @@ import type { Prisma } from '../../generated/prisma/client';
 import { StaffRole } from '../../generated/prisma/client';
 import type { NotificationRecorder } from '../../notifications/prisma-notification-store';
 import { readBookingOpening } from '../studio-settings/booking-opening';
-import { boliviaDate } from '../../time/bolivia-time';
+import { addCivilDays, boliviaDate } from '../../time/bolivia-time';
 import { civilDayMonth, civilSpan } from '../../time/list-moment';
-import { pauseCarriedAction } from './absorbed-days';
 import { readWholePause } from './live-pauses';
+import { withItsHalves } from './pause-halves';
 import type { HealthPauseDates } from './plan-health-pause';
 
 type Transaction = Prisma.TransactionClient;
@@ -32,6 +32,10 @@ export const clientNotice = (
     dates.startsOn > today
       ? `Tu plan estará en pausa del ${civilDayMonth(dates.startsOn)} al ${civilDayMonth(dates.endsOn)}.`
       : `Tu plan está en pausa hasta el ${civilDayMonth(dates.endsOn)}.`;
+  const returns =
+    back === null
+      ? null
+      : `Vuelve tu pausa ${civilSpan(back.startsOn, back.endsOn)}.`;
   switch (event) {
     case 'granted':
       // Told of a pause already over, there is only the good news.
@@ -52,16 +56,13 @@ export const clientNotice = (
       return {
         type: 'plan_pause_ended',
         title: 'Pausa terminada',
-        message: over,
+        message: returns ?? over,
       };
     case 'removed':
       return {
         type: 'plan_pause_ended',
         title: 'Pausa quitada',
-        message:
-          back === null
-            ? 'Tu plan ya no tendrá pausa.'
-            : `Vuelve tu pausa ${civilSpan(back.startsOn, back.endsOn)}.`,
+        message: returns ?? 'Tu plan ya no tendrá pausa.',
       };
   }
 };
@@ -113,30 +114,20 @@ const asSheHasIt = async (
     const whole = await readWholePause(transaction, clientId, pause.startsOn);
     return { event, dates: whole ?? pause };
   }
-  const splits = await transaction.auditRecord.findMany({
+  const halves = await transaction.healthPause.findMany({
     where: {
-      actionCode: pauseCarriedAction,
-      OR: [
-        { targetId: pause.id },
-        { metadata: { path: ['splitFrom'], equals: pause.id } },
-      ],
+      id: { in: await withItsHalves(transaction, pause), not: pause.id },
+      deletedAt: null,
     },
-    select: { targetId: true, metadata: true },
-  });
-  const halves = splits
-    .flatMap(({ targetId, metadata }) => [
-      targetId,
-      (metadata as { splitFrom: string | null }).splitFrom,
-    ])
-    .filter((id): id is string => id !== null && id !== pause.id);
-  const left = await transaction.healthPause.findFirst({
-    where: { id: { in: halves }, deletedAt: null, endsOn: { gte: today } },
     orderBy: { startsOn: 'asc' },
     select: { startsOn: true, endsOn: true },
   });
-  return left === null
-    ? { event, dates: pause }
-    : { event: 'changed', dates: left };
+  const left = halves.find(({ endsOn }) => endsOn >= today);
+  if (left !== undefined) return { event: 'changed', dates: left };
+  // The half that begins today goes, and the days before it were a pause.
+  const eve = addCivilDays(pause.startsOn, -1).getTime();
+  const began = halves.some(({ endsOn }) => endsOn.getTime() === eve);
+  return { event: began ? 'ended' : event, dates: pause };
 };
 
 /** The Administrators hear only when a Coordinator did it. */

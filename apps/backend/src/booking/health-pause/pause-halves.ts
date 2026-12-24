@@ -1,8 +1,45 @@
 import type { Prisma } from '../../generated/prisma/client';
-import { joinPauses } from './live-pauses';
+import { joinPauses } from './join-pauses';
 import { pauseCarriedAction } from './absorbed-days';
 
 type Transaction = Prisma.TransactionClient;
+
+/** The row a renewal wrote, and the one it came from. */
+export type Split = readonly [string, string];
+
+export const readSplits = async (
+  reader: Pick<Transaction, 'auditRecord'>,
+  pauseIds: readonly string[],
+): Promise<Split[]> => {
+  const splits = await reader.auditRecord.findMany({
+    where: {
+      actionCode: pauseCarriedAction,
+      targetId: { in: [...pauseIds] },
+    },
+    select: { targetId: true, metadata: true },
+  });
+  return splits.flatMap(({ targetId, metadata }): Split[] => {
+    const { splitFrom } = metadata as { splitFrom: string | null };
+    return targetId === null || splitFrom === null
+      ? []
+      : [[targetId, splitFrom]];
+  });
+};
+
+/** The row and every other that came from the same pause. */
+export const familyOf = (id: string, splits: readonly Split[]): Set<string> => {
+  const found = new Set([id]);
+  let size: number;
+  do {
+    size = found.size;
+    for (const pair of splits) {
+      if (pair.some((one) => found.has(one))) {
+        pair.forEach((one) => found.add(one));
+      }
+    }
+  } while (found.size > size);
+  return found;
+};
 
 /**
  * A renewal that begins inside a pause splits it, and both halves keep the
@@ -16,28 +53,11 @@ export const withItsHalves = async (
     where: { clientId: pause.clientId },
     select: { id: true },
   });
-  const splits = await transaction.auditRecord.findMany({
-    where: {
-      actionCode: pauseCarriedAction,
-      targetId: { in: all.map(({ id }) => id) },
-    },
-    select: { targetId: true, metadata: true },
-  });
-  const pairs = splits.flatMap(({ targetId, metadata }) => {
-    const { splitFrom } = metadata as { splitFrom: string | null };
-    return targetId === null || splitFrom === null
-      ? []
-      : [[targetId, splitFrom]];
-  });
-  const found = new Set([pause.id]);
-  let size: number;
-  do {
-    size = found.size;
-    for (const pair of pairs) {
-      if (pair.some((id) => found.has(id))) pair.forEach((id) => found.add(id));
-    }
-  } while (found.size > size);
-  return [...found];
+  const splits = await readSplits(
+    transaction,
+    all.map(({ id }) => id),
+  );
+  return [...familyOf(pause.id, splits)];
 };
 
 /**
