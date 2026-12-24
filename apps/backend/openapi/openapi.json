@@ -23355,6 +23355,13 @@
           "plan": {
             "$ref": "#/components/schemas/HealthPausePlanDto"
           },
+          "otherPlans": {
+            "description": "The other plan a pause split by a renewal is on: ending it closes both halves. Older builds ignore it (1.7.0)",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HealthPausePlanDto"
+            }
+          },
           "nextPlans": {
             "description": "Only the plans that move",
             "type": "array",
