@@ -26,7 +26,7 @@ export type IconRowProps = {
 };
 
 /**
- * A fact as a row instead of a paragraph (follow-up 225 §3): an 18 pt line
+ * A fact as a row instead of a paragraph (follow-up 225 §3): a 20 pt line
  * glyph alone (FIX-089), or in a disc where a board draws one (`disc`), the label in `titulo-fila`, an
  * optional `compacto` value and chevron (follow-up 285). Put rows in an
  * `IconRowGroup`.
@@ -47,10 +47,10 @@ export function IconRow({
     <>
       {disc ? (
         <View style={styles.disc} testID="icon-row-disc">
-          <Glyph color={colors.text} name={icon} size={18} strokeWidth={1.5} />
+          <Glyph color={colors.text} name={icon} size={20} strokeWidth={1.7} />
         </View>
       ) : (
-        <Glyph color={colors.text} name={icon} size={18} strokeWidth={1.5} />
+        <Glyph color={colors.text} name={icon} size={20} strokeWidth={1.7} />
       )}
       <Text style={[styles.label, value === undefined && styles.labelAlone]} variant="titulo-fila">
         {label}

@@ -173,7 +173,7 @@ export function ScreenHeader({
             <Text variant="etiqueta">{eyebrow}</Text>
           ) : (
             <View style={styles.capsule} testID={`${testID}-eyebrow-capsule`}>
-              <Text variant="etiqueta">{eyebrow}</Text>
+              <Text variant="etiqueta-chica">{eyebrow}</Text>
             </View>
           )}
           {action !== undefined && !showRow ? <View style={styles.action}>{action}</View> : null}

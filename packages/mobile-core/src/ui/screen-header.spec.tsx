@@ -155,7 +155,7 @@ describe("ScreenHeader", () => {
       />,
     );
 
-    expect(screen.getByText("Instructora · Jueves 19")).toHaveStyle(textVariants.etiqueta);
+    expect(screen.getByText("Instructora · Jueves 19")).toHaveStyle(textVariants["etiqueta-chica"]);
     expect(screen.getByText("Instructora · Jueves 19").parent).toHaveStyle({
       backgroundColor: "#FFFDFA",
     });

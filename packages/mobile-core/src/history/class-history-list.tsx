@@ -19,6 +19,8 @@ import {
 } from "./class-history-groups";
 
 type ClassHistoryListProps = {
+  /** Off, a tablet draws the phone's list stretched, as the staff app does (E-R10T). */
+  monthCards?: boolean;
   /** Newest first, as the API lists them. */
   entries: ClassHistoryEntryDto[];
   /** «Has asistido a» on the Client's own history (07), «Ha asistido a» on S22. */
@@ -65,7 +67,12 @@ function HistoryRow({
  * <mes>» summary as the 600 hero, then each month's serif title above its
  * white card, the classes divided by hairlines.
  */
-export function ClassHistoryList({ entries, lead, refreshControl }: ClassHistoryListProps) {
+export function ClassHistoryList({
+  entries,
+  lead,
+  monthCards = true,
+  refreshControl,
+}: ClassHistoryListProps) {
   // 07T: on a tablet page each month is its header strip over its classes,
   // two cards to a row, 12 pt apart.
   const wide = useWideScreen();
@@ -95,7 +102,7 @@ export function ClassHistoryList({ entries, lead, refreshControl }: ClassHistory
       ) : null}
       {groupClassHistoryByMonth(entries).map((group) => {
         const count = monthCountLabel(group.entries);
-        if (wide) {
+        if (wide && monthCards) {
           return (
             <View key={group.heading} style={styles.wideGroup} testID="class-history-month">
               <View style={styles.wideHeader}>

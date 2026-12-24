@@ -42,7 +42,7 @@ export function NoticeRow({
   message: string;
   /** On a white card or sheet: the rosa 50 fill instead of white (C01n, C10q3, C22d). */
   soft?: boolean;
-  /** The words in `compacto-600`, as the boards' bold one-line avisos (C03f, C04, C13). */
+  /** The words in `compacto-600` (15/500 with `bordered`, E-K06a), as the boards' bold one-line avisos (C03f, C04, C13). */
   strong?: boolean;
   /** Layout overrides from a board's own piece, such as C13's 44 pt `oferta`. */
   style?: StyleProp<ViewStyle>;
@@ -52,12 +52,21 @@ export function NoticeRow({
 }) {
   // 1.7.0: only an alert or a refusal is brick; a clock, a tag or an info is Plomo.
   const redGlyph = danger || icon === "alert";
+  // E-N11, E-K06a: under a ruled strip's title the words drop to 14; alone and strong they are 15/500.
+  const wordsVariant =
+    bordered && !compact && title === undefined
+      ? strong
+        ? "titulo-regla"
+        : "cuerpo"
+      : strong
+        ? "compacto-600"
+        : "compacto";
   const words = (
     <Text
       accessibilityRole={danger ? "alert" : undefined}
       style={styles.message}
       tone={danger && !inkWords ? "destructivo" : undefined}
-      variant={bordered && !compact ? "cuerpo" : strong ? "compacto-600" : "compacto"}
+      variant={wordsVariant}
     >
       {message}
     </Text>
@@ -78,7 +87,10 @@ export function NoticeRow({
       ) : (
         <View style={styles.words}>
           {title === undefined ? null : (
-            <Text tone={danger ? "destructivo" : undefined} variant="compacto-600">
+            <Text
+              tone={danger && !inkWords ? "destructivo" : undefined}
+              variant={bordered ? "titulo-regla" : "compacto-600"}
+            >
               {title}
             </Text>
           )}

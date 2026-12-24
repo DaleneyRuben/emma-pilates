@@ -18,7 +18,10 @@ const settleAfterSignInMs = 1_500;
  * toast that confirms biometrics were turned on (here or from Perfil), which
  * floats over the tab bar.
  */
-export function BiometricOffer({ settleMs = settleAfterSignInMs }: { settleMs?: number } = {}) {
+export function BiometricOffer({
+  app = "client",
+  settleMs = settleAfterSignInMs,
+}: { app?: "client" | "staff"; settleMs?: number } = {}) {
   const { biometrics } = useMobileIdentity();
   // Follow-up 340: on her first screen, never over the system's save prompt.
   const visible = useSettledActive(biometrics.offer, settleMs);
@@ -50,7 +53,10 @@ export function BiometricOffer({ settleMs = settleAfterSignInMs }: { settleMs?: 
       />
       {notice === null ? null : (
         <BrandToast
-          brief
+          // E-A11c closes with its ×; C02l has none and leaves by itself.
+          {...(app === "staff"
+            ? { onClose: biometrics.dismissEnabledNotice }
+            : { brief: true as const })}
           style={{
             bottom: floatingTabBarTop(bottomInset) + tabBarNoticeGap,
           }}

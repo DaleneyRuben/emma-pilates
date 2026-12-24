@@ -86,6 +86,30 @@ describe("own referral code (BKM-017)", () => {
     });
   });
 
+  // Audit 2-179: the button was off with no reason when the check failed.
+  it("says the check failed and checks again on request", async () => {
+    let broken = true;
+    const fetcher = fetcherFor({
+      "GET /api/v1/referral-codes/current": () =>
+        json({ referralCode: "LUCIA", editableFrom: null }),
+      "GET /api/v1/referral-codes/availability": (init, url) =>
+        broken ? json({}, 500) : availability(init, url),
+    });
+    const screen = await render(<EditReferralCode fetcher={fetcher} onChanged={jest.fn()} />, {
+      wrapper,
+    });
+    await fireEvent.press(await screen.findByRole("button", { name: "Editar código" }));
+    await fireEvent.changeText(screen.getByLabelText("Tu nuevo código"), "nueva");
+
+    expect(await screen.findByText("Revisa tu conexión e inténtalo de nuevo.")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Guardar código" })).toBeDisabled();
+
+    broken = false;
+    await fireEvent.press(screen.getByRole("button", { name: "Reintentar" }));
+    expect(await screen.findByText("Disponible")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Guardar código" })).toBeEnabled();
+  });
+
   it("checks the new code live, confirms that the old one stops working, and saves it", async () => {
     jest.useFakeTimers();
     const onChanged = jest.fn();

@@ -3,7 +3,7 @@ import { StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 import { Text } from "./text";
 import { colors, spacing } from "./tokens";
 
-/** solid: needs attention («1 lugar», «3 sin leer») · outline: a neutral state · onRose: on a rose card, plain cacao words with no box (owner decision 344n) · white: on a chosen Rosa profundo row · danger: something ended · destructivo: solid Destructivo for a figure that is wrong (E-D01f «Faltan Bs 20») · soft: a tag with a rosa 200 rule (follow-up 331 «En pausa», «Regularización», «Anulada»; white, since small text never sits on rosa 100). */
+/** solid: needs attention («1 lugar», «3 sin leer») · outline: a neutral state · onRose: on a rose card, plain cacao words with no box (owner decision 344n) · white: on a chosen Rosa profundo row · danger: something ended · destructivo: solid Destructivo for a figure that is wrong (E-D01f «Faltan Bs 20») · soft: a tag with a rosa 200 rule (follow-up 331 «En pausa», «Regularización», «Anulada»; on rosa 100, as the 1.7.0 boards). */
 export type StatePillTone =
   "danger" | "destructivo" | "outline" | "onRose" | "soft" | "solid" | "white";
 
@@ -11,7 +11,7 @@ const grounds: Record<Exclude<StatePillTone, "onRose">, ViewStyle> = {
   danger: { backgroundColor: colors.card, borderColor: colors.destructivo },
   destructivo: { backgroundColor: colors.destructivo, borderColor: colors.destructivo },
   outline: { backgroundColor: colors.card, borderColor: colors.border },
-  soft: { backgroundColor: colors.card, borderColor: colors.borderSoft },
+  soft: { backgroundColor: colors.secondaryTint, borderColor: colors.borderSoft },
   solid: { backgroundColor: colors.primary, borderColor: colors.primary },
   white: { backgroundColor: colors.card, borderColor: colors.card },
 };

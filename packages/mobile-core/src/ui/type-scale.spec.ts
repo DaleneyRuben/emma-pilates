@@ -122,6 +122,13 @@ describe("the Rosa Emma type scale", () => {
         letterSpacing: 1.4,
         textTransform: "uppercase",
       },
+      "etiqueta-chica": {
+        fontFamily: "FiraSans_600SemiBold",
+        fontSize: 12,
+        letterSpacing: 1.4,
+        lineHeight: 14,
+        textTransform: "uppercase",
+      },
       pastilla: {
         fontFamily: "FiraSans_600SemiBold",
         fontSize: 12,

@@ -25,12 +25,7 @@ export const glyphShapes = {
   wifi: (
     <Path d="M4 9.5c4.7-4.3 11.3-4.3 16 0M7 13c3-2.6 7-2.6 10 0M10 16.3c1.2-1 2.8-1 4 0M12 19.3v.2" />
   ),
-  bell: (
-    <>
-      <Path d="M6 10a6 6 0 0 1 12 0c0 4 1.5 5.5 1.5 5.5h-15S6 14 6 10z" />
-      <Path d="M10.5 18.5a2 2 0 0 0 3 0" />
-    </>
-  ),
+  bell: <Path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5h4" />,
   calendar: (
     <>
       <Rect height={15} rx={2.5} width={17} x={3.5} y={5.5} />
@@ -178,29 +173,11 @@ export const glyphShapes = {
   ),
   // ADR-0112 on iOS: the offer and «Entrar con Face ID» (canvas iOS-3, iOS-4).
   faceId: (
-    <>
-      <Path d="M2.25 7.5v-3a2.25 2.25 0 0 1 2.25-2.25h3" />
-      <Path d="M16.5 2.25h3a2.25 2.25 0 0 1 2.25 2.25v3" />
-      <Path d="M21.75 16.5v3a2.25 2.25 0 0 1-2.25 2.25h-3" />
-      <Path d="M7.5 21.75h-3a2.25 2.25 0 0 1-2.25-2.25v-3" />
-      <Path d="M8.25 9v1.875M15.75 9v1.875" />
-      <Path d="M12 9v4.5h-1.125" />
-      <Path d="M8.625 16.125c1.875 1.875 4.875 1.875 6.75 0" />
-    </>
+    <Path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M9 9.5v1.5M15 9.5v1.5M12 9.5v3.5h-1M9 15.5c1.8 1.4 4.2 1.4 6 0" />
   ),
-  // Biometric opt-in: the sign-in offer, Perfil's switch and the unlock (lucide).
+  // Biometric opt-in: the sign-in offer, Perfil's switch and the unlock.
   fingerprint: (
-    <>
-      <Path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4" />
-      <Path d="M14 13.12c0 2.38 0 6.38-1 8.88" />
-      <Path d="M17.29 21.02c.12-.6.43-2.3.5-3.02" />
-      <Path d="M2 12a10 10 0 0 1 18-6" />
-      <Path d="M2 16h.01" />
-      <Path d="M21.8 16c.2-2 .131-5.354 0-6" />
-      <Path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2" />
-      <Path d="M8.65 22c.21-.66.45-1.32.57-2" />
-      <Path d="M9 6.8a6 6 0 0 1 9 5.2v2" />
-    </>
+    <Path d="M7 19c1-2 1.5-4 1.5-6.5a3.5 3.5 0 0 1 7 0c0 3-.5 5.5-1.5 7.5M12 12.5c0 3-.5 5.5-1.7 7.8M5 15.5c.4-1 .5-2 .5-3a6.5 6.5 0 0 1 13 0c0 1.5-.1 2.8-.3 4M8 6.2A6.5 6.5 0 0 1 16 6" />
   ),
   // A gift, for the free class a friend gives (walkthrough n.º 22, C02j).
   gift: (

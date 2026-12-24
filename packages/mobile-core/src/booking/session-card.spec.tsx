@@ -47,7 +47,7 @@ describe("SessionCard", () => {
     expect(footer).toHaveStyle({ borderTopColor: "#DABDB8", paddingTop: 12 });
     const chevron = screen.getByTestId("chevron", hidden);
     expect(chevron).toHaveProp("stroke", "#4A4A4A");
-    expect(chevron).toHaveProp("width", 19);
+    expect(chevron).toHaveProp("width", 16);
 
     fireEvent.press(card);
     expect(onPress).toHaveBeenCalledTimes(1);

@@ -86,6 +86,12 @@ export const textVariants = {
     letterSpacing: 1.4,
     textTransform: "uppercase" as const,
   },
+  /** The role over a staff home's title (344q, E-I01): a `pastilla` in tracked capitals. */
+  "etiqueta-chica": {
+    ...face(typeFaces.semibold, 12, 1.2),
+    letterSpacing: 1.4,
+    textTransform: "uppercase" as const,
+  },
   pastilla: face(typeFaces.semibold, 12, 1.2),
   /** Redesign: a closed tab's label in the floating tab bar. */
   pestana: face(typeFaces.medium, 14, 1.2),
