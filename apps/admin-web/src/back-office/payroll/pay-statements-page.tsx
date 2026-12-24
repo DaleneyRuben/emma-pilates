@@ -94,6 +94,7 @@ export function PayStatementsPage({
           month ? undefined : (
             <Button
               variant="secondary"
+              className="max-md:w-full"
               busy={draft.isPending}
               disabled={period === null}
               onClick={() =>

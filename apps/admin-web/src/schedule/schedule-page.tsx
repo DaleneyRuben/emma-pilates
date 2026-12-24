@@ -45,8 +45,9 @@ import { useAdminRole } from "../session/admin-role";
 
 type Session = AdministratorSessionAvailabilityDto;
 
-// The seven days and the 420 px column fit side by side from here on.
-const tightWeekQuery = "(max-width: 1359px)";
+// The seven days, with their class types whole, and the 420 px column fit
+// side by side from here on (3-A12-02).
+const tightWeekQuery = "(max-width: 1439px)";
 
 const sessionCount = (count: number) =>
   count === 1 ? "1 clase esta semana" : `${count} clases esta semana`;
@@ -82,9 +83,9 @@ function BranchSchedule({
   const monday = weekStartOf(search.week ?? today);
   const narrow = useIsNarrowViewport();
   const [panel, setPanel] = useState<SessionPanelState>({ mode: "closed" });
-  const [notice, setNotice] = useState<string | null>(
-    search.aviso === "sin-acceso" ? noAccessNotice(search.seccion) : null,
-  );
+  const refusal =
+    search.aviso === "sin-acceso" ? noAccessNotice(search.seccion) : null;
+  const [notice, setNotice] = useState<string | null>(refusal);
   const [day, setDay] = useState<string | null>(null);
   const mayCloseDays = useAdminRole() === "administrator";
   const [closingDays, setClosingDays] = useState(false);
@@ -212,7 +213,9 @@ function BranchSchedule({
           }
         />
         <WeekStepper monday={monday} today={today} onChange={onWeekChange} />
-        {notice === null ? null : <PageNotice>{notice}</PageNotice>}
+        {notice === null ? null : (
+          <PageNotice refused={notice === refusal}>{notice}</PageNotice>
+        )}
         {narrow ? null : <BookingAnnouncementBand />}
         {sessions.isPending ? (
           <LoadingNotice>Cargando el horario…</LoadingNotice>

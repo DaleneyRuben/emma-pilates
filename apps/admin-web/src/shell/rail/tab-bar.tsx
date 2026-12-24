@@ -63,7 +63,11 @@ export function TabBar() {
       />
       <nav
         aria-label="Secciones"
-        className="fixed inset-x-4 bottom-[22px] z-30 grid h-[68px] grid-cols-5 items-center rounded-[34px] bg-superficie px-px shadow-barra inset-ring inset-ring-suave"
+        className={cn(
+          "fixed inset-x-4 bottom-[22px] z-30 grid h-[68px] items-center rounded-[34px] bg-superficie px-px shadow-barra inset-ring inset-ring-suave",
+          // «Comentarios» is the longest word (3-A1-03).
+          seesMoney ? "grid-cols-5" : "grid-cols-[1fr_1fr_1.1fr_1.4fr_.9fr]",
+        )}
       >
         {tabs.map(({ label, to, icon, current }) => (
           <Link

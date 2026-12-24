@@ -22,7 +22,7 @@ import { useWindowWidth } from "../../test/viewport";
 // 3-A12-03: what was typed survives turning a tablet or resizing the window.
 describe("An open panel when the window changes its width", () => {
   useMockServer();
-  const setWidth = useWindowWidth(1366);
+  const setWidth = useWindowWidth(1440);
   beforeEach(() => server.use(...signedInHandlers()));
 
   it("keeps a new Staff Member's name", async () => {
@@ -63,7 +63,7 @@ describe("An open panel when the window changes its width", () => {
     act(() => setWidth(1300));
     const over = screen.getByRole("dialog", { name });
     expect(within(over).getByRole("searchbox")).toHaveValue("M");
-    act(() => setWidth(1366));
+    act(() => setWidth(1440));
     const again = screen.getByRole("region", { name });
     expect(within(again).getByRole("searchbox")).toHaveValue("M");
   });

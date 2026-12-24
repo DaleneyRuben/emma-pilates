@@ -76,7 +76,6 @@ function PendingFreezes({ filter }: { filter: ReactNode }) {
   return (
     <CatalogPage<FreezeReviewDto>
       {...listProps}
-      subtitle="Solicitudes pendientes de una clienta."
       emptyMessage="No hay solicitudes pendientes."
       filter={filter}
       query={query}
@@ -109,7 +108,6 @@ function DecidedFreezes({ filter }: { filter: ReactNode }) {
   return (
     <CatalogPage<FreezeReviewDto>
       {...listProps}
-      subtitle="Solicitudes aprobadas, rechazadas o retiradas."
       emptyMessage="Todavía no hay pausas decididas."
       filter={filter}
       query={query}

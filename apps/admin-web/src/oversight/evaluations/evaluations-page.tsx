@@ -120,13 +120,15 @@ function BranchEvaluations({
   // Sunday's view of this week does not read as «none at all».
   const [now] = useState(() => new Date().toISOString());
   const weekEmpty = query.data?.totalItems === 0;
+  // 3-A2-07: with one Nutritionist chosen the line speaks of the week alone.
+  const filtered = search.nutritionistStaffMemberId !== undefined;
   const next = useQuery({
     ...nextEvaluationQueryOptions(
       branch.id,
       now,
       search.nutritionistStaffMemberId,
     ),
-    enabled: weekEmpty,
+    enabled: weekEmpty && !filtered,
   });
   const nutritionists = useQuery(branchNutritionistsQueryOptions(branch.id));
   useKnownOption(search.nutritionistStaffMemberId, nutritionists.data, () =>
@@ -137,7 +139,7 @@ function BranchEvaluations({
     <CatalogPage
       title="Nutrición"
       subtitle={
-        query.data === undefined || (weekEmpty && next.isPending)
+        query.data === undefined || (weekEmpty && next.isLoading)
           ? `Sucursal ${branch.name}`
           : `Sucursal ${branch.name} · ${booked(query.data.totalItems, next.data === undefined ? undefined : (next.data?.startsAt ?? null))}`
       }

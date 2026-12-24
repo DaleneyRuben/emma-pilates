@@ -193,7 +193,7 @@ describe("AW25 Evaluaciones nutricionales on a desktop browser", () => {
     ).toBeInTheDocument();
     expect(screen.queryByRole("table")).not.toBeInTheDocument();
     expect(
-      await screen.findByText("Sucursal Centro · ninguna evaluación agendada"),
+      await screen.findByText("Sucursal Centro · ninguna en la semana"),
     ).toBeVisible();
   });
 
