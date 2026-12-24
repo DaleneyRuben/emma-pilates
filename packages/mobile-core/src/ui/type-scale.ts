@@ -44,6 +44,8 @@ function face(fontFamily: FaceName, fontSize: number, ratio: number) {
 
 export const textVariants = {
   "titulo-pagina": face(typeFaces.display, 34, 1.1),
+  /** «Bienvenida a Emma Pilates Studio» alone (C27). */
+  "titulo-bienvenida": face(typeFaces.display, 36, 1.1),
   /** Redesign (option 3): the hour, the first thing read on a class or booking. */
   // Audit: proportional figures, as the kit draws them; tabular ones spread Lora's digits.
   "hora-grande": face(typeFaces.display, 54, 1),
@@ -66,9 +68,14 @@ export const textVariants = {
   "titulo-fila": face(typeFaces.medium, 16, 1.35),
   // 1.2, as the boards: at 1 iOS cut the accents and the dots of «sesión».
   boton: face(typeFaces.bold, 19, 1.2),
+  /** The solid button inside a notice: 14 and still Bold (C13b). */
+  "boton-solido-chico": face(typeFaces.bold, 14, 1.2),
   "boton-chico": face(typeFaces.semibold, 14, 1.2),
   /** The large outlined button's label (open question 7). */
   "boton-contorno": face(typeFaces.semibold, 16, 1.2),
+  /** The line over a list of rules, and each rule's title (C08m, C27, C28, C29). */
+  "cuerpo-grande": face(typeFaces.regular, 16, 1.4),
+  "titulo-regla": face(typeFaces.medium, 15, 1.3),
   cuerpo: face(typeFaces.regular, 15, 1.5),
   compacto: face(typeFaces.regular, 14, 1.45),
   /** A field's label: the one weight variant outside the table. */
@@ -107,6 +114,7 @@ export type TextVariant = keyof typeof textVariants;
  */
 export const largeTextVariants: readonly TextVariant[] = [
   "titulo-pagina",
+  "titulo-bienvenida",
   "hora-grande",
   "titulo-seccion",
   "titulo-bloque",

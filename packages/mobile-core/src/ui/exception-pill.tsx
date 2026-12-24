@@ -39,7 +39,7 @@ export function StatePill({
   if (tone === "onRose") {
     return (
       <View style={[styles.plain, style]} testID={testID}>
-        <Text tone="onRose" variant="etiqueta">
+        <Text numberOfLines={1} tone="onRose" variant="etiqueta">
           {children}
         </Text>
       </View>
@@ -82,7 +82,8 @@ const styles = StyleSheet.create({
     minHeight: 24,
     paddingHorizontal: spacing.sm,
   },
-  plain: { alignSelf: "flex-start", flexShrink: 1, justifyContent: "center", minHeight: 24 },
+  // Never squeezed by a long name beside it: large text broke «ACTIVO» (audit 5-06).
+  plain: { alignSelf: "flex-start", flexShrink: 0, justifyContent: "center", minHeight: 24 },
   wrap: { flexShrink: 1, paddingVertical: 2 },
   wrapText: { flexShrink: 1 },
 });

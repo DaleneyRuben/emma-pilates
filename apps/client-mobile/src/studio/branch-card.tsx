@@ -39,6 +39,7 @@ export function BranchCard({
     );
   const chats = branch.whatsappNumbers.map((number) => (
     <OutlinedButton
+      bare
       icon="chat"
       key={number.phone}
       tight={compact}

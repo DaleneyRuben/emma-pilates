@@ -14,6 +14,8 @@ type ConfirmationSheetProps = PropsWithChildren<{
   /** The line under the title (and any children) that says what confirming does;
    * left out when the children already say it as rows (C05c). */
   note?: string;
+  /** The note at 14, as C04z2 and C04z4 draw it. */
+  smallNote?: boolean;
   confirmLabel: string;
   confirmTestID?: string;
   /** The action waits for something, said under it (C17e: complete the NIT or CI). */
@@ -51,6 +53,7 @@ export function ConfirmationSheet({
   note,
   onConfirm,
   onDismiss,
+  smallNote = false,
   testID,
   title,
   tone = "destructive",
@@ -68,7 +71,9 @@ export function ConfirmationSheet({
         <>
           <SheetHeading>{title}</SheetHeading>
           {children}
-          {note === undefined ? null : <Text variant="cuerpo">{note}</Text>}
+          {note === undefined ? null : (
+            <Text variant={smallNote ? "secundario" : "cuerpo"}>{note}</Text>
+          )}
         </>
       ) : (
         <View style={styles.hero}>

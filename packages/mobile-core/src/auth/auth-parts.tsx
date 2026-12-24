@@ -158,14 +158,14 @@ export function FooterPrompt({
   return (
     <View style={styles.footer}>
       <View style={[styles.footerLine, tall && styles.footerTall]} testID="footer-prompt-line">
-        <Text variant="cuerpo">{prompt}</Text>
+        <Text variant="secundario">{prompt}</Text>
         <Pressable
           accessibilityLabel={action}
           accessibilityRole="button"
           hitSlop={spacing.md}
           onPress={onPress}
         >
-          <Text variant="enlace-cuerpo">{action}</Text>
+          <Text variant="enlace">{action}</Text>
         </Pressable>
       </View>
     </View>

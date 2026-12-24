@@ -62,7 +62,7 @@ export function ComingSoonWelcome({
   return (
     <FootScrollView contentContainerStyle={styles.content} testID="coming-soon">
       <TabletColumn gap={spacing.smLg} width={720}>
-        <Text variant="cuerpo">Esto es lo que vas a encontrar:</Text>
+        <Text variant="cuerpo-grande">Esto es lo que vas a encontrar:</Text>
         <ProfileRowCard>
           {offer.map((rule) => (
             <RuleRow key={rule.title} {...rule} />

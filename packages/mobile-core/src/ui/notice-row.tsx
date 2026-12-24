@@ -15,6 +15,7 @@ export function NoticeRow({
   compact = false,
   danger = false,
   icon = "alert",
+  inkWords = false,
   message,
   soft = false,
   strong = false,
@@ -36,6 +37,8 @@ export function NoticeRow({
   danger?: boolean;
   /** The kit's leading glyph: `alert` unless the board draws another (info, calendar, clock…). */
   icon?: GlyphName;
+  /** With `danger`, the words in Plomo beside the red glyph (C22d). */
+  inkWords?: boolean;
   message: string;
   /** On a white card or sheet: the rosa 50 fill instead of white (C01n, C10q3, C22d). */
   soft?: boolean;
@@ -53,7 +56,7 @@ export function NoticeRow({
     <Text
       accessibilityRole={danger ? "alert" : undefined}
       style={styles.message}
-      tone={danger ? "destructivo" : undefined}
+      tone={danger && !inkWords ? "destructivo" : undefined}
       variant={bordered && !compact ? "cuerpo" : strong ? "compacto-600" : "compacto"}
     >
       {message}

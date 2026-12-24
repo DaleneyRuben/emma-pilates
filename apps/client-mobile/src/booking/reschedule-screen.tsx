@@ -7,6 +7,7 @@ import {
   rescheduleBooking,
 } from "@pilates/api-contracts";
 import {
+  useWideScreen,
   ClassList,
   ClassThumb,
   FootScrollView,
@@ -62,7 +63,9 @@ export function RescheduleScreen({ route }: { route: { params: { booking: Moving
   );
   const navigation = useNavigation<RescheduleNavigation>();
   // Audit CD-08 (C06): the back control names the screen she came from.
-  const backLabel = useBackLabel();
+  const wide = useWideScreen();
+  // Idea 14: from the class detail, which has no name, it says «Volver».
+  const backLabel = useBackLabel() ?? "Volver";
   const fetcher = useClientFetcher();
   const queryClient = useQueryClient();
   const { alternatives, branches } = useSameDayAlternatives(booking);
@@ -184,25 +187,29 @@ export function RescheduleScreen({ route }: { route: { params: { booking: Moving
               {loading ? (
                 <RescheduleLoading />
               ) : failed ? (
-                <QueryFailure
-                  label="No pudimos cargar las clases del día."
-                  onRetry={() =>
-                    void (branchesFailed ? branches.refetch() : alternatives.refetch())
-                  }
-                />
+                <View style={wide && styles.besideList}>
+                  <QueryFailure
+                    label="No pudimos cargar las clases del día."
+                    onRetry={() =>
+                      void (branchesFailed ? branches.refetch() : alternatives.refetch())
+                    }
+                  />
+                </View>
               ) : options.length === 0 ? (
-                <StateScreen
-                  icon="calendar"
-                  illustration={illustrations.side}
-                  layout="inList"
-                  note="Tu reserva sigue en pie. Si no puedes asistir, escríbenos al estudio."
-                  // Round 2 (C06b, 06Tb): a finished flow ends with «Listo».
-                  primaryAction={{
-                    label: "Listo",
-                    onPress: () => navigation.goBack(),
-                  }}
-                  title={dayCopy.empty}
-                />
+                <View style={wide && styles.besideList}>
+                  <StateScreen
+                    icon="calendar"
+                    illustration={illustrations.side}
+                    layout="inList"
+                    note="Tu reserva sigue en pie. Si no puedes asistir, escríbenos al estudio."
+                    // Round 2 (C06b, 06Tb): a finished flow ends with «Listo».
+                    primaryAction={{
+                      label: "Listo",
+                      onPress: () => navigation.goBack(),
+                    }}
+                    title={dayCopy.empty}
+                  />
+                </View>
               ) : (
                 <View>
                   <SectionTitle>{dayCopy.title}</SectionTitle>
@@ -248,6 +255,8 @@ export function RescheduleScreen({ route }: { route: { params: { booking: Moving
 }
 
 const styles = StyleSheet.create({
+  // 06Tb, 06Td: level with the list on the left, under its title.
+  besideList: { marginTop: 43 },
   end: { gap: spacing.sm, marginTop: spacing.sm },
   content: { gap: spacing.md, paddingBottom: spacing.lg },
   currentBody: { flex: 1, gap: 1, minWidth: 0 },

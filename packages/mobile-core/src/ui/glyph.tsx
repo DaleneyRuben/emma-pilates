@@ -39,6 +39,15 @@ export const glyphShapes = {
       <Line x1={16} x2={16} y1={3.5} y2={7} />
     </>
   ),
+  // C28 «Sin límite de clases por semana»: the kit's calendar with its days.
+  calendarDots: (
+    <>
+      <Rect height={15} rx={3} width={16} x={4} y={5} />
+      <Path d="M4 10h16M8 14h2M12 14h2M16 14h0" />
+    </>
+  ),
+  // C28 «Cancela hasta…»: one arrow that turns back.
+  back: <Path d="M3 12a9 9 0 1 0 3-6.7M3 4v4.5h4.5" />,
   // E-D01: «Asistencia por revisar», a clipboard with a check.
   clipboardCheck: (
     <>

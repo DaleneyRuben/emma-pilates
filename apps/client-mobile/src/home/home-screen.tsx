@@ -170,8 +170,15 @@ export function HomeScreen() {
 
   const promotionCount = promotions.data?.status === 200 ? promotions.data.data.length : 0;
   // Audit 5-03: offline the first read is paused, so nothing is on its way.
-  const promotionsLoading = promotions.isLoading;
-  const promotionsShown = promotionsLoading || promotionCount > 0;
+  const promotionsShown = promotions.isLoading || promotionCount > 0;
+  // 02T: on a tablet the next class sits beside the Plan and the button, then
+  // the promotion, then «Tus próximas clases» beside the shortcuts.
+  const pairedOnTablet =
+    wide && nextClass !== undefined && bookable && view.subscription?.guestPass === undefined;
+  // Board 02T Android (800 pt, audit row 31): one 720 column where only the
+  // next class and the plan pair up; the iPad (834 pt and up) keeps two columns.
+  const narrowPair = pairedOnTablet && windowWidth < narrowTabletWidth;
+  const iPadPairs = pairedOnTablet && !narrowPair;
   const leadBlock =
     ahead !== null && aheadLeads ? (
       <PlanToStartCard
@@ -195,8 +202,10 @@ export function HomeScreen() {
       <View style={styles.underPromotion}>
         <NextClassCard
           booking={nextClass}
-          // C02p: beside the promotions strip the phone's card is the compact one.
-          compact={!wide && promotionCount > 0}
+          // C02p: beside the promotions strip the phone's card is the compact one;
+          // 02T Android draws it always.
+          compact={wide ? !iPadPairs : promotionCount > 0}
+          wide={iPadPairs}
           onPress={() => navigation.navigate("Bookings")}
           // Rosa Emma C02c2, C02f: a notice or the Guest Pass card is the
           // screen's one hero.
@@ -211,7 +220,7 @@ export function HomeScreen() {
     );
   const promotionsBlock = (
     <PromotionsCarousel
-      loading={promotionsLoading}
+      loading={promotions.isLoading}
       onImageMissing={() => void promotions.refetch()}
       promotions={promotions.data?.status === 200 ? promotions.data.data : []}
     />
@@ -260,14 +269,6 @@ export function HomeScreen() {
         />
       </>
     ) : null;
-  // 02T: on a tablet the next class sits beside the Plan and the button, then
-  // the promotion, then «Tus próximas clases» beside the shortcuts.
-  const pairedOnTablet =
-    wide && nextClass !== undefined && bookable && view.subscription?.guestPass === undefined;
-  // Board 02T Android (800 pt, audit row 31): one 720 column where only the
-  // next class and the plan pair up; the iPad (834 pt and up) keeps two columns.
-  const narrowPair = pairedOnTablet && windowWidth < narrowTabletWidth;
-  const iPadPairs = pairedOnTablet && !narrowPair;
 
   const shortcutsBlock = planOnTheWay ? (
     <ComingSoonShortcuts

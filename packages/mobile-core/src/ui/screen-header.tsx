@@ -124,7 +124,9 @@ export function ScreenHeader({
   const backButton =
     onBack === undefined ? null : (
       <Pressable
-        accessibilityLabel={backLabel === undefined ? "Volver" : `Volver a ${backLabel}`}
+        accessibilityLabel={
+          backLabel === undefined || backLabel === "Volver" ? "Volver" : `Volver a ${backLabel}`
+        }
         accessibilityRole="button"
         hitSlop={spacing.xs}
         onPress={onBack}

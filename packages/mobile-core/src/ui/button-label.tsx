@@ -28,7 +28,7 @@ export function ButtonLabel({
   /** `onDark` on a 600 fill, `ink` everywhere else. */
   tone?: TextTone;
   /** `boton` for every button, `boton-chico` for a small one. */
-  variant?: Extract<TextVariant, "boton" | "boton-chico" | "boton-contorno">;
+  variant?: Extract<TextVariant, "boton" | "boton-chico" | "boton-contorno" | "boton-solido-chico">;
 }) {
   return (
     <>

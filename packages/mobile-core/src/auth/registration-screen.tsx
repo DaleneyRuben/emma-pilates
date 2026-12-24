@@ -203,7 +203,7 @@ export function RegistrationScreen({
               hitSlop={spacing.md}
               onPress={onBack}
             >
-              <Text variant="enlace-cuerpo">Inicia sesión</Text>
+              <Text variant="enlace">Inicia sesión</Text>
             </Pressable>
           </View>
         </>

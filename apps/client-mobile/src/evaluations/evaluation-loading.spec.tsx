@@ -23,6 +23,9 @@ describe("Evaluación nutricional while it loads", () => {
     const screen = await render(<EvaluationLoading />);
 
     expectClosedCard(screen.getByTestId("evaluation-loading-slots", hidden));
-    for (const block of screen.getAllByTestId("skeleton-card", hidden)) expectBetweenLines(block);
+    // C13a (audit 1-87): the Nutritionist hangs from the offer's line.
+    const [offer, nutritionist] = screen.getAllByTestId("skeleton-card", hidden);
+    expectBetweenLines(offer);
+    expect(nutritionist).toHaveStyle({ borderTopWidth: 0, marginTop: -10 });
   });
 });

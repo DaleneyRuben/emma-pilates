@@ -276,10 +276,10 @@ describe("Client profile photo", () => {
     expect(notice).toHaveStyle({ alignSelf: "stretch", backgroundColor: "#FAF7F2" });
     expect(notice).toHaveStyle({ borderColor: "#DABDB8", paddingHorizontal: 14 });
     const glyph = within(notice).getByTestId("glyph-alert", { includeHiddenElements: true });
-    expect(glyph).toHaveProp("stroke", "#A04640");
+    expect(glyph).toHaveProp("stroke", "#4A4A4A");
     expect(screen.getByRole("alert", { name: /No pudimos subir tu foto/ })).toBeOnTheScreen();
     expect(screen.getByText(/No pudimos subir tu foto/)).toHaveStyle({
-      color: "#A04640",
+      color: "#4A4A4A",
       fontSize: 14,
     });
     // C22d: a first photo that did not upload can still be taken away.

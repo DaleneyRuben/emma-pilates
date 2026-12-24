@@ -12,6 +12,7 @@ import { colors, radii, spacing } from "./tokens";
  * card, its words in `boton-chico` (E-C12a).
  */
 export function OutlinedButton({
+  bare = false,
   busy = false,
   disabled = false,
   icon,
@@ -22,6 +23,8 @@ export function OutlinedButton({
   tight = false,
   tone = "primary",
 }: {
+  /** No white fill, straight on the ground (C29). */
+  bare?: boolean;
   busy?: boolean;
   disabled?: boolean;
   /** A line icon before the words, as the kit's `btn` draws it (follow-up 332). */
@@ -44,6 +47,7 @@ export function OutlinedButton({
       onPress={onPress}
       style={[
         styles.outlined,
+        bare && styles.bare,
         size === "compact" && styles.compact,
         tight && styles.tight,
         tone === "error" && styles.destructivo,
@@ -77,6 +81,7 @@ const styles = StyleSheet.create({
     minHeight: 52,
     paddingHorizontal: 18,
   },
+  bare: { backgroundColor: "transparent" },
   compact: { minHeight: 44, paddingHorizontal: 16 },
   destructivo: { borderColor: colors.destructivo },
   tight: { paddingHorizontal: spacing.sm },
