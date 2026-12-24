@@ -117,6 +117,7 @@ export function AssistantSessionDetailScreen({
 
   const detail = session.data.data;
   const view = overview.data?.status === 200 ? overview.data.data.subscription : null;
+  const inReview = overview.data?.status === 200 && overview.data.data.pendingPayment !== undefined;
   const hasAllowance = canBookFor(view);
   const planStartsOn = planStartsAfter(view, detail.startsAt);
   const full = forcedFull || detail.availableSeats === 0;
@@ -264,12 +265,15 @@ export function AssistantSessionDetailScreen({
               <>
                 {/* 337i/337k (E-R05, E-R05T): one neutral line, no disabled booking. */}
                 <NoticeRow icon="info" message={`${firstName} no tiene clases disponibles.`} />
-                <OutlinedButton
-                  label="Registrar pago"
-                  onPress={() =>
-                    navigation.navigate("SelectPlan", { clientId, clientName, clientPhoto })
-                  }
-                />
+                {/* The API refuses a second sale while one is in review (audit 5-02). */}
+                {!inReview ? (
+                  <OutlinedButton
+                    label="Registrar pago"
+                    onPress={() =>
+                      navigation.navigate("SelectPlan", { clientId, clientName, clientPhoto })
+                    }
+                  />
+                ) : null}
               </>
             )}
           </View>

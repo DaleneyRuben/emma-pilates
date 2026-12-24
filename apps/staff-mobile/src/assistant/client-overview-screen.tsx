@@ -177,7 +177,9 @@ export function ClientOverviewScreen({
   // The API's subscription_not_expired rule: a queued Plan blocks a new one
   // (BKM-006), so the cash action is only offered when she can buy (UX-003).
   const futurePlan = data.subscription.nextSubscription ?? null;
-  const canBuy = futurePlan === null;
+  // Nor while a QR payment waits for administration (audit 5-02, decision P23).
+  const inReview = data.pendingPayment ?? null;
+  const canBuy = futurePlan === null && inReview === null;
   const pending = client.accountStatus === "pending";
   const cash = {
     label: "Registrar pago",
@@ -186,8 +188,7 @@ export function ClientOverviewScreen({
   };
   const contactTarget = { clientId: client.id, name: client.name, phone: client.phone ?? null };
   // E-C10b: with no plan the Coordinator's solid action is «Registrar pago».
-  const noPlanSale =
-    coordinator && subscription === null && data.pendingPayment === undefined && canBuy;
+  const noPlanSale = coordinator && subscription === null && canBuy;
   const book = {
     label: "Reservar clase",
     onPress: () => navigation.navigate("BrowseSessions", context),
@@ -195,8 +196,8 @@ export function ClientOverviewScreen({
   };
 
   // 344u: what stands right over a block says whose line is between the two.
-  const saleCard = canBuy && !coordinator && data.pendingPayment === undefined;
-  const linesOver = subscription === null ? !saleCard : pauses.shown;
+  const saleCard = canBuy && !coordinator;
+  const linesOver = subscription === null ? !saleCard : pauses.shown || inReview !== null;
   const pair = !coordinator && subscription !== null && (canBook || canBuy);
   const rowsJoined =
     salesEnd === "line" || (salesEnd === "none" && (coordinator || (linesOver && !pair)));
@@ -255,35 +256,27 @@ export function ClientOverviewScreen({
             reopened={reopened}
           />
         ) : null}
-        {subscription === null && data.pendingPayment !== undefined ? (
-          // E-C10a: a QR payment waiting for administration; no cash action,
-          // the API would refuse a second payment.
-          <StateCard
-            display
-            icon="document"
-            note={`${data.pendingPayment.planName} · lo confirma administración`}
-            testID="client-payment-in-review"
-            title="Pago por confirmar"
-          />
-        ) : subscription === null ? (
-          // E-C10 draws the state alone; a pending Account (E-C12) and the
-          // Coordinator's file (E-C10b) keep their sentence.
-          <StateCard
-            action={canBuy && !coordinator ? cash : undefined}
-            display
-            icon="money"
-            testID="client-no-plan"
-            note={
-              pending
-                ? "Puede comprar su plan ahora, aunque todavía no haya activado su cuenta."
-                : coordinator
-                  ? closed
-                    ? "Registra un pago para activar un plan."
-                    : "Registra un pago para activar un plan y poder reservarle clases."
-                  : undefined
-            }
-            title="Sin plan activo"
-          />
+        {subscription === null ? (
+          inReview === null ? (
+            // E-C10 draws the state alone; a pending Account (E-C12) and the
+            // Coordinator's file (E-C10b) keep their sentence.
+            <StateCard
+              action={canBuy && !coordinator ? cash : undefined}
+              display
+              icon="money"
+              testID="client-no-plan"
+              note={
+                pending
+                  ? "Puede comprar su plan ahora, aunque todavía no haya activado su cuenta."
+                  : coordinator
+                    ? closed
+                      ? "Registra un pago para activar un plan."
+                      : "Registra un pago para activar un plan y poder reservarle clases."
+                    : undefined
+              }
+              title="Sin plan activo"
+            />
+          ) : null
         ) : (
           <>
             <ClientPlanCard
@@ -315,6 +308,18 @@ export function ClientOverviewScreen({
               />
             ) : null}
           </>
+        )}
+        {inReview === null ? null : (
+          // E-C10a: a QR payment waiting for administration, under her plan
+          // when she has one; the API would refuse a second payment.
+          <StateCard
+            display
+            icon="document"
+            joined={subscription !== null && pauses.shown && !closed && opensNote === null}
+            note={`${inReview.planName} · lo confirma administración`}
+            testID="client-payment-in-review"
+            title="Pago por confirmar"
+          />
         )}
         {coordinator ? (
           <>
