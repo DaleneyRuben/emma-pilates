@@ -41,6 +41,7 @@ import { approvedFreeze, isFrozen } from "../booking/frozen-day";
 import { formatCivilDate } from "../home/home-format";
 import { planCount } from "../home/plan-classes";
 import { planToStartLabel, startsOnLine } from "../home/plan-to-start-card";
+import { endsSoon } from "../subscription/mi-plan-case";
 import { heldPlanLabel, pausedPlanLabel } from "../subscription/pause-copy";
 import { ProfileIdentity } from "./profile-identity";
 import { ProfileLoading } from "./profile-loading";
@@ -127,7 +128,9 @@ export function ProfileScreen({ route }: { route: { params?: ProfileParams } }) 
   const held = status !== "expired" && view?.pause != null;
   const today = boliviaCivilDate(new Date());
   // Follow-up 347, rule 46: a running pause takes the place of «Por vencer», as on Mi plan.
-  const paused = status === "expiring_soon" && isFrozen(today, approvedFreeze(view, today));
+  // Follow-up 361: «Por vencer» from five days before the end, as on Mi plan.
+  const ending = ringPlan !== undefined && status !== "expired" && endsSoon(ringPlan.endsOn, today);
+  const paused = ending && isFrozen(today, approvedFreeze(view, today));
   const voidedOn = status === "expired" ? (view?.voidedOn ?? undefined) : undefined;
   // Board I1-perfil: a paid Plan whose first day is still ahead.
   const ahead = planToStart(view);
@@ -140,9 +143,11 @@ export function ProfileScreen({ route }: { route: { params?: ProfileParams } }) 
         ? pausedPlanLabel
         : voidedOn !== undefined
           ? "Anulada"
-          : status === "expiring_soon" || status === "expired"
-            ? planPill[status]
-            : undefined;
+          : status === "expired"
+            ? planPill.expired
+            : ending
+              ? planPill.expiring_soon
+              : undefined;
 
   // Follow-up 293 (C18s): two quiet lines straight on the page, the version
   // and the links; «Cerrar mi cuenta» still opens C24.
@@ -319,7 +324,6 @@ export function ProfileScreen({ route }: { route: { params?: ProfileParams } }) 
 
 // C18: the Plan's state as Mi plan names it.
 const planPill = {
-  active: "Activo",
   expiring_soon: "Por vencer",
   expired: "Plan vencido",
 } as const;

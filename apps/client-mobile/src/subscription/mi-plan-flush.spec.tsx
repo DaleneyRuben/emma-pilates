@@ -3,7 +3,7 @@ import { fireEvent, render, within } from "@testing-library/react-native";
 import { expectBetweenLines, expectButtonBlock, expectFlush } from "../block-test-support";
 import { FreezeCard } from "./freeze-card";
 import { PauseCard } from "./pause-card";
-import { ActionRow, ActionRows, NoticeList } from "./subscription-actions";
+import { ActionRow, ActionRows, InfoRow } from "./subscription-actions";
 import { DetailRows } from "./subscription-parts";
 
 jest.mock("../client-fetcher", () => ({ useClientFetcher: () => jest.fn() }));
@@ -54,28 +54,32 @@ describe("Mi plan's blocks between lines", () => {
 
   it("keeps the next plan's notice flush", async () => {
     const screen = await render(
-      <NoticeList notices={[{ icon: "calendar", text: "Tu próximo plan empieza el dom 29." }]} />,
+      <ActionRows>
+        <InfoRow icon="calendar" text="Tu próximo plan empieza el dom 29." />
+      </ActionRows>,
     );
 
-    const list = screen.getByTestId("subscription-notices");
+    const list = screen.getByTestId("subscription-rows");
     expectBetweenLines(list);
     expectFlush(list.children[0] as never);
   });
 
   it("keeps the Freeze's row, detail and note flush", async () => {
     const screen = await render(
-      <FreezeCard
-        freeze={
-          { id: "f", state: "approved", startsOn: "2026-12-07", endsOn: "2026-12-13" } as never
-        }
-        onWithdrawn={jest.fn()}
-        planEndsOn="2027-02-24"
-        state="approved"
-      />,
+      <ActionRows>
+        <FreezeCard
+          freeze={
+            { id: "f", state: "approved", startsOn: "2026-12-07", endsOn: "2026-12-13" } as never
+          }
+          onWithdrawn={jest.fn()}
+          planEndsOn="2027-02-24"
+          state="approved"
+        />
+      </ActionRows>,
     );
 
+    expectBetweenLines(screen.getByTestId("subscription-rows"));
     const card = screen.getByTestId("freeze-card");
-    expectBetweenLines(card);
     const summary = within(card).getByRole("button");
     expectFlush(summary);
     await fireEvent.press(summary);
@@ -91,23 +95,24 @@ describe("Mi plan's blocks between lines", () => {
   });
 });
 
-// C12s: with the button there are no lines, and the title keeps 6 pt above it.
+// C12s (follow-up 361): in the button's place, its words in the middle.
 describe("Mi plan's paused block", () => {
-  it("draws «Regularizar mi pago» as wide as the plan card", async () => {
+  it("draws «Regularizar mi pago» as wide as the column", async () => {
     const screen = await render(
       <PauseCard onRegularize={jest.fn()} pause={pause("awaiting_receipt") as never} />,
     );
 
     const block = screen.getByTestId("subscription-pause");
     expectButtonBlock(block);
-    expect(block).toHaveStyle({ gap: 10, paddingTop: 6 });
+    expect(screen.getByText("No pudimos confirmar tu pago")).toHaveStyle({ textAlign: "center" });
   });
 
-  it("keeps the review line between flush lines, as it has no button", async () => {
+  it("says it is in review, without lines or a button", async () => {
     const screen = await render(
       <PauseCard onRegularize={jest.fn()} pause={pause("in_review") as never} />,
     );
 
-    expectBetweenLines(screen.getByTestId("subscription-pause"));
+    expectButtonBlock(screen.getByTestId("subscription-pause"));
+    expect(screen.queryByRole("button")).toBeNull();
   });
 });

@@ -6,65 +6,21 @@ import { largeTextVariants, maxTextScale, textTones, textVariants } from "./type
 describe("the Rosa Emma type scale", () => {
   it("holds exactly the approved styles and variants", () => {
     expect(textVariants).toEqual({
-      "titulo-pagina": {
-        fontFamily: "Oranienbaum_400Regular",
-        fontSize: 34,
-        lineHeight: 37,
-      },
+      "titulo-pagina": { fontFamily: "Oranienbaum_400Regular", fontSize: 34, lineHeight: 37 },
       "titulo-bienvenida": { fontFamily: "Oranienbaum_400Regular", fontSize: 36, lineHeight: 40 },
       "boton-solido-chico": { fontFamily: "FiraSans_700Bold", fontSize: 14, lineHeight: 17 },
       "cuerpo-grande": { fontFamily: "FiraSans_400Regular", fontSize: 16, lineHeight: 22 },
       "titulo-regla": { fontFamily: "FiraSans_500Medium", fontSize: 15, lineHeight: 20 },
-      "hora-grande": {
-        fontFamily: "Oranienbaum_400Regular",
-        fontSize: 54,
-        lineHeight: 54,
-      },
-      "titulo-seccion": {
-        fontFamily: "CrimsonPro_600SemiBold",
-        fontSize: 26,
-        lineHeight: 30,
-      },
-      "titulo-bloque": {
-        fontFamily: "CrimsonPro_600SemiBold",
-        fontSize: 24,
-        lineHeight: 29,
-      },
-      "titulo-lista": {
-        fontFamily: "CrimsonPro_600SemiBold",
-        fontSize: 20,
-        lineHeight: 24,
-      },
-      "hora-tarjeta": {
-        fontFamily: "CrimsonPro_600SemiBold",
-        fontSize: 28,
-        lineHeight: 32,
-      },
-      "hora-lista": {
-        fontFamily: "CrimsonPro_600SemiBold",
-        fontSize: 22,
-        lineHeight: 26,
-      },
-      "cifra-grande": {
-        fontFamily: "Oranienbaum_400Regular",
-        fontSize: 38,
-        lineHeight: 42,
-      },
-      "codigo-34": {
-        fontFamily: "CrimsonPro_600SemiBold",
-        fontSize: 34,
-        lineHeight: 39,
-      },
-      "codigo-30": {
-        fontFamily: "CrimsonPro_600SemiBold",
-        fontSize: 30,
-        lineHeight: 35,
-      },
-      "codigo-28": {
-        fontFamily: "CrimsonPro_600SemiBold",
-        fontSize: 28,
-        lineHeight: 32,
-      },
+      "hora-grande": { fontFamily: "Oranienbaum_400Regular", fontSize: 54, lineHeight: 54 },
+      "titulo-seccion": { fontFamily: "CrimsonPro_600SemiBold", fontSize: 26, lineHeight: 30 },
+      "titulo-bloque": { fontFamily: "CrimsonPro_600SemiBold", fontSize: 24, lineHeight: 29 },
+      "titulo-lista": { fontFamily: "CrimsonPro_600SemiBold", fontSize: 20, lineHeight: 24 },
+      "hora-tarjeta": { fontFamily: "CrimsonPro_600SemiBold", fontSize: 28, lineHeight: 32 },
+      "hora-lista": { fontFamily: "CrimsonPro_600SemiBold", fontSize: 22, lineHeight: 26 },
+      "cifra-grande": { fontFamily: "Oranienbaum_400Regular", fontSize: 38, lineHeight: 42 },
+      "codigo-34": { fontFamily: "CrimsonPro_600SemiBold", fontSize: 34, lineHeight: 39 },
+      "codigo-30": { fontFamily: "CrimsonPro_600SemiBold", fontSize: 30, lineHeight: 35 },
+      "codigo-28": { fontFamily: "CrimsonPro_600SemiBold", fontSize: 28, lineHeight: 32 },
       // Follow-up 356: «Invita a una amiga».
       "titulo-18": { fontFamily: "CrimsonPro_600SemiBold", fontSize: 18, lineHeight: 22 },
       "titulo-36": {
@@ -218,6 +174,9 @@ describe("the Rosa Emma type scale", () => {
       "capa-16-600": { fontFamily: "FiraSans_600SemiBold", fontSize: 16, lineHeight: 21 },
       "capa-15-600": { fontFamily: "FiraSans_600SemiBold", fontSize: 15, lineHeight: 20 },
       "capa-18-600": { fontFamily: "FiraSans_600SemiBold", fontSize: 18, lineHeight: 23 },
+      "anillo-80": { fontFamily: "CrimsonPro_600SemiBold", fontSize: 80, lineHeight: 76 },
+      "anillo-104": { fontFamily: "CrimsonPro_600SemiBold", fontSize: 104, lineHeight: 99 },
+      "anillo-18": { fontFamily: "FiraSans_500Medium", fontSize: 18, lineHeight: 23 },
       "oferta-17": { fontFamily: "FiraSans_500Medium", fontSize: 17, lineHeight: 23 },
       "duracion-15": { fontFamily: "FiraSans_600SemiBold", fontSize: 15, lineHeight: 18 },
       "duracion-17": { fontFamily: "FiraSans_600SemiBold", fontSize: 17, lineHeight: 20 },
@@ -246,56 +205,16 @@ describe("the Rosa Emma type scale", () => {
         letterSpacing: 0.84,
       },
       "cuerpo-18": { fontFamily: "FiraSans_400Regular", fontSize: 18, lineHeight: 25 },
-      cifra: {
-        fontFamily: "CrimsonPro_600SemiBold",
-        fontSize: 26,
-        lineHeight: 31,
-      },
-      destacado: {
-        fontFamily: "FiraSans_600SemiBold",
-        fontSize: 19,
-        lineHeight: 25,
-      },
-      "titulo-fila": {
-        fontFamily: "FiraSans_500Medium",
-        fontSize: 16,
-        lineHeight: 22,
-      },
-      boton: {
-        fontFamily: "FiraSans_700Bold",
-        fontSize: 19,
-        lineHeight: 23,
-      },
-      "boton-chico": {
-        fontFamily: "FiraSans_600SemiBold",
-        fontSize: 14,
-        lineHeight: 17,
-      },
-      "boton-contorno": {
-        fontFamily: "FiraSans_600SemiBold",
-        fontSize: 16,
-        lineHeight: 19,
-      },
-      cuerpo: {
-        fontFamily: "FiraSans_400Regular",
-        fontSize: 15,
-        lineHeight: 23,
-      },
-      compacto: {
-        fontFamily: "FiraSans_400Regular",
-        fontSize: 14,
-        lineHeight: 20,
-      },
-      "compacto-600": {
-        fontFamily: "FiraSans_500Medium",
-        fontSize: 14,
-        lineHeight: 20,
-      },
-      secundario: {
-        fontFamily: "FiraSans_400Regular",
-        fontSize: 14,
-        lineHeight: 21,
-      },
+      cifra: { fontFamily: "CrimsonPro_600SemiBold", fontSize: 26, lineHeight: 31 },
+      destacado: { fontFamily: "FiraSans_600SemiBold", fontSize: 19, lineHeight: 25 },
+      "titulo-fila": { fontFamily: "FiraSans_500Medium", fontSize: 16, lineHeight: 22 },
+      boton: { fontFamily: "FiraSans_700Bold", fontSize: 19, lineHeight: 23 },
+      "boton-chico": { fontFamily: "FiraSans_600SemiBold", fontSize: 14, lineHeight: 17 },
+      "boton-contorno": { fontFamily: "FiraSans_600SemiBold", fontSize: 16, lineHeight: 19 },
+      cuerpo: { fontFamily: "FiraSans_400Regular", fontSize: 15, lineHeight: 23 },
+      compacto: { fontFamily: "FiraSans_400Regular", fontSize: 14, lineHeight: 20 },
+      "compacto-600": { fontFamily: "FiraSans_500Medium", fontSize: 14, lineHeight: 20 },
+      secundario: { fontFamily: "FiraSans_400Regular", fontSize: 14, lineHeight: 21 },
       etiqueta: {
         fontFamily: "FiraSans_600SemiBold",
         fontSize: 14,
@@ -310,46 +229,14 @@ describe("the Rosa Emma type scale", () => {
         lineHeight: 14,
         textTransform: "uppercase",
       },
-      pastilla: {
-        fontFamily: "FiraSans_600SemiBold",
-        fontSize: 12,
-        lineHeight: 14,
-      },
-      pestana: {
-        fontFamily: "FiraSans_500Medium",
-        fontSize: 14,
-        lineHeight: 17,
-      },
-      "pestana-activa": {
-        fontFamily: "FiraSans_600SemiBold",
-        fontSize: 14,
-        lineHeight: 17,
-      },
-      enlace: {
-        fontFamily: "FiraSans_600SemiBold",
-        fontSize: 14,
-        lineHeight: 20,
-      },
-      "enlace-cuerpo": {
-        fontFamily: "FiraSans_600SemiBold",
-        fontSize: 15,
-        lineHeight: 23,
-      },
-      "enlace-secundario": {
-        fontFamily: "FiraSans_600SemiBold",
-        fontSize: 14,
-        lineHeight: 20,
-      },
-      pie: {
-        fontFamily: "FiraSans_400Regular",
-        fontSize: 14,
-        lineHeight: 22,
-      },
-      "enlace-pie": {
-        fontFamily: "FiraSans_600SemiBold",
-        fontSize: 14,
-        lineHeight: 22,
-      },
+      pastilla: { fontFamily: "FiraSans_600SemiBold", fontSize: 12, lineHeight: 14 },
+      pestana: { fontFamily: "FiraSans_500Medium", fontSize: 14, lineHeight: 17 },
+      "pestana-activa": { fontFamily: "FiraSans_600SemiBold", fontSize: 14, lineHeight: 17 },
+      enlace: { fontFamily: "FiraSans_600SemiBold", fontSize: 14, lineHeight: 20 },
+      "enlace-cuerpo": { fontFamily: "FiraSans_600SemiBold", fontSize: 15, lineHeight: 23 },
+      "enlace-secundario": { fontFamily: "FiraSans_600SemiBold", fontSize: 14, lineHeight: 20 },
+      pie: { fontFamily: "FiraSans_400Regular", fontSize: 14, lineHeight: 22 },
+      "enlace-pie": { fontFamily: "FiraSans_600SemiBold", fontSize: 14, lineHeight: 22 },
     });
   });
 

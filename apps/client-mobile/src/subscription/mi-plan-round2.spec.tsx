@@ -58,7 +58,7 @@ async function openMiPlan(view: unknown, plansFromPriceCentavos: number | null =
   await waitFor(() => expect(screen.getByRole("tab", { name: /^Perfil/ })).toBeOnTheScreen());
   await fireEvent.press(screen.getByRole("tab", { name: /^Perfil/ }));
   await fireEvent.press(await screen.findByRole("button", { name: /^Plan actual/ }));
-  await waitFor(() => expect(screen.getByRole("header", { name: "Mi plan" })).toBeOnTheScreen());
+  await screen.findAllByText(/^(Mi plan|Último plan)/);
   return screen;
 }
 

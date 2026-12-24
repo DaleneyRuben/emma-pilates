@@ -86,6 +86,6 @@ describe("Inicio while the Plan is on hold", () => {
 
     await fireEvent.press(screen.getByRole("link", { name: "Ver estado del pago" }));
 
-    expect(await screen.findByRole("header", { name: "Mi plan" })).toBeOnTheScreen();
+    expect(await screen.findByTestId("subscription-hero")).toBeOnTheScreen();
   });
 });

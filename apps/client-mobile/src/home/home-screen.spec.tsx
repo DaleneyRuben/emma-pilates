@@ -101,7 +101,7 @@ describe("Client Home", () => {
     await fireEvent.press(screen.getByRole("button", { name: /^Mi plan, / }));
 
     await waitFor(() => {
-      expect(screen.getByRole("header", { name: "Mi plan" })).toBeOnTheScreen();
+      expect(screen.getByTestId("subscription-hero")).toBeOnTheScreen();
     });
   });
 

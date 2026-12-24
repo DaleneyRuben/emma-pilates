@@ -255,7 +255,7 @@ describe("Client Inicio with a frozen plan (C1 C)", () => {
     expect(within(notice).queryByText(/^No puedes reservar/)).toBeNull();
 
     await fireEvent.press(notice);
-    expect(await screen.findByRole("header", { name: "Mi plan" })).toBeOnTheScreen();
+    expect(await screen.findByTestId("subscription-hero")).toBeOnTheScreen();
   });
 
   // Owner, 2026-12-22 (C02g, C02w): once it started, only until when, for either pause.

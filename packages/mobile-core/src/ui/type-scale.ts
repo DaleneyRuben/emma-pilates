@@ -136,6 +136,10 @@ export const textVariants = {
   "codigo-26": spacedCode(26),
   "codigo-24": spacedCode(24),
   "codigo-21": spacedCode(21),
+  /** Mi plan's ring (follow-up 361): the count, on a phone and on a tablet, and its words there. */
+  "anillo-80": face(typeFaces.serif, 80, 0.95),
+  "anillo-104": face(typeFaces.serif, 104, 0.95),
+  "anillo-18": face(typeFaces.medium, 18, 1.3),
   cifra: face(typeFaces.serif, 26, 1.2),
   destacado: face(typeFaces.semibold, 19, 1.3),
   "titulo-fila": face(typeFaces.medium, 16, 1.35),

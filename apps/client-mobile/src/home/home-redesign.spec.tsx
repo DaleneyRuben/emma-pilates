@@ -116,7 +116,7 @@ describe("Client Inicio, option A", () => {
 
     await fireEvent.press(screen.getByRole("button", { name: /^Mi plan, Trimestral/ }));
 
-    await waitFor(() => expect(screen.getByRole("header", { name: "Mi plan" })).toBeOnTheScreen());
+    await waitFor(() => expect(screen.getByTestId("subscription-hero")).toBeOnTheScreen());
   });
 
   it("counts the gift classes in the classes left", async () => {

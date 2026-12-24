@@ -1,7 +1,7 @@
 import { render, within } from "@testing-library/react-native";
 import type { ReactElement } from "react";
 
-import { expectBetweenLines, expectButtonBlock } from "../block-test-support";
+import { expectBetweenLines } from "../block-test-support";
 import { FreezePlanLoading, SubscriptionLoading } from "./subscription-loading";
 
 const hidden = { includeHiddenElements: true };
@@ -12,22 +12,20 @@ async function loading(element: ReactElement, label: string) {
 }
 
 describe("Mi plan loading shapes", () => {
-  it("C12l: the plan's card, the renew card, a title and the facts", async () => {
+  it("C12l: the name, the ring, the button and two rows", async () => {
     const area = await loading(<SubscriptionLoading />, "Cargando plan");
 
-    expect(area.getByTestId("skeleton-main-card")).toHaveStyle({ height: 158 });
-    expect(area.getByTestId("subscription-loading-renew")).toBeOnTheScreen();
+    expect(area.getByTestId("subscription-loading-name", hidden)).toHaveStyle({ width: 250 });
+    expect(area.getByTestId("plan-ring-track", hidden)).toBeTruthy();
+    expect(area.queryByTestId("plan-ring-arc", hidden)).toBeNull();
     expect(area.getByTestId("skeleton-button")).toBeOnTheScreen();
-    expect(area.getByTestId("skeleton-title")).toBeOnTheScreen();
-    expect(area.getAllByTestId("subscription-loading-fact", hidden)).toHaveLength(2);
-    expect(area.queryByTestId("skeleton-row")).toBeNull();
+    expect(area.getAllByTestId("subscription-loading-row", hidden)).toHaveLength(2);
   });
 
   // Follow-up 344s: the bones stand in the blocks the loaded screen draws.
-  it("C12l: the button without lines and the facts between flush ones", async () => {
+  it("C12l: the rows between flush lines", async () => {
     const area = await loading(<SubscriptionLoading />, "Cargando plan");
 
-    expectButtonBlock(area.getByTestId("subscription-loading-renew"));
     expectBetweenLines(area.getByTestId("skeleton-card"));
   });
 

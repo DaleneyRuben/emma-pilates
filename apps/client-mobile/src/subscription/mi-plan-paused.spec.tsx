@@ -62,7 +62,9 @@ describe("Mi plan on hold or voided", () => {
     // Board C12s (follow-up 346): no label beside the name; the red line below says it.
     const hero = within(screen.getByTestId("subscription-hero"));
     expect(hero.queryByText("Pago por regularizar")).toBeNull();
-    expect(hero.queryByText(/^(Activo|Por vencer|En pausa)$/)).toBeNull();
+    expect(hero.getByText("Mi plan")).toBeOnTheScreen();
+    expect(hero.queryByText(/Activo|Por vencer|En pausa/)).toBeNull();
+    expect(screen.queryByRole("button", { name: "Reservar una clase" })).toBeNull();
     const card = within(screen.getByTestId("subscription-pause"));
     // Round 2 C12s (S9): the heading is red on the white card.
     expect(card.getByText("No pudimos confirmar tu pago")).toHaveStyle({ color: "#A04640" });
