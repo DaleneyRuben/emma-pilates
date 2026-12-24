@@ -221,6 +221,21 @@ describe('the copy of the second reminder', () => {
     ).toBe('Mat Pilates. Si cancelas ahora, pierdes tu clase de invitada.');
   });
 
+  it('says what cancelling costs from the start under a rule of three hours', () => {
+    expect(
+      second({ cancellationWindowMinutes: 180 }, '2026-09-22T19:00:00.000Z')[1],
+    ).toBe('Mat Pilates. Si cancelas ahora, se descuenta.');
+  });
+
+  it('gives her first class the limit too, the evening before', () => {
+    expect(
+      second({ ...early, isFirstClass: true }, '2026-09-23T00:00:00.000Z'),
+    ).toEqual([
+      'Nos vemos mañana a las 07:00',
+      'Mat Pilates. Cancelación hasta las 04:30.',
+    ]);
+  });
+
   it('keeps its type, its key and the Booking it opens', () => {
     expect(
       classReminderNotice({
