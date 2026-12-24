@@ -11,21 +11,18 @@ const largeTypeScale = 1.2;
 /** What `Screen` leaves between the status bar and a screen's back control. */
 const topPadding = 16;
 
-/** Friends and circle on a phone, for one friend `width` points wide. */
-function phoneDrawing(width: number, top: number, share: number, circleShare: number) {
-  const friend = width * share;
-  const height = friend * friendRatio;
-  const size = width * (480 / 390);
-  // The circle ends at the friends' waist, so its foot follows their height.
+/** Both friends, each `friend` points wide, and the circle behind them. */
+function drawing(friend: number, top: number) {
+  const width = friend * 2;
   return {
-    circle: { size, top: top + height * circleShare - size },
-    friends: { height, top, width: friend * 2 },
+    circle: { size: width * 0.2998, top: top - width * 0.0377 },
+    friends: { height: friend * friendRatio, top, width },
   };
 }
 
 /**
- * «Invita a una amiga» (follow-up 356): the pink circle, the two friends and
- * the spaces under them, measured from the top of the screen as the sheets do
+ * «Invita a una amiga» (follow-ups 356 and 358): the pink circle, the two
+ * friends, the ground's branch and the spaces under them, measured from the top of the screen as the sheets do
  * (62 pt to the back control on a phone, 34 on a tablet, 22 on a short phone).
  */
 export function inviteLayout({ fontScale, height, insetTop, width }: Window) {
@@ -33,20 +30,26 @@ export function inviteLayout({ fontScale, height, insetTop, width }: Window) {
   const largeType = fontScale > largeTypeScale;
   if (width >= tabletMinimumWidth) {
     const onItsSide = width > height;
-    const shared = { backTop, column: 460, largeType, margin: 0, narrow: false } as const;
+    const shared = {
+      backTop,
+      // Where the ground draws it by itself.
+      branch: undefined,
+      column: 460,
+      largeType,
+      margin: 0,
+      narrow: false,
+    } as const;
     return onItsSide
       ? ({
           ...shared,
-          circle: { size: 1100, top: backTop - 824 },
-          friends: { height: 313, top: backTop + 6, width: 1020 },
+          ...drawing(510, backTop + 18),
           gaps: { code: 22, subtitle: 8, title: 24 },
           oneLineTitle: true,
           title: "titulo-56",
         } as const)
       : ({
           ...shared,
-          circle: { size: 1010, top: backTop - 624 },
-          friends: { height: 364, top: backTop + 76, width: 1184 },
+          ...drawing(592, backTop + 76),
           gaps: { code: 30, subtitle: 8, title: 36 },
           oneLineTitle: false,
           title: "titulo-68",
@@ -54,14 +57,18 @@ export function inviteLayout({ fontScale, height, insetTop, width }: Window) {
   }
   const narrow = width < 360;
   const short = narrow || height < 740;
-  const drawing = short
-    ? phoneDrawing(width, backTop + 36, 0.76, 0.935)
-    : largeType
-      ? phoneDrawing(width, backTop + 42, 0.6957, 0.887)
-      : phoneDrawing(width, backTop + 62, 0.9487, 0.844);
+  const [share, friendsTop] = short ? [0.76, 36] : largeType ? [0.6957, 42] : [0.9487, 62];
   return {
-    ...drawing,
+    ...drawing(width * share, backTop + friendsTop),
     backTop,
+    // Smaller where the friends' heads come near it.
+    branch: narrow
+      ? { right: -14, top: 14, width: 78.4 }
+      : short
+        ? { right: -16, top: 14, width: 95.2 }
+        : width < 375
+          ? { right: -14, top: 20, width: 84 }
+          : undefined,
     column: undefined,
     gaps: {
       code: short ? 12 : largeType ? 10 : 20,

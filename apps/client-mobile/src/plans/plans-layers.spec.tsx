@@ -82,18 +82,23 @@ describe("«Elige tu plan» in layers", () => {
       "plan-card-plan-12",
       "plan-card-plan-1",
     ]);
-    ["#EFE1DD", "#93615D", "#E4D9CE", "#FAF7F2"].forEach((backgroundColor, place) =>
+    ["#EFE1DD", "#93615D", "#E4D9CE"].forEach((backgroundColor, place) =>
       expect(layers[place]).toHaveStyle({
         backgroundColor,
         borderTopLeftRadius: 32,
         marginTop: -28,
       }),
     );
+    // The last one fades into the ground, so that its sand blob shows.
+    expect(layers[3]).toHaveStyle({ borderTopLeftRadius: 32, marginTop: -28 });
+    expect(layers[3]).not.toHaveStyle({ backgroundColor: "#FAF7F2" });
+    expect(within(layers[3]!).getByTestId("layer-ground-fade", hidden)).toBeOnTheScreen();
     expect(screen.queryByTestId("plans-end")).toBeNull();
     expect(screen.getByRole("header", { name: "Elige tu plan" })).toBeOnTheScreen();
     expect(screen.getByLabelText("Volver a Mi plan")).toBeOnTheScreen();
     expect(screen.getByTestId("plans-friend", hidden)).toBeOnTheScreen();
-    expect(screen.queryByTestId("ground-top-blob", hidden)).toBeNull();
+    expect(screen.getByTestId("ground-top-blob", hidden)).toBeOnTheScreen();
+    expect(screen.getByTestId("ground-decoration-rama", hidden)).toBeOnTheScreen();
 
     await fireEvent.press(layers[3]!);
     expect(mockNavigate).toHaveBeenCalledWith("PlanDetail", { planId: "plan-1" });
@@ -102,7 +107,8 @@ describe("«Elige tu plan» in layers", () => {
   it("closes the pile with an empty layer when no Clase suelta is sold", async () => {
     const screen = await open(() => jsonResponse(three));
 
-    expect(await screen.findByTestId("plans-end")).toHaveStyle({ backgroundColor: "#FAF7F2" });
+    const end = await screen.findByTestId("plans-end");
+    expect(within(end).getByTestId("layer-ground-fade", hidden)).toBeOnTheScreen();
   });
 
   it("writes in white on the deep layer, and in cacao the badge of a light one", async () => {
@@ -153,7 +159,7 @@ describe("«Elige tu plan» in layers", () => {
     const screen = await open(() => jsonResponse(three), sideways);
 
     const panel = await screen.findByTestId("plans-panel");
-    expect(panel).toHaveStyle({ borderTopLeftRadius: 44, left: 590 });
+    expect(panel).toHaveStyle({ left: 590 });
     expect(await within(panel).findByTestId("plan-card-plan-4")).toHaveStyle({
       borderTopLeftRadius: 40,
       marginTop: -36,

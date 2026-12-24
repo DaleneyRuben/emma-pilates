@@ -1,4 +1,4 @@
-import { planLayout } from "./plan-layout";
+import { comingSoonCircle, planLayout } from "./plan-layout";
 
 const close = (value: number, expected: number) =>
   expect(Math.abs(value - expected)).toBeLessThanOrEqual(1.5);
@@ -8,13 +8,13 @@ const close = (value: number, expected: number) =>
 // top], title [left, top] and where the offer's block starts.
 describe("planLayout", () => {
   it.each([
-    ["390 × 844", 390, 844, 46, [372, 18, 94], [480, 176, -160], [24, 112], 315, "titulo-52"],
-    ["375 × 667", 375, 667, 6, [310, 65, 50], [400, 192, -150], [24, 70], 233, "titulo-46"],
-    ["360 × 800", 360, 800, 8, [343, 17, 58], [443, 162, -176], [24, 74], 261, "titulo-50"],
-    ["320 × 568", 320, 568, 6, [256, 64, 48], [341, 166, -132], [16, 68], 198, "titulo-40"],
-    ["834 × 1194", 834, 1194, 18, [720, 114, 76], [920, 380, -370], [56, 112], 505, "titulo-92"],
-    ["800 × 1280", 800, 1280, 18, [690, 110, 76], [882, 364, -352], [56, 112], 487, "titulo-92"],
-    ["1194 × 834", 1194, 834, 18, [560, 30, 372], [860, 292, -250], [56, 108], 46, "titulo-80"],
+    ["390 × 844", 390, 844, 46, [372, 18, 120], [216, 190, 126], [24, 112], 341, "titulo-52"],
+    ["375 × 667", 375, 667, 6, [310, 65, 84], [180, 208, 89], [24, 70], 267, "titulo-46"],
+    ["360 × 800", 360, 800, 8, [343, 17, 92], [199, 176, 97], [24, 74], 295, "titulo-50"],
+    ["320 × 568", 320, 568, 6, [256, 64, 80], [148, 182, 84], [16, 68], 230, "titulo-40"],
+    ["834 × 1194", 834, 1194, 18, [720, 114, 150], [418, 447, 162], [56, 112], 579, "titulo-92"],
+    ["800 × 1280", 800, 1280, 18, [690, 110, 146], [400, 429, 157], [56, 112], 557, "titulo-92"],
+    ["1194 × 834", 1194, 834, 18, [530, 30, 392], [307, 275, 400], [56, 108], 46, "titulo-80"],
   ] as const)(
     "draws %s as its sheet",
     (_name, width, height, insetTop, friend, circle, title, content, variant) => {
@@ -31,6 +31,35 @@ describe("planLayout", () => {
       expect(layout.titles.plans).toBe(variant);
     },
   );
+
+  it.each([
+    [390, 844, 46, 69.4, 34, -12],
+    [375, 667, 6, 56, 14, -10],
+    [360, 800, 8, 56, 16, -10],
+    [320, 568, 6, 47, 14, -8],
+    [834, 1194, 18, 100.8, 30, -18],
+    [1194, 834, 18, 145.6, 39, -26],
+  ])(
+    "keeps the branch clear of her head at %i × %i",
+    (width, height, insetTop, size, top, right) => {
+      expect(planLayout({ fontScale: 1, height, insetTop, width }).branch).toEqual({
+        right,
+        top,
+        width: size,
+      });
+    },
+  );
+
+  it("takes a smaller circle beside the longer title of «Muy pronto abrimos», on a phone", () => {
+    const phone = planLayout({ fontScale: 1, height: 844, insetTop: 46, width: 390 });
+    const circle = comingSoonCircle(phone);
+    close(circle.size, 198);
+    close(circle.left, 208);
+    close(circle.top, 134);
+
+    const tablet = planLayout({ fontScale: 1, height: 1194, insetTop: 18, width: 834 });
+    expect(comingSoonCircle(tablet)).toEqual(tablet.circle);
+  });
 
   it("moves everything down with a taller status bar", () => {
     const window = { fontScale: 1, height: 932, width: 430 };

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Pressable, StyleSheet, View, type ViewStyle } from "react-native";
+import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 
 import { layerColors, type LayerTone } from "./layer-tones";
 import type { PlanLayout } from "./plan-layout";
@@ -7,12 +8,15 @@ import type { PlanLayout } from "./plan-layout";
 /** How much of a layer the next one covers. */
 export const layerOverlap = (layout: Pick<PlanLayout, "tablet">) => (layout.tablet ? 36 : 28);
 
+const layerRadius = (layout: Pick<PlanLayout, "tablet">) => (layout.tablet ? 40 : 32);
+
 /** The layer's own look; `style` holds its paddings where they are not a Plan's. */
 export function layerStyle(layout: PlanLayout, tone: LayerTone): ViewStyle {
   const { margin, tablet } = layout;
-  const radius = tablet ? 40 : 32;
+  const radius = layerRadius(layout);
   return {
-    backgroundColor: layerColors[tone],
+    // The last one has `GroundFade` in its place.
+    backgroundColor: tone === "ground" ? undefined : layerColors[tone],
     borderTopLeftRadius: radius,
     borderTopRightRadius: radius,
     marginTop: -layerOverlap(layout),
@@ -54,8 +58,33 @@ export function TappableLayer({
       style={[layerStyle(layout, tone), style]}
       testID={testID}
     >
-      {({ pressed }) => children(pressed)}
+      {({ pressed }) => (
+        <>
+          {tone === "ground" ? <GroundFade layout={layout} /> : null}
+          {children(pressed)}
+        </>
+      )}
     </Pressable>
+  );
+}
+
+/** The last layer's Marfil: whole over the end of the layer before it, and then
+ * fading, so that the ground's sand blob shows at the foot. */
+function GroundFade({ layout }: { layout: PlanLayout }) {
+  const radius = layerRadius(layout);
+  return (
+    <View pointerEvents="none" style={StyleSheet.absoluteFill} testID="layer-ground-fade">
+      <View style={[styles.solid, { borderTopLeftRadius: radius, borderTopRightRadius: radius }]} />
+      <Svg height={40} preserveAspectRatio="none" viewBox="0 0 1 1" width="100%">
+        <Defs>
+          <LinearGradient id="fade" x1="0" x2="0" y1="0" y2="1">
+            <Stop offset="0" stopColor={layerColors.ground} stopOpacity={1} />
+            <Stop offset="1" stopColor={layerColors.ground} stopOpacity={0} />
+          </LinearGradient>
+        </Defs>
+        <Rect fill="url(#fade)" height={1} width={1} />
+      </Svg>
+    </View>
   );
 }
 
@@ -93,6 +122,7 @@ export function LastLayer({
 }) {
   return (
     <View style={[layerStyle(layout, "ground"), lastLayerStyle(layout)]} testID={testID}>
+      <GroundFade layout={layout} />
       {children}
     </View>
   );
@@ -112,5 +142,6 @@ export function arrowPlace(layout: PlanLayout): ViewStyle {
 const styles = StyleSheet.create({
   last: { minHeight: 84, paddingBottom: 12, paddingTop: 20 },
   lastTablet: { minHeight: 100, paddingBottom: 12, paddingTop: 28 },
-  head: { backgroundColor: layerColors.ground, paddingTop: 12 },
+  head: { paddingTop: 12 },
+  solid: { backgroundColor: layerColors.ground, height: 34 },
 });

@@ -15,8 +15,8 @@ export function useInviteLayout(): InviteLayout {
 
 /**
  * The «Invita a una amiga» page, loading, failed or loaded: the circle and the
- * friends from the screen's top edge, the title, and what `children` holds.
- * All of it scrolls, the back control too.
+ * friends over the app's own ground, the title, and what `children` holds. All
+ * of it scrolls but the ground, the back control too.
  */
 export function InviteFrame({
   backLabel,
@@ -35,7 +35,7 @@ export function InviteFrame({
 }) {
   const { top } = useSafeAreaInsets();
   return (
-    <Screen decoration="foot" edges={[]} style={styles.screen}>
+    <Screen branch={layout.branch} decoration="rama" edges={[]} style={styles.screen}>
       <BandScrollView
         refreshControl={
           refreshControl === undefined

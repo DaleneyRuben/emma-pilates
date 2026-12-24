@@ -13,7 +13,7 @@ import { useBackLabel } from "../ui/back-label";
 import { useClientFetcher } from "../client-fetcher";
 import { usePaymentStanding } from "../payments/payment-standing";
 import { LastLayer, LayerHead } from "./layer";
-import { layerColors, layerTones } from "./layer-tones";
+import { layerTones } from "./layer-tones";
 import { PlanDurationTabs, PlanLayer, SingleClassLayer } from "./plan-cards";
 import { currentPlan, type DurationKey, initialDurationTab, planCatalog } from "./plan-catalog";
 import { PlanFrame, usePlanLayout } from "./plan-frame";
@@ -203,7 +203,7 @@ function PlanList({
 
 const styles = StyleSheet.create({
   // Over the drawing's last points, like the offer's block.
-  failure: { backgroundColor: layerColors.ground, paddingTop: 12 },
+  failure: { paddingTop: 12 },
   failureColumn: { alignSelf: "center", maxWidth: 460, width: "100%" },
   offer: { marginBottom: 14, textAlign: "center" },
   offerTablet: { marginBottom: 16 },

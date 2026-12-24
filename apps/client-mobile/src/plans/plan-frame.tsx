@@ -4,8 +4,7 @@ import { Image, StyleSheet, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { PinkCircle, PlacedHeader } from "../ui/drawn-top";
-import { layerColors } from "./layer-tones";
-import { planLayout, type PlanLayout } from "./plan-layout";
+import { comingSoonCircle, planLayout, type PlanLayout } from "./plan-layout";
 
 export function usePlanLayout(): PlanLayout {
   const { fontScale, height, width } = useWindowDimensions();
@@ -19,7 +18,7 @@ const titles = {
 } as const;
 
 /** The circle and the friend in cobra, behind the title and the back control. */
-function PlanDrawing({ layout }: { layout: PlanLayout }) {
+function PlanDrawing({ comingSoon, layout }: { comingSoon: boolean; layout: PlanLayout }) {
   return (
     <View
       accessibilityElementsHidden
@@ -27,7 +26,10 @@ function PlanDrawing({ layout }: { layout: PlanLayout }) {
       pointerEvents="none"
       style={StyleSheet.absoluteFill}
     >
-      <PinkCircle {...layout.circle} testID="plans-circle" />
+      <PinkCircle
+        {...(comingSoon ? comingSoonCircle(layout) : layout.circle)}
+        testID="plans-circle"
+      />
       <Image
         source={illustrations.friend}
         style={[styles.placed, layout.friend]}
@@ -49,8 +51,8 @@ export type PlanFrameProps = {
 
 /**
  * The «Elige tu plan» page (follow-up 357), loading, failed or loaded: the
- * friend and the title from the screen's top edge, and `children` under them,
- * all of it scrolling. On a tablet held sideways the drawing and the title
+ * friend and the title over the app's own ground, and `children` under them,
+ * all of it scrolling but the ground. On a tablet held sideways the drawing and the title
  * stay on the left and `children` scroll on a panel of their own.
  */
 export function PlanFrame({
@@ -66,7 +68,7 @@ export function PlanFrame({
   const lines = titles[title];
   const top = (
     <>
-      <PlanDrawing layout={layout} />
+      <PlanDrawing comingSoon={title === "comingSoon"} layout={layout} />
       <Text
         accessibilityLabel={lines.join(" ")}
         accessibilityRole="header"
@@ -96,7 +98,7 @@ export function PlanFrame({
     </View>
   );
   return (
-    <Screen decoration="bare" edges={[]} style={styles.screen}>
+    <Screen branch={layout.branch} decoration="rama" edges={[]} style={styles.screen}>
       {panelLeft === undefined ? (
         <BandScrollView>
           {top}
@@ -117,9 +119,6 @@ export function PlanFrame({
 
 const styles = StyleSheet.create({
   panel: {
-    backgroundColor: layerColors.ground,
-    borderBottomLeftRadius: 44,
-    borderTopLeftRadius: 44,
     bottom: 0,
     overflow: "hidden",
     position: "absolute",

@@ -94,10 +94,11 @@ describe("Invita a una amiga (BKM-014, follow-up 356)", () => {
     expect(screen.getByText("Cuando compre su primer plan.")).toBeOnTheScreen();
     expect(screen.getByTestId("invite-friends", hidden)).toBeOnTheScreen();
     expect(screen.getByTestId("invite-circle", hidden)).toBeOnTheScreen();
-    // The circle takes the place of the ground's own blob at the top.
+    // Over the app's own ground, its blob and its branch (follow-up 358).
     let page = screen.getByTestId("invite-friends", hidden).parent;
     while (page !== null && page.type !== "RNSScreenContentWrapper") page = page.parent;
-    expect(within(page!).queryByTestId("ground-top-blob", hidden)).toBeNull();
+    expect(within(page!).getByTestId("ground-top-blob", hidden)).toBeOnTheScreen();
+    expect(within(page!).getByTestId("ground-decoration-rama", hidden)).toBeOnTheScreen();
     // The header stands where the layout puts it, and does not stretch to the edges itself.
     const header = within(screen.getByTestId("invite-header")).getByTestId("screen-header");
     expect(within(header).getByRole("button", { name: "Volver a Perfil" })).toBeOnTheScreen();

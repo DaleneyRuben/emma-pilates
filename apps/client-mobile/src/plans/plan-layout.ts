@@ -9,28 +9,18 @@ const largeTypeScale = 1.2;
 
 type Titles = { comingSoon: TextVariant; plans: TextVariant };
 
-/** The friend with her right edge at `right`, and the circle her foot stands on. */
-function drawing({
-  circle,
-  right,
-  top,
-  width,
-}: {
-  circle: { foot: number; left: number; size: number };
-  right: number;
-  top: number;
-  width: number;
-}) {
-  const height = width / illustrationAspect.friend;
+/** The friend with her right edge at `right`, and the circle behind her back. */
+function drawing({ right, top, width }: { right: number; top: number; width: number }) {
+  const left = right - width;
   return {
-    circle: { left: circle.left, size: circle.size, top: top + height + circle.foot - circle.size },
-    friend: { height, left: right - width, top, width },
+    circle: { left: left + width * 0.4624, size: width * 0.58, top: top + width * 0.016 },
+    friend: { height: width / illustrationAspect.friend, left, top, width },
   };
 }
 
 /**
- * «Elige tu plan» (follow-up 357): the friend, the circle and the title from
- * the screen's top edge, and where the offer starts under them, measured from
+ * «Elige tu plan» (follow-up 357): the friend, the circle behind her, the
+ * title, the ground's branch, and where the offer starts under them, measured from
  * the back control as the sheets do (62 pt on a phone, 34 on a tablet).
  */
 export function planLayout({ fontScale, height, insetTop, width }: Window) {
@@ -41,16 +31,12 @@ export function planLayout({ fontScale, height, insetTop, width }: Window) {
     if (width > height) {
       // Held sideways: the drawing stays on the left and the Plans scroll on a panel.
       const panelLeft = Math.round(width * 0.4941);
-      const friendWidth = panelLeft * 0.9492;
+      const friendWidth = panelLeft * 0.8983;
       const friendHeight = friendWidth / illustrationAspect.friend;
       return {
         ...shared,
-        ...drawing({
-          circle: { foot: -106, left: panelLeft * 0.495, size: panelLeft * 1.4576 },
-          right: panelLeft,
-          top: height - 118 - friendHeight,
-          width: friendWidth,
-        }),
+        ...drawing({ right: panelLeft - 30, top: height - 116 - friendHeight, width: friendWidth }),
+        branch: { right: -26, top: backTop + 5, width: 145.6 },
         contentTop: backTop + 12,
         margin: 40,
         panelLeft,
@@ -60,15 +46,11 @@ export function planLayout({ fontScale, height, insetTop, width }: Window) {
       };
     }
     const friendWidth = width * 0.863;
-    const top = backTop + 42;
+    const top = backTop + width * 0.1395;
     return {
       ...shared,
-      ...drawing({
-        circle: { foot: 31, left: width * 0.4555, size: width * 1.103 },
-        right: width,
-        top,
-        width: friendWidth,
-      }),
+      ...drawing({ right: width, top, width: friendWidth }),
+      branch: { right: -18, top: backTop - 4, width: 100.8 },
       contentTop: top + friendWidth / illustrationAspect.friend - 14,
       margin: 56,
       panelLeft: undefined,
@@ -81,19 +63,16 @@ export function planLayout({ fontScale, height, insetTop, width }: Window) {
   const short = narrow || height < 740;
   const compact = width < 375;
   const friendWidth = width * (narrow ? 0.8 : short ? 0.8267 : 0.9535);
-  const top = backTop + (narrow ? 26 : short ? 28 : compact ? 34 : 32);
+  const top = backTop + (narrow ? 58 : short ? 62 : compact ? 68 : 58);
   const margin = narrow ? 16 : 24;
   return {
-    ...drawing({
-      circle: short
-        ? { foot: narrow ? 4 : 9, left: width * (narrow ? 0.5188 : 0.512), size: width * 1.0664 }
-        : { foot: -2, left: width * 0.4508, size: width * 1.2308 },
-      right: width,
-      top,
-      width: friendWidth,
-    }),
+    ...drawing({ right: width, top, width: friendWidth }),
     backTop,
-    // Over the drawing's last points, so its line ends clean on the block.
+    branch: narrow
+      ? { right: -8, top: backTop - 8, width: 47 }
+      : short || compact
+        ? { right: -10, top: backTop - 8, width: 56 }
+        : { right: -12, top: backTop - 28, width: 69.4 },
     contentTop: top + friendWidth / illustrationAspect.friend - 8,
     // Under 375 pt the arrow goes up to the price's line.
     compact,
@@ -115,3 +94,8 @@ export function planLayout({ fontScale, height, insetTop, width }: Window) {
 }
 
 export type PlanLayout = ReturnType<typeof planLayout>;
+
+/** The longer title of «Muy pronto abrimos» takes a smaller circle on a phone. */
+export function comingSoonCircle({ circle, tablet }: Pick<PlanLayout, "circle" | "tablet">) {
+  return tablet ? circle : { left: circle.left + 18, size: circle.size - 18, top: circle.top + 8 };
+}
