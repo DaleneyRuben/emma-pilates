@@ -123,8 +123,8 @@ export function MoneyCard({
           </dl>
           {pendingPayments === 0 ? null : (
             <NeutralNotice still icon="clock">
-              {countFormat.format(pendingPayments)} QR por revisar, aún no
-              cuentan
+              {countFormat.format(pendingPayments)} QR por revisar, aún no{" "}
+              {pendingPayments === 1 ? "cuenta" : "cuentan"}
             </NeutralNotice>
           )}
         </>

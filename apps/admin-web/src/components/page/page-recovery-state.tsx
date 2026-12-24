@@ -1,5 +1,5 @@
-import { RotateCw } from "lucide-react";
 import { Button } from "../ui/button";
+import { CircleAlert } from "../ui/icons";
 import { FailureMessage } from "./query-failure";
 
 /**
@@ -12,7 +12,7 @@ import { FailureMessage } from "./query-failure";
 export function PageRecoveryState({ reset }: { reset: () => void }) {
   return (
     <FailureMessage
-      icon={RotateCw}
+      icon={CircleAlert}
       title="Algo salió mal"
       action={
         <Button variant="outline" onClick={reset}>

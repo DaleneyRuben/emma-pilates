@@ -204,7 +204,11 @@ export function CreatePasswordPage({ token }: { token: string | undefined }) {
           />
         </>
       ) : null}
-      <BackToLoginLink />
+      {/* RW-acceso-crear: no way out while the link is read or works. */}
+      {state === "loading" ||
+      (typeof state === "object" && state.status === "current") ? null : (
+        <BackToLoginLink />
+      )}
     </AuthLayout>
   );
 }
