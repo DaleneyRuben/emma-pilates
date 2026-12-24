@@ -3,7 +3,7 @@ import { staffRoleLabel, useGetCurrentStaffMemberProfile } from "@pilates/api-co
 import { useNavigation } from "@react-navigation/native";
 import { Keyboard, StyleSheet, View } from "react-native";
 
-import { usePendingInvoiceCount } from "../invoices/invoices-screen";
+import { usePendingInvoices } from "../invoices/invoices-screen";
 import { useStaffFetcher } from "../staff-fetcher";
 import { useStaffRole } from "../staff-role";
 import { RootHeader } from "../ui/root-header";
@@ -51,7 +51,7 @@ function ClientSearchBody() {
 
   // FIX-044: the Assistant has no Pagos tab, so the invoices still to upload
   // open from here (design E3); the Coordinator's moved to her Inicio (E-C04).
-  const invoiceCount = usePendingInvoiceCount();
+  const { count: invoiceCount = 0 } = usePendingInvoices();
   const profile = useGetCurrentStaffMemberProfile({ fetcher });
   const member = profile.data?.status === 200 ? profile.data.data : undefined;
   const role = useStaffRole();

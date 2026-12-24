@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, within } from "@testing-library/react-native";
+import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
 import { Dimensions, StyleSheet } from "react-native";
 
@@ -132,6 +132,50 @@ describe("the Administrator's home", () => {
   afterEach(async () => {
     await cleanup();
     clearMobileQueryCache();
+  });
+
+  // Audit 2-01: a read that failed is unknown, never «Al día» nor «Bs 0».
+  it("shows no figure and offers «Reintentar» when a tile's read fails", async () => {
+    let failing = true;
+    const orFail = (path: string) => (init?: RequestInit) =>
+      failing
+        ? jsonResponse({ code: "internal_error", status: 500 }, 500)
+        : busyRoutes[path]!(init);
+    const paths = [
+      "/api/v1/administrator/freezes",
+      "/api/v1/staff/invoices",
+      "/api/v1/cash-closes/today?branchId=branch-centro",
+      "/api/v1/administrator/days-off",
+      staffPayPath,
+      attendanceReviewsPath,
+    ];
+    const screen = await openHome(
+      { ...busyRoutes, ...Object.fromEntries(paths.map((path) => [path, orFail(path)])) },
+      busyFaults,
+    );
+
+    expect(await screen.findByText("No pudimos cargar lo de hoy.")).toBeOnTheScreen();
+    for (const id of ["salaries", "attendance", "days-off"]) {
+      expect(
+        within(screen.getByTestId(`administrator-home-${id}`)).getByText("—"),
+      ).toBeOnTheScreen();
+    }
+    expect(within(screen.getByTestId("cash-close-entry")).getByText("—")).toBeOnTheScreen();
+    expect(within(screen.getByTestId("pending-payments-freezes")).getByText("—")).toBeOnTheScreen();
+    expect(
+      within(screen.getByTestId("pending-payments-equipment-faults")).getByText("2"),
+    ).toBeOnTheScreen();
+    expect(screen.queryByText("Sin cerrar")).toBeNull();
+    expect(
+      within(screen.getByTestId("pending-payments-invoices")).queryByText("Al día"),
+    ).toBeNull();
+
+    failing = false;
+    await fireEvent.press(screen.getByRole("button", { name: "Reintentar" }));
+    expect(
+      await within(screen.getByTestId("pending-payments-freezes")).findByText("2"),
+    ).toBeOnTheScreen();
+    await waitFor(() => expect(screen.queryByText("No pudimos cargar lo de hoy.")).toBeNull());
   });
 
   it("shows the payments to confirm and a tile per pending kind (E-D01)", async () => {

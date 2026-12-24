@@ -35,13 +35,16 @@ import { Pressable, StyleSheet, View } from "react-native";
 import { contactCountQueryKeys, useContactCount } from "../../coordinator/use-contact-count";
 import { faultsParams } from "../../equipment-faults/equipment-faults-row";
 import type { EquipmentFaultsParams } from "../../equipment-faults/equipment-faults-screen";
-import { useOpenFaults } from "../../equipment-faults/use-open-fault-count";
+import { useOpenFaultsRead } from "../../equipment-faults/use-open-fault-count";
 import { useImpersonation } from "../../impersonation/impersonation-context";
-import { usePendingInvoiceCount } from "../../invoices/invoices-screen";
+import { usePendingInvoices } from "../../invoices/invoices-screen";
 import { useOwnRoleLabel } from "../../profile/staff-labels";
+import { readFailed } from "../../query-reads";
 import { useStaffFetcher } from "../../staff-fetcher";
 import { AllClearCard } from "../../ui/all-clear-card";
-import { allClearPill, HomeTile } from "../../ui/home-tile";
+import { useCashBranches } from "../../ui/branch-chips";
+import { HomeFailure } from "../../ui/home-failure";
+import { allClearPill, countFigure, HomeTile, unknownFigure } from "../../ui/home-tile";
 import { bodyScroll } from "../../ui/card-pieces";
 import { RootHeader } from "../../ui/root-header";
 import { useIsTablet } from "../../ui/use-is-tablet";
@@ -68,7 +71,9 @@ type HomeNavigation = {
   setParams: (params: { notice?: PaymentsNotice }) => void;
 };
 
-const counted = (count: number, label: string) => (count > 0 ? label : allClearPill);
+/** A tile's tag; none while its count is unknown. */
+const counted = (count: number | undefined, label: string) =>
+  count === undefined ? undefined : count > 0 ? label : allClearPill;
 
 /**
  * E-D01b, E-D01c: a single decision lands here only once the queue is empty,
@@ -99,15 +104,24 @@ export function AdministratorHomeScreen({
   const roleLabel = useOwnRoleLabel();
   const pending = useListPendingPayments({ fetcher, query: { refetchOnMount: "always" } });
   const freezes = useListRequestedFreezes({ fetcher });
-  const freezeCount = freezes.data?.status === 200 ? freezes.data.data.length : 0;
-  const faults = useOpenFaults();
-  const invoiceCount = usePendingInvoiceCount();
-  const contactCount = useContactCount();
+  const freezeCount = freezes.data?.status === 200 ? freezes.data.data.length : undefined;
+  const { faults, failed: faultsFailed } = useOpenFaultsRead();
+  const invoicesToUpload = usePendingInvoices();
+  const contacts = useContactCount();
   const staffPay = useStaffPay();
   const toPay = staffPay.data?.status === 200 ? staffPay.data.data.toPay : undefined;
-  const cash = useCashToday();
+  const { cash, failed: cashFailed } = useCashToday();
+  const branches = useCashBranches();
   const tablet = useIsTablet();
   const reviews = usePendingReviews();
+  const failed =
+    faultsFailed ||
+    invoicesToUpload.failed ||
+    contacts.failed ||
+    cashFailed ||
+    reviews.failed ||
+    readFailed(freezes) ||
+    readFailed(staffPay);
   const queryKeys = [
     ...pendingReviewKeys,
     ...contactCountQueryKeys(),
@@ -163,7 +177,7 @@ export function AdministratorHomeScreen({
 
   const payments = pending.data.data;
   const total = payments.reduce((sum, payment) => sum + payment.amountDueCentavos, 0);
-  const faultCount = faults?.count ?? 0;
+  const faultCount = faults?.count;
   const cashWords = cashTile(cash, tablet);
   const { attendanceCount, daysOffCount, firstDayOffId } = reviews;
 
@@ -199,7 +213,7 @@ export function AdministratorHomeScreen({
     );
   const invoices = (
     <WaitingRow
-      count={invoiceCount}
+      count={invoicesToUpload.count}
       icon="document"
       joined={tablet}
       label="Facturas por subir"
@@ -211,7 +225,7 @@ export function AdministratorHomeScreen({
   const lists = (
     <View>
       <WaitingRow
-        count={contactCount}
+        count={contacts.count}
         icon="message"
         // On a tablet it stands right under «Todo al día»: one line between the two (344u).
         joined={payments.length === 0}
@@ -224,14 +238,15 @@ export function AdministratorHomeScreen({
   );
   const tiles = (
     <View style={styles.tiles} testID="administrator-home-tiles">
+      {failed ? <HomeFailure onRetry={branches.refetch} queryKeys={queryKeys} /> : null}
       <TileRow>
         <HomeTile
-          figure={formatMoney(toPay?.totalCentavos ?? 0)}
+          figure={toPay === undefined ? unknownFigure : formatMoney(toPay.totalCentavos)}
           // Board E-D01 (audit E19): the bill, the padlock and the wrench.
           icon="money"
           label="Sueldos"
           onPress={() => navigation.navigate("Salaries")}
-          pill={counted(toPay?.count ?? 0, `${toPay?.count ?? 0} por pagar`)}
+          pill={counted(toPay?.count, `${toPay?.count} por pagar`)}
           testID="administrator-home-salaries"
         />
         <HomeTile
@@ -244,7 +259,7 @@ export function AdministratorHomeScreen({
       </TileRow>
       <TileRow>
         <HomeTile
-          figure={String(faultCount)}
+          figure={countFigure(faultCount)}
           icon="tool"
           label="Fallas de equipos"
           onPress={() =>
@@ -254,7 +269,7 @@ export function AdministratorHomeScreen({
           testID="pending-payments-equipment-faults"
         />
         <HomeTile
-          figure={String(freezeCount)}
+          figure={countFigure(freezeCount)}
           icon="circlePause"
           label="Pausas"
           onPress={() => navigation.navigate("Freezes")}
@@ -265,16 +280,16 @@ export function AdministratorHomeScreen({
       {/* Redesign round 2 (E-D01): the count alone while something waits, «Al día» when not. */}
       <TileRow>
         <HomeTile
-          figure={String(attendanceCount)}
+          figure={countFigure(attendanceCount)}
           // The board draws a clipboard with a check, which core has no glyph for.
           icon="clipboardCheck"
           label="Asistencia por revisar"
           onPress={() => navigation.navigate("AttendanceReviews")}
-          pill={attendanceCount > 0 ? undefined : allClearPill}
+          pill={attendanceCount === 0 ? allClearPill : undefined}
           testID="administrator-home-attendance"
         />
         <HomeTile
-          figure={String(daysOffCount)}
+          figure={countFigure(daysOffCount)}
           // E-D01: the calendar with a cross.
           icon="calendarX"
           label="Días libres por aprobar"
@@ -283,7 +298,7 @@ export function AdministratorHomeScreen({
               navigation.navigate("DaysOffRequest", { dayOffId: firstDayOffId });
             }
           }}
-          pill={daysOffCount > 0 ? undefined : allClearPill}
+          pill={daysOffCount === 0 ? allClearPill : undefined}
           testID="administrator-home-days-off"
         />
       </TileRow>
@@ -331,7 +346,8 @@ function WaitingRow({
   pillTestID,
   testID,
 }: {
-  count: number;
+  /** Undefined until it is known: the row alone, with no pill. */
+  count: number | undefined;
   icon: GlyphName;
   /** Right under another block between lines: one line between the two (344u). */
   joined: boolean;
@@ -340,10 +356,10 @@ function WaitingRow({
   pillTestID?: string;
   testID: string;
 }) {
-  const value = count > 0 ? String(count) : allClearPill;
+  const value = count === undefined ? undefined : count > 0 ? String(count) : allClearPill;
   return (
     <Pressable
-      accessibilityLabel={`${label}, ${value}`}
+      accessibilityLabel={value === undefined ? label : `${label}, ${value}`}
       accessibilityRole="button"
       onPress={onPress}
       style={({ pressed }) => [styles.row, joined && joinedCard(), pressed && styles.pressed]}
@@ -355,9 +371,11 @@ function WaitingRow({
       <Text style={styles.rowLabel} variant="titulo-fila">
         {label}
       </Text>
-      <ExceptionPill style={styles.rowPill} testID={pillTestID}>
-        {value}
-      </ExceptionPill>
+      {value === undefined ? null : (
+        <ExceptionPill style={styles.rowPill} testID={pillTestID}>
+          {value}
+        </ExceptionPill>
+      )}
       <Chevron flush size={16} strokeWidth={1.5} tone="quiet" />
     </Pressable>
   );

@@ -3,7 +3,7 @@ import type {
   FirstClassItemDto,
   UnfinishedPurchaseDto,
 } from "@pilates/api-contracts";
-import { NoticeRow, SectionTitle } from "@pilates/mobile-core";
+import { NoticeRow, QueryFailure, SectionTitle } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useState, type ReactNode } from "react";
 import { View } from "react-native";
@@ -42,6 +42,7 @@ export function CoordinatorHomeContacts({
   logging,
   onOpenFirstClass,
   onOpenPurchase,
+  onRetry,
   purchases,
 }: {
   firstClass: readonly FirstClassItemDto[];
@@ -49,6 +50,8 @@ export function CoordinatorHomeContacts({
   logging: ContactLogging;
   onOpenFirstClass: (person: FirstClassItemDto) => void;
   onOpenPurchase: (purchase: UnfinishedPurchaseDto) => void;
+  /** Set when one of the lists did not load: who waits is not fully known. */
+  onRetry?: () => void;
   purchases: readonly UnfinishedPurchaseDto[];
 }): ReactNode {
   const navigation = useNavigation<ContactsNavigation>();
@@ -57,7 +60,20 @@ export function CoordinatorHomeContacts({
 
   const waiting = homeOrder(purchases, items, firstClass);
 
+  const failure =
+    onRetry === undefined ? null : (
+      <QueryFailure label="No pudimos cargar la lista." onRetry={onRetry} variant="card" />
+    );
+
   if (waiting.length === 0) {
+    if (failure !== null) {
+      return (
+        <View>
+          <SectionTitle>Para contactar</SectionTitle>
+          {failure}
+        </View>
+      );
+    }
     return (
       <View>
         <SectionTitle>Para contactar</SectionTitle>
@@ -82,7 +98,7 @@ export function CoordinatorHomeContacts({
           testID: "coordinator-home-contacts",
         }}
       >
-        {`Para contactar · ${waiting.length}`}
+        {failure === null ? `Para contactar · ${waiting.length}` : "Para contactar"}
       </SectionTitle>
       <RowCard>
         {waiting
@@ -110,6 +126,7 @@ export function CoordinatorHomeContacts({
             ),
           )}
       </RowCard>
+      {failure}
       <ContactSheet
         item={open}
         onClose={() => setOpenId(null)}

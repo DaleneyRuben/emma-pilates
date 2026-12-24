@@ -24,6 +24,13 @@ export const studioRules = {
 
 const defaultRoutes: Record<string, Route> = {
   "/api/v1/studio-rules": () => jsonResponse(studioRules),
+  // What an Inicio counts: nobody and nothing waits, unless a spec says so. A
+  // list left out would answer 404, which an Inicio now shows as a failure.
+  "/api/v1/administrator/contact-alerts": () => jsonResponse({ items: [], totalItems: 0 }),
+  "/api/v1/administrator/days-off": () => jsonResponse({ items: [] }),
+  "/api/v1/administrator/first-class": () =>
+    jsonResponse({ month: "2026-12", missed: [], came: [] }),
+  "/api/v1/administrator/unfinished-purchases": () => jsonResponse({ items: [], totalItems: 0 }),
   // ADR-0019: showing the QR asks for its price first; no place depends on it.
   "/api/v1/assistant/clients/client-lucia/qr-hold": (init) =>
     init?.method === "DELETE"

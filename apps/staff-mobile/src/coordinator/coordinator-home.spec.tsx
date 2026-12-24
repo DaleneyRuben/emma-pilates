@@ -107,6 +107,35 @@ describe("the Coordinator's Inicio (E-K06)", () => {
     jest.restoreAllMocks();
   });
 
+  // Audit 2-01: a read that failed is unknown, never 0 nor «Nadie para contactar».
+  it("says what did not load instead of counting it as nothing", async () => {
+    let failing = true;
+    const orFail = (route: Route) => (init?: RequestInit) =>
+      failing ? jsonResponse({ code: "internal_error", status: 500 }, 500) : route(init);
+    const screen = await openHome({
+      ...allClear,
+      "/api/v1/administrator/first-class": orFail(() =>
+        jsonResponse({ month: "2026-12", missed: [], came: [] }),
+      ),
+      "/api/v1/administrator/freezes": orFail(busy["/api/v1/administrator/freezes"]!),
+      "/api/v1/sessions": orFail(busy["/api/v1/sessions"]!),
+    });
+
+    expect(await screen.findByText("No pudimos cargar la lista.")).toBeOnTheScreen();
+    expect(screen.queryByText("Nadie para contactar")).toBeNull();
+    expect(await screen.findByText("No pudimos cargar lo de hoy.")).toBeOnTheScreen();
+    expect(tile(screen, "coordinator-home-freezes").getByText("—")).toBeOnTheScreen();
+    expect(tile(screen, "coordinator-home-classes").getByText("—")).toBeOnTheScreen();
+    expect(tile(screen, "coordinator-home-days-off").getByText("0")).toBeOnTheScreen();
+
+    failing = false;
+    for (const retry of screen.getAllByRole("button", { name: "Reintentar" })) {
+      await fireEvent.press(retry);
+    }
+    expect(await screen.findByText("Nadie para contactar")).toBeOnTheScreen();
+    expect(await tile(screen, "coordinator-home-freezes").findByText("1")).toBeOnTheScreen();
+  });
+
   it("leads with the first three to contact, the most urgent first", async () => {
     const screen = await openHome(busy, [reformerFault, balonesFault]);
 

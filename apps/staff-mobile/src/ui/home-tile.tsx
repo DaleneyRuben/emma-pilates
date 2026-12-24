@@ -77,6 +77,13 @@ export function HomeTile({
   );
 }
 
+/** What a tile shows while its count is unknown: still loading, or its read failed. */
+export const unknownFigure = "—";
+
+/** A tile's count, or the dash while it is unknown. */
+export const countFigure = (count: number | undefined): string =>
+  count === undefined ? unknownFigure : String(count);
+
 /** A tile with nothing pending (not drawn on E-D01). */
 export const allClearPill = "Al día";
 

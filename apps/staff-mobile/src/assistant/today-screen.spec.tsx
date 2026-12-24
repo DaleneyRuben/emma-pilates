@@ -65,6 +65,21 @@ describe("Hoy, the Assistant's first tab (E7 pick A)", () => {
     clearMobileQueryCache();
   });
 
+  // Common cause A: with no answer about the cash, the row does not ask to close it.
+  it("does not ask to close a cash it could not read", async () => {
+    const screen = await openToday(
+      todayRoutes({
+        "/api/v1/cash-closes/today?branchId=branch-centro": () =>
+          jsonResponse({ code: "internal_error", status: 500 }, 500),
+      }),
+    );
+
+    const row = within(await screen.findByTestId("today-cash-close"));
+    await waitFor(() => expect(row.getByText("Caja de hoy")).toBeOnTheScreen());
+    expect(row.queryByText("Cerrar caja")).toBeNull();
+    expect(row.queryByText("Ya está cerrada")).toBeNull();
+  });
+
   it("opens on «Hoy en <sucursal>» with the search, the bell and five tabs", async () => {
     const screen = await openToday();
 
