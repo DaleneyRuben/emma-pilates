@@ -356,7 +356,7 @@ export function SubscriptionScreen() {
       {withdrawnToast ? (
         <BrandToast onClose={() => setWithdrawnToast(false)} title="Retiramos tu solicitud" />
       ) : null}
-      {freezeNotice === null || freeze != null ? null : (
+      {freezeNotice === null || cardState !== null ? null : (
         <BrandToast onClose={() => setFreezeNotice(null)} title={freezeNotice} />
       )}
     </Screen>
