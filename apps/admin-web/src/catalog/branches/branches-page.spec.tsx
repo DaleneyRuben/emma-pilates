@@ -208,6 +208,26 @@ describe("AW19 Sucursales on a desktop browser", () => {
     );
   });
 
+  it("says a taken name under Nombre", async () => {
+    server.use(
+      branchTable(() => jsonResponse(page([centro]))),
+      http.put(apiUrl(`${branchesPath}/${centro.id}`), () =>
+        problemResponse(409, "branch_name_taken"),
+      ),
+    );
+    const { user } = renderAdmin("/ajustes/sucursales");
+    await user.click(await screen.findByRole("button", { name: centro.name }));
+    const panel = await screen.findByRole("dialog", {
+      name: "Editar sucursal",
+    });
+    await user.click(within(panel).getByRole("button", { name: "Guardar" }));
+    await waitFor(() =>
+      expect(
+        within(panel).getByLabelText("Nombre"),
+      ).toHaveAccessibleDescription("Ese nombre ya existe."),
+    );
+  });
+
   it("archives an idle Branch after confirming and explains a refusal by its code", async () => {
     let archiveCalls = 0;
     server.use(

@@ -304,6 +304,44 @@ describe("AW04 Planes on a desktop browser", () => {
   });
 });
 
+describe("Editar plan, what cannot be saved (R12)", () => {
+  useMockServer();
+  beforeEach(() => server.use(...signedInHandlers()));
+
+  it("says a taken name under Nombre, also when showing it again", async () => {
+    server.use(
+      planTable(() => jsonResponse(page([anual]))),
+      http.put(apiUrl(`${plansPath}/:planId/visibility`), () =>
+        problemResponse(409, "plan_name_taken"),
+      ),
+    );
+    const { user } = renderAdmin("/ajustes/planes");
+    await user.click(await screen.findByRole("button", { name: anual.name }));
+    const panel = await screen.findByRole("dialog", { name: "Editar plan" });
+    await user.click(
+      within(panel).getByRole("button", { name: "Mostrar en la app" }),
+    );
+    await waitFor(() =>
+      expect(
+        within(panel).getByLabelText("Nombre"),
+      ).toHaveAccessibleDescription("Ese nombre ya existe."),
+    );
+  });
+
+  it("shows the guest pass without buttons and says it is not edited", async () => {
+    const pass = { ...anual, name: "Pase de invitada", priceCentavos: 0 };
+    server.use(planTable(() => jsonResponse(page([pass]))));
+    const { user } = renderAdmin("/ajustes/planes");
+    await user.click(await screen.findByRole("button", { name: pass.name }));
+    const panel = await screen.findByRole("dialog", { name: "Editar plan" });
+    expect(within(panel).getByText("Este plan no se edita.")).toBeVisible();
+    expect(within(panel).getByLabelText("Nombre")).toBeDisabled();
+    for (const name of ["Guardar", "Mostrar en la app"]) {
+      expect(within(panel).queryByRole("button", { name })).toBeNull();
+    }
+  });
+});
+
 describe("AW04 Planes on a narrow browser", () => {
   useMockServer();
   useNarrowViewport();
