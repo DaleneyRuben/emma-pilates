@@ -15,6 +15,7 @@ import type { LastContact } from './client-contact';
 import type { ContactAlertReason } from './first-90-days-alerts';
 import type { OpenContactAlert } from './list-contact-alerts';
 import type { MarkContactedStore } from './mark-contacted';
+import { withoutPausedDays } from './paused-days';
 
 const reasonNames: Record<PrismaContactAlertReason, ContactAlertReason> = {
   NO_BOOKING_7_DAYS: 'no_booking_7_days',
@@ -89,7 +90,10 @@ export const createPrismaContactAlerts = (
                 take: 1,
                 select: { startsOn: true },
               },
-
+              healthPauses: {
+                where: { deletedAt: null },
+                select: { startsOn: true, endsOn: true },
+              },
               bookings: {
                 where: { state: BookingState.BOOKED },
                 select: { createdAt: true },
@@ -121,6 +125,11 @@ export const createPrismaContactAlerts = (
               photo: clientPhotoOf(row.client.profileImageAssetId),
               phone: row.client.phone,
               startedOn,
+              countsFrom: withoutPausedDays(
+                startedOn,
+                boliviaDate(now()),
+                row.client.healthPauses,
+              ),
               planEndsOn: planEndsOn.get(row.clientId) ?? null,
               classesLeft: classesLeft.get(row.clientId) ?? 0,
               promotionsRefused: row.client.promotionsRefusedAt !== null,

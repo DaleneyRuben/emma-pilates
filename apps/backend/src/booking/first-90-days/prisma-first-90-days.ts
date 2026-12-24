@@ -1,4 +1,5 @@
 import { readHealthPauses } from '../health-pause/live-pauses';
+import { openContactAlerts } from './open-contact-alerts';
 import {
   isPausedOn,
   windowDays,
@@ -46,16 +47,6 @@ const milestoneNames: Record<PrismaLifecycleMilestone, LifecycleMilestone> = {
   WEEK_1: 'week_1',
   DAY_30: 'day_30',
   DAY_90: 'day_90',
-};
-
-const reasonValues: Record<ContactAlertReason, PrismaContactAlertReason> = {
-  no_booking_7_days: PrismaContactAlertReason.NO_BOOKING_7_DAYS,
-  fewer_than_2_classes_by_day_15:
-    PrismaContactAlertReason.FEWER_THAN_2_CLASSES_BY_DAY_15,
-  fewer_than_4_classes_in_first_30_days:
-    PrismaContactAlertReason.FEWER_THAN_4_CLASSES_IN_FIRST_30_DAYS,
-  plan_ends_within_5_days: PrismaContactAlertReason.PLAN_ENDS_WITHIN_5_DAYS,
-  plan_expired_not_renewed: PrismaContactAlertReason.PLAN_EXPIRED_NOT_RENEWED,
 };
 
 const reasonNames: Record<PrismaContactAlertReason, ContactAlertReason> = {
@@ -168,6 +159,7 @@ const alertStateFrom = (
   }[],
   alerts: {
     reason: PrismaContactAlertReason;
+    openedAt: Date;
     contactedAt: Date | null;
   }[],
   pauses: readonly PausedDates[],
@@ -194,8 +186,11 @@ const alertStateFrom = (
     const reason = reasonNames[alert.reason];
     everOpened[reason] = true;
     const previous = lastContactedAt[reason];
-    if (alert.contactedAt === null) openUncontacted[reason] = true;
-    else if (
+    if (alert.contactedAt === null) {
+      // One a booking answered no longer keeps a new one from opening.
+      openUncontacted[reason] =
+        lastBookedAt === null || lastBookedAt <= alert.openedAt;
+    } else if (
       previous === undefined ||
       previous === null ||
       alert.contactedAt > previous
@@ -276,7 +271,12 @@ const findClientAlertStates = async (
     }),
     prisma.contactAlert.findMany({
       where: { clientId: { in: clientIds }, deletedAt: null },
-      select: { clientId: true, reason: true, contactedAt: true },
+      select: {
+        clientId: true,
+        reason: true,
+        openedAt: true,
+        contactedAt: true,
+      },
     }),
   ]);
   const bookingsByClient = new Map<string, typeof bookings>();
@@ -331,22 +331,6 @@ const recordLifecycle = async (
   }
   return true;
 };
-
-const openContactAlerts = (
-  prisma: PrismaClient,
-  alerts: { clientId: string; reason: ContactAlertReason }[],
-  openedAt: Date,
-): Promise<number> =>
-  prisma.contactAlert
-    .createMany({
-      data: alerts.map((alert) => ({
-        clientId: alert.clientId,
-        reason: reasonValues[alert.reason],
-        openedAt,
-      })),
-      skipDuplicates: true,
-    })
-    .then((result) => result.count);
 
 export const createFirst90DaysJob = (
   prisma: PrismaClient,

@@ -54,7 +54,9 @@ describe('Contact alerts after a pause and after she came back', () => {
     );
     const reasons = items.find((item) => item.clientId === clientId)?.reasons;
     // The end of her Plan is another matter.
-    return (reasons ?? []).filter((reason) => !reason.startsWith('plan_'));
+    return (reasons ?? [])
+      .filter((reason) => !reason.startsWith('plan_'))
+      .sort();
   };
 
   // Audit finding 4-09, booking ADR-0017: paused days are not days of hers.
@@ -97,13 +99,13 @@ describe('Contact alerts after a pause and after she came back', () => {
 
     await expect(reasonsOn(client.clientId, '2026-08-13')).resolves.toEqual([]);
     await expect(reasonsOn(client.clientId, '2026-08-20')).resolves.toEqual([
-      'no_booking_7_days',
       'fewer_than_2_classes_by_day_15',
+      'no_booking_7_days',
     ]);
     await expect(reasonsOn(client.clientId, '2026-09-05')).resolves.toEqual([
-      'no_booking_7_days',
       'fewer_than_2_classes_by_day_15',
       'fewer_than_4_classes_in_first_30_days',
+      'no_booking_7_days',
     ]);
     // One of each stays open, and what a booking answered is kept.
     await expect(
