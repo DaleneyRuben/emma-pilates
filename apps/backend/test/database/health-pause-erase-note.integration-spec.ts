@@ -133,6 +133,18 @@ describe('erasing the note of a health pause', () => {
     ]);
   });
 
+  it('is not sent for a pause that went with its voided plan', async () => {
+    const { client } = await paused('Anulada', '2026-09-28', '2026-10-05');
+    const plan = await world.prisma.subscription.findFirstOrThrow({
+      where: { clientId: client.clientId },
+      select: { paymentId: true },
+    });
+    await world.voidSale(plan.paymentId!);
+    await expect(
+      world.pauses().list({ clientId: client.clientId }, world.administrator),
+    ).resolves.toMatchObject({ pauses: [{ state: 'removed', note: null }] });
+  });
+
   it('stays with the pause that is only ended', async () => {
     const { client } = await paused('Terminada', '2026-09-23', '2026-10-12');
     const [{ id, version }] = await world.livePauses(client.clientId);

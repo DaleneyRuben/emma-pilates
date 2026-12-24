@@ -131,7 +131,8 @@ export const readClientHealthPauses = (
           planName: row.subscription.planNameSnapshot,
           planEndsOnBefore: row.changes[0].planEndsOnBefore,
           planEndsOn: row.changes.at(-1)!.planEndsOnAfter,
-          note: row.note,
+          // A voided plan takes its pauses off with the note still written.
+          note: row.deletedAt === null ? row.note : null,
           changes: row.changes.map((change) => ({
             kind: change.kind as HealthPauseEvent,
             startsOn: change.startsOnAfter,
