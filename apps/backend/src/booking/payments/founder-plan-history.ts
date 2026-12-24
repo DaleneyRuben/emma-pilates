@@ -6,8 +6,8 @@ import {
 
 type Transaction = Prisma.TransactionClient;
 
-// A single class is not a Plan, so it leaves the first real Plan eligible for
-// the founder place and for the Gift Class (owner 2026-12-24).
+// A single class is not a Plan, so it leaves the first real Plan eligible.
+// The Gift Class asks the same in `hasEarlierPlan`.
 export const hasEarlierPlanPayment = async (
   transaction: Transaction,
   input: { clientId: string; paymentId?: string },

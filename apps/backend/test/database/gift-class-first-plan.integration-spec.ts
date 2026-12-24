@@ -166,6 +166,37 @@ describe('the gift class and the single class', () => {
     await expect(one.gifts()).resolves.toEqual([next]);
   });
 
+  // An Evaluation's Payment carries the class count of the Plan it was paid
+  // under, so only its kind tells it from a Plan.
+  it('comes with the next plan also when she paid an Evaluation', async () => {
+    const one = await buyer('Pagó una evaluación');
+    const first = await one.cash(eightClasses.id);
+    await prisma.payment.create({
+      data: {
+        clientId: one.clientId,
+        planId: eightClasses.id,
+        planNameSnapshot: eightClasses.name,
+        durationDaysSnapshot: eightClasses.durationDays,
+        classAllowanceSnapshot: eightClasses.classAllowance,
+        planPriceCentavos: 15_000,
+        creditAppliedCentavos: 0,
+        amountDueCentavos: 15_000,
+        startsOn: now,
+        method: 'TRANSFER',
+        kind: 'EVALUATION',
+        state: 'CONFIRMED',
+        submittedByAccountId: one.accountId,
+        submittedAt: now,
+        decidedByAccountId: administrator.accountId,
+        decidedAt: now,
+        createdAt: now,
+      },
+    });
+    await one.voidSale(first);
+    const next = await one.cash(eightClasses.id);
+    await expect(one.gifts()).resolves.toEqual([next]);
+  });
+
   it('never passes to a single class when her plan is voided', async () => {
     const one = await buyer('Queda la suelta');
     await one.cash(singleId);

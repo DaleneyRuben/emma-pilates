@@ -9,7 +9,7 @@ import {
   type ClosedDays,
 } from '../studio-closures/closed-days';
 
-const singleClassAllowance = 1;
+export const singleClassAllowance = 1;
 
 /** Out of the founder's discount, and neither brings nor uses up the gift. */
 export const isSingleClass = (classAllowance: number): boolean =>
