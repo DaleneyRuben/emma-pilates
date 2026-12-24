@@ -9,6 +9,7 @@ The studio closes some days: blockades, a holiday, repairs. Until now each class
 - A Plan the closure reaches gains all its days, also one that ends inside it.
 - A Plan that starts inside it gains the days left from its start. So does one sold once the closure is announced. Courtesy Access given afterwards ends on the day the Administrator chose.
 - The next Plan and a sale nobody confirmed follow the first Plan, as after a health pause.
+- Two Plans that share days, such as a Guest Pass beside a paid Plan, each gain their own closed days and neither moves the other.
 - A renewal that cuts short a Plan with no classes left keeps the day she chose, and gains the closed days when it is confirmed.
 - A day two closures share counts once. So does one that a health pause or a Freeze covers.
 - The closed days do not count in the days a founder has to renew and keep her discount.
