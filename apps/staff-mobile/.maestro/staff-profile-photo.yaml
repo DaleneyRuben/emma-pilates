@@ -12,11 +12,9 @@ env:
     visible:
       id: "tab-profile"
     timeout: 30000
-- runFlow: subflows/park-dev-gear.yaml
-# The parked developer gear sits on the Perfil tab's right half; tap its left.
-# The Assistant has five tabs (E7: Hoy first), so Perfil spans 80–100 %.
+# The developer gear stays where it opens: parked, it would cover this tab.
 - tapOn:
-    point: "85%,95%"
+    id: "tab-profile"
 - extendedWaitUntil:
     visible: "Cambiar foto"
     timeout: 15000
