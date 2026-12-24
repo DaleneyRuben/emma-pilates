@@ -16,9 +16,9 @@ import { TextButton } from "../ui/text-button";
 import { radii, spacing } from "../ui/tokens";
 import { AuthenticationScreen, authStyles } from "./auth-layout";
 import { FormAlert } from "./auth-parts";
-import type { AuthenticationApi } from "./authentication-api";
+import { type AuthenticationApi, linkRefused, mayHaveBeenDone } from "./authentication-api";
 
-type LinkState = "activated" | "current" | "expired" | "loading" | "removed";
+type LinkState = "activated" | "current" | "expired" | "loading" | "removed" | "unchecked";
 
 const passwordSchema = z
   .object({
@@ -60,6 +60,8 @@ function LinkCheckSkeleton() {
 // 21/S19: an expired, used, or removed link draws the Palo de rosa clock.
 const deadLinkBadge = { icon: "clock", tone: "primary" } as const;
 
+const uncheckedBadge = { icon: "mail", tone: "primary" } as const;
+
 const deadLinkCopy = {
   client: {
     expired: "Pide al estudio una invitación nueva.",
@@ -91,11 +93,15 @@ export function PasswordLinkScreen({
   const [state, setState] = useState<LinkState>("loading");
   // A link opened again is checked again from «Comprobando enlace».
   const [checkedIntent, setCheckedIntent] = useState(intent);
+  // A save whose answer was lost may have activated the account already.
+  const [lostSave, setLostSave] = useState(false);
   if (checkedIntent !== intent) {
     setCheckedIntent(intent);
     setState("loading");
+    setLostSave(false);
   }
   const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const {
     control,
     formState: { errors, isSubmitting },
@@ -130,14 +136,11 @@ export function PasswordLinkScreen({
                 : "expired",
           );
         })
-        .catch(() => {
-          // A failed re-check (no network on return) keeps what she already saw.
-          if (active)
-            setState((shown) =>
-              shown === "activated" || shown === "current" || shown === "removed"
-                ? shown
-                : "expired",
-            );
+        .catch((error: unknown) => {
+          // 1-57: no answer says nothing of the link. A failed re-check (no
+          // network on return) keeps what she already saw.
+          const unread = linkRefused(error) ? "expired" : "unchecked";
+          if (active) setState((shown) => (shown === "loading" ? unread : shown));
         });
 
     inspect();
@@ -149,7 +152,7 @@ export function PasswordLinkScreen({
       active = false;
       foreground?.remove();
     };
-  }, [activation, api, intent]);
+  }, [activation, api, attempt, intent]);
 
   const submit = handleSubmit(async ({ password }) => {
     setFailed(false);
@@ -171,7 +174,8 @@ export function PasswordLinkScreen({
         return;
       }
       setState("expired");
-    } catch {
+    } catch (error) {
+      if (mayHaveBeenDone(error)) setLostSave(true);
       setFailed(true);
     }
   });
@@ -200,6 +204,51 @@ export function PasswordLinkScreen({
           Tu correo quedó verificado.
         </Text>
       </AuthenticationScreen>
+    );
+  }
+
+  // 1-57: C01k2's words, as when the registration link gets no answer.
+  if (state === "unchecked") {
+    return (
+      <AuthenticationScreen
+        actions={
+          <>
+            <PrimaryButton
+              label="Reintentar"
+              onPress={() => {
+                setState("loading");
+                setAttempt((current) => current + 1);
+              }}
+            />
+            <TextButton
+              label="Ir a iniciar sesión"
+              onPress={onLogin}
+              style={staff ? undefined : authStyles.link}
+            />
+          </>
+        }
+        badge={uncheckedBadge}
+        brand={staff}
+        staff={staff}
+        title="No pudimos verificar tu enlace"
+      >
+        <Text variant="cuerpo" style={text}>
+          Revisa tu conexión.
+        </Text>
+      </AuthenticationScreen>
+    );
+  }
+
+  // C01k3's title: her first try may have activated it, so she can sign in.
+  if (state === "expired" && activation && lostSave) {
+    return (
+      <AuthenticationScreen
+        actions={toLogin}
+        badge={uncheckedBadge}
+        brand={staff}
+        staff={staff}
+        title="Enlace ya utilizado"
+      />
     );
   }
 

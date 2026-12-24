@@ -1,5 +1,6 @@
 import { render, waitFor, fireEvent } from "@testing-library/react-native";
 
+import { AuthenticationApiError } from "../auth/authentication-api";
 import { EmailChangeLinkScreen, homeButtonLabel } from "./email-change-link-screen";
 
 describe("EmailChangeLinkScreen", () => {
@@ -32,6 +33,65 @@ describe("EmailChangeLinkScreen", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Continuar" }));
 
     expect(onDone).toHaveBeenCalledWith(status === "changed");
+  });
+
+  // 1-57: a good link was announced as «Enlace no válido» without a connection.
+  it.each(["client", "staff"] as const)(
+    "offers «Reintentar» when a %s's link gets no answer, and never calls it bad",
+    async (audience) => {
+      const completeEmailChange = jest
+        .fn()
+        .mockRejectedValueOnce(new TypeError("Network request failed"))
+        .mockResolvedValueOnce({ status: "expired" });
+      const onDone = jest.fn();
+      const screen = await render(
+        <EmailChangeLinkScreen
+          api={{ completeEmailChange }}
+          audience={audience}
+          onDone={onDone}
+          token={`lost-${audience}`}
+        />,
+      );
+
+      expect(await screen.findByText("No pudimos verificar tu enlace")).toBeOnTheScreen();
+      expect(screen.getByText("Revisa tu conexión.")).toBeOnTheScreen();
+      expect(screen.queryByText("Enlace no válido")).toBeNull();
+
+      await fireEvent.press(screen.getByRole("button", { name: "Reintentar" }));
+
+      // The first try may have changed it: the server only says the link is spent.
+      expect(await screen.findByText("Enlace ya utilizado")).toBeOnTheScreen();
+      expect(completeEmailChange).toHaveBeenCalledTimes(2);
+      await fireEvent.press(screen.getByRole("button", { name: "Continuar" }));
+      expect(onDone).toHaveBeenCalledWith(true);
+    },
+  );
+
+  it("remembers a lost answer when the same link is opened again", async () => {
+    const lost = { completeEmailChange: jest.fn().mockRejectedValue(new Error("offline")) };
+    const first = await render(
+      <EmailChangeLinkScreen api={lost} onDone={jest.fn()} token="opened-twice" />,
+    );
+    expect(await first.findByText("No pudimos verificar tu enlace")).toBeOnTheScreen();
+    await first.unmount();
+
+    const spent = { completeEmailChange: jest.fn().mockResolvedValue({ status: "expired" }) };
+    const again = await render(
+      <EmailChangeLinkScreen api={spent} onDone={jest.fn()} token="opened-twice" />,
+    );
+    expect(await again.findByText("Enlace ya utilizado")).toBeOnTheScreen();
+  });
+
+  it("still calls a malformed link not valid", async () => {
+    const refused = new AuthenticationApiError("refused", 400, "validation_failed", 0);
+    const screen = await render(
+      <EmailChangeLinkScreen
+        api={{ completeEmailChange: jest.fn().mockRejectedValue(refused) }}
+        onDone={jest.fn()}
+        token="malformed"
+      />,
+    );
+    expect(await screen.findByText("Enlace no válido")).toBeOnTheScreen();
   });
 
   // C26e: the address is taken, so the result disc's mail glyph is Destructivo.
