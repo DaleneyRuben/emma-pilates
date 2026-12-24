@@ -59,6 +59,7 @@ describe("Staff day strip", () => {
       <DayStrip
         dates={dates}
         onSelect={noop}
+        outlined
         selected="2026-11-23"
         tall
         testIDPrefix="day"
