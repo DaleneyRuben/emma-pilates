@@ -25,17 +25,18 @@ const methods: Record<StaffInvoiceDto["method"], string> = {
 };
 
 const invoiceState = (invoice: StaffInvoiceDto) =>
-  invoice.invoiceIssued === null
-    ? invoice.voided
-      ? "Sin emitir"
-      : "Por emitir"
-    : "Emitida";
+  invoice.invoiceIssued === null ? "Por emitir" : "Emitida";
 
 function InvoiceBody({ invoice }: { invoice: StaffInvoiceDto }) {
   const [replacing, setReplacing] = useState(false);
   const data = invoice.invoiceData;
+  // RW-pagos-factura-conflicto: voided while its file went up, the field
+  // stays to say that the file did not arrive.
+  const [conflict, setConflict] = useState(false);
   const canUpload =
-    data !== null && !invoice.voided && (invoice.file === null || replacing);
+    data !== null &&
+    (!invoice.voided || conflict) &&
+    (invoice.file === null || replacing);
 
   return (
     <SidePanelBody>
@@ -45,7 +46,7 @@ function InvoiceBody({ invoice }: { invoice: StaffInvoiceDto }) {
           {formatBolivianos(invoice.amountDueCentavos)}
         </SummaryRow>
         <SummaryRow label="Cómo pagó">{methods[invoice.method]}</SummaryRow>
-        {invoice.confirmedAt === null ? null : (
+        {invoice.confirmedAt === null || invoice.voided ? null : (
           <SummaryRow label="Confirmado">
             <span className="tabular">
               {formatDateTime(invoice.confirmedAt)}
@@ -56,7 +57,7 @@ function InvoiceBody({ invoice }: { invoice: StaffInvoiceDto }) {
           <SummaryRow label="Estado">Anulado</SummaryRow>
         ) : null}
       </SummaryBlock>
-      {invoice.voided ? (
+      {invoice.voided && !conflict ? (
         <NeutralNotice icon="info" still>
           Pago anulado
         </NeutralNotice>
@@ -77,8 +78,11 @@ function InvoiceBody({ invoice }: { invoice: StaffInvoiceDto }) {
         }
       >
         {data === null ? (
-          <SummaryRow label="Sin factura">
-            La clienta no la pidió al pagar.
+          <SummaryRow label="Factura">
+            <span className="flex flex-col">
+              <span>Sin factura</span>
+              <span>La clienta no la pidió al pagar.</span>
+            </span>
           </SummaryRow>
         ) : (
           <>
@@ -111,6 +115,7 @@ function InvoiceBody({ invoice }: { invoice: StaffInvoiceDto }) {
           paymentId={invoice.paymentId}
           clientName={invoice.clientName}
           onUploaded={() => setReplacing(false)}
+          onConflict={() => setConflict(true)}
         />
       ) : null}
     </SidePanelBody>

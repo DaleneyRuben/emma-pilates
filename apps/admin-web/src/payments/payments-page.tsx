@@ -163,7 +163,6 @@ export function PaymentsPage({
         beside
         detailWidth={440}
         detailHead={(row) => ({
-          compact: true,
           line: `${row.clientName} · ${row.planName}`,
         })}
         template={paymentTemplate}

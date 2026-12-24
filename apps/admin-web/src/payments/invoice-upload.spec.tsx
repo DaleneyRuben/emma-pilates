@@ -206,12 +206,14 @@ describe("Dinero › Pagos invoice upload", () => {
   });
 
   it("names the conflict when the payment can no longer take an invoice", async () => {
+    let voided = false;
     server.use(
-      http.get(apiUrl(invoicePath), () => jsonResponse(view())),
+      http.get(apiUrl(invoicePath), () => jsonResponse(view({ voided }))),
       ...uploadHandlers({ polls: 0 }),
-      http.put(apiUrl(invoicePath), () =>
-        problemResponse(409, "payment_voided"),
-      ),
+      http.put(apiUrl(invoicePath), () => {
+        voided = true;
+        return problemResponse(409, "payment_voided");
+      }),
     );
     const { user, panel } = await open();
 
@@ -220,11 +222,12 @@ describe("Dinero › Pagos invoice upload", () => {
       pdf(),
     );
 
+    // The sale is read again and says so; the refusal stays (3-A5-06).
+    expect(await within(panel).findByText("Anulado")).toBeVisible();
     expect(
-      await within(panel).findByText(
-        "Este pago fue anulado y ya no recibe factura.",
-      ),
+      within(panel).getByText("Este pago fue anulado y ya no recibe factura."),
     ).toBeVisible();
+    expect(within(panel).queryByText("No se subió")).not.toBeInTheDocument();
     expect(
       within(panel).queryByRole("button", { name: "Reintentar" }),
     ).not.toBeInTheDocument();

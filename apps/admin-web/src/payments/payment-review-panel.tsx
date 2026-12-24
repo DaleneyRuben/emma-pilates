@@ -61,9 +61,7 @@ function Decided({ review }: { review: PaymentReviewDto }) {
       </NeutralNotice>
       <SummaryRows>
         <SummaryRow label="Estado">{stateLabels[review.state]}</SummaryRow>
-        {review.rejectionReason ? (
-          <SummaryRow label="Motivo">{review.rejectionReason}</SummaryRow>
-        ) : null}
+        <SummaryRow label="Motivo">{review.rejectionReason || "—"}</SummaryRow>
       </SummaryRows>
     </>
   );
@@ -101,16 +99,19 @@ function InvoiceRequest({ review }: { review: PaymentReviewDto }) {
     <>
       <SummaryBlock title="Factura">
         {data === null ? (
-          <SummaryRow label="Sin factura">No la pidió</SummaryRow>
+          <SummaryRow label="Factura">
+            <span className="flex flex-col">
+              <span>Sin factura</span>
+              <span>No la pidió</span>
+            </span>
+          </SummaryRow>
         ) : (
           <>
             <SummaryRow label="NIT o CI" figure>
               {data.taxId}
             </SummaryRow>
             <SummaryRow label="A nombre de">{data.name}</SummaryRow>
-            {review.state === "pending" ? (
-              <SummaryRow label="Estado">Por emitir</SummaryRow>
-            ) : null}
+            <SummaryRow label="Estado">Por emitir</SummaryRow>
           </>
         )}
       </SummaryBlock>

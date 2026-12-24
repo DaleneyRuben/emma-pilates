@@ -109,10 +109,12 @@ export function useUploadInvoice(paymentId: string) {
     },
     onSuccess: settle,
     // The payment changed meanwhile (a void, say): read it again.
-    onError: () =>
-      queryClient.invalidateQueries({
+    // Not awaited, so the field learns of its refusal before the panel changes.
+    onError: () => {
+      void queryClient.invalidateQueries({
         queryKey: getGetStaffPaymentInvoiceQueryKey(paymentId),
-      }),
+      });
+    },
   });
 }
 
