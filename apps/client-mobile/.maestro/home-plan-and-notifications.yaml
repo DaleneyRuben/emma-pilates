@@ -126,10 +126,13 @@ env:
 - tapOn: "Volver.*"
 - extendedWaitUntil:
     visible:
-      text: ".*Tu clase de .* fue cancelada.*"
+      text: "Clase cancelada: .*La clase volvió a tu plan.*"
     timeout: 10000
+- assertVisible: "Reservar otra clase"
+- assertVisible: "Elegir otro horario"
+# The row itself, not its link, opens Mis reservas.
 - tapOn:
-    text: ".*Tu clase de .* fue cancelada.*"
+    text: "Clase cancelada: .*La clase volvió a tu plan.*"
 - extendedWaitUntil:
     visible: "Próximas"
     timeout: 10000
