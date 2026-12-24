@@ -102,6 +102,8 @@
   --text-cifra-grande--line-height: 1;
   --text-monto: 3.125rem;
   --text-monto--line-height: 1;
+  --text-dia: 2.625rem;
+  --text-dia--line-height: 1.08;
   --text-cifra: 1.625rem;
   --text-cifra--line-height: 1;
   --text-titulo-seccion: 1.5rem;
@@ -293,6 +295,16 @@
   @media (width >= 700px) {
     font-size: var(--text-monto);
   }
+}
+
+/* The day of the class a dialog ends (16B). */
+@utility tipo-dia {
+  font-family: var(--font-titular);
+  font-size: var(--text-dia);
+  font-weight: 400;
+  line-height: var(--text-dia--line-height);
+  letter-spacing: normal;
+  text-transform: none;
 }
 
 /* The four lines of a class in a narrow day of the week (4A). */

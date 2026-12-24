@@ -29,6 +29,8 @@ describe("the admin web theme", () => {
       "--text-cifra-grande--line-height: 1",
       "--text-monto: 3.125rem",
       "--text-monto--line-height: 1",
+      "--text-dia: 2.625rem",
+      "--text-dia--line-height: 1.08",
       "--text-cifra: 1.625rem",
       "--text-cifra--line-height: 1",
       "--text-titulo-seccion: 1.5rem",

@@ -16214,3 +16214,14 @@ D. **A week with no class** has no key.
 E. **The browser's own letter size at 20 px:** the hours grow and nothing is cut.
 
 Specs: `schedule-names.spec.tsx`, `block-names.spec.ts`, `schedule-week-look.spec.tsx`, `cancelled-sessions.spec.tsx`.
+
+## Test 289: which class is about to be cancelled (2026-12-24)
+
+Admin web, Horario. 16B of the owner's review. No contract change.
+
+A. **Cancel a class.** Editar › **Cancelar esta clase**: the dialog has the day large, the class, its hours and who teaches it. Under them one row each: the bookings and the classes given back, the notice, and «No se puede deshacer.». A class with no bookings has one row, «No tiene reservas. Se cancela y desaparece de la app.».
+B. **End a series.** Serie semanal › **Terminar la serie**: «Cada lun» with the hours and the teacher of the series, also when someone stands in for her in the open class. Two rows say which classes are cancelled and which stay, then the date.
+C. **Sizes.** 480 px in the middle from 1024 px wide; on a phone and an upright tablet it comes from the bottom.
+D. **Too late.** Let the class start with the dialog open and confirm: it closes and the panel says why, as before.
+
+Specs: `class-to-end.spec.tsx`, `cancel-session-window.spec.tsx`, `cancel-session-unreached.spec.tsx`, `session-edit.spec.tsx`.

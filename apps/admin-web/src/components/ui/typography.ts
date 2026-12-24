@@ -25,6 +25,8 @@ export const typeScale = {
   "cifra-grande": { family: "Oranienbaum", size: 38, weight: 400 },
   /** The amount to compare with a receipt (1A). */
   monto: { family: "Oranienbaum", size: 50, narrow: 42, weight: 400 },
+  /** The day of the class a dialog ends (16B). */
+  dia: { family: "Oranienbaum", size: 42, weight: 400 },
   /** A figure in a small card, and a section title. */
   cifra: { family: "Crimson Pro", size: 26, weight: 600 },
   /** The title of a panel, a dialog, a block. */
