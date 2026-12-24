@@ -156,6 +156,48 @@ describe("El dinero no llegó (Observar pago)", () => {
     expect(screen.queryByTestId("observe-sheet")).toBeNull();
   });
 
+  // Audit 2-40: the sheet covers the screen, so what failed is said in it.
+  it("says in the open sheet that it was not recorded", async () => {
+    const { row, screen } = await openReview(reviewOf({}), {
+      "POST /api/v1/administrator/payments/payment-1/observe": () =>
+        jsonResponse({ code: "internal_error", status: 500 }, 500),
+    });
+    await fireEvent.press(row);
+    await fireEvent.press(await screen.findByTestId("review-observe"));
+    await fireEvent.changeText(await screen.findByTestId("observe-reason"), "No llegó.");
+    await fireEvent.press(screen.getByTestId("observe-confirm"));
+
+    expect(
+      await within(screen.getByTestId("observe-sheet")).findByText(
+        "No pudimos registrar la decisión. Inténtalo de nuevo.",
+      ),
+    ).toBeOnTheScreen();
+    expect(screen.getAllByTestId("review-failure-notice")).toHaveLength(1);
+  });
+
+  // Audit 2-35: trying again could never work; the payment shows as it stands.
+  it("shows the decision somebody else took first", async () => {
+    let decided = false;
+    const { row, screen } = await openReview(reviewOf({ state: "pending", decidedAt: null }), {
+      "/api/v1/administrator/payments/payment-1": () =>
+        jsonResponse(
+          decided
+            ? reviewOf({ state: "rejected", rejectionReason: "El monto no coincide." })
+            : reviewOf({ state: "pending", decidedAt: null }),
+        ),
+      "POST /api/v1/administrator/payments/payment-1/confirm": () => {
+        decided = true;
+        return jsonResponse({ code: "payment_confirmation_conflict", status: 409 }, 409);
+      },
+    });
+    await fireEvent.press(row);
+    await fireEvent.press(await screen.findByTestId("review-confirm"));
+
+    expect(await screen.findByRole("header", { name: "Pago de Valeria" })).toBeOnTheScreen();
+    expect(screen.queryByTestId("review-confirm")).toBeNull();
+    expect(screen.queryByText("No pudimos registrar la decisión. Inténtalo de nuevo.")).toBeNull();
+  });
+
   it("shows who observed it and why while it is on hold, and offers no second observation", async () => {
     const { row, screen } = await openReview(
       reviewOf({

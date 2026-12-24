@@ -32,7 +32,7 @@ import { ActionBlock, RowCard } from "../ui/card-pieces";
 import { ClippedFormScrollView } from "../ui/foot-column";
 import { PlainRow } from "../ui/plain-rows";
 import { usePreviousScreenLabel } from "../ui/previous-screen-label";
-import { createAdministratorApi } from "./administrator-api";
+import { AdministratorApiError, createAdministratorApi } from "./administrator-api";
 import { describeSale } from "./administrator-format";
 import type { PaymentsNotice } from "./pending-payments-screen";
 import { PaymentBreakdown } from "./payment-breakdown";
@@ -130,6 +130,24 @@ export function PaymentReview({
   }
   const payment = loaded;
 
+  /** Somebody else decided it first: the payment as it stands now, with nothing to repeat. */
+  const showDecidedMeanwhile = async () => {
+    const latest = await review.refetch();
+    const now = latest.data?.status === 200 ? latest.data.data : undefined;
+    if (
+      now === undefined ||
+      (now.state === payment.state &&
+        now.regularizationPending === payment.regularizationPending &&
+        now.paused === payment.paused)
+    ) {
+      return;
+    }
+    setFailure(null);
+    setRejecting(false);
+    setObserving(false);
+    await queryClient.invalidateQueries();
+  };
+
   const decide = async (
     action: () => Promise<unknown>,
     after: (() => void | Promise<void>) | null,
@@ -140,8 +158,11 @@ export function PaymentReview({
       await action();
       await queryClient.invalidateQueries();
       await after?.();
-    } catch {
+    } catch (error) {
       setFailure("No pudimos registrar la decisión. Inténtalo de nuevo.");
+      if (error instanceof AdministratorApiError && error.code?.includes("conflict") === true) {
+        await showDecidedMeanwhile();
+      }
     }
     setSubmitting(false);
   };
@@ -234,7 +255,7 @@ export function PaymentReview({
         />
         {observable ? (
           <ActionBlock>
-            {failureRow}
+            {observing ? null : failureRow}
             <OutlinedButton
               label="El dinero no llegó"
               onPress={() => setObserving(true)}
@@ -248,7 +269,11 @@ export function PaymentReview({
       <ReviewObserveSheet
         busy={submitting}
         clientName={payment.clientName}
-        onDismiss={() => setObserving(false)}
+        failureRow={failureRow}
+        onDismiss={() => {
+          setObserving(false);
+          setFailure(null);
+        }}
         onObserve={(reason) =>
           void decide(
             () => api.observePayment(payment.id, reason),
