@@ -309,6 +309,8 @@ export class PrismaClientRegistrationUnitOfWork implements ClientRegistrationUni
               emailVerifiedAt: true,
               activatedAt: true,
               pendingExpiresAt: true,
+              disabledAt: true,
+              deletedAt: true,
             },
           },
         },
@@ -319,6 +321,18 @@ export class PrismaClientRegistrationUnitOfWork implements ClientRegistrationUni
         token.purpose !== AuthenticationTokenPurpose.VERIFICATION
       ) {
         return 'invalid';
+      }
+
+      // This link already activated the Account and the answer was lost. Past
+      // its lifetime it says nothing about the Account to whoever holds it.
+      if (
+        token.usedAt !== null &&
+        token.expiresAt > verification.now &&
+        token.usedAt.getTime() === token.account.activatedAt?.getTime() &&
+        token.account.disabledAt === null &&
+        token.account.deletedAt === null
+      ) {
+        return 'verified';
       }
 
       if (

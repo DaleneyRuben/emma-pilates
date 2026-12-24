@@ -131,6 +131,7 @@ En cada venta: NIT o CI, nombre o razón social, y una marca de "factura emitida
 - La amiga recibe **una clase gratis, una sola vez en su vida**, en una clase con cupo libre que **no sea el último cupo**.
 - Cada anfitriona puede invitar a **una amiga por mes**.
 - Si la amiga compra un plan, la anfitriona gana **+1 clase** en su plan vigente (o en el siguiente, si no tiene uno activo).
+- El orden no importa: la anfitriona recibe su clase, una sola vez, cuando su amiga ya pagó y ya activó su cuenta (24-12-2026).
 
 ### 5.4 Campañas
 

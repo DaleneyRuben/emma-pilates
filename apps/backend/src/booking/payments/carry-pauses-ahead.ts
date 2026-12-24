@@ -1,0 +1,117 @@
+import type { Prisma } from '../../generated/prisma/client';
+import { PaymentMethod } from '../../generated/prisma/client';
+import type { AuditActor } from '../../system-identity/authentication/audit-actor';
+import { pauseCarriedAction } from '../health-pause/absorbed-days';
+import { readClosedDays } from '../studio-closures/read-closed-days';
+import {
+  loadLivePauses,
+  pausesReached,
+  takePauses,
+  type LivePause,
+} from './carry-pauses';
+
+type Transaction = Prisma.TransactionClient;
+
+type LastPlan = {
+  id: string;
+  paymentId: string;
+  startsOn: Date;
+  endsOn: Date;
+};
+
+const readLastPaidPlan = async (
+  transaction: Transaction,
+  clientId: string,
+): Promise<LastPlan | null> => {
+  const plan = await transaction.subscription.findFirst({
+    where: {
+      clientId,
+      endedByVoid: false,
+      payment: { method: { not: PaymentMethod.COURTESY } },
+    },
+    orderBy: [{ startsOn: 'desc' }, { createdAt: 'desc' }],
+    select: { id: true, paymentId: true, startsOn: true, endsOn: true },
+  });
+  return plan === null || plan.paymentId === null
+    ? null
+    : { ...plan, paymentId: plan.paymentId };
+};
+
+/**
+ * Her last paid plan and the pauses it may still reach: each starts after the
+ * end a renewal left its own plan with, so its days count for no plan yet.
+ */
+export const readPausesAhead = async (
+  transaction: Transaction,
+  clientId: string,
+): Promise<{ plan: LastPlan; pauses: LivePause[] } | null> => {
+  const plan = await readLastPaidPlan(transaction, clientId);
+  if (plan === null) return null;
+  const pauses: LivePause[] = [];
+  for (const pause of await loadLivePauses(transaction, {
+    clientId,
+    since: plan.startsOn,
+    except: plan.id,
+  })) {
+    const own = await transaction.subscription.findUniqueOrThrow({
+      where: { id: pause.subscriptionId },
+      select: { endsOn: true },
+    });
+    if (pause.startsOn <= own.endsOn) continue;
+    const cut = await transaction.auditRecord.count({
+      where: {
+        actionCode: 'subscription.ended_early',
+        targetId: pause.subscriptionId,
+      },
+    });
+    const counted = await transaction.auditRecord.count({
+      where: {
+        actionCode: pauseCarriedAction,
+        targetId: pause.id,
+        correlationId: plan.paymentId,
+      },
+    });
+    if (cut > 0 && counted === 0) pauses.push(pause);
+  }
+  return pauses.length === 0 ? null : { plan, pauses };
+};
+
+/**
+ * After something lengthened her plans: the last one takes the pauses it now
+ * reaches, as a new plan does. `counted` says its end has their days already.
+ */
+export const carryPausesAhead = async (
+  transaction: Transaction,
+  input: {
+    clientId: string;
+    actor: AuditActor;
+    now: Date;
+    counted?: true;
+  },
+): Promise<void> => {
+  const ahead = await readPausesAhead(transaction, input.clientId);
+  if (ahead === null) return;
+  const { plan, pauses } = ahead;
+  const reached = pausesReached(
+    plan,
+    pauses,
+    await readClosedDays(transaction),
+  );
+  if (reached.length === 0) return;
+  await takePauses(
+    transaction,
+    {
+      clientId: input.clientId,
+      paymentId: plan.paymentId,
+      subscriptionId: plan.id,
+      actor: input.actor,
+      now: input.now,
+    },
+    reached,
+  );
+  if (input.counted === true) return;
+  await transaction.subscription.update({
+    where: { id: plan.id },
+    data: { endsOn: reached.at(-1)!.planEndsOn },
+  });
+};

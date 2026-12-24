@@ -8,12 +8,18 @@ import {
 } from '../../system-identity/authentication/audit-actor';
 import type { AuthenticatedPrincipal } from '../../system-identity/authentication/resolve-authenticated-principal';
 import { boliviaDate } from '../../time/bolivia-time';
-import { decideRenewal, type RenewalDecision } from './early-renewal';
+import {
+  decideRenewal,
+  type ClassesThatMove,
+  type RenewalDecision,
+} from './early-renewal';
 import { PaymentRuleError } from './payment-errors';
 import type { ActiveSubscriptionFacts } from './purchase-eligibility';
 import { resolveStartDate } from './start-date';
 import { loadActiveSubscription } from './subscription-allocation';
 import { computeSubscriptionTerm } from './subscription-term';
+import { usableDaysIn } from './usable-days';
+import { readClosedDays } from '../studio-closures/read-closed-days';
 
 type Transaction = Prisma.TransactionClient;
 
@@ -95,7 +101,7 @@ export const allocateStartDate = (input: {
   startsOn: Date;
   subscriptionIdToEndEarly: string | null;
   endsOn?: Date;
-  classesMove?: true;
+  classesMove?: ClassesThatMove;
 } => {
   const running =
     input.active !== null &&
@@ -145,6 +151,11 @@ export const allocateStartDate = (input: {
     lastBookedOn !== null &&
     renewal.startsOn.getTime() <= lastBookedOn.getTime()
   ) {
+    // Paid already, for a day her pass could not know when she booked: the
+    // class passes to the Plan with what pays for it (owner, 2026-12-24).
+    if (input.sold === true && input.active.guestPass === true) {
+      return { ...renewal, classesMove: 'booked' };
+    }
     throw rule(
       'start_date_before_booked_class',
       'The Plan must start after the class the current pass holds',
@@ -197,6 +208,8 @@ type PlanCut = {
   actor: AuditActor;
   now: Date;
   paymentId: string;
+  /** It takes only closed days, so her pauses keep what they gave the Plan. */
+  keepsPausedDays?: true;
 };
 
 // The audit is what a void reads to give the days back.
@@ -223,7 +236,15 @@ export const cutSubscription = async (
     });
   }
   const { actor } = input;
-  const pausedDays = await pausedDaysOf(transaction, input.subscriptionId);
+  const usableDays = await usableDaysIn(
+    transaction,
+    { id: input.subscriptionId, ...current },
+    await readClosedDays(transaction),
+  );
+  const pausedDays =
+    input.keepsPausedDays === true
+      ? {}
+      : await pausedDaysOf(transaction, input.subscriptionId);
   await transaction.auditRecord.create({
     data: {
       actionCode: 'subscription.ended_early',
@@ -243,6 +264,7 @@ export const cutSubscription = async (
         expired,
         renewalStartsOn: civil(input.startsOn),
         paymentId: input.paymentId,
+        usableDays,
         ...pausedDays,
       },
     },

@@ -353,12 +353,63 @@ describe('account email change (PostgreSQL)', () => {
     ]);
 
     await expect(
-      gateway.complete({ tokenDigest: issued.digest, now: later(31) }),
-    ).resolves.toBe('expired');
-    await expect(
       gateway.complete({ tokenDigest: Buffer.from('unknown'), now }),
     ).resolves.toBe('invalid');
   });
+
+  // Audit finding 1-57: her phone lost the first answer and asks again.
+  it('answers the same link again as changed while the address is still hers, and writes nothing', async () => {
+    const { accountId } = await activeAccount();
+    const newEmail = `${randomUUID()}@example.com`;
+    const { issued, outcome } = request(accountId, newEmail);
+    await outcome;
+    const complete = (minutes: number) =>
+      gateway.complete({ tokenDigest: issued.digest, now: later(minutes) });
+    await expect(complete(30)).resolves.toBe('changed');
+    const recorded = await audits(accountId);
+
+    await expect(complete(31)).resolves.toBe('changed');
+    await expect(audits(accountId)).resolves.toEqual(recorded);
+    await expect(
+      prisma.account.findUniqueOrThrow({ where: { id: accountId } }),
+    ).resolves.toMatchObject({ emailVerifiedAt: later(30) });
+
+    await prisma.account.update({
+      where: { id: accountId },
+      data: { email: `${randomUUID()}@example.com` },
+    });
+    await expect(complete(32)).resolves.toBe('expired');
+  });
+
+  // An old link must say nothing about an account to whoever holds it.
+  it.each(['past its lifetime', 'on a disabled account'])(
+    'answers a link that did its work as expired %s',
+    async (when) => {
+      const { accountId } = await activeAccount();
+      const { issued, outcome } = request(
+        accountId,
+        `${randomUUID()}@example.com`,
+      );
+      await outcome;
+      const complete = (minutes: number) =>
+        gateway.complete({ tokenDigest: issued.digest, now: later(minutes) });
+      await expect(complete(30)).resolves.toBe('changed');
+      if (when === 'on a disabled account') {
+        await prisma.account.update({
+          where: { id: accountId },
+          data: { disabledAt: later(31) },
+        });
+        await expect(complete(32)).resolves.toBe('expired');
+        return;
+      }
+      const { expiresAt } = await prisma.authenticationToken.findFirstOrThrow({
+        where: { accountId, purpose: 'EMAIL_CHANGE' },
+      });
+      await expect(
+        gateway.complete({ tokenDigest: issued.digest, now: expiresAt }),
+      ).resolves.toBe('expired');
+    },
+  );
 
   it('refuses to complete once the link expired or the address was taken meanwhile', async () => {
     const { accountId } = await activeAccount();

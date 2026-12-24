@@ -43,6 +43,25 @@ type PausedPlans = {
   freezeEffects: readonly { freeze: { subscriptionId: string } }[];
 };
 
+// The renewal did not absorb the days it took with it: all of them when the
+// whole pause went, or those of the half that did.
+const daysCarried = async (
+  transaction: Pick<Prisma.TransactionClient, 'auditRecord'>,
+  pauseId: string,
+  correlationId: string,
+  all: number,
+): Promise<number> => {
+  const carried = await transaction.auditRecord.findMany({
+    where: { actionCode: pauseCarriedAction, correlationId },
+    select: { targetId: true, metadata: true },
+  });
+  if (carried.some(({ targetId }) => targetId === pauseId)) return all;
+  const half = carried
+    .map(({ metadata }) => metadata as { splitFrom?: string; days: number })
+    .find(({ splitFrom }) => splitFrom === pauseId);
+  return half?.days ?? 0;
+};
+
 /**
  * The cuts that already took what this pause did: its days on the plan it is
  * on, and every plan cut since, whose Freezes it cannot give back any more.
@@ -76,15 +95,10 @@ export const readCutsOfPause = async (
     if (standing === 0) continue;
     cutPlans.add(targetId);
     if (targetId !== pause.subscriptionId) continue;
-    // One the renewal had taken and that came back brought its own days.
-    const carried = await transaction.auditRecord.count({
-      where: {
-        actionCode: pauseCarriedAction,
-        targetId: pause.id,
-        correlationId,
-      },
-    });
-    if (carried === 0) absorbedDays = Math.max(absorbedDays, days);
+    absorbedDays = Math.max(
+      absorbedDays,
+      days - (await daysCarried(transaction, pause.id, correlationId, days)),
+    );
   }
   return { absorbedDays, cutPlans };
 };

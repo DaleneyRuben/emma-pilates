@@ -94,7 +94,7 @@ export const createPrismaVoidPayment = (
       now: input.now,
     };
     // Before her pauses end with the plan: those it took from another go back.
-    const changedSince = await handBackCarriedPauses(transaction, {
+    await handBackCarriedPauses(transaction, {
       ...voided,
       paymentId: payment.id,
     });
@@ -119,11 +119,10 @@ export const createPrismaVoidPayment = (
       data: { endsOn, endedByVoid: true },
     });
     // First: what follows asks which plans she still has.
-    const cutPlans = await restorePlansCutBySale(
-      transaction,
-      { ...voided, paymentId: payment.id },
-      changedSince,
-    );
+    const cutPlans = await restorePlansCutBySale(transaction, {
+      ...voided,
+      paymentId: payment.id,
+    });
     await returnMovedClasses(transaction, {
       clientId: payment.clientId,
       paymentId: payment.id,
@@ -220,9 +219,12 @@ export const createPrismaVoidPayment = (
         category: 'subscription_payment',
         type: 'purchase_voided',
         businessEventKey: `payment-voided:${payment.id}`,
-        // BG-2 (board C19): one short line.
+        // BG-2 (board C19): one short line; her classes only when one went.
         title: 'Compra anulada',
-        message: `Anulamos tu ${payment.planNameSnapshot} y tus reservas desde hoy.`,
+        message:
+          future.length === 0
+            ? `Anulamos tu ${payment.planNameSnapshot}.`
+            : `Anulamos tu ${payment.planNameSnapshot} y tus reservas desde hoy.`,
         destination: { type: 'subscription', id: null },
         occurredAt: input.now,
       });

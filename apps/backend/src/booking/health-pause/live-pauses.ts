@@ -1,4 +1,48 @@
 import type { Prisma } from '../../generated/prisma/client';
+import { FreezeState } from '../../generated/prisma/client';
+import { addCivilDays } from '../../time/bolivia-time';
+import type { CivilRange } from '../studio-closures/closed-days';
+
+/**
+ * Pauses with no day between them, joined. A renewal that begins inside one
+ * leaves it in two rows (booking ADR-0005), and she is away once.
+ */
+export const joinPauses = (pauses: readonly CivilRange[]): CivilRange[] => {
+  const joined: CivilRange[] = [];
+  for (const { startsOn, endsOn } of [...pauses].sort(
+    (one, other) => one.startsOn.getTime() - other.startsOn.getTime(),
+  )) {
+    const last = joined.at(-1);
+    if (last === undefined || startsOn > addCivilDays(last.endsOn, 1)) {
+      joined.push({ startsOn, endsOn });
+    } else if (endsOn > last.endsOn) {
+      last.endsOn = endsOn;
+    }
+  }
+  return joined;
+};
+
+/** The whole pause a day of hers is in, Freezes and health pauses alike. */
+export const readWholePause = async (
+  reader: Pick<Prisma.TransactionClient, 'freeze' | 'healthPause'>,
+  clientId: string,
+  day: Date,
+): Promise<CivilRange | null> => {
+  const where = { clientId, deletedAt: null };
+  const select = { startsOn: true, endsOn: true } as const;
+  const [freezes, pauses] = await Promise.all([
+    reader.freeze.findMany({
+      where: { ...where, state: FreezeState.APPROVED },
+      select,
+    }),
+    reader.healthPause.findMany({ where, select }),
+  ]);
+  return (
+    joinPauses([...freezes, ...pauses]).find(
+      (pause) => pause.startsOn <= day && day <= pause.endsOn,
+    ) ?? null
+  );
+};
 
 const covering = (clientIds: readonly string[], day: Date) => ({
   clientId: { in: [...clientIds] },
@@ -41,7 +85,7 @@ export const readPlanPauses = async (
   const rows = await reader.$queryRaw<
     { clientId: string; startsOn: Date; endsOn: Date }[]
   >`
-    SELECT DISTINCT ON (p.client_id) p.client_id AS "clientId",
+    SELECT p.client_id AS "clientId",
            p.starts_on AS "startsOn", p.ends_on AS "endsOn"
     FROM (
       SELECT client_id, subscription_id, starts_on, ends_on
@@ -57,11 +101,15 @@ export const readPlanPauses = async (
       AND p.ends_on >= ${day}::date
       AND NOT s.ended_by_void
     ORDER BY p.client_id, p.starts_on`;
+  const pauses = new Map<string, CivilRange[]>();
+  for (const { clientId, ...dates } of rows) {
+    pauses.set(clientId, [...(pauses.get(clientId) ?? []), dates]);
+  }
   return new Map(
-    rows.map(({ clientId, ...dates }) => [
-      clientId,
-      { ...dates, running: dates.startsOn <= today },
-    ]),
+    [...pauses].map(([clientId, own]) => {
+      const [first] = joinPauses(own);
+      return [clientId, { ...first, running: first.startsOn <= today }];
+    }),
   );
 };
 

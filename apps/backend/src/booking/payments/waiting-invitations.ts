@@ -1,5 +1,7 @@
 import type { Prisma } from '../../generated/prisma/client';
-import { paidPlanWhere } from './host-paid-plan';
+import { PaymentState, SubscriptionState } from '../../generated/prisma/client';
+import { everPaidPlanWhere } from './host-paid-plan';
+import { realPaymentWhere } from './gift-class-history';
 import {
   decideWaitingInvitations,
   type WaitingInvitation,
@@ -10,15 +12,18 @@ type Reader = Pick<
   'subscription' | 'guestPass' | 'clientAcquisition' | 'studioSettingsVersion'
 >;
 
-/** The friends of a host who wait for her Plan's first day. */
+/**
+ * The friends of a host with no Guest Pass whose invitation counts: they wait
+ * for her Plan's first day, or bought before they registered.
+ */
 export const readWaitingInvitations = async (
   reader: Reader,
   hostClientId: string,
 ): Promise<WaitingInvitation[]> => {
   const plans = await reader.subscription.findMany({
-    where: { ...paidPlanWhere, clientId: hostClientId },
+    where: { ...everPaidPlanWhere, clientId: hostClientId },
     orderBy: [{ startsOn: 'asc' }, { id: 'asc' }],
-    select: { startsOn: true, endsOn: true, activatedAt: true },
+    select: { startsOn: true, endsOn: true, activatedAt: true, state: true },
   });
   if (plans.length === 0) return [];
   const friends = await reader.clientAcquisition.findMany({
@@ -33,7 +38,18 @@ export const readWaitingInvitations = async (
     select: {
       clientId: true,
       client: {
-        select: { account: { select: { id: true, activatedAt: true } } },
+        select: {
+          account: { select: { id: true, activatedAt: true } },
+          payments: {
+            where: {
+              ...realPaymentWhere,
+              state: { in: [PaymentState.CONFIRMED, PaymentState.VOIDED] },
+            },
+            orderBy: [{ decidedAt: 'asc' }, { id: 'asc' }],
+            take: 1,
+            select: { decidedAt: true },
+          },
+        },
       },
     },
   });
@@ -47,7 +63,10 @@ export const readWaitingInvitations = async (
     select: { invitesPerHostPerMonth: true },
   });
   return decideWaitingInvitations({
-    plans,
+    plans: plans.map(({ state, ...plan }) => ({
+      ...plan,
+      over: state !== SubscriptionState.ACTIVE,
+    })),
     passes: passes.map(({ createdAt }) => createdAt),
     friends: friends.flatMap(({ clientId, client }) =>
       client.account?.activatedAt == null
@@ -57,6 +76,7 @@ export const readWaitingInvitations = async (
               friendClientId: clientId,
               registeredAt: client.account.activatedAt,
               accountId: client.account.id,
+              boughtAt: client.payments[0]?.decidedAt ?? null,
             },
           ],
     ),

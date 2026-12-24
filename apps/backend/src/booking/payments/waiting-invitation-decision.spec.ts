@@ -64,4 +64,65 @@ describe('the invitations that wait for the host’s Plan', () => {
       }),
     ).toEqual([]);
   });
+
+  describe('a friend who bought before she registered', () => {
+    const inForce = {
+      activatedAt: at('2026-12-01T15:00:00Z'),
+      startsOn: at('2026-12-01'),
+      endsOn: at('2026-12-30'),
+    };
+    const bought = (id: string, boughtAt: string, registeredAt: string) => ({
+      ...friend(id, registeredAt),
+      boughtAt: at(boughtAt),
+    });
+    const ana = bought('ana', '2026-12-20T15:00:00Z', '2027-01-05T15:00:00Z');
+
+    it('counts by the plan the host had on either day, over or not', () => {
+      const over = { ...inForce, over: true };
+      expect(waiting({ plans: [over], friends: [ana] })).toEqual(['ana']);
+      const later = {
+        ...inForce,
+        activatedAt: at('2026-12-28T15:00:00Z'),
+        endsOn: at('2027-01-20'),
+      };
+      expect(waiting({ plans: [later], friends: [ana] })).toEqual(['ana']);
+    });
+
+    it('does not count without one, or when she registered first', () => {
+      const paidAfter = { ...inForce, activatedAt: at('2027-01-06T15:00:00Z') };
+      expect(waiting({ plans: [paidAfter], friends: [ana] })).toEqual([]);
+      const registeredFirst = bought(
+        'sofia',
+        '2026-12-21T15:00:00Z',
+        '2026-12-20T15:00:00Z',
+      );
+      expect(waiting({ plans: [inForce], friends: [registeredFirst] })).toEqual(
+        [],
+      );
+    });
+
+    it('holds a place of the month and has no free class to open', () => {
+      expect(
+        decideWaitingInvitations({
+          plans: [inForce, plan],
+          passes: [],
+          friends: [
+            { ...friend('late', '2026-12-22T16:00:00Z') },
+            bought('first', '2026-12-20T15:00:00Z', '2026-12-22T15:00:00Z'),
+          ],
+          invitesPerMonth: 1,
+        }).map(({ friendClientId }) => friendClientId),
+      ).toEqual(['first']);
+      expect(
+        decideWaitingInvitations({
+          plans: [inForce],
+          passes: [],
+          friends: [
+            bought('first', '2026-12-20T15:00:00Z', '2026-12-22T15:00:00Z'),
+          ],
+          invitesPerMonth: 1,
+        }),
+      ).toMatchObject([{ freeClass: null }]);
+    });
+  });
 });

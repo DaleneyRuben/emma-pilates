@@ -10,8 +10,7 @@ type Reader = Pick<Prisma.TransactionClient, 'subscription'>;
 // A Courtesy Access and her own Guest Pass are both courtesy Payments, so
 // neither counts. A Subscription with no Payment is a Plan sold before the
 // app recorded payments.
-export const paidPlanWhere = {
-  state: SubscriptionState.ACTIVE,
+export const everPaidPlanWhere = {
   endedByVoid: false,
   OR: [
     { paymentId: null },
@@ -19,6 +18,11 @@ export const paidPlanWhere = {
       payment: { method: { not: PaymentMethod.COURTESY }, voidedAt: null },
     },
   ],
+} satisfies Prisma.SubscriptionWhereInput;
+
+export const paidPlanWhere = {
+  ...everPaidPlanWhere,
+  state: SubscriptionState.ACTIVE,
 } satisfies Prisma.SubscriptionWhereInput;
 
 const hasPlan = async (

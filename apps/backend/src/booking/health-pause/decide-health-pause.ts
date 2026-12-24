@@ -1,5 +1,8 @@
 import type { Prisma } from '../../generated/prisma/client';
 import { civilListDate } from '../../time/list-moment';
+import { pausesReached } from '../payments/carry-pauses';
+import { readPausesAhead } from '../payments/carry-pauses-ahead';
+import { noClosedDays } from '../studio-closures/closed-days';
 import { lastAttendedOn } from './health-pause-blocker';
 import { HealthPauseError } from './health-pause-errors';
 import {
@@ -12,6 +15,42 @@ import {
   type HealthPauseOutcome,
 } from './plan-health-pause';
 import type { StoredHealthPause } from './stored-health-pause';
+
+// Her last plan may now reach a pause that a renewal had left further ahead,
+// whose days count for no plan yet (booking ADR-0005).
+const withPausesAhead = async (
+  transaction: Prisma.TransactionClient,
+  {
+    clientId,
+    current,
+  }: { clientId: string; current: StoredHealthPause | null },
+  loaded: LoadedHealthPause,
+  outcome: HealthPauseOutcome,
+): Promise<HealthPauseOutcome> => {
+  const ahead = await readPausesAhead(transaction, clientId);
+  if (ahead === null) return outcome;
+  const touched = new Set([
+    ...outcome.freezes.map(({ id }) => id),
+    ...(current === null ? [] : [current.id]),
+  ]);
+  const plan = planDatesAfter(loaded, outcome).get(ahead.plan.id)!;
+  const last = pausesReached(
+    plan,
+    ahead.pauses.filter(({ id }) => !touched.has(id)),
+    loaded.facts.closedDays ?? noClosedDays,
+  ).at(-1);
+  if (last === undefined) return outcome;
+  const { planEndsOn } = last;
+  return ahead.plan.id === outcome.subscriptionId
+    ? { ...outcome, planEndsOn }
+    : {
+        ...outcome,
+        movedPlans: [
+          ...outcome.movedPlans.filter(({ id }) => id !== ahead.plan.id),
+          { id: ahead.plan.id, startsOn: plan.startsOn, endsOn: planEndsOn },
+        ],
+      };
+};
 
 /** The same decision for the preview and for the change it announces. */
 export const decideHealthPause = async (
@@ -30,7 +69,12 @@ export const decideHealthPause = async (
       : dates.startsOn;
   const loaded = await loadHealthPauseFacts(transaction, { ...input, since });
   const outcome = planHealthPause(loaded.facts, dates, current ?? undefined);
-  if (outcome.allowed) return { loaded, outcome };
+  if (outcome.allowed) {
+    return {
+      loaded,
+      outcome: await withPausesAhead(transaction, input, loaded, outcome),
+    };
+  }
   const attended = lastAttendedOn(loaded.facts);
   throw new HealthPauseError(
     outcome.code,

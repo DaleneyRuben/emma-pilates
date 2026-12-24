@@ -10,6 +10,7 @@ import {
 import { boliviaDate } from '../../time/bolivia-time';
 import type { NotificationRecorder } from '../../notifications/prisma-notification-store';
 import { promoteWaitlistInTransaction } from '../commands/waitlist-promotion';
+import { carryPausesAhead } from './carry-pauses-ahead';
 import type { ApprovedFreeze } from './decide-freeze';
 import { decideFreezeRequest } from './freeze';
 import {
@@ -237,6 +238,20 @@ export const approveFreeze = async (
     );
   }
   await writeFreezeMoves(transaction, input.freezeId, following.moves);
+  await carryPausesAhead(transaction, {
+    clientId: row.clientId,
+    actor: {
+      accountId: input.decidedByAccountId,
+      role: StaffRole.ADMINISTRATOR,
+      impersonationId: null,
+    },
+    now: input.decidedAt,
+  });
+  const { endsOn: planEndsOn } =
+    await transaction.subscription.findUniqueOrThrow({
+      where: { id: row.subscriptionId },
+      select: { endsOn: true },
+    });
   // Last, so the seats she leaves are offered with everything in place.
   const left = await transaction.booking.findMany({
     where: { id: { in: bookings.map(({ bookingId }) => bookingId) } },
@@ -249,7 +264,7 @@ export const approveFreeze = async (
       recordNotification: input.recordNotification,
     });
   }
-  return { cancelled: cancelledBookings, planEndsOn: decision.extendedEndsOn };
+  return { cancelled: cancelledBookings, planEndsOn };
 };
 
 export const refuseFreeze = async (

@@ -45,9 +45,13 @@ const findRewardSubscription = async (
   });
 };
 
-// She bought before her free class opened: with no pass to hold the reward,
-// it goes straight to the host's Plan, once for each friend.
-const grantRewardWithoutPass = async (
+/**
+ * She bought before her free class opened, or before she registered: with no
+ * pass to hold the reward, it goes straight to the host's Plan, once for each
+ * friend. With no Plan to take it the host is told that her next one will, and
+ * the hourly job (`reward-hosts-without-pass.ts`) gives it then.
+ */
+export const grantRewardWithoutPass = async (
   transaction: Transaction,
   input: {
     friendClientId: string;
@@ -56,37 +60,37 @@ const grantRewardWithoutPass = async (
     correlationId: string;
     recordNotification: NotificationRecorder;
   },
-): Promise<void> => {
+): Promise<boolean> => {
   const acquisition = await transaction.clientAcquisition.findFirst({
     where: { clientId: input.friendClientId, deletedAt: null },
     select: { referrerClientId: true },
   });
   const hostClientId = acquisition?.referrerClientId ?? null;
-  if (hostClientId === null) return;
+  if (hostClientId === null) return false;
   const waiting = await readWaitingInvitations(transaction, hostClientId);
   if (
     !waiting.some(
       ({ friendClientId }) => friendClientId === input.friendClientId,
     )
   ) {
-    return;
+    return false;
   }
   const earlier = await readRewardsWithoutPass(transaction, [
     input.friendClientId,
   ]);
-  if (earlier.size > 0) return;
+  if (earlier.size > 0) return false;
   const plan = await findRewardSubscription(
     transaction,
     hostClientId,
     input.now,
   );
-  if (plan === null) return;
   await tellInviteReward(transaction, input.recordNotification, {
     hostClientId,
     paymentId: input.correlationId,
-    subscriptionId: plan.id,
+    subscriptionId: plan?.id ?? null,
     occurredAt: input.now,
   });
+  if (plan === null) return false;
   await recordAllowanceAdjustment(transaction, {
     subscriptionId: plan.id,
     clientId: hostClientId,
@@ -96,6 +100,7 @@ const grantRewardWithoutPass = async (
     now: input.now,
     correlationId: input.correlationId,
   });
+  return true;
 };
 
 // BKM-014: when the friend buys her first real Plan, the host gets +1 class
@@ -122,7 +127,10 @@ export const grantInviteReward = async (
       rewardOwed: true,
     },
   });
-  if (pass === null) return grantRewardWithoutPass(transaction, input);
+  if (pass === null) {
+    await grantRewardWithoutPass(transaction, input);
+    return;
+  }
 
   // She bought before her pass opened and that sale was voided once the host
   // had used her class: it stays, and this sale earns no other.

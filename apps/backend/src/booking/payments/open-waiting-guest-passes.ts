@@ -41,9 +41,9 @@ export const createWaitingGuestPassJob = (
             await readWaitingInvitations(transaction, hostClientId)
           ).find((waiting) => waiting.friendClientId === friendClientId);
           if (
-            invitation === undefined ||
-            invitation.opensOn > today ||
-            invitation.hostPlanEndsOn < today ||
+            invitation?.freeClass == null ||
+            invitation.freeClass.opensOn > today ||
+            invitation.freeClass.hostPlanEndsOn < today ||
             (await boughtOrHasPlan(transaction, {
               clientId: friendClientId,
               today,
@@ -95,7 +95,8 @@ export const createWaitingGuestPassJob = (
         ({ id }) => id,
         async ({ id }) => {
           for (const waiting of await readWaitingInvitations(prisma, id)) {
-            if (waiting.opensOn > today) continue;
+            if (waiting.freeClass === null) continue;
+            if (waiting.freeClass.opensOn > today) continue;
             if (await open(id, waiting.friendClientId)) opened += 1;
           }
         },

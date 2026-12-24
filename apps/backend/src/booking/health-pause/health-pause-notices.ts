@@ -4,6 +4,8 @@ import type { NotificationRecorder } from '../../notifications/prisma-notificati
 import { readBookingOpening } from '../studio-settings/booking-opening';
 import { boliviaDate } from '../../time/bolivia-time';
 import { civilDayMonth } from '../../time/list-moment';
+import { pauseCarriedAction } from './absorbed-days';
+import { readWholePause } from './live-pauses';
 import type { HealthPauseDates } from './plan-health-pause';
 
 type Transaction = Prisma.TransactionClient;
@@ -93,6 +95,45 @@ export const administratorNotice = (
   }
 };
 
+// A renewal may have left the pause in two rows (booking ADR-0005): she hears
+// of the whole of it, and that it is over only when no half is left.
+const asSheHasIt = async (
+  transaction: Transaction,
+  event: HealthPauseEvent,
+  pause: HealthPauseDates & { id: string; clientId: string },
+  today: Date,
+): Promise<{ event: HealthPauseEvent; dates: HealthPauseDates }> => {
+  const { clientId } = pause;
+  if (event === 'granted' || event === 'changed') {
+    const whole = await readWholePause(transaction, clientId, pause.startsOn);
+    return { event, dates: whole ?? pause };
+  }
+  const splits = await transaction.auditRecord.findMany({
+    where: {
+      actionCode: pauseCarriedAction,
+      OR: [
+        { targetId: pause.id },
+        { metadata: { path: ['splitFrom'], equals: pause.id } },
+      ],
+    },
+    select: { targetId: true, metadata: true },
+  });
+  const halves = splits
+    .flatMap(({ targetId, metadata }) => [
+      targetId,
+      (metadata as { splitFrom: string | null }).splitFrom,
+    ])
+    .filter((id): id is string => id !== null && id !== pause.id);
+  const left = await transaction.healthPause.findFirst({
+    where: { id: { in: halves }, deletedAt: null, endsOn: { gte: today } },
+    orderBy: { startsOn: 'asc' },
+    select: { startsOn: true, endsOn: true },
+  });
+  return left === null
+    ? { event, dates: pause }
+    : { event: 'changed', dates: left };
+};
+
 /** The Administrators hear only when a Coordinator did it. */
 export const recordHealthPauseNotices = async (
   transaction: Transaction,
@@ -118,11 +159,13 @@ export const recordHealthPauseNotices = async (
     select: { name: true, account: { select: { id: true } } },
   });
   if (client.account !== null) {
+    const today = boliviaDate(now);
+    const hers = await asSheHasIt(transaction, event, pause, today);
     await recordNotification(transaction, {
       ...clientNotice(
-        event,
-        pause,
-        boliviaDate(now),
+        hers.event,
+        hers.dates,
+        today,
         (await readBookingOpening(transaction, now)).open,
       ),
       accountId: client.account.id,

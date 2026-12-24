@@ -332,6 +332,9 @@ export const createPrismaPayStatements = (
           },
           select: statementSelect,
         });
+        // One at a time from here on: the last two paid at once would each find
+        // the other still to pay, and the notice would stay.
+        await transaction.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('salary-notices'))`;
         await settleResolvedNotices(
           transaction,
           ['salaries_due', 'salary_held'],

@@ -84,6 +84,9 @@ type WorkerDependencies = {
   waitingGuestPasses: {
     execute(): Promise<{ opened: number }>;
   };
+  hostRewards: {
+    execute(): Promise<{ rewarded: number }>;
+  };
   founderMemberships: {
     execute(): Promise<{ ended: number }>;
   };
@@ -224,6 +227,11 @@ export const startWorker = async (
           {
             job: 'waiting_guest_passes',
             execute: () => dependencies.waitingGuestPasses.execute(),
+          },
+          // The host's class when her friend paid before activating.
+          {
+            job: 'host_rewards',
+            execute: () => dependencies.hostRewards.execute(),
           },
         ],
       },

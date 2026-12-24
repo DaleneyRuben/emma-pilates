@@ -3,6 +3,9 @@ export const occurrenceJobs = () => ({
   waitingGuestPasses: {
     execute: jest.fn().mockResolvedValue({ opened: 0 }),
   },
+  hostRewards: {
+    execute: jest.fn().mockResolvedValue({ rewarded: 0 }),
+  },
   first90Days: {
     execute: jest.fn().mockResolvedValue({ messages: 0, alerts: 0 }),
   },

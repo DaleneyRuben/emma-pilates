@@ -42,7 +42,7 @@ describe('paying a Pay Statement (PostgreSQL)', () => {
     await world?.stop();
   });
 
-  const statements = () =>
+  const statements = (told = record) =>
     createPrismaPayStatements(world.prisma, {
       now: () => afterNovember,
       factsOfMonth: () =>
@@ -58,7 +58,7 @@ describe('paying a Pay Statement (PostgreSQL)', () => {
         }),
       salariedFactsOfMonth: (from, until) =>
         salariedMonthFacts(world.prisma, from, until, afterNovember),
-      record,
+      record: told,
     });
 
   it('pays the amount and day she chose, with the receipt, and tells the person', async () => {
@@ -186,5 +186,76 @@ describe('paying a Pay Statement (PostgreSQL)', () => {
         destination: { type: 'own_pay', id: approved.salaryPaymentId },
       }),
     ]);
+  });
+
+  // Two Administrators pay the last two salaries of the day at once: neither
+  // sees the other's, and the notice that asked for both must not stay.
+  it('settles the notice when the last two are paid at the same moment', async () => {
+    const { prisma } = world;
+    const admin = await world.principalOf('paola.mendoza@example.com');
+    const day = new Date('2020-02-01T00:00:00.000Z');
+    const drafts = [];
+    for (const name of ['Una', 'Otra']) {
+      const { id: staffMemberId } = await prisma.staffMember.create({
+        data: {
+          name,
+          role: 'ASSISTANT',
+          account: {
+            create: {
+              email: `${name.toLowerCase()}@example.com`,
+              activatedAt: day,
+            },
+          },
+        },
+      });
+      drafts.push(
+        await prisma.payStatement.create({
+          data: {
+            staffMemberId,
+            month: day,
+            periodStart: day,
+            periodEnd: new Date('2020-02-16T00:00:00.000Z'),
+            totalCentavos: 280_000,
+          },
+        }),
+      );
+    }
+    const { id } = await prisma.notification.create({
+      data: {
+        accountId: admin.accountId,
+        category: 'REMINDER',
+        type: 'salaries_due',
+        businessEventKey: 'salaries-due:2020-02-16',
+        title: 'Sueldos por pagar',
+        message: 'Sueldos por pagar',
+        createdAt: new Date('2026-12-01T12:00:00.000Z'),
+      },
+    });
+
+    // Each one waits here, unsaved, for the other to have looked too.
+    let arrived = 0;
+    const together: NotificationRecorder = async () => {
+      arrived += 1;
+      for (let wait = 0; arrived < 2 && wait < 30; wait += 1) {
+        await new Promise((resolve) => setTimeout(resolve, 10));
+      }
+    };
+    const receipts = [
+      await readySalaryReceiptId(prisma, admin.accountId),
+      await readySalaryReceiptId(prisma, admin.accountId),
+    ];
+    await Promise.all(
+      drafts.map((draft, index) =>
+        statements(together).approveStatement(
+          { statementId: draft.id, receiptImageAssetId: receipts[index] },
+          admin,
+        ),
+      ),
+    );
+
+    const { readAt } = await prisma.notification.findUniqueOrThrow({
+      where: { id },
+    });
+    expect(readAt).not.toBeNull();
   });
 });
