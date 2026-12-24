@@ -12,7 +12,7 @@ An Administrator or the Coordinator pauses a Client's plan from her file when he
 
 **It cannot be granted** with a Payment under observation ([ADR-0015](./0015-observe-a-confirmed-transfer-and-hold-its-subscription.md)), or when no class would be left after the returns.
 
-**Who knows.** The reason is health data. The Client reads «Tu plan está en pausa hasta el …» and never why. The Assistant sees the dates only, the Trainer nothing. The note is read only through the health pause's own endpoints: it is in no notice, audit record, report or export, and closing the account erases it. The Administrator can erase it before that, also once the pause ended or was removed (owner, 2026-12-24): the text goes from every half of a pause a renewal split, and the rows and their dates stay.
+**Who knows.** The reason is health data. The Client reads «Tu plan está en pausa hasta el …» and never why. The Assistant sees the dates only, the Trainer nothing. The note is read only through the health pause's own endpoints: it is in no notice, audit record, report or export, and closing the account erases it. The Administrator can erase it before that, also once the pause ended or was removed (owner, 2026-12-24): the text goes from every half of a pause a renewal split, and the rows and their dates stay. Taking a pause off before its first day erases its note in the same act (owner, 2026-12-24); ending one that has started does not.
 
 ## Why its own tables
 

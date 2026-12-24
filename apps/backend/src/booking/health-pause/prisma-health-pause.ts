@@ -7,8 +7,9 @@ import { runsOperations } from '../staff-access';
 import { applyChange, sameDates } from './change-health-pause';
 import { decideHealthPause } from './decide-health-pause';
 import { healthPauseRoleOf, requireStartWithinReach } from './earliest-start';
-import { endHalves, halvesToEnd } from './end-health-pause';
-import { eraseNoteOf } from './erase-health-pause-note';
+import { datesOnceEnded, endHalves, halvesToEnd } from './end-health-pause';
+import { liveHalves } from './pause-halves';
+import { eraseNoteOf, eraseNoteOfRemoved } from './erase-health-pause-note';
 import { HealthPauseError } from './health-pause-errors';
 import type { HealthPauseDates } from './plan-health-pause';
 import { applyHealthPause, type Actor } from './settle-health-pause';
@@ -216,7 +217,11 @@ export const createHealthPauseCommands = (
       if (current.version !== command.version) {
         throw new HealthPauseError('health_pause_changed');
       }
+      const whole = await liveHalves(transaction, current);
       await endHalves(transaction, recordNotification, halves, actor, now);
+      if (whole.every((half) => datesOnceEnded(half, now) === null)) {
+        await eraseNoteOfRemoved(transaction, current);
+      }
       return { id: current.id };
     });
   };
