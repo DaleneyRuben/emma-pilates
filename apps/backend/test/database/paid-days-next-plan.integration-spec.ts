@@ -113,6 +113,62 @@ describe('the paid days of two plans in a row with a pause around them', () => {
     ]);
   });
 
+  it('keeps the start of the next plan when its Freeze was withdrawn', async () => {
+    const one = await withNext(
+      'Retirada',
+      ['2026-10-11', '2026-10-22'],
+      ['2026-10-07', '2026-10-18'],
+    );
+    expect(civil((await one.next()).startsOn)).toBe('2026-11-02');
+    await world.voidSale(one.sale);
+    const next = await one.next();
+    expect([civil(next.startsOn), civil(next.endsOn)]).toEqual([
+      '2026-11-02',
+      '2026-12-01',
+    ]);
+  });
+
+  it('leaves the classes the next plan still covers after a void', async () => {
+    const one = await reached('Reservada');
+    const booking = await world.book(await one.next(), '2026-12-08');
+    const outside = await world.book(await one.next(), '2026-12-12');
+    await world.prisma.subscription.update({
+      where: { id: booking.subscriptionId! },
+      data: { remainingClassAllowance: 6 },
+    });
+    await world.voidSale(one.sale);
+    const states = await world.prisma.booking.findMany({
+      where: { id: { in: [booking.id, outside.id] } },
+      select: { id: true, state: true },
+    });
+    expect(new Map(states.map(({ id, state }) => [id, state]))).toEqual(
+      new Map([
+        [booking.id, 'BOOKED'],
+        [outside.id, 'CANCELLED'],
+      ]),
+    );
+  });
+
+  it('looks after a plan whose cut was undone as after any other', async () => {
+    const one = await world.renewed('Entera otra vez', {}, '2026-09-28');
+    const { clientId } = one.client;
+    await world.voidSale(one.sale);
+    await world.prisma.subscription.update({
+      where: { id: one.plan.id },
+      data: { remainingClassAllowance: 5 },
+    });
+    const confirm = await world.sendTransfer(one.client, world.tick());
+    await confirm(world.tick());
+    await one.pause(['2026-12-05', '2026-12-09']);
+    await world.close('2026-10-01', '2026-10-05');
+    await world.close('2026-10-06', '2026-10-10');
+    const plans = await world.prisma.subscription.findMany({
+      where: { clientId, endedByVoid: false },
+      orderBy: { startsOn: 'asc' },
+    });
+    expect(await Promise.all(plans.map(world.usableIn))).toEqual([90, 30]);
+  });
+
   describe('a pause beyond the renewal that is brought onto its first day', () => {
     const brought = async (name: string, dates: Pause) => {
       const one = await world.renewed(

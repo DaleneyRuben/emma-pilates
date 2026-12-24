@@ -19,7 +19,10 @@ import {
 import { settleResolvedNotices } from '../../notifications/resolved-notices';
 import { addCivilDays, boliviaDate } from '../../time/bolivia-time';
 import { handBackCarriedPauses } from './hand-back-pauses';
-import { endPausesOfVoidedPlan } from './end-pauses-with-voided-plan';
+import {
+  cancelClassesLeftOutside,
+  endPausesOfVoidedPlan,
+} from './end-pauses-with-voided-plan';
 import { givePaidDaysBack, readPaidDays } from './paid-days-of-client';
 import {
   recoverFounderLostByCut,
@@ -96,11 +99,10 @@ export const createPrismaVoidPayment = (
     };
     const paidDays = await readPaidDays(transaction, payment.clientId);
     // Before her pauses end with the plan: those it took from another go back.
-    await handBackCarriedPauses(transaction, {
-      ...voided,
-      paymentId: payment.id,
-    });
-    await endPausesOfVoidedPlan(transaction, recordNotification, voided);
+    const sale = { ...voided, paymentId: payment.id };
+    await handBackCarriedPauses(transaction, sale, 'before');
+    const ended = await endPausesOfVoidedPlan(transaction, voided);
+    await handBackCarriedPauses(transaction, sale, 'after');
     const endsOn = addCivilDays(boliviaDate(input.now), -1);
     await transaction.payment.update({
       where: { id: payment.id },
@@ -121,11 +123,15 @@ export const createPrismaVoidPayment = (
       data: { endsOn, endedByVoid: true },
     });
     // First: what follows asks which plans she still has.
-    const cutPlans = await restorePlansCutBySale(transaction, {
-      ...voided,
-      paymentId: payment.id,
-    });
-    await givePaidDaysBack(transaction, voided, paidDays);
+    const cutPlans = await restorePlansCutBySale(transaction, sale);
+    const moved = await givePaidDaysBack(
+      transaction,
+      { ...voided, voiding: payment.id },
+      paidDays,
+    );
+    if (ended || moved) {
+      await cancelClassesLeftOutside(transaction, recordNotification, voided);
+    }
     await returnMovedClasses(transaction, {
       clientId: payment.clientId,
       paymentId: payment.id,
