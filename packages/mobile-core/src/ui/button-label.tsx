@@ -47,10 +47,10 @@ export function ButtonLabel({
       style={[
         styles.spinner,
         icon !== undefined
-          ? { left: (iconSize - spinnerBox) / 2 }
+          ? { left: (iconSize - spinnerBox) / 2, opacity: 1 }
           : beside === null
             ? styles.hidden
-            : { left: beside.spinnerLeft, transform: [{ scale: beside.scale }] },
+            : { left: beside.spinnerLeft, opacity: 1, transform: [{ scale: beside.scale }] },
       ]}
       testID="button-spinner-place"
     >
@@ -77,7 +77,7 @@ export function ButtonLabel({
             drew as «Subir»), so it spans the button and centres itself rather
             than trusting its own measured width; a new label gets a fresh view. */}
       {icon === undefined ? null : (
-        <View collapsable={false}>
+        <View collapsable={false} testID="button-icon-place">
           <Glyph
             color={
               tone === "onDark" || tone === "button"

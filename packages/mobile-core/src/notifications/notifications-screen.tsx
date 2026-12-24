@@ -7,7 +7,7 @@ import {
   type NotificationDto,
 } from "@pilates/api-contracts";
 import { useQueryClient } from "@tanstack/react-query";
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { EmptyState } from "../ui/empty-state";
@@ -104,13 +104,22 @@ export function NotificationsScreen({
   });
   const markAllFailed =
     markAllRead.isError || (markAllRead.data !== undefined && markAllRead.data.status >= 400);
-  // Dealing with one notice ends the last failure: it must not come back with the next notice.
-  const oneChanged = () => {
-    markAllRead.reset();
-    void invalidate();
-  };
-  const markRead = useMarkNotificationRead({ fetcher, mutation: { onSuccess: oneChanged } });
-  const removal = useNotificationRemoval({ fetcher, onChanged: oneChanged });
+  const markRead = useMarkNotificationRead({
+    fetcher,
+    mutation: { onSuccess: () => void invalidate() },
+  });
+  const removal = useNotificationRemoval({ fetcher, onChanged: () => void invalidate() });
+  const items =
+    notifications.data?.status === 200
+      ? notifications.data.data.items.filter((item) => !removal.isRemoved(item.id))
+      : [];
+  const unread = items.filter((item) => !item.readAt);
+  // With nothing left unread the failure is over: it must not return with the next notice.
+  const failureOver = markAllFailed && notifications.data?.status === 200 && unread.length === 0;
+  const { reset: forgetFailure } = markAllRead;
+  useEffect(() => {
+    if (failureOver) forgetFailure();
+  }, [failureOver, forgetFailure]);
 
   const header = (action?: ReactNode) => (
     <ScreenTopBar
@@ -145,8 +154,6 @@ export function NotificationsScreen({
     );
   }
 
-  const items = notifications.data.data.items.filter((item) => !removal.isRemoved(item.id));
-  const unread = items.filter((item) => !item.readAt);
   const earlier = items.filter((item) => Boolean(item.readAt));
   const currentTime = now();
 
@@ -211,7 +218,7 @@ export function NotificationsScreen({
         {/* 19T: a centred 640 pt column on a Client tablet page. */}
         <TabletColumn gap={spacing.md} width={640}>
           <DeniedNotice />
-          {markAllFailed && unread.length > 0 ? (
+          {markAllFailed ? (
             <NoticeRow
               danger
               message="No pudimos marcarlas como leídas."

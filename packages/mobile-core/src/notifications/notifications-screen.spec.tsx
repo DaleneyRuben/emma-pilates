@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
+import { act, cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
 import type { ReactNode } from "react";
 import { Dimensions } from "react-native";
 
@@ -260,6 +260,38 @@ describe("NotificationsScreen", () => {
 
     expect(await screen.findByText("No pudimos marcarlas como leídas.")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Marcar leídas" })).toBeOnTheScreen();
+  });
+
+  it("keeps saying so until none is left unread, and not again with the next notice", async () => {
+    const readAt = "2026-09-22T15:00:00.000Z";
+    const page = (list: typeof items) => ({ items: list, hasMore: false, nextCursor: null });
+    let list = items;
+    const fetcher = jest.fn((input: RequestInfo | URL, init?: RequestInit) =>
+      init?.method === "POST"
+        ? Promise.resolve(new Response("{}", { status: 500 }))
+        : Promise.resolve(jsonResponse(page(list))),
+    );
+    const screen = await renderScreen(fetcher);
+    const pull = () =>
+      act(async () =>
+        screen.getByTestId("notifications-scroll").props.refreshControl.props.onRefresh(),
+      );
+    await fireEvent.press(await screen.findByRole("button", { name: "Marcar leídas" }));
+    await screen.findByText("No pudimos marcarlas como leídas.");
+
+    // Reading one that the server refuses too leaves the failure in sight.
+    await fireEvent.press(screen.getByText("Tu clase de Reformer Pilates fue cancelada."));
+    expect(screen.getByText("No pudimos marcarlas como leídas.")).toBeOnTheScreen();
+
+    list = items.map((item) => ({ ...item, readAt }));
+    await pull();
+    await waitFor(() => {
+      expect(screen.queryByText("No pudimos marcarlas como leídas.")).toBeNull();
+    });
+    list = [notification("n9", "Aviso nuevo.", readAt, null), ...list];
+    await pull();
+    expect(await screen.findByText("Aviso nuevo.")).toBeOnTheScreen();
+    expect(screen.queryByText("No pudimos marcarlas como leídas.")).toBeNull();
   });
 
   // Round 2 (C19b, C19g, 19Tb): the empty inbox has no button; the header goes back.

@@ -83,6 +83,29 @@ describe("MobileQueryProvider", () => {
     });
   });
 
+  // Cause A: the save is recent, the answer passed its day while the app was closed.
+  it("does not restore an answer older than a day", async () => {
+    const hour = 60 * 60 * 1_000;
+    const seeded = new QueryClient();
+    seeded.setQueryData(["/api/v1/bookings"], [{ bookingId: "booking-1" }], {
+      updatedAt: Date.now() - 46 * hour,
+    });
+    await createMobilePersister("account-1").persistClient({
+      buster: persistedCacheVersion,
+      clientState: dehydrate(seeded),
+      timestamp: Date.now() - 23 * hour,
+    });
+
+    const screen = await render(
+      <MobileQueryProvider accountId="account-1">
+        <RestoredBookingsProbe />
+      </MobileQueryProvider>,
+    );
+
+    await act(() => new Promise((resolve) => setTimeout(resolve, 100)));
+    expect(screen.queryByText(/booking-1/)).toBeNull();
+  });
+
   it("persists only allowlisted queries under the Account key", async () => {
     await render(
       <MobileQueryProvider accountId="account-2">
