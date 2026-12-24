@@ -158,9 +158,12 @@ describe("Sueldos › Personal › Pagar", () => {
     const { panel, user } = await openPanel("Sofía Mercado");
 
     await attachSalaryReceipt(user, panel);
-    // Any Role is paid here, so the receipt's hint names nobody's Role.
+    // 3-A6-16: only the foot says where it is seen, not the receipt too.
     expect(
-      within(panel).getByText("Lo ve en su app, en Mis pagos."),
+      within(panel).queryByText("Lo ve en su app, en Mis pagos."),
+    ).not.toBeInTheDocument();
+    expect(
+      within(panel).getByText(/recibe un aviso y lo ve en Mis pagos\.$/),
     ).toBeVisible();
     await user.clear(within(panel).getByLabelText("Monto"));
     await user.type(within(panel).getByLabelText("Monto"), "400");

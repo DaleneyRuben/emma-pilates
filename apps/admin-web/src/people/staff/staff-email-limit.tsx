@@ -16,13 +16,26 @@ const notices = {
   },
 } as const;
 
-/** Beside the button that asked (follow-up 345). */
-export function EmailLimitNotice({ limit }: { limit: EmailLimit }) {
+/**
+ * Beside the button that asked (follow-up 345). In a Client's card the wait
+ * has its own line under the notice (RW-clientas-ficha-reenvio-limitado).
+ */
+export function EmailLimitNotice({
+  limit,
+  apart = false,
+}: {
+  limit: EmailLimit;
+  apart?: boolean;
+}) {
   if (limit.seconds <= 0) return null;
   const { message, waitLabel } = notices[limit.lane];
-  return (
-    <NeutralNotice icon="clock">
-      {`${message} ${waitLabel} ${formatWait(limit.seconds)}.`}
-    </NeutralNotice>
+  const wait = `${waitLabel} ${formatWait(limit.seconds)}.`;
+  return apart ? (
+    <>
+      <NeutralNotice icon="clock">{message}</NeutralNotice>
+      <p className="tipo-compacto-500">{wait}</p>
+    </>
+  ) : (
+    <NeutralNotice icon="clock">{`${message} ${wait}`}</NeutralNotice>
   );
 }

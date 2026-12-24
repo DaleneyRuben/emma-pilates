@@ -125,7 +125,9 @@ export function StaffRoleFields({
                   onChange={field.onChange}
                 />
               )}
-              <FormDescription>{branchNote}</FormDescription>
+              {branches.isSuccess ? (
+                <FormDescription>{branchNote}</FormDescription>
+              ) : null}
               <FormMessage />
             </FormItem>
           )}

@@ -10,6 +10,7 @@ import { StepButtons } from "../../components/form/step-buttons";
 import { Button } from "../../components/ui/button";
 import { Input } from "../../components/ui/input";
 import { Label } from "../../components/ui/label";
+import { cn } from "../../lib/cn";
 import { backOfficeProblem } from "../back-office-problems";
 import { DescriptionField, Failure } from "./equipment-forms";
 import { damagedLabel, parseQuantity } from "./equipment-format";
@@ -18,10 +19,13 @@ import { useBranchStock, useEquipmentChange } from "./equipment-queries";
 function Stepper({
   value,
   max,
+  error = null,
   onChange,
 }: {
   value: number;
   max: number;
+  /** Why the server refused this many. */
+  error?: string | null;
   onChange: (value: number) => void;
 }) {
   const labelId = useId();
@@ -44,12 +48,21 @@ function Stepper({
       >
         <span
           aria-live="polite"
-          className="flex h-[52px] min-w-16 items-center justify-center rounded-control border border-borde-fuerte bg-superficie px-3 tipo-titulo-bloque text-texto tabular"
+          className={cn(
+            "flex h-[52px] min-w-16 items-center justify-center rounded-control border bg-superficie px-3 tipo-titulo-bloque text-texto tabular",
+            error === null ? "border-borde-fuerte" : "border-peligro",
+          )}
         >
           {value}
         </span>
       </StepButtons>
-      <p className="tipo-secundario text-texto">{`De ${max} que se pueden usar.`}</p>
+      {error === null ? (
+        <p className="tipo-secundario text-texto">{`De ${max} que se pueden usar.`}</p>
+      ) : (
+        <p role="alert" className={fieldMessageClass}>
+          {error}
+        </p>
+      )}
     </div>
   );
 }
@@ -112,7 +125,17 @@ export function DamageForm({
           announce={false}
           labels={descriptionError === null ? [] : ["¿Qué pasó?"]}
         />
-        <Stepper value={count} max={stock.usable} onChange={setCount} />
+        <Stepper
+          value={count}
+          max={stock.usable}
+          error={
+            exceeds ? `Solo hay ${stock.usable} que se pueden usar.` : null
+          }
+          onChange={(value) => {
+            setExceeds(false);
+            setCount(value);
+          }}
+        />
         <DescriptionField
           id={descriptionId}
           example="uno se pinchó"
@@ -120,11 +143,7 @@ export function DamageForm({
           error={descriptionError}
           onChange={setDescription}
         />
-        <Failure
-          message={
-            exceeds ? `Solo hay ${stock.usable} que se pueden usar.` : failure
-          }
-        />
+        <Failure message={failure} />
       </SidePanelBody>
       <SidePanelFooter>
         <Button type="submit" size="lg" busy={change.isPending}>

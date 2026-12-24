@@ -182,12 +182,17 @@ export function PayStaffForm({
                 )}
               />
             </div>
-            <p className="tipo-secundario text-texto">{calculatedHelp(row)}</p>
+            {Object.keys(form.formState.errors).length > 0 ? null : (
+              <p className="tipo-secundario text-texto">
+                {calculatedHelp(row)}
+              </p>
+            )}
           </div>
           <SalaryReceiptField
             value={receipt}
             onChange={setReceipt}
             action="guardar"
+            toldAtFoot
             hintId={receiptHintId}
             onUploadingChange={setUploading}
           />

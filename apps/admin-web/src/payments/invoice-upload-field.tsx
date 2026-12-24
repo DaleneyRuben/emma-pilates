@@ -156,7 +156,7 @@ export function InvoiceUploadField({
           </div>
         </>
       ) : null}
-      {upload.isPending || upload.isError ? null : (
+      {upload.isPending || upload.isError || refusal !== null ? null : (
         <p className="tipo-secundario text-texto">
           {`Al subirla, el pago queda como factura emitida y ${firstName} la ve en su app.`}
         </p>

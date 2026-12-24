@@ -145,7 +145,8 @@ export function SupplyMovementForm({
       if (problem.code === "insufficient_stock") {
         // Someone took units meanwhile: show the stock as it is now.
         await refreshBranchSupplies(queryClient, branchId);
-        await form.trigger("quantity");
+        // 3-A8-08: with no newer figure to check against, the refusal itself.
+        if (await form.trigger("quantity")) setFailure(problem.message);
       } else {
         setFailure(problem.message);
       }

@@ -133,14 +133,16 @@ function AcquisitionForm({
           value={code}
           onChange={(event) => setCode(event.target.value.toUpperCase())}
         />
-        <p className="tipo-secundario text-texto">
-          De una clienta o de una instructora. Si lo escribes, decide el canal.
-        </p>
         {correction.isError ? (
           <p role="alert" className={fieldMessageClass}>
             {failureMessage(correction.error)}
           </p>
-        ) : null}
+        ) : (
+          <p className="tipo-secundario text-texto">
+            De una clienta o de una instructora. Si lo escribes, decide el
+            canal.
+          </p>
+        )}
       </div>
       <Button
         busy={correction.isPending}

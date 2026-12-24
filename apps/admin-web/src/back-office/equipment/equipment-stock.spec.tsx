@@ -195,9 +195,10 @@ describe("AW37 equipment kept by quantity", () => {
     expect(await within(panel).findByRole("alert")).toHaveTextContent(
       "Solo hay 4 que se pueden usar.",
     );
+    // In place of the help under the count (RW-equipos-dano-errores).
     expect(
-      within(panel).getByText("De 4 que se pueden usar."),
-    ).toBeInTheDocument();
+      within(panel).queryByText("De 4 que se pueden usar."),
+    ).not.toBeInTheDocument();
   });
 
   it("writes damaged units off the total after asking", async () => {

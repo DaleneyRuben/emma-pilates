@@ -179,15 +179,23 @@ export function PayPeriodPicker({
                 value={shown.to}
                 rangeStart={shown.from}
                 align="end"
+                aria-invalid={shown.query === null}
+                aria-describedby={
+                  shown.query === null ? "pay-period-to-error" : undefined
+                }
                 onChange={(value) => setRange("to", value)}
               />
+              {shown.query === null ? (
+                <p
+                  id="pay-period-to-error"
+                  role="alert"
+                  className={fieldMessageClass}
+                >
+                  La fecha final no puede ser anterior a la inicial.
+                </p>
+              ) : null}
             </div>
           </div>
-          {shown.query === null ? (
-            <p role="alert" className={fieldMessageClass}>
-              La fecha final no puede ser anterior a la inicial.
-            </p>
-          ) : null}
         </div>
       )}
     </div>
