@@ -16150,7 +16150,7 @@ A. **The plan in force.** Client app, Inicio, **Mi plan**: «MI PLAN · ACTIVO»
    - With 5 days or fewer, or with no classes, the button is **Renovar mi plan** with the 15 % line under it. With 5 days or fewer it says «Por vencer» and «Termina en … días» (or «Termina mañana»), and **Reservar una clase** is a row when classes are left. Perfil says «Por vencer» from the same day: at 6 days it does not.
    - With the next plan paid there is no **Renovar mi plan**: a row says «Tu próximo plan empieza el …».
    - A plan that starts later says «Por empezar»; before she can book, «Podrás reservar desde el …» stands in the button's place.
-   - A pause is a row that opens with its days; in review it holds **Retirar solicitud**. While the pause runs there is no solid button.
+   - A pause is a row that opens with its days; in review **Retirar solicitud** stands under it, open or closed. While the pause runs there is no solid button.
    - A payment that did not arrive says so under the ring, with **Regularizar mi pago**.
    - A guest sees «1 clase gratis» in the ring, **Reservar mi clase gratis** and the row **Comprar un plan**. Once used, the ring holds the class's day and time.
    - On a tablet on its side the ring is on the left and the rows on the right.

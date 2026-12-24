@@ -82,6 +82,9 @@ describe("Mi plan with a Freeze", () => {
     expect(
       within(card).getByTestId("chevron-down", { includeHiddenElements: true }),
     ).toBeOnTheScreen();
+    // C12c3: withdrawing is there with the row closed.
+    expect(screen.getByRole("button", { name: "Retirar solicitud" })).toBeOnTheScreen();
+    expect(screen.queryByText("Tu plan vencería el")).toBeNull();
     await openFreezeRow(screen);
     // C12c: the open card's chevron points up.
     expect(
