@@ -1,3 +1,4 @@
+import { countReferralsOfHost } from '../payments/listed-referrals';
 import { randomUUID } from 'node:crypto';
 import { Prisma, type PrismaClient } from '../../generated/prisma/client';
 import { AuditActorKind, AuditOutcome } from '../../generated/prisma/enums';
@@ -272,7 +273,6 @@ export const createPrismaAdministratorClients = (
           referralCode: true,
           createdAt: true,
           account: accountSelect,
-          _count: { select: { referralsMade: true } },
         },
       });
       if (row === null || row.account === null) return null;
@@ -285,7 +285,7 @@ export const createPrismaAdministratorClients = (
         accountStatus: accountStatus(row.account),
         clientSince: boliviaDate(row.createdAt),
         referralCode: row.referralCode,
-        referredClientCount: row._count.referralsMade,
+        referredClientCount: await countReferralsOfHost(prisma, row.id),
         promotionsRefused: row.promotionsRefusedAt !== null,
       };
     },

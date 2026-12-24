@@ -10,7 +10,6 @@ import {
   PaymentState,
   PrismaClient,
   PurchaseIntentState,
-  ReferralState,
   SubscriptionState,
 } from '../../generated/prisma/client';
 import {
@@ -135,6 +134,7 @@ import { hasPaidPlan } from './host-paid-plan';
 import { nextInviteMonth } from './guest-pass';
 import { readMonthlyInvites } from './monthly-invites';
 import { readWaitingInvitations } from './waiting-invitations';
+import { readReferralsOfHost } from './listed-referrals';
 import { friendWonWhere, readWonRewards, type WonReward } from './won-reward';
 import { isNextPlanPayment } from './next-plan-payment';
 import { listPendingTransfers } from './prisma-pending-payments';
@@ -1303,48 +1303,41 @@ export function createPrismaPaymentCommands(
   ): Promise<ReferralsView> => {
     const clientId = requireClient(principal);
     const now = dependencies.now();
-    const [client, codeActive, month, referrals] = await Promise.all([
+    const [client, codeActive, month, listed] = await Promise.all([
       prisma.client.findUniqueOrThrow({
         where: { id: clientId },
         select: { referralCode: true },
       }),
       hasPaidPlan(prisma, clientId, now),
       readMonthlyInvites(prisma, { hostClientId: clientId, at: now }),
-      prisma.referral.findMany({
-        where: { referrerClientId: clientId },
-        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
-        select: {
-          state: true,
-          createdAt: true,
-          awardedAt: true,
-          awardCentavos: true,
-          referred: {
-            select: {
-              id: true,
-              name: true,
-              guestPassesReceived: {
-                where: { deletedAt: null },
-                select: { bookingId: true, rewardedAt: true, rewardOwed: true },
-                take: 1,
-              },
-              account: {
-                where: friendWonWhere.account,
-                select: { id: true },
-              },
-              payments: {
-                where: standingPlanWhere,
-                select: { id: true },
-                take: 1,
-              },
-            },
-          },
-        },
-      }),
+      readReferralsOfHost(prisma, clientId),
     ]);
+    const friends = await prisma.client.findMany({
+      where: { id: { in: listed.map((row) => row.referredClientId) } },
+      select: {
+        id: true,
+        name: true,
+        guestPassesReceived: {
+          where: { deletedAt: null, hostClientId: clientId },
+          select: { bookingId: true, rewardedAt: true, rewardOwed: true },
+          take: 1,
+        },
+        account: {
+          where: friendWonWhere.account,
+          select: { id: true },
+        },
+        payments: {
+          where: standingPlanWhere,
+          select: { id: true },
+          take: 1,
+        },
+      },
+    });
+    const friendOf = new Map(friends.map((friend) => [friend.id, friend]));
 
-    const passless = referrals
-      .filter(({ referred }) => referred.guestPassesReceived.length === 0)
-      .map(({ referred }) => referred.id);
+    const passless = friends
+      .filter(({ guestPassesReceived }) => guestPassesReceived.length === 0)
+      .map(({ id }) => id);
     const [waiting, won] =
       passless.length === 0
         ? [[], new Map<string, WonReward>()]
@@ -1357,7 +1350,7 @@ export function createPrismaPaymentCommands(
       id,
       account,
       payments,
-    }: (typeof referrals)[number]['referred']): InvitationWithoutPass => {
+    }: (typeof friends)[number]): InvitationWithoutPass => {
       const reward = won.get(id);
       return {
         waits: waits.has(id),
@@ -1381,20 +1374,23 @@ export function createPrismaPaymentCommands(
       ...(month.left > 0
         ? {}
         : { nextInviteOn: nextInviteMonth(now).toISOString().slice(0, 10) }),
-      referrals: referrals.map((referral) => {
-        return {
-          referredClientId: referral.referred.id,
-          referredName: abbreviateName(referral.referred.name),
-          state:
-            referral.state === ReferralState.AWARDED ? 'awarded' : 'pending',
-          ...invitationOf(
-            referral.referred.guestPassesReceived[0] ?? null,
-            withoutPassOf(referral.referred),
-          ),
-          createdAt: referral.createdAt,
-          awardedAt: referral.awardedAt,
-          awardCentavos: referral.awardCentavos,
-        };
+      referrals: listed.flatMap((referral) => {
+        const friend = friendOf.get(referral.referredClientId);
+        if (friend === undefined) return [];
+        return [
+          {
+            referredClientId: friend.id,
+            referredName: abbreviateName(friend.name),
+            state: referral.state,
+            ...invitationOf(
+              friend.guestPassesReceived[0] ?? null,
+              withoutPassOf(friend),
+            ),
+            createdAt: referral.createdAt,
+            awardedAt: referral.awardedAt,
+            awardCentavos: referral.awardCentavos,
+          },
+        ];
       }),
     };
   };

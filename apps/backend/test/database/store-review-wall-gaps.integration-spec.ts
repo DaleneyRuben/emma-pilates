@@ -1,4 +1,6 @@
 import { randomUUID } from 'node:crypto';
+import { readReferralPage } from '../../src/booking/administration/referral-page';
+import { readReferralsOfHost } from '../../src/booking/payments/listed-referrals';
 import { createAttendanceReminderJob } from '../../src/booking/sessions/attendance-reminder-job';
 import { acrossStoreReviewWall } from '../../src/database/store-review-scope';
 import { createPrismaFeedbackStore } from '../../src/system-identity/feedback/prisma-feedback-store';
@@ -55,6 +57,61 @@ describe('the store-review wall, second pass (AFT-039)', () => {
     expect(page.totalItems).toBe(1);
     expect(page.newCount).toBe(1);
     expect(all.map((row) => row.text)).toEqual(['Real studio feedback']);
+  });
+
+  // R22: the list of who invited whom is read with SQL of its own.
+  it('lists the referrals of its own side only', async () => {
+    const pairOn = async (storeReview: boolean) => {
+      const host = storeReview ? world.review : world.real;
+      const invite = async (name: string, withReferral: boolean) => {
+        const friend = await world.raw.client.create({
+          data: {
+            name,
+            referralCode: randomUUID(),
+            account: {
+              create: { email: `${randomUUID()}@example.com`, storeReview },
+            },
+          },
+        });
+        await world.raw.clientAcquisition.create({
+          data: {
+            clientId: friend.id,
+            declaredChannel: 'FRIEND',
+            channel: 'FRIEND',
+            referralCode: 'AMIGA',
+            referrerClientId: host.clientId,
+          },
+        });
+        if (!withReferral) return;
+        await world.raw.referral.create({
+          data: {
+            referrerClientId: host.clientId,
+            referredClientId: friend.id,
+          },
+        });
+      };
+      const side = storeReview ? 'Revisión' : 'Estudio';
+      await invite(`${side} por la app`, true);
+      await invite(`${side} por recepción`, false);
+    };
+    await pairOn(false);
+    await pairOn(true);
+
+    const page = await world.as('real', () =>
+      readReferralPage(world.prisma, { page: 1, pageSize: 50 }),
+    );
+    expect(page.rows.map(({ referredName }) => referredName).sort()).toEqual([
+      'Estudio por la app',
+      'Estudio por recepción',
+    ]);
+    expect(page).toMatchObject({ totalItems: 2, pendingCount: 2 });
+    for (const scope of ['real', 'review'] as const) {
+      await expect(
+        world.as(scope, () =>
+          readReferralsOfHost(world.prisma, world.review.clientId),
+        ),
+      ).resolves.toHaveLength(scope === 'real' ? 0 : 2);
+    }
   });
 
   it('reminds the review Trainer of attendance and never fails the real sweep', async () => {

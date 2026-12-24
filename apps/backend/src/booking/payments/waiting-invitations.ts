@@ -1,5 +1,6 @@
 import type { Prisma } from '../../generated/prisma/client';
 import { PaymentState, SubscriptionState } from '../../generated/prisma/client';
+import { readCodesAddedAt, type CodeAddedReader } from './code-added-at';
 import { everPaidPlanWhere } from './host-paid-plan';
 import { realPaymentWhere } from './gift-class-history';
 import { readInviteLimits } from './invite-limits';
@@ -9,10 +10,11 @@ import {
   type WaitingInvitation,
 } from './waiting-invitation-decision';
 
-type Reader = Pick<
-  Prisma.TransactionClient,
-  'subscription' | 'guestPass' | 'clientAcquisition' | 'studioSettingsVersion'
->;
+type Reader = CodeAddedReader &
+  Pick<
+    Prisma.TransactionClient,
+    'subscription' | 'guestPass' | 'clientAcquisition' | 'studioSettingsVersion'
+  >;
 
 const salesSelect = {
   where: {
@@ -67,21 +69,29 @@ export const readWaitingInvitations = async (
   const passes = await reader.guestPass.findMany({
     where: { hostClientId, deletedAt: null },
     select: {
+      friendClientId: true,
       createdAt: true,
       courtesySubscription: { select: { activatedAt: true } },
       friend: { select: { payments: salesSelect } },
     },
   });
+  const codesAddedAt = await readCodesAddedAt(reader, hostClientId, [
+    ...friends.map(({ clientId }) => clientId),
+    ...passes.map(({ friendClientId }) => friendClientId),
+  ]);
   return decideWaitingInvitations({
     plans: plans.map(({ state, ...plan }) => ({
       ...plan,
       over: state !== SubscriptionState.ACTIVE,
     })),
-    passes: passes.map(({ createdAt, courtesySubscription, friend }) => ({
-      registeredAt: createdAt,
-      openedAt: courtesySubscription.activatedAt,
-      sales: salesOf(friend.payments),
-    })),
+    passes: passes.map(
+      ({ friendClientId, createdAt, courtesySubscription, friend }) => ({
+        registeredAt: createdAt,
+        codesAddedAt: codesAddedAt.get(friendClientId),
+        openedAt: courtesySubscription.activatedAt,
+        sales: salesOf(friend.payments),
+      }),
+    ),
     friends: friends.flatMap(({ clientId, client }) =>
       client.account?.activatedAt == null
         ? []
@@ -89,6 +99,7 @@ export const readWaitingInvitations = async (
             {
               friendClientId: clientId,
               registeredAt: client.account.activatedAt,
+              codesAddedAt: codesAddedAt.get(clientId),
               accountId: client.account.id,
               sales: salesOf(client.payments),
             },

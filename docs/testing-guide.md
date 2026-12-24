@@ -16095,6 +16095,9 @@ E. **A lower number in the middle of the month.** With 2, two friends verify; th
 F. **A higher one.** With 1, two friends verify; then save 2. The second still has no class. A third, registered after, has hers.
 G. **At once.** With 2, three friends verify together: two have their class, and one has none.
 
+N. **A code from the desk.** The host's Plan starts later and the number is 1. A friend registers without a code, another registers with the host's, and then the desk adds the host's code to the first: on the first day only the second has her class. With nobody else, the first has it.
+O. **An evaluation.** A friend whose class waits pays an evaluation: she still has her class on the first day.
+
 H. **The admin web.** In **Ajustes › Reglas del estudio** the Administrator reads «Clases gratis que cada clienta puede regalar por mes» with 1 and «Una por amiga.», under the days a Client can book ahead. With 0, 11 or nothing it says «Entre 1 y 10 clases.» and saves nothing; with 3 it saves. The Coordinator reads «3 clases» and has no field. «Reglas fijas» says «1 clase de invitada por persona · +1 clase cuando la amiga compra».
 
 I. **Invita a una amiga (Client app, C16, 16T).** On a phone, a 320 pt phone, a tablet upright and on its side, and with the largest type. On the usual ground, with its blobs and its branch, a whole pink circle behind two friends in the cobra, «Gana una clase por cada amiga», «Cuando compre su primer plan.», the code with **Copiar** and **Editar**, **Compartir tu código**, the month's line and **Tus invitadas** with how many. On a phone the friends run off both sides. All of it but the ground scrolls, the back control too, and nothing passes under the status bar.
@@ -16138,5 +16141,6 @@ D. **The desk adds the code after the sale.** The host has her class within the 
 E. **The friend has not activated her account.** Nothing until she does.
 F. **Voids.** Void the friend's Plan: the class goes, if it was not used, also when she keeps a single class. Void the host's Plan: the classes she had not taken come back with her next one; one she took does not. If the friend closed her account meanwhile, the host keeps what she won.
 G. **Referidos on the web.** A friend with no free class who bought reads «Se suma con su próximo plan» or «Sumada el …», like the others.
+H. **A friend from the desk.** The Assistant invites a Client with the host's code, or the Administrator adds it on the client's record: she is in **Tus invitadas** and in **Referidos**, dated the day she was registered, and counts in «N referidas en total». Correct the code to another host before she has a free class or buys: she moves to that list. Afterwards she stays with the host who gave her the free class, or whose Plan already received one for her purchase. An invitation removed before it is activated is in none.
 
-Specs: `invite-reward-every-friend.integration-spec.ts`, `invite-reward-kept.integration-spec.ts`, `invite-reward-any-order.integration-spec.ts`, `invitation-before-opening.integration-spec.ts`.
+Specs: `invite-reward-every-friend.integration-spec.ts`, `invite-reward-kept.integration-spec.ts`, `invite-code-from-the-desk.integration-spec.ts`, `invite-reward-any-order.integration-spec.ts`, `invitation-before-opening.integration-spec.ts`.

@@ -8,8 +8,12 @@ import { singleClassAllowance } from './founder-membership';
 
 type Transaction = Prisma.TransactionClient;
 
-/** A sale at a price: a courtesy and a Guest Pass are not one. */
+/**
+ * A sale at a price: a courtesy and a Guest Pass are not one, and neither is
+ * an Evaluation (owner, 2026-12-24).
+ */
 export const realPaymentWhere = {
+  kind: PaymentKind.PLAN,
   method: { not: PaymentMethod.COURTESY },
   planPriceCentavos: { gt: 0 },
 } satisfies Prisma.PaymentWhereInput;
@@ -28,7 +32,6 @@ export const standingSaleWhere = {
  */
 export const standingPlanWhere = {
   ...standingSaleWhere,
-  kind: PaymentKind.PLAN,
   classAllowanceSnapshot: { gt: singleClassAllowance },
 } satisfies Prisma.PaymentWhereInput;
 
