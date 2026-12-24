@@ -3410,7 +3410,7 @@
    "y": 28548,
    "w": 390,
    "h": 844,
-   "title": "C08c · Elige tu plan · clienta nueva, abre en Mensual, estilo A"
+   "title": "C08c · Elige tu plan · clienta nueva, abre en Mensual"
   },
   "C08c2-elige-tu-plan-trimestral.dc.html": {
    "x": 5170,
@@ -3614,6 +3614,62 @@
    "w": 390,
    "h": 844,
    "title": "C16z2 · Invita a una amiga · letra grande (1,5)"
+  },
+  "C08n-un-solo-plan.dc.html": {
+   "x": 0,
+   "y": 35306,
+   "w": 390,
+   "h": 844,
+   "title": "C08n · Elige tu plan · un solo plan"
+  },
+  "C08n2-cinco-planes.dc.html": {
+   "x": 470,
+   "y": 35306,
+   "w": 390,
+   "h": 844,
+   "title": "C08n2 · Elige tu plan · cinco planes"
+  },
+  "C08n3-cinco-planes-abajo.dc.html": {
+   "x": 940,
+   "y": 35306,
+   "w": 390,
+   "h": 844,
+   "title": "C08n3 · Elige tu plan · cinco planes, al deslizar"
+  },
+  "C08n4-dos-etiquetas-seguidas.dc.html": {
+   "x": 1410,
+   "y": 35306,
+   "w": 390,
+   "h": 844,
+   "title": "C08n4 · Elige tu plan · dos etiquetas seguidas"
+  },
+  "C08z-elige-tu-plan-320.dc.html": {
+   "x": 1880,
+   "y": 35306,
+   "w": 320,
+   "h": 568,
+   "title": "C08z · Elige tu plan · celular de 320 puntos"
+  },
+  "C08z2-elige-tu-plan-letra-grande.dc.html": {
+   "x": 2280,
+   "y": 35306,
+   "w": 390,
+   "h": 844,
+   "title": "C08z2 · Elige tu plan · letra grande (1,5)"
+  },
+  "C08z3-elige-tu-plan-letra-grande-abajo.dc.html": {
+   "x": 2750,
+   "y": 35306,
+   "w": 390,
+   "h": 844,
+   "title": "C08z3 · Elige tu plan · letra grande (1,5), al deslizar"
+  },
+  "C08z4-muy-pronto-320.dc.html": {
+   "x": 3220,
+   "y": 35306,
+   "w": 320,
+   "h": 568,
+   "title": "C08z4 · Muy pronto abrimos · celular de 320 puntos"
   }
  },
  "order": [
@@ -4129,7 +4185,15 @@
   "C16u2-clases-del-mes-regaladas.dc.html",
   "C16n-codigo-largo.dc.html",
   "C16z-invita-320.dc.html",
-  "C16z2-invita-letra-grande.dc.html"
+  "C16z2-invita-letra-grande.dc.html",
+  "C08n-un-solo-plan.dc.html",
+  "C08n2-cinco-planes.dc.html",
+  "C08n3-cinco-planes-abajo.dc.html",
+  "C08n4-dos-etiquetas-seguidas.dc.html",
+  "C08z-elige-tu-plan-320.dc.html",
+  "C08z2-elige-tu-plan-letra-grande.dc.html",
+  "C08z3-elige-tu-plan-letra-grande-abajo.dc.html",
+  "C08z4-muy-pronto-320.dc.html"
  ],
  "notes": {
   "n-inicio": {
@@ -4255,6 +4319,13 @@
    "x": 0,
    "y": 33702,
    "text": "Invita a una amiga · tableros nuevos (seguimiento 356)",
+   "kind": "title1",
+   "maxW": 3000
+  },
+  "n-elige-tu-plan-capas": {
+   "x": 0,
+   "y": 35026,
+   "text": "Elige tu plan · tableros nuevos",
    "kind": "title1",
    "maxW": 3000
   }

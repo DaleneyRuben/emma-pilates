@@ -505,7 +505,7 @@
    "y": 8962,
    "w": 834,
    "h": 1194,
-   "title": "08Tc · Elige tu plan · clienta nueva: abre en Mensual, estilo A"
+   "title": "08Tc · Elige tu plan · clienta nueva: abre en Mensual"
   },
   "08Tc2-elige-tu-plan-trimestral.dc.html": {
    "x": 0,
@@ -1017,6 +1017,48 @@
    "w": 834,
    "h": 1194,
    "title": "16Tu2 · Invita a una amiga · ya regaló las 3 clases gratis del mes"
+  },
+  "08Tv-elige-tu-plan-horizontal.dc.html": {
+   "x": 0,
+   "y": 27700,
+   "w": 1194,
+   "h": 834,
+   "title": "08Tv · Elige tu plan · horizontal"
+  },
+  "08Tv-elige-tu-plan-android.dc.html": {
+   "x": 1274,
+   "y": 27700,
+   "w": 800,
+   "h": 1280,
+   "title": "08Tv · Elige tu plan · tableta Android"
+  },
+  "08Tn-cinco-planes.dc.html": {
+   "x": 2154,
+   "y": 27700,
+   "w": 834,
+   "h": 1194,
+   "title": "08Tn · Elige tu plan · cinco planes"
+  },
+  "08Tn-cinco-planes-horizontal.dc.html": {
+   "x": 3068,
+   "y": 27700,
+   "w": 1194,
+   "h": 834,
+   "title": "08Tn · Elige tu plan · cinco planes, horizontal"
+  },
+  "08Tx-elige-tu-plan-cargando.dc.html": {
+   "x": 4342,
+   "y": 27700,
+   "w": 834,
+   "h": 1194,
+   "title": "08Tx · Elige tu plan · cargando"
+  },
+  "08Tx3-elige-tu-plan-error.dc.html": {
+   "x": 5256,
+   "y": 27700,
+   "w": 834,
+   "h": 1194,
+   "title": "08Tx3 · Elige tu plan · error al cargar"
   }
  },
  "order": [
@@ -1161,7 +1203,13 @@
   "16Ti2-tus-invitadas-vacia.dc.html",
   "16Tm-regala-tres-clases.dc.html",
   "16Tu-clase-del-mes-regalada.dc.html",
-  "16Tu2-clases-del-mes-regaladas.dc.html"
+  "16Tu2-clases-del-mes-regaladas.dc.html",
+  "08Tv-elige-tu-plan-horizontal.dc.html",
+  "08Tv-elige-tu-plan-android.dc.html",
+  "08Tn-cinco-planes.dc.html",
+  "08Tn-cinco-planes-horizontal.dc.html",
+  "08Tx-elige-tu-plan-cargando.dc.html",
+  "08Tx3-elige-tu-plan-error.dc.html"
  ],
  "notes": {
   "n-rediseno-nuevos": {
@@ -1203,6 +1251,13 @@
    "x": 0,
    "y": 25746,
    "text": "Invita a una amiga · tableros nuevos (seguimiento 356)",
+   "kind": "title1",
+   "maxW": 3000
+  },
+  "n-elige-tu-plan-capas": {
+   "x": 0,
+   "y": 27420,
+   "text": "Elige tu plan · tableros nuevos",
    "kind": "title1",
    "maxW": 3000
   }
