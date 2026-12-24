@@ -21,7 +21,9 @@ import {
 } from './payment-lifecycle-test-support';
 import { type Logged, reviewEmails } from './store-review-seed-test-support';
 
-const now = new Date('2026-12-17T15:00:00.000Z');
+// The database stamps the Activation Link with its own clock, so a fixed day here
+// makes a link that expired before it was issued, seven days later.
+const now = new Date();
 const scriptName = '20261217-production-reset';
 const kept = new Set([
   'system.script_runs',
