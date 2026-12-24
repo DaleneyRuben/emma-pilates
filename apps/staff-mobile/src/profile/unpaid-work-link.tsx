@@ -21,7 +21,8 @@ export function UnpaidWorkLinks({ lines, onPress }: { lines: UnpaidLine[]; onPre
           style={({ pressed }) => [styles.link, pressed && styles.pressed]}
           testID={line.kind === "review" ? "pay-unpaid-review" : "pay-unpaid-work"}
         >
-          <Text numberOfLines={1} style={styles.text} variant="compacto-600">
+          {/* With the largest letter it wraps to a second line, never «no se pag…». */}
+          <Text style={styles.text} variant="compacto-600">
             {line.text}
           </Text>
           <Chevron flush size={16} strokeWidth={1.7} />

@@ -62,6 +62,8 @@ describe("Staff Mis pagos with classes without attendance", () => {
     const screen = await openMyPay(routes);
 
     await waitFor(() => expect(screen.getByRole("button", { name: unpaid })).toBeOnTheScreen());
+    // At the largest letter the line needs 361 points: it wraps, never cut.
+    expect(screen.getByText(unpaid).props.numberOfLines).toBeUndefined();
     expect(screen.queryByText(/Plazo/)).toBeNull();
     expect(screen.queryByText(/Falta tomar asistencia/)).toBeNull();
   });
