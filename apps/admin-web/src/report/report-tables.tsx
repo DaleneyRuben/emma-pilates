@@ -1,30 +1,8 @@
 import type { ExpenseReportDto } from "@pilates/api-contracts";
-import type { ReactNode } from "react";
-import { FigureTable } from "../components/table/figure-table";
-import { EmptyCard } from "../components/ui/empty-card";
-import { RowGlyph } from "../components/ui/icon-disc";
-import { Banknote, CalendarDays, ChartColumn } from "../components/ui/icons";
-import { formatMonth } from "../lib/bolivia-time";
 import { formatBolivianos, formatSignedBolivianos } from "../lib/money";
-import type { ReportMonth } from "./report-range";
-
-function Section({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section className="flex min-w-0 flex-col gap-3">
-      <h2 className="tipo-titulo-bloque text-texto">{title}</h2>
-      {children}
-    </section>
-  );
-}
-
-const payrollNote = "Pagados en estas fechas";
-
-const Payroll = () => (
-  <span className="flex flex-col">
-    <span className="tipo-compacto-500">Sueldos</span>
-    <span className="tipo-secundario">{payrollNote}</span>
-  </span>
-);
+import { PlainTable } from "./plain-table";
+import { ReportBlock } from "./report-block";
+import { monthTitle, type ReportMonth } from "./report-range";
 
 /**
  * AW16's breakdown by Expense Category. «Sueldos» is its own row, and only
@@ -38,130 +16,79 @@ export function CategoryTable({
   expenses: ExpenseReportDto;
   allBranches: boolean;
 }) {
-  const categories = [
-    ...(allBranches
-      ? [
-          {
-            key: "nomina",
-            name: "Sueldos",
-            cell: <Payroll />,
-            note: payrollNote,
-            centavos: expenses.salaryPaymentsCentavos,
-          },
-        ]
-      : []),
-    ...expenses.byCategory.map((category) => ({
-      key: category.expenseCategoryId,
-      name: category.expenseCategoryName,
-      cell: category.expenseCategoryName,
-      note: undefined,
-      centavos: category.totalCentavos,
-    })),
-  ];
-  const total = formatBolivianos(expenses.totalCentavos);
+  if (expenses.totalCentavos === 0) return null;
+  const title = "En qué se gastó";
   return (
-    <Section title="Gastos por categoría">
-      {expenses.totalCentavos === 0 ? (
-        <EmptyCard size="small">Sin gastos en este rango.</EmptyCard>
-      ) : (
-        <FigureTable
-          label="Gastos por categoría"
-          columns={[
-            { label: "Categoría", text: true },
-            { label: "Monto total", width: "140px" },
-          ]}
-          rows={[
-            ...categories.map((category) => ({
-              key: category.key,
-              cells: [category.cell, formatBolivianos(category.centavos)],
-              card: {
-                avatar: <RowGlyph icon={Banknote} />,
-                title: category.name,
-                lines: category.note === undefined ? [] : [category.note],
-                amount: formatBolivianos(category.centavos),
-              },
-            })),
-            {
-              key: "total",
-              total: true,
-              cells: ["Total de gastos", total],
-              card: {
-                avatar: <RowGlyph icon={ChartColumn} />,
-                title: "Total de gastos",
-                amount: total,
-              },
-            },
-          ]}
-        />
-      )}
-    </Section>
+    <ReportBlock title={title}>
+      <PlainTable
+        label={title}
+        first="Gasto"
+        columns={["Pagado"]}
+        rows={[
+          ...(allBranches && expenses.salaryPaymentsCentavos > 0
+            ? [
+                {
+                  key: "nomina",
+                  name: "Sueldos",
+                  figures: [formatBolivianos(expenses.salaryPaymentsCentavos)],
+                },
+              ]
+            : []),
+          ...expenses.byCategory.map((category) => ({
+            key: category.expenseCategoryId,
+            name: category.expenseCategoryName,
+            figures: [formatBolivianos(category.totalCentavos)],
+          })),
+          {
+            key: "total",
+            name: "Total",
+            total: true,
+            figures: [formatBolivianos(expenses.totalCentavos)],
+          },
+        ]}
+      />
+    </ReportBlock>
   );
 }
 
 /** The chart's exact figures, one row per Bolivia month of the range. */
 export function MonthTable({ months }: { months: readonly ReportMonth[] }) {
+  const withYear =
+    new Set(months.map(({ month }) => month.slice(0, 4))).size > 1;
   const sum = (pick: (month: ReportMonth) => number) =>
     months.reduce((total, month) => total + pick(month), 0);
-  const rows = [
-    ...months.map((month) => ({
-      key: month.month,
-      name: formatMonth(month.month),
-      total: false,
-      income: month.incomeCentavos,
-      expenses: month.expensesCentavos,
-      net: month.netCentavos,
-    })),
-    {
-      key: "total",
-      name: "Total del rango",
-      total: true,
-      income: sum((month) => month.incomeCentavos),
-      expenses: sum((month) => month.expensesCentavos),
-      net: sum((month) => month.netCentavos),
-    },
+  const figures = (income: number, expenses: number, net: number) => [
+    formatBolivianos(income),
+    formatBolivianos(expenses),
+    formatSignedBolivianos(net),
   ];
   return (
-    <Section title="Totales por mes">
-      <FigureTable
-        label="Totales por mes"
-        columns={[
-          { label: "Mes", text: true },
-          { label: "Ingresos" },
-          { label: "Gastos" },
-          { label: "Neto" },
-        ]}
-        rows={rows.map((row) => {
-          const income = formatBolivianos(row.income);
-          const expenses = formatBolivianos(row.expenses);
-          const net = formatSignedBolivianos(row.net);
-          return {
-            key: row.key,
-            total: row.total,
-            cells: [
-              <span key="name" className="whitespace-nowrap">
-                {row.name}
-              </span>,
-              income,
-              expenses,
-              row.total ? (
-                net
-              ) : (
-                <span key="net" className="tipo-compacto-500 whitespace-nowrap">
-                  {net}
-                </span>
-              ),
-            ],
-            card: {
-              avatar: (
-                <RowGlyph icon={row.total ? ChartColumn : CalendarDays} />
-              ),
-              title: <span className="whitespace-nowrap">{row.name}</span>,
-              lines: [`Ingresos ${income} · gastos ${expenses}`],
-              amount: net,
-            },
-          };
-        })}
-      />
-    </Section>
+    <PlainTable
+      label="Mes por mes"
+      first="Mes"
+      columns={["Entró", "Salió", "Quedó"]}
+      width="150px"
+      rows={[
+        ...months.map((month) => ({
+          key: month.month,
+          name: monthTitle(month.month, withYear),
+          figures: figures(
+            month.incomeCentavos,
+            month.expensesCentavos,
+            month.netCentavos,
+          ),
+        })),
+        {
+          key: "total",
+          name: "Total",
+          total: true,
+          figures: figures(
+            sum((month) => month.incomeCentavos),
+            sum((month) => month.expensesCentavos),
+            sum((month) => month.netCentavos),
+          ),
+        },
+      ]}
+    />
   );
 }

@@ -104,6 +104,14 @@
   --text-monto--line-height: 1;
   --text-dia: 2.625rem;
   --text-dia--line-height: 1.08;
+  --text-conteo: 4.5rem;
+  --text-conteo--line-height: 0.9;
+  --text-dinero: 3.875rem;
+  --text-dinero--line-height: 1;
+  --text-proporcion: 3.25rem;
+  --text-proporcion--line-height: 1;
+  --text-frase: 1.125rem;
+  --text-frase--line-height: 1.35;
   --text-cifra: 1.625rem;
   --text-cifra--line-height: 1;
   --text-titulo-seccion: 1.5rem;
@@ -303,6 +311,55 @@
   font-size: var(--text-dia);
   font-weight: 400;
   line-height: var(--text-dia--line-height);
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+/* How many Clients had a plan (9F). */
+@utility tipo-conteo {
+  font-family: var(--font-titular);
+  font-size: 3.625rem;
+  font-weight: 400;
+  line-height: var(--text-conteo--line-height);
+  letter-spacing: normal;
+  text-transform: none;
+  @media (width >= 700px) {
+    font-size: var(--text-conteo);
+  }
+}
+
+/* What came in this month (9F). */
+@utility tipo-dinero {
+  font-family: var(--font-titular);
+  font-size: 3.125rem;
+  font-weight: 400;
+  line-height: var(--text-dinero--line-height);
+  letter-spacing: normal;
+  text-transform: none;
+  @media (width >= 700px) {
+    font-size: var(--text-dinero);
+  }
+}
+
+/* «41 de 58», where dots would be too many (9F). */
+@utility tipo-proporcion {
+  font-family: var(--font-titular);
+  font-size: 2.125rem;
+  font-weight: 400;
+  line-height: var(--text-proporcion--line-height);
+  letter-spacing: normal;
+  text-transform: none;
+  @media (width >= 700px) {
+    font-size: var(--text-proporcion);
+  }
+}
+
+/* A sentence that says a figure in words (9F). */
+@utility tipo-frase {
+  font-family: var(--font-sans);
+  font-size: var(--text-frase);
+  font-weight: 500;
+  line-height: var(--text-frase--line-height);
   letter-spacing: normal;
   text-transform: none;
 }

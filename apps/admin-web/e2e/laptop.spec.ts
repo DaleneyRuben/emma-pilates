@@ -22,13 +22,13 @@ const fullType = async (page: Page) => {
 };
 
 const nowrapFigures = async (page: Page) => {
-  const months = page.getByRole("table", { name: "Totales por mes" });
-  const month = months.getByText(/de 20\d\d/).first();
+  const months = page.getByRole("table", { name: "Mes por mes" });
   // FIX-090: whole amounts drop «,00».
-  // The figure alone: on a phone a row's line joins two of them and may wrap.
-  const amount = months.getByText(/^\D?Bs [\d.]+(,\d{2})?$/).first();
-  await expect(month).toBeVisible();
-  await expect(month).toHaveCSS("white-space", "nowrap");
+  // On a phone a row's line joins its figures and wraps between them.
+  const amount = months
+    .getByText(/^(Entró )?\D?Bs [\d.]+(,\d{2})?( ·)?$/)
+    .first();
+  await expect(amount).toBeVisible();
   await expect(amount).toHaveCSS("white-space", "nowrap");
   // FIX-091 (W5 B): the three figures are Entró, Salió and Quedó.
   for (const name of ["Entró", "Salió", "Quedó"]) {

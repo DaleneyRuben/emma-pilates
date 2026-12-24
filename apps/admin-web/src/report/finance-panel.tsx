@@ -4,56 +4,43 @@ import { useState } from "react";
 import { MonthStepper } from "../components/table/month-stepper";
 import { LoadingTiles } from "../components/page/loading-tiles";
 import { QueryFailure } from "../components/page/query-failure";
-import { StatTile } from "../components/ui/stat-tile";
+import { AccountantDetail } from "../components/ui/accountant-detail";
+import { MoneyCard, moneyCardsClass } from "../components/ui/money-card";
 import { TextLink } from "../components/ui/text-link";
-import { FigureTable } from "../components/table/figure-table";
-import { RowGlyph } from "../components/ui/icon-disc";
-import { ChartColumn, FileText } from "../components/ui/icons";
 import { boliviaMonth, monthName } from "../lib/bolivia-time";
 import { formatBolivianos, formatSignedBolivianos } from "../lib/money";
 import { BreakEvenPanel } from "./break-even-panel";
 import { costName } from "./cost-names";
 import { monthResultQueryOptions } from "./finance-queries";
+import { PlainTable } from "./plain-table";
+import { ReportBlock } from "./report-block";
 
-const paidLine = (paid: string, pending: string | null) =>
-  `Pagado ${paid}${pending === null ? "" : ` · por pagar ${pending}`}`;
+const some = (centavos: number) =>
+  centavos === 0 ? null : formatBolivianos(centavos);
 
 function CostsTable({ title, costs }: { title: string; costs: MonthCostsDto }) {
-  const rows = [
-    ...(costs.lines ?? []).map((line) => ({
-      name: costName(line, costs.salaryMonths),
-      total: false,
-      paid: formatBolivianos(line.paidCentavos),
-      pending:
-        line.pendingCentavos === 0
-          ? null
-          : formatBolivianos(line.pendingCentavos),
-    })),
-    {
-      name: "Total",
-      total: true,
-      paid: formatBolivianos(costs.registeredCentavos),
-      pending: formatBolivianos(costs.expectedCentavos),
-    },
-  ];
   return (
-    <FigureTable
+    <PlainTable
       label={title}
-      columns={[
-        { label: "Costo", text: true },
-        { label: "Pagado", width: "160px" },
-        { label: "Por pagar", width: "160px" },
-      ]}
-      rows={rows.map((row, index) => ({
-        key: `${index}:${row.name}`,
-        total: row.total,
-        cells: [row.name, row.paid, row.pending ?? "—"],
-        card: {
-          avatar: <RowGlyph icon={row.total ? ChartColumn : FileText} />,
-          title: row.name,
-          lines: [paidLine(row.paid, row.pending)],
+      first="Costo"
+      columns={["Pagado", "Por pagar"]}
+      width="150px"
+      rows={[
+        ...(costs.lines ?? []).map((line, index) => ({
+          key: `${index}:${line.kind}`,
+          name: costName(line, costs.salaryMonths),
+          figures: [some(line.paidCentavos), some(line.pendingCentavos)],
+        })),
+        {
+          key: "total",
+          name: "Total",
+          total: true,
+          figures: [
+            formatBolivianos(costs.registeredCentavos),
+            formatBolivianos(costs.expectedCentavos),
+          ],
         },
-      }))}
+      ]}
     />
   );
 }
@@ -67,58 +54,79 @@ function MonthCosts({
   costs: MonthCostsDto;
 }) {
   const [explaining, setExplaining] = useState(false);
-  const title = `Costos de ${monthName(result.month.slice(0, 7))}`;
+  const title = `Lo que cuesta ${monthName(result.month.slice(0, 7))}`;
   return (
-    <section className="flex flex-col gap-3">
-      <div className="flex items-center justify-between gap-2">
-        <h2 className="tipo-titulo-bloque text-texto">{title}</h2>
-        <TextLink className="-my-2" onClick={() => setExplaining(true)}>
+    <ReportBlock
+      title={title}
+      aside={
+        <TextLink onClick={() => setExplaining(true)}>
           Ver cómo se calcula
         </TextLink>
-      </div>
+      }
+    >
       <CostsTable title={title} costs={costs} />
       <BreakEvenPanel
         result={result}
         open={explaining}
         onClose={() => setExplaining(false)}
       />
-    </section>
+    </ReportBlock>
   );
 }
 
-function GoalTile({ result }: { result: MonthResultDto }) {
-  const progress = result.breakEvenProgress ?? null;
+/** What came in, what the month needs, and what is missing or left. */
+function GoalCards({ result }: { result: MonthResultDto }) {
+  const name = monthName(result.month.slice(0, 7));
+  const current = result.month.slice(0, 7) === boliviaMonth();
+  const { costs } = result;
   // Finding 107 (h): the planned classes alone are no goal of a month.
-  return progress === null ? (
-    <StatTile
-      bigLabel
-      size="large"
-      label="Punto de equilibrio"
-      figure="—"
-      line="Registra tus gastos del mes y te decimos cuánto falta cobrar."
-    />
-  ) : (
-    <StatTile
-      bigLabel
-      size="large"
-      label="Punto de equilibrio"
-      figure={formatBolivianos(result.breakEvenCentavos)}
-      line={
-        <>
-          <p>Costos del mes más el impuesto</p>
-          <p className="tipo-compacto-500 tabular">
-            {progress.missingCentavos === 0
-              ? "Llegaste a la meta del mes"
-              : `Te faltan ${formatBolivianos(progress.missingCentavos)} por cobrar`}
+  const missing = result.breakEvenProgress?.missingCentavos ?? null;
+  return (
+    <div className={moneyCardsClass}>
+      <MoneyCard
+        lead
+        label="Entró"
+        figure={formatBolivianos(result.cashIncomeCentavos)}
+      >
+        <p>{`Pagos confirmados ${current ? "este mes" : `en ${name}`}.`}</p>
+      </MoneyCard>
+      <MoneyCard
+        label="Necesitas"
+        figure={
+          missing === null ? "—" : formatBolivianos(result.breakEvenCentavos)
+        }
+      >
+        {missing === null ? (
+          <p>Registra tus gastos del mes y te decimos cuánto falta cobrar.</p>
+        ) : costs === undefined ? undefined : (
+          <p>
+            {`Costos ${formatBolivianos(costs.registeredCentavos + costs.expectedCentavos)} · Impuesto ${formatBolivianos(costs.taxCentavos ?? 0)}`}
           </p>
-        </>
-      }
-    />
+        )}
+      </MoneyCard>
+      {missing === 0 ? (
+        <MoneyCard
+          label="Te queda"
+          figure={formatSignedBolivianos(result.resultCentavos)}
+        >
+          <p>después de los costos y el impuesto.</p>
+        </MoneyCard>
+      ) : (
+        <MoneyCard
+          label="Te falta cobrar"
+          figure={missing === null ? "—" : formatBolivianos(missing)}
+        >
+          {missing === null ? undefined : (
+            <p>{`para pagar todo lo de ${name}.`}</p>
+          )}
+        </MoneyCard>
+      )}
+    </div>
   );
 }
 
-// Follow-up 201: one Bolivia month. Cash income, the tax, the result, the
-// break-even and each cost, all from the month's real costs (owner,
+// Follow-up 201 (9F): one Bolivia month. What came in, what the month needs,
+// what is missing and each cost, all from the month's real costs (owner,
 // 2026-12-23): the opening budget is kept and no longer shown.
 export function FinancePanel({
   month,
@@ -132,7 +140,7 @@ export function FinancePanel({
   const costs = result?.costs;
 
   return (
-    <div className="flex flex-col gap-3 md:gap-4">
+    <div className="flex flex-col gap-3.5">
       <MonthStepper
         month={month}
         latest={boliviaMonth()}
@@ -141,53 +149,40 @@ export function FinancePanel({
       {query.isError ? (
         <QueryFailure
           error={query.error}
-          what="las finanzas"
+          what="el dinero"
           onRetry={() => void query.refetch()}
         />
       ) : result === undefined ? (
-        <LoadingTiles count={4}>Cargando las finanzas…</LoadingTiles>
+        <LoadingTiles count={3}>Cargando el dinero…</LoadingTiles>
       ) : (
         <>
-          <div className="grid gap-2.5 md:grid-cols-2 md:gap-4 min-[1280px]:grid-cols-4">
-            <StatTile
-              bigLabel
-              size="large"
-              tone="destacado"
-              label="Ingresos en caja"
-              figure={formatBolivianos(result.cashIncomeCentavos)}
-              line="Pagos confirmados en el mes"
-            />
-            <StatTile
-              bigLabel
-              size="large"
-              label="Impuesto"
-              figure={formatBolivianos(result.taxCentavos)}
-              line={`${result.taxRatePercent} % de los ingresos en caja`}
-            />
-            <StatTile
-              bigLabel
-              size="large"
-              label="Resultado"
-              figure={formatSignedBolivianos(result.resultCentavos)}
-              line={
-                <>
-                  <p>
-                    Ingresos menos impuesto y costos del mes, pagados y por
-                    pagar
-                  </p>
-                  {(costs?.expectedCentavos ?? 0) === 0 ? null : (
-                    <p className="tipo-compacto-500 tabular">
-                      {`Por pagar ${formatBolivianos(costs?.expectedCentavos ?? 0)}`}
-                    </p>
-                  )}
-                </>
-              }
-            />
-            <GoalTile result={result} />
-          </div>
+          <GoalCards result={result} />
           {costs === undefined ? null : (
             <MonthCosts result={result} costs={costs} />
           )}
+          <AccountantDetail
+            rows={[
+              {
+                name: "Punto de equilibrio",
+                figure:
+                  (result.breakEvenProgress ?? null) === null
+                    ? "—"
+                    : formatBolivianos(result.breakEvenCentavos),
+                note: "Costos del mes más el impuesto.",
+              },
+              {
+                name: "Impuesto de lo cobrado",
+                figure: formatBolivianos(result.taxCentavos),
+                note: `${result.taxRatePercent} % de ${formatBolivianos(result.cashIncomeCentavos)}.`,
+              },
+              {
+                name:
+                  month === boliviaMonth() ? "Resultado de hoy" : "Resultado",
+                figure: formatSignedBolivianos(result.resultCentavos),
+                note: "Lo que entró, menos su impuesto y los costos del mes.",
+              },
+            ]}
+          />
         </>
       )}
     </div>

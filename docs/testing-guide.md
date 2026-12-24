@@ -16225,3 +16225,19 @@ C. **Sizes.** 480 px in the middle from 1024 px wide; on a phone and an upright 
 D. **Too late.** Let the class start with the dialog open and confirm: it closes and the panel says why, as before.
 
 Specs: `class-to-end.spec.tsx`, `cancel-session-window.spec.tsx`, `cancel-session-unreached.spec.tsx`, `session-edit.spec.tsx`.
+
+## Test 290: El mes, Dinero and Meta del mes in everyday words (2026-12-24)
+
+Admin web, Informes. 9F of the owner's review. No contract change. It replaces what the older tests say of «Informe del mes», «Recalcular», «Totales por mes», «Mes contra mes», «Ingreso devengado» and the tabs Reporte and Finanzas.
+
+A. **El mes.** Three figures as sentences: ten dots for the places booked, the clients with a plan, and a dot for each plan that ends. From 95 % it says «Casi todos los lugares se reservaron», with the last dot half full. Over 30 plans it writes «41 de 58».
+B. **Qué puedes hacer.** One row per teacher, with her days («de lunes a sábado»), and one for the clients to write to. **Descartar** closes every day of that teacher. If some fail, those stay and «No pudimos descartar la recomendación.» shows. **Resueltas** lists what was discarded or solved itself; **Actualizar** reads the month again.
+C. **Tu dinero, Tus clases and the question.** The answer shows under the question and leaves with its month.
+D. **Ver detalle para mi contador** comes closed, here and in both tabs of Dinero. It has the technical words.
+E. **A past month** speaks in the past («planes que terminaron»). A month without classes has no chart.
+F. **Coordinator.** No money, detail, **Descartar**, **Actualizar** nor question, and no Dinero.
+G. **Dinero › Entró y salió.** One month: the three cards, **Este mes y el anterior**, **En qué se gastó** and **Planes ya pagados**, with no chart. From two months: **Mes por mes**, a chart and its table, and no comparison. One Branch: the cards say what they count. Dates without money: «No entró ni salió dinero en estas fechas.».
+H. **Dinero › Meta del mes.** Entró, Necesitas and Te falta cobrar; with the goal met, **Te queda**; with no expenses, «—» and what to do. **Ver cómo se calcula** opens the panel as before.
+I. **Phone.** A row with several figures says them in a line under its name.
+
+Specs: `month-words.spec.ts`, `indicators-page.spec.tsx`, `recommendations-page.spec.tsx`, `report-page.spec.tsx`, `report-comparison.spec.tsx`, `revenue-section.spec.tsx`, `finance-panel.spec.tsx`.

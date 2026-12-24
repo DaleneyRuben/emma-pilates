@@ -22,6 +22,7 @@ import {
   incomeReportQueryOptions,
   reportBranchesQueryOptions,
 } from "./report-queries";
+import { ReportBlock } from "./report-block";
 import { ComparisonTable } from "./report-comparison";
 import { useMonthComparison } from "./use-month-comparison";
 import { ReportPeriodPicker } from "./report-period-picker";
@@ -40,8 +41,8 @@ function ReportTabs({
   onChange: (vista: ReportSearch["vista"]) => void;
 }) {
   const tabs = [
-    { value: "reporte", label: "Reporte" },
-    { value: "finanzas", label: "Finanzas" },
+    { value: "reporte", label: "Entró y salió" },
+    { value: "finanzas", label: "Meta del mes" },
   ] as const;
   return (
     <div
@@ -68,8 +69,8 @@ function ReportTabs({
   );
 }
 
-// FIX-091 (W5 B): Entró, Salió and Quedó, then the month against the month
-// before, the chart, the tables of the range, and the month's accrued revenue.
+// 9F: Entró, Salió and Quedó; the month against the month before, or the
+// months one by one; what was spent, and what is paid for days to come.
 // AW16: confirmed income (Booking & Membership) against Expenses and Salary
 // Payments (Back Office) for a Bolivia date range, for every Branch or one.
 // Its own selector adds «Todas las sucursales» (the shell's is replaced).
@@ -106,14 +107,21 @@ export function ReportPage({
       ? "Todas las sucursales"
       : `Sucursal ${branch?.name ?? ""}`.trim();
   const months = reportMonths(range.from, range.to);
+  const totals = monthTotals(
+    months,
+    income.data?.months ?? [],
+    expenses.data?.months ?? [],
+  );
+  const still =
+    income.data?.totalCentavos === 0 && expenses.data?.totalCentavos === 0;
 
   return (
-    <article className="flex flex-col gap-3 md:gap-5">
+    <article className="flex flex-col gap-3.5">
       <PageHeader
         title="Dinero"
         subtitle={
           finance
-            ? "Caja del mes · Todas las sucursales"
+            ? undefined
             : `${formatListDate(range.from)} – ${formatListDate(range.to)} · ${scope}`
         }
       />
@@ -128,7 +136,7 @@ export function ReportPage({
             icon={MapPin}
             value={search.branch}
             options={[
-              { value: "all", label: "Todas las sucursales" },
+              { value: "all", label: "Todas" },
               ...(branches.data ?? []).map((option) => ({
                 value: option.id,
                 label:
@@ -146,7 +154,7 @@ export function ReportPage({
         onChange={(vista) => onSearchChange({ vista })}
       />
       {finance ? (
-        <div role="tabpanel" aria-label="Finanzas">
+        <div role="tabpanel" aria-label="Meta del mes">
           <FinancePanel
             month={search.month ?? boliviaMonth()}
             onMonthChange={(month) => onSearchChange({ month })}
@@ -161,16 +169,14 @@ export function ReportPage({
       {finance ? null : failed !== null ? (
         <QueryFailure
           error={failed.error}
-          what="el reporte"
+          what="el dinero"
           onRetry={() => {
             void income.refetch();
             void expenses.refetch();
           }}
         />
       ) : income.data === undefined || expenses.data === undefined ? (
-        <LoadingTiles count={3} rows={4}>
-          Cargando el reporte…
-        </LoadingTiles>
+        <LoadingTiles count={3}>Cargando el dinero…</LoadingTiles>
       ) : (
         <>
           <VoidedSales sales={income.data.voided} />
@@ -182,42 +188,31 @@ export function ReportPage({
             }
             change={comparison.change}
           />
+          {still ? (
+            <EmptyCard>No entró ni salió dinero en estas fechas.</EmptyCard>
+          ) : null}
+          {months.length > 1 && !still ? (
+            <ReportBlock title="Mes por mes">
+              <MonthChart months={totals} />
+              <MonthTable months={totals} />
+            </ReportBlock>
+          ) : null}
           <ComparisonTable
             comparison={comparison}
             allBranches={branchId === undefined}
           />
-          {income.data.totalCentavos === 0 &&
-          expenses.data.totalCentavos === 0 ? (
-            <EmptyCard>Sin ingresos ni gastos en este rango.</EmptyCard>
-          ) : (
-            <MonthChart
-              months={monthTotals(
-                months,
-                income.data.months,
-                expenses.data.months,
-              )}
-            />
-          )}
-          <div className="grid gap-5 min-[1280px]:grid-cols-2">
-            <CategoryTable
-              expenses={expenses.data}
-              allBranches={branchId === undefined}
-            />
-            <MonthTable
-              months={monthTotals(
-                months,
-                income.data.months,
-                expenses.data.months,
-              )}
-            />
-          </div>
+          <CategoryTable
+            expenses={expenses.data}
+            allBranches={branchId === undefined}
+          />
         </>
       )}
-      <RevenueSection
-        month={range.to.slice(0, 7)}
-        active={search.vista !== undefined && !finance}
-        branchName={branchId === undefined ? undefined : (branch?.name ?? "")}
-      />
+      {finance ? null : (
+        <RevenueSection
+          month={range.to.slice(0, 7)}
+          branchName={branchId === undefined ? undefined : (branch?.name ?? "")}
+        />
+      )}
     </article>
   );
 }
