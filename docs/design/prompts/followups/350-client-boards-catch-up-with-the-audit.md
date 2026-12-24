@@ -28,7 +28,7 @@ Written 2026-12-24. The owner approved the texts and decisions marked «approved
 - `01Tm`: without «Ir atrás». `C06c`, `C06d`, `06Td`: «Daniela Ortiz · 50 min». `C05d6`, `C05d7`, `07T`: the line about missed classes at 14.
 - `02Tp`, `02Tp2`: greeting of 34 and button label of 19, like `02T`. `02Tp2` also takes the iPad's margins of 32, «Reservar otra clase» and the next class card of `02T`, with its drawing and «Ver mi reserva».
 - `03T`, `03Tr`: the list of 392 with the dividing line, like `04T`.
-- `08Tm3`, `08Tm4` (six boards): the sheet is centred, 540 wide, with no handle, as [340a](./340a-invites-boards-brand-fixes.md) says for every tablet sheet.
+- `08Tm3`, `08Tm4` (six boards): the sheet is centred, 540 wide, with no handle, as [340a](./340a-centred-tablet-face-id-offer.md) says for every tablet sheet.
 - `12Ti`, `12Ti2`: without «Puedes pausar hasta 15 días, una vez por plan.», like `C12i`.
 - `18T`, `18Tu`, `18Tw`: the flag before the phone, like `C18`.
 - `19Tp` (three boards): the heading and the 640 column of `19T`.
