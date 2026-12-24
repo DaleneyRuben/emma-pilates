@@ -3,6 +3,7 @@ import { fireEvent, render, within } from "@testing-library/react-native";
 import { AuthenticationApiError, type AuthenticationApi } from "./authentication-api";
 import { AuthenticationFlow } from "./authentication-flow";
 import { CheckEmailScreen } from "./pending-registration-screens";
+import { colors } from "../ui/tokens";
 
 function createApiMock(overrides: Partial<AuthenticationApi> = {}): AuthenticationApi {
   return {
@@ -151,6 +152,26 @@ describe("Revisa tu correo (01)", () => {
     expect(await screen.findByTestId("form-alert")).toHaveAccessibleName(
       "No pudimos cambiar el correo. Inténtalo de nuevo.",
     );
+  });
+
+  // C01m4, audit 2-94 (P20): waiting is not an error.
+  it("says the wait of a limited address correction in ink", async () => {
+    const api = createApiMock({
+      correctRegistrationEmail: jest
+        .fn()
+        .mockRejectedValue(new AuthenticationApiError("limited", 429, "rate_limit_exceeded", 30)),
+    });
+    const screen = await registerAndCheckEmail(api);
+
+    await fireEvent.press(screen.getByRole("button", { name: "¿Correo equivocado? Ver opciones" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Cambiar correo" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Enviar enlace" }));
+
+    expect(await screen.findByRole("alert")).toHaveStyle({ color: colors.text });
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Demasiadas solicitudes. El enlace que ya tienes sigue sirviendo.",
+    );
+    expect(screen.getByText("Podrás intentarlo en 0:30.")).toBeOnTheScreen();
   });
 
   it("shows a device or network limit with the server wait", async () => {

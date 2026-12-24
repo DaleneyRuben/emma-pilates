@@ -4,6 +4,7 @@ import { Keyboard } from "react-native";
 
 import { AuthenticationApiError, type AuthenticationApi } from "./authentication-api";
 import { AuthenticationFlow } from "./authentication-flow";
+import { colors } from "../ui/tokens";
 
 function createApiMock(overrides: Partial<AuthenticationApi> = {}): AuthenticationApi {
   return {
@@ -223,6 +224,8 @@ describe("Client registration (01) under the device or network limit", () => {
         name: "Demasiadas solicitudes. Si ya recibiste un enlace, sigue sirviendo.",
       }),
     ).toBeOnTheScreen();
+    // Audit 2-94 (P20): waiting is not an error.
+    expect(screen.getByRole("alert")).toHaveStyle({ color: colors.text });
     expect(screen.getByText("Podrás intentarlo en 14:56.")).toBeOnTheScreen();
     expect(
       screen.getByTestId("wait-notice-clock", { includeHiddenElements: true }),
