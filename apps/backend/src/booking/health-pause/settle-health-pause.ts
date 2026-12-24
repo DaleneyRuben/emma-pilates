@@ -5,7 +5,7 @@ import type { AuditActor } from '../../system-identity/authentication/audit-acto
 import { promoteWaitlistInTransaction } from '../commands/waitlist-promotion';
 import { closeWaitlistInsideFreeze } from '../payments/freeze-approval';
 import { carryPausesAhead } from '../payments/carry-pauses-ahead';
-import { planDatesAfter } from './decide-health-pause';
+import { isBrought, planDatesAfter } from './decide-health-pause';
 import { countClassesAgain, returnClasses } from './apply-health-pause-classes';
 import { applyFreezeEffects } from './apply-health-pause-freezes';
 import {
@@ -187,6 +187,7 @@ export const applyHealthPause = async (
     now,
     countedFrom: outcome.endsOnBeforeAhead,
     counted: true,
+    brought: isBrought(loaded, outcome) ? pause.id : undefined,
   });
   await settleHealthPause(transaction, recordNotification, {
     ...input,

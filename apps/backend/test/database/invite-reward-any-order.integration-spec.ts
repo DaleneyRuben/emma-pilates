@@ -205,6 +205,26 @@ describe('the class of a host whose friend paid before activating', () => {
     await expect(notices(host.accountId)).resolves.toHaveLength(1);
   });
 
+  // R2 (2026-12-24): what counts is the plan she has when her friend buys.
+  it('gives it when the host paid her plan after her friend activated', async () => {
+    const host = await world.newClient('Renata');
+    const friend = await invited(host.clientId);
+    await activate(friend, '2026-09-21');
+    const plan = await world.sell(host.clientId, '2026-09-22', '2026-10-20');
+    await work('2026-09-22');
+    await expect(prizes(host.clientId)).resolves.toEqual([]);
+
+    await buys(friend.clientId, '2026-09-23');
+    await work('2026-09-23');
+    await work('2026-09-24');
+    await expect(prizes(host.clientId)).resolves.toEqual([plan.id]);
+    await expect(
+      world.prisma.guestPass.count({
+        where: { friendClientId: friend.clientId },
+      }),
+    ).resolves.toBe(0);
+  });
+
   it('gives nothing to a host who had paid for no plan by then', async () => {
     const host = await world.newClient('Renata');
     const friend = await invited(host.clientId);

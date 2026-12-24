@@ -301,6 +301,25 @@ const loadSales = async (
   return { sales: loaded, saleStarts: soldStart };
 };
 
+// One that lay whole beyond the cut gave its days to no plan. Brought nearer,
+// it gives them to the renewal and still none to the plan that was cut. With
+// more plans behind it they count as those of a new pause.
+const absorbedBy = (
+  current: StoredHealthPause | null,
+  plans: readonly HealthPausePlan[],
+  stored: ReadonlyMap<string, LoadedPlan>,
+): Pick<HealthPauseFacts, 'absorbed'> => {
+  if (current === null || current.absorbedDays === 0) return {};
+  const { subscriptionId: planId, absorbedDays } = current;
+  const cut = stored.get(planId)!;
+  if (current.startsOn <= cut.endsOn) {
+    return { absorbed: { planId, days: absorbedDays } };
+  }
+  return laterPaidPlans(plans, cut.startsOn).length === 1
+    ? { absorbed: { planId, days: Infinity } }
+    : {};
+};
+
 /**
  * Everything the decision needs, with the effects of `current` taken off.
  * `since` is the earliest first day under discussion.
@@ -364,18 +383,7 @@ export const loadHealthPauseFacts = async (
       otherPauses,
       freezeMoves,
       closedDays,
-      // One that lay whole beyond the cut gave its days to no plan: brought
-      // nearer, they count as those of a new one.
-      ...(current === null ||
-      current.absorbedDays === 0 ||
-      current.startsOn > stored.get(current.subscriptionId)!.endsOn
-        ? {}
-        : {
-            absorbed: {
-              planId: current.subscriptionId,
-              days: current.absorbedDays,
-            },
-          }),
+      ...absorbedBy(current, plans, stored),
       withdrawnFreezes: current === null ? [] : withdrawnFreezes(current),
       withdrawnFreezeDays: new Map(
         current === null

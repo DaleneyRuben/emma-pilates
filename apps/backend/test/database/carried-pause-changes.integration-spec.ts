@@ -77,7 +77,9 @@ describe('a pause that went with a renewal, and what came after', () => {
     await world.changePause(rest, '2026-10-25', '2026-10-26');
     expect((await world.datesOf(client))[1]).toBe('2026-10-03 → 2026-11-03');
 
-    await world.changePause(first, '2026-09-28', '2026-10-17');
+    const [again] = await world.livePauses(client.clientId);
+    expect(again.id).toBe(first.id);
+    await world.changePause(again, '2026-09-28', '2026-10-17');
     expect(await world.datesOf(client)).toEqual([
       '2026-09-01 → 2026-10-17',
       '2026-10-18 → 2026-11-18',

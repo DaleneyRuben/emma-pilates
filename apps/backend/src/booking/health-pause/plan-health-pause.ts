@@ -106,6 +106,8 @@ export type HealthPauseOutcome = {
   subscriptionId: string;
   days: number;
   planEndsOnBefore: Date;
+  /** Only when the plan before it moves its start. */
+  planStartsOn?: Date;
   planEndsOn: Date;
   /** Her last plan's end without the pauses further ahead it now reaches. */
   endsOnBeforeAhead?: Date;

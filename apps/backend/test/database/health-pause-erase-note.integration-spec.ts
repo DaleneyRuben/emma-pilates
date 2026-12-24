@@ -43,7 +43,7 @@ describe('erasing the note of a health pause', () => {
     const before = await rows(client.clientId);
     const plans = await world.plansOf(client.clientId);
     const notices = await world.noticesOf(client.accountId);
-    expect(before).toMatchObject([{ note }]);
+    expect(before).toMatchObject([{ note: state === 'removed' ? null : note }]);
 
     await expect(erase(id)).resolves.toEqual({ id });
 
@@ -115,6 +115,31 @@ describe('erasing the note of a health pause', () => {
       { note: null },
       { note: null },
     ]);
+  });
+
+  // R18 (owner, 2026-12-24): taking a pause off erases its note too.
+  it('goes with the pause that is taken off, with every copy of it', async () => {
+    const { client } = await paused('Quitada', '2026-09-23', '2026-10-12');
+    const sale = await world.renew(client.clientId, '2026-09-28');
+    // Voided, the halves are one again and the other stays, removed.
+    await world.voidSale(sale);
+    const [{ id, version }] = await world.livePauses(client.clientId);
+    await world
+      .pauses(at('2026-09-22'))
+      .end({ id, version }, world.administrator);
+    await expect(rows(client.clientId)).resolves.toMatchObject([
+      { note: null },
+      { note: null },
+    ]);
+  });
+
+  it('stays with the pause that is only ended', async () => {
+    const { client } = await paused('Terminada', '2026-09-23', '2026-10-12');
+    const [{ id, version }] = await world.livePauses(client.clientId);
+    await world
+      .pauses(at('2026-09-25'))
+      .end({ id, version }, world.administrator);
+    await expect(rows(client.clientId)).resolves.toMatchObject([{ note }]);
   });
 
   it('refuses a change on a form that still has the note', async () => {

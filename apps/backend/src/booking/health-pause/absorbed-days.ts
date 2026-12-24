@@ -45,7 +45,7 @@ type PausedPlans = {
 
 // The renewal did not absorb the days it took with it: all of them when the
 // whole pause went, or those of the half that did.
-const daysCarried = async (
+const daysAbsorbed = async (
   transaction: Pick<Prisma.TransactionClient, 'auditRecord'>,
   pauseId: string,
   correlationId: string,
@@ -55,11 +55,14 @@ const daysCarried = async (
     where: { actionCode: pauseCarriedAction, correlationId },
     select: { targetId: true, metadata: true },
   });
-  if (carried.some(({ targetId }) => targetId === pauseId)) return all;
+  if (carried.some(({ targetId }) => targetId === pauseId)) return 0;
   const half = carried
-    .map(({ metadata }) => metadata as { splitFrom?: string; days: number })
+    .map(
+      ({ metadata }) =>
+        metadata as { splitFrom?: string; days: number; stayed?: number },
+    )
     .find(({ splitFrom }) => splitFrom === pauseId);
-  return half?.days ?? 0;
+  return half === undefined ? all : (half.stayed ?? all - half.days);
 };
 
 /**
@@ -97,7 +100,7 @@ export const readCutsOfPause = async (
     if (targetId !== pause.subscriptionId) continue;
     absorbedDays = Math.max(
       absorbedDays,
-      days - (await daysCarried(transaction, pause.id, correlationId, days)),
+      await daysAbsorbed(transaction, pause.id, correlationId, days),
     );
   }
   return { absorbedDays, cutPlans };

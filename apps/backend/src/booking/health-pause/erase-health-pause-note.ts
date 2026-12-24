@@ -9,6 +9,24 @@ type Transaction = Prisma.TransactionClient;
 const civil = (date: Date): string => date.toISOString().slice(0, 10);
 
 /**
+ * A pause taken off before its first day takes its note with it (owner,
+ * 2026-12-24), from every row of it that is gone. Its own record says who.
+ */
+export const eraseNoteOfRemoved = async (
+  transaction: Transaction,
+  pause: { id: string; clientId: string },
+): Promise<void> => {
+  await transaction.healthPause.updateMany({
+    where: {
+      id: { in: await withItsHalves(transaction, pause) },
+      deletedAt: { not: null },
+      note: { not: null },
+    },
+    data: { note: null, version: { increment: 1 } },
+  });
+};
+
+/**
  * Blanks the note as closing the account does, whatever the pause's state: the
  * rows and their dates stay. The version goes up, so a form opened before
  * cannot write the note again.

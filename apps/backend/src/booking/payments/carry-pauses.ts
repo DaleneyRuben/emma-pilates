@@ -26,6 +26,8 @@ export type CarriedPause = {
   /** The row that kept its first days, when the new plan began inside it. */
   splitFrom: string | null;
   days: number;
+  /** Days that stayed behind on a plan a sale had cut, and gave it nothing. */
+  stayed?: number;
 };
 
 export type LivePause = CivilRange & {
@@ -247,9 +249,14 @@ const holdsFreeze = async (
 export const takePauses = async (
   transaction: Transaction,
   plan: NewPlan,
-  reached: readonly (Move & { pause: LivePause; days: number })[],
+  reached: readonly (Move & {
+    pause: LivePause;
+    days: number;
+    gaveNothing?: boolean;
+  })[],
 ): Promise<void> => {
-  for (const { pause, days, ...move } of reached) {
+  const closed = await readClosedDays(transaction);
+  for (const { pause, days, gaveNothing, ...move } of reached) {
     const stays =
       pause.kind === 'freeze' &&
       (await holdsFreeze(transaction, plan.subscriptionId));
@@ -260,6 +267,17 @@ export const takePauses = async (
       from: pause.subscriptionId,
       splitFrom: id === pause.id ? null : pause.id,
       days,
+      ...(gaveNothing === true
+        ? {
+            stayed: openDaysIn(
+              {
+                startsOn: pause.startsOn,
+                endsOn: addCivilDays(move.from, -1),
+              },
+              closed,
+            ),
+          }
+        : {}),
     };
     await recordAudit(transaction, plan, {
       actionCode: pauseCarriedAction,

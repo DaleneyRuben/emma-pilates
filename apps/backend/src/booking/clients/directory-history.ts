@@ -4,7 +4,11 @@ import {
   type PrismaClient,
 } from '../../generated/prisma/client';
 
-export type LastPlan = { name: string; endsOn: Date };
+export type LastPlan = {
+  /** Null when the only sales she had were voided. */
+  name: string | null;
+  endsOn: Date;
+};
 
 /** The plan of each Client that ends last: the row of one that has none. */
 export const readLastPlans = async (
@@ -16,16 +20,25 @@ export const readLastPlans = async (
     distinct: ['clientId'],
     orderBy: [
       { clientId: 'asc' },
+      { endedByVoid: 'asc' },
       { endsOn: 'desc' },
       { startsOn: 'desc' },
       { id: 'asc' },
     ],
-    select: { clientId: true, planNameSnapshot: true, endsOn: true },
+    select: {
+      clientId: true,
+      planNameSnapshot: true,
+      endsOn: true,
+      endedByVoid: true,
+    },
   });
   return new Map(
     plans.map((plan) => [
       plan.clientId,
-      { name: plan.planNameSnapshot, endsOn: plan.endsOn },
+      {
+        name: plan.endedByVoid ? null : plan.planNameSnapshot,
+        endsOn: plan.endsOn,
+      },
     ]),
   );
 };
