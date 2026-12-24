@@ -2312,14 +2312,12 @@ Load the fixtures (Test 5A) and start the backend and both apps (Test 1).
    the full day chips and grid in place. The turnos hide while a released
    slot waits for its new time (Test 160), and «Anteriores» sits at the foot
    (rows with «Realizada» or «Incluida»). Tap **Cancelar** and confirm: the sheet says the
-   turno is freed and "Podrás reservar otra evaluación para este mes." (or
-   "para noviembre" when the Evaluation is next month's), and the screen goes
+   turno is freed and "Podrás reservar otra.", and the screen goes
    back to «Reserva tu evaluación». Inside 3 hours of the start the line reads
    «Ya no se puede cancelar.» and the button is gone.
 4. Book one again and open **Evaluación nutricional**: days in that month
-   disappear. When no unused month has open turnos, the screen shows "Ya usaste
-   tu evaluación de este mes." (naming the month when the used one is a later
-   month). A Client with no Plan that covers an Evaluation (the server's
+   disappear. When no turnos are open, the screen shows "No hay horarios
+   por ahora." and never mentions a monthly limit. A Client with no Plan that covers an Evaluation (the server's
    `planCoversEvaluation`, Test 208) and nothing booked sees the real days
    and times under a card «Necesitas un plan activo» with «Con el plan
    trimestral, la primera evaluación del trimestre es gratis.» and **Ver
@@ -5209,8 +5207,8 @@ the tap; wait for it before judging the screen.
 ## Test 50: submit buttons show they are working
 
 From the tap until the request answers, the button that sent it keeps its
-colour and size, shows a spinner in place of its label, ignores further
-taps, and screen readers hear it as busy (MOB-060, design follow-up 93).
+colour and size, shows a spinner beside its words (in its icon's place when
+it has one, audit 1-20), ignores further taps, and screen readers hear it as busy (MOB-060, design follow-up 93).
 Primary buttons spin white on Palo de rosa; the Error-outline destructive
 buttons («Cerrar mi cuenta», «Quitar horario») spin in Error; the solid
 Error buttons of `S12` and `S14` spin white; the outlined ones («Unirme a la
@@ -5227,7 +5225,8 @@ builds of Test 45 on the Android emulator, the iPhone 16 Pro, and the iPad
 Pro 11, in both apps.
 
 1. Client login as `lucia@example.com`: tap «Iniciar sesión». Expected: the
-   same rose button with a white spinner and no text until Home opens.
+   same rose button with a white spinner beside «Iniciar sesión» until Home
+   opens; the button keeps its size and the words stay on one line.
 2. Perfil → Editar → «Guardar cambios»: the same.
 3. Perfil → «Cerrar mi cuenta», type a **wrong** password (a right one
    closes the Account), tap «Cerrar mi cuenta». Expected: the white button
@@ -5238,6 +5237,9 @@ Pro 11, in both apps.
 Maestro's `clearKeychain` (the login subflows) clears the Simulator's whole
 keychain, so the other app on the same Simulator is signed out too; its
 screens then fail to load until it signs in again.
+
+Repeat steps 1 and 2 with the phone's largest text and on the narrowest
+phone: the button does not grow and its words do not wrap.
 
 Verified on 2026-10-15: steps 1 and 4 on the emulator, the iPhone 16 Pro,
 and the iPad Pro 11; step 2 on the emulator; step 3 on the emulator and the
@@ -13363,7 +13365,7 @@ B. **Elige tu plan (C08, C08r).** Each plan row has the name with the price
    in Lora on its line (the list price struck beside it), «8 clases» and no
    «Válido por…» line (Test 238 E). The offer is a white line with a tag icon;
    with few places left
-   it becomes the main card with a flame on a white disc. With a plan to
+   it becomes the main card with its label on a white strip, without a flame. With a plan to
    renew, its main card shows the price, the struck list price under it and
    a small white **Renovar este plan** beside them. With no plans, the side
    drawing and «Por ahora no hay planes disponibles.».
@@ -15507,7 +15509,7 @@ Only words and one icon: the rules, dates, buttons and layout are the same, and 
 
 A. **The icon.** Two bars inside a circle, in the size and line weight the snowflake (or Mi plan's sun) had: Mi plan's **Pausar plan** row and pause row, Reglas del estudio, the pause notices of both apps, the **Pausas** tile of the Administrator and the Coordinator, and the pause row of a client's file. A plan's «90 días desde la fecha de inicio» and the days-off notices keep the sun; a blocked day in Reservar keeps the lock.
 B. **Client.** As a Client with a 90-day plan (Test 146):
-   - Mi plan: **Pausar plan** · «Hasta 15 días, una vez por plan»; in review; «En pausa del … al …» with «Aprobada»; «En pausa hasta el …» while it runs; «No aprobada» with **Volver a pedir una pausa**; «Ya no se puede pausar».
+   - Mi plan: **Pausar plan** · «Hasta 15 días, una vez por plan»; in review; «En pausa del … al …» with «Aprobada»; «En pausa hasta el …» while it runs; «No aprobada» with **Volver a pedir una pausa**. The row is offered until the plan's last day.
    - Pausar plan: the title, «Puedes pausar hasta 15 días, una vez por plan.», «Días en pausa» in the summary, and each reason for a date that cannot be picked.
    - Inicio: «Plan en pausa» with **Ver mi pausa**. Before its first day both say «Del … al …»; from that day, «Hasta el …». Reservar: «Plan en pausa …» and «Viernes 27: plan en pausa». A class on a paused day: «Tu plan está en pausa hasta el …»; if the server refuses without a date, «Tu plan está en pausa ese día.».
    - Reglas del estudio: «Pausa tu plan una vez».
@@ -15914,3 +15916,38 @@ G. **The app on 1.6.0.** The notice shows its text, with a calendar in the clien
 H. **Only the Administrator.** The Coordinator does not see the button, and the server refuses that role with «No tienes permiso para esto.», also to see what closing would do.
 
 Specs: `close-days-plans.integration-spec.ts`, `close-days-pauses.integration-spec.ts`, `close-days-agenda.integration-spec.ts`, `close-days-nutritionists.integration-spec.ts`, `close-days-review.integration-spec.ts`, `closed-days.spec.ts`, `closure-notices.spec.ts`, `notification-actions.spec.ts`, `notification-topic.spec.ts`.
+
+## Test 279: the corrections of the 1.7.0 audit, client app and shared parts (2026-12-24)
+
+Deploy the server first. «Both apps» marks a shared part: check it in the Client and Staff apps. To fail the server, stop the API or put a small proxy in front that answers 500; to lose the connection, use airplane mode.
+
+A. **The server fails.** With the API answering 500, open a class, Inicio, Evaluación nutricional, a plan and Reprogramar. Each says what it could not load, with **Reintentar**; none offers to buy a plan or says there are no classes. With the API back, **Reintentar** recovers it.
+   - Fail only `payments/current`, as a Client without a plan and with a payment in review: Inicio says «No pudimos cargar tu inicio.», never «Comprar un plan». Fail only the upcoming bookings: «No pudimos cargar tus reservas.» in the next class's place.
+   - Reservar, a day not seen yet: «No pudimos cargar las clases.» with **Reintentar**. With the phone's network on and the API off, the saved classes stay under «Sin conexión. Mostrando lo último guardado.», and the screen updates by itself within 15 seconds of the API's return.
+B. **The saved data.** Open Reservar, make the API answer 500, pull to refresh, close the app, turn on airplane mode and open it: the last good answer still shows, and Inicio leaves no grey card at the top. An answer older than 24 hours is not shown.
+C. **Email links, both apps.** With the API off or answering 500, open a password link, a studio invitation and an email change: «No pudimos verificar tu enlace» · «Revisa tu conexión.» with **Reintentar**, never «Este enlace ya no es válido» or «Enlace no válido». With the API back, **Reintentar** continues.
+   - With the app still open, tap the same email change link again: it asks again and shows the result.
+   - Lose only the answer of an email change, then **Reintentar**: «Tu correo cambió». An expired link first opened without a connection says «Enlace vencido» on the retry.
+D. **Signed out from another phone, both apps.** With the app open, change the password on another phone. The next screen that reads from the server returns to sign-in, or to «Hola de nuevo» with biometrics on. Without a connection, or with the API failing, nobody is signed out.
+E. **Signing in and forms.** With the API off, «Iniciar sesión» says «No pudimos entrar. Revisa tu conexión.» and keeps the email (both apps). `gilian@ejemplo` is marked in its field in Crea tu cuenta, Cambiar correo and Recuperar contraseña, without calling the server. In Editar perfil without a connection, saving, removing the photo, resending the email and cancelling the change each say they failed, and their buttons work again.
+F. **Notificaciones, both apps.** With the API answering 500, **Marcar leídas** says «No pudimos marcarlas como leídas.» and leaves them unread; a removed notice comes back to the list and «Notificación borrada» does not stay.
+G. **Evaluations.** Without open times: «No hay horarios por ahora.», for everyone. The cancel sheet says «Podrás reservar otra.». Move an appointment and cancel it at once: «Evaluación reprogramada» goes away. On a free evaluation, «Cancelar ›» is inside the rose card.
+H. **Plans and payments.**
+   - 4 classes of the plan and 1 extra: booking says «Te quedan 4 clases» and cancelling «Te quedan 5 clases», as Inicio does.
+   - A rejected receipt and a plan whose price went up: **Subir otro comprobante** opens the plan with «El precio cambió» and the same first day.
+   - A pause withdrawn on another phone: «Esta solicitud ya no está en revisión.»
+   - Mi plan, «Por vencer»: the label is above the name. In Perfil, «Por vencer», «Plan vencido» and «En pausa» have an outline and a light ground.
+   - Tu comprobante, enlarged: a phone screenshot is tall, not inside a square.
+I. **Invoices.** When saving the data fails, the sheet closes, the card says so and **Editar** keeps what was typed. Downloading from the viewer shows the result there. The saved notice sits above the tab bar with 16 on each side; check it with Android's three buttons too. In an invoice of several pages, the one that fails says «No pudimos mostrar la factura.» with **Reintentar** (both apps).
+J. **Referral code, both apps.** A code in use, not allowed or badly written turns the field and its text red. Without a connection: «Revisa tu conexión e inténtalo de nuevo.» with **Reintentar**.
+K. **Reservar before any plan is visible.** No filters; **Ver lo que viene** takes the whole width. On a tablet the right panel says «El horario llega muy pronto.».
+L. **El estudio.** The waitlist line reads «Si hay lugar, te reservamos y te avisamos.».
+M. **The look of the shared parts, both apps, phone and tablet.**
+   - Loading blocks are #EFE1DD and the main card's place is Rosa empolvado.
+   - «Cancelar reserva» and «Sí, cancelar» use size 16; the solid button stays at 19.
+   - Sheets' ×, the Branch pin and the chosen check are Plomo. Fields and options have a border of 1, options are 44 tall, and the field being typed in has a Plomo border of 2.
+   - The calendar has today's ring in Plomo, rose arrows and circles of 44. The Branch list uses circles.
+   - On a tablet, «Reserva confirmada» is 460 wide and centred. A one-line notice is about 48 tall.
+   - «Algo salió mal» is all red; the clock of a wait is Plomo.
+   - «Cómo llegar» stays on one line at 360 and 390.
+   - With the phone's largest text, «ACTIVO» shows whole in Mi plan.
