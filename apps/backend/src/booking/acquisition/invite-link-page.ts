@@ -106,12 +106,15 @@ const render = (input: InviteLinkInput, iphone: boolean): string => {
       : noFreeClass
         ? `${input.invite.holderFirstName} te invita a Emma Pilates Studio`
         : `${input.invite.holderFirstName} te regala tu primera clase`;
-  const description =
+  // The preview a chat draws stays there for good, and the host's month may be
+  // used by the time it is opened: it never promises the class (R22).
+  const preview =
     input.invite === null
-      ? 'Descarga la app de Emma Pilates Studio.'
-      : noFreeClass
-        ? `Usa su código ${input.invite.code} al crear tu cuenta.`
-        : `Usa su código ${input.invite.code} al crear tu cuenta y tu primera clase es gratis.`;
+      ? { title, description: 'Descarga la app de Emma Pilates Studio.' }
+      : {
+          title: `${input.invite.holderFirstName} te invita a Emma Pilates Studio`,
+          description: `Usa su código ${input.invite.code} al crear tu cuenta.`,
+        };
   const code =
     input.invite === null
       ? ''
@@ -131,8 +134,8 @@ const render = (input: InviteLinkInput, iphone: boolean): string => {
     `<!doctype html><html lang="es"><head><meta charset="utf-8">` +
     `<meta name="viewport" content="width=device-width,initial-scale=1">` +
     `<title>${escapeHtml(title)}</title>` +
-    `<meta property="og:title" content="${escapeHtml(title)}">` +
-    `<meta property="og:description" content="${escapeHtml(description)}">` +
+    `<meta property="og:title" content="${escapeHtml(preview.title)}">` +
+    `<meta property="og:description" content="${escapeHtml(preview.description)}">` +
     `<meta property="og:site_name" content="Emma Pilates Studio">` +
     `<meta property="og:type" content="website">` +
     `<meta property="og:image" content="${previewImage}">` +

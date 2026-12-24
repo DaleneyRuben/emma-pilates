@@ -89,9 +89,9 @@ const boughtWithPlan = (
  * force the day she buys (owner, 2026-12-24), and only from that day: she takes
  * nobody's place.
  *
- * Each one keeps the number of friends a month that was in force when it began
- * to count, so a change of that number takes nothing back and gives nothing to
- * who registered before it (owner, 2026-12-24). A pass of a friend who came
+ * Each one keeps the number of friends a month that was in force the day she
+ * registered, so a change of that number takes nothing back and gives nothing
+ * to who registered before it (owner, 2026-12-24). A pass of a friend who came
  * later, under a higher number, does not take the place of one who waits.
  */
 export const decideWaitingInvitations = (input: {
@@ -129,8 +129,8 @@ export const decideWaitingInvitations = (input: {
       const passes = input.passes.filter((at) => monthOf(at) === month);
       const before = passes.filter((at) => at <= countsFrom).length;
       if (
-        before + waiting >= input.limits.at(countsFrom) ||
-        passes.length + waiting >= input.limits.highestSince(countsFrom)
+        before + waiting >= input.limits.at(registeredAt) ||
+        passes.length + waiting >= input.limits.highestSince(registeredAt)
       ) {
         return [];
       }

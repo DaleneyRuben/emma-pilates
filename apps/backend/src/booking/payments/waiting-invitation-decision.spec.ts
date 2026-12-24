@@ -81,6 +81,19 @@ describe('the invitations that wait for the host’s Plan', () => {
       ).toEqual(['sofia']);
     });
 
+    it('reads the day she registered also for a friend who buys later', () => {
+      // The host had no Plan when Ana registered, and has one when she buys.
+      const buyer = { ...ana, boughtAt: [at('2027-02-03T15:00:00Z')] };
+      const passes = [at('2027-01-12T15:00:00Z')];
+      const input = {
+        plans: [{ ...plan, activatedAt: at('2027-01-31T15:00:00Z') }],
+        passes,
+        friends: [buyer],
+      };
+      expect(waiting({ ...input, limits: changed(1, 2) })).toEqual([]);
+      expect(waiting({ ...input, limits: changed(2, 1) })).toEqual(['ana']);
+    });
+
     it('gives nothing to who registered before it went up', () => {
       const limits = changed(1, 2);
       expect(waiting({ friends: [ana, sofia, elena], limits })).toEqual([
