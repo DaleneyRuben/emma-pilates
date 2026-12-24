@@ -30,20 +30,14 @@ appId: ${APP_ID}
     commands:
       - hideKeyboard
 - waitForAnimationToEnd
-# iOS counts the button behind the keyboard as visible, and a tap there types a
-# key: drag the form up from its label, above the keyboard and off the field.
+# iOS counts the button behind the keyboard as visible, and the form does not
+# scroll there: a tap outside the field puts the keyboard away.
 - runFlow:
     when:
       platform: iOS
     commands:
-      - repeat:
-          times: 2
-          commands:
-            - swipe:
-                start: "50%,31%"
-                end: "50%,9%"
-                duration: 600
-            - waitForAnimationToEnd
+      - tapOn: "Motivo del rechazo"
+      - waitForAnimationToEnd
 - scrollUntilVisible:
     element:
       id: "review-reject-confirm"
