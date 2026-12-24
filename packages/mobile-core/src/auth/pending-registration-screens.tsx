@@ -309,12 +309,14 @@ export function CorrectEmailScreen({
           waitLabel="Podrás intentarlo en"
         />
       ) : null}
-      <PrimaryButton
-        busy={submitting}
-        disabled={waitSeconds > 0}
-        label="Enviar enlace"
-        onPress={submit}
-      />
+      <View style={styles.send}>
+        <PrimaryButton
+          busy={submitting}
+          disabled={waitSeconds > 0}
+          label="Enviar enlace"
+          onPress={submit}
+        />
+      </View>
     </AuthenticationScreen>
   );
 }
@@ -322,4 +324,6 @@ export function CorrectEmailScreen({
 const styles = StyleSheet.create({
   centred: { textAlign: "center" },
   lines: { gap: spacing.xxs },
+  // C01m: 26 over the button, 12 of them the column's gap.
+  send: { marginTop: 14 },
 });

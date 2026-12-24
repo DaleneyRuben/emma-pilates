@@ -11,6 +11,10 @@ describe("the Rosa Emma type scale", () => {
         fontSize: 34,
         lineHeight: 37,
       },
+      "titulo-bienvenida": { fontFamily: "Oranienbaum_400Regular", fontSize: 36, lineHeight: 40 },
+      "boton-solido-chico": { fontFamily: "FiraSans_700Bold", fontSize: 14, lineHeight: 17 },
+      "cuerpo-grande": { fontFamily: "FiraSans_400Regular", fontSize: 16, lineHeight: 22 },
+      "titulo-regla": { fontFamily: "FiraSans_500Medium", fontSize: 15, lineHeight: 20 },
       "hora-grande": {
         fontFamily: "Oranienbaum_400Regular",
         fontSize: 54,
@@ -118,6 +122,13 @@ describe("the Rosa Emma type scale", () => {
         letterSpacing: 1.4,
         textTransform: "uppercase",
       },
+      "etiqueta-chica": {
+        fontFamily: "FiraSans_600SemiBold",
+        fontSize: 12,
+        letterSpacing: 1.4,
+        lineHeight: 14,
+        textTransform: "uppercase",
+      },
       pastilla: {
         fontFamily: "FiraSans_600SemiBold",
         fontSize: 12,
@@ -170,6 +181,7 @@ describe("the Rosa Emma type scale", () => {
   it("allows only titles, figures and destacado on 100, 200 or 500", () => {
     expect(largeTextVariants).toEqual([
       "titulo-pagina",
+      "titulo-bienvenida",
       "hora-grande",
       "titulo-seccion",
       "titulo-bloque",

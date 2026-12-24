@@ -200,5 +200,5 @@ const styles = StyleSheet.create({
   bannerText: { flex: 1 },
   cards: { gap: spacing.smLg },
   list: { gap: spacing.smLg, paddingBottom: spacing.xxl },
-  screen: { gap: spacing.lg },
+  screen: { gap: spacing.xs },
 });

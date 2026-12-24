@@ -207,7 +207,7 @@ export function FreezeCard({
       ) : null}
       {error === null ? null : (
         // On white, never straight on the 100 screen (follow-up 285, rule 3).
-        <View style={styles.errorCard}>
+        <View style={[styles.errorCard, state !== "requested" && styles.errorJoined]}>
           <InlineError row>{error}</InlineError>
         </View>
       )}
@@ -243,6 +243,8 @@ const styles = StyleSheet.create({
     width: 36,
   },
   errorCard: { ...surfaces.card, paddingVertical: spacing.md },
+  // C12g2: with no link between, it hangs from the request's own line.
+  errorJoined: { borderTopWidth: 0, marginTop: -spacing.md },
   pressed: { opacity: 0.7 },
   row: {
     alignItems: "center",

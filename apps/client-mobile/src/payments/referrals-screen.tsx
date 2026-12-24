@@ -90,6 +90,7 @@ export function ReferralsScreen() {
       <FootScrollView contentContainerStyle={styles.content} refreshControl={refreshControl}>
         {/* 16T: the code and how it works beside «Tus invitadas» on a tablet. */}
         <TabletColumns
+          stackGap={spacing.md}
           left={
             <>
               {codeActive ? (

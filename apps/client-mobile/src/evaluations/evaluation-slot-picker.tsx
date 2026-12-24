@@ -205,6 +205,9 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     minHeight: 56,
     paddingVertical: spacing.xs,
-    width: "31%",
+    // Three fill the row.
+    flexBasis: "30%",
+    flexGrow: 1,
+    maxWidth: "32%",
   },
 });

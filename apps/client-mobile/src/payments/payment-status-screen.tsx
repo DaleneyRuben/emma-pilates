@@ -153,5 +153,5 @@ export function PaymentStatusScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { gap: spacing.lg },
+  screen: { gap: spacing.xs },
 });

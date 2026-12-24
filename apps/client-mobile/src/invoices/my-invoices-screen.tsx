@@ -70,7 +70,7 @@ function InvoiceRow({
       {/* Audit CH-23 (C17): the glyph on a 40 pt 100 disc. */}
       <View style={[styles.disc, selected && styles.discSelected]} testID="invoice-row-disc">
         <View testID="invoice-row-glyph">
-          <Glyph color={colors.text} name="document" size={18} strokeWidth={1.6} />
+          <Glyph color={colors.text} name="document" size={20} strokeWidth={1.7} />
         </View>
       </View>
       <View style={styles.text}>
@@ -128,7 +128,7 @@ export function MyInvoicesScreen() {
   const profile = (
     <>
       <InvoiceProfileCard />
-      <SectionTitle>Tus facturas</SectionTitle>
+      <SectionTitle gap={0}>Tus facturas</SectionTitle>
     </>
   );
   const rows = (
@@ -198,7 +198,12 @@ export function MyInvoicesScreen() {
 
 const styles = StyleSheet.create({
   content: { gap: spacing.smLg, paddingBottom: spacing.xl, paddingTop: spacing.xs },
-  emptyContent: { flexGrow: 1, gap: spacing.md, paddingBottom: spacing.xl, paddingTop: spacing.xs },
+  emptyContent: {
+    flexGrow: 1,
+    gap: spacing.smLg,
+    paddingBottom: spacing.xl,
+    paddingTop: spacing.xs,
+  },
   disc: {
     alignItems: "center",
     backgroundColor: colors.secondaryTint,
@@ -216,7 +221,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: spacing.smLg,
     minHeight: 48,
-    paddingVertical: spacing.smLg,
+    paddingVertical: spacing.md,
   },
   screen: { gap: spacing.md },
   selected: {

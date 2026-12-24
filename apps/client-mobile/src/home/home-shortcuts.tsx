@@ -224,7 +224,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: spacing.smLg,
     minHeight: 48,
-    paddingVertical: spacing.smLg,
+    paddingVertical: spacing.md,
   },
   rowBody: { flex: 1, gap: spacing.xxs },
   rowsCard: { ...surfaces.card, overflow: "hidden" },

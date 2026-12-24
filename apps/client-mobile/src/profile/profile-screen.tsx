@@ -205,7 +205,6 @@ export function ProfileScreen({ route }: { route: { params?: ProfileParams } }) 
                   of={planCount(ringPlan, status).of}
                   onPress={() => navigation.navigate("Subscription")}
                   state={planState}
-                  stateTone={held || voidedOn !== undefined ? "soft" : "outline"}
                   testID="profile-plan"
                 />
               )}

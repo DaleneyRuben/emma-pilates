@@ -169,6 +169,7 @@ export function BrowseBody({
       {/* Redesign C03: the day as the list's title, its count on the right on a
           phone; round 2 (03T, 03Tr) drops the count on a tablet. */}
       <SectionTitle
+        gap={0}
         right={
           !scroll
             ? undefined
@@ -210,5 +211,5 @@ export function BrowseBody({
 const styles = StyleSheet.create({
   // C03: the day's date is a white strip card above its classes.
   empty: { flexGrow: 1, paddingBottom: spacing.xxl, paddingTop: spacing.xxs },
-  list: { gap: spacing.md, paddingBottom: spacing.xxl, paddingTop: spacing.xxs },
+  list: { gap: spacing.smLg, paddingBottom: spacing.xxl, paddingTop: spacing.xxs },
 });

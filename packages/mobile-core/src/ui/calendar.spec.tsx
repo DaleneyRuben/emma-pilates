@@ -111,11 +111,11 @@ describe("Calendar", () => {
       />,
     );
 
-    // The circles stand 1 pt over and under the band, as on the boards.
+    // The circles stand 1 pt over and under the 42 pt band, as on the boards.
     const inside = within(screen.getByTestId("calendar-day-2026-12-09"));
     expect(inside.getByTestId("calendar-band")).toHaveStyle({
-      bottom: 3,
-      top: 3,
+      bottom: 0,
+      top: 0,
       backgroundColor: "#FAF7F2",
       borderBottomWidth: 1,
       borderColor: "#DABDB8",
@@ -123,8 +123,8 @@ describe("Calendar", () => {
     });
     const start = within(screen.getByTestId("calendar-day-2026-12-07"));
     expect(start.getByTestId("calendar-band-half")).toHaveStyle({
-      bottom: 3,
-      top: 3,
+      bottom: 0,
+      top: 0,
       backgroundColor: "#FAF7F2",
       left: "50%",
       right: 0,

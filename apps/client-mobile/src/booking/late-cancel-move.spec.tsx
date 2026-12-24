@@ -165,6 +165,8 @@ describe("The late-cancel sheet with other classes that day", () => {
     expect(current.getByText("Daniela Ortiz · 50 min")).toBeOnTheScreen();
     expect(screen.queryByTestId("session-late-cancel-sheet")).toBeNull();
 
+    // Idea 14 (audit 1-78): the arrow says «Volver», read once.
+    expect(screen.getByText("Volver")).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("button", { name: "Volver" }));
     await waitFor(() => expect(screen.queryByTestId("reschedule-current")).toBeNull());
     expect(screen.getByText("Sobre la clase")).toBeOnTheScreen();

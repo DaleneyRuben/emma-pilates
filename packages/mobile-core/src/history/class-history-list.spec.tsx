@@ -86,6 +86,23 @@ describe("ClassHistoryList", () => {
     jest.restoreAllMocks();
   });
 
+  // Audit 2-140 (E-R10T): the staff app's tablet stretches the phone's list.
+  it("draws the phone's joined months on a tablet without month cards", async () => {
+    jest
+      .spyOn(Dimensions, "get")
+      .mockReturnValue({ fontScale: 1, height: 1194, scale: 2, width: 834 });
+    const screen = await render(
+      <WideScreens>
+        <ClassHistoryList entries={history} lead="Asistió a" monthCards={false} />
+      </WideScreens>,
+    );
+
+    expect(screen.queryByTestId("class-history-grid")).toBeNull();
+    expect(screen.getAllByTestId("class-history-card").length).toBeGreaterThan(0);
+    expect(screen.getByText("Agosto 2026")).toHaveStyle({ fontSize: 20 });
+    jest.restoreAllMocks();
+  });
+
   // Audit CD-21 (07T): the tablet's month strip is a crema card.
   it("draws the tablet's month strip as a crema card", async () => {
     jest

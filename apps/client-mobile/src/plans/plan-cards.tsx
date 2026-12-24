@@ -37,6 +37,7 @@ export function SingleClassAnchor({ onPress, plan }: { onPress: () => void; plan
           </View>
         }
         onPress={onPress}
+        rowStyle={styles.anchorRow}
         testID={`plan-card-${plan.id}`}
         title="¿Solo quieres probar?"
       />
@@ -144,6 +145,7 @@ export function PlanOfferCard({ onPress, plan }: { onPress: () => void; plan: Pl
 
 const styles = StyleSheet.create({
   anchor: { ...surfaces.card, overflow: "hidden" },
+  anchorRow: { paddingVertical: spacing.smd },
   band: {
     alignItems: "center",
     backgroundColor: colors.primary,

@@ -93,7 +93,7 @@ export function ReferredList({ referred }: { referred: readonly ReferredClientDt
 }
 
 const styles = StyleSheet.create({
-  card: { ...surfaces.card, gap: spacing.smLg, paddingVertical: spacing.lg },
+  card: { ...surfaces.card, gap: spacing.smLg, paddingVertical: spacing.mdLg },
   group: { ...surfaces.card, overflow: "hidden" },
   hairline: { backgroundColor: colors.hairline, height: 1 },
   initial: {

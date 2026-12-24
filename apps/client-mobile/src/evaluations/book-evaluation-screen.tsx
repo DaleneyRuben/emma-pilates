@@ -8,6 +8,7 @@ import {
   type EvaluationSlotDto,
 } from "@pilates/api-contracts";
 import {
+  useWideScreen,
   FadeScrollView,
   figureOnRose,
   footerEdges,
@@ -77,6 +78,7 @@ export function BookEvaluationScreen({
 }) {
   const { slot } = route.params;
   const navigation = useNavigation<BookNavigation>();
+  const wide = useWideScreen();
   const fetcher = useClientFetcher();
   const cancelWindow = useEvaluationWindow(fetcher);
   const { offerPermission: offerPushPermission } = usePushNotifications();
@@ -166,13 +168,13 @@ export function BookEvaluationScreen({
         {/* 14T: the appointment in a centred 520 pt column. */}
         <TabletColumn gap={spacing.md} phoneGap={spacing.sm} width={520}>
           {/* Redesign C14: the slot as the main card, the hour first, the white plank on the right. */}
-          <View style={styles.hero} testID="evaluation-hero">
+          <View style={[styles.hero, wide && styles.heroWide]} testID="evaluation-hero">
             <Image
               accessibilityElementsHidden
               importantForAccessibility="no-hide-descendants"
               resizeMode="contain"
               source={illustrations.plankWhite}
-              style={styles.figure}
+              style={[styles.figure, wide && styles.figureWide]}
             />
             <Text tone="onRose" variant="etiqueta">
               {capitalized(evaluationDate(slot.startsAt))}
@@ -180,12 +182,17 @@ export function BookEvaluationScreen({
             <Text style={styles.hour} tone="onRose" variant="hora-grande">
               {clockTime(slot.startsAt)}
             </Text>
-            <Text style={styles.heroLine} tone="onRose" variant="compacto">
+            <Text
+              style={[styles.heroLine, wide && styles.heroLineWide]}
+              tone="onRose"
+              variant="compacto"
+            >
               {`${slot.durationMinutes} minutos · ${slot.nutritionistName} · ${slot.branchName}`}
             </Text>
           </View>
-          <IconRowGroup>
+          <IconRowGroup style={styles.facts}>
             <IconRow
+              height={wide ? 44 : 40}
               icon={slot.included ? "check" : "card"}
               label={
                 slot.included
@@ -195,18 +202,22 @@ export function BookEvaluationScreen({
             />
             {/* C14 (round 2): no reminder row; the studio's window, once known. */}
             {cancelWindow === null ? null : (
-              <IconRow icon="undo" label={`Cancela hasta ${cancelWindow} antes`} />
+              <IconRow
+                height={wide ? 44 : 40}
+                icon="undo"
+                label={`Cancela hasta ${cancelWindow} antes`}
+              />
             )}
           </IconRowGroup>
           {slot.included ? null : (
             // C14b: C10's two steps, the studio QR then the receipt (follow-up 262).
             <>
               <View>
-                <SectionTitle>1 · Paga con el QR del estudio</SectionTitle>
+                <SectionTitle gap={spacing.sm}>1 · Paga con el QR del estudio</SectionTitle>
                 <TransferQrCard fetcher={fetcher} />
               </View>
               <View>
-                <SectionTitle>2 · Sube tu comprobante</SectionTitle>
+                <SectionTitle gap={spacing.sm}>2 · Sube tu comprobante</SectionTitle>
                 <View style={styles.group}>
                   <ReceiptRow
                     onAttach={() => void attach()}
@@ -242,6 +253,7 @@ function capitalized(text: string): string {
 
 const styles = StyleSheet.create({
   content: { gap: spacing.sm, paddingBottom: spacing.lg, paddingTop: spacing.xxs },
+  facts: { paddingVertical: spacing.xs },
   figure: {
     height: 112 / illustrationAspect.plank,
     ...figureOnRose,
@@ -259,6 +271,10 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.mdLg,
   },
   heroLine: { maxWidth: 210 },
+  // 14T.
+  figureWide: { height: 124 / illustrationAspect.plank, width: 124 },
+  heroLineWide: { maxWidth: 320 },
+  heroWide: { paddingHorizontal: 22, paddingVertical: spacing.lg },
   hour: { marginTop: spacing.xxs },
   screen: { gap: spacing.md, paddingBottom: 0 },
 });

@@ -34,10 +34,10 @@ export function WelcomeScreen({
       <FootScrollView contentContainerStyle={styles.content}>
         <View style={styles.greeting}>
           {firstName === null ? null : <Text variant="compacto-600">{`Hola, ${firstName}`}</Text>}
-          <Text accessibilityRole="header" variant="titulo-pagina">
+          <Text accessibilityRole="header" variant="titulo-bienvenida">
             Bienvenida a Emma Pilates Studio
           </Text>
-          {tablet ? null : <Text variant="cuerpo">Tres cosas para tu primera clase:</Text>}
+          {tablet ? null : <Text variant="cuerpo-grande">Tres cosas para tu primera clase:</Text>}
         </View>
         <ProfileRowCard>
           {welcomeTips(window, guest).map((tip) => (
@@ -58,7 +58,7 @@ export function WelcomeScreen({
 
 const styles = StyleSheet.create({
   content: { flexGrow: 1, gap: spacing.smLg, paddingBottom: spacing.lg },
-  greeting: { gap: spacing.smd, marginTop: spacing.xxl },
+  greeting: { gap: spacing.smd, marginTop: 40 },
   rulesLink: { alignSelf: "center" },
   screen: { flex: 1 },
   spacer: { flex: 1 },

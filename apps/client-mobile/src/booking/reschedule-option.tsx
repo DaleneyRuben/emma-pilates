@@ -92,7 +92,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: spacing.smLg,
     minHeight: 64,
-    paddingVertical: spacing.smLg,
+    paddingVertical: spacing.md,
   },
   rowOn: {
     backgroundColor: colors.primary,

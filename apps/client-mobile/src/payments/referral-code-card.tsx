@@ -55,6 +55,6 @@ export function InactiveReferralCodeCard({
 }
 
 const styles = StyleSheet.create({
-  card: { ...surfaces.emphasis, gap: spacing.smLg, padding: spacing.xlSm },
+  card: { ...surfaces.emphasis, gap: spacing.md, padding: spacing.xlSm },
   wrapper: { gap: spacing.md },
 });

@@ -14,6 +14,8 @@ type ConfirmationSheetProps = PropsWithChildren<{
   /** The line under the title (and any children) that says what confirming does;
    * left out when the children already say it as rows (C05c). */
   note?: string;
+  /** The note at 14, as C04z2 and C04z4 draw it. */
+  smallNote?: boolean;
   confirmLabel: string;
   confirmTestID?: string;
   /** The action waits for something, said under it (C17e: complete the NIT or CI). */
@@ -51,6 +53,7 @@ export function ConfirmationSheet({
   note,
   onConfirm,
   onDismiss,
+  smallNote = false,
   testID,
   title,
   tone = "destructive",
@@ -68,7 +71,9 @@ export function ConfirmationSheet({
         <>
           <SheetHeading>{title}</SheetHeading>
           {children}
-          {note === undefined ? null : <Text variant="cuerpo">{note}</Text>}
+          {note === undefined ? null : (
+            <Text variant={smallNote ? "secundario" : "cuerpo"}>{note}</Text>
+          )}
         </>
       ) : (
         <View style={styles.hero}>
@@ -99,8 +104,8 @@ export function ConfirmationSheet({
 }
 
 const styles = StyleSheet.create({
-  // 24 pt from the content to the action block (design principles §6).
-  actions: { gap: spacing.md, marginTop: spacing.md },
+  // 18 pt from the content to the action (C05c, C13x).
+  actions: { gap: spacing.md, marginTop: spacing.smd },
   centred: { textAlign: "center" },
   content: { gap: spacing.md },
   // I14: the two actions of a sheet stand 8 pt apart.

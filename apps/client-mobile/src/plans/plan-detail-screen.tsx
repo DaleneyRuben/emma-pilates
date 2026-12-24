@@ -247,6 +247,7 @@ export function PlanDetailScreen({ route }: { route: { params: PlanDetailParams 
       >
         {/* 09T: what it includes beside the start and the breakdown. */}
         <TabletColumns
+          stackGap={spacing.md}
           left={
             <>
               <PlanIncludes
@@ -357,6 +358,6 @@ const styles = StyleSheet.create({
   // «pie-de-accion»: 2 pt more above the line than the page's gap.
   footer: { marginTop: spacing.xxs },
   rule: { ...surfaces.card, paddingVertical: spacing.md },
-  screen: { gap: spacing.lg },
+  screen: { gap: spacing.xs },
   toEdges: { marginHorizontal: -spacing.lg },
 });

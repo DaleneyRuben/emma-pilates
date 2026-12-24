@@ -16,7 +16,7 @@ type PrimaryButtonProps = {
   /** A request it sent is in flight (follow-up 93). */
   busy?: boolean;
   /** «compact» for the 48 pt action inside a card. */
-  size?: "compact" | "regular";
+  size?: "compact" | "regular" | "small";
   testID?: string;
   /** 344q: beside another button, 8 pt at each side so its words stay on one line. */
   tight?: boolean;
@@ -61,6 +61,7 @@ export function PrimaryButton({
       style={[
         styles.button,
         size === "compact" && styles.compact,
+        size === "small" && styles.small,
         tight && styles.tight,
         ending && styles.destructivo,
         greyed && styles.disabled,
@@ -75,7 +76,7 @@ export function PrimaryButton({
         testID="primary-button-spinner"
         tone={ending ? "destructivo" : "button"}
         // 344j: Bold 19 is the solid button's only; an outlined one is SemiBold 16.
-        variant={ending ? "boton-contorno" : "boton"}
+        variant={size === "small" ? "boton-solido-chico" : ending ? "boton-contorno" : "boton"}
       />
     </Pressable>
   );
@@ -103,5 +104,6 @@ const styles = StyleSheet.create({
     borderColor: colors.destructivo,
   },
   disabled: { opacity: 0.4 },
+  small: { minHeight: 44 },
   tight: { paddingHorizontal: spacing.sm },
 });

@@ -57,7 +57,7 @@ export function useIsGuest(fetcher: typeof globalThis.fetch): boolean {
 const keptByGuest = "Así podrás reservar otra clase con tu pase.";
 
 const cancelRule = (window: string, detail: string): Rule => ({
-  icon: "refresh",
+  icon: "back",
   title: `Cancela hasta ${window} antes`,
   detail,
 });
@@ -109,7 +109,7 @@ export function studioRuleSections(window: string | null, guest = false): readon
           title: "Tu plan",
           rules: [
             {
-              icon: "calendar",
+              icon: "calendarDots",
               title: "Sin límite de clases por semana",
               detail: "Cada plan recomienda cuántas tomar.",
             },

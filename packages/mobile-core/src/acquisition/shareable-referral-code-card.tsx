@@ -97,7 +97,7 @@ const styles = StyleSheet.create({
   block: { gap: spacing.md },
   card: {
     ...surfaces.card,
-    gap: spacing.smLg,
+    gap: spacing.md,
     paddingBottom: spacing.xs,
     paddingTop: spacing.xlSm,
   },

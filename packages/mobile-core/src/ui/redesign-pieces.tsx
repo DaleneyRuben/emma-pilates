@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Image, Pressable, StyleSheet, View } from "react-native";
+import { Image, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 import Svg, { Circle } from "react-native-svg";
 
 import { Chevron } from "./chevron";
@@ -107,6 +107,7 @@ export function ListRow({
   detail,
   lead,
   onPress,
+  rowStyle,
   state,
   stateTone = "outline",
   testID = "list-row",
@@ -115,6 +116,7 @@ export function ListRow({
   detail?: string;
   lead?: ReactNode;
   onPress?: () => void;
+  rowStyle?: StyleProp<ViewStyle>;
   state?: string;
   stateTone?: StatePillTone;
   testID?: string;
@@ -133,7 +135,7 @@ export function ListRow({
   );
   if (onPress === undefined) {
     return (
-      <View style={styles.row} testID={testID}>
+      <View style={[styles.row, rowStyle]} testID={testID}>
         {content}
       </View>
     );
@@ -142,7 +144,7 @@ export function ListRow({
     <Pressable
       accessibilityRole="button"
       onPress={onPress}
-      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.row, rowStyle, pressed && styles.pressed]}
       testID={testID}
     >
       {content}

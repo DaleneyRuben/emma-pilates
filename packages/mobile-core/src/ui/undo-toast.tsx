@@ -24,6 +24,7 @@ export function UndoToast({
   actionLook = "link",
   durationMs,
   icon = "check",
+  large = false,
   onAction,
   onExpire,
   title,
@@ -39,6 +40,8 @@ export function UndoToast({
   /** The timer ran out, or the X closed it. */
   onExpire: () => void;
   title: string;
+  /** `brief` at the staff boards' size: a 20 pt check and a 16/500 title (E-H12a). */
+  large?: boolean;
   variant?: "action" | "brief";
 }) {
   const bottom = useNoticeBottom();
@@ -50,6 +53,7 @@ export function UndoToast({
     return () => clearTimeout(timer);
   }, [lasts, title]);
 
+  const big = withAction || large;
   const pill = actionLook === "pill";
   return (
     <NoticeLayer>
@@ -62,14 +66,10 @@ export function UndoToast({
         <Glyph
           color={colors.white}
           name={icon}
-          size={withAction ? 20 : 18}
+          size={big ? 20 : 18}
           strokeWidth={withAction ? 1.8 : 1.7}
         />
-        <Text
-          style={styles.title}
-          tone="onDark"
-          variant={withAction ? "titulo-fila" : "compacto-600"}
-        >
+        <Text style={styles.title} tone="onDark" variant={big ? "titulo-fila" : "compacto-600"}>
           {title}
         </Text>
         <Pressable
@@ -79,7 +79,7 @@ export function UndoToast({
           onPress={onAction}
           style={pill ? styles.pill : withAction ? styles.link : undefined}
         >
-          <Text tone={pill ? "ink" : "onDark"} variant={pill ? "compacto-600" : "enlace"}>
+          <Text tone={pill ? "ink" : "onDark"} variant={pill ? "boton-chico" : "enlace"}>
             {actionLabel}
           </Text>
         </Pressable>

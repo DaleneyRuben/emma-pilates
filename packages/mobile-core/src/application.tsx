@@ -161,6 +161,7 @@ function IdentityNavigation({
   authenticationApi,
   apiBaseUrl,
   apiFetcher,
+  identityKind,
   installationIdentifier,
   login,
   pendingRegistrationStore,
@@ -170,6 +171,7 @@ function IdentityNavigation({
   authenticationApi: AuthenticationApi;
   apiBaseUrl?: string;
   apiFetcher?: typeof globalThis.fetch;
+  identityKind: "client" | "staff";
   installationIdentifier?: () => Promise<string>;
   login: MobileRuntime["login"];
   pendingRegistrationStore?: PendingRegistrationStore;
@@ -259,7 +261,7 @@ function IdentityNavigation({
         role={identity.session?.role}
         signOutNotice={identity.signOutNotice}
       />
-      <BiometricOffer />
+      <BiometricOffer app={identityKind} />
     </>
   );
 }
@@ -298,6 +300,7 @@ export function MobileApplication({
                   authenticationApi={mobileRuntime.authenticationApi}
                   apiBaseUrl={mobileRuntime.apiBaseUrl}
                   apiFetcher={mobileRuntime.apiFetcher}
+                  identityKind={mobileRuntime.linkIdentityKind}
                   installationIdentifier={mobileRuntime.installationIdentifier}
                   login={mobileRuntime.login}
                   pendingRegistrationStore={mobileRuntime.pendingRegistrationStore}

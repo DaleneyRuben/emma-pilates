@@ -111,7 +111,10 @@ export function StateScreen({
       testID={wrapped ? undefined : testID}
     >
       {illustration === undefined ? null : (
-        <View style={figureStyle(figureSize)} testID={`${testIDPrefix}-illustration`}>
+        <View
+          style={[figureStyle(figureSize), styles.drawing]}
+          testID={`${testIDPrefix}-illustration`}
+        >
           <Image
             source={illustration}
             style={figureImageStyle(figureSize)}
@@ -214,6 +217,8 @@ const styles = StyleSheet.create({
     overflow: "hidden",
   },
   figureImage: { resizeMode: "contain" },
+  // C05b: 16 from the drawing to the title, 10 of them the block's gap.
+  drawing: { marginBottom: spacing.smd },
   flush: { alignSelf: "stretch", paddingHorizontal: 0 },
   inList: { alignSelf: "stretch" },
   // A tablet panel's «nothing chosen» prompt (03Tc, 17Tn, E-C01T, audit row

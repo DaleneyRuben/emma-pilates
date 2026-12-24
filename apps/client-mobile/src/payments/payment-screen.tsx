@@ -226,15 +226,16 @@ export function PaymentScreen({ route }: { route?: { params?: PaymentParams } } 
         />
         {/* 10T: the QR beside the receipt and the invoice. */}
         <TabletColumns
+          stackGap={spacing.md}
           left={
             <View>
-              <SectionTitle>1 · Paga con el QR del estudio</SectionTitle>
+              <SectionTitle gap={spacing.sm}>1 · Paga con el QR del estudio</SectionTitle>
               <TransferQrCard fetcher={fetcher} />
             </View>
           }
           right={
             <View>
-              <SectionTitle>2 · Sube tu comprobante</SectionTitle>
+              <SectionTitle gap={spacing.sm}>2 · Sube tu comprobante</SectionTitle>
               <View style={styles.group}>
                 <ReceiptRow
                   note="Falta enviarlo"
@@ -338,5 +339,5 @@ const styles = StyleSheet.create({
   hairline: { backgroundColor: colors.hairline, height: 1 },
   // «pie-de-accion»: 2 pt more above the line than the page's gap.
   footer: { marginTop: spacing.xxs },
-  screen: { gap: spacing.lg },
+  screen: { gap: spacing.xs },
 });

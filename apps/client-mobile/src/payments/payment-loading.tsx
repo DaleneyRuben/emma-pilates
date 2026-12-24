@@ -109,7 +109,7 @@ const styles = StyleSheet.create({
   },
   how: { gap: spacing.smLg, paddingVertical: spacing.lg },
   disc: { marginTop: spacing.sm },
-  discRow: { paddingVertical: spacing.sm },
+  discRow: { paddingVertical: 14 },
   qrCard: {
     alignItems: "center",
     flexDirection: "row",

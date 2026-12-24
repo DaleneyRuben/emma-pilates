@@ -1,4 +1,5 @@
 import {
+  useWideScreen,
   colors,
   Glyph,
   illustrationAspect,
@@ -23,6 +24,7 @@ export function TransferAmountHero({
   deadline?: string;
   line: string;
 }) {
+  const wide = useWideScreen();
   return (
     <View style={styles.hero} testID="payment-hero">
       <Image
@@ -38,7 +40,7 @@ export function TransferAmountHero({
       <Text tone="onRose" variant="cifra-grande">
         {formatBolivianos(amountCentavos)}
       </Text>
-      <Text style={styles.heroLine} tone="onRose" variant="compacto">
+      <Text style={[styles.heroLine, wide && styles.heroLineWide]} tone="onRose" variant="compacto">
         {line}
       </Text>
       {deadline === undefined ? null : (
@@ -73,4 +75,5 @@ const styles = StyleSheet.create({
     paddingTop: spacing.lgXl,
   },
   heroLine: { maxWidth: 214 },
+  heroLineWide: { maxWidth: 420 },
 });

@@ -3,6 +3,7 @@ import { useState, type ReactNode } from "react";
 import { ActivityIndicator, Image, Pressable, StyleSheet, View } from "react-native";
 
 import { Glyph } from "../ui/glyph";
+import { QueryFailure } from "../ui/query-failure";
 import { Text } from "../ui/text";
 import { colors, radii, shadows, spacing } from "../ui/tokens";
 import { loadPdfPage, type PdfPage } from "./load-pdf-page";
@@ -215,7 +216,13 @@ function PdfInvoiceViewer({
             style={styles.pageFrame}
             testID={`pdf-invoice-page-${index + 1}`}
           >
-            {page === undefined ? (
+            {page === undefined && rest[index - 1]?.isError === true ? (
+              <QueryFailure
+                label="No pudimos mostrar la factura."
+                onRetry={() => void rest[index - 1]?.refetch()}
+                variant="card"
+              />
+            ) : page === undefined ? (
               <View style={styles.pendingPage}>
                 <ActivityIndicator color={colors.primary} />
               </View>

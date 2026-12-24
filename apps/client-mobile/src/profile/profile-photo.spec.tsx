@@ -279,7 +279,7 @@ describe("Client profile photo", () => {
     expect(glyph).toHaveProp("stroke", "#A04640");
     expect(screen.getByRole("alert", { name: /No pudimos subir tu foto/ })).toBeOnTheScreen();
     expect(screen.getByText(/No pudimos subir tu foto/)).toHaveStyle({
-      color: "#A04640",
+      color: "#4A4A4A",
       fontSize: 14,
     });
     // C22d: a first photo that did not upload can still be taken away.

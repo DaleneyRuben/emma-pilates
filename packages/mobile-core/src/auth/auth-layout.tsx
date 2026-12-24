@@ -202,8 +202,8 @@ export const authStyles = StyleSheet.create({
 });
 
 const styles = StyleSheet.create({
-  actions: { gap: spacing.md },
-  barePanel: { gap: spacing.mdLg, marginTop: spacing.xs },
+  actions: { gap: spacing.sm },
+  barePanel: { gap: spacing.md, marginTop: spacing.xs },
   bandBody: { gap: spacing.md, paddingBottom: spacing.xs, paddingTop: spacing.xl },
   // C21: `width:132px;align-self:flex-start;margin:-6px 0 2px -6px`.
   brandLogo: { alignSelf: "flex-start", marginBottom: 2, marginLeft: -6, marginTop: -6 },

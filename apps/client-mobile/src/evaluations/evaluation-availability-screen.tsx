@@ -253,6 +253,7 @@ export function EvaluationAvailabilityScreen({
         {items.length > 0 ? (
           // 15T: her appointments beside the turnos and «Anteriores».
           <TabletColumns
+            stackGap={spacing.md}
             left={
               <>
                 {movingNow === null ? failure : null}
@@ -298,6 +299,7 @@ export function EvaluationAvailabilityScreen({
           </>
         ) : (
           <TabletColumns
+            stackGap={spacing.md}
             left={
               <>
                 {offerCard}
@@ -388,7 +390,7 @@ export function EvaluationAvailabilityScreen({
 }
 
 const styles = StyleSheet.create({
-  cards: { gap: spacing.md },
-  content: { gap: spacing.md, paddingBottom: spacing.xxl, paddingTop: spacing.xxs },
+  cards: { gap: spacing.smLg },
+  content: { gap: spacing.smLg, paddingBottom: spacing.xxl, paddingTop: spacing.xxs },
   screen: { gap: spacing.md },
 });

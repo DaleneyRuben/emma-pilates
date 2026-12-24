@@ -227,6 +227,7 @@ function BookedFooter({
         confirmLabel={guest ? "Cancelar y perder mi clase" : "Cancelar y descontar la clase"}
         confirmTestID="session-late-cancel-confirm"
         note={lateNote()}
+        smallNote
         onConfirm={() => void cancel()}
         onDismiss={() => {
           onLateHandled();

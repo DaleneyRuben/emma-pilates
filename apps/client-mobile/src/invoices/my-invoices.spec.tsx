@@ -108,7 +108,7 @@ describe("Mis facturas", () => {
     ).toHaveStyle({ backgroundColor: "#EFE1DD", borderRadius: 20, height: 40, width: 40 });
     expect(
       await screen.findByRole("button", { name: /Paquete de 8 clases, jue 5 nov/ }),
-    ).toHaveStyle({ gap: 10, minHeight: 48, paddingVertical: 10 });
+    ).toHaveStyle({ gap: 10, minHeight: 48, paddingVertical: 12 });
 
     expect(
       await screen.findByRole("button", { name: /Paquete de 8 clases, jue 5 nov, Bs 502, Lista/ }),
