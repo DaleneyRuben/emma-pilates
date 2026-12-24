@@ -66,3 +66,17 @@ describe("Button busy state (follow-up 93)", () => {
     expect(onClick).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("a button that says what it sends (W15)", () => {
+  it("draws the ring and the words while it is busy", () => {
+    render(
+      <Button busy busyLabel="Subiendo el QR…">
+        Subir un QR nuevo
+      </Button>,
+    );
+    const button = screen.getByRole("button", { name: "Subiendo el QR…" });
+    expect(button).toHaveAttribute("aria-busy", "true");
+    expect(button.querySelector("[data-slot=spinner]")).not.toBeNull();
+    expect(screen.queryByText("Subir un QR nuevo")).toBeNull();
+  });
+});

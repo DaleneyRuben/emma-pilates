@@ -75,6 +75,8 @@ type ButtonProps = ComponentProps<"button"> &
     asChild?: boolean;
     /** Follow-up 93: a request this button sent is in flight. */
     busy?: boolean;
+    /** Said beside the ring, where what is sent takes a while (W15). */
+    busyLabel?: string;
   };
 
 // Busy (follow-up 93): fill, border, and size stay; a 16 px ring in the
@@ -89,6 +91,7 @@ export function Button({
   asChild = false,
   type = "button",
   busy,
+  busyLabel,
   disabled,
   children,
   onClick,
@@ -122,7 +125,16 @@ export function Button({
       }}
       {...props}
     >
-      {working ? (
+      {working && busyLabel !== undefined ? (
+        <>
+          <span
+            data-slot="spinner"
+            aria-hidden="true"
+            className="size-[16px] shrink-0 animate-[spin_0.8s_linear_infinite] rounded-full border-2 border-current/35 border-t-current"
+          />
+          {busyLabel}
+        </>
+      ) : working ? (
         <>
           <span className="invisible inline-flex items-center gap-2">
             {children}

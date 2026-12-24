@@ -18,7 +18,7 @@ import {
 
 const updatedLine = (updatedAt: string | null): string =>
   updatedAt === null
-    ? "Es el QR de prueba del servidor"
+    ? "Es un QR de prueba: sube el del estudio"
     : `Actualizado el ${formatListDate(boliviaParts(updatedAt).date)}`;
 
 function QrImage() {
@@ -106,10 +106,11 @@ export function StudioQrPage() {
             />
             <Button
               busy={upload.isPending}
+              busyLabel="Subiendo el QR…"
               onClick={() => picker.current?.click()}
             >
               <Upload size={18} aria-hidden="true" />
-              {upload.isPending ? "Subiendo el QR…" : "Subir un QR nuevo"}
+              Subir un QR nuevo
             </Button>
             {upload.isError ? (
               <InlineError>{qrUploadMessage(upload.error)}</InlineError>

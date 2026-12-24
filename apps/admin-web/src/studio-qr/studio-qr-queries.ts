@@ -65,7 +65,7 @@ export class QrUploadError extends Error {
 
 const messages: Record<QrUploadFailure, string> = {
   transfer_qr_invalid_image:
-    "Ese archivo no es una imagen que podamos usar. Elige un JPG, PNG o WEBP.",
+    "Ese archivo no es una imagen que podamos usar. Elige un JPG, PNG o WebP.",
   transfer_qr_too_large:
     "La imagen es muy grande. Elige una de hasta 5 MB y 4096 píxeles por lado.",
   upload_failed: "No pudimos subir el QR. Inténtalo de nuevo.",
