@@ -27,6 +27,7 @@ import { useMemo, useState } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { bodyScroll } from "../ui/card-pieces";
+import { readFailed } from "../query-reads";
 import { useStaffFetcher } from "../staff-fetcher";
 import { BackBar } from "../ui/back-bar";
 import { FaceRow } from "../ui/face-row";
@@ -266,6 +267,17 @@ export function AssistantSessionDetailScreen({
                 onPress={() => void book()}
                 testID="session-book"
               />
+            ) : view === null ? (
+              // Until her file is read nobody knows whether she has classes left.
+              readFailed(overview) ? (
+                <QueryFailure
+                  label="No pudimos cargar a la clienta."
+                  onRetry={() => void overview.refetch()}
+                  variant="card"
+                />
+              ) : (
+                <LoadingState label="Cargando a la clienta" />
+              )
             ) : (
               <>
                 {/* 337i/337k (E-R05, E-R05T): one neutral line, no disabled booking. */}
