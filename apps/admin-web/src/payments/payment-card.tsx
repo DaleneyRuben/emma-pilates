@@ -15,11 +15,14 @@ export const paymentCard = (
     tappable,
     menu,
     narrowed = false,
+    onlyQr = false,
   }: {
     tappable: boolean;
     menu: boolean;
     /** Beside a receipt: no circle, chevron nor «Por revisar» (1A). */
     narrowed?: boolean;
+    /** «Por revisar» holds only QR transfers: beside a receipt it says no way of paying. */
+    onlyQr?: boolean;
   },
 ): RowCard => ({
   avatar: narrowed ? undefined : (
@@ -36,7 +39,7 @@ export const paymentCard = (
     />
   ),
   lines: [
-    narrowed ? payment.planName : saleLine(payment),
+    narrowed && onlyQr ? payment.planName : saleLine(payment),
     <span key="fecha" className="tabular">
       {dateOf(payment)}
     </span>,

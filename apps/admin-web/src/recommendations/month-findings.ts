@@ -77,7 +77,7 @@ export function settledFindings(
       key,
       dismissed,
       title: client ? `Escribe a ${who}` : `Revisa el horario de ${who}`,
-      note: dismissed ? "Descartada." : client ? "Ya reservó." : "Resuelta.",
+      note: dismissed ? "Descartada." : "Resuelta.",
     });
   }
   return [...rows.values()];

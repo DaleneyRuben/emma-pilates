@@ -133,7 +133,7 @@ function Result({ input }: { input: SimulatorInput }) {
         className="flex flex-col gap-1 rounded-tarjeta border border-borde bg-suave p-3.5"
       >
         <h3 id={breakEvenId} className="tipo-etiqueta-cifra">
-          Punto de equilibrio
+          Necesitas
         </h3>
         <p className="tipo-cifra whitespace-nowrap">
           {formatBolivianos(month.breakEvenCentavos)}

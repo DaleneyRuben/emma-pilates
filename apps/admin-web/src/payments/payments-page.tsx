@@ -169,6 +169,7 @@ export function PaymentsPage({
         card={(row, open, _act, narrowed) =>
           paymentCard(row, open, {
             narrowed,
+            onlyQr: search.status === "pending",
             tappable: canOpenPayment(row) || (phone && asksFirst(row)),
             menu: tight && !phone && search.status !== "pending",
           })

@@ -29,6 +29,10 @@ describe("9F: the month in words", () => {
     [95, 9, "Casi todos los lugares se reservaron"],
     [99, 9, "Casi todos los lugares se reservaron"],
     [100, 10, "Todos los lugares se reservaron"],
+    [5, 1, "De cada 10 lugares, 1 se reservó"],
+    [4, 0, "De cada 100 lugares, 4 se reservaron"],
+    [1, 0, "De cada 100 lugares, 1 se reservó"],
+    [0, 0, "No se reservó ningún lugar"],
   ])("says %d %% of the places with %d dots", (percent, full, words) => {
     const places = placesWords(kpis({ occupancyPercent: percent }), now);
     expect(places.full).toBe(full);

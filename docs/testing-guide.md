@@ -7339,7 +7339,7 @@ Branch, up to the moment of the close.
    per day with cash sales or a close, newest first: «Cerrada», «Sin cierre»
    (a past day with cash sales and no close, also counted in the amber notice
    above the table), or «Abierta» (today, not closed yet). A short count reads
-   «−Bs …» in red, a surplus «+Bs …» in amber, on a row the same as the
+   «−Bs …» in red, a surplus «+Bs …» in red too (since 17B), on a row the same as the
    others (FIX-088). Make a past
    unclosed day by recording a cash sale with the API's clock in the past (or
    wait a day) to see the notice.
@@ -11378,7 +11378,7 @@ E. **Titles match the menu.** **Clientas › Todas** is titled «Clientas»,
    Every other page's title is its menu or tab name; the boards' names
    (AW16, AW25, AW39) in older tests are the design references.
 F. **Caja.** Every row has the same ground; a short day's «−Bs …» is red and
-   a surplus amber, in the Diferencia figure only. At 420 px the card reads
+   so is a surplus (since 17B), in the Diferencia figure only. At 420 px the card reads
    «Contado Bs 240,00 · Diferencia −Bs 7,00». An empty Insumo's **Retiro** is
    disabled.
 G. **Informes.** At 420 px **El mes** with classes draws «Clases dictadas»
@@ -16209,7 +16209,7 @@ Specs: `cash-close-explanation.spec.tsx`; `administrator-home.spec.tsx`, `home-b
 
 Admin web, Dinero › Pagos, with a pending transfer. 1A of the owner's review. No contract change.
 
-A. **Laptop (1280 px or more).** Open a pending payment: the list narrows to name, Plan, date and amount, and the panel has the whole receipt at its left. At its right: her name and Plan, **Monto a verificar**, **Enviado**, «Próximo plan» or «Empieza» when it starts later, and **NIT o CI** with **Factura a nombre de**, or **Factura · No la pidió**. **Confirmar pago** and **Rechazar** are at the bottom.
+A. **Laptop (1280 px or more).** Open a pending payment: the list narrows to name, Plan, date and amount, and the panel has the whole receipt at its left. In «Todos» the narrow list also says how each one was paid. At its right: her name and Plan, **Monto a verificar**, **Enviado**, «Próximo plan» or «Empieza» when it starts later, and **NIT o CI** with **Factura a nombre de**, or **Factura · No la pidió**. **Confirmar pago** and **Rechazar** are at the bottom.
 B. **Tablet.** On its side the panel is 720 px over the page. Upright, a card under «Revisar pago» with the receipt at its left.
 C. **Phone.** The amount, the whole receipt, the rows and the two buttons, full width.
 D. **Rechazar.** The reason takes the rows' place and the receipt stays in sight.
@@ -16246,14 +16246,14 @@ Specs: `class-to-end.spec.tsx`, `cancel-session-window.spec.tsx`, `cancel-sessio
 
 Admin web, Informes. 9F of the owner's review. No contract change. It replaces what the older tests say of «Informe del mes», «Recalcular», «Totales por mes», «Mes contra mes», «Ingreso devengado» and the tabs Reporte and Finanzas.
 
-A. **El mes.** Three figures as sentences: ten dots for the places booked, the clients with a plan, and a dot for each plan that ends. From 95 % it says «Casi todos los lugares se reservaron», with the last dot half full. Over 30 plans it writes «41 de 58».
-B. **Qué puedes hacer.** One row per teacher, with her days («de lunes a sábado»), and one for the clients to write to. **Descartar** closes every day of that teacher. If some fail, those stay and «No pudimos descartar la recomendación.» shows. **Resueltas** lists what was discarded or solved itself; **Actualizar** reads the month again.
+A. **El mes.** Three figures as sentences: ten dots for the places booked, the clients with a plan, and a dot for each plan that ends. Under 5 % it says «De cada 100 lugares, 3 se reservaron», and with none «No se reservó ningún lugar». From 95 % it says «Casi todos los lugares se reservaron», with the last dot half full. Over 30 plans it writes «41 de 58».
+B. **Qué puedes hacer.** One row per teacher, with her days («de lunes a sábado»), and one for the clients to write to. **Descartar** closes every day of that teacher. If some fail, those stay and «No pudimos descartar la recomendación.» shows. **Resueltas** lists what was discarded («Descartada.») or solved itself («Resuelta.»); **Actualizar** reads the month again.
 C. **Tu dinero, Tus clases and the question.** The answer shows under the question and leaves with its month.
 D. **Ver detalle para mi contador** comes closed, here and in both tabs of Dinero. It has the technical words.
 E. **A past month** speaks in the past («planes que terminaron»). So does **Planes ya pagados** in Dinero, for dates that end in one. A month without classes has no chart.
 F. **Coordinator.** No money, detail, **Descartar**, **Actualizar** nor question, and no Dinero.
-G. **Dinero › Entró y salió.** One month: the three cards, **Este mes y el anterior**, **En qué se gastó** and **Planes ya pagados**, with no chart. From two months: **Mes por mes**, a chart and its table, and no comparison. One Branch: the cards say what they count. Dates without money: «No entró ni salió dinero en estas fechas.».
-H. **Dinero › Meta del mes.** Entró, Necesitas and Te falta cobrar; with the goal met, **Te queda**; with no expenses, «—» and what to do. **Ver cómo se calcula** opens the panel as before.
+G. **Dinero › Entró y salió.** One month: the three cards, **Este mes y el anterior**, **En qué se gastó** and **Planes ya pagados**, with no chart. From two months: **Mes por mes**, a chart and its table, and no comparison. The accountant's detail also has **Planes vendidos** and **Evaluaciones**. One Branch: the cards say what they count, and the change against the month before is in that detail, under **Entró**. Dates without money: «No entró ni salió dinero en estas fechas.».
+H. **Dinero › Meta del mes.** Entró, Necesitas and Te falta cobrar; with the goal met, **Te queda**; with no expenses, «—» and what to do. **Ver cómo se calcula** opens the panel as before. **Simulador** says **Necesitas** too, where it said «Punto de equilibrio».
 I. **Phone.** A row with several figures says them in a line under its name.
 
 Specs: `month-words.spec.ts`, `indicators-page.spec.tsx`, `recommendations-page.spec.tsx`, `report-page.spec.tsx`, `report-comparison.spec.tsx`, `revenue-section.spec.tsx`, `finance-panel.spec.tsx`.

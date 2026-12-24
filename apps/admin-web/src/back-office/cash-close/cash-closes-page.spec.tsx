@@ -284,7 +284,7 @@ describe("AW151 Cierres de caja on a desktop browser", () => {
     ).toBeVisible();
 
     const over = await rowOf("mar 20 oct");
-    expect(within(over).getByText("+Bs 5")).not.toHaveClass("text-peligro");
+    expect(within(over).getByText("+Bs 5")).toHaveClass("text-peligro");
     expect(over).toHaveAttribute("data-difference", "over");
     expect(over.className).not.toMatch(/bg-texto|bg-texto/);
 

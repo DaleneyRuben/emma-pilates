@@ -71,9 +71,9 @@ describe("Simulador on a desktop browser", () => {
       ),
     ).toBeVisible();
     expect(
-      within(
-        screen.getByRole("region", { name: "Punto de equilibrio" }),
-      ).getByText("Bs 36.273,81"),
+      within(screen.getByRole("region", { name: "Necesitas" })).getByText(
+        "Bs 36.273,81",
+      ),
     ).toBeVisible();
     // FIX-088: the derivation in words and bolivianos, not a raw formula.
     expect(
@@ -101,9 +101,9 @@ describe("Simulador on a desktop browser", () => {
 
     const result = await quedaria();
     expect(
-      within(
-        screen.getByRole("region", { name: "Punto de equilibrio" }),
-      ).getByText("Bs 36.452,38"),
+      within(screen.getByRole("region", { name: "Necesitas" })).getByText(
+        "Bs 36.452,38",
+      ),
     ).toBeVisible();
     expect(
       screen.getByText(
@@ -136,9 +136,7 @@ describe("Simulador on a desktop browser", () => {
         "No pudimos cargar el costo de la nutricionista.",
       ),
     ).toBeVisible();
-    expect(
-      screen.queryByRole("region", { name: "Punto de equilibrio" }),
-    ).toBeNull();
+    expect(screen.queryByRole("region", { name: "Necesitas" })).toBeNull();
     expect(screen.queryByRole("region", { name: "Proyección" })).toBeNull();
 
     server.use(nutritionistCost(0));
@@ -156,9 +154,9 @@ describe("Simulador on a desktop browser", () => {
     await fill(user, "Impuestos (%)", "20");
 
     expect(
-      within(
-        screen.getByRole("region", { name: "Punto de equilibrio" }),
-      ).getByText("Bs 38.087,50"),
+      within(screen.getByRole("region", { name: "Necesitas" })).getByText(
+        "Bs 38.087,50",
+      ),
     ).toBeVisible();
     const base = within(
       screen.getByRole("region", { name: "Proyección" }),
@@ -219,7 +217,7 @@ describe("Simulador on a narrow browser", () => {
     renderAdmin("/informes/simulador");
     expect(await heading()).toBeVisible();
     expect(
-      await screen.findByRole("region", { name: "Punto de equilibrio" }),
+      await screen.findByRole("region", { name: "Necesitas" }),
     ).toBeVisible();
     expect(screen.getByRole("region", { name: "Proyección" })).toBeVisible();
     expect(screen.getByRole("row", { name: /12 meses Alto/ })).toBeVisible();

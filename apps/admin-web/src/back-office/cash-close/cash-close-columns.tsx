@@ -49,7 +49,7 @@ const closedBy = (day: CashDayDto) =>
     ? "—"
     : `${day.close.closedByName} · ${boliviaParts(day.close.closedAt).time}`;
 
-// AW151: a short drawer on the Error tint, a surplus on Advertencia.
+// AW151 (17B): a drawer that is short or over is in the red of an error.
 export const cashDayRowProps = (day: CashDayDto): ComponentProps<"tr"> => {
   const difference = day.close?.differenceCentavos ?? 0;
   if (difference === 0) return {};
@@ -98,7 +98,7 @@ export const cashDayColumns = [
       <span
         className={cn(
           "tipo-compacto-500 tabular",
-          (row.original.close?.differenceCentavos ?? 0) < 0 && "text-peligro",
+          (row.original.close?.differenceCentavos ?? 0) !== 0 && "text-peligro",
         )}
       >
         {getValue()}

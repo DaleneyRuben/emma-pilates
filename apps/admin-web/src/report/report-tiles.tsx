@@ -13,7 +13,10 @@ const incomeLines = (
     branchName === undefined
       ? `Efectivo ${formatBolivianos(income.byMethod.cash)} · QR ${formatBolivianos(income.byMethod.transfer)}`
       : `Pagos en efectivo cobrados en ${branchName}.`;
-  return change === null ? [method] : [change, method];
+  // Beside one Branch the change is in the accountant's detail (9F).
+  return change === null || branchName !== undefined
+    ? [method]
+    : [change, method];
 };
 
 const expenseLine = (

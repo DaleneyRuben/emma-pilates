@@ -77,6 +77,12 @@ describe("AW16 Reporte on a desktop browser", () => {
     await user.click(
       screen.getByRole("button", { name: "Ver detalle para mi contador" }),
     );
+    expect(screen.getByText("Planes vendidos").parentElement).toHaveTextContent(
+      "Bs 2.210Pagos confirmados en estas fechas.",
+    );
+    expect(screen.getByText("Evaluaciones").parentElement).toHaveTextContent(
+      "Bs 70",
+    );
     expect(screen.getByText("Caja").parentElement).toHaveTextContent(
       "Bs 300Pagos confirmados en septiembre.",
     );
@@ -142,7 +148,9 @@ describe("AW16 Reporte on a desktop browser", () => {
 
     // Switching scope shows the loading line, then the new tiles.
     expect(
-      await screen.findByText("Pagos en efectivo cobrados en Centro."),
+      await screen.findByText("Pagos en efectivo cobrados en Centro.", {
+        selector: "[aria-label='Entró'] *",
+      }),
     ).toBeVisible();
     expect(within(tile("Entró")).getByText("Bs 780")).toBeVisible();
     expect(within(tile("Salió")).getByText("Bs 480,50")).toBeVisible();

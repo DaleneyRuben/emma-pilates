@@ -30,6 +30,22 @@ export function placesWords(
   if (sessionsHeld === 0) {
     return { full: 0, half: false, lines: ["No se dieron clases", when] };
   }
+  // One place of ten would be too many: said of a hundred, or as none.
+  if (occupancyPercent < 5) {
+    return {
+      full: 0,
+      half: false,
+      lines:
+        occupancyPercent === 0
+          ? ["No se reservó", "ningún lugar"]
+          : [
+              "De cada 100 lugares,",
+              occupancyPercent === 1
+                ? "1 se reservó"
+                : `${occupancyPercent} se reservaron`,
+            ],
+    };
+  }
   if (occupancyPercent >= 100) {
     return {
       full: 10,

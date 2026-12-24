@@ -1,7 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { LoadingTiles } from "../components/page/loading-tiles";
 import { QueryFailure } from "../components/page/query-failure";
-import { AccountantDetail } from "../components/ui/accountant-detail";
+import {
+  AccountantDetail,
+  type AccountantRow,
+} from "../components/ui/accountant-detail";
 import { MoneyCard } from "../components/ui/money-card";
 import { boliviaMonth, monthName } from "../lib/bolivia-time";
 import { formatBolivianos } from "../lib/money";
@@ -18,9 +21,12 @@ const countFormat = new Intl.NumberFormat("es-BO");
 export function RevenueSection({
   month,
   branchName,
+  incomeRows = [],
 }: {
   month: string;
   branchName?: string;
+  /** What came in on the page's own dates, which leads the detail. */
+  incomeRows?: readonly AccountantRow[];
 }) {
   const revenue = useQuery(revenueReportQueryOptions(month));
   const { data } = revenue;
@@ -64,24 +70,29 @@ export function RevenueSection({
           </div>
         )}
       </ReportBlock>
-      {data === undefined ? null : (
+      {data === undefined && incomeRows.length === 0 ? null : (
         <AccountantDetail
           rows={[
-            {
-              name: "Caja",
-              figure: formatBolivianos(data.cashCentavos),
-              note: `Pagos confirmados en ${monthName(month)}.`,
-            },
-            {
-              name: "Devengado",
-              figure: formatBolivianos(data.accruedCentavos),
-              note: "Días de plan ya pasados en el mes, más evaluaciones.",
-            },
-            {
-              name: "Diferido",
-              figure: formatBolivianos(data.deferredCentavos),
-              note: `Días de plan cobrados que todavía ${missing}.`,
-            },
+            ...incomeRows,
+            ...(data === undefined
+              ? []
+              : [
+                  {
+                    name: "Caja",
+                    figure: formatBolivianos(data.cashCentavos),
+                    note: `Pagos confirmados en ${monthName(month)}.`,
+                  },
+                  {
+                    name: "Devengado",
+                    figure: formatBolivianos(data.accruedCentavos),
+                    note: "Días de plan ya pasados en el mes, más evaluaciones.",
+                  },
+                  {
+                    name: "Diferido",
+                    figure: formatBolivianos(data.deferredCentavos),
+                    note: `Días de plan cobrados que todavía ${missing}.`,
+                  },
+                ]),
           ]}
         />
       )}

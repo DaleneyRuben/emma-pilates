@@ -158,6 +158,30 @@ describe("AW29 Revisar pago on a desktop browser", () => {
     expect(within(list).queryByText(/· QR/)).toBeNull();
   });
 
+  // «Todos» mixes QR and cash, so there the way of paying is not lost.
+  it("keeps how each one was paid beside the panel in «Todos»", async () => {
+    server.use(
+      http.get(apiUrl(paymentsPath), () =>
+        jsonResponse(
+          paymentPage([
+            sofiaPayment,
+            { ...luciaPayment, method: "cash", state: "confirmed" },
+          ]),
+        ),
+      ),
+      ...answerReviews(),
+    );
+    const { user } = renderAdmin("/dinero/pagos?status=all");
+    await user.click(
+      await screen.findByRole("button", { name: "Sofía Guzmán" }),
+    );
+    await screen.findByRole("region", { name: "Sofía Guzmán" });
+
+    const list = within(screen.getByRole("table"));
+    expect(list.getByText(/· QR$/)).toBeVisible();
+    expect(list.getByText(/· Efectivo$/)).toBeVisible();
+  });
+
   it("never shows Credit lines, even on a Payment from before Credit was retired (PAY-005)", async () => {
     server.use(...answerReviews());
     const { panel } = await open("Sofía Guzmán");
