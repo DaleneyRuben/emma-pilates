@@ -13300,7 +13300,7 @@ Boards C03, 03T, C04, C05, 05T, C06 and 06T. Run the client app against the
 local API with the Test 5A fixtures on the iPhone 16 Pro, the iPad Pro 11 and
 the Android emulator. JavaScript only.
 
-A. **Reservar (C03).** Each class is a row with its drawing in a disc, the
+A. **Reservar (C03).** Each class is a row with its drawing in a disc (Test 284 N), the
    hour, the class and «trainer · branch», and on the right «N lugares»,
    «1 lugar» or «Llena» (owner decision 3). A day with one of her bookings
    has a dot under it in the day strip (decision 4). On a phone the day's
@@ -13701,7 +13701,7 @@ Check on the iPhone 16 Pro, the iPad Pro 11 and the Android emulator.
    legs included. No line touches or crosses the disc's edge; the drawing sits
    a little above the middle. Lines are crisp, with no stray specks at the
    face or the hand.
-2. **Thumbnails.** A class whose type is not Mat, Reformer or Cadillac shows
+2. **Thumbnails** (replaced by Test 284 N). A class whose type is not Mat, Reformer or Cadillac shows
    the whole side stretch inside its 48 pt disc, as heavy as the cobra
    thumbnail, with nothing cut off.
 3. **The main class card.** For such a class the white side stretch is crisp.
@@ -16108,6 +16108,9 @@ M. **Elige tu plan (Client app, C08, 08T).** On a phone, a phone of 360 points, 
    - With the server stopped, «No pudimos cargar los planes.» comes under the same friend and title; while it loads, three light layers stand where the Plans will be. From **Renovar mi plan** the back control reads «Mi plan» and her duration is open.
    - With no Plan visible, «Muy pronto abrimos Emma Pilates Studio» in four lines, the three offers in layers and **Avísame cuando empiece la preventa** in the last one; once asked, «Te avisaremos cuando empiece la preventa.».
    - VoiceOver reads each Plan with one stop («Paquete de 8 clases, Bs 476, antes Bs 560») and the offer whole.
+N. **The class drawings (both apps, C03 and every row of a class).** Colour drawings that fill the 48 pt disc. Mat, Reformer, Barre, Prenatal and 60+ have one each, found by the class's name in any case; «Mat Prenatal» is Prenatal, and «Matinal» is not Mat.
+   - Create a class type with another name, such as «Yoga», and schedule it. It takes one of five general drawings, the same one in Reservar, Mis reservas, the history and Inicio of the Client app, in the schedule of the Staff app, and on another phone. Two new classes may share one. Renaming the class can change it.
+   - A class she missed keeps its drawing, faded. The big cards keep their white line drawings, and the web its own.
 
 Specs: `referrals.spec.tsx`, `invite-layout.spec.ts`, `invite-copy.spec.ts`, `studio-screens.spec.tsx`, `registration-clipboard.spec.tsx`, `studio-rules-page.spec.tsx`, `monthly-invites.integration-spec.ts`, `invite-limits.spec.ts`, `waiting-invitation-decision.spec.ts`, `guest-pass.spec.ts`, `studio-settings.spec.ts`.
 
