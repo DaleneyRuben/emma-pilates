@@ -15,6 +15,7 @@ import { InlineError } from "../components/ui/inline-error";
 import { StatusPill } from "../components/ui/status-pill";
 import { TextLink } from "../components/ui/text-link";
 import { boliviaParts } from "../lib/bolivia-time";
+import { classesLeft } from "../people/clients/client-columns";
 import { bookingProblem, type BookingProblem } from "./booking-problems";
 import {
   clientSearchQueryOptions,
@@ -45,7 +46,7 @@ function ClientLine({
             ? `Empieza el ${formatListDate(startsOn)}`
             : (client.planName ?? client.email)}
           {remaining && client.planName !== null && left !== null
-            ? ` · le quedan ${left}${client.originalClassAllowance === null ? "" : ` de ${client.originalClassAllowance}`}`
+            ? ` · le quedan ${classesLeft(left, client.originalClassAllowance, client.extraClasses)}`
             : null}
         </span>
       </span>
