@@ -116,6 +116,8 @@ describe('the second reminder of a class before 10:00', () => {
   });
 });
 
+// 11C (owner, 2026-12-24): a greeting with the time, and until when she can
+// cancel. Only the day before says «mañana»; the same day says no «hoy».
 describe('class reminder copy', () => {
   it('names the class and the Bolivia time for tomorrow', () => {
     expect(
@@ -129,8 +131,8 @@ describe('class reminder copy', () => {
       category: 'reminder',
       type: 'class_reminder_day',
       businessEventKey: 'class-reminder-day:booking-1',
-      title: 'Recordatorio',
-      message: 'Mañana tienes Mat Pilates a las 18:00.',
+      title: 'Nos vemos mañana a las 18:00',
+      message: 'Mat Pilates.',
       destination: { type: 'booking', id: 'booking-1' },
       occurredAt: at('2026-09-21T22:00:00.000Z'),
     });
@@ -147,8 +149,8 @@ describe('class reminder copy', () => {
     ).toMatchObject({
       type: 'class_reminder_day',
       businessEventKey: 'class-reminder-day:booking-1',
-      title: 'Mañana es tu primera clase: 18:00',
-      message: 'Trae medias antideslizantes y llega 5 a 10 minutos antes.',
+      title: '¡Mañana es tu primera clase!',
+      message: 'A las 18:00. Trae medias antideslizantes.',
       destination: { type: 'booking', id: 'booking-1' },
     });
   });
@@ -162,8 +164,8 @@ describe('class reminder copy', () => {
         occurredAt: at('2026-09-22T12:00:00.000Z'),
       }),
     ).toMatchObject({
-      title: 'Recordatorio',
-      message: 'Hoy tienes Mat Pilates a las 18:00.',
+      title: 'Nos vemos a las 18:00',
+      message: 'Mat Pilates.',
     });
   });
 });
@@ -183,40 +185,40 @@ describe('the copy of the second reminder', () => {
     return [title, message];
   };
 
-  it('names the class today and the limit of the studio', () => {
+  it('says the time and the limit of the studio', () => {
     expect(second({}, '2026-09-22T19:00:00.000Z')).toEqual([
-      'Hoy: Mat Pilates a las 18:00',
-      'Puedes cancelar sin perder la clase hasta las 15:30.',
+      'Nos vemos a las 18:00',
+      'Mat Pilates. Cancelación hasta las 15:30.',
     ]);
     expect(
       second({ cancellationWindowMinutes: 120 }, '2026-09-22T19:00:00.000Z')[1],
-    ).toBe('Puedes cancelar sin perder la clase hasta las 16:00.');
+    ).toBe('Mat Pilates. Cancelación hasta las 16:00.');
   });
 
   it('names the class tomorrow the evening before', () => {
     expect(second(early, '2026-09-23T00:00:00.000Z')).toEqual([
-      'Mañana: Mat Pilates a las 07:00',
-      'Puedes cancelar sin perder la clase hasta las 04:30.',
+      'Nos vemos mañana a las 07:00',
+      'Mat Pilates. Cancelación hasta las 04:30.',
     ]);
   });
 
-  it('speaks to a guest of her guest class', () => {
+  it('gives a guest the same limit', () => {
     expect(
       second({ holder: 'guest_pass' }, '2026-09-22T19:00:00.000Z')[1],
-    ).toBe('Puedes cancelar sin perder tu clase de invitada hasta las 15:30.');
+    ).toBe('Mat Pilates. Cancelación hasta las 15:30.');
   });
 
   it('says what cancelling costs once the limit has come', () => {
     expect(second({}, '2026-09-22T19:29:59.999Z')[1]).toBe(
-      'Puedes cancelar sin perder la clase hasta las 15:30.',
+      'Mat Pilates. Cancelación hasta las 15:30.',
     );
     expect(second({}, '2026-09-22T19:30:00.000Z')).toEqual([
-      'Hoy: Mat Pilates a las 18:00',
-      'Si cancelas ahora, se descuenta la clase.',
+      'Nos vemos a las 18:00',
+      'Mat Pilates. Si cancelas ahora, se descuenta.',
     ]);
     expect(
       second({ holder: 'guest_pass' }, '2026-09-22T20:00:00.000Z')[1],
-    ).toBe('Si cancelas ahora, pierdes tu clase de invitada.');
+    ).toBe('Mat Pilates. Si cancelas ahora, pierdes tu clase de invitada.');
   });
 
   it('keeps its type, its key and the Booking it opens', () => {
@@ -231,7 +233,7 @@ describe('the copy of the second reminder', () => {
       category: 'reminder',
       type: 'class_reminder_hour',
       businessEventKey: 'class-reminder-hour:booking-1',
-      title: 'Hoy: Mat Pilates a las 18:00',
+      title: 'Nos vemos a las 18:00',
       destination: { type: 'booking', id: 'booking-1' },
     });
   });
