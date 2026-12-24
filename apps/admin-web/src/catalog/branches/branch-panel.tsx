@@ -95,7 +95,11 @@ export function BranchPanelForm({
       onDone();
     } catch (error) {
       if (isApiError(error) && error.code === "branch_name_taken") {
-        form.setError("name", { message: "Ese nombre ya existe." });
+        form.setError(
+          "name",
+          { message: "Ese nombre ya existe." },
+          { shouldFocus: true },
+        );
       } else {
         setFailure(failureMessage(error));
       }

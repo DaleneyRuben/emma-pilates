@@ -326,6 +326,7 @@ describe("Editar plan, what cannot be saved (R12)", () => {
         within(panel).getByLabelText("Nombre"),
       ).toHaveAccessibleDescription("Ese nombre ya existe."),
     );
+    expect(within(panel).getByLabelText("Nombre")).toHaveFocus();
   });
 
   it("shows the guest pass without buttons and says it is not edited", async () => {
@@ -336,6 +337,9 @@ describe("Editar plan, what cannot be saved (R12)", () => {
     const panel = await screen.findByRole("dialog", { name: "Editar plan" });
     expect(within(panel).getByText("Este plan no se edita.")).toBeVisible();
     expect(within(panel).getByLabelText("Nombre")).toBeDisabled();
+    expect(
+      within(panel).getByRole("heading", { name: "Editar plan" }),
+    ).toHaveFocus();
     for (const name of ["Guardar", "Mostrar en la app"]) {
       expect(within(panel).queryByRole("button", { name })).toBeNull();
     }

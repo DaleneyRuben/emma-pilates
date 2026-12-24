@@ -54,7 +54,12 @@ export function SidePanel({
           onOpenAutoFocus={(event) => {
             const panel = event.currentTarget;
             if (!(panel instanceof HTMLElement)) return;
-            if (panel.querySelector("input, select, textarea")) return;
+            // A form opens on its first field; one that only reads, on its title.
+            const fields = panel.querySelectorAll("input, select, textarea");
+            if (
+              [...fields].some((f) => f.closest("fieldset[disabled]") === null)
+            )
+              return;
             event.preventDefault();
             panel
               .querySelector<HTMLElement>("[data-slot=sheet-title]")

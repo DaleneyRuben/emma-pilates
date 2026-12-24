@@ -139,7 +139,11 @@ export function PlanPanelForm({
       onDone();
     } catch (error) {
       if (isApiError(error) && error.code === "plan_name_taken") {
-        form.setError("name", { message: "Ese nombre ya existe." });
+        form.setError(
+          "name",
+          { message: "Ese nombre ya existe." },
+          { shouldFocus: true },
+        );
       } else {
         setFailure(failureMessage(error));
       }
@@ -191,7 +195,16 @@ export function PlanPanelForm({
     <Form {...form}>
       <form onSubmit={submit} noValidate className="flex flex-1 flex-col">
         <SidePanelBody>
-          <fieldset disabled={fixed} className="contents">
+          {fixed ? (
+            <NeutralNotice icon="info" still>
+              Este plan no se edita.
+            </NeutralNotice>
+          ) : null}
+          {/* Read only, yet as easy to read as any other Plan. */}
+          <fieldset
+            disabled={fixed}
+            className="contents [&_:disabled]:opacity-100!"
+          >
             <FormErrorSummary />
             {renderText(nameField)}
             <PlanBadgeField planId={plan?.id} />
@@ -250,11 +263,10 @@ export function PlanPanelForm({
             />
             {moneyFields.map(renderText)}
           </fieldset>
-          {plan === undefined ? null : (
+          {plan === undefined || fixed ? null : (
             <NeutralNotice icon="info" still>
-              {fixed
-                ? "Este plan no se edita."
-                : "Las suscripciones vigentes y las compras ya iniciadas conservan su precio."}
+              Las suscripciones vigentes y las compras ya iniciadas conservan su
+              precio.
             </NeutralNotice>
           )}
           {failure === null ? null : <InlineError>{failure}</InlineError>}
