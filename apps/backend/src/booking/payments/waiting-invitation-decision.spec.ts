@@ -1,3 +1,4 @@
+import { inviteLimitsFrom } from './invite-limits';
 import { decideWaitingInvitations } from './waiting-invitation-decision';
 
 const at = (iso: string) => new Date(iso);
@@ -6,6 +7,8 @@ const friend = (friendClientId: string, registeredAt: string) => ({
   registeredAt: at(registeredAt),
   accountId: `account-${friendClientId}`,
 });
+const always = (invitesPerHostPerMonth: number) =>
+  inviteLimitsFrom([{ createdAt: at('2026-10-23'), invitesPerHostPerMonth }]);
 const plan = {
   activatedAt: at('2026-12-20T15:00:00Z'),
   startsOn: at('2027-02-01'),
@@ -18,7 +21,7 @@ const waiting = (
     plans: [plan],
     passes: [],
     friends: [],
-    invitesPerMonth: 1,
+    limits: always(1),
     ...input,
   }).map(({ friendClientId }) => friendClientId);
 
@@ -50,8 +53,49 @@ describe('the invitations that wait for the host’s Plan', () => {
       friend('ana', '2027-01-10T15:00:00Z'),
       friend('sofia', '2027-01-20T15:00:00Z'),
     ];
-    expect(waiting({ friends, invitesPerMonth: 2 })).toHaveLength(2);
-    expect(waiting({ friends, invitesPerMonth: 0 })).toEqual([]);
+    expect(waiting({ friends, limits: always(2) })).toHaveLength(2);
+    expect(waiting({ friends, limits: always(0) })).toEqual([]);
+  });
+
+  describe('when the limit changes in the middle of the month', () => {
+    const changed = (from: number, to: number) =>
+      inviteLimitsFrom([
+        { createdAt: at('2026-10-23'), invitesPerHostPerMonth: from },
+        { createdAt: at('2027-01-15'), invitesPerHostPerMonth: to },
+      ]);
+    const ana = friend('ana', '2027-01-10T15:00:00Z');
+    const sofia = friend('sofia', '2027-01-12T15:00:00Z');
+    const elena = friend('elena', '2027-01-20T15:00:00Z');
+
+    it('takes nothing back when it goes down, and lets nobody else in', () => {
+      const limits = changed(2, 1);
+      const friends = [ana, sofia, elena];
+      expect(waiting({ friends, limits })).toEqual(['ana', 'sofia']);
+      // Once the first pass is open, the second still waits.
+      expect(
+        waiting({
+          passes: [ana.registeredAt],
+          friends: [sofia, elena],
+          limits,
+        }),
+      ).toEqual(['sofia']);
+    });
+
+    it('gives nothing to who registered before it went up', () => {
+      const limits = changed(1, 2);
+      expect(waiting({ friends: [ana, sofia, elena], limits })).toEqual([
+        'ana',
+        'elena',
+      ]);
+      // A pass opened later under the new number takes no place of hers.
+      expect(
+        waiting({
+          passes: [elena.registeredAt],
+          friends: [ana, sofia],
+          limits,
+        }),
+      ).toEqual(['ana']);
+    });
   });
 
   it('leaves out who registered before the Plan was paid or once it started', () => {
@@ -110,7 +154,7 @@ describe('the invitations that wait for the host’s Plan', () => {
             { ...friend('late', '2026-12-22T16:00:00Z') },
             bought('first', '2026-12-20T15:00:00Z', '2026-12-22T15:00:00Z'),
           ],
-          invitesPerMonth: 1,
+          limits: always(1),
         }).map(({ friendClientId }) => friendClientId),
       ).toEqual(['first']);
       expect(
@@ -120,7 +164,7 @@ describe('the invitations that wait for the host’s Plan', () => {
           friends: [
             bought('first', '2026-12-20T15:00:00Z', '2026-12-22T15:00:00Z'),
           ],
-          invitesPerMonth: 1,
+          limits: always(1),
         }),
       ).toMatchObject([{ freeClass: null }]);
     });

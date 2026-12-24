@@ -4,7 +4,6 @@ import { boughtOrHasPlan } from './friend-has-plan';
 import { isMonthlyInviteSpent } from './guest-pass';
 import { hasPaidPlanInForce } from './host-paid-plan';
 import { GuestPassError, openGuestPass } from './open-guest-pass';
-import { readWaitingInvitations } from './waiting-invitations';
 
 type Transaction = Prisma.TransactionClient;
 
@@ -44,16 +43,12 @@ export const openGuestPassForVerifiedClient = async (
   ) {
     return;
   }
-  const waiting = (
-    await readWaitingInvitations(transaction, acquisition.referrerClientId)
-  ).filter(({ friendClientId }) => friendClientId !== input.friendClientId);
   try {
     await openGuestPass(transaction, {
       hostClientId: acquisition.referrerClientId,
       friendClientId: input.friendClientId,
       authorAccountId: input.authorAccountId,
       now: input.now,
-      heldInvitations: waiting.map(({ registeredAt }) => registeredAt),
     });
   } catch (error) {
     if (error instanceof GuestPassError && isMonthlyInviteSpent(error)) {

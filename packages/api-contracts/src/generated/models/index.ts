@@ -159,6 +159,8 @@ export * from "./clientInactiveInviteDto";
 export * from "./clientInvitationDto";
 export * from "./clientInvitationResultDto";
 export * from "./clientInvitationResultDtoStatus";
+export * from "./clientInviteWithoutClassDto";
+export * from "./clientInviteWithoutClassDtoReason";
 export * from "./clientInvoiceDataDto";
 export * from "./clientInvoiceDto";
 export * from "./clientInvoiceDtoState";

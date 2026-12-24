@@ -2,6 +2,7 @@ import type { Prisma } from '../../generated/prisma/client';
 import { PaymentState, SubscriptionState } from '../../generated/prisma/client';
 import { everPaidPlanWhere } from './host-paid-plan';
 import { planBoughtWhere } from './gift-class-history';
+import { readInviteLimits } from './invite-limits';
 import {
   decideWaitingInvitations,
   type WaitingInvitation,
@@ -57,10 +58,6 @@ export const readWaitingInvitations = async (
     where: { hostClientId, deletedAt: null },
     select: { createdAt: true },
   });
-  const settings = await reader.studioSettingsVersion.findFirstOrThrow({
-    orderBy: { version: 'desc' },
-    select: { invitesPerHostPerMonth: true },
-  });
   return decideWaitingInvitations({
     plans: plans.map(({ state, ...plan }) => ({
       ...plan,
@@ -81,6 +78,6 @@ export const readWaitingInvitations = async (
             },
           ],
     ),
-    invitesPerMonth: settings.invitesPerHostPerMonth,
+    limits: await readInviteLimits(reader),
   });
 };

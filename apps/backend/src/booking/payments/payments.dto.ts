@@ -321,6 +321,28 @@ export class ReferralsDto {
   })
   codeActive!: boolean;
 
+  @ApiPropertyOptional({
+    minimum: 0,
+    description:
+      'How many friends she may invite to a free class this calendar month (La Paz), as Studio Settings say today (1.7.0). Read it only while codeActive is true.',
+  })
+  monthlyInviteLimit?: number;
+
+  @ApiPropertyOptional({
+    minimum: 0,
+    description:
+      'How many of them are left: each friend with a Guest Pass or whose class still waits holds one. At 0 a friend who registers with her code today gets no free class (1.7.0).',
+  })
+  monthlyInvitesLeft?: number;
+
+  @ApiPropertyOptional({
+    type: String,
+    format: 'date',
+    description:
+      'The first day of the next month, when she may invite again. Only when monthlyInvitesLeft is 0 (1.7.0).',
+  })
+  nextInviteOn?: string;
+
   @ApiProperty({ type: ReferredClientDto, isArray: true })
   referrals!: ReferredClientDto[];
 }

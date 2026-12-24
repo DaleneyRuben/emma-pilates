@@ -129,6 +129,8 @@ import { collectOwedCampaignClasses } from './owed-campaign-classes';
 import { hasEarlierPlan, standingPlanWhere } from './gift-class-history';
 import { hasPaidPlan } from './host-paid-plan';
 import { readRewardsWithoutPass } from './reward-without-pass';
+import { nextInviteMonth } from './guest-pass';
+import { readMonthlyInvites } from './monthly-invites';
 import { readWaitingInvitations } from './waiting-invitations';
 import { isNextPlanPayment } from './next-plan-payment';
 import { listPendingTransfers } from './prisma-pending-payments';
@@ -1296,12 +1298,14 @@ export function createPrismaPaymentCommands(
     principal: AuthenticatedPrincipal,
   ): Promise<ReferralsView> => {
     const clientId = requireClient(principal);
-    const [client, codeActive, referrals] = await Promise.all([
+    const now = dependencies.now();
+    const [client, codeActive, month, referrals] = await Promise.all([
       prisma.client.findUniqueOrThrow({
         where: { id: clientId },
         select: { referralCode: true },
       }),
-      hasPaidPlan(prisma, clientId, dependencies.now()),
+      hasPaidPlan(prisma, clientId, now),
+      readMonthlyInvites(prisma, { hostClientId: clientId, at: now }),
       prisma.referral.findMany({
         where: { referrerClientId: clientId },
         orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
@@ -1347,6 +1351,11 @@ export function createPrismaPaymentCommands(
     return {
       referralCode: client.referralCode,
       codeActive,
+      monthlyInviteLimit: month.limit,
+      monthlyInvitesLeft: month.left,
+      ...(month.left > 0
+        ? {}
+        : { nextInviteOn: nextInviteMonth(now).toISOString().slice(0, 10) }),
       referrals: referrals.map((referral) => {
         return {
           referredClientId: referral.referred.id,

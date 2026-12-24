@@ -126,6 +126,9 @@ describe('client payments (e2e)', () => {
     commands.readReferrals.mockResolvedValue({
       referralCode: 'LUCIA-2026',
       codeActive: true,
+      monthlyInviteLimit: 2,
+      monthlyInvitesLeft: 0,
+      nextInviteOn: '2026-11-01',
       referrals: [],
     });
     const moduleFixture: TestingModule = await Test.createTestingModule({
@@ -291,7 +294,14 @@ describe('client payments (e2e)', () => {
       .get('/api/v1/clients/current/referrals')
       .set('authorization', bearer)
       .expect(200)
-      .expect({ referralCode: 'LUCIA-2026', codeActive: true, referrals: [] });
+      .expect({
+        referralCode: 'LUCIA-2026',
+        codeActive: true,
+        monthlyInviteLimit: 2,
+        monthlyInvitesLeft: 0,
+        nextInviteOn: '2026-11-01',
+        referrals: [],
+      });
   });
 
   it('answers 404 problems when nothing is open or paid yet', async () => {

@@ -288,20 +288,22 @@ describe('an invitation by a host whose paid Plan starts later', () => {
 
   it('says her code works, to the host, on the invite page and to the friend', async () => {
     const renata = await host();
-    const ana = await friend(renata.clientId);
     const { referralCode } = await world.prisma.client.update({
       where: { id: renata.clientId },
       data: { referralCode: 'RENATA' },
     });
+    const promised = async () =>
+      (await lookUpInviteCode(world.prisma, referralCode, now)).freeClass;
     const invited = async () =>
       (await world.commands().readReferrals(renata)).referrals[0];
 
     await expect(world.commands().readReferrals(renata)).resolves.toMatchObject(
       { codeActive: true },
     );
-    await expect(
-      lookUpInviteCode(world.prisma, referralCode, now),
-    ).resolves.toMatchObject({ freeClass: true });
+    await expect(promised()).resolves.toBe(true);
+    const ana = await friend(renata.clientId);
+    // R22: she holds the only invitation of the month.
+    await expect(promised()).resolves.toBe(false);
     await expect(
       readInactiveInvite(world.prisma, ana.clientId, now),
     ).resolves.toBeNull();

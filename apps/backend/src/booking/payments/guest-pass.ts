@@ -33,27 +33,30 @@ export const isMonthlyInviteSpent = (error: {
   message?: string;
 }): boolean => error.code === 'guest_pass_monthly_limit';
 
-export type InvitationDecision = {
-  code: 'guest_pass_monthly_limit';
-  detail: string;
+export type MonthlyInvites = {
+  /** How many friends a host may invite that month. */
+  limit: number;
+  /** How many of them are left. */
+  left: number;
 };
 
-export const decideInvitation = (input: {
-  now: Date;
-  earlierInvitations: readonly Date[];
-  invitesPerMonth: number;
-}): InvitationDecision | null => {
-  const month = boliviaMonth(input.now).toISOString();
-  const invitationsThisMonth = input.earlierInvitations.filter(
-    (invitedAt) => boliviaMonth(invitedAt).toISOString() === month,
+/** What is left of the calendar month of `at`, in America/La_Paz. */
+export const monthlyInvites = (input: {
+  at: Date;
+  invitations: readonly Date[];
+  limit: number;
+}): MonthlyInvites => {
+  const month = boliviaMonth(input.at).getTime();
+  const used = input.invitations.filter(
+    (invitedAt) => boliviaMonth(invitedAt).getTime() === month,
   ).length;
-  if (invitationsThisMonth >= input.invitesPerMonth) {
-    return {
-      code: 'guest_pass_monthly_limit',
-      detail: 'A host invites one friend each calendar month',
-    };
-  }
-  return null;
+  return { limit: input.limit, left: Math.max(0, input.limit - used) };
+};
+
+/** The first day of the next month, when she may invite again. */
+export const nextInviteMonth = (at: Date): Date => {
+  const month = boliviaMonth(at);
+  return new Date(Date.UTC(month.getUTCFullYear(), month.getUTCMonth() + 1, 1));
 };
 
 export type InviteRewardDecision = {

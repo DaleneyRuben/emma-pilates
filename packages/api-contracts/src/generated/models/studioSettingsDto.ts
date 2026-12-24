@@ -50,6 +50,11 @@ export interface StudioSettingsDto {
   founderDiscountPercent: number;
   founderGapDays: number;
   guestPassesPerClient: number;
+  /**
+   * How many friends a Client may invite to a free class in a calendar month (La Paz). A change counts from the moment it is saved: it takes back no class already given and gives none to a friend who registered before it
+   * @minimum 1
+   * @maximum 10
+   */
   invitesPerHostPerMonth: number;
   inviteRewardClasses: number;
   /**

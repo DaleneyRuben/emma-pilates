@@ -139,7 +139,8 @@ Una **clase suelta** no la da ni la gasta (24-12-2026): quien compra una suelta 
 - Cada clienta tiene un código de referido. La anfitriona lo comparte con su amiga.
 - La amiga se registra en la app con ese código (o la recepcionista la registra con el código). Así queda en la base para promociones.
 - La amiga recibe **una clase gratis, una sola vez en su vida**, en una clase con cupo libre que **no sea el último cupo**.
-- Cada anfitriona puede invitar a **una amiga por mes**.
+- Cada anfitriona puede invitar a **una amiga por mes**. La administradora puede cambiar esa cantidad, de 1 a 10, en Ajustes › Reglas del estudio, para una promoción (24-12-2026). Rige desde que se guarda: bajarla no quita clases ya dadas ni prometidas, y subirla no da la clase a quien ya se registró sin ella.
+- No se promete una clase gratis que no toca: si la anfitriona ya usó sus invitaciones del mes, ni su código ni su enlace la ofrecen (24-12-2026).
 - Si la amiga compra un plan, la anfitriona gana **+1 clase** en su plan vigente (o en el siguiente, si no tiene uno activo).
 - El orden no importa: la anfitriona recibe su clase, una sola vez, cuando su amiga ya pagó y ya activó su cuenta (24-12-2026). Si no tenía plan el día en que la amiga activó su cuenta, la recibe igual cuando tiene un plan pagado vigente el día en que la amiga compra.
 

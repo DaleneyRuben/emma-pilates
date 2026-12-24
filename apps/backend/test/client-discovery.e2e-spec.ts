@@ -262,6 +262,7 @@ describe('client discovery (e2e)', () => {
       status: 'none',
       subscription: null,
       inactiveInvite: { hostFirstName: 'Mariana' },
+      inviteWithoutClass: { hostFirstName: 'Mariana', reason: 'monthly_limit' },
     });
 
     await request(app.getHttpServer())
@@ -272,6 +273,10 @@ describe('client discovery (e2e)', () => {
         expect(body).toMatchObject({
           status: 'none',
           inactiveInvite: { hostFirstName: 'Mariana' },
+          inviteWithoutClass: {
+            hostFirstName: 'Mariana',
+            reason: 'monthly_limit',
+          },
         });
       });
   });

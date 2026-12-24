@@ -1,4 +1,5 @@
 import { boliviaDate, boliviaMonth } from '../../time/bolivia-time';
+import type { InviteLimits } from './invite-limits';
 
 type HostPlan = {
   startsOn: Date;
@@ -87,6 +88,11 @@ const boughtWithPlan = (
  * One who registered when the host had none counts if the host's paid Plan is in
  * force the day she buys (owner, 2026-12-24), and only from that day: she takes
  * nobody's place.
+ *
+ * Each one keeps the number of friends a month that was in force when it began
+ * to count, so a change of that number takes nothing back and gives nothing to
+ * who registered before it (owner, 2026-12-24). A pass of a friend who came
+ * later, under a higher number, does not take the place of one who waits.
  */
 export const decideWaitingInvitations = (input: {
   plans: readonly HostPlan[];
@@ -99,14 +105,9 @@ export const decideWaitingInvitations = (input: {
     /** Her real sales in order, voided since or not. */
     boughtAt?: readonly Date[];
   }[];
-  invitesPerMonth: number;
+  limits: InviteLimits;
 }): WaitingInvitation[] => {
-  const used = new Map<string, number>();
-  const take = (at: Date) => {
-    const month = monthOf(at);
-    used.set(month, (used.get(month) ?? 0) + 1);
-  };
-  input.passes.forEach(take);
+  const held = new Map<string, number>();
   return input.friends
     .flatMap((friend) => {
       const plan = waitsFor(friend, input.plans);
@@ -121,12 +122,19 @@ export const decideWaitingInvitations = (input: {
         one.countsFrom.getTime() - other.countsFrom.getTime() ||
         one.friend.friendClientId.localeCompare(other.friend.friendClientId),
     )
-    .flatMap(({ friend, plan }) => {
+    .flatMap(({ friend, plan, countsFrom }) => {
       const { friendClientId, registeredAt, accountId } = friend;
-      if ((used.get(monthOf(registeredAt)) ?? 0) >= input.invitesPerMonth) {
+      const month = monthOf(registeredAt);
+      const waiting = held.get(month) ?? 0;
+      const passes = input.passes.filter((at) => monthOf(at) === month);
+      const before = passes.filter((at) => at <= countsFrom).length;
+      if (
+        before + waiting >= input.limits.at(countsFrom) ||
+        passes.length + waiting >= input.limits.highestSince(countsFrom)
+      ) {
         return [];
       }
-      take(registeredAt);
+      held.set(month, waiting + 1);
       return [
         {
           friendClientId,

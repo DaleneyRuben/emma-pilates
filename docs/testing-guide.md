@@ -8273,7 +8273,8 @@ runs on a shared database.
 
 A friend who registers with a Client's code gets one free class in her life,
 in a Session that has a free place that is not the last one. The host needs a
-paid Plan and invites one friend a calendar month, in America/La_Paz. When the friend buys her
+paid Plan and invites one friend a calendar month, in America/La_Paz, or the
+number Studio Settings say (Test 284). When the friend buys her
 first real Plan, the host gets one extra class («Clases extra: 1 ·
 Invitación») on her current Subscription, or on her next one if she has none.
 Credit is retired (PAY-005); this screen never shows it. Use the fixtures (Test 5 A) and the API (Test 2).
@@ -16097,3 +16098,17 @@ F. **A founder.** No gift, also when she bought a single class before the Plan t
 G. **Who invited her.** Nothing changes: a single class of the friend still counts as her first purchase.
 
 Specs: `gift-class-first-plan.integration-spec.ts`, `gift-class.spec.ts`, `hidden-first-plan.integration-spec.ts`.
+
+## Test 284: the invitations of the month (2026-12-24)
+
+The server's part ([booking ADR-0025](../booking/docs/adr/0025-an-invitation-keeps-the-number-it-was-made-under.md)). No migration; every field is new and optional, so the apps on 1.6.0 keep working. The screens come after their drawings are approved; until then, read the answers.
+
+A. **The number.** As the Administrator, `PUT /api/v1/administrator/studio-settings` takes `invitesPerHostPerMonth`, a whole number from 1 to 10; 0, 11 and 1.5 are refused. Left out, the value stays. It saves a new version and the audit record says the number before and after. The Assistant cannot save it.
+B. **The host.** `GET /api/v1/clients/current/referrals` says `monthlyInviteLimit`, `monthlyInvitesLeft` and, only with none left, `nextInviteOn`, the first day of the next month in Bolivia. A friend whose class still waits for the host's Plan holds a place too.
+C. **The link.** With none left, `/client/invite/CODE` reads «… te invita a Emma Pilates Studio», with no free class. On the first day of the next month it offers it again. The public code lookup says nothing of this.
+D. **The second friend.** With the number at 1, two friends verify with the same code. The first has her class. The second, on `GET /api/v1/clients/current/subscription`, reads `inviteWithoutClass` with the host's first name and `monthly_limit`, and no `inactiveInvite`. With a host who has no Plan it is the other way round.
+E. **A lower number in the middle of the month.** With 2, two friends verify; then save 1. Both keep their class, also when it waits for the host's first day. A third gets none.
+F. **A higher one.** With 1, two friends verify; then save 2. The second still has no class. A third, registered after, has hers.
+G. **At once.** With 2, three friends verify together: two classes, and one reason.
+
+Specs: `monthly-invites.integration-spec.ts`, `invite-limits.spec.ts`, `waiting-invitation-decision.spec.ts`, `guest-pass.spec.ts`, `studio-settings.spec.ts`.
