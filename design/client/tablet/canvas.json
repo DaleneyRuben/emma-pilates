@@ -1325,6 +1325,139 @@
    "w": 800,
    "h": 1280,
    "title": "11Tb3 · Pago confirmado · plan por empezar, tableta Android"
+  },
+  "12T-mi-plan-horizontal.dc.html": {
+   "x": 0,
+   "y": 31220,
+   "w": 1194,
+   "h": 834,
+   "title": "12T · Mi plan, horizontal"
+  },
+  "12T-mi-plan-android.dc.html": {
+   "x": 1274,
+   "y": 31220,
+   "w": 800,
+   "h": 1280,
+   "title": "12T · Mi plan, tableta Android"
+  },
+  "12Tw-mi-plan-en-pausa.dc.html": {
+   "x": 2154,
+   "y": 31220,
+   "w": 834,
+   "h": 1194,
+   "title": null
+  },
+  "12Tw-mi-plan-en-pausa-horizontal.dc.html": {
+   "x": 3068,
+   "y": 31220,
+   "w": 1194,
+   "h": 834,
+   "title": null
+  },
+  "12Tw-mi-plan-en-pausa-android.dc.html": {
+   "x": 4342,
+   "y": 31220,
+   "w": 800,
+   "h": 1280,
+   "title": null
+  },
+  "12Tx-mi-plan-pausa-aprobada-con-proximo-plan.dc.html": {
+   "x": 5222,
+   "y": 31220,
+   "w": 834,
+   "h": 1194,
+   "title": null
+  },
+  "12Tp-mi-plan-por-terminar.dc.html": {
+   "x": 6136,
+   "y": 31220,
+   "w": 834,
+   "h": 1194,
+   "title": "12Tp · Mi plan · le quedan 5 días o menos"
+  },
+  "12Tp-mi-plan-por-terminar-horizontal.dc.html": {
+   "x": 7050,
+   "y": 31220,
+   "w": 1194,
+   "h": 834,
+   "title": "12Tp · Mi plan · le quedan 5 días o menos, horizontal"
+  },
+  "12Tp-mi-plan-por-terminar-android.dc.html": {
+   "x": 8324,
+   "y": 31220,
+   "w": 800,
+   "h": 1280,
+   "title": "12Tp · Mi plan · le quedan 5 días o menos, tableta Android"
+  },
+  "12Tk-mi-plan-clase-de-invitada.dc.html": {
+   "x": 9204,
+   "y": 31220,
+   "w": 834,
+   "h": 1194,
+   "title": "12Tk · Mi plan · clase de invitada"
+  },
+  "12Tk-mi-plan-clase-de-invitada-horizontal.dc.html": {
+   "x": 10118,
+   "y": 31220,
+   "w": 1194,
+   "h": 834,
+   "title": "12Tk · Mi plan · clase de invitada, horizontal"
+  },
+  "12Tk-mi-plan-clase-de-invitada-android.dc.html": {
+   "x": 11392,
+   "y": 31220,
+   "w": 800,
+   "h": 1280,
+   "title": "12Tk · Mi plan · clase de invitada, tableta Android"
+  },
+  "12Tb-mi-plan-vencido.dc.html": {
+   "x": 12272,
+   "y": 31220,
+   "w": 834,
+   "h": 1194,
+   "title": "12Tb · Mi plan · vencido"
+  },
+  "12Tb-mi-plan-vencido-horizontal.dc.html": {
+   "x": 13186,
+   "y": 31220,
+   "w": 1194,
+   "h": 834,
+   "title": "12Tb · Mi plan · vencido, horizontal"
+  },
+  "12Tb-mi-plan-vencido-android.dc.html": {
+   "x": 14460,
+   "y": 31220,
+   "w": 800,
+   "h": 1280,
+   "title": "12Tb · Mi plan · vencido, tableta Android"
+  },
+  "27T-bienvenida-horizontal.dc.html": {
+   "x": 15340,
+   "y": 31220,
+   "w": 1194,
+   "h": 834,
+   "title": "27T · Bienvenida, horizontal"
+  },
+  "27T-bienvenida-android.dc.html": {
+   "x": 16614,
+   "y": 31220,
+   "w": 800,
+   "h": 1280,
+   "title": "27T · Bienvenida, tableta Android"
+  },
+  "27Tb-bienvenida-invitada-horizontal.dc.html": {
+   "x": 17494,
+   "y": 31220,
+   "w": 1194,
+   "h": 834,
+   "title": "27Tb · Bienvenida · invitada, horizontal"
+  },
+  "27Tb-bienvenida-invitada-android.dc.html": {
+   "x": 18768,
+   "y": 31220,
+   "w": 800,
+   "h": 1280,
+   "title": "27Tb · Bienvenida · invitada, tableta Android"
   }
  },
  "order": [
@@ -1513,7 +1646,26 @@
   "11Tb-pago-confirmado-android.dc.html",
   "11Tb3-pago-confirmado-plan-por-empezar.dc.html",
   "11Tb3-pago-confirmado-plan-por-empezar-horizontal.dc.html",
-  "11Tb3-pago-confirmado-plan-por-empezar-android.dc.html"
+  "11Tb3-pago-confirmado-plan-por-empezar-android.dc.html",
+  "12T-mi-plan-horizontal.dc.html",
+  "12T-mi-plan-android.dc.html",
+  "12Tw-mi-plan-en-pausa.dc.html",
+  "12Tw-mi-plan-en-pausa-horizontal.dc.html",
+  "12Tw-mi-plan-en-pausa-android.dc.html",
+  "12Tx-mi-plan-pausa-aprobada-con-proximo-plan.dc.html",
+  "12Tp-mi-plan-por-terminar.dc.html",
+  "12Tp-mi-plan-por-terminar-horizontal.dc.html",
+  "12Tp-mi-plan-por-terminar-android.dc.html",
+  "12Tk-mi-plan-clase-de-invitada.dc.html",
+  "12Tk-mi-plan-clase-de-invitada-horizontal.dc.html",
+  "12Tk-mi-plan-clase-de-invitada-android.dc.html",
+  "12Tb-mi-plan-vencido.dc.html",
+  "12Tb-mi-plan-vencido-horizontal.dc.html",
+  "12Tb-mi-plan-vencido-android.dc.html",
+  "27T-bienvenida-horizontal.dc.html",
+  "27T-bienvenida-android.dc.html",
+  "27Tb-bienvenida-invitada-horizontal.dc.html",
+  "27Tb-bienvenida-invitada-android.dc.html"
  ],
  "notes": {
   "n-rediseno-nuevos": {
@@ -1569,6 +1721,13 @@
    "x": 0,
    "y": 29180,
    "text": "Inicio sin plan y Pago confirmado · tableros nuevos",
+   "kind": "title1",
+   "maxW": 3000
+  },
+  "n-mi-plan-y-bienvenida": {
+   "x": 0,
+   "y": 30940,
+   "text": "Mi plan y Bienvenida · tableros nuevos",
    "kind": "title1",
    "maxW": 3000
   }
