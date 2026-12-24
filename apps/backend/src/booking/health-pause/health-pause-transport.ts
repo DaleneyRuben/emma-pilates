@@ -17,6 +17,12 @@ const classLine = (line: HealthPauseClassLine): HealthPauseClassDto => ({
   startsAt: line.startsAt.toISOString(),
 });
 
+const planLine = (plan: HealthPausePreview['plan']) => ({
+  ...plan,
+  endsOn: civil(plan.endsOn),
+  endsOnAfter: civil(plan.endsOnAfter),
+});
+
 export const toHealthPausePreviewDto = (
   preview: HealthPausePreview,
 ): HealthPausePreviewDto => ({
@@ -25,11 +31,8 @@ export const toHealthPausePreviewDto = (
   endsOn: civil(preview.endsOn),
   days: preview.days,
   canBookFrom: civil(preview.canBookFrom),
-  plan: {
-    ...preview.plan,
-    endsOn: civil(preview.plan.endsOn),
-    endsOnAfter: civil(preview.plan.endsOnAfter),
-  },
+  plan: planLine(preview.plan),
+  otherPlans: preview.otherPlans.map(planLine),
   nextPlans: preview.nextPlans.map((plan) => ({
     ...plan,
     startsOn: civil(plan.startsOn),

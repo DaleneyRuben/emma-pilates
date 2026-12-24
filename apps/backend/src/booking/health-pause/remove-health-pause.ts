@@ -98,7 +98,12 @@ export const removeHealthPause = async (
   current: StoredHealthPause,
   actor: Actor,
   now: Date,
-): Promise<void> => {
+  /** Of a pause in two halves: only the last step speaks, for all of it. */
+  half: { tell: boolean; back: HealthPauseDates | null } = {
+    tell: true,
+    back: null,
+  },
+): Promise<HealthPauseDates | null> => {
   const { loaded, planDates, sales, freezes, returns } =
     await decideHealthPauseRemoval(transaction, current, now);
   const pause = await transaction.healthPause.update({
@@ -118,6 +123,7 @@ export const removeHealthPause = async (
   };
   await applyFreezeEffects(transaction, [], current, effectInput);
   await restoreFreezes(transaction, freezes, effectInput);
+  const back = firstBack(current, freezes) ?? half.back;
   await settleHealthPause(transaction, recordNotification, {
     event: 'removed',
     pause,
@@ -125,9 +131,10 @@ export const removeHealthPause = async (
     loaded,
     planDates,
     returns,
-    tell: true,
-    back: firstBack(current, freezes),
+    tell: half.tell,
+    back,
     actor,
     now,
   });
+  return back;
 };

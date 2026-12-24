@@ -3,14 +3,14 @@ import { retrySerializable } from '../../database/retry-serializable';
 import type { NotificationRecorder } from '../../notifications/prisma-notification-store';
 import { auditActorOf } from '../../system-identity/authentication/audit-actor';
 import type { AuthenticatedPrincipal } from '../../system-identity/authentication/resolve-authenticated-principal';
-import { addCivilDays, boliviaDate } from '../../time/bolivia-time';
 import { runsOperations } from '../staff-access';
+import { applyChange, sameDates } from './change-health-pause';
 import { decideHealthPause } from './decide-health-pause';
 import { healthPauseRoleOf, requireStartWithinReach } from './earliest-start';
+import { endHalves, halvesToEnd } from './end-health-pause';
 import { eraseNoteOf } from './erase-health-pause-note';
 import { HealthPauseError } from './health-pause-errors';
 import type { HealthPauseDates } from './plan-health-pause';
-import { removeHealthPause } from './remove-health-pause';
 import { applyHealthPause, type Actor } from './settle-health-pause';
 import { loadHealthPause, type StoredHealthPause } from './stored-health-pause';
 
@@ -29,10 +29,6 @@ const cleanNote = (note: string | null): string | null => {
     throw new HealthPauseError('health_pause_note_invalid');
   return text === '' ? null : text;
 };
-
-const sameDates = (one: HealthPauseDates, other: HealthPauseDates): boolean =>
-  one.startsOn.getTime() === other.startsOn.getTime() &&
-  one.endsOn.getTime() === other.endsOn.getTime();
 
 // Two people at once: PostgreSQL may name the constraint the second one hit
 // (the crossing dates, the repeated key) before it sees the conflict. Read
@@ -159,42 +155,6 @@ export const createHealthPauseCommands = (
     });
   };
 
-  const applyChange = async (
-    transaction: Transaction,
-    current: StoredHealthPause,
-    next: HealthPauseDates & { note: string | null },
-    event: 'changed' | 'ended',
-    actor: Actor,
-    now: Date,
-  ): Promise<void> => {
-    const { note, ...dates } = next;
-    const { loaded, outcome } = await decideHealthPause(transaction, {
-      clientId: current.clientId,
-      dates,
-      current,
-      now,
-    });
-    const pause = await transaction.healthPause.update({
-      where: { id: current.id },
-      data: {
-        ...dates,
-        note,
-        subscriptionId: outcome.subscriptionId,
-        version: { increment: 1 },
-      },
-    });
-    await applyHealthPause(transaction, recordNotification, {
-      event,
-      pause,
-      current,
-      loaded,
-      outcome,
-      tell: !sameDates(current, dates),
-      actor,
-      now,
-    });
-  };
-
   const change = async (
     command: HealthPauseDates & {
       id: string;
@@ -227,7 +187,12 @@ export const createHealthPauseCommands = (
         currentStartsOn: current.startsOn,
         now,
       });
-      await applyChange(transaction, current, next, 'changed', actor, now);
+      await applyChange(transaction, recordNotification, current, next, {
+        event: 'changed',
+        tell: true,
+        actor,
+        now,
+      });
       return { id: current.id };
     });
   };
@@ -246,39 +211,12 @@ export const createHealthPauseCommands = (
       if (removed !== null) return removed;
       const current = await lockPause(transaction, command.id);
       const now = dependencies.now();
-      const today = boliviaDate(now);
-      const yesterday = addCivilDays(today, -1);
-      if (current.endsOn.getTime() === yesterday.getTime()) {
-        return { id: current.id };
-      }
-      if (current.endsOn < yesterday) {
-        throw new HealthPauseError('health_pause_already_ended');
-      }
+      const halves = await halvesToEnd(transaction, current, now);
+      if (halves.length === 0) return { id: current.id };
       if (current.version !== command.version) {
         throw new HealthPauseError('health_pause_changed');
       }
-      if (current.startsOn < today) {
-        await applyChange(
-          transaction,
-          current,
-          {
-            startsOn: current.startsOn,
-            endsOn: yesterday,
-            note: current.note,
-          },
-          'ended',
-          actor,
-          now,
-        );
-      } else {
-        await removeHealthPause(
-          transaction,
-          recordNotification,
-          current,
-          actor,
-          now,
-        );
-      }
+      await endHalves(transaction, recordNotification, halves, actor, now);
       return { id: current.id };
     });
   };

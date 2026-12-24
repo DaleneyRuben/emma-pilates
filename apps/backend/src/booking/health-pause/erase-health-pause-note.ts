@@ -1,46 +1,12 @@
 import type { Prisma } from '../../generated/prisma/client';
 import { AuditActorKind, AuditOutcome } from '../../generated/prisma/client';
-import { pauseCarriedAction } from './absorbed-days';
 import { pauseAuditAction } from './pause-audit-action';
+import { withItsHalves } from './pause-halves';
 import type { Actor } from './settle-health-pause';
 
 type Transaction = Prisma.TransactionClient;
 
 const civil = (date: Date): string => date.toISOString().slice(0, 10);
-
-// A renewal that begins inside a pause splits it, and both halves keep the
-// note (booking ADR-0005): every row that came from the same pause.
-const withItsHalves = async (
-  transaction: Transaction,
-  pause: { id: string; clientId: string },
-): Promise<string[]> => {
-  const all = await transaction.healthPause.findMany({
-    where: { clientId: pause.clientId },
-    select: { id: true },
-  });
-  const splits = await transaction.auditRecord.findMany({
-    where: {
-      actionCode: pauseCarriedAction,
-      targetId: { in: all.map(({ id }) => id) },
-    },
-    select: { targetId: true, metadata: true },
-  });
-  const pairs = splits.flatMap(({ targetId, metadata }) => {
-    const { splitFrom } = metadata as { splitFrom: string | null };
-    return targetId === null || splitFrom === null
-      ? []
-      : [[targetId, splitFrom]];
-  });
-  const found = new Set([pause.id]);
-  let size: number;
-  do {
-    size = found.size;
-    for (const pair of pairs) {
-      if (pair.some((id) => found.has(id))) pair.forEach((id) => found.add(id));
-    }
-  } while (found.size > size);
-  return [...found];
-};
 
 /**
  * Blanks the note as closing the account does, whatever the pause's state: the
