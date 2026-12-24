@@ -26,7 +26,13 @@ import { BackBar } from "../ui/back-bar";
 import { FilterChips } from "../ui/filter-chips";
 import { ClippedFormScrollView } from "../ui/foot-column";
 import { useIsTablet } from "../ui/use-is-tablet";
-import { DamageCounter, OutOfServiceSwitch, UnitTiles, unitName } from "./report-fault-pieces";
+import {
+  DamageCounter,
+  OutOfServiceSwitch,
+  ofUnit,
+  UnitTiles,
+  usableUnits,
+} from "./report-fault-pieces";
 
 type SessionType = SessionEquipmentTypeDto;
 
@@ -162,7 +168,7 @@ export function ReportFaultScreen({ route }: { route: { params: ReportFaultParam
       setSent(
         byQuantity || piece === null
           ? `el daño de ${shown.name} (${damaged})`
-          : `la falla del ${unitName(piece)}`,
+          : `la falla ${ofUnit(piece)}`,
       );
     } catch {
       setProblem("failed");
@@ -195,6 +201,7 @@ export function ReportFaultScreen({ route }: { route: { params: ReportFaultParam
             options={types.map((type) => ({ id: type.id, label: type.name }))}
             selected={shown.id}
             testID="report-fault-types"
+            wrap
           />
         </View>
         {byQuantity ? (
@@ -235,7 +242,12 @@ export function ReportFaultScreen({ route }: { route: { params: ReportFaultParam
           {problem === "conflict" ? (
             <NoticeRow
               bordered
-              message={`Solo hay ${shown.usable} que ${shown.usable === 1 ? "se puede" : "se pueden"} usar.`}
+              // Somebody else reported the last one meanwhile.
+              message={
+                shown.usable === 0
+                  ? "Todos ya están reportados."
+                  : `Solo hay ${usableUnits(shown.usable)}.`
+              }
             />
           ) : null}
           <PrimaryButton
@@ -260,5 +272,5 @@ const styles = StyleSheet.create({
   grow: { flex: 1 },
   screen: { paddingHorizontal: spacing.lg },
   tablet: { alignSelf: "center", maxWidth: 560, width: "100%" },
-  textArea: { minHeight: 104, textAlignVertical: "top" },
+  textArea: { minHeight: 112, textAlignVertical: "top" },
 });

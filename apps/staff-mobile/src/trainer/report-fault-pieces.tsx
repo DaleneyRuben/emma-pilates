@@ -16,6 +16,14 @@ import { CardLabel } from "../ui/card-pieces";
 // type, and the damage counter of a by-quantity type. The tiles are options, with no lines;
 // the counter and the switch stand between lines (I10, I11, 344u).
 
+/** «1 que se puede usar», «11 que se pueden usar». */
+export const usableUnits = (count: number) =>
+  count === 1 ? "1 que se puede usar" : `${count} que se pueden usar`;
+
+/** «del Reformer 3», «de la Silla 1». */
+export const ofUnit = (piece: EquipmentDto) =>
+  `${/a$/i.test(piece.typeName.split(" ")[0] ?? "") ? "de la" : "del"} ${unitName(piece)}`;
+
 export const unitName = (piece: EquipmentDto) => `${piece.typeName} ${piece.number}`;
 
 export function UnitTiles({
@@ -30,7 +38,7 @@ export function UnitTiles({
   units: EquipmentDto[];
 }) {
   return (
-    <View style={styles.options} testID="report-fault-units">
+    <View style={units.length === 1 ? styles.single : styles.options} testID="report-fault-units">
       <CardLabel>Número del equipo</CardLabel>
       <View accessibilityLabel={label} style={styles.tiles}>
         {units.map((piece) => {
@@ -87,7 +95,7 @@ function StepButton({
       onPress={onPress}
       style={[styles.step, disabled && styles.stepDisabled]}
     >
-      <Text variant="boton">{symbol}</Text>
+      <Text variant="boton-contorno">{symbol}</Text>
     </Pressable>
   );
 }
@@ -113,7 +121,7 @@ export function DamageCounter({
     );
   return (
     <View style={styles.card} testID="report-fault-counter">
-      {titled ? <Text variant="titulo-fila">{`Hay ${usable} que se pueden usar`}</Text> : null}
+      {titled ? <Text variant="titulo-fila">{`Hay ${usableUnits(usable)}`}</Text> : null}
       <Text variant="cuerpo">¿Cuántos se dañaron?</Text>
       <View style={styles.stepper}>
         <StepButton
@@ -169,11 +177,13 @@ const styles = StyleSheet.create({
   card: { ...surfaces.card, gap: spacing.smLg, paddingVertical: spacing.lg },
   count: { minWidth: 40, textAlign: "center" },
   options: { ...surfaces.controls, gap: spacing.smLg },
-  // Board I11: the stepper's square buttons, white with a 600 outline.
+  // E-I10c: one unit alone is a fact, between lines.
+  single: { ...surfaces.card, gap: spacing.smLg, paddingVertical: spacing.md },
+  // Board I11: the stepper's square buttons, white with an ink outline.
   step: {
     alignItems: "center",
     backgroundColor: colors.card,
-    borderColor: colors.primary,
+    borderColor: colors.text,
     borderWidth: 1.5,
     borderRadius: radii.button,
     height: 48,
@@ -201,6 +211,6 @@ const styles = StyleSheet.create({
     width: 72,
   },
   tileOut: { textAlign: "center" },
-  tileWithNote: { height: 58 },
+  tileWithNote: { height: 62 },
   tiles: { alignItems: "center", flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
 });
