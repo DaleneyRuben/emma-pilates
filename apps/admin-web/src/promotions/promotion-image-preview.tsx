@@ -42,7 +42,7 @@ export function PromotionImagePreview({
   const bandClass = "absolute bg-scrim";
 
   return (
-    <figure data-crop={crop} className="flex flex-col gap-1">
+    <figure data-crop={crop} className="flex flex-col gap-3.5">
       <div className="flex justify-center overflow-hidden rounded-control bg-superficie">
         <div style={box} className="relative max-w-full">
           <img

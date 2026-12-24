@@ -54,7 +54,10 @@ export const paymentColumns = (open: (row: AdminPaymentDto) => void) => [
     header: "Estado",
     cell: ({ row }) => (
       <span className="flex flex-col items-start gap-1">
-        <PaymentStatePill state={row.original.state} />
+        {/* RW-pagos-menu: on the row whose «⋯» is open, the word alone. */}
+        <span className="contents group-has-[[aria-haspopup=menu][data-state=open]]/fila:[&>span]:border-transparent group-has-[[aria-haspopup=menu][data-state=open]]/fila:[&>span]:bg-transparent group-has-[[aria-haspopup=menu][data-state=open]]/fila:[&>span]:px-0 group-has-[[aria-haspopup=menu][data-state=open]]/fila:[&>span]:text-sobre-primario">
+          <PaymentStatePill state={row.original.state} />
+        </span>
         {row.original.voidReason ? (
           <span className="tipo-secundario break-words">
             {row.original.voidReason}

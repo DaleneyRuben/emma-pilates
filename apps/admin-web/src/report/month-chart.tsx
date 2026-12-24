@@ -110,7 +110,7 @@ export function MonthChart({ months }: { months: readonly ReportMonth[] }) {
   return (
     <figure
       aria-labelledby={titleId}
-      className="m-0 flex flex-col gap-2 rounded-tarjeta border border-borde bg-superficie px-4 py-4 md:px-5"
+      className="m-0 flex flex-col gap-2 rounded-tarjeta border border-borde bg-superficie px-5 py-4"
     >
       <h2 id={titleId} className="tipo-titulo-seccion text-texto">
         Mes por mes

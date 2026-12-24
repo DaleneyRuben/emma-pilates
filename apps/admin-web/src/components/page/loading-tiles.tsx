@@ -138,10 +138,10 @@ export function LoadingCards({
       >
         {Array.from({ length: count }, (_, card) => (
           <Card key={card}>
-            <span className={cn(line, "h-4 w-2/5")} />
-            <span className={cn(line, "mt-1 w-full")} />
-            <span className={cn(line, "w-4/5")} />
-            <span className={cn(line, "mt-1 h-6 w-14")} />
+            <span className={cn(line, "h-3.5 w-[45%]")} />
+            <span className={cn(line, "w-[90%]")} />
+            <span className={cn(line, "w-[70%]")} />
+            <span className={cn(line, "mt-2 h-6 w-16")} />
           </Card>
         ))}
       </div>

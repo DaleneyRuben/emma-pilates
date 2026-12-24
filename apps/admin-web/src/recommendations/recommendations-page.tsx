@@ -41,7 +41,11 @@ const weekdays = [
 function Subject({ item }: { item: RecommendationDto }) {
   if (item.rule === "inactive_client" && item.clientName != null) {
     return (
-      <TextLink asChild inline className="self-start">
+      <TextLink
+        asChild
+        inline
+        className="self-start tipo-titulo-fila text-texto"
+      >
         <Link
           to="/clientas"
           search={{
@@ -203,7 +207,7 @@ export function RecommendationsSection({
       aria-labelledby="recomendaciones-del-mes"
       className="flex flex-col gap-3"
     >
-      <div className="flex min-h-[68px] items-center justify-between gap-2.5 rounded-tarjeta border border-borde bg-superficie py-1.5 pr-1.5 pl-[18px]">
+      <div className="flex min-h-[56px] items-center justify-between gap-2.5 rounded-tarjeta border border-borde bg-superficie py-1.5 pr-1.5 pl-[18px]">
         <h2 id="recomendaciones-del-mes" className="tipo-etiqueta text-texto">
           Recomendaciones del mes
         </h2>

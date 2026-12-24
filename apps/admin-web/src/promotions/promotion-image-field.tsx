@@ -108,7 +108,7 @@ export function PromotionImageField({
   );
 
   return (
-    <div className="flex flex-col gap-2.5">
+    <div className="flex flex-col gap-3.5 pt-1.5">
       <p className="tipo-titulo-bloque text-texto">Imagen</p>
       <input
         ref={input}

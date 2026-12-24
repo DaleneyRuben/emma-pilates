@@ -15,7 +15,7 @@ export function StaffPayPeriodSection({ draft }: { draft: PayPeriodDraft }) {
       {draft.query.isError ? (
         <InlineError still>No pudimos leer su período de pago.</InlineError>
       ) : (
-        <div className="flex flex-col gap-1.5">
+        <div className="flex flex-col gap-3 md:gap-3.5">
           <ChoiceChips
             legend="Cada cuánto cobra"
             showLegend

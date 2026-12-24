@@ -53,7 +53,10 @@ const branchCard = (
   lines: [row.address],
   ...(row.archivedAt === null
     ? {}
-    : { status: () => <StatusPill tone="neutral">Archivada</StatusPill> }),
+    : {
+        tagBeside: true,
+        status: () => <StatusPill tone="neutral">Archivada</StatusPill>,
+      }),
 });
 
 // AW19: the Branches that feed the top-bar selector. A Branch with history

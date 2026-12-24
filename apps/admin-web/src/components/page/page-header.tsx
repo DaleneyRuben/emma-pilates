@@ -1,4 +1,5 @@
 import { useContext, type ReactNode } from "react";
+import { cn } from "../../lib/cn";
 import { PageTabsContext } from "./page-tabs-context";
 
 // Follow-up 345: the page's title in Oranienbaum on the page's own ground,
@@ -19,9 +20,15 @@ export function PageHeader({
 }) {
   const tabs = useContext(PageTabsContext);
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-2 md:gap-4">
       <div className="flex flex-col gap-2 md:flex-row md:flex-wrap md:items-end md:justify-between md:gap-4">
-        <div className="flex min-w-0 flex-col gap-1.5 md:min-w-[240px] md:flex-1">
+        <div
+          className={cn(
+            "flex min-w-0 flex-col gap-1.5 md:min-w-[240px] md:flex-1",
+            // The day over the greeting (RW-inicio-cel).
+            eyebrow !== undefined && "max-md:gap-3",
+          )}
+        >
           {eyebrow === undefined ? null : (
             <p className="tipo-compacto-500 text-texto">{eyebrow}</p>
           )}

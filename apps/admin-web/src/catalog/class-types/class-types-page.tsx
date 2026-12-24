@@ -64,7 +64,10 @@ const classTypeCard = (
   ],
   ...(row.archivedAt === null
     ? {}
-    : { status: () => <StatusPill tone="neutral">Archivado</StatusPill> }),
+    : {
+        tagBeside: true,
+        status: () => <StatusPill tone="neutral">Archivado</StatusPill>,
+      }),
 });
 
 // AW06: the Class Types Sessions are scheduled from.
