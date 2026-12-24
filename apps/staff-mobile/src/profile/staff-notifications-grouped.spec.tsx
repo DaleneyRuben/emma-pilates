@@ -37,7 +37,7 @@ const items = [
   feedback("f3", "Ana escribió desde la app.", 90, minutesAgo(60)),
 ];
 
-async function openNotifications() {
+async function openNotifications(markAll = 204) {
   const fetcher = routeFetcher({
     "/api/v1/staff-members/current": () =>
       jsonResponse({
@@ -51,6 +51,8 @@ async function openNotifications() {
     "/api/v1/notifications/unread-count": () => jsonResponse({ unread: 3 }),
     "/api/v1/notifications": () => jsonResponse({ items, hasMore: false, nextCursor: null }),
     "/api/v1/administrator/payments/pending": () => jsonResponse([]),
+    "POST /api/v1/notifications/read-all": () =>
+      markAll === 204 ? new Response(null, { status: 204 }) : jsonResponse({}, markAll),
   });
   const screen = await render(<App runtime={createStaffRuntime(fetcher, "administrator")} />);
   await waitFor(() => expect(screen.getByTestId("tab-profile")).toBeOnTheScreen(), {
@@ -126,6 +128,16 @@ describe("Staff Notificaciones grouped (FIX-083, pick A)", () => {
       }),
     ).toBeOnTheScreen();
     expect(screen.getByText(/^2 sin leer · /)).toBeOnTheScreen();
+  });
+
+  // Audit 2-181 (answer R11).
+  it("says so when they could not be marked", async () => {
+    const { screen } = await openNotifications(500);
+
+    await fireEvent.press(screen.getByText("Marcar todo leído"));
+
+    expect(await screen.findByText("No pudimos marcarlas como leídas.")).toBeOnTheScreen();
+    expect(screen.getByText("Marcar todo leído")).toBeOnTheScreen();
   });
 
   it("marks a notice read when opened and everything with «Marcar todo leído»", async () => {

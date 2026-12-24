@@ -11,6 +11,7 @@ import {
   FootScrollView,
   illustrations,
   LoadingState,
+  NoticeRow,
   QueryFailure,
   Screen,
   ScreenTopBar,
@@ -73,6 +74,9 @@ export function StaffNotificationsScreen() {
     fetcher,
     mutation: { onSuccess: () => void invalidate() },
   });
+  // The generated fetcher resolves a refusal too.
+  const markAllFailed =
+    markAllRead.isError || (markAllRead.data !== undefined && markAllRead.data.status >= 400);
   const removal = useNotificationRemoval({ fetcher, onChanged: () => void invalidate() });
 
   const header = (action?: ReactNode) => (
@@ -164,6 +168,9 @@ export function StaffNotificationsScreen() {
         testID="notifications-scroll"
       >
         <DeniedNotice />
+        {markAllFailed ? (
+          <NoticeRow danger message="No pudimos marcarlas como leídas." testID="mark-all-failed" />
+        ) : null}
         <ReviewSections
           decided={split.decided}
           now={now}
