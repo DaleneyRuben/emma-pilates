@@ -85,6 +85,16 @@ describe("El estudio (follow-up 332)", () => {
     expect(second.getByRole("button", { name: "WhatsApp" })).toBeOnTheScreen();
   });
 
+  // 1-60: at 360 pt the words have 99.6 of the 103 they need, with 8 at each side.
+  it("leaves «Cómo llegar» the room of one line on a phone of 360 points", async () => {
+    const screen = await openStudio([achumani, sopocachi]);
+
+    const first = within(screen.getByTestId("branch-branch-achumani"));
+    expect(first.getByRole("button", { name: "Cómo llegar" })).toHaveStyle({
+      paddingHorizontal: 4,
+    });
+  });
+
   // C29, 29T: the Branch's disc holds the map pin, also without directions.
   it("marks a Branch with the map pin", async () => {
     const screen = await openStudio([{ ...achumani, mapsUrl: null }]);
