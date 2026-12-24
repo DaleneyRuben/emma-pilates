@@ -8,6 +8,7 @@ import {
 import {
   boliviaCivilDate,
   BrandToast,
+  DetailPanelContext,
   EmphasisCard,
   LoadingState,
   NoticeRow,
@@ -101,14 +102,17 @@ export function PaymentReview({
           : `Confirmar pago de ${name}`;
   const header = (
     <>
-      <ScreenHeader
-        backLabel={back}
-        eyebrow={pending && !rejecting ? eyebrow : undefined}
-        eyebrowTag
-        onBack={rejecting ? () => setRejecting(false) : () => navigation.goBack()}
-        testID="back-bar-block"
-        title={title}
-      />
+      {/* Beside the list, «Rechazar» still goes back to the review; the review itself does not. */}
+      <DetailPanelContext.Provider value={inPanel && !rejecting}>
+        <ScreenHeader
+          backLabel={inPanel ? undefined : back}
+          eyebrow={pending && !rejecting ? eyebrow : undefined}
+          eyebrowTag
+          onBack={rejecting ? () => setRejecting(false) : () => navigation.goBack()}
+          testID="back-bar-block"
+          title={title}
+        />
+      </DetailPanelContext.Provider>
       {notice}
     </>
   );

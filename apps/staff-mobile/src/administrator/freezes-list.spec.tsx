@@ -150,6 +150,11 @@ describe("freezes list", () => {
     );
     expect(detail().getByRole("button", { name: "Aprobar" })).toBeOnTheScreen();
     expect(detail().queryByRole("button", { name: /^Volver/ })).toBeNull();
+    // Audit 2-65 (E-D11): «Rechazar» has its way back to the review beside the list too.
+    await fireEvent.press(detail().getByRole("button", { name: "Rechazar con un motivo" }));
+    expect(detail().getByRole("header", { name: "Rechazar pausa" })).toBeOnTheScreen();
+    await fireEvent.press(detail().getByRole("button", { name: "Volver a Revisar pausa" }));
+    expect(detail().getByRole("header", { name: "Revisar pausa" })).toBeOnTheScreen();
     expect(
       screen.getByRole("button", {
         name: `Revisar la pausa de ${requestedFreeze.clientName}`,

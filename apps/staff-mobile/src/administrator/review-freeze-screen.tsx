@@ -1,6 +1,7 @@
 import { decideFreeze, useGetFreezeReview } from "@pilates/api-contracts";
 import {
   BrandToast,
+  DetailPanelContext,
   LoadingState,
   NoticeRow,
   OutlinedButton,
@@ -151,7 +152,12 @@ export function ReviewFreezeScreen({
             busy={pending === "refused"}
             error={error}
             firstName={firstName}
-            header={<BackBar onBack={back} title="Rechazar pausa" />}
+            header={
+              // Beside the list too: the list is not the way back to the review.
+              <DetailPanelContext.Provider value={false}>
+                <BackBar back="Revisar pausa" onBack={back} title="Rechazar pausa" />
+              </DetailPanelContext.Provider>
+            }
             onRefuse={(refusalReason) => void decide("refused", refusalReason)}
           />
         </FootColumn>
