@@ -145,7 +145,10 @@ export function EquipmentFaultsScreen({
       <SegmentedTabs
         onSelect={setStatus}
         options={[
-          { key: "open", label: `Abiertas · ${open.data?.totalItems ?? 0}` },
+          {
+            key: "open",
+            label: open.data === undefined ? "Abiertas" : `Abiertas · ${open.data.totalItems}`,
+          },
           { key: "resolved", label: "Resueltas" },
         ]}
         selected={status}
