@@ -5,6 +5,14 @@ type FocusHandlers = {
   onCloseAutoFocus?: (event: Event) => void;
 };
 
+/** A menu's item is gone when the window closes: its button stays. */
+const lasting = (active: HTMLElement): HTMLElement => {
+  const label = active
+    .closest('[role="menu"]')
+    ?.getAttribute("aria-labelledby");
+  return (label && document.getElementById(label)) || active;
+};
+
 /**
  * A window opened from the page's state has no Radix trigger, and Radix then
  * leaves the focus on the page. This gives it back to what had it when the
@@ -20,7 +28,7 @@ export function useFocusReturn({
       const active = document.activeElement;
       opener.current =
         active instanceof HTMLElement && active !== document.body
-          ? active
+          ? lasting(active)
           : null;
       onOpenAutoFocus?.(event);
     },

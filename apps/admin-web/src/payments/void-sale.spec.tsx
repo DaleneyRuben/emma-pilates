@@ -197,6 +197,31 @@ describe("AW28 Anular venta", () => {
     );
   });
 
+  it("gives the focus back to «⋯» when it closes (6-11)", async () => {
+    server.use(
+      http.get(apiUrl(paymentsPath), () =>
+        jsonResponse(paymentPage([valeriaPayment], { pendingCount: 0 })),
+      ),
+    );
+    const { user } = renderAdmin("/dinero/pagos?status=confirmed");
+    const row = await screen.findByRole("row", {
+      name: new RegExp(valeriaPayment.clientName),
+    });
+    const menu = within(row).getByRole("button", {
+      name: `Acciones de ${valeriaPayment.clientName}`,
+    });
+    menu.focus();
+    await user.keyboard("{Enter}");
+    await user.keyboard("{End}");
+    expect(
+      screen.getByRole("menuitem", { name: "Anular venta" }),
+    ).toHaveFocus();
+    await user.keyboard("{Enter}");
+    await screen.findByRole("alertdialog");
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(menu).toHaveFocus());
+  });
+
   it("hides Anular venta on a confirmed evaluation", async () => {
     const evaluation = paymentRow("05", "Lucía Fernández", {
       state: "confirmed",
