@@ -115,6 +115,37 @@ describe("MobileQueryProvider", () => {
     );
   });
 
+  // Audit 1.7.0, cause A: a 500 dropped the last good answer from the phone.
+  it("keeps the last good answer saved after a later read fails", async () => {
+    jest.useFakeTimers();
+    await render(
+      <MobileQueryProvider accountId="account-1">
+        <QueryClientProbe />
+      </MobileQueryProvider>,
+    );
+    providedClient?.setQueryData(["/api/v1/bookings"], { data: ["booking-1"], status: 200 });
+    await act(async () => {
+      await providedClient
+        ?.fetchQuery({
+          queryFn: () => Promise.reject(new Error("500")),
+          queryKey: ["/api/v1/bookings"],
+        })
+        .catch(() => undefined);
+      await jest.advanceTimersByTimeAsync(2_000);
+    });
+    jest.useRealTimers();
+
+    const saved = JSON.parse(
+      (await AsyncStorage.getItem(getPersistedCacheKey("account-1"))) ?? "{}",
+    ) as { clientState: { queries: { state: Record<string, unknown> }[] } };
+    expect(saved.clientState.queries).toHaveLength(1);
+    expect(saved.clientState.queries[0]?.state).toMatchObject({
+      data: { data: ["booking-1"], status: 200 },
+      error: null,
+      status: "success",
+    });
+  });
+
   it("shows an offline banner while the device has no connectivity", async () => {
     const screen = await render(
       <MobileQueryProvider>

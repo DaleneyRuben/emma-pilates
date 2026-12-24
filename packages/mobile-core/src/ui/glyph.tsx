@@ -296,6 +296,8 @@ export const glyphShapes = {
   pause: <Path d="M9 6v12M15 6v12" />,
   // Kit `upload`: an arrow over a flat line (C10, C10u2).
   upload: <Path d="M12 16V5M8 9l4-4 4 4M5 19h14" />,
+  // E-D36 «Guardar en fotos».
+  download: <Path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14" />,
   // Follow-up 332 («El estudio», «Cómo funciona el estudio», bienvenida).
   store: <Path d="M4 10l1.5-5h13L20 10M4 10v9h16v-9M4 10h16M10 19v-5h4v5" />,
   sock: (

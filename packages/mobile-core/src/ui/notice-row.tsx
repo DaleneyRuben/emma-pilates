@@ -22,6 +22,7 @@ export function NoticeRow({
   style,
   testID,
   title,
+  top = false,
 }: {
   /** A link under the words, inside the strip (E-F01c «Reintentar», C19b «Abrir Ajustes»). */
   action?: { label: string; onPress: () => void; testID?: string };
@@ -49,6 +50,8 @@ export function NoticeRow({
   testID?: string;
   /** A bold first line over the words, in the same strip (C02j). */
   title?: string;
+  /** The glyph by the first line, as the soft strip always draws it (C01c4). */
+  top?: boolean;
 }) {
   // 1.7.0: only an alert or a refusal is brick; a clock, a tag or an info is Plomo.
   const redGlyph = danger || icon === "alert";
@@ -73,7 +76,13 @@ export function NoticeRow({
   );
   return (
     <View
-      style={[styles.row, bordered && styles.bordered, soft && styles.soft, style]}
+      style={[
+        styles.row,
+        bordered && styles.bordered,
+        soft && styles.soft,
+        top && styles.top,
+        style,
+      ]}
       testID={testID}
     >
       <Glyph
@@ -113,8 +122,7 @@ export function NoticeRow({
 const styles = StyleSheet.create({
   action: { alignSelf: "flex-start", paddingHorizontal: 0 },
   bordered: {
-    // C01c4: the icon stands by the first line.
-    alignItems: "flex-start",
+    alignItems: "center",
     borderColor: colors.borderSoft,
     borderWidth: 1,
     gap: spacing.smLg,
@@ -122,7 +130,8 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.md,
   },
   message: { flex: 1 },
-  soft: { backgroundColor: colors.background },
+  soft: { alignItems: "flex-start", backgroundColor: colors.background },
+  top: { alignItems: "flex-start" },
   words: { flex: 1, gap: spacing.xxs },
   row: {
     alignItems: "flex-start",

@@ -56,7 +56,7 @@ function useBandBleed() {
  * screen adds the back control on its own row above the title: a white disc
  * and the previous screen's name (`backLabel`). A tab's root screen omits
  * `onBack`. Phone and tablet draw it alike (lote 6). Title `titulo-pagina`,
- * eyebrow `etiqueta` on a white capsule, subtitle `compacto`.
+ * eyebrow `etiqueta` on a white capsule, subtitle `cuerpo`.
  */
 export function ScreenHeader({
   action,
@@ -198,7 +198,7 @@ export function ScreenHeader({
           {actionInTitle ? <View style={styles.action}>{action}</View> : null}
         </View>
       )}
-      {subtitle === undefined ? null : <Text variant="compacto">{subtitle}</Text>}
+      {subtitle === undefined ? null : <Text variant="cuerpo">{subtitle}</Text>}
       {children}
     </>
   );

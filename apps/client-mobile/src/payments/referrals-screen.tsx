@@ -23,6 +23,7 @@ import { useState } from "react";
 import { Share, StyleSheet, View } from "react-native";
 
 import { useBackLabel } from "../ui/back-label";
+import { useTitleGap } from "../ui/title-gap";
 import { useClientFetcher } from "../client-fetcher";
 import { InviteLoading } from "./payment-loading";
 import { InactiveReferralCodeCard, ReferralCodeCard } from "./referral-code-card";
@@ -38,6 +39,7 @@ const shareMessage = (code: string): string =>
   `Únete a Emma Pilates Studio con mi código ${code}: tu primera clase es gratis. ${inviteLink(code)}`;
 
 export function ReferralsScreen() {
+  const titleGap = useTitleGap();
   const navigation = useNavigation<{ goBack: () => void; navigate: (route: "Plans") => void }>();
   const fetcher = useClientFetcher();
   const queryOptions = { fetcher, query: { refetchOnMount: "always" } } as const;
@@ -62,7 +64,7 @@ export function ReferralsScreen() {
 
   if (referrals.isPending) {
     return (
-      <Screen style={styles.screen}>
+      <Screen style={titleGap}>
         {header}
         <InviteLoading />
       </Screen>
@@ -70,7 +72,7 @@ export function ReferralsScreen() {
   }
   if (referrals.isError || referrals.data.status !== 200) {
     return (
-      <Screen style={styles.screen}>
+      <Screen style={titleGap}>
         {header}
         <QueryFailure
           label="No pudimos cargar tus invitaciones."
@@ -85,7 +87,7 @@ export function ReferralsScreen() {
   const share = () => void Share.share({ message: shareMessage(referralCode) });
 
   return (
-    <Screen style={styles.screen}>
+    <Screen style={titleGap}>
       {header}
       <FootScrollView contentContainerStyle={styles.content} refreshControl={refreshControl}>
         {/* 16T: the code and how it works beside «Tus invitadas» on a tablet. */}
@@ -139,5 +141,4 @@ export function ReferralsScreen() {
 const styles = StyleSheet.create({
   content: { gap: spacing.md, paddingBottom: spacing.xxl },
   emptyCard: { ...surfaces.card, paddingVertical: spacing.mdLg },
-  screen: { gap: spacing.lg },
 });

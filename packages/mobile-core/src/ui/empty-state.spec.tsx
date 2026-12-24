@@ -105,7 +105,7 @@ describe("EmptyState plain variant", () => {
     );
 
     expect(svgShapes(screen.getByTestId("empty-state-icon-bell", hidden))).toContainEqual(
-      expect.objectContaining({ d: "M6 10a6 6 0 0 1 12 0c0 4 1.5 5.5 1.5 5.5h-15S6 14 6 10z" }),
+      expect.objectContaining({ d: "M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5h4" }),
     );
     expect(svgShapes(screen.getByTestId("empty-state-icon-calendar", hidden))).toContainEqual(
       expect.objectContaining({ x1: 8, y1: 3.5 }),

@@ -1,9 +1,8 @@
-import type { ClientEvaluationDto, EvaluationAvailabilityDto } from "@pilates/api-contracts";
+import type { ClientEvaluationDto } from "@pilates/api-contracts";
 import { NoticeRow, spacing, surfaces, Text } from "@pilates/mobile-core";
 import { StyleSheet, View } from "react-native";
 
 import { clockTime, evaluationDate } from "./evaluation-format";
-import { UsedMonth, usedMonthStyles } from "./evaluation-used-month";
 
 // "jueves 3 de septiembre, 16:00", read mid-sentence.
 const turno = (instant: string) => {
@@ -32,19 +31,14 @@ export function OfferCard({ offer }: { offer: string }) {
 }
 
 export function NoSlots({
-  availability,
   plain = false,
-  showUsed,
 }: {
-  availability: EvaluationAvailabilityDto;
   /** Inside «¿Otra evaluación?», which is a card already (C13k4). */
   plain?: boolean;
-  showUsed: boolean;
 }) {
-  if (showUsed) return <UsedMonth availability={availability} plain={plain} />;
   return (
-    <View style={plain ? usedMonthStyles.plainNoSlots : usedMonthStyles.used}>
-      <Text variant="titulo-fila">No hay horarios disponibles por ahora.</Text>
+    <View style={plain ? styles.plainNoSlots : styles.noSlots}>
+      <Text variant="titulo-fila">No hay horarios por ahora.</Text>
     </View>
   );
 }
@@ -56,6 +50,10 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
     paddingVertical: spacing.md,
   },
+  // C13n: between flush lines (344s), its line a row title.
+  noSlots: { ...surfaces.card, gap: spacing.sm, paddingVertical: spacing.lg },
+  // C13k4 (`sinHorarios` inside): plain content, gap 4.
+  plainNoSlots: { gap: spacing.xs },
   offer: {
     alignItems: "center",
     minHeight: 44,

@@ -145,6 +145,23 @@ export function MobileIdentityProvider({ children, manager }: MobileIdentityProv
     };
   }, [manager, attempt]);
 
+  // Audit 5-07: the server ended the session while the app was open.
+  useEffect(
+    () =>
+      manager.onSessionEnded?.(() => {
+        void manager
+          .hasBiometricSession()
+          .catch(() => false)
+          .then((locked) => {
+            setAutoPrompt(false);
+            setBiometricsEnabled(locked);
+            setBiometricOffer(false);
+            setIdentity({ session: null, status: locked ? "biometric-locked" : "signed-out" });
+          });
+      }),
+    [manager],
+  );
+
   const shouldOfferBiometrics = useCallback(async () => {
     if (!manager.canUseBiometrics()) return false;
     try {

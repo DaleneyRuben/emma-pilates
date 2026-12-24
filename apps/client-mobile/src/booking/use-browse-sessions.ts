@@ -6,6 +6,7 @@ import {
   useListUpcomingBookings,
 } from "@pilates/api-contracts";
 import {
+  useLoadFailed,
   bookingStrip,
   bookingWindowDays,
   boliviaCivilDate,
@@ -16,6 +17,7 @@ import {
   useRefetchOnFocus,
   useStudioRules,
 } from "@pilates/mobile-core";
+import { useRetryCachedHome } from "../home/retry-cached-home";
 import { useMemo, useState } from "react";
 
 import { useClientFetcher } from "../client-fetcher";
@@ -79,12 +81,13 @@ export function useBrowseSessions() {
         )
       : [];
 
-  const failed =
-    branches.isError ||
-    (branches.data !== undefined && branches.data.status !== 200) ||
-    sessions.isError ||
-    (sessions.data !== undefined && sessions.data.status !== 200);
-  const loading = branches.isPending || (branchId !== undefined && sessions.isPending);
+  // Offline a day never opened waits, paused: it has failed, not loading.
+  const branchesFailed = useLoadFailed(branches);
+  const sessionsFailed = useLoadFailed(sessions);
+  const failed = branchesFailed || (branchId !== undefined && sessionsFailed);
+  // The phone may keep its network while the API is down: ask again until it answers.
+  useRetryCachedHome((branches.isError || sessions.isError) && !failed, queryKeys);
+  const loading = !failed && (branches.isPending || (branchId !== undefined && sessions.isPending));
   return {
     booked,
     branchId,

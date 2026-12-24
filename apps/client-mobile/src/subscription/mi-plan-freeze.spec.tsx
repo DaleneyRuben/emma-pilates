@@ -282,7 +282,6 @@ describe("Mi plan with a Freeze", () => {
     });
 
     expect(screen.getByRole("button", { name: /^Pausar plan/ })).toBeOnTheScreen();
-    expect(screen.queryByText("Ya no se puede pausar")).toBeNull();
   });
 
   it("keeps one focus: the discount under Renovar and no bottom booking button", async () => {

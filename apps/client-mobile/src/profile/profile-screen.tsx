@@ -30,6 +30,8 @@ import {
   useWideScreen,
   FootScrollView,
 } from "@pilates/mobile-core";
+
+import { useTitleGap } from "../ui/title-gap";
 import { useNavigation } from "@react-navigation/native";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
@@ -66,6 +68,7 @@ type ProfileNavigation = {
 export type ProfileParams = { passwordChanged?: true };
 
 export function ProfileScreen({ route }: { route: { params?: ProfileParams } }) {
+  const titleGap = useTitleGap();
   const navigation = useNavigation<ProfileNavigation>();
   const dismissPasswordChanged = () => navigation.setParams({ passwordChanged: undefined });
   const passwordChanged = useStickyNotice(route.params?.passwordChanged, dismissPasswordChanged);
@@ -92,7 +95,7 @@ export function ProfileScreen({ route }: { route: { params?: ProfileParams } }) 
 
   if (profile.isPending) {
     return (
-      <Screen decoration="plank" style={styles.screen}>
+      <Screen decoration="plank" style={titleGap}>
         {header}
         <ProfileLoading />
       </Screen>
@@ -101,7 +104,7 @@ export function ProfileScreen({ route }: { route: { params?: ProfileParams } }) 
 
   if (profile.isError || profile.data.status !== 200) {
     return (
-      <Screen decoration="plank" style={styles.screen}>
+      <Screen decoration="plank" style={titleGap}>
         {header}
         <QueryFailure label="No pudimos cargar tu perfil." onRetry={() => void profile.refetch()} />
       </Screen>
@@ -164,7 +167,7 @@ export function ProfileScreen({ route }: { route: { params?: ProfileParams } }) 
 
   return (
     // Redesign C18: Perfil carries the plank drawing top right.
-    <Screen decoration="plank" style={styles.screen}>
+    <Screen decoration="plank" style={titleGap}>
       {header}
       <FootScrollView contentContainerStyle={styles.content}>
         {/* 18T: on a tablet the identity, «Cerrar sesión» and the footer sit
@@ -205,6 +208,7 @@ export function ProfileScreen({ route }: { route: { params?: ProfileParams } }) 
                   of={planCount(ringPlan, status).of}
                   onPress={() => navigation.navigate("Subscription")}
                   state={planState}
+                  stateTone="outline"
                   testID="profile-plan"
                 />
               )}
@@ -323,5 +327,4 @@ const planPill = {
 const styles = StyleSheet.create({
   content: { gap: spacing.md, paddingBottom: spacing.xxl },
   pressed: { opacity: 0.7 },
-  screen: { gap: spacing.md },
 });

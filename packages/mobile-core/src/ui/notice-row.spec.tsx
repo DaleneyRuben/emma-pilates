@@ -44,13 +44,24 @@ describe("NoticeRow", () => {
     expect(screen.queryByTestId("glyph-alert", hidden)).toBeNull();
   });
 
+  // C01c4 and E-K06a: only these strips draw the glyph by the first line.
+  it.each([{ soft: true }, { top: true }])(
+    "draws a ruled strip's glyph on top with %p",
+    async (props) => {
+      const screen = await render(
+        <NoticeRow bordered message="Dos líneas." testID="notice" {...props} />,
+      );
+      expect(screen.getByTestId("notice")).toHaveStyle({ alignItems: "flex-start" });
+    },
+  );
+
   it("draws the ruled kit aviso with a Destructivo alert and cuerpo ink words (E-D05, E-D14)", async () => {
     const screen = await render(
       <NoticeRow bordered message="Esto no se puede deshacer." testID="notice" />,
     );
 
     expect(screen.getByTestId("notice")).toHaveStyle({
-      alignItems: "flex-start",
+      alignItems: "center",
       borderColor: "#DABDB8",
       borderWidth: 1,
       gap: 10,

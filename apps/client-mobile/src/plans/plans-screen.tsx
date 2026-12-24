@@ -91,7 +91,8 @@ export function PlansScreen({ route }: { route?: { params?: PlansParams } }) {
   // FIX-043), and only the focused screen redirects: a Plans screen left under
   // the payment must not replace itself when the payment turns pending.
   const focused = useIsFocused();
-  const { pending: paymentPending, standing } = usePaymentStanding(fetcher);
+  const payment = usePaymentStanding(fetcher);
+  const { pending: paymentPending, standing } = payment;
   // C08c2: the Plan she has, or last had, picks the tab the list opens on.
   const subscription = useGetCurrentClientSubscription({ fetcher });
   const view = subscription.data?.status === 200 ? subscription.data.data : null;
@@ -118,8 +119,15 @@ export function PlansScreen({ route }: { route?: { params?: PlansParams } }) {
       />
       {plans.isPending || paymentPending || blocked ? (
         <PlansLoading />
-      ) : plans.isError || plans.data.status !== 200 ? (
-        <QueryFailure label="No pudimos cargar los planes." onRetry={() => void plans.refetch()} />
+      ) : plans.isError || plans.data.status !== 200 || payment.failed ? (
+        // Without her payment a Plan would be offered to who already sent a receipt.
+        <QueryFailure
+          label="No pudimos cargar los planes."
+          onRetry={() => {
+            void plans.refetch();
+            if (payment.failed) void payment.query.refetch();
+          }}
+        />
       ) : plans.data.data.length === 0 ? (
         // Follow-up 338b (C08m): no Plan is visible yet, so what is coming.
         <PresaleWelcome />

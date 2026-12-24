@@ -5,15 +5,15 @@ import type { EmailChangeCompletionResultDto } from "@pilates/api-contracts";
 import type { AppRole } from "../auth/session-manager";
 
 import { AuthenticationScreen, authStyles } from "../auth/auth-layout";
-import { linkRefused, mayHaveBeenDone } from "../auth/authentication-api";
+import { linkRefused } from "../auth/authentication-api";
 import { Text } from "../ui/text";
 import type { OutcomeBadgeProps } from "../ui/outcome-badge";
 import { PrimaryButton } from "../ui/primary-button";
 import { TextButton } from "../ui/text-button";
 
 type Answer = EmailChangeCompletionResultDto["status"];
-/** `unanswered`: no answer came. `used`: a second try, after one whose answer was lost. */
-type Outcome = Answer | "unanswered" | "used";
+/** `unanswered`: no answer came, so the change may be done or not. */
+type Outcome = Answer | "unanswered";
 
 type Shown = { badge?: OutcomeBadgeProps; title: string; body?: string };
 
@@ -44,13 +44,8 @@ const unanswered: Shown = {
   title: "No pudimos verificar tu enlace",
   body: "Revisa tu conexión.",
 };
-// C01k3: after a try without an answer the change may be done already, so the
-// link is never called bad.
-const used: Shown = { badge: { icon: "mail", tone: "primary" }, title: "Enlace ya utilizado" };
-
 const copy: Record<Outcome, Shown> = {
   unanswered,
-  used,
   changed: {
     badge: { icon: "check", tone: "success" },
     title: "Tu correo cambió",
@@ -75,7 +70,6 @@ const copy: Record<Outcome, Shown> = {
 // FIX-039 (DES-012): a Staff Member's change was asked by the studio.
 const staffCopy: Record<Outcome, Shown> = {
   unanswered,
-  used,
   changed: {
     badge: { icon: "check", tone: "success" },
     title: "Correo confirmado",
@@ -95,9 +89,6 @@ const staffCopy: Record<Outcome, Shown> = {
   },
 };
 
-// Links whose answer was lost, kept while the app lives: she may leave and open it again.
-const lostAnswers = new Set<string>();
-
 const confirming = {
   badge: { icon: "mail", tone: "primary" },
   title: "Confirmando tu correo",
@@ -111,6 +102,7 @@ export function EmailChangeLinkScreen({
   audience = "client",
   doneLabel = "Continuar",
   onDone,
+  opened,
   token,
 }: {
   api: { completeEmailChange: (token: string) => Promise<{ status: Answer }> };
@@ -120,27 +112,37 @@ export function EmailChangeLinkScreen({
   doneLabel?: string;
   /** `changed` is true too when a try got no answer: the change may be done. */
   onDone: (changed: boolean) => void;
+  /** The tapped link: a new object each time it is opened, with the same token. */
+  opened?: object;
   token: string;
 }) {
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const [lastOpened, setLastOpened] = useState(opened);
+  const retry = () => {
+    setOutcome(null);
+    setAttempt((current) => current + 1);
+  };
+
+  // Opened again: ask again only when the last try got no answer.
+  if (opened !== lastOpened) {
+    setLastOpened(opened);
+    if (outcome === "unanswered") retry();
+  }
 
   useEffect(() => {
     let active = true;
     api
       .completeEmailChange(token)
       .then((result) => {
-        if (!active) return;
-        // The server answers a link already used with «expired».
-        const spent = result.status === "expired" || result.status === "invalid";
-        setOutcome(spent && lostAnswers.has(token) ? "used" : result.status);
+        // A link whose answer was lost is answered «changed» again (1-57).
+        if (active) setOutcome(result.status);
       })
       .catch((error: unknown) => {
         if (linkRefused(error)) {
           if (active) setOutcome("invalid");
           return;
         }
-        if (mayHaveBeenDone(error)) lostAnswers.add(token);
         if (active) setOutcome("unanswered");
       });
     return () => {
@@ -158,13 +160,7 @@ export function EmailChangeLinkScreen({
       actions={
         outcome === null ? undefined : outcome === "unanswered" ? (
           <>
-            <PrimaryButton
-              label="Reintentar"
-              onPress={() => {
-                setOutcome(null);
-                setAttempt((current) => current + 1);
-              }}
-            />
+            <PrimaryButton label="Reintentar" onPress={retry} />
             <TextButton
               label={doneLabel}
               onPress={() => onDone(true)}
@@ -172,10 +168,7 @@ export function EmailChangeLinkScreen({
             />
           </>
         ) : (
-          <PrimaryButton
-            label={doneLabel}
-            onPress={() => onDone(outcome === "changed" || outcome === "used")}
-          />
+          <PrimaryButton label={doneLabel} onPress={() => onDone(outcome === "changed")} />
         )
       }
       badge={shown.badge}

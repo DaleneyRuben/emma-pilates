@@ -1,4 +1,4 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { onlineManager, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, cleanup, fireEvent, render, waitFor } from "@testing-library/react-native";
 import * as Clipboard from "expo-clipboard";
 import type { ReactNode } from "react";
@@ -108,6 +108,24 @@ describe("own referral code (BKM-017)", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Reintentar" }));
     expect(await screen.findByText("Disponible")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Guardar código" })).toBeEnabled();
+  });
+
+  it("says the check failed while the phone is offline", async () => {
+    const fetcher = fetcherFor({
+      "GET /api/v1/referral-codes/current": () =>
+        json({ referralCode: "LUCIA", editableFrom: null }),
+      "GET /api/v1/referral-codes/availability": availability,
+    });
+    const screen = await render(<EditReferralCode fetcher={fetcher} onChanged={jest.fn()} />, {
+      wrapper,
+    });
+    await fireEvent.press(await screen.findByRole("button", { name: "Editar código" }));
+    await act(async () => onlineManager.setOnline(false));
+    await fireEvent.changeText(screen.getByLabelText("Tu nuevo código"), "nueva");
+
+    expect(await screen.findByText("Revisa tu conexión e inténtalo de nuevo.")).toBeOnTheScreen();
+    await act(async () => onlineManager.setOnline(true));
+    expect(await screen.findByText("Disponible")).toBeOnTheScreen();
   });
 
   it("checks the new code live, confirms that the old one stops working, and saves it", async () => {

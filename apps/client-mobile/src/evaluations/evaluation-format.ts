@@ -11,11 +11,6 @@ const clockFormatter = new Intl.DateTimeFormat("es-BO", {
 });
 // Months are first-day civil dates; format them at UTC noon so no zone
 // shifts them into the previous month.
-const monthNameFormatter = new Intl.DateTimeFormat("es-BO", {
-  month: "long",
-  timeZone: "UTC",
-});
-
 // "09:45" in Bolivia time.
 export function clockTime(instant: string): string {
   return clockFormatter.format(new Date(instant));
@@ -36,27 +31,9 @@ export function evaluationDayAndTime(instant: string): string {
   return formatDateTime(instant);
 }
 
-// "octubre" for "2026-10-01".
-export function monthName(month: string): string {
-  return monthNameFormatter.format(new Date(`${month}T12:00:00.000Z`));
-}
-
-// The first-day civil date of the month after the given one.
-export function followingMonth(month: string): string {
-  const date = new Date(`${month}T12:00:00.000Z`);
-  date.setUTCMonth(date.getUTCMonth() + 1, 1);
-  return date.toISOString().slice(0, 10);
-}
-
 // The Bolivia month ("2026-10-01") an instant falls in; today's by default.
 export function boliviaMonth(instant: Date | string = new Date()): string {
   return `${boliviaCivilDate(new Date(instant)).slice(0, 7)}-01`;
-}
-
-// «este mes» for today's month, otherwise its name: the Evaluation's month
-// can be the next one (MOB-022).
-export function monthPhrase(month: string): string {
-  return month === boliviaMonth() ? "este mes" : monthName(month);
 }
 
 // Finding 64: «Pagada» only once the transfer is confirmed. A server that

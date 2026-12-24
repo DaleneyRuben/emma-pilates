@@ -1,5 +1,6 @@
-import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
+import { act, cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
+import { onlineManager } from "@tanstack/react-query";
 
 import App from "../../App";
 import { createClientRuntime, jsonResponse, routeFetcher, studioRules } from "../test-support";
@@ -103,8 +104,56 @@ async function openBrowse(routes: Parameters<typeof routeFetcher>[0]) {
 describe("Client Browse Sessions", () => {
   afterEach(async () => {
     await cleanup();
+    onlineManager.setOnline(true);
     clearMobileQueryCache();
   });
+
+  // Audit 5-03: a day never opened stayed on the grey bars for good.
+  it("offers «Reintentar» for a day not saved while the phone is offline", async () => {
+    const screen = await openBrowse({
+      ...baseRoutes(),
+      [dayUrl(today)]: () => jsonResponse([session("session-1", "class-reformer", inOneHour, 3)]),
+    });
+    expect(await screen.findByRole("button", { name: /^Reformer Pilates \d/ })).toBeOnTheScreen();
+
+    await act(async () => onlineManager.setOnline(false));
+    const day = Number((dates[1] ?? "").slice(8));
+    await fireEvent.press(screen.getByRole("button", { name: new RegExp(`^\\S+ ${day}(,|$)`) }));
+
+    expect(await screen.findByText("No pudimos cargar las clases.")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Reintentar" })).toBeOnTheScreen();
+  });
+
+  it("keeps the saved classes when the server cannot be reached", async () => {
+    let reachable = true;
+    const screen = await openBrowse({
+      ...baseRoutes(),
+      [dayUrl(today)]: () => {
+        if (!reachable) throw new TypeError("Network request failed");
+        return jsonResponse([session("session-1", "class-reformer", inOneHour, 3)]);
+      },
+    });
+    expect(await screen.findByRole("button", { name: /^Reformer Pilates \d/ })).toBeOnTheScreen();
+
+    reachable = false;
+    await fireEvent.press(screen.getByRole("tab", { name: /^Perfil$/ }));
+    await fireEvent.press(screen.getByRole("tab", { name: /^Reservar$/ }));
+
+    expect(
+      await screen.findByText("Sin conexión. Mostrando lo último guardado."),
+    ).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: /^Reformer Pilates \d/ })).toBeOnTheScreen();
+    expect(screen.queryByText("No pudimos cargar las clases.")).toBeNull();
+
+    // The screen asks again on its own once the server is back.
+    reachable = true;
+    await waitFor(
+      () => {
+        expect(screen.queryByText("Sin conexión. Mostrando lo último guardado.")).toBeNull();
+      },
+      { timeout: 18_000 },
+    );
+  }, 40_000);
 
   it("lists today's Sessions for the first Branch with seats or a full tag", async () => {
     const screen = await openBrowse({

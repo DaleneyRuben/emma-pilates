@@ -12,6 +12,7 @@ import { colors, radii, spacing } from "./tokens";
  * card, its words in `boton-chico` (E-C12a).
  */
 export function OutlinedButton({
+  accessibilityLabel,
   bare = false,
   busy = false,
   disabled = false,
@@ -23,6 +24,8 @@ export function OutlinedButton({
   tight = false,
   tone = "primary",
 }: {
+  /** What a screen reader says when the words need a name («WhatsApp a Carla Mendoza»). */
+  accessibilityLabel?: string;
   /** No white fill, straight on the ground (C29). */
   bare?: boolean;
   busy?: boolean;
@@ -31,8 +34,8 @@ export function OutlinedButton({
   icon?: GlyphName;
   label: string;
   onPress: () => void;
-  /** «compact»: 44 pt with the `boton-chico` label, inside an aviso (C01e2) or a card (E-C12a). */
-  size?: "compact" | "regular";
+  /** «medium»: 48 pt, radius 16, with the `boton-chico` label (E-D36). «compact»: 44 pt with the `boton-chico` label, inside an aviso (C01e2) or a card (E-C12a). */
+  size?: "compact" | "medium" | "regular";
   testID?: string;
   /** Two side by side (E-D36 «acciones-qr»): 8 pt inside the outline, so the words keep one line. */
   tight?: boolean;
@@ -40,7 +43,7 @@ export function OutlinedButton({
 }) {
   return (
     <Pressable
-      accessibilityLabel={label}
+      accessibilityLabel={accessibilityLabel ?? label}
       accessibilityRole="button"
       accessibilityState={{ busy, disabled: disabled || busy }}
       disabled={disabled || busy}
@@ -49,6 +52,7 @@ export function OutlinedButton({
         styles.outlined,
         bare && styles.bare,
         size === "compact" && styles.compact,
+        size === "medium" && styles.medium,
         tight && styles.tight,
         tone === "error" && styles.destructivo,
         disabled && !busy && styles.outlinedDisabled,
@@ -61,7 +65,7 @@ export function OutlinedButton({
         label={label}
         spinnerColor={tone === "error" ? colors.destructivo : colors.text}
         tone={tone === "error" && !disabled ? "destructivo" : "ink"}
-        variant={size === "compact" ? "boton-chico" : "boton-contorno"}
+        variant={size === "regular" ? "boton-contorno" : "boton-chico"}
       />
     </Pressable>
   );
@@ -83,6 +87,7 @@ const styles = StyleSheet.create({
   },
   bare: { backgroundColor: "transparent" },
   compact: { minHeight: 44, paddingHorizontal: 16 },
+  medium: { borderRadius: 16, minHeight: 48, paddingHorizontal: 16 },
   destructivo: { borderColor: colors.destructivo },
   tight: { paddingHorizontal: spacing.sm },
   outlinedDisabled: {

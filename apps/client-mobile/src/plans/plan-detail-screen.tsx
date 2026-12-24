@@ -170,11 +170,12 @@ export function PlanDetailScreen({ route }: { route: { params: PlanDetailParams 
     price.dayChanged(quoted);
   };
   const beforeGuestClass = firstStart !== null && startsOn < firstStart;
-  // What stands over the total ends in a line, unless it is the danger notice.
-  const gap = wide ? spacing.lg : spacing.sm;
+  // What stands over the total ends in a line, unless it is the danger notice
+  // or the discount's loose sentence.
+  const gap = wide ? spacing.md : spacing.sm;
   const underLine =
     renewalStartsOn !== undefined ||
-    (!beforeGuestClass && (keepsDiscount !== null || opening !== null || firstStart !== null));
+    (!beforeGuestClass && (opening !== null || firstStart !== null));
 
   // A Purchase Intent freezes the amount to transfer: the Plan's full price,
   // since Credit is retired (PAY-005). The amount she saw goes with it, and

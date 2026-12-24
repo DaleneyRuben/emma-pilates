@@ -152,6 +152,7 @@ export function AuthenticationScreen({
           style={[
             bare || (badge === undefined && !staff) ? styles.barePanel : styles.panel,
             outcomeInCard && styles.panelOutcome,
+            outcomeInCard && topBar !== undefined && styles.panelSent,
             (outcomeOnBand || outcomeOnScreen) && styles.panelResult,
             teamAccess && styles.teamColumn,
           ]}
@@ -229,6 +230,8 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     paddingVertical: spacing.xxl - spacing.xs,
   },
+  // E-A05: 24 over the disc and 8 under the words.
+  panelSent: { paddingBottom: spacing.sm, paddingTop: spacing.xl },
   // Kit `resultado` (C01c, C20b): left-aligned between lines (344u), 18 over and 20 under, gap 10.
   panelResult: {
     alignItems: "flex-start",

@@ -184,6 +184,7 @@ export function CheckEmailScreen({
                 icon="check"
                 message="Te enviamos otro correo. Usa el enlace más reciente."
                 testID="resent-notice"
+                top
               />
             </View>
           ) : null}
@@ -197,6 +198,7 @@ export function CheckEmailScreen({
               icon="clock"
               message="El enlace que te enviamos sigue sirviendo."
               testID="wait-notice"
+              top
             />
           ) : null}
           <PrimaryButton disabled={submitting} label="Iniciar sesión" onPress={onBack} />

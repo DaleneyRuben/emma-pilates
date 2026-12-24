@@ -98,15 +98,19 @@ export function NotificationsScreen({
   const queryKeys = [getListNotificationsQueryKey(params), getGetUnreadNotificationCountQueryKey()];
   useRefetchOnFocus(queryKeys);
   const refreshControl = usePullToRefresh(queryKeys);
-  const markRead = useMarkNotificationRead({
-    fetcher,
-    mutation: { onSuccess: () => void invalidate() },
-  });
   const markAllRead = useMarkAllNotificationsRead({
     fetcher,
     mutation: { onSuccess: () => void invalidate() },
   });
-  const removal = useNotificationRemoval({ fetcher, onChanged: () => void invalidate() });
+  const markAllFailed =
+    markAllRead.isError || (markAllRead.data !== undefined && markAllRead.data.status >= 400);
+  // Dealing with one notice ends the last failure: it must not come back with the next notice.
+  const oneChanged = () => {
+    markAllRead.reset();
+    void invalidate();
+  };
+  const markRead = useMarkNotificationRead({ fetcher, mutation: { onSuccess: oneChanged } });
+  const removal = useNotificationRemoval({ fetcher, onChanged: oneChanged });
 
   const header = (action?: ReactNode) => (
     <ScreenTopBar
@@ -207,6 +211,13 @@ export function NotificationsScreen({
         {/* 19T: a centred 640 pt column on a Client tablet page. */}
         <TabletColumn gap={spacing.md} width={640}>
           <DeniedNotice />
+          {markAllFailed && unread.length > 0 ? (
+            <NoticeRow
+              danger
+              message="No pudimos marcarlas como leídas."
+              testID="mark-all-failed"
+            />
+          ) : null}
           {unread.length > 0 ? section(`Nuevas · ${unread.length}`, unread) : null}
           {earlier.length > 0 ? section("Anteriores", earlier) : null}
         </TabletColumn>

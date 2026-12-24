@@ -34,6 +34,7 @@ import {
 } from "./config/runtime";
 import { createApiFetcher } from "./api/fetcher";
 import { failUnansweredReads } from "./api/read-failures";
+import { reportUnauthorizedAnswers } from "./api/session-watch";
 import { clearPersistedAccountCache } from "./query/persistence";
 import { clearMobileQueryCache, MobileQueryProvider } from "./query/provider";
 import { fontAssets } from "./ui/fonts";
@@ -129,10 +130,13 @@ export function createDefaultMobileRuntime({
   // The session manager's credential: the active one first, so a biometric
   // unlock is used even before the plain copy is written.
   const apiFetcher = failUnansweredReads(
-    createApiFetcher({
-      baseUrl: apiBaseUrl,
-      getCredential: sessionManager.getCredential,
-    }),
+    reportUnauthorizedAnswers(
+      createApiFetcher({
+        baseUrl: apiBaseUrl,
+        getCredential: sessionManager.getCredential,
+      }),
+      () => void sessionManager.reportUnauthorized?.(),
+    ),
   );
 
   return {

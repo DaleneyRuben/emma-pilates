@@ -37,6 +37,8 @@ import {
   FootScrollView,
   TabletColumns,
 } from "@pilates/mobile-core";
+
+import { useTitleGap } from "../ui/title-gap";
 import { useNavigation } from "@react-navigation/native";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
@@ -86,6 +88,7 @@ export function BookingsScreen({
 }: {
   route: { params?: { confirmed?: ConfirmedBooking; tab?: BookingsTab } };
 }) {
+  const titleGap = useTitleGap();
   const navigation = useNavigation<BookingsNavigation>();
   const wide = useWideScreen();
   const fetcher = useClientFetcher();
@@ -305,7 +308,7 @@ export function BookingsScreen({
     </ListScroll>
   );
   return (
-    <Screen style={styles.screen}>
+    <Screen style={titleGap}>
       {/* C05: the Próximas and Historial tabs ride in the band; on a tablet
           they sit at the end of the title's row, 340 pt wide (05T, 07T). */}
       <ScreenHeader testID="bookings-header" title="Mis reservas">
@@ -313,7 +316,7 @@ export function BookingsScreen({
       </ScreenHeader>
       {failure !== null ? (
         // C05i, C05o: the refusal on the white aviso strip, one Destructivo alert.
-        <NoticeRow danger message={failure} testID="bookings-failure" />
+        <NoticeRow danger message={failure} style={styles.failure} testID="bookings-failure" />
       ) : null}
       {/* Redesign 05T (decision 6): on a tablet Próximas and Historial stand
           side by side, without the selector. */}
@@ -321,6 +324,7 @@ export function BookingsScreen({
         // Review: the two columns scroll together, so a long list stays reachable.
         <FootScrollView contentContainerStyle={styles.wideColumns} testID="bookings-columns">
           <TabletColumns
+            stackGap={spacing.md}
             left={
               <>
                 <SectionTitle gap={0}>Próximas</SectionTitle>
@@ -411,9 +415,9 @@ export function BookingsScreen({
 }
 
 const styles = StyleSheet.create({
+  failure: { marginBottom: spacing.sm },
   wideColumns: { paddingBottom: spacing.xxl },
   empty: { flexGrow: 1, paddingBottom: spacing.xxl },
   list: { gap: spacing.md, paddingBottom: spacing.xxl },
-  screen: { gap: spacing.md },
   wideList: { gap: spacing.md },
 });

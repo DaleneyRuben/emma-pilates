@@ -5,16 +5,14 @@ import { textVariants } from "./type-scale";
 
 // MOB-060, design follow-up 93: a submitting button shows it is working.
 describe("PrimaryButton while busy", () => {
-  it("keeps its fill and shows a spinner in place of the label", async () => {
+  it("keeps its fill and shows a spinner beside its words (C04y)", async () => {
     const screen = await render(<PrimaryButton busy label="Iniciar sesión" />);
 
     const button = screen.getByRole("button", { name: "Iniciar sesión" });
     // FIX-089: Rosa profundo, radius 12.
     expect(button).toHaveStyle({ backgroundColor: "#93615D", borderRadius: 18, minHeight: 52 });
     expect(screen.getByTestId("primary-button-spinner")).toBeOnTheScreen();
-    // The wrapper hides the label, never the text's own style (follow-up 285).
-    expect(screen.getByTestId("button-label-hidden")).toHaveStyle({ opacity: 0 });
-    expect(screen.getByText("Iniciar sesión")).not.toHaveStyle({ opacity: 0 });
+    expect(screen.getByText("Iniciar sesión")).toBeVisible();
   });
 
   it("tells screen readers it is busy and ignores taps", async () => {
@@ -32,7 +30,6 @@ describe("PrimaryButton while busy", () => {
     const screen = await render(<PrimaryButton label="Iniciar sesión" />);
 
     expect(screen.queryByTestId("primary-button-spinner")).toBeNull();
-    expect(screen.queryByTestId("button-label-hidden")).toBeNull();
     expect(screen.getByRole("button", { name: "Iniciar sesión" })).not.toBeBusy();
   });
 });

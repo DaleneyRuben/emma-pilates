@@ -101,6 +101,8 @@ export function LoginScreen({
   // The sheet reaches the bottom edge and keeps the home indicator clear itself.
   const bottomInset = useContext(SafeAreaInsetsContext)?.bottom ?? 0;
   const tablet = useIsTablet();
+  // The team's sheet is roomy on every tablet (E-A14T); the app has no `WideScreens`.
+  const roomy = wide || (tablet && teamAccess);
   const unconfirmed =
     rejected !== null &&
     unconfirmedEmail !== null &&
@@ -162,7 +164,10 @@ export function LoginScreen({
       >
         {/* Follow-up 288 A, redesign C01h: the logo on the ground fills the top,
             and the form sits in a white sheet anchored to the bottom edge. */}
-        <View style={styles.hero} testID="login-hero">
+        <View
+          style={[styles.hero, teamAccess && { gap: tablet ? 22 : spacing.lgXl }]}
+          testID="login-hero"
+        >
           <BrandLogoImage width={logoWidth} />
           {teamAccess ? <TeamAccessBadge /> : null}
         </View>
@@ -170,8 +175,13 @@ export function LoginScreen({
           <View
             style={[
               styles.sheet,
-              wide && styles.wideSheet,
-              { paddingBottom: (wide ? spacing.xxxl : spacing.xl) + bottomInset },
+              teamAccess && styles.teamSheet,
+              roomy && styles.wideSheet,
+              teamAccess && tablet && biometricLock !== undefined && styles.welcomeSheet,
+              {
+                paddingBottom:
+                  (teamAccess && tablet ? 52 : roomy ? spacing.xxxl : spacing.xl) + bottomInset,
+              },
             ]}
             testID="login-sheet"
           >
@@ -331,5 +341,9 @@ const styles = StyleSheet.create({
     paddingTop: spacing.xl,
     width: "100%",
   },
+  // E-A14.
+  teamSheet: { paddingTop: 26 },
+  // E-A15T.
+  welcomeSheet: { paddingHorizontal: 28, paddingTop: 30 },
   wideSheet: { paddingHorizontal: 36, paddingTop: 34 },
 });

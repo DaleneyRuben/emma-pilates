@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 
 import { FormAlert } from "../auth/auth-parts";
 import { biometricCopy } from "../auth/biometric-copy";
-import { Glyph } from "./glyph";
+import { ButtonLabel } from "./button-label";
 import { OutlinedButton } from "./outlined-button";
 import { Text } from "./text";
 import { colors, radii, spacing } from "./tokens";
@@ -80,15 +80,13 @@ export function BiometricLoginButton({
       style={styles.button}
       testID="login-biometric-unlock"
     >
-      <View style={[styles.content, busy && styles.hidden]}>
-        <Glyph color={colors.onPrimary} name={copy.glyph} size={18} strokeWidth={1.6} />
-        <Text tone="button" variant="boton">
-          {copy.unlockLabel}
-        </Text>
-      </View>
-      {busy ? (
-        <ActivityIndicator color={colors.onPrimary} size="small" style={styles.spinner} />
-      ) : null}
+      <ButtonLabel
+        busy={busy}
+        icon={copy.glyph}
+        label={copy.unlockLabel}
+        spinnerColor={colors.onPrimary}
+        tone="button"
+      />
     </Pressable>
   );
 }
@@ -107,8 +105,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
   },
   centered: { textAlign: "center" },
-  content: { alignItems: "center", flexDirection: "row", gap: spacing.sm },
-  hidden: { opacity: 0 },
-  spinner: { ...StyleSheet.absoluteFill },
   welcome: { gap: spacing.mdLg },
 });
