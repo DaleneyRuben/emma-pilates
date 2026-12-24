@@ -248,6 +248,9 @@ describe("Client Browse Sessions", () => {
     });
     expect(screen.queryByText("Este día no hay clases")).toBeNull();
     expect(screen.queryByRole("button", { name: "Ver mañana" })).toBeNull();
+    // 1-14, 1-15: a button as wide as the content, and nothing to filter.
+    expect(screen.getByTestId("state-screen-actions")).toHaveStyle({ alignSelf: "stretch" });
+    expect(screen.queryByText("Todas")).toBeNull();
 
     await fireEvent.press(screen.getByRole("button", { name: "Ver lo que viene" }));
     await waitFor(() => {

@@ -3,6 +3,7 @@ import { Image, StyleSheet, View } from "react-native";
 
 import { Glyph, type GlyphName } from "./glyph";
 import { illustrationAspect } from "./illustrations";
+import { OutlinedButton } from "./outlined-button";
 import { PrimaryButton } from "./primary-button";
 import { TextButton } from "./text-button";
 import { Text } from "./text";
@@ -43,6 +44,8 @@ export type StateScreenProps = {
   iconTone?: "destructivo" | "ink";
   /** A retry notice in an error state is red (design principles §7b). */
   noteTone?: "destructivo" | "ink";
+  /** The one step of a state whose board draws it in outline (C03s), as wide as the content. */
+  outlinedAction?: Action;
   primaryAction?: Action;
   testID?: string;
   /** The prefix of the disc and glyph ids, `state-screen` unless told otherwise. */
@@ -75,6 +78,7 @@ export function StateScreen({
   layout = "centred",
   note,
   noteTone = "ink",
+  outlinedAction,
   primaryAction,
   testID,
   testIDPrefix = "state-screen",
@@ -83,7 +87,8 @@ export function StateScreen({
   title,
 }: StateScreenProps) {
   const fills = layout === "centred" || layout === "middle";
-  const hasActions = primaryAction !== undefined || textAction !== undefined;
+  const hasButton = primaryAction !== undefined || outlinedAction !== undefined;
+  const hasActions = hasButton || textAction !== undefined;
   const wrapped = layout === "card" || fills;
   const block = (
     <View
@@ -95,7 +100,7 @@ export function StateScreen({
         layout === "result" && tightResult && styles.resultTight,
         layout === "prompt" && styles.prompt,
         // Its button is as wide as the screen's content (344u).
-        primaryAction !== undefined && styles.flush,
+        hasButton && styles.flush,
         primaryAction !== undefined &&
           (layout === "prompt" || layout === "result") &&
           styles.controls,
@@ -138,6 +143,7 @@ export function StateScreen({
       {hasActions ? (
         <View style={styles.actions} testID={`${testIDPrefix}-actions`}>
           {primaryAction === undefined ? null : <PrimaryButton {...primaryAction} />}
+          {outlinedAction === undefined ? null : <OutlinedButton {...outlinedAction} />}
           {textAction === undefined ? null : <TextButton {...textAction} />}
         </View>
       ) : null}

@@ -2,7 +2,6 @@ import { getGetStudioRulesQueryKey, useGetCurrentClientSubscription } from "@pil
 import {
   bookingNoticeLine,
   illustrations,
-  OutlinedButton,
   Screen,
   ScreenHeader,
   StateScreen,
@@ -41,12 +40,13 @@ export function BrowseNotOpen({ openingDate }: { openingDate: string }) {
         illustration={illustrations.side}
         note={without ? "Elige tu plan y te avisaremos cuando puedas reservar." : bookingNoticeLine}
         testID="browse-not-open"
+        outlinedAction={
+          without
+            ? { label: "Ver los planes", onPress: () => navigation.navigate("Plans") }
+            : undefined
+        }
         title={`Abrimos el ${formatCivilDate(openingDate)}`}
-      >
-        {without ? (
-          <OutlinedButton label="Ver los planes" onPress={() => navigation.navigate("Plans")} />
-        ) : null}
-      </StateScreen>
+      />
     </Screen>
   );
 }
