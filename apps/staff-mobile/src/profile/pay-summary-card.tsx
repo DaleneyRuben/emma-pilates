@@ -16,7 +16,7 @@ export function PaySummaryCard({ summary }: { summary: PaySummary }) {
           {formatMoney(summary.centavos)}
         </Text>
         {summary.note === null ? null : (
-          <Text tone="onRose" variant="cuerpo">
+          <Text tone="onRose" variant="compacto">
             {summary.note}
           </Text>
         )}

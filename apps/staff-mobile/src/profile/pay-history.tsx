@@ -63,16 +63,18 @@ export function PayHistory({
               <Glyph color={colors.text} name={tone.glyph} size={20} strokeWidth={1.7} />
             </View>
             <View style={styles.body}>
-              <Text tone={ink} variant="titulo-fila">
-                {short}
-              </Text>
+              <View style={styles.top}>
+                <Text style={styles.title} tone={ink} variant="titulo-fila">
+                  {short}
+                </Text>
+                <Text tone={ink} variant="titulo-lista">
+                  {amount}
+                </Text>
+              </View>
               <Text tone={selected ? "onDark" : tone.tone} variant="secundario">
                 {line}
               </Text>
             </View>
-            <Text tone={ink} variant="titulo-lista">
-              {amount}
-            </Text>
             {selected || statementId === null ? null : (
               <Chevron flush size={16} strokeWidth={1.5} tone="muted" />
             )}
@@ -84,7 +86,7 @@ export function PayHistory({
 }
 
 const styles = StyleSheet.create({
-  body: { flex: 1, gap: spacing.xs },
+  body: { flex: 1, gap: 1 },
   pressed: { backgroundColor: colors.surfaceSubtle },
   // Filled, the row keeps its words 16 pt inside.
   selected: {
@@ -95,10 +97,13 @@ const styles = StyleSheet.create({
   row: {
     alignItems: "center",
     flexDirection: "row",
-    gap: spacing.md,
-    minHeight: 68,
+    gap: spacing.smLg,
+    minHeight: 48,
     paddingVertical: spacing.md,
   },
+  title: { flex: 1 },
+  // Board E-M01: the amount stands on the period's line, the state under both.
+  top: { alignItems: "baseline", flexDirection: "row", gap: spacing.sm },
   disc: {
     alignItems: "center",
     backgroundColor: colors.secondaryTint,

@@ -37,7 +37,7 @@ export function OtherPayments({
             return (
               <View key={payment.id} style={styles.row}>
                 <View style={styles.icon}>
-                  <Glyph name="card" size={20} />
+                  <Glyph color={colors.text} name="money" size={20} strokeWidth={1.7} />
                 </View>
                 <PaymentText payment={payment} />
               </View>

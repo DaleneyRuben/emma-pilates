@@ -35,11 +35,12 @@ export function PayoutQrRow({
         : undefined;
   return (
     <ProfileRow
+      detail={value?.tone === "error" ? value.text : undefined}
       icon="qr"
       label={label}
       onPress={onPress}
       testID="profile-payout-qr"
-      value={value?.text}
+      value={value?.tone === "error" ? undefined : value?.text}
       valueTone={value?.tone}
     />
   );

@@ -137,7 +137,7 @@ const styles = StyleSheet.create({
   monthTitle: { flex: 1 },
   monthTop: { alignItems: "baseline", flexDirection: "row", gap: spacing.sm },
   pressed: { backgroundColor: colors.surfaceSubtle },
-  quietDot: { backgroundColor: colors.skeleton },
+  quietDot: { backgroundColor: colors.borderSoft },
   row: {
     alignItems: "center",
     flexDirection: "row",

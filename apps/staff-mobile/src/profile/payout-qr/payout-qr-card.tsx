@@ -15,7 +15,7 @@ import { ActivityIndicator, Image, Pressable, StyleSheet, View } from "react-nat
 
 import { usePayoutQrImage } from "./use-payout-qr-image";
 
-const box = 220;
+const box = 200;
 
 /**
  * Her QR whole on a white box between two lines (follow-up 95's rule: never
