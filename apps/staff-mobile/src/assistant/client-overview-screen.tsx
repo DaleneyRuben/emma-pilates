@@ -43,7 +43,7 @@ import { useStaffRole } from "../staff-role";
 import { BackBar } from "../ui/back-bar";
 import { PlainRow } from "../ui/plain-rows";
 import { useInClientPanel } from "./assistant-workspace";
-import { canBookFor, planOpensOn } from "./bookable-classes";
+import { canBookFor, planBackOn, planOpensOn } from "./bookable-classes";
 import { ClientFreezeRow, useClientPauses } from "./client-freeze-row";
 import { ClientPlanCard } from "./client-plan-card";
 import { StateCard } from "./state-card";
@@ -168,6 +168,9 @@ export function ClientOverviewScreen({
   // the booking window, her file says from which day she can book.
   const ahead = planToStart(data.subscription);
   const opensOn = planOpensOn(data.subscription, bookingWindowDays(studioRules), new Date());
+  // A pause's row already says to reception when she is back (audit 2-26).
+  const backOn = planBackOn(data.subscription);
+  const opensNote = backOn === null ? opensOn : pauses.manages ? backOn : null;
   // Owner, 2026-12-23: nobody books for her before the studio opens booking.
   const closed = bookingClosedUntil(studioRules) !== null;
   const canBook = canBookFor(data.subscription) && opensOn === null && !closed;
@@ -304,10 +307,10 @@ export function ClientOverviewScreen({
                   testID="client-plan-opens"
                 />
               ) : null
-            ) : opensOn !== null ? (
+            ) : opensNote !== null ? (
               <NoticeRow
                 icon="info"
-                message={`Puede reservar desde el ${formatListDate(opensOn)}.`}
+                message={`Puede reservar desde el ${formatListDate(opensNote)}.`}
                 testID="client-plan-opens"
               />
             ) : null}
