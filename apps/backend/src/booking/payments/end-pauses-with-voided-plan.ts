@@ -10,7 +10,10 @@ import {
   leavesPauseOutside,
   planHealthPauseRemoval,
 } from '../health-pause/plan-health-pause';
-import { endFreezeOfVoidedPlan } from './end-freeze-with-voided-plan';
+import {
+  endFreezeOfVoidedPlan,
+  withdrawFreezeRequestOfVoidedPlan,
+} from './end-freeze-with-voided-plan';
 import { cancelForFreeze } from './freeze-cancellations';
 
 /**
@@ -29,6 +32,7 @@ export const endPausesOfVoidedPlan = async (
   },
 ): Promise<void> => {
   const { clientId, subscriptionId, actor, now } = input;
+  await withdrawFreezeRequestOfVoidedPlan(transaction, input);
   const endedPause = await endHealthPausesOfVoidedPlan(transaction, input);
   const endedFreeze = await endFreezeOfVoidedPlan(transaction, input);
   if (!endedPause && !endedFreeze) return;

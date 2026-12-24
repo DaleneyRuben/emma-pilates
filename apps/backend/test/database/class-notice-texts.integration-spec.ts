@@ -182,6 +182,8 @@ describe('What the class notices say to a Client', () => {
         title: 'Clase cancelada',
         message:
           'Tu clase de Reformer Pilates fue cancelada por administración.',
+        // Audit finding 2-170: her app opens her schedule, not a class.
+        destinationType: 'trainer_schedule',
       },
     ]);
   });

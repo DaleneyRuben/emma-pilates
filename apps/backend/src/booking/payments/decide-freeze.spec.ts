@@ -31,13 +31,40 @@ const freeze = {
   state: 'requested' as const,
   startsOn: new Date('2026-11-01T00:00:00.000Z'),
   endsOn: new Date('2026-11-10T00:00:00.000Z'),
-  planEndsOn: new Date('2027-01-30T00:00:00.000Z'),
 };
 
+const approved = (planEndsOn: string, cancelled = 0) =>
+  jest.fn().mockResolvedValue({
+    cancelled,
+    planEndsOn: new Date(`${planEndsOn}T00:00:00.000Z`),
+  });
+
 describe('decideFreeze', () => {
+  // Audit finding 4-18: closed days inside the Freeze give the plan nothing,
+  // so the end she reads is the one saved, not a count of calendar days.
+  it('tells the end the plan was given when it closed days', async () => {
+    const record = jest.fn().mockResolvedValue(undefined);
+    await decideFreeze(
+      { freezeId: freeze.id, decision: 'approved' },
+      {
+        principal: staff('administrator'),
+        loadFreeze: jest.fn().mockResolvedValue(freeze),
+        approve: approved('2027-02-06'),
+        refuse: jest.fn(),
+        record,
+        now: () => new Date('2026-10-23T15:00:00.000Z'),
+      },
+    );
+    expect(record).toHaveBeenCalledWith(
+      expect.objectContaining({
+        message: 'Del 1 al 10 nov: tu plan ahora vence el 6 feb.',
+      }),
+    );
+  });
+
   it('lets an Administrator approve and tells the Client', async () => {
     const record = jest.fn().mockResolvedValue(undefined);
-    const approve = jest.fn().mockResolvedValue(0);
+    const approve = approved('2027-02-09');
 
     await expect(
       decideFreeze(
@@ -156,7 +183,7 @@ describe('decideFreeze', () => {
           startsOn: new Date('2026-11-30T00:00:00.000Z'),
           endsOn: new Date('2026-12-04T00:00:00.000Z'),
         }),
-        approve: jest.fn().mockResolvedValue(0),
+        approve: approved('2027-02-04'),
         refuse: jest.fn(),
         record,
         now: () => new Date('2026-10-23T15:00:00.000Z'),
@@ -180,7 +207,7 @@ describe('decideFreeze', () => {
           startsOn: new Date('2026-11-16T00:00:00.000Z'),
           endsOn: new Date('2026-11-16T00:00:00.000Z'),
         }),
-        approve: jest.fn().mockResolvedValue(0),
+        approve: approved('2027-01-31'),
         refuse: jest.fn(),
         record,
         now: () => new Date('2026-10-23T15:00:00.000Z'),
@@ -203,7 +230,7 @@ describe('decideFreeze', () => {
       {
         principal: staff('administrator'),
         loadFreeze: jest.fn().mockResolvedValue(freeze),
-        approve: jest.fn().mockResolvedValue(cancelled),
+        approve: approved('2027-02-09', cancelled),
         refuse: jest.fn(),
         record,
         now: () => new Date('2026-10-23T15:00:00.000Z'),

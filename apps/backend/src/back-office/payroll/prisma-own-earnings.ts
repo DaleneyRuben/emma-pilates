@@ -8,7 +8,7 @@ import {
   type EarningStatement,
 } from './own-earnings';
 import { monthOf } from './pay-period';
-import { approvableOn } from './pay-statement-rows';
+import { approvableOn, withoutUndecidedBonus } from './pay-statement-rows';
 
 // Follow-up 339a, «Lo que ganaste por mes» (M10p): her own statements,
 // read as months. Keyed on the signed-in Staff Member (ADR-0111).
@@ -38,7 +38,9 @@ export const createPrismaOwnEarnings = (
         },
       },
     });
-    return rows.map(({ salaryPayment, staffMember, ...row }) => ({
+    const today = boliviaDate(dependencies.now());
+    const decided = rows.map((row) => withoutUndecidedBonus(row, today));
+    return decided.map(({ salaryPayment, staffMember, ...row }) => ({
       ...row,
       state: row.state === 'APPROVED' ? 'APPROVED' : 'DRAFT',
       approvableOn: approvableOn({ ...row, staffMember }),
@@ -57,9 +59,11 @@ export const createPrismaOwnEarnings = (
     },
     listMonths: async (principal: AuthenticatedPrincipal) => {
       const staffMemberId = requirePayee(principal);
+      const today = boliviaDate(dependencies.now());
       return earlierMonths(
         await statementsOf(staffMemberId),
-        monthOf(boliviaDate(dependencies.now())),
+        monthOf(today),
+        today,
       );
     },
   };

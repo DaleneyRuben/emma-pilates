@@ -6,7 +6,7 @@ With [ADR-0018](./0018-start-presale-plans-on-the-opening-day.md) every Plan sol
 
 - **The host has a paid Plan that starts later when her friend verifies her email:** the invitation counts. The friend's free class opens on the first day of that Plan, not before, and lasts its 30 days from there.
 - **That Plan is voided before it starts:** the friend gets no class.
-- **The friend buys first:** she gets no free class, and the host still earns hers, on her Plan in force or on the one yet to start.
+- **The friend buys first**, also at reception before she activates her account: she gets no free class, and the host still earns hers, on her Plan in force or on the one yet to start.
 - **The host has no paid Plan when her friend registers:** nothing, as before. Paying later does not bring it back.
 
 The limits stay. A host invites one friend a month, counted by the month the friend registered (Studio Settings hold the number), the first to register holds the month, and a Guest Pass never takes the last place of a class.

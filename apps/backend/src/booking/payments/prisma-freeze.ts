@@ -198,7 +198,6 @@ export const createFreezeCommands = (
                   startsOn: true,
                   endsOn: true,
                   state: true,
-                  subscription: { select: { endsOn: true } },
                   client: { select: { account: { select: { id: true } } } },
                 },
               });
@@ -211,16 +210,15 @@ export const createFreezeCommands = (
                   'requested' | 'approved' | 'refused' | 'withdrawn',
                 startsOn: row.startsOn,
                 endsOn: row.endsOn,
-                planEndsOn: row.subscription.endsOn,
               };
             },
             approve: async (input) => {
-              const cancelled = await approveFreeze(transaction, {
+              const approved = await approveFreeze(transaction, {
                 ...input,
                 recordNotification: dependencies.recordNotification,
               });
               await settleFreezeRequest(transaction, input);
-              return cancelled;
+              return approved;
             },
             refuse: async (input) => {
               await refuseFreeze(transaction, input);
@@ -257,6 +255,13 @@ export const createFreezeCommands = (
         throw new PaymentRuleError(
           'freeze_not_allowed',
           'Este plan no se puede pausar.',
+        );
+      }
+      // Withdrawn on another phone, or with its plan: nobody decided it.
+      if (freeze.state === FreezeState.WITHDRAWN) {
+        throw new PaymentRuleError(
+          'freeze_not_requested',
+          'Esta solicitud ya no está en revisión.',
         );
       }
       if (freeze.state !== FreezeState.REQUESTED) {

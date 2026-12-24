@@ -15,7 +15,7 @@ import {
   founderRenewalDeadline,
   type FounderRules,
 } from './founder-membership';
-import { discountLostNotice } from './founder-notices';
+import { discountLostKey, discountLostNotice } from './founder-notices';
 import {
   countsInFounderGap,
   founderGapPaymentSelect,
@@ -229,7 +229,7 @@ export const loseFounderForGap = async (
       accountId: account.id,
       category: 'reminder',
       type: 'founder_membership_lost',
-      businessEventKey: `founder-membership-lost:${held.id}`,
+      businessEventKey: discountLostKey(held.id, input.now),
       ...discountLostNotice(rules),
       destination: { type: 'subscription', id: null },
       occurredAt: input.now,

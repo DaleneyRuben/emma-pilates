@@ -91,6 +91,10 @@ export function executeReschedule(
         where: { id: subscriptionId, startsOn: { gt: boliviaDate(onDate) } },
         select: { startsOn: true },
       }),
+    isPlanOver: async ({ subscriptionId, onDate }) =>
+      (await transaction.subscription.count({
+        where: { id: subscriptionId, endsOn: { lt: boliviaDate(onDate) } },
+      })) > 0,
     hasOverlappingBooking: (window) =>
       transaction.booking
         .findFirst({

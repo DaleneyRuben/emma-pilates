@@ -105,23 +105,31 @@ describe('the invite link', () => {
     expect(html).not.toContain('te regala');
   });
 
-  // CW01c: Lora and Work Sans, the block in the middle of the window, and
-  // the code card lifted by its shadow.
-  it('draws the board: its fonts, centred, with the card shadow', () => {
+  // CW01c (audit finding 1-59): the three fonts of 1.7.0, the block in the
+  // middle of the window, and a flat rosa empolvado card.
+  it('draws the board: its fonts, centred, with a flat card', () => {
     const html = page(
       inviteLinkDestination({ userAgent: desktop, invite: lucia }),
     );
 
     expect(html).toContain(
-      'https://fonts.googleapis.com/css2?family=Lora:wght@500&family=Work+Sans:wght@400;700&display=swap',
+      'https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@600&family=Fira+Sans:wght@600;700&family=Oranienbaum&display=swap',
     );
     expect(html).toMatch(/<body[^>]*min-height:100vh[^>]*align-items:center/);
-    expect(html).toContain('box-shadow:0 10px 28px rgba(147,97,93,.30)');
+    expect(html).toContain('max-width:552px;padding:40px 16px;');
+    expect(html).toContain('background:#DABDB8;color:#6A4643');
+    expect(html).toContain(
+      'font-family:Oranienbaum,Georgia,serif;font-size:34px;font-weight:400',
+    );
+    expect(html).toContain(
+      "font-family:'Crimson Pro',Georgia,serif;font-size:34px;font-weight:600",
+    );
+    expect(html).not.toMatch(/box-shadow|Lora|Work Sans/);
   });
 
-  // CW01, CW01c: the page stands on the rosa 50 ground with no band, the
+  // CW01, CW01c: the page stands on lino with its two soft circles and no band, the
   // brand pill and the title straight on it.
-  it('puts the title on the rosa 50 ground, with no band', () => {
+  it('puts the title on the ground of 1.7.0, with no band', () => {
     const phone = page(
       inviteLinkDestination({ userAgent: iphone, invite: lucia }),
     );
@@ -130,8 +138,8 @@ describe('the invite link', () => {
     );
 
     for (const html of [phone, computer]) {
-      expect(html).toMatch(/<body[^>]*background:#FEF6F2/);
-      expect(html).not.toContain('#E7CCBF');
+      expect(html).toMatch(/<body[^>]*background-color:#FAF7F2/);
+      expect(html).toContain('radial-gradient(112% 38% at 100% 0');
       expect(html).not.toContain('<header');
     }
     expect(phone).toContain('padding:62px 16px 34px');
@@ -142,9 +150,9 @@ describe('the invite link', () => {
   // one button (CW01) stays solid. Both are 52 pt with an 18 pt radius.
   it('draws the computer stores as outline buttons', () => {
     const outline =
-      'min-height:52px;padding:0 16px;border-radius:18px;background:#FFFBFB;color:#93615D;border:1.5px solid #93615D;';
+      'min-height:52px;padding:0 16px;border-radius:18px;background:#FFFDFA;color:#4A4A4A;border:1.5px solid #4A4A4A;box-sizing:border-box;font-size:16px;font-weight:600;';
     const solid =
-      'min-height:52px;padding:0 16px;border-radius:18px;background:#93615D;color:#FFFBFB;border:1.5px solid #93615D;';
+      'min-height:52px;padding:0 16px;border-radius:18px;background:#93615D;color:#FFFFFF;border:1.5px solid #93615D;box-sizing:border-box;font-size:19px;font-weight:700;';
     const phone = page(
       inviteLinkDestination({ userAgent: iphone, invite: lucia }),
     );

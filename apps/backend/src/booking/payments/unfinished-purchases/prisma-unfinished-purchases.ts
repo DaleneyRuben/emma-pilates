@@ -4,6 +4,7 @@ import {
   CreditLedgerActorKind,
   FounderMembershipStatus,
   PaymentKind,
+  PaymentMethod,
   PaymentState,
   PurchaseIntentState,
   type Prisma,
@@ -131,6 +132,8 @@ export const createPrismaUnfinishedPurchases = (
         where: {
           clientId: { in: clientIds },
           kind: PaymentKind.PLAN,
+          // Courtesy Access charges her nothing.
+          method: { not: PaymentMethod.COURTESY },
           state: { notIn: [PaymentState.REJECTED, PaymentState.VOIDED] },
         },
         _max: { submittedAt: true },

@@ -34,6 +34,7 @@ import type {
   HealthPauseSale,
 } from './plan-health-pause';
 import {
+  addedDays,
   gainedDays,
   lostFreezes,
   stillShortened,
@@ -166,7 +167,7 @@ const loadPlans = async (
         current?.subscriptionId === row.id
           ? addOpenDays(
               row.endsOn,
-              shortened - openDaysIn(current, closed),
+              shortened - addedDays(current, closed),
               closed,
             )
           : moved === 0 && shortened === 0
@@ -363,6 +364,14 @@ export const loadHealthPauseFacts = async (
       otherPauses,
       freezeMoves,
       closedDays,
+      ...(current === null || current.absorbedDays === 0
+        ? {}
+        : {
+            absorbed: {
+              planId: current.subscriptionId,
+              days: current.absorbedDays,
+            },
+          }),
       withdrawnFreezes: current === null ? [] : withdrawnFreezes(current),
       withdrawnFreezeDays: new Map(
         current === null

@@ -278,7 +278,7 @@ const describePlanToStart = async (
         ? toStart
         : await dependencies.findFutureSubscription(clientId, toStart.startsOn),
     founderRenewalDeadline: null,
-    freeze: null,
+    freeze: (await dependencies.readFreeze?.(toStart.id)) ?? null,
     canRequestFreeze: false,
     ...(pause === null ? {} : { pause }),
     ...(previousPlan === null ? {} : { previousPlan }),

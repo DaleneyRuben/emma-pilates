@@ -30,8 +30,20 @@ type RemindExpiringSubscriptionsDependencies = {
   today: Date;
   findSubscriptionsEndingWithin(
     today: Date,
-  ): Promise<{ id: string; accountId: string; movedEndsOn: Date | null }[]>;
+  ): Promise<
+    { id: string; accountId: string; endsOn: Date; movedEndsOn: Date | null }[]
+  >;
   record(notification: NewNotification): Promise<void>;
+};
+
+// A plan reminded again for a new end, or on a day after the job failed, may
+// have fewer than the 3 days left.
+const daysLeft = (endsOn: Date, today: Date): string => {
+  const days = Math.round(
+    (endsOn.getTime() - today.getTime()) / dayMilliseconds,
+  );
+  if (days <= 0) return 'hoy';
+  return days === 1 ? 'mañana' : `en ${days} días`;
 };
 
 export const remindExpiringSubscriptions = async (
@@ -48,8 +60,7 @@ export const remindExpiringSubscriptions = async (
       type: 'subscription_expiring',
       businessEventKey: expiryReminderKey(subscription),
       title: 'Plan por vencer',
-      message:
-        'Tu plan vence en 3 días. Renueva cuando quieras y elige tu fecha de inicio.',
+      message: `Tu plan vence ${daysLeft(subscription.endsOn, dependencies.today)}. Renueva cuando quieras y elige tu fecha de inicio.`,
       destination: { type: 'subscription', id: subscription.id },
       occurredAt: dependencies.today,
     });

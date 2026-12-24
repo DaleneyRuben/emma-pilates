@@ -60,6 +60,8 @@ const daysCut = (cut: Cut, closedThen: ClosedDays): number =>
 export const restorePlansCutBySale = async (
   transaction: Transaction,
   input: VoidedCut,
+  /** Days its pauses gained or lost since the cut, by plan. */
+  changedSince: ReadonlyMap<string, number> = new Map(),
 ): Promise<CutPlans> => {
   const { clientId, paymentId, actor, now } = input;
   const asCut = new Map<string, { startsOn: Date; endsOn: Date }>();
@@ -104,7 +106,11 @@ export const restorePlansCutBySale = async (
       metadata,
       await readClosedDays(transaction, occurredAt),
     );
-    const endsOn = addOpenDays(plan.endsOn, cutDays, closedDays);
+    const endsOn = addOpenDays(
+      plan.endsOn,
+      cutDays + (changedSince.get(plan.id) ?? 0),
+      closedDays,
+    );
     await transaction.subscription.update({
       where: { id: plan.id },
       data: replaced

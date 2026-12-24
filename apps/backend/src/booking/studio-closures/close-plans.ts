@@ -23,6 +23,31 @@ export type ClosedPlans = {
 
 const nothingLost = { now: () => 0, before: () => 0, moved: () => 0 };
 
+type ClosingInput = {
+  plans: readonly ClosingPlan[];
+  sales: readonly HealthPauseSale[];
+  paused: ReadonlySet<number>;
+  before: ClosedDays;
+  after: ClosedDays;
+};
+
+// A Guest Pass may open over a Plan already bought: neither waits for the
+// other, so each keeps its own start. A Plan follows the one that ends last
+// among those over before it starts.
+const inRows = (plans: readonly ClosingPlan[]): ClosingPlan[][] => {
+  const rows: ClosingPlan[][] = [];
+  const end = (row: ClosingPlan[]): number => row.at(-1)!.endsOn.getTime();
+  for (const plan of plans) {
+    const row = rows
+      .filter((one) => end(one) < plan.startsOn.getTime())
+      .sort((one, other) => end(other) - end(one))
+      .at(0);
+    if (row === undefined) rows.push([plan]);
+    else row.push(plan);
+  }
+  return rows;
+};
+
 /**
  * What the days just closed do to the Plans of one Client, running or still
  * to start, and to a sale nobody confirmed yet. The first Plan they reach
@@ -32,13 +57,32 @@ const nothingLost = { now: () => 0, before: () => 0, moved: () => 0 };
  * `paused` are the days of her health pauses and Freezes: they gave her those
  * days already, so from now on the closure does and nothing is added.
  */
-export const closePlans = (input: {
-  plans: readonly ClosingPlan[];
-  sales: readonly HealthPauseSale[];
-  paused: ReadonlySet<number>;
-  before: ClosedDays;
-  after: ClosedDays;
-}): ClosedPlans => {
+export const closePlans = (input: ClosingInput): ClosedPlans => {
+  const rows = inRows(
+    [...input.plans].sort(
+      (one, other) => one.startsOn.getTime() - other.startsOn.getTime(),
+    ),
+  ).sort(
+    (one, other) =>
+      one.at(-1)!.endsOn.getTime() - other.at(-1)!.endsOn.getTime(),
+  );
+  // An unconfirmed sale comes after everything she has.
+  const closed = rows.map((plans, index) =>
+    closeRow({
+      ...input,
+      plans,
+      sales: index === rows.length - 1 ? input.sales : [],
+    }),
+  );
+  return {
+    plans: closed
+      .flatMap((row) => row.plans)
+      .sort((one, other) => one.startsOn.getTime() - other.startsOn.getTime()),
+    sales: closed.at(-1)?.sales ?? [],
+  };
+};
+
+const closeRow = (input: ClosingInput): ClosedPlans => {
   const { before, after, paused } = input;
   const added = [...after].filter((day) => !before.has(day));
   const firstAdded = Math.min(...added);

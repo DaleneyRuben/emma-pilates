@@ -1,4 +1,6 @@
 import type { Prisma } from '../../generated/prisma/client';
+import { boliviaDate } from '../../time/bolivia-time';
+import { boughtOrHasPlan } from './friend-has-plan';
 import { isMonthlyInviteSpent } from './guest-pass';
 import { hasPaidPlanInForce } from './host-paid-plan';
 import { GuestPassError, openGuestPass } from './open-guest-pass';
@@ -8,8 +10,8 @@ type Transaction = Prisma.TransactionClient;
 
 // The monthly invite is spent here, once her email is verified or her
 // invitation is activated. The host's month is already used, she has no paid
-// Plan (walkthrough n.º 22), or she has no Client code: either way
-// verification succeeds and no pass is opened. While the host's paid Plan has
+// Plan (walkthrough n.º 22), the friend bought first (reception charges her
+// before she activates), or she has no Client code: either way verification succeeds and no pass is opened. While the host's paid Plan has
 // not started it opens later (`open-waiting-guest-passes.ts`).
 export const openGuestPassForVerifiedClient = async (
   transaction: Transaction,
@@ -25,6 +27,14 @@ export const openGuestPassForVerifiedClient = async (
     select: { id: true },
   });
   if (existing !== null) return;
+  if (
+    await boughtOrHasPlan(transaction, {
+      clientId: input.friendClientId,
+      today: boliviaDate(input.now),
+    })
+  ) {
+    return;
+  }
   if (
     !(await hasPaidPlanInForce(
       transaction,

@@ -29,6 +29,7 @@ import {
 } from './notification-recorder.provider';
 import { createNotificationStore } from './prisma-notification-store';
 import { readNotificationSubjects } from './prisma-notification-subjects';
+import { readResolvedNotices } from './resolved-notices';
 import {
   NotificationRemovalController,
   notificationRemove,
@@ -97,6 +98,7 @@ type Devices = ReturnType<typeof createPrismaAccountDevices>;
             // Walkthrough n.º 11 and 12: what review and feedback notices
             // are about.
             describe: (items) => readNotificationSubjects(prisma, items),
+            findResolved: (items) => readResolvedNotices(prisma, items),
           }),
     },
     {

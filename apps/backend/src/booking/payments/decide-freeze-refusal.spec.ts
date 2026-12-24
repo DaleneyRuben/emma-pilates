@@ -19,7 +19,6 @@ const freeze = {
   state: 'requested' as const,
   startsOn: new Date('2026-11-21T00:00:00.000Z'),
   endsOn: new Date('2026-11-24T00:00:00.000Z'),
-  planEndsOn: new Date('2027-02-08T00:00:00.000Z'),
 };
 
 const decidedAt = new Date('2026-11-19T15:00:00.000Z');

@@ -2,7 +2,7 @@ import type { Prisma, PrismaClient } from '../../generated/prisma/client';
 import { retrySerializable } from '../../database/retry-serializable';
 import { sweepEach } from '../../jobs/sweep-each';
 import { boliviaDate } from '../../time/bolivia-time';
-import { hasEarlierRealPayment } from './gift-class-history';
+import { boughtOrHasPlan } from './friend-has-plan';
 import { paidPlanWhere } from './host-paid-plan';
 import { openGuestPass } from './open-guest-pass';
 import { readWaitingInvitations } from './waiting-invitations';
@@ -44,17 +44,10 @@ export const createWaitingGuestPassJob = (
             invitation === undefined ||
             invitation.opensOn > today ||
             invitation.hostPlanEndsOn < today ||
-            (await hasEarlierRealPayment(transaction, {
+            (await boughtOrHasPlan(transaction, {
               clientId: friendClientId,
+              today,
             })) ||
-            (await transaction.subscription.findFirst({
-              where: {
-                clientId: friendClientId,
-                state: 'ACTIVE',
-                endsOn: { gte: today },
-              },
-              select: { id: true },
-            })) !== null ||
             (await isBuying(transaction, friendClientId))
           ) {
             return false;

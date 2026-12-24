@@ -91,6 +91,7 @@ export type {
 } from './payment-views';
 import { invoiceColumns, type InvoiceData } from './invoice-data/invoice-data';
 import {
+  evaluateAllocationEligibility,
   evaluatePurchaseEligibility,
   isSubscriptionEffective,
 } from './purchase-eligibility';
@@ -149,6 +150,7 @@ import {
   paymentSubmittedKey,
 } from './payment-submitted-notice';
 import { receiptRejectionMessage } from './receipt-rejection-message';
+import { carryPausesToPlan } from './carry-pauses';
 
 type Transaction = Prisma.TransactionClient;
 
@@ -227,7 +229,13 @@ export function createPrismaPaymentCommands(
   // allocation record is created.
   const assertEligible = async (
     transaction: Transaction,
-    input: { buyer: Buyer; planId: string; now: Date },
+    input: {
+      buyer: Buyer;
+      planId: string;
+      now: Date;
+      /** Hiding the Plan does not stop a purchase that is already open. */
+      started?: true;
+    },
   ) => {
     const { buyer, now } = input;
     const plan = await transaction.plan.findUnique({
@@ -244,12 +252,11 @@ export function createPrismaPaymentCommands(
     });
     const active = await activeSubscriptionOf(transaction, buyer, now);
     const today = todayOf(now);
-    const eligibility = evaluatePurchaseEligibility({
-      ...buyer,
-      today,
-      plan,
-      activeSubscription: active,
-    });
+    const context = { ...buyer, today, activeSubscription: active };
+    const eligibility =
+      input.started === true
+        ? evaluateAllocationEligibility(context)
+        : evaluatePurchaseEligibility({ ...context, plan });
 
     if (eligibility.subscriptionIdToExpire !== null) {
       await expireSubscription(
@@ -259,7 +266,8 @@ export function createPrismaPaymentCommands(
       );
     }
 
-    // evaluatePurchaseEligibility has thrown when the Plan is not purchasable.
+    // evaluatePurchaseEligibility has thrown when there is no such Plan, and a
+    // purchase already open references one.
     return { plan: plan!, active, today };
   };
 
@@ -354,6 +362,13 @@ export function createPrismaPaymentCommands(
         activatedAt: now,
       },
       select: { id: true },
+    });
+    await carryPausesToPlan(transaction, {
+      clientId: payment.clientId,
+      paymentId: payment.id,
+      subscriptionId: subscription.id,
+      actor: auditActorOf(principal),
+      now,
     });
 
     // A pending Referral stays pending. Awarding it requires a Credit ledger
@@ -845,6 +860,7 @@ export function createPrismaPaymentCommands(
             buyer,
             planId: intent.planId,
             now,
+            started: true,
           });
 
           const payment = await createPendingPayment(transaction, {

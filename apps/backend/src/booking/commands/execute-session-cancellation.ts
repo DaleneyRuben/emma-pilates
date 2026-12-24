@@ -167,7 +167,7 @@ export async function executeSessionCancellation(
       businessEventKey: `session-cancelled:${session.id}`,
       title: 'Clase cancelada',
       message: `Tu clase de ${session.classType.name} fue cancelada por administración.`,
-      destination: { type: 'session', id: session.id },
+      destination: { type: 'trainer_schedule', id: null },
       occurredAt: now,
     });
   }
