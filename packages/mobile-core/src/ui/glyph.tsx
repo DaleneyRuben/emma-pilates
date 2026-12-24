@@ -135,6 +135,10 @@ export const glyphShapes = {
     <Path d="M6.5 5h11a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2h-6l-4.5 3.5v-3.5h-.5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z" />
   ),
   // 18's «Cambiar contraseña» row.
+  // Kit `lapiz`: «Editar» beside a code.
+  pencil: (
+    <Path d="M4.5 19.5l1-4.2L16 4.8a1.8 1.8 0 0 1 2.5 0l.7.7a1.8 1.8 0 0 1 0 2.5L8.7 18.5z" />
+  ),
   password: (
     <>
       <Rect height={10.5} rx={2.5} width={16} x={4} y={10} />

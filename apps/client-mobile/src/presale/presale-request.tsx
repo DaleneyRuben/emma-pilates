@@ -14,6 +14,7 @@ import { useState } from "react";
 import { useClientFetcher } from "../client-fetcher";
 import { needsPhone, PhoneSheet } from "../home/phone-prompt";
 import { paymentPermissionCopy } from "../payments/payment-screen";
+import { PlanFrame, type PlanFrameProps } from "../plans/plan-frame";
 import { ComingSoonWelcome } from "./coming-soon";
 import { ComingSoonHomeCard } from "./coming-soon-home";
 
@@ -115,13 +116,21 @@ export function PresaleHomeCard({ onSeeWhatsComing }: { onSeeWhatsComing: () => 
   );
 }
 
-/** C08m–C08m4: Elige tu plan while no Plan is visible. */
-export function PresaleWelcome() {
+/** C08m–C08m4: Elige tu plan while no Plan is visible, its sheets over the page. */
+export function PresaleWelcome({ frame }: { frame: Omit<PlanFrameProps, "children" | "title"> }) {
   const { asked, busy, ask, sheets } = usePresaleRequest();
   return (
-    <>
-      <ComingSoonWelcome asked={asked} busy={busy} onAsk={ask} />
-      {sheets}
-    </>
+    <PlanFrame
+      {...frame}
+      notice={
+        <>
+          {sheets}
+          {frame.notice}
+        </>
+      }
+      title="comingSoon"
+    >
+      <ComingSoonWelcome asked={asked} busy={busy} layout={frame.layout} onAsk={ask} />
+    </PlanFrame>
   );
 }

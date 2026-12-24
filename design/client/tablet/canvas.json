@@ -414,7 +414,7 @@
    "y": 6068,
    "w": 834,
    "h": 1194,
-   "title": "16Ts · Invita a una amiga · con amigas invitadas"
+   "title": "16Ts · Tus invitadas · con amigas en cada estado"
   },
   "02Tp-inicio-con-promociones-android.dc.html": {
    "x": 0,
@@ -505,7 +505,7 @@
    "y": 8962,
    "w": 834,
    "h": 1194,
-   "title": "08Tc · Elige tu plan · clienta nueva: abre en Mensual, estilo A"
+   "title": "08Tc · Elige tu plan · clienta nueva: abre en Mensual"
   },
   "08Tc2-elige-tu-plan-trimestral.dc.html": {
    "x": 0,
@@ -982,6 +982,83 @@
    "w": 800,
    "h": 1280,
    "title": "17Tv · Factura · visor del PDF a pantalla completa · tablet Android"
+  },
+  "16Tv-invita-horizontal.dc.html": {
+   "x": 0,
+   "y": 26026,
+   "w": 1194,
+   "h": 834,
+   "title": "16Tv · Invita a una amiga · horizontal"
+  },
+  "16Ti2-tus-invitadas-vacia.dc.html": {
+   "x": 1274,
+   "y": 26026,
+   "w": 834,
+   "h": 1194,
+   "title": "16Ti2 · Tus invitadas · vacía"
+  },
+  "16Tm-regala-tres-clases.dc.html": {
+   "x": 2188,
+   "y": 26026,
+   "w": 834,
+   "h": 1194,
+   "title": "16Tm · Invita a una amiga · quedan 3 clases gratis este mes"
+  },
+  "16Tu-clase-del-mes-regalada.dc.html": {
+   "x": 3102,
+   "y": 26026,
+   "w": 834,
+   "h": 1194,
+   "title": "16Tu · Invita a una amiga · ya regaló la clase gratis del mes"
+  },
+  "16Tu2-clases-del-mes-regaladas.dc.html": {
+   "x": 4016,
+   "y": 26026,
+   "w": 834,
+   "h": 1194,
+   "title": "16Tu2 · Invita a una amiga · ya regaló las 3 clases gratis del mes"
+  },
+  "08Tv-elige-tu-plan-horizontal.dc.html": {
+   "x": 0,
+   "y": 27700,
+   "w": 1194,
+   "h": 834,
+   "title": "08Tv · Elige tu plan · horizontal"
+  },
+  "08Tv-elige-tu-plan-android.dc.html": {
+   "x": 1274,
+   "y": 27700,
+   "w": 800,
+   "h": 1280,
+   "title": "08Tv · Elige tu plan · tableta Android"
+  },
+  "08Tn-cinco-planes.dc.html": {
+   "x": 2154,
+   "y": 27700,
+   "w": 834,
+   "h": 1194,
+   "title": "08Tn · Elige tu plan · cinco planes"
+  },
+  "08Tn-cinco-planes-horizontal.dc.html": {
+   "x": 3068,
+   "y": 27700,
+   "w": 1194,
+   "h": 834,
+   "title": "08Tn · Elige tu plan · cinco planes, horizontal"
+  },
+  "08Tx-elige-tu-plan-cargando.dc.html": {
+   "x": 4342,
+   "y": 27700,
+   "w": 834,
+   "h": 1194,
+   "title": "08Tx · Elige tu plan · cargando"
+  },
+  "08Tx3-elige-tu-plan-error.dc.html": {
+   "x": 5256,
+   "y": 27700,
+   "w": 834,
+   "h": 1194,
+   "title": "08Tx3 · Elige tu plan · error al cargar"
   }
  },
  "order": [
@@ -1121,7 +1198,18 @@
   "02Tf-inicio-oferta-de-face-id-android.dc.html",
   "17Tv-factura-visor-del-pdf.dc.html",
   "17Tv-factura-visor-del-pdf-horizontal.dc.html",
-  "17Tv-factura-visor-del-pdf-android.dc.html"
+  "17Tv-factura-visor-del-pdf-android.dc.html",
+  "16Tv-invita-horizontal.dc.html",
+  "16Ti2-tus-invitadas-vacia.dc.html",
+  "16Tm-regala-tres-clases.dc.html",
+  "16Tu-clase-del-mes-regalada.dc.html",
+  "16Tu2-clases-del-mes-regaladas.dc.html",
+  "08Tv-elige-tu-plan-horizontal.dc.html",
+  "08Tv-elige-tu-plan-android.dc.html",
+  "08Tn-cinco-planes.dc.html",
+  "08Tn-cinco-planes-horizontal.dc.html",
+  "08Tx-elige-tu-plan-cargando.dc.html",
+  "08Tx3-elige-tu-plan-error.dc.html"
  ],
  "notes": {
   "n-rediseno-nuevos": {
@@ -1156,6 +1244,20 @@
    "x": 0,
    "y": 24006,
    "text": "Visor de factura y QR de cobro en tablet, con fondo claro (341 y 341a)",
+   "kind": "title1",
+   "maxW": 3000
+  },
+  "n-invita-dos-amigas": {
+   "x": 0,
+   "y": 25746,
+   "text": "Invita a una amiga · tableros nuevos (seguimiento 356)",
+   "kind": "title1",
+   "maxW": 3000
+  },
+  "n-elige-tu-plan-capas": {
+   "x": 0,
+   "y": 27420,
+   "text": "Elige tu plan · tableros nuevos",
    "kind": "title1",
    "maxW": 3000
   }

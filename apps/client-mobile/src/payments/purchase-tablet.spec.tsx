@@ -49,13 +49,12 @@ describe("Buying a Plan on a tablet", () => {
     const footer = screen.getByTestId("plan-detail-footer");
     expect(within(footer).getByTestId("tablet-column")).toHaveStyle({ maxWidth: 480 });
 
-    // 08T, back one step: two Plan tiles to a row, 12 pt apart, each its own height.
+    // 08T, back one step: one layer for each Plan, as wide as the screen (follow-up 357).
     await fireEvent.press(screen.getByRole("button", { name: "Volver a Elige tu plan" }));
-    await waitFor(() => expect(screen.getByTestId("tablet-grid")).toBeOnTheScreen());
-    expect(screen.getByTestId("tablet-grid")).toHaveStyle({ gap: 12 });
-    const row = within(screen.getByTestId("tablet-grid-row"));
-    expect(row.getByTestId("plan-card-plan-8")).toBeOnTheScreen();
-    expect(row.getByTestId("plan-card-plan-12")).toBeOnTheScreen();
+    await waitFor(() => expect(screen.getByTestId("plan-card-plan-8")).toBeOnTheScreen());
+    expect(screen.getByTestId("plan-card-plan-8")).toHaveStyle({ paddingHorizontal: 56 });
+    expect(screen.getByTestId("plan-card-plan-12")).toBeOnTheScreen();
+    expect(screen.queryByTestId("tablet-grid")).toBeNull();
 
     // 10T: the QR beside the receipt, the footer in 480 pt.
     await fireEvent.press(screen.getByRole("button", { name: /^Paquete de 8 clases,/ }));

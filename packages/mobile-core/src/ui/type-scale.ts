@@ -42,6 +42,19 @@ function face(fontFamily: FaceName, fontSize: number, ratio: number) {
   return { fontFamily, fontSize, lineHeight: Math.round(fontSize * ratio) };
 }
 
+/** A title large enough to read tighter: 1 % less between its letters. */
+function tightTitle(fontSize: number, ratio = 1.04) {
+  return { ...face(typeFaces.display, fontSize, ratio), letterSpacing: -fontSize / 100 };
+}
+
+/** A code read letter by letter: 4 % between them. */
+function spacedCode(fontSize: number) {
+  return {
+    ...face(typeFaces.serif, fontSize, 1.1),
+    letterSpacing: Math.round(fontSize * 4) / 100,
+  };
+}
+
 export const textVariants = {
   "titulo-pagina": face(typeFaces.display, 34, 1.1),
   /** «Bienvenida a Emma Pilates Studio» alone (C27). */
@@ -53,6 +66,8 @@ export const textVariants = {
   "titulo-bloque": face(typeFaces.serif, 24, 1.2),
   /** Redesign: a section's title over a list. */
   "titulo-lista": face(typeFaces.serif, 20, 1.2),
+  /** A friend's name in «Tus invitadas» (follow-up 356). */
+  "titulo-18": face(typeFaces.serif, 18, 1.2),
   /** The main card's hour (344e, 344j): Crimson Pro SemiBold 28. */
   "hora-tarjeta": face(typeFaces.serif, 28, 1.15),
   /** A list's hour (344e, 344j): Crimson Pro SemiBold 22, read before the row's title;
@@ -63,6 +78,48 @@ export const textVariants = {
   "codigo-34": face(typeFaces.serif, 34, 1.15),
   "codigo-30": face(typeFaces.serif, 30, 1.15),
   "codigo-28": face(typeFaces.serif, 28, 1.15),
+  /** «Invita a una amiga» (follow-up 356): the title over the code, by the screen's width. */
+  "titulo-36": tightTitle(36),
+  "titulo-44": tightTitle(44),
+  "titulo-56": tightTitle(56),
+  "titulo-68": tightTitle(68),
+  /** «Elige tu plan» (follow-up 357): the title beside the friend, by the screen. */
+  "titulo-40": tightTitle(40),
+  "titulo-46": tightTitle(46),
+  "titulo-50": tightTitle(50),
+  "titulo-52": tightTitle(52),
+  "titulo-80": tightTitle(80),
+  "titulo-92": tightTitle(92),
+  /** «Muy pronto abrimos Emma Pilates Studio» there, in four lines. */
+  "titulo-27": tightTitle(27, 1.1),
+  "titulo-29": tightTitle(29, 1.1),
+  "titulo-32": tightTitle(32, 1.1),
+  "titulo-33": tightTitle(33, 1.1),
+  "titulo-42": tightTitle(42, 1.1),
+  "titulo-62": tightTitle(62, 1.1),
+  /** A Plan's layer: its classes, its price, its lines and its strong words. */
+  "clases-31": face(typeFaces.display, 31, 1.05),
+  "clases-34": face(typeFaces.display, 34, 1.05),
+  "clases-42": face(typeFaces.display, 42, 1.05),
+  "precio-24": face(typeFaces.serif, 24, 1.1),
+  "precio-29": face(typeFaces.serif, 29, 1.1),
+  "capa-14": face(typeFaces.regular, 14, 1.3),
+  "capa-16": face(typeFaces.regular, 16, 1.3),
+  "capa-14-600": face(typeFaces.semibold, 14, 1.25),
+  "capa-16-600": face(typeFaces.semibold, 16, 1.3),
+  "capa-15-600": face(typeFaces.semibold, 15, 1.3),
+  "capa-18-600": face(typeFaces.semibold, 18, 1.3),
+  /** The offer over the duration tabs on a tablet, and the tabs. */
+  "oferta-17": face(typeFaces.medium, 17, 1.35),
+  "duracion-15": face(typeFaces.semibold, 15, 1.2),
+  "duracion-17": face(typeFaces.semibold, 17, 1.2),
+  /** The line under that title on a tablet. */
+  "cuerpo-18": face(typeFaces.regular, 18, 1.4),
+  /** Its code, in the card's row (28, or 24 at 320 pt) or on its own (26, 21 from 15 letters). */
+  "codigo-tarjeta": spacedCode(28),
+  "codigo-26": spacedCode(26),
+  "codigo-24": spacedCode(24),
+  "codigo-21": spacedCode(21),
   cifra: face(typeFaces.serif, 26, 1.2),
   destacado: face(typeFaces.semibold, 19, 1.3),
   "titulo-fila": face(typeFaces.medium, 16, 1.35),
@@ -130,6 +187,21 @@ export const largeTextVariants: readonly TextVariant[] = [
   "cifra-grande",
   "cifra",
   "destacado",
+];
+
+/** The words of a layer in «Elige tu plan»: Plomo on each light one, Rosa empolvado too. */
+export const layerTextVariants: readonly TextVariant[] = [
+  "clases-31",
+  "clases-34",
+  "clases-42",
+  "precio-24",
+  "precio-29",
+  "capa-14",
+  "capa-16",
+  "capa-14-600",
+  "capa-15-600",
+  "capa-16-600",
+  "capa-18-600",
 ];
 
 /** One ink, and white on 600 (rule 5: never transparent). */

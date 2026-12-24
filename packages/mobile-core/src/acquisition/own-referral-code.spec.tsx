@@ -1,9 +1,9 @@
 import { onlineManager, QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { act, cleanup, fireEvent, render, waitFor } from "@testing-library/react-native";
+import { act, cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
 import * as Clipboard from "expo-clipboard";
 import type { ReactNode } from "react";
 
-import { EditReferralCode } from "./own-referral-code";
+import { EditReferralCode, ReferralCodeWaitLine } from "./own-referral-code";
 import { ShareableReferralCodeCard } from "./shareable-referral-code-card";
 
 jest.mock("expo-clipboard", () => ({ setStringAsync: jest.fn(async () => true) }));
@@ -230,6 +230,44 @@ describe("own referral code (BKM-017)", () => {
     });
 
     expect(await screen.findByText("Podrás cambiarlo de nuevo el jue 3 dic")).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Editar código" })).toBeNull();
+    jest.useRealTimers();
+  });
+
+  const iconAndLine = (fetcher: typeof fetch) => (
+    <>
+      <EditReferralCode fetcher={fetcher} look="icon" onChanged={jest.fn()} />
+      <ReferralCodeWaitLine fetcher={fetcher} />
+    </>
+  );
+
+  // Follow-up 356: the client's card sets «Editar» beside the code and the day under the card.
+  it("draws «Editar» with a pencil, and the wait line apart from it", async () => {
+    const editable = fetcherFor({
+      "GET /api/v1/referral-codes/current": () =>
+        json({ referralCode: "LUCIA", editableFrom: null }),
+    });
+    const screen = await render(iconAndLine(editable), { wrapper });
+
+    const edit = await screen.findByRole("button", { name: "Editar código" });
+    expect(edit).toHaveStyle({ minHeight: 44 });
+    expect(within(edit).getByText("Editar")).toBeOnTheScreen();
+    expect(
+      within(edit).getByTestId("glyph-pencil", { includeHiddenElements: true }),
+    ).toBeOnTheScreen();
+    expect(screen.queryByText(/Podrás cambiarlo/)).toBeNull();
+    await fireEvent.press(edit);
+    expect(await screen.findByText("Editar tu código")).toBeOnTheScreen();
+  });
+
+  it("leaves only the day it can change again, once, inside the 30 days", async () => {
+    jest.useFakeTimers({ now: new Date("2026-12-24T12:00:00.000Z") });
+    const waiting = fetcherFor({
+      "GET /api/v1/referral-codes/current": () =>
+        json({ referralCode: "LUCIA", editableFrom: "2027-01-23T12:00:00.000Z" }),
+    });
+    const screen = await render(iconAndLine(waiting), { wrapper });
+    expect(await screen.findAllByText("Podrás cambiarlo de nuevo el sáb 23 ene")).toHaveLength(1);
     expect(screen.queryByRole("button", { name: "Editar código" })).toBeNull();
     jest.useRealTimers();
   });

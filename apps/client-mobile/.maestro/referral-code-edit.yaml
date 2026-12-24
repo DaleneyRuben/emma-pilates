@@ -17,7 +17,7 @@ env:
     direction: DOWN
 - tapOn: "Invita a una amiga"
 - extendedWaitUntil:
-    visible: "Tu código"
+    visible: "Copiar código"
     timeout: 15000
 - tapOn: "Copiar código"
 - extendedWaitUntil:
@@ -63,3 +63,15 @@ env:
     timeout: 10000
 - assertVisible: "Podrás cambiarlo de nuevo el .*"
 - takeScreenshot: bkm017-client-5-actualizado
+# Follow-up 356: who she invited has its own screen.
+- scrollUntilVisible:
+    element:
+      id: "invitees-row"
+    direction: DOWN
+- tapOn:
+    id: "invitees-row"
+- extendedWaitUntil:
+    visible:
+      id: "invitees-column"
+    timeout: 10000
+- takeScreenshot: bkm017-client-6-invitadas

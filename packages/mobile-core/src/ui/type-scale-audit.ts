@@ -4,6 +4,7 @@ import { brand, rosa } from "./tokens";
 import {
   footerTextVariants,
   largeTextVariants,
+  layerTextVariants,
   maxTextScale,
   textTones,
   textVariants,
@@ -109,8 +110,13 @@ function auditText(node: RenderedNode, ground: string | undefined, opacity: numb
     if (style.color === textTones.ink && darkGrounds.has(ground)) {
       problems.push(`${label} is ink on ${ground}`);
     }
-    // 344l: on Rosa empolvado, text is rosa cacao, never Plomo.
-    if (style.color === textTones.ink && ground === brand.rosaEmpolvado) {
+    // 344l: on Rosa empolvado, text is rosa cacao, never Plomo; but in the
+    // approved layers of «Elige tu plan» (follow-up 357), at 5:1.
+    if (
+      style.color === textTones.ink &&
+      ground === brand.rosaEmpolvado &&
+      !layerTextVariants.includes(variant)
+    ) {
       problems.push(`${label} is Plomo on Rosa empolvado`);
     }
     // Follow-up 292: Destructivo reads only on white and the light grounds.

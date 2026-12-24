@@ -19,6 +19,8 @@ export const brand = {
   plomo: "#4A4A4A",
   rosaEmpolvado: "#DABDB8",
   arena: "#D8C9BB",
+  /** The third light layer of «Elige tu plan» (follow-up 357): Plomo on it is 6.38:1. */
+  arenaClara: "#E4D9CE",
   marfil: "#FAF7F2",
   rosaProfundo: rosa[600],
   /** Text, icons and links on Rosa empolvado (344l): 4.65:1. */

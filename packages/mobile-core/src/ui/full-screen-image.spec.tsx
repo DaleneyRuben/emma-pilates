@@ -1,5 +1,6 @@
 import { fireEvent, render as renderScreen, within } from "@testing-library/react-native";
 import type { ReactElement } from "react";
+import { StyleSheet } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { FullScreenImage } from "./full-screen-image";
@@ -119,6 +120,43 @@ describe("FullScreenImage", () => {
     await fireEvent(image, "load", { nativeEvent: { source: { height: 2000, width: 920 } } });
     expect(onRatio).toHaveBeenCalledWith(0.46);
     expect(image).toHaveStyle({ aspectRatio: 0.46, width: 236 });
+  });
+
+  // 5-14: on a tablet held sideways the picture pushed the note under the button.
+  it.each([
+    { found: "a tablet held sideways", height: 611, ratio: 0.46, width: 1280, drawn: 221 },
+    { found: "a photo on that tablet", height: 611, ratio: 0.75, width: 1280, drawn: 360 },
+    { found: "a phone with room", height: 660, ratio: 0.46, width: 390, drawn: 236 },
+    { found: "a screen too low to fit it", height: 400, ratio: 0.46, width: 320, drawn: 236 },
+  ])("keeps a receipt whole over its note on $found", async ({ drawn, height, ratio, width }) => {
+    const screen = await render(
+      <FullScreenImage
+        aspectRatio={ratio}
+        framed
+        label="Comprobante adjunto"
+        note="Revisa que se lean el monto, la fecha y el destinatario."
+        onClose={jest.fn()}
+        onRatio={jest.fn()}
+        title="Tu comprobante"
+        tone="light"
+        uri="file:///receipt.jpg"
+        visible
+      />,
+    );
+    const laidOut = (h: number, w: number) => ({
+      nativeEvent: { layout: { height: h, width: w, x: 0, y: 0 } },
+    });
+
+    await fireEvent(
+      screen.getByTestId("full-screen-image-scroll"),
+      "layout",
+      laidOut(height, width),
+    );
+    await fireEvent(screen.getByText(/^Revisa que se lean/), "layout", laidOut(48, 300));
+
+    const image = StyleSheet.flatten(screen.getByLabelText("Comprobante adjunto").props.style);
+    expect(Math.floor(image.width)).toBe(drawn);
+    expect(image.aspectRatio).toBe(ratio);
   });
 
   it("draws the light view's image whole no wider than a phone column", async () => {

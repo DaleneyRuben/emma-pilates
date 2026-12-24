@@ -1,5 +1,5 @@
 import { StatusBar } from "expo-status-bar";
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 import { Image, Modal, Pressable, StyleSheet, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
@@ -52,6 +52,10 @@ export function FullScreenImage({
 }) {
   const light = tone === "light";
   const tall = onRatio !== undefined && aspectRatio < 0.7;
+  const [page, setPage] = useState({ height: 0, width: 0 });
+  const [noteHeight, setNoteHeight] = useState(0);
+  const fitted =
+    onRatio === undefined ? null : widthOverNote({ aspectRatio, noteHeight, page, tall });
   const image =
     uri === null ? null : (
       <Image
@@ -68,7 +72,12 @@ export function FullScreenImage({
         style={
           light
             ? framed
-              ? [styles.framedImage, { aspectRatio }, tall && styles.tallImage]
+              ? [
+                  styles.framedImage,
+                  { aspectRatio },
+                  tall && styles.tallImage,
+                  fitted !== null && { width: fitted },
+                ]
               : styles.lightImage
             : styles.darkImage
         }
@@ -152,6 +161,7 @@ export function FullScreenImage({
             <ZoomableView
               scroll={{
                 contentContainerStyle: light ? styles.lightContent : styles.darkContent,
+                onLayout: ({ nativeEvent }) => setPage(nativeEvent.layout),
                 testID: "full-screen-image-scroll",
               }}
               style={styles.viewer}
@@ -159,7 +169,12 @@ export function FullScreenImage({
             >
               {framedImage}
               {note === undefined ? null : (
-                <Text style={styles.note} tone={light ? "ink" : "onDark"} variant="cuerpo">
+                <Text
+                  onLayout={({ nativeEvent }) => setNoteHeight(nativeEvent.layout.height)}
+                  style={styles.note}
+                  tone={light ? "ink" : "onDark"}
+                  variant="cuerpo"
+                >
                   {note}
                 </Text>
               )}
@@ -172,9 +187,37 @@ export function FullScreenImage({
   );
 }
 
+/** The phone column a framed picture keeps on a tablet. */
+const columnWidth = 480;
+/** C10v: 236 wide, so a phone screenshot shows whole over its note. */
+const tallWidth = 236;
+
+/**
+ * 5-14: on a tablet held sideways a receipt pushed its note under the button,
+ * so it narrows until both fit. Null where it already fits, and where fitting
+ * it would take more than a quarter of its width: there the page scrolls.
+ */
+function widthOverNote({
+  aspectRatio,
+  noteHeight,
+  page,
+  tall,
+}: {
+  aspectRatio: number;
+  noteHeight: number;
+  page: { height: number; width: number };
+  tall: boolean;
+}): number | null {
+  if (page.height === 0 || noteHeight === 0) return null;
+  const drawn = tall ? tallWidth : Math.min(columnWidth, page.width - 2 * spacing.lg);
+  // The page's own padding, the card's padding and lines, and the gap over the note.
+  const around = 5 * spacing.lg + 2;
+  const fits = (page.height - around - noteHeight) * aspectRatio;
+  return fits < drawn && fits >= drawn * 0.75 ? fits : null;
+}
+
 const styles = StyleSheet.create({
-  // C10v: 236 wide, so a phone screenshot shows whole over its note.
-  tallImage: { width: 236 },
+  tallImage: { width: tallWidth },
   banner: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm },
   close: {
     alignItems: "center",
@@ -192,7 +235,7 @@ const styles = StyleSheet.create({
   imageCard: {
     ...surfaces.card,
     alignItems: "center",
-    maxWidth: 480,
+    maxWidth: columnWidth,
     paddingHorizontal: 0,
     paddingVertical: spacing.lg,
     width: "100%",

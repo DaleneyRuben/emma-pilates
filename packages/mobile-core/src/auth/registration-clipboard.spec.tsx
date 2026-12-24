@@ -44,7 +44,7 @@ describe("«Crea tu cuenta» and a code on the clipboard", () => {
     const screen = await openRegistration(jest.fn().mockResolvedValue("lucia"));
 
     expect(await screen.findByText("¿Te invitó Lucía?")).toBeOnTheScreen();
-    expect(screen.getByText("Usa su código y tu primera clase es gratis.")).toBeOnTheScreen();
+    expect(screen.getByText("Usa su código al crear tu cuenta.")).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("button", { name: "Usar código LUCIA" }));
 
     await waitFor(() =>
@@ -68,7 +68,7 @@ describe("«Crea tu cuenta» and a code on the clipboard", () => {
     });
     expect(screen.getByTestId("glyph-gift", hidden)).toHaveProp("width", 28);
     expect(title).toHaveStyle({ textAlign: "center" });
-    expect(screen.getByText("Usa su código y tu primera clase es gratis.")).toHaveStyle({
+    expect(screen.getByText("Usa su código al crear tu cuenta.")).toHaveStyle({
       textAlign: "center",
     });
   });

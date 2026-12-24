@@ -1,9 +1,9 @@
 import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
-import { Dimensions, Share, StyleSheet } from "react-native";
+import { Dimensions, Share } from "react-native";
 
 import App from "../../App";
-import { createClientRuntime, jsonResponse, routeFetcher } from "../test-support";
+import { createClientRuntime, jsonResponse, routeFetcher, studioRules } from "../test-support";
 
 jest.setTimeout(20_000);
 
@@ -15,7 +15,10 @@ const profile = {
   referralCode: "LUCIA",
 };
 
-const routes = (referrals: unknown[], codeActive = true) => ({
+/** One free class a month, not given yet: the studio's rule from 1.7.0. */
+const freshMonth = { monthlyFreeClassesGiven: 0, monthlyInviteLimit: 1, monthlyInvitesLeft: 1 };
+
+const routes = (referrals: unknown[], codeActive = true, more: object = freshMonth) => ({
   "/api/v1/clients/current": () => jsonResponse(profile),
   "/api/v1/clients/current/subscription": () =>
     jsonResponse({ status: "none", subscription: null }),
@@ -23,7 +26,7 @@ const routes = (referrals: unknown[], codeActive = true) => ({
   "/api/v1/clients/current/credit": () =>
     jsonResponse({ availableCentavos: 0, reservedCentavos: 0, activity: [] }),
   "/api/v1/clients/current/referrals": () =>
-    jsonResponse({ referralCode: "LUCIA", codeActive, referrals }),
+    jsonResponse({ referralCode: "LUCIA", codeActive, referrals, ...more }),
   "/api/v1/referral-codes/current": () =>
     jsonResponse({ referralCode: "LUCIA", editableFrom: null }),
 });
@@ -45,214 +48,248 @@ async function openInvita(fetcher: ReturnType<typeof routeFetcher>) {
   return screen;
 }
 
-describe("Invita a una amiga (BKM-014)", () => {
+const friend = (name: string, invitationStatus: string, more: object = {}) => ({
+  referredClientId: name,
+  referredName: name,
+  state: "pending",
+  invitationStatus,
+  freeClass: true,
+  inviteReward: "none",
+  createdAt: "2026-09-10T15:00:00.000Z",
+  awardedAt: null,
+  awardCentavos: null,
+  ...more,
+});
+
+const hidden = { includeHiddenElements: true };
+
+const mockWindow = (window: { fontScale?: number; height: number; width: number }) =>
+  jest.spyOn(Dimensions, "get").mockReturnValue({ fontScale: 1, scale: 2, ...window });
+
+/** A tablet's tab bar answers to its test ID. */
+async function openInvitaOnTablet(fetcher: ReturnType<typeof routeFetcher>) {
+  const screen = await render(<App runtime={createClientRuntime(fetcher)} />);
+  await waitFor(() => expect(screen.getByTestId("tab-profile", hidden)).toBeOnTheScreen(), {
+    timeout: 10_000,
+  });
+  await fireEvent.press(screen.getByTestId("tab-profile", hidden));
+  await fireEvent.press(await screen.findByRole("button", { name: "Invita a una amiga" }));
+  return screen;
+}
+
+describe("Invita a una amiga (BKM-014, follow-up 356)", () => {
   afterEach(async () => {
     await cleanup();
     clearMobileQueryCache();
+    jest.restoreAllMocks();
   });
 
-  it("shows the referral code, shares it, and lists referred friends with their status", async () => {
+  it("says what she wins, shows her code and shares it with the link", async () => {
     const share = jest.spyOn(Share, "share").mockResolvedValue({ action: "sharedAction" } as never);
-    const screen = await openInvita(
-      routeFetcher(
-        routes([
-          {
-            referredClientId: "client-2",
-            referredName: "Sofía G.",
-            state: "awarded",
-            invitationStatus: "bought",
-            createdAt: "2026-09-10T15:00:00.000Z",
-            awardedAt: "2026-09-12T15:00:00.000Z",
-            awardCentavos: null,
-          },
-          {
-            referredClientId: "client-3",
-            referredName: "Mariana P.",
-            state: "pending",
-            invitationStatus: "registered",
-            createdAt: "2026-09-18T15:00:00.000Z",
-            awardedAt: null,
-            awardCentavos: null,
-          },
-        ]),
-      ),
-    );
+    const screen = await openInvita(routeFetcher(routes([])));
 
-    await waitFor(() => {
-      expect(screen.getByText("LUCIA")).toBeOnTheScreen();
-    });
-    expect(screen.getByText("Invita a una amiga")).toBeOnTheScreen();
-    // Walkthrough n.º 10: the code readable, «Cómo funciona» in three steps.
-    expect(screen.getByText("LUCIA")).toHaveProp("selectable", true);
-    expect(screen.getByText("Cómo funciona")).toBeOnTheScreen();
-    // FIX-082 (Invita option A): three plain lines, no numbered discs.
-    expect(screen.getByText("1. Compartes tu código.")).toBeOnTheScreen();
-    expect(screen.getByText("2. Tu amiga toma una clase gratis.")).toBeOnTheScreen();
-    expect(screen.getByText("3. Si compra su primer plan, tú ganas una clase.")).toBeOnTheScreen();
-    // Owner, 26 Nov (C16): the shorter footnote.
-    expect(screen.getByText("Puedes invitar a una amiga por mes.")).toBeOnTheScreen();
-    expect(screen.queryByText("Tu crédito")).toBeNull();
-    expect(screen.queryByText(/crédito/i)).toBeNull();
-    expect(screen.queryByText(/Bs/)).toBeNull();
-    expect(screen.getByText("Tus invitadas")).toBeOnTheScreen();
-    expect(screen.getByText("Sofía G.")).toBeOnTheScreen();
-    expect(screen.getByText("Compró su plan")).toBeOnTheScreen();
-    expect(screen.getByText("Mariana P.")).toBeOnTheScreen();
-    expect(screen.getByText("Registrada")).toBeOnTheScreen();
+    expect(await screen.findByText("LUCIA")).toHaveProp("selectable", true);
+    const title = screen.getByRole("header", { name: "Gana una clase por cada amiga" });
+    expect(title).toHaveStyle({ fontFamily: "Oranienbaum_400Regular", fontSize: 44 });
+    expect(screen.getByText("Cuando compre su primer plan.")).toBeOnTheScreen();
+    expect(screen.getByTestId("invite-friends", hidden)).toBeOnTheScreen();
+    expect(screen.getByTestId("invite-circle", hidden)).toBeOnTheScreen();
+    // Over the app's own ground, its blob and its branch (follow-up 358).
+    let page = screen.getByTestId("invite-friends", hidden).parent;
+    while (page !== null && page.type !== "RNSScreenContentWrapper") page = page.parent;
+    expect(within(page!).getByTestId("ground-top-blob", hidden)).toBeOnTheScreen();
+    expect(within(page!).getByTestId("ground-decoration-rama", hidden)).toBeOnTheScreen();
+    // The header stands where the layout puts it, and does not stretch to the edges itself.
+    const header = within(screen.getByTestId("invite-header")).getByTestId("screen-header");
+    expect(within(header).getByRole("button", { name: "Volver a Perfil" })).toBeOnTheScreen();
+    expect(header).not.toHaveStyle({ paddingTop: 16 });
+    for (const gone of ["Invita a una amiga", "Cómo funciona", /amiga por mes/, /crédito/i, /Bs/]) {
+      expect(screen.queryByText(gone)).toBeNull();
+    }
 
     await fireEvent.press(screen.getByRole("button", { name: "Compartir tu código" }));
     // Walkthrough n.º 13 (C16g): the system's own share sheet, with the link.
-    expect(share).toHaveBeenCalledWith(
-      expect.objectContaining({
-        message:
-          "Únete a Emma Pilates Studio con mi código LUCIA: tu primera clase es gratis. https://links.emmapilatesstudio.com/client/invite/LUCIA",
+    // R22: no promise of a class, her month's may be gone.
+    expect(share).toHaveBeenCalledWith({
+      message:
+        "Únete a Emma Pilates Studio con mi código LUCIA. https://links.emmapilatesstudio.com/client/invite/LUCIA",
+    });
+  });
+
+  it("sets a short code in one row with «Copiar» and «Editar»", async () => {
+    mockWindow({ height: 844, width: 390 });
+    const screen = await openInvita(routeFetcher(routes([])));
+
+    const card = await screen.findByTestId("referral-code-card");
+    expect(card).toHaveStyle({
+      backgroundColor: "#FFFDFA",
+      borderColor: "#DABDB8",
+      flexDirection: "row",
+      minHeight: 58,
+    });
+    expect(within(card).getByText("LUCIA")).toHaveStyle({
+      color: "#6A4643",
+      fontFamily: "CrimsonPro_600SemiBold",
+      fontSize: 28,
+    });
+    expect(await within(card).findByRole("button", { name: "Editar código" })).toBeOnTheScreen();
+    const copy = within(card).getByRole("button", { name: "Copiar código" });
+    expect(copy).toHaveStyle({ minHeight: 44 });
+    await fireEvent.press(copy);
+    expect(await screen.findByText("Código copiado")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Compartir tu código" })).toHaveStyle({
+      backgroundColor: "#93615D",
+      minHeight: 56,
+    });
+  });
+
+  it("gives a long code a row of its own", async () => {
+    const referralCode = "GILIAN-PILATES-LAPAZ";
+    const screen = await openInvita(
+      routeFetcher(routes([], true, { ...freshMonth, referralCode })),
+    );
+
+    expect(await screen.findByText(referralCode)).toHaveStyle({ fontSize: 21 });
+    expect(screen.getByText(referralCode)).toHaveProp("numberOfLines", 1);
+    expect(screen.getByTestId("referral-code-card")).toHaveStyle({ flexDirection: "column" });
+  });
+
+  it("says under the card when a code just changed can change again", async () => {
+    const editableFrom = new Date(Date.now() + 20 * 86_400_000).toISOString();
+    const screen = await openInvita(
+      routeFetcher({
+        ...routes([]),
+        "/api/v1/referral-codes/current": () =>
+          jsonResponse({ referralCode: "LUCIA", editableFrom }),
       }),
     );
-    share.mockRestore();
+
+    const line = await screen.findByText(/^Podrás cambiarlo de nuevo el /);
+    expect(line).toBeOnTheScreen();
+    const card = within(screen.getByTestId("referral-code-card"));
+    expect(card.queryByText(/^Podrás cambiarlo/)).toBeNull();
+    expect(card.getByRole("button", { name: "Copiar código" })).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Editar código" })).toBeNull();
   });
 
-  // Round 2 (C16s, 16Ts): only a won class gets a line under her status.
-  it("adds a line only under a friend who earned the host a class", async () => {
-    const friend = (id: string, invitationStatus: string) => ({
-      referredClientId: id,
-      referredName: `Amiga ${id}`,
-      state: invitationStatus === "bought" ? "awarded" : "pending",
-      invitationStatus,
-      createdAt: "2026-09-10T15:00:00.000Z",
-      awardedAt: null,
-      awardCentavos: null,
-    });
-    const screen = await openInvita(
-      routeFetcher(
-        routes([friend("1", "bought"), friend("2", "class_booked"), friend("3", "registered")]),
-      ),
-    );
+  // R22: what is left of the month, as the API counts it.
+  it.each([
+    [freshMonth, "Tu próxima amiga recibe 1 clase gratis."],
+    [
+      { monthlyFreeClassesGiven: 1, monthlyInviteLimit: 1, monthlyInvitesLeft: 0 },
+      "Ya regalaste tu clase gratis. El próximo mes tienes otra.",
+    ],
+  ])("says what is left of the month (%#)", async (month, line) => {
+    const screen = await openInvita(routeFetcher(routes([], true, month)));
 
-    expect(await screen.findByText("Ganaste 1 clase")).toBeOnTheScreen();
-    expect(screen.getByText("Clase reservada")).toBeOnTheScreen();
-    expect(screen.queryByText("Si compra su primer plan, ganas una clase.")).toBeNull();
-    expect(screen.queryByText("Todavía no reservó su clase gratis.")).toBeNull();
-    expect(screen.queryByText(/Ya está en tu plan/)).toBeNull();
+    expect(await screen.findByLabelText(line)).toBe(screen.getByTestId("invite-month"));
   });
 
-  // Testing session (#20 + #22): a friend who registered while the code was
-  // not active got no Guest Pass, so her row promises no free class.
-  it("promises no free class to a friend who never got one", async () => {
-    const screen = await openInvita(
-      routeFetcher(
-        routes([
-          {
-            referredClientId: "rosa",
-            referredName: "Rosa A.",
-            state: "pending",
-            invitationStatus: "registered",
-            freeClass: false,
-            createdAt: "2026-09-10T15:00:00.000Z",
-            awardedAt: null,
-            awardCentavos: null,
-          },
-        ]),
-      ),
-    );
+  it("works with an API that sends no month, and names no number", async () => {
+    const screen = await openInvita(routeFetcher(routes([], true, {})));
 
-    expect(await screen.findByText("No recibió la clase gratis.")).toBeOnTheScreen();
-    expect(screen.queryByText("Todavía no reservó su clase gratis.")).toBeNull();
+    expect(await screen.findByRole("button", { name: "Compartir tu código" })).toBeOnTheScreen();
+    expect(screen.queryByTestId("invite-month")).toBeNull();
+    expect(screen.queryByText(/gratis/)).toBeNull();
   });
 
   // Walkthrough n.º 22 (C16h): without a paid Plan in force the code gives no
   // class yet, so the card asks for a Plan instead of sharing.
   it("asks a host without a paid Plan to buy one instead of sharing", async () => {
-    const screen = await openInvita(routeFetcher(routes([], false)));
+    const screen = await openInvita(
+      routeFetcher({
+        ...routes([], false, {}),
+        "/api/v1/studio-rules": () => jsonResponse({ ...studioRules, invitesPerHostPerMonth: 1 }),
+      }),
+    );
 
-    expect(await screen.findByText("Se activa cuando compres un plan.")).toBeOnTheScreen();
-    expect(screen.getByText("LUCIA")).toBeOnTheScreen();
-    expect(screen.queryByRole("button", { name: "Compartir tu código" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Editar código" })).toBeNull();
-    expect(screen.getByRole("button", { name: "Comprar un plan" })).toBeOnTheScreen();
-    // C16h: the rose card with the solid «Comprar un plan» under it (344p #3),
-    // and no «Tus invitadas» while there are none.
-    const card = screen.getByTestId("referral-code-card");
-    expect(card).toHaveStyle({ backgroundColor: "#DABDB8" });
-    expect(within(card).queryByRole("button")).toBeNull();
+    const card = within(await screen.findByTestId("referral-code-card"));
+    expect(card.getByLabelText("Se activa cuando compres un plan.")).toBeOnTheScreen();
+    expect(card.getByText("LUCIA")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Comprar un plan" })).toHaveStyle({
       backgroundColor: "#93615D",
     });
-    expect(screen.queryByText("Tus invitadas")).toBeNull();
-  });
-
-  // BKM-017: copy next to the code, and «Editar código» on the card. FIX-082
-  // (Invita option A): one white card, the code in Lora, a 44 pt outlined copy
-  // icon, «Compartir tu código» right under it and «Editar código» centred.
-  // C16, C16s, C16g (walkthrough 291): the deep-rose hero, like the Staff one.
-  it("holds the code, copy, share and edit on one deep-rose card", async () => {
-    const screen = await openInvita(routeFetcher(routes([])));
-
-    const card = await screen.findByTestId("referral-code-card");
-    expect(card).toHaveStyle({ backgroundColor: "#DABDB8", borderRadius: 24 });
-    expect(screen.getByText("Tu código")).toBeOnTheScreen();
-    // Follow-up 285: the code is `cifra-grande`, with no hand-made spacing.
-    expect(screen.getByText("LUCIA")).toHaveStyle({
-      color: "#6A4643",
-      fontFamily: "CrimsonPro_600SemiBold",
-      fontSize: 34,
-    });
-    expect(StyleSheet.flatten(screen.getByText("LUCIA").props.style).letterSpacing).toBeUndefined();
-    const copy = screen.getByRole("button", { name: "Copiar código" });
-    expect(copy).toHaveStyle({ minHeight: 44 });
-    expect(within(copy).getByText("Copiar")).toHaveStyle({ color: "#6A4643" });
-    expect(screen.getAllByRole("button", { name: "Compartir tu código" })).toHaveLength(1);
-    const shareButton = screen.getByRole("button", { name: "Compartir tu código" });
-    expect(shareButton).toHaveStyle({ backgroundColor: "#93615D", borderRadius: 18 });
     expect(
-      within(shareButton).getByTestId("button-icon-share", { includeHiddenElements: true }),
+      await screen.findByLabelText("Con un plan, tu próxima amiga recibe 1 clase gratis."),
     ).toBeOnTheScreen();
-
-    await fireEvent.press(copy);
-    expect(await screen.findByText("Código copiado")).toBeOnTheScreen();
-    expect(await screen.findByRole("button", { name: "Editar código" })).toBeOnTheScreen();
+    for (const name of ["Compartir tu código", "Copiar código", "Editar código"]) {
+      expect(screen.queryByRole("button", { name })).toBeNull();
+    }
+    expect(screen.queryByTestId("invitees-row")).toBeNull();
   });
 
-  it("encourages inviting friends when nobody has been invited yet", async () => {
+  it("opens «Tus invitadas» with each friend's status and what the host won", async () => {
+    const screen = await openInvita(
+      routeFetcher(
+        routes([
+          friend("Sofía G.", "bought", { inviteReward: "granted" }),
+          // R22: she bought, and the API says no class was won; nothing is deduced.
+          friend("Ana T.", "bought"),
+          friend("Carla M.", "class_booked"),
+          friend("Paola V.", "registered", { freeClass: false }),
+        ]),
+      ),
+    );
+
+    await fireEvent.press(await screen.findByRole("button", { name: "Tus invitadas, 4" }));
+
+    expect(await screen.findByRole("header", { name: "Tus invitadas" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Volver a Invita a una amiga" })).toBeOnTheScreen();
+    expect(screen.getAllByText("Compró su plan")).toHaveLength(2);
+    expect(screen.getAllByText("Ganaste 1 clase")).toHaveLength(1);
+    expect(screen.getByText("Clase reservada")).toBeOnTheScreen();
+    expect(screen.getByText("Registrada")).toBeOnTheScreen();
+    // Owner, 24 Dec: a friend with no free class reads like the others.
+    expect(screen.queryByText(/No recibió/)).toBeNull();
+  });
+
+  it("opens an empty list from a row with no number", async () => {
     const screen = await openInvita(routeFetcher(routes([])));
 
-    await waitFor(() => {
-      expect(screen.getByText("LUCIA")).toBeOnTheScreen();
-    });
-    // FIX-082: plain text, not a card with its own button.
-    // Round 2 (C16b): the one sentence.
-    expect(screen.getByText("Aún no invitaste a nadie.")).toBeOnTheScreen();
-    expect(screen.getAllByRole("button", { name: "Compartir tu código" })).toHaveLength(1);
-    expect(screen.queryByRole("button", { name: "Compartir" })).toBeNull();
+    await fireEvent.press(await screen.findByRole("button", { name: "Tus invitadas" }));
+    expect(await screen.findByText("Aún no invitaste a nadie.")).toBeOnTheScreen();
   });
 
-  // Follow-up 289 (16T): two equal columns on a tablet.
-  it("puts the code and how it works beside «Tus invitadas» on a tablet", async () => {
-    jest
-      .spyOn(Dimensions, "get")
-      .mockReturnValue({ fontScale: 1, height: 1194, scale: 2, width: 834 });
-    try {
-      const screen = await render(<App runtime={createClientRuntime(routeFetcher(routes([])))} />);
-      const hidden = { includeHiddenElements: true };
-      await waitFor(() => expect(screen.getByTestId("tab-profile", hidden)).toBeOnTheScreen(), {
-        timeout: 10_000,
-      });
-      await fireEvent.press(screen.getByTestId("tab-profile", hidden));
-      await waitFor(() =>
-        expect(screen.getByRole("button", { name: "Invita a una amiga" })).toBeOnTheScreen(),
-      );
-      await fireEvent.press(screen.getByRole("button", { name: "Invita a una amiga" }));
+  it("fits a 320 pt phone and large type", async () => {
+    mockWindow({ fontScale: 1.5, height: 568, width: 320 });
+    const screen = await openInvita(routeFetcher(routes([])));
 
-      await waitFor(() => expect(screen.getByText("LUCIA")).toBeOnTheScreen());
-      const left = screen.getByTestId("tablet-columns-left");
-      const right = screen.getByTestId("tablet-columns-right");
-      expect(left).toHaveStyle({ flex: 1 });
-      expect(right).toHaveStyle({ flex: 1 });
-      expect(within(left).getByTestId("referral-code-card")).toBeOnTheScreen();
-      expect(within(left).getByTestId("referral-how-it-works")).toBeOnTheScreen();
-      expect(within(right).getByText("Tus invitadas")).toBeOnTheScreen();
-      expect(within(right).getByTestId("referrals-empty")).toBeOnTheScreen();
-    } finally {
-      jest.restoreAllMocks();
-    }
+    expect(await screen.findByText("LUCIA")).toHaveStyle({ fontSize: 24 });
+    expect(screen.getByTestId("referral-code-card")).toHaveStyle({ flexDirection: "column" });
+    expect(screen.getByTestId("invite-column")).toHaveStyle({ paddingHorizontal: 16 });
+    const title = screen.getByRole("header", { name: "Gana una clase por cada amiga" });
+    expect(title).toHaveStyle({ fontSize: 36 });
+    expect(title).toHaveProp("maxFontSizeMultiplier", 1.2);
+  });
+
+  it.each([
+    ["upright", { height: 1194, width: 834 }, 68],
+    ["on its side", { height: 834, width: 1194 }, 56],
+  ])("keeps the code in a 460 pt column on a tablet, %s", async (_name, window, fontSize) => {
+    mockWindow(window);
+    const screen = await openInvitaOnTablet(routeFetcher(routes([])));
+
+    expect(await screen.findByText("LUCIA")).toBeOnTheScreen();
+    expect(screen.getByTestId("invite-column")).toHaveStyle({ alignSelf: "center", width: 460 });
+    expect(screen.getByRole("header", { name: "Gana una clase por cada amiga" })).toHaveStyle({
+      fontSize,
+    });
+    await fireEvent.press(screen.getByRole("button", { name: "Tus invitadas" }));
+    expect(await screen.findByTestId("invitees-column")).toHaveStyle({ maxWidth: 640 });
+    expect(screen.getByRole("header", { name: "Tus invitadas" })).toHaveStyle({ fontSize: 44 });
+  });
+
+  it("keeps the friends and the title when the code cannot load", async () => {
+    const screen = await openInvita(
+      routeFetcher({
+        ...routes([]),
+        "/api/v1/clients/current/referrals": () => jsonResponse({ code: "unexpected" }, 500),
+      }),
+    );
+
+    expect(
+      await screen.findByText("No pudimos cargar tus invitaciones.", {}, { timeout: 10_000 }),
+    ).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "Gana una clase por cada amiga" })).toBeOnTheScreen();
   });
 });

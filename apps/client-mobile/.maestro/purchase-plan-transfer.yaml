@@ -22,11 +22,11 @@ env:
       id: "plan-card-.*"
     timeout: 15000
 - takeScreenshot: client-purchase-1-plans
-# The first card is the «Clase suelta» anchor (C08c); index 1 is the first
-# Plan of the Mensual tab.
+# The first layer is the first Plan of the Mensual tab; the «Clase suelta» is
+# the last one (follow-up 357).
 - tapOn:
     id: "plan-card-.*"
-    index: 1
+    index: 0
 - extendedWaitUntil:
     visible:
       id: "plan-continue-to-payment"

@@ -5,6 +5,7 @@ import {
   SectionTitle,
   spacing,
   Text,
+  useStudioRules,
 } from "@pilates/mobile-core";
 
 import { useTitleGap } from "../ui/title-gap";
@@ -24,6 +25,7 @@ export function StudioRulesScreen() {
   const fetcher = useClientFetcher();
   const window = useCancellationWindow(fetcher);
   const guest = useIsGuest(fetcher);
+  const freeClassesPerMonth = useStudioRules(fetcher)?.invitesPerHostPerMonth;
   return (
     <Screen style={titleGap}>
       <ScreenTopBar
@@ -33,7 +35,7 @@ export function StudioRulesScreen() {
         title="Cómo funciona el estudio"
       />
       <FootScrollView contentContainerStyle={styles.content}>
-        {studioRuleSections(window, guest).map((section) => (
+        {studioRuleSections(window, guest, freeClassesPerMonth).map((section) => (
           <View key={section.title} testID={`studio-rules-${section.title}`}>
             <SectionTitle>{section.title}</SectionTitle>
             <ProfileRowCard>

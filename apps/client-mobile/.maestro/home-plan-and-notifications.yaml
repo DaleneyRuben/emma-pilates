@@ -81,7 +81,7 @@ env:
 - tapOn:
     text: "Invita a una amiga"
 - extendedWaitUntil:
-    visible: "Cómo funciona"
+    visible: "Gana una clase por cada amiga"
     timeout: 15000
 - takeScreenshot: client-home-2-referidos
 - tapOn: "Volver.*"
