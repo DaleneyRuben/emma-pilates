@@ -143,4 +143,35 @@ describe('notification catalog (ADR-0070)', () => {
       lockScreen: 'entry',
     });
   });
+
+  // Audit finding 4-13 (owner, 2026-12-24): they say what they are about.
+  it.each([
+    ['founder_membership_lost', 'entry'],
+    ['purchase_voided', 'entry'],
+    ['payment_regularized', 'entry'],
+    [
+      'payment_observed',
+      { title: 'Revisa tu pago', body: 'Revisa tu pago en la app.' },
+    ],
+    [
+      'payment_regularization_rejected',
+      { title: 'Comprobante rechazado', body: 'Revisa tu pago en la app.' },
+    ],
+    [
+      'evaluation_rescheduled',
+      {
+        title: 'Cambio en tu agenda',
+        body: 'El estudio hizo un cambio en tu agenda. Abre la app para ver el detalle.',
+      },
+    ],
+    [
+      'evaluation_reschedule_required',
+      {
+        title: 'Cambio en tu agenda',
+        body: 'El estudio hizo un cambio en tu agenda. Abre la app para ver el detalle.',
+      },
+    ],
+  ])('says what %s is about, without a sound', (type, lockScreen) => {
+    expect(presentNotification(type)).toEqual({ sound: false, lockScreen });
+  });
 });
