@@ -104,25 +104,6 @@ export class ClientInactiveInviteDto {
   hostFirstName!: string;
 }
 
-export class ClientInviteWithoutClassDto {
-  @ApiProperty({ example: 'Lucía' })
-  hostFirstName!: string;
-
-  @ApiProperty({
-    enum: ['monthly_limit'],
-    description:
-      'monthly_limit: other friends already had every free class of the host that month',
-  })
-  reason!: 'monthly_limit';
-
-  @ApiProperty({
-    format: 'date',
-    description:
-      'The day she registered (verified her email), in La Paz: its month is the one with no free class left',
-  })
-  registeredOn!: string;
-}
-
 export class ClientSubscriptionSummaryDto {
   @ApiProperty({ format: 'uuid' })
   id!: string;
@@ -268,13 +249,6 @@ export class ClientSubscriptionDto {
       "With no Plan ever: she registered with a Client's code that gave her no free class, because that host has no paid Plan (walkthrough n.º 22). Absent otherwise.",
   })
   inactiveInvite?: ClientInactiveInviteDto;
-
-  @ApiPropertyOptional({
-    type: ClientInviteWithoutClassDto,
-    description:
-      "With no Plan ever: she registered with the code of a Client who had a paid Plan and no invitation left that month, so she has no free class (1.7.0). It is about the day she registered. If the host's Plan has ended since, inactiveInvite comes too, as before: show this one. Absent otherwise.",
-  })
-  inviteWithoutClass?: ClientInviteWithoutClassDto;
 
   @ApiPropertyOptional({
     type: ClientPauseDto,

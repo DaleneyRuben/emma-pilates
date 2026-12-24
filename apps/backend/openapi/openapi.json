@@ -15623,32 +15623,6 @@
           "hostFirstName"
         ]
       },
-      "ClientInviteWithoutClassDto": {
-        "type": "object",
-        "properties": {
-          "hostFirstName": {
-            "type": "string",
-            "example": "Lucía"
-          },
-          "reason": {
-            "type": "string",
-            "enum": [
-              "monthly_limit"
-            ],
-            "description": "monthly_limit: other friends already had every free class of the host that month"
-          },
-          "registeredOn": {
-            "type": "string",
-            "format": "date",
-            "description": "The day she registered (verified her email), in La Paz: its month is the one with no free class left"
-          }
-        },
-        "required": [
-          "hostFirstName",
-          "reason",
-          "registeredOn"
-        ]
-      },
       "ClientPauseDto": {
         "type": "object",
         "properties": {
@@ -15778,14 +15752,6 @@
             "allOf": [
               {
                 "$ref": "#/components/schemas/ClientInactiveInviteDto"
-              }
-            ]
-          },
-          "inviteWithoutClass": {
-            "description": "With no Plan ever: she registered with the code of a Client who had a paid Plan and no invitation left that month, so she has no free class (1.7.0). It is about the day she registered. If the host's Plan has ended since, inactiveInvite comes too, as before: show this one. Absent otherwise.",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/ClientInviteWithoutClassDto"
               }
             ]
           },

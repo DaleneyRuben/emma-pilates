@@ -1,4 +1,3 @@
-import type { InviteWithoutClass } from './prisma-inactive-invite';
 import type { AuthenticatedPrincipal } from '../../system-identity/authentication/resolve-authenticated-principal';
 import type { SubscriptionSummary } from '../catalog/catalog-repository';
 import { BookingAccessDeniedError } from '../commands/create-booking';
@@ -132,8 +131,6 @@ export type ClientSubscriptionView = {
   freezeMovesNextPlan?: true;
   /** With no Plan: her friend's code gave her no free class (n.º 22, C02j). */
   inactiveInvite?: { hostFirstName: string };
-  /** With no Plan: her friend had no invitation left that month (R22). */
-  inviteWithoutClass?: InviteWithoutClass;
   /** Follow-up 331: an Observation holds the current Plan. */
   pause?: ClientPause;
   /** Follow-up 331: the expired Plan's sale was voided on this date. */
@@ -175,7 +172,6 @@ type LoadClientSubscriptionDependencies = {
   readInactiveInvite?(
     clientId: string,
   ): Promise<{ hostFirstName: string } | null>;
-  readInviteWithoutClass?(clientId: string): Promise<InviteWithoutClass | null>;
   readPause?(subscriptionId: string): Promise<ClientPause | null>;
   readClassesRanOut?(subscriptionId: string): Promise<boolean>;
   readVoidedOn?(subscriptionId: string): Promise<string | null>;
@@ -214,7 +210,6 @@ type SubscriptionLookup = {
   readInactiveInvite?(
     clientId: string,
   ): Promise<{ hostFirstName: string } | null>;
-  readInviteWithoutClass?(clientId: string): Promise<InviteWithoutClass | null>;
   readPause?(subscriptionId: string): Promise<ClientPause | null>;
   readClassesRanOut?(subscriptionId: string): Promise<boolean>;
   readVoidedOn?(subscriptionId: string): Promise<string | null>;
@@ -362,10 +357,6 @@ export const describeSubscription = async (
     latest === null
       ? ((await dependencies.readInactiveInvite?.(clientId)) ?? null)
       : null;
-  const inviteWithoutClass =
-    latest === null
-      ? ((await dependencies.readInviteWithoutClass?.(clientId)) ?? null)
-      : null;
   const voidedOn =
     latest === null
       ? null
@@ -380,7 +371,6 @@ export const describeSubscription = async (
         freeze: null,
         canRequestFreeze: false,
         ...(inactiveInvite === null ? {} : { inactiveInvite }),
-        ...(inviteWithoutClass === null ? {} : { inviteWithoutClass }),
       }
     : {
         status: 'expired',

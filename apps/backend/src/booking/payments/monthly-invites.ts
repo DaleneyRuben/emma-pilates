@@ -11,8 +11,8 @@ type Reader = Pick<
 /**
  * The one count of the free classes a host gives in a month: the Guest Passes
  * of the friends who registered in it and the ones that still wait (booking
- * ADR-0021). What opens a pass, what she is told and what the invite page
- * promises all read it.
+ * ADR-0021). What opens a pass, what the host is told and what the invite
+ * page promises all read it.
  */
 export const readMonthlyInvites = async (
   reader: Reader,
@@ -21,8 +21,6 @@ export const readMonthlyInvites = async (
     at: Date;
     /** The friend it is asked for, who does not take her own place. */
     friendClientId?: string;
-    /** Leaves out the friends who registered after that moment. */
-    until?: Date;
   },
 ): Promise<MonthlyInvites> => {
   const waiting = await readWaitingInvitations(
@@ -45,7 +43,7 @@ export const readMonthlyInvites = async (
       ...waiting
         .filter(({ friendClientId }) => friendClientId !== input.friendClientId)
         .map(({ registeredAt }) => registeredAt),
-    ].filter((at) => input.until === undefined || at <= input.until),
+    ],
     limit: (await readInviteLimits(reader)).at(input.at),
   });
 };
