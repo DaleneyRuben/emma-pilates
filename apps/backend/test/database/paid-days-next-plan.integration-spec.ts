@@ -103,6 +103,16 @@ describe('the paid days of two plans in a row with a pause around them', () => {
     ]);
   });
 
+  it('keeps the days of both when a pause goes from the first to the next', async () => {
+    const one = await reached('Pasa');
+    const pause = await world.healthPauseOn(one.clientId, '2026-10-01');
+    await world.changePause(pause, '2026-11-24', '2026-11-26');
+    expect(await one.both()).toEqual([
+      ['2026-09-21 → 2026-10-20', 30],
+      ['2026-10-21 → 2026-12-02', 30],
+    ]);
+  });
+
   describe('a pause beyond the renewal that is brought onto its first day', () => {
     const brought = async (name: string, dates: Pause) => {
       const one = await world.renewed(

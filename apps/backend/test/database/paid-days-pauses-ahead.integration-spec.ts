@@ -127,6 +127,20 @@ describe('the paid days of a renewal with a pause further ahead', () => {
     await expect(world.usableIn(plan)).resolves.toBe(90);
   });
 
+  it('gives a Freeze back without days its plan never lost', async () => {
+    const one = await world.renewed(
+      'Quincena lejana',
+      { freeze: ['2026-10-23', '2026-10-30'] },
+      '2026-09-21',
+    );
+    await one.pause(['2026-10-16', '2026-10-27']);
+    await world.removePauses(one.client.clientId);
+    expect(await world.datesOf(one.client)).toEqual([
+      '2026-09-01 → 2026-09-20',
+      '2026-09-21 → 2026-10-20',
+    ]);
+  });
+
   it('gives a Freeze back over one she has asked for since', async () => {
     const one = await world.renewed(
       'Otra pedida',
