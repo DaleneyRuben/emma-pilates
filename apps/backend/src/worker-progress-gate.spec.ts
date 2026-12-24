@@ -53,6 +53,7 @@ const startWithJobs = async ({
     attendanceReminders: idle({ sent: 0 }),
     presaleStarted: idle({ sent: 0 }),
     waitingGuestPasses: idle({ opened: 0 }),
+    hostRewards: idle({ rewarded: 0 }),
     trainerPayDrafts: idle({ drafted: 0 }),
     pushDispatch: { dispatch: jest.fn() },
     pushReceipts: idle({ discarded: 0, checked: 0, delivered: 0, failed: 0 }),

@@ -126,7 +126,7 @@ import {
   grantInviteReward,
 } from './grant-invite-reward';
 import { collectOwedCampaignClasses } from './owed-campaign-classes';
-import { hasEarlierRealPayment } from './gift-class-history';
+import { hasEarlierRealPayment, standingSaleWhere } from './gift-class-history';
 import { hasPaidPlan } from './host-paid-plan';
 import { readRewardsWithoutPass } from './reward-without-pass';
 import { readWaitingInvitations } from './waiting-invitations';
@@ -1318,6 +1318,11 @@ export function createPrismaPaymentCommands(
                 select: { bookingId: true, rewardedAt: true, rewardOwed: true },
                 take: 1,
               },
+              payments: {
+                where: standingSaleWhere,
+                select: { id: true },
+                take: 1,
+              },
             },
           },
         },
@@ -1334,7 +1339,9 @@ export function createPrismaPaymentCommands(
             readWaitingInvitations(prisma, clientId),
             readRewardsWithoutPass(prisma, passless),
           ]);
-    const counts = new Set(waiting.map(({ friendClientId }) => friendClientId));
+    const counts = new Map(
+      waiting.map((invitation) => [invitation.friendClientId, invitation]),
+    );
 
     return {
       referralCode: client.referralCode,
@@ -1346,8 +1353,12 @@ export function createPrismaPaymentCommands(
           state:
             referral.state === ReferralState.AWARDED ? 'awarded' : 'pending',
           ...invitationOf(referral.referred.guestPassesReceived[0] ?? null, {
-            counts: counts.has(referral.referred.id),
-            rewarded: rewarded.has(referral.referred.id),
+            counts: counts.get(referral.referred.id)?.freeClass != null,
+            // Won already, or owed to the host's next Plan.
+            rewarded:
+              rewarded.has(referral.referred.id) ||
+              (counts.has(referral.referred.id) &&
+                referral.referred.payments.length > 0),
           }),
           createdAt: referral.createdAt,
           awardedAt: referral.awardedAt,

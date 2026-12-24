@@ -3,6 +3,18 @@ import { PaymentMethod, PaymentState } from '../../generated/prisma/client';
 
 type Transaction = Prisma.TransactionClient;
 
+/** A sale at a price: a courtesy and a Guest Pass are not one. */
+export const realPaymentWhere = {
+  method: { not: PaymentMethod.COURTESY },
+  planPriceCentavos: { gt: 0 },
+} satisfies Prisma.PaymentWhereInput;
+
+/** One of those that nobody voided. */
+export const standingSaleWhere = {
+  ...realPaymentWhere,
+  state: PaymentState.CONFIRMED,
+} satisfies Prisma.PaymentWhereInput;
+
 // The first real Payment of the Client's life, excluding the one being
 // confirmed. A retry finds it already confirmed and applies nothing.
 export const hasEarlierRealPayment = async (
@@ -15,9 +27,7 @@ export const hasEarlierRealPayment = async (
       ...(input.paymentId === undefined
         ? {}
         : { id: { not: input.paymentId } }),
-      state: PaymentState.CONFIRMED,
-      method: { not: PaymentMethod.COURTESY },
-      planPriceCentavos: { gt: 0 },
+      ...standingSaleWhere,
     },
     select: { id: true },
   });
