@@ -330,6 +330,8 @@ describe("Horario (v2 HOR boards)", () => {
     expect(hero.getByText(/^Hoy · \d{2}:\d{2}$/)).toBeOnTheScreen();
     expect(hero.getByText("Reformer Pilates")).toBeOnTheScreen();
     expect(detail.queryByText("Sucursal Centro")).toBeNull();
+    // The class fills the panel however wide it is, not a 560 column inside it.
+    expect(detail.queryByTestId("review-column")).toBeNull();
     expect(detail.getByRole("button", { name: "Mariana Peña: Llegó" })).toBeOnTheScreen();
     expect(screen.queryByTestId("next-class-hero")).toBeNull();
     expect(screen.getByTestId("schedule-session-session-1")).toHaveStyle({

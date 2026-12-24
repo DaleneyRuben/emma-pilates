@@ -61,6 +61,10 @@ export function AddClientSheets({
   const [chosen, setChosen] = useState<AssistantClientDto | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  // The class filled meanwhile: once read again as full, the question is the
+  // waitlist and there is nothing to explain.
+  const [filled, setFilled] = useState(false);
+  const shown = filled && klass.full ? null : message;
   const first = chosen === null ? "" : (chosen.name.trim().split(/\s+/)[0] ?? chosen.name);
 
   const confirm = async () => {
@@ -72,10 +76,8 @@ export function AddClientSheets({
       setChosen(null);
       onDone();
     } catch (error) {
-      // The class filled meanwhile: it was read again and the sheet now asks
-      // for the waitlist, so there is nothing to explain.
-      const filled = error instanceof AssistantApiError && error.code === "session_full";
-      setMessage(filled ? null : (bookingRefusalOf(error) ?? fallback));
+      setFilled(error instanceof AssistantApiError && error.code === "session_full");
+      setMessage(bookingRefusalOf(error) ?? fallback);
     } finally {
       setBusy(false);
     }
@@ -110,9 +112,9 @@ export function AddClientSheets({
         tone="primary"
         visible={visible && chosen !== null}
       >
-        {message === null ? null : (
-          <View accessibilityLabel={message} accessibilityRole="alert">
-            <NoticeRow bordered danger message={message} />
+        {shown === null ? null : (
+          <View accessibilityLabel={shown} accessibilityRole="alert">
+            <NoticeRow bordered danger message={shown} />
           </View>
         )}
       </ConfirmationSheet>
@@ -196,13 +198,16 @@ function ResultRow({
   const failed = readFailed(overview);
   return (
     <PersonRow
-      accessibilityLabel={client.name}
+      accessibilityLabel={
+        failed ? `${client.name}. No pudimos cargar a la clienta. Reintentar` : client.name
+      }
       detail={failed ? "No pudimos cargar a la clienta." : detail}
       face={<ClientFace fetcher={fetcher} name={client.name} photo={client.photo} size={40} />}
       name={client.name}
       onPress={
         failed ? () => void overview.refetch() : bookable ? () => onChoose(client) : undefined
       }
+      trailing={failed ? <Text variant="enlace">Reintentar</Text> : undefined}
       testID={`add-client-result-${client.id}`}
     />
   );

@@ -17,7 +17,7 @@ import {
   useTransientNotice,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { ReviewColumn } from "../administrator/review-pieces";
@@ -160,11 +160,13 @@ function ClassRoster({ panel = false, sessionId }: { panel?: boolean; sessionId:
   };
   const addLabel = full ? "Anotar en lista de espera" : "Agregar una clienta";
   const notice = roster.notice;
+  // Beside Horario it fills the panel; on its own it is one 560 column.
+  const Column = panel ? Fragment : ReviewColumn;
 
   return (
     <>
       {header}
-      <ReviewColumn>
+      <Column>
         <FootScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
           <Hero
             day={day}
@@ -212,7 +214,7 @@ function ClassRoster({ panel = false, sessionId }: { panel?: boolean; sessionId:
             )}
           </View>
         </FootScrollView>
-      </ReviewColumn>
+      </Column>
       <AddClientSheets
         klass={{
           classTypeName: session.classType.name,

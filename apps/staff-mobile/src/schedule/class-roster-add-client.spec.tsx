@@ -79,6 +79,23 @@ describe("Clase: «Agregar una clienta» (E-H12b–d)", () => {
     expect(screen.queryByText(/Inténtalo de nuevo/)).toBeNull();
   });
 
+  // Audit 2-129, 4-11: a transfer that did not arrive holds her Plan.
+  it("says her payment must be regularized", async () => {
+    const { screen } = await openClass("assistant", assistant, {
+      "POST /api/v1/sessions/session-1/bookings": () =>
+        jsonResponse({ code: "subscription_paused", status: 409 }, 409),
+    });
+    const sheet = await search(screen, "Agregar una clienta");
+    await fireEvent.press(sheet.getByRole("button", { name: /Lucía Fernández/ }));
+    await fireEvent.press(await screen.findByTestId("add-client-confirm-action"));
+
+    expect(
+      await within(screen.getByTestId("add-client-confirm")).findByText(
+        "Falta regularizar su pago.",
+      ),
+    ).toBeOnTheScreen();
+  });
+
   it("asks for the waitlist when the class filled meanwhile", async () => {
     let filled = false;
     const { screen } = await openClass("assistant", assistant, {
@@ -97,6 +114,20 @@ describe("Clase: «Agregar una clienta» (E-H12b–d)", () => {
       await confirm.findByText("¿Anotar a Lucía Fernández en la lista de espera?"),
     ).toBeOnTheScreen();
     expect(confirm.queryByText(/Inténtalo de nuevo/)).toBeNull();
+  });
+
+  it("says the booking failed when the class it found full has a place again", async () => {
+    const { screen } = await openClass("assistant", assistant, {
+      "/api/v1/sessions/session-1": () => jsonResponse(sessionDetail),
+      "POST /api/v1/sessions/session-1/bookings": () =>
+        jsonResponse({ code: "session_full", status: 409 }, 409),
+    });
+    const sheet = await search(screen, "Agregar una clienta");
+    await fireEvent.press(sheet.getByRole("button", { name: /Lucía Fernández/ }));
+    await fireEvent.press(await screen.findByTestId("add-client-confirm-action"));
+
+    const confirm = within(screen.getByTestId("add-client-confirm"));
+    expect(await confirm.findByText(/Inténtalo de nuevo/)).toBeOnTheScreen();
   });
 
   // Audit 2-128: she has a Plan, only used up; a file that did not load is neither.
@@ -122,6 +153,10 @@ describe("Clase: «Agregar una clienta» (E-H12b–d)", () => {
     const sheet = await search(screen, "Agregar una clienta");
 
     expect(await sheet.findByText("No pudimos cargar a la clienta.")).toBeOnTheScreen();
+    expect(sheet.getByText("Reintentar")).toBeOnTheScreen();
+    expect(
+      sheet.getByRole("button", { name: /No pudimos cargar a la clienta\. Reintentar$/ }),
+    ).toBeOnTheScreen();
     fail = false;
     await fireEvent.press(sheet.getByTestId("add-client-result-client-mamani"));
 

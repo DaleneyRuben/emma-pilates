@@ -309,7 +309,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: spacing.smLg,
     minHeight: 56,
-    paddingVertical: spacing.smLg,
+    paddingVertical: spacing.smd,
   },
   toggle: {
     alignItems: "center",
