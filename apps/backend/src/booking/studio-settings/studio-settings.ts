@@ -98,7 +98,6 @@ const editableFields = [
 ] as const satisfies readonly (keyof EditableStudioSettings)[];
 
 const percentFields = [
-  'taxRatePercent',
   'renewalTargetMonths1To6Percent',
   'renewalTargetMonths7To12Percent',
   'renewalTargetFromMonth13Percent',
@@ -113,6 +112,8 @@ const isIntegerBetween = (value: number, low: number, high: number) =>
 
 const isValid = (values: EditableStudioSettings): boolean =>
   isIntegerBetween(values.minimumBookings, 1, 20) &&
+  // At 100 no income would ever cover a cost.
+  isIntegerBetween(values.taxRatePercent, 0, 99) &&
   percentFields.every((field) => isIntegerBetween(values[field], 0, 100)) &&
   (values.bookingWindowDays === undefined ||
     isIntegerBetween(values.bookingWindowDays, 1, 30)) &&
