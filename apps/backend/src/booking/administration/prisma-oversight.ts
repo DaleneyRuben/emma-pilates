@@ -22,6 +22,7 @@ import {
   requireAdministrator,
   requireOperations,
 } from './administration-errors';
+import { readWonRewards } from '../payments/won-reward';
 
 type Paging = { page: number; pageSize: number };
 
@@ -107,9 +108,10 @@ export const createPrismaOversight = (
     });
     // FIX-060 (walkthrough finding 86): the friend's first confirmed Plan
     // purchase (a guest pass's courtesy is none) and her guest pass, which
-    // records the host's extra class (BKM-014).
+    // records the host's extra class (BKM-014). Without a pass it is found by
+    // the sale that won it (booking ADR-0021).
     const referredIds = rows.map((row) => row.referredClientId);
-    const [purchases, passes] = await Promise.all([
+    const [purchases, passes, won] = await Promise.all([
       prisma.payment.groupBy({
         by: ['clientId'],
         where: {
@@ -124,17 +126,29 @@ export const createPrismaOversight = (
         where: { friendClientId: { in: referredIds }, deletedAt: null },
         select: { friendClientId: true, rewardedAt: true, rewardOwed: true },
       }),
+      readWonRewards(prisma, referredIds),
     ]);
-    const inviteRewardOf = (friendClientId: string) => {
-      const pass = passes.find((row) => row.friendClientId === friendClientId);
-      if (pass?.rewardedAt) {
+    const inviteRewardOf = ({
+      referredClientId,
+      referrerClientId,
+    }: (typeof rows)[number]) => {
+      const pass = passes.find(
+        ({ friendClientId }) => friendClientId === referredClientId,
+      );
+      const reward = won.get(referredClientId);
+      // The desk may have moved her code: the class is of another host then.
+      const hers = reward?.hostClientId === referrerClientId;
+      const grantedAt =
+        pass === undefined ? (hers ? reward.grantedAt : null) : pass.rewardedAt;
+      if (grantedAt) {
         return {
           inviteReward: 'granted' as const,
-          inviteRewardGrantedAt: pass.rewardedAt,
+          inviteRewardGrantedAt: grantedAt,
         };
       }
       return {
-        inviteReward: pass?.rewardOwed ? ('owed' as const) : ('none' as const),
+        inviteReward:
+          (pass?.rewardOwed ?? hers) ? ('owed' as const) : ('none' as const),
         inviteRewardGrantedAt: null,
       };
     };
@@ -156,7 +170,7 @@ export const createPrismaOversight = (
         firstPurchaseAt:
           purchases.find((group) => group.clientId === row.referredClientId)
             ?._min.decidedAt ?? null,
-        ...inviteRewardOf(row.referredClientId),
+        ...inviteRewardOf(row),
       })),
       page: query.page,
       pageSize: query.pageSize,

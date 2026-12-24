@@ -8273,9 +8273,11 @@ runs on a shared database.
 
 A friend who registers with a Client's code gets one free class in her life,
 in a Session that has a free place that is not the last one. The host needs a
-paid Plan and invites one friend a calendar month, in America/La_Paz. When the friend buys her
-first real Plan, the host gets one extra class («Clases extra: 1 ·
-Invitación») on her current Subscription, or on her next one if she has none.
+paid Plan and gives one free class a calendar month, in America/La_Paz, or the
+number Studio Settings say (Test 284). For every friend who buys her
+first Plan, with a free class or without one, the host gets one extra class
+(«Clases extra: 1 · Invitación») on her current Subscription, or on her next
+one if she has none (Test 286).
 Credit is retired (PAY-005); this screen never shows it. Use the fixtures (Test 5 A) and the API (Test 2).
 
 ### A. The screen (Client app `16`)
@@ -16094,6 +16096,45 @@ C. **A voided single class.** Void the single class, before or after she buys th
 D. **A voided Plan.** Void the Plan with the gift unused: it is gone, also when she still has the single class, and her next Plan brings it. A gift that only held a class still ahead counts as unused, because the void cancels that class. Void it after she took a class with the gift: her next Plan is sold as usual, with no second gift. A paid evaluation does not count as a Plan: it neither brings the gift nor uses it up.
 E. **In review.** With one of the two in review, the other cannot be sold («payment_pending_exists»). Once approved, the Plan is the one with the gift, in either order.
 F. **A founder.** No gift, also when she bought a single class before the Plan that made her a founder.
-G. **Who invited her.** Nothing changes: a single class of the friend still counts as her first purchase.
+G. **Who invited her.** A single class of the friend wins the host nothing; her first Plan does (Test 286).
 
 Specs: `gift-class-first-plan.integration-spec.ts`, `gift-class.spec.ts`, `hidden-first-plan.integration-spec.ts`.
+
+## Test 284: the free classes of the month (2026-12-24)
+
+The server's part ([booking ADR-0025](../booking/docs/adr/0025-an-invitation-keeps-the-number-it-was-made-under.md)). No migration; every field is new and optional, so the apps on 1.6.0 keep working. The screens come after their drawings are approved; until then, read the answers.
+
+A. **The number.** As the Administrator, `PUT /api/v1/administrator/studio-settings` takes `invitesPerHostPerMonth`, a whole number from 1 to 10; 0, 11 and 1.5 are refused. Left out, the value stays. It saves a new version and the audit record says the number before and after. The Assistant cannot save it.
+B. **The host.** `GET /api/v1/clients/current/referrals` says `monthlyInviteLimit`, `monthlyFreeClassesGiven`, `monthlyInvitesLeft` and, only with none left, `nextInviteOn`, the first day of the next month in Bolivia. A friend whose class still waits for the host's Plan holds one; a friend who bought before getting hers holds none.
+C. **The link.** With none left, `/client/invite/CODE` reads «… te invita a Emma Pilates Studio», with no free class. On the first day of the next month it offers it again. The preview in a chat is the same in both cases, «… te invita a Emma Pilates Studio» and «Usa su código CODE al crear tu cuenta.». The public code lookup says nothing of this. `GET /api/v1/studio-rules` says the number in `invitesPerHostPerMonth`, up to a minute after it is saved.
+D. **The second friend.** With the number at 1, two friends verify with the same code. The first has her class. The second, on `GET /api/v1/clients/current/subscription`, reads `inviteWithoutClass` with the host's first name, `monthly_limit` and `registeredOn`, the day she verified, and no `inactiveInvite`. With a host who has no Plan it is the other way round.
+E. **A lower number in the middle of the month.** With 2, two friends verify; then save 1. Both keep their class, also when it waits for the host's first day. A third gets none.
+F. **A higher one.** With 1, two friends verify; then save 2. The second still has no class. A third, registered after, has hers.
+G. **At once.** With 2, three friends verify together: two classes, and one reason.
+
+Specs: `monthly-invites.integration-spec.ts`, `invite-limits.spec.ts`, `waiting-invitation-decision.spec.ts`, `guest-pass.spec.ts`, `studio-settings.spec.ts`.
+
+## Test 285: an evaluation is no plan for the founder's 15 % (2026-12-24)
+
+With founder places left. No migration, no contract or screen change.
+
+A. **After a voided Plan.** Sell a new Client her first Plan: 15 % off and a place. She pays an evaluation. Void the Plan: the place is free again. Sell her another Plan: 15 % off and a place.
+B. **An evaluation alone.** It gives no place, and her first Plan after it still has its 15 %.
+C. **Between two Plans.** An evaluation does not fill the days: more than 7 without a Plan still lose the place.
+D. **A single class.** As before: it neither gives the place nor takes it from her first Plan.
+
+Specs: `founder-single-class.integration-spec.ts`.
+
+## Test 286: a class for every friend who buys (2026-12-24)
+
+The server's part ([booking ADR-0021](../booking/docs/adr/0021-an-invitation-waits-for-the-hosts-plan.md)). No migration. The classes show in the host's Plan as «Invitación». What the sale cannot give comes from the hourly work of the worker.
+
+A. **Three friends in one month.** With the number at 1, three friends verify with the host's code: only the first has a free class. All three buy a Plan of 4 classes or more: the host has three more classes and three notices, «¡Ganaste una clase!». In her referrals each one reads `bought` and `inviteReward: granted`.
+B. **A single class.** A friend buys one: nothing for the host. Then she buys her first Plan: one class.
+C. **A host with no Plan.** Two friends buy: she reads «La sumaremos a tu próximo plan, por invitar a una amiga.» twice. She buys a Plan: both classes are there within the hour.
+D. **The desk adds the code after the sale.** The host has her class within the hour. Moving the code to another host gives no second one, and a class that comes back from a void is still of the first.
+E. **The friend has not activated her account.** Nothing until she does.
+F. **Voids.** Void the friend's Plan: the class goes, if it was not used, also when she keeps a single class. Void the host's Plan: the classes she had not taken come back with her next one; one she took does not. If the friend closed her account meanwhile, the host keeps what she won.
+G. **Referidos on the web.** A friend with no free class who bought reads «Se suma con su próximo plan» or «Sumada el …», like the others.
+
+Specs: `invite-reward-every-friend.integration-spec.ts`, `invite-reward-kept.integration-spec.ts`, `invite-reward-any-order.integration-spec.ts`, `invitation-before-opening.integration-spec.ts`.

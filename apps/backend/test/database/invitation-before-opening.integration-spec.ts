@@ -130,17 +130,17 @@ describe('an invitation by a host whose paid Plan starts later', () => {
     await expect(passOf(ana.clientId)).resolves.toBeNull();
   });
 
-  it('gives nothing by a host who had not paid when she registered', async () => {
+  it('gives the friend nothing by a host who had not paid when she registered, and the host her class', async () => {
     const renata = await host(false);
     const ana = await friend(renata.clientId);
     await buy(renata.clientId, at('2026-09-23'));
     await buy(ana.clientId, at('2026-09-24'));
 
     await expect(work(opening)).resolves.toEqual({ opened: 0 });
-    await expect(prizes(renata.clientId)).resolves.toBe(0);
+    await expect(prizes(renata.clientId)).resolves.toBe(1);
   });
 
-  it('counts one friend a month, by the month each one registered', async () => {
+  it('gives one free class a month, by the month each one registered', async () => {
     const renata = await host();
     const ana = await friend(renata.clientId, '2026-09-22');
     const sofia = await friend(renata.clientId, '2026-09-23');
@@ -153,8 +153,9 @@ describe('an invitation by a host whose paid Plan starts later', () => {
     // October is Elena's, though September's pass opened in October too.
     const carla = await friend(renata.clientId, '2026-10-06');
     await expect(passOf(carla.clientId)).resolves.toBeNull();
+    // R22: with no free class, her purchase still wins the host hers.
     await buy(sofia.clientId);
-    await expect(prizes(renata.clientId)).resolves.toBe(0);
+    await expect(prizes(renata.clientId)).resolves.toBe(1);
   });
 
   it('keeps the month for a friend still waiting when another registers the opening day', async () => {
@@ -288,20 +289,22 @@ describe('an invitation by a host whose paid Plan starts later', () => {
 
   it('says her code works, to the host, on the invite page and to the friend', async () => {
     const renata = await host();
-    const ana = await friend(renata.clientId);
     const { referralCode } = await world.prisma.client.update({
       where: { id: renata.clientId },
       data: { referralCode: 'RENATA' },
     });
+    const promised = async () =>
+      (await lookUpInviteCode(world.prisma, referralCode, now)).freeClass;
     const invited = async () =>
       (await world.commands().readReferrals(renata)).referrals[0];
 
     await expect(world.commands().readReferrals(renata)).resolves.toMatchObject(
       { codeActive: true },
     );
-    await expect(
-      lookUpInviteCode(world.prisma, referralCode, now),
-    ).resolves.toMatchObject({ freeClass: true });
+    await expect(promised()).resolves.toBe(true);
+    const ana = await friend(renata.clientId);
+    // R22: she holds the only invitation of the month.
+    await expect(promised()).resolves.toBe(false);
     await expect(
       readInactiveInvite(world.prisma, ana.clientId, now),
     ).resolves.toBeNull();
@@ -314,10 +317,19 @@ describe('an invitation by a host whose paid Plan starts later', () => {
       invitationStatus: 'bought',
       freeClass: true,
     });
+    // Ana bought first, so the free class of the month is Sofía's.
     const sofia = await friend(renata.clientId, '2026-09-25');
+    const elena = await friend(renata.clientId, '2026-09-26');
     const list = (await world.commands().readReferrals(renata)).referrals;
-    expect(
-      list.find(({ referredClientId }) => referredClientId === sofia.clientId),
-    ).toMatchObject({ invitationStatus: 'registered', freeClass: false });
+    const of = (clientId: string) =>
+      list.find(({ referredClientId }) => referredClientId === clientId);
+    expect(of(sofia.clientId)).toMatchObject({
+      invitationStatus: 'registered',
+      freeClass: true,
+    });
+    expect(of(elena.clientId)).toMatchObject({
+      invitationStatus: 'registered',
+      freeClass: false,
+    });
   });
 });

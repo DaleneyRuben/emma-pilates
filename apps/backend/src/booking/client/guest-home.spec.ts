@@ -48,6 +48,28 @@ describe('the guest home', () => {
     expect(readInactiveInvite).toHaveBeenCalledWith('client-id');
   });
 
+  it('tells a Client with no Plan that her friend had no invitation left', async () => {
+    const inviteWithoutClass = {
+      hostFirstName: 'Lucía',
+      reason: 'monthly_limit' as const,
+      registeredOn: '2026-12-24',
+    };
+
+    const view = await loadClientSubscription({
+      principal,
+      today,
+      findActiveSubscription: jest.fn().mockResolvedValue(null),
+      findLatestSubscription: jest.fn().mockResolvedValue(null),
+      findFutureSubscription: jest.fn(),
+      readInactiveInvite: jest.fn().mockResolvedValue(null),
+      readInviteWithoutClass: jest.fn().mockResolvedValue(inviteWithoutClass),
+    });
+
+    expect(view).toMatchObject({ status: 'none', inviteWithoutClass });
+    // What the apps on 1.6.0 read keeps its meaning.
+    expect(view).not.toHaveProperty('inactiveInvite');
+  });
+
   it('says nothing about the invite once she has a Plan', async () => {
     const readInactiveInvite = jest.fn();
     const view = await loadClientSubscription({

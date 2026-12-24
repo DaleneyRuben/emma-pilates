@@ -24,6 +24,12 @@ export interface StudioRulesDto {
    */
   bookingWindowDays: number;
   /**
+   * How many free classes a Client may give her friends in a calendar month (La Paz); she may invite as many as she wants. A change counts from the moment it is saved: it takes back no class already given and gives none to a friend who registered before it
+   * @minimum 1
+   * @maximum 10
+   */
+  invitesPerHostPerMonth?: number;
+  /**
    * The studio Opening Date (La Paz), or null while unknown
    * @nullable
    */

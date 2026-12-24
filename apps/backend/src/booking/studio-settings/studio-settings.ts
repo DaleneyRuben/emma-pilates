@@ -28,8 +28,8 @@ export type StudioSettings = {
   openingDate: string | null;
 };
 
-// The Booking Window is optional so a form from before FIX-026, which does
-// not send it, keeps the value in force.
+// The last two are optional so a form that does not send them keeps the value
+// in force: the Booking Window came with FIX-026, the invitations with 1.7.0.
 export type EditableStudioSettings = Pick<
   StudioSettings,
   | 'minimumBookings'
@@ -39,7 +39,7 @@ export type EditableStudioSettings = Pick<
   | 'renewalTargetFromMonth13Percent'
   | 'openingDate'
 > &
-  Partial<Pick<StudioSettings, 'bookingWindowDays'>>;
+  Partial<Pick<StudioSettings, 'bookingWindowDays' | 'invitesPerHostPerMonth'>>;
 
 export type StudioSettingsErrorCode =
   'studio_settings_version_conflict' | 'invalid_studio_setting';
@@ -95,6 +95,7 @@ const editableFields = [
   'renewalTargetFromMonth13Percent',
   'openingDate',
   'bookingWindowDays',
+  'invitesPerHostPerMonth',
 ] as const satisfies readonly (keyof EditableStudioSettings)[];
 
 const percentFields = [
@@ -117,6 +118,8 @@ const isValid = (values: EditableStudioSettings): boolean =>
   percentFields.every((field) => isIntegerBetween(values[field], 0, 100)) &&
   (values.bookingWindowDays === undefined ||
     isIntegerBetween(values.bookingWindowDays, 1, 30)) &&
+  (values.invitesPerHostPerMonth === undefined ||
+    isIntegerBetween(values.invitesPerHostPerMonth, 1, 10)) &&
   (values.openingDate === null || isCivilDate(values.openingDate));
 
 // Previous and new values of the fields that changed, for the audit record.
@@ -154,6 +157,8 @@ export const updateStudioSettings = async (
     ...command.values,
     bookingWindowDays:
       command.values.bookingWindowDays ?? current.bookingWindowDays,
+    invitesPerHostPerMonth:
+      command.values.invitesPerHostPerMonth ?? current.invitesPerHostPerMonth,
     version: current.version + 1,
   };
   const changed = changes(current, next);

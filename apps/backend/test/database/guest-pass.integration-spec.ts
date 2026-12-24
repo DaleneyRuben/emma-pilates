@@ -106,7 +106,7 @@ describe('guest pass reward', () => {
 
     await invite(await friend());
     await expect(invite(await friend())).rejects.toThrow(
-      'A host invites one friend each calendar month',
+      'The host has no invitation left this calendar month',
     );
   });
 

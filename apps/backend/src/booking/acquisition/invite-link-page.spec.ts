@@ -51,7 +51,7 @@ describe('the invite link', () => {
     );
 
     expect(html).toContain(
-      '<meta property="og:title" content="Lucía te regala tu primera clase">',
+      '<meta property="og:title" content="Lucía te invita a Emma Pilates Studio">',
     );
     expect(html).toContain(
       '<meta property="og:site_name" content="Emma Pilates Studio">',
@@ -60,6 +60,28 @@ describe('the invite link', () => {
       /<meta property="og:image" content="https:\/\/[^"]+\.png">/,
     );
   });
+
+  // Owner, 2026-12-24 (R22): a chat keeps the preview it drew the first day, so
+  // only the page, read when it is opened, says whether the class is free.
+  it.each([true, false])(
+    'previews the link the same with a free class: %s',
+    (freeClass) => {
+      const html = page(
+        inviteLinkDestination({
+          userAgent: desktop,
+          invite: { ...lucia, freeClass },
+        }),
+      );
+      expect(html).toContain(
+        '<meta property="og:title" content="Lucía te invita a Emma Pilates Studio">',
+      );
+      expect(html).toContain(
+        '<meta property="og:description" content="Usa su código LUCIA al crear tu cuenta.">',
+      );
+      expect(html).not.toContain('gratis');
+      expect(html.includes('Lucía te regala tu primera clase')).toBe(freeClass);
+    },
+  );
 
   it('still leads to the stores when nobody holds the code', () => {
     const html = page(

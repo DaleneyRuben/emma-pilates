@@ -1,4 +1,5 @@
 import { boliviaDate, boliviaMonth } from '../../time/bolivia-time';
+import type { InviteLimits } from './invite-limits';
 
 type HostPlan = {
   startsOn: Date;
@@ -8,35 +9,32 @@ type HostPlan = {
   over?: boolean;
 };
 
-export type WaitingInvitation = {
-  friendClientId: string;
-  /** The day she verified her email: the month her invitation counts in. */
+/** A sale of hers at a price, of any kind. */
+type Sale = { boughtAt: Date; voidedAt: Date | null };
+
+type Invited = {
+  /** The day she verified her email: the month her free class counts in. */
   registeredAt: Date;
-  accountId: string;
-  /** Null when she bought before registering, which leaves no free class. */
-  freeClass: {
-    /** The first day of the host's Plan, when it opens. */
-    opensOn: Date;
-    /** The last day of that Plan. */
-    hostPlanEndsOn: Date;
-  } | null;
+  sales?: readonly Sale[];
+};
+
+type Friend = Invited & { friendClientId: string; accountId: string };
+
+/** The Guest Pass of a friend, open since she registered or later. */
+type OpenedPass = Invited & { openedAt: Date };
+
+export type WaitingInvitation = Friend & {
+  /** The first day of the host's Plan, when her free class opens. */
+  opensOn: Date;
+  /** The last day of that Plan. */
+  hostPlanEndsOn: Date;
 };
 
 const monthOf = (at: Date) => boliviaMonth(at).toISOString();
 
-const holdsPlanAt = (plan: HostPlan, at: Date): boolean =>
-  plan.activatedAt <= at && plan.endsOn >= boliviaDate(at);
-
-// By the day: it is the same if the host pays an hour after her friend.
-const holdsPlanOn = ({ activatedAt, endsOn }: HostPlan, day: Date): boolean =>
-  boliviaDate(activatedAt) <= day && endsOn >= day;
-
-const inForceOn = (plan: HostPlan, day: Date): boolean =>
-  holdsPlanOn(plan, day) && plan.startsOn <= day;
-
 /** The host's Plan paid and not started when her friend registered. */
 const waitsFor = (
-  friend: { registeredAt: Date },
+  friend: Invited,
   plans: readonly HostPlan[],
 ): HostPlan | undefined =>
   plans.find(
@@ -47,96 +45,73 @@ const waitsFor = (
   );
 
 /**
- * The day from which a friend with no free class to wait for counts: she
- * bought while the host had a paid Plan. Null when none of her sales does.
+ * Whether her free class waits at that moment: who has bought gets none, and
+ * takes none of the month's. A sale that was voided left her waiting again.
  */
-const boughtWithPlan = (
-  friend: { registeredAt: Date; boughtAt?: readonly Date[] },
-  plans: readonly HostPlan[],
-): Date | null => {
-  const { registeredAt, boughtAt = [] } = friend;
-  const hadThatDay = (at: Date) =>
-    plans.some((plan) => holdsPlanOn(plan, boliviaDate(at)));
-  if (
-    boughtAt.some(
-      (at) =>
-        at <= registeredAt && (hadThatDay(registeredAt) || hadThatDay(at)),
-    )
-  ) {
-    return registeredAt;
-  }
-  // With a Plan by then, a Guest Pass was hers to get.
-  if (plans.some((plan) => holdsPlanAt(plan, registeredAt))) return null;
-  const since = boughtAt.find(
-    (at) =>
-      at > registeredAt &&
-      plans.some((plan) => inForceOn(plan, boliviaDate(at))),
+export const stillWaits = (
+  { sales = [] }: Pick<Invited, 'sales'>,
+  moment: Date,
+): boolean =>
+  !sales.some(
+    ({ boughtAt, voidedAt }) =>
+      boughtAt <= moment && (voidedAt === null || voidedAt > moment),
   );
-  return since ?? null;
-};
 
 /**
- * Booking ADR-0021: the friends whose invitation counts and who have no Guest
- * Pass, because the host's Plan was paid and had not started when each one
- * registered. The host invites a few friends a month: a pass holds its place,
- * and then the first to register. Nothing is stored for them, so a Plan
- * voided before it starts takes its invitations with it.
+ * Booking ADR-0021: the friends whose free class was promised and not opened,
+ * because the host's Plan was paid and had not started when each one
+ * registered. The host gives a few free classes a month: a pass holds its
+ * place, and then the first to register. Nothing is stored for them, so a Plan
+ * voided before it starts takes its promises with it.
  *
- * One who bought before she registered counts too when the host had a paid Plan
- * on either day (owner, 2026-12-23): the order does not matter to the host.
- * One who registered when the host had none counts if the host's paid Plan is in
- * force the day she buys (owner, 2026-12-24), and only from that day: she takes
- * nobody's place.
+ * Each one is measured the day she registered, by the number then in force and
+ * by who waited then. So a later change of the number, or a purchase of another
+ * friend, takes nothing back and gives nothing to who registered without a
+ * class (owner, 2026-12-24).
  */
 export const decideWaitingInvitations = (input: {
   plans: readonly HostPlan[];
-  /** When each friend with a Guest Pass registered. */
-  passes: readonly Date[];
-  friends: readonly {
-    friendClientId: string;
-    registeredAt: Date;
-    accountId: string;
-    /** Her real sales in order, voided since or not. */
-    boughtAt?: readonly Date[];
-  }[];
-  invitesPerMonth: number;
+  passes: readonly OpenedPass[];
+  friends: readonly Friend[];
+  limits: InviteLimits;
 }): WaitingInvitation[] => {
-  const used = new Map<string, number>();
-  const take = (at: Date) => {
-    const month = monthOf(at);
-    used.set(month, (used.get(month) ?? 0) + 1);
-  };
-  input.passes.forEach(take);
-  return input.friends
-    .flatMap((friend) => {
-      const plan = waitsFor(friend, input.plans);
-      const countsFrom =
-        plan === undefined
-          ? boughtWithPlan(friend, input.plans)
-          : friend.registeredAt;
-      return countsFrom === null ? [] : [{ friend, plan, countsFrom }];
-    })
-    .sort(
-      (one, other) =>
-        one.countsFrom.getTime() - other.countsFrom.getTime() ||
-        one.friend.friendClientId.localeCompare(other.friend.friendClientId),
-    )
-    .flatMap(({ friend, plan }) => {
-      const { friendClientId, registeredAt, accountId } = friend;
-      if ((used.get(monthOf(registeredAt)) ?? 0) >= input.invitesPerMonth) {
-        return [];
-      }
-      take(registeredAt);
-      return [
-        {
-          friendClientId,
-          registeredAt,
-          accountId,
-          freeClass:
-            plan === undefined
-              ? null
-              : { opensOn: plan.startsOn, hostPlanEndsOn: plan.endsOn },
-        },
-      ];
+  const promised: WaitingInvitation[] = [];
+  const inOrder = input.friends.toSorted(
+    (one, other) =>
+      one.registeredAt.getTime() - other.registeredAt.getTime() ||
+      one.friendClientId.localeCompare(other.friendClientId),
+  );
+  for (const friend of inOrder) {
+    const plan = waitsFor(friend, input.plans);
+    if (plan === undefined) continue;
+    const { registeredAt } = friend;
+    const sameMonth = (at: Date) => monthOf(at) === monthOf(registeredAt);
+    const passes = input.passes.filter((pass) => sameMonth(pass.registeredAt));
+    const taken = (moment: Date) =>
+      passes.filter(
+        (pass) =>
+          pass.registeredAt <= moment &&
+          (pass.openedAt <= moment || stillWaits(pass, moment)),
+      ).length +
+      promised.filter(
+        (other) => sameMonth(other.registeredAt) && stillWaits(other, moment),
+      ).length;
+    // A friend who came later and has her pass leaves her place, unless the
+    // number never allowed both on the day that one registered.
+    const outrun = passes.some(
+      (pass) =>
+        pass.registeredAt > registeredAt &&
+        stillWaits(friend, pass.registeredAt) &&
+        taken(pass.registeredAt) >= input.limits.highestSince(registeredAt),
+    );
+    if (taken(registeredAt) >= input.limits.at(registeredAt) || outrun) {
+      continue;
+    }
+    promised.push({
+      ...friend,
+      opensOn: plan.startsOn,
+      hostPlanEndsOn: plan.endsOn,
     });
+  }
+  return promised;
 };

@@ -38,12 +38,12 @@ export const createWaitingGuestPassJob = (
           const at = now();
           const today = boliviaDate(at);
           const invitation = (
-            await readWaitingInvitations(transaction, hostClientId)
+            await readWaitingInvitations(transaction, hostClientId, at)
           ).find((waiting) => waiting.friendClientId === friendClientId);
           if (
-            invitation?.freeClass == null ||
-            invitation.freeClass.opensOn > today ||
-            invitation.freeClass.hostPlanEndsOn < today ||
+            invitation === undefined ||
+            invitation.opensOn > today ||
+            invitation.hostPlanEndsOn < today ||
             (await boughtOrHasPlan(transaction, {
               clientId: friendClientId,
               today,
@@ -94,9 +94,12 @@ export const createWaitingGuestPassJob = (
         hosts,
         ({ id }) => id,
         async ({ id }) => {
-          for (const waiting of await readWaitingInvitations(prisma, id)) {
-            if (waiting.freeClass === null) continue;
-            if (waiting.freeClass.opensOn > today) continue;
+          for (const waiting of await readWaitingInvitations(
+            prisma,
+            id,
+            now(),
+          )) {
+            if (waiting.opensOn > today) continue;
             if (await open(id, waiting.friendClientId)) opened += 1;
           }
         },

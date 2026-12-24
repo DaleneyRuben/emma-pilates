@@ -72,13 +72,21 @@ export type ReferralsView = {
   referralCode: string;
   /** Whether her code opens a Guest Pass today (walkthrough n.º 22). */
   codeActive: boolean;
+  /** The free classes she may give this month, gave, and has left. */
+  monthlyInviteLimit: number;
+  monthlyFreeClassesGiven: number;
+  monthlyInvitesLeft: number;
+  /** With none left: the civil day she may give one again. */
+  nextInviteOn?: string;
   referrals: {
     referredClientId: string;
     referredName: string;
     state: 'pending' | 'awarded';
     invitationStatus: InvitationStatus;
-    /** A Guest Pass was opened for her: false when the code was not active. */
+    /** She has a free class, or bought: false when the code gave her none. */
     freeClass: boolean;
+    /** The class the host wins with her first Plan. */
+    inviteReward: 'none' | 'owed' | 'granted';
     createdAt: Date;
     awardedAt: Date | null;
     awardCentavos: number | null;
