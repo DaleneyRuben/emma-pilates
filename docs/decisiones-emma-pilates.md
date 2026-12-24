@@ -2,13 +2,15 @@
 
 Fecha: 22 de octubre de 2026. Responde al diagnóstico `docs/diagnostico-emma-pilates.md` y a sus 23 preguntas. **Cuando este documento contradiga al prompt original del diagnóstico, manda este documento.**
 
+Puesto al día el 2026-12-24 con las 24 reglas que la dueña confirmó ese día. Las secciones 1 a 12 dicen la regla de hoy; los addenda (desde la 16) cuentan cuándo cambió cada una, y una regla que ya no vale lo dice en su lugar.
+
 Apertura estimada: **diciembre de 2026**. Una sola sucursal.
 
 ## 1. Cambios respecto al prompt original
 
 | Tema | Prompt original | Decisión final |
 | --- | --- | --- |
-| Ventana de cancelación | 12 h | **Se mantiene 2,5 h** con la reprogramación al mismo día que ya existe. Hacerla configurable (`StudioSettings`). La lista de espera sigue como hoy |
+| Ventana de cancelación | 12 h | **Se mantiene 2,5 h**, configurable (`StudioSettings`). Dentro de la ventana puede cancelar y se le descuenta la clase, o reprogramar a otra del mismo día (ver 3.1) |
 | Mínimo de reservas | 2 los primeros 2 meses, luego 3 | **2 reservas de forma permanente**, configurable desde la web |
 | Facturación | Sin definir | **No se emite por SIAT.** Se factura por fuera. El sistema solo guarda los datos (ver 4.5) |
 | Nutricionista | Propuesta de ocultarla | **Se mantiene**, con reglas nuevas (sección 6) |
@@ -21,7 +23,7 @@ Apertura estimada: **diciembre de 2026**. Una sola sucursal.
 
 Mismo precio para reformer, cadillac y mat.
 
-| Plan | Clases | Vigencia | Precio (Bs) | Tope semanal |
+| Plan | Clases | Vigencia | Precio (Bs) | Recomendado |
 | --- | --- | --- | --- | --- |
 | Clase suelta | 1 | 30 días | 80 | — |
 | 4 clases | 4 | 30 días | 290 | — |
@@ -32,63 +34,69 @@ Mismo precio para reformer, cadillac y mat.
 | Trimestral 24 clases | 24 | 90 días | 1.590 | 3 por semana |
 | Trimestral 36 clases | 36 | 90 días | 2.190 | 4 por semana |
 
+El recomendado es solo un consejo: no hay límite de clases por semana (ver 2.3).
+
 ### 2.2 Vigencia y fecha de inicio
 
 - La vigencia se cuenta en **días** (30, 60 o 90) desde la **fecha de inicio que elige la clienta**, no en meses calendario.
 - Al comprar, la clienta elige su fecha de inicio: por defecto, el día de hoy; como máximo, **14 días** después de la compra.
 - Una vez aprobado el pago, puede reservar clases **a partir de su fecha de inicio**.
-- **Renovación anticipada:** la clienta puede comprar su siguiente plan antes de que venza el actual. El plan nuevo empieza el día siguiente al fin del actual.
+- **Renovación anticipada:** la clienta puede comprar su siguiente plan antes de que venza el actual. Si le quedan clases, elige el inicio desde el día siguiente al fin del actual y hasta **28 días** después de ese fin ([ADR-0013](../booking/docs/adr/0013-next-plan-chooses-its-start-within-four-weeks.md)). Si no le quedan clases, puede empezar antes: el plan actual termina el día anterior.
+- **Preventa:** antes de la apertura, el plan empieza el día de apertura; quien quiera puede elegir hasta 14 días después ([ADR-0018](../booking/docs/adr/0018-start-presale-plans-on-the-opening-day.md)).
 
-### 2.3 Tope semanal
+### 2.3 Clases por semana
 
-- Solo en planes bimestrales y trimestrales: 3 clases por semana en los de 16 y 24 clases (8 por mes), 4 en los de 24 y 36 clases (12 por mes). Ver la tabla 2.1.
-- Semana de lunes a domingo.
-- Las clases extra (regalo, invitación convertida, campaña, cortesía) **no cuentan** para el tope.
-- Aplica al reservar (clienta, recepción y promoción de lista de espera). Mostrar "te quedan N clases esta semana".
+- **No hay tope semanal**, en ningún plan, desde el 2026-12-05 ([ADR-0016](../booking/docs/adr/0016-no-weekly-cap-and-late-cancellation-deducts.md)). La clienta reserva todas las que tenga en su plan.
+- Cada plan puede mostrar una **recomendación** («Recomendado: 4 clases por semana»), que no bloquea nada. Los bimestrales y trimestrales recomiendan 3 o 4 (tabla 2.1).
 
-### 2.4 Congelamiento
+### 2.4 Pausa del plan (antes «congelamiento»)
+
+Esta es la pausa normal. La pausa por salud es aparte: §22, n.º 28.
 
 - **Solo en planes trimestrales** (y en planes más largos, si se agregan).
 - Una vez por plan, hasta 15 días.
-- La clienta lo solicita desde la app con fechas y motivo; **la administradora lo aprueba** (notificación push).
-- No puede empezar en el pasado. Si la administradora aprueba cuando el inicio ya pasó, la aprobación se rechaza y no cancela ni devuelve clases ya dictadas.
+- La clienta la solicita desde la app con fechas y motivo; **la administradora o la coordinadora la aprueba** ([ADR-0108](adr/0108-widen-the-coordinator-role.md)).
+- No puede empezar en el pasado. Si se aprueba cuando el inicio ya pasó, la aprobación se rechaza y no cancela ni devuelve clases ya dictadas.
 - La ventana queda dentro del plan actual. Una renovación ya comprada no la limita: empieza los mismos días más tarde, y las reservas que quedan antes de su nueva fecha se cancelan y se devuelven (decisión de la dueña, 2026-12-22, que reemplaza el límite anterior; [follow-up 348](design/prompts/followups/348-next-plan-moves-with-the-pause.md)).
-- La fecha de fin del plan se extiende exactamente los días congelados. Una segunda aprobación no extiende otra vez.
-- Durante el congelamiento no se puede reservar, ni entrar a la lista de espera, ni ser promovida desde ella, ni reprogramar hacia un día congelado.
-- Las fundadoras no pierden su beneficio por congelar.
+- La fecha de fin del plan se extiende exactamente los días en pausa. Una segunda aprobación no extiende otra vez.
+- Durante la pausa no se puede reservar, ni entrar a la lista de espera, ni ser promovida desde ella, ni reprogramar hacia un día en pausa.
+- Las fundadoras no pierden su beneficio por pausar.
 
 ### 2.5 Otras reglas
 
 - Planes intransferibles y no reembolsables.
-- Las clases que no se usan dentro de la vigencia se pierden.
+- Las clases que no se usan dentro de la vigencia se pierden al vencer.
 
 ## 3. Reservas y clases
 
 ### 3.1 Cancelación y lista de espera
 
-Sin cambios respecto a lo que existe: ventana de 2,5 h, reprogramación al mismo día dentro de la ventana, lista de espera automática hasta el inicio de la ventana. Solo centralizar la constante en `StudioSettings` y eliminar los textos fijos en las apps.
+- Cancela hasta **2 h 30 antes**: la clase vuelve al plan.
+- Dentro de las 2 h 30 también puede cancelar, pero la clase **se descuenta**, igual que si falta ([ADR-0016](../booking/docs/adr/0016-no-weekly-cap-and-late-cancellation-deducts.md)). O reprograma a otra clase del mismo día.
+- **Lista de espera:** se puede entrar hasta 2 h 30 antes. La promoción es automática y sigue hasta que empieza la clase.
+- Los tiempos salen de `StudioSettings`, no de textos fijos en las apps.
 
 ### 3.2 Mínimo de reservas
 
 - Una clase se dicta solo si tiene al menos **2 reservas** (valor configurable desde la web).
 - Revisión automática **3 h antes** del inicio (antes de que se cierre la ventana de 2,5 h).
-- Si no llega al mínimo: se cancela, se devuelve la clase a cada reservada, se les avisa por push e inbox para que elijan otro horario del mismo día, y se registra la causa `minimum_not_met`.
-- La instructora recibe **25 Bs** de compensación **solo** cuando la clase se cancela por no llegar al mínimo. Si la administradora cancela por otra causa, no hay compensación.
+- Si no llega al mínimo: se cancela, se devuelve la clase a cada reservada, se les avisa por push e inbox para que reserven otra, y se registra la causa `minimum_not_met`.
+- La instructora recibe **Bs 0** por una clase cancelada, por el mínimo o por otra causa (hasta el 8 de diciembre de 2026 eran Bs 25 por el mínimo; ver la sección 8).
 - El chequeo actual de "cero reservas 2 h antes" queda reemplazado por esta regla.
 
 ## 4. Cobros, caja y facturación
 
 ### 4.1 Pago por QR desde la app
 
-- Funciona como hoy: la clienta paga por QR y sube el comprobante.
+- Funciona como hoy: la clienta paga por QR y sube el comprobante. Tiene **24 h** para enviarlo; después la compra se cierra.
 - **Solo la administradora** revisa y aprueba (notificación push al llegar cada comprobante; aprobación desde el celular).
-- Mientras el pago está pendiente, la clienta no puede reservar. La app muestra "Pago en revisión".
+- Mientras el pago está pendiente, ese plan no sirve para reservar; si tiene otro vigente, sigue con ese. La app muestra "Pago en revisión".
 - Si se rechaza, la administradora indica un motivo que la clienta ve.
 
 ### 4.2 Pago en el estudio
 
 - **Clienta nueva:** la recepcionista crea su perfil (con canal de adquisición y código, si tiene) y registra el pago.
-- **Efectivo:** el plan se activa en el momento.
+- **Efectivo:** el plan se activa en el momento, desde su fecha de inicio.
 - **QR en recepción:** la recepcionista sube el comprobante y el pago queda pendiente de aprobación de la administradora, igual que un QR desde la app.
 - Una clienta que ya tiene la app paga por QR desde su app.
 
@@ -113,7 +121,7 @@ En cada venta: NIT o CI, nombre o razón social, y una marca de "factura emitida
 - Máximo **40 clientas distintas**.
 - **15 % de descuento en cualquier plan**, excepto la clase suelta.
 - Ligada a la persona, no al plan: si cambia de plan, el descuento sigue.
-- Se pierde de forma **automática y definitiva** si pasan más de **7 días** entre el fin de un plan y el inicio del siguiente.
+- Se pierde de forma **automática y definitiva** si pasan más de **7 días** entre el fin de un plan y el inicio del siguiente. **Excepción:** si compró el siguiente antes de que terminara el actual, lo conserva aunque empiece hasta 28 días después ([ADR-0013](../booking/docs/adr/0013-next-plan-chooses-its-start-within-four-weeks.md)).
 - **Aviso antes de perderlo** (dueña, 23-12-2026): dos días antes del último día en que puede empezar el próximo plan (fin del plan más 8 días, contando lo que mueven las pausas), a las 09:00: «Guarda tu 15 % de descuento». Una sola vez, y no a quien ya compró, tiene un pago en revisión o una compra abierta, o está en pausa por salud. Mi plan mantiene la fecha después de que el plan termina.
 - **El precio sigue la fecha de inicio elegida** (dueña, 23-12-2026): pasado ese día, la app y recepción muestran y cobran el precio completo. La clienta nunca lee «Membresía fundadora».
 - No se acumula con la clase de regalo. Sí participa en "invita a una amiga" y en las campañas (17-11-2026: «TODAS las clientas»).
@@ -154,11 +162,11 @@ Las consultas gratis **solo se regalan en planes trimestrales en adelante**.
 | Clienta | Beneficio |
 | --- | --- |
 | Plan trimestral (y planes más largos, si se agregan) | 1 consulta gratis por trimestre |
-| Planes mensuales, bimestrales y clase suelta (incluidas fundadoras con esos planes) | Consulta pagada: **70 Bs** (QR en la app o efectivo) |
+| Planes mensuales, bimestrales y clase suelta (incluidas fundadoras con esos planes) | Consulta pagada: **70 Bs** (QR en la app) |
 
-- La nutricionista cobra al estudio **50 Bs por consulta**: registrarlo como costo.
+- La nutricionista cobra al estudio **50 Bs por consulta, aunque la clienta falte**: registrarlo como costo. Cada una se paga por separado ([ADR-0116](adr/0116-pay-each-trainer-by-her-own-pay-period.md)).
 - La consulta incluida se usa dentro de la vigencia del plan; si no se usa, se pierde.
-- Si la clienta no asiste o cancela con menos de 3 h, la consulta se da por usada.
+- Reservar y cancelar cierran **2 h 30 antes**, como en las clases (2026-12-05; antes eran 3 h). Si la clienta no asiste o cancela después, la consulta se da por usada.
 - Se reemplaza la regla actual de "una por mes con plan activo".
 
 ## 7. Roles y permisos
@@ -184,14 +192,19 @@ La coordinadora **no puede ver nada relacionado con dinero**. Sí puede gestiona
 | Crear clientas nuevas y seguir su invitación (§20.25) | ✓ | ✓ |
 | Ver clases restantes y vencimientos de clientas | ✓ | ✓ |
 | Ver asistencia, ocupación, clientas nuevas y renovación (en cantidades) | ✓ | ✓ |
-| Gestionar personal (datos, horarios) | ✓ | ✓ |
+| Asignar las sucursales de una instructora y las fotos del equipo (§16.6, §20.23) | ✓ | ✓ |
+| Los demás datos del personal (§20.22) | ✓ | ✗ |
+| Aprobar o rechazar la pausa normal, dar la pausa por salud | ✓ | ✓ |
+| Cerrar días del estudio | ✓ | ✗ |
 | Lista "para contactar" del seguimiento de 90 días | ✓ | ✓ |
 | Ver precios de los planes (públicos) | ✓ | ✓ |
 | Ventas, ingresos, caja y cualquier monto | ✓ | ✗ |
 | Aprobar comprobantes, anular ventas | ✓ | ✗ |
 | Cortesías y devolución de clases | ✓ | ✗ |
-| Crear promociones y campañas | ✓ | ✗ |
-| Pagos y comisiones del equipo (incluidos los suyos) | ✓ | ✗ |
+| Publicar promociones en el carrusel | ✓ | ✓ |
+| Dar campañas de clases extra | ✓ | ✗ |
+| Su propio pago, en «Mis pagos» ([ADR-0111](adr/0111-every-paid-staff-member-reads-her-own-pay.md)) | — | ✓ |
+| Pagos y comisiones del resto del equipo | ✓ | ✗ |
 | Costos, resultados, proyecciones y recomendaciones financieras | ✓ | ✗ |
 
 La coordinadora usa la web de administración (secciones operativas) y la app de staff.
@@ -200,13 +213,15 @@ La coordinadora usa la web de administración (secciones operativas) y la app de
 
 - **65 Bs por clase** con hasta 4 alumnas.
 - **+8 Bs por cada alumna desde la quinta.**
-- Las alumnas se cuentan con las **reservas confirmadas al cerrarse la ventana de cancelación** (2,5 h antes). Una alumna que no asiste cuenta igual.
-- **25 Bs** por clase cancelada por no llegar al mínimo.
+- Las alumnas se cuentan con las **reservas confirmadas al cerrarse la ventana de cancelación** (2,5 h antes). Una alumna que no asiste cuenta igual, si al menos una asistió.
+- **Nadie asiste:** la mitad de lo que valía la clase, desde el 9 de diciembre de 2026.
+- **Clase cancelada por no llegar al mínimo:** Bs 0, desde la misma fecha (antes, Bs 25).
+- Una clase sin asistencia guardada paga Bs 0 hasta que se guarde.
 - **Comisión del 10 %** del **primer plan** de cada clienta que trajo la instructora, calculada sobre **lo que la clienta realmente pagó** (con descuento de fundadora, si aplica). Se liquida en el mes en que se aprueba ese pago.
-- Statement mensual generado automáticamente; la administradora lo aprueba. Cada instructora ve solo el suyo en "Mis pagos".
+- El sistema prepara el pago según el período de cada instructora: día, semana, quincena o mes ([ADR-0116](adr/0116-pay-each-trainer-by-her-own-pay-period.md)). La administradora lo aprueba. Cada instructora ve solo el suyo en "Mis pagos".
 - Tarifas configurables (`PayRateRule`).
 
-## 9. Pago a la coordinadora (solo lo ve la administradora)
+## 9. Pago a la coordinadora (lo ven la administradora y ella)
 
 - Base: **3.500 Bs**.
 - **50 Bs** por clienta nueva en plan mensual; **80 Bs** en bimestral o trimestral.
@@ -255,7 +270,7 @@ La coordinadora usa la web de administración (secciones operativas) y la app de
 
 La dueña resolvió las preguntas abiertas de la revisión del lanzamiento. Estas seis decisiones ganan sobre cualquier lectura anterior de este documento.
 
-1. **Descuento de fundadora desde el primer plan.** Una fundadora recibe el 15 % desde su primer plan, no desde el segundo. El lugar se decide, bajo el candado que ya existe, cuando se cotiza la venta (intención de compra, venta en efectivo o QR en recepción), mientras queden lugares. Se vuelve definitivo al confirmar el pago. Una fundadora nunca recibe la clase de regalo ni las clases de campaña.
+1. **Descuento de fundadora desde el primer plan.** Una fundadora recibe el 15 % desde su primer plan, no desde el segundo. El lugar se decide, bajo el candado que ya existe, cuando se cotiza la venta (intención de compra, venta en efectivo o QR en recepción), mientras queden lugares. Se vuelve definitivo al confirmar el pago. Una fundadora nunca recibe la clase de regalo. (Las clases de campaña sí las recibe desde el 2026-11-17: ver 5.4.)
 2. **Clase de pase de invitada cancelada.** Si la amiga cancela a tiempo su clase gratis, puede reservar otra. Vuelven a aplicar las reglas del pase: una clase con cupo que no sea el último cupo.
 3. **Qué deshace una anulación.** La anulación deshace todo lo que salió de esa venta: el lugar de fundadora, si esa venta lo otorgó (el lugar queda libre); la clase de regalo y la clase de recompensa de la anfitriona, si aún no se usaron; las consultas incluidas en la suscripción anulada (se cancelan, así que su costo de 50 Bs deja de contar); las entradas en lista de espera de la clienta atadas a esa suscripción; y las reservas futuras, como hoy. Cada reversión queda auditada.
 4. **Cierre de caja y anulaciones.** Una venta en efectivo anulada sigue en el efectivo esperado del cierre de caja, porque no se devuelve dinero. Aparece en su propia línea: «Ventas anuladas (efectivo en caja): Bs N». Si alguna vez se devuelve dinero, la administradora lo registra como una salida.
@@ -264,15 +279,15 @@ La dueña resolvió las preguntas abiertas de la revisión del lanzamiento. Esta
 
 ## 17. Addendum del 2026-10-29
 
-7. **Un rechazo no gasta el congelamiento (§2.4).** «Una vez por plan» cuenta solo los congelamientos solicitados o aprobados. Un congelamiento rechazado no gasta el único del plan. La clienta puede volver a pedirlo con fechas nuevas.
-8. **Una evaluación pagada y confirmada solo se reprograma (§6).** No se cancela y no hay devolución. La clienta elige otro turno disponible hasta 3 horas antes del turno original; el pago y el comprobante siguen con la evaluación. Si cancela el estudio o la nutricionista, tampoco hay devolución: la evaluación queda para que ella elija otro turno, y recibe un aviso. Una evaluación pagada con el pago pendiente se cancela y el pago queda rechazado, como hoy. La incluida se cancela como hoy. Si no se presenta, se da por usada.
+7. **Un rechazo no gasta la pausa (§2.4).** «Una vez por plan» cuenta solo las pausas solicitadas o aprobadas. Una pausa rechazada no gasta la única del plan. La clienta puede volver a pedirlo con fechas nuevas.
+8. **Una evaluación pagada y confirmada solo se reprograma (§6).** No se cancela y no hay devolución. La clienta elige otro turno disponible hasta 2 h 30 antes del turno original (eran 3 horas hasta el 2026-12-05); el pago y el comprobante siguen con la evaluación. Si cancela el estudio o la nutricionista, tampoco hay devolución: la evaluación queda para que ella elija otro turno, y recibe un aviso. Una evaluación pagada con el pago pendiente se cancela y el pago queda rechazado, como hoy. La incluida se cancela como hoy. Si no se presenta, se da por usada.
 
 ## 18. Addendum del 2026-11-02
 
 Decisiones de la dueña en el [recorrido a mano del 2026-11-02](reviews/2026-11-02-hand-walkthrough.md).
 
 9. **El precio con descuento se redondea al boliviano entero (§5.1, nota 22).** El estudio cobra en bolivianos enteros. El precio de fundadora se redondea al boliviano más cercano al calcularlo, y ,50 sube: Bs 590 − 15 % = 501,50 → **Bs 502**; 290 → **247**; 1050 → **893**. El descuento es lo que falta para el precio de lista. El monto guardado en la venta, el que ve la clienta, el que cobra la recepcionista, el del QR y el efectivo esperado del cierre de caja son el mismo. Las ventas ya hechas no se reescriben.
-10. **Días para reservar por adelantado (§3, nota 23).** Es una regla de **Reglas del estudio**, **7 días** por defecto, editable de 1 a 30 desde la web. Cuenta días de Bolivia desde hoy, hoy incluido: con 7, la clienta reserva de hoy al sexto día siguiente, los siete días que muestra la tira de las apps. El backend la hace cumplir al reservar, al sumarse a la lista de espera y al reprogramar, por la clienta y por el equipo en su nombre (código `booking_window_exceeded`). Cancelar una clase (dueña o coordinadora) no tiene ese límite.
+10. **Días para reservar por adelantado (§3, nota 23).** Es una regla de **Reglas del estudio**, **7 días** por defecto, editable de 1 a 30 desde la web. Con la 1.7.0 pasa a **8** (confirmado el 2026-12-24): la administradora lo cambia ahí. Cuenta días de Bolivia desde hoy, hoy incluido: con 7, la clienta reserva de hoy al sexto día siguiente, los siete días que muestra la tira de las apps. El backend la hace cumplir al reservar, al sumarse a la lista de espera y al reprogramar, por la clienta y por el equipo en su nombre (código `booking_window_exceeded`). Cancelar una clase (dueña o coordinadora) no tiene ese límite.
 11. **Una clase futura sin reservas se puede cancelar a mano (§3.2, nota 24).** Feriado, instructora enferma: la dueña o la coordinadora la cancelan aunque nadie haya reservado. Ya no existe el código `session_has_no_bookings`. La revisión automática del mínimo sigue cancelando las que nadie canceló.
 12. **No hay venta en efectivo encima de un QR en recepción pendiente (§4.2, nota 21).** Mientras el comprobante que subió la recepcionista espera la aprobación de la dueña, el backend rechaza una venta en efectivo para esa clienta, de ese plan o de otro (`payment_pending_exists`), como ya rechaza cualquier compra con un pago pendiente. Por eso la app del equipo dice «Pago por confirmar» en su ficha, tenga plan o no, y no ofrece «Registrar pago» hasta que se resuelva.
 13. **Códigos de referido legibles y editables (§6, nota 4).** Toda clienta y toda entrenadora tiene un código que sale de su nombre, en mayúsculas, sin tildes ni espacios: Lucía Fernández → `LUCIA`; si ya existe, el apellido (`FERNANDEZ`); después `LUCIA2`, `LUCIA3`. La entrenadora lo recibe al crearla, o al pasar a ese rol. Los `REF-…` y las entrenadoras sin código se convirtieron una vez (migración aprobada por la dueña el 2026-11-03). Cada una cambia el suyo: la clienta desde **Invita a una amiga**, la entrenadora desde **Perfil** → **Tu código de referido**; la dueña sigue pudiendo cambiar el de una entrenadora desde la web. Reglas: de 3 a 20 letras, números o guiones; un cambio cada 30 días; no se permiten palabras reservadas (EMMA, ADMIN, STAFF, PILATES y parecidas) ni insultos; un código que alguien tiene o tuvo no se reutiliza. Al cambiarlo, el anterior deja de funcionar, y las amigas que ya se registraron con él siguen contando para ella: la atribución sale de la dueña del código, no del texto.
@@ -286,7 +301,7 @@ Decisiones de la dueña en el [recorrido a mano del 2026-11-02](reviews/2026-11-
 
 Hallazgos del segundo recorrido a mano (2026-11-04). La dueña dio confianza general para decidir; estas son las opciones recomendadas, tomadas así.
 
-19. **Una revisión del mínimo que no corrió se hace cuando vuelve el worker (§3.2, §8).** Si el worker estaba apagado cuando tocaba la revisión de las 3 h, la hace al volver. Si la clase todavía no empezó, se aplica la regla de siempre: con menos reservas que el mínimo se cancela como `minimum_not_met`, se devuelve la clase a cada reservada, se avisa a todas y a la instructora, y la instructora recibe los **25 Bs**. Si la clase ya empezó o terminó: sin ninguna reserva se cancela como `minimum_not_met`, sin avisos (nadie la iba a tomar), y la instructora recibe los 25 Bs; con alguna reserva se deja como está, porque la clienta puede estar en la sala y la asistencia se marca durante o después de la clase, y se paga como clase con las reservas al cierre de la ventana. El sueldo nunca paga como dictada una clase cuya revisión del mínimo no corrió: no aparece hasta que el worker la revisa. Así una caída o un deploy largo no deja clases vacías «programadas» ni líneas de «0 alumnas» a Bs 65. Opciones descartadas: dejar sin tocar las clases que ya empezaron (era la regla anterior, y dejaba pagar clases vacías), cancelar también las que ya empezaron con reservas salvo que tengan «Asistió» (un reinicio del worker a los dos minutos de empezar cancelaba una clase que se estaba dictando; lo encontró la revisión del PR) y solo no pagarlas sin cancelarlas.
+19. **Una revisión del mínimo que no corrió se hace cuando vuelve el worker (§3.2, §8).** (Los Bs 25 de este punto valen solo para clases anteriores al 2026-12-09; desde ese día son Bs 0.) Si el worker estaba apagado cuando tocaba la revisión de las 3 h, la hace al volver. Si la clase todavía no empezó, se aplica la regla de siempre: con menos reservas que el mínimo se cancela como `minimum_not_met`, se devuelve la clase a cada reservada, se avisa a todas y a la instructora, y la instructora recibe los **25 Bs**. Si la clase ya empezó o terminó: sin ninguna reserva se cancela como `minimum_not_met`, sin avisos (nadie la iba a tomar), y la instructora recibe los 25 Bs; con alguna reserva se deja como está, porque la clienta puede estar en la sala y la asistencia se marca durante o después de la clase, y se paga como clase con las reservas al cierre de la ventana. El sueldo nunca paga como dictada una clase cuya revisión del mínimo no corrió: no aparece hasta que el worker la revisa. Así una caída o un deploy largo no deja clases vacías «programadas» ni líneas de «0 alumnas» a Bs 65. Opciones descartadas: dejar sin tocar las clases que ya empezaron (era la regla anterior, y dejaba pagar clases vacías), cancelar también las que ya empezaron con reservas salvo que tengan «Asistió» (un reinicio del worker a los dos minutos de empezar cancelaba una clase que se estaba dictando; lo encontró la revisión del PR) y solo no pagarlas sin cancelarlas.
 20. **El `+591` de un celular es implícito (§4, §7).** Decidido por la dueña el 2026-11-04. Un celular de Bolivia son 8 dígitos que empiezan con 6 o 7 (regla reemplazada el 2026-11-25 por la decisión 27: hoy decide la base de Google). La web (Nuevo miembro) y las apps (Nuevo cliente, Editar perfil) aceptan los 8 dígitos solos, con espacios o guiones, o con `+591` delante, y siempre guardan `+591 XXXXXXXX`. El backend hace lo mismo con lo que recibe, y guarda tal cual, sin rechazarlo, un número que no es un celular de Bolivia, para que una app anterior siga funcionando. Los teléfonos ya guardados sin `+591`, del equipo y de las clientas, y los de los contactos de promociones copiados de cuentas cerradas, se corrigieron una vez con una migración de datos, aprobada por el usuario el 2026-11-05.
 21. **El inicio de sesión de la web lleva el logo (DES-007).** Decidido por la dueña el 2026-11-05: propuesta **A · Panel con el logo**. Iniciar sesión, «¿Olvidaste tu contraseña?» y «Crea tu contraseña» parten la pantalla en dos: a la izquierda el logo de Emma Pilates Studio en color sobre Rosa tinte, a la derecha el formulario sobre Marfil, sin tarjeta. En el celular el logo va en una franja arriba. «Demasiados intentos» deja de ser texto rojo y usa el mismo aviso de espera que la recuperación.
 
@@ -311,4 +326,4 @@ Hallazgos del segundo recorrido a mano (2026-11-04). La dueña dio confianza gen
 
 ## 22. Addendum del 2026-12-22
 
-28. **Pausa por salud (§5, [ADR-0017](../booking/docs/adr/0017-pause-a-plan-for-health.md)).** Decidido por la dueña el 2026-12-22. La **administradora o la coordinadora** pausa el plan de una clienta desde su ficha, sin aprobación; la clienta no la pide en la app. Sirve para cualquier plan pagado, sin máximo de días, y no gasta la pausa normal de 15 días. Se elige el **último día en pausa**, y puede empezar en el pasado, desde el día en que dejó de venir, si no asistió a ninguna clase después; la coordinadora, hasta 60 días atrás, y más atrás solo la administradora. El plan se alarga los mismos días y el próximo plan se corre con él. Las clases reservadas dentro se cancelan y se devuelven; las que perdió desde que dejó de venir también. No cambian la asistencia ni el pago de la entrenadora. La nota es privada: solo la ven la administradora y la coordinadora. Al quitar la pausa se borra también la nota; al terminarla, no (24-12-2026). La clienta lee «Tu plan está en pausa hasta el …», nunca el motivo, y la recepcionista ve solo las fechas. La administradora recibe un aviso cuando la coordinadora da, cambia o termina una. Una fundadora conserva su beneficio, o lo recupera si lo había perdido por ese corte, desde su próxima compra y sin devoluciones. Los casos, con ejemplos, están en el [follow-up 347](design/prompts/followups/347-health-pause.md).
+28. **Pausa por salud (§2.4, [ADR-0017](../booking/docs/adr/0017-pause-a-plan-for-health.md)).** Decidido por la dueña el 2026-12-22. La **administradora o la coordinadora** pausa el plan de una clienta desde su ficha, sin aprobación; la clienta no la pide en la app. Sirve para cualquier plan pagado, sin máximo de días, y no gasta la pausa normal de 15 días. Se elige el **último día en pausa**, y puede empezar en el pasado, desde el día en que dejó de venir, si no asistió a ninguna clase después; la coordinadora, hasta 60 días atrás, y más atrás solo la administradora. El plan se alarga los mismos días y el próximo plan se corre con él. Las clases reservadas dentro se cancelan y se devuelven; las que perdió desde que dejó de venir también. No cambian la asistencia ni el pago de la entrenadora. La nota es privada: solo la ven la administradora y la coordinadora. Al quitar la pausa se borra también la nota; al terminarla, no (24-12-2026). La clienta lee «Tu plan está en pausa hasta el …», nunca el motivo, y la recepcionista ve solo las fechas. La administradora recibe un aviso cuando la coordinadora da, cambia o termina una. Una fundadora conserva su beneficio, o lo recupera si lo había perdido por ese corte, desde su próxima compra y sin devoluciones. Los casos, con ejemplos, están en el [follow-up 347](design/prompts/followups/347-health-pause.md).

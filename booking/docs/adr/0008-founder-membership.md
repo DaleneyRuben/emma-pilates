@@ -1,6 +1,6 @@
 # Give the first 40 Clients a Founder Membership
 
-Status: accepted (2026-10-23)
+Status: accepted (2026-10-23); amended by [ADR-0013](./0013-next-plan-chooses-its-start-within-four-weeks.md) (a Plan bought ahead keeps the place) and [ADR-0014](./0014-a-campaign-reaches-every-active-client.md) (founders receive Campaigns)
 
 The owner opens with a founders' offer: 15 % off every Plan except the single class, for 40 Clients. The owner chose (2026-10-23) that the places go automatically to the first 40 distinct Clients, rather than being assigned by hand. The number is assigned when the sale is priced, in that order, and it becomes final when the Payment is confirmed. Courtesy Access, a hidden Plan, and a Bs 0 Plan never take a place.
 

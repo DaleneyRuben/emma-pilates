@@ -1,10 +1,12 @@
 # Let a client freeze a quarterly Subscription once
 
-Status: accepted (2026-10-23), amended (2026-12-22): a next plan no longer limits it
+Status: accepted (2026-10-23), amended (2026-12-22): a next plan no longer limits it. The Coordinator approves too since [ADR-0108](../../../docs/adr/0108-widen-the-coordinator-role.md) (2026-11-03), and an approval on the start day is allowed since 2026-10-29, see below
 
 A Subscription on a Plan of 90 days or more may be frozen once, for up to 15 days, never starting in the past, and only inside its current term. Once counts a requested or an approved Freeze. The owner decided (2026-10-29) that a refusal does not spend it: she can ask again with new dates. A next plan already bought does not limit it (owner, 2026-12-22; see below). The client asks from Mi plan with dates and a reason; an Administrator approves or refuses it, prompted by a push, and the client is told. An approval whose start is today or already a past Bolivia date is refused and changes nothing. Approving on the start day would keep that morning's class and still extend the plan. During the Freeze she cannot book, join a Waitlist, be promoted from one, or reschedule into it. Bookings and Waitlist entries already inside it are cancelled with their class returned, and the end date moves by exactly the frozen days. A Waitlist entry closed by a Freeze is stored as `session_cancelled`. That reason is untrue — the Session was not cancelled — and the deciding Administrator is not stored on the entry. Nothing reads the reason today. A later item may add a `frozen` reason. A founder keeps her membership through a Freeze.
 
 Approval stays with the Administrator because a Freeze changes what the studio owes; letting clients freeze alone would make the rule a right to extend.
+
+Amended 2026-10-29: an approval on the start day is allowed. It keeps a class whose Session already started and cancels the ones that have not. After the start has passed it is still refused.
 
 ## What comes after the plan (2026-12-22, for 1.7.0)
 
