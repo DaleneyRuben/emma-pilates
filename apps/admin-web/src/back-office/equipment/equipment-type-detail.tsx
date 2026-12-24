@@ -54,7 +54,7 @@ function StockFigures({
 }) {
   const figures = [
     [stock.quantity, "en esta sucursal"],
-    [stock.usable, "se pueden usar"],
+    [stock.usable, stock.usable === 1 ? "se puede usar" : "se pueden usar"],
     [stock.damaged, stock.damaged === 1 ? "dañado" : "dañados"],
   ] as const;
   return (

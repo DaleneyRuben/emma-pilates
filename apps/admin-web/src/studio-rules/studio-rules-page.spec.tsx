@@ -78,7 +78,9 @@ describe("AW36 Reglas del estudio", () => {
     );
 
     await heading();
-    expect(document.title).toBe("Ajustes · Reglas del estudio · Emma");
+    expect(document.title).toBe(
+      "Ajustes · Reglas del estudio · Emma Pilates Studio",
+    );
   });
 
   it("shows the branded loading state while the rules load (WEB-045)", async () => {

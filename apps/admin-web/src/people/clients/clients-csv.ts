@@ -27,7 +27,7 @@ const stateLabel: Record<
   string
 > = {
   active: "Activo",
-  expired: "Expirado",
+  expired: "Vencido",
   none: "Sin plan",
 };
 

@@ -79,7 +79,9 @@ describe("Ajustes › QR del estudio", () => {
     );
 
     await heading();
-    expect(document.title).toBe("Ajustes · QR del estudio · Emma");
+    expect(document.title).toBe(
+      "Ajustes · QR del estudio · Emma Pilates Studio",
+    );
   });
 
   it("shows the QR the clients see and when it was uploaded", async () => {

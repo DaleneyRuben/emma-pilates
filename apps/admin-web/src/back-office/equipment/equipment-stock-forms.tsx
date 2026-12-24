@@ -57,7 +57,7 @@ function Stepper({
         </span>
       </StepButtons>
       {error === null ? (
-        <p className="tipo-secundario text-texto">{`De ${max} que se pueden usar.`}</p>
+        <p className="tipo-secundario text-texto">{`De ${max} que ${max === 1 ? "se puede" : "se pueden"} usar.`}</p>
       ) : (
         <p role="alert" className={fieldMessageClass}>
           {error}
@@ -129,7 +129,9 @@ export function DamageForm({
           value={count}
           max={stock.usable}
           error={
-            exceeds ? `Solo hay ${stock.usable} que se pueden usar.` : null
+            exceeds
+              ? `Solo hay ${stock.usable} que ${stock.usable === 1 ? "se puede" : "se pueden"} usar.`
+              : null
           }
           onChange={(value) => {
             setExceeds(false);
@@ -196,7 +198,9 @@ export function QuantityForm({
         kind: "set-stock",
         input: { branchId: branch.id, typeId: stock.typeId, quantity: count },
       });
-      onDone(`${stock.typeName}: ahora son ${count}.`);
+      onDone(
+        `${stock.typeName}: ahora ${count === 1 ? "es" : "son"} ${count}.`,
+      );
     } catch (refusal) {
       const answer = backOfficeProblem(refusal);
       if (answer.code === "equipment_quantity_below_damaged") {

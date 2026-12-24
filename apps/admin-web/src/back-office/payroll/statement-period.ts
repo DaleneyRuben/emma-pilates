@@ -82,7 +82,7 @@ export function attendanceHold(lines: PayStatementLineDto[]): string | null {
     return lines.some(isInReview) ? attendanceInReviewMessage : null;
   }
   if (missing.length > 1) {
-    return `Faltan guardar ${missing.length} asistencias: se aprueba cuando se guarden.`;
+    return `Falta guardar ${missing.length} asistencias: se aprueba cuando se guarden.`;
   }
   const [day, time, , classType] = only.detail.split(" · ");
   return day === undefined || time === undefined || classType === undefined
