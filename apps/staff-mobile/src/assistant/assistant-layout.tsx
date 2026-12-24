@@ -65,6 +65,6 @@ export function TabletGrid({ children, testID }: { children: ReactNode; testID: 
 const styles = StyleSheet.create({
   cell: { flexBasis: 0, flexGrow: 1, flexShrink: 1 },
   column: { alignSelf: "center", flex: 1, gap: spacing.md, width: "100%" },
-  list: { gap: spacing.md },
-  row: { flexDirection: "row", gap: spacing.md },
+  list: { gap: spacing.lg },
+  row: { flexDirection: "row", gap: spacing.lg },
 });

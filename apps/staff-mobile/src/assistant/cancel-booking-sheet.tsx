@@ -5,9 +5,8 @@ import {
   formatCancellationWindow,
   formatSessionDate,
   formatTimeRange,
-  IconRow,
-  IconRowGroup,
   Text,
+  SheetFact,
 } from "@pilates/mobile-core";
 
 /** A booking to cancel, and whether it is inside the Cancellation Window. */
@@ -62,9 +61,7 @@ export function CancelBookingSheet({
               ? `Faltan menos de ${formatCancellationWindow(choice.windowMinutes)} para la clase.`
               : "La clase vuelve a su plan."}
           </Text>
-          <IconRowGroup>
-            <IconRow icon="calendar" label={classLine(choice.item)} />
-          </IconRowGroup>
+          <SheetFact icon="calendar" text={classLine(choice.item)} />
         </>
       )}
     </ConfirmationSheet>

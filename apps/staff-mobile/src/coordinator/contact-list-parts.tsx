@@ -60,7 +60,11 @@ export function ContactActions({
   onReach: (href: string) => void;
   whatsApp: string;
 }) {
-  const button = { icon: "whatsapp" as const, label: "WhatsApp", onPress: () => onReach(whatsApp) };
+  const button = {
+    icon: "whatsapp" as const,
+    label: "WhatsApp",
+    onPress: () => onReach(whatsApp),
+  };
   return (
     <View style={styles.actions} testID="contact-actions">
       <View style={styles.wide}>

@@ -33,7 +33,7 @@ import { readFailed } from "../query-reads";
 import { useStaffFetcher } from "../staff-fetcher";
 import { BackBar } from "../ui/back-bar";
 import { BranchField } from "../ui/branch-field";
-import { capacityLine, fullLabel, reservationsLabel } from "../ui/capacity-text";
+import { capacityLine, fewPlacesOrBooked, fullLabel, reservationsLabel } from "../ui/capacity-text";
 import { DayStrip, DayStripAction } from "../ui/day-strip";
 import { FilterChips } from "../ui/filter-chips";
 import { SessionRow } from "../ui/session-row";
@@ -205,6 +205,7 @@ export function BrowseSessionsScreen({ route }: { route: { params: ClientContext
             }
           />
           <FilterChips
+            roomy
             onSelect={setClassTypeId}
             options={[
               { id: allClassTypes, label: "Todas" },
@@ -261,7 +262,7 @@ export function BrowseSessionsScreen({ route }: { route: { params: ClientContext
                 detail={next.trainerName}
                 now={now}
                 onPress={() => openSession(next)}
-                places={exceptionOf(next) ?? capacityLine(next)}
+                places={exceptionOf(next) ?? fewPlacesOrBooked(next)}
                 startsAt={next.startsAt}
                 testID={`session-card-${next.id}`}
                 title={`${startTime(next.startsAt, next.endsAt)} · ${next.classTypeName}`}

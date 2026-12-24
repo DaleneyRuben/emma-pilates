@@ -220,7 +220,13 @@ export function PendingInvitationCard({
               label="Guardar correo"
               onPress={() => void changeEmail()}
             />
-            <TextButton label="Cancelar" onPress={() => setEditingEmail(false)} />
+            <TextButton
+              label="Cancelar"
+              onPress={() => {
+                setEditingEmail(false);
+                setFailure(null);
+              }}
+            />
           </>
         ) : null}
       </StateCard>

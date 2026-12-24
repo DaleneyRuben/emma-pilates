@@ -34,8 +34,11 @@ describe("Assistant rows", () => {
     const row = screen.getByRole("button", { name: "Ver clienta Lucía Fernández" });
     expect(row).toHaveStyle({ alignItems: "center", flexDirection: "row", minHeight: 64 });
     // FIX-089 (ListaC): bold Crema initials on a Palo de rosa circle, in
-    // pastilla under 44 pt (follow-up 285).
-    expect(screen.getByText("LF")).toHaveStyle({ ...textVariants.pastilla, color: "#4A4A4A" });
+    // 14/600 from 30 to 40 pt (audit 2-22).
+    expect(screen.getByText("LF")).toHaveStyle({
+      ...textVariants["boton-chico"],
+      color: "#4A4A4A",
+    });
     expect(screen.getByText("Lucía Fernández")).toHaveStyle({ color: "#4A4A4A", fontSize: 16 });
     expect(screen.getByText("🇧🇴 +591 70011001")).toHaveStyle({
       color: "#4A4A4A",

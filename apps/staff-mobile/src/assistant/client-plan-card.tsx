@@ -77,7 +77,7 @@ export function ClientPlanCard({
         <>
           <View style={styles.rule} testID="client-plan-next-rule" />
           {/* E-C09: which Plan is paid, with no sentence about selling. */}
-          <Text tone="onRose" variant="cuerpo">
+          <Text style={styles.next} tone="onRose" variant="compacto">
             {`Próximo plan ya pagado: ${nextPlan.planName}, desde el ${formatListDate(nextPlan.startsOn)}.`}
           </Text>
         </>
@@ -87,6 +87,8 @@ export function ClientPlanCard({
 }
 
 const styles = StyleSheet.create({
+  // Board E-C09: 12 under the rule.
+  next: { marginTop: spacing.smd },
   card: {
     ...surfaces.emphasis,
     gap: spacing.smd,

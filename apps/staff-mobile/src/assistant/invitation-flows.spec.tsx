@@ -286,5 +286,9 @@ describe("Assistant invitations (S05, S06)", () => {
     expect(
       await screen.findByText("No pudimos cambiar el correo. Inténtalo de nuevo."),
     ).toBeOnTheScreen();
+
+    // Audit 2-98: leaving the form leaves its error behind.
+    await fireEvent.press(screen.getByRole("button", { name: "Cancelar" }));
+    expect(screen.queryByText("No pudimos cambiar el correo. Inténtalo de nuevo.")).toBeNull();
   });
 });

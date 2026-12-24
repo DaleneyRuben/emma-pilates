@@ -1,3 +1,4 @@
+import { PlainRow } from "../ui/plain-rows";
 import {
   getGetAssistantClientOverviewQueryKey,
   getListAssistantClientBookingsQueryKey,
@@ -9,7 +10,6 @@ import {
 } from "@pilates/api-contracts";
 import {
   formatTimeRange,
-  IconRow,
   IconRowGroup,
   LoadingState,
   NoticeRow,
@@ -209,11 +209,11 @@ export function AssistantSessionDetailScreen({
               testID="session-trainer-row"
               value={staffRoleLabel("trainer", detail.trainerGender)}
             />
-            <IconRow icon="pin" label={`Sucursal ${detail.branch.name}`} />
-            <IconRow icon="clock" label={formatTimeRange(detail.startsAt, detail.endsAt)} />
+            <PlainRow icon="pin" label={`Sucursal ${detail.branch.name}`} />
+            <PlainRow icon="clock" label={formatTimeRange(detail.startsAt, detail.endsAt)} />
           </IconRowGroup>
           {/* Redesign (rule 27): the actions end the content, no footer panel. */}
-          <View style={bodyScroll.endTight} testID="session-detail-actions">
+          <View style={bodyScroll.end} testID="session-detail-actions">
             {message !== null ? (
               <View accessibilityLabel={message} accessibilityRole="alert">
                 <NoticeRow bordered danger message={message} />

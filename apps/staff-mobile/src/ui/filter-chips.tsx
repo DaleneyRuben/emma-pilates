@@ -15,6 +15,7 @@ export function FilterChips({
   onSelect,
   options,
   role,
+  roomy = false,
   selected,
   testID,
   wrap = false,
@@ -27,6 +28,8 @@ export function FilterChips({
   options: readonly FilterOption[];
   /** «tab» when the chips change the list on screen. */
   role?: "tab";
+  /** 12 between the chips, where they stand alone over the classes (E-R01). */
+  roomy?: boolean;
   selected: string;
   testID?: string;
   /** The chips go on to a second line instead of a strip that slides (E-I10). */
@@ -67,7 +70,7 @@ export function FilterChips({
       accessibilityLabel={label}
       accessibilityRole={role === "tab" ? "tablist" : undefined}
       horizontal
-      contentContainerStyle={styles.chips}
+      contentContainerStyle={[styles.chips, roomy && styles.roomy]}
       showsHorizontalScrollIndicator={false}
       style={styles.strip}
       testID={testID}
@@ -80,6 +83,7 @@ export function FilterChips({
 const styles = StyleSheet.create({
   // The chips' hit slop reaches past the strip's edge.
   chips: { gap: spacing.sm, paddingVertical: 3 },
+  roomy: { gap: spacing.md },
   wrapped: { flexDirection: "row", flexWrap: "wrap" },
   strip: { flexGrow: 0, flexShrink: 0 },
 });

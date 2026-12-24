@@ -6,6 +6,8 @@ import {
   type SessionAvailabilityDto,
 } from "@pilates/api-contracts";
 import {
+  colors,
+  radii,
   boliviaCivilDate,
   civilDateRange,
   ClassRow,
@@ -189,7 +191,7 @@ export function AssistantRescheduleScreen({
         ) : null}
         {/* Redesign (rule 27): the actions end the content, no footer panel. */}
         {offered ? (
-          <View style={bodyScroll.endTight} testID="reschedule-actions">
+          <View style={bodyScroll.end} testID="reschedule-actions">
             {failure !== null ? <InlineError style={styles.failure}>{failure}</InlineError> : null}
             <PrimaryButton
               busy={submitting}
@@ -247,6 +249,8 @@ const styles = StyleSheet.create({
   // The booking she leaves: a soft 50 inset, not a card to tap.
   current: {
     ...surfaces.soft,
+    backgroundColor: colors.background,
+    borderRadius: radii.card,
     gap: spacing.xs,
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.mdLg,

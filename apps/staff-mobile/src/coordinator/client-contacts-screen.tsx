@@ -41,7 +41,13 @@ function ContactEntry({ contact }: { contact: LoggedClientContactDto }) {
   return (
     <View style={styles.entry} testID={`client-contact-${contact.contactId}`}>
       <View style={styles.disc}>
-        <Glyph color={colors.primary} name="handset" size={18} strokeWidth={1.7} />
+        {/* Board E-C16: a check when she is going to book, a handset for the rest. */}
+        <Glyph
+          color={colors.text}
+          name={contact.outcome === "will_book" ? "check" : "handset"}
+          size={20}
+          strokeWidth={1.7}
+        />
       </View>
       <View style={styles.entryBody}>
         <Text variant="titulo-fila">{contactHistoryTitle(contact)}</Text>
@@ -142,5 +148,6 @@ const styles = StyleSheet.create({
   },
   entryBody: { flex: 1, gap: spacing.xxs },
   screen: { paddingHorizontal: spacing.lg },
-  tablet: { alignSelf: "center", maxWidth: 560, width: "100%" },
+  // 560 of rows, over the content's own side padding (E-C16T).
+  tablet: { alignSelf: "center", maxWidth: 560 + 2 * spacing.lg, width: "100%" },
 });
