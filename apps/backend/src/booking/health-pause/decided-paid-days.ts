@@ -43,15 +43,14 @@ export const pausesAfter = (
 };
 
 /**
- * What a decision does to the paused plan and to those after it, so that each
- * keeps the days she paid for. Nothing for most: only two plans in a row with
+ * The dates her plans need after a decision so that each keeps the days she
+ * paid for. Nothing for most: only two plans in a row with
  * another pause around their limit need it.
  */
 export const decidePaidDays = async (
   transaction: Prisma.TransactionClient,
   input: {
     clientId: string;
-    subscriptionId: string;
     loaded: LoadedHealthPause;
     planDates: ReadonlyMap<string, HealthPauseDates>;
     pauses: readonly CivilRange[];
@@ -59,11 +58,7 @@ export const decidePaidDays = async (
 ): Promise<(HealthPauseDates & { id: string })[]> => {
   const { facts, stored } = input.loaded;
   const closed = facts.closedDays ?? noClosedDays;
-  const first = input.planDates.get(input.subscriptionId)!.startsOn;
-  const own = facts.plans.filter(
-    ({ id, kind, startsOn }) =>
-      kind === 'paid' && (id === input.subscriptionId || startsOn > first),
-  );
+  const own = facts.plans.filter(({ kind }) => kind === 'paid');
   if (own.length < 2) return [];
   return datesKeepingPaidDays(
     transaction,

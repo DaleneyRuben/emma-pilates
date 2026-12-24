@@ -109,7 +109,6 @@ const withPaidDays = async (
 ): Promise<HealthPauseOutcome> => {
   const kept = await decidePaidDays(transaction, {
     clientId,
-    subscriptionId: outcome.subscriptionId,
     loaded,
     planDates: planDatesAfter(loaded, outcome),
     pauses: pausesAfter(loaded, { pause: dates, effects: outcome.freezes }),
@@ -119,6 +118,7 @@ const withPaidDays = async (
   const others = kept.filter(({ id }) => id !== outcome.subscriptionId);
   const moved = {
     ...outcome,
+    planStartsOn: own?.startsOn,
     planEndsOn: own?.endsOn ?? outcome.planEndsOn,
     movedPlans: [
       ...outcome.movedPlans.filter(
@@ -187,7 +187,10 @@ export const planDatesAfter = (
     ...outcome.movedPlans.map((plan) => [plan.id, plan] as const),
     [
       target.id,
-      { startsOn: target.startsOn, endsOn: outcome.planEndsOn },
+      {
+        startsOn: outcome.planStartsOn ?? target.startsOn,
+        endsOn: outcome.planEndsOn,
+      },
     ] as const,
   ]);
 };

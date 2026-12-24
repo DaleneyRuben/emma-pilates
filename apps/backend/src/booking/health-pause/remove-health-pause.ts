@@ -41,13 +41,19 @@ export const decideHealthPauseRemoval = async (
     freezes.map((effect) => ({
       freezeId: effect.freezeId,
       subscriptionId: effect.freeze.subscriptionId,
-      days: openDaysIn(
-        {
-          startsOn: effect.freeze.startsOn,
-          endsOn: effect.endsOnBefore,
-        },
-        closed,
-      ),
+      // One beyond the end a renewal left its plan with had given it none.
+      days:
+        effect.freeze.startsOn >
+        (loaded.stored.get(effect.freeze.subscriptionId)?.endsOn ??
+          effect.freeze.startsOn)
+          ? 0
+          : openDaysIn(
+              {
+                startsOn: effect.freeze.startsOn,
+                endsOn: effect.endsOnBefore,
+              },
+              closed,
+            ),
     })),
   );
   if (
@@ -62,7 +68,6 @@ export const decideHealthPauseRemoval = async (
   }
   const kept = await decidePaidDays(transaction, {
     clientId: current.clientId,
-    subscriptionId: current.subscriptionId,
     loaded,
     planDates: without,
     pauses: pausesAfter(loaded, {
