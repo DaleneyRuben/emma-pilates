@@ -75,7 +75,7 @@ describe('guest pass opens at email verification', () => {
     });
   };
 
-  const verify = async (email: string) => {
+  const verify = async (email: string, at = now) => {
     const account = await prisma.account.findFirstOrThrow({
       where: { email, deletedAt: null },
       select: { id: true },
@@ -109,7 +109,7 @@ describe('guest pass opens at email verification', () => {
     return new VerifyClientEmail({
       gateway,
       tokens: authenticationTokens,
-      now: () => now,
+      now: () => at,
     }).execute({ verificationToken: secret });
   };
 
@@ -142,6 +142,11 @@ describe('guest pass opens at email verification', () => {
 
     // Audit finding 1-57: her phone lost the answer and asks again.
     await expect(verify(email)).resolves.toEqual({ status: 'verified' });
+    // Past its lifetime the link says nothing about the account any more.
+    const { expiresAt } = await prisma.authenticationToken.findFirstOrThrow({
+      where: { account: { email }, usedAt: { not: null } },
+    });
+    await expect(verify(email, expiresAt)).rejects.toThrow();
     await expect(
       prisma.guestPass.count({ where: { hostClientId: host.id } }),
     ).resolves.toBe(1);
