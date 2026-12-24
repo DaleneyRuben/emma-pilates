@@ -36,8 +36,15 @@ env:
             notVisible:
               id: "roster-attended-.*"
           commands:
-            - tapOn:
-                id: "back-bar"
+            # No bar where the tap was lost, or on a tablet, which shows the
+            # roster beside the agenda.
+            - runFlow:
+                when:
+                  visible:
+                    id: "back-bar"
+                commands:
+                  - tapOn:
+                      id: "back-bar"
             # Nothing has this id: a 30-second pause before reopening.
             - extendedWaitUntil:
                 visible:
@@ -45,6 +52,8 @@ env:
                 timeout: 30000
                 optional: true
 - takeScreenshot: staff-attendance-2-roster
+- assertVisible:
+    id: "roster-attended-.*"
 # «Guardar asistencia» waits until every Client is marked.
 - tapOn:
     id: "roster-attended-.*"
