@@ -146,8 +146,8 @@ export function PaymentDecision({
   };
 
   // RW-pagos-rechazar has no «Cancelar»: closing goes back to the payment.
-  usePanelBack(rejecting, () => {
-    if (mutation.isPending) return;
+  // While the rejection is being sent, it closes the panel as before.
+  usePanelBack(rejecting && !mutation.isPending, () => {
     form.reset();
     setFailure(null);
     setRejecting(false);

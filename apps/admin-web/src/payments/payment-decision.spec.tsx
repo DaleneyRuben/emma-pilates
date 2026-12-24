@@ -367,4 +367,20 @@ describe("AW29 decisions on a narrow browser", () => {
       ),
     ).toBeInTheDocument();
   });
+
+  it("goes back from the rejection with «Volver» and with Escape (W12)", async () => {
+    const { panel, user } = await openSofia("dialog");
+    const reason = () =>
+      within(panel).queryByRole("textbox", { name: "Motivo del rechazo" });
+
+    await user.click(within(panel).getByRole("button", { name: "Rechazar" }));
+    await user.click(within(panel).getByRole("button", { name: /^Volver/ }));
+    expect(reason()).toBeNull();
+    expect(panel).toBeInTheDocument();
+
+    await user.click(within(panel).getByRole("button", { name: "Rechazar" }));
+    await user.keyboard("{Escape}");
+    expect(reason()).toBeNull();
+    expect(panel).toBeInTheDocument();
+  });
 });
