@@ -632,7 +632,7 @@ Evaluation slots, and these active Accounts. Every fixture Account uses the pass
 | `andrea.suarez@example.com`  | Trainer       | Leads Pilates Prenatal in Equipetrol          |
 | `camila.rojas@example.com`   | Assistant     | Assigned to Centro                            |
 | `paola.mendoza@example.com`  | Administrator | Covers every Branch                           |
-| `carolina.rivas@example.com` | Coordinator   | Every Branch; operations without money (ADR-0102, ADR-0108) |
+| `carolina.rivas@example.com` | Coordinator   | Every Branch; operations and Plan sales, no totals (ADR-0102, ADR-0108) |
 | `gabriela.flores@example.com`| Nutritionist  | Assigned to Centro                            |
 
 The 30-day window starts on the day you run the command. With the worker
@@ -7339,7 +7339,8 @@ Branch, up to the moment of the close.
 
 ## Test 77: work as the Coordinator (IDN-009)
 
-The Coordinator runs the studio's operation without seeing money
+The Coordinator runs the studio's operation without seeing revenue or totals; since
+2026-12-10 she sells Plans and sees each sale (Test 236)
 ([ADR-0102](./adr/0102-coordinator-role-without-money.md), widened by
 [ADR-0108](./adr/0108-widen-the-coordinator-role.md)). The fixtures
 (Test 5 A) include her: `carolina.rivas@example.com`, with the fixture
@@ -8219,7 +8220,7 @@ and lists only her own statements (ADR-0111). Log in as Test 24 describes.
    any paid role (ADR-0111); Carolina, Camila and Gabriela read their own,
    Paola gets `403`.
 
-The Coordinator sees no money except her own pay (ADR-0111): she cannot
+The Coordinator sees her own pay (ADR-0111) and each Plan sale, no totals: she cannot
 list anyone else's statements or approve one. The migration `20261023230100_trainer_pay_statements` needs owner
 approval before it runs on a shared database. Pull request:
 https://github.com/DaleneyRuben/emma-pilates/pull/186.

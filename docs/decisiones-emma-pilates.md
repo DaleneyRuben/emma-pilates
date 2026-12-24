@@ -14,7 +14,7 @@ Apertura estimada: **diciembre de 2026**. Una sola sucursal.
 | Mínimo de reservas | 2 los primeros 2 meses, luego 3 | **2 reservas de forma permanente**, configurable desde la web |
 | Facturación | Sin definir | **No se emite por SIAT.** Se factura por fuera. El sistema solo guarda los datos (ver 4.5) |
 | Nutricionista | Propuesta de ocultarla | **Se mantiene**, con reglas nuevas (sección 6) |
-| Coordinadora | Rol solo para nómina, sin acceso | **Rol nuevo con acceso**: operación sí, dinero no (sección 7) |
+| Coordinadora | Rol solo para nómina, sin acceso | **Rol nuevo con acceso**: operación sí; de dinero, solo las ventas de planes, sin totales (sección 7) |
 | Referidos | Crédito de Bs 60 | **Se elimina el crédito en dinero** y se reemplaza por "invita a una amiga" (sección 5.3) |
 
 ## 2. Planes y vigencias
@@ -179,9 +179,13 @@ Las consultas gratis **solo se regalan en planes trimestrales en adelante**.
 | Nutricionista | Nutricionista |
 | Coordinadora de marketing y operaciones | **Coordinadora (rol nuevo)** |
 
-La coordinadora **no puede ver nada relacionado con dinero**. Sí puede gestionar la operación del estudio.
+La coordinadora gestiona la operación del estudio y **no ve ingresos ni totales**. De dinero ve solo esto:
 
-Única excepción (2026-12-23): en «Compras sin terminar» sí ve el monto de cada compra, porque es el precio público del plan. No ve ningún total, y nada más se abre para ella. Recepción no ve esa lista.
+- **La venta de un plan** (2026-12-10, [follow-up 335](design/prompts/followups/335-app-redesign-round-2-usability.md)): registra el pago, en efectivo o por QR, y ve ese monto. En la ficha de una clienta ve sus ventas, cada una con su monto.
+- **«Compras sin terminar»** (2026-12-23): ve el monto de cada compra. Recepción no ve esa lista.
+- **Su propio pago**, en «Mis pagos».
+
+Aprobar un comprobante o anular una venta sigue siendo solo de la administradora.
 
 | Acción | Administradora | Coordinadora |
 | --- | --- | --- |
@@ -198,7 +202,8 @@ La coordinadora **no puede ver nada relacionado con dinero**. Sí puede gestiona
 | Cerrar días del estudio | ✓ | ✗ |
 | Lista "para contactar" del seguimiento de 90 días | ✓ | ✓ |
 | Ver precios de los planes (públicos) | ✓ | ✓ |
-| Ventas, ingresos, caja y cualquier monto | ✓ | ✗ |
+| Registrar el pago de un plan y ver las ventas de una clienta | ✓ | ✓ |
+| Ingresos, totales y caja | ✓ | ✗ |
 | Aprobar comprobantes, anular ventas | ✓ | ✗ |
 | Cortesías y devolución de clases | ✓ | ✗ |
 | Publicar promociones en el carrusel | ✓ | ✓ |
@@ -316,7 +321,7 @@ Hallazgos del segundo recorrido a mano (2026-11-04). La dueña dio confianza gen
     - El riel de la web empieza en **Inicio**, sin la «E» arriba; la marca queda en «Emma Pilates Studio» de la barra superior.
     - **Editar sesión** sigue la propuesta **A · Lista y acciones abajo**. Arriba, «Reservaron (n)» con un botón chico **+ Reservar** y la lista simple de reservas. Debajo, **Aplicar cambios a** (Solo esta sesión / Esta y las futuras) justo encima de los campos. Abajo, Guardar y **Cancelar esta clase**. Al final, una fila «Serie semanal» con **Pausar la serie** y **Terminar la serie**, visibles en los dos modos.
 
-25. **La coordinadora crea clientas nuevas (§7).** Decidido por la dueña el 2026-11-05: «quiero que la coordinadora pueda agregar nuevos clientes también». En la app del equipo, **Buscar cliente** le muestra **+ Nuevo cliente**, con el mismo formulario y las mismas reglas que la recepcionista: el enlace de activación por correo, el límite de correos por persona del equipo, y la auditoría a su nombre. En la ficha de la clienta que creó sigue la invitación como la recepcionista: **Reenviar enlace**, **Cambiar correo** y **Cancelar invitación**. **Cobrar sigue sin ser suyo:** no registra pagos en efectivo, no ve precios ni montos (§7). La web no tiene una pantalla para crear clientas para nadie; si se agrega, la coordinadora también la tendrá.
+25. **La coordinadora crea clientas nuevas (§7).** Decidido por la dueña el 2026-11-05: «quiero que la coordinadora pueda agregar nuevos clientes también». En la app del equipo, **Buscar cliente** le muestra **+ Nuevo cliente**, con el mismo formulario y las mismas reglas que la recepcionista: el enlace de activación por correo, el límite de correos por persona del equipo, y la auditoría a su nombre. En la ficha de la clienta que creó sigue la invitación como la recepcionista: **Reenviar enlace**, **Cambiar correo** y **Cancelar invitación**. Desde el 2026-12-10 también registra el pago de un plan y ve ese monto, sin totales (§7); antes no podía. La web no tiene una pantalla para crear clientas para nadie; si se agrega, la coordinadora también la tendrá.
 
 26. **La factura se sube y la clienta la recibe en «Mis facturas» (§4.5, DES-011).** Decidido por la dueña el 2026-11-05: sigue sin SIAT. La **administradora, la coordinadora y la asistente** suben la factura emitida (PDF, JPG o PNG, hasta 10 MB) en un pago confirmado, desde la web o desde la app del equipo; subirla deja el pago «Factura emitida» con quién y cuándo, y la clienta recibe el aviso «Tu factura está lista» y la descarga en **Mis facturas** (Perfil). «Reemplazar» y «Quitar factura» no borran el archivo: queda oculto y registrado. Sus tres respuestas: (1) **desaparece «Marcar emitida»**: un pago queda emitido solo subiendo el archivo; las marcas antiguas dicen «Emitida · sin archivo» con «Subir factura»; (2) **no se sube factura a un pago «Sin factura»**, solo a pagos con NIT o CI y nombre; (3) **la factura de un pago anulado sigue visible** para la clienta, con la nota «Pago anulado». «Revisar pago» de la app del equipo muestra si pidió factura y a nombre de quién. Diseño: follow-up 248 (`design/v2/propuestas-factura/`).
 
