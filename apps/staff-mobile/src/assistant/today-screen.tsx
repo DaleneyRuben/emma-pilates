@@ -139,7 +139,7 @@ export function TodayScreen() {
 }
 
 const styles = StyleSheet.create({
-  branchCard: { paddingVertical: spacing.smLg },
+  branchCard: { paddingVertical: spacing.xs },
   header: { marginBottom: spacing.md },
   day: {
     gap: spacing.md,

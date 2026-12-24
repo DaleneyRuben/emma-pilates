@@ -1,4 +1,4 @@
-import { Chevron, colors, Glyph, spacing, surfaces, Text } from "@pilates/mobile-core";
+import { Chevron, colors, Glyph, radii, spacing, surfaces, Text } from "@pilates/mobile-core";
 import { type ReactElement, useState } from "react";
 import { Pressable, StyleSheet, View, type ViewStyle } from "react-native";
 
@@ -16,6 +16,7 @@ type Branch = { id: string; name: string };
 export function BranchField({
   allLabel,
   block,
+  capsule = false,
   cardInset,
   onSelect,
   options,
@@ -25,6 +26,8 @@ export function BranchField({
   allLabel?: string;
   /** A block of its own, between lines; open, it is options, with no lines (344u). */
   block?: { style: ViewStyle; testID?: string };
+  /** On the ground, as Reservar una clase draws it: a white capsule as wide as its words (E-R01). */
+  capsule?: boolean;
   /** The side padding of the closed card it sits in, where its open choices fade (344u). */
   cardInset?: number;
   onSelect: (branchId: string) => void;
@@ -59,6 +62,24 @@ export function BranchField({
         {content}
       </View>
     );
+  if (capsule && !open) {
+    return (
+      <Pressable
+        accessibilityLabel={`Sucursal: ${selectedName}`}
+        accessibilityRole="button"
+        accessibilityState={{ expanded: false }}
+        onPress={() => setOpen(true)}
+        style={[styles.line, styles.capsule]}
+        testID="branch-field"
+      >
+        <Glyph color={colors.text} name="pin" size={16} strokeWidth={1.7} />
+        <Text style={styles.label} variant="compacto">
+          Sucursal <Text variant="compacto-600">{selectedName}</Text>
+        </Text>
+        <Chevron direction="down" flush size={16} strokeWidth={1.7} tone="primary" />
+      </Pressable>
+    );
+  }
   // E-D12c, E-D37a: open, the chips take the line's place; a choice closes them.
   if (open) {
     return inBlock(
@@ -90,8 +111,14 @@ export function BranchField({
 }
 
 const styles = StyleSheet.create({
+  capsule: {
+    backgroundColor: colors.card,
+    borderRadius: radii.pill,
+    minHeight: 44,
+    paddingHorizontal: 14,
+  },
   // E-D12, E-H11: a Branch to choose spans its card, the chevron at the end.
-  choosable: { alignSelf: "stretch" },
+  choosable: { alignSelf: "stretch", minHeight: 44 },
   label: { flexShrink: 1 },
   labelFill: { flex: 1 },
   line: { alignItems: "center", alignSelf: "flex-start", flexDirection: "row", gap: spacing.sm },

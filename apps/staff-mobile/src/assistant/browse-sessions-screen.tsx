@@ -180,6 +180,7 @@ export function BrowseSessionsScreen({ route }: { route: { params: ClientContext
       <FootScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
         <View style={styles.filters}>
           <BranchField
+            capsule
             onSelect={setSelectedBranchId}
             options={branchList}
             selectedId={branch.id}

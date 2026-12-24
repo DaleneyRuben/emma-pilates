@@ -223,7 +223,7 @@ export function EquipmentFaultsScreen({
 }
 
 const styles = StyleSheet.create({
-  branch: { paddingVertical: spacing.sm },
+  branch: { paddingVertical: spacing.xs },
   divider: { backgroundColor: colors.hairline, height: 1 },
   list: { ...surfaces.card, overflow: "hidden" },
   screen: { paddingHorizontal: spacing.lg },
