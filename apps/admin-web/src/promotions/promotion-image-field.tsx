@@ -1,5 +1,6 @@
 import { useId, useRef, useState, type DragEvent } from "react";
 import { adminFetch } from "../api/fetcher";
+import { useRequest } from "../api/use-request";
 import {
   checkImage,
   readImageDimensions,
@@ -50,6 +51,7 @@ export function PromotionImageField({
   onUpload: (upload: Promise<AttachedImage | null>) => void;
 }) {
   const hintId = useId();
+  const request = useRequest();
   const input = useRef<HTMLInputElement>(null);
   const [status, setStatus] = useState<Status>({ kind: "idle" });
 
@@ -73,7 +75,9 @@ export function PromotionImageField({
         height,
       });
       if (refusal !== null) throw new UploadFailure(refusal);
-      const imageAssetId = await uploadImage(file, "promotion", adminFetch);
+      const imageAssetId = await request(() =>
+        uploadImage(file, "promotion", adminFetch),
+      );
       const image = {
         imageAssetId,
         width,

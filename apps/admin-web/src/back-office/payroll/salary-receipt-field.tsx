@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { adminFetch } from "../../api/fetcher";
+import { useRequest } from "../../api/use-request";
 import {
   checkImage,
   UploadFailure,
@@ -57,6 +58,7 @@ export function SalaryReceiptField({
   onUploadingChange: (uploading: boolean) => void;
 }) {
   const input = useRef<HTMLInputElement>(null);
+  const request = useRequest();
   const [status, setStatus] = useState<Status>({ kind: "idle" });
   const [enlarged, setEnlarged] = useState(false);
 
@@ -72,10 +74,8 @@ export function SalaryReceiptField({
         height: Number.POSITIVE_INFINITY,
       });
       if (refusal !== null) throw new UploadFailure(refusal);
-      const imageAssetId = await uploadImage(
-        file,
-        "transfer_receipt",
-        adminFetch,
+      const imageAssetId = await request(() =>
+        uploadImage(file, "transfer_receipt", adminFetch),
       );
       onChange({ kind: "uploaded", imageAssetId, previewUrl, name: file.name });
       setStatus({ kind: "idle" });

@@ -7,6 +7,7 @@ import {
 import { queryOptions, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { adminFetch } from "../../../api/fetcher";
+import { useRequest } from "../../../api/use-request";
 import { isApiError } from "../../../api/problem";
 import { boliviaToday } from "../../../lib/bolivia-time";
 import { changeLine, changeOf } from "./pay-period-change";
@@ -33,6 +34,7 @@ const failureMessage = (error: unknown): string =>
  */
 export function usePayPeriodDraft(staffMemberId: string, trainer: boolean) {
   const queryClient = useQueryClient();
+  const request = useRequest();
   const query = useQuery({
     ...payPeriodQueryOptions(staffMemberId),
     enabled: trainer,
@@ -66,11 +68,13 @@ export function usePayPeriodDraft(staffMemberId: string, trainer: boolean) {
     setError(null);
     try {
       const saved = (
-        await changeStaffMemberPayPeriod(
-          staffMemberId,
-          { period: value },
-          undefined,
-          adminFetch,
+        await request(() =>
+          changeStaffMemberPayPeriod(
+            staffMemberId,
+            { period: value },
+            undefined,
+            adminFetch,
+          ),
         )
       ).data as StaffPayPeriodDto;
       queryClient.setQueryData(
