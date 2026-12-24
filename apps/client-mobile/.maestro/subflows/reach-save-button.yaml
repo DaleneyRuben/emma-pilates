@@ -1,0 +1,16 @@
+# After typing in Editar perfil on Android: the open keyboard covers «Guardar
+# cambios» on a landscape tablet. hideKeyboard is Back there, so call this only
+# with the keyboard open. iOS skips it: the button is reachable as it is.
+appId: ${APP_ID}
+---
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - scrollUntilVisible:
+          element: "Guardar cambios"
+          direction: DOWN
+          timeout: 15000
