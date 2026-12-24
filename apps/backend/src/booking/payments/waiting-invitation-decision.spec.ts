@@ -186,6 +186,23 @@ describe('the invitations that wait for the host’s Plan', () => {
       ).toEqual(['ana']);
     });
 
+    // Two a month: Zoe took the place Elena left, so Ana still has hers.
+    it('keeps a class when a later one took the place of who bought', () => {
+      const elena = bought(
+        'elena',
+        '2027-01-05T15:00:00Z',
+        '2027-01-14T15:00:00Z',
+      );
+      const ana = friend('ana', '2027-01-10T15:00:00Z');
+      const zoe = {
+        ...friend('zoe', '2027-01-20T15:00:00Z'),
+        openedAt: at('2027-02-01T15:00:00Z'),
+      };
+      expect(
+        waiting({ passes: [zoe], friends: [elena, ana], limits: always(2) }),
+      ).toContain('ana');
+    });
+
     it('counts the class of a friend who bought after having it', () => {
       const ana = bought('ana', '2027-01-10T15:00:00Z', '2027-01-11T15:00:00Z');
       const pass = { ...ana, openedAt: ana.registeredAt };

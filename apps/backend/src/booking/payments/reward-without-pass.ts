@@ -2,6 +2,7 @@ import type {
   AllowanceAdjustmentReason,
   Prisma,
 } from '../../generated/prisma/client';
+import { standingPlanWhere } from './gift-class-history';
 
 type Reader = Pick<
   Prisma.TransactionClient,
@@ -15,6 +16,7 @@ export type RewardWithoutPass = {
   classes: number;
   reason: AllowanceAdjustmentReason;
   createdAt: Date;
+  deletedAt: Date | null;
 };
 
 // Every reward these friends won for a host with a sale of theirs, by friend.
@@ -55,6 +57,7 @@ const readWonBySale = async (
       classes: true,
       reason: true,
       createdAt: true,
+      deletedAt: true,
     },
   });
   for (const reward of rewards) {
@@ -77,7 +80,7 @@ export const readRewardsWithoutPass = (
   friendClientIds: readonly string[],
 ) => readWonBySale(reader, friendClientIds, { deletedAt: null });
 
-/** A class taken off a Plan of the host that was voided: it is hers still. */
+/** A class taken off a Plan of the host that was voided. */
 const returnedWhere = {
   reason: 'INVITE_CONVERTED',
   deletedAt: { not: null },
@@ -85,16 +88,43 @@ const returnedWhere = {
 } satisfies Prisma.AllowanceAdjustmentWhereInput;
 
 /**
- * Whose the class of this friend is when a void gave it back, whatever the
- * desk did since with the code she used.
+ * The host whose class each friend's was when a void gave it back, whatever
+ * the desk did since with the code she used. It is hers while the friend has
+ * had a Plan all along: a void of the friend's own sale takes it for good.
  */
 export const readReturnedTo = async (
   reader: Reader,
-  friendClientId: string,
-): Promise<string | null> =>
-  (await readWonBySale(reader, [friendClientId], returnedWhere)).get(
-    friendClientId,
-  )?.clientId ?? null;
+  friendClientIds: readonly string[],
+): Promise<Map<string, string>> => {
+  const returned = await readWonBySale(reader, friendClientIds, returnedWhere);
+  if (returned.size === 0) return new Map();
+  const sales = await reader.payment.findMany({
+    where: {
+      ...standingPlanWhere,
+      state: { in: ['CONFIRMED', 'VOIDED'] },
+      clientId: { in: [...returned.keys()] },
+    },
+    orderBy: [{ decidedAt: 'asc' }, { id: 'asc' }],
+    select: { clientId: true, decidedAt: true, voidedAt: true },
+  });
+  const hadPlanSince = (friendClientId: string, removedAt: Date): boolean => {
+    let since = removedAt;
+    for (const { clientId, decidedAt, voidedAt } of sales) {
+      if (clientId !== friendClientId || decidedAt === null) continue;
+      if (decidedAt > since) return false;
+      if (voidedAt === null) return true;
+      if (voidedAt > since) since = voidedAt;
+    }
+    return false;
+  };
+  return new Map(
+    [...returned].flatMap(([friend, { clientId, deletedAt }]) =>
+      deletedAt !== null && hadPlanSince(friend, deletedAt)
+        ? [[friend, clientId] as const]
+        : [],
+    ),
+  );
+};
 
 /** The friends behind every class a void gave back. */
 export const readFriendsOfReturned = async (

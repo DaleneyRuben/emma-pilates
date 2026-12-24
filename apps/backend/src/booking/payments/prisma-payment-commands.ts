@@ -132,14 +132,10 @@ import { collectOwedCampaignClasses } from './owed-campaign-classes';
 import { hasEarlierPlanPayment } from './founder-plan-history';
 import { standingPlanWhere } from './gift-class-history';
 import { hasPaidPlan } from './host-paid-plan';
-import {
-  readRewardsWithoutPass,
-  type RewardWithoutPass,
-} from './reward-without-pass';
 import { nextInviteMonth } from './guest-pass';
 import { readMonthlyInvites } from './monthly-invites';
 import { readWaitingInvitations } from './waiting-invitations';
-import { friendWonWhere } from './won-reward';
+import { friendWonWhere, readWonRewards, type WonReward } from './won-reward';
 import { isNextPlanPayment } from './next-plan-payment';
 import { listPendingTransfers } from './prisma-pending-payments';
 import {
@@ -1335,11 +1331,6 @@ export function createPrismaPaymentCommands(
                 where: friendWonWhere.account,
                 select: { id: true },
               },
-              acquisitions: {
-                where: { deletedAt: null, referrerClientId: clientId },
-                select: { id: true },
-                take: 1,
-              },
               payments: {
                 where: standingPlanWhere,
                 select: { id: true },
@@ -1354,35 +1345,30 @@ export function createPrismaPaymentCommands(
     const passless = referrals
       .filter(({ referred }) => referred.guestPassesReceived.length === 0)
       .map(({ referred }) => referred.id);
-    const [waiting, rewarded] =
+    const [waiting, won] =
       passless.length === 0
-        ? [[], new Map<string, RewardWithoutPass>()]
+        ? [[], new Map<string, WonReward>()]
         : await Promise.all([
             readWaitingInvitations(prisma, clientId, now),
-            readRewardsWithoutPass(prisma, passless),
+            readWonRewards(prisma, passless),
           ]);
     const waits = new Set(waiting.map(({ friendClientId }) => friendClientId));
     const withoutPassOf = ({
       id,
       account,
       payments,
-      acquisitions,
     }: (typeof referrals)[number]['referred']): InvitationWithoutPass => {
-      const bought = account !== null && payments.length > 0;
-      const reward = rewarded.get(id);
-      // The desk may have given the code of another host: the class is theirs.
-      const hers =
-        reward === undefined
-          ? bought && acquisitions.length > 0
-          : reward.clientId === clientId;
+      const reward = won.get(id);
       return {
         waits: waits.has(id),
-        bought,
-        inviteReward: !hers
-          ? 'none'
-          : reward === undefined
-            ? 'owed'
-            : 'granted',
+        bought: account !== null && payments.length > 0,
+        // The class of another host when the desk moved the code to them.
+        inviteReward:
+          reward?.hostClientId !== clientId
+            ? 'none'
+            : reward.grantedAt === null
+              ? 'owed'
+              : 'granted',
       };
     };
 

@@ -86,27 +86,25 @@ export const decideWaitingInvitations = (input: {
     if (plan === undefined) continue;
     const { registeredAt } = friend;
     const sameMonth = (at: Date) => monthOf(at) === monthOf(registeredAt);
-    const waiting = promised.filter(
-      (other) =>
-        sameMonth(other.registeredAt) && stillWaits(other, registeredAt),
-    ).length;
     const passes = input.passes.filter((pass) => sameMonth(pass.registeredAt));
-    const before = passes.filter(
-      (pass) =>
-        pass.registeredAt <= registeredAt &&
-        (pass.openedAt <= registeredAt || stillWaits(pass, registeredAt)),
-    ).length;
-    // Passes of friends who came later leave her place while the number at
-    // some point allowed them all, or if she had bought by then.
-    const later = passes.filter(
+    const taken = (moment: Date) =>
+      passes.filter(
+        (pass) =>
+          pass.registeredAt <= moment &&
+          (pass.openedAt <= moment || stillWaits(pass, moment)),
+      ).length +
+      promised.filter(
+        (other) => sameMonth(other.registeredAt) && stillWaits(other, moment),
+      ).length;
+    // A friend who came later and has her pass leaves her place, unless the
+    // number never allowed both on the day that one registered.
+    const outrun = passes.some(
       (pass) =>
         pass.registeredAt > registeredAt &&
-        stillWaits(friend, pass.registeredAt),
-    ).length;
-    if (
-      before + waiting >= input.limits.at(registeredAt) ||
-      before + later + waiting >= input.limits.highestSince(registeredAt)
-    ) {
+        stillWaits(friend, pass.registeredAt) &&
+        taken(pass.registeredAt) >= input.limits.highestSince(registeredAt),
+    );
+    if (taken(registeredAt) >= input.limits.at(registeredAt) || outrun) {
       continue;
     }
     promised.push({

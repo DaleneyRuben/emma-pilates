@@ -3,19 +3,16 @@ import { retrySerializable } from '../../database/retry-serializable';
 import { sweepEach } from '../../jobs/sweep-each';
 import type { NotificationRecorder } from '../../notifications/prisma-notification-store';
 import { grantRewardWithoutPass } from './grant-invite-reward';
-import {
-  readFriendsOfReturned,
-  readRewardsWithoutPass,
-} from './reward-without-pass';
-import { friendWonWhere, wonRewardWhere } from './won-reward';
+import { readFriendsOfReturned } from './reward-without-pass';
+import { friendWonWhere, readWonRewards } from './won-reward';
 
 /**
  * Booking ADR-0021 (owner, 2026-12-23): the host wins her class once her
  * friend has bought and has activated her account, in any order. Reception
  * may charge the friend first or add the code later, and the host may have no
- * Plan yet, so what the sale could not give is given here, every hour. It answers to what is written, whichever came last and however
- * they crossed, and a class given is found again: running twice changes
- * nothing.
+ * Plan yet, so what the sale could not give is given here, every hour. It
+ * answers to what is written, whichever came last and however they crossed,
+ * and a class given is found again: running twice changes nothing.
  */
 export const createHostRewardJob = (
   prisma: PrismaClient,
@@ -47,26 +44,33 @@ export const createHostRewardJob = (
 
   return {
     execute: async (): Promise<{ rewarded: number }> => {
-      const won = await prisma.clientAcquisition.findMany({
+      const returned = await readFriendsOfReturned(prisma);
+      const bought = await prisma.client.findMany({
         where: {
-          ...wonRewardWhere,
-          client: {
-            ...friendWonWhere,
-            guestPassesReceived: { none: { deletedAt: null } },
-          },
+          ...friendWonWhere,
+          guestPassesReceived: { none: { deletedAt: null } },
+          OR: [
+            {
+              acquisitions: {
+                some: { deletedAt: null, referrerClientId: { not: null } },
+              },
+            },
+            { id: { in: returned } },
+          ],
         },
-        orderBy: { clientId: 'asc' },
-        select: { clientId: true },
+        orderBy: { id: 'asc' },
+        select: { id: true },
       });
-      const friends = new Set([
-        ...won.map(({ clientId }) => clientId),
-        ...(await readFriendsOfReturned(prisma)),
-      ]);
-      const given = await readRewardsWithoutPass(prisma, [...friends]);
+      const won = await readWonRewards(
+        prisma,
+        bought.map(({ id }) => id),
+      );
       let rewarded = 0;
       await sweepEach(
         'host_rewards_without_pass',
-        [...friends].filter((friend) => !given.has(friend)),
+        [...won].flatMap(([friend, { grantedAt }]) =>
+          grantedAt === null ? [friend] : [],
+        ),
         (friend) => friend,
         async (friend) => {
           if (await reward(friend)) rewarded += 1;

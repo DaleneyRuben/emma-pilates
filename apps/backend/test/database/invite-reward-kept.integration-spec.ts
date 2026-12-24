@@ -60,11 +60,43 @@ describe('the class a host won and the Plan that holds it', () => {
         await world.work('2026-09-25');
         await expect(world.prizes(other)).resolves.toEqual([]);
 
+        // Both hosts read what the hourly work will do.
+        const rewardIn = async (one: typeof host) =>
+          (
+            await world.commands(at('2026-09-25')).readReferrals(one)
+          ).referrals.find(
+            ({ referredClientId }) => referredClientId === friend.clientId,
+          )?.inviteReward;
+        await expect(rewardIn(host)).resolves.toBe('owed');
+
         const next = await world.buys(host, '2026-09-26');
         await world.work('2026-09-26');
         await world.work('2026-09-27');
         await expect(world.prizes(host)).resolves.toEqual([next]);
         await expect(world.prizes(other)).resolves.toEqual([]);
+      },
+    );
+
+    it.each(['her own sale first', 'the sale of the host first'])(
+      'goes to the new host when the friend’s sale was voided too: %s',
+      async (order) => {
+        const host = await world.newClient('Renata');
+        const other = await world.newClient('Otra anfitriona');
+        const others = await world.buys(other, '2026-09-21');
+        const sale = await world.buys(host, '2026-09-21');
+        await world.friendOf(host, '2026-09-22', 'Con clase gratis');
+        const friend = await world.friendOf(host, '2026-09-23');
+        const bought = await world.buys(friend, '2026-09-23');
+        const [first, second] =
+          order === 'her own sale first' ? [bought, sale] : [sale, bought];
+        await world.voidSale(first, '2026-09-24');
+        await world.voidSale(second, '2026-09-25');
+        await world.moveCode(friend, other, '2026-09-25');
+        await world.buys(friend, '2026-09-26');
+        await world.buys(host, '2026-09-26');
+        await world.work('2026-09-26');
+        await expect(world.prizes(other)).resolves.toEqual([others]);
+        await expect(world.prizes(host)).resolves.toEqual([]);
       },
     );
 

@@ -33,6 +33,6 @@ When the sale cannot give the class yet, an hourly job does (`reward-hosts-witho
 
 ## Consequences
 
-- A code the desk moves from one host to another after the class was given leaves it with the first, also when a void of her Plan gives it back: it is once for each friend. The class given back is read from the one the void removed.
+- A code the desk moves from one host to another after the class was given leaves it with the first, also when a void of her Plan gives it back: it is once for each friend. The class given back is read from the one the void removed. A void of the friend's own Plan ends that claim: her next Plan wins a class for whoever's code she has then.
 - A friend who closes her account later takes nothing from the host.
 - A host whose transfer is still to be confirmed has not paid yet, so a friend who registers in between gets no free class.

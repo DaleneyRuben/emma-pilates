@@ -9,7 +9,7 @@ import { decideInviteReward } from './guest-pass';
 import { paidPlanWhere } from './host-paid-plan';
 import { tellInviteReward } from './invite-reward-notice';
 import { readRewardsWithoutPass } from './reward-without-pass';
-import { readWonReward } from './won-reward';
+import { readWonRewards } from './won-reward';
 
 type Transaction = Prisma.TransactionClient;
 
@@ -61,13 +61,13 @@ export const grantRewardWithoutPass = async (
     recordNotification: NotificationRecorder;
   },
 ): Promise<boolean> => {
-  const won = await readWonReward(transaction, input.friendClientId);
-  if (won === null) return false;
-  const { hostClientId, saleId } = won;
-  const earlier = await readRewardsWithoutPass(transaction, [
+  const won = (await readWonRewards(transaction, [input.friendClientId])).get(
     input.friendClientId,
-  ]);
-  if (earlier.size > 0) return false;
+  );
+  if (won === undefined || won.grantedAt !== null || won.saleId === null) {
+    return false;
+  }
+  const { hostClientId, saleId } = won;
   const plan = await findRewardSubscription(
     transaction,
     hostClientId,
