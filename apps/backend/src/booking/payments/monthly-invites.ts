@@ -21,6 +21,8 @@ export const readMonthlyInvites = async (
     at: Date;
     /** The friend it is asked for, who does not take her own place. */
     friendClientId?: string;
+    /** Leaves out the friends who registered after that moment. */
+    until?: Date;
   },
 ): Promise<MonthlyInvites> => {
   const waiting = await readWaitingInvitations(reader, input.hostClientId);
@@ -39,7 +41,7 @@ export const readMonthlyInvites = async (
       ...waiting
         .filter(({ friendClientId }) => friendClientId !== input.friendClientId)
         .map(({ registeredAt }) => registeredAt),
-    ],
+    ].filter((at) => input.until === undefined || at <= input.until),
     limit: (await readInviteLimits(reader)).at(input.at),
   });
 };

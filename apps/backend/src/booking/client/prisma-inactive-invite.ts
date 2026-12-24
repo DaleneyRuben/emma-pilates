@@ -50,6 +50,10 @@ export const readInactiveInvite = async (
   return { hostFirstName: firstName(host.name) };
 };
 
+// Two friends who verify at once wait for each other, and the one who got the
+// place may carry the later time.
+const atOnceMilliseconds = 60_000;
+
 export type InviteWithoutClass = {
   hostFirstName: string;
   reason: 'monthly_limit';
@@ -58,8 +62,9 @@ export type InviteWithoutClass = {
 /**
  * R22 (owner, 2026-12-24): her host had a paid Plan the day she registered,
  * and other friends already held every invitation of that month. Read when she
- * has never had a Plan. It is about that day, so it stays when the host's Plan
- * ends or the number of friends a month changes.
+ * has never had a Plan. It is about that day, so another month or another
+ * number of friends does not change it. Nothing is stored, so a later change
+ * of the host's Plan can take the reason away, never the class.
  */
 export const readInviteWithoutClass = async (
   prisma: Reader,
@@ -91,6 +96,7 @@ export const readInviteWithoutClass = async (
     hostClientId: host.id,
     at: registeredAt,
     friendClientId: clientId,
+    until: new Date(registeredAt.getTime() + atOnceMilliseconds),
   });
   return left > 0
     ? null
