@@ -37,10 +37,12 @@ import {
   effectRows,
   endSheetCopy,
   pauseFacts,
+  planEndRows,
   pauseHeroLines,
   pauseRefusal,
 } from "./health-pause-copy";
 import {
+  EffectLine,
   EffectList,
   pauseActions,
   PauseError,
@@ -54,6 +56,7 @@ import {
   useClientHealthPauses,
   useLeavePause,
 } from "./use-health-pause";
+import { isSplit, wholePauses } from "./whole-pause";
 
 const endFailure = "No pudimos terminar la pausa.";
 
@@ -157,7 +160,8 @@ export function HealthPauseDetailScreen({
   const besideList = useBesideList();
   const closedUntil = bookingClosedUntil(useStudioRules(useStaffFetcher()));
   const { list, query } = useClientHealthPauses(client.clientId);
-  const pause = list?.pauses.find(({ id }) => id === pauseId);
+  // Any row of a pause two plans share opens all of it (R20).
+  const pause = wholePauses(list?.pauses ?? []).find(({ ids }) => ids.includes(pauseId));
   // The role seen: administration viewing the app as coordination only reads it.
   const administrator = useMobileIdentity().session?.role === "administrator";
   const [notice, setNotice] = useState(false);
@@ -187,6 +191,9 @@ export function HealthPauseDetailScreen({
             testID="health-pause-hero"
           />
           <RowCard testID="health-pause-facts">
+            {isSplit(pause)
+              ? planEndRows(pause).map((row) => <EffectLine key={row.title} row={row} />)
+              : null}
             {pauseFacts(pause).map(([label, value]) => (
               <ValueRow compact key={label} label={label} value={value} />
             ))}
@@ -213,10 +220,14 @@ export function HealthPauseDetailScreen({
           )}
           {canEndPause(pause) ? (
             <View style={pauseActions.block}>
-              <PrimaryButton
-                label="Cambiar pausa"
-                onPress={() => navigation.navigate("ChangeHealthPause", { ...client, pauseId })}
-              />
+              {isSplit(pause) ? null : (
+                <PrimaryButton
+                  label="Cambiar pausa"
+                  onPress={() =>
+                    navigation.navigate("ChangeHealthPause", { ...client, pauseId: pause.id })
+                  }
+                />
+              )}
               <EndPause client={client} pause={pause} />
             </View>
           ) : null}

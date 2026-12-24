@@ -9,6 +9,7 @@ import {
 import { addCivilDays, boliviaCivilDate, type GlyphName } from "@pilates/mobile-core";
 
 import { freezeDays, freezeRange } from "../administrator/freeze-format";
+import { isSplit, type WholePause } from "./whole-pause";
 
 /** One row of «Qué va a pasar» (E-C19): what happens and its quiet lines. */
 export type EffectRow = { details: string[]; icon: GlyphName; title: string };
@@ -194,8 +195,24 @@ export function effectRows(
   return rows.filter((row): row is EffectRow => row !== false);
 }
 
+const movedFrom = (pause: Pick<HealthPauseDto, "planEndsOn" | "planEndsOnBefore">) =>
+  pause.planEndsOn === pause.planEndsOnBefore ? null : formatListDate(pause.planEndsOnBefore);
+
+/** R20: where a pause two plans share left each of them, told apart by their names. */
+export const planEndRows = ({ plans }: Pick<WholePause, "plans">): EffectRow[] =>
+  plans.map((plan) => {
+    const before = movedFrom(plan);
+    return {
+      details: [plan.planName, ...(before === null ? [] : [`Antes, el ${before}`])],
+      icon: "calendar",
+      title: `El plan vence el ${formatListDate(plan.planEndsOn)}`,
+    };
+  });
+
 /** E-C21, E-C21b: the plan's end, who granted it, who changed it last, when it ended. */
-export function pauseFacts(pause: HealthPauseDto): [label: string, value: string][] {
+export function pauseFacts(
+  pause: HealthPauseDto & Partial<Pick<WholePause, "plans">>,
+): [label: string, value: string][] {
   const by = (kind: "changed" | "granted") => {
     const change = pause.changes.findLast((item) => item.kind === kind);
     if (change === undefined) return null;
@@ -203,12 +220,17 @@ export function pauseFacts(pause: HealthPauseDto): [label: string, value: string
   };
   const granted = by("granted");
   const changed = by("changed");
-  const moved = pause.planEndsOn !== pause.planEndsOnBefore;
+  const before = movedFrom(pause);
+  const split = isSplit({ plans: pause.plans ?? [] });
   return [
-    [
-      "Vence",
-      `${formatListDate(pause.planEndsOn)}${moved ? ` (antes ${formatListDate(pause.planEndsOnBefore)})` : ""}`,
-    ],
+    ...(split
+      ? []
+      : ([
+          [
+            "Vence",
+            `${formatListDate(pause.planEndsOn)}${before === null ? "" : ` (antes ${before})`}`,
+          ],
+        ] as [string, string][])),
     ...(granted === null ? [] : ([["La dio", granted]] as [string, string][])),
     ...(changed === null ? [] : ([["La cambió", changed]] as [string, string][])),
     ...(pause.state === "ended"

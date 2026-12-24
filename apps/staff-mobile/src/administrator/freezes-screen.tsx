@@ -21,6 +21,7 @@ import { useNavigation } from "@react-navigation/native";
 import { StyleSheet, View } from "react-native";
 
 import { PauseDetailPanel } from "../health-pause/pause-detail-panel";
+import { wholeReviews } from "../health-pause/whole-pause";
 import type { HealthPauseDetailParams } from "../navigation/staff-route-params";
 import { bodyScroll, RowCard } from "../ui/card-pieces";
 import { readFailed } from "../query-reads";
@@ -65,7 +66,7 @@ export function FreezesScreen({ route }: { route?: { params?: { notice?: string 
   // Audit E1 (decision 7, D07T): on a tablet the chosen request stands beside the list.
   const tablet = useIsTablet();
   const toDecide = requested.data?.status === 200 ? requested.data.data : [];
-  const done = decided.data?.status === 200 ? decided.data.data : [];
+  const done = decided.data?.status === 200 ? wholeReviews(decided.data.data) : [];
   const listed = [...toDecide, ...done].map((freeze) => freeze.id);
   const panel = useListDetail(listed);
   // A removed health pause leaves the list for good, so the panel lets it go too.
