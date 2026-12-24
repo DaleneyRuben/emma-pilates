@@ -93,6 +93,10 @@ export type SessionManager = {
   isBiometricRefusedBySystem?: () => Promise<boolean>;
   /** Ends the session; the biometric key stays for the next launch. */
   logout: (session: MobileSession) => Promise<void>;
+  /** Runs `listener` when the server ended the session while the app was open (audit 5-07). */
+  onSessionEnded?: (listener: () => void) => () => void;
+  /** A request was answered 401: asks the server whether the session still stands. */
+  reportUnauthorized?: () => Promise<void>;
   restore: () => Promise<MobileSession | null>;
   start: (credential: string) => Promise<MobileSession | null>;
   unlockWithBiometrics: () => Promise<BiometricUnlockResult>;
@@ -126,6 +130,9 @@ export function createSessionManager(options: SessionManagerOptions): SessionMan
     store: credentialStore,
   });
   let activeCredential: string | null = null;
+  let activeAccountId: string | null = null;
+  let checking: Promise<void> | null = null;
+  const endedListeners = new Set<() => void>();
 
   async function resolveCredential(credential: string): Promise<MobileSession | null> {
     const principal = await resolveCurrent(credential);
@@ -144,7 +151,28 @@ export function createSessionManager(options: SessionManagerOptions): SessionMan
     }
 
     activeCredential = credential;
+    activeAccountId = principal.accountId;
     return toMobileSession(principal);
+  }
+
+  async function endIfRevoked(): Promise<void> {
+    const credential = activeCredential;
+    if (credential === null) return;
+    let principal: CurrentAuthenticationPrincipalDto | null;
+    try {
+      principal = await resolveCurrent(credential);
+    } catch {
+      // No answer says nothing about the session.
+      return;
+    }
+    // Signed out, or somebody signed in again, while the server answered.
+    if (principal !== null || activeCredential !== credential) return;
+
+    activeCredential = null;
+    await credentialStore.clear();
+    // The biometric key stays, as on sign-out: the server refuses it if it is gone too.
+    if (activeAccountId !== null) await clearAccountCache(activeAccountId);
+    endedListeners.forEach((listener) => listener());
   }
 
   // Best effort: the server ends an idle session on its own anyway.
@@ -222,6 +250,21 @@ export function createSessionManager(options: SessionManagerOptions): SessionMan
       (await credentialStore.wasBiometricSupportSeen?.()) ?? false,
     isBiometricRefusedBySystem: async () =>
       (await credentialStore.isBiometricRefusedBySystem?.()) ?? false,
+    onSessionEnded(listener: () => void): () => void {
+      endedListeners.add(listener);
+      return () => {
+        endedListeners.delete(listener);
+      };
+    },
+    reportUnauthorized(): Promise<void> {
+      // A screen's reads fail together: one question answers them all.
+      checking ??= endIfRevoked()
+        .catch(reportRecoveredError)
+        .finally(() => {
+          checking = null;
+        });
+      return checking;
+    },
     async restore(): Promise<MobileSession | null> {
       // Owner, 2026-11-23: with a key on the phone every launch asks first.
       if ((await credentialStore.hasBiometricKey?.()) === true) {
