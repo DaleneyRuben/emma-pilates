@@ -159,6 +159,7 @@ export function LoginScreen({
       <FormScrollView
         contentContainerStyle={styles.content}
         fade={false}
+        footer={autoPrompting ? null : <SheetTail />}
         revealAboveKeyboard={submitRow}
         testID="login-form"
       >
@@ -289,6 +290,18 @@ export function LoginScreen({
   );
 }
 
+/**
+ * The sheet's white from the end of the form to the foot of the screen. While
+ * the form stands raised for the keyboard, the ground never cuts the sheet in two.
+ */
+function SheetTail() {
+  return (
+    <View pointerEvents="none" style={styles.tail} testID="login-sheet-tail">
+      <View style={styles.tailSheet} />
+    </View>
+  );
+}
+
 /** The sheet owns the bottom edge, so the Screen keeps only the others. */
 const sheetEdges = ["top", "left", "right"] as const;
 
@@ -296,6 +309,16 @@ const styles = StyleSheet.create({
   content: { flexGrow: 1 },
   underlay: { ...StyleSheet.absoluteFill, alignItems: "center", justifyContent: "flex-end" },
   underlaySheet: { backgroundColor: colors.card, height: "25%", maxWidth: 560, width: "100%" },
+  // It takes no room of its own: what it draws hangs under it, past any screen's foot.
+  tail: { alignItems: "center", height: 0 },
+  tailSheet: {
+    backgroundColor: colors.card,
+    height: 2000,
+    maxWidth: 560,
+    position: "absolute",
+    top: 0,
+    width: "100%",
+  },
   // Redesign C01h: the logo stands on the screen's ground, with its blobs and branch.
   hero: {
     alignItems: "center",
