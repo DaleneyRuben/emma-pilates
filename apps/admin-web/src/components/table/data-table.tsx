@@ -247,7 +247,7 @@ export function DataTable<Row>({
                 onClick={onClick}
                 className={cn(
                   onClick === undefined ? undefined : "cursor-pointer",
-                  grid !== undefined && [gridRow, "min-h-[72px] py-2.5"],
+                  grid !== undefined && [gridRow, "min-h-[52px] py-2.5"],
                   "data-selected:bg-primario data-selected:text-sobre-primario data-selected:hover:bg-primario",
                   // RW-pagos-menu: 4 px of air around it, corners of 16. The
                   // ring keeps the columns where they were.
