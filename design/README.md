@@ -15,7 +15,7 @@ One folder per surface, then one per device.
 | [`client/tablet/`](./client/tablet/) | Client app on a tablet, every screen and state | 268 | 834 × 1194; `-horizontal` lying at 1194 × 834, `-android` at 800 × 1280 |
 | [`staff/phone/`](./staff/phone/) | Staff app on a phone, every role | 653 | 390 × 844, taller when the screen scrolls; small phone at 320 × 640 |
 | [`staff/tablet/`](./staff/tablet/) | Staff app on a tablet, every screen and state, see its [README](./staff/tablet/README.md) | 330 | 834 × 1194; `-horizontal` lying at 1194 × 834, `-android` at 800 × 1280 |
-| [`web/`](./web/) | Admin web in the Brand Book (follow-up [345](../docs/design/prompts/followups/345-web-brand-book-preparation.md), approved on 2026-12-22), every screen and state, laptop and phone (`…-cel`), and its loose pieces (`SYS-web-piezas-marca`) | 1212 | 1440 wide; phone twins 390 wide |
+| [`web/`](./web/) | Admin web in the Brand Book (follow-up [345](../docs/design/prompts/followups/345-web-brand-book-preparation.md), approved on 2026-12-22), every screen and state, laptop and phone (`…-cel`), and its loose pieces (`SYS-web-piezas-marca`) | 1326 | 1440 wide; phone twins 390 wide; `-tableta` lying at 1194, `-tableta-parada` upright at 834 |
 
 ## The redesign of the apps
 
@@ -46,7 +46,7 @@ The owner approved «option 3» as the visual direction for both apps on 2026-11
 | `client/tablet/` | Screen number + `T`, then the screen name | `03T Reservar (Tablet).dc.html` |
 | `staff/phone/` | `E-` + area letter + number; the title is in `canvas.json` | `E-D01.dc.html` |
 | `staff/tablet/` | The phone board's name + `T` | `E-A14T-iniciar-sesion.dc.html` |
-| `web/` | `RW-` + section + page or state; `-cel` marks the phone twin | `RW-sueldos-registrar-cel.dc.html` |
+| `web/` | `RW-` + section + page or state; `-cel` marks the phone twin, `-tableta` and `-tableta-parada` a tablet lying and upright | `RW-sueldos-registrar-cel.dc.html` |
 
 Staff area letters: `A` access and common states, `I` trainer, `N` nutritionist, `S` assistant's day and cash, `C` clients, `R` bookings, `P` payments, `K` coordinator's contacts, `H` schedule and equipment faults, `D` administrator, `F` profile and notifications, `M` pay.
 
