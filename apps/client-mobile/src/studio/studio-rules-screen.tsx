@@ -6,6 +6,8 @@ import {
   spacing,
   Text,
 } from "@pilates/mobile-core";
+
+import { useTitleGap } from "../ui/title-gap";
 import { useNavigation } from "@react-navigation/native";
 import { StyleSheet, View } from "react-native";
 
@@ -17,12 +19,13 @@ import { studioRuleSections, useCancellationWindow, useIsGuest } from "./studio-
 
 /** Follow-up 332 (M1): «Cómo funciona el estudio», every rule in one place. */
 export function StudioRulesScreen() {
+  const titleGap = useTitleGap({ tablet: spacing.smd });
   const navigation = useNavigation();
   const fetcher = useClientFetcher();
   const window = useCancellationWindow(fetcher);
   const guest = useIsGuest(fetcher);
   return (
-    <Screen style={styles.screen}>
+    <Screen style={titleGap}>
       <ScreenTopBar
         backLabel="Perfil"
         fullBleed
@@ -57,5 +60,4 @@ export function StudioRulesScreen() {
 const styles = StyleSheet.create({
   content: { gap: spacing.smLg, paddingBottom: spacing.xl },
   note: { paddingVertical: spacing.smLg },
-  screen: { gap: spacing.lg },
 });
