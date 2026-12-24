@@ -196,8 +196,10 @@ function openEyebrow(statement: PayStatementDto, today: string): string {
 // What a period counts: a Trainer's classes or a Nutritionist's Evaluations;
 // a monthly salary or a base counts no work (review).
 const workSoFar = (statement: PayStatementDto): string | null => {
-  const count = (kind: string) => statement.lines.filter((line) => line.kind === kind).length;
-  const classes = count("class");
+  const count = (...kinds: string[]) =>
+    statement.lines.filter((line) => kinds.includes(line.kind)).length;
+  // A class nobody came to was taught too, as «Lo que ganaste» counts it.
+  const classes = count("class", "nobody_attended");
   if (classes > 0) return `${classes} ${classes === 1 ? "clase dictada" : "clases dictadas"}`;
   const evaluations = count("evaluation");
   if (evaluations > 0) return `${evaluations} ${evaluations === 1 ? "evaluación" : "evaluaciones"}`;

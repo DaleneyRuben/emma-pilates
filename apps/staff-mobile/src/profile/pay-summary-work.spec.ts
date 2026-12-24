@@ -35,6 +35,15 @@ describe("the open period's line on Mis pagos", () => {
     });
   });
 
+  // Audit 2-190: the same count as «Lo que ganaste por mes».
+  it("counts a class nobody came to", () => {
+    const lines = [
+      { kind: "class" as const, detail: "3 clientas", amountCentavos: 6_500 },
+      { kind: "nobody_attended" as const, detail: "50 % de Bs 65", amountCentavos: 3_250 },
+    ];
+    expect(paySummary([open(lines)], [], today)?.note).toBe("2 clases dictadas · puede cambiar");
+  });
+
   it("counts a Nutritionist's Evaluations", () => {
     const evaluation = {
       kind: "evaluation" as const,

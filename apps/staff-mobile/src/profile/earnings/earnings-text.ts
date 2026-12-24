@@ -5,6 +5,7 @@ import type {
   EarningPeriodDto,
   OwnEarlierMonthDto,
   OwnMonthEarningsDto,
+  PayStatementDto,
 } from "@pilates/api-contracts";
 import { boliviaCivilDate, formatMonthHeading } from "@pilates/mobile-core";
 
@@ -118,26 +119,57 @@ export const conceptLines = (
     statementId,
   }));
 
-// «7 evaluaciones × Bs 50»; without one price for all, only the count.
-function evaluationCount(count: number, centavos: number): string {
-  const noun = count === 1 ? "1 evaluación" : `${count} evaluaciones`;
-  return centavos % count === 0 ? `${noun} × ${formatMoney(centavos / count)}` : noun;
+/**
+ * What each of a month's Evaluations paid, by whether it is paid already. The
+ * month itself only says how many and how much, and an average is not a price.
+ */
+export function evaluationPrices(
+  statements: PayStatementDto[],
+  month: string,
+): { paid: number[]; pending: number[] } {
+  const amounts = (paid: boolean) =>
+    statements
+      .filter(
+        (statement) =>
+          statement.periodStart.startsWith(month) && (statement.state === "approved") === paid,
+      )
+      .flatMap((statement) => statement.lines)
+      .filter((line) => line.kind === "evaluation")
+      .map((line) => line.amountCentavos);
+  return { paid: amounts(true), pending: amounts(false) };
+}
+
+// «7 evaluaciones × Bs 50»; without one known price for all, only the count.
+function evaluationCount(count: number, centavos: number, prices: number[]): string {
+  if (count === 1) return `1 evaluación × ${formatMoney(centavos)}`;
+  const [price] = prices;
+  const onePrice =
+    price !== undefined &&
+    prices.length === count &&
+    prices.every((each) => each === price) &&
+    price * count === centavos;
+  return onePrice ? `${count} evaluaciones × ${formatMoney(price)}` : `${count} evaluaciones`;
 }
 
 /** «Tus evaluaciones del mes»: what is paid and what is to collect, each side only when it has any. */
-export function evaluationLines(evaluations: EarningEvaluationsDto): EarningLine[] {
+export function evaluationLines(
+  evaluations: EarningEvaluationsDto,
+  prices: ReturnType<typeof evaluationPrices>,
+): EarningLine[] {
   const sides = [
     {
       key: "paid",
       label: "Pagadas",
       count: evaluations.paidCount,
       centavos: evaluations.paidCentavos,
+      prices: prices.paid,
     },
     {
       key: "pending",
       label: "Por cobrar",
       count: evaluations.pendingCount,
       centavos: evaluations.pendingCentavos,
+      prices: prices.pending,
     },
   ];
   return sides
@@ -145,7 +177,7 @@ export function evaluationLines(evaluations: EarningEvaluationsDto): EarningLine
     .map((side) => ({
       key: side.key,
       label: side.label,
-      detail: evaluationCount(side.count, side.centavos),
+      detail: evaluationCount(side.count, side.centavos, side.prices),
       amount: formatMoney(side.centavos),
       statementId: null,
     }));

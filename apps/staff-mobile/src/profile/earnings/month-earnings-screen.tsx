@@ -43,9 +43,11 @@ type EarningsNavigation = {
 function MonthMakeUp({
   earnings,
   onOpen,
+  prices,
 }: {
   earnings: OwnMonthEarningsDto;
   onOpen: (statementId: string) => void;
+  prices: ReturnType<typeof useMonthEarnings>["prices"];
 }) {
   const { concepts, evaluations, periods } = earnings;
   if (concepts !== null) {
@@ -62,7 +64,7 @@ function MonthMakeUp({
       {evaluations === null ? null : (
         <EarningRows
           label="Tus evaluaciones del mes"
-          lines={evaluationLines(evaluations)}
+          lines={evaluationLines(evaluations, prices)}
           onOpen={onOpen}
         />
       )}
@@ -152,7 +154,7 @@ export function MonthEarningsScreen({
                 </Text>
               )}
             </EmphasisCard>
-            <MonthMakeUp earnings={loaded} onOpen={openStatement} />
+            <MonthMakeUp earnings={loaded} onOpen={openStatement} prices={earnings.prices} />
             {earnings.monthsFailed ? (
               <RowCard label="Meses anteriores">
                 <QueryFailure

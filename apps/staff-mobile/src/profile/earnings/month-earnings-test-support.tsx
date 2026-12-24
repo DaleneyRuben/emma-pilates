@@ -218,14 +218,38 @@ export const gabrielaNovember = {
   evaluations: { paidCount: 14, paidCentavos: 70_000, pendingCount: 0, pendingCentavos: 0 },
 };
 
+/** One statement per Evaluation, as Mis pagos lists them. */
+export const evaluationStatements = (paid: number[], pending: number[]) =>
+  [...paid.map((cents) => ["approved", cents]), ...pending.map((cents) => ["draft", cents])].map(
+    ([state, cents], index) => ({
+      id: `statement-evaluation-${index}`,
+      evaluationId: `evaluation-${index}`,
+      periodStart: "2026-12-10",
+      periodEnd: "2026-12-11",
+      state,
+      totalCentavos: cents,
+      salaryPaymentId: null,
+      lines: [{ kind: "evaluation", detail: "jue 10 dic · Carla Rivas", amountCentavos: cents }],
+    }),
+  );
+
+const gabrielaStatements = evaluationStatements(Array(7).fill(5_000), Array(2).fill(5_000));
+
 type Answer = () => Response | Promise<Response>;
 
 /** Her months by «YYYY-MM», and her earlier months; any other path is a 404. */
-export function earningsFetcher(months: Record<string, Answer>, earlier: Answer) {
+export function earningsFetcher(
+  months: Record<string, Answer>,
+  earlier: Answer,
+  statements: Answer = () => jsonResponse(gabrielaStatements),
+) {
   return jest.fn((input: RequestInfo | URL) => {
     const url = new URL(String(input), "https://api.test");
     if (url.pathname === "/api/v1/staff-members/current/earnings/months") {
       return Promise.resolve(earlier());
+    }
+    if (url.pathname === "/api/v1/staff-members/current/pay-statements") {
+      return Promise.resolve(statements());
     }
     const month = url.searchParams.get("month") ?? "";
     const answer = months[month];

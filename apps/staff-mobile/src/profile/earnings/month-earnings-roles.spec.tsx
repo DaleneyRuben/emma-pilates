@@ -5,6 +5,7 @@ import { jsonResponse } from "../../test-support";
 import { pinPayDay } from "../staff-pay-test-support";
 import {
   earningsFetcher,
+  evaluationStatements,
   gabrielaDecember,
   gabrielaNovember,
   gabrielaMonths,
@@ -133,13 +134,33 @@ describe("Lo que ganaste por mes · Nutritionist", () => {
     expect(card.getByText("Bs 350 pagado · Bs 100 por cobrar")).toBeOnTheScreen();
     expect(screen.getByText("Tus evaluaciones del mes")).toBeOnTheScreen();
     expect(screen.queryByText("Tus pagos del mes")).toBeNull();
-    expect(rows(screen, "earning-row")).toEqual([
-      "Pagadas, 7 evaluaciones × Bs 50, Bs 350",
-      "Por cobrar, 2 evaluaciones × Bs 50, Bs 100",
-    ]);
+    await waitFor(() =>
+      expect(rows(screen, "earning-row")).toEqual([
+        "Pagadas, 7 evaluaciones × Bs 50, Bs 350",
+        "Por cobrar, 2 evaluaciones × Bs 50, Bs 100",
+      ]),
+    );
     expect(rows(screen, "earlier-month-row")).toEqual([
       "Noviembre 2026, Bs 700, Por mes, antes del cambio · pagado el jue 3 dic",
     ]);
+  });
+
+  // Audit 2-199: Bs 50 and Bs 80 are not two at Bs 65.
+  it("gives no price when they did not all pay the same", async () => {
+    const mixed = {
+      ...gabrielaDecember,
+      evaluations: { paidCount: 2, paidCentavos: 13_000, pendingCount: 0, pendingCentavos: 0 },
+    };
+    const screen = await renderMonthEarnings(
+      earningsFetcher(
+        { "2026-12": () => jsonResponse(mixed) },
+        () => jsonResponse([]),
+        () => jsonResponse(evaluationStatements([5_000, 8_000], [])),
+      ),
+    );
+
+    await waitFor(() => expect(screen.getByText("Tus evaluaciones del mes")).toBeOnTheScreen());
+    expect(rows(screen, "earning-row")).toEqual(["Pagadas, 2 evaluaciones, Bs 130"]);
   });
 
   // E-M10n: the month she was paid as a month, before per-evaluation pay.
