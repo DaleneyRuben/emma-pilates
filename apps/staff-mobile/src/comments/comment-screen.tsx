@@ -159,7 +159,7 @@ export function CommentScreen({
   return (
     <Screen style={styles.screen}>
       {header}
-      <Triage comment={row} key={`${row.id}-${row.status}`}>
+      <Triage comment={row} key={row.id}>
         {/* Audit SE-21 (E-F19): her initials on the filled 40 pt disc, as in the list. */}
         <View style={[styles.card, styles.sender]} testID="comment-sender">
           <PersonAvatar name={row.senderName} photoUri={null} size={40} />
