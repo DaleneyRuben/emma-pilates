@@ -55,4 +55,32 @@ describe("the class detail for a Client with no classes left", () => {
     await fireEvent.press(pay);
     await waitFor(() => expect(screen.getByLabelText("Elige un plan")).toBeOnTheScreen());
   });
+
+  // Audit 5-02 (decision P23): the API refuses a second sale until it is decided.
+  it("offers no «Registrar pago» while her payment is in review", async () => {
+    let left = 1;
+    const screen = await openLucia({
+      ...assistantRoutes(),
+      "/api/v1/assistant/clients/client-lucia": () =>
+        jsonResponse({
+          ...overview,
+          pendingPayment: { planName: "Paquete de 8 clases", submittedAt: "2026-11-28T14:00:00Z" },
+          subscription: {
+            status: "active",
+            subscription: { ...subscription, remainingClassAllowance: left, extraClasses: 0 },
+          },
+        }),
+    });
+
+    await fireEvent.press(await screen.findByRole("button", { name: "Reservar clase" }));
+    left = 0;
+    clearMobileQueryCache();
+    await fireEvent.press(await screen.findByRole("button", { name: /^Reformer Pilates \d/ }));
+
+    const actions = await screen.findByTestId("session-detail-actions");
+    expect(
+      await within(actions).findByText("Lucía no tiene clases disponibles."),
+    ).toBeOnTheScreen();
+    expect(within(actions).queryByRole("button", { name: "Registrar pago" })).toBeNull();
+  });
 });

@@ -1,6 +1,11 @@
-import type { EarningPeriodDto, OwnEarlierMonthDto } from "@pilates/api-contracts";
+import type {
+  EarningConceptDto,
+  EarningPeriodDto,
+  OwnEarlierMonthDto,
+} from "@pilates/api-contracts";
 
-import { earlierMonthLine, periodLines } from "./earnings-text";
+import { payGroups } from "../pay-groups";
+import { conceptLines, earlierMonthLine, periodLines } from "./earnings-text";
 
 const period = (missing: number | undefined) =>
   ({
@@ -34,6 +39,23 @@ describe("the lines of «Lo que ganaste»", () => {
     expect(detail(2)).toBe("10 clases · faltan 2 asistencias");
     expect(detail(0)).toBe("10 clases · en revisión");
     expect(detail(undefined)).toBe("10 clases · en revisión");
+  });
+
+  // Audit 2-194 (decision P16).
+  it("gives a concept the tone it has on its statement", () => {
+    const concepts = ["base", "renewal_bonus"].map((kind) => ({
+      kind,
+      detail: null,
+      decidedOn: null,
+      amountCentavos: 100,
+    })) as unknown as EarningConceptDto[];
+    const groups = payGroups(
+      ["base", "bonus"].map((kind) => ({ kind, detail: "", amountCentavos: 100 })) as never,
+    );
+
+    expect(conceptLines(concepts, null).map(({ dot }) => dot)).toEqual(
+      groups.map(({ fill }) => fill),
+    );
   });
 
   // Audit 2-198: the bonus of last month is decided days after it ends.
