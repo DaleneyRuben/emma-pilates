@@ -75,8 +75,9 @@ export function IndicatorsPage({ readOnly = false }: { readOnly?: boolean }) {
           />
         </StatTiles>
       )}
+      {/* 3-A10-01: an answer or an error belongs to its own month. */}
       {/* FIX-091 (W6 B): what to do comes right after the four figures. */}
-      <RecommendationsSection month={month} readOnly={readOnly} />
+      <RecommendationsSection key={month} month={month} readOnly={readOnly} />
       {failed !== undefined || data === undefined ? null : (
         <>
           {hasAmounts(data) ? (
@@ -111,7 +112,7 @@ export function IndicatorsPage({ readOnly = false }: { readOnly?: boolean }) {
               }))}
             />
           )}
-          <MonthNarrative month={month} />
+          <MonthNarrative key={month} month={month} />
         </>
       )}
     </article>

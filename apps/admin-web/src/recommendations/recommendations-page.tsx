@@ -221,6 +221,9 @@ export function RecommendationsSection({
       {recompute.isError ? (
         <InlineError>No pudimos recalcular las recomendaciones.</InlineError>
       ) : null}
+      {dismiss.isError ? (
+        <InlineError>No pudimos descartar la recomendación.</InlineError>
+      ) : null}
       {query.isError ? (
         <QueryFailure
           error={query.error}

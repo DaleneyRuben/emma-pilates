@@ -338,4 +338,26 @@ describe("AW36 Reglas del estudio", () => {
       screen.queryByRole("button", { name: "Guardar cambios" }),
     ).not.toBeInTheDocument();
   });
+
+  // 3-A9-03: the notice hides by itself, so a second save draws a new one.
+  it("confirms every save, not only the first", async () => {
+    server.use(...settingsHandlers());
+    const { user } = renderAdmin("/ajustes/reglas-del-estudio");
+    await heading();
+    const save = async (value: string) => {
+      const minimum = await screen.findByLabelText(
+        "Mínimo de reservas por clase",
+      );
+      await user.clear(minimum);
+      await user.type(minimum, value);
+      await user.click(screen.getByRole("button", { name: "Guardar cambios" }));
+    };
+    const notice = () => screen.getByText("Guardamos las reglas del estudio.");
+
+    await save("3");
+    await screen.findByText("Guardamos las reglas del estudio.");
+    const first = notice();
+    await save("4");
+    await waitFor(() => expect(notice()).not.toBe(first));
+  });
 });

@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import { http } from "msw";
 import {
   apiUrl,
@@ -317,5 +317,25 @@ describe("AW39 Indicadores", () => {
         await screen.findByRole("region", { name: "Ocupación" }),
       ).findByText("41 %"),
     ).toBeVisible();
+  });
+
+  // 3-A10-01: an answer names no month, so it leaves with its own.
+  it("drops the answer when another month is shown", async () => {
+    server.use(
+      months({ month: "2026-10", ...counts, ...amounts }),
+      http.post(apiUrl(questionsPath), () =>
+        jsonResponse({ refused: false, answer: "Fue del 59 %." }),
+      ),
+    );
+    const { user } = renderAdmin("/informes");
+    await user.type(
+      await screen.findByLabelText("Pregunta sobre el mes"),
+      "ocupación",
+    );
+    await user.click(screen.getByRole("button", { name: "Preguntar" }));
+    await screen.findByText("Fue del 59 %.");
+
+    await user.click(screen.getByRole("button", { name: "Mes anterior" }));
+    await waitFor(() => expect(screen.queryByText("Fue del 59 %.")).toBeNull());
   });
 });

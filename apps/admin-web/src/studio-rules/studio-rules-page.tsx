@@ -57,6 +57,8 @@ export function StudioRulesPage() {
   const settings = useQuery(studioSettingsQueryOptions());
   const edits = useAdminRole() === "administrator";
   const [notice, setNotice] = useState<"saved" | "conflict" | null>(null);
+  // Each save shows the notice again: the last one hid by itself (3-A9-03).
+  const [saves, setSaves] = useState(0);
   const formTitleId = useId();
 
   return (
@@ -66,7 +68,7 @@ export function StudioRulesPage() {
         subtitle="Un cambio llega a las apps en un minuto, sin actualizarlas."
       />
       {notice === "saved" ? (
-        <PageNotice>Guardamos las reglas del estudio.</PageNotice>
+        <PageNotice key={saves}>Guardamos las reglas del estudio.</PageNotice>
       ) : notice === "conflict" ? (
         <NeutralNotice icon="alert">{conflictMessage}</NeutralNotice>
       ) : null}
@@ -93,7 +95,10 @@ export function StudioRulesPage() {
               <StudioRulesForm
                 key={settings.data.version}
                 settings={settings.data}
-                onSaved={() => setNotice("saved")}
+                onSaved={() => {
+                  setNotice("saved");
+                  setSaves((count) => count + 1);
+                }}
                 onConflict={() => {
                   setNotice("conflict");
                   void settings.refetch();
