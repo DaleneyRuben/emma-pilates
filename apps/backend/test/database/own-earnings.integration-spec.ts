@@ -106,6 +106,7 @@ describe('own earnings', () => {
         month: month.totalCentavos,
         bonus: month.concepts?.at(-1)?.amountCentavos,
         earlier: [earlier.totalCentavos, earlier.bonusesCentavos],
+        decidedOn: earlier.bonusDecidedOn,
         statement: statement.totalCentavos,
         lines: statement.lines.map((line) => line.kind),
       };
@@ -115,6 +116,7 @@ describe('own earnings', () => {
       month: 350_000,
       bonus: null,
       earlier: [350_000, 0],
+      decidedOn: day('2027-06-08'),
       statement: 350_000,
       lines: ['base'],
     });
@@ -122,6 +124,7 @@ describe('own earnings', () => {
       month: 390_000,
       bonus: 40_000,
       earlier: [390_000, 40_000],
+      decidedOn: null,
       statement: 390_000,
       lines: ['base', 'bonus'],
     });
