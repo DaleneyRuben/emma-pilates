@@ -105,8 +105,13 @@ export const narrateMonth = (input: {
     };
   }
 
-  const { occupancyPercent, activeClients, renewalPercent, sessionsHeld } =
-    input.kpis;
+  const {
+    occupancyPercent,
+    activeClients,
+    renewalBase,
+    renewalPercent,
+    sessionsHeld,
+  } = input.kpis;
   const held =
     sessionsHeld === 1
       ? 'se dictó 1 clase'
@@ -117,7 +122,10 @@ export const narrateMonth = (input: {
       : `Había ${activeClients} clientas activas.`;
   const paragraphs = [
     `En ${label} ${held}, con una ocupación del ${occupancyPercent} %. ${active}`,
-    `La renovación del mes fue del ${renewalPercent} %.`,
+    // «0 %» of nobody would read as a month where nobody renewed.
+    ...(renewalBase === 0
+      ? []
+      : [`La renovación del mes fue del ${renewalPercent} %.`]),
   ];
   if (input.kpis.minimumCancellations > 0) {
     paragraphs.push(`${cancelledLine(input.kpis.minimumCancellations)}.`);
