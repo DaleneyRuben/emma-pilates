@@ -2,7 +2,7 @@ import type { PrismaClient } from '../../generated/prisma/client';
 import { retrySerializable } from '../../database/retry-serializable';
 import { sweepEach } from '../../jobs/sweep-each';
 import type { NotificationRecorder } from '../../notifications/prisma-notification-store';
-import { standingSaleWhere } from './gift-class-history';
+import { standingPlanWhere } from './gift-class-history';
 import { grantRewardWithoutPass } from './grant-invite-reward';
 import { readRewardsWithoutPass } from './reward-without-pass';
 
@@ -24,7 +24,7 @@ export const createHostRewardJob = (
       prisma.$transaction(
         async (transaction) => {
           const sale = await transaction.payment.findFirst({
-            where: { ...standingSaleWhere, clientId: friendClientId },
+            where: { ...standingPlanWhere, clientId: friendClientId },
             orderBy: [{ decidedAt: 'asc' }, { id: 'asc' }],
             select: { id: true },
           });
@@ -54,7 +54,7 @@ export const createHostRewardJob = (
             deletedAt: null,
             guestPassesReceived: { none: { deletedAt: null } },
             account: { activatedAt: { not: null }, deletedAt: null },
-            payments: { some: standingSaleWhere },
+            payments: { some: standingPlanWhere },
           },
         },
         orderBy: { clientId: 'asc' },
