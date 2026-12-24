@@ -39,11 +39,11 @@ test("reports the studio's money and narrows it to one Branch", async ({
   await expect(
     period.getByRole("button", { name: "Este mes" }),
   ).toHaveAttribute("aria-pressed", "true");
+  // R13: only a range of one month compares with the month before.
+  const comparison = page.getByRole("table", { name: "Mes contra mes" });
+  await expect(comparison).toBeVisible();
   await period.getByRole("button", { name: "Últimos 6 meses" }).click();
   await expect(page).toHaveURL(/from=\d{4}-\d{2}-01/);
-  await expect(
-    page.getByRole("table", { name: "Mes contra mes" }),
-  ).toBeVisible();
 
   const income = tile(page, "Entró");
   await expect(income.getByText(/Bs [\d.]+/).first()).toBeVisible();
@@ -53,6 +53,7 @@ test("reports the studio's money and narrows it to one Branch", async ({
   expect(ingresos).toBeGreaterThanOrEqual(78_000);
   expect(neto).toBe(ingresos - gastos);
   await expect(page.getByRole("figure", { name: "Mes por mes" })).toBeVisible();
+  await expect(comparison).toHaveCount(0);
   const months = page.getByRole("table", { name: "Totales por mes" });
   await expect(months).toBeVisible();
   const categories = page.getByRole("table", { name: "Gastos por categoría" });

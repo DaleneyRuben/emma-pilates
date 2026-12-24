@@ -99,7 +99,7 @@ export function ReportPage({
     ...expenseReportQueryOptions(range, branchId),
     enabled: !finance,
   });
-  const comparison = useMonthComparison(range, branchId, !finance);
+  const comparison = useMonthComparison(range, today, branchId, !finance);
   const failed = income.isError ? income : expenses.isError ? expenses : null;
   const scope =
     branchId === undefined
