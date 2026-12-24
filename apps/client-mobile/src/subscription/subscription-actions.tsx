@@ -93,7 +93,7 @@ export function ActionRows({ children }: { children: ReactNode }) {
   );
 }
 
-/** A row that opens something, or, without `onPress`, an off row saying why. */
+/** A row that opens something. */
 export function ActionRow({
   icon,
   label,
@@ -103,25 +103,8 @@ export function ActionRow({
   icon: GlyphName;
   label: string;
   note: string;
-  onPress?: () => void;
+  onPress: () => void;
 }) {
-  const content = (
-    <>
-      <IconDisc icon={icon} />
-      <View style={styles.rowBody}>
-        <Text variant="titulo-fila">{label}</Text>
-        <Text variant="secundario">{note}</Text>
-      </View>
-      {onPress === undefined ? null : <Chevron flush size={18} strokeWidth={1.7} tone="muted" />}
-    </>
-  );
-  if (onPress === undefined) {
-    return (
-      <View accessibilityLabel={`${label}. ${note}`} accessible style={styles.row}>
-        {content}
-      </View>
-    );
-  }
   return (
     <Pressable
       accessibilityHint={note}
@@ -130,7 +113,12 @@ export function ActionRow({
       onPress={onPress}
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}
     >
-      {content}
+      <IconDisc icon={icon} />
+      <View style={styles.rowBody}>
+        <Text variant="titulo-fila">{label}</Text>
+        <Text variant="secundario">{note}</Text>
+      </View>
+      <Chevron flush size={18} strokeWidth={1.7} tone="muted" />
     </Pressable>
   );
 }

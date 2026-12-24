@@ -104,12 +104,10 @@ export function FreezePlanScreen() {
   // Review: reached by a stale back stack or a link, the screen checks what
   // Mi plan checked before offering the row.
   const blocked =
-    data.canRequestFreeze === true
-      ? window.unavailableReason
-      : data.freeze?.state === "requested" || data.freeze?.state === "approved"
-        ? "Ya pediste una pausa para este plan."
-        : "Solo los planes de 90 días se pueden pausar.";
-  const open = window.available && data.canRequestFreeze === true;
+    data.freeze?.state === "requested" || data.freeze?.state === "approved"
+      ? "Ya pediste una pausa para este plan."
+      : "Solo los planes de 90 días se pueden pausar.";
+  const open = data.canRequestFreeze === true;
   const choosingEnd = start !== null && end === null;
   const summary =
     start !== null && end !== null ? freezeSummary(subscription.endsOn, start, end) : null;
@@ -212,7 +210,7 @@ export function FreezePlanScreen() {
       <Screen style={titleGap}>
         {header}
         <TabletColumn width={560}>
-          <NoticeRow icon="info" message={blocked ?? genericRefusal} testID="freeze-blocked" />
+          <NoticeRow icon="info" message={blocked} testID="freeze-blocked" />
         </TabletColumn>
       </Screen>
     );

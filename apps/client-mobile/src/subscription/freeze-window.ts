@@ -27,8 +27,6 @@ export type FreezeTerm = {
 };
 
 export type FreezeWindow = {
-  available: boolean;
-  unavailableReason: string | null;
   firstDay: string;
   lastDay: string;
   maxDays(start: string): number;
@@ -43,10 +41,7 @@ export function freezeWindow(term: FreezeTerm): FreezeWindow {
   const endReason = `Tu plan vence el ${dayMonth(term.termEndsOn)}: la pausa tiene que terminar ese día o antes.`;
   const maxDays = (start: string) =>
     Math.min(maxFreezeDays, civilDaysBetween(start, term.termEndsOn) + 1);
-  const unavailableReason = firstDay > term.termEndsOn ? endReason : null;
   return {
-    available: unavailableReason === null,
-    unavailableReason,
     firstDay,
     lastDay: term.termEndsOn,
     maxDays,
@@ -138,6 +133,5 @@ export function freezeRefusal(
     return "Ya pediste una pausa para este plan.";
   }
   const window = freezeWindow(facts);
-  if (!window.available) return window.unavailableReason;
   return window.whyOff(start, null) ?? window.whyOff(end, start);
 }

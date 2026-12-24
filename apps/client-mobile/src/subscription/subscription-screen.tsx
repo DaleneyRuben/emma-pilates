@@ -43,7 +43,6 @@ import { bookingOpensLine } from "../home/plan-to-start-card";
 import { currentPlan, planRecommendation } from "../plans/plan-catalog";
 import { formatCivilDate } from "../home/home-format";
 import { FreezeCard, freezeCardState } from "./freeze-card";
-import { freezeWindow } from "./freeze-window";
 import { PauseCard } from "./pause-card";
 import { ActionRow, ActionRows, NoticeList, type PlanNotice } from "./subscription-actions";
 import { SubscriptionLoading } from "./subscription-loading";
@@ -197,11 +196,6 @@ export function SubscriptionScreen() {
   }
 
   const cardState = freeze == null ? null : freezeCardState(freeze, today);
-  const window = freezeWindow({
-    today,
-    termStartsOn: subscription.startsOn,
-    termEndsOn: subscription.endsOn,
-  });
   const canFreeze = !expired && pause === undefined && data.canRequestFreeze === true;
   const canRenew =
     !expired && pause === undefined && guestPass === null && nextSubscription == null;
@@ -334,20 +328,12 @@ export function SubscriptionScreen() {
                 <View>
                   <SectionTitle>Tu plan</SectionTitle>
                   <ActionRows>
-                    {window.available ? (
-                      <ActionRow
-                        icon="circlePause"
-                        label={refused ? "Volver a pedir una pausa" : "Pausar plan"}
-                        note="Hasta 15 días, una vez por plan"
-                        onPress={() => navigation.navigate("FreezePlan")}
-                      />
-                    ) : (
-                      <ActionRow
-                        icon="circlePause"
-                        label="Pausar plan"
-                        note="Ya no se puede pausar"
-                      />
-                    )}
+                    <ActionRow
+                      icon="circlePause"
+                      label={refused ? "Volver a pedir una pausa" : "Pausar plan"}
+                      note="Hasta 15 días, una vez por plan"
+                      onPress={() => navigation.navigate("FreezePlan")}
+                    />
                   </ActionRows>
                 </View>
               ) : null}

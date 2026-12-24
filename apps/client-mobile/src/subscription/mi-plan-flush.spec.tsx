@@ -35,7 +35,7 @@ describe("Mi plan's blocks between lines", () => {
     for (const child of group.children) expectFlush(child as never);
   });
 
-  it("keeps «Pausar plan» flush, open or off", async () => {
+  it("keeps «Pausar plan» flush", async () => {
     const screen = await render(
       <ActionRows>
         <ActionRow
@@ -44,13 +44,11 @@ describe("Mi plan's blocks between lines", () => {
           note="Hasta 15 días"
           onPress={jest.fn()}
         />
-        <ActionRow icon="circlePause" label="Pausar" note="Ya no se puede pausar" />
       </ActionRows>,
     );
 
     const row = screen.getByRole("button", { name: "Pausar plan" });
     expectFlush(row);
-    expectFlush(screen.getByLabelText("Pausar. Ya no se puede pausar"));
     expectBetweenLines(row.parent);
   });
 
