@@ -4159,8 +4159,13 @@ tells a captured activation or recovery link apart: `current`, `expired`, or
 safe to delete.
 
 Since EML-001 each file is the real message: `subject`, `text` (plain text),
-and `html` (a simple card in the design palette with the link as a Palo de
-rosa button and as a bare URL). The subjects are «Confirma tu correo para
+and `html` (the look approved for 1.7.0, 3B: the studio's logo, centred text,
+a filled button, and at the foot the link as a bare URL). The logo loads from
+`https://app.emmapilatesstudio.com/logo-correo.png`, which the public site
+serves; with the images blocked «Emma Pilates Studio» shows in its place. In
+dark mode the colours change and the logo keeps its light plate, in the
+programs that read an email's own dark colours (Apple Mail does); Gmail and
+Outlook change them their own way. The subjects are «Confirma tu correo para
 activar tu cuenta» (24 horas), «Activa tu cuenta en Emma Pilates Studio»
 (7 días), «Crea una contraseña nueva» (30 minutos), «Confirma tu correo
 nuevo» (24 horas), and, for the current address of an email change, «Alguien

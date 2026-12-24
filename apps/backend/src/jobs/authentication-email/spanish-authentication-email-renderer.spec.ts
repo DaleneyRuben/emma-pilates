@@ -93,6 +93,67 @@ describe('SpanishAuthenticationEmailRenderer', () => {
     expect(message.html).toMatchSnapshot();
   });
 
+  // 3B (owner, 2026-12-24): the seven emails in the look of the apps.
+  describe('in the look approved for 1.7.0', () => {
+    const verification = () =>
+      renderer.render({
+        recipient: 'lucia@example.com',
+        purpose: 'verification',
+        identityKind: 'client',
+        linkSecret: 'secret-1',
+      }).html;
+    const notice = () =>
+      renderer.render({
+        recipient: 'lucia@example.com',
+        purpose: 'email_change_notice',
+        identityKind: 'client',
+        linkSecret: null,
+        newEmail: 'lucia.nueva@example.com',
+      }).html;
+
+    it('opens with the logo of the public site, or its name in pink when images are blocked', () => {
+      for (const html of [verification(), notice()]) {
+        expect(html.match(/<img /g)).toHaveLength(1);
+        expect(html).toMatch(
+          /<img src="https:\/\/app\.emmapilatesstudio\.com\/logo-correo\.png" width="264" height="124" alt="Emma Pilates Studio"[^>]*color:#93615D;/,
+        );
+      }
+    });
+
+    it('loads nothing but that logo', () => {
+      expect(verification()).not.toMatch(/url\(|<link|<script|@import/);
+    });
+
+    it('says what to do if the button fails at the foot, after the rest', () => {
+      const html = verification();
+      const at = (text: string) => html.indexOf(text);
+
+      expect(at('Confirmar mi correo')).toBeLessThan(
+        at('Este enlace vence en 24 horas.'),
+      );
+      expect(at('solo el más reciente funciona.')).toBeLessThan(
+        at('Si el botón no funciona, copia este enlace en tu navegador:'),
+      );
+      expect(notice()).not.toContain('Si el botón no funciona');
+    });
+
+    it('brings the colours of the dark board for the programs that ask', () => {
+      const html = verification();
+      const dark =
+        /@media \(prefers-color-scheme:dark\)\{(.*?\})\}/.exec(html)?.[1] ?? '';
+
+      expect(html).toContain('<meta name="color-scheme" content="light dark">');
+      for (const color of ['#1F1C1B', '#E6E1DE', '#D9ABA6', '#352A28']) {
+        expect(dark).toContain(`${color}!important`);
+      }
+      const styled = [...dark.matchAll(/\.([a-z]+)\{/g)].map(
+        ([, name]) => name,
+      );
+      expect(styled).toHaveLength(4);
+      for (const name of styled) expect(html).toContain(`class="${name}"`);
+    });
+  });
+
   it('escapes the new address in the HTML and states each link lifetime', () => {
     const notice = renderer.render({
       recipient: 'lucia@example.com',
