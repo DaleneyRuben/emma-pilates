@@ -29,7 +29,13 @@ env:
     id: "feedback-text"
 - waitForAnimationToEnd
 - inputText: "Sería útil ver la lista de la clase siguiente."
-- hideKeyboard
+# iOS: hideKeyboard drags over «Enviar comentario» and can send the form; the
+# button stays above the keyboard, so it needs no help there.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
 - takeScreenshot: staff-feedback-1-listo
 - tapOn: "Enviar comentario"
 - extendedWaitUntil:
