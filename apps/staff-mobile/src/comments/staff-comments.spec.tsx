@@ -48,6 +48,9 @@ const staffMember = (role: string) =>
     branches: [],
   });
 
+// What somebody else changed since the first read.
+let meanwhile: Partial<Record<keyof typeof comment, string>> = {};
+
 async function openComments(triageStatus = 200, pages?: (page: number) => Response) {
   const lists: string[] = [];
   const triaged: unknown[] = [];
@@ -57,7 +60,9 @@ async function openComments(triageStatus = 200, pages?: (page: number) => Respon
     "/api/v1/administrator/payments/pending": () => jsonResponse([]),
     [`/api/v1/administrator/feedback/${feedbackId}`]: () =>
       jsonResponse(
-        triaged.length > 0 && triageStatus === 200 ? { ...comment, status: "reviewed" } : comment,
+        triaged.length > 0 && triageStatus === 200
+          ? { ...comment, status: "reviewed" }
+          : { ...comment, ...meanwhile },
       ),
     [`POST /api/v1/administrator/feedback/${feedbackId}/triage`]: (init) => {
       triaged.push(JSON.parse(String(init?.body)));
@@ -95,6 +100,7 @@ async function openComments(triageStatus = 200, pages?: (page: number) => Respon
 // triages comments from the Staff app, like the admin web.
 describe("Comentarios in the Staff app", () => {
   afterEach(async () => {
+    meanwhile = {};
     await cleanup();
     clearMobileQueryCache();
   });
@@ -182,6 +188,22 @@ describe("Comentarios in the Staff app", () => {
     expect(await screen.findByText("Guardado.")).toBeOnTheScreen();
     await act(async () => await new Promise((resolve) => setTimeout(resolve, 100)));
     expect(screen.getByText("Guardado.")).toBeOnTheScreen();
+  });
+
+  it("follows what somebody else saved while nothing was edited here", async () => {
+    const { screen, triaged } = await openComments();
+    await fireEvent.press(screen.getByRole("button", { name: /^Ana Pérez/ }));
+    expect(await screen.findByRole("tab", { name: "Nuevo" })).toBeSelected();
+    await fireEvent.press(screen.getAllByRole("button", { name: /^(Volver|Comentarios)/ }).at(-1)!);
+
+    meanwhile = { status: "resolved", changeNote: "Ya está en la 1.1.1." };
+    await fireEvent.press(await screen.findByRole("button", { name: /^Ana Pérez/ }));
+    await waitFor(() => expect(screen.getByRole("tab", { name: "Resuelto" })).toBeSelected());
+    await fireEvent.press(screen.getByRole("button", { name: "Guardar" }));
+
+    await waitFor(() =>
+      expect(triaged).toEqual([{ status: "resolved", changeNote: "Ya está en la 1.1.1." }]),
+    );
   });
 
   // Audit SE-21 (E-F19): the sender's initials white on a 40 pt rosa 600 disc,

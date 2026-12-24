@@ -48,6 +48,15 @@ function Triage({ children, comment }: { children: ReactNode; comment: AdminFeed
   const [status, setStatus] = useState<TriageFeedbackDtoStatus>(comment.status);
   const [note, setNote] = useState(comment.changeNote ?? "");
   const [saved, setSaved] = useState(false);
+  // What the server said last. A field nobody touched here follows it, or
+  // «Guardar» would write back what someone else already changed.
+  const [known, setKnown] = useState({ status: comment.status, note: comment.changeNote ?? "" });
+  const latest = { status: comment.status, note: comment.changeNote ?? "" };
+  if (latest.status !== known.status || latest.note !== known.note) {
+    setKnown(latest);
+    if (status === known.status) setStatus(latest.status);
+    if (note === known.note) setNote(latest.note);
+  }
   const triage = useTriageAdminFeedback({
     fetcher,
     mutation: {

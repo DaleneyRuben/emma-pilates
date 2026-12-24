@@ -4,6 +4,7 @@ import {
   type ListAdminFeedbackStatus,
 } from "@pilates/api-contracts";
 import {
+  ApiReadError,
   colors,
   DetailPanel,
   EmptyState,
@@ -105,7 +106,9 @@ export function CommentsScreen() {
     );
   }
   const page = pages[pages.length - 1];
-  if (page === undefined) {
+  // A refresh the server answered badly is said; with no connection the read ones stay.
+  const refreshFailed = comments.error instanceof ApiReadError && !comments.isFetchNextPageError;
+  if (page === undefined || refreshFailed) {
     return (
       <Screen style={styles.screen}>
         {header}

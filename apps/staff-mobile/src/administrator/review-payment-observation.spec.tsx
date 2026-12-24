@@ -198,6 +198,26 @@ describe("El dinero no llegó (Observar pago)", () => {
     expect(screen.queryByText("No pudimos registrar la decisión. Inténtalo de nuevo.")).toBeNull();
   });
 
+  // The same over «Nuevo comprobante», whose refusal has its own code.
+  it("shows the new receipt somebody else approved first", async () => {
+    const waiting = { paused: true, regularizationPending: true, observeReason: "No llegó." };
+    let decided = false;
+    const { row, screen } = await openReview(reviewOf(waiting), {
+      "/api/v1/administrator/payments/payment-1": () =>
+        jsonResponse(decided ? reviewOf({}) : reviewOf(waiting)),
+      "POST /api/v1/administrator/payments/payment-1/regularization/approve": () => {
+        decided = true;
+        return jsonResponse({ code: "regularization_not_pending", status: 409 }, 409);
+      },
+    });
+    await fireEvent.press(row);
+    await fireEvent.press(await screen.findByTestId("review-confirm"));
+
+    await waitFor(() => expect(decided).toBe(true));
+    await waitFor(() => expect(screen.queryByTestId("review-confirm")).toBeNull());
+    expect(screen.queryByText("No pudimos registrar la decisión. Inténtalo de nuevo.")).toBeNull();
+  });
+
   it("shows who observed it and why while it is on hold, and offers no second observation", async () => {
     const { row, screen } = await openReview(
       reviewOf({

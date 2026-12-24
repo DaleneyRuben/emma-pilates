@@ -51,6 +51,15 @@ export type PaymentDecided = {
   payment: PaymentReviewDto;
 };
 
+/** The refusals of a decision somebody else took first; repeating it can never work. */
+const decidedCodes = new Set([
+  "payment_already_observed",
+  "payment_confirmation_conflict",
+  "payment_not_observable",
+  "regularization_not_pending",
+]);
+const decidedMeanwhile = (code: string | null) => code !== null && decidedCodes.has(code);
+
 /** The title while the payment loads, and the queue's word for it. */
 export const reviewLoadingTitle = "Confirmar pago";
 
@@ -165,7 +174,7 @@ export function PaymentReview({
       await after?.();
     } catch (error) {
       setFailure("No pudimos registrar la decisión. Inténtalo de nuevo.");
-      if (error instanceof AdministratorApiError && error.code?.includes("conflict") === true) {
+      if (error instanceof AdministratorApiError && decidedMeanwhile(error.code)) {
         await showDecidedMeanwhile();
       }
     }
