@@ -32,6 +32,7 @@ import { useMemo, useState } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { bodyScroll, CardLabel } from "../ui/card-pieces";
+import { readFailed } from "../query-reads";
 import { useStaffFetcher } from "../staff-fetcher";
 import { DayStrip } from "../ui/day-strip";
 import { RootHeader } from "../ui/root-header";
@@ -140,7 +141,7 @@ export function TrainerAgendaScreen({
         </View>
       </Screen>
     );
-  if (schedule.isError || schedule.data.status !== 200)
+  if (schedule.data?.status !== 200 || readFailed(schedule))
     return (
       <Screen style={styles.screen}>
         {header}

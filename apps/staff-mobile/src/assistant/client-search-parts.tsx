@@ -113,7 +113,8 @@ export function ClientSearchShortcuts({
   onInvoices,
   onNewClient,
 }: {
-  invoiceCount: number;
+  /** How many wait, «—» when unknown; undefined with none. */
+  invoiceCount: string | undefined;
   /** Omitted for the Coordinator, whose «Facturas por subir» is on Inicio (E-C04). */
   onInvoices?: () => void;
   onNewClient: () => void;
@@ -141,7 +142,9 @@ export function ClientSearchShortcuts({
           <View style={styles.hairline} />
           <Pressable
             accessibilityLabel={
-              invoiceCount > 0 ? `Facturas por subir, ${invoiceCount}` : "Facturas por subir"
+              invoiceCount === undefined
+                ? "Facturas por subir"
+                : `Facturas por subir, ${invoiceCount}`
             }
             accessibilityRole="button"
             onPress={onInvoices}
@@ -155,11 +158,11 @@ export function ClientSearchShortcuts({
               Facturas por subir
             </Text>
             {/* Board E-C04 (audit E16): the count on the outline label, not a dark disc. */}
-            {invoiceCount > 0 ? (
+            {invoiceCount === undefined ? null : (
               <StatePill style={styles.count} testID="client-search-invoice-count">
-                {String(invoiceCount)}
+                {invoiceCount}
               </StatePill>
-            ) : null}
+            )}
             <Chevron flush size={16} strokeWidth={1.5} tone="muted" />
           </Pressable>
         </>

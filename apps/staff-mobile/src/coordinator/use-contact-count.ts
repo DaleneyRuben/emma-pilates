@@ -29,6 +29,6 @@ export function useContactCount(): { count: number | undefined; failed: boolean 
   }
   return {
     count: alerts.data.data.totalItems + purchases.items.length + firstClass.items.length,
-    failed: false,
+    failed,
   };
 }

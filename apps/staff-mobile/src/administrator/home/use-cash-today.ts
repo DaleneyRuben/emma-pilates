@@ -57,7 +57,7 @@ export function useCashToday(): { cash: CashToday | undefined; failed: boolean }
     expectedCentavos: all.reduce((sum, day) => sum + day.expectedCentavos, 0),
     open: closes.length < all.length,
   };
-  return { cash, failed: false };
+  return { cash, failed: days.some(readFailed) };
 }
 
 const branchCount = (count: number) => (count === 1 ? "1 sucursal" : `${count} sucursales`);

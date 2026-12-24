@@ -34,6 +34,7 @@ import { ClassRosterPanel } from "./class-roster-screen";
 import { ReviewColumn } from "../administrator/review-pieces";
 import { EvaluationsDayList } from "./evaluations-day-list";
 import { useOwnRoleLabel } from "../profile/staff-labels";
+import { readFailed } from "../query-reads";
 import { useStaffFetcher } from "../staff-fetcher";
 import { useStaffRole } from "../staff-role";
 import { BranchField } from "../ui/branch-field";
@@ -216,7 +217,7 @@ export function ScheduleScreen() {
       {week}
       {sessions.isPending ? (
         <LoadingState label="Cargando clases" />
-      ) : sessions.isError || sessions.data.status !== 200 ? (
+      ) : sessions.data?.status !== 200 || readFailed(sessions) ? (
         <QueryFailure
           label="No pudimos cargar las clases."
           onRetry={() => void sessions.refetch()}

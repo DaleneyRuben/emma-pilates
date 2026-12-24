@@ -19,6 +19,7 @@ import { StyleSheet } from "react-native";
 import { bodyScroll, RowCard } from "../ui/card-pieces";
 import { readFailed } from "../query-reads";
 import { useStaffFetcher } from "../staff-fetcher";
+import { unknownFigure } from "../ui/home-tile";
 import { BackBar } from "../ui/back-bar";
 import { PersonRow } from "../ui/person-row";
 import { useIsTablet } from "../ui/use-is-tablet";
@@ -43,6 +44,10 @@ export function usePendingInvoices(): { count: number | undefined; failed: boole
     failed: readFailed(list),
   };
 }
+
+/** The entry rows' figure: how many wait, nothing with none, «—» when the read failed. */
+export const waitingFigure = ({ count = 0, failed }: ReturnType<typeof usePendingInvoices>) =>
+  failed ? unknownFigure : count > 0 ? String(count) : undefined;
 
 const detailOf = (invoice: StaffInvoiceDto, filter: Filter) =>
   filter === "pending" || invoice.file === null

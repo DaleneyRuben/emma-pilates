@@ -1,6 +1,6 @@
 import { useGetTodayCashClose } from "@pilates/api-contracts";
 
-import { usePendingInvoices } from "../invoices/invoices-screen";
+import { usePendingInvoices, waitingFigure } from "../invoices/invoices-screen";
 import { useStaffFetcher } from "../staff-fetcher";
 import { RowCard } from "../ui/card-pieces";
 import { PlainRow } from "../ui/plain-rows";
@@ -21,7 +21,7 @@ export function TodayPending({
   onInvoices: () => void;
 }) {
   const fetcher = useStaffFetcher();
-  const { count: invoiceCount = 0 } = usePendingInvoices();
+  const invoices = usePendingInvoices();
   const today = useGetTodayCashClose(
     { branchId },
     { fetcher, query: { refetchOnMount: "always" } },
@@ -36,7 +36,7 @@ export function TodayPending({
         label="Facturas por subir"
         onPress={onInvoices}
         testID="today-invoices"
-        value={invoiceCount > 0 ? String(invoiceCount) : undefined}
+        value={waitingFigure(invoices)}
       />
       <PlainRow
         detail={closed ? "Ya está cerrada" : undefined}

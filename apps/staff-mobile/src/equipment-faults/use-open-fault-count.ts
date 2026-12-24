@@ -3,6 +3,7 @@ import {
   listEquipmentIssues,
   type EquipmentIssuePageDto,
 } from "@pilates/api-contracts";
+import { ApiReadError } from "@pilates/mobile-core";
 import { useQueries } from "@tanstack/react-query";
 
 import { useStaffFetcher } from "../staff-fetcher";
@@ -91,7 +92,8 @@ export function useOpenFaultsRead(): { faults: OpenFaults | undefined; failed: b
       perBranch: new Map(loaded.map(({ branchId, page }) => [branchId, page.totalItems])),
       busiestBranchId: busiestBranch(loaded),
     },
-    failed: false,
+    // A saved count the server just refused to confirm is said, as in `readFailed`.
+    failed: pages.some((page) => page.error instanceof ApiReadError),
   };
 }
 

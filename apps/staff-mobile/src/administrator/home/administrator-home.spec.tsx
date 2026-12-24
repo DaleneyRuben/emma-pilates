@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
-import { clearMobileQueryCache } from "@pilates/mobile-core";
+import { ApiReadError, clearMobileQueryCache } from "@pilates/mobile-core";
 import { Dimensions, StyleSheet } from "react-native";
 
 import App from "../../../App";
@@ -132,6 +132,33 @@ describe("the Administrator's home", () => {
   afterEach(async () => {
     await cleanup();
     clearMobileQueryCache();
+  });
+
+  // With the cash already read, a pull the server answers badly says so.
+  it("says a pull failed over the figures it had", async () => {
+    let failing = false;
+    const path = "/api/v1/cash-closes/today?branchId=branch-centro";
+    const screen = await openHome({
+      ...busyRoutes,
+      // As the app's own fetcher does with a 500 (`failUnansweredReads`).
+      [path]: (init) => {
+        if (failing) throw new ApiReadError(500, "internal_error");
+        return busyRoutes[path]!(init);
+      },
+    });
+    const cash = () => within(screen.getByTestId("cash-close-entry"));
+    await waitFor(() => expect(cash().queryByText("—")).toBeNull());
+    expect(screen.queryByText("No pudimos cargar lo de hoy.")).toBeNull();
+
+    failing = true;
+    // React Native's Jest mock leaves the refresh control as the scroll view's first child.
+    let scroll = screen.getByTestId("cash-close-entry").parent;
+    while (scroll !== null && scroll.props.refreshControl === undefined) scroll = scroll.parent;
+    const [refreshControl] = scroll?.children ?? [];
+    await fireEvent(refreshControl as Parameters<typeof fireEvent>[0], "refresh");
+
+    expect(await screen.findByText("No pudimos cargar lo de hoy.")).toBeOnTheScreen();
+    expect(cash().queryByText("—")).toBeNull();
   });
 
   // Audit 2-01: a read that failed is unknown, never «Al día» nor «Bs 0».

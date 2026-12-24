@@ -180,7 +180,7 @@ export function StaffProfileScreen({ route }: { route: { params?: StaffProfilePa
           <SectionTitle>Ajustes</SectionTitle>
           <RowCard>
             <ProfileRow
-              badge={unreadCount}
+              badge={readFailed(unread) ? 0 : unreadCount}
               value={readFailed(unread) ? unknownFigure : undefined}
               icon="bell"
               label="Notificaciones"
