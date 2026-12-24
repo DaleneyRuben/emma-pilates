@@ -23,6 +23,8 @@ describe("front-desk receipt", () => {
         borderWidth: 1.5,
       });
     }
+    // Audit 2-81 (E-P05): one under the other on a phone.
+    expect(screen.getByTestId("front-desk-sources")).toHaveStyle({ flexDirection: "column" });
     await fireEvent.press(screen.getByRole("button", { name: "Fotografiar comprobante" }));
     await fireEvent.press(screen.getByRole("button", { name: "Elegir de la galería" }));
     expect(onChoose.mock.calls).toEqual([["camera"], ["library"]]);

@@ -15,6 +15,7 @@ import { useState } from "react";
 import { Image, Pressable, StyleSheet, View } from "react-native";
 
 import { useStaffFetcher } from "../staff-fetcher";
+import { useIsTablet } from "../ui/use-is-tablet";
 
 export type FrontDeskReceipt = { imageAssetId: string };
 
@@ -67,6 +68,7 @@ export function FrontDeskReceiptCard({
   /** C10u, as in the Client app: the photo on its way up, nothing to tap. */
   uploading?: ReceiptUploadState | null;
 }) {
+  const tablet = useIsTablet();
   const [changing, setChanging] = useState(false);
   const choose = (source: ReceiptSource) => {
     setChanging(false);
@@ -102,7 +104,7 @@ export function FrontDeskReceiptCard({
             Comprobante
           </Text>
         </View>
-        <View style={styles.sources}>
+        <View style={[styles.sources, tablet && styles.sourcesTablet]} testID="front-desk-sources">
           <SourceButton
             label="Fotografiar comprobante"
             onPress={() => choose("camera")}
@@ -145,12 +147,17 @@ function SourceButton({
   onPress: () => void;
   testID: string;
 }) {
+  const tablet = useIsTablet();
   return (
     <Pressable
       accessibilityLabel={label}
       accessibilityRole="button"
       onPress={onPress}
-      style={({ pressed }) => [styles.source, pressed && styles.pressed]}
+      style={({ pressed }) => [
+        styles.source,
+        tablet && styles.sourceTablet,
+        pressed && styles.pressed,
+      ]}
       testID={testID}
     >
       <Text style={styles.sourceLabel} variant="boton-chico">
@@ -201,13 +208,15 @@ const styles = StyleSheet.create({
     borderColor: colors.text,
     borderRadius: radii.button,
     borderWidth: 1.5,
-    flex: 1,
     justifyContent: "center",
     minHeight: 48,
     paddingHorizontal: spacing.sm,
   },
   sourceLabel: { textAlign: "center" },
-  sources: { flexDirection: "row", gap: spacing.smLg },
+  // E-P05: one under the other; side by side on a tablet (E-P09aT).
+  sources: { flexDirection: "column", gap: spacing.smLg },
+  sourcesTablet: { flexDirection: "row" },
+  sourceTablet: { flex: 1 },
   // E-P05c–E-P05e: right under the QR's line, with none of its own (344u).
   underQr: { marginTop: -spacing.smLg },
 });
