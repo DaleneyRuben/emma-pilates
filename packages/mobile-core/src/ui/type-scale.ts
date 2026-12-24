@@ -149,8 +149,8 @@ export const textVariants = {
   "paso-28": face(typeFaces.serif, 28, 1.2),
   "paso-15": face(typeFaces.regular, 15, 1.35),
   /** Mi plan's ring (follow-up 361): the count, on a phone and on a tablet, and its words there. */
-  "anillo-80": face(typeFaces.serif, 80, 0.95),
-  "anillo-104": face(typeFaces.serif, 104, 0.95),
+  "anillo-80": face(typeFaces.serif, 80, 1),
+  "anillo-104": face(typeFaces.serif, 104, 1),
   "anillo-18": face(typeFaces.medium, 18, 1.3),
   /** The payment in layers (follow-up 362): the amount on a tablet, and each step's title. */
   "titulo-76": tightTitle(76),
