@@ -2043,6 +2043,7 @@ after that. The UI strings are the owner's Spanish words.
 | AFT-023 | P3       | Client app | A guest pass only for clients with an active paid plan (item #22). In force: [booking ADR-0021](../../booking/docs/adr/0021-an-invitation-waits-for-the-hosts-plan.md), Test 198 D     | done    |
 | AFT-024 | P3       | Client app | «Novedades»                                                           | deferred |
 | AFT-059 | P3       | Both apps  | A brief notice on a screen without tabs stands 16 pt over the edge, on an iPhone against the system's bar (audit 5-11, «Nota borrada»). The boards do not agree: 34 in `E-F13b`, `E-F14g`, `E-M09a` and `NP-borrada`, 40 in `E-D10` and `E-D10c`, 24 in `E-D21` and `E-D21d`. Proposed: 34 on every iPhone, and the four other boards corrected. The height comes from `useNoticeBottom` in `packages/mobile-core/src/ui/screen.tsx`, shared by both apps. After 1.7.0 (2026-12-24) | ready    |
+| AFT-060 | P3       | Client app | On a screen 320 pt wide with the largest letter, the names under the tabs are cut: «Inici..», «Reserv…», «Mis reserv…», «Per…» (audit 5-10, Android). At the usual width the same letter reads whole. To decide with a board: whole names, or none at that size. After 1.7.0 (2026-12-24) | ready    |
 | AFT-025 | P3       | Client app | Catering benefit card in Mi plan (BKM-016), waiting on its definition | blocked  |
 
 ### G. Next: flexible staff pay (owner, 2026-12-10)
