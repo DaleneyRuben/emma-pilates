@@ -42,15 +42,18 @@ const acceptedTypes = "image/jpeg,image/png,image/webp";
 export function PromotionImageField({
   value,
   onChange,
+  onUpload,
 }: {
   value: AttachedImage | null;
   onChange: (image: AttachedImage | null) => void;
+  /** The upload under way: its image, or null when it was refused. */
+  onUpload: (upload: Promise<AttachedImage | null>) => void;
 }) {
   const hintId = useId();
   const input = useRef<HTMLInputElement>(null);
   const [status, setStatus] = useState<Status>({ kind: "idle" });
 
-  const choose = async (file: File) => {
+  const upload = async (file: File): Promise<AttachedImage | null> => {
     setStatus({ kind: "uploading" });
     const previewUrl = URL.createObjectURL(file);
     try {
@@ -71,18 +74,28 @@ export function PromotionImageField({
       });
       if (refusal !== null) throw new UploadFailure(refusal);
       const imageAssetId = await uploadImage(file, "promotion", adminFetch);
-      onChange({ imageAssetId, width, height, previewUrl, label: file.name });
+      const image = {
+        imageAssetId,
+        width,
+        height,
+        previewUrl,
+        label: file.name,
+      };
+      onChange(image);
       setStatus({ kind: "idle" });
+      return image;
     } catch (error) {
       URL.revokeObjectURL(previewUrl);
       setStatus({ kind: "failed", message: uploadFailureMessage(error) });
+      return null;
     }
   };
+  const choose = (file: File) => onUpload(upload(file));
 
   const onDrop = (event: DragEvent<HTMLButtonElement>) => {
     event.preventDefault();
     const file = event.dataTransfer.files[0];
-    if (file !== undefined) void choose(file);
+    if (file !== undefined) choose(file);
   };
 
   const box = cn(
@@ -102,7 +115,7 @@ export function PromotionImageField({
         onChange={(event) => {
           const file = event.target.files?.[0];
           event.target.value = "";
-          if (file !== undefined) void choose(file);
+          if (file !== undefined) choose(file);
         }}
       />
       {status.kind === "uploading" ? (

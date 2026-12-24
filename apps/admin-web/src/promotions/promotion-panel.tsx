@@ -3,7 +3,7 @@ import {
   getGetAdminPromotionImageUrl,
   type AdminPromotionDto,
 } from "@pilates/api-contracts";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { useIdempotencyKey } from "../api/idempotency-key";
 import { CivilDateInput } from "../components/form/civil-date-input";
@@ -89,6 +89,16 @@ export function PromotionPanelForm({
   // creating a second one.
   const [saved, setSaved] = useState(promotion);
   const [image, setImage] = useState(attachedImage(promotion));
+  // 3-A8-01: saving waits for the image on its way up, so it never keeps the
+  // old one in silence.
+  const uploading = useRef<Promise<AttachedImage | null> | null>(null);
+  const closed = useRef(false);
+  useEffect(() => {
+    closed.current = false;
+    return () => {
+      closed.current = true;
+    };
+  }, []);
   const [failure, setFailure] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [sending, setSending] = useState<FooterAction | null>(null);
@@ -130,8 +140,9 @@ export function PromotionPanelForm({
 
   const persist = async (
     values: PromotionOutput,
+    attached: AttachedImage | null,
   ): Promise<AdminPromotionDto> => {
-    const input = { ...values, imageAssetId: image?.imageAssetId ?? null };
+    const input = { ...values, imageAssetId: attached?.imageAssetId ?? null };
     const row = (
       saved === undefined
         ? await change.mutateAsync({
@@ -150,16 +161,26 @@ export function PromotionPanelForm({
   };
 
   const save = (outcome: Outcome) => {
-    if (outcome === "publish" && image === null) {
+    if (outcome === "publish" && image === null && uploading.current === null) {
       setFailure(imageRequired);
       return undefined;
     }
     setFailure(null);
     mode.current = outcome === "draft" ? "draft" : "publish";
-    return form.handleSubmit((values) => {
+    return form.handleSubmit(async (values) => {
       setSending(outcome);
+      let attached = image;
+      if (uploading.current !== null) {
+        attached = await uploading.current;
+        if (closed.current) return;
+        // Its field already says why the image was refused.
+        if (attached === null) {
+          setSending(null);
+          return;
+        }
+      }
       return run(async () => {
-        const row = await persist(values);
+        const row = await persist(values, attached);
         if (outcome === "publish") {
           await change.mutateAsync({ kind: "publish", promotionId: row.id });
         }
@@ -197,7 +218,16 @@ export function PromotionPanelForm({
       >
         <SidePanelBody>
           <FormErrorSummary />
-          <PromotionImageField value={image} onChange={setImage} />
+          <PromotionImageField
+            value={image}
+            onChange={setImage}
+            onUpload={(next) => {
+              uploading.current = next;
+              void next.finally(() => {
+                if (uploading.current === next) uploading.current = null;
+              });
+            }}
+          />
           {wasPublished && imageChanged ? (
             <NeutralNotice icon="info">
               {imageChangeWarning(image !== null)}
@@ -279,7 +309,7 @@ export function PromotionPanelForm({
         </SidePanelBody>
         <PromotionPanelFooter
           published={published}
-          pending={change.isPending}
+          pending={change.isPending || sending !== null}
           sending={sending}
           editing={saved !== undefined}
           onSaveDraft={() => void save("draft")}
