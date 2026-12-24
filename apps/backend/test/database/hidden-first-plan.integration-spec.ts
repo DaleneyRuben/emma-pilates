@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { hasEarlierPlanPayment } from '../../src/booking/payments/founder-plan-history';
 import { hasEarlierRealPayment } from '../../src/booking/payments/gift-class-history';
 import type { VoidContext } from '../../src/booking/payments/void-reversals';
-import { otherRealSale } from '../../src/booking/payments/void-reward-reversals';
+import { otherPlanSale } from '../../src/booking/payments/void-reward-reversals';
 import { PrismaClient } from '../../src/generated/prisma/client';
 import {
   DatabaseTestContext,
@@ -117,7 +117,7 @@ describe('a hidden first plan still counts (PostgreSQL)', () => {
     const { clientId, paymentId } = await buyerOfHiddenPlan();
 
     const other = await prisma.$transaction((transaction) =>
-      otherRealSale(transaction, {
+      otherPlanSale(transaction, {
         clientId,
         paymentId: randomUUID(),
       } as VoidContext),

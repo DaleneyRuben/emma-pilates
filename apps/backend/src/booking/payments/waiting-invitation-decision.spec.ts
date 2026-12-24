@@ -1,5 +1,8 @@
 import { inviteLimitsFrom } from './invite-limits';
-import { decideWaitingInvitations } from './waiting-invitation-decision';
+import {
+  decideWaitingInvitations,
+  stillWaits,
+} from './waiting-invitation-decision';
 
 const at = (iso: string) => new Date(iso);
 const friend = (friendClientId: string, registeredAt: string) => ({
@@ -81,19 +84,6 @@ describe('the invitations that wait for the host’s Plan', () => {
       ).toEqual(['sofia']);
     });
 
-    it('reads the day she registered also for a friend who buys later', () => {
-      // The host had no Plan when Ana registered, and has one when she buys.
-      const buyer = { ...ana, boughtAt: [at('2027-02-03T15:00:00Z')] };
-      const passes = [at('2027-01-12T15:00:00Z')];
-      const input = {
-        plans: [{ ...plan, activatedAt: at('2027-01-31T15:00:00Z') }],
-        passes,
-        friends: [buyer],
-      };
-      expect(waiting({ ...input, limits: changed(1, 2) })).toEqual([]);
-      expect(waiting({ ...input, limits: changed(2, 1) })).toEqual(['ana']);
-    });
-
     it('gives nothing to who registered before it went up', () => {
       const limits = changed(1, 2);
       expect(waiting({ friends: [ana, sofia, elena], limits })).toEqual([
@@ -122,129 +112,57 @@ describe('the invitations that wait for the host’s Plan', () => {
     ).toEqual([]);
   });
 
-  describe('a friend who bought before she registered', () => {
-    const inForce = {
-      activatedAt: at('2026-12-01T15:00:00Z'),
-      startsOn: at('2026-12-01'),
-      endsOn: at('2026-12-30'),
-    };
-    const bought = (id: string, boughtAt: string, registeredAt: string) => ({
+  // Owner, 2026-12-24 (R22): the number is of free classes, not of friends.
+  describe('a friend who buys', () => {
+    const bought = (
+      id: string,
+      registeredAt: string,
+      boughtAt: string,
+      voidedAt?: string,
+    ) => ({
       ...friend(id, registeredAt),
-      boughtAt: [at(boughtAt)],
+      sales: [
+        {
+          boughtAt: at(boughtAt),
+          voidedAt: voidedAt === undefined ? null : at(voidedAt),
+        },
+      ],
     });
-    const ana = bought('ana', '2026-12-20T15:00:00Z', '2027-01-05T15:00:00Z');
+    const sofia = friend('sofia', '2027-01-12T15:00:00Z');
+    const promised = (...friends: ReturnType<typeof bought>[]) =>
+      waiting({ friends: [...friends, sofia] });
 
-    it('counts by the plan the host had on either day, over or not', () => {
-      const over = { ...inForce, over: true };
-      expect(waiting({ plans: [over], friends: [ana] })).toEqual(['ana']);
-      const later = {
-        ...inForce,
-        activatedAt: at('2026-12-28T15:00:00Z'),
-        endsOn: at('2027-01-20'),
-      };
-      expect(waiting({ plans: [later], friends: [ana] })).toEqual(['ana']);
-    });
-
-    it('does not count without one, or when she registered first', () => {
-      const paidAfter = { ...inForce, activatedAt: at('2027-01-06T15:00:00Z') };
-      expect(waiting({ plans: [paidAfter], friends: [ana] })).toEqual([]);
-      const registeredFirst = bought(
-        'sofia',
-        '2026-12-21T15:00:00Z',
-        '2026-12-20T15:00:00Z',
-      );
-      expect(waiting({ plans: [inForce], friends: [registeredFirst] })).toEqual(
-        [],
-      );
-    });
-
-    it('holds a place of the month and has no free class to open', () => {
+    it('holds no class of the month from the day she bought', () => {
+      const registered = '2027-01-10T15:00:00Z';
+      // Before she registered, and before the next friend did.
       expect(
-        decideWaitingInvitations({
-          plans: [inForce, plan],
-          passes: [],
-          friends: [
-            { ...friend('late', '2026-12-22T16:00:00Z') },
-            bought('first', '2026-12-20T15:00:00Z', '2026-12-22T15:00:00Z'),
-          ],
-          limits: always(1),
-        }).map(({ friendClientId }) => friendClientId),
-      ).toEqual(['first']);
+        promised(bought('ana', registered, '2027-01-08T15:00:00Z')),
+      ).toContain('sofia');
       expect(
-        decideWaitingInvitations({
-          plans: [inForce],
-          passes: [],
-          friends: [
-            bought('first', '2026-12-20T15:00:00Z', '2026-12-22T15:00:00Z'),
-          ],
-          limits: always(1),
-        }),
-      ).toMatchObject([{ freeClass: null }]);
+        promised(bought('ana', registered, '2027-01-11T15:00:00Z')),
+      ).toContain('sofia');
     });
-  });
 
-  it('counts a friend who buys once the host has a plan in force', () => {
-    const buyer = (boughtAt: string) => ({
-      ...friend('ana', '2026-12-10T15:00:00Z'),
-      boughtAt: [at(boughtAt)],
+    it('gives nothing to who registered while she still waited', () => {
+      expect(
+        promised(bought('ana', '2027-01-10T15:00:00Z', '2027-01-13T15:00:00Z')),
+      ).toEqual(['ana']);
     });
-    expect(waiting({ friends: [buyer('2027-02-03T15:00:00Z')] })).toEqual([
-      'ana',
-    ]);
-    expect(waiting({ friends: [buyer('2026-12-15T15:00:00Z')] })).toEqual([]);
-    // Paid, but not in force yet.
-    expect(waiting({ friends: [buyer('2027-01-15T15:00:00Z')] })).toEqual([]);
-    expect(waiting({ friends: [buyer('2027-03-05T15:00:00Z')] })).toEqual([]);
-  });
 
-  it('counts her from the day she buys, after who counted already', () => {
-    const ana = {
-      ...friend('ana', '2026-12-10T15:00:00Z'),
-      boughtAt: [at('2027-02-03T15:00:00Z')],
-    };
-    expect(
-      waiting({ friends: [ana, friend('sofia', '2026-12-28T15:00:00Z')] }),
-    ).toEqual(['sofia']);
-  });
-
-  it('looks at every purchase of hers, and at the day of each', () => {
-    const buyer = (...boughtAt: string[]) => ({
-      ...friend('ana', '2026-12-10T15:00:00Z'),
-      boughtAt: boughtAt.map(at),
+    it('waits again once the sale is voided, and takes nothing from another', () => {
+      const ana = bought(
+        'ana',
+        '2027-01-10T15:00:00Z',
+        '2027-01-11T15:00:00Z',
+        '2027-01-13T15:00:00Z',
+      );
+      expect(promised(ana)).toEqual(['ana', 'sofia']);
+      const waitsOn = (day: string) => stillWaits(ana, at(day));
+      expect(
+        ['2027-01-10T16:00:00Z', '2027-01-12T15:00:00Z', '2027-01-14'].map(
+          waitsOn,
+        ),
+      ).toEqual([true, false, true]);
     });
-    // The first one was voided before the host had a plan.
-    expect(
-      waiting({
-        friends: [buyer('2026-12-15T15:00:00Z', '2027-02-03T15:00:00Z')],
-      }),
-    ).toEqual(['ana']);
-    // The host pays an hour after her, that same day.
-    expect(
-      waiting({
-        plans: [
-          {
-            activatedAt: at('2027-02-03T16:00:00Z'),
-            startsOn: at('2027-02-03'),
-            endsOn: at('2027-03-04'),
-          },
-        ],
-        friends: [buyer('2027-02-03T15:00:00Z')],
-      }),
-    ).toEqual(['ana']);
-  });
-
-  it('counts by the day also when she bought and registered before the host paid', () => {
-    const plans = [
-      {
-        activatedAt: at('2027-01-15T16:00:00Z'),
-        startsOn: at('2027-01-15'),
-        endsOn: at('2027-02-14'),
-      },
-    ];
-    const buyer = {
-      ...friend('ana', '2027-01-15T15:30:00Z'),
-      boughtAt: [at('2027-01-15T15:00:00Z')],
-    };
-    expect(waiting({ plans, friends: [buyer] })).toEqual(['ana']);
   });
 });

@@ -140,10 +140,11 @@ Una **clase suelta** no la da ni la gasta (24-12-2026): quien compra una suelta 
 - Cada clienta tiene un código de referido. La anfitriona lo comparte con su amiga.
 - La amiga se registra en la app con ese código (o la recepcionista la registra con el código). Así queda en la base para promociones.
 - La amiga recibe **una clase gratis, una sola vez en su vida**, en una clase con cupo libre que **no sea el último cupo**.
-- Cada anfitriona puede invitar a **una amiga por mes**. La administradora puede cambiar esa cantidad, de 1 a 10, en Ajustes › Reglas del estudio, para una promoción (24-12-2026). Rige desde que se guarda: bajarla no quita clases ya dadas ni prometidas, y subirla no da la clase a quien ya se registró sin ella.
-- No se promete una clase gratis que no toca: si la anfitriona ya usó sus invitaciones del mes, ni su enlace ni la app la ofrecen (24-12-2026; la app, con las pantallas de la 1.7.0).
-- Si la amiga compra un plan, la anfitriona gana **+1 clase** en su plan vigente (o en el siguiente, si no tiene uno activo).
-- El orden no importa: la anfitriona recibe su clase, una sola vez, cuando su amiga ya pagó y ya activó su cuenta (24-12-2026). Si no tenía plan el día en que la amiga activó su cuenta, la recibe igual cuando tiene un plan pagado vigente el día en que la amiga compra.
+- Cada anfitriona comparte su código con cuantas amigas quiera y regala **una clase gratis por mes** (24-12-2026). La administradora puede cambiar esa cantidad, de 1 a 10, en Ajustes › Reglas del estudio, para una promoción (24-12-2026). Rige desde que se guarda: bajarla no quita clases ya dadas ni prometidas, y subirla no da la clase a quien ya se registró sin ella.
+- No se promete una clase gratis que no toca: si la anfitriona ya regaló las clases del mes, ni su enlace ni la app la ofrecen (24-12-2026; la app, con las pantallas de la 1.7.0).
+- La anfitriona gana **+1 clase por cada amiga nueva** que usa su código y compra su primer plan, haya recibido o no la clase gratis, sin tope (24-12-2026). Una clase suelta o una evaluación no cuentan como plan. La clase va a su plan vigente o, si no tiene uno, a su próximo plan pagado.
+- El orden no importa: la anfitriona recibe su clase, una sola vez por amiga, cuando su amiga ya pagó y ya activó su cuenta, aunque recepción agregue el código después (24-12-2026).
+- Si se anula la compra de la amiga, la clase se quita si no se usó. Si se anula el plan de la anfitriona, la clase que no usó vuelve con su próximo plan (24-12-2026).
 
 ### 5.4 Campañas
 

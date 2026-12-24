@@ -14,11 +14,12 @@ export type RewardWithoutPass = {
   clientId: string;
   classes: number;
   reason: AllowanceAdjustmentReason;
+  createdAt: Date;
 };
 
 /**
- * Booking ADR-0021: the class a host earned from a friend who bought before
- * her free class opened. She has no Guest Pass to hold it, so it is found by
+ * Booking ADR-0021: the class a host won from a friend who had no free class.
+ * There is no Guest Pass to hold it, so it is found by
  * the sale that earned it, which its audit record names. Answers the live one
  * of each friend.
  */
@@ -52,6 +53,7 @@ export const readRewardsWithoutPass = async (
       clientId: true,
       classes: true,
       reason: true,
+      createdAt: true,
     },
   });
   for (const { correlationId, targetId } of records) {
@@ -67,4 +69,34 @@ export const readRewardsWithoutPass = async (
     }
   }
   return found;
+};
+
+/**
+ * The other way round: whose sale won each class. One the host collected with
+ * her own sale names nobody.
+ */
+export const readFriendsOfRewards = async (
+  reader: Reader,
+  rewards: readonly { id: string; clientId: string }[],
+): Promise<Map<string, string>> => {
+  const records = await reader.auditRecord.findMany({
+    where: {
+      targetId: { in: rewards.map(({ id }) => id) },
+      actionCode: 'allowance_adjustment.recorded',
+    },
+    select: { correlationId: true, targetId: true },
+  });
+  const sales = await reader.payment.findMany({
+    where: { id: { in: records.map(({ correlationId }) => correlationId) } },
+    select: { id: true, clientId: true },
+  });
+  return new Map(
+    rewards.flatMap(({ id, clientId }) => {
+      const sale = records.find(({ targetId }) => targetId === id);
+      const friend = sales.find(({ id }) => id === sale?.correlationId);
+      return friend === undefined || friend.clientId === clientId
+        ? []
+        : [[id, friend.clientId] as const];
+    }),
+  );
 };

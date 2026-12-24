@@ -1,10 +1,11 @@
 import type { Prisma } from '../../generated/prisma/client';
 import { PaymentState, SubscriptionState } from '../../generated/prisma/client';
 import { everPaidPlanWhere } from './host-paid-plan';
-import { planBoughtWhere } from './gift-class-history';
+import { realPaymentWhere } from './gift-class-history';
 import { readInviteLimits } from './invite-limits';
 import {
   decideWaitingInvitations,
+  stillWaits,
   type WaitingInvitation,
 } from './waiting-invitation-decision';
 
@@ -14,12 +15,13 @@ type Reader = Pick<
 >;
 
 /**
- * The friends of a host with no Guest Pass whose invitation counts: they wait
- * for her Plan's first day, or bought before they registered.
+ * The friends of a host whose free class waits at that moment for the first
+ * day of her Plan. Each one holds a free class of the month she registered in.
  */
 export const readWaitingInvitations = async (
   reader: Reader,
   hostClientId: string,
+  moment: Date,
 ): Promise<WaitingInvitation[]> => {
   const plans = await reader.subscription.findMany({
     where: { ...everPaidPlanWhere, clientId: hostClientId },
@@ -43,11 +45,11 @@ export const readWaitingInvitations = async (
           account: { select: { id: true, activatedAt: true } },
           payments: {
             where: {
-              ...planBoughtWhere,
+              ...realPaymentWhere,
               state: { in: [PaymentState.CONFIRMED, PaymentState.VOIDED] },
             },
             orderBy: [{ decidedAt: 'asc' }, { id: 'asc' }],
-            select: { decidedAt: true },
+            select: { decidedAt: true, voidedAt: true },
           },
         },
       },
@@ -72,12 +74,12 @@ export const readWaitingInvitations = async (
               friendClientId: clientId,
               registeredAt: client.account.activatedAt,
               accountId: client.account.id,
-              boughtAt: client.payments.flatMap(
-                ({ decidedAt }) => decidedAt ?? [],
+              sales: client.payments.flatMap(({ decidedAt, voidedAt }) =>
+                decidedAt === null ? [] : [{ boughtAt: decidedAt, voidedAt }],
               ),
             },
           ],
     ),
     limits: await readInviteLimits(reader),
-  });
+  }).filter((invitation) => stillWaits(invitation, moment));
 };

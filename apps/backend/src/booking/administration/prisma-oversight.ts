@@ -22,6 +22,8 @@ import {
   requireAdministrator,
   requireOperations,
 } from './administration-errors';
+import { readRewardsWithoutPass } from '../payments/reward-without-pass';
+import { wonRewardWhere } from '../payments/won-reward';
 
 type Paging = { page: number; pageSize: number };
 
@@ -107,9 +109,10 @@ export const createPrismaOversight = (
     });
     // FIX-060 (walkthrough finding 86): the friend's first confirmed Plan
     // purchase (a guest pass's courtesy is none) and her guest pass, which
-    // records the host's extra class (BKM-014).
+    // records the host's extra class (BKM-014). Without a pass it is found by
+    // the sale that won it (booking ADR-0021).
     const referredIds = rows.map((row) => row.referredClientId);
-    const [purchases, passes] = await Promise.all([
+    const [purchases, passes, won, given] = await Promise.all([
       prisma.payment.groupBy({
         by: ['clientId'],
         where: {
@@ -124,17 +127,29 @@ export const createPrismaOversight = (
         where: { friendClientId: { in: referredIds }, deletedAt: null },
         select: { friendClientId: true, rewardedAt: true, rewardOwed: true },
       }),
+      prisma.clientAcquisition.findMany({
+        where: { ...wonRewardWhere, clientId: { in: referredIds } },
+        select: { clientId: true },
+      }),
+      readRewardsWithoutPass(prisma, referredIds),
     ]);
     const inviteRewardOf = (friendClientId: string) => {
       const pass = passes.find((row) => row.friendClientId === friendClientId);
-      if (pass?.rewardedAt) {
+      const grantedAt =
+        pass === undefined
+          ? given.get(friendClientId)?.createdAt
+          : pass.rewardedAt;
+      if (grantedAt) {
         return {
           inviteReward: 'granted' as const,
-          inviteRewardGrantedAt: pass.rewardedAt,
+          inviteRewardGrantedAt: grantedAt,
         };
       }
+      const owed =
+        pass?.rewardOwed ??
+        won.some(({ clientId }) => clientId === friendClientId);
       return {
-        inviteReward: pass?.rewardOwed ? ('owed' as const) : ('none' as const),
+        inviteReward: owed ? ('owed' as const) : ('none' as const),
         inviteRewardGrantedAt: null,
       };
     };

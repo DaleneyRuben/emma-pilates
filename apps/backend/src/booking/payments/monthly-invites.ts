@@ -9,8 +9,8 @@ type Reader = Pick<
 >;
 
 /**
- * The one count of a host's month: the Guest Passes of the friends who
- * registered in it and the invitations that count without one (booking
+ * The one count of the free classes a host gives in a month: the Guest Passes
+ * of the friends who registered in it and the ones that still wait (booking
  * ADR-0021). What opens a pass, what she is told and what the invite page
  * promises all read it.
  */
@@ -25,7 +25,11 @@ export const readMonthlyInvites = async (
     until?: Date;
   },
 ): Promise<MonthlyInvites> => {
-  const waiting = await readWaitingInvitations(reader, input.hostClientId);
+  const waiting = await readWaitingInvitations(
+    reader,
+    input.hostClientId,
+    input.at,
+  );
   const passes = await reader.guestPass.findMany({
     where: {
       hostClientId: input.hostClientId,

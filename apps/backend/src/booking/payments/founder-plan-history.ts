@@ -6,9 +6,7 @@ type Transaction = Prisma.TransactionClient;
 
 /**
  * Another Plan of hers still standing, which uses up both the founder's place
- * of a first Plan and the Gift Class. A single class is no Plan, and neither
- * is an Evaluation, whose Payment carries the class count of the Plan it was
- * paid under (owner, 2026-12-24).
+ * of a first Plan and the Gift Class.
  */
 export const hasEarlierPlanPayment = async (
   transaction: Transaction,
@@ -21,7 +19,6 @@ export const hasEarlierPlanPayment = async (
         ? {}
         : { id: { not: input.paymentId } }),
       ...standingPlanWhere,
-      classAllowanceSnapshot: { gt: singleClassAllowance },
     },
     select: { id: true },
   });

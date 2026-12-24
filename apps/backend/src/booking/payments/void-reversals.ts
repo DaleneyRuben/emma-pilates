@@ -14,7 +14,7 @@ import {
   addCivilDays,
 } from '../../time/bolivia-time';
 import { releaseSlot } from '../evaluations/evaluation-slot-release';
-import { otherRealSale, reverseRewards } from './void-reward-reversals';
+import { otherPlanSale, reverseRewards } from './void-reward-reversals';
 
 type Transaction = Prisma.TransactionClient;
 
@@ -188,14 +188,12 @@ export const reverseWhatTheSaleGranted = async (
   transaction: Transaction,
   context: VoidContext,
 ): Promise<void> => {
-  const other = await otherRealSale(transaction, context);
-  const otherPlan = await otherRealSale(transaction, context, 'plan');
+  const otherPlan = await otherPlanSale(transaction, context);
   await releaseFounderPlace(transaction, context, otherPlan);
   await reverseRewards(
     transaction,
     context,
     (record) => audit(transaction, context, record),
-    other,
     otherPlan,
   );
   await cancelIncludedEvaluations(transaction, context);

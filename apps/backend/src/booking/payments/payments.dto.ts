@@ -324,14 +324,21 @@ export class ReferralsDto {
   @ApiPropertyOptional({
     minimum: 0,
     description:
-      'How many friends she may invite to a free class this calendar month (La Paz), as Studio Settings say today (1.7.0). Read it only while codeActive is true.',
+      'How many free classes she may give this calendar month (La Paz), as Studio Settings say today (1.7.0). She may share her code with as many friends as she wants. Read it only while codeActive is true.',
   })
   monthlyInviteLimit?: number;
 
   @ApiPropertyOptional({
     minimum: 0,
     description:
-      'How many of them are left: each friend with a Guest Pass or whose class still waits holds one. At 0 a friend who registers with her code today gets no free class (1.7.0).',
+      'How many free classes she gave this month: a friend with a Guest Pass or whose class still waits. A friend who bought first got none. It can be above monthlyInviteLimit after the studio lowers it (1.7.0).',
+  })
+  monthlyFreeClassesGiven?: number;
+
+  @ApiPropertyOptional({
+    minimum: 0,
+    description:
+      'How many of them are left, never below 0. At 0 a friend who registers with her code today gets no free class (1.7.0).',
   })
   monthlyInvitesLeft?: number;
 
@@ -339,7 +346,7 @@ export class ReferralsDto {
     type: String,
     format: 'date',
     description:
-      'The first day of the next month, when she may invite again. Only when monthlyInvitesLeft is 0 (1.7.0).',
+      'The first day of the next month, when she may give a free class again. Only when monthlyInvitesLeft is 0 (1.7.0).',
   })
   nextInviteOn?: string;
 

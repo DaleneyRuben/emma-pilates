@@ -34,8 +34,10 @@ export const isMonthlyInviteSpent = (error: {
 }): boolean => error.code === 'guest_pass_monthly_limit';
 
 export type MonthlyInvites = {
-  /** How many friends a host may invite that month. */
+  /** How many free classes a host may give that month. */
   limit: number;
+  /** How many she gave, waiting ones too; a lower limit leaves it above. */
+  given: number;
   /** How many of them are left. */
   left: number;
 };
@@ -47,13 +49,17 @@ export const monthlyInvites = (input: {
   limit: number;
 }): MonthlyInvites => {
   const month = boliviaMonth(input.at).getTime();
-  const used = input.invitations.filter(
+  const given = input.invitations.filter(
     (invitedAt) => boliviaMonth(invitedAt).getTime() === month,
   ).length;
-  return { limit: input.limit, left: Math.max(0, input.limit - used) };
+  return {
+    limit: input.limit,
+    given,
+    left: Math.max(0, input.limit - given),
+  };
 };
 
-/** The first day of the next month, when she may invite again. */
+/** The first day of the next month, when she may give one again. */
 export const nextInviteMonth = (at: Date): Date => {
   const month = boliviaMonth(at);
   return new Date(Date.UTC(month.getUTCFullYear(), month.getUTCMonth() + 1, 1));

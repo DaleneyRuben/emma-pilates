@@ -4,6 +4,7 @@ import {
   PaymentMethod,
   PaymentState,
 } from '../../generated/prisma/client';
+import { singleClassAllowance } from './founder-membership';
 
 type Transaction = Prisma.TransactionClient;
 
@@ -19,16 +20,16 @@ export const standingSaleWhere = {
   state: PaymentState.CONFIRMED,
 } satisfies Prisma.PaymentWhereInput;
 
-/** What a friend buys for her host to win a class: a Plan, no Evaluation. */
-export const planBoughtWhere = {
-  ...realPaymentWhere,
-  kind: PaymentKind.PLAN,
-} satisfies Prisma.PaymentWhereInput;
-
-/** The same, still standing. */
+/**
+ * A Plan still standing: what brings the Gift Class and the founder's place,
+ * and what a friend buys for her host to win a class. A single class is no
+ * Plan, and neither is an Evaluation, whose Payment carries the class count of
+ * the Plan it was paid under (owner, 2026-12-24).
+ */
 export const standingPlanWhere = {
   ...standingSaleWhere,
   kind: PaymentKind.PLAN,
+  classAllowanceSnapshot: { gt: singleClassAllowance },
 } satisfies Prisma.PaymentWhereInput;
 
 /** A single class counts: `hasEarlierPlanPayment` decides the Gift Class. */

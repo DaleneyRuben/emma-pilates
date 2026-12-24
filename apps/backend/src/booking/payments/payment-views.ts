@@ -72,10 +72,11 @@ export type ReferralsView = {
   referralCode: string;
   /** Whether her code opens a Guest Pass today (walkthrough n.º 22). */
   codeActive: boolean;
-  /** How many friends she may invite this month, and how many are left. */
+  /** The free classes she may give this month, gave, and has left. */
   monthlyInviteLimit: number;
+  monthlyFreeClassesGiven: number;
   monthlyInvitesLeft: number;
-  /** With none left: the civil day she may invite again. */
+  /** With none left: the civil day she may give one again. */
   nextInviteOn?: string;
   referrals: {
     referredClientId: string;

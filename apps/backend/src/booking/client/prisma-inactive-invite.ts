@@ -61,7 +61,7 @@ export type InviteWithoutClass = {
 
 /**
  * R22 (owner, 2026-12-24): her host had a paid Plan the day she registered,
- * and other friends already held every invitation of that month. Read when she
+ * and other friends already held every free class of that month. Read when she
  * has never had a Plan. It is about that day, so another month or another
  * number of friends does not change it. Nothing is stored, so a later change
  * of the host's Plan can take the reason away, never the class.
@@ -88,7 +88,7 @@ export const readInviteWithoutClass = async (
     select: { id: true },
   });
   if (hostPlan === null) return null;
-  const waiting = await readWaitingInvitations(prisma, host.id);
+  const waiting = await readWaitingInvitations(prisma, host.id, registeredAt);
   if (waiting.some(({ friendClientId }) => friendClientId === clientId)) {
     return null;
   }
