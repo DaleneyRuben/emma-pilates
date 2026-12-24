@@ -23,6 +23,7 @@ import { StyleSheet } from "react-native";
 import { PauseDetailPanel } from "../health-pause/pause-detail-panel";
 import type { HealthPauseDetailParams } from "../navigation/staff-route-params";
 import { bodyScroll, RowCard } from "../ui/card-pieces";
+import { readFailed } from "../query-reads";
 import { useStaffFetcher } from "../staff-fetcher";
 import { BackBar } from "../ui/back-bar";
 import { freezeDecidedDetail } from "./freeze-format";
@@ -109,7 +110,6 @@ export function FreezesScreen({ route }: { route?: { params?: { notice?: string 
   }
 
   const freezes = toDecide;
-  // An older API has no decided list: the section is simply left out.
   const decidedFreezes = done;
   const list = (
     <FootScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
@@ -136,7 +136,15 @@ export function FreezesScreen({ route }: { route?: { params?: { notice?: string 
           ))}
         </RowCard>
       )}
-      {decidedFreezes.length === 0 ? null : (
+      {readFailed(decided) ? (
+        <RowCard label="Decididas">
+          <QueryFailure
+            label="No pudimos cargar las pausas."
+            onRetry={() => void decided.refetch()}
+            variant="inCard"
+          />
+        </RowCard>
+      ) : decidedFreezes.length === 0 ? null : (
         <RowCard label="Decididas">
           {decidedFreezes.map((freeze) => (
             <FreezeRow

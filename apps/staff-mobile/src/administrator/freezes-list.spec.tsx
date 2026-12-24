@@ -126,11 +126,14 @@ describe("freezes list", () => {
     expect(screen.getByText("Ana Rojas")).toBeOnTheScreen();
   });
 
-  it("still lists the pending requests when an older API has no decided list", async () => {
+  // Audit 2-163: a list that did not load is not an empty one.
+  it("says that the decided requests did not load, under the pending ones", async () => {
     const screen = await openFreezes([requestedFreeze], null, "Pausas, 1, Por revisar");
 
     await waitFor(() => expect(screen.getByText("Por revisar · 1")).toBeOnTheScreen());
-    expect(screen.queryByText("Decididas")).toBeNull();
+    expect(await screen.findByText("Decididas")).toBeOnTheScreen();
+    expect(screen.getByText("No pudimos cargar las pausas.")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Reintentar" })).toBeOnTheScreen();
   });
 
   // Audit E1 (decision 7, D07T): on a tablet the chosen request stands
