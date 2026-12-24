@@ -135,10 +135,11 @@ export const restorePlansCutBySale = async (
     // the day that courtesy is voided too.
     const replaced = !cut.expired && plan.state === SubscriptionState.EXPIRED;
     asCut.set(plan.id, { startsOn: plan.startsOn, endsOn: plan.endsOn });
+    // One replaced may have got its days back since, from another sale voided.
     const endsOn = await endAfterUsableDays(
       transaction,
       plan,
-      usableDays,
+      Math.max(usableDays, await usableDaysIn(transaction, plan, closedDays)),
       closedDays,
     );
     await transaction.subscription.update({
