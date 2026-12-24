@@ -22,6 +22,8 @@ export interface EarningPeriodDto {
   classCount: number;
   /** in_review: over, waiting to be paid; running: still going */
   standing: EarningPeriodDtoStanding;
+  /** Her classes still without Attendance, which hold it in review */
+  classesWithoutAttendance: number;
   /** @nullable */
   paidOn: string | null;
 }

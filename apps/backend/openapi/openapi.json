@@ -26479,6 +26479,10 @@
             ],
             "description": "in_review: over, waiting to be paid; running: still going"
           },
+          "classesWithoutAttendance": {
+            "type": "number",
+            "description": "Her classes still without Attendance, which hold it in review"
+          },
           "paidOn": {
             "type": "string",
             "format": "date",
@@ -26494,6 +26498,7 @@
           "kind",
           "classCount",
           "standing",
+          "classesWithoutAttendance",
           "paidOn"
         ]
       },
