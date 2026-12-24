@@ -39,6 +39,7 @@ import { PaymentBreakdown } from "./payment-breakdown";
 import type { QueueDecision } from "./payment-queue";
 import { PaymentReceiptCard, usePaymentReceipt } from "./payment-receipt-card";
 import { decisionRows } from "./review-decision-rows";
+import { ReviewColumn } from "./review-pieces";
 import { ReviewObserveSheet } from "./review-observe-sheet";
 import { ReviewRejectStep } from "./review-reject-step";
 
@@ -178,21 +179,23 @@ export function PaymentReview({
     return (
       <>
         {header}
-        <ReviewRejectStep
-          failureRow={failureRow}
-          fetcher={fetcher}
-          onReject={(reason) =>
-            void decide(
-              () =>
-                regularizing
-                  ? api.rejectRegularization(payment.id, reason)
-                  : api.rejectPayment(payment.id, reason),
-              () => onDecided({ decision: "rejected", notice: "Pago rechazado", payment }),
-            )
-          }
-          payment={payment}
-          submitting={submitting}
-        />
+        <ReviewColumn>
+          <ReviewRejectStep
+            failureRow={failureRow}
+            fetcher={fetcher}
+            onReject={(reason) =>
+              void decide(
+                () =>
+                  regularizing
+                    ? api.rejectRegularization(payment.id, reason)
+                    : api.rejectPayment(payment.id, reason),
+                () => onDecided({ decision: "rejected", notice: "Pago rechazado", payment }),
+              )
+            }
+            payment={payment}
+            submitting={submitting}
+          />
+        </ReviewColumn>
       </>
     );
   }
@@ -218,53 +221,57 @@ export function PaymentReview({
     // Decision 5.5: pinned at the foot on a phone; beside the list the
     // floating bar would cover a pinned panel, so it ends the content.
     <ActionBlock pinned={!inPanel} testID="review-actions">
-      {failureRow}
-      <PrimaryButton
-        busy={submitting}
-        disabled={receipt.data === undefined}
-        label="Confirmar pago"
-        onPress={confirm}
-        testID="review-confirm"
-      />
-      {/* Decision 10: a destructive action is an outline in Destructivo. */}
-      <OutlinedButton
-        disabled={submitting}
-        label="Rechazar"
-        onPress={() => setRejecting(true)}
-        testID="review-reject"
-        tone="error"
-      />
+      <View style={[styles.actions, !inPanel && styles.actionsColumn]}>
+        {failureRow}
+        <PrimaryButton
+          busy={submitting}
+          disabled={receipt.data === undefined}
+          label="Confirmar pago"
+          onPress={confirm}
+          testID="review-confirm"
+        />
+        {/* Decision 10: a destructive action is an outline in Destructivo. */}
+        <OutlinedButton
+          disabled={submitting}
+          label="Rechazar"
+          onPress={() => setRejecting(true)}
+          testID="review-reject"
+          tone="error"
+        />
+      </View>
     </ActionBlock>
   ) : null;
 
   return (
     <>
       {header}
-      <ClippedFormScrollView foot={pending && !inPanel ? "pinned" : "clip"}>
-        <PaymentFacts inPanel={inPanel} payment={payment} pending={pending} />
-        <PaymentReceiptCard
-          hasReceipt={payment.receipt != null}
-          joined={inPanel}
-          receipt={receipt}
-        />
-        {/* E-D04e: a failed receipt has no closing line to share (344u). */}
-        <PaymentBreakdown joined={!receipt.isError} payment={payment} />
-        <FactRows
-          joined={!receipt.isError || (payment.discountCentavos ?? 0) > 0}
-          payment={payment}
-        />
-        {observable ? (
-          <ActionBlock>
-            {observing ? null : failureRow}
-            <OutlinedButton
-              label="El dinero no llegó"
-              onPress={() => setObserving(true)}
-              testID="review-observe"
-            />
-          </ActionBlock>
-        ) : null}
-        {inPanel ? actions : null}
-      </ClippedFormScrollView>
+      <ReviewColumn>
+        <ClippedFormScrollView foot={pending && !inPanel ? "pinned" : "clip"}>
+          <PaymentFacts inPanel={inPanel} payment={payment} pending={pending} />
+          <PaymentReceiptCard
+            hasReceipt={payment.receipt != null}
+            joined={inPanel}
+            receipt={receipt}
+          />
+          {/* E-D04e: a failed receipt has no closing line to share (344u). */}
+          <PaymentBreakdown joined={!receipt.isError} payment={payment} />
+          <FactRows
+            joined={!receipt.isError || (payment.discountCentavos ?? 0) > 0}
+            payment={payment}
+          />
+          {observable ? (
+            <ActionBlock>
+              {observing ? null : failureRow}
+              <OutlinedButton
+                label="El dinero no llegó"
+                onPress={() => setObserving(true)}
+                testID="review-observe"
+              />
+            </ActionBlock>
+          ) : null}
+          {inPanel ? actions : null}
+        </ClippedFormScrollView>
+      </ReviewColumn>
       {inPanel ? null : actions}
       <ReviewObserveSheet
         busy={submitting}
@@ -376,6 +383,7 @@ function FactRows({ joined, payment }: { joined: boolean; payment: PaymentReview
       ) : (
         <PlainRow
           detail={`NIT ${invoice.taxId} · ${invoice.name}`}
+          detailWhole
           icon="document"
           label="Factura"
         />
@@ -394,6 +402,9 @@ function AmountHero({ children, inPanel }: { children: ReactNode; inPanel: boole
 }
 
 const styles = StyleSheet.create({
+  actions: { gap: spacing.md },
+  // E-D05T: a tablet's 560 column; a phone is narrower than it.
+  actionsColumn: { alignSelf: "center", gap: spacing.sm, maxWidth: 560, width: "100%" },
   amountCard: { ...surfaces.card, gap: spacing.smd, paddingVertical: spacing.xlSm },
   heroLabel: { flexShrink: 0 },
   // «Esperando nuevo comprobante» does not fit beside the label on a phone: it goes under it.

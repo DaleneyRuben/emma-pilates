@@ -5,6 +5,7 @@ import {
   StatePill,
   surfaces,
   Text,
+  useInDetailPanel,
   useIsTablet,
 } from "@pilates/mobile-core";
 import type { ReactNode } from "react";
@@ -18,7 +19,9 @@ import { StyleSheet, View } from "react-native";
 
 /** D41T/D43T/D44T: the body in a centred 560 column; the header stays at the gutter. */
 export function ReviewColumn({ children }: { children: ReactNode }) {
-  const tablet = useIsTablet();
+  // Beside its list the body fills the panel.
+  const inPanel = useInDetailPanel();
+  const tablet = useIsTablet() && !inPanel;
   return (
     <View style={[styles.column, tablet && styles.tablet]} testID="review-column">
       {children}

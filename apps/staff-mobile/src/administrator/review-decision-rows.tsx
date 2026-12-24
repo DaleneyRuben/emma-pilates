@@ -64,6 +64,7 @@ export function decisionRows(payment: PaymentReviewDto) {
     rows.push(
       <PlainRow
         detail={reason}
+        detailWhole
         icon="message"
         key="reason"
         label="Motivo"

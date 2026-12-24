@@ -40,6 +40,7 @@ export function PlainRow({
   accessibilityState,
   chevron = "right",
   detail,
+  detailWhole = false,
   dot,
   face,
   icon,
@@ -54,6 +55,8 @@ export function PlainRow({
   accessibilityState?: AccessibilityState;
   chevron?: "right" | "down" | "up" | "none";
   detail?: string;
+  /** A reason or invoice data nothing else shows: it wraps instead of «…» (audit 2-33). */
+  detailWhole?: boolean;
   /** The unread mark, by the chevron (E-F06); it also fills the icon's disc. */
   dot?: boolean;
   /** Follow-up 329: a person's disc in the icon's place, as «Confirmado por Paola Mendoza». */
@@ -94,9 +97,13 @@ export function PlainRow({
       )}
       <View style={styles.body}>
         <Text variant={notice === "message" ? "compacto-600" : "titulo-fila"}>{label}</Text>
-        {/* List row §4: the detail truncates on one line. */}
+        {/* List row §4: the detail truncates on one line, unless nothing else shows it whole. */}
         {detail === undefined ? null : (
-          <Text ellipsizeMode="tail" numberOfLines={1} variant="secundario">
+          <Text
+            ellipsizeMode="tail"
+            numberOfLines={detailWhole ? undefined : 1}
+            variant="secundario"
+          >
             {detail}
           </Text>
         )}

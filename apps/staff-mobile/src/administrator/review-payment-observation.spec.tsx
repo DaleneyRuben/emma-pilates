@@ -242,7 +242,10 @@ describe("El dinero no llegó (Observar pago)", () => {
     expect(
       within(screen.getByTestId("review-voided-by")).getByText("Anulado por Emma Rojas"),
     ).toBeOnTheScreen();
-    expect(screen.getByText("Se vendió el plan equivocado; se rehace la venta.")).toBeOnTheScreen();
+    // Audit 2-33: whole, since nothing else shows it.
+    expect(screen.getByText("Se vendió el plan equivocado; se rehace la venta.")).not.toHaveProp(
+      "numberOfLines",
+    );
     expect(screen.queryByTestId("review-observe")).toBeNull();
   });
 
@@ -259,7 +262,10 @@ describe("El dinero no llegó (Observar pago)", () => {
       { "POST /api/v1/administrator/payments/payment-1/regularization/approve": approve },
       { ...valeria, regularization: true },
     );
-    expect(within(row).getByText("Nuevo comprobante")).toBeOnTheScreen();
+    // Audit 2-32 (E-D02e): under the text, so it cuts neither the plan nor the time.
+    expect(
+      within(screen.getByTestId("pending-payment-payment-1-foot")).getByText("Nuevo comprobante"),
+    ).toBeOnTheScreen();
     await fireEvent.press(row);
 
     await fireEvent.press(await screen.findByTestId("review-confirm"));

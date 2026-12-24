@@ -230,8 +230,9 @@ export function PendingPaymentsScreen({ route }: { route?: { params?: { done?: s
               onPress={() => open(payment.id)}
               selected={split && payment.id === panel.chosenId}
               testID={`pending-payment-${payment.id}`}
-              amountTag={
-                // Follow-up 331 S4, E-D02e: a new receipt for an observed sale.
+              foot={
+                // Follow-up 331 S4, E-D02e: a new receipt for an observed sale; beside
+                // the amount the tag cut the plan and the time (audit 2-32).
                 payment.regularization === true ? (
                   <StatePill testID={`pending-payment-tag-${payment.id}`} tone="soft">
                     Nuevo comprobante

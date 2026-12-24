@@ -26,6 +26,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { Platform, View } from "react-native";
 
+import { ReviewColumn } from "../administrator/review-pieces";
 import { bodyScroll, RowCard } from "../ui/card-pieces";
 import { ClippedFormScrollView } from "../ui/foot-column";
 import { useStaffFetcher } from "../staff-fetcher";
@@ -263,63 +264,65 @@ export function InvoiceScreen({ route }: { route: { params: { paymentId: string 
   return (
     <Screen style={styles.screen}>
       {header}
-      <ClippedFormScrollView>
-        <EmphasisCard>
-          <View style={styles.heroTop}>
-            <Text style={styles.heroLabel} tone="onRose" variant="etiqueta">
-              Monto
+      <ReviewColumn>
+        <ClippedFormScrollView>
+          <EmphasisCard>
+            <View style={styles.heroTop}>
+              <Text style={styles.heroLabel} tone="onRose" variant="etiqueta">
+                Monto
+              </Text>
+              <StatePill testID="invoice-state" tone="onRose">
+                {current.voided
+                  ? "Anulado"
+                  : current.file === null
+                    ? "Confirmado"
+                    : "Factura emitida"}
+              </StatePill>
+            </View>
+            <Text tone="onRose" variant="cifra-grande">
+              {formatMoney(current.amountDueCentavos)}
             </Text>
-            <StatePill testID="invoice-state" tone="onRose">
-              {current.voided
-                ? "Anulado"
-                : current.file === null
-                  ? "Confirmado"
-                  : "Factura emitida"}
-            </StatePill>
-          </View>
-          <Text tone="onRose" variant="cifra-grande">
-            {formatMoney(current.amountDueCentavos)}
-          </Text>
-          <Text
-            tone="onRose"
-            variant="cuerpo"
-          >{`${current.clientName} · ${current.purchaseLabel}`}</Text>
-        </EmphasisCard>
-        <RowCard heading="Datos de la factura">
-          {data === null ? (
-            <IconRow icon="document" label="Sin factura" value="No la pidió" />
-          ) : (
-            [
-              <IconRow icon="document" key="tax" label="NIT o CI" value={data.taxId} />,
-              <IconRow icon="person" key="name" label="A nombre de" value={data.name} />,
-            ]
-          )}
-        </RowCard>
-        {picked !== null && canUpload ? (
-          // «Reemplazar» too: the chosen file stands where the uploaded one was
-          // until it is sent, and its × brings that one back.
-          <PickedInvoiceCard
-            busy={busy}
-            key={pdfRound}
-            onChange={() => setChoosing(true)}
-            onOpen={() => setViewing(true)}
-            onRemove={reset}
-            // E-D29 (follow-up 341a): the standard primary button.
-            pdfFooter={<PrimaryButton label="Cambiar archivo" onPress={changeFromViewer} />}
-            picked={picked}
-            upload={pdfUpload.state}
-          />
-        ) : current.file !== null ? (
-          <InvoiceFileCard file={current.file} paymentId={paymentId} />
-        ) : canUpload ? (
-          <InvoiceDropCard
-            busy={busy}
-            hint={failure !== rejected}
-            onPress={() => setChoosing(true)}
-          />
-        ) : null}
-        {footer}
-      </ClippedFormScrollView>
+            <Text
+              tone="onRose"
+              variant="cuerpo"
+            >{`${current.clientName} · ${current.purchaseLabel}`}</Text>
+          </EmphasisCard>
+          <RowCard heading="Datos de la factura">
+            {data === null ? (
+              <IconRow icon="document" label="Sin factura" value="No la pidió" />
+            ) : (
+              [
+                <IconRow icon="document" key="tax" label="NIT o CI" value={data.taxId} />,
+                <IconRow icon="person" key="name" label="A nombre de" value={data.name} />,
+              ]
+            )}
+          </RowCard>
+          {picked !== null && canUpload ? (
+            // «Reemplazar» too: the chosen file stands where the uploaded one was
+            // until it is sent, and its × brings that one back.
+            <PickedInvoiceCard
+              busy={busy}
+              key={pdfRound}
+              onChange={() => setChoosing(true)}
+              onOpen={() => setViewing(true)}
+              onRemove={reset}
+              // E-D29 (follow-up 341a): the standard primary button.
+              pdfFooter={<PrimaryButton label="Cambiar archivo" onPress={changeFromViewer} />}
+              picked={picked}
+              upload={pdfUpload.state}
+            />
+          ) : current.file !== null ? (
+            <InvoiceFileCard file={current.file} paymentId={paymentId} />
+          ) : canUpload ? (
+            <InvoiceDropCard
+              busy={busy}
+              hint={failure !== rejected}
+              onPress={() => setChoosing(true)}
+            />
+          ) : null}
+          {footer}
+        </ClippedFormScrollView>
+      </ReviewColumn>
       {notice === null ? null : (
         <BrandToast onClose={() => setNotice(null)} testID="invoice-toast" title={notice} />
       )}
