@@ -15,13 +15,15 @@ describe("a health pause two Plans share, in the Client's file", () => {
 
   const splitFile = (daysAgo: number) => {
     const [first, rest] = splitPause(daysAgo);
+    // The API joins only the halves that are not over.
+    const from = first.state === "ended" ? rest : first;
     return openFile({
       health: { ...noHealthPauses, pauses: [rest, first] },
       detail: {
         ...luciaDetail,
         planPause: {
           running: daysAgo >= 0,
-          startsOn: first.startsOn,
+          startsOn: from.startsOn,
           endsOn: rest.endsOn,
         },
       },
@@ -62,6 +64,24 @@ describe("a health pause two Plans share, in the Client's file", () => {
       }),
     ).toBeVisible();
     expect(asked).toBe(splitPause(2)[1].id);
+  });
+
+  it("is still one, and no 15-day pause, once its first half is over", async () => {
+    const { panel } = await splitFile(10);
+    expect(
+      await within(panel).findAllByRole("heading", { name: "Pausa por salud" }),
+    ).toHaveLength(1);
+    expect(
+      within(panel).getByRole("button", { name: "Terminar pausa" }),
+    ).toBeVisible();
+    expect(within(panel).queryByText(/Vence ahora el/)).not.toBeInTheDocument();
+  });
+
+  it("is removed on its first day, as any other", async () => {
+    const { panel } = await splitFile(0);
+    expect(
+      await within(panel).findByRole("button", { name: "Quitar pausa" }),
+    ).toBeVisible();
   });
 
   it("is removed while neither half has started", async () => {

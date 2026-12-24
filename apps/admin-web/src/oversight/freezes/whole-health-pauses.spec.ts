@@ -65,8 +65,10 @@ describe("the health pauses of «Decididas»", () => {
     expect(wholeHealthPauses([rest, first])).toEqual([{ ...first, ...whole }]);
   });
 
-  it("shows it whole when the list stops before its first row", () => {
-    expect(wholeHealthPauses([rest])).toEqual([{ ...rest, ...whole }]);
+  it("does not say the day of the renewal when its first row is not listed", () => {
+    expect(wholeHealthPauses([rest])).toEqual([
+      { ...rest, ...whole, decidedAt: null },
+    ]);
   });
 
   it("leaves every other row as it comes, in its place", () => {

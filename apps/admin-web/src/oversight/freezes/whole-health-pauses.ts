@@ -30,6 +30,8 @@ export function wholeHealthPauses(
         ...freeze,
         startsOn: whole.startsOn,
         endsOn: whole.endsOn,
+        // Past the end of the list, the day it was given is not known.
+        ...(whole.halves[0]?.id === freeze.id ? {} : { decidedAt: null }),
         ...(last === undefined
           ? {}
           : {
