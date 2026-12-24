@@ -152,6 +152,15 @@ describe("the Administrator's review and feedback notices", () => {
     );
   });
 
+  // Audit 2-176: a payment that expired on its own was decided by nobody.
+  it("leaves «por» out when nobody decided it", () => {
+    const refused = freeze("approved");
+    const review = { ...refused.review!, outcome: "rejected" as const, decidedByName: null };
+    expect(reviewLine({ ...refused, review }, now).title).toBe(
+      "Pausa de Lucía Fernández rechazada · hace 2 días",
+    );
+  });
+
   it("shows the freeze range across months without weekdays", () => {
     const pending = freeze("pending");
     const review = { ...pending.review!, startsOn: "2026-11-30", endsOn: "2026-12-05" };

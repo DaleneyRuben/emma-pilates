@@ -127,8 +127,9 @@ export function reviewLine(notification: NotificationDto, now: Date): NoticeLine
       : review.outcome === "approved"
         ? "confirmado"
         : verbs[review.outcome];
-  const by =
-    review.outcome === "withdrawn" ? verb : `${verb} por ${firstName(review.decidedByName)}`;
+  // One that expired on its own was decided by nobody (audit 2-176).
+  const decider = firstName(review.decidedByName);
+  const by = review.outcome === "withdrawn" || decider === "" ? verb : `${verb} por ${decider}`;
   const when =
     review.decidedAt === null ? null : inline(formatNotificationTime(review.decidedAt, now));
   return {

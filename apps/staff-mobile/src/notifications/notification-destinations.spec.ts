@@ -5,6 +5,11 @@ const clientId = "33333333-3333-4333-8333-333333333333";
 
 describe("staffNotificationDestination", () => {
   it("opens Mi agenda for the Trainer's and Nutritionist's schedule notices", () => {
+    // Audit 2-170: a class administration cancelled opens her agenda too.
+    expect(staffNotificationDestination("trainer", "session", "session-1")).toEqual([
+      "AgendaTab",
+      { screen: "Agenda" },
+    ]);
     expect(staffNotificationDestination("trainer", "trainer_schedule", null)).toEqual([
       "AgendaTab",
       { screen: "Agenda" },
