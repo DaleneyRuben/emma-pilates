@@ -70,7 +70,7 @@ describe('renderLinkFallbackPage', () => {
 
     expect(page.match(/<img /g)).toHaveLength(1);
     expect(page).toContain(
-      '<img src="https://app.emmapilatesstudio.com/logo-correo.png" width="264" height="124" alt="Emma Pilates Studio"',
+      '<img src="https://app.emmapilatesstudio.com/imagenes/logo-correo.png" width="264" height="124" alt="Emma Pilates Studio"',
     );
     const buttons = page.match(/<a [^>]*>/g) ?? [];
     expect(buttons).toHaveLength(3);

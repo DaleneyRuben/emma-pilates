@@ -4161,7 +4161,7 @@ safe to delete.
 Since EML-001 each file is the real message: `subject`, `text` (plain text),
 and `html` (the look approved for 1.7.0, 3B: the studio's logo, centred text,
 a filled button, and at the foot the link as a bare URL). The logo loads from
-`https://app.emmapilatesstudio.com/logo-correo.png`, which the public site
+`https://app.emmapilatesstudio.com/imagenes/logo-correo.png`, which the public site
 serves; with the images blocked «Emma Pilates Studio» shows in its place. In
 dark mode the colours change and the logo keeps its light plate, in the
 programs that read an email's own dark colours (Apple Mail does); Gmail and

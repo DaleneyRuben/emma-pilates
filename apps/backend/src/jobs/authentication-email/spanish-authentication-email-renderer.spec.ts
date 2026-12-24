@@ -115,7 +115,7 @@ describe('SpanishAuthenticationEmailRenderer', () => {
       for (const html of [verification(), notice()]) {
         expect(html.match(/<img /g)).toHaveLength(1);
         expect(html).toMatch(
-          /<img src="https:\/\/app\.emmapilatesstudio\.com\/logo-correo\.png" width="264" height="124" alt="Emma Pilates Studio"[^>]*color:#93615D;/,
+          /<img src="https:\/\/app\.emmapilatesstudio\.com\/imagenes\/logo-correo\.png" width="264" height="124" alt="Emma Pilates Studio"[^>]*color:#93615D;/,
         );
       }
     });

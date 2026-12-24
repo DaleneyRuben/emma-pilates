@@ -86,7 +86,7 @@ describe('authentication links (e2e)', () => {
       .expect(200);
 
     expect(response.headers['content-security-policy']).toBe(
-      "default-src 'none'; style-src 'unsafe-inline'; img-src https://app.emmapilatesstudio.com/logo-correo.png; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+      "default-src 'none'; style-src 'unsafe-inline'; img-src https://app.emmapilatesstudio.com/imagenes/logo-correo.png; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
     );
     expect(response.text).toContain('Emma Pilates');
     expect(response.text).not.toContain('secret-1');

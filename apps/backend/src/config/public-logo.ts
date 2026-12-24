@@ -4,7 +4,7 @@
  * it, and an email already sent keeps asking for this address: it never moves.
  */
 export const publicLogo = {
-  url: 'https://app.emmapilatesstudio.com/logo-correo.png',
+  url: 'https://app.emmapilatesstudio.com/imagenes/logo-correo.png',
   width: 264,
   height: 124,
   alt: 'Emma Pilates Studio',
