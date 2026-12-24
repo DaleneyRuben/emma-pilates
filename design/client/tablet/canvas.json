@@ -1059,6 +1059,272 @@
    "w": 834,
    "h": 1194,
    "title": "08Tx3 · Elige tu plan · error al cargar"
+  },
+  "02Tb-inicio-sin-plan-horizontal.dc.html": {
+   "x": 0,
+   "y": 29460,
+   "w": 1194,
+   "h": 834,
+   "title": "02Tb · Inicio · sin plan, horizontal"
+  },
+  "02Tb-inicio-sin-plan-android.dc.html": {
+   "x": 1274,
+   "y": 29460,
+   "w": 800,
+   "h": 1280,
+   "title": "02Tb · Inicio · sin plan, tableta Android"
+  },
+  "02Tc-inicio-pago-en-revision.dc.html": {
+   "x": 2154,
+   "y": 29460,
+   "w": 834,
+   "h": 1194,
+   "title": "02Tc · Inicio · pago en revisión"
+  },
+  "02Tc-inicio-pago-en-revision-horizontal.dc.html": {
+   "x": 3068,
+   "y": 29460,
+   "w": 1194,
+   "h": 834,
+   "title": "02Tc · Inicio · pago en revisión, horizontal"
+  },
+  "02Tc-inicio-pago-en-revision-android.dc.html": {
+   "x": 4342,
+   "y": 29460,
+   "w": 800,
+   "h": 1280,
+   "title": "02Tc · Inicio · pago en revisión, tableta Android"
+  },
+  "02Td-inicio-pago-rechazado.dc.html": {
+   "x": 5222,
+   "y": 29460,
+   "w": 834,
+   "h": 1194,
+   "title": "02Td · Inicio · pago rechazado"
+  },
+  "02Td-inicio-pago-rechazado-horizontal.dc.html": {
+   "x": 6136,
+   "y": 29460,
+   "w": 1194,
+   "h": 834,
+   "title": "02Td · Inicio · pago rechazado, horizontal"
+  },
+  "02Td-inicio-pago-rechazado-android.dc.html": {
+   "x": 7410,
+   "y": 29460,
+   "w": 800,
+   "h": 1280,
+   "title": "02Td · Inicio · pago rechazado, tableta Android"
+  },
+  "02Tg-inicio-clase-de-invitada.dc.html": {
+   "x": 8290,
+   "y": 29460,
+   "w": 834,
+   "h": 1194,
+   "title": "02Tg · Inicio · clase de invitada"
+  },
+  "02Tg-inicio-clase-de-invitada-horizontal.dc.html": {
+   "x": 9204,
+   "y": 29460,
+   "w": 1194,
+   "h": 834,
+   "title": "02Tg · Inicio · clase de invitada, horizontal"
+  },
+  "02Tg-inicio-clase-de-invitada-android.dc.html": {
+   "x": 10478,
+   "y": 29460,
+   "w": 800,
+   "h": 1280,
+   "title": "02Tg · Inicio · clase de invitada, tableta Android"
+  },
+  "02Tg2-inicio-clase-de-invitada-usada.dc.html": {
+   "x": 11358,
+   "y": 29460,
+   "w": 834,
+   "h": 1194,
+   "title": "02Tg2 · Inicio · clase de invitada usada"
+  },
+  "02Tg2-inicio-clase-de-invitada-usada-horizontal.dc.html": {
+   "x": 12272,
+   "y": 29460,
+   "w": 1194,
+   "h": 834,
+   "title": "02Tg2 · Inicio · clase de invitada usada, horizontal"
+  },
+  "02Tg2-inicio-clase-de-invitada-usada-android.dc.html": {
+   "x": 13546,
+   "y": 29460,
+   "w": 800,
+   "h": 1280,
+   "title": "02Tg2 · Inicio · clase de invitada usada, tableta Android"
+  },
+  "02Tg3-inicio-invitada-con-plan-por-empezar.dc.html": {
+   "x": 14426,
+   "y": 29460,
+   "w": 834,
+   "h": 1194,
+   "title": "02Tg3 · Inicio · invitada con plan por empezar"
+  },
+  "02Tg3-inicio-invitada-con-plan-por-empezar-horizontal.dc.html": {
+   "x": 15340,
+   "y": 29460,
+   "w": 1194,
+   "h": 834,
+   "title": "02Tg3 · Inicio · invitada con plan por empezar, horizontal"
+  },
+  "02Tg3-inicio-invitada-con-plan-por-empezar-android.dc.html": {
+   "x": 16614,
+   "y": 29460,
+   "w": 800,
+   "h": 1280,
+   "title": "02Tg3 · Inicio · invitada con plan por empezar, tableta Android"
+  },
+  "02Tg4-inicio-clase-de-invitada-sin-reservas-aun.dc.html": {
+   "x": 17494,
+   "y": 29460,
+   "w": 834,
+   "h": 1194,
+   "title": "02Tg4 · Inicio · clase de invitada, aún sin reservas"
+  },
+  "02Tg4-inicio-clase-de-invitada-sin-reservas-aun-horizontal.dc.html": {
+   "x": 18408,
+   "y": 29460,
+   "w": 1194,
+   "h": 834,
+   "title": "02Tg4 · Inicio · clase de invitada, aún sin reservas, horizontal"
+  },
+  "02Tg4-inicio-clase-de-invitada-sin-reservas-aun-android.dc.html": {
+   "x": 19682,
+   "y": 29460,
+   "w": 800,
+   "h": 1280,
+   "title": "02Tg4 · Inicio · clase de invitada, aún sin reservas, tableta Android"
+  },
+  "02Tg7-inicio-clase-de-invitada-con-promociones.dc.html": {
+   "x": 20562,
+   "y": 29460,
+   "w": 834,
+   "h": 1194,
+   "title": "02Tg7 · Inicio · clase de invitada, con promociones"
+  },
+  "02Tg7-inicio-clase-de-invitada-con-promociones-horizontal.dc.html": {
+   "x": 21476,
+   "y": 29460,
+   "w": 1194,
+   "h": 834,
+   "title": "02Tg7 · Inicio · clase de invitada, con promociones, horizontal"
+  },
+  "02Tg7-inicio-clase-de-invitada-con-promociones-android.dc.html": {
+   "x": 22750,
+   "y": 29460,
+   "w": 800,
+   "h": 1280,
+   "title": "02Tg7 · Inicio · clase de invitada, con promociones, tableta Android"
+  },
+  "02Tx-inicio-sin-plan-con-promociones.dc.html": {
+   "x": 23630,
+   "y": 29460,
+   "w": 834,
+   "h": 1194,
+   "title": "02Tx · Inicio · sin plan, con promociones"
+  },
+  "02Tx-inicio-sin-plan-con-promociones-horizontal.dc.html": {
+   "x": 24544,
+   "y": 29460,
+   "w": 1194,
+   "h": 834,
+   "title": "02Tx · Inicio · sin plan, con promociones, horizontal"
+  },
+  "02Tx-inicio-sin-plan-con-promociones-android.dc.html": {
+   "x": 25818,
+   "y": 29460,
+   "w": 800,
+   "h": 1280,
+   "title": "02Tx · Inicio · sin plan, con promociones, tableta Android"
+  },
+  "02Tx2-inicio-falta-el-comprobante.dc.html": {
+   "x": 26698,
+   "y": 29460,
+   "w": 834,
+   "h": 1194,
+   "title": "02Tx2 · Inicio · falta enviar el comprobante"
+  },
+  "02Tx2-inicio-falta-el-comprobante-horizontal.dc.html": {
+   "x": 27612,
+   "y": 29460,
+   "w": 1194,
+   "h": 834,
+   "title": "02Tx2 · Inicio · falta enviar el comprobante, horizontal"
+  },
+  "02Tx2-inicio-falta-el-comprobante-android.dc.html": {
+   "x": 28886,
+   "y": 29460,
+   "w": 800,
+   "h": 1280,
+   "title": "02Tx2 · Inicio · falta enviar el comprobante, tableta Android"
+  },
+  "02Tx3-inicio-plan-por-empezar.dc.html": {
+   "x": 29766,
+   "y": 29460,
+   "w": 834,
+   "h": 1194,
+   "title": "02Tx3 · Inicio · plan por empezar"
+  },
+  "02Tx3-inicio-plan-por-empezar-horizontal.dc.html": {
+   "x": 30680,
+   "y": 29460,
+   "w": 1194,
+   "h": 834,
+   "title": "02Tx3 · Inicio · plan por empezar, horizontal"
+  },
+  "02Tx3-inicio-plan-por-empezar-android.dc.html": {
+   "x": 31954,
+   "y": 29460,
+   "w": 800,
+   "h": 1280,
+   "title": "02Tx3 · Inicio · plan por empezar, tableta Android"
+  },
+  "11Tb-pago-confirmado.dc.html": {
+   "x": 32834,
+   "y": 29460,
+   "w": 834,
+   "h": 1194,
+   "title": "11Tb · Pago confirmado"
+  },
+  "11Tb-pago-confirmado-horizontal.dc.html": {
+   "x": 33748,
+   "y": 29460,
+   "w": 1194,
+   "h": 834,
+   "title": "11Tb · Pago confirmado, horizontal"
+  },
+  "11Tb-pago-confirmado-android.dc.html": {
+   "x": 35022,
+   "y": 29460,
+   "w": 800,
+   "h": 1280,
+   "title": "11Tb · Pago confirmado, tableta Android"
+  },
+  "11Tb3-pago-confirmado-plan-por-empezar.dc.html": {
+   "x": 35902,
+   "y": 29460,
+   "w": 834,
+   "h": 1194,
+   "title": "11Tb3 · Pago confirmado · plan por empezar"
+  },
+  "11Tb3-pago-confirmado-plan-por-empezar-horizontal.dc.html": {
+   "x": 36816,
+   "y": 29460,
+   "w": 1194,
+   "h": 834,
+   "title": "11Tb3 · Pago confirmado · plan por empezar, horizontal"
+  },
+  "11Tb3-pago-confirmado-plan-por-empezar-android.dc.html": {
+   "x": 38090,
+   "y": 29460,
+   "w": 800,
+   "h": 1280,
+   "title": "11Tb3 · Pago confirmado · plan por empezar, tableta Android"
   }
  },
  "order": [
@@ -1209,7 +1475,45 @@
   "08Tn-cinco-planes.dc.html",
   "08Tn-cinco-planes-horizontal.dc.html",
   "08Tx-elige-tu-plan-cargando.dc.html",
-  "08Tx3-elige-tu-plan-error.dc.html"
+  "08Tx3-elige-tu-plan-error.dc.html",
+  "02Tb-inicio-sin-plan-horizontal.dc.html",
+  "02Tb-inicio-sin-plan-android.dc.html",
+  "02Tc-inicio-pago-en-revision.dc.html",
+  "02Tc-inicio-pago-en-revision-horizontal.dc.html",
+  "02Tc-inicio-pago-en-revision-android.dc.html",
+  "02Td-inicio-pago-rechazado.dc.html",
+  "02Td-inicio-pago-rechazado-horizontal.dc.html",
+  "02Td-inicio-pago-rechazado-android.dc.html",
+  "02Tg-inicio-clase-de-invitada.dc.html",
+  "02Tg-inicio-clase-de-invitada-horizontal.dc.html",
+  "02Tg-inicio-clase-de-invitada-android.dc.html",
+  "02Tg2-inicio-clase-de-invitada-usada.dc.html",
+  "02Tg2-inicio-clase-de-invitada-usada-horizontal.dc.html",
+  "02Tg2-inicio-clase-de-invitada-usada-android.dc.html",
+  "02Tg3-inicio-invitada-con-plan-por-empezar.dc.html",
+  "02Tg3-inicio-invitada-con-plan-por-empezar-horizontal.dc.html",
+  "02Tg3-inicio-invitada-con-plan-por-empezar-android.dc.html",
+  "02Tg4-inicio-clase-de-invitada-sin-reservas-aun.dc.html",
+  "02Tg4-inicio-clase-de-invitada-sin-reservas-aun-horizontal.dc.html",
+  "02Tg4-inicio-clase-de-invitada-sin-reservas-aun-android.dc.html",
+  "02Tg7-inicio-clase-de-invitada-con-promociones.dc.html",
+  "02Tg7-inicio-clase-de-invitada-con-promociones-horizontal.dc.html",
+  "02Tg7-inicio-clase-de-invitada-con-promociones-android.dc.html",
+  "02Tx-inicio-sin-plan-con-promociones.dc.html",
+  "02Tx-inicio-sin-plan-con-promociones-horizontal.dc.html",
+  "02Tx-inicio-sin-plan-con-promociones-android.dc.html",
+  "02Tx2-inicio-falta-el-comprobante.dc.html",
+  "02Tx2-inicio-falta-el-comprobante-horizontal.dc.html",
+  "02Tx2-inicio-falta-el-comprobante-android.dc.html",
+  "02Tx3-inicio-plan-por-empezar.dc.html",
+  "02Tx3-inicio-plan-por-empezar-horizontal.dc.html",
+  "02Tx3-inicio-plan-por-empezar-android.dc.html",
+  "11Tb-pago-confirmado.dc.html",
+  "11Tb-pago-confirmado-horizontal.dc.html",
+  "11Tb-pago-confirmado-android.dc.html",
+  "11Tb3-pago-confirmado-plan-por-empezar.dc.html",
+  "11Tb3-pago-confirmado-plan-por-empezar-horizontal.dc.html",
+  "11Tb3-pago-confirmado-plan-por-empezar-android.dc.html"
  ],
  "notes": {
   "n-rediseno-nuevos": {
@@ -1258,6 +1562,13 @@
    "x": 0,
    "y": 27420,
    "text": "Elige tu plan · tableros nuevos",
+   "kind": "title1",
+   "maxW": 3000
+  },
+  "n-inicio-y-pago": {
+   "x": 0,
+   "y": 29180,
+   "text": "Inicio sin plan y Pago confirmado · tableros nuevos",
    "kind": "title1",
    "maxW": 3000
   }
