@@ -2312,14 +2312,12 @@ Load the fixtures (Test 5A) and start the backend and both apps (Test 1).
    the full day chips and grid in place. The turnos hide while a released
    slot waits for its new time (Test 160), and «Anteriores» sits at the foot
    (rows with «Realizada» or «Incluida»). Tap **Cancelar** and confirm: the sheet says the
-   turno is freed and "Podrás reservar otra evaluación para este mes." (or
-   "para noviembre" when the Evaluation is next month's), and the screen goes
+   turno is freed and "Podrás reservar otra.", and the screen goes
    back to «Reserva tu evaluación». Inside 3 hours of the start the line reads
    «Ya no se puede cancelar.» and the button is gone.
 4. Book one again and open **Evaluación nutricional**: days in that month
-   disappear. When no unused month has open turnos, the screen shows "Ya usaste
-   tu evaluación de este mes." (naming the month when the used one is a later
-   month). A Client with no Plan that covers an Evaluation (the server's
+   disappear. When no turnos are open, the screen shows "No hay horarios
+   por ahora." and never mentions a monthly limit. A Client with no Plan that covers an Evaluation (the server's
    `planCoversEvaluation`, Test 208) and nothing booked sees the real days
    and times under a card «Necesitas un plan activo» with «Con el plan
    trimestral, la primera evaluación del trimestre es gratis.» and **Ver
