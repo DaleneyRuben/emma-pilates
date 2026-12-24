@@ -189,7 +189,7 @@ const restore = async (
 };
 
 /**
- * The Freezes «Quitar pausa» gives back: approved, still to start, with no
+ * The Freezes «Quitar pausa» gives back: approved, not begun before today, no
  * class booked on their days meanwhile, no other Freeze asked for since and no
  * other health pause there.
  */
@@ -204,7 +204,7 @@ export const restorableFreezes = async (
     if (
       effect.effect !== 'withdrawn' ||
       effect.stateBefore !== FreezeState.APPROVED ||
-      startsOn <= boliviaDate(now)
+      startsOn < boliviaDate(now)
     ) {
       continue;
     }
