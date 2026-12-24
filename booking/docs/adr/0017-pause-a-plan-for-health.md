@@ -29,6 +29,7 @@ A column on `freezes` would have carried the note and the reason through every q
 ## Consequences
 
 - The apps on 1.6.0 receive it as an approved `freeze`, with no reason. They already block those days and show the date.
+- `freeze` holds one pause and she can have more, in the current plan or the next one. The other paused days still ahead go in `otherPauses`, with their dates and nothing else, so with a plan in force or to come the app from 1.7.0 locks the same days the server refuses. They may come before the one in `freeze`, or be there without it, so the app reads each field on its own. The apps on 1.6.0 do not read it: they show those days free and say why when the booking is refused.
 - Paused days do not count for «Para contactar» or the first 90 days, and the lifecycle messages wait as long.
 - The expiry reminder is sent again for the new end date.
 - A Founder Membership lost to a gap that the pause closes comes back, also when she bought again meanwhile: that purchase stays as it was paid, and the founder price is hers from the next one.

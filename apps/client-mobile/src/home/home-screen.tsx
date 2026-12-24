@@ -34,7 +34,7 @@ import type { HomeNavigation } from "./home-navigation";
 import { HomeOpenPurchase } from "./home-open-purchase";
 import { HomeLoading } from "./home-loading";
 import { evaluationShortcut, referralShortcut } from "./home-format";
-import { guestClassState } from "./guest-class";
+import { useGuestClassState } from "./guest-class";
 import { GuestPassCard, InactiveInviteNotice, PurchasePlanCard } from "./home-plan-card";
 import { PlanRow } from "./home-plan-row";
 import { bookingOpensForPlan, PlanToStartCard } from "./plan-to-start-card";
@@ -77,6 +77,11 @@ export function HomeScreen() {
   const { width: windowWidth } = useWindowDimensions();
   const { loadedProfile, loadedSubscription, offlineNotice, refetchHome, refreshControl } =
     useHomeRefresh(profile, subscription);
+  const passClass = useGuestClassState(
+    loadedSubscription?.data,
+    bookings,
+    subscription.dataUpdatedAt,
+  );
 
   const retry = () => {
     refetchHome();
@@ -130,9 +135,7 @@ export function HomeScreen() {
     studioRules?.plansFromPriceCentavos === null && !hasActivePlan && nothingBought;
   // C02f: a Guest Pass is not a paid Plan; its card is the screen's offer.
   const guestPass = hasActivePlan && view.subscription?.guestPass !== undefined;
-  const guestClass = guestPass
-    ? guestClassState(view, bookings, new Date(), subscription.dataUpdatedAt)
-    : "settled";
+  const guestClass = guestPass ? passClass : "settled";
   if (guestClass === "loading") return <LoadingHome />;
   // Follow-up 331 (C2, C5): an observed payment holds the Plan, so Inicio
   // offers no booking and no plan row, as without a Plan.

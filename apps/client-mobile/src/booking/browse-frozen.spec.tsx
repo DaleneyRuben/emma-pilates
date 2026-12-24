@@ -56,7 +56,10 @@ const sessionOn = (id: string, day: string) => ({
   classesLeftThisWeek: null,
 });
 
-async function openBrowse(freeze = subscription.freeze) {
+async function openBrowse(
+  freeze: typeof subscription.freeze | null = subscription.freeze,
+  otherPauses?: { startsOn: string; endsOn: string }[],
+) {
   const routes: Record<string, () => Response> = {
     "/api/v1/clients/current": () =>
       jsonResponse({
@@ -66,7 +69,8 @@ async function openBrowse(freeze = subscription.freeze) {
         phone: "+59170000000",
         referralCode: "REF-CARLA",
       }),
-    "/api/v1/clients/current/subscription": () => jsonResponse({ ...subscription, freeze }),
+    "/api/v1/clients/current/subscription": () =>
+      jsonResponse({ ...subscription, freeze, otherPauses }),
     "/api/v1/branches": () =>
       jsonResponse([{ id: "branch-centro", name: "Centro", address: "Calle Ayacucho 245" }]),
     "/api/v1/class-types": () =>
@@ -176,6 +180,63 @@ describe("Client Reservar on a frozen day", () => {
     await fireEvent.press(link);
 
     expect(await screen.findByText("Mi plan")).toBeOnTheScreen();
+  });
+
+  // The server refuses the days of every approved pause (ADR-0017), not only the first's.
+  describe("with more than one pause", () => {
+    const day = (offset: number) => addCivilDays(today, offset);
+    const locked = (screen: Awaited<ReturnType<typeof openBrowse>>) =>
+      [0, 1, 2, 3, 4, 5, 6].filter(
+        (offset) =>
+          within(screen.getByTestId(`browse-day-${day(offset)}`)).queryByTestId(
+            "glyph-lock",
+            hidden,
+          ) !== null,
+      );
+
+    it("locks the days of each and explains each with its own end", async () => {
+      const screen = await openBrowse(
+        { ...subscription.freeze, startsOn: day(1), endsOn: day(1) },
+        [{ startsOn: day(3), endsOn: day(4) }],
+      );
+      await waitFor(() => expect(locked(screen)).toEqual([1, 3, 4]));
+      // The nearest one, while the chosen day is free.
+      expect(screen.getByTestId("browse-frozen-legend")).toHaveTextContent(
+        new RegExp(`${dayMonth(day(1))}$`),
+      );
+
+      await fireEvent.press(screen.getByTestId(`browse-day-${day(3)}`));
+
+      const card = await screen.findByTestId("browse-frozen-day");
+      expect(within(card).getByText(`${dayName(day(3))}: plan en pausa`)).toBeOnTheScreen();
+      expect(within(card).getByText(new RegExp(` al ${dayMonth(day(4))}\\. Tu plan`))).toBeTruthy();
+      await fireEvent.press(
+        screen.getByRole("button", { name: `Ver clases del ${dayName(day(5)).toLowerCase()}` }),
+      );
+      expect(await screen.findByTestId("session-card-s-5")).toBeOnTheScreen();
+    });
+
+    it("offers the day after the last of two pauses in a row", async () => {
+      const screen = await openBrowse(
+        { ...subscription.freeze, startsOn: day(3), endsOn: day(4) },
+        [{ startsOn: day(1), endsOn: day(2) }],
+      );
+      await waitFor(() => expect(locked(screen)).toEqual([1, 2, 3, 4]));
+
+      await fireEvent.press(screen.getByTestId(`browse-day-${day(1)}`));
+
+      expect(
+        await screen.findByRole("button", {
+          name: `Ver clases del ${dayName(day(5)).toLowerCase()}`,
+        }),
+      ).toBeOnTheScreen();
+    });
+
+    it("locks them without a freeze of its own", async () => {
+      const screen = await openBrowse(null, [{ startsOn: day(2), endsOn: day(3) }]);
+
+      await waitFor(() => expect(locked(screen)).toEqual([2, 3]));
+    });
   });
 
   it("books normally on a day outside the Freeze", async () => {

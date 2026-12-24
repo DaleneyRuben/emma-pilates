@@ -1,6 +1,7 @@
 import type { ClientSubscriptionDto, UpcomingBookingDto } from "@pilates/api-contracts";
+import { renderHook } from "@testing-library/react-native";
 
-import { guestClassState as stateOf } from "./guest-class";
+import { guestClassState as stateOf, useGuestClassState } from "./guest-class";
 
 const now = new Date("2026-11-27T12:00:00.000Z");
 const ahead = "2026-11-28T14:00:00.000Z";
@@ -11,7 +12,7 @@ const guestClassState = (
   at: Date,
 ) => stateOf(view, bookings, at, 1_000);
 const view = (usedClassStartsAt: string | null) =>
-  ({ subscription: { guestPass: { usedClassStartsAt } } }) as ClientSubscriptionDto;
+  ({ subscription: { guestPass: { usedClassStartsAt }, id: "pass" } }) as ClientSubscriptionDto;
 const read = (...items: Partial<UpcomingBookingDto>[]) => ({
   data: { data: items as UpcomingBookingDto[], status: 200 },
   dataUpdatedAt: 2_000,
@@ -79,6 +80,17 @@ describe("guestClassState", () => {
     expect(guestClassState(view(ahead), { ...none, isFetched: true }, now)).toBe("unread");
   });
 
+  // Moved to another hour: her bookings may arrive before the Plan that names the new one.
+  it("is booked by her Pass's own booking at another hour", () => {
+    const moved = { kind: "booking", startsAt: "2026-11-29T14:00:00.000Z" } as const;
+    expect(guestClassState(view(ahead), read({ ...moved, subscriptionId: "pass" }), now)).toBe(
+      "booked",
+    );
+    expect(guestClassState(view(ahead), read({ ...moved, subscriptionId: "plan" }), now)).toBe(
+      "settled",
+    );
+  });
+
   describe("with a saved list that does not name the class", () => {
     const other = read({ kind: "booking", startsAt: "2026-12-02T14:00:00.000Z" });
 
@@ -98,5 +110,48 @@ describe("guestClassState", () => {
         "settled",
       );
     });
+  });
+});
+
+describe("useGuestClassState", () => {
+  const later = "2099-11-28T14:00:00.000Z";
+  const another = "2099-11-29T14:00:00.000Z";
+  const asking = { ...read(), dataUpdatedAt: 500, fetchStatus: "fetching" };
+  const open = (startsAt: string | null, bookings: Parameters<typeof stateOf>[1]) =>
+    renderHook(
+      (props: { bookings: Parameters<typeof stateOf>[1]; startsAt: string | null }) =>
+        useGuestClassState(view(props.startsAt), props.bookings, 1_000),
+      { initialProps: { bookings, startsAt } },
+    );
+
+  it("keeps a class cancelled too late as used while its bookings are read again", async () => {
+    const { rerender, result } = await open(later, read());
+    expect(result.current).toBe("settled");
+
+    await rerender({ bookings: asking, startsAt: later });
+    expect(result.current).toBe("settled");
+    // Again, and a failure still says so.
+    await rerender({ bookings: asking, startsAt: later });
+    expect(result.current).toBe("settled");
+    await rerender({ bookings: { ...asking, isError: true }, startsAt: later });
+    expect(result.current).toBe("unread");
+  });
+
+  it("waits for a class it never settled", async () => {
+    const { rerender, result } = await open(null, read());
+    await rerender({ bookings: asking, startsAt: later });
+    expect(result.current).toBe("loading");
+
+    await rerender({ bookings: read(), startsAt: later });
+    expect(result.current).toBe("settled");
+    await rerender({ bookings: asking, startsAt: another });
+    expect(result.current).toBe("loading");
+  });
+
+  it("forgets it once the Pass is free again", async () => {
+    const { rerender, result } = await open(later, read());
+    await rerender({ bookings: read(), startsAt: null });
+    await rerender({ bookings: asking, startsAt: later });
+    expect(result.current).toBe("loading");
   });
 });

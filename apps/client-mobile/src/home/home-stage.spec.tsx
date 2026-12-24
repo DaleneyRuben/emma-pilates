@@ -210,6 +210,42 @@ describe("Inicio's big drawing", () => {
       expect(card.getByRole("button", { name: "Comprar un plan" })).toBeOnTheScreen();
     });
 
+    it("keeps saying so while her bookings are read again", async () => {
+      let asked = 0;
+      const screen = await openHome(phone, {
+        "/api/v1/clients/current/subscription": () => jsonResponse(guest(startsAt)),
+        "/api/v1/bookings": (() => {
+          asked += 1;
+          return asked === 1 ? jsonResponse([]) : new Promise<Response>(() => undefined);
+        }) as never,
+      });
+      await screen.findByText("Clase de invitada usada");
+
+      const [refreshControl] = screen.getByTestId("home-scroll").children;
+      await fireEvent(refreshControl as Parameters<typeof fireEvent>[0], "refresh");
+
+      await waitFor(() => expect(asked).toBeGreaterThan(1));
+      expect(screen.getByText("Clase de invitada usada")).toBeOnTheScreen();
+      expect(screen.queryByLabelText("Cargando inicio")).toBeNull();
+    });
+
+    it("shows her moved class before the pass names its new hour", async () => {
+      const moved = {
+        ...booked,
+        startsAt: `${addCivilDays(today, 3)}T14:00:00.000Z`,
+        endsAt: `${addCivilDays(today, 3)}T15:00:00.000Z`,
+        subscriptionId: "subscription-guest",
+      };
+      const screen = await openHome(phone, {
+        "/api/v1/clients/current/subscription": () => jsonResponse(guest(startsAt)),
+        "/api/v1/bookings": () => jsonResponse([moved]),
+      });
+
+      expect(await screen.findByTestId("home-next-class-link")).toBeOnTheScreen();
+      expect(screen.queryByText("Clase de invitada usada")).toBeNull();
+      expect(screen.queryByRole("button", { name: "Comprar un plan" })).toBeNull();
+    });
+
     it("shows the Plan she bought once she cancelled it too late", async () => {
       const screen = await openHome(phone, {
         "/api/v1/clients/current/subscription": () => jsonResponse(later),
