@@ -14,5 +14,8 @@
       { "useESM": true, "tsconfig": { "module": "esnext" } }
     ]
   },
-  "setupFiles": ["<rootDir>/setup-environment.ts"]
+  "setupFiles": [
+    "<rootDir>/setup-environment.ts",
+    "<rootDir>/setup-request-port.ts"
+  ]
 }
