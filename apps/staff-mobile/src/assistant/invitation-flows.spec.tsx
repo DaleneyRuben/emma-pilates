@@ -235,6 +235,30 @@ describe("Assistant invitations (S05, S06)", () => {
     });
   });
 
+  // Audit 2-100: the sheet covers the card, so what failed is said in it.
+  it("says in the open sheet that the invitation was not cancelled", async () => {
+    const screen = await openClientSearch({
+      ...assistantRoutes(),
+      ...overviewRoutes(),
+      "POST /api/v1/assistant/client-invitations": () =>
+        jsonResponse({ status: "invited", clientId: "client-new", email: "ana@example.com" }, 201),
+      "DELETE /api/v1/assistant/client-invitations/client-new": () =>
+        jsonResponse({ code: "internal_error", status: 500 }, 500),
+    });
+    await submitNewClient(screen);
+    await fireEvent.press(
+      await screen.findByRole("button", { name: "Más opciones de la invitación" }),
+    );
+    await fireEvent.press(await screen.findByRole("button", { name: /^Cancelar invitación/ }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Sí, cancelar invitación" }));
+
+    const words = "No pudimos cancelar la invitación. Inténtalo de nuevo.";
+    expect(
+      await within(screen.getByTestId("cancel-invitation-sheet")).findByText(words),
+    ).toBeOnTheScreen();
+    expect(screen.getAllByText(words)).toHaveLength(1);
+  });
+
   it("words a failed email change apart from an invalid address", async () => {
     const screen = await openClientSearch({
       ...assistantRoutes(),

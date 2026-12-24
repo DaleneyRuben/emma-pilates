@@ -170,6 +170,13 @@ export function PendingInvitationCard({
     </Pressable>
   );
 
+  const failureRow =
+    failure === null ? null : (
+      <View accessibilityLabel={failure} accessibilityRole="alert">
+        <NoticeRow bordered danger message={failure} />
+      </View>
+    );
+
   return (
     <View style={styles.block}>
       <StateCard
@@ -188,11 +195,7 @@ export function PendingInvitationCard({
           />
         ) : null}
         {notice !== null ? <SoftNote icon="check" message={notice} onCard /> : null}
-        {failure !== null ? (
-          <View accessibilityLabel={failure} accessibilityRole="alert">
-            <NoticeRow bordered danger message={failure} />
-          </View>
-        ) : null}
+        {confirmingCancel ? null : failureRow}
         {waitSeconds > 0 ? (
           <WaitNotice
             {...resendLimitNotice(accountLimited)}
@@ -234,6 +237,7 @@ export function PendingInvitationCard({
         firstName={firstName(clientName)}
         onCancel={() => {
           setMenuOpen(false);
+          setFailure(null);
           setConfirmingCancel(true);
         }}
         onChangeEmail={() => {
@@ -248,11 +252,16 @@ export function PendingInvitationCard({
         confirmLabel="Sí, cancelar invitación"
         note="Se anularán los enlaces enviados, se liberará el correo y la cuenta pendiente desaparecerá."
         onConfirm={() => void cancel()}
-        onDismiss={() => setConfirmingCancel(false)}
+        onDismiss={() => {
+          setConfirmingCancel(false);
+          setFailure(null);
+        }}
         testID="cancel-invitation-sheet"
         title={`¿Cancelar la invitación de ${clientName}?`}
         visible={confirmingCancel}
-      />
+      >
+        {failureRow}
+      </ConfirmationSheet>
     </View>
   );
 }
