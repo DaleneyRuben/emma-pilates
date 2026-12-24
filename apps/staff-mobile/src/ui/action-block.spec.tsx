@@ -4,11 +4,11 @@ import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 
 import { ActionBlock, bodyScroll } from "./card-pieces";
 
-// Redesign round 2 (action block §6): the primary, then at most one secondary
-// 12 below, never more than 24 under the content; D04's «pie de acción» pins
+// «pie-de-accion» of the 1.7.0 boards (audit 2-105): the primary, then at most
+// one secondary 8 below, 14 under the content; D04's «pie de acción» pins
 // it on rosa 50 with a rubor rule on top.
 describe("ActionBlock", () => {
-  it("ends the content 24 below it with 12 between its actions", async () => {
+  it("ends the content 14 below it with 8 between its actions", async () => {
     const screen = await render(
       <ActionBlock testID="actions">
         <Text variant="boton">Tomar asistencia</Text>
@@ -16,10 +16,10 @@ describe("ActionBlock", () => {
       </ActionBlock>,
     );
 
-    // The body's 10 between blocks plus 14 make the 24 above the actions.
+    // The body's 10 between blocks plus 4 make the 14 above the actions.
     expect(bodyScroll.content).toMatchObject({ gap: 10 });
-    expect(screen.getByTestId("actions")).toHaveStyle({ gap: 12, marginTop: 14 });
-    expect(bodyScroll.end).toMatchObject({ gap: 12, marginTop: 14 });
+    expect(screen.getByTestId("actions")).toHaveStyle({ gap: 8, marginTop: 4 });
+    expect(bodyScroll.end).toMatchObject({ gap: 8, marginTop: 4 });
   });
 
   it("pins the actions in a «pie de acción» on rosa 50", async () => {

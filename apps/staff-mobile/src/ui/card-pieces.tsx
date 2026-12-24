@@ -113,7 +113,7 @@ export function SoftNote({
   return (
     <View style={[styles.note, onCard && styles.noteOnCard]} testID={testID}>
       <Glyph color={colors.text} name={icon} size={18} strokeWidth={1.7} />
-      <Text style={styles.noteText} variant="compacto">
+      <Text style={styles.noteText} variant={onCard ? "cuerpo" : "compacto"}>
         {message}
       </Text>
     </View>
@@ -201,12 +201,9 @@ export const bodyScroll = StyleSheet.create({
   clip: { flex: 1, marginHorizontal: -spacing.lg, overflow: "hidden" },
   // `taskEdges`' screen: the footer panel pads the bottom itself.
   taskScreen: { paddingBottom: 0 },
-  // Redesign (rule 27, action block §6): a screen's actions end its content,
-  // 24 under it (the content's 10 plus 14), 12 between them.
-  end: { gap: spacing.md, marginTop: spacing.mdLg },
-  // The Assistant's class boards (E-R03–E-R06, E-R12 and their T twins)
-  // draw their «pie-de-accion» 4 under the content, 8 between its parts.
-  endTight: { gap: spacing.sm, marginTop: spacing.xs },
+  // «pie-de-accion» of the 1.7.0 boards: a screen's actions end its content,
+  // 14 under it (the content's 10 plus 4), 8 between them.
+  end: { gap: spacing.sm, marginTop: spacing.xs },
 });
 
 const styles = StyleSheet.create({
@@ -233,7 +230,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.smLg,
   },
-  noteOnCard: { backgroundColor: colors.surfaceSubtle },
+  // Board E-C12: 14/400 grows to 15 and the strip takes its rule.
+  noteOnCard: {
+    backgroundColor: colors.surfaceSubtle,
+    borderColor: colors.borderSoft,
+    borderWidth: 1,
+    gap: spacing.smLg,
+    paddingHorizontal: spacing.mdLg,
+    paddingVertical: spacing.md,
+  },
   noteText: { flex: 1 },
   // Board E-D04 «pie de acción».
   pinned: {

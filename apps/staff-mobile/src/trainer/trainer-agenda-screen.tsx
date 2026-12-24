@@ -289,7 +289,7 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     paddingBottom: spacing.md,
     paddingHorizontal: spacing.md,
-    paddingTop: spacing.mdLg,
+    paddingTop: spacing.md,
   },
   weekTitle: {
     alignItems: "center",

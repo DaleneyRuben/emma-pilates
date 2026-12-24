@@ -222,14 +222,16 @@ export function ScheduleScreen() {
           onRetry={() => void sessions.refetch()}
         />
       ) : list.length === 0 ? (
-        <StateScreen
-          // E-H05a: under the selector and rows the drawing's disc is 104 pt.
-          figureSize={selling ? 148 : 104}
-          icon="calendar"
-          illustration={illustrations.side}
-          layout="inList"
-          title="Este día no hay clases"
-        />
+        <View style={selling ? styles.emptyDay : styles.emptyDayUnderRows}>
+          <StateScreen
+            // E-H05a: under the selector and rows the drawing's disc is 104 pt.
+            figureSize={selling ? 148 : 104}
+            icon="calendar"
+            illustration={illustrations.side}
+            layout="inList"
+            title="Este día no hay clases"
+          />
+        </View>
       ) : (
         <>
           {next === undefined ? null : (
@@ -303,6 +305,10 @@ export function ScheduleScreen() {
 }
 
 const styles = StyleSheet.create({
+  // The state's own air is 24 over and under; the boards give 18 (E-H05) and,
+  // under the selector and rows, 4 (E-H05a).
+  emptyDay: { marginVertical: -6 },
+  emptyDayUnderRows: { marginVertical: -20 },
   end: { marginTop: spacing.xs },
   branch: { justifyContent: "center", minHeight: 44 },
   overCard: { borderBottomWidth: 0 },

@@ -25,6 +25,7 @@ import { StyleSheet, View } from "react-native";
 
 import { AvailabilityBlockFormScreen } from "./availability-block-form-screen";
 import { AvailabilityBlockRow } from "./availability-block-row";
+import { BlocksLoading } from "./blocks-loading";
 import { DaysOffNotice, daysOffQueryKey, DaysOffSection, useOwnDaysOff } from "./days-off-section";
 import { RequestDaysOffScreen } from "./request-days-off-screen";
 import { useIsTablet } from "../ui/use-is-tablet";
@@ -85,7 +86,9 @@ export function AvailabilityScreen() {
     return (
       <Screen style={styles.screen}>
         {header}
-        <LoadingState label="Cargando horarios" />
+        <LoadingState label="Cargando horarios">
+          <BlocksLoading />
+        </LoadingState>
       </Screen>
     );
   }

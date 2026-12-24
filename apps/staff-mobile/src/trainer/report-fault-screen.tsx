@@ -237,11 +237,12 @@ export function ReportFaultScreen({ route }: { route: { params: ReportFaultParam
               content, as the reception's fault does; no white band over the form. */}
         <View style={bodyScroll.end} testID="report-fault-actions">
           {problem === "failed" ? (
-            <NoticeRow bordered message="No pudimos enviar el reporte." />
+            <NoticeRow bordered danger message="No pudimos enviar el reporte." />
           ) : null}
           {problem === "conflict" ? (
             <NoticeRow
               bordered
+              danger
               // Somebody else reported the last one meanwhile.
               message={
                 shown.usable === 0
