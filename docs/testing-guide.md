@@ -15930,7 +15930,7 @@ C. **Email links, both apps.** With the API off or answering 500, open a passwor
    - Lose only the answer of an email change, then **Reintentar**: «Tu correo cambió». An expired link first opened without a connection says «Enlace vencido» on the retry.
 D. **Signed out from another phone, both apps.** With the app open, change the password on another phone. The next screen that reads from the server returns to sign-in, or to «Hola de nuevo» with biometrics on. Without a connection, or with the API failing, nobody is signed out.
 E. **Signing in and forms.** With the API off, «Iniciar sesión» says «No pudimos entrar. Revisa tu conexión.» and keeps the email (both apps). `gilian@ejemplo` is marked in its field in Crea tu cuenta, Cambiar correo and Recuperar contraseña, without calling the server. In Editar perfil without a connection, saving, removing the photo, resending the email and cancelling the change each say they failed, and their buttons work again.
-F. **Notificaciones, both apps.** With the API answering 500, **Marcar leídas** says «No pudimos marcarlas como leídas.» and leaves them unread; a removed notice comes back to the list and «Notificación borrada» does not stay.
+F. **Notificaciones, both apps.** With the API answering 500, **Marcar leídas** says «No pudimos marcarlas como leídas.» and leaves them unread; the line stays until none is unread; a removed notice comes back to the list and «Notificación borrada» does not stay.
 G. **Evaluations.** Without open times: «No hay horarios por ahora.», for everyone. The cancel sheet says «Podrás reservar otra.». Move an appointment and cancel it at once: «Evaluación reprogramada» goes away. On a free evaluation, «Cancelar ›» is inside the rose card.
 H. **Plans and payments.**
    - 4 classes of the plan and 1 extra: booking says «Te quedan 4 clases» and cancelling «Te quedan 5 clases», as Inicio does.
@@ -15951,3 +15951,8 @@ M. **The look of the shared parts, both apps, phone and tablet.**
    - «Algo salió mal» is all red; the clock of a wait is Plomo.
    - «Cómo llegar» stays on one line at 360 and 390.
    - With the phone's largest text, «ACTIVO» shows whole in Mi plan.
+   - In the Staff app, «quedan 3 lugares» sits on the right, under «5/8 reservas».
+   - Historial's summary takes two lines and does not touch its drawing. A guest's initial is Plomo on #EFE1DD.
+   - Registration: with a valid referral code, the other answers to «¿Cómo nos conociste?» are dashed.
+   - Cerrar mi cuenta has a rounded bottom panel; Confirma tu cita, a line above it. The PDF viewer glows at the top right.
+   - Move a class from the cancel sheet: the back arrow says «Volver».
