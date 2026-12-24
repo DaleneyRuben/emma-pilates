@@ -10,6 +10,7 @@ import {
   ContactAlertReason as PrismaContactAlertReason,
 } from '../../generated/prisma/enums';
 import { clientPhotoOf } from '../client/client-photo-of';
+import { pausedOn } from '../health-pause/paused-on';
 import { classesLeftOf } from './classes-left';
 import type { LastContact } from './client-contact';
 import type { ContactAlertReason } from './first-90-days-alerts';
@@ -25,12 +26,6 @@ const reasonNames: Record<PrismaContactAlertReason, ContactAlertReason> = {
   PLAN_ENDS_WITHIN_5_DAYS: 'plan_ends_within_5_days',
   PLAN_EXPIRED_NOT_RENEWED: 'plan_expired_not_renewed',
 };
-
-const pausedOn = (day: Date) => ({
-  deletedAt: null,
-  startsOn: { lte: day },
-  endsOn: { gte: day },
-});
 
 export const createPrismaContactAlerts = (
   prisma: PrismaClient,
