@@ -124,9 +124,9 @@ function keepsEdge(edges: SafeAreaViewProps["edges"], edge: "bottom" | "top"): b
 }
 
 export type ScreenProps = SafeAreaViewProps & {
-  /** The drawing top right of the ground; by default the branch on a tab's root, none elsewhere. */
   /** Where the branch stands, for a screen whose own drawing needs the room. */
   branch?: GroundBranch;
+  /** The drawing top right of the ground; by default the branch on a tab's root, none elsewhere. */
   decoration?: GroundDecoration;
 };
 
