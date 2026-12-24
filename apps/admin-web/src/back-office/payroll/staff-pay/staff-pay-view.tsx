@@ -42,21 +42,27 @@ export function StaffPayView({
 }) {
   const staff = useQuery(payrollStaffQueryOptions());
   // 6-17: it stays open, with what was typed, while another month is read.
-  const [paying, setPaying] = useState<StaffPayRowDto | null>(null);
+  const [open, setOpen] = useState<{
+    row: StaffPayRowDto;
+    month: string;
+  } | null>(null);
+  const paying = open?.row ?? null;
   // 2-148: what she is owed can change meanwhile; the open row follows it.
-  const { data: pay } = useQuery(staffPayQueryOptions(month));
+  const { data: pay } = useQuery(staffPayQueryOptions(open?.month ?? month));
   const fresh = pay?.rows.find(
     (row) =>
       row.statement.id === paying?.statement.id &&
       row.standing === paying.standing,
   );
-  if (fresh !== undefined && fresh !== paying) setPaying(fresh);
+  if (open !== null && fresh !== undefined && fresh !== paying) {
+    setOpen({ ...open, row: fresh });
+  }
   // Beside the list where both fit; over it, or a screen, elsewhere.
   const roomy = !useMediaQuery(tightViewportQuery);
   const column = roomy ? paying : null;
   useColumnFocus(column?.statement.id);
 
-  const close = () => setPaying(null);
+  const close = () => setOpen(null);
   const { kept, slot } = useMovableContent(
     paying === null ? null : (
       <PayStaffForm
@@ -78,7 +84,7 @@ export function StaffPayView({
       label={label}
       staff={staff.data}
       payingId={column?.statement.id}
-      onPay={setPaying}
+      onPay={(row) => setOpen({ row, month })}
     />
   );
   return (
