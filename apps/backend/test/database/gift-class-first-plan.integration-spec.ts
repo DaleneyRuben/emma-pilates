@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { PrismaClient } from '../../src/generated/prisma/client';
+import { PrismaBookingCommands } from '../../src/booking/commands/prisma-booking-commands';
 import { recordAllowanceAdjustment } from '../../src/booking/payments/allowance-adjustments';
 import { createPrismaVoidPayment } from '../../src/booking/payments/prisma-void-payment';
 import { auditActorOf } from '../../src/system-identity/authentication/audit-actor';
@@ -46,6 +47,7 @@ describe('the gift class and the single class', () => {
     const { clientId } = client;
     let clock = now.getTime();
     const tick = () => new Date((clock += 1_000));
+    const moveTo = (at: Date) => (clock = at.getTime());
     const branchId = fixtures.branches[0].id;
     const cash = async (planId: string) =>
       (
@@ -97,6 +99,7 @@ describe('the gift class and the single class', () => {
       voidSale,
       gifts,
       tick,
+      moveTo,
     };
   };
 
@@ -228,6 +231,51 @@ describe('the gift class and the single class', () => {
       ]);
     },
   );
+
+  // The void cancels the class still ahead, so she never took it.
+  it.each([
+    ['comes again when it only held a class still ahead', false],
+    ['stays used when that class was taken before the void', true],
+  ])('%s', async (_, taken) => {
+    const one = await buyer(`Reservó con el regalo ${taken}`);
+    const first = await one.cash(eightClasses.id);
+    await prisma.subscription.update({
+      where: { paymentId: first },
+      data: { remainingClassAllowance: 0 },
+    });
+    const session = await prisma.session.findFirstOrThrow({
+      where: {
+        state: 'SCHEDULED',
+        startsAt: {
+          gt: new Date(now.getTime() + day),
+          lt: new Date(now.getTime() + 6 * day),
+        },
+        bookings: { none: {} },
+      },
+    });
+    await new PrismaBookingCommands(prisma, one.tick).create(
+      { sessionId: session.id },
+      one.principal,
+    );
+    // The database stamps it with the real day, months after this one.
+    await prisma.booking.updateMany({
+      where: { clientId: one.clientId },
+      data: { createdAt: now },
+    });
+    if (taken) one.moveTo(new Date(session.startsAt.getTime() + day));
+    await one.voidSale(first);
+    const next = await one.cash(eightClasses.id);
+    await expect(one.gifts()).resolves.toEqual([taken ? first : next]);
+    await expect(
+      prisma.allowanceAdjustment.count({
+        where: {
+          clientId: one.clientId,
+          reason: 'CONSUMPTION',
+          deletedAt: null,
+        },
+      }),
+    ).resolves.toBe(taken ? 1 : 0);
+  });
 
   it('is given once: a plan voided after it was used leaves no second one, and the next sale goes through', async () => {
     const one = await buyer('Ya lo usó');

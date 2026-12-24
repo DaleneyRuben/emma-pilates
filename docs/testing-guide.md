@@ -16091,7 +16091,7 @@ Deploy the server first: no migration, no screen changes, and the apps on 1.6.0 
 A. **A single class first.** Sell her «Clase suelta» in cash: no line, and one class. Sell her a Plan of 8: the line appears there, with 9 classes to use. The same buying both in the app, by transfer, and approving them.
 B. **A plan first.** The Plan brings the gift. A single class or another Plan bought after brings nothing.
 C. **A voided single class.** Void the single class, before or after she buys the Plan: the Plan has its gift.
-D. **A voided Plan.** Void the Plan with the gift unused: it is gone, also when she still has the single class, and her next Plan brings it. Void it after she used the gift: her next Plan is sold as usual, with no second gift. A paid evaluation does not count as a Plan: it neither brings the gift nor uses it up.
+D. **A voided Plan.** Void the Plan with the gift unused: it is gone, also when she still has the single class, and her next Plan brings it. A gift that only held a class still ahead counts as unused, because the void cancels that class. Void it after she took a class with the gift: her next Plan is sold as usual, with no second gift. A paid evaluation does not count as a Plan: it neither brings the gift nor uses it up.
 E. **In review.** With one of the two in review, the other cannot be sold («payment_pending_exists»). Once approved, the Plan is the one with the gift, in either order.
 F. **A founder.** No gift, also when she bought a single class before the Plan that made her a founder.
 G. **Who invited her.** Nothing changes: a single class of the friend still counts as her first purchase.
