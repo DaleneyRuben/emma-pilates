@@ -1,15 +1,10 @@
 import type { MonthKpisDto } from "@pilates/api-contracts";
 import type { ReactNode } from "react";
 import { cn } from "../lib/cn";
-import { monthName } from "../lib/bolivia-time";
+import { shortMonthName } from "../lib/bolivia-time";
 import { classesWords, type MonthWords } from "./month-words";
 
 const tallest = 101;
-
-const shortMonth = (month: string) => {
-  const name = monthName(month);
-  return `${name.charAt(0).toLocaleUpperCase("es")}${name.slice(1, 3)}`;
-};
 
 type Point = { month: string; sessionsHeld: number | null };
 
@@ -37,7 +32,7 @@ function ClassBars({ points }: { points: readonly Point[] }) {
               month === points.at(-1)?.month ? "bg-primario" : "bg-destacado",
             )}
           />
-          <span>{shortMonth(month)}</span>
+          <span>{shortMonthName(month)}</span>
         </li>
       ))}
     </ul>

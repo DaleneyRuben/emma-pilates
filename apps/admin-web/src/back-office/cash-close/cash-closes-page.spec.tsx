@@ -389,4 +389,28 @@ describe("17B: what happened with a difference, on a narrow browser", () => {
     expect(within(silent).getByText("Sin explicar")).toBeVisible();
     expect(within(silent).queryByText("Cerrada")).toBeNull();
   });
+
+  // A reason of a newer server is no text here, and leaves no loose « · ».
+  it("falls back to the note, or to nothing, for a reason it does not know", async () => {
+    const newer = { reason: "something_newer", detail: null };
+    server.use(
+      history(() =>
+        jsonResponse({
+          ...november,
+          days: [
+            explained("25", 84_000, { explanation: newer }),
+            explained("24", 84_000, { explanation: newer, note: "Faltó" }),
+          ],
+        }),
+      ),
+    );
+    renderAdmin("/dinero/caja?month=2026-11");
+
+    expect(compactCard(await findListRow("mié 25 nov")).detail).toMatch(
+      /Camila Rojas · 19:05$/,
+    );
+    expect(compactCard(await findListRow("mar 24 nov")).detail).toMatch(
+      /19:05 · Faltó$/,
+    );
+  });
 });

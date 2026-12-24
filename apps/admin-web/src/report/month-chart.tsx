@@ -1,12 +1,7 @@
 import { cn } from "../lib/cn";
-import { formatMonth, monthName } from "../lib/bolivia-time";
+import { formatMonth, shortMonthName } from "../lib/bolivia-time";
 import { formatBolivianos } from "../lib/money";
 import type { ReportMonth } from "./report-range";
-
-const shortMonth = (month: string) => {
-  const name = monthName(month);
-  return `${name.charAt(0).toLocaleUpperCase("es")}${name.slice(1, 3)}`;
-};
 
 const describe = (month: ReportMonth) =>
   `${formatMonth(month.month)}: entró ${formatBolivianos(month.incomeCentavos)}, salió ${formatBolivianos(month.expensesCentavos)}`;
@@ -64,7 +59,7 @@ export function MonthChart({ months }: { months: readonly ReportMonth[] }) {
               {bar(tones.income, month.incomeCentavos)}
               {bar(tones.expenses, month.expensesCentavos)}
             </div>
-            <p className="mt-2">{shortMonth(month.month)}</p>
+            <p className="mt-2">{shortMonthName(month.month)}</p>
           </div>
         ))}
       </div>

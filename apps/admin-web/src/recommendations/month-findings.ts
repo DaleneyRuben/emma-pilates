@@ -1,13 +1,10 @@
 import type { RecommendationDto } from "@pilates/api-contracts";
 import { weekdayName } from "../lib/bolivia-time";
-import type { RecommendationGroup } from "./recommendation-groups";
-import { recommendationGroups } from "./recommendation-groups";
-
-/** «lunes, martes y jueves». */
-const spoken = (words: readonly string[]) =>
-  words.length <= 1
-    ? (words[0] ?? "")
-    : `${words.slice(0, -1).join(", ")} y ${words.at(-1)}`;
+import {
+  recommendationGroups,
+  spoken,
+  type RecommendationGroup,
+} from "./recommendation-groups";
 
 const plural = (day: string) => (day.endsWith("s") ? day : `${day}s`);
 

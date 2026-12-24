@@ -18,7 +18,7 @@ export const monthWords = (month: string, latest: string): MonthWords => {
 };
 
 /** Over this many, dots say less than the number. */
-export const mostDots = 30;
+const mostDots = 30;
 
 type Places = { full: number; half: boolean; lines: [string, string] };
 
@@ -73,7 +73,7 @@ type Renewals = {
 
 /** Of the plans that ended, how many went on with another. */
 export function renewalWords(
-  { renewedClients, renewalBase = 0 }: MonthKpisDto,
+  { renewedClients, renewalBase }: MonthKpisDto,
   { current, when }: MonthWords,
 ): Renewals {
   const one = renewalBase === 1;
@@ -85,7 +85,11 @@ export function renewalWords(
       ? "terminó"
       : "terminaron";
   const plans = one ? "plan" : "planes";
-  const counts = { renewed: renewedClients, ended: renewalBase };
+  const counts = { renewed: renewedClients, ended: renewalBase ?? 0 };
+  // An older server does not say how many ended.
+  if (renewalBase === undefined) {
+    return { ...counts, figure: "—", lines: [`${plans} ${ends}`, when] };
+  }
   if (renewalBase === 0) {
     return { ...counts, figure: "0", lines: [`${plans} ${ends}`, when] };
   }

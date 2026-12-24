@@ -68,7 +68,7 @@ describe("AW16 Reporte on a desktop browser", () => {
     const paid = screen.getByRole("region", { name: "Planes ya pagados" });
     expect(
       within(paid).getByRole("region", {
-        name: "Te pagaron por días que faltan",
+        name: "Te pagaron por días que faltaban",
       }),
     ).toHaveTextContent("Bs 180");
     expect(

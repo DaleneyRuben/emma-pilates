@@ -4,8 +4,7 @@ import type { MonthKpisDto } from "@pilates/api-contracts";
 type WithRenewalBase = MonthKpisDto & { renewalBase?: number };
 
 /** No Plan ended, so there was nothing to renew (R12, W6). */
-export const noPlanEnded = (kpis: WithRenewalBase): boolean =>
-  kpis.renewalBase === 0;
+const noPlanEnded = (kpis: WithRenewalBase): boolean => kpis.renewalBase === 0;
 
 /** «50 %», or «—» when no Plan ended. */
 export const renewalFigure = (kpis: WithRenewalBase): string =>

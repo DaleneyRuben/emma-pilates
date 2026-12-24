@@ -1,17 +1,18 @@
 import { render, screen, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { http } from "msw";
+import { boliviaMonth } from "../lib/bolivia-time";
 import { apiUrl, jsonResponse, server, useMockServer } from "../test/msw";
 import { emptyRevenueReport, revenueReportPath } from "../test/report-fixtures";
 import { RevenueSection } from "./revenue-section";
 
-const renderSection = (branchName?: string) => {
+const renderSection = (branchName?: string, month = "2026-10") => {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
-  render(
+  return render(
     <QueryClientProvider client={queryClient}>
-      <RevenueSection month="2026-10" branchName={branchName} />
+      <RevenueSection month={month} branchName={branchName} />
     </QueryClientProvider>,
   );
 };
@@ -56,6 +57,29 @@ describe("STU-002 Planes ya pagados beside one Branch", () => {
     ).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Mes anterior" })).toBeNull();
     expect(asked).toEqual(["2026-10"]);
+  });
+
+  it("speaks of a past month in the past, and of this one in the present", async () => {
+    const { unmount } = renderSection();
+    expect(
+      await screen.findByRole("region", {
+        name: "Te pagaron por días que faltaban",
+      }),
+    ).toBeVisible();
+    expect(
+      screen.getByText("Días de plan cobrados que todavía faltaban."),
+    ).toBeInTheDocument();
+    unmount();
+
+    renderSection(undefined, boliviaMonth());
+    expect(
+      await screen.findByRole("region", {
+        name: "Te pagaron por días que faltan",
+      }),
+    ).toBeVisible();
+    expect(
+      screen.getByText("Días de plan cobrados que todavía faltan."),
+    ).toBeInTheDocument();
   });
 
   it("adds no label for every Branch", async () => {
