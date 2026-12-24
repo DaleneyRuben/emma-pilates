@@ -205,7 +205,11 @@ describe("AW29 decisions on a desktop browser", () => {
       within(panel).getByRole("textbox", { name: "Motivo del rechazo" }),
     ).toHaveValue("No encuentro la transferencia");
 
-    await user.click(within(panel).getByRole("button", { name: "Cancelar" }));
+    // RW-pagos-rechazar: no «Cancelar»; the «×» goes back to the payment.
+    expect(
+      within(panel).queryByRole("button", { name: "Cancelar" }),
+    ).toBeNull();
+    await user.click(within(panel).getByRole("button", { name: "Cerrar" }));
     expect(
       within(panel).getByRole("button", { name: "Confirmar pago" }),
     ).toBeInTheDocument();
@@ -215,6 +219,8 @@ describe("AW29 decisions on a desktop browser", () => {
     expect(
       within(panel).getByRole("button", { name: "Rechazar" }),
     ).toHaveFocus();
+    await user.click(within(panel).getByRole("button", { name: "Cerrar" }));
+    await waitFor(() => expect(panel).not.toBeInTheDocument());
   });
 
   it("shows the settled Payment when someone else decided it first", async () => {

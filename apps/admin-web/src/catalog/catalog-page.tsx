@@ -1,9 +1,16 @@
 import type { UseQueryResult } from "@tanstack/react-query";
 import type { ColumnDef } from "@tanstack/react-table";
-import { useEffect, useState, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { isForbidden } from "../components/page/is-forbidden";
 import { PageNotice } from "../components/page/page-notice";
 import { LoadingNotice, QueryFailure } from "../components/page/query-failure";
+import { PanelBackContext } from "../components/panel/panel-back";
 import { useColumnFocus } from "../components/panel/use-column-focus";
 import { useMovableContent } from "../components/panel/use-movable-content";
 import {
@@ -181,6 +188,12 @@ export function CatalogPage<Row extends { id: string }>({
   const act = (action: PanelAction) => show({ kind: "action", action });
   const roomy = !useMediaQuery(tightViewportQuery);
   const close = () => setPanel({ kind: "closed" });
+  // What is open may first take a step back instead (W12).
+  const stepBack = useRef<(() => void) | null>(null);
+  const setStepBack = useCallback((step: (() => void) | null) => {
+    stepBack.current = step;
+  }, []);
+  const dismiss = () => (stepBack.current ?? close)();
   const forbidden = isForbidden(query.error);
   const done = (message?: string) => {
     close();
@@ -297,7 +310,13 @@ export function CatalogPage<Row extends { id: string }>({
         : renderForm?.(openRow, done);
 
   // The form goes with its panel from beside the list to over it.
-  const { kept, slot } = useMovableContent(panelContent, panelKey, inColumn);
+  const { kept, slot } = useMovableContent(
+    panelContent === null ? null : (
+      <PanelBackContext value={setStepBack}>{panelContent}</PanelBackContext>
+    ),
+    panelKey,
+    inColumn,
+  );
 
   return (
     <article className="flex flex-col gap-3 md:gap-5">
@@ -324,7 +343,7 @@ export function CatalogPage<Row extends { id: string }>({
             key={panelKey}
             title={panelTitle}
             head={openRow === undefined ? undefined : detailHead?.(openRow)}
-            onClose={close}
+            onClose={dismiss}
           >
             {slot}
           </DetailColumn>
@@ -341,7 +360,7 @@ export function CatalogPage<Row extends { id: string }>({
         <SidePanel
           open={panel.kind !== "closed" && !inColumn}
           onOpenChange={(next) => {
-            if (!next) close();
+            if (!next) dismiss();
           }}
           title={panelTitle}
           description={

@@ -19,6 +19,7 @@ import {
   FormMessage,
 } from "../components/form/form";
 import { FormErrorSummary } from "../components/form/form-error-summary";
+import { usePanelBack } from "../components/panel/panel-back";
 import { SidePanelFooter } from "../components/panel/side-panel";
 import { Button } from "../components/ui/button";
 import { Check } from "../components/ui/icons";
@@ -144,6 +145,15 @@ export function PaymentDecision({
     }
   };
 
+  // RW-pagos-rechazar has no «Cancelar»: closing goes back to the payment.
+  usePanelBack(rejecting, () => {
+    if (mutation.isPending) return;
+    form.reset();
+    setFailure(null);
+    setRejecting(false);
+    setCancelled(true);
+  });
+
   const submitRejection = form.handleSubmit((values) =>
     decide({ kind: "reject", reason: values.reason }),
   );
@@ -181,25 +191,13 @@ export function PaymentDecision({
                 </FormItem>
               )}
             />
-            <div className="flex flex-col gap-2 md:flex-row md:items-center md:gap-2.5">
-              <Button
-                type="submit"
-                variant="destructive"
-                busy={mutation.isPending}
-              >
-                Confirmar rechazo
-              </Button>
-              <Button
-                variant="link"
-                onClick={() => {
-                  form.reset();
-                  setRejecting(false);
-                  setCancelled(true);
-                }}
-              >
-                Cancelar
-              </Button>
-            </div>
+            <Button
+              type="submit"
+              variant="destructive"
+              busy={mutation.isPending}
+            >
+              Confirmar rechazo
+            </Button>
           </form>
         </Form>
       ) : (
