@@ -247,16 +247,10 @@ export function InvoiceScreen({ route }: { route: { params: { paymentId: string 
             <TextButton label="Cancelar" onPress={reset} />
           </View>
         </>
+      ) : picked !== null ? (
+        <PrimaryButton busy={busy} label="Subir factura" onPress={() => void send(picked, null)} />
       ) : current.file === null ? (
-        picked === null ? (
-          <PrimaryButton label="Elegir factura" onPress={() => setChoosing(true)} />
-        ) : (
-          <PrimaryButton
-            busy={busy}
-            label="Subir factura"
-            onPress={() => void send(picked, null)}
-          />
-        )
+        <PrimaryButton label="Elegir factura" onPress={() => setChoosing(true)} />
       ) : (
         <View style={styles.row}>
           <TextButton label="Reemplazar" onPress={() => setChoosing(true)} />
@@ -301,29 +295,29 @@ export function InvoiceScreen({ route }: { route: { params: { paymentId: string 
             ]
           )}
         </RowCard>
-        {current.file === null ? (
-          !canUpload ? null : picked === null ? (
-            <InvoiceDropCard
-              busy={busy}
-              hint={failure !== rejected}
-              onPress={() => setChoosing(true)}
-            />
-          ) : (
-            <PickedInvoiceCard
-              busy={busy}
-              key={pdfRound}
-              onChange={() => setChoosing(true)}
-              onOpen={() => setViewing(true)}
-              onRemove={reset}
-              // E-D29 (follow-up 341a): the standard primary button.
-              pdfFooter={<PrimaryButton label="Cambiar archivo" onPress={changeFromViewer} />}
-              picked={picked}
-              upload={pdfUpload.state}
-            />
-          )
-        ) : (
+        {picked !== null && canUpload ? (
+          // «Reemplazar» too: the chosen file stands where the uploaded one was
+          // until it is sent, and its × brings that one back.
+          <PickedInvoiceCard
+            busy={busy}
+            key={pdfRound}
+            onChange={() => setChoosing(true)}
+            onOpen={() => setViewing(true)}
+            onRemove={reset}
+            // E-D29 (follow-up 341a): the standard primary button.
+            pdfFooter={<PrimaryButton label="Cambiar archivo" onPress={changeFromViewer} />}
+            picked={picked}
+            upload={pdfUpload.state}
+          />
+        ) : current.file !== null ? (
           <InvoiceFileCard file={current.file} paymentId={paymentId} />
-        )}
+        ) : canUpload ? (
+          <InvoiceDropCard
+            busy={busy}
+            hint={failure !== rejected}
+            onPress={() => setChoosing(true)}
+          />
+        ) : null}
         {footer}
       </ClippedFormScrollView>
       {notice === null ? null : (
