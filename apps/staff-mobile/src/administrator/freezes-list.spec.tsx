@@ -64,7 +64,7 @@ describe("freezes list", () => {
 
   // Redesign round 2 (E-D08): the empty state is the drawing and its title only.
   it("shows the empty state without a note or an explanation", async () => {
-    const screen = await openFreezes([], [approvedFreeze], "Pausas, 0, Al día");
+    const screen = await openFreezes([], [approvedFreeze], "Pausas, Al día");
 
     await waitFor(() =>
       expect(screen.getByText("No hay solicitudes por revisar")).toBeOnTheScreen(),
@@ -117,7 +117,7 @@ describe("freezes list", () => {
   });
 
   it("keeps the decided section when nothing waits for review", async () => {
-    const screen = await openFreezes([], [approvedFreeze], "Pausas, 0, Al día");
+    const screen = await openFreezes([], [approvedFreeze], "Pausas, Al día");
 
     await waitFor(() =>
       expect(screen.getByText("No hay solicitudes por revisar")).toBeOnTheScreen(),

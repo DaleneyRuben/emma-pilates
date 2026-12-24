@@ -4,6 +4,7 @@
  * Emma Pilates API
  * OpenAPI spec version: 1.0.0
  */
+import type { CashCloseExplanationDto } from "./cashCloseExplanationDto";
 
 export interface CashCloseDto {
   id: string;
@@ -20,4 +21,9 @@ export interface CashCloseDto {
   note: string | null;
   closedAt: string;
   closedByName: string;
+  /**
+   * What happened with the difference: the latest answer, or null. Older builds ignore it
+   * @nullable
+   */
+  explanation?: CashCloseExplanationDto | null;
 }

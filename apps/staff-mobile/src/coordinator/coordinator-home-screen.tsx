@@ -65,13 +65,15 @@ export function CoordinatorHomeScreen() {
   const queryKeys = coordinatorHomeQueryKeys();
   useRefetchOnFocus(queryKeys);
   const refreshControl = usePullToRefresh([...queryKeys, ...cashBranchesQueryKeys()]);
-  const header = <RootHeader bell eyebrow={roleLabel} title="Inicio" />;
+  const header = <RootHeader bell eyebrow={roleLabel} tabletWidth={560} title="Inicio" />;
 
   if (alerts.isPending || purchases.query.isPending || firstClass.query.isPending) {
     return (
       <Screen style={styles.screen}>
         {header}
-        <LoadingState label="Cargando lo de hoy" />
+        <View style={[styles.fill, tablet && styles.tablet]}>
+          <LoadingState label="Cargando lo de hoy" />
+        </View>
       </Screen>
     );
   }
@@ -168,6 +170,7 @@ export function CoordinatorHomeScreen() {
 const styles = StyleSheet.create({
   column: { gap: spacing.smLg },
   grid: { flexDirection: "row", gap: spacing.smLg },
+  fill: { flex: 1 },
   screen: { paddingHorizontal: spacing.lg },
   tablet: { alignSelf: "center", maxWidth: 560, width: "100%" },
 });

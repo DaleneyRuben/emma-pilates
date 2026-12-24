@@ -1,16 +1,11 @@
 import type { MonthKpiCounts } from './month-kpis';
-// STU-007 narrates aggregates only. A later provider can replace these two
-// functions. They never receive a name, and a subject passed beside the
+// STU-007 narrates aggregates only. A later provider can replace this
+// function. It never receives a name, and a subject passed beside the
 // aggregates is ignored so a client id cannot leak into the text.
 
 export type MonthNarrative = {
   paragraphs: string[];
   actions: { text: string; because: string }[];
-};
-
-export type QuestionAnswer = {
-  answer: string;
-  refused: boolean;
 };
 
 const monthNames = [
@@ -28,16 +23,11 @@ const monthNames = [
   'diciembre',
 ] as const;
 
-const monthLabel = (month: string) => {
-  const [year, monthNumber] = month.split('-');
-  return `${monthNames[Number(monthNumber) - 1]} de ${year}`;
-};
+export const monthName = (month: string): string =>
+  monthNames[Number(month.split('-')[1]) - 1];
 
-const normalize = (value: string) =>
-  value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
-
-const refusal =
-  'Solo puedo responder sobre los indicadores del mes. Pregunta por la ocupación, las clientas activas o las clases canceladas.';
+const monthLabel = (month: string) =>
+  `${monthName(month)} de ${month.split('-')[0]}`;
 
 const cancelledLine = (count: number) =>
   count === 1
@@ -155,65 +145,3 @@ export const narrativeFromReads = (input: {
     })),
     subject: input.recommendations.map((item) => item.subject).join(' '),
   });
-
-export const questionFromCounts = (
-  question: string,
-  kpis: Pick<
-    MonthKpiCounts,
-    | 'occupancyPercent'
-    | 'activeClients'
-    | 'minimumCancellations'
-    | 'sessionsHeld'
-  >,
-) => answerQuestion(question, kpis);
-
-export const answerQuestion = (
-  question: string,
-  aggregates: Pick<
-    MonthKpiCounts,
-    | 'occupancyPercent'
-    | 'activeClients'
-    | 'minimumCancellations'
-    | 'sessionsHeld'
-  >,
-): QuestionAnswer => {
-  const normalized = normalize(question);
-  if (normalized.includes('ocupacion')) {
-    return {
-      refused: false,
-      answer: `La ocupación del mes fue del ${aggregates.occupancyPercent} %.`,
-    };
-  }
-  if (normalized.includes('clientas activas')) {
-    return {
-      refused: false,
-      answer: `Había ${aggregates.activeClients} clientas activas.`,
-    };
-  }
-  // Finding 107 (e): «cancel» covers cancelada, cancelaciones, canceló.
-  // A Client's own cancellations are not this indicator.
-  if (
-    normalized.includes('cancel') &&
-    !normalized.includes('reserva') &&
-    !normalized.includes('clienta')
-  ) {
-    const { minimumCancellations: count, sessionsHeld } = aggregates;
-    if (count === 0) {
-      return {
-        refused: false,
-        answer: 'Ninguna clase se canceló por no llegar al mínimo de reservas.',
-      };
-    }
-    const held =
-      sessionsHeld === 0
-        ? 'no se dictó ninguna'
-        : sessionsHeld === 1
-          ? 'se dictó 1'
-          : `se dictaron ${sessionsHeld}`;
-    return {
-      refused: false,
-      answer: `${cancelledLine(count)}, y ${held}.`,
-    };
-  }
-  return { refused: true, answer: refusal };
-};

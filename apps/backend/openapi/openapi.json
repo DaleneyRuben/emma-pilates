@@ -12889,6 +12889,61 @@
         ]
       }
     },
+    "/api/v1/cash-closes/{cashCloseId}/explanations": {
+      "post": {
+        "operationId": "explainCashClose",
+        "parameters": [
+          {
+            "name": "cashCloseId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CashCloseExplanationInputDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CashCloseExplanationDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "CashCloses"
+        ]
+      }
+    },
     "/api/v1/administrator/cash-closes": {
       "get": {
         "operationId": "listAdminCashCloses",
@@ -26919,6 +26974,46 @@
           "paidByMonth"
         ]
       },
+      "CashCloseExplanationDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "wrong_change",
+              "paid_from_drawer",
+              "overcharged",
+              "unrecorded_payment",
+              "unknown",
+              "other"
+            ],
+            "description": "Money missing: wrong_change, paid_from_drawer. Money left over: overcharged, unrecorded_payment. Either: unknown, other"
+          },
+          "detail": {
+            "type": "string",
+            "nullable": true,
+            "description": "What was written, only with the reason other"
+          },
+          "explainedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "explainedByName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "reason",
+          "detail",
+          "explainedAt",
+          "explainedByName"
+        ]
+      },
       "CashCloseDto": {
         "type": "object",
         "properties": {
@@ -26959,6 +27054,16 @@
           },
           "closedByName": {
             "type": "string"
+          },
+          "explanation": {
+            "nullable": true,
+            "description": "What happened with the difference: the latest answer, or null. Older builds ignore it",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CashCloseExplanationDto"
+              }
+            ]
           }
         },
         "required": [
@@ -27009,6 +27114,16 @@
                 "$ref": "#/components/schemas/CashCloseDto"
               }
             ]
+          },
+          "toExplain": {
+            "nullable": true,
+            "description": "The Branch’s latest close of the previous seven days with a difference, no note and no explanation. Older builds ignore it",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CashCloseDto"
+              }
+            ]
           }
         },
         "required": [
@@ -27040,6 +27155,38 @@
         "required": [
           "branchId",
           "countedCentavos"
+        ]
+      },
+      "CashCloseExplanationInputDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "enum": [
+              "wrong_change",
+              "paid_from_drawer",
+              "overcharged",
+              "unrecorded_payment",
+              "unknown",
+              "other"
+            ],
+            "description": "Must answer the sign of the difference"
+          },
+          "detail": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 500,
+            "description": "Required with the reason other, and only with it"
+          },
+          "replacesId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "The explanation on the screen when this one was given; null when there was none"
+          }
+        },
+        "required": [
+          "reason"
         ]
       },
       "CashCloseHistoryEntryDto": {
@@ -27083,9 +27230,23 @@
           "closedByName": {
             "type": "string"
           },
+          "explanation": {
+            "nullable": true,
+            "description": "What happened with the difference: the latest answer, or null. Older builds ignore it",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CashCloseExplanationDto"
+              }
+            ]
+          },
           "adjustmentCentavos": {
             "type": "number",
             "description": "How the day’s cash sales moved after the close: a sale recorded later (+). A void returns no money, so it does not move them"
+          },
+          "unexplained": {
+            "type": "boolean",
+            "description": "A close made since 1.7.0 with a difference, no note and no explanation («Sin explicar»)"
           }
         },
         "required": [

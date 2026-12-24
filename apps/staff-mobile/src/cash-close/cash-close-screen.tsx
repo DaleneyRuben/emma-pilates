@@ -2,7 +2,10 @@ import {
   getGetTodayCashCloseQueryKey,
   useGetTodayCashClose,
   type CashCloseDto,
+  type CashCloseExplanationDto,
+  type CashTodayDto,
   formatTitleDate,
+  getTodayCashClose,
 } from "@pilates/api-contracts";
 import { LoadingState, NoticeRow, QueryFailure, Screen, spacing } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
@@ -13,14 +16,19 @@ import { StyleSheet, View } from "react-native";
 import { CenteredCard } from "../assistant/assistant-layout";
 import { bodyScroll, taskEdges } from "../ui/card-pieces";
 import { BranchCard, useCashBranches } from "../ui/branch-chips";
+import { readFailed } from "../query-reads";
 import { useStaffFetcher } from "../staff-fetcher";
 import { BackBar } from "../ui/back-bar";
 import { RootHeader } from "../ui/root-header";
 import { useIsStackRoot } from "../ui/use-is-stack-root";
+import { asksExplanation, earlierDifference } from "./cash-close-explanation";
 import { CashCloseForm } from "./cash-close-form";
+import { summaryDifference } from "./cash-close-format";
 import { CashCloseFrame } from "./cash-close-frame";
 import { CashCloseNoCash } from "./cash-close-no-cash";
 import { CashCloseSummary } from "./cash-close-summary";
+import { DifferenceQuestionSheet } from "./difference-question-sheet";
+import { EarlierDifferenceCard } from "./earlier-difference-card";
 
 // S25: the Assistant's (or the Administrator's) daily Cash Close (BKO-003).
 export function CashCloseScreen() {
@@ -35,7 +43,9 @@ export function CashCloseScreen() {
     { branchId },
     { fetcher, query: { enabled: branchId !== "", refetchOnMount: "always" } },
   );
-  const [notice, setNotice] = useState<string | null>(null);
+  const [notice, setNotice] = useState<{ info: boolean; message: string } | null>(null);
+  // 17B: the close «¿Qué pasó?» asks about, today's or an earlier day's.
+  const [askedId, setAskedId] = useState<string | null>(null);
   // Pick C's «Sí hay efectivo en la caja» opens the count after all.
   const [countAnyway, setCountAnyway] = useState(false);
   // AFT-018: the keyboard's avoidance measures from the body's top, under the band.
@@ -44,15 +54,67 @@ export function CashCloseScreen() {
   const blind = day?.blindCount === true;
 
   const refresh = async (close: CashCloseDto | null, failure: string | null) => {
-    setNotice(failure);
+    setNotice(failure === null ? null : { info: false, message: failure });
     if (close !== null && day !== undefined) {
       queryClient.setQueryData(getGetTodayCashCloseQueryKey({ branchId }), {
         ...today.data,
         data: { ...day, close },
       });
+      if (asksExplanation(close)) setAskedId(close.id);
       return;
     }
     await queryClient.invalidateQueries({ queryKey: getGetTodayCashCloseQueryKey({ branchId }) });
+  };
+
+  const askedClose =
+    askedId === null
+      ? undefined
+      : [day?.close, day?.toExplain].find((close) => close?.id === askedId);
+  const askedToday = askedClose !== undefined && askedClose === day?.close;
+  // Reads Caja again on the side: a read that fails changes nothing, so the
+  // count being typed under the question is never lost to it.
+  const reread = async (): Promise<CashTodayDto | null> => {
+    try {
+      const response = await getTodayCashClose({ branchId }, undefined, fetcher);
+      const status: number = response.status;
+      if (status !== 200) return null;
+      queryClient.setQueryData(getGetTodayCashCloseQueryKey({ branchId }), response);
+      return response.data;
+    } catch {
+      return null;
+    }
+  };
+  const answered = (explanation: CashCloseExplanationDto) => {
+    setAskedId(null);
+    setNotice(null);
+    if (day === undefined) return;
+    queryClient.setQueryData(getGetTodayCashCloseQueryKey({ branchId }), {
+      ...today.data,
+      data:
+        askedToday && day.close
+          ? { ...day, close: { ...day.close, explanation } }
+          : { ...day, toExplain: null },
+    });
+    // An earlier day may still wait behind the one just answered.
+    if (!askedToday) void reread();
+  };
+  const answeredByOther = async () => {
+    setAskedId(null);
+    await reread();
+    setNotice({ info: true, message: "Otra persona ya respondió." });
+  };
+  // The answer whose reply was lost may be saved: undefined when Caja could not be read.
+  const savedAnswer = async (id: string) => {
+    const read = await reread();
+    if (read === null) return undefined;
+    const close = [read.close, read.toExplain].find((one) => one?.id === id);
+    // An earlier day leaves Caja once it is answered: nothing left to ask.
+    if (close === undefined) setAskedId(null);
+    return close ?? null;
+  };
+  const ask = (close: CashCloseDto) => {
+    setNotice(null);
+    setAskedId(close.id);
   };
 
   // E-S04: the Branch chips lead the body on their own white card.
@@ -61,6 +123,7 @@ export function CashCloseScreen() {
       label="Sucursal"
       onSelect={(id) => {
         setNotice(null);
+        setAskedId(null);
         setCountAnyway(false);
         branches.select(id);
       }}
@@ -68,6 +131,27 @@ export function CashCloseScreen() {
       selectedId={branches.branch?.id ?? null}
       testIDPrefix="cash-close-branch"
     />
+  );
+  const noticeRow =
+    notice === null ? null : (
+      <View accessibilityLabel={notice.message} accessibilityRole="alert">
+        <NoticeRow
+          bordered
+          compact={notice.info}
+          icon={notice.info ? "info" : "alert"}
+          message={notice.message}
+        />
+      </View>
+    );
+  // Over the count of a day still open (17B).
+  const openLead = (
+    <>
+      {lead}
+      {noticeRow}
+      {day?.toExplain ? (
+        <EarlierDifferenceCard close={day.toExplain} onPress={ask} today={day.businessDate} />
+      ) : null}
+    </>
   );
   const plain = (content: ReactNode) => (
     <CashCloseFrame root={root}>
@@ -83,7 +167,7 @@ export function CashCloseScreen() {
     );
   } else if (branches.isPending || branches.branch === null || today.isPending) {
     body = plain(<LoadingState label="Cargando la caja de hoy" />);
-  } else if (today.isError || day === undefined) {
+  } else if (readFailed(today) || day === undefined) {
     body = plain(
       <QueryFailure
         label="No pudimos cargar la caja de hoy."
@@ -97,14 +181,11 @@ export function CashCloseScreen() {
     body = (
       <CashCloseSummary
         close={day.close}
+        onExplain={ask}
         lead={
           <>
             {lead}
-            {notice === null ? null : (
-              <View accessibilityLabel={notice} accessibilityRole="alert">
-                <NoticeRow bordered message={notice} />
-              </View>
-            )}
+            {noticeRow}
           </>
         }
         root={root}
@@ -117,7 +198,7 @@ export function CashCloseScreen() {
         branch={branches.branch}
         fetcher={fetcher}
         key={branchId}
-        lead={lead}
+        lead={openLead}
         onClosed={refresh}
         onHasCash={() => setCountAnyway(true)}
         root={root}
@@ -132,7 +213,7 @@ export function CashCloseScreen() {
         fetcher={fetcher}
         keyboardOffset={bandBottom}
         key={branchId}
-        lead={lead}
+        lead={openLead}
         onClosed={refresh}
         onNoCash={
           !blind && day.cashPaymentCount === 0 && countAnyway
@@ -161,7 +242,7 @@ export function CashCloseScreen() {
       edges={root ? undefined : taskEdges}
       style={[styles.screen, !root && bodyScroll.taskScreen]}
     >
-      {/* E-S05T: the header spans the screen at the gutter; the count is centred. */}
+      {/* E-S05T, 10A: the header keeps the edges of the centred count. */}
       <View
         onLayout={(event) => {
           const { height, y } = event.nativeEvent.layout;
@@ -170,14 +251,36 @@ export function CashCloseScreen() {
         testID="cash-close-band"
       >
         {root ? (
-          <RootHeader eyebrow={where} label="Cerrar caja" title={title} />
+          <RootHeader eyebrow={where} label="Cerrar caja" tabletWidth={520} title={title} />
         ) : (
-          <BackBar back="Pagos" onBack={() => navigation.goBack()} subtitle={where} title={title} />
+          <BackBar
+            back="Pagos"
+            onBack={() => navigation.goBack()}
+            subtitle={where}
+            tabletWidth={520}
+            title={title}
+          />
         )}
       </View>
       <CenteredCard maxWidth={520} style={styles.column}>
         {body}
       </CenteredCard>
+      {day === undefined || !askedClose ? null : (
+        <DifferenceQuestionSheet
+          close={askedClose}
+          fetcher={fetcher}
+          key={askedClose.id}
+          onAnsweredByOther={answeredByOther}
+          onClose={() => setAskedId(null)}
+          onReread={savedAnswer}
+          onSaved={answered}
+          title={
+            askedToday
+              ? summaryDifference(askedClose.differenceCentavos)
+              : earlierDifference(askedClose, day.businessDate)
+          }
+        />
+      )}
     </Screen>
   );
 }

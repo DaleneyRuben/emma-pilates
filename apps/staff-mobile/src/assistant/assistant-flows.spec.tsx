@@ -295,7 +295,7 @@ describe("Assistant Client flows", () => {
       expect(screen.getByLabelText("Registrar pago")).toBeOnTheScreen();
     });
     expect(screen.getByRole("radio", { name: /^Efectivo/ })).toHaveProp("accessibilityState", {
-      checked: true,
+      checked: false,
       disabled: false,
     });
     expect(screen.getByText("Lucía Fernández · Paquete de 8 clases")).toBeOnTheScreen();
@@ -303,6 +303,7 @@ describe("Assistant Client flows", () => {
     expect(screen.getByText("A cobrar")).toBeOnTheScreen();
     expect(screen.getByText("Precio · Bs 560")).toBeOnTheScreen();
 
+    await fireEvent.press(screen.getByRole("radio", { name: "Efectivo" }));
     await fireEvent.press(screen.getByRole("button", { name: "Confirmar Bs 560 en efectivo" }));
     await waitFor(() => {
       expect(screen.getByText("¡Pago registrado!")).toBeOnTheScreen();

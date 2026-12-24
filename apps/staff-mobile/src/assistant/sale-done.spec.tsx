@@ -71,6 +71,7 @@ async function sellEightClasses(screen: Screen, method: "cash" | "qr") {
   await fireEvent.press(await screen.findByRole("button", { name: /^Paquete de 8 clases,/ }));
   await waitFor(() => expect(screen.getByLabelText("Registrar pago")).toBeOnTheScreen());
   if (method === "cash") {
+    await fireEvent.press(screen.getByRole("radio", { name: "Efectivo" }));
     await fireEvent.press(screen.getByRole("button", { name: "Confirmar Bs 560 en efectivo" }));
     await waitFor(() => expect(screen.getByText("¡Pago registrado!")).toBeOnTheScreen());
     return;

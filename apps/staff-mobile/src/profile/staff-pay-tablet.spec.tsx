@@ -31,6 +31,8 @@ describe("Staff Mis pagos on a tablet", () => {
     const list = within(screen.getByTestId("list-detail-list"));
     expect(list.getByText("Historial")).toBeOnTheScreen();
     expect(list.queryByTestId("pay-summary")).toBeNull();
+    // 10A leaves the title over the list as it was.
+    expect(list.queryByTestId("root-header-content")).toBeNull();
     expect(screen.queryByTestId("pay-summary")).toBeNull();
   });
 
@@ -43,6 +45,8 @@ describe("Staff Mis pagos on a tablet", () => {
 
     expect(await screen.findByTestId("pay-summary")).toBeOnTheScreen();
     expect(screen.queryByTestId("list-detail")).toBeNull();
+    // 10A: the title keeps the column's edges.
+    expect(screen.getByTestId("root-header-content")).toHaveStyle({ maxWidth: 560 });
   });
 
   // The month that waits for her attendance keeps its card and its button in sight.

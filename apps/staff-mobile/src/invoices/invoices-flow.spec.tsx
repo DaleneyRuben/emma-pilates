@@ -105,7 +105,7 @@ describe("Invoices in the Staff app (FIX-044)", () => {
       />,
     );
 
-    await fireEvent.press(await screen.findByRole("button", { name: "Facturas por subir, 1" }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Facturas, 1, Por subir" }));
     await fireEvent.press(
       await screen.findByRole("button", { name: /Mariana Quiroga, NIT 123456/ }),
     );
@@ -114,7 +114,7 @@ describe("Invoices in the Staff app (FIX-044)", () => {
     // Audit SC-15 (E-D19): the NIT row and the drop box draw the document page,
     // as the «Elegir factura» button does.
     expect(screen.getAllByTestId("glyph-document", { includeHiddenElements: true })).toHaveLength(
-      3,
+      2,
     );
     expect(screen.queryByTestId("glyph-receipt", { includeHiddenElements: true })).toBeNull();
 
@@ -153,7 +153,7 @@ describe("Invoices in the Staff app (FIX-044)", () => {
   // FIX-049: E5's third choice, «Elegir un PDF», from the phone's files.
   const openUpload = async (fetcher: Parameters<typeof createStaffRuntime>[0]) => {
     const screen = await render(<App runtime={createStaffRuntime(fetcher, "administrator")} />);
-    await fireEvent.press(await screen.findByRole("button", { name: "Facturas por subir, 1" }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Facturas, 1, Por subir" }));
     await fireEvent.press(
       await screen.findByRole("button", { name: /Mariana Quiroga, NIT 123456/ }),
     );
@@ -203,7 +203,7 @@ describe("Invoices in the Staff app (FIX-044)", () => {
       />,
     );
 
-    await fireEvent.press(await screen.findByRole("button", { name: "Facturas por subir, 1" }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Facturas, 1, Por subir" }));
     await fireEvent.press(
       await screen.findByRole("button", { name: /Mariana Quiroga, NIT 123456/ }),
     );
@@ -289,7 +289,7 @@ describe("Invoices in the Staff app (FIX-044)", () => {
       />,
     );
 
-    await fireEvent.press(await screen.findByRole("button", { name: "Facturas por subir, 1" }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Facturas, 1, Por subir" }));
     await fireEvent.press(
       await screen.findByRole("button", { name: /Mariana Quiroga, NIT 123456/ }),
     );
@@ -395,7 +395,7 @@ describe("Invoices in the Staff app (FIX-044)", () => {
       />,
     );
 
-    await fireEvent.press(await screen.findByRole("button", { name: "Facturas por subir, 1" }));
+    await fireEvent.press(await screen.findByRole("button", { name: "Facturas, 1, Por subir" }));
     await fireEvent.press(
       await screen.findByRole("button", { name: /Mariana Quiroga, NIT 123456/ }),
     );

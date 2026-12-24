@@ -70,6 +70,7 @@ describe("A sale started from Hoy", () => {
     );
     await fireEvent.press(await screen.findByRole("button", { name: "Registrar pago" }));
     await fireEvent.press(await screen.findByRole("button", { name: /^Paquete de 8 clases,/ }));
+    await fireEvent.press(await screen.findByRole("radio", { name: "Efectivo" }));
     await fireEvent.press(
       await screen.findByRole("button", { name: "Confirmar Bs 560 en efectivo" }),
     );

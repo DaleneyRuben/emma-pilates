@@ -17,6 +17,8 @@ const light = {
   page: '#FFFDFA',
   text: '#4A4A4A',
   accent: '#93615D',
+  // The bare link, small on Rosa 100: the accent alone falls under 4.5:1 there.
+  link: '#6A4643',
   footer: '#EFE1DD',
 };
 
@@ -71,7 +73,7 @@ const button = ({ label, link }: { label: string; link: string }): string =>
   `<a href="${link}" style="display:block;padding:17px 20px;${sans}font-size:18px;font-weight:700;line-height:1.2;color:#FFFFFF;text-decoration:none;">${escapeHtml(label)}</a></td></tr></table>`;
 
 const bareLink = (link: string): string =>
-  `Si el botón no funciona, copia este enlace en tu navegador:<br><a class="accent" href="${link}" style="color:${light.accent};text-decoration:none;word-break:break-all;">${link}</a>`;
+  `Si el botón no funciona, copia este enlace en tu navegador:<br><a class="accent" href="${link}" style="color:${light.link};text-decoration:none;word-break:break-all;">${link}</a>`;
 
 export const authenticationEmailHtml = ({
   title,

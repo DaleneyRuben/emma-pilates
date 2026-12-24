@@ -12,7 +12,7 @@ env:
 - runFlow: subflows/park-dev-gear.yaml
 - extendedWaitUntil:
     visible:
-      text: "Por confirmar.*|Todo al día.*"
+      text: "Por confirmar.*|Todo al día.*|No hay pagos por confirmar"
     timeout: 20000
 - takeScreenshot: staff-admin-payments
 # E-D01: «Cancelar una clase» lives in Horario only.

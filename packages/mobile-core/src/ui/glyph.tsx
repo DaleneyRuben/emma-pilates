@@ -1,5 +1,5 @@
 import type { StyleProp, ViewStyle } from "react-native";
-import { Circle, Line, Path, Polyline, Rect } from "react-native-svg";
+import { Circle, Ellipse, Line, Path, Polyline, Rect } from "react-native-svg";
 
 import { LineIcon } from "./line-icon";
 import { colors } from "./tokens";
@@ -246,6 +246,23 @@ export const glyphShapes = {
       <Path d="M6.5 9.5v5M17.5 9.5v5" />
     </>
   ),
+  // 8D (owner, 2026-12-24): «Caja de hoy» and «Clientas» on the Administrator's Inicio.
+  coins: (
+    <>
+      <Ellipse cx={12} cy={6.5} rx={7} ry={2.8} />
+      <Path d="M5 6.5v11c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-11M5 12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8" />
+    </>
+  ),
+  people: (
+    <>
+      <Circle cx={9} cy={8.5} r={3} />
+      <Path d="M3.5 19c.6-3 2.7-4.5 5.5-4.5s4.9 1.5 5.5 4.5M15.5 5.8a3 3 0 0 1 0 5.4M17 14.8c1.9.5 3.1 1.9 3.5 4.2" />
+    </>
+  ),
+  // 17B (owner, 2026-12-24): «Pagué algo con la caja».
+  bag: <Path d="M6 8.5h12l1 11.5H5zM9 8.5V7a3 3 0 0 1 6 0v1.5" />,
+  // Back to the answers, inside a sheet (17B).
+  chevronLeft: <Polyline points="15,5 8,12 15,19" />,
   // Kit `qr` (audit E18): «Tu QR de cobro».
   qr: (
     <>

@@ -127,6 +127,8 @@ describe("Nutritionist agenda: next appointment", () => {
     // E-N04: no note under the title, the week strip stays above it.
     expect(screen.queryByText(/Revisa tu disponibilidad/)).toBeNull();
     expect(screen.getByText("Esta semana · evaluaciones")).toBeOnTheScreen();
+    // 10A: the greeting keeps the column's edges.
+    expect(screen.getByTestId("root-header-content")).toHaveStyle({ maxWidth: 560 });
     expect(screen.getByTestId("agenda-empty-column")).toHaveStyle({
       alignSelf: "center",
       maxWidth: 560,

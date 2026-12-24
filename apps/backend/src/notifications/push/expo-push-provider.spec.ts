@@ -30,6 +30,18 @@ const respond = (status: number, body: unknown, headers = {}) =>
   );
 
 describe('Expo push provider', () => {
+  it('tells Expo how many seconds to keep a message, when it expires', async () => {
+    const fetch = respond(200, { data: [{ status: 'ok', id: 'ticket-1' }] });
+    const provider = createExpoPushProvider({ fetch, accessToken: null });
+
+    await provider.send([{ ...message, ttl: 90 }]);
+
+    const [, init] = fetch.mock.calls[0] as [string, RequestInit];
+    expect((JSON.parse(init.body as string) as unknown[])[0]).toMatchObject({
+      ttl: 90,
+    });
+  });
+
   it('posts the messages with the access token and maps each ticket', async () => {
     const fetch = respond(200, {
       data: [

@@ -182,7 +182,7 @@ describe("ScreenHeader's tablet width", () => {
     });
   });
 
-  it("adds nothing on a phone or outside a tablet page", async () => {
+  it("adds nothing on a phone, and centres it on the staff app's tablets too (10A)", async () => {
     const phone = await render(header, { wrapper: WideScreens });
     expect(phone.queryByTestId("screen-header-content")).toBeNull();
 
@@ -190,7 +190,7 @@ describe("ScreenHeader's tablet width", () => {
       .spyOn(Dimensions, "get")
       .mockReturnValue({ fontScale: 1, height: 1194, scale: 2, width: 834 });
     const staff = await render(header);
-    expect(staff.queryByTestId("screen-header-content")).toBeNull();
+    expect(staff.getByTestId("screen-header-content")).toHaveStyle({ maxWidth: 720 });
   });
 });
 

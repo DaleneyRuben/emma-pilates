@@ -12,23 +12,32 @@ import { StyleSheet, View } from "react-native";
 export function ValueRow({
   compact = false,
   label,
+  long = false,
   strong = false,
   value,
 }: {
   compact?: boolean;
   label: string;
+  /** What a person wrote, which may take several lines: the key keeps its own (17B). */
+  long?: boolean;
   strong?: boolean;
   value: ReactNode;
 }) {
   const small = compact && !strong;
   return (
-    <View style={[styles.row, compact && styles.compact]} testID="value-row">
-      <Text style={styles.label} variant={strong ? "titulo-fila" : small ? "compacto" : "cuerpo"}>
+    <View style={[styles.row, compact && styles.compact, long && styles.long]} testID="value-row">
+      <Text
+        style={long ? styles.wholeLabel : styles.label}
+        variant={strong ? "titulo-fila" : small ? "compacto" : "cuerpo"}
+      >
         {label}
       </Text>
       {typeof value === "string" ? (
         // Board E-D04 `tabla` (audit E20): a strong row's figure is bold sans, not Lora.
-        <Text style={styles.value} variant={small ? "compacto-600" : "titulo-fila"}>
+        <Text
+          style={[styles.value, long && styles.longValue]}
+          variant={small ? "compacto-600" : "titulo-fila"}
+        >
           {value}
         </Text>
       ) : (
@@ -41,6 +50,8 @@ export function ValueRow({
 const styles = StyleSheet.create({
   compact: { minHeight: 44 },
   label: { flexShrink: 1 },
+  long: { alignItems: "baseline", gap: spacing.xlSm, paddingVertical: spacing.md },
+  longValue: { flex: 1 },
   row: {
     alignItems: "center",
     flexDirection: "row",
@@ -50,4 +61,5 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
   },
   value: { textAlign: "right" },
+  wholeLabel: { flexShrink: 0 },
 });

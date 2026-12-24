@@ -4,19 +4,16 @@ import {
   Glyph,
   type GlyphName,
   spacing,
-  type StatePillTone,
   surfaces,
   Text,
 } from "@pilates/mobile-core";
 import { Pressable, StyleSheet, View } from "react-native";
 
 /**
- * One closed tile of an Inicio (E-D01 «Mosaico», E-K06; stat card §6): its line
+ * One closed tile of the Coordinator's Inicio (E-K06; stat card §6): its line
  * icon on a 36 pt rosa 100 disc and an optional tag on top, the figure in
- * `cifra` (counts and amounts alike, audit SC-09), what it counts, and an
- * optional sub-line («Esperado», «Contado · 2 sucursales»). Tiles in a row
- * share one height. The whole tile opens its list. The administrator's and
- * the coordinator's Inicio share it.
+ * `cifra` (audit SC-09) and what it counts. Tiles in a row share one height.
+ * The whole tile opens its list. The Administrator's has its own `HomeBox` (8D).
  */
 export function HomeTile({
   figure,
@@ -24,25 +21,19 @@ export function HomeTile({
   label,
   onPress,
   pill,
-  pillTone,
-  sub,
   testID,
 }: {
   figure: string;
   icon: GlyphName;
   label: string;
   onPress: () => void;
-  /** The tag on top, such as «2 por pagar», «Sin cerrar» or «Al día». */
+  /** The tag on top, such as «Por aprobar». */
   pill?: string;
-  /** The tag's tone; E-D01f's cash difference is solid Destructivo. */
-  pillTone?: StatePillTone;
-  /** A quiet line under the label, such as «Esperado». */
-  sub?: string;
   testID?: string;
 }) {
   return (
     <Pressable
-      accessibilityLabel={[label, figure, pill, sub].filter(Boolean).join(", ")}
+      accessibilityLabel={[label, figure, pill].filter(Boolean).join(", ")}
       accessibilityRole="button"
       onPress={onPress}
       style={({ pressed }) => [styles.tile, pressed && styles.pressed]}
@@ -53,10 +44,7 @@ export function HomeTile({
           <Glyph color={colors.text} name={icon} size={18} strokeWidth={1.7} />
         </View>
         {pill === undefined ? null : (
-          <ExceptionPill
-            testID={testID === undefined ? undefined : `${testID}-pill`}
-            tone={pillTone}
-          >
+          <ExceptionPill testID={testID === undefined ? undefined : `${testID}-pill`}>
             {pill}
           </ExceptionPill>
         )}
@@ -68,11 +56,6 @@ export function HomeTile({
       <Text style={styles.label} textBreakStrategy="balanced" variant="compacto-600">
         {label}
       </Text>
-      {sub === undefined ? null : (
-        <Text numberOfLines={1} variant="pestana">
-          {sub}
-        </Text>
-      )}
     </Pressable>
   );
 }
@@ -84,7 +67,7 @@ export const unknownFigure = "—";
 export const countFigure = (count: number | undefined): string =>
   count === undefined ? unknownFigure : String(count);
 
-/** A tile with nothing pending (not drawn on E-D01). */
+/** Nothing pending, on the Administrator's Inicio. */
 export const allClearPill = "Al día";
 
 const styles = StyleSheet.create({

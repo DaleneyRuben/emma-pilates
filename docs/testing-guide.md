@@ -2030,8 +2030,8 @@ under «Planes disponibles» at their full price, with no Credit notice
 187 E3): her initials, «Mariana Peña · <plan>», «A cobrar» and the amount
 large, «N clases · Bs …» (the list price) and «Descuento · −Bs N» when there
 is a founder price. «Cómo paga» offers two large options, **Efectivo**
-(«Entra a la caja de hoy») and **QR** («Subes el comprobante»); the chosen
-one is Rosa profundo. «Empieza» is a strip of days (on a renewal, «el actual
+and **QR**, with neither chosen on entry: tap **Efectivo** (15A, Test 287 C);
+the chosen one is Rosa profundo. «Empieza» is a strip of days (on a renewal, «el actual
 vence el …» beside it). **Pide factura** is a switch («Sin factura si no la
 pide» while off; PAY-007): on, it shows NIT o CI and Nombre o razón social,
 prefilled from her last sale («Datos de su última compra. Confírmalos con la
@@ -6962,7 +6962,9 @@ build (Test 46).
    her inbox without a new reminder.
 4. **The push**, when a development build is registered (Test 46), plays
    the standard sound and shows the same title and text as the inbox, with the
-   phone locked too (11C). Tapping it opens Mis reservas. An Evaluation's
+   phone locked too (11C). Tapping it opens Mis reservas. A phone that was
+   off gets it only while it is true: not after the midnight that follows a
+   «mañana», nor once the class has started. It stays in the inbox. An Evaluation's
    reminder still says only «Recordatorio» / «Tienes una cita próxima. Abre la
    app para ver el detalle.»
 
@@ -7134,11 +7136,13 @@ model. Use a disposable database.
    «Cargando el informe…». A failed read says «No pudimos cargar el
    informe.» with «Reintentar».
 2. **A question.** The field is «Pregunta sobre el mes» and the button is
-   «Preguntar». An empty field does not ask. «ocupación» answers with the
-   occupancy percent. «clientas activas» answers with the active-client
-   count. Anything else, including a person's name, answers «Solo puedo
-   responder sobre los indicadores del mes. Pregunta por la ocupación o por
-   las clientas activas.» A question longer than 200 characters, or a month
+   «Preguntar». An empty field does not ask. «lugares» or «ocupación»
+   answers «En noviembre, de cada 10 lugares, 7 se reservaron.»; from 95 %,
+   «casi todos los lugares», and «todos» only at 100 %; a month without
+   classes, «No se dieron clases en agosto.» «clientas con plan» or «clientas
+   activas» answers «En noviembre, 41 clientas tuvieron plan.» Anything else,
+   including a person's name, answers «Solo puedo responder sobre el mes.
+   Pregunta por los lugares, las clientas con plan o las clases canceladas.» A question longer than 200 characters, or a month
    that is not `YYYY-MM`, gets `400 invalid_request`.
 3. **Who may read it.**
    `GET /api/v1/administrator/reports/narrative?month=YYYY-MM` and
@@ -7349,6 +7353,37 @@ Branch, up to the moment of the close.
 10. Check AW151 at 1440 px and 420 px (the rows become compact cards: the date,
     «Contado · Diferencia», the status), and `GET /api/v1/administrator/cash-closes?branchId=…&month=…` as
     the Assistant answers `403`. Then `dropdb pilates_test_cash`.
+11. **«¿Qué pasó?», the server's part (17B, 2026-12-24; migration
+    `20261224090000_cash_close_explanations`).** Close a Branch with money
+    missing and no note, then
+    `POST /api/v1/cash-closes/<id>/explanations` with an `Idempotency-Key` and
+    `{"reason":"wrong_change","detail":null,"replacesId":null}`. Expected:
+    `201`, one row in `back_office.cash_close_explanations` with revision 1,
+    and a `cash_close.explained` audit record without any free text.
+    - The same key again: the same answer and still one row. Another key with
+      `replacesId` null: `409` `cash_close_explanation_changed`. With the id
+      of the answer it replaces: `201`, revision 2, and the first row stays.
+      An `UPDATE` or `DELETE` in `psql` is refused.
+    - Money missing takes `wrong_change` and `paid_from_drawer`; money left
+      over, `overcharged` and `unrecorded_payment`; both, `unknown` and
+      `other`. One of the other sign, `other` with no `detail` or over 500
+      letters, or a `detail` with another reason: `400`
+      `invalid_back_office_value`. A close that matches: `409`
+      `cash_close_without_difference`.
+    - Camila on a close of Urubó: `403` `branch_not_assigned`. The
+      Coordinator, a Trainer, a Nutritionist or a Client: `403`
+      `back_office_access_denied`.
+    - `GET /api/v1/cash-closes/today` the next day brings in `toExplain` the
+      latest earlier close with a difference, no note and no answer, for
+      seven days. Once answered, it is the next earlier one, or null.
+    - In the Administrator's month each close brings `explanation` (the latest
+      answer) and `unexplained`, true only for closes made with this server:
+      their `cash_close.recorded` record has `asksExplanation`.
+
+    Specs: `back-office-cash-close-explanations.integration-spec.ts`,
+    `back-office-cash-close-unexplained.integration-spec.ts`,
+    `cash-close-explanation-rules.spec.ts`, `back-office-cash-close.e2e-spec.ts`,
+    `store-review-wall-gaps.integration-spec.ts`.
 
 ## Test 77: work as the Coordinator (IDN-009)
 
@@ -10845,10 +10880,9 @@ the Bookings it held, written by the same recompute as the session facts.
    promedia 0,1 alumnas.» (one cancellation: «1 se canceló»). Without
    cancellations the sentence stays «… promedia N alumnas en N clases.».
 10. **Pregunta sobre el mes.** «¿Por qué hubo tantas clases canceladas?»
-    answers «Se cancelaron 54 clases por no llegar al mínimo de reservas, y
-    se dictaron 35.»; a month without them «Ninguna clase se canceló por no
-    llegar al mínimo de reservas.». The refusal now reads «… Pregunta por la
-    ocupación, las clientas activas o las clases canceladas.». «Informe del
+    answers «En noviembre se cancelaron 54 clases porque hubo pocas
+    reservas.»; a month without them «En noviembre no se canceló ninguna clase
+    por pocas reservas.» (9F; the refusal is in Test 103). «Informe del
     mes» adds «Se cancelaron N clases por no llegar al mínimo de reservas.»
     when there were any. `GET administrator/reports/kpis` returns
     `minimumCancellations` (a count, also for the Coordinator).
@@ -13209,14 +13243,9 @@ L. **Staff payments (owner, 2026-11-28; boards E-D01, E-D31–E-D34,
       moves to Pagado with **Ver comprobante**, and the Salary Payment
       carries the amount and day chosen.
    5. **Staff app, Administrator home (E-D01).** Paola's **Pagos** opens
-      the Mosaico: the block «Por confirmar · N · Bs … en total» (it opens
-      the payments to confirm), the tiles Sueldos («N por pagar»), Caja de
-      hoy («Sin cerrar» while a Branch is open), Fallas de equipos
-      («Abiertas», opening the busiest Branch) and Pausas («Por
-      revisar»), and the row «Facturas por subir · N». A tile with nothing
-      pending says «Al día»; with no payment to confirm the block is the
-      small «Todo al día» card; after confirming a payment she lands back
-      on the home with the toast. «Cancelar una clase» is in Horario only.
+      the payments to confirm and eight boxes (since 1.7.0, Test 287 A);
+      after confirming a payment she lands back on the home with the
+      toast. «Cancelar una clase» is in Horario only.
    6. **Sueldos del personal (E-D31).** The Sueldos tile opens «Por pagar ·
       N · Bs … en total» and the cards Por pagar / Más adelante / Pagado,
       with «QR con problema», «Desde el 8 dic» or «Pagado el 25 nov» under
@@ -16189,7 +16218,27 @@ H. **A friend from the desk.** The Assistant invites a Client with the host's co
 
 Specs: `invite-reward-every-friend.integration-spec.ts`, `invite-reward-kept.integration-spec.ts`, `invite-code-from-the-desk.integration-spec.ts`, `invite-reward-any-order.integration-spec.ts`, `invitation-before-opening.integration-spec.ts`.
 
-## Test 287: the receipt beside what to check (2026-12-24)
+## Test 287: the design improvements of 1.7.0, Staff app (owner, 2026-12-24)
+
+No server, contract or native change. Walk each part on a phone, one of 320, with large letters, on an Android tablet and on an iPad on its side.
+
+A. **The Administrator's Inicio (8D).** The payments to confirm lead; under them eight boxes that never change place: Sueldos, Caja de hoy, Fallas, Pausas, Asistencia, Días libres, Clientas, Facturas. Two in a row on a phone; on a tablet the payments go across and the boxes stand four in a row.
+   - What waits carries its figure and a soft shadow: «Bs 4.200 · Sueldos · 2 por pagar», «Bs 850 · Caja de hoy · Esperado · sin cerrar», «6 · Clientas · Para contactar», «4 · Facturas · Por subir». What does not is low, with a fine line and «Al día» («Cuadra» for the cash once every Branch closed).
+   - With no payment waiting and all eight up to date: «Todo al día · No hay pagos por confirmar». With no payment but something else waiting, only «No hay pagos por confirmar». Both open Pagos, for «Revisados».
+   - Close a cash box short of Bs 20: «Faltan Bs 20» in red; a tablet adds «· 1 sucursal».
+   - A count that cannot be read shows «—», never «Al día», under «No pudimos cargar lo de hoy.» and **Reintentar**.
+   - An amount too long for its box, or large letters: the icon goes, the amount stays whole. While it loads, the grey shapes are those of the boxes.
+   - The Coordinator's Inicio is as before.
+
+B. **Titles over their column on a tablet (10A).** The title, its line above and the bell share the left and right edges of what is under them: Mis pagos, the Coordinator's Inicio and Mi agenda (560), Hoy (640), Cerrar caja and Caja cerrada (520, the title does not jump when it closes). The same while they load and when they could not. Beside an open class, evaluation or month the title stays at the screen's left, over the list. A phone is as before.
+
+C. **Cash or QR at the desk (15A).** As Assistant or Coordinator, open a Client, **Registrar pago** and a Plan. «Cómo paga» shows Efectivo and QR, each with its icon, and neither chosen; the button is off and reads «Elige cómo paga»; the Branch, with several, is «Sucursal de la venta» and the card on top has no «Por confirmar». Choose a day and **Pide factura** first: they stay when you choose. **Efectivo** gets a check, the Branch becomes «Sucursal donde recibes el efectivo» and the button **Confirmar Bs N en efectivo**. **QR** shows the QR and «Por confirmar». With the network off, tap QR: «No pudimos mostrar el QR. Inténtalo de nuevo.» stands over the button and neither way is chosen; the same after closing «El precio cambió» from QR. On a tablet and a landscape iPad the arrow and «Registrar pago» start where the card starts (520). On a phone of 320, or of 360 with large letters, the two ways stand one under the other.
+
+D. **«¿Qué pasó?» with the cash (17B; the server's part is Test 76, step 11).** As Assistant, close Caja with less money than expected and no note. Once the confirmation goes, a sheet rises by itself: «Faltan Bs 10», «¿Qué pasó?» and Di mal el cambio, Pagué algo con la caja, No sé qué pasó, Otra cosa. One tap saves and Caja shows «Qué pasó» with the answer and **Corregir**. With money left over the first two are Cobré de más and Falta registrar un cobro. **Otra cosa** asks for words (**Guardar** stays off while empty, 500 letters at most; the arrow goes back). Close the sheet with the X: **Decir qué pasó** stays. **Corregir** opens on the answer it has, marked. With the network off, tap an answer: «No pudimos guardar tu respuesta. Inténtalo de nuevo.» over the answers. Answer from a second phone first: «Otra persona ya respondió.» and the answer that stayed. The next day a rose card over the count reads «Ayer faltaron Bs 10» («El mar 24 …» later), for seven days or until answered; what was typed in the count stays. Nothing is asked when the cash matches or there was a note. As Administrator, the same from Pagos. On a tablet and a landscape iPad the sheet is centred. On an iPhone, check that the question really opens after the confirmation.
+
+Specs: `cash-close-explanation.spec.tsx`; `administrator-home.spec.tsx`, `home-box.spec.tsx`; `payment-method-options.spec.tsx`, `register-payment-*.spec.tsx`, `coordinator-sale-form.spec.tsx`, `assistant-tablet.spec.tsx`; `screen-header.spec.tsx`, `staff-pay-tablet.spec.tsx`, `coordinator-home.spec.tsx`, `today-screen.spec.tsx`, `cash-close-tablet.spec.tsx`, `agenda-loading.spec.tsx`, `trainer-agenda-week.spec.tsx`, `agenda-next-appointment.spec.tsx`.
+
+## Test 288: the receipt beside what to check (2026-12-24)
 
 Admin web, Dinero › Pagos, with a pending transfer. 1A of the owner's review. No contract change.
 
@@ -16203,7 +16252,7 @@ G. **Decided meanwhile.** Confirm it in another window first: this one shows **E
 
 Specs: `payment-review.spec.tsx`, `payment-decision.spec.tsx`, `payment-decision-start-date.spec.tsx`, `payments-page.spec.tsx`.
 
-## Test 288: who teaches each class of the week (2026-12-24)
+## Test 289: who teaches each class of the week (2026-12-24)
 
 Admin web, Horario. 4A of the owner's review. No contract change. The phone and an upright tablet keep their list.
 
@@ -16215,7 +16264,7 @@ E. **The browser's own letter size at 20 px:** the hours grow and nothing is cut
 
 Specs: `schedule-names.spec.tsx`, `block-names.spec.ts`, `schedule-week-look.spec.tsx`, `cancelled-sessions.spec.tsx`.
 
-## Test 289: which class is about to be cancelled (2026-12-24)
+## Test 290: which class is about to be cancelled (2026-12-24)
 
 Admin web, Horario. 16B of the owner's review. No contract change.
 
@@ -16226,7 +16275,7 @@ D. **Too late.** Let the class start with the dialog open and confirm: it closes
 
 Specs: `class-to-end.spec.tsx`, `cancel-session-window.spec.tsx`, `cancel-session-unreached.spec.tsx`, `session-edit.spec.tsx`.
 
-## Test 290: El mes, Dinero and Meta del mes in everyday words (2026-12-24)
+## Test 291: El mes, Dinero and Meta del mes in everyday words (2026-12-24)
 
 Admin web, Informes. 9F of the owner's review. No contract change. It replaces what the older tests say of «Informe del mes», «Recalcular», «Totales por mes», «Mes contra mes», «Ingreso devengado» and the tabs Reporte and Finanzas.
 

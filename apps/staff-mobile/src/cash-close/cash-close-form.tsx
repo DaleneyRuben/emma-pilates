@@ -13,11 +13,12 @@ import {
   Text,
 } from "@pilates/mobile-core";
 import { randomUUID } from "expo-crypto";
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { StyleSheet, TextInput, View } from "react-native";
 
 import { RowCard } from "../ui/card-pieces";
 import { ValueRow } from "../ui/value-row";
+import { asksExplanation } from "./cash-close-explanation";
 import { CashCloseFrame } from "./cash-close-frame";
 import {
   cashCloseFailure,
@@ -36,7 +37,11 @@ const problemCode = (body: unknown): string | null => {
   return typeof code === "string" ? code : null;
 };
 
-/** One close at a time per Branch, with the key that lets a lost response replay. */
+/**
+ * One close at a time per Branch, with the key that lets a lost response
+ * replay. A close whose difference will be asked about (17B) waits in
+ * `left` until the confirmation has left the screen: iOS shows one sheet at a time.
+ */
 export function useRecordCashClose(
   branchId: string,
   fetcher: typeof globalThis.fetch,
@@ -45,6 +50,7 @@ export function useRecordCashClose(
   const [idempotencyKey] = useState(() => randomUUID());
   const [submitting, setSubmitting] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
+  const waiting = useRef<CashCloseDto | null>(null);
   const record = async (countedCentavos: number, note: string | null) => {
     setSubmitting(true);
     setFailure(null);
@@ -55,7 +61,8 @@ export function useRecordCashClose(
         fetcher,
       );
       if (response.status === 201) {
-        await onClosed(response.data, null);
+        if (asksExplanation(response.data)) waiting.current = response.data;
+        else await onClosed(response.data, null);
         return;
       }
       const code = problemCode(response.data);
@@ -68,7 +75,13 @@ export function useRecordCashClose(
       setSubmitting(false);
     }
   };
-  return { failure, record, submitting };
+  /** The confirmation has left the screen. */
+  const left = () => {
+    const close = waiting.current;
+    waiting.current = null;
+    if (close !== null) void onClosed(close, null);
+  };
+  return { failure, left, record, submitting };
 }
 
 /**
@@ -111,7 +124,7 @@ export function CashCloseForm({
   const [focused, setFocused] = useState(false);
   const [noting, setNoting] = useState(false);
   const [countTop, setCountTop] = useState<number | null>(null);
-  const { failure, record, submitting } = useRecordCashClose(branch.id, fetcher, onClosed);
+  const { failure, left, record, submitting } = useRecordCashClose(branch.id, fetcher, onClosed);
   const countedCentavos = parseCountedCentavos(counted);
   const differenceCentavos = countedCentavos === null ? null : countedCentavos - expectedCentavos;
   const difference = differenceCentavos === null ? null : describeDifference(differenceCentavos);
@@ -254,6 +267,8 @@ export function CashCloseForm({
         }
         onConfirm={() => void close()}
         onDismiss={() => setConfirming(false)}
+        onDismissed={left}
+        testID="cash-close-confirmation"
         title="¿Cerrar la caja de hoy?"
         tone="primary"
         visible={confirming}

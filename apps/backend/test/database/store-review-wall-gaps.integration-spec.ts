@@ -1,13 +1,16 @@
 import { randomUUID } from 'node:crypto';
 import { readReferralPage } from '../../src/booking/administration/referral-page';
 import { readReferralsOfHost } from '../../src/booking/payments/listed-referrals';
+import { createPrismaCashCloseExplanations } from '../../src/back-office/cash-close/prisma-cash-close-explanations';
 import { createAttendanceReminderJob } from '../../src/booking/sessions/attendance-reminder-job';
 import { acrossStoreReviewWall } from '../../src/database/store-review-scope';
+import type { AuthenticatedPrincipal } from '../../src/system-identity/authentication/resolve-authenticated-principal';
 import { createPrismaFeedbackStore } from '../../src/system-identity/feedback/prisma-feedback-store';
 import { bookingClock } from './booking-command-test-support';
 import {
   startStoreReviewWorld,
   type StoreReviewWorld,
+  type StudioSide,
 } from './store-review-test-support';
 
 const hour = 60 * 60 * 1_000;
@@ -167,5 +170,72 @@ describe('the store-review wall, second pass (AFT-039)', () => {
       true,
     );
     expect(recipients).toHaveLength(2);
+  });
+
+  it('keeps a Cash Close and its explanation on its own side (17B)', async () => {
+    const closeAt = async ({ branchId, accountId }: StudioSide) => {
+      const close = await world.raw.cashClose.create({
+        data: {
+          branchId,
+          businessDate: new Date('2026-09-01T00:00:00.000Z'),
+          expectedCentavos: 1_000,
+          cashPaymentCount: 1,
+          countedCentavos: 500,
+          closedByAccountId: accountId,
+          closedAt: bookingClock,
+        },
+      });
+      const explanation = await world.raw.cashCloseExplanation.create({
+        data: {
+          cashCloseId: close.id,
+          revision: 1,
+          reason: 'unknown',
+          explainedByAccountId: accountId,
+          explainedAt: bookingClock,
+        },
+      });
+      const principal: AuthenticatedPrincipal = {
+        accountId,
+        authenticationSessionId: randomUUID(),
+        identity: {
+          kind: 'staff',
+          staffMemberId: randomUUID(),
+          role: 'administrator',
+          branchIds: [],
+        },
+      };
+      return { close, explanation, principal };
+    };
+    const real = await closeAt(world.real);
+    const review = await closeAt(world.review);
+    const explain = (own: typeof real, other: typeof real) =>
+      createPrismaCashCloseExplanations(world.prisma, {
+        now: () => bookingClock,
+      }).explainCashClose(
+        {
+          cashCloseId: other.close.id,
+          reason: 'wrong_change',
+          detail: null,
+          replacesId: other.explanation.id,
+        },
+        own.principal,
+        randomUUID(),
+      );
+    for (const [scope, own, other] of [
+      ['real', real, review],
+      ['review', review, real],
+    ] as const) {
+      await expect(
+        world.as(scope, () =>
+          world.prisma.cashCloseExplanation.findMany({ select: { id: true } }),
+        ),
+      ).resolves.toEqual([{ id: own.explanation.id }]);
+      await expect(
+        world.as(scope, () => explain(own, other)),
+      ).rejects.toMatchObject({ code: 'cash_close_not_found' });
+    }
+    await expect(
+      world.as('real', () => explain(real, real)),
+    ).resolves.toMatchObject({ reason: 'wrong_change' });
   });
 });

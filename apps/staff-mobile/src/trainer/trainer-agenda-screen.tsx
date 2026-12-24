@@ -97,11 +97,13 @@ export function TrainerAgendaScreen({
   const firstName = profile.data?.status === 200 ? profile.data.data.name.split(" ")[0] : undefined;
   const gender = profile.data?.status === 200 ? profile.data.data.gender : undefined;
   const isToday = selectedDate === today;
-  const header = (
+  // 10A: over her one column the greeting keeps its edges; over the day beside a list, the screen's.
+  const header = (beside: boolean) => (
     <RootHeader
       bell
       eyebrow={`${staffRoleLabel("trainer", gender)} · ${dayHeading(today)}`}
       label="Mi agenda"
+      tabletWidth={beside ? undefined : 560}
       title={firstName === undefined ? "Hola" : `Hola, ${firstName}`}
     />
   );
@@ -129,7 +131,7 @@ export function TrainerAgendaScreen({
   if (schedule.isPending)
     return (
       <Screen style={styles.screen}>
-        {header}
+        {header(false)}
         {/* E-A12 / E-A12T: the next class's card first, as when it has loaded. */}
         <View style={[styles.loading, tablet && styles.tablet]} testID="agenda-loading">
           <BoneMainCard height={150} />
@@ -144,11 +146,13 @@ export function TrainerAgendaScreen({
   if (schedule.data?.status !== 200 || readFailed(schedule))
     return (
       <Screen style={styles.screen}>
-        {header}
-        <QueryFailure
-          label="No pudimos cargar tu agenda."
-          onRetry={() => void schedule.refetch()}
-        />
+        {header(false)}
+        <View style={[styles.fill, tablet && styles.tablet]}>
+          <QueryFailure
+            label="No pudimos cargar tu agenda."
+            onRetry={() => void schedule.refetch()}
+          />
+        </View>
       </Screen>
     );
 
@@ -240,7 +244,7 @@ export function TrainerAgendaScreen({
   );
   return (
     <Screen style={styles.screen}>
-      {header}
+      {header(split)}
       {split ? (
         <FootColumn style={styles.split} testID="agenda-split">
           <View style={styles.half}>{body}</View>
@@ -283,6 +287,7 @@ const styles = StyleSheet.create({
   tablet: { alignSelf: "center", maxWidth: 560, width: "100%" },
   split: { flex: 1, flexDirection: "row", gap: spacing.xl },
   loading: { gap: spacing.smLg, paddingTop: spacing.md },
+  fill: { flex: 1 },
   screen: { paddingHorizontal: spacing.lg },
   // The week is a closed card, its label inside (board I01, 344u).
   week: {

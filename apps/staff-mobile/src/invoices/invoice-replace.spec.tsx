@@ -39,7 +39,7 @@ async function openIssued() {
       )}
     />,
   );
-  await fireEvent.press(await screen.findByRole("button", { name: "Facturas por subir, 1" }));
+  await fireEvent.press(await screen.findByRole("button", { name: "Facturas, 1, Por subir" }));
   await fireEvent.press(await screen.findByRole("button", { name: /Mariana Quiroga, NIT 123456/ }));
   expect(await screen.findByText("factura-000123.jpg")).toBeOnTheScreen();
   await fireEvent.press(screen.getByRole("button", { name: "Reemplazar" }));

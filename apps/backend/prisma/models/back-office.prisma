@@ -461,11 +461,32 @@ model CashClose {
   createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   branch            Branch   @relation(fields: [branchId], references: [id], onDelete: Restrict)
   closedByAccount   Account  @relation("CashCloseClosedBy", fields: [closedByAccountId], references: [id], onDelete: Restrict)
+  explanations      CashCloseExplanation[]
 
   @@unique([branchId, businessDate])
   @@index([businessDate])
   @@index([closedByAccountId])
   @@map("cash_closes")
+  @@schema("back_office")
+}
+
+/// Why a Cash Close did not match (17B): correcting it adds a revision; the
+/// one before stays, and the database refuses any edit or deletion.
+model CashCloseExplanation {
+  id                   String    @id @default(uuid()) @db.Uuid
+  cashCloseId          String    @map("cash_close_id") @db.Uuid
+  revision             Int
+  reason               String
+  detail               String?
+  explainedByAccountId String    @map("explained_by_account_id") @db.Uuid
+  explainedAt          DateTime  @map("explained_at") @db.Timestamptz(3)
+  createdAt            DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  cashClose            CashClose @relation(fields: [cashCloseId], references: [id], onDelete: Restrict)
+  explainedByAccount   Account   @relation("CashCloseExplainedBy", fields: [explainedByAccountId], references: [id], onDelete: Restrict)
+
+  @@unique([cashCloseId, revision])
+  @@index([explainedByAccountId])
+  @@map("cash_close_explanations")
   @@schema("back_office")
 }
 

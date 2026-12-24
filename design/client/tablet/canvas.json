@@ -92,7 +92,7 @@
    "y": 300,
    "w": 834,
    "h": 1194,
-   "title": "10T · Pago por transferencia"
+   "title": "10T · Pago · al entrar"
   },
   "11T Estado del Pago (Tablet).dc.html": {
    "x": 11294,
@@ -540,7 +540,7 @@
    "y": 10356,
    "w": 834,
    "h": 1194,
-   "title": "12Tu · Mi plan · la recomendación semanal en Detalles"
+   "title": "12Tu · Mi plan · «Recomendado: 4 clases por semana» en Detalles"
   },
   "18Tu-perfil-el-estudio.dc.html": {
    "x": 4670,
@@ -1325,6 +1325,517 @@
    "w": 800,
    "h": 1280,
    "title": "11Tb3 · Pago confirmado · plan por empezar, tableta Android"
+  },
+  "12T-mi-plan-horizontal.dc.html": {
+   "x": 0,
+   "y": 31420,
+   "w": 1194,
+   "h": 834,
+   "title": "12T · Mi plan, horizontal"
+  },
+  "12T-mi-plan-android.dc.html": {
+   "x": 1274,
+   "y": 31420,
+   "w": 800,
+   "h": 1280,
+   "title": "12T · Mi plan, tableta Android"
+  },
+  "12Tp-mi-plan-por-terminar.dc.html": {
+   "x": 2154,
+   "y": 31420,
+   "w": 834,
+   "h": 1194,
+   "title": "12Tp · Mi plan · por vencer, con 5 días o menos"
+  },
+  "12Tp-mi-plan-por-terminar-horizontal.dc.html": {
+   "x": 3068,
+   "y": 31420,
+   "w": 1194,
+   "h": 834,
+   "title": "12Tp · Mi plan · por vencer, con 5 días o menos, horizontal"
+  },
+  "12Tp-mi-plan-por-terminar-android.dc.html": {
+   "x": 4342,
+   "y": 31420,
+   "w": 800,
+   "h": 1280,
+   "title": "12Tp · Mi plan · por vencer, con 5 días o menos, tableta Android"
+  },
+  "12Tk-mi-plan-clase-de-invitada.dc.html": {
+   "x": 5222,
+   "y": 31420,
+   "w": 834,
+   "h": 1194,
+   "title": "12Tk · Mi plan · clase gratis de invitada"
+  },
+  "12Tk-mi-plan-clase-de-invitada-horizontal.dc.html": {
+   "x": 6136,
+   "y": 31420,
+   "w": 1194,
+   "h": 834,
+   "title": "12Tk · Mi plan · clase gratis de invitada, horizontal"
+  },
+  "12Tk-mi-plan-clase-de-invitada-android.dc.html": {
+   "x": 7410,
+   "y": 31420,
+   "w": 800,
+   "h": 1280,
+   "title": "12Tk · Mi plan · clase gratis de invitada, tableta Android"
+  },
+  "12Tu-mi-plan-recomendacion-horizontal.dc.html": {
+   "x": 0,
+   "y": 32900,
+   "w": 1194,
+   "h": 834,
+   "title": "12Tu · Mi plan · «Recomendado: 4 clases por semana» en Detalles, horizontal"
+  },
+  "12Tu-mi-plan-recomendacion-android.dc.html": {
+   "x": 1274,
+   "y": 32900,
+   "w": 800,
+   "h": 1280,
+   "title": "12Tu · Mi plan · «Recomendado: 4 clases por semana» en Detalles, tableta Android"
+  },
+  "12Tw-mi-plan-en-pausa.dc.html": {
+   "x": 2154,
+   "y": 32900,
+   "w": 834,
+   "h": 1194,
+   "title": "12Tw · Mi plan · en pausa"
+  },
+  "12Tw-mi-plan-en-pausa-horizontal.dc.html": {
+   "x": 3068,
+   "y": 32900,
+   "w": 1194,
+   "h": 834,
+   "title": "12Tw · Mi plan · en pausa, horizontal"
+  },
+  "12Tw-mi-plan-en-pausa-android.dc.html": {
+   "x": 4342,
+   "y": 32900,
+   "w": 800,
+   "h": 1280,
+   "title": "12Tw · Mi plan · en pausa, tableta Android"
+  },
+  "12Tx-mi-plan-pausa-aprobada-con-proximo-plan.dc.html": {
+   "x": 5222,
+   "y": 32900,
+   "w": 834,
+   "h": 1194,
+   "title": "12Tx · Mi plan · pausa aprobada, con el próximo plan ya pagado"
+  },
+  "12Tx-mi-plan-pausa-aprobada-con-proximo-plan-horizontal.dc.html": {
+   "x": 6136,
+   "y": 32900,
+   "w": 1194,
+   "h": 834,
+   "title": "12Tx · Mi plan · pausa aprobada, con el próximo plan ya pagado, horizontal"
+  },
+  "12Tx-mi-plan-pausa-aprobada-con-proximo-plan-android.dc.html": {
+   "x": 7410,
+   "y": 32900,
+   "w": 800,
+   "h": 1280,
+   "title": "12Tx · Mi plan · pausa aprobada, con el próximo plan ya pagado, tableta Android"
+  },
+  "10T-pago-horizontal.dc.html": {
+   "x": 0,
+   "y": 34380,
+   "w": 1194,
+   "h": 834,
+   "title": "10T · Pago · al entrar, horizontal"
+  },
+  "10T-pago-android.dc.html": {
+   "x": 1274,
+   "y": 34380,
+   "w": 800,
+   "h": 1280,
+   "title": "10T · Pago · al entrar, tableta Android"
+  },
+  "10Tb-pago-con-factura.dc.html": {
+   "x": 2154,
+   "y": 34380,
+   "w": 834,
+   "h": 1194,
+   "title": "10Tb · Pago · comprobante listo y con factura"
+  },
+  "10Tb-pago-con-factura-horizontal.dc.html": {
+   "x": 3068,
+   "y": 34380,
+   "w": 1194,
+   "h": 834,
+   "title": "10Tb · Pago · comprobante listo y con factura, horizontal"
+  },
+  "10Tb-pago-con-factura-android.dc.html": {
+   "x": 4342,
+   "y": 34380,
+   "w": 800,
+   "h": 1280,
+   "title": "10Tb · Pago · comprobante listo y con factura, tableta Android"
+  },
+  "10Tr-regulariza-tu-pago.dc.html": {
+   "x": 5222,
+   "y": 34380,
+   "w": 834,
+   "h": 1194,
+   "title": "10Tr · Regulariza tu pago · al entrar"
+  },
+  "10Tr-regulariza-tu-pago-horizontal.dc.html": {
+   "x": 6136,
+   "y": 34380,
+   "w": 1194,
+   "h": 834,
+   "title": "10Tr · Regulariza tu pago · al entrar, horizontal"
+  },
+  "10Tr-regulariza-tu-pago-android.dc.html": {
+   "x": 7410,
+   "y": 34380,
+   "w": 800,
+   "h": 1280,
+   "title": "10Tr · Regulariza tu pago · al entrar, tableta Android"
+  },
+  "10Tr2-regulariza-comprobante-listo.dc.html": {
+   "x": 0,
+   "y": 35860,
+   "w": 834,
+   "h": 1194,
+   "title": "10Tr2 · Regulariza tu pago · comprobante listo"
+  },
+  "10Tr2-regulariza-comprobante-listo-horizontal.dc.html": {
+   "x": 914,
+   "y": 35860,
+   "w": 1194,
+   "h": 834,
+   "title": "10Tr2 · Regulariza tu pago · comprobante listo, horizontal"
+  },
+  "10Tr2-regulariza-comprobante-listo-android.dc.html": {
+   "x": 2188,
+   "y": 35860,
+   "w": 800,
+   "h": 1280,
+   "title": "10Tr2 · Regulariza tu pago · comprobante listo, tableta Android"
+  },
+  "10Tr3-regulariza-comprobante-rechazado.dc.html": {
+   "x": 3068,
+   "y": 35860,
+   "w": 834,
+   "h": 1194,
+   "title": "10Tr3 · Regulariza tu pago · comprobante rechazado"
+  },
+  "10Tr3-regulariza-comprobante-rechazado-horizontal.dc.html": {
+   "x": 3982,
+   "y": 35860,
+   "w": 1194,
+   "h": 834,
+   "title": "10Tr3 · Regulariza tu pago · comprobante rechazado, horizontal"
+  },
+  "10Tr3-regulariza-comprobante-rechazado-android.dc.html": {
+   "x": 5256,
+   "y": 35860,
+   "w": 800,
+   "h": 1280,
+   "title": "10Tr3 · Regulariza tu pago · comprobante rechazado, tableta Android"
+  },
+  "01Tc-revisa-tu-correo-horizontal.dc.html": {
+   "x": 6136,
+   "y": 35860,
+   "w": 1194,
+   "h": 834,
+   "title": "01Tc · Revisa tu correo (registro), horizontal"
+  },
+  "01Tc-revisa-tu-correo-android.dc.html": {
+   "x": 7410,
+   "y": 35860,
+   "w": 800,
+   "h": 1280,
+   "title": "01Tc · Revisa tu correo (registro), tableta Android"
+  },
+  "01Tc2-revisa-tu-correo-reenviado.dc.html": {
+   "x": 0,
+   "y": 37340,
+   "w": 834,
+   "h": 1194,
+   "title": "01Tc2 · Revisa tu correo · después de reenviar"
+  },
+  "01Tc2-revisa-tu-correo-reenviado-horizontal.dc.html": {
+   "x": 914,
+   "y": 37340,
+   "w": 1194,
+   "h": 834,
+   "title": "01Tc2 · Revisa tu correo · después de reenviar, horizontal"
+  },
+  "01Tc2-revisa-tu-correo-reenviado-android.dc.html": {
+   "x": 2188,
+   "y": 37340,
+   "w": 800,
+   "h": 1280,
+   "title": "01Tc2 · Revisa tu correo · después de reenviar, tableta Android"
+  },
+  "01Tc3-revisa-tu-correo-rebotado.dc.html": {
+   "x": 3068,
+   "y": 37340,
+   "w": 834,
+   "h": 1194,
+   "title": "01Tc3 · Revisa tu correo · el correo no llegó"
+  },
+  "01Tc3-revisa-tu-correo-rebotado-horizontal.dc.html": {
+   "x": 3982,
+   "y": 37340,
+   "w": 1194,
+   "h": 834,
+   "title": "01Tc3 · Revisa tu correo · el correo no llegó, horizontal"
+  },
+  "01Tc3-revisa-tu-correo-rebotado-android.dc.html": {
+   "x": 5256,
+   "y": 37340,
+   "w": 800,
+   "h": 1280,
+   "title": "01Tc3 · Revisa tu correo · el correo no llegó, tableta Android"
+  },
+  "01To-revisa-tu-correo-opciones.dc.html": {
+   "x": 6136,
+   "y": 37340,
+   "w": 834,
+   "h": 1194,
+   "title": "01To · Revisa tu correo · hoja «¿No te llegó?»"
+  },
+  "01To-revisa-tu-correo-opciones-horizontal.dc.html": {
+   "x": 7050,
+   "y": 37340,
+   "w": 1194,
+   "h": 834,
+   "title": "01To · Revisa tu correo · hoja «¿No te llegó?», horizontal"
+  },
+  "01To-revisa-tu-correo-opciones-android.dc.html": {
+   "x": 0,
+   "y": 38820,
+   "w": 800,
+   "h": 1280,
+   "title": "01To · Revisa tu correo · hoja «¿No te llegó?», tableta Android"
+  },
+  "02Tr-inicio-en-pausa.dc.html": {
+   "x": 880,
+   "y": 38820,
+   "w": 834,
+   "h": 1194,
+   "title": "02Tr · Inicio · en pausa, sin días para reservar"
+  },
+  "02Tr-inicio-en-pausa-horizontal.dc.html": {
+   "x": 1794,
+   "y": 38820,
+   "w": 1194,
+   "h": 834,
+   "title": "02Tr · Inicio · en pausa, sin días para reservar, horizontal"
+  },
+  "02Tr-inicio-en-pausa-android.dc.html": {
+   "x": 3068,
+   "y": 38820,
+   "w": 800,
+   "h": 1280,
+   "title": "02Tr · Inicio · en pausa, sin días para reservar, tableta Android"
+  },
+  "02Tr2-inicio-en-pausa-ya-hay-dias-libres.dc.html": {
+   "x": 3948,
+   "y": 38820,
+   "w": 834,
+   "h": 1194,
+   "title": "02Tr2 · Inicio · la pausa termina pronto y ya hay días libres"
+  },
+  "02Tr2-inicio-en-pausa-ya-hay-dias-libres-horizontal.dc.html": {
+   "x": 4862,
+   "y": 38820,
+   "w": 1194,
+   "h": 834,
+   "title": "02Tr2 · Inicio · la pausa termina pronto y ya hay días libres, horizontal"
+  },
+  "02Tr2-inicio-en-pausa-ya-hay-dias-libres-android.dc.html": {
+   "x": 6136,
+   "y": 38820,
+   "w": 800,
+   "h": 1280,
+   "title": "02Tr2 · Inicio · la pausa termina pronto y ya hay días libres, tableta Android"
+  },
+  "02Tr3-inicio-pausa-por-empezar-con-clase.dc.html": {
+   "x": 7016,
+   "y": 38820,
+   "w": 834,
+   "h": 1194,
+   "title": "02Tr3 · Inicio · con una clase reservada antes de la pausa"
+  },
+  "02Tr3-inicio-pausa-por-empezar-con-clase-horizontal.dc.html": {
+   "x": 0,
+   "y": 40300,
+   "w": 1194,
+   "h": 834,
+   "title": "02Tr3 · Inicio · con una clase reservada antes de la pausa, horizontal"
+  },
+  "02Tr3-inicio-pausa-por-empezar-con-clase-android.dc.html": {
+   "x": 1274,
+   "y": 40300,
+   "w": 800,
+   "h": 1280,
+   "title": "02Tr3 · Inicio · con una clase reservada antes de la pausa, tableta Android"
+  },
+  "01Tb-crea-tu-cuenta-horizontal.dc.html": {
+   "x": 2154,
+   "y": 40300,
+   "w": 1194,
+   "h": 1085,
+   "title": "01Tb · Crea tu cuenta (registro), horizontal"
+  },
+  "01Tb3-crea-tu-cuenta-codigo-horizontal.dc.html": {
+   "x": 3428,
+   "y": 40300,
+   "w": 1194,
+   "h": 1242,
+   "title": "01Tb3 · Crea tu cuenta · con el código de una amiga, horizontal"
+  },
+  "01Tb-crea-tu-cuenta-android.dc.html": {
+   "x": 4702,
+   "y": 40300,
+   "w": 800,
+   "h": 1280,
+   "title": "01Tb · Crea tu cuenta (registro), tableta Android"
+  },
+  "01Tb3-crea-tu-cuenta-codigo-android.dc.html": {
+   "x": 5582,
+   "y": 40300,
+   "w": 800,
+   "h": 1280,
+   "title": "01Tb3 · Crea tu cuenta · con el código de una amiga, tableta Android"
+  },
+  "01Tb3-crea-tu-cuenta-codigo.dc.html": {
+   "x": 6462,
+   "y": 40300,
+   "w": 834,
+   "h": 1242,
+   "title": "01Tb3 · Crea tu cuenta · con el código de una amiga"
+  },
+  "27T-bienvenida-horizontal.dc.html": {
+   "x": 7376,
+   "y": 40300,
+   "w": 1194,
+   "h": 834,
+   "title": "27T · Bienvenida: una sola pantalla, la primera vez que entra, horizontal"
+  },
+  "27T-bienvenida-android.dc.html": {
+   "x": 0,
+   "y": 41780,
+   "w": 800,
+   "h": 1280,
+   "title": "27T · Bienvenida: una sola pantalla, la primera vez que entra, tableta Android"
+  },
+  "27Tb-bienvenida-invitada-horizontal.dc.html": {
+   "x": 880,
+   "y": 41780,
+   "w": 1194,
+   "h": 834,
+   "title": "27Tb · Bienvenida · invitada con su pase, horizontal"
+  },
+  "27Tb-bienvenida-invitada-android.dc.html": {
+   "x": 2154,
+   "y": 41780,
+   "w": 800,
+   "h": 1280,
+   "title": "27Tb · Bienvenida · invitada con su pase, tableta Android"
+  },
+  "12Tb-mi-plan-vencido.dc.html": {
+   "x": 3034,
+   "y": 41780,
+   "w": 834,
+   "h": 1194,
+   "title": "12Tb · Mi plan · vencido, con el aviso del 15 %"
+  },
+  "12Tb-mi-plan-vencido-horizontal.dc.html": {
+   "x": 3948,
+   "y": 41780,
+   "w": 1194,
+   "h": 834,
+   "title": "12Tb · Mi plan · vencido, con el aviso del 15 %, horizontal"
+  },
+  "12Tb-mi-plan-vencido-android.dc.html": {
+   "x": 5222,
+   "y": 41780,
+   "w": 800,
+   "h": 1280,
+   "title": "12Tb · Mi plan · vencido, con el aviso del 15 %, tableta Android"
+  },
+  "12Tb2-mi-plan-vencido-sin-aviso.dc.html": {
+   "x": 6102,
+   "y": 41780,
+   "w": 834,
+   "h": 1194,
+   "title": "12Tb2 · Mi plan · vencido, sin el aviso del 15 %"
+  },
+  "12Tb2-mi-plan-vencido-sin-aviso-horizontal.dc.html": {
+   "x": 7016,
+   "y": 41780,
+   "w": 1194,
+   "h": 834,
+   "title": "12Tb2 · Mi plan · vencido, sin el aviso del 15 %, horizontal"
+  },
+  "12Tb2-mi-plan-vencido-sin-aviso-android.dc.html": {
+   "x": 0,
+   "y": 43260,
+   "w": 800,
+   "h": 1280,
+   "title": "12Tb2 · Mi plan · vencido, sin el aviso del 15 %, tableta Android"
+  },
+  "11T-pago-en-revision-horizontal.dc.html": {
+   "x": 880,
+   "y": 43260,
+   "w": 1194,
+   "h": 834,
+   "title": "11T · Estado del pago · en revisión, horizontal"
+  },
+  "11T-pago-en-revision-android.dc.html": {
+   "x": 2154,
+   "y": 43260,
+   "w": 800,
+   "h": 1280,
+   "title": "11T · Estado del pago · en revisión, tableta Android"
+  },
+  "19Tv-aviso-de-clase-horizontal.dc.html": {
+   "x": 3034,
+   "y": 43260,
+   "w": 1194,
+   "h": 834,
+   "title": "19Tv · Aviso de clase · 3 horas antes, iPad horizontal"
+  },
+  "19Tv-aviso-de-clase-android.dc.html": {
+   "x": 4308,
+   "y": 43260,
+   "w": 800,
+   "h": 1280,
+   "title": "19Tv · Aviso de clase · 3 horas antes, tableta Android"
+  },
+  "19Tv2-aviso-primera-clase-horizontal.dc.html": {
+   "x": 5188,
+   "y": 43260,
+   "w": 1194,
+   "h": 834,
+   "title": "19Tv2 · Aviso de clase · su primera clase, el día antes, iPad horizontal"
+  },
+  "19Tv2-aviso-primera-clase-android.dc.html": {
+   "x": 6462,
+   "y": 43260,
+   "w": 800,
+   "h": 1280,
+   "title": "19Tv2 · Aviso de clase · su primera clase, el día antes, tableta Android"
+  },
+  "19Tl-notificaciones-no-se-marcaron.dc.html": {
+   "x": 7342,
+   "y": 43260,
+   "w": 834,
+   "h": 1194,
+   "title": "19Tl · Notificaciones · no se pudieron marcar como leídas"
+  },
+  "19Ts-notificaciones-pausa-aprobada-con-reserva-cancelada.dc.html": {
+   "x": 0,
+   "y": 44740,
+   "w": 834,
+   "h": 1194,
+   "title": "19Ts · Notificaciones · pausa aprobada, se canceló una reserva"
   }
  },
  "order": [
@@ -1513,7 +2024,80 @@
   "11Tb-pago-confirmado-android.dc.html",
   "11Tb3-pago-confirmado-plan-por-empezar.dc.html",
   "11Tb3-pago-confirmado-plan-por-empezar-horizontal.dc.html",
-  "11Tb3-pago-confirmado-plan-por-empezar-android.dc.html"
+  "11Tb3-pago-confirmado-plan-por-empezar-android.dc.html",
+  "12T-mi-plan-horizontal.dc.html",
+  "12T-mi-plan-android.dc.html",
+  "12Tp-mi-plan-por-terminar.dc.html",
+  "12Tp-mi-plan-por-terminar-horizontal.dc.html",
+  "12Tp-mi-plan-por-terminar-android.dc.html",
+  "12Tk-mi-plan-clase-de-invitada.dc.html",
+  "12Tk-mi-plan-clase-de-invitada-horizontal.dc.html",
+  "12Tk-mi-plan-clase-de-invitada-android.dc.html",
+  "12Tu-mi-plan-recomendacion-horizontal.dc.html",
+  "12Tu-mi-plan-recomendacion-android.dc.html",
+  "12Tw-mi-plan-en-pausa.dc.html",
+  "12Tw-mi-plan-en-pausa-horizontal.dc.html",
+  "12Tw-mi-plan-en-pausa-android.dc.html",
+  "12Tx-mi-plan-pausa-aprobada-con-proximo-plan.dc.html",
+  "12Tx-mi-plan-pausa-aprobada-con-proximo-plan-horizontal.dc.html",
+  "12Tx-mi-plan-pausa-aprobada-con-proximo-plan-android.dc.html",
+  "10T-pago-horizontal.dc.html",
+  "10T-pago-android.dc.html",
+  "10Tb-pago-con-factura.dc.html",
+  "10Tb-pago-con-factura-horizontal.dc.html",
+  "10Tb-pago-con-factura-android.dc.html",
+  "10Tr-regulariza-tu-pago.dc.html",
+  "10Tr-regulariza-tu-pago-horizontal.dc.html",
+  "10Tr-regulariza-tu-pago-android.dc.html",
+  "10Tr2-regulariza-comprobante-listo.dc.html",
+  "10Tr2-regulariza-comprobante-listo-horizontal.dc.html",
+  "10Tr2-regulariza-comprobante-listo-android.dc.html",
+  "10Tr3-regulariza-comprobante-rechazado.dc.html",
+  "10Tr3-regulariza-comprobante-rechazado-horizontal.dc.html",
+  "10Tr3-regulariza-comprobante-rechazado-android.dc.html",
+  "01Tc-revisa-tu-correo-horizontal.dc.html",
+  "01Tc-revisa-tu-correo-android.dc.html",
+  "01Tc2-revisa-tu-correo-reenviado.dc.html",
+  "01Tc2-revisa-tu-correo-reenviado-horizontal.dc.html",
+  "01Tc2-revisa-tu-correo-reenviado-android.dc.html",
+  "01Tc3-revisa-tu-correo-rebotado.dc.html",
+  "01Tc3-revisa-tu-correo-rebotado-horizontal.dc.html",
+  "01Tc3-revisa-tu-correo-rebotado-android.dc.html",
+  "01To-revisa-tu-correo-opciones.dc.html",
+  "01To-revisa-tu-correo-opciones-horizontal.dc.html",
+  "01To-revisa-tu-correo-opciones-android.dc.html",
+  "02Tr-inicio-en-pausa.dc.html",
+  "02Tr-inicio-en-pausa-horizontal.dc.html",
+  "02Tr-inicio-en-pausa-android.dc.html",
+  "02Tr2-inicio-en-pausa-ya-hay-dias-libres.dc.html",
+  "02Tr2-inicio-en-pausa-ya-hay-dias-libres-horizontal.dc.html",
+  "02Tr2-inicio-en-pausa-ya-hay-dias-libres-android.dc.html",
+  "02Tr3-inicio-pausa-por-empezar-con-clase.dc.html",
+  "02Tr3-inicio-pausa-por-empezar-con-clase-horizontal.dc.html",
+  "02Tr3-inicio-pausa-por-empezar-con-clase-android.dc.html",
+  "01Tb-crea-tu-cuenta-horizontal.dc.html",
+  "01Tb3-crea-tu-cuenta-codigo-horizontal.dc.html",
+  "01Tb-crea-tu-cuenta-android.dc.html",
+  "01Tb3-crea-tu-cuenta-codigo-android.dc.html",
+  "01Tb3-crea-tu-cuenta-codigo.dc.html",
+  "27T-bienvenida-horizontal.dc.html",
+  "27T-bienvenida-android.dc.html",
+  "27Tb-bienvenida-invitada-horizontal.dc.html",
+  "27Tb-bienvenida-invitada-android.dc.html",
+  "12Tb-mi-plan-vencido.dc.html",
+  "12Tb-mi-plan-vencido-horizontal.dc.html",
+  "12Tb-mi-plan-vencido-android.dc.html",
+  "12Tb2-mi-plan-vencido-sin-aviso.dc.html",
+  "12Tb2-mi-plan-vencido-sin-aviso-horizontal.dc.html",
+  "12Tb2-mi-plan-vencido-sin-aviso-android.dc.html",
+  "11T-pago-en-revision-horizontal.dc.html",
+  "11T-pago-en-revision-android.dc.html",
+  "19Tv-aviso-de-clase-horizontal.dc.html",
+  "19Tv-aviso-de-clase-android.dc.html",
+  "19Tv2-aviso-primera-clase-horizontal.dc.html",
+  "19Tv2-aviso-primera-clase-android.dc.html",
+  "19Tl-notificaciones-no-se-marcaron.dc.html",
+  "19Ts-notificaciones-pausa-aprobada-con-reserva-cancelada.dc.html"
  ],
  "notes": {
   "n-rediseno-nuevos": {
@@ -1571,6 +2155,13 @@
    "text": "Inicio sin plan y Pago confirmado · tableros nuevos",
    "kind": "title1",
    "maxW": 3000
+  },
+  "n-clientas-361": {
+   "x": 0,
+   "y": 31140,
+   "text": "Clientas 1.7.0 · tableros nuevos (seguimiento 361)",
+   "kind": "title1",
+   "maxW": 6000
   }
  },
  "designSystems": []

@@ -131,7 +131,7 @@ describe("«Compras sin terminar» in the staff app", () => {
   it("opens from the Administrator's Inicio, which counts both lists", async () => {
     const { screen } = await openInicio("administrator", studio([brenda, gilian, jimena]));
 
-    const entry = await screen.findByRole("button", { name: "Para contactar, 4" });
+    const entry = await screen.findByRole("button", { name: "Clientas, 4, Para contactar" });
     await fireEvent.press(entry);
 
     expect(await screen.findByRole("tab", { name: "Seguimiento · 1" })).toBeOnTheScreen();
@@ -154,7 +154,7 @@ describe("«Compras sin terminar» in the staff app", () => {
       }),
     );
 
-    expect(await screen.findByRole("button", { name: "Para contactar, Al día" })).toBeOnTheScreen();
+    expect(await screen.findByRole("button", { name: "Clientas, Al día" })).toBeOnTheScreen();
   });
 
   it("leads the Coordinator's Inicio, counts on her tab, and shows her the amounts", async () => {
