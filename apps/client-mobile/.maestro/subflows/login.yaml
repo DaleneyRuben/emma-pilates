@@ -12,6 +12,18 @@ appId: ${APP_ID}
     id: "login-password"
 - waitForAnimationToEnd
 - inputText: ${PASSWORD}
+# Android: the keyboard's own key sends the form or closes it over the button.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - pressKey: Enter
+      - waitForAnimationToEnd
+      - extendedWaitUntil:
+          notVisible:
+            id: "login-submit"
+          timeout: 8000
+          optional: true
 - repeat:
     times: 3
     while:
