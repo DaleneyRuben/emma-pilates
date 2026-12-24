@@ -9,6 +9,7 @@ import {
   segmentedBarClass,
 } from "../../components/ui/segmented";
 import { cn } from "../../lib/cn";
+import { useIsNarrowViewport } from "../../shell/use-media-query";
 import {
   decidedFreezesQueryOptions,
   requestedFreezesQueryOptions,
@@ -72,6 +73,7 @@ const listProps = {
 };
 
 function PendingFreezes({ filter }: { filter: ReactNode }) {
+  const narrow = useIsNarrowViewport();
   const query = useQuery(requestedFreezesQueryOptions());
   return (
     <CatalogPage<FreezeReviewDto>
@@ -84,10 +86,21 @@ function PendingFreezes({ filter }: { filter: ReactNode }) {
       detailWidth={440}
       panelTitles={{
         create: "Pausa",
-        edit: (freeze) => `${freeze.clientName} · pausa`,
+        // RW-clientas-revisar-congelamiento-cel: what the page is for, then who.
+        edit: (freeze) =>
+          narrow ? "Revisar pausa" : `${freeze.clientName} · pausa`,
       }}
       detailHead={() => ({ line: "Solicitud de la clienta" })}
-      panelDescription={() => "Solicitud de la clienta"}
+      panelDescription={(freeze) => (
+        <>
+          {narrow ? (
+            <span className="block tipo-titulo-seccion">
+              {`${freeze.clientName} · pausa`}
+            </span>
+          ) : null}
+          Solicitud de la clienta
+        </>
+      )}
       renderForm={(freeze, done) =>
         freeze === undefined ? null : (
           <FreezeReviewPanel freeze={freeze} onDone={done} />

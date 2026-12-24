@@ -306,6 +306,7 @@ export function ClientsPage({
       openRowId={search.cliente}
       onLinkSettled={onLinkedClientSettled}
       beside
+      wideTable
       detailHead={(client) => ({
         avatar: (
           <ClientPhoto name={client.name} photo={client.photo} size={64} />

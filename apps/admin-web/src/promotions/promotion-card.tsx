@@ -97,7 +97,7 @@ export function PromotionCard({
             event.stopPropagation();
             onOpen();
           }}
-          className="line-clamp-2 rounded-[6px] text-left break-words tipo-titulo-fila focus-visible:shadow-foco md:line-clamp-1"
+          className="line-clamp-2 rounded-[6px] text-left break-words tipo-titulo-fila focus-visible:shadow-foco"
         >
           {promotion.headline}
         </button>

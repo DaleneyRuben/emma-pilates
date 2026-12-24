@@ -23,7 +23,7 @@ export type { PanelAction } from "./catalog-header";
 /** Too narrow for a list with its record beside it, or for a wide table. */
 export const tightViewportQuery = "(max-width: 1279px)";
 
-/** Under it, a list with a summary beside it has no room for its columns. */
+/** Under it, eight columns, or some beside a summary, have no room. */
 export const tightWithAsideQuery = "(max-width: 1359px)";
 
 type CatalogPageProps<Row extends { id: string }> = {
@@ -40,7 +40,7 @@ type CatalogPageProps<Row extends { id: string }> = {
   /** Absent on a list with no panel at all (AW25–AW27): rows open nothing. */
   panelTitles?: { create: string; edit: string | ((row: Row) => string) };
   /** A context line under the panel title (AW29: Client · Plan). */
-  panelDescription?: (row: Row) => string;
+  panelDescription?: (row: Row) => ReactNode;
   /** Rows that open a panel; a settled record is the whole row (AW28). */
   canOpen?: (row: Row) => boolean;
   /** Answers a tapped row itself (`true`) instead of opening its panel. */
@@ -64,6 +64,8 @@ type CatalogPageProps<Row extends { id: string }> = {
    * list is already rows.
    */
   beside?: boolean;
+  /** Its columns need 1360 px; under them the list is rows (3-A12-07). */
+  wideTable?: boolean;
   /** That column's pixels; 460 by default. */
   detailWidth?: number;
   /** Rows on the laptop too, where a list is not a table (345). */
@@ -141,6 +143,7 @@ export function CatalogPage<Row extends { id: string }>({
   template,
   columnGap,
   beside = false,
+  wideTable = false,
   detailWidth = 460,
   rows = false,
   detailHead,
@@ -256,7 +259,9 @@ export function CatalogPage<Row extends { id: string }>({
         asRows={rows || inColumn}
         rowsQuery={
           beside
-            ? tightViewportQuery
+            ? wideTable
+              ? tightWithAsideQuery
+              : tightViewportQuery
             : aside === undefined
               ? undefined
               : tightWithAsideQuery

@@ -2,7 +2,7 @@ import type { AdminPaymentDto } from "@pilates/api-contracts";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Download } from "../components/ui/icons";
-import { CatalogPage, tightViewportQuery } from "../catalog/catalog-page";
+import { CatalogPage, tightWithAsideQuery } from "../catalog/catalog-page";
 import type { SearchChange } from "../catalog/catalog-search";
 import { countFormat } from "../components/table/pagination";
 import { SearchFilter } from "../components/table/search-filter";
@@ -113,7 +113,7 @@ export function PaymentsPage({
   const query = useQuery(paymentTableQueryOptions(search));
   const unissued = useQuery(unissuedInvoiceCountQueryOptions());
   const phone = useIsNarrowViewport();
-  const tight = useMediaQuery(tightViewportQuery);
+  const tight = useMediaQuery(tightWithAsideQuery);
   const [asking, setAsking] = useState<{
     payment: AdminPaymentDto;
     open: () => void;
@@ -162,6 +162,7 @@ export function PaymentsPage({
         }
         rows={search.status === "pending"}
         beside
+        wideTable
         detailWidth={440}
         detailHead={(row) => ({
           line: `${row.clientName} · ${row.planName}`,
