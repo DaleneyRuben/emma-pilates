@@ -17,7 +17,8 @@ export function RejectButton({
   ready: boolean;
   testID?: string;
 }) {
-  return ready ? (
+  // Clearing the reason while it is sent keeps the button that is working.
+  return ready || busy ? (
     <OutlinedButton busy={busy} label={label} onPress={onPress} testID={testID} tone="error" />
   ) : (
     <PrimaryButton disabled label={label} onPress={onPress} testID={testID} />
