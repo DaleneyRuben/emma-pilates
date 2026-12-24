@@ -16110,7 +16110,7 @@ C. **The link.** With none left, `/client/invite/CODE` reads «… te invita a E
 D. **The second friend.** With the number at 1, two friends verify with the same code. The first has her class. The second, on `GET /api/v1/clients/current/subscription`, reads no `inactiveInvite`: her home says nothing about it. With a host who has no Plan it does.
 E. **A lower number in the middle of the month.** With 2, two friends verify; then save 1. Both keep their class, also when it waits for the host's first day. A third gets none.
 F. **A higher one.** With 1, two friends verify; then save 2. The second still has no class. A third, registered after, has hers.
-G. **At once.** With 2, three friends verify together: two classes, and one reason.
+G. **At once.** With 2, three friends verify together: two have their class, and one has none.
 
 H. **The admin web.** In **Ajustes › Reglas del estudio** the Administrator reads «Clases gratis que cada clienta puede regalar por mes» with 1 and «Una por amiga.», under the days a Client can book ahead. With 0, 11 or nothing it says «Entre 1 y 10 clases.» and saves nothing; with 3 it saves. The Coordinator reads «3 clases» and has no field. «Reglas fijas» says «1 clase de invitada por persona · +1 clase cuando la amiga compra».
 
