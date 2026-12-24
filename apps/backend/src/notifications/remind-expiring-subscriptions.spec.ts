@@ -8,10 +8,16 @@ const today = new Date('2026-09-21T00:00:00.000Z');
 describe('remindExpiringSubscriptions', () => {
   it('records one reminder per Subscription ending within three days and not yet reminded', async () => {
     const findSubscriptionsEndingWithin = jest.fn().mockResolvedValue([
-      { id: 'subscription-1', accountId: 'account-1', movedEndsOn: null },
+      {
+        id: 'subscription-1',
+        accountId: 'account-1',
+        endsOn: new Date('2026-09-24T00:00:00.000Z'),
+        movedEndsOn: null,
+      },
       {
         id: 'subscription-2',
         accountId: 'account-2',
+        endsOn: new Date('2026-09-23T00:00:00.000Z'),
         movedEndsOn: new Date('2026-09-23T00:00:00.000Z'),
       },
     ]);
@@ -41,6 +47,33 @@ describe('remindExpiringSubscriptions', () => {
     expect(record).toHaveBeenCalledWith(
       expect.objectContaining({
         businessEventKey: 'subscription-expiring:subscription-2:2026-09-23',
+      }),
+    );
+  });
+
+  // Audit finding 4-08: a moved end, or a day the job missed, is told late.
+  it.each([
+    ['2026-09-21', 'Tu plan vence hoy.'],
+    ['2026-09-22', 'Tu plan vence mañana.'],
+    ['2026-09-23', 'Tu plan vence en 2 días.'],
+    ['2026-09-24', 'Tu plan vence en 3 días.'],
+  ])('tells the days that are left when it ends on %s', async (end, first) => {
+    const record = jest.fn().mockResolvedValue(undefined);
+    await remindExpiringSubscriptions({
+      today,
+      findSubscriptionsEndingWithin: jest.fn().mockResolvedValue([
+        {
+          id: 'subscription-1',
+          accountId: 'account-1',
+          endsOn: new Date(`${end}T00:00:00.000Z`),
+          movedEndsOn: null,
+        },
+      ]),
+      record,
+    });
+    expect(record).toHaveBeenCalledWith(
+      expect.objectContaining({
+        message: `${first} Renueva cuando quieras y elige tu fecha de inicio.`,
       }),
     );
   });
