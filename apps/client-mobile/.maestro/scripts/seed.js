@@ -9,6 +9,8 @@
 //   The Minimum Bookings check is due 3 h before a class and cancels one with
 //   fewer than two bookings (AFT-019), so new Clients (invited by Camila, with
 //   a cash Plan) fill these Sessions up to two.
+// - "studio-cancellations": two notifications for Lucía, an Evaluation and a
+//   class cancelled by the studio.
 // - "campaign": a one-class campaign «Inicio de año» for every active Client
 //   (FIX-064), so Mi plan shows «Clases extra: … · …».
 // - "studio-contact": Centro's Google Maps link and two WhatsApp numbers, one
@@ -187,6 +189,35 @@ if (SEED === "full-session") {
   bookFor(assistant, second, late.id);
   output.sessionId = late.id;
   output.date = boliviaDate(new Date(late.startsAt));
+} else if (SEED === "studio-cancellations") {
+  var client = login("lucia@example.com");
+  var days = must(request("GET", "/evaluation-slots", client), "evaluation slots").days;
+  var slot = null;
+  for (var d = 0; d < days.length && slot === null; d += 1)
+    for (var n = 0; n < days[d].slots.length && slot === null; n += 1)
+      if (days[d].slots[n].bookable && !days[d].slots[n].included) slot = days[d].slots[n];
+  if (slot === null) throw new Error("no paid Evaluation slot for Lucía");
+  var evaluation = must(
+    request(
+      "POST",
+      "/evaluation-slots/" + slot.id + "/evaluation-payments",
+      client,
+      {},
+      { "Idempotency-Key": uuid() },
+    ),
+    "evaluation",
+  );
+  must(
+    request("DELETE", "/administrator/evaluations/" + evaluation.id, admin),
+    "evaluation cancellation",
+  );
+  var nextDay = boliviaDate(new Date(Date.now() + 24 * 60 * minute));
+  var cancelled = createSession(new Date(nextDay + "T05:00:00-04:00"), 50, undefined);
+  book(client, cancelled.id);
+  must(
+    request("POST", "/administrator/sessions/" + cancelled.id + "/cancel", admin),
+    "class cancellation",
+  );
 } else if (SEED === "studio-contact") {
   must(
     request("PUT", "/administrator/branches/" + centro.id, admin, {
