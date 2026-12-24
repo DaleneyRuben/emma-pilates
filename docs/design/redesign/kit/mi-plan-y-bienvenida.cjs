@@ -74,7 +74,9 @@ function inForce(m, o) {
 }
 function loading(m) {
   const bone = (w, h, more = '') => `<span style="display:block;width:${w};height:${h}px;border-radius:${Math.min(h / 2, 18)}px;background:#EFE1DD;${more}"></span>`;
-  return `${back(m)}<div style="position:absolute;left:${m.px}px;top:${m.pad}px;width:${m.w - 2 * m.px}px" aria-label="Cargando" data-c="contenido">${bone('96px', 14, 'margin:0 auto')}${bone('240px', 30, 'margin:12px auto 0')}${bone('140px', 16, 'margin:12px auto 0')}<span style="display:block;width:${m.r}px;height:${m.r}px;box-sizing:border-box;border:15px solid #EFE1DD;border-radius:50%;margin:20px auto 24px"></span>${bone('100%', 52)}${[1, 2].map(() => `<div style="display:flex;align-items:center;gap:12px;margin-top:20px">${bone('40px', 40, 'border-radius:50%')}${bone('180px', 16)}</div>`).join('')}</div>`;
+  const head = `<div style="display:flex;flex-direction:column;align-items:center">${p(m, 'Mi plan', 14, 'letter-spacing:.1em;text-transform:uppercase;color:#6A4643', 600, 1.2)}${bone('250px', 32, 'margin-top:9px')}${bone('150px', 16, 'margin-top:11px')}</div>`;
+  const round = `<div style="width:${m.r}px;height:${m.r}px;box-sizing:border-box;border:15px solid #EFE1DD;border-radius:50%;margin:16px auto 24px;display:flex;flex-direction:column;align-items:center;justify-content:center">${bone('76px', 56)}${bone('110px', 14, 'margin-top:12px')}</div>`;
+  return `${back(m)}<div style="position:absolute;left:${m.px}px;top:${m.pad}px;width:${m.w - 2 * m.px}px" aria-label="Cargando" data-c="contenido">${head}${round}${bone('100%', 52)}<div style="border:solid #DABDB8;border-width:1px 0;margin-top:18px;padding:12px 0">${bone('100%', 40)}${bone('100%', 40, 'margin-top:24px')}</div></div>`;
 }
 
 // ── The ended plan: [width, height, top] of the arch, the title, the leaves.
