@@ -249,18 +249,13 @@ describe("Refreshed Mi plan (Client 12)", () => {
       expect(screen.getByText("Último plan · Paquete de 12 clases")).toBeOnTheScreen();
     });
 
-    // Round 2 C12b: no «Plan vencido» tag; «Venció el …» already says it.
-    expect(within(screen.getByTestId("subscription-hero")).queryByText("Plan vencido")).toBeNull();
-    // C12b: a closed white card.
-    expect(screen.getByTestId("subscription-hero")).toHaveStyle({
-      borderColor: "#DABDB8",
-      borderRadius: 20,
-      borderWidth: 1,
-    });
-    expect(screen.getByText("Venció el jue 24 sept")).toBeOnTheScreen();
-    expect(screen.queryByText("Venció")).toBeNull();
-    expect(screen.getByText("clases disponibles")).toBeOnTheScreen();
-    expect(screen.getByText("Elige tu próximo plan")).toBeOnTheScreen();
+    // Follow-up 361: the next plan first, the last one as rows under it.
+    expect(screen.getByRole("header", { name: "Elige tu próximo plan" })).toBeOnTheScreen();
+    const last = within(screen.getByTestId("detail-rows-Último plan · Paquete de 12 clases"));
+    expect(last.getByText("Venció")).toBeOnTheScreen();
+    expect(last.getByText("jue 24 sept")).toBeOnTheScreen();
+    expect(last.getByText("0 de 12")).toBeOnTheScreen();
+    expect(screen.queryByText("Plan vencido")).toBeNull();
     expect(screen.queryByRole("button", { name: "Renovar mi plan" })).toBeNull();
     expect(screen.getByRole("button", { name: "Comprar un plan" })).toBeOnTheScreen();
     // Owner, 2026-12-23 (idea 9): the line stays once the plan ended.

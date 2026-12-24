@@ -1,0 +1,33 @@
+import { endedPlanLayout } from "./ended-plan-layout";
+
+const at = (width: number, height: number, fontScale = 1) =>
+  endedPlanLayout({ fontScale, height, insetTop: 46, width });
+
+// The approved sheets «vencido-final» (2026-12-24).
+describe("Mi plan's arch once the plan ended", () => {
+  it.each([
+    ["a phone", at(390, 844), [204, 292, 24], "proximo-42", false],
+    ["a 320 pt phone", at(320, 568), [150, 214, 16], "proximo-34", true],
+    ["large type", at(390, 844, 1.3), [190, 272, 24], "proximo-44", true],
+    ["an upright tablet", at(800, 1280), [290, 415, 166], "proximo-62", false],
+    ["a tablet on its side", at(1194, 834), [270, 386, 68], "proximo-58", false],
+  ] as const)("measures as the sheets on %s", (_, layout, [width, height, top], title, below) => {
+    expect(layout).toMatchObject({ arch: { height, width }, priceBelow: below, title, top });
+  });
+
+  it("leaves «próximo» its room on a phone between two sheets", () => {
+    const { arch, title } = at(360, 780);
+
+    expect(title).toBe("proximo-42");
+    expect(328 - arch.width).toBeGreaterThanOrEqual(144);
+    expect(arch.height / arch.width).toBeCloseTo(292 / 204, 1);
+  });
+
+  it("keeps the small arch at 320 pt with large type", () => {
+    expect(at(320, 568, 1.3)).toMatchObject({ arch: { width: 150 }, title: "proximo-34" });
+  });
+
+  it("leaves the price beside the arch with type barely larger", () => {
+    expect(at(390, 844, 1.1).priceBelow).toBe(false);
+  });
+});

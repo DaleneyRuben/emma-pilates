@@ -136,6 +136,12 @@ export const textVariants = {
   "codigo-26": spacedCode(26),
   "codigo-24": spacedCode(24),
   "codigo-21": spacedCode(21),
+  /** «Elige tu próximo plan», in three lines beside the arch (follow-up 361). */
+  "proximo-34": tightTitle(34, 1.02),
+  "proximo-42": tightTitle(42, 1.02),
+  "proximo-44": tightTitle(44, 1.02),
+  "proximo-58": tightTitle(58, 1.02),
+  "proximo-62": tightTitle(62, 1.02),
   /** Mi plan's ring (follow-up 361): the count, on a phone and on a tablet, and its words there. */
   "anillo-80": face(typeFaces.serif, 80, 0.95),
   "anillo-104": face(typeFaces.serif, 104, 0.95),

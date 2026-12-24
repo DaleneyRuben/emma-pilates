@@ -1,5 +1,6 @@
 import {
   FootScrollView,
+  type GroundBranch,
   Screen,
   ScreenTopBar,
   spacing,
@@ -56,37 +57,54 @@ export function MiPlanHead({
   );
 }
 
+/** What the back control and the screen leave under themselves. */
+const underHeader = 16;
+
 /**
  * Mi plan's page: the back control over one column, 520 pt wide in the middle
  * of an upright tablet; on its side, `main` and `more` stand in two columns.
  */
 export function MiPlanPage({
+  branch,
   main,
   more,
   notice,
   onBack,
   refreshControl,
+  top,
 }: {
+  /** The ground's branch, where the page draws one. */
+  branch?: GroundBranch;
   main: ReactNode;
   more?: ReactNode;
   /** What stands over the screen: a brief notice. */
   notice?: ReactNode;
   onBack: () => void;
   refreshControl?: ReactElement<RefreshControlProps>;
+  /** How far the page starts under the back control, where its sheet says so. */
+  top?: number;
 }) {
   const { height, width } = useWindowDimensions();
   const wide = useWideScreen();
   const backLabel = useBackLabel();
   const lying = wide && width > height;
+  const placed =
+    top === undefined
+      ? undefined
+      : {
+          alignItems: lying ? ("flex-start" as const) : undefined,
+          gap: lying ? 72 : wide ? 34 : 24,
+          marginTop: top - underHeader,
+        };
   return (
-    <Screen style={styles.screen}>
+    <Screen branch={branch} decoration={branch ? "rama" : undefined} style={styles.screen}>
       <ScreenTopBar backLabel={backLabel} onBack={onBack} />
       <FootScrollView
-        contentContainerStyle={[styles.content, lying && styles.contentLying]}
+        contentContainerStyle={[styles.content, lying && top === undefined && styles.contentLying]}
         refreshControl={refreshControl}
       >
         {lying ? (
-          <View style={styles.columns} testID="mi-plan-columns">
+          <View style={[styles.columns, placed]} testID="mi-plan-columns">
             <View style={styles.column} testID="mi-plan-main">
               {main}
             </View>
@@ -95,7 +113,7 @@ export function MiPlanPage({
             </View>
           </View>
         ) : (
-          <View style={wide ? styles.single : styles.stack} testID="mi-plan-column">
+          <View style={[wide ? styles.single : styles.stack, placed]} testID="mi-plan-column">
             {main}
             {more}
           </View>

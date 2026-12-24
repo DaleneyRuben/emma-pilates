@@ -8,26 +8,20 @@ import {
 import {
   boliviaCivilDate,
   BrandToast,
-  formatBolivianos,
   illustrations,
-  PrimaryButton,
   QueryFailure,
   Screen,
   ScreenTopBar,
   StateScreen,
-  SectionTitle,
   spacing,
   TabletColumn,
-  TabletColumns,
-  Text,
   usePullToRefresh,
   useRefetchOnFocus,
   useStudioRules,
-  FootScrollView,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet } from "react-native";
 
 import { seeWhatsComing } from "../presale/coming-soon";
 import { useBackLabel } from "../ui/back-label";
@@ -35,13 +29,12 @@ import { useClientFetcher } from "../client-fetcher";
 import { type BookingListParams, bookingList } from "../booking/booking-list";
 import { guestClassAhead, useGuestClassState } from "../home/guest-class";
 import { currentPlan, planRecommendation } from "../plans/plan-catalog";
-import { formatCivilDate } from "../home/home-format";
+import { EndedPlan } from "./ended-plan";
 import { freezeCardState } from "./freeze-card-state";
 import { miPlanCase } from "./mi-plan-case";
 import { MiPlanHead, MiPlanPage } from "./mi-plan-page";
 import { planInForce } from "./plan-in-force";
 import { SubscriptionLoading } from "./subscription-loading";
-import { DetailRows, SubscriptionHero } from "./subscription-parts";
 
 type SubscriptionNavigation = {
   goBack: () => void;
@@ -115,7 +108,7 @@ export function SubscriptionScreen() {
   }
 
   const data = view.data.data;
-  const { status, subscription, founderRenewalDeadline, freeze } = data;
+  const { status, subscription, freeze } = data;
 
   if (status === "none" || subscription === null || subscription === undefined) {
     return (
@@ -155,6 +148,9 @@ export function SubscriptionScreen() {
     );
   }
 
+  const recommendation = planRecommendation(
+    currentPlan(data, plans.data?.status === 200 ? plans.data.data : []) ?? undefined,
+  );
   const today = boliviaCivilDate(new Date());
   if (status !== "expired") {
     const { main, more } = planInForce({
@@ -174,9 +170,7 @@ export function SubscriptionScreen() {
       shown: miPlanCase({
         // Unread, nothing says it was used either.
         booked: guestClass === "booked" || guestClass === "unread",
-        recommendation: planRecommendation(
-          currentPlan(data, plans.data?.status === 200 ? plans.data.data : []) ?? undefined,
-        ),
+        recommendation,
         rules: studioRules,
         today,
         view: data,
@@ -205,57 +199,19 @@ export function SubscriptionScreen() {
     );
   }
 
-  const { voidedOn } = data;
-  const recommendation = planRecommendation(
-    currentPlan(data, plans.data?.status === 200 ? plans.data.data : []) ?? undefined,
-  );
-  const details: [string, string][] = [
-    ...(recommendation === null ? [] : [["Recomendado", recommendation] as [string, string]]),
-    ["Empezó", formatCivilDate(subscription.startsOn)],
-  ];
-
   return (
-    <Screen style={styles.screen}>
-      {header}
-      <FootScrollView contentContainerStyle={styles.content} refreshControl={refreshControl}>
-        <TabletColumns
-          stackGap={spacing.md}
-          left={<SubscriptionHero subscription={subscription} voidedOn={voidedOn} />}
-          right={
-            <>
-              <DetailRows rows={details} title="Detalles" />
-              <View>
-                <SectionTitle>Elige tu próximo plan</SectionTitle>
-                <View style={styles.purchase} testID="subscription-purchase">
-                  {/* Round 2 C12b/C12b2: the lowest price alone, or no line. */}
-                  {studioRules?.plansFromPriceCentavos == null ? null : (
-                    <Text variant="cuerpo">
-                      {`Paquetes desde ${formatBolivianos(studioRules.plansFromPriceCentavos)}.`}
-                    </Text>
-                  )}
-                  <PrimaryButton
-                    label="Comprar un plan"
-                    onPress={() => navigation.navigate("Plans")}
-                  />
-                  {/* Idea 9 (owner, 2026-12-23): it stays after the plan ends. */}
-                  {founderRenewalDeadline == null ? null : (
-                    <Text style={styles.renewNote} variant="secundario">
-                      {`Tu próximo plan debe empezar el ${formatCivilDate(founderRenewalDeadline)} o antes para mantener tu 15 % de descuento.`}
-                    </Text>
-                  )}
-                </View>
-              </View>
-            </>
-          }
-        />
-      </FootScrollView>
-    </Screen>
+    <EndedPlan
+      data={data}
+      onBack={back}
+      onPlans={() => navigation.navigate("Plans")}
+      plansFromPriceCentavos={studioRules?.plansFromPriceCentavos}
+      recommendation={recommendation}
+      refreshControl={refreshControl}
+      subscription={subscription}
+    />
   );
 }
 
 const styles = StyleSheet.create({
-  content: { gap: spacing.smLg, paddingBottom: spacing.xl },
-  purchase: { gap: spacing.md },
-  renewNote: { textAlign: "center" },
   screen: { gap: spacing.xs },
 });
