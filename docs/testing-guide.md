@@ -15951,3 +15951,42 @@ M. **The look of the shared parts, both apps, phone and tablet.**
    - «Algo salió mal» is all red; the clock of a wait is Plomo.
    - «Cómo llegar» stays on one line at 360 and 390.
    - With the phone's largest text, «ACTIVO» shows whole in Mi plan.
+
+## Test 280: the corrections of the 1.7.0 audit, Staff app (2026-12-24)
+
+Deploy the server first. Check phone and tablet. Fail the server and lose the connection as in Test 279.
+
+A. **The server fails, every Role.** With the API answering 500, open Inicio, Hoy, Horario, Pausas, Sueldos, Mis pagos, Días libres, Evaluaciones and Fallas. Each part says what it could not load with **Reintentar**, or shows «—»; none says 0, «Al día» or an empty list. Without a connection the saved data still shows.
+   - Fail only the profile or the Branches: Inicio shows «—» and «No pudimos cargar lo de hoy.». With the API back, pulling down brings the numbers.
+   - Días libres: **Aprobar** stays off until the affected evaluations load.
+B. **Payments and receipts.**
+   - Two phones on the same payment, also with a newer receipt or after **El dinero no llegó**: the second one shows how the payment ended, without an error.
+   - Rejecting a payment or a purchase: without a reason the button is solid and dimmed; with one it turns into a red outline.
+   - A client's file with a plan and a QR payment in review: «Pago por confirmar» under the plan and no **Registrar pago**, nor in a class she has no place for. **Reservar clase** stays. After the Administrator decides, **Registrar pago** returns. Check it as the Assistant and as the Coordinator.
+   - Registrar pago by QR: the two receipt buttons stack on a phone and stand side by side on a tablet.
+   - Venta con error names the Branch of the sale.
+C. **Invoices.** **Reemplazar** shows the chosen file, an image and a PDF, and uploads it in place of the old one. If it fails, the card keeps its icon, pages and size. «Este pago fue anulado…» is Plomo with a red icon.
+D. **Clients and bookings.**
+   - Booking for a client: with her plan paused it says until when; with her classes used up it does not say «Sin plan activo»; after selling a plan that starts later it offers no earlier booking; with a payment under observation it says «Falta regularizar su pago.».
+   - The Assistant sees the pause of a client whose plan has not started.
+   - Creating a client from Hoy says so and opens her file. If cancelling an invitation or changing an email fails, the sheet says so; the wait to send another email is Plomo, not red.
+   - ¿Olvidaste tu contraseña?, both apps, after too many requests: the clock and «Demasiadas solicitudes…» are Plomo.
+   - With a screen reader, the WhatsApp button says «WhatsApp a» and the name.
+E. **Classes, evaluations and faults.**
+   - «Llegó» is offered only in a class of today. If taking it off fails: «No pudimos quitar la llegada.» and the mark returns.
+   - A fault someone else resolved: **Marcar resuelta** goes back to the list with «Esta falla ya estaba resuelta.». An empty «Resueltas» says «Sin fallas resueltas». Reporting one without a connection fails in red. The switch «No se puede usar» is easy to see when it is off.
+   - **Cancelar clase** names the Branch when all of them are shown.
+F. **Salaries, as the Administrator.** **Adjuntar comprobante** opens the photo picker. An amount of zero and a future date are marked in red. Closing «¿Qué problema tiene?» clears its text and its error. «falta 1 asistencia» has the information icon. Without a QR a dashed box opens the QR screen; in it, **Guardar en fotos** has an arrow pointing down.
+G. **Mis pagos and «Lo que ganaste».**
+   - **Ver comprobante ›** is inside the card. Both screens count the same classes. Each concept has the same colour in both.
+   - A held period says how many attendances are missing. An earlier month whose bonus is not decided says «bono por calcular».
+   - As the Nutritionist, an earlier week in Mis pagos («7–12 dic») opens «Evaluaciones pagadas», with the total and one row per evaluation. Each row opens its payment, and «‹» goes back step by step. In «Lo que ganaste», **Pagadas** opens the month's and «Por cobrar» opens nothing. With two different prices the card says only «4 evaluaciones».
+H. **Pauses for health.**
+   - As the Administrator, Pausas › Decididas › one that ended or was removed: **Borrar nota** asks «¿Borrar esta nota?»; accepting says «Nota borrada», the note goes and the dates stay. Without a connection: «No pudimos borrar la nota.» and the note stays. A pause still running has no such button.
+   - The Coordinator has no **Borrar nota**, nor does the Administrator viewing the app as her.
+   - Ending a pause split between two plans says until when each one lasts, with its name. With one plan it reads as always.
+   - A pause someone else already rejected gives the reason once.
+I. **Notificaciones and Comentarios.** A paid salary or a resolved request moves to «Ya revisados». Two cancelled evaluations together say «2 evaluaciones canceladas». If **Marcar todo leído** fails: «No pudimos marcarlas como leídas.». A comment whose state someone else changed opens with the new one, and **Guardar** does not overwrite it.
+J. **Email links.** Open an email change without a connection, then tap the same link with one: it asks again and says «Correo confirmado».
+K. **Viewing the app as someone else.** The last minute says «Queda 1 min», never 0. If the Branches do not load, only the Role is shown.
+L. **Layout.** On a tablet: **Rechazar** has a way back; the class, Evaluaciones and Notificaciones stand in a centred column; Inicio draws the reformer in «Por confirmar» without covering the amount. In Reservar, the places stand at the foot of the next class's card with its arrow, and «Otra fecha» has four columns.
