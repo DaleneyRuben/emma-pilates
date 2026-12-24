@@ -1,6 +1,6 @@
 import { formatMoney } from "@pilates/api-contracts";
 import type { PayStatementLineDto } from "@pilates/api-contracts";
-import { colors } from "@pilates/mobile-core";
+import { brand, colors } from "@pilates/mobile-core";
 
 type LineKind = PayStatementLineDto["kind"];
 
@@ -20,15 +20,16 @@ export type PayGroup = {
 
 // S29: the statement sums by concept in this order; E-M06b and E-M12 fill
 // each in its tone. E2 B names the Trainer's commission by what it pays for.
-// 1.7.0 (344j/344k #17): only Plomo, Rosa empolvado and Rosa profundo, as the boards draw them.
+// Audit 2-194 (decision P16): within a statement each concept has its own tone
+// (E-M06e, E-M06g, E-M12), all from the Brand Book's scale.
 const concepts: { kind: LineKind; label: string; fill: string }[] = [
   { kind: "class", label: "Clases dictadas", fill: colors.text },
   { kind: "nobody_attended", label: "Nadie asistió", fill: colors.medio },
-  { kind: "minimum_not_met", label: "Clases canceladas por pocas reservas", fill: colors.medio },
+  { kind: "minimum_not_met", label: "Clases canceladas por pocas reservas", fill: brand.outline },
   { kind: "commission", label: "Comisiones de primer plan", fill: colors.primary },
   { kind: "base", label: "Base", fill: colors.medio },
   { kind: "new_client", label: "Clientas nuevas", fill: colors.primary },
-  { kind: "bonus", label: "Bono", fill: colors.primary },
+  { kind: "bonus", label: "Bono", fill: brand.outline },
   // Owner, 2026-11-28: the Nutritionist is paid per Evaluation she held.
   { kind: "evaluation", label: "Evaluaciones", fill: colors.text },
 ];
@@ -111,7 +112,7 @@ export function payGroups(lines: PayStatementLineDto[]): PayGroup[] {
     {
       key: "other" as const,
       label: "Otros",
-      fill: colors.medio,
+      fill: brand.arena,
       lines: shown.filter((line) => !known.has(line.kind)),
     },
   ];

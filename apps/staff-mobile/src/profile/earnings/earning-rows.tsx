@@ -27,7 +27,7 @@ export function EarningRows({
           .join(", ");
         const content = (
           <>
-            <View style={[styles.dot, line.quiet === true && styles.quietDot]} />
+            <View style={[styles.dot, line.dot !== undefined && { backgroundColor: line.dot }]} />
             <View style={styles.body}>
               <Text variant="titulo-fila">{line.label}</Text>
               {line.detail === null ? null : <Text variant="secundario">{line.detail}</Text>}
@@ -137,7 +137,6 @@ const styles = StyleSheet.create({
   monthTitle: { flex: 1 },
   monthTop: { alignItems: "baseline", flexDirection: "row", gap: spacing.sm },
   pressed: { backgroundColor: colors.surfaceSubtle },
-  quietDot: { backgroundColor: colors.borderSoft },
   row: {
     alignItems: "center",
     flexDirection: "row",

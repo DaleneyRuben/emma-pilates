@@ -7,7 +7,7 @@ import type {
   OwnMonthEarningsDto,
   PayStatementDto,
 } from "@pilates/api-contracts";
-import { boliviaCivilDate, formatMonthHeading } from "@pilates/mobile-core";
+import { boliviaCivilDate, brand, formatMonthHeading } from "@pilates/mobile-core";
 
 // Follow-up 339a «Lo que ganaste por mes» (E-M10p, E-M10q, E-M10c, E-M10n):
 // what each line of the screen says.
@@ -29,8 +29,8 @@ export type EarningLine = {
   label: string;
   detail: string | null;
   amount: string;
-  /** E-M10c: the base's dot is rosa 200, every other dot rosa profundo. */
-  quiet?: boolean;
+  /** The dot's tone when it is not rosa profundo: a concept has the one of its statement. */
+  dot?: string;
   /** The statement the row opens, when there is one. */
   statementId: string | null;
 };
@@ -112,6 +112,11 @@ const conceptLabel: Record<EarningConceptDto["kind"], string> = {
   renewal_bonus: "Bono de renovación",
 };
 
+const conceptDot: Partial<Record<EarningConceptDto["kind"], string>> = {
+  base: brand.rosaEmpolvado,
+  renewal_bonus: brand.outline,
+};
+
 /** «Cómo se compone»: the Coordinator's base, new Clients and bonus, each opening her statement. */
 export const conceptLines = (
   concepts: EarningConceptDto[],
@@ -123,7 +128,7 @@ export const conceptLines = (
     detail:
       concept.decidedOn === null ? concept.detail : `Se calcula el ${dayMonth(concept.decidedOn)}`,
     amount: concept.amountCentavos === null ? "Por calcular" : formatMoney(concept.amountCentavos),
-    quiet: concept.kind === "base",
+    dot: conceptDot[concept.kind],
     statementId,
   }));
 
@@ -203,8 +208,9 @@ export function earlierMonthLine(month: OwnEarlierMonthDto): { paid: boolean; li
     const undecided = ((month.bonusDecidedOn as string | null | undefined) ?? null) !== null;
     const line = [
       `Base ${formatMoney(month.baseCentavos)}`,
-      // «sin bonos» only once the renewal bonus is decided (audit 2-198).
+      // «sin bonos» only once the renewal bonus is decided (audit 2-198, decision P22).
       earned > 0 ? `bonos ${formatMoney(earned)}` : undecided ? null : "sin bonos",
+      undecided ? "bono por calcular" : null,
       state,
     ];
     return { paid, line: line.filter((part) => part !== null).join(" · ") };

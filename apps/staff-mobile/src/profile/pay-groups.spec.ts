@@ -87,15 +87,15 @@ describe("payGroups fills", () => {
     ]);
 
     expect(Object.fromEntries(groups.map(({ key, fill }) => [key, fill]))).toEqual({
-      // 344j/344k #17 and board E-M12: Plomo, Rosa empolvado and Rosa profundo only.
+      // Audit 2-194 (decision P16): one tone per concept, all of the brand scale.
       class: "#4A4A4A",
       nobody_attended: "#DABDB8",
-      minimum_not_met: "#DABDB8",
+      minimum_not_met: "#C8A09D",
       commission: colors.primary,
       base: "#DABDB8",
       new_client: colors.primary,
-      bonus: "#93615D",
-      other: "#DABDB8",
+      bonus: "#C8A09D",
+      other: "#D8C9BB",
     });
   });
 });

@@ -37,10 +37,13 @@ describe("the lines of «Lo que ganaste»", () => {
   });
 
   // Audit 2-198: the bonus of last month is decided days after it ends.
-  it("does not say «sin bonos» before the bonus is decided", () => {
+  it("says the bonus is still to be worked out, not «sin bonos» (P22)", () => {
     expect(earlierMonthLine(november).line).toBe("Base Bs 3.500 · sin bonos · pagado el mar 8 dic");
     expect(earlierMonthLine({ ...november, bonusDecidedOn: "2027-01-08" }).line).toBe(
-      "Base Bs 3.500 · pagado el mar 8 dic",
+      "Base Bs 3.500 · bono por calcular · pagado el mar 8 dic",
     );
+    expect(
+      earlierMonthLine({ ...november, bonusesCentavos: 10_000, bonusDecidedOn: "2027-01-08" }).line,
+    ).toBe("Base Bs 3.500 · bonos Bs 100 · bono por calcular · pagado el mar 8 dic");
   });
 });
