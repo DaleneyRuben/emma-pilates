@@ -1,4 +1,5 @@
 import { useId } from "react";
+import { cn } from "../../lib/cn";
 import { ChevronDown, Filter, type Icon } from "../ui/icons";
 
 /**
@@ -11,6 +12,7 @@ export function ListFilter<Value extends string>({
   value,
   options,
   icon: Glyph = Filter,
+  valueOnly = false,
   onChange,
 }: {
   label: string;
@@ -18,6 +20,8 @@ export function ListFilter<Value extends string>({
   options: readonly { value: Value; label: string }[];
   /** What it filters by; a funnel when nothing says it better. */
   icon?: Icon;
+  /** The pill reads its value alone, which already says what it is. */
+  valueOnly?: boolean;
   onChange: (value: Value) => void;
 }) {
   const id = useId();
@@ -41,8 +45,10 @@ export function ListFilter<Value extends string>({
       <span className="pointer-events-none relative flex w-full items-center gap-2 bg-superficie">
         <Glyph size={16} aria-hidden="true" className="shrink-0" />
         <span className="flex-1 truncate tipo-compacto-500">
-          <label htmlFor={id}>{label}</label>
-          <span aria-hidden="true">{`: ${chosen}`}</span>
+          <label htmlFor={id} className={cn(valueOnly && "sr-only")}>
+            {label}
+          </label>
+          <span aria-hidden="true">{valueOnly ? chosen : `: ${chosen}`}</span>
         </span>
         <ChevronDown size={16} aria-hidden="true" className="shrink-0" />
       </span>

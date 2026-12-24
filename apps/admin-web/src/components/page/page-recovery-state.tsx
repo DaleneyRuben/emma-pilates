@@ -1,5 +1,8 @@
+import { useContext } from "react";
 import { Button } from "../ui/button";
 import { CircleAlert } from "../ui/icons";
+import { PageHeader } from "./page-header";
+import { PageNameContext } from "./page-name-context";
 import { FailureMessage } from "./query-failure";
 
 /**
@@ -10,10 +13,13 @@ import { FailureMessage } from "./query-failure";
  * nothing is reported here.
  */
 export function PageRecoveryState({ reset }: { reset: () => void }) {
-  return (
+  // RW-marco-algo-salio-mal: the page keeps its name and its views.
+  const name = useContext(PageNameContext);
+  const message = (
     <FailureMessage
       icon={CircleAlert}
       title="Algo salió mal"
+      nested={name !== undefined}
       action={
         <Button variant="outline" onClick={reset}>
           Reintentar
@@ -23,5 +29,12 @@ export function PageRecoveryState({ reset }: { reset: () => void }) {
       No pudimos mostrar esta página. Inténtalo de nuevo; si vuelve a pasar,
       recarga la página.
     </FailureMessage>
+  );
+  if (name === undefined) return message;
+  return (
+    <div className="flex flex-col gap-5">
+      <PageHeader title={name} />
+      {message}
+    </div>
   );
 }
