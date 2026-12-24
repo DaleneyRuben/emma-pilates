@@ -420,7 +420,7 @@
    "x": 5170,
    "y": 4932,
    "w": 390,
-   "h": 846,
+   "h": 844,
    "title": "C10e · Pago · no se guardó el QR"
   },
   "C11-pago-en-revision.dc.html": {
@@ -455,7 +455,7 @@
    "x": 7520,
    "y": 4932,
    "w": 390,
-   "h": 920,
+   "h": 844,
    "title": "C12n · Mi plan · por vencer con el próximo ya pagado"
   },
   "C12a-mi-plan-sin-plan.dc.html": {
@@ -469,7 +469,7 @@
    "x": 8460,
    "y": 4932,
    "w": 390,
-   "h": 890,
+   "h": 844,
    "title": "C12b · Mi plan · vencido"
   },
   "C12k-mi-plan-clase-de-invitada.dc.html": {
@@ -483,7 +483,7 @@
    "x": 9870,
    "y": 4932,
    "w": 390,
-   "h": 1030,
+   "h": 844,
    "title": "C12c · Mi plan · pausa en revisión, abierta"
   },
   "C12c2-retirar-solicitud.dc.html": {
@@ -497,21 +497,21 @@
    "x": 10810,
    "y": 4932,
    "w": 390,
-   "h": 1000,
+   "h": 844,
    "title": "C12d · Mi plan · pausa aprobada"
   },
   "C12e-mi-plan-congelado-ahora.dc.html": {
    "x": 11280,
    "y": 4932,
    "w": 390,
-   "h": 880,
+   "h": 844,
    "title": "C12e · Mi plan · en pausa ahora"
   },
   "C12f-mi-plan-congelamiento-no-aprobado.dc.html": {
    "x": 11750,
    "y": 4932,
    "w": 390,
-   "h": 980,
+   "h": 844,
    "title": "C12f · Mi plan · pausa no aprobada"
   },
   "C12i-congelar-plan.dc.html": {
@@ -2261,35 +2261,35 @@
    "x": 11750,
    "y": 20372,
    "w": 390,
-   "h": 871,
+   "h": 844,
    "title": "C10e2 · Pago · falló la subida del comprobante"
   },
   "C10e3-pago-tipo-de-archivo.dc.html": {
    "x": 12220,
    "y": 20372,
    "w": 390,
-   "h": 850,
+   "h": 844,
    "title": "C10e3 · Pago · subida rechazada: tipo de archivo"
   },
   "C10e4-pago-imagen-ilegible.dc.html": {
    "x": 12690,
    "y": 20372,
    "w": 390,
-   "h": 871,
+   "h": 844,
    "title": "C10e4 · Pago · subida rechazada: imagen ilegible"
   },
   "C10e5-pago-fallo-el-envio.dc.html": {
    "x": 13160,
    "y": 20372,
    "w": 390,
-   "h": 871,
+   "h": 844,
    "title": "C10e5 · Pago · falló el envío del comprobante"
   },
   "C10e6-pago-no-se-guardaron-los-datos.dc.html": {
    "x": 13630,
    "y": 20372,
    "w": 390,
-   "h": 871,
+   "h": 844,
    "title": "C10e6 · Pago · «Guardar para próximos pagos» no se pudo guardar"
   },
   "C10u2-pago-preparando-foto.dc.html": {
@@ -2387,7 +2387,7 @@
    "x": 940,
    "y": 21916,
    "w": 390,
-   "h": 940,
+   "h": 844,
    "title": "C12r · Mi plan · renovar manteniendo el descuento"
   },
   "C12m-mi-plan-plan-de-menos-de-90-dias.dc.html": {
@@ -2401,7 +2401,7 @@
    "x": 1880,
    "y": 21916,
    "w": 390,
-   "h": 890,
+   "h": 844,
    "title": "C12b2 · Mi plan · vencido o invitada, sin el precio más bajo del estudio"
   },
   "C12k2-mi-plan-invitada-usada.dc.html": {
@@ -2457,7 +2457,7 @@
    "x": 6110,
    "y": 21916,
    "w": 390,
-   "h": 1000,
+   "h": 844,
    "title": "C12d2 · Mi plan · pausa aprobada de un solo día"
   },
   "C12i1-congelar-plan-toca-el-primer-dia.dc.html": {
@@ -3444,7 +3444,7 @@
    "x": 7050,
    "y": 28548,
    "w": 390,
-   "h": 910,
+   "h": 844,
    "title": "C12u · Mi plan · «Recomendado: 4 clases por semana» en Detalles"
   },
   "C03r-reservar-sin-limite.dc.html": {
@@ -3859,279 +3859,6 @@
    "w": 390,
    "h": 844,
    "title": "C11y4 · Pago confirmado · letra grande (1,5)"
-  },
-  "C12c4-mi-plan-pausa-en-revision-con-proximo-plan.dc.html": {
-   "x": 0,
-   "y": 37954,
-   "w": 390,
-   "h": 1100,
-   "title": null
-  },
-  "C12d3-mi-plan-pausa-aprobada-con-proximo-plan.dc.html": {
-   "x": 470,
-   "y": 37954,
-   "w": 390,
-   "h": 1070,
-   "title": null
-  },
-  "C12h3-mi-plan-se-puede-pausar-con-proximo-plan.dc.html": {
-   "x": 940,
-   "y": 37954,
-   "w": 390,
-   "h": 920,
-   "title": null
-  },
-  "C12z-mi-plan-en-pausa.dc.html": {
-   "x": 1410,
-   "y": 37954,
-   "w": 390,
-   "h": 880,
-   "title": null
-  },
-  "C12p-mi-plan-por-terminar.dc.html": {
-   "x": 1880,
-   "y": 37954,
-   "w": 390,
-   "h": 960,
-   "title": "C12p · Mi plan · le quedan 5 días o menos"
-  },
-  "C12p2-mi-plan-sin-clases.dc.html": {
-   "x": 2350,
-   "y": 37954,
-   "w": 390,
-   "h": 844,
-   "title": "C12p2 · Mi plan · sin clases"
-  },
-  "C12p3-mi-plan-por-empezar.dc.html": {
-   "x": 2820,
-   "y": 37954,
-   "w": 390,
-   "h": 844,
-   "title": "C12p3 · Mi plan · empieza más adelante"
-  },
-  "C12s2-mi-plan-pago-en-revision.dc.html": {
-   "x": 3290,
-   "y": 37954,
-   "w": 390,
-   "h": 844,
-   "title": "C12s2 · Mi plan · nuevo comprobante en revisión"
-  },
-  "C12y-mi-plan-320.dc.html": {
-   "x": 3760,
-   "y": 37954,
-   "w": 320,
-   "h": 880,
-   "title": "C12y · Mi plan · teléfono de 320"
-  },
-  "C12y2-mi-plan-letra-grande.dc.html": {
-   "x": 4160,
-   "y": 37954,
-   "w": 390,
-   "h": 1000,
-   "title": "C12y2 · Mi plan · letra grande"
-  },
-  "C12b3-mi-plan-vencido-clase-suelta.dc.html": {
-   "x": 4630,
-   "y": 37954,
-   "w": 390,
-   "h": 844,
-   "title": "C12b3 · Mi plan · vencida la clase suelta"
-  },
-  "C12b4-mi-plan-vencido-invitada.dc.html": {
-   "x": 5100,
-   "y": 37954,
-   "w": 390,
-   "h": 844,
-   "title": "C12b4 · Mi plan · vencida la clase de invitada"
-  },
-  "C12b5-mi-plan-vencido-320.dc.html": {
-   "x": 5570,
-   "y": 37954,
-   "w": 320,
-   "h": 800,
-   "title": "C12b5 · Mi plan · vencido · teléfono de 320"
-  },
-  "C12b6-mi-plan-vencido-letra-grande.dc.html": {
-   "x": 5970,
-   "y": 37954,
-   "w": 390,
-   "h": 980,
-   "title": "C12b6 · Mi plan · vencido · letra grande"
-  },
-  "C27c-bienvenida-nombre-largo.dc.html": {
-   "x": 6440,
-   "y": 37954,
-   "w": 390,
-   "h": 844,
-   "title": "C27c · Bienvenida · nombre largo"
-  },
-  "C27d-bienvenida-dos-pasos.dc.html": {
-   "x": 6910,
-   "y": 37954,
-   "w": 390,
-   "h": 844,
-   "title": "C27d · Bienvenida · sin el plazo para cancelar"
-  },
-  "C27e-bienvenida-320.dc.html": {
-   "x": 7380,
-   "y": 37954,
-   "w": 320,
-   "h": 640,
-   "title": "C27e · Bienvenida · teléfono de 320"
-  },
-  "C27f-bienvenida-letra-grande.dc.html": {
-   "x": 7780,
-   "y": 37954,
-   "w": 390,
-   "h": 1084,
-   "title": "C27f · Bienvenida · letra grande"
-  },
-  "C01c8-revisa-tu-correo-320.dc.html": {
-   "x": 0,
-   "y": 39534,
-   "w": 320,
-   "h": 640,
-   "title": "C01c8 · Revisa tu correo · teléfono de 320"
-  },
-  "C01c9-revisa-tu-correo-letra-grande.dc.html": {
-   "x": 400,
-   "y": 39534,
-   "w": 390,
-   "h": 844,
-   "title": "C01c9 · Revisa tu correo · letra grande"
-  },
-  "C01b5c-registrate-codigo-de-una-amiga-320.dc.html": {
-   "x": 870,
-   "y": 39534,
-   "w": 320,
-   "h": 640,
-   "title": "C01b5c · Regístrate · código de una amiga, teléfono de 320"
-  },
-  "C02w-inicio-en-pausa.dc.html": {
-   "x": 1270,
-   "y": 39534,
-   "w": 390,
-   "h": 844,
-   "title": ""
-  },
-  "C02w2-inicio-en-pausa-ya-hay-dias.dc.html": {
-   "x": 1740,
-   "y": 39534,
-   "w": 390,
-   "h": 844,
-   "title": "C02w2 · Inicio en pausa · ya hay días libres"
-  },
-  "C02w3-inicio-en-pausa-con-clase.dc.html": {
-   "x": 2210,
-   "y": 39534,
-   "w": 390,
-   "h": 848,
-   "title": "C02w3 · Inicio · con una clase antes de la pausa"
-  },
-  "C02w4-inicio-en-pausa-320.dc.html": {
-   "x": 2680,
-   "y": 39534,
-   "w": 320,
-   "h": 910,
-   "title": "C02w4 · Inicio · la pausa, teléfono de 320"
-  },
-  "C02w5-inicio-en-pausa-letra-grande.dc.html": {
-   "x": 3080,
-   "y": 39534,
-   "w": 390,
-   "h": 965,
-   "title": "C02w5 · Inicio · la pausa, letra grande"
-  },
-  "C10h-pago-enviando.dc.html": {
-   "x": 0,
-   "y": 40979,
-   "w": 390,
-   "h": 844,
-   "title": "C10h · Pago · enviando"
-  },
-  "C10h2-pago-otro-comprobante.dc.html": {
-   "x": 470,
-   "y": 40979,
-   "w": 390,
-   "h": 844,
-   "title": "C10h2 · Pago · otro comprobante tras un rechazo"
-  },
-  "C10r2-regulariza-tu-pago-al-entrar.dc.html": {
-   "x": 940,
-   "y": 40979,
-   "w": 390,
-   "h": 844,
-   "title": "C10r2 · Regulariza tu pago · al entrar"
-  },
-  "C10r3-regulariza-tu-pago-rechazado.dc.html": {
-   "x": 1410,
-   "y": 40979,
-   "w": 390,
-   "h": 844,
-   "title": "C10r3 · Regulariza tu pago · comprobante rechazado"
-  },
-  "C10r4-regulariza-tu-pago-en-revision.dc.html": {
-   "x": 1880,
-   "y": 40979,
-   "w": 390,
-   "h": 844,
-   "title": "C10r4 · Regulariza tu pago · en revisión"
-  },
-  "C10r5-regulariza-tu-pago-320.dc.html": {
-   "x": 2350,
-   "y": 40979,
-   "w": 320,
-   "h": 803,
-   "title": "C10r5 · Regulariza tu pago · teléfono de 320"
-  },
-  "C10r6-regulariza-tu-pago-letra-grande.dc.html": {
-   "x": 2750,
-   "y": 40979,
-   "w": 390,
-   "h": 916,
-   "title": "C10r6 · Regulariza tu pago · letra grande"
-  },
-  "C10s-pago-320.dc.html": {
-   "x": 3220,
-   "y": 40979,
-   "w": 320,
-   "h": 760,
-   "title": "C10s · Pago · teléfono de 320"
-  },
-  "C10s2-pago-320-con-comprobante.dc.html": {
-   "x": 3620,
-   "y": 40979,
-   "w": 320,
-   "h": 808,
-   "title": "C10s2 · Pago · teléfono de 320, con el comprobante"
-  },
-  "C10s3-pago-letra-grande.dc.html": {
-   "x": 4020,
-   "y": 40979,
-   "w": 390,
-   "h": 861,
-   "title": "C10s3 · Pago · letra grande"
-  },
-  "C10s4-pago-letra-grande-con-comprobante.dc.html": {
-   "x": 4490,
-   "y": 40979,
-   "w": 390,
-   "h": 928,
-   "title": "C10s4 · Pago · letra grande, con el comprobante"
-  },
-  "C11p-pago-en-revision-320.dc.html": {
-   "x": 4960,
-   "y": 40979,
-   "w": 320,
-   "h": 568,
-   "title": "C11p · Tu pago está en revisión · teléfono de 320"
-  },
-  "C11p2-pago-en-revision-letra-grande.dc.html": {
-   "x": 5360,
-   "y": 40979,
-   "w": 390,
-   "h": 844,
-   "title": "C11p2 · Tu pago está en revisión · letra grande"
   }
  },
  "order": [
@@ -4682,46 +4409,7 @@
   "C11y-pago-confirmado-360.dc.html",
   "C11y2-pago-confirmado-375.dc.html",
   "C11y3-pago-confirmado-320.dc.html",
-  "C11y4-pago-confirmado-letra-grande.dc.html",
-  "C12c4-mi-plan-pausa-en-revision-con-proximo-plan.dc.html",
-  "C12d3-mi-plan-pausa-aprobada-con-proximo-plan.dc.html",
-  "C12h3-mi-plan-se-puede-pausar-con-proximo-plan.dc.html",
-  "C12z-mi-plan-en-pausa.dc.html",
-  "C12p-mi-plan-por-terminar.dc.html",
-  "C12p2-mi-plan-sin-clases.dc.html",
-  "C12p3-mi-plan-por-empezar.dc.html",
-  "C12s2-mi-plan-pago-en-revision.dc.html",
-  "C12y-mi-plan-320.dc.html",
-  "C12y2-mi-plan-letra-grande.dc.html",
-  "C12b3-mi-plan-vencido-clase-suelta.dc.html",
-  "C12b4-mi-plan-vencido-invitada.dc.html",
-  "C12b5-mi-plan-vencido-320.dc.html",
-  "C12b6-mi-plan-vencido-letra-grande.dc.html",
-  "C27c-bienvenida-nombre-largo.dc.html",
-  "C27d-bienvenida-dos-pasos.dc.html",
-  "C27e-bienvenida-320.dc.html",
-  "C27f-bienvenida-letra-grande.dc.html",
-  "C01c8-revisa-tu-correo-320.dc.html",
-  "C01c9-revisa-tu-correo-letra-grande.dc.html",
-  "C01b5c-registrate-codigo-de-una-amiga-320.dc.html",
-  "C02w-inicio-en-pausa.dc.html",
-  "C02w2-inicio-en-pausa-ya-hay-dias.dc.html",
-  "C02w3-inicio-en-pausa-con-clase.dc.html",
-  "C02w4-inicio-en-pausa-320.dc.html",
-  "C02w5-inicio-en-pausa-letra-grande.dc.html",
-  "C10h-pago-enviando.dc.html",
-  "C10h2-pago-otro-comprobante.dc.html",
-  "C10r2-regulariza-tu-pago-al-entrar.dc.html",
-  "C10r3-regulariza-tu-pago-rechazado.dc.html",
-  "C10r4-regulariza-tu-pago-en-revision.dc.html",
-  "C10r5-regulariza-tu-pago-320.dc.html",
-  "C10r6-regulariza-tu-pago-letra-grande.dc.html",
-  "C10s-pago-320.dc.html",
-  "C10s2-pago-320-con-comprobante.dc.html",
-  "C10s3-pago-letra-grande.dc.html",
-  "C10s4-pago-letra-grande-con-comprobante.dc.html",
-  "C11p-pago-en-revision-320.dc.html",
-  "C11p2-pago-en-revision-letra-grande.dc.html"
+  "C11y4-pago-confirmado-letra-grande.dc.html"
  ],
  "notes": {
   "n-inicio": {
@@ -4861,27 +4549,6 @@
    "x": 0,
    "y": 36350,
    "text": "Inicio sin plan y Pago confirmado · tableros nuevos",
-   "kind": "title1",
-   "maxW": 3000
-  },
-  "n-mi-plan-y-bienvenida": {
-   "x": 0,
-   "y": 37674,
-   "text": "Mi plan y Bienvenida · tableros nuevos",
-   "kind": "title1",
-   "maxW": 3000
-  },
-  "n-correo-codigo-y-pausa": {
-   "x": 0,
-   "y": 39254,
-   "text": "Revisa tu correo, código de una amiga e Inicio en pausa · tableros nuevos",
-   "kind": "title1",
-   "maxW": 3000
-  },
-  "n-pago-en-capas": {
-   "x": 0,
-   "y": 40699,
-   "text": "Pago y Tu pago está en revisión · tableros nuevos",
    "kind": "title1",
    "maxW": 3000
   }
