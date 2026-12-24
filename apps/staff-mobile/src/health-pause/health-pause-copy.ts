@@ -109,6 +109,13 @@ export function effectRows(
 ): EffectRow[] {
   const { action, cancelledBookings, countedAgain, nextPlans, plan, returnedClasses, waitlists } =
     preview;
+  // Ending a pause split between two plans shortens both (R14).
+  const plans = [plan, ...(preview.otherPlans ?? [])];
+  const lastDay =
+    plans
+      .map(({ endsOnAfter }) => endsOnAfter)
+      .sort()
+      .at(-1) ?? plan.endsOnAfter;
   // Ending or removing it is compared with the pause as it stood.
   const before =
     action === "end" ? "Con la pausa completa" : action === "remove" ? "Con la pausa" : "Antes";
@@ -119,18 +126,21 @@ export function effectRows(
   const lost = preview.cancelledBookingsNotRestored ?? 0;
   const waiting = waitlists.length;
   const rows: (EffectRow | false)[] = [
-    {
-      details:
-        plan.endsOn === plan.endsOnAfter
+    ...plans.map(({ endsOn, endsOnAfter, planName }): EffectRow => ({
+      details: [
+        // Two of them are told apart by their names.
+        ...(plans.length === 1 ? [] : [planName]),
+        ...(endsOn === endsOnAfter
           ? []
           : [
-              plan.endsOn < today && (action === "grant" || action === "change")
-                ? `Había vencido el ${formatListDate(plan.endsOn)}`
-                : was(plan.endsOn),
-            ],
+              endsOn < today && (action === "grant" || action === "change")
+                ? `Había vencido el ${formatListDate(endsOn)}`
+                : was(endsOn),
+            ]),
+      ],
       icon: "calendar",
-      title: `El plan vence el ${formatListDate(plan.endsOnAfter)}`,
-    },
+      title: `El plan vence el ${formatListDate(endsOnAfter)}`,
+    })),
     ...nextPlans.map((next): EffectRow => ({
       details: [was(next.startsOn)],
       icon: "calendar",
@@ -158,7 +168,7 @@ export function effectRows(
     cancelled > 0 && {
       details: cancelledBookings.flatMap(({ startsAt }) => {
         const line = returnedBookingLine(startsAt);
-        const past = action !== "grant" && boliviaCivilDate(new Date(startsAt)) > plan.endsOnAfter;
+        const past = action !== "grant" && boliviaCivilDate(new Date(startsAt)) > lastDay;
         return past ? [line, "Su plan ya no llega a ese día"] : [line];
       }),
       icon: "cross",
