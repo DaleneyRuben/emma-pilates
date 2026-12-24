@@ -79,6 +79,8 @@ describe('coordinator sales and sale mistake reports', () => {
       reportedAt: fixtureNow,
       soldByName: 'Carolina Rivas',
       reportedByName: 'Carolina Rivas',
+      // Audit finding 2-159, board E-D43: «Vendido · … · Centro».
+      branchName: 'Centro',
     });
     await expect(
       mistakes.report(sale.id, 'Otra vez', carolina),
