@@ -89,7 +89,7 @@ describe("AW16 Reporte on a desktop browser", () => {
     expect(screen.getByRole("combobox", { name: "Sucursal" })).toHaveValue(
       "all",
     );
-    expect(screen.queryByText(/La nómina y los ingresos por QR/)).toBeNull();
+    expect(screen.queryByText(/Sueldos y QR: solo en/)).toBeNull();
 
     const categories = screen.getByRole("table", {
       name: "Gastos por categoría",
