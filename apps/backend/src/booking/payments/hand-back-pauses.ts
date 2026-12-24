@@ -1,5 +1,10 @@
 import type { Prisma } from '../../generated/prisma/client';
-import { FreezeState } from '../../generated/prisma/client';
+import {
+  AuditActorKind,
+  AuditOutcome,
+  FreezeState,
+} from '../../generated/prisma/client';
+import { settleReviewNotices } from '../../notifications/prisma-notification-store';
 import type { AuditActor } from '../../system-identity/authentication/audit-actor';
 import { addCivilDays } from '../../time/bolivia-time';
 import { pauseCarriedAction } from '../health-pause/absorbed-days';
@@ -111,6 +116,52 @@ const handBackHealthPause = async (
   });
 };
 
+// She may have asked for another once this one had left her plan. A plan holds
+// one Freeze (booking ADR-0010): the approved one is back, so the request goes.
+const withdrawRequest = async (
+  transaction: Transaction,
+  { actor, now }: VoidedPlan,
+  subscriptionId: string,
+): Promise<void> => {
+  const request = await transaction.freeze.findFirst({
+    where: { subscriptionId, deletedAt: null, state: FreezeState.REQUESTED },
+    select: { id: true, subscription: { select: { endsOn: true } } },
+  });
+  if (request === null) return;
+  const { id: auditRecordId } = await transaction.auditRecord.create({
+    data: {
+      actionCode: 'freeze.withdrawn',
+      outcome: AuditOutcome.SUCCEEDED,
+      actorKind: AuditActorKind.ACCOUNT,
+      actorAccountId: actor.accountId,
+      actorRole: actor.role,
+      impersonationId: actor.impersonationId,
+      targetType: 'freeze',
+      targetId: request.id,
+      correlationId: request.id,
+      occurredAt: now,
+      metadata: {
+        subscriptionId,
+        planEndsOn: request.subscription.endsOn.toISOString().slice(0, 10),
+      },
+    },
+    select: { id: true },
+  });
+  await transaction.freeze.update({
+    where: { id: request.id },
+    data: {
+      state: FreezeState.WITHDRAWN,
+      decidedByAccountId: actor.accountId,
+      decidedAt: now,
+      auditRecordId,
+    },
+  });
+  await settleReviewNotices(transaction, {
+    businessEventKey: `freeze-requested:${request.id}`,
+    settledAt: now,
+  });
+};
+
 // A plan holds one Freeze, so the rest of a split one joins its first days. A
 // withdrawn rest has no days to join.
 const handBackFreeze = async (
@@ -120,6 +171,9 @@ const handBackFreeze = async (
   carried: CarriedPause,
 ): Promise<void> => {
   if (carried.splitFrom === null || freeze.state === FreezeState.WITHDRAWN) {
+    if (freeze.state === FreezeState.APPROVED) {
+      await withdrawRequest(transaction, plan, carried.from);
+    }
     await transaction.freeze.update({
       where: { id: freeze.id },
       data: { subscriptionId: carried.from },

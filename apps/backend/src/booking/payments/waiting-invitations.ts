@@ -1,7 +1,7 @@
 import type { Prisma } from '../../generated/prisma/client';
 import { PaymentState, SubscriptionState } from '../../generated/prisma/client';
 import { everPaidPlanWhere } from './host-paid-plan';
-import { realPaymentWhere } from './gift-class-history';
+import { planBoughtWhere } from './gift-class-history';
 import {
   decideWaitingInvitations,
   type WaitingInvitation,
@@ -42,7 +42,7 @@ export const readWaitingInvitations = async (
           account: { select: { id: true, activatedAt: true } },
           payments: {
             where: {
-              ...realPaymentWhere,
+              ...planBoughtWhere,
               state: { in: [PaymentState.CONFIRMED, PaymentState.VOIDED] },
             },
             orderBy: [{ decidedAt: 'asc' }, { id: 'asc' }],

@@ -11,6 +11,7 @@ import { boliviaDate } from '../../time/bolivia-time';
 import type { NotificationRecorder } from '../../notifications/prisma-notification-store';
 import { promoteWaitlistInTransaction } from '../commands/waitlist-promotion';
 import { carryPausesAhead } from './carry-pauses-ahead';
+import { moveSalesPastPauses } from './move-sales-past-pauses';
 import type { ApprovedFreeze } from './decide-freeze';
 import { decideFreezeRequest } from './freeze';
 import {
@@ -238,13 +239,19 @@ export const approveFreeze = async (
     );
   }
   await writeFreezeMoves(transaction, input.freezeId, following.moves);
-  await carryPausesAhead(transaction, {
+  const gained = await carryPausesAhead(transaction, {
     clientId: row.clientId,
     actor: {
       accountId: input.decidedByAccountId,
       role: StaffRole.ADMINISTRATOR,
       impersonationId: null,
     },
+    now: input.decidedAt,
+  });
+  await moveSalesPastPauses(transaction, {
+    clientId: row.clientId,
+    gained,
+    cause: { freezeId: input.freezeId },
     now: input.decidedAt,
   });
   const { endsOn: planEndsOn } =

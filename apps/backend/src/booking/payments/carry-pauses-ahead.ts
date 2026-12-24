@@ -1,7 +1,9 @@
 import type { Prisma } from '../../generated/prisma/client';
 import { PaymentMethod } from '../../generated/prisma/client';
 import type { AuditActor } from '../../system-identity/authentication/audit-actor';
+import { addCivilDays } from '../../time/bolivia-time';
 import { pauseCarriedAction } from '../health-pause/absorbed-days';
+import type { CivilRange } from '../studio-closures/closed-days';
 import { readClosedDays } from '../studio-closures/read-closed-days';
 import {
   loadLivePauses,
@@ -78,7 +80,8 @@ export const readPausesAhead = async (
 
 /**
  * After something lengthened her plans: the last one takes the pauses it now
- * reaches, as a new plan does. `counted` says its end has their days already.
+ * reaches, as a new plan does. `counted` says its end has their days already;
+ * otherwise it answers the days it gained with them.
  */
 export const carryPausesAhead = async (
   transaction: Transaction,
@@ -87,17 +90,19 @@ export const carryPausesAhead = async (
     actor: AuditActor;
     now: Date;
     counted?: true;
+    /** The end the counting began from, when any pause was counted. */
+    countedFrom?: Date;
   },
-): Promise<void> => {
+): Promise<CivilRange | null> => {
   const ahead = await readPausesAhead(transaction, input.clientId);
-  if (ahead === null) return;
+  if (ahead === null) return null;
   const { plan, pauses } = ahead;
   const reached = pausesReached(
-    plan,
+    { ...plan, endsOn: input.countedFrom ?? plan.endsOn },
     pauses,
     await readClosedDays(transaction),
   );
-  if (reached.length === 0) return;
+  if (reached.length === 0) return null;
   await takePauses(
     transaction,
     {
@@ -109,9 +114,11 @@ export const carryPausesAhead = async (
     },
     reached,
   );
-  if (input.counted === true) return;
+  if (input.counted === true) return null;
+  const { planEndsOn: endsOn } = reached.at(-1)!;
   await transaction.subscription.update({
     where: { id: plan.id },
-    data: { endsOn: reached.at(-1)!.planEndsOn },
+    data: { endsOn },
   });
+  return { startsOn: addCivilDays(plan.endsOn, 1), endsOn };
 };

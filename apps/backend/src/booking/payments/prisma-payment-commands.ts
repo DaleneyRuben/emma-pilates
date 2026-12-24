@@ -126,7 +126,7 @@ import {
   grantInviteReward,
 } from './grant-invite-reward';
 import { collectOwedCampaignClasses } from './owed-campaign-classes';
-import { hasEarlierRealPayment, standingSaleWhere } from './gift-class-history';
+import { hasEarlierRealPayment, standingPlanWhere } from './gift-class-history';
 import { hasPaidPlan } from './host-paid-plan';
 import { readRewardsWithoutPass } from './reward-without-pass';
 import { readWaitingInvitations } from './waiting-invitations';
@@ -1319,7 +1319,7 @@ export function createPrismaPaymentCommands(
                 take: 1,
               },
               payments: {
-                where: standingSaleWhere,
+                where: standingPlanWhere,
                 select: { id: true },
                 take: 1,
               },

@@ -185,6 +185,7 @@ export const applyHealthPause = async (
     clientId: pause.clientId,
     actor: actor.audit,
     now,
+    countedFrom: outcome.endsOnBeforeAhead,
     counted: true,
   });
   await settleHealthPause(transaction, recordNotification, {

@@ -1,5 +1,9 @@
 import type { Prisma } from '../../generated/prisma/client';
-import { PaymentMethod, PaymentState } from '../../generated/prisma/client';
+import {
+  PaymentKind,
+  PaymentMethod,
+  PaymentState,
+} from '../../generated/prisma/client';
 
 type Transaction = Prisma.TransactionClient;
 
@@ -13,6 +17,18 @@ export const realPaymentWhere = {
 export const standingSaleWhere = {
   ...realPaymentWhere,
   state: PaymentState.CONFIRMED,
+} satisfies Prisma.PaymentWhereInput;
+
+/** What a friend buys for her host to win a class: a Plan, no Evaluation. */
+export const planBoughtWhere = {
+  ...realPaymentWhere,
+  kind: PaymentKind.PLAN,
+} satisfies Prisma.PaymentWhereInput;
+
+/** The same, still standing. */
+export const standingPlanWhere = {
+  ...standingSaleWhere,
+  kind: PaymentKind.PLAN,
 } satisfies Prisma.PaymentWhereInput;
 
 // The first real Payment of the Client's life, excluding the one being
