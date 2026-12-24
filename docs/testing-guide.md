@@ -37,7 +37,7 @@ numbered tests.
 | Cash Close                   | Close the day's cash from the Staff app (S25) as the Assistant or the Administrator, and review the history with differences and unclosed days on AW151 (Test 76) | One close a day per Branch and never undone, so use a copy of the fixtures; a sale voided after the close lowers the day's «Ajuste» (Test 89) |
 | Founder membership           | The first 40 Clients get 15 % off from the first Plan except the single class, rounded to the nearest whole boliviano (Test 123 A), a renewal deadline on Mi plan, and a Fundadoras list (Test 88) | The nightly loss needs the worker; a gap of exactly 7 uncovered days keeps the membership |
 | Launch screen                | Cold-start either app on a Release build made locally and see the logo on its rosa halo over crema until Login is drawn (Test 65) | Native: Expo Go cannot show it, and the store builds carry it only from REL-009's next round |
-| Promotion Contacts           | Every active Client is a promotions contact (Clientas lists her; AW35 did until FIX-065) whether or not she agreed, Perfil has no «Recibir promociones» switch, and closing the Account with the box ticked keeps a «Cuenta cerrada» contact (Test 155, FIX-060; Test 60 for app builds before it) | The owner's decision on walkthrough finding 85; the closure part is permanent, so use a copy of the fixtures |
+| Promotion Contacts           | Every active Client is a promotions contact (Clientas lists her; AW35 did until FIX-065) whether or not she agreed, except who has the mark «No quiere promociones» (Test 282), Perfil has no «Recibir promociones» switch, and closing the Account with the box ticked keeps a «Cuenta cerrada» contact (Test 155, FIX-060; Test 60 for app builds before it) | The owner's decision on walkthrough finding 85; the closure part is permanent, so use a copy of the fixtures |
 | Coordinator                  | Sign in as the fixture Coordinator on the admin web (Horario with Nutrición and a class's bookings and waitlist, where she books a Client, Clientes with «Editar perfil» and Congelamientos, Promociones › Carrusel, Referidos and Contactos, Comentarios, Insumos with withdrawals and restocks only, Equipos, Personal where she assigns a Trainer's Branches and reads everyone else, Reglas del estudio read-only, no amount anywhere) and in the Staff app (Client search, «Nuevo cliente» with the invitation card since FIX-040, Bookings, «Cancelar una clase», no sale; client file with WhatsApp, Llamar and Anotar contacto (Test 177); her own «Mis pagos» tab (Test 95)); correct a Client's name and phone as the Administrator too; read the authorization matrix of every endpoint (Test 77) | The counts-only statistics come with STU-003 and «Para contactar» with BKM-013 |
 | Impersonation                | As the Administrator, see and act in the Staff app as a Trainer, Assistant, Nutritionist, or the Coordinator for 30 minutes from Perfil → «Ver la app como…», under the banner with «Salir», and the same through the API with its audit records and refused commands (Test 67) | Nothing is sent to the Staff Member |
 | Feedback                     | Send «Envíanos tu opinión» from Perfil in both apps, see it arrive on the admin web's «Comentarios» with its version, build, system, and Role, triage it to Resuelto with «Qué cambiamos», and export the CSV (Test 80) | Ten per Account in 24 hours; the Administrators' push needs the worker and a development build (Test 46) |
@@ -1083,8 +1083,8 @@ The notification inbox is available to every signed-in Account:
 A Reschedule offers the place she leaves to that Session's Waitlist too, as a
 cancellation does.
 A Client promoted from a Waitlist receives "¡Tienes un cupo!…" inside the same
-transaction, and the worker records "Tu plan vence en 3 días." once for every
-Subscription that ends in three days (Valeria's fixture qualifies today).
+transaction, and the worker records "Tu plan vence en 3 días." (or the days really left,
+Test 282) once for every Subscription that ends within three days (Valeria's fixture qualifies today).
 
 ### Buying a Plan through Swagger (PAY-002)
 
@@ -2531,7 +2531,7 @@ the fixtures do not ship:
   `Idempotency-Key`, then cancel it as `paola.mendoza@example.com` or the
   Coordinator with `DELETE /api/v1/administrator/evaluations/{id}`; Gabriela
   gets a 403), and a class cancelled by
-  administration («Tu clase de … fue cancelada por administración.»: book a
+  administration («Se canceló Mat Pilates del jue 26 nov, 18:00.»: book a
   Session inside her Plan as Lucía, then cancel it as
   `paola.mendoza@example.com` with
   `POST /api/v1/administrator/sessions/{id}/cancel`). Both must fall inside
@@ -5746,8 +5746,8 @@ ADR-0097). An Administrator sees, exports, and erases them on AW35.
    «Contactos para promociones». Expected: AW35 with «← Promociones», the
    sidebar still marking Promociones, newest first, «—» for a contact
    without a phone, and «Desde» as the Bolivia date (a consent at 23:30 in
-   Bolivia keeps that day). Since FIX-060 every active Client is listed too
-   (Test 155).
+   Bolivia keeps that day). Since FIX-060 every active Client is listed too,
+   but for who has the mark «No quiere promociones» (Tests 155 and 282).
 4. Search by a name without its accent, an email fragment, or phone digits.
    Expected: only the matching rows, and «No se encontró ningún contacto.»
    when none match (`GET /api/v1/administrator/promotion-contacts?q=…`;
@@ -5779,7 +5779,8 @@ A Client with an open Account agrees to promotions, or stops, from Perfil
 Clients («Cuenta cerrada»), and closing her Account ends the consent.
 
 **Since FIX-060 (Test 155)** the current app has no switch and AW35 lists
-every active Client whatever her consent, with no «Dejar de enviar» on her
+every active Client whatever her consent, but for who has the mark «No quiere
+promociones» (Test 282), with no «Dejar de enviar» on her
 row. Steps 2, 3, and 5 below apply only to app builds before FIX-060 (the
 `…/promotions-consent` endpoints still answer them, deprecated); steps 4 and 5
 now read as Test 155 says. Step 6 still holds for those builds.
@@ -6201,8 +6202,9 @@ removes it, and a pg-boss runtime error, which the worker only logs as
    within three days and has not been reminded yet (Valeria's fixture ends
    in three days, Test 7; Isabel's ends in fifteen, so moving her
    `ends_on` to tomorrow and restarting the worker records it too). A
-   second run adds nothing. The message stays «en 3 días» even when fewer
-   days remain.
+   second run adds nothing. The message says the days
+   really left: «Tu plan vence en 2 días.», «Tu plan vence mañana.» or «Tu plan
+   vence hoy.» (Test 282).
 
 Drop the copy afterwards: `dropdb pilates_test_sweeps`.
 
@@ -6276,7 +6278,7 @@ Swagger», names the endpoints):
 
 | Do this | Answer |
 | --- | --- |
-| Open an Intent for a Plan hidden with **Ocultar en la app** (Test 25, step 5) | `409 plan_not_purchasable` |
+| Open an Intent for a Plan hidden with **Ocultar en la app** (Test 25, step 5) | `409 plan_not_purchasable`; one opened before the Plan was hidden can still send its receipt |
 | Submit an Intent without a receipt | `409 payment_receipt_required` |
 | Attach an upload that is still `processing` (stop the worker first) | `409 payment_receipt_not_ready` |
 | Attach a receipt that another Account uploaded (Sofía's asset id) | `403 payment_receipt_invalid_owner` |
@@ -6308,6 +6310,7 @@ endpoints):
 | --- | --- |
 | Create a Branch or Class Type with an empty name, or a Plan with a price or class count of 0 | `400 invalid_catalog_value` |
 | Create a Class Type named «Mat Pilates» | `409 class_type_name_taken` |
+| Create or rename a Branch, or a Plan, with the name of another | `409 branch_name_taken`, `409 plan_name_taken` |
 | A weekly schedule or one-off Session with a capacity of 0, or a `startsAtLocal` such as `25:00` (a duration outside 5–240 minutes is refused earlier as `invalid_request`) | `400 invalid_schedule` |
 | A schedule, replacement, or end whose `effectiveFrom` is in the past | `400 effective_date_invalid` |
 | `PATCH` a Session that is cancelled or already started | `409 session_not_editable` |
@@ -8132,7 +8135,9 @@ still not on this page.
 A Trainer is paid from the rates in force: Bs 65 per class with up to 4
 students, plus Bs 8 from the fifth, counted on the Bookings the Session held
 when the cancellation window closed (a no-show counts), Bs 25 when a Session
-was cancelled because the minimum was not met, and 10 % of what a Client she
+before 9 December 2026 was cancelled because the minimum was not met (Bs 0 from
+that day, half the rate for a class nobody attended, and nothing until its
+Attendance is saved), and 10 % of what a Client she
 brought actually paid for her first Plan, in the month that Payment was
 approved. Paola is the Administrator. Camila, the Assistant, cannot approve
 and lists only her own statements (ADR-0111). Log in as Test 24 describes.
@@ -8527,7 +8532,8 @@ E. **Renewing on the first day.** A Client whose Plan started today and has
    is expired, and `subscription.ended_early` carries `expired: true`.
 F. **Courtesy Access dates.** Granting Courtesy Access whose end date falls
    before its start answers `400` `courtesy_end_date_invalid`, never `500`.
-G. **The renewal reminder.** The «Tu plan vence en 3 días» reminder reaches
+G. **The renewal reminder.** The «Tu plan vence en 3 días.» reminder (or the
+   days really left, Test 282) reaches
    a real Plan ending within 3 days. It does not reach a Client whose next
    Plan is already queued, nor a Guest Pass or Courtesy Access.
 H. **Detalle del plan (Client 09, design follow-up 219).** From Mi plan,
@@ -10212,6 +10218,9 @@ F. **Released slot (n.º 68).** When Gabriela cancels a paid one (Test 149
    «Elige el nuevo horario».
 
 ## Test 155: every active Client is a promotions contact (FIX-060)
+
+**Since the 1.7.0 audit (Test 282)** a Client with the mark «No quiere
+promociones» is not a contact until the mark is removed.
 
 **Since FIX-065 (Test 159)** steps 2 to 4 read in Clientas: the active
 Clients are its rows, the closed accounts its «Cuenta cerrada» chip, and the
@@ -15841,7 +15850,7 @@ The server goes first. Prepare, in **Seguimiento**: a new client with 7 days wit
 
 A. **The message (staff app, phone and tablet).** Tap each of them. The sheet has «El mensaje ya va escrito» with the message: her first name, then your own. It offers a time to who has not booked, says the day the plan ends, and says «Ya no te quedan clases en tu plan» to who has none left. **WhatsApp** opens with that same text. Who only bought a single class gets no message. Who has a plan that ended reads «Tu plan venció el mié 18 nov. ¿Te ayudo a renovarlo?», unless she does not want promotions (Test 275).
 B. **The same on the web.** **WhatsApp** opens the same texts, signed with your first name.
-C. **Seguimiento on the web.** Each row has one reason, the same as in the staff app («Vence el mar 1 dic», «Nueva · 7 días sin reservar», «Venció el mié 18 nov») and in the same order: plans about to end, then the new clients, then the plans that ended. «7 días sin reservar» counts from her last class, or from the start of her plan if she never came to one, and never while she has a class booked: somebody who came yesterday is not there, however long ago she booked it.
+C. **Seguimiento on the web.** Each row has one reason, the same as in the staff app («Vence el mar 1 dic», «Nueva · 7 días sin reservar», «Venció el mié 18 nov») and in the same order: plans about to end, then the new clients, then the plans that ended. «7 días sin reservar» counts from her last class, or from the start of her plan if she never came to one, and never while she has a class booked: somebody who came yesterday is not there, however long ago she booked it. It also lists a Client past her first 90 days who has a Plan and no class ahead, and paused days do not count (Test 282).
 D. **Anotar contacto (web, laptop and phone width).** It opens a panel with her name and phone; on the phone it is its own screen with «Para contactar» to go back. **Guardar** without choosing what happened says «Elige qué pasó.». Choose, write a note and save: «Contacto anotado · Va a renovar», and she leaves the list. The contact and its note are in her file in the staff app.
 E. **Por vencer (web).** Three groups: «En 7 días, o con 2 clases o menos», «En 15 días» and «En 30 días», each row with the day it ends and the classes left. Who has the 15 % also reads until what day the next plan may start to keep it. Who paid the next plan, or has a transfer in review, is not there, nor is who is paused. Noting a contact here does not take her off: she leaves when she pays.
 F. **The tabs and the numbers.** The four tabs are one row. On the phone it slides, and the side with more tabs fades. The menu adds **Seguimiento**, **Compras sin terminar** and **Primera clase**, and leaves out **Por vencer**.
@@ -15914,3 +15923,59 @@ G. **The app on 1.6.0.** The notice shows its text, with a calendar in the clien
 H. **Only the Administrator.** The Coordinator does not see the button, and the server refuses that role with «No tienes permiso para esto.», also to see what closing would do.
 
 Specs: `close-days-plans.integration-spec.ts`, `close-days-pauses.integration-spec.ts`, `close-days-agenda.integration-spec.ts`, `close-days-nutritionists.integration-spec.ts`, `close-days-review.integration-spec.ts`, `closed-days.spec.ts`, `closure-notices.spec.ts`, `notification-actions.spec.ts`, `notification-topic.spec.ts`.
+
+## Test 282: the corrections of the 1.7.0 audit, server (2026-12-24)
+
+Deploy the server first: no migration, and the apps on 1.6.0 keep working. The codes in brackets are the findings of the audit.
+
+A. **Health pauses and approved pauses.**
+   - Removing a health pause on the day it began (4-24). The 15-day pause it had covered comes back.
+   - A pause split between two Plans (4-15). To her and on the lists it is one pause, to its last day. «Terminar» on either half ends both, and the preview shows both Plans (`otherPlans`).
+   - A split pause open on an old screen (4-15). Change one half in one window, then press «Terminar» on the other half in a window opened before: it is refused and must be reloaded.
+   - The note of a health pause (4-20). `DELETE /v1/administrator/health-pauses/{id}/note` erases the note of a pause that ended, for the Administrator; the Coordinator gets `403`. The dates stay. Taking off a pause that has not started erases its note by itself; ending one keeps it. No note is sent of a pause that was taken off, also when voiding its Plan did it.
+   - Approving a pause (4-18, 4-21). The notice names the end date the Plan shows. The seat of a class it cancels goes to the first of the waitlist at once.
+   - A pause beyond the renewal (4-15). An approved pause starts after the renewal's end. A health pause or a closure lengthens the renewal until it: the renewal also gains those days.
+   - A renewal with a pause ahead (4-15, 4-16, 4-17). Client with no classes left and an approved pause ahead; sell her the renewal from an earlier day. The pause passes to the new Plan, which lasts those days more. Void the sale: the pause goes back to the old Plan.
+   - Two paid Plans in a row and a health pause (4-15). Pause, move, remove, close the studio or void a sale, in any order: each Plan keeps its paid days and none starts before the day it was sold for. One bought while a pause was on does come back with that pause if it ends early.
+   - A sale in review behind a pause further ahead (4-15). Something lengthens her Plan until it reaches another approved pause. The sale starts after it, and confirming it does not shorten the Plan.
+   - Removing a health pause that had covered an approved one (4-23). The notice says «Vuelve tu pausa del 25 al 29 sep.».
+   - Purchase reminder (4-31). «Te falta un paso» does not go out during a health pause.
+   - A Plan to start with a pause (2-26). Reception's client screen and Mi plan show it before the Plan starts.
+   - Withdrawing a request already withdrawn on another phone (1-21). `409 freeze_not_requested`; one the studio decided still answers `freeze_already_decided`.
+B. **Voided sales.**
+   - Voided sale without bookings (4-26). The notice says «Anulamos tu Paquete de 8 clases.». With bookings cancelled it stays as before.
+   - Classes after voiding a renewal (4-15). With the next Plan confirmed and a class booked in its last days: void the renewal. The class stays if that Plan still covers its day.
+   - Voiding a sale with a pause still asked for (4-25). The request closes and leaves «Por revisar».
+   - Voiding with another pause asked for (4-15). The approved 15-day pause goes back to the old Plan and the request is withdrawn.
+C. **Closing days.**
+   - Closing days (4-03). A Client has a Guest Pass and a paid Plan that starts while the pass runs. Close days inside both. Each gains its own closed days and the paid Plan keeps its start.
+   - Closing days over a Plan with no classes left (4-05). The paid renewal keeps its start. Same with a used Guest Pass. With classes left, or one still booked, the renewal moves as before. Voiding the renewal gives the old Plan its closed days.
+D. **Friends and guest passes.**
+   - Friend who paid before activating (4-04). The host gets her class within the hour after both are done, once, with the usual notice. With no paid Plan of hers left it waits for her next one. If she had no Plan when her friend activated, she gets it when she has a paid Plan in force the day her friend buys; no free class opens for the friend.
+   - Activation after buying at the counter (4-02). She activates her account and gets no Guest Pass.
+   - Invitation page (1-59). `/client/invite/CODE` on an iPhone and on a computer looks as boards CW01, CW01c, CW01d, CW01e and CW01f.
+   - Transfer of a guest with a class booked (4-19). She paid for a Plan from the 23rd and books the 24th with her pass. Confirming starts the Plan on the 23rd; the class shows on it, as an extra one. Voiding puts all back. A courtesy, or cash at the counter for the same day, is still refused: nothing is recorded, and choosing a later start solves it.
+E. **Founders, courtesies and follow-up.**
+   - Founder (4-27, 4-28, 4-30). While her receipt is under review she keeps the 15 %. Each time she loses it she is told.
+   - Courtesy over a Plan with no classes left (4-33). It is granted, and that Plan ends the day before.
+   - Seguimiento (4-09, 4-10). Paused days do not count as absence. A Client answered once shows again when she stops coming a second time.
+   - Compras sin terminar (4-32). A courtesy does not take her off the list.
+   - Clients list (3-A3-04). `lastPlanName` names the Plan that ended and `hasPaidEvaluation` says she bought an Evaluation.
+   - Renewals of a month (3-A10-05). `renewalBase` says how many Plans ended; with none there is no percentage to read.
+   - Promotions contacts (R16). Mark a Client «No quiere promociones»: she leaves the list, its search, its counts and the file. Take the mark off: she is back.
+F. **Classes.**
+   - Moving a class (4-07). Moving it past the last day of the Plan answers `reschedule_target_ineligible`.
+   - Moving a class to another hour (4-06). Who waits reads «Tu clase cambió de hora» / «Mat Pilates: jue 26 nov, 14:00. Sigues en la lista de espera.»; the Trainer reads «Cambio en tu agenda» / «Mat Pilates pasó al jue 26 nov, 14:00.». A new Trainer reads only that the class is hers.
+   - Class cancelled by administration (2-170). The Trainer's notice opens her schedule.
+G. **Notices and links.**
+   - Notices already settled (2-175). `GET /v1/notifications` carries `resolved: true` for an attendance review answered, days off decided or withdrawn, a reported sale voided and salaries paid, and they stop counting as unread for every Administrator. A review closed by «Llegó» stays unread, since «Deshacer» opens it again without a new notice.
+   - Locked phone (4-13). The seven notices say what they are about, with no amount and no person's name.
+   - A used link opened again (1-57). Within its lifetime, the activation link answers `verified` and the email change link `changed`, and nothing is written. Past it, or on a closed or disabled account, both answer `expired`.
+   - A notice read already (5-08). Read a notice in the app's inbox, close the app and tap the same notice in the phone's list: its screen opens, not Inicio. The server answers `204` and keeps the hour it was read; a notice of another Account answers `404`.
+   - The renewal reminder (4-08). It says the days really left: «Tu plan vence en 3 días.», «Tu plan vence en 2 días.», «Tu plan vence mañana.» or «Tu plan vence hoy.».
+H. **Money.**
+   - Earnings of the Coordinator and Trainers (2-191, 2-198, 2-200). The renewal bonus stays out of her totals until the 8th; `bonusDecidedOn` and `classesWithoutAttendance` say what is missing.
+   - Reported sale (2-159). `branchName` is the Branch that collected a cash sale, null for a transfer.
+   - Sales tax (6-08). 99 % is accepted, 100 % refused.
+
+Specs: `split-pause-end`, `paid-days-*`, `health-pause-erase-note`, `invite-reward-any-order` and `notifications` (all `.integration-spec.ts`), `waiting-invitation-decision.spec.ts`, `keep-paid-days.spec.ts`.
