@@ -291,6 +291,12 @@ describe("AW36 Reglas del estudio", () => {
 
     expect(await screen.findByText("Entre 1 y 20 reservas.")).toBeVisible();
     expect(screen.getByText("Un porcentaje entre 0 y 100.")).toBeVisible();
+    // 6-08: a tax of 100 % would leave the break-even at Bs 0.
+    await user.clear(tax);
+    await user.type(tax, "100");
+    expect(
+      await screen.findByText("El impuesto tiene que ser menor que 100."),
+    ).toBeVisible();
     expect(screen.getByText("Entre 1 y 30 días.")).toBeVisible();
     expect(saved).toEqual([]);
   });

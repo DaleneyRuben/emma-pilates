@@ -16,7 +16,7 @@ import { StudioRulesForm } from "./studio-rules-form";
 import { studioSettingsQueryOptions } from "./studio-rules-queries";
 
 const cardClass =
-  "flex min-w-0 flex-col gap-4 text-texto md:rounded-tarjeta md:border md:border-borde md:bg-superficie md:p-6";
+  "flex min-w-0 flex-col gap-3.5 text-texto md:rounded-tarjeta md:border md:border-borde md:bg-superficie md:p-6";
 
 const conflictMessage =
   "Alguien guardó otras reglas mientras editabas. Te mostramos las actuales: revisa y vuelve a guardar.";
@@ -34,7 +34,7 @@ function RuleCard({
   return (
     <section aria-labelledby={titleId} className={cardClass}>
       <div className="flex flex-col gap-1">
-        <h2 id={titleId} className="tipo-titulo-seccion text-texto">
+        <h2 id={titleId} className="tipo-cifra text-texto">
           {title}
         </h2>
         <p className="tipo-secundario text-texto">{note}</p>
@@ -85,7 +85,7 @@ export function StudioRulesPage() {
           {edits ? (
             <section aria-labelledby={formTitleId} className={cardClass}>
               <div className="flex flex-col gap-1">
-                <h2 id={formTitleId} className="tipo-titulo-seccion text-texto">
+                <h2 id={formTitleId} className="tipo-cifra text-texto">
                   Puedes cambiar
                 </h2>
                 <p className="tipo-secundario text-texto">
