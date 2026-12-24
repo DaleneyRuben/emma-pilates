@@ -198,7 +198,6 @@ export const createFreezeCommands = (
                   startsOn: true,
                   endsOn: true,
                   state: true,
-                  subscription: { select: { endsOn: true } },
                   client: { select: { account: { select: { id: true } } } },
                 },
               });
@@ -211,16 +210,15 @@ export const createFreezeCommands = (
                   'requested' | 'approved' | 'refused' | 'withdrawn',
                 startsOn: row.startsOn,
                 endsOn: row.endsOn,
-                planEndsOn: row.subscription.endsOn,
               };
             },
             approve: async (input) => {
-              const cancelled = await approveFreeze(transaction, {
+              const approved = await approveFreeze(transaction, {
                 ...input,
                 recordNotification: dependencies.recordNotification,
               });
               await settleFreezeRequest(transaction, input);
-              return cancelled;
+              return approved;
             },
             refuse: async (input) => {
               await refuseFreeze(transaction, input);

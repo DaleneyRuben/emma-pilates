@@ -10,6 +10,7 @@ import {
 import { boliviaDate } from '../../time/bolivia-time';
 import type { NotificationRecorder } from '../../notifications/prisma-notification-store';
 import { promoteWaitlistInTransaction } from '../commands/waitlist-promotion';
+import type { ApprovedFreeze } from './decide-freeze';
 import { decideFreezeRequest } from './freeze';
 import {
   bookingsInsideFreeze,
@@ -117,7 +118,6 @@ const writeAudit = (
     .then(() => id);
 };
 
-// Answers how many Bookings it cancelled.
 // The row moves from REQUESTED only here, and only when the count is one.
 // A second approval finds nothing to update, so it cannot extend again.
 export const approveFreeze = async (
@@ -128,7 +128,7 @@ export const approveFreeze = async (
     decidedAt: Date;
     recordNotification: NotificationRecorder;
   },
-): Promise<number> => {
+): Promise<ApprovedFreeze> => {
   const row = await transaction.freeze.findUniqueOrThrow({
     where: { id: input.freezeId },
     select: {
@@ -249,7 +249,7 @@ export const approveFreeze = async (
       recordNotification: input.recordNotification,
     });
   }
-  return cancelledBookings;
+  return { cancelled: cancelledBookings, planEndsOn: decision.extendedEndsOn };
 };
 
 export const refuseFreeze = async (
