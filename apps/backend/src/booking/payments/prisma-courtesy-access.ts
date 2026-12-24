@@ -225,11 +225,25 @@ export const createPrismaCourtesyAccess = (
       },
       select: { id: true },
     });
-    // Before the new Subscription, which may not overlap the pass.
+    // Before the new Subscription, which may overlap neither the pass nor a
+    // Plan with no classes left.
     if (replacedGuestPassId !== null) {
       await endSubscriptionEarly(transaction, {
         subscriptionId: replacedGuestPassId,
         endsOn: addCivilDays(allocated.startsOn, -1),
+        startsOn: allocated.startsOn,
+        principal,
+        now,
+        paymentId: payment.id,
+      });
+    }
+    if (
+      allocated.subscriptionIdToEndEarly !== null &&
+      allocated.endsOn !== undefined
+    ) {
+      await endSubscriptionEarly(transaction, {
+        subscriptionId: allocated.subscriptionIdToEndEarly,
+        endsOn: allocated.endsOn,
         startsOn: allocated.startsOn,
         principal,
         now,
@@ -310,19 +324,6 @@ export const createPrismaCourtesyAccess = (
         },
       },
     });
-    if (
-      allocated.subscriptionIdToEndEarly !== null &&
-      allocated.endsOn !== undefined
-    ) {
-      await endSubscriptionEarly(transaction, {
-        subscriptionId: allocated.subscriptionIdToEndEarly,
-        endsOn: allocated.endsOn,
-        startsOn: allocated.startsOn,
-        principal,
-        now,
-        paymentId: payment.id,
-      });
-    }
     await notifyPaymentConfirmed(recordNotification, transaction, {
       clientId: command.clientId,
       paymentId: payment.id,
