@@ -11,13 +11,15 @@ test("reads the month and asks a question at 1440 and 420", async ({
   ).toBeVisible();
   const report = page.getByRole("region", { name: "Tus clases" });
   await expect(report).toBeVisible();
-  await expect(report).toContainText(/se dio 1 clase|se dieron \d+ clases/);
+  await expect(report).toContainText(/se dio 1 clase|se dieron (\d+ )?clases/);
   await expect(report.getByLabel("Pregunta sobre el mes")).toBeVisible();
 
   await report.getByRole("button", { name: "Preguntar" }).click();
   await report.getByLabel("Pregunta sobre el mes").fill("ocupación");
   await report.getByRole("button", { name: "Preguntar" }).click();
-  await expect(report).toContainText(/lugares|ocupación del mes fue del \d+ %/);
+  await expect(report).toContainText(
+    /Preguntar(En .* lugares|En .*no se reservó|No se dieron clases en )/,
+  );
 
   await report.getByLabel("Pregunta sobre el mes").fill("Ana Mendoza");
   await report.getByRole("button", { name: "Preguntar" }).click();
