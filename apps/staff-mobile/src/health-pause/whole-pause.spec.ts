@@ -58,4 +58,40 @@ describe("who gave a pause that a renewal split", () => {
       { "La dio": "Ana Méndez · vie 27 nov" },
     ]);
   });
+
+  it("does not take another pause the same sale moved for the one it split", () => {
+    const [granted] = firstHalf.changes;
+    const other = {
+      ...firstHalf,
+      id: "pause-9",
+      startsOn: "2027-02-01",
+      endsOn: "2027-02-10",
+      wholePause: undefined,
+      changes: [
+        { ...granted!, changedAt: "2026-11-26T15:00:00.000Z", changedByName: "Paula Rivas" },
+        { ...soldHalf!, kind: "changed" as const, startsOn: "2027-02-01", endsOn: "2027-02-10" },
+      ],
+    };
+    const [, pause] = wholePauses([other, secondHalf, firstHalf]);
+
+    expect(gaveAndChanged(pause!)).toEqual({ "La dio": "Ana Méndez · vie 27 nov" });
+  });
+
+  it("does not say a half taken off as the last change of the pause", () => {
+    const left = alone(firstHalf);
+    const [pause] = wholePauses([
+      {
+        ...secondHalf,
+        state: "removed",
+        wholePause: left,
+        changes: [
+          soldHalf!,
+          { ...soldHalf!, kind: "changed", changedAt: "2026-11-28T14:00:00.000Z" },
+        ],
+      },
+      { ...firstHalf, wholePause: left },
+    ]);
+
+    expect(gaveAndChanged(pause!)).toEqual({ "La dio": "Ana Méndez · vie 27 nov" });
+  });
 });

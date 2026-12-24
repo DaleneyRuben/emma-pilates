@@ -1,4 +1,5 @@
 import type { FreezeReviewDto, HealthPauseDto } from "@pilates/api-contracts";
+import { addCivilDays } from "@pilates/mobile-core";
 
 type PlanEnd = Pick<HealthPauseDto, "planEndsOn" | "planEndsOnBefore" | "planName">;
 
@@ -12,14 +13,18 @@ export type WholePause = HealthPauseDto & {
 
 export const isSplit = ({ plans }: Pick<WholePause, "plans">) => plans.length > 1;
 
-/** The older pause a renewal took this half from: the sale wrote on both at the same instant. */
+/**
+ * The older pause a renewal took this half from: the sale cut that one the eve
+ * of this half, at the same instant. It may move another pause of hers then too.
+ */
 function splitFrom({ changes: [first] }: HealthPauseDto, pauses: readonly HealthPauseDto[]) {
-  if (first === undefined) return undefined;
+  if (first?.startsOn == null) return undefined;
+  const eve = addCivilDays(first.startsOn, -1);
   return pauses.find(
     ({ changes: [given, ...later] }) =>
       given !== undefined &&
       given.changedAt < first.changedAt &&
-      later.some(({ changedAt }) => changedAt === first.changedAt),
+      later.some(({ changedAt, endsOn }) => changedAt === first.changedAt && endsOn === eve),
   );
 }
 
@@ -29,30 +34,30 @@ function firstOf(pause: HealthPauseDto, pauses: readonly HealthPauseDto[]): Heal
 }
 
 /** Who gave it and who changed it: the renewal that splits a pause did neither. */
-function ownChanges(rows: readonly HealthPauseDto[], pauses: readonly HealthPauseDto[]) {
-  const halves = pauses.filter((pause) => splitFrom(pause, pauses) !== undefined);
-  const renewals = new Set(halves.map(({ changes }) => changes[0]?.changedAt));
-  const given = rows.flatMap((row) => firstOf(row, pauses).changes.slice(0, 1));
-  const later = rows
+function ownChanges(halves: readonly HealthPauseDto[], pauses: readonly HealthPauseDto[]) {
+  const renewed = pauses.filter((pause) => splitFrom(pause, pauses) !== undefined);
+  const renewals = new Set(renewed.map(({ changes }) => changes[0]?.changedAt));
+  const given = halves.slice(0, 1).flatMap((half) => firstOf(half, pauses).changes.slice(0, 1));
+  const later = halves
     .flatMap(({ changes }) => changes.slice(1))
     .filter(({ changedAt }) => !renewals.has(changedAt))
     .sort((one, other) => one.changedAt.localeCompare(other.changedAt));
-  return [...given.slice(0, 1), ...later];
+  return [...given, ...later];
 }
 
 function wholeOf(pause: HealthPauseDto, pauses: readonly HealthPauseDto[]): WholePause {
   const whole = pause.wholePause;
   if (whole === undefined) return { ...pause, ids: [pause.id], plans: [pause] };
   const rows = pauses.filter(({ wholePause }) => wholePause?.id === whole.id);
-  const last = whole.halves.at(-1);
+  const halves = whole.halves.flatMap((half) => rows.filter(({ id }) => id === half.id));
   // Ending any row that stands ends them all; a removed one cannot be asked for.
-  const row = rows.find(({ id }) => id === last?.id) ?? pause;
+  const row = halves.at(-1) ?? pause;
   const plans: PlanEnd[] = whole.halves.length > 0 ? whole.halves : [row];
   const { planEndsOn, planEndsOnBefore, planName } = plans.at(-1) ?? row;
   return {
     ...row,
     canBookFrom: whole.canBookFrom,
-    changes: ownChanges(rows, pauses),
+    changes: ownChanges(halves, pauses),
     endsOn: whole.endsOn,
     ids: rows.map(({ id }) => id),
     planEndsOn,
