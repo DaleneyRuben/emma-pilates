@@ -100,6 +100,26 @@ describe("Días libres (E-D44/D44a)", () => {
     });
   });
 
+  // Audit 2-161: approving cancels them, so she sees them first.
+  it("does not approve until the affected evaluations are on screen", async () => {
+    let failing = true;
+    const { screen } = await openRequest("administrator", {
+      [evaluationsPath]: () =>
+        failing
+          ? jsonResponse({ code: "internal_error", status: 500 }, 500)
+          : jsonResponse({ items: [], page: 1, pageSize: 100, totalItems: 0 }),
+    });
+
+    expect(await screen.findByText("No pudimos cargar las evaluaciones.")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Aprobar" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Rechazar" })).toBeEnabled();
+
+    failing = false;
+    await fireEvent.press(screen.getByRole("button", { name: "Reintentar" }));
+    await waitFor(() => expect(screen.getByRole("button", { name: "Aprobar" })).toBeEnabled());
+    expect(screen.queryByText("No pudimos cargar las evaluaciones.")).toBeNull();
+  });
+
   it("approves the request", async () => {
     const approve = jest.fn(() => new Response(null, { status: 204 }));
     const { screen } = await openRequest("administrator", { [approvePath]: approve });
