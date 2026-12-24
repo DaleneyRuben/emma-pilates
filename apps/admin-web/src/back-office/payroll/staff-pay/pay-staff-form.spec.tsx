@@ -25,6 +25,7 @@ import {
   valeria,
 } from "../../../test/staff-pay-fixtures";
 import { uploadedAssetId } from "../../../test/upload-fixtures";
+import { staffPayKeyPrefix } from "./staff-pay-queries";
 
 const qrHandler = (staffMemberId: string) =>
   http.get(
@@ -272,5 +273,28 @@ describe("Sueldos › Personal › Pagar", () => {
         "Este sueldo ya estaba pagado. Cierra y mira Pagado.",
       ),
     ).toBeInTheDocument();
+  });
+
+  // 3-A6-02, 6-02: the review may open after the page loaded.
+  it("says an Attendance is in review and reads the month again", async () => {
+    server.use(
+      http.post(
+        apiUrl(`${payStatementsPath}/${sofiaMercado.statement.id}/approve`),
+        () => problemResponse(409, "pay_statement_attendance_in_review"),
+      ),
+    );
+    const { panel, user, queryClient } = await openPanel("Sofía Mercado");
+    const invalidate = jest.spyOn(queryClient, "invalidateQueries");
+
+    await attachSalaryReceipt(user, panel);
+    await user.click(
+      within(panel).getByRole("button", { name: "Pagar Bs 450" }),
+    );
+    expect(
+      await within(panel).findByText(
+        "Resuelve las asistencias en revisión antes de pagar este sueldo.",
+      ),
+    ).toBeInTheDocument();
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: staffPayKeyPrefix });
   });
 });

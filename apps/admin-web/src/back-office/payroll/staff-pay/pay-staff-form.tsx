@@ -31,7 +31,10 @@ import { boliviaToday } from "../../../lib/bolivia-time";
 import { formatBolivianos, parseBolivianos } from "../../../lib/money";
 import { refreshAfterSalaryPayment } from "../../back-office-cache";
 import { backOfficeProblem } from "../../back-office-problems";
-import { attendancePendingMessage } from "../attendance-pending-message";
+import {
+  attendanceInReviewMessage,
+  attendancePendingMessage,
+} from "../attendance-pending-message";
 import { PayoutQrSlot } from "../payout-qr/payout-qr-slot";
 import {
   SalaryReceiptField,
@@ -62,6 +65,12 @@ function failureOf(error: unknown, row: StaffPayRowDto): string {
       row.statement.staffMemberName,
       row.role === "nutritionist",
     );
+  }
+  if (
+    isApiError(error) &&
+    error.code === "pay_statement_attendance_in_review"
+  ) {
+    return attendanceInReviewMessage;
   }
   // Review: another Administrator paid her first.
   if (isApiError(error) && error.code === "pay_statement_already_paid") {
@@ -116,6 +125,10 @@ export function PayStaffForm({
     onError: (error) => {
       const problem = backOfficeProblem(error);
       if (problem.code === "salary_receipt_not_ready") setReceipt(null);
+      // 3-A6-02: the review opened after the page loaded; its row says so now.
+      if (problem.code === "pay_statement_attendance_in_review") {
+        void queryClient.invalidateQueries({ queryKey: staffPayKeyPrefix });
+      }
       if (problem.field === "date") {
         form.setError("date", { message: problem.message });
       }

@@ -16,7 +16,7 @@ import { ConceptRows, StatementLines } from "./statement-concepts";
 import {
   attendanceHold,
   cardPeriodText,
-  isMissingAttendance,
+  holdsPeriod,
   payPeriodName,
 } from "./statement-period";
 
@@ -50,7 +50,7 @@ export function StatementCard({
   // AFT-027 (Option A): a class without its Attendance holds the period;
   // one neutral line says which instead of its Bs 0 line and «Aprobar».
   const hold = waits ? null : attendanceHold(statement.lines);
-  const lines = statement.lines.filter((line) => !isMissingAttendance(line));
+  const lines = statement.lines.filter((line) => !holdsPeriod(line));
   const count = lines.length;
   const periodText = cardPeriodText(statement.periodStart, statement.periodEnd);
   const payPeriod =

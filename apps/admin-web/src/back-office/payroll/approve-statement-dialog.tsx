@@ -7,7 +7,10 @@ import { ConfirmDialog } from "../../components/ui/confirm-dialog";
 import { InlineError } from "../../components/ui/inline-error";
 import { formatBolivianos } from "../../lib/money";
 import { refreshAfterSalaryPayment } from "../back-office-cache";
-import { attendancePendingMessage } from "./attendance-pending-message";
+import {
+  attendanceInReviewMessage,
+  attendancePendingMessage,
+} from "./attendance-pending-message";
 import { PayoutQrSlot } from "./payout-qr/payout-qr-slot";
 import { formatPayPeriod, type PayPeriodQuery } from "./pay-period-search";
 import { SalaryReceiptField, type SalaryReceipt } from "./salary-receipt-field";
@@ -30,6 +33,7 @@ const forPeriod = (periodText: string) => {
 const failures: Record<string, string> = {
   pay_statement_month_open:
     "Todavía no se puede aprobar: el período no terminó. Para pagarle antes a una instructora, elige Rango hasta ayer y vuelve a calcular.",
+  pay_statement_attendance_in_review: attendanceInReviewMessage,
   salary_receipt_not_ready: "No pudimos usar ese comprobante. Súbelo de nuevo.",
   salary_receipt_required: "Sube el comprobante para aprobar el pago.",
 };

@@ -112,4 +112,45 @@ describe("Sueldos › otro período by each Trainer's period", () => {
         .closest("[data-notice]"),
     ).toHaveAttribute("data-icon", "clock");
   });
+
+  // 3-A6-02: the API always refuses a period with an Attendance in review, so
+  // the card says so before a transfer is made and its receipt uploaded.
+  it("holds a period with an Attendance in review and offers no approval", async () => {
+    server.use(
+      http.get(apiUrl("/api/v1/administrator/pay-statements"), () =>
+        jsonResponse([
+          statement(
+            { id: rita.id, name: "Andrea Suárez" },
+            "2026-12-01",
+            "2026-12-16",
+            [
+              ...classes(19),
+              {
+                kind: "attendance_in_review",
+                detail:
+                  "mar 15 dic · 19:00 · Achumani · Reformer · En revisión",
+                amountCentavos: 0,
+              },
+            ],
+          ),
+        ]),
+      ),
+    );
+    renderAdmin(
+      "/dinero/sueldos?month=2026-12&period=range&from=2026-12-01&to=2026-12-16",
+    );
+
+    const card = await screen.findByRole("article", { name: "Andrea Suárez" });
+    expect(
+      within(card)
+        .getByText(
+          "Resuelve las asistencias en revisión antes de pagar este sueldo.",
+        )
+        .closest("[data-notice]"),
+    ).toHaveAttribute("data-icon", "clock");
+    expect(
+      within(card).queryByRole("button", { name: /^Aprobar/ }),
+    ).not.toBeInTheDocument();
+    expect(within(card).queryByText(/^Otros/)).not.toBeInTheDocument();
+  });
 });
