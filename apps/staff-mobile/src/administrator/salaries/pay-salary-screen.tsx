@@ -1,5 +1,6 @@
 import { approvePayStatement, formatMoney, type StaffPayRowDto } from "@pilates/api-contracts";
 import {
+  NoticeRow,
   boliviaCivilDate,
   DetailPanel,
   FootScrollView,
@@ -21,7 +22,7 @@ import { type ReactNode, useState } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { useStaffFetcher } from "../../staff-fetcher";
-import { bodyScroll, RowCard, SoftNote } from "../../ui/card-pieces";
+import { bodyScroll, RowCard } from "../../ui/card-pieces";
 import { useIsTablet } from "../../ui/use-is-tablet";
 import { PaySalaryChanges, PaySalaryHero } from "./pay-salary-hero";
 import { ChangeRow, LinkRow, ValueLinkRow } from "./pay-salary-rows";
@@ -194,7 +195,7 @@ function PayRow({ initialSide, row }: { initialSide?: PaySalarySide; row: StaffP
       {[receipt.failure, failure].map((message) =>
         message === null ? null : (
           <View accessibilityRole="alert" key={message}>
-            <SoftNote message={message} />
+            <NoticeRow danger message={message} />
           </View>
         ),
       )}

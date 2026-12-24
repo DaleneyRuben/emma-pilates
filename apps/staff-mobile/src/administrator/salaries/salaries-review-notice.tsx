@@ -45,7 +45,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: spacing.smLg,
     paddingHorizontal: spacing.mdLg,
-    paddingVertical: spacing.xs,
+    paddingVertical: spacing.smLg,
   },
   words: { flex: 1 },
 });

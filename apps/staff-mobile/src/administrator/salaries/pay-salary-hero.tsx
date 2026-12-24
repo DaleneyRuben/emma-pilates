@@ -44,7 +44,7 @@ function QrThumbnail({ onOpen, qr }: { onOpen: () => void; qr: StaffPayRowDto["p
         <Glyph
           color={onRose ? colors.onEmphasis : colors.primary}
           name={flagged ? "alert" : "qr"}
-          size={flagged ? 28 : 40}
+          size={flagged ? 26 : 40}
           strokeWidth={1.7}
         />
       </View>

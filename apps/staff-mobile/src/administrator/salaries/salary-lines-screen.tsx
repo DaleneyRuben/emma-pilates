@@ -11,7 +11,7 @@ import {
 import { useNavigation } from "@react-navigation/native";
 import { StyleSheet, View } from "react-native";
 
-import { bodyScroll, RowCard } from "../../ui/card-pieces";
+import { SoftNote, bodyScroll, RowCard } from "../../ui/card-pieces";
 import {
   salaryLineDetail,
   salaryLinesNote,
@@ -39,6 +39,7 @@ export function SalaryLinesScreen({ route }: { route: { params: { statementId: s
       <ScreenHeader
         backLabel={backLabel}
         eyebrow={row?.statement.staffMemberName}
+        eyebrowBare
         onBack={() => navigation.goBack()}
         title={(row === undefined ? null : salaryLinesRow(row))?.label ?? "Detalle"}
       />
@@ -62,7 +63,7 @@ export function SalaryLinesScreen({ route }: { route: { params: { statementId: s
             ))}
           </RowCard>
           {salaryLinesNote(row) === null ? null : (
-            <Text variant="compacto">{salaryLinesNote(row)}</Text>
+            <SoftNote icon="info" message={salaryLinesNote(row) ?? ""} />
           )}
         </FootScrollView>
       )}

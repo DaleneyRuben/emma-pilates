@@ -51,7 +51,7 @@ export function AmountSheet({
       tone="primary"
       visible={visible}
     >
-      <View style={styles.amount}>
+      <View style={[styles.amount, !valid && styles.amountWrong]}>
         <Text variant="titulo-fila">Bs</Text>
         <TextInput
           {...fieldTextProps(text, "cifra-grande")}
@@ -115,7 +115,7 @@ export function PaidOnSheet({
           today={today}
         />
       </View>
-      <Text variant="cuerpo">
+      <Text tone={future ? "destructivo" : "ink"} variant="cuerpo">
         {future ? "El pago no puede tener una fecha futura." : paidOnLabel(picked, today)}
       </Text>
     </ConfirmationSheet>
@@ -126,7 +126,7 @@ const styles = StyleSheet.create({
   amount: {
     alignItems: "center",
     backgroundColor: colors.card,
-    borderColor: colors.primary,
+    borderColor: colors.text,
     borderRadius: radii.button,
     borderWidth: 2,
     flexDirection: "row",
@@ -134,6 +134,7 @@ const styles = StyleSheet.create({
     height: 88,
     paddingHorizontal: spacing.lgXl,
   },
+  amountWrong: { borderColor: colors.destructivo },
   // E-D32g: the calendar is a closed card (344u).
   calendar: {
     ...surfaces.outlined,
