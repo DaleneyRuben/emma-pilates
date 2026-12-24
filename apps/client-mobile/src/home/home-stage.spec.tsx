@@ -221,6 +221,24 @@ describe("Inicio's big drawing", () => {
       expect(card.getByText("Tu clase de invitada ya se usó.")).toBeOnTheScreen();
     });
 
+    it("keeps Inicio in place while «Reintentar» asks for her bookings again", async () => {
+      let asked = 0;
+      const screen = await openHome(phone, {
+        "/api/v1/clients/current/subscription": () => jsonResponse(guest(startsAt)),
+        "/api/v1/bookings": (() => {
+          asked += 1;
+          return asked === 1 ? jsonResponse({}, 500) : new Promise<Response>(() => undefined);
+        }) as never,
+      });
+      await screen.findByText("No pudimos cargar tus reservas.");
+
+      await fireEvent.press(screen.getByRole("button", { name: "Reintentar" }));
+
+      await waitFor(() => expect(asked).toBeGreaterThan(1));
+      expect(screen.getByText("Hola, Gilian")).toBeOnTheScreen();
+      expect(screen.queryByLabelText("Cargando inicio")).toBeNull();
+    });
+
     it("keeps Inicio loading until her bookings arrive", async () => {
       let answer: (response: Response) => void = () => undefined;
       const waiting = new Promise<Response>((resolve) => (answer = resolve));
