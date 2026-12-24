@@ -15,7 +15,7 @@ import {
   spacing,
   surfaces,
   Text,
-  TextButton,
+  Chevron,
 } from "@pilates/mobile-core";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
@@ -105,9 +105,15 @@ export function InvoiceFileCard({
         </View>
       </View>
       {photo ? (
-        <View style={styles.action}>
-          <TextButton label="Ver factura" onPress={() => setOpen(true)} style={styles.view} />
-        </View>
+        <Pressable
+          accessibilityLabel="Ver factura"
+          accessibilityRole="button"
+          onPress={() => setOpen(true)}
+          style={({ pressed }) => [styles.action, pressed && styles.pressed]}
+        >
+          <Text variant="boton-chico">Ver factura</Text>
+          <Chevron flush size={16} strokeWidth={1.7} />
+        </Pressable>
       ) : null}
       <FullScreenImage
         aspectRatio={image.data?.aspectRatio ?? 1}
@@ -122,9 +128,12 @@ export function InvoiceFileCard({
 
 const styles = StyleSheet.create({
   action: {
-    alignItems: "flex-end",
+    alignItems: "center",
     borderTopColor: colors.hairline,
     borderTopWidth: 1,
+    flexDirection: "row",
+    justifyContent: "space-between",
+    minHeight: 48,
   },
   // E-D21: right under «Datos de la factura», with one line between them (344u).
   card: { ...surfaces.card, ...joinedCard(), gap: spacing.md, paddingVertical: spacing.mdLg },

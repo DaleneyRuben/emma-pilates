@@ -1,3 +1,4 @@
+import { PlainRow } from "../ui/plain-rows";
 import {
   getGetStaffPaymentInvoiceQueryKey,
   getListStaffInvoicesQueryKey,
@@ -10,7 +11,6 @@ import {
   ConfirmationSheet,
   EmphasisCard,
   FullScreenImage,
-  IconRow,
   LoadingState,
   NoticeRow,
   OutlinedButton,
@@ -52,6 +52,10 @@ const rejected = "Este archivo no sirve. Sube un PDF, JPG o PNG de hasta 10 MB."
 const pickerFailure = "No pudimos abrir tus archivos. Inténtalo de nuevo.";
 // FIX-049: a build made before expo-document-picker has no file picker.
 const pdfNeedsUpdate = "Para subir un PDF, actualiza la app. Mientras tanto puedes subir una foto.";
+
+// Audit 2-109: these say how the payment stands, not that something failed, so
+// only their icon is red (E-D19e, E-D22b, E-D22b2, E-D22b3).
+const plainRefusals = new Set<string>([pdfNeedsUpdate, ...Object.values(conflicts)]);
 
 const isConflict = (code: string | null): boolean => code !== null && conflicts[code] !== undefined;
 
@@ -220,7 +224,7 @@ export function InvoiceScreen({ route }: { route: { params: { paymentId: string 
   const failureLine =
     shownFailure === null ? null : (
       <View accessibilityLabel={shownFailure} accessibilityRole="alert">
-        <NoticeRow bordered danger message={shownFailure} />
+        <NoticeRow bordered danger={!plainRefusals.has(shownFailure)} message={shownFailure} />
       </View>
     );
   // E39: when the payment changed meanwhile (voided, or no invoice data) the
@@ -289,11 +293,11 @@ export function InvoiceScreen({ route }: { route: { params: { paymentId: string 
           </EmphasisCard>
           <RowCard heading="Datos de la factura">
             {data === null ? (
-              <IconRow icon="document" label="Sin factura" value="No la pidió" />
+              <PlainRow icon="document" label="Sin factura" value="No la pidió" />
             ) : (
               [
-                <IconRow icon="document" key="tax" label="NIT o CI" value={data.taxId} />,
-                <IconRow icon="person" key="name" label="A nombre de" value={data.name} />,
+                <PlainRow icon="document" key="tax" label="NIT o CI" value={data.taxId} />,
+                <PlainRow icon="person" key="name" label="A nombre de" value={data.name} />,
               ]
             )}
           </RowCard>
@@ -309,6 +313,7 @@ export function InvoiceScreen({ route }: { route: { params: { paymentId: string 
               // E-D29 (follow-up 341a): the standard primary button.
               pdfFooter={<PrimaryButton label="Cambiar archivo" onPress={changeFromViewer} />}
               picked={picked}
+              sendFailed={failure !== null && retryable}
               upload={pdfUpload.state}
             />
           ) : current.file !== null ? (

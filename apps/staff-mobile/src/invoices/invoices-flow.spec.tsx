@@ -212,9 +212,9 @@ describe("Invoices in the Staff app (FIX-044)", () => {
     await sheetClosed();
     await fireEvent.press(await screen.findByRole("button", { name: "Subir factura" }));
 
-    expect(
-      await screen.findByText("Este pago fue anulado y ya no recibe factura."),
-    ).toBeOnTheScreen();
+    expect(await screen.findByText("Este pago fue anulado y ya no recibe factura.")).toHaveStyle({
+      color: "#4A4A4A",
+    }); // Audit 2-109: how the payment stands, not a failure.
     await waitFor(() => expect(screen.getByText("Anulado")).toBeOnTheScreen());
     // E-D19 / E-D20 (owner decision 344n): the state is plain cacao words, with no box.
     expect(screen.getByText("Anulado")).toHaveStyle({ color: "#6A4643" });

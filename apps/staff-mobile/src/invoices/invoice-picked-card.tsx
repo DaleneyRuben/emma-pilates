@@ -47,6 +47,7 @@ export function PickedInvoiceCard({
   onRemove,
   pdfFooter,
   picked,
+  sendFailed = false,
   upload = { status: "idle" },
 }: {
   /** While «Subir factura» sends it, the file cannot be changed (review). */
@@ -57,13 +58,15 @@ export function PickedInvoiceCard({
   /** E-D29's «Cambiar archivo» under the PDF's pages. */
   pdfFooter?: ReactNode;
   picked: PickedImage;
+  /** E-D22: a file that could not be attached stands as its icon and size. */
+  sendFailed?: boolean;
   upload?: PickedUpload;
 }) {
   const pdf = picked.mediaType === "application/pdf";
   return (
     <View style={styles.card} testID="invoice-picked">
       {pdf ? (
-        <PickedPdf footer={pdfFooter} picked={picked} upload={upload} />
+        <PickedPdf footer={pdfFooter} picked={picked} sendFailed={sendFailed} upload={upload} />
       ) : (
         <View style={styles.file}>
           <Pressable
@@ -107,10 +110,12 @@ export function PickedInvoiceCard({
 function PickedPdf({
   footer,
   picked,
+  sendFailed,
   upload,
 }: {
   footer?: ReactNode;
   picked: PickedImage;
+  sendFailed: boolean;
   upload: PickedUpload;
 }) {
   const fetcher = useStaffFetcher();
@@ -119,7 +124,12 @@ function PickedPdf({
   const fileName = picked.fileName ?? "factura.pdf";
   const icon = (
     <View style={styles.icon}>
-      <Glyph color={colors.text} name="document" size={22} strokeWidth={1.6} />
+      <Glyph
+        color={upload.status === "failed" ? colors.destructivo : colors.text}
+        name="document"
+        size={22}
+        strokeWidth={1.7}
+      />
     </View>
   );
   if (upload.status === "uploading") {
@@ -154,7 +164,7 @@ function PickedPdf({
   );
   // E-D27 (5.12 final): once up, the API draws its pages (ADR-0110); only her
   // own unattached upload is served.
-  if (upload.status === "ready") {
+  if (upload.status === "ready" && !sendFailed) {
     return (
       <View style={styles.file}>
         <PdfInvoice
@@ -215,14 +225,14 @@ const styles = StyleSheet.create({
   change: {
     alignItems: "center",
     borderColor: colors.text,
-    borderRadius: radii.control,
+    borderRadius: 12,
     borderWidth: 1.5,
-    height: 36,
     justifyContent: "center",
+    minHeight: 44,
     paddingHorizontal: spacing.md,
   },
   file: { alignItems: "center", flex: 1, flexDirection: "row", gap: spacing.md },
-  fill: { backgroundColor: colors.text, height: "100%" },
+  fill: { backgroundColor: colors.primary, height: "100%" },
   icon: {
     alignItems: "center",
     backgroundColor: colors.surfaceSubtle,
@@ -246,7 +256,7 @@ const styles = StyleSheet.create({
   // E-D27: the tag, the name and the size stacked 6 pt apart.
   readyText: { alignItems: "flex-start", flex: 1, gap: spacing.smd },
   text: { flex: 1, gap: 2 },
-  thumbnail: { borderRadius: radii.control, height: 50, width: 40 },
+  thumbnail: { borderRadius: radii.control, height: 48, width: 44 },
   // C10u's track: 6 pt, 50 with its hairline, filled in 600.
   track: {
     backgroundColor: colors.surfaceSubtle,
