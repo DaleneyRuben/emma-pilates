@@ -6,6 +6,22 @@
  * Tailwind's 4px scale, which already covers the 2–40px design steps
  * (2 = 0.5, 6 = 1.5, 10 = 2.5, 14 = 3.5, 18 = 4.5, 26 = 6.5).
  */
+/*
+ * Upright, a tablet has the phone's design at any width (W16): the largest
+ * iPads are 1024 px and more. Only touch screens; a computer goes by width.
+ * `narrowViewportQuery` (src/shell/use-media-query.ts) says the same.
+ */
+@custom-variant md {
+  @media (width >= 1024px) and (not ((pointer: coarse) and (orientation: portrait))) {
+    @slot;
+  }
+}
+@custom-variant max-md {
+  @media (width < 1024px) or ((pointer: coarse) and (orientation: portrait)) {
+    @slot;
+  }
+}
+
 @theme {
   --color-*: initial;
 
@@ -315,7 +331,7 @@
   line-height: var(--text-boton--line-height);
   letter-spacing: normal;
   text-transform: none;
-  @media (width < 1024px) {
+  @variant max-md {
     font-size: 1.1875rem;
   }
 }
@@ -328,7 +344,7 @@
   line-height: var(--text-boton-borde--line-height);
   letter-spacing: normal;
   text-transform: none;
-  @media (width < 1024px) {
+  @variant max-md {
     font-size: 1rem;
   }
 }
@@ -468,7 +484,7 @@
       rgba(216, 201, 187, 0.75),
       rgba(216, 201, 187, 0) 70%
     );
-  @media (width < 1024px) {
+  @variant max-md {
     background-image:
       radial-gradient(
         110% 360px at 100% 0,
