@@ -4173,7 +4173,7 @@ pidió cambiar el correo de tu cuenta» (no link). Links start with
 `AUTHENTICATION_LINK_BASE_URL` (`https://links.emmapilates.test` locally;
 `https://links.emmapilatesstudio.com` on production and `links-staging.` on
 staging, LNK-001, Test 57). Open the `html` value in a browser to see
-the card; the copy comes from design follow-ups 33–38 and the IDN-008 rule.
+it; the copy comes from design follow-ups 33–38 and the IDN-008 rule.
 No file ever holds a raw address in its name or in the worker's log: the
 worker logs a digest of the recipient (`AUTHENTICATION_EMAIL_DIGEST_KEY`),
 and so does `system.email_suppressions` (Test 56).
@@ -5658,7 +5658,8 @@ open the Client app and a Staff Member's the Staff app (ADR-0095).
 Open `http://localhost:3100/client/authentication/verify-email?token=x`.
 Expected: «Abre este enlace en la app» with «Descargar en Google Play»
 (the Client package), `Cache-Control: no-store` and
-`Referrer-Policy: no-referrer`; the token is not on the page. For
+`Referrer-Policy: no-referrer`; the token is not on the page. The logo is the only file it loads, and its
+`Content-Security-Policy` allows no other. No button is filled. For
 `/staff/authentication/recover-password?token=x` the page also offers
 «Continuar en el navegador» to the admin web's `/crear-contrasena?token=x`.
 `/staff/authentication/verify-email` answers `404`.
