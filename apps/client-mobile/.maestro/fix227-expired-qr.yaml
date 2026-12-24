@@ -1,56 +1,15 @@
-# Lucía's open Purchase Intent was back-dated on a disposable copy and the
-# worker expired it. Buying again shows the studio QR at the founder price.
-# The desk records that QR and the Administrator confirms it in
+# A Client whose Purchase Intent expired buys again and sees the studio QR at
+# the founder price. No API back-dates an Intent: needs a disposable database
+# where one was back-dated, the worker expired it, and the Client has no Plan
+# in force. Pass her as -e CLIENT_EMAIL=... The desk records that QR and the
+# Administrator confirms it in
 # apps/staff-mobile/.maestro/fix227-expired-confirm.yaml.
 appId: ${APP_ID}
 env:
-  EMAIL: lucia@example.com
-  APP_LINK: emmapilates-client://expo-development-client/?url=http%3A%2F%2F127.0.0.1%3A8187
+  EMAIL: ${CLIENT_EMAIL}
 ---
-- launchApp:
-    appId: ${APP_ID}
-    clearKeychain: true
-- openLink: ${APP_LINK}
-- repeat:
-    times: 6
-    while:
-      notVisible:
-        id: "login-email"
-    commands:
-      - tapOn:
-          text: "Open"
-          optional: true
-      - tapOn:
-          text: "Continue"
-          optional: true
-      - tapOn:
-          text: "Close"
-          optional: true
-      - extendedWaitUntil:
-          visible:
-            id: "login-email"
-          timeout: 15000
-          optional: true
-- tapOn:
-    text: "Dismiss"
-    optional: true
-- tapOn:
-    id: "login-email"
-- waitForAnimationToEnd
-- inputText: ${EMAIL}
-- tapOn:
-    id: "login-password"
-- waitForAnimationToEnd
-- inputText: ${PASSWORD}
-- tapOn:
-    id: "login-submit"
-- tapOn:
-    text: "Not Now"
-    optional: true
+- runFlow: subflows/login.yaml
 - runFlow: subflows/dismiss-push-permission.yaml
-- tapOn:
-    text: "Close"
-    optional: true
 - extendedWaitUntil:
     visible:
       id: "home-buy-plan"
