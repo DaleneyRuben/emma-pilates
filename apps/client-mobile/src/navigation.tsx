@@ -217,10 +217,12 @@ const AuthenticatedClientNavigation = createStaticNavigation(ClientTabs);
 function SignedInEmailChangeLink({
   api,
   onDone,
+  opened,
   token,
 }: {
   api: MobileNavigationProps["authenticationApi"];
   onDone: () => void;
+  opened?: object;
   token: string;
 }) {
   const queryClient = useQueryClient();
@@ -236,6 +238,7 @@ function SignedInEmailChangeLink({
         }
         onDone();
       }}
+      opened={opened}
       token={token}
     />
   );
@@ -298,6 +301,7 @@ function ClientScreens({
                   <SignedInEmailChangeLink
                     api={authenticationApi}
                     onDone={() => setHandledLink(authenticationIntent)}
+                    opened={authenticationIntent ?? undefined}
                     token={emailChangeToken}
                   />
                 )
@@ -314,6 +318,7 @@ function ClientScreens({
       <EmailChangeLinkScreen
         api={authenticationApi}
         onDone={() => setHandledLink(authenticationIntent)}
+        opened={authenticationIntent ?? undefined}
         token={emailChangeToken}
       />
     );

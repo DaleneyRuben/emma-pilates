@@ -35,6 +35,27 @@ describe("EmailChangeLinkScreen", () => {
     expect(onDone).toHaveBeenCalledWith(status === "changed");
   });
 
+  // 1-57 (Android): tapping the link again in the open app kept the old answer.
+  it("asks again when the link is opened again after no answer", async () => {
+    const completeEmailChange = jest
+      .fn()
+      .mockRejectedValueOnce(new TypeError("Network request failed"))
+      .mockResolvedValueOnce({ status: "changed" });
+    const link = (opened: object) => (
+      <EmailChangeLinkScreen api={api} onDone={jest.fn()} opened={opened} token="change-secret" />
+    );
+    const api = { completeEmailChange };
+    const screen = await render(link({}));
+    expect(await screen.findByText("No pudimos verificar tu enlace")).toBeOnTheScreen();
+
+    await screen.rerender(link({}));
+    expect(await screen.findByText("Tu correo cambió")).toBeOnTheScreen();
+
+    await screen.rerender(link({}));
+    expect(screen.getByText("Tu correo cambió")).toBeOnTheScreen();
+    expect(completeEmailChange).toHaveBeenCalledTimes(2);
+  });
+
   // 1-57: a good link was announced as «Enlace no válido» without a connection.
   it.each(["client", "staff"] as const)(
     "offers «Reintentar» when a %s's link gets no answer, and says it changed on the second try",

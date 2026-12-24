@@ -12,7 +12,7 @@ import { PrimaryButton } from "../ui/primary-button";
 import { TextButton } from "../ui/text-button";
 
 type Answer = EmailChangeCompletionResultDto["status"];
-/** `unanswered`: no answer came. `used`: a second try, after one whose answer was lost. */
+/** `unanswered`: no answer came, so the change may be done or not. */
 type Outcome = Answer | "unanswered";
 
 type Shown = { badge?: OutcomeBadgeProps; title: string; body?: string };
@@ -102,6 +102,7 @@ export function EmailChangeLinkScreen({
   audience = "client",
   doneLabel = "Continuar",
   onDone,
+  opened,
   token,
 }: {
   api: { completeEmailChange: (token: string) => Promise<{ status: Answer }> };
@@ -111,10 +112,23 @@ export function EmailChangeLinkScreen({
   doneLabel?: string;
   /** `changed` is true too when a try got no answer: the change may be done. */
   onDone: (changed: boolean) => void;
+  /** The tapped link: a new object each time it is opened, with the same token. */
+  opened?: object;
   token: string;
 }) {
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const [lastOpened, setLastOpened] = useState(opened);
+  const retry = () => {
+    setOutcome(null);
+    setAttempt((current) => current + 1);
+  };
+
+  // Opened again: ask again only when the last try got no answer.
+  if (opened !== lastOpened) {
+    setLastOpened(opened);
+    if (outcome === "unanswered") retry();
+  }
 
   useEffect(() => {
     let active = true;
@@ -146,13 +160,7 @@ export function EmailChangeLinkScreen({
       actions={
         outcome === null ? undefined : outcome === "unanswered" ? (
           <>
-            <PrimaryButton
-              label="Reintentar"
-              onPress={() => {
-                setOutcome(null);
-                setAttempt((current) => current + 1);
-              }}
-            />
+            <PrimaryButton label="Reintentar" onPress={retry} />
             <TextButton
               label={doneLabel}
               onPress={() => onDone(true)}
