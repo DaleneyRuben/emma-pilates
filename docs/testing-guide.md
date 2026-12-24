@@ -106,7 +106,7 @@ screen's look is also walked by Test 189 against its board under `design/`.
 | 02 Inicio, 03 Reservar, 04 Detalle de sesión | 5, 18, 46, 54, 69, 71, 75, 91, 104, 107, 112, 113, 115, 126, 133, 160, 176, 186, 234, 238 |
 | 05 Mis reservas, 06 Reprogramar, 07 Historial de clases | 5, 12, 19, 61, 69, 91, 104, 113, 126, 186, 238 |
 | 08 Elige tu plan, 09 Detalle del plan, 10 Pago, 11 Estado del pago | 10, 19, 41, 51, 53, 70, 81, 87, 88, 89, 112, 126, 176, 186, 238, 284 |
-| 12 Mi plan | 5, 18, 71, 81, 85, 87, 88, 89, 158, 160, 238 |
+| 12 Mi plan | 5, 18, 71, 81, 85, 87, 88, 89, 158, 160, 238, 287 |
 | 13 Evaluación nutricional (with the booked ones since FIX-057, the appointment block since C5), 14 Confirmar evaluación | 15, 18, 19, 54, 93, 112, 149, 151, 160, 186, 208, 238 |
 | 16 Invita a una amiga (17 Mi crédito retired by PAY-005) | 10, 18, 86, 238, 284 |
 | 18 Perfil, 19 Notificaciones | 9, 18, 46, 54, 60, 104, 105, 151, 160, 176, 186, 208, 238 |
@@ -2449,7 +2449,8 @@ In the Client app as `lucia@example.com`:
    (Test 213 B); a payment in review or rejected keeps the booking row's
    lock; there is no «Invita a una amiga» without a paid Plan
    (walkthrough n.º 22, C02b, C02c, C02d, C02j).
-2. Tapping the plan row anywhere opens **Mi plan** (`C12`, Test 176 E): a
+2. Tapping the plan row anywhere opens **Mi plan** (`C12`; its look since
+   2026-12-24 is Test 287): a
    Lino card with the plan name and an «Activo» dot, the classes left in
    large Lora «de N clases restantes» and «Vence el …»; the solid **Renovar
    mi plan** right under it (it opens Elige tu plan) over «Eliges cuándo
@@ -9909,7 +9910,7 @@ B. **One branch (n.º 50).** With only Achumani active, **Comprar un plan ›
    Trimestral 24 clases**: «Qué incluye» says «24 clases presenciales»
    (Test 194). Activate a second branch in the admin web and reopen: «24
    clases presenciales en cualquier sucursal».
-C. **Mi plan, one focus (n.º 54).** As Carla, **Mi plan**: the light plan
+C. **Mi plan, one focus (n.º 54; since 2026-12-24, Test 287).** As Carla, **Mi plan**: the light plan
    card, then **Renovar mi plan** with the founder discount line under it
    (Test 176 E); the next plan, when there is one, is a row with an icon and
    no fill; **Tu plan** holds **Pausar plan** as a row; there is no **Reservar una clase** button at
@@ -14692,7 +14693,7 @@ G. **Evaluación nutricional (C13, C14).** Nothing booked: the offer line, the
    window on the admin web (to 3 h) and reopen: every line follows.
 H. **Perfil and the rest (C16 to C25).** El estudio › Cómo funciona el
    estudio has the short rows («Reserva y cancela hasta 2 h 30 antes.», «Con un
-   plan, regalas 1 clase gratis por mes.»…). The welcome reads «Tres cosas para tu
+   plan, regalas 1 clase gratis por mes.»…). The welcome (since 2026-12-24, Test 287 C) reads «Tres cosas para tu
    primera clase:» (not on the iPad). Invita a una amiga: «Aún no invitaste a
    nadie.»; a friend who bought «Ganaste 1 clase». Editar perfil: two cleared
    fields show only their messages; three show «Faltan 3 datos para guardar».
@@ -16174,3 +16175,19 @@ G. **Referidos on the web.** A friend with no free class who bought reads «Se s
 H. **A friend from the desk.** The Assistant invites a Client with the host's code, or the Administrator adds it on the client's record: she is in **Tus invitadas** and in **Referidos**, dated the day she was registered, and counts in «N referidas en total». Correct the code to another host before she has a free class or buys: she moves to that list. Afterwards she stays with the host who gave her the free class, or whose Plan already received one for her purchase. An invitation removed before it is activated is in none.
 
 Specs: `invite-reward-every-friend.integration-spec.ts`, `invite-reward-kept.integration-spec.ts`, `invite-code-from-the-desk.integration-spec.ts`, `invite-reward-any-order.integration-spec.ts`, `invitation-before-opening.integration-spec.ts`.
+
+## Test 287: Mi plan by its case, and the welcome (2026-12-24)
+
+Boards C12 to C12z, 12T, C27 and 27T (follow-up 361). It replaces the look of Mi plan and of the welcome in earlier tests. Look at each on a phone of 320 points, with large type, on an Android tablet and on an iPad on its side.
+
+A. **The plan in force.** Client app, Inicio, **Mi plan**: «MI PLAN · ACTIVO», the plan's name, «Vence el …», one ring with the classes left and one solid button.
+   - With more than 5 days and classes left the button is **Reservar una clase**, and **Renovar mi plan** is a row under it with the 15 % line when she has it.
+   - With 5 days or fewer, or with no classes, the button is **Renovar mi plan** with the 15 % line under it. With 5 days or fewer it says «Por vencer» and «Termina en … días» (or «Termina mañana»), and **Reservar una clase** is a row when classes are left. Perfil says «Por vencer» from the same day: at 6 days it does not.
+   - With the next plan paid there is no **Renovar mi plan**: a row says «Tu próximo plan empieza el …».
+   - A plan that starts later says «Por empezar»; before she can book, «Podrás reservar desde el …» stands in the button's place.
+   - A pause is a row that opens with its days; in review it holds **Retirar solicitud**. While the pause runs there is no solid button.
+   - A payment that did not arrive says so under the ring, with **Regularizar mi pago**.
+   - A guest sees «1 clase gratis» in the ring, **Reservar mi clase gratis** and the row **Comprar un plan**. Once used, the ring holds the class's day and time.
+   - On a tablet on its side the ring is on the left and the rows on the right.
+B. **The ended plan (C12b, C12b2, C12t).** «Elige tu próximo plan» beside the friend in her arch, «Paquetes desde Bs …» (nothing if the prices did not load), **Comprar un plan**, and the 15 % notice while it can be kept. Under it «Último plan · …» with when it ended (or «Compra anulada»), the classes left, the recommendation and when it started. A guest's reads «Clase de invitada». At 320 and with large type the price goes under the arch.
+C. **The welcome (C27, C27b).** With a new account: «Hola, …», «Bienvenida a Emma Pilates Studio» and a road through three drawings: the socks, arriving 5 to 10 minutes before, and until when she can cancel. A guest reads «Así podrás reservar otra clase.». If the cancel time did not load there are two steps. **Empezar** and **Ver cómo funciona el estudio** stay at the foot; with large type the steps scroll. On a tablet on its side the three go across.
