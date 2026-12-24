@@ -30,18 +30,25 @@ appId: ${APP_ID}
     commands:
       - hideKeyboard
 - waitForAnimationToEnd
-# On the phone the form scrolls above the keyboard: swipe inside the visible
-# part until «Confirmar rechazo» rises into view.
-- repeat:
-    times: 3
-    while:
-      notVisible:
-        id: "review-reject-confirm"
+# iOS counts the button behind the keyboard as visible, and a tap there types a
+# key: drag the form up from its label, above the keyboard and off the field.
+- runFlow:
+    when:
+      platform: iOS
     commands:
-      - swipe:
-          start: "50%,55%"
-          end: "50%,20%"
-      - waitForAnimationToEnd
+      - repeat:
+          times: 2
+          commands:
+            - swipe:
+                start: "50%,31%"
+                end: "50%,9%"
+                duration: 600
+            - waitForAnimationToEnd
+- scrollUntilVisible:
+    element:
+      id: "review-reject-confirm"
+    direction: DOWN
+    timeout: 10000
 - takeScreenshot: ${SHOT}
 - tapOn:
     id: "review-reject-confirm"
