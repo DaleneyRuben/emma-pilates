@@ -307,7 +307,13 @@ describe("El dinero no llegó (Observar pago)", () => {
     await fireEvent.press(await screen.findByRole("radio", { name: "Otro motivo" }));
     // E-D05 (344u): the reasons and the message have no lines.
     expect(screen.getByTestId("review-reject-options")).not.toHaveStyle({ borderTopWidth: 1 });
+    // Audit 2-39: filled at 40 % until there is a message, then the outline.
+    expect(screen.getByTestId("review-reject-confirm")).toHaveStyle({
+      backgroundColor: "#93615D",
+      opacity: 0.4,
+    });
     await fireEvent.changeText(screen.getByTestId("review-reject-reason"), "El monto no coincide.");
+    expect(screen.getByTestId("review-reject-confirm")).toHaveStyle({ borderColor: "#A04640" });
     await fireEvent.press(screen.getByTestId("review-reject-confirm"));
 
     await waitFor(() => expect(reject).toHaveBeenCalled());

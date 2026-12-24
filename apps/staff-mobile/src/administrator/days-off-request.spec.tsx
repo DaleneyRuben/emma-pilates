@@ -156,6 +156,8 @@ describe("Días libres (E-D44/D44a)", () => {
     expect(screen.getByTestId("days-off-reject-reason")).not.toHaveStyle({ borderTopWidth: 1 });
     const confirm = screen.getByRole("button", { name: "Rechazar el pedido" });
     expect(confirm).toBeDisabled();
+    // Audit 2-162: filled at 40 % until she writes the reason.
+    expect(confirm).toHaveStyle({ backgroundColor: "#93615D", opacity: 0.4 });
 
     await fireEvent.changeText(screen.getByLabelText("Motivo para Gabriela"), "Hay mucha demanda.");
     await fireEvent.press(screen.getByRole("button", { name: "Rechazar el pedido" }));

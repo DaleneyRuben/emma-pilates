@@ -4,7 +4,6 @@ import {
   ClientFace,
   colors,
   fieldTextProps,
-  OutlinedButton,
   radii,
   spacing,
   surfaces,
@@ -12,6 +11,7 @@ import {
 } from "@pilates/mobile-core";
 import { type ReactNode, useState } from "react";
 import { StyleSheet, TextInput, View } from "react-native";
+import { RejectButton } from "./reject-button";
 
 import { ActionBlock, RowCard } from "../ui/card-pieces";
 import { ClippedFormScrollView } from "../ui/foot-column";
@@ -98,14 +98,12 @@ export function ReviewRejectStep({
       </View>
       <ActionBlock>
         {failureRow}
-        {/* Decision 10: a destructive action is an outline in Destructivo. */}
-        <OutlinedButton
+        <RejectButton
           busy={submitting}
-          disabled={trimmed === ""}
           label="Confirmar rechazo"
           onPress={() => onReject(trimmed)}
+          ready={trimmed !== ""}
           testID="review-reject-confirm"
-          tone="error"
         />
       </ActionBlock>
     </ClippedFormScrollView>

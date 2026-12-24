@@ -1,7 +1,8 @@
 import type { DayOffDto } from "@pilates/api-contracts";
-import { FormField, OutlinedButton, surfaces } from "@pilates/mobile-core";
+import { FormField, surfaces } from "@pilates/mobile-core";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
+import { RejectButton } from "./reject-button";
 
 import { ActionBlock, bodyScroll, RowCard } from "../ui/card-pieces";
 import { ClippedFormScrollView } from "../ui/foot-column";
@@ -48,12 +49,11 @@ export function DaysOffRejectStep({
       </View>
       <ActionBlock>
         <FailureNotice message={failure} />
-        <OutlinedButton
+        <RejectButton
           busy={busy}
-          disabled={trimmed === ""}
           label="Rechazar el pedido"
           onPress={() => onReject(trimmed)}
-          tone="error"
+          ready={trimmed !== ""}
         />
       </ActionBlock>
     </ClippedFormScrollView>
