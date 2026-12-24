@@ -76,7 +76,11 @@ function ClientResults({
   const results = useQuery(clientSearchQueryOptions(q));
   if (q.length < minimumClientQuery) return null;
   if (results.isPending) {
-    return <LoadingNotice rows={2}>Buscando…</LoadingNotice>;
+    return (
+      <LoadingNotice rows={2} written>
+        Buscando…
+      </LoadingNotice>
+    );
   }
   if (results.isError) {
     return <InlineError>No pudimos buscar. Inténtalo de nuevo.</InlineError>;

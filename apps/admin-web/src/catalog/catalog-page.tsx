@@ -32,6 +32,8 @@ type CatalogPageProps<Row extends { id: string }> = {
   /** The "+ Nuevo …" action; a read-only list (AW21) has none. */
   createLabel?: string;
   loadingMessage: string;
+  /** How many rows its board draws while it loads; six by default. */
+  loadingRows?: number;
   /** Completes "No pudimos cargar …". */
   what: string;
   emptyMessage: ReactNode;
@@ -127,6 +129,7 @@ export function CatalogPage<Row extends { id: string }>({
   subtitle,
   createLabel,
   loadingMessage,
+  loadingRows,
   what,
   emptyMessage,
   panelTitles,
@@ -230,7 +233,7 @@ export function CatalogPage<Row extends { id: string }>({
   useColumnFocus(inColumn ? panelKey : undefined, opener);
 
   const listing = waiting ? (
-    <LoadingNotice>{loadingMessage}</LoadingNotice>
+    <LoadingNotice rows={loadingRows}>{loadingMessage}</LoadingNotice>
   ) : query.isError ? (
     <QueryFailure
       error={query.error}

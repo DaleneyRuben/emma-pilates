@@ -223,6 +223,7 @@ function BranchExpenses({
       subtitle={`Sucursal ${branch.name}`}
       createLabel="Nuevo gasto"
       loadingMessage="Cargando gastos…"
+      loadingRows={3}
       what="los gastos"
       emptyMessage={emptyMessage(search, month)}
       panelTitles={{ create: "Nuevo gasto", edit: "Editar gasto" }}

@@ -104,6 +104,7 @@ export function PayrollPage({
       subtitle="Todo el estudio"
       createLabel="Registrar pago"
       loadingMessage="Cargando pagos…"
+      loadingRows={4}
       what="la nómina"
       emptyMessage={
         search.staffMemberId === undefined

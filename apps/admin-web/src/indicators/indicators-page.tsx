@@ -113,7 +113,8 @@ export function IndicatorsPage({ readOnly = false }: { readOnly?: boolean }) {
               }))}
             />
           )}
-          <MonthNarrative key={month} month={month} />
+          {/* 6-04: this read is only for the Administrator. */}
+          {readOnly ? null : <MonthNarrative key={month} month={month} />}
         </>
       )}
     </article>

@@ -168,7 +168,9 @@ export function ReportPage({
           }}
         />
       ) : income.data === undefined || expenses.data === undefined ? (
-        <LoadingTiles count={3}>Cargando el reporte…</LoadingTiles>
+        <LoadingTiles count={3} rows={4}>
+          Cargando el reporte…
+        </LoadingTiles>
       ) : (
         <>
           <VoidedSales sales={income.data.voided} />

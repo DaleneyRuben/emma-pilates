@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useId, useState } from "react";
 import { PageHeader } from "../components/page/page-header";
 import { PageNotice } from "../components/page/page-notice";
-import { LoadingCards } from "../components/page/loading-tiles";
+import { LoadingRules } from "../components/page/loading-tiles";
 import { QueryFailure } from "../components/page/query-failure";
 import { SummaryRow, SummaryRows } from "../components/panel/summary-rows";
 import { NeutralNotice } from "../components/ui/neutral-notice";
@@ -73,7 +73,7 @@ export function StudioRulesPage() {
         <NeutralNotice icon="alert">{conflictMessage}</NeutralNotice>
       ) : null}
       {settings.isPending ? (
-        <LoadingCards count={2}>Cargando las reglas…</LoadingCards>
+        <LoadingRules>Cargando las reglas…</LoadingRules>
       ) : settings.isError ? (
         <QueryFailure
           error={settings.error}

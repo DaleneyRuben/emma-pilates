@@ -88,6 +88,7 @@ export function ClassTypesPage({
       title="Tipos de clase"
       createLabel="Nuevo tipo de clase"
       loadingMessage="Cargando tipos de clase…"
+      loadingRows={2}
       what="los tipos de clase"
       emptyMessage="No hay tipos de clase con este filtro."
       panelTitles={{

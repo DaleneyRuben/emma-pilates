@@ -8,7 +8,10 @@ import {
   useMockServer,
 } from "../test/msw";
 import { renderAdmin } from "../test/render-admin";
-import { signedInHandlers } from "../test/session-handlers";
+import {
+  coordinatorHandlers,
+  signedInHandlers,
+} from "../test/session-handlers";
 import { findLoadingArea } from "../test/loading-area";
 
 const kpisPath = "/api/v1/administrator/reports/kpis";
@@ -151,7 +154,9 @@ describe("AW39 Indicadores", () => {
       await screen.findByRole("region", { name: "Informe del mes" }),
     ).toBeVisible();
     expect(
-      screen.getByText(/se dictaron 20 clases, con una ocupación del 59 %/),
+      await screen.findByText(
+        /se dictaron 20 clases, con una ocupación del 59 %/,
+      ),
     ).toBeVisible();
     expect(
       within(screen.getByRole("list", { name: "Acciones" })).getByText(
@@ -183,6 +188,24 @@ describe("AW39 Indicadores", () => {
     expect(asked).toHaveLength(1);
   });
 
+  it("never asks for the report on a Coordinator's page (6-04)", async () => {
+    let reads = 0;
+    server.use(
+      ...coordinatorHandlers(),
+      months({ month: "2026-10", ...counts }),
+      http.get(apiUrl(narrativePath), () => {
+        reads += 1;
+        return problemResponse(403, "studio_access_denied");
+      }),
+    );
+    renderAdmin("/informes");
+
+    expect(
+      await screen.findByRole("region", { name: "Ocupación" }),
+    ).toBeVisible();
+    expect(reads).toBe(0);
+  });
+
   it("hides the report when the narrative answers 403 and keeps the count tiles", async () => {
     server.use(
       months({ month: "2026-10", ...counts }),
@@ -195,9 +218,11 @@ describe("AW39 Indicadores", () => {
     expect(
       await screen.findByRole("region", { name: "Ocupación" }),
     ).toBeVisible();
-    expect(
-      screen.queryByRole("region", { name: "Informe del mes" }),
-    ).toBeNull();
+    await waitFor(() =>
+      expect(
+        screen.queryByRole("region", { name: "Informe del mes" }),
+      ).toBeNull(),
+    );
     expect(screen.queryByLabelText("Pregunta sobre el mes")).toBeNull();
   });
 

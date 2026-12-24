@@ -104,7 +104,7 @@ const confirmCopy = ({ kind, issue }: Asking) => {
     const damaged = damagedLabel(issue.quantity ?? 0);
     return {
       title: `¿Dar de baja ${damaged} de ${subject}?`,
-      body: `Salen del total de ${subject} en esta sucursal. La falla queda en el historial.`,
+      body: `${issue.quantity === 1 ? "Sale" : "Salen"} del total de ${subject} en esta sucursal. La falla queda en el historial.`,
       label: "Dar de baja",
       notice: `Dimos de baja ${damaged} de ${subject}.`,
     };
@@ -114,7 +114,9 @@ const confirmCopy = ({ kind, issue }: Asking) => {
     body:
       issue.quantity === null
         ? `${subject} vuelve a contar como disponible si no tiene otra falla abierta que lo deje fuera de servicio.`
-        : "Vuelven a contar como que se pueden usar.",
+        : issue.quantity === 1
+          ? "Vuelve a contar como que se puede usar."
+          : "Vuelven a contar como que se pueden usar.",
     label: "Marcar resuelta",
     notice: `Marcamos resuelta la falla de ${subject}.`,
   };
@@ -176,7 +178,9 @@ export function EquipmentIssuesCard({
         </div>
       </div>
       {issues.isPending ? (
-        <LoadingNotice rows={2}>Cargando fallas…</LoadingNotice>
+        <LoadingNotice rows={2} written>
+          Cargando fallas…
+        </LoadingNotice>
       ) : issues.isError ? (
         <div className="flex flex-col items-start gap-2.5">
           <InlineError>No pudimos cargar las fallas.</InlineError>

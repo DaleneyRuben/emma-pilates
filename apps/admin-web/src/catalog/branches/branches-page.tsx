@@ -72,6 +72,7 @@ export function BranchesPage({
       title="Sucursales"
       createLabel="Nueva sucursal"
       loadingMessage="Cargando sucursales…"
+      loadingRows={2}
       what="las sucursales"
       emptyMessage="No hay sucursales con este filtro."
       panelTitles={{ create: "Nueva sucursal", edit: "Editar sucursal" }}

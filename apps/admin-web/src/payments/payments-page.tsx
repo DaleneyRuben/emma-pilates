@@ -140,6 +140,7 @@ export function PaymentsPage({
             : `Todo el estudio · ${pendingCount === 0 ? "nada" : countFormat.format(pendingCount)} por revisar`
         }
         loadingMessage="Cargando pagos…"
+        loadingRows={5}
         what="los pagos"
         emptyMessage={<EmptyPayments search={search} />}
         panelTitles={{

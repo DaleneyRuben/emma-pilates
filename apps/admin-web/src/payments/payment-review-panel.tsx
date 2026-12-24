@@ -3,7 +3,8 @@ import type { AdminPaymentDto, PaymentReviewDto } from "@pilates/api-contracts";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { isApiError } from "../api/problem";
-import { LoadingNotice, QueryFailure } from "../components/page/query-failure";
+import { LoadingPayment } from "../components/page/loading-tiles";
+import { QueryFailure } from "../components/page/query-failure";
 import { SidePanelBody } from "../components/panel/side-panel";
 import {
   SummaryBlock,
@@ -185,7 +186,7 @@ export function PaymentReviewPanel({
   if (review.isPending) {
     return (
       <SidePanelBody>
-        <LoadingNotice rows={3}>Cargando el pago…</LoadingNotice>
+        <LoadingPayment amount>Cargando el pago…</LoadingPayment>
       </SidePanelBody>
     );
   }

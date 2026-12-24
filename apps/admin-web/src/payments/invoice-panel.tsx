@@ -3,7 +3,8 @@ import type { AdminPaymentDto, StaffInvoiceDto } from "@pilates/api-contracts";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { isApiError } from "../api/problem";
-import { LoadingNotice, QueryFailure } from "../components/page/query-failure";
+import { LoadingPayment } from "../components/page/loading-tiles";
+import { QueryFailure } from "../components/page/query-failure";
 import { SidePanelBody } from "../components/panel/side-panel";
 import { SummaryBlock, SummaryRow } from "../components/panel/summary-rows";
 import { X } from "../components/ui/icons";
@@ -130,7 +131,7 @@ export function InvoicePanel({ payment }: { payment: AdminPaymentDto }) {
   if (invoice.isPending) {
     return (
       <SidePanelBody>
-        <LoadingNotice rows={3}>Cargando el pago…</LoadingNotice>
+        <LoadingPayment>Cargando el pago…</LoadingPayment>
       </SidePanelBody>
     );
   }

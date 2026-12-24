@@ -1,10 +1,8 @@
 import type { StaffMemberDto, StaffPayRowDto } from "@pilates/api-contracts";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import {
-  LoadingNotice,
-  QueryFailure,
-} from "../../../components/page/query-failure";
+import { LoadingTiles } from "../../../components/page/loading-tiles";
+import { QueryFailure } from "../../../components/page/query-failure";
 import { tightViewportQuery } from "../../../catalog/catalog-page";
 import { DetailColumn } from "../../../components/panel/detail-column";
 import { SidePanel } from "../../../components/panel/side-panel";
@@ -135,7 +133,11 @@ function StaffPayMonth({
     );
   }
   if (query.data === undefined) {
-    return <LoadingNotice rows={5}>Cargando los sueldos…</LoadingNotice>;
+    return (
+      <LoadingTiles count={3} rows={5}>
+        Cargando los sueldos…
+      </LoadingTiles>
+    );
   }
   const pay = query.data;
   const standing = (which: StaffPayRowDto["standing"]) =>

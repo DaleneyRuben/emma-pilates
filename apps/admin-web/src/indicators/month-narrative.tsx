@@ -1,7 +1,7 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { isForbidden } from "../components/page/is-forbidden";
-import { LoadingCards } from "../components/page/loading-tiles";
+import { LoadingLines } from "../components/page/loading-tiles";
 import { QueryFailure } from "../components/page/query-failure";
 import { Button } from "../components/ui/button";
 import { InlineError } from "../components/ui/inline-error";
@@ -29,7 +29,15 @@ export function MonthNarrative({ month }: { month: string }) {
     );
   }
   if (query.data === undefined) {
-    return <LoadingCards count={1}>Cargando el informe…</LoadingCards>;
+    return (
+      <section
+        aria-label="Informe del mes"
+        className="flex flex-col gap-3.5 rounded-tarjeta border border-borde bg-superficie px-5 py-4"
+      >
+        <h2 className="tipo-titulo-seccion text-texto">Informe del mes</h2>
+        <LoadingLines>Cargando el informe…</LoadingLines>
+      </section>
+    );
   }
 
   const report = query.data;
