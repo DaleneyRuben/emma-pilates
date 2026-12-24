@@ -202,11 +202,15 @@ describe('a founder whose gap was made by the pauses', () => {
       await founder('Tarde');
     await freeze();
     await pauseForHealth(after(2));
-    // The plan ended on 3 October. She buys on the 10th, for the 14th.
+    // The plan ended on 3 October, so the 11th is the last start that keeps
+    // it. She buys on the 10th, for the 14th: nobody confirmed it yet, and she
+    // could still buy in time (audit finding 4-28).
     await sendTransfer('2026-10-14', at('2026-10-10'));
 
     await nightly(at('2026-10-10'));
+    await expect(status()).resolves.toBe('ACTIVE');
 
+    await nightly(at('2026-10-12'));
     await expect(status()).resolves.toBe('LOST');
   });
 

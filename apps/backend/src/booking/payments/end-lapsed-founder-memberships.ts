@@ -10,8 +10,10 @@ export type ActiveFounderFacts = {
   nextStart: Date | null;
   // The day the next start was sold, in Bolivia time (booking ADR-0013).
   nextSoldOn?: Date | null;
-  // When the next plan was paid; null while its transfer is in review.
+  // When the next plan was paid.
   nextConfirmedAt?: Date | null;
+  // Sales nobody decided yet: a transfer in review, a purchase still open.
+  undecided?: readonly { startsOn: Date; soldOn: Date | null }[];
 };
 
 type EndLapsedFounderMembershipsDependencies = {
@@ -47,15 +49,26 @@ export const endLapsedFounderMemberships = async (
     active,
     (membership) => membership.id,
     async (membership) => {
-      const decision = decideFounderGap({
-        today: dependencies.today,
-        rules: dependencies.rules,
-        membership: { status: 'active', lostAt: null },
-        latestRealEnd: membership.latestRealEnd,
-        nextStart: membership.nextStart,
-        nextSoldOn: membership.nextSoldOn ?? null,
-      });
-      if (!decision.lose) {
+      const decideWith = (nextStart: Date | null, nextSoldOn: Date | null) =>
+        decideFounderGap({
+          today: dependencies.today,
+          rules: dependencies.rules,
+          membership: { status: 'active', lostAt: null },
+          latestRealEnd: membership.latestRealEnd,
+          nextStart,
+          nextSoldOn,
+        });
+      const decision = decideWith(
+        membership.nextStart,
+        membership.nextSoldOn ?? null,
+      );
+      // One that starts in time keeps the place while it waits. One that
+      // starts too late takes it when it is confirmed, never before
+      // (booking ADR-0008 and ADR-0013).
+      const keptBySale = (membership.undecided ?? []).some(
+        ({ startsOn, soldOn }) => !decideWith(startsOn, soldOn).lose,
+      );
+      if (!decision.lose || keptBySale) {
         await dependencies.remindDeadline?.(membership);
         return;
       }
