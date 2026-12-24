@@ -27,6 +27,7 @@ import { PayHistory } from "./pay-history";
 import { PayStatementScreen } from "./pay-statement-screen";
 import { useSamePeriodStatement } from "./use-same-period-statement";
 import { otherPayments, paySummary, statementStatus } from "./pay-ledger";
+import { periodKind } from "./pay-period-heading";
 import { PaySummaryCard } from "./pay-summary-card";
 import { PayoutQrRow } from "./payout-qr/payout-qr-row";
 import { HeldPeriodNotice } from "./held-period-notice";
@@ -53,18 +54,22 @@ export function StaffPayScreen() {
   const pay = useOwnPay();
   // Audit E1 (decision 7, M01T/M06T): on a tablet the chosen statement stands beside Mis pagos.
   const panel = useListDetail((pay.loaded?.statements ?? []).map((statement) => statement.id));
-  // E-M01dT: only an open period opens beside the list by itself; otherwise
-  // one 560 column with the last payment until she taps a statement.
+  // E-M01T: only a Trainer's running month opens beside the list by itself.
+  // Every other board (E-M01pT to E-M01rT, E-M01dT) keeps one 560 column with
+  // the card, its aviso and «Guardar asistencia» until she taps a statement.
   const [tapped, setTapped] = useState(false);
   const [latest] = pay.loaded?.statements ?? [];
+  const role = useMobileIdentity().session?.role;
   const running =
-    latest !== undefined && statementStatus(latest, pay.loaded?.payments ?? []).kind === "open";
+    role === "trainer" &&
+    latest !== undefined &&
+    periodKind(latest) === "month" &&
+    statementStatus(latest, pay.loaded?.payments ?? []).kind === "open";
   const split = tablet && panel.chosenId !== null && (running || tapped);
   // Tester iPad R-2b: a statement recreated under a new id keeps its row filled.
   const shownId =
     useSamePeriodStatement(pay.loaded?.statements, panel.chosenId)?.id ?? panel.chosenId;
   const tab = useIsStackRoot();
-  const role = useMobileIdentity().session?.role;
   // Only the Trainer and the Nutritionist have an agenda to go back to.
   const agenda = role === "trainer" || role === "nutritionist";
 
@@ -82,8 +87,8 @@ export function StaffPayScreen() {
       </IconRowGroup>
     ) : null;
   // Follow-up 339a (E-M01p, E-M02p, E-M03p): over her QR.
-  // The Assistant opens Mis pagos from Perfil and has no board for it.
-  const monthsRow = tab ? (
+  // «The Assistant gets the same entry» (339a), though she opens Mis pagos from Perfil.
+  const monthsRow = (
     <IconRowGroup style={joinedCard()} testID="pay-months-group">
       <ProfileRow
         icon="bars"
@@ -92,7 +97,7 @@ export function StaffPayScreen() {
         testID="pay-month-earnings"
       />
     </IconRowGroup>
-  ) : null;
+  );
   if (pay.pending) {
     return (
       <Screen style={styles.screen}>

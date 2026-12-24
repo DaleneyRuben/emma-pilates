@@ -25,6 +25,10 @@ export function statementStatus(
   today: string = boliviaCivilDate(new Date()),
 ): StatementStatus {
   if (statement.state !== "approved") {
+    // An Evaluation is done and to collect the day it takes place (339a, audit 2-192).
+    if ((statement.evaluationId ?? null) !== null) {
+      return { kind: "closed", approvableOn: null, waiting: false };
+    }
     if (statement.periodEnd > today) return { kind: "open" };
     const missing = statement.classesWithoutAttendance ?? 0;
     if (missing > 0) return { kind: "blocked", missing };

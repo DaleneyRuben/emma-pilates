@@ -34,6 +34,17 @@ describe("Staff Mis pagos on a tablet", () => {
     expect(screen.queryByTestId("pay-summary")).toBeNull();
   });
 
+  // Audit 2-201 (E-M01pT to E-M01rT): a running quincena keeps its card in the one column.
+  it("keeps one column while a quincena runs", async () => {
+    const running = { ...draftNovember, periodStart: "2026-11-16", periodEnd: "2026-12-01" };
+    const screen = await openMyPay({
+      statements: () => jsonResponse([running, approvedOctober]),
+    });
+
+    expect(await screen.findByTestId("pay-summary")).toBeOnTheScreen();
+    expect(screen.queryByTestId("list-detail")).toBeNull();
+  });
+
   // E-M01dT: with nothing open the last payment stands in one 560 column, and
   // a statement opens beside the list only once tapped.
   it("keeps one column with the last payment until a statement is tapped", async () => {
