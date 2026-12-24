@@ -16129,6 +16129,7 @@ H. **Money.**
    - Earnings of the Coordinator and Trainers (2-191, 2-198, 2-200). The renewal bonus stays out of her totals until the 8th; `bonusDecidedOn` and `classesWithoutAttendance` say what is missing.
    - Reported sale (2-159). `branchName` is the Branch that collected a cash sale, null for a transfer.
    - Sales tax (6-08). 99 % is accepted, 100 % refused.
+I. **El mes (review of 9F).** A Client with a Plan who books nothing all month stays in Recomendaciones after the month is over, also when the daily work or **Actualizar** calculates it again; one who booked on the last evening is resolved. 199 of 200 places reserved is 99 %, and 1 of 300 is 1 %: 100 and 0 are kept for all and none.
 
 Specs: `split-pause-end`, `paid-days-*`, `health-pause-erase-note`, `invite-reward-any-order` and `notifications` (all `.integration-spec.ts`), `waiting-invitation-decision.spec.ts`, `keep-paid-days.spec.ts`.
 
