@@ -17,7 +17,7 @@ const minute = 60_000;
 export const impersonationBannerHeight = 52;
 
 export function minutesLeft(expiresAt: string, now: number): number {
-  return Math.max(0, Math.floor((new Date(expiresAt).getTime() - now) / minute));
+  return Math.max(0, Math.ceil((new Date(expiresAt).getTime() - now) / minute));
 }
 
 // Follow-up 108: the fixed Palo de rosa profundo strip above every screen
@@ -45,6 +45,8 @@ export function ImpersonationBanner({
   }, [expiresAt, onExpire]);
 
   const name = impersonation.staffMemberName;
+  const minutes = Math.max(1, minutesLeft(impersonation.expiresAt, now));
+  const left = minutes === 1 ? "Queda 1 min" : `Quedan ${minutes} min`;
   const insets = useSafeAreaInsets();
   return (
     <View accessibilityRole="header" style={[styles.strip, { paddingTop: insets.top }]}>
@@ -56,7 +58,7 @@ export function ImpersonationBanner({
             {`Viendo como ${name}`}
           </Text>
           <Text numberOfLines={1} tone="onDark" variant="secundario">
-            {`${staffRoleLabel(impersonation.role, impersonation.gender)} · Quedan ${minutesLeft(impersonation.expiresAt, now)} min`}
+            {`${staffRoleLabel(impersonation.role, impersonation.gender)} · ${left}`}
           </Text>
         </View>
         <Pressable
