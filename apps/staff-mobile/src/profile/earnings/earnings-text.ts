@@ -66,6 +66,14 @@ function classes(period: EarningPeriodDto): string | null {
   return period.standing === "running" ? `${noun} hasta hoy` : noun;
 }
 
+// What holds a period in review, worded as Mis pagos words it (E-M01q); a
+// server of before 1.7.0 does not say how many classes.
+function standing(period: EarningPeriodDto): string {
+  const missing = (period.classesWithoutAttendance as number | undefined) ?? 0;
+  if (period.standing !== "in_review" || missing === 0) return standingText[period.standing];
+  return missing === 1 ? "falta 1 asistencia" : `faltan ${missing} asistencias`;
+}
+
 /** E-M10q: a whole month's payment day has no weekday, «pagado el 1 dic». */
 const monthPaidOn = (date: string | null) =>
   date === null ? "pagado" : `pagado el ${dayMonth(date)}`;
@@ -82,7 +90,7 @@ export const periodLines = (periods: EarningPeriodDto[], perEvaluation: boolean)
     const before = month && perEvaluation;
     const state =
       period.standing !== "paid"
-        ? standingText[period.standing]
+        ? standing(period)
         : month && !before
           ? monthPaidOn(period.paidOn)
           : paidOn(period.paidOn);
@@ -191,11 +199,15 @@ export function earlierMonthLine(month: OwnEarlierMonthDto): { paid: boolean; li
     ? paidOn(month.lastPaidOn)
     : `${formatMoney(month.paidCentavos)} pagado · ${formatMoney(pending)} por cobrar`;
   if (month.baseCentavos !== null) {
-    const bonuses =
-      month.bonusesCentavos === null || month.bonusesCentavos === 0
-        ? "sin bonos"
-        : `bonos ${formatMoney(month.bonusesCentavos)}`;
-    return { paid, line: `Base ${formatMoney(month.baseCentavos)} · ${bonuses} · ${state}` };
+    const earned = month.bonusesCentavos ?? 0;
+    const undecided = ((month.bonusDecidedOn as string | null | undefined) ?? null) !== null;
+    const line = [
+      `Base ${formatMoney(month.baseCentavos)}`,
+      // «sin bonos» only once the renewal bonus is decided (audit 2-198).
+      earned > 0 ? `bonos ${formatMoney(earned)}` : undecided ? null : "sin bonos",
+      state,
+    ];
+    return { paid, line: line.filter((part) => part !== null).join(" · ") };
   }
   if (!paid) return { paid, line: state };
   // E-M10n: a Nutritionist's month paid as a month, before each Evaluation was paid apart.
