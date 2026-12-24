@@ -7,6 +7,7 @@ import {
 } from './health-pause-blocker';
 import { HealthPauseError } from './health-pause-errors';
 import type { HealthPauseEvent } from './health-pause-notices';
+import { changesOfItsDays, readSaleMoves } from './kept-days';
 import { loadHealthPauseFacts } from './load-health-pause';
 import {
   pauseStateOf,
@@ -37,6 +38,7 @@ export type HealthPauseDetail = {
   planEndsOnBefore: Date;
   planEndsOn: Date;
   note: string | null;
+  /** Not the sales that moved it to another plan and kept its days. */
   changes: HealthPauseChangeLine[];
   /** Only when a renewal split it: the pause this row is a half of. */
   wholePause?: WholePause;
@@ -63,6 +65,8 @@ const detailSelect = {
     orderBy: { changedAt: 'asc' },
     select: {
       kind: true,
+      startsOnBefore: true,
+      endsOnBefore: true,
       startsOnAfter: true,
       endsOnAfter: true,
       planEndsOnBefore: true,
@@ -117,6 +121,11 @@ export const readClientHealthPauses = (
             });
       const today = boliviaDate(now);
       const wholes = await readWholePauses(transaction, [clientId], today);
+      const moves = await readSaleMoves(
+        transaction,
+        clientId,
+        rows.map(({ id }) => id),
+      );
       return {
         blocker,
         observedPaymentId: observed?.id ?? null,
@@ -133,7 +142,7 @@ export const readClientHealthPauses = (
           planEndsOn: row.changes.at(-1)!.planEndsOnAfter,
           // A voided plan takes its pauses off with the note still written.
           note: row.deletedAt === null ? row.note : null,
-          changes: row.changes.map((change) => ({
+          changes: changesOfItsDays(row, moves).map((change) => ({
             kind: change.kind as HealthPauseEvent,
             startsOn: change.startsOnAfter,
             endsOn: change.endsOnAfter,
