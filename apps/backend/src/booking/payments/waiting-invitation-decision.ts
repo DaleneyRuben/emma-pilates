@@ -27,8 +27,9 @@ const monthOf = (at: Date) => boliviaMonth(at).toISOString();
 const holdsPlanAt = (plan: HostPlan, at: Date): boolean =>
   plan.activatedAt <= at && plan.endsOn >= boliviaDate(at);
 
-const inForceAt = (plan: HostPlan, at: Date): boolean =>
-  holdsPlanAt(plan, at) && plan.startsOn <= boliviaDate(at);
+// By the day: it is the same if the host pays an hour after her friend.
+const inForceOn = ({ activatedAt, startsOn, endsOn }: HostPlan, day: Date) =>
+  boliviaDate(activatedAt) <= day && startsOn <= day && endsOn >= day;
 
 /** The host's Plan paid and not started when her friend registered. */
 const waitsFor = (
@@ -41,6 +42,29 @@ const waitsFor = (
       activatedAt <= friend.registeredAt &&
       startsOn > boliviaDate(friend.registeredAt),
   );
+
+/**
+ * The day from which a friend with no free class to wait for counts: she
+ * bought while the host had a paid Plan. Null when none of her sales does.
+ */
+const boughtWithPlan = (
+  friend: { registeredAt: Date; boughtAt?: readonly Date[] },
+  plans: readonly HostPlan[],
+): Date | null => {
+  const { registeredAt, boughtAt = [] } = friend;
+  const had = (at: Date) => plans.some((plan) => holdsPlanAt(plan, at));
+  const hadThen = had(registeredAt);
+  if (boughtAt.some((at) => at <= registeredAt && (hadThen || had(at)))) {
+    return registeredAt;
+  }
+  if (hadThen) return null;
+  const since = boughtAt.find(
+    (at) =>
+      at > registeredAt &&
+      plans.some((plan) => inForceOn(plan, boliviaDate(at))),
+  );
+  return since ?? null;
+};
 
 /**
  * Booking ADR-0021: the friends whose invitation counts and who have no Guest
@@ -63,8 +87,8 @@ export const decideWaitingInvitations = (input: {
     friendClientId: string;
     registeredAt: Date;
     accountId: string;
-    /** Her first real sale, voided since or not. */
-    boughtAt?: Date | null;
+    /** Her real sales in order, voided since or not. */
+    boughtAt?: readonly Date[];
   }[];
   invitesPerMonth: number;
 }): WaitingInvitation[] => {
@@ -75,45 +99,30 @@ export const decideWaitingInvitations = (input: {
   };
   input.passes.forEach(take);
   return input.friends
-    .map((friend) => ({ friend, plan: waitsFor(friend, input.plans) }))
-    .map(({ friend, plan }) => ({
-      friend,
-      plan,
-      countsFrom:
-        plan === undefined && friend.boughtAt != null
-          ? Math.max(friend.registeredAt.getTime(), friend.boughtAt.getTime())
-          : friend.registeredAt.getTime(),
-    }))
+    .flatMap((friend) => {
+      const plan = waitsFor(friend, input.plans);
+      const countsFrom =
+        plan === undefined
+          ? boughtWithPlan(friend, input.plans)
+          : friend.registeredAt;
+      return countsFrom === null ? [] : [{ friend, plan, countsFrom }];
+    })
     .sort(
       (one, other) =>
-        one.countsFrom - other.countsFrom ||
+        one.countsFrom.getTime() - other.countsFrom.getTime() ||
         one.friend.friendClientId.localeCompare(other.friend.friendClientId),
     )
     .flatMap(({ friend, plan }) => {
-      const { boughtAt, ...registered } = friend;
-      const boughtFirst =
-        boughtAt != null &&
-        boughtAt <= friend.registeredAt &&
-        input.plans.some(
-          (plan) =>
-            holdsPlanAt(plan, boughtAt) ||
-            holdsPlanAt(plan, friend.registeredAt),
-        );
-      const boughtSince =
-        boughtAt != null &&
-        boughtAt > friend.registeredAt &&
-        !input.plans.some((held) => holdsPlanAt(held, friend.registeredAt)) &&
-        input.plans.some((held) => inForceAt(held, boughtAt));
-      if (
-        (plan === undefined && !boughtFirst && !boughtSince) ||
-        (used.get(monthOf(friend.registeredAt)) ?? 0) >= input.invitesPerMonth
-      ) {
+      const { friendClientId, registeredAt, accountId } = friend;
+      if ((used.get(monthOf(registeredAt)) ?? 0) >= input.invitesPerMonth) {
         return [];
       }
-      take(friend.registeredAt);
+      take(registeredAt);
       return [
         {
-          ...registered,
+          friendClientId,
+          registeredAt,
+          accountId,
           freeClass:
             plan === undefined
               ? null
