@@ -239,7 +239,7 @@ describe("AW04 Planes on a desktop browser", () => {
     ).toHaveValue("3");
     expect(
       within(panel).getByText(
-        "Las suscripciones vigentes y las compras ya iniciadas conservan su precio.",
+        "Los planes vigentes y las compras ya iniciadas conservan su precio.",
       ),
     ).toBeInTheDocument();
 

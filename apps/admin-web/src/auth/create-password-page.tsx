@@ -188,7 +188,7 @@ export function CreatePasswordPage({ token }: { token: string | undefined }) {
         // Follow-up 35: the 30-day cleanup removed the invitation.
         <AuthMessage icon={X} title="Esta invitación ya no está activa">
           Pasaron 30 días sin activarla, así que se eliminó. Para tener una
-          cuenta, una administradora tiene que crear una invitación nueva en
+          cuenta, Administración tiene que crear una invitación nueva en
           Personal.
         </AuthMessage>
       ) : null}

@@ -90,9 +90,7 @@ describe("a health pause in the Client's file", () => {
     await user.click(
       await within(panel).findByRole("button", { name: "Cambiar pausa" }),
     );
-    expect(
-      await screen.findByText("Lo cambia la administradora."),
-    ).toBeVisible();
+    expect(await screen.findByText("Lo cambia Administración.")).toBeVisible();
     expect(
       screen.queryByLabelText("Primer día en pausa"),
     ).not.toBeInTheDocument();

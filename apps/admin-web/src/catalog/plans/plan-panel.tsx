@@ -265,7 +265,7 @@ export function PlanPanelForm({
           </fieldset>
           {plan === undefined || fixed ? null : (
             <NeutralNotice icon="info" still>
-              Las suscripciones vigentes y las compras ya iniciadas conservan su
+              Los planes vigentes y las compras ya iniciadas conservan su
               precio.
             </NeutralNotice>
           )}

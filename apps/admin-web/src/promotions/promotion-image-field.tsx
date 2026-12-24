@@ -144,8 +144,13 @@ export function PromotionImageField({
           <Upload size={26} aria-hidden="true" />
           <span className="tipo-compacto-500">Sube una imagen</span>
           <span id={hintId} className="tipo-secundario">
-            Arrastra el archivo o haz clic · JPG, PNG o WEBP horizontal, mínimo
-            1200 × 675 px
+            <span className="pointer-coarse:hidden">
+              Arrastra el archivo o haz clic
+            </span>
+            <span className="hidden pointer-coarse:inline">
+              Elige un archivo
+            </span>{" "}
+            · JPG, PNG o WebP horizontal, mínimo 1200 × 675 px
           </span>
         </button>
       ) : (

@@ -143,7 +143,7 @@ export function GlobalSearch({
           <X size={18} aria-hidden="true" />
         </button>
       ) : screen ? null : (
-        <kbd className="inline-flex rounded-[8px] border border-borde px-2 py-[3px] tipo-pastilla">
+        <kbd className="pointer-coarse:hidden inline-flex rounded-[8px] border border-borde px-2 py-[3px] tipo-pastilla">
           Ctrl K
         </kbd>
       )}

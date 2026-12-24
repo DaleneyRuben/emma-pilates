@@ -190,7 +190,7 @@ describe("AW18 image upload (follow-up 60, UPL-002)", () => {
       },
     });
     expect(await within(panel).findByRole("alert")).toHaveTextContent(
-      "Elige un archivo JPG, PNG o WEBP.",
+      "Elige un archivo JPG, PNG o WebP.",
     );
     expect(seen.declared).toBeUndefined();
   });
@@ -202,7 +202,7 @@ describe("AW18 image upload (follow-up 60, UPL-002)", () => {
     await user.upload(fileInput(panel), imageFile("portada.png"));
 
     expect(await within(panel).findByRole("alert")).toHaveTextContent(
-      "No pudimos procesar la imagen. Revisa que sea un JPG, PNG o WEBP de al menos 1200 × 675 píxeles y que no esté animada.",
+      "No pudimos procesar la imagen. Revisa que sea un JPG, PNG o WebP de al menos 1200 × 675 píxeles y que no esté animada.",
     );
     expect(
       within(panel).getByRole("button", { name: "Sube una imagen" }),

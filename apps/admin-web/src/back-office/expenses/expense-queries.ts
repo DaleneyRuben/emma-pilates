@@ -99,7 +99,7 @@ export function useExpenseChange(branchId: string) {
 }
 
 // Finding 104: «Eliminar gasto» voids the Expense; FIX-091 moves it to the
-// month's «Ver gastos borrados», marked.
+// month's «Ver gastos eliminados», marked.
 export function useExpenseVoid(branchId: string) {
   const queryClient = useQueryClient();
 

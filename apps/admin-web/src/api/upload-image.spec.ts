@@ -153,7 +153,7 @@ describe("checkImage (ADR-0072 limits before any call)", () => {
 
 describe("uploadFailureMessage", () => {
   it.each([
-    ["image_media_type_invalid", "Elige un archivo JPG, PNG o WEBP."],
+    ["image_media_type_invalid", "Elige un archivo JPG, PNG o WebP."],
     ["image_too_large", "La imagen pesa más de 20 MB."],
     [
       "image_dimensions_too_small",
@@ -162,7 +162,7 @@ describe("uploadFailureMessage", () => {
     ["image_animated_not_allowed", "La imagen no puede ser animada."],
     [
       "upload_rejected",
-      "No pudimos procesar la imagen. Revisa que sea un JPG, PNG o WEBP de al menos 1200 × 675 píxeles y que no esté animada.",
+      "No pudimos procesar la imagen. Revisa que sea un JPG, PNG o WebP de al menos 1200 × 675 píxeles y que no esté animada.",
     ],
     [
       "upload_verification_timeout",
@@ -179,7 +179,7 @@ describe("uploadFailureMessage", () => {
       uploadFailureMessage(
         new ApiError({ status: 400, code: "image_media_type_invalid" }),
       ),
-    ).toBe("Elige un archivo JPG, PNG o WEBP.");
+    ).toBe("Elige un archivo JPG, PNG o WebP.");
     expect(uploadFailureMessage(new Error("boom"))).toBe(
       "No pudimos subir la imagen. Inténtalo de nuevo.",
     );

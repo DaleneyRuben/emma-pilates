@@ -34,7 +34,7 @@ const openMember = async (name: string) => {
 
 const weekly = { period: "WEEKLY", change: null } as const;
 const general =
-  "Diario, semanal (lunes a domingo), quincenal (1–15 y 16–fin de mes) o mensual. Se elige al crearla y empieza en mensual si no se cambia.";
+  "Diario, semanal (lunes a domingo), quincenal (1–15 y 16–fin de mes) o mensual. Se elige al crear la cuenta y empieza en mensual si no se cambia.";
 
 // AFT-026 (follow-ups 339 and 339a, RW-personal-periodo): the Administrator
 // changes a Trainer's period on the web; it applies from her next period

@@ -124,7 +124,7 @@ describe("AW13 Gastos by month", () => {
     expect(reads.at(-1)?.get("month")).toBe("2026-08");
   });
 
-  it("moves the eliminated Expenses behind «Ver gastos borrados»", async () => {
+  it("moves the eliminated Expenses behind «Ver gastos eliminados»", async () => {
     server.use(standingOrVoided());
     const { router, user } = renderAdmin("/dinero/gastos?month=2026-09");
     await screen.findByRole("cell", { name: /Mantenimiento/ });
@@ -132,7 +132,7 @@ describe("AW13 Gastos by month", () => {
 
     await user.click(
       within(await totals()).getByRole("button", {
-        name: "Ver gastos borrados",
+        name: "Ver gastos eliminados",
       }),
     );
     expect(
@@ -140,7 +140,7 @@ describe("AW13 Gastos by month", () => {
     ).toBeVisible();
     expect(reads.at(-1)?.get("voided")).toBe("true");
     expect(
-      screen.getByText("Gastos borrados de septiembre de 2026"),
+      screen.getByText("Gastos eliminados de septiembre de 2026"),
     ).toBeVisible();
     expect(
       screen.queryByRole("cell", { name: /Mantenimiento/ }),
@@ -184,7 +184,9 @@ describe("AW13 Gastos by month", () => {
     server.use(expenseTable(() => jsonResponse(expensePage([]))));
     renderAdmin("/dinero/gastos?month=2026-09&borrados=true");
     expect(
-      await screen.findByText("No hay gastos borrados en septiembre de 2026."),
+      await screen.findByText(
+        "No hay gastos eliminados en septiembre de 2026.",
+      ),
     ).toBeVisible();
   });
 });

@@ -30,7 +30,8 @@ export function StaffPayPeriodSection({ draft }: { draft: PayPeriodDraft }) {
           )}
           <p className="tipo-secundario text-texto">
             Diario, semanal (lunes a domingo), quincenal (1–15 y 16–fin de mes)
-            o mensual. Se elige al crearla y empieza en mensual si no se cambia.
+            o mensual. Se elige al crear la cuenta y empieza en mensual si no se
+            cambia.
           </p>
           {draft.error === null ? null : (
             <InlineError>{draft.error}</InlineError>

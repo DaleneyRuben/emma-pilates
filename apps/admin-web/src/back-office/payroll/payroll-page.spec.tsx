@@ -163,7 +163,7 @@ describe("AW11 Nómina on a desktop browser", () => {
     renderAdmin("/dinero/sueldos/pagados");
     expect(
       await screen.findByText(
-        "No pudimos cargar la nómina.",
+        "No pudimos cargar los sueldos pagados.",
         {},
         { timeout: 5_000 },
       ),

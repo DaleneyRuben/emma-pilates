@@ -128,7 +128,7 @@ describe("the member panel's photo removal", () => {
     const panel = await screen.findByRole("region", { name: "Emma Vargas" });
     expect(
       within(panel).getByText(
-        "Puedes cambiar sus sedes y su foto. Invitar y cambiar roles lo hace Administración.",
+        "Puedes cambiar sus sucursales y su foto. Invitar y cambiar roles lo hace Administración.",
       ),
     ).toBeVisible();
 

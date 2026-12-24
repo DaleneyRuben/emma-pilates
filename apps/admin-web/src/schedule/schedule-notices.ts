@@ -76,7 +76,7 @@ export const endedNotice = (
 export const cancelledNotice = (affectedBookings: number): string =>
   affectedBookings === 0
     ? "Clase cancelada."
-    : `Clase cancelada: ${count(affectedBookings, "reserva reembolsada", "reservas reembolsadas")}.`;
+    : `Clase cancelada: ${count(affectedBookings, "reserva vuelve a su plan", "reservas vuelven a su plan")}.`;
 
 /** «11 dic»: the listed date without its weekday. */
 const shortDay = (date: string) => formatListDate(date).replace(/^\S+ /, "");

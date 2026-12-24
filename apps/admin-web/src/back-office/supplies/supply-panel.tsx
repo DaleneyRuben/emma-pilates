@@ -173,7 +173,7 @@ export function SupplyPanelForm({
                 </SummaryRow>
               </SummaryRows>
               <p className="tipo-secundario text-texto">
-                Cambia solo con «Registrar retiro» y «Registrar reposición».
+                Cambia solo con «Retiro» y «Reposición».
               </p>
             </div>
           )}

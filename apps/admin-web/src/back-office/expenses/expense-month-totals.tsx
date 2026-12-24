@@ -88,7 +88,7 @@ export function ExpenseMonthTotals({
         className="-mb-3.5 self-start"
         onClick={() => onShowEliminated(!showingEliminated)}
       >
-        {showingEliminated ? "Volver a los gastos" : "Ver gastos borrados"}
+        {showingEliminated ? "Volver a los gastos" : "Ver gastos eliminados"}
       </TextLink>
     </section>
   );

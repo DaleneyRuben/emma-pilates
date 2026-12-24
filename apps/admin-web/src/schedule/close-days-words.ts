@@ -81,7 +81,7 @@ export const effectLines = (
     plans > 0 && {
       icon: CalendarDays,
       title: `${count(plans, "plan gana", "planes ganan")} ${closingDays(preview.daysToAdd)}`,
-      note: "El plan que sigue también se mueve",
+      note: "El próximo plan también se mueve",
     },
     evaluations > 0 && {
       icon: User,

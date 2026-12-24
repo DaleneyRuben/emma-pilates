@@ -196,7 +196,7 @@ describe("AW32 Crear contraseña", () => {
     ).toBeInTheDocument();
     expect(
       within(card).getByText(
-        "Pasaron 30 días sin activarla, así que se eliminó. Para tener una cuenta, una administradora tiene que crear una invitación nueva en Personal.",
+        "Pasaron 30 días sin activarla, así que se eliminó. Para tener una cuenta, Administración tiene que crear una invitación nueva en Personal.",
       ),
     ).toBeInTheDocument();
     expect(

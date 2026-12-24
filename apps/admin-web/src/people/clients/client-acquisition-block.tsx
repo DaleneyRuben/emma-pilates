@@ -182,7 +182,7 @@ function AcquisitionRows({
       {referrer === null ? null : (
         <p className="tipo-secundario text-texto">
           {referrer.kind === "trainer"
-            ? `La trajo la instructora ${referrer.name}`
+            ? `La trajo ${referrer.name}, del equipo`
             : `La recomendó ${referrer.name}`}
         </p>
       )}

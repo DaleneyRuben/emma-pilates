@@ -321,7 +321,7 @@ describe("AW03 Editar clase on a desktop browser", () => {
 
     await cancel();
     expect(await screen.findByRole("status")).toHaveTextContent(
-      "Clase cancelada: 10 reservas reembolsadas.",
+      "Clase cancelada: 10 reservas vuelven a su plan.",
     );
   });
 
