@@ -87,7 +87,7 @@ export const readWaitingInvitations = async (
     passes: passes.map(
       ({ friendClientId, createdAt, courtesySubscription, friend }) => ({
         registeredAt: createdAt,
-        codeAddedAt: codesAddedAt.get(friendClientId),
+        codesAddedAt: codesAddedAt.get(friendClientId),
         openedAt: courtesySubscription.activatedAt,
         sales: salesOf(friend.payments),
       }),
@@ -99,7 +99,7 @@ export const readWaitingInvitations = async (
             {
               friendClientId: clientId,
               registeredAt: client.account.activatedAt,
-              codeAddedAt: codesAddedAt.get(clientId),
+              codesAddedAt: codesAddedAt.get(clientId),
               accountId: client.account.id,
               sales: salesOf(client.payments),
             },

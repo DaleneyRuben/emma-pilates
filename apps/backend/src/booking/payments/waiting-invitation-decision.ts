@@ -15,8 +15,8 @@ type Sale = { boughtAt: Date; voidedAt: Date | null };
 type Invited = {
   /** The day she verified her email: the month her free class counts in. */
   registeredAt: Date;
-  /** When the desk added the host's code, if she registered without it. */
-  codeAddedAt?: Date;
+  /** Every time the desk added the host's code, the first one first. */
+  codesAddedAt?: readonly Date[];
   sales?: readonly Sale[];
 };
 
@@ -37,15 +37,18 @@ const monthOf = (at: Date) => boliviaMonth(at).toISOString();
 /**
  * The moment she takes her place: the day she registered or, when the desk
  * added the code later, that day. So it takes no class promised in between.
+ * What the desk does with her code once her class is open changes nothing.
  */
-const claimedAt = ({ registeredAt, codeAddedAt }: Invited): Date =>
-  codeAddedAt !== undefined && codeAddedAt > registeredAt
-    ? codeAddedAt
-    : registeredAt;
-
-/** An open class holds its place, whatever the desk did since with her code. */
-const passClaimedAt = (pass: OpenedPass): Date =>
-  pass.openedAt < claimedAt(pass) ? pass.openedAt : claimedAt(pass);
+const claimedAt = ({
+  registeredAt,
+  codesAddedAt = [],
+  openedAt,
+}: Invited & { openedAt?: Date }): Date => {
+  const added = codesAddedAt.findLast(
+    (day) => openedAt === undefined || day <= openedAt,
+  );
+  return added !== undefined && added > registeredAt ? added : registeredAt;
+};
 
 /** The host's Plan paid and not started when her friend registered. */
 const waitsFor = (
@@ -107,7 +110,7 @@ export const decideWaitingInvitations = (input: {
     const taken = (moment: Date) =>
       passes.filter(
         (pass) =>
-          passClaimedAt(pass) <= moment &&
+          claimedAt(pass) <= moment &&
           (pass.openedAt <= moment || stillWaits(pass, moment)),
       ).length +
       promised.filter(
@@ -117,9 +120,9 @@ export const decideWaitingInvitations = (input: {
     // number never allowed both on the day that one registered.
     const outrun = passes.some(
       (pass) =>
-        passClaimedAt(pass) > claimed &&
-        stillWaits(friend, passClaimedAt(pass)) &&
-        taken(passClaimedAt(pass)) >= input.limits.highestSince(claimed),
+        claimedAt(pass) > claimed &&
+        stillWaits(friend, claimedAt(pass)) &&
+        taken(claimedAt(pass)) >= input.limits.highestSince(claimed),
     );
     const limit = Math.min(
       input.limits.at(registeredAt),

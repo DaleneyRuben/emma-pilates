@@ -16,15 +16,15 @@ const codeIn = (metadata: Prisma.JsonValue, key: string): string | null => {
 };
 
 /**
- * When the desk gave each of these friends a code of that host, read from the
- * audit of the correction. A friend who registered with it is not here, and
+ * Every time the desk gave each of these friends a code of that host, read from
+ * the audit of the correction. A friend who registered with it is not here, and
  * neither is a correction from one code of the host to another of hers.
  */
 export const readCodesAddedAt = async (
   reader: CodeAddedReader,
   hostClientId: string,
   friendClientIds: readonly string[],
-): Promise<Map<string, Date>> => {
+): Promise<Map<string, Date[]>> => {
   const corrections = await reader.auditRecord.findMany({
     where: {
       targetType: 'client',
@@ -40,13 +40,15 @@ export const readCodesAddedAt = async (
     select: { code: true },
   });
   const hers = new Set<string | null>(codes.map(({ code }) => code));
-  return new Map(
-    corrections.flatMap(({ targetId, occurredAt, metadata }) =>
+  const added = new Map<string, Date[]>();
+  for (const { targetId, occurredAt, metadata } of corrections) {
+    if (
       targetId !== null &&
       hers.has(codeIn(metadata, 'referralCode')) &&
       !hers.has(codeIn(metadata, 'previousReferralCode'))
-        ? [[targetId, occurredAt] as const]
-        : [],
-    ),
-  );
+    ) {
+      added.set(targetId, [...(added.get(targetId) ?? []), occurredAt]);
+    }
+  }
+  return added;
 };

@@ -276,6 +276,36 @@ describe('a friend whom reception takes care of', () => {
       ]);
     });
 
+    it('leaves the host whose class ended with the sale of the friend', async () => {
+      const host = await world.newClient('Renata');
+      const other = await world.newClient('Otra anfitriona');
+      const plan = await world.buys(host, '2026-09-21');
+      const zoe = await withoutCode('Zoe', '2026-09-22');
+      await world.moveCode(zoe, host, '2026-09-23');
+      const sale = await world.buys(zoe, '2026-09-24');
+      await world.moveCode(zoe, other, '2026-09-25');
+      await world.voidSale(sale, '2026-09-26');
+      await expect(listedFor(host)).resolves.toEqual([]);
+      await world.voidSale(plan, '2026-09-27');
+      await expect(listedFor(host)).resolves.toEqual([]);
+    });
+
+    it('stays while the class is owed again to the host who won it', async () => {
+      const host = await world.newClient('Renata');
+      const other = await world.newClient('Otra anfitriona');
+      const plan = await world.buys(host, '2026-09-21');
+      const zoe = await withoutCode('Zoe', '2026-09-22');
+      await world.moveCode(zoe, host, '2026-09-23');
+      const sale = await world.buys(zoe, '2026-09-24');
+      await world.voidSale(plan, '2026-09-25');
+      await world.moveCode(zoe, other, '2026-09-26');
+      await expect(listedFor(host)).resolves.toMatchObject([
+        { invitationStatus: 'bought', inviteReward: 'owed' },
+      ]);
+      await world.voidSale(sale, '2026-09-27');
+      await expect(listedFor(host)).resolves.toEqual([]);
+    });
+
     it('counts her with the others, page by page and on the record', async () => {
       const name = `Renata ${randomUUID().slice(0, 8)}`;
       const host = await world.newClient(name);

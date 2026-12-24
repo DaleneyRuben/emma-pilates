@@ -68,7 +68,7 @@ describe('the invitations that wait for the host’s Plan', () => {
   describe('a code that reception adds later', () => {
     const zoe = {
       ...friend('zoe', '2027-01-05T15:00:00Z'),
-      codeAddedAt: at('2027-01-20T15:00:00Z'),
+      codesAddedAt: [at('2027-01-20T15:00:00Z')],
     };
     const ana = friend('ana', '2027-01-10T15:00:00Z');
 
@@ -107,20 +107,29 @@ describe('the invitations that wait for the host’s Plan', () => {
       expect(waiting({ friends: [zoe, ana], limits: raised })).toEqual(['ana']);
     });
 
-    // The desk took the code of Zoe off and put it back after her class opened.
-    it('leaves the place of a class that opened before', () => {
-      const opened = { ...zoe, openedAt: at('2027-01-06T15:00:00Z') };
+    // The desk took the code off and put it back after the class had opened,
+    // which can be long after the others registered.
+    it('leaves the place of a class that was open already', () => {
       const raised = inviteLimitsFrom([
         { createdAt: at('2026-10-23'), invitesPerHostPerMonth: 1 },
-        { createdAt: at('2027-01-15'), invitesPerHostPerMonth: 2 },
+        { createdAt: at('2027-02-10'), invitesPerHostPerMonth: 2 },
       ]);
+      const eva = {
+        ...friend('eva', '2027-01-05T15:00:00Z'),
+        openedAt: at('2027-02-01T15:00:00Z'),
+        codesAddedAt: [at('2027-02-08T15:00:00Z')],
+      };
+      const read = { friends: [ana], limits: raised };
+      expect(waiting({ ...read, passes: [eva] })).toEqual([]);
+      // One that came late, before it opened, still leaves Ana her class.
+      const late = [at('2027-01-20T15:00:00Z'), ...eva.codesAddedAt];
       expect(
-        waiting({ passes: [opened], friends: [ana], limits: raised }),
-      ).toEqual([]);
+        waiting({ ...read, passes: [{ ...eva, codesAddedAt: late }] }),
+      ).toEqual(['ana']);
     });
 
     it('is the day she registered when the code came before', () => {
-      const before = { ...ana, codeAddedAt: at('2027-01-02T15:00:00Z') };
+      const before = { ...ana, codesAddedAt: [at('2027-01-02T15:00:00Z')] };
       const elena = friend('elena', '2027-01-11T15:00:00Z');
       expect(waiting({ friends: [elena, before] })).toEqual(['ana']);
     });

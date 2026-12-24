@@ -34,13 +34,25 @@ const broughtByTheDesk = Prisma.sql`(
   SELECT reward.id, 2, sale.client_id, reward.client_id
   FROM booking.allowance_adjustments reward
   JOIN booking.subscriptions host_plan ON host_plan.id = reward.subscription_id
+  LEFT JOIN booking.payments host_sale ON host_sale.id = host_plan.payment_id
   JOIN system.audit_records record
     ON record.target_type = 'allowance_adjustment'
    AND record.target_id = reward.id
    AND record.action_code = 'allowance_adjustment.recorded'
   JOIN booking.payments sale ON sale.id = record.correlation_id
   WHERE reward.reason = 'invite_converted'
-    AND (reward.deleted_at IS NULL OR host_plan.ended_by_void)
+    AND (reward.deleted_at IS NULL OR (
+      -- Owed to her again: the void of her own Plan took it, not the friend's.
+      host_plan.ended_by_void
+      AND reward.deleted_at >= host_sale.voided_at
+      AND EXISTS (
+        SELECT 1 FROM booking.payments standing
+        WHERE standing.client_id = sale.client_id
+          AND standing.kind = 'plan' AND standing.state = 'confirmed'
+          AND standing.method <> 'courtesy'
+          AND standing.class_allowance_snapshot > 1
+      )
+    ))
     AND sale.client_id <> reward.client_id
 )`;
 
