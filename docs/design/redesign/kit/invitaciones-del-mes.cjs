@@ -17,7 +17,6 @@ const [PHONE, TABLET] = ['client/phone', 'client/tablet'];
 // ── «Invita a una amiga»: she always shares; what the month limits is the free classes she gives.
 const PASOS = [
   ['2. Tu amiga toma una clase gratis.', '2. Tu amiga lo usa al crear su cuenta.'],
-  ['3. Si compra su primer plan, tú ganas una clase.', '3. Si compra su primer plan, puedes ganar una clase.'],
 ];
 const HOY = 'Puedes invitar a una amiga por mes.';
 const LIBRE = 'Este mes regalas 1 clase gratis.';

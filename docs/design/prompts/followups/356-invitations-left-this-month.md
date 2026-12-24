@@ -3,7 +3,7 @@
 Targets:
 
 - New in `design/client/phone/`: `C16m`, `C16u`, `C16u2`, `C02j2`. New in `design/client/tablet/`: `16Tm`, `16Tu`, `16Tu2`, `02Tj2`.
-- Three sentences of «Cómo funciona» change in the 17 boards of `C16` that draw it, and in `16T`, `16Ts`, `16Th` and `16Th2`.
+- Two sentences of «Cómo funciona» change in the 17 boards of `C16` that draw it, and in `16T`, `16Ts`, `16Th` and `16Th2`.
 - One sentence changes in `C28`, `C28b`, `28T`, `28Tb`, `C01b8`, `CW01b` and also in the message of `C16g`.
 - `design/web/`: `RW-ajustes-reglas` and its boards `-guardado`, `-guardar-error`, `-conflicto`, `-sin-tope`, `-errores` and `-coordinadora`, each with its phone board (`-cel`). A tablet held upright uses the phone's design and a tablet held sideways the computer's.
 
@@ -14,7 +14,7 @@ The share message, the link's page and the copied code's sheet promised the free
 ## «Invita a una amiga»
 
 - With a paid plan, «Compartir tu código», «Copiar» and «Editar código» are always there. The month never stops her.
-- Step 2: «Tu amiga lo usa al crear su cuenta.». Step 3: «Si compra su primer plan, puedes ganar una clase.».
+- Step 2: «Tu amiga lo usa al crear su cuenta.». Step 3 stays: «Si compra su primer plan, tú ganas una clase.». The host earns it for every new friend who buys her first plan, with a free class or without one (owner, 2026-12-24).
 - The last line of «Cómo funciona» comes from the number:
   - With one left: «Este mes regalas 1 clase gratis.» or «Este mes regalas 3 clases gratis.». It is the month's number, not how many are left.
   - With none left: «Ya regalaste tu clase gratis de este mes. Puedes seguir invitando.» or «Ya regalaste tus 3 clases gratis de este mes. Puedes seguir invitando.». The number is how many she gave, which can be more than a number lowered since.
@@ -41,13 +41,9 @@ The notice of `C02j` with its true reason and no name: «Las clases gratis de no
 
 - Field «Clases gratis que cada clienta puede regalar por mes», under the days a Client can book ahead, with «Una por amiga.». A whole number from 1 to 10; otherwise «Entre 1 y 10 clases.».
 - It counts from when it is saved until it is changed, and only for friends who register after that. It gives nobody a class and takes none away.
-- «Reglas fijas» loses only «1 invitación al mes».
+- «Reglas fijas» loses only «1 invitación al mes»; «+1 clase cuando la amiga compra» stays.
 - The Coordinator reads it, «1 clase» or «3 clases», and does not change it.
 
 ## Untouched
 
 The promotions drawn in `C02p`, `C02v`, `02Tp`, `02Tp2` and `02Tv` are sample content that the studio writes, not text of the app.
-
-## Waiting for the owner
-
-Whether the host earns her class for every friend who buys, or only for those who got a free class. Until then step 3 says «puedes ganar». «+1 clase cuando la amiga compra», in «Reglas fijas», is today's text and also depends on the answer.
