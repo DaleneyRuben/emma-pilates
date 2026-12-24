@@ -166,18 +166,19 @@ export function FreezeCard({
               {content.note}
             </Text>
           )}
-          {/* Owner 2026-11-08: a discreet link on a white capsule, not a button. */}
-          {state === "requested" ? (
-            <Pressable
-              accessibilityRole="button"
-              hitSlop={spacing.xs}
-              onPress={() => setConfirming(true)}
-              style={styles.withdraw}
-            >
-              <Text variant="enlace">Retirar solicitud</Text>
-            </Pressable>
-          ) : null}
         </View>
+      ) : null}
+      {/* Owner 2026-11-08: a discreet link on a white capsule, not a button;
+          C12c3 keeps it with the row closed. */}
+      {state === "requested" ? (
+        <Pressable
+          accessibilityRole="button"
+          hitSlop={spacing.xs}
+          onPress={() => setConfirming(true)}
+          style={styles.withdraw}
+        >
+          <Text variant="enlace">Retirar solicitud</Text>
+        </Pressable>
       ) : null}
       {error === null ? null : (
         <View style={styles.error}>
