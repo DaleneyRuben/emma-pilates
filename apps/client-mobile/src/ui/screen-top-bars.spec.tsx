@@ -9,7 +9,6 @@ import { BookEvaluationScreen } from "../evaluations/book-evaluation-screen";
 import { EvaluationAvailabilityScreen } from "../evaluations/evaluation-availability-screen";
 import { PaymentScreen } from "../payments/payment-screen";
 import { PaymentStatusScreen } from "../payments/payment-status-screen";
-import { ReferralsScreen } from "../payments/referrals-screen";
 import { PlanDetailScreen } from "../plans/plan-detail-screen";
 import { PlansScreen } from "../plans/plans-screen";
 import { CloseAccountScreen } from "../profile/close-account-screen";
@@ -68,7 +67,6 @@ const screens: [string, ComponentType<never>, object, string][] = [
   ["12", SubscriptionScreen as ComponentType<never>, {}, "Mi plan"],
   ["13", EvaluationAvailabilityScreen as ComponentType<never>, {}, "Evaluación nutricional"],
   ["14", BookEvaluationScreen as ComponentType<never>, { slot }, "Confirma tu cita"],
-  ["16", ReferralsScreen as ComponentType<never>, {}, "Invita a una amiga"],
   ["22", EditProfileScreen as ComponentType<never>, {}, "Editar perfil"],
   ["24", CloseAccountScreen as ComponentType<never>, {}, "Cerrar mi cuenta"],
 ];

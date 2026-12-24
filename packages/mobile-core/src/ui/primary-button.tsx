@@ -17,11 +17,12 @@ type PrimaryButtonProps = {
   disabledReason?: string;
   /** A request it sent is in flight (follow-up 93). */
   busy?: boolean;
-  /** «compact» for the 48 pt action inside a card. */
-  size?: "compact" | "regular" | "small";
+  /** «compact» for the 48 pt action inside a card, «large» for the 56 pt one of «Invita a una amiga». */
+  size?: "compact" | "large" | "regular" | "small";
   testID?: string;
-  /** 344q: beside another button, 8 pt at each side so its words stay on one line. */
-  tight?: boolean;
+  /** 344q: beside another button, 8 pt at each side so its words stay on one line;
+   * «narrow» 4, where a phone of 360 points still breaks them (1-60). */
+  tight?: boolean | "narrow";
   /** «error» and «destructivo» are an action that ends something (cancel,
    * close, reject): an outline in Destructivo, never filled (owner decision 10).
    * «onDark» is the solid action on a 600 ground (C17v): white with an ink label. */
@@ -65,7 +66,9 @@ export function PrimaryButton({
         styles.button,
         size === "compact" && styles.compact,
         size === "small" && styles.small,
-        tight && styles.tight,
+        size === "large" && styles.large,
+        tight !== false && styles.tight,
+        tight === "narrow" && styles.narrow,
         ending && styles.destructivo,
         greyed && styles.disabled,
       ]}
@@ -107,6 +110,8 @@ const styles = StyleSheet.create({
     borderColor: colors.destructivo,
   },
   disabled: { opacity: 0.4 },
+  large: { minHeight: 56 },
+  narrow: { paddingHorizontal: spacing.xs },
   small: { minHeight: 44 },
   tight: { paddingHorizontal: spacing.sm },
 });

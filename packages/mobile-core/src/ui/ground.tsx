@@ -5,7 +5,8 @@ import { illustrationAspect, illustrations } from "./illustrations";
 import { useIsTablet } from "./tablet-layout";
 import { brand } from "./tokens";
 
-export type GroundDecoration = "none" | "plank" | "rama";
+/** `foot` keeps only the blob at the foot, under a screen that draws its own top. */
+export type GroundDecoration = "foot" | "none" | "plank" | "rama";
 
 /**
  * The 1.7.0 ground (344j): Marfil with a Rosa empolvado blob top right and an
@@ -37,7 +38,9 @@ export function Ground({ decoration = "rama" }: { decoration?: GroundDecoration 
             <Stop offset="0.7" stopColor={brand.arena} stopOpacity={0} />
           </RadialGradient>
         </Defs>
-        <Ellipse cx={100} cy={0} fill="url(#top)" rx={74} ry={24} />
+        {decoration === "foot" ? null : (
+          <Ellipse cx={100} cy={0} fill="url(#top)" rx={74} ry={24} testID="ground-top-blob" />
+        )}
         <Ellipse cx={0} cy={100} fill="url(#bottom)" rx={84} ry={26} />
       </Svg>
       {decoration === "rama" ? (

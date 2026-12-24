@@ -42,6 +42,19 @@ function face(fontFamily: FaceName, fontSize: number, ratio: number) {
   return { fontFamily, fontSize, lineHeight: Math.round(fontSize * ratio) };
 }
 
+/** A title large enough to read tighter: 1 % less between its letters. */
+function tightTitle(fontSize: number) {
+  return { ...face(typeFaces.display, fontSize, 1.04), letterSpacing: -fontSize / 100 };
+}
+
+/** A code read letter by letter: 4 % between them. */
+function spacedCode(fontSize: number) {
+  return {
+    ...face(typeFaces.serif, fontSize, 1.1),
+    letterSpacing: Math.round(fontSize * 4) / 100,
+  };
+}
+
 export const textVariants = {
   "titulo-pagina": face(typeFaces.display, 34, 1.1),
   /** «Bienvenida a Emma Pilates Studio» alone (C27). */
@@ -53,6 +66,8 @@ export const textVariants = {
   "titulo-bloque": face(typeFaces.serif, 24, 1.2),
   /** Redesign: a section's title over a list. */
   "titulo-lista": face(typeFaces.serif, 20, 1.2),
+  /** A friend's name in «Tus invitadas» (follow-up 356). */
+  "titulo-18": face(typeFaces.serif, 18, 1.2),
   /** The main card's hour (344e, 344j): Crimson Pro SemiBold 28. */
   "hora-tarjeta": face(typeFaces.serif, 28, 1.15),
   /** A list's hour (344e, 344j): Crimson Pro SemiBold 22, read before the row's title;
@@ -63,6 +78,18 @@ export const textVariants = {
   "codigo-34": face(typeFaces.serif, 34, 1.15),
   "codigo-30": face(typeFaces.serif, 30, 1.15),
   "codigo-28": face(typeFaces.serif, 28, 1.15),
+  /** «Invita a una amiga» (follow-up 356): the title over the code, by the screen's width. */
+  "titulo-36": tightTitle(36),
+  "titulo-44": tightTitle(44),
+  "titulo-56": tightTitle(56),
+  "titulo-68": tightTitle(68),
+  /** The line under that title on a tablet. */
+  "cuerpo-18": face(typeFaces.regular, 18, 1.4),
+  /** Its code, in the card's row (28, or 24 at 320 pt) or on its own (26, 21 from 15 letters). */
+  "codigo-tarjeta": spacedCode(28),
+  "codigo-26": spacedCode(26),
+  "codigo-24": spacedCode(24),
+  "codigo-21": spacedCode(21),
   cifra: face(typeFaces.serif, 26, 1.2),
   destacado: face(typeFaces.semibold, 19, 1.3),
   "titulo-fila": face(typeFaces.medium, 16, 1.35),

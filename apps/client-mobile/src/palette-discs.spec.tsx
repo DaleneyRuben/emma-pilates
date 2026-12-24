@@ -49,7 +49,7 @@ describe("Client icons and initials in palette B", () => {
 
     // Redesign C16s (decision 2): her friend's initial; 344j: Plomo on #EFE1DD (1-71).
     const initial = screen.getByText("C", hidden);
-    expect(initial).toHaveStyle({ color: "#4A4A4A", ...textVariants["compacto-600"] });
+    expect(initial).toHaveStyle({ color: "#4A4A4A", ...textVariants["boton-chico"] });
     expect(ancestorBackgrounds(initial)[0]).toBe("#EFE1DD");
   });
 

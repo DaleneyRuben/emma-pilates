@@ -1,6 +1,7 @@
 import cobra from "../../assets/ill/cobra.png";
 import cobraThumb from "../../assets/ill/cobra_t.png";
 import cobraWhite from "../../assets/ill/cobra_w.png";
+import friends from "../../assets/ill/friends.png";
 import hojas from "../../assets/ill/hojas.png";
 import plank from "../../assets/ill/plank.png";
 import plankThumb from "../../assets/ill/plank_t.png";
@@ -23,6 +24,8 @@ export const illustrations = {
   cobraThumb,
   /** The `_w` drawings are white lines, for the rosa profundo main card. */
   cobraWhite,
+  /** Two friends facing each other in the cobra, for «Invita a una amiga». */
+  friends,
   hojas,
   plank,
   plankThumb,
@@ -39,6 +42,7 @@ export const illustrations = {
 /** Each file's width over its height, to size it from one side. */
 export const illustrationAspect = {
   cobra: 900 / 455,
+  friends: 2960 / 910,
   plank: 640 / 597,
   rama: 360 / 642,
   reformer: 760 / 261,

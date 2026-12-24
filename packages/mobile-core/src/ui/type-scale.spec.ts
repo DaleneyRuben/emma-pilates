@@ -65,6 +65,57 @@ describe("the Rosa Emma type scale", () => {
         fontSize: 28,
         lineHeight: 32,
       },
+      // Follow-up 356: «Invita a una amiga».
+      "titulo-18": { fontFamily: "CrimsonPro_600SemiBold", fontSize: 18, lineHeight: 22 },
+      "titulo-36": {
+        fontFamily: "Oranienbaum_400Regular",
+        fontSize: 36,
+        letterSpacing: -0.36,
+        lineHeight: 37,
+      },
+      "titulo-44": {
+        fontFamily: "Oranienbaum_400Regular",
+        fontSize: 44,
+        letterSpacing: -0.44,
+        lineHeight: 46,
+      },
+      "titulo-56": {
+        fontFamily: "Oranienbaum_400Regular",
+        fontSize: 56,
+        letterSpacing: -0.56,
+        lineHeight: 58,
+      },
+      "titulo-68": {
+        fontFamily: "Oranienbaum_400Regular",
+        fontSize: 68,
+        letterSpacing: -0.68,
+        lineHeight: 71,
+      },
+      "codigo-tarjeta": {
+        fontFamily: "CrimsonPro_600SemiBold",
+        fontSize: 28,
+        lineHeight: 31,
+        letterSpacing: 1.12,
+      },
+      "codigo-26": {
+        fontFamily: "CrimsonPro_600SemiBold",
+        fontSize: 26,
+        lineHeight: 29,
+        letterSpacing: 1.04,
+      },
+      "codigo-24": {
+        fontFamily: "CrimsonPro_600SemiBold",
+        fontSize: 24,
+        lineHeight: 26,
+        letterSpacing: 0.96,
+      },
+      "codigo-21": {
+        fontFamily: "CrimsonPro_600SemiBold",
+        fontSize: 21,
+        lineHeight: 23,
+        letterSpacing: 0.84,
+      },
+      "cuerpo-18": { fontFamily: "FiraSans_400Regular", fontSize: 18, lineHeight: 25 },
       cifra: {
         fontFamily: "CrimsonPro_600SemiBold",
         fontSize: 26,
