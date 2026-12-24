@@ -1,6 +1,7 @@
 import type { PrismaClient } from '../../generated/prisma/client';
 import { FreezeState } from '../../generated/prisma/client';
 import type { AuthenticatedPrincipal } from '../../system-identity/authentication/resolve-authenticated-principal';
+import { boliviaDate } from '../../time/bolivia-time';
 import { requireOperations } from '../administration/administration-errors';
 import {
   clientNameAndPhoto,
@@ -205,7 +206,10 @@ export const createFreezeReads = (
     });
     const ends = await loadDecisionEnds(prisma, rows);
     // Booking ADR-0017: the pauses for health, in the same list.
-    const forHealth = await listHealthPauseReviews(prisma, decidedListLimit);
+    const forHealth = await listHealthPauseReviews(prisma, {
+      limit: decidedListLimit,
+      today: boliviaDate(now()),
+    });
     const instant = (review: { decidedAt: string | null }) =>
       review.decidedAt ?? '';
     return [
@@ -227,7 +231,10 @@ export const createFreezeReads = (
       select: reviewSelect,
     });
     if (row === null) {
-      const forHealth = await readHealthPauseReview(prisma, command.freezeId);
+      const forHealth = await readHealthPauseReview(prisma, {
+        id: command.freezeId,
+        today: boliviaDate(now()),
+      });
       if (forHealth !== null) return forHealth;
       throw new PaymentRuleError(
         'freeze_not_allowed',

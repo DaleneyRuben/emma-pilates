@@ -18796,6 +18796,92 @@
           "branchName"
         ]
       },
+      "HealthPauseHalfDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The row this half is"
+          },
+          "startsOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "endsOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "planName": {
+            "type": "string"
+          },
+          "planEndsOnBefore": {
+            "type": "string",
+            "format": "date",
+            "description": "The plan's end before this half was granted, as its own row says it"
+          },
+          "planEndsOn": {
+            "type": "string",
+            "format": "date",
+            "description": "That plan's end now"
+          }
+        },
+        "required": [
+          "id",
+          "startsOn",
+          "endsOn",
+          "planName",
+          "planEndsOnBefore",
+          "planEndsOn"
+        ]
+      },
+      "WholeHealthPauseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Rows with the same one are the same pause"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "scheduled",
+              "active",
+              "ended",
+              "removed"
+            ],
+            "description": "Of the whole pause: active from the first day of its first half"
+          },
+          "startsOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "endsOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "canBookFrom": {
+            "type": "string",
+            "format": "date"
+          },
+          "halves": {
+            "description": "First to last. Only one when the other was taken off: that row still carries this pause, and is not shown apart",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HealthPauseHalfDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "state",
+          "startsOn",
+          "endsOn",
+          "canBookFrom",
+          "halves"
+        ]
+      },
       "FreezeReviewDto": {
         "type": "object",
         "properties": {
@@ -18899,6 +18985,14 @@
             "type": "string",
             "nullable": true,
             "description": "Why it was refused, as the Client was told (W16)"
+          },
+          "wholePause": {
+            "description": "Only with kind health, when a renewal split the pause between two plans: all of it, the same on each of its rows, to show it once (1.7.0)",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WholeHealthPauseDto"
+              }
+            ]
           }
         },
         "required": [
@@ -23099,6 +23193,14 @@
             "items": {
               "$ref": "#/components/schemas/HealthPauseChangeDto"
             }
+          },
+          "wholePause": {
+            "description": "Only when a renewal split the pause between two plans: all of it, the same on each of its rows, to show it once (1.7.0)",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WholeHealthPauseDto"
+              }
+            ]
           }
         },
         "required": [

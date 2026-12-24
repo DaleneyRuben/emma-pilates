@@ -34,7 +34,17 @@ describe('ending a pause two plans share', () => {
     const notices = async () =>
       (await world.noticesOf(client.accountId)).slice(told);
     const told = (await world.noticesOf(client.accountId)).length;
-    return { clientId, plan, sale, renewal, first, rest, endsOn, notices };
+    return {
+      clientId,
+      accountId: client.accountId,
+      plan,
+      sale,
+      renewal,
+      first,
+      rest,
+      endsOn,
+      notices,
+    };
   };
 
   it.each(['first', 'rest'] as const)(
@@ -157,5 +167,69 @@ describe('ending a pause two plans share', () => {
       ),
     ).resolves.toBe('health_pause_changed');
     await expect(world.livePauses(one.clientId)).resolves.toHaveLength(2);
+  });
+
+  describe('on the day its second half begins', () => {
+    it('says that ending it ends a pause that began before', async () => {
+      const one = await split('Vista el 28');
+      await expect(
+        world
+          .pauses(at('2026-09-28'))
+          .previewEnd({ id: one.rest.id }, world.administrator),
+      ).resolves.toMatchObject({
+        action: 'end',
+        startsOn: new Date('2026-09-23'),
+        endsOn: new Date('2026-09-27'),
+        days: 5,
+        canBookFrom: new Date('2026-09-28'),
+        plan: { endsOnAfter: new Date('2026-10-27') },
+      });
+    });
+
+    it('tells her that it ended also when her normal pause is back', async () => {
+      const one = await split('Vuelve la suya');
+      await world.freeze(one.renewal, 'APPROVED', '2026-10-16', '2026-10-20');
+      await world.changePause(one.rest, '2026-09-28', '2026-10-17');
+      const { id, version } = (await world.livePauses(one.clientId))[1];
+      await world
+        .pauses(at('2026-09-28'))
+        .end({ id, version }, world.administrator);
+      await expect(
+        world.prisma.notification.findFirst({
+          where: { accountId: one.accountId },
+          orderBy: { createdAt: 'desc' },
+          select: { type: true, title: true, message: true },
+        }),
+      ).resolves.toEqual({
+        type: 'plan_pause_ended',
+        title: 'Pausa terminada',
+        message: 'Vuelve tu pausa del 16 al 20 oct.',
+      });
+    });
+
+    it('tells her that it ended, not that there will be none', async () => {
+      const one = await split('Aviso el 28');
+      const { id, version } = one.rest;
+      await world
+        .pauses(at('2026-09-28'))
+        .end({ id, version }, world.administrator);
+      await expect(one.notices()).resolves.toEqual([
+        'Tu pausa terminó: ya puedes reservar.',
+      ]);
+    });
+  });
+
+  it('is counted from its first day when it ends in its second half', async () => {
+    const one = await split('Vista en octubre');
+    await expect(
+      world
+        .pauses(at('2026-10-05'))
+        .previewEnd({ id: one.rest.id }, world.administrator),
+    ).resolves.toMatchObject({
+      action: 'end',
+      startsOn: new Date('2026-09-23'),
+      endsOn: new Date('2026-10-04'),
+      days: 12,
+    });
   });
 });

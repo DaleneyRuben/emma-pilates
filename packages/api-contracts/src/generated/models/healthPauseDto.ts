@@ -6,6 +6,7 @@
  */
 import type { HealthPauseChangeDto } from "./healthPauseChangeDto";
 import type { HealthPauseDtoState } from "./healthPauseDtoState";
+import type { WholeHealthPauseDto } from "./wholeHealthPauseDto";
 
 export interface HealthPauseDto {
   id: string;
@@ -29,4 +30,6 @@ export interface HealthPauseDto {
   note: string | null;
   /** Who granted, changed or ended it, oldest first */
   changes: HealthPauseChangeDto[];
+  /** Only when a renewal split the pause between two plans: all of it, the same on each of its rows, to show it once (1.7.0) */
+  wholePause?: WholeHealthPauseDto;
 }

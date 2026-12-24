@@ -8,6 +8,7 @@ import type { ClientPhotoDto } from "./clientPhotoDto";
 import type { FreezeCancelledBookingDto } from "./freezeCancelledBookingDto";
 import type { FreezeReviewDtoKind } from "./freezeReviewDtoKind";
 import type { FreezeReviewDtoState } from "./freezeReviewDtoState";
+import type { WholeHealthPauseDto } from "./wholeHealthPauseDto";
 
 export interface FreezeReviewDto {
   id: string;
@@ -56,4 +57,6 @@ export interface FreezeReviewDto {
    * @nullable
    */
   refusalReason?: string | null;
+  /** Only with kind health, when a renewal split the pause between two plans: all of it, the same on each of its rows, to show it once (1.7.0) */
+  wholePause?: WholeHealthPauseDto;
 }
