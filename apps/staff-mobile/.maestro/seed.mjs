@@ -14,6 +14,11 @@
 //   minutes, booked by Lucía and Valeria (with one booking the worker cancels
 //   it under the minimum), for trainer-attendance.yaml; it has ended by the
 //   time the suite reaches that flow.
+//
+// `node .maestro/seed.mjs evaluations` is a separate part, for fix003-confirm
+// and fix003-reject: Lucía and Isabel each book a paid Evaluation and send its
+// receipt. Run it after administrator-review-payments, which expects its own
+// two transfers alone in the queue.
 import { call, idempotent, login, uploadImage } from "./scripts/seed-api.mjs";
 
 const minute = 60_000;
@@ -76,6 +81,39 @@ async function seedFinishedSession() {
   }
 }
 
-await sendTransfer("mariana@example.com");
-await sendTransfer("sofia@example.com");
-await seedFinishedSession();
+// Books an Evaluation whose Plan does not include it and sends its receipt.
+async function sendEvaluationTransfer(email) {
+  const token = await login(email);
+  const { days } = await call("GET", "/evaluation-slots", { token });
+  const slot = days
+    .flatMap((day) => day.slots)
+    .find((candidate) => candidate.bookable && !candidate.included);
+  if (slot === undefined) throw new Error(`no paid Evaluation slot for ${email}`);
+  const evaluation = await call("POST", `/evaluation-slots/${slot.id}/evaluation-payments`, {
+    token,
+    headers: idempotent(),
+  });
+  const imageAssetId = await uploadImage(token, "transfer_receipt", receiptSize);
+  await call("POST", `/evaluations/${evaluation.id}/receipt`, {
+    token,
+    body: { imageAssetId },
+    headers: idempotent(),
+  });
+  console.log(`Evaluation transfer in review for ${email}`);
+}
+
+const parts = {
+  async suite() {
+    await sendTransfer("mariana@example.com");
+    await sendTransfer("sofia@example.com");
+    await seedFinishedSession();
+  },
+  async evaluations() {
+    await sendEvaluationTransfer("lucia@example.com");
+    await sendEvaluationTransfer("isabel@example.com");
+  },
+};
+
+const part = process.argv[2] ?? "suite";
+if (parts[part] === undefined) throw new Error(`unknown part ${part}: suite or evaluations`);
+await parts[part]();

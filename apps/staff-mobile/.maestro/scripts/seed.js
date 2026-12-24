@@ -11,6 +11,10 @@
 //   (output.sessionId); fails when seed.mjs has not run.
 // - "pending-transfers": Mariana's and Sofía's transfers seed.mjs left for
 //   review (output.confirmId, output.rejectId).
+// - "pending-payment": the payment of CLIENT (the start of her name) waiting
+//   for review (output.paymentId); fails when there is none.
+// - "payment-settled": waits until PAYMENT_ID leaves the review queue, and
+//   fails when it is still there after 20 seconds.
 // Dates are YYYY-MM-DD in Bolivia, as the screens' day chips name them.
 
 var api = API_URL.replace(/\/$/, "") + "/api/v1";
@@ -87,6 +91,11 @@ function createTomorrowSession(admin, hour) {
   throw new Error("no free Centro slot tomorrow from " + hour);
 }
 
+function pendingPayments(admin) {
+  var pending = must(request("GET", "/administrator/payments/pending", admin), "pending");
+  return pending.items || pending.data || pending;
+}
+
 if (SEED === "open-session" || SEED === "booked-session") {
   var admin = login("paola.mendoza@example.com");
   // 05:00 and 05:15 come before the fixtures' first class of the day.
@@ -126,17 +135,31 @@ if (SEED === "open-session" || SEED === "booked-session") {
   }
   if (!output.sessionId) throw new Error("no finished Session: run .maestro/seed.mjs first");
 } else if (SEED === "pending-transfers") {
-  var pending = must(
-    request("GET", "/administrator/payments/pending", login("paola.mendoza@example.com")),
-    "pending",
-  );
-  var payments = pending.items || pending.data || pending;
+  var payments = pendingPayments(login("paola.mendoza@example.com"));
   for (var p = 0; p < payments.length; p += 1) {
     if (payments[p].clientName.indexOf("Mariana") === 0) output.confirmId = payments[p].id;
     if (payments[p].clientName.indexOf("Sofía") === 0) output.rejectId = payments[p].id;
   }
   if (!output.confirmId || !output.rejectId)
     throw new Error("no seeded transfers: run .maestro/seed.mjs first");
+} else if (SEED === "pending-payment") {
+  var waiting = pendingPayments(login("paola.mendoza@example.com"));
+  for (var w = 0; w < waiting.length; w += 1)
+    if (waiting[w].clientName.indexOf(CLIENT) === 0) output.paymentId = waiting[w].id;
+  if (!output.paymentId) throw new Error("no payment to review for " + CLIENT);
+} else if (SEED === "payment-settled") {
+  var reviewer = login("paola.mendoza@example.com");
+  var deadline = Date.now() + 20 * 1000;
+  var settled = false;
+  while (!settled) {
+    settled = pendingPayments(reviewer).every(function (payment) {
+      return payment.id !== PAYMENT_ID;
+    });
+    if (!settled && Date.now() > deadline)
+      throw new Error("payment " + PAYMENT_ID + " is still in the review queue");
+    // Maestro's scripts have no timer: wait half a second between reads.
+    for (var next = Date.now() + 500; !settled && Date.now() < next;);
+  }
 } else {
   throw new Error("unknown SEED " + SEED);
 }
