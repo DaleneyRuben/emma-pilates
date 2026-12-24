@@ -1,8 +1,8 @@
-import { breakEven } from "./break-even";
+import { breakEven } from './break-even';
 import {
   trainerPayPerClassCentavos,
   type TrainerPayRates,
-} from "./trainer-pay";
+} from './trainer-pay';
 
 // STU-005. The Simulador page (simulate-month.ts) still multiplies by its own
 // 4.33. This is the same constant; the page was left alone so its tests stay
@@ -11,7 +11,7 @@ import {
 export const weeksInAMonth = 4.33;
 
 const horizons = [3, 6, 12] as const;
-const scenarios = ["low", "base", "high"] as const;
+const scenarios = ['low', 'base', 'high'] as const;
 
 export type ProjectionScenario = (typeof scenarios)[number];
 
@@ -44,8 +44,8 @@ const studentsFor = (
   scenario: ProjectionScenario,
   classCapacity: number,
 ) => {
-  if (scenario === "low") return studentsPerClass * 0.8;
-  if (scenario === "high") {
+  if (scenario === 'low') return studentsPerClass * 0.8;
+  if (scenario === 'high') {
     return Math.min(studentsPerClass * 1.2, classCapacity);
   }
   return studentsPerClass;
