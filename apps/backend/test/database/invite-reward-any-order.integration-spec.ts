@@ -80,6 +80,29 @@ describe('the class of a host whose friend paid before activating', () => {
   /** Reception sells the friend a Plan that day. */
   const buys = (clientId: string, day: string) =>
     world.sell(clientId, day, '2026-11-20');
+  const payEvaluation = async (clientId: string) => {
+    const plan = await world.prisma.plan.findFirstOrThrow();
+    await world.prisma.payment.create({
+      data: {
+        clientId,
+        planId: plan.id,
+        kind: 'EVALUATION',
+        method: 'TRANSFER',
+        state: 'CONFIRMED',
+        planNameSnapshot: 'Evaluación',
+        durationDaysSnapshot: 30,
+        classAllowanceSnapshot: 1,
+        planPriceCentavos: 7_000,
+        creditAppliedCentavos: 0,
+        amountDueCentavos: 7_000,
+        startsOn: new Date('2026-09-21'),
+        submittedByAccountId: world.administrator.accountId,
+        submittedAt: at('2026-09-21'),
+        decidedByAccountId: world.administrator.accountId,
+        decidedAt: at('2026-09-21'),
+      },
+    });
+  };
   const voidSale = (paymentId: string, day: string) =>
     createPrismaVoidPayment(world.prisma).voidPayment({
       paymentId,
@@ -207,6 +230,20 @@ describe('the class of a host whose friend paid before activating', () => {
     await buys(friend.clientId, '2026-09-24');
     await work('2026-09-24');
     await expect(prizes(host.clientId)).resolves.toHaveLength(1);
+  });
+
+  // An Evaluation is not the plan her host is thanked for.
+  it('does not give it back for an evaluation once the sale is voided', async () => {
+    const host = await world.newClient('Renata');
+    await world.sell(host.clientId, '2026-09-10', '2026-10-20');
+    const friend = await invited(host.clientId);
+    const { paymentId } = await buys(friend.clientId, '2026-09-21');
+    await activate(friend, '2026-09-22');
+    await work('2026-09-22');
+    await payEvaluation(friend.clientId);
+    await voidSale(paymentId!, '2026-09-23');
+    await work('2026-09-23');
+    await expect(prizes(host.clientId)).resolves.toEqual([]);
   });
 
   it('counts in the friends she may invite that month', async () => {
