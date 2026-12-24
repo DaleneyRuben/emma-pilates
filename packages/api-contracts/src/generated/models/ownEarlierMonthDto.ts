@@ -24,6 +24,11 @@ export interface OwnEarlierMonthDto {
    */
   bonusesCentavos: number | null;
   /**
+   * Coordinator only: the day her renewal bonus is decided, while it is not
+   * @nullable
+   */
+  bonusDecidedOn: string | null;
+  /**
    * Coordinator only: her statement of that month (E-M06e)
    * @nullable
    */

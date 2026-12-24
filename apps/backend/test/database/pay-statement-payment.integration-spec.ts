@@ -97,6 +97,19 @@ describe('paying a Pay Statement (PostgreSQL)', () => {
       ).resolves.toBe('invalid_back_office_value');
     }
 
+    const told = await prisma.notification.create({
+      data: {
+        accountId: admin.accountId,
+        category: 'REMINDER',
+        type: 'salary_held',
+        businessEventKey: `salary-held:${statement.id}`,
+        title: 'Camila Rojas',
+        message: 'Sueldo sin revisar',
+        createdAt: new Date('2026-12-01T12:00:00.000Z'),
+      },
+      select: { id: true },
+    });
+
     const approved = await statements().approveStatement(
       {
         statementId: statement.id,
@@ -107,6 +120,12 @@ describe('paying a Pay Statement (PostgreSQL)', () => {
       admin,
     );
 
+    // Audit finding 2-175: a paid salary asks for nothing.
+    const { readAt } = await prisma.notification.findUniqueOrThrow({
+      where: { id: told.id },
+      select: { readAt: true },
+    });
+    expect(readAt).not.toBeNull();
     expect(approved).toMatchObject({
       state: 'approved',
       totalCentavos: 280_000,

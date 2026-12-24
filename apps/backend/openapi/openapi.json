@@ -24390,6 +24390,10 @@
                 "$ref": "#/components/schemas/NotificationFeedbackDto"
               }
             ]
+          },
+          "resolved": {
+            "type": "boolean",
+            "description": "What it asks the Administrator for is already done: a review answered, days off decided, a reported sale put right, salaries paid or no longer held"
           }
         },
         "required": [
@@ -26651,6 +26655,12 @@
             "nullable": true,
             "description": "Coordinator only: new Clients and the bonus"
           },
+          "bonusDecidedOn": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "Coordinator only: the day her renewal bonus is decided, while it is not"
+          },
           "statementId": {
             "type": "string",
             "format": "uuid",
@@ -26669,6 +26679,7 @@
           "lastPaidOn",
           "baseCentavos",
           "bonusesCentavos",
+          "bonusDecidedOn",
           "statementId",
           "paidByMonth"
         ]

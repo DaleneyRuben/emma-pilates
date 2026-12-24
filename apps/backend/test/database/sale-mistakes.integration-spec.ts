@@ -1,5 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { AdministrationError } from '../../src/booking/administration/administration-errors';
+import { createPrismaVoidPayment } from '../../src/booking/payments/prisma-void-payment';
+import { auditActorOf } from '../../src/system-identity/authentication/audit-actor';
 import { createPrismaSaleMistakes } from '../../src/booking/payments/mistake-reports/prisma-sale-mistakes';
 import { createPrismaPaymentCommands } from '../../src/booking/payments/prisma-payment-commands';
 import { deterministicId } from '../../src/development-fixtures/deterministic-id';
@@ -105,5 +107,19 @@ describe('coordinator sales and sale mistake reports', () => {
         where: { type: 'sale_mistake_reported', destinationId: sale.id },
       }),
     ).toBeGreaterThan(0);
+
+    // Audit finding 2-175: voiding the sale puts it right.
+    const paola = await world.principalOf('paola.mendoza@example.com');
+    await createPrismaVoidPayment(world.prisma).voidPayment({
+      paymentId: sale.id,
+      reason: 'Plan equivocado',
+      actor: auditActorOf(paola),
+      now: fixtureNow,
+    });
+    expect(
+      await world.prisma.notification.count({
+        where: { destinationId: sale.id, readAt: null },
+      }),
+    ).toBe(0);
   });
 });
