@@ -97,26 +97,11 @@ export function LoadingLines({ children }: { children: string }) {
 }
 
 /** A payment's panel on its way: what stands over its rows, then them. */
-export function LoadingPayment({
-  children,
-  amount = false,
-}: {
-  children: string;
-  /** The pink card with the amount (RW-pagos-revisar-cargando). */
-  amount?: boolean;
-}) {
+export function LoadingPayment({ children }: { children: string }) {
   return (
     <LoadingArea label={children} delayed>
       <div className="flex flex-col gap-3.5">
-        {amount ? (
-          <div className="flex h-[150px] flex-col gap-2.5 rounded-panel bg-borde p-5">
-            <span className={cn(line, "w-[120px]")} />
-            <span className={cn(line, "h-[22px] w-[190px]")} />
-            <span className={cn(line, "h-3.5 w-[150px]")} />
-          </div>
-        ) : (
-          <span className={cn(line, "h-4 w-3/5")} />
-        )}
+        <span className={cn(line, "h-4 w-3/5")} />
         <LoadingList rows={3} />
       </div>
     </LoadingArea>

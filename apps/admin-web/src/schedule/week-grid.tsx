@@ -6,6 +6,7 @@ import { addDays, boliviaParts, formatDayTab } from "../lib/bolivia-time";
 import { cn } from "../lib/cn";
 import type { SessionStart } from "./session-create-form";
 import { cancellationOf } from "./session-cancellation";
+import { namesFor, type NameRoom } from "./block-names";
 import { GridBlock } from "./grid-block";
 import { EmptySlot } from "./empty-slot";
 import { hasFolds, weekAxis, weekSegments } from "./week-folds";
@@ -13,11 +14,20 @@ import { dayItems, hourLabel, sessionSpan } from "./week-slots";
 
 type Session = AdministratorSessionAvailabilityDto;
 
-const hourHeight = 90;
+/** An hour at the usual letter size; it grows with a larger one (4A). */
+const usualHour = 90;
+const letterScale = () => {
+  const size = Number.parseFloat(
+    getComputedStyle(document.documentElement).fontSize,
+  );
+  return Math.max(1, (size || 16) / 16);
+};
 /** The air between a block and the lines around it. */
 const inset = 3;
-// A class of 45 minutes or more always has room for its three lines.
-const minimumBlockHeight = (minutes: number) => (minutes >= 45 ? 64 : 40);
+// A class of 45 minutes or more always has room for all its lines, which
+// are four in a narrow day.
+const minimumBlockHeight = (minutes: number, narrow: boolean) =>
+  minutes < 45 ? 40 : narrow ? 67 : 64;
 
 const columnsClass = "grid grid-cols-[52px_repeat(7,minmax(0,1fr))]";
 
@@ -72,6 +82,7 @@ export function WeekGrid({
   today,
   sessions,
   selectedId,
+  room,
   onOpen,
   onCreate,
 }: {
@@ -80,9 +91,18 @@ export function WeekGrid({
   sessions: readonly Session[];
   /** The class open beside the grid. */
   selectedId?: string;
+  /** How much of a name its columns have room for. */
+  room: NameRoom;
   onOpen: (session: Session) => void;
   onCreate: (start: SessionStart) => void;
 }) {
+  const [scale] = useState(letterScale);
+  const hourHeight = usualHour * scale;
+  const narrow = room !== "whole";
+  const nameOf = namesFor(
+    room,
+    sessions.map((session) => session.trainerName),
+  );
   const days = Array.from({ length: 7 }, (_, index) => addDays(monday, index));
   const { first, last } = hourRange(sessions);
   const hours = Array.from(
@@ -250,8 +270,11 @@ export function WeekGrid({
                   top={axis.top(item.minutes) + inset}
                   height={Math.max(
                     ((end - start) / 60) * hourHeight - inset * 2,
-                    minimumBlockHeight(end - start),
+                    minimumBlockHeight(end - start, narrow) * scale,
                   )}
+                  scale={scale}
+                  trainer={nameOf(item.session.trainerName)}
+                  narrow={narrow}
                 />
               );
             })}

@@ -18,7 +18,7 @@ const renderSection = (branchName?: string) => {
 
 // Walkthrough finding 107 (g): the accrued revenue is the studio's, so beside
 // one Branch's report it says so instead of passing for that Branch's.
-describe("STU-002 Ingreso devengado beside one Branch", () => {
+describe("STU-002 Planes ya pagados beside one Branch", () => {
   useMockServer();
   beforeEach(() => {
     server.use(
@@ -32,7 +32,7 @@ describe("STU-002 Ingreso devengado beside one Branch", () => {
     renderSection("Achumani");
 
     const section = await screen.findByRole("region", {
-      name: "Ingreso devengado",
+      name: "Planes ya pagados",
     });
     expect(
       await within(section).findByText(
@@ -52,10 +52,8 @@ describe("STU-002 Ingreso devengado beside one Branch", () => {
     renderSection();
 
     expect(
-      await screen.findByRole("heading", {
-        name: "Ingreso devengado · octubre de 2026",
-      }),
-    ).toBeVisible();
+      await screen.findByText("Pagos confirmados en octubre."),
+    ).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Mes anterior" })).toBeNull();
     expect(asked).toEqual(["2026-10"]);
   });
@@ -63,7 +61,7 @@ describe("STU-002 Ingreso devengado beside one Branch", () => {
   it("adds no label for every Branch", async () => {
     renderSection();
 
-    expect(await screen.findByText("Bs 6.739,50")).toBeVisible();
+    expect(await screen.findByText("Bs 6.739,50")).toBeInTheDocument();
     expect(screen.queryByText(/Todo el estudio/)).toBeNull();
   });
 });

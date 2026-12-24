@@ -3,13 +3,6 @@ import { parseCivilDate } from "../components/form/civil-date";
 import { CivilDateInput } from "../components/form/civil-date-input";
 import { InlineError } from "../components/ui/inline-error";
 import { Label } from "../components/ui/label";
-import {
-  segmentClass,
-  segmentCurrentClass,
-  segmentedBarClass,
-} from "../components/ui/segmented";
-import { cn } from "../lib/cn";
-import { useIsNarrowViewport } from "../shell/use-media-query";
 import { FilterChips } from "../components/ui/filter-chips";
 import { periodOf, periodRange, type ReportPeriod } from "./report-period";
 import type { ReportRange } from "./report-search";
@@ -105,8 +98,8 @@ const chips: { value: Chip; label: string }[] = [
 ];
 
 /**
- * FIX-091 (W5 B): the period as one choice that ends today, a selector on the
- * laptop and chips on the phone (345), with the Branch beside it. «Elegir
+ * FIX-091 (W5 B): the period as chips that end today, with the Branch beside
+ * them. «Elegir
  * fechas», or an address naming a range no choice is, shows Desde and Hasta.
  */
 export function ReportPeriodPicker({
@@ -121,7 +114,6 @@ export function ReportPeriodPicker({
   /** The filter that shares the line. */
   children: ReactNode;
 }) {
-  const narrow = useIsNarrowViewport();
   const [choosing, setChoosing] = useState(false);
   const chosen: Chip = choosing
     ? "custom"
@@ -134,35 +126,12 @@ export function ReportPeriodPicker({
   return (
     <div className="flex flex-col gap-2.5">
       <div className="flex flex-col gap-2.5 md:flex-row md:flex-wrap md:items-center">
-        {narrow ? (
-          <FilterChips<Chip>
-            label="Período"
-            value={chosen}
-            options={chips}
-            onChange={choose}
-          />
-        ) : (
-          <div
-            role="group"
-            aria-label="Período"
-            className={cn(segmentedBarClass, "w-[560px]")}
-          >
-            {chips.map((chip) => (
-              <button
-                key={chip.value}
-                type="button"
-                aria-pressed={chip.value === chosen}
-                onClick={() => choose(chip.value)}
-                className={cn(
-                  segmentClass,
-                  chip.value === chosen && segmentCurrentClass,
-                )}
-              >
-                {chip.label}
-              </button>
-            ))}
-          </div>
-        )}
+        <FilterChips<Chip>
+          label="Período"
+          value={chosen}
+          options={chips}
+          onChange={choose}
+        />
         <div className="flex">{children}</div>
       </div>
       {chosen === "custom" ? (

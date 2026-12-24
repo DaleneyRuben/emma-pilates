@@ -94,7 +94,7 @@ describe("AW16 Reporte's period", () => {
       ).findByText("Bs 2.280"),
     ).toBeVisible();
     // One whole month also reads the month before, to compare them.
-    await screen.findByRole("table", { name: "Mes contra mes" });
+    await screen.findByRole("table", { name: "Este mes y el anterior" });
 
     const reads = incomeReads.length;
     fireEvent.change(screen.getByLabelText("Hasta"), {

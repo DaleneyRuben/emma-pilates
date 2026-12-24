@@ -123,6 +123,7 @@ export function SeriesRow({
         open={ending}
         onOpenChange={setEnding}
         schedule={schedule}
+        session={session}
         branchId={branchId}
         earliest={earliest}
         defaultDate={defaultDate}

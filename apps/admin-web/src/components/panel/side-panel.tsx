@@ -26,6 +26,7 @@ export function SidePanel({
   title,
   description,
   stays = false,
+  receipt = false,
   children,
 }: {
   open: boolean;
@@ -34,6 +35,8 @@ export function SidePanel({
   description?: ReactNode;
   /** What it shows cannot be read again: the scrim and Esc leave it open. */
   stays?: boolean;
+  /** 720 px on the laptop, with a receipt at its left (1A). */
+  receipt?: boolean;
   children: ReactNode;
 }) {
   const narrow = useIsNarrowViewport();
@@ -49,7 +52,10 @@ export function SidePanel({
             ? { "aria-describedby": undefined }
             : {})}
           hideClose={narrow}
-          className="overflow-y-auto"
+          className={cn(
+            "overflow-y-auto",
+            receipt && !narrow && "w-[720px] pl-[378px]",
+          )}
           {...(stays ? { onEscapeKeyDown: keep, onInteractOutside: keep } : {})}
           onOpenAutoFocus={(event) => {
             const panel = event.currentTarget;

@@ -298,7 +298,7 @@ describe("AW03 Editar clase on a desktop browser", () => {
       });
       expect(
         within(confirm).getByText(
-          "Se cancelan las 10 reservas y cada clienta recupera su clase, aunque falten menos de 2 h 30. El aviso queda en la app de cada una y de las 3 personas en lista de espera. No se puede deshacer.",
+          "Se cancelan las 10 reservas y cada clienta recupera su clase, aunque falten menos de 2 h 30.",
         ),
       ).toBeInTheDocument();
       await user.click(

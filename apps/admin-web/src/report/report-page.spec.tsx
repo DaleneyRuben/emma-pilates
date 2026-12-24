@@ -35,54 +35,54 @@ describe("AW16 Reporte on a desktop browser", () => {
 
   it("opens on every Branch with income, expenses with payroll, and their net", async () => {
     server.use(...reports());
-    renderAdmin(path);
+    const { user } = renderAdmin(path);
     await heading();
 
     expect(screen.getAllByRole("status")).toHaveLength(1);
-    // The accrued revenue sits at the end now, so the report's own loader
+    // The paid plans sit at the end, so the report's own loader
     // is the first one on the page.
-    expectLoadingArea("Cargando el reporte…");
+    expectLoadingArea("Cargando el dinero…");
     expect(
       await within(
         await screen.findByRole("region", { name: "Entró" }),
       ).findByText("Bs 2.280"),
     ).toBeVisible();
     expect(
-      within(tile("Entró")).getByText("Pagos confirmados en el rango"),
-    ).toBeVisible();
-    expect(
       within(tile("Entró")).getByText("Efectivo Bs 780 · QR Bs 1.500"),
     ).toBeVisible();
-    expect(
-      within(tile("Entró")).getByText("Planes Bs 2.210 · Evaluaciones Bs 70"),
-    ).toBeVisible();
+    expect(tile("Entró")).not.toHaveTextContent(/que en/);
     expect(within(tile("Salió")).getByText("Bs 4.380,50")).toBeVisible();
     expect(
       within(tile("Salió")).getByText(
-        "Sueldos y gastos pagados en estas fechas",
+        "Sueldos y gastos pagados en estas fechas.",
       ),
     ).toBeVisible();
     expect(within(tile("Quedó")).getByText("−Bs 2.100,50")).toBeVisible();
     expect(
       within(tile("Quedó")).getByText(
-        "Lo que entró menos lo que salió en estas fechas",
+        "Falta descontar el impuesto y lo que aún no pagaste.",
       ),
     ).toBeVisible();
-    // The break-even is another account, in Finanzas and Inicio.
+    // The break-even is another account, in Meta del mes and Inicio.
     expect(screen.queryByText(/Punto de equilibrio/)).toBeNull();
-    const accrued = screen.getByRole("region", { name: "Ingreso devengado" });
+    const paid = screen.getByRole("region", { name: "Planes ya pagados" });
     expect(
-      within(accrued).getByRole("region", { name: "Caja" }),
-    ).toHaveTextContent("Bs 300");
-    expect(
-      within(accrued).getByRole("region", { name: "Devengado" }),
-    ).toHaveTextContent("Bs 120");
-    expect(
-      within(accrued).getByRole("region", { name: "Diferido" }),
+      within(paid).getByRole("region", {
+        name: "Te pagaron por días que faltan",
+      }),
     ).toHaveTextContent("Bs 180");
     expect(
-      within(accrued).getByText("Clases pendientes de dar hoy: 5"),
-    ).toBeVisible();
+      within(paid).getByRole("region", { name: "Clases que quedan por tomar" }),
+    ).toHaveTextContent("5En los planes que hoy están activos.");
+    await user.click(
+      screen.getByRole("button", { name: "Ver detalle para mi contador" }),
+    );
+    expect(screen.getByText("Caja").parentElement).toHaveTextContent(
+      "Bs 300Pagos confirmados en septiembre.",
+    );
+    expect(screen.getByText("Devengado").parentElement).toHaveTextContent(
+      "Bs 120",
+    );
     expect(
       screen.getByText("sáb 1 ago – mié 30 sept · Todas las sucursales"),
     ).toBeVisible();
@@ -92,41 +92,32 @@ describe("AW16 Reporte on a desktop browser", () => {
     expect(screen.queryByText(/Sueldos y QR: solo en/)).toBeNull();
 
     const categories = screen.getByRole("table", {
-      name: "Gastos por categoría",
+      name: "En qué se gastó",
     });
     const payroll = within(categories).getByRole("cell", { name: /^Sueldos/ })
       .parentElement as HTMLElement;
-    expect(within(payroll).getByText("Pagados en estas fechas")).toBeVisible();
-    expect(within(payroll).getByRole("cell", { name: "Bs 3.500" })).toHaveClass(
-      "text-right",
-    );
+    expect(payroll).toHaveTextContent("Bs 3.500");
     expect(
       within(categories).getByRole("cell", { name: "Reparación" }),
     ).toBeVisible();
     const total = within(categories).getByRole("cell", {
-      name: "Total de gastos",
+      name: "Total",
     }).parentElement as HTMLElement;
     expect(within(total).getByText("Bs 4.380,50")).toBeVisible();
 
-    const months = screen.getByRole("table", { name: "Totales por mes" });
-    const september = within(months).getByRole("cell", {
-      name: "septiembre de 2026",
-    }).parentElement as HTMLElement;
+    const months = screen.getByRole("table", { name: "Mes por mes" });
     expect(
-      within(september).getByRole("cell", { name: "Bs 1.500" }),
-    ).toHaveAttribute("data-label", "Ingresos");
-    expect(
-      within(september).getByRole("cell", { name: "Bs 3.980,50" }),
-    ).toHaveAttribute("data-label", "Gastos");
-    expect(
-      within(september).getByRole("cell", { name: "−Bs 2.480,50" }),
-    ).toHaveAttribute("data-label", "Neto");
-    // UX-011: a 1024 px «Totales por mes» must not wrap a month or an amount.
-    for (const name of ["septiembre de 2026", "Bs 1.500", "−Bs 2.480,50"]) {
-      expect(within(months).getAllByText(name)[0]).toHaveClass(
-        "whitespace-nowrap",
-      );
-    }
+      within(months)
+        .getAllByRole("row")
+        .map((row) =>
+          [...row.children].map((cell) => cell.textContent).join(" | "),
+        ),
+    ).toEqual([
+      "Mes | Entró | Salió | Quedó",
+      "Agosto | Bs 780 | Bs 400 | Bs 380",
+      "Septiembre | Bs 1.500 | Bs 3.980,50 | −Bs 2.480,50",
+      "Total | Bs 2.280 | Bs 4.380,50 | −Bs 2.100,50",
+    ]);
 
     expect(Object.fromEntries(incomeReads[0] ?? [])).toEqual({
       from: "2026-08-01T04:00:00.000Z",
@@ -151,19 +142,19 @@ describe("AW16 Reporte on a desktop browser", () => {
 
     // Switching scope shows the loading line, then the new tiles.
     expect(
-      await screen.findByText("Pagos en efectivo cobrados en Centro"),
+      await screen.findByText("Pagos en efectivo cobrados en Centro."),
     ).toBeVisible();
     expect(within(tile("Entró")).getByText("Bs 780")).toBeVisible();
     expect(within(tile("Salió")).getByText("Bs 480,50")).toBeVisible();
     expect(
-      within(tile("Salió")).getByText("Gastos registrados en Centro"),
+      within(tile("Salió")).getByText("Gastos registrados en Centro."),
     ).toBeVisible();
     expect(within(tile("Quedó")).getByText("Bs 299,50")).toBeVisible();
     expect(
       screen.getByText("Sueldos y QR: solo en «Todas las sucursales»."),
     ).toBeVisible();
     const categories = screen.getByRole("table", {
-      name: "Gastos por categoría",
+      name: "En qué se gastó",
     });
     expect(within(categories).queryByText(/Sueldos/)).toBeNull();
     expect(incomeReads.at(-1)?.get("branchId")).toBe(centro.id);
@@ -195,7 +186,7 @@ describe("AW16 Reporte on a desktop browser", () => {
       }),
     ).toBeInTheDocument();
     expect(within(selector).getAllByRole("option")[0]).toHaveTextContent(
-      "Todas las sucursales",
+      "Todas",
     );
   });
 
@@ -219,28 +210,18 @@ describe("AW16 Reporte on a desktop browser", () => {
     );
   });
 
-  it("reads each month's pair of bars aloud and on hover", async () => {
+  it("reads each month's pair of bars aloud", async () => {
     server.use(...reports());
-    const { user } = renderAdmin(path);
-    await within(
-      await screen.findByRole("region", { name: "Entró" }),
-    ).findByText("Bs 2.280");
+    renderAdmin(path);
 
-    const chart = screen.getByRole("figure", { name: "Mes por mes" });
-    expect(within(chart).getByText("Ingresos")).toBeVisible();
-    expect(within(chart).getByText("Gastos")).toBeVisible();
-    expect(within(chart).getByText("Bs 0")).toBeVisible();
-    expect(within(chart).getByText("Bs 2.500")).toBeVisible();
-    expect(within(chart).getByText("Bs 5.000")).toBeVisible();
-    const september = within(chart).getByRole("img", {
-      name: "septiembre de 2026: ingresos Bs 1.500, gastos Bs 3.980,50",
-    });
-
-    await user.hover(september);
-    const tooltip = await screen.findByRole("tooltip");
-    expect(tooltip).toHaveTextContent("septiembre de 2026");
-    expect(tooltip).toHaveTextContent("Ingresos Bs 1.500");
-    expect(tooltip).toHaveTextContent("Gastos Bs 3.980,50");
+    const chart = await screen.findByRole("figure", { name: "Mes por mes" });
+    expect(within(chart).getByText("Entró")).toBeVisible();
+    expect(within(chart).getByText("Salió")).toBeVisible();
+    expect(
+      within(chart).getByRole("img", {
+        name: "septiembre de 2026: entró Bs 1.500, salió Bs 3.980,50",
+      }),
+    ).toBeInTheDocument();
   });
 
   it("says when nothing came in or went out in the range", async () => {
@@ -253,9 +234,11 @@ describe("AW16 Reporte on a desktop browser", () => {
     renderAdmin(path);
 
     expect(
-      await screen.findByText("Sin ingresos ni gastos en este rango."),
+      await screen.findByText("No entró ni salió dinero en estas fechas."),
     ).toBeVisible();
-    expect(within(tile("Quedó")).getByText("Bs 0")).toBeVisible();
+    expect(tile("Entró")).toHaveTextContent("Sin pagos en estas fechas.");
+    expect(tile("Salió")).toHaveTextContent("Sin gastos en estas fechas.");
+    expect(tile("Quedó").textContent).toMatch(/^QuedóBs\s0$/);
     expect(screen.queryByRole("figure", { name: "Mes por mes" })).toBeNull();
   });
 
@@ -265,7 +248,7 @@ describe("AW16 Reporte on a desktop browser", () => {
 
     expect(
       await screen.findByText(
-        "No pudimos cargar el reporte.",
+        "No pudimos cargar el dinero.",
         {},
         { timeout: 5_000 },
       ),
@@ -314,10 +297,12 @@ describe("AW16 Reporte on a narrow browser", () => {
         await screen.findByRole("region", { name: "Quedó" }),
       ).findByText("−Bs 2.100,50"),
     ).toBeVisible();
-    const months = screen.getByRole("table", { name: "Totales por mes" });
+    const months = screen.getByRole("table", { name: "Mes por mes" });
     expect(
-      within(months).getByText("Ingresos Bs 1.500 · gastos Bs 3.980,50"),
-    ).toBeVisible();
+      within(months).getByText("Septiembre").parentElement,
+    ).toHaveTextContent(
+      "Entró Bs 1.500 · Salió Bs 3.980,50 · Quedó −Bs 2.480,50",
+    );
     expect(screen.getByRole("combobox", { name: "Sucursal" })).toBeVisible();
     expect(
       screen.queryByText("El reporte usa su propio filtro de sucursal"),

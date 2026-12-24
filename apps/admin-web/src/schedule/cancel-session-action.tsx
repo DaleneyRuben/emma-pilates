@@ -1,29 +1,38 @@
-import type {
-  AdministratorSessionAvailabilityDto,
-  SessionCancellationDto,
+import {
+  formatListDate,
+  type AdministratorSessionAvailabilityDto,
+  type SessionCancellationDto,
 } from "@pilates/api-contracts";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Button } from "../components/ui/button";
 import { ConfirmDialog } from "../components/ui/confirm-dialog";
+import { Bell, Info, Users } from "../components/ui/icons";
 import { NeutralNotice } from "../components/ui/neutral-notice";
+import { boliviaParts } from "../lib/bolivia-time";
 import { formatCancellationWindow } from "../studio-rules/studio-rules-format";
 import {
   studioRulesQueryOptions,
   studioSettingsQueryOptions,
 } from "../studio-rules/studio-rules-queries";
+import { ClassToEnd, Consequences } from "./class-to-end";
 import { cancelledNotice } from "./schedule-notices";
 import { scheduleProblem } from "./schedule-problems";
 import { useScheduleChange } from "./use-schedule-change";
 
 // The window comes from the Studio Settings (BKM-004); while it is unknown
-// the sentence leaves it out rather than guess.
-const refundCopy = (
+// the row leaves it out rather than guess.
+const consequences = (
   session: AdministratorSessionAvailabilityDto,
   cancellationWindowMinutes: number | undefined,
 ) => {
   if (session.bookedCount === 0 && session.waitlistCount === 0) {
-    return "No tiene reservas. Se cancela y desaparece de la app.";
+    return [
+      {
+        icon: Info,
+        text: "No tiene reservas. Se cancela y desaparece de la app.",
+      },
+    ];
   }
   const bookings =
     session.bookedCount === 1
@@ -42,8 +51,12 @@ const refundCopy = (
   const window =
     cancellationWindowMinutes === undefined
       ? ""
-      : `, aunque falten menos de ${formatCancellationWindow(cancellationWindowMinutes)}`;
-  return `${bookings}${window}. ${notice} No se puede deshacer.`;
+      : `, aunque falten menos de ${formatCancellationWindow(cancellationWindowMinutes).replaceAll(" ", "\u00a0")}`;
+  return [
+    { icon: Users, text: `${bookings}${window}.` },
+    { icon: Bell, text: notice },
+    { icon: Info, text: "No se puede deshacer." },
+  ];
 };
 
 type MinimumCheck = { minimumBookings: number; leadMinutes: number };
@@ -89,6 +102,8 @@ export function CancelSessionAction({
   const change = useScheduleChange(branchId);
   const studioRules = useQuery(studioRulesQueryOptions());
   const settings = useQuery(studioSettingsQueryOptions());
+  const start = boliviaParts(session.startsAt);
+  const [weekday = "", day = "", month] = formatListDate(start.date).split(" ");
   const [confirming, setConfirming] = useState(false);
   const note = minimumNote(
     session.bookedCount,
@@ -147,9 +162,18 @@ export function CancelSessionAction({
         busy={change.isPending}
         onConfirm={() => void cancel()}
       >
-        <p>
-          {refundCopy(session, studioRules.data?.cancellationWindowMinutes)}
-        </p>
+        <ClassToEnd
+          day={{ above: weekday, large: day, below: month }}
+          name={session.classTypeName}
+          hours={`${start.time} – ${boliviaParts(session.endsAt).time}`}
+          trainer={session.trainerName}
+        />
+        <Consequences
+          rows={consequences(
+            session,
+            studioRules.data?.cancellationWindowMinutes,
+          )}
+        />
       </ConfirmDialog>
     </>
   );

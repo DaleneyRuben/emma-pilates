@@ -1,12 +1,6 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import { http } from "msw";
-import {
-  apiUrl,
-  jsonResponse,
-  problemResponse,
-  server,
-  useMockServer,
-} from "../test/msw";
+import { apiUrl, jsonResponse, server, useMockServer } from "../test/msw";
 import { clientPage } from "../test/people-fixtures";
 import { renderAdmin } from "../test/render-admin";
 import { coordinatorHandlers } from "../test/session-handlers";
@@ -86,9 +80,6 @@ describe("the admin web for the Coordinator", () => {
           renewalPercent: 50,
         }),
       ),
-      http.get(apiUrl("/api/v1/administrator/reports/narrative"), () =>
-        problemResponse(403, "studio_access_denied"),
-      ),
       http.get(apiUrl("/api/v1/administrator/recommendations"), () =>
         jsonResponse({
           month: "2026-10",
@@ -109,25 +100,15 @@ describe("the admin web for the Coordinator", () => {
 
     await heading("El mes");
     expect(
-      await screen.findByRole("region", { name: "Ocupación" }),
+      await screen.findByRole("list", { name: "El mes en cifras" }),
     ).toBeInTheDocument();
     expect(
-      await screen.findByText(
-        "Revisa el horario del martes: promedia 1,7 alumnas.",
-      ),
+      await screen.findByText("Revisa el horario de una instructora"),
     ).toBeVisible();
-    expect(screen.queryByRole("button", { name: "Descartar" })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Descartar/ })).toBeNull();
     expect(screen.queryByText(/Bs/)).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Simulador" })).toBeNull();
     expect(screen.queryByRole("link", { name: "Dinero" })).toBeNull();
-    await waitFor(() =>
-      expect(
-        screen.queryByRole("status", { name: "Cargando el informe…" }),
-      ).not.toBeInTheDocument(),
-    );
-    expect(
-      screen.queryByRole("region", { name: "Informe del mes" }),
-    ).toBeNull();
   });
 
   it("opens Clientes", async () => {

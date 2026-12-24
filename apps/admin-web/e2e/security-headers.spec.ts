@@ -53,7 +53,7 @@ test("serves the security headers and stays within its policy", async ({
   // A roomy window opens the review beside the list, which locks nothing.
   await page.setViewportSize({ width: 1100, height: 800 });
   await page.getByRole("button", { name: "Isabel Arce", exact: true }).click();
-  const panel = page.getByRole("dialog", { name: "Revisar pago" });
+  const panel = page.getByRole("dialog", { name: "Isabel Arce" });
   await expect(panel.getByText("Monto a verificar")).toBeVisible();
   expect(await bodyScrollable(page)).toBe(false);
 

@@ -99,6 +99,12 @@ function EmptyPayments({ search }: { search: PaymentSearch }) {
 const asksFirst = (payment: AdminPaymentDto) =>
   paymentActions(payment).some(({ kind }) => kind === "void");
 
+/** Under the panel's title, which already names her on the laptop (1A). */
+const aboutPayment = (payment: AdminPaymentDto, phone: boolean) =>
+  payment.state === "pending" && !phone
+    ? payment.planName
+    : `${payment.clientName} · ${payment.planName}`;
+
 // AW28 (ADR-0006): every transfer Payment of the studio, for review from a
 // desk; the Staff app's queue (S11/S12) works on the same Payments. Since
 // PAY-007 the cash sales are listed too, with the Invoice Data, the
@@ -145,17 +151,24 @@ export function PaymentsPage({
         emptyMessage={<EmptyPayments search={search} />}
         panelTitles={{
           create: "Revisar pago",
-          edit: (row) => (row.state === "pending" ? "Revisar pago" : "Factura"),
+          edit: (row) =>
+            row.state !== "pending"
+              ? "Factura"
+              : phone
+                ? "Revisar pago"
+                : row.clientName,
         }}
-        panelDescription={(row) => `${row.clientName} · ${row.planName}`}
+        panelDescription={(row) => aboutPayment(row, phone)}
+        receiptPanel={(row) => row.state === "pending"}
         canOpen={(row) => canOpenPayment(row) || (phone && asksFirst(row))}
         onTap={(payment, open) => {
           if (!phone || !asksFirst(payment)) return false;
           setAsking({ payment, open });
           return true;
         }}
-        card={(row, open) =>
+        card={(row, open, _act, narrowed) =>
           paymentCard(row, open, {
+            narrowed,
             tappable: canOpenPayment(row) || (phone && asksFirst(row)),
             menu: tight && !phone && search.status !== "pending",
           })
@@ -163,9 +176,7 @@ export function PaymentsPage({
         rows={search.status === "pending"}
         beside
         detailWidth={440}
-        detailHead={(row) => ({
-          line: `${row.clientName} · ${row.planName}`,
-        })}
+        detailHead={(row) => ({ line: aboutPayment(row, phone) })}
         template={paymentTemplate}
         columnGap={tight ? 12 : 24}
         links={

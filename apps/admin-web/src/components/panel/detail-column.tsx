@@ -19,6 +19,8 @@ export type DetailHead = {
   status?: ReactNode;
   /** An action on the record («Revisar pago»): the title is a block's. */
   compact?: boolean;
+  /** A receipt stands at its left, beside the title too (1A). */
+  receipt?: boolean;
 };
 
 /**
@@ -94,10 +96,18 @@ export function DetailColumn({
       // A click on its text keeps the focus here, so Esc still closes it.
       tabIndex={-1}
       data-presentation="detail-column"
-      className="flex min-w-0 flex-col gap-3.5 rounded-tarjeta border border-borde bg-superficie p-5 text-texto outline-none"
+      className={cn(
+        "flex min-w-0 flex-col gap-3.5 rounded-tarjeta border border-borde bg-superficie p-5 text-texto outline-none",
+        head.receipt && "relative min-h-[600px] pl-[320px]",
+      )}
     >
       {head.eyebrow === undefined ? (
-        <div className="flex items-center gap-3.5">
+        <div
+          className={cn(
+            "flex gap-3.5",
+            head.receipt ? "items-start" : "items-center",
+          )}
+        >
           {head.avatar}
           <div className="flex min-w-0 flex-1 flex-col gap-0.5">
             {name}

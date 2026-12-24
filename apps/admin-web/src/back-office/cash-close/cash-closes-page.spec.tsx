@@ -30,6 +30,8 @@ const close = (
     countedCentavos: number;
     adjustmentCentavos?: number;
     note?: string | null;
+    explanation?: { reason: string; detail: string | null };
+    unexplained?: boolean;
   },
 ) => ({
   id: `close-${businessDate}`,
@@ -44,6 +46,16 @@ const close = (
   closedAt: `${businessDate}T23:05:00.000Z`,
   closedByName: "Camila Rojas",
   adjustmentCentavos: values.adjustmentCentavos ?? 0,
+  explanation:
+    values.explanation === undefined
+      ? null
+      : {
+          id: `explanation-${businessDate}`,
+          explainedAt: `${businessDate}T23:06:00.000Z`,
+          explainedByName: "Camila Rojas",
+          ...values.explanation,
+        },
+  unexplained: values.unexplained ?? false,
 });
 
 const october = {
@@ -98,6 +110,53 @@ const october = {
         note: "Sobró una moneda de 5",
       }),
     },
+  ],
+};
+
+const explained = (
+  day: string,
+  countedCentavos: number,
+  values: Partial<Parameters<typeof close>[1]>,
+) => ({
+  businessDate: `2026-11-${day}`,
+  status: "closed",
+  cashSalesCentavos: 85_000,
+  cashPaymentCount: 3,
+  close: close(`2026-11-${day}`, {
+    expectedCentavos: 85_000,
+    countedCentavos,
+    ...values,
+  }),
+});
+
+// 17B: what was said of each difference, in the server's codes.
+const november = {
+  branchId: centro.id,
+  month: "2026-11",
+  missingDays: 0,
+  days: [
+    explained("25", 84_000, {
+      explanation: { reason: "wrong_change", detail: null },
+    }),
+    explained("24", 85_550, { unexplained: true }),
+    explained("23", 84_800, { note: "Faltaron 2 Bs de cambio" }),
+    explained("20", 85_000, {}),
+    explained("19", 80_000, {
+      explanation: { reason: "other", detail: "Pagué un taxi" },
+      note: "Una nota de antes",
+    }),
+    explained("18", 80_000, {
+      explanation: { reason: "paid_from_drawer", detail: null },
+    }),
+    explained("17", 86_000, {
+      explanation: { reason: "overcharged", detail: null },
+    }),
+    explained("16", 86_000, {
+      explanation: { reason: "unrecorded_payment", detail: null },
+    }),
+    explained("13", 86_000, {
+      explanation: { reason: "unknown", detail: null },
+    }),
   ],
 };
 
@@ -276,5 +335,58 @@ describe("AW151 Cierres de caja on a narrow browser", () => {
     expect(card).toMatchObject({ compact: true, labels: 0 });
     expect(card.detail).toContain("contado Bs 510");
     expect(card.detail).toContain("diferencia −Bs 10");
+  });
+});
+
+describe("17B: what happened with a difference, on a desktop browser", () => {
+  useMockServer();
+  beforeEach(() => {
+    server.use(...signedInHandlers());
+    server.use(history(() => jsonResponse(november)));
+  });
+
+  it("says it in Nota, or that nobody explained it", async () => {
+    renderAdmin("/dinero/caja?month=2026-11");
+    await rowOf("mié 25 nov");
+
+    const notes = screen
+      .getAllByRole("row")
+      .slice(1)
+      .map((row) => row.lastElementChild?.textContent);
+    expect(notes).toEqual([
+      "Di mal el cambio",
+      "Sin explicar",
+      "Faltaron 2 Bs de cambio",
+      "—",
+      "Pagué un taxi",
+      "Pagué algo con la caja",
+      "Cobré de más",
+      "Falta registrar un cobro",
+      "No sé qué pasó",
+    ]);
+    expect(
+      within(await rowOf("mar 24 nov")).getByText("Cerrada"),
+    ).toBeVisible();
+  });
+});
+
+describe("17B: what happened with a difference, on a narrow browser", () => {
+  useMockServer();
+  useNarrowViewport();
+  beforeEach(() => {
+    server.use(...signedInHandlers());
+    server.use(history(() => jsonResponse(november)));
+  });
+
+  it("puts the answer after who closed, and «Sin explicar» for «Cerrada»", async () => {
+    renderAdmin("/dinero/caja?month=2026-11");
+
+    const said = await findListRow("mié 25 nov");
+    expect(said).toHaveTextContent("Camila Rojas · 19:05 · Di mal el cambio");
+    expect(within(said).getByText("Cerrada")).toBeVisible();
+
+    const silent = await findListRow("mar 24 nov");
+    expect(within(silent).getByText("Sin explicar")).toBeVisible();
+    expect(within(silent).queryByText("Cerrada")).toBeNull();
   });
 });

@@ -40,7 +40,9 @@ test("reports the studio's money and narrows it to one Branch", async ({
     period.getByRole("button", { name: "Este mes" }),
   ).toHaveAttribute("aria-pressed", "true");
   // R13: only a range of one month compares with the month before.
-  const comparison = page.getByRole("table", { name: "Mes contra mes" });
+  const comparison = page.getByRole("table", {
+    name: "Este mes y el anterior",
+  });
   await expect(comparison).toBeVisible();
   await period.getByRole("button", { name: "Últimos 6 meses" }).click();
   await expect(page).toHaveURL(/from=\d{4}-\d{2}-01/);
@@ -54,20 +56,20 @@ test("reports the studio's money and narrows it to one Branch", async ({
   expect(neto).toBe(ingresos - gastos);
   await expect(page.getByRole("figure", { name: "Mes por mes" })).toBeVisible();
   await expect(comparison).toHaveCount(0);
-  const months = page.getByRole("table", { name: "Totales por mes" });
+  const months = page.getByRole("table", { name: "Mes por mes" });
   await expect(months).toBeVisible();
-  const categories = page.getByRole("table", { name: "Gastos por categoría" });
-  await expect(categories.getByText("Pagados en estas fechas")).toBeVisible();
+  const categories = page.getByRole("table", { name: "En qué se gastó" });
+  await expect(categories.getByRole("row", { name: /^Total/ })).toBeVisible();
 
   await page.getByRole("combobox", { name: "Sucursal" }).selectOption({
     label: "Centro",
   });
   await expect(
-    income.getByText("Pagos en efectivo cobrados en Centro"),
+    income.getByText("Pagos en efectivo cobrados en Centro."),
   ).toBeVisible();
   await expect(income.getByText("Bs 780")).toBeVisible();
   await expect(
-    tile(page, "Salió").getByText("Gastos registrados en Centro"),
+    tile(page, "Salió").getByText("Gastos registrados en Centro."),
   ).toBeVisible();
   await expect(
     page.getByText("Sueldos y QR: solo en «Todas las sucursales»."),
@@ -90,7 +92,7 @@ test("reports the studio's money and narrows it to one Branch", async ({
   await page.getByLabel("Desde").fill("2020-01-01");
   await page.getByLabel("Hasta").fill("2020-01-31");
   await expect(
-    page.getByText("Sin ingresos ni gastos en este rango."),
+    page.getByText("No entró ni salió dinero en estas fechas."),
   ).toBeVisible();
   await expect(page).toHaveURL(/from=2020-01-01&to=2020-01-31/);
 });

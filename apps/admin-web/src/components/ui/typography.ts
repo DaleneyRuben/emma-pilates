@@ -23,6 +23,18 @@ export const typeScale = {
   "titulo-pagina": { family: "Oranienbaum", size: 34, weight: 400 },
   /** A figure that leads a card. */
   "cifra-grande": { family: "Oranienbaum", size: 38, weight: 400 },
+  /** The amount to compare with a receipt (1A). */
+  monto: { family: "Oranienbaum", size: 50, narrow: 42, weight: 400 },
+  /** The day of the class a dialog ends (16B). */
+  dia: { family: "Oranienbaum", size: 42, weight: 400 },
+  /** How many Clients, the figure that is the card itself (9F). */
+  conteo: { family: "Oranienbaum", size: 72, narrow: 58, weight: 400 },
+  /** What came in this month (9F). */
+  dinero: { family: "Oranienbaum", size: 62, narrow: 50, weight: 400 },
+  /** «41 de 58», where dots would be too many (9F). */
+  proporcion: { family: "Oranienbaum", size: 52, narrow: 34, weight: 400 },
+  /** A sentence that says a figure in words (9F). */
+  frase: { family: "Fira Sans", size: 18, weight: 500 },
   /** A figure in a small card, and a section title. */
   cifra: { family: "Crimson Pro", size: 26, weight: 600 },
   /** The title of a panel, a dialog, a block. */

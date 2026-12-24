@@ -11,9 +11,18 @@ import { dateOf, saleLine } from "./payment-text";
 export const paymentCard = (
   payment: AdminPaymentDto,
   open: (row: AdminPaymentDto) => void,
-  { tappable, menu }: { tappable: boolean; menu: boolean },
+  {
+    tappable,
+    menu,
+    narrowed = false,
+  }: {
+    tappable: boolean;
+    menu: boolean;
+    /** Beside a receipt: no circle, chevron nor «Por revisar» (1A). */
+    narrowed?: boolean;
+  },
 ): RowCard => ({
-  avatar: (
+  avatar: narrowed ? undefined : (
     <ClientPhoto
       name={payment.clientName}
       photo={payment.clientPhoto}
@@ -27,18 +36,24 @@ export const paymentCard = (
     />
   ),
   lines: [
-    saleLine(payment),
+    narrowed ? payment.planName : saleLine(payment),
     <span key="fecha" className="tabular">
       {dateOf(payment)}
     </span>,
     ...(payment.voidReason ? [payment.voidReason] : []),
   ],
   amount: formatBolivianos(payment.amountDueCentavos),
-  status: (selected) => (
-    <PaymentStatePill state={payment.state} plain={selected} />
-  ),
+  status:
+    narrowed && payment.state === "pending"
+      ? undefined
+      : (selected) => (
+          <PaymentStatePill state={payment.state} plain={selected} />
+        ),
+  tagBelow: narrowed,
+  chevron: !narrowed,
   // A laptop too narrow for the table keeps the row's «⋯».
-  aside: menu ? (
-    <PaymentRowMenu payment={payment} onOpen={() => open(payment)} />
-  ) : undefined,
+  aside:
+    menu && !narrowed ? (
+      <PaymentRowMenu payment={payment} onOpen={() => open(payment)} />
+    ) : undefined,
 });

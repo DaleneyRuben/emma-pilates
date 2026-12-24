@@ -230,7 +230,7 @@ describe("¿Cancelar esta clase?", () => {
     await confirm({ bookedCount: 1, waitlistCount: waiting });
 
     expect(await screen.findByRole("alertdialog")).toHaveTextContent(
-      `la clienta recupera su clase, aunque falten menos de 2 h 30. ${words} No se puede deshacer.`,
+      `la clienta recupera su clase, aunque falten menos de 2 h 30.${words}No se puede deshacer.`,
     );
   });
 });

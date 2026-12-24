@@ -3334,13 +3334,13 @@ admin web, as Tests 10 and 24 describe. Raise a transfer with a receipt as
    or capitals ("mariana").
 3. **Only pending rows open.** A **Confirmado** or **Rechazado** row does
    nothing; the row is the whole record.
-4. **Revisar pago.** Click a pending Client: the side panel (the whole screen
-   on a phone) shows the Client and Plan, **Monto a verificar**, the date,
-   **Transferencia**,
-   and the receipt image read straight from the API (never cached). A paid
+4. **Revisar pago.** Click a pending Client: the panel (the whole screen on a
+   phone) has her name and Plan, the receipt whole at its left, **Monto a
+   verificar**, **Enviado** and the invoice data (Test 288). The receipt is
+   read straight from the API (never cached). A paid
    Evaluation uses the same panel: its receipt lives on the Payment, and
-   confirming or rejecting it does not activate a Plan. **Ver en
-   grande** (or a click on the image) opens it above everything; Esc, the ✕,
+   confirming or rejecting it does not activate a Plan. The magnifier
+   (or a click on the image) opens it above everything; Esc, the ✕,
    or a click outside returns to the panel as it was.
 5. **Confirmar pago** asks first ("¿Confirmar el pago de Mariana Peña?"); after
    confirming, the panel closes, the page says "Pago de Mariana Peña
@@ -5857,7 +5857,7 @@ the deployed policy.
 
 1. Locally: `pnpm test:admin-e2e`. Expected: «serves the security headers and
    stays within its policy» passes, so no page logged «Refused to …», and
-   the overlays it opens (Isabel's «Revisar pago» panel, the enlarged
+   the overlays it opens (Isabel Arce's payment panel, the enlarged
    receipt, the confirmation) locked the page behind them (WEB-037).
 2. After a release: `curl -sI https://emma-pilates-admin.vercel.app/` and the
    staging host. Expected: `content-security-policy` ending in
@@ -16237,3 +16237,67 @@ C. **Cash or QR at the desk (15A).** As Assistant or Coordinator, open a Client,
 D. **«¿Qué pasó?» with the cash (17B; the server's part is Test 76, step 11).** As Assistant, close Caja with less money than expected and no note. Once the confirmation goes, a sheet rises by itself: «Faltan Bs 10», «¿Qué pasó?» and Di mal el cambio, Pagué algo con la caja, No sé qué pasó, Otra cosa. One tap saves and Caja shows «Qué pasó» with the answer and **Corregir**. With money left over the first two are Cobré de más and Falta registrar un cobro. **Otra cosa** asks for words (**Guardar** stays off while empty, 500 letters at most; the arrow goes back). Close the sheet with the X: **Decir qué pasó** stays. **Corregir** opens on the answer it has, marked. With the network off, tap an answer: «No pudimos guardar tu respuesta. Inténtalo de nuevo.» over the answers. Answer from a second phone first: «Otra persona ya respondió.» and the answer that stayed. The next day a rose card over the count reads «Ayer faltaron Bs 10» («El mar 24 …» later), for seven days or until answered; what was typed in the count stays. Nothing is asked when the cash matches or there was a note. As Administrator, the same from Pagos. On a tablet and a landscape iPad the sheet is centred. On an iPhone, check that the question really opens after the confirmation.
 
 Specs: `cash-close-explanation.spec.tsx`; `administrator-home.spec.tsx`, `home-box.spec.tsx`; `payment-method-options.spec.tsx`, `register-payment-*.spec.tsx`, `coordinator-sale-form.spec.tsx`, `assistant-tablet.spec.tsx`; `screen-header.spec.tsx`, `staff-pay-tablet.spec.tsx`, `coordinator-home.spec.tsx`, `today-screen.spec.tsx`, `cash-close-tablet.spec.tsx`, `agenda-loading.spec.tsx`, `trainer-agenda-week.spec.tsx`, `agenda-next-appointment.spec.tsx`.
+
+## Test 288: the receipt beside what to check (2026-12-24)
+
+Admin web, Dinero › Pagos, with a pending transfer. 1A of the owner's review. No contract change.
+
+A. **Laptop (1280 px or more).** Open a pending payment: the list narrows to name, Plan, date and amount, and the panel has the whole receipt at its left. At its right: her name and Plan, **Monto a verificar**, **Enviado**, «Próximo plan» or «Empieza» when it starts later, and **NIT o CI** with **Factura a nombre de**, or **Factura · No la pidió**. **Confirmar pago** and **Rechazar** are at the bottom.
+B. **Tablet.** On its side the panel is 720 px over the page. Upright, a card under «Revisar pago» with the receipt at its left.
+C. **Phone.** The amount, the whole receipt, the rows and the two buttons, full width.
+D. **Rechazar.** The reason takes the rows' place and the receipt stays in sight.
+E. **Any photo.** Upload a very long one, one on its side and a blurry one: each is whole in its place, with nothing cut. The magnifier opens it large; on a laptop a very long one scrolls.
+F. **No photo.** A receipt that fails says «No pudimos mostrar el comprobante.» with **Reintentar**; a deleted one, «El comprobante ya no está disponible.».
+G. **Decided meanwhile.** Confirm it in another window first: this one shows **Estado**, the **Motivo** only when it was rejected, and «Otra persona ya decidió este pago.», with no buttons.
+
+Specs: `payment-review.spec.tsx`, `payment-decision.spec.tsx`, `payment-decision-start-date.spec.tsx`, `payments-page.spec.tsx`.
+
+## Test 289: who teaches each class of the week (2026-12-24)
+
+Admin web, Horario. 4A of the owner's review. No contract change. The phone and an upright tablet keep their list.
+
+A. **Laptop (1280 px or more).** Each class says its hour and type, who teaches it and its places. Reformer is rose, Mat white and Barre sand; the key at the right of the dates says so. A type with another name is white. A long name takes two lines; in a class of 45 minutes, one; a class of 30 minutes leaves the places out.
+B. **With a class open (1440 px or more).** The columns narrow: the hour and the type take a line each, and only her first name stays. Two people with the same first name keep their initial («Daniela O.»). Cancelled classes say «mínimo», «estudio» or «en pausa».
+C. **Tablet on its side.** The first name and an initial.
+D. **A week with no class** has no key.
+E. **The browser's own letter size at 20 px:** the hours grow and nothing is cut.
+
+Specs: `schedule-names.spec.tsx`, `block-names.spec.ts`, `schedule-week-look.spec.tsx`, `cancelled-sessions.spec.tsx`.
+
+## Test 290: which class is about to be cancelled (2026-12-24)
+
+Admin web, Horario. 16B of the owner's review. No contract change.
+
+A. **Cancel a class.** Editar › **Cancelar esta clase**: the dialog has the day large, the class, its hours and who teaches it. Under them one row each: the bookings and the classes given back, the notice, and «No se puede deshacer.». A class with no bookings has one row, «No tiene reservas. Se cancela y desaparece de la app.».
+B. **End a series.** Serie semanal › **Terminar la serie**: «Cada lun» with the hours and the teacher of the series, also when someone stands in for her in the open class. Two rows say which classes are cancelled and which stay, then the date.
+C. **Sizes.** 480 px in the middle from 1024 px wide; on a phone and an upright tablet it comes from the bottom.
+D. **Too late.** Let the class start with the dialog open and confirm: it closes and the panel says why, as before.
+
+Specs: `class-to-end.spec.tsx`, `cancel-session-window.spec.tsx`, `cancel-session-unreached.spec.tsx`, `session-edit.spec.tsx`.
+
+## Test 291: El mes, Dinero and Meta del mes in everyday words (2026-12-24)
+
+Admin web, Informes. 9F of the owner's review. No contract change. It replaces what the older tests say of «Informe del mes», «Recalcular», «Totales por mes», «Mes contra mes», «Ingreso devengado» and the tabs Reporte and Finanzas.
+
+A. **El mes.** Three figures as sentences: ten dots for the places booked, the clients with a plan, and a dot for each plan that ends. From 95 % it says «Casi todos los lugares se reservaron», with the last dot half full. Over 30 plans it writes «41 de 58».
+B. **Qué puedes hacer.** One row per teacher, with her days («de lunes a sábado»), and one for the clients to write to. **Descartar** closes every day of that teacher. If some fail, those stay and «No pudimos descartar la recomendación.» shows. **Resueltas** lists what was discarded or solved itself; **Actualizar** reads the month again.
+C. **Tu dinero, Tus clases and the question.** The answer shows under the question and leaves with its month.
+D. **Ver detalle para mi contador** comes closed, here and in both tabs of Dinero. It has the technical words.
+E. **A past month** speaks in the past («planes que terminaron»). A month without classes has no chart.
+F. **Coordinator.** No money, detail, **Descartar**, **Actualizar** nor question, and no Dinero.
+G. **Dinero › Entró y salió.** One month: the three cards, **Este mes y el anterior**, **En qué se gastó** and **Planes ya pagados**, with no chart. From two months: **Mes por mes**, a chart and its table, and no comparison. One Branch: the cards say what they count. Dates without money: «No entró ni salió dinero en estas fechas.».
+H. **Dinero › Meta del mes.** Entró, Necesitas and Te falta cobrar; with the goal met, **Te queda**; with no expenses, «—» and what to do. **Ver cómo se calcula** opens the panel as before.
+I. **Phone.** A row with several figures says them in a line under its name.
+
+Specs: `month-words.spec.ts`, `indicators-page.spec.tsx`, `recommendations-page.spec.tsx`, `report-page.spec.tsx`, `report-comparison.spec.tsx`, `revenue-section.spec.tsx`, `finance-panel.spec.tsx`.
+
+## Test 292: what happened with the cash, on the admin web (2026-12-24)
+
+Admin web, Dinero › Caja. 17B of the owner's review; the answer is given in the Staff app. The web only reads it.
+
+A. **Laptop.** **Nota** says the latest answer («Di mal el cambio», or what was written under «Otra cosa»), and the note of the close when there is no answer. A difference nobody explained says **Sin explicar**; a drawer that matched, «—».
+B. **Correct it in the Staff app** and reload: Nota says the new answer.
+C. **Phone and tablet.** The answer follows who closed. **Sin explicar** takes the place of **Cerrada**.
+D. **An old close.** One made before 1.7.0 with a difference and no note says «—», never **Sin explicar**.
+
+Specs: `cash-closes-page.spec.tsx`.

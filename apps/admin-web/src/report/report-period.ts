@@ -49,7 +49,7 @@ export type ComparedMonth = ReportRange & {
 };
 
 /**
- * «Mes contra mes»: the month of the range, up to its last day, against the
+ * «Este mes y el anterior»: the month of the range, up to its last day, against the
  * whole month before it.
  */
 export function comparedMonths(to: string): {
@@ -68,7 +68,7 @@ export function comparedMonths(to: string): {
   };
 }
 
-/** «+12 % que octubre» under Entró; nothing when the month before had none. */
+/** «13 % más que en octubre.» under Entró; nothing when the month before had none. */
 export function changeLine(
   currentCentavos: number,
   previousCentavos: number,
@@ -79,9 +79,11 @@ export function changeLine(
   const percent = Math.round(
     ((currentCentavos - previousCentavos) / previousCentavos) * 100,
   );
-  // A change under half a point is neither «igual» nor «+0 %» (3-A10-11).
+  // A change under half a point is neither «igual» nor «0 % más» (3-A10-11).
   if (percent === 0) {
-    return currentCentavos === previousCentavos ? `Igual que ${name}` : null;
+    return currentCentavos === previousCentavos
+      ? `Igual que en ${name}.`
+      : null;
   }
-  return `${percent > 0 ? "+" : "−"}${Math.abs(percent)} % que ${name}`;
+  return `${Math.abs(percent)} % ${percent > 0 ? "más" : "menos"} que en ${name}.`;
 }

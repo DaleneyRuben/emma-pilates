@@ -50,7 +50,9 @@ const openSofia = async (role = "region") => {
   await rendered.user.click(
     await screen.findByRole("button", { name: "Sofía Guzmán" }),
   );
-  const panel = await screen.findByRole(role, { name: "Revisar pago" });
+  const panel = await screen.findByRole(role, {
+    name: role === "region" ? "Sofía Guzmán" : "Revisar pago",
+  });
   await within(panel).findByText("Monto a verificar");
   return { ...rendered, panel };
 };
@@ -111,7 +113,7 @@ describe("AW29 decisions on a desktop browser", () => {
       ),
     ).toBeInTheDocument();
     expect(
-      screen.queryByRole("region", { name: "Revisar pago" }),
+      screen.queryByRole("region", { name: "Sofía Guzmán" }),
     ).not.toBeInTheDocument();
     expect(sent).toEqual([{ path: confirmPath, body: null }]);
     await waitFor(() => expect(listReads).toBeGreaterThan(before));
@@ -296,7 +298,7 @@ describe("AW29 decisions on a desktop browser", () => {
 
       expect(await within(panel).findByText(message)).toBeInTheDocument();
       expect(
-        screen.getByRole("region", { name: "Revisar pago" }),
+        screen.getByRole("region", { name: "Sofía Guzmán" }),
       ).toBeInTheDocument();
     },
   );

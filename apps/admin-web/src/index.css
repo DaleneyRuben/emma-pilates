@@ -62,6 +62,11 @@
   --color-tipo-mat: var(--color-empolvado);
   --color-tipo-cadillac: var(--color-rosa-linea);
 
+  /* A class in the week by its type (4A); any other type is white. */
+  --color-clase-reformer: #ebd9d5;
+  --color-clase-mat: var(--color-calido);
+  --color-clase-barre: #eae0d4;
+
   --color-scrim: rgba(74, 74, 74, 0.5);
   /* The enlarged receipt, the one overlay above another. */
   --color-scrim-fuerte: rgba(74, 74, 74, 0.8);
@@ -95,6 +100,18 @@
   --text-titulo-pagina--line-height: 1.1;
   --text-cifra-grande: 2.375rem;
   --text-cifra-grande--line-height: 1;
+  --text-monto: 3.125rem;
+  --text-monto--line-height: 1;
+  --text-dia: 2.625rem;
+  --text-dia--line-height: 1.08;
+  --text-conteo: 4.5rem;
+  --text-conteo--line-height: 0.9;
+  --text-dinero: 3.875rem;
+  --text-dinero--line-height: 1;
+  --text-proporcion: 3.25rem;
+  --text-proporcion--line-height: 1;
+  --text-frase: 1.125rem;
+  --text-frase--line-height: 1.35;
   --text-cifra: 1.625rem;
   --text-cifra--line-height: 1;
   --text-titulo-seccion: 1.5rem;
@@ -272,6 +289,86 @@
   letter-spacing: normal;
   text-transform: none;
   font-variant-numeric: tabular-nums;
+}
+
+/* The amount to compare with a receipt (1A); a little less on the phone. */
+@utility tipo-monto {
+  font-family: var(--font-titular);
+  font-size: 2.625rem;
+  font-weight: 400;
+  line-height: var(--text-monto--line-height);
+  letter-spacing: normal;
+  text-transform: none;
+  font-variant-numeric: tabular-nums;
+  @media (width >= 700px) {
+    font-size: var(--text-monto);
+  }
+}
+
+/* The day of the class a dialog ends (16B). */
+@utility tipo-dia {
+  font-family: var(--font-titular);
+  font-size: var(--text-dia);
+  font-weight: 400;
+  line-height: var(--text-dia--line-height);
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+/* How many Clients had a plan (9F). */
+@utility tipo-conteo {
+  font-family: var(--font-titular);
+  font-size: 3.625rem;
+  font-weight: 400;
+  line-height: var(--text-conteo--line-height);
+  letter-spacing: normal;
+  text-transform: none;
+  @media (width >= 700px) {
+    font-size: var(--text-conteo);
+  }
+}
+
+/* What came in this month (9F). */
+@utility tipo-dinero {
+  font-family: var(--font-titular);
+  font-size: 3.125rem;
+  font-weight: 400;
+  line-height: var(--text-dinero--line-height);
+  letter-spacing: normal;
+  text-transform: none;
+  @media (width >= 700px) {
+    font-size: var(--text-dinero);
+  }
+}
+
+/* «41 de 58», where dots would be too many (9F). */
+@utility tipo-proporcion {
+  font-family: var(--font-titular);
+  font-size: 2.125rem;
+  font-weight: 400;
+  line-height: var(--text-proporcion--line-height);
+  letter-spacing: normal;
+  text-transform: none;
+  @media (width >= 700px) {
+    font-size: var(--text-proporcion);
+  }
+}
+
+/* A sentence that says a figure in words (9F). */
+@utility tipo-frase {
+  font-family: var(--font-sans);
+  font-size: var(--text-frase);
+  font-weight: 500;
+  line-height: var(--text-frase--line-height);
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+/* The four lines of a class in a narrow day of the week (4A). */
+@utility lineas-juntas {
+  & > :is(span, i) {
+    line-height: 1.15;
+  }
 }
 
 /* A figure in a small card, and a section title. */

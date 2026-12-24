@@ -197,7 +197,7 @@ describe("AW28 Pagos on a desktop browser", () => {
 
     await user.click(screen.getByRole("button", { name: "Sofía Guzmán" }));
     expect(
-      await screen.findByRole("region", { name: "Revisar pago" }),
+      await screen.findByRole("region", { name: "Sofía Guzmán" }),
     ).toBeInTheDocument();
   });
 
@@ -219,7 +219,7 @@ describe("AW28 Pagos on a desktop browser", () => {
     );
 
     expect(
-      await screen.findByRole("region", { name: "Revisar pago" }),
+      await screen.findByRole("region", { name: "Sofía Guzmán" }),
     ).toBeInTheDocument();
   });
 

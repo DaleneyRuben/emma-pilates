@@ -68,12 +68,14 @@ describe("AW16 Reporte month against month", () => {
     server.use(...byMonth());
     renderAdmin("/informes/dinero?from=2026-09-01&to=2026-09-30");
 
-    const table = await screen.findByRole("table", { name: "Mes contra mes" });
+    const table = await screen.findByRole("table", {
+      name: "Este mes y el anterior",
+    });
     expect(
-      within(table).getByRole("columnheader", { name: "septiembre de 2026" }),
+      within(table).getByRole("columnheader", { name: "Septiembre" }),
     ).toBeVisible();
     expect(
-      within(table).getByRole("columnheader", { name: "agosto de 2026" }),
+      within(table).getByRole("columnheader", { name: "Agosto" }),
     ).toBeVisible();
     const plans = row(table, "Planes vendidos");
     expect(await within(plans).findByText("Bs 1.450")).toBeVisible();
@@ -90,7 +92,9 @@ describe("AW16 Reporte month against month", () => {
 
     const entered = screen.getByRole("region", { name: "Entró" });
     expect(within(entered).getByText("Bs 1.500")).toBeVisible();
-    expect(await within(entered).findByText("+92 % que agosto")).toBeVisible();
+    expect(
+      await within(entered).findByText("92 % más que en agosto."),
+    ).toBeVisible();
   });
 
   // R13 (3-A10-02, 3-A10-03): only one month compares with the one before.
@@ -102,12 +106,14 @@ describe("AW16 Reporte month against month", () => {
     server.use(...byMonth());
     const { queryClient } = renderAdmin(`/informes/dinero?${dates}`);
 
-    await screen.findByRole("table", { name: "Gastos por categoría" });
+    await screen.findByRole("table", { name: "En qué se gastó" });
     await waitFor(() => expect(queryClient.isFetching()).toBe(0));
-    expect(screen.queryByRole("table", { name: "Mes contra mes" })).toBeNull();
+    expect(
+      screen.queryByRole("table", { name: "Este mes y el anterior" }),
+    ).toBeNull();
     expect(
       within(screen.getByRole("region", { name: "Entró" })).queryByText(
-        / que agosto$/,
+        / que en agosto/,
       ),
     ).toBeNull();
   });
@@ -115,14 +121,16 @@ describe("AW16 Reporte month against month", () => {
   it("drops the salaries row for one Branch", async () => {
     server.use(...byMonth());
     renderAdmin("/informes/dinero?from=2026-09-01&to=2026-09-30");
-    await screen.findByRole("table", { name: "Mes contra mes" });
+    await screen.findByRole("table", { name: "Este mes y el anterior" });
 
     fireEvent.change(screen.getByRole("combobox", { name: "Sucursal" }), {
       target: { value: centro.id },
     });
 
-    await screen.findByText("Pagos en efectivo cobrados en Centro");
-    const table = await screen.findByRole("table", { name: "Mes contra mes" });
+    await screen.findByText("Pagos en efectivo cobrados en Centro.");
+    const table = await screen.findByRole("table", {
+      name: "Este mes y el anterior",
+    });
     expect(
       within(row(table, "Entró")).getAllByRole("cell", { name: "Bs 780" }),
     ).toHaveLength(2);
@@ -133,19 +141,24 @@ describe("AW16 Reporte month against month", () => {
     server.use(...byMonth());
     renderAdmin("/informes/dinero?from=2026-09-01&to=2026-09-30");
 
-    const table = await screen.findByRole("table", { name: "Mes contra mes" });
+    const table = await screen.findByRole("table", {
+      name: "Este mes y el anterior",
+    });
     const categories = screen.getByRole("table", {
-      name: "Gastos por categoría",
+      name: "En qué se gastó",
     });
     expect(
       table.compareDocumentPosition(categories) &
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
-    // The month's accrued revenue moved to the end of the page.
+    // What is paid for days to come closes the page.
     expect(
       categories.compareDocumentPosition(
-        screen.getByRole("region", { name: "Ingreso devengado" }),
+        screen.getByRole("region", { name: "Planes ya pagados" }),
       ) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
+    // 9F: one month has no chart; the comparison already says it.
+    expect(screen.queryByRole("figure", { name: "Mes por mes" })).toBeNull();
+    expect(screen.queryByRole("table", { name: "Mes por mes" })).toBeNull();
   });
 });

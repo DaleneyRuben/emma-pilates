@@ -1,9 +1,8 @@
 import { QueryFailure } from "../components/page/query-failure";
-import { FigureTable } from "../components/table/figure-table";
-import { RowGlyph } from "../components/ui/icon-disc";
-import { Banknote, ChartColumn } from "../components/ui/icons";
-import { formatMonth, monthName } from "../lib/bolivia-time";
 import { formatBolivianos, formatSignedBolivianos } from "../lib/money";
+import { PlainTable } from "./plain-table";
+import { ReportBlock } from "./report-block";
+import { monthTitle } from "./report-range";
 import type { MonthComparison, MonthReport } from "./use-month-comparison";
 
 type Concept = {
@@ -70,43 +69,33 @@ export function ComparisonTable({
   }
   if (comparison.pair === undefined) return null;
   const reports = comparison.pair;
+  // Two months without a payment or an Expense have nothing to compare.
+  if (
+    reports.every(
+      ({ income, expenses }) =>
+        income.totalCentavos === 0 && expenses.totalCentavos === 0,
+    )
+  ) {
+    return null;
+  }
   const figure = (concept: Concept, report: MonthReport) =>
     (concept.signed ? formatSignedBolivianos : formatBolivianos)(
       concept.amount(report),
     );
+  const title = "Este mes y el anterior";
   return (
-    <section className="flex flex-col gap-3">
-      <h2 className="tipo-titulo-bloque text-texto">Mes contra mes</h2>
-      <FigureTable
-        label="Mes contra mes"
-        columns={[
-          { label: "Concepto", text: true },
-          ...reports.map((report) => ({
-            label: formatMonth(report.month.month),
-            width: "200px",
-          })),
-        ]}
+    <ReportBlock title={title}>
+      <PlainTable
+        label={title}
+        first="Concepto"
+        columns={reports.map((report) => monthTitle(report.month.month))}
         rows={concepts(allBranches).map((concept) => ({
           key: concept.name,
+          name: concept.name,
           total: concept.total,
-          cells: [
-            concept.name,
-            ...reports.map((report) => figure(concept, report)),
-          ],
-          card: {
-            avatar: <RowGlyph icon={concept.total ? ChartColumn : Banknote} />,
-            title: concept.name,
-            lines: [
-              reports
-                .map(
-                  (report) =>
-                    `${monthName(report.month.month)} ${figure(concept, report)}`,
-                )
-                .join(" · "),
-            ],
-          },
+          figures: reports.map((report) => figure(concept, report)),
         }))}
       />
-    </section>
+    </ReportBlock>
   );
 }

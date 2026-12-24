@@ -57,7 +57,7 @@ test("eliminates an Expense and leaves it out of Informes › Dinero", async ({
   page,
 }) => {
   const report = "/informes/dinero?from=2026-09-01&to=2026-09-30";
-  const categories = page.getByRole("table", { name: "Gastos por categoría" });
+  const categories = page.getByRole("table", { name: "En qué se gastó" });
   await signIn(page, september);
   await page.getByRole("button", { name: "Nuevo gasto" }).click();
   const create = page.getByRole("dialog", { name: "Nuevo gasto" });
