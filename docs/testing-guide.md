@@ -6962,7 +6962,9 @@ build (Test 46).
    her inbox without a new reminder.
 4. **The push**, when a development build is registered (Test 46), plays
    the standard sound and shows the same title and text as the inbox, with the
-   phone locked too (11C). Tapping it opens Mis reservas. An Evaluation's
+   phone locked too (11C). Tapping it opens Mis reservas. A phone that was
+   off gets it only while it is true: not after the midnight that follows a
+   «mañana», nor once the class has started. It stays in the inbox. An Evaluation's
    reminder still says only «Recordatorio» / «Tienes una cita próxima. Abre la
    app para ver el detalle.»
 

@@ -4,6 +4,7 @@ import {
   NotificationDeliveryState,
 } from '../../generated/prisma/enums';
 import type { DispatchPushDependencies } from './dispatch-push';
+import { isClassReminder, pushExpiry } from './push-expiry';
 import { reachableDevice } from './reachable-device';
 
 type PushDeliveries = Omit<DispatchPushDependencies, 'send' | 'now'>;
@@ -30,8 +31,8 @@ export const createPrismaPushDeliveries = (
   now: () => Date = () => new Date(),
 ): PushDeliveries => ({
   // A read or removed entry needs no prompt any more.
-  findNotification: ({ accountId, businessEventKey }) =>
-    prisma.notification.findFirst({
+  findNotification: async ({ accountId, businessEventKey }) => {
+    const entry = await prisma.notification.findFirst({
       where: { accountId, businessEventKey, readAt: null, deletedAt: null },
       select: {
         id: true,
@@ -40,8 +41,27 @@ export const createPrismaPushDeliveries = (
         message: true,
         destinationType: true,
         destinationId: true,
+        createdAt: true,
       },
-    }),
+    });
+    if (entry === null) return null;
+    const { createdAt, ...notification } = entry;
+    const booking =
+      isClassReminder(entry.type) && entry.destinationId !== null
+        ? await prisma.booking.findUnique({
+            where: { id: entry.destinationId },
+            select: { session: { select: { startsAt: true } } },
+          })
+        : null;
+    return {
+      ...notification,
+      expiresAt: pushExpiry({
+        type: entry.type,
+        createdAt,
+        classStartsAt: booking?.session.startsAt ?? null,
+      }),
+    };
+  },
 
   prepareDeliveries: async ({ notificationId, accountId }) => {
     const at = now();
