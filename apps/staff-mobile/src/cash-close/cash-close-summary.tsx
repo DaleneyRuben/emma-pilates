@@ -35,7 +35,7 @@ export function CashCloseSummary({
   /** What leads the body, such as the Branch chips. */
   lead?: ReactNode;
   /** Opens «¿Qué pasó?», to answer or to correct (17B). */
-  onExplain?: () => void;
+  onExplain?: (close: CashCloseDto) => void;
   root: boolean;
 }) {
   const explanation = close.explanation ?? null;
@@ -69,13 +69,17 @@ export function CashCloseSummary({
       {onExplain === undefined ? null : explanation !== null ? (
         <TextButton
           label="Corregir"
-          onPress={onExplain}
+          onPress={() => onExplain(close)}
           style={styles.correct}
           testID="cash-close-correct"
         />
       ) : asksExplanation(close) ? (
         <View style={bodyScroll.end}>
-          <PrimaryButton label="Decir qué pasó" onPress={onExplain} testID="cash-close-explain" />
+          <PrimaryButton
+            label="Decir qué pasó"
+            onPress={() => onExplain(close)}
+            testID="cash-close-explain"
+          />
         </View>
       ) : null}
     </CashCloseFrame>
@@ -83,7 +87,8 @@ export function CashCloseSummary({
 }
 
 const styles = StyleSheet.create({
-  correct: { alignSelf: "flex-end", paddingHorizontal: 0 },
+  // 16 under the rows: the content's 10 plus 6.
+  correct: { alignSelf: "flex-end", marginTop: 6, paddingHorizontal: 0 },
   difference: {
     ...surfaces.emphasis,
     paddingHorizontal: spacing.xlSm,

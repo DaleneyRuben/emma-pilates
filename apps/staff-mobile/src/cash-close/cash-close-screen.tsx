@@ -3,7 +3,9 @@ import {
   useGetTodayCashClose,
   type CashCloseDto,
   type CashCloseExplanationDto,
+  type CashTodayDto,
   formatTitleDate,
+  getTodayCashClose,
 } from "@pilates/api-contracts";
 import { LoadingState, NoticeRow, QueryFailure, Screen, spacing } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
@@ -14,6 +16,7 @@ import { StyleSheet, View } from "react-native";
 import { CenteredCard } from "../assistant/assistant-layout";
 import { bodyScroll, taskEdges } from "../ui/card-pieces";
 import { BranchCard, useCashBranches } from "../ui/branch-chips";
+import { readFailed } from "../query-reads";
 import { useStaffFetcher } from "../staff-fetcher";
 import { BackBar } from "../ui/back-bar";
 import { RootHeader } from "../ui/root-header";
@@ -41,8 +44,8 @@ export function CashCloseScreen() {
     { fetcher, query: { enabled: branchId !== "", refetchOnMount: "always" } },
   );
   const [notice, setNotice] = useState<{ info: boolean; message: string } | null>(null);
-  // 17B: the closed day «¿Qué pasó?» asks about, today's or an earlier one.
-  const [asked, setAsked] = useState<"earlier" | "today" | null>(null);
+  // 17B: the close «¿Qué pasó?» asks about, today's or an earlier day's.
+  const [askedId, setAskedId] = useState<string | null>(null);
   // Pick C's «Sí hay efectivo en la caja» opens the count after all.
   const [countAnyway, setCountAnyway] = useState(false);
   // AFT-018: the keyboard's avoidance measures from the body's top, under the band.
@@ -57,35 +60,61 @@ export function CashCloseScreen() {
         ...today.data,
         data: { ...day, close },
       });
-      if (asksExplanation(close)) setAsked("today");
+      if (asksExplanation(close)) setAskedId(close.id);
       return;
     }
     await queryClient.invalidateQueries({ queryKey: getGetTodayCashCloseQueryKey({ branchId }) });
   };
 
-  const askedClose = asked === "today" ? day?.close : asked === "earlier" ? day?.toExplain : null;
+  const askedClose =
+    askedId === null
+      ? undefined
+      : [day?.close, day?.toExplain].find((close) => close?.id === askedId);
+  const askedToday = askedClose !== undefined && askedClose === day?.close;
+  // Reads Caja again on the side: a read that fails changes nothing, so the
+  // count being typed under the question is never lost to it.
+  const reread = async (): Promise<CashTodayDto | null> => {
+    try {
+      const response = await getTodayCashClose({ branchId }, undefined, fetcher);
+      const status: number = response.status;
+      if (status !== 200) return null;
+      queryClient.setQueryData(getGetTodayCashCloseQueryKey({ branchId }), response);
+      return response.data;
+    } catch {
+      return null;
+    }
+  };
   const answered = (explanation: CashCloseExplanationDto) => {
-    setAsked(null);
+    setAskedId(null);
     setNotice(null);
     if (day === undefined) return;
     queryClient.setQueryData(getGetTodayCashCloseQueryKey({ branchId }), {
       ...today.data,
       data:
-        asked === "today" && day.close
+        askedToday && day.close
           ? { ...day, close: { ...day.close, explanation } }
           : { ...day, toExplain: null },
     });
     // An earlier day may still wait behind the one just answered.
-    if (asked === "earlier") void today.refetch();
+    if (!askedToday) void reread();
   };
   const answeredByOther = async () => {
-    await today.refetch();
-    setAsked(null);
+    setAskedId(null);
+    await reread();
     setNotice({ info: true, message: "Otra persona ya respondió." });
   };
-  const ask = (which: "earlier" | "today") => {
+  // The answer whose reply was lost may be saved: undefined when Caja could not be read.
+  const savedAnswer = async (id: string) => {
+    const read = await reread();
+    if (read === null) return undefined;
+    const close = [read.close, read.toExplain].find((one) => one?.id === id);
+    // An earlier day leaves Caja once it is answered: nothing left to ask.
+    if (close === undefined) setAskedId(null);
+    return close ?? null;
+  };
+  const ask = (close: CashCloseDto) => {
     setNotice(null);
-    setAsked(which);
+    setAskedId(close.id);
   };
 
   // E-S04: the Branch chips lead the body on their own white card.
@@ -94,7 +123,7 @@ export function CashCloseScreen() {
       label="Sucursal"
       onSelect={(id) => {
         setNotice(null);
-        setAsked(null);
+        setAskedId(null);
         setCountAnyway(false);
         branches.select(id);
       }}
@@ -120,11 +149,7 @@ export function CashCloseScreen() {
       {lead}
       {noticeRow}
       {day?.toExplain ? (
-        <EarlierDifferenceCard
-          close={day.toExplain}
-          onPress={() => ask("earlier")}
-          today={day.businessDate}
-        />
+        <EarlierDifferenceCard close={day.toExplain} onPress={ask} today={day.businessDate} />
       ) : null}
     </>
   );
@@ -142,7 +167,7 @@ export function CashCloseScreen() {
     );
   } else if (branches.isPending || branches.branch === null || today.isPending) {
     body = plain(<LoadingState label="Cargando la caja de hoy" />);
-  } else if (today.isError || day === undefined) {
+  } else if (readFailed(today) || day === undefined) {
     body = plain(
       <QueryFailure
         label="No pudimos cargar la caja de hoy."
@@ -156,7 +181,7 @@ export function CashCloseScreen() {
     body = (
       <CashCloseSummary
         close={day.close}
-        onExplain={() => ask("today")}
+        onExplain={ask}
         lead={
           <>
             {lead}
@@ -240,16 +265,17 @@ export function CashCloseScreen() {
       <CenteredCard maxWidth={520} style={styles.column}>
         {body}
       </CenteredCard>
-      {asked === null || day === undefined || !askedClose ? null : (
+      {day === undefined || !askedClose ? null : (
         <DifferenceQuestionSheet
           close={askedClose}
           fetcher={fetcher}
           key={askedClose.id}
           onAnsweredByOther={answeredByOther}
-          onClose={() => setAsked(null)}
+          onClose={() => setAskedId(null)}
+          onReread={savedAnswer}
           onSaved={answered}
           title={
-            asked === "today"
+            askedToday
               ? summaryDifference(askedClose.differenceCentavos)
               : earlierDifference(askedClose, day.businessDate)
           }

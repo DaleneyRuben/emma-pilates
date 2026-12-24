@@ -11,7 +11,7 @@ export function EarlierDifferenceCard({
   today,
 }: {
   close: CashCloseDto;
-  onPress: () => void;
+  onPress: (close: CashCloseDto) => void;
   /** The business date being closed. */
   today: string;
 }) {
@@ -20,7 +20,7 @@ export function EarlierDifferenceCard({
     <Pressable
       accessibilityLabel={`${title}. ¿Qué pasó?`}
       accessibilityRole="button"
-      onPress={onPress}
+      onPress={() => onPress(close)}
       style={styles.card}
       testID="earlier-difference"
     >

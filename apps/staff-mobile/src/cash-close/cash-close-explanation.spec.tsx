@@ -34,12 +34,17 @@ const said = (reason: string, detail: string | null = null, id = "said-1") => ({
 });
 
 /** The Caja tab, with today's read before and after an answer, and what was sent. */
-async function openCash(reads: object[], answers: (() => Response)[] = []) {
+async function openCash(
+  reads: (object | "offline")[],
+  answers: (() => Response | Promise<Response>)[] = [],
+) {
   const sent: { body: Record<string, unknown>; key: string | null }[] = [];
   const screen = await openClientSearch({
     ...assistantRoutes(),
-    [todayPath]: () =>
-      jsonResponse({
+    [todayPath]: () => {
+      const read = sent.length > 0 ? (reads[1] ?? reads[0]) : reads[0];
+      if (read === "offline") throw new TypeError("Network request failed");
+      return jsonResponse({
         branchId: "branch-centro",
         businessDate: "2026-11-27",
         expectedCentavos: 85_000,
@@ -47,8 +52,9 @@ async function openCash(reads: object[], answers: (() => Response)[] = []) {
         blindCount: true,
         close: null,
         toExplain: null,
-        ...(sent.length > 0 ? (reads[1] ?? reads[0]) : reads[0]),
-      }),
+        ...read,
+      });
+    },
     "POST /api/v1/cash-closes": () => jsonResponse(closed, 201),
     [explainPath]: (init) => {
       sent.push({
@@ -227,5 +233,90 @@ describe("«¿Qué pasó?» in Caja", () => {
     expect(sent).toHaveLength(1);
     // What she had counted stays.
     expect(screen.getByLabelText(question)).toHaveProp("value", "300");
+  });
+
+  // Review of 17B: the read behind an answer never takes the count with it.
+  it("keeps the count when the connection drops after answering an earlier day", async () => {
+    const { screen } = await openCash([
+      { toExplain: { ...closed, businessDate: "2026-11-26" } },
+      "offline",
+    ]);
+    await fireEvent.changeText(await screen.findByLabelText(question), "300");
+    await fireEvent.press(screen.getByTestId("earlier-difference"));
+    await fireEvent.press(screen.getByRole("button", { name: "No sé qué pasó" }));
+
+    await waitFor(() => expect(screen.queryByTestId("earlier-difference")).toBeNull());
+    await act(async () => Promise.resolve());
+    expect(screen.queryByText("No pudimos cargar la caja de hoy.")).toBeNull();
+    expect(screen.getByLabelText(question)).toHaveProp("value", "300");
+  });
+
+  it("brings the next earlier day that waits", async () => {
+    const { screen } = await openCash([
+      { toExplain: { ...closed, businessDate: "2026-11-26" } },
+      { toExplain: { ...over, id: "close-0", businessDate: "2026-11-24" } },
+    ]);
+    await fireEvent.press(await screen.findByTestId("earlier-difference"));
+    await fireEvent.press(screen.getByRole("button", { name: "No sé qué pasó" }));
+
+    expect(await screen.findByText("El mar 24 sobraron Bs 5,50")).toBeOnTheScreen();
+    expect(screen.queryByTestId("difference-question")).toBeNull();
+  });
+
+  it("corrects her own answer when its reply was lost and she taps another", async () => {
+    const { screen, sent } = await openCash(
+      [{ close: closed }, { close: { ...closed, explanation: said("wrong_change") } }],
+      [
+        () => Promise.reject(new TypeError("Network request failed")),
+        () => jsonResponse(said("unknown", null, "said-2"), 201),
+      ],
+    );
+    await fireEvent.press(await screen.findByRole("button", { name: "Decir qué pasó" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Di mal el cambio" }));
+    await screen.findByTestId("difference-question-failed");
+    await fireEvent.press(screen.getByRole("button", { name: "No sé qué pasó" }));
+
+    await waitFor(() => expect(screen.queryByTestId("difference-question")).toBeNull());
+    expect(sent[1]?.body).toMatchObject({ reason: "unknown", replacesId: "said-1" });
+    expect(sent[1]?.key).not.toBe(sent[0]?.key);
+    expect(screen.queryByText("Otra persona ya respondió.")).toBeNull();
+    expect(screen.getByText("No sé qué pasó")).toBeOnTheScreen();
+  });
+
+  it("shows the answer that was saved after all when she closes the question", async () => {
+    const { screen } = await openCash(
+      [{ close: closed }, { close: { ...closed, explanation: said("wrong_change") } }],
+      [() => Promise.reject(new TypeError("Network request failed"))],
+    );
+    await fireEvent.press(await screen.findByRole("button", { name: "Decir qué pasó" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Di mal el cambio" }));
+    await screen.findByTestId("difference-question-failed");
+    await fireEvent.press(screen.getByRole("button", { name: "Cerrar" }));
+
+    expect(await screen.findByRole("button", { name: "Corregir" })).toBeOnTheScreen();
+    expect(screen.getByText("Di mal el cambio")).toBeOnTheScreen();
+  });
+
+  it("waits on the tapped answer, with the others and the X still", async () => {
+    let reply: (response: Response) => void = () => undefined;
+    const { screen } = await openCash(
+      [{ close: closed }],
+      [() => new Promise<Response>((resolve) => (reply = resolve))],
+    );
+    await fireEvent.press(await screen.findByRole("button", { name: "Decir qué pasó" }));
+    // «Volver» from «Otra cosa» leaves the answers as they were.
+    await fireEvent.press(screen.getByRole("button", { name: "Otra cosa" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Volver" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Di mal el cambio" }));
+
+    expect(await screen.findByTestId("difference-answer-saving", hidden)).toBeOnTheScreen();
+    expect(screen.getByTestId("difference-answer-wrong_change")).toHaveStyle({ opacity: 1 });
+    const waiting = screen.getByTestId("difference-answer-unknown");
+    expect(waiting).toBeDisabled();
+    expect(waiting).toHaveStyle({ opacity: 0.45 });
+    await fireEvent.press(screen.getByRole("button", { name: "Cerrar" }));
+    expect(screen.getByTestId("difference-question")).toBeOnTheScreen();
+    await act(async () => reply(jsonResponse(said("wrong_change"), 201)));
+    await waitFor(() => expect(screen.queryByTestId("difference-question")).toBeNull());
   });
 });

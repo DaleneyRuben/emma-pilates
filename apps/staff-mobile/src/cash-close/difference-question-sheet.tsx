@@ -24,6 +24,8 @@ type DifferenceQuestionProps = {
   fetcher: typeof globalThis.fetch;
   onAnsweredByOther: () => Promise<void>;
   onClose: () => void;
+  /** Reads this close again; undefined when it could not, null when Caja no longer asks about it. */
+  onReread: (closeId: string) => Promise<CashCloseDto | null | undefined>;
   onSaved: (explanation: CashCloseExplanationDto) => void;
   /** «Faltan Bs 10», «Ayer faltaron Bs 10». */
   title: string;
@@ -39,18 +41,24 @@ export function DifferenceQuestionSheet({
   fetcher,
   onAnsweredByOther,
   onClose,
+  onReread,
   onSaved,
   title,
 }: DifferenceQuestionProps) {
   const current = close.explanation ?? null;
   const [writing, setWriting] = useState(false);
   const [words, setWords] = useState(current?.detail ?? "");
-  const { failed, forgetFailure, save, saving } = useExplainDifference({
+  const { failed, forgetFailure, leave, save, saving } = useExplainDifference({
     close,
     fetcher,
     onAnsweredByOther,
+    onReread,
     onSaved,
   });
+  const dismiss = () => {
+    leave();
+    onClose();
+  };
   const answers = answersFor(close.differenceCentavos);
   const typed = words.trim();
 
@@ -58,7 +66,7 @@ export function DifferenceQuestionSheet({
     <FormSheet
       contentStyle={styles.content}
       locked={saving !== null}
-      onClose={onClose}
+      onClose={dismiss}
       testID="difference-question"
       visible
     >
@@ -212,7 +220,7 @@ const styles = StyleSheet.create({
     width: 40,
   },
   discChosen: { backgroundColor: colors.primary },
-  failure: { borderColor: colors.destructivo, marginBottom: spacing.sm, marginTop: spacing.smd },
+  failure: { borderColor: colors.destructivo, marginBottom: spacing.sm },
   label: { flex: 1 },
   line: { borderBottomColor: colors.hairline, borderBottomWidth: 1 },
   question: { marginBottom: spacing.sm, marginTop: spacing.smLg },
