@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/re
 import { clearMobileQueryCache } from "@pilates/mobile-core";
 
 import App from "../../App";
-import { assistant, expiredOverview, lucia } from "../assistant/assistant-fixtures";
+import { assistant, expiredOverview, lucia, sessionDetail } from "../assistant/assistant-fixtures";
 import { createStaffRuntime, jsonResponse, routeFetcher } from "../test-support";
 import { sessionRoster } from "../test-support/usability-fixtures";
 import {
@@ -52,6 +52,51 @@ describe("Clase: «Agregar una clienta» (E-H12b–d)", () => {
   afterEach(async () => {
     await cleanup();
     clearMobileQueryCache();
+  });
+
+  // Audit 2-129, 4-11: the reason, never «Inténtalo de nuevo» when it cannot work.
+  it("says her plan is paused, and until when", async () => {
+    const { screen } = await openClass("assistant", assistant, {
+      "POST /api/v1/sessions/session-1/bookings": () =>
+        jsonResponse(
+          {
+            code: "booking_during_freeze",
+            detail: "Booking is during a Freeze until 2026-12-20",
+            status: 409,
+          },
+          409,
+        ),
+    });
+    const sheet = await search(screen, "Agregar una clienta");
+    await fireEvent.press(sheet.getByRole("button", { name: /Lucía Fernández/ }));
+    await fireEvent.press(await screen.findByTestId("add-client-confirm-action"));
+
+    expect(
+      await within(screen.getByTestId("add-client-confirm")).findByText(
+        "Su plan está en pausa hasta el dom 20 dic.",
+      ),
+    ).toBeOnTheScreen();
+    expect(screen.queryByText(/Inténtalo de nuevo/)).toBeNull();
+  });
+
+  it("asks for the waitlist when the class filled meanwhile", async () => {
+    let filled = false;
+    const { screen } = await openClass("assistant", assistant, {
+      "/api/v1/sessions/session-1": () => jsonResponse(filled ? fullDetail : sessionDetail),
+      "POST /api/v1/sessions/session-1/bookings": () => {
+        filled = true;
+        return jsonResponse({ code: "session_full", status: 409 }, 409);
+      },
+    });
+    const sheet = await search(screen, "Agregar una clienta");
+    await fireEvent.press(sheet.getByRole("button", { name: /Lucía Fernández/ }));
+    await fireEvent.press(await screen.findByTestId("add-client-confirm-action"));
+
+    const confirm = within(screen.getByTestId("add-client-confirm"));
+    expect(
+      await confirm.findByText("¿Anotar a Lucía Fernández en la lista de espera?"),
+    ).toBeOnTheScreen();
+    expect(confirm.queryByText(/Inténtalo de nuevo/)).toBeNull();
   });
 
   it("finds a Client with her classes left and books her after asking", async () => {

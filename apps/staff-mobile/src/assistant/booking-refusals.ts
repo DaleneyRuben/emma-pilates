@@ -1,3 +1,7 @@
+import { formatListDate } from "@pilates/api-contracts";
+
+import { AssistantApiError } from "./assistant-api";
+
 /**
  * Why the server would not book a class for a Client, in the Assistant's words
  * (redesign round 2, E-R boards: «Ya tiene esta clase reservada.»).
@@ -16,4 +20,24 @@ const refusals: Record<string, string> = {
 /** The refusal for a known error code; undefined for any other. */
 export function bookingRefusal(code: string | null): string | undefined {
   return code === null ? undefined : refusals[code];
+}
+
+/** The two refusals that carry the day it stops: what they say, and where the day is. */
+const dated: Record<string, { day: RegExp; words: string }> = {
+  booking_during_freeze: {
+    day: /until (\d{4}-\d{2}-\d{2})$/,
+    words: "Su plan está en pausa hasta el",
+  },
+  booking_before_start_date: { day: /: (\d{4}-\d{2}-\d{2})$/, words: "Su plan empieza el" },
+};
+
+/** The refusal in a failed booking, the dated ones included; undefined when it gives no known reason. */
+export function bookingRefusalOf(error: unknown): string | undefined {
+  if (!(error instanceof AssistantApiError)) return undefined;
+  const { code, detail } = error;
+  const reason = code === null ? undefined : dated[code];
+  const day = detail === null ? undefined : reason?.day.exec(detail)?.[1];
+  return reason !== undefined && day !== undefined
+    ? `${reason.words} ${formatListDate(day)}.`
+    : bookingRefusal(code);
 }

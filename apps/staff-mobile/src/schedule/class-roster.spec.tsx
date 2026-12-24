@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/re
 import { clearMobileQueryCache } from "@pilates/mobile-core";
 
 import App from "../../App";
-import { assistant } from "../assistant/assistant-fixtures";
+import { assistant, sessionDetail } from "../assistant/assistant-fixtures";
 import { createStaffRuntime, jsonResponse, routeFetcher } from "../test-support";
 import { sessionRoster } from "../test-support/usability-fixtures";
 import {
@@ -49,6 +49,22 @@ describe("Clase (E-H12/H13)", () => {
   afterEach(async () => {
     await cleanup();
     clearMobileQueryCache();
+  });
+
+  // Audit 2-125: the server takes an arrival on the day of the class only.
+  it("offers no «Llegó» for a class of another day", async () => {
+    const day = 24 * 60 * 60_000;
+    const { screen } = await openClass("assistant", assistant, {
+      "/api/v1/sessions/session-1": () =>
+        jsonResponse({
+          ...sessionDetail,
+          startsAt: new Date(Date.parse(sessionDetail.startsAt) + 2 * day).toISOString(),
+          endsAt: new Date(Date.parse(sessionDetail.endsAt) + 2 * day).toISOString(),
+        }),
+    });
+
+    expect(screen.queryByRole("button", { name: "Mariana Peña: Llegó" })).toBeNull();
+    expect(screen.getAllByText("Sin llegar").length).toBeGreaterThan(0);
   });
 
   it("opens the class from Horario with who comes and «Llegó» for the Assistant", async () => {

@@ -32,7 +32,7 @@ import { useStaffFetcher } from "../staff-fetcher";
 import { BackBar } from "../ui/back-bar";
 import { FaceRow } from "../ui/face-row";
 import { CenteredCard } from "./assistant-layout";
-import { bookingRefusal } from "./booking-refusals";
+import { bookingRefusal, bookingRefusalOf } from "./booking-refusals";
 import { CapacitySummary } from "./capacity-summary";
 import { AssistantApiError, createAssistantApi } from "./assistant-api";
 import { canBookFor, classesLeftLabel, planStartsAfter } from "./bookable-classes";
@@ -132,24 +132,6 @@ export function AssistantSessionDetailScreen({
       }),
     ]);
 
-  const describe = (error: unknown): string => {
-    if (error instanceof AssistantApiError && error.code === "booking_during_freeze") {
-      const date =
-        error.detail === null ? null : /until (\d{4}-\d{2}-\d{2})$/.exec(error.detail)?.[1];
-      if (date !== undefined && date !== null) {
-        return `Su plan está en pausa hasta el ${formatListDate(date)}.`;
-      }
-    }
-    if (error instanceof AssistantApiError && error.code === "booking_before_start_date") {
-      const date = error.detail === null ? null : /: (\d{4}-\d{2}-\d{2})$/.exec(error.detail)?.[1];
-      if (date !== undefined && date !== null) {
-        return `Su plan empieza el ${formatListDate(date)}.`;
-      }
-    }
-    const code = error instanceof AssistantApiError ? error.code : null;
-    return bookingRefusal(code) ?? fallback;
-  };
-
   const book = async () => {
     setSubmitting(true);
     setMessage(null);
@@ -172,7 +154,7 @@ export function AssistantSessionDetailScreen({
         setForcedFull(true);
         return;
       }
-      setMessage(describe(error));
+      setMessage(bookingRefusalOf(error) ?? fallback);
     } finally {
       setSubmitting(false);
     }
@@ -190,7 +172,7 @@ export function AssistantSessionDetailScreen({
         setWaitlisted(true);
         return;
       }
-      setMessage(describe(error));
+      setMessage(bookingRefusalOf(error) ?? fallback);
     } finally {
       setSubmitting(false);
     }

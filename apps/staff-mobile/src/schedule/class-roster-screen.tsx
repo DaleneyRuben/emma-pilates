@@ -20,6 +20,7 @@ import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 
 import type { ClassRosterParams } from "../navigation/staff-route-params";
+import { AssistantApiError } from "../assistant/assistant-api";
 import { useStaffFetcher } from "../staff-fetcher";
 import { useStaffRole } from "../staff-role";
 import { BackBar } from "../ui/back-bar";
@@ -142,8 +143,15 @@ function ClassRoster({ panel = false, sessionId }: { panel?: boolean; sessionId:
     });
   };
   const add = async (clientId: string) => {
-    if (full) await roster.api.waitlistForClient(sessionId, clientId);
-    else await roster.api.bookForClient(sessionId, clientId);
+    try {
+      if (full) await roster.api.waitlistForClient(sessionId, clientId);
+      else await roster.api.bookForClient(sessionId, clientId);
+    } catch (error) {
+      if (error instanceof AssistantApiError && error.code === "session_full") {
+        await roster.refresh();
+      }
+      throw error;
+    }
     await roster.refresh();
   };
   const addLabel = full ? "Anotar en lista de espera" : "Agregar una clienta";
@@ -162,7 +170,8 @@ function ClassRoster({ panel = false, sessionId }: { panel?: boolean; sessionId:
         <BookedRows
           bookings={list.bookings}
           fetcher={fetcher}
-          marking={assistant}
+          // The server takes an arrival on the day of the class only (E-H12, «Hoy»).
+          marking={assistant && day.inSentence === "hoy"}
           onArrival={(booking) => {
             const arrivedAt = booking.arrivedAt ?? null;
             if (arrivedAt === null) void roster.markArrived(booking.bookingId, booking.clientName);

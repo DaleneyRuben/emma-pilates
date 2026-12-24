@@ -19,7 +19,7 @@ import { StyleSheet, View } from "react-native";
 
 import { AssistantApiError } from "../assistant/assistant-api";
 import { canBookFor, classesLeftLabel, planStartsAfter } from "../assistant/bookable-classes";
-import { bookingRefusal } from "../assistant/booking-refusals";
+import { bookingRefusalOf } from "../assistant/booking-refusals";
 import { ClientSearchField, SearchHint, useClientSearch } from "../assistant/client-search-parts";
 import { useStaffFetcher } from "../staff-fetcher";
 import { PersonRow } from "../ui/person-row";
@@ -71,8 +71,10 @@ export function AddClientSheets({
       setChosen(null);
       onDone();
     } catch (error) {
-      const code = error instanceof AssistantApiError ? error.code : null;
-      setMessage(bookingRefusal(code) ?? fallback);
+      // The class filled meanwhile: it was read again and the sheet now asks
+      // for the waitlist, so there is nothing to explain.
+      const filled = error instanceof AssistantApiError && error.code === "session_full";
+      setMessage(filled ? null : (bookingRefusalOf(error) ?? fallback));
     } finally {
       setBusy(false);
     }

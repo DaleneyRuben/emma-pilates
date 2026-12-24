@@ -32,6 +32,7 @@ import { Pressable, StyleSheet, View } from "react-native";
 import { bodyScroll, CardLabel, RowCard } from "../ui/card-pieces";
 import { useStaffFetcher } from "../staff-fetcher";
 import { AssistantApiError, createAssistantApi } from "./assistant-api";
+import { bookingRefusalOf } from "./booking-refusals";
 import { BackBar } from "../ui/back-bar";
 import { reservationsLabel } from "../ui/capacity-text";
 import { startTime } from "../ui/session-time";
@@ -123,7 +124,7 @@ export function AssistantRescheduleScreen({
       setFailure(
         code === "booking_access_denied"
           ? "Solo puedes reprogramar entre tus sucursales."
-          : "No pudimos reprogramar la reserva. Inténtalo de nuevo.",
+          : (bookingRefusalOf(error) ?? "No pudimos reprogramar la reserva. Inténtalo de nuevo."),
       );
     } finally {
       setSubmitting(false);
