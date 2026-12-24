@@ -181,7 +181,7 @@ function StaffPayMonth({
           bigLabel
           label="Ya pagado"
           figure={formatBolivianos(pay.paid.totalCentavos)}
-          line={paidNote(standing("paid"), month)}
+          line={paidNote(standing("paid"))}
         />
         <StatTile
           bigLabel
