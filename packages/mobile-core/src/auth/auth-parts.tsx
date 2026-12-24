@@ -45,7 +45,7 @@ export function WaitNotice({
   surface = "screen",
   waitLabel,
 }: {
-  /** `ink` while signing in (C01t); the other boards say the wait in red. */
+  /** `ink` while signing in (C01t) and asking for a new password (E-A04b); the registration boards say the wait in red. */
   tone?: "destructivo" | "ink";
   message: string;
   remainingSeconds: number;

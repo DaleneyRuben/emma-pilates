@@ -87,6 +87,7 @@ export function RecoveryRequestScreen({
           message={limitKeepsAnyLink}
           remainingSeconds={waitSeconds}
           surface={teamAccess ? "ground" : "screen"}
+          tone="ink"
           waitLabel="Podrás pedirlo en"
         />
       ) : null}
