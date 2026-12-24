@@ -269,4 +269,40 @@ describe('a renewal bought before a pause that is already written', () => {
       ...freeze,
     });
   });
+
+  it('agrees with a pause given, changed or taken off at the same moment', async () => {
+    const usual = '2026-09-25 → 2026-10-24';
+    for (let round = 0; round < 6; round += 1) {
+      const { client, pauseId } = await pausedAhead(`A la vez ${round}`);
+      const change = world
+        .pauses()
+        .change(
+          { id: pauseId, ...dates('2026-10-05', '2026-10-30'), version: 1 },
+          world.administrator,
+        );
+      await Promise.all([renewInCash(client, '2026-09-25'), change]);
+      expect((await world.datesOf(client))[1]).toBe('2026-09-25 → 2026-11-19');
+
+      const other = await pausedAhead(`Quitada a la vez ${round}`);
+      await Promise.all([
+        renewInCash(other.client, '2026-09-25'),
+        world
+          .pauses()
+          .end({ id: other.pauseId, version: 1 }, world.administrator),
+      ]);
+      expect((await world.datesOf(other.client))[1]).toBe(usual);
+
+      const third = await pausedAhead(`Anulada a la vez ${round}`);
+      const paymentId = await renewInCash(third.client, '2026-09-25');
+      await Promise.all([
+        voidSale(paymentId),
+        world
+          .pauses()
+          .end({ id: third.pauseId, version: 1 }, world.administrator),
+      ]);
+      expect((await world.datesOf(third.client))[0]).toBe(
+        '2026-09-01 → 2026-10-15',
+      );
+    }
+  });
 });
