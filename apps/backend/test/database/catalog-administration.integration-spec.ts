@@ -306,7 +306,6 @@ describe('Prisma catalog administration', () => {
             badge: null,
             classAllowance: 4,
             priceCentavos: 1,
-            displayOrder: 0,
             displayOrder: 1,
           },
           admin,
@@ -342,7 +341,7 @@ describe('Prisma catalog administration', () => {
   it('refuses the name of another Branch or of another Plan', async () => {
     const admin = await administrator();
     const branch = await catalog().createBranch(
-      { name: 'Equipetrol', address: 'Calle 8' },
+      { name: 'Sucursal repetida', address: 'Calle 8' },
       admin,
     );
     const plan = await catalog().createPlan(
@@ -364,9 +363,12 @@ describe('Prisma catalog administration', () => {
       }),
     ]);
     const taken = [
-      catalog().createBranch({ name: ' equipetrol ', address: 'Otra' }, admin),
+      catalog().createBranch(
+        { name: ' sucursal repetida ', address: 'Otra' },
+        admin,
+      ),
       catalog().updateBranch(
-        { branchId: others[0].id, name: 'EQUIPETROL', address: 'Otra' },
+        { branchId: others[0].id, name: 'SUCURSAL REPETIDA', address: 'Otra' },
         admin,
       ),
       catalog().createPlan(
