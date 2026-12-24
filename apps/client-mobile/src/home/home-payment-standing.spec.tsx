@@ -100,7 +100,10 @@ describe("Client Home with a payment in review or rejected", () => {
     await waitFor(() => {
       expect(screen.getByText("2 · Sube tu comprobante")).toBeOnTheScreen();
     });
-    expect(created).toHaveBeenCalledWith({ planId: payment.planId });
+    expect(created).toHaveBeenCalledWith({
+      planId: payment.planId,
+      expectedAmountCentavos: rejectedPayment.amountDueCentavos,
+    });
   });
 
   // Follow-up 294 §3: «Subir otro comprobante» keeps the rejected payment's
@@ -148,7 +151,11 @@ describe("Client Home with a payment in review or rejected", () => {
     await waitFor(() => {
       expect(screen.getByText("2 · Sube tu comprobante")).toBeOnTheScreen();
     });
-    expect(created).toHaveBeenCalledWith({ planId: payment.planId, startsOn: "2099-01-02" });
+    expect(created).toHaveBeenCalledWith({
+      planId: payment.planId,
+      startsOn: "2099-01-02",
+      expectedAmountCentavos: rejectedPayment.amountDueCentavos,
+    });
   });
 
   it("says a failed new payment on the flat Destructivo aviso strip (C02d3)", async () => {

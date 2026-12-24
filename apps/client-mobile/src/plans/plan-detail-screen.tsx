@@ -48,6 +48,7 @@ import { PlanBreakdown, PlanIncludes } from "./plan-detail-parts";
 import { formatBolivianos } from "./plan-format";
 import { PlanDetailLoading } from "./plans-loading";
 import { RenewalStartChooser } from "./renewal-start-chooser";
+import type { PlanDetailParams } from "./plan-detail-params";
 
 type PlanDetailNavigation = {
   goBack: () => void;
@@ -83,7 +84,7 @@ const problemCode = (data: unknown): string | null =>
     ? String((data as { code: unknown }).code)
     : null;
 
-export function PlanDetailScreen({ route }: { route: { params: { planId: string } } }) {
+export function PlanDetailScreen({ route }: { route: { params: PlanDetailParams } }) {
   const navigation = useNavigation<PlanDetailNavigation>();
   const backLabel = useBackLabel();
   const wide = useWideScreen();
@@ -106,9 +107,9 @@ export function PlanDetailScreen({ route }: { route: { params: { planId: string 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const today = boliviaCivilDate(new Date());
-  const [chosenStart, setChosenStart] = useState<string | undefined>(undefined);
-  const [nextStart, setNextStart] = useState<string | undefined>(undefined);
-  const price = usePriceChange();
+  const [chosenStart, setChosenStart] = useState(route.params.startsOn);
+  const [nextStart, setNextStart] = useState(route.params.startsOn);
+  const price = usePriceChange(route.params.priceChange);
   // I2-detalle-otra: another purchase is open; closed, this one goes on.
   const [shown, setShown] = useState(0);
   const openPurchase = useChangePlan();
