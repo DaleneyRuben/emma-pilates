@@ -27,11 +27,7 @@ describe("the Inicio pending list", () => {
     ).toEqual([
       ["Pago por revisar", "Por QR, desde la app", "/dinero/pagos"],
       ["Pausa por decidir", "Pedida desde la app", "/clientas/congelamientos"],
-      [
-        "Clientas para contactar",
-        "Primeros 90 días sin reservar",
-        "/clientas/para-contactar",
-      ],
+      ["Clientas para contactar", undefined, "/clientas/para-contactar"],
       ["Sueldos por aprobar", "noviembre de 2026", "/dinero/sueldos"],
       ["Comentarios nuevos", "Desde las apps", "/comentarios"],
       ["Insumo con stock bajo", "Sucursal Centro", "/estudio/insumos"],

@@ -76,8 +76,13 @@ export function PendingTiles({
                   <span className="mt-2.5 tipo-cifra-grande">
                     {countFormat.format(count)}
                   </span>{" "}
-                  <span className="tipo-compacto-500">{title}</span>{" "}
-                  <span className="tipo-secundario">{note}</span>
+                  <span className="tipo-compacto-500">{title}</span>
+                  {note === undefined ? null : (
+                    <>
+                      {" "}
+                      <span className="tipo-secundario">{note}</span>
+                    </>
+                  )}
                 </Link>
               </li>
             );

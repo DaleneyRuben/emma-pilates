@@ -85,10 +85,7 @@ describe("Inicio for the Administrator", () => {
     ).toEqual([
       ["2 Pagos por revisar Por QR, desde la app", "/dinero/pagos"],
       ["1 Pausa por decidir Pedida desde la app", "/clientas/congelamientos"],
-      [
-        "1 Clienta para contactar Primeros 90 días sin reservar",
-        "/clientas/para-contactar",
-      ],
+      ["1 Clienta para contactar", "/clientas/para-contactar"],
       [
         expect.stringMatching(/^1 Sueldo por aprobar \S+ de \d{4}$/),
         "/dinero/sueldos",

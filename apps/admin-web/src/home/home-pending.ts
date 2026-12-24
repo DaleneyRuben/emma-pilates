@@ -16,7 +16,8 @@ export type PendingRow = {
   kind: PendingKind;
   count: number;
   title: string;
-  note: string;
+  /** What the title does not say already. */
+  note?: string;
   to: AdminPath;
 };
 
@@ -31,7 +32,7 @@ export function pendingRows(
   const row = (
     kind: PendingKind,
     [one, many]: readonly [string, string],
-    note: string,
+    note: string | undefined,
     to: AdminPath,
   ): PendingRow => ({
     kind,
@@ -56,7 +57,8 @@ export function pendingRows(
     row(
       "contactAlerts",
       ["Clienta para contactar", "Clientas para contactar"],
-      "Primeros 90 días sin reservar",
+      // It counts the three lists: no line names only one of them.
+      undefined,
       "/clientas/para-contactar",
     ),
     row(
