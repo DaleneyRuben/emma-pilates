@@ -56,6 +56,20 @@ appId: ${APP_ID}
             id: "welcome-start"
           timeout: 6000
           optional: true
-      - tapOn:
+      # iOS can swallow the first tap after signing in: tap until it leaves.
+      - repeat:
+          times: 4
+          while:
+            visible:
+              id: "welcome-start"
+          commands:
+            - tapOn:
+                id: "welcome-start"
+                optional: true
+            - extendedWaitUntil:
+                notVisible:
+                  id: "welcome-start"
+                timeout: 4000
+                optional: true
+      - assertNotVisible:
           id: "welcome-start"
-          optional: true
