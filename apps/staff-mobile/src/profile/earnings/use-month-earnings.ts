@@ -10,6 +10,7 @@ import { usePullToRefresh, useRefetchOnFocus } from "@pilates/mobile-core";
 
 import { readFailed } from "../../query-reads";
 import { useStaffFetcher } from "../../staff-fetcher";
+import { paidEvaluations } from "../pay-history-entries";
 import { evaluationPrices } from "./earnings-text";
 
 /**
@@ -46,10 +47,10 @@ export function useMonthEarnings(month: string, withEarlier: boolean) {
   // The earlier months are a section of their own: until they arrive the month
   // still shows, and if they fail the section says so.
   const months = withEarlier && earlier.data?.status === 200 ? earlier.data.data : [];
-  const prices = evaluationPrices(
-    statements.data?.status === 200 ? statements.data.data : [],
-    month,
-  );
+  const own = statements.data?.status === 200 ? statements.data.data : [];
+  const prices = evaluationPrices(own, month);
+  // A month paid as a month, before the change, has no Evaluations of their own to open.
+  const opensPaid = paidEvaluations(own, { month }).length > 0;
   const retry = () => {
     void earnings.refetch();
     if (withEarlier) void earlier.refetch();
@@ -59,6 +60,7 @@ export function useMonthEarnings(month: string, withEarlier: boolean) {
     loaded,
     months,
     monthsFailed,
+    opensPaid,
     pending: earnings.isPending,
     prices,
     refreshControl,

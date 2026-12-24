@@ -24,6 +24,7 @@ import { useIsStackRoot } from "../ui/use-is-stack-root";
 import { useIsTablet } from "../ui/use-is-tablet";
 import { OtherPayments } from "./other-payments";
 import { PayHistory } from "./pay-history";
+import type { PaidPeriod } from "./pay-history-entries";
 import { PayStatementScreen } from "./pay-statement-screen";
 import { useSamePeriodStatement } from "./use-same-period-statement";
 import { otherPayments, paySummary, statementStatus } from "./pay-ledger";
@@ -40,7 +41,11 @@ type PayNavigation = {
   goBack: () => void;
   navigate: (
     ...args:
-      ["AgendaTab"] | ["PayoutQr"] | ["MonthEarnings"] | ["PayStatement", { statementId: string }]
+      | ["AgendaTab"]
+      | ["PayoutQr"]
+      | ["MonthEarnings"]
+      | ["PayStatement", { statementId: string }]
+      | ["PaidEvaluations", PaidPeriod]
   ) => void;
 };
 
@@ -175,6 +180,7 @@ export function StaffPayScreen() {
               panel.choose(statementId);
             } else navigation.navigate("PayStatement", { statementId });
           }}
+          onOpenWeek={(week) => navigation.navigate("PaidEvaluations", { week })}
           payments={payments}
           selectedId={split ? shownId : null}
           statements={statements}

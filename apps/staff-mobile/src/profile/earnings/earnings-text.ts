@@ -33,6 +33,8 @@ export type EarningLine = {
   dot?: string;
   /** The statement the row opens, when there is one. */
   statementId: string | null;
+  /** «Pagadas» opens the month's paid Evaluations (EP-mes-fila). */
+  opensPaid?: boolean;
 };
 
 /** The card's eyebrow: «hasta hoy» while a bonus is still to be decided. */
@@ -152,8 +154,8 @@ export function evaluationPrices(
   return { paid: amounts(true), pending: amounts(false) };
 }
 
-// «7 evaluaciones × Bs 50»; without one known price for all, only the count.
-function evaluationCount(count: number, centavos: number, prices: number[]): string {
+/** «7 evaluaciones × Bs 50»; without one known price for all, only the count. */
+export function evaluationCount(count: number, centavos: number, prices: number[]): string {
   if (count === 1) return `1 evaluación × ${formatMoney(centavos)}`;
   const [price] = prices;
   const onePrice =
@@ -168,6 +170,7 @@ function evaluationCount(count: number, centavos: number, prices: number[]): str
 export function evaluationLines(
   evaluations: EarningEvaluationsDto,
   prices: ReturnType<typeof evaluationPrices>,
+  opensPaid = false,
 ): EarningLine[] {
   const sides = [
     {
@@ -193,6 +196,7 @@ export function evaluationLines(
       detail: evaluationCount(side.count, side.centavos, side.prices),
       amount: formatMoney(side.centavos),
       statementId: null,
+      opensPaid: opensPaid && side.key === "paid",
     }));
 }
 

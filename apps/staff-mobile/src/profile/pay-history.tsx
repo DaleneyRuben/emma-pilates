@@ -4,7 +4,7 @@ import { Chevron, colors, Glyph, radii, spacing, Text } from "@pilates/mobile-co
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { RowCard } from "../ui/card-pieces";
-import { historyEntries } from "./pay-history-entries";
+import { type HistoryEntry, historyEntries } from "./pay-history-entries";
 import type { StatementStatus } from "./pay-ledger";
 
 // Each status keeps one icon, here and on the statement screen; its words say
@@ -22,6 +22,7 @@ export const statusTone = {
 // row opens the statement's own screen.
 export function PayHistory({
   onOpen,
+  onOpenWeek,
   payments,
   selectedId = null,
   statements,
@@ -32,12 +33,39 @@ export function PayHistory({
   /** Rule 32: the statement open beside the list (M06T) is filled rosa profundo. */
   selectedId?: string | null;
   onOpen: (statementId: string) => void;
+  /** EP-semana-fila: an earlier week opens its paid Evaluations. */
+  onOpenWeek: (week: string) => void;
   payments: OwnSalaryPaymentDto[];
   statements: PayStatementDto[];
 }) {
   return (
-    <RowCard label="Historial">
-      {historyEntries(statements, payments, undefined, summaryId).map((entry) => {
+    <PayRows
+      entries={historyEntries(statements, payments, undefined, summaryId)}
+      label="Historial"
+      onOpen={({ statementId, week }) => {
+        if (week !== undefined) onOpenWeek(week);
+        else if (statementId !== null) onOpen(statementId);
+      }}
+      selectedId={selectedId}
+    />
+  );
+}
+
+/** The rows of «Historial», and those of a week or a month of paid Evaluations. */
+export function PayRows({
+  entries,
+  label: heading,
+  onOpen,
+  selectedId = null,
+}: {
+  entries: HistoryEntry[];
+  label?: string;
+  onOpen: (entry: HistoryEntry) => void;
+  selectedId?: string | null;
+}) {
+  return (
+    <RowCard label={heading}>
+      {entries.map((entry) => {
         const { label, line, statementId, title: short } = entry;
         const tone = statusTone[entry.status];
         const amount = formatMoney(entry.centavos);
@@ -45,12 +73,11 @@ export function PayHistory({
         const ink = selected ? "onDark" : "ink";
         return (
           <Pressable
-            accessibilityLabel={`${statementId === null ? short : label}, ${line}, ${amount}`}
-            accessibilityRole={statementId === null ? undefined : "button"}
+            accessibilityLabel={`${label}, ${line}, ${amount}`}
+            accessibilityRole="button"
             accessibilityState={selected ? { selected } : undefined}
-            disabled={statementId === null}
             key={entry.key}
-            onPress={() => (statementId === null ? undefined : onOpen(statementId))}
+            onPress={() => onOpen(entry)}
             style={({ pressed }) => [
               styles.row,
               selected && styles.selected,
@@ -75,9 +102,7 @@ export function PayHistory({
                 {line}
               </Text>
             </View>
-            {selected || statementId === null ? null : (
-              <Chevron flush size={16} strokeWidth={1.5} tone="muted" />
-            )}
+            {selected ? null : <Chevron flush size={16} strokeWidth={1.5} tone="muted" />}
           </Pressable>
         );
       })}

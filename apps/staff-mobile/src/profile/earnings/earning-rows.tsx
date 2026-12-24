@@ -14,10 +14,12 @@ export function EarningRows({
   label,
   lines,
   onOpen,
+  onOpenPaid,
 }: {
   label: string;
   lines: EarningLine[];
   onOpen: (statementId: string) => void;
+  onOpenPaid?: () => void;
 }) {
   return (
     <RowCard label={label}>
@@ -36,7 +38,13 @@ export function EarningRows({
           </>
         );
         const { statementId } = line;
-        if (statementId === null) {
+        const open =
+          statementId !== null
+            ? () => onOpen(statementId)
+            : line.opensPaid
+              ? onOpenPaid
+              : undefined;
+        if (open === undefined) {
           return (
             <View
               accessibilityLabel={name}
@@ -54,7 +62,7 @@ export function EarningRows({
             accessibilityLabel={name}
             accessibilityRole="button"
             key={line.key}
-            onPress={() => onOpen(statementId)}
+            onPress={open}
             style={({ pressed }) => [styles.row, pressed && styles.pressed]}
             testID="earning-row"
           >
