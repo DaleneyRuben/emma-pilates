@@ -6,7 +6,12 @@ import { useInDetailPanel } from "./detail-panel-context";
 import { StatePill } from "./exception-pill";
 import { LineIcon } from "./line-icon";
 import { ScreenFrameContext } from "./screen";
-import { type TabletColumnWidth, tabletPageMargin, useWideScreen } from "./tablet-layout";
+import {
+  type TabletColumnWidth,
+  tabletPageMargin,
+  useIsTablet,
+  useWideScreen,
+} from "./tablet-layout";
 import { Text } from "./text";
 import { colors, radii, shadows, spacing } from "./tokens";
 import type { TextVariant } from "./type-scale";
@@ -100,7 +105,7 @@ export function ScreenHeader({
   onBack?: () => void;
   /** One line under the title, in `compacto`. */
   subtitle?: string;
-  /** On a tablet page, the centred width the band's content keeps (02T: 720). */
+  /** On a tablet, the centred width the band's content keeps, that of what is under it (02T: 720; staff 10A). */
   tabletWidth?: TabletColumnWidth;
   testID?: string;
   /** Omitted only when the screen draws its own large title right below. */
@@ -116,6 +121,7 @@ export function ScreenHeader({
   // Beside its list (decision 7) a detail has no way back: the list is right there.
   const onBack = useInDetailPanel() ? undefined : givenBack;
   const wide = useWideScreen();
+  const tablet = useIsTablet();
   // Follow-up 289: a tablet's root screen keeps its action (the filters of
   // Reservar) at the end of the title's row; the back row is the same everywhere.
   const actionInTitle =
@@ -222,7 +228,7 @@ export function ScreenHeader({
       ]}
       testID={testID}
     >
-      {wide && tabletWidth !== undefined ? (
+      {tablet && tabletWidth !== undefined ? (
         <View style={[styles.content, { maxWidth: tabletWidth }]} testID={`${testID}-content`}>
           {content}
         </View>

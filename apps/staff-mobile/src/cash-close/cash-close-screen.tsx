@@ -161,7 +161,7 @@ export function CashCloseScreen() {
       edges={root ? undefined : taskEdges}
       style={[styles.screen, !root && bodyScroll.taskScreen]}
     >
-      {/* E-S05T: the header spans the screen at the gutter; the count is centred. */}
+      {/* E-S05T, 10A: the header keeps the edges of the centred count. */}
       <View
         onLayout={(event) => {
           const { height, y } = event.nativeEvent.layout;
@@ -170,9 +170,15 @@ export function CashCloseScreen() {
         testID="cash-close-band"
       >
         {root ? (
-          <RootHeader eyebrow={where} label="Cerrar caja" title={title} />
+          <RootHeader eyebrow={where} label="Cerrar caja" tabletWidth={520} title={title} />
         ) : (
-          <BackBar back="Pagos" onBack={() => navigation.goBack()} subtitle={where} title={title} />
+          <BackBar
+            back="Pagos"
+            onBack={() => navigation.goBack()}
+            subtitle={where}
+            tabletWidth={520}
+            title={title}
+          />
         )}
       </View>
       <CenteredCard maxWidth={520} style={styles.column}>

@@ -117,9 +117,9 @@ export function TodayScreen() {
 
   return (
     <Screen style={styles.screen}>
-      {/* E-S01T: the header spans the screen at the gutter; the day is centred. */}
+      {/* E-S01T, 10A: the header keeps the edges of the centred day. */}
       <View style={styles.header}>
-        <RootHeader bell eyebrow={eyebrow} title={title} />
+        <RootHeader bell eyebrow={eyebrow} tabletWidth={640} title={title} />
       </View>
       <CenteredCard maxWidth={640} reachesFoot>
         <View style={[styles.top, tablet && styles.spaced]}>

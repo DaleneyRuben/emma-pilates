@@ -15,7 +15,7 @@ import {
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useState } from "react";
-import { StyleSheet } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { bodyScroll } from "../ui/card-pieces";
 import { BackBar } from "../ui/back-bar";
@@ -82,10 +82,12 @@ export function StaffPayScreen() {
   // Only the Trainer and the Nutritionist have an agenda to go back to.
   const agenda = role === "trainer" || role === "nutritionist";
 
+  // 10A: over its one column the title keeps its edges; over the list beside a statement, the list's.
+  const headerWidth = split ? undefined : 560;
   const header = tab ? (
-    <RootHeader title="Mis pagos" />
+    <RootHeader tabletWidth={headerWidth} title="Mis pagos" />
   ) : (
-    <BackBar onBack={() => navigation.goBack()} title="Mis pagos" />
+    <BackBar onBack={() => navigation.goBack()} tabletWidth={headerWidth} title="Mis pagos" />
   );
   // «Mis pagos» ends in one list: her months and her QR share the lines of
   // the block over them (E-M01, 344u).
@@ -111,7 +113,9 @@ export function StaffPayScreen() {
     return (
       <Screen style={styles.screen}>
         {header}
-        <LoadingState label="Cargando tus pagos" />
+        <View style={[styles.fill, tablet && styles.tablet]}>
+          <LoadingState label="Cargando tus pagos" />
+        </View>
       </Screen>
     );
   }
@@ -119,7 +123,9 @@ export function StaffPayScreen() {
     return (
       <Screen style={styles.screen}>
         {header}
-        <QueryFailure label="No pudimos cargar tus pagos." onRetry={pay.retry} />
+        <View style={[styles.fill, tablet && styles.tablet]}>
+          <QueryFailure label="No pudimos cargar tus pagos." onRetry={pay.retry} />
+        </View>
       </Screen>
     );
   }
@@ -233,6 +239,7 @@ export function StaffPayScreen() {
 }
 
 const styles = StyleSheet.create({
+  fill: { flex: 1 },
   screen: { paddingHorizontal: spacing.lg },
   tablet: { alignSelf: "center", maxWidth: 560, width: "100%" },
 });

@@ -16196,4 +16196,6 @@ A. **The Administrator's Inicio (8D).** The payments to confirm lead; under them
    - An amount too long for its box, or large letters: the icon goes, the amount stays whole. While it loads, the grey shapes are those of the boxes.
    - The Coordinator's Inicio is as before.
 
-Specs: `administrator-home.spec.tsx`, `home-box.spec.tsx`.
+B. **Titles over their column on a tablet (10A).** The title, its line above and the bell share the left and right edges of what is under them: Mis pagos, the Coordinator's Inicio and Mi agenda (560), Hoy (640), Cerrar caja and Caja cerrada (520, the title does not jump when it closes). The same while they load and when they could not. Beside an open class, evaluation or month the title stays at the screen's left, over the list. A phone is as before.
+
+Specs: `administrator-home.spec.tsx`, `home-box.spec.tsx`; `screen-header.spec.tsx`, `staff-pay-tablet.spec.tsx`, `coordinator-home.spec.tsx`, `today-screen.spec.tsx`, `cash-close-tablet.spec.tsx`, `agenda-loading.spec.tsx`, `trainer-agenda-week.spec.tsx`, `agenda-next-appointment.spec.tsx`.

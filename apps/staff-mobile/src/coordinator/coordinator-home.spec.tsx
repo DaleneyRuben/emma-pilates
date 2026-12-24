@@ -274,5 +274,7 @@ describe("the Coordinator's Inicio (E-K06)", () => {
     const screen = await openHome(busy);
 
     expect(await screen.findByTestId("coordinator-home-column")).toHaveStyle({ maxWidth: 560 });
+    // 10A: the title and the bell keep its edges.
+    expect(screen.getByTestId("root-header-content")).toHaveStyle({ maxWidth: 560 });
   });
 });
