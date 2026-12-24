@@ -16,6 +16,8 @@ One folder per surface, then one per device.
 | [`staff/phone/`](./staff/phone/) | Staff app on a phone, every role | 653 | 390 × 844, taller when the screen scrolls; small phone at 320 × 640 |
 | [`staff/tablet/`](./staff/tablet/) | Staff app on a tablet, every screen and state, see its [README](./staff/tablet/README.md) | 330 | 834 × 1194; `-horizontal` lying at 1194 × 834, `-android` at 800 × 1280 |
 | [`web/`](./web/) | Admin web in the Brand Book (follow-up [345](../docs/design/prompts/followups/345-web-brand-book-preparation.md), approved on 2026-12-22), every screen and state, laptop and phone (`…-cel`), and its loose pieces (`SYS-web-piezas-marca`) | 1326 | 1440 wide; phone twins 390 wide; `-tableta` lying at 1194, `-tableta-parada` upright at 834 |
+| [`email/`](./email/) | The seven e-mails the server sends (follow-up [364](../docs/design/prompts/followups/364-emails-and-public-pages-as-approved-for-1-7-0.md)), light, dark and with images blocked | 25 | 390 wide; `-computadora` 1080, `-320` a small phone |
+| [`public/`](./public/) | The public site and the page a link opens where the app is not installed (follow-up 364) | 30 | 390 wide; `-computadora` 1200, `-320` a small phone |
 
 ## The redesign of the apps
 
@@ -47,6 +49,8 @@ The owner approved «option 3» as the visual direction for both apps on 2026-11
 | `staff/phone/` | `E-` + area letter + number; the title is in `canvas.json` | `E-D01.dc.html` |
 | `staff/tablet/` | The phone board's name + `T` | `E-A14T-iniciar-sesion.dc.html` |
 | `web/` | `RW-` + section + page or state; `-cel` marks the phone twin, `-tableta` and `-tableta-parada` a tablet lying and upright | `RW-sueldos-registrar-cel.dc.html` |
+| `email/` | `EM` + number + what it is for; `-oscuro` is dark mode, `-sin-imagenes` has images blocked | `EM01-confirmar-el-correo-oscuro.dc.html` |
+| `public/` | `PW` + number for the public site, `PE` + number for a link opened without the app | `PE05-equipo-activar-la-cuenta.dc.html` |
 
 Staff area letters: `A` access and common states, `I` trainer, `N` nutritionist, `S` assistant's day and cash, `C` clients, `R` bookings, `P` payments, `K` coordinator's contacts, `H` schedule and equipment faults, `D` administrator, `F` profile and notifications, `M` pay.
 
