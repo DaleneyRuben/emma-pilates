@@ -9,7 +9,11 @@ import { ClientStatus } from "./client-status";
 const planLine = (client: AdminClientDto): string => {
   const left = client.remainingClassAllowance;
   const plan = client.planName ?? "Sin plan";
-  if (left === null) return plan;
+  if (left === null) {
+    return client.accountStatus === "pending"
+      ? `${plan} · pendiente de activación`
+      : plan;
+  }
   const extra = client.extraClasses ?? 0;
   return left === 0 && extra === 0
     ? `${plan} · no le quedan clases`

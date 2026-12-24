@@ -50,6 +50,14 @@ export function ClientStatus({
         </StatusPill>
       );
     default:
+      // RW-clientas-ficha-pendiente: a row says what her account waits for.
+      if (soon && client.accountStatus === "pending") {
+        return (
+          <StatusPill tone="accion" plain={plain}>
+            Pendiente
+          </StatusPill>
+        );
+      }
       // Never bought a Plan: nothing expired (follow-up 54).
       return (
         <StatusPill tone="neutral" plain={plain}>
