@@ -1,5 +1,5 @@
 import type { ClientOverviewDto } from "@pilates/api-contracts";
-import { boliviaCivilDate, planToStart } from "@pilates/mobile-core";
+import { boliviaCivilDate, bookingOpensOn, planToStart } from "@pilates/mobile-core";
 
 type SubscriptionView = ClientOverviewDto["subscription"];
 
@@ -19,6 +19,18 @@ export function canBookFor(view: SubscriptionView | null | undefined): boolean {
   if (view === null || view === undefined) return false;
   const active = view.status === "active" || view.status === "expiring_soon";
   return active && bookableClasses(view.subscription) > 0;
+}
+
+/** The day booking opens for her when her Plan starts later and none of its classes can be booked yet. */
+export function planOpensOn(
+  view: SubscriptionView | null | undefined,
+  windowDays: number,
+  now: Date,
+): string | null {
+  const ahead = planToStart(view);
+  if (ahead === null) return null;
+  const opensOn = bookingOpensOn(ahead.startsOn, windowDays);
+  return opensOn > boliviaCivilDate(now) ? opensOn : null;
 }
 
 /** «Por empezar»: paid, and its first day is still ahead (owner, 2026-12-23). */

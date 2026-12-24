@@ -132,6 +132,43 @@ describe("the sale result (E-P06, E-P07)", () => {
     expect(screen.queryByText("¡Pago registrado!")).toBeNull();
   });
 
+  // Audit 2-90: as on her file, no days to book until her Plan's first class can be.
+  it("ends with «Listo» when the Plan starts too far ahead to book", async () => {
+    let sold = false;
+    const screen = await openLucia(
+      saleRoutes({
+        "/api/v1/assistant/clients/client-lucia": () =>
+          jsonResponse(
+            sold
+              ? {
+                  ...expiredOverview,
+                  subscription: {
+                    status: "active",
+                    startsLater: true,
+                    subscription: {
+                      ...cashSale.subscription,
+                      startsOn: "2099-12-01",
+                      endsOn: "2099-12-30",
+                    },
+                  },
+                }
+              : expiredOverview,
+          ),
+        "POST /api/v1/assistant/clients/client-lucia/cash-payments": () => {
+          sold = true;
+          return jsonResponse(
+            { ...cashSale, payment: { ...cashSale.payment, startsOn: "2099-12-01" } },
+            201,
+          );
+        },
+      }),
+    );
+    await sellEightClasses(screen, "cash");
+
+    expect(await screen.findByRole("button", { name: "Listo" })).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Reservar clase para Lucía" })).toBeNull();
+  });
+
   it("ends a QR sale with «Listo», back to Clientas, without the «Estado» row", async () => {
     const screen = await openLucia(saleRoutes());
     await sellEightClasses(screen, "qr");

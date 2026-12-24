@@ -7,9 +7,7 @@ import {
   useGetAssistantClientOverview,
 } from "@pilates/api-contracts";
 import {
-  boliviaCivilDate,
   bookingClosedUntil,
-  bookingOpensOn,
   bookingWindowDays,
   ClientFace,
   FootScrollView,
@@ -45,7 +43,7 @@ import { useStaffRole } from "../staff-role";
 import { BackBar } from "../ui/back-bar";
 import { PlainRow } from "../ui/plain-rows";
 import { useInClientPanel } from "./assistant-workspace";
-import { canBookFor } from "./bookable-classes";
+import { canBookFor, planOpensOn } from "./bookable-classes";
 import { ClientFreezeRow, useClientPauses } from "./client-freeze-row";
 import { ClientPlanCard } from "./client-plan-card";
 import { StateCard } from "./state-card";
@@ -169,12 +167,10 @@ export function ClientOverviewScreen({
   // Boards E1-ficha: until the first class of a Plan that starts later enters
   // the booking window, her file says from which day she can book.
   const ahead = planToStart(data.subscription);
-  const opensOn =
-    ahead === null ? null : bookingOpensOn(ahead.startsOn, bookingWindowDays(studioRules));
-  const notOpenYet = opensOn !== null && opensOn > boliviaCivilDate(new Date());
+  const opensOn = planOpensOn(data.subscription, bookingWindowDays(studioRules), new Date());
   // Owner, 2026-12-23: nobody books for her before the studio opens booking.
   const closed = bookingClosedUntil(studioRules) !== null;
-  const canBook = canBookFor(data.subscription) && !notOpenYet && !closed;
+  const canBook = canBookFor(data.subscription) && opensOn === null && !closed;
   // The API's subscription_not_expired rule: a queued Plan blocks a new one
   // (BKM-006), so the cash action is only offered when she can buy (UX-003).
   const futurePlan = data.subscription.nextSubscription ?? null;
@@ -308,7 +304,7 @@ export function ClientOverviewScreen({
                   testID="client-plan-opens"
                 />
               ) : null
-            ) : notOpenYet ? (
+            ) : opensOn !== null ? (
               <NoticeRow
                 icon="info"
                 message={`Puede reservar desde el ${formatListDate(opensOn)}.`}
