@@ -165,8 +165,8 @@ export function SessionDetailScreen({
   };
   const view = subscription.data?.status === 200 ? subscription.data.data : null;
   const cover = classCover(view, detail.startsAt);
-  const { classDay, guestClass, hasAllowance, hasPlan, usesNote } = cover;
-  const frozenOnClassDay = cover.frozen;
+  const { classDay, guestClass, hasAllowance, hasPlan, pausedUntil, usesNote } = cover;
+  const frozenOnClassDay = pausedUntil !== null;
   const full = forcedFull || detail.availableSeats === 0;
   // Joining inside the window is refused (the server answers 403), so the
   // offer stays hidden until the window length is known and still open.
@@ -295,11 +295,8 @@ export function SessionDetailScreen({
             />
           ) : beforePlan ? (
             <BlockedFooter reason={planStartsLine(ahead.startsOn)} />
-          ) : frozenOnClassDay && view?.freeze != null ? (
-            <FrozenBookingFooter
-              endsOn={view.freeze.endsOn}
-              onOtherDay={() => navigation.goBack()}
-            />
+          ) : pausedUntil !== null ? (
+            <FrozenBookingFooter endsOn={pausedUntil} onOtherDay={() => navigation.goBack()} />
           ) : full ? (
             <WaitlistFooter
               canLeave={actions.canLeaveWaitlist}

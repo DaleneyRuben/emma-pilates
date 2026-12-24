@@ -11635,6 +11635,11 @@ C. **C1 · A frozen plan on Inicio and Reservar.** As Carla, ask for a Freeze
    the link **Ver mi pausa**. The class detail's frozen footer
    (Tests 146 J, 176 C) now shows only on a class opened before the Freeze
    was approved.
+   With two approved pauses apart (a health pause and Carla's own, or one in
+   her next Plan), both lock their days; the line under the days names the
+   nearest one shown, and each day's card and each class name the end of their
+   own. With no free day between them, they read as one: **Ver clases del …**
+   offers the day after the last.
 D. **C3 · Elige tu plan with her plan to renew on top.** As Lucía, **Mi plan
    › Renovar mi plan**: a Palo de rosa block on top, «RENUEVA TU PLAN»
    (« · 15 % MENOS» with the founder price), «Paquete de 8 clases», «30

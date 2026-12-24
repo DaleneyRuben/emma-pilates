@@ -71,7 +71,7 @@ export function useScheduleComingSoon(state: BrowseState): boolean {
     noPlan &&
     !state.loading &&
     !state.failed &&
-    !state.frozenDay &&
+    state.pause === null &&
     state.classTypeId === allClassTypes &&
     state.visibleSessions.length === 0
   );

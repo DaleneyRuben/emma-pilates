@@ -1,4 +1,4 @@
-import { formatTitleDate, useGetCurrentClientSubscription } from "@pilates/api-contracts";
+import { formatTitleDate } from "@pilates/api-contracts";
 import {
   Chevron,
   addCivilDays,
@@ -20,15 +20,6 @@ export type ApprovedFreeze = {
 };
 
 /** The current Subscription's approved Freeze that has not ended yet, or null. */
-export function useApprovedFreeze(
-  fetcher: typeof globalThis.fetch,
-  today: string,
-): ApprovedFreeze | null {
-  const subscription = useGetCurrentClientSubscription({ fetcher });
-  const view = subscription.data?.status === 200 ? subscription.data.data : undefined;
-  return approvedFreeze(view, today);
-}
-
 export function approvedFreeze(
   view:
     | {

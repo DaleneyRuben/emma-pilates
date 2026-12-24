@@ -16,6 +16,7 @@ import { BrowseLoading } from "./booking-loading";
 import { BrowseEmptyState, useScheduleComingSoon } from "./browse-empty-state";
 import { BranchSheet, ClassTypeStrip, DayStrip, DayStripOther } from "./browse-filters";
 import { dayBackFromFreeze, FrozenDayCard, FrozenLegend, isFrozen } from "./frozen-day";
+import { pauseOn } from "./paused-days";
 import { placesWords, SessionRow } from "./session-row";
 import { allClassTypes, type BrowseState } from "./use-browse-sessions";
 
@@ -25,13 +26,16 @@ function capitalized(text: string): string {
 
 /** C03's days, with «Otra» past seven and the Freeze's legend. */
 export function BrowseDays({ state }: { state: BrowseState }) {
-  const { dates, freeze, frozenDay, later, pickedLater, selectedDate } = state;
+  const { dates, later, pause, pauses, pickedLater, selectedDate } = state;
+  // The nearest one she can see, while the chosen day is free.
+  const named =
+    pause === null ? pauses.find((span) => dates.some((date) => isFrozen(date, span))) : undefined;
   return (
     <>
       <DayStrip
         booked={(date) => state.booked.has(date)}
         dates={state.strip}
-        frozen={(date) => isFrozen(date, freeze)}
+        frozen={(date) => pauseOn(date, pauses) !== null}
         onSelect={state.setSelectedDate}
         selected={selectedDate}
         today={state.today}
@@ -46,9 +50,7 @@ export function BrowseDays({ state }: { state: BrowseState }) {
           )
         }
       />
-      {freeze !== null && !frozenDay && dates.some((date) => isFrozen(date, freeze)) ? (
-        <FrozenLegend freeze={freeze} />
-      ) : null}
+      {named === undefined ? null : <FrozenLegend freeze={named} />}
     </>
   );
 }
@@ -121,7 +123,7 @@ export function BrowseBody({
   selectedId?: string | null;
   state: BrowseState;
 }) {
-  const { freeze, refreshControl, selectedDate, visibleSessions } = state;
+  const { pause, refreshControl, selectedDate, visibleSessions } = state;
   const scrolled = (style: object, child: ReactNode, testID?: string) =>
     scroll ? (
       <FootScrollView contentContainerStyle={style} refreshControl={refreshControl} testID={testID}>
@@ -131,13 +133,13 @@ export function BrowseBody({
       <Fragment>{child}</Fragment>
     );
 
-  if (state.frozenDay && freeze !== null) {
+  if (pause !== null) {
     return scrolled(
       styles.list,
       <FrozenDayCard
-        backOn={dayBackFromFreeze(freeze, state.dates)}
+        backOn={dayBackFromFreeze(pause, state.dates)}
         day={selectedDate}
-        freeze={freeze}
+        freeze={pause}
         onOpenFreeze={onOpenFreeze}
         onShowDay={state.setSelectedDate}
       />,
