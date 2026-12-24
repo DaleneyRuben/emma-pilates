@@ -80,6 +80,7 @@ export function LoginScreen({
 }: LoginScreenProps) {
   // The address the last refusal was for.
   const [rejected, setRejected] = useState<string | null>(null);
+  const [unanswered, setUnanswered] = useState(false);
   // Until the launch's own prompt answers, only the logo shows (canvas Main, iOS-1).
   const [autoPrompting, setAutoPrompting] = useState(biometricLock?.autoPrompt === true);
   // A development build mounts effects twice; the phone takes one prompt at a time.
@@ -114,9 +115,17 @@ export function LoginScreen({
   });
   const submitLogin = handleSubmit(async (values) => {
     setRejected(null);
+    setUnanswered(false);
     // Follow-up 340: the password stays as typed, so the phone can offer to
     // save it once she is in.
-    const result = await onSubmit(values);
+    let result: Awaited<ReturnType<typeof onSubmit>>;
+    try {
+      result = await onSubmit(values);
+    } catch {
+      // 1-28: no answer, or a server failure, ended with nothing said.
+      setUnanswered(true);
+      return;
+    }
 
     if (result?.status === "rejected") {
       setRejected(values.email.trim().toLowerCase());
@@ -172,6 +181,9 @@ export function LoginScreen({
                 ) : (
                   <FormAlert surface="sheet">El correo o la contraseña no son correctos.</FormAlert>
                 )}
+                {unanswered ? (
+                  <FormAlert surface="sheet">No pudimos entrar. Revisa tu conexión.</FormAlert>
+                ) : null}
                 {retryAfterSeconds > 0 ? (
                   <WaitNotice
                     message={limitLogin}

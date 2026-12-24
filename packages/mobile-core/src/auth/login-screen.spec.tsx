@@ -15,6 +15,21 @@ async function submitLogin(onSubmit: jest.Mock) {
 }
 
 describe("LoginScreen", () => {
+  // 1-28: the server down or out of reach ended with nothing said.
+  it("says it could not sign in when the request gets no answer", async () => {
+    const failure = "No pudimos entrar. Revisa tu conexión.";
+    const onSubmit = jest.fn().mockRejectedValueOnce(new Error("Login failed with 500"));
+    const screen = await submitLogin(onSubmit);
+
+    expect(await screen.findByText(failure)).toBeOnTheScreen();
+    expect(screen.getByLabelText("Correo electrónico")).toHaveProp("value", "ana@example.com");
+
+    onSubmit.mockResolvedValueOnce({ status: "rejected" });
+    await fireEvent.press(screen.getByRole("button", { name: "Iniciar sesión" }));
+    await waitFor(() => expect(screen.queryByText(failure)).toBeNull());
+    expect(screen.getByText("El correo o la contraseña no son correctos.")).toBeOnTheScreen();
+  });
+
   // Follow-up 288 A (owner 2026-11-21): the studio's logo names the screen,
   // «Emma Pilates Studio» to a screen reader, with no tagline.
   it("names Emma Pilates Studio with the logo, without the tagline", async () => {

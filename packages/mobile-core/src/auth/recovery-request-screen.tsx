@@ -4,6 +4,7 @@ import { Text } from "../ui/text";
 import { FormField } from "../ui/form-field";
 import { InlineError } from "../ui/inline-error";
 import { PrimaryButton } from "../ui/primary-button";
+import { isEmailAddress } from "./email-address";
 import { AuthenticationScreen, authStyles } from "./auth-layout";
 import { FormAlert, WaitNotice } from "./auth-parts";
 import { serverWaitSeconds, type AuthenticationApi } from "./authentication-api";
@@ -31,7 +32,7 @@ export function RecoveryRequestScreen({
   async function submit() {
     setFailure(null);
 
-    if (!email.includes("@")) {
+    if (!isEmailAddress(email)) {
       setError("Escribe un correo electrónico válido.");
       return;
     }

@@ -12,6 +12,7 @@ import { FormAlert, SecondaryButton, WaitNotice } from "./auth-parts";
 import { CheckEmailSheet, type CheckEmailSheetKind } from "./check-email-sheet";
 import { serverWaitSeconds, type AuthenticationApi } from "./authentication-api";
 import { useMountedAt } from "../time/mounted-at";
+import { isEmailAddress } from "./email-address";
 import { formatCountdown, useCountdown } from "./countdown";
 import { limitKeepsCurrentLink } from "./request-limit-copy";
 import { BouncedEmailCard } from "./unconfirmed-email-card";
@@ -251,7 +252,7 @@ export function CorrectEmailScreen({
   async function submit() {
     setFailure(null);
 
-    if (!email.includes("@")) {
+    if (!isEmailAddress(email)) {
       setError("Escribe un correo electrónico válido.");
       return;
     }

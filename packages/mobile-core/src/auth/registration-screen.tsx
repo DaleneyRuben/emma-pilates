@@ -15,6 +15,7 @@ import { PhoneField, type PhoneValue } from "../ui/phone-field";
 import { PrimaryButton } from "../ui/primary-button";
 import { Text } from "../ui/text";
 import { colors, spacing } from "../ui/tokens";
+import { isEmailAddress } from "./email-address";
 import { AuthenticationScreen } from "./auth-layout";
 import { FormAlert, WaitNotice } from "./auth-parts";
 import { serverWaitSeconds, type AuthenticationApi } from "./authentication-api";
@@ -104,7 +105,7 @@ export function RegistrationScreen({
 
   // C6 B: a short error under each marked field; the alert icon leads it (lote 2: no «!»).
   const nameError = submitted && name.trim() === "" ? "Escribe tu nombre" : undefined;
-  const emailError = submitted && !email.includes("@") ? "Escribe un correo válido" : undefined;
+  const emailError = submitted && !isEmailAddress(email) ? "Escribe un correo válido" : undefined;
   const phoneMistake = phoneProblem(phone.country, phone.digits);
   const phoneError =
     !submitted || phoneMistake === null
@@ -145,7 +146,7 @@ export function RegistrationScreen({
 
     if (
       name.trim() === "" ||
-      !email.includes("@") ||
+      !isEmailAddress(email) ||
       phoneMistake !== null ||
       password.length < minimumPasswordLength ||
       password !== confirmation ||
