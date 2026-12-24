@@ -9650,7 +9650,7 @@ B. **Web upload (W1/W2).** In **Dinero › Pagos** at 1440 and 420 px the
    the row's **⋯** menu). The panel
    **Factura** lists the payment, the NIT or CI, the name and the state, and a
    dashed box «Arrastra aquí la factura o elige un archivo» · «PDF, JPG o PNG,
-   hasta 10 MB». Drop a PDF: a progress bar, then the file card «PDF · n KB ·
+   hasta 10 MB»; a touch screen reads «Elige un archivo». Drop a PDF: a progress bar, then the file card «PDF · n KB ·
    subida por Paola Mendoza · fecha», **Descargar** (saves it under its own
    name), **Reemplazar** and **Quitar factura**. A `.docx` or a file over
    10 MB says «Este archivo no sirve. Sube un PDF, JPG o PNG de hasta 10 MB.»
