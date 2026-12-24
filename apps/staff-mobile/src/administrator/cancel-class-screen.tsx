@@ -29,6 +29,7 @@ import { useMemo, useState } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { bodyScroll, RowCard } from "../ui/card-pieces";
+import { readFailed } from "../query-reads";
 import { useStaffFetcher } from "../staff-fetcher";
 import { BackBar } from "../ui/back-bar";
 import { BranchField } from "../ui/branch-field";
@@ -210,7 +211,7 @@ export function CancelClassScreen() {
       </View>
       {sessions.isPending ? (
         <LoadingState label="Cargando clases" />
-      ) : sessions.isError ? (
+      ) : readFailed(sessions) ? (
         <QueryFailure
           label="No pudimos cargar las clases."
           onRetry={() => void sessions.refetch()}

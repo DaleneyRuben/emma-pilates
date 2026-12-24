@@ -56,7 +56,9 @@ async function loadSameDayAlternatives(
     undefined,
     fetcher,
   );
-  return (response.status === 200 ? response.data : [])
+  // A failed read is an error, never a day with no other classes.
+  if (response.status !== 200) throw new Error("same_day_classes_failed");
+  return response.data
     .filter(
       (session) =>
         session.id !== booking.sessionId &&
