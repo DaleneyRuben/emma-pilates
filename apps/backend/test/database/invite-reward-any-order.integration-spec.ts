@@ -1,5 +1,5 @@
 import { openGuestPassForVerifiedClient } from '../../src/booking/payments/open-verified-guest-pass';
-import { createWaitingGuestPassJob } from '../../src/booking/payments/open-waiting-guest-passes';
+import { createHostRewardJob } from '../../src/booking/payments/reward-hosts-without-pass';
 import { createPrismaVoidPayment } from '../../src/booking/payments/prisma-void-payment';
 import { recordNotification } from '../../src/notifications/prisma-notification-store';
 import {
@@ -55,7 +55,7 @@ describe('the class of a host whose friend paid before activating', () => {
     );
   };
   const work = (day: string) =>
-    createWaitingGuestPassJob(
+    createHostRewardJob(
       world.prisma,
       () => at(day),
       recordNotification,
