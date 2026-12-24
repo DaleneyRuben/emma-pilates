@@ -222,6 +222,7 @@ export function RegistrationScreen({
         <WaitNotice
           message={limitKeepsAnyLink}
           remainingSeconds={waitSeconds}
+          tone="ink"
           waitLabel="Podrás intentarlo en"
         />
       ) : null}

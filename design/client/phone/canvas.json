@@ -596,7 +596,7 @@
    "y": 6476,
    "w": 390,
    "h": 844,
-   "title": "C13u · Evaluación · ya usaste la de este mes"
+   "title": "C13u · Evaluación · sin horarios, con la gratis ya usada"
   },
   "C13d-evaluacion-gratis-reservada.dc.html": {
    "x": 2350,
@@ -2418,13 +2418,6 @@
    "h": 844,
    "title": "C12k3 · Mi plan · clase de invitada usada y un plan ya pagado"
   },
-  "C12h2-mi-plan-congelar-no-disponible-fin-del-plan.dc.html": {
-   "x": 3290,
-   "y": 21916,
-   "w": 390,
-   "h": 844,
-   "title": "C12h2 · Mi plan · «Pausar plan» apagado por el fin del plan"
-  },
   "C12c3-mi-plan-congelamiento-en-revision-cerrado.dc.html": {
    "x": 3760,
    "y": 21916,
@@ -2536,13 +2529,6 @@
    "w": 390,
    "h": 844,
    "title": "C12j2 · Pausar plan · bloqueado: plan de menos de 90 días"
-  },
-  "C12j4-congelar-plan-plazo-terminado.dc.html": {
-   "x": 12220,
-   "y": 21916,
-   "w": 390,
-   "h": 844,
-   "title": "C12j4 · Pausar plan · bloqueado: el plazo para pausar terminó"
   },
   "C12q-congelar-plan-rechazo-sin-explicacion.dc.html": {
    "x": 12690,
@@ -2815,7 +2801,7 @@
    "y": 23460,
    "w": 390,
    "h": 844,
-   "title": "C13k4 · Evaluación · «¿Otra evaluación?» con el mes usado y sin horarios"
+   "title": "C13k4 · Evaluación · otra: sin horarios"
   },
   "C13k5-evaluacion-otra-horarios-distintos.dc.html": {
    "x": 8460,
@@ -3927,7 +3913,6 @@
   "C12b2-mi-plan-vencido-sin-precio.dc.html",
   "C12k2-mi-plan-invitada-usada.dc.html",
   "C12k3-mi-plan-invitada-usada-con-plan.dc.html",
-  "C12h2-mi-plan-congelar-no-disponible-fin-del-plan.dc.html",
   "C12c3-mi-plan-congelamiento-en-revision-cerrado.dc.html",
   "C12g-mi-plan-solicitud-retirada.dc.html",
   "C12g2-mi-plan-retiro-ya-decidido.dc.html",
@@ -3944,7 +3929,6 @@
   "C12o-congelar-plan-cargando.dc.html",
   "C12o2-congelar-plan-error.dc.html",
   "C12j2-congelar-plan-plan-de-menos-de-90-dias.dc.html",
-  "C12j4-congelar-plan-plazo-terminado.dc.html",
   "C12q-congelar-plan-rechazo-sin-explicacion.dc.html",
   "C12q2-congelar-plan-no-se-puede-congelar.dc.html",
   "C12q3-congelar-plan-fechas-no-validas.dc.html",
