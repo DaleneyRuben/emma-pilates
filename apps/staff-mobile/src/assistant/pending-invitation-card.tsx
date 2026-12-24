@@ -200,6 +200,7 @@ export function PendingInvitationCard({
           <WaitNotice
             {...resendLimitNotice(accountLimited)}
             remainingSeconds={waitSeconds}
+            tone="ink"
             surface="card"
           />
         ) : null}

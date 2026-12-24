@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, waitFor } from "@testing-library/react-native";
+import { cleanup, fireEvent, waitFor, within } from "@testing-library/react-native";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
 
 import { jsonResponse } from "../test-support";
@@ -85,6 +85,10 @@ describe("The staff Account's email limit (BE-013, follow-up 78)", () => {
     expect(
       screen.getByTestId("wait-notice-clock", { includeHiddenElements: true }),
     ).toBeOnTheScreen();
+    // Audit 2-94 (decision P20): waiting is not an error.
+    expect(within(screen.getByTestId("wait-notice")).getByRole("alert")).toHaveStyle({
+      color: "#4A4A4A",
+    });
     expect(screen.getByRole("button", { name: "Crear cuenta" })).toBeDisabled();
     expect(screen.getByLabelText("Correo electrónico")).toHaveDisplayValue("ana@example.com");
     expect(screen.queryByText("No pudimos crear la cuenta. Inténtalo de nuevo.")).toBeNull();

@@ -221,6 +221,7 @@ export function NewClientScreen() {
                 <WaitNotice
                   message={accountEmailLimitMessage}
                   remainingSeconds={waitSeconds}
+                  tone="ink"
                   waitLabel="Podrás intentarlo en"
                 />
               ) : null}
