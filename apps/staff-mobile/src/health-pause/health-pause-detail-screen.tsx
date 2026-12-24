@@ -143,7 +143,14 @@ function EndPause({ client, pause }: { client: PausedClient; pause: HealthPauseD
  * ended it is only read, and administration can erase its note (NP-boton);
  * until then it is changed, ended or removed here.
  */
-export function HealthPauseDetailScreen({ route }: { route: { params: HealthPauseDetailParams } }) {
+export function HealthPauseDetailScreen({
+  onErased,
+  route,
+}: {
+  /** Beside the list: its own notice gives way to «Nota borrada». */
+  onErased?: () => void;
+  route: { params: HealthPauseDetailParams };
+}) {
   const client = pausedClientOf(route.params);
   const { pauseId } = route.params;
   const navigation = useNavigation<PauseNavigation>();
@@ -153,8 +160,6 @@ export function HealthPauseDetailScreen({ route }: { route: { params: HealthPaus
   const pause = list?.pauses.find(({ id }) => id === pauseId);
   // The role seen: administration viewing the app as coordination only reads it.
   const administrator = useMobileIdentity().session?.role === "administrator";
-  // Gone at once, also if reading her pauses again fails.
-  const [erasedId, setErasedId] = useState<string | null>(null);
   const [notice, setNotice] = useState(false);
   return (
     <PauseStep
@@ -186,7 +191,7 @@ export function HealthPauseDetailScreen({ route }: { route: { params: HealthPaus
               <ValueRow compact key={label} label={label} value={value} />
             ))}
           </RowCard>
-          {pause.note === null || erasedId === pause.id ? null : (
+          {pause.note === null ? null : (
             <>
               <RowCard label="Nota">
                 <View style={styles.note}>
@@ -197,9 +202,10 @@ export function HealthPauseDetailScreen({ route }: { route: { params: HealthPaus
               {administrator && !canEndPause(pause) ? (
                 <ErasePauseNote
                   onErased={() => {
-                    setErasedId(pause.id);
+                    onErased?.();
                     setNotice(true);
                   }}
+                  clientId={client.clientId}
                   pauseId={pause.id}
                 />
               ) : null}

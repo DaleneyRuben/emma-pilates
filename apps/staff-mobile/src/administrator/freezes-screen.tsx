@@ -177,7 +177,12 @@ export function FreezesScreen({ route }: { route?: { params?: { notice?: string 
                 />
               </DetailPanel>
             ) : (
-              <PauseDetailPanel key={panel.chosenId} onClose={panel.close} params={chosenHealth} />
+              <PauseDetailPanel
+                key={panel.chosenId}
+                onClose={panel.close}
+                onErased={forgetNotice}
+                params={chosenHealth}
+              />
             )
           }
           list={

@@ -1,5 +1,8 @@
+import { ApiReadError } from "@pilates/mobile-core";
 import { fireEvent, render, waitFor, within } from "@testing-library/react-native";
 import type { FreezeReviewDto } from "@pilates/api-contracts";
+
+import { Dimensions } from "react-native";
 
 import App from "../../App";
 import { approvedFreeze } from "../administrator/freeze-fixtures";
@@ -22,14 +25,21 @@ const healthRow: FreezeReviewDto = {
 
 async function openPause(
   role: "administrator" | "coordinator",
-  { state = "ended", status = 200 }: { state?: "active" | "ended"; status?: number } = {},
+  {
+    readsAfter = true,
+    state = "ended",
+    status = 200,
+  }: { readsAfter?: boolean; state?: "active" | "ended"; status?: number } = {},
 ) {
   let note: string | null = noteText;
   const fetcher = pauseFetcher(role, {
     "/api/v1/administrator/payments/pending": () => jsonResponse([]),
     "/api/v1/administrator/freezes": () => jsonResponse([]),
     "/api/v1/administrator/freezes/decided": () => jsonResponse([healthRow]),
-    [pausesPath]: () => jsonResponse(pausesOf([{ ...activePause, note, state }])),
+    [pausesPath]: () => {
+      if (note === null && !readsAfter) throw new ApiReadError(500, "internal_error");
+      return jsonResponse(pausesOf([{ ...activePause, note, state }]));
+    },
     [`DELETE ${erasePath}`]: () => {
       if (status === 200) note = null;
       return jsonResponse({ id: "pause-1" }, status);
@@ -84,6 +94,36 @@ describe("the note of a health pause that is over", () => {
     expect(sheet.getByRole("button", { name: "Borrar nota" })).toBeEnabled();
     expect(screen.getByText(noteText)).toBeOnTheScreen();
     expect(screen.queryByText("Nota borrada")).toBeNull();
+  });
+
+  it("does not come back when her pauses cannot be read again", async () => {
+    const { screen } = await openPause("administrator", { readsAfter: false });
+    await fireEvent.press(screen.getByRole("button", { name: "Borrar nota" }));
+    const sheet = within(await screen.findByTestId("erase-pause-note"));
+    await fireEvent.press(sheet.getByRole("button", { name: "Borrar nota" }));
+    expect(await screen.findByText("Nota borrada")).toBeOnTheScreen();
+
+    await fireEvent.press(screen.getByRole("button", { name: "Volver a Pausas" }));
+    await fireEvent.press(
+      await screen.findByRole("button", { name: "Ver la pausa de Andrea Rocha" }),
+    );
+    expect(await screen.findByTestId("health-pause-facts")).toBeOnTheScreen();
+    expect(screen.queryByText(noteText)).toBeNull();
+  });
+
+  it("is erased beside the list on a tablet", async () => {
+    jest
+      .spyOn(Dimensions, "get")
+      .mockReturnValue({ width: 1024, height: 1366, scale: 2, fontScale: 1 });
+    const { screen } = await openPause("administrator");
+    await fireEvent.press(screen.getByRole("button", { name: "Borrar nota" }));
+    const sheet = within(await screen.findByTestId("erase-pause-note"));
+    await fireEvent.press(sheet.getByRole("button", { name: "Borrar nota" }));
+
+    expect(await screen.findByText("Nota borrada")).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "Pausas" })).toBeOnTheScreen();
+    expect(screen.queryByText(noteText)).toBeNull();
+    jest.restoreAllMocks();
   });
 
   // The role is the one seen, so administration viewing as coordination has none either.
