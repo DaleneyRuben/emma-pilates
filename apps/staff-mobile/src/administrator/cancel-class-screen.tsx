@@ -33,7 +33,7 @@ import { readFailed } from "../query-reads";
 import { useStaffFetcher } from "../staff-fetcher";
 import { BackBar } from "../ui/back-bar";
 import { BranchField } from "../ui/branch-field";
-import { capacityLine, fullLabel, isFull } from "../ui/capacity-text";
+import { fewPlacesOrBooked, fullLabel, isFull } from "../ui/capacity-text";
 import { DayStrip, DayStripAction } from "../ui/day-strip";
 import { FilterChips } from "../ui/filter-chips";
 import { SessionRow } from "../ui/session-row";
@@ -259,7 +259,7 @@ export function CancelClassScreen() {
               detailIcon={allBranches ? "pin" : "person"}
               now={now}
               onPress={() => openSession(next)}
-              places={isFull(next) ? fullLabel : capacityLine(next)}
+              places={isFull(next) ? fullLabel : fewPlacesOrBooked(next)}
               placesChevron
               selected={split && next.id === panel.chosenId}
               startsAt={next.startsAt}
@@ -316,7 +316,12 @@ export function CancelClassScreen() {
             <DetailPanel onClose={panel.close}>
               <CancelSessionScreen
                 key={chosen.id}
-                route={{ params: { session: { ...chosen, branchName: branchNameOf(chosen) } } }}
+                route={{
+                  params: {
+                    besideList: allBranches ? "every-branch" : "one-branch",
+                    session: { ...chosen, branchName: branchNameOf(chosen) },
+                  },
+                }}
               />
             </DetailPanel>
           }

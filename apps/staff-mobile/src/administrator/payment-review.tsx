@@ -253,6 +253,7 @@ export function PaymentReview({
         <ClippedFormScrollView foot={pending && !inPanel ? "pinned" : "clip"}>
           <PaymentFacts inPanel={inPanel} payment={payment} pending={pending} />
           <PaymentReceiptCard
+            clientName={payment.clientName}
             hasReceipt={payment.receipt != null}
             joined={inPanel}
             receipt={receipt}

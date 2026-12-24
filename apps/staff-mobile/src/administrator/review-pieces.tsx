@@ -59,11 +59,14 @@ export function DataCard({
 /** D44/D43: the 600 hero, an optional face beside the Lora name, one white line. */
 export function PersonHero({
   face,
+  large = false,
   line,
   name,
   testID,
 }: {
   face?: ReactNode;
+  /** E-D43: a name alone is 28 with its line at 15; beside a face (E-D44), 26 and 14. */
+  large?: boolean;
   line: string;
   name?: string;
   testID: string;
@@ -73,12 +76,12 @@ export function PersonHero({
       {name === undefined ? null : (
         <View style={styles.identity}>
           {face}
-          <Text style={styles.name} tone="onRose" variant="cifra">
+          <Text style={styles.name} tone="onRose" variant={large ? "codigo-28" : "cifra"}>
             {name}
           </Text>
         </View>
       )}
-      <Text tone="onRose" variant="compacto">
+      <Text tone="onRose" variant={large ? "cuerpo" : "compacto"}>
         {line}
       </Text>
     </View>

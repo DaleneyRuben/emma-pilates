@@ -176,6 +176,8 @@ describe("freeze review", () => {
 
       for (const line of lines) expect(await screen.findByText(line)).toBeOnTheScreen();
       expect(screen.queryByText("Esta pausa ya fue decidida.")).toBeNull();
+      // Audit 2-41: the notice says why, so the card does not repeat it.
+      expect(screen.queryByText("Motivo del rechazo")).toBeNull();
       expect(screen.queryByRole("button", { name: "Aprobar" })).toBeNull();
       expect(screen.queryByRole("button", { name: "Rechazar con un motivo" })).toBeNull();
     },

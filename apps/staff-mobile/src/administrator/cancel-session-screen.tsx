@@ -30,7 +30,6 @@ import { BackBar } from "../ui/back-bar";
 import { capacityLine } from "../ui/capacity-text";
 import type { CancelSessionParams } from "../navigation/staff-route-params";
 import { dayHeading } from "../ui/session-time";
-import { useIsTablet } from "../ui/use-is-tablet";
 import { ValueRow } from "../ui/value-row";
 import { AdministratorApiError, createAdministratorApi } from "./administrator-api";
 import type { CancellableSession } from "./cancel-class-screen";
@@ -92,7 +91,8 @@ function refusal(error: unknown): string {
  */
 export function CancelSessionScreen({ route }: { route: { params: CancelSessionParams } }) {
   const { params } = route;
-  if ("session" in params) return <CancelSession session={params.session} />;
+  if ("session" in params)
+    return <CancelSession besideList={params.besideList} session={params.session} />;
   return <CancelSessionById sessionId={params.sessionId} />;
 }
 
@@ -119,13 +119,17 @@ function CancelSessionById({ sessionId }: { sessionId: string }) {
   );
 }
 
-function CancelSession({ session }: { session: CancelTarget }) {
+function CancelSession({
+  besideList,
+  session,
+}: {
+  besideList?: "every-branch" | "one-branch";
+  session: CancelTarget;
+}) {
   const navigation = useNavigation<CancelSessionNavigation>();
   const fetcher = useStaffFetcher();
   const queryClient = useQueryClient();
   const api = useMemo(() => createAdministratorApi(fetcher), [fetcher]);
-  // E-D14T: the filters beside the panel already name the Branch.
-  const tablet = useIsTablet();
   const [submitting, setSubmitting] = useState(false);
   const [cancelled, setCancelled] = useState<Cancelled | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
@@ -194,9 +198,12 @@ function CancelSession({ session }: { session: CancelTarget }) {
           <Text variant="titulo-bloque">{session.classTypeName}</Text>
           <Text variant="cuerpo">{`${day} · ${time}`}</Text>
           <Text variant="cuerpo">
-            {tablet ? session.trainerName : `${session.trainerName} · ${session.branchName}`}
+            {/* E-D14T: the list beside it names the Branch in its filter and says the places. */}
+            {besideList === "one-branch"
+              ? session.trainerName
+              : `${session.trainerName} · ${session.branchName}`}
           </Text>
-          <Text variant="cuerpo">{capacityLine(session)}</Text>
+          {besideList === undefined ? <Text variant="cuerpo">{capacityLine(session)}</Text> : null}
         </View>
         {empty ? null : (
           <RowCard label="Qué va a pasar">

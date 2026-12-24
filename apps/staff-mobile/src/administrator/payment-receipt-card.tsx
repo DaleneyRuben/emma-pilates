@@ -9,6 +9,7 @@ import {
   surfaces,
   Text,
 } from "@pilates/mobile-core";
+import { firstName } from "../notifications/review-notices";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
@@ -41,10 +42,12 @@ export type PaymentReceipt = ReturnType<typeof usePaymentReceipt>;
  * `joined` is right under the panel's amount (E-D04T): one line between them.
  */
 export function PaymentReceiptCard({
+  clientName,
   hasReceipt,
   joined = false,
   receipt,
 }: {
+  clientName: string;
   hasReceipt: boolean;
   joined?: boolean;
   receipt: PaymentReceipt;
@@ -101,6 +104,8 @@ export function PaymentReceiptCard({
         aspectRatio={receipt.data?.aspectRatio ?? 1}
         label="Comprobante ampliado"
         onClose={() => setEnlarged(false)}
+        // E-D04g
+        title={`Confirmar pago de ${firstName(clientName)} · comprobante`}
         uri={uri}
         visible={enlarged}
       />

@@ -128,13 +128,14 @@ export function ReviewFreezeScreen({
         <NoticeRow bordered danger message={notice.text} testID="review-freeze-error" />
       </View>
     ) : notice?.tone === "info" ? (
-      <NoticeRow bordered icon="info" message={notice.text} testID="review-freeze-error" />
+      <NoticeRow bordered message={notice.text} testID="review-freeze-error" />
     ) : decidedElsewhere !== undefined ? (
       <NoticeRow
         bordered
-        icon="info"
+        icon={freeze.state === "refused" || freeze.state === "withdrawn" ? "info" : "check"}
         message={decidedElsewhere.reason ?? decidedElsewhere.line}
         soft
+        strong={decidedElsewhere.reason === undefined}
         testID="review-freeze-decided"
         title={decidedElsewhere.reason === undefined ? undefined : decidedElsewhere.line}
       />
@@ -171,7 +172,10 @@ export function ReviewFreezeScreen({
       <FootColumn style={[styles.column, tablet && styles.tablet]}>
         {header}
         <FootColumnScrollView contentContainerStyle={bodyScroll.content} style={bodyScroll.scroll}>
-          <FreezeReviewCard freeze={freeze} />
+          <FreezeReviewCard
+            freeze={freeze}
+            refusalReasonShown={decidedElsewhere?.reason === undefined}
+          />
           {error}
           {decision === undefined ? null : (
             <View
