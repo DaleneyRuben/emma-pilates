@@ -40,6 +40,12 @@ env:
     timeout: 20000
 - takeScreenshot: fix227-cash-founder-price
 - tapOn: "Paquete de 8 clases, Bs 476, antes Bs 560"
+- extendedWaitUntil:
+    visible:
+      id: "payment-method-cash"
+    timeout: 15000
+- tapOn:
+    id: "payment-method-cash"
 - scrollUntilVisible:
     element:
       id: "cash-confirm"

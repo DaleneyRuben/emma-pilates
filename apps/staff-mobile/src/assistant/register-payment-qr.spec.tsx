@@ -190,6 +190,7 @@ describe("Registrar pago by QR (S10)", () => {
         jsonResponse({ code: "payment_pending_exists" }, 409),
     });
 
+    await fireEvent.press(screen.getByRole("radio", { name: "Efectivo" }));
     await fireEvent.press(screen.getByRole("button", { name: "Confirmar Bs 560 en efectivo" }));
 
     const notice = await screen.findByTestId("payment-in-review");

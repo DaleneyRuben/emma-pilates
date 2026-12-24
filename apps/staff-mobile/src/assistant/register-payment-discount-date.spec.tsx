@@ -57,6 +57,7 @@ describe("the amount of the chosen start date at the desk", () => {
     ).toBeOnTheScreen();
     const block = within(screen.getByTestId("payment-charge-block"));
     expect(block.getByText("Descuento · −Bs 84")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("radio", { name: "Efectivo" }));
     expect(screen.getByRole("button", { name: "Confirmar Bs 476 en efectivo" })).toBeOnTheScreen();
 
     await fireEvent.press(screen.getByTestId(`start-date-${late}`));

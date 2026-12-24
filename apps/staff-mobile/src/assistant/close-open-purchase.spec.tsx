@@ -81,6 +81,7 @@ const charge = { name: "Confirmar Bs 476 en efectivo" };
 async function askToClose(options?: Parameters<typeof openSale>[0]) {
   const { closed, screen: rendering } = openSale(options);
   const screen = await rendering;
+  await fireEvent.press(await screen.findByRole("radio", { name: "Efectivo" }));
   await waitFor(() => expect(screen.getByRole("button", charge)).toBeEnabled());
   await fireEvent.press(screen.getByRole("button", charge));
   await screen.findByText(inTheWay);
@@ -130,8 +131,7 @@ describe("closing the purchase that stops a sale", () => {
           : jsonResponse({ amountDueCentavos: 47_600, heldUntil: null }),
     });
     const screen = await rendering;
-    await waitFor(() => expect(screen.getByRole("button", charge)).toBeEnabled());
-    await fireEvent.press(screen.getByRole("radio", { name: /^QR/ }));
+    await fireEvent.press(await screen.findByRole("radio", { name: /^QR/ }));
     await screen.findByText(inTheWay);
     await fireEvent.press(screen.getByRole("button", { name: "Cerrar su compra" }));
     await fireEvent.press(await screen.findByRole("button", { name: "Cerrar compra" }));

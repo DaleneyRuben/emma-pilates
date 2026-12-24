@@ -92,8 +92,8 @@ const paymentProblems: Record<string, string> = {
 
 /**
  * S10 «Registrar pago», staff pick E3 C: what is collected on top, Efectivo
- * or QR as large options, «Empieza» as a strip of days, «Pide factura» as a
- * switch, and one button. Cash confirms at once; QR shows the studio QR,
+ * or QR as large options with neither chosen on entry (15A), «Empieza» as a
+ * strip of days, «Pide factura» as a switch, and one button. Cash confirms at once; QR shows the studio QR,
  * takes a photo, and sends it from the same button. Once one way is pending
  * the other is off (FIX-028).
  */
@@ -113,7 +113,7 @@ export function ConfirmCashPaymentScreen({
   const hold = useQrHold(api, clientId);
   const branches = useCashBranches();
   const branchId = branches.branch?.id ?? null;
-  const [method, setMethod] = useState<PaymentMethod>("cash");
+  const [method, setMethod] = useState<PaymentMethod | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [asking, setAsking] = useState<Asking>("cash");
   const [failure, setFailure] = useState<string | null>(null);
@@ -183,6 +183,12 @@ export function ConfirmCashPaymentScreen({
     }
   };
 
+  // 15A: with no QR to show neither way stays chosen, and her place goes back.
+  const unchoose = () => {
+    setMethod(null);
+    hold.release();
+  };
+
   // Everything the desk asks of the API goes at the amount on screen. When it
   // is another one, «El precio cambió» asks before trying again (ADR-0019).
   const attempt = async (
@@ -202,6 +208,7 @@ export function ConfirmCashPaymentScreen({
         error instanceof AssistantApiError ? priceChangeOf(error.problem, shownCentavos) : null;
       if (change === null) {
         price.settle();
+        if (kind === "show-qr") unchoose();
         refuse(error, fallback);
         return;
       }
@@ -289,7 +296,7 @@ export function ConfirmCashPaymentScreen({
   const keepNewPrice = () => {
     price.settle();
     // The QR on screen was for another amount: it is asked for again.
-    if (asking === "show-qr") payInCash();
+    if (asking === "show-qr") unchoose();
   };
 
   if (sent !== null) {
@@ -318,18 +325,24 @@ export function ConfirmCashPaymentScreen({
   }
 
   const cash = method === "cash";
+  const qr = method === "qr";
   const name = clientName.trim().split(/\s+/)[0] ?? clientName;
 
   return (
     <Screen style={styles.screen}>
-      {/* E-P02T: the back link spans the screen at the gutter; the form is centred. */}
-      <BackBar back="Elige un plan" onBack={() => navigation.goBack()} title="Registrar pago" />
+      {/* 15A: the back link and the title keep the edges of the centred form. */}
+      <BackBar
+        back="Elige un plan"
+        onBack={() => navigation.goBack()}
+        tabletWidth={520}
+        title="Registrar pago"
+      />
       <CenteredCard maxWidth={520} style={styles.column}>
         <ClippedFormScrollView>
           <PaymentChargeBlock
             clientName={clientName}
             clientPhoto={clientPhoto}
-            pending={!cash && closedLine === null}
+            pending={qr && closedLine === null}
             quote={quote}
           />
           {closedLine !== null ? (
@@ -348,7 +361,7 @@ export function ConfirmCashPaymentScreen({
                 }}
                 selected={method}
               />
-              {cash ? null : (
+              {!qr ? null : (
                 <>
                   <StudioQrCard />
                   <FrontDeskReceiptCard

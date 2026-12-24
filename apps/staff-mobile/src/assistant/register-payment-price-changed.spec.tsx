@@ -89,6 +89,7 @@ describe("a price that changes at the desk", () => {
   it("asks again before a cash sale at another price", async () => {
     const { calls, screen } = await openAtDiscount({ cash: [refused, recorded] });
 
+    await fireEvent.press(screen.getByRole("radio", { name: "Efectivo" }));
     await fireEvent.press(screen.getByRole("button", { name: "Confirmar Bs 476 en efectivo" }));
     expect(await screen.findByText("El precio cambió")).toBeOnTheScreen();
     expect(screen.getByText("Avísale a Lucía antes de cobrar.")).toBeOnTheScreen();
@@ -103,6 +104,7 @@ describe("a price that changes at the desk", () => {
   it("keeps the new price on the form after «Volver»", async () => {
     const { screen } = await openAtDiscount({ cash: [refused] });
 
+    await fireEvent.press(screen.getByRole("radio", { name: "Efectivo" }));
     await fireEvent.press(screen.getByRole("button", { name: "Confirmar Bs 476 en efectivo" }));
     await fireEvent.press(await screen.findByTestId("price-changed-back"));
 
@@ -135,6 +137,41 @@ describe("a price that changes at the desk", () => {
       await screen.findByText("No pudimos mostrar el QR. Inténtalo de nuevo."),
     ).toBeOnTheScreen();
     expect(screen.queryByTestId("studio-qr-card")).toBeNull();
+    // 15A: neither way stays chosen; she touches QR again.
+    expect(screen.queryByRole("radio", { checked: true })).toBeNull();
+    expect(screen.getByRole("button", { name: "Elige cómo paga" })).toBeDisabled();
+  });
+
+  it("leaves neither way chosen when the QR fails after cash", async () => {
+    const { calls, qr, screen } = await openAtDiscount({
+      hold: [() => jsonResponse({ code: "internal_error" }, 500)],
+    });
+
+    await fireEvent.press(screen.getByRole("radio", { name: "Efectivo" }));
+    await qr();
+    await screen.findByText("No pudimos mostrar el QR. Inténtalo de nuevo.");
+    expect(screen.queryByRole("radio", { checked: true })).toBeNull();
+    // The hold may have been written although its reply was lost.
+    await waitFor(() => expect(calls).toEqual(["hold 476", "release"]));
+  });
+
+  it("leaves neither way chosen when the QR's new price is closed, and keeps the day", async () => {
+    const { calls, qr, screen } = await openAtDiscount(
+      { hold: [refused] },
+      { "/api/v1/studio-rules": () => jsonResponse({ ...studioRules, openingDate: "2099-12-07" }) },
+    );
+    await fireEvent.press(await screen.findByTestId("start-date-2099-12-09"));
+
+    await qr();
+    await fireEvent.press(await screen.findByTestId("price-changed-back"));
+
+    expect(await screen.findByRole("button", { name: "Elige cómo paga" })).toBeDisabled();
+    expect(screen.queryByRole("radio", { checked: true })).toBeNull();
+    expect(screen.queryByText("Por confirmar")).toBeNull();
+    expect(screen.getByTestId("start-date-2099-12-09")).toHaveProp("accessibilityState", {
+      selected: true,
+    });
+    expect(calls).toEqual(["hold 476", "release"]);
   });
 
   it("gives the held place back on cash and on leaving, never after the sale", async () => {

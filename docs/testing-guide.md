@@ -2030,8 +2030,8 @@ under «Planes disponibles» at their full price, with no Credit notice
 187 E3): her initials, «Mariana Peña · <plan>», «A cobrar» and the amount
 large, «N clases · Bs …» (the list price) and «Descuento · −Bs N» when there
 is a founder price. «Cómo paga» offers two large options, **Efectivo**
-(«Entra a la caja de hoy») and **QR** («Subes el comprobante»); the chosen
-one is Rosa profundo. «Empieza» is a strip of days (on a renewal, «el actual
+and **QR**, with neither chosen on entry: tap **Efectivo** (15A, Test 287 C);
+the chosen one is Rosa profundo. «Empieza» is a strip of days (on a renewal, «el actual
 vence el …» beside it). **Pide factura** is a switch («Sin factura si no la
 pide» while off; PAY-007): on, it shows NIT o CI and Nombre o razón social,
 prefilled from her last sale («Datos de su última compra. Confírmalos con la
@@ -16198,4 +16198,6 @@ A. **The Administrator's Inicio (8D).** The payments to confirm lead; under them
 
 B. **Titles over their column on a tablet (10A).** The title, its line above and the bell share the left and right edges of what is under them: Mis pagos, the Coordinator's Inicio and Mi agenda (560), Hoy (640), Cerrar caja and Caja cerrada (520, the title does not jump when it closes). The same while they load and when they could not. Beside an open class, evaluation or month the title stays at the screen's left, over the list. A phone is as before.
 
-Specs: `administrator-home.spec.tsx`, `home-box.spec.tsx`; `screen-header.spec.tsx`, `staff-pay-tablet.spec.tsx`, `coordinator-home.spec.tsx`, `today-screen.spec.tsx`, `cash-close-tablet.spec.tsx`, `agenda-loading.spec.tsx`, `trainer-agenda-week.spec.tsx`, `agenda-next-appointment.spec.tsx`.
+C. **Cash or QR at the desk (15A).** As Assistant or Coordinator, open a Client, **Registrar pago** and a Plan. «Cómo paga» shows Efectivo and QR, each with its icon, and neither chosen; the button is off and reads «Elige cómo paga»; the Branch, with several, is «Sucursal de la venta» and the card on top has no «Por confirmar». Choose a day and **Pide factura** first: they stay when you choose. **Efectivo** gets a check, the Branch becomes «Sucursal donde recibes el efectivo» and the button **Confirmar Bs N en efectivo**. **QR** shows the QR and «Por confirmar». With the network off, tap QR: «No pudimos mostrar el QR. Inténtalo de nuevo.» stands over the button and neither way is chosen; the same after closing «El precio cambió» from QR. On a tablet and a landscape iPad the arrow and «Registrar pago» start where the card starts (520). On a phone of 320, or with the largest letters, the two ways stand one under the other.
+
+Specs: `administrator-home.spec.tsx`, `home-box.spec.tsx`; `payment-method-options.spec.tsx`, `register-payment-*.spec.tsx`, `coordinator-sale-form.spec.tsx`, `assistant-tablet.spec.tsx`; `screen-header.spec.tsx`, `staff-pay-tablet.spec.tsx`, `coordinator-home.spec.tsx`, `today-screen.spec.tsx`, `cash-close-tablet.spec.tsx`, `agenda-loading.spec.tsx`, `trainer-agenda-week.spec.tsx`, `agenda-next-appointment.spec.tsx`.

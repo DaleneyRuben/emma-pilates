@@ -197,8 +197,9 @@ describe("Assistant flows on a tablet", () => {
     expect(screen.getByTestId("assistant-centered-card")).toHaveStyle({
       maxWidth: 520,
     });
-    // E-P02T, E-P06T: the back link spans the screen; only the body is centred.
-    expect(insideCenteredColumn(screen.getByTestId("back-bar-block"))).toBe(false);
+    // 15A: the back link and the title keep the form's edges.
+    expect(screen.getByTestId("back-bar-block-content")).toHaveStyle({ maxWidth: 520 });
+    await fireEvent.press(screen.getByRole("radio", { name: "Efectivo" }));
     await fireEvent.press(screen.getByRole("button", { name: "Confirmar Bs 560 en efectivo" }));
     await waitFor(() => {
       expect(screen.getByText("¡Pago registrado!")).toBeOnTheScreen();
