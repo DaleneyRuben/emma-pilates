@@ -30,8 +30,9 @@ import { ClientProfileForm } from "./client-profile-form";
 import { CloseClientAccountAction } from "./close-client-account-action";
 import { HealthPauseAction } from "./health-pause/health-pause-action";
 import { HealthPauseBlock } from "./health-pause/health-pause-block";
-import { firstNameOf, isLivePause } from "./health-pause/health-pause-copy";
+import { firstNameOf } from "./health-pause/health-pause-copy";
 import { healthPausesQueryOptions } from "./health-pause/health-pause-queries";
+import { wholePauses } from "./health-pause/whole-pauses";
 
 // Her actions, together at the end of Resumen. The Coordinator only corrects
 // the name and phone (ADR-0102). A deactivated account keeps only the
@@ -104,9 +105,7 @@ function ClientSummary({
     ...healthPausesQueryOptions(client.id),
     enabled: hadPlan,
   });
-  const live = (health.data?.pauses ?? [])
-    .filter(isLivePause)
-    .sort((one, other) => one.startsOn.localeCompare(other.startsOn));
+  const live = wholePauses(health.data?.pauses ?? []);
   const paused = isPaused(client);
   // She has a pause, and which kind it is was never read.
   const unknownPause = client.planPause != null && health.data === undefined;

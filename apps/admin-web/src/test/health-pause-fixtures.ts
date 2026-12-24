@@ -70,3 +70,60 @@ export const healthPause = (
     ...extra,
   };
 };
+
+/**
+ * Five days on the Plan she had and twenty-one on the one she renewed with,
+ * both written by the sale at the same instant.
+ */
+export const splitPause = (
+  daysAgo: number,
+): [first: HealthPauseDto, rest: HealthPauseDto] => {
+  const today = boliviaToday();
+  const whole = healthPause(daysAgo);
+  const eve = addDays(whole.startsOn, 4);
+  const from = addDays(eve, 1);
+  const sale = {
+    changedAt: "2026-11-27T19:00:00.000Z",
+    changedByName: "Camila Rojas",
+  };
+  const stateOf = (startsOn: string, endsOn: string) =>
+    endsOn < today ? "ended" : startsOn > today ? "scheduled" : "active";
+  return [
+    {
+      ...whole,
+      state: stateOf(whole.startsOn, eve),
+      endsOn: eve,
+      canBookFrom: from,
+      planEndsOn: eve,
+      changes: [
+        ...whole.changes,
+        {
+          ...sale,
+          kind: "changed",
+          startsOn: whole.startsOn,
+          endsOn: eve,
+          planEndsOn: eve,
+        },
+      ],
+    },
+    {
+      ...whole,
+      id: "6d000000-0000-5000-8000-000000000002",
+      version: 1,
+      state: stateOf(from, whole.endsOn),
+      startsOn: from,
+      planName: "Paquete de 12 clases",
+      planEndsOnBefore: "2026-12-29",
+      planEndsOn: "2027-01-19",
+      changes: [
+        {
+          ...sale,
+          kind: "granted",
+          startsOn: from,
+          endsOn: whole.endsOn,
+          planEndsOn: "2027-01-19",
+        },
+      ],
+    },
+  ];
+};
