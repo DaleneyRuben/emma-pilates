@@ -404,7 +404,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     flexDirection: "row",
     gap: spacing.md,
-    minHeight: 52,
+    minHeight: 64,
   },
   rowLabel: { flex: 1 },
   review: {

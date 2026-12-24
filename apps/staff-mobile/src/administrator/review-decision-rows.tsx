@@ -46,7 +46,7 @@ export function decisionRows(payment: PaymentReviewDto) {
       <PlainRow
         detail={formatDateTime(observedAt)}
         face={name === "" ? undefined : <PersonAvatar name={name} photoUri={null} size={40} />}
-        icon="pause"
+        icon="clock"
         key="observed"
         // AFT-013 (decision 5.3): «Observado» reads as the action she took.
         label={name === "" ? "El dinero no llegó" : `El dinero no llegó · ${name}`}

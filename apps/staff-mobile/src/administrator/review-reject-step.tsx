@@ -115,15 +115,15 @@ export function ReviewRejectStep({
 const styles = StyleSheet.create({
   card: { ...surfaces.controls, gap: spacing.smLg },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
-  // E-D05: the message box, 112 high; 2 pt rosa profundo once it holds a message.
+  // E-D05: the message box, 112 high; an ink border, 2 pt once it holds a message.
   message: {
     backgroundColor: colors.card,
-    borderColor: colors.borderStrong,
+    borderColor: colors.text,
     borderRadius: radii.inset,
     borderWidth: 1,
     minHeight: 112,
     padding: spacing.mdLg,
     textAlignVertical: "top",
   },
-  messageFilled: { borderColor: colors.primary, borderWidth: 2 },
+  messageFilled: { borderWidth: 2 },
 });

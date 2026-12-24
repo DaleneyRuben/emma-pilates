@@ -42,6 +42,7 @@ export function DaysOffRejectStep({
           label={`Motivo para ${firstNameOf(dayOff.nutritionistName)}`}
           multiline
           onChangeText={setReason}
+          style={styles.message}
           value={reason}
         />
       </View>
@@ -60,5 +61,7 @@ export function DaysOffRejectStep({
 }
 
 const styles = StyleSheet.create({
+  // E-D11, E-D44a.
+  message: { minHeight: 112, textAlignVertical: "top" },
   card: surfaces.controls,
 });

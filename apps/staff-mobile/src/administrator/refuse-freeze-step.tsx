@@ -66,6 +66,7 @@ export function RefuseFreezeStep({
             multiline
             onChangeText={setMessage}
             optional={!refusalNeedsMessage(reason)}
+            style={styles.message}
             value={message}
           />
         </View>
@@ -95,6 +96,8 @@ export function RefuseFreezeStep({
 }
 
 const styles = StyleSheet.create({
+  // E-D11, E-D44a.
+  message: { minHeight: 112, textAlignVertical: "top" },
   card: { ...surfaces.controls, gap: spacing.smLg },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
   notice: {

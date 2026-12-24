@@ -140,7 +140,7 @@ function ReviewedRow({
       accessibilityLabel={`${payment.clientName}, ${describeSale(payment)}, ${amount}. ${line}`}
       detail={describeSale(payment)}
       detailSecond={line}
-      detailSecondIcon={paused ? "pause" : rejected ? "cross" : "check"}
+      detailSecondIcon={paused ? "clock" : rejected ? "cross" : "check"}
       // Small decisions (E-D02b, E-D02bT): two lines, not «…»; the glyph keeps the first.
       detailSecondLines={2}
       detailSecondStrong
