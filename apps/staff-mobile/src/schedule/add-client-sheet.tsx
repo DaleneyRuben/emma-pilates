@@ -21,6 +21,7 @@ import { AssistantApiError } from "../assistant/assistant-api";
 import { canBookFor, classesLeftLabel, planStartsAfter } from "../assistant/bookable-classes";
 import { bookingRefusalOf } from "../assistant/booking-refusals";
 import { ClientSearchField, SearchHint, useClientSearch } from "../assistant/client-search-parts";
+import { readFailed } from "../query-reads";
 import { useStaffFetcher } from "../staff-fetcher";
 import { PersonRow } from "../ui/person-row";
 
@@ -163,7 +164,7 @@ function SearchSheet({
 }
 
 /**
- * E-H12b: her classes left, or «Sin plan activo»; E1-agregar: the day her Plan
+ * E-H12b: her classes left (none once she used them all), or «Sin plan activo»; E1-agregar: the day her Plan
  * starts when the class comes before it. Neither of these two rows opens.
  */
 function ResultRow({
@@ -180,6 +181,7 @@ function ResultRow({
   const view = overview.data?.status === 200 ? overview.data.data.subscription : undefined;
   const planStartsOn = planStartsAfter(view, classStartsAt);
   const bookable = canBookFor(view) && planStartsOn === null;
+  const hasPlan = view?.status === "active" || view?.status === "expiring_soon";
   const detail =
     view === undefined
       ? undefined
@@ -187,14 +189,20 @@ function ResultRow({
         ? `Su plan empieza el ${formatListDate(planStartsOn)}`
         : bookable
           ? classesLeftLabel(view.subscription)
-          : "Sin plan activo";
+          : hasPlan
+            ? classesLeftLabel(view.subscription)
+            : "Sin plan activo";
+  // Her file did not load: the row says so, and a tap asks for it again.
+  const failed = readFailed(overview);
   return (
     <PersonRow
       accessibilityLabel={client.name}
-      detail={detail}
+      detail={failed ? "No pudimos cargar a la clienta." : detail}
       face={<ClientFace fetcher={fetcher} name={client.name} photo={client.photo} size={40} />}
       name={client.name}
-      onPress={bookable ? () => onChoose(client) : undefined}
+      onPress={
+        failed ? () => void overview.refetch() : bookable ? () => onChoose(client) : undefined
+      }
       testID={`add-client-result-${client.id}`}
     />
   );

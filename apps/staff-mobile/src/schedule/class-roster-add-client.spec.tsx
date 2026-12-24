@@ -99,6 +99,36 @@ describe("Clase: «Agregar una clienta» (E-H12b–d)", () => {
     expect(confirm.queryByText(/Inténtalo de nuevo/)).toBeNull();
   });
 
+  // Audit 2-128: she has a Plan, only used up; a file that did not load is neither.
+  it("tells a used-up Plan and a file that did not load from having no Plan", async () => {
+    let fail = true;
+    const usedUp = {
+      ...expiredOverview,
+      client: mamani,
+      subscription: {
+        ...expiredOverview.subscription,
+        status: "active",
+        subscription: {
+          ...expiredOverview.subscription.subscription,
+          extraClasses: 0,
+          remainingClassAllowance: 0,
+        },
+      },
+    };
+    const { screen } = await openClass("assistant", assistant, {
+      "/api/v1/assistant/clients/client-mamani": () =>
+        fail ? jsonResponse({ code: "internal", status: 500 }, 500) : jsonResponse(usedUp),
+    });
+    const sheet = await search(screen, "Agregar una clienta");
+
+    expect(await sheet.findByText("No pudimos cargar a la clienta.")).toBeOnTheScreen();
+    fail = false;
+    await fireEvent.press(sheet.getByTestId("add-client-result-client-mamani"));
+
+    expect(await sheet.findByText("0 clases disponibles")).toBeOnTheScreen();
+    expect(sheet.queryByText("Sin plan activo")).toBeNull();
+  });
+
   it("finds a Client with her classes left and books her after asking", async () => {
     const book = jest.fn(() => jsonResponse({ id: "booking-new" }, 201));
     const { screen } = await openClass("assistant", assistant, {
