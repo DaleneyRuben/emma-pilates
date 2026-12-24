@@ -59,8 +59,8 @@ describe("Sueldos › Personal › Pagar", () => {
   const paid: unknown[] = [];
   beforeEach(() => {
     paid.length = 0;
+    server.use(...signedInHandlers());
     server.use(
-      ...signedInHandlers(),
       payrollStaffHandler(),
       ...salaryReceiptHandlers(),
       http.get(apiUrl(staffPayPath), () =>
@@ -296,5 +296,26 @@ describe("Sueldos › Personal › Pagar", () => {
       ),
     ).toBeInTheDocument();
     expect(invalidate).toHaveBeenCalledWith({ queryKey: staffPayKeyPrefix });
+  });
+
+  // 6-17: the month under it changes; the payment being written does not.
+  it("keeps the amount and the receipt when another month is read", async () => {
+    const { panel, user } = await openPanel("Sofía Mercado");
+    await attachSalaryReceipt(user, panel);
+    const amount = within(panel).getByLabelText("Monto");
+    await user.clear(amount);
+    await user.type(amount, "55");
+
+    await user.click(screen.getByRole("button", { name: "Mes anterior" }));
+    await waitFor(() =>
+      expect(
+        screen.queryByRole("status", { name: /Cargando/ }),
+      ).not.toBeInTheDocument(),
+    );
+    const same = screen.getByRole("region", { name: "Pagar a Sofía Mercado" });
+    expect(within(same).getByLabelText("Monto")).toHaveValue("55");
+    expect(
+      within(same).getByRole("button", { name: "Pagar Bs 55" }),
+    ).toBeEnabled();
   });
 });

@@ -110,6 +110,9 @@ function BranchSchedule({
   };
   const count = sessions.data?.length ?? 0;
   const beside = !useMediaQuery(tightWeekQuery);
+  // Where the open class goes beside the week; it is drawn once, below, so
+  // a narrower window moves it over the week with what was typed (3-A12-03).
+  const [column, setColumn] = useState<HTMLElement | null>(null);
   // Idea 7: whom to write to about each class cancelled on this visit. The
   // server says it once, so opening the class again still shows them.
   const [unreached, setUnreached] = useState<
@@ -155,6 +158,7 @@ function BranchSchedule({
         key={opened.id}
         session={opened}
         beside={beside}
+        column={column}
         branch={branch}
         onClose={close}
         onDone={done}
@@ -266,11 +270,11 @@ function BranchSchedule({
                 onOpen={openSession}
                 onCreate={create}
               />
-              {beside ? detail : null}
+              <div ref={setColumn} className="contents" />
             </div>
           </>
         )}
-        {beside ? null : detail}
+        {detail}
         {closingDays ? (
           <CloseDaysPanel
             branch={branch}

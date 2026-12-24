@@ -5,6 +5,7 @@ import { isForbidden } from "../components/page/is-forbidden";
 import { PageNotice } from "../components/page/page-notice";
 import { LoadingNotice, QueryFailure } from "../components/page/query-failure";
 import { useColumnFocus } from "../components/panel/use-column-focus";
+import { useMovableContent } from "../components/panel/use-movable-content";
 import {
   DetailColumn,
   type DetailHead,
@@ -287,6 +288,9 @@ export function CatalogPage<Row extends { id: string }>({
         ? panel.action.render(done)
         : renderForm?.(openRow, done);
 
+  // The form goes with its panel from beside the list to over it.
+  const { kept, slot } = useMovableContent(panelContent, panelKey, inColumn);
+
   return (
     <article className="flex flex-col gap-3 md:gap-5">
       <CatalogHeader
@@ -314,7 +318,7 @@ export function CatalogPage<Row extends { id: string }>({
             head={openRow === undefined ? undefined : detailHead?.(openRow)}
             onClose={close}
           >
-            {panelContent}
+            {slot}
           </DetailColumn>
         </div>
       ) : aside === undefined ? (
@@ -336,11 +340,10 @@ export function CatalogPage<Row extends { id: string }>({
             openRow === undefined ? undefined : panelDescription?.(openRow)
           }
         >
-          <div key={panelKey} className="flex flex-1 flex-col">
-            {panelContent}
-          </div>
+          <div className="flex flex-1 flex-col">{slot}</div>
         </SidePanel>
       )}
+      {kept}
     </article>
   );
 }

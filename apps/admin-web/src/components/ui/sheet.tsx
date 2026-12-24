@@ -3,6 +3,7 @@ import { X } from "./icons";
 import { Dialog as SheetPrimitive } from "radix-ui";
 import { useRef, type ComponentProps } from "react";
 import { cn } from "../../lib/cn";
+import { ownEvents } from "../panel/own-events";
 import { BodyScrollLock } from "./body-scroll-lock";
 
 // Side panels, the phone's full screens and its bottom sheets share the
@@ -68,6 +69,10 @@ export function SheetContent({
           }
         }}
         {...props}
+        onInteractOutside={(event) => {
+          if (ownEvents.has(event.detail.originalEvent)) event.preventDefault();
+          else props.onInteractOutside?.(event);
+        }}
       >
         <BodyScrollLock />
         {children}
