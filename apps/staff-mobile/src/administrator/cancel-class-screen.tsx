@@ -33,7 +33,7 @@ import { readFailed } from "../query-reads";
 import { useStaffFetcher } from "../staff-fetcher";
 import { BackBar } from "../ui/back-bar";
 import { BranchField } from "../ui/branch-field";
-import { fewPlacesOrBooked, fullLabel, isFull } from "../ui/capacity-text";
+import { fewPlacesOrBooked, fullLabel, isFull, sessionCapacity } from "../ui/capacity-text";
 import { DayStrip, DayStripAction } from "../ui/day-strip";
 import { FilterChips } from "../ui/filter-chips";
 import { SessionRow } from "../ui/session-row";
@@ -251,7 +251,7 @@ export function CancelClassScreen() {
             <TodayHero
               // Rule 13: the class's white drawing on the right of the card.
               classType={next.classTypeName}
-              accessibilityLabel={`${next.classTypeName} ${formatTimeRange(next.startsAt, next.endsAt)}${allBranches ? ` · ${branchNameOf(next)}` : ""}`}
+              accessibilityLabel={`${next.classTypeName} ${formatTimeRange(next.startsAt, next.endsAt)}${allBranches ? ` · ${branchNameOf(next)}` : ""}, ${next.trainerName}, ${sessionCapacity(next).label}`}
               // E-D12a: one branch is in the filters already, «Daniela Ortiz».
               detail={
                 allBranches ? `${branchNameOf(next)} · ${next.trainerName}` : next.trainerName
@@ -276,7 +276,7 @@ export function CancelClassScreen() {
               const branchName = allBranches ? session.branchName : branch.name;
               return (
                 <SessionRow
-                  accessibilityLabel={`${session.classTypeName} ${formatTimeRange(session.startsAt, session.endsAt)}${allBranches ? ` · ${branchName}` : ""}`}
+                  accessibilityLabel={`${session.classTypeName} ${formatTimeRange(session.startsAt, session.endsAt)}${allBranches ? ` · ${branchName}` : ""}, ${session.trainerName}, ${sessionCapacity(session).label}`}
                   key={session.id}
                   onPress={() => openSession(session)}
                   seats={session}

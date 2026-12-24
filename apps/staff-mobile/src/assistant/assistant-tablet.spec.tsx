@@ -35,9 +35,9 @@ async function selectLucia(routes: Parameters<typeof openClientSearch>[0]) {
   expect(screen.getByText(emptyPanel)).toBeOnTheScreen();
   await fireEvent.changeText(screen.getByPlaceholderText(searchField), "luc");
   await waitFor(() => {
-    expect(screen.getByRole("button", { name: "Ver clienta Lucía Fernández" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: /^Ver clienta Lucía Fernández/ })).toBeOnTheScreen();
   });
-  await fireEvent.press(screen.getByRole("button", { name: "Ver clienta Lucía Fernández" }));
+  await fireEvent.press(screen.getByRole("button", { name: /^Ver clienta Lucía Fernández/ }));
   await waitFor(() => {
     expect(screen.getByLabelText("Lucía Fernández")).toBeOnTheScreen();
   });
@@ -114,7 +114,7 @@ describe("Assistant flows on a tablet", () => {
     expect(screen.getByPlaceholderText(searchField)).toBeOnTheScreen();
     expect(screen.queryByText(emptyPanel)).toBeNull();
     expect(screen.queryByRole("button", { name: /^Volver/ })).toBeNull();
-    expect(screen.getByRole("button", { name: "Ver clienta Lucía Fernández" })).toBeSelected();
+    expect(screen.getByRole("button", { name: /^Ver clienta Lucía Fernández/ })).toBeSelected();
 
     await fireEvent.press(screen.getByTestId("client-overview-bookings"));
     await waitFor(() => {

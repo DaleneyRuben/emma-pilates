@@ -39,11 +39,13 @@ describe("Assistant Client flows", () => {
 
     await fireEvent.changeText(screen.getByPlaceholderText("Nombre, teléfono o correo"), "luc");
     await waitFor(() => {
-      expect(screen.getByRole("button", { name: "Ver clienta Lucía Fernández" })).toBeOnTheScreen();
+      expect(
+        screen.getByRole("button", { name: /^Ver clienta Lucía Fernández/ }),
+      ).toBeOnTheScreen();
     });
     expect(screen.getByText("🇧🇴 +591 70011001")).toBeOnTheScreen();
 
-    await fireEvent.press(screen.getByRole("button", { name: "Ver clienta Lucía Fernández" }));
+    await fireEvent.press(screen.getByRole("button", { name: /^Ver clienta Lucía Fernández/ }));
     await waitFor(() => {
       expect(screen.getByLabelText("Lucía Fernández")).toBeOnTheScreen();
     });

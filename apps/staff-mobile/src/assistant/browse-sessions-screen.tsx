@@ -158,7 +158,7 @@ export function BrowseSessionsScreen({ route }: { route: { params: ClientContext
     return (
       <SessionRow
         key={session.id}
-        accessibilityLabel={`${session.classTypeName} ${formatTimeRange(session.startsAt, session.endsAt)}, ${exception ?? places}`}
+        accessibilityLabel={`${session.classTypeName} ${formatTimeRange(session.startsAt, session.endsAt)}, ${session.trainerName}, ${exception ?? capacityLine(session)}`}
         exception={exception}
         note={exception === undefined ? fewPlacesNote(session) : undefined}
         onPress={() => openSession(session)}
@@ -257,7 +257,7 @@ export function BrowseSessionsScreen({ route }: { route: { params: ClientContext
               <TodayHero
                 // Rule 13: the class's white drawing on the right of the card.
                 classType={next.classTypeName}
-                accessibilityLabel={`${next.classTypeName} ${formatTimeRange(next.startsAt, next.endsAt)}, ${exceptionOf(next) ?? capacityLine(next)}`}
+                accessibilityLabel={`${next.classTypeName} ${formatTimeRange(next.startsAt, next.endsAt)}, ${next.trainerName}, ${exceptionOf(next) ?? capacityLine(next)}`}
                 // E-R01: the branch is in the filters already.
                 detail={next.trainerName}
                 now={now}

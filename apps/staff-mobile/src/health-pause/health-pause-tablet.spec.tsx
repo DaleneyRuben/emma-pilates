@@ -96,7 +96,7 @@ describe("Pausa por salud on a tablet", () => {
     await pickDay(screen, /Último día en pausa/, "dom 20 de diciembre", 1);
     await fireEvent.press(screen.getByRole("button", { name: "Continuar" }));
     await fireEvent.press(await screen.findByRole("button", { name: "Dar la pausa" }));
-    await fireEvent.press(screen.getByRole("button", { name: "Ver clienta Carolina Andrade" }));
+    await fireEvent.press(screen.getByRole("button", { name: /^Ver clienta Carolina Andrade/ }));
     await waitFor(() => expect(screen.getByTestId("client-overview-rows")).toBeOnTheScreen());
     await act(async () => answer(jsonResponse({ id: "pause-1" }, 201)));
 

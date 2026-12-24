@@ -57,7 +57,9 @@ async function openLuciaAsCoordinator(extra: Parameters<typeof routeFetcher>[0] 
   await fireEvent.press(await screen.findByTestId("tab-clients"));
   await waitFor(() => expect(screen.getByLabelText("Buscar clienta")).toBeOnTheScreen());
   await fireEvent.changeText(screen.getByPlaceholderText("Nombre, teléfono o correo"), "luc");
-  await fireEvent.press(await screen.findByRole("button", { name: "Ver clienta Lucía Fernández" }));
+  await fireEvent.press(
+    await screen.findByRole("button", { name: /^Ver clienta Lucía Fernández/ }),
+  );
   await waitFor(() => expect(screen.getByLabelText(lucia.name)).toBeOnTheScreen());
   return screen;
 }

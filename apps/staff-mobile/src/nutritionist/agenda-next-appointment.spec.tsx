@@ -74,7 +74,7 @@ describe("Nutritionist agenda: next appointment", () => {
     expect(screen.getByText(`${formatListDate(inDays(3))} · Seguimiento`)).toBeOnTheScreen();
     expect(screen.getByText("10:30")).toBeOnTheScreen();
     expect(screen.getByText(`${formatListDate(inDays(4))} · Primera evaluación`)).toBeOnTheScreen();
-    expect(screen.getByLabelText("11:15 Lucía Justiniano")).toBeOnTheScreen();
+    expect(screen.getByLabelText(/^11:15, 45 min, Lucía Justiniano, /)).toBeOnTheScreen();
     expect(screen.queryByText("Cancelar evaluación")).toBeNull();
   });
 

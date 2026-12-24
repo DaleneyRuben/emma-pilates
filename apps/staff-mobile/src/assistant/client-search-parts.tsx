@@ -275,9 +275,20 @@ export function ClientSearchResults({
       <IconRowGroup>
         {clients.map((client) => {
           const [contact, email] = contactLines(client.phone, client.email);
+          const tag =
+            client.accountStatus === "pending"
+              ? "Pendiente"
+              : client.pausedUntil
+                ? // E-C20c: whichever pause it is.
+                  "En pausa"
+                : client.planStartsOn
+                  ? planToStartLabel
+                  : undefined;
           return (
             <PersonRow
-              accessibilityLabel={`Ver clienta ${client.name}`}
+              accessibilityLabel={[`Ver clienta ${client.name}`, contact, email, tag]
+                .filter(Boolean)
+                .join(", ")}
               detail={contact}
               detailSecond={email}
               face={
@@ -289,14 +300,9 @@ export function ClientSearchResults({
               selected={client.id === selectedId}
               testID={`client-result-${client.id}`}
               trailing={
-                client.accountStatus === "pending" ? (
-                  <ExceptionPill style={styles.tag}>Pendiente</ExceptionPill>
-                ) : client.pausedUntil ? (
-                  // E-C20c: whichever pause it is.
-                  <ExceptionPill style={styles.tag}>En pausa</ExceptionPill>
-                ) : client.planStartsOn ? (
-                  <ExceptionPill style={styles.tag}>{planToStartLabel}</ExceptionPill>
-                ) : undefined
+                tag === undefined ? undefined : (
+                  <ExceptionPill style={styles.tag}>{tag}</ExceptionPill>
+                )
               }
             />
           );

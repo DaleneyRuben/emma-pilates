@@ -6652,12 +6652,17 @@ device is free:
    is 18 pt tall, and headings set a `lineHeight` only a little above the
    font size, so those are the places a glyph can clip. The Reservar day
    chips and the Trainer day strip do not fix a height and should grow.
+   Mis pagos' «3 clases sin asistencia · no se pagan todavía» wraps to two
+   lines.
 2. **Reading order.** The sampled buttons carry a Spanish label, and the
    decorative icons are hidden. On Reservar the card's label includes the
    class type, the time, the Trainer, and the seats (UX-017), so a reader
    does not have to find the seat pill. The Trainer card's label includes
    the time, the branch, and the booked count. The unread pill hides its
    digits where the tab or the row already speaks the count (UX-020, Test 9).
+   In the Staff app a reader hears all that the row shows on Pagos por
+   confirmar, Buscar clienta, «Agregar una clienta», «Reservar una clase» for
+   a Client, «Cancelar una clase», and the nutritionist's agenda.
 3. **Reduce Motion.** The loading logo already stays still: mobile reads
    `AccessibilityInfo.isReduceMotionEnabled` and skips the breath
    (`packages/mobile-core`, asserted in `loading-state.spec.tsx`), and the

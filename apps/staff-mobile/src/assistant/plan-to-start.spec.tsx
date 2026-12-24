@@ -114,7 +114,11 @@ describe("a Client whose paid Plan starts later", () => {
     await fireEvent.press(await screen.findByTestId("tab-clients", {}, { timeout: 10_000 }));
     await fireEvent.changeText(await screen.findByTestId("client-search-input"), "luc");
     await fireEvent.press(
-      await screen.findByRole("button", { name: "Ver clienta Lucía Fernández" }, { timeout: 5000 }),
+      await screen.findByRole(
+        "button",
+        { name: /^Ver clienta Lucía Fernández/ },
+        { timeout: 5000 },
+      ),
     );
 
     await waitFor(() => expect(screen.getByText("Por empezar")).toBeOnTheScreen());

@@ -148,7 +148,7 @@ describe("Hoy, the Assistant's first tab (E7 pick A)", () => {
 
     await fireEvent.changeText(screen.getByPlaceholderText("Nombre, teléfono o correo"), "luc");
     await fireEvent.press(
-      await screen.findByRole("button", { name: "Ver clienta Lucía Fernández" }),
+      await screen.findByRole("button", { name: /^Ver clienta Lucía Fernández/ }),
     );
     await waitFor(() => expect(screen.getByLabelText("Lucía Fernández")).toBeOnTheScreen());
   });
@@ -167,7 +167,7 @@ describe("Hoy, the Assistant's first tab (E7 pick A)", () => {
     expect(link()).toHaveStyle({ minHeight: 44 });
 
     await fireEvent.changeText(screen.getByPlaceholderText("Nombre, teléfono o correo"), "luc");
-    await screen.findByRole("button", { name: "Ver clienta Lucía Fernández" });
+    await screen.findByRole("button", { name: /^Ver clienta Lucía Fernández/ });
 
     expect(link()).toHaveStyle({ minHeight: 52 });
   });
@@ -214,7 +214,7 @@ describe("Hoy on the Assistant's tablet", () => {
     expect(insideCenteredColumn(screen.getByTestId("root-header"))).toBe(false);
     await fireEvent.changeText(screen.getByPlaceholderText("Nombre, teléfono o correo"), "luc");
     await fireEvent.press(
-      await screen.findByRole("button", { name: "Ver clienta Lucía Fernández" }),
+      await screen.findByRole("button", { name: /^Ver clienta Lucía Fernández/ }),
     );
     await waitFor(() => expect(screen.getByLabelText("Lucía Fernández")).toBeOnTheScreen());
     expect(screen.getByLabelText("Buscar clienta")).toBeOnTheScreen();
