@@ -94,7 +94,7 @@ export const createPrismaVoidPayment = (
       now: input.now,
     };
     // Before her pauses end with the plan: those it took from another go back.
-    const changedSince = await handBackCarriedPauses(transaction, {
+    await handBackCarriedPauses(transaction, {
       ...voided,
       paymentId: payment.id,
     });
@@ -119,11 +119,10 @@ export const createPrismaVoidPayment = (
       data: { endsOn, endedByVoid: true },
     });
     // First: what follows asks which plans she still has.
-    const cutPlans = await restorePlansCutBySale(
-      transaction,
-      { ...voided, paymentId: payment.id },
-      changedSince,
-    );
+    const cutPlans = await restorePlansCutBySale(transaction, {
+      ...voided,
+      paymentId: payment.id,
+    });
     await returnMovedClasses(transaction, {
       clientId: payment.clientId,
       paymentId: payment.id,

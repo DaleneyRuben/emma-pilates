@@ -18,6 +18,8 @@ import type { ActiveSubscriptionFacts } from './purchase-eligibility';
 import { resolveStartDate } from './start-date';
 import { loadActiveSubscription } from './subscription-allocation';
 import { computeSubscriptionTerm } from './subscription-term';
+import { usableDaysIn } from './usable-days';
+import { readClosedDays } from '../studio-closures/read-closed-days';
 
 type Transaction = Prisma.TransactionClient;
 
@@ -234,6 +236,11 @@ export const cutSubscription = async (
     });
   }
   const { actor } = input;
+  const usableDays = await usableDaysIn(
+    transaction,
+    { id: input.subscriptionId, ...current },
+    await readClosedDays(transaction),
+  );
   const pausedDays =
     input.keepsPausedDays === true
       ? {}
@@ -257,6 +264,7 @@ export const cutSubscription = async (
         expired,
         renewalStartsOn: civil(input.startsOn),
         paymentId: input.paymentId,
+        usableDays,
         ...pausedDays,
       },
     },

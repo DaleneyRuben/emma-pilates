@@ -192,4 +192,23 @@ describe('a pause that went with a renewal, and what came after', () => {
       ]);
     }
   });
+
+  it('joins a pause the first renewal took whole and the second split', async () => {
+    const { client, plan } = await paused('Entera y partida', '2026-11-29', [
+      '2026-09-24',
+      '2026-10-13',
+    ]);
+    const sales = [
+      await world.renew(client.clientId, '2026-09-21'),
+      await world.renew(client.clientId, '2026-09-28'),
+    ];
+    for (const sale of sales) await world.voidSale(sale);
+    expect((await world.datesOf(client))[0]).toBe('2026-09-01 → 2026-12-19');
+    await expect(world.livePauses(client.clientId)).resolves.toEqual([
+      expect.objectContaining({
+        subscriptionId: plan.id,
+        dates: '2026-09-24 → 2026-10-13',
+      }),
+    ]);
+  });
 });

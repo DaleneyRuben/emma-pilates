@@ -2,17 +2,8 @@ import type { Prisma } from '../../generated/prisma/client';
 import { FreezeState } from '../../generated/prisma/client';
 import type { AuditActor } from '../../system-identity/authentication/audit-actor';
 import { addCivilDays } from '../../time/bolivia-time';
-import {
-  pauseCarriedAction,
-  pausedDaysIn,
-  type PausedDays,
-} from '../health-pause/absorbed-days';
-import {
-  openDaysIn,
-  type CivilRange,
-  type ClosedDays,
-} from '../studio-closures/closed-days';
-import { readClosedDays } from '../studio-closures/read-closed-days';
+import { pauseCarriedAction } from '../health-pause/absorbed-days';
+import type { CivilRange } from '../studio-closures/closed-days';
 import type { CarriedPause } from './carry-pauses';
 
 type Transaction = Prisma.TransactionClient;
@@ -120,14 +111,15 @@ const handBackHealthPause = async (
   });
 };
 
-// A plan holds one Freeze, so the rest of a split one joins its first days.
+// A plan holds one Freeze, so the rest of a split one joins its first days. A
+// withdrawn rest has no days to join.
 const handBackFreeze = async (
   transaction: Transaction,
   plan: VoidedPlan,
-  freeze: Row,
+  freeze: Row & { state: FreezeState },
   carried: CarriedPause,
 ): Promise<void> => {
-  if (carried.splitFrom === null) {
+  if (carried.splitFrom === null || freeze.state === FreezeState.WITHDRAWN) {
     await transaction.freeze.update({
       where: { id: freeze.id },
       data: { subscriptionId: carried.from },
@@ -162,120 +154,63 @@ const readCarried = async (
       : [{ id: targetId, pause: metadata }],
   );
 
-// The cut days hold her pauses as they were at the cut. One that stayed on
-// the cut plan has given it since whatever it grew; one the sale took has
-// given it nothing. A day of theirs the studio closed since is not theirs any
-// more: the plan gets it back as a closed day.
-const daysChanged = async (
+// Voided too, its own sale says where it had taken the pause from. A half
+// that is still there keeps its place; one that went back names the first.
+const originOf = async (
   transaction: Transaction,
-  plan: VoidedPlan,
-  cut: { planId: string; pausedDays: Readonly<Record<string, number>> },
-  carried: readonly Carried[],
-  closed: ClosedDays,
-): Promise<number> => {
-  const daysNow = async (id: string, subscriptionId: string) => {
-    const row = await transaction.healthPause.findFirst({
-      where: { id, subscriptionId, deletedAt: null },
-      select: rowSelect,
+  { id, pause }: Carried,
+): Promise<CarriedPause | null> => {
+  const { endedByVoid, paymentId } =
+    await transaction.subscription.findUniqueOrThrow({
+      where: { id: pause.from },
+      select: { endedByVoid: true, paymentId: true },
     });
-    return row === null ? 0 : openDaysIn(row, closed);
-  };
-  let changed = 0;
-  for (const [id, then] of Object.entries(cut.pausedDays)) {
-    const taken = carried.find(
-      (item) => item.id === id || item.pause.splitFrom === id,
-    );
-    if (taken === undefined) {
-      changed += Math.min(0, (await daysNow(id, cut.planId)) - then);
-      continue;
-    }
-    const kept =
-      taken.pause.splitFrom === null ? 0 : await daysNow(id, cut.planId);
-    changed += kept + (await daysNow(taken.id, plan.subscriptionId)) - then;
-  }
-  for (const { id, pause } of carried) {
-    if (pause.kind !== 'freeze' || pause.from !== cut.planId) continue;
-    const row = await transaction.freeze.findFirst({
-      where: {
-        id,
-        subscriptionId: plan.subscriptionId,
-        state: FreezeState.APPROVED,
-        deletedAt: null,
-      },
-      select: rowSelect,
-    });
-    changed += (row === null ? 0 : openDaysIn(row, closed)) - pause.days;
-  }
-  return changed;
+  if (!endedByVoid) return pause;
+  if (paymentId === null) return null;
+  const before = (await readCarried(transaction, paymentId)).find(
+    (carried) => carried.id === (pause.splitFrom ?? id),
+  );
+  if (before === undefined) return null;
+  const origin = await originOf(transaction, before);
+  return (
+    origin && { ...origin, splitFrom: origin.splitFrom ?? pause.splitFrom }
+  );
 };
 
 /**
  * Undoes `carryPausesToPlan` when the sale is voided: each pause still on the
- * voided plan returns to the plan it came from. The answer is how many days
- * her pauses gained or lost since the sale cut each plan, which the days the
- * void gives back do not know.
+ * voided plan returns to the plan it came from, as it is by now. A Freeze a
+ * health pause withdrew goes too, so taking that pause off finds it there.
  */
 export const handBackCarriedPauses = async (
   transaction: Transaction,
   plan: VoidedPlan,
-): Promise<Map<string, number>> => {
-  const carried = await readCarried(transaction, plan.paymentId);
-  const cuts = await transaction.auditRecord.findMany({
-    where: {
-      actionCode: 'subscription.ended_early',
-      targetType: 'subscription',
-      correlationId: plan.paymentId,
-    },
-    select: { targetId: true, metadata: true },
-  });
-  const closed = await readClosedDays(transaction);
-  const changed = new Map<string, number>();
-  // A closure may have cut the same plan again under this sale.
-  const pausedDaysByPlan = new Map<string, PausedDays>();
-  for (const { targetId, metadata } of cuts) {
-    if (targetId === null) continue;
-    pausedDaysByPlan.set(targetId, {
-      ...pausedDaysByPlan.get(targetId),
-      ...pausedDaysIn(metadata),
-    });
-  }
-  for (const [planId, pausedDays] of pausedDaysByPlan) {
-    changed.set(
-      planId,
-      await daysChanged(
-        transaction,
-        plan,
-        { planId, pausedDays },
-        carried,
-        closed,
-      ),
-    );
-  }
-  for (const { id, pause } of carried) {
-    const standing = await transaction.subscription.count({
-      where: { id: pause.from, endedByVoid: false },
-    });
-    // That plan was voided too: the pause ends with this one.
-    if (standing === 0) continue;
+): Promise<void> => {
+  for (const carried of await readCarried(transaction, plan.paymentId)) {
+    const origin = await originOf(transaction, carried);
+    // No plan of those still stands: the pause ends with this one.
+    if (origin === null) continue;
     const where = {
-      id,
+      id: carried.id,
       subscriptionId: plan.subscriptionId,
       deletedAt: null,
     };
-    if (pause.kind === 'pause') {
+    if (origin.kind === 'pause') {
       const row = await transaction.healthPause.findFirst({
         where,
         select: rowSelect,
       });
       if (row !== null)
-        await handBackHealthPause(transaction, plan, row, pause);
+        await handBackHealthPause(transaction, plan, row, origin);
       continue;
     }
     const row = await transaction.freeze.findFirst({
-      where: { ...where, state: FreezeState.APPROVED },
-      select: rowSelect,
+      where: {
+        ...where,
+        state: { in: [FreezeState.APPROVED, FreezeState.WITHDRAWN] },
+      },
+      select: { ...rowSelect, state: true },
     });
-    if (row !== null) await handBackFreeze(transaction, plan, row, pause);
+    if (row !== null) await handBackFreeze(transaction, plan, row, origin);
   }
-  return changed;
 };
