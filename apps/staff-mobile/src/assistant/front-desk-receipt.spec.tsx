@@ -15,11 +15,11 @@ describe("front-desk receipt", () => {
     expect(
       screen.queryByText("Fotografíalo o elígelo de la galería si llegó por WhatsApp"),
     ).toBeNull();
-    // FIX-089: the sources are secondary buttons, Crema with a Rosa profundo outline.
+    // FIX-089: the sources are secondary buttons, Crema with an ink outline (audit 2-81).
     for (const name of ["Fotografiar comprobante", "Elegir de la galería"]) {
       expect(screen.getByRole("button", { name })).toHaveStyle({
         backgroundColor: "#FFFDFA",
-        borderColor: "#93615D",
+        borderColor: "#4A4A4A",
         borderWidth: 1.5,
       });
     }

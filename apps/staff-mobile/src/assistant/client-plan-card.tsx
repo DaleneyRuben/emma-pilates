@@ -65,7 +65,7 @@ export function ClientPlanCard({
           {`Empieza el ${formatListDate(subscription.startsOn)}`}
         </Text>
       ) : null}
-      <Text tone="onRose" variant="cuerpo">
+      <Text tone="onRose" variant="compacto">
         {endsLine(subscription, active)}
       </Text>
       {subscription.extraClassesLine ? (
@@ -91,9 +91,15 @@ const styles = StyleSheet.create({
     ...surfaces.emphasis,
     gap: spacing.smd,
     paddingHorizontal: spacing.xlSm,
-    paddingVertical: spacing.lgXl,
+    paddingBottom: spacing.lgXl,
+    paddingTop: spacing.lg,
   },
-  count: { alignItems: "baseline", flexDirection: "row", gap: spacing.smLg },
+  count: {
+    alignItems: "baseline",
+    flexDirection: "row",
+    gap: spacing.smLg,
+    marginTop: spacing.smd,
+  },
   plan: { flex: 1 },
   rule: { backgroundColor: colors.border, height: 1, marginTop: spacing.sm },
   top: { alignItems: "center", flexDirection: "row", gap: spacing.md },

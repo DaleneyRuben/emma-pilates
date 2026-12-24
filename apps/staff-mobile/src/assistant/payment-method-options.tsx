@@ -2,6 +2,7 @@ import { colors, Glyph, radii, spacing, StatePill, surfaces, Text } from "@pilat
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { CardLabel } from "../ui/card-pieces";
+import { useIsTablet } from "../ui/use-is-tablet";
 
 export type PaymentMethod = "cash" | "qr";
 
@@ -27,10 +28,15 @@ export function PaymentMethodOptions({
   onSelect: (method: PaymentMethod) => void;
   selected: PaymentMethod;
 }) {
+  const tablet = useIsTablet();
   return (
     <View style={styles.card}>
       <CardLabel>Cómo paga</CardLabel>
-      <View accessibilityLabel="Cómo paga" accessibilityRole="radiogroup" style={styles.row}>
+      <View
+        accessibilityLabel="Cómo paga"
+        accessibilityRole="radiogroup"
+        style={[styles.row, tablet && styles.rowTablet]}
+      >
         {options.map((option) => {
           const disabled = lockedTo !== null && lockedTo !== option.key;
           // A closed way is never drawn as chosen, and says why it is off.
@@ -43,7 +49,12 @@ export function PaymentMethodOptions({
               disabled={disabled}
               key={option.key}
               onPress={() => onSelect(option.key)}
-              style={[styles.option, filled && styles.chosen, disabled && styles.closed]}
+              style={[
+                styles.option,
+                tablet && styles.optionTablet,
+                filled && styles.chosen,
+                disabled && styles.closed,
+              ]}
               testID={`payment-method-${option.key}`}
             >
               {/* E-P02, E-P05: the chosen way's label carries a check at its end. */}
@@ -84,8 +95,11 @@ const styles = StyleSheet.create({
     gap: spacing.xxs,
     justifyContent: "center",
     minHeight: 64,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
+    paddingLeft: spacing.smLg,
+    paddingRight: spacing.sm,
+    paddingVertical: spacing.sm,
   },
-  row: { flexDirection: "row", gap: spacing.md },
+  optionTablet: { paddingLeft: spacing.mdLg },
+  row: { flexDirection: "row", gap: spacing.smd },
+  rowTablet: { gap: spacing.sm },
 });

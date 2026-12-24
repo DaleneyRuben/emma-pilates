@@ -30,6 +30,7 @@ import {
 import { TodayAgenda } from "./today-agenda";
 import { TodayPending } from "./today-pending";
 import { FootColumnScrollView } from "../ui/foot-column";
+import { useIsTablet } from "../ui/use-is-tablet";
 
 const refreshKeys = [
   getListSessionAvailabilityQueryKey(),
@@ -52,6 +53,7 @@ type TodayNavigation = {
  * coming, what is still to do, and the classes later in the day.
  */
 export function TodayScreen() {
+  const tablet = useIsTablet();
   const navigation = useNavigation<TodayNavigation>();
   const search = useClientSearch();
   const workspace = useAssistantWorkspace();
@@ -93,7 +95,7 @@ export function TodayScreen() {
   } else {
     day = (
       <FootColumnScrollView
-        contentContainerStyle={styles.day}
+        contentContainerStyle={[styles.day, tablet && styles.spaced]}
         refreshControl={refreshControl}
         style={styles.scroll}
       >
@@ -120,7 +122,7 @@ export function TodayScreen() {
         <RootHeader bell eyebrow={eyebrow} title={title} />
       </View>
       <CenteredCard maxWidth={640} reachesFoot>
-        <View style={styles.top}>
+        <View style={[styles.top, tablet && styles.spaced]}>
           {branch !== null && branches.options.length > 1 ? (
             <BranchField
               block={{ style: styles.branchCard, testID: "today-branch-card" }}
@@ -142,7 +144,7 @@ const styles = StyleSheet.create({
   branchCard: { paddingVertical: spacing.xs },
   header: { marginBottom: spacing.md },
   day: {
-    gap: spacing.md,
+    gap: spacing.sm,
     paddingBottom: spacing.xxl,
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.xs,
@@ -150,5 +152,7 @@ const styles = StyleSheet.create({
   screen: { paddingHorizontal: spacing.lg },
   // The day reaches the screen's sides so the cards' shadows show.
   scroll: { marginHorizontal: -spacing.lg },
-  top: { gap: spacing.md },
+  // The tablet boards keep 12 between the blocks (E-S01T), the phone 8.
+  spaced: { gap: spacing.md },
+  top: { gap: spacing.sm },
 });

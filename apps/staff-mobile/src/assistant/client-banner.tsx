@@ -26,10 +26,10 @@ export function ClientBanner({
   return (
     <View style={styles.banner} testID="client-banner">
       <ClientFace fetcher={fetcher} name={clientName} photo={clientPhoto} size={40} />
-      {/* Audit SB-16 (E-R12): a compacto sentence, the name in compacto-600. */}
+      {/* Audit SB-16 (E-R12): a compacto sentence, the name in 600. */}
       <Text style={styles.text} variant="compacto">
         {`${action} `}
-        <Text variant="compacto-600">{clientName}</Text>
+        <Text tone="ink" variant="enlace">{clientName}</Text>
         {detail === undefined ? null : ` · ${detail}`}
       </Text>
     </View>

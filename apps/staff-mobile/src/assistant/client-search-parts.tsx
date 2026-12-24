@@ -175,7 +175,7 @@ export function ClientSearchField({ search }: { search: ClientSearch }) {
   // focus rings it in 600 (E-S03). Its example stands upright (audit E12, kit `field`).
   return (
     <View style={[styles.field, (focused || text !== "") && styles.fieldActive]}>
-      <LineIcon color={colors.text} size={20} strokeWidth={1.7}>
+      <LineIcon color={colors.text} size={18} strokeWidth={1.7}>
         <Circle cx={11} cy={11} r={6.5} />
         <Path d="M16 16l4 4" />
       </LineIcon>
@@ -202,7 +202,7 @@ export function ClientSearchField({ search }: { search: ClientSearch }) {
           onPress={() => setText("")}
           style={styles.clear}
         >
-          <Glyph color={colors.textMuted} name="cross" size={16} strokeWidth={1.6} />
+          <Glyph color={colors.textMuted} name="cross" size={20} strokeWidth={1.6} />
         </Pressable>
       )}
     </View>
