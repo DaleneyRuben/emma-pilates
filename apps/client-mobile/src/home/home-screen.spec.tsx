@@ -329,6 +329,8 @@ describe("Client Home", () => {
     await waitFor(() => {
       expect(screen.getByText("Hola, Lucía")).toBeOnTheScreen();
     });
+    // Audit 5-03: promotions are not saved, so offline there is nothing to wait for.
+    expect(screen.queryByLabelText("Cargando promociones")).toBeNull();
     offline = false;
     await act(async () => {
       onlineManager.setOnline(true);

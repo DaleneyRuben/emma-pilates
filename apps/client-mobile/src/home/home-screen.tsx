@@ -169,7 +169,9 @@ export function HomeScreen() {
   } as const;
 
   const promotionCount = promotions.data?.status === 200 ? promotions.data.data.length : 0;
-  const promotionsShown = promotions.isPending || promotionCount > 0;
+  // Audit 5-03: offline the first read is paused, so nothing is on its way.
+  const promotionsLoading = promotions.isLoading;
+  const promotionsShown = promotionsLoading || promotionCount > 0;
   const leadBlock =
     ahead !== null && aheadLeads ? (
       <PlanToStartCard
@@ -209,7 +211,7 @@ export function HomeScreen() {
     );
   const promotionsBlock = (
     <PromotionsCarousel
-      loading={promotions.isPending}
+      loading={promotionsLoading}
       onImageMissing={() => void promotions.refetch()}
       promotions={promotions.data?.status === 200 ? promotions.data.data : []}
     />

@@ -17,6 +17,8 @@ describe("mobile query persistence", () => {
     expect(shouldPersistQuery(["/api/v1/bookings"])).toBe(true);
     expect(shouldPersistQuery(["/api/v1/clients/current/subscription"])).toBe(true);
     expect(shouldPersistQuery(["/api/v1/clients/current"])).toBe(true);
+    // Audit 5-03: without the branches the saved schedule had nowhere to show.
+    expect(shouldPersistQuery(["/api/v1/branches"])).toBe(true);
     expect(shouldPersistQuery(["/api/v1/sessions/session-1"])).toBe(false);
     expect(shouldPersistQuery(["/api/v1/notifications", { limit: 50 }])).toBe(false);
     expect(shouldPersistQuery(["/api/v1/payments"])).toBe(false);
