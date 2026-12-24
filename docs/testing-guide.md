@@ -5207,8 +5207,8 @@ the tap; wait for it before judging the screen.
 ## Test 50: submit buttons show they are working
 
 From the tap until the request answers, the button that sent it keeps its
-colour and size, shows a spinner in place of its label, ignores further
-taps, and screen readers hear it as busy (MOB-060, design follow-up 93).
+colour and size, shows a spinner beside its words (in its icon's place when
+it has one, audit 1-20), ignores further taps, and screen readers hear it as busy (MOB-060, design follow-up 93).
 Primary buttons spin white on Palo de rosa; the Error-outline destructive
 buttons («Cerrar mi cuenta», «Quitar horario») spin in Error; the solid
 Error buttons of `S12` and `S14` spin white; the outlined ones («Unirme a la
@@ -5225,7 +5225,8 @@ builds of Test 45 on the Android emulator, the iPhone 16 Pro, and the iPad
 Pro 11, in both apps.
 
 1. Client login as `lucia@example.com`: tap «Iniciar sesión». Expected: the
-   same rose button with a white spinner and no text until Home opens.
+   same rose button with a white spinner beside «Iniciar sesión» until Home
+   opens; the button keeps its size and the words stay on one line.
 2. Perfil → Editar → «Guardar cambios»: the same.
 3. Perfil → «Cerrar mi cuenta», type a **wrong** password (a right one
    closes the Account), tap «Cerrar mi cuenta». Expected: the white button
@@ -5236,6 +5237,9 @@ Pro 11, in both apps.
 Maestro's `clearKeychain` (the login subflows) clears the Simulator's whole
 keychain, so the other app on the same Simulator is signed out too; its
 screens then fail to load until it signs in again.
+
+Repeat steps 1 and 2 with the phone's largest text and on the narrowest
+phone: the button does not grow and its words do not wrap.
 
 Verified on 2026-10-15: steps 1 and 4 on the emulator, the iPhone 16 Pro,
 and the iPad Pro 11; step 2 on the emulator; step 3 on the emulator and the
