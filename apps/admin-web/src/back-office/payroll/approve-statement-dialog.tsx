@@ -23,10 +23,13 @@ import { staffPayKeyPrefix } from "./staff-pay/staff-pay-queries";
 const lower = (text: string) =>
   text.charAt(0).toLocaleLowerCase("es") + text.slice(1);
 
-// «por septiembre de 2026», «del 01/11/2026 al 17/11/2026», «por el 03/11/2026».
+// «por septiembre de 2026», «del 01/11/2026 al 17/11/2026», «por el mar 3 nov».
 const forPeriod = (periodText: string) => {
   if (periodText.startsWith("Del ")) return lower(periodText);
-  if (/^\d/.test(periodText)) return `por el ${periodText}`;
+  // One day starts with its weekday, «lun 23 nov» (3-A6-06).
+  if (/^(lun|mar|mié|jue|vie|sáb|dom) \d/.test(periodText)) {
+    return `por el ${periodText}`;
+  }
   return `por ${lower(periodText)}`;
 };
 

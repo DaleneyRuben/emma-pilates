@@ -53,6 +53,8 @@ describe("the report's period", () => {
     expect(changeLine(674_000, 601_000, "2026-10")).toBe("+12 % que octubre");
     expect(changeLine(570_950, 601_000, "2026-10")).toBe("−5 % que octubre");
     expect(changeLine(601_000, 601_000, "2026-10")).toBe("Igual que octubre");
+    // 3-A10-11: not the same, though it rounds to 0 %.
+    expect(changeLine(602_000, 601_000, "2026-10")).toBeNull();
     expect(changeLine(674_000, 0, "2026-10")).toBeNull();
   });
 });

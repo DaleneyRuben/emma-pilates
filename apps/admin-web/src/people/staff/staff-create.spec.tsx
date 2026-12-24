@@ -301,7 +301,7 @@ describe("AW24 Nuevo miembro on a desktop browser", () => {
 
     expect(
       await within(panel).findByText(
-        "Ya enviamos un correo a esa dirección hace poco. Inténtalo de nuevo en un momento.",
+        "Ya enviamos un correo a esa dirección hace poco. El enlace vigente sigue sirviendo.",
       ),
     ).toBeVisible();
   });

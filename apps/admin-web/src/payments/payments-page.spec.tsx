@@ -157,7 +157,7 @@ describe("AW28 Pagos on a desktop browser", () => {
         ),
       ),
     );
-    const { router, user } = renderAdmin("/dinero/pagos?page=2");
+    const { router, user } = renderAdmin("/dinero/pagos?status=all&page=2");
     await rowOf(/Lucía Fernández/);
 
     await user.type(
@@ -367,9 +367,8 @@ describe("AW28 Pagos on a narrow browser", () => {
     );
     expect(card).toMatchObject({ compact: true, labels: 0 });
     expect(card.detail).toContain("Paquete de 8 clases");
-    expect(
-      screen.getByRole("searchbox", { name: "Buscar por clienta" }),
-    ).toBeVisible();
+    // RW-pagos-cel: the few to review have no search (3-A5-04).
+    expect(screen.queryByRole("searchbox")).not.toBeInTheDocument();
     expect(statusChip("Por revisar · 6")).toHaveAttribute(
       "aria-pressed",
       "true",

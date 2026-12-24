@@ -14,7 +14,7 @@ const shortMonth = (month: string) => {
 export function IndicatorChart({
   points,
 }: {
-  points: readonly { month: string; sessionsHeld: number }[];
+  points: readonly { month: string; sessionsHeld: number | null }[];
 }) {
   return (
     <figure

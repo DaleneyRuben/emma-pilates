@@ -108,7 +108,8 @@ export function IndicatorsPage({ readOnly = false }: { readOnly?: boolean }) {
             <IndicatorChart
               points={series.map((item, index) => ({
                 month: item,
-                sessionsHeld: queries[index]?.data?.sessionsHeld ?? 0,
+                // 3-A10-12: a month still loading has no bar, not a zero.
+                sessionsHeld: queries[index]?.data?.sessionsHeld ?? null,
               }))}
             />
           )}

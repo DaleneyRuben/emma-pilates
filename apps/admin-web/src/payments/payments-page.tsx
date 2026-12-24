@@ -191,13 +191,16 @@ export function PaymentsPage({
               options={chipOptions(pendingCount, unissued.data)}
               onChange={(chip) => onSearchChange(chipSearch(chip))}
             />
-            <SearchFilter
-              label="Buscar por clienta"
-              value={search.q ?? ""}
-              onChange={(text) =>
-                onSearchChange({ q: text === "" ? undefined : text, page: 1 })
-              }
-            />
+            {/* RW-pagos: the few to review need no search (3-A5-04). */}
+            {search.status === "pending" && search.q === undefined ? null : (
+              <SearchFilter
+                label="Buscar por clienta"
+                value={search.q ?? ""}
+                onChange={(text) =>
+                  onSearchChange({ q: text === "" ? undefined : text, page: 1 })
+                }
+              />
+            )}
             {exportPayments.isError ? (
               <InlineError>
                 No pudimos exportar los pagos. Inténtalo de nuevo.

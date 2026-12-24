@@ -69,6 +69,9 @@ export function changeLine(
   const percent = Math.round(
     ((currentCentavos - previousCentavos) / previousCentavos) * 100,
   );
-  if (percent === 0) return `Igual que ${name}`;
+  // A change under half a point is neither «igual» nor «+0 %» (3-A10-11).
+  if (percent === 0) {
+    return currentCentavos === previousCentavos ? `Igual que ${name}` : null;
+  }
   return `${percent > 0 ? "+" : "−"}${Math.abs(percent)} % que ${name}`;
 }
