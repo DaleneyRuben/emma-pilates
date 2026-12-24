@@ -39,6 +39,7 @@ import { ReviewSections } from "../notifications/review-sections";
 import { useStaffFetcher } from "../staff-fetcher";
 import { bodyScroll } from "../ui/card-pieces";
 import { usePreviousScreenLabel } from "../ui/previous-screen-label";
+import { useIsTablet } from "../ui/use-is-tablet";
 
 const params = { limit: 50 };
 const queryKeys = [getListNotificationsQueryKey(params), getGetUnreadNotificationCountQueryKey()];
@@ -58,6 +59,7 @@ export function StaffNotificationsScreen() {
   const fetcher = useStaffFetcher();
   const role = useMobileIdentity().session?.role;
   const queryClient = useQueryClient();
+  const tablet = useIsTablet();
   const notifications = useListNotifications(params, {
     fetcher,
     query: { refetchOnMount: "always" },
@@ -162,7 +164,7 @@ export function StaffNotificationsScreen() {
         ) : undefined,
       )}
       <FootScrollView
-        contentContainerStyle={bodyScroll.content}
+        contentContainerStyle={[bodyScroll.content, tablet && styles.tablet]}
         refreshControl={refreshControl}
         style={bodyScroll.scroll}
         testID="notifications-scroll"
@@ -200,4 +202,6 @@ export function StaffNotificationsScreen() {
 
 const styles = StyleSheet.create({
   screen: { paddingHorizontal: spacing.lg },
+  // 560 of rows, over the content's own side padding (E-F07T, E-F33T).
+  tablet: { alignSelf: "center", maxWidth: 560 + 2 * spacing.lg, width: "100%" },
 });
