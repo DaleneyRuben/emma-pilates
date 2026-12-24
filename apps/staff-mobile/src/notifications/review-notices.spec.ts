@@ -210,6 +210,20 @@ describe("the Administrator's review and feedback notices", () => {
     });
   });
 
+  it("moves what is already settled under the decided ones (audit 2-175)", () => {
+    const plain = (id: string, type: string, resolved?: boolean) =>
+      ({ ...base, id, type, title: "t", message: "m", resolved }) as NotificationDto;
+    const split = splitStaffNotices([
+      plain("a", "salaries_due", true),
+      plain("b", "day_off_requested", true),
+      plain("c", "attendance_review", false),
+      plain("d", "salary_held"),
+    ]);
+
+    expect(split.pending.map((item) => item.id)).toEqual(["d", "c"]);
+    expect(split.decided.map((item) => item.id)).toEqual(["a", "b"]);
+  });
+
   it("says who wrote a comment and how it begins", () => {
     const notice = {
       ...base,
