@@ -158,6 +158,8 @@ describe("AW03 Editar clase on a desktop browser", () => {
     expect(await within(panel).findByLabelText("Día de la semana")).toHaveValue(
       "1",
     );
+    // 3-A2-08: her name stays, also if she no longer works at the Branch.
+    expect(within(panel).getByLabelText("Instructora")).toHaveValue(valeria.id);
     expect(within(panel).getByLabelText("Vigente desde")).toHaveValue(
       formatCivilDate(dayOfNextWeek(0)),
     );

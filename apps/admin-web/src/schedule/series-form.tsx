@@ -177,7 +177,18 @@ export function SeriesForm({
               <FormLabel>Instructora</FormLabel>
               <FormControl>
                 <Select {...field}>
-                  <TrainerOptions trainers={trainers.data ?? []} />
+                  <TrainerOptions
+                    trainers={trainers.data ?? []}
+                    current={
+                      session.trainerStaffMemberId ===
+                      schedule.trainerStaffMemberId
+                        ? {
+                            id: session.trainerStaffMemberId,
+                            name: session.trainerName,
+                          }
+                        : undefined
+                    }
+                  />
                 </Select>
               </FormControl>
               <FormMessage />
