@@ -69,7 +69,7 @@ export function TopBar() {
     }
     return (
       <header className="flex min-h-11 items-center gap-2.5">
-        <span className="min-w-0 flex-1 tipo-titulo-bloque whitespace-nowrap">
+        <span className="min-w-0 flex-1 tipo-titulo-bloque">
           Emma Pilates Studio
         </span>
         {wholeStudio ? null : <BranchSelector compact />}

@@ -216,7 +216,7 @@ export function DataTable<Row>({
                     header.column.columnDef.meta?.align === "right" &&
                       "text-right",
                     grid !== undefined &&
-                      "flex items-center p-0 first:pl-0 last:pr-0",
+                      "flex items-center p-0 whitespace-normal first:pl-0 last:pr-0",
                     grid !== undefined &&
                       header.column.columnDef.meta?.align === "right" &&
                       "justify-end",
