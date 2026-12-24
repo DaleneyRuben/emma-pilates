@@ -25,13 +25,14 @@ export function BrowseNotOpen({ openingDate }: { openingDate: string }) {
   const subscription = useGetCurrentClientSubscription({ fetcher });
   // The tab stays mounted: she comes back to it from the notice.
   useRefetchOnFocus([getGetStudioRulesQueryKey()]);
-  const { pending, standing } = usePaymentStanding(fetcher);
+  const { failed, pending, standing } = usePaymentStanding(fetcher);
   const status = subscription.data?.status === 200 ? subscription.data.data.status : undefined;
   const without =
     status !== undefined &&
     status !== "active" &&
     status !== "expiring_soon" &&
     !pending &&
+    !failed &&
     standing.kind !== "in_review";
   return (
     <Screen>

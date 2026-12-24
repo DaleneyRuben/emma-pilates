@@ -113,7 +113,10 @@ export function PlanDetailScreen({ route }: { route: { params: { planId: string 
   const [shown, setShown] = useState(0);
   const openPurchase = useChangePlan();
 
-  if (plan.isPending) {
+  // Audit 1.7.0, cause A: unread, a renewal was offered from today.
+  const planFailed = subscription.isError && subscription.data === undefined;
+
+  if (plan.isPending || subscription.isLoading) {
     return (
       <Screen style={styles.screen}>
         <ScreenTopBar
@@ -127,7 +130,7 @@ export function PlanDetailScreen({ route }: { route: { params: { planId: string 
     );
   }
 
-  if (plan.isError || plan.data.status !== 200) {
+  if (plan.isError || plan.data.status !== 200 || planFailed) {
     return (
       <Screen style={styles.screen}>
         <ScreenTopBar
@@ -136,7 +139,13 @@ export function PlanDetailScreen({ route }: { route: { params: { planId: string 
           onBack={() => navigation.goBack()}
           title="Detalle del plan"
         />
-        <QueryFailure label="No pudimos cargar el plan." onRetry={() => void plan.refetch()} />
+        <QueryFailure
+          label="No pudimos cargar el plan."
+          onRetry={() => {
+            void plan.refetch();
+            if (planFailed) void subscription.refetch();
+          }}
+        />
       </Screen>
     );
   }

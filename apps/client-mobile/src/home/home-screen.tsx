@@ -30,6 +30,7 @@ import { usePaymentStanding } from "../payments/payment-standing";
 import { freezeToAnnounce, HomeFreezeNotice } from "./home-freeze-notice";
 import { HomeBookButton } from "./home-book-button";
 import { HomeHeader } from "./home-header";
+import type { HomeNavigation } from "./home-navigation";
 import { HomeOpenPurchase } from "./home-open-purchase";
 import { HomeLoading } from "./home-loading";
 import { evaluationShortcut, referralShortcut } from "./home-format";
@@ -49,32 +50,11 @@ import { NextClassCard, nextBookedClass } from "./next-class-card";
 import { PhonePrompt } from "./phone-prompt";
 import { HomeStandingNotice } from "./home-standing-notice";
 import { ComingSoonShortcuts, PresaleHomeCard } from "../presale/presale-request";
-import { bookingList, type BookingListParams } from "../booking/booking-list";
+import { bookingList } from "../booking/booking-list";
 import { HomeFullWidth } from "./home-width";
 import { promotionCardMaxWidth } from "./promotion-image";
 import { PromotionsCarousel } from "./promotions-carousel";
-import { useHomeRefresh } from "./use-home-refresh";
-
-type HomeNavigation = {
-  navigate: {
-    (screen: "Booking", params: BookingListParams): void;
-    (screen: "Payment", params: { purchaseIntentId: string }): void;
-    (screen: "Plans", params: { purchaseClosed: true }): void;
-    (
-      screen:
-        | "Bookings"
-        | "Plans"
-        | "PaymentStatus"
-        | "RegularizePayment"
-        | "Subscription"
-        | "EvaluationAvailability"
-        | "Notifications"
-        | "ProfileTab"
-        | "Referrals",
-    ): void;
-    (screen: "ProfileTab", params: { screen: "Studio" | "StudioRules"; initial: false }): void;
-  };
-};
+import { serverFailed, useHomeRefresh } from "./use-home-refresh";
 
 export function HomeScreen() {
   const navigation = useNavigation<HomeNavigation>();
@@ -87,12 +67,18 @@ export function HomeScreen() {
   const promotions = useListPromotions(queryOptions);
   const bookings = useListUpcomingBookings(queryOptions);
   const studioRules = useStudioRules(fetcher);
-  const { pending: paymentPending, standing } = usePaymentStanding(fetcher);
+  const payment = usePaymentStanding(fetcher);
+  const { pending: paymentPending, standing } = payment;
   const openPurchase = useOpenPurchase(fetcher);
   const wide = useWideScreen();
   const { width: windowWidth } = useWindowDimensions();
   const { loadedProfile, loadedSubscription, offlineNotice, refetchHome, refreshControl } =
     useHomeRefresh(profile, subscription);
+
+  const retry = () => {
+    refetchHome();
+    if (payment.failed) void payment.query.refetch();
+  };
 
   // Follow-up 246: the hero waits for the Payment too, so a Client whose
   // receipt is in review never sees «Comprar un plan» flash first.
@@ -107,11 +93,22 @@ export function HomeScreen() {
     );
   }
 
-  if (loadedProfile === undefined || loadedSubscription === undefined) {
+  // Audit 1.7.0, cause A: a Payment the server failed to read may be in
+  // review, so without a Plan Inicio cannot offer to buy one. Out of reach,
+  // the last answers saved still show (FIX-011).
+  const holdsPlan =
+    loadedSubscription?.data.status === "active" ||
+    loadedSubscription?.data.status === "expiring_soon";
+
+  if (
+    loadedProfile === undefined ||
+    loadedSubscription === undefined ||
+    (serverFailed(payment.query) && !holdsPlan)
+  ) {
     return (
       <Screen>
         <ScreenHeader title="Inicio" />
-        <QueryFailure label="No pudimos cargar tu inicio." onRetry={refetchHome} />
+        <QueryFailure label="No pudimos cargar tu inicio." onRetry={retry} />
       </Screen>
     );
   }
@@ -143,8 +140,11 @@ export function HomeScreen() {
     hasActivePlan && bookings.data?.status === 200
       ? nextBookedClass(bookings.data.data)
       : undefined;
+  // Audit 1.7.0, cause A: without them her next class only disappeared.
+  const bookingsUnread = hasActivePlan && serverFailed(bookings);
   const today = boliviaCivilDate(new Date());
-  const ranOut = view.classesRanOut === true && nothingBought && nextClass === undefined;
+  const ranOut =
+    view.classesRanOut === true && nothingBought && nextClass === undefined && !bookingsUnread;
   // Owner, 2026-12-23 (idea 1): her Plan starts later; until a class is booked
   // its day leads Inicio, where the next class would.
   const ahead = pause === undefined ? planToStart(view) : null;
@@ -152,7 +152,7 @@ export function HomeScreen() {
   // offers none, and says she will be told.
   const closed = bookingClosedUntil(studioRules) !== null;
   const aheadOpensOn = ahead === null ? null : bookingOpensForPlan(ahead.startsOn, studioRules);
-  const aheadLeads = ahead !== null && nextClass === undefined;
+  const aheadLeads = ahead !== null && nextClass === undefined && !bookingsUnread;
   const freezeNotice = hasActivePlan ? freezeToAnnounce(approvedFreeze(view, today), today) : null;
   const evaluationTile = {
     hint: evaluationShortcut(upcomingEvaluations),
@@ -180,7 +180,15 @@ export function HomeScreen() {
         opensOn={aheadOpensOn}
         plan={ahead}
       />
-    ) : nextClass === undefined ? null : (
+    ) : nextClass === undefined ? (
+      bookingsUnread ? (
+        <QueryFailure
+          label="No pudimos cargar tus reservas."
+          onRetry={() => void bookings.refetch()}
+          variant="card"
+        />
+      ) : null
+    ) : (
       // C7 A (owner 2026-11-19): the next class leads Inicio.
       <View style={styles.underPromotion}>
         <NextClassCard

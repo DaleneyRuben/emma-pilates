@@ -165,6 +165,8 @@ export function EvaluationAvailabilityScreen({
   // out, and her Plan card decides as before.
   const covered = availability?.planCoversEvaluation;
   const hasPlan = covered ?? (status === "active" || status === "expiring_soon");
+  // Audit 1.7.0, cause A: with neither read she may well have a Plan.
+  const planUnread = covered === undefined && subscription.data?.status !== 200;
   const movingNow = moving === null ? null : (items.find((item) => item.id === moving.id) ?? null);
 
   // Walkthrough finding 97: a paid Evaluation whose slot the studio released
@@ -192,7 +194,7 @@ export function EvaluationAvailabilityScreen({
     wide && items.length === 0 && movingNow === null && hasSoleNutritionist(days);
   // C13b: without a Plan, the notice stands where the Plan's offer would.
   const offerCard =
-    items.length > 0 ? null : !hasPlan ? (
+    items.length > 0 || planUnread ? null : !hasPlan ? (
       <NoPlanNotice onPlans={() => navigation.navigate("Plans")} />
     ) : offer !== null ? (
       <OfferCard offer={offer} />
@@ -218,7 +220,10 @@ export function EvaluationAvailabilityScreen({
       offer={offer}
       onPick={pick}
       onPlans={() => navigation.navigate("Plans")}
-      onRetry={() => void slots.refetch()}
+      onRetry={() => {
+        void slots.refetch();
+        if (subscription.isError) void subscription.refetch();
+      }}
     />
   );
   const history =

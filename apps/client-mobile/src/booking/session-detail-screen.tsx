@@ -90,7 +90,8 @@ export function SessionDetailScreen({
       : undefined;
   const firstBooking = useIsFirstBooking(ownBookingId);
   const subscription = useGetCurrentClientSubscription({ fetcher });
-  const { pending: paymentPending, standing } = usePaymentStanding(fetcher);
+  const payment = usePaymentStanding(fetcher);
+  const { pending: paymentPending, standing } = payment;
   const resendReceipt = useResendReceipt();
   const actions = useSessionActions(
     navigation,
@@ -155,6 +156,13 @@ export function SessionDetailScreen({
   }
 
   const detail = session.data.data;
+  // Audit 1.7.0, cause A: a Plan or a Payment that could not be read is not
+  // «no Plan», which sent a Client with one to buy another.
+  const planFailed = subscription.isError && subscription.data?.status !== 200;
+  const retryPlan = () => {
+    if (planFailed) void subscription.refetch();
+    if (payment.failed) void payment.query.refetch();
+  };
   const view = subscription.data?.status === 200 ? subscription.data.data : null;
   const cover = classCover(view, detail.startsAt);
   const { classDay, guestClass, hasAllowance, hasPlan, usesNote } = cover;
@@ -308,8 +316,10 @@ export function SessionDetailScreen({
                 </Text>
               )}
             </>
-          ) : paymentPending ? (
-            // The reason waits for the Payment, so «Necesitas un plan» never
+          ) : planFailed || (!hasPlan && payment.failed) ? (
+            <QueryFailure label="No pudimos cargar tu plan." onRetry={retryPlan} variant="flush" />
+          ) : paymentPending || view === null ? (
+            // The reason waits for the Plan and the Payment, so «Necesitas un plan» never
             // flashes for a Client whose receipt is in review.
             <PrimaryButton disabled label="Reservar esta clase" />
           ) : (
