@@ -296,6 +296,21 @@ describe("AW39 Indicadores", () => {
     ).toBeNull();
   });
 
+  it("shows no renewal when no plan ended that month (3-A10-05)", async () => {
+    server.use(
+      months({
+        month: "2026-10",
+        ...counts,
+        renewalPercent: 0,
+        renewalBase: 0,
+      }),
+    );
+    renderAdmin("/informes");
+    const renewal = await screen.findByRole("region", { name: "Renovación" });
+    expect(within(renewal).getByText("—")).toBeVisible();
+    expect(within(renewal).getByText("Ningún plan terminó")).toBeVisible();
+  });
+
   it("shows the error state and retries", async () => {
     server.use(
       http.get(apiUrl(kpisPath), () =>
