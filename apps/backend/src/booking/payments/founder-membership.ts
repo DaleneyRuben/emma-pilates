@@ -9,7 +9,11 @@ import {
   type ClosedDays,
 } from '../studio-closures/closed-days';
 
-const singleClassAllowance = 1;
+export const singleClassAllowance = 1;
+
+/** Out of the founder's discount, and neither brings nor uses up the gift. */
+export const isSingleClass = (classAllowance: number): boolean =>
+  classAllowance <= singleClassAllowance;
 
 export type FounderRules = {
   founderPlaces: number;
@@ -38,7 +42,7 @@ export const founderDiscount = (input: {
   priceCentavos: number;
   percent: number;
 }): { discountCentavos: number; amountDueCentavos: number } => {
-  if (input.classAllowance <= singleClassAllowance) {
+  if (isSingleClass(input.classAllowance)) {
     return { discountCentavos: 0, amountDueCentavos: input.priceCentavos };
   }
   const amountDueCentavos =

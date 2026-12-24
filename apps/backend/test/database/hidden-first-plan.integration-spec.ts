@@ -1,7 +1,10 @@
 import { PrismaPg } from '@prisma/adapter-pg';
 import { randomUUID } from 'node:crypto';
 import { hasEarlierPlanPayment } from '../../src/booking/payments/founder-plan-history';
-import { hasEarlierRealPayment } from '../../src/booking/payments/gift-class-history';
+import {
+  hasEarlierPlan,
+  hasEarlierRealPayment,
+} from '../../src/booking/payments/gift-class-history';
 import type { VoidContext } from '../../src/booking/payments/void-reversals';
 import { otherRealSale } from '../../src/booking/payments/void-reward-reversals';
 import { PrismaClient } from '../../src/generated/prisma/client';
@@ -90,15 +93,22 @@ describe('a hidden first plan still counts (PostgreSQL)', () => {
     return { clientId: client.id, paymentId };
   };
 
+  it('counts her as somebody who already bought, for an invitation', async () => {
+    const { clientId } = await buyerOfHiddenPlan();
+
+    await expect(
+      prisma.$transaction((transaction) =>
+        hasEarlierRealPayment(transaction, { clientId }),
+      ),
+    ).resolves.toBe(true);
+  });
+
   it('keeps the gift class from being granted again on the next Plan', async () => {
     const { clientId } = await buyerOfHiddenPlan();
 
     await expect(
       prisma.$transaction((transaction) =>
-        hasEarlierRealPayment(transaction, {
-          clientId,
-          paymentId: randomUUID(),
-        }),
+        hasEarlierPlan(transaction, { clientId, paymentId: randomUUID() }),
       ),
     ).resolves.toBe(true);
   });

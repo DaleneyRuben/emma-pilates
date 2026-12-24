@@ -1,19 +1,21 @@
 import { decideGiftClass } from './gift-class';
 
-// BKM-008, decisions §5.2: one extra class on the first real Subscription of
-// a Client's life, never for a founder, never for Courtesy Access.
+// BKM-008, decisions §5.2: one extra class on the first Plan of a Client's
+// life, never on a single class (owner 2026-12-24), never for a founder, never
+// for Courtesy Access.
 const realPlan = {
   method: 'cash' as const,
   hidden: false,
   priceCentavos: 59_000,
+  classAllowance: 8,
 };
 
 describe('decideGiftClass', () => {
-  it('gives one class on the first real Payment of a Client who is not a founder', () => {
+  it('gives one class on the first Plan of a Client who is not a founder', () => {
     expect(
       decideGiftClass({
         founder: false,
-        earlierRealPayment: false,
+        earlierPlan: false,
         payment: realPlan,
       }),
     ).toEqual({ classes: 1, reason: 'gift_new_client' });
@@ -23,7 +25,7 @@ describe('decideGiftClass', () => {
     expect(
       decideGiftClass({
         founder: false,
-        earlierRealPayment: true,
+        earlierPlan: true,
         payment: realPlan,
       }),
     ).toBeNull();
@@ -33,7 +35,7 @@ describe('decideGiftClass', () => {
     expect(
       decideGiftClass({
         founder: true,
-        earlierRealPayment: false,
+        earlierPlan: false,
         payment: realPlan,
       }),
     ).toBeNull();
@@ -43,8 +45,23 @@ describe('decideGiftClass', () => {
     expect(
       decideGiftClass({
         founder: false,
-        earlierRealPayment: false,
-        payment: { method: 'courtesy', hidden: true, priceCentavos: 0 },
+        earlierPlan: false,
+        payment: {
+          ...realPlan,
+          method: 'courtesy',
+          hidden: true,
+          priceCentavos: 0,
+        },
+      }),
+    ).toBeNull();
+  });
+
+  it('gives nothing with a single class', () => {
+    expect(
+      decideGiftClass({
+        founder: false,
+        earlierPlan: false,
+        payment: { ...realPlan, classAllowance: 1 },
       }),
     ).toBeNull();
   });
@@ -53,8 +70,8 @@ describe('decideGiftClass', () => {
     expect(
       decideGiftClass({
         founder: false,
-        earlierRealPayment: false,
-        payment: { method: 'cash', hidden: true, priceCentavos: 59_000 },
+        earlierPlan: false,
+        payment: { ...realPlan, hidden: true },
       }),
     ).toBeNull();
   });

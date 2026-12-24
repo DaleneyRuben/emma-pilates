@@ -29,7 +29,7 @@ A change of a Subscription's allowance by a number of extra classes, with a reas
 _Avoid_: Bonus, credit, free class (without its reason)
 
 **Gift Class**:
-One extra class added automatically to the first real Subscription of a Client's life when its Payment is confirmed. Founders do not get it, and Courtesy Access or a Guest Pass is never a first Subscription.
+One extra class added automatically to the first Plan a Client buys in her life when its Payment is confirmed. A single class neither brings it nor uses it up, as it stays out of the founder's 15 %. Founders do not get it, and Courtesy Access or a Guest Pass is never a first Plan.
 _Avoid_: Free trial, welcome credit
 
 **Campaign**:

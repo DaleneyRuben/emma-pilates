@@ -1,6 +1,7 @@
 import type { Prisma } from '../../generated/prisma/client';
 import {
   AllowanceAdjustmentReason,
+  BookingState,
   PaymentKind,
   PaymentMethod,
   PaymentState,
@@ -19,7 +20,7 @@ type Transaction = Prisma.TransactionClient;
 export const otherRealSale = (
   transaction: Transaction,
   context: VoidContext,
-  sale: 'any' | 'founder' = 'any',
+  sale: 'any' | 'plan' = 'any',
 ) =>
   transaction.payment.findFirst({
     where: {
@@ -29,7 +30,7 @@ export const otherRealSale = (
       state: PaymentState.CONFIRMED,
       method: { not: PaymentMethod.COURTESY },
       planPriceCentavos: { gt: 0 },
-      ...(sale === 'founder' ? { classAllowanceSnapshot: { gt: 1 } } : {}),
+      ...(sale === 'plan' ? { classAllowanceSnapshot: { gt: 1 } } : {}),
     },
     orderBy: [{ decidedAt: 'asc' }, { id: 'asc' }],
     select: {
@@ -40,18 +41,23 @@ export const otherRealSale = (
 
 type OtherSale = Awaited<ReturnType<typeof otherRealSale>>;
 
+const extraClassesOn = async (
+  transaction: Transaction,
+  subscriptionId: string,
+): Promise<number> => {
+  const live = await transaction.allowanceAdjustment.findMany({
+    where: { subscriptionId, deletedAt: null },
+    select: { classes: true },
+  });
+  return netAllowanceClasses(live);
+};
+
 // Whether a Subscription still holds `classes` extra classes unspent.
 const unspentOn = async (
   transaction: Transaction,
   subscriptionId: string,
   classes: number,
-) => {
-  const live = await transaction.allowanceAdjustment.findMany({
-    where: { subscriptionId, deletedAt: null },
-    select: { classes: true },
-  });
-  return netAllowanceClasses(live) >= classes;
-};
+) => (await extraClassesOn(transaction, subscriptionId)) >= classes;
 
 const removeAdjustment = async (
   transaction: Transaction,
@@ -82,8 +88,25 @@ const removeAdjustment = async (
   });
 };
 
-// The gift class lives on the voided Subscription. Unspent, it is removed;
-// when another real sale of hers remains, it moves to that sale's Plan.
+// The extra classes that only hold a class still ahead: this void cancels it,
+// so nobody took them.
+const heldAhead = (transaction: Transaction, context: VoidContext) =>
+  transaction.allowanceAdjustment.findMany({
+    where: {
+      subscriptionId: context.subscriptionId,
+      reason: AllowanceAdjustmentReason.CONSUMPTION,
+      deletedAt: null,
+      booking: {
+        state: BookingState.BOOKED,
+        session: { startsAt: { gt: context.now } },
+      },
+    },
+    orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
+    select: { id: true },
+  });
+
+// The gift class lives on the voided Subscription. Not taken, it is removed;
+// when another Plan of hers remains, it moves there, never to a single class.
 const reverseGift = async (
   transaction: Transaction,
   context: VoidContext,
@@ -105,9 +128,19 @@ const reverseGift = async (
     },
   });
   for (const gift of gifts) {
-    if (!(await unspentOn(transaction, gift.subscriptionId, gift.classes))) {
-      continue;
-    }
+    const ahead = await heldAhead(transaction, context);
+    const left = await extraClassesOn(transaction, gift.subscriptionId);
+    if (left + ahead.length < gift.classes) continue;
+    await transaction.allowanceAdjustment.updateMany({
+      where: {
+        id: {
+          in: ahead
+            .slice(0, Math.max(0, gift.classes - left))
+            .map(({ id }) => id),
+        },
+      },
+      data: { deletedAt: context.now },
+    });
     await removeAdjustment(transaction, context, audit, gift);
     if (other?.subscription?.state !== SubscriptionState.ACTIVE) continue;
     await recordAllowanceAdjustment(transaction, {
@@ -337,8 +370,9 @@ export const reverseRewards = async (
   context: VoidContext,
   audit: VoidAudit,
   other: OtherSale,
+  otherPlan: OtherSale,
 ): Promise<void> => {
-  await reverseGift(transaction, context, audit, other);
+  await reverseGift(transaction, context, audit, otherPlan);
   await reverseFriendReward(transaction, context, audit, other);
   await reowe(transaction, context, audit);
   await reoweCampaignClasses(transaction, context, audit);
