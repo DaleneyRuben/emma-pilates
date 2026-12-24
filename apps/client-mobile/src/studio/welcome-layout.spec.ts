@@ -33,6 +33,7 @@ describe("the welcome's path of steps", () => {
     ["a 320 pt phone", at(320, 568, { insetTop: 20 }), 96, 118, "titulo-33", 2],
     ["large type", at(390, 844, { fontScale: 1.3 }), 108, 192, "bienvenida-38", 3],
     ["an upright tablet", at(800, 1280, { insetTop: 24 }), 204, 250, "bienvenida-58", 2],
+    ["a shorter upright tablet", at(834, 1194, { insetTop: 24 }), 204, 230, "bienvenida-58", 2],
   ] as const)("measures as the sheets on %s", (_, layout, size, step, title, lines) => {
     const [first, second] = layout.discs;
 

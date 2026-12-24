@@ -14,6 +14,8 @@ type StepText = {
 
 /** The button, 460 pt wide, and its side margins. */
 const tabletFooter = 460 + 32;
+/** An upright tablet this tall takes the steps as drawn; a shorter one, closer. */
+const tallTablet = 1250;
 /** The type size from which the title takes three lines and the steps part. */
 const largeTypeScale = 1.05;
 /** The space over the first disc and between them grows when they are two. */
@@ -144,7 +146,11 @@ export function welcomeLayout({ fontScale, height, insetTop, width }: Window, st
         }
       : {
           ...shared,
-          ...downwards({ gap: 40, lead: 86, margin: 90, size: 204, step: 250 }, width, steps),
+          ...downwards(
+            { gap: 40, lead: 86, margin: 90, size: 204, step: height < tallTablet ? 230 : 250 },
+            width,
+            steps,
+          ),
           centred: false,
           footer: { bottom: 44, width: tabletFooter },
           margin: 90,

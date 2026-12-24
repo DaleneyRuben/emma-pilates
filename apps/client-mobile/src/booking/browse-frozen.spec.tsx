@@ -179,7 +179,7 @@ describe("Client Reservar on a frozen day", () => {
     expect(within(link).getByTestId("chevron", hidden)).toBeTruthy();
     await fireEvent.press(link);
 
-    expect(await screen.findByText("Mi plan")).toBeOnTheScreen();
+    expect(await screen.findByText(/^Mi plan · /)).toBeOnTheScreen();
   });
 
   // The server refuses the days of every approved pause (ADR-0017), not only the first's.
