@@ -2,7 +2,7 @@ import { screen, waitFor, within } from "@testing-library/react";
 import { http } from "msw";
 import { formatListDate } from "@pilates/api-contracts";
 import { boliviaInstant, formatCivilDate } from "../lib/bolivia-time";
-import { centro } from "../test/booking-handlers";
+import { centro, page } from "../test/booking-handlers";
 import {
   apiUrl,
   jsonResponse,
@@ -22,6 +22,7 @@ import {
   schedulesPath,
   sessionFormHandlers,
   sessionsPath,
+  staffPath,
   valeria,
   wednesdayMat,
   weekSessions,
@@ -132,6 +133,10 @@ describe("AW03 Editar clase on a desktop browser", () => {
   it("replaces the weekly schedule from a Vigente desde date and reports the kept Sessions", async () => {
     let body: unknown;
     server.use(
+      // 3-A2-08: she no longer works at the Branch, and her name stays.
+      http.get(apiUrl(staffPath), () =>
+        jsonResponse(page([daniela], { pageSize: 100 })),
+      ),
       http.post(
         apiUrl(`${schedulesPath}/${weeklyScheduleId}/replacement`),
         async ({ request }) => {
@@ -158,8 +163,9 @@ describe("AW03 Editar clase on a desktop browser", () => {
     expect(await within(panel).findByLabelText("Día de la semana")).toHaveValue(
       "1",
     );
-    // 3-A2-08: her name stays, also if she no longer works at the Branch.
-    expect(within(panel).getByLabelText("Instructora")).toHaveValue(valeria.id);
+    const trainer = within(panel).getByLabelText("Instructora");
+    expect(trainer).toHaveValue(valeria.id);
+    expect(trainer).toHaveDisplayValue(new RegExp(valeria.name));
     expect(within(panel).getByLabelText("Vigente desde")).toHaveValue(
       formatCivilDate(dayOfNextWeek(0)),
     );
