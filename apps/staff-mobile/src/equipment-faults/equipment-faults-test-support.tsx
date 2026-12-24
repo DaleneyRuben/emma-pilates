@@ -89,6 +89,7 @@ export function faultsApi(initial: Record<string, { open: unknown[]; resolved: u
         resolved.push(issue.id);
         return jsonResponse({ ...issue, resolvedByName: "Carolina Rivas" });
       }
+      return jsonResponse({ code: "equipment_issue_resolved", status: 409 }, 409);
     }
     return undefined;
   };

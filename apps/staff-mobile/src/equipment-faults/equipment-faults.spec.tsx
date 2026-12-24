@@ -146,6 +146,22 @@ describe("Fallas de equipos for the Coordinator", () => {
     expect(screen.queryByTestId("fault-issue-reformer")).toBeNull();
   });
 
+  // Audit 2-156: trying again can never work, so the list comes back without it.
+  it("goes back to the list when somebody else resolved it first", async () => {
+    const { api, screen } = await openFaults({
+      "branch-centro": { open: [reformerFault, balonesFault], resolved: [] },
+    });
+    await fireEvent.press(await screen.findByTestId("fault-issue-reformer"));
+    await fireEvent.press(await screen.findByRole("button", { name: "Marcar resuelta" }));
+    api.handle("/api/v1/administrator/equipment-issues/issue-reformer/resolve", { method: "POST" });
+    await fireEvent.press(await screen.findByRole("button", { name: "Sí, marcar resuelta" }));
+
+    await waitFor(() => expect(screen.queryByTestId("fault-issue-reformer")).toBeNull());
+    expect(screen.getByTestId("fault-issue-balones")).toBeOnTheScreen();
+    expect(screen.queryByText(/^Marcamos resuelta/)).toBeNull();
+    expect(screen.queryByTestId("fault-resolve-failure")).toBeNull();
+  });
+
   it("draws a failed resolve as the ruled kit aviso with ink words (E-D38b)", async () => {
     const api = faultsApi({ "branch-centro": { open: [reformerFault], resolved: [] } });
     const routes = withFaults(
