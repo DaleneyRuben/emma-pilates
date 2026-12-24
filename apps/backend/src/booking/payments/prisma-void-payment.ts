@@ -17,6 +17,7 @@ import {
   type NotificationRecorder,
 } from '../../notifications/prisma-notification-store';
 import { addCivilDays, boliviaDate } from '../../time/bolivia-time';
+import { handBackCarriedPauses } from './hand-back-pauses';
 import { endPausesOfVoidedPlan } from './end-pauses-with-voided-plan';
 import {
   recoverFounderLostByCut,
@@ -91,6 +92,11 @@ export const createPrismaVoidPayment = (
       actor: input.actor,
       now: input.now,
     };
+    // Before her pauses end with the plan: those it took from another go back.
+    const changedSince = await handBackCarriedPauses(transaction, {
+      ...voided,
+      paymentId: payment.id,
+    });
     await endPausesOfVoidedPlan(transaction, recordNotification, voided);
     const endsOn = addCivilDays(boliviaDate(input.now), -1);
     await transaction.payment.update({
@@ -107,10 +113,11 @@ export const createPrismaVoidPayment = (
       data: { endsOn, endedByVoid: true },
     });
     // First: what follows asks which plans she still has.
-    const cutPlans = await restorePlansCutBySale(transaction, {
-      ...voided,
-      paymentId: payment.id,
-    });
+    const cutPlans = await restorePlansCutBySale(
+      transaction,
+      { ...voided, paymentId: payment.id },
+      changedSince,
+    );
     await returnMovedClasses(transaction, {
       clientId: payment.clientId,
       paymentId: payment.id,

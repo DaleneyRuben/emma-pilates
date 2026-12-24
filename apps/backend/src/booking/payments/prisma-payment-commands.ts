@@ -149,6 +149,7 @@ import {
   paymentSubmittedKey,
 } from './payment-submitted-notice';
 import { receiptRejectionMessage } from './receipt-rejection-message';
+import { carryPausesToPlan } from './carry-pauses';
 
 type Transaction = Prisma.TransactionClient;
 
@@ -354,6 +355,13 @@ export function createPrismaPaymentCommands(
         activatedAt: now,
       },
       select: { id: true },
+    });
+    await carryPausesToPlan(transaction, {
+      clientId: payment.clientId,
+      paymentId: payment.id,
+      subscriptionId: subscription.id,
+      actor: auditActorOf(principal),
+      now,
     });
 
     // A pending Referral stays pending. Awarding it requires a Credit ledger

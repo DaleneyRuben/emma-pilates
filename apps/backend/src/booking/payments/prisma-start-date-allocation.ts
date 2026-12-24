@@ -1,4 +1,5 @@
 import type { Prisma } from '../../generated/prisma/client';
+import { pausedDaysOf } from '../health-pause/absorbed-days';
 import { SubscriptionState } from '../../generated/prisma/client';
 import { AuditActorKind, AuditOutcome } from '../../generated/prisma/client';
 import {
@@ -222,6 +223,7 @@ export const cutSubscription = async (
     });
   }
   const { actor } = input;
+  const pausedDays = await pausedDaysOf(transaction, input.subscriptionId);
   await transaction.auditRecord.create({
     data: {
       actionCode: 'subscription.ended_early',
@@ -241,6 +243,7 @@ export const cutSubscription = async (
         expired,
         renewalStartsOn: civil(input.startsOn),
         paymentId: input.paymentId,
+        ...pausedDays,
       },
     },
   });
