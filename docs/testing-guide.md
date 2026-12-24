@@ -16112,3 +16112,14 @@ F. **A higher one.** With 1, two friends verify; then save 2. The second still h
 G. **At once.** With 2, three friends verify together: two classes, and one reason.
 
 Specs: `monthly-invites.integration-spec.ts`, `invite-limits.spec.ts`, `waiting-invitation-decision.spec.ts`, `guest-pass.spec.ts`, `studio-settings.spec.ts`.
+
+## Test 285: an evaluation is no plan for the founder's 15 % (2026-12-24)
+
+With founder places left. No migration, no contract or screen change.
+
+A. **After a voided Plan.** Sell a new Client her first Plan: 15 % off and a place. She pays an evaluation. Void the Plan: the place is free again. Sell her another Plan: 15 % off and a place.
+B. **An evaluation alone.** It gives no place, and her first Plan after it still has its 15 %.
+C. **Between two Plans.** An evaluation does not fill the days: more than 7 without a Plan still lose the place.
+D. **A single class.** As before: it neither gives the place nor takes it from her first Plan.
+
+Specs: `founder-single-class.integration-spec.ts`.

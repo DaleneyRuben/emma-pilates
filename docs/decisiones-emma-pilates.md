@@ -120,6 +120,7 @@ En cada venta: NIT o CI, nombre o razón social, y una marca de "factura emitida
 
 - Máximo **40 clientas distintas**.
 - **15 % de descuento en cualquier plan**, excepto la clase suelta.
+- Una evaluación pagada no es un plan: ni da el lugar ni lo quita (24-12-2026).
 - Ligada a la persona, no al plan: si cambia de plan, el descuento sigue.
 - Se pierde de forma **automática y definitiva** si pasan más de **7 días** entre el fin de un plan y el inicio del siguiente. **Excepción:** si compró el siguiente antes de que terminara el actual, lo conserva aunque empiece hasta 28 días después ([ADR-0013](../booking/docs/adr/0013-next-plan-chooses-its-start-within-four-weeks.md)).
 - **Aviso antes de perderlo** (dueña, 23-12-2026): dos días antes del último día en que puede empezar el próximo plan (fin del plan más 8 días, contando lo que mueven las pausas), a las 09:00: «Guarda tu 15 % de descuento». Una sola vez, y no a quien ya compró, tiene un pago en revisión o una compra abierta, o está en pausa por salud. Mi plan mantiene la fecha después de que el plan termina.

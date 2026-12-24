@@ -4,7 +4,6 @@ import {
   PaymentMethod,
   PaymentState,
 } from '../../generated/prisma/client';
-import { singleClassAllowance } from './founder-membership';
 
 type Transaction = Prisma.TransactionClient;
 
@@ -32,7 +31,7 @@ export const standingPlanWhere = {
   kind: PaymentKind.PLAN,
 } satisfies Prisma.PaymentWhereInput;
 
-/** A single class counts: this is not what decides the Gift Class. */
+/** A single class counts: `hasEarlierPlanPayment` decides the Gift Class. */
 export const hasEarlierRealPayment = async (
   transaction: Transaction,
   input: { clientId: string },
@@ -41,26 +40,6 @@ export const hasEarlierRealPayment = async (
     where: {
       clientId: input.clientId,
       ...standingSaleWhere,
-    },
-    select: { id: true },
-  });
-  return earlier !== null;
-};
-
-/**
- * What uses up the Gift Class: another Plan of hers still standing. No single
- * class, and no Evaluation, whose Payment carries her Plan's class count.
- */
-export const hasEarlierPlan = async (
-  transaction: Transaction,
-  input: { clientId: string; paymentId: string },
-): Promise<boolean> => {
-  const earlier = await transaction.payment.findFirst({
-    where: {
-      clientId: input.clientId,
-      id: { not: input.paymentId },
-      ...standingPlanWhere,
-      classAllowanceSnapshot: { gt: singleClassAllowance },
     },
     select: { id: true },
   });
