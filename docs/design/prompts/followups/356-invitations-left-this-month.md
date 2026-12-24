@@ -2,22 +2,23 @@
 
 Targets:
 
-- New in `design/client/phone/`: `C16m`, `C16u`, `C16u2`, `C02j2`. New in `design/client/tablet/`: `16Tm`, `16Tu`, `16Tu2`, `02Tj2`.
-- Two sentences of «Cómo funciona» change in the 17 boards of `C16` that draw it, and in `16T`, `16Ts`, `16Th` and `16Th2`.
+- New in `design/client/phone/`: `C16m`, `C16u`, `C16u2`. New in `design/client/tablet/`: `16Tm`, `16Tu`, `16Tu2`.
+- The reward under the title and the lines of «Cómo funciona» change in the 17 boards of `C16` that draw it, and in `16T`, `16Ts`, `16Th` and `16Th2`.
 - One sentence changes in `C28`, `C28b`, `28T`, `28Tb`, `C01b8`, `CW01b` and also in the message of `C16g`.
 - `design/web/`: `RW-ajustes-reglas` and its boards `-guardado`, `-guardar-error`, `-conflicto`, `-sin-tope`, `-errores` and `-coordinadora`, each with its phone board (`-cel`). A tablet held upright uses the phone's design and a tablet held sideways the computer's.
 
 Written 2026-12-24 for the owner's decision of that day (R22), and corrected the same day: what the month limits is the free classes, not the friends. **The boards wait for the owner's approval.** Drawn by `docs/design/redesign/kit/invitaciones-del-mes.cjs`; no canvas. It starts from the approved boards and draws no new piece.
 
-The share message, the link's page and the copied code's sheet promised the free class to every friend, and nobody told the one who had none.
+The share message, the link's page and the copied code's sheet promised the free class to every friend.
 
 ## «Invita a una amiga»
 
 - With a paid plan, «Compartir tu código», «Copiar» and «Editar código» are always there. The month never stops her.
-- Step 2: «Tu amiga lo usa al crear su cuenta.». Step 3 stays: «Si compra su primer plan, tú ganas una clase.». The host earns it for every new friend who buys her first plan, with a free class or without one (owner, 2026-12-24).
+- What she wins reads first, under the title and over the code: «Gana una clase por cada amiga que compre su primer plan.», in the type of a list's title (`titulo-lista`), with a paid plan or without one. On a tablet it runs over both columns. She earns it for every new friend who buys her first plan, with a free class or without one.
+- «Cómo funciona» keeps two steps, «1. Compartes tu código.» and «2. Tu amiga lo usa al crear su cuenta.». Step 3 goes, since the line over the code says it.
 - The last line of «Cómo funciona» comes from the number:
   - With one left: «Este mes regalas 1 clase gratis.» or «Este mes regalas 3 clases gratis.». It is the month's number, not how many are left.
-  - With none left: «Ya regalaste tu clase gratis de este mes. Puedes seguir invitando.» or «Ya regalaste tus 3 clases gratis de este mes. Puedes seguir invitando.». The number is how many she gave, which can be more than a number lowered since.
+  - With none left: «Ya regalaste tu clase gratis de este mes. Sigue invitando: ganas igual.» or «Ya regalaste tus 3 clases gratis de este mes. Sigue invitando: ganas igual.». The number is how many she gave, which can be more than a number lowered since.
   - With no paid plan (`C16h`, `16Th`): «Con un plan, regalas 1 clase gratis por mes.», whether or not she gave this month's.
 - A friend without the class keeps today's row, «No recibió la clase gratis.».
 
@@ -30,7 +31,7 @@ The share message, the link's page and the copied code's sheet promised the free
 
 ## Inicio of the friend with no free class
 
-The notice of `C02j` with its true reason and no name: «Las clases gratis de noviembre ya se dieron» and «Esta vez tu cuenta no incluye la clase gratis.». The month is the one she registered in, so it stays true after it ends. It shows until she has a plan. `C02j` stays for a host who had no plan.
+It stays as today, with no notice about the month (owner, 2026-12-24). `C02j`, for a host who had no plan, does not change.
 
 ## The other sentences
 

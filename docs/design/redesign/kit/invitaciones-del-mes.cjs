@@ -21,7 +21,13 @@ const PASOS = [
 const HOY = 'Puedes invitar a una amiga por mes.';
 const LIBRE = 'Este mes regalas 1 clase gratis.';
 const SIN_PLAN = 'Con un plan, regalas 1 clase gratis por mes.';
-const conPasos = (s, linea, from) => [...PASOS, [HOY, linea]].reduce((r, [a, b]) => cambia(r, `>${a}<`, `>${b}<`, from), s);
+// What she wins reads first, under the title, in the size of a list's title; the steps no longer say it.
+const PREMIO = 'Gana una clase por cada amiga que compre su primer plan.';
+const FRASE = `<p style="font-family:'Crimson Pro',serif;font-size:20px;font-weight:600;line-height:1.2;margin:0" data-c="premio">${PREMIO}</p>`;
+const PASO_3 = /<span style="[^"]*">3\. Si compra su primer plan, tú ganas una clase\.<\/span>/;
+const TITULO = />Invita a una amiga<\/h1><\/div>/;
+const conPremio = (s, from) => cambia(cambia(s, PASO_3, '', from), TITULO, (m) => m + FRASE, from);
+const conPasos = (t, linea, from) => { const s = conPremio(t, from); return [...PASOS, [HOY, linea]].reduce((r, [a, b]) => cambia(r, `>${a}<`, `>${b}<`, from), s); };
 
 // Every board that draws «Cómo funciona», by what it is: a code with a paid plan or without one.
 const tableros = (d) => fs.readdirSync(path.join(dir, d)).filter((f) => f.endsWith('.dc.html')).map((f) => `${d}/${f.slice(0, -'.dc.html'.length)}`);
@@ -39,25 +45,17 @@ const con = (linea, ...lista) => (s, from) => {
   return lista.length === 0 ? r : cambia(r, VACIA, `${abre}${lista.join(DIVISOR)}</div>`, from);
 };
 const tres = con('Este mes regalas 3 clases gratis.');
-const dadaUna = con('Ya regalaste tu clase gratis de este mes. Puedes seguir invitando.', carla, paola);
-const dadasTres = con('Ya regalaste tus 3 clases gratis de este mes. Puedes seguir invitando.', sofia, carla, valeria);
-
-// ── Inicio of a friend who registered when the month's free classes were already given
-const MOTIVO = 'Las clases gratis de noviembre ya se dieron';
-const inicio = (s, from) => cambia(s, 'El código de Lucía todavía no está activo', MOTIVO, from);
-const aviso = () => inicio(lee(`${PHONE}/C02j-inicio-codigo-no-activo`), 'C02j').match(/<div style="[^"]*" data-c="aviso">[\s\S]*?<\/span><\/span><\/div>/)[0];
-const inicioTablet = (s, from) => cambia(s, /<div style="[^"]*" data-c="columna">(?=<div style="[^"]*" data-c="tarjeta-principal">)/, (m) => m + aviso(), from);
+const dadaUna = con('Ya regalaste tu clase gratis de este mes. Sigue invitando: ganas igual.', carla, paola);
+const dadasTres = con('Ya regalaste tus 3 clases gratis de este mes. Sigue invitando: ganas igual.', sofia, carla, valeria);
 
 const [C16B, T16] = [`${PHONE}/C16b-invita-sin-invitadas`, `${TABLET}/16T Mis Referidos (Tablet)`];
 const NUEVOS = [
   [`${PHONE}/C16m-regala-tres-clases`, C16B, 'C16m · Invita a una amiga · 3 clases gratis por mes', tres],
   [`${PHONE}/C16u-clase-del-mes-regalada`, C16B, 'C16u · Invita a una amiga · ya regaló la clase gratis del mes', dadaUna],
   [`${PHONE}/C16u2-clases-del-mes-regaladas`, C16B, 'C16u2 · Invita a una amiga · ya regaló las 3 clases gratis del mes', dadasTres],
-  [`${PHONE}/C02j2-inicio-clases-gratis-dadas`, `${PHONE}/C02j-inicio-codigo-no-activo`, 'C02j2 · Inicio · sin clase gratis: las del mes ya se dieron', inicio],
   [`${TABLET}/16Tm-regala-tres-clases`, T16, '16Tm · Invita a una amiga · 3 clases gratis por mes', tres],
   [`${TABLET}/16Tu-clase-del-mes-regalada`, T16, '16Tu · Invita a una amiga · ya regaló la clase gratis del mes', dadaUna],
   [`${TABLET}/16Tu2-clases-del-mes-regaladas`, T16, '16Tu2 · Invita a una amiga · ya regaló las 3 clases gratis del mes', dadasTres],
-  [`${TABLET}/02Tj2-inicio-clases-gratis-dadas`, `${TABLET}/02Tb-inicio-sin-plan`, '02Tj2 · Inicio · sin clase gratis: las del mes ya se dieron', inicioTablet],
 ];
 
 // ── Boards that only change a sentence
