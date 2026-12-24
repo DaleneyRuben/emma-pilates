@@ -116,6 +116,7 @@ describe('the invite link', () => {
       'https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@600&family=Fira+Sans:wght@600;700&family=Oranienbaum&display=swap',
     );
     expect(html).toMatch(/<body[^>]*min-height:100vh[^>]*align-items:center/);
+    expect(html).toContain('max-width:552px;padding:40px 16px;');
     expect(html).toContain('background:#DABDB8;color:#6A4643');
     expect(html).toContain(
       'font-family:Oranienbaum,Georgia,serif;font-size:34px;font-weight:400',

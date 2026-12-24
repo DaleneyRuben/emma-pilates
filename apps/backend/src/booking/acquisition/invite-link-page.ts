@@ -91,10 +91,11 @@ const phoneBody = (title: string, code: string, buttons: string): string =>
   `<main style="box-sizing:border-box;padding:62px 16px 34px;display:flex;flex-direction:column;gap:14px;">` +
   `${brand}${heading(title)}${code}${buttonRow(buttons)}</main>`;
 
-// CW01c: on a computer the block sits in the middle of the window.
+// CW01c: on a computer a block of 520, plus its 16 at each side, sits in the
+// middle of the window.
 const computerBody = (title: string, code: string, buttons: string): string =>
   `</head><body style="${bodyStyle}display:flex;align-items:center;justify-content:center;">` +
-  `<main style="box-sizing:border-box;width:100%;max-width:520px;padding:40px 16px;display:flex;flex-direction:column;gap:20px;">` +
+  `<main style="box-sizing:border-box;width:100%;max-width:552px;padding:40px 16px;display:flex;flex-direction:column;gap:20px;">` +
   `${brand}${heading(title)}${code}${buttonRow(buttons)}</main>`;
 
 const render = (input: InviteLinkInput, iphone: boolean): string => {
