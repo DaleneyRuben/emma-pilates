@@ -1,0 +1,273 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-24T12:00:00Z"
+ },
+ "title": "Emma Pilates Studio · Páginas públicas y enlaces sin la app",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "PW01-portada.dc.html": {
+   "x": 0,
+   "y": 280,
+   "w": 390,
+   "h": 790,
+   "title": "PW01 · Portada · celular"
+  },
+  "PW01-portada-computadora.dc.html": {
+   "x": 470,
+   "y": 280,
+   "w": 1200,
+   "h": 710,
+   "title": "PW01 · Portada · computadora"
+  },
+  "PW02-soporte.dc.html": {
+   "x": 0,
+   "y": 1230,
+   "w": 390,
+   "h": 2693,
+   "title": "PW02 · Soporte · celular"
+  },
+  "PW02-soporte-computadora.dc.html": {
+   "x": 470,
+   "y": 1230,
+   "w": 1200,
+   "h": 2166,
+   "title": "PW02 · Soporte · computadora"
+  },
+  "PW02-soporte-320.dc.html": {
+   "x": 1750,
+   "y": 1230,
+   "w": 320,
+   "h": 3024,
+   "title": "PW02 · Soporte · teléfono de 320"
+  },
+  "PW03-privacidad.dc.html": {
+   "x": 0,
+   "y": 4414,
+   "w": 390,
+   "h": 8438,
+   "title": "PW03 · Privacidad · celular"
+  },
+  "PW03-privacidad-computadora.dc.html": {
+   "x": 470,
+   "y": 4414,
+   "w": 1200,
+   "h": 6117,
+   "title": "PW03 · Privacidad · computadora"
+  },
+  "PW03-privacidad-320.dc.html": {
+   "x": 1750,
+   "y": 4414,
+   "w": 320,
+   "h": 10130,
+   "title": "PW03 · Privacidad · teléfono de 320"
+  },
+  "PW04-cerrar-mi-cuenta.dc.html": {
+   "x": 0,
+   "y": 14704,
+   "w": 390,
+   "h": 2594,
+   "title": "PW04 · Cerrar mi cuenta · celular"
+  },
+  "PW04-cerrar-mi-cuenta-computadora.dc.html": {
+   "x": 470,
+   "y": 14704,
+   "w": 1200,
+   "h": 2234,
+   "title": "PW04 · Cerrar mi cuenta · computadora"
+  },
+  "PW04-cerrar-mi-cuenta-320.dc.html": {
+   "x": 1750,
+   "y": 14704,
+   "w": 320,
+   "h": 2928,
+   "title": "PW04 · Cerrar mi cuenta · teléfono de 320"
+  },
+  "PW05-pagina-no-encontrada.dc.html": {
+   "x": 0,
+   "y": 17792,
+   "w": 390,
+   "h": 790,
+   "title": "PW05 · Página no encontrada · celular"
+  },
+  "PW05-pagina-no-encontrada-computadora.dc.html": {
+   "x": 470,
+   "y": 17792,
+   "w": 1200,
+   "h": 560,
+   "title": "PW05 · Página no encontrada · computadora"
+  },
+  "PE01-confirmar-el-correo.dc.html": {
+   "x": 0,
+   "y": 19262,
+   "w": 390,
+   "h": 790,
+   "title": "PE01 · El enlace se abre donde no está la app · Clientas · Confirmar el correo · celular"
+  },
+  "PE01-confirmar-el-correo-computadora.dc.html": {
+   "x": 470,
+   "y": 19262,
+   "w": 1200,
+   "h": 620,
+   "title": "PE01 · El enlace se abre donde no está la app · Clientas · Confirmar el correo · computadora"
+  },
+  "PE02-activar-la-cuenta.dc.html": {
+   "x": 0,
+   "y": 20212,
+   "w": 390,
+   "h": 790,
+   "title": "PE02 · El enlace se abre donde no está la app · Clientas · Activar la cuenta · celular"
+  },
+  "PE02-activar-la-cuenta-computadora.dc.html": {
+   "x": 470,
+   "y": 20212,
+   "w": 1200,
+   "h": 620,
+   "title": "PE02 · El enlace se abre donde no está la app · Clientas · Activar la cuenta · computadora"
+  },
+  "PE03-contrasena-nueva.dc.html": {
+   "x": 0,
+   "y": 21162,
+   "w": 390,
+   "h": 790,
+   "title": "PE03 · El enlace se abre donde no está la app · Clientas · Contraseña nueva · celular"
+  },
+  "PE03-contrasena-nueva-computadora.dc.html": {
+   "x": 470,
+   "y": 21162,
+   "w": 1200,
+   "h": 620,
+   "title": "PE03 · El enlace se abre donde no está la app · Clientas · Contraseña nueva · computadora"
+  },
+  "PE04-cambio-de-correo.dc.html": {
+   "x": 0,
+   "y": 22112,
+   "w": 390,
+   "h": 790,
+   "title": "PE04 · El enlace se abre donde no está la app · Clientas · Cambio de correo · celular"
+  },
+  "PE04-cambio-de-correo-computadora.dc.html": {
+   "x": 470,
+   "y": 22112,
+   "w": 1200,
+   "h": 620,
+   "title": "PE04 · El enlace se abre donde no está la app · Clientas · Cambio de correo · computadora"
+  },
+  "PE05-equipo-activar-la-cuenta.dc.html": {
+   "x": 0,
+   "y": 23062,
+   "w": 390,
+   "h": 792,
+   "title": "PE05 · El enlace se abre donde no está la app · Equipo · Activar la cuenta · celular"
+  },
+  "PE05-equipo-activar-la-cuenta-computadora.dc.html": {
+   "x": 470,
+   "y": 23062,
+   "w": 1200,
+   "h": 700,
+   "title": "PE05 · El enlace se abre donde no está la app · Equipo · Activar la cuenta · computadora"
+  },
+  "PE05-equipo-activar-la-cuenta-320.dc.html": {
+   "x": 1750,
+   "y": 23062,
+   "w": 320,
+   "h": 844,
+   "title": "PE05 · El enlace se abre donde no está la app · Equipo · Activar la cuenta · teléfono de 320"
+  },
+  "PE06-equipo-contrasena-nueva.dc.html": {
+   "x": 0,
+   "y": 24066,
+   "w": 390,
+   "h": 792,
+   "title": "PE06 · El enlace se abre donde no está la app · Equipo · Contraseña nueva · celular"
+  },
+  "PE06-equipo-contrasena-nueva-computadora.dc.html": {
+   "x": 470,
+   "y": 24066,
+   "w": 1200,
+   "h": 727,
+   "title": "PE06 · El enlace se abre donde no está la app · Equipo · Contraseña nueva · computadora"
+  },
+  "PE07-equipo-cambio-de-correo.dc.html": {
+   "x": 0,
+   "y": 25018,
+   "w": 390,
+   "h": 792,
+   "title": "PE07 · El enlace se abre donde no está la app · Equipo · Cambio de correo · celular"
+  },
+  "PE07-equipo-cambio-de-correo-computadora.dc.html": {
+   "x": 470,
+   "y": 25018,
+   "w": 1200,
+   "h": 727,
+   "title": "PE07 · El enlace se abre donde no está la app · Equipo · Cambio de correo · computadora"
+  },
+  "PE08-equipo-enlace-incompleto.dc.html": {
+   "x": 0,
+   "y": 25970,
+   "w": 390,
+   "h": 790,
+   "title": "PE08 · El enlace se abre donde no está la app · Equipo · Enlace incompleto, sin su código · celular"
+  },
+  "PE08-equipo-enlace-incompleto-computadora.dc.html": {
+   "x": 470,
+   "y": 25970,
+   "w": 1200,
+   "h": 620,
+   "title": "PE08 · El enlace se abre donde no está la app · Equipo · Enlace incompleto, sin su código · computadora"
+  }
+ },
+ "order": [
+  "PW01-portada.dc.html",
+  "PW01-portada-computadora.dc.html",
+  "PW02-soporte.dc.html",
+  "PW02-soporte-computadora.dc.html",
+  "PW02-soporte-320.dc.html",
+  "PW03-privacidad.dc.html",
+  "PW03-privacidad-computadora.dc.html",
+  "PW03-privacidad-320.dc.html",
+  "PW04-cerrar-mi-cuenta.dc.html",
+  "PW04-cerrar-mi-cuenta-computadora.dc.html",
+  "PW04-cerrar-mi-cuenta-320.dc.html",
+  "PW05-pagina-no-encontrada.dc.html",
+  "PW05-pagina-no-encontrada-computadora.dc.html",
+  "PE01-confirmar-el-correo.dc.html",
+  "PE01-confirmar-el-correo-computadora.dc.html",
+  "PE02-activar-la-cuenta.dc.html",
+  "PE02-activar-la-cuenta-computadora.dc.html",
+  "PE03-contrasena-nueva.dc.html",
+  "PE03-contrasena-nueva-computadora.dc.html",
+  "PE04-cambio-de-correo.dc.html",
+  "PE04-cambio-de-correo-computadora.dc.html",
+  "PE05-equipo-activar-la-cuenta.dc.html",
+  "PE05-equipo-activar-la-cuenta-computadora.dc.html",
+  "PE05-equipo-activar-la-cuenta-320.dc.html",
+  "PE06-equipo-contrasena-nueva.dc.html",
+  "PE06-equipo-contrasena-nueva-computadora.dc.html",
+  "PE07-equipo-cambio-de-correo.dc.html",
+  "PE07-equipo-cambio-de-correo-computadora.dc.html",
+  "PE08-equipo-enlace-incompleto.dc.html",
+  "PE08-equipo-enlace-incompleto-computadora.dc.html"
+ ],
+ "notes": {
+  "g1": {
+   "x": 0,
+   "y": 0,
+   "text": "Sitio público",
+   "kind": "title1",
+   "maxW": 9000
+  },
+  "g2": {
+   "x": 0,
+   "y": 18982,
+   "text": "El enlace se abre donde no está la app",
+   "kind": "title1",
+   "maxW": 9000
+  }
+ },
+ "designSystems": []
+}
