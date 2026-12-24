@@ -4,6 +4,7 @@ import {
   FullScreenImage,
   Glyph,
   joinedCard,
+  QueryFailure,
   radii,
   spacing,
   surfaces,
@@ -32,12 +33,23 @@ export function PayoutQrCard({ qr }: { qr: PayoutQrDto }) {
   // E-M08: a flagged QR shows dimmed with no line; the problem card says why.
   const line = flagged ? null : `Subido el ${formatListDate(String(qr.uploadedAt))}`;
 
+  if (image.data === undefined && image.isError) {
+    return (
+      <View style={[styles.card, flagged && joinedCard()]} testID="payout-qr-card">
+        <QueryFailure
+          label="No pudimos cargar tu QR."
+          onRetry={() => void image.refetch()}
+          variant="inCard"
+        />
+      </View>
+    );
+  }
   return (
     <View style={[styles.card, flagged && joinedCard()]} testID="payout-qr-card">
       <View style={[styles.qrBox, flagged && styles.dimmed]}>
         {image.data === undefined ? (
           <View style={[styles.placeholder, { width: box, height: box }]}>
-            {image.isError ? null : <ActivityIndicator color={colors.primary} />}
+            <ActivityIndicator color={colors.primary} />
           </View>
         ) : (
           <Pressable

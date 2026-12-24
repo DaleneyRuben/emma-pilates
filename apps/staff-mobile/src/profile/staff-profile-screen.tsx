@@ -26,7 +26,9 @@ import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { useImpersonation } from "../impersonation/impersonation-context";
+import { readFailed } from "../query-reads";
 import { useStaffFetcher } from "../staff-fetcher";
+import { unknownFigure } from "../ui/home-tile";
 import { RootHeader } from "../ui/root-header";
 import { bodyScroll, RowCard } from "../ui/card-pieces";
 import { payPlacement } from "./pay-placement";
@@ -162,12 +164,13 @@ export function StaffProfileScreen({ route }: { route: { params?: StaffProfilePa
                 />
               )}
               <PayoutQrRow onPress={() => navigation.navigate("PayoutQr")} />
-              {trainer && referralCode !== null ? (
+              {/* A code that did not load keeps its row: its screen says so and tries again. */}
+              {trainer && (referralCode !== null || readFailed(ownCode)) ? (
                 <ProfileRow
                   icon="gift"
                   label="Tu código de referido"
                   onPress={() => navigation.navigate("ReferralCode")}
-                  value={referralCode}
+                  value={referralCode ?? undefined}
                 />
               ) : null}
             </RowCard>
@@ -178,6 +181,7 @@ export function StaffProfileScreen({ route }: { route: { params?: StaffProfilePa
           <RowCard>
             <ProfileRow
               badge={unreadCount}
+              value={readFailed(unread) ? unknownFigure : undefined}
               icon="bell"
               label="Notificaciones"
               onPress={() => navigation.navigate("Notifications")}

@@ -15,7 +15,7 @@ import { useNavigation } from "@react-navigation/native";
 import { useState } from "react";
 import { StyleSheet } from "react-native";
 
-import { bodyScroll } from "../../ui/card-pieces";
+import { bodyScroll, RowCard } from "../../ui/card-pieces";
 import { FootColumn, FootColumnScrollView } from "../../ui/foot-column";
 import { usePreviousScreenLabel } from "../../ui/previous-screen-label";
 import { EarlierMonths, EarningRows } from "./earning-rows";
@@ -153,7 +153,15 @@ export function MonthEarningsScreen({
               )}
             </EmphasisCard>
             <MonthMakeUp earnings={loaded} onOpen={openStatement} />
-            {earnings.months.length === 0 ? null : (
+            {earnings.monthsFailed ? (
+              <RowCard label="Meses anteriores">
+                <QueryFailure
+                  label="No pudimos cargar lo que ganaste."
+                  onRetry={earnings.retry}
+                  variant="inCard"
+                />
+              </RowCard>
+            ) : earnings.months.length === 0 ? null : (
               <EarlierMonths
                 months={earnings.months}
                 onOpen={(earlier) =>

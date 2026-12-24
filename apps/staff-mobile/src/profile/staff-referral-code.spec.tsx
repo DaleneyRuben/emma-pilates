@@ -18,17 +18,18 @@ const profile = (role: Role) => ({
   branches: [{ id: "branch-1", name: "Centro" }],
 });
 
-const routes = (role: Role) =>
+const routes = (role: Role, code: () => Response) =>
   routeFetcher({
     "/api/v1/trainer/sessions": () => jsonResponse([]),
     "/api/v1/staff-members/current": () => jsonResponse(profile(role)),
     "/api/v1/notifications/unread-count": () => jsonResponse({ unread: 0 }),
-    "/api/v1/referral-codes/current": () =>
-      jsonResponse({ referralCode: "DANIELA", editableFrom: null }),
+    "/api/v1/referral-codes/current": code,
   });
 
-async function openProfile(role: Role) {
-  const screen = await render(<App runtime={createStaffRuntime(routes(role), role)} />);
+const ownCode = () => jsonResponse({ referralCode: "DANIELA", editableFrom: null });
+
+async function openProfile(role: Role, code = ownCode) {
+  const screen = await render(<App runtime={createStaffRuntime(routes(role, code), role)} />);
   await waitFor(
     () => {
       expect(screen.getByTestId("tab-profile")).toBeOnTheScreen();
@@ -88,6 +89,16 @@ describe("Tu código de referido (S30)", () => {
         "Crea tu cuenta en Emma Pilates Studio con mi código DANIELA. https://links.emmapilatesstudio.com/client/invite/DANIELA",
     });
     share.mockRestore();
+  });
+
+  // Audit 2-164: a code that did not load is not a Trainer without one.
+  it("keeps the row when the code could not be read", async () => {
+    const screen = await openProfile("trainer", () =>
+      jsonResponse({ code: "internal", status: 500 }, 500),
+    );
+
+    await fireEvent.press(await screen.findByRole("button", { name: "Tu código de referido" }));
+    expect(await screen.findByRole("button", { name: "Reintentar" })).toBeOnTheScreen();
   });
 
   it("shows no code row to other roles", async () => {
