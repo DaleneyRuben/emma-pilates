@@ -315,12 +315,17 @@ export const createPrismaCashCloses = (
           };
         },
       ).catch(translate);
+      // Read apart: a replayed close may have been explained since (17B).
+      const explanation = await prisma.cashCloseExplanation.findFirst({
+        where: { cashCloseId: response.id },
+        orderBy: latestExplanation.orderBy,
+        select: latestExplanation.select,
+      });
       return {
         ...response,
         businessDate: new Date(`${response.businessDate}T00:00:00Z`),
         closedAt: new Date(response.closedAt),
-        // Nobody has answered yet; a response stored before 17B has no field.
-        explanation: null,
+        explanation: explanation && toExplanationView(explanation),
       };
     },
 

@@ -7375,12 +7375,13 @@ Branch, up to the moment of the close.
       `back_office_access_denied`.
     - `GET /api/v1/cash-closes/today` the next day brings in `toExplain` the
       latest earlier close with a difference, no note and no answer, for
-      seven days. Once answered, or with a note, it is null.
+      seven days. Once answered, it is the next earlier one, or null.
     - In the Administrator's month each close brings `explanation` (the latest
       answer) and `unexplained`, true only for closes made with this server:
       their `cash_close.recorded` record has `asksExplanation`.
 
     Specs: `back-office-cash-close-explanations.integration-spec.ts`,
+    `back-office-cash-close-unexplained.integration-spec.ts`,
     `cash-close-explanation-rules.spec.ts`, `back-office-cash-close.e2e-spec.ts`,
     `store-review-wall-gaps.integration-spec.ts`.
 

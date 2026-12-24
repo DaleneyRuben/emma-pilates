@@ -1,127 +1,38 @@
 import { randomUUID } from 'node:crypto';
-import { BackOfficeError } from '../../src/back-office/back-office-errors';
-import { createPrismaCashCloseExplanations } from '../../src/back-office/cash-close/prisma-cash-close-explanations';
-import { createPrismaCashCloses } from '../../src/back-office/cash-close/prisma-cash-closes';
 import type { AuthenticatedPrincipal } from '../../src/system-identity/authentication/resolve-authenticated-principal';
+import { impersonating, openImpersonation } from './impersonation-test-support';
 import {
-  fixtures,
-  hour,
-  now,
-  plan,
-  startPaymentWorld,
-} from './payment-lifecycle-test-support';
-
-const codeOf = async (work: Promise<unknown>): Promise<string> => {
-  try {
-    await work;
-    return 'resolved';
-  } catch (error) {
-    if (error instanceof BackOfficeError) return error.code;
-    return String(error);
-  }
-};
-
-const civil = (value: string) => new Date(`${value}T00:00:00.000Z`);
-const branchNamed = (name: string) =>
-  fixtures.branches.find((branch) => branch.name === name)!.id;
-
-// `now` is Monday 2026-09-21 at 11:00 in Bolivia; the day closes at 19:00.
-const evening = new Date(now.getTime() + 8 * hour);
-const daysLater = (days: number) =>
-  new Date(evening.getTime() + days * 24 * hour);
+  centro,
+  codeOf,
+  daysLater,
+  equipetrol,
+  evening,
+  urubo,
+  startCashCloseWorld,
+  type CashCloseWorld,
+} from './cash-close-test-support';
 
 describe('Prisma Back Office cash close explanations (17B)', () => {
-  let world: Awaited<ReturnType<typeof startPaymentWorld>>;
-  let assistant: AuthenticatedPrincipal;
-  let administrator: AuthenticatedPrincipal;
-  const centro = branchNamed('Centro');
-  const equipetrol = branchNamed('Equipetrol');
-  const urubo = branchNamed('Urubó');
-  const closes = (at: Date = evening) =>
-    createPrismaCashCloses(world.prisma, { now: () => at });
-  const explanations = (at: Date = evening) =>
-    createPrismaCashCloseExplanations(world.prisma, { now: () => at });
-
-  const cashSale = async (branchId: string, at: Date) => {
-    const buyer = await world.newClient(`Efectivo ${randomUUID()}`);
-    await world
-      .commands(at)
-      .recordCashPayment(
-        { clientId: buyer.clientId, planId: plan.id, branchId },
-        administrator,
-        randomUUID(),
-      );
-  };
-
-  // A close whose drawer is `difference` away from the day's cash.
-  const closeWith = async (
-    branchId: string,
-    difference: number,
-    { at = evening, note = null as string | null } = {},
-  ) => {
-    if (difference < 0) await cashSale(branchId, new Date(at.getTime() - hour));
-    const today = await closes(at).readToday({ branchId }, administrator);
-    return closes(at).recordCashClose(
-      {
-        branchId,
-        countedCentavos: today.expectedCentavos + difference,
-        note,
-      },
-      administrator,
-      randomUUID(),
-    );
-  };
-
-  // A row as the 1.6.0 server wrote it: its audit record has no mark.
-  const oldClose = async (
-    branchId: string,
-    businessDate: string,
-    { difference = -500, note = null as string | null } = {},
-  ) => {
-    const close = await world.prisma.cashClose.create({
-      data: {
-        branchId,
-        businessDate: civil(businessDate),
-        expectedCentavos: 10_000,
-        cashPaymentCount: 1,
-        countedCentavos: 10_000 + difference,
-        note,
-        closedByAccountId: administrator.accountId,
-        closedAt: new Date(`${businessDate}T23:00:00.000Z`),
-      },
-    });
-    await world.prisma.auditRecord.create({
-      data: {
-        actionCode: 'cash_close.recorded',
-        outcome: 'SUCCEEDED',
-        actorKind: 'ACCOUNT',
-        actorAccountId: administrator.accountId,
-        actorRole: 'ADMINISTRATOR',
-        targetType: 'cash_close',
-        targetId: close.id,
-        branchId,
-        correlationId: randomUUID(),
-        metadata: { businessDate, differenceCentavos: difference },
-        occurredAt: close.closedAt,
-      },
-    });
-    return close;
-  };
-
-  const historyClose = async (branchId: string, date: string) => {
-    const history = await closes(daysLater(9)).listCashCloses(
-      { branchId, month: date.slice(0, 7) },
-      administrator,
-    );
-    return history.days.find(
-      (day) => day.businessDate.getTime() === civil(date).getTime(),
-    )!.close!;
-  };
+  let world: CashCloseWorld['world'];
+  let assistant: CashCloseWorld['assistant'];
+  let administrator: CashCloseWorld['administrator'];
+  let closes: CashCloseWorld['closes'];
+  let explanations: CashCloseWorld['explanations'];
+  let closeWith: CashCloseWorld['closeWith'];
+  let oldClose: CashCloseWorld['oldClose'];
+  let historyClose: CashCloseWorld['historyClose'];
 
   beforeAll(async () => {
-    world = await startPaymentWorld();
-    assistant = await world.staffPrincipal('camila.rojas@example.com');
-    administrator = await world.staffPrincipal('paola.mendoza@example.com');
+    ({
+      world,
+      assistant,
+      administrator,
+      closes,
+      explanations,
+      closeWith,
+      oldClose,
+      historyClose,
+    } = await startCashCloseWorld());
   });
 
   afterAll(async () => {
@@ -229,6 +140,96 @@ describe('Prisma Back Office cash close explanations (17B)', () => {
     ]);
   });
 
+  it('replays a lost close with the answer it has by now, also one the previous server stored', async () => {
+    const at = daysLater(3);
+    const key = randomUUID();
+    const input = { branchId: centro, countedCentavos: 700, note: null };
+    const close = await closes(at).recordCashClose(input, assistant, key);
+    const replay = () => closes(at).recordCashClose(input, assistant, key);
+    // The 1.6.0 server stored its response without the field.
+    await world.pool.query(
+      `UPDATE system.idempotency_records
+       SET response_body = response_body - 'explanation'
+       WHERE idempotency_key = $1`,
+      [key],
+    );
+    await expect(replay()).resolves.toEqual(close);
+
+    const explanation = await explanations(at).explainCashClose(
+      {
+        cashCloseId: close.id,
+        reason: 'overcharged',
+        detail: null,
+        replacesId: null,
+      },
+      administrator,
+      randomUUID(),
+    );
+    await expect(replay()).resolves.toEqual({ ...close, explanation });
+  });
+
+  it('writes one answer for the same key at once, and replays it after a correction', async () => {
+    const at = daysLater(4);
+    const close = await closeWith(centro, 550, { at });
+    const key = randomUUID();
+    const input = {
+      cashCloseId: close.id,
+      reason: 'overcharged' as const,
+      detail: null,
+      replacesId: null,
+    };
+    const send = () => explanations(at).explainCashClose(input, assistant, key);
+    const [first, same] = await Promise.all([send(), send()]);
+    expect(same).toEqual(first);
+    await explanations(at).explainCashClose(
+      { ...input, reason: 'unrecorded_payment', replacesId: first.id },
+      administrator,
+      randomUUID(),
+    );
+    await expect(send()).resolves.toEqual(first);
+    await expect(
+      world.prisma.cashCloseExplanation.count({
+        where: { cashCloseId: close.id },
+      }),
+    ).resolves.toBe(2);
+  });
+
+  it('audits the Administrator who answers while seeing the app as an Assistant', async () => {
+    const at = daysLater(5);
+    const close = await closeWith(centro, 550, { at });
+    const { identity } = assistant;
+    if (identity.kind !== 'staff') throw new Error('staff expected');
+    const impersonation = await openImpersonation(world.prisma, {
+      administratorAccountId: administrator.accountId,
+      staffMemberId: identity.staffMemberId,
+      now: at,
+    });
+    await explanations(at).explainCashClose(
+      {
+        cashCloseId: close.id,
+        reason: 'unknown',
+        detail: null,
+        replacesId: null,
+      },
+      impersonating(assistant, impersonation),
+      randomUUID(),
+    );
+    await expect(
+      world.prisma.auditRecord.findFirstOrThrow({
+        where: { targetId: close.id, actionCode: 'cash_close.explained' },
+        select: {
+          actorAccountId: true,
+          actorRole: true,
+          impersonationId: true,
+        },
+      }),
+    ).resolves.toEqual({
+      actorAccountId: administrator.accountId,
+      actorRole: 'ADMINISTRATOR',
+      impersonationId: impersonation.id,
+    });
+  });
+
   it('saves one of two simultaneous answers, and refuses one that saw an older answer', async () => {
     const close = await closeWith(equipetrol, 550);
     const answer = (
@@ -323,105 +324,5 @@ describe('Prisma Back Office cash close explanations (17B)', () => {
       await expect(explain(denied)).resolves.toBe('back_office_access_denied');
     }
     await expect(explain(administrator)).resolves.toBe('resolved');
-  });
-
-  it('reminds of the latest unexplained close of the last seven days at that Branch', async () => {
-    const at = new Date('2026-07-20T15:00:00.000Z');
-    const toExplain = async (when: Date = at) =>
-      (await closes(when).readToday({ branchId: centro }, assistant)).toExplain;
-    await oldClose(centro, '2026-07-12'); // eight days ago
-    await oldClose(equipetrol, '2026-07-19'); // another Branch
-    await expect(toExplain()).resolves.toBeNull();
-
-    const seven = await oldClose(centro, '2026-07-13');
-    await oldClose(centro, '2026-07-16', { note: 'Faltó cambio' });
-    await oldClose(centro, '2026-07-17', { difference: 0 });
-    await expect(toExplain()).resolves.toMatchObject({ id: seven.id });
-
-    const latest = await oldClose(centro, '2026-07-18');
-    // Today's own close is asked about on its own screen.
-    await oldClose(centro, '2026-07-20');
-    await expect(toExplain()).resolves.toMatchObject({
-      id: latest.id,
-      businessDate: civil('2026-07-18'),
-      differenceCentavos: -500,
-      note: null,
-      explanation: null,
-    });
-
-    await explanations(at).explainCashClose(
-      {
-        cashCloseId: latest.id,
-        reason: 'unknown',
-        detail: null,
-        replacesId: null,
-      },
-      assistant,
-      randomUUID(),
-    );
-    await expect(toExplain()).resolves.toMatchObject({ id: seven.id });
-  });
-
-  it('marks «Sin explicar» only on closes made since 1.7.0', async () => {
-    const old = await oldClose(equipetrol, '2026-09-10');
-    await expect(historyClose(equipetrol, '2026-09-10')).resolves.toMatchObject(
-      { id: old.id, explanation: null, unexplained: false },
-    );
-    const on = (day: string) => new Date(`2026-09-${day}T23:00:00.000Z`);
-    await closeWith(equipetrol, -300, { at: on('14') });
-    await closeWith(equipetrol, -300, { at: on('15'), note: 'Faltó cambio' });
-    await closeWith(equipetrol, 0, { at: on('16') });
-    await expect(historyClose(equipetrol, '2026-09-14')).resolves.toMatchObject(
-      { unexplained: true },
-    );
-    for (const date of ['2026-09-15', '2026-09-16']) {
-      await expect(historyClose(equipetrol, date)).resolves.toMatchObject({
-        unexplained: false,
-      });
-    }
-  });
-
-  it('is immutable in the database, with one row per revision and text only in «Otra cosa»', async () => {
-    const close = await oldClose(urubo, '2026-08-05');
-    const add = (row: {
-      revision: number;
-      reason: string;
-      detail?: string | null;
-    }) =>
-      world.prisma.cashCloseExplanation.create({
-        data: {
-          cashCloseId: close.id,
-          detail: null,
-          ...row,
-          explainedByAccountId: administrator.accountId,
-          explainedAt: evening,
-        },
-      });
-    const { id } = await add({ revision: 1, reason: 'unknown' });
-    await expect(add({ revision: 1, reason: 'unknown' })).rejects.toThrow();
-    for (const invalid of [
-      { revision: 0, reason: 'unknown' },
-      { revision: 2, reason: 'Unknown' },
-      { revision: 2, reason: 'other' },
-      { revision: 2, reason: 'other', detail: '   ' },
-      { revision: 2, reason: 'other', detail: 'x'.repeat(501) },
-      { revision: 2, reason: 'unknown', detail: 'Compré agua' },
-    ]) {
-      await expect(add(invalid)).rejects.toThrow(
-        /cash_close_explanations_values_check/,
-      );
-    }
-    await expect(
-      world.pool.query(
-        `UPDATE back_office.cash_close_explanations SET reason = 'other', detail = 'x' WHERE id = $1`,
-        [id],
-      ),
-    ).rejects.toThrow();
-    await expect(
-      world.pool.query(
-        `DELETE FROM back_office.cash_close_explanations WHERE id = $1`,
-        [id],
-      ),
-    ).rejects.toThrow();
   });
 });
