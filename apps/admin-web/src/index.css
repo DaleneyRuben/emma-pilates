@@ -69,8 +69,9 @@
   --color-current: currentColor;
 
   /*
-   * The phone's design reaches a tablet held upright (345, P8): `md` and
-   * `lg` are the same step, 1024 px, so nothing mixes both designs.
+   * The phone's design reaches a tablet held upright (345, P8; W16): the
+   * `md` variant above says when. Use `md`, never `lg`, which goes by width
+   * only and would mix both designs on a large tablet.
    */
   --breakpoint-md: 1024px;
 

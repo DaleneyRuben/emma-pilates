@@ -1,6 +1,6 @@
 import { useCallback, useSyncExternalStore } from "react";
 
-// Below the lg breakpoint the sidebar collapses into a drawer and popovers
+// Below the md step (index.css) the sidebar collapses into a drawer and popovers
 // become bottom sheets (design system → Admin Desktop Web Responsiveness).
 // A tablet held upright gets them at any width (W16): the largest iPads are
 // 1024 px and more. A computer's narrow or upright window goes by its width.

@@ -109,7 +109,7 @@ type CatalogPageProps<Row extends { id: string }> = {
   actions?: ReactNode;
   /** A summary under a loaded table (AW27's studio total). */
   footer?: ReactNode;
-  /** A column beside the table from lg up, under it below (FIX-091 W11). */
+  /** A column beside the table from md up, under it below (FIX-091 W11). */
   aside?: ReactNode;
   /** A row to open once the page lists it (a link from another page). */
   openRowId?: string;
