@@ -1004,20 +1004,6 @@
    "h": 1785,
    "title": "Inicio · recomendaciones cargando · celular"
   },
-  "RW-inicio-sin-sucursal.dc.html": {
-   "x": 6210,
-   "y": 28224,
-   "w": 1440,
-   "h": 1010,
-   "title": "Inicio · sin sucursal elegida · laptop"
-  },
-  "RW-inicio-sin-sucursal-cel.dc.html": {
-   "x": 7730,
-   "y": 28224,
-   "w": 390,
-   "h": 1369,
-   "title": "Inicio · sin sucursal elegida · celular"
-  },
   "RW-horario.dc.html": {
    "x": 0,
    "y": 30839,
@@ -2156,7 +2142,7 @@
    "x": 7730,
    "y": 60848,
    "w": 390,
-   "h": 1006,
+   "h": 844,
    "title": "Clientas · dejar de enviar · error · celular"
   },
   "RW-clientas-contacto-borrado.dc.html": {
@@ -4746,14 +4732,14 @@
    "x": 6210,
    "y": 136450,
    "w": 1440,
-   "h": 1048,
+   "h": 1134,
    "title": "Pagos · factura · emitida sin archivo · laptop"
   },
   "RW-pagos-factura-sin-archivo-cel.dc.html": {
    "x": 7730,
    "y": 136450,
    "w": 390,
-   "h": 844,
+   "h": 864,
    "title": "Pagos · factura · emitida sin archivo · celular"
   },
   "RW-pagos-factura-subiendo.dc.html": {
@@ -6384,14 +6370,14 @@
    "x": 0,
    "y": 183796,
    "w": 1440,
-   "h": 1327,
+   "h": 1352,
    "title": "Personal · foto con error · laptop"
   },
   "RW-personal-foto-error-cel.dc.html": {
    "x": 1520,
    "y": 183796,
    "w": 390,
-   "h": 1167,
+   "h": 1212,
    "title": "Personal · foto con error · celular"
   },
   "RW-personal-a-medias.dc.html": {
@@ -6797,7 +6783,7 @@
    "x": 3590,
    "y": 197184,
    "w": 390,
-   "h": 844,
+   "h": 1024,
    "title": "Insumos · stock bajo · celular"
   },
   "RW-insumos-coordinadora.dc.html": {
@@ -6811,7 +6797,7 @@
    "x": 5660,
    "y": 197184,
    "w": 390,
-   "h": 844,
+   "h": 964,
    "title": "Insumos · coordinadora · celular"
   },
   "RW-insumos-vacio.dc.html": {
@@ -8218,14 +8204,14 @@
    "x": 4140,
    "y": 236629,
    "w": 1440,
-   "h": 1071,
+   "h": 900,
    "title": "Ajustes · Reglas del estudio · guardadas · laptop"
   },
   "RW-ajustes-reglas-guardado-cel.dc.html": {
    "x": 5660,
    "y": 236629,
    "w": 390,
-   "h": 1967,
+   "h": 844,
    "title": "Ajustes · Reglas del estudio · guardadas · celular"
   },
   "RW-ajustes-reglas-conflicto.dc.html": {
@@ -8561,7 +8547,7 @@
    "x": 1520,
    "y": 253981,
    "w": 390,
-   "h": 1427,
+   "h": 1433,
    "title": "Informes · El mes · mes sin clases ni recomendaciones · celular"
   },
   "RW-informes-cargando.dc.html": {
@@ -9086,8 +9072,6 @@
   "RW-inicio-coordinadora-clientas-cargando-cel.dc.html",
   "RW-inicio-recomendaciones-cargando.dc.html",
   "RW-inicio-recomendaciones-cargando-cel.dc.html",
-  "RW-inicio-sin-sucursal.dc.html",
-  "RW-inicio-sin-sucursal-cel.dc.html",
   "RW-horario.dc.html",
   "RW-horario-cel.dc.html",
   "RW-horario-desplegado.dc.html",
