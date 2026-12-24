@@ -1,4 +1,5 @@
 import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
+import { Dimensions, StyleSheet, type ViewStyle } from "react-native";
 import { clearMobileQueryCache } from "@pilates/mobile-core";
 
 import App from "../../App";
@@ -130,6 +131,21 @@ describe("Staff Notificaciones grouped (FIX-083, pick A)", () => {
     expect(screen.getByText(/^2 sin leer · /)).toBeOnTheScreen();
   });
 
+  // Audit 2-185 (E-F07T): a centred 560 column, over the content's 16 at each side.
+  it("keeps the list in one column on a tablet", async () => {
+    jest
+      .spyOn(Dimensions, "get")
+      .mockReturnValue({ width: 1024, height: 1366, scale: 2, fontScale: 1 });
+    const { screen } = await openNotifications();
+
+    expect(
+      StyleSheet.flatten(
+        screen.getByTestId("notifications-scroll").props["contentContainerStyle"] as ViewStyle,
+      ),
+    ).toMatchObject({ alignSelf: "center", maxWidth: 592 });
+    jest.restoreAllMocks();
+  });
+
   // Audit 2-181 (answer R11).
   it("says so when they could not be marked", async () => {
     const { screen } = await openNotifications(500);
@@ -138,6 +154,10 @@ describe("Staff Notificaciones grouped (FIX-083, pick A)", () => {
 
     expect(await screen.findByText("No pudimos marcarlas como leídas.")).toBeOnTheScreen();
     expect(screen.getByText("Marcar todo leído")).toBeOnTheScreen();
+
+    // Dealing with one of them ends the failure.
+    await fireEvent.press(screen.getByText("Carla Prueba subió un comprobante de Bs 450."));
+    await waitFor(() => expect(screen.queryByText("No pudimos marcarlas como leídas.")).toBeNull());
   });
 
   it("marks a notice read when opened and everything with «Marcar todo leído»", async () => {

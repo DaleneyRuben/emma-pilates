@@ -68,10 +68,6 @@ export function StaffNotificationsScreen() {
   const refreshControl = usePullToRefresh(queryKeys);
   const invalidate = () =>
     Promise.all(queryKeys.map((queryKey) => queryClient.invalidateQueries({ queryKey })));
-  const markRead = useMarkNotificationRead({
-    fetcher,
-    mutation: { onSuccess: () => void invalidate() },
-  });
   const markAllRead = useMarkAllNotificationsRead({
     fetcher,
     mutation: { onSuccess: () => void invalidate() },
@@ -79,7 +75,13 @@ export function StaffNotificationsScreen() {
   // The generated fetcher resolves a refusal too.
   const markAllFailed =
     markAllRead.isError || (markAllRead.data !== undefined && markAllRead.data.status >= 400);
-  const removal = useNotificationRemoval({ fetcher, onChanged: () => void invalidate() });
+  // Dealing with one notice ends the last failure: it must not come back with the next notice.
+  const oneChanged = () => {
+    markAllRead.reset();
+    void invalidate();
+  };
+  const markRead = useMarkNotificationRead({ fetcher, mutation: { onSuccess: oneChanged } });
+  const removal = useNotificationRemoval({ fetcher, onChanged: oneChanged });
 
   const header = (action?: ReactNode) => (
     <ScreenTopBar
@@ -170,7 +172,7 @@ export function StaffNotificationsScreen() {
         testID="notifications-scroll"
       >
         <DeniedNotice />
-        {markAllFailed ? (
+        {markAllFailed && anyUnread ? (
           <NoticeRow danger message="No pudimos marcarlas como leídas." testID="mark-all-failed" />
         ) : null}
         <ReviewSections
