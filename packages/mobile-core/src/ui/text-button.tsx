@@ -13,6 +13,8 @@ type TextButtonProps = {
   disabledReason?: string;
   label: string;
   onPress: () => void;
+  /** «large» for the 16 pt link under a solid button (follow-up 360). */
+  size?: "large" | "regular";
   style?: StyleProp<ViewStyle>;
   testID?: string;
   /** How a label that wraps lines up (tester NEW-A: right in a card's action row). */
@@ -48,6 +50,7 @@ export function TextButton({
   keepsInk = false,
   label,
   onPress,
+  size = "regular",
   style,
   testID,
   textAlign,
@@ -71,7 +74,9 @@ export function TextButton({
       <Text
         style={textAlign === undefined ? undefined : { textAlign }}
         tone={disabled && !keepsInk ? "ink" : linkTones[tone]}
-        variant={disabled && !keepsInk ? "boton-chico" : "enlace"}
+        variant={
+          disabled && !keepsInk ? "boton-chico" : size === "large" ? "boton-contorno" : "enlace"
+        }
       >
         {reason ?? label}
       </Text>

@@ -32,7 +32,7 @@ describe("Estado del pago coming back to the foreground", () => {
     });
     const screen = await render(<App runtime={createClientRuntime(fetcher)} />);
     await fireEvent.press(
-      await screen.findByRole("link", { name: "Ver estado del pago" }, { timeout: 10_000 }),
+      await screen.findByRole("button", { name: "Ver estado del pago" }, { timeout: 10_000 }),
     );
     await screen.findByText("Suele tomar unos minutos en horario de atención.");
 
@@ -62,7 +62,7 @@ describe("Estado del pago coming back to the foreground", () => {
     });
     const screen = await render(<App runtime={createClientRuntime(fetcher)} />);
     const status = await screen.findByRole(
-      "link",
+      "button",
       { name: "Ver estado del pago" },
       { timeout: 10_000 },
     );
@@ -90,7 +90,7 @@ describe("Estado del pago coming back to the foreground", () => {
     });
     const screen = await render(<App runtime={createClientRuntime(fetcher)} />);
     await fireEvent.press(
-      await screen.findByRole("link", { name: "Ver estado del pago" }, { timeout: 10_000 }),
+      await screen.findByRole("button", { name: "Ver estado del pago" }, { timeout: 10_000 }),
     );
     await screen.findByText("Suele tomar unos minutos en horario de atención.");
 

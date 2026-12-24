@@ -12,6 +12,7 @@ import { colors, radii, spacing } from "./tokens";
 export function NoticeRow({
   action,
   bordered = false,
+  centred = false,
   compact = false,
   danger = false,
   icon = "alert",
@@ -32,6 +33,8 @@ export function NoticeRow({
    * alert glyph draws at 20 in Destructivo, any other glyph at 18 in ink.
    */
   bordered?: boolean;
+  /** In a button's place (follow-up 360): 54 pt high, the glyph and the words in the middle. */
+  centred?: boolean;
   /** With `bordered`, the words in `compacto` 14 instead of `cuerpo` (C22d). */
   compact?: boolean;
   /** A refusal: the glyph and the words in Destructivo, announced as an alert. */
@@ -67,7 +70,7 @@ export function NoticeRow({
   const words = (
     <Text
       accessibilityRole={danger ? "alert" : undefined}
-      style={styles.message}
+      style={centred ? styles.centredMessage : styles.message}
       tone={danger && !inkWords ? "destructivo" : undefined}
       variant={wordsVariant}
     >
@@ -81,6 +84,7 @@ export function NoticeRow({
         bordered && styles.bordered,
         soft && styles.soft,
         top && styles.top,
+        centred && styles.centred,
         style,
       ]}
       testID={testID}
@@ -129,6 +133,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.mdLg,
     paddingVertical: spacing.md,
   },
+  centred: { alignItems: "center", justifyContent: "center", minHeight: 54 },
+  centredMessage: { flexShrink: 1 },
   message: { flex: 1 },
   soft: { alignItems: "flex-start", backgroundColor: colors.background },
   top: { alignItems: "flex-start" },

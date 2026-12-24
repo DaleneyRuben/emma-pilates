@@ -148,7 +148,7 @@ describe("Client Inicio, option A", () => {
 
     await waitFor(() => expect(screen.getByTestId("home-guest-pass-card")).toBeOnTheScreen());
     expect(screen.queryByTestId("home-book")).toBeNull();
-    expect(screen.getByTestId("home-guest-pass-card")).toHaveStyle({ alignSelf: "flex-start" });
+    expect(screen.getByRole("button", { name: "Reservar mi clase gratis" })).toBeOnTheScreen();
   });
 
   // Follow-up 332 (C02q): the title warns, so the row carries no pill.

@@ -122,33 +122,31 @@ export function PaymentStatusScreen() {
       : newPlanOpensOn(term.startsOn, bookingWindowDays(studioRules), plans.subscription, today);
 
   return (
-    <Screen style={styles.screen}>
-      <PaymentStatusView
-        busy={retrying}
-        booking={
-          closed
-            ? { opensOn: null, open: false }
-            : opensOn === null
-              ? null
-              : { opensOn, open: opensOn <= today }
-        }
-        endsOn={term.endsOn}
-        error={error}
-        onHome={goHome}
-        onPrimary={
-          current.state === "confirmed"
-            ? () => leaveFor("Booking", "Browse")
-            : current.state === "rejected"
-              ? () => void resend(current)
-              : undefined
-        }
-        payment={current}
-        startsOn={term.startsOn}
-        state={
-          current.state === "confirmed" || current.state === "rejected" ? current.state : "pending"
-        }
-      />
-    </Screen>
+    <PaymentStatusView
+      busy={retrying}
+      booking={
+        closed
+          ? { opensOn: null, open: false }
+          : opensOn === null
+            ? null
+            : { opensOn, open: opensOn <= today }
+      }
+      endsOn={term.endsOn}
+      error={error}
+      onHome={goHome}
+      onPrimary={
+        current.state === "confirmed"
+          ? () => leaveFor("Booking", "Browse")
+          : current.state === "rejected"
+            ? () => void resend(current)
+            : undefined
+      }
+      payment={current}
+      startsOn={term.startsOn}
+      state={
+        current.state === "confirmed" || current.state === "rejected" ? current.state : "pending"
+      }
+    />
   );
 }
 

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Pressable, StyleSheet, View, type ViewStyle } from "react-native";
-import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 
+import { LayerFade } from "../ui/layer-fade";
 import { layerColors, type LayerTone } from "./layer-tones";
 import type { PlanLayout } from "./plan-layout";
 
@@ -68,24 +68,8 @@ export function TappableLayer({
   );
 }
 
-/** The last layer's Marfil: whole over the end of the layer before it, and then
- * fading, so that the ground's sand blob shows at the foot. */
 function GroundFade({ layout }: { layout: PlanLayout }) {
-  const radius = layerRadius(layout);
-  return (
-    <View pointerEvents="none" style={StyleSheet.absoluteFill} testID="layer-ground-fade">
-      <View style={[styles.solid, { borderTopLeftRadius: radius, borderTopRightRadius: radius }]} />
-      <Svg height={40} preserveAspectRatio="none" viewBox="0 0 1 1" width="100%">
-        <Defs>
-          <LinearGradient id="fade" x1="0" x2="0" y1="0" y2="1">
-            <Stop offset="0" stopColor={layerColors.ground} stopOpacity={1} />
-            <Stop offset="1" stopColor={layerColors.ground} stopOpacity={0} />
-          </LinearGradient>
-        </Defs>
-        <Rect fill="url(#fade)" height={1} width={1} />
-      </Svg>
-    </View>
-  );
+  return <LayerFade radius={layerRadius(layout)} testID="layer-ground-fade" />;
 }
 
 /** The block right under the drawing, over its last points, before the first layer. */
@@ -143,5 +127,4 @@ const styles = StyleSheet.create({
   last: { minHeight: 84, paddingBottom: 12, paddingTop: 20 },
   lastTablet: { minHeight: 100, paddingBottom: 12, paddingTop: 28 },
   head: { paddingTop: 12 },
-  solid: { backgroundColor: layerColors.ground, height: 34 },
 });

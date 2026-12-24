@@ -110,3 +110,26 @@ describe("NoticeRow", () => {
     expect(screen.getByTestId("notice")).toHaveStyle({ backgroundColor: "#FAF7F2" });
   });
 });
+
+// Follow-up 360 (C02f4, C02m2): the notice that takes a button's place.
+describe("NoticeRow centred", () => {
+  it("is as high as the button, with its words in the middle", async () => {
+    const screen = await render(
+      <NoticeRow
+        centred
+        icon="info"
+        message="Te avisaremos cuando puedas reservar."
+        testID="notice"
+      />,
+    );
+
+    expect(screen.getByTestId("notice")).toHaveStyle({
+      alignItems: "center",
+      justifyContent: "center",
+      minHeight: 54,
+    });
+    expect(screen.getByText("Te avisaremos cuando puedas reservar.")).toHaveStyle({
+      flexShrink: 1,
+    });
+  });
+});

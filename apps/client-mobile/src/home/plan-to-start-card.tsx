@@ -31,9 +31,14 @@ export const bookingOpensForPlan = (
 /**
  * Before her first class enters the booking window: from which day she can
  * book. Null while the studio has not opened booking: no day can be promised.
+ * Once `open`, that she can; `first` when no Plan of hers ended before.
  */
-export const bookingOpensLine = (opensOn: string | null): string =>
-  opensOn === null ? bookingNoticeLine : `Podrás reservar desde el ${formatCivilDate(opensOn)}.`;
+export const bookingOpensLine = (opensOn: string | null, open = false, first = true): string => {
+  if (open) return `Ya puedes reservar tu ${first ? "primera" : "próxima"} clase.`;
+  return opensOn === null
+    ? bookingNoticeLine
+    : `Podrás reservar desde el ${formatCivilDate(opensOn)}.`;
+};
 
 /**
  * Inicio's main card for a paid Plan that starts later (owner 2026-12-23,
@@ -68,13 +73,7 @@ export function PlanToStartCard({
           source: illustrations.cobraWhite,
           width: 160,
         }}
-        lines={[
-          {
-            text: open
-              ? `Ya puedes reservar tu ${first ? "primera" : "próxima"} clase.`
-              : bookingOpensLine(opensOn),
-          },
-        ]}
+        lines={[{ text: bookingOpensLine(opensOn, open, first) }]}
         textWidth={wide ? 460 : 300}
         title={startsOnLine(plan.startsOn)}
       />

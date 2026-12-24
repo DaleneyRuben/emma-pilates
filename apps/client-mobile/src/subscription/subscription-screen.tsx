@@ -10,7 +10,6 @@ import {
   bookingWindowDays,
   BrandToast,
   formatBolivianos,
-  type GlyphName,
   illustrations,
   MainCard,
   NoticeRow,
@@ -234,7 +233,7 @@ export function SubscriptionScreen() {
                     emptyFooter
                     eyebrow={guestPass.eyebrow}
                     figure={{ bottom: 4, right: -50, source: illustrations.cobraWhite, width: 170 }}
-                    lines={[{ icon: guestPassIcon(guestPass), text: guestPass.note }]}
+                    lines={[{ icon: guestPass.icon, text: guestPass.note }]}
                     textWidth={250}
                     title={guestPass.title}
                   />
@@ -349,12 +348,6 @@ export function SubscriptionScreen() {
       )}
     </Screen>
   );
-}
-
-/** Redesign C12g: a calendar for the free class, a clock once used, the info glyph beside a paid plan (C12k3). */
-function guestPassIcon(copy: { eyebrow?: string; title: string }): GlyphName {
-  if (copy.eyebrow !== undefined) return "info";
-  return copy.title === "Clase de invitada usada" ? "clock" : "calendar";
 }
 
 const styles = StyleSheet.create({

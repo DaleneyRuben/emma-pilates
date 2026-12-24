@@ -195,3 +195,12 @@ describe("PrimaryButton on a dark ground", () => {
     expect(screen.getByText("Descargar")).toHaveStyle({ color: "#FFFFFF" });
   });
 });
+
+// Follow-up 360: the one solid button under a screen's big drawing.
+describe("PrimaryButton stage", () => {
+  it("is 54 pt high", async () => {
+    const screen = await render(<PrimaryButton label="Comprar un plan" size="stage" />);
+
+    expect(screen.getByRole("button", { name: "Comprar un plan" })).toHaveStyle({ minHeight: 54 });
+  });
+});

@@ -17,7 +17,7 @@ const spentGuestPass = {
   endsOn: "2026-11-16",
   extraClassesLine: null,
   extraClasses: 0,
-  guestPass: { usedClassStartsAt: "2026-11-16T20:00:00.000Z" },
+  guestPass: { usedClassStartsAt: "2026-09-25T20:00:00.000Z" },
 };
 const twelveClasses = {
   id: "subscription-12",
@@ -68,9 +68,9 @@ describe("Inicio and Mi plan plan cards", () => {
     const card = within(screen.getByTestId("home-guest-pass-card"));
     expect(card.getByText("Tu plan · 12 clases")).toBeOnTheScreen();
     expect(card.getByText("Empieza el mar 17 nov")).toBeOnTheScreen();
-    // C02f3: «Tu clase de invitada ya se usó.» carries the info glyph.
-    expect(card.getByTestId("glyph-info", { includeHiddenElements: true })).toBeTruthy();
-    expect(card.queryByTestId("glyph-alert", { includeHiddenElements: true })).toBeNull();
+    // C02f3 (follow-up 360): inside the arch, the line stands alone, with no glyph.
+    expect(card.getByText("Tu clase de invitada ya se usó.")).toBeOnTheScreen();
+    expect(card.getByTestId("home-arch", { includeHiddenElements: true })).toBeTruthy();
     expect(screen.queryByText("Clase de invitada usada")).toBeNull();
     expect(screen.queryByRole("button", { name: "Comprar un plan" })).toBeNull();
 

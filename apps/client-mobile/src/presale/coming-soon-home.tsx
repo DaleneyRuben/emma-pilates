@@ -1,16 +1,13 @@
-import { illustrations, MainCard, PrimaryButton, spacing } from "@pilates/mobile-core";
-import { StyleSheet, View } from "react-native";
-
 import { ShortcutRow, ShortcutRows, ShortcutSection } from "../home/home-shortcuts";
-import { promotionCardMaxWidth } from "../home/promotion-image";
-import { askLabel, seeWhatsComing } from "./coming-soon";
+import { HomeStage } from "../home/home-stage";
+import { askedLine, askLabel, seeWhatsComing } from "./coming-soon";
 
 /**
- * Inicio's main card while no Plan is visible (follow-up 338b, C02m): «Muy
- * pronto» and «Ver lo que viene», then «Avísame» as the one solid button.
- * Once she asked, the card says «Te avisaremos» and the button is gone (C02m2).
+ * Inicio's big drawing while no Plan is visible (follow-ups 338b and 360,
+ * C02m): «Muy pronto», «Avísame» as the one solid button and «Ver lo que
+ * viene». Once she asked, «Te avisaremos» takes the button's place (C02m2).
  */
-export function ComingSoonHomeCard({
+export function ComingSoonHomeStage({
   asked,
   busy = false,
   onAsk,
@@ -18,25 +15,24 @@ export function ComingSoonHomeCard({
 }: {
   asked: boolean;
   busy?: boolean;
-  onAsk?: () => void;
+  onAsk: () => void;
   onSeeWhatsComing: () => void;
 }) {
   return (
-    <View style={styles.capped}>
-      <MainCard
-        compact
-        eyebrow="Muy pronto"
-        figure={{ bottom: 50, right: -44, source: illustrations.sideWhite, width: 170 }}
-        link={{ label: seeWhatsComing, onPress: onSeeWhatsComing }}
-        pill={asked ? "Te avisaremos" : undefined}
-        testID="home-coming-soon-card"
-        textWidth={214}
-        title="Abrimos Emma Pilates Studio"
-      />
-      {asked || onAsk === undefined ? null : (
-        <PrimaryButton busy={busy} label={askLabel} onPress={onAsk} testID="home-coming-soon-ask" />
-      )}
-    </View>
+    <HomeStage
+      action={
+        asked
+          ? undefined
+          : { busy, label: askLabel, onPress: onAsk, testID: "home-coming-soon-ask" }
+      }
+      eyebrow="Muy pronto"
+      second={{ label: seeWhatsComing, onPress: onSeeWhatsComing }}
+      testID="home-coming-soon-card"
+      title="Abrimos Emma Pilates Studio"
+      waits={
+        asked ? { icon: "check", message: askedLine, testID: "home-coming-soon-asked" } : undefined
+      }
+    />
   );
 }
 
@@ -57,13 +53,3 @@ export function ComingSoonShortcuts({
     </ShortcutSection>
   );
 }
-
-const styles = StyleSheet.create({
-  // As C02b: on a tablet the card and its button line up at the left, 720 at most.
-  capped: {
-    alignSelf: "flex-start",
-    gap: spacing.md,
-    maxWidth: promotionCardMaxWidth,
-    width: "100%",
-  },
-});

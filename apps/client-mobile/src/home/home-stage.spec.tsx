@@ -1,0 +1,212 @@
+import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react-native";
+import {
+  addCivilDays,
+  boliviaCivilDate,
+  clearMobileQueryCache,
+  illustrations,
+} from "@pilates/mobile-core";
+import { Dimensions, StyleSheet } from "react-native";
+
+import App from "../../App";
+import { payment } from "../payments/purchase-test-support";
+import { createClientRuntime, jsonResponse, routeFetcher } from "../test-support";
+
+jest.setTimeout(30_000);
+
+const hidden = { includeHiddenElements: true };
+const today = boliviaCivilDate(new Date());
+const guest = (usedClassStartsAt: string | null) => ({
+  status: "active",
+  subscription: {
+    id: "subscription-guest",
+    planName: "Pase de invitada",
+    originalClassAllowance: 1,
+    remainingClassAllowance: 0,
+    startsOn: today,
+    endsOn: addCivilDays(today, 30),
+    guestPass: { usedClassStartsAt, hostFirstName: "Lucía", hostInitials: "LF" },
+  },
+});
+const promotion = {
+  id: "promotion-1",
+  headline: "Trae a una amiga",
+  description: "Su primera clase es gratis.",
+  image: {
+    sources: [
+      {
+        url: "/api/v1/promotion-images/asset-1/promotion_1440/version-1",
+        mediaType: "image/webp",
+        width: 1440,
+        height: 810,
+      },
+    ],
+  },
+};
+
+async function openHome(
+  [width, height]: readonly [number, number],
+  routes: Parameters<typeof routeFetcher>[0] = {},
+) {
+  jest.spyOn(Dimensions, "get").mockReturnValue({ fontScale: 1, height, scale: 2, width });
+  const fetcher = routeFetcher({
+    "/api/v1/clients/current": () =>
+      jsonResponse({
+        id: "client-1",
+        name: "Gilian Tejada",
+        email: "gilian@example.com",
+        phone: "+59170000000",
+        referralCode: "REF-GILIAN",
+      }),
+    "/api/v1/clients/current/subscription": () =>
+      jsonResponse({ status: "none", subscription: null }),
+    ...routes,
+  });
+  const screen = await render(<App runtime={createClientRuntime(fetcher)} />);
+  await waitFor(() => expect(screen.getByText("Hola, Gilian")).toBeOnTheScreen(), {
+    timeout: 10_000,
+  });
+  return screen;
+}
+
+const phone = [390, 844] as const;
+const standing = [834, 1194] as const;
+const lying = [1194, 834] as const;
+
+// Follow-up 360 (C02b, C02d, C02f, 02Tb, 02Tg): Inicio's one big drawing.
+describe("Inicio's big drawing", () => {
+  afterEach(async () => {
+    await cleanup();
+    clearMobileQueryCache();
+    jest.restoreAllMocks();
+  });
+
+  it.each([
+    [phone, 40, 24],
+    [standing, 60, 36],
+    [lying, 60, 36],
+  ])("draws her stretch and one solid button at %j", async (window, hello, title) => {
+    const screen = await openHome(window);
+
+    const card = within(await screen.findByTestId("home-purchase-card"));
+    expect(card.getByTestId("home-figure", hidden)).toHaveProp("source", illustrations.stretch);
+    // Decorative: a screen reader goes from the greeting to the words.
+    expect(card.queryByTestId("home-figure")).toBeNull();
+    expect(screen.getByText("Hola, Gilian")).toHaveStyle({ fontSize: hello });
+    expect(card.getByText("Elige tu plan y empieza a moverte")).toHaveStyle({ fontSize: title });
+    expect(card.getByText("Accesos rápidos")).toBeOnTheScreen();
+    await fireEvent.press(card.getByRole("button", { name: "Comprar un plan" }));
+    await waitFor(() => expect(screen.queryByTestId("home-purchase-card")).toBeNull());
+  });
+
+  it("stands the words beside the drawing on a lying tablet only", async () => {
+    const column = async (window: readonly [number, number]) => {
+      const screen = await openHome(window);
+      const { style } = (await screen.findByTestId("home-column")).props;
+      await cleanup();
+      clearMobileQueryCache();
+      return StyleSheet.flatten(style) as { marginLeft?: number; maxWidth?: number };
+    };
+    expect(await column(lying)).toMatchObject({ marginLeft: 610, width: 460 });
+    expect(await column(standing)).toMatchObject({ alignSelf: "center", maxWidth: 460 });
+  });
+
+  it("keeps the promotions inside the column beside the drawing", async () => {
+    const screen = await openHome(lying, { "/api/v1/promotions": () => jsonResponse([promotion]) });
+    await waitFor(() => expect(screen.getByTestId("promotions-carousel")).toBeOnTheScreen());
+    expect(StyleSheet.flatten(screen.getByTestId("promotions-carousel").props.style)).toMatchObject(
+      { marginHorizontal: -16 },
+    );
+  });
+
+  it("leads the rejected receipt's button with the upload icon (C02d)", async () => {
+    const screen = await openHome(phone, {
+      "/api/v1/payments/current": () =>
+        jsonResponse({ ...payment, state: "rejected", rejectionReason: "El monto no coincide." }),
+    });
+    const button = await screen.findByRole("button", { name: "Subir otro comprobante" });
+    expect(within(button).getByTestId("button-icon-upload", hidden)).toBeTruthy();
+  });
+
+  it.each([phone, standing, lying])(
+    "draws the guest inside her arch at %i × %i",
+    async (...window) => {
+      const screen = await openHome(window, {
+        "/api/v1/clients/current/subscription": () => jsonResponse(guest(null)),
+      });
+      const card = within(await screen.findByTestId("home-guest-pass-card"));
+      const arch = within(card.getByTestId("home-arch", hidden));
+      expect(arch.getByTestId("home-figure", hidden)).toHaveProp("source", illustrations.welcome);
+      expect(card.queryByTestId("home-circle", hidden)).toBeNull();
+      expect(card.getByText("Te invitó Lucía")).toBeOnTheScreen();
+      // C02f: the guest has no shortcuts.
+      expect(screen.queryByText("Accesos rápidos")).toBeNull();
+    },
+  );
+
+  it("offers a Plan once her free class is over (C02f2)", async () => {
+    const screen = await openHome(phone, {
+      "/api/v1/clients/current/subscription": () =>
+        jsonResponse(guest(`${addCivilDays(today, -2)}T14:00:00.000Z`)),
+    });
+    const card = within(await screen.findByTestId("home-guest-pass-card"));
+    expect(card.getByTestId("home-arch", hidden)).toBeTruthy();
+    expect(card.getByText("Clase de invitada usada")).toBeOnTheScreen();
+    expect(card.getByRole("button", { name: "Comprar un plan" })).toBeOnTheScreen();
+  });
+
+  // Decided by the owner's orchestrator, 2026-12-24: her booked free class is not a used one.
+  describe("with her free class booked and still ahead", () => {
+    const startsAt = `${addCivilDays(today, 2)}T14:00:00.000Z`;
+    const booked = {
+      id: "booking-1",
+      kind: "booking",
+      sessionId: "session-1",
+      status: "booked",
+      startsAt,
+      endsAt: `${addCivilDays(today, 2)}T15:00:00.000Z`,
+      classTypeName: "Mat Pilates",
+      trainerName: "Camila Rojas",
+      branchName: "Centro",
+    };
+    const later = {
+      ...guest(startsAt),
+      nextSubscription: {
+        id: "subscription-next",
+        planName: "8 clases",
+        originalClassAllowance: 8,
+        remainingClassAllowance: 8,
+        startsOn: addCivilDays(today, 40),
+        endsOn: addCivilDays(today, 70),
+      },
+    };
+
+    it.each([
+      ["a phone", phone, guest(startsAt)],
+      ["a tablet", lying, guest(startsAt)],
+      ["a phone, with a Plan bought", phone, later],
+    ])("shows only that class, as the main card, on %s", async (_name, window, view) => {
+      const screen = await openHome(window, {
+        "/api/v1/clients/current/subscription": () => jsonResponse(view),
+        "/api/v1/bookings": () => jsonResponse([booked]),
+      });
+
+      expect(await screen.findByTestId("home-next-class-link")).toBeOnTheScreen();
+      expect(screen.queryByTestId("home-guest-pass-card")).toBeNull();
+      expect(screen.queryByText("Clase de invitada usada")).toBeNull();
+      expect(screen.queryByText("Tu clase de invitada ya se usó.")).toBeNull();
+      expect(screen.queryByRole("button", { name: "Comprar un plan" })).toBeNull();
+    });
+
+    it("says her bookings did not load, never that the class was used", async () => {
+      const screen = await openHome(phone, {
+        "/api/v1/clients/current/subscription": () => jsonResponse(guest(startsAt)),
+        "/api/v1/bookings": () => jsonResponse({}, 500),
+      });
+
+      expect(
+        await screen.findByText("No pudimos cargar tus reservas.", {}, { timeout: 10_000 }),
+      ).toBeOnTheScreen();
+      expect(screen.queryByText("Clase de invitada usada")).toBeNull();
+    });
+  });
+});

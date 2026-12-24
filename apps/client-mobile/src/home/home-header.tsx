@@ -7,6 +7,8 @@ import {
   ScreenHeader,
   shadows,
   spacing,
+  type TabletColumnWidth,
+  type TextVariant,
   UnreadCountPill,
 } from "@pilates/mobile-core";
 import { Pressable, StyleSheet, View } from "react-native";
@@ -34,11 +36,16 @@ export function HomeHeader({
   onNotifications,
   onProfile,
   profile,
+  tabletWidth = 720,
+  titleVariant,
   wide = false,
 }: {
   onNotifications: () => void;
   onProfile: () => void;
   profile: ClientProfileDto;
+  tabletWidth?: TabletColumnWidth;
+  /** The larger greeting over the big drawing (follow-up 360). */
+  titleVariant?: TextVariant;
   /** 02T: spans the page, in line with the iPad's pairs. */
   wide?: boolean;
 }) {
@@ -76,10 +83,11 @@ export function HomeHeader({
       }
       eyebrow={todayLabel(new Date())}
       eyebrowPlain
-      tabletWidth={wide ? undefined : 720}
+      tabletWidth={wide ? undefined : tabletWidth}
       testID="home-header"
       title={`Hola, ${firstName(profile.name)}`}
       titleLabel="Inicio"
+      titleVariant={titleVariant}
     />
   );
 }

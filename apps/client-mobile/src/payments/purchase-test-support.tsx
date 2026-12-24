@@ -86,6 +86,8 @@ export const baseRoutes = (credit: number) => ({
 export async function openPlanDetail(
   fetcher: ReturnType<typeof routeFetcher>,
   overrides: Parameters<typeof createClientRuntime>[1] = {},
+  /** Mi plan, where a guest buys while her free class is still ahead. */
+  from: "Inicio" | "Mi plan" = "Inicio",
 ) {
   // Inicio shows an open purchase first: there is none until she starts it here.
   let started = false;
@@ -96,6 +98,11 @@ export async function openPlanDetail(
       : fetcher(input, init);
   }) as typeof globalThis.fetch;
   const screen = await render(<App runtime={createClientRuntime(beforeBuying, overrides)} />);
+  if (from === "Mi plan") {
+    await screen.findByText(/^Hola, /, {}, { timeout: 10_000 });
+    await fireEvent.press(screen.getByRole("tab", { name: /^Perfil$/ }));
+    await fireEvent.press(await screen.findByRole("button", { name: /^Plan actual/ }));
+  }
   await waitFor(
     () => {
       expect(screen.getByRole("button", { name: "Comprar un plan" })).toBeOnTheScreen();

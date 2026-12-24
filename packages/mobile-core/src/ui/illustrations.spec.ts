@@ -94,6 +94,9 @@ describe("the drawings' files", () => {
     expect(fileAspect("cobra.png")).toBeCloseTo(illustrationAspect.cobra, 3);
     expect(fileAspect("friend.png")).toBeCloseTo(illustrationAspect.friend, 3);
     expect(fileAspect("friends.png")).toBeCloseTo(illustrationAspect.friends, 3);
+    expect(fileAspect("leg.png")).toBeCloseTo(illustrationAspect.leg, 3);
+    expect(fileAspect("welcome.png")).toBeCloseTo(illustrationAspect.welcome, 3);
+    expect(fileAspect("stretch.png")).toBeCloseTo(illustrationAspect.stretch, 3);
     expect(fileAspect("plank.png")).toBeCloseTo(illustrationAspect.plank, 3);
     expect(fileAspect("rama.png")).toBeCloseTo(illustrationAspect.rama, 3);
     expect(fileAspect("reformer.png")).toBeCloseTo(illustrationAspect.reformer, 3);

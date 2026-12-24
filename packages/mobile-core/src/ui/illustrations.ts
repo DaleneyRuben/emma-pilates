@@ -13,6 +13,7 @@ import cobraWhite from "../../assets/ill/cobra_w.png";
 import friend from "../../assets/ill/friend.png";
 import friends from "../../assets/ill/friends.png";
 import hojas from "../../assets/ill/hojas.png";
+import leg from "../../assets/ill/leg.png";
 import plank from "../../assets/ill/plank.png";
 import plankWhite from "../../assets/ill/plank_w.png";
 import rama from "../../assets/ill/rama.png";
@@ -20,6 +21,8 @@ import reformer from "../../assets/ill/reformer.png";
 import reformerWhite from "../../assets/ill/reformer_w.png";
 import side from "../../assets/ill/side.png";
 import sideWhite from "../../assets/ill/side_w.png";
+import stretch from "../../assets/ill/stretch.png";
+import welcome from "../../assets/ill/welcome.png";
 
 /**
  * The designer's pilates drawings (redesign, option 3), copied from
@@ -45,6 +48,8 @@ export const illustrations = {
   /** Two friends facing each other in the cobra, for «Invita a una amiga». */
   friends,
   hojas,
+  /** Her leg up on the reformer, for «¡Pago confirmado!». */
+  leg,
   plank,
   plankWhite,
   rama,
@@ -52,6 +57,10 @@ export const illustrations = {
   reformerWhite,
   side,
   sideWhite,
+  /** The stretch over the reformer in colour, for Inicio without a Plan. */
+  stretch,
+  /** Her close up, for the guest's arch in Inicio. */
+  welcome,
 } as const;
 
 /** Each file's width over its height, to size it from one side. */
@@ -59,6 +68,7 @@ export const illustrationAspect = {
   cobra: 900 / 455,
   friend: 1480 / 910,
   friends: 2960 / 910,
+  leg: 1221 / 1154,
   plank: 640 / 597,
   rama: 360 / 642,
   reformer: 760 / 261,
@@ -69,6 +79,8 @@ export const illustrationAspect = {
    * wider than its disc (150 in 148), the whole figure shows inside it.
    */
   sideInDisc: 708 / 608,
+  stretch: 1220 / 850,
+  welcome: 853 / 1051,
 } as const;
 
 type KnownClass = "barre" | "mat" | "prenatal" | "reformer" | "senior";

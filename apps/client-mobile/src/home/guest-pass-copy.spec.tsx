@@ -23,10 +23,10 @@ const guestPass = (usedClassStartsAt: string | null) => ({
     guestPass: { usedClassStartsAt },
   },
 });
-// Lun lun 16 nov, 16:00 in La Paz.
-const usedOn = "2026-11-16T20:00:00.000Z";
+// The class is over: vie 25 sept, 16:00 in La Paz.
+const usedOn = "2026-09-25T20:00:00.000Z";
 
-async function openHome(view: ReturnType<typeof guestPass>) {
+async function openHome(view: ReturnType<typeof guestPass>, block = "home-guest-pass-card") {
   const fetcher = routeFetcher({
     "/api/v1/clients/current": () =>
       jsonResponse({
@@ -40,7 +40,7 @@ async function openHome(view: ReturnType<typeof guestPass>) {
     "/api/v1/notifications/unread-count": () => jsonResponse({ unread: 0 }),
   });
   const screen = await render(<App runtime={createClientRuntime(fetcher)} />);
-  await waitFor(() => expect(screen.getByTestId("home-guest-pass-card")).toBeOnTheScreen(), {
+  await waitFor(() => expect(screen.getByTestId(block)).toBeOnTheScreen(), {
     timeout: 10_000,
   });
   return screen;
@@ -83,7 +83,7 @@ describe("Guest Pass copy", () => {
 
     const card = within(screen.getByTestId("home-guest-pass-card"));
     expect(card.getByText("Clase de invitada usada")).toBeOnTheScreen();
-    expect(card.getByText("Lun 16, 16:00")).toBeOnTheScreen();
+    expect(card.getByText("Vie 25, 16:00")).toBeOnTheScreen();
     expect(card.getByRole("button", { name: "Comprar un plan" })).toBeOnTheScreen();
     expect(screen.queryByText(/clases? restantes?/)).toBeNull();
 
@@ -93,8 +93,45 @@ describe("Guest Pass copy", () => {
 
     const hero = within(screen.getByTestId("subscription-guest-pass"));
     expect(hero.getByText("Clase de invitada usada")).toBeOnTheScreen();
-    expect(hero.getByText("Lun 16, 16:00")).toBeOnTheScreen();
+    expect(hero.getByTestId("glyph-clock", { includeHiddenElements: true })).toBeTruthy();
+    expect(hero.getByText("Vie 25, 16:00")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Comprar un plan" })).toBeOnTheScreen();
+  });
+
+  // Decided 2026-12-24: booked is not used, in Mi plan as on Inicio.
+  it.each([
+    ["alone", {}, null],
+    [
+      "with a Plan bought",
+      {
+        nextSubscription: {
+          id: "subscription-12",
+          planName: "12 clases",
+          originalClassAllowance: 12,
+          remainingClassAllowance: 12,
+          startsOn: "2026-11-17",
+          endsOn: "2026-12-16",
+        },
+      },
+      "Tu próximo plan empieza el mar 17 nov.",
+    ],
+  ])("says in Mi plan that her free class is booked, %s", async (_name, more, starts) => {
+    // Lun 16 nov, 16:00 in La Paz, still ahead.
+    const screen = await openHome(
+      { ...guestPass("2026-11-16T20:00:00.000Z"), ...more },
+      "home-scroll",
+    );
+    expect(screen.queryByTestId("home-guest-pass-card")).toBeNull();
+
+    await fireEvent.press(screen.getByRole("tab", { name: /^Perfil$/ }));
+    await fireEvent.press(await screen.findByRole("button", { name: /^Plan actual/ }));
+    const hero = within(await screen.findByTestId("subscription-guest-pass"));
+    expect(hero.getByText("Tu clase gratis está reservada")).toBeOnTheScreen();
+    expect(hero.getByText("Lun 16, 16:00")).toBeOnTheScreen();
+    expect(hero.getByTestId("glyph-calendar", { includeHiddenElements: true })).toBeTruthy();
+    expect(screen.queryByText("Clase de invitada usada")).toBeNull();
+    expect(screen.queryByText("Tu clase de invitada ya se usó.")).toBeNull();
+    if (starts !== null) expect(screen.getByText(starts)).toBeOnTheScreen();
   });
 
   it("calls the class the free guest class on its detail", async () => {

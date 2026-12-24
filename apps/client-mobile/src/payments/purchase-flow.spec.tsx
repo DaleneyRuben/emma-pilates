@@ -183,7 +183,7 @@ describe("Client purchase flow", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Listo" }));
     // Walkthrough n.º 22: Inicio says the payment is in review, never «Comprar un plan».
     await waitFor(() => {
-      expect(screen.getByRole("link", { name: "Ver estado del pago" })).toBeOnTheScreen();
+      expect(screen.getByRole("button", { name: "Ver estado del pago" })).toBeOnTheScreen();
     });
     expect(screen.queryByRole("button", { name: "Comprar un plan" })).toBeNull();
   });

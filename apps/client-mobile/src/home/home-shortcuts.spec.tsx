@@ -122,8 +122,8 @@ describe("Client Home shortcut tiles", () => {
     expect(screen.queryByText("Necesitas un plan activo")).toBeNull();
     expect(screen.queryByTestId("shortcut-lock", hidden)).toBeNull();
     expect(screen.getAllByTestId("shortcut-row-chevron", hidden)).toHaveLength(2);
-    // Audit CB-16 (C02b fila): gap 10, padding 12/0, min-height 48, a 16 pt chevron.
-    expect(row).toHaveStyle({ gap: 10, minHeight: 48, paddingVertical: 12 });
+    // Follow-up 360 (C02b fila): gap 12, padding 8/0, min-height 58, a 16 pt chevron.
+    expect(row).toHaveStyle({ gap: 12, minHeight: 58, paddingVertical: 8 });
     expect(screen.getAllByTestId("shortcut-row-chevron", hidden)[0]).toHaveProp("width", 16);
     expect(screen.queryByText("Agenda tu cita")).toBeNull();
     // Walkthrough n.º 22 (C02b): only a paid plan can give a free class.
