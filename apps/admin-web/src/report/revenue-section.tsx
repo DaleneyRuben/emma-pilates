@@ -32,17 +32,20 @@ export function RevenueSection({
   const { data } = revenue;
   // A month that ended speaks in the past, as in El mes.
   const missing = month < boliviaMonth() ? "faltaban" : "faltan";
+  // Beside one Branch, these figures say whose they are.
+  const scope =
+    branchName === undefined
+      ? null
+      : branchName === ""
+        ? "Todo el estudio: no se separa por sucursal."
+        : `Todo el estudio, no solo ${branchName}: no se separa por sucursal.`;
+  const noted = (counts: string) =>
+    scope === null ? counts : `${counts} ${scope}`;
 
   return (
     <>
       <ReportBlock title="Planes ya pagados">
-        {branchName === undefined ? null : (
-          <p className="-mt-2 tipo-cuerpo">
-            {branchName === ""
-              ? "Todo el estudio: no se separa por sucursal."
-              : `Todo el estudio, no solo ${branchName}: no se separa por sucursal.`}
-          </p>
-        )}
+        {scope === null ? null : <p className="-mt-2 tipo-cuerpo">{scope}</p>}
         {revenue.isError ? (
           <QueryFailure
             error={revenue.error}
@@ -80,17 +83,21 @@ export function RevenueSection({
                   {
                     name: "Caja",
                     figure: formatBolivianos(data.cashCentavos),
-                    note: `Pagos confirmados en ${monthName(month)}.`,
+                    note: noted(`Pagos confirmados en ${monthName(month)}.`),
                   },
                   {
                     name: "Devengado",
                     figure: formatBolivianos(data.accruedCentavos),
-                    note: "Días de plan ya pasados en el mes, más evaluaciones.",
+                    note: noted(
+                      "Días de plan ya pasados en el mes, más evaluaciones.",
+                    ),
                   },
                   {
                     name: "Diferido",
                     figure: formatBolivianos(data.deferredCentavos),
-                    note: `Días de plan cobrados que todavía ${missing}.`,
+                    note: noted(
+                      `Días de plan cobrados que todavía ${missing}.`,
+                    ),
                   },
                 ]),
           ]}

@@ -1,3 +1,4 @@
+import { useRouter, type AnyRouter } from "@tanstack/react-router";
 import { useLayoutEffect, useRef, useState } from "react";
 import { cn } from "../../lib/cn";
 import { chipClass, selectedClass } from "./chip";
@@ -28,6 +29,22 @@ const useHiddenSides = (content: string) => {
     return () => window.removeEventListener("resize", measure);
   }, [content]);
   return { ref, hidden, measure };
+};
+
+/** The faded end of a row that slides. */
+const fade = 48;
+
+/** Slides the row, never the page, until the chosen chip is whole. */
+const showChosen = (row: HTMLElement | null) => {
+  const chip = row?.querySelector<HTMLElement>("[aria-pressed=true]");
+  if (row === null || chip == null) return;
+  const seen = row.getBoundingClientRect();
+  const place = chip.getBoundingClientRect();
+  if (place.right > seen.right - fade) {
+    row.scrollLeft += place.right - seen.right + fade;
+  } else if (place.left < seen.left + fade) {
+    row.scrollLeft += place.left - seen.left - fade;
+  }
 };
 
 const fades = {
@@ -61,6 +78,13 @@ export function FilterChips<Value extends string>({
       : `${option.label} · ${option.count}`,
   );
   const { ref, hidden, measure } = useHiddenSides(texts.join());
+  const router = useRouter({ warn: false }) as AnyRouter | null;
+  useLayoutEffect(() => {
+    showChosen(ref.current);
+    // Choosing changes the address, and the router then puts every row that
+    // slides back where it was.
+    return router?.subscribe("onRendered", () => showChosen(ref.current));
+  }, [ref, value, router]);
   const side =
     hidden.before && hidden.after
       ? "both"
