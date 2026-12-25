@@ -27,11 +27,12 @@ const audible = [
   'presale_started',
   // Booking ADR-0022: she was told she would hear of it.
   'booking_opened',
+  // Owner, 2026-12-25: she waits for it to know she has her plan.
+  'payment_confirmed',
 ];
 const silent = [
   'evaluation_booked',
   'evaluation_cancelled',
-  'payment_confirmed',
   'subscription_expiring',
   'classes_ran_out',
   // Idea 9 (owner, 2026-12-23): «Guarda tu 15 % de descuento».

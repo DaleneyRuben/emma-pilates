@@ -133,7 +133,8 @@ const catalog: Record<string, PushPresentation> = {
       body: 'Se canceló una cita de tu agenda.',
     },
   },
-  payment_confirmed: { sound: false, lockScreen: 'entry' },
+  // Owner, 2026-12-25: she waits for it to know her plan is ready (ADR-0118).
+  payment_confirmed: { sound: true, lockScreen: 'entry' },
   // FIX-044: names the purchase, never an amount.
   invoice_ready: { sound: false, lockScreen: 'entry' },
   // Idea 17 (owner, 2026-12-23): it never says who bought a Plan.
