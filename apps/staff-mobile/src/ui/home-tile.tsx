@@ -96,6 +96,8 @@ const styles = StyleSheet.create({
   top: {
     alignItems: "flex-start",
     flexDirection: "row",
+    // A tag too wide for a narrow phone, or for large type, goes under the disc.
+    flexWrap: "wrap",
     gap: spacing.smd,
     justifyContent: "space-between",
   },

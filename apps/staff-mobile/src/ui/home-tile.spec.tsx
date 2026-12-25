@@ -34,6 +34,21 @@ describe("HomeTile", () => {
     expect(onPress).toHaveBeenCalled();
   });
 
+  // Device round 5-20: at 320 wide «Por aprobar» does not fit beside the disc.
+  it("takes the tag under the icon where it does not fit beside it", async () => {
+    const screen = await render(
+      <HomeTile
+        figure="2"
+        icon="circlePause"
+        label="Pausas"
+        onPress={jest.fn()}
+        pill="Por aprobar"
+      />,
+    );
+
+    expect(screen.getByTestId("home-tile-disc").parent).toHaveStyle({ flexWrap: "wrap" });
+  });
+
   // Tester Android A3 (E-D01): «Días libres por aprobar» wraps, never «Días libres por aprob…».
   it("lets a long label wrap instead of cutting it", async () => {
     const screen = await render(
