@@ -1,5 +1,6 @@
 import { Search, X } from "../ui/icons";
 import { useEffect, useRef, useState } from "react";
+import { cn } from "../../lib/cn";
 import { Input } from "../ui/input";
 
 const settleMilliseconds = 300;
@@ -34,7 +35,12 @@ export function SearchField({
         autoComplete="off"
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="h-12 pr-12 pl-11 [&::-webkit-search-cancel-button]:appearance-none"
+        // The × takes its room only while it shows, so an empty field has the
+        // whole width for its placeholder.
+        className={cn(
+          "h-12 pl-11 text-ellipsis [&::-webkit-search-cancel-button]:appearance-none",
+          value === "" ? "pr-3" : "pr-12",
+        )}
       />
       {value === "" ? null : (
         <button

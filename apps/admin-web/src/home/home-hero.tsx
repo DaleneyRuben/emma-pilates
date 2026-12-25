@@ -54,11 +54,12 @@ export function TodayHero({
         }
         alt=""
         className={cn(
-          "pointer-events-none absolute -right-[18px] md:right-0 md:bottom-[66px]",
-          "mask-[linear-gradient(90deg,transparent_0,#000_40%),linear-gradient(#000_78%,transparent_98%)] mask-intersect",
+          "pointer-events-none absolute md:right-0 md:bottom-[66px]",
+          // Without classes the card is shorter, and the raised hand must stay
+          // inside it: 12 px of rose over it, whatever the card's height.
           first === undefined
-            ? "bottom-[50px] w-[170px] md:w-[300px]"
-            : "bottom-14 w-[180px] md:w-[330px]",
+            ? "right-0 bottom-[52px] h-[calc(100%-64px)] mask-[linear-gradient(90deg,transparent_0,#000_40%)] md:h-[calc(100%-78px)] md:max-h-[208px]"
+            : "-right-[18px] bottom-14 w-[180px] mask-[linear-gradient(90deg,transparent_0,#000_40%),linear-gradient(#000_78%,transparent_98%)] mask-intersect md:w-[330px]",
         )}
       />
       <div className="relative flex max-w-[220px] flex-col gap-1.5 md:max-w-[420px]">
