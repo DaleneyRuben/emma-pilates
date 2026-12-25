@@ -195,6 +195,9 @@ describe("«¿Qué pasó?» when something fails", () => {
       expect(await screen.findByText("No pudimos cargar la caja de hoy.")).toBeOnTheScreen();
     } else {
       expect(screen.getByLabelText(question)).toHaveProp("value", typed);
+      // Erased to type it again.
+      await fireEvent.changeText(screen.getByLabelText(question), "");
+      expect(screen.getByLabelText(question)).toBeOnTheScreen();
     }
   });
 

@@ -115,7 +115,7 @@ export function CashCloseForm({
   onClosed: (close: CashCloseDto | null, failure: string | null) => Promise<void>;
   /** E34 (owner, 2026-12-02, pick A): back to closing at zero, on a day without cash payments. */
   onNoCash?: () => void;
-  /** The Branch while a count or a note here is not saved yet; null once the form is gone. */
+  /** The Branch once she types here, also if she erases it to type again; null once the form is gone. */
   onTyping: (branchId: string | null) => void;
   root: boolean;
   voidedCashCentavos: number;
@@ -193,7 +193,7 @@ export function CashCloseForm({
             onBlur={() => setFocused(false)}
             onChangeText={(text) => {
               setCounted(text);
-              onTyping(text !== "" || note !== "" ? branch.id : null);
+              onTyping(branch.id);
             }}
             onFocus={() => setFocused(true)}
             placeholder="0"
@@ -255,7 +255,7 @@ export function CashCloseForm({
           onBlur={() => setNoting(false)}
           onChangeText={(text) => {
             setNote(text);
-            onTyping(counted !== "" || text !== "" ? branch.id : null);
+            onTyping(branch.id);
           }}
           onFocus={() => setNoting(true)}
           testID="cash-close-note"
