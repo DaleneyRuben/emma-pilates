@@ -171,10 +171,11 @@ describe("«Elige tu plan» in layers", () => {
     expect(rose.getByText("4 clases")).toHaveStyle({ color: "#4A4A4A" });
     expect(rose.getByText("Primera")).toHaveStyle({ color: "#FFFFFF" });
     expect(rose.getByText("Primera").parent).toHaveStyle({ backgroundColor: "#93615D" });
-    expect(screen.getByTestId("plan-card-plan-8")).toHaveStyle({ backgroundColor: "#DCCEC1" });
-    const sand = within(screen.getByTestId("plan-card-plan-8"));
-    expect(sand.getByText("8 clases")).toHaveStyle({ color: "#4A4A4A" });
-    expect(sand.getByText("Segunda")).toHaveStyle({ color: "#FFFFFF" });
+    expect(screen.getByTestId("plan-card-plan-8")).toHaveStyle({ backgroundColor: "#FFFDFA" });
+    const white = within(screen.getByTestId("plan-card-plan-8"));
+    expect(white.getByText("8 clases")).toHaveStyle({ color: "#4A4A4A" });
+    expect(white.getByText("Segunda")).toHaveStyle({ color: "#FFFFFF" });
+    expect(white.getByText("Segunda").parent).toHaveStyle({ backgroundColor: "#93615D" });
   });
 
   it("puts the arrow on the price's line only under 375 points", async () => {

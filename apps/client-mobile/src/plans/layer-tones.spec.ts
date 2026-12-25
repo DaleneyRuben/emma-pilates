@@ -1,7 +1,7 @@
 import { layerColors, layerTones, threeTones } from "./layer-tones";
 
-// Follow-up 373: white and cream in turn; a badge makes the layer rose, or
-// sand right under a rose one.
+// Follow-ups 373 and 374: white and cream in turn; a badge makes the layer
+// rose, or white right under a rose one.
 describe("layerTones", () => {
   it("alternates white and cream", () => {
     expect(layerTones([false, false, false, false])).toEqual(["light", "cream", "light", "cream"]);
@@ -12,9 +12,9 @@ describe("layerTones", () => {
     expect(layerTones([false, false, true, false])).toEqual(["light", "cream", "rose", "light"]);
   });
 
-  it("makes the second of two badged Plans sand", () => {
-    expect(layerTones([false, true, true, false])).toEqual(["light", "rose", "sand", "light"]);
-    expect(layerTones([true, true, true])).toEqual(["rose", "sand", "rose"]);
+  it("makes the second of two badged Plans white, and cream follows it", () => {
+    expect(layerTones([false, true, true, false])).toEqual(["light", "rose", "light", "cream"]);
+    expect(layerTones([true, true, true])).toEqual(["rose", "light", "rose"]);
   });
 
   it("never gives two layers that touch the same colour", () => {
@@ -34,7 +34,6 @@ describe("layerTones", () => {
       ground: "#FAF7F2",
       light: "#FFFDFA",
       rose: ["#DABDB8", "#EAD5D0"],
-      sand: ["#DCCEC1", "#EDE5DB"],
     });
   });
 });
