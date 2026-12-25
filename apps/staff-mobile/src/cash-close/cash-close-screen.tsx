@@ -65,7 +65,6 @@ export function CashCloseScreen() {
   const refresh = async (close: CashCloseDto | null, failure: string | null) => {
     setNotice(failure === null ? null : { branchId, info: false, message: failure });
     if (close !== null && day !== undefined) {
-      setTypingAt(null);
       queryClient.setQueryData(getGetTodayCashCloseQueryKey({ branchId }), {
         ...today.data,
         data: { ...day, close },
@@ -131,7 +130,6 @@ export function CashCloseScreen() {
       onSelect={(id) => {
         setNotice(null);
         setAsked(null);
-        setTypingAt(null);
         setCountAnyway(false);
         branches.select(id);
       }}
@@ -225,13 +223,10 @@ export function CashCloseScreen() {
         key={branchId}
         lead={openLead}
         onClosed={refresh}
-        onTyping={(typing) => setTypingAt(typing ? branchId : null)}
+        onTyping={setTypingAt}
         onNoCash={
           !blind && day.cashPaymentCount === 0 && countAnyway
-            ? () => {
-                setTypingAt(null);
-                setCountAnyway(false);
-              }
+            ? () => setCountAnyway(false)
             : undefined
         }
         root={root}

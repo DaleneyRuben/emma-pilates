@@ -13,7 +13,7 @@ import {
   Text,
 } from "@pilates/mobile-core";
 import { randomUUID } from "expo-crypto";
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { StyleSheet, TextInput, View } from "react-native";
 
 import { RowCard } from "../ui/card-pieces";
@@ -115,8 +115,8 @@ export function CashCloseForm({
   onClosed: (close: CashCloseDto | null, failure: string | null) => Promise<void>;
   /** E34 (owner, 2026-12-02, pick A): back to closing at zero, on a day without cash payments. */
   onNoCash?: () => void;
-  /** Whether she has a count or a note here that is not saved yet. */
-  onTyping: (typing: boolean) => void;
+  /** The Branch while a count or a note here is not saved yet; null once the form is gone. */
+  onTyping: (branchId: string | null) => void;
   root: boolean;
   voidedCashCentavos: number;
 }) {
@@ -128,6 +128,8 @@ export function CashCloseForm({
   const [noting, setNoting] = useState(false);
   const [countTop, setCountTop] = useState<number | null>(null);
   const { failure, left, record, submitting } = useRecordCashClose(branch.id, fetcher, onClosed);
+  // However it goes: closed here or by someone else, or another Branch.
+  useEffect(() => () => onTyping(null), [onTyping]);
   const countedCentavos = parseCountedCentavos(counted);
   const differenceCentavos = countedCentavos === null ? null : countedCentavos - expectedCentavos;
   const difference = differenceCentavos === null ? null : describeDifference(differenceCentavos);
@@ -191,7 +193,7 @@ export function CashCloseForm({
             onBlur={() => setFocused(false)}
             onChangeText={(text) => {
               setCounted(text);
-              onTyping(text !== "" || note !== "");
+              onTyping(text !== "" || note !== "" ? branch.id : null);
             }}
             onFocus={() => setFocused(true)}
             placeholder="0"
@@ -253,7 +255,7 @@ export function CashCloseForm({
           onBlur={() => setNoting(false)}
           onChangeText={(text) => {
             setNote(text);
-            onTyping(counted !== "" || text !== "");
+            onTyping(counted !== "" || text !== "" ? branch.id : null);
           }}
           onFocus={() => setNoting(true)}
           testID="cash-close-note"

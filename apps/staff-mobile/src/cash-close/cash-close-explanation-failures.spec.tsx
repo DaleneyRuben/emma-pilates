@@ -7,6 +7,14 @@ import { closed, openCash, over, question, said } from "./cash-close-explanation
 
 jest.setTimeout(20_000);
 
+/** Back to the app, which reads Caja again. */
+const returnToApp = () =>
+  act(async () => {
+    focusManager.setFocused(false);
+    focusManager.setFocused(true);
+    await new Promise((resolve) => setTimeout(resolve, 100));
+  });
+
 // 17B: replies that never came, reads that failed and someone else answering.
 describe("«¿Qué pasó?» when something fails", () => {
   afterEach(async () => {
@@ -181,17 +189,27 @@ describe("«¿Qué pasó?» when something fails", () => {
     await screen.findByLabelText(question);
     if (typed !== "") await fireEvent.changeText(screen.getByLabelText(question), typed);
     fails = true;
-    await act(async () => {
-      focusManager.setFocused(false);
-      focusManager.setFocused(true);
-      await new Promise((resolve) => setTimeout(resolve, 100));
-    });
+    await returnToApp();
 
     if (typed === "") {
       expect(await screen.findByText("No pudimos cargar la caja de hoy.")).toBeOnTheScreen();
     } else {
       expect(screen.getByLabelText(question)).toHaveProp("value", typed);
     }
+  });
+
+  it("says it could not load once someone else closed the count she was typing", async () => {
+    const read: { close?: object } = {};
+    let fails = false;
+    const { screen } = await openCash([read], [], () => fails);
+    await fireEvent.changeText(await screen.findByLabelText(question), "300");
+    read.close = closed;
+    await returnToApp();
+    expect(await screen.findByRole("button", { name: "Decir qué pasó" })).toBeOnTheScreen();
+    fails = true;
+    await returnToApp();
+
+    expect(await screen.findByText("No pudimos cargar la caja de hoy.")).toBeOnTheScreen();
   });
 
   it("says that someone else answered only at its own Branch", async () => {
