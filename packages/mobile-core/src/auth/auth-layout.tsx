@@ -4,11 +4,12 @@ import { StyleSheet, View } from "react-native";
 import { FooterPanel, footerEdges, footerScreen } from "../ui/footer-panel";
 import { FormScrollView } from "../ui/form-scroll-view";
 import type { OutcomeBadgeProps } from "../ui/outcome-badge";
+import { clearOfBranch } from "../ui/ground";
 import { Screen } from "../ui/screen";
 import { ScreenHeader } from "../ui/screen-header";
 import { Text } from "../ui/text";
 import { colors, radii, shadows, spacing, surfaces } from "../ui/tokens";
-import { useWideScreen } from "../ui/tablet-layout";
+import { useIsTablet, useWideScreen } from "../ui/tablet-layout";
 import { BrandLogoImage } from "./brand-logo-image";
 import { TabletAuthScreen } from "./auth-tablet-sheet";
 import { OutcomeDisc } from "./outcome-disc";
@@ -83,6 +84,7 @@ export function AuthenticationScreen({
 }>) {
   // Follow-up 289: a Client tablet draws the page as Login A's sheet.
   const wide = useWideScreen();
+  const tablet = useIsTablet();
   // E-A06–E-A10: a staff link page (the branded staff pages) is the sign-in's frame.
   if (staff && brand) {
     return (
@@ -113,6 +115,7 @@ export function AuthenticationScreen({
       </TabletAuthScreen>
     );
   }
+  const besideBranch = ground === "rama" && !tablet && clearOfBranch;
   const outcomeOnBand = badge !== undefined && !staff && topBar === undefined;
   const outcomeInCard = badge !== undefined && staff;
   const outcomeOnScreen = badge !== undefined && !staff && topBar !== undefined;
@@ -140,7 +143,7 @@ export function AuthenticationScreen({
       >
         {topBar === undefined ? (
           <ScreenHeader>
-            <View style={styles.bandBody}>
+            <View style={[styles.bandBody, besideBranch]}>
               {brand ? <BrandLogo /> : null}
               {!brand && teamAccess ? <TeamAccessBadge /> : null}
               {/* Audit (C01c, C21b, C26e): the outcome's title alone on the band, left. */}
@@ -160,6 +163,7 @@ export function AuthenticationScreen({
             outcomeInCard && topBar !== undefined && styles.panelSent,
             (outcomeOnBand || outcomeOnScreen) && styles.panelResult,
             teamAccess && styles.teamColumn,
+            besideBranch,
           ]}
           testID={bare ? "authentication-bare" : "authentication-panel"}
         >

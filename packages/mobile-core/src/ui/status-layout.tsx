@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { Glyph, type GlyphName } from "./glyph";
+import { clearOfBranch } from "./ground";
 import { NoticeRow } from "./notice-row";
 import { ScreenHeader } from "./screen-header";
 import { FootScrollView } from "./foot-scroll";
@@ -67,15 +68,20 @@ export function StatusLayout({
     <>
       <ScreenHeader>
         {inCard ? null : disc}
-        <Text accessibilityRole="header" variant="titulo-pagina">
-          {title}
-        </Text>
+        <View style={inCard && clearOfBranch}>
+          <Text accessibilityRole="header" variant="titulo-pagina">
+            {title}
+          </Text>
+        </View>
       </ScreenHeader>
       <FootScrollView contentContainerStyle={styles.content} style={styles.scroll}>
         {/* 11T: the result in a centred 480 pt column. */}
         <TabletColumn gap={spacing.md} width={480}>
           {note === undefined ? null : (
-            <View style={[styles.noteCard, inCard && styles.resultCard]} testID={`${testID}-card`}>
+            <View
+              style={[styles.noteCard, inCard && [styles.resultCard, clearOfBranch]]}
+              testID={`${testID}-card`}
+            >
               {inCard ? disc : null}
               <Text variant="cuerpo">{note}</Text>
             </View>

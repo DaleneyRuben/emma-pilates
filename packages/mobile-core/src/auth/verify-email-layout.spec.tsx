@@ -45,6 +45,15 @@ describe("VerifyEmailScreen layout", () => {
     expect(footer.getByRole("button", { name: "Ir a iniciar sesión" })).toBeOnTheScreen();
   });
 
+  // iPhone test of 1.7.0: the branch is drawn over the last 92 points of a phone.
+  it("ends the title and the line before the branch on a phone", async () => {
+    const screen = await open(jest.fn().mockRejectedValue(new Error("offline")));
+
+    const title = await screen.findByText("No pudimos verificar tu enlace");
+    expect(title.parent).toHaveStyle({ paddingRight: 84 });
+    expect(screen.getByTestId("status-card")).toHaveStyle({ paddingRight: 84 });
+  });
+
   it("keeps only «Ir a iniciar sesión» on the footer once verified", async () => {
     const screen = await open(jest.fn().mockResolvedValue({ status: "verified" }));
 
