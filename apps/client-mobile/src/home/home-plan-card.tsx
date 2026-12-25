@@ -101,8 +101,11 @@ export function PurchasePlanCard({
     <View style={styles.capped} testID="home-purchase-card">
       <MainCard
         compact
+        // With no price to show the row stays, so the drawing is never cut.
+        emptyFooter
         figure={{ bottom: 50, right: -44, source: illustrations.sideWhite, width: 170 }}
         pill={fromPrice}
+        testID="home-purchase-main"
         textWidth={214}
         title="Elige tu plan y empieza a moverte"
       />
