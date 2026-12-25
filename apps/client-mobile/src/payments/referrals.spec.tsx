@@ -248,6 +248,16 @@ describe("Invita a una amiga (BKM-014, follow-up 356)", () => {
 
     await fireEvent.press(await screen.findByRole("button", { name: "Tus invitadas" }));
     expect(await screen.findByText("Aún no invitaste a nadie.")).toBeOnTheScreen();
+    // Device round 5-16: a bundled drawing keeps its own height over an
+    // aspectRatio, so the frame has the shape and the drawing fills it.
+    expect(screen.getByTestId("referrals-empty-frame")).toHaveStyle({
+      aspectRatio: 2960 / 910,
+      maxWidth: 342,
+      width: "100%",
+    });
+    expect(
+      screen.getByTestId("referrals-empty-friends", { includeHiddenElements: true }),
+    ).toHaveStyle({ height: "100%", width: "100%" });
   });
 
   it("fits a 320 pt phone and large type", async () => {

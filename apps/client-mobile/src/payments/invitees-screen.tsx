@@ -53,12 +53,18 @@ export function InviteesScreen() {
   } else if (referrals.data.data.referrals.length === 0) {
     content = (
       <View style={styles.empty} testID="referrals-empty">
-        <Image
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
-          source={illustrations.friends}
-          style={[styles.friends, { maxWidth: wide ? 500 : 342 }]}
-        />
+        <View
+          style={[styles.friendsFrame, { maxWidth: wide ? 500 : 342 }]}
+          testID="referrals-empty-frame"
+        >
+          <Image
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+            source={illustrations.friends}
+            style={styles.friends}
+            testID="referrals-empty-friends"
+          />
+        </View>
         <Text style={styles.centered} variant="cuerpo-grande">
           Aún no invitaste a nadie.
         </Text>
@@ -87,6 +93,8 @@ const styles = StyleSheet.create({
   centered: { textAlign: "center" },
   column: { alignSelf: "center", maxWidth: 640, paddingTop: 16 },
   empty: { alignItems: "center", gap: spacing.xl, paddingTop: 56 },
-  friends: { aspectRatio: illustrationAspect.friends, width: "100%" },
+  // A bundled drawing brings its own height, which wins over an aspectRatio.
+  friends: { height: "100%", width: "100%" },
+  friendsFrame: { aspectRatio: illustrationAspect.friends, width: "100%" },
   page: { gap: 14, width: "100%" },
 });
