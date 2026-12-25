@@ -264,15 +264,11 @@ export function PaymentReview({
           <PaymentReceiptCard
             clientName={payment.clientName}
             hasReceipt={payment.receipt != null}
-            joined={inPanel}
             receipt={receipt}
           />
           {/* E-D04e: a failed receipt has no closing line to share (344u). */}
-          <PaymentBreakdown joined={!receipt.isError} payment={payment} />
-          <FactRows
-            joined={!receipt.isError || (payment.discountCentavos ?? 0) > 0}
-            payment={payment}
-          />
+          <PaymentBreakdown payment={payment} />
+          <FactRows payment={payment} />
           {observable ? (
             <ActionBlock>
               {observing ? null : failureRow}
@@ -378,12 +374,12 @@ function PaymentFacts({
 }
 
 /** Board E-D04 (audit E20): the facts as rows with their icon on a rosa 100 disc. */
-function FactRows({ joined, payment }: { joined: boolean; payment: PaymentReviewDto }) {
+function FactRows({ payment }: { payment: PaymentReviewDto }) {
   // FIX-044: whether she asked for an invoice, and in whose name (n.º 24).
   const invoice = payment.invoiceData ?? null;
   const startsLater = laterStart(payment);
   return (
-    <RowCard joined={joined} testID="review-facts">
+    <RowCard testID="review-facts">
       <PlainRow icon="money" label="Transferencia" />
       <PlainRow icon="clock" label={`Enviado el ${formatDateTime(payment.submittedAt)}`} />
       {decisionRows(payment)}

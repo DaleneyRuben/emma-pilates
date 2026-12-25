@@ -32,8 +32,6 @@ describe("E-F18 comments list", () => {
     const card = screen.getByTestId("comments-card");
     expect(within(card).getAllByRole("button")).toHaveLength(2);
     expect(within(card).getAllByTestId("comments-hairline")).toHaveLength(1);
-    // 344u: the filter's line, right over them, is their first one.
-    expect(card).toHaveStyle({ borderBottomWidth: 1, borderTopWidth: 0, marginTop: -10 });
   });
 
   it("shows two initials, the text cut at two lines and a chevron on each row", async () => {

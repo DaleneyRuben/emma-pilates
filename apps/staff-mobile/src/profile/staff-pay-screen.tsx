@@ -3,7 +3,6 @@ import {
   FootScrollView,
   IconRowGroup,
   illustrations,
-  joinedCard,
   ListDetail,
   LoadingState,
   QueryFailure,
@@ -91,16 +90,15 @@ export function StaffPayScreen() {
   );
   // «Mis pagos» ends in one list: her months and her QR share the lines of
   // the block over them (E-M01, 344u).
-  const qrRow = (joined: boolean) =>
-    tab ? (
-      <IconRowGroup style={joined && joinedCard()} testID="pay-qr-group">
-        <PayoutQrRow label="Mi QR de cobro" onPress={() => navigation.navigate("PayoutQr")} />
-      </IconRowGroup>
-    ) : null;
+  const qrRow = tab ? (
+    <IconRowGroup testID="pay-qr-group">
+      <PayoutQrRow label="Mi QR de cobro" onPress={() => navigation.navigate("PayoutQr")} />
+    </IconRowGroup>
+  ) : null;
   // Follow-up 339a (E-M01p, E-M02p, E-M03p): over her QR.
   // «The Assistant gets the same entry» (339a), though she opens Mis pagos from Perfil.
   const monthsRow = (
-    <IconRowGroup style={joinedCard()} testID="pay-months-group">
+    <IconRowGroup testID="pay-months-group">
       <ProfileRow
         icon="bars"
         label="Lo que ganaste por mes"
@@ -152,7 +150,7 @@ export function StaffPayScreen() {
             title="Todavía no tienes pagos"
           />
           {/* E-M04: with «Ver mi agenda» over it the block has its own line. */}
-          {qrRow(!agenda)}
+          {qrRow}
         </FootScrollView>
       </Screen>
     );
@@ -200,7 +198,7 @@ export function StaffPayScreen() {
         />
       )}
       {monthsRow}
-      {qrRow(true)}
+      {qrRow}
     </FootScrollView>
   );
   if (split && panel.chosenId !== null) {

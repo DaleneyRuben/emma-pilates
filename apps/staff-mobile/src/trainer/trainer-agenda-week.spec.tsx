@@ -165,12 +165,6 @@ describe("Trainer agenda week at a glance (E1 B)", () => {
     const screen = await renderAgenda({});
 
     expect(await screen.findByText("Hoy no tienes clases")).toBeOnTheScreen();
-    // Board E-I04a (344u): only the line under it; the week's border is the one over it.
-    expect(screen.getByTestId("agenda-empty")).toHaveStyle({
-      borderBottomWidth: 1,
-      borderColor: "#DABDB8",
-      borderTopWidth: 0,
-    });
     // Redesign E-I02 (E32): the empty day is a white card with the side drawing.
     expect(
       screen.getByTestId("state-screen-illustration", { includeHiddenElements: true }),

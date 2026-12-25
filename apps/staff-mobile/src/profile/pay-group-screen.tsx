@@ -3,7 +3,6 @@ import type { PayStatementDto } from "@pilates/api-contracts";
 import {
   ClassList,
   ClassRow,
-  joinedCard,
   Screen,
   ScreenHeader,
   spacing,
@@ -40,9 +39,9 @@ function undatedNote(line: UndatedPayLine): string | null {
   return [line.note, times].filter((part) => part !== null).join(" · ") || null;
 }
 
-function UndatedRows({ joined, lines }: { joined: boolean; lines: UndatedPayLine[] }) {
+function UndatedRows({ lines }: { lines: UndatedPayLine[] }) {
   return (
-    <RowCard style={joined && joinedCard(spacing.sm)}>
+    <RowCard inset="fact">
       {lines.map((line, index) => (
         // Lines have no identity of their own; their order is the statement's.
         <View key={index} style={styles.row}>
@@ -136,12 +135,9 @@ export function PayGroupScreen({ route }: { route: { params: PayGroupParams } })
                 refreshControl={pay.refreshControl}
                 style={bodyScroll.scroll}
               >
-                {days.map((day, index) => (
-                  <View key={day.title} style={index > 0 && styles.joined}>
-                    <View
-                      style={[styles.dayStrip, index > 0 && styles.joinedStrip]}
-                      testID="pay-day-strip"
-                    >
+                {days.map((day) => (
+                  <View key={day.title}>
+                    <View style={styles.dayStrip} testID="pay-day-strip">
                       <CardLabel end={`${day.lines.length} · ${formatMoney(day.centavos)}`}>
                         {day.title}
                       </CardLabel>
@@ -153,9 +149,7 @@ export function PayGroupScreen({ route }: { route: { params: PayGroupParams } })
                     </ClassList>
                   </View>
                 ))}
-                {undated.length === 0 ? null : (
-                  <UndatedRows joined={days.length > 0} lines={undated} />
-                )}
+                {undated.length === 0 ? null : <UndatedRows lines={undated} />}
               </FootColumnScrollView>
             </FootColumn>
           </Screen>
@@ -168,11 +162,8 @@ export function PayGroupScreen({ route }: { route: { params: PayGroupParams } })
 const styles = StyleSheet.create({
   body: { flex: 1 },
   content: { gap: spacing.sm },
-  // E-M07 (344u): one line between the heading, its classes and the next day:
-  // the classes draw the one under the heading and the one over the next.
-  dayStrip: { ...surfaces.card, borderBottomWidth: 0, paddingVertical: spacing.md },
-  joined: { marginTop: -spacing.sm },
-  joinedStrip: { borderTopWidth: 0 },
+  // E-M07: the day over its classes.
+  dayStrip: { ...surfaces.card, paddingVertical: spacing.md },
   row: {
     alignItems: "center",
     flexDirection: "row",

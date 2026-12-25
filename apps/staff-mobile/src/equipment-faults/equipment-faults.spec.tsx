@@ -102,11 +102,6 @@ describe("Fallas de equipos for the Coordinator", () => {
       borderBottomColor: "#C8A09D",
       borderTopColor: "#C8A09D",
     });
-    // 344u: one line between it and what the trainer wrote.
-    expect(screen.getByTestId("fault-description")).toHaveStyle({
-      borderTopWidth: 0,
-      marginTop: -10,
-    });
     expect(screen.getByText("Lo que escribió")).toBeOnTheScreen();
     expect(screen.getByText("Daniela Ortiz")).toBeOnTheScreen();
     // Audit SD-06 (E-D38 datos): each fact on its own row, the label in
@@ -120,10 +115,7 @@ describe("Fallas de equipos for the Coordinator", () => {
       fontSize: 14,
     });
     expect(screen.getAllByTestId("fault-fact")[0]).toHaveStyle({ paddingVertical: 12 });
-    expect(screen.getAllByTestId("fault-fact-divider")).toHaveLength(1);
-    expect(screen.getAllByTestId("fault-fact-divider")[0]).not.toHaveStyle({
-      marginHorizontal: 14,
-    });
+    expect(screen.queryByTestId("fault-fact-divider")).toBeNull();
 
     // Redesign E-H07 (rules 1 and 27): back to the list by name; the actions end the content.
     expect(screen.getByRole("button", { name: "Volver a Fallas de equipos" })).toBeOnTheScreen();
@@ -240,7 +232,6 @@ describe("Fallas de equipos for the Coordinator", () => {
     expect(screen.getByTestId("empty-state-illustration")).toHaveStyle({ height: 148 });
     expect(screen.getByText("No hay fallas abiertas").parent?.parent).toHaveStyle({
       backgroundColor: "transparent",
-      borderColor: "#DABDB8",
       borderRadius: 0,
     });
     // §3.6: an empty state is its drawing and one sentence, no second line.

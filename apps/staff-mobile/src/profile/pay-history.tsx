@@ -64,7 +64,7 @@ export function PayRows({
   selectedId?: string | null;
 }) {
   return (
-    <RowCard label={heading}>
+    <RowCard label={heading} inset={40 + spacing.smLg}>
       {entries.map((entry) => {
         const { label, line, statementId, title: short } = entry;
         const tone = statusTone[entry.status];

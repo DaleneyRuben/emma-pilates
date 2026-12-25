@@ -45,20 +45,12 @@ export function ClassDayCards({
         </RowCard>
       ) : null}
       {showCancelled ? (
-        <RowCard
-          joined={labelOn !== "cancelled"}
-          label={labelOn === "cancelled" ? label : undefined}
-          testID={cancelledListTestID}
-        >
+        <RowCard label={labelOn === "cancelled" ? label : undefined} testID={cancelledListTestID}>
           {cancelledRows}
         </RowCard>
       ) : null}
       {count === 0 ? null : (
-        <RowCard
-          joined={labelOn !== "fold"}
-          label={labelOn === "fold" ? label : undefined}
-          testID={foldTestID}
-        >
+        <RowCard label={labelOn === "fold" ? label : undefined} testID={foldTestID}>
           <Pressable
             accessibilityLabel={`${summary}, ${open ? "Ocultar" : "Ver"}`}
             accessibilityRole="button"

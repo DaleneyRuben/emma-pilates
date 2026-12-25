@@ -1,5 +1,5 @@
 import type { FreezeReviewDto } from "@pilates/api-contracts";
-import { colors, spacing, surfaces, Text } from "@pilates/mobile-core";
+import { spacing, surfaces, Text, RowLines } from "@pilates/mobile-core";
 import { StyleSheet, View } from "react-native";
 
 import { freezeEffectRows } from "../health-pause/health-pause-copy";
@@ -10,9 +10,9 @@ import { freezePlanEndRow, freezeRequestLine } from "./freeze-format";
  * E9 A (owner 2026-11-19): the Client with her photo or initials, what she
  * asks for with the days counted, then Plan / Vencería / Motivo, and the
  * refusal reason once refused. Board E-D09 (audit SC-02): a 600 hero with the
- * white disc, the name in Lora 24 (`cifra`) and the request in white
- * `compacto`, then a block between lines of rows (keys `compacto`, values
- * `compacto-600`) split by 100 hairlines.
+ * white disc, the name in (`cifra`) and the request in white
+ * `compacto`, then a block of rows (keys `compacto`, values
+ * `compacto-600`).
  */
 export function FreezeReviewCard({
   freeze,
@@ -43,28 +43,26 @@ export function FreezeReviewCard({
         testID="freeze-review-hero"
       />
       <View style={styles.data} testID="freeze-review-data">
-        {facts.map((row, index) => (
-          <DataRow divided={index > 0} key={row.label} row={row} />
-        ))}
-        {/* E-D09d: between where the plan ends and why she asks. */}
-        {freezeEffectRows(freeze).map((row) => (
-          <EffectLine key={row.title} row={row} style={styles.divided} />
-        ))}
-        {reasons.map((row) => (
-          <DataRow divided key={row.label} row={row} />
-        ))}
+        <RowLines>
+          {facts.map((row) => (
+            <DataRow key={row.label} row={row} />
+          ))}
+          {/* E-D09d: between where the plan ends and why she asks. */}
+          {freezeEffectRows(freeze).map((row) => (
+            <EffectLine key={row.title} row={row} />
+          ))}
+          {reasons.map((row) => (
+            <DataRow key={row.label} row={row} />
+          ))}
+        </RowLines>
       </View>
     </View>
   );
 }
 
-function DataRow({ divided, row }: { divided: boolean; row: { label: string; value: string } }) {
+function DataRow({ row }: { row: { label: string; value: string } }) {
   return (
-    <View
-      accessibilityLabel={`${row.label}: ${row.value}`}
-      accessible
-      style={[styles.row, divided && styles.divided]}
-    >
+    <View accessibilityLabel={`${row.label}: ${row.value}`} accessible style={styles.row}>
       <Text variant="compacto">{row.label}</Text>
       <Text style={styles.value} variant="compacto-600">
         {row.value}
@@ -73,9 +71,10 @@ function DataRow({ divided, row }: { divided: boolean; row: { label: string; val
   );
 }
 
+DataRow.rowLine = "fact" as const;
+
 const styles = StyleSheet.create({
   data: surfaces.card,
-  divided: { borderTopColor: colors.hairline, borderTopWidth: 1 },
   row: {
     alignItems: "center",
     flexDirection: "row",

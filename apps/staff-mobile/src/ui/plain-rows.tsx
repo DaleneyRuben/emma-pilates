@@ -8,49 +8,24 @@ import {
   surfaces,
   Text,
   useRemoveAction,
+  type RowLine,
+  RowLines,
 } from "@pilates/mobile-core";
-import { Children, Fragment, isValidElement, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import { Pressable, StyleSheet, View, type AccessibilityState } from "react-native";
 
 /**
- * FIX-083: one Lino card of rows split by inset hairlines, with no icon discs
- * (the 2026-11-18 design audit). Notificaciones and the Client's file use it.
+ * FIX-083: the rows of one list, a soft line between them (follow-up 370). Notificaciones and the Client's file use it.
  */
 export function PlainRowGroup({ children, testID }: { children: ReactNode; testID?: string }) {
-  const rows = Children.toArray(children).filter(isValidElement);
   return (
     <View style={styles.group} testID={testID}>
-      {rows.map((row, index) => (
-        <Fragment key={row.key ?? index}>
-          {index === 0 ? null : <View style={styles.hairline} testID="row-hairline" />}
-          {row}
-        </Fragment>
-      ))}
+      <RowLines testID="row-hairline">{children}</RowLines>
     </View>
   );
 }
 
-/**
- * A row with a label, an optional quiet line under it, an optional value on
- * the right, and a chevron. `dot` draws the unread mark in the screen's one
- * accent; `indent` sets a row inside an opened group.
- */
-export function PlainRow({
-  accessibilityLabel,
-  accessibilityState,
-  chevron = "right",
-  detail,
-  detailWhole = false,
-  dot,
-  face,
-  icon,
-  indent = false,
-  label,
-  notice,
-  onPress,
-  testID,
-  value,
-}: {
+type PlainRowProps = {
   accessibilityLabel?: string;
   accessibilityState?: AccessibilityState;
   chevron?: "right" | "down" | "up" | "none";
@@ -72,7 +47,29 @@ export function PlainRow({
   onPress?: () => void;
   testID?: string;
   value?: string;
-}) {
+};
+
+/**
+ * A row with a label, an optional quiet line under it, an optional value on
+ * the right, and a chevron. `dot` draws the unread mark in the screen's one
+ * accent; `indent` sets a row inside an opened group.
+ */
+export function PlainRow({
+  accessibilityLabel,
+  accessibilityState,
+  chevron = "right",
+  detail,
+  detailWhole = false,
+  dot,
+  face,
+  icon,
+  indent = false,
+  label,
+  notice,
+  onPress,
+  testID,
+  value,
+}: PlainRowProps) {
   const content = (
     <>
       {face}
@@ -156,6 +153,21 @@ export function PlainRow({
  */
 export const rowIndent = 40 + spacing.md;
 
+/** The line starts with the words; a label with its value alone is a fact, with none. */
+PlainRow.rowLine = ({
+  detail,
+  face,
+  icon,
+  indent = false,
+  notice,
+  onPress,
+}: PlainRowProps): RowLine => {
+  const gap = notice === undefined ? spacing.smLg : spacing.md;
+  if (indent) return rowIndent;
+  if (icon !== undefined || face !== undefined) return 40 + gap;
+  return detail === undefined && onPress === undefined ? "fact" : 0;
+};
+
 const styles = StyleSheet.create({
   body: { flex: 1, gap: spacing.xxs },
   dot: {
@@ -174,7 +186,6 @@ const styles = StyleSheet.create({
   },
   discUnread: { backgroundColor: colors.primary },
   group: { ...surfaces.card, overflow: "hidden" },
-  hairline: { backgroundColor: colors.hairline, height: 1 },
   indent: { paddingLeft: rowIndent },
   pressed: { opacity: 0.7 },
   // Audit E14 (kit `row`): the value and chevron sit in the row's middle,

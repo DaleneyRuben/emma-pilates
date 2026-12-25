@@ -3,15 +3,14 @@ import {
   Chevron,
   colors,
   Glyph,
-  joinedCard,
   PersonAvatar,
   radii,
   SmallButton,
   spacing,
   surfaces,
   Text,
+  RowLines,
 } from "@pilates/mobile-core";
-import { Fragment } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { appWords, commentTime, typeWords } from "./comment-words";
@@ -79,17 +78,17 @@ export function CommentsList({
 }) {
   return (
     <View style={styles.card} testID="comments-card">
-      {comments.map((comment, index) => (
-        <Fragment key={comment.id}>
-          {index === 0 ? null : <View style={styles.hairline} testID="comments-hairline" />}
+      <RowLines inset={40 + spacing.md} testID="comments-hairline">
+        {comments.map((comment) => (
           <CommentRow
+            key={comment.id}
             comment={comment}
             now={now}
             onOpen={() => onOpen(comment)}
             selected={comment.id === selectedId}
           />
-        </Fragment>
-      ))}
+        ))}
+      </RowLines>
     </View>
   );
 }
@@ -115,7 +114,7 @@ export function FilterButton({ count, onPress }: { count: number; onPress: () =>
 }
 
 const styles = StyleSheet.create({
-  card: { ...surfaces.card, ...joinedCard(), overflow: "hidden" },
+  card: { ...surfaces.card, overflow: "hidden" },
   filterOn: {
     alignItems: "center",
     alignSelf: "flex-start",
@@ -129,7 +128,6 @@ const styles = StyleSheet.create({
     minHeight: 44,
     paddingHorizontal: spacing.mdLg,
   },
-  hairline: { backgroundColor: colors.hairline, height: 1 },
   name: { flex: 1 },
   pressed: { opacity: 0.7 },
   row: {

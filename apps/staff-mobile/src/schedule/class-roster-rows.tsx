@@ -20,6 +20,7 @@ import { Image, Pressable, StyleSheet, View } from "react-native";
 
 import { RowCard } from "../ui/card-pieces";
 import { fullLabel } from "../ui/capacity-text";
+import { personRowLine } from "../ui/person-row";
 
 /** «9.ª clase», or «Primera clase» for her first (E-H12). */
 export const classLine = (classNumber: number) =>
@@ -145,7 +146,7 @@ export function BookedRows({
     );
   }
   return (
-    <RowCard label="Reservadas">
+    <RowCard inset={personRowLine} label="Reservadas">
       {bookings.map((booking) => {
         const arrived = (booking.arrivedAt ?? null) !== null;
         return (
@@ -198,7 +199,10 @@ export function WaitlistRows({
 }) {
   if (entries.length === 0) return null;
   return (
-    <RowCard label={counted ? `Lista de espera · ${entries.length}` : "Lista de espera"}>
+    <RowCard
+      inset={personRowLine}
+      label={counted ? `Lista de espera · ${entries.length}` : "Lista de espera"}
+    >
       {[...entries]
         .sort((a, b) => a.position - b.position)
         .map((entry) => (

@@ -10,6 +10,7 @@ import {
   spacing,
   Text,
   useRevealFocusedField,
+  RowLines,
 } from "@pilates/mobile-core";
 import { useState, type RefObject } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, TextInput, View } from "react-native";
@@ -127,58 +128,56 @@ export function DifferenceQuestionSheet({
           />
         </>
       ) : (
-        answers.map(({ icon, label, reason }, index) => {
-          const chosen = current?.reason === reason;
-          return (
-            <Pressable
-              accessibilityLabel={label}
-              accessibilityRole="button"
-              accessibilityState={{
-                busy: saving === reason,
-                disabled: saving !== null,
-                selected: chosen,
-              }}
-              disabled={saving !== null}
-              key={reason}
-              needsOffscreenAlphaCompositing
-              onPress={() => {
-                forgetFailure();
-                if (reason === otherReason) setWriting(true);
-                else if (chosen) onClose();
-                else void save(reason, null);
-              }}
-              style={[
-                styles.row,
-                index < answers.length - 1 && styles.line,
-                saving !== null && saving !== reason && styles.waiting,
-              ]}
-              testID={`difference-answer-${reason}`}
-            >
-              <View style={[styles.disc, chosen && styles.discChosen]}>
-                <Glyph
-                  color={chosen ? colors.white : colors.text}
-                  name={icon}
-                  size={19}
-                  strokeWidth={1.7}
-                />
-              </View>
-              <Text style={styles.label} variant="titulo-fila">
-                {label}
-              </Text>
-              {saving === reason ? (
-                <ActivityIndicator
-                  color={colors.primary}
-                  size="small"
-                  testID="difference-answer-saving"
-                />
-              ) : chosen ? (
-                <Glyph color={colors.text} name="check" size={18} strokeWidth={2} />
-              ) : (
-                <Chevron flush />
-              )}
-            </Pressable>
-          );
-        })
+        <RowLines inset={40 + spacing.mdLg}>
+          {answers.map(({ icon, label, reason }) => {
+            const chosen = current?.reason === reason;
+            return (
+              <Pressable
+                accessibilityLabel={label}
+                accessibilityRole="button"
+                accessibilityState={{
+                  busy: saving === reason,
+                  disabled: saving !== null,
+                  selected: chosen,
+                }}
+                disabled={saving !== null}
+                key={reason}
+                needsOffscreenAlphaCompositing
+                onPress={() => {
+                  forgetFailure();
+                  if (reason === otherReason) setWriting(true);
+                  else if (chosen) onClose();
+                  else void save(reason, null);
+                }}
+                style={[styles.row, saving !== null && saving !== reason && styles.waiting]}
+                testID={`difference-answer-${reason}`}
+              >
+                <View style={[styles.disc, chosen && styles.discChosen]}>
+                  <Glyph
+                    color={chosen ? colors.white : colors.text}
+                    name={icon}
+                    size={19}
+                    strokeWidth={1.7}
+                  />
+                </View>
+                <Text style={styles.label} variant="titulo-fila">
+                  {label}
+                </Text>
+                {saving === reason ? (
+                  <ActivityIndicator
+                    color={colors.primary}
+                    size="small"
+                    testID="difference-answer-saving"
+                  />
+                ) : chosen ? (
+                  <Glyph color={colors.text} name="check" size={18} strokeWidth={2} />
+                ) : (
+                  <Chevron flush />
+                )}
+              </Pressable>
+            );
+          })}
+        </RowLines>
       )}
     </FormSheet>
   );
@@ -226,7 +225,6 @@ const styles = StyleSheet.create({
   discChosen: { backgroundColor: colors.primary },
   failure: { borderColor: colors.destructivo, marginBottom: spacing.sm },
   label: { flex: 1 },
-  line: { borderBottomColor: colors.hairline, borderBottomWidth: 1 },
   question: { marginBottom: spacing.sm, marginTop: spacing.smLg },
   row: {
     alignItems: "center",

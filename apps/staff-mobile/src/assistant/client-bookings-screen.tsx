@@ -17,7 +17,6 @@ import {
   formatTimeRange,
   illustrations,
   isInsideCancellationWindow,
-  joinedCard,
   LoadingState,
   NoticeRow,
   PrimaryButton,
@@ -70,7 +69,6 @@ function DateDisc({ startsAt }: { startsAt: string }) {
 function BookingCard({
   cancellationWindowMinutes,
   closed,
-  first,
   item,
   onCancel,
   onLeave,
@@ -79,8 +77,6 @@ function BookingCard({
   cancellationWindowMinutes: number | undefined;
   /** Before the studio opens booking there is no class to change to. */
   closed: boolean;
-  /** The next ones share the line of the booking over them (344u). */
-  first: boolean;
   item: AssistantClientBookingDto;
   onCancel: () => void;
   onLeave: () => void;
@@ -98,7 +94,7 @@ function BookingCard({
   const id = item.bookingId ?? item.waitlistEntryId ?? item.sessionId;
 
   return (
-    <View style={[styles.card, !first && joinedCard()]} testID={`booking-${id}`}>
+    <View style={styles.card} testID={`booking-${id}`}>
       <View style={styles.cardBody}>
         <DateDisc startsAt={item.startsAt} />
         <View style={styles.cardText}>
@@ -265,11 +261,10 @@ export function ClientBookingsScreen({
         />
       ) : (
         <FootScrollView contentContainerStyle={styles.list} style={bodyScroll.scroll}>
-          {items.map((item, index) => (
+          {items.map((item) => (
             <BookingCard
               cancellationWindowMinutes={windowMinutes}
               closed={closed}
-              first={index === 0}
               item={item}
               key={item.bookingId ?? item.waitlistEntryId}
               onCancel={() => {

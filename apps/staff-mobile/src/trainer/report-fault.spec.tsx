@@ -121,7 +121,6 @@ describe("Trainer fault report", () => {
     // Board E-I12: the empty block sits in the kit's white tarjeta.
     expect(screen.getByText("Sin equipos registrados").parent?.parent).toHaveStyle({
       backgroundColor: "transparent",
-      borderColor: "#DABDB8",
       borderRadius: 0,
     });
     expect(screen.queryByRole("button", { name: "Reformer" })).toBeNull();

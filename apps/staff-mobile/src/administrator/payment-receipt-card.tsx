@@ -1,7 +1,6 @@
 import {
   colors,
   FullScreenImage,
-  joinedCard,
   QueryFailure,
   radii,
   RemoteImageFrame,
@@ -38,18 +37,15 @@ export type PaymentReceipt = ReturnType<typeof usePaymentReceipt>;
  * E-D04 «Comprobante»: right under the hero (decision 5.5), its fixed 320 pt
  * box (follow-up 325) with the skeleton until the photo fades in, «Ampliar»
  * opening it full screen (E-D04g); E-D04c with none sent yet, E-D04e when it
- * fails to load, when its full-width «Reintentar» leaves the block no lines.
- * `joined` is right under the panel's amount (E-D04T): one line between them.
+ * fails to load.
  */
 export function PaymentReceiptCard({
   clientName,
   hasReceipt,
-  joined = false,
   receipt,
 }: {
   clientName: string;
   hasReceipt: boolean;
-  joined?: boolean;
   receipt: PaymentReceipt;
 }) {
   const [enlarged, setEnlarged] = useState(false);
@@ -82,10 +78,7 @@ export function PaymentReceiptCard({
     <Text variant="secundario">Todavía no hay comprobante.</Text>
   );
   return (
-    <View
-      style={[styles.card, joined && joinedCard(), receipt.isError && styles.failed]}
-      testID="review-receipt-card"
-    >
+    <View style={[styles.card, receipt.isError && styles.failed]} testID="review-receipt-card">
       <View style={styles.top}>
         <View style={styles.label}>
           <CardLabel title>Comprobante</CardLabel>

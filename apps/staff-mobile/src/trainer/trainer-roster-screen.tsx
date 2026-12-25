@@ -7,7 +7,6 @@ import {
   type TrainerRosterBookingDto,
 } from "@pilates/api-contracts";
 import {
-  colors,
   FootScrollView,
   formatStartTime,
   illustrations,
@@ -302,7 +301,7 @@ export function TrainerRosterScreen({
   );
 }
 
-/** 1.7.0 E-I01T: beside Mi agenda the class stands on the ground, under one line. */
+/** 1.7.0 E-I01T: beside Mi agenda the class stands on the ground. */
 function PanelSheet({ children, on }: { children: ReactNode; on: boolean }) {
   if (!on) return children;
   return (
@@ -320,8 +319,6 @@ const styles = StyleSheet.create({
   reportFault: { alignSelf: "center", paddingHorizontal: 0 },
   screen: { paddingHorizontal: spacing.lg },
   sheet: {
-    borderColor: colors.hairline,
-    borderTopWidth: 1,
     gap: spacing.md,
     paddingVertical: spacing.mdLg,
   },

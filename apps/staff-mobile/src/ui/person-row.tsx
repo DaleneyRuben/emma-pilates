@@ -196,6 +196,10 @@ function GlyphLine({
   );
 }
 
+/** The 40 pt face and the gap: where a person's name, and the line over it, starts. */
+export const personRowLine = 40 + spacing.smLg;
+PersonRow.rowLine = personRowLine;
+
 const styles = StyleSheet.create({
   body: { flex: 1 },
   detail: { alignItems: "flex-start", flexDirection: "row", gap: spacing.xs },

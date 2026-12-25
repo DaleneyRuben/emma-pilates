@@ -75,10 +75,6 @@ describe("Assistant Client history (S22)", () => {
     const rows = screen.getAllByTestId("class-history-row");
     expect(rows).toHaveLength(3);
     expect(StyleSheet.flatten(rows[0].props.style)).not.toHaveProperty("backgroundColor");
-    expect(StyleSheet.flatten(rows[0].props.style)).toMatchObject({
-      borderBottomColor: "#DABDB8",
-      borderBottomWidth: 1,
-    });
     expect(StyleSheet.flatten(rows[2].props.style)).not.toHaveProperty("borderBottomWidth");
   });
 

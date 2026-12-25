@@ -37,9 +37,8 @@ describe("Trainer damage report for a quantity type", () => {
 
     expect(screen.getByText("Hay 3 que se pueden usar")).toBeOnTheScreen();
     expect(screen.getByText("¿Cuántos se dañaron?")).toBeOnTheScreen();
-    // E-I11 (344u): the counter stands between two lines, flush with them.
+    // E-I11 (344u): the counter stands flush, without lines.
     const counter = StyleSheet.flatten(screen.getByTestId("report-fault-counter").props.style);
-    expect(counter).toMatchObject({ borderBottomWidth: 1, borderTopWidth: 1 });
     expect(counter).not.toHaveProperty("paddingHorizontal");
     // Redesign E-I11 (S7): no «Ej.:» hint.
     expect(screen.queryByText(/^Ej\.:/)).toBeNull();

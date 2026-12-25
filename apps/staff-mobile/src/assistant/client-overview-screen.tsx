@@ -21,7 +21,6 @@ import {
   ScreenHeader,
   spacing,
   Text,
-  underCard,
   OutlinedButton,
   BrandToast,
   usePullToRefresh,
@@ -35,7 +34,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { type ScrollView, StyleSheet, View } from "react-native";
 
 import { ClientContactActions, ClientContactsCard } from "../coordinator/client-contact-blocks";
-import { contactWhatsAppHref } from "../coordinator/contact-list-copy";
 import { useContactLogging } from "../coordinator/contact-logging";
 import { useStaffFetcher } from "../staff-fetcher";
 import { bodyScroll, RowCard } from "../ui/card-pieces";
@@ -49,7 +47,7 @@ import { ClientPlanCard } from "./client-plan-card";
 import { StateCard } from "./state-card";
 import { PendingInvitationCard } from "./pending-invitation-card";
 import { describeContact } from "./assistant-format";
-import { ClientSalesCard, useClientSalesEnd } from "./client-sales-card";
+import { ClientSalesCard } from "./client-sales-card";
 
 /** Whose behalf the Assistant acts on, carried from her file to each step. */
 export type ClientContext = {
@@ -115,7 +113,6 @@ export function ClientOverviewScreen({
   const refreshControl = usePullToRefresh(refreshKeys);
 
   const studioRules = useStudioRules(fetcher);
-  const salesEnd = useClientSalesEnd(clientId);
   const pauses = useClientPauses(
     clientId,
     overview.data?.status === 200 ? overview.data.data.subscription : undefined,
@@ -202,13 +199,7 @@ export function ClientOverviewScreen({
     testID: "client-overview-book",
   };
 
-  // 344u: what stands right over a block says whose line is between the two.
-  const saleCard = canBuy && !coordinator;
-  const linesOver = subscription === null ? !saleCard : pauses.shown || inReview !== null;
   const pair = !coordinator && subscription !== null && (canBook || canBuy);
-  const rowsJoined =
-    salesEnd === "line" || (salesEnd === "none" && (coordinator || (linesOver && !pair)));
-  const rowsUnderCard = salesEnd === "none" && saleCard && subscription === null;
 
   return (
     <Screen style={styles.screen}>
@@ -310,7 +301,6 @@ export function ClientOverviewScreen({
           <StateCard
             display
             icon="document"
-            joined={subscription !== null && pauses.shown && opensLine === null}
             note={`${inReview.planName} · lo confirma administración`}
             testID="client-payment-in-review"
             title="Pago por confirmar"
@@ -320,17 +310,12 @@ export function ClientOverviewScreen({
           <>
             {/* E-C14 / C10b: WhatsApp and the phone, outline when «Registrar pago» is the solid one. */}
             <ClientContactActions
-              joined={linesOver}
               logging={logging}
               look={noPlanSale ? "outline" : "solid"}
               target={contactTarget}
             />
             {noPlanSale ? <PrimaryButton {...cash} /> : null}
-            <ClientContactsCard
-              joined={!noPlanSale && contactWhatsAppHref(contactTarget.phone) === null}
-              logging={logging}
-              target={contactTarget}
-            />
+            <ClientContactsCard logging={logging} target={contactTarget} />
           </>
         ) : pair ? (
           // Staff pick E4 A: «Reservar clase» solid, «Registrar pago» beside it.
@@ -351,11 +336,7 @@ export function ClientOverviewScreen({
           clientId={client.id}
           onReported={() => setReported("Avisamos a administración")}
         />
-        <RowCard
-          joined={rowsJoined}
-          style={rowsUnderCard && underCard}
-          testID="client-overview-rows"
-        >
+        <RowCard testID="client-overview-rows">
           {coordinator && subscription !== null && canBook ? (
             <PlainRow icon="calendar" {...book} />
           ) : null}

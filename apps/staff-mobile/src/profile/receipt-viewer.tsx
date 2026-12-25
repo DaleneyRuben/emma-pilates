@@ -7,7 +7,6 @@ import {
   loadPrivateImageWithRatio,
   spacing,
   surfaces,
-  underCard,
 } from "@pilates/mobile-core";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
@@ -59,7 +58,7 @@ export function useReceiptViewer() {
     setOpen(payment);
   };
   const error = failed ? (
-    // Right under the block of the payment, whose line it shares (344u).
+    // Right under the block of the payment.
     <View style={styles.error}>
       <InlineError row>No pudimos mostrar el comprobante.</InlineError>
     </View>
@@ -78,7 +77,7 @@ export function useReceiptViewer() {
 }
 
 const styles = StyleSheet.create({
-  error: { ...surfaces.card, ...underCard, paddingVertical: spacing.md },
+  error: { ...surfaces.card, paddingVertical: spacing.md },
   image: { borderColor: colors.hairline, borderWidth: 1 },
   pending: { backgroundColor: colors.neutralTint },
 });

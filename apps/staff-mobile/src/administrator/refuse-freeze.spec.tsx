@@ -91,12 +91,11 @@ describe("reviewing and refusing a freeze", () => {
     expect(screen.queryByText(/^Ej\.:/)).toBeNull();
     expect(screen.queryByRole("button", { name: "Volver" })).toBeNull();
     expect(screen.getByText("Lucía podrá pedir otra pausa.")).toBeOnTheScreen();
-    // E-D11 (344u): the reasons have no lines; the note stands between two.
+    // E-D11 (344u): neither the reasons nor the note have lines.
     expect(screen.getByTestId("refuse-freeze-reasons")).not.toHaveStyle({ borderTopWidth: 1 });
     expect(screen.getByTestId("refuse-freeze-notice")).toHaveStyle({
       backgroundColor: "transparent",
       borderRadius: 0,
-      borderTopWidth: 1,
     });
     const send = screen.getByRole("button", { name: "Rechazar y avisar a Lucía" });
     expect(send).toBeDisabled();

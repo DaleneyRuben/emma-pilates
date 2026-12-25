@@ -37,7 +37,7 @@ export function PayGroupRows({
         </View>
       )}
       {lead}
-      <RowCard>
+      <RowCard inset={8 + spacing.md}>
         {groups.map((group) => {
           const selected = group.key === selectedKey;
           const ink = selected ? "onDark" : "ink";

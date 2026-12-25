@@ -70,27 +70,4 @@ describe("BranchField", () => {
     expect(chosen).toEqual(["achumani"]);
     expect(screen.getByText(/^Sucursal/)).toBeOnTheScreen();
   });
-
-  // 344u (E-S01b, E-D37a): the line stands between lines, its open choices do not.
-  it("drops its block's lines while its choices are open", async () => {
-    const screen = await render(
-      <BranchField
-        block={{ style: { paddingVertical: 10 }, testID: "branch-block" }}
-        onSelect={() => undefined}
-        options={branches}
-        selectedId="centro"
-        selectedName="Centro"
-      />,
-    );
-    const lines = () => {
-      const block = StyleSheet.flatten(screen.getByTestId("branch-block").props.style);
-      return [block.borderTopWidth ?? 0, block.borderBottomWidth ?? 0];
-    };
-
-    expect(lines()).toEqual([1, 1]);
-    await fireEvent.press(screen.getByTestId("branch-field"));
-    expect(lines()).toEqual([0, 0]);
-    await fireEvent.press(screen.getByText("Achumani"));
-    expect(lines()).toEqual([1, 1]);
-  });
 });

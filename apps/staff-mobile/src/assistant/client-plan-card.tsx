@@ -1,5 +1,5 @@
 import { formatListDate, type ClientOverviewDto } from "@pilates/api-contracts";
-import { colors, spacing, StatePill, surfaces, Text } from "@pilates/mobile-core";
+import { spacing, StatePill, surfaces, Text } from "@pilates/mobile-core";
 import { StyleSheet, View } from "react-native";
 
 import { bookableClasses, planToStartLabel } from "./bookable-classes";
@@ -75,7 +75,6 @@ export function ClientPlanCard({
       ) : null}
       {nextPlan === null ? null : (
         <>
-          <View style={styles.rule} testID="client-plan-next-rule" />
           {/* E-C09: which Plan is paid, with no sentence about selling. */}
           <Text style={styles.next} tone="onRose" variant="compacto">
             {`Próximo plan ya pagado: ${nextPlan.planName}, desde el ${formatListDate(nextPlan.startsOn)}.`}
@@ -103,7 +102,6 @@ const styles = StyleSheet.create({
     marginTop: spacing.smd,
   },
   plan: { flex: 1 },
-  rule: { backgroundColor: colors.border, height: 1, marginTop: spacing.sm },
   top: { alignItems: "center", flexDirection: "row", gap: spacing.md },
   unit: { flexShrink: 1 },
 });

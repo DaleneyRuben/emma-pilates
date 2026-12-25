@@ -59,7 +59,7 @@ describe("Nutritionist agenda: «Sin marcar»", () => {
     expect(section.getByTestId("unmarked-list")).toHaveStyle({ borderBottomWidth: 0 });
     expect(section.getByText("Valeria Quiroga")).toBeOnTheScreen();
     expect(section.getByText(`${formatListDate(inDays(-2))} · Seguimiento`)).toBeOnTheScreen();
-    expect(section.getByText("09:00")).toHaveStyle({ fontSize: 22 });
+    expect(section.getByText("09:00")).toHaveStyle({ fontSize: 20 });
     expect(
       section.getByText(`${formatListDate(inDays(-1))} · Primera evaluación`),
     ).toBeOnTheScreen();

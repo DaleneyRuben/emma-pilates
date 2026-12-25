@@ -4,7 +4,6 @@ import {
   colors,
   FootScrollView,
   Glyph,
-  joinedCard,
   LoadingState,
   NoticeRow,
   OutlinedButton,
@@ -87,7 +86,7 @@ export function PayoutQrScreen() {
         ) : null}
         {uploading !== null ? (
           // E-M11: the Client app's upload row (C10u), «Subiendo tu QR».
-          <View style={[styles.uploading, flagged && joinedCard()]}>
+          <View style={styles.uploading}>
             {"preparing" in uploading ? (
               <ReceiptUploadingRow testID="payout-qr-uploading" title="Preparando foto…" />
             ) : (

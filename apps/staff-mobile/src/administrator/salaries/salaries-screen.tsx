@@ -26,7 +26,7 @@ import { StyleSheet, View } from "react-native";
 import { AllClearCard } from "../../ui/all-clear-card";
 import { BackBar } from "../../ui/back-bar";
 import { totalCard, bodyScroll, RowCard } from "../../ui/card-pieces";
-import { PersonRow } from "../../ui/person-row";
+import { PersonRow, personRowLine } from "../../ui/person-row";
 import { useIsTablet } from "../../ui/use-is-tablet";
 import { PaySalaryScreen } from "./pay-salary-screen";
 import { SalariesReviewNotice, useOpenAttendanceReviews } from "./salaries-review-notice";
@@ -81,6 +81,8 @@ function SalaryRow({
     />
   );
 }
+
+SalaryRow.rowLine = personRowLine;
 
 /**
  * E-D31 (owner, 2026-11-28): Sueldos del personal, the Administrator's only.
@@ -177,14 +179,14 @@ export function SalariesScreen({ route }: { route: { params?: SalariesParams } }
         </>
       )}
       {later.length === 0 ? null : (
-        <RowCard heading="Más adelante" joined testID="salaries-later">
+        <RowCard heading="Más adelante" testID="salaries-later">
           {later.map((row) => (
             <SalaryRow key={row.statement.id} row={row} today={today} />
           ))}
         </RowCard>
       )}
       {paid.length === 0 ? null : (
-        <RowCard heading="Pagado" joined testID="salaries-paid">
+        <RowCard heading="Pagado" testID="salaries-paid">
           {paid.map((row) => (
             <SalaryRow key={row.statement.id} row={row} today={today} />
           ))}

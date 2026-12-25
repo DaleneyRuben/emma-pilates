@@ -2,7 +2,6 @@ import { getGetStaffInvoiceUploadPageUrl } from "@pilates/api-contracts";
 import {
   colors,
   Glyph,
-  joinedCard,
   PdfInvoice,
   radii,
   spacing,
@@ -215,8 +214,7 @@ const styles = StyleSheet.create({
   tag: { alignSelf: "flex-start" },
   card: {
     ...surfaces.card,
-    // Right under «Datos de la factura», with one line between them (344u).
-    ...joinedCard(),
+    // Right under «Datos de la factura».
     alignItems: "center",
     flexDirection: "row",
     gap: spacing.md,

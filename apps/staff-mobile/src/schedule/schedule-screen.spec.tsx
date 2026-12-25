@@ -313,7 +313,6 @@ describe("Horario (v2 HOR boards)", () => {
     clearMobileQueryCache();
     const single = await openSchedule("coordinator", coordinator);
     expect(single.getByTestId("schedule-week")).not.toHaveStyle({ backgroundColor: "#FFFDFA" });
-    expect(single.getByTestId("schedule-actions")).toHaveStyle({ borderBottomWidth: 1 });
   });
 
   // E-H12T (decision 7): on a tablet the chosen class stands beside the day as

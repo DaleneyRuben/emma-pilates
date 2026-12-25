@@ -93,16 +93,10 @@ export function PaySalaryHero({
 }
 
 /**
- * The rows right under the hero. In the tablet panel the hero ends with its
- * own line, so they share it (E-D31T, E-D32T); under the rose card they start
- * with theirs (E-D32).
+ * The rows right under the hero (E-D31T, E-D32).
  */
 export function PaySalaryChanges({ children }: { children: ReactNode }) {
-  return (
-    <RowCard joined={useHeroTone() === "ink"} testID="pay-salary-changes">
-      {children}
-    </RowCard>
-  );
+  return <RowCard testID="pay-salary-changes">{children}</RowCard>;
 }
 
 const styles = StyleSheet.create({

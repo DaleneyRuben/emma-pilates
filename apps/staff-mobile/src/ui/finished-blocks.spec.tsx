@@ -1,11 +1,9 @@
-import { Text } from "@pilates/mobile-core";
 import { render } from "@testing-library/react-native";
 import type { ReactElement } from "react";
 import { StyleSheet, type ViewStyle } from "react-native";
 
 import { BranchCard } from "./branch-chips";
 import { RowCard } from "./card-pieces";
-import { ClassDayCards } from "./class-day-cards";
 import { DayStrip } from "./day-strip";
 import { FilterChips } from "./filter-chips";
 import { MistakeRow } from "./mistake-row";
@@ -18,8 +16,8 @@ const flat = (node: { props: { style?: unknown } }): ViewStyle =>
   StyleSheet.flatten(node.props.style as ViewStyle);
 const open = jest.fn();
 
-// Follow-up 344u (owner, 2026-12-22): what stays between lines starts and ends
-// with them, a block with options has no lines, two near lines are one.
+// Follow-ups 344u and 370 (owner, 2026-12-25): rows start and end with the
+// content; only two rows of one list have a line between them.
 describe("finished Staff blocks", () => {
   const rows: [string, ReactElement][] = [
     ["a person row", <PersonRow key="1" name="Ana" onPress={open} testID="row" />],
@@ -27,7 +25,7 @@ describe("finished Staff blocks", () => {
     ["the mistake row", <MistakeRow key="4" onPress={open} testID="row" />],
   ];
 
-  it.each(rows)("starts and ends %s with its lines, the arrow's tip included", async (_, row) => {
+  it.each(rows)("starts and ends %s with the content, the arrow's tip included", async (_, row) => {
     const screen = await render(row);
 
     const style = flat(screen.getByTestId("row"));
@@ -41,56 +39,36 @@ describe("finished Staff blocks", () => {
     expect(screen.getByTestId("row")).toHaveStyle({ paddingHorizontal: 16 });
   });
 
-  it("runs the rules between rows from side to side", async () => {
+  it("draws a soft line between two rows, from where their words start", async () => {
     const screen = await render(
       <PlainRowGroup>
-        <PlainRow label="Uno" />
-        <PlainRow label="Dos" />
+        <PlainRow icon="pin" label="Uno" onPress={open} />
+        <PlainRow icon="pin" label="Dos" onPress={open} />
       </PlainRowGroup>,
     );
 
-    expect(flat(screen.getByTestId("row-hairline")).marginHorizontal).toBeUndefined();
+    expect(screen.getByTestId("row-hairline")).toHaveStyle({
+      backgroundColor: "#EADAD6",
+      height: 1,
+      marginLeft: 50,
+    });
   });
 
-  it("starts and ends a fact with its lines", async () => {
+  it("draws no line between labels and their values", async () => {
+    const screen = await render(
+      <RowCard>
+        <ValueRow compact label="Clase" value="Mat" />
+        <ValueRow compact label="Sucursal" value="Centro" />
+      </RowCard>,
+    );
+
+    expect(screen.queryByTestId("row-card-hairline")).toBeNull();
+  });
+
+  it("starts and ends a fact with the content", async () => {
     const screen = await render(<ValueRow compact label="Clase" value="Mat" />);
 
     expect(flat(screen.getByTestId("value-row")).paddingHorizontal).toBeUndefined();
-  });
-
-  it("shares one line between two blocks of rows", async () => {
-    const screen = await render(
-      <RowCard joined testID="second">
-        <Text variant="cuerpo">Uno</Text>
-      </RowCard>,
-    );
-    expect(screen.getByTestId("second")).toHaveStyle({ borderTopWidth: 0, marginTop: -10 });
-  });
-
-  it("joins the cancelled classes to the day's list, not to its label", async () => {
-    const day = (rowsOfDay: ReactElement[]) => (
-      <ClassDayCards
-        cancelledListTestID="cancelled"
-        cancelledRows={[
-          <Text key="1" variant="cuerpo">
-            {"09:00"}
-          </Text>,
-        ]}
-        label="Hoy"
-        rows={rowsOfDay}
-      />
-    );
-    const screen = await render(
-      day([
-        <Text key="2" variant="cuerpo">
-          {"10:00"}
-        </Text>,
-      ]),
-    );
-    expect(screen.getByTestId("cancelled-fold")).toHaveStyle({ borderTopWidth: 0 });
-
-    await screen.rerender(day([]));
-    expect(screen.getByTestId("cancelled-fold")).toHaveStyle({ borderTopWidth: 1 });
   });
 
   it("draws the branch's options without lines", async () => {

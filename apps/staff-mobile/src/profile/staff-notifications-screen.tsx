@@ -185,7 +185,6 @@ export function StaffNotificationsScreen() {
         {split.rest.length === 0 ? null : (
           <NotificationEntries
             entries={groupNotifications(split.rest)}
-            joined={split.pending.length + split.decided.length > 0}
             now={now}
             onOpen={open}
             onRemove={remove}

@@ -18,8 +18,8 @@ describe("RowCard", () => {
     expect(screen.queryByTestId("card")).toBeNull();
   });
 
-  // E-D19, E-D23, E-D31, E-N05: some groups carry their title in small
-  // capitals inside the block, under its first line.
+  // E-D19, E-D23, E-D31, E-N05: some groups carry their title inside the block,
+  // with no line under it (follow-up 370).
   it("draws a heading inside the block, over its first row", async () => {
     const screen = await render(
       <RowCard heading="El equipo" testID="card">
@@ -30,31 +30,11 @@ describe("RowCard", () => {
     );
 
     const heading = within(screen.getByTestId("card")).getByRole("header", { name: "El equipo" });
-    expect(heading).toHaveStyle({
-      fontSize: 14,
-      paddingBottom: 4,
-      paddingTop: 14,
-      textTransform: "uppercase",
-    });
-    expect(screen.getAllByTestId("row-card-hairline")).toHaveLength(1);
-  });
-
-  it("leaves out the line under a heading that has none (E-F13, E-P01)", async () => {
-    const screen = await render(
-      <RowCard heading="Cómo funciona" headingLine={false} headingRoom={2} testID="card">
-        <Text key="a" variant="titulo-fila">
-          Uno
-        </Text>
-      </RowCard>,
-    );
-
-    expect(screen.getByRole("header", { name: "Cómo funciona" })).toHaveStyle({ paddingBottom: 2 });
+    expect(heading).toHaveStyle({ fontSize: 20, paddingBottom: 4, paddingTop: 14 });
     expect(screen.queryByTestId("row-card-hairline")).toBeNull();
   });
 
-  // Redesign round 2 (list row §4, E-H01, E-K01): rows split by rosa 100
-  // hairlines inset 12 from the card's sides.
-  it("splits its rows by hairlines from side to side", async () => {
+  it("draws one soft line between its rows", async () => {
     const screen = await render(
       <RowCard testID="card">
         <Text key="a" variant="titulo-fila">
@@ -67,7 +47,7 @@ describe("RowCard", () => {
     );
 
     expect(screen.getByTestId("row-card-hairline")).toHaveStyle({
-      backgroundColor: "#DABDB8",
+      backgroundColor: "#EADAD6",
       height: 1,
     });
   });

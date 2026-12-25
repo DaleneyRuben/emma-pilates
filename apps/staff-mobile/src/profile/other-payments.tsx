@@ -30,7 +30,7 @@ export function OtherPayments({
   const receipts = useReceiptViewer();
   return (
     <View accessibilityLabel={title}>
-      <RowCard label={title}>
+      <RowCard label={title} inset={40 + spacing.md}>
         {payments.map((payment) => {
           const receiptUrl = payment.receiptUrl ?? null;
           if (receiptUrl === null) {

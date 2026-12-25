@@ -12,7 +12,6 @@ import {
   surfaces,
   useInDetailPanel,
   Text,
-  joinedCard,
 } from "@pilates/mobile-core";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigation } from "@react-navigation/native";
@@ -178,10 +177,7 @@ export function ReviewFreezeScreen({
           />
           {error}
           {decision === undefined ? null : (
-            <View
-              style={[styles.decision, error === null && joinedCard()]}
-              testID="review-freeze-decision"
-            >
+            <View style={styles.decision} testID="review-freeze-decision">
               <Text variant="cuerpo">{decision}</Text>
             </View>
           )}

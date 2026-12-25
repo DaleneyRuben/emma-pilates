@@ -146,12 +146,7 @@ export function SelectPlanScreen({ route }: { route: { params: ClientContext } }
             <TabletGrid testID="assistant-plan-grid">{rows}</TabletGrid>
           </>
         ) : (
-          <RowCard
-            heading="Planes disponibles"
-            headingLine={false}
-            joined
-            testID="assistant-plan-grid"
-          >
+          <RowCard heading="Planes disponibles" testID="assistant-plan-grid">
             {rows}
           </RowCard>
         )}

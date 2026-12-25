@@ -1,5 +1,4 @@
 import {
-  colors,
   NoticeRow,
   spacing,
   StatePill,
@@ -29,7 +28,7 @@ export function ReviewColumn({ children }: { children: ReactNode }) {
   );
 }
 
-/** The boards' `datos`: keys in `compacto`, values in `compacto-600`, rubor rules. */
+/** The boards' `datos`: keys in `compacto`, values in `compacto-600`, with no lines (follow-up 370). */
 export function DataCard({
   rows,
   testID,
@@ -39,12 +38,12 @@ export function DataCard({
 }) {
   return (
     <View style={styles.data} testID={testID}>
-      {rows.map((row, index) => (
+      {rows.map((row) => (
         <View
           accessibilityLabel={`${row.label}: ${row.value}`}
           accessible
           key={row.label}
-          style={[styles.row, index > 0 && styles.divided]}
+          style={styles.row}
         >
           <Text variant="compacto">{row.label}</Text>
           <Text style={styles.value} variant="compacto-600">
@@ -109,7 +108,6 @@ export const firstNameOf = (name: string) => name.trim().split(/\s+/)[0] ?? name
 const styles = StyleSheet.create({
   column: { alignSelf: "center", flex: 1, width: "100%" },
   data: surfaces.card,
-  divided: { borderTopColor: colors.hairline, borderTopWidth: 1 },
   hero: {
     ...surfaces.emphasis,
     gap: spacing.smd,

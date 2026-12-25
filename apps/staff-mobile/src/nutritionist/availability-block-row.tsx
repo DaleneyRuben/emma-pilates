@@ -75,6 +75,8 @@ export function AvailabilityBlockRow({
   );
 }
 
+AvailabilityBlockRow.rowLine = 40 + spacing.md;
+
 const styles = StyleSheet.create({
   body: { flex: 1, gap: spacing.xxs },
   pressed: { opacity: 0.7 },

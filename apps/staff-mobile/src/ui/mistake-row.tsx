@@ -15,29 +15,25 @@ const action = "Avisar a administración";
 
 /**
  * The way to report one's own mistake (design principles §1.6, option A;
- * E-P06, E-P09b): a small row at the bottom of the summary card, after a
- * hairline, «¿Te equivocaste?» on the left and «Avisar a administración ›».
+ * E-P06, E-P09b): a small row at the bottom of the summary, «¿Te equivocaste?» on the left and «Avisar a administración ›».
  */
 export function MistakeRow({ onPress, testID }: { onPress: () => void; testID?: string }) {
   return (
-    <>
-      <View style={styles.hairline} />
-      <Pressable
-        accessibilityLabel={`${question} ${action}`}
-        accessibilityRole="button"
-        onPress={onPress}
-        style={({ pressed }) => [styles.row, pressed && styles.pressed]}
-        testID={testID}
-      >
-        <Text style={styles.question} variant="compacto">
-          {question}
-        </Text>
-        <View style={styles.action}>
-          <Text variant="compacto-600">{action}</Text>
-          <Chevron flush size={18} strokeWidth={1.8} />
-        </View>
-      </Pressable>
-    </>
+    <Pressable
+      accessibilityLabel={`${question} ${action}`}
+      accessibilityRole="button"
+      onPress={onPress}
+      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+      testID={testID}
+    >
+      <Text style={styles.question} variant="compacto">
+        {question}
+      </Text>
+      <View style={styles.action}>
+        <Text variant="compacto-600">{action}</Text>
+        <Chevron flush size={18} strokeWidth={1.8} />
+      </View>
+    </Pressable>
   );
 }
 
@@ -85,7 +81,6 @@ export function MistakeReported({
 
 const styles = StyleSheet.create({
   action: { alignItems: "center", flexDirection: "row", gap: spacing.xxs },
-  hairline: { backgroundColor: colors.hairline, height: 1 },
   notice: {
     alignItems: "flex-start",
     backgroundColor: colors.background,

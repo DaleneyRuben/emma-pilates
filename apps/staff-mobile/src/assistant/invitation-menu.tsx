@@ -1,4 +1,13 @@
-import { colors, FormSheet, Glyph, radii, SheetHeading, spacing, Text } from "@pilates/mobile-core";
+import {
+  colors,
+  FormSheet,
+  Glyph,
+  radii,
+  SheetHeading,
+  spacing,
+  Text,
+  RowLines,
+} from "@pilates/mobile-core";
 import { Pressable, StyleSheet, View } from "react-native";
 
 type Option = {
@@ -57,19 +66,20 @@ export function InvitationMenu({
     <FormSheet onClose={onClose} testID="invitation-menu" visible={visible}>
       <SheetHeading>{`Invitación de ${firstName}`}</SheetHeading>
       <View>
-        <MenuRow
-          detail={cancellable ? undefined : "Anula los enlaces al correo anterior"}
-          label="Cambiar correo"
-          onPress={onChangeEmail}
-        />
-        <View style={styles.hairline} testID="invitation-menu-hairline" />
-        <MenuRow
-          detail={cancellable ? undefined : "Ya tiene pagos o reservas"}
-          disabled={!cancellable}
-          label="Cancelar invitación"
-          onPress={onCancel}
-          tone="error"
-        />
+        <RowLines testID="invitation-menu-hairline">
+          <MenuRow
+            detail={cancellable ? undefined : "Anula los enlaces al correo anterior"}
+            label="Cambiar correo"
+            onPress={onChangeEmail}
+          />
+          <MenuRow
+            detail={cancellable ? undefined : "Ya tiene pagos o reservas"}
+            disabled={!cancellable}
+            label="Cancelar invitación"
+            onPress={onCancel}
+            tone="error"
+          />
+        </RowLines>
       </View>
     </FormSheet>
   );
@@ -84,7 +94,6 @@ const styles = StyleSheet.create({
   },
   // FIX-089: the icon stands alone, with no tinted disc behind it.
   disc: { alignItems: "center", justifyContent: "center", width: 24 },
-  hairline: { backgroundColor: colors.hairline, height: 1 },
   pressed: { opacity: 0.7 },
   row: {
     alignItems: "center",

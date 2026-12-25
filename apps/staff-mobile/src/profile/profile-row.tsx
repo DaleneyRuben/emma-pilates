@@ -76,6 +76,8 @@ export function ProfileRow({
   );
 }
 
+ProfileRow.rowLine = 40 + spacing.smLg;
+
 const styles = StyleSheet.create({
   // FIX-089: an unread count is the one badge kept, Rosa profundo with Crema;
   // board E-F01 (audit E29): on the kit's 8 pt rounded square, not a pill.

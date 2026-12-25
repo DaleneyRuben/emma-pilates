@@ -22,7 +22,7 @@ export function EarningRows({
   onOpenPaid?: () => void;
 }) {
   return (
-    <RowCard label={label}>
+    <RowCard label={label} inset={8 + spacing.md}>
       {lines.map((line) => {
         const name = [line.label, line.detail, line.amount]
           .filter((part) => part !== null)
@@ -84,7 +84,7 @@ export function EarlierMonths({
   onOpen: (month: OwnEarlierMonthDto) => void;
 }) {
   return (
-    <RowCard label="Meses anteriores">
+    <RowCard label="Meses anteriores" inset={40 + spacing.smLg}>
       {months.map((month) => {
         const title = monthTitle(month.month);
         const amount = formatMoney(month.totalCentavos);

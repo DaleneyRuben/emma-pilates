@@ -14,19 +14,10 @@ import { StyleSheet, View } from "react-native";
 
 import { useStaffFetcher } from "../staff-fetcher";
 
-/**
- * Whether «Empieza» has its days (a first plan's wait for the studio's rules)
- * and the first of them: today, or the opening day while it is ahead.
- */
-export function usePaymentStartDays(
-  renewalStartsOn: string | undefined,
-  today: string,
-): { firstDay: string; hasDays: boolean } {
+/** «Empieza»'s first day: today, or the opening day while it is ahead. */
+export function usePaymentStartDay(renewalStartsOn: string | undefined, today: string): string {
   const studioRules = useStudioRules(useStaffFetcher());
-  return {
-    firstDay: renewalStartsOn ?? openingAhead(today, studioRules?.openingDate ?? null) ?? today,
-    hasDays: renewalStartsOn !== undefined || studioRules !== undefined,
-  };
+  return renewalStartsOn ?? openingAhead(today, studioRules?.openingDate ?? null) ?? today;
 }
 
 /**

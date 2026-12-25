@@ -81,18 +81,18 @@ function NoticeRow({
   );
 }
 
+/** Under its group a notice starts where the group's words do: past the disc. */
+NoticeRow.rowLine = rowIndent;
+
 /** Every entry between two lines: a group opens in place to list its notices. */
 export function NotificationEntries({
   entries,
-  joined = false,
   now = new Date(),
   onOpen,
   onRemove,
   onSeeAllComments,
 }: {
   entries: NotificationEntry[];
-  /** Right under `ReviewSections`, which closes with its line (E-F07, 344u). */
-  joined?: boolean;
   now?: Date;
   onOpen: (notification: NotificationDto) => void;
   onRemove?: (notification: NotificationDto) => void;
@@ -109,7 +109,7 @@ export function NotificationEntries({
     });
 
   return (
-    <RowCard joined={joined} testID="notification-entries">
+    <RowCard testID="notification-entries">
       {entries.flatMap((entry) => {
         if (entry.kind === "single") {
           return [

@@ -120,10 +120,10 @@ describe("Nutritionist agenda and availability", () => {
     await waitFor(() => {
       expect(screen.getByText("Horarios semanales · 3 horarios")).toBeOnTheScreen();
     });
-    // E-N05: in small capitals inside the block, 10 over its line.
+    // E-N05: a section title inside the block.
     expect(screen.getByText("Horarios semanales · 3 horarios")).toHaveStyle({
+      fontSize: 20,
       paddingBottom: 10,
-      textTransform: "uppercase",
     });
     const cards = screen.getAllByRole("button", { name: /^Editar horario/ });
     expect(cards.map((card) => card.props.accessibilityLabel)).toEqual([

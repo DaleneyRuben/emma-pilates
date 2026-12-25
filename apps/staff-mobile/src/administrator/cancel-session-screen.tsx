@@ -169,7 +169,7 @@ function CancelSession({
             tightResult
             title="Clase cancelada"
           />
-          <RowCard joined>
+          <RowCard>
             {unreached?.map((client) => (
               <UnreachedClientRow
                 client={client}

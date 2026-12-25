@@ -57,7 +57,6 @@ describe("Staff «Envíanos tu opinión»", () => {
     // 64 pt rosa 100 disc.
     expect(screen.getByTestId("feedback-thanks")).toHaveStyle({
       backgroundColor: "transparent",
-      borderColor: "#DABDB8",
       borderBottomWidth: 0,
       borderTopWidth: 0,
       paddingHorizontal: 0,

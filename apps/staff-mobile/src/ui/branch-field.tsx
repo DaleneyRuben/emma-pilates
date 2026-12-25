@@ -24,7 +24,7 @@ export function BranchField({
   selectedName,
 }: {
   allLabel?: string;
-  /** A block of its own, between lines; open, it is options, with no lines (344u). */
+  /** A block of its own; open, it is options (344u). */
   block?: { style: ViewStyle; testID?: string };
   /** On the ground, as Reservar una clase draws it: a white capsule as wide as its words (E-R01). */
   capsule?: boolean;

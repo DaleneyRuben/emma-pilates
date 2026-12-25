@@ -21,7 +21,6 @@ import {
   illustrations,
   StateScreen,
   surfaces,
-  underCard,
   upcomingCivilDates,
   usePullToRefresh,
   useStickyNotice,
@@ -280,8 +279,8 @@ export function TrainerAgendaScreen({
 const styles = StyleSheet.create({
   backToToday: { alignSelf: "stretch", marginTop: spacing.xs },
   column: { gap: spacing.smLg },
-  // E-I04a: under the week, whose border is the line above it (344u).
-  emptyToday: { ...surfaces.card, ...underCard, paddingBottom: spacing.sm },
+  // E-I04a: under the week.
+  emptyToday: { ...surfaces.card, paddingBottom: spacing.sm },
   half: { flex: 1, minWidth: 0 },
   // A tablet day with nothing to list beside it keeps a phone's centred column.
   tablet: { alignSelf: "center", maxWidth: 560, width: "100%" },

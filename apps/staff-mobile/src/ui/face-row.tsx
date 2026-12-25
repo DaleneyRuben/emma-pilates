@@ -29,6 +29,8 @@ export function FaceRow({
   );
 }
 
+FaceRow.rowLine = 40 + spacing.md;
+
 const styles = StyleSheet.create({
   row: {
     alignItems: "center",

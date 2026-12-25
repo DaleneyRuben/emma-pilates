@@ -8,7 +8,6 @@ import {
   colors,
   FullScreenImage,
   Glyph,
-  joinedCard,
   loadPrivateImageWithRatio,
   PdfInvoice,
   radii,
@@ -129,14 +128,12 @@ export function InvoiceFileCard({
 const styles = StyleSheet.create({
   action: {
     alignItems: "center",
-    borderTopColor: colors.hairline,
-    borderTopWidth: 1,
     flexDirection: "row",
     justifyContent: "space-between",
     minHeight: 48,
   },
-  // E-D21: right under «Datos de la factura», with one line between them (344u).
-  card: { ...surfaces.card, ...joinedCard(), gap: spacing.md, paddingVertical: spacing.mdLg },
+  // E-D21: right under «Datos de la factura».
+  card: { ...surfaces.card, gap: spacing.md, paddingVertical: spacing.mdLg },
   // FIX-089: the icon stands alone, with no tinted disc behind it.
   disc: { alignItems: "center", justifyContent: "center", minWidth: 28 },
   // E-D19 (344u): the dashed 400 line alone, as wide as the content.

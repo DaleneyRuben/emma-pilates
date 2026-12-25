@@ -22,7 +22,7 @@ import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
 import { describeSale } from "./administrator-format";
 import { decisionLine, groupByDecisionDay, paymentCount } from "./reviewed-payments-format";
 import { RowCard } from "../ui/card-pieces";
-import { PersonRow } from "../ui/person-row";
+import { PersonRow, personRowLine } from "../ui/person-row";
 
 export const reviewedPaymentsKey = getListDecidedPaymentsQueryKey();
 
@@ -193,6 +193,8 @@ function ReviewedRow({
     />
   );
 }
+
+ReviewedRow.rowLine = personRowLine;
 
 const styles = StyleSheet.create({
   more: {

@@ -7,7 +7,6 @@ import {
 } from "@pilates/api-contracts";
 import {
   FootScrollView,
-  joinedCard,
   LoadingState,
   QueryFailure,
   Screen,
@@ -100,10 +99,9 @@ export function SaleMistakeScreen({ route }: { route: { params: SaleMistakeParam
 }
 
 const styles = StyleSheet.create({
-  // E-D43: right under the sale's facts, one line between the two (344u).
+  // E-D43: right under the sale's facts.
   reason: {
     ...surfaces.card,
-    ...joinedCard(),
     gap: spacing.sm,
     paddingVertical: spacing.mdLg,
   },

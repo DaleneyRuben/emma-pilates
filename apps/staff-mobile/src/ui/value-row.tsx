@@ -47,6 +47,8 @@ export function ValueRow({
   );
 }
 
+ValueRow.rowLine = "fact" as const;
+
 const styles = StyleSheet.create({
   compact: { minHeight: 44 },
   label: { flexShrink: 1 },

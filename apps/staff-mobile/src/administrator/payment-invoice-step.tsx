@@ -52,7 +52,7 @@ export function PaymentInvoiceStep({
         testID="payment-invoice-result"
         title="Pago confirmado"
       />
-      <RowCard joined testID="payment-invoice-data">
+      <RowCard testID="payment-invoice-data">
         <ValueRow label={saleLabel} value={describeSale(payment)} />
         <ValueRow
           label={payment.method === "cash" ? "Efectivo" : "Transferencia"}

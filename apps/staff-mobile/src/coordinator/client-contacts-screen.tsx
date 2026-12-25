@@ -60,6 +60,8 @@ function ContactEntry({ contact }: { contact: LoggedClientContactDto }) {
   );
 }
 
+ContactEntry.rowLine = 40 + spacing.smLg;
+
 /**
  * E-C16 / C16T Contactos: a Client's contact history under «‹ <her name>»,
  * the count, one row per contact (no chevron) and the solid «Anotar contacto».

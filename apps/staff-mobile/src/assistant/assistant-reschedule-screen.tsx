@@ -16,7 +16,6 @@ import {
   formatTimeRange,
   hasStarted,
   InlineError,
-  joinedCard,
   LoadingState,
   PrimaryButton,
   QueryFailure,
@@ -24,7 +23,6 @@ import {
   spacing,
   surfaces,
   Text,
-  underCard,
 } from "@pilates/mobile-core";
 import { useNavigation } from "@react-navigation/native";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -165,14 +163,7 @@ export function AssistantRescheduleScreen({
             <Text variant="cuerpo">No hay otras clases disponibles ese día.</Text>
           </View>
         ) : (
-          <RowCard
-            style={[
-              underCard,
-              // E-R12: a lone chosen class is its fill, with no line under it.
-              options.length === 1 && selectedId !== null && styles.filledAlone,
-            ]}
-            testID="reschedule-options"
-          >
+          <RowCard testID="reschedule-options">
             {options.map((session) => (
               <RescheduleOption
                 key={session.id}
@@ -183,9 +174,8 @@ export function AssistantRescheduleScreen({
             ))}
           </RowCard>
         )}
-        {/* The error closes the block over it. */}
         {failure !== null && !offered ? (
-          <View style={[styles.card, joinedCard()]}>
+          <View style={styles.card}>
             <InlineError>{failure}</InlineError>
           </View>
         ) : null}
@@ -245,7 +235,7 @@ function RescheduleOption({
 }
 
 const styles = StyleSheet.create({
-  card: { ...surfaces.card, ...underCard, paddingVertical: spacing.md },
+  card: { ...surfaces.card, paddingVertical: spacing.md },
   // The booking she leaves: a soft 50 inset, not a card to tap.
   current: {
     ...surfaces.soft,
@@ -255,7 +245,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.mdLg,
   },
-  filledAlone: { borderBottomWidth: 0 },
   failure: { textAlign: "center" },
   screen: { paddingHorizontal: spacing.lg },
 });

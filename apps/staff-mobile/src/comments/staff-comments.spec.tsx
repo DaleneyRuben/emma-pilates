@@ -175,11 +175,7 @@ describe("Comentarios in the Staff app", () => {
     });
     expect(screen.getByTestId("comment-sent-at")).not.toHaveStyle({ textAlign: "right" });
     expect(screen.getByTestId("comment-sent-at")).not.toHaveProp("numberOfLines");
-    expect(screen.getByTestId("comment-fact-hairline")).not.toHaveStyle({ marginHorizontal: 16 });
-    // 344u: the text and the facts share the line of the block over them.
-    for (const id of ["comment-text", "comment-facts"]) {
-      expect(screen.getByTestId(id)).toHaveStyle({ borderTopWidth: 0, marginTop: -10 });
-    }
+    expect(screen.queryByTestId("comment-fact-hairline")).toBeNull();
     // E-F19: no «Ej.:» placeholder in «Qué cambiamos».
     expect(screen.getByLabelText("Qué cambiamos")).not.toHaveProp("placeholder");
     await fireEvent.press(screen.getByRole("tab", { name: "Revisado" }));
