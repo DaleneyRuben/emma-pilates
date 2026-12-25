@@ -72,6 +72,7 @@ function SalaryRow({
       amount={amount}
       detail={subtitle.text}
       detailIcon={subtitle.icon}
+      detailLines={2}
       detailStrong={subtitle.strong}
       name={name}
       onPress={onPay}

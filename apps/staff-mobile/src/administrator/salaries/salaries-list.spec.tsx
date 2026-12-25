@@ -77,6 +77,8 @@ describe("Sueldos del personal", () => {
     expect(
       within(screen.getByTestId("salary-row-statement-paula")).getByText("Desde el 8 dic"),
     ).toBeOnTheScreen();
+    // At the largest type «Diciembre · desde el 1 ene» takes a second line, never «…».
+    expect(screen.getByText("Desde el 8 dic").props["numberOfLines"]).toBe(2);
     expect(screen.getByText("Pagado")).toHaveStyle({ fontSize: 20 });
     const paid = within(screen.getByTestId("salary-row-statement-lucia"));
     expect(paid.getByText("Pagado el 25 nov")).toBeOnTheScreen();
