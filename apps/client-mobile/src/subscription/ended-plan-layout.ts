@@ -6,8 +6,9 @@ type Window = { fontScale: number; height: number; insetTop: number; width: numb
 const topPadding = 16;
 /** The type size from which the price goes under the arch. */
 const largeTypeScale = 1.2;
-/** What «próximo» and the space beside it need at 42 pt. */
+/** What «próximo» and the space beside it need, at 42 pt and at the 44 of large type. */
 const titleRoom = 144;
+const largeTitleRoom = 150;
 
 /**
  * Mi plan once the plan ended (follow-up 361): the arch, the title beside it,
@@ -46,7 +47,8 @@ export function endedPlanLayout({ fontScale, height, insetTop, width }: Window) 
     } as const;
   }
   const [archWidth, archHeight] = largeType ? [190, 272] : [204, 292];
-  const drawn = Math.min(archWidth, width - 2 * topPadding - titleRoom);
+  const room = largeType ? largeTitleRoom : titleRoom;
+  const drawn = Math.min(archWidth, width - 2 * topPadding - room);
   return {
     ...shared,
     arch: { height: Math.round((archHeight * drawn) / archWidth), width: drawn },
