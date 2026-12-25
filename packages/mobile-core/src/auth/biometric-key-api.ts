@@ -4,6 +4,7 @@ import {
   revokeBiometricKey,
 } from "@pilates/api-contracts";
 
+import { answeredInTime } from "../api/answered-in-time";
 import { createApiFetcher } from "../api/fetcher";
 import type { BiometricKey } from "./credential-store";
 
@@ -27,7 +28,7 @@ export type BiometricKeyApi = {
   revoke: (input: { clientIdentifier: string; deviceKey: string }) => Promise<void>;
 };
 
-/** ADR-0112's three endpoints; a status the app cannot act on rejects. */
+/** ADR-0112's three endpoints; a status the app cannot act on, or no answer in time, rejects. */
 export function createBiometricKeyApi({ baseUrl, fetch }: BiometricKeyApiOptions): BiometricKeyApi {
   const fetcher = (credential: string | null) =>
     createApiFetcher({ baseUrl, fetch, getCredential: async () => credential });
@@ -37,10 +38,13 @@ export function createBiometricKeyApi({ baseUrl, fetch }: BiometricKeyApiOptions
 
   return {
     async exchange({ clientIdentifier, deviceKey, unlockSecret }) {
-      const response = await exchangeBiometricKey(
-        { deviceKey, unlockSecret },
-        installation(clientIdentifier),
-        fetcher(null),
+      // The server takes the same key again if this answer is lost (ADR-0112).
+      const response = await answeredInTime((init) =>
+        exchangeBiometricKey(
+          { deviceKey, unlockSecret },
+          { ...installation(clientIdentifier), ...init },
+          fetcher(null),
+        ),
       );
       const status: number = response.status;
 
@@ -64,7 +68,9 @@ export function createBiometricKeyApi({ baseUrl, fetch }: BiometricKeyApiOptions
       return { ...response.data, status: "created" };
     },
     async issue({ clientIdentifier, credential }) {
-      const response = await issueBiometricKey(installation(clientIdentifier), fetcher(credential));
+      const response = await answeredInTime((init) =>
+        issueBiometricKey({ ...installation(clientIdentifier), ...init }, fetcher(credential)),
+      );
       const status: number = response.status;
 
       if (status !== 201) {
@@ -74,10 +80,12 @@ export function createBiometricKeyApi({ baseUrl, fetch }: BiometricKeyApiOptions
       return response.data;
     },
     async revoke({ clientIdentifier, deviceKey }) {
-      const response = await revokeBiometricKey(
-        { deviceKey },
-        installation(clientIdentifier),
-        fetcher(null),
+      const response = await answeredInTime((init) =>
+        revokeBiometricKey(
+          { deviceKey },
+          { ...installation(clientIdentifier), ...init },
+          fetcher(null),
+        ),
       );
       const status: number = response.status;
 

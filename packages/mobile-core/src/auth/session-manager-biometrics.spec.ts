@@ -107,6 +107,19 @@ describe("createSessionManager biometric key", () => {
     expect(store.forgetBiometricKey).toHaveBeenCalled();
   });
 
+  it("does not wait for the server to forget a key whose prompt was cancelled", async () => {
+    const store = biometricStore({
+      confirmBiometrics: jest.fn().mockRejectedValue(new Error("cancelled")),
+    });
+    const api = keyApi({ revoke: jest.fn(() => new Promise(() => undefined)) });
+    const { manager } = managerWith(store, api);
+    await manager.start("password-credential");
+
+    await expect(manager.enableBiometrics()).resolves.toBe(false);
+    expect(store.forgetBiometricKey).toHaveBeenCalled();
+    expect(api.revoke).toHaveBeenCalledTimes(1);
+  });
+
   it("enables nothing without an active session", async () => {
     const store = biometricStore();
     const api = keyApi();
@@ -185,6 +198,31 @@ describe("createSessionManager biometric key", () => {
     await manager.unlockWithBiometrics();
 
     expect(revokeCurrent).toHaveBeenCalledWith("saved-credential");
+  });
+
+  it("opens the app without waiting for the saved session to end", async () => {
+    const store = biometricStore({ load: jest.fn().mockResolvedValue("old-credential") });
+    const { manager, revokeCurrent } = managerWith(store);
+    revokeCurrent.mockReturnValue(new Promise(() => undefined));
+
+    await expect(manager.unlockWithBiometrics()).resolves.toEqual({ session, status: "signed-in" });
+    expect(revokeCurrent).toHaveBeenCalledWith("old-credential");
+  });
+
+  it("gives up on a server that opens the key but never says who she is", async () => {
+    jest.useFakeTimers();
+    try {
+      const { manager } = managerWith(
+        biometricStore(),
+        keyApi(),
+        jest.fn(() => new Promise(() => undefined)) as never,
+      );
+      const settled = expect(manager.unlockWithBiometrics()).resolves.toEqual({ status: "failed" });
+      await jest.advanceTimersByTimeAsync(15_000);
+      await settled;
+    } finally {
+      jest.useRealTimers();
+    }
   });
 
   it("ends the saved session too when «Usar otra cuenta» forgets the key", async () => {

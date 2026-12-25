@@ -155,6 +155,18 @@ export function createSessionManager(options: SessionManagerOptions): SessionMan
     return toMobileSession(principal);
   }
 
+  async function resolveInTime(credential: string): Promise<MobileSession | null> {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const timeout = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => reject(new SessionUnreachableError()), restoreTimeoutMs);
+    });
+    try {
+      return await Promise.race([resolveCredential(credential), timeout]);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   async function endIfRevoked(): Promise<void> {
     const credential = activeCredential;
     if (credential === null) return;
@@ -199,7 +211,7 @@ export function createSessionManager(options: SessionManagerOptions): SessionMan
 
     let session: MobileSession | null;
     try {
-      session = await resolveCredential(unlocked.credential);
+      session = await resolveInTime(unlocked.credential);
     } catch {
       return { status: "failed" };
     }
@@ -212,7 +224,8 @@ export function createSessionManager(options: SessionManagerOptions): SessionMan
     const previous = await credentialStore.load();
     await credentialStore.save(unlocked.credential);
     if (previous !== null && previous !== unlocked.credential) {
-      await endQuietly(previous);
+      // She is in already: the old session ends behind her.
+      void endQuietly(previous);
     }
     if (!unlocked.legacy) {
       return { session, status: "signed-in" };
@@ -286,17 +299,11 @@ export function createSessionManager(options: SessionManagerOptions): SessionMan
 
       // A hung or missing server must not hold the launch (row 35) nor look
       // like a sign-out (row 36): it fails as unreachable, the credential kept.
-      let timer: ReturnType<typeof setTimeout> | undefined;
-      const timeout = new Promise<never>((_, reject) => {
-        timer = setTimeout(() => reject(new SessionUnreachableError()), restoreTimeoutMs);
-      });
       try {
-        return await Promise.race([resolveCredential(credential), timeout]);
+        return await resolveInTime(credential);
       } catch (error) {
         // Only no answer is unreachable; any other failure (a 500) is a real error.
         throw failedToConnect(error) ? new SessionUnreachableError(error) : error;
-      } finally {
-        clearTimeout(timer);
       }
     },
     // A password or recovery sign-in follows «Usar otra cuenta», a key the
