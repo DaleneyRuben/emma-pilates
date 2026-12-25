@@ -51,7 +51,7 @@ describe("Client payment QR", () => {
     expect(screen.getByLabelText("Código QR ampliado")).toBeOnTheScreen();
     const view = within(screen.getByTestId("full-screen-image"));
     expect(view.getByText("QR del estudio")).toBeOnTheScreen();
-    // Follow-up 362: to pay from another phone, it says how much too.
+    // Follow-up 361: to pay from another phone, it says how much too.
     expect(view.getByText("Monto exacto")).toBeOnTheScreen();
     expect(view.getByText("Bs 560")).toBeOnTheScreen();
     // C10a: the QR in a white card on the rosa 50 ground.

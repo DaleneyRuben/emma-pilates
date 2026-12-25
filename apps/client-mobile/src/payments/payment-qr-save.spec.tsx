@@ -47,7 +47,7 @@ describe("Client payment QR saving", () => {
 
     await fireEvent.press(screen.getByRole("button", { name: "Guardar QR" }));
 
-    // Follow-up 362 (13C): it stays said under the step, and the button goes on.
+    // Follow-up 361 (13C): it stays said under the step, and the button goes on.
     expect(await screen.findByText("QR guardado en tus fotos")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Elegir comprobante" })).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: "Guardar QR" })).toBeNull();

@@ -122,7 +122,7 @@ describe("Buying a Plan on a tablet", () => {
       </SafeAreaInsetsContext.Provider>,
     );
 
-    // Follow-up 362 (11T): the layer spans the screen, its rows and button 460.
+    // Follow-up 361 (11T): the layer spans the screen, its rows and button 460.
     const layer = within(screen.getByTestId("payment-status-facts"));
     expect(layer.getByTestId("review-column")).toHaveStyle({ maxWidth: 460 });
     expect(layer.getByText("Listo")).toBeOnTheScreen();

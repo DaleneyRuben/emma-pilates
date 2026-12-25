@@ -282,7 +282,7 @@ describe("Client payment invoice row", () => {
   it("shows the exact amount and its steps, with her photo in the second", async () => {
     const { screen } = await openPaymentWithReceipt();
 
-    // Follow-up 362: straight on the ground, with no card of its own.
+    // Follow-up 361: straight on the ground, with no card of its own.
     const hero = within(screen.getByTestId("payment-hero"));
     expect(hero.getByText("Monto exacto")).toBeOnTheScreen();
     expect(hero.getByText("Bs 560")).toBeOnTheScreen();

@@ -103,7 +103,7 @@ describe("the transfer receipt on Pago por transferencia", () => {
     await waitFor(() => expect(screen.queryByTestId("full-screen-image-page")).toBeNull());
   });
 
-  // Follow-up 362 (13C): the × stops the photo on its way up.
+  // Follow-up 361 (13C): the × stops the photo on its way up.
   it("stops the upload with its ×, and never attaches that photo", async () => {
     pickOneReceipt();
     const attached = jest.fn();

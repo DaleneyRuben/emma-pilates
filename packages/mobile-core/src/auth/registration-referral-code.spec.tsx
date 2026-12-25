@@ -70,7 +70,7 @@ describe("«Crea tu cuenta» with a referral code", () => {
     );
   });
 
-  // Follow-up 362 (12A): her answer opens the place for the code.
+  // Follow-up 361 (12A): her answer opens the place for the code.
   it("opens only for a friend or a Trainer, each with its own label", async () => {
     const screen = await render(<AuthenticationFlow api={createApiMock()} />);
     await fireEvent.press(screen.getByRole("button", { name: "Regístrate" }));

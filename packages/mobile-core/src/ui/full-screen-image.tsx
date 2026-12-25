@@ -67,8 +67,20 @@ export function FullScreenImage({
   const tall = onRatio !== undefined && aspectRatio < 0.7;
   const [page, setPage] = useState({ height: 0, width: 0 });
   const [noteHeight, setNoteHeight] = useState(0);
+  const [titleHeight, setTitleHeight] = useState(0);
   const fitted =
-    onRatio === undefined ? null : widthOverNote({ aspectRatio, noteHeight, page, tall });
+    onRatio === undefined
+      ? null
+      : widthOverNote({
+          around: centred ? titleHeight + centredAround : framedAround,
+          aspectRatio,
+          column: centred
+            ? Math.min(photoWidth, page.width - 2 * spacing.xl)
+            : Math.min(columnWidth, page.width - 2 * spacing.lg),
+          noteHeight,
+          page,
+          tall,
+        });
   const image =
     uri === null ? null : (
       <Image
@@ -225,6 +237,7 @@ export function FullScreenImage({
               {centred && title !== undefined ? (
                 <Text
                   accessibilityRole="header"
+                  onLayout={({ nativeEvent }) => setTitleHeight(nativeEvent.layout.height)}
                   style={[styles.centredText, note === undefined && styles.titleOverLead]}
                   variant={note === undefined ? "titulo-seccion" : "titulo-pagina"}
                 >
@@ -249,6 +262,14 @@ export function FullScreenImage({
 
 /** The phone column a framed picture keeps on a tablet. */
 const columnWidth = 480;
+/** Her photo between the centred title and the page's end. */
+const photoWidth = 320;
+const photoTop = 22;
+const noteTop = 8;
+/** What stands over and under the picture besides its note: the page's own
+ * padding, the card's padding and lines, and the gap over the note. */
+const framedAround = 5 * spacing.lg + 2;
+const centredAround = photoTop + noteTop + spacing.lg;
 /** C10v: 236 wide, so a phone screenshot shows whole over its note. */
 const tallWidth = 236;
 
@@ -258,20 +279,22 @@ const tallWidth = 236;
  * it would take more than a quarter of its width: there the page scrolls.
  */
 function widthOverNote({
+  around,
   aspectRatio,
+  column,
   noteHeight,
   page,
   tall,
 }: {
+  around: number;
   aspectRatio: number;
+  column: number;
   noteHeight: number;
   page: { height: number; width: number };
   tall: boolean;
 }): number | null {
   if (page.height === 0 || noteHeight === 0) return null;
-  const drawn = tall ? tallWidth : Math.min(columnWidth, page.width - 2 * spacing.lg);
-  // The page's own padding, the card's padding and lines, and the gap over the note.
-  const around = 5 * spacing.lg + 2;
+  const drawn = tall ? tallWidth : column;
   const fits = (page.height - around - noteHeight) * aspectRatio;
   return fits < drawn && fits >= drawn * 0.75 ? fits : null;
 }
@@ -285,7 +308,7 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.lg,
     paddingHorizontal: spacing.xl,
   },
-  centredCard: { alignItems: "center", backgroundColor: colors.card, marginTop: 22 },
+  centredCard: { alignItems: "center", backgroundColor: colors.card, marginTop: photoTop },
   centredFooter: {
     alignSelf: "center",
     maxWidth: 568,
@@ -363,8 +386,8 @@ const styles = StyleSheet.create({
   lead: { marginTop: 12 },
   // The QR at 280 in its white card; her photo has no frame of its own.
   qrCard: { borderRadius: 24, maxWidth: 320, padding: 20, width: "100%" },
-  photoCard: { borderRadius: spacing.mdLg, maxWidth: 320, width: "100%" },
-  noteOver: { marginTop: 8 },
+  photoCard: { borderRadius: spacing.mdLg, maxWidth: photoWidth, width: "100%" },
+  noteOver: { marginTop: noteTop },
   titleOverLead: { marginTop: 14 },
   under: { marginTop: 20 },
   note: { alignSelf: "center", maxWidth: 300, textAlign: "center" },

@@ -46,7 +46,7 @@ async function registerAndCheckEmail(api: AuthenticationApi) {
 }
 
 describe("Revisa tu correo (01)", () => {
-  // Follow-up 362 (14B): what the email looks like, where it went and one button.
+  // Follow-up 361 (14B): what the email looks like, where it went and one button.
   it("shows the email she must look for and where it went", async () => {
     const screen = await registerAndCheckEmail(createApiMock());
 

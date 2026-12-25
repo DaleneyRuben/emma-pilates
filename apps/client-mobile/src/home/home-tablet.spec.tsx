@@ -179,7 +179,7 @@ describe("Client Inicio on a tablet (02T)", () => {
     ]);
   });
 
-  // Follow-up 362 (19A): her only class is already «Tu próxima clase».
+  // Follow-up 361 (19A): her only class is already «Tu próxima clase».
   it.each([800, 1194])("does not list her only class again at %i pt", async (width) => {
     useWidth(width);
     const screen = await openHome([booking]);

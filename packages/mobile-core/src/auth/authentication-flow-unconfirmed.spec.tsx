@@ -134,7 +134,7 @@ describe("AuthenticationFlow with an unconfirmed registration", () => {
       <AuthenticationFlow api={api} pendingRegistrationStore={createStore(carla)} />,
     );
 
-    // Follow-up 362 (14B): the closed envelope, the address and one way on.
+    // Follow-up 361 (14B): the closed envelope, the address and one way on.
     expect(await screen.findByRole("header", { name: "El correo no llegó" })).toBeOnTheScreen();
     expect(screen.getByTestId("sent-email-closed")).toBeOnTheScreen();
     expect(screen.queryByTestId("sent-email")).toBeNull();

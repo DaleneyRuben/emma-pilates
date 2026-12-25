@@ -159,6 +159,45 @@ describe("FullScreenImage", () => {
     expect(image.aspectRatio).toBe(ratio);
   });
 
+  // Review of batch 2: the centred view's card is 320 wide, under its title.
+  it.each([
+    { drawn: null, height: 611, ratio: 0.75 },
+    { drawn: 308, height: 540, ratio: 0.75 },
+    { drawn: 231, height: 611, ratio: 0.48 },
+  ])(
+    "never draws a photo wider than the centred card ($height high, $ratio)",
+    async ({ drawn, height, ratio }) => {
+      const screen = await render(
+        <FullScreenImage
+          aspectRatio={ratio}
+          centred
+          framed
+          label="Comprobante adjunto"
+          note="Revisa que se lean el monto, la fecha y el destinatario."
+          onClose={jest.fn()}
+          onRatio={jest.fn()}
+          title="Tu comprobante"
+          tone="light"
+          uri="file:///receipt.jpg"
+          visible
+        />,
+      );
+      const laidOut = (h: number, w: number) => ({
+        nativeEvent: { layout: { height: h, width: w, x: 0, y: 0 } },
+      });
+      await fireEvent(
+        screen.getByTestId("full-screen-image-scroll"),
+        "layout",
+        laidOut(height, 1280),
+      );
+      await fireEvent(screen.getByText("Tu comprobante"), "layout", laidOut(35, 300));
+      await fireEvent(screen.getByText(/^Revisa que se lean/), "layout", laidOut(48, 300));
+
+      const image = StyleSheet.flatten(screen.getByLabelText("Comprobante adjunto").props.style);
+      expect(typeof image.width === "number" ? Math.floor(image.width) : null).toBe(drawn);
+    },
+  );
+
   it("draws the light view's image whole no wider than a phone column", async () => {
     const screen = await render(
       <FullScreenImage
@@ -209,7 +248,7 @@ describe("FullScreenImage", () => {
     expect(screen.getByLabelText("Código QR ampliado")).toBeOnTheScreen();
   });
 
-  // Follow-up 362 (13C): the payment's QR, big, with how much to pay.
+  // Follow-up 361 (13C): the payment's QR, big, with how much to pay.
   it("centres the title and its lead over the image, and an outcome under it", async () => {
     const onClose = jest.fn();
     const screen = await render(

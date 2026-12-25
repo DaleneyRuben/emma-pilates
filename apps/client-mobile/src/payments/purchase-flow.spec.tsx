@@ -66,7 +66,7 @@ describe("Client purchase flow", () => {
     expect(instructionsRequested).not.toHaveBeenCalled();
     expect(screen.queryByText("Emma Pilates Studio")).toBeNull();
     expect(screen.queryByText(/Cuenta/)).toBeNull();
-    // Follow-up 362: one solid button, which starts by saving the QR.
+    // Follow-up 361: one solid button, which starts by saving the QR.
     expect(screen.getByRole("button", { name: "Guardar QR" })).toBeEnabled();
     expect(screen.queryByRole("button", { name: "Enviar comprobante" })).toBeNull();
   });

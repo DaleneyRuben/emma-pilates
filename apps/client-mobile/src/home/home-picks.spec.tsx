@@ -278,7 +278,7 @@ describe("Client Inicio with a frozen plan (C1 C)", () => {
     expect(over.queryByTestId("home-freeze-notice")).toBeNull();
   });
 
-  // Follow-up 362 (19A): the button shows only when some day can be booked.
+  // Follow-up 361 (19A): the button shows only when some day can be booked.
   it("offers no booking while the pause covers every day she could book", async () => {
     const screen = await openHome(frozen(today, addCivilDays(today, 6)));
 

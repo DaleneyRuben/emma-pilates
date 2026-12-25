@@ -45,7 +45,7 @@ describe("PaymentStatusView", () => {
     expect(screen.getByText("12 clases")).toBeOnTheScreen();
   });
 
-  // Follow-up 362 (C11, 11T): she stretches on her whole mat, no hourglass.
+  // Follow-up 361 (C11, 11T): she stretches on her whole mat, no hourglass.
   it("draws a payment in review with the friend over its layer", async () => {
     const onHome = jest.fn();
     const screen = await render(

@@ -57,7 +57,7 @@ describe("the receipt photo she has not sent", () => {
     await openPayment(first);
     await choosePhoto(first);
     await fireEvent.press(first.getByRole("button", { name: "Quitar comprobante" }));
-    // Follow-up 362: with no photo the button goes back to its step.
+    // Follow-up 361: with no photo the button goes back to its step.
     expect(first.queryByRole("button", { name: "Enviar comprobante" })).toBeNull();
     expect(first.getByRole("button", { name: "Guardar QR" })).toBeOnTheScreen();
     await cleanup();

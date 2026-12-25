@@ -165,7 +165,7 @@ function auditField(node: RenderedNode): string[] {
 
 /**
  * Owner, 2026-12-22 (1.7.0): a disabled main button is its 600 fill at 40 %,
- * text included, and she accepted the lower contrast. Follow-up 362 (14B):
+ * text included, and she accepted the lower contrast. Follow-up 361 (14B):
  * a sheet's row that waits («Reenviar en 0:30») is at 45 %. No other text is dimmed.
  */
 function isDisabledControl(node: RenderedNode, style: TextStyle): boolean {
