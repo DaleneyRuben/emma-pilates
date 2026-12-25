@@ -156,6 +156,7 @@ export function PaymentPage({
 )) {
   const backLabel = useBackLabel();
   const { contentTop, margin, panelLeft } = layout;
+  const beside = panelLeft !== undefined;
   const pile =
     "review" in layers ? (
       <Layer layout={layout} place="review">
@@ -193,38 +194,38 @@ export function PaymentPage({
     <Screen
       branch={layout.branch}
       // Held sideways, the layers stand where the branch would.
-      decoration={panelLeft === undefined ? "rama" : undefined}
+      decoration={beside ? undefined : "rama"}
       edges={[]}
       style={styles.screen}
     >
-      {panelLeft === undefined ? (
-        <BandScrollView contentContainerStyle={styles.page}>
-          <View
-            pointerEvents="box-none"
-            style={{ paddingHorizontal: margin, paddingTop: contentTop }}
-          >
-            {amount}
-          </View>
+      {beside ? (
+        <View
+          pointerEvents="box-none"
+          style={[styles.beside, { paddingLeft: margin, width: panelLeft - 40 }]}
+          testID="payment-side"
+        >
+          {amount}
+        </View>
+      ) : null}
+      {/* One scroll either way: turning the tablet keeps the QR big (5-22). */}
+      <View
+        style={beside ? [styles.panel, { left: panelLeft }] : styles.whole}
+        testID={beside ? "payment-panel" : undefined}
+      >
+        <BandScrollView contentContainerStyle={[styles.page, beside && { paddingTop: contentTop }]}>
+          {beside ? null : (
+            <View
+              pointerEvents="box-none"
+              style={{ paddingHorizontal: margin, paddingTop: contentTop }}
+            >
+              {amount}
+            </View>
+          )}
           {pile}
-          {back}
+          {beside ? null : back}
         </BandScrollView>
-      ) : (
-        <>
-          <View
-            pointerEvents="box-none"
-            style={[styles.beside, { paddingLeft: margin, width: panelLeft - 40 }]}
-            testID="payment-side"
-          >
-            {amount}
-          </View>
-          <View style={[styles.panel, { left: panelLeft }]} testID="payment-panel">
-            <BandScrollView contentContainerStyle={[styles.page, { paddingTop: contentTop }]}>
-              {pile}
-            </BandScrollView>
-          </View>
-          {back}
-        </>
-      )}
+      </View>
+      {beside ? back : null}
       {notice}
     </Screen>
   );
@@ -261,5 +262,6 @@ const styles = StyleSheet.create({
   reviewLine: { textAlign: "center" },
   screen: { padding: 0 },
   title: { marginBottom: 12 },
+  whole: { flex: 1 },
   words: { flexShrink: 1 },
 });

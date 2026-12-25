@@ -71,6 +71,7 @@ export function PlanFrame({
 }: PlanFrameProps) {
   const { bottom } = useSafeAreaInsets();
   const { panelLeft } = layout;
+  const beside = panelLeft !== undefined;
   const lines = titles[title];
   const top = (
     <>
@@ -105,19 +106,17 @@ export function PlanFrame({
   );
   return (
     <Screen branch={layout.branch} decoration="rama" edges={[]} style={styles.screen}>
-      {panelLeft === undefined ? (
+      {beside ? top : null}
+      {/* One scroll either way: turning the tablet keeps the duration she chose (5-22). */}
+      <View
+        style={beside ? [styles.panel, { left: panelLeft }] : styles.whole}
+        testID={beside ? "plans-panel" : undefined}
+      >
         <BandScrollView>
-          {top}
+          {beside ? null : top}
           {content}
         </BandScrollView>
-      ) : (
-        <>
-          {top}
-          <View style={[styles.panel, { left: panelLeft }]} testID="plans-panel">
-            <BandScrollView>{content}</BandScrollView>
-          </View>
-        </>
-      )}
+      </View>
       {notice}
     </Screen>
   );
@@ -133,4 +132,5 @@ const styles = StyleSheet.create({
   },
   placed: { position: "absolute" },
   screen: { padding: 0 },
+  whole: { flex: 1 },
 });
