@@ -40,6 +40,18 @@ describe("STU-002 Planes ya pagados beside one Branch", () => {
         "Todo el estudio, no solo Achumani: no se separa por sucursal.",
       ),
     ).toBeVisible();
+    // The accountant's rows are the studio's too, under the Branch's own.
+    const whole =
+      "Todo el estudio, no solo Achumani: no se separa por sucursal.";
+    for (const [name, counts] of [
+      ["Caja", "Pagos confirmados en octubre."],
+      ["Devengado", "Días de plan ya pasados en el mes, más evaluaciones."],
+      ["Diferido", "Días de plan cobrados que todavía faltaban."],
+    ] as const) {
+      expect(screen.getByText(name).parentElement).toHaveTextContent(
+        `${counts} ${whole}`,
+      );
+    }
   });
 
   it("reads the month the report's Hasta falls in, with no stepper of its own (FIX-088)", async () => {

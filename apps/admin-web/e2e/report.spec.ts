@@ -96,3 +96,20 @@ test("reports the studio's money and narrows it to one Branch", async ({
   ).toBeVisible();
   await expect(page).toHaveURL(/from=2020-01-01&to=2020-01-31/);
 });
+
+// The row of periods slides on the phone: the chosen one is seen whole.
+test("slides the periods on the phone until the chosen one is whole", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await signIn(page, "/informes/dinero");
+  const chip = (name: string) => page.getByRole("button", { name });
+  await expect(chip("Este mes")).toBeInViewport({ ratio: 1 });
+
+  // Pressed without the pointer: Playwright slides the row before it clicks.
+  await chip("Elegir fechas").evaluate((button: HTMLElement) => button.click());
+  await expect(chip("Elegir fechas")).toBeInViewport({ ratio: 1 });
+
+  await chip("Este mes").evaluate((button: HTMLElement) => button.click());
+  await expect(chip("Este mes")).toBeInViewport({ ratio: 1 });
+});
